@@ -27,3 +27,18 @@
 
 **Uncertain assessments**
 - None beyond earlier entries.
+
+## 2026-11-28T18:55Z · Step 3
+
+**Necessary/useful instructions**
+- AGENTS.md "Pages must look final on first paint": found that conversation cards are server-rendered (`private_message_item.php`). That put the delivery state in the server HTML, not a post-paint fetch. Retain.
+- `step3` "Resolve each material risk before dependent work": put the delivery-record and relay tests in Stages 1–2, before the UI. Retain.
+
+**Redundant/unnecessary instructions**
+- No supported findings.
+
+**Inapplicable instructions**
+- Documentation-only rules.
+
+**Uncertain assessments**
+- None beyond earlier entries.
