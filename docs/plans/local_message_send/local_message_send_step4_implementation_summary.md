@@ -85,3 +85,22 @@ Effort study: `railspike-effort` / `v3/local_message_send`; [cycle ledger](../ef
   - **Deviation:** a waiting message is not retried automatically when the page loads. **Send now**, or Connect/Pull (Stage 4), sends it. An automatic retry on every visit could fire many sign-ins against the source.
   - `local_message_pull.js` keeps its own relay helper rather than moving to `local_relay.js`, to keep this stage's change set to Messages. Merging the two is a follow-up.
   - Retrospective stage-work assessment: **0.25**.
+
+## Stage 4 - Catch up, re-encrypt, earlier messages
+
+**Original estimate: 0.20** (unchanged)
+
+- Changes:
+  - Connect and Pull send every waiting message first, oldest first: "Sending 1 of 2 waiting messages to …". Re-encryption happens when marked, through `local_relay.js`, now also loaded on `/local/` with `private_messages.js`. The summary starts "Sent N waiting · ". A failure stops the pass with Details ("A message written here was not sent: … It stays waiting."), and the rest stay waiting. `waiting` answers with nothing before the first Connect finishes or for another key.
+  - `LocalMessagePull` marks your own messages it finds on the source as `sent`, with the source's time. Every complete pass walks the export from the start (the progress file is removed at the end), so this also covers mail pulled before delivery records existed, and a send whose answer was lost. No separate backfill was needed.
+  - `PrivateMessageStore::importEnvelope` no longer counts a different `created_at` as a mismatch: the time is the source's to set. Before, a message of yours whose answer was lost (same envelope, this copy's time) would have been reported "kept local because they differ" and never resolved.
+  - **Earlier messages:** after a complete Connect or Pull, `/local/` asks once about your messages that have no record and are not on the source: "1 message you wrote here isn't on …", with **Send it** / **Leave it here** (**Send them** / **Leave them here** for several). Send marks them waiting + re-encrypt and sends them. Leave marks them `kept_local`, and they are not asked about again. New relay actions `earlier` and `mark_earlier`; the latter only changes IDs that are still earlier.
+- Verification:
+  - `local_message_send.mjs` adds three cases:
+    1. Written with the relay blocked; then Bob adds a new key on the source. Pull's summary reads "Sent 1 waiting · Pulled: 0 new", and Bob's **new** key decrypts the message on the source.
+    2. A message written here before records existed gets the prompt; Send it puts it on the source, readable by the new key, with the record `sent`.
+    3. Another gets Leave it here: `kept_local`, not on the source, not asked again; a later Pull says "Pulled: 0 new".
+  - New `LocalMessagePullTest::testPullMarksYourMessagesOnTheSourceSentAndLeavesOnlyLocalOnesEarlier`: pulled messages of yours become `sent`; a lost answer is resolved and takes the source's time; messages to you get no record; only the truly local message is earlier.
+  - `local_message_pull.mjs` still passes. Smoke set plus the cycle's PHP tests, `PrivateMessageStoreTest` and `PrivateMessageExportTest`: 526 of 526.
+- Notes:
+  - Retrospective stage-work assessment: **0.20**.

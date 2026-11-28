@@ -177,9 +177,55 @@ try {
   assert.equal(await card('hi while the source is down').getAttribute('data-delivery-state'), 'sent');
   assert.equal(row(sourceDb, secondId).length, 1);
 
+  // 4. Waiting, then Bob adds a key on the source: Pull sends it first, re-encrypted, so the new key reads it.
+  await page.route('**/local/remote', route => route.abort());
+  await write('hi before your new key');
+  const beforeKey = card('hi before your new key');
+  await beforeKey.locator('[data-role="send-status"]').filter({ hasText: 'Not sent yet' }).waitFor({ timeout: 60000 });
+  const thirdId = await beforeKey.getAttribute('data-private-message-id');
+  await page.unroute('**/local/remote');
+  const bobNew = await key('bob');
+  const preparedNew = await json(await anonymous.request.post(base + '/api/prepare_identity', { data: { public_key: bobNew.publicKey } }));
+  await json(await anonymous.request.post(base + '/api/create_identity', { data: { prepare_token: preparedNew.prepare_token, canonical_record: preparedNew.canonical_record, detached_signature: await sign(bobNew, preparedNew.canonical_record) } }));
+  fixture({ action: 'seed-approvals', fingerprints: [alice.fingerprint, bob.fingerprint, bobNew.fingerprint] });
+
+  // 5. Two messages written here before sending existed (no record): asked about once after the pull.
+  const earlier = async (id, text, minute) => {
+    const armored = await pgp.encrypt({ message: await pgp.createMessage({ text }), encryptionKeys: [alice.public, bob.public], signingKeys: alice.private, format: 'armored' });
+    php(`(new ForumRewrite\\Messaging\\PrivateMessageStore(new PDO('sqlite:${localDb}')))->storeEnvelope(${JSON.stringify(id)}, '2026-11-20T10:0${minute}:00Z', 'alice', 'bob', ${JSON.stringify('openpgp:' + alice.fingerprint.toLowerCase())}, ${JSON.stringify(armored)});`);
+  };
+  await earlier('earlier-send', 'written here before sending existed', 1);
+  await page.goto(local + '/local/?source=' + encodeURIComponent(base));
+  await status(page).filter({ hasText: 'Connected as alice' }).waitFor({ timeout: 60000 });
+  await page.getByRole('button', { name: 'Pull new messages' }).click();
+  await status(page).filter({ hasText: 'Connected. Open Messages' }).waitFor({ timeout: 120000 });
+  assert.match(await summary(page).textContent(), /^Sent 1 waiting · Pulled: 0 new/);
+  const [third] = row(sourceDb, thirdId);
+  assert.equal(await readableBy(bobNew, third.encrypted_envelope), 'hi before your new key', 'A key added after the import reads it');
+  const earlierBox = page.locator('[data-local-earlier]');
+  await earlierBox.getByText('1 message you wrote here isn’t on 127.0.0.1').waitFor();
+  await page.locator('[data-local-pull]').screenshot({ path: join(root, 'earlier.png') });
+  await earlierBox.getByRole('button', { name: 'Send it' }).click();
+  await status(page).filter({ hasText: 'Sent 1 message to' }).waitFor({ timeout: 60000 });
+  const [earlierOnSource] = row(sourceDb, 'earlier-send');
+  assert.equal(await readableBy(bobNew, earlierOnSource.encrypted_envelope), 'written here before sending existed', 'Sent them is re-encrypted for current keys');
+  assert.equal(delivery('earlier-send').state, 'sent');
+  // Leave them here: kept, and not asked again.
+  await earlier('earlier-keep', 'keep this one here', 2);
+  await page.getByRole('button', { name: 'Pull new messages' }).click();
+  await earlierBox.getByText('1 message you wrote here isn’t on').waitFor({ timeout: 120000 });
+  await earlierBox.getByRole('button', { name: 'Leave it here' }).click();
+  await page.waitForFunction(() => document.querySelector('[data-local-earlier]').hidden);
+  assert.equal(delivery('earlier-keep').state, 'kept_local');
+  assert.equal(row(sourceDb, 'earlier-keep').length, 0);
+  await page.getByRole('button', { name: 'Pull new messages' }).click();
+  await status(page).filter({ hasText: 'Connected. Open Messages' }).waitFor({ timeout: 120000 });
+  assert.match(await summary(page).textContent(), /^Pulled: 0 new/);
+  assert.equal(await earlierBox.isHidden(), true, 'Not asked again');
+
   assert.deepEqual(errors, []);
   assert.doesNotMatch(log, /PRIVATE KEY BLOCK/);
-  console.log('PASS local send: saved then sent with the same ID and time, relay blocked keeps it waiting across a reload, Send now re-encrypts and sends once. Artifacts: ' + root);
+  console.log('PASS local send: saved then sent with the same ID and time; relay blocked keeps it waiting across a reload; Send now re-encrypts and sends once; Pull sends waiting first for a key added later; earlier messages: Send it, Leave it here; Pull adds 0. Artifacts: ' + root);
 } catch (error) {
   console.error(log.split('\n').filter(line => !/Accepted|Closing|\[200\]|V3DEV\t200/.test(line)).slice(-60).join('\n'));
   if (page) console.error('PAGE:\n' + await page.locator('main').innerText().catch(() => '(no page)'));

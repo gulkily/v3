@@ -57,6 +57,8 @@ final class LocalDevelopmentRemoteController
                 'send' => $this->sender()->send($remote, $this->connectedOwn(), $this->field('message_id', 128), fn () => $this->signedIn($remote)),
                 'replace_envelope' => $this->replaceEnvelope(),
                 'waiting' => $this->waiting(),
+                'earlier' => $this->earlier(),
+                'mark_earlier' => $this->markEarlier(),
                 default => throw new InvalidArgumentException('Unknown action.'),
             };
             $this->send(['status' => 'ok'] + $result + ['source' => $remote->source()], 200);
@@ -212,12 +214,50 @@ final class LocalDevelopmentRemoteController
     /** Your waiting messages here, oldest first, with what re-encrypting needs. @return array{messages:list<array<string, mixed>>} */
     private function waiting(): array
     {
+        // Before the first Connect finishes, or for another key, nothing can be waiting.
+        if (!$this->connectedFor(strtolower($this->field('identity_id', 128)))) return ['messages' => []];
         $own = $this->connectedOwn();
         return ['messages' => array_map(static fn (array $row): array => [
             'message_id' => (string) $row['message_id'], 'created_at' => (string) $row['created_at'],
             'recipient_username_token' => (string) $row['recipient_username_token'], 'encrypted_envelope' => (string) $row['encrypted_envelope'],
             'reencrypt' => (int) $row['reencrypt'] === 1, 'attempts' => (int) $row['attempts'], 'last_error' => (string) $row['last_error'],
         ], $this->stores()[0]->waitingFrom($own['username_token']))];
+    }
+
+    private function connectedFor(string $identityId): bool
+    {
+        return ($this->connection?->read()['identity_id'] ?? null) === $identityId;
+    }
+
+    /**
+     * Messages from you here that the source does not have and that have no delivery record:
+     * written before sending through the source existed. Ask only after a complete pull.
+     *
+     * @return array{messages:list<array{message_id:string,created_at:string,recipient_username_token:string}>}
+     */
+    private function earlier(): array
+    {
+        $own = $this->connectedOwn();
+        return ['messages' => array_map(static fn (array $row): array => array_intersect_key($row, array_flip(['message_id', 'created_at', 'recipient_username_token'])),
+            $this->stores()[0]->earlierFrom($own['username_token']))];
+    }
+
+    /** "Send them" marks them waiting (re-encrypt first); "Leave them here" keeps them here. @return array{marked:int} */
+    private function markEarlier(): array
+    {
+        $own = $this->connectedOwn();
+        $choice = $this->field('choice', 8);
+        if (!in_array($choice, ['send', 'keep'], true)) throw new InvalidArgumentException('Choose send or keep.');
+        $ids = json_decode($this->field('message_ids', 262144), true);
+        if (!is_array($ids) || !array_is_list($ids) || count($ids) > 2000) throw new InvalidArgumentException('Send at most 2000 message IDs.');
+        $store = $this->stores()[0];
+        $earlier = array_column($store->earlierFrom($own['username_token']), 'message_id');
+        $marked = 0;
+        foreach (array_values(array_intersect(array_map('strval', $ids), $earlier)) as $id) {
+            $store->deliveries()->markEarlier($id, $choice === 'send' ? 'waiting' : 'kept_local');
+            $marked++;
+        }
+        return ['marked' => $marked];
     }
 
     /** @return array{replaced:bool} */

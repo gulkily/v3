@@ -366,7 +366,9 @@ final class PrivateMessageStore
         $existing = $this->pdo->prepare('SELECT ' . implode(', ', $fields) . ' FROM private_messages WHERE message_id = ?');
         $existing->execute([$attempt['message_id']]);
         $local = $existing->fetch();
-        foreach ($fields as $field) {
+        // The time is the source's to set: a message sent from a local copy keeps this copy's time
+        // until the source's answer arrives, so only a different envelope or party is a mismatch.
+        foreach (array_diff($fields, ['created_at']) as $field) {
             if (!is_array($local) || !hash_equals((string) $local[$field], $attempt[$field])) return 'mismatch';
         }
         return 'existing';
