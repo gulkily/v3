@@ -27,8 +27,6 @@
     const body = root.querySelector('[data-role="pending-approvals-body"]');
     const feedback = root.querySelector('[data-role="pending-approvals-feedback"]');
     const emptyState = root.querySelector('[data-role="pending-approvals-empty"]');
-    const tableCard = root.querySelector('[data-role="pending-approvals-table"]');
-    const tableElement = root.querySelector('[data-role="pending-approvals-table-element"]');
 
     root.addEventListener("click", async (event) => {
       const button = event.target instanceof Element
@@ -50,30 +48,30 @@
       try {
         await approveUser(profileSlug, { confirm: false });
 
+        // The row stays where it was, marked Approved, so everyone approved
+        // on this visit stays in view and the next row doesn't shift under the finger.
         const row = button.closest("tr");
-        const username = row ? row.getAttribute("data-username") || profileSlug : profileSlug;
         if (row) {
-          row.remove();
+          row.setAttribute("data-approved", "");
         }
+        const chip = document.createElement("span");
+        chip.className = "chip chip--approved";
+        chip.textContent = "Approved";
+        button.replaceWith(chip);
+
         // Users › Waiting (N) counts the rows still waiting.
+        const waiting = body ? body.querySelectorAll("tr:not([data-approved])").length : 0;
         const waitingTab = document.querySelector('nav.board-filter[aria-label="Users"] a[aria-current="page"][href="/users/pending"]');
         if (waitingTab && body) {
-          waitingTab.textContent = `Waiting (${body.children.length})`;
+          waitingTab.textContent = `Waiting (${waiting})`;
+        }
+        if (body && waiting === 0 && emptyState) {
+          emptyState.hidden = false;
         }
 
-        if (body && body.children.length === 0) {
-          if (tableElement) {
-            tableElement.hidden = true;
-          }
-          if (tableCard) {
-            tableCard.hidden = true;
-          }
-          if (emptyState) {
-            emptyState.hidden = false;
-          }
+        if (feedback) {
+          feedback.hidden = true;
         }
-
-        setFeedback(feedback, `Approved user ${username}.`, "ok");
       } catch (error) {
         setFeedback(
           feedback,

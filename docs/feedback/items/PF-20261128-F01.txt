@@ -1,0 +1,19 @@
+ID: PF-20261128-F01
+Title: Keep approved users visible on the pending approvals page
+Kind: feature
+Workflow: blocked
+Created: 2026-11-28
+Evidence: locally-verified
+
+Request:
+When approving several people from the pending approvals page, see the whole list of people just approved instead of each row disappearing.
+
+Sources:
+- https://zenmemes.com/threads/thread-20261128185913-2e2f90f3
+
+Done when:
+- Approving someone on Users › Waiting or Tools › User Access › Pending approvals leaves their row in place, marked Approved.
+- The Waiting count and the empty state count only rows still waiting.
+
+Notes:
+2026-11-28: built in one-shot v3/pending_approved_in_place on branch feat/pending-approved-in-place (docs/plans/pending_approved_in_place/pending_approved_in_place_one_shot.md); awaiting review and deployment.
