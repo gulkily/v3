@@ -100,7 +100,7 @@ final class ProfilePageController
                 'approvedPostCount' => AuthoredContentRepository::countVisible($pdo, $approvedIdentityIds, false),
                 'approvedThreads' => AuthoredContentRepository::visibleThreads($pdo, $approvedIdentityIds),
                 'approvedPosts' => $approvedPosts,
-                'identityRows' => self::identitiesByLatestPost($historicalProfiles, $approvedPosts),
+                'identityRows' => self::identitiesByLatestPost($historicalProfiles, $approvedPosts, ProfileRepository::bootstrapTimesByIdentity($pdo, $approvedIdentityIds)),
                 'viewerProfile' => $viewerProfile,
                 'canPrivateMessage' => $canPrivateMessage,
                 // The person page: Threads, Replies or Identities, "Edit in Account" on your own page, "Manage access" for operators.
@@ -114,14 +114,16 @@ final class ProfilePageController
     }
 
     /**
-     * Each key with its latest visible post (`latest_post`, or null), most recently active first.
-     * Keys with no visible posts keep their existing order after the active ones.
+     * Each key with its latest visible post (`latest_post`, or null) and its latest activity
+     * (`active_at`: that post, or the key's account bootstrap when later or the only one),
+     * most recently active first. Keys with no activity keep their existing order after the rest.
      *
      * @param array<int, array<string, mixed>> $profiles
      * @param array<int, array<string, mixed>> $posts Visible posts, newest first.
+     * @param array<string, string> $bootstrapAt Account bootstrap time by identity_id.
      * @return array<int, array<string, mixed>>
      */
-    private static function identitiesByLatestPost(array $profiles, array $posts): array
+    private static function identitiesByLatestPost(array $profiles, array $posts, array $bootstrapAt = []): array
     {
         $latestBySlug = [];
         foreach ($posts as $post) {
@@ -134,11 +136,14 @@ final class ProfilePageController
         $rows = [];
         foreach ($profiles as $index => $profile) {
             $profile['latest_post'] = $latestBySlug[(string) $profile['profile_slug']] ?? null;
+            $postAt = (string) ($profile['latest_post']['created_at'] ?? '');
+            $anchorAt = $bootstrapAt[(string) $profile['identity_id']] ?? '';
+            $profile['active_at'] = $postAt === '' || ($anchorAt !== '' && strtotime($anchorAt) > strtotime($postAt)) ? $anchorAt : $postAt;
             $rows[] = [$index, $profile];
         }
         usort($rows, static function (array $a, array $b): int {
-            $aAt = (string) ($a[1]['latest_post']['created_at'] ?? '');
-            $bAt = (string) ($b[1]['latest_post']['created_at'] ?? '');
+            $aAt = (string) $a[1]['active_at'];
+            $bAt = (string) $b[1]['active_at'];
             if ($aAt !== $bAt) {
                 if ($aAt === '' || $bAt === '') {
                     return $aAt === '' ? 1 : -1;
@@ -194,7 +199,8 @@ final class ProfilePageController
         if ($sort === 'name') {
             usort($users, static fn (array $a, array $b): int => strcmp((string) $a['username_token'], (string) $b['username_token']));
         } elseif ($sort === 'active') {
-            // Latest post first; members with no visible post come last, by name.
+            // Latest account activity first (the bootstrap anchor counts, so a newly approved
+            // member is near the top); members with none come last, by name.
             usort($users, static fn (array $a, array $b): int => strcmp((string) $b['active_at'], (string) $a['active_at'])
                 ?: strcmp((string) $a['username_token'], (string) $b['username_token']));
         }
@@ -213,13 +219,13 @@ final class ProfilePageController
 
     public static function normalizeDirectorySort(string $sort): string
     {
-        return in_array($sort, ['activity', 'active', 'name'], true) ? $sort : 'activity';
+        return in_array($sort, ['activity', 'active', 'name'], true) ? $sort : 'active';
     }
 
     /**
-     * The Members list's sort menu, in the board's sort control: Activity is the
-     * directory's own order (most threads, then most posts), Last active puts the
-     * latest visible post first, Name is alphabetical.
+     * The Members list's sort menu, in the board's sort control: Last active (the
+     * default) puts the latest account activity first, Activity is most threads,
+     * then most posts, Name is alphabetical.
      *
      * @return array<int, array{label:string,href:string,is_active:bool,key:string}>
      */
@@ -228,8 +234,8 @@ final class ProfilePageController
         return [
             // Every option carries its sort, as on the board; a bare /users/ href would also take the
             // Users destination icon in icon themes (theme-nav-icons.css), which a sort option should not.
-            ['key' => 'activity', 'label' => 'Activity', 'href' => '/users/?sort=activity', 'is_active' => $activeSort === 'activity'],
             ['key' => 'active', 'label' => 'Last active', 'href' => '/users/?sort=active', 'is_active' => $activeSort === 'active'],
+            ['key' => 'activity', 'label' => 'Activity', 'href' => '/users/?sort=activity', 'is_active' => $activeSort === 'activity'],
             ['key' => 'name', 'label' => 'Name', 'href' => '/users/?sort=name', 'is_active' => $activeSort === 'name'],
         ];
     }

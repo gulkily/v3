@@ -90,6 +90,8 @@ final class ProfileRepository
     /**
      * First and latest visible post per approved username, keyed by username_token:
      * the "Joined" and "Active" dates of the directories (/users/ and /forte/users).
+     * Each key's account bootstrap anchor is one of its posts, so it counts as activity:
+     * a member approved before posting anything is active from the bootstrap.
      *
      * @return array<string, array{earliest: string, latest: string}>
      */
@@ -114,6 +116,35 @@ final class ProfileRepository
         }
 
         return $boundsByToken;
+    }
+
+    /**
+     * Account bootstrap time per identity: the created_at of the post each profile names
+     * as its bootstrap_post_id. Identities without that post are left out.
+     *
+     * @param list<string> $identityIds
+     * @return array<string, string>
+     */
+    public static function bootstrapTimesByIdentity(PDO $pdo, array $identityIds): array
+    {
+        if ($identityIds === []) {
+            return [];
+        }
+        $placeholders = implode(',', array_fill(0, count($identityIds), '?'));
+        $stmt = $pdo->prepare(
+            'SELECT profiles.identity_id, posts.created_at
+             FROM profiles
+             JOIN posts ON posts.post_id = profiles.bootstrap_post_id
+             WHERE profiles.identity_id IN (' . $placeholders . ')'
+        );
+        $stmt->execute(array_values($identityIds));
+
+        $times = [];
+        foreach ($stmt->fetchAll() as $row) {
+            $times[(string) $row['identity_id']] = (string) $row['created_at'];
+        }
+
+        return $times;
     }
 
     /**
