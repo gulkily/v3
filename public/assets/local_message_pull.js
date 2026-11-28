@@ -143,7 +143,6 @@
   var connectButton = root.querySelector('[data-local-connect]');
   var fallback = root.querySelector('[data-local-connect-fallback]');
   var fallbackLink = root.querySelector('[data-local-connect-link]');
-  var replaceBox = root.querySelector('[data-local-connect-replace]');
   function sourceOrigin() {
     var value = source();
     return new URL(value.indexOf('://') === -1 ? 'https://' + value : value).origin;
@@ -173,22 +172,25 @@
     });
   }
 
-  // A different key already here: name both and wait for an explicit choice.
-  function chooseReplace(received) {
+  // A different key already here is replaced without asking: the key from the source is the one
+  // that reads all the mail. The old one is set aside in this browser (forum_pki_previous_*), not lost.
+  var replacedNote = '';
+  var KEY_FIELDS = ['private_key', 'public_key', 'fingerprint', 'username', 'published_fingerprint'];
+  function setAsideCurrentKey(received) {
     var current = stored('forum_pki_fingerprint').toLowerCase();
-    if (!current || current === received.fingerprint) return Promise.resolve(false);
-    var short = function (fingerprint) { return '…' + fingerprint.toUpperCase().slice(-8); };
-    replaceBox.querySelector('[data-local-connect-replace-text]').textContent = 'This browser already has a key here: '
-      + (stored('forum_pki_username') || 'unnamed') + ' ' + short(current) + '. Replace it with ' + (received.username || 'your key')
-      + ' ' + short(received.fingerprint) + ' from ' + host + '?';
-    replaceBox.hidden = false;
-    return new Promise(function (resolve, reject) {
-      replaceBox.querySelector('[data-local-connect-replace-yes]').onclick = function () { replaceBox.hidden = true; resolve(true); };
-      replaceBox.querySelector('[data-local-connect-replace-no]').onclick = function () {
-        replaceBox.hidden = true;
-        reject(stepError('Kept this browser\'s key. Nothing changed.', 'local pull: connect replace', 'declined'));
-      };
-    });
+    if (!current || current === received.fingerprint) return false;
+    try {
+      KEY_FIELDS.forEach(function (field) {
+        var value = localStorage.getItem('forum_pki_' + field);
+        if (value === null) localStorage.removeItem('forum_pki_previous_' + field);
+        else localStorage.setItem('forum_pki_previous_' + field, value);
+      });
+    } catch (error) {
+      throw stepError('This browser would not save a copy of the key already here, so it was left alone.', 'local pull: connect set aside', error.message || String(error));
+    }
+    replacedNote = ' The key that was here (' + (stored('forum_pki_previous_username') || 'unnamed') + ' …'
+      + current.toUpperCase().slice(-8) + ') is kept in this browser as forum_pki_previous_private_key.';
+    return true;
   }
 
   function connect() {
@@ -203,10 +205,9 @@
     setStatus(popup ? 'Waiting for you to confirm on ' + host + '…' : 'Your browser blocked the window. Use the link to open ' + host + '.');
     return receiveKey(origin, popup).then(function (received) {
       fallback.hidden = true;
-      return chooseReplace(received).then(function (replace) {
-        setStatus('Installing your key…');
-        return window.__forumBrowserIdentity.importPrivateKey(received.privateKey, received.fingerprint, { replace: replace });
-      });
+      var replace = setAsideCurrentKey(received);
+      setStatus('Installing your key…');
+      return window.__forumBrowserIdentity.importPrivateKey(received.privateKey, received.fingerprint, { replace: replace });
     });
   }
 
@@ -342,7 +343,8 @@
       summaryNode.hidden = false;
       summaryNode.textContent = 'Pulled: ' + summaryText(total);
       pullButton.hidden = false;
-      setStatus('Connected. Open Messages to read your mail.' + (notes.length ? ' Note: ' + notes.join('; ') + '.' : ''));
+      setStatus('Connected. Open Messages to read your mail.' + (notes.length ? ' Note: ' + notes.join('; ') + '.' : '') + replacedNote);
+      replacedNote = '';
       root.dispatchEvent(new CustomEvent('local-pull:done'));
       return result;
     });
