@@ -87,6 +87,16 @@ window.forumAccountInitialNameHint();
       <button type="button" class="account-row__action account-key-viewer-copy" data-action="copy-fingerprint" hidden>Copy</button>
     </div>
   </div>
+  <div class="account-group" data-role="keychain" hidden>
+    <template data-role="keychain-row">
+      <div class="account-row" data-tone="neutral">
+        <span class="account-row__title" data-role="keychain-name"></span>
+        <span class="account-row__value account-key-fingerprint-value" data-role="keychain-fingerprint"></span>
+        <span class="account-row__value meta" data-role="keychain-active">In use</span>
+        <button type="button" class="account-row__action" data-action="use-keychain-key">Use this key</button>
+      </div>
+    </template>
+  </div>
   <div class="account-group">
     <a class="account-row account-row--link" data-tone="neutral" href="#key-backup" data-backup-open="backup" data-account-when="member"><span class="account-row__title">Save a copy of this key</span><span class="account-row__value" data-role="saved-copy-date"></span></a>
     <a class="account-row account-row--link" data-tone="neutral" href="#key-backup" data-backup-open="restore">Use a key from another device</a>
@@ -355,6 +365,44 @@ No browser private key saved yet.
       }
       syncJoinHint(root, state, username);
       syncSaveCopy(root, fingerprint);
+      syncKeychain(root, fingerprint);
+    }
+
+    // Every key this browser holds (browser_signing.js keeps forum_pki_keychain); shown with two or more.
+    function syncKeychain(root, fingerprint) {
+      var group = root.querySelector('[data-role="keychain"]');
+      var template = group && group.querySelector('[data-role="keychain-row"]');
+      if (!group || !template) {
+        return;
+      }
+      var entries = [];
+      try {
+        var parsed = JSON.parse(readStorageValue('forum_pki_keychain') || '[]');
+        entries = Array.isArray(parsed) ? parsed.filter(function (entry) {
+          return entry && /^[A-Fa-f0-9]{40}$/.test(String(entry.fingerprint || ''));
+        }) : [];
+      } catch (error) {}
+      group.querySelectorAll('.account-row').forEach(function (row) { row.remove(); });
+      group.hidden = entries.length < 2;
+      if (group.hidden) {
+        return;
+      }
+      entries.forEach(function (entry) {
+        var entryFingerprint = String(entry.fingerprint).toLowerCase();
+        var active = entryFingerprint === fingerprint;
+        var row = template.content.firstElementChild.cloneNode(true);
+        row.dataset.keychainFingerprint = entryFingerprint;
+        if (active) row.setAttribute('aria-current', 'true');
+        row.querySelector('[data-role="keychain-name"]').textContent = String(entry.username || 'guest');
+        var value = row.querySelector('[data-role="keychain-fingerprint"]');
+        value.textContent = shortFingerprint(entryFingerprint);
+        value.title = 'openpgp-' + entryFingerprint;
+        row.querySelector('[data-role="keychain-active"]').hidden = !active;
+        var use = row.querySelector('[data-action="use-keychain-key"]');
+        use.hidden = active;
+        use.dataset.fingerprint = entryFingerprint;
+        group.appendChild(row);
+      });
     }
 
     // The Save row shows when this browser last saved a copy of this key.

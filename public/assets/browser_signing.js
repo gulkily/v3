@@ -3253,6 +3253,19 @@
     }
   }
 
+  // Use this key: the chosen keychain entry becomes active the way a restore does,
+  // so the session signs out of the old key and in with this one.
+  async function useKeychainKey(root, fingerprint) {
+    const wanted = keychainFingerprint(fingerprint);
+    const entry = keychainEntries().find(function (candidate) { return candidate.fingerprint === wanted; });
+    if (!entry) {
+      const missing = new Error("That key is no longer in this browser. Reload Account to see the keys it has.");
+      missing.technicalDetails = "Step: find the key in the keychain (" + keychainStorageKey + ")\nFingerprint: " + wanted;
+      throw missing;
+    }
+    return importAccountPrivateKey(root, entry.privateKey, wanted.toLowerCase());
+  }
+
   function bindAccountKeyPage(root) {
     if (rootIsBrowserSigningBound(root)) {
       return false;
@@ -3413,6 +3426,24 @@
         }
       });
     }
+
+    root.addEventListener("click", async function (event) {
+      const button = event.target && event.target.closest ? event.target.closest('[data-action="use-keychain-key"]') : null;
+      if (!button || button.disabled) {
+        return;
+      }
+      root.querySelectorAll('[data-action="use-keychain-key"]').forEach(function (other) { other.disabled = true; });
+      try {
+        setStatus(statusNode, "Switching keys…", "info");
+        const identity = await useKeychainKey(root, button.dataset.fingerprint || "");
+        setStatus(statusNode, `Now using ${identity.username}’s key.`, "ok");
+      } catch (error) {
+        const status = statusFromError(error, "Unable to switch to that key.");
+        setStatus(statusNode, status.message, "error", { technicalDetails: status.technicalDetails || error.technicalDetails });
+      } finally {
+        root.querySelectorAll('[data-action="use-keychain-key"]').forEach(function (other) { other.disabled = false; });
+      }
+    });
 
     if (restorePrivateButton) {
       restorePrivateButton.addEventListener("click", async function () {

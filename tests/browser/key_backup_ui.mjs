@@ -176,8 +176,8 @@ try {
   assert.match(await restored.locator('[data-backup-status]').textContent(),/Backup restored/);
   assert.equal(await restored.evaluate(()=>localStorage.getItem('forum_pki_fingerprint')),otherFingerprint);
   assert.deepEqual(await restored.evaluate(()=>window.__forumBrowserIdentity.keychain().map(e=>[e.username,e.active])),[['alice',false],['other',true]]);
-  const session=await restored.evaluate(()=>fetch('/api/auth_status',{credentials:'same-origin'}).then(r=>r.text()));
-  assert(!session.toLowerCase().includes(fingerprint),'The session no longer names the old key: '+session);
+  const session=await restored.evaluate(()=>fetch('/account/key/',{credentials:'same-origin'}).then(r=>r.text()).then(html=>(/data-authenticated-identity-id="([^"]*)"/.exec(html)||[])[1]||''));
+  assert.equal(session,'openpgp:'+otherFingerprint.toLowerCase(),'The session names the restored key');
   assert.equal(await page.evaluate(()=>window.__forumOpenPgpLoader.selectedVersion),process.env.BUNDLE||'v6');
   assert.equal(await restored.evaluate(()=>window.__forumOpenPgpLoader.selectedVersion),process.env.RESTORE_BUNDLE||'v6');
   assert(requests.every(r=>!r.includes(passphrase)&&!r.includes('PRIVATE KEY')&&!r.includes(encodeURIComponent(passphrase))));

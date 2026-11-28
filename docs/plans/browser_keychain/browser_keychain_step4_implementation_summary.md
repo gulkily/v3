@@ -76,3 +76,25 @@ Step 4 entry projection (2026-11-28T19:05Z, Claude, single exposed rater): **0.8
 **Retrospective stage work: 0.12**
 
 *— Claude · 2026-11-28 UTC · Model: claude-opus-5-5*
+
+## Stage 4 - Keychain list and Use this key
+
+**Original estimate: 0.15**
+
+- Changes:
+  - `templates/pages/account_key.php`: a `data-role="keychain"` `account-group` holds a `<template>` row: name, short fingerprint, "In use" or **Use this key**. `syncKeychain` in the page script draws it from `forum_pki_keychain` before paint, hidden with fewer than two keys. It redraws on `storage` and `forum:identity-changed`, which `syncSimpleUI` already listens for.
+  - `public/assets/browser_signing.js`: `useKeychainKey(root, fingerprint)` runs `importAccountPrivateKey` with the entry's key and fingerprint, so a switch takes the Stage 3 path. A delegated click handler on Account shows "Switching keys…", then "Now using <name>’s key." or the error with Details.
+  - `tests/AccountKeyPageHooksTest.php`: three new hooks.
+- Verification:
+  - Passed: `node tests/browser/browser_keychain.mjs`. It checks the rows and active mark, then a switch from bob to alice. The server session is read from Account's HTML (`data-authenticated-identity-id`), and a second open tab marks alice without a reload.
+  - Passed: `./v3 test AccountKeyPageHooksTest` (7 passed).
+  - Passed: `node tests/browser/key_backup_ui.mjs`. Its Stage 3 session check was wrong, because `/api/auth_status` only says `status=authenticated`. It now reads Account's HTML and names the restored key.
+  - Passed by eye: the rows in Word97, Gloss and Ochre (`SCREENSHOTS=<dir> node tests/browser/browser_keychain.mjs`).
+  - Inapplicable: navigation icons, since there is no new navigation destination.
+- Notes:
+  - Only the Account page draws the keychain. The header label follows the switch through its existing listeners; the test checks it when the toolbar is present.
+- Estimate details: original scope as planned; uncertainty medium; no revision.
+
+**Retrospective stage work: 0.15**
+
+*— Claude · 2026-11-28 UTC · Model: claude-opus-5-5*
