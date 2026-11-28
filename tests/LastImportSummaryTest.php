@@ -87,7 +87,18 @@ final class LastImportSummaryTest
     }
 
     /** Written as ContentImportRunner::save() writes it: pretty JSON, `entries` after the counts. */
-    private function report(string $root, string $id, int $writtenAt, string $source, array $counts, bool $preview = false, int $entries = 1): void
+    public function testReportsFinishedInTheSameSecondFollowTheirCompletionTime(): void
+    {
+        // The page's newest request was a failed run that wrote no report, so it names neither:
+        // the later completion wins, whatever the random run suffix (this flaked the import test).
+        $root = $this->repository();
+        $this->report($root, '20261122GMT100000-ffffffffffff', 1000, 'https://zenmemes.com', ['import' => 1], completedAt: '1000.250000');
+        $this->report($root, '20261122GMT100000-000000000000', 1000, 'https://zenmemes.com', ['import' => 0, 'duplicate' => 1], completedAt: '1000.750000');
+        assertSame('20261122GMT100000-000000000000', (new LastImportSummary($root))->read('20261122GMT100001-aaaaaaaaaaaa')['id']);
+        assertSame(0, (new LastImportSummary($root))->read()['imported']);
+    }
+
+    private function report(string $root, string $id, int $writtenAt, string $source, array $counts, bool $preview = false, int $entries = 1, ?string $completedAt = null): void
     {
         $directory = $root . '/.git/instance-import/' . $id;
         mkdir($directory, 0700, true);
@@ -96,7 +107,7 @@ final class LastImportSummaryTest
             $list['records/posts/post-' . $i . '.txt'] = ['state' => 'import', 'reason' => 'New public record'];
         }
         $counts += ['import' => 0, 'duplicate' => 0, 'conflict' => 0, 'invalid' => 0, 'unsupported' => 0, 'excluded' => 0];
-        file_put_contents($directory . '/report.json', json_encode([
+        file_put_contents($directory . '/report.json', json_encode(($completedAt === null ? [] : ['completed_at' => $completedAt]) + [
             'source' => $source, 'destination' => $root, 'preview' => $preview, 'with_approvals' => false,
             'status' => $counts['conflict'] + $counts['invalid'] + $counts['unsupported'] > 0 ? 'partial' : 'complete',
             'counts' => $counts, 'excluded_archive_categories' => [], 'entries' => $list, 'review_causes' => [], 'exclusion_reasons' => [],

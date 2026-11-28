@@ -12,7 +12,8 @@ use RuntimeException;
  * Copies a member's own messages and transfers from a signed-in source into this clone.
  * Insert-only: local rows always win. A pass resumes from a private progress file and
  * removes it when it reaches the end, so the next pass rescans and picks up transfers
- * that arrived later for older messages.
+ * that arrived later for older messages. Your own messages found on the source are marked
+ * sent in the local delivery records (LocalMessageDeliveryStore), with the source's time.
  */
 final class LocalMessagePull
 {
@@ -47,6 +48,12 @@ final class LocalMessagePull
                     continue;
                 }
                 $summary[$outcome]++;
+                // Yours and on the source: sent, with the source's time. Covers messages pulled before
+                // delivery records existed and a send whose answer was lost (it was still waiting here).
+                if ($row['sender_username_token'] === $account) {
+                    $this->messages->setCreatedAt((string) $row['message_id'], (string) $row['created_at']);
+                    $this->messages->deliveries()->markSent((string) $row['message_id'], gmdate('Y-m-d\TH:i:s\Z'));
+                }
                 if (($row['read'] ?? false) === true && $row['recipient_username_token'] === $account && $row['sender_username_token'] !== $account) {
                     $this->messages->importReadMark($account, (string) $row['sender_username_token'], (string) $row['message_id']);
                     $summary['read_marked']++;

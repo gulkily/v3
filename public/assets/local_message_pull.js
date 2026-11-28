@@ -298,7 +298,7 @@
   // stage: import → pull → trust → saved → done. "imported" stops a second import in one run.
   function runConnect(saved) {
     var imported = Boolean(saved && saved.imported);
-    var total = { added: 0, existing: 0, mismatched: [], transfers_added: 0, transfers_mismatched: 0, read_marked: 0 };
+    var total = { added: 0, existing: 0, mismatched: [], transfers_added: 0, transfers_mismatched: 0, read_marked: 0, sent: 0 };
     var resumeImport = saved && saved.stage === 'import' ? waitForImport(Date.now()) : Promise.resolve();
     return resumeImport.then(connectedState).then(function (state) {
       if (state.locally_known || imported) return state;
@@ -306,6 +306,9 @@
       return runImport().then(connectedState);
     }).then(function (state) {
       if (!state.locally_known) throw stepError('The import finished, but this clone still does not know this key.', 'local pull: connect import', 'key not in the imported profiles');
+      // Messages written here go first, so the pull finds them already on the source.
+      return sendWaiting(total);
+    }).then(function () {
       saveStage('pull', { imported: imported });
       setStatus('Pulling your messages from ' + host + '… Keep this page open.');
       return pullOnce(total);
@@ -324,20 +327,81 @@
       return trustAll(candidates.keys).then(function () { return candidates; });
     }).then(function (candidates) {
       saveStage('saved', { imported: imported });
-      return relay({ action: 'saved_copies' }).then(function (saved) { return { candidates: candidates, saved: saved }; });
+      return relay({ action: 'saved_copies' }).then(function (saved) {
+        // Local Messages sends through the source from now on.
+        return relay({ action: 'connected', identity_id: currentState.identity_id }).then(function () { return { candidates: candidates, saved: saved }; });
+      });
     }).then(function (result) {
       clearStage();
       var notes = [];
       if (result.candidates.missing.length) notes.push(result.candidates.missing.length + ' sender key(s) are not in this clone yet, so their messages stay unreadable');
       if (!result.saved.saved_copies) notes.push('saved copies are off by ' + (result.saved.overridden_by === 'private-config' ? 'private config' : 'the environment') + ', so Messages decrypts on every visit');
       summaryNode.hidden = false;
-      summaryNode.textContent = 'Pulled: ' + summaryText(total);
+      summaryNode.textContent = (total.sent ? 'Sent ' + total.sent + ' waiting · ' : '') + 'Pulled: ' + summaryText(total);
       pullButton.hidden = false;
       setStatus('Connected. Open Messages to read your mail.' + (notes.length ? ' Note: ' + notes.join('; ') + '.' : '') + replacedNote);
       replacedNote = '';
-      root.dispatchEvent(new CustomEvent('local-pull:done'));
-      return result;
+      return askAboutEarlier().then(function () {
+        root.dispatchEvent(new CustomEvent('local-pull:done'));
+        return result;
+      });
     });
+  }
+
+  // Messages written in this copy go to the source through local_relay.js, which reads the
+  // source and relay token from the page; on this page they come from the card.
+  function localRelay() {
+    if (!window.ForumLocalRelay) return null;
+    root.dataset.localSource = source();
+    root.dataset.localToken = root.dataset.token;
+    return window.ForumLocalRelay;
+  }
+
+  // Waiting messages, oldest first; one that fails stops the pass and the rest stay waiting.
+  function sendWaiting(total) {
+    var send = localRelay();
+    if (!send) return Promise.resolve();
+    return send.request({ action: 'waiting' }).then(function (result) {
+      var list = result.messages || [];
+      return list.reduce(function (chain, message, index) {
+        return chain.then(function () {
+          setStatus('Sending ' + (index + 1) + ' of ' + list.length + ' waiting messages to ' + host + '…');
+          return send.deliver(message.message_id, { reencrypt: message.reencrypt }).then(function () { total.sent++; });
+        });
+      }, Promise.resolve());
+    }).catch(function (error) {
+      var stopped = new Error('A message written here was not sent: ' + error.message + ' It stays waiting.');
+      stopped.details = error.details || { step: 'local send: waiting', error: error.message };
+      throw stopped;
+    });
+  }
+
+  // Messages written here before sending existed, and not on the source: send or keep, once.
+  var earlierBox = root.querySelector('[data-local-earlier]');
+  function askAboutEarlier() {
+    var send = localRelay();
+    if (!send || !earlierBox) return Promise.resolve();
+    return send.request({ action: 'earlier' }).then(function (result) {
+      var list = result.messages || [];
+      if (!list.length) { earlierBox.hidden = true; return; }
+      var ids = JSON.stringify(list.map(function (message) { return message.message_id; }));
+      earlierBox.querySelector('[data-local-earlier-text]').textContent = list.length === 1
+        ? '1 message you wrote here isn’t on ' + host + '.'
+        : list.length + ' messages you wrote here aren’t on ' + host + '.';
+      earlierBox.querySelector('[data-local-earlier-send]').textContent = list.length === 1 ? 'Send it' : 'Send them';
+      earlierBox.querySelector('[data-local-earlier-keep]').textContent = list.length === 1 ? 'Leave it here' : 'Leave them here';
+      earlierBox.hidden = false;
+      function choose(choice) {
+        earlierBox.hidden = true;
+        var total = { sent: 0 };
+        return send.request({ action: 'mark_earlier', choice: choice, message_ids: ids }).then(function () {
+          if (choice !== 'send') return;
+          return sendWaiting(total).then(function () { setStatus('Sent ' + total.sent + (total.sent === 1 ? ' message' : ' messages') + ' to ' + host + '.'); });
+        }).catch(connectFailed);
+      }
+      earlierBox.querySelector('[data-local-earlier-send]').onclick = function () { choose('send'); };
+      earlierBox.querySelector('[data-local-earlier-keep]').onclick = function () { choose('keep'); };
+    }).catch(function () { /* The prompt is optional; Connect already succeeded. */ });
   }
 
   function connectFailed(error) {

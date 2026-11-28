@@ -102,6 +102,10 @@ if ($sameRun && $result['seconds'] !== null) {
     <p>Read your own private messages here. Connect asks <span data-local-pull-host></span> for this browser's key in a small window; it comes straight to this page, and no server sees it. Then your mail is pulled.</p>
     <div class="button-row"><button type="button" data-local-connect>Connect to <span data-local-pull-host></span></button><button type="button" data-local-pull-start hidden>Pull new messages</button></div>
     <p data-local-connect-fallback hidden><a data-local-connect-link target="forum-key-handoff" rel="opener">Open <span data-local-pull-host></span> to connect</a></p>
+    <div class="stack" data-local-earlier hidden>
+      <p data-local-earlier-text></p>
+      <div class="button-row"><button type="button" data-local-earlier-send>Send them</button><button type="button" data-local-earlier-keep>Leave them here</button></div>
+    </div>
     <p data-local-pull-status role="status">Checking this browser's key…</p>
     <p class="meta" data-local-pull-summary role="status" hidden></p>
   </article>

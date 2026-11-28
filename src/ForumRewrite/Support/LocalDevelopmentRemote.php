@@ -21,6 +21,8 @@ final class LocalDevelopmentRemote
         'GET /api/auth_challenge',
         'POST /api/authenticate_identity',
         'GET /api/private_messages/export',
+        'GET /api/private_messages/recipient_keys',
+        'POST /api/private_messages',
     ];
 
     /** Responses are read up to this many bytes; a body this long was cut off. */
@@ -100,6 +102,47 @@ final class LocalDevelopmentRemote
             throw new RuntimeException($this->source() . ' does not support pulling messages yet. Deploy a newer version there, then retry.');
         }
         return $this->okOrThrow($this->json($response), 'Could not read messages from ' . $this->source() . '.');
+    }
+
+    /** The source's current encryption keys for a username, as armored public keys. Needs a signed-in session. @return list<string> */
+    public function recipientKeys(string $usernameToken): array
+    {
+        $response = $this->call('GET', '/api/private_messages/recipient_keys', ['username_token' => $usernameToken, 'purpose' => 'encryption']);
+        $result = $this->okOrThrow($this->json($response), 'Could not get the keys of ' . $usernameToken . ' from ' . $this->source() . '.');
+        $keys = [];
+        foreach (is_array($result['keys'] ?? null) ? $result['keys'] : [] as $row) {
+            $key = is_array($row) ? (string) ($row['public_key'] ?? '') : '';
+            if (!str_contains($key, '-----BEGIN PGP PUBLIC KEY BLOCK-----')) {
+                throw new RuntimeException($this->source() . ' sent a key for ' . $usernameToken . ' that is not a public key.');
+            }
+            $keys[] = $key;
+        }
+        if ($keys === []) throw new RuntimeException($this->source() . ' has no keys for ' . $usernameToken . ' that can receive messages.');
+        return $keys;
+    }
+
+    /**
+     * Sends a message written in the local copy, with its local ID. The source returns the stored
+     * message for a repeated ID, so a retry cannot make a second copy. Needs a signed-in session.
+     *
+     * @return array{message_id:string,created_at:string,sender_username_token:string,recipient_username_token:string}
+     */
+    public function sendMessage(string $messageId, string $recipientUsernameToken, string $envelope): array
+    {
+        $response = $this->call('POST', '/api/private_messages', [], null, json_encode([
+            'message_id' => $messageId, 'recipient_username_token' => $recipientUsernameToken, 'encrypted_envelope' => $envelope,
+        ], JSON_THROW_ON_ERROR));
+        if ($response['status'] === 404 || $response['status'] === 405) {
+            throw new RuntimeException($this->source() . ' does not accept messages from here (HTTP ' . $response['status'] . ').');
+        }
+        $result = $this->okOrThrow($this->json($response), $this->source() . ' did not accept the message (HTTP ' . $response['status'] . ').');
+        $message = is_array($result['message'] ?? null) ? $result['message'] : [];
+        foreach (['message_id', 'created_at', 'sender_username_token', 'recipient_username_token'] as $field) {
+            if (!is_string($message[$field] ?? null) || $message[$field] === '') {
+                throw new RuntimeException($this->source() . ' sent an incomplete answer for the message (no ' . $field . ').');
+            }
+        }
+        return array_intersect_key($message, array_flip(['message_id', 'created_at', 'sender_username_token', 'recipient_username_token']));
     }
 
     /**

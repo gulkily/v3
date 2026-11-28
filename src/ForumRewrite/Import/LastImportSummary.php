@@ -10,8 +10,9 @@ namespace ForumRewrite\Import;
  * from Tools → Import, the local start page or `./v3 import-instance` alike, so the saved
  * reports are the one record all three share. This reads them and never writes.
  *
- * Runs are ordered by when their report was written, not by run name: names carry a start time
- * to the second and a random suffix, so two quick runs do not sort by name.
+ * Runs are ordered by when they finished (the report's completed_at, to the microsecond; older
+ * reports fall back to the file time), not by run name: names carry a start time to the second
+ * and a random suffix, so two quick runs do not sort by name.
  */
 final class LastImportSummary
 {
@@ -42,12 +43,15 @@ final class LastImportSummary
             if ($head === null || ($head['preview'] ?? false) === true || !is_string($head['source'] ?? null)) {
                 continue;
             }
-            $runs[] = ['id' => basename(dirname($path)), 'at' => (int) filemtime($path), 'head' => $head];
+            $at = (int) filemtime($path);
+            // completed_at (microseconds) orders runs finished in the same second; older reports have only the file time.
+            $order = is_numeric($head['completed_at'] ?? null) ? (float) $head['completed_at'] : (float) $at;
+            $runs[] = ['id' => basename(dirname($path)), 'at' => $at, 'order' => $order, 'head' => $head];
         }
         if ($runs === []) {
             return null;
         }
-        usort($runs, static fn (array $a, array $b): int => [$b['at'], $b['id'] === $preferRunId ? 1 : 0, $b['id']] <=> [$a['at'], $a['id'] === $preferRunId ? 1 : 0, $a['id']]);
+        usort($runs, static fn (array $a, array $b): int => [$b['order'], $b['id'] === $preferRunId ? 1 : 0, $b['id']] <=> [$a['order'], $a['id'] === $preferRunId ? 1 : 0, $a['id']]);
         $last = $runs[0];
         $source = (string) $last['head']['source'];
         $counts = [];

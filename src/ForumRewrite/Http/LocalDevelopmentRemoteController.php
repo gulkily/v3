@@ -27,6 +27,7 @@ final class LocalDevelopmentRemoteController
         private readonly ?\Closure $keyInspector = null,
         private readonly ?\Closure $pullFactory = null,
         private readonly ?\Closure $localStores = null,
+        private readonly ?\ForumRewrite\Support\LocalConnection $connection = null,
     ) {}
 
     public function handle(string $method): void
@@ -51,6 +52,13 @@ final class LocalDevelopmentRemoteController
                 'trust_candidates' => $this->trustCandidates($remote),
                 'trust' => $this->trust($remote),
                 'saved_copies' => $this->savedCopies(),
+                'connected' => $this->markConnected($remote),
+                'send_keys' => $this->sender()->keys($this->signedIn($remote), $this->connectedOwn(), $this->field('recipient_username_token', 64)),
+                'send' => $this->sender()->send($remote, $this->connectedOwn(), $this->field('message_id', 128), fn () => $this->signedIn($remote)),
+                'replace_envelope' => $this->replaceEnvelope(),
+                'waiting' => $this->waiting(),
+                'earlier' => $this->earlier(),
+                'mark_earlier' => $this->markEarlier(),
                 default => throw new InvalidArgumentException('Unknown action.'),
             };
             $this->send(['status' => 'ok'] + $result + ['source' => $remote->source()], 200);
@@ -172,6 +180,107 @@ final class LocalDevelopmentRemoteController
             $trusted[] = $candidate;
         }
         return ['trusted' => $trusted];
+    }
+
+    private function sender(): \ForumRewrite\Support\LocalMessageSend
+    {
+        return new \ForumRewrite\Support\LocalMessageSend($this->stores()[0]);
+    }
+
+    /**
+     * The key this copy is connected for, as this copy knows it. Sending is only for that key.
+     *
+     * @return array{identity_id:string,username_token:string}
+     */
+    private function connectedOwn(): array
+    {
+        $identityId = strtolower($this->field('identity_id', 128));
+        $note = $this->connection?->read();
+        if ($note === null) throw new InvalidArgumentException('This copy is not connected. Press Connect on the local start page.');
+        if ($note['identity_id'] !== $identityId) throw new InvalidArgumentException('This copy is connected for another key. Press Connect on the local start page.');
+        $local = ProfileRepository::byIdentityId($this->routes->pdo(), $identityId);
+        if ($local === null) throw new InvalidArgumentException('This clone does not know this key yet. Press Connect again.');
+        return ['identity_id' => $identityId, 'username_token' => strtolower((string) $local['username_token'])];
+    }
+
+    /** Signs the remote in with this request's challenge signature; the key must be approved there. */
+    private function signedIn(LocalDevelopmentRemote $remote): LocalDevelopmentRemote
+    {
+        $signedIn = $remote->signIn(strtolower($this->field('identity_id', 128)), $this->field('challenge', 256), $this->field('signature', 65536));
+        if (!$signedIn['approved']) throw new InvalidArgumentException('This key is not approved on ' . $remote->source() . '. Press Connect on the local start page.');
+        return $remote;
+    }
+
+    /** Your waiting messages here, oldest first, with what re-encrypting needs. @return array{messages:list<array<string, mixed>>} */
+    private function waiting(): array
+    {
+        // Before the first Connect finishes, or for another key, nothing can be waiting.
+        if (!$this->connectedFor(strtolower($this->field('identity_id', 128)))) return ['messages' => []];
+        $own = $this->connectedOwn();
+        return ['messages' => array_map(static fn (array $row): array => [
+            'message_id' => (string) $row['message_id'], 'created_at' => (string) $row['created_at'],
+            'recipient_username_token' => (string) $row['recipient_username_token'], 'encrypted_envelope' => (string) $row['encrypted_envelope'],
+            'reencrypt' => (int) $row['reencrypt'] === 1, 'attempts' => (int) $row['attempts'], 'last_error' => (string) $row['last_error'],
+        ], $this->stores()[0]->waitingFrom($own['username_token']))];
+    }
+
+    private function connectedFor(string $identityId): bool
+    {
+        return ($this->connection?->read()['identity_id'] ?? null) === $identityId;
+    }
+
+    /**
+     * Messages from you here that the source does not have and that have no delivery record:
+     * written before sending through the source existed. Ask only after a complete pull.
+     *
+     * @return array{messages:list<array{message_id:string,created_at:string,recipient_username_token:string}>}
+     */
+    private function earlier(): array
+    {
+        $own = $this->connectedOwn();
+        return ['messages' => array_map(static fn (array $row): array => array_intersect_key($row, array_flip(['message_id', 'created_at', 'recipient_username_token'])),
+            $this->stores()[0]->earlierFrom($own['username_token']))];
+    }
+
+    /** "Send them" marks them waiting (re-encrypt first); "Leave them here" keeps them here. @return array{marked:int} */
+    private function markEarlier(): array
+    {
+        $own = $this->connectedOwn();
+        $choice = $this->field('choice', 8);
+        if (!in_array($choice, ['send', 'keep'], true)) throw new InvalidArgumentException('Choose send or keep.');
+        $ids = json_decode($this->field('message_ids', 262144), true);
+        if (!is_array($ids) || !array_is_list($ids) || count($ids) > 2000) throw new InvalidArgumentException('Send at most 2000 message IDs.');
+        $store = $this->stores()[0];
+        $earlier = array_column($store->earlierFrom($own['username_token']), 'message_id');
+        $marked = 0;
+        foreach (array_values(array_intersect(array_map('strval', $ids), $earlier)) as $id) {
+            $store->deliveries()->markEarlier($id, $choice === 'send' ? 'waiting' : 'kept_local');
+            $marked++;
+        }
+        return ['marked' => $marked];
+    }
+
+    /** @return array{replaced:bool} */
+    private function replaceEnvelope(): array
+    {
+        $this->sender()->replaceEnvelope($this->connectedOwn(), $this->field('message_id', 128), $this->field('encrypted_envelope', 4194304));
+        return ['replaced' => true];
+    }
+
+    /**
+     * Connect and Pull end here: note which source and key this copy reads from, so local
+     * Messages sends through that source. Needs a key this copy knows.
+     *
+     * @return array{connected:bool,username_token:string}
+     */
+    private function markConnected(LocalDevelopmentRemote $remote): array
+    {
+        if ($this->connection === null) throw new \RuntimeException('Sending through the source is unavailable on this server.');
+        $identityId = strtolower($this->field('identity_id', 128));
+        $local = ProfileRepository::byIdentityId($this->routes->pdo(), $identityId);
+        if ($local === null) throw new InvalidArgumentException('This clone does not know this key yet. Press Connect again.');
+        $this->connection->write($remote->source(), $identityId, (string) $local['username_token']);
+        return ['connected' => true, 'username_token' => (string) $local['username_token']];
     }
 
     /**

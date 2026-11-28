@@ -23,7 +23,15 @@ final class PrivateMessageApiController
         private readonly \Closure $privateMessageStore,
         private readonly ?\Closure $recordHistoryActivity = null,
         private readonly ?\Closure $historySyncStore = null,
+        /** @var (\Closure(): (array{source:string,identity_id:string,username_token:string,connected_at:string}|null))|null */
+        private readonly ?\Closure $localConnection = null,
     ) {
+    }
+
+    /** @return array{source:string,identity_id:string,username_token:string,connected_at:string}|null */
+    private function connection(): ?array
+    {
+        return $this->localConnection === null ? null : ($this->localConnection)();
     }
 
     /** @param array<string, mixed> $query */
@@ -40,13 +48,42 @@ final class PrivateMessageApiController
         }
 
         try {
-            $message = $this->service()->send($viewer, $this->routeServices->requestData($query));
+            $input = $this->routeServices->requestData($query);
+            $message = array_key_exists('delivery', $input) ? $this->sendForDelivery($viewer, $input) : $this->service()->send($viewer, $input);
             $this->routeServices->sendJson(['status' => 'ok', 'message' => $message], 201, $this->routeServices->noStoreHeaders());
         } catch (InvalidArgumentException $exception) {
             $this->routeServices->sendJson($this->routeServices->errorPayload($exception), 400, $this->routeServices->noStoreHeaders());
         } catch (RuntimeException $exception) {
             $this->routeServices->sendJson($this->routeServices->errorPayload($exception), 403, $this->routeServices->noStoreHeaders());
         }
+    }
+
+    /**
+     * A connected local copy saves the message and its "waiting" record together; the page then
+     * delivers it to the source through the relay. Only there: elsewhere "delivery" is refused.
+     *
+     * @param array<string, mixed> $viewer
+     * @param array<string, mixed> $input
+     * @return array<string, mixed>
+     */
+    private function sendForDelivery(array $viewer, array $input): array
+    {
+        $delivery = $input['delivery'];
+        if (!is_string($delivery) || !in_array($delivery, ['waiting', 'reencrypt'], true)) throw new InvalidArgumentException('Delivery is invalid.');
+        $connection = $this->connection();
+        if ($connection === null) throw new InvalidArgumentException('This copy is not connected to a source, so it keeps messages here only.');
+        if ($connection['identity_id'] !== strtolower((string) ($viewer['identity_id'] ?? ''))) {
+            throw new InvalidArgumentException('This copy is connected for another key. Press Connect on the local start page.');
+        }
+        $store = ($this->privateMessageStore)();
+        $deliveries = $store->deliveries();
+        $message = $deliveries->transaction(function () use ($viewer, $input, $delivery, $deliveries): array {
+            $message = $this->service()->send($viewer, $input);
+            $deliveries->recordWaiting((string) $message['message_id'], $delivery === 'reencrypt');
+            return $message;
+        });
+        $record = $deliveries->get((string) $message['message_id']);
+        return $message + ['delivery_state' => (string) ($record['state'] ?? 'waiting'), 'reencrypt' => (int) ($record['reencrypt'] ?? 0)];
     }
 
     /** @param array<string, mixed> $query */
@@ -127,6 +164,8 @@ final class PrivateMessageApiController
             if (isset($query['cursor']) && !is_string($query['cursor'])) throw new InvalidHistoryCursor();
             if (isset($query['username_token']) && !is_string($query['username_token'])) throw new InvalidArgumentException('Conversation counterpart is invalid.');
             $page = $this->service()->conversationPage($viewer, (string) ($query['username_token'] ?? ''), $query['cursor'] ?? null);
+            $page['messages'] = \ForumRewrite\Messaging\LocalMessageDeliveryView::decorate(($this->privateMessageStore)(), $this->connection(),
+                (string) ($viewer['username_token'] ?? ''), $page['messages']);
             $this->routeServices->sendJson(['status' => 'ok'] + $page, 200, $this->routeServices->noStoreHeaders());
         } catch (InvalidHistoryCursor $exception) {
             $this->routeServices->sendJson(['status' => 'error', 'error' => $exception->getMessage(), 'restart' => true], 400, $this->routeServices->noStoreHeaders());

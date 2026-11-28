@@ -62,6 +62,32 @@ final class LocalMessagePullTest
         assertSame([true, 0, 30, 0], [$again['done'], $again['added'], $again['existing'], $again['transfers_added']]);
     }
 
+    public function testPullMarksYourMessagesOnTheSourceSentAndLeavesOnlyLocalOnesEarlier(): void
+    {
+        $source = new PDO('sqlite::memory:');
+        $this->seed($source, 4); // m-001 and m-003 are alice's
+        $local = new PrivateMessageStore(new PDO('sqlite::memory:'));
+        // A send whose answer was lost: same envelope here, still waiting, with this copy's time.
+        $local->storeEnvelope('m-003', '2026-11-01T09:59:00Z', 'alice', 'bob', 'key', 'cipher-3');
+        $local->deliveries()->recordWaiting('m-003', false);
+        // Written here and not on the source: one from before delivery records, one waiting now.
+        $local->storeEnvelope('here-1', '2026-11-02T00:00:00Z', 'alice', 'bob', 'key', 'here-cipher-1');
+        $local->storeEnvelope('here-2', '2026-11-02T00:01:00Z', 'alice', 'bob', 'key', 'here-cipher-2');
+        $local->deliveries()->recordWaiting('here-2', true);
+        $pull = new LocalMessagePull($local, new PrivateMessageHistorySyncStore(new PDO('sqlite::memory:')),
+            sys_get_temp_dir() . '/local-pull-' . bin2hex(random_bytes(5)) . '/p.json');
+
+        $result = $pull->run($this->remote($source, new PrivateMessageHistorySyncStore(new PDO('sqlite::memory:')), 'alice'), 'alice');
+        assertSame(true, $result['done']);
+        assertSame('sent', $local->deliveries()->get('m-001')['state'], 'Pulled messages of yours are sent');
+        assertSame('sent', $local->deliveries()->get('m-003')['state'], 'A lost answer is resolved by the pull');
+        assertSame('2026-11-01T00:03:00Z', $local->message('m-003')['created_at'], 'And takes the source time');
+        assertSame(null, $local->deliveries()->get('m-000'), 'Messages to you need no record');
+        assertSame('waiting', $local->deliveries()->get('here-2')['state']);
+        assertSame(['here-1'], array_column($local->earlierFrom('alice'), 'message_id'));
+        assertSame(['here-2'], array_column($local->waitingFrom('alice'), 'message_id'));
+    }
+
     public function testInterruptedPullResumesAndLocalMessagesAlwaysWin(): void
     {
         $source = new PDO('sqlite::memory:');

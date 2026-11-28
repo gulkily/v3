@@ -20,7 +20,17 @@ final class PrivateMessagePageController
         private readonly RouteServices $routeServices,
         private readonly \Closure $authenticatedViewerProfile,
         private readonly \Closure $privateMessageStore,
+        /** @var (\Closure(): (array{source:string,identity_id:string,username_token:string,connected_at:string}|null))|null */
+        private readonly ?\Closure $localConnection = null,
+        /** @var (\Closure(): string)|null the /local/remote relay token, for a connected local copy */
+        private readonly ?\Closure $localRelayToken = null,
     ) {
+    }
+
+    /** @return array{source:string,identity_id:string,username_token:string,connected_at:string}|null */
+    private function connection(): ?array
+    {
+        return $this->localConnection === null ? null : ($this->localConnection)();
     }
 
     public function inbox(string $method): void
@@ -113,6 +123,8 @@ final class PrivateMessagePageController
         }
         try {
             $page = $this->service()->conversationPage($viewer, $counterpartUsernameToken);
+            $page['messages'] = \ForumRewrite\Messaging\LocalMessageDeliveryView::decorate(($this->privateMessageStore)(), $this->connection(),
+                (string) ($viewer['username_token'] ?? ''), $page['messages']);
         } catch (\ForumRewrite\Security\PublicOnlyKeyException) {
             $this->accessPage($viewer, true);
             return;
@@ -120,7 +132,11 @@ final class PrivateMessagePageController
             $this->messageError('Conversation Unavailable', $exception->getMessage(), 404);
             return;
         }
-        $this->routeServices->sendHtml($this->routeServices->renderPageTemplate('private_message_conversation.php', ['counterpartUsernameToken' => strtolower($counterpartUsernameToken), 'messages' => $page['messages'], 'historyPage' => $page, 'viewerProfile' => $viewer, 'tabBarHidden' => true], strtolower($counterpartUsernameToken), 'messages', ['/assets/openpgp_loader.js', '/assets/browser_signing.js', '/assets/private_messages.js', '/assets/key_backup_status.js', '/assets/private_message_compose.js', '/assets/private_message_cache.js', '/assets/private_message_reader.js', '/assets/message_time.js', '/assets/private_message_conversation.js', '/assets/private_message_seen.js']), 200, $this->routeServices->noStoreHeaders());
+        // A connected local copy sends through its source: the page carries the source and the relay token.
+        $connection = $this->connection();
+        $localSend = $connection === null || $this->localRelayToken === null || $connection['identity_id'] !== strtolower((string) ($viewer['identity_id'] ?? '')) ? null
+            : ['source' => $connection['source'], 'token' => ($this->localRelayToken)()];
+        $this->routeServices->sendHtml($this->routeServices->renderPageTemplate('private_message_conversation.php', ['counterpartUsernameToken' => strtolower($counterpartUsernameToken), 'messages' => $page['messages'], 'historyPage' => $page, 'viewerProfile' => $viewer, 'tabBarHidden' => true, 'localSend' => $localSend], strtolower($counterpartUsernameToken), 'messages', ['/assets/openpgp_loader.js', '/assets/browser_signing.js', '/assets/private_messages.js', '/assets/key_backup_status.js', '/assets/local_relay.js', '/assets/private_message_compose.js', '/assets/private_message_cache.js', '/assets/private_message_reader.js', '/assets/message_time.js', '/assets/private_message_conversation.js', '/assets/private_message_seen.js']), 200, $this->routeServices->noStoreHeaders());
     }
 
     /**

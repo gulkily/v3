@@ -12,6 +12,8 @@ final class PrivateMessageStore
     public const MAILBOX_PAGE_SIZE = 25;
     private readonly PrivateMessageReadState $readState;
 
+    private ?LocalMessageDeliveryStore $deliveries = null;
+
     public function __construct(
         private readonly PDO $pdo,
     ) {
@@ -118,6 +120,58 @@ final class PrivateMessageStore
             ON CONFLICT(message_id) DO NOTHING');
         $stmt->execute($attempt);
         return $this->acceptedEnvelope($attempt) ?? throw new \RuntimeException('Unable to confirm private message.');
+    }
+
+    /** Delivery records of a connected local development copy (LocalMessageDeliveryStore). */
+    public function deliveries(): LocalMessageDeliveryStore
+    {
+        return $this->deliveries ??= new LocalMessageDeliveryStore($this->pdo);
+    }
+
+    /** @return array<string, string>|null */
+    public function message(string $messageId): ?array
+    {
+        $statement = $this->pdo->prepare('SELECT * FROM private_messages WHERE message_id = ?');
+        $statement->execute([$messageId]);
+        $row = $statement->fetch();
+        return $row === false ? null : $row;
+    }
+
+    /** A connected local copy takes the source's time once the source accepts the message. */
+    public function setCreatedAt(string $messageId, string $createdAt): void
+    {
+        if (preg_match('/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/', $createdAt) !== 1) throw new InvalidArgumentException('The time is invalid.');
+        $this->pdo->prepare('UPDATE private_messages SET created_at = ? WHERE message_id = ? AND created_at <> ?')->execute([$createdAt, $messageId, $createdAt]);
+    }
+
+    /** Swap the envelope of a waiting message for one re-encrypted for current keys; same sender and ID. */
+    public function replaceEnvelope(string $messageId, string $senderUsernameToken, string $envelope): void
+    {
+        $statement = $this->pdo->prepare('UPDATE private_messages SET encrypted_envelope = ? WHERE message_id = ? AND sender_username_token = ?');
+        $statement->execute([$envelope, $messageId, $senderUsernameToken]);
+        if ($statement->rowCount() !== 1) throw new InvalidArgumentException('No message of yours has this ID.');
+    }
+
+    /** @return list<array<string, mixed>> waiting messages from this sender, oldest first, with their record */
+    public function waitingFrom(string $senderUsernameToken): array
+    {
+        $this->deliveries();
+        $statement = $this->pdo->prepare('SELECT m.message_id, m.created_at, m.recipient_username_token, m.encrypted_envelope, d.reencrypt, d.attempts, d.last_error
+            FROM private_messages m JOIN private_message_deliveries d ON d.message_id = m.message_id
+            WHERE m.sender_username_token = ? AND d.state = \'waiting\' ORDER BY m.created_at, m.message_id');
+        $statement->execute([$senderUsernameToken]);
+        return $statement->fetchAll();
+    }
+
+    /** @return list<array<string, string>> messages from this sender with no delivery record: written here before sending existed */
+    public function earlierFrom(string $senderUsernameToken): array
+    {
+        $this->deliveries();
+        $statement = $this->pdo->prepare('SELECT m.message_id, m.created_at, m.recipient_username_token FROM private_messages m
+            LEFT JOIN private_message_deliveries d ON d.message_id = m.message_id
+            WHERE m.sender_username_token = ? AND d.message_id IS NULL ORDER BY m.created_at, m.message_id');
+        $statement->execute([$senderUsernameToken]);
+        return $statement->fetchAll();
     }
 
     /** @return list<array<string, string>> */
@@ -312,7 +366,9 @@ final class PrivateMessageStore
         $existing = $this->pdo->prepare('SELECT ' . implode(', ', $fields) . ' FROM private_messages WHERE message_id = ?');
         $existing->execute([$attempt['message_id']]);
         $local = $existing->fetch();
-        foreach ($fields as $field) {
+        // The time is the source's to set: a message sent from a local copy keeps this copy's time
+        // until the source's answer arrives, so only a different envelope or party is a mismatch.
+        foreach (array_diff($fields, ['created_at']) as $field) {
             if (!is_array($local) || !hash_equals((string) $local[$field], $attempt[$field])) return 'mismatch';
         }
         return 'existing';

@@ -314,8 +314,14 @@ final class LocalDevelopmentImportTest
             catch (RuntimeException $expected) { /* Expected. */ }
         }
         $call = new ReflectionMethod($remote, 'call');
-        try { $call->invoke($remote, 'POST', '/api/private_messages'); throw new LogicException('Forwarded an unlisted path'); }
-        catch (RuntimeException $expected) { assertStringContains('does not forward', $expected->getMessage()); }
+        foreach ([['POST', '/api/private_messages/read'], ['GET', '/api/private_messages/inbox'], ['POST', '/api/create_identity']] as [$method, $path]) {
+            try { $call->invoke($remote, $method, $path); throw new LogicException('Forwarded an unlisted path: ' . $method . ' ' . $path); }
+            catch (RuntimeException $expected) { assertStringContains('does not forward', $expected->getMessage()); }
+        }
+        // The whole list, so adding a path is a visible change: key lookups, sign-in, the export, and sending.
+        assertSame(['GET /api/get_username', 'GET /api/get_profile', 'GET /api/auth_challenge', 'POST /api/authenticate_identity',
+            'GET /api/private_messages/export', 'GET /api/private_messages/recipient_keys', 'POST /api/private_messages'],
+            \ForumRewrite\Support\LocalDevelopmentRemote::PATHS);
         assertSame(3, count($seen));
     }
 
