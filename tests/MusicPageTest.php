@@ -55,6 +55,31 @@ final class MusicPageTest
         }
     }
 
+    public function testRowsLeaveOutTheReplyCountAndThePoster(): void
+    {
+        $this->withSite('mitrapclub', function (string $repositoryRoot, string $databasePath): void {
+            $this->writePost($repositoryRoot, 'thread-music-talked', "Subject: DC3 - SEEK\n\nhttps://www.youtube.com/watch?v=GQLciY_ityU", '2026-07-01T00:00:00Z', 'music');
+            file_put_contents($repositoryRoot . '/records/posts/reply-music-talked.txt', "Post-ID: reply-music-talked\nCreated-At: 2026-07-02T00:00:00Z\nBoard-Tags: general\nThread-ID: thread-music-talked\nParent-ID: thread-music-talked\n\nGreat track.\n");
+            $this->commit($repositoryRoot);
+            $application = new Application(dirname(__DIR__), $repositoryRoot, $databasePath);
+            $row = $this->row($this->markup($this->render($application, '/music/')), 'thread-music-talked');
+            $boardRow = $this->row($this->markup($this->render($application, '/threads/')), 'thread-music-talked');
+            assertStringContains('1 reply', $boardRow, 'The Board still counts replies.');
+            assertStringContains('guest', $boardRow, 'The Board still names the poster.');
+            assertStringNotContains('thread-row__count', $row, 'No reply count on a Music row.');
+            assertStringNotContains('guest', $row, 'No poster on a Music row.');
+            assertStringContains('<time datetime="2026-07-01T00:00:00Z"', $row, 'The date stays.');
+        });
+    }
+
+    private function row(string $page, string $postId): string
+    {
+        $start = strpos($page, 'id="post-' . $postId . '"');
+        assertTrue($start !== false, 'Row for ' . $postId);
+
+        return substr($page, (int) $start, (int) strpos($page, '</article>', (int) $start) - (int) $start);
+    }
+
     public function testShareBoxPostsATaggedTrackAndReturnsToTheMusicPage(): void
     {
         putenv('FORUM_MEDIA_EMBEDS_ENABLED=true');

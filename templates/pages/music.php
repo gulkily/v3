@@ -31,6 +31,7 @@
     'thread' => $thread,
     'rowPlayer' => $thread['music_link'] === null ? '' : $br($thread['music_link']),
     'rowPlayerLink' => $thread['music_link'],
+    'rowBare' => true,
 ]), 2) ?>
 <?php endforeach; ?>
   </div>
