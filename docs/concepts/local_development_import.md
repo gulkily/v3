@@ -10,7 +10,7 @@ Sources: [request guard and token](../../src/ForumRewrite/Support/LocalDevelopme
 
 Name: Messages pull
 Purpose: Let a member read their own private messages in a local clone, with the private key staying in browsers.
-Scenario: On the local development page, **Your messages** has one button, **Connect to zenmemes.com**. It opens the source's [key handoff](key_handoff.md) in a small window, where one click on **Use it there** sends that browser's key to this page. A different key already here is replaced without asking and set aside in this browser as `forum_pki_previous_*`, so it is not lost. The page then runs the rest in one pass, with its progress in one status line:
+Scenario: On the local development page, **Your messages** has one button, **Connect to zenmemes.com**. It opens the source's [key handoff](key_handoff.md) in a small window, where one click on **Use it there** sends that browser's key to this page. A different key already here is replaced without asking and stays in this browser's [keychain](browser_keychain.md), so it is not lost. The page then runs the rest in one pass, with its progress in one status line:
 1. It checks that the source approves the key and both sides use the same name for it.
 2. It imports public content, only when this clone does not know the key yet.
 3. It pulls: signs in, copies the member's envelopes and history-sync transfers under their original IDs, and copies read state once.

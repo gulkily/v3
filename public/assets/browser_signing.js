@@ -1764,6 +1764,35 @@
     }
   }
 
+  // Connect once set a replaced key aside in one slot (forum_pki_previous_*). Move it into the
+  // keychain, and delete the slot only once the keychain holds it.
+  function migratePreviousKey() {
+    const prefix = "forum_pki_previous_";
+    try {
+      const previous = {
+        username: localStorage.getItem(prefix + "username") || "guest",
+        publicKey: localStorage.getItem(prefix + "public_key") || "",
+        privateKey: localStorage.getItem(prefix + "private_key") || "",
+        fingerprint: localStorage.getItem(prefix + "fingerprint") || "",
+      };
+      if (previous.privateKey === "") return false;
+      addToKeychain(previous);
+      const fingerprint = keychainFingerprint(previous.fingerprint);
+      if (!keychainEntries().some(function (entry) { return entry.fingerprint === fingerprint && entry.privateKey === previous.privateKey; })) {
+        return false;
+      }
+      ["private_key", "public_key", "fingerprint", "username", "published_fingerprint"].forEach(function (field) {
+        localStorage.removeItem(prefix + field);
+      });
+      return true;
+    } catch (error) {
+      if (window.console && typeof window.console.warn === "function") {
+        window.console.warn("Keychain: could not move forum_pki_previous_* into the keychain; it was left in place.", error);
+      }
+      return false;
+    }
+  }
+
   function keychainSummary() {
     const active = keychainFingerprint(localStorage.getItem(storageKeys.fingerprint));
     return keychainEntries().map(function (entry) {
@@ -3060,6 +3089,7 @@
   if (typeof window !== "undefined") {
     // A key that was active before the keychain existed joins it on the first load.
     rememberActiveKey();
+    migratePreviousKey();
     window.__forumBrowserIdentity = {
       // Installs a key handed over from another page (key_handoff.js) exactly as a backup restore does.
       importPrivateKey: function (text, fingerprint, options) {

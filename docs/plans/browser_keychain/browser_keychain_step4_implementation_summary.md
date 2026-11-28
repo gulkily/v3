@@ -35,3 +35,24 @@ Step 4 entry projection (2026-11-28T19:05Z, Claude, single exposed rater): **0.8
 **Retrospective stage work: 0.12**
 
 *— Claude · 2026-11-28 UTC · Model: claude-opus-5-5*
+
+## Stage 2 - Retire `forum_pki_previous_*`
+
+**Original estimate: 0.08**
+
+- Changes:
+  - `public/assets/browser_signing.js`: `migratePreviousKey()` runs on load. It moves a `forum_pki_previous_*` key into the keychain, and deletes the slot only once the keychain holds that exact private key.
+  - `public/assets/local_message_pull.js`: `setAsideCurrentKey` becomes `replacesCurrentKey`. It no longer writes the slot, because `saveImportedBrowserIdentity` now keeps the old key. The final status says the old key "is still in this browser; switch back on Account."
+  - `docs/concepts/local_development_import.md`: names the keychain instead of the slot. The link to `browser_keychain.md` resolves once Stage 6 adds that entry.
+  - `tests/browser/key_handoff.mjs`: case 7 checks the old and new keys in the keychain and no slot.
+- Verification:
+  - Passed: `node tests/browser/browser_keychain.mjs`, now with the migration case.
+  - Passed: `node tests/browser/key_handoff.mjs`.
+  - Unverified: the new status note. Case 7 stops before Connect's whole pass ends, so the final status never shows; the old test didn't check it either. Stage 6 checks it with the full replay or reports it unverified.
+- Notes:
+  - Stage 1's commit carries a `Feedback: PF-20261104-F19` trailer, but the item file wasn't updated in that commit as `AGENTS.md` asks. Stages 2–5 leave the trailer off. Stage 6 carries it and updates the item.
+- Estimate details: original scope as planned; uncertainty low; no revision.
+
+**Retrospective stage work: 0.08**
+
+*— Claude · 2026-11-28 UTC · Model: claude-opus-5-5*

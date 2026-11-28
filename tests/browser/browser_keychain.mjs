@@ -61,6 +61,17 @@ try {
   // The same key again adds no second entry.
   assert.equal(await importKey(page, bob), 'ok');
   assert.equal((await keychain(page)).length, 2);
+
+  // Stage 2: a key set aside by Connect before the keychain (forum_pki_previous_*) moves into it on load.
+  const carol = await makeKey('carol');
+  await page.evaluate(k => {
+    for (const [name, value] of Object.entries({ username: k.name, private_key: k.privateKey, public_key: k.publicKey, fingerprint: k.fingerprint, published_fingerprint: k.fingerprint })) localStorage.setItem('forum_pki_previous_' + name, value);
+  }, carol);
+  await page.reload();
+  await page.waitForFunction(() => Boolean(window.__forumBrowserIdentity));
+  assert.deepEqual((await keychain(page)).map(e => [e.username, e.active]), [['alice', false], ['bob', true], ['carol', false]]);
+  assert.deepEqual(await page.evaluate(() => Object.keys(localStorage).filter(k => k.startsWith('forum_pki_previous_'))), []);
+  assert.equal(await page.evaluate(fp => JSON.parse(localStorage.getItem('forum_pki_keychain')).find(e => e.fingerprint === fp).privateKey, carol.fingerprint), carol.privateKey);
   assert.deepEqual(errors, []);
   console.log('browser_keychain: ok');
 } finally {
