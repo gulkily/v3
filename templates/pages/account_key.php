@@ -94,6 +94,7 @@ window.forumAccountInitialNameHint();
         <span class="account-row__value account-key-fingerprint-value" data-role="keychain-fingerprint"></span>
         <span class="account-row__value meta" data-role="keychain-active">In use</span>
         <button type="button" class="account-row__action" data-action="use-keychain-key">Use this key</button>
+        <button type="button" class="account-row__action" data-tone="danger" data-action="remove-keychain-key">Remove</button>
       </div>
     </template>
   </div>
@@ -401,6 +402,11 @@ No browser private key saved yet.
         var use = row.querySelector('[data-action="use-keychain-key"]');
         use.hidden = active;
         use.dataset.fingerprint = entryFingerprint;
+        // The key in use is removed with Remove this key below.
+        var remove = row.querySelector('[data-action="remove-keychain-key"]');
+        remove.hidden = active;
+        remove.dataset.fingerprint = entryFingerprint;
+        remove.dataset.username = String(entry.username || 'guest');
         group.appendChild(row);
       });
     }
@@ -552,7 +558,24 @@ No browser private key saved yet.
       }
       var saveFirst = dialog.querySelector('[data-role="remove-save-first"]');
 
+      // Remove on a keychain row: that key, which isn't in use, so no session or approval changes.
+      root.addEventListener('click', function (event) {
+        var button = event.target && event.target.closest ? event.target.closest('[data-action="remove-keychain-key"]') : null;
+        if (!button) {
+          return;
+        }
+        dialog.dataset.removeFingerprint = button.dataset.fingerprint || '';
+        dialog.querySelector('[data-role="remove-consequence"]').textContent = 'Posts stay under ' + (button.dataset.username || 'guest') + '.';
+        saveFirst.hidden = true;
+        if (typeof dialog.showModal === 'function') {
+          dialog.showModal();
+        } else {
+          dialog.setAttribute('open', '');
+        }
+      });
+
       open.addEventListener('click', function () {
+        dialog.dataset.removeFingerprint = '';
         var name = readStorageValue('forum_pki_username') || 'guest';
         var approved = root.dataset.accountState === 'approved';
         var saved = readStorageValue('forum_pki_backup_verified_' + storedFingerprint()) !== '';

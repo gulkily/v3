@@ -11,7 +11,6 @@
   };
   const browserKeyCreationBackdateMilliseconds = 60 * 1000;
   let actionTimingSequence = 0;
-  let clearedKeypairBackup = null;
   let identityPreparationPromise = null;
   const pendingReplyOperations = new Set();
   const pendingThreadOperations = new Set();
@@ -1699,6 +1698,10 @@
   }
 
   function writeKeychain(entries) {
+    if (entries.length === 0) {
+      localStorage.removeItem(keychainStorageKey);
+      return;
+    }
     const text = JSON.stringify(entries);
     localStorage.setItem(keychainStorageKey, text);
     if (localStorage.getItem(keychainStorageKey) !== text) {
@@ -1800,66 +1803,81 @@
     });
   }
 
+  // Undo after Remove: the removed key waits here for five minutes, across reloads, then is gone.
+  const removedKeyStorageKey = "forum_pki_removed";
+  const removedKeyUndoMilliseconds = 5 * 60 * 1000;
+
   function loadClearedKeypairBackup() {
-    return clearedKeypairBackup;
+    let record = null;
+    try {
+      record = JSON.parse(localStorage.getItem(removedKeyStorageKey) || "null");
+    } catch (error) {
+      record = null;
+    }
+    const age = record ? Date.now() - Number(record.removedAt) : NaN;
+    if (!record || !record.entry || String(record.entry.privateKey || "") === "" || !(age >= 0 && age < removedKeyUndoMilliseconds)) {
+      if (localStorage.getItem(removedKeyStorageKey) !== null) localStorage.removeItem(removedKeyStorageKey);
+      return null;
+    }
+    return record;
   }
 
-  function saveClearedKeypairBackup() {
-    const backup = {
-      username: localStorage.getItem(storageKeys.username) || "",
-      publicKey: localStorage.getItem(storageKeys.publicKey) || "",
-      privateKey: localStorage.getItem(storageKeys.privateKey) || "",
-      fingerprint: localStorage.getItem(storageKeys.fingerprint) || "",
-      publishedFingerprint: localStorage.getItem(storageKeys.publishedFingerprint) || "",
-      composePromptCancelled: localStorage.getItem(storageKeys.composePromptCancelled) || "",
-    };
-
-    if (!backup.publicKey && !backup.privateKey) {
-      clearedKeypairBackup = null;
-      return false;
+  // Keeps the key being removed for Undo. Throws if it can't, so nothing is removed unkept.
+  function saveClearedKeypairBackup(fingerprint) {
+    const active = keychainFingerprint(localStorage.getItem(storageKeys.fingerprint));
+    const entry = keychainEntries().find(function (candidate) { return candidate.fingerprint === fingerprint; })
+      || (fingerprint === active ? Object.assign(activeKeyIdentity(), { fingerprint: active, addedAt: new Date().toISOString() }) : null);
+    if (!entry || String(entry.privateKey || "") === "") {
+      return null;
     }
-
-    clearedKeypairBackup = backup;
-    return true;
+    const record = {
+      entry: entry,
+      wasActive: fingerprint === active,
+      publishedFingerprint: fingerprint === active ? localStorage.getItem(storageKeys.publishedFingerprint) || "" : "",
+      composePromptCancelled: fingerprint === active ? localStorage.getItem(storageKeys.composePromptCancelled) || "" : "",
+      removedAt: Date.now(),
+    };
+    const text = JSON.stringify(record);
+    localStorage.setItem(removedKeyStorageKey, text);
+    if (localStorage.getItem(removedKeyStorageKey) !== text) {
+      throw new Error("The removed key could not be kept for Undo.");
+    }
+    return record;
   }
 
   function clearClearedKeypairBackup() {
-    clearedKeypairBackup = null;
+    localStorage.removeItem(removedKeyStorageKey);
   }
 
+  // Puts the removed key back in the keychain. It becomes active again only if no key is active now;
+  // otherwise Use this key switches to it.
   function restoreClearedKeypairBackup() {
-    const backup = loadClearedKeypairBackup();
-    if (!backup || (!backup.publicKey && !backup.privateKey)) {
+    const record = loadClearedKeypairBackup();
+    if (!record) {
       return false;
     }
-
-    keepActiveKeyBeforeReplacing();
-    localStorage.setItem(storageKeys.username, backup.username || "guest");
-    localStorage.setItem(storageKeys.publicKey, backup.publicKey);
-    localStorage.setItem(storageKeys.privateKey, backup.privateKey);
-
-    if (backup.fingerprint) {
-      localStorage.setItem(storageKeys.fingerprint, backup.fingerprint);
-    } else {
-      localStorage.removeItem(storageKeys.fingerprint);
+    addToKeychain(record.entry);
+    if (!hasBrowserKeypair()) {
+      localStorage.setItem(storageKeys.username, record.entry.username || "guest");
+      localStorage.setItem(storageKeys.publicKey, record.entry.publicKey || "");
+      localStorage.setItem(storageKeys.privateKey, record.entry.privateKey);
+      localStorage.setItem(storageKeys.fingerprint, record.entry.fingerprint);
+      if (record.wasActive && record.publishedFingerprint) {
+        localStorage.setItem(storageKeys.publishedFingerprint, record.publishedFingerprint);
+      } else {
+        localStorage.removeItem(storageKeys.publishedFingerprint);
+      }
+      if (record.wasActive && record.composePromptCancelled) {
+        localStorage.setItem(storageKeys.composePromptCancelled, record.composePromptCancelled);
+      } else {
+        localStorage.removeItem(storageKeys.composePromptCancelled);
+      }
     }
-
-    if (backup.publishedFingerprint) {
-      localStorage.setItem(storageKeys.publishedFingerprint, backup.publishedFingerprint);
-    } else {
-      localStorage.removeItem(storageKeys.publishedFingerprint);
-    }
-
-    if (backup.composePromptCancelled) {
-      localStorage.setItem(storageKeys.composePromptCancelled, backup.composePromptCancelled);
-    } else {
-      localStorage.removeItem(storageKeys.composePromptCancelled);
-    }
-
     clearClearedKeypairBackup();
-    rememberActiveKey();
     return true;
   }
+
+  let undoExpiryTimer = null;
 
   function renderUndoState(root) {
     const undoLink = root.querySelector('[data-action="undo-clear-browser-key"]');
@@ -1867,7 +1885,14 @@
       return;
     }
 
-    undoLink.hidden = !loadClearedKeypairBackup();
+    const record = loadClearedKeypairBackup();
+    undoLink.hidden = !record;
+    // Hide Undo when its window ends, even if nothing else redraws the page.
+    if (undoExpiryTimer && typeof window.clearTimeout === "function") window.clearTimeout(undoExpiryTimer);
+    undoExpiryTimer = record && typeof window.setTimeout === "function" ? window.setTimeout(function () {
+      undoExpiryTimer = null;
+      renderSavedState(root);
+    }, Math.max(0, Number(record.removedAt) + removedKeyUndoMilliseconds - Date.now()) + 50) : null;
   }
 
   function normalizeUsername(value) {
@@ -2448,7 +2473,6 @@
     localStorage.setItem(storageKeys.fingerprint, String(identity.fingerprint || "").trim().toUpperCase());
     localStorage.removeItem(storageKeys.publishedFingerprint);
     localStorage.removeItem(storageKeys.composePromptCancelled);
-    clearClearedKeypairBackup();
     rememberActiveKey();
   }
 
@@ -2664,7 +2688,6 @@
     localStorage.setItem(storageKeys.privateKey, result.privateKey);
     localStorage.setItem(storageKeys.fingerprint, fingerprint);
     localStorage.removeItem(storageKeys.publishedFingerprint);
-    clearClearedKeypairBackup();
     rememberActiveKey();
     await syncIdentityHint(preferredIdentityHint(), timing);
     renderSavedState(root);
@@ -3184,7 +3207,6 @@
   async function importAccountPrivateKey(root, text, expectedFingerprint = "", options = {}) {
     const previousIdentity = browserIdentitySnapshot();
     const previousKeychain = localStorage.getItem(keychainStorageKey);
-    const previousClearedKey = clearedKeypairBackup;
     const identity = await deriveIdentityFromPrivateKey(text);
     const newFingerprint = identity.fingerprint.toLowerCase();
     if (expectedFingerprint) {
@@ -3198,17 +3220,18 @@
     }
     // A different key replaces the active one: the keychain keeps the old key, and the session
     // signs out of it before signing in with the new one.
-    const authState = document.querySelector("[data-private-site-auth-state]");
-    const sessionFingerprint = String(root.dataset.authenticatedIdentityId || (authState && authState.dataset.authenticatedIdentityId) || "")
+    const authState = typeof document.querySelector === "function" ? document.querySelector("[data-private-site-auth-state]") : null;
+    const rootData = root.dataset || {};
+    const sessionFingerprint = String(rootData.authenticatedIdentityId || (authState && authState.dataset && authState.dataset.authenticatedIdentityId) || "")
       .replace(/^openpgp:/, "").toLowerCase();
     const previousFingerprint = keychainFingerprint(previousIdentity[storageKeys.fingerprint]).toLowerCase();
     const switching = (previousFingerprint !== "" && previousFingerprint !== newFingerprint)
       || (sessionFingerprint !== "" && sessionFingerprint !== newFingerprint);
     if (switching) {
       await clearAuthenticatedIdentity();
-      root.dataset.authenticatedIdentityId = "";
-      root.dataset.authenticatedUsername = "";
-      if (authState) authState.dataset.authenticatedIdentityId = "";
+      rootData.authenticatedIdentityId = "";
+      rootData.authenticatedUsername = "";
+      if (authState && authState.dataset) authState.dataset.authenticatedIdentityId = "";
     }
     const identityKeys = [storageKeys.username, storageKeys.publicKey, storageKeys.privateKey, storageKeys.fingerprint];
     let installed = null;
@@ -3222,7 +3245,7 @@
       if (switching && window.PrivateSiteAuth && typeof window.PrivateSiteAuth.authenticateInPlace === "function") {
         // A switch stays on the page; a failure here puts the previous key back below.
         const result = await window.PrivateSiteAuth.authenticateInPlace({ force: true });
-        if (result && result.identityId) root.dataset.authenticatedIdentityId = result.identityId;
+        if (result && result.identityId) rootData.authenticatedIdentityId = result.identityId;
       } else if (expectedFingerprint && window.PrivateSiteAuth && typeof window.PrivateSiteAuth.authenticate === "function") {
         // A restored key must also resume the public site's session, not only members-only sessions.
         await window.PrivateSiteAuth.authenticate();
@@ -3239,7 +3262,6 @@
         if (previousKeychain === null) localStorage.removeItem(keychainStorageKey);
         else localStorage.setItem(keychainStorageKey, previousKeychain);
         rememberActiveKey();
-        clearedKeypairBackup = previousClearedKey;
         // The session was signed out of the old key; sign it back in, quietly and best effort.
         if (switching && previousFingerprint !== "") {
           await authenticatePrivateSiteIfAvailable().catch(function () {});
@@ -3427,7 +3449,7 @@
       });
     }
 
-    root.addEventListener("click", async function (event) {
+    if (typeof root.addEventListener === "function") root.addEventListener("click", async function (event) {
       const button = event.target && event.target.closest ? event.target.closest('[data-action="use-keychain-key"]') : null;
       if (!button || button.disabled) {
         return;
@@ -3463,48 +3485,76 @@
       });
     }
 
-    // Saved private-message copies (private_message_cache.js) belong to this identity; remove them with it.
-    function clearSavedMessageCopies() {
-      if (window.ForumPrivateMessageCache) return window.ForumPrivateMessageCache.clearAll();
-      return new Promise(function (resolve) {
-        try {
-          const call = window.indexedDB.deleteDatabase("forum-private-message-cache-v1");
-          call.onsuccess = call.onerror = function () { resolve(); };
-          setTimeout(resolve, 3000);
-        } catch (error) {
-          resolve();
-        }
-      });
+    // Saved private-message copies (private_message_cache.js) belong to one key; remove them with it.
+    // When no key is left in this browser, the whole cache goes, as before.
+    function clearSavedMessageCopies(fingerprint, everything) {
+      const cache = window.ForumPrivateMessageCache;
+      const work = cache && !everything && typeof cache.clearOwner === "function"
+        ? cache.clearOwner(fingerprint)
+        : cache && everything ? cache.clearAll()
+          : everything ? new Promise(function (resolve) {
+            const call = window.indexedDB.deleteDatabase("forum-private-message-cache-v1");
+            call.onsuccess = call.onerror = function () { resolve(); };
+          }) : Promise.resolve();
+      return Promise.race([
+        Promise.resolve(work).catch(function () {}),
+        new Promise(function (resolve) { if (typeof window.setTimeout === "function") window.setTimeout(resolve, 3000); }),
+      ]);
     }
 
+    // Remove: one key leaves this browser, from the keychain and, if it is in use, from the active slot.
+    // The remove dialog names the key (data-remove-fingerprint); none named means the key in use.
     async function clearBrowserIdentity() {
+      const dialog = root.querySelector('[data-role="remove-dialog"]');
+      const active = keychainFingerprint(localStorage.getItem(storageKeys.fingerprint));
+      const target = keychainFingerprint(dialog && dialog.dataset.removeFingerprint) || active;
+      const removingActive = target !== "" && target === active;
+      let kept = null;
       try {
-        await clearAuthenticatedIdentity();
-        // The session is signed out now, so a restored or new key signs in again.
-        root.dataset.authenticatedIdentityId = "";
-        root.dataset.authenticatedUsername = "";
-        saveClearedKeypairBackup();
-        localStorage.removeItem(storageKeys.username);
-        localStorage.removeItem(storageKeys.publicKey);
-        localStorage.removeItem(storageKeys.privateKey);
-        localStorage.removeItem(storageKeys.fingerprint);
-        localStorage.removeItem(storageKeys.publishedFingerprint);
-        localStorage.removeItem(storageKeys.composePromptCancelled);
-        await clearSavedMessageCopies();
+        if (!target) {
+          throw new Error("No key is selected to remove.");
+        }
+        kept = saveClearedKeypairBackup(target);
+        if (removingActive) {
+          await clearAuthenticatedIdentity();
+          // The session is signed out now, so a restored or new key signs in again.
+          root.dataset.authenticatedIdentityId = "";
+          root.dataset.authenticatedUsername = "";
+        }
+        writeKeychain(keychainEntries().filter(function (entry) { return entry.fingerprint !== target; }));
+        if (removingActive) {
+          localStorage.removeItem(storageKeys.username);
+          localStorage.removeItem(storageKeys.publicKey);
+          localStorage.removeItem(storageKeys.privateKey);
+          localStorage.removeItem(storageKeys.fingerprint);
+          localStorage.removeItem(storageKeys.publishedFingerprint);
+          localStorage.removeItem(storageKeys.composePromptCancelled);
+        }
+        await clearSavedMessageCopies(target, keychainEntries().length === 0);
         renderSavedState(root);
-        if (publicKeyField) {
+        if (publicKeyField && removingActive) {
           publicKeyField.value = "";
         }
 
-        setStatus(statusNode, "Cleared the saved browser keypair from local storage.", "ok");
-        if (document.documentElement
+        setStatus(statusNode, removingActive
+          ? "Cleared the saved browser keypair from local storage."
+          : `Removed ${kept ? kept.entry.username : "that"} key from this browser.`, "ok");
+        if (removingActive && document.documentElement
           && document.documentElement.dataset.approvedMembersOnly === "1"
           && window.location
           && typeof window.location.assign === "function") {
           window.location.assign("/lobby/");
         }
       } catch (error) {
-        setStatus(statusNode, error instanceof Error ? error.message : "Unable to clear the saved browser keypair.", "error");
+        // Nothing was deleted unless the keychain write succeeded; drop an Undo that would restore a key still here.
+        if (kept && keychainEntries().some(function (entry) { return entry.fingerprint === target; })) {
+          clearClearedKeypairBackup();
+        }
+        const status = statusFromError(error, "Unable to remove that key from this browser.");
+        setStatus(statusNode, status.message, "error", {
+          technicalDetails: status.technicalDetails || "Step: remove key " + target + " from this browser\nError: " + status.message,
+        });
+        renderSavedState(root);
       }
     }
 
@@ -3516,6 +3566,15 @@
       clearIdentityButton.addEventListener("click", clearBrowserIdentity);
     }
 
+    // After a reload inside the Undo window, say what was removed so Undo isn't shown alone.
+    const pendingRemoval = loadClearedKeypairBackup();
+    if (pendingRemoval) {
+      setStatus(statusNode, pendingRemoval.wasActive
+        ? "Cleared the saved browser keypair from local storage."
+        : `Removed ${pendingRemoval.entry.username || "that"} key from this browser.`, "ok");
+      renderSavedState(root);
+    }
+
     if (undoClearLink) {
       undoClearLink.addEventListener("click", async function (event) {
         event.preventDefault();
@@ -3523,7 +3582,7 @@
         try {
           const restored = restoreClearedKeypairBackup();
           if (!restored) {
-            setStatus(statusNode, "No recently cleared browser keypair is available to restore.", "error");
+            setStatus(statusNode, "That key is gone from this browser. Use a key from another device to bring it back from a saved copy.", "error");
             renderSavedState(root);
             return;
           }
@@ -3535,7 +3594,10 @@
           }
           setStatus(statusNode, "Restored the recently cleared browser keypair.", "ok");
         } catch (error) {
-          setStatus(statusNode, error instanceof Error ? error.message : "Unable to restore the cleared browser keypair.", "error");
+          const status = statusFromError(error, "Unable to restore the cleared browser keypair.");
+          setStatus(statusNode, status.message, "error", {
+            technicalDetails: status.technicalDetails || "Step: put the removed key back (" + removedKeyStorageKey + ")\nError: " + status.message,
+          });
         }
       });
     }

@@ -98,3 +98,32 @@ Step 4 entry projection (2026-11-28T19:05Z, Claude, single exposed rater): **0.8
 **Retrospective stage work: 0.15**
 
 *— Claude · 2026-11-28 UTC · Model: claude-opus-5-5*
+
+## Stage 5 - Remove one key, with a stored Undo
+
+**Original estimate: 0.15**
+
+**Revised estimate: 0.25** (2026-11-28T20:10Z; same scope; new understanding: one test that was already failing to fix, and the unit test stubs behind `BrowserSigningNormalizationTest`)
+
+- Changes:
+  - `public/assets/browser_signing.js`: `forum_pki_removed` replaces the in-memory `clearedKeypairBackup`. It holds the removed keychain entry and its removal time, and expires after five minutes; each load purges an expired record. `clearBrowserIdentity` removes the key named by the remove dialog (`data-remove-fingerprint`), or the key in use. It keeps the key for Undo first, so nothing is removed unkept. It signs the session out only when the key in use goes, and deletes only that key's saved copies; the whole cache goes once no key is left. An empty keychain is deleted, not stored as `[]`.
+  - Undo puts the key back in the keychain. It becomes active only if no key is active now; otherwise **Use this key** switches to it. Making or importing a key no longer cancels Undo. After a reload inside the window, Account says what was removed, so Undo isn't shown alone. Undo hides itself when the window ends. After that, Undo says the key is gone and points to **Use a key from another device**.
+  - `public/assets/private_message_cache.js`: `clearOwner(fingerprint)` deletes one key's entries (`<owner>:*`).
+  - `src/ForumRewrite/Http/ComposeAndAccountKeyController.php`: Account also loads `private_message_cache.js`, so Remove can use `clearOwner`. This reuses the cache instead of duplicating its IndexedDB code.
+  - `templates/pages/account_key.php`: keychain rows for keys not in use get **Remove**, through the same `#key-remove` dialog ("Posts stay under <name>.").
+- Verification:
+  - Passed: `node tests/browser/browser_keychain.mjs`. Removing bob deletes only bob's saved copy and leaves the session on alice. A reload still offers Undo, and Undo brings bob back without making him active. Removing the key in use empties the active slot and its copies. With the record six minutes old, Undo is hidden, the record is purged and no `localStorage` value holds the key.
+  - Passed: `CHROMIUM_PATH=/opt/google/chrome/chrome node tests/browser/private_message_cache_browser.mjs`, with a new `clearOwner` case.
+  - Passed: `./v3 test --smoke AccountKeyPageHooksTest BrowserSigningNormalizationTest KeyBootstrapTest LocalAppSmokeTest` (608 passed).
+  - Passed: `key_backup_ui.mjs` (public site and `MEMBERS_ONLY=true`), `key_handoff.mjs`, `key_bootstrap.mjs`, `account_states.mjs`, `testing_self_approval.mjs`.
+  - Not run: the full suite.
+- Notes:
+  - **Commits for Stages 1–4 failed `BrowserSigningNormalizationTest` (8 tests).** I didn't run that class until this stage. Its Node stubs have no `root.addEventListener` and no `root.dataset`, and two tests pin the order of storage writes and requests. The code now checks for both before use. The tests now skip the keychain write and expect the sign-out on a switch. The Clear test expects only the Undo record to remain. Main passes 95/95; this branch now does too.
+  - **Test already failing on main, fixed as our rule requires:** `tests/browser/account_states.mjs` failed on `1d98d94` too. Its "a local key is replaced" case predates `125a58c0` ("Continue names an existing key rather than replacing it"). It now expects naming, waits for the saved name instead of racing it, and accepts registration through `finalize_profile_name`. The rename control is found by `data-action`, because a key named guest shows "Choose a name". The updated test passes on `1d98d94` and on this branch.
+  - The undo-expiry and copy-deletion timers use `window.setTimeout` when it exists, so Node test stubs don't wait on them.
+  - The Step 3 Completion Contract said "static assets and one template only". Stage 5 also adds one script to Account's asset list in a PHP controller. There is no route, schema or config change.
+- Estimate details: original 0.15; revised 0.25 for new understanding, scope unchanged.
+
+**Retrospective stage work: 0.25**
+
+*— Claude · 2026-11-28 UTC · Model: claude-opus-5-5*

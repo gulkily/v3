@@ -25,6 +25,7 @@ final class AccountKeyPageHooksTest
         'data-role="keychain"',
         'data-role="keychain-row"',
         'data-action="use-keychain-key"',
+        'data-action="remove-keychain-key"',
         'data-action="undo-clear-browser-key"',
         'data-role="username-field"',
         'data-role="simple-status-badge"',

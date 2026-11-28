@@ -429,7 +429,7 @@ final class ComposeAndAccountKeyController
             'notice' => $notice,
             'error' => $error,
         // The page signs in itself (data-auth-in-place) instead of the reloading public resume.
-        ], 'Account', 'account', $this->identityScripts(['/assets/private_site_auth.js', '/assets/key_backup.js', '/assets/key_backup_status.js', '/assets/starfield.js', '/assets/key_backup_ui.js', '/assets/testing_self_approval.js']), false);
+        ], 'Account', 'account', $this->identityScripts(['/assets/private_site_auth.js', '/assets/private_message_cache.js', '/assets/key_backup.js', '/assets/key_backup_status.js', '/assets/starfield.js', '/assets/key_backup_ui.js', '/assets/testing_self_approval.js']), false);
     }
 
     private function resolveComposeReplyReturnTo(string $requestedReturnTo, string $threadId): string

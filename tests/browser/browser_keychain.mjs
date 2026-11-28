@@ -96,6 +96,51 @@ try {
   }
   await other.waitForFunction(fp => document.querySelector('[data-keychain-fingerprint="' + fp + '"]')?.getAttribute('aria-current') === 'true', alice.fingerprint.toLowerCase());
   await other.close();
+  // Stage 5: Remove takes one key and only its saved copies; Undo survives a reload for five minutes.
+  const copyIds = () => page.evaluate(() => new Promise((resolve, reject) => {
+    const open = indexedDB.open('forum-private-message-cache-v1');
+    open.onsuccess = () => { const all = open.result.transaction('messages').objectStore('messages').getAllKeys(); all.onsuccess = () => { open.result.close(); resolve(all.result.sort()); }; all.onerror = () => reject(all.error); };
+    open.onerror = () => reject(open.error);
+  }));
+  // Account doesn't save copies itself; clearOwner opens (and creates) the store, then two entries go in directly.
+  assert.equal(await page.evaluate(() => window.ForumPrivateMessageCache.clearOwner('0'.repeat(40))), true);
+  await page.evaluate(ids => new Promise((resolve, reject) => {
+    const open = indexedDB.open('forum-private-message-cache-v1');
+    open.onsuccess = () => { const tx = open.result.transaction('messages', 'readwrite'); ids.forEach(id => tx.objectStore('messages').put({ iv: new Uint8Array(12), data: new ArrayBuffer(1) }, id)); tx.oncomplete = () => { open.result.close(); resolve(); }; tx.onerror = () => reject(tx.error); };
+  }), [alice.fingerprint.toLowerCase() + ':m1', bob.fingerprint.toLowerCase() + ':m2']);
+  assert.deepEqual(await copyIds(), [alice.fingerprint.toLowerCase() + ':m1', bob.fingerprint.toLowerCase() + ':m2']);
+  const undo = page.locator('[data-action="undo-remove"]');
+
+  await page.locator('[data-keychain-fingerprint="' + bob.fingerprint.toLowerCase() + '"] [data-action="remove-keychain-key"]').click();
+  assert.equal(await page.locator('[data-role="remove-consequence"]').textContent(), 'Posts stay under bob.');
+  await page.locator('[data-action="clear-browser-identity"]').click();
+  await page.locator('#simple-status').filter({ hasText: 'Removed bob key from this browser.' }).waitFor();
+  assert.deepEqual((await keychain(page)).map(e => [e.username, e.active]), [['alice', true], ['carol', false]]);
+  assert.deepEqual(await copyIds(), [alice.fingerprint.toLowerCase() + ':m1'], 'Only bob’s saved copies go');
+  assert.equal(await sessionIdentity(page), 'openpgp:' + alice.fingerprint.toLowerCase(), 'Removing another key leaves the session alone');
+  await page.reload();
+  await undo.waitFor();
+  await undo.click();
+  await page.waitForFunction(() => window.__forumBrowserIdentity.keychain().length === 3);
+  assert.deepEqual((await keychain(page)).map(e => [e.username, e.active]), [['alice', true], ['carol', false], ['bob', false]]);
+  await undo.waitFor({ state: 'hidden' });
+
+  await page.locator('[data-action="remove-key"]').click();
+  await page.locator('[data-action="clear-browser-identity"]').click();
+  await page.waitForFunction(() => localStorage.getItem('forum_pki_private_key') === null);
+  assert.deepEqual((await keychain(page)).map(e => e.username), ['carol', 'bob']);
+  assert.deepEqual(await copyIds(), [], 'The removed key’s copies go with it');
+  await page.reload();
+  await undo.waitFor();
+  // Move the removal six minutes into the past: the Undo window has ended.
+  await page.evaluate(() => { const r = JSON.parse(localStorage.getItem('forum_pki_removed')); r.removedAt -= 6 * 60 * 1000; localStorage.setItem('forum_pki_removed', JSON.stringify(r)); });
+  await page.reload();
+  await page.waitForFunction(() => Boolean(window.__forumBrowserIdentity));
+  await page.waitForTimeout(500);
+  assert.equal(await undo.isVisible(), false);
+  assert.equal(await page.evaluate(() => localStorage.getItem('forum_pki_removed')), null, 'The expired record is purged');
+  assert.deepEqual(await page.evaluate(key => Object.keys(localStorage).filter(k => (localStorage.getItem(k) || '').includes(key)), alice.privateKey.split('\n')[3]), [], 'No value holds the removed key');
+
   // SCREENSHOTS=<dir> saves the keychain rows in the themes Stage 4 checks by eye.
   if (process.env.SCREENSHOTS) {
     for (const theme of ['word97', 'gloss', 'ochre']) {
