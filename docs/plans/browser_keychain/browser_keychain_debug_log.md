@@ -45,3 +45,21 @@
 
 **Uncertain assessments**
 - The "≤1 page" limit and the required per-stage fields pull against each other for a six-stage plan; this plan runs past one page. Whether that limit is meant strictly is unclear.
+
+## 2026-11-28T20:40Z · Step 4
+
+**Necessary/useful instructions**
+- `implementation_standards.md` "Complete the recorded outcome through its ordinary entry": the Stage 6 replay of the Step 2 user flow through Account's own controls found a defect (a hidden `account-group` showed as an empty box) that stage-level checks missed. Retain.
+- `step4_implementation_do.md` "Stage Boundary Protocol" with one commit per stage: kept each fix traceable, including the honest note that Stages 1–4 left a PHP test failing. Retain.
+- Host `AGENTS.md` rule, adopted by the shared standards, to fix tests that fail on the base commit: `account_states.mjs` was stale on main since `125a58c0`. Running the updated test on the base commit proved the fix was test-only. Retain.
+
+**Redundant/unnecessary instructions**
+- No supported findings.
+
+**Inapplicable instructions**
+- Documentation-only verification rules.
+- Known user or environment replay: none was named.
+
+**Uncertain assessments**
+- `step4_implementation_do.md` asks for verification "for that stage", while `AGENTS.md` limits runs to the smoke set plus changed tests. Neither says how to find the tests a change affects beyond the obvious ones. Here `BrowserSigningNormalizationTest` covers `browser_signing.js` but wasn't run until Stage 5, so four stage commits recorded passes while that class failed. A line saying "run the test classes that load the files you changed" might have caught it at Stage 1.
+- The Step 4 entry snapshot rule says copying the Step 3 estimate isn't a new rating; the summary says so. Whether a mid-stage revision (Stage 5, 0.15 → 0.25) also needs a cycle-level re-projection before dependent work is unclear; the cycle projection was left at 0.80 and the closeout records 0.95 retrospectively.
