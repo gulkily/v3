@@ -42,3 +42,23 @@
 
 **Uncertain assessments**
 - None beyond earlier entries.
+
+## 2026-11-28T21:30Z · Step 4, Stages 1–5
+
+**Necessary/useful instructions**
+- Ilya's standing rule, "a test failing on the base commit is fixed as part of the work":
+  - The import test failed intermittently. The cause was a real ordering bug: report file times are in whole seconds, and ties were broken by a random suffix. Fixed with `completed_at`.
+  - `private_message_redesign.mjs` was stale since b6540472.
+
+  Retain.
+- AGENTS.md "Pages must look final on first paint": put the waiting status and Send now in the server-rendered card. Retain.
+- `implementation_standards.md` "Inspect existing implementations": found that `importEnvelope` treated a different time as a mismatch, which would have left lost-answer sends unresolved. Also found that every pull pass rescans from the start, so no separate backfill was needed. Retain.
+
+**Redundant/unnecessary instructions**
+- No supported findings.
+
+**Inapplicable instructions**
+- Documentation-only rules.
+
+**Uncertain assessments**
+- Firefox and production behavior is unverified until Ilya's replay; the browser checks ran in headless Chromium.

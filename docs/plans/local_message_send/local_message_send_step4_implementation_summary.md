@@ -104,3 +104,25 @@ Effort study: `railspike-effort` / `v3/local_message_send`; [cycle ledger](../ef
   - `local_message_pull.mjs` still passes. Smoke set plus the cycle's PHP tests, `PrivateMessageStoreTest` and `PrivateMessageExportTest`: 526 of 526.
 - Notes:
   - Retrospective stage-work assessment: **0.20**.
+
+## Stage 5 - Docs and checks
+
+**Original estimate: 0.10** (unchanged)
+
+- Changes:
+  - New concept `docs/concepts/local_message_delivery.md`.
+  - *Messages pull* in `local_development_import.md` now covers sending first, the earlier-messages prompt, the relay's two new paths, and what counts as a mismatch.
+- Verification:
+  - `key_handoff.mjs`, `local_development.py`, `local_message_pull.mjs` and `local_message_send.mjs` pass.
+  - The relative links in both concept files resolve.
+- Notes:
+  - **Pending:** Ilya's replay. Write a reply in his local copy, see it on zenmemes.com, and check that a Pull afterwards adds 0 new. zenmemes.com needs no deploy for this.
+  - Retrospective stage-work assessment: **0.10**.
+
+## Closeout
+
+Stages 1–5 done; the replay is pending. Retrospective total **1.00**, against the 0.95 projected at Step 3: Stage 1 ran over (0.25 against 0.20) because of the flaky import test it fixed.
+
+Fixes outside the feature, each found because a test failed on the base commit:
+- `LastImportSummary` sub-second ordering, which made the import test flaky;
+- `private_message_redesign.mjs`, stale since b6540472.
