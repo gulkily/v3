@@ -146,7 +146,7 @@ try {
   await popup.getByRole('button', { name: 'Use it there' }).click();
   await localPage.waitForFunction(expected => (localStorage.getItem('forum_pki_fingerprint') || '').toLowerCase() === expected, fingerprint.toLowerCase(), { timeout: 60000 });
 
-  // 7. Another key already here: replaced without asking, and the old one set aside, not lost.
+  // 7. Another key already here: replaced without asking, and the old one kept in the keychain, not lost.
   const other = await pgp.generateKey({ type: 'ecc', curve: 'ed25519', userIDs: [{ name: 'old-local' }], format: 'armored' });
   const otherFingerprint = (await pgp.readKey({ armoredKey: other.publicKey })).getFingerprint().toUpperCase();
   const busy = await context(true);
@@ -160,8 +160,11 @@ try {
   await busyPopup.getByRole('button', { name: 'Use it there' }).click();
   await busyPage.waitForFunction(expected => (localStorage.getItem('forum_pki_fingerprint') || '').toLowerCase() === expected, fingerprint.toLowerCase(), { timeout: 60000 });
   assert.equal(await busyPage.getByRole('button', { name: 'Replace' }).count(), 0, 'No confirmation');
-  const setAside = await busyPage.evaluate(() => ({ fingerprint: localStorage.getItem('forum_pki_previous_fingerprint'), privateKey: localStorage.getItem('forum_pki_previous_private_key'), username: localStorage.getItem('forum_pki_previous_username') }));
-  assert.deepEqual(setAside, { fingerprint: otherFingerprint, privateKey: other.privateKey, username: 'old-local' });
+  const kept = await busyPage.evaluate(() => ({ keychain: JSON.parse(localStorage.getItem('forum_pki_keychain') || '[]'), previous: localStorage.getItem('forum_pki_previous_private_key') }));
+  const old = kept.keychain.find(entry => entry.fingerprint === otherFingerprint);
+  assert.deepEqual(old && { privateKey: old.privateKey, username: old.username }, { privateKey: other.privateKey, username: 'old-local' });
+  assert(kept.keychain.some(entry => entry.fingerprint === fingerprint.toUpperCase()), 'The handed-over key is in the keychain too');
+  assert.equal(kept.previous, null, 'No one-slot copy any more');
 
   // 8. A message from the wrong origin is ignored; no answer ends in a named timeout with Details.
   const quiet = await context(false);
@@ -174,7 +177,7 @@ try {
   await quietPage.locator('[data-local-pull-status]').filter({ hasText: 'No answer from' }).waitFor({ timeout: 10000 });
   assert.equal(await quietPage.evaluate(() => localStorage.getItem('forum_pki_private_key')), null, 'A same-page message never installs a key');
   assert.match(await quietPage.locator('[data-local-pull-details] pre').textContent(), /step: local pull: connect handoff/);
-  console.log('PASS key handoff: click-only, exact origin, loopback-only, opener-only, no key; /local/ connect, replace without asking (old key set aside), timeout. Artifacts: ' + root);
+  console.log('PASS key handoff: click-only, exact origin, loopback-only, opener-only, no key; /local/ connect, replace without asking (old key kept in the keychain), timeout. Artifacts: ' + root);
 } catch (error) {
   console.error(log.split('\n').filter(line => !/Accepted|Closing|\[200\]/.test(line)).slice(-30).join('\n'));
   throw error;

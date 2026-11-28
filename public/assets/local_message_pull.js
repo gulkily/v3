@@ -173,23 +173,13 @@
   }
 
   // A different key already here is replaced without asking: the key from the source is the one
-  // that reads all the mail. The old one is set aside in this browser (forum_pki_previous_*), not lost.
+  // that reads all the mail. The old one stays in this browser's keychain (browser_signing.js), not lost.
   var replacedNote = '';
-  var KEY_FIELDS = ['private_key', 'public_key', 'fingerprint', 'username', 'published_fingerprint'];
-  function setAsideCurrentKey(received) {
+  function replacesCurrentKey(received) {
     var current = stored('forum_pki_fingerprint').toLowerCase();
     if (!current || current === received.fingerprint) return false;
-    try {
-      KEY_FIELDS.forEach(function (field) {
-        var value = localStorage.getItem('forum_pki_' + field);
-        if (value === null) localStorage.removeItem('forum_pki_previous_' + field);
-        else localStorage.setItem('forum_pki_previous_' + field, value);
-      });
-    } catch (error) {
-      throw stepError('This browser would not save a copy of the key already here, so it was left alone.', 'local pull: connect set aside', error.message || String(error));
-    }
-    replacedNote = ' The key that was here (' + (stored('forum_pki_previous_username') || 'unnamed') + ' …'
-      + current.toUpperCase().slice(-8) + ') is kept in this browser as forum_pki_previous_private_key.';
+    replacedNote = ' The key that was here (' + (stored('forum_pki_username') || 'unnamed') + ' …'
+      + current.toUpperCase().slice(-8) + ') is still in this browser; switch back on Account.';
     return true;
   }
 
@@ -205,7 +195,7 @@
     setStatus(popup ? 'Waiting for you to confirm on ' + host + '…' : 'Your browser blocked the window. Use the link to open ' + host + '.');
     return receiveKey(origin, popup).then(function (received) {
       fallback.hidden = true;
-      var replace = setAsideCurrentKey(received);
+      var replace = replacesCurrentKey(received);
       setStatus('Installing your key…');
       return window.__forumBrowserIdentity.importPrivateKey(received.privateKey, received.fingerprint, { replace: replace });
     });
