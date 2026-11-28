@@ -13,3 +13,35 @@
 
 **Uncertain assessments**
 - Pollyanna is an unrelated repository read for prior art. Its file paths are cited from a shallow clone at `7a5666d`; Step 1 has no field for "prior art from another project".
+
+## 2026-11-28T18:40Z · Step 2
+
+**Necessary/useful instructions**
+- `step2_feature_description.md` "Shared component inventory" (inspect existing surfaces): the inspection showed that a restore of a different key is refused today and that the header shows a link, not a menu. Both changed Step 1's assumptions before Step 3. Retain.
+- `RAILSPIKE.md` "Enhancement Requests": gave the "log out but keep key" part of PF-20261104-F19 a visible pending record instead of silently adding or dropping it. Retain.
+
+**Redundant/unnecessary instructions**
+- No supported findings.
+
+**Inapplicable instructions**
+- "Known user or environment": the request names no user or machine.
+- Documentation-only scope fields.
+
+**Uncertain assessments**
+- Step 1 was merged to main (#458) before Step 2. `RAILSPIKE.md` "Planning Artifacts" expects one planning commit of Steps 1–3 after `Approved Step 3`, and says nothing about a step that is already on main. Step 2 was written on a new branch from `origin/main` because the old plan branch is merged.
+
+## 2026-11-28T18:55Z · Step 3
+
+**Necessary/useful instructions**
+- `step3_development_plan_do.md` "Canonical components/API contracts touched" as its own bullet: naming the touched contracts in each stage showed that every key write goes through `browser_signing.js` (key bootstrap and Connect call `window.__forumBrowserIdentity`), so no new script is needed. Retain.
+- `step3_development_plan_do.md` "Prefix usability, data, or rollback risks **High risk:**": put key loss and wrong-key signing at the top. Retain.
+
+**Redundant/unnecessary instructions**
+- `step3_development_plan_after.md` checklist item 1 repeats most of the field list already given in `step3_development_plan_do.md` "Structure". It costs a second pass through the same list. Suggest consolidating into a short reference back to Structure.
+
+**Inapplicable instructions**
+- Known user or environment replay stage: Step 2 names none.
+- Documentation-only Completion Contract fields.
+
+**Uncertain assessments**
+- The "≤1 page" limit and the required per-stage fields pull against each other for a six-stage plan; this plan runs past one page. Whether that limit is meant strictly is unclear.
