@@ -126,3 +126,8 @@ Branch `feature/local_pull_simple` from `origin/main` `fd500820`. Planning commi
   - Messages read the mail with no separate sign-in step: installing the handed-over key signs the session in, as a backup restore does.
   - After a reload, the summary covers only the last pass, because a resumed pass pulls again and adds nothing. The test checks the total.
   - Retrospective stage-work assessment: **0.15**.
+
+## Change after review - no replace prompt
+
+- Ilya asked to remove the confirmation when this browser already has a different key. Connect now copies the existing key to `forum_pki_previous_*` (private key, public key, fingerprint, username, published fingerprint), installs the source's key, and the final status names the set-aside key. If the browser refuses to save that copy, Connect stops with Details and leaves the key alone. The Replace / Keep box is gone; this also removes the stale "Waiting for you to confirm…" line under it.
+- Verification: `key_handoff.mjs` case 7 now checks that no Replace button appears, the new key is installed, and the old key is set aside intact; it passes. `local_message_pull.mjs` passes.

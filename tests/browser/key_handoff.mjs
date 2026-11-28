@@ -146,7 +146,7 @@ try {
   await popup.getByRole('button', { name: 'Use it there' }).click();
   await localPage.waitForFunction(expected => (localStorage.getItem('forum_pki_fingerprint') || '').toLowerCase() === expected, fingerprint.toLowerCase(), { timeout: 60000 });
 
-  // 7. Another key already here: named, and nothing changes until Replace.
+  // 7. Another key already here: replaced without asking, and the old one set aside, not lost.
   const other = await pgp.generateKey({ type: 'ecc', curve: 'ed25519', userIDs: [{ name: 'old-local' }], format: 'armored' });
   const otherFingerprint = (await pgp.readKey({ armoredKey: other.publicKey })).getFingerprint().toUpperCase();
   const busy = await context(true);
@@ -156,16 +156,12 @@ try {
   }, { origin: local, publicKey: other.publicKey, privateKey: other.privateKey, fingerprint: otherFingerprint });
   const busyPage = await busy.newPage();
   await busyPage.goto(local + '/local/?source=' + encodeURIComponent(source));
-  let [busyPopup] = await Promise.all([busy.waitForEvent('page'), busyPage.getByRole('button', { name: /^Connect to/ }).click()]);
+  const [busyPopup] = await Promise.all([busy.waitForEvent('page'), busyPage.getByRole('button', { name: /^Connect to/ }).click()]);
   await busyPopup.getByRole('button', { name: 'Use it there' }).click();
-  await busyPage.getByText('This browser already has a key here: old-local …' + otherFingerprint.slice(-8)).waitFor();
-  await busyPage.getByRole('button', { name: "Keep this browser's key" }).click();
-  await busyPage.locator('[data-local-pull-status]').filter({ hasText: 'Kept this browser' }).waitFor();
-  assert.equal(await busyPage.evaluate(() => localStorage.getItem('forum_pki_fingerprint')), otherFingerprint);
-  [busyPopup] = await Promise.all([busy.waitForEvent('page'), busyPage.getByRole('button', { name: /^Connect to/ }).click()]);
-  await busyPopup.getByRole('button', { name: 'Use it there' }).click();
-  await busyPage.getByRole('button', { name: 'Replace' }).click();
   await busyPage.waitForFunction(expected => (localStorage.getItem('forum_pki_fingerprint') || '').toLowerCase() === expected, fingerprint.toLowerCase(), { timeout: 60000 });
+  assert.equal(await busyPage.getByRole('button', { name: 'Replace' }).count(), 0, 'No confirmation');
+  const setAside = await busyPage.evaluate(() => ({ fingerprint: localStorage.getItem('forum_pki_previous_fingerprint'), privateKey: localStorage.getItem('forum_pki_previous_private_key'), username: localStorage.getItem('forum_pki_previous_username') }));
+  assert.deepEqual(setAside, { fingerprint: otherFingerprint, privateKey: other.privateKey, username: 'old-local' });
 
   // 8. A message from the wrong origin is ignored; no answer ends in a named timeout with Details.
   const quiet = await context(false);
@@ -178,7 +174,7 @@ try {
   await quietPage.locator('[data-local-pull-status]').filter({ hasText: 'No answer from' }).waitFor({ timeout: 10000 });
   assert.equal(await quietPage.evaluate(() => localStorage.getItem('forum_pki_private_key')), null, 'A same-page message never installs a key');
   assert.match(await quietPage.locator('[data-local-pull-details] pre').textContent(), /step: local pull: connect handoff/);
-  console.log('PASS key handoff: click-only, exact origin, loopback-only, opener-only, no key; /local/ connect, replace, timeout. Artifacts: ' + root);
+  console.log('PASS key handoff: click-only, exact origin, loopback-only, opener-only, no key; /local/ connect, replace without asking (old key set aside), timeout. Artifacts: ' + root);
 } catch (error) {
   console.error(log.split('\n').filter(line => !/Accepted|Closing|\[200\]/.test(line)).slice(-30).join('\n'));
   throw error;
