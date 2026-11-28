@@ -775,3 +775,4 @@ and repair its navigation and affected references. See the
 - [Underground header deploy button text](underground_deploy_prompt_text/underground_deploy_prompt_text_one_shot.md) — one-shot: the header Deploy now label no longer inherits the site name's transparent text fill.
 - [Support wall](sponsor_wall/sponsor_wall_step3_development_plan.md) — staged: a `/support/` page draws one campaign as a wall of $100 squares, one block per pledge, with a pledge form and presets.
 - [Embed presentation](embed_presentation/embed_presentation_step1_solution_assessment.md) — staged: one bar or one YouTube poster per media embed, one tap to play, one player at a time; posters copied to our server.
+- [Users list recent first](users_recent_first/users_recent_first_one_shot.md) — one-shot: /users/ defaults to Last active and a key's bootstrap anchor counts as its activity.
