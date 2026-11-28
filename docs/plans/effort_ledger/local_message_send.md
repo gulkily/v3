@@ -1,0 +1,7 @@
+# Cycle v3/local_message_send
+
+| Stable cycle ID | Status | Scope / reference / protocol | Projected total | Canonical checkpoints | Parent / acceptance |
+| --- | --- | --- | --- | --- | --- |
+| `v3/local_message_send` | Step 1 awaiting approval | v1 / R1 / P2 | 0.60 (Step 1) | [Step 1](../local_message_send/local_message_send_step1_solution_assessment.md#study-checkpoint) | Parent `v3/local_pull_simple`; acceptance pending |
+
+2026-11-28: staged, standing P2 enrollment. Intake 0.60, written right after `local_pull_simple`, so not pristine. Planning revision `1d98d94b`. Single exposed rater Claude (claude-opus-5-5); R1 not re-verified.
