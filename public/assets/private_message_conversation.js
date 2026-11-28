@@ -73,6 +73,24 @@
     card.dataset.privateMessageId = message.message_id;
     card.dataset.sender = message.sender_username_token;
     card.dataset.createdAt = message.created_at;
+    // Saved in a connected local copy and not on the source yet: the same mark the server renders.
+    if (message.delivery_state === 'waiting') {
+      card.dataset.deliveryState = 'waiting';
+      if (message.reencrypt || message.delivery_reencrypt) card.dataset.deliveryReencrypt = '1';
+      card.classList.add('is-unsent');
+      const status = document.createElement('p');
+      status.dataset.role = 'send-status';
+      status.className = 'private-message-send-status';
+      const label = document.createElement('span');
+      label.textContent = 'Not sent yet';
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'private-message-send-action';
+      button.dataset.role = 'delivery-send-now';
+      button.textContent = 'Send now';
+      status.append(label, ' · ', button);
+      card.appendChild(status);
+    }
     return card;
   }
   function validHistoryPage(root, page) {
@@ -404,6 +422,7 @@
         if (pendingBubble) pendingBubble.remove();
         card.classList.remove('is-arriving');
         root.dispatchEvent(new CustomEvent('private-message-appended', { detail: { card: card } }));
+        if (card.dataset.deliveryState === 'waiting') root.dispatchEvent(new CustomEvent('private-message-deliver', { detail: { card: card } }));
       });
     });
   }
@@ -487,6 +506,42 @@
       if (focused && button) button.focus({ preventScroll: true });
       root.dispatchEvent(new CustomEvent('private-message-appended', { detail: { card: card } }));
     }
+    // A connected local copy: deliver a saved message to the source. "Sending to …", then sent,
+    // or "Not sent yet · Send now" with Details; the delivery record keeps it waiting across reloads.
+    const relay = window.ForumLocalRelay && window.ForumLocalRelay.connected() ? window.ForumLocalRelay : null;
+    function deliver(card) {
+      if (!relay || card.dataset.delivering === '1') return;
+      card.dataset.delivering = '1';
+      const focused = card.contains(document.activeElement);
+      showStatus(card, 'Sending to ' + relay.host() + '…');
+      card.classList.remove('is-unsent');
+      if (focused) { card.tabIndex = -1; card.focus({ preventScroll: true }); }
+      relay.deliver(card.dataset.privateMessageId, { reencrypt: card.dataset.deliveryReencrypt === '1' }).then(function (result) {
+        clearSendStatus(card);
+        delete card.dataset.deliveryState;
+        delete card.dataset.deliveryReencrypt;
+        // Both copies now show the source's time.
+        if (result.created_at && result.created_at !== card.dataset.createdAt) {
+          card.dataset.createdAt = result.created_at;
+          const time = card.querySelector('time');
+          if (time) { time.dateTime = result.created_at; time.textContent = result.created_at; }
+          format(root);
+        }
+        card.dispatchEvent(new CustomEvent('private-message-delivered', { bubbles: true, detail: { messageId: card.dataset.privateMessageId } }));
+      }, function (error) {
+        root.dispatchEvent(new CustomEvent('private-message-before-append'));
+        const button = showStatus(card, 'Not sent yet', 'Send now', function () { deliver(card); }, null);
+        card.appendChild(relay.detailsNode(error));
+        if (focused && button) button.focus({ preventScroll: true });
+        root.dispatchEvent(new CustomEvent('private-message-appended', { detail: { card: card } }));
+      }).finally(function () { delete card.dataset.delivering; });
+    }
+    root.addEventListener('private-message-deliver', function (event) { deliver(event.detail.card); });
+    transcript.addEventListener('click', function (event) {
+      const button = event.target.closest && event.target.closest('[data-role="delivery-send-now"]');
+      const card = button && button.closest('[data-private-message-id]');
+      if (card) deliver(card);
+    });
     root.addEventListener('private-message-sending', function (event) {
       const detail = event.detail;
       const card = delivered(detail.messageId);

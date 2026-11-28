@@ -68,9 +68,11 @@
       throw new Error("No browser private key is available to sign this private message.");
     }
 
+    // Key lists may be passed in (a connected local copy takes them from its source); otherwise this server's.
+    const given = Array.isArray(options.senderKeys) && Array.isArray(options.recipientKeys);
     const [senderKeys, recipientKeysForUser, openpgp] = await Promise.all([
-      recipientKeys(senderUsernameToken),
-      recipientKeys(recipientUsernameToken),
+      given ? options.senderKeys : recipientKeys(senderUsernameToken),
+      given ? options.recipientKeys : recipientKeys(recipientUsernameToken),
       openPgpApi(["readKey", "readPrivateKey", "createMessage", "encrypt"]),
     ]);
     const publicKeyArmors = uniqueKeys([localPublicKey].concat(senderKeys, recipientKeysForUser));

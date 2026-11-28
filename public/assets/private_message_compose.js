@@ -26,7 +26,8 @@
       const local = storage();
       const state = JSON.parse(local.getItem(draftKey(root)) || "null");
       if (state && typeof state.plaintext === "string" && state.senderKey === senderKey()) {
-        if (state.attempt && (!/^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/.test(state.attempt.messageId) || typeof state.attempt.encryptedEnvelope !== "string")) state.attempt = null;
+        if (state.attempt && (!/^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/.test(state.attempt.messageId) || typeof state.attempt.encryptedEnvelope !== "string"
+          || ![undefined, "waiting", "reencrypt"].includes(state.attempt.delivery))) state.attempt = null;
         return state;
       }
       // Legacy drafts have no sender scope. Only adopt when the saved identity agrees.
@@ -56,17 +57,25 @@
     if (!attempt || attempt.messageId !== messageId) {
       const messaging = window.ForumPrivateMessages;
       if (!messaging || !messaging.prepareEnvelope) throw new Error("Private-message encryption is unavailable. Refresh and try again.");
-      const prepared = await messaging.prepareEnvelope({ plaintext: plaintext,
-        senderUsernameToken: token(root, "senderUsernameToken"), recipientUsernameToken: token(root, "recipientUsernameToken") });
+      // A connected local copy saves here, then sends through its source: encrypt for the source's
+      // current keys, or with this copy's keys (marked to re-encrypt before sending) if the source is slow or down.
+      const relay = window.ForumLocalRelay && window.ForumLocalRelay.connected() ? window.ForumLocalRelay : null;
+      let current = null;
+      if (relay) current = await relay.keys(token(root, "recipientUsernameToken")).catch(function () { return null; });
+      const prepared = await messaging.prepareEnvelope(Object.assign({ plaintext: plaintext,
+        senderUsernameToken: token(root, "senderUsernameToken"), recipientUsernameToken: token(root, "recipientUsernameToken") },
+        current ? { senderKeys: current.senderKeys, recipientKeys: current.recipientKeys } : {}));
       if (initialKey !== senderKey()) throw new Error("Your identity changed. Restore it before sending.");
-      attempt = { messageId: messageId, encryptedEnvelope: prepared.encryptedEnvelope, senderKey: senderKey(), plaintext: plaintext };
+      attempt = { messageId: messageId, encryptedEnvelope: prepared.encryptedEnvelope, senderKey: senderKey(), plaintext: plaintext,
+        delivery: relay ? (current ? "waiting" : "reencrypt") : undefined };
       attempts.set(root, attempt);
       if (onPrepared) onPrepared(attempt);
     }
     if (attempt.senderKey !== senderKey()) throw new Error("Restore the original sending identity to check this attempt.");
     const response = await window.ForumPrivateMessageAvailability.request("/api/private_messages", {
       method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json", Accept: "application/json" },
-      body: JSON.stringify({ message_id: attempt.messageId, recipient_username_token: token(root, "recipientUsernameToken"), encrypted_envelope: attempt.encryptedEnvelope }),
+      body: JSON.stringify(Object.assign({ message_id: attempt.messageId, recipient_username_token: token(root, "recipientUsernameToken"), encrypted_envelope: attempt.encryptedEnvelope },
+        attempt.delivery ? { delivery: attempt.delivery } : {})),
     });
     const payload = await response.json().catch(function () { return null; });
     if (!response.ok || !payload || payload.status !== "ok") {

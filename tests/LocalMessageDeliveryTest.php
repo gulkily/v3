@@ -47,6 +47,10 @@ final class LocalMessageDeliveryTest
             assertStringContains('data-private-message-id="m-2" data-sender="alice"', $html);
             assertStringContains('data-delivery-state="waiting"', $html);
             assertSame(1, substr_count($html, 'data-delivery-state="waiting"'));
+            // The waiting message's status is in the first paint, and the page carries the source and relay token.
+            assertSame(1, substr_count($html, 'data-role="delivery-send-now"'));
+            assertStringContains('data-local-source="https://source.example" data-local-token="relay-token"', $html);
+            assertStringContains('/assets/local_relay', $html);
         } finally {
             @unlink($database);
         }
@@ -71,7 +75,9 @@ final class LocalMessageDeliveryTest
             assertSame('ok', $plain['status']);
             assertSame(false, array_key_exists('delivery_state', $plain['message']));
             assertSame(null, $store->deliveries()->get('m-3'));
-            assertStringNotContains('data-delivery-state', $this->page($database, $store, null));
+            $plainPage = $this->page($database, $store, null);
+            assertStringNotContains('data-delivery-state', $plainPage);
+            assertStringNotContains('data-local-source', $plainPage);
         } finally {
             @unlink($database);
         }
@@ -138,7 +144,7 @@ final class LocalMessageDeliveryTest
     {
         $viewer = ['identity_id' => 'openpgp:alice', 'username_token' => 'alice', 'is_approved' => 1];
         $controller = new PrivateMessagePageController($this->services($database), static fn (): array => $viewer,
-            static fn (): PrivateMessageStore => $store, static fn (): ?array => $connection);
+            static fn (): PrivateMessageStore => $store, static fn (): ?array => $connection, static fn (): string => 'relay-token');
         ob_start();
         $controller->conversation('GET', 'bob');
         return (string) ob_get_clean();

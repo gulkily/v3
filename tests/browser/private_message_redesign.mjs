@@ -172,7 +172,8 @@ try {
     assert.equal(await unreadable.locator('[data-role="private-message-reader-error"]').innerText(), 'Couldn’t verify this message');
     assert.equal(await unreadable.getByRole('button', { name: 'Retry reading message' }).isVisible(), true);
     await unreadable.locator('summary').click();
-    assert.match(await unreadable.locator('[data-role="private-message-unavailable-explanation"]').innerText(), /signature/);
+    // Names the signing key and why it failed (b6540472), not just "signature".
+    assert.match(await unreadable.locator('[data-role="private-message-unavailable-explanation"]').innerText(), /signed with key [0-9A-F]{16}, which is not one of the sender’s approved keys/);
     assert.equal(await page.getByText('All history loaded.').isVisible().then(visible => visible && page.getByText('All history loaded.').evaluate(node => node.getBoundingClientRect().width > 2)), false, `${label}: no routine history notice`);
     assert.equal(await page.getByRole('button', { name: 'Restart history' }).isVisible(), false, `${label}: Restart history hidden until needed`);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${label}: no page overflow`);

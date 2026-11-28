@@ -54,3 +54,34 @@ Effort study: `railspike-effort` / `v3/local_message_send`; [cycle ledger](../ef
 - Notes:
   - The plan's 30 s relay limit holds: each source call uses the relay's 20 s transport time limit, and `send` makes at most a sign-in and one post.
   - Retrospective stage-work assessment: **0.20**.
+
+## Stage 3 - Send saves here, then delivers
+
+**Original estimate: 0.25** (unchanged)
+
+- Changes:
+  - New `public/assets/local_relay.js` (`window.ForumLocalRelay`), loaded on conversation pages. It works only when the page carries `data-local-source` and `data-local-token`. Every call to the source signs in with a fresh challenge signed in the browser. Its functions:
+    - `keys()`, with a 10 s limit;
+    - `reencrypt()`: decrypt your copy, get current keys, encrypt, `replace_envelope`;
+    - `deliver()`;
+    - `detailsNode()`: closed Details with Copy: step, error, wait, source, key, browser, time.
+  - The conversation page carries `data-local-source` and `data-local-token` only in a connected loopback copy, for the connected key. The token comes from `Application`, as a closure.
+  - `private_message_compose.js`, connected copy: gets keys from the source, or uses this copy's keys if that fails, then saves locally with `delivery: waiting | reencrypt`. The saved attempt keeps the flag. `prepareEnvelope()` now accepts `senderKeys` and `recipientKeys`.
+  - `private_message_conversation.js`: a saved waiting message is delivered at once: **Sending to 127.0.0.1:… / zenmemes.com…**, then plain, or **Not sent yet · Send now** with Details. When delivered, the card takes the source's time. Waiting cards are server-rendered with the same status and button (first paint); cards from JSON (Load older) get them in `messageCard()`.
+  - New relay action `waiting`: your waiting messages with what re-encryption needs.
+  - **Fixed a stale test**, failing on the base commit: `private_message_redesign.mjs` expected the unverified-signature explanation to say "signature". Since b6540472 it names the key and why ("signed with key …, which is not one of the sender's approved keys"); the test now checks that.
+- Verification:
+  - New `tests/browser/local_message_send.mjs`, with two real instances and Connect:
+    1. Send: the message is on the source with the same ID; both copies hold the source's time and the card shows it; the record is `sent`; Bob can decrypt the source's envelope.
+    2. Relay blocked: **Not sent yet**, Details closed, record `waiting` + `reencrypt`, nothing on the source. The mark is still in the first paint after a reload.
+    3. Send now: re-encrypted, on the source once, Bob can decrypt it, the local copy keeps the new envelope, the record is `sent`. After a reload it is still one copy.
+    4. No page errors, and no private key in either server's log.
+
+    Screenshots at 1100 and 390; no overflow.
+  - `LocalMessageDeliveryTest` now also checks the server-rendered Send now, the page's source and token, and that a never-connected page carries neither.
+  - Passing: `private_message_compose.cjs`, `private_message_chat_recovery.mjs`, `private_message_chat_layout.mjs`, `private_message_redesign.mjs` (after the fix), `private_message_cached_conversation.mjs`, `private_message_history.mjs`, `private_message_live_navigation.mjs` and `compose_attempt_replay.mjs`. Smoke set plus the cycle's PHP tests: 517 of 517.
+- Notes:
+  - Found while testing: the handoff's key restore registers the key on the local copy, so Connect often skips the first import and imports once, after the pull, for missing senders. That is correct; the test runs the worker whenever Connect waits for an import.
+  - **Deviation:** a waiting message is not retried automatically when the page loads. **Send now**, or Connect/Pull (Stage 4), sends it. An automatic retry on every visit could fire many sign-ins against the source.
+  - `local_message_pull.js` keeps its own relay helper rather than moving to `local_relay.js`, to keep this stage's change set to Messages. Merging the two is a follow-up.
+  - Retrospective stage-work assessment: **0.25**.

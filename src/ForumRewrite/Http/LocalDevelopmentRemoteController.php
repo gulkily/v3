@@ -56,6 +56,7 @@ final class LocalDevelopmentRemoteController
                 'send_keys' => $this->sender()->keys($this->signedIn($remote), $this->connectedOwn(), $this->field('recipient_username_token', 64)),
                 'send' => $this->sender()->send($remote, $this->connectedOwn(), $this->field('message_id', 128), fn () => $this->signedIn($remote)),
                 'replace_envelope' => $this->replaceEnvelope(),
+                'waiting' => $this->waiting(),
                 default => throw new InvalidArgumentException('Unknown action.'),
             };
             $this->send(['status' => 'ok'] + $result + ['source' => $remote->source()], 200);
@@ -206,6 +207,17 @@ final class LocalDevelopmentRemoteController
         $signedIn = $remote->signIn(strtolower($this->field('identity_id', 128)), $this->field('challenge', 256), $this->field('signature', 65536));
         if (!$signedIn['approved']) throw new InvalidArgumentException('This key is not approved on ' . $remote->source() . '. Press Connect on the local start page.');
         return $remote;
+    }
+
+    /** Your waiting messages here, oldest first, with what re-encrypting needs. @return array{messages:list<array<string, mixed>>} */
+    private function waiting(): array
+    {
+        $own = $this->connectedOwn();
+        return ['messages' => array_map(static fn (array $row): array => [
+            'message_id' => (string) $row['message_id'], 'created_at' => (string) $row['created_at'],
+            'recipient_username_token' => (string) $row['recipient_username_token'], 'encrypted_envelope' => (string) $row['encrypted_envelope'],
+            'reencrypt' => (int) $row['reencrypt'] === 1, 'attempts' => (int) $row['attempts'], 'last_error' => (string) $row['last_error'],
+        ], $this->stores()[0]->waitingFrom($own['username_token']))];
     }
 
     /** @return array{replaced:bool} */

@@ -67,15 +67,17 @@ final class LocalMessageDeliveryStore
         return $row;
     }
 
-    /** @param list<string> $messageIds @return array<string, string> message ID => state */
+    /** @param list<string> $messageIds @return array<string, array{state:string,reencrypt:int}> message ID => state */
     public function states(array $messageIds): array
     {
         $states = [];
         foreach (array_chunk(array_values(array_unique($messageIds)), 500) as $chunk) {
-            $statement = $this->pdo->prepare('SELECT message_id, state FROM private_message_deliveries WHERE message_id IN ('
+            $statement = $this->pdo->prepare('SELECT message_id, state, reencrypt FROM private_message_deliveries WHERE message_id IN ('
                 . implode(',', array_fill(0, count($chunk), '?')) . ')');
             $statement->execute($chunk);
-            foreach ($statement->fetchAll(PDO::FETCH_ASSOC) as $row) $states[(string) $row['message_id']] = (string) $row['state'];
+            foreach ($statement->fetchAll(PDO::FETCH_ASSOC) as $row) {
+                $states[(string) $row['message_id']] = ['state' => (string) $row['state'], 'reencrypt' => (int) $row['reencrypt']];
+            }
         }
         return $states;
     }

@@ -156,7 +156,7 @@ final class PrivateMessageStore
     public function waitingFrom(string $senderUsernameToken): array
     {
         $this->deliveries();
-        $statement = $this->pdo->prepare('SELECT m.message_id, m.created_at, m.recipient_username_token, d.reencrypt, d.attempts, d.last_error
+        $statement = $this->pdo->prepare('SELECT m.message_id, m.created_at, m.recipient_username_token, m.encrypted_envelope, d.reencrypt, d.attempts, d.last_error
             FROM private_messages m JOIN private_message_deliveries d ON d.message_id = m.message_id
             WHERE m.sender_username_token = ? AND d.state = \'waiting\' ORDER BY m.created_at, m.message_id');
         $statement->execute([$senderUsernameToken]);

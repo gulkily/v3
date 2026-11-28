@@ -3150,6 +3150,7 @@ final class Application
             $this->authenticatedViewerProfile(...),
             $this->privateMessageStore(...),
             $this->localConnection(...),
+            fn (): string => $this->localDevelopmentImport()->token(),
         );
     }
 

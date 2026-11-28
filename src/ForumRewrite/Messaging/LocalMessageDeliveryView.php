@@ -23,7 +23,10 @@ final class LocalMessageDeliveryView
             $messages), static fn (string $id): bool => $id !== ''));
         $states = $store->deliveries()->states($own);
         foreach ($messages as $index => $message) {
-            if (isset($states[(string) ($message['message_id'] ?? '')])) $messages[$index]['delivery_state'] = $states[(string) $message['message_id']];
+            $state = $states[(string) ($message['message_id'] ?? '')] ?? null;
+            if ($state === null) continue;
+            $messages[$index]['delivery_state'] = $state['state'];
+            if ($state['state'] === 'waiting' && $state['reencrypt'] === 1) $messages[$index]['delivery_reencrypt'] = 1;
         }
         return $messages;
     }
