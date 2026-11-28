@@ -1679,6 +1679,98 @@
     };
   }
 
+  // The keychain: every key this browser has held for the site, kept beside the active key
+  // (forum_pki_*), so replacing the active key never loses the old one. Browser state, not a record.
+  const keychainStorageKey = "forum_pki_keychain";
+
+  function keychainFingerprint(value) {
+    return String(value || "").trim().replace(/^openpgp:/i, "").toUpperCase();
+  }
+
+  function keychainEntries() {
+    try {
+      const parsed = JSON.parse(localStorage.getItem(keychainStorageKey) || "[]");
+      return Array.isArray(parsed) ? parsed.filter(function (entry) {
+        return entry && /^[A-F0-9]{40}$/.test(String(entry.fingerprint || "")) && String(entry.privateKey || "") !== "";
+      }) : [];
+    } catch (error) {
+      return [];
+    }
+  }
+
+  function writeKeychain(entries) {
+    const text = JSON.stringify(entries);
+    localStorage.setItem(keychainStorageKey, text);
+    if (localStorage.getItem(keychainStorageKey) !== text) {
+      throw new Error("The keychain did not read back after saving.");
+    }
+  }
+
+  // Adds a key, or updates the name of one already there. No key appears twice.
+  function addToKeychain(identity) {
+    const fingerprint = keychainFingerprint(identity.fingerprint);
+    const privateKey = String(identity.privateKey || "");
+    if (!/^[A-F0-9]{40}$/.test(fingerprint) || privateKey === "") {
+      return false;
+    }
+    const entries = keychainEntries();
+    const existing = entries.find(function (entry) { return entry.fingerprint === fingerprint; });
+    const username = String(identity.username || "guest");
+    if (existing) {
+      if (existing.username === username) return true;
+      existing.username = username;
+    } else {
+      entries.push({
+        fingerprint: fingerprint,
+        username: username,
+        publicKey: String(identity.publicKey || ""),
+        privateKey: privateKey,
+        addedAt: new Date().toISOString(),
+      });
+    }
+    writeKeychain(entries);
+    return true;
+  }
+
+  function activeKeyIdentity() {
+    return {
+      username: localStorage.getItem(storageKeys.username) || "guest",
+      publicKey: localStorage.getItem(storageKeys.publicKey) || "",
+      privateKey: localStorage.getItem(storageKeys.privateKey) || "",
+      fingerprint: localStorage.getItem(storageKeys.fingerprint) || "",
+    };
+  }
+
+  // Before the active key is replaced: keep it, or refuse the change so nothing is lost.
+  function keepActiveKeyBeforeReplacing() {
+    try {
+      addToKeychain(activeKeyIdentity());
+    } catch (error) {
+      const failure = new Error("This browser couldn’t keep its current key, so it wasn’t replaced. Free some browser storage and try again.");
+      failure.technicalDetails = "Step: save the current key to the keychain (" + keychainStorageKey + ")\nError: " + (error && error.message ? error.message : String(error));
+      throw failure;
+    }
+  }
+
+  // After a key becomes active. It is already in use, so a failure here only costs the copy.
+  function rememberActiveKey() {
+    try {
+      return addToKeychain(activeKeyIdentity());
+    } catch (error) {
+      if (window.console && typeof window.console.warn === "function") {
+        window.console.warn("Keychain: could not add the active key.", error);
+      }
+      return false;
+    }
+  }
+
+  function keychainSummary() {
+    const active = keychainFingerprint(localStorage.getItem(storageKeys.fingerprint));
+    return keychainEntries().map(function (entry) {
+      return { fingerprint: entry.fingerprint, username: entry.username, addedAt: entry.addedAt, active: entry.fingerprint === active };
+    });
+  }
+
   function loadClearedKeypairBackup() {
     return clearedKeypairBackup;
   }
@@ -1712,6 +1804,7 @@
       return false;
     }
 
+    keepActiveKeyBeforeReplacing();
     localStorage.setItem(storageKeys.username, backup.username || "guest");
     localStorage.setItem(storageKeys.publicKey, backup.publicKey);
     localStorage.setItem(storageKeys.privateKey, backup.privateKey);
@@ -1735,6 +1828,7 @@
     }
 
     clearClearedKeypairBackup();
+    rememberActiveKey();
     return true;
   }
 
@@ -2318,6 +2412,7 @@
   }
 
   function saveImportedBrowserIdentity(identity, preserveText = false) {
+    keepActiveKeyBeforeReplacing();
     localStorage.setItem(storageKeys.username, normalizeUsername(identity.username || "guest"));
     localStorage.setItem(storageKeys.publicKey, normalizeNewlines(String(identity.publicKey || "")).trim() + "\n");
     localStorage.setItem(storageKeys.privateKey, preserveText ? identity.privateKey : normalizedArmoredPrivateKey(identity.privateKey || ""));
@@ -2325,6 +2420,7 @@
     localStorage.removeItem(storageKeys.publishedFingerprint);
     localStorage.removeItem(storageKeys.composePromptCancelled);
     clearClearedKeypairBackup();
+    rememberActiveKey();
   }
 
   function browserIdentitySnapshot() {
@@ -2533,12 +2629,14 @@
     const fingerprint = String(key.getFingerprint()).toUpperCase();
     markActionTiming(timing, "forum_key_generation_end");
 
+    keepActiveKeyBeforeReplacing();
     localStorage.setItem(storageKeys.username, username);
     localStorage.setItem(storageKeys.publicKey, result.publicKey);
     localStorage.setItem(storageKeys.privateKey, result.privateKey);
     localStorage.setItem(storageKeys.fingerprint, fingerprint);
     localStorage.removeItem(storageKeys.publishedFingerprint);
     clearClearedKeypairBackup();
+    rememberActiveKey();
     await syncIdentityHint(preferredIdentityHint(), timing);
     renderSavedState(root);
 
@@ -2960,12 +3058,15 @@
   }
 
   if (typeof window !== "undefined") {
+    // A key that was active before the keychain existed joins it on the first load.
+    rememberActiveKey();
     window.__forumBrowserIdentity = {
       // Installs a key handed over from another page (key_handoff.js) exactly as a backup restore does.
       importPrivateKey: function (text, fingerprint, options) {
         return importAccountPrivateKey(document.createElement("div"), String(text), String(fingerprint || "").toLowerCase(), options || {});
       },
       currentAuthorIdentityId: currentAuthorIdentityId,
+      keychain: keychainSummary,
       ensureActionIdentity: ensureActionIdentity,
       ensureReadyIdentity: ensureReadyIdentity,
       ensureStoredIdentityReady: ensureStoredIdentityReady,
@@ -3052,6 +3153,7 @@
   // options.replace: install over a different key, only after the person explicitly chose Replace.
   async function importAccountPrivateKey(root, text, expectedFingerprint = "", options = {}) {
     const previousIdentity = browserIdentitySnapshot();
+    const previousKeychain = localStorage.getItem(keychainStorageKey);
     const previousClearedKey = clearedKeypairBackup;
     const identity = await deriveIdentityFromPrivateKey(text);
     if (expectedFingerprint) {
@@ -3090,6 +3192,10 @@
       // Do not overwrite a newer identity installed by another tab during a request.
       if (!installed || stillInstalled()) {
         restoreBrowserIdentitySnapshot(previousIdentity);
+        // A failed restore leaves the keychain as it was, apart from keeping the key that stays active.
+        if (previousKeychain === null) localStorage.removeItem(keychainStorageKey);
+        else localStorage.setItem(keychainStorageKey, previousKeychain);
+        rememberActiveKey();
         clearedKeypairBackup = previousClearedKey;
       }
       throw error;
