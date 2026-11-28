@@ -45,6 +45,22 @@ try {
   await page.evaluate(() => localStorage.setItem('forum_pki_private_key', 'test-key'));
   assert.equal(await page.evaluate(() => window.ForumPrivateMessageCache.get('m1')), 'hello ünïcode');
 
+  // clearOwner deletes one key's copies and leaves another key's copies alone.
+  const owners = await page.evaluate(async () => {
+    const cache = window.ForumPrivateMessageCache;
+    const as = fingerprint => localStorage.setItem('forum_pki_fingerprint', fingerprint);
+    as('a'.repeat(40)); await cache.put('k1', 'first key');
+    as('b'.repeat(40)); await cache.put('k2', 'second key');
+    const cleared = await cache.clearOwner('openpgp:' + 'A'.repeat(40));
+    const second = await cache.get('k2');
+    as('a'.repeat(40)); const first = await cache.get('k1');
+    const refused = await cache.clearOwner('not-a-fingerprint');
+    as('aaaa1111');
+    return { cleared, first, second, refused };
+  });
+  assert.deepEqual(owners, { cleared: true, first: null, second: 'second key', refused: false });
+  assert.equal(await page.evaluate(() => window.ForumPrivateMessageCache.get('m1')), 'hello ünïcode');
+
   // Flag off: no reads or writes.
   await page.evaluate(() => document.querySelector('section').dataset.privateMessageCache = '0');
   assert.equal(await page.evaluate(() => window.ForumPrivateMessageCache.get('m1')), null);

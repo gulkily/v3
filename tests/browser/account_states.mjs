@@ -170,17 +170,20 @@ try {
   assert.equal(await failing.page.locator('[data-role="username-field"]').textContent(), 'owl');
   await failing.context.close();
 
-  // A local named key shows as a guest under its name from first paint; Continue replaces it with a new registered key.
+  // A local named key shows as a guest under its name from first paint; Continue names and registers that key
+  // rather than replacing it (125a58c0, "Continue names an existing key rather than replacing it").
   const local = await open(withKey(unknown, unknownFingerprint, 'mouse', false), phone);
   assert.deepEqual(await parsed(local.page), { state: 'guest', guest: true, member: false });
   assert.equal(await local.page.getByRole('heading', { name: 'You’re posting as mouse' }).isVisible(), true);
-  const localRequests = []; local.page.on('request', r => { if (/\/api\/(prepare_identity|create_identity|link_identity|set_identity_hint)/.test(r.url())) localRequests.push(r.url()); });
+  const localRequests = []; local.page.on('request', r => { if (/\/api\/(prepare_identity|create_identity|link_identity|set_identity_hint|finalize_profile_name)/.test(r.url())) localRequests.push(r.url()); });
   await local.page.locator('[data-role="account-name-input"]').fill('kim');
   await local.page.getByRole('button', { name: 'Continue' }).click();
   await local.page.waitForFunction(() => document.querySelector('[data-account-key-root]').dataset.accountState === 'waiting', null, { timeout: 30000 });
-  assert.notEqual((await local.page.evaluate(() => localStorage.getItem('forum_pki_fingerprint'))).toLowerCase(), unknownFingerprint.toLowerCase(), 'a local key is replaced, not renamed');
-  assert.equal(await local.page.locator('[data-role="username-field"]').textContent(), 'kim');
-  assert.ok(localRequests.some(url => url.includes('/api/create_identity')), 'the new key registers');
+  assert.equal((await local.page.evaluate(() => localStorage.getItem('forum_pki_fingerprint'))).toLowerCase(), unknownFingerprint.toLowerCase(), 'a local key is named, not replaced');
+  // Registering the key reaches "waiting" before the name is saved, so wait for the name itself.
+  await local.page.locator('[data-role="username-field"]').filter({ hasText: /^kim$/ }).waitFor({ timeout: 30000 });
+  // Naming registers the key, through create_identity or the profile-name finalize, whichever runs first.
+  assert.ok(localRequests.some(url => /\/api\/(create_identity|finalize_profile_name)/.test(url)), 'the key registers: ' + JSON.stringify(localRequests));
   assert.deepEqual(local.errors, []);
   await local.context.close();
 
@@ -196,7 +199,8 @@ try {
   const named = await open(withKey(unknown, unknownFingerprint, 'guest'));
   const namedNavigations = countNavigations(named.page);
   await settle(named.page);
-  await named.page.getByRole('button', { name: 'Change' }).click();
+  // A key named guest offers the same control as "Choose a name" (125a58c0).
+  await named.page.locator('[data-action="rename-profile"]').click();
   await named.page.locator('[data-role="name-editor-input"]').fill('carol');
   await named.page.getByRole('button', { name: 'Save' }).click();
   await named.page.waitForFunction(() => localStorage.getItem('forum_pki_username') === 'carol', null, { timeout: 30000 });

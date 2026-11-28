@@ -176,7 +176,18 @@
     });
   }
 
-  window.ForumPrivateMessageCache = { databaseName: databaseName, enabled: enabled, get: get, put: put, clearAll: clearAll, prefetch: prefetch };
+  // Deletes one key's saved copies (Remove on Account) and leaves other keys' copies alone.
+  async function clearOwner(ownerFingerprint) {
+    const owner = String(ownerFingerprint || "").trim().replace(/^openpgp:/i, "").toLowerCase();
+    if (!/^[a-f0-9]{40}$/.test(owner) || !window.indexedDB || !window.IDBKeyRange) return false;
+    const database = await openDatabase();
+    await request(store(database, messageStore, "readwrite"), function (s) {
+      return s.delete(window.IDBKeyRange.bound(owner + ":", owner + ":\uffff"));
+    });
+    return true;
+  }
+
+  window.ForumPrivateMessageCache = { databaseName: databaseName, enabled: enabled, get: get, put: put, clearAll: clearAll, clearOwner: clearOwner, prefetch: prefetch };
 
   try {
     prefetch(Array.from(document.querySelectorAll("[data-private-message-id], [data-conversation-row][data-message-id]")).map(function (node) {

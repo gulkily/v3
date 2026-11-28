@@ -1504,6 +1504,7 @@ pre {
   }
 }
 .thread-rows > .thread-row[hidden],
+.account-group[hidden],
 .account-group > .account-row[hidden],
 .person-head > .starfield.banner:empty {
   display: none;

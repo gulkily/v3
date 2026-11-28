@@ -901,7 +901,10 @@ NODE;
 
         $result = $this->runScript($script);
 
+        // The key leaves the keychain (empty, so deleted) and the active slot. The only thing left is
+        // the five-minute Undo record (forum_pki_removed).
         assertSame([
+            'forum_pki_keychain',
             'forum_pki_username',
             'forum_pki_public_key',
             'forum_pki_private_key',
@@ -909,7 +912,7 @@ NODE;
             'forum_pki_published_fingerprint',
             'forum_pki_compose_prompt_cancelled',
         ], $result['removeCalls']);
-        assertSame([], $result['remainingKeys']);
+        assertSame(['forum_pki_removed'], $result['remainingKeys']);
         assertSame('/api/clear_identity', $result['fetches'][1]['url']);
         assertSame('POST', $result['fetches'][1]['method']);
         assertSame('guest', $result['username']);
@@ -1000,7 +1003,9 @@ NODE;
         assertSame('/api/prepare_identity', $result['fetches'][2]['url']);
         assertSame('/api/link_identity', $result['fetches'][3]['url']);
         assertStringContains('/api/set_identity_hint?identity_hint=openpgp%3A0168ff20eb09c3ea6193bd3c92a73aa7d20a0954', $result['fetches'][4]['url']);
-        assertSame(['forum_pki_published_fingerprint', '0168FF20EB09C3EA6193BD3C92A73AA7D20A0954'], $result['localSetCalls'][0]);
+        // The keychain (forum_pki_keychain) also records the key on load; the first identity write is the published fingerprint.
+        $identityWrites = array_values(array_filter($result['localSetCalls'], static fn (array $call): bool => $call[0] !== 'forum_pki_keychain'));
+        assertSame(['forum_pki_published_fingerprint', '0168FF20EB09C3EA6193BD3C92A73AA7D20A0954'], $identityWrites[0]);
         assertSame('Finishing browser identity setup...', $result['status']);
     }
 
@@ -2380,6 +2385,10 @@ global.fetch = async function (url, options) {
   if (String(url) === '/api/link_identity') {
     return { ok: false, status: 500, text: async () => 'error=Unable to inspect OpenPGP public key.\n' };
   }
+  // A different key replaces the active one, so the session signs out of the old key first.
+  if (String(url) === '/api/clear_identity') {
+    return { ok: true, status: 200, text: async () => 'status=ok\n' };
+  }
 
   throw new Error('Unexpected fetch: ' + url);
 };
@@ -2409,9 +2418,10 @@ NODE;
         $result = $this->runScript($script);
 
         assertStringContains('/api/set_identity_hint?', $result['fetches'][0]['url']);
-        assertSame('/api/get_profile?profile_slug=openpgp-bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb', $result['fetches'][1]['url']);
-        assertSame('/api/prepare_identity', $result['fetches'][2]['url']);
-        assertSame('/api/link_identity', $result['fetches'][3]['url']);
+        assertSame('/api/clear_identity', $result['fetches'][1]['url']);
+        assertSame('/api/get_profile?profile_slug=openpgp-bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb', $result['fetches'][2]['url']);
+        assertSame('/api/prepare_identity', $result['fetches'][3]['url']);
+        assertSame('/api/link_identity', $result['fetches'][4]['url']);
         assertSame('old-user', $result['localStore']['forum_pki_username']);
         assertSame("-----BEGIN PGP PUBLIC KEY BLOCK-----\nold public\n-----END PGP PUBLIC KEY BLOCK-----\n", $result['localStore']['forum_pki_public_key']);
         assertSame("-----BEGIN PGP PRIVATE KEY BLOCK-----\nold private\n-----END PGP PRIVATE KEY BLOCK-----\n", $result['localStore']['forum_pki_private_key']);

@@ -10,7 +10,7 @@ To use the key elsewhere, open **Account** in the other browser, choose **Use a 
 
 A local clone on the same computer (`./v3 start`) does not need a saved copy: its **Connect** button asks zenmemes.com for this browser's key in a small window, and one click there sends it to the local page only. See [key handoff](../concepts/key_handoff.md).
 
-Wrong passphrases, damaged files, or fingerprint mismatches leave the existing browser identity in place. A backup for another identity must be restored in a separate browser profile. If linking fails, retry after connectivity returns. The existing advanced raw Copy/Restore Private Key controls remain available, but raw copied keys are not passphrase-protected backups.
+Wrong passphrases, damaged files, or fingerprint mismatches leave the existing browser identity in place. A backup of a different key signs this browser out of the current key and in with the restored one; the current key stays in this browser's [keychain](../concepts/browser_keychain.md). If linking fails, retry after connectivity returns. The existing advanced raw Copy/Restore Private Key controls remain available, but raw copied keys are not passphrase-protected backups.
 
 The Messages reminder and Account's saved date are local to this browser and key. A verified download starting clears the reminder and sets the date, which cannot confirm that the file was saved permanently. The reminder can return after clearing browser data, changing keys, or when browser storage is unavailable. Restoring a key does not mark a new backup as downloaded.
 
