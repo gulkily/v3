@@ -8,7 +8,7 @@ Extended estimates: enabled. No alternatives or work units, so no unit estimates
 
 **Cycle estimate: 0.15**
 
-Status: planned; next permitted action: implement.
+Status: implemented and committed; next permitted action: maintainer review (PR).
 
 Original request: "It would be nice if when I was approving I could see the whole approved list that I just did" (ilyag, https://zenmemes.com/threads/thread-20261128185913-2e2f90f3). Feedback item: PF-20261128-F01 (new).
 
@@ -32,12 +32,32 @@ Verification and recovery plan: update `tests/browser/approval_review.mjs` (pend
 
 Starting revisions and branch: `feat/pending-approved-in-place` from `origin/main` `1d98d94b7`.
 
-Planning commit: pending before creation.
+Planning commit: `09786213d` (plan only, before any implementation).
+
+Debug log: [pending_approved_in_place_debug_log.md](pending_approved_in_place_debug_log.md)
 
 Study history:
 - 2026-11-28 UTC, intake and execution entry: **0.15**, recorded after reading the pending page script and template (not a clean intake). Claude, single exposed rater. Scope v1. Reference R1, hashes not re-verified.
 
 Dated execution history:
-- 2026-11-28: plan written.
+- 2026-11-28: plan written and committed (`09786213d`).
+- 2026-11-28: `pending_approvals.js` marks the approved row with `data-approved` and swaps its Approve button for `<span class="chip chip--approved">Approved</span>`; the Waiting (N) tab counts `tr:not([data-approved])`; the empty state shows once that reaches 0 (the table stays). Success hides the feedback line instead of saying "Approved user X." Unused table/card lookups removed.
+- 2026-11-28: `tests/browser/approval_review.mjs` now uses two pending rows and checks the approved row stays with a chip and no button, the count goes 2 → 1 → 0, feedback hides on success, and the empty state appears only at 0. Confirmed the new assertions fail against the old script.
+- 2026-11-28: feedback item PF-20261128-F01 created (no matching item found).
+
+Study history, when enrolled:
+- 2026-11-28 UTC, closeout: retrospective scope assessment **0.10**. Delivered as planned. Claude, single exposed rater. Maintainer judgment pending; measured time unknown.
+
+Outcome: delivered. Approved rows stay on both pending pages, marked Approved. Not kept across a reload (possible follow-up: a server-side "recently approved" list).
+
+Verification:
+- `node tests/browser/approval_review.mjs` (system Chrome, desktop and 390px): PASS. Fails on the old script.
+- `./v3 test --smoke`: 497 run, 497 passed. The full suite was not run.
+- Screenshots of the pending table with site.css and pending-approvals.css in Gloss at 390px and 1100px: chip sits in the Approve column, rows unchanged in height on desktop; on a phone the chip replaces the full-width button.
+- Not checked: the live page with a signed-in approver end to end (signing is mocked in the browser test); other themes beyond Gloss (the chip is an existing component already themed).
+
+Final review: the diff touches `pending_approvals.js`, `approval_review.mjs`, the feedback item and index, the ledger and this record. No new component, CSS, dependency or schema change. Deploy now is enough.
+
+Commit/merge/publication status: completion commit pending at time of writing; branch `feat/pending-approved-in-place`; not merged.
 
 Attribution: Claude · 2026-11-28 UTC · Model: claude-opus-5-5
