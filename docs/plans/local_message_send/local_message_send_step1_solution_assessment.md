@@ -6,11 +6,13 @@ Effort study: `railspike-effort` / `v3/local_message_send`; [cycle ledger](../ef
 
 Extended estimates: enabled
 
-**Cycle estimate: 0.60**
+**Cycle estimate: 0.90**
 
 ## Original Query
 
 "if i write a new message on localhost, is it still an open question how it gets to public?" then "let's just go straight to the sending cycle" (Ilya, 2026-11-28).
+
+Choice after the first draft: "i prefer option b, which immediately tries to also relay to zenmemes.com, but a local copy is saved." (Ilya, 2026-11-28.)
 
 ## Understood Intent
 
@@ -69,13 +71,25 @@ In a connected clone, the composer is replaced with "Reply on zenmemes.com", whi
 
 ## Recommendation
 
-**Option A.** It makes a connected clone behave like zenmemes.com for sending: one path, current keys, the same ID and time on both sides. It fits [PRINCIPLES.md](../../../PRINCIPLES.md), "Private keys stay in the member's browser": the browser signs and encrypts, and the relay carries only the challenge signature and the ciphertext. Failures follow "Say what failed simply; keep the diagnosis one tap away": **Not sent** with Retry and a closed Details disclosure, never a silent local-only message. Every relayed step gets a named time limit.
+**Option B, with an immediate send attempt** (Ilya's choice). Send always saves the message in the local copy first, then right away tries to deliver it to zenmemes.com through the relay. In detail:
 
-Two choices for you in Step 2:
-1. **In a connected clone, is local-only sending gone?** Recommended: yes. Every send goes through, so nothing can quietly stay behind.
-2. **Messages written locally before this change** (stuck in the clone): ignore them, or list them so you can resend. Recommended: list them with a Resend button. Resending decrypts with your key and re-encrypts with current keys, which reuses part of Option B.
+1. **Encrypt for current keys when possible.** Before encrypting, the composer asks zenmemes.com, through the relay, for your keys and the recipient's. If zenmemes.com can't be reached, it falls back to the local copy's keys, and the message is marked to be re-encrypted before upload.
+2. **Save locally, marked "waiting".** The message appears in the conversation at once, marked **Saved here, sending to zenmemes.com…**.
+3. **Deliver immediately.** The browser signs in through the relay and `POST`s the message to zenmemes.com with the same message ID. On success, the local copy is marked sent and takes zenmemes.com's time.
+4. **On failure:** offline, refused or timed out, the message stays marked **Saved here, not sent yet**, with Send now and a closed Details disclosure. Connect and Pull also send every waiting message before pulling. Before uploading a message marked for re-encryption, the browser decrypts it with your key and encrypts it again for zenmemes.com's current keys.
+5. **No duplicates.** Sending is idempotent by message ID, so a retry or a Pull that races an earlier attempt can't make a second copy. When the pull later brings the message back, it is already there.
 
-**Vertical-slice viability:** in a connected clone, open a conversation and send "hi". Within seconds it shows as sent, the recipient sees it on zenmemes.com, and your other devices can read it. A Pull afterwards adds 0 new.
+This keeps what Option A did well (current keys, the same ID on both sides, the person usually gets the message within seconds) and adds what you wanted: the message is never lost when zenmemes.com can't be reached. It fits [PRINCIPLES.md](../../../PRINCIPLES.md): the browser signs and encrypts, and the relay carries only a challenge signature and ciphertext. Failures follow "Say what failed simply; keep the diagnosis one tap away".
+
+Settled by the choice:
+- A connected copy never leaves a message local-only without saying so: every unsent message shows that it is waiting, and the next send attempt or Pull retries it.
+- **Messages written locally before this change** are ordinary unsent messages. The first Connect or Pull lists them ("3 messages written here before sending was possible") with **Send them** and **Leave them here**. They are never sent without that click, because they may be old.
+
+For Step 2:
+- **Time shown.** Recommended: show the local time until zenmemes.com accepts, then zenmemes.com's time, so both copies agree.
+- **A copy that was never connected** saves locally only, as today, with no waiting mark.
+
+**Vertical-slice viability:** in a connected copy, send "hi". It appears at once as sending, then as sent within seconds, and the recipient sees it on zenmemes.com. With the relay blocked, "hi 2" shows **Not sent yet**. Unblock it and press Pull, and it is delivered first, with 0 new pulled.
 
 *— Claude · 2026-11-28 UTC · Model: claude-opus-5-5*
 
@@ -84,3 +98,4 @@ Two choices for you in Step 2:
 2026-11-28T18:20Z; scope v1; starting revision `1d98d94b`; R1 (hashes not re-verified); P2 standing enrollment, parent `v3/local_pull_simple`. Claude, single exposed rater. Not a pristine intake: written right after building `local_pull_simple`, so the relay and composer were fresh.
 
 - Intake and Step 1 handoff: **0.60 projected total**, Option A plus resend of earlier local-only messages (Option A 0.55, Option B 0.85, Option C 0.15; not additive). Not hours or measured labor; no approval to advance.
+- Revision 2026-11-28T18:30Z, scope v1 → v2: **0.90 projected total**, up from 0.60. Reason: Ilya chose Option B with an immediate send attempt, which adds the waiting state, the key fallback with re-encryption before upload, sending waiting messages during Connect and Pull, and the list of earlier local-only messages. Same rater and exposure.
