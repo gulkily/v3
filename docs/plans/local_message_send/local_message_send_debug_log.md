@@ -13,3 +13,17 @@
 
 **Uncertain assessments**
 - None yet.
+
+## 2026-11-28T18:45Z · Step 2
+
+**Necessary/useful instructions**
+- `step2` "Shared Component Inventory": checking the post outbox showed it keeps its queue in device storage, which doesn't fit a DM that must be in the mailbox at once. That gave the server-side delivery record. Retain.
+
+**Redundant/unnecessary instructions**
+- No supported findings.
+
+**Inapplicable instructions**
+- Documentation-only rules.
+
+**Uncertain assessments**
+- None beyond earlier entries.
