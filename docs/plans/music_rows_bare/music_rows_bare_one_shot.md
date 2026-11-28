@@ -30,7 +30,7 @@ Music rows show the title, the date and the player. The reply count and the post
 
 ## Completion conditions
 
-`./v3 test --smoke MusicPageTest BoardListTest` passes, with a new test checking a Music row has no count or poster and keeps the date, while the same thread on the Board still shows both. PR open. Concept [Music section](../../concepts/music_section.md) wording updated.
+`./v3 test --smoke MusicPageTest BoardListTest` passes, with a new test checking a Music row has no count or poster and keeps the date, while the same thread on the Board still shows both. PR open. Concept [Music section](../../concepts/music_section.md) wording updated. Feedback: no matching item in `docs/feedback/items/`.
 
 Starting revision and branch: `619b53d5e`, `feat/music_rows_bare`.
 
