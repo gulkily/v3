@@ -9,6 +9,7 @@ workflow meaning. Missing steps are not reconstructed. Standalone assessments,
 checklists, and proposals remain at the top level or in the collections below.
 
 ## Awaiting review before merge
+- [Browser keychain](browser_keychain/browser_keychain_step4_implementation_summary.md) — every key this browser has held stays in a keychain; switch with Use this key on Account, remove one with a five-minute Undo.
 - [Ochre file window surface](ochre_file_window_surface/ochre_file_window_surface_one_shot.md) — keep post file windows readable over page content.
 - [Notifications Turn on diagnostics](push_turn_on_diagnostics/push_turn_on_diagnostics_one_shot.md) — Turn on steps time out and show copyable details; failures are reported to operators.
 - [Errors with expandable details](error_details_guideline/error_details_guideline_one_shot.md) — project guideline: short plain error messages with copyable details, timeouts that name their step.
@@ -240,7 +241,7 @@ checklists, and proposals remain at the top level or in the collections below.
 - [Export only the signed-in key's history keys](export_own_key_transfers/export_own_key_transfers_one_shot.md) — fixes the 8 MiB export page by leaving out transfers to the member's other keys.
 - [Messages pull trust UX](local_pull_trust_ux/local_pull_trust_ux_one_shot.md) — confirm one history key per message, trust progress per key, keys grouped by person.
 - [Local start page without slash](local_without_slash/local_without_slash_one_shot.md) — `/local` redirects to `/local/` on a development server.
-- [Browser keychain](browser_keychain/browser_keychain_step3_development_plan.md) — a browser remembers every key it has held for this site, like pollyanna; switch between them on Account and remove one for good, with Undo; Step 4 in progress.
+- [Browser keychain](browser_keychain/browser_keychain_step3_development_plan.md) — a browser remembers every key it has held for this site, like pollyanna; switch between them on Account and remove one for good, with Undo; Step 4 complete, awaiting review.
 - [Simple local pull](local_pull_simple/local_pull_simple_step3_development_plan.md) — one Connect button: zenmemes.com hands this browser's key to the local page after a click, then import, trust, pull and saved copies run on their own; Step 4 in progress.
 - [Messages pull account diagnostics](local_pull_account_diagnostics/local_pull_account_diagnostics_one_shot.md) — name both accounts on a mismatch, check before pulling, Details on every card error.
 - [Usage reports UI](usage_reports_ui/usage_reports_ui_step3_development_plan.md) — readable page and control names, phone-first Usage Reports with shortcut-idea cards, and a readable Usage Log with the exact upload text behind a disclosure; follow-up to the local usage log; Step 4 in progress.

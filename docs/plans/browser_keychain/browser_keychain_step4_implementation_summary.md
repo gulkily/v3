@@ -127,3 +127,38 @@ Step 4 entry projection (2026-11-28T19:05Z, Claude, single exposed rater): **0.8
 **Retrospective stage work: 0.25**
 
 *— Claude · 2026-11-28 UTC · Model: claude-opus-5-5*
+
+## Stage 6 - Docs, feedback item and the whole flow
+
+**Original estimate: 0.08**
+
+- Changes:
+  - New `docs/concepts/browser_keychain.md`. `docs/concepts/key_handoff.md` says the old key stays in the keychain. (`docs/reference/key_backups.md` and `docs/concepts/local_development_import.md` changed in Stages 3 and 2.)
+  - `docs/feedback/items/PF-20261104-F19.txt`: `Workflow: blocked` until production acceptance, `Evidence` and a dated note. "Log out but keep key" is not built and is still pending.
+  - `docs/plans/README.md`: the cycle is listed under "Awaiting review before merge".
+  - `public/assets/site.css`: `.account-group[hidden]` joins the existing `[hidden]` rule. `account.css` sets `.account-group { display: flex }`, which beat the `hidden` attribute. Since Stage 4, a browser with fewer than two keys showed an empty bordered box on Account. The Stage 4 checks never looked at a one-key browser; the replay below caught it.
+  - `tests/browser/browser_keychain.mjs`: a replay of the Step 2 user flow in a fresh browser, through Account's own controls. Alice restores a backup file of bob; both are listed and the session names bob. **Use this key** goes back to alice. **Remove** on bob, and the list hides with one key. A reload still offers Undo; with the record six minutes old, Undo is gone and no value holds bob's key. The copy-ID check now sorts its expected list, because random fingerprints made its order flaky.
+- Verification:
+  - Passed: `node tests/browser/browser_keychain.mjs`, including the replay.
+  - Passed before this commit: `./v3 test --smoke AccountKeyPageHooksTest BrowserSigningNormalizationTest KeyBootstrapTest LocalAppSmokeTest` (608 passed). Also passed: `browser_keychain`, `key_backup_ui` (public and members-only), `key_handoff`, `key_bootstrap`, `account_states`, `testing_self_approval` and `private_message_cache_browser`.
+  - Passed: `git diff --check`, and every link in the new concept entry resolves.
+  - Unverified: the Connect status note ("…is still in this browser; switch back on Account."). `key_handoff.mjs` case 7 ends before Connect's whole pass finishes, so the note never shows in any check.
+- Notes:
+  - Final diff review against `1d98d94`: no duplicated helpers. The keychain, switch and Undo live in `browser_signing.js`; per-key deletion is in the cache script; Account reuses `account-group` and `account-row`. `options.replace` from Connect is now ignored by `importAccountPrivateKey`. It is harmless and left in place to keep `local_message_pull.js` small.
+- Estimate details: original scope plus the CSS fix found by the replay; uncertainty low; no revision.
+
+**Retrospective stage work: 0.10**
+
+*— Claude · 2026-11-28 UTC · Model: claude-opus-5-5*
+
+## Closeout
+
+**Retrospective cycle scope: 0.95** (Claude, single exposed rater; projected 0.80 at Steps 2–4)
+
+- Delivered: Option A as approved in Steps 1–3. Every key that becomes active joins the keychain. A backup of a different key restores and switches. Account lists keys with **Use this key** and **Remove**. Undo is stored for five minutes. `forum_pki_previous_*` and the in-memory Undo are retired.
+- Not delivered: "log out but keep key" (pending, Step 2 Enhancement Requests) and labels of the member's own (out of scope).
+- Above the projection, without changing scope: `BrowserSigningNormalizationTest` stubs that Stages 1–4 broke, the stale `account_states.mjs` that already failed on main, and the hidden-group CSS.
+- Checks: listed per stage. The full suite was not run. Firefox for Playwright was installed in this workspace for `key_backup_ui.mjs`.
+- Maintainer comfortable-fit judgment: pending.
+
+*— Claude · 2026-11-28 UTC · Model: claude-opus-5-5*

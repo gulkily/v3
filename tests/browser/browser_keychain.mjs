@@ -108,7 +108,7 @@ try {
     const open = indexedDB.open('forum-private-message-cache-v1');
     open.onsuccess = () => { const tx = open.result.transaction('messages', 'readwrite'); ids.forEach(id => tx.objectStore('messages').put({ iv: new Uint8Array(12), data: new ArrayBuffer(1) }, id)); tx.oncomplete = () => { open.result.close(); resolve(); }; tx.onerror = () => reject(tx.error); };
   }), [alice.fingerprint.toLowerCase() + ':m1', bob.fingerprint.toLowerCase() + ':m2']);
-  assert.deepEqual(await copyIds(), [alice.fingerprint.toLowerCase() + ':m1', bob.fingerprint.toLowerCase() + ':m2']);
+  assert.deepEqual(await copyIds(), [alice.fingerprint.toLowerCase() + ':m1', bob.fingerprint.toLowerCase() + ':m2'].sort());
   const undo = page.locator('[data-action="undo-remove"]');
 
   await page.locator('[data-keychain-fingerprint="' + bob.fingerprint.toLowerCase() + '"] [data-action="remove-keychain-key"]').click();
@@ -155,6 +155,45 @@ try {
     }
   }
   assert.deepEqual(errors, []);
+
+  // The Step 2 user flow through Account's own controls, in a fresh browser: key X (alice) restores a
+  // backup of key Y (bob); both are listed; Use this key goes back to X; Y is removed; a reload still
+  // offers Undo; five minutes later Y is gone.
+  const flow = await browser.newContext({ serviceWorkers: 'block' });
+  const member = await flow.newPage(); member.setDefaultTimeout(30000);
+  const flowErrors = []; member.on('pageerror', e => flowErrors.push(e.message));
+  await member.goto(base + '/account/key/');
+  await install(member, alice);
+  await member.reload();
+  await member.waitForFunction(() => Boolean(window.ForumKeyBackup && window.__forumBrowserIdentity));
+  const passphrase = 'a long unique keychain passphrase';
+  const backupText = await member.evaluate(({ key, passphrase }) => window.ForumKeyBackup.createBackup(key, passphrase).then(b => b.text), { key: bob.privateKey, passphrase });
+  await member.getByRole('link', { name: 'Use a key from another device' }).click();
+  await member.locator('[data-backup-file]').setInputFiles({ name: 'bob.txt', mimeType: 'text/plain', buffer: Buffer.from(backupText) });
+  await member.locator('[data-restore-password]').fill(passphrase);
+  await member.locator('[data-backup-restore]').click();
+  await member.locator('[data-backup-status]').filter({ hasText: 'Backup restored' }).waitFor({ timeout: 60000 });
+  await member.getByRole('button', { name: 'Close' }).click();
+  assert.deepEqual(await rows(member), [['alice', false, true], ['bob', true, false]]);
+  assert.equal(await sessionIdentity(member), 'openpgp:' + bob.fingerprint.toLowerCase());
+  await member.locator('[data-keychain-fingerprint="' + alice.fingerprint.toLowerCase() + '"] [data-action="use-keychain-key"]').click();
+  await member.locator('#simple-status').filter({ hasText: 'Now using alice’s key.' }).waitFor();
+  assert.equal(await sessionIdentity(member), 'openpgp:' + alice.fingerprint.toLowerCase());
+  await member.locator('[data-keychain-fingerprint="' + bob.fingerprint.toLowerCase() + '"] [data-action="remove-keychain-key"]').click();
+  await member.locator('[data-action="clear-browser-identity"]').click();
+  await member.locator('#simple-status').filter({ hasText: 'Removed bob key from this browser.' }).waitFor();
+  assert.equal(await member.locator('[data-role="keychain"]').isVisible(), false, 'One key left: no list');
+  await member.reload();
+  await member.locator('[data-action="undo-remove"]').waitFor();
+  await member.evaluate(() => { const r = JSON.parse(localStorage.getItem('forum_pki_removed')); r.removedAt -= 6 * 60 * 1000; localStorage.setItem('forum_pki_removed', JSON.stringify(r)); });
+  await member.reload();
+  await member.waitForFunction(() => Boolean(window.__forumBrowserIdentity));
+  await member.waitForTimeout(500);
+  assert.equal(await member.locator('[data-action="undo-remove"]').isVisible(), false);
+  assert.deepEqual((await keychain(member)).map(e => [e.username, e.active]), [['alice', true]]);
+  assert.deepEqual(await member.evaluate(line => Object.keys(localStorage).filter(k => (localStorage.getItem(k) || '').includes(line)), bob.privateKey.split('\n')[3]), []);
+  assert.deepEqual(flowErrors, []);
+  await flow.close();
   console.log('browser_keychain: ok');
 } finally {
   await browser?.close();
