@@ -7,7 +7,7 @@ Extended estimates: enabled (no alternatives or work units, so only the cycle es
 
 **Cycle estimate: 0.2**
 
-Status: planned on `fix/push-permission-stall`. Next action: implement and verify.
+Status: implemented on `fix/push-permission-stall`; PR open, not merged or deployed. Next action: the maintainer merges, deploys and taps Turn on in the home-screen app; On, or a report at `/tools/push-reports/`.
 
 ## Request and authorization
 
@@ -62,14 +62,31 @@ Application change in `public/assets/push_preferences.js`, following [Error mess
 `node tests/browser/push_preferences.mjs` with local Chrome (`playwright-core` linked from outside the repository); `./v3 test --smoke PushApiTest`. The iPhone condition is replayed by stub only; the real phone stays unverified. Full suite not run (AGENTS.md). Recovery for a member: tap Turn on again; if notifications were allowed, it subscribes without a prompt.
 
 Starting revision `50b882137` on `main`; branch `fix/push-permission-stall`.
-Planning commit: pending.
+Planning commit: `578d4d298` (confirmed with Git before any implementation edit).
 
 ## Execution history
 
 - 2026-11-28: plan written.
+- 2026-11-28: implemented. `push_preferences.js`: `askPermission()` calls `requestPermission()` synchronously in the tap, then waits inside `within('permission', …, PERMISSION_MS)` for whichever comes first: the promise, or `Notification.permission` leaving "default" (polled every 250 ms, cleared on every exit). `turnOn()` sends a "default" answer to `fail()` as `NotAllowed: Answer: default` with the waited time. Test hook `window.__forumPushPermissionMs`. `push_preferences.mjs`: stub request that never settles, with or without the answer landing; three new cases. Concept entry updated.
+- 2026-11-28: notifications checklist doesn't list the predecessor cycle either, so it was left unchanged; the plans index links both.
+
+## Outcome
+
+Delivered as planned. Not verified: the real iPhone. If Allow never reaches `Notification.permission` there, the tap now ends in Details and a report instead of Working… forever, and that report is the evidence for the next fix.
+
+## Verification
+
+- `node tests/browser/push_preferences.mjs` (local Chrome, `playwright-core` linked from outside the repository): ok, including the three new cases (never settles but answer lands → On; never settles, no answer → Off, "Didn’t respond", `Step: permission`, toggle enabled again, report posted; "default" → Off, "Try again", `NotAllowed: Answer: default`, report posted). The same test run against the old script fails on the first new case (stays Working…), which is the reported stall.
+- `./v3 test --smoke PushApiTest`: 506 run, 506 passed. The full suite was not run (AGENTS.md).
+- iPhone home-screen app: pending, maintainer after deploy.
+
+## Final review
+
+Diff limited to `push_preferences.js`, its browser test, the concept entry and this cycle's records; reuses `within()`/`fail()` with no new UI or copy. `git diff --check` clean.
 
 ## Study history
 
 - 2026-11-28 intake **0.2**, single Claude rater; prior exposure: read the predecessor record and `push_preferences.js` while diagnosing, before intake. Baseline `50b882137`, scope v1. Execution entry: reaffirmed 0.2.
+- 2026-11-28 closeout: delivered scope v1 as planned, phone acceptance pending; retrospective **0.2**.
 
 *— Claude · 2026-11-28 UTC*

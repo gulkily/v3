@@ -36,16 +36,23 @@ const stubs = answer => `
   window.PushManager = function () {};
   Object.defineProperty(navigator, 'serviceWorker', { value: { ready: Promise.resolve({ pushManager }), register: () => Promise.resolve({}), getRegistrations: () => Promise.resolve([]), addEventListener() {} } });
   let permission = sessionStorage.getItem('stub-permission') || 'default';
-  window.Notification = { get permission() { return permission; }, requestPermission: () => { window.__push.calls.push('ask'); permission = ${JSON.stringify(answer)}; sessionStorage.setItem('stub-permission', permission); return Promise.resolve(permission); } };
+  window.Notification = { get permission() { return permission; }, requestPermission: () => {
+    window.__push.calls.push('ask');
+    // The home-screen iPhone report: the promise never settles; the answer may still land.
+    if (window.__permissionHang === 'grant') { setTimeout(() => { permission = 'granted'; }, 100); return new Promise(() => {}); }
+    if (window.__permissionHang === 'stay') return new Promise(() => {});
+    permission = ${JSON.stringify(answer)}; sessionStorage.setItem('stub-permission', permission); return Promise.resolve(permission);
+  } };
 `;
 
 let blockPushScript = false;
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || '/opt/google/chrome/chrome', headless: true, args: ['--no-sandbox'] });
 
-async function open({ flag = 'on', key = true, answer = 'granted', testOutcome = 'sent', width = 380, hangSubscribe = false, saveStatus = 200 } = {}) {
+async function open({ flag = 'on', key = true, answer = 'granted', testOutcome = 'sent', width = 380, hangSubscribe = false, saveStatus = 200, permissionHang = '' } = {}) {
   const context = await browser.newContext({ serviceWorkers: 'block', viewport: { width, height: 900 }, reducedMotion: 'reduce' });
   const api = [];
   await context.addInitScript(stubs(answer));
+  if (permissionHang) await context.addInitScript(mode => { window.__permissionHang = mode; window.__forumPushPermissionMs = 400; }, permissionHang);
   if (hangSubscribe) await context.addInitScript(() => { window.__pushHang = true; window.__forumPushStepMs = 300; });
   await context.addInitScript(() => { window.__copied = []; Object.defineProperty(navigator, 'clipboard', { value: { writeText: text => { window.__copied.push(text); return Promise.resolve(); } } }); });
   if (key) await context.addInitScript(() => { localStorage.setItem('forum_pki_fingerprint', 'a'.repeat(40)); localStorage.setItem('forum_pki_private_key', 'x'); localStorage.setItem('forum_pki_public_key', 'x'); });
@@ -185,6 +192,40 @@ try {
     assert.deepEqual(await page.evaluate(() => window.__copied), [text]);
     if (shots) await page.screenshot({ path: `${shots}/push-stalled.png`, fullPage: true });
     assert.deepEqual(errors, []);
+    await context.close();
+  }
+  // Permission: the request never settles but the answer lands, so Turn on finishes.
+  {
+    const { context, page, errors } = await open({ permissionHang: 'grant' });
+    await page.locator('[data-push-toggle]').click();
+    await page.waitForFunction(() => document.querySelector('[data-preference-row="notifications"]').getAttribute('data-push-state') === 'on');
+    assert.deepEqual(await calls(page), ['ask', 'subscribe:true']);
+    assert.deepEqual(errors, []);
+    await context.close();
+  }
+  // Permission: no answer at all ends Off with Details naming the step, reported; Turn on works again.
+  {
+    const { context, page, api } = await open({ permissionHang: 'stay' });
+    await page.locator('[data-push-toggle]').click();
+    assert.equal(await page.locator('[data-push-toggle]').isDisabled(), true, 'disabled while asking');
+    await page.waitForFunction(() => document.querySelector('[data-preference-value="notifications"]').textContent === 'Didn\u2019t respond');
+    assert.equal(await page.locator('[data-push-toggle]').isDisabled(), false, 'can be tapped again');
+    const text = await page.locator('[data-push-details-text]').textContent();
+    assert.match(text, /^Action: Turn on notifications\nStep: permission\nError: Timeout: No answer after 0 s\n.*Permission: default\n/s);
+    for (let tries = 0; tries < 50 && !api.some(([path]) => path === '/api/push/report'); tries++) await page.waitForTimeout(20);
+    assert.ok(api.some(([path]) => path === '/api/push/report'), 'the stall is reported');
+    await context.close();
+  }
+  // Permission: a "default" answer says Try again with Details instead of going quietly Off.
+  {
+    const { context, page, api } = await open({ answer: 'default' });
+    await page.locator('[data-push-toggle]').click();
+    await page.waitForFunction(() => document.querySelector('[data-preference-value="notifications"]').textContent === 'Try again');
+    assert.equal(await row(page).getAttribute('data-push-state'), 'off');
+    const text = await page.locator('[data-push-details-text]').textContent();
+    assert.match(text, /Step: permission\nError: NotAllowed: Answer: default\nWaited: \d+\.\d s\nPermission: default\n/);
+    for (let tries = 0; tries < 50 && !api.some(([path]) => path === '/api/push/report'); tries++) await page.waitForTimeout(20);
+    assert.ok(api.some(([path]) => path === '/api/push/report'), 'reported');
     await context.close();
   }
   // A server refusal shows Try again, with its status and text in Details.
