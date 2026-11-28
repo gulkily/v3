@@ -3186,20 +3186,29 @@
     const previousKeychain = localStorage.getItem(keychainStorageKey);
     const previousClearedKey = clearedKeypairBackup;
     const identity = await deriveIdentityFromPrivateKey(text);
+    const newFingerprint = identity.fingerprint.toLowerCase();
     if (expectedFingerprint) {
-      const previousKey = previousIdentity[storageKeys.privateKey];
-      const previousFingerprint = previousKey
-        ? (await deriveIdentityFromPrivateKey(previousKey)).fingerprint.toLowerCase() : "";
-      const accountFingerprint = String(root.dataset.authenticatedIdentityId || "").replace(/^openpgp:/, "").toLowerCase();
-      if (identity.fingerprint.toLowerCase() !== expectedFingerprint ||
-          (previousFingerprint && previousFingerprint !== expectedFingerprint && options.replace !== true) ||
-          (accountFingerprint && accountFingerprint !== expectedFingerprint)) {
-        throw new Error("Backup fingerprint does not match this account. Use a separate browser profile to restore another identity.");
+      if (newFingerprint !== expectedFingerprint) {
+        throw new Error("This backup's key doesn't match its fingerprint, so it wasn't restored.");
       }
       identity.privateKey = text;
     }
     if (JSON.stringify(previousIdentity) !== JSON.stringify(browserIdentitySnapshot())) {
       throw new Error("The browser identity changed. Try restoring again.");
+    }
+    // A different key replaces the active one: the keychain keeps the old key, and the session
+    // signs out of it before signing in with the new one.
+    const authState = document.querySelector("[data-private-site-auth-state]");
+    const sessionFingerprint = String(root.dataset.authenticatedIdentityId || (authState && authState.dataset.authenticatedIdentityId) || "")
+      .replace(/^openpgp:/, "").toLowerCase();
+    const previousFingerprint = keychainFingerprint(previousIdentity[storageKeys.fingerprint]).toLowerCase();
+    const switching = (previousFingerprint !== "" && previousFingerprint !== newFingerprint)
+      || (sessionFingerprint !== "" && sessionFingerprint !== newFingerprint);
+    if (switching) {
+      await clearAuthenticatedIdentity();
+      root.dataset.authenticatedIdentityId = "";
+      root.dataset.authenticatedUsername = "";
+      if (authState) authState.dataset.authenticatedIdentityId = "";
     }
     const identityKeys = [storageKeys.username, storageKeys.publicKey, storageKeys.privateKey, storageKeys.fingerprint];
     let installed = null;
@@ -3210,7 +3219,11 @@
       renderSavedState(root);
       await publishPublicKeyWithRetry(root);
       if (!stillInstalled()) throw new Error("The browser identity changed in another tab. Restore again when other identity actions have finished.");
-      if (expectedFingerprint && window.PrivateSiteAuth && typeof window.PrivateSiteAuth.authenticate === "function") {
+      if (switching && window.PrivateSiteAuth && typeof window.PrivateSiteAuth.authenticateInPlace === "function") {
+        // A switch stays on the page; a failure here puts the previous key back below.
+        const result = await window.PrivateSiteAuth.authenticateInPlace({ force: true });
+        if (result && result.identityId) root.dataset.authenticatedIdentityId = result.identityId;
+      } else if (expectedFingerprint && window.PrivateSiteAuth && typeof window.PrivateSiteAuth.authenticate === "function") {
         // A restored key must also resume the public site's session, not only members-only sessions.
         await window.PrivateSiteAuth.authenticate();
       } else {
@@ -3227,6 +3240,10 @@
         else localStorage.setItem(keychainStorageKey, previousKeychain);
         rememberActiveKey();
         clearedKeypairBackup = previousClearedKey;
+        // The session was signed out of the old key; sign it back in, quietly and best effort.
+        if (switching && previousFingerprint !== "") {
+          await authenticatePrivateSiteIfAvailable().catch(function () {});
+        }
       }
       throw error;
     } finally {

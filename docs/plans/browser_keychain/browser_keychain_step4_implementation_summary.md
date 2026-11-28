@@ -56,3 +56,23 @@ Step 4 entry projection (2026-11-28T19:05Z, Claude, single exposed rater): **0.8
 **Retrospective stage work: 0.08**
 
 *— Claude · 2026-11-28 UTC · Model: claude-opus-5-5*
+
+## Stage 3 - Restore a different key
+
+**Original estimate: 0.10**
+
+- Changes:
+  - `importAccountPrivateKey` no longer refuses a backup of a different key, and no longer refuses when the session names another key. It still refuses a backup whose key doesn't match its own fingerprint, with a plainer message.
+  - When the new key differs from the active key or the session's key, it calls `clearAuthenticatedIdentity` before saving. It then signs in with `PrivateSiteAuth.authenticateInPlace({ force: true })`, so the member stays on Account. A failure restores the old key and keychain, then signs the old key back in, best effort.
+  - The clipboard restore and Connect take the same path. Key bootstrap only installs a key into a browser that has none, so it never switches.
+  - `docs/reference/key_backups.md`: the "separate browser profile" sentence now describes the switch.
+- Verification:
+  - Passed: `node tests/browser/key_backup_ui.mjs` on a public site and with `MEMBERS_ONLY=true`. New cases: a different backup whose publish fails leaves alice active with no new keychain entry; a successful one makes the other key active, keeps alice in the keychain, and `/api/auth_status` no longer names alice.
+  - Passed: `browser_keychain.mjs`, `key_handoff.mjs`, `key_bootstrap.mjs`.
+- Notes:
+  - Found while testing, same scope: a new session made the default `authenticate()` reload the page. A switch now signs in in place, so the Account status stays visible.
+- Estimate details: original scope as planned; uncertainty medium, as planned; no revision.
+
+**Retrospective stage work: 0.12**
+
+*— Claude · 2026-11-28 UTC · Model: claude-opus-5-5*
