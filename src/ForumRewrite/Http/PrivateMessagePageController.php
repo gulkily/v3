@@ -20,7 +20,15 @@ final class PrivateMessagePageController
         private readonly RouteServices $routeServices,
         private readonly \Closure $authenticatedViewerProfile,
         private readonly \Closure $privateMessageStore,
+        /** @var (\Closure(): (array{source:string,identity_id:string,username_token:string,connected_at:string}|null))|null */
+        private readonly ?\Closure $localConnection = null,
     ) {
+    }
+
+    /** @return array{source:string,identity_id:string,username_token:string,connected_at:string}|null */
+    private function connection(): ?array
+    {
+        return $this->localConnection === null ? null : ($this->localConnection)();
     }
 
     public function inbox(string $method): void
@@ -113,6 +121,8 @@ final class PrivateMessagePageController
         }
         try {
             $page = $this->service()->conversationPage($viewer, $counterpartUsernameToken);
+            $page['messages'] = \ForumRewrite\Messaging\LocalMessageDeliveryView::decorate(($this->privateMessageStore)(), $this->connection(),
+                (string) ($viewer['username_token'] ?? ''), $page['messages']);
         } catch (\ForumRewrite\Security\PublicOnlyKeyException) {
             $this->accessPage($viewer, true);
             return;

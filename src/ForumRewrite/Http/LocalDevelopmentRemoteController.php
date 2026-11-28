@@ -27,6 +27,7 @@ final class LocalDevelopmentRemoteController
         private readonly ?\Closure $keyInspector = null,
         private readonly ?\Closure $pullFactory = null,
         private readonly ?\Closure $localStores = null,
+        private readonly ?\ForumRewrite\Support\LocalConnection $connection = null,
     ) {}
 
     public function handle(string $method): void
@@ -51,6 +52,7 @@ final class LocalDevelopmentRemoteController
                 'trust_candidates' => $this->trustCandidates($remote),
                 'trust' => $this->trust($remote),
                 'saved_copies' => $this->savedCopies(),
+                'connected' => $this->markConnected($remote),
                 default => throw new InvalidArgumentException('Unknown action.'),
             };
             $this->send(['status' => 'ok'] + $result + ['source' => $remote->source()], 200);
@@ -172,6 +174,22 @@ final class LocalDevelopmentRemoteController
             $trusted[] = $candidate;
         }
         return ['trusted' => $trusted];
+    }
+
+    /**
+     * Connect and Pull end here: note which source and key this copy reads from, so local
+     * Messages sends through that source. Needs a key this copy knows.
+     *
+     * @return array{connected:bool,username_token:string}
+     */
+    private function markConnected(LocalDevelopmentRemote $remote): array
+    {
+        if ($this->connection === null) throw new \RuntimeException('Sending through the source is unavailable on this server.');
+        $identityId = strtolower($this->field('identity_id', 128));
+        $local = ProfileRepository::byIdentityId($this->routes->pdo(), $identityId);
+        if ($local === null) throw new InvalidArgumentException('This clone does not know this key yet. Press Connect again.');
+        $this->connection->write($remote->source(), $identityId, (string) $local['username_token']);
+        return ['connected' => true, 'username_token' => (string) $local['username_token']];
     }
 
     /**

@@ -334,7 +334,10 @@
       return trustAll(candidates.keys).then(function () { return candidates; });
     }).then(function (candidates) {
       saveStage('saved', { imported: imported });
-      return relay({ action: 'saved_copies' }).then(function (saved) { return { candidates: candidates, saved: saved }; });
+      return relay({ action: 'saved_copies' }).then(function (saved) {
+        // Local Messages sends through the source from now on.
+        return relay({ action: 'connected', identity_id: currentState.identity_id }).then(function () { return { candidates: candidates, saved: saved }; });
+      });
     }).then(function (result) {
       clearStage();
       var notes = [];

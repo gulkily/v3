@@ -1,5 +1,5 @@
 <?php $item = $message ?? []; ?>
-<article class="private-message" data-private-message-id="<?= $e($item['message_id'] ?? '') ?>" data-sender="<?= $e($item['sender_username_token'] ?? '') ?>" data-created-at="<?= $e($item['created_at'] ?? '') ?>">
+<article class="private-message" data-private-message-id="<?= $e($item['message_id'] ?? '') ?>" data-sender="<?= $e($item['sender_username_token'] ?? '') ?>" data-created-at="<?= $e($item['created_at'] ?? '') ?>"<?php if (($item['delivery_state'] ?? '') !== ''): ?> data-delivery-state="<?= $e($item['delivery_state']) ?>"<?php endif; ?>>
   <header class="private-message-meta visually-hidden">
     <span data-role="message-sender"><?= $e($item['sender_username_token'] ?? '') ?></span>
     <time datetime="<?= $e($item['created_at'] ?? '') ?>"><?= $e($item['created_at'] ?? '') ?></time>

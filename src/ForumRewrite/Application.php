@@ -226,6 +226,7 @@ final class Application
                 ),
                 localStores: fn (): array => [$this->privateMessageStore(),
                     new \ForumRewrite\Messaging\PrivateMessageHistorySyncStore(\ForumRewrite\Messaging\PrivateMessageHistorySyncDatabaseConfig::open($this->projectRoot, PrivateConfig::load($this->projectRoot)))],
+                connection: \ForumRewrite\Support\LocalConnection::forProject($this->projectRoot, PrivateConfig::load($this->projectRoot)),
             ))->handle($method);
             return;
         }
@@ -3101,6 +3102,7 @@ final class Application
             $this->recordHistoryActivity(...),
             fn (): \ForumRewrite\Messaging\PrivateMessageHistorySyncStore => new \ForumRewrite\Messaging\PrivateMessageHistorySyncStore(
                 \ForumRewrite\Messaging\PrivateMessageHistorySyncDatabaseConfig::open($this->projectRoot, PrivateConfig::load($this->projectRoot))),
+            $this->localConnection(...),
         );
     }
 
@@ -3147,7 +3149,14 @@ final class Application
             $this->routeServices(),
             $this->authenticatedViewerProfile(...),
             $this->privateMessageStore(...),
+            $this->localConnection(...),
         );
+    }
+
+    /** @return array{source:string,identity_id:string,username_token:string,connected_at:string}|null */
+    private function localConnection(): ?array
+    {
+        return \ForumRewrite\Support\LocalConnection::forProject($this->projectRoot, PrivateConfig::load($this->projectRoot))->activeFor($_SERVER);
     }
 
     private function writePostAndIdentityApiController(): WritePostAndIdentityApiController
