@@ -53,6 +53,9 @@ final class LocalDevelopmentRemoteController
                 'trust' => $this->trust($remote),
                 'saved_copies' => $this->savedCopies(),
                 'connected' => $this->markConnected($remote),
+                'send_keys' => $this->sender()->keys($this->signedIn($remote), $this->connectedOwn(), $this->field('recipient_username_token', 64)),
+                'send' => $this->sender()->send($remote, $this->connectedOwn(), $this->field('message_id', 128), fn () => $this->signedIn($remote)),
+                'replace_envelope' => $this->replaceEnvelope(),
                 default => throw new InvalidArgumentException('Unknown action.'),
             };
             $this->send(['status' => 'ok'] + $result + ['source' => $remote->source()], 200);
@@ -174,6 +177,42 @@ final class LocalDevelopmentRemoteController
             $trusted[] = $candidate;
         }
         return ['trusted' => $trusted];
+    }
+
+    private function sender(): \ForumRewrite\Support\LocalMessageSend
+    {
+        return new \ForumRewrite\Support\LocalMessageSend($this->stores()[0]);
+    }
+
+    /**
+     * The key this copy is connected for, as this copy knows it. Sending is only for that key.
+     *
+     * @return array{identity_id:string,username_token:string}
+     */
+    private function connectedOwn(): array
+    {
+        $identityId = strtolower($this->field('identity_id', 128));
+        $note = $this->connection?->read();
+        if ($note === null) throw new InvalidArgumentException('This copy is not connected. Press Connect on the local start page.');
+        if ($note['identity_id'] !== $identityId) throw new InvalidArgumentException('This copy is connected for another key. Press Connect on the local start page.');
+        $local = ProfileRepository::byIdentityId($this->routes->pdo(), $identityId);
+        if ($local === null) throw new InvalidArgumentException('This clone does not know this key yet. Press Connect again.');
+        return ['identity_id' => $identityId, 'username_token' => strtolower((string) $local['username_token'])];
+    }
+
+    /** Signs the remote in with this request's challenge signature; the key must be approved there. */
+    private function signedIn(LocalDevelopmentRemote $remote): LocalDevelopmentRemote
+    {
+        $signedIn = $remote->signIn(strtolower($this->field('identity_id', 128)), $this->field('challenge', 256), $this->field('signature', 65536));
+        if (!$signedIn['approved']) throw new InvalidArgumentException('This key is not approved on ' . $remote->source() . '. Press Connect on the local start page.');
+        return $remote;
+    }
+
+    /** @return array{replaced:bool} */
+    private function replaceEnvelope(): array
+    {
+        $this->sender()->replaceEnvelope($this->connectedOwn(), $this->field('message_id', 128), $this->field('encrypted_envelope', 4194304));
+        return ['replaced' => true];
     }
 
     /**

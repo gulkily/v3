@@ -29,3 +29,28 @@ Effort study: `railspike-effort` / `v3/local_message_send`; [cycle ledger](../ef
   - **Found for Stage 4:** messages pulled before this change have no record, so `earlierFrom()` would count them as written here. Stage 4's backfill must walk the export from the start once, not only from the saved pull position.
   - The `connected` action is exercised by Stage 3's browser test, which runs a real Connect.
   - Retrospective stage-work assessment: **0.25** (the flaky-test fix).
+
+## Stage 2 - The relay sends
+
+**Original estimate: 0.20** (unchanged)
+
+- Changes:
+  - `LocalDevelopmentRemote::PATHS` adds `GET /api/private_messages/recipient_keys` and `POST /api/private_messages`, with methods `recipientKeys()` and `sendMessage()`. Both check the source's answer: public keys only and at least one; an accepted message must carry an ID, time, sender and recipient.
+  - New `ForumRewrite\Support\LocalMessageSend` holds the send logic, so it is testable without the built-in server:
+    - `keys()` returns the source's current keys for you and the recipient.
+    - `send()` refuses a message marked for re-encryption before any network call. A message already sent answers locally, with no sign-in. Otherwise it signs in and posts. Only an answer for the same ID, sender and recipient marks it sent and sets the local time to the source's, in one transaction; anything else records `attempts`, `last_error` and `last_attempt_at`, and the message stays waiting.
+    - `replaceEnvelope()` accepts only an armored message for your own waiting message that is marked for re-encryption.
+  - New relay actions `send_keys`, `send` and `replace_envelope`. They work only for the key named in the connection note. `send` signs in only when it must reach the source.
+- Verification:
+  - New `LocalMessageSendTest` (4 tests) against a scripted source:
+    - accepted, with the source's time;
+    - a repeat answered locally without a sign-in;
+    - refused (400), garbage (502 HTML), an answer for a different message, unreachable, and a failed sign-in, each recorded with the message still waiting and its local time kept;
+    - the re-encrypt guard, with no network call;
+    - refusals for another key, an unknown ID or a kept message;
+    - keys for both sides, and a user with none.
+  - `LocalDevelopmentImportTest::testRemoteRefusesUnlistedPathsAndCarriesSessionCookies`: it used `POST /api/private_messages` as its unlisted example. It now tries three other paths and pins the whole `PATHS` list, so any addition is visible.
+  - Smoke set plus the cycle's classes, `LocalDevelopmentImportTest` and `LocalMessagePullTest`: all pass.
+- Notes:
+  - The plan's 30 s relay limit holds: each source call uses the relay's 20 s transport time limit, and `send` makes at most a sign-in and one post.
+  - Retrospective stage-work assessment: **0.20**.
