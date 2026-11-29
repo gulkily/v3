@@ -231,6 +231,8 @@ checklists, and proposals remain at the top level or in the collections below.
 
 ## Feature folders
 
+- [Visitor statistics authenticated-user bars](visitor_statistics_authenticated_bars/visitor_statistics_authenticated_bars_one_shot.md) — show authenticated users as bars and eligible requests as a line.
+
 - [Visit tree](nav_tree/nav_tree_step3_development_plan.md) — item 1 of the [browsing tree checklist](browsing_tree_checklist.md): record each page change in this browser as a tree (tab and Beside pane cursors, the referrer as fallback) and list it on Tools → History; behind `FORUM_VISIT_HISTORY_ENABLED`; merged in PR #420, deployed and accepted 2026-11-25. Concept: [visit tree](../concepts/visit_tree.md).
 - [Guest name visibility](guest_name_visibility/guest_name_visibility_one_shot.md) — one-shot: every composer says "Posting as guest · Choose a name" while this browser is a guest, and Account makes choosing a first name obvious; PR pending.
 - [Title-only activity](title_only_activity/title_only_activity_one_shot.md) — one-shot: a reply that is only a `title:` line (with or without labels) joins tag-only replies in the thread Activity drawer; PR pending.
@@ -788,3 +790,5 @@ and repair its navigation and affected references. See the
 - [Music queue](music_queue/music_queue_step1_solution_assessment.md) — staged: tracks shared or marked #playnext during the Music slides go next on the room's screen; Play next on /music/ rows.
 - [Deploy prompt sticky](deploy_prompt_sticky/deploy_prompt_sticky_one_shot.md) — one-shot: once a check finds the site behind, the header Deploy now shows from first paint on later pages without asking the server again.
 - [Backlog item viewer](backlog_item_viewer/backlog_item_viewer_one_shot.md) — one-shot: each backlog item gets a page at `/backlog/<ID>` and a text address, and the list links there instead of GitHub.
+- [Music slide open player](music_slide_open_player/music_slide_open_player_one_shot.md) — one-shot: on the Music slides the player is open on arrival, one click from playing; moves still start the next track.
+- [Post menu second tap](post_menu_second_tap/post_menu_second_tap_one_shot.md) — one-shot: on touch screens the post "…" menu (and the card's other summary toggles) opens on the first tap; the permalink tap reveal no longer fires for summaries and labels.

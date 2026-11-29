@@ -40,9 +40,13 @@ try {
         || str_contains($allowed, '>Apply</button>')
         || !str_contains($allowed, '<option value="30d" selected>Last 30 days</option>')
         || !str_contains($allowed, 'role="img"')
-        || !str_contains($allowed, 'class="visitor-statistics-users-line"')
-        || preg_match('/<circle class="visitor-statistics-users-point" cx="[0-9.]+" cy="20"[^>]*><title>[^<]*: 2 authenticated users<\/title>/', $allowed) !== 1
+        || !str_contains($allowed, 'Authenticated users over time (Last 30 days)')
+        || !str_contains($allowed, 'Bars show estimated authenticated users. The line shows total eligible requests.')
+        || !str_contains($allowed, 'class="visitor-statistics-requests-line"')
+        || preg_match('/<rect class="visitor-statistics-users-bar" x="[0-9]+" y="20" width="[0-9]+" height="160"><title>[^<]*: 2 authenticated users<\/title>/', $allowed) !== 1
+        || preg_match('/<circle class="visitor-statistics-requests-point" cx="[0-9.]+" cy="20"[^>]*><title>[^<]*: 2 eligible requests<\/title>/', $allowed) !== 1
         || !str_contains($allowed, 'Authenticated users · peak 2</text>')
+        || !str_contains($allowed, 'Eligible requests · peak 2</text>')
         || !str_contains($allowed, 'How this is counted')) {
         throw new RuntimeException('Root-authenticated statistics page did not render its summary.');
     }
@@ -99,6 +103,25 @@ try {
         ->summaryForHours(new DateTimeImmutable('now'), 24)['totals'];
     if ($split['anonymous_visits'] !== 1 || $split['authenticated_visits'] !== 2) {
         throw new RuntimeException('Visitor statistics did not distinguish anonymous and server-authenticated requests.');
+    }
+
+    $anonymousHour = new DateTimeImmutable('-2 hours', new DateTimeZone('UTC'));
+    for ($i = 0; $i < 4; $i++) {
+        $store->recordVisit($anonymousHour, 'anonymous-client');
+    }
+    $_COOKIE = [];
+    TestViewerSession::signIn('openpgp:0168ff20eb09c3ea6193bd3c92a73aa7d20a0954');
+    $application = new Application($argv[1], $argv[2], $databasePath);
+    ob_start();
+    $application->handle('GET', '/tools/visitor-statistics/?period=24h');
+    $hourly = (string) ob_get_clean();
+    if (!str_contains($hourly, '<option value="24h" selected>Last 24 hours</option>')
+        || !str_contains($hourly, 'Eligible requests · peak 4</text>')
+        || !str_contains($hourly, 'Authenticated users · peak 2</text>')
+        || !str_contains($hourly, 'observed UTC hour')
+        || preg_match('/<rect class="visitor-statistics-users-bar" x="[0-9]+" y="180" width="[0-9]+" height="0"><title>[^<]*: 0 authenticated users<\/title>/', $hourly) !== 1
+        || preg_match('/<circle class="visitor-statistics-requests-point" cx="[0-9.]+" cy="20"[^>]*><title>[^<]*: 4 eligible requests<\/title>/', $hourly) !== 1) {
+        throw new RuntimeException('Anonymous-only buckets did not stay visible on the eligible-request scale.');
     }
 } finally {
     TestViewerSession::reset();

@@ -68,27 +68,25 @@
   stroke: var(--line);
 }
 
-.visitor-statistics-bar-anonymous {
-  fill: color-mix(in srgb, var(--status-ok) 62%, var(--panel) 38%);
-}
-
-.visitor-statistics-bar-authenticated {
+.visitor-statistics-users-bar,
+.visitor-statistics-trend .visitor-statistics-users-label {
   fill: var(--status-ok);
 }
 
-.visitor-statistics-users-line {
+.visitor-statistics-requests-line {
   fill: none;
   stroke: var(--active-line);
   stroke-width: 2;
   stroke-linejoin: round;
 }
 
-.visitor-statistics-users-point {
+.visitor-statistics-requests-point,
+.visitor-statistics-trend .visitor-statistics-requests-label {
   fill: var(--active-line);
 }
 
-.visitor-statistics-trend .visitor-statistics-users-label {
-  fill: var(--active-line);
+.visitor-statistics-trend .visitor-statistics-users-label,
+.visitor-statistics-trend .visitor-statistics-requests-label {
   font-weight: 700;
 }
 

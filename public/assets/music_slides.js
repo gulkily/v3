@@ -65,6 +65,13 @@
     details.open = true;
   }
 
+  // The player is the page's purpose: on arrival it is open and loaded, without the
+  // start request, so the provider's own play button is one click away.
+  function show() {
+    const details = root.querySelector(".music-slide details[data-media-embed-card]");
+    if (details && !details.open) details.open = true;
+  }
+
   // Up next and the check notice sit outside the slide's own markup, so each swap redraws them.
   async function drawQueue() {
     const titles = await Promise.all(upNext.map((item) => load(item.href)
@@ -110,7 +117,7 @@
     root.replaceChildren(...[...section.childNodes].map((node) => document.importNode(node, true)));
     if (root.getBoundingClientRect().top < 0) root.scrollIntoView({ block: "start" });
     if (focusStep) root.querySelector('[data-music-slides-step="' + focusStep + '"]')?.focus({ preventScroll: true });
-    if (play) start();
+    if (play) start(); else show();
     drawNotice();
     drawQueue();
     prefetchNeighbours();
@@ -252,5 +259,8 @@
     setTimeout(check, 10000);
   }
 
+  // Once the page has loaded, so the player script (loaded alongside this one) hears the open.
+  if (document.readyState === "complete") show();
+  else window.addEventListener("load", show, { once: true });
   prefetchNeighbours();
 })();
