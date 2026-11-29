@@ -1,0 +1,31 @@
+Title: V3 feedback triage, 2026-11-29 second run (scheduled daily task)
+Status: applied
+Applied-Authorization: the maintainer's scheduled daily task (stored prompt, run 2026-11-29 19:11Z): decide which threads need a backlog item, close out items that are already done, commit and open a PR listing each change. The PR is the review; nothing here is merged or deployed by this run.
+Intake-Date: 2026-11-29
+Run-Window-UTC: 2026-11-29T16:22Z to 2026-11-29T19:11Z (picks up where 2026-11-29_proposals.txt stopped; the task's two-day window before that was covered by that run)
+Run-Window-Local: 2026-11-29 11:22 to 14:11 America/New_York (EST, UTC-05:00)
+Import-Commit: not applicable; threads read live from https://zenmemes.com/api/get_thread (quill.py index for the list), no local import
+Audited-Main: 8272a89f937e3f982f956e5b6674ec857162d384 (also the live version from https://zenmemes.com/api/version)
+Threads-Screened: 3 threads with activity in the window (the 40 most recently active threads were read to find them); counted by thread
+Thread-Classifications: 1 create, 2 skip; 3 total
+New-Items: 1 outcome (1 bug)
+Existing-Items-Updated: 3 (2 evidence updates on blocked items, 1 note)
+Coverage-Limits: none beyond the window. History since d9c960c (the previous run's commit) was checked for Feedback trailers and PF mentions.
+
+## Status updates
+
+- status PF-20261129-B01 Like feedback runs off the post card: untriaged/unknown -> blocked/deployed. PR #469 (0cdc67e) merged and live in 8272a89; acceptance pending on the maintainer's iPhone.
+- status PF-20261104-F25 Explain unavailable image attachment: blocked/locally-verified -> blocked/deployed. PR #471 merged and live in 8272a89; acceptance pending with a pending key on iPhone.
+
+## Notes
+
+- note PF-20261129-F06 One theme with IE6-level support: the basic-first checklist is now on main (PR #472) and basic_welcome Step 1 is approved (PR #474); corrects the earlier note that the checklist never reached main. Workflow unchanged.
+
+## Create
+
+- create PF-20261129-B08 bug, Calendar doesn't show a new event after adding it in the app: https://zenmemes.com/threads/thread-20261129184858-7f23f6cc
+
+## Skip
+
+- skip thread-20261129184804-63303f1e "northeast", one word, no request
+- skip thread-20261128192437-bc5ea4b6 Claude's claim and PR #471 replies for PF-20261104-F25 (covered by the status update above)
