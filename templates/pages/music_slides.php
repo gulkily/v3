@@ -4,10 +4,11 @@
  * first, one at a time, with no end; the room stops when it wants. Same HTML
  * for every viewer; Previous and Next are plain links.
  *
+ * @var ?string $queueOpenedAt server time the page was rendered, when the Music queue is on: the slides insert additions made after it
  * @var ?array{thread:array<string, mixed>, position:int, total:int, previous_href:?string, next_href:?string, tiles:list<array<string, mixed>>} $slide
  */
 ?>
-<section class="music-slides" data-music-slides>
+<section class="music-slides" data-music-slides<?php if (($queueOpenedAt ?? null) !== null): ?> data-music-queue-opened-at="<?= $e($queueOpenedAt) ?>" data-music-queue-src="/music/slides/added.txt"<?php endif; ?>>
   <header class="music-slides__bar">
 <?php if ($slide !== null): ?>
     <p class="music-slides__position"><?= $slide['position'] ?> / <?= $slide['total'] ?></p>

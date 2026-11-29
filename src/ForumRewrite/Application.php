@@ -1038,6 +1038,19 @@ final class Application
             return;
         }
 
+        if ($path === '/music/slides/added.txt') {
+            if (!SiteProfileRegistry::musicSection()
+                || !$this->featureFlags()->isEnabled(\ForumRewrite\Support\FeatureFlags\FeatureFlagRegistry::MUSIC_SLIDES_ENABLED)
+                || !$this->featureFlags()->isEnabled(\ForumRewrite\Support\FeatureFlags\FeatureFlagRegistry::MUSIC_QUEUE_ENABLED)) {
+                $this->routeServices()->notFound();
+                return;
+            }
+            $answer = (new \ForumRewrite\Http\MusicPageController($this->routeServices()))->added($query['after'] ?? null);
+            // The answer changes with every share, so a browser or proxy must ask again each time.
+            $this->sendText($answer['text'], $answer['status'], ['Cache-Control: no-store']);
+            return;
+        }
+
         if ($path === '/music/slides' || preg_match('#^/music/slides/([^/]*)$#', $path, $slideMatch) === 1) {
             if (!SiteProfileRegistry::musicSection() || !$this->featureFlags()->isEnabled(\ForumRewrite\Support\FeatureFlags\FeatureFlagRegistry::MUSIC_SLIDES_ENABLED)) {
                 $this->routeServices()->notFound();
