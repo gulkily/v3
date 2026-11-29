@@ -1,6 +1,7 @@
 // Music slides (/music/slides/): Previous, Next, the tiles, the arrow keys and a
-// sideways swipe change the slide in place, without a page load, and keep the
-// address and Back in step. Without this script every one of them is a link.
+// sideways swipe change the slide in place, without a page load, keep the
+// address and Back in step, and start the new slide's track. Without this
+// script every one of them is a link and nothing starts on its own.
 (function () {
   const root = document.querySelector("[data-music-slides]");
   if (!root || !window.fetch || !window.DOMParser || !history.pushState) return;
@@ -42,15 +43,27 @@
     for (const details of root.querySelectorAll("details[data-media-embed-card][open]")) details.open = false;
   }
 
-  function swap(section, focusStep) {
+  // Opening the player as if tapped makes media_embed_inline_player.js ask the provider
+  // to start (YouTube and TikTok autoplay=1, SoundCloud auto_play=true). Browsers allow
+  // sound only shortly after a tap or key press, so this runs in the same move, from the
+  // prefetched slide. Spotify and Bandcamp have no such request; their player opens ready.
+  function start() {
+    const details = root.querySelector(".music-slide details[data-media-embed-card]");
+    if (!details || details.open) return;
+    details.dataset.tapped = "1";
+    details.open = true;
+  }
+
+  function swap(section, focusStep, play) {
     closePlayers();
     root.replaceChildren(...[...section.childNodes].map((node) => document.importNode(node, true)));
     if (root.getBoundingClientRect().top < 0) root.scrollIntoView({ block: "start" });
     if (focusStep) root.querySelector('[data-music-slides-step="' + focusStep + '"]')?.focus({ preventScroll: true });
+    if (play) start();
     prefetchNeighbours();
   }
 
-  async function go(href, { push = true, focusStep = null } = {}) {
+  async function go(href, { push = true, focusStep = null, play = true } = {}) {
     if (!href || !sameOrigin(href)) return;
     let section;
     try {
@@ -61,7 +74,7 @@
       return;
     }
     if (push) history.pushState({ musicSlide: href }, "", href);
-    swap(section, focusStep);
+    swap(section, focusStep, play);
   }
 
   root.addEventListener("click", (event) => {
@@ -99,7 +112,8 @@
 
   history.replaceState({ musicSlide: location.href }, "", location.href);
   window.addEventListener("popstate", (event) => {
-    if (event.state && event.state.musicSlide) go(event.state.musicSlide, { push: false });
+    // Back and Forward show the slide without starting it: no tap went with them.
+    if (event.state && event.state.musicSlide) go(event.state.musicSlide, { push: false, play: false });
   });
 
   prefetchNeighbours();

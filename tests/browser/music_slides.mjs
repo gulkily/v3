@@ -120,6 +120,44 @@ try {
     await context.close();
   }
 
+  // Next starts the next track: the start request YouTube and SoundCloud honour, a ready
+  // player for Spotify; Back shows a slide without starting it; one player at a time.
+  {
+    const { context, page, frames, seen } = await open({ width: 1280, height: 720 });
+    const frameSrc = () => page.locator('.music-slide iframe').getAttribute('src');
+    const waitFor = id => page.waitForFunction(id => document.querySelector('.music-slide')?.id === 'post-' + id, id);
+    await page.goto(base + `/music/slides/${ids[3]}`);
+    // Browsers let a frame start with sound only while the tap's activation is live.
+    await page.evaluate(() => document.addEventListener('toggle', e => { if (e.target.open) window.__activeAtOpen = navigator.userActivation.isActive; }, true));
+    await page.locator('a[data-music-slides-step="next"]').click();
+    await waitFor(ids[4]);
+    await page.waitForFunction(() => window.__activeAtOpen !== undefined);
+    assert.equal(await page.evaluate(() => window.__activeAtOpen), true, 'the player opens while the tap still counts');
+    assert.match(await page.locator('.music-slide iframe').getAttribute('allow'), /autoplay/, 'the frame may autoplay');
+    await page.waitForFunction(() => document.querySelector('.music-slide details[data-media-embed-card]')?.open && document.querySelector('.music-slide iframe')?.getAttribute('src'));
+    assert.match(await frameSrc(), /youtube[^"]*autoplay=1/, 'YouTube is asked to start');
+    await page.keyboard.press('ArrowRight');
+    await waitFor(ids[5]);
+    await page.waitForFunction(() => document.querySelector('.music-slide iframe')?.getAttribute('src'));
+    assert.match(await frameSrc(), /autoplay=1/, 'an arrow key starts the track too');
+    assert.equal(await page.locator('details[data-media-embed-card][open]').count(), 1, 'one player at a time');
+    await page.goto(base + `/music/slides/${ids[1]}`);
+    await page.locator('a[data-music-slides-step="next"]').click();
+    await waitFor(ids[2]);
+    await page.waitForFunction(() => document.querySelector('.music-slide iframe')?.getAttribute('src'));
+    assert.match(await frameSrc(), /soundcloud[^"]*auto_play=true/, 'SoundCloud is asked to start');
+    await page.locator('a[data-music-slides-step="previous"]').click();
+    await waitFor(ids[1]);
+    await page.waitForFunction(() => document.querySelector('.music-slide iframe')?.getAttribute('src'));
+    assert.match(await frameSrc(), /open\.spotify\.com\/embed/, 'Spotify opens loaded and ready for one tap');
+    await page.goBack();
+    await waitFor(ids[2]);
+    assert.equal(await page.locator('details[data-media-embed-card][open]').count(), 0, 'Back does not start a track');
+    assert(frames.some(url => /autoplay=1/.test(url)), 'the started frame was requested');
+    assert.deepEqual(seen.errors, []);
+    await context.close();
+  }
+
   // A clearly sideways swipe moves; a mostly vertical one (a scroll) does not.
   {
     const { context, page } = await open({ width: 390 });

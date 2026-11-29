@@ -91,3 +91,20 @@ Enhancement requests carried from Step 3: `music_room_setup` (sound check, speak
 - Estimate details: original scope: history and swap edge cases; uncertainty medium. Unchanged.
 
 *— Claude · 2026-11-29 UTC · Model: claude-opus-5-5*
+
+## Stage 5 - Next starts the next track
+
+**Original estimate: 0.06**
+**Retrospective: 0.06**
+
+- Changes:
+  - `music_slides.js`: after a move by tap, click, arrow key or swipe, the new slide's player is marked as tapped and opened in the same move, from the prefetched slide. `media_embed_inline_player.js` then loads it with the start request it already sends for a Play tap: `autoplay=1` for YouTube and TikTok, `auto_play=true` for SoundCloud. Spotify and Bandcamp open loaded, one tap from playing.
+  - Back and Forward show a slide without starting it.
+- Verification:
+  - `music_slides.mjs` additions, passed: Next on a YouTube slide opens the next YouTube player with `autoplay=1`, and `navigator.userActivation.isActive` is still true when it opens; the frame carries `allow="autoplay"`; ArrowRight starts too; one player open; SoundCloud gets `auto_play=true`; Spotify opens its embed loaded; Back opens nothing.
+  - `./v3 test MediaEmbedInlinePlayerScriptTest MusicSlidesPageTest`: passed.
+  - Pending: hearing sound. The workspace cannot reach YouTube, so the browser test serves stub frames; a desktop Chrome check against the real site after deploy is part of Stage 6's replay.
+- Notes: no change to `media_embed_inline_player.js`; the slides reuse its tapped mark and `withAutoplay()`.
+- Estimate details: original scope: keeping the open inside the gesture; uncertainty medium. Unchanged.
+
+*— Claude · 2026-11-29 UTC · Model: claude-opus-5-5*
