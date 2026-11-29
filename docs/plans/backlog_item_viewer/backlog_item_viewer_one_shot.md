@@ -45,9 +45,9 @@ Concepts touched: [Backlog view](../../concepts/backlog_view.md) (changed: each 
 
 Verification and recovery plan: `./v3 test --smoke BacklogPageTest FeedbackBacklogTest BacklogClaimsTest`; extend `tests/browser/backlog.mjs` to open an item page from the list at 375 and 1280 px in every permitted theme, with JavaScript and without it; `./v3 feedback check`; `git diff --check`. Full suite not run. Recovery: the page is read-only; if it fails, the `.txt` address and the file in the repository still give the item.
 
-Starting revisions and branch: `feat/backlog_item_viewer` from `origin/main` `41e5e9231` (the #478 merge).
+Starting revisions and branch: `feat/backlog_item_viewer` from `origin/main` `41e5e9231` (the #478 merge), rebased onto `463b806` (the #477 merge) before pushing; the page and smoke tests were rerun there and passed.
 
-Planning commit: `4c1c1b6` (plan and index entry only, before any implementation).
+Planning commit: `d1613eb` (plan and index entry only, before any implementation; first made as `4c1c1b6` on `41e5e9231`, then rebased).
 
 Study history:
 - 2026-11-29 UTC, intake and execution entry: **0.30**. Recorded after inspecting the backlog controller, templates, the item parser, the source and docs routes and the Markdown renderer, so not a clean intake. Claude, single exposed rater. Scope v1. Reference R1, hashes not re-verified.
@@ -74,7 +74,7 @@ Verification:
 
 Final review: the diff reuses the post renderer, the docs link resolver, the record field list, the backlog card, chip, meta and Start bar, and the release partial. Only the ID and path linking is new. Files changed are within the recorded scope plus the record, index, checklist line, concept entry and ledger. The concept entry [Backlog view](../../concepts/backlog_view.md) describes the item page and the text address.
 
-Commit/merge/publication status: completion commit pending at the time of writing; branch `feat/backlog_item_viewer`; not merged, not deployed.
+Commit/merge/publication status: completion commit `20d3054` (implementation and this record); this hash update is a record-only commit. Branch `feat/backlog_item_viewer`, pushed for a PR; not merged, not deployed.
 
 Study history (closeout): 2026-11-29 UTC, retrospective scope assessment **0.30**, scope v1 unchanged. Claude, single exposed rater. Maintainer comfortable-fit judgment pending.
 
