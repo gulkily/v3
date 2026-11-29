@@ -3,7 +3,7 @@ Debug mode: enabled (project marker `.railspike_debug_on`)
 Effort study: `railspike-effort` / `v3/music_slides_open`; host ledger [music_slides_open.md](../effort_ledger/music_slides_open.md); standing P2 enrollment
 Extended estimates: enabled (no real alternatives or work units; no unit estimates)
 **Cycle estimate: 0.15**
-Status: planned; next permitted action: implement on `feat/music_slides_open`
+Status: implemented and verified locally; next permitted action: PR (merge and deploy need the maintainer)
 
 ## Original request
 
@@ -53,6 +53,36 @@ Excluded: inserting into the queue from other devices (`music_queue`); a setting
 `MusicSlidesPageTest` rewritten for the new order and filter; `MusicPageTest` link test updated; `tests/browser/music_slides.mjs` updated (newest first, Next goes older, a text-only post absent); `music_share.mjs` rerun; smoke set. Projector and iPhone checks from `music_slideshow` stay pending on deploy.
 
 Starting revision and branch: `feat/music_slides_open` from `dcfb654f9`.
-Planning commit: pending.
+Planning commit: `f6f659932`.
+
+*— Claude · 2026-11-29 UTC · Model: claude-opus-5-5*
+
+## Dated execution history
+
+- 2026-11-29: `TagPage::since()` replaced by `newestShared()` (IDs and previews, newest shared first, capped at 2,000). `MusicPageController::slides()` keeps only threads whose preview has a recognized player link; `slidesHref()` drops `since`; the default-week helpers are gone. `Application.php` no longer passes `since`; an old `?since=` address opens the queue.
+- 2026-11-29: `music_slides.php` loses the date form and the unreadable-date error (nothing left to read); the empty state is "No tracks yet". The text-only branch on a slide is gone, since such posts have no slide. `music-slides.css` loses the form styles.
+- 2026-11-29: `/music/` link: "Play all · N tracks" (all playable tracks).
+- 2026-11-29, correction: the merged `MusicPageTest` Friday listen test, and its replacement at first, failed inside the smoke run but passed alone. Each wrote posts after a first render and relied on a second `Application` refreshing the read model, which does not happen after other smoke tests run. The replacement writes all posts before its first render. Not investigated further: why the refresh depends on earlier tests.
+- 2026-11-29: `mitrapclub`'s `calendarTimeZone` stays; its calendar feed still uses it.
+
+## Outcome
+
+Delivered as planned: the slides are every playable #music track, newest shared first, with no end; "Play all" replaces Friday listen. Inserting tracks from other devices is the separate staged cycle `music_queue` (Step 1 next).
+
+## Verification
+
+- `./v3 test --smoke MusicSlidesPageTest MusicPageTest FeatureFlagEvaluatorTest`: 509 run, 509 passed. Full suite not run.
+- `MusicSlidesPageTest`: newest share first; a 2025 track included; text-only post and untagged video left out; a reply does not move an old track forward; Previous newer, Next older; old `?since=` address opens; empty queue; text-only thread redirects.
+- `node tests/browser/music_slides.mjs`: passed (fixture now in queue order with a text-only post; Play all names 9 tracks; no-script links; the rest of the earlier checks unchanged). Screenshot at 1920 in Underground reviewed.
+- `node tests/browser/music_share.mjs`: passed.
+- Pending on deploy, carried from `music_slideshow`: projector readability, sound on Next in desktop Chrome, iPhone behaviour.
+
+## Final review
+
+`git diff origin/main` reviewed: changes stay in the slides controller, query, template, styles, link, tests and concept file; no leftover `since` handling; no new dependency.
+
+## Study
+
+Intake 0.15 (above). Closeout retrospective **0.15**. Single exposed Claude rater. Maintainer judgment pending. Measured time unknown.
 
 *— Claude · 2026-11-29 UTC · Model: claude-opus-5-5*

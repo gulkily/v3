@@ -8,70 +8,57 @@ use ForumRewrite\Application;
 
 final class MusicSlidesPageTest
 {
-    public function testSetIsTheTracksSinceAnEasternDayOldestFirst(): void
+    public function testQueueIsEveryPlayableTrackNewestSharedFirst(): void
     {
         $this->withSite('mitrapclub', function (string $repositoryRoot, string $databasePath): void {
-            // Nov 20, 23:30 Eastern: the evening before the set's first day.
-            $this->writePost($repositoryRoot, 'thread-music-thursday', "Subject: DC3 - SEEK\n\nhttps://www.youtube.com/watch?v=GQLciY_ityU", '2026-11-21T04:30:00Z', 'music');
-            $this->writePost($repositoryRoot, 'thread-music-first', "Subject: KOAD - dirty\n\nhttps://www.youtube.com/watch?v=B7Gj3YodcWU", '2026-11-21T05:30:00Z', 'music');
-            $this->writePost($repositoryRoot, 'thread-music-second', "Subject: Lupe Fiasco - Sailing Flavor\n\nhttps://www.youtube.com/watch?v=mVslaF2r0Zk", '2026-11-24T18:00:00Z', 'general music');
-            $this->writePost($repositoryRoot, 'thread-lecture', "Subject: Not music\n\nhttps://www.youtube.com/watch?v=CGeaFnDZPNY", '2026-11-23T00:00:00Z');
+            $this->writePost($repositoryRoot, 'thread-music-oldest', "Subject: DC3 - SEEK\n\nhttps://www.youtube.com/watch?v=GQLciY_ityU", '2025-01-05T12:00:00Z', 'music');
+            $this->writePost($repositoryRoot, 'thread-music-middle', "Subject: Deante' Hitchcock - I Done Changed A Lot\n\nhttps://open.spotify.com/album/3LVR5at2HIWpbqFfV7Zzdj", '2026-11-21T05:30:00Z', 'general music');
+            $this->writePost($repositoryRoot, 'thread-music-text', "Subject: What are you listening to?\n\nTell us.", '2026-11-23T00:00:00Z', 'music');
+            $this->writePost($repositoryRoot, 'thread-music-newest', "Subject: KOAD - dirty\n\nhttps://www.youtube.com/watch?v=B7Gj3YodcWU", '2026-11-24T18:00:00Z', 'music');
+            $this->writePost($repositoryRoot, 'thread-lecture', "Subject: Not music\n\nhttps://www.youtube.com/watch?v=CGeaFnDZPNY", '2026-11-25T00:00:00Z');
+            // A reply to the oldest track: activity, not a share; the queue keeps share order.
+            file_put_contents($repositoryRoot . '/records/posts/reply-oldest.txt', "Post-ID: reply-oldest\nCreated-At: 2026-11-26T00:00:00Z\nBoard-Tags: general\nThread-ID: thread-music-oldest\nParent-ID: thread-music-oldest\n\nStill great.\n");
             $this->commit($repositoryRoot);
             $application = new Application(dirname(__DIR__), $repositoryRoot, $databasePath);
 
-            $first = $this->markup($this->render($application, '/music/slides/?since=2026-11-21'));
+            $first = $this->markup($this->render($application, '/music/slides/'));
             assertSame(200, http_response_code());
-            assertStringContains('id="post-thread-music-first"', $first, 'The set opens on its oldest track.');
-            assertStringContains('1 / 2', $first, 'Thursday night and the untagged video are not in the set.');
-            assertStringContains('href="/music/slides/thread-music-second?since=2026-11-21"', $first, 'Next keeps the day in the address.');
-            assertStringContains('value="2026-11-21"', $first, 'The date form shows the set\'s day.');
+            assertStringContains('id="post-thread-music-newest"', $first, 'The queue opens on the newest share.');
+            assertStringContains('1 / 3', $first, 'The text-only post and the untagged video are not in the queue; a 2025 track is.');
+            assertStringContains('href="/music/slides/thread-music-middle"', $first, 'Next goes to the next older track.');
+            assertStringNotContains('name="since"', $first, 'No date to pick.');
             assertStringContains('<title>Music slides', $first);
 
-            $second = $this->markup($this->render($application, '/music/slides/thread-music-second?since=2026-11-21'));
-            assertStringContains('2 / 2', $second);
-            assertStringContains('href="/music/slides/thread-music-first?since=2026-11-21"', $second, 'Previous goes back.');
-            assertStringContains('Next →</span>', $second, 'The last slide has no Next link.');
+            $last = $this->markup($this->render($application, '/music/slides/thread-music-oldest'));
+            assertStringContains('3 / 3', $last, 'Back as far as the first share.');
+            assertStringContains('href="/music/slides/thread-music-middle"', $last, 'Previous goes newer.');
+            assertStringContains('Next →</span>', $last, 'The oldest track has no Next link.');
+
+            $old = $this->markup($this->render($application, '/music/slides/?since=2026-11-21'));
+            assertSame(200, http_response_code(), 'An address from the dated version still opens.');
+            assertStringContains('id="post-thread-music-newest"', $old);
         });
     }
 
-    public function testDefaultSetIsTheLastWeek(): void
+    public function testEmptyQueue(): void
     {
         $this->withSite('mitrapclub', function (string $repositoryRoot, string $databasePath): void {
-            $this->writePost($repositoryRoot, 'thread-music-recent', "Subject: KOAD - dirty\n\nhttps://www.youtube.com/watch?v=B7Gj3YodcWU", gmdate('Y-m-d\TH:i:s\Z', time() - 2 * 86400), 'music');
-            $this->writePost($repositoryRoot, 'thread-music-stale', "Subject: DC3 - SEEK\n\nhttps://www.youtube.com/watch?v=GQLciY_ityU", gmdate('Y-m-d\TH:i:s\Z', time() - 10 * 86400), 'music');
+            $this->writePost($repositoryRoot, 'thread-music-text', "Subject: What are you listening to?\n\nTell us.", '2026-11-23T00:00:00Z', 'music');
             $this->commit($repositoryRoot);
             $page = $this->markup($this->render(new Application(dirname(__DIR__), $repositoryRoot, $databasePath), '/music/slides/'));
-            assertStringContains('id="post-thread-music-recent"', $page);
-            assertStringContains('1 / 1', $page, 'A track from ten days ago is outside the default set.');
-        });
-    }
-
-    public function testEmptySetAndUnreadableDateKeepTheDateForm(): void
-    {
-        $this->withSite('mitrapclub', function (string $repositoryRoot, string $databasePath): void {
-            $application = new Application(dirname(__DIR__), $repositoryRoot, $databasePath);
-            $empty = $this->markup($this->render($application, '/music/slides/?since=2026-11-21'));
             assertSame(200, http_response_code());
-            assertStringContains('No tracks since Nov 21', $empty);
-            assertStringContains('name="since"', $empty);
-
-            $bad = $this->markup($this->render($application, '/music/slides/?since=2026-02-30'));
-            assertSame(400, http_response_code(), 'An impossible date is a client error.');
-            assertStringContains('role="alert"', $bad);
-            assertStringContains('<summary>Details</summary>', $bad, 'Details name the step and the value.');
-            assertStringContains('Step: music slides since', $bad);
-            assertStringContains('href="/music/slides/"', $bad, 'A way back to the default set.');
+            assertStringContains('No tracks yet', $page, 'A text-only post does not make a slide.');
         });
     }
 
-    public function testTrackOutsideTheSetRedirectsToItsStart(): void
+    public function testTrackOutsideTheQueueRedirectsToItsStart(): void
     {
         $this->withSite('mitrapclub', function (string $repositoryRoot, string $databasePath): void {
-            $this->writePost($repositoryRoot, 'thread-music-old', "Subject: DC3 - SEEK\n\nhttps://www.youtube.com/watch?v=GQLciY_ityU", '2026-11-01T12:00:00Z', 'music');
+            $this->writePost($repositoryRoot, 'thread-music-text', "Subject: What are you listening to?\n\nTell us.", '2026-11-23T00:00:00Z', 'music');
             $this->commit($repositoryRoot);
-            $redirect = $this->render(new Application(dirname(__DIR__), $repositoryRoot, $databasePath), '/music/slides/thread-music-old?since=2026-11-21');
-            assertSame(303, http_response_code());
-            assertStringContains('/music/slides/?since=2026-11-21', $redirect);
+            $redirect = $this->render(new Application(dirname(__DIR__), $repositoryRoot, $databasePath), '/music/slides/thread-music-text');
+            assertSame(303, http_response_code(), 'A post without a player has no slide.');
+            assertStringContains('/music/slides/', $redirect);
         });
     }
 

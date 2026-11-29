@@ -1,5 +1,5 @@
 // Run with: CHROMIUM_PATH=/usr/bin/google-chrome node tests/browser/music_slides.mjs
-// Music slides (mitrapclub): the last week's tracks, oldest first, one big slide at a time,
+// Music slides (mitrapclub): every playable track, newest shared first, one big slide at a time,
 // readable on a projector and on a phone, in every theme mitrapclub permits.
 import assert from 'node:assert/strict';
 import { mkdtemp } from 'node:fs/promises';
@@ -15,7 +15,7 @@ const root = await mkdtemp(join(tmpdir(), 'music-slides-'));
 const env = { ...process.env, MUSIC_SLIDES_BROWSER_ROOT: root, FORUM_INSTANCE_CONFIG_FILE: join(root, 'unused.php') };
 const fixture = spawnSync('php', [join(project, 'tests/Support/music_slides_browser_fixture.php'), root], { cwd: project, env, encoding: 'utf8' });
 assert.equal(fixture.status, 0, fixture.stderr);
-const { ids, themes } = JSON.parse(fixture.stdout);
+const { ids, textOnly, themes } = JSON.parse(fixture.stdout);
 const socket = createServer().listen(0, '127.0.0.1'); await once(socket, 'listening'); const port = socket.address().port; await new Promise(r => socket.close(r));
 const base = `http://127.0.0.1:${port}`;
 const server = spawn('php', ['-d', `session.save_path=${root}/sessions`, '-S', `127.0.0.1:${port}`, join(project, 'tests/Support/music_slides_browser_router.php')], { cwd: project, env });
@@ -53,7 +53,7 @@ try {
       const { context, page, seen } = await open({ width, height, theme });
       await page.goto(base + '/music/slides/');
       assert.equal(await page.locator('html').getAttribute('data-resolved-theme'), theme);
-      assert.equal(await page.locator('.music-slide').getAttribute('id'), 'post-' + ids[0], 'the set opens on its oldest track');
+      assert.equal(await page.locator('.music-slide').getAttribute('id'), 'post-' + ids[0], 'the queue opens on its newest track');
       assert.equal((await page.locator('.music-slides__position').textContent()).trim(), `1 / ${ids.length}`);
       assert.equal(await page.locator('.music-slide .media-embed-card--poster').count(), 1, 'the first track shows its poster');
       assert.equal(await noSideways(page), true, `${theme} ${width}: nothing scrolls sideways`);
@@ -74,15 +74,15 @@ try {
     }
   }
 
-  // Friday listen on /music/ opens the set: two taps from the Music page's nav item.
+  // Play all on /music/ opens the queue: two taps from the Music page's nav item.
   {
     const { context, page } = await open({ width: 390 });
     await page.goto(base + '/music/');
     const listen = page.locator('a.music-listen');
-    assert.match(await listen.textContent(), new RegExp(`Friday listen\\s+${ids.length} tracks since`));
+    assert.match(await listen.textContent(), new RegExp(`Play all\\s+${ids.length} tracks$`));
     await page.screenshot({ path: join(shots, 'music-listen-390.png') });
     await listen.click();
-    await page.waitForURL(/\/music\/slides\/\?since=\d{4}-\d{2}-\d{2}$/);
+    await page.waitForURL(/\/music\/slides\/$/);
     assert.equal(await page.locator('.music-slide').getAttribute('id'), 'post-' + ids[0]);
     await context.close();
   }
@@ -95,7 +95,7 @@ try {
     await page.locator('a[data-music-slides-step="next"]').click();
     await page.waitForFunction(id => document.querySelector('.music-slide')?.id === 'post-' + id, ids[1]);
     assert.equal(await page.evaluate(() => window.__sameDocument), true, 'Next swaps without a page load');
-    assert.match(page.url(), new RegExp(`/music/slides/${ids[1]}\\?since=`), 'the address follows');
+    assert.match(page.url(), new RegExp(`/music/slides/${ids[1]}$`), 'the address follows');
     assert.equal((await page.locator('.music-slides__position').textContent()).trim(), `2 / ${ids.length}`);
     await page.goBack();
     await page.waitForFunction(id => document.querySelector('.music-slide')?.id === 'post-' + id, ids[0]);
@@ -106,10 +106,6 @@ try {
     await page.waitForFunction(id => document.querySelector('.music-slide')?.id === 'post-' + id, ids[5]);
     await page.keyboard.press('ArrowLeft');
     await page.waitForFunction(id => document.querySelector('.music-slide')?.id === 'post-' + id, ids[4]);
-    await page.locator('#music-slides-since').focus();
-    await page.keyboard.press('ArrowRight');
-    await page.waitForTimeout(300);
-    assert.equal(await page.locator('.music-slide').getAttribute('id'), 'post-' + ids[4], 'arrow keys in the date field stay in the field');
     // A playing track stops when the slide changes: one player at most, and no hidden frame left loaded.
     await page.locator('.music-slide details[data-media-embed-card] > summary').click();
     await page.waitForFunction(() => document.querySelector('.music-slide iframe')?.getAttribute('src'));
@@ -195,13 +191,11 @@ try {
     const { context, page } = await open({ width: 390, javaScriptEnabled: false });
     await page.goto(base + '/music/slides/');
     await page.locator('a[data-music-slides-step="next"]').click();
-    await page.waitForURL(new RegExp(`/music/slides/${ids[1]}\\?since=`));
+    await page.waitForURL(new RegExp(`/music/slides/${ids[1]}$`));
     await page.locator('a[data-music-slides-step="previous"]').click();
-    await page.waitForURL(new RegExp(`/music/slides/${ids[0]}\\?since=`));
-    await page.locator('#music-slides-since').fill('2000-01-01');
-    await page.locator('.music-slides__since button').click();
-    await page.waitForURL(/since=2000-01-01/);
+    await page.waitForURL(new RegExp(`/music/slides/${ids[0]}$`));
     assert.equal((await page.locator('.music-slides__position').textContent()).trim(), `1 / ${ids.length}`);
+    assert.equal(await page.locator(`a[href="/music/slides/${textOnly}"]`).count(), 0, 'a text-only post has no slide');
     await context.close();
   }
 
@@ -215,7 +209,7 @@ try {
     }
     await context.close();
   }
-  console.log('PASS music slides: set, layout, Friday listen, in-place moves, swipe, fallback, no-script');
+  console.log('PASS music slides: newest-first queue, playable only, layout, Play all, in-place moves, swipe, fallback, no-script');
 } catch (error) {
   console.error(serverLog.slice(-4000));
   throw error;

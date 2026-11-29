@@ -1317,8 +1317,8 @@ pre {
   font-size: 0.75rem;
 }
 
-/* Friday listen (the Music page): one link under the share box to the last week's
-   tracks as slides. Element selectors keep themes' link colours off it. */
+/* Play all (the Music page): one link under the share box to every playable
+   track as slides. Element selectors keep themes' link colours off it. */
 section.music-page > a.music-listen {
   display: flex;
   align-items: center;

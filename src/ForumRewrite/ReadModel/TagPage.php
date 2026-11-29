@@ -34,22 +34,21 @@ final class TagPage
     }
 
     /**
-     * The listed threads carrying the tag that were first posted at or after a UTC
-     * instant, oldest first (the Music slides' set). IDs only; callers hydrate the few they show.
+     * The listed threads carrying the tag, newest shared first (the Music slides'
+     * queue), with each opening post's preview so callers can keep the playable ones.
      *
      * @param string|list<string> $tag
-     * @return list<string>
+     * @return list<array{root_post_id:string, body_preview:string}>
      */
-    public static function since(PDO $pdo, string|array $tag, \DateTimeImmutable $from, int $limit = 200): array
+    public static function newestShared(PDO $pdo, string|array $tag, int $limit = 2000): array
     {
         [$base, $params] = self::base($tag);
-        // Records' Created-At is RFC 3339 UTC (…Z), so the text compares in time order.
-        $statement = $pdo->prepare('SELECT threads.root_post_id' . $base
-            . ' AND threads.root_post_created_at >= :since ORDER BY threads.root_post_created_at ASC, threads.root_post_id ASC LIMIT ' . max(1, $limit));
-        $statement->execute($params + ['since' => $from->setTimezone(new \DateTimeZone('UTC'))->format('Y-m-d\TH:i:s\Z')]);
-        $ids = array_map('strval', $statement->fetchAll(PDO::FETCH_COLUMN));
+        $statement = $pdo->prepare('SELECT threads.root_post_id, threads.body_preview' . $base
+            . ' ORDER BY threads.root_post_created_at DESC, threads.root_post_id DESC LIMIT ' . max(1, $limit));
+        $statement->execute($params);
+        $rows = array_map(static fn (array $row): array => ['root_post_id' => (string) $row['root_post_id'], 'body_preview' => (string) $row['body_preview']], $statement->fetchAll(PDO::FETCH_ASSOC));
         $statement->closeCursor();
-        return $ids;
+        return $rows;
     }
 
     /**
