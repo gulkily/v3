@@ -2,7 +2,7 @@
 
 | Stable cycle ID | Status | Scope / reference / protocol | Projected total | Canonical checkpoints | Parent / acceptance |
 | --- | --- | --- | --- | --- | --- |
-| `v3/music_slideshow` | Step 4 complete; PR pending | v1 / R1 / P2 | 0.50 (Option A) | [Step 1](../music_slideshow/music_slideshow_step1_solution_assessment.md), [Step 2](../music_slideshow/music_slideshow_step2_feature_description.md), [Step 3](../music_slideshow/music_slideshow_step3_development_plan.md), [Step 4](../music_slideshow/music_slideshow_step4_implementation_summary.md) | New cycle; maintainer judgment pending |
+| `v3/music_slideshow` | Step 4 complete; PR #468 open | v1 / R1 / P2 | 0.50 (Option A) | [Step 1](../music_slideshow/music_slideshow_step1_solution_assessment.md), [Step 2](../music_slideshow/music_slideshow_step2_feature_description.md), [Step 3](../music_slideshow/music_slideshow_step3_development_plan.md), [Step 4](../music_slideshow/music_slideshow_step4_implementation_summary.md) | New cycle; maintainer judgment pending |
 
 2026-11-28 — Step 1. Intake and handoff **0.40** for Option A (B 0.25, C 0.10; alternatives, not summed). Intake given after reading the music page, its template and the embed_presentation plans; not fully prospective. Starting revision `619b53d5e`. Single exposed Claude rater. Measured time unknown.
 
@@ -22,3 +22,4 @@
 - Stage 5 retrospective 0.06; hearing sound pending deploy.
 - Stage 6 retrospective 0.05; known-environment replay pending deploy.
 - 2026-11-29 — Step 4 closeout: retrospective scope assessment **0.50**. Maintainer judgment pending. Measured time unknown.
+- 2026-11-29 — PR #468 opened.
