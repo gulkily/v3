@@ -7,7 +7,7 @@ README. Plans belong in this project's `docs/plans/`, outside the vendored tree.
 
 ## Provenance
 
-- Source: [rlspk/railspike](https://github.com/rlspk/railspike), release tags, pinned at `v0.6.1-beta.1` (migrated from gulkily/railspike `master`; see docs/railspike/RAILSPIKE_SOURCE.md).
+- Source: [rlspk/railspike](https://github.com/rlspk/railspike), release tags, pinned at `v0.7.0-beta.2` (migrated from gulkily/railspike `master`; see docs/railspike/RAILSPIKE_SOURCE.md).
 - Initial reviewed revision: `95c435b82bf66c25bde834cbedfed8c54c361863`.
 - The full upstream tree and license are retained. The historical local effort-estimation patch described below is now included upstream; only the host installation record differs from the release.
 - Subtree squash commits record later upstream revisions in `git-subtree-split`.
@@ -44,7 +44,7 @@ Before a future subtree update, inspect and preserve this patch in branch histor
 ## Update commands
 
 ```bash
-./v3 railspike sync                      # pinned v0.6.1-beta.1: no-op when installed
+./v3 railspike sync                      # pinned v0.7.0-beta.2: no-op when installed
 ./v3 railspike sync --ref=<newer-tag>    # deliberate upgrade
 ./v3 railspike sync --repository-root=/path/to/another/migrated/repository
 ```
@@ -288,3 +288,11 @@ Final review: Inspected upstream and host diffs; changes remain within the recor
 Status: Complete locally on maintenance/railspike-v0.6.1-beta.1. Subtree merge: 25fba7f7; source record: 773ba117; host pin: e99f60f2. This verification record is committed separately. No merge to main, push or deployment performed.
 
 *— Codex · 2026-11-04 UTC*
+
+## Upgrade — 2026-11-29
+
+Request: "can you please make sure we're upgraded to railspike which includes epic instructions?"
+Target: v0.7.0-beta.2; commit 4c0072ba72f4b0c3315ca4b8f16b3f3f25699636. Adds epic checklists, handoff prompts and the approval commit gate.
+Record: [railspike_epic_upgrade one-shot](../plans/railspike_epic_upgrade/railspike_epic_upgrade_one_shot.md).
+
+*— Claude · 2026-11-29 UTC*

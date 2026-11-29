@@ -777,3 +777,4 @@ and repair its navigation and affected references. See the
 - [Support wall](sponsor_wall/sponsor_wall_step3_development_plan.md) — staged: a `/support/` page draws one campaign as a wall of $100 squares, one block per pledge, with a pledge form and presets.
 - [Embed presentation](embed_presentation/embed_presentation_step1_solution_assessment.md) — staged: one bar or one YouTube poster per media embed, one tap to play, one player at a time; posters copied to our server.
 - [Users list recent first](users_recent_first/users_recent_first_one_shot.md) — one-shot: /users/ defaults to Last active and a key's bootstrap anchor counts as its activity.
+- [Railspike epic upgrade](railspike_epic_upgrade/railspike_epic_upgrade_one_shot.md) — one-shot: vendored Railspike moves to v0.7.0-beta.2, which adds epic checklists.
