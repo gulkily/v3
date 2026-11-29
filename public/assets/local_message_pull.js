@@ -29,7 +29,7 @@
     statusNode.dataset.kind = kind || 'info';
     statusNode.setAttribute('role', kind === 'error' ? 'alert' : 'status');
     if (detailsNode) { detailsNode.remove(); detailsNode = null; }
-    if (kind !== 'error') return;
+    if (kind !== 'error' && !(kind === 'warning' && error)) return;
     var fields = Object.assign({ step: 'local pull' }, (error && error.details) || {}, {
       page: location.pathname, source: source(), key: (currentState && currentState.identity_id) || (error && error.details && error.details.key) || '',
       online: navigator.onLine, browser: navigator.userAgent, at: new Date().toISOString()
@@ -299,6 +299,7 @@
   function runConnect(saved) {
     var imported = Boolean(saved && saved.imported);
     var total = { added: 0, existing: 0, mismatched: [], transfers_added: 0, transfers_mismatched: 0, read_marked: 0, sent: 0 };
+    if (earlierBox) earlierBox.hidden = true; // asked again at the end of this pass
     var resumeImport = saved && saved.stage === 'import' ? waitForImport(Date.now()) : Promise.resolve();
     return resumeImport.then(connectedState).then(function (state) {
       if (state.locally_known || imported) return state;
@@ -333,13 +334,16 @@
       });
     }).then(function (result) {
       clearStage();
-      var notes = [];
+      var notes = sendNotes(total);
       if (result.candidates.missing.length) notes.push(result.candidates.missing.length + ' sender key(s) are not in this clone yet, so their messages stay unreadable');
       if (!result.saved.saved_copies) notes.push('saved copies are off by ' + (result.saved.overridden_by === 'private-config' ? 'private config' : 'the environment') + ', so Messages decrypts on every visit');
       summaryNode.hidden = false;
       summaryNode.textContent = (total.sent ? 'Sent ' + total.sent + ' waiting · ' : '') + 'Pulled: ' + summaryText(total);
       pullButton.hidden = false;
-      setStatus('Connected. Open Messages to read your mail.' + (notes.length ? ' Note: ' + notes.join('; ') + '.' : '') + replacedNote);
+      // A send problem keeps its Details next to the note.
+      var sendProblem = total.sendFailure || total.keptFailure;
+      setStatus('Connected. Open Messages to read your mail.' + (notes.length ? ' Note: ' + notes.join('; ') + '.' : '') + replacedNote,
+        sendProblem ? 'warning' : 'info', sendProblem);
       replacedNote = '';
       return askAboutEarlier().then(function () {
         root.dispatchEvent(new CustomEvent('local-pull:done'));
@@ -357,23 +361,39 @@
     return window.ForumLocalRelay;
   }
 
-  // Waiting messages, oldest first; one that fails stops the pass and the rest stay waiting.
+  // Waiting messages, oldest first. One no key here can open is kept here, with the reason.
+  // Any other failure stops sending (the rest stay waiting) but never the pull: it is
+  // remembered in total.sendFailure and named when the pass ends.
   function sendWaiting(total) {
     var send = localRelay();
     if (!send) return Promise.resolve();
+    total.kept = total.kept || 0;
     return send.request({ action: 'waiting' }).then(function (result) {
       var list = result.messages || [];
       return list.reduce(function (chain, message, index) {
-        return chain.then(function () {
+        return chain.then(function (stopped) {
+          if (stopped) return true;
           setStatus('Sending ' + (index + 1) + ' of ' + list.length + ' waiting messages to ' + host + '…');
-          return send.deliver(message.message_id, { reencrypt: message.reencrypt }).then(function () { total.sent++; });
+          return send.deliver(message.message_id, { reencrypt: message.reencrypt }).then(function () { total.sent++; return false; }, function (error) {
+            if (error.code === 'undecryptable') {
+              return send.request({ action: 'keep_local', message_id: message.message_id, reason: error.message })
+                .then(function () { total.kept++; total.keptFailure = error; return false; });
+            }
+            total.sendFailure = error;
+            return true;
+          });
         });
-      }, Promise.resolve());
+      }, Promise.resolve(false));
     }).catch(function (error) {
-      var stopped = new Error('A message written here was not sent: ' + error.message + ' It stays waiting.');
-      stopped.details = error.details || { step: 'local send: waiting', error: error.message };
-      throw stopped;
+      total.sendFailure = error;
     });
+  }
+  function sendNotes(total) {
+    var notes = [];
+    if (total.kept) notes.push((total.kept === 1 ? '1 message written here was' : total.kept + ' messages written here were')
+      + ' kept here only: no key in this browser can open ' + (total.kept === 1 ? 'it' : 'them'));
+    if (total.sendFailure) notes.push('a message written here was not sent (' + total.sendFailure.message + '); it stays waiting');
+    return notes;
   }
 
   // Messages written here before sending existed, and not on the source: send or keep, once.
@@ -392,12 +412,19 @@
       earlierBox.querySelector('[data-local-earlier-keep]').textContent = list.length === 1 ? 'Leave it here' : 'Leave them here';
       earlierBox.hidden = false;
       function choose(choice) {
+        // Not while a Connect or Pull pass runs: it sends waiting messages itself.
+        if (pullButton.getAttribute('aria-disabled') === 'true') return;
         earlierBox.hidden = true;
+        busy(pullButton, true);
         var total = { sent: 0 };
         return send.request({ action: 'mark_earlier', choice: choice, message_ids: ids }).then(function () {
           if (choice !== 'send') return;
-          return sendWaiting(total).then(function () { setStatus('Sent ' + total.sent + (total.sent === 1 ? ' message' : ' messages') + ' to ' + host + '.'); });
-        }).catch(connectFailed);
+          return sendWaiting(total).then(function () {
+            var notes = sendNotes(total), problem = total.sendFailure || total.keptFailure;
+            setStatus('Sent ' + total.sent + (total.sent === 1 ? ' message' : ' messages') + ' to ' + host + '.'
+              + (notes.length ? ' Note: ' + notes.join('; ') + '.' : ''), problem ? 'warning' : 'info', problem);
+          });
+        }).catch(connectFailed).then(function () { busy(pullButton, false); });
       }
       earlierBox.querySelector('[data-local-earlier-send]').onclick = function () { choose('send'); };
       earlierBox.querySelector('[data-local-earlier-keep]').onclick = function () { choose('keep'); };

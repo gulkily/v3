@@ -14,5 +14,7 @@
   <button type="button" data-role="private-message-read-retry" aria-label="Retry reading message" hidden>Retry</button>
 <?php if (($item['delivery_state'] ?? '') === 'waiting'): ?>
   <p data-role="send-status" class="private-message-send-status"><span>Not sent yet</span> · <button type="button" class="private-message-send-action" data-role="delivery-send-now">Send now</button></p>
+<?php elseif (($item['delivery_state'] ?? '') === 'kept_local'): ?>
+  <p data-role="send-status" class="private-message-send-status"><span>Kept here only</span> · <button type="button" class="private-message-send-action" data-role="delivery-send-now">Send now</button></p>
 <?php endif; ?>
 </article>

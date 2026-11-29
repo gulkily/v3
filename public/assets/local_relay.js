@@ -85,12 +85,21 @@
       var message = (result.messages || []).filter(function (item) { return item.message_id === messageId; })[0];
       if (!message) throw failure('This message is no longer waiting here.', { step: 'local send: waiting', message_id: messageId });
       if (!message.reencrypt) return null;
+      // This browser's key, then the one set aside when Connect replaced it: a message written
+      // here before Connect was encrypted to that one.
+      var tried = [stored('forum_pki_fingerprint'), stored('forum_pki_previous_fingerprint')].filter(Boolean).map(function (f) { return f.toUpperCase(); });
       return openpgp().then(function (api) {
-        return privateKey(api).then(function (key) {
+        var armored = [stored('forum_pki_private_key'), stored('forum_pki_previous_private_key')].filter(Boolean);
+        return Promise.all(armored.map(function (text) { return api.readPrivateKey({ armoredKey: text }); })).then(function (keyList) {
           return api.readMessage({ armoredMessage: message.encrypted_envelope }).then(function (encrypted) {
-            return api.decrypt({ message: encrypted, decryptionKeys: key });
+            return api.decrypt({ message: encrypted, decryptionKeys: keyList });
           });
         });
+      }).catch(function (error) {
+        var undecryptable = failure('No key in this browser can open this message, so it can’t be re-encrypted for current keys.',
+          { step: 'local send: re-encrypt', message_id: messageId, keys_tried: tried.join(', '), error: error.message || String(error) });
+        undecryptable.code = 'undecryptable';
+        throw undecryptable;
       }).then(function (decrypted) {
         return keys(message.recipient_username_token, RELAY_TIMEOUT_MS).then(function (current) {
           return window.ForumPrivateMessages.prepareEnvelope({ plaintext: String(decrypted.data), recipientUsernameToken: message.recipient_username_token,
@@ -105,7 +114,10 @@
   // Deliver one waiting message; re-encrypt it first when it was saved with this copy's keys.
   function deliver(messageId, options) {
     var first = options && options.reencrypt ? reencrypt(messageId) : Promise.resolve();
-    return first.then(function () { return signed({ action: 'send', message_id: messageId }); });
+    return first.then(function () { return signed({ action: 'send', message_id: messageId }); }).catch(function (error) {
+      if (error && error.details && !error.details.message_id) error.details.message_id = messageId;
+      throw error;
+    });
   }
 
   // Closed Details under a failure, with Copy: step, error, wait, source and key; never secrets.
