@@ -81,6 +81,13 @@ try {
     const listen = page.locator('a.music-listen');
     assert.match(await listen.textContent(), new RegExp(`Play all\\s+${ids.length} tracks$`));
     await page.screenshot({ path: join(shots, 'music-listen-390.png') });
+    // Play next on a row: posts its mark and comes back with that row marked Queued.
+    const row = page.locator(`#post-${ids[2]}`);
+    await row.getByRole('button', { name: 'Play next' }).click();
+    await page.waitForURL(new RegExp(`/music/\\?queued=${ids[2]}`));
+    assert.equal((await page.locator(`#post-${ids[2]} .music-queued`).textContent()).trim(), 'Queued');
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth), true, 'rows with Play next fit at 390px');
+    await page.screenshot({ path: join(shots, 'music-play-next-390.png') });
     await listen.click();
     await page.waitForURL(/\/music\/slides\/$/);
     assert.equal(await page.locator('.music-slide').getAttribute('id'), 'post-' + ids[0]);

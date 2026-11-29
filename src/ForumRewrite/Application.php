@@ -1071,7 +1071,7 @@ final class Application
                 $this->routeServices()->notFound();
                 return;
             }
-            $this->sendHtml((new \ForumRewrite\Http\MusicPageController($this->routeServices()))->page($query['page'] ?? null), 200);
+            $this->sendHtml((new \ForumRewrite\Http\MusicPageController($this->routeServices()))->page($query['page'] ?? null, $query['queued'] ?? null), 200);
             return;
         }
 

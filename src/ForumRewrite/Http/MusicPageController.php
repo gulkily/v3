@@ -22,7 +22,7 @@ final class MusicPageController
 
     public function __construct(private readonly RouteServices $routeServices) {}
 
-    public function page(mixed $page = null): string
+    public function page(mixed $page = null, mixed $queued = null): string
     {
         $number = PageNavigation::pageNumber($page);
         $selected = TagPage::page($this->routeServices->pdo(), self::TAG, $number);
@@ -47,6 +47,9 @@ final class MusicPageController
             'music.php',
             [
                 'listen' => $listen,
+                'playNext' => $this->routeServices->featureFlags()->isEnabled(\ForumRewrite\Support\FeatureFlags\FeatureFlagRegistry::MUSIC_SLIDES_ENABLED)
+                    && $this->routeServices->featureFlags()->isEnabled(\ForumRewrite\Support\FeatureFlags\FeatureFlagRegistry::MUSIC_QUEUE_ENABLED),
+                'queuedId' => is_string($queued) && $queued !== '' ? $queued : null,
                 'threads' => $threads,
                 'pagination' => $pagination,
                 'paginationError' => null,

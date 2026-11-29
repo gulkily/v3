@@ -53,3 +53,25 @@ Step 3 approved 2026-11-29 ("approved step 3"). Branch `feat/music_queue` from `
 - Estimate details: original scope: queue and history edge cases; uncertainty medium. Unchanged.
 
 *— Claude · 2026-11-29 UTC · Model: claude-opus-5-5*
+
+## Stage 3 - Play next on /music/ rows
+
+**Original estimate: 0.10**
+**Retrospective: 0.10**
+
+- Changes:
+  - `thread_row.php`: optional `rowAction` slot, drawn under the row.
+  - `music.php`: each playable row gets a plain Play next form posting a reply with body `#playnext` to `/compose/reply`, returning to `/music/?queued=<thread>`. The row named by `queued` shows "Queued" instead. Text-only rows get nothing; the queue flag (or slides flag) off hides it.
+  - `MusicPageController::page(page, queued)` and its route pass `playNext` and `queuedId`.
+  - `ComposeAndAccountKeyController::resolveComposeReplyReturnTo`: on a site with the Music page, a return of exactly `/music/?queued=<this thread>` is honoured, like the guestbook's and support wall's returns; anything else still goes to the thread.
+  - `site.css`: the button sizes to its label (44px tall); in a closed-player row it sits under the title.
+- Verification:
+  - `MusicPageTest::testPlayNextOnPlayableRowsPostsAMarkAndComesBackQueued`: form on playable rows only; Queued row; a signed-out POST stores a `#playnext` reply and returns to `/music/?queued=…`; a forged return for another thread goes to that thread; flag off hides the button.
+  - `music_slides.mjs`: tapping Play next at 390px lands on `/music/?queued=…` with the row marked Queued and nothing scrolling sideways; screenshot reviewed. The queue block's guest marks use the same form fields. Passed.
+  - `music_share.mjs`: passed. `./v3 test --smoke MusicPageTest MusicQueueTest MusicSlidesPageTest FeatureFlagEvaluatorTest`: passed. Full suite not run.
+- Notes:
+  - Deviation: Play next always posts as guest. It is a plain form, and the share box's lazy signing binds to the composer, not to other forms. Signing it is a follow-up if the maintainer wants marks attributed.
+  - A `#playnext` reply is a reply: it moves its track to the top of `/music/`, which sorts by latest activity, and it shows in the thread unless `FORUM_THREAD_ACTIVITY_DRAWER_ENABLED` is on. That flag's value on mitrapclub is not in the repository; the maintainer decides.
+- Estimate details: original scope: compose return rule and row slot; uncertainty medium. Unchanged.
+
+*— Claude · 2026-11-29 UTC · Model: claude-opus-5-5*
