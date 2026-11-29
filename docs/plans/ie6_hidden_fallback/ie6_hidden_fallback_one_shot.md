@@ -47,6 +47,6 @@ Verification: `./v3 test --smoke LegacyIeFallbackTest AppNavigationPlacementTest
 
 Final review: diff limited to the new partial, two `</body>` includes, one new test, one test helper, and this cycle's plan, ledger, index and debug log. No duplicate components.
 
-Commit/merge/publication status: completion commit pending at time of writing; branch `ie6-hidden-fallback`; not merged or deployed.
+Commit/merge/publication status: completion commit `f72d8ca`; branch `ie6-hidden-fallback`; PR #465 open; not merged or deployed.
 
 *Claude Opus 5.5, 2026-11-29 UTC*
