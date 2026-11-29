@@ -9,6 +9,7 @@ workflow meaning. Missing steps are not reconstructed. Standalone assessments,
 checklists, and proposals remain at the top level or in the collections below.
 
 ## Awaiting review before merge
+- [Post reaction feedback wrapping](post_reaction_feedback_wrap/post_reaction_feedback_wrap_one_shot.md) — keep longer Like and Flag feedback within the card on narrow screens.
 - [Browser keychain](browser_keychain/browser_keychain_step4_implementation_summary.md) — every key this browser has held stays in a keychain; switch with Use this key on Account, remove one with a five-minute Undo.
 - [Ochre file window surface](ochre_file_window_surface/ochre_file_window_surface_one_shot.md) — keep post file windows readable over page content.
 - [Notifications permission stall](push_permission_stall/push_permission_stall_one_shot.md) — Turn on no longer waits forever for the permission answer; a missing answer shows Details and is reported.

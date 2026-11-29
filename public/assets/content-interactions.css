@@ -32,6 +32,11 @@
   margin: 0;
   line-height: inherit;
 }
+.post-card-actions > .thread-reaction-feedback {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  overflow-wrap: anywhere;
+}
 .thread-reaction-feedback[data-kind="ok"] {
   color: var(--status-ok);
 }
