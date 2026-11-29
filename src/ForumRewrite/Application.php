@@ -1038,6 +1038,21 @@ final class Application
             return;
         }
 
+        if ($path === '/music/slides' || preg_match('#^/music/slides/([^/]*)$#', $path, $slideMatch) === 1) {
+            if (!SiteProfileRegistry::musicSection() || !$this->featureFlags()->isEnabled(\ForumRewrite\Support\FeatureFlags\FeatureFlagRegistry::MUSIC_SLIDES_ENABLED)) {
+                $this->routeServices()->notFound();
+                return;
+            }
+            $slideId = rawurldecode((string) ($slideMatch[1] ?? ''));
+            $result = (new \ForumRewrite\Http\MusicPageController($this->routeServices()))->slides($slideId === '' ? null : $slideId, $query['since'] ?? null);
+            if (isset($result['location'])) {
+                $this->sendRedirect($result['location'], 'Opening the set from its first track.', 303, activeSection: 'music');
+                return;
+            }
+            $this->sendHtml((string) $result['html'], $result['status']);
+            return;
+        }
+
         if ($path === '/music/' || $path === '/music') {
             if (!SiteProfileRegistry::musicSection()) {
                 $this->routeServices()->notFound();
@@ -2816,7 +2831,7 @@ final class Application
 
     private function isApplicationRoute(string $path): bool
     {
-        if (str_starts_with($path, '/images/') || str_starts_with($path, '/messages/conversation/') || str_starts_with($path, '/account/confirm/') || str_starts_with($path, '/port/') || $path === '/port') {
+        if (str_starts_with($path, '/music/slides/') || str_starts_with($path, '/images/') || str_starts_with($path, '/messages/conversation/') || str_starts_with($path, '/account/confirm/') || str_starts_with($path, '/port/') || $path === '/port') {
             return true;
         }
 
@@ -2839,7 +2854,7 @@ final class Application
             '/downloads/images.zip', '/downloads/images.tar', '/downloads/repository.tar.gz', '/downloads/repository.zip',
             '/downloads/read_model.sqlite3', '/downloads/sqlite_query_catalog.sql',
             '/offline/snapshot.sqlite3',
-            '/activity', '/activity/', '/recent', '/recent/', '/gallery', '/gallery/', '/music', '/music/', '/guestbook', '/guestbook/', '/support', '/support/', '/backlog', '/backlog/', '/backlog/start', '/backlog/start/', '/backlog.txt', '/backlog/start.txt',
+            '/activity', '/activity/', '/recent', '/recent/', '/gallery', '/gallery/', '/music', '/music/', '/music/slides', '/guestbook', '/guestbook/', '/support', '/support/', '/backlog', '/backlog/', '/backlog/start', '/backlog/start/', '/backlog.txt', '/backlog/start.txt',
             '/users', '/users/', '/users/pending', '/users/pending/',
             '/tools/user-access', '/tools/user-access/', '/tools/user-access/pending', '/tools/user-access/pending/',
             '/tags', '/tags/',

@@ -1317,6 +1317,46 @@ pre {
   font-size: 0.75rem;
 }
 
+/* Friday listen (the Music page): one link under the share box to the last week's
+   tracks as slides. Element selectors keep themes' link colours off it. */
+section.music-page > a.music-listen {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 3.25rem;
+  padding: 0.6rem 0.9rem;
+  border-radius: 0.9rem;
+  background: var(--embed-accent, var(--button-bg));
+  color: var(--embed-accent-ink, #fff);
+  text-decoration: none;
+}
+
+section.music-page > a.music-listen .meta {
+  color: inherit;
+  opacity: 0.85;
+}
+
+.music-listen__play {
+  flex: none;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 50%;
+  background: var(--embed-accent-ink, #fff);
+  position: relative;
+}
+
+.music-listen__play::before {
+  /* The play triangle, in the accent colour. */
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 54%;
+  transform: translate(-50%, -50%);
+  border-style: solid;
+  border-width: 0.45rem 0 0.45rem 0.75rem;
+  border-color: transparent transparent transparent var(--embed-accent, var(--button-bg));
+}
+
 /* A row with a player (the Music page): the embed spans the row under the meta
    and never widens it. */
 .thread-row__player {
