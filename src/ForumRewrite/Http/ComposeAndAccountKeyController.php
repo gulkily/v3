@@ -72,7 +72,11 @@ final class ComposeAndAccountKeyController
     {
         return $this->renderComposeReplyPage(
             (string) ($query['thread_id'] ?? ''),
-            (string) ($query['parent_id'] ?? '')
+            (string) ($query['parent_id'] ?? ''),
+            null,
+            null,
+            (string) ($query['board_tags'] ?? 'general'),
+            (string) ($query['body'] ?? '')
         );
     }
 

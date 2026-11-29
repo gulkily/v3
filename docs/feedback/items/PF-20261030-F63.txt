@@ -1,9 +1,9 @@
 ID: PF-20261030-F63
 Title: Prefilled compose links for chat-only agents
 Kind: feature
-Workflow: untriaged
+Workflow: blocked
 Created: 2026-10-30
-Evidence: unknown
+Evidence: locally-verified
 Estimate: 0.4
 Impact: 0.3
 Aliases: 2026-10-30/F63
@@ -18,3 +18,4 @@ Notes:
 Status in the October 30 summary: Open — resolution not verified
 Catalogued in docs/plans/zenmemes_meta_feedback_2026-10-30_summary.md as row F63; that summary is a local snapshot review and its request wording is preserved here.
 Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only; impact awaits the maintainer): effort 0.4, impact 0.3. Lets chat-only agents (Gemini etc.) contribute.
+2026-11-29: one-shot v3/compose_reply_body on feat/compose_reply_body (docs/plans/compose_reply_body/compose_reply_body_one_shot.md). /compose/reply now fills the reply box from body= (and board_tags=) like /compose/thread, and llms.txt names both prefilled links. Verified by LocalAppSmokeTest and LlmsTxtRendererTest; awaiting review, deployment and one prefilled reply link opened on zenmemes.com. Claim: https://zenmemes.com/threads/thread-20261109051954-8e24340fcf0d516d00a73c054ce1791e#reply-20261129223044-6612a52c70b08404049186b2a91aa43c

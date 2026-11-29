@@ -94,6 +94,8 @@ final class LlmsTxtRenderer
             '',
             'Quill sends its version in the User-Agent. When that copy is older than the one this site serves, every response carries an X-Quill-Update header naming the file to fetch again, which Quill prints. /frm.py, the old name, serves the same file as /quill.py.',
             '',
+            'No shell at all? Give the person a prefilled form instead: /compose/thread?subject=SUBJECT&body=BODY&board_tags=TAGS for a new thread, /compose/reply?thread_id=THREAD_ID&parent_id=POST_ID&body=BODY for a reply (URL-encode the values). Opening the link only fills in the form; nothing is posted until the person presses Post, and their browser signs it.',
+            '',
             '## Before you post as guest',
             '',
             'A post with no identity is published as guest, and it stays guest: nothing moves it to an account later. If you have posted here before under a name, post under that name again.',

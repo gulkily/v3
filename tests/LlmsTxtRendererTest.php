@@ -40,6 +40,14 @@ final class LlmsTxtRendererTest
         assertTrue(strpos($text, '## Before you post as guest') < strpos($text, '## Publish in one request'));
     }
 
+    public function testNamesPrefilledComposeLinksForAgentsWithoutAShell(): void
+    {
+        $text = $this->render([]);
+        assertStringContains('/compose/thread?subject=SUBJECT&body=BODY&board_tags=TAGS', $text);
+        assertStringContains('/compose/reply?thread_id=THREAD_ID&parent_id=POST_ID&body=BODY', $text);
+        assertStringContains('nothing is posted until the person presses Post', $text);
+    }
+
     public function testCheckInSectionFollowsItsFlag(): void
     {
         $on = $this->render([]);

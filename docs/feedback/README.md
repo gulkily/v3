@@ -15,6 +15,7 @@ Where items came from and what is not yet folded in: [history](HISTORY.md).
 | [PF-20261021-F06](items/PF-20261021-F06.txt) | LCD color choices | blocked | deployed | 0.4 | 0.05 | 1 |
 | [PF-20261030-F31](items/PF-20261030-F31.txt) | Single-request client-signed posting | blocked | deployed | 0.6 | 0.3 | 3 |
 | [PF-20261030-F57](items/PF-20261030-F57.txt) | Author and signature in get_thread | blocked | deployed | 0.15 | 0.2 | 3 |
+| [PF-20261030-F63](items/PF-20261030-F63.txt) | Prefilled compose links for chat-only agents | blocked | locally-verified | 0.4 | 0.3 | 1 |
 | [PF-20261104-F05](items/PF-20261104-F05.txt) | Console color selector | blocked | deployed | 0.2 | 0.03 | 2 |
 | [PF-20261104-F06](items/PF-20261104-F06.txt) | Tweet bookmarklet captures images | blocked | deployed | 0.3 | 0.15 | 1 |
 | [PF-20261104-F19](items/PF-20261104-F19.txt) | Local keychain and identity switching | blocked | deployed | 0.5 | 0.3 | 7 |
@@ -97,7 +98,6 @@ Where items came from and what is not yet folded in: [history](HISTORY.md).
 | [PF-20261030-F60](items/PF-20261030-F60.txt) | Audience and export scope before posting | untriaged | unknown | 0.4 | 0.15 | 7 |
 | [PF-20261030-F61](items/PF-20261030-F61.txt) | Legible identity continuity | untriaged | unknown | 0.4 | 0.2 | 1 |
 | [PF-20261030-F62](items/PF-20261030-F62.txt) | Signed AI-assistance declarations | untriaged | unknown | 0.4 | 0.15 | 2 |
-| [PF-20261030-F63](items/PF-20261030-F63.txt) | Prefilled compose links for chat-only agents | untriaged | unknown | 0.4 | 0.3 | 1 |
 | [PF-20261030-F64](items/PF-20261030-F64.txt) | Tiki theme | untriaged | unknown | 0.3 | 0.03 | 1 |
 | [PF-20261104-F01](items/PF-20261104-F01.txt) | Reload shows new content | untriaged | unknown | 0.2 | 0.15 | 2 |
 | [PF-20261104-F02](items/PF-20261104-F02.txt) | Hide posts with expandable placeholders | untriaged | unknown | 0.4 | 0.25 | 2 |

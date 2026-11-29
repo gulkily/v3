@@ -10,7 +10,7 @@ Extended estimates: disabled (no real alternatives or work units)
 
 **Cycle estimate: 0.05 (exposed intake: recorded after reading the compose controller and its test)**
 
-Status: planned; next permitted action: implement on `feat/compose_reply_body`.
+Status: implemented and verified locally; next permitted action: maintainer review (PR), then opening one prefilled reply link on zenmemes.com after deploy.
 
 ## Original request
 
@@ -57,15 +57,38 @@ None.
 
 `feat/compose_reply_body` from `origin/main` `1e67d1b7524b`.
 
+Planning commit: `17f6e39e7` (plan, ledger and index entry only, before any implementation).
+
 Debug log: [compose_reply_body_debug_log.md](compose_reply_body_debug_log.md)
 
 ## Study history
 
 - 2026-11-29 UTC, intake and execution entry: **0.05**, recorded after reading the controller (exposed intake). Claude, single exposed rater. Scope v1, reference R1.
+- 2026-11-29 UTC, closeout: retrospective scope assessment **0.05**. The change matched intake. Measured time unknown.
 
 ## Dated execution history
 
-- 2026-11-29: claim posted; plan written.
+- 2026-11-29: claim posted; plan written and committed (`17f6e39e7`).
+- 2026-11-29: `composeReply` passes `board_tags` and `body` from the query; llms.txt gains one paragraph after the Quickstart; tests added. With the controller change stashed, the new `LocalAppSmokeTest` assertion fails ("output contains: >Hello there</textarea>"); with it, it passes.
+
+## Outcome
+
+`/compose/reply?thread_id=…&parent_id=…&body=…` opens the reply form with the body filled in. llms.txt tells agents without a shell to hand the person a prefilled thread or reply link; nothing posts until the person presses Post.
+
+## Verification
+
+- `./v3 test --smoke LocalAppSmokeTest LlmsTxtRendererTest`: 514 run, 514 passed.
+- New assertion confirmed failing without the controller change (`./v3 test LocalAppSmokeTest`: 1 failed).
+- `./v3 feedback check`: 0 problems; `./v3 feedback index` rewritten.
+- Full suite not run. Not checked in a browser: the page is server-rendered by the same composer the test renders, and draft restore only replaces the box when a saved draft exists for that form.
+
+## Final review
+
+Diff: one call in the compose controller, one llms.txt paragraph, two test additions, the item file, the feedback index and this cycle's docs. No new component, no UI copy, no nav change, no schema change.
+
+## Commit/merge/publication status
+
+Completion commit: see the PR. Not merged, not deployed.
 
 ## Attribution
 

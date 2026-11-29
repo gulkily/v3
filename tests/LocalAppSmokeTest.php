@@ -2078,6 +2078,7 @@ PHP;
         $prefilledTagsCompose = $this->render($application, '/compose/thread?board_tags=general%20cats');
         $bookmarklets = $this->render($application, '/tools/bookmarklets/');
         $composeReply = $this->render($application, '/compose/reply?thread_id=root-001&parent_id=root-001');
+        $prefilledReply = $this->render($application, '/compose/reply?thread_id=root-001&parent_id=root-001&body=Hello%20there');
         $account = $this->render($application, '/account/key/');
         $activity = $this->render($application, '/activity/?view=content');
         $forteActivity = $this->render($application, '/forte/activity/?view=content');
@@ -2476,6 +2477,9 @@ PHP;
         assertStringNotContains('data-compose-disclosure="tags" open', $composeThread);
         assertStringNotContains('data-compose-disclosure="tags" open', $prefilledSubjectCompose);
         assertStringContains('aria-label="Title" placeholder="Title — or we’ll use your first line" value="Saved Title"', $prefilledSubjectCompose);
+        // A prefilled reply link fills the box; nothing posts until the person presses Post reply.
+        assertStringContains('>Hello there</textarea>', $prefilledReply);
+        assertStringContains('name="parent_id" value="root-001"', $prefilledReply);
         assertStringContains('data-compose-disclosure="tags" open>', $prefilledTagsCompose);
         assertFingerprintedAsset($composeThread, 'browser_signing.js');
         assertStringContains('data-role="compose-identity-status" hidden', $composeThread);
