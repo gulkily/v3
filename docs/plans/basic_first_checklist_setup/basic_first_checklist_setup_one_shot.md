@@ -46,6 +46,6 @@ Verification: `git diff --stat` shows only authorized paths. A link check found 
 
 Final review: the checklist follows each rule in `docs/railspike/docs/workflow/epic_checklist.md`. No application, test or CI files changed.
 
-Commit/merge/publication status: branch `basic-first-checklist`, stacked on PR #466; completion commit pending at time of writing; not merged.
+Commit/merge/publication status: branch `basic-first-checklist`, stacked on PR #466; completion commit `866d15fc2`; PR open; not merged.
 
 *Claude Opus 5.5, 2026-11-29 UTC*
