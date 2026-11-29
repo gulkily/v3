@@ -642,7 +642,8 @@ pre {
 
 /* Phones: a long status (a refusal names the branch) wraps instead of widening the page. */
 @media (max-width: 639px) {
-  [data-shell="app"] .site-header--app .eyebrow:has(.deploy-prompt:not([hidden])) {
+  [data-shell="app"] .site-header--app .eyebrow:has(.deploy-prompt:not([hidden])),
+  :root[data-deploy-behind] [data-shell="app"] .site-header--app .eyebrow:has(.deploy-prompt) {
     flex-shrink: 1;
     min-width: 0;
   }
@@ -652,9 +653,16 @@ pre {
   display: none;
 }
 
+/* Remembered as behind (layout.php head script): shown from first paint, before
+   deploy_prompt.js runs. Not on the Deploy page, which has its own buttons. */
+:root[data-deploy-behind]:not(:has([data-deploy-root])) .deploy-prompt[hidden] {
+  display: inline-flex;
+}
+
 /* Wider screens: under the site name, so the destinations beside it neither shift nor wrap. */
 @media (min-width: 640px) {
-  .deploy-prompt {
+  .deploy-prompt,
+  :root[data-deploy-behind]:not(:has([data-deploy-root])) .deploy-prompt[hidden] {
     display: flex;
     width: max-content;
     max-width: 13rem;
