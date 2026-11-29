@@ -10,7 +10,7 @@ Extended estimates: disabled (no real alternatives or work units)
 
 **Cycle estimate: 0.12 (intake, after reading deploy_prompt.js, its browser test and the header partial)**
 
-Status: planned; next permitted action: implementation on `fix/deploy_prompt_sticky`.
+Status: implemented and verified locally; next permitted action: maintainer review (PR), then a look on his phone after deploy.
 
 ## Original request
 
@@ -62,7 +62,9 @@ None.
 
 `fix/deploy_prompt_sticky` from `origin/main` `8272a89f937e`.
 
-Planning commit: pending.
+Planning commit: `32d3e15` (plan and index entry only, before any implementation).
+
+Debug log: [deploy_prompt_sticky_debug_log.md](deploy_prompt_sticky_debug_log.md)
 
 ## Study history
 
@@ -70,6 +72,32 @@ Planning commit: pending.
 
 ## Dated execution history
 
-- 2026-11-29: item claimed in the source thread; plan written.
+- 2026-11-29: item claimed in the source thread; plan written and committed (`32d3e15`).
+- 2026-11-29: `deploy_prompt.js`: a check that finds the site behind stores `forum_deploy_prompt_behind` (the reported commit). With that stored, the script shows the button and makes no request. A header deploy that reports deployed or up_to_date clears it before reloading; a 403 forgets both keys. Failed, busy and dropped deploys keep it.
+- 2026-11-29: `layout.php` head script sets `data-deploy-behind` when both keys are present (only with the flag on and the app header); `site.css` shows the hidden prompt under that attribute, except on a page with `[data-deploy-root]`, and keeps the phone row rule.
+- 2026-11-29, discovery (pre-existing, fixed because the test covers this change): `tests/browser/deploy_prompt.mjs` failed on main with "chicago 1100: no wrapped destinations". Chicago's own nav takes two rows at 1100 px in the fixture with or without the button (Gloss too), so the assertion now compares rows with and without the button on the same page. Whether eight destinations should fit one row at 1100 px is a separate layout question, not changed here.
+
+Study history, closeout:
+- 2026-11-29 UTC: retrospective scope assessment **0.15**: the change was as planned; one stale browser assertion added work. Claude, single exposed rater. Maintainer judgment pending; measured time unknown.
+
+## Outcome
+
+Delivered as planned. Deploy now stays once a check finds the site behind, shown from first paint on later pages with no request. Known limit: a deploy made elsewhere leaves the button up until it is pressed (it then reports up to date, reloads and clears).
+
+## Verification
+
+- `node tests/browser/deploy_prompt.mjs`: PASS. New cases: the behind answer is stored; the next page shows the button at once and makes no second check (390 and 1100 px, no tab moves); with the script blocked, the head script and CSS alone show it; not on a page with `[data-deploy-root]`; a stored answer without the deploy marker shows nothing; a finished deploy and a refusal clear it; failed, busy and dropped keep it. The new cases fail on the old script ("390: the behind answer is remembered").
+- `node tests/browser/deploy_celebrate.mjs`: PASS.
+- `./v3 test --smoke FeatureFlagEvaluatorTest`: 497 run, 497 passed. `./v3 test BoardListTest PresentationProfileMatrixTest ZoomTableTest` (render layout.php): 32 passed. The full suite was not run.
+- Screenshots, Gloss at 390 and 1100 px with the script blocked: button beside / under the site name from first paint.
+- Not verified: the maintainer's phone on production, WebKit.
+
+## Final review
+
+Diff: `deploy_prompt.js`, `site.css`, `layout.php`, `tests/browser/deploy_prompt.mjs`, the feedback item and index, this record, its debug log and ledger. Reuses the existing head script, prompt markup and test harness; no new dependency, flag, schema or server change.
+
+## Commit/merge/publication status
+
+Completion commit: pending (this commit); PR to be opened from `fix/deploy_prompt_sticky`. Not merged or deployed.
 
 Attribution: Claude · 2026-11-29 UTC · Model: claude-opus-5-5
