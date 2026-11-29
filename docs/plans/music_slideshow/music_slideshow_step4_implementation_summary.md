@@ -73,3 +73,21 @@ Enhancement requests carried from Step 3: `music_room_setup` (sound check, speak
 - Estimate details: original scope: small template change; uncertainty low. Unchanged.
 
 *— Claude · 2026-11-29 UTC · Model: claude-opus-5-5*
+
+## Stage 4 - Moving between slides without a reload
+
+**Original estimate: 0.10**
+**Retrospective: 0.10**
+
+- Changes:
+  - New `public/assets/music_slides.js`, loaded only on the slides page. Previous, Next, tiles, ArrowLeft / ArrowRight and a sideways swipe fetch the target slide's page once, swap the slides section in place, and push the address; Back and Forward swap back. The neighbours are fetched ahead when a slide shows.
+  - Before a swap, every open player is closed, so `media_embed_inline_player.js` clears its frame and the sound stops.
+  - Arrow keys are ignored in form fields and with modifier keys; a swipe counts only when it is at least 60px and twice as wide as it is tall.
+  - A failed or timed-out fetch (8s) follows the link instead.
+- Verification:
+  - `music_slides.mjs` additions, passed: Next swaps without a page load and updates the address and "2 / 9"; Back returns in the same document; a tile and both arrow keys move; arrows in the date field do nothing; after playing and moving, at most one player is open; a vertical drag does not move, a sideways swipe moves both ways; a blocked fetch falls back to a page load; with script off, Next, Previous and the date form work as links and a GET form.
+  - `./v3 test MusicSlidesPageTest MusicPageTest`: passed.
+- Notes: the set's page HTML is the cache unit, so a slide fetched in place is exactly what the server renders for that address.
+- Estimate details: original scope: history and swap edge cases; uncertainty medium. Unchanged.
+
+*— Claude · 2026-11-29 UTC · Model: claude-opus-5-5*

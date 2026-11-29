@@ -166,6 +166,6 @@ final class MusicPageController
     /** @param array<string, mixed> $data */
     private function renderSlides(array $data): string
     {
-        return $this->routeServices->renderPageTemplate('music_slides.php', $data, 'Music slides', 'music');
+        return $this->routeServices->renderPageTemplate('music_slides.php', $data, 'Music slides', 'music', ['/assets/music_slides.js']);
     }
 }

@@ -87,6 +87,86 @@ try {
     await context.close();
   }
 
+  // With script: Next, Back, a tile and the arrow keys change the slide in place.
+  {
+    const { context, page, frames, seen } = await open({ width: 1280, height: 720 });
+    await page.goto(base + '/music/slides/');
+    await page.evaluate(() => { window.__sameDocument = true; });
+    await page.locator('a[data-music-slides-step="next"]').click();
+    await page.waitForFunction(id => document.querySelector('.music-slide')?.id === 'post-' + id, ids[1]);
+    assert.equal(await page.evaluate(() => window.__sameDocument), true, 'Next swaps without a page load');
+    assert.match(page.url(), new RegExp(`/music/slides/${ids[1]}\\?since=`), 'the address follows');
+    assert.equal((await page.locator('.music-slides__position').textContent()).trim(), `2 / ${ids.length}`);
+    await page.goBack();
+    await page.waitForFunction(id => document.querySelector('.music-slide')?.id === 'post-' + id, ids[0]);
+    assert.equal(await page.evaluate(() => window.__sameDocument), true, 'Back stays in the page');
+    await page.locator('.music-slides__tiles a').nth(4).click();
+    await page.waitForFunction(id => document.querySelector('.music-slide')?.id === 'post-' + id, ids[4]);
+    await page.keyboard.press('ArrowRight');
+    await page.waitForFunction(id => document.querySelector('.music-slide')?.id === 'post-' + id, ids[5]);
+    await page.keyboard.press('ArrowLeft');
+    await page.waitForFunction(id => document.querySelector('.music-slide')?.id === 'post-' + id, ids[4]);
+    await page.locator('#music-slides-since').focus();
+    await page.keyboard.press('ArrowRight');
+    await page.waitForTimeout(300);
+    assert.equal(await page.locator('.music-slide').getAttribute('id'), 'post-' + ids[4], 'arrow keys in the date field stay in the field');
+    // A playing track stops when the slide changes: one player at most, and no hidden frame left loaded.
+    await page.locator('.music-slide details[data-media-embed-card] > summary').click();
+    await page.waitForFunction(() => document.querySelector('.music-slide iframe')?.getAttribute('src'));
+    await page.locator('a[data-music-slides-step="next"]').click();
+    await page.waitForFunction(id => document.querySelector('.music-slide')?.id === 'post-' + id, ids[5]);
+    assert(await page.locator('details[data-media-embed-card][open]').count() <= 1);
+    assert.deepEqual(seen.errors, []);
+    await context.close();
+  }
+
+  // A clearly sideways swipe moves; a mostly vertical one (a scroll) does not.
+  {
+    const { context, page } = await open({ width: 390 });
+    await page.goto(base + '/music/slides/');
+    const swipe = (dx, dy) => page.evaluate(([dx, dy]) => {
+      const target = document.querySelector('.music-slide');
+      const point = (x, y) => new Touch({ identifier: 1, target, clientX: x, clientY: y });
+      target.dispatchEvent(new TouchEvent('touchstart', { bubbles: true, touches: [point(200, 300)], changedTouches: [point(200, 300)] }));
+      target.dispatchEvent(new TouchEvent('touchend', { bubbles: true, touches: [], changedTouches: [point(200 + dx, 300 + dy)] }));
+    }, [dx, dy]);
+    await swipe(-40, -200);
+    await page.waitForTimeout(300);
+    assert.equal(await page.locator('.music-slide').getAttribute('id'), 'post-' + ids[0], 'a scroll is not a swipe');
+    await swipe(-150, 10);
+    await page.waitForFunction(id => document.querySelector('.music-slide')?.id === 'post-' + id, ids[1]);
+    await swipe(150, 10);
+    await page.waitForFunction(id => document.querySelector('.music-slide')?.id === 'post-' + id, ids[0]);
+    await context.close();
+  }
+
+  // A fetch that fails falls back to following the link.
+  {
+    const { context, page } = await open({ width: 1280, height: 720 });
+    await page.route(`**/music/slides/${ids[1]}*`, route => route.request().resourceType() === 'fetch' ? route.abort() : route.continue());
+    await page.goto(base + '/music/slides/');
+    await page.evaluate(() => { window.__sameDocument = true; });
+    await page.locator('a[data-music-slides-step="next"]').click();
+    await page.waitForFunction(id => document.querySelector('.music-slide')?.id === 'post-' + id, ids[1]);
+    assert.equal(await page.evaluate(() => window.__sameDocument), undefined, 'a full page load');
+    await context.close();
+  }
+
+  // Without script the same moves are links.
+  {
+    const { context, page } = await open({ width: 390, javaScriptEnabled: false });
+    await page.goto(base + '/music/slides/');
+    await page.locator('a[data-music-slides-step="next"]').click();
+    await page.waitForURL(new RegExp(`/music/slides/${ids[1]}\\?since=`));
+    await page.locator('a[data-music-slides-step="previous"]').click();
+    await page.waitForURL(new RegExp(`/music/slides/${ids[0]}\\?since=`));
+    await page.locator('#music-slides-since').fill('2000-01-01');
+    await page.locator('.music-slides__since button').click();
+    await page.waitForURL(/since=2000-01-01/);
+    assert.equal((await page.locator('.music-slides__position').textContent()).trim(), `1 / ${ids.length}`);
+    await context.close();
+  }
+
   // Every theme mitrapclub permits: no sideways scroll at phone width, on a poster and a bar slide.
   for (const theme of themes) {
     const { context, page } = await open({ width: 390, theme });
@@ -97,7 +177,7 @@ try {
     }
     await context.close();
   }
-  console.log('music_slides: layout passed');
+  console.log('PASS music slides: set, layout, Friday listen, in-place moves, swipe, fallback, no-script');
 } catch (error) {
   console.error(serverLog.slice(-4000));
   throw error;
