@@ -780,3 +780,4 @@ and repair its navigation and affected references. See the
 - [Railspike epic upgrade](railspike_epic_upgrade/railspike_epic_upgrade_one_shot.md) — one-shot: vendored Railspike moves to v0.7.0-beta.2, which adds epic checklists.
 - [Music slideshow](music_slideshow/music_slideshow_step1_solution_assessment.md) — staged: /music/slides/ plays the tracks shared since a date, oldest first, one big slide at a time for the Friday meeting; Next starts the next track.
 - [Attach image reason](attach_image_reason/attach_image_reason_one_shot.md) — one-shot: Attach image stays in the composer menu, disabled, with the reason under an (i) when this browser cannot attach one.
+- [Basic-first checklist setup](basic_first_checklist_setup/basic_first_checklist_setup_one_shot.md) — one-shot, documentation only: the basic-first epic checklist in the Railspike epic template.
