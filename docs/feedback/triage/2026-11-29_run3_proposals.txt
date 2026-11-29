@@ -9,12 +9,11 @@ Audited-Main: 1e67d1b7524b3919a2838ac6809d7f7ac8688414 (also the live version fr
 Threads-Screened: 9 threads with activity in the window (the 12 most recently active were read to find them); counted by thread
 Thread-Classifications: 1 attach (Agent Accessibility), 8 skip; 9 total
 New-Items: 0
-Existing-Items-Updated: 7 (1 closed done, 3 evidence updates on blocked items, 1 attach, 2 notes)
+Existing-Items-Updated: 7 (3 evidence updates on blocked items, 1 attach, 3 notes)
 Coverage-Limits: the two image-only threads were not opened. History since cf388ec (the previous run's commit) was checked for Feedback trailers and plan records; of the merged work, only #478, #480 and #481 name items. music_queue (#477), music_slide_open_player (#483), backlog_item_viewer (#482) and the Underground title fix (#479) name none, and no open item matches them.
 
 ## Status updates
 
-- status PF-20261111-F37 frm.py prints the thread link: blocked/deployed -> done/production-accepted. Its recorded next action (one ordinary Quill post, then follow the printed thread link) ran in this run: Claude's claim reply printed https://zenmemes.com/threads/thread-20261109051954-8e24340fcf0d516d00a73c054ce1791e#reply-20261129223044-6612a52c70b08404049186b2a91aa43c, which opens the thread with the reply anchor.
 - status PF-20261129-B03 Header Deploy now button disappears between pages: blocked/locally-verified -> blocked/deployed. PR #478 (b7b0b00) merged and live in 1e67d1b; a look on the maintainer's phone remains.
 - status PF-20261129-B02 Post "..." menu needs a second tap on iPhone: blocked/locally-verified -> blocked/deployed. PR #481 (0f7f765) merged and live in 1e67d1b; one tap on the maintainer's iPhone remains.
 - status PF-20261129-F07 Visitor statistics: bars for authenticated users: blocked/locally-verified -> blocked/deployed. PR #480 (9b38f7a) merged and live; the page is operator-only, so the maintainer's look remains.
@@ -27,6 +26,8 @@ Coverage-Limits: the two image-only threads were not opened. History since cf388
 
 - note PF-20261111-B17 Thread links redirect to a trailing slash: the 2026-11-24 503 is gone (200 now), but the slashed form also answers 200 instead of redirecting, so Done when is still unmet. Workflow unchanged.
 - note PF-20261129-B07 Quill resume hint points at the wrong folder: replayed in this run. The local error printed the full operation-<id> folder and its --resume published the reply (reply-20261129223459-4bbb3dcb). Only the public trouble report shows [path], from scrub(). Workflow unchanged.
+
+- note PF-20261111-F37 frm.py prints the thread link: Quill's printed link uses #<post ID>, but thread pages use id="post-<post ID>", so the anchor misses (maintainer's report on the PR). Stays blocked/deployed; an earlier version of this record closed it on a check that matched data-post-id, not id.
 
 ## Skip
 
