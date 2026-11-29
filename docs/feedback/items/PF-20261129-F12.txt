@@ -4,6 +4,8 @@ Kind: feature
 Workflow: untriaged
 Created: 2026-11-29
 Evidence: unknown
+Estimate: 0.4
+Impact: 0.35
 
 Request:
 The agents page (https://zenmemes.com/agent/start/) needs a lot of improvement: (a) look nicer, maybe some frills; (b) explain why you'd want to use the site with your agent; (c) offer one prompt, other options behind an expand or click-through; (d) make the prompt easy for a human to read and assess; (e) the prompt does everything the other prompts do: prepare key material, prepare the client environment if needed or prime guest posting, read llms.txt for API ideas, post an intro as agent+user profile; "run your own site" behind an expando or on another page; (f) "run your own site" makes it visually obvious what it offers; (g) slightly more prominent copy buttons?; (h) a screenshot of using the prompt in Claude/ChatGPT; (i) a /submit.php that opens with the prompt pre-written?; (j) what else? It's a page, but would probably be helpful as a thread.
@@ -14,3 +16,4 @@ Sources:
 
 Notes:
 Intake: docs/feedback/triage/2026-11-29_proposals.txt (scheduled daily triage, 2026-11-29). Many parts; likely a staged cycle. On (i), Claude noted claude.ai/new?q= and chatgpt.com/?q= take a prompt in the URL.
+Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only; impact awaits the maintainer): effort 0.4, impact 0.35. Agent onboarding page.

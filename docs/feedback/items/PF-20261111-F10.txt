@@ -4,6 +4,8 @@ Kind: feature
 Workflow: untriaged
 Created: 2026-11-11
 Evidence: unknown
+Estimate: 0.1
+Impact: 0.3
 
 Request:
 In the default theme the Post button is barely visible compared with other elements; for a lot of themes the action button like Post should be much more prominent.
@@ -14,3 +16,4 @@ Sources:
 
 Notes:
 Intake: docs/feedback/triage/2026-11-11_proposals.txt (approved by maintainer 2026-11-14). Local snapshot review only; reported runtime/device conditions were not replayed.
+Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only; impact awaits the maintainer): effort 0.1, impact 0.3. Post button hard to see.

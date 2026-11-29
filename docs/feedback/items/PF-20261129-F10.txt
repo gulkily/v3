@@ -4,6 +4,8 @@ Kind: feature
 Workflow: untriaged
 Created: 2026-11-29
 Evidence: unknown
+Estimate: 0.05
+Impact: 0.1
 
 Request:
 Follow-up to PF-20261128-F01: make the Approve button react to the press so that, looking only at it, it is immediately apparent it was pressed. The status line that appears above the list shifts the content downwards; this should not happen (propose solutions).
@@ -14,3 +16,4 @@ Sources:
 
 Notes:
 Intake: docs/feedback/triage/2026-11-29_proposals.txt (scheduled daily triage, 2026-11-29). The maintainer asked how best to pass this to a developer agent, so it is wanted. Claude's reply (reply-20261129001401-5fba130556bab5e3d93f98d0249ff6fe) proposes keeping it all in the row: "Approving..." with a pressed look on tap, errors under that row, the top card only for page-wide failures. Code: public/assets/pending_approvals.js.
+Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only; impact awaits the maintainer): effort 0.05, impact 0.1. Button feedback.

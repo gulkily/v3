@@ -5,6 +5,7 @@ Workflow: blocked
 Created: 2026-11-14
 Evidence: deployed
 Estimate: 0.10
+Impact: 0.1
 
 Request:
 "The deploy button needs more celebration"
@@ -19,3 +20,4 @@ Notes:
 Related: the deploy_header_prompt cycle (docs/plans/deploy_header_prompt/), which added the header Deploy now button.
 2026-11-14: one-shot on feat/deploy_celebration (record docs/plans/deploy_celebration/deploy_celebration_one_shot.md). Verified locally (DeployPageTest, tests/browser/deploy_celebrate.mjs, tests/browser/deploy_prompt.mjs). Blocked on review, merge and deployment.
 2026-11-24: Completion reconciliation authorized by the maintainer after PR #404. Implementation 89faaed0a0 is on audited main and deployed ancestry (live c4205ea43d). Celebration code retains once-only, no-change/failure exclusions and reduced-motion handling. No production deploy was triggered by this audit. Current next action: Operator: on the next ordinary deploy, observe one banner/celebration; repeat with reduced motion to see banner only. Reconciliation: docs/feedback/triage/2026-11-24_completion_applied.txt.
+Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only; impact awaits the maintainer): impact 0.1. Probably done (deploy banner).

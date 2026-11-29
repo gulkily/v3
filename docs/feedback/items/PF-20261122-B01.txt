@@ -4,6 +4,8 @@ Kind: bug
 Workflow: ready
 Created: 2026-11-22
 Evidence: unknown
+Estimate: 0.03
+Impact: 0.1
 
 Request:
 When an import request fails, Tools → Import shows "Last request failed:" followed by the command's last output line, which is "Elapsed time: … seconds". The reason ("Import failed: …") is one line earlier.
@@ -16,3 +18,4 @@ A failed import on Tools → Import shows the import's own reason.
 
 Notes:
 2026-11-22: Found during v3/local_import_progress. The local start page already reads the reason with InstanceImportRequests::resultFromLog(); Tools → Import could use the same. See docs/plans/local_import_progress/local_import_progress_step4_implementation_summary.md#stage-5---real-imports-and-docs.
+Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only; impact awaits the maintainer): effort 0.03, impact 0.1. Failure reason hidden.

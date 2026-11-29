@@ -4,6 +4,8 @@ Kind: feature
 Workflow: blocked
 Created: 2026-11-04
 Evidence: deployed
+Estimate: 0.5
+Impact: 0.3
 
 Request:
 Automatically save every key in a keychain, with “log out but keep key” and “switch to another” key options.
@@ -22,3 +24,4 @@ Intake: docs/feedback/triage/2026-11-04_proposals.txt (approved by maintainer 20
 2026-11-14: Triage 2026-11-11 attached 5 source(s): Split reposts; no new content.
 2026-11-28: Built in the browser_keychain cycle (docs/plans/browser_keychain/): every key is saved in a keychain, with switch (Use this key) and remove with Undo on Account. Blocked on production acceptance after merge. "Log out but keep key" is not built; it is pending a decision, recorded in the Step 2 Enhancement Requests.
 2026-11-29: Triage 2026-11-29 (docs/feedback/triage/2026-11-29_proposals.txt): Evidence had held test file names, which the item format does not allow; those tests are tests/browser/browser_keychain.mjs, tests/browser/key_backup_ui.mjs and tests/browser/key_handoff.mjs. PR #461 merged 2026-11-28 and is live (dcfb654). Still blocked on production acceptance; "log out but keep key" is still undecided.
+Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only; impact awaits the maintainer): effort 0.5, impact 0.3. Key loss on iPhone; related to session_key_bootstrap.

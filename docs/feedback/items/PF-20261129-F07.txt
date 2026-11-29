@@ -4,6 +4,8 @@ Kind: feature
 Workflow: blocked
 Created: 2026-11-29
 Evidence: locally-verified
+Estimate: 0.05
+Impact: 0.05
 
 Request:
 Should we swap the graph formats? Authenticated users is a much more telling statistic. (Asked as a question; Claude agreed in the thread.)
@@ -17,3 +19,4 @@ Tools → Visitor Statistics shows estimated authenticated users as bars and tot
 Notes:
 Intake: docs/feedback/triage/2026-11-29_proposals.txt (scheduled daily triage, 2026-11-29). Follows PF-20261104-F53 (authenticated users overlaid on the graph, PR #430). Claude's reply names templates/pages/visitor_statistics.php and the "Authenticated users · peak" check in VisitorStatisticsPageTest.
 2026-11-29: Implemented on feat/visitor_statistics_authenticated_bars. Focused tests passed. Awaiting browser verification, review and deployment.
+Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only; impact awaits the maintainer): effort 0.05, impact 0.05. Stats chart swap.

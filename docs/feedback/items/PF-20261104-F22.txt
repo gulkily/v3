@@ -4,6 +4,8 @@ Kind: feature
 Workflow: untriaged
 Created: 2026-11-04
 Evidence: unknown
+Estimate: 0.1
+Impact: 0.05
 
 Request:
 For debugging, display the current logged-in state and identity; off by default for screen privacy.
@@ -16,3 +18,4 @@ Sources:
 Notes:
 Intake: docs/feedback/triage/2026-11-04_proposals.txt (approved by maintainer 2026-11-04). Local snapshot review only; reported runtime/device conditions were not replayed.
 2026-11-14: Triage 2026-11-11 attached 1 source(s): Split repost; no new content.
+Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only; impact awaits the maintainer): effort 0.1, impact 0.05. Debug aid.

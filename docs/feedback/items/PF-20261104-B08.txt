@@ -4,6 +4,8 @@ Kind: bug
 Workflow: untriaged
 Created: 2026-11-04
 Evidence: unknown
+Estimate: 0.03
+Impact: 0.2
 
 Request:
 Agent first-hand source check reports a one-year theme-hint cookie, contradicting the posted cookie notice’s claim that cookies only support sign-in. Correct that claim.
@@ -14,3 +16,4 @@ Sources:
 Notes:
 Request concerns the notice post, not a request to add a banner or alter cookies. Older/current notice post is context.
 Intake: docs/feedback/triage/2026-11-04_proposals.txt (approved by maintainer 2026-11-04). Local snapshot review only; reported runtime/device conditions were not replayed.
+Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only; impact awaits the maintainer): effort 0.03, impact 0.2. Cookie notice accuracy; trust.

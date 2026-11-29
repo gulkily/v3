@@ -3,6 +3,8 @@ Title: Quill's default key name
 Kind: feature
 Workflow: untriaged
 Created: 2026-11-16
+Estimate: 0.03
+Impact: 0.05
 
 Request:
 Quill still names a newly generated key frm-agent when --name is not given. Decide whether the default becomes quill-agent. Changing it changes the username that new default keys claim; existing keys are unaffected.
@@ -12,3 +14,4 @@ Sources:
 
 Notes:
 2026-11-16: kept as frm-agent in the quill_rename one-shot, because the rename was not meant to change usernames.
+Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only; impact awaits the maintainer): effort 0.03, impact 0.05. Naming.

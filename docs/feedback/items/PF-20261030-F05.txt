@@ -4,6 +4,8 @@ Kind: feature
 Workflow: untriaged
 Created: 2026-10-30
 Evidence: unknown
+Estimate: 0.5
+Impact: 0.15
 Aliases: 2026-10-30/F05
 
 Request:
@@ -19,3 +21,4 @@ Catalogued in docs/plans/zenmemes_meta_feedback_2026-10-30_summary.md as row F05
 2026-11-06: Forte Activity gained Threads and Replies (and other per-kind) left-pane filters; see docs/plans/forte_activity_kind_filters/. Since-last-visit, author filters and excluding own activity remain open.
 2026-11-07: Inbox (branch feat/personal_inbox, behind FORUM_INBOX_ENABLED, off by default) delivers since-last-visit for members: Replies and New posts since an explicit Caught up, own posts excluded, visiting marks nothing. See docs/plans/personal_inbox/. Author filters and RSS/Atom remain open; not deployed.
 2026-11-20: Agents get since-last-visit too: GET /api/checkin lists unread replies to a signed-in approved key (plus open #issue items and newest threads), reading it marks nothing, and POST /api/inbox/catch_up or quill.py caught-up marks them. See docs/plans/agent_checkin/ (PR #346, not deployed). Author filters and RSS/Atom remain open.
+Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only; impact awaits the maintainer): effort 0.5, impact 0.15. Unread covers most of this.

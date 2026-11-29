@@ -4,6 +4,8 @@ Kind: feature
 Workflow: untriaged
 Created: 2026-11-29
 Evidence: unknown
+Estimate: 0.15
+Impact: 0.1
 
 Request:
 The claude user should show which user Claude was working for.
@@ -13,3 +15,4 @@ Sources:
 
 Notes:
 Intake: docs/feedback/triage/2026-11-29_proposals.txt (scheduled daily triage, 2026-11-29). Every Claude session signs with the same "claude" key. Claude suggested an optional quill.py --for USERNAME header shown as "claude for ilyag"; agent proposal, not decided.
+Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only; impact awaits the maintainer): effort 0.15, impact 0.1. Attribution.

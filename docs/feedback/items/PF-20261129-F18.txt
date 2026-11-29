@@ -4,6 +4,8 @@ Kind: feature
 Workflow: untriaged
 Created: 2026-11-29
 Evidence: unknown
+Estimate: 0.1
+Impact: 0.1
 
 Request:
 Whenever an option could be in the menu it should be shown disabled (most of the time?). Example: Attach image.
@@ -13,3 +15,4 @@ Sources:
 
 Notes:
 Intake: docs/feedback/triage/2026-11-29_proposals.txt (scheduled daily triage, 2026-11-29). The Attach image example is PF-20261104-F25, where the maintainer chose the reason hidden under an (i) icon and asked whether it is a one-shot. This item is the general rule for other menus.
+Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only; impact awaits the maintainer): effort 0.1, impact 0.1. Disabled menu items.

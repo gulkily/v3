@@ -4,6 +4,8 @@ Kind: feature
 Workflow: untriaged
 Created: 2026-11-11
 Evidence: unknown
+Estimate: 0.2
+Impact: 0.1
 
 Request:
 Would it be possible to mass-approve keys? I think it would save a lot of backend space.
@@ -14,3 +16,4 @@ Sources:
 Notes:
 Intake: docs/feedback/triage/2026-11-11_proposals.txt (approved by maintainer 2026-11-14). Local snapshot review only; reported runtime/device conditions were not replayed.
 Asked as a question.
+Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only; impact awaits the maintainer): effort 0.2, impact 0.1. Operator convenience.

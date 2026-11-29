@@ -4,6 +4,8 @@ Kind: bug
 Workflow: blocked
 Created: 2026-11-29
 Evidence: deployed
+Estimate: 0.1
+Impact: 0.15
 
 Request:
 On a slow connection a Like's feedback message ran off the edge of the post card (iPhone screenshot). Falls under slow connection accessibility; we worked on this before but have not finished.
@@ -14,3 +16,4 @@ Sources:
 Notes:
 Intake: docs/feedback/triage/2026-11-29_proposals.txt (scheduled daily triage, 2026-11-29). PR #469 (fix/post-reaction-feedback-wrap), open as of 2026-11-29, wraps the feedback inside the action row. The like itself not being saved ("It was not saved by the way") is attached to PF-20261111-B07.
 2026-11-29: PR #469 (commit 0cdc67e, "Keep long reaction feedback inside post action rows") merged and live in 8272a89 per https://zenmemes.com/api/version. Production acceptance pending: a long Like message on the maintainer's iPhone.
+Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only; impact awaits the maintainer): effort 0.1, impact 0.15. Slow-connection polish.

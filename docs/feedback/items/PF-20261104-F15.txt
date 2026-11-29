@@ -4,6 +4,8 @@ Kind: feature
 Workflow: untriaged
 Created: 2026-11-04
 Evidence: unknown
+Estimate: 0.3
+Impact: 0.25
 
 Request:
 You should navigate to the account/profile/identity page while presenting the About/Tools/Account/Invite menu; show the public profile on the same page rather than behind Advanced.
@@ -25,3 +27,4 @@ Sources:
 Notes:
 Intake: docs/feedback/triage/2026-11-04_proposals.txt (approved by maintainer 2026-11-04). Local snapshot review only; reported runtime/device conditions were not replayed.
 2026-11-14: Triage 2026-11-11 attached 10 source(s): Split reposts, each submitted about five times; no new content.
+Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only; impact awaits the maintainer): effort 0.3, impact 0.25. Navbar rethink he already wants.

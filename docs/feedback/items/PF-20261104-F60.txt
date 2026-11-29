@@ -4,6 +4,8 @@ Kind: feature
 Workflow: blocked
 Created: 2026-11-04
 Evidence: deployed
+Estimate: 0.3
+Impact: 0.25
 
 Request:
 Board/home (for now liked-only) should have a small attached-image thumbnail spanning each item’s height. Recent also requests image thumbnails.
@@ -24,3 +26,4 @@ Intake: docs/feedback/triage/2026-11-04_proposals.txt (approved by maintainer 20
 2026-11-14: Triage 2026-11-11 attached 1 source(s): Refinement from the maintainer's review: constrained consistent width, natural proportions with a maximum height, small cached derivatives with a sharper-screen option, flag kept in scope.
 2026-11-14: Triage 2026-11-11 (docs/feedback/triage/2026-11-11_proposals.txt): PRs #28, #44, #45 (7a51eaf4, d8da233c, bc561923) merged 2026-11-05/06; deployment and acceptance not checked.
 2026-11-24: Completion reconciliation authorized by the maintainer after PR #404. Implementation 043f879066 is on audited main and deployed ancestry (live c4205ea43d). Initial natural-proportion thumbnails were followed by a deliberate square-cover crop. The later Nov 14 attached refinement still asks natural proportions/max height. Both histories exist; a merged thumbnail feature does not resolve this retained acceptance conflict. Current next action: Maintainer: choose natural-proportion previews or the shipped filled squares; then reconcile this item with that choice. Reconciliation: docs/feedback/triage/2026-11-24_completion_applied.txt.
+Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only; impact awaits the maintainer): effort 0.3, impact 0.25. Images make the board inviting.

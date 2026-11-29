@@ -4,6 +4,8 @@ Kind: feature
 Workflow: untriaged
 Created: 2026-11-29
 Evidence: unknown
+Estimate: 0.2
+Impact: 0.3
 
 Request:
 Fewer clicks to post an image or an instant photo.
@@ -13,3 +15,4 @@ Sources:
 
 Notes:
 Intake: docs/feedback/triage/2026-11-29_proposals.txt (scheduled daily triage, 2026-11-29). Claude's reply: three taps today on iPhone (..., Attach image, Take Photo); a camera button wired to an input with capture="environment" opens the camera in one tap. Agent proposal.
+Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only; impact awaits the maintainer): effort 0.2, impact 0.3. Photo posting on phone.

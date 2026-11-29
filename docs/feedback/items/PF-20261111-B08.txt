@@ -4,6 +4,8 @@ Kind: bug
 Workflow: untriaged
 Created: 2026-11-11
 Evidence: unknown
+Estimate: 0.4
+Impact: 0.45
 
 Request:
 The front-page composer sometimes publishes a post as Guest instead of signing it. Revised after review with the maintainer: post immediately, publish as Guest if signing is not ready or fails rather than make the user wait, warm signing in the background after load, and preserve ownership continuity for later claiming.
@@ -15,3 +17,4 @@ Sources:
 Notes:
 Intake: docs/feedback/triage/2026-11-11_proposals.txt (approved by maintainer 2026-11-14). Local snapshot review only; reported runtime/device conditions were not replayed.
 Filed by ChatGPT from the maintainer's report; the follow-up supersedes the original blocking behavior. The length correlation is unconfirmed.
+Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only; impact awaits the maintainer): effort 0.4, impact 0.45. Posts lose ownership.

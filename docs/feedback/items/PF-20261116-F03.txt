@@ -3,6 +3,8 @@ Title: Quill versions in use, shown in Tools
 Kind: feature
 Workflow: untriaged
 Created: 2026-11-16
+Estimate: 0.15
+Impact: 0.1
 
 Request:
 Quill now names its version on every request. Count the versions seen recently and show them in Tools, so the operator can see whether agents are running old copies. Optional.
@@ -12,3 +14,4 @@ Sources:
 
 Notes:
 2026-11-16: left out of the quill_rename one-shot. The version comes from the User-Agent, read in src/ForumRewrite/Http/ClientDownload.php.
+Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only; impact awaits the maintainer): effort 0.15, impact 0.1. Optional.

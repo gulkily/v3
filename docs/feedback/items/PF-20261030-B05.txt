@@ -4,6 +4,8 @@ Kind: bug
 Workflow: untriaged
 Created: 2026-10-30
 Evidence: unknown
+Estimate: 0.2
+Impact: 0.05
 Aliases: 2026-10-30/B05
 
 Request:
@@ -15,3 +17,4 @@ Sources:
 Notes:
 Status in the October 30 summary: Open — resolution not verified
 Catalogued in docs/plans/zenmemes_meta_feedback_2026-10-30_summary.md as row B05; that summary is a local snapshot review and its request wording is preserved here.
+Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only; impact awaits the maintainer): effort 0.2, impact 0.05. Needs a repro; one theme.

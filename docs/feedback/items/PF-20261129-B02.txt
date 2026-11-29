@@ -4,6 +4,8 @@ Kind: bug
 Workflow: blocked
 Created: 2026-11-29
 Evidence: locally-verified
+Estimate: 0.1
+Impact: 0.25
 
 Request:
 On iPhone, the item's "..." menu appears only after a second tap.
@@ -14,3 +16,4 @@ Sources:
 Notes:
 Intake: docs/feedback/triage/2026-11-29_proposals.txt (scheduled daily triage, 2026-11-29). Claude's reply suggests the first tap is spent on the :hover permalink reveal in site.css (.post-card:hover:not(:has(a:hover, button:hover))) because the menu is a <summary>; not verified on a device.
 2026-11-29: triaged in the backlog run: a real bug, not done, not covered by PF-20261111-B16 (which fixed Like the same way but left out summary). One-shot v3/post_menu_second_tap on fix/post_menu_second_tap (docs/plans/post_menu_second_tap/post_menu_second_tap_one_shot.md). The touch permalink reveal in site.css now also skips hovers from summary and label, so "…" (and More, resolution rows) open on one tap. Verified in headless Chrome touch emulation; not on an iPhone. Awaiting review, deployment and one tap on "…" on the maintainer's phone.
+Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only; impact awaits the maintainer): effort 0.1, impact 0.25. IPhone double tap.

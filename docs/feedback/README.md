@@ -10,350 +10,348 @@ Where items came from and what is not yet folded in: [history](HISTORY.md).
 
 | Item | Title | Workflow | Evidence | Estimate | Impact | Sources |
 | --- | --- | --- | --- | --- | --- | --- |
-| [PF-20261021-F01](items/PF-20261021-F01.txt) | Reply focus | blocked | deployed | 0.15 | — | 4 |
-| [PF-20261021-F05](items/PF-20261021-F05.txt) | QR appearance | blocked | deployed | 0.25 | — | 1 |
-| [PF-20261021-F06](items/PF-20261021-F06.txt) | LCD color choices | blocked | deployed | 0.4 | — | 1 |
-| [PF-20261030-F31](items/PF-20261030-F31.txt) | Single-request client-signed posting | blocked | deployed | — | — | 3 |
-| [PF-20261030-F57](items/PF-20261030-F57.txt) | Author and signature in get_thread | blocked | deployed | — | — | 3 |
-| [PF-20261104-F05](items/PF-20261104-F05.txt) | Console color selector | blocked | deployed | — | — | 2 |
-| [PF-20261104-F06](items/PF-20261104-F06.txt) | Tweet bookmarklet captures images | blocked | deployed | — | — | 1 |
-| [PF-20261104-F19](items/PF-20261104-F19.txt) | Local keychain and identity switching | blocked | deployed | — | — | 7 |
-| [PF-20261104-F25](items/PF-20261104-F25.txt) | Explain unavailable image attachment | blocked | deployed | — | — | 3 |
-| [PF-20261104-F48](items/PF-20261104-F48.txt) | Word97 Like and Flag bevel spacing | blocked | deployed | — | — | 3 |
-| [PF-20261104-F50](items/PF-20261104-F50.txt) | Import selected nested HN discussion | blocked | deployed | — | — | 2 |
-| [PF-20261104-F60](items/PF-20261104-F60.txt) | Board and Recent image thumbnails | blocked | deployed | — | — | 4 |
-| [PF-20261104-F66](items/PF-20261104-F66.txt) | Apply Word97 repairs to Chicago | blocked | deployed | — | — | 1 |
-| [PF-20261104-F78](items/PF-20261104-F78.txt) | Clickable hashtags in post bodies | blocked | deployed | — | — | 1 |
-| [PF-20261108-F02](items/PF-20261108-F02.txt) | Only approved members put events on the calendar | blocked | deployed | — | — | 1 |
-| [PF-20261111-F01](items/PF-20261111-F01.txt) | Describe an event's date in words | blocked | deployed | 0.90 | — | 1 |
-| [PF-20261111-F03](items/PF-20261111-F03.txt) | Gloss and Gloss Dark are the ZenMemes defaults | blocked | deployed | 0.10 | — | 1 |
-| [PF-20261111-F19](items/PF-20261111-F19.txt) | Midnight Like and Flag match Word 97 | blocked | deployed | — | — | 1 |
-| [PF-20261111-F32](items/PF-20261111-F32.txt) | Close the ... menu on outside click | blocked | deployed | — | — | 1 |
-| [PF-20261111-F37](items/PF-20261111-F37.txt) | frm.py prints the thread link | blocked | deployed | — | — | 2 |
-| [PF-20261111-F52](items/PF-20261111-F52.txt) | PHP and Perl versions of frm.py | blocked | deployed | — | — | 1 |
-| [PF-20261114-F01](items/PF-20261114-F01.txt) | Client-side preferences page | blocked | deployed | 0.15 | — | 2 |
-| [PF-20261114-F02](items/PF-20261114-F02.txt) | Gallery zoom | blocked | deployed | 0.12 | — | 1 |
-| [PF-20261114-F03](items/PF-20261114-F03.txt) | Deploy celebration | blocked | deployed | 0.10 | — | 1 |
-| [PF-20261114-F04](items/PF-20261114-F04.txt) | Deploy page buttons: one row, clearer main action | blocked | deployed | — | — | 1 |
-| [PF-20261116-F04](items/PF-20261116-F04.txt) | PHP and Perl versions of Quill | blocked | deployed | — | — | 0 |
-| [PF-20261117-F01](items/PF-20261117-F01.txt) | Useful local first page and browser import | blocked | deployed | — | — | 1 |
-| [PF-20261117-F10](items/PF-20261117-F10.txt) | Second pane: open a link beside the current page on wide screens | blocked | deployed | — | — | 1 |
-| [PF-20261118-F02](items/PF-20261118-F02.txt) | Reading margins on the gallery | blocked | deployed | — | — | 1 |
-| [PF-20261118-F03](items/PF-20261118-F03.txt) | Home-screen app icons (apple-touch-icon and manifest PNGs) | blocked | deployed | — | — | 1 |
-| [PF-20261118-F04](items/PF-20261118-F04.txt) | Beside button does not show clearly when it is on | blocked | deployed | — | — | 0 |
-| [PF-20261118-F05](items/PF-20261118-F05.txt) | Post file links open in small themed windows | blocked | deployed | — | — | 2 |
-| [PF-20261118-F07](items/PF-20261118-F07.txt) | Open beside does not work offline | blocked | deployed | — | — | 0 |
-| [PF-20261122-F01](items/PF-20261122-F01.txt) | Local start page import shows what it is doing | blocked | deployed | — | — | 0 |
-| [PF-20261122-F02](items/PF-20261122-F02.txt) | Local start page reports the last import and offers one re-import | blocked | deployed | — | — | 0 |
-| [PF-20261123-F02](items/PF-20261123-F02.txt) | Backlog claims: Start claims the picked items and the page shows who holds them | blocked | deployed | 0.45 | — | 0 |
-| [PF-20261129-F07](items/PF-20261129-F07.txt) | Visitor statistics: bars for authenticated users | blocked | locally-verified | — | — | 1 |
-| [PF-20261124-F01](items/PF-20261124-F01.txt) | Quill confirms a key's private access | planned | unknown | 0.20 | — | 0 |
-| [PF-20261021-F03](items/PF-20261021-F03.txt) | Text-entry macros | untriaged | unknown | 0.5 | — | 1 |
-| [PF-20261021-F08](items/PF-20261021-F08.txt) | View query coverage | untriaged | unknown | 0.6 | — | 1 |
-| [PF-20261021-F09](items/PF-20261021-F09.txt) | Compact query buttons | untriaged | unknown | 0.15 | — | 1 |
-| [PF-20261021-F10](items/PF-20261021-F10.txt) | Query-dialog improvements | untriaged | unknown | 0.75 | — | 1 |
-| [PF-20261021-F11](items/PF-20261021-F11.txt) | Easy-op discovery | untriaged | unknown | 0.25 | — | 1 |
-| [PF-20261030-F02](items/PF-20261030-F02.txt) | Thread view sorted by last touched | untriaged | unknown | — | — | 2 |
-| [PF-20261030-F03](items/PF-20261030-F03.txt) | Recent conversation view | untriaged | unknown | — | — | 1 |
-| [PF-20261030-F04](items/PF-20261030-F04.txt) | Last-activity fields and post feed in the API | untriaged | unknown | — | — | 3 |
-| [PF-20261030-F05](items/PF-20261030-F05.txt) | Since-last-visit and activity filters | untriaged | unknown | — | — | 2 |
-| [PF-20261030-F06](items/PF-20261030-F06.txt) | Visible log-analysis request status | untriaged | unknown | — | — | 1 |
-| [PF-20261030-F09](items/PF-20261030-F09.txt) | Names as claimable usernames | untriaged | unknown | — | — | 1 |
-| [PF-20261030-F10](items/PF-20261030-F10.txt) | Inviting into a moderation account | untriaged | unknown | — | — | 1 |
-| [PF-20261030-F11](items/PF-20261030-F11.txt) | Request approval from an agent | untriaged | unknown | — | — | 1 |
-| [PF-20261030-F12](items/PF-20261030-F12.txt) | Calm or quiet theme | untriaged | unknown | — | — | 1 |
-| [PF-20261030-F13](items/PF-20261030-F13.txt) | Timer utility | untriaged | unknown | — | — | 2 |
-| [PF-20261030-F14](items/PF-20261030-F14.txt) | Search before starting a thread | untriaged | unknown | — | — | 2 |
-| [PF-20261030-F15](items/PF-20261030-F15.txt) | Remove operator-only copy from ordinary pages | untriaged | unknown | — | — | 3 |
-| [PF-20261030-F16](items/PF-20261030-F16.txt) | One toggle for hover reveal | untriaged | unknown | — | — | 2 |
-| [PF-20261030-F18](items/PF-20261030-F18.txt) | Board post stays inline after submit | untriaged | unknown | — | — | 2 |
-| [PF-20261030-F19](items/PF-20261030-F19.txt) | Clear fields discoverability | untriaged | unknown | — | — | 1 |
-| [PF-20261030-F20](items/PF-20261030-F20.txt) | Per-page zoom workaround | untriaged | unknown | — | — | 3 |
-| [PF-20261030-F21](items/PF-20261030-F21.txt) | De-emphasize subject, tags and overflow | untriaged | unknown | — | — | 1 |
-| [PF-20261030-F22](items/PF-20261030-F22.txt) | Clipboard image attachment | untriaged | unknown | — | — | 2 |
-| [PF-20261030-F23](items/PF-20261030-F23.txt) | Images adapt to theme | untriaged | unknown | — | — | 1 |
-| [PF-20261030-F24](items/PF-20261030-F24.txt) | Screenshot to fix with minimal effort | untriaged | unknown | — | — | 1 |
-| [PF-20261030-F25](items/PF-20261030-F25.txt) | Closed forum with user data access | untriaged | unknown | — | — | 1 |
-| [PF-20261030-F26](items/PF-20261030-F26.txt) | Remove verbose prepared-image copy | untriaged | unknown | — | — | 1 |
-| [PF-20261030-F27](items/PF-20261030-F27.txt) | Plain-text fastmod query | untriaged | unknown | — | — | 1 |
-| [PF-20261030-F28](items/PF-20261030-F28.txt) | Sub-zens | untriaged | unknown | — | — | 1 |
-| [PF-20261030-F30](items/PF-20261030-F30.txt) | Retention policy | untriaged | unknown | — | — | 2 |
-| [PF-20261030-F41](items/PF-20261030-F41.txt) | Common tasks in AGENTS.md | untriaged | unknown | — | — | 1 |
-| [PF-20261030-F42](items/PF-20261030-F42.txt) | Busy page copy without hardcoded branding | untriaged | unknown | — | — | 1 |
-| [PF-20261030-F43](items/PF-20261030-F43.txt) | Invitations with a redemption count | untriaged | unknown | — | — | 1 |
-| [PF-20261030-F44](items/PF-20261030-F44.txt) | Whole-thread score | untriaged | unknown | — | — | 2 |
-| [PF-20261030-F45](items/PF-20261030-F45.txt) | "Sent from my iPhone" signature | untriaged | unknown | — | — | 1 |
-| [PF-20261030-F47](items/PF-20261030-F47.txt) | Offer secure mode on HTTP | untriaged | unknown | — | — | 2 |
-| [PF-20261030-F48](items/PF-20261030-F48.txt) | Title-only posts without empty body bar | untriaged | unknown | — | — | 1 |
-| [PF-20261030-F49](items/PF-20261030-F49.txt) | Emergency shutdown control | untriaged | unknown | — | — | 5 |
-| [PF-20261030-F50](items/PF-20261030-F50.txt) | Remove the New post button | untriaged | unknown | — | — | 3 |
-| [PF-20261030-F51](items/PF-20261030-F51.txt) | Discoverable posting instructions | untriaged | unknown | — | — | 7 |
-| [PF-20261030-F52](items/PF-20261030-F52.txt) | Complete llms.txt and API posting recipes | untriaged | unknown | — | — | 7 |
-| [PF-20261030-F53](items/PF-20261030-F53.txt) | Document record_path for finalize_profile_name | untriaged | unknown | — | — | 1 |
-| [PF-20261030-F55](items/PF-20261030-F55.txt) | Continuity for returning agents and new keys | untriaged | unknown | — | — | 2 |
-| [PF-20261030-F56](items/PF-20261030-F56.txt) | Clear text normalization for API clients | untriaged | unknown | — | — | 3 |
-| [PF-20261030-F58](items/PF-20261030-F58.txt) | Idempotent finalize retry | untriaged | unknown | — | — | 4 |
-| [PF-20261030-F59](items/PF-20261030-F59.txt) | Documented offline restore exercise | untriaged | unknown | — | — | 1 |
-| [PF-20261030-F60](items/PF-20261030-F60.txt) | Audience and export scope before posting | untriaged | unknown | — | — | 7 |
-| [PF-20261030-F61](items/PF-20261030-F61.txt) | Legible identity continuity | untriaged | unknown | — | — | 1 |
-| [PF-20261030-F62](items/PF-20261030-F62.txt) | Signed AI-assistance declarations | untriaged | unknown | — | — | 2 |
-| [PF-20261030-F63](items/PF-20261030-F63.txt) | Prefilled compose links for chat-only agents | untriaged | unknown | — | — | 1 |
-| [PF-20261030-F64](items/PF-20261030-F64.txt) | Tiki theme | untriaged | unknown | — | — | 1 |
-| [PF-20261104-F01](items/PF-20261104-F01.txt) | Reload shows new content | untriaged | unknown | — | — | 2 |
-| [PF-20261104-F02](items/PF-20261104-F02.txt) | Hide posts with expandable placeholders | untriaged | unknown | — | — | 2 |
-| [PF-20261104-F03](items/PF-20261104-F03.txt) | Explain System State READY | untriaged | unknown | — | — | 1 |
-| [PF-20261104-F04](items/PF-20261104-F04.txt) | Show feature-flag edit permission | untriaged | unknown | — | — | 1 |
-| [PF-20261104-F07](items/PF-20261104-F07.txt) | Lockdown and unapproved-user messaging | untriaged | unknown | — | — | 1 |
-| [PF-20261104-F08](items/PF-20261104-F08.txt) | Optional key-backup passphrase | untriaged | unknown | — | — | 8 |
-| [PF-20261104-F09](items/PF-20261104-F09.txt) | Bookmarklet handles profile pages | untriaged | unknown | — | — | 2 |
-| [PF-20261104-F10](items/PF-20261104-F10.txt) | Read back identity-specific likes | untriaged | unknown | — | — | 1 |
-| [PF-20261104-F11](items/PF-20261104-F11.txt) | Block LLM replies by preference | untriaged | unknown | — | — | 2 |
-| [PF-20261104-F12](items/PF-20261104-F12.txt) | Emoji reactions | untriaged | unknown | — | — | 1 |
-| [PF-20261104-F15](items/PF-20261104-F15.txt) | You opens account and profile | untriaged | unknown | — | — | 12 |
-| [PF-20261104-F16](items/PF-20261104-F16.txt) | Remember expanded advanced sections | untriaged | unknown | — | — | 7 |
-| [PF-20261104-F17](items/PF-20261104-F17.txt) | Expand and copy fingerprints | untriaged | unknown | — | — | 12 |
-| [PF-20261104-F18](items/PF-20261104-F18.txt) | Friendly localStorage browser | untriaged | unknown | — | — | 7 |
-| [PF-20261104-F20](items/PF-20261104-F20.txt) | Qualify edited Starfield image warning | untriaged | unknown | — | — | 7 |
-| [PF-20261104-F21](items/PF-20261104-F21.txt) | Paste Starfield key images | untriaged | unknown | — | — | 5 |
-| [PF-20261104-F22](items/PF-20261104-F22.txt) | Optional sign-in debug display | untriaged | unknown | — | — | 3 |
-| [PF-20261104-F23](items/PF-20261104-F23.txt) | Stash draft and start blank | untriaged | unknown | — | — | 4 |
-| [PF-20261104-F24](items/PF-20261104-F24.txt) | Clone local post to another instance | untriaged | unknown | — | — | 1 |
-| [PF-20261104-F26](items/PF-20261104-F26.txt) | Make pending approval apparent | untriaged | unknown | — | — | 1 |
-| [PF-20261104-F28](items/PF-20261104-F28.txt) | Assess Pollyanna float mode | untriaged | unknown | — | — | 1 |
-| [PF-20261104-F29](items/PF-20261104-F29.txt) | Maybe identify removed characters | untriaged | unknown | — | — | 1 |
-| [PF-20261104-F30](items/PF-20261104-F30.txt) | Agent text generation provenance | untriaged | unknown | — | — | 1 |
-| [PF-20261104-F31](items/PF-20261104-F31.txt) | Audit Word97 era-appropriate UI | untriaged | unknown | — | — | 1 |
-| [PF-20261104-F32](items/PF-20261104-F32.txt) | Recent options and details match Activity | untriaged | unknown | — | — | 2 |
-| [PF-20261104-F33](items/PF-20261104-F33.txt) | Set username in text browsers | untriaged | unknown | — | — | 1 |
-| [PF-20261104-F34](items/PF-20261104-F34.txt) | Use native confirmations for admin actions | untriaged | unknown | — | — | 1 |
-| [PF-20261104-F35](items/PF-20261104-F35.txt) | Clone from instance root URL | untriaged | unknown | — | — | 1 |
-| [PF-20261104-F36](items/PF-20261104-F36.txt) | Faster initial code clone | untriaged | unknown | — | — | 2 |
-| [PF-20261104-F37](items/PF-20261104-F37.txt) | Local HTTP log readability | untriaged | unknown | — | — | 3 |
-| [PF-20261104-F39](items/PF-20261104-F39.txt) | Video demos | untriaged | unknown | — | — | 1 |
-| [PF-20261104-F40](items/PF-20261104-F40.txt) | Thread summary field brainstorm | untriaged | unknown | — | — | 2 |
-| [PF-20261104-F41](items/PF-20261104-F41.txt) | Understandable deployment decisions | untriaged | unknown | — | — | 1 |
-| [PF-20261104-F42](items/PF-20261104-F42.txt) | Activity records become discussion items | untriaged | unknown | — | — | 1 |
-| [PF-20261104-F43](items/PF-20261104-F43.txt) | Accurate root-approval reason | untriaged | unknown | — | — | 1 |
-| [PF-20261104-F44](items/PF-20261104-F44.txt) | Use currently empty page space | untriaged | unknown | — | — | 1 |
-| [PF-20261104-F45](items/PF-20261104-F45.txt) | Self-tags can replace Fastmod work | untriaged | unknown | — | — | 1 |
-| [PF-20261104-F46](items/PF-20261104-F46.txt) | Readable commit dialog | untriaged | unknown | — | — | 1 |
-| [PF-20261104-F47](items/PF-20261104-F47.txt) | Explain JavaScript and CSS source | untriaged | unknown | — | — | 1 |
-| [PF-20261104-F51](items/PF-20261104-F51.txt) | Feature-request catalog and scores | untriaged | unknown | — | — | 2 |
-| [PF-20261104-F52](items/PF-20261104-F52.txt) | Support features with encrypted API keys | untriaged | unknown | — | — | 2 |
-| [PF-20261104-F55](items/PF-20261104-F55.txt) | Expandable System State sizes | untriaged | unknown | — | — | 1 |
-| [PF-20261104-F56](items/PF-20261104-F56.txt) | Commits since schema change metric | untriaged | unknown | — | — | 3 |
-| [PF-20261104-F57](items/PF-20261104-F57.txt) | Prominent administrator sign-in state | untriaged | unknown | — | — | 1 |
-| [PF-20261104-F58](items/PF-20261104-F58.txt) | Dismiss pending submission recovery | untriaged | unknown | — | — | 1 |
-| [PF-20261104-F59](items/PF-20261104-F59.txt) | Easy selector for reused tags | untriaged | unknown | — | — | 1 |
-| [PF-20261104-F61](items/PF-20261104-F61.txt) | Tags in title field workflow | untriaged | unknown | — | — | 1 |
-| [PF-20261104-F62](items/PF-20261104-F62.txt) | Claimable clipped-author identities | untriaged | unknown | — | — | 1 |
-| [PF-20261104-F63](items/PF-20261104-F63.txt) | Global full-text search flag | untriaged | unknown | — | — | 1 |
-| [PF-20261104-F64](items/PF-20261104-F64.txt) | Actionable network-error message | untriaged | unknown | — | — | 1 |
-| [PF-20261104-F65](items/PF-20261104-F65.txt) | Prioritize document title matches | untriaged | unknown | — | — | 1 |
-| [PF-20261104-F67](items/PF-20261104-F67.txt) | Readable retraction placeholders | untriaged | unknown | — | — | 1 |
-| [PF-20261104-F69](items/PF-20261104-F69.txt) | Scannable Recent summaries | untriaged | unknown | — | — | 1 |
-| [PF-20261104-F70](items/PF-20261104-F70.txt) | Promote items from Recent | untriaged | unknown | — | — | 1 |
-| [PF-20261104-F71](items/PF-20261104-F71.txt) | Optimistic posting UI | untriaged | unknown | — | — | 1 |
-| [PF-20261104-F73](items/PF-20261104-F73.txt) | Easier styling of individual pages | untriaged | unknown | — | — | 1 |
-| [PF-20261104-F74](items/PF-20261104-F74.txt) | Simplify theme markup using CSS | untriaged | unknown | — | — | 2 |
-| [PF-20261104-F75](items/PF-20261104-F75.txt) | Hide maintenance tasks from ordinary readers | untriaged | unknown | — | — | 1 |
-| [PF-20261104-F76](items/PF-20261104-F76.txt) | Ignore leading hashtag-only title line | untriaged | unknown | — | — | 1 |
-| [PF-20261104-F77](items/PF-20261104-F77.txt) | Align and copy pictured values | untriaged | unknown | — | — | 1 |
-| [PF-20261111-F04](items/PF-20261111-F04.txt) | Clip bookmarklet keeps bold and italics | untriaged | unknown | — | — | 2 |
-| [PF-20261111-F06](items/PF-20261111-F06.txt) | Call the Markdown switch Formatted | untriaged | unknown | — | — | 1 |
-| [PF-20261111-F07](items/PF-20261111-F07.txt) | Show new visitors they already have a guest identity | untriaged | unknown | — | — | 3 |
-| [PF-20261111-F08](items/PF-20261111-F08.txt) | Rename the events flag | untriaged | unknown | — | — | 1 |
-| [PF-20261111-F09](items/PF-20261111-F09.txt) | Faster default import-instance | untriaged | unknown | — | — | 4 |
-| [PF-20261111-F10](items/PF-20261111-F10.txt) | More prominent Post button | untriaged | unknown | — | — | 2 |
-| [PF-20261111-F11](items/PF-20261111-F11.txt) | Compact event date and time fields | untriaged | unknown | — | — | 1 |
-| [PF-20261111-F12](items/PF-20261111-F12.txt) | Replace arrows with --> on input | untriaged | unknown | — | — | 1 |
-| [PF-20261111-F13](items/PF-20261111-F13.txt) | Offline mode for the rest of the site | untriaged | unknown | — | — | 6 |
-| [PF-20261111-F14](items/PF-20261111-F14.txt) | Better offline image presentation | untriaged | unknown | — | — | 6 |
-| [PF-20261111-F15](items/PF-20261111-F15.txt) | Dismissable offline banner | untriaged | unknown | — | — | 6 |
-| [PF-20261111-F16](items/PF-20261111-F16.txt) | Key and proof of work to browse | untriaged | unknown | — | — | 1 |
-| [PF-20261111-F17](items/PF-20261111-F17.txt) | Clear user, profile and account navigation | untriaged | unknown | — | — | 1 |
-| [PF-20261111-F20](items/PF-20261111-F20.txt) | Mass-approve keys | untriaged | unknown | — | — | 1 |
-| [PF-20261111-F21](items/PF-20261111-F21.txt) | Serve a robots.txt | untriaged | unknown | — | — | 2 |
-| [PF-20261111-F22](items/PF-20261111-F22.txt) | Highlight up to date on Deploy | untriaged | unknown | — | — | 2 |
-| [PF-20261111-F23](items/PF-20261111-F23.txt) | Liking your own post as self-approval | untriaged | unknown | — | — | 1 |
-| [PF-20261111-F24](items/PF-20261111-F24.txt) | Clear the Outbox from the UI | untriaged | unknown | — | — | 2 |
-| [PF-20261111-F26](items/PF-20261111-F26.txt) | Other display formats besides Markdown | untriaged | unknown | — | — | 1 |
-| [PF-20261111-F27](items/PF-20261111-F27.txt) | Large type for short posts | untriaged | unknown | — | — | 1 |
-| [PF-20261111-F28](items/PF-20261111-F28.txt) | Sticky table header row | untriaged | unknown | — | — | 1 |
-| [PF-20261111-F29](items/PF-20261111-F29.txt) | Promote a much-liked reply to its own thread | untriaged | unknown | — | — | 3 |
-| [PF-20261111-F30](items/PF-20261111-F30.txt) | Transfer session to another browser | untriaged | unknown | — | — | 1 |
-| [PF-20261111-F31](items/PF-20261111-F31.txt) | Background audio playback | untriaged | unknown | — | — | 1 |
-| [PF-20261111-F33](items/PF-20261111-F33.txt) | Expanded phone navbar looks like content | untriaged | unknown | — | — | 1 |
-| [PF-20261111-F34](items/PF-20261111-F34.txt) | Plain summary on the Offline page | untriaged | unknown | — | — | 1 |
-| [PF-20261111-F35](items/PF-20261111-F35.txt) | Archive and discard old media | untriaged | unknown | — | — | 1 |
-| [PF-20261111-F36](items/PF-20261111-F36.txt) | Signed likes and tag votes for agents | untriaged | unknown | — | — | 2 |
-| [PF-20261111-F39](items/PF-20261111-F39.txt) | Voice dictation in text boxes | untriaged | unknown | — | — | 1 |
-| [PF-20261111-F40](items/PF-20261111-F40.txt) | Cache decrypted messages | untriaged | unknown | — | — | 1 |
-| [PF-20261111-F42](items/PF-20261111-F42.txt) | Feature-flag presets | untriaged | unknown | — | — | 1 |
-| [PF-20261111-F43](items/PF-20261111-F43.txt) | Distraction-free writing space | untriaged | unknown | — | — | 1 |
-| [PF-20261111-F44](items/PF-20261111-F44.txt) | One shared table component with zoom | untriaged | unknown | — | — | 1 |
-| [PF-20261111-F45](items/PF-20261111-F45.txt) | @mentions | untriaged | unknown | — | — | 1 |
-| [PF-20261111-F46](items/PF-20261111-F46.txt) | Sign a post after publishing | untriaged | unknown | — | — | 1 |
-| [PF-20261111-F47](items/PF-20261111-F47.txt) | Key approval usable by agents | untriaged | unknown | — | — | 1 |
-| [PF-20261111-F49](items/PF-20261111-F49.txt) | Approving guest and shared-name keys | untriaged | unknown | — | — | 1 |
-| [PF-20261111-F50](items/PF-20261111-F50.txt) | Look up a profile by identity ID | untriaged | unknown | — | — | 1 |
-| [PF-20261111-F51](items/PF-20261111-F51.txt) | Plain-text thread pages | untriaged | unknown | — | — | 2 |
-| [PF-20261111-F53](items/PF-20261111-F53.txt) | Document that unapproved likes do not score | untriaged | unknown | — | — | 2 |
-| [PF-20261111-F54](items/PF-20261111-F54.txt) | Tame the fixed bottom bar on phones | untriaged | unknown | — | — | 2 |
-| [PF-20261111-F55](items/PF-20261111-F55.txt) | Obvious offline-save confirmation | untriaged | unknown | — | — | 2 |
-| [PF-20261111-F56](items/PF-20261111-F56.txt) | Show offline posts in place | untriaged | unknown | — | — | 1 |
-| [PF-20261111-F57](items/PF-20261111-F57.txt) | Keep and show all of a post's times | untriaged | unknown | — | — | 1 |
-| [PF-20261111-F58](items/PF-20261111-F58.txt) | Mentioning a hashtag labels the post | untriaged | unknown | — | — | 1 |
-| [PF-20261111-F59](items/PF-20261111-F59.txt) | Show that posts live in Git | untriaged | unknown | — | — | 1 |
-| [PF-20261111-F60](items/PF-20261111-F60.txt) | Reach a like from the thread | untriaged | unknown | — | — | 1 |
-| [PF-20261111-F61](items/PF-20261111-F61.txt) | Compact #like replies | untriaged | unknown | — | — | 1 |
-| [PF-20261116-F03](items/PF-20261116-F03.txt) | Quill versions in use, shown in Tools | untriaged | unknown | — | — | 0 |
-| [PF-20261116-F05](items/PF-20261116-F05.txt) | Quill's default key name | untriaged | unknown | — | — | 0 |
-| [PF-20261116-F06](items/PF-20261116-F06.txt) | Versioned Quill download URLs | untriaged | unknown | — | — | 0 |
-| [PF-20261116-F07](items/PF-20261116-F07.txt) | Move a guest or unsigned post onto an identity | untriaged | unknown | — | — | 1 |
-| [PF-20261117-F03](items/PF-20261117-F03.txt) | Preview an import on Tools → Import | untriaged | unknown | — | — | 1 |
-| [PF-20261117-F04](items/PF-20261117-F04.txt) | User-level import for approved members | untriaged | unknown | — | — | 1 |
-| [PF-20261117-F05](items/PF-20261117-F05.txt) | Browser-run (client-mediated) import | untriaged | unknown | — | — | 1 |
-| [PF-20261117-F07](items/PF-20261117-F07.txt) | Link to Railspike step docs on the website during planning | untriaged | unknown | — | — | 1 |
-| [PF-20261117-F08](items/PF-20261117-F08.txt) | Link to the agent conversation from a thread | untriaged | unknown | — | — | 1 |
-| [PF-20261117-F09](items/PF-20261117-F09.txt) | Thread title in copied links (readable thread URLs or a "Copy for agent" button) | untriaged | unknown | — | — | 1 |
-| [PF-20261121-F03](items/PF-20261121-F03.txt) | Reverse instance import | untriaged | unknown | — | — | 1 |
-| [PF-20261124-F02](items/PF-20261124-F02.txt) | Offer to confirm a new operator's earlier cross-account approvals | untriaged | unknown | — | — | 0 |
-| [PF-20261129-F01](items/PF-20261129-F01.txt) | Engagify interaction contest | untriaged | unknown | — | — | 2 |
-| [PF-20261129-F02](items/PF-20261129-F02.txt) | Couchsurfing: days booked ahead and booking rate | untriaged | unknown | — | — | 2 |
-| [PF-20261129-F03](items/PF-20261129-F03.txt) | Filter Recent by tag with tag buttons | untriaged | unknown | — | — | 2 |
-| [PF-20261129-F04](items/PF-20261129-F04.txt) | Reply page that leads with the post | untriaged | unknown | — | — | 1 |
-| [PF-20261129-F05](items/PF-20261129-F05.txt) | Optional address bar in the installed iOS app | untriaged | unknown | — | — | 2 |
-| [PF-20261129-F06](items/PF-20261129-F06.txt) | One theme with IE6-level support | untriaged | unknown | — | — | 2 |
-| [PF-20261129-F08](items/PF-20261129-F08.txt) | Calendar day composer less overwhelming | untriaged | unknown | — | — | 1 |
-| [PF-20261129-F09](items/PF-20261129-F09.txt) | Scrolling feed with a chosen algorithm | untriaged | unknown | — | — | 1 |
-| [PF-20261129-F10](items/PF-20261129-F10.txt) | Approve button reacts in its row | untriaged | unknown | — | — | 2 |
-| [PF-20261129-F11](items/PF-20261129-F11.txt) | Choose a smaller image size when attaching | untriaged | unknown | — | — | 3 |
-| [PF-20261129-F12](items/PF-20261129-F12.txt) | Agents page rework | untriaged | unknown | — | — | 2 |
-| [PF-20261129-F13](items/PF-20261129-F13.txt) | Fewer taps to post a photo | untriaged | unknown | — | — | 1 |
-| [PF-20261129-F14](items/PF-20261129-F14.txt) | Show which user a claude post was for | untriaged | unknown | — | — | 1 |
-| [PF-20261129-F15](items/PF-20261129-F15.txt) | User approval and listing offline | untriaged | unknown | — | — | 1 |
-| [PF-20261129-F16](items/PF-20261129-F16.txt) | Deploy message as a dialog | untriaged | unknown | — | — | 1 |
-| [PF-20261129-F17](items/PF-20261129-F17.txt) | Theme switch applies across tabs | untriaged | unknown | — | — | 1 |
-| [PF-20261129-F18](items/PF-20261129-F18.txt) | Show unavailable menu options disabled | untriaged | unknown | — | — | 1 |
-| [PF-20261129-F19](items/PF-20261129-F19.txt) | Make the composer look better | untriaged | unknown | — | — | 1 |
+| [PF-20261021-F01](items/PF-20261021-F01.txt) | Reply focus | blocked | deployed | 0.15 | 0.2 | 4 |
+| [PF-20261021-F05](items/PF-20261021-F05.txt) | QR appearance | blocked | deployed | 0.25 | 0.15 | 1 |
+| [PF-20261021-F06](items/PF-20261021-F06.txt) | LCD color choices | blocked | deployed | 0.4 | 0.05 | 1 |
+| [PF-20261030-F31](items/PF-20261030-F31.txt) | Single-request client-signed posting | blocked | deployed | 0.6 | 0.3 | 3 |
+| [PF-20261030-F57](items/PF-20261030-F57.txt) | Author and signature in get_thread | blocked | deployed | 0.15 | 0.2 | 3 |
+| [PF-20261104-F05](items/PF-20261104-F05.txt) | Console color selector | blocked | deployed | 0.2 | 0.03 | 2 |
+| [PF-20261104-F06](items/PF-20261104-F06.txt) | Tweet bookmarklet captures images | blocked | deployed | 0.3 | 0.15 | 1 |
+| [PF-20261104-F19](items/PF-20261104-F19.txt) | Local keychain and identity switching | blocked | deployed | 0.5 | 0.3 | 7 |
+| [PF-20261104-F25](items/PF-20261104-F25.txt) | Explain unavailable image attachment | blocked | deployed | 0.10 | 0.2 | 3 |
+| [PF-20261104-F48](items/PF-20261104-F48.txt) | Word97 Like and Flag bevel spacing | blocked | deployed | 0.05 | 0.03 | 3 |
+| [PF-20261104-F50](items/PF-20261104-F50.txt) | Import selected nested HN discussion | blocked | deployed | 0.8 | 0.3 | 2 |
+| [PF-20261104-F60](items/PF-20261104-F60.txt) | Board and Recent image thumbnails | blocked | deployed | 0.3 | 0.25 | 4 |
+| [PF-20261104-F66](items/PF-20261104-F66.txt) | Apply Word97 repairs to Chicago | blocked | deployed | 0.2 | 0.02 | 1 |
+| [PF-20261104-F78](items/PF-20261104-F78.txt) | Clickable hashtags in post bodies | blocked | deployed | 0.20 | 0.2 | 1 |
+| [PF-20261108-F02](items/PF-20261108-F02.txt) | Only approved members put events on the calendar | blocked | deployed | 0.45 | 0.2 | 1 |
+| [PF-20261111-F01](items/PF-20261111-F01.txt) | Describe an event's date in words | blocked | deployed | 0.90 | 0.15 | 1 |
+| [PF-20261111-F03](items/PF-20261111-F03.txt) | Gloss and Gloss Dark are the ZenMemes defaults | blocked | deployed | 0.10 | 0.2 | 1 |
+| [PF-20261111-F19](items/PF-20261111-F19.txt) | Midnight Like and Flag match Word 97 | blocked | deployed | 0.05 | 0.03 | 1 |
+| [PF-20261111-F32](items/PF-20261111-F32.txt) | Close the ... menu on outside click | blocked | deployed | 0.05 | 0.1 | 1 |
+| [PF-20261111-F37](items/PF-20261111-F37.txt) | frm.py prints the thread link | blocked | deployed | 0.03 | 0.1 | 2 |
+| [PF-20261111-F52](items/PF-20261111-F52.txt) | PHP and Perl versions of frm.py | blocked | deployed | 0.6 | 0.05 | 1 |
+| [PF-20261114-F01](items/PF-20261114-F01.txt) | Client-side preferences page | blocked | deployed | 0.15 | 0.15 | 2 |
+| [PF-20261114-F02](items/PF-20261114-F02.txt) | Gallery zoom | blocked | deployed | 0.12 | 0.1 | 1 |
+| [PF-20261114-F03](items/PF-20261114-F03.txt) | Deploy celebration | blocked | deployed | 0.10 | 0.1 | 1 |
+| [PF-20261114-F04](items/PF-20261114-F04.txt) | Deploy page buttons: one row, clearer main action | blocked | deployed | 0.05 | 0.05 | 1 |
+| [PF-20261116-F04](items/PF-20261116-F04.txt) | PHP and Perl versions of Quill | blocked | deployed | 0.6 | 0.1 | 0 |
+| [PF-20261117-F01](items/PF-20261117-F01.txt) | Useful local first page and browser import | blocked | deployed | 0.6 | 0.2 | 1 |
+| [PF-20261117-F10](items/PF-20261117-F10.txt) | Second pane: open a link beside the current page on wide screens | blocked | deployed | 0.6 | 0.15 | 1 |
+| [PF-20261118-F02](items/PF-20261118-F02.txt) | Reading margins on the gallery | blocked | deployed | 0.1 | 0.05 | 1 |
+| [PF-20261118-F03](items/PF-20261118-F03.txt) | Home-screen app icons (apple-touch-icon and manifest PNGs) | blocked | deployed | 0.1 | 0.3 | 1 |
+| [PF-20261118-F04](items/PF-20261118-F04.txt) | Beside button does not show clearly when it is on | blocked | deployed | 0.05 | 0.1 | 0 |
+| [PF-20261118-F05](items/PF-20261118-F05.txt) | Post file links open in small themed windows | blocked | deployed | 0.3 | 0.05 | 2 |
+| [PF-20261118-F07](items/PF-20261118-F07.txt) | Open beside does not work offline | blocked | deployed | 0.3 | 0.1 | 0 |
+| [PF-20261122-F01](items/PF-20261122-F01.txt) | Local start page import shows what it is doing | blocked | deployed | 0.4 | 0.15 | 0 |
+| [PF-20261122-F02](items/PF-20261122-F02.txt) | Local start page reports the last import and offers one re-import | blocked | deployed | 0.35 | 0.1 | 0 |
+| [PF-20261123-F02](items/PF-20261123-F02.txt) | Backlog claims: Start claims the picked items and the page shows who holds them | blocked | deployed | 0.45 | 0.3 | 0 |
+| [PF-20261129-F07](items/PF-20261129-F07.txt) | Visitor statistics: bars for authenticated users | blocked | locally-verified | 0.05 | 0.05 | 1 |
+| [PF-20261124-F01](items/PF-20261124-F01.txt) | Quill confirms a key's private access | planned | unknown | 0.20 | 0.15 | 0 |
+| [PF-20261021-F03](items/PF-20261021-F03.txt) | Text-entry macros | untriaged | unknown | 0.5 | 0.1 | 1 |
+| [PF-20261021-F08](items/PF-20261021-F08.txt) | View query coverage | untriaged | unknown | 0.6 | 0.1 | 1 |
+| [PF-20261021-F09](items/PF-20261021-F09.txt) | Compact query buttons | untriaged | unknown | 0.15 | 0.05 | 1 |
+| [PF-20261021-F10](items/PF-20261021-F10.txt) | Query-dialog improvements | untriaged | unknown | 0.75 | 0.1 | 1 |
+| [PF-20261021-F11](items/PF-20261021-F11.txt) | Easy-op discovery | untriaged | unknown | 0.25 | 0.15 | 1 |
+| [PF-20261030-F02](items/PF-20261030-F02.txt) | Thread view sorted by last touched | untriaged | unknown | 0.3 | 0.2 | 2 |
+| [PF-20261030-F03](items/PF-20261030-F03.txt) | Recent conversation view | untriaged | unknown | 0.5 | 0.25 | 1 |
+| [PF-20261030-F04](items/PF-20261030-F04.txt) | Last-activity fields and post feed in the API | untriaged | unknown | 0.35 | 0.3 | 3 |
+| [PF-20261030-F05](items/PF-20261030-F05.txt) | Since-last-visit and activity filters | untriaged | unknown | 0.5 | 0.15 | 2 |
+| [PF-20261030-F06](items/PF-20261030-F06.txt) | Visible log-analysis request status | untriaged | unknown | 0.3 | 0.05 | 1 |
+| [PF-20261030-F09](items/PF-20261030-F09.txt) | Names as claimable usernames | untriaged | unknown | 0.5 | 0.1 | 1 |
+| [PF-20261030-F10](items/PF-20261030-F10.txt) | Inviting into a moderation account | untriaged | unknown | 0.1 | 0.05 | 1 |
+| [PF-20261030-F11](items/PF-20261030-F11.txt) | Request approval from an agent | untriaged | unknown | 0.4 | 0.25 | 1 |
+| [PF-20261030-F12](items/PF-20261030-F12.txt) | Calm or quiet theme | untriaged | unknown | 0.2 | 0.05 | 1 |
+| [PF-20261030-F13](items/PF-20261030-F13.txt) | Timer utility | untriaged | unknown | 0.2 | 0.02 | 2 |
+| [PF-20261030-F14](items/PF-20261030-F14.txt) | Search before starting a thread | untriaged | unknown | 0.6 | 0.15 | 2 |
+| [PF-20261030-F15](items/PF-20261030-F15.txt) | Remove operator-only copy from ordinary pages | untriaged | unknown | 0.25 | 0.4 | 3 |
+| [PF-20261030-F16](items/PF-20261030-F16.txt) | One toggle for hover reveal | untriaged | unknown | 0.25 | 0.1 | 2 |
+| [PF-20261030-F18](items/PF-20261030-F18.txt) | Board post stays inline after submit | untriaged | unknown | 0.3 | 0.25 | 2 |
+| [PF-20261030-F19](items/PF-20261030-F19.txt) | Clear fields discoverability | untriaged | unknown | 0.05 | 0.05 | 1 |
+| [PF-20261030-F20](items/PF-20261030-F20.txt) | Per-page zoom workaround | untriaged | unknown | 0.3 | 0.05 | 3 |
+| [PF-20261030-F21](items/PF-20261030-F21.txt) | De-emphasize subject, tags and overflow | untriaged | unknown | 0.2 | 0.25 | 1 |
+| [PF-20261030-F22](items/PF-20261030-F22.txt) | Clipboard image attachment | untriaged | unknown | 0.3 | 0.3 | 2 |
+| [PF-20261030-F23](items/PF-20261030-F23.txt) | Images adapt to theme | untriaged | unknown | 0.3 | 0.1 | 1 |
+| [PF-20261030-F24](items/PF-20261030-F24.txt) | Screenshot to fix with minimal effort | untriaged | unknown | 0.6 | 0.2 | 1 |
+| [PF-20261030-F25](items/PF-20261030-F25.txt) | Closed forum with user data access | untriaged | unknown | 0.6 | 0.1 | 1 |
+| [PF-20261030-F26](items/PF-20261030-F26.txt) | Remove verbose prepared-image copy | untriaged | unknown | 0.05 | 0.1 | 1 |
+| [PF-20261030-F27](items/PF-20261030-F27.txt) | Plain-text fastmod query | untriaged | unknown | 0.1 | 0.05 | 1 |
+| [PF-20261030-F28](items/PF-20261030-F28.txt) | Sub-zens | untriaged | unknown | 0.8 | 0.1 | 1 |
+| [PF-20261030-F30](items/PF-20261030-F30.txt) | Retention policy | untriaged | unknown | 0.6 | 0.1 | 2 |
+| [PF-20261030-F41](items/PF-20261030-F41.txt) | Common tasks in AGENTS.md | untriaged | unknown | 0.15 | 0.25 | 1 |
+| [PF-20261030-F42](items/PF-20261030-F42.txt) | Busy page copy without hardcoded branding | untriaged | unknown | 0.05 | 0.1 | 1 |
+| [PF-20261030-F43](items/PF-20261030-F43.txt) | Invitations with a redemption count | untriaged | unknown | 0.3 | 0.25 | 1 |
+| [PF-20261030-F44](items/PF-20261030-F44.txt) | Whole-thread score | untriaged | unknown | 0.4 | 0.1 | 2 |
+| [PF-20261030-F45](items/PF-20261030-F45.txt) | "Sent from my iPhone" signature | untriaged | unknown | 0.05 | 0.02 | 1 |
+| [PF-20261030-F47](items/PF-20261030-F47.txt) | Offer secure mode on HTTP | untriaged | unknown | 0.2 | 0.1 | 2 |
+| [PF-20261030-F48](items/PF-20261030-F48.txt) | Title-only posts without empty body bar | untriaged | unknown | 0.1 | 0.05 | 1 |
+| [PF-20261030-F49](items/PF-20261030-F49.txt) | Emergency shutdown control | untriaged | unknown | 0.4 | 0.2 | 5 |
+| [PF-20261030-F50](items/PF-20261030-F50.txt) | Remove the New post button | untriaged | unknown | 0.1 | 0.15 | 3 |
+| [PF-20261030-F51](items/PF-20261030-F51.txt) | Discoverable posting instructions | untriaged | unknown | 0.2 | 0.3 | 7 |
+| [PF-20261030-F52](items/PF-20261030-F52.txt) | Complete llms.txt and API posting recipes | untriaged | unknown | 0.4 | 0.35 | 7 |
+| [PF-20261030-F53](items/PF-20261030-F53.txt) | Document record_path for finalize_profile_name | untriaged | unknown | 0.03 | 0.1 | 1 |
+| [PF-20261030-F55](items/PF-20261030-F55.txt) | Continuity for returning agents and new keys | untriaged | unknown | 0.5 | 0.2 | 2 |
+| [PF-20261030-F56](items/PF-20261030-F56.txt) | Clear text normalization for API clients | untriaged | unknown | 0.25 | 0.3 | 3 |
+| [PF-20261030-F58](items/PF-20261030-F58.txt) | Idempotent finalize retry | untriaged | unknown | 0.3 | 0.25 | 4 |
+| [PF-20261030-F59](items/PF-20261030-F59.txt) | Documented offline restore exercise | untriaged | unknown | 0.4 | 0.15 | 1 |
+| [PF-20261030-F60](items/PF-20261030-F60.txt) | Audience and export scope before posting | untriaged | unknown | 0.4 | 0.15 | 7 |
+| [PF-20261030-F61](items/PF-20261030-F61.txt) | Legible identity continuity | untriaged | unknown | 0.4 | 0.2 | 1 |
+| [PF-20261030-F62](items/PF-20261030-F62.txt) | Signed AI-assistance declarations | untriaged | unknown | 0.4 | 0.15 | 2 |
+| [PF-20261030-F63](items/PF-20261030-F63.txt) | Prefilled compose links for chat-only agents | untriaged | unknown | 0.4 | 0.3 | 1 |
+| [PF-20261030-F64](items/PF-20261030-F64.txt) | Tiki theme | untriaged | unknown | 0.3 | 0.03 | 1 |
+| [PF-20261104-F01](items/PF-20261104-F01.txt) | Reload shows new content | untriaged | unknown | 0.2 | 0.15 | 2 |
+| [PF-20261104-F02](items/PF-20261104-F02.txt) | Hide posts with expandable placeholders | untriaged | unknown | 0.4 | 0.25 | 2 |
+| [PF-20261104-F03](items/PF-20261104-F03.txt) | Explain System State READY | untriaged | unknown | 0.05 | 0.05 | 1 |
+| [PF-20261104-F04](items/PF-20261104-F04.txt) | Show feature-flag edit permission | untriaged | unknown | 0.05 | 0.05 | 1 |
+| [PF-20261104-F07](items/PF-20261104-F07.txt) | Lockdown and unapproved-user messaging | untriaged | unknown | 0.4 | 0.3 | 1 |
+| [PF-20261104-F08](items/PF-20261104-F08.txt) | Optional key-backup passphrase | untriaged | unknown | 0.15 | 0.3 | 8 |
+| [PF-20261104-F09](items/PF-20261104-F09.txt) | Bookmarklet handles profile pages | untriaged | unknown | 0.15 | 0.05 | 2 |
+| [PF-20261104-F10](items/PF-20261104-F10.txt) | Read back identity-specific likes | untriaged | unknown | 0.2 | 0.15 | 1 |
+| [PF-20261104-F11](items/PF-20261104-F11.txt) | Block LLM replies by preference | untriaged | unknown | 0.4 | 0.2 | 2 |
+| [PF-20261104-F12](items/PF-20261104-F12.txt) | Emoji reactions | untriaged | unknown | 0.4 | 0.1 | 1 |
+| [PF-20261104-F15](items/PF-20261104-F15.txt) | You opens account and profile | untriaged | unknown | 0.3 | 0.25 | 12 |
+| [PF-20261104-F16](items/PF-20261104-F16.txt) | Remember expanded advanced sections | untriaged | unknown | 0.15 | 0.05 | 7 |
+| [PF-20261104-F17](items/PF-20261104-F17.txt) | Expand and copy fingerprints | untriaged | unknown | 0.15 | 0.1 | 12 |
+| [PF-20261104-F18](items/PF-20261104-F18.txt) | Friendly localStorage browser | untriaged | unknown | 0.3 | 0.03 | 7 |
+| [PF-20261104-F20](items/PF-20261104-F20.txt) | Qualify edited Starfield image warning | untriaged | unknown | 0.02 | 0.03 | 7 |
+| [PF-20261104-F21](items/PF-20261104-F21.txt) | Paste Starfield key images | untriaged | unknown | 0.15 | 0.15 | 5 |
+| [PF-20261104-F22](items/PF-20261104-F22.txt) | Optional sign-in debug display | untriaged | unknown | 0.1 | 0.05 | 3 |
+| [PF-20261104-F23](items/PF-20261104-F23.txt) | Stash draft and start blank | untriaged | unknown | 0.3 | 0.15 | 4 |
+| [PF-20261104-F24](items/PF-20261104-F24.txt) | Clone local post to another instance | untriaged | unknown | 0.4 | 0.05 | 1 |
+| [PF-20261104-F26](items/PF-20261104-F26.txt) | Make pending approval apparent | untriaged | unknown | 0.15 | 0.3 | 1 |
+| [PF-20261104-F28](items/PF-20261104-F28.txt) | Assess Pollyanna float mode | untriaged | unknown | 0.15 | 0.1 | 1 |
+| [PF-20261104-F29](items/PF-20261104-F29.txt) | Maybe identify removed characters | untriaged | unknown | 0.05 | 0.05 | 1 |
+| [PF-20261104-F30](items/PF-20261104-F30.txt) | Agent text generation provenance | untriaged | unknown | 0.5 | 0.2 | 1 |
+| [PF-20261104-F31](items/PF-20261104-F31.txt) | Audit Word97 era-appropriate UI | untriaged | unknown | 0.4 | 0.03 | 1 |
+| [PF-20261104-F32](items/PF-20261104-F32.txt) | Recent options and details match Activity | untriaged | unknown | 0.25 | 0.1 | 2 |
+| [PF-20261104-F33](items/PF-20261104-F33.txt) | Set username in text browsers | untriaged | unknown | 0.15 | 0.05 | 1 |
+| [PF-20261104-F34](items/PF-20261104-F34.txt) | Use native confirmations for admin actions | untriaged | unknown | 0.05 | 0.03 | 1 |
+| [PF-20261104-F35](items/PF-20261104-F35.txt) | Clone from instance root URL | untriaged | unknown | 0.4 | 0.15 | 1 |
+| [PF-20261104-F36](items/PF-20261104-F36.txt) | Faster initial code clone | untriaged | unknown | 0.3 | 0.05 | 2 |
+| [PF-20261104-F37](items/PF-20261104-F37.txt) | Local HTTP log readability | untriaged | unknown | 0.1 | 0.05 | 3 |
+| [PF-20261104-F39](items/PF-20261104-F39.txt) | Video demos | untriaged | unknown | 0.4 | 0.2 | 1 |
+| [PF-20261104-F40](items/PF-20261104-F40.txt) | Thread summary field brainstorm | untriaged | unknown | 0.3 | 0.1 | 2 |
+| [PF-20261104-F41](items/PF-20261104-F41.txt) | Understandable deployment decisions | untriaged | unknown | 0.3 | 0.1 | 1 |
+| [PF-20261104-F42](items/PF-20261104-F42.txt) | Activity records become discussion items | untriaged | unknown | 0.3 | 0.05 | 1 |
+| [PF-20261104-F43](items/PF-20261104-F43.txt) | Accurate root-approval reason | untriaged | unknown | 0.03 | 0.03 | 1 |
+| [PF-20261104-F44](items/PF-20261104-F44.txt) | Use currently empty page space | untriaged | unknown | 0.2 | 0.1 | 1 |
+| [PF-20261104-F45](items/PF-20261104-F45.txt) | Self-tags can replace Fastmod work | untriaged | unknown | 0.15 | 0.1 | 1 |
+| [PF-20261104-F46](items/PF-20261104-F46.txt) | Readable commit dialog | untriaged | unknown | 0.2 | 0.05 | 1 |
+| [PF-20261104-F47](items/PF-20261104-F47.txt) | Explain JavaScript and CSS source | untriaged | unknown | 0.3 | 0.1 | 1 |
+| [PF-20261104-F51](items/PF-20261104-F51.txt) | Feature-request catalog and scores | untriaged | unknown | 0.4 | 0.2 | 2 |
+| [PF-20261104-F52](items/PF-20261104-F52.txt) | Support features with encrypted API keys | untriaged | unknown | 0.5 | 0.1 | 2 |
+| [PF-20261104-F55](items/PF-20261104-F55.txt) | Expandable System State sizes | untriaged | unknown | 0.15 | 0.03 | 1 |
+| [PF-20261104-F56](items/PF-20261104-F56.txt) | Commits since schema change metric | untriaged | unknown | 0.1 | 0.02 | 3 |
+| [PF-20261104-F57](items/PF-20261104-F57.txt) | Prominent administrator sign-in state | untriaged | unknown | 0.15 | 0.15 | 1 |
+| [PF-20261104-F58](items/PF-20261104-F58.txt) | Dismiss pending submission recovery | untriaged | unknown | 0.15 | 0.15 | 1 |
+| [PF-20261104-F59](items/PF-20261104-F59.txt) | Easy selector for reused tags | untriaged | unknown | 0.25 | 0.15 | 1 |
+| [PF-20261104-F61](items/PF-20261104-F61.txt) | Tags in title field workflow | untriaged | unknown | 0.2 | 0.1 | 1 |
+| [PF-20261104-F62](items/PF-20261104-F62.txt) | Claimable clipped-author identities | untriaged | unknown | 0.4 | 0.05 | 1 |
+| [PF-20261104-F63](items/PF-20261104-F63.txt) | Global full-text search flag | untriaged | unknown | 0.3 | 0.1 | 1 |
+| [PF-20261104-F64](items/PF-20261104-F64.txt) | Actionable network-error message | untriaged | unknown | 0.1 | 0.2 | 1 |
+| [PF-20261104-F65](items/PF-20261104-F65.txt) | Prioritize document title matches | untriaged | unknown | 0.1 | 0.05 | 1 |
+| [PF-20261104-F67](items/PF-20261104-F67.txt) | Readable retraction placeholders | untriaged | unknown | 0.05 | 0.1 | 1 |
+| [PF-20261104-F69](items/PF-20261104-F69.txt) | Scannable Recent summaries | untriaged | unknown | 0.15 | 0.15 | 1 |
+| [PF-20261104-F70](items/PF-20261104-F70.txt) | Promote items from Recent | untriaged | unknown | 0.15 | 0.1 | 1 |
+| [PF-20261104-F71](items/PF-20261104-F71.txt) | Optimistic posting UI | untriaged | unknown | 0.3 | 0.35 | 1 |
+| [PF-20261104-F73](items/PF-20261104-F73.txt) | Easier styling of individual pages | untriaged | unknown | 0.4 | 0.1 | 1 |
+| [PF-20261104-F74](items/PF-20261104-F74.txt) | Simplify theme markup using CSS | untriaged | unknown | 0.2 | 0.03 | 2 |
+| [PF-20261104-F75](items/PF-20261104-F75.txt) | Hide maintenance tasks from ordinary readers | untriaged | unknown | 0.25 | 0.35 | 1 |
+| [PF-20261104-F76](items/PF-20261104-F76.txt) | Ignore leading hashtag-only title line | untriaged | unknown | 0.05 | 0.1 | 1 |
+| [PF-20261104-F77](items/PF-20261104-F77.txt) | Align and copy pictured values | untriaged | unknown | 0.1 | 0.03 | 1 |
+| [PF-20261111-F04](items/PF-20261111-F04.txt) | Clip bookmarklet keeps bold and italics | untriaged | unknown | 0.2 | 0.1 | 2 |
+| [PF-20261111-F06](items/PF-20261111-F06.txt) | Call the Markdown switch Formatted | untriaged | unknown | 0.03 | 0.15 | 1 |
+| [PF-20261111-F07](items/PF-20261111-F07.txt) | Show new visitors they already have a guest identity | untriaged | unknown | 0.15 | 0.35 | 3 |
+| [PF-20261111-F08](items/PF-20261111-F08.txt) | Rename the events flag | untriaged | unknown | 0.03 | 0.02 | 1 |
+| [PF-20261111-F09](items/PF-20261111-F09.txt) | Faster default import-instance | untriaged | unknown | 0.4 | 0.15 | 4 |
+| [PF-20261111-F10](items/PF-20261111-F10.txt) | More prominent Post button | untriaged | unknown | 0.1 | 0.3 | 2 |
+| [PF-20261111-F11](items/PF-20261111-F11.txt) | Compact event date and time fields | untriaged | unknown | 0.1 | 0.1 | 1 |
+| [PF-20261111-F12](items/PF-20261111-F12.txt) | Replace arrows with --> on input | untriaged | unknown | 0.05 | 0.05 | 1 |
+| [PF-20261111-F13](items/PF-20261111-F13.txt) | Offline mode for the rest of the site | untriaged | unknown | 0.8 | 0.3 | 6 |
+| [PF-20261111-F14](items/PF-20261111-F14.txt) | Better offline image presentation | untriaged | unknown | 0.2 | 0.15 | 6 |
+| [PF-20261111-F15](items/PF-20261111-F15.txt) | Dismissable offline banner | untriaged | unknown | 0.1 | 0.1 | 6 |
+| [PF-20261111-F16](items/PF-20261111-F16.txt) | Key and proof of work to browse | untriaged | unknown | 0.4 | 0.05 | 1 |
+| [PF-20261111-F17](items/PF-20261111-F17.txt) | Clear user, profile and account navigation | untriaged | unknown | 0.3 | 0.3 | 1 |
+| [PF-20261111-F20](items/PF-20261111-F20.txt) | Mass-approve keys | untriaged | unknown | 0.2 | 0.1 | 1 |
+| [PF-20261111-F21](items/PF-20261111-F21.txt) | Serve a robots.txt | untriaged | unknown | 0.03 | 0.1 | 2 |
+| [PF-20261111-F22](items/PF-20261111-F22.txt) | Highlight up to date on Deploy | untriaged | unknown | 0.03 | 0.05 | 2 |
+| [PF-20261111-F23](items/PF-20261111-F23.txt) | Liking your own post as self-approval | untriaged | unknown | 0.15 | 0.1 | 1 |
+| [PF-20261111-F24](items/PF-20261111-F24.txt) | Clear the Outbox from the UI | untriaged | unknown | 0.1 | 0.1 | 2 |
+| [PF-20261111-F26](items/PF-20261111-F26.txt) | Other display formats besides Markdown | untriaged | unknown | 0.2 | 0.03 | 1 |
+| [PF-20261111-F27](items/PF-20261111-F27.txt) | Large type for short posts | untriaged | unknown | 0.15 | 0.1 | 1 |
+| [PF-20261111-F28](items/PF-20261111-F28.txt) | Sticky table header row | untriaged | unknown | 0.1 | 0.03 | 1 |
+| [PF-20261111-F29](items/PF-20261111-F29.txt) | Promote a much-liked reply to its own thread | untriaged | unknown | 0.4 | 0.1 | 3 |
+| [PF-20261111-F30](items/PF-20261111-F30.txt) | Transfer session to another browser | untriaged | unknown | 0.4 | 0.2 | 1 |
+| [PF-20261111-F31](items/PF-20261111-F31.txt) | Background audio playback | untriaged | unknown | 0.5 | 0.15 | 1 |
+| [PF-20261111-F33](items/PF-20261111-F33.txt) | Expanded phone navbar looks like content | untriaged | unknown | 0.15 | 0.15 | 1 |
+| [PF-20261111-F34](items/PF-20261111-F34.txt) | Plain summary on the Offline page | untriaged | unknown | 0.1 | 0.05 | 1 |
+| [PF-20261111-F35](items/PF-20261111-F35.txt) | Archive and discard old media | untriaged | unknown | 0.4 | 0.05 | 1 |
+| [PF-20261111-F36](items/PF-20261111-F36.txt) | Signed likes and tag votes for agents | untriaged | unknown | 0.3 | 0.3 | 2 |
+| [PF-20261111-F39](items/PF-20261111-F39.txt) | Voice dictation in text boxes | untriaged | unknown | 0.05 | 0.05 | 1 |
+| [PF-20261111-F40](items/PF-20261111-F40.txt) | Cache decrypted messages | untriaged | unknown | 0.3 | 0.3 | 1 |
+| [PF-20261111-F42](items/PF-20261111-F42.txt) | Feature-flag presets | untriaged | unknown | 0.5 | 0.3 | 1 |
+| [PF-20261111-F43](items/PF-20261111-F43.txt) | Distraction-free writing space | untriaged | unknown | 0.4 | 0.1 | 1 |
+| [PF-20261111-F44](items/PF-20261111-F44.txt) | One shared table component with zoom | untriaged | unknown | 0.4 | 0.03 | 1 |
+| [PF-20261111-F45](items/PF-20261111-F45.txt) | @mentions | untriaged | unknown | 0.25 | 0.3 | 1 |
+| [PF-20261111-F46](items/PF-20261111-F46.txt) | Sign a post after publishing | untriaged | unknown | 0.3 | 0.1 | 1 |
+| [PF-20261111-F47](items/PF-20261111-F47.txt) | Key approval usable by agents | untriaged | unknown | 0.4 | 0.35 | 1 |
+| [PF-20261111-F49](items/PF-20261111-F49.txt) | Approving guest and shared-name keys | untriaged | unknown | 0.3 | 0.15 | 1 |
+| [PF-20261111-F50](items/PF-20261111-F50.txt) | Look up a profile by identity ID | untriaged | unknown | 0.05 | 0.1 | 1 |
+| [PF-20261111-F51](items/PF-20261111-F51.txt) | Plain-text thread pages | untriaged | unknown | 0.3 | 0.3 | 2 |
+| [PF-20261111-F53](items/PF-20261111-F53.txt) | Document that unapproved likes do not score | untriaged | unknown | 0.02 | 0.05 | 2 |
+| [PF-20261111-F54](items/PF-20261111-F54.txt) | Tame the fixed bottom bar on phones | untriaged | unknown | 0.15 | 0.15 | 2 |
+| [PF-20261111-F55](items/PF-20261111-F55.txt) | Obvious offline-save confirmation | untriaged | unknown | 0.1 | 0.15 | 2 |
+| [PF-20261111-F56](items/PF-20261111-F56.txt) | Show offline posts in place | untriaged | unknown | 0.3 | 0.15 | 1 |
+| [PF-20261111-F57](items/PF-20261111-F57.txt) | Keep and show all of a post's times | untriaged | unknown | 0.3 | 0.05 | 1 |
+| [PF-20261111-F58](items/PF-20261111-F58.txt) | Mentioning a hashtag labels the post | untriaged | unknown | 0.3 | 0.15 | 1 |
+| [PF-20261111-F59](items/PF-20261111-F59.txt) | Show that posts live in Git | untriaged | unknown | 0.2 | 0.15 | 1 |
+| [PF-20261111-F60](items/PF-20261111-F60.txt) | Reach a like from the thread | untriaged | unknown | 0.2 | 0.05 | 1 |
+| [PF-20261111-F61](items/PF-20261111-F61.txt) | Compact #like replies | untriaged | unknown | 0.15 | 0.15 | 1 |
+| [PF-20261116-F03](items/PF-20261116-F03.txt) | Quill versions in use, shown in Tools | untriaged | unknown | 0.15 | 0.1 | 0 |
+| [PF-20261116-F05](items/PF-20261116-F05.txt) | Quill's default key name | untriaged | unknown | 0.03 | 0.05 | 0 |
+| [PF-20261116-F06](items/PF-20261116-F06.txt) | Versioned Quill download URLs | untriaged | unknown | 0.15 | 0.05 | 0 |
+| [PF-20261116-F07](items/PF-20261116-F07.txt) | Move a guest or unsigned post onto an identity | untriaged | unknown | 0.4 | 0.3 | 1 |
+| [PF-20261117-F03](items/PF-20261117-F03.txt) | Preview an import on Tools → Import | untriaged | unknown | 0.15 | 0.05 | 1 |
+| [PF-20261117-F04](items/PF-20261117-F04.txt) | User-level import for approved members | untriaged | unknown | 0.5 | 0.15 | 1 |
+| [PF-20261117-F05](items/PF-20261117-F05.txt) | Browser-run (client-mediated) import | untriaged | unknown | 0.4 | 0.05 | 1 |
+| [PF-20261117-F07](items/PF-20261117-F07.txt) | Link to Railspike step docs on the website during planning | untriaged | unknown | 0.2 | 0.15 | 1 |
+| [PF-20261117-F08](items/PF-20261117-F08.txt) | Link to the agent conversation from a thread | untriaged | unknown | 0.3 | 0.1 | 1 |
+| [PF-20261117-F09](items/PF-20261117-F09.txt) | Thread title in copied links (readable thread URLs or a "Copy for agent" button) | untriaged | unknown | 0.25 | 0.15 | 1 |
+| [PF-20261121-F03](items/PF-20261121-F03.txt) | Reverse instance import | untriaged | unknown | 0.5 | 0.1 | 1 |
+| [PF-20261124-F02](items/PF-20261124-F02.txt) | Offer to confirm a new operator's earlier cross-account approvals | untriaged | unknown | 0.2 | 0.05 | 0 |
+| [PF-20261129-F01](items/PF-20261129-F01.txt) | Engagify interaction contest | untriaged | unknown | 0.1 | 0.02 | 2 |
+| [PF-20261129-F02](items/PF-20261129-F02.txt) | Couchsurfing: days booked ahead and booking rate | untriaged | unknown | 0.6 | 0.05 | 2 |
+| [PF-20261129-F03](items/PF-20261129-F03.txt) | Filter Recent by tag with tag buttons | untriaged | unknown | 0.15 | 0.15 | 2 |
+| [PF-20261129-F04](items/PF-20261129-F04.txt) | Reply page that leads with the post | untriaged | unknown | 0.3 | 0.25 | 1 |
+| [PF-20261129-F05](items/PF-20261129-F05.txt) | Optional address bar in the installed iOS app | untriaged | unknown | 0.4 | 0.2 | 2 |
+| [PF-20261129-F06](items/PF-20261129-F06.txt) | One theme with IE6-level support | untriaged | unknown | 0.6 | 0.1 | 2 |
+| [PF-20261129-F08](items/PF-20261129-F08.txt) | Calendar day composer less overwhelming | untriaged | unknown | 0.3 | 0.2 | 1 |
+| [PF-20261129-F09](items/PF-20261129-F09.txt) | Scrolling feed with a chosen algorithm | untriaged | unknown | 0.6 | 0.2 | 1 |
+| [PF-20261129-F10](items/PF-20261129-F10.txt) | Approve button reacts in its row | untriaged | unknown | 0.05 | 0.1 | 2 |
+| [PF-20261129-F11](items/PF-20261129-F11.txt) | Choose a smaller image size when attaching | untriaged | unknown | 0.2 | 0.15 | 3 |
+| [PF-20261129-F12](items/PF-20261129-F12.txt) | Agents page rework | untriaged | unknown | 0.4 | 0.35 | 2 |
+| [PF-20261129-F13](items/PF-20261129-F13.txt) | Fewer taps to post a photo | untriaged | unknown | 0.2 | 0.3 | 1 |
+| [PF-20261129-F14](items/PF-20261129-F14.txt) | Show which user a claude post was for | untriaged | unknown | 0.15 | 0.1 | 1 |
+| [PF-20261129-F15](items/PF-20261129-F15.txt) | User approval and listing offline | untriaged | unknown | 0.4 | 0.05 | 1 |
+| [PF-20261129-F16](items/PF-20261129-F16.txt) | Deploy message as a dialog | untriaged | unknown | 0.05 | 0.03 | 1 |
+| [PF-20261129-F17](items/PF-20261129-F17.txt) | Theme switch applies across tabs | untriaged | unknown | 0.05 | 0.05 | 1 |
+| [PF-20261129-F18](items/PF-20261129-F18.txt) | Show unavailable menu options disabled | untriaged | unknown | 0.1 | 0.1 | 1 |
+| [PF-20261129-F19](items/PF-20261129-F19.txt) | Make the composer look better | untriaged | unknown | 0.2 | 0.3 | 1 |
 
 ## Bugs
 
 | Item | Title | Workflow | Evidence | Estimate | Impact | Sources |
 | --- | --- | --- | --- | --- | --- | --- |
-| [PF-20261021-B03](items/PF-20261021-B03.txt) | Saved draft starts collapsed | blocked | deployed | 0.15 | — | 1 |
-| [PF-20261030-B03](items/PF-20261030-B03.txt) | Submitted draft stays in composer | blocked | deployed | — | — | 11 |
-| [PF-20261030-B26](items/PF-20261030-B26.txt) | llms.txt character rules mismatch | blocked | deployed | — | — | 1 |
-| [PF-20261104-B12](items/PF-20261104-B12.txt) | Word97 action fonts and underlines | blocked | deployed | — | — | 4 |
-| [PF-20261104-B21](items/PF-20261104-B21.txt) | Empty space below textarea | blocked | deployed | — | — | 1 |
-| [PF-20261108-B01](items/PF-20261108-B01.txt) | Sent reply briefly shows without header and footer | blocked | deployed | — | — | 4 |
-| [PF-20261110-B01](items/PF-20261110-B01.txt) | Page titles are inconsistent across pages | blocked | deployed | — | — | 4 |
-| [PF-20261111-B02](items/PF-20261111-B02.txt) | Favicon odd in light theme | blocked | deployed | — | — | 1 |
-| [PF-20261111-B11](items/PF-20261111-B11.txt) | Post stays disabled after Back | blocked | deployed | — | — | 1 |
-| [PF-20261111-B16](items/PF-20261111-B16.txt) | Like needs two taps on iOS | blocked | deployed | — | — | 6 |
-| [PF-20261111-B17](items/PF-20261111-B17.txt) | Thread links redirect to a trailing slash | blocked | deployed | — | — | 2 |
-| [PF-20261121-B01](items/PF-20261121-B01.txt) | Keep the Arena header Deploy now button readable on hover | blocked | deployed | — | — | 1 |
-| [PF-20261122-B04](items/PF-20261122-B04.txt) | Recent text shows through the Pending author summary in Ochre | blocked | deployed | — | — | 1 |
-| [PF-20261125-B01](items/PF-20261125-B01.txt) | New key registration fails the first time with "Couldn't publish your key." | blocked | deployed | — | — | 1 |
-| [PF-20261129-B01](items/PF-20261129-B01.txt) | Like feedback runs off the post card | blocked | deployed | — | — | 1 |
-| [PF-20261129-B02](items/PF-20261129-B02.txt) | Post "..." menu needs a second tap on iPhone | blocked | locally-verified | — | — | 1 |
-| [PF-20261129-B03](items/PF-20261129-B03.txt) | Header Deploy now button disappears between pages | blocked | locally-verified | — | — | 1 |
-| [PF-20261122-B01](items/PF-20261122-B01.txt) | Tools → Import failure line shows the elapsed time, not the reason | ready | unknown | — | — | 0 |
-| [PF-20261122-B02](items/PF-20261122-B02.txt) | Last import can show the wrong run for two imports in one second | ready | unknown | — | — | 0 |
-| [PF-20261122-B03](items/PF-20261122-B03.txt) | A queued import can wait when a one-task worker is busy with another task | ready | unknown | — | — | 0 |
-| [PF-20261021-B01](items/PF-20261021-B01.txt) | Composer jumping | untriaged | unknown | 0.75 | — | 1 |
-| [PF-20261021-B04](items/PF-20261021-B04.txt) | Slow reply feedback | untriaged | unknown | — | — | 7 |
-| [PF-20261021-B05](items/PF-20261021-B05.txt) | QDB temporarily busy | untriaged | unknown | 0.75 | — | 1 |
-| [PF-20261030-B01](items/PF-20261030-B01.txt) | Copy button fails on iPhone | untriaged | unknown | — | — | 1 |
-| [PF-20261030-B02](items/PF-20261030-B02.txt) | Pages jump vertically | untriaged | unknown | — | — | 1 |
-| [PF-20261030-B04](items/PF-20261030-B04.txt) | Overflow button misaligned | untriaged | unknown | — | — | 1 |
-| [PF-20261030-B05](items/PF-20261030-B05.txt) | Midnight theme display defect | untriaged | unknown | — | — | 1 |
-| [PF-20261030-B06](items/PF-20261030-B06.txt) | Unicode in prepared-image message | untriaged | unknown | — | — | 1 |
-| [PF-20261030-B07](items/PF-20261030-B07.txt) | Backup download missing Created-At | untriaged | unknown | — | — | 2 |
-| [PF-20261030-B14](items/PF-20261030-B14.txt) | Status bar overlays composer | untriaged | unknown | — | — | 3 |
-| [PF-20261030-B15](items/PF-20261030-B15.txt) | Long bookmarklet clips fail | untriaged | unknown | — | — | 2 |
-| [PF-20261030-B16](items/PF-20261030-B16.txt) | Busy API returns HTML | untriaged | unknown | — | — | 1 |
-| [PF-20261030-B17](items/PF-20261030-B17.txt) | Code-heavy posts get HTML 500 | untriaged | unknown | — | — | 1 |
-| [PF-20261030-B19](items/PF-20261030-B19.txt) | Busy homepage from absent retraction targets | untriaged | unknown | — | — | 1 |
-| [PF-20261030-B20](items/PF-20261030-B20.txt) | Activity loads slowly | untriaged | unknown | — | — | 2 |
-| [PF-20261030-B21](items/PF-20261030-B21.txt) | CSS hex color becomes a label | untriaged | unknown | — | — | 1 |
-| [PF-20261030-B22](items/PF-20261030-B22.txt) | Cluttered new-post flow on iPhone | untriaged | unknown | — | — | 7 |
-| [PF-20261030-B23](items/PF-20261030-B23.txt) | Inline reply editor timed out | untriaged | unknown | — | — | 1 |
-| [PF-20261030-B24](items/PF-20261030-B24.txt) | Posting helper passphrase prompt | untriaged | unknown | — | — | 1 |
-| [PF-20261104-B01](items/PF-20261104-B01.txt) | Fastmod invalid response | untriaged | unknown | — | — | 1 |
-| [PF-20261104-B02](items/PF-20261104-B02.txt) | Phone Post button under tab bar | untriaged | unknown | — | — | 1 |
-| [PF-20261104-B03](items/PF-20261104-B03.txt) | Invite redemption appears unresponsive | untriaged | unknown | — | — | 1 |
-| [PF-20261104-B04](items/PF-20261104-B04.txt) | Word97 title bar looks wrong | untriaged | unknown | — | — | 1 |
-| [PF-20261104-B05](items/PF-20261104-B05.txt) | Offer stripping for clipped controls | untriaged | unknown | — | — | 1 |
-| [PF-20261104-B06](items/PF-20261104-B06.txt) | Ambiguous You navigation selection | untriaged | unknown | — | — | 1 |
-| [PF-20261104-B07](items/PF-20261104-B07.txt) | Browser and fetch board listings differ | untriaged | unknown | — | — | 1 |
-| [PF-20261104-B08](items/PF-20261104-B08.txt) | Cookie notice omits preference cookie | untriaged | unknown | — | — | 1 |
-| [PF-20261104-B09](items/PF-20261104-B09.txt) | Word97 key-removal message unformatted | untriaged | unknown | — | — | 3 |
-| [PF-20261104-B10](items/PF-20261104-B10.txt) | Cannot collapse event section | untriaged | unknown | — | — | 3 |
-| [PF-20261104-B14](items/PF-20261104-B14.txt) | Archive download unavailable while rebuilding | untriaged | unknown | — | — | 1 |
-| [PF-20261104-B15](items/PF-20261104-B15.txt) | Unexplained page screenshots | untriaged | unknown | — | — | 2 |
-| [PF-20261104-B16](items/PF-20261104-B16.txt) | Fastmod absent or provider error | untriaged | unknown | — | — | 2 |
-| [PF-20261104-B17](items/PF-20261104-B17.txt) | Text-browser layout reports | untriaged | unknown | — | — | 7 |
-| [PF-20261104-B19](items/PF-20261104-B19.txt) | Fast scoring dependency label confusing | untriaged | unknown | — | — | 2 |
-| [PF-20261104-B22](items/PF-20261104-B22.txt) | Confusing image-upload temporary state | untriaged | unknown | — | — | 2 |
-| [PF-20261104-B23](items/PF-20261104-B23.txt) | Sticker navigation wraps and selector clips | untriaged | unknown | — | — | 2 |
-| [PF-20261104-B24](items/PF-20261104-B24.txt) | Posting preview indentation differs | untriaged | unknown | — | — | 2 |
-| [PF-20261104-B25](items/PF-20261104-B25.txt) | Retweet clipping looks suboptimal | untriaged | unknown | — | — | 4 |
-| [PF-20261104-B26](items/PF-20261104-B26.txt) | Discard draft resets default tags | untriaged | unknown | — | — | 1 |
-| [PF-20261104-B27](items/PF-20261104-B27.txt) | Doc search pending feedback and speed | untriaged | unknown | — | — | 1 |
-| [PF-20261104-B28](items/PF-20261104-B28.txt) | Retracted placeholder leaks author and time | untriaged | unknown | — | — | 1 |
-| [PF-20261104-B29](items/PF-20261104-B29.txt) | Temporary unavailability after deploy | untriaged | unknown | — | — | 2 |
-| [PF-20261104-B30](items/PF-20261104-B30.txt) | GPG helper previously working now fails | untriaged | unknown | — | — | 2 |
-| [PF-20261104-B31](items/PF-20261104-B31.txt) | Deduplicate like attribution by user | untriaged | unknown | — | — | 3 |
-| [PF-20261104-B32](items/PF-20261104-B32.txt) | Expanded desktop reply stays offscreen | untriaged | unknown | — | — | 1 |
-| [PF-20261111-B03](items/PF-20261111-B03.txt) | Chicago theme pages styled inconsistently | untriaged | unknown | — | — | 6 |
-| [PF-20261111-B04](items/PF-20261111-B04.txt) | Search page blank until results arrive | untriaged | unknown | — | — | 1 |
-| [PF-20261111-B05](items/PF-20261111-B05.txt) | New like attribution not linked until reload | untriaged | unknown | — | — | 1 |
-| [PF-20261111-B06](items/PF-20261111-B06.txt) | Second tag fails while first is pending | untriaged | unknown | — | — | 1 |
-| [PF-20261111-B07](items/PF-20261111-B07.txt) | Like is slow and can fail with Load failed | untriaged | unknown | — | — | 3 |
-| [PF-20261111-B08](items/PF-20261111-B08.txt) | Front-page Post sometimes publishes as Guest | untriaged | unknown | — | — | 2 |
-| [PF-20261111-B09](items/PF-20261111-B09.txt) | View query uses stale cached database | untriaged | unknown | — | — | 2 |
-| [PF-20261111-B12](items/PF-20261111-B12.txt) | Board composer lost image attachment | untriaged | unknown | — | — | 1 |
-| [PF-20261111-B13](items/PF-20261111-B13.txt) | Cannot attach images | untriaged | unknown | — | — | 1 |
-| [PF-20261111-B14](items/PF-20261111-B14.txt) | High-traffic mode turns itself off | untriaged | unknown | — | — | 1 |
-| [PF-20261111-B19](items/PF-20261111-B19.txt) | Alarming message after leaving a pending like | untriaged | unknown | — | — | 2 |
-| [PF-20261111-B20](items/PF-20261111-B20.txt) | Account page expandos look broken | untriaged | unknown | — | — | 1 |
-| [PF-20261111-B22](items/PF-20261111-B22.txt) | frm.py cannot post Markdown | untriaged | unknown | — | — | 4 |
-| [PF-20261111-B24](items/PF-20261111-B24.txt) | frm.py keyring path too long on headless hosts | untriaged | unknown | — | — | 3 |
-| [PF-20261111-B25](items/PF-20261111-B25.txt) | Post menu missing on cached pages | untriaged | unknown | — | — | 1 |
-| [PF-20261111-B26](items/PF-20261111-B26.txt) | First visits are slow | untriaged | unknown | — | — | 2 |
-| [PF-20261111-B27](items/PF-20261111-B27.txt) | Calendar scrolls sideways on phones | untriaged | unknown | — | — | 1 |
-| [PF-20261111-B28](items/PF-20261111-B28.txt) | Friendly time display missing | untriaged | unknown | — | — | 1 |
-| [PF-20261111-B29](items/PF-20261111-B29.txt) | Emoji check fails on older PCRE | untriaged | unknown | — | — | 1 |
-| [PF-20261111-B30](items/PF-20261111-B30.txt) | Test fails only in parallel runs | untriaged | unknown | — | — | 1 |
-| [PF-20261111-B31](items/PF-20261111-B31.txt) | Deploy behind count exceeds incoming commits | untriaged | unknown | — | — | 3 |
-| [PF-20261111-B32](items/PF-20261111-B32.txt) | Posting with an image is too slow | untriaged | unknown | — | — | 1 |
-| [PF-20261111-B33](items/PF-20261111-B33.txt) | Like button makes the page jump | untriaged | unknown | — | — | 6 |
-| [PF-20261123-B01](items/PF-20261123-B01.txt) | Distinguish image-only links in the Zen meme gallery | untriaged | unknown | — | — | 0 |
-| [PF-20261129-B02](items/PF-20261129-B02.txt) | Post "..." menu needs a second tap on iPhone | untriaged | unknown | — | — | 1 |
-| [PF-20261129-B01](items/PF-20261129-B01.txt) | Like feedback runs off the post card | untriaged | unknown | — | — | 1 |
-| [PF-20261129-B04](items/PF-20261129-B04.txt) | Starfield key image doesn't save to Photos on iPhone | untriaged | unknown | — | — | 1 |
-| [PF-20261129-B05](items/PF-20261129-B05.txt) | Recent: replies look like copies of one post | untriaged | unknown | — | — | 1 |
-| [PF-20261129-B06](items/PF-20261129-B06.txt) | Quill leaves a reset handshake unresolved | untriaged | unknown | — | — | 7 |
-| [PF-20261129-B07](items/PF-20261129-B07.txt) | Quill resume hint points at the wrong folder | untriaged | unknown | — | — | 2 |
-| [PF-20261129-B08](items/PF-20261129-B08.txt) | Calendar doesn't show a new event after adding it in the app | untriaged | unknown | — | — | 1 |
+| [PF-20261021-B03](items/PF-20261021-B03.txt) | Saved draft starts collapsed | blocked | deployed | 0.15 | 0.15 | 1 |
+| [PF-20261030-B03](items/PF-20261030-B03.txt) | Submitted draft stays in composer | blocked | deployed | 0.3 | 0.4 | 11 |
+| [PF-20261030-B26](items/PF-20261030-B26.txt) | llms.txt character rules mismatch | blocked | deployed | 0.1 | 0.25 | 1 |
+| [PF-20261104-B12](items/PF-20261104-B12.txt) | Word97 action fonts and underlines | blocked | deployed | 0.1 | 0.05 | 4 |
+| [PF-20261104-B21](items/PF-20261104-B21.txt) | Empty space below textarea | blocked | deployed | 0.05 | 0.05 | 1 |
+| [PF-20261108-B01](items/PF-20261108-B01.txt) | Sent reply briefly shows without header and footer | blocked | deployed | 0.15 | 0.1 | 4 |
+| [PF-20261110-B01](items/PF-20261110-B01.txt) | Page titles are inconsistent across pages | blocked | deployed | 0.25 | 0.1 | 4 |
+| [PF-20261111-B02](items/PF-20261111-B02.txt) | Favicon odd in light theme | blocked | deployed | 0.10 | 0.05 | 1 |
+| [PF-20261111-B11](items/PF-20261111-B11.txt) | Post stays disabled after Back | blocked | deployed | 0.1 | 0.15 | 1 |
+| [PF-20261111-B16](items/PF-20261111-B16.txt) | Like needs two taps on iOS | blocked | deployed | 0.15 | 0.25 | 6 |
+| [PF-20261111-B17](items/PF-20261111-B17.txt) | Thread links redirect to a trailing slash | blocked | deployed | 0.1 | 0.05 | 2 |
+| [PF-20261121-B01](items/PF-20261121-B01.txt) | Keep the Arena header Deploy now button readable on hover | blocked | deployed | 0.03 | 0.03 | 1 |
+| [PF-20261122-B04](items/PF-20261122-B04.txt) | Recent text shows through the Pending author summary in Ochre | blocked | deployed | 0.05 | 0.03 | 1 |
+| [PF-20261125-B01](items/PF-20261125-B01.txt) | New key registration fails the first time with "Couldn't publish your key." | blocked | deployed | 0.2 | 0.5 | 1 |
+| [PF-20261129-B01](items/PF-20261129-B01.txt) | Like feedback runs off the post card | blocked | deployed | 0.1 | 0.15 | 1 |
+| [PF-20261129-B02](items/PF-20261129-B02.txt) | Post "..." menu needs a second tap on iPhone | blocked | locally-verified | 0.1 | 0.25 | 1 |
+| [PF-20261129-B03](items/PF-20261129-B03.txt) | Header Deploy now button disappears between pages | blocked | locally-verified | 0.1 | 0.1 | 1 |
+| [PF-20261122-B01](items/PF-20261122-B01.txt) | Tools → Import failure line shows the elapsed time, not the reason | ready | unknown | 0.03 | 0.1 | 0 |
+| [PF-20261122-B02](items/PF-20261122-B02.txt) | Last import can show the wrong run for two imports in one second | ready | unknown | 0.05 | 0.03 | 0 |
+| [PF-20261122-B03](items/PF-20261122-B03.txt) | A queued import can wait when a one-task worker is busy with another task | ready | unknown | 0.15 | 0.1 | 0 |
+| [PF-20261021-B01](items/PF-20261021-B01.txt) | Composer jumping | untriaged | unknown | 0.75 | 0.5 | 1 |
+| [PF-20261021-B04](items/PF-20261021-B04.txt) | Slow reply feedback | untriaged | unknown | 0.4 | 0.6 | 7 |
+| [PF-20261021-B05](items/PF-20261021-B05.txt) | QDB temporarily busy | untriaged | unknown | 0.75 | 0.3 | 1 |
+| [PF-20261030-B01](items/PF-20261030-B01.txt) | Copy button fails on iPhone | untriaged | unknown | 0.15 | 0.3 | 1 |
+| [PF-20261030-B02](items/PF-20261030-B02.txt) | Pages jump vertically | untriaged | unknown | 0.4 | 0.3 | 1 |
+| [PF-20261030-B04](items/PF-20261030-B04.txt) | Overflow button misaligned | untriaged | unknown | 0.05 | 0.05 | 1 |
+| [PF-20261030-B05](items/PF-20261030-B05.txt) | Midnight theme display defect | untriaged | unknown | 0.2 | 0.05 | 1 |
+| [PF-20261030-B06](items/PF-20261030-B06.txt) | Unicode in prepared-image message | untriaged | unknown | 0.1 | 0.05 | 1 |
+| [PF-20261030-B07](items/PF-20261030-B07.txt) | Backup download missing Created-At | untriaged | unknown | 0.25 | 0.5 | 2 |
+| [PF-20261030-B14](items/PF-20261030-B14.txt) | Status bar overlays composer | untriaged | unknown | 0.15 | 0.1 | 3 |
+| [PF-20261030-B15](items/PF-20261030-B15.txt) | Long bookmarklet clips fail | untriaged | unknown | 0.4 | 0.3 | 2 |
+| [PF-20261030-B16](items/PF-20261030-B16.txt) | Busy API returns HTML | untriaged | unknown | 0.25 | 0.35 | 1 |
+| [PF-20261030-B17](items/PF-20261030-B17.txt) | Code-heavy posts get HTML 500 | untriaged | unknown | 0.4 | 0.35 | 1 |
+| [PF-20261030-B19](items/PF-20261030-B19.txt) | Busy homepage from absent retraction targets | untriaged | unknown | 0.3 | 0.3 | 1 |
+| [PF-20261030-B20](items/PF-20261030-B20.txt) | Activity loads slowly | untriaged | unknown | 0.4 | 0.3 | 2 |
+| [PF-20261030-B21](items/PF-20261030-B21.txt) | CSS hex color becomes a label | untriaged | unknown | 0.15 | 0.15 | 1 |
+| [PF-20261030-B22](items/PF-20261030-B22.txt) | Cluttered new-post flow on iPhone | untriaged | unknown | 0.3 | 0.4 | 7 |
+| [PF-20261030-B23](items/PF-20261030-B23.txt) | Inline reply editor timed out | untriaged | unknown | 0.2 | 0.2 | 1 |
+| [PF-20261030-B24](items/PF-20261030-B24.txt) | Posting helper passphrase prompt | untriaged | unknown | 0.1 | 0.15 | 1 |
+| [PF-20261104-B01](items/PF-20261104-B01.txt) | Fastmod invalid response | untriaged | unknown | 0.2 | 0.15 | 1 |
+| [PF-20261104-B02](items/PF-20261104-B02.txt) | Phone Post button under tab bar | untriaged | unknown | 0.15 | 0.3 | 1 |
+| [PF-20261104-B03](items/PF-20261104-B03.txt) | Invite redemption appears unresponsive | untriaged | unknown | 0.15 | 0.35 | 1 |
+| [PF-20261104-B04](items/PF-20261104-B04.txt) | Word97 title bar looks wrong | untriaged | unknown | 0.1 | 0.05 | 1 |
+| [PF-20261104-B05](items/PF-20261104-B05.txt) | Offer stripping for clipped controls | untriaged | unknown | 0.15 | 0.15 | 1 |
+| [PF-20261104-B06](items/PF-20261104-B06.txt) | Ambiguous You navigation selection | untriaged | unknown | 0.1 | 0.15 | 1 |
+| [PF-20261104-B07](items/PF-20261104-B07.txt) | Browser and fetch board listings differ | untriaged | unknown | 0.2 | 0.2 | 1 |
+| [PF-20261104-B08](items/PF-20261104-B08.txt) | Cookie notice omits preference cookie | untriaged | unknown | 0.03 | 0.2 | 1 |
+| [PF-20261104-B09](items/PF-20261104-B09.txt) | Word97 key-removal message unformatted | untriaged | unknown | 0.03 | 0.02 | 3 |
+| [PF-20261104-B10](items/PF-20261104-B10.txt) | Cannot collapse event section | untriaged | unknown | 0.05 | 0.1 | 3 |
+| [PF-20261104-B14](items/PF-20261104-B14.txt) | Archive download unavailable while rebuilding | untriaged | unknown | 0.3 | 0.25 | 1 |
+| [PF-20261104-B15](items/PF-20261104-B15.txt) | Unexplained page screenshots | untriaged | unknown | 0.1 | 0.05 | 2 |
+| [PF-20261104-B16](items/PF-20261104-B16.txt) | Fastmod absent or provider error | untriaged | unknown | 0.2 | 0.15 | 2 |
+| [PF-20261104-B17](items/PF-20261104-B17.txt) | Text-browser layout reports | untriaged | unknown | 0.3 | 0.1 | 7 |
+| [PF-20261104-B19](items/PF-20261104-B19.txt) | Fast scoring dependency label confusing | untriaged | unknown | 0.03 | 0.05 | 2 |
+| [PF-20261104-B22](items/PF-20261104-B22.txt) | Confusing image-upload temporary state | untriaged | unknown | 0.15 | 0.15 | 2 |
+| [PF-20261104-B23](items/PF-20261104-B23.txt) | Sticker navigation wraps and selector clips | untriaged | unknown | 0.1 | 0.05 | 2 |
+| [PF-20261104-B24](items/PF-20261104-B24.txt) | Posting preview indentation differs | untriaged | unknown | 0.15 | 0.2 | 2 |
+| [PF-20261104-B25](items/PF-20261104-B25.txt) | Retweet clipping looks suboptimal | untriaged | unknown | 0.2 | 0.1 | 4 |
+| [PF-20261104-B26](items/PF-20261104-B26.txt) | Discard draft resets default tags | untriaged | unknown | 0.05 | 0.05 | 1 |
+| [PF-20261104-B27](items/PF-20261104-B27.txt) | Doc search pending feedback and speed | untriaged | unknown | 0.2 | 0.1 | 1 |
+| [PF-20261104-B28](items/PF-20261104-B28.txt) | Retracted placeholder leaks author and time | untriaged | unknown | 0.1 | 0.3 | 1 |
+| [PF-20261104-B29](items/PF-20261104-B29.txt) | Temporary unavailability after deploy | untriaged | unknown | 0.3 | 0.3 | 2 |
+| [PF-20261104-B30](items/PF-20261104-B30.txt) | GPG helper previously working now fails | untriaged | unknown | 0.1 | 0.05 | 2 |
+| [PF-20261104-B31](items/PF-20261104-B31.txt) | Deduplicate like attribution by user | untriaged | unknown | 0.05 | 0.15 | 3 |
+| [PF-20261104-B32](items/PF-20261104-B32.txt) | Expanded desktop reply stays offscreen | untriaged | unknown | 0.1 | 0.15 | 1 |
+| [PF-20261111-B03](items/PF-20261111-B03.txt) | Chicago theme pages styled inconsistently | untriaged | unknown | 0.4 | 0.03 | 6 |
+| [PF-20261111-B04](items/PF-20261111-B04.txt) | Search page blank until results arrive | untriaged | unknown | 0.05 | 0.1 | 1 |
+| [PF-20261111-B05](items/PF-20261111-B05.txt) | New like attribution not linked until reload | untriaged | unknown | 0.05 | 0.05 | 1 |
+| [PF-20261111-B06](items/PF-20261111-B06.txt) | Second tag fails while first is pending | untriaged | unknown | 0.15 | 0.1 | 1 |
+| [PF-20261111-B07](items/PF-20261111-B07.txt) | Like is slow and can fail with Load failed | untriaged | unknown | 0.3 | 0.5 | 3 |
+| [PF-20261111-B08](items/PF-20261111-B08.txt) | Front-page Post sometimes publishes as Guest | untriaged | unknown | 0.4 | 0.45 | 2 |
+| [PF-20261111-B09](items/PF-20261111-B09.txt) | View query uses stale cached database | untriaged | unknown | 0.3 | 0.1 | 2 |
+| [PF-20261111-B12](items/PF-20261111-B12.txt) | Board composer lost image attachment | untriaged | unknown | 0.15 | 0.3 | 1 |
+| [PF-20261111-B13](items/PF-20261111-B13.txt) | Cannot attach images | untriaged | unknown | 0.2 | 0.35 | 1 |
+| [PF-20261111-B14](items/PF-20261111-B14.txt) | High-traffic mode turns itself off | untriaged | unknown | 0.2 | 0.3 | 1 |
+| [PF-20261111-B19](items/PF-20261111-B19.txt) | Alarming message after leaving a pending like | untriaged | unknown | 0.1 | 0.15 | 2 |
+| [PF-20261111-B20](items/PF-20261111-B20.txt) | Account page expandos look broken | untriaged | unknown | 0.1 | 0.1 | 1 |
+| [PF-20261111-B22](items/PF-20261111-B22.txt) | frm.py cannot post Markdown | untriaged | unknown | 0.1 | 0.15 | 4 |
+| [PF-20261111-B24](items/PF-20261111-B24.txt) | frm.py keyring path too long on headless hosts | untriaged | unknown | 0.1 | 0.2 | 3 |
+| [PF-20261111-B25](items/PF-20261111-B25.txt) | Post menu missing on cached pages | untriaged | unknown | 0.3 | 0.25 | 1 |
+| [PF-20261111-B26](items/PF-20261111-B26.txt) | First visits are slow | untriaged | unknown | 0.5 | 0.45 | 2 |
+| [PF-20261111-B27](items/PF-20261111-B27.txt) | Calendar scrolls sideways on phones | untriaged | unknown | 0.15 | 0.2 | 1 |
+| [PF-20261111-B28](items/PF-20261111-B28.txt) | Friendly time display missing | untriaged | unknown | 0.1 | 0.1 | 1 |
+| [PF-20261111-B29](items/PF-20261111-B29.txt) | Emoji check fails on older PCRE | untriaged | unknown | 0.1 | 0.1 | 1 |
+| [PF-20261111-B30](items/PF-20261111-B30.txt) | Test fails only in parallel runs | untriaged | unknown | 0.2 | 0.2 | 1 |
+| [PF-20261111-B31](items/PF-20261111-B31.txt) | Deploy behind count exceeds incoming commits | untriaged | unknown | 0.05 | 0.03 | 3 |
+| [PF-20261111-B32](items/PF-20261111-B32.txt) | Posting with an image is too slow | untriaged | unknown | 0.3 | 0.35 | 1 |
+| [PF-20261111-B33](items/PF-20261111-B33.txt) | Like button makes the page jump | untriaged | unknown | 0.1 | 0.1 | 6 |
+| [PF-20261123-B01](items/PF-20261123-B01.txt) | Distinguish image-only links in the Zen meme gallery | untriaged | unknown | 0.05 | 0.1 | 0 |
+| [PF-20261129-B04](items/PF-20261129-B04.txt) | Starfield key image doesn't save to Photos on iPhone | untriaged | unknown | 0.25 | 0.35 | 1 |
+| [PF-20261129-B05](items/PF-20261129-B05.txt) | Recent: replies look like copies of one post | untriaged | unknown | 0.15 | 0.15 | 1 |
+| [PF-20261129-B06](items/PF-20261129-B06.txt) | Quill leaves a reset handshake unresolved | untriaged | unknown | 0.2 | 0.3 | 7 |
+| [PF-20261129-B07](items/PF-20261129-B07.txt) | Quill resume hint points at the wrong folder | untriaged | unknown | 0.03 | 0.15 | 2 |
+| [PF-20261129-B08](items/PF-20261129-B08.txt) | Calendar doesn't show a new event after adding it in the app | untriaged | unknown | 0.15 | 0.25 | 1 |
 
 ## Other
 
 | Item | Title | Workflow | Evidence | Estimate | Impact | Sources |
 | --- | --- | --- | --- | --- | --- | --- |
-| [PF-20261030-O01](items/PF-20261030-O01.txt) | Developer and workflow research questions | untriaged | unknown | — | — | 4 |
-| [PF-20261104-O01](items/PF-20261104-O01.txt) | Explain identity record and PGP material | untriaged | unknown | — | — | 1 |
-| [PF-20261104-O02](items/PF-20261104-O02.txt) | Response to a posted private key | untriaged | unknown | — | — | 1 |
-| [PF-20261104-O03](items/PF-20261104-O03.txt) | Fastmod debugging runbook | untriaged | unknown | — | — | 3 |
-| [PF-20261104-O04](items/PF-20261104-O04.txt) | CLI flag change with activity record | untriaged | unknown | — | — | 2 |
-| [PF-20261104-O06](items/PF-20261104-O06.txt) | Four-column code-review mockup | untriaged | unknown | — | — | 2 |
-| [PF-20261104-O08](items/PF-20261104-O08.txt) | Clean test baseline before development | untriaged | unknown | — | — | 1 |
-| [PF-20261111-O01](items/PF-20261111-O01.txt) | PHP missing for agents locally | untriaged | unknown | — | — | 1 |
-| [PF-20261111-O02](items/PF-20261111-O02.txt) | Explain tags vs labels | untriaged | unknown | — | — | 1 |
-| [PF-20261111-O03](items/PF-20261111-O03.txt) | Agents comment shell commands | untriaged | unknown | — | — | 3 |
-| [PF-20261111-O04](items/PF-20261111-O04.txt) | Share the zoom stepping code | untriaged | unknown | — | — | 1 |
+| [PF-20261030-O01](items/PF-20261030-O01.txt) | Developer and workflow research questions | untriaged | unknown | 0.4 | 0.1 | 4 |
+| [PF-20261104-O01](items/PF-20261104-O01.txt) | Explain identity record and PGP material | untriaged | unknown | 0.05 | 0.03 | 1 |
+| [PF-20261104-O02](items/PF-20261104-O02.txt) | Response to a posted private key | untriaged | unknown | 0.15 | 0.15 | 1 |
+| [PF-20261104-O03](items/PF-20261104-O03.txt) | Fastmod debugging runbook | untriaged | unknown | 0.1 | 0.05 | 3 |
+| [PF-20261104-O04](items/PF-20261104-O04.txt) | CLI flag change with activity record | untriaged | unknown | 0.1 | 0.03 | 2 |
+| [PF-20261104-O06](items/PF-20261104-O06.txt) | Four-column code-review mockup | untriaged | unknown | 0.3 | 0.05 | 2 |
+| [PF-20261104-O08](items/PF-20261104-O08.txt) | Clean test baseline before development | untriaged | unknown | 0.4 | 0.3 | 1 |
+| [PF-20261111-O01](items/PF-20261111-O01.txt) | PHP missing for agents locally | untriaged | unknown | 0.05 | 0.05 | 1 |
+| [PF-20261111-O02](items/PF-20261111-O02.txt) | Explain tags vs labels | untriaged | unknown | 0.05 | 0.05 | 1 |
+| [PF-20261111-O03](items/PF-20261111-O03.txt) | Agents comment shell commands | untriaged | unknown | 0.02 | 0.05 | 3 |
+| [PF-20261111-O04](items/PF-20261111-O04.txt) | Share the zoom stepping code | untriaged | unknown | 0.2 | 0.02 | 1 |
 
 ## Closed
 

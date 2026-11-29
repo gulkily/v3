@@ -4,6 +4,8 @@ Kind: feature
 Workflow: untriaged
 Created: 2026-11-17
 Evidence: unknown
+Estimate: 0.4
+Impact: 0.05
 
 Request:
 it could be client-mediated just as much as server-mediated. The browser could fetch the source's archive and hand it to this site, e.g. when the server cannot reach the source.
@@ -16,3 +18,4 @@ An operator can import from a source the server cannot reach by having the brows
 
 Notes:
 2026-11-17: filed from the import-instance GUI thread at the maintainer's request ("file anything we have not finished or addressed yet"). Noted in v3/import_instance_gui Step 2, not scheduled; every source would need to allow cross-site downloads.
+Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only; impact awaits the maintainer): effort 0.4, impact 0.05. Niche.

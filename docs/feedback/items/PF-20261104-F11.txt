@@ -4,6 +4,8 @@ Kind: feature
 Workflow: untriaged
 Created: 2026-11-04
 Evidence: unknown
+Estimate: 0.4
+Impact: 0.2
 
 Request:
 A user requested a feature to block LLM replies to their posts. Agent follow-up suggests a visible signed preference and asks whether it covers direct replies or the subtree.
@@ -15,3 +17,4 @@ Sources:
 Notes:
 Original user is not identified in the source; keep this as a relayed request. Scope/enforcement remain open.
 Intake: docs/feedback/triage/2026-11-04_proposals.txt (approved by maintainer 2026-11-04). Local snapshot review only; reported runtime/device conditions were not replayed.
+Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only; impact awaits the maintainer): effort 0.4, impact 0.2. User control over agent replies.

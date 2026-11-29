@@ -4,6 +4,8 @@ Kind: feature
 Workflow: blocked
 Created: 2026-11-04
 Evidence: deployed
+Estimate: 0.10
+Impact: 0.2
 
 Request:
 Show whether Attach image is unavailable only because the user is not logged in.
@@ -24,3 +26,4 @@ Intake: docs/feedback/triage/2026-11-04_proposals.txt (approved by maintainer 20
 2026-11-28: ilyag, on showing unavailable menu options disabled (the general rule is PF-20261129-F18): "Exactly. Let's save space and make the reason hidden under an I icon, please."
 2026-11-29: one-shot v3/attach_image_reason on feat/attach_image_reason (docs/plans/attach_image_reason/attach_image_reason_one_shot.md). Verified locally in headless Chrome; awaiting review, deployment and a look on the maintainer's iPhone.
 2026-11-29: PR #471 merged and live in 8272a89 per https://zenmemes.com/api/version. Production acceptance pending: the maintainer's iPhone with a pending key.
+Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only; impact awaits the maintainer): effort 0.10, impact 0.2. Explains why image attach is missing.

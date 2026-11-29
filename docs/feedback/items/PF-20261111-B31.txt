@@ -4,6 +4,8 @@ Kind: bug
 Workflow: untriaged
 Created: 2026-11-11
 Evidence: unknown
+Estimate: 0.05
+Impact: 0.03
 
 Request:
 On Deploy, the "behind" number is one more than the number of incoming commits. Explain why; should we fix this?
@@ -16,3 +18,4 @@ Sources:
 Notes:
 Intake: docs/feedback/triage/2026-11-11_proposals.txt (approved by maintainer 2026-11-14). Local snapshot review only; reported runtime/device conditions were not replayed.
 Claude explained it: behind counts merge commits, Incoming skips them. Suggested fixing the label rather than the number. No change decided.
+Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only; impact awaits the maintainer): effort 0.05, impact 0.03. Off by one.

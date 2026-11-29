@@ -4,6 +4,8 @@ Kind: bug
 Workflow: untriaged
 Created: 2026-11-04
 Evidence: unknown
+Estimate: 0.15
+Impact: 0.15
 
 Request:
 On localhost after clipping the specified tweet, submission rejects unsupported Unicode control/format characters but no remove-unsupported-characters button appears. Keep blocking weird characters and offer to strip them.
@@ -14,3 +16,4 @@ Sources:
 Notes:
 Reported with FORUM_EMOJI_AUTHORED_TEXT=true and FORUM_UNICODE_AUTHORED_TEXT=true. Not replayed.
 Intake: docs/feedback/triage/2026-11-04_proposals.txt (approved by maintainer 2026-11-04). Local snapshot review only; reported runtime/device conditions were not replayed.
+Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only; impact awaits the maintainer): effort 0.15, impact 0.15. Strip button for clipped text.
