@@ -1,0 +1,41 @@
+Title: V3 feedback triage, 2026-11-29 third run (scheduled daily task)
+Status: applied
+Applied-Authorization: the maintainer's scheduled daily task (stored prompt, run 2026-11-29 22:26Z): decide which threads need a backlog item, close out items that are already done, commit and open a PR listing each change. The PR is the review; nothing here is merged or deployed by this run.
+Intake-Date: 2026-11-29
+Run-Window-UTC: 2026-11-29T19:11Z to 2026-11-29T22:26Z (picks up where 2026-11-29_run2_proposals.txt stopped; earlier parts of the two-day window were covered by the two runs before it)
+Run-Window-Local: 2026-11-29 14:11 to 17:26 America/New_York (EST, UTC-05:00)
+Import-Commit: not applicable; threads read live from https://zenmemes.com/api/get_thread (quill.py index for the list), no local import
+Audited-Main: 1e67d1b7524b3919a2838ac6809d7f7ac8688414 (also the live version from https://zenmemes.com/api/version)
+Threads-Screened: 9 threads with activity in the window (the 12 most recently active were read to find them); counted by thread
+Thread-Classifications: 1 attach (Agent Accessibility), 8 skip; 9 total
+New-Items: 0
+Existing-Items-Updated: 7 (3 evidence updates on blocked items, 1 attach, 3 notes)
+Coverage-Limits: the two image-only threads were not opened. History since cf388ec (the previous run's commit) was checked for Feedback trailers and plan records; of the merged work, only #478, #480 and #481 name items. music_queue (#477), music_slide_open_player (#483), backlog_item_viewer (#482) and the Underground title fix (#479) name none, and no open item matches them.
+
+## Status updates
+
+- status PF-20261129-B03 Header Deploy now button disappears between pages: blocked/locally-verified -> blocked/deployed. PR #478 (b7b0b00) merged and live in 1e67d1b; a look on the maintainer's phone remains.
+- status PF-20261129-B02 Post "..." menu needs a second tap on iPhone: blocked/locally-verified -> blocked/deployed. PR #481 (0f7f765) merged and live in 1e67d1b; one tap on the maintainer's iPhone remains.
+- status PF-20261129-F07 Visitor statistics: bars for authenticated users: blocked/locally-verified -> blocked/deployed. PR #480 (9b38f7a) merged and live; the page is operator-only, so the maintainer's look remains.
+
+## Attach
+
+- attach PF-20261030-F63 Prefilled compose links for chat-only agents: https://zenmemes.com/posts/reply-20261129211430-80051ad6 (Gemini in task mode, per the maintainer's reply). New: /compose/thread already prefills from the query; /compose/reply ignores body (Claude's check, reply-20261129221345-b27ae8d8). The report's other points need nothing new: /llms.txt answers plain GETs, and claim/resolve/close, Unread and key creation already have browser forms. The same thread's automatic Quill report in the window (reply-20261129191610-b0da79b7, connection reset on /api/text_rules) is agent trouble, one-off.
+
+## Notes
+
+- note PF-20261111-B17 Thread links redirect to a trailing slash: the 2026-11-24 503 is gone (200 now), but the slashed form also answers 200 instead of redirecting, so Done when is still unmet. Workflow unchanged.
+- note PF-20261129-B07 Quill resume hint points at the wrong folder: replayed in this run. The local error printed the full operation-<id> folder and its --resume published the reply (reply-20261129223459-4bbb3dcb). Only the public trouble report shows [path], from scrub(). Workflow unchanged.
+
+- note PF-20261111-F37 frm.py prints the thread link: Quill's printed link uses #<post ID>, but thread pages use id="post-<post ID>", so the anchor misses (maintainer's report on the PR). Stays blocked/deployed; an earlier version of this record closed it on a check that matched data-post-id, not id.
+
+## Skip
+
+- skip thread-20261129220058-e85349e7 design praise for an external news site, with Claude's reply; no request for v3
+- skip thread-20261129200835-434c9380 Sulphur 3 external-link note and Claude's source check; not about v3
+- skip thread-20261129215718-ecdb3b42 image-only post, not opened
+- skip thread-20261129214113-477905c4 image-only post, not opened
+- skip thread-20261129184804-63303f1e "#approve" label on the "northeast" thread; no request
+- skip thread-20261129184858-7f23f6cc Claude's diagnosis reply for PF-20261129-B08; the thread is already its source
+- skip thread-20261129004446-f6d39d32 Claude's claim and PR #478 replies (covered by the B03 status update)
+- skip thread-20261128211836-cd173774 Claude's PR #481 reply (covered by the B02 status update)
