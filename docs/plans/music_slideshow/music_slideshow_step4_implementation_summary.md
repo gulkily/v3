@@ -32,3 +32,26 @@ Enhancement requests carried from Step 3: `music_room_setup` (sound check, speak
 - Estimate details: original scope: route, query, errors; uncertainty low. Unchanged.
 
 *— Claude · 2026-11-29 UTC · Model: claude-opus-5-5*
+
+## Stage 2 - Slide layout for a big screen and a phone
+
+**Original estimate: 0.12**
+**Retrospective: 0.12**
+
+- Changes:
+  - `music_slides.php`: the slide renders the track's first link through the shared embed renderer (`$br`), so YouTube shows its stored poster with the play button and other providers show the player bar. A post without a recognized link shows its text. The title-fetch beacon is included, as on `/music/` rows. A tile row (up to 9 around the current slide) links to each track.
+  - New `public/assets/music-slides.css`, registered for `music_slides.php` in `TemplateRenderer.php` like the guestbook's sheet. Wider than the reading column (up to 90rem); poster beside the title from 900px, stacked below. Type sizes scale with window width. The title sits on a panel, so a theme's margin drawings never sit behind it. A provider without a poster gets a 16:9 panel holding its bar.
+- Verification:
+  - New `tests/browser/music_slides.mjs` with its own fixture and router (`tests/Support/music_slides_browser_*.php`): 9 tracks from the last week, posters stored for the YouTube ones. Passed.
+    - Underground and Underground Dark at 1920×1080, 1280×720 and 390×844: oldest track first, "1 / 9", poster shown, no sideways scroll; at 1920 the title is at least 48px and the slide fits without scrolling.
+    - A Spotify slide shows its bar in the panel.
+    - All 20 themes mitrapclub permits at 390px, poster and bar slides: no sideways scroll.
+  - Screenshots reviewed: Underground 1920 and 390, Underground Dark 1920 (bar slide) and 390.
+  - `./v3 test MusicSlidesPageTest MusicPageTest MediaEmbedRendererTest`: passed.
+- Notes:
+  - Deviation from the plan: styles went into a page sheet, `music-slides.css`, not `site.css`. The site already loads per-page sheets this way (guestbook, support), and it keeps the slides' styles off every other page.
+  - Underground colours every link with `:root:is(...) a`; the Previous and Next styles need a matching specificity, or Next's label turns the same blue as its background (seen in the first screenshot).
+  - The site's inputs and buttons fill their container; the date form resets that to one row.
+- Estimate details: original scope: layout across themes; uncertainty medium. Unchanged.
+
+*— Claude · 2026-11-29 UTC · Model: claude-opus-5-5*

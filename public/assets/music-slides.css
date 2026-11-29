@@ -1,0 +1,195 @@
+/* Music slides (/music/slides/): one track at a time, big enough to read across
+   a room on a projector. Wider than the reading column; on a wide screen the
+   poster sits beside the title, on a phone they stack. Colors come from the
+   viewer's theme, so every theme keeps its look. */
+.music-slides {
+  --music-slides-gap: clamp(0.75rem, 2vw, 2rem);
+  box-sizing: border-box;
+  display: grid;
+  gap: var(--music-slides-gap);
+  margin-left: calc(50% - min(45rem, 50vw - 1rem));
+  padding: 0.5rem 0 2rem;
+  width: min(90rem, 100vw - 2rem);
+}
+
+.music-slides__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+}
+
+.music-slides__since {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0;
+}
+
+.music-slides__since label {
+  margin: 0;
+}
+
+/* The site's form controls fill their container; this form is one compact row. */
+.music-slides__since :is(input, button) {
+  width: auto;
+  min-height: 2.75rem;
+  margin: 0;
+}
+
+.music-slides__since button {
+  padding: 0 1.1rem;
+}
+
+.music-slides__position {
+  margin: 0 0 0 auto;
+  font-size: clamp(1.1rem, 1.6vw, 1.6rem);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.music-slides__list {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+}
+
+.music-slide {
+  display: grid;
+  gap: var(--music-slides-gap);
+  align-items: center;
+}
+
+@media (min-width: 900px) {
+  .music-slide {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  }
+}
+
+.music-slide__media {
+  min-width: 0;
+}
+
+.music-slide__media .media-embed-player,
+.music-slide__media .media-embed-card {
+  max-width: 100%;
+  margin: 0;
+}
+
+/* A provider without a poster (Spotify, SoundCloud, Bandcamp, TikTok): the bar
+   sits in a 16:9 panel, so every slide keeps the same shape. */
+.music-slide__media:not(:has(.media-embed-card--poster, details[open])) {
+  display: grid;
+  align-content: center;
+  aspect-ratio: 16 / 9;
+  padding: 0 clamp(0.5rem, 3vw, 3rem);
+  box-sizing: border-box;
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  background: var(--panel);
+}
+
+.music-slide__note {
+  margin: 0;
+  font-size: clamp(1.1rem, 2vw, 1.8rem);
+  white-space: pre-line;
+}
+
+.music-slide__text {
+  min-width: 0;
+  /* A panel, so a theme's margin drawings never sit behind the title on a projector. */
+  padding: clamp(0.75rem, 1.5vw, 1.5rem);
+  border-radius: 1rem;
+  background: var(--panel);
+}
+
+.music-slide__title {
+  margin: 0 0 0.5rem;
+  font-size: clamp(1.9rem, 3.8vw, 4.5rem);
+  line-height: 1.05;
+  overflow-wrap: anywhere;
+}
+
+.music-slide__title a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.music-slide__meta {
+  margin: 0;
+  font-size: clamp(1rem, 1.5vw, 1.6rem);
+}
+
+.music-slides__steps {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: 0.75rem;
+}
+
+.music-slides .music-slides__steps :is(a, span).music-slides__step {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: clamp(3.25rem, 6vw, 4.75rem);
+  border: 1px solid var(--line);
+  border-radius: 0.9rem;
+  background: var(--button-alt-bg, var(--panel));
+  color: var(--ink);
+  font-size: clamp(1.1rem, 1.8vw, 1.7rem);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.music-slides .music-slides__steps :is(a, span).music-slides__step--next {
+  border-color: transparent;
+  background: var(--embed-accent, var(--button-bg));
+  color: var(--embed-accent-ink, #fff);
+}
+
+.music-slides__step[aria-disabled="true"] {
+  opacity: 0.4;
+}
+
+.music-slides__tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.music-slides__tile a {
+  display: grid;
+  gap: 0.15rem;
+  height: 100%;
+  box-sizing: border-box;
+  padding: 0.5rem 0.65rem;
+  border: 1px solid var(--line);
+  border-radius: 0.6rem;
+  background: var(--panel);
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.music-slides__tile--current a {
+  border: 2px solid var(--embed-accent, var(--ink));
+}
+
+.music-slides__tile-number {
+  font-weight: 700;
+}
+
+.music-slides__tile-title {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-size: 0.85rem;
+  line-height: 1.25;
+}
+
+.music-slides__empty {
+  padding: 2rem 0;
+}

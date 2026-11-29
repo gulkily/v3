@@ -52,6 +52,7 @@ final class TemplateRenderer
         'board.php' => ['/assets/thread-list.css', '/assets/compose.css'],
         'board_list.php' => ['/assets/thread-list.css', '/assets/compose.css'],
         'music.php' => ['/assets/thread-list.css', '/assets/compose.css'],
+        'music_slides.php' => ['/assets/music-slides.css'],
         'compose_reply.php' => ['/assets/compose.css'],
         'compose_thread.php' => ['/assets/compose.css'],
         'qdb_add.php' => ['/assets/compose.css'],

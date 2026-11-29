@@ -34,6 +34,14 @@ $sinceLabel = (new DateTimeImmutable($since))->format('M j');
 <?php else: ?>
 <?php $thread = $slide['thread']; ?>
   <article class="music-slide" id="post-<?= $e($thread['root_post_id']) ?>">
+    <div class="music-slide__media">
+<?php if ($thread['music_link'] !== null): ?>
+      <?= $br($thread['music_link']) ?>
+      <?= $partial('partials/media_embed_warm_beacon.php', ['thread' => $thread, 'beaconBody' => (string) $thread['body_preview']]) ?>
+<?php else: ?>
+      <p class="music-slide__note"><?= $e((string) $thread['body_preview']) ?></p>
+<?php endif; ?>
+    </div>
     <div class="music-slide__text">
       <h1 class="music-slide__title"><a href="/threads/<?= $e($thread['root_post_id']) ?>"><?= $e($threadTitle($thread)) ?></a></h1>
       <p class="meta music-slide__meta"><?= $rowMeta($thread, 'root_post_created_at') ?></p>
@@ -51,5 +59,10 @@ $sinceLabel = (new DateTimeImmutable($since))->format('M j');
     <span class="music-slides__step music-slides__step--next" aria-disabled="true">Next →</span>
 <?php endif; ?>
   </nav>
+  <ol class="music-slides__tiles" aria-label="This set">
+<?php foreach ($slide['tiles'] as $tile): ?>
+    <li class="music-slides__tile<?= $tile['current'] ? ' music-slides__tile--current' : '' ?>"><a href="<?= $e($tile['href']) ?>"<?= $tile['current'] ? ' aria-current="true"' : '' ?>><span class="music-slides__tile-number"><?= $tile['number'] ?></span> <span class="music-slides__tile-title"><?= $e($threadTitle($tile['thread'])) ?></span></a></li>
+<?php endforeach; ?>
+  </ol>
 <?php endif; ?>
 </section>
