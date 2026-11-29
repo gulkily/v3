@@ -119,6 +119,6 @@ Diff: `image_upload.js`, `composer.php`, `compose.css`, three browser tests, the
 
 ## Commit/merge/publication status
 
-Completion commit pending at time of writing; branch `feat/attach_image_reason`; not merged or deployed.
+Completion commit `1c891b8` on `feat/attach_image_reason`; PR https://github.com/gulkily/v3/pull/471 opened 2026-11-29; not merged or deployed. This handoff commit records those references.
 
 Attribution: Claude · 2026-11-29 UTC · Model: claude-opus-5-5
