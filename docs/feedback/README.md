@@ -29,7 +29,7 @@ Where items came from and what is not yet folded in: [history](HISTORY.md).
 | [PF-20261111-F03](items/PF-20261111-F03.txt) | Gloss and Gloss Dark are the ZenMemes defaults | blocked | deployed | 0.10 | 0.2 | 1 |
 | [PF-20261111-F19](items/PF-20261111-F19.txt) | Midnight Like and Flag match Word 97 | blocked | deployed | 0.05 | 0.03 | 1 |
 | [PF-20261111-F32](items/PF-20261111-F32.txt) | Close the ... menu on outside click | blocked | deployed | 0.05 | 0.1 | 1 |
-| [PF-20261111-F37](items/PF-20261111-F37.txt) | frm.py prints the thread link | blocked | deployed | 0.03 | 0.1 | 2 |
+| [PF-20261111-F37](items/PF-20261111-F37.txt) | frm.py prints the thread link | blocked | locally-verified | 0.03 | 0.1 | 2 |
 | [PF-20261111-F52](items/PF-20261111-F52.txt) | PHP and Perl versions of frm.py | blocked | deployed | 0.6 | 0.05 | 1 |
 | [PF-20261114-F01](items/PF-20261114-F01.txt) | Client-side preferences page | blocked | deployed | 0.15 | 0.15 | 2 |
 | [PF-20261114-F02](items/PF-20261114-F02.txt) | Gallery zoom | blocked | deployed | 0.12 | 0.1 | 1 |
