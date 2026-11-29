@@ -90,6 +90,20 @@
       button.textContent = 'Send now';
       status.append(label, ' · ', button);
       card.appendChild(status);
+    } else if (message.delivery_state === 'kept_local') {
+      card.dataset.deliveryState = 'kept_local';
+      const status = document.createElement('p');
+      status.dataset.role = 'send-status';
+      status.className = 'private-message-send-status';
+      const label = document.createElement('span');
+      label.textContent = 'Kept here only';
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'private-message-send-action';
+      button.dataset.role = 'delivery-send-now';
+      button.textContent = 'Send now';
+      status.append(label, ' · ', button);
+      card.appendChild(status);
     }
     return card;
   }
@@ -516,7 +530,15 @@
       showStatus(card, 'Sending to ' + relay.host() + '…');
       card.classList.remove('is-unsent');
       if (focused) { card.tabIndex = -1; card.focus({ preventScroll: true }); }
-      relay.deliver(card.dataset.privateMessageId, { reencrypt: card.dataset.deliveryReencrypt === '1' }).then(function (result) {
+      // A message kept here becomes waiting again first, and is re-encrypted with this browser's keys.
+      const kept = card.dataset.deliveryState === 'kept_local';
+      const ready = kept ? relay.request({ action: 'send_kept', message_id: card.dataset.privateMessageId }).then(function () {
+        card.dataset.deliveryState = 'waiting';
+        card.dataset.deliveryReencrypt = '1';
+      }) : Promise.resolve();
+      ready.then(function () {
+        return relay.deliver(card.dataset.privateMessageId, { reencrypt: card.dataset.deliveryReencrypt === '1' });
+      }).then(function (result) {
         clearSendStatus(card);
         delete card.dataset.deliveryState;
         delete card.dataset.deliveryReencrypt;
@@ -530,7 +552,12 @@
         card.dispatchEvent(new CustomEvent('private-message-delivered', { bubbles: true, detail: { messageId: card.dataset.privateMessageId } }));
       }, function (error) {
         root.dispatchEvent(new CustomEvent('private-message-before-append'));
-        const button = showStatus(card, 'Not sent yet', 'Send now', function () { deliver(card); }, null);
+        // No key here opens it: keep it here again, with the reason, and say so.
+        if (error.code === 'undecryptable') {
+          relay.request({ action: 'keep_local', message_id: card.dataset.privateMessageId, reason: error.message }).catch(function () {});
+          card.dataset.deliveryState = 'kept_local';
+        }
+        const button = showStatus(card, error.code === 'undecryptable' ? 'Kept here only' : 'Not sent yet', 'Send now', function () { deliver(card); }, null);
         card.appendChild(relay.detailsNode(error));
         if (focused && button) button.focus({ preventScroll: true });
         root.dispatchEvent(new CustomEvent('private-message-appended', { detail: { card: card } }));

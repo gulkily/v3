@@ -59,6 +59,8 @@ final class LocalDevelopmentRemoteController
                 'waiting' => $this->waiting(),
                 'earlier' => $this->earlier(),
                 'mark_earlier' => $this->markEarlier(),
+                'keep_local' => $this->keepLocal(),
+                'send_kept' => $this->sendKept(),
                 default => throw new InvalidArgumentException('Unknown action.'),
             };
             $this->send(['status' => 'ok'] + $result + ['source' => $remote->source()], 200);
@@ -258,6 +260,31 @@ final class LocalDevelopmentRemoteController
             $marked++;
         }
         return ['marked' => $marked];
+    }
+
+    /** A waiting message of yours that no key in this browser opens: keep it here, with the reason. @return array{kept:bool} */
+    private function keepLocal(): array
+    {
+        $own = $this->connectedOwn();
+        $messageId = $this->field('message_id', 128);
+        $message = $this->stores()[0]->message($messageId);
+        if ($message === null || $message['sender_username_token'] !== $own['username_token']) {
+            throw new InvalidArgumentException('No message of yours has this ID here.');
+        }
+        return ['kept' => $this->stores()[0]->deliveries()->keepLocal($messageId, $this->field('reason', 500))];
+    }
+
+    /** Send now on a message kept here: waiting again (re-encrypt first); the page then delivers it. @return array{waiting:bool} */
+    private function sendKept(): array
+    {
+        $own = $this->connectedOwn();
+        $messageId = $this->field('message_id', 128);
+        $message = $this->stores()[0]->message($messageId);
+        if ($message === null || $message['sender_username_token'] !== $own['username_token']) {
+            throw new InvalidArgumentException('No message of yours has this ID here.');
+        }
+        $this->stores()[0]->deliveries()->unkeep($messageId);
+        return ['waiting' => ($this->stores()[0]->deliveries()->get($messageId)['state'] ?? '') === 'waiting'];
     }
 
     /** @return array{replaced:bool} */

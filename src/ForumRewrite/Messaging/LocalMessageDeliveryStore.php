@@ -100,6 +100,24 @@ final class LocalMessageDeliveryStore
         $this->pdo->prepare('UPDATE private_message_deliveries SET reencrypt = 0 WHERE message_id = ? AND state = \'waiting\'')->execute([$messageId]);
     }
 
+    /** A waiting message that cannot be sent (no key here opens it): kept here, with the reason. */
+    public function keepLocal(string $messageId, string $reason): bool
+    {
+        $statement = $this->pdo->prepare('UPDATE private_message_deliveries SET state = \'kept_local\', last_error = ?, last_attempt_at = ?
+            WHERE message_id = ? AND state = \'waiting\'');
+        $statement->execute([mb_substr($reason, 0, 500), gmdate('Y-m-d\TH:i:s\Z'), $messageId]);
+        return $statement->rowCount() === 1;
+    }
+
+    /** Send a kept message after all (another browser may hold its key): waiting again, re-encrypt first. */
+    public function unkeep(string $messageId): bool
+    {
+        $statement = $this->pdo->prepare('UPDATE private_message_deliveries SET state = \'waiting\', reencrypt = 1
+            WHERE message_id = ? AND state = \'kept_local\'');
+        $statement->execute([$messageId]);
+        return $statement->rowCount() === 1;
+    }
+
     /** Earlier local-only messages: waiting (to send, re-encrypted) or kept_local. */
     public function markEarlier(string $messageId, string $state): void
     {

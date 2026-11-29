@@ -81,6 +81,23 @@ final class LocalMessageSendTest
         assertSame([], $this->calls);
     }
 
+    public function testAMessageNoKeyOpensIsKeptAndCanBeSentLater(): void
+    {
+        $store = $this->store(['m-old' => true]);
+        $deliveries = $store->deliveries();
+        assertSame(false, $deliveries->unkeep('m-old'), 'Only a kept message can be sent later');
+        assertSame(true, $deliveries->keepLocal('m-old', 'No key in this browser can open this message.'));
+        $record = $deliveries->get('m-old');
+        assertSame(['kept_local', 'No key in this browser can open this message.'], [$record['state'], $record['last_error']]);
+        assertSame([], $store->waitingFrom('alice'), 'A kept message no longer blocks catch-up');
+        assertSame([], $store->earlierFrom('alice'), 'Nor is it asked about as an earlier message');
+        assertSame(false, $deliveries->keepLocal('m-old', 'again'), 'Keeping needs a waiting message');
+        // Send now from a browser that holds its key: waiting again, re-encrypt first.
+        assertSame(true, $deliveries->unkeep('m-old'));
+        assertSame(['waiting', 1], [$deliveries->get('m-old')['state'], $deliveries->get('m-old')['reencrypt']]);
+        assertSame(['m-old'], array_column($store->waitingFrom('alice'), 'message_id'));
+    }
+
     public function testKeysComeFromTheSourceForBothSides(): void
     {
         $keys = (new LocalMessageSend($this->store([])))->keys($this->remote(), self::OWN, 'Bob');

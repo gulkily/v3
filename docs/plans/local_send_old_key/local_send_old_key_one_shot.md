@@ -8,7 +8,7 @@ Extended estimates: enabled. No alternatives or work units, so no unit estimates
 
 **Cycle estimate: 0.25**
 
-Status: planned; next permitted action: implement.
+Status: implemented and committed; next permitted action: maintainer review (PR). Feedback item: none matched.
 
 Original request: Ilya pasted a failure from Pull in his local copy and asked "can you please help me with this" (2026-11-29):
 
@@ -62,3 +62,26 @@ Debug log: [local_send_old_key_debug_log.md](local_send_old_key_debug_log.md)
 
 Study history:
 - 2026-11-29 UTC, intake: **0.25**, after reading the re-encryption and catch-up code (not a clean intake). Claude, single exposed rater. Scope v1. Reference R1, hashes not re-verified.
+
+## Implementation
+
+- `local_relay.js` decrypts with this browser's key and the set-aside `forum_pki_previous_private_key`. If neither opens the message, it fails with code `undecryptable`; the Details carry `step: local send: re-encrypt`, `message_id` and `keys_tried` (fingerprints only). Every delivery failure now carries `message_id`.
+- `local_message_pull.js` `sendWaiting()`:
+  - a message no key opens is kept (`keep_local`) and the pass continues;
+  - any other failure stops sending, but the pull still runs;
+  - the final status names both, as a warning with Details.
+
+  `setStatus` now shows Details for a warning that has an error.
+- New `LocalMessageDeliveryStore::keepLocal()` (waiting → kept, with the reason) and `unkeep()` (kept → waiting, re-encrypt first). New relay actions `keep_local` and `send_kept`.
+- Cards: `kept_local` renders **Kept here only · Send now**, server-side and in `messageCard()`. Send now runs `send_kept`, then the usual delivery; if the key is still missing, the card says Kept here only again.
+- **Beyond the plan:** Send now on kept cards. Ilya replaced his old local key with the Replace dialog of #455, before #457 started setting it aside. So his old messages may have no key in this browser, and only another browser (with its own key) could send them. Without Send now they would be stuck.
+
+## Verification
+
+- `local_message_send.mjs` adds a sixth case, replaying the reported condition: an earlier message encrypted only to an older Alice key that is set aside is sent and readable by Bob's new key; one encrypted to a key the browser lacks is kept. The Pull completes, and the status says "1 message written here was kept here only…", with Details naming the step, the message ID and both fingerprints tried, and no key material. A later Pull is not blocked or asked again; the card says Kept here only; with the key set aside, Send now sends it.
+- New `LocalMessageSendTest::testAMessageNoKeyOpensIsKeptAndCanBeSentLater`.
+- Passing: `key_handoff.mjs`, `private_message_chat_recovery.mjs`, `private_message_redesign.mjs`, `private_message_history.mjs` and `private_message_compose.cjs`. Smoke set plus the related PHP tests: 519 of 519. Full suite not run.
+- `local_message_pull.mjs` timed out once while six test runs shared the machine: the page's own attempt to start the task worker gave up. That path is untouched here, and the test passes when run alone.
+- Unverified: Ilya's own copy. If his old local key isn't set aside in his browser, his earlier messages will show Kept here only; Send now from the browser they were written in should send them.
+
+Retrospective assessment: **0.30** (Send now on kept cards was added).

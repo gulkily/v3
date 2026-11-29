@@ -190,8 +190,8 @@ try {
   fixture({ action: 'seed-approvals', fingerprints: [alice.fingerprint, bob.fingerprint, bobNew.fingerprint] });
 
   // 5. Two messages written here before sending existed (no record): asked about once after the pull.
-  const earlier = async (id, text, minute) => {
-    const armored = await pgp.encrypt({ message: await pgp.createMessage({ text }), encryptionKeys: [alice.public, bob.public], signingKeys: alice.private, format: 'armored' });
+  const earlier = async (id, text, minute, encryptionKeys = [alice.public, bob.public]) => {
+    const armored = await pgp.encrypt({ message: await pgp.createMessage({ text }), encryptionKeys, signingKeys: alice.private, format: 'armored' });
     php(`(new ForumRewrite\\Messaging\\PrivateMessageStore(new PDO('sqlite:${localDb}')))->storeEnvelope(${JSON.stringify(id)}, '2026-11-20T10:0${minute}:00Z', 'alice', 'bob', ${JSON.stringify('openpgp:' + alice.fingerprint.toLowerCase())}, ${JSON.stringify(armored)});`);
   };
   await earlier('earlier-send', 'written here before sending existed', 1);
@@ -223,9 +223,50 @@ try {
   assert.match(await summary(page).textContent(), /^Pulled: 0 new/);
   assert.equal(await earlierBox.isHidden(), true, 'Not asked again');
 
+  // 6. Written here with an older key of Alice's (as before Connect replaced it), not to her current one.
+  //    With that key set aside in this browser, it is re-encrypted and sent; with no key that opens
+  //    it, it is kept here, the Pull still completes, and Send now works once a key is available.
+  const oldAlice = await key('alice'), stranger = await key('alice');
+  await earlier('earlier-old-key', 'written with the old local key', 3, [oldAlice.public, bob.public]);
+  await earlier('earlier-no-key', 'written with a key this browser lacks', 4, [stranger.public, bob.public]);
+  await page.evaluate(old => {
+    localStorage.setItem('forum_pki_previous_private_key', old.privateKey);
+    localStorage.setItem('forum_pki_previous_fingerprint', old.fingerprint);
+  }, { privateKey: oldAlice.privateKey, fingerprint: oldAlice.fingerprint });
+  await page.getByRole('button', { name: 'Pull new messages' }).click();
+  await earlierBox.getByText('2 messages you wrote here aren’t on').waitFor({ timeout: 120000 });
+  await earlierBox.getByRole('button', { name: 'Send them' }).click();
+  await status(page).filter({ hasText: 'Sent 1 message to' }).waitFor({ timeout: 60000 });
+  assert.match(await status(page).textContent(), /1 message written here was kept here only: no key in this browser can open it/);
+  const keptDetails = await page.locator('[data-local-pull-details] pre').textContent();
+  for (const line of ['step: local send: re-encrypt', 'message_id: earlier-no-key', 'keys_tried: ' + alice.fingerprint.toUpperCase() + ', ' + oldAlice.fingerprint.toUpperCase()]) {
+    assert(keptDetails.includes(line), 'Details include ' + line + '\n' + keptDetails);
+  }
+  assert.doesNotMatch(keptDetails, /PRIVATE KEY/);
+  assert.equal(await readableBy(bobNew, row(sourceDb, 'earlier-old-key')[0].encrypted_envelope), 'written with the old local key');
+  assert.equal(delivery('earlier-no-key').state, 'kept_local');
+  assert.equal(row(sourceDb, 'earlier-no-key').length, 0, 'An envelope for keys we cannot open is never sent');
+  // A later Pull is not blocked or asked again.
+  await page.getByRole('button', { name: 'Pull new messages' }).click();
+  await status(page).filter({ hasText: 'Connected. Open Messages' }).waitFor({ timeout: 120000 });
+  assert.match(await summary(page).textContent(), /^Pulled: 0 new/);
+  assert.equal(await earlierBox.isHidden(), true);
+  // The card says so; Send now works from a browser that holds the key.
+  await page.goto(local + '/messages/conversation/bob');
+  const keptCard = page.locator('[data-private-message-id="earlier-no-key"]');
+  await keptCard.locator('[data-role="send-status"]').filter({ hasText: 'Kept here only' }).waitFor({ timeout: 60000 });
+  await page.evaluate(other => {
+    localStorage.setItem('forum_pki_previous_private_key', other.privateKey);
+    localStorage.setItem('forum_pki_previous_fingerprint', other.fingerprint);
+  }, { privateKey: stranger.privateKey, fingerprint: stranger.fingerprint });
+  await keptCard.getByRole('button', { name: 'Send now' }).click();
+  await page.waitForFunction(() => { const c = document.querySelector('[data-private-message-id="earlier-no-key"]'); return c && !c.dataset.deliveryState && !c.querySelector('[data-role="send-status"]'); }, null, { timeout: 60000 });
+  assert.equal(await readableBy(bobNew, row(sourceDb, 'earlier-no-key')[0].encrypted_envelope), 'written with a key this browser lacks');
+  assert.equal(delivery('earlier-no-key').state, 'sent');
+
   assert.deepEqual(errors, []);
   assert.doesNotMatch(log, /PRIVATE KEY BLOCK/);
-  console.log('PASS local send: saved then sent with the same ID and time; relay blocked keeps it waiting across a reload; Send now re-encrypts and sends once; Pull sends waiting first for a key added later; earlier messages: Send it, Leave it here; Pull adds 0. Artifacts: ' + root);
+  console.log('PASS local send: saved then sent with the same ID and time; relay blocked keeps it waiting across a reload; Send now re-encrypts and sends once; Pull sends waiting first for a key added later; earlier messages: Send it, Leave it here; Pull adds 0; an old key set aside re-encrypts, a key we lack keeps it here without blocking Pull, Send now later.  Artifacts: ' + root);
 } catch (error) {
   console.error(log.split('\n').filter(line => !/Accepted|Closing|\[200\]|V3DEV\t200/.test(line)).slice(-60).join('\n'));
   if (page) console.error('PAGE:\n' + await page.locator('main').innerText().catch(() => '(no page)'));
