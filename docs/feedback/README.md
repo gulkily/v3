@@ -256,6 +256,7 @@ Where items came from and what is not yet folded in: [history](HISTORY.md).
 | [PF-20261121-B01](items/PF-20261121-B01.txt) | Keep the Arena header Deploy now button readable on hover | blocked | deployed | — | — | 1 |
 | [PF-20261122-B04](items/PF-20261122-B04.txt) | Recent text shows through the Pending author summary in Ochre | blocked | deployed | — | — | 1 |
 | [PF-20261125-B01](items/PF-20261125-B01.txt) | New key registration fails the first time with "Couldn't publish your key." | blocked | deployed | — | — | 1 |
+| [PF-20261129-B02](items/PF-20261129-B02.txt) | Post "..." menu needs a second tap on iPhone | blocked | locally-verified | — | — | 1 |
 | [PF-20261129-B03](items/PF-20261129-B03.txt) | Header Deploy now button disappears between pages | blocked | locally-verified | — | — | 1 |
 | [PF-20261122-B01](items/PF-20261122-B01.txt) | Tools → Import failure line shows the elapsed time, not the reason | ready | unknown | — | — | 0 |
 | [PF-20261122-B02](items/PF-20261122-B02.txt) | Last import can show the wrong run for two imports in one second | ready | unknown | — | — | 0 |
@@ -330,7 +331,6 @@ Where items came from and what is not yet folded in: [history](HISTORY.md).
 | [PF-20261111-B33](items/PF-20261111-B33.txt) | Like button makes the page jump | untriaged | unknown | — | — | 6 |
 | [PF-20261123-B01](items/PF-20261123-B01.txt) | Distinguish image-only links in the Zen meme gallery | untriaged | unknown | — | — | 0 |
 | [PF-20261129-B01](items/PF-20261129-B01.txt) | Like feedback runs off the post card | untriaged | unknown | — | — | 1 |
-| [PF-20261129-B02](items/PF-20261129-B02.txt) | Post "..." menu needs a second tap on iPhone | untriaged | unknown | — | — | 1 |
 | [PF-20261129-B04](items/PF-20261129-B04.txt) | Starfield key image doesn't save to Photos on iPhone | untriaged | unknown | — | — | 1 |
 | [PF-20261129-B05](items/PF-20261129-B05.txt) | Recent: replies look like copies of one post | untriaged | unknown | — | — | 1 |
 | [PF-20261129-B06](items/PF-20261129-B06.txt) | Quill leaves a reset handshake unresolved | untriaged | unknown | — | — | 7 |
