@@ -3,7 +3,7 @@ Debug mode: enabled (project marker `.railspike_debug_on`)
 Effort study: `railspike-effort` / `v3/music_slides_open`; host ledger [music_slides_open.md](../effort_ledger/music_slides_open.md); standing P2 enrollment
 Extended estimates: enabled (no real alternatives or work units; no unit estimates)
 **Cycle estimate: 0.15**
-Status: implemented and verified locally; next permitted action: PR (merge and deploy need the maintainer)
+Status: implemented; PR #473 open (merge and deploy need the maintainer)
 
 ## Original request
 
@@ -86,3 +86,4 @@ Delivered as planned: the slides are every playable #music track, newest shared 
 Intake 0.15 (above). Closeout retrospective **0.15**. Single exposed Claude rater. Maintainer judgment pending. Measured time unknown.
 
 *— Claude · 2026-11-29 UTC · Model: claude-opus-5-5*
+- 2026-11-29: implementation commit `e87f95f0a`; PR #473 opened.
