@@ -7,7 +7,6 @@ namespace ForumRewrite\Http;
 use ForumRewrite\Pagination\PageNavigation;
 use ForumRewrite\ReadModel\TagPage;
 use ForumRewrite\ReadModel\ThreadRepository;
-use ForumRewrite\SiteProfileRegistry;
 use ForumRewrite\View\MediaEmbedDetector;
 
 /**
@@ -18,8 +17,6 @@ use ForumRewrite\View\MediaEmbedDetector;
 final class MusicPageController
 {
     public const TAG = 'music';
-    /** The set without a `since` date: the last week, so the Friday meeting gets everything since the last one. */
-    public const DEFAULT_DAYS = 7;
     /** Slides in the tile row around the current one. */
     private const TILE_WINDOW = 9;
 
@@ -37,13 +34,12 @@ final class MusicPageController
             return $thread + ['music_link' => $first === null ? null : $first['url']];
         }, $selected['items']);
 
-        // Friday listen: the default slides set, named by its size; absent when empty or switched off.
+        // Play all: the slides queue, named by its size; absent when empty or switched off.
         $listen = null;
         if ($this->routeServices->featureFlags()->isEnabled(\ForumRewrite\Support\FeatureFlags\FeatureFlagRegistry::MUSIC_SLIDES_ENABLED)) {
-            $since = self::defaultSince();
-            $count = count(TagPage::since($this->routeServices->pdo(), self::TAG, $since));
+            $count = count($this->playable());
             if ($count > 0) {
-                $listen = ['href' => self::slidesHref(null, $since->format('Y-m-d')), 'count' => $count, 'since' => $since->format('M j')];
+                $listen = ['href' => self::slidesHref(null), 'count' => $count];
             }
         }
 
@@ -69,79 +65,59 @@ final class MusicPageController
     }
 
     /**
-     * One slide of the set: every #music thread first posted on or after the
-     * `since` day (a local day in the site's calendar time zone), oldest first.
-     * Without a thread ID the set opens on its first track.
+     * One slide of the queue: every #music thread whose opening post has a
+     * playable link, newest shared first, with no end. Without a thread ID the
+     * queue opens on its newest track.
      *
      * @return array{status:int, html?:string, location?:string}
      */
-    public function slides(?string $threadId, mixed $since): array
+    public function slides(?string $threadId): array
     {
-        $zone = SiteProfileRegistry::calendarTimeZone() ?? new \DateTimeZone('UTC');
-        $day = self::sinceDay($since, $zone);
-        if ($day === null) {
-            return ['status' => 400, 'html' => $this->renderSlides([
-                'error' => [
-                    'message' => 'That date isn\'t one we can read. Pick a day like 2026-11-21.',
-                    'details' => "Step: music slides since\nValue: " . substr(is_string($since) ? $since : gettype($since), 0, 80) . "\nExpected: YYYY-MM-DD",
-                ],
-                'since' => self::defaultSince($zone)->format('Y-m-d'),
-                'slide' => null,
-            ])];
-        }
         $pdo = $this->routeServices->pdo();
-        $ids = TagPage::since($pdo, self::TAG, $day);
-        $sinceValue = $day->format('Y-m-d');
+        $ids = array_keys($this->playable());
         if ($threadId !== null && !in_array($threadId, $ids, true)) {
-            // A track that left the set (untagged, retracted, older): back to the set's start.
-            return ['status' => 303, 'location' => self::slidesHref(null, $sinceValue)];
+            // Not playable, untagged or retracted: back to the queue's start.
+            return ['status' => 303, 'location' => self::slidesHref(null)];
         }
         $index = $threadId === null ? 0 : (int) array_search($threadId, $ids, true);
         $slide = null;
-        if ($ids !== []) {
-            $thread = ThreadRepository::byId($pdo, $ids[$index]);
-            if ($thread !== null) {
-                $first = (new MediaEmbedDetector())->detect((string) ($thread['body_preview'] ?? ''))[0] ?? null;
-                $slide = [
-                    'thread' => $thread + ['music_link' => $first === null ? null : $first['url']],
-                    'position' => $index + 1,
-                    'total' => count($ids),
-                    'previous_href' => $index > 0 ? self::slidesHref($ids[$index - 1], $sinceValue) : null,
-                    'next_href' => $index < count($ids) - 1 ? self::slidesHref($ids[$index + 1], $sinceValue) : null,
-                    'tiles' => $this->tiles($pdo, $ids, $index, $sinceValue),
-                ];
-            }
+        $thread = $ids === [] ? null : ThreadRepository::byId($pdo, $ids[$index]);
+        if ($thread !== null) {
+            $first = (new MediaEmbedDetector())->detect((string) ($thread['body_preview'] ?? ''))[0] ?? null;
+            $slide = [
+                'thread' => $thread + ['music_link' => $first === null ? null : $first['url']],
+                'position' => $index + 1,
+                'total' => count($ids),
+                'previous_href' => $index > 0 ? self::slidesHref($ids[$index - 1]) : null,
+                'next_href' => $index < count($ids) - 1 ? self::slidesHref($ids[$index + 1]) : null,
+                'tiles' => $this->tiles($pdo, $ids, $index),
+            ];
         }
 
-        return ['status' => 200, 'html' => $this->renderSlides(['error' => null, 'since' => $sinceValue, 'slide' => $slide])];
+        return ['status' => 200, 'html' => $this->renderSlides(['slide' => $slide])];
     }
 
-    /** The slides address: readable, with the set's day always spelled out so it never drifts. */
-    public static function slidesHref(?string $threadId, string $since): string
+    /** A slide's address: readable, the thread ID alone. */
+    public static function slidesHref(?string $threadId): string
     {
-        return '/music/slides/' . ($threadId === null ? '' : rawurlencode($threadId)) . '?since=' . rawurlencode($since);
+        return '/music/slides/' . ($threadId === null ? '' : rawurlencode($threadId));
     }
 
-    /** The first day of the default set: a week ago, in the site's time zone. */
-    public static function defaultSince(?\DateTimeZone $zone = null): \DateTimeImmutable
+    /**
+     * The queue: #music threads whose opening post has a recognized player link,
+     * newest shared first. Text-only posts are left out.
+     *
+     * @return array<string, true> thread IDs in queue order
+     */
+    private function playable(): array
     {
-        $zone ??= SiteProfileRegistry::calendarTimeZone() ?? new \DateTimeZone('UTC');
-
-        return (new \DateTimeImmutable('today', $zone))->modify('-' . self::DEFAULT_DAYS . ' days');
-    }
-
-    /** Midnight at the start of the `since` day in the site's zone; the default set when absent; null when unreadable. */
-    private static function sinceDay(mixed $since, \DateTimeZone $zone): ?\DateTimeImmutable
-    {
-        if ($since === null || $since === '') {
-            return self::defaultSince($zone);
-        }
-        if (!is_string($since) || preg_match('/^(\d{4})-(\d{2})-(\d{2})$/', $since, $parts) !== 1
-            || !checkdate((int) $parts[2], (int) $parts[3], (int) $parts[1])) {
-            return null;
+        $detector = new MediaEmbedDetector();
+        $ids = [];
+        foreach (TagPage::newestShared($this->routeServices->pdo(), self::TAG) as $row) {
+            if ($detector->detect($row['body_preview']) !== []) $ids[$row['root_post_id']] = true;
         }
 
-        return new \DateTimeImmutable($since . ' 00:00:00', $zone);
+        return $ids;
     }
 
     /**
@@ -150,14 +126,14 @@ final class MusicPageController
      * @param list<string> $ids
      * @return list<array{number:int, href:string, current:bool, thread:array<string, mixed>}>
      */
-    private function tiles(\PDO $pdo, array $ids, int $index, string $since): array
+    private function tiles(\PDO $pdo, array $ids, int $index): array
     {
         $start = max(0, min($index - intdiv(self::TILE_WINDOW, 2), count($ids) - self::TILE_WINDOW));
         $tiles = [];
         foreach (array_slice($ids, $start, self::TILE_WINDOW, true) as $position => $id) {
             $thread = ThreadRepository::byId($pdo, $id);
             if ($thread === null) continue;
-            $tiles[] = ['number' => $position + 1, 'href' => self::slidesHref($id, $since), 'current' => $position === $index, 'thread' => $thread];
+            $tiles[] = ['number' => $position + 1, 'href' => self::slidesHref($id), 'current' => $position === $index, 'thread' => $thread];
         }
 
         return $tiles;

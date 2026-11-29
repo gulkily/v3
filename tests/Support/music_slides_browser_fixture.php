@@ -2,8 +2,9 @@
 
 declare(strict_types=1);
 
-// Seeds a mitrapclub instance with nine #music tracks from the last week (oldest first:
-// YouTube, Spotify, SoundCloud, then YouTube) and a stored poster for each YouTube video.
+// Seeds a mitrapclub instance with nine playable #music tracks, listed in queue order (newest
+// shared first: YouTube, Spotify, SoundCloud, then YouTube), one text-only #music post that
+// must not get a slide, and a stored poster for each YouTube video.
 if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }
 require dirname(__DIR__, 2) . '/autoload.php';
 
@@ -29,9 +30,10 @@ $ids = [];
 foreach ($tracks as $n => [$subject, $url]) {
     $id = sprintf('thread-music-%02d', $n + 1);
     $ids[] = $id;
-    $at = gmdate('Y-m-d\TH:i:s\Z', time() - (6 * 86400) + $n * 3600 * 12);
+    $at = gmdate('Y-m-d\TH:i:s\Z', time() - 3600 - $n * 3600 * 12);
     file_put_contents($root . '/repository/records/posts/' . $id . '.txt', "Post-ID: {$id}\nCreated-At: {$at}\nBoard-Tags: music\nSubject: {$subject}\n\n{$url}\n");
 }
+file_put_contents($root . '/repository/records/posts/thread-music-text.txt', "Post-ID: thread-music-text\nCreated-At: " . gmdate('Y-m-d\TH:i:s\Z', time() - 60) . "\nBoard-Tags: music\nSubject: What are you listening to?\n\nTell us.\n");
 exec('cd ' . escapeshellarg($root . '/repository') . ' && git add -A && git -c user.name=t -c user.email=t@example.invalid commit -qm tracks 2>&1');
 $repository = new \ForumRewrite\Canonical\CanonicalRecordRepository($root . '/repository');
 (new \ForumRewrite\ReadModel\ReadModelBuilder($root . '/repository', $root . '/read.sqlite3', $repository))->rebuild();
@@ -44,4 +46,4 @@ foreach ($tracks as [$subject, $url]) {
     imagejpeg($image, $posters . '/' . $m[1] . '.jpg', 80);
 }
 $sites = \ForumRewrite\SiteProfileRegistry::all();
-echo json_encode(['ids' => $ids, 'themes' => $sites['mitrapclub']['permittedThemes']], JSON_THROW_ON_ERROR);
+echo json_encode(['ids' => $ids, 'textOnly' => 'thread-music-text', 'themes' => $sites['mitrapclub']['permittedThemes']], JSON_THROW_ON_ERROR);

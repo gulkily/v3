@@ -80,19 +80,22 @@ final class MusicPageTest
         return substr($page, (int) $start, (int) strpos($page, '</article>', (int) $start) - (int) $start);
     }
 
-    public function testFridayListenLinksTheLastWeekAsSlides(): void
+    public function testPlayAllLinksEveryPlayableTrackAsSlides(): void
     {
+        // Each case writes its posts before the first render, so it never depends on a read-model refresh.
         $this->withSite('mitrapclub', function (string $repositoryRoot, string $databasePath): void {
-            $application = new Application(dirname(__DIR__), $repositoryRoot, $databasePath);
-            assertStringNotContains('music-listen', $this->markup($this->render($application, '/music/')), 'No link while the week is empty.');
-
-            $this->writePost($repositoryRoot, 'thread-music-recent', "Subject: KOAD - dirty\n\nhttps://www.youtube.com/watch?v=B7Gj3YodcWU", gmdate('Y-m-d\TH:i:s\Z', time() - 86400), 'music');
-            $this->writePost($repositoryRoot, 'thread-music-stale', "Subject: DC3 - SEEK\n\nhttps://www.youtube.com/watch?v=GQLciY_ityU", gmdate('Y-m-d\TH:i:s\Z', time() - 20 * 86400), 'music');
+            $this->writePost($repositoryRoot, 'thread-music-text', "Subject: What are you listening to?\n\nTell us.", '2026-11-23T00:00:00Z', 'music');
+            $this->commit($repositoryRoot);
+            assertStringNotContains('music-listen', $this->markup($this->render(new Application(dirname(__DIR__), $repositoryRoot, $databasePath), '/music/')), 'No link without a playable track.');
+        });
+        $this->withSite('mitrapclub', function (string $repositoryRoot, string $databasePath): void {
+            $this->writePost($repositoryRoot, 'thread-music-text', "Subject: What are you listening to?\n\nTell us.", '2026-11-23T00:00:00Z', 'music');
+            $this->writePost($repositoryRoot, 'thread-music-recent', "Subject: KOAD - dirty\n\nhttps://www.youtube.com/watch?v=B7Gj3YodcWU", '2026-11-24T00:00:00Z', 'music');
+            $this->writePost($repositoryRoot, 'thread-music-old', "Subject: DC3 - SEEK\n\nhttps://www.youtube.com/watch?v=GQLciY_ityU", '2025-03-01T00:00:00Z', 'music');
             $this->commit($repositoryRoot);
             $page = $this->markup($this->render(new Application(dirname(__DIR__), $repositoryRoot, $databasePath), '/music/'));
-            $since = (new DateTimeImmutable('today', new DateTimeZone('America/New_York')))->modify('-7 days');
-            assertStringContains('<a class="music-listen" href="/music/slides/?since=' . $since->format('Y-m-d') . '"', $page);
-            assertStringContains('1 track since ' . $since->format('M j'), $page, 'Counts only the last week.');
+            assertStringContains('<a class="music-listen" href="/music/slides/"', $page);
+            assertStringContains('<strong>Play all</strong> <span class="meta">2 tracks</span>', $page, 'Counts every playable track, old ones included, and not the text post.');
 
             putenv('FORUM_MUSIC_SLIDES_ENABLED=false');
             try {

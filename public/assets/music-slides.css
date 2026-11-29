@@ -1,5 +1,5 @@
-/* Music slides (/music/slides/): one track at a time, big enough to read across
-   a room on a projector. Wider than the reading column; on a wide screen the
+/* Music slides (/music/slides/): one track at a time, newest first, big enough
+   to read across a room on a projector. Wider than the reading column; on a wide screen the
    poster sits beside the title, on a phone they stack. Colors come from the
    viewer's theme, so every theme keeps its look. */
 .music-slides {
@@ -17,29 +17,6 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 0.5rem 1rem;
-}
-
-.music-slides__since {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.4rem;
-  margin: 0;
-}
-
-.music-slides__since label {
-  margin: 0;
-}
-
-/* The site's form controls fill their container; this form is one compact row. */
-.music-slides__since :is(input, button) {
-  width: auto;
-  min-height: 2.75rem;
-  margin: 0;
-}
-
-.music-slides__since button {
-  padding: 0 1.1rem;
 }
 
 .music-slides__position {
@@ -88,12 +65,6 @@
   border: 1px solid var(--line);
   border-radius: 1rem;
   background: var(--panel);
-}
-
-.music-slide__note {
-  margin: 0;
-  font-size: clamp(1.1rem, 2vw, 1.8rem);
-  white-space: pre-line;
 }
 
 .music-slide__text {

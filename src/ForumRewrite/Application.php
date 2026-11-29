@@ -1044,9 +1044,9 @@ final class Application
                 return;
             }
             $slideId = rawurldecode((string) ($slideMatch[1] ?? ''));
-            $result = (new \ForumRewrite\Http\MusicPageController($this->routeServices()))->slides($slideId === '' ? null : $slideId, $query['since'] ?? null);
+            $result = (new \ForumRewrite\Http\MusicPageController($this->routeServices()))->slides($slideId === '' ? null : $slideId);
             if (isset($result['location'])) {
-                $this->sendRedirect($result['location'], 'Opening the set from its first track.', 303, activeSection: 'music');
+                $this->sendRedirect($result['location'], 'Opening the queue from its newest track.', 303, activeSection: 'music');
                 return;
             }
             $this->sendHtml((string) $result['html'], $result['status']);
