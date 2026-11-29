@@ -84,12 +84,14 @@ try {
          }
          assert.equal(await page.locator('[data-action="save-compose-outbox"]').isDisabled(),true);
          release();
-         await page.waitForLoadState('networkidle');
+         // Not networkidle: the page keeps a background request open, so it never idles.
+         await page.waitForLoadState('load'); await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
          if (images) {
            await page.waitForFunction(() => typeof document.querySelector('[data-compose-form]').__imageEligible === 'boolean');
-           assert.equal(await page.locator('.image-upload-choose').evaluate(button => !button.hidden),approved);
+           assert.equal(await page.locator('.image-upload-choose').evaluate(button => !button.hidden && !button.disabled),approved);
            await page.locator('.compose-action-menu-toggle').click();
-           assert.equal(await page.locator('.image-upload-choose').isVisible(),approved);
+           assert.equal(await page.locator('.image-upload-choose').isEnabled(),approved);
+           assert.equal(await page.locator('.image-upload-why').isVisible(),!approved);
            await page.locator('.compose-action-menu-toggle').click();
          } else assert.equal(await page.locator('.image-compose-fields').count(),0);
          assert.deepEqual(await geometry(),before,`${path}: ${theme}, ${width}px, images=${images}, approved=${approved}`);
