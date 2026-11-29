@@ -1,9 +1,9 @@
 ID: PF-20261129-B03
 Title: Header Deploy now button disappears between pages
 Kind: bug
-Workflow: untriaged
+Workflow: blocked
 Created: 2026-11-29
-Evidence: unknown
+Evidence: locally-verified
 
 Request:
 The "Deploy now" button that appears in the navbar should stay once it appears, not re-query the server.
@@ -13,3 +13,4 @@ Sources:
 
 Notes:
 Intake: docs/feedback/triage/2026-11-29_proposals.txt (scheduled daily triage, 2026-11-29). Claude's reply: deploy_prompt.js hides it on every page load and re-checks /tools/deploy/ after 3 s; proposes remembering a "behind" answer until a deploy or a 403. Also noted: the flag description says ten minutes where the script uses three.
+2026-11-29: one-shot v3/deploy_prompt_sticky on fix/deploy_prompt_sticky (docs/plans/deploy_prompt_sticky/deploy_prompt_sticky_one_shot.md). A browser remembers a "behind" answer and shows Deploy now from first paint on later pages with no request, until a header deploy reports deployed or up to date, or the server refuses. Verified locally in headless Chrome; awaiting review, deployment and a look on the maintainer's phone. Claim: https://zenmemes.com/threads/thread-20261129004446-f6d39d32#reply-20261129191635-b484cb94b2310afa055bab2681a50654

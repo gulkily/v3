@@ -95,6 +95,15 @@
           document.documentElement.setAttribute('data-viewer-named', '');
         }
       } catch (error) {}
+<?php if ($navigationSlot === 'app' && ($deployPromptScriptPath ?? null) !== null): ?>
+      try {
+        // Header Deploy now (deploy_prompt.js): a browser that deployed before and whose
+        // last check found the site behind shows it before paint, without asking again.
+        if (localStorage.getItem('forum_deploy_prompt') === '1' && localStorage.getItem('forum_deploy_prompt_behind')) {
+          document.documentElement.setAttribute('data-deploy-behind', '');
+        }
+      } catch (error) {}
+<?php endif; ?>
       try {
         // Zoom table text size per kind (ZoomTable, table_zoom.js), restored before paint.
         var tableZoomKeys = <?= json_encode(\ForumRewrite\View\ZoomTable::KINDS, JSON_HEX_TAG | JSON_THROW_ON_ERROR) ?>;
