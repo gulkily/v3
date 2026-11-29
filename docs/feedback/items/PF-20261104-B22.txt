@@ -4,6 +4,8 @@ Kind: bug
 Workflow: untriaged
 Created: 2026-11-04
 Evidence: unknown
+Estimate: 0.15
+Impact: 0.15
 
 Request:
 During image upload, a confusing temporary state appears and then works normally. Investigate the pictured state.
@@ -16,3 +18,4 @@ Notes:
 Screenshot unavailable; do not claim upload failure or data loss.
 Intake: docs/feedback/triage/2026-11-04_proposals.txt (approved by maintainer 2026-11-04). Local snapshot review only; reported runtime/device conditions were not replayed.
 2026-11-14: Triage 2026-11-11 attached 1 source(s): Repeat (Nov 10): the wrong controls show while an image is uploading.
+Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only; impact awaits the maintainer): effort 0.15, impact 0.15. Upload confusion.

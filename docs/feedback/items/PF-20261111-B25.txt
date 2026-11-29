@@ -4,6 +4,8 @@ Kind: bug
 Workflow: untriaged
 Created: 2026-11-11
 Evidence: unknown
+Estimate: 0.3
+Impact: 0.25
 
 Request:
 In high-traffic mode the post ... menu (Retract, Show as Markdown) disappears for everyone, including authors and operators, because cached HTML decides visibility on the server.
@@ -14,3 +16,4 @@ Sources:
 Notes:
 Intake: docs/feedback/triage/2026-11-11_proposals.txt (approved by maintainer 2026-11-14). Local snapshot review only; reported runtime/device conditions were not replayed.
 Agent-filed (Claude) after the maintainer found no menu on a cached page.
+Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only; impact awaits the maintainer): effort 0.3, impact 0.25. Authors lose Retract in high-traffic mode.

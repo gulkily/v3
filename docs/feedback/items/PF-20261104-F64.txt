@@ -4,6 +4,8 @@ Kind: feature
 Workflow: untriaged
 Created: 2026-11-04
 Evidence: unknown
+Estimate: 0.1
+Impact: 0.2
 
 Request:
 “Network error attempting to fetch resource” is not helpful to an end user. Improve the failure feedback and next action.
@@ -14,3 +16,4 @@ Sources:
 Notes:
 Source does not identify the operation; do not invent a cause.
 Intake: docs/feedback/triage/2026-11-04_proposals.txt (approved by maintainer 2026-11-04). Local snapshot review only; reported runtime/device conditions were not replayed.
+Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only; impact awaits the maintainer): effort 0.1, impact 0.2. Error copy everyone sees.

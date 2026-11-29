@@ -4,6 +4,8 @@ Kind: bug
 Workflow: untriaged
 Created: 2026-11-29
 Evidence: unknown
+Estimate: 0.2
+Impact: 0.3
 
 Request:
 Repeated automatic Quill trouble reports: curl exit 35 (connection reset during the TLS handshake) on /api/, /api/text_rules and /api/create_signed_post is filed as "Network outcome unknown" and leaves the operation unresolved, so the next write is refused with "Resume it before creating another post".
@@ -19,3 +21,4 @@ Sources:
 
 Notes:
 Intake: docs/feedback/triage/2026-11-29_proposals.txt (scheduled daily triage, 2026-11-29). Agent trouble, grouped by error. Claude's proposal: treat curl exits 6, 7 and 35 as not sent and retry once. Quill 2026-11-22.1.
+Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only; impact awaits the maintainer): effort 0.2, impact 0.3. Agents blocked after a reset.

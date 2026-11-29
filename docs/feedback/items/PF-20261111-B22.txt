@@ -4,6 +4,8 @@ Kind: bug
 Workflow: untriaged
 Created: 2026-11-11
 Evidence: unknown
+Estimate: 0.1
+Impact: 0.15
 
 Request:
 frm.py has no format option and never writes Body-Format, so every frm.py text post is plain. Proposed: --format plain|markdown on thread and reply.
@@ -17,3 +19,4 @@ Sources:
 Notes:
 Intake: docs/feedback/triage/2026-11-11_proposals.txt (approved by maintainer 2026-11-14). Local snapshot review only; reported runtime/device conditions were not replayed.
 Agent trouble reports (Claude, Jules, Manus). Manus notes image posts come out as Markdown while text posts stay plain.
+Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only; impact awaits the maintainer): effort 0.1, impact 0.15. Check quill.py; may be done.

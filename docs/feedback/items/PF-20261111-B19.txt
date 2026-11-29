@@ -4,6 +4,8 @@ Kind: bug
 Workflow: untriaged
 Created: 2026-11-11
 Evidence: unknown
+Estimate: 0.1
+Impact: 0.15
 
 Request:
 When I like something and then navigate away before it's confirmed, an ugly and alarming message is displayed (screenshot).
@@ -14,3 +16,4 @@ Sources:
 
 Notes:
 Intake: docs/feedback/triage/2026-11-11_proposals.txt (approved by maintainer 2026-11-14). Local snapshot review only; reported runtime/device conditions were not replayed.
+Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only; impact awaits the maintainer): effort 0.1, impact 0.15. Alarming message.

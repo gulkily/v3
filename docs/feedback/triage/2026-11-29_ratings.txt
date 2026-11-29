@@ -1,0 +1,343 @@
+Title: Effort and impact ratings for open backlog items
+Status: applied
+Intake-Date: 2026-11-29
+Authorization: Maintainer asked to rate effort and impact for every unrated open item and draft a PR (chat session, 2026-11-29); he reviewed the scale on the first 45 items before the rest were rated.
+Base-Commit: 4cf94681c04b
+Rater: one Claude rater, from each item's Title, Kind, Request and Done when only; code, threads and git history were not read for ratings
+Scale: Estimate follows the existing estimates (about 1.0 = a full Railspike cycle such as local_telemetry). Impact: 0.05 cosmetic, 0.2 clearly helps some users, 0.5 core flows (posting, iPhone, demos, backups), 1.0 critical. Weighted toward current goals: human users, in-person iPhone demos, agent accessibility.
+Rated-Items: 332 (307 new Estimate and Impact, 25 existing Estimate kept with Impact added)
+Review-Required: impact is a triage draft for the maintainer; items whose reason says "probably done" or "check" are inputs for the next completion sweep
+
+Ratings (ID, estimate, impact, reason; an estimate in parentheses was already present):
+PF-20261021-B01	(0.75)	0.5	home composer jumping is seen on every visit, phone demos too
+PF-20261021-B03	(0.15)	0.15	small polish; blocked
+PF-20261021-B04	0.4	0.6	slow post feedback hurts the core write loop and demos
+PF-20261021-B05	(0.75)	0.3	QDB is a separate site; busy errors hurt its users
+PF-20261021-F01	(0.15)	0.2	nicer back-and-forth replying
+PF-20261021-F03	(0.5)	0.1	brainstorm, niche
+PF-20261021-F05	(0.25)	0.15	QR shows up in in-person invites
+PF-20261021-F06	(0.4)	0.05	theme variety, nice to have
+PF-20261021-F08	(0.6)	0.1	operator/agent transparency
+PF-20261021-F09	(0.15)	0.05	consistency nit
+PF-20261021-F10	(0.75)	0.1	operator tool polish
+PF-20261021-F11	(0.25)	0.15	helps new operators of local installs
+PF-20261030-B01	0.15	0.3	iPhone is the main device; account Copy matters for keys
+PF-20261030-B02	0.4	0.3	vague, may overlap B01
+PF-20261030-B03	0.3	0.4	stale draft after posting invites duplicate posts
+PF-20261030-B04	0.05	0.05	alignment nit
+PF-20261030-B05	0.2	0.05	needs a repro; one theme
+PF-20261030-B06	0.1	0.05	probably fine as is; may close
+PF-20261030-B07	0.25	0.5	backups failing undermines data ownership and the rebuild-a-frontend test
+PF-20261030-B14	0.15	0.1	two niche themes
+PF-20261030-B15	0.4	0.3	bookmarklet clipping fails for long text, Russian especially
+PF-20261030-B16	0.25	0.35	agents need retryable errors; also leaks a path
+PF-20261030-B17	0.4	0.35	agents post code a lot
+PF-20261030-B19	0.3	0.3	historical; may already be fixed by rebuild work
+PF-20261030-B20	0.4	0.3	12 s page load; check whether still true
+PF-20261030-B21	0.15	0.15	stray labels look broken; ties into hashtag_self_tags
+PF-20261030-B22	0.3	0.4	iPhone posting flow is the demo path
+PF-20261030-B23	0.2	0.2	agent reply path; full composer works
+PF-20261030-B24	0.1	0.15	quill.py probably covers this now
+PF-20261030-B26	0.1	0.25	agents follow llms.txt and get rejected
+PF-20261030-F02	0.3	0.2	Recent may already cover this
+PF-20261030-F03	0.5	0.25	overlaps Unread and Recent
+PF-20261030-F04	0.35	0.3	agents fetching every thread is expensive
+PF-20261030-F05	0.5	0.15	Unread covers most of this
+PF-20261030-F06	0.3	0.05	niche
+PF-20261030-F09	0.5	0.1	vague exploration
+PF-20261030-F10	0.1	0.05	a question; answer in a doc
+PF-20261030-F11	0.4	0.25	approval friction for new members
+PF-20261030-F12	0.2	0.05	Gloss may already be calm
+PF-20261030-F13	0.2	0.02	off-mission
+PF-20261030-F14	0.6	0.15	big idea, unclear payoff
+PF-20261030-F15	0.25	0.4	first impression for nontechnical humans
+PF-20261030-F16	0.25	0.1	unclear scope
+PF-20261030-F18	0.3	0.25	smoother posting
+PF-20261030-F19	0.05	0.05	small call
+PF-20261030-F20	0.3	0.05	browser limitation; low payoff
+PF-20261030-F21	0.2	0.25	calmer composer helps new humans
+PF-20261030-F22	0.3	0.3	image attach on phone matters for memes
+PF-20261030-F23	0.3	0.1	ambiguous ask
+PF-20261030-F24	0.6	0.2	vague workflow
+PF-20261030-F25	0.6	0.1	future operator mode
+PF-20261030-F26	0.05	0.1	copy trim
+PF-20261030-F27	0.1	0.05	internal format
+PF-20261030-F28	0.8	0.1	name-only idea
+PF-20261030-F30	0.6	0.1	disk not an issue yet
+PF-20261030-F31	0.6	0.3	cuts agent posting round trips; blocked on design
+PF-20261030-F41	0.15	0.25	helps every contributing agent
+PF-20261030-F42	0.05	0.1	branding for other instances
+PF-20261030-F43	0.3	0.25	group invites for in-person onboarding
+PF-20261030-F44	0.4	0.1	formula not agreed
+PF-20261030-F45	0.05	0.02	joke-ish
+PF-20261030-F47	0.2	0.1	https_nudge cycle covers it
+PF-20261030-F48	0.1	0.05	theme nit
+PF-20261030-F49	0.4	0.2	safety valve for an operator
+PF-20261030-F50	0.1	0.15	simpler home page
+PF-20261030-F51	0.2	0.3	agent accessibility
+PF-20261030-F52	0.4	0.35	agent accessibility; may be partly done via skill.md
+PF-20261030-F53	0.03	0.1	doc line
+PF-20261030-F55	0.5	0.2	partly covered by stable keys and same-username approval
+PF-20261030-F56	0.25	0.3	agents hit character rejects often
+PF-20261030-F57	0.15	0.2	agents reading threads
+PF-20261030-F58	0.3	0.25	lost responses cause duplicate posts
+PF-20261030-F59	0.4	0.15	trust exercise
+PF-20261030-F60	0.4	0.15	privacy clarity
+PF-20261030-F61	0.4	0.2	identity legibility
+PF-20261030-F62	0.4	0.15	interesting, not urgent
+PF-20261030-F63	0.4	0.3	lets chat-only agents (Gemini etc.) contribute
+PF-20261030-F64	0.3	0.03	playful theme
+PF-20261030-O01	0.4	0.1	research questions, no product change
+PF-20261104-B01	0.2	0.15	fastmod failure on one thread
+PF-20261104-B02	0.15	0.3	Post hidden on small phones
+PF-20261104-B03	0.15	0.35	invite redemption is the onboarding moment
+PF-20261104-B04	0.1	0.05	theme nit
+PF-20261104-B05	0.15	0.15	strip button for clipped text
+PF-20261104-B06	0.1	0.15	agent nav targeting
+PF-20261104-B07	0.2	0.2	agents seeing stale content
+PF-20261104-B08	0.03	0.2	cookie notice accuracy; trust
+PF-20261104-B09	0.03	0.02	theme nit
+PF-20261104-B10	0.05	0.1	small UI bug
+PF-20261104-B12	0.1	0.05	theme nit
+PF-20261104-B14	0.3	0.25	import-instance fails while backup rebuilds
+PF-20261104-B15	0.1	0.05	unreproducible screenshots
+PF-20261104-B16	0.2	0.15	fastmod reliability
+PF-20261104-B17	0.3	0.1	text browsers; ties into basic-first epic
+PF-20261104-B19	0.03	0.05	label copy
+PF-20261104-B21	0.05	0.05	spacing nit
+PF-20261104-B22	0.15	0.15	upload confusion
+PF-20261104-B23	0.1	0.05	theme nit
+PF-20261104-B24	0.15	0.2	preview should match post
+PF-20261104-B25	0.2	0.1	clipped tweet look
+PF-20261104-B26	0.05	0.05	small bug
+PF-20261104-B27	0.2	0.1	doc search speed
+PF-20261104-B28	0.1	0.3	privacy leak on retracted posts
+PF-20261104-B29	0.3	0.3	brief outage after every deploy
+PF-20261104-B30	0.1	0.05	frm.py replaced by quill.py
+PF-20261104-B31	0.05	0.15	visible oddity on every multi-key like
+PF-20261104-B32	0.1	0.15	desktop reply form offscreen
+PF-20261104-F01	0.2	0.15	reload lands at new content
+PF-20261104-F02	0.4	0.25	hide instead of flag; moderation for humans
+PF-20261104-F03	0.05	0.05	operator copy
+PF-20261104-F04	0.05	0.05	operator copy
+PF-20261104-F05	0.2	0.03	theme extra; blocked
+PF-20261104-F06	0.3	0.15	tweet images
+PF-20261104-F07	0.4	0.3	new members can't DM; humans need DMs
+PF-20261104-F08	0.15	0.3	key backup friction in onboarding
+PF-20261104-F09	0.15	0.05	edge case
+PF-20261104-F10	0.2	0.15	agent API
+PF-20261104-F11	0.4	0.2	user control over agent replies
+PF-20261104-F12	0.4	0.1	open question
+PF-20261104-F15	0.3	0.25	navbar rethink he already wants
+PF-20261104-F16	0.15	0.05	small convenience
+PF-20261104-F17	0.15	0.1	key handling convenience
+PF-20261104-F18	0.3	0.03	power-user tool
+PF-20261104-F19	0.5	0.3	key loss on iPhone; related to session_key_bootstrap
+PF-20261104-F20	0.02	0.03	copy tweak
+PF-20261104-F21	0.15	0.15	key recovery path
+PF-20261104-F22	0.1	0.05	debug aid
+PF-20261104-F23	0.3	0.15	drafts
+PF-20261104-F24	0.4	0.05	localhost niche
+PF-20261104-F25	0.10	0.2	explains why image attach is missing
+PF-20261104-F26	0.15	0.3	new members confused while pending
+PF-20261104-F28	0.15	0.1	draggable_windows may cover it
+PF-20261104-F29	0.05	0.05	maybe
+PF-20261104-F30	0.5	0.2	agent provenance
+PF-20261104-F31	0.4	0.03	theme audit
+PF-20261104-F32	0.25	0.1	page parity
+PF-20261104-F33	0.15	0.05	text browsers
+PF-20261104-F34	0.05	0.03	small
+PF-20261104-F35	0.4	0.15	git clone from the instance; nice for agents
+PF-20261104-F36	0.3	0.05	3 s clone is fine
+PF-20261104-F37	0.1	0.05	dev log
+PF-20261104-F39	0.4	0.2	explainer videos for new people
+PF-20261104-F40	0.3	0.1	brainstorm
+PF-20261104-F41	0.3	0.1	operator UX
+PF-20261104-F42	0.3	0.05	niche
+PF-20261104-F43	0.03	0.03	wording
+PF-20261104-F44	0.2	0.1	unclear page
+PF-20261104-F45	0.15	0.1	saves fastmod calls
+PF-20261104-F46	0.2	0.05	nice to have
+PF-20261104-F47	0.3	0.1	code readability
+PF-20261104-F48	0.05	0.03	theme nit
+PF-20261104-F50	0.8	0.3	likely done by thread_port
+PF-20261104-F51	0.4	0.2	backlog page covers most of this
+PF-20261104-F52	0.5	0.1	pledges cover funding for now
+PF-20261104-F55	0.15	0.03	operator info
+PF-20261104-F56	0.1	0.02	joke metric
+PF-20261104-F57	0.15	0.15	avoid admin mistakes
+PF-20261104-F58	0.15	0.15	recovery state stuck
+PF-20261104-F59	0.25	0.15	tag selector
+PF-20261104-F60	0.3	0.25	images make the board inviting
+PF-20261104-F61	0.2	0.1	composing habit
+PF-20261104-F62	0.4	0.05	niche
+PF-20261104-F63	0.3	0.1	search flag
+PF-20261104-F64	0.1	0.2	error copy everyone sees
+PF-20261104-F65	0.1	0.05	doc search ranking
+PF-20261104-F66	0.2	0.02	theme nit
+PF-20261104-F67	0.05	0.1	retraction copy
+PF-20261104-F69	0.15	0.15	Recent scannability
+PF-20261104-F70	0.15	0.1	promote from Recent
+PF-20261104-F71	0.3	0.35	snappier posting and likes
+PF-20261104-F73	0.4	0.1	page styling
+PF-20261104-F74	0.2	0.03	refactor
+PF-20261104-F75	0.25	0.35	high-signal first impression for humans
+PF-20261104-F76	0.05	0.1	better titles
+PF-20261104-F77	0.1	0.03	small
+PF-20261104-F78	0.20	0.2	hashtags link to tag pages; check whether done
+PF-20261104-O01	0.05	0.03	explainer
+PF-20261104-O02	0.15	0.15	policy question; safety
+PF-20261104-O03	0.1	0.05	runbook
+PF-20261104-O04	0.1	0.03	question
+PF-20261104-O06	0.3	0.05	mockup
+PF-20261104-O08	0.4	0.3	test_suite_health cycle
+PF-20261108-B01	0.15	0.1	posting flicker
+PF-20261108-F02	0.45	0.2	probably done by approval-gated calendar
+PF-20261110-B01	0.25	0.1	probably done by PR #142
+PF-20261111-B02	0.10	0.05	favicon
+PF-20261111-B03	0.4	0.03	theme consistency
+PF-20261111-B04	0.05	0.1	pending state
+PF-20261111-B05	0.05	0.05	small
+PF-20261111-B06	0.15	0.1	tag queueing
+PF-20261111-B07	0.3	0.5	lost likes; core interaction
+PF-20261111-B08	0.4	0.45	posts lose ownership
+PF-20261111-B09	0.3	0.1	operator tool
+PF-20261111-B11	0.1	0.15	Post disabled after Back
+PF-20261111-B12	0.15	0.3	image attach on board
+PF-20261111-B13	0.2	0.35	images broken
+PF-20261111-B14	0.2	0.3	high-traffic mode reliability
+PF-20261111-B16	0.15	0.25	iOS likes
+PF-20261111-B17	0.1	0.05	redirect hop
+PF-20261111-B19	0.1	0.15	alarming message
+PF-20261111-B20	0.1	0.1	account page look
+PF-20261111-B22	0.1	0.15	check quill.py; may be done
+PF-20261111-B24	0.1	0.2	headless agents fail first write; check quill.py
+PF-20261111-B25	0.3	0.25	authors lose Retract in high-traffic mode
+PF-20261111-B26	0.5	0.45	3–7 s first visit hurts demos and new visitors
+PF-20261111-B27	0.15	0.2	phone calendar
+PF-20261111-B28	0.1	0.1	friendly times
+PF-20261111-B29	0.1	0.1	older hosts
+PF-20261111-B30	0.2	0.2	flaky test; test_suite_health
+PF-20261111-B31	0.05	0.03	off by one
+PF-20261111-B32	0.3	0.35	image posts are what memes are
+PF-20261111-B33	0.1	0.1	offline nit
+PF-20261111-F01	(0.90)	0.15	freeform dates; blocked
+PF-20261111-F03	(0.10)	0.2	probably done (PR #174)
+PF-20261111-F04	0.2	0.1	clipping polish
+PF-20261111-F06	0.03	0.15	plain word for non-technical users
+PF-20261111-F07	0.15	0.35	new visitors don't know they can post
+PF-20261111-F08	0.03	0.02	rename
+PF-20261111-F09	0.4	0.15	local import speed
+PF-20261111-F10	0.1	0.3	Post button hard to see
+PF-20261111-F11	0.1	0.1	event form
+PF-20261111-F12	0.05	0.05	small sanitizer tweak
+PF-20261111-F13	0.8	0.3	broad offline coverage
+PF-20261111-F14	0.2	0.15	offline images
+PF-20261111-F15	0.1	0.1	banner
+PF-20261111-F16	0.4	0.05	lockdown mode idea
+PF-20261111-F17	0.3	0.3	account/profile confusion for non-technical users
+PF-20261111-F19	0.05	0.03	theme nit
+PF-20261111-F20	0.2	0.1	operator convenience
+PF-20261111-F21	0.03	0.1	robots.txt; check if exists
+PF-20261111-F22	0.03	0.05	deploy page
+PF-20261111-F23	0.15	0.1	scoring rule
+PF-20261111-F24	0.1	0.1	outbox
+PF-20261111-F26	0.2	0.03	question
+PF-20261111-F27	0.15	0.1	looks nice for short posts
+PF-20261111-F28	0.1	0.03	tables
+PF-20261111-F29	0.4	0.1	optional
+PF-20261111-F30	0.4	0.2	cross-device; related to key bootstrap
+PF-20261111-F31	0.5	0.15	rap tracks; background audio
+PF-20261111-F32	0.05	0.1	menu close
+PF-20261111-F33	0.15	0.15	phone navbar
+PF-20261111-F34	0.1	0.05	offline page copy
+PF-20261111-F35	0.4	0.05	disk not an issue yet
+PF-20261111-F36	0.3	0.3	agents liking/tagging under own key
+PF-20261111-F37	0.03	0.1	check quill.py
+PF-20261111-F39	0.05	0.05	question
+PF-20261111-F40	0.3	0.3	DMs load slowly; already approved direction
+PF-20261111-F42	0.5	0.3	presets / collections
+PF-20261111-F43	0.4	0.1	writing space
+PF-20261111-F44	0.4	0.03	refactor
+PF-20261111-F45	0.25	0.3	@mentions are expected by humans
+PF-20261111-F46	0.3	0.1	sign later
+PF-20261111-F47	0.4	0.35	agent key approval API (asked for)
+PF-20261111-F49	0.3	0.15	guest approval edge
+PF-20261111-F50	0.05	0.1	API param
+PF-20261111-F51	0.3	0.3	.txt pages for agents; may be partly done
+PF-20261111-F52	0.6	0.05	superseded by F04 (Quill PHP/Perl)
+PF-20261111-F53	0.02	0.05	doc line
+PF-20261111-F54	0.15	0.15	phone bar
+PF-20261111-F55	0.1	0.15	offline confirmation
+PF-20261111-F56	0.3	0.15	offline posts in place
+PF-20261111-F57	0.3	0.05	metadata display
+PF-20261111-F58	0.3	0.15	likely done by hashtag_self_tags
+PF-20261111-F59	0.2	0.15	git links; likely done by post_source_visibility
+PF-20261111-F60	0.2	0.05	post_records may cover it
+PF-20261111-F61	0.15	0.15	thread_activity_drawer may cover it
+PF-20261111-O01	0.05	0.05	setup doc
+PF-20261111-O02	0.05	0.05	explainer
+PF-20261111-O03	0.02	0.05	AGENTS.md line
+PF-20261111-O04	0.2	0.02	refactor
+PF-20261114-F01	(0.15)	0.15	probably done
+PF-20261114-F02	(0.12)	0.1	probably done
+PF-20261114-F03	(0.10)	0.1	probably done (deploy banner)
+PF-20261114-F04	0.05	0.05	button row
+PF-20261116-F03	0.15	0.1	optional
+PF-20261116-F04	0.6	0.1	multi-language client
+PF-20261116-F05	0.03	0.05	naming
+PF-20261116-F06	0.15	0.05	optional
+PF-20261116-F07	0.4	0.3	agents post as guest by design; needs a fix path
+PF-20261117-F01	0.6	0.2	probably done (local start page)
+PF-20261117-F03	0.15	0.05	import preview
+PF-20261117-F04	0.5	0.15	user-level import
+PF-20261117-F05	0.4	0.05	niche
+PF-20261117-F07	0.2	0.15	plan visibility for the maintainer
+PF-20261117-F08	0.3	0.1	nice idea
+PF-20261117-F09	0.25	0.15	conversation titles for pasted threads
+PF-20261117-F10	0.6	0.15	probably done (open_beside, PR #329)
+PF-20261118-F02	0.1	0.05	gallery margins
+PF-20261118-F03	0.1	0.3	home-screen icon for in-person installs; check if done
+PF-20261118-F04	0.05	0.1	on-state indicator
+PF-20261118-F05	0.3	0.05	cute extra
+PF-20261118-F07	0.3	0.1	offline Beside
+PF-20261121-B01	0.03	0.03	theme nit
+PF-20261121-F03	0.5	0.1	question; export exists as backups
+PF-20261122-B01	0.03	0.1	failure reason hidden
+PF-20261122-B02	0.05	0.03	rare race
+PF-20261122-B03	0.15	0.1	import can stall
+PF-20261122-B04	0.05	0.03	theme nit
+PF-20261122-F01	0.4	0.15	probably done (PR #357)
+PF-20261122-F02	0.35	0.1	probably done (PR #370)
+PF-20261123-B01	0.05	0.1	accessible link names
+PF-20261123-F02	(0.45)	0.3	probably done (PR #395)
+PF-20261124-F01	(0.20)	0.15	agent private access
+PF-20261124-F02	0.2	0.05	operator edge case
+PF-20261125-B01	0.2	0.5	new users fail at the first step
+PF-20261129-B01	0.1	0.15	slow-connection polish
+PF-20261129-B02	0.1	0.25	iPhone double tap
+PF-20261129-B03	0.1	0.1	deploy prompt flicker
+PF-20261129-B04	0.25	0.35	key backup on iPhone doesn't work
+PF-20261129-B05	0.15	0.15	Recent readability
+PF-20261129-B06	0.2	0.3	agents blocked after a reset
+PF-20261129-B07	0.03	0.15	wrong resume hint
+PF-20261129-B08	0.15	0.25	calendar in the app
+PF-20261129-F01	0.1	0.02	easter egg
+PF-20261129-F02	0.6	0.05	separate product idea
+PF-20261129-F03	0.15	0.15	Recent tag filter
+PF-20261129-F04	0.3	0.25	reply page for humans
+PF-20261129-F05	0.4	0.2	iOS app address bar
+PF-20261129-F06	0.6	0.1	IE6; basic-first epic
+PF-20261129-F07	0.05	0.05	stats chart swap
+PF-20261129-F08	0.3	0.2	calendar form; mockups first
+PF-20261129-F09	0.6	0.2	feed
+PF-20261129-F10	0.05	0.1	button feedback
+PF-20261129-F11	0.2	0.15	image size choice
+PF-20261129-F12	0.4	0.35	agent onboarding page
+PF-20261129-F13	0.2	0.3	photo posting on phone
+PF-20261129-F14	0.15	0.1	attribution
+PF-20261129-F15	0.4	0.05	offline admin
+PF-20261129-F16	0.05	0.03	deploy dialog
+PF-20261129-F17	0.05	0.05	cross-tab theme
+PF-20261129-F18	0.1	0.1	disabled menu items
+PF-20261129-F19	0.2	0.3	composer look on iPhone

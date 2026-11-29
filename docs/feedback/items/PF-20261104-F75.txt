@@ -4,6 +4,8 @@ Kind: feature
 Workflow: untriaged
 Created: 2026-11-04
 Evidence: unknown
+Estimate: 0.25
+Impact: 0.35
 
 Request:
 A user not maintaining the site/codebase should not see maintenance tasks unless they directly affect them and are understandable, such as site news.
@@ -14,3 +16,4 @@ Sources:
 Notes:
 Different from PF-20261030-F15’s removal of operator-only UI copy: this filters maintenance content. Keep separate.
 Intake: docs/feedback/triage/2026-11-04_proposals.txt (approved by maintainer 2026-11-04). Local snapshot review only; reported runtime/device conditions were not replayed.
+Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only; impact awaits the maintainer): effort 0.25, impact 0.35. High-signal first impression for humans.

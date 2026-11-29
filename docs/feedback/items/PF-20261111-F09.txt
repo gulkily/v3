@@ -4,6 +4,8 @@ Kind: feature
 Workflow: untriaged
 Created: 2026-11-11
 Evidence: unknown
+Estimate: 0.4
+Impact: 0.15
 
 Request:
 Basic import-instance takes 22 wall seconds; it should be under 5. We can trim content for the default import if we have to, but the trim must cut at the seams of connected content (keep a whole thread with its pubkeys).
@@ -17,3 +19,4 @@ Sources:
 Notes:
 Intake: docs/feedback/triage/2026-11-11_proposals.txt (approved by maintainer 2026-11-14). Local snapshot review only; reported runtime/device conditions were not replayed.
 This run's import took about 34 s.
+Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only; impact awaits the maintainer): effort 0.4, impact 0.15. Local import speed.

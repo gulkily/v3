@@ -4,6 +4,8 @@ Kind: feature
 Workflow: untriaged
 Created: 2026-11-04
 Evidence: unknown
+Estimate: 0.05
+Impact: 0.03
 
 Request:
 Explore using confirm() for “admin mode” confirmations.
@@ -14,3 +16,4 @@ Sources:
 Notes:
 Which actions and consequences are unspecified; this is not approval to add confirmations everywhere.
 Intake: docs/feedback/triage/2026-11-04_proposals.txt (approved by maintainer 2026-11-04). Local snapshot review only; reported runtime/device conditions were not replayed.
+Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only; impact awaits the maintainer): effort 0.05, impact 0.03. Small.

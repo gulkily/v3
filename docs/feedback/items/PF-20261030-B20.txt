@@ -4,6 +4,8 @@ Kind: bug
 Workflow: untriaged
 Created: 2026-10-30
 Evidence: unknown
+Estimate: 0.4
+Impact: 0.3
 Aliases: 2026-10-30/B20
 
 Request:
@@ -16,3 +18,4 @@ Sources:
 Notes:
 Status in the October 30 summary: Local performance implementation documented in Activity load summary (docs/plans/activity_load_performance/activity_load_performance_step4_implementation_summary.md); original production condition not replayed in this review
 Catalogued in docs/plans/zenmemes_meta_feedback_2026-10-30_summary.md as row B20; that summary is a local snapshot review and its request wording is preserved here.
+Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only; impact awaits the maintainer): effort 0.4, impact 0.3. 12 s page load; check whether still true.

@@ -3,6 +3,8 @@ Title: Versioned Quill download URLs
 Kind: feature
 Workflow: untriaged
 Created: 2026-11-16
+Estimate: 0.15
+Impact: 0.05
 
 Request:
 Serve each Quill release at its own address, such as /quill-2026-11-16.py, so an agent or script can pin a version. The plain /quill.py keeps serving the newest copy. Optional; raised while planning the rename.
@@ -12,3 +14,4 @@ Sources:
 
 Notes:
 2026-11-16: left out of the quill_rename one-shot on purpose. Needs a decision on how old releases are kept (Git history or copies in public/).
+Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only; impact awaits the maintainer): effort 0.15, impact 0.05. Optional.

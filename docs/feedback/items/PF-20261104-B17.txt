@@ -4,6 +4,8 @@ Kind: bug
 Workflow: untriaged
 Created: 2026-11-04
 Evidence: unknown
+Estimate: 0.3
+Impact: 0.1
 
 Request:
 Source posts “screenshots for textmode browsers #meta #gore” and six screenshots. Review reported text-browser rendering problems.
@@ -20,3 +22,4 @@ Sources:
 Notes:
 Image files unavailable; browsers/pages/symptoms cannot be recovered from text alone. Preserve uncertainty rather than treating screenshots as passing checks.
 Intake: docs/feedback/triage/2026-11-04_proposals.txt (approved by maintainer 2026-11-04). Local snapshot review only; reported runtime/device conditions were not replayed.
+Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only; impact awaits the maintainer): effort 0.3, impact 0.1. Text browsers; ties into basic-first epic.

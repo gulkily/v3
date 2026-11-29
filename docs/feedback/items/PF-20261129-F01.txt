@@ -4,6 +4,8 @@ Kind: feature
 Workflow: untriaged
 Created: 2026-11-29
 Evidence: unknown
+Estimate: 0.1
+Impact: 0.02
 
 Request:
 Easter egg contest idea: how many interactions can you perform on the Engagify theme? The maintainer added that having no ceiling on the count is by design.
@@ -14,3 +16,4 @@ Sources:
 
 Notes:
 Intake: docs/feedback/triage/2026-11-29_proposals.txt (scheduled daily triage, 2026-11-29). Idea stage. Claude's reply in the thread notes Engagify keeps no count a player could show, and suggests a running tally on the exit pill; that is an agent proposal, not a decision.
+Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only; impact awaits the maintainer): effort 0.1, impact 0.02. Easter egg.

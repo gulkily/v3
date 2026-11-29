@@ -4,6 +4,8 @@ Kind: feature
 Workflow: untriaged
 Created: 2026-11-04
 Evidence: unknown
+Estimate: 0.15
+Impact: 0.1
 
 Request:
 Add a button on Recent to promote an item — “like” or “interesting” or similar.
@@ -14,3 +16,4 @@ Sources:
 Notes:
 Existing visible-signals item does not establish action controls on Recent; keep distinct pending review.
 Intake: docs/feedback/triage/2026-11-04_proposals.txt (approved by maintainer 2026-11-04). Local snapshot review only; reported runtime/device conditions were not replayed.
+Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only; impact awaits the maintainer): effort 0.15, impact 0.1. Promote from Recent.

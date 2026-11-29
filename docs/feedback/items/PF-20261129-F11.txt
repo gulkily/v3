@@ -4,6 +4,8 @@ Kind: feature
 Workflow: untriaged
 Created: 2026-11-29
 Evidence: unknown
+Estimate: 0.2
+Impact: 0.15
 
 Request:
 Attaching an image should encourage the user to be aware of the space they use and give them options to reduce it, maybe three quality choices with a preselected default, or under an expando. The maintainer called Claude's suggestion (a preselected smaller JPEG with each choice showing its size) great and asked whether it is a one-shot.
@@ -15,3 +17,4 @@ Sources:
 
 Notes:
 Intake: docs/feedback/triage/2026-11-29_proposals.txt (scheduled daily triage, 2026-11-29). Claude answered one-shot: prepare() in public/assets/image_prepare.js already re-encodes through a canvas; PNG transparency needs a white fill for JPEG; browser_signing.js calls prepare() too. Safari may fall back to PNG for WebP.
+Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only; impact awaits the maintainer): effort 0.2, impact 0.15. Image size choice.

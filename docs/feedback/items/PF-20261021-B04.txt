@@ -4,6 +4,8 @@ Kind: bug
 Workflow: untriaged
 Created: 2026-10-21
 Evidence: unknown
+Estimate: 0.4
+Impact: 0.6
 Aliases: 2026-10-21/B04, 2026-10-30/B12
 
 Request:
@@ -30,3 +32,4 @@ Historical triage: docs/plans/zenmemes_meta_feedback_2026-10-21_mini_triage.md
 History: docs/plans/production_feedback_register.md#pf-20261021-b04
 October 30 summary row B12: Live reply submission takes many seconds before a visible response. Status there: Open — resolution not verified (docs/plans/zenmemes_meta_feedback_2026-10-30_summary.md)
 2026-11-04 intake: Fresh contrary latency report: new-post navigation should feel instant and replies take about two seconds, sometimes longer. Precomputed IDs are the poster’s suggested approach, not an accepted diagnosis. Accepted scope now includes new threads as well as replies; the inherited current Estimate was cleared, with its original value retained above. Proposal: docs/feedback/triage/2026-11-04_proposals.txt
+Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only; impact awaits the maintainer): effort 0.4, impact 0.6. Slow post feedback hurts the core write loop and demos.

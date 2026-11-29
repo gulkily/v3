@@ -4,6 +4,8 @@ Kind: feature
 Workflow: untriaged
 Created: 2026-11-04
 Evidence: unknown
+Estimate: 0.4
+Impact: 0.25
 
 Request:
 The flag button should really be a hide button, with a Hacker News-like hidden/greyed presentation that can be expanded. Agent follow-up distinguishes hiding for oneself from suggesting shared hiding.
@@ -15,3 +17,4 @@ Sources:
 Notes:
 Personal versus shared scope is unresolved; do not choose one during intake.
 Intake: docs/feedback/triage/2026-11-04_proposals.txt (approved by maintainer 2026-11-04). Local snapshot review only; reported runtime/device conditions were not replayed.
+Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only; impact awaits the maintainer): effort 0.4, impact 0.25. Hide instead of flag; moderation for humans.

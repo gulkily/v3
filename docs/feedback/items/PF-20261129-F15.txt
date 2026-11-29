@@ -4,6 +4,8 @@ Kind: feature
 Workflow: untriaged
 Created: 2026-11-29
 Evidence: unknown
+Estimate: 0.4
+Impact: 0.05
 
 Request:
 User approval and listing should also be supported by offline mode.
@@ -13,3 +15,4 @@ Sources:
 
 Notes:
 Intake: docs/feedback/triage/2026-11-29_proposals.txt (scheduled daily triage, 2026-11-29). Claude's reply: approval needs /api/prepare_approval before signing, so it cannot go through the Outbox yet; the Waiting list could join the offline snapshot.
+Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only; impact awaits the maintainer): effort 0.4, impact 0.05. Offline admin.

@@ -4,6 +4,8 @@ Kind: feature
 Workflow: untriaged
 Created: 2026-11-29
 Evidence: unknown
+Estimate: 0.2
+Impact: 0.3
 
 Request:
 Please make (this) look better (iPhone screenshot of the composer).
@@ -13,3 +15,4 @@ Sources:
 
 Notes:
 Intake: docs/feedback/triage/2026-11-29_proposals.txt (scheduled daily triage, 2026-11-29). Terse; the screenshot is the brief. Claude's reply reads it as: Post sits between the text box and the title, and More in the nav bar carries the same outline as the selected New post.
+Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only; impact awaits the maintainer): effort 0.2, impact 0.3. Composer look on iPhone.

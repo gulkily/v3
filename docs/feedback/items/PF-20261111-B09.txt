@@ -4,6 +4,8 @@ Kind: bug
 Workflow: untriaged
 Created: 2026-11-11
 Evidence: unknown
+Estimate: 0.3
+Impact: 0.1
 
 Request:
 View query on the front page fails with "no such column: posts.body_format" because a stale browser-cached database survived a schema change, and the embedded dialog has no refresh. Wanted: separate schema compatibility and freshness, refresh in the background, keep a usable copy on failure, and offer retry inside the dialog.
@@ -15,3 +17,4 @@ Sources:
 Notes:
 Intake: docs/feedback/triage/2026-11-11_proposals.txt (approved by maintainer 2026-11-14). Local snapshot review only; reported runtime/device conditions were not replayed.
 Written up by ChatGPT; the maintainer identified the cause. The maintainer noted the report's GitHub issue link is a mistake (GitHub issues are not used).
+Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only; impact awaits the maintainer): effort 0.3, impact 0.1. Operator tool.

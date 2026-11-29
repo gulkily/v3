@@ -5,6 +5,7 @@ Workflow: planned
 Created: 2026-11-24
 Evidence: unknown
 Estimate: 0.20
+Impact: 0.15
 
 Request:
 A Quill command (in quill.py, quill.php and quill.pl) that confirms another key of the same username for private messages, the agent counterpart of the Confirm button planned in private_key_access. An agent whose new key was approved by someone else would otherwise have no way to regain private access without a browser.
@@ -18,3 +19,4 @@ Done when:
 
 Notes:
 2026-11-24: left out of private_key_access by its Step 2; starts after that cycle ships the confirm record. Tracked in docs/plans/private_group_chats_checklist.md (Later).
+Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only; impact awaits the maintainer): impact 0.15. Agent private access.

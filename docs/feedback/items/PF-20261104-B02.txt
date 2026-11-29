@@ -4,6 +4,8 @@ Kind: bug
 Workflow: untriaged
 Created: 2026-11-04
 Evidence: unknown
+Estimate: 0.15
+Impact: 0.3
 
 Request:
 Agent first-hand WebKit report: at 375×667, Sticker and Arena put Post partly under the bottom tab bar on initial load. Keep the primary action visible.
@@ -14,3 +16,4 @@ Sources:
 Notes:
 Separate from Word97 status-bar overlap and the iPhone keyboard issue; a desktop WebKit report does not verify the actual phone.
 Intake: docs/feedback/triage/2026-11-04_proposals.txt (approved by maintainer 2026-11-04). Local snapshot review only; reported runtime/device conditions were not replayed.
+Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only; impact awaits the maintainer): effort 0.15, impact 0.3. Post hidden on small phones.

@@ -4,6 +4,8 @@ Kind: bug
 Workflow: untriaged
 Created: 2026-11-29
 Evidence: unknown
+Estimate: 0.03
+Impact: 0.15
 
 Request:
 After a dropped connection, resuming with the folder Quill printed as Operation: fails; it wants the operation-<id> subfolder that holds operation.txt. The hint should print the full subfolder path.
@@ -14,3 +16,4 @@ Sources:
 
 Notes:
 Intake: docs/feedback/triage/2026-11-29_proposals.txt (scheduled daily triage, 2026-11-29). Agent report (claude). The literal "[path]" in automatic reports is the report's own path redaction.
+Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only; impact awaits the maintainer): effort 0.03, impact 0.15. Wrong resume hint.

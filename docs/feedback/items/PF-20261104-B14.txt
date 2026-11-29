@@ -4,6 +4,8 @@ Kind: bug
 Workflow: untriaged
 Created: 2026-11-04
 Evidence: unknown
+Estimate: 0.3
+Impact: 0.25
 
 Request:
 import-instance failed with HTTP 503 “Another backup is being prepared.” Keep the current archive available while the replacement is prepared, swapping it only when ready.
@@ -14,3 +16,4 @@ Sources:
 Notes:
 Reported command: ./v3 import-instance zenmemes.com. This session’s successful import does not establish recovery during concurrent archive generation.
 Intake: docs/feedback/triage/2026-11-04_proposals.txt (approved by maintainer 2026-11-04). Local snapshot review only; reported runtime/device conditions were not replayed.
+Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only; impact awaits the maintainer): effort 0.3, impact 0.25. Import-instance fails while backup rebuilds.

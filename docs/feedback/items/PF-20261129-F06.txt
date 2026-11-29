@@ -4,6 +4,8 @@ Kind: feature
 Workflow: untriaged
 Created: 2026-11-29
 Evidence: unknown
+Estimate: 0.6
+Impact: 0.1
 
 Request:
 IE6 support ideas (screenshots). Support is far from perfect (layout issues, a JavaScript error) but the site is serviceable by a trained operator. Proposal: one theme has this level of support (or better), and all the other themes can do whatever.
@@ -15,3 +17,4 @@ Sources:
 Notes:
 Intake: docs/feedback/triage/2026-11-29_proposals.txt (scheduled daily triage, 2026-11-29). Related: the basic-first epic (cycle basic_welcome). Its checklist PR #467 was merged into the railspike-v0.7.0-beta.2 branch after that branch had already merged, so docs/plans/basic_first_checklist.md is not on main as of dcfb654. PR #465 (old-IE hidden fallback) was closed unmerged. Claude's reply notes IE6 reaches the site only over plain HTTP, so HSTS or a forced HTTPS redirect would break it.
 2026-11-29: the basic-first checklist reached main through PR #472 (docs/plans/basic_first_checklist.md), and basic_welcome Step 1 was approved (PR #474). This item stays open until it is matched to an entry there.
+Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only; impact awaits the maintainer): effort 0.6, impact 0.1. IE6; basic-first epic.

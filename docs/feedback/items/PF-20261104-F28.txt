@@ -4,6 +4,8 @@ Kind: feature
 Workflow: untriaged
 Created: 2026-11-04
 Evidence: unknown
+Estimate: 0.15
+Impact: 0.1
 
 Request:
 Examine Pollyanna “float” mode and make a checklist to implement/integrate it.
@@ -14,3 +16,4 @@ Sources:
 Notes:
 Assessment/checklist request, not implementation approval. Agent source identifies the related repo as gulkily/pollyanna.
 Intake: docs/feedback/triage/2026-11-04_proposals.txt (approved by maintainer 2026-11-04). Local snapshot review only; reported runtime/device conditions were not replayed.
+Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only; impact awaits the maintainer): effort 0.15, impact 0.1. Draggable_windows may cover it.

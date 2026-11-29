@@ -4,6 +4,8 @@ Kind: bug
 Workflow: untriaged
 Created: 2026-11-23
 Evidence: unknown
+Estimate: 0.05
+Impact: 0.1
 
 Request:
 Give image-only cards in the Zen meme gallery distinguishable accessible link names. A quiet pond and Moon over the courtyard both display correctly, but each link is named "Image" when the post has no title or image description. Someone navigating by link name cannot tell which thread each link opens.
@@ -16,3 +18,4 @@ A browser accessibility check can distinguish image-only gallery links with miss
 
 Notes:
 2026-11-23: Reproduced on https://zenmemes.com/gallery/?view=zen in Chromium. The two affected links open https://zenmemes.com/threads/thread-20261123052936-02f46e9a (A quiet pond) and https://zenmemes.com/threads/thread-20261123052953-b1fdd4cb (Moon over the courtyard). Both have the same accessible name, "Image". This record captures the observed issue. Delivery evidence for a fix is pending.
+Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only; impact awaits the maintainer): effort 0.05, impact 0.1. Accessible link names.

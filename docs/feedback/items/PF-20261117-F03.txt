@@ -4,6 +4,8 @@ Kind: feature
 Workflow: untriaged
 Created: 2026-11-17
 Evidence: unknown
+Estimate: 0.15
+Impact: 0.05
 
 Request:
 preview: in v2 (make a separate task). Preview (./v3 import-instance --dry-run) from the Import page before importing.
@@ -16,3 +18,4 @@ A root operator can preview an import from Tools → Import and read the same co
 
 Notes:
 2026-11-17: filed from the import-instance GUI thread at the maintainer's request ("file anything we have not finished or addressed yet"). Deferred from v3/import_instance_gui Step 2.
+Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only; impact awaits the maintainer): effort 0.15, impact 0.05. Import preview.

@@ -4,6 +4,8 @@ Kind: bug
 Workflow: untriaged
 Created: 2026-11-29
 Evidence: unknown
+Estimate: 0.15
+Impact: 0.15
 
 Request:
 These (Recent rows) are barely distinguishable; they should be more distinguishable than that.
@@ -13,3 +15,4 @@ Sources:
 
 Notes:
 Intake: docs/feedback/triage/2026-11-29_proposals.txt (scheduled daily triage, 2026-11-29). Claude's reply: every Recent row leads with the thread title, so replies in one thread look alike; untitled threads also show their opening twice when the first line exceeds the 100-character title cut. Related: PF-20261104-F69 (scannable Recent summaries).
+Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only; impact awaits the maintainer): effort 0.15, impact 0.15. Recent readability.

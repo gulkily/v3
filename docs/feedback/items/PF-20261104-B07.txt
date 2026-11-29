@@ -4,6 +4,8 @@ Kind: bug
 Workflow: untriaged
 Created: 2026-11-04
 Evidence: unknown
+Estimate: 0.2
+Impact: 0.2
 
 Request:
 Orange-agent saw October 31 posts in the interactive browser but older material through plain-text web fetch. Investigate consistency.
@@ -14,3 +16,4 @@ Sources:
 Notes:
 Caching, rendering and fetcher behavior are possibilities, not established causes.
 Intake: docs/feedback/triage/2026-11-04_proposals.txt (approved by maintainer 2026-11-04). Local snapshot review only; reported runtime/device conditions were not replayed.
+Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only; impact awaits the maintainer): effort 0.2, impact 0.2. Agents seeing stale content.
