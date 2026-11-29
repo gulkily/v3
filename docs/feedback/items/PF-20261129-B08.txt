@@ -1,0 +1,15 @@
+ID: PF-20261129-B08
+Title: Calendar doesn't show a new event after adding it in the app
+Kind: bug
+Workflow: untriaged
+Created: 2026-11-29
+Evidence: unknown
+
+Request:
+"When I'm using the app and I'm on the calendar and I click on a date and add a new item and then return to the calendar. It does not update the page and I'm not even sure how to make the page update other than restarting the app."
+
+Sources:
+- https://zenmemes.com/threads/thread-20261129184858-7f23f6cc
+
+Notes:
+Intake: docs/feedback/triage/2026-11-29_run2_proposals.txt (scheduled daily triage, second run 2026-11-29). "The app" is the installed web app (owa). Not investigated; the installed app treats pages as kept copies (owa_instant_launch, data-nav-cached-copy), which may be where the old calendar comes from.
