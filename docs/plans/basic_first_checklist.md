@@ -26,22 +26,29 @@ Read at `50b8821`. Each item re-checks its own part before planning.
 
 ## Items
 
-Estimates are whole-cycle projections and are never summed.
+Estimates are whole-cycle projections and are never summed. Mode leans were assessed on 2026-11-29; each is a plan, not authorization, and is settled when the item starts.
 
 - [ ] **1. `basic_first_gate`** (staged; estimate 0.80) — the gate. Check in the IE6 VM that IE6 ignores `media="only all"`; if not, gate `bare.css` with a conditional comment instead. Add `bare.css` (CSS2 only) to every page. Load the full stylesheets behind the gate. A short head check marks capable browsers before paint and starts the scripts. Split the critical CSS the same way. Add the `basic_first` flag. Outcome: with the flag on, IE6 gets the bare layout everywhere and modern browsers see no change.
+  - Why staged: the gate's mechanism is unproven in IE6, the fallback needs the maintainer's choice, and the critical CSS split shapes every later item.
   - Status: not started.
 - [ ] **2. `basic_first_hidden`** (staged; estimate 0.60) — controls that start hidden stay hidden in the bare layout. Templates mark them in a way `bare.css` can hide; the full stylesheet keeps today's `hidden` behaviour.
+  - Why staged: how a bare-layout hide and today's script toggles of `hidden` coexist needs a decision, and it touches 70 templates.
   - Status: not started.
-- [ ] **3. `basic_first_menus`** (staged; estimate 0.50) — the account menu, theme menu and other `<details>` and popovers sit in the page flow in the bare layout. They become dropdowns only in the full layout.
+- [ ] **3. `basic_first_menus`** (one-shot; estimate 0.50) — the account menu, theme menu and other `<details>` and popovers sit in the page flow in the bare layout. They become dropdowns only in the full layout.
+  - Why one-shot: once item 1 sets the pattern, moving the dropdown rules into the full layout is bounded and has one approach.
   - Status: not started.
-- [ ] **4. `basic_first_reading`** (staged; estimate 0.50) — the board, a thread page, About and the welcome text read well in the bare layout: one column, plain links, no overlap.
+- [ ] **4. `basic_first_reading`** (one-shot; estimate 0.50) — the board, a thread page, About and the welcome text read well in the bare layout: one column, plain links, no overlap.
+  - Why one-shot: a clear outcome on a few named pages, checked with IE6 and modern screenshots.
   - Status: not started.
 - [ ] **5. `basic_first_posting`** (staged; estimate 0.60) — a new topic and a reply work in IE6 with the bare layout, through the existing guest posting path without JavaScript.
+  - Why staged: the composer already posts without JavaScript, but IE6's behaviour with it is unknown (form encoding, the unsupported-character check, guest naming), so the approach may need comparing.
   - Status: not started.
 - MVP line: items 1–5 (proposed; see open question 1).
 - [ ] **6. `basic_first_switch`** (one-shot; estimate 0.40) — a Basic / Full switch kept in a cookie. Anyone can choose the bare layout, and it appears in the theme menu as the one theme with IE6 support.
+  - Why one-shot: a bounded control and cookie, reusing the theme menu.
   - Status: not started.
 - [ ] **7. `basic_first_launch`** (one-shot; estimate 0.30) — turn the flag on for zenmemes.com after a sweep of every theme in modern browsers and the main pages in IE6.
+  - Why one-shot: a reversible flag change after a sweep; turning it on in production still waits for the maintainer's go-ahead.
   - Status: not started.
 
 ## Decisions so far
@@ -49,6 +56,7 @@ Estimates are whole-cycle projections and are never summed.
 - Option B, a bare base for every page with enhancement gated, over a single welcome page or a server-side light mode: "i would like to have option b, please, which i think means an epic?" (2026-11-29). Recorded in the epic's Step 1, pending "Approved Step 1".
 - The quick fix, a conditional-comment script, is abandoned: "it still doesn't look great. let us abandon the quick fix idea" (2026-11-29). PR #465 closed unmerged.
 - Server HTML stays the same for every visitor; the upgrade happens in the browser, because identity lives there.
+- Mode leans: items 1, 2 and 5 staged; items 3, 4, 6 and 7 one-shot. Assessed at the maintainer's request: "please assess which ones can be one-shot and not and record in checklist" (2026-11-29).
 
 ## Open questions
 
