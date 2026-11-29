@@ -17,6 +17,7 @@
   var script = document.currentScript ? String(document.currentScript.src).replace(/^.*\//, '') : '';
   var STEP_MS = window.__forumPushStepMs || 15000;
   var WORKER_MS = window.__forumPushWorkerMs || 10000;
+  var PERMISSION_MS = window.__forumPushPermissionMs || 60000;
 
   function remember(state) {
     try { localStorage.setItem(stateKey, state === 'on' ? 'on' : 'off'); } catch (error) {}
@@ -156,19 +157,43 @@
     if (failure.status !== 401) request('/api/push/report', { report: text }).catch(function () {});
   }
 
+  // Asks for permission; must be called inside the tap (iPhone only asks from there). On a
+  // home-screen iPhone app the answer can reach Notification.permission while the request's
+  // promise never settles, so the answer is read from there too. The person is deciding,
+  // so the time limit is long.
+  function askPermission() {
+    var asked;
+    try { asked = Notification.requestPermission(); } catch (error) { asked = Promise.reject(error); }
+    var poll;
+    return within('permission', function () {
+      return new Promise(function (resolve, reject) {
+        poll = setInterval(function () {
+          if (Notification.permission !== 'default') resolve(Notification.permission);
+        }, 250);
+        Promise.resolve(asked).then(function (answer) {
+          resolve(Notification.permission !== 'default' ? Notification.permission : answer || Notification.permission);
+        }, reject);
+      });
+    }, PERMISSION_MS).then(function (permission) {
+      clearInterval(poll);
+      return permission;
+    }, function (error) {
+      clearInterval(poll);
+      throw error;
+    });
+  }
+
   function turnOn() {
-    // iPhone only asks from inside the tap, so permission comes before anything else.
-    var asked = Notification.permission === 'granted' ? Promise.resolve('granted') : Notification.requestPermission();
+    // Permission comes before anything else, so the request stays inside the tap.
+    var begun = Date.now();
+    var asked = Notification.permission === 'granted' ? Promise.resolve('granted') : askPermission();
     clearDetails();
     show('working');
-    Promise.resolve(asked).then(function (permission) {
-      if (permission !== 'granted') {
-        show(permission === 'denied' ? 'blocked' : 'off');
-        return;
-      }
-      return registration().then(subscribe).then(function () { show('on'); });
-    }, function (error) {
-      throw { failedStep: 'permission', name: error && error.name ? String(error.name) : 'Error', message: error && error.message ? String(error.message) : String(error) };
+    asked.then(function (permission) {
+      if (permission === 'granted') return registration().then(subscribe).then(function () { show('on'); });
+      if (permission === 'denied') { show('blocked'); return; }
+      // No answer: iPhone may not show the prompt again, so say so instead of going quietly Off.
+      throw { failedStep: 'permission', name: 'NotAllowed', message: 'Answer: ' + permission, waited: Date.now() - begun };
     }).catch(function (error) { fail('Turn on notifications', error, 'off'); });
   }
 
