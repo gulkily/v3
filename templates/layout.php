@@ -460,5 +460,6 @@
       <span class="site-status-bar__panel site-status-bar__panel--dim">OVR</span>
     </footer>
   </div>
+<?= $partial('partials/legacy_ie.php') ?>
 </body>
 </html>

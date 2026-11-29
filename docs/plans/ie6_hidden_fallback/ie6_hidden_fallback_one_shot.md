@@ -8,7 +8,7 @@ Extended estimates: enabled. No alternatives or work units, so no unit estimates
 
 **Cycle estimate: 0.10**
 
-Status: planned; next permitted action: implement.
+Status: implemented and committed; next permitted action: maintainer review (PR), then an IE6 check after deploy.
 
 Original request: "we have a serious accessibility/compatibility issue in ie6, see screenshot. can you please look for any solution idea on pollyanna. i'd like to fix it in the next 5 minutes, please." Then: "we want to one-shot a quick fix" and "a quick fix that fixes all the issues".
 
@@ -31,9 +31,22 @@ Verification and recovery plan: `./v3 test --smoke` plus a new assertion that a 
 
 Starting revisions and branch: `ie6-hidden-fallback` from `origin/main` `50b8821`.
 
-Planning commit: pending.
+Planning commit: `84209bd` (plan only, before any implementation).
 
 Study history:
 - 2026-11-29 UTC, intake and execution entry: **0.10**, before implementation, after reading the header, theme menu and composer templates. Claude, single exposed rater. Scope v1. Reference R1, hashes not re-verified.
+
+Dated execution history:
+- 2026-11-29 UTC: added `templates/partials/legacy_ie.php` and included it before `</body>` in both layouts.
+- 2026-11-29 UTC, correction: the smoke set failed `AppNavigationPlacementTest::testForumSlotKeepsTodaysHeaderForZenmemes`, which passes on base. The fallback CSS names `.account-menu__panel`, and the test checks that the forum header has no `account-menu` markup. Its `markup()` helper already strips the critical CSS for the same reason, so it now strips the old-IE block too.
+- 2026-11-29 UTC, new request: the maintainer asked about pollyanna's light mode (server-side stripping of scripts, styles and heavy tags, toggled by `?light=1`/cookie). Disposition: not built here; a larger change with its own toggle. Suggested as a follow-up cycle.
+
+Outcome: delivered as planned. Lasting follow-up (not done): render initially hidden elements with inline `display:none` the pollyanna way, or add a light mode.
+
+Verification: `./v3 test --smoke LegacyIeFallbackTest AppNavigationPlacementTest`: 498 run, 498 passed. The full suite was not run. The IE6 replay was not possible here, so the reported failure is unverified until the maintainer reloads /compose/thread in the VM after deploy.
+
+Final review: diff limited to the new partial, two `</body>` includes, one new test, one test helper, and this cycle's plan, ledger, index and debug log. No duplicate components.
+
+Commit/merge/publication status: completion commit pending at time of writing; branch `ie6-hidden-fallback`; not merged or deployed.
 
 *Claude Opus 5.5, 2026-11-29 UTC*

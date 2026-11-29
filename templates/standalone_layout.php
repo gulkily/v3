@@ -50,5 +50,6 @@
 </head>
 <body data-backup-state="<?= ($textBackupEnabled ?? true) ? '1' : '0' ?><?= ($imageBackupEnabled ?? true) ? '1' : '0' ?>" data-image-content-state="<?= ($imageContentEnabled ?? false) ? '1' : '0' ?>" class="<?= $e($bodyClass) ?>">
 <?= $content ?>
+<?= $partial('partials/legacy_ie.php') ?>
 </body>
 </html>

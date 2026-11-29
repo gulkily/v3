@@ -270,10 +270,10 @@ final class AppNavigationPlacementTest
         }
     }
 
-    /** The page without its inline critical CSS, which names every shell class. */
+    /** The page without its inline critical CSS and old-IE fallback, which name shell classes. */
     private function markup(string $html): string
     {
-        return (string) preg_replace('/<style data-role="critical-css">.*?<\/style>/s', '', $html);
+        return (string) preg_replace(['/<style data-role="critical-css">.*?<\/style>/s', '/<!--\[if lt IE 9\]>.*?<!\[endif\]-->/s'], '', $html);
     }
 
     /** @param array<string, bool> $flags */
