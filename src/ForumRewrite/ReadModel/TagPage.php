@@ -34,6 +34,25 @@ final class TagPage
     }
 
     /**
+     * The listed threads carrying the tag that were first posted at or after a UTC
+     * instant, oldest first (the Music slides' set). IDs only; callers hydrate the few they show.
+     *
+     * @param string|list<string> $tag
+     * @return list<string>
+     */
+    public static function since(PDO $pdo, string|array $tag, \DateTimeImmutable $from, int $limit = 200): array
+    {
+        [$base, $params] = self::base($tag);
+        // Records' Created-At is RFC 3339 UTC (…Z), so the text compares in time order.
+        $statement = $pdo->prepare('SELECT threads.root_post_id' . $base
+            . ' AND threads.root_post_created_at >= :since ORDER BY threads.root_post_created_at ASC, threads.root_post_id ASC LIMIT ' . max(1, $limit));
+        $statement->execute($params + ['since' => $from->setTimezone(new \DateTimeZone('UTC'))->format('Y-m-d\TH:i:s\Z')]);
+        $ids = array_map('strval', $statement->fetchAll(PDO::FETCH_COLUMN));
+        $statement->closeCursor();
+        return $ids;
+    }
+
+    /**
      * @param string|list<string> $tags
      * @return array{0:string,1:array<string,string>}
      */

@@ -86,6 +86,8 @@ final class SiteProfileRegistry
                 'homePage' => 'gallery',
                 // A Music page (/music/) where people share tracks, tagged #music.
                 'musicSection' => true,
+                // The club meets in Cambridge: calendar days and the Music slides' "since" date are Eastern days.
+                'calendarTimeZone' => 'America/New_York',
                 'presentationSlots' => ['navigation' => 'forum', 'boardCard' => 'thread', 'compose' => 'thread', 'about' => 'short', 'editorial' => 'mitrapclub', 'brandedStylesheet' => 'underground', 'toolsNav' => 'hidden', 'favicon' => 'mitrapclub'],
             ],
         ];
