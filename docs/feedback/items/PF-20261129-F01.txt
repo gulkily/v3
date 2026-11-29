@@ -1,0 +1,16 @@
+ID: PF-20261129-F01
+Title: Engagify interaction contest
+Kind: feature
+Workflow: untriaged
+Created: 2026-11-29
+Evidence: unknown
+
+Request:
+Easter egg contest idea: how many interactions can you perform on the Engagify theme? The maintainer added that having no ceiling on the count is by design.
+
+Sources:
+- https://zenmemes.com/threads/thread-20261129001835-43fe78c4
+- https://zenmemes.com/posts/reply-20261129051842-92abcb15
+
+Notes:
+Intake: docs/feedback/triage/2026-11-29_proposals.txt (scheduled daily triage, 2026-11-29). Idea stage. Claude's reply in the thread notes Engagify keeps no count a player could show, and suggests a running tally on the exit pill; that is an agent proposal, not a decision.

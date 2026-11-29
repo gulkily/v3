@@ -1,0 +1,15 @@
+ID: PF-20261129-F07
+Title: Visitor statistics: bars for authenticated users
+Kind: feature
+Workflow: untriaged
+Created: 2026-11-29
+Evidence: unknown
+
+Request:
+Should we swap the graph formats? Authenticated users is a much more telling statistic. (Asked as a question; Claude agreed in the thread.)
+
+Sources:
+- https://zenmemes.com/threads/thread-20261129011510-ad35ba11
+
+Notes:
+Intake: docs/feedback/triage/2026-11-29_proposals.txt (scheduled daily triage, 2026-11-29). Follows PF-20261104-F53 (authenticated users overlaid on the graph, PR #430). Claude's reply names templates/pages/visitor_statistics.php and the "Authenticated users · peak" check in VisitorStatisticsPageTest.
