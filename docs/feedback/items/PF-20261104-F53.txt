@@ -1,9 +1,9 @@
 ID: PF-20261104-F53
 Title: Authenticated visitors graph series
 Kind: feature
-Workflow: untriaged
+Workflow: done
 Created: 2026-11-04
-Evidence: unknown
+Evidence: deployed
 
 Request:
 The “Eligible requests over time (Last 30 days)” graph should have two datapoints/series: “Authenticated” and “Authenticated users.”
@@ -14,3 +14,4 @@ Sources:
 Notes:
 Keep exact requested labels; metric definitions are unresolved.
 Intake: docs/feedback/triage/2026-11-04_proposals.txt (approved by maintainer 2026-11-04). Local snapshot review only; reported runtime/device conditions were not replayed.
+2026-11-29: Triage 2026-11-29 (docs/feedback/triage/2026-11-29_proposals.txt): PR #430 "Overlay authenticated users on the visitor statistics graph" (merged 2026-11-25) is on main and in the live version dcfb654. The maintainer has since looked at both series and asked about swapping their formats (https://zenmemes.com/threads/thread-20261129011510-ad35ba11), filed as PF-20261129-F07.

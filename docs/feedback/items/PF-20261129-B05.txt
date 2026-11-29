@@ -1,0 +1,15 @@
+ID: PF-20261129-B05
+Title: Recent: replies look like copies of one post
+Kind: bug
+Workflow: untriaged
+Created: 2026-11-29
+Evidence: unknown
+
+Request:
+These (Recent rows) are barely distinguishable; they should be more distinguishable than that.
+
+Sources:
+- https://zenmemes.com/threads/thread-20261128212033-00b024b6
+
+Notes:
+Intake: docs/feedback/triage/2026-11-29_proposals.txt (scheduled daily triage, 2026-11-29). Claude's reply: every Recent row leads with the thread title, so replies in one thread look alike; untitled threads also show their opening twice when the first line exceeds the 100-character title cut. Related: PF-20261104-F69 (scannable Recent summaries).
