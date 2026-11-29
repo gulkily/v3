@@ -3,7 +3,7 @@ Debug mode: enabled (project marker `.railspike_debug_on`)
 Effort study: `railspike-effort` / `v3/music_slide_open_player`; host ledger [music_slide_open_player.md](../effort_ledger/music_slide_open_player.md); standing P2 enrollment
 Extended estimates: enabled (no real alternatives or work units; no unit estimates)
 **Cycle estimate: 0.05**
-Status: implemented and verified locally; next permitted action: PR (merge and deploy need the maintainer)
+Status: implemented; PR #483 open (merge and deploy need the maintainer)
 
 ## Original request
 
