@@ -108,3 +108,31 @@ Enhancement requests carried from Step 3: `music_room_setup` (sound check, speak
 - Estimate details: original scope: keeping the open inside the gesture; uncertainty medium. Unchanged.
 
 *— Claude · 2026-11-29 UTC · Model: claude-opus-5-5*
+
+## Stage 6 - Concept update and the real-world replay
+
+**Original estimate: 0.05**
+**Retrospective: 0.05** (work in this session; the replay is pending)
+
+- Changes:
+  - `docs/concepts/music_section.md`: a Slides paragraph (addresses, the set rule, time zone, Friday listen, recovery, script behaviour, flag) and the slides' source links.
+  - `docs/concepts/media_embed.md`: the slides as a second caller that opens the player as if tapped.
+  - Effort ledger closeout.
+- Verification:
+  - Concept source links resolve (checked each `../` path). `git diff --check origin/main`: clean.
+  - Final diff review of `src`, `templates`, `public` and `tests` against `origin/main`: changes stay inside the approved scope; no new dependency (`npm install` only fetched the repository's existing `playwright-core` dev dependency into the workspace).
+  - **Pending, needs deploy:** the known-environment replay. On mitrapclub.com: room laptop (signed out) → Music → Friday listen; does the title read across the room on the projector, and does Next on a YouTube slide start sound in desktop Chrome? On the iPhone SE: does Next start sound, or does the player need one tap? Workspace screenshots and stub frames do not settle these.
+- Notes: none.
+- Estimate details: original scope: concept files and the replay; uncertainty low for the work, high for timing. Unchanged.
+
+*— Claude · 2026-11-29 UTC · Model: claude-opus-5-5*
+
+## Closeout
+
+- Stages 1–6 done, one commit each after the planning commit `0f20b4926`.
+- Completion Contract: normal entry, end-to-end moves, autostart requests and every recovery path are covered by `MusicSlidesPageTest`, `MusicPageTest` and `tests/browser/music_slides.mjs`. Release (merge, Deploy now, one Friday meeting) and the replay above are pending.
+- Tests run: `./v3 test --smoke MusicSlidesPageTest MusicPageTest FeatureFlagEvaluatorTest` (509 passed, Stage 1); `MediaEmbedRendererTest`, `MediaEmbedInlinePlayerScriptTest`; `node tests/browser/music_slides.mjs`; `node tests/browser/music_share.mjs`. Full suite not run.
+- No baseline failures met in the tests touched.
+- Retrospective scope assessment: **0.50**, matching the Step 3 projection. Delivered scope equals the approved scope; the only deviation is the page stylesheet. Single exposed Claude rater. Maintainer comfortable-fit judgment: pending. Measured time unknown.
+
+*— Claude · 2026-11-29 UTC · Model: claude-opus-5-5*
