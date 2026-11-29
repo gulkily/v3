@@ -202,7 +202,11 @@
 
 :root:is([data-theme="underground"], [data-theme="undergrounddark"]) .site-header > .eyebrow,
 :root:is([data-theme="underground"], [data-theme="undergrounddark"]) .site-brand .eyebrow {
-  margin: 0 0 0.6rem;
+  /* The grain fill is clipped to the text but only painted inside this box,
+     and line-height 0.95 leaves descenders (the p in "rap") below it. Pad the
+     box down to cover them and take the same off the margin so layout holds. */
+  margin: 0 0 calc(0.6rem - 0.2em);
+  padding-bottom: 0.2em;
   font-family: var(--ug-display-font);
   font-size: clamp(2.3rem, 8vw, 3.8rem);
   font-weight: 900;
