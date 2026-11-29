@@ -87,5 +87,44 @@ try {
     }
     await context.close();
   }
-  console.log('PASS retraction menu keyboard, Escape/focus, outside click, touch, and cross-card stacking');
+  // PF-20261129-B02: on touch screens a tap puts the card in :hover. If that
+  // revealed the permalink while the tap was on the "…" summary, iOS Safari
+  // would spend the first tap as a hover and open the menu only on the second.
+  const siteCss = await readFile('public/assets/site.css', 'utf8');
+  for (const touch of [true, false]) {
+    const context = await browser.newContext(touch
+      ? { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }
+      : { viewport: { width: 1100, height: 800 } });
+    const page = await context.newPage();
+    await page.setContent(`<meta name="viewport" content="width=device-width, initial-scale=1">
+      <style>${siteCss}\n.post-card-permalink { transition: none !important; }</style>
+      <article class="card post-card" style="position:relative;margin:12px;padding:16px 16px 40px">
+        <p id="text">Post text</p>
+        <div class="post-card-actions"><button>Like</button>
+          <details class="post-more-actions"><summary aria-label="More actions">…</summary><div><button>Retract post</button></div></details>
+          <label><input type="checkbox"> Pick</label>
+        </div>
+        <a class="post-card-permalink" href="/posts/x">#</a>
+      </article><p id="away" style="margin:200px 12px">Elsewhere</p>`);
+    const shown = () => page.locator('.post-card-permalink').evaluate(el => getComputedStyle(el).opacity === '1');
+    assert.equal(await page.evaluate(() => matchMedia('(hover: none), (pointer: coarse)').matches), touch);
+    if (touch) {
+      for (const target of ['summary', 'label', 'button']) {
+        await page.locator('#away').hover();
+        await page.locator(`.post-card ${target}`).first().hover();
+        assert.equal(await shown(), false, `touch: hovering a ${target} must not reveal the permalink`);
+      }
+      await page.locator('#away').hover();
+      await page.locator('summary').tap();
+      assert.equal(await page.locator('details.post-more-actions').evaluate(el => el.open), true, 'touch: one tap opens "…"');
+      await page.locator('#away').hover();
+      await page.locator('#text').hover();
+      assert.equal(await shown(), true, 'touch: hovering card text still reveals the permalink');
+    } else {
+      await page.locator('summary').hover();
+      assert.equal(await shown(), true, 'desktop: card hover still reveals the permalink');
+    }
+    await context.close();
+  }
+  console.log('PASS retraction menu keyboard, Escape/focus, outside click, touch, cross-card stacking, and one-tap touch reveal');
 } finally { await browser.close(); }

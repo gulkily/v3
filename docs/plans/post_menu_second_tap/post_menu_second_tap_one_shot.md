@@ -10,7 +10,7 @@ Extended estimates: disabled (no real alternatives or work units)
 
 **Cycle estimate: 0.15 (clean intake, recorded before reading the implementation)**
 
-Status: planned; next permitted action: implement and verify.
+Status: implemented and verified locally; next permitted action: maintainer review (PR), then one tap on "…" on his phone after deploy.
 
 ## Original request
 
@@ -59,12 +59,44 @@ None.
 
 `fix/post_menu_second_tap` from `origin/main` `41e5e9231005`.
 
-Planning commit: pending.
+Planning commit: `5943c181e` (plan and index entry only, before any implementation).
+
+Debug log: [post_menu_second_tap_debug_log.md](post_menu_second_tap_debug_log.md)
 
 ## Study history
 
 - 2026-11-29 UTC, intake and execution entry: **0.15**, recorded before reading the implementation (clean intake). Claude, single exposed rater. Scope v1, reference R1, hashes not re-verified.
+- 2026-11-29 UTC, closeout: retrospective scope assessment **0.15**. The fix matched intake; the extra effort went into confirming that the reply_full_card failure was there before this change. Measured time unknown.
 
 ## Dated execution history
 
-- 2026-11-29: plan written.
+- 2026-11-29: plan written and committed (`5943c181e`).
+- 2026-11-29: new touch-reveal assertions added to `tests/browser/post_retraction_menu.mjs` first; against the old rule they fail with "touch: hovering a summary must not reveal the permalink", which confirms the cause in a browser.
+- 2026-11-29: `site.css` touch reveal now reads `.post-card:hover:not(:has(a:hover, button:hover, summary:hover, label:hover))`; comment updated. The test passes.
+- 2026-11-29, discovery (pre-existing, not caused by this change, not fixed here): `tests/browser/reply_full_card.mjs` fails on `origin/main` `41e5e9231005` exactly as on this branch (the optimistic reply card never appears; the reply goes through a full page submit). It already failed on 2026-11-08 at `4c4ffc3b2`, the last commit to touch the test, on a different assertion (phone card position on re-entry). Several causes, all in the reply submission flow, none in post menus or the permalink rule. Raised with the maintainer at closeout as a separate cycle instead of widening B02.
+
+## Outcome
+
+On touch screens, a tap on a post's "…" summary, its More summary, a resolution row summary or a label no longer counts as a card hover that reveals the permalink, so iOS Safari should open the menu on the first tap. Tapping card text still reveals the permalink; desktop hover is unchanged. Not checked on an iPhone.
+
+## Verification
+
+- `node tests/browser/post_retraction_menu.mjs`: PASS (new assertions fail on the old rule, pass on the new one).
+- `./v3 test --smoke PostActionThemeTest AssetFingerprintTest`: 502 run, 502 passed.
+- `node tests/browser/post_reaction_feedback.mjs`: PASS; `node tests/browser/prompt_card_like.mjs`: ok.
+- `node tests/browser/reply_full_card.mjs`: fails on base and branch alike (see discovery).
+- `./v3 feedback check`: 0 problems; `./v3 feedback index` rewritten.
+- Full suite not run. iOS Safari's hover-tap heuristic not replayed; Playwright touch emulation checks the computed opacity it depends on.
+- Themes: no theme sheet overrides the touch reveal (`content-interactions.css` only hides the permalink under a closed resolution row).
+
+## Final review
+
+Diff is one selector and its comment in `site.css`, one test block, the item file, the feedback index and this cycle's docs. No new component, no copy change, no nav change.
+
+## Commit/merge/publication status
+
+Completion commit: pending (this record's commit). Not merged, not deployed.
+
+## Attribution
+
+Claude, 2026-11-29 UTC, model claude-opus-5-5.
