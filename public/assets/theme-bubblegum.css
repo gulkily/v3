@@ -789,19 +789,11 @@
   stroke-width: 3;
 }
 
-:root[data-theme="bubblegum"] .visitor-statistics-bar-anonymous,
-:root[data-theme="bubblegum"] .visitor-statistics-bar-authenticated {
+:root[data-theme="bubblegum"] .visitor-statistics-users-bar {
+  fill: var(--bubblegum-bar);
   stroke: var(--bubblegum-berry);
   stroke-width: 1.5;
   paint-order: stroke;
-}
-
-:root[data-theme="bubblegum"] .visitor-statistics-bar-anonymous {
-  fill: #ffb6d6;
-}
-
-:root[data-theme="bubblegum"] .visitor-statistics-bar-authenticated {
-  fill: var(--bubblegum-bar);
 }
 
 :root[data-theme="bubblegum"] .visitor-statistics-table thead th {
