@@ -1,0 +1,15 @@
+ID: PF-20261129-B01
+Title: Like feedback runs off the post card
+Kind: bug
+Workflow: untriaged
+Created: 2026-11-29
+Evidence: unknown
+
+Request:
+On a slow connection a Like's feedback message ran off the edge of the post card (iPhone screenshot). Falls under slow connection accessibility; we worked on this before but have not finished.
+
+Sources:
+- https://zenmemes.com/threads/thread-20261129052252-3619689e
+
+Notes:
+Intake: docs/feedback/triage/2026-11-29_proposals.txt (scheduled daily triage, 2026-11-29). PR #469 (fix/post-reaction-feedback-wrap), open as of 2026-11-29, wraps the feedback inside the action row. The like itself not being saved ("It was not saved by the way") is attached to PF-20261111-B07.

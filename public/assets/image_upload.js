@@ -104,13 +104,53 @@
     status.dataset.error = String(Boolean(form.__imageInputNotice || state?.error));
     const choose = form.querySelector('.image-upload-choose');
     choose.textContent = state ? 'Replace image' : 'Attach image';
-    choose.hidden = form.__imageEligible !== true;
-    choose.disabled = busy || form.__imageEligible === false;
+    // In the ··· menu the item stays listed while unavailable, disabled, with its reason under (i).
+    // Elsewhere (the dropzone placement) it is offered only when eligible, as before.
+    const why = form.querySelector('.image-upload-why');
+    choose.hidden = why ? form.__imageReason === 'off' : form.__imageEligible !== true;
+    choose.disabled = busy || form.__imageEligible !== true;
+    if (why) renderReason(form, why, !choose.hidden && form.__imageEligible !== true);
     const remove = fields.querySelector('.image-upload-remove');remove.hidden = !state;
     fields.querySelectorAll('button').forEach(button=>{button.disabled=busy || form.__imageEligible===false;});
     renderPhotoDetails(form, fields, state, busy);
     const recovery = form.querySelector('.image-upload-recovery');
     if (recovery) { recovery.hidden = !state || form.__imageEligible !== false; recovery.querySelector('button').disabled = busy; }
+  }
+  // Why Attach image is unavailable, keyed by the check in refreshEligibility() that said no.
+  const reasons = {
+    checking: 'Checking whether this key can attach images…',
+    offline: 'You’re offline. Attaching an image needs a connection.',
+    insecure: 'Attaching an image needs the https:// address of this site.',
+    nocrypto: 'This browser can’t sign images.',
+    guest: 'Attaching an image needs a named key. ',
+    pending: 'This browser’s key is waiting for approval.',
+    'not-allowed': 'This key isn’t allowed to attach images.',
+    error: 'Couldn’t check whether this key can attach images. It checks again when you come back to this page.',
+  };
+  function renderReason(form, why, show) {
+    why.hidden = !show;
+    if (!show) { why.open = false; return; }
+    const code = form.__imageReason || 'checking';
+    if (why.dataset.reason === code && why.dataset.detail === (form.__imageReasonDetail || '')) return;
+    why.dataset.reason = code;
+    why.dataset.detail = form.__imageReasonDetail || '';
+    const text = why.querySelector('[data-role="image-upload-why"]');
+    text.replaceChildren(reasons[code] || reasons.checking);
+    if (code === 'guest') {
+      const link = document.createElement('a');
+      link.href = '/account/key/#choose-name';
+      link.textContent = 'Choose a name';
+      text.append(link);
+    }
+    if (code === 'error' && form.__imageReasonDetail) {
+      const details = document.createElement('details');
+      const summary = document.createElement('summary');
+      summary.textContent = 'Details';
+      const pre = document.createElement('pre');
+      pre.textContent = form.__imageReasonDetail;
+      details.append(summary, pre);
+      text.append(details);
+    }
   }
   // Photo details: one unticked box per detail the photo carries; nothing is shared unless ticked.
   function renderPhotoDetails(form, fields, state, busy) {
@@ -173,9 +213,20 @@
     if (input) input.disabled = busy || form.__imageEligible === false;
     notify(form);
   }
-  function displayEligibility(form, allowed) {
+  function displayEligibility(form, allowed, reason = 'checking', detail = '') {
     form.__imageEligible = allowed;
+    form.__imageReason = allowed ? null : reason;
+    form.__imageReasonDetail = allowed ? '' : detail;
     lock(form, Boolean(form.__imageBusy));
+  }
+  // The Details text for a check that could not finish (CONTRIBUTING: step, error, conditions).
+  function checkDetail(error, startedAt) {
+    return ['step: image eligibility check (GET /api/get_profile)',
+      'error: ' + error,
+      'waited: ' + Math.round(performance.now() - startedAt) + ' ms (limit 8000 ms)',
+      'online: ' + navigator.onLine,
+      'browser: ' + navigator.userAgent,
+      'at: ' + new Date().toISOString()].join('\n');
   }
   // The identity last confirmed allowed, so a resumed or reloaded page can offer Attach image before
   // the profile check answers (on iOS that request can take seconds after the app was suspended).
@@ -189,18 +240,23 @@
   async function refreshEligibility(form, preserveCurrent = false) {
     const serial = form.__imageEligibilitySerial = (form.__imageEligibilitySerial || 0) + 1;
     if (!preserveCurrent) displayEligibility(form, false);
-    let timer;
+    let timer, startedAt = performance.now();
     try {
-      if (!navigator.onLine || !window.isSecureContext || !window.crypto?.subtle || document.body.dataset.imageContentState !== '1') {
-        displayEligibility(form, false);
+      const unavailable = document.body.dataset.imageContentState !== '1' ? 'off'
+        : !navigator.onLine ? 'offline'
+        : !window.isSecureContext ? 'insecure'
+        : !window.crypto?.subtle ? 'nocrypto' : '';
+      if (unavailable) {
+        displayEligibility(form, false, unavailable);
         return false;
       }
       const identity = await form.__imageIdentity();
       if (serial !== form.__imageEligibilitySerial) return false;
       if (identity !== form.__imageEligibleIdentity) displayEligibility(form, false);
-      if (!/^openpgp:[a-f0-9]{40,64}$/.test(identity)) return false;
+      if (!/^openpgp:[a-f0-9]{40,64}$/.test(identity)) { displayEligibility(form, false, 'guest'); return false; }
       if (form.__imageEligible !== true && identity === remembered()) displayEligibility(form, true);
       const controller = new AbortController();
+      startedAt = performance.now();
       timer = setTimeout(() => controller.abort(), 8000);
       const response = await fetch('/api/get_profile?profile_slug=' + encodeURIComponent(identity.replace(':','-')), {credentials:'same-origin',cache:'no-store',signal:controller.signal});
       const text = await response.text();
@@ -212,10 +268,16 @@
       form.__imageEligibleIdentity = allowed ? identity : null;
       if (allowed) remember(identity);
       else if (response.ok && remembered() === identity) remember('');
-      displayEligibility(form, allowed);
+      const reason = !response.ok || values['Identity-ID'] !== identity ? 'error'
+        : values['Approved'] !== 'yes' ? 'pending' : 'not-allowed';
+      const detail = reason === 'error' ? checkDetail('HTTP ' + response.status + ' ' + (values['Error'] || text.slice(0, 200).trim()), startedAt) : '';
+      displayEligibility(form, allowed, reason, detail);
       return allowed;
-    } catch {
-      if (serial === form.__imageEligibilitySerial) displayEligibility(form, false);
+    } catch (error) {
+      if (serial === form.__imageEligibilitySerial) {
+        const what = error?.name === 'AbortError' ? 'timed out after 8000 ms' : (error?.name || 'Error') + ': ' + (error?.message || error);
+        displayEligibility(form, false, 'error', checkDetail(what, startedAt));
+      }
       return false;
     } finally { clearTimeout(timer); }
   }

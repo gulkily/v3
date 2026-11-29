@@ -9,6 +9,7 @@ workflow meaning. Missing steps are not reconstructed. Standalone assessments,
 checklists, and proposals remain at the top level or in the collections below.
 
 ## Awaiting review before merge
+- [Post reaction feedback wrapping](post_reaction_feedback_wrap/post_reaction_feedback_wrap_one_shot.md) — keep longer Like and Flag feedback within the card on narrow screens.
 - [Browser keychain](browser_keychain/browser_keychain_step4_implementation_summary.md) — every key this browser has held stays in a keychain; switch with Use this key on Account, remove one with a five-minute Undo.
 - [Ochre file window surface](ochre_file_window_surface/ochre_file_window_surface_one_shot.md) — keep post file windows readable over page content.
 - [Notifications permission stall](push_permission_stall/push_permission_stall_one_shot.md) — Turn on no longer waits forever for the permission answer; a missing answer shows Details and is reported.
@@ -243,6 +244,7 @@ checklists, and proposals remain at the top level or in the collections below.
 - [Messages pull trust UX](local_pull_trust_ux/local_pull_trust_ux_one_shot.md) — confirm one history key per message, trust progress per key, keys grouped by person.
 - [Local start page without slash](local_without_slash/local_without_slash_one_shot.md) — `/local` redirects to `/local/` on a development server.
 - [Browser keychain](browser_keychain/browser_keychain_step1_solution_assessment.md) — a browser remembers every key it has held for this site, like pollyanna; switch between them on Account and remove one for good, with Undo; Step 1 awaiting approval.
+- [Local send with an old key](local_send_old_key/local_send_old_key_one_shot.md) — one-shot: waiting messages written with the copy's old key are re-encrypted with the set-aside key, or kept with a reason, without blocking Pull.
 - [Local message send](local_message_send/local_message_send_step3_development_plan.md) — a message written in a connected local clone is saved there, then sent to zenmemes.com right away or on the next Pull; Step 4 done, replay pending.
 - [Browser keychain](browser_keychain/browser_keychain_step3_development_plan.md) — a browser remembers every key it has held for this site, like pollyanna; switch between them on Account and remove one for good, with Undo; Step 4 complete, awaiting review.
 - [Simple local pull](local_pull_simple/local_pull_simple_step3_development_plan.md) — one Connect button: zenmemes.com hands this browser's key to the local page after a click, then import, trust, pull and saved copies run on their own; Step 4 in progress.
@@ -780,3 +782,5 @@ and repair its navigation and affected references. See the
 - [Railspike epic upgrade](railspike_epic_upgrade/railspike_epic_upgrade_one_shot.md) — one-shot: vendored Railspike moves to v0.7.0-beta.2, which adds epic checklists.
 - [Music slideshow](music_slideshow/music_slideshow_step1_solution_assessment.md) — staged: /music/slides/ plays the tracks shared since a date, oldest first, one big slide at a time for the Friday meeting; Next starts the next track.
 - [Music slides open](music_slides_open/music_slides_open_one_shot.md) — one-shot: Music slides become every playable #music track, newest first with no end; "Play all" replaces Friday listen.
+- [Attach image reason](attach_image_reason/attach_image_reason_one_shot.md) — one-shot: Attach image stays in the composer menu, disabled, with the reason under an (i) when this browser cannot attach one.
+- [Basic-first checklist setup](basic_first_checklist_setup/basic_first_checklist_setup_one_shot.md) — one-shot, documentation only: the basic-first epic checklist in the Railspike epic template.

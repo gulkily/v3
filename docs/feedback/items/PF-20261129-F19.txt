@@ -1,0 +1,15 @@
+ID: PF-20261129-F19
+Title: Make the composer look better
+Kind: feature
+Workflow: untriaged
+Created: 2026-11-29
+Evidence: unknown
+
+Request:
+Please make (this) look better (iPhone screenshot of the composer).
+
+Sources:
+- https://zenmemes.com/threads/thread-20261128194056-0c08d697
+
+Notes:
+Intake: docs/feedback/triage/2026-11-29_proposals.txt (scheduled daily triage, 2026-11-29). Terse; the screenshot is the brief. Claude's reply reads it as: Post sits between the text box and the title, and More in the nav bar carries the same outline as the selected New post.

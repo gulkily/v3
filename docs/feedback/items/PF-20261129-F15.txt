@@ -1,0 +1,15 @@
+ID: PF-20261129-F15
+Title: User approval and listing offline
+Kind: feature
+Workflow: untriaged
+Created: 2026-11-29
+Evidence: unknown
+
+Request:
+User approval and listing should also be supported by offline mode.
+
+Sources:
+- https://zenmemes.com/threads/thread-20261128190104-ff22092c
+
+Notes:
+Intake: docs/feedback/triage/2026-11-29_proposals.txt (scheduled daily triage, 2026-11-29). Claude's reply: approval needs /api/prepare_approval before signing, so it cannot go through the Outbox yet; the Waiting list could join the offline snapshot.

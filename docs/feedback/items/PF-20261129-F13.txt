@@ -1,0 +1,15 @@
+ID: PF-20261129-F13
+Title: Fewer taps to post a photo
+Kind: feature
+Workflow: untriaged
+Created: 2026-11-29
+Evidence: unknown
+
+Request:
+Fewer clicks to post an image or an instant photo.
+
+Sources:
+- https://zenmemes.com/threads/thread-20261128193240-da2d5974
+
+Notes:
+Intake: docs/feedback/triage/2026-11-29_proposals.txt (scheduled daily triage, 2026-11-29). Claude's reply: three taps today on iPhone (..., Attach image, Take Photo); a camera button wired to an input with capture="environment" opens the camera in one tap. Agent proposal.

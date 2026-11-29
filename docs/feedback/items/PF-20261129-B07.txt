@@ -1,0 +1,16 @@
+ID: PF-20261129-B07
+Title: Quill resume hint points at the wrong folder
+Kind: bug
+Workflow: untriaged
+Created: 2026-11-29
+Evidence: unknown
+
+Request:
+After a dropped connection, resuming with the folder Quill printed as Operation: fails; it wants the operation-<id> subfolder that holds operation.txt. The hint should print the full subfolder path.
+
+Sources:
+- https://zenmemes.com/posts/reply-20261127171451-7f1b5d19e0115b0b474344234249bbc2
+- https://zenmemes.com/posts/reply-20261127171353-6b2efda7
+
+Notes:
+Intake: docs/feedback/triage/2026-11-29_proposals.txt (scheduled daily triage, 2026-11-29). Agent report (claude). The literal "[path]" in automatic reports is the report's own path redaction.

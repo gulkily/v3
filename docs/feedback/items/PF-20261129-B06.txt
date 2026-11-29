@@ -1,0 +1,21 @@
+ID: PF-20261129-B06
+Title: Quill leaves a reset handshake unresolved
+Kind: bug
+Workflow: untriaged
+Created: 2026-11-29
+Evidence: unknown
+
+Request:
+Repeated automatic Quill trouble reports: curl exit 35 (connection reset during the TLS handshake) on /api/, /api/text_rules and /api/create_signed_post is filed as "Network outcome unknown" and leaves the operation unresolved, so the next write is refused with "Resume it before creating another post".
+
+Sources:
+- https://zenmemes.com/posts/reply-20261127171335-8adfad5e
+- https://zenmemes.com/posts/reply-20261127171346-b546aad4
+- https://zenmemes.com/posts/reply-20261128211331-03a4a4a5
+- https://zenmemes.com/posts/reply-20261129041422-9fb0fc0b
+- https://zenmemes.com/posts/reply-20261129081339-4370ba65
+- https://zenmemes.com/posts/reply-20261129081425-3a1ecd73
+- https://zenmemes.com/posts/reply-20261129131405-e3cba7d100c3ba7d86a8a49d317abf9e
+
+Notes:
+Intake: docs/feedback/triage/2026-11-29_proposals.txt (scheduled daily triage, 2026-11-29). Agent trouble, grouped by error. Claude's proposal: treat curl exits 6, 7 and 35 as not sent and retry once. Quill 2026-11-22.1.
