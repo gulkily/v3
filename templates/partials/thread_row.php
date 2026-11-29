@@ -7,6 +7,7 @@
  * @var string $rowPlayer optional: a rendered media embed (Music page), on its own line under the meta
  * @var ?string $rowPlayerLink optional: the link that player plays, left out of the excerpt
  * @var bool $rowBare optional: leave out the reply count and the poster's name (the Music page)
+ * @var string $rowAction optional: rendered controls under the player (the Music page's Play next)
  */
 $subject = $threadTitle($thread);
 $replyCount = (int) $thread['reply_count'];
@@ -52,6 +53,9 @@ $pledgeStatusLabel = match ($pledgeStatus) {
   <p class="meta thread-row__meta"><?= $rowMeta($thread, 'root_post_created_at', !$rowBare) ?></p>
 <?php if ($rowPlayer !== ''): ?>
   <div class="thread-row__player"><?= $rowPlayer ?><?= $partial('partials/media_embed_warm_beacon.php', ['thread' => $thread, 'beaconBody' => (string) $thread['body_preview']]) ?></div>
+<?php endif; ?>
+<?php if (($rowAction ?? '') !== ''): ?>
+  <div class="thread-row__action"><?= $rowAction ?></div>
 <?php endif; ?>
 <?= $partial('partials/event_block.php') ?>
 </article>

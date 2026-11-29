@@ -1443,6 +1443,37 @@ section.music-page > a.music-listen .meta {
   border-width: 0.4rem 0 0.4rem 0.65rem;
 }
 
+/* Play next on a Music row: a small button under the title (or "Queued" once tapped).
+   The site's buttons fill their container; this one sizes to its label. */
+.thread-row__action {
+  grid-column: 1 / -1;
+  margin: 0.3rem 0 0;
+}
+
+.music-tracks .thread-row:has(> .thread-row__player details[data-media-embed-card]:not([open])) > .thread-row__action {
+  grid-column: 2;
+}
+
+.music-play-next {
+  margin: 0;
+}
+
+.music-play-next button {
+  width: auto;
+  min-height: 2.75rem;
+  margin: 0;
+  padding: 0 1rem;
+  border-radius: 999px;
+  font-size: 0.9rem;
+}
+
+.music-queued {
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+
 /* A row with an attached image: the thumbnail fills a narrow first column as
    tall as the row; the image never adds height of its own. */
 .thread-row--thumb {
@@ -1987,9 +2018,10 @@ section.music-page > a.music-listen .meta {
 /* On touch screens a tap puts the whole card in :hover. If that revealed the
    permalink, iOS Safari would treat a tap on Like (or any link in the card) as
    a hover and fire it only on the second tap. So the reveal skips hovers that
-   come from a link or button; tapping or scrolling elsewhere still shows it. */
+   come from a link, button, summary (the "…" and More menus) or label;
+   tapping or scrolling elsewhere still shows it. */
 @media (hover: none), (pointer: coarse), (pointer: none) {
-  .post-card:hover:not(:has(a:hover, button:hover)) .post-card-permalink {
+  .post-card:hover:not(:has(a:hover, button:hover, summary:hover, label:hover)) .post-card-permalink {
     opacity: 1;
   }
 }

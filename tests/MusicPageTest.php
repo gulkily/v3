@@ -107,6 +107,59 @@ final class MusicPageTest
         });
     }
 
+    public function testPlayNextOnPlayableRowsPostsAMarkAndComesBackQueued(): void
+    {
+        $this->withSite('mitrapclub', function (string $repositoryRoot, string $databasePath): void {
+            $this->writePost($repositoryRoot, 'thread-music-track', "Subject: KOAD - dirty\n\nhttps://www.youtube.com/watch?v=B7Gj3YodcWU", '2026-11-24T00:00:00Z', 'music');
+            $this->writePost($repositoryRoot, 'thread-music-text', "Subject: What are you listening to?\n\nTell us.", '2026-11-23T00:00:00Z', 'music');
+            $this->commit($repositoryRoot);
+            $application = new Application(dirname(__DIR__), $repositoryRoot, $databasePath);
+            $page = $this->markup($this->render($application, '/music/'));
+            $track = $this->row($page, 'thread-music-track');
+            assertStringContains('<form class="music-play-next" method="post" action="/compose/reply">', $track);
+            assertStringContains('<input type="hidden" name="body" value="#playnext">', $track);
+            assertStringContains('name="return_to" value="/music/?queued=thread-music-track"', $track);
+            assertStringNotContains('music-play-next', $this->row($page, 'thread-music-text'), 'No button without a player.');
+            $queued = $this->row($this->markup($this->render($application, '/music/?queued=thread-music-track')), 'thread-music-track');
+            assertStringContains('<p class="music-queued">Queued</p>', $queued);
+            assertStringNotContains('music-play-next', $queued);
+
+            // As a browser without JavaScript posts it, signed out.
+            $_POST = ['thread_id' => 'thread-music-track', 'parent_id' => 'thread-music-track', 'body' => '#playnext', 'body_format' => 'plain', 'return_to' => '/music/?queued=thread-music-track'];
+            try {
+                ob_start();
+                $application->handle('POST', '/compose/reply');
+                $redirect = (string) ob_get_clean();
+            } finally {
+                $_POST = [];
+            }
+            assertStringContains('/music/?queued=thread-music-track&amp;created_post_id=', $redirect, 'A guest mark returns to the Music page.');
+            $latest = trim((string) shell_exec('cd ' . escapeshellarg($repositoryRoot) . ' && git log -1 --name-only --format='));
+            assertStringContains("\n#playnext\n", (string) file_get_contents($repositoryRoot . '/' . strtok($latest, "\n")));
+
+            // Any other return address for another thread still goes to that thread.
+            $_POST = ['thread_id' => 'thread-music-text', 'parent_id' => 'thread-music-text', 'body' => '#playnext', 'body_format' => 'plain', 'return_to' => '/music/?queued=thread-music-track'];
+            try {
+                ob_start();
+                $application->handle('POST', '/compose/reply');
+                $other = (string) ob_get_clean();
+            } finally {
+                $_POST = [];
+            }
+            assertStringContains('/threads/thread-music-text', $other);
+        });
+        putenv('FORUM_MUSIC_QUEUE_ENABLED=false');
+        try {
+            $this->withSite('mitrapclub', function (string $repositoryRoot, string $databasePath): void {
+                $this->writePost($repositoryRoot, 'thread-music-track', "Subject: KOAD - dirty\n\nhttps://www.youtube.com/watch?v=B7Gj3YodcWU", '2026-11-24T00:00:00Z', 'music');
+                $this->commit($repositoryRoot);
+                assertStringNotContains('music-play-next', $this->markup($this->render(new Application(dirname(__DIR__), $repositoryRoot, $databasePath), '/music/')), 'The flag hides the button.');
+            });
+        } finally {
+            putenv('FORUM_MUSIC_QUEUE_ENABLED');
+        }
+    }
+
     public function testShareBoxPostsATaggedTrackAndReturnsToTheMusicPage(): void
     {
         putenv('FORUM_MEDIA_EMBEDS_ENABLED=true');

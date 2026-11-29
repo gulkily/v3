@@ -4,10 +4,11 @@
  * first, one at a time, with no end; the room stops when it wants. Same HTML
  * for every viewer; Previous and Next are plain links.
  *
+ * @var ?string $queueOpenedAt server time the page was rendered, when the Music queue is on: the slides insert additions made after it
  * @var ?array{thread:array<string, mixed>, position:int, total:int, previous_href:?string, next_href:?string, tiles:list<array<string, mixed>>} $slide
  */
 ?>
-<section class="music-slides" data-music-slides>
+<section class="music-slides" data-music-slides<?php if (($queueOpenedAt ?? null) !== null): ?> data-music-queue-opened-at="<?= $e($queueOpenedAt) ?>" data-music-queue-src="/music/slides/added.txt"<?php endif; ?>>
   <header class="music-slides__bar">
 <?php if ($slide !== null): ?>
     <p class="music-slides__position"><?= $slide['position'] ?> / <?= $slide['total'] ?></p>
@@ -34,12 +35,12 @@
 <?php if ($slide['previous_href'] !== null): ?>
     <a class="music-slides__step" rel="prev" href="<?= $e($slide['previous_href']) ?>" data-music-slides-step="previous">← Previous</a>
 <?php else: ?>
-    <span class="music-slides__step" aria-disabled="true">← Previous</span>
+    <span class="music-slides__step" aria-disabled="true" data-music-slides-step="previous">← Previous</span>
 <?php endif; ?>
 <?php if ($slide['next_href'] !== null): ?>
     <a class="music-slides__step music-slides__step--next" rel="next" href="<?= $e($slide['next_href']) ?>" data-music-slides-step="next">Next →</a>
 <?php else: ?>
-    <span class="music-slides__step music-slides__step--next" aria-disabled="true">Next →</span>
+    <span class="music-slides__step music-slides__step--next" aria-disabled="true" data-music-slides-step="next">Next →</span>
 <?php endif; ?>
   </nav>
   <ol class="music-slides__tiles" aria-label="Queue">

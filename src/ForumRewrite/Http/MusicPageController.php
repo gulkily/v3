@@ -22,7 +22,7 @@ final class MusicPageController
 
     public function __construct(private readonly RouteServices $routeServices) {}
 
-    public function page(mixed $page = null): string
+    public function page(mixed $page = null, mixed $queued = null): string
     {
         $number = PageNavigation::pageNumber($page);
         $selected = TagPage::page($this->routeServices->pdo(), self::TAG, $number);
@@ -47,6 +47,9 @@ final class MusicPageController
             'music.php',
             [
                 'listen' => $listen,
+                'playNext' => $this->routeServices->featureFlags()->isEnabled(\ForumRewrite\Support\FeatureFlags\FeatureFlagRegistry::MUSIC_SLIDES_ENABLED)
+                    && $this->routeServices->featureFlags()->isEnabled(\ForumRewrite\Support\FeatureFlags\FeatureFlagRegistry::MUSIC_QUEUE_ENABLED),
+                'queuedId' => is_string($queued) && $queued !== '' ? $queued : null,
                 'threads' => $threads,
                 'pagination' => $pagination,
                 'paginationError' => null,
@@ -94,7 +97,48 @@ final class MusicPageController
             ];
         }
 
-        return ['status' => 200, 'html' => $this->renderSlides(['slide' => $slide])];
+        $queue = $this->routeServices->featureFlags()->isEnabled(\ForumRewrite\Support\FeatureFlags\FeatureFlagRegistry::MUSIC_QUEUE_ENABLED);
+
+        return ['status' => 200, 'html' => $this->renderSlides(['slide' => $slide, 'queueOpenedAt' => $queue ? gmdate('Y-m-d\TH:i:s\Z') : null])];
+    }
+
+    /** How far each check reaches back past the last one, so a record that lands late is still seen once. */
+    public const ADDED_OVERLAP_SECONDS = 120;
+
+    /**
+     * The Music queue's additions (/music/slides/added.txt?after=…): playable tracks
+     * shared after the time, and tracks given a hashtag-only `#playnext` reply after
+     * it, oldest first, as plain `Key: value` blocks. The slides insert each once.
+     *
+     * @return array{status:int, text:string}
+     */
+    public function added(mixed $after): array
+    {
+        $now = time();
+        if (!is_string($after) || preg_match('/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/', $after) !== 1 || strtotime($after) === false) {
+            return ['status' => 400, 'text' => "Error: The after time isn't one we can read.\nDetail: Step: music queue added; Value: "
+                . substr(preg_replace('/[^\x20-\x7E]/', '?', is_string($after) ? $after : gettype($after)), 0, 40) . "; Expected: YYYY-MM-DDTHH:MM:SSZ\n"];
+        }
+        $detector = new MediaEmbedDetector();
+        $lines = [
+            'Checked-At: ' . gmdate('Y-m-d\TH:i:s\Z', $now),
+            // The next check's `after`: never earlier than this one's, and two minutes back from now.
+            'Next-After: ' . max($after, gmdate('Y-m-d\TH:i:s\Z', $now - self::ADDED_OVERLAP_SECONDS)),
+        ];
+        foreach (TagPage::addedSince($this->routeServices->pdo(), self::TAG, $after) as $item) {
+            if ($detector->detect($item['body_preview']) === []) continue;
+            if ($item['kind'] === 'playnext' && (!\ForumRewrite\Support\ThreadLabels::isTagOnly((array) $item['post'])
+                || !in_array('playnext', \ForumRewrite\Support\ThreadLabels::fromBody((string) $item['post']['body']), true))) {
+                continue;
+            }
+            $lines[] = '';
+            $lines[] = 'Thread-ID: ' . $item['root_post_id'];
+            $lines[] = 'Kind: ' . $item['kind'];
+            $lines[] = 'Added-At: ' . $item['added_at'];
+            $lines[] = 'Href: ' . self::slidesHref($item['root_post_id']);
+        }
+
+        return ['status' => 200, 'text' => implode("\n", $lines) . "\n"];
     }
 
     /** A slide's address: readable, the thread ID alone. */
