@@ -65,7 +65,7 @@ final class BacklogPageTest
             assertStringNotContains('data-workflow="untriaged"', $bugs);
             preg_match_all('/href="(\/backlog[^"]*)"/', $bugs, $links);
             foreach ($links[1] as $link) {
-                assertSame(1, preg_match('/^\/backlog(\.txt)?(\?[a-z=&;-]+)?$/', $link), 'Readable words only: ' . $link);
+                assertSame(1, preg_match('/^\/backlog(\.txt|\/PF-\d{8}-[FBO]\d{2,})?(\?[a-z=&;-]+)?$/', $link), 'Readable words or an item page only: ' . $link);
             }
         });
     }
@@ -129,6 +129,53 @@ final class BacklogPageTest
             $none = $this->render($application, '/backlog/start?items=' . $closed[0]->id());
             assertStringContains('Nothing to start.', $none);
             assertStringNotContains('class="copy-prompt', $none);
+        });
+    }
+
+    public function testItemPageShowsTheFileAsAPage(): void
+    {
+        $this->withSite(true, function (Application $application): void {
+            $items = BacklogPageController::load(dirname(__DIR__));
+            $open = array_values(array_filter(FeedbackBacklog::select($items, 'can-start', 'all'), static fn ($item): bool => trim($item->section('Notes')) !== '' && $item->sources !== []));
+            $closed = array_values(array_filter($items, static fn ($item): bool => $item->isClosed()));
+            $item = $open[0];
+            $id = $item->id();
+
+            $list = $this->render($application, '/backlog');
+            assertStringContains('<a class="backlog-row__id" href="/backlog/' . $open[0]->id() . '">', $list, 'The ID links to the item page.');
+            assertStringNotContains('/blob/main/docs/feedback/items/', $list, 'Not to GitHub.');
+
+            $html = $this->render($application, '/backlog/' . $id);
+            assertStringContains('<h1 class="backlog-item__title">' . htmlspecialchars($item->header('Title'), ENT_QUOTES) . '</h1>', $html);
+            assertStringContains('<title>' . htmlspecialchars($item->header('Title'), ENT_QUOTES), $html, 'The tab names the item.');
+            assertStringContains('/assets/backlog.', $html);
+            assertStringContains('<dt>Kind</dt><dd>' . $item->header('Kind') . '</dd>', $html);
+            assertStringContains('<h2 class="backlog-item__heading">Request</h2>', $html);
+            assertStringContains('<h2 class="backlog-item__heading">Notes</h2>', $html);
+            assertStringContains('<a href="' . htmlspecialchars($item->sources[0], ENT_QUOTES) . '">', $html, 'Sources are links.');
+            assertStringContains('href="/backlog/' . $id . '.txt"', $html);
+            assertStringContains('<form class="backlog-start-bar" method="get" action="/backlog/start"', $html);
+            assertStringContains('name="items" value="' . $id . '"', $html, 'Start sends the tidy start address.');
+            assertSame(1, substr_count($html, '<h1'), 'One heading for the page.');
+
+            $done = $this->render($application, '/backlog/' . $closed[0]->id());
+            assertStringContains('<span class="chip backlog-chip">' . $closed[0]->header('Workflow') . '</span>', $done, 'A closed item has a page too.');
+            assertStringNotContains('action="/backlog/start"', $done, 'No Start for a closed item.');
+        });
+    }
+
+    public function testItemTextIsTheFileAndUnknownItemsAreNotFound(): void
+    {
+        $this->withSite(true, function (Application $application): void {
+            $item = BacklogPageController::load(dirname(__DIR__))[0];
+            assertSame(file_get_contents($item->path), $this->raw($application, '/backlog/' . $item->id() . '.txt'));
+            assertStringContains('Not Found', $this->render($application, '/backlog/PF-20000101-F01'));
+            assertStringContains('No such backlog item.', $this->raw($application, '/backlog/PF-20000101-F01.txt'));
+        });
+        $this->withSite(false, function (Application $application): void {
+            $item = BacklogPageController::load(dirname(__DIR__))[0];
+            assertStringContains('Not Found', $this->render($application, '/backlog/' . $item->id()));
+            assertStringNotContains('Request:', $this->raw($application, '/backlog/' . $item->id() . '.txt'), 'The flag hides the text address too.');
         });
     }
 

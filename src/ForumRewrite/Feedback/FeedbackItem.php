@@ -18,13 +18,21 @@ final class FeedbackItem
      * @param array<string, string> $headers
      * @param list<string> $sources source URLs in file order
      * @param string $notes the Notes: section, used for the touched date
+     * @param array<string, string> $sections every section's text by label without the colon
+     *     ("Request", "Sources", "Done when", "Notes"), for the item page
      */
     public function __construct(
         public readonly string $path,
         public readonly array $headers,
         public readonly array $sources,
         public readonly string $notes = '',
+        public readonly array $sections = [],
     ) {
+    }
+
+    public function section(string $label): string
+    {
+        return $this->sections[$label] ?? '';
     }
 
     public function id(): string

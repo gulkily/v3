@@ -135,7 +135,7 @@ final class FeedbackItemCheck
             $this->problems[] = $name . ': Sources: lists no source';
         }
 
-        return count($this->problems) === $before ? new FeedbackItem($path, $headers, $sources, $sections['Notes:'] ?? '') : null;
+        return count($this->problems) === $before ? new FeedbackItem($path, $headers, $sources, $sections['Notes:'] ?? '', array_combine(array_map(static fn (string $label): string => rtrim($label, ':'), array_keys($sections)), array_values($sections))) : null;
     }
 
     /**

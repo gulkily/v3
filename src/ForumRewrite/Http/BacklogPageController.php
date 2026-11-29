@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace ForumRewrite\Http;
 
 use ForumRewrite\Feedback\BacklogClaims;
+use ForumRewrite\Feedback\BacklogItemText;
 use ForumRewrite\Feedback\BacklogPrompt;
 use ForumRewrite\Feedback\BacklogText;
 use ForumRewrite\Feedback\FeedbackBacklog;
@@ -51,8 +52,6 @@ final class BacklogPageController
         $open = FeedbackBacklog::select($all, 'open', 'all');
         $claims = $this->claims($all);
         $items = FeedbackBacklog::sort($this->withoutClaimed(FeedbackBacklog::select($all, $words['show'], $words['kind']), $words, $claims), $words['sort'], $words['order']);
-        $repository = SourceRepository::fromProjectRoot($this->projectRoot);
-        $fileBase = $repository !== null && str_starts_with($repository, 'https://github.com/') ? $repository . '/blob/main/docs/feedback/items/' : null;
         [$viewerId, $viewerIsOperator] = $this->viewer($viewer, $claims);
 
         $rows = array_map(static fn (FeedbackItem $item): array => [
@@ -63,7 +62,7 @@ final class BacklogPageController
                 'effort' => $item->number('Estimate') !== null ? $item->header('Estimate') : null,
                 'impact' => $item->number('Impact') !== null ? $item->header('Impact') : null,
                 'touched' => $item->touched(),
-                'href' => $fileBase !== null ? $fileBase . rawurlencode($item->id()) . '.txt' : null,
+                'href' => self::itemHref($item->id()),
                 'claim_lines' => BacklogClaims::lines($claims[$item->id()] ?? null),
                 'release_post' => BacklogClaims::releasable($claims[$item->id()] ?? null, $viewerId, $viewerIsOperator),
             ], $items);
@@ -87,6 +86,85 @@ final class BacklogPageController
             'backlogClaimsThread' => $claims === null ? null : SiteProfileRegistry::backlogClaimsThread(),
         // The signing scripts are only needed where a Release button is drawn.
         ], 'Backlog', 'tools', array_filter(array_column($rows, 'release_post')) === [] ? [] : self::CLAIM_SCRIPTS);
+    }
+
+    /** An item's own page. */
+    public static function itemHref(string $id): string
+    {
+        return '/backlog/' . rawurlencode($id);
+    }
+
+    /**
+     * /backlog/<ID>: one item, open or closed, as a page. Null when no loaded
+     * item has that ID (an unknown ID, or a file that fails the check).
+     *
+     * @param array<string, mixed>|null $viewer as for start(): it only decides where Release is drawn
+     */
+    public function item(string $id, ?array $viewer = null): ?string
+    {
+        $all = $this->items();
+        $item = self::find($all, $id);
+        if ($item === null) {
+            return null;
+        }
+        $claims = $this->claims($all);
+        [$viewerId, $viewerIsOperator] = $this->viewer($viewer, $claims);
+        $repository = SourceRepository::fromProjectRoot($this->projectRoot);
+        $knownIds = array_fill_keys(array_map(static fn (FeedbackItem $other): string => $other->id(), $all), true);
+        unset($knownIds[$item->id()]);
+        $text = fn (string $label): ?string => trim($item->section($label)) === '' ? null
+            : BacklogItemText::html($item->section($label), $this->projectRoot, $knownIds, $repository);
+        $values = [];
+        foreach (['Kind' => 'Kind', 'Created' => 'Created', 'Touched' => 'Touched', 'Estimate' => 'Effort', 'Impact' => 'Impact', 'Evidence' => 'Evidence', 'Aliases' => 'Aliases', 'Duplicate-Of' => 'Duplicate of', 'Superseded-By' => 'Superseded by'] as $header => $label) {
+            $value = $header === 'Touched' ? $item->touched() : $item->header($header);
+            if ($value === '' || ($header === 'Touched' && $value === $item->header('Created'))) {
+                continue;
+            }
+            $target = in_array($header, ['Duplicate-Of', 'Superseded-By'], true) && isset($knownIds[$value]) ? self::itemHref($value) : null;
+            $values[] = ['label' => $label, 'value' => $value, 'href' => $target];
+        }
+        $claim = $claims[$item->id()] ?? null;
+        $release = BacklogClaims::releasable($claim, $viewerId, $viewerIsOperator);
+
+        return $this->routeServices->renderPageTemplate('backlog_item.php', [
+            'backlogItem' => [
+                'id' => $item->id(),
+                'title' => $item->header('Title'),
+                'workflow' => $item->header('Workflow'),
+                'values' => $values,
+                'request' => $text('Request'),
+                'done_when' => $text('Done when'),
+                'sources' => BacklogItemText::sources($item->section('Sources')),
+                'notes' => $text('Notes'),
+                'start_href' => $item->isClosed() ? null : self::startHref([$item->id()], BacklogPrompt::MODES[0]),
+                'text_href' => self::itemHref($item->id()) . '.txt',
+                'github_href' => BacklogItemText::githubHref($repository, 'docs/feedback/items/' . $item->id() . '.txt'),
+                'claim_lines' => BacklogClaims::lines($claim),
+                'release_post' => $release,
+            ],
+            'backlogClaimsThread' => $claims === null ? null : SiteProfileRegistry::backlogClaimsThread(),
+        ], $item->header('Title'), 'tools', $release === null ? [] : self::CLAIM_SCRIPTS);
+    }
+
+    /** /backlog/<ID>.txt: the item file's bytes, or null as for item(). */
+    public function itemText(string $id): ?string
+    {
+        $item = self::find($this->items(), $id);
+        $contents = $item === null ? false : @file_get_contents($item->path);
+
+        return $contents === false ? null : $contents;
+    }
+
+    /** @param list<FeedbackItem> $items */
+    private static function find(array $items, string $id): ?FeedbackItem
+    {
+        foreach ($items as $item) {
+            if ($item->id() === $id) {
+                return $item;
+            }
+        }
+
+        return null;
     }
 
     /**
@@ -134,6 +212,7 @@ final class BacklogPageController
         return $this->routeServices->renderPageTemplate('backlog_start.php', [
             'backlogStartItems' => array_map(static fn (FeedbackItem $item): array => [
                 'id' => $item->id(),
+                'href' => self::itemHref($item->id()),
                 'title' => $item->header('Title'),
                 'claim' => $claims[$item->id()] ?? null,
                 'release_post' => BacklogClaims::releasable($claims[$item->id()] ?? null, $viewerId, $viewerIsOperator),

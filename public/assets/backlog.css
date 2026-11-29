@@ -139,3 +139,37 @@
 label.backlog-row__title {
   font-weight: inherit;
 }
+
+/* One item (/backlog/<ID>): the file's sections as text under small headings. */
+.backlog-item__title {
+  margin: 0 0 0.25rem;
+  font-size: 1.25rem;
+  overflow-wrap: anywhere;
+}
+
+.backlog-item__heading {
+  margin: 1rem 0 0.25rem;
+  font-size: 1rem;
+}
+
+.backlog-item__text,
+.backlog-item__sources {
+  overflow-wrap: anywhere;
+}
+
+.backlog-item__text > :first-child {
+  margin-top: 0;
+}
+
+.backlog-item__text > :last-child {
+  margin-bottom: 0;
+}
+
+.backlog-item__sources {
+  margin: 0;
+  padding-left: 1.25rem;
+}
+
+.backlog-item__notes {
+  font-size: 0.95em;
+}
