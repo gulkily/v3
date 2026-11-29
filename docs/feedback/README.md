@@ -46,6 +46,7 @@ Where items came from and what is not yet folded in: [history](HISTORY.md).
 | [PF-20261122-F01](items/PF-20261122-F01.txt) | Local start page import shows what it is doing | blocked | deployed | — | — | 0 |
 | [PF-20261122-F02](items/PF-20261122-F02.txt) | Local start page reports the last import and offers one re-import | blocked | deployed | — | — | 0 |
 | [PF-20261123-F02](items/PF-20261123-F02.txt) | Backlog claims: Start claims the picked items and the page shows who holds them | blocked | deployed | 0.45 | — | 0 |
+| [PF-20261129-F07](items/PF-20261129-F07.txt) | Visitor statistics: bars for authenticated users | blocked | locally-verified | — | — | 1 |
 | [PF-20261124-F01](items/PF-20261124-F01.txt) | Quill confirms a key's private access | planned | unknown | 0.20 | — | 0 |
 | [PF-20261021-F03](items/PF-20261021-F03.txt) | Text-entry macros | untriaged | unknown | 0.5 | — | 1 |
 | [PF-20261021-F08](items/PF-20261021-F08.txt) | View query coverage | untriaged | unknown | 0.6 | — | 1 |
@@ -224,7 +225,6 @@ Where items came from and what is not yet folded in: [history](HISTORY.md).
 | [PF-20261129-F04](items/PF-20261129-F04.txt) | Reply page that leads with the post | untriaged | unknown | — | — | 1 |
 | [PF-20261129-F05](items/PF-20261129-F05.txt) | Optional address bar in the installed iOS app | untriaged | unknown | — | — | 2 |
 | [PF-20261129-F06](items/PF-20261129-F06.txt) | One theme with IE6-level support | untriaged | unknown | — | — | 2 |
-| [PF-20261129-F07](items/PF-20261129-F07.txt) | Visitor statistics: bars for authenticated users | untriaged | unknown | — | — | 1 |
 | [PF-20261129-F08](items/PF-20261129-F08.txt) | Calendar day composer less overwhelming | untriaged | unknown | — | — | 1 |
 | [PF-20261129-F09](items/PF-20261129-F09.txt) | Scrolling feed with a chosen algorithm | untriaged | unknown | — | — | 1 |
 | [PF-20261129-F10](items/PF-20261129-F10.txt) | Approve button reacts in its row | untriaged | unknown | — | — | 2 |

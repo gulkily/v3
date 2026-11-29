@@ -7,7 +7,7 @@ Extended estimates: enabled
 
 **Cycle estimate: 0.20**
 
-Status: Planned. Next action is implementation after the planning commit.
+Status: Implemented and verified with focused tests. Browser checks and production acceptance are pending.
 
 Original request: [PF-20261129-F07](../../feedback/items/PF-20261129-F07.txt) asks to swap the graph formats to emphasize authenticated users. [Source discussion](https://zenmemes.com/threads/thread-20261129011510-ad35ba11).
 
@@ -27,11 +27,24 @@ Verification and recovery plan: Run smoke and focused page/store tests, feedback
 
 Starting revision and branch: `41e5e9231005fd31f90268021a986b514f0138a9` · `feat/visitor_statistics_authenticated_bars`.
 
-Planning commit: Pending.
+Planning commit: `43f2a87554c56166d5a54e05ce98293666a3f856` (local clone), `f6a80b039a54f1e6481ff90809055aed6383cb3a` (GitHub, same tree).
 
 ## Study history
 
 - Intake 0.20 (2026-11-29 UTC, Codex, v1/R1/P2, starting at 41e5e9231). Based on the backlog item and repo workflow, before chart code inspection. Bounded to swapping the two series with page verification and documentation.
 - Execution entry 0.20 (2026-11-29 UTC, Codex, v1/R1/P2). Reaffirmed after finding one chart template, shared axis and two theme-specific selectors. Separate peaks and an anonymous-only case fit the original scope.
+
+*— Codex · 2026-11-29 UTC*
+
+## Outcome and verification
+
+- 2026-11-29: The existing SVG now displays authenticated-user bars and an eligible-request line with independent peak labels and matching time positions. The anonymous and authenticated split remains in the summary and table. Updated the Bubblegum bar style and documented the Visitor Statistics concept.
+- Passed: `./v3 test VisitorStatisticsPageTest VisitorStatisticsStoreTest VisitorStatisticsObserverTest VisitorStatisticsDatabaseConfigTest`, 10 tests. The page test covers the default daily chart, hourly buckets, anonymous-only traffic within an hour, period selection, invalid-period recovery and access denial.
+- Baseline failures reproduced: `./v3 test --smoke VisitorStatisticsPageTest VisitorStatisticsStoreTest VisitorStatisticsObserverTest VisitorStatisticsDatabaseConfigTest` had seven failures. The same seven tests failed in the smoke run on untouched `origin/main`. Six reported GPG agent startup errors and one reported a failed signed-post CLI invocation. A direct GPG agent launch reported `can't create socket: Operation not permitted`.
+- Passed: PHP lint for the template and page test, feedback check (392 items, zero problems, 36 existing shared-source review notices), feedback index regeneration, and `git diff --check`.
+- Pending: phone and desktop browser layout, live theme checks, and production acceptance. The local Chromium executable is missing; the cloud browser could not connect to the fixture server. The source-thread API timed out from the workspace, so the reply is pending. The full test suite was not run.
+- Final review: reviewed the chart, test and documentation diffs. Existing UTC buckets, data storage, navigation and access rules require no migration or new recovery path.
+- Study closeout (2026-11-29 UTC, Codex, v1/R1/P2): retrospective scope 0.20, covering template and styles, route-level tests, baseline comparison and documentation. Browser and production evidence remain pending. Maintainer fit judgment is pending.
+- Completion commit: pending in this record. PR target is main. Deployment and merge are outside this cycle.
 
 *— Codex · 2026-11-29 UTC*
