@@ -785,4 +785,5 @@ and repair its navigation and affected references. See the
 - [Attach image reason](attach_image_reason/attach_image_reason_one_shot.md) — one-shot: Attach image stays in the composer menu, disabled, with the reason under an (i) when this browser cannot attach one.
 - [Basic-first checklist setup](basic_first_checklist_setup/basic_first_checklist_setup_one_shot.md) — one-shot, documentation only: the basic-first epic checklist in the Railspike epic template.
 - [Basic welcome](basic_welcome/basic_welcome_step1_solution_assessment.md) — staged, Step 1 only: Option B, a bare base for every page with enhancement gated, split into the [basic-first epic](basic_first_checklist.md).
+- [Music queue](music_queue/music_queue_step1_solution_assessment.md) — staged: tracks shared or marked #playnext during the Music slides go next on the room's screen; Play next on /music/ rows.
 - [Deploy prompt sticky](deploy_prompt_sticky/deploy_prompt_sticky_one_shot.md) — one-shot: once a check finds the site behind, the header Deploy now shows from first paint on later pages without asking the server again.

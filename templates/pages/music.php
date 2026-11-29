@@ -4,6 +4,8 @@
  * same list as /tags/music). Same HTML for every viewer; works without script.
  *
  * @var list<array<string, mixed>> $threads
+ * @var bool $playNext the Music queue's Play next button on playable rows
+ * @var ?string $queuedId the row just given Play next, shown as Queued
  * @var ?array{href:string, count:int} $listen the Play all link (Music slides), when on and a track is playable
  */
 ?>
@@ -36,6 +38,16 @@
     'rowPlayer' => $thread['music_link'] === null ? '' : $br($thread['music_link']),
     'rowPlayerLink' => $thread['music_link'],
     'rowBare' => true,
+    // Play next: a reply holding only #playnext, posted like the share box; the slides on the room's screen pick it up.
+    'rowAction' => !$playNext || $thread['music_link'] === null ? '' : ($queuedId === $thread['root_post_id']
+        ? '<p class="music-queued">Queued</p>'
+        : '<form class="music-play-next" method="post" action="/compose/reply">'
+            . '<input type="hidden" name="thread_id" value="' . $e($thread['root_post_id']) . '">'
+            . '<input type="hidden" name="parent_id" value="' . $e($thread['root_post_id']) . '">'
+            . '<input type="hidden" name="body" value="#playnext">'
+            . '<input type="hidden" name="body_format" value="plain">'
+            . '<input type="hidden" name="return_to" value="' . $e('/music/?queued=' . $thread['root_post_id']) . '">'
+            . '<button type="submit">Play next</button></form>'),
 ]), 2) ?>
 <?php endforeach; ?>
   </div>

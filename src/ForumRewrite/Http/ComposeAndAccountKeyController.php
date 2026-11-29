@@ -445,6 +445,10 @@ final class ComposeAndAccountKeyController
         if ($requestedReturnTo === '/support/' && $threadId === \ForumRewrite\SiteProfileRegistry::supportThread()) {
             return '/support/';
         }
+        // Play next on a Music row returns to the Music page with that row marked Queued.
+        if (\ForumRewrite\SiteProfileRegistry::musicSection() && $requestedReturnTo === '/music/?queued=' . $threadId) {
+            return '/music/?queued=' . rawurlencode($threadId);
+        }
 
         return '/threads/' . $threadId;
     }

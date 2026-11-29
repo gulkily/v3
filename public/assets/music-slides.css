@@ -164,3 +164,34 @@
 .music-slides__empty {
   padding: 2rem 0;
 }
+
+/* The Music queue: tracks added from phones since the slides opened, and a notice
+   when the check for them keeps failing. Drawn by music_slides.js. */
+.music-slides__upnext {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.75rem;
+  margin: 0;
+  padding: 0.6rem 0.9rem;
+  border-radius: 0.8rem;
+  background: var(--embed-accent, var(--button-bg));
+  color: var(--embed-accent-ink, #fff);
+  font-size: clamp(1rem, 1.6vw, 1.5rem);
+}
+
+.music-slides__upnext span + span::before {
+  content: "·";
+  margin-right: 0.75rem;
+}
+
+.music-slides__notice {
+  padding: 0.5rem 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: 0.6rem;
+  background: var(--feedback-error-bg, var(--panel));
+}
+
+.music-slides__notice p {
+  margin: 0;
+}
