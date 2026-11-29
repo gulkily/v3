@@ -8,7 +8,7 @@ Extended estimates: enabled. No alternatives or work units, so no unit estimates
 
 **Cycle estimate: 0.10**
 
-Status: planned; next permitted action: write the checklist.
+Status: implemented and committed; next permitted action: maintainer review (PR).
 
 Original request: "i would like to have option b, please,, which i think means an epic?" After the Railspike upgrade: "yes please rewrite".
 
@@ -31,9 +31,21 @@ Verification and recovery plan: check file scope with `git diff --stat`; resolve
 
 Starting revisions and branch: `basic-first-checklist` from `railspike-v0.7.0-beta.2` at `5b434c101` (PR #466, unmerged), itself from `origin/main` `50b8821`.
 
-Planning commit: pending.
+Planning commit: `1cbb20379` (plan only, before the checklist was written).
 
 Study history:
 - 2026-11-29 UTC, intake and execution entry: **0.10**, before writing. Claude, single exposed rater (wrote the earlier draft). Scope v1. Reference R1, hashes not re-verified.
+
+Dated execution history:
+- 2026-11-29 UTC: rewrote `docs/plans/basic_first_checklist.md` to the epic template. Kept the seven items, their names and estimates from the earlier uncommitted draft. Added Resume here, Approver, mode leans, per-item status lines, the MVP line, Decisions so far, Open questions and Later, not planned.
+- 2026-11-29 UTC: the Step 1 link points to its folder location after approval, `basic_welcome/`, as the approval commit gate requires; Resume here says so.
+
+Outcome: delivered as planned. The epic's Step 1 and its ledger and debug log stay uncommitted on local branch `basic-welcome-plan` until "Approved Step 1".
+
+Verification: `git diff --stat` shows only authorized paths. A link check found every local link resolves except the pending Step 1 link. Runtime and test checks are inapplicable to documentation-only work.
+
+Final review: the checklist follows each rule in `docs/railspike/docs/workflow/epic_checklist.md`. No application, test or CI files changed.
+
+Commit/merge/publication status: branch `basic-first-checklist`, stacked on PR #466; completion commit pending at time of writing; not merged.
 
 *Claude Opus 5.5, 2026-11-29 UTC*
