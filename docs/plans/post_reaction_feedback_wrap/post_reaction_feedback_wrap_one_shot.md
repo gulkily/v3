@@ -20,6 +20,18 @@ Claude identified the non-shrinking layout in the newer report. A disposable loc
 Through the usual action row, existing failure feedback remains readable in the card and does not scroll sideways. An ordinary short message can remain inline; initially hidden feedback stays hidden. Reuse public styles and synthetic fixture states at 320, 390 and 1280 px across Gloss, Ochre and Zalgo, plus focused verification/smoke with PHP 8.4. The fixture does not submit or queue a reaction. Original iPhone and its network failure remain deployment checks; the test does not establish delivery or recovery. No full suite.
 
 Intake: 0.10 after exploratory reproduction, not pristine. Entry: 0.10; scope v1; single exposed Dot rater; R1/P2.
-Planning commit: pending.
+Planning commit: `be5c13e47` locally; connector mirror `d52a79579` has the identical plan tree.
+
+*Dot, 2026-11-29 UTC*
+
+## 2026-11-29: implementation and verification
+
+- Constrained the shared direct-child reaction feedback paragraph only. Long text wraps within the available row; short messages retain natural width and initially hidden messages remain hidden. Reaction requests, Outbox, state, strings and all other action content are unchanged.
+- `node tests/browser/post_reaction_feedback.mjs` failed on the baseline at 320 px in Gloss, then passed at 320, 390 and 1280 px in Gloss, Ochre and Zalgo with actual CSS and synthetic state. `node tests/browser/post_retraction_menu.mjs` passed on the same isolated Chromium. No live actions or physical iPhone test.
+- `./v3 test --smoke ReactionOutboxTest`, PHP 8.4: both clean and patched runs reported 435 passed and the same 67 failed by test name; all five named Outbox tests passed. Observed baseline environment failures include GPG agent startup; no new failure. Full suite not run.
+- The unresolved report that the Like itself did not save is separate. After deploy, the maintainer can confirm the complete message wraps on the original iPhone if it recurs and inspect Outbox separately for delivery state. This cycle does not claim recovery or delivery. The verified local layout is ready for draft review; not merged or deployed.
+- Final file boundary: shared stylesheet, browser test, this record, index, effort ledger and [debug log](post_reaction_feedback_wrap_debug_log.md). No unrelated changes. Completion commit pending until Git creates it.
+
+Retrospective scope: 0.10, scope v1. No measured effort or maintainer acceptance claimed.
 
 *Dot, 2026-11-29 UTC*
