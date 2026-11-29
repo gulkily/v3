@@ -4,7 +4,7 @@ Coordination record for basic-first rendering on v3. Every page first renders at
 
 ## Resume here
 
-Next: approve the epic's Step 1, [`basic_welcome`](./basic_welcome/basic_welcome_step1_solution_assessment.md) (Option B), with "Approved Step 1". It is a draft, not approved, on branch `basic-welcome`, flat in `docs/plans/`; this link resolves once approval moves it into its folder. Then item 1 `basic_first_gate` (staged), Step 1; it waits on the maintainer's IE6 check of the `media="only all"` gate and starts on a new branch from `origin/main`. Last session: 2026-11-29.
+Next: item 1 `basic_first_gate` (staged), Step 1, on a new branch from `origin/main`; it waits on the maintainer's IE6 check of the `media="only all"` gate. The epic's Step 1, [`basic_welcome`](./basic_welcome/basic_welcome_step1_solution_assessment.md) (Option B), was approved on 2026-11-29 and saved on branch `basic-welcome`. Last session: 2026-11-29.
 
 ## Bar for done
 
@@ -53,7 +53,7 @@ Estimates are whole-cycle projections and are never summed. Mode leans were asse
 
 ## Decisions so far
 
-- Option B, a bare base for every page with enhancement gated, over a single welcome page or a server-side light mode: "i would like to have option b, please, which i think means an epic?" (2026-11-29). Recorded in the epic's Step 1, pending "Approved Step 1".
+- Option B, a bare base for every page with enhancement gated, over a single welcome page or a server-side light mode: "i would like to have option b, please, which i think means an epic?" (2026-11-29). Recorded in the epic's Step 1, approved 2026-11-29: "approved step 1".
 - The quick fix, a conditional-comment script, is abandoned: "it still doesn't look great. let us abandon the quick fix idea" (2026-11-29). PR #465 closed unmerged.
 - Server HTML stays the same for every visitor; the upgrade happens in the browser, because identity lives there.
 - Mode leans: items 1, 2 and 5 staged; items 3, 4, 6 and 7 one-shot. Assessed at the maintainer's request: "please assess which ones can be one-shot and not and record in checklist" (2026-11-29).
