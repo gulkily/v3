@@ -40,6 +40,8 @@ Dated execution history:
 - 2026-11-29 UTC: rewrote `docs/plans/basic_first_checklist.md` to the epic template. Kept the seven items, their names and estimates from the earlier uncommitted draft. Added Resume here, Approver, mode leans, per-item status lines, the MVP line, Decisions so far, Open questions and Later, not planned.
 - 2026-11-29 UTC: the Step 1 link points to its folder location after approval, `basic_welcome/`, as the approval commit gate requires; Resume here says so.
 
+- 2026-11-29 UTC, new request within scope: "please assess which ones can be one-shot and not and record in checklist". Disposition: done in the same checklist, a documentation-only change within this cycle's authorized path; PR #467 was still open. Items 3 and 4 changed from staged to one-shot; each item now gives its reason.
+
 Outcome: delivered as planned. The epic's Step 1 and its ledger and debug log stay uncommitted on local branch `basic-welcome-plan` until "Approved Step 1".
 
 Verification: `git diff --stat` shows only authorized paths. A link check found every local link resolves except the pending Step 1 link. Runtime and test checks are inapplicable to documentation-only work.
