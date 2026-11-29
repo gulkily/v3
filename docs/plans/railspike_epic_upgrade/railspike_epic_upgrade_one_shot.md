@@ -49,6 +49,6 @@ Verification: `./v3 test --smoke RailspikeSyncCommandTest`: 509 run, 509 passed.
 
 Final review: diff limited to the subtree update, the installation record, the four host pin locations, one test expectation, and this cycle's plan, ledger, index and debug log.
 
-Commit/merge/publication status: branch `railspike-v0.7.0-beta.2`; completion commit pending at time of writing; not merged.
+Commit/merge/publication status: branch `railspike-v0.7.0-beta.2`; completion commit `e1a1d8678`; PR open; not merged.
 
 *Claude Opus 5.5, 2026-11-29 UTC*
