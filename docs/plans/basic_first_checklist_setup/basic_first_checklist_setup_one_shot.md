@@ -8,7 +8,7 @@ Extended estimates: enabled. No alternatives or work units, so no unit estimates
 
 **Cycle estimate: 0.10**
 
-Status: implemented and committed; next permitted action: maintainer review (PR).
+Status: complete; merged to `main` through the recovery PR (see execution history).
 
 Original request: "i would like to have option b, please,, which i think means an epic?" After the Railspike upgrade: "yes please rewrite".
 
@@ -42,12 +42,14 @@ Dated execution history:
 
 - 2026-11-29 UTC, new request within scope: "please assess which ones can be one-shot and not and record in checklist". Disposition: done in the same checklist, a documentation-only change within this cycle's authorized path; PR #467 was still open. Items 3 and 4 changed from staged to one-shot; each item now gives its reason.
 
+- 2026-11-29 UTC, recovery: PR #467 was merged into its base branch `railspike-v0.7.0-beta.2` after that branch had already merged into `main` (#466), so this cycle's commits never reached `main`. The maintainer asked to "merge it into main and handoff". The four commits were cherry-picked onto `basic-first-checklist-main` from `origin/main` `e259fae4f`; the plans index conflict was resolved by keeping both new lines. Resume here now names branch `basic-welcome` for the Step 1 draft.
+
 Outcome: delivered as planned. The epic's Step 1 and its ledger and debug log stay uncommitted on local branch `basic-welcome-plan` until "Approved Step 1".
 
 Verification: `git diff --stat` shows only authorized paths. A link check found every local link resolves except the pending Step 1 link. Runtime and test checks are inapplicable to documentation-only work.
 
 Final review: the checklist follows each rule in `docs/railspike/docs/workflow/epic_checklist.md`. No application, test or CI files changed.
 
-Commit/merge/publication status: branch `basic-first-checklist`, stacked on PR #466; completion commit `866d15fc2`; PR open; not merged.
+Commit/merge/publication status: first written on branch `basic-first-checklist` (PR #467, merged into the Railspike branch only); recovered on `basic-first-checklist-main` and merged to `main`.
 
 *Claude Opus 5.5, 2026-11-29 UTC*

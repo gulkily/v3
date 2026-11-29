@@ -4,7 +4,7 @@ Coordination record for basic-first rendering on v3. Every page first renders at
 
 ## Resume here
 
-Next: approve the epic's Step 1, [`basic_welcome`](./basic_welcome/basic_welcome_step1_solution_assessment.md) (Option B), with "Approved Step 1"; until then it is an uncommitted draft on local branch `basic-welcome-plan`, and this link resolves once it is approved and moved. Then item 1 `basic_first_gate` (staged), Step 1; waiting on the maintainer's IE6 check of the `media="only all"` gate. No branch yet; it starts from `origin/main` after PR #466 merges. Last session: 2026-11-29.
+Next: approve the epic's Step 1, [`basic_welcome`](./basic_welcome/basic_welcome_step1_solution_assessment.md) (Option B), with "Approved Step 1". It is a draft, not approved, on branch `basic-welcome`, flat in `docs/plans/`; this link resolves once approval moves it into its folder. Then item 1 `basic_first_gate` (staged), Step 1; it waits on the maintainer's IE6 check of the `media="only all"` gate and starts on a new branch from `origin/main`. Last session: 2026-11-29.
 
 ## Bar for done
 
