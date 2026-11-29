@@ -30,3 +30,26 @@ Step 3 approved 2026-11-29 ("approved step 3"). Branch `feat/music_queue` from `
 - Estimate details: original scope: the two queries and their edges; uncertainty low. Unchanged.
 
 *— Claude · 2026-11-29 UTC · Model: claude-opus-5-5*
+
+## Stage 2 - The client queue on the slides
+
+**Original estimate: 0.14**
+**Retrospective: 0.14**
+
+- Changes:
+  - `music_slides.js`: with `data-music-queue-src` present, checks `added.txt` every 10 seconds (8-second timeout) from the page's server-side opening time, moving `after` to each answer's `Next-After` (never before opening). Each new addition (by thread, kind and time) goes into an up-next list unless it is the current slide or already queued; its slide is fetched ahead.
+  - Moves now go through one `move()`: Next, ArrowRight and a left swipe take the first up-next track (saving the slide's own Next as the resume point), then the resume point, then the slide's Next. A track already played from Up next is skipped when the queue reaches it. Previous, ArrowLeft and a right swipe retrace the slides shown, falling back to the slide's own Previous. Tiles still jump. Back and Forward never start a track.
+  - "Up next" line under the bar, naming queued tracks from their prefetched slides; redrawn after each swap.
+  - Two failed checks in a row show "New tracks aren't arriving. Still trying." with a closed Details (step `music queue check`, error, time waited, `after`, online state); the next good check clears it.
+  - `music_slides.php`: disabled Previous and Next carry `data-music-slides-step`, so Next on the last slide still plays queued tracks.
+  - `music-slides.css`: Up next line in the accent colours; notice styles.
+- Verification:
+  - `music_slides.mjs` queue block (Playwright clock for the 10-second checks), passed: a `#playnext` mark posted before opening is never inserted; a guest share and a guest `#playnext` mark posted after opening appear as "Up next: Queued Artist – Shared During The Meeting · Jay Electronica, Ronald Reagan – Real Magic", in the order added; Next plays the share with `autoplay=1`, then the marked track; Up next empties; Next resumes at the track after the one that was current; Previous retraces marked, shared, then the original slide; walking the queue on skips the already-played marked track; an aborted check twice shows the notice with Details, a good check clears it. Screenshot at 1280 reviewed.
+  - The rest of `music_slides.mjs` passed unchanged except one step: after a Previous, the test no longer taps the player open, because Previous already starts it (it had closed the autostarted player).
+  - `./v3 test MusicQueueTest MusicSlidesPageTest MediaEmbedInlinePlayerScriptTest`: passed.
+- Notes:
+  - A guest `#playnext` reply posted with a plain form on mitrapclub succeeded in the browser fixture; Stage 3 adds the button and the return.
+  - The queue lives in one browser tab: a reload starts a new queue from that moment.
+- Estimate details: original scope: queue and history edge cases; uncertainty medium. Unchanged.
+
+*— Claude · 2026-11-29 UTC · Model: claude-opus-5-5*

@@ -35,12 +35,12 @@
 <?php if ($slide['previous_href'] !== null): ?>
     <a class="music-slides__step" rel="prev" href="<?= $e($slide['previous_href']) ?>" data-music-slides-step="previous">← Previous</a>
 <?php else: ?>
-    <span class="music-slides__step" aria-disabled="true">← Previous</span>
+    <span class="music-slides__step" aria-disabled="true" data-music-slides-step="previous">← Previous</span>
 <?php endif; ?>
 <?php if ($slide['next_href'] !== null): ?>
     <a class="music-slides__step music-slides__step--next" rel="next" href="<?= $e($slide['next_href']) ?>" data-music-slides-step="next">Next →</a>
 <?php else: ?>
-    <span class="music-slides__step music-slides__step--next" aria-disabled="true">Next →</span>
+    <span class="music-slides__step music-slides__step--next" aria-disabled="true" data-music-slides-step="next">Next →</span>
 <?php endif; ?>
   </nav>
   <ol class="music-slides__tiles" aria-label="Queue">

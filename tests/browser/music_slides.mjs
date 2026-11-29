@@ -107,7 +107,7 @@ try {
     await page.keyboard.press('ArrowLeft');
     await page.waitForFunction(id => document.querySelector('.music-slide')?.id === 'post-' + id, ids[4]);
     // A playing track stops when the slide changes: one player at most, and no hidden frame left loaded.
-    await page.locator('.music-slide details[data-media-embed-card] > summary').click();
+    // (Previous started this slide's player, as every move does.)
     await page.waitForFunction(() => document.querySelector('.music-slide iframe')?.getAttribute('src'));
     await page.locator('a[data-music-slides-step="next"]').click();
     await page.waitForFunction(id => document.querySelector('.music-slide')?.id === 'post-' + id, ids[5]);
@@ -199,6 +199,61 @@ try {
     await context.close();
   }
 
+  // The Music queue: a share and a #playnext mark made from other devices after the slides
+  // open go next, in that order; then the queue resumes and skips the brought-forward track.
+  {
+    const post = async (path, fields) => {
+      const response = await fetch(base + path, { method: 'POST', redirect: 'manual', body: new URLSearchParams({ body_format: 'plain', ...fields }) });
+      assert(response.status >= 300 && response.status < 400, `${path}: ${response.status} ${await response.text()}`);
+      return response.headers.get('location') || '';
+    };
+    const mark = (id, body = '#playnext') => post('/compose/reply', { thread_id: id, parent_id: id, body });
+    await mark(ids[5]); // before the slides open: never inserted
+    const { context, page, seen } = await open({ width: 1280, height: 720 });
+    await page.clock.install();
+    const waitFor = id => page.waitForFunction(id => document.querySelector('.music-slide')?.id === 'post-' + id, id);
+    await page.goto(base + `/music/slides/${ids[3]}`);
+    await new Promise(r => setTimeout(r, 1100)); // the server's clock moves past the page's opening second
+    const shared = new URL(await post('/compose/thread', { body: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ', subject: 'Queued Artist - Shared During The Meeting', board_tags: 'music', return_to: '/music/' }), base).searchParams.get('created_post_id');
+    assert(shared, 'the share returned its thread');
+    await mark(ids[7]);
+    await page.clock.runFor(10500);
+    await page.waitForFunction(() => document.querySelector('[data-music-queue-upnext]')?.textContent.includes('Shared During The Meeting'));
+    const upNext = await page.locator('[data-music-queue-upnext]').textContent();
+    assert.match(upNext, /Up next\s+Queued Artist - Shared During The Meeting\s+Jay Electronica, Ronald Reagan - Real Magic/, `in the order added: ${upNext}`);
+    assert(!upNext.includes('DC3'), 'a mark made before the slides opened is not inserted');
+    await page.screenshot({ path: join(shots, 'music-queue-upnext-1280.png') });
+    await page.locator('a[data-music-slides-step="next"]').click();
+    await waitFor(shared);
+    await page.waitForFunction(() => document.querySelector('.music-slide iframe')?.getAttribute('src')?.includes('autoplay=1'));
+    await page.keyboard.press('ArrowRight');
+    await waitFor(ids[7]);
+    assert.equal(await page.locator('[data-music-queue-upnext]').count(), 0, 'Up next empties as it plays');
+    await page.keyboard.press('ArrowRight');
+    await waitFor(ids[4]);
+    await page.keyboard.press('ArrowLeft');
+    await waitFor(ids[7]);
+    await page.keyboard.press('ArrowLeft');
+    await waitFor(shared);
+    await page.keyboard.press('ArrowLeft');
+    await waitFor(ids[3]);
+    // Back in the queue: a track already played from Up next is skipped when the queue reaches it.
+    for (const id of [ids[4], ids[5], ids[6], ids[8]]) {
+      await page.keyboard.press('ArrowRight');
+      await waitFor(id);
+    }
+    // A check that keeps failing shows a notice with Details, and a good check clears it.
+    await page.route('**/music/slides/added.txt*', route => route.abort());
+    await page.clock.runFor(20500);
+    await page.waitForSelector('[data-music-queue-notice]');
+    assert.match(await page.locator('[data-music-queue-notice] pre').textContent(), /Step: music queue check/);
+    await page.unroute('**/music/slides/added.txt*');
+    await page.clock.runFor(10500);
+    await page.waitForFunction(() => !document.querySelector('[data-music-queue-notice]'));
+    assert.deepEqual(seen.errors, []);
+    await context.close();
+  }
+
   // Every theme mitrapclub permits: no sideways scroll at phone width, on a poster and a bar slide.
   for (const theme of themes) {
     const { context, page } = await open({ width: 390, theme });
@@ -209,7 +264,7 @@ try {
     }
     await context.close();
   }
-  console.log('PASS music slides: newest-first queue, playable only, layout, Play all, in-place moves, swipe, fallback, no-script');
+  console.log('PASS music slides: newest-first queue, playable only, layout, Play all, in-place moves, swipe, fallback, no-script, queue inserts');
 } catch (error) {
   console.error(serverLog.slice(-4000));
   throw error;
