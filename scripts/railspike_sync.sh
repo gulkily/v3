@@ -5,11 +5,11 @@ set -euo pipefail
 railspike_usage() {
   cat <<'USAGE'
 Usage:
-  ./v3 railspike sync [--repository-root=/path/repository] [--remote-url=https://github.com/rlspk/railspike.git] [--ref=v0.6.1-beta.1]
+  ./v3 railspike sync [--repository-root=/path/repository] [--remote-url=https://github.com/rlspk/railspike.git] [--ref=v0.7.0-beta.2]
   ./v3 fdp sync ...  (deprecated alias)
 
 Updates docs/railspike to an explicit release tag using Git subtree, creating update commits.
-Without --ref the pinned tag v0.6.1-beta.1 (5d54e065) is used, so a plain sync never moves
+Without --ref the pinned tag v0.7.0-beta.2 (4c0072ba) is used, so a plain sync never moves
 the installed version. Branches such as main are not accepted; pass a newer tag deliberately.
 The target must descend from the installed revision recorded in RAILSPIKE_SOURCE.md.
 Requires a clean migrated repository with subtree history. FDP stays frozen.
@@ -22,8 +22,8 @@ railspike_sync() {
   local repository_root canonical source ref pinned_ref pinned_commit installed record explicit=0 argument top existing marker split revision operation
   repository_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
   canonical='https://github.com/rlspk/railspike.git'
-  pinned_ref='v0.6.1-beta.1'
-  pinned_commit='5d54e065fa5f9f6e2555977034b5073456dd104c'
+  pinned_ref='v0.7.0-beta.2'
+  pinned_commit='4c0072ba72f4b0c3315ca4b8f16b3f3f25699636'
   ref="${pinned_ref}"
   source="${canonical}"
   for argument in "$@"; do
@@ -42,7 +42,7 @@ railspike_sync() {
     echo 'Railspike remote URL must be nonempty and cannot start with a dash.' >&2; return 1
   fi
   if [[ ! "${ref}" =~ ^[A-Za-z0-9][A-Za-z0-9._/-]*$ || "${ref}" == */ || "${ref}" == *..* ]]; then
-    echo 'Railspike ref must be a release tag name such as v0.6.1-beta.1.' >&2; return 1
+    echo 'Railspike ref must be a release tag name such as v0.7.0-beta.2.' >&2; return 1
   fi
   repository_root="$(cd "${repository_root}" && pwd -P)"
   if ! top="$(git -C "${repository_root}" rev-parse --show-toplevel 2>/dev/null)" || [[ "${repository_root}" != "${top}" ]]; then
