@@ -75,3 +75,28 @@ Step 3 approved 2026-11-29 ("approved step 3"). Branch `feat/music_queue` from `
 - Estimate details: original scope: compose return rule and row slot; uncertainty medium. Unchanged.
 
 *— Claude · 2026-11-29 UTC · Model: claude-opus-5-5*
+
+## Stage 4 - Concept update and the meeting replay
+
+**Original estimate: 0.05**
+**Retrospective: 0.05** (work in this session; the replay is pending)
+
+- Changes: `docs/concepts/music_section.md` Queue paragraph and source links; ledger closeout.
+- Verification:
+  - Concept links resolve; `git diff --check origin/main` clean.
+  - Final diff review against `origin/main`: changes stay in the slides and Music page, their controller, `TagPage`, the reply return rule, styles, flag, tests and docs; no new dependency.
+  - **Pending, needs deploy and a meeting:** the room laptop runs Play all signed out; one phone shares a link and another taps Play next as a guest; both reach Up next and play. Also pending: one `added.txt` timing on mitrapclub's data, and the projector and iPhone checks carried from `music_slideshow`.
+- Notes: none.
+- Estimate details: unchanged.
+
+*— Claude · 2026-11-29 UTC · Model: claude-opus-5-5*
+
+## Closeout
+
+- Stages 1–4 done, one commit each after the planning commit `6a17678f0`.
+- Completion Contract: additions, Up next, resume and skip, Previous, failure notice and recovery, Play next with its return, and both flags are covered by `MusicQueueTest`, `MusicPageTest`, `MusicSlidesPageTest` and `tests/browser/music_slides.mjs`. Release and the meeting replay are pending.
+- Tests run: `./v3 test --smoke MusicPageTest MusicQueueTest MusicSlidesPageTest FeatureFlagEvaluatorTest` (512 passed); `MediaEmbedInlinePlayerScriptTest`; `node tests/browser/music_slides.mjs`; `node tests/browser/music_share.mjs`. Full suite not run. No baseline failures met.
+- Open for the maintainer: whether Play next should be signed (it posts as guest now), and whether to turn on the thread activity drawer on mitrapclub so `#playnext` replies fold away.
+- Retrospective scope assessment: **0.45**, matching Step 3. Single exposed Claude rater. Maintainer judgment pending. Measured time unknown.
+
+*— Claude · 2026-11-29 UTC · Model: claude-opus-5-5*
