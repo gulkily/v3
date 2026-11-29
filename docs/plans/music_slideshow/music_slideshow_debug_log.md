@@ -47,3 +47,20 @@
 
 ### Uncertain assessments
 - Stage 1 likely exceeds 50 lines (route, query, template, flag, tests); kept as one stage because splitting would leave an unreachable route. Unclear whether the size rule should yield to the vertical-slice rule.
+
+## 2026-11-29 UTC — Step 4
+
+### Necessary/useful instructions
+- `step4_implementation_before.md` planning-commit gate and organization rule: moving the plans into `docs/plans/music_slideshow/` surfaced the relative links (`../concepts` → `../../concepts`, ledger, embed_presentation) before anything else was committed.
+- Stage Boundary Protocol: one commit per stage kept the autostart change (Stage 5) reviewable apart from the swap (Stage 4).
+- Shared implementation standards, "replay that condition or explicitly report it unverified": kept the projector and iPhone checks marked pending rather than claiming the stubbed browser test settles them.
+
+### Redundant/unnecessary instructions
+- `step4_implementation_after.md` items 1–3 restate the Do file's commit-count and stage-boundary rules; a pointer would do.
+
+### Inapplicable instructions
+- Documentation-only verification fields.
+- Follow-up Cycles Before Merge: a new branch from main was used.
+
+### Uncertain assessments
+- The planning commit must exclude the ledger, but the ledger's Step 1–3 lines were written during planning. They went into the Stage 1 commit; unclear whether a separate ledger-only commit was expected.
