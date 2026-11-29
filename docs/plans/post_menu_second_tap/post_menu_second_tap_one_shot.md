@@ -95,7 +95,7 @@ Diff is one selector and its comment in `site.css`, one test block, the item fil
 
 ## Commit/merge/publication status
 
-Completion commit: pending (this record's commit). Not merged, not deployed.
+Completion commit: `0f7f765cb`. PR: https://github.com/gulkily/v3/pull/481 (open). Thread reply: https://zenmemes.com/threads/thread-20261128211836-cd173774#reply-20261129210701-cebf8ee552eee2282404ef981074947c. Not merged, not deployed.
 
 ## Attribution
 
