@@ -1,0 +1,15 @@
+ID: PF-20261129-F16
+Title: Deploy message as a dialog
+Kind: feature
+Workflow: untriaged
+Created: 2026-11-29
+Evidence: unknown
+
+Request:
+Enhance the deployed message into a dialog, please.
+
+Sources:
+- https://zenmemes.com/threads/thread-20261128190408-949b1ac6
+
+Notes:
+Intake: docs/feedback/triage/2026-11-29_proposals.txt (scheduled daily triage, 2026-11-29). Follows PF-20261114-F03 (deploy celebration) and the deploy_banner cycle. Claude's reply notes the banner fades after 5 s and dismisses on any click (public/assets/deploy_celebrate.js), and that deploy_banner Step 1 was not found on main.

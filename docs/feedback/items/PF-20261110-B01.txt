@@ -3,7 +3,7 @@ Title: Page titles are inconsistent across pages
 Kind: bug
 Workflow: blocked
 Created: 2026-11-10
-Evidence: locally-verified
+Evidence: deployed
 
 Request:
 Page headers look different on every page: some pages have no title, some put it on the page background, some put it inside a card with an extra blank line above it. The About title has a stray filled square. Board and Recent look right with no title at all.
@@ -23,3 +23,4 @@ Notes:
 2026-11-11: Manus reported that /posts/<root-id> uses "Post <id>" as its title and heading, while /threads/<id> shows the thread subject. The root post's page should show the subject too.
 2026-11-14: Triage 2026-11-11 attached 2 source(s): Separate threads: the top of the calendar page looks plain; the users page needs a redesign and is hard to scan (screenshots).
 2026-11-14: Triage 2026-11-11 (docs/feedback/triage/2026-11-11_proposals.txt): PR #142 (39ce6389) merged 2026-11-10; deployment and acceptance not checked.
+2026-11-29: Triage 2026-11-29 (docs/feedback/triage/2026-11-29_proposals.txt): PR #142 is long deployed (the live version dcfb654 contains 39ce6389). Still blocked on production acceptance of the page-title rule and the follow-ups in Notes.

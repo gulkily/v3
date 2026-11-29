@@ -1,0 +1,15 @@
+ID: PF-20261129-B04
+Title: Starfield key image doesn't save to Photos on iPhone
+Kind: bug
+Workflow: untriaged
+Created: 2026-11-29
+Evidence: unknown
+
+Request:
+iPhone treats our starfield key as a weird file and doesn't save it to Photos. The file should be in Photos; that's the whole point.
+
+Sources:
+- https://zenmemes.com/threads/thread-20261128212910-1151a872
+
+Notes:
+Intake: docs/feedback/triage/2026-11-29_proposals.txt (scheduled daily triage, 2026-11-29). Claude's reply: key_backup_ui.js saves through an <a download> link, which iOS Safari puts in Files; navigator.share with a File offers Save Image. Needs a restore test from a copy saved to Photos in case Photos re-encodes the PNG.

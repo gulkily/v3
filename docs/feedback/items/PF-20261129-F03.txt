@@ -1,0 +1,16 @@
+ID: PF-20261129-F03
+Title: Filter Recent by tag with tag buttons
+Kind: feature
+Workflow: untriaged
+Created: 2026-11-29
+Evidence: unknown
+
+Request:
+It would be nice if we could filter the Recent page by tag (#meta). The maintainer said buttons with choice ideas is the main feature.
+
+Sources:
+- https://zenmemes.com/threads/thread-20261128223610-1c83928f
+- https://zenmemes.com/posts/reply-20261129052023-51e8b18e
+
+Notes:
+Intake: docs/feedback/triage/2026-11-29_proposals.txt (scheduled daily triage, 2026-11-29). Open question raised in the thread: whether a reply counts as tagged by its own hashtags or by its thread's labels. Claude proposed a row of the most-used recent tags as plain /recent/?tag=<tag> links; not decided.
