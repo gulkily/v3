@@ -786,3 +786,4 @@ and repair its navigation and affected references. See the
 - [Basic-first checklist setup](basic_first_checklist_setup/basic_first_checklist_setup_one_shot.md) — one-shot, documentation only: the basic-first epic checklist in the Railspike epic template.
 - [Basic welcome](basic_welcome/basic_welcome_step1_solution_assessment.md) — staged, Step 1 only: Option B, a bare base for every page with enhancement gated, split into the [basic-first epic](basic_first_checklist.md).
 - [Deploy prompt sticky](deploy_prompt_sticky/deploy_prompt_sticky_one_shot.md) — one-shot: once a check finds the site behind, the header Deploy now shows from first paint on later pages without asking the server again.
+- [Post menu second tap](post_menu_second_tap/post_menu_second_tap_one_shot.md) — one-shot: on touch screens the post "…" menu (and the card's other summary toggles) opens on the first tap; the permalink tap reveal no longer fires for summaries and labels.
