@@ -3,7 +3,7 @@ Debug mode: enabled (project marker `.railspike_debug_on`)
 Effort study: `railspike-effort` / `v3/music_slide_open_player`; host ledger [music_slide_open_player.md](../effort_ledger/music_slide_open_player.md); standing P2 enrollment
 Extended estimates: enabled (no real alternatives or work units; no unit estimates)
 **Cycle estimate: 0.05**
-Status: planned; next permitted action: implement on `feat/music_slide_open_player`
+Status: implemented and verified locally; next permitted action: PR (merge and deploy need the maintainer)
 
 ## Original request
 
@@ -15,7 +15,7 @@ A small, clear change to merged code, on the Music slides page only. Mode: one-s
 
 ## Outcome and work type
 
-Application change. On `/music/slides/`, a slide's player is open as soon as the slide shows: on first load, after Back or Forward, and after a tile jump. It loads without the start request, so the provider's own play button is one click away. Next, Previous and the arrow keys keep starting the next track, as approved in `music_slideshow`.
+Application change. On `/music/slides/`, a slide's player is open as soon as the slide shows: on first load and after Back or Forward. It loads without the start request, so the provider's own play button is one click away. Next, Previous, a tile tap, the arrow keys and a swipe keep starting the track, as approved in `music_slideshow`.
 
 Excluded: posts, `/music/` rows and every other page keep the closed poster or bar. Without JavaScript nothing changes, because the player frame needs the script to load.
 
@@ -32,7 +32,7 @@ Risk: a browser may start a track anyway (some providers remember a viewer's aut
 ## Completion conditions
 
 - First load: the player frame is loaded, its address has no `autoplay=1`.
-- Back and a tile jump: the same.
+- Back: the same.
 - Next and arrow keys: the frame's address carries `autoplay=1`, as before.
 
 ## Concepts touched
@@ -41,9 +41,35 @@ Risk: a browser may start a track anyway (some providers remember a viewer's aut
 
 ## Verification and recovery plan
 
-`tests/browser/music_slides.mjs` updated (first load, Back and tile open without autoplay; moves still autoplay); `MusicSlidesPageTest`, `MediaEmbedInlinePlayerScriptTest`, smoke set.
+`tests/browser/music_slides.mjs` updated (first load and Back open without autoplay; moves still autoplay); `MusicSlidesPageTest`, `MediaEmbedInlinePlayerScriptTest`, smoke set.
 
 Starting revision and branch: `feat/music_slide_open_player` from `463b80636`.
-Planning commit: pending.
+Planning commit: `4fcd7682d`.
+
+*— Claude · 2026-11-29 UTC · Model: claude-opus-5-5*
+
+## Dated execution history
+
+- 2026-11-29: `music_slides.js` gains `show()`: opens the slide's player without the tapped mark. Called once the page has loaded, and after a swap that does not start a track (Back, Forward). Moves that start a track still call `start()`.
+- 2026-11-29, correction: the first try opened the player as soon as the script ran, then on `DOMContentLoaded`. In the browser test both left the frame empty: the player script had not taken the open yet. Opening on `load` fills the frame every time.
+- 2026-11-29: a tile tap keeps starting its track, as approved in `music_slideshow` (the first draft of this record listed it with arrivals; corrected before code).
+
+## Outcome
+
+Delivered as planned. Not changed: the open player's own bar (Close and the provider link) stays as on post pages.
+
+## Verification
+
+- `node tests/browser/music_slides.mjs`, passed: in Underground and Underground Dark at 1920, 1280 and 390 the player frame is loaded on arrival and spans the media column at 16:9 or taller; on arrival its address has no `autoplay=1` and the player is not marked tapped; Back loads the player without a start request; Next, ArrowRight and the queue inserts still send `autoplay=1`. Screenshot at 1280 reviewed (a stub frame stands in for YouTube).
+- `./v3 test --smoke MusicSlidesPageTest MediaEmbedInlinePlayerScriptTest`: passed. Full suite not run.
+- Pending on deploy: that YouTube shows its own play button and does not start on arrival in desktop Chrome and on the iPhone.
+
+## Final review
+
+`git diff origin/main` reviewed: one script, the browser test, the concept file and this record; no new dependency.
+
+## Study
+
+Intake 0.05. Closeout retrospective **0.05**. Single exposed Claude rater. Maintainer judgment pending. Measured time unknown.
 
 *— Claude · 2026-11-29 UTC · Model: claude-opus-5-5*

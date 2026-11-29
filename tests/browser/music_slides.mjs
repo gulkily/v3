@@ -57,6 +57,11 @@ try {
       assert.equal((await page.locator('.music-slides__position').textContent()).trim(), `1 / ${ids.length}`);
       assert.equal(await page.locator('.music-slide .media-embed-card--poster').count(), 1, 'the first track shows its poster');
       assert.equal(await noSideways(page), true, `${theme} ${width}: nothing scrolls sideways`);
+      // The player is open on arrival and fills the poster's 16:9 space.
+      await page.waitForFunction(() => document.querySelector('.music-slide iframe')?.getAttribute('src'));
+      const frame = await page.locator('.music-slide iframe').boundingBox();
+      const media = await page.locator('.music-slide__media').boundingBox();
+      assert(frame && frame.width >= media.width - 2 && frame.height >= frame.width * 0.5, `${theme} ${width}: player frame ${JSON.stringify(frame)} in ${JSON.stringify(media)}`);
       if (width === 1920) {
         const size = await page.locator('.music-slide__title').evaluate(el => parseFloat(getComputedStyle(el).fontSize));
         assert(size >= 48, `${theme}: title is ${size}px at 1920`);
@@ -130,6 +135,10 @@ try {
     const frameSrc = () => page.locator('.music-slide iframe').getAttribute('src');
     const waitFor = id => page.waitForFunction(id => document.querySelector('.music-slide')?.id === 'post-' + id, id);
     await page.goto(base + `/music/slides/${ids[3]}`);
+    // On arrival the player is open and loaded, without the start request.
+    await page.waitForFunction(() => document.querySelector('.music-slide details[data-media-embed-card]')?.open && document.querySelector('.music-slide iframe')?.getAttribute('src'));
+    assert.doesNotMatch(await frameSrc(), /autoplay=1/, 'arriving does not start the track');
+    assert.equal(await page.locator('.music-slide details[data-media-embed-card]').evaluate(d => d.dataset.tapped), undefined);
     // Browsers let a frame start with sound only while the tap's activation is live.
     await page.evaluate(() => document.addEventListener('toggle', e => { if (e.target.open) window.__activeAtOpen = navigator.userActivation.isActive; }, true));
     await page.locator('a[data-music-slides-step="next"]').click();
@@ -155,7 +164,9 @@ try {
     assert.match(await frameSrc(), /open\.spotify\.com\/embed/, 'Spotify opens loaded and ready for one tap');
     await page.goBack();
     await waitFor(ids[2]);
-    assert.equal(await page.locator('details[data-media-embed-card][open]').count(), 0, 'Back does not start a track');
+    // Back shows the player open and loaded, one click from playing, without the start request.
+    await page.waitForFunction(() => document.querySelector('.music-slide iframe')?.getAttribute('src'));
+    assert.doesNotMatch(await frameSrc(), /auto_play=true|autoplay=1/, 'Back does not start a track');
     assert(frames.some(url => /autoplay=1/.test(url)), 'the started frame was requested');
     assert.deepEqual(seen.errors, []);
     await context.close();
