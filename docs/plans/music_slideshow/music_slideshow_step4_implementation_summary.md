@@ -55,3 +55,21 @@ Enhancement requests carried from Step 3: `music_room_setup` (sound check, speak
 - Estimate details: original scope: layout across themes; uncertainty medium. Unchanged.
 
 *— Claude · 2026-11-29 UTC · Model: claude-opus-5-5*
+
+## Stage 3 - Friday listen on /music/
+
+**Original estimate: 0.05**
+**Retrospective: 0.05**
+
+- Changes:
+  - `MusicPageController::page()`: with the flag on, counts the default set (`TagPage::since` from `defaultSince()`) and passes `listen` (address, count, first day).
+  - `music.php`: one link under the share box, "Friday listen · 9 tracks since Nov 21", to `/music/slides/?since=<day>`. Absent when the week is empty or the flag is off.
+  - `site.css`: the link in the embed accent colours with a drawn play button; element-qualified selectors keep Underground's link colour off it.
+- Verification:
+  - `MusicPageTest::testFridayListenLinksTheLastWeekAsSlides` (no link when empty; counts only the last week; flag off hides it). `./v3 test MusicPageTest MusicSlidesPageTest`: passed (13 run).
+  - `music_slides.mjs`: the link names 9 tracks and a tap lands on the first slide. Screenshot at 390px reviewed. Passed.
+  - `music_share.mjs` (share box): passed.
+- Notes: reaching the first slide from the site's home is Music, then Friday listen: two taps, as the success criterion asks.
+- Estimate details: original scope: small template change; uncertainty low. Unchanged.
+
+*— Claude · 2026-11-29 UTC · Model: claude-opus-5-5*

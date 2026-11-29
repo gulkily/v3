@@ -74,6 +74,19 @@ try {
     }
   }
 
+  // Friday listen on /music/ opens the set: two taps from the Music page's nav item.
+  {
+    const { context, page } = await open({ width: 390 });
+    await page.goto(base + '/music/');
+    const listen = page.locator('a.music-listen');
+    assert.match(await listen.textContent(), new RegExp(`Friday listen\\s+${ids.length} tracks since`));
+    await page.screenshot({ path: join(shots, 'music-listen-390.png') });
+    await listen.click();
+    await page.waitForURL(/\/music\/slides\/\?since=\d{4}-\d{2}-\d{2}$/);
+    assert.equal(await page.locator('.music-slide').getAttribute('id'), 'post-' + ids[0]);
+    await context.close();
+  }
+
   // Every theme mitrapclub permits: no sideways scroll at phone width, on a poster and a bar slide.
   for (const theme of themes) {
     const { context, page } = await open({ width: 390, theme });

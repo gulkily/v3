@@ -4,6 +4,7 @@
  * same list as /tags/music). Same HTML for every viewer; works without script.
  *
  * @var list<array<string, mixed>> $threads
+ * @var ?array{href:string, count:int, since:string} $listen the Friday listen link (Music slides), when on and not empty
  */
 ?>
 <section class="stack board-list music-page">
@@ -18,6 +19,9 @@
 ]), 4) ?>
     </div>
   </article>
+<?php if (($listen ?? null) !== null): ?>
+  <a class="music-listen" href="<?= $e($listen['href']) ?>"><span class="music-listen__play" aria-hidden="true"></span><span class="music-listen__text"><strong>Friday listen</strong> <span class="meta"><?= $listen['count'] ?> <?= $listen['count'] === 1 ? 'track' : 'tracks' ?> since <?= $e($listen['since']) ?></span></span></a>
+<?php endif; ?>
 <?php if ($paginationError !== null): ?>
   <p class="board-list__error" role="alert"><?= $e($paginationError) ?></p>
 <?php elseif ($threads === []): ?>

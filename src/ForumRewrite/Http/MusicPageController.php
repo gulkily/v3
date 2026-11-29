@@ -37,9 +37,20 @@ final class MusicPageController
             return $thread + ['music_link' => $first === null ? null : $first['url']];
         }, $selected['items']);
 
+        // Friday listen: the default slides set, named by its size; absent when empty or switched off.
+        $listen = null;
+        if ($this->routeServices->featureFlags()->isEnabled(\ForumRewrite\Support\FeatureFlags\FeatureFlagRegistry::MUSIC_SLIDES_ENABLED)) {
+            $since = self::defaultSince();
+            $count = count(TagPage::since($this->routeServices->pdo(), self::TAG, $since));
+            if ($count > 0) {
+                $listen = ['href' => self::slidesHref(null, $since->format('Y-m-d')), 'count' => $count, 'since' => $since->format('M j')];
+            }
+        }
+
         return $this->routeServices->renderPageTemplate(
             'music.php',
             [
+                'listen' => $listen,
                 'threads' => $threads,
                 'pagination' => $pagination,
                 'paginationError' => null,

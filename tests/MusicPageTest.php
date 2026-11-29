@@ -80,6 +80,30 @@ final class MusicPageTest
         return substr($page, (int) $start, (int) strpos($page, '</article>', (int) $start) - (int) $start);
     }
 
+    public function testFridayListenLinksTheLastWeekAsSlides(): void
+    {
+        $this->withSite('mitrapclub', function (string $repositoryRoot, string $databasePath): void {
+            $application = new Application(dirname(__DIR__), $repositoryRoot, $databasePath);
+            assertStringNotContains('music-listen', $this->markup($this->render($application, '/music/')), 'No link while the week is empty.');
+
+            $this->writePost($repositoryRoot, 'thread-music-recent', "Subject: KOAD - dirty\n\nhttps://www.youtube.com/watch?v=B7Gj3YodcWU", gmdate('Y-m-d\TH:i:s\Z', time() - 86400), 'music');
+            $this->writePost($repositoryRoot, 'thread-music-stale', "Subject: DC3 - SEEK\n\nhttps://www.youtube.com/watch?v=GQLciY_ityU", gmdate('Y-m-d\TH:i:s\Z', time() - 20 * 86400), 'music');
+            $this->commit($repositoryRoot);
+            $page = $this->markup($this->render(new Application(dirname(__DIR__), $repositoryRoot, $databasePath), '/music/'));
+            $since = (new DateTimeImmutable('today', new DateTimeZone('America/New_York')))->modify('-7 days');
+            assertStringContains('<a class="music-listen" href="/music/slides/?since=' . $since->format('Y-m-d') . '"', $page);
+            assertStringContains('1 track since ' . $since->format('M j'), $page, 'Counts only the last week.');
+
+            putenv('FORUM_MUSIC_SLIDES_ENABLED=false');
+            try {
+                $off = $this->markup($this->render(new Application(dirname(__DIR__), $repositoryRoot, $databasePath), '/music/'));
+                assertStringNotContains('music-listen', $off, 'The flag hides the link.');
+            } finally {
+                putenv('FORUM_MUSIC_SLIDES_ENABLED');
+            }
+        });
+    }
+
     public function testShareBoxPostsATaggedTrackAndReturnsToTheMusicPage(): void
     {
         putenv('FORUM_MEDIA_EMBEDS_ENABLED=true');
