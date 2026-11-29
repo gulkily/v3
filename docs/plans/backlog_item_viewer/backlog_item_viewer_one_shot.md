@@ -8,7 +8,7 @@ Extended estimates: enabled. No alternatives or work units, so no unit estimates
 
 **Cycle estimate: 0.30**
 
-Status: planned; next permitted action: implementation on `feat/backlog_item_viewer`.
+Status: implemented and committed; next permitted action: maintainer review (PR).
 
 Feedback item: none matches. A search of `docs/feedback/items/` for viewer, source file and GitHub links found nothing about item pages. The closest is [PF-20261123-F01](../../feedback/items/PF-20261123-F01.txt), the backlog page itself, which is done. This record does not reopen it, so commits carry no `Feedback:` trailer.
 
@@ -47,12 +47,37 @@ Verification and recovery plan: `./v3 test --smoke BacklogPageTest FeedbackBackl
 
 Starting revisions and branch: `feat/backlog_item_viewer` from `origin/main` `41e5e9231` (the #478 merge).
 
-Planning commit: pending.
+Planning commit: `4c1c1b6` (plan and index entry only, before any implementation).
 
 Study history:
 - 2026-11-29 UTC, intake and execution entry: **0.30**. Recorded after inspecting the backlog controller, templates, the item parser, the source and docs routes and the Markdown renderer, so not a clean intake. Claude, single exposed rater. Scope v1. Reference R1, hashes not re-verified.
 
 Dated execution history:
-- (pending)
+- 2026-11-29: `FeedbackItem` gains `sections` and `section()`; `FeedbackItemCheck` passes every section it already parsed. Existing callers keep the four-argument form. Addition.
+- 2026-11-29: New `BacklogItemText`: `html()` runs `PublicMarkdownRenderer::renderPost()` with tag links off, then links known item IDs and checkout paths in text outside links. `docs/` paths and the root documents go through `PlatformDocsCatalog::resolveLink()`; other files that exist go to GitHub when the repository is there; anything else stays text. `sources()` links URL lines and keeps `Session:` lines as text. Addition.
+- 2026-11-29: `BacklogPageController::item()`, `itemText()` and `itemHref()`; new template `backlog_item.php` (title, chip, ID, text and GitHub links, claim lines with Release, the values in the shared `record-fields` list, the sections, and a Start form for open items). Start sends `?items=<ID>`, the tidy start address, and sets the same claim intent as Start on the list. `backlog.css` gains the item styles. Addition.
+- 2026-11-29: Routes `/backlog/<ID>` and `/backlog/<ID>.txt` in `Application.php`, behind `FORUM_BACKLOG_ENABLED`, added to `isApplicationRoute()`. The list row ID and the start page ID now link to the item page; the list no longer builds GitHub file links. `llms.txt` names the text address. Change.
+- 2026-11-29: Tests: `BacklogItemTextTest` (new), two `BacklogPageTest` methods, and the readable-link check widened for item pages. `tests/browser/backlog.mjs` opens an item from a row with and without scripts, starts from it, checks a closed item, note links and the text address, and adds two item pages to the theme matrix. Addition.
+- 2026-11-29: Correction during verification: the browser script's first run crashed inside Node's `fetch` after a 404 whose body was not read. The script now reads each body. Not an application fault: the PHP response was ordinary.
+
+Enhancement requests: none during the cycle.
+
+Outcome: delivered as planned, all six points. Limitations: an item file that fails `./v3 feedback check` has no page (it is not on the list either). Paths are linked only when the file exists in the site's checkout. The page reads the deployed checkout, so it is as fresh as the last deploy, like the list.
+
+Verification:
+- Passed: `./v3 test --smoke BacklogPageTest BacklogItemTextTest FeedbackBacklogTest BacklogClaimsTest LlmsTxtRendererTest`, 556 run, 556 passed.
+- Passed: `CHROMIUM_PATH=/usr/bin/google-chrome node tests/browser/backlog.mjs`: the whole existing flow plus the item checks, and 368 theme, width and script cases with no sideways overflow. Screenshots of the item page in Gloss, Word97, Midnight, Bubblegum, Arena and Vapor at 375 and 1280 px were looked at: values, sections and Start read well, and a long unbroken word in the notes wraps.
+- Passed: `./v3 feedback check` (392 items, 0 problems); `git diff --check`.
+- Passed, by hand: the real PF-20261021-F09 rendered from this checkout; its three `docs/plans/` paths link to Platform Docs and `templates/partials/query_action.php` to GitHub.
+- Not run: the full suite (`./v3 fulltest`), per `AGENTS.md`.
+- Pending: the maintainer opening an item from Tools → Backlog on zenmemes.com after deploy.
+
+Final review: the diff reuses the post renderer, the docs link resolver, the record field list, the backlog card, chip, meta and Start bar, and the release partial. Only the ID and path linking is new. Files changed are within the recorded scope plus the record, index, checklist line, concept entry and ledger. The concept entry [Backlog view](../../concepts/backlog_view.md) describes the item page and the text address.
+
+Commit/merge/publication status: completion commit pending at the time of writing; branch `feat/backlog_item_viewer`; not merged, not deployed.
+
+Study history (closeout): 2026-11-29 UTC, retrospective scope assessment **0.30**, scope v1 unchanged. Claude, single exposed rater. Maintainer comfortable-fit judgment pending.
 
 *— Claude · 2026-11-29 UTC · Model: claude-opus-5-5*
+
+*— Closeout by Claude · 2026-11-29 UTC · Model: claude-opus-5-5*

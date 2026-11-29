@@ -27,10 +27,13 @@ const items = {
   'PF-20261101-B02': item('PF-20261101-B02', 'A bug', 'bug', 'untriaged'),
   'PF-20261101-F03': item('PF-20261101-F03', 'Averyveryverylongunbrokenwordthatcannotwrapunlessthepageletsitbreakanywhere', 'feature', 'untriaged'),
   'PF-20261101-F04': item('PF-20261101-F04', 'Waiting on review', 'feature', 'blocked'),
-  'PF-20261101-F05': item('PF-20261101-F05', 'Finished', 'feature', 'done'),
+  'PF-20261101-F05': item('PF-20261101-F05', 'Finished', 'feature', 'done', 'Evidence: deployed\n')
+    + '\nDone when:\nThe item page shows this.\n\nNotes:\n2026-11-29: Follows PF-20261101-F01; see docs/feedback/README.md and `src/ForumRewrite/Feedback/BacklogItemText.php`.\nAnunbrokenwordlongenoughtopushaphonepagesidewaysunlessitwrapsanywhereatall.\n',
 };
 await mkdir(join(root, 'docs/feedback/items'), { recursive: true });
 for (const [id, text] of Object.entries(items)) await writeFile(join(root, 'docs/feedback/items', id + '.txt'), text);
+// A document the notes of PF-20261101-F05 name, so the item page links it to Platform Docs.
+await writeFile(join(root, 'docs/feedback/README.md'), '# Feedback\n');
 const env = { ...process.env, FORUM_SITE_ID: 'zenmemes', SIGNED_REACTION_TEST_ROOT: root, FORUM_BACKLOG_ENABLED: 'true',
   // Permitted themes that sit behind a flag, so the theme matrix can apply them.
   FORUM_ZALGO_THEME_ENABLED: '1', FORUM_VAPORGEIST_THEME_ENABLED: '1',
@@ -162,6 +165,41 @@ try {
   assert.match(await started.text(), /^Please work on this v3 backlog item as one Railspike cycle, one-shot or staged as AGENTS\.md says\.\n[^]*- docs\/feedback\/items\/PF-20261101-F01\.txt\n/);
   assert.equal((await fetch(base + '/backlog/start.txt?items=PF-20261101-F05')).status, 404);
   assert.equal((await fetch(base + '/backlog/start.txt')).status, 400);
+
+  // The item page: the ID on a row opens it; Start there starts that item; a closed item has a page and no Start.
+  for (const scripts of [true, false]) {
+    const reader = await open(scripts);
+    await reader.page.goto(base + '/backlog');
+    await press(reader.page.getByRole('link', { name: 'PF-20261101-F01' }));
+    await reader.page.waitForURL(base + '/backlog/PF-20261101-F01');
+    assert.equal(await reader.page.locator('h1').textContent(), items['PF-20261101-F01'].match(/^Title: (.*)$/m)[1]);
+    assert.match(await reader.page.locator('.record-fields').textContent(), /Effort\s*0\.15\s*Impact\s*0\.6/);
+    assert.equal((await reader.page.locator('.backlog-item__sources').textContent()).trim(), 'Session: browser check');
+    assert.equal(await fitsWidth(reader.page), true, `item page fits 375 px, scripts ${scripts}`);
+    await press(reader.page.getByRole('button', { name: 'Start' }));
+    await reader.page.waitForURL(base + '/backlog/start?items=PF-20261101-F01');
+    assert.match(await reader.page.locator('[data-copy-prompt-source]').textContent(), /^Please work on this v3 backlog item/);
+    await reader.page.goto(base + '/backlog/PF-20261101-F05');
+    assert.equal(await reader.page.getByRole('button', { name: 'Start' }).count(), 0, 'no Start for a closed item');
+    await reader.page.getByRole('link', { name: 'PF-20261101-F01' }).click();
+    await reader.page.waitForURL(base + '/backlog/PF-20261101-F01'); // an ID in the notes opens that item
+    await reader.page.goBack();
+    assert.equal(await reader.page.getByRole('link', { name: 'docs/feedback/README.md' }).getAttribute('href'), '/docs/feedback/README.md');
+    assert.equal(await fitsWidth(reader.page), true, `a long word in the notes wraps, scripts ${scripts}`);
+    if (shots) await reader.page.screenshot({ path: join(shots, `backlog-item-375-scripts-${scripts}.png`), fullPage: true });
+    assert.deepEqual(reader.errors, []);
+    await reader.context.close();
+  }
+  const itemText = await fetch(base + '/backlog/PF-20261101-F05.txt');
+  assert.equal(itemText.status, 200);
+  assert.match(itemText.headers.get('content-type'), /^text\/plain/);
+  assert.equal(await itemText.text(), items['PF-20261101-F05'], 'the text address gives the file');
+  // Read each body: an unread one leaves the connection to PHP's server half-used for the next fetch.
+  for (const missing of ['/backlog/PF-20261101-F99', '/backlog/PF-20261101-F99.txt']) {
+    const answer = await fetch(base + missing);
+    await answer.text();
+    assert.equal(answer.status, 404, missing);
+  }
 
   // Claims. The first server names no claims thread: nothing about claims anywhere.
   assert.doesNotMatch(listText, /^Claim/m);
@@ -313,18 +351,18 @@ try {
   let cases = 0;
   for (const theme of themes) for (const width of [375, 1280]) for (const scripts of [true, false]) {
     const viewer = await open(scripts, width, scripts ? theme : null);
-    for (const path of ['/backlog?show=open', tidy]) {
+    for (const path of ['/backlog?show=open', tidy, '/backlog/PF-20261101-F01', '/backlog/PF-20261101-F05']) {
       await viewer.page.goto(claimsBase + path);
-      if (path !== tidy) assert.equal(await viewer.page.locator('[data-role="backlog-claim"]').count(), 3, 'holder lines are on the list');
+      if (path.startsWith('/backlog?')) assert.equal(await viewer.page.locator('[data-role="backlog-claim"]').count(), 3, 'holder lines are on the list');
       if (scripts) assert.equal(await viewer.page.locator('html').getAttribute('data-theme'), theme, `${theme}: theme applied`);
       assert.equal(await fitsWidth(viewer.page), true, `${theme} ${width}px scripts ${scripts} ${path}: fits`);
-      if (path !== tidy) {
+      if (path !== tidy && path !== '/backlog/PF-20261101-F05') {
         // The pinned Start bar covers rows, so it needs a solid background even where --panel is see-through.
         const color = await viewer.page.locator('.backlog-start-bar').evaluate(node => getComputedStyle(node).backgroundColor);
         assert.match(color, /^rgb\(/, `${theme} ${width}px scripts ${scripts}: Start bar is opaque (${color})`);
       }
       if (shots && scripts && ['gloss', 'word97', 'bubblegum', 'midnight', 'arena', 'vapor'].includes(theme)) {
-        await viewer.page.screenshot({ path: join(shots, `backlog-${theme}-${width}-${path.includes('start') ? 'start' : 'list'}.png`) });
+        await viewer.page.screenshot({ path: join(shots, `backlog-${theme}-${width}-${path.includes('start') ? 'start' : path.includes('PF-') ? path.slice(-3) : 'list'}.png`), fullPage: path.includes('PF-') });
       }
       cases++;
     }
@@ -365,7 +403,7 @@ try {
   assert.equal(third.status, 0, third.stdout + third.stderr);
   assert.equal(claimPosts(), postsBefore + 1);
 
-  console.log(`PASS backlog: tick two, Start, Copy, One-shot and Staged with JavaScript (Agent decides by default); plain form to the tidy address without; sort, order and filter links; closed and unknown items left out; /backlog.txt and /backlog/start.txt; holder lines, Hide claimed and claim lines in the text list on a site with a claims thread, none on a site without; Start claims in the background with the prompt already shown, once, never on a reload or a pasted address; a failed claim says so and Claim retries; no claim without a key or without scripts; Release frees one item of a claim from its row; two agent sessions with their own keys and the real Quill client: the second is told who holds the item and posts nothing, and can claim after the first releases; ${cases} theme/width/script cases of the list and the start page without sideways overflow`);
+  console.log(`PASS backlog: tick two, Start, Copy, One-shot and Staged with JavaScript (Agent decides by default); plain form to the tidy address without; sort, order and filter links; closed and unknown items left out; /backlog.txt and /backlog/start.txt; holder lines, Hide claimed and claim lines in the text list on a site with a claims thread, none on a site without; Start claims in the background with the prompt already shown, once, never on a reload or a pasted address; a failed claim says so and Claim retries; no claim without a key or without scripts; Release frees one item of a claim from its row; the item page from a row's ID with and without scripts, Start from it, no Start on a closed item, linked IDs and docs paths, and its text address; two agent sessions with their own keys and the real Quill client: the second is told who holds the item and posts nothing, and can claim after the first releases; ${cases} theme/width/script cases of the list, the start page and two item pages without sideways overflow`);
 } catch (error) {
   console.error(serverLog.split('\n').filter(line => /error|warning|fatal/i.test(line)).slice(-10).join('\n'));
   throw error;

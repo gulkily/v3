@@ -1101,6 +1101,22 @@ final class Application
             return;
         }
 
+        if (preg_match('#^/backlog/(PF-\d{8}-[FBO]\d{2,})(\.txt|/)?$#D', $path, $matches) === 1) {
+            if (!$this->featureFlags()->isEnabled(\ForumRewrite\Support\FeatureFlags\FeatureFlagRegistry::BACKLOG_ENABLED)) {
+                $this->routeServices()->notFound();
+                return;
+            }
+            $backlog = new \ForumRewrite\Http\BacklogPageController($this->routeServices(), $this->projectRoot);
+            if (($matches[2] ?? '') === '.txt') {
+                $text = $backlog->itemText($matches[1]);
+                $this->sendText($text ?? "No such backlog item.\nThe list is at /backlog.txt.\n", $text === null ? 404 : 200, ['Cache-Control: no-cache']);
+                return;
+            }
+            $html = $backlog->item($matches[1], $this->resolveViewerProfileFromIdentityHint());
+            $this->sendHtml($html ?? $this->renderMessagePage('Not Found', 'Not Found', 'No such backlog item.', 'tools'), $html === null ? 404 : 200);
+            return;
+        }
+
         if ($path === '/backlog/start' || $path === '/backlog/start/') {
             if (!$this->featureFlags()->isEnabled(\ForumRewrite\Support\FeatureFlags\FeatureFlagRegistry::BACKLOG_ENABLED)) {
                 $this->routeServices()->notFound();
@@ -2904,7 +2920,7 @@ final class Application
         }
 
         return preg_match(
-            '#^/(?:docs/.+|tools/llm-exchanges/\d+|tools/user-access/(?:accounts|profiles)/[^/]+|approvals/root/[^/]+|tools/feature-flags/changes/[^/]+|source/current/.+|source/blob/[^/]+/.+|source/commits/[^/]+|threads/[^/]+(?:/forte)?|forte/threads/[^/]+/replies|tags/[a-zA-Z0-9]+(?:-[a-zA-Z0-9]+)*|calendar/[a-zA-Z0-9]+(?:-[a-zA-Z0-9]+)*(?:/\d{4}-\d{2}-\d{2})?|calendar(?:/[a-zA-Z0-9]+(?:-[a-zA-Z0-9]+)*)?\.ics|posts/[^/]+|records/[^/]+|profiles/[^/]+(?:/approve)?|user/[^/]+|latest/\d+|top/\d+|queue/\d+)/?$#',
+            '#^/(?:docs/.+|tools/llm-exchanges/\d+|tools/user-access/(?:accounts|profiles)/[^/]+|approvals/root/[^/]+|tools/feature-flags/changes/[^/]+|source/current/.+|source/blob/[^/]+/.+|source/commits/[^/]+|backlog/PF-\d{8}-[FBO]\d{2,}(?:\.txt)?|threads/[^/]+(?:/forte)?|forte/threads/[^/]+/replies|tags/[a-zA-Z0-9]+(?:-[a-zA-Z0-9]+)*|calendar/[a-zA-Z0-9]+(?:-[a-zA-Z0-9]+)*(?:/\d{4}-\d{2}-\d{2})?|calendar(?:/[a-zA-Z0-9]+(?:-[a-zA-Z0-9]+)*)?\.ics|posts/[^/]+|records/[^/]+|profiles/[^/]+(?:/approve)?|user/[^/]+|latest/\d+|top/\d+|queue/\d+)/?$#',
             $path,
         ) === 1;
     }

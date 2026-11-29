@@ -33,7 +33,7 @@ if ($backlogClaimsThread !== null && $backlogViewerId !== '') {
 <?php foreach ($backlogStartItems as $item): ?>
       <li class="backlog-row">
         <span class="backlog-row__title"><?= $e($item['title']) ?></span>
-        <span class="backlog-row__meta meta"><span class="backlog-row__id"><?= $e($item['id']) ?></span></span>
+        <span class="backlog-row__meta meta"><a class="backlog-row__id" href="<?= $e($item['href']) ?>"><?= $e($item['id']) ?></a></span>
 <?php if ($backlogClaimsThread !== null): ?>
 <?php $claimLines = \ForumRewrite\Feedback\BacklogClaims::lines($item['claim'], true); ?>
         <span class="backlog-row__claim meta"><span data-role="backlog-claim" data-claim-id="<?= $e($item['id']) ?>"><?= $e($claimLines === [] ? 'Not claimed' : implode(' · ', $claimLines)) ?></span><?php if ($item['release_post'] !== null): ?> <button type="submit" class="backlog-release requires-script" form="release-<?= $e($item['id']) ?>">Release</button><span data-role="backlog-claim-feedback" data-feedback-for="release-<?= $e($item['id']) ?>" role="status" aria-live="polite" hidden></span><?php endif; ?></span>
