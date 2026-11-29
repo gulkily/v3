@@ -781,3 +781,4 @@ and repair its navigation and affected references. See the
 - [Music slideshow](music_slideshow/music_slideshow_step1_solution_assessment.md) — staged: /music/slides/ plays the tracks shared since a date, oldest first, one big slide at a time for the Friday meeting; Next starts the next track.
 - [Attach image reason](attach_image_reason/attach_image_reason_one_shot.md) — one-shot: Attach image stays in the composer menu, disabled, with the reason under an (i) when this browser cannot attach one.
 - [Basic-first checklist setup](basic_first_checklist_setup/basic_first_checklist_setup_one_shot.md) — one-shot, documentation only: the basic-first epic checklist in the Railspike epic template.
+- [Basic welcome](basic_welcome/basic_welcome_step1_solution_assessment.md) — staged, Step 1 only: Option B, a bare base for every page with enhancement gated, split into the [basic-first epic](basic_first_checklist.md).

@@ -4,7 +4,7 @@ Cycle: `v3/basic_welcome`. New cycle. Follows the abandoned one-shot `v3/ie6_hid
 
 Debug mode: enabled ([debug log](./basic_welcome_debug_log.md))
 
-Effort study: `railspike-effort` / `v3/basic_welcome`; host ledger [basic_welcome.md](./effort_ledger/basic_welcome.md). Standing P2 enrollment. New cycle.
+Effort study: `railspike-effort` / `v3/basic_welcome`; host ledger [basic_welcome.md](../effort_ledger/basic_welcome.md). Standing P2 enrollment. New cycle.
 
 Extended estimates: enabled. Each option's figure is that option's whole-cycle projection; they are alternatives, not summed.
 
@@ -82,7 +82,7 @@ Option A, extended with a small part of Option C: basic, read-only versions of t
 
 The maintainer chose Option B: "i would like to have option b, please, which i think means an epic?"
 
-Option B is above 1.0, so it becomes an epic. The [basic-first checklist](./basic_first_checklist.md) lists its cycles, like `pledges_checklist.md` does. Each item is its own staged cycle. This assessment stays the epic's Step 1. Approving it approves Option B and the split, not any implementation.
+Option B is above 1.0, so it becomes an epic. The [basic-first checklist](../basic_first_checklist.md) lists its cycles, like `pledges_checklist.md` does. Each item is its own staged cycle. This assessment stays the epic's Step 1. Approving it approves Option B and the split, not any implementation.
 
 Measured on `50b8821`: 165 `hidden` attributes in 70 templates, 399 script uses of `.hidden`, 59 `<details>` elements, 54 stylesheets with about 18,900 lines, and 24 themes.
 
@@ -91,8 +91,8 @@ The first cycle starts with the biggest risk: checking in the IE6 VM that IE6 ig
 ## Concepts touched
 
 - New candidate: basic welcome page (the "/" front door and its basic reading pages).
-- Used unchanged: [page theme](../concepts/page_theme.md), [navigation slots](../concepts/navigation_slots.md).
-- Possibly changed: [theme script](../concepts/theme_script.md), if the full-site choice lives with the theme choice.
+- Used unchanged: [page theme](../../concepts/page_theme.md), [navigation slots](../../concepts/navigation_slots.md).
+- Possibly changed: [theme script](../../concepts/theme_script.md), if the full-site choice lives with the theme choice.
 
 ## Enhancement requests
 

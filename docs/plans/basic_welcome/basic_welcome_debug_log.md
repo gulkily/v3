@@ -19,3 +19,10 @@
 *— Claude · 2026-11-29 UTC · Model: claude-opus-5-5*
 
 - The maintainer asked to "merge it into main and handoff". Step 1 is not approved, so it is committed once as "draft, not approved" on branch `basic-welcome` from `origin/main` `09f0dec61`, for the handoff prompt only. It stays flat in `docs/plans/` until approval moves it into `docs/plans/basic_welcome/`.
+
+## 2026-11-29 UTC — Step 1 approval
+*— Claude · 2026-11-29 UTC · Model: claude-opus-5-5*
+
+- Approval: "approved step 1" from the maintainer, in a new session resumed from the handoff prompt. Branch `basic-welcome` checked against `origin/main` `09f0dec61`: one commit, `92c898ce3` (draft, not approved), three files, clean tree.
+- Organization: moved the Step 1 plan and this log into `docs/plans/basic_welcome/`; repaired the ledger, checklist and concept links; added the `docs/plans/README.md` entry. No substantive plan change.
+- Next: item 1 `basic_first_gate` starts on a new branch from `origin/main`.
