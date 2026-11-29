@@ -49,3 +49,20 @@
 
 ### Uncertain assessments
 - Stage 2 may exceed 50 lines of change; kept whole because the queue, history and failure notice share one state.
+
+## 2026-11-29 UTC — Step 4
+
+*— Claude · 2026-11-29 UTC · Model: claude-opus-5-5*
+
+### Necessary/useful instructions
+- Stage Boundary Protocol: committing the client queue (Stage 2) before Play next (Stage 3) kept a test-step change in Stage 2 easy to explain.
+- Shared standards, "report it unverified": the guest-only Play next and the drawer flag are reported as open questions rather than settled.
+
+### Redundant/unnecessary instructions
+- No supported findings.
+
+### Inapplicable instructions
+- Documentation-only checks.
+
+### Uncertain assessments
+- Stage 3 shipped Play next unsigned, a deviation from the plan's "signed or as guest". Recorded as a deviation in the summary; unclear whether that needed renewed approval before continuing.
