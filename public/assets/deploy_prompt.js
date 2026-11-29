@@ -1,15 +1,31 @@
 // Deploy now in the header, for a browser that has deployed from Tools → Deploy
 // (deploy_control.js remembers it). Loaded only with FORUM_DEPLOY_HEADER_PROMPT_ENABLED.
 // The server still decides who may check or deploy; a refusal forgets this browser.
+// Once a check finds the site behind, later pages show the button without asking
+// again (the head script in layout.php reveals it before paint) until a deploy
+// from here reports deployed or up to date, or the server refuses.
 (() => {
   const KEY = 'forum_deploy_prompt';
+  const BEHIND_KEY = 'forum_deploy_prompt_behind';
   const root = document.querySelector('[data-deploy-prompt]');
   // The Deploy page has its own buttons.
   if (!root || document.querySelector('[data-deploy-root]')) return;
   let remembered = false;
   try { remembered = window.localStorage.getItem(KEY) === '1'; } catch { return; }
   if (!remembered || typeof window.fetch !== 'function' || typeof window.AbortController !== 'function') return;
-  const forget = () => { try { window.localStorage.removeItem(KEY); } catch { /* storage unavailable */ } };
+  const forgetBehind = () => {
+    document.documentElement.removeAttribute('data-deploy-behind');
+    try { window.localStorage.removeItem(BEHIND_KEY); } catch { /* storage unavailable */ }
+  };
+  const forget = () => {
+    forgetBehind();
+    try { window.localStorage.removeItem(KEY); } catch { /* storage unavailable */ }
+  };
+  const rememberBehind = (commit) => {
+    try { window.localStorage.setItem(BEHIND_KEY, commit || '1'); } catch { /* storage unavailable */ }
+  };
+  let behind = false;
+  try { behind = (window.localStorage.getItem(BEHIND_KEY) || '') !== ''; } catch { /* storage unavailable */ }
 
   const send = async (body, timeoutMs) => {
     const controller = new AbortController();
@@ -34,7 +50,10 @@
     if (response.status === 403) { forget(); return; }
     const data = await response.json().catch(() => null);
     if (!response.ok || !data || data.status !== 'ok') return;
-    if ((data.state && data.state.behind) > 0) root.hidden = false;
+    if ((data.state && data.state.behind) > 0) {
+      rememberBehind(data.state.commit);
+      root.hidden = false;
+    }
   };
 
   const button = root.querySelector('[data-deploy-prompt-button]');
@@ -74,6 +93,7 @@
     }
     const outcome = data.result && data.result.outcome;
     if (outcome === 'deployed' || outcome === 'up_to_date') {
+      forgetBehind();
       if (outcome === 'deployed' && window.ForumDeployCelebrate) window.ForumDeployCelebrate.remember(data.result.message);
       window.location.reload();
       return;
@@ -84,5 +104,9 @@
   button.addEventListener('click', deploy);
 
   window.ForumDeployPrompt = { check, deploy };
-  window.setTimeout(check, 3000);
+  if (behind) {
+    root.hidden = false;
+  } else {
+    window.setTimeout(check, 3000);
+  }
 })();
