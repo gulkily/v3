@@ -98,6 +98,6 @@ Diff: `deploy_prompt.js`, `site.css`, `layout.php`, `tests/browser/deploy_prompt
 
 ## Commit/merge/publication status
 
-Completion commit: pending (this commit); PR to be opened from `fix/deploy_prompt_sticky`. Not merged or deployed.
+Completion commit `b7b0b00` on `fix/deploy_prompt_sticky`; PR opened 2026-11-29 (see the branch's PR); not merged or deployed. This handoff commit records the completion reference.
 
 Attribution: Claude · 2026-11-29 UTC · Model: claude-opus-5-5
