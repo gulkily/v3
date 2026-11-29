@@ -3,8 +3,8 @@
 Local record, not an upstream file.
 
 - Source: https://github.com/rlspk/railspike.git
-- Ref: tag v0.6.1-beta.1
-- Commit: 5d54e065fa5f9f6e2555977034b5073456dd104c
+- Ref: tag v0.7.0-beta.2
+- Commit: 4c0072ba72f4b0c3315ca4b8f16b3f3f25699636
 - Previous archive origin: `git archive` of v0.2.0-beta.1, fetched 2026-10-16; Git metadata excluded.
 - Installation type: Git subtree path `docs/railspike`, updated with `git subtree merge --squash` on 2026-11-04.
 - Migrated from: https://github.com/gulkily/railspike.git at bf5cd25e1235f8dc661c121c0e6cab5f07132299 (`master`); the installed copy was byte-identical to that revision, with no local edits.
