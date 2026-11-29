@@ -1,11 +1,14 @@
 // Attach image eligibility (image_upload.js): a key confirmed allowed before is offered Attach image
-// before the profile check answers; a "no" answer hides it and forgets the key.
+// before the profile check answers; a "no" answer hides it and forgets the key. In the composer's
+// ··· menu the item stays listed while unavailable, disabled, with its reason under (i).
 // Run: node tests/browser/image_upload_eligibility.mjs
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {chromium} from 'playwright-core';
 
 const partial = readFileSync('templates/partials/image_compose_fields.php', 'utf8').replace(/<\?php[\s\S]*?\?>/g, '');
+const composer = readFileSync('templates/partials/composer.php', 'utf8');
+const menuItem = composer.slice(composer.indexOf('<button type="button" class="image-upload-choose"'), composer.indexOf('</details>', composer.indexOf('class="image-upload-why"')) + '</details>'.length);
 const mine = 'openpgp:' + 'a'.repeat(40), other = 'openpgp:' + 'b'.repeat(40);
 const browser = await chromium.launch({executablePath:process.env.BROWSER_PATH || '/usr/bin/google-chrome', headless:true, args:['--no-sandbox']});
 try {
@@ -44,6 +47,42 @@ try {
   assert.deepEqual(await open(other), {before:true, after:false, stored:null}, 'a "no" answer hides it and forgets the key');
   approved = 'yes';
   assert.deepEqual(await open(other), {before:false, after:true, stored:other}, 'after a "no", the next visit waits again');
+
+  // Menu placement: each reason the check gives, shown under (i) on the disabled item.
+  let profile = id => `Identity-ID: ${id}\nApproved: yes\nImage-Upload-Allowed: yes\n`, status = 200;
+  await page.unroute('https://eligibility.test/api/get_profile**');
+  await page.route('https://eligibility.test/api/get_profile**', route => {
+    const id = new URL(route.request().url()).searchParams.get('profile_slug').replace('-', ':');
+    return route.fulfill({status, contentType:'text/plain', body:profile(id)});
+  });
+  const menu = async id => {
+    await page.evaluate(([html, item, id]) => {
+      localStorage.clear();
+      document.body.innerHTML = `<form>${html}<div class="compose-action-menu-list">${item}</div></form>`;
+      ForumImageUpload.bind(document.querySelector('form'), async () => id);
+    }, [partial, menuItem, id]);
+    await page.waitForFunction(() => document.querySelector('form').__imageReason !== 'checking' && typeof document.querySelector('form').__imageEligible === 'boolean');
+    return page.evaluate(() => {
+      const choose = document.querySelector('.image-upload-choose'), why = document.querySelector('.image-upload-why');
+      return {listed:!choose.hidden, enabled:!choose.disabled, why:why.hidden ? null : why.querySelector('[data-role="image-upload-why"]').textContent, details:Boolean(why.querySelector('pre'))};
+    });
+  };
+  assert.deepEqual(await menu(mine), {listed:true, enabled:true, why:null, details:false}, 'allowed: enabled, no reason');
+  assert.deepEqual(await menu('guest'), {listed:true, enabled:false, why:'Attaching an image needs a named key. Choose a name', details:false}, 'guest');
+  profile = id => `Identity-ID: ${id}\nApproved: no\nImage-Upload-Allowed: no\n`;
+  assert.deepEqual(await menu(mine), {listed:true, enabled:false, why:'This browser’s key is waiting for approval.', details:false}, 'pending key');
+  profile = id => `Identity-ID: ${id}\nApproved: yes\nImage-Upload-Allowed: no\n`;
+  assert.deepEqual(await menu(mine), {listed:true, enabled:false, why:'This key isn’t allowed to attach images.', details:false}, 'not allowed');
+  status = 500; profile = () => 'Error: busy\n';
+  const failed = await menu(mine);
+  assert.equal(failed.enabled, false); assert.equal(failed.details, true, 'a failed check carries Details');
+  assert.match(failed.why, /^Couldn’t check whether this key can attach images\..*Detailsstep: image eligibility check \(GET \/api\/get_profile\)\nerror: HTTP 500 busy/s, 'error reason and details');
+  status = 200; profile = id => `Identity-ID: ${id}\nApproved: yes\nImage-Upload-Allowed: yes\n`;
+  await page.context().setOffline(true);
+  assert.deepEqual(await menu(mine), {listed:true, enabled:false, why:'You’re offline. Attaching an image needs a connection.', details:false}, 'offline');
+  await page.context().setOffline(false);
+  await page.evaluate(() => { document.body.dataset.imageContentState = '0'; });
+  assert.equal((await menu(mine)).listed, false, 'images off: not listed');
   console.log('image_upload_eligibility: ok');
 } finally {
   await browser.close();

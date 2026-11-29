@@ -10,7 +10,7 @@ Extended estimates: disabled (no real alternatives or work units)
 
 **Cycle estimate: 0.15 (intake, after reading image_upload.js and the composer)**
 
-Status: planned; next permitted action: implement.
+Status: implemented and verified locally; next permitted action: maintainer review (PR), then a look on his iPhone after deploy.
 
 ## Original request
 
@@ -79,7 +79,7 @@ None (photo details concept unchanged).
 
 `feat/attach_image_reason` from `origin/main` `dcfb654f9526`.
 
-Planning commit: pending.
+Planning commit: `08ad8ee` (plan and index entry only, before any implementation).
 
 Debug log: [attach_image_reason_debug_log.md](attach_image_reason_debug_log.md)
 
@@ -89,6 +89,36 @@ Debug log: [attach_image_reason_debug_log.md](attach_image_reason_debug_log.md)
 
 ## Dated execution history
 
-- 2026-11-29: item claimed in the source thread; plan written.
+- 2026-11-29: item claimed in the source thread; plan written and committed (`08ad8ee`).
+- 2026-11-29: `image_upload.js`: `displayEligibility()` takes a reason code and, for a failed check, a Details text; each early return of `refreshEligibility()` passes its code (off, offline, insecure, nocrypto, guest, pending, not-allowed, error, checking). `render()` keeps the menu item listed unless images are off, disables it while not eligible, and fills the (i) disclosure. The dropzone placement keeps its old show-only-when-eligible rule. The check itself and `assertEligible()` are unchanged.
+- 2026-11-29: `composer.php`: the menu item renders `disabled` instead of `hidden`, followed by `<details class="image-upload-why">` with the `compose-options-help` badge as its summary. Without JavaScript the reason reads "Attaching an image needs JavaScript."
+- 2026-11-29: `compose.css`: the (i) summary is a full-width, 44 px row pulled up over the disabled item, so a tap anywhere on the item opens the reason below it. Badge at the right edge.
+- 2026-11-29: failure path: a failed or timed-out check shows "Couldn't check whether this key can attach images. It checks again when you come back to this page." with a closed Details naming the step (`image eligibility check (GET /api/get_profile)`), the HTTP status and server error or the error name, the wait, online state, browser and time.
+- 2026-11-29, discovery (pre-existing, fixed because the tests cover this change): `tests/browser/image_content_browser.mjs` failed on main at three places unrelated to this change: the network error text now lives in the hidden technical details, the thread page shows a compressed display copy (image_loading) with the original behind `a.post-image__original` and a one-year cache header, and an accepted reply now navigates to the thread with `created_post_id`. `tests/browser/compose_layout_stability.mjs` timed out on main waiting for `networkidle`, which the page never reaches; it now waits for `load` and two frames.
+
+Study history, closeout:
+- 2026-11-29 UTC: retrospective scope assessment **0.20**: the change itself was as planned; two stale browser tests on main added work. Claude, single exposed rater. Maintainer judgment pending; measured time unknown.
+
+## Outcome
+
+Delivered as planned. Attach image stays in the "…" menu, disabled, with its reason behind (i), on the New post page and in reply composers. Not done: the general rule for other menus (PF-20261129-F18).
+
+## Verification
+
+- `node tests/browser/image_upload_eligibility.mjs`: PASS. New menu cases: allowed (enabled, no reason), guest (with Choose a name link), pending, not allowed, failed check (reason plus Details naming the step and HTTP 500), offline, images off (not listed). Fails against the old script.
+- `node tests/browser/image_content_browser.mjs` (Chromium): PASS after the fixes above; its eligibility checks now assert the disabled item and the pending reason.
+- `node tests/browser/compose_layout_stability.mjs`: PASS (Light, Word 97, Chicago, Midnight at 390 and 1280 px, approved and not; phone fit in every theme). No layout shift when eligibility answers.
+- `node tests/browser/image_photo_details.mjs`: PASS.
+- `./v3 test --smoke LocalAppSmokeTest WriteApiSmokeTest`: 721 run, 721 passed. The full suite was not run.
+- Screenshots of the open menu with a pending key at 390 px in Gloss, Word 97, Ochre, Bubblegum, Light and Engagify, closed and with the reason open: the badge sits at the item's right edge, the reason wraps under it, nothing overflows.
+- Not verified: the maintainer's iPhone with a pending device key (the reported condition), WebKit, and production.
+
+## Final review
+
+Diff: `image_upload.js`, `composer.php`, `compose.css`, three browser tests, the feedback item and index, this record, its debug log and ledger. Reuses the `compose-options-help` badge and the existing eligibility check; no new dependency, flag or schema change. `PF-20261104-F19`'s invalid Evidence value is fixed here too (same one-line fix as the triage PR #470) because `./v3 feedback index` refuses to write while main has that problem.
+
+## Commit/merge/publication status
+
+Completion commit pending at time of writing; branch `feat/attach_image_reason`; not merged or deployed.
 
 Attribution: Claude · 2026-11-29 UTC · Model: claude-opus-5-5

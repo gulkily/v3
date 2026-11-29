@@ -17,6 +17,8 @@ Where items came from and what is not yet folded in: [history](HISTORY.md).
 | [PF-20261030-F57](items/PF-20261030-F57.txt) | Author and signature in get_thread | blocked | deployed | — | — | 3 |
 | [PF-20261104-F05](items/PF-20261104-F05.txt) | Console color selector | blocked | deployed | — | — | 2 |
 | [PF-20261104-F06](items/PF-20261104-F06.txt) | Tweet bookmarklet captures images | blocked | deployed | — | — | 1 |
+| [PF-20261104-F19](items/PF-20261104-F19.txt) | Local keychain and identity switching | blocked | deployed | — | — | 7 |
+| [PF-20261104-F25](items/PF-20261104-F25.txt) | Explain unavailable image attachment | blocked | locally-verified | — | — | 3 |
 | [PF-20261104-F48](items/PF-20261104-F48.txt) | Word97 Like and Flag bevel spacing | blocked | deployed | — | — | 3 |
 | [PF-20261104-F50](items/PF-20261104-F50.txt) | Import selected nested HN discussion | blocked | deployed | — | — | 2 |
 | [PF-20261104-F60](items/PF-20261104-F60.txt) | Board and Recent image thumbnails | blocked | deployed | — | — | 4 |
@@ -111,13 +113,11 @@ Where items came from and what is not yet folded in: [history](HISTORY.md).
 | [PF-20261104-F16](items/PF-20261104-F16.txt) | Remember expanded advanced sections | untriaged | unknown | — | — | 7 |
 | [PF-20261104-F17](items/PF-20261104-F17.txt) | Expand and copy fingerprints | untriaged | unknown | — | — | 12 |
 | [PF-20261104-F18](items/PF-20261104-F18.txt) | Friendly localStorage browser | untriaged | unknown | — | — | 7 |
-| [PF-20261104-F19](items/PF-20261104-F19.txt) | Local keychain and identity switching | untriaged | unknown | — | — | 7 |
 | [PF-20261104-F20](items/PF-20261104-F20.txt) | Qualify edited Starfield image warning | untriaged | unknown | — | — | 7 |
 | [PF-20261104-F21](items/PF-20261104-F21.txt) | Paste Starfield key images | untriaged | unknown | — | — | 5 |
 | [PF-20261104-F22](items/PF-20261104-F22.txt) | Optional sign-in debug display | untriaged | unknown | — | — | 3 |
 | [PF-20261104-F23](items/PF-20261104-F23.txt) | Stash draft and start blank | untriaged | unknown | — | — | 4 |
 | [PF-20261104-F24](items/PF-20261104-F24.txt) | Clone local post to another instance | untriaged | unknown | — | — | 1 |
-| [PF-20261104-F25](items/PF-20261104-F25.txt) | Explain unavailable image attachment | untriaged | unknown | — | — | 1 |
 | [PF-20261104-F26](items/PF-20261104-F26.txt) | Make pending approval apparent | untriaged | unknown | — | — | 1 |
 | [PF-20261104-F28](items/PF-20261104-F28.txt) | Assess Pollyanna float mode | untriaged | unknown | — | — | 1 |
 | [PF-20261104-F29](items/PF-20261104-F29.txt) | Maybe identify removed characters | untriaged | unknown | — | — | 1 |

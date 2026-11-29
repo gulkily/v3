@@ -92,7 +92,11 @@ if (!($composerShowOptions ?? true)) {
     <button type="submit"><?= $e($composerSubmitLabel) ?></button>
 <?php ob_start(); ?>
 <?php if ($imageContentEnabled ?? false): ?>
-        <button type="button" class="image-upload-choose" hidden>Attach image</button>
+        <button type="button" class="image-upload-choose" disabled>Attach image</button>
+        <details class="image-upload-why">
+          <summary aria-label="Why Attach image is unavailable" title="Why Attach image is unavailable"><span class="compose-options-help" aria-hidden="true">i</span></summary>
+          <div class="meta" data-role="image-upload-why">Attaching an image needs JavaScript.</div>
+        </details>
 <?php endif; ?>
         <button type="submit" data-action="submit-anonymous-compose"><?= $e($composerAnonymousLabel) ?></button>
         <button type="button" data-action="save-compose-outbox" disabled>Save to Outbox</button>

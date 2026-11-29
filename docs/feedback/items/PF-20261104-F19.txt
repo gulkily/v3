@@ -3,7 +3,7 @@ Title: Local keychain and identity switching
 Kind: feature
 Workflow: blocked
 Created: 2026-11-04
-Evidence: tests/browser/browser_keychain.mjs (keychain, switch, remove, Undo, Step 2 user flow); tests/browser/key_backup_ui.mjs; tests/browser/key_handoff.mjs
+Evidence: deployed
 
 Request:
 Automatically save every key in a keychain, with “log out but keep key” and “switch to another” key options.
