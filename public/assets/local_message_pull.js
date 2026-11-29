@@ -299,6 +299,7 @@
   function runConnect(saved) {
     var imported = Boolean(saved && saved.imported);
     var total = { added: 0, existing: 0, mismatched: [], transfers_added: 0, transfers_mismatched: 0, read_marked: 0, sent: 0 };
+    if (earlierBox) earlierBox.hidden = true; // asked again at the end of this pass
     var resumeImport = saved && saved.stage === 'import' ? waitForImport(Date.now()) : Promise.resolve();
     return resumeImport.then(connectedState).then(function (state) {
       if (state.locally_known || imported) return state;
@@ -411,7 +412,10 @@
       earlierBox.querySelector('[data-local-earlier-keep]').textContent = list.length === 1 ? 'Leave it here' : 'Leave them here';
       earlierBox.hidden = false;
       function choose(choice) {
+        // Not while a Connect or Pull pass runs: it sends waiting messages itself.
+        if (pullButton.getAttribute('aria-disabled') === 'true') return;
         earlierBox.hidden = true;
+        busy(pullButton, true);
         var total = { sent: 0 };
         return send.request({ action: 'mark_earlier', choice: choice, message_ids: ids }).then(function () {
           if (choice !== 'send') return;
@@ -420,7 +424,7 @@
             setStatus('Sent ' + total.sent + (total.sent === 1 ? ' message' : ' messages') + ' to ' + host + '.'
               + (notes.length ? ' Note: ' + notes.join('; ') + '.' : ''), problem ? 'warning' : 'info', problem);
           });
-        }).catch(connectFailed);
+        }).catch(connectFailed).then(function () { busy(pullButton, false); });
       }
       earlierBox.querySelector('[data-local-earlier-send]').onclick = function () { choose('send'); };
       earlierBox.querySelector('[data-local-earlier-keep]').onclick = function () { choose('keep'); };

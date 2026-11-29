@@ -84,4 +84,6 @@ Study history:
 - `local_message_pull.mjs` timed out once while six test runs shared the machine: the page's own attempt to start the task worker gave up. That path is untouched here, and the test passes when run alone.
 - Unverified: Ilya's own copy. If his old local key isn't set aside in his browser, his earlier messages will show Kept here only; Send now from the browser they were written in should send them.
 
+- **Found on the final run:** the browser test raced the page. "Connected." shows just before the pass asks about earlier messages, so a click right after could overlap a running pass. That causes no duplicates (sends are idempotent), but the outcome was confusing. Fixed: the earlier-messages choice does nothing while a pass runs and marks the page busy while it sends; a new pass hides a stale prompt; the test waits for Pull to be idle. After the fix, `local_message_send.mjs` passed twice in a row and `local_message_pull.mjs` passed.
+
 Retrospective assessment: **0.30** (Send now on kept cards was added).

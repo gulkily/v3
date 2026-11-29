@@ -203,6 +203,8 @@ try {
   const [third] = row(sourceDb, thirdId);
   assert.equal(await readableBy(bobNew, third.encrypted_envelope), 'hi before your new key', 'A key added after the import reads it');
   const earlierBox = page.locator('[data-local-earlier]');
+  // "Connected." shows just before the pass asks about earlier messages; wait for the pass to end.
+  const idle = () => page.waitForFunction(() => document.querySelector('[data-local-pull-start]').getAttribute('aria-disabled') !== 'true', null, { timeout: 60000 });
   await earlierBox.getByText('1 message you wrote here isn’t on 127.0.0.1').waitFor();
   await page.locator('[data-local-pull]').screenshot({ path: join(root, 'earlier.png') });
   await earlierBox.getByRole('button', { name: 'Send it' }).click();
@@ -211,6 +213,7 @@ try {
   assert.equal(await readableBy(bobNew, earlierOnSource.encrypted_envelope), 'written here before sending existed', 'Sent them is re-encrypted for current keys');
   assert.equal(delivery('earlier-send').state, 'sent');
   // Leave them here: kept, and not asked again.
+  await idle();
   await earlier('earlier-keep', 'keep this one here', 2);
   await page.getByRole('button', { name: 'Pull new messages' }).click();
   await earlierBox.getByText('1 message you wrote here isn’t on').waitFor({ timeout: 120000 });
@@ -226,6 +229,7 @@ try {
   // 6. Written here with an older key of Alice's (as before Connect replaced it), not to her current one.
   //    With that key set aside in this browser, it is re-encrypted and sent; with no key that opens
   //    it, it is kept here, the Pull still completes, and Send now works once a key is available.
+  await idle();
   const oldAlice = await key('alice'), stranger = await key('alice');
   await earlier('earlier-old-key', 'written with the old local key', 3, [oldAlice.public, bob.public]);
   await earlier('earlier-no-key', 'written with a key this browser lacks', 4, [stranger.public, bob.public]);
@@ -247,6 +251,7 @@ try {
   assert.equal(delivery('earlier-no-key').state, 'kept_local');
   assert.equal(row(sourceDb, 'earlier-no-key').length, 0, 'An envelope for keys we cannot open is never sent');
   // A later Pull is not blocked or asked again.
+  await idle();
   await page.getByRole('button', { name: 'Pull new messages' }).click();
   await status(page).filter({ hasText: 'Connected. Open Messages' }).waitFor({ timeout: 120000 });
   assert.match(await summary(page).textContent(), /^Pulled: 0 new/);
