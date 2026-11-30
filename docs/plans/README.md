@@ -9,6 +9,7 @@ workflow meaning. Missing steps are not reconstructed. Standalone assessments,
 checklists, and proposals remain at the top level or in the collections below.
 
 ## Awaiting review before merge
+- [Agent skill text rules](agent_skill_text_rules/agent_skill_text_rules_one_shot.md) — point agents to the active instance policy instead of listing rejected characters.
 - [Post reaction feedback wrapping](post_reaction_feedback_wrap/post_reaction_feedback_wrap_one_shot.md) — keep longer Like and Flag feedback within the card on narrow screens.
 - [Browser keychain](browser_keychain/browser_keychain_step4_implementation_summary.md) — every key this browser has held stays in a keychain; switch with Use this key on Account, remove one with a five-minute Undo.
 - [Ochre file window surface](ochre_file_window_surface/ochre_file_window_surface_one_shot.md) — keep post file windows readable over page content.
@@ -800,3 +801,4 @@ and repair its navigation and affected references. See the
 - [Agent responses default off](agent_responses_default_off/agent_responses_default_off_one_shot.md) — one-shot: legacy agent replies, automatic replies and reader agent-response requests start off on new instances; existing pinned configs keep their values.
 - [File window copy](file_window_copy/file_window_copy_one_shot.md) — one-shot: post file windows get a Copy link next to Raw that copies the text (text link for now; icon to revisit).
 - [Post menu format choice](post_menu_format_choice/post_menu_format_choice_one_shot.md) — one-shot: the post "…" menu becomes a proper menu with a checked Format choice.
+- [Backlog sort order](backlog_sort_order/backlog_sort_order_one_shot.md) — one-shot: clicking the active backlog sort reverses the whole list, effort, impact and salient included.

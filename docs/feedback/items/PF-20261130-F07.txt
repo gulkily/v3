@@ -1,0 +1,15 @@
+ID: PF-20261130-F07
+Title: Visitor statistics graph is easier to read
+Kind: feature
+Workflow: untriaged
+Created: 2026-11-30
+Evidence: unknown
+
+Request:
+Please improve the appearance of this graph (screenshot of Tools → Visitor Statistics).
+
+Sources:
+- https://zenmemes.com/threads/thread-20261130022155-b070898a
+
+Notes:
+Intake: docs/feedback/triage/2026-11-30_proposals.txt (scheduled daily triage, 2026-11-30). Follows PF-20261129-F07 (bars for authenticated users, deployed). Claude's reply (reply-20261130031216-84a824b7): two series share one box on separate scales, so peaks look paired; proposes two stacked strips on one day axis, today's partial bar faded, and short end labels ("Oct 31" / "Nov 30") in templates/pages/visitor_statistics.php. Not decided.

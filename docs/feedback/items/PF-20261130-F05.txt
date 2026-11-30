@@ -1,0 +1,16 @@
+ID: PF-20261130-F05
+Title: Post file windows open in one step
+Kind: feature
+Workflow: untriaged
+Created: 2026-11-30
+Evidence: unknown
+
+Request:
+Post file windows appear on screen in two stages, which causes a resize. Improve on this somehow; the maintainer thought it probably needs Railspike for discussion and asked whether Step 1 could be written with the rest auto-approved.
+
+Sources:
+- https://zenmemes.com/posts/reply-20261130053002-1b7206c2
+- https://zenmemes.com/posts/reply-20261130053030-89123a3c
+
+Notes:
+Intake: docs/feedback/triage/2026-11-30_proposals.txt (scheduled daily triage, 2026-11-30). Follow-up to PF-20261130-F01 in the same thread, a separate request. Claude's reply (reply-20261130061249-799ae462): show() in public/assets/file_windows.js opens with "Loading…" and then fetches, and keepInView can move the window again; fetch first and open once the text is in, falling back to Loading after about 200 ms. Claude suggested a one-shot; the maintainer has not answered.
