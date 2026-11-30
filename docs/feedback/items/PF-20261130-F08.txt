@@ -1,4 +1,4 @@
-ID: PF-20261130-F03
+ID: PF-20261130-F08
 Title: Fresh install's first post says more than hello world
 Kind: feature
 Workflow: untriaged

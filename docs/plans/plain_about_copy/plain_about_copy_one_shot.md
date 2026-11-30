@@ -69,9 +69,9 @@ Three feedback items get filed: a richer seed post (the suggestion is a prayer m
   - `ProfilePresentationContentTest`: plain counts as short, and social links follow the sites that have them.
   - `PresentationProfileMatrixTest`: the About agent link is now ZenMemes-only, since the short variant has none and agents stay reachable from the nav and Tools.
 - **Backlog items** (`./v3 feedback index` refreshed `docs/feedback/README.md`):
-  - PF-20261130-F03: a richer seed post, e.g. a widely accessible prayer.
-  - PF-20261130-F04: bootstrap the first root user from the local page.
-  - PF-20261130-F05: a better first page for a fresh install.
+  - PF-20261130-F08: a richer seed post, e.g. a widely accessible prayer.
+  - PF-20261130-F09: bootstrap the first root user from the local page.
+  - PF-20261130-F10: a better first page for a fresh install.
 - **Verification:**
   - Smoke set plus `PlainSiteTest`, `PresentationProfileMatrixTest`, `ProfilePresentationContentTest` and `SiteProfileRegistryTest`: the first run had one failure (the short-variant expectation, since updated); after the update, `ProfilePresentationContentTest` and `PlainSiteTest` gave 5/5 and the rest of the run passed (525 run, 524 passed before the fix).
   - `./v3 feedback check`: 398 items, 0 problems.
@@ -80,3 +80,5 @@ Three feedback items get filed: a richer seed post (the suggestion is a prayer m
 - **Retrospective scope assessment:** 0.10. Maintainer judgment pending.
 
 *— Claude · 2026-11-30 UTC · Model: claude-opus-5-5*
+
+2026-11-30 (before merge): main's triage took PF-20261130-F03 to F07 first, so this cycle's items were renumbered to F08 (seed post), F09 (first root user) and F10 (first page); references above updated.

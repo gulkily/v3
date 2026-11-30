@@ -1,4 +1,4 @@
-ID: PF-20261130-F04
+ID: PF-20261130-F09
 Title: Local start page bootstraps the first root user
 Kind: feature
 Workflow: untriaged
@@ -14,4 +14,4 @@ Done when:
 On a fresh local install, the first person can make their browser key a root key from the local page in a click or two, without importing content first.
 
 Notes:
-2026-11-30: today a root comes from importing a site's approvals (local_pull_simple, one-click local trust) or from the CLI (./v3 approval seed / approve). Related: PF-20261130-F05 (which page a fresh install opens on).
+2026-11-30: today a root comes from importing a site's approvals (local_pull_simple, one-click local trust) or from the CLI (./v3 approval seed / approve). Related: PF-20261130-F10 (which page a fresh install opens on).
