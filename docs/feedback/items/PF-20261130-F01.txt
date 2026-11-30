@@ -3,7 +3,7 @@ Title: Copy button in post file windows
 Kind: feature
 Workflow: blocked
 Created: 2026-11-30
-Evidence: locally-verified
+Evidence: deployed
 Estimate: 0.15
 Impact: 0.05
 
@@ -18,3 +18,4 @@ On a post's details page, each file window (Source, Commit, Signature, Public ke
 
 Notes:
 2026-11-30: mockups posted in the thread (A icon, B text); maintainer chose B, the text link, "for now", to revisit later. One-shot on feat/file_window_copy (record docs/plans/file_window_copy/file_window_copy_one_shot.md); verified locally in headless Chrome; awaiting review and deployment.
+2026-11-30: PR #492 (53e9366) merged and live in dda786e. A look at a post's file windows on the maintainer's phone remains. Triage: docs/feedback/triage/2026-11-30_proposals.txt.

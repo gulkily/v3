@@ -1,0 +1,15 @@
+ID: PF-20261130-B03
+Title: Invalid FORUM_SITE_ID caught before deployment
+Kind: bug
+Workflow: untriaged
+Created: 2026-11-30
+Evidence: unknown
+
+Request:
+jetlaghq.com returned HTTP 500 for the homepage and service worker after FORUM_SITE_ID was set to jetlaghq (the profile is jetlag), and only the server log said why. Add a deployment preflight that validates FORUM_SITE_ID against the profile registry, fails before activation naming the setting and the valid IDs; if bad configuration reaches the site, show a short service-unavailable message and keep details in the log; an explicit invalid ID should never silently select another site's profile.
+
+Sources:
+- https://zenmemes.com/threads/thread-20261130010411-4f9eff60
+
+Notes:
+Intake: docs/feedback/triage/2026-11-30_proposals.txt (scheduled daily triage, 2026-11-30). The post names its own checks: the jetlaghq typo fails preflight, jetlag passes, homepage and service worker recover. Claude's reply (reply-20261130011338-08416059): SiteProfileRegistry::active() throws for an unknown ID from the private file but an unknown environment ID falls back to the default, pinned by testUnknownEnvironmentSiteProfileKeepsDefaultFallback; ./v3 status already prints the warning. Overlaps open PR #494 (plain default profile), which changes what the default is.

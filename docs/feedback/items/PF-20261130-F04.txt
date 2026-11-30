@@ -1,0 +1,16 @@
+ID: PF-20261130-F04
+Title: Link "PR #N" to the pull request
+Kind: feature
+Workflow: untriaged
+Created: 2026-11-30
+Evidence: unknown
+
+Request:
+Add special handling for "PR #442" formatted text so it links to the PR instead of /tags/442.
+
+Sources:
+- https://zenmemes.com/posts/reply-20261130054431-ff0315ea
+- https://zenmemes.com/threads/thread-20261127042736-3a0a3af3
+
+Notes:
+Intake: docs/feedback/triage/2026-11-30_proposals.txt (scheduled daily triage, 2026-11-30). Claude's proposal (reply-20261130061324-f05dbc2e): a pass before the hashtag one in src/ForumRewrite/View/PostHashtags.php and its copy linkEscapedHashtags in public/assets/offline_reader.js, linking to <repo>/pull/N from FORUM_SOURCE_REPOSITORY_URL; only "PR" directly before the number; instances without the setting keep /tags/N. Not decided.

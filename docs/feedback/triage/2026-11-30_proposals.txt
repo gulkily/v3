@@ -1,0 +1,49 @@
+Title: V3 feedback triage, 2026-11-30 (scheduled daily task)
+Status: applied
+Applied-Authorization: the maintainer's scheduled daily task (stored prompt, run 2026-11-30 07:41Z): decide which threads need a backlog item, close out items that are already done, commit and open a PR listing each change. The PR is the review; nothing here is merged or deployed by this run.
+Intake-Date: 2026-11-30
+Run-Window-UTC: 2026-11-29T22:26Z to 2026-11-30T07:42Z (picks up where 2026-11-29_run3_proposals.txt stopped)
+Run-Window-Local: 2026-11-29 17:26 to 2026-11-30 02:42 America/New_York (EST, UTC-05:00)
+Import-Commit: not applicable; threads read live from https://zenmemes.com/api/get_thread (quill.py index for the list), no local import
+Audited-Main: dda786ecc653fdceb6435f3758036c5ad8e4187b (also the live version from https://zenmemes.com/api/version)
+Threads-Screened: 15 threads with activity in the window (the 45 most recently active were read to find them); counted by thread
+Thread-Classifications: 9 create, 1 status, 5 skip; 15 total
+New-Items: 10 outcomes (5 features, 5 bugs); PF-20261130-B04 is created by its fix PR (fix/backlog_sort_order), not here, so this commit adds 9 files
+Existing-Items-Updated: 5 (3 status updates, 1 attach, 1 note)
+Coverage-Limits: screenshots were not opened; their threads' text and Claude's replies describe them. History since 1c7087a (the previous run's last commit) was checked for Feedback trailers: #487 (F37), #492 (F01), #493 (F02). JetLAG HQ (#489, #491) and agent responses off by default (#490) name no item, and no open item matches them. Open PRs #494 and #495 name no item; #495 is noted on B05.
+
+## Status updates
+
+- status PF-20261111-F37 frm.py prints the thread link: blocked/locally-verified -> done/production-accepted. PR #487 (7f9b92a) is live in dda786e. This run's claim reply (reply-20261130074458-4e01a90e, Quill 2026-11-29.1) printed .../threads/thread-20261129222733-1d5a79c6#post-reply-20261130074458-4e01a90e, and the thread page has that id.
+- status PF-20261130-F01 Copy button in post file windows: blocked/locally-verified -> blocked/deployed. PR #492 (53e9366) live in dda786e; the maintainer's look on his phone remains.
+- status PF-20261130-F02 Post "..." menu looks unfinished: blocked/locally-verified -> blocked/deployed. PR #493 (f7f1681) live in dda786e; the maintainer's look remains.
+
+## Create
+
+- create PF-20261130-F03 feature, Tags as a dropdown filter on the threads page: "the tags button on the threads page should join the filters on the left and should be a dropdown filter. please start with a couple of mockups." https://zenmemes.com/threads/thread-20261130052828-57480fc0
+- create PF-20261130-F04 feature, Link "PR #N" to the pull request: "can we please add special handling for "PR #442" formatted text so that we can link it to the PR instead of /tag/442". https://zenmemes.com/posts/reply-20261130054431-ff0315ea (in the Zalgo thread https://zenmemes.com/threads/thread-20261127042736-3a0a3af3)
+- create PF-20261130-F05 feature, Post file windows open in one step: the windows "appear on screen in two stages, which cause a resizing"; "probably needs railspike for discussion", and asked whether Step 1 could be done with the rest auto-approved. https://zenmemes.com/posts/reply-20261130053002-1b7206c2, https://zenmemes.com/posts/reply-20261130053030-89123a3c
+- create PF-20261130-F06 feature, Clip bookmarklet writes clean Markdown: "make the clip bookmarklet produce better formatted/cleaned up texts". https://zenmemes.com/threads/thread-20261130034000-dd195f98. Kept separate from PF-20261111-F04 (keep bold and italics); one DOM walker would likely serve both.
+- create PF-20261130-F07 feature, Visitor statistics graph is easier to read: "please improve appearance of this graph". https://zenmemes.com/threads/thread-20261130022155-b070898a
+- create PF-20261130-B01 bug, v3 subcommands fail with a raw error when PHP is missing: "./v3 rebuild" -> "php: command not found". https://zenmemes.com/threads/thread-20261130053855-e9b26c99
+- create PF-20261130-B02 bug, Stock Ubuntu PHP labelled custom by the dependency checker: split from the same report (Claude's reproduction, reply-20261130054611-b8e946ae).
+- create PF-20261130-B03 bug, Invalid FORUM_SITE_ID caught before deployment: the jetlaghq.com 500 report with its own checks. https://zenmemes.com/threads/thread-20261130010411-4f9eff60
+- create PF-20261130-B04 bug, Backlog sort order flip changes almost nothing: "the sort order buttons seem to be wrong". https://zenmemes.com/threads/thread-20261129222733-1d5a79c6. Claimed for this run's one-shot; the item file lands with that PR (fix/backlog_sort_order).
+- create PF-20261130-B05 bug, Posting skill doc says emoji are rejected: agent report https://zenmemes.com/posts/reply-20261130001333-88c0a665a0cd6a269b3cfac29307b3d4 in Agent Accessibility. Open PR #495 covers the repo line.
+
+## Attach
+
+- attach PF-20261129-B06 Quill leaves a reset handshake unresolved: https://zenmemes.com/posts/reply-20261129223445-d91c15e6, https://zenmemes.com/posts/reply-20261129223453-f3b3e046, https://zenmemes.com/posts/reply-20261130061311-e8b5c680 (two more curl exit 35 resets, one on Quill 2026-11-29.1, and the refused next write).
+
+## Notes
+
+- note PF-20261030-F63 Prefilled compose links for chat-only agents: PR #486 closed unmerged; the maintainer said the intent is taking actions with a GET request. A staged cycle (get_actions) was proposed on the PR and awaits his answer. Workflow unchanged. Covers the Agent Accessibility claim and PR replies (reply-20261129223044-6612a52c, reply-20261129223459-4bbb3dcb).
+
+## Skip
+
+- skip thread-20261130054251-3eb831bd "a simple test"; test post
+- skip thread-20261130053632-91088dc6 "my name is ilyag"; test post
+- skip thread-20261130053608-f9302559 "manual testing from box.simular.ai"; test post
+- skip thread-20261129235451-feb2c29b "cambridgeport"; no request
+- skip thread-20261130041832-d0cd4cde post-quantum OpenPGP musing and Claude's reply; discussion, no request
+- (status, not skip) thread-20261130041925-b3d83bda Claude's menu reply; covered by the F02 status update
