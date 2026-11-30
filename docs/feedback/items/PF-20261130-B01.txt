@@ -1,0 +1,16 @@
+ID: PF-20261130-B01
+Title: v3 subcommands fail with a raw error when PHP is missing
+Kind: bug
+Workflow: untriaged
+Created: 2026-11-30
+Evidence: unknown
+
+Request:
+"./v3 rebuild" prints "./v3: line 267: php: command not found" on a machine without PHP; "a pretty horrible experience all-around".
+
+Sources:
+- https://zenmemes.com/threads/thread-20261130053855-e9b26c99
+- https://zenmemes.com/posts/reply-20261130054117-2ac49b2d
+
+Notes:
+Intake: docs/feedback/triage/2026-11-30_proposals.txt (scheduled daily triage, 2026-11-30). Claude's study (reply-20261130054611-b8e946ae, reproduced on Ubuntu 24.04 at aa95b4cf0): only ./v3 start has the PHP guard (scripts/local_server_dependencies.sh); the launcher's other bare php calls exit 127 with no hint. Proposed one-shot: a require_php function in the launcher before PHP-backed subcommands, reusing start's message, extending tests/missing_php_startup_test.sh.
