@@ -24,22 +24,52 @@ final class BoardViewOptions
         return in_array($sort, ['newest', 'oldest', 'top', 'leetness'], true) ? $sort : 'newest';
     }
 
+    public static function normalizeTag(mixed $tag): string
+    {
+        return is_string($tag) && preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)*$/iD', $tag) === 1
+            ? strtolower($tag) : '';
+    }
+
+    public static function threadsHref(string $view, string $sort, string $tag = ''): string
+    {
+        $query = ['view' => $view, 'sort' => $sort];
+        if ($tag !== '') {
+            $query['tag'] = $tag;
+        }
+        return '/threads/?' . http_build_query($query, '', '&', PHP_QUERY_RFC3986);
+    }
+
+    /** @param list<string> $commonTags */
+    public static function tagOptions(string $view, string $sort, string $tag, array $commonTags): array
+    {
+        if ($tag !== '' && !in_array($tag, $commonTags, true)) {
+            array_unshift($commonTags, $tag);
+        }
+        $options = array_map(static fn (string $key): array => [
+            'label' => $key === '' ? 'Any tag' : '#' . $key,
+            'href' => self::threadsHref($view, $sort, $key),
+            'is_active' => $key === $tag,
+        ], ['', ...$commonTags]);
+        $options[] = ['label' => 'Browse all tags', 'href' => '/tags/', 'is_active' => false];
+        return $options;
+    }
+
     /**
      * @return array<int, array{label:string,href:string,is_active:bool,key:string}>
      */
-    public static function viewOptions(string $activeView, string $activeSort): array
+    public static function viewOptions(string $activeView, string $activeSort, string $tag = ''): array
     {
         return [
             [
                 'key' => 'all',
                 'label' => 'All',
-                'href' => '/threads/?view=all&sort=' . rawurlencode($activeSort),
+                'href' => self::threadsHref('all', $activeSort, $tag),
                 'is_active' => $activeView === 'all',
             ],
             [
                 'key' => 'liked',
                 'label' => 'Liked',
-                'href' => '/threads/?view=liked&sort=' . rawurlencode($activeSort),
+                'href' => self::threadsHref('liked', $activeSort, $tag),
                 'is_active' => $activeView === 'liked',
             ],
         ];
@@ -48,25 +78,25 @@ final class BoardViewOptions
     /**
      * @return array<int, array{label:string,href:string,is_active:bool,key:string}>
      */
-    public static function sortOptions(string $activeView, string $activeSort): array
+    public static function sortOptions(string $activeView, string $activeSort, string $tag = ''): array
     {
         return [
             [
                 'key' => 'newest',
                 'label' => 'Newest',
-                'href' => '/threads/?view=' . rawurlencode($activeView) . '&sort=newest',
+                'href' => self::threadsHref($activeView, 'newest', $tag),
                 'is_active' => $activeSort === 'newest',
             ],
             [
                 'key' => 'oldest',
                 'label' => 'Oldest',
-                'href' => '/threads/?view=' . rawurlencode($activeView) . '&sort=oldest',
+                'href' => self::threadsHref($activeView, 'oldest', $tag),
                 'is_active' => $activeSort === 'oldest',
             ],
             [
                 'key' => 'top',
                 'label' => 'Top',
-                'href' => '/threads/?view=' . rawurlencode($activeView) . '&sort=top',
+                'href' => self::threadsHref($activeView, 'top', $tag),
                 'is_active' => $activeSort === 'top',
             ],
         ];

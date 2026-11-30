@@ -830,10 +830,12 @@ final class Application
                 return;
             }
 
+            $tag = in_array($path, ['/threads', '/threads/'], true) ? BoardViewOptions::normalizeTag($query['tag'] ?? null) : '';
             $location = $this->qdbExperience()->isEnabled() ? null : $this->boardPageController()->listWithLocation(
                 (string) ($query['view'] ?? ''),
                 (string) ($query['sort'] ?? 'newest'),
                 $query['with'] ?? null,
+                $tag,
             );
             if ($location !== null) {
                 $this->sendRedirect($location, 'Opening that thread on the board.', 303, activeSection: 'board');
@@ -844,6 +846,7 @@ final class Application
                     (string) ($query['view'] ?? ''),
                     (string) ($query['sort'] ?? 'newest'),
                     listPage: $query['page'] ?? null,
+                    tag: $tag,
                     // The Zen memes open the home page only: not /threads/, and not a chosen view or sort.
                     zenHome: ($path === '/' || $path === '') && !isset($query['view']) && !isset($query['sort']),
                 ),

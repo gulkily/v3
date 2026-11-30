@@ -49,6 +49,7 @@ Where items came from and what is not yet folded in: [history](HISTORY.md).
 | [PF-20261129-F07](items/PF-20261129-F07.txt) | Visitor statistics: bars for authenticated users | blocked | deployed | 0.05 | 0.05 | 1 |
 | [PF-20261130-F01](items/PF-20261130-F01.txt) | Copy button in post file windows | blocked | deployed | 0.15 | 0.05 | 1 |
 | [PF-20261130-F02](items/PF-20261130-F02.txt) | Post "…" menu looks unfinished | blocked | deployed | 0.3 | 0.15 | 1 |
+| [PF-20261130-F03](items/PF-20261130-F03.txt) | Tags as a dropdown filter on the threads page | blocked | locally-verified | — | — | 1 |
 | [PF-20261124-F01](items/PF-20261124-F01.txt) | Quill confirms a key's private access | planned | unknown | 0.20 | 0.15 | 0 |
 | [PF-20261021-F03](items/PF-20261021-F03.txt) | Text-entry macros | untriaged | unknown | 0.5 | 0.1 | 1 |
 | [PF-20261021-F08](items/PF-20261021-F08.txt) | View query coverage | untriaged | unknown | 0.6 | 0.1 | 1 |
@@ -238,7 +239,6 @@ Where items came from and what is not yet folded in: [history](HISTORY.md).
 | [PF-20261129-F17](items/PF-20261129-F17.txt) | Theme switch applies across tabs | untriaged | unknown | 0.05 | 0.05 | 1 |
 | [PF-20261129-F18](items/PF-20261129-F18.txt) | Show unavailable menu options disabled | untriaged | unknown | 0.1 | 0.1 | 1 |
 | [PF-20261129-F19](items/PF-20261129-F19.txt) | Make the composer look better | untriaged | unknown | 0.2 | 0.3 | 1 |
-| [PF-20261130-F03](items/PF-20261130-F03.txt) | Tags as a dropdown filter on the threads page | untriaged | unknown | — | — | 1 |
 | [PF-20261130-F04](items/PF-20261130-F04.txt) | Link "PR #N" to the pull request | untriaged | unknown | — | — | 2 |
 | [PF-20261130-F05](items/PF-20261130-F05.txt) | Post file windows open in one step | untriaged | unknown | — | — | 2 |
 | [PF-20261130-F06](items/PF-20261130-F06.txt) | Clip bookmarklet writes clean Markdown | untriaged | unknown | — | — | 1 |
