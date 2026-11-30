@@ -189,7 +189,7 @@ final class SiteProfileRegistryTest
 
     public function testInstalledAppOpensTheHomePageUnderTheSiteName(): void
     {
-        $expectedNames = ['zenmemes' => 'ZenMemes', 'chouse' => 'Chouse', 'qdb' => 'QDB', 'mitrapclub' => 'MIT Rap Club'];
+        $expectedNames = ['zenmemes' => 'ZenMemes', 'chouse' => 'Chouse', 'qdb' => 'QDB', 'mitrapclub' => 'MIT Rap Club', 'jetlag' => 'JetLAG HQ'];
         foreach (SiteProfileRegistry::all() as $profileId => $profile) {
             $manifest = json_decode(\ForumRewrite\Host\BrowserRuntimeAssetRenderer::manifest($profile), true, 512, JSON_THROW_ON_ERROR);
 

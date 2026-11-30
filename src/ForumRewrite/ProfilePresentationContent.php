@@ -154,6 +154,23 @@ final class ProfilePresentationContent
                 ['label' => 'Facebook', 'url' => 'https://www.facebook.com/photo/?fbid=1560725412089676&set=a.290414092454154'],
             ],
         ],
+        'jetlag' => [
+            'docsIntro' => '%s keeps its public state in Git and builds the site\'s pages from it. These docs are rendered from the same repository.',
+            'architectureTitle' => '%s public architecture',
+            'busyTitle' => 'Hold Tight',
+            'busyHeading' => 'Hold Tight',
+            'busyMessage' => 'Still adjusting to the time zone. This page will reload on its own.',
+            // The `short` About copy: trusted inline HTML, rendered raw.
+            'shortAboutParagraphs' => [
+                'JetLAG HQ is the online home of the <a href="https://jetlagfestival.com/">JetLAG Festival</a> community, an annual open-air music and arts festival at Camp Little Notch in Fort Ann, NY.',
+                '<strong>Contact:</strong> <a href="mailto:info@jetlagfestival.com">info@jetlagfestival.com</a>',
+            ],
+            'socialLinks' => [
+                ['label' => 'Festival site', 'url' => 'https://jetlagfestival.com/'],
+                ['label' => 'Instagram', 'url' => 'https://www.instagram.com/jetlagmusicfestival/'],
+                ['label' => 'Facebook', 'url' => 'https://www.facebook.com/JetLAGFestival/'],
+            ],
+        ],
     ];
 
     /**
