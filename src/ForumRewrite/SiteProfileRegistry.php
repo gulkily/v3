@@ -90,6 +90,22 @@ final class SiteProfileRegistry
                 'calendarTimeZone' => 'America/New_York',
                 'presentationSlots' => ['navigation' => 'forum', 'boardCard' => 'thread', 'compose' => 'thread', 'about' => 'short', 'editorial' => 'mitrapclub', 'brandedStylesheet' => 'underground', 'toolsNav' => 'hidden', 'favicon' => 'mitrapclub'],
             ],
+            'jetlag' => [
+                'name' => 'jetlag',
+                'displayName' => 'JetLAG HQ',
+                'appName' => 'JetLAG HQ',
+                'defaultTheme' => 'jetlag',
+                'permittedThemes' => ['auto', 'light', 'dark', 'console', 'lcd', 'chicago', 'vapor', 'forge', 'sticker', 'bubblegum', 'arena', 'thermal', 'whitehot', 'word97', 'midnight', 'zalgo', 'vaporgeist', 'jetlag', 'jetlagnight'],
+                // Auto/System follows the device into the festival's day and night looks.
+                'autoThemes' => ['light' => 'jetlag', 'dark' => 'jetlagnight'],
+                'browserNamespace' => 'jetlag',
+                'editorialContentKey' => 'jetlag',
+                'enabledExperienceKeys' => ['forum'],
+                'composerPrompt' => 'Start a thread...',
+                // The festival is in Fort Ann, NY: calendar days are Eastern days.
+                'calendarTimeZone' => 'America/New_York',
+                'presentationSlots' => ['navigation' => 'forum', 'boardCard' => 'thread', 'compose' => 'thread', 'about' => 'short', 'editorial' => 'jetlag', 'brandedStylesheet' => 'jetlag', 'favicon' => 'jetlag'],
+            ],
         ];
 
         self::validate($profiles);

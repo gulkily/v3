@@ -45,6 +45,8 @@ final class ThemeRegistry
         'underground' => 'undergrounddark',
         'undergrounddark' => 'underground',
         'mitrapclub' => 'underground',
+        'jetlag' => 'jetlagnight',
+        'jetlagnight' => 'jetlag',
     ];
 
     /**
@@ -88,6 +90,8 @@ final class ThemeRegistry
             ['name' => 'underground', 'label' => 'Underground', 'mode' => 'light'],
             ['name' => 'undergrounddark', 'label' => 'Underground Dark', 'mode' => 'dark', 'stylesheet' => 'underground'],
             ['name' => 'ochre', 'label' => 'Ochre', 'mode' => 'light', 'script' => true],
+            ['name' => 'jetlag', 'label' => 'JetLAG', 'mode' => 'light'],
+            ['name' => 'jetlagnight', 'label' => 'JetLAG Night', 'mode' => 'dark', 'stylesheet' => 'jetlag'],
         ];
     }
 

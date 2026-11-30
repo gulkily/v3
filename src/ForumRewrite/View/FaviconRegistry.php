@@ -14,6 +14,7 @@ final class FaviconRegistry
         'chouse' => '/assets/favicon-chouse.ico',
         'qdb' => '/assets/favicon-qdb.ico',
         'mitrapclub' => '/assets/favicon-mitrapclub.ico',
+        'jetlag' => '/assets/favicon-jetlag.ico',
     ];
 
     /**

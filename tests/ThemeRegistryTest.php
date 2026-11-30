@@ -309,6 +309,7 @@ final class ThemeRegistryTest
             ['word97', 'midnight'],
             ['gloss', 'glossdark'],
             ['underground', 'undergrounddark'],
+            ['jetlag', 'jetlagnight'],
         ], self::layoutNames($layout));
         assertSame([
             ['chicago', 'vapor'],

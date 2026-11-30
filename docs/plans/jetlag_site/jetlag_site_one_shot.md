@@ -10,7 +10,7 @@ Extended estimates: disabled
 
 **Cycle estimate: 0.35 (intake)**
 
-Status: planned; next permitted action: implementation on `feat/jetlag-site`.
+Status: implemented and verified locally; PR pending; next permitted action: maintainer review.
 
 ## Original request
 
@@ -56,14 +56,39 @@ Concepts touched: [page theme](../../concepts/page_theme.md), used unchanged.
 
 Starting revisions and branch: `origin/main` `62c882c7e`; branch `feat/jetlag-site`.
 
-Planning commit: pending.
+Planning commit: `e7e40fb86` (record, debug log and index only).
 
 ## Dated execution history
 
-- 2026-11-29: record written.
+- 2026-11-29: record written; planning commit `e7e40fb86`.
+- 2026-11-29: profile `jetlag` added (JetLAG HQ; `about: short`, `editorial: jetlag`, `brandedStylesheet: jetlag`, `favicon: jetlag`; Auto/System maps to JetLAG and JetLAG Night). Slot choices extended in `PresentationSlotRegistry`; favicon path in `FaviconRegistry`; editorial entry (busy copy, short About, festival site, Instagram, Facebook) in `ProfilePresentationContent`.
+- 2026-11-29: `theme-jetlag.css` written: hand-lettered name with a faceted gem, patchwork wristband strip under the header, ink-outlined cards with hard offset shadows and a rotating patchwork tab on thread and post cards, typewriter-caps nav and buttons, marigold active patches and submits, coral focus ring, ↷ ↶ around card subheadings, faceted ground mosaics in the bottom margin corners (1180px and up). All art is generated SVG in data URIs (script outside the repo); no festival artwork or fonts are shipped.
+- 2026-11-29: `favicon-jetlag.ico` drawn (original faceted gem in the festival palette, 16/32/48).
+- 2026-11-29, discovery: the theme storage key for a profile is `forum-<namespace>-theme` (`forum-jetlag-theme`), not `zenmemes-theme` as the theme guide says.
+- 2026-11-29, correction: first render missed the card tabs (board cards are `.thread-card`, not `.post-card`); widened the selector. Reaction buttons (Like, Flag) looked cramped inside the 2px outline; added padding on `.thread-reaction-button`. Rounded the right-hand mosaic's silhouette.
+- 2026-11-29: three tests that list every profile or theme pair updated (`ThemeRegistryTest` menu pairs, `SiteProfileRegistryTest` app names, `ProfilePresentationContentTest` short About).
+
+## Verification
+
+- `./v3 test --smoke ThemeRegistryTest SiteProfileRegistryTest PresentationSlotRegistryTest ProfilePresentationContentTest ThemeCatalogPageTest PreferencesPageTest NavIconSetsTest LocalAppSmokeTest`: 526 run, 526 passed. Full suite not run.
+- Local server `FORUM_SITE_ID=jetlag ./v3 start`, Chrome via playwright-core: `/threads/`, a thread page and `/about/` at 1280px, board and thread at 390px, in both JetLAG and JetLAG Night. `data-default-theme="jetlag"`, favicon link `/assets/favicon-jetlag.ico`, allow-list includes `jetlag` and `jetlagnight`.
+- Contrast (WCAG): light ink on card 12.68, link 7.56, link hover 6.20, meta 6.43, ink on marigold 6.78; Night ink on card 14.36, link 8.98, hover 8.17, meta 7.92, dark text on marigold 9.91; coral focus ring on paper 3.07 (UI 3:1).
+- Limitation: this box has none of the hand-lettered faces, so screenshots show the system sans fallback. Macs and iPhones get Chalkboard SE, Windows gets Segoe Print; Android and Linux fall back to the system face.
+- Recovery: remove the `jetlag` profile entry; the stylesheet, favicon and registry lines are additive.
+
+## Final review
+
+Diff checked: only the allowed paths changed; no forked stylesheet or template; existing profiles, themes and the zenmemes allow-list unchanged. No nav icon change needed (no new destination).
+
+## Outcome
+
+Delivered: site ID `jetlag` (JetLAG HQ) with the JetLAG theme by default and JetLAG Night as its menu partner and dark Auto choice; short About with festival links; own favicon. To run it: `FORUM_SITE_ID=jetlag` on the jetlaghq.com instance, then `php scripts/build_static_artifacts.php`. Not done (outside this cycle): hosting jetlaghq.com, home-screen app icons, a self-hosted display face, JetLAG-specific site copy beyond the short About.
+
+Commit/merge/publication status: completion commit pending at writing; PR to follow; not merged or deployed.
 
 ## Study history
 
 - 2026-11-29 UTC, intake: **0.35**. Claude, single exposed rater.
+- 2026-11-29 UTC, closeout: scope unchanged; assessment **0.35**. Maintainer judgment pending; measured time unknown.
 
 Attribution: Claude · 2026-11-29 UTC · Model: claude-opus-5-5
