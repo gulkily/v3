@@ -798,3 +798,4 @@ and repair its navigation and affected references. See the
 - [Agent responses default off](agent_responses_default_off/agent_responses_default_off_one_shot.md) — one-shot: legacy agent replies, automatic replies and reader agent-response requests start off on new instances; existing pinned configs keep their values.
 - [File window copy](file_window_copy/file_window_copy_one_shot.md) — one-shot: post file windows get a Copy link next to Raw that copies the text (text link for now; icon to revisit).
 - [Post menu format choice](post_menu_format_choice/post_menu_format_choice_one_shot.md) — one-shot: the post "…" menu becomes a proper menu with a checked Format choice.
+- [Backlog sort order](backlog_sort_order/backlog_sort_order_one_shot.md) — one-shot: clicking the active backlog sort reverses the whole list, effort, impact and salient included.
