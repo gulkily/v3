@@ -59,7 +59,7 @@ None in the inventory.
 - **Pre-existing failures found and fixed (both failed on `dda786e`):**
   - `same_author_collapse.mjs` timed out on its first Tools page, where the resumed sign-in never cleared. It now signs in and reloads, as `fastmod.mjs` does.
   - `FeatureFlagsBehaviorTest::testPresentationOrderCoversEveryFlagOnceInItsAssignedGroup`: the Rendering group listed "first-line titles" between "inline player" and "posters", which needs the inline player. The fix moves it ahead of the inline player.
-- **Backlog:** PF-20261130-F06, "Improve same-author post collapsing", untriaged. What to improve wasn't specified, so the item records that the next step is to ask.
+- **Backlog:** PF-20261130-F11, "Improve same-author post collapsing", untriaged. What to improve wasn't specified, so the item records that the next step is to ask.
 - **Verification:**
   - Smoke set plus `FeatureFlagEvaluatorTest`, `LocalAppSmokeTest`, `WriteApiSmokeTest` and the other tests that mention same-author or bylines (9 files): 799 run, 799 passed.
   - `FeatureFlagsBehaviorTest`, `FeatureFlagChangePageTest` and `FeatureFlagEvaluatorTest`: 32 passed.
@@ -70,3 +70,5 @@ None in the inventory.
 - **Retrospective scope assessment:** 0.25 (the two pre-existing fixes). Maintainer judgment pending.
 
 *— Claude · 2026-11-30 UTC · Model: claude-opus-5-5*
+
+2026-11-30 (before merge): main took PF-20261130-F06 first, so the backlog item is now PF-20261130-F11.
