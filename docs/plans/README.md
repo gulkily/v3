@@ -794,3 +794,4 @@ and repair its navigation and affected references. See the
 - [Quill post anchor](quill_post_anchor/quill_post_anchor_one_shot.md) — one-shot: Quill reply links use `#post-<ID>` so they land on the reply, and client post IDs are back to 8 hex (32 still accepted).
 - [Post menu second tap](post_menu_second_tap/post_menu_second_tap_one_shot.md) — one-shot: on touch screens the post "…" menu (and the card's other summary toggles) opens on the first tap; the permalink tap reveal no longer fires for summaries and labels.
 - [JetLAG HQ site](jetlag_site/jetlag_site_one_shot.md) — one-shot: a `jetlag` site profile (JetLAG HQ, for jetlaghq.com) and the JetLAG / JetLAG Night themes from jetlagfestival.com.
+- [Agent responses default off](agent_responses_default_off/agent_responses_default_off_one_shot.md) — one-shot: legacy agent replies, automatic replies and reader agent-response requests start off on new instances; existing pinned configs keep their values.
