@@ -15,7 +15,7 @@ final class PresentationSlotRegistry
         'editorial' => ['fallback' => 'plain', 'choices' => ['plain', 'zenmemes', 'boston', 'qdb', 'mitrapclub', 'jetlag']],
         'brandedStylesheet' => ['fallback' => 'site', 'choices' => ['site', 'chouse', 'qdb', 'mitrapclub', 'underground', 'jetlag']],
         'toolsNav' => ['fallback' => 'visible', 'choices' => ['visible', 'hidden']],
-        'favicon' => ['fallback' => 'default', 'choices' => ['default', 'chouse', 'qdb', 'mitrapclub', 'jetlag']],
+        'favicon' => ['fallback' => 'default', 'choices' => ['default', 'zenmemes', 'chouse', 'qdb', 'mitrapclub', 'jetlag']],
     ];
 
     /** @return array<string, array{fallback:string, choices:list<string>}> */

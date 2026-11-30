@@ -28,7 +28,11 @@ use ForumRewrite\Push\WebPushCrypto;
  */
 final class PushApiController
 {
-    public const TEST_PAYLOAD = ['title' => 'ZenMemes', 'body' => 'Test notification', 'url' => '/tools/preferences/', 'tag' => 'push-test'];
+    /** @return array{title:string,body:string,url:string,tag:string} The test notification, titled with the installed app's name. */
+    public static function testPayload(): array
+    {
+        return ['title' => \ForumRewrite\Push\PushNotifier::siteTitle(), 'body' => 'Test notification', 'url' => '/tools/preferences/', 'tag' => 'push-test'];
+    }
 
     /**
      * @param Closure(): (array<string, mixed>|null) $viewerProfile
@@ -133,7 +137,7 @@ final class PushApiController
                 return;
             }
             $delivery = new PushDelivery($store, ($this->sender)(), $this->routeServices->viewerSessions()->signedInIdentityForKey(...));
-            $result = $delivery->toDevice($row, self::TEST_PAYLOAD, $this->now());
+            $result = $delivery->toDevice($row, self::testPayload(), $this->now());
             if ($result->reason === 'signed out' && $result->status === 0) {
                 $this->ok(['outcome' => PushSendResult::GONE, 'reason' => 'signed out']);
                 return;

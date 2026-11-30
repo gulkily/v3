@@ -4581,12 +4581,12 @@ PHP;
 
                 assertStringContains('"id": "/offline/?site=' . $runtime['namespace'] . '"', $manifest);
                 assertStringContains('"name": "' . $runtime['manifestName'] . '"', $manifest);
-                // Home-screen icons follow the favicon slot: the default (ZenMemes) art has
-                // its own PNGs; slots without art keep the favicon only.
+                // Home-screen icons follow the favicon slot: ZenMemes' art has its own PNGs;
+                // slots without art, the plain default included, keep the favicon only.
                 $icons = json_decode($manifest, true, 512, JSON_THROW_ON_ERROR)['icons'];
                 $sizes = array_column($icons, 'sizes');
-                $hasAppIcons = \ForumRewrite\PresentationSlotRegistry::resolve($contract['profile'], 'favicon') === 'default';
-                assertTrue($profileId !== 'zenmemes' || $hasAppIcons, 'ZenMemes uses the default favicon slot');
+                $hasAppIcons = \ForumRewrite\PresentationSlotRegistry::resolve($contract['profile'], 'favicon') === 'zenmemes';
+                assertTrue($profileId !== 'zenmemes' || $hasAppIcons, 'ZenMemes uses the zenmemes favicon slot');
                 if ($hasAppIcons) {
                     assertTrue($sizes === ['32x32', '192x192', '512x512', '512x512'], 'ZenMemes manifest icon sizes: ' . implode(' ', $sizes));
                     assertTrue(($icons[3]['purpose'] ?? '') === 'maskable', 'largest icon also maskable');
@@ -5580,8 +5580,8 @@ PHP;
     public function testDefaultRepositoryBootstrapCreatesWritableLocalRepository(): void
     {
         $projectRoot = sys_get_temp_dir() . '/forum-rewrite-project-' . bin2hex(random_bytes(6));
-        mkdir($projectRoot . '/tests/fixtures/parity_minimal_v1', 0777, true);
-        $this->copyDirectory(__DIR__ . '/fixtures/parity_minimal_v1', $projectRoot . '/tests/fixtures/parity_minimal_v1');
+        mkdir($projectRoot . '/resources/local_seed', 0777, true);
+        $this->copyDirectory(dirname(__DIR__) . '/resources/local_seed', $projectRoot . '/resources/local_seed');
 
         $repositoryRoot = LocalRepositoryBootstrap::defaultRepositoryRoot($projectRoot);
 
@@ -5589,13 +5589,16 @@ PHP;
         assertTrue(is_dir($repositoryRoot . '/records'));
         assertTrue(is_dir($repositoryRoot . '/.git'));
         assertTrue(is_file($repositoryRoot . '/records/posts/root-001.txt'));
+        // A new install carries no site's content.
+        $seeded = (string) shell_exec('cat ' . escapeshellarg($repositoryRoot) . '/records/*/*');
+        assertFalse((bool) preg_match('/zen ?memes/i', $seeded));
     }
 
     public function testDefaultRepositoryBootstrapRepairsExistingLocalRepositoryWithoutGit(): void
     {
         $projectRoot = sys_get_temp_dir() . '/forum-rewrite-project-' . bin2hex(random_bytes(6));
-        mkdir($projectRoot . '/tests/fixtures/parity_minimal_v1', 0777, true);
-        $this->copyDirectory(__DIR__ . '/fixtures/parity_minimal_v1', $projectRoot . '/tests/fixtures/parity_minimal_v1');
+        mkdir($projectRoot . '/resources/local_seed', 0777, true);
+        $this->copyDirectory(dirname(__DIR__) . '/resources/local_seed', $projectRoot . '/resources/local_seed');
         mkdir($projectRoot . '/state/local_repository', 0777, true);
         $this->copyDirectory(__DIR__ . '/fixtures/parity_minimal_v1', $projectRoot . '/state/local_repository');
 
@@ -5610,8 +5613,8 @@ PHP;
     public function testDefaultInstanceStateIsIndependentOfSiteProfile(): void
     {
         $projectRoot = sys_get_temp_dir() . '/forum-rewrite-project-' . bin2hex(random_bytes(6));
-        mkdir($projectRoot . '/tests/fixtures/parity_minimal_v1', 0777, true);
-        $this->copyDirectory(__DIR__ . '/fixtures/parity_minimal_v1', $projectRoot . '/tests/fixtures/parity_minimal_v1');
+        mkdir($projectRoot . '/resources/local_seed', 0777, true);
+        $this->copyDirectory(dirname(__DIR__) . '/resources/local_seed', $projectRoot . '/resources/local_seed');
 
         $repositoryRoot = LocalRepositoryBootstrap::defaultRepositoryRoot($projectRoot);
 
@@ -5874,7 +5877,7 @@ PHP;
         $repositoryRoot = $projectRoot . '/state/local_repository';
         mkdir($projectRoot . '/tests/fixtures/parity_minimal_v1', 0777, true);
         $this->copyDirectory(__DIR__ . '/fixtures/parity_minimal_v1', $projectRoot . '/tests/fixtures/parity_minimal_v1');
-        LocalRepositoryBootstrap::initializeLocalRepository($projectRoot, $repositoryRoot);
+        LocalRepositoryBootstrap::initializeLocalRepository($projectRoot, $repositoryRoot, $projectRoot . '/tests/fixtures/parity_minimal_v1');
 
         return [
             $repositoryRoot,
@@ -5892,7 +5895,7 @@ PHP;
         $artifactRoot = $projectRoot . '/public';
         mkdir($projectRoot . '/tests/fixtures/parity_minimal_v1', 0777, true);
         $this->copyDirectory(__DIR__ . '/fixtures/parity_minimal_v1', $projectRoot . '/tests/fixtures/parity_minimal_v1');
-        LocalRepositoryBootstrap::initializeLocalRepository($projectRoot, $repositoryRoot);
+        LocalRepositoryBootstrap::initializeLocalRepository($projectRoot, $repositoryRoot, $projectRoot . '/tests/fixtures/parity_minimal_v1');
         mkdir($artifactRoot, 0777, true);
 
         return [

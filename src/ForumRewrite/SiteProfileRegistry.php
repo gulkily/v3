@@ -58,7 +58,7 @@ final class SiteProfileRegistry
                 'backlogClaimsThread' => null,
                 // Threads an approved member tagged with every one of these open the board as Zen memes.
                 'zenStripTags' => ['zen', 'meme'],
-                'presentationSlots' => ['navigation' => 'app', 'boardCard' => 'list', 'compose' => 'thread', 'about' => 'default', 'editorial' => 'zenmemes', 'brandedStylesheet' => 'site'],
+                'presentationSlots' => ['navigation' => 'app', 'boardCard' => 'list', 'compose' => 'thread', 'about' => 'default', 'editorial' => 'zenmemes', 'brandedStylesheet' => 'site', 'favicon' => 'zenmemes'],
             ],
             'chouse' => [
                 'name' => 'chouse',

@@ -53,3 +53,31 @@ Baseline: on `aa95b4cf`, the smoke set plus `SiteProfileRegistryTest` and `Prese
   - Retrospective stage-work assessment: **0.35** (the agent-prompt discovery and the pre-existing fix).
 
 *— Claude · 2026-11-30 UTC · Model: claude-opus-5-5*
+
+## Stage 3 - No ZenMemes branding on a plain site
+
+**Original estimate: 0.15**
+**Revised estimate: 0.30** (2026-11-30, before the seed and icon work; new understanding, same scope). A fresh `./v3 start` turned up two more carriers of ZenMemes material, both covered by Step 2 requirement 3: the content every new install is seeded with, and the default favicon and home-screen art (the "Z" mark).
+
+- Changes:
+  - **Seed content.** New installs were seeded from the test fixture `tests/fixtures/parity_minimal_v1`, which pins "The Rules of ZenMemes.com" and names the instance `zenmemes`. They now start from the new `resources/local_seed/` (`LocalRepositoryBootstrap`). It's the same demo thread, reply and operator key, without the rules thread and its pin label, and with instance name `plain`; it has a README. `initializeLocalRepository()` takes an optional seed path, and tests that load the fixture through it now pass the fixture path explicitly. The fixture itself is unchanged. Existing installs already have `state/local_repository`, so they're untouched.
+  - **Icons.** `FaviconRegistry`: the `default` slot is the new unbranded `/assets/favicon-plain.ico` (a list mark, 16/32/48 px), and a new `zenmemes` slot keeps `/favicon.ico`, the app-icon PNGs and the launch images at their current paths, so installed ZenMemes apps keep their icon. The zenmemes profile selects it. Plain has no home-screen art, like the other sites without it.
+  - **Literals.**
+    - Push overflow and test notifications are titled with `PushNotifier::siteTitle()`, the active profile's manifest name; `PushApiController::TEST_PAYLOAD` became `testPayload()`.
+    - Engagify's five jokes read the name from the page's existing `apple-mobile-web-app-title` meta.
+    - The legacy `zenmemes-theme` key migration in `layout.php` is only output for the zenmemes namespace.
+    - Two Platform Docs descriptions and the Zen strip flag description no longer name ZenMemes.
+    - A CSS comment that gets inlined into pages was reworded.
+  - The static `public/manifest.webmanifest` is not served: `FrontController` renders the manifest for every request. It's left alone and recorded here.
+  - New `PlainSiteTest`: a fresh install with no site ID renders 16 pages and the manifest with no "zen ?memes" anywhere, uses the plain favicon with no touch icon, no Zen strip and Light/Dark; busy copy and push titles name the active site (plain, then zenmemes).
+  - Tests updated: `PresentationSlotRegistryTest` (favicons per site, including plain; both default `.ico` files have 16 and 32 px images), `LocalAppSmokeTest` manifest icons (app icons follow the `zenmemes` slot; seed tests copy `resources/local_seed` and check it has no ZenMemes text), `FastNavigationLayoutTest` (launch images are ZenMemes', so it pins zenmemes), `PushApiTest`, `PushNotifierTest` (`SITE_ID = 'zenmemes'`).
+- Verification:
+  - Serial run of the smoke set plus every test file that mentions zenmemes, Gloss, the Zen strip, the busy copy, the site ID, the registry, favicons, app icons, the bootstrap or push (78 files): 1279 run, 1279 passed. The full suite was not run.
+  - Browser: `theme_scripts.cjs` (Engagify start/stop), `local_message_pull.mjs` and `local_message_send.mjs` (use the bootstrap) passed.
+  - A fresh clone with `./v3 start` was used to find the leaks above; the acceptance run on the finished branch is Stage 6.
+- Notes:
+  - Still mentioning zenmemes.com on purpose: the known import source on `/start/` and `/local/` (decided in Step 1), and the source-address example in `LocalDevelopmentRemote`'s error message, which belongs with it.
+  - `/favicon.ico` still ships as ZenMemes' Z for existing installs, but plain pages don't link it. Moving it out of the default checkout belongs to the per-site-folders round (Option B).
+  - Retrospective stage-work assessment: **0.35**.
+
+*— Claude · 2026-11-30 UTC · Model: claude-opus-5-5*

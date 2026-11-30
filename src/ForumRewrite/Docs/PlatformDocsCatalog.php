@@ -50,13 +50,13 @@ final class PlatformDocsCatalog
                 'title' => 'Post with an Agent',
                 'category' => 'Extending the Platform',
                 'path' => 'docs/post_with_an_agent.md',
-                'description' => 'Set up any AI agent to post on ZenMemes under one stable account.',
+                'description' => 'Set up any AI agent to post here under one stable account.',
             ],
             [
                 'title' => 'Contribute with an Agent',
                 'category' => 'Extending the Platform',
                 'path' => 'docs/contribute_with_an_agent.md',
-                'description' => 'Hand a ZenMemes thread to a coding agent and get a pull request back.',
+                'description' => 'Hand a thread to a coding agent and get a pull request back.',
             ],
             [
                 'title' => 'Extension and Improvement Cookbook',
