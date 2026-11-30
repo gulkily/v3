@@ -2152,10 +2152,9 @@ PHP;
         assertFingerprintedAsset($thread, 'post_analysis.js');
         assertStringContains('data-thread-reactions-root', $thread);
         assertStringContains('data-action="apply-thread-tag"', $thread);
-        assertStringContains('class="card post-card thread-root-card meta-deferred"', $thread);
+        // Same-author collapsing is off by default, so the root card keeps its own metadata.
+        assertStringContains('class="card post-card thread-root-card"', $thread);
         assertStringContains('data-thread-id="root-001" data-post-id="root-001"', $thread);
-        // root-001 has a same-author continuation (reply-001) right after it, so the byline moves
-        // to reply-001 (the run's tail) instead of showing on the root card.
         assertSame(1, substr_count($thread, 'by guest on <time datetime="2026-04-10T12:05:00Z">Apr 10, 2026 at 12:05 UTC</time>'));
         assertOrdered($thread, '<h1>Hello world</h1>', 'First line preview.');
         assertOrdered($thread, 'First line preview.', 'id="post-reply-001"');
@@ -2195,9 +2194,8 @@ PHP;
         assertStringNotContains('Score: 0', $thread);
         assertStringNotContains('Set up or choose an identity in <a href="/account/key/">Account</a> to use Like.', $thread);
         assertStringNotContains('disabled="disabled"', $thread);
-        // root-001's own byline (which links to /user/guest) is now deferred to reply-001, the
-        // run's tail; reply-001 has no claimed profile, so it renders a plain, unlinked "guest".
-        assertStringNotContains('/user/guest', $thread);
+        // With collapsing off, root-001 shows its own byline, linked to /user/guest.
+        assertStringContains('/user/guest', $thread);
         assertStringContains('by guest on <time datetime="2026-04-10T12:05:00Z">Apr 10, 2026 at 12:05 UTC</time>', $thread);
         assertStringNotContains('Last activity <time datetime=', $thread);
         assertStringContains('id="post-root-001"', $thread);
@@ -2718,6 +2716,10 @@ PHP;
         );
 
         $databasePath = sys_get_temp_dir() . '/forum-rewrite-continuation-merge-db-' . bin2hex(random_bytes(6)) . '.sqlite3';
+        // Collapsing is off by default; the operator turns it on from the site.
+        $flagPath = $repositoryRoot . '/records/instance/feature-flags.txt';
+        if (!is_dir(dirname($flagPath))) { mkdir(dirname($flagPath), 0777, true); }
+        file_put_contents($flagPath, "Schema: site-feature-flags-v1\n\nFORUM_COLLAPSE_SAME_AUTHOR_POSTS_ENABLED: true\n");
         $application = new Application(dirname(__DIR__), $repositoryRoot, $databasePath);
 
         $thread = $this->render($application, '/threads/cont-merge-root');
@@ -2767,8 +2769,6 @@ PHP;
         );
         assertStringContains('2 replies', $metaMatch[1]);
 
-        $flagPath = $repositoryRoot . '/records/instance/feature-flags.txt';
-        if (!is_dir(dirname($flagPath))) { mkdir(dirname($flagPath), 0777, true); }
         file_put_contents($flagPath, "Schema: site-feature-flags-v1\n\nFORUM_COLLAPSE_SAME_AUTHOR_POSTS_ENABLED: false\n");
         $separate = $this->render(new Application(dirname(__DIR__), $repositoryRoot, $databasePath), '/threads/cont-merge-root');
         assertStringNotContains(' continuation', $separate);
@@ -2779,11 +2779,11 @@ PHP;
             assertStringContains('<p class="meta"', $card[1]);
             assertStringContains('post-card-actions', $card[1]);
         }
+        // Without a site setting the default (off) applies again.
         unlink($flagPath);
         $restored = $this->render(new Application(dirname(__DIR__), $repositoryRoot, $databasePath), '/threads/cont-merge-root');
-        assertStringContains(' continuation', $restored);
-        assertStringContains('2 replies', $restored);
-
+        assertStringNotContains(' continuation', $restored);
+        assertStringContains('4 replies', $restored);
 
         exec('rm -rf ' . escapeshellarg($repositoryRoot));
         @unlink($databasePath);

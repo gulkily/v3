@@ -40,6 +40,11 @@ try {
   const row = () => page.locator('#flag-' + key);
   async function flags() {
     await page.goto(base + '/tools/feature-flags/');
+    // A resumed sign-in keeps the page as served; sign in and reload, as fastmod.mjs does.
+    if (await page.locator('[data-public-auth-resume="true"]').count()) {
+      await page.evaluate(() => window.PrivateSiteAuth.authenticate({ navigate: false }));
+      await page.reload();
+    }
     await page.waitForFunction(() => !document.querySelector('[data-public-auth-resume="true"]'));
     await page.getByRole('searchbox', { name: 'Search flags' }).fill(key);
   }
@@ -53,9 +58,10 @@ try {
     await page.waitForFunction(key => !document.querySelector('#flag-' + key + ' [role="switch"]').disabled, key);
   }
   await flags();
-  assert.equal(await row().getByRole('switch').getAttribute('aria-checked'), 'true');
+  // Off by default.
+  assert.equal(await row().getByRole('switch').getAttribute('aria-checked'), 'false');
   const anonymous = await browser.newContext();
-  const denied = await anonymous.request.post(base + '/api/prepare_feature_flag_change', { form: { key, value: 'false' } });
+  const denied = await anonymous.request.post(base + '/api/prepare_feature_flag_change', { form: { key, value: 'true' } });
   assert.equal(denied.status(), 403);
   const readonly = await anonymous.newPage();
   await readonly.goto(base + '/tools/feature-flags/');
@@ -64,11 +70,11 @@ try {
   await page.route('**/api/finalize_feature_flag_change', route => route.fulfill({status:503,json:{status:'error',error:'Temporary save failure. Try again.'}}));
   await row().getByRole('switch').click();
   await row().locator('[data-role="feature-flag-status"]').filter({hasText:'Temporary save failure'}).waitFor();
-  assert.equal(await row().getByRole('switch').getAttribute('aria-checked'), 'true');
-  await page.unroute('**/api/finalize_feature_flag_change');
-  await save(false);
-  await flags();
   assert.equal(await row().getByRole('switch').getAttribute('aria-checked'), 'false');
+  await page.unroute('**/api/finalize_feature_flag_change');
+  await save(true);
+  await flags();
+  assert.equal(await row().getByRole('switch').getAttribute('aria-checked'), 'true');
   const themes = ['light','dark','console','word97','chicago','midnight','arena','sticker','whitehot'];
   async function applyTheme(theme) {
     await page.evaluate(async theme => {
@@ -115,12 +121,13 @@ try {
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
     }
   }
-  await layouts(false);
-  await flags(); await save(true, true);
-  await flags();
-  assert.equal(await row().getByRole('switch').getAttribute('aria-checked'), 'true');
   await layouts(true);
-  await flags(); await save(false); await flags(); await save(true);
+  // Reset returns to the default, off.
+  await flags(); await save(false, true);
+  await flags();
+  assert.equal(await row().getByRole('switch').getAttribute('aria-checked'), 'false');
+  await layouts(false);
+  await flags(); await save(true); await flags(); await save(false); await flags(); await save(true);
   const stopped = once(server, 'exit'); server.kill(); await stopped;
   server = spawn('php', ['-d', `session.save_path=${root}/sessions`, '-S', `127.0.0.1:${port}`, join(project, 'tests/Support/signed_reaction_browser_router.php')], { env: {...env, [key]: 'false'}, stdio: ['ignore','ignore','ignore'] });
   for (let i=0; i<60; i++) { try { await fetch(base+'/api/version'); break; } catch { await new Promise(resolve=>setTimeout(resolve,100)); } }

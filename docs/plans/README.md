@@ -232,8 +232,9 @@ checklists, and proposals remain at the top level or in the collections below.
 
 ## Feature folders
 
+- [Same-author collapse off by default](collapse_same_author_default_off/collapse_same_author_default_off_one_shot.md): `FORUM_COLLAPSE_SAME_AUTHOR_POSTS_ENABLED` defaults to off (one-shot).
 - [Plain About copy](plain_about_copy/plain_about_copy_one_shot.md): follow-up to plain_default_site; plain's About page drops the ZenMemes copy (one-shot).
-- [Plain default site](plain_default_site/plain_default_site_step1_solution_assessment.md) — a `plain` site profile becomes the default and ZenMemes becomes `FORUM_SITE_ID=zenmemes`; Step 3 approved (Option A; per-site folders saved for a later round).
+- [Plain default site](plain_default_site/plain_default_site_step1_solution_assessment.md) — a `plain` site profile becomes the default and ZenMemes becomes `FORUM_SITE_ID=zenmemes`; merged in PR #494 (Option A; per-site folders saved for a later round).
 - [Visitor statistics authenticated-user bars](visitor_statistics_authenticated_bars/visitor_statistics_authenticated_bars_one_shot.md) — show authenticated users as bars and eligible requests as a line.
 
 - [Visit tree](nav_tree/nav_tree_step3_development_plan.md) — item 1 of the [browsing tree checklist](browsing_tree_checklist.md): record each page change in this browser as a tree (tab and Beside pane cursors, the referrer as fallback) and list it on Tools → History; behind `FORUM_VISIT_HISTORY_ENABLED`; merged in PR #420, deployed and accepted 2026-11-25. Concept: [visit tree](../concepts/visit_tree.md).
