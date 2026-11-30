@@ -96,6 +96,7 @@ final class PrivateConfigCommandTest
             . "    'DEDALUS_MODEL' => 'openai/gpt-5-nano',\n"
             . "    'LLM_EXTRA_HEADERS' => ['HTTP-Referer' => 'https://example.test'],\n"
             . "    'CUSTOM_SETTING' => 'kept',\n"
+            . "    'DEDALUS_AGENT_REPLIES_ENABLED' => true,\n"
             . "];\n");
 
         try {
@@ -114,7 +115,9 @@ final class PrivateConfigCommandTest
             assertSame('https://example.test', $config['LLM_EXTRA_HEADERS']['HTTP-Referer']);
             assertSame('prod-secret-value', $config['DEDALUS_API_KEY']);
             assertSame('kept', $config['CUSTOM_SETTING']);
-            assertSame(true, $config['AGENT_RESPONSE_REQUESTS_ENABLED']);
+            // An instance that pinned agent replies on keeps them; one that never set request responses gets the new default, off.
+            assertSame(true, $config['DEDALUS_AGENT_REPLIES_ENABLED']);
+            assertSame(false, $config['AGENT_RESPONSE_REQUESTS_ENABLED']);
             assertSame(true, $config['LLM_CONVERSATION_RECORDING_ENABLED']);
             assertSame(true, $config['LLM_CONVERSATION_UI_ENABLED']);
             foreach ((new \ForumRewrite\Support\FeatureFlags\FeatureFlagRegistry())->all() as $definition) {

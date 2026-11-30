@@ -155,11 +155,12 @@ final class FeatureFlagEvaluatorTest
             assertSame(false, $staticDetailPages->effectiveValue);
             assertSame('default', $staticDetailPages->source);
             assertSame(true, $staticDetailPages->isDefault());
-            assertSame(true, $agentReplies->effectiveValue);
+            // Agent responses start off on a new instance; an instance turns them on in its private config.
+            assertSame(false, $agentReplies->effectiveValue);
             assertSame('default', $agentReplies->source);
-            assertSame(true, $automaticAgentReplies->effectiveValue);
+            assertSame(false, $automaticAgentReplies->effectiveValue);
             assertSame('default', $automaticAgentReplies->source);
-            assertSame(true, $agentResponseRequests->effectiveValue);
+            assertSame(false, $agentResponseRequests->effectiveValue);
             assertSame('default', $agentResponseRequests->source);
             assertSame(true, $conversationRecording->effectiveValue);
             assertSame('default', $conversationRecording->source);

@@ -10,7 +10,7 @@ Extended estimates: disabled
 
 **Cycle estimate: 0.20 (intake)**
 
-Status: planned; next permitted action: implementation on `feat/agent-responses-default-off`.
+Status: implemented and verified locally; PR pending; next permitted action: maintainer review.
 
 ## Original request
 
@@ -55,14 +55,31 @@ Concepts touched: none.
 
 Starting revisions and branch: `origin/main` `c694f4194`; branch `feat/agent-responses-default-off`.
 
-Planning commit: pending.
+Planning commit: `923fa77f3` (record, debug log and index only).
 
 ## Dated execution history
 
-- 2026-11-29: record written.
+- 2026-11-29: record written; planning commit `923fa77f3`.
+- 2026-11-29: defaults set to false in `FeatureFlagRegistry` (all three) and `PrivateConfigSchema` (replies and requests; automatic was already false there). `docs/examples/secrets.php.example` and the production runbook's Automatic Agent Replies section updated, including how to check whether an instance pins the values.
+- 2026-11-29, discovery: 37 `WriteApiSmokeTest` tests exercise agent replies and relied on the old default (all passed on `origin/main`: 428/428 for the four classes). Rather than set flags in each test, the class turns both on in its constructor and restores the previous values in its destructor (the runner makes one instance per class, so this scopes the setting to the class). Three `finally` blocks that cleared a flag now set it back to `true`, so a later test in the class is not left with the new default.
+- 2026-11-29: `FeatureFlagEvaluatorTest::testDefaultsMatchExistingSiteFlags` now expects off. `PrivateConfigCommandTest::testPrivateConfigRefreshTemplatePreservesValuesAndAddsComments` now checks both sides of the boundary: a file that pins `DEDALUS_AGENT_REPLIES_ENABLED => true` keeps it after refresh-template, and a file without `AGENT_RESPONSE_REQUESTS_ENABLED` gets `false`.
+
+## Verification
+
+- `./v3 test --smoke FeatureFlagEvaluatorTest PrivateConfigCommandTest LocalAppSmokeTest WriteApiSmokeTest`: 732 run, 732 passed.
+- Other classes that touch agent replies: `./v3 test AgentReplyGenerationTest ApplicationServerTimingTest ExchangeDependenciesTest OpenAiCompatibleStructuredChatProviderTest ScriptureTaskLauncherTest SqliteLlmExchangeStoreTest AgentReplyCommandTest AgentReplyTaskTest AgentResponseGeneratorTest AgentResponseTaskTest ScriptureSourceTest ScriptureVerifiedReplyTest TaskQueueWorkerTest`: 81 run, 81 passed.
+- Full suite not run.
+- Not verified: production instances' private config. zenmemes.com keeps agent responses only if its `secrets.php` pins them; check with `./v3 private-config view` before or right after deploying.
+
+## Outcome
+
+Delivered: new instances start with legacy agent replies, automatic replies and reader agent-response requests off; private configs that pin values keep them. Recovery: pin the keys to `true` in `secrets.php`, or revert this change.
+
+Commit/merge/publication status: completion commit pending at writing; PR to follow.
 
 ## Study history
 
 - 2026-11-29 UTC, intake: **0.20**. Claude, single exposed rater.
+- 2026-11-29 UTC, closeout: scope unchanged; test rework larger than expected; assessment **0.25**. Maintainer judgment pending; measured time unknown.
 
 Attribution: Claude · 2026-11-29 UTC · Model: claude-opus-5-5
