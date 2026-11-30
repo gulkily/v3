@@ -61,9 +61,10 @@ final class FeatureFlagEvaluatorTest
     {
         $key = FeatureFlagRegistry::COLLAPSE_SAME_AUTHOR_POSTS_ENABLED;
         $this->withEnvironment([], function () use ($key): void {
-            assertSame(true, (new FeatureFlagEvaluator())->isEnabled($key));
+            // Off by default; an operator can turn it on from the site.
+            assertSame(false, (new FeatureFlagEvaluator())->isEnabled($key));
             assertSame(true, (new FeatureFlagEvaluator())->evaluate($key)->canChangeFromSite());
-            assertSame(false, (new FeatureFlagEvaluator(siteValues: [$key => false]))->isEnabled($key));
+            assertSame(true, (new FeatureFlagEvaluator(siteValues: [$key => true]))->isEnabled($key));
         });
         $this->withEnvironment([$key => 'false'], function () use ($key): void {
             $state = (new FeatureFlagEvaluator(siteValues: [$key => true]))->evaluate($key);

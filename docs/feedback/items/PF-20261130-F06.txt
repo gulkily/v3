@@ -1,0 +1,17 @@
+ID: PF-20261130-F06
+Title: Improve same-author post collapsing
+Kind: feature
+Workflow: untriaged
+Created: 2026-11-30
+
+Request:
+Make FORUM_COLLAPSE_SAME_AUTHOR_POSTS_ENABLED off by default, and add a task to improve this feature.
+
+Sources:
+- Session: Claude session with the maintainer, 2026-11-30, while reviewing PR #494
+
+Done when:
+The maintainer has said what to improve, the improvements are made, and he has decided whether the flag goes back on by default.
+
+Notes:
+2026-11-30: the default became off in collapse_same_author_default_off (docs/plans/collapse_same_author_default_off/collapse_same_author_default_off_one_shot.md); the off-by-default part of the request is done there. Earlier design: docs/plans/same_author_collapse_toggle/ (groups consecutive posts by one author within 15 minutes; the byline moves to the run's last post). Next: ask the maintainer what he wants improved.
