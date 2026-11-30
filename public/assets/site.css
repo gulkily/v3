@@ -1945,8 +1945,10 @@ section.music-page > a.music-listen .meta {
 }
 
 /* Member-only links (Messages, Invite) are in every viewer's HTML; the head
-   script marks a browser remembered as approved before paint. */
-:root:not([data-member="approved"]) [data-member-only] {
+   script marks a browser remembered as approved before paint. Unread needs only
+   a saved key, which the head script marks the same way. */
+:root:not([data-member="approved"]) [data-member-only],
+:root:not([data-viewer-key]) [data-key-only] {
   display: none !important;
 }
 

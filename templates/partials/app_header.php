@@ -36,14 +36,14 @@ $canPost = array_filter($navItems, static fn (array $item): bool => $item['secti
         <nav class="account-menu__links account-menu__more" aria-label="More destinations">
 <?php foreach ($moreItems as $item): ?>
 <?php $class = $item['section'] === $activeSection ? 'nav-link is-active' : 'nav-link'; ?>
-          <a data-more="<?= $e($item['section']) ?>" class="<?= $e($class) ?>" href="<?= $e($item['href']) ?>"<?= !empty($item['member_only']) ? ' data-member-only' : '' ?><?= $item['section'] === 'messages' ? ' data-private-message-unread-mirror' : '' ?><?= $item['section'] === 'inbox' ? ' data-inbox-unread-mirror' : '' ?>><?= $e($item['label']) ?></a>
+          <a data-more="<?= $e($item['section']) ?>" class="<?= $e($class) ?>" href="<?= $e($item['href']) ?>"<?= !empty($item['member_only']) ? ' data-member-only' : '' ?><?= !empty($item['key_only']) ? ' data-key-only' : '' ?><?= $item['section'] === 'messages' ? ' data-private-message-unread-mirror' : '' ?><?= $item['section'] === 'inbox' ? ' data-inbox-unread-mirror' : '' ?>><?= $e($item['label']) ?></a>
 <?php endforeach; ?>
         </nav>
 <?php endif; ?>
         <nav class="account-menu__links" aria-label="Account">
 <?php foreach ($menuItems as $item): ?>
 <?php $class = $item['section'] === $activeSection ? 'nav-link is-active' : 'nav-link'; ?>
-          <a data-tab="<?= $e($item['section']) ?>" class="<?= $e($class) ?>" href="<?= $e($item['href']) ?>"<?= !empty($item['member_only']) ? ' data-member-only' : '' ?><?= !empty($item['invite_action']) ? ' data-invite-navigation' : '' ?><?= $item['section'] === 'messages' ? ' data-private-message-unread-mirror' : '' ?>><?= $e($item['label']) ?></a>
+          <a data-tab="<?= $e($item['section']) ?>" class="<?= $e($class) ?>" href="<?= $e($item['href']) ?>"<?= !empty($item['member_only']) ? ' data-member-only' : '' ?><?= !empty($item['key_only']) ? ' data-key-only' : '' ?><?= !empty($item['invite_action']) ? ' data-invite-navigation' : '' ?><?= $item['section'] === 'messages' ? ' data-private-message-unread-mirror' : '' ?>><?= $e($item['label']) ?></a>
 <?php endforeach; ?>
         </nav>
         <div class="account-menu__controls">

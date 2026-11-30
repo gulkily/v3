@@ -79,7 +79,8 @@ final class AppNavigationPlacementTest
             assertSame(array_search('/unread', $hrefs, true) + 1, array_search('/messages', $hrefs, true), 'Inbox sits just before Messages.');
             assertSame('more', array_column($items, 'phone', 'href')['/messages']);
             assertSame('more', array_column($items, 'phone', 'href')['/unread']);
-            assertSame(true, array_column($items, 'member_only', 'href')['/unread']);
+            assertSame(false, array_column($items, 'member_only', 'href')['/unread'] ?? false, 'Unread is not approved-only.');
+            assertSame(true, array_column($items, 'key_only', 'href')['/unread'], 'Unread shows for a browser with a saved key.');
             assertTrue(in_array('inbox', array_column(array_filter($items, static fn (array $item): bool => $item['placement'] === 'main' && $item['phone'] === 'more'), 'section'), true), 'Inbox can take a phone slot.');
 
             $withoutMessages = $this->renderer([FeatureFlagRegistry::PRIVATE_MESSAGES_ENABLED => false, FeatureFlagRegistry::INBOX_ENABLED => true]);

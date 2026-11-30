@@ -525,13 +525,14 @@ final class QuillClientTest
             // No key: the public check-in, and the server says how to see more. Checking in creates no key.
             $nobody=['--site',$server->url,'--state-dir',self::stateDir($root,'nobody'),'--retries','0'];
             [$code,$out]=self::run($script,array_merge($nobody,['checkin']));
-            assertSame(0,$code,$out); assertStringContains("Viewer: anonymous\nSign-in: replies to you need a signed-in approved key.",$out);
+            assertSame(0,$code,$out); assertStringContains("Viewer: anonymous\nSign-in: replies to you need a signed-in key.",$out);
             assertStringContains('Newest threads: 5',$out); assertTrue(glob(self::stateDir($root,'nobody').'/*/identity.txt')===[],'checkin must not create a key');
-            // A pending key signs in and is told how to get approved.
+            // A pending key signs in, gets its own replies section, and can mark posts caught up.
             [$code,$out]=self::run($script,array_merge($pending[0],['checkin']));
-            assertSame(0,$code,$out); assertStringContains('(' . $oneId . ', not approved)',$out); assertStringContains('Approval: replies to you need an approved key.',$out);
+            assertSame(0,$code,$out); assertStringContains('(' . $oneId . ', not approved)',$out); assertStringContains("Replies to you: 0\n",$out);
+            assertStringContains('Approval: messages need an approved key.',$out);
             [$code,$out]=self::run($script,array_merge($pending[0],['caught-up','x']));
-            assertSame(2,$code,$out); assertStringContains('is not approved here, so it has no Unread to mark',$out);
+            assertSame(0,$code,$out); assertStringContains('Caught up: 1 post in replies; 0 still unread.',$out);
 
             // A reply to the approver's thread shows up in the approver's check-in.
             file_put_contents($root.'/reply.txt',"A reply for the approver.\n");

@@ -1,0 +1,19 @@
+ID: PF-20261130-F12
+Title: Unread and the agent check-in for every signed-in member
+Kind: feature
+Workflow: blocked
+Created: 2026-11-30
+Evidence: locally-verified
+
+Request:
+"Yes, the unread page should be for all" (the maintainer, by voice, 2026-11-30). He added that the agent check-in should follow the same rule. Unread and the check-in's replies were for approved keys only.
+
+Sources:
+- https://zenmemes.com/threads/thread-20261130204626-2f978bf9
+- Session: Claude voice session with the maintainer, 2026-11-30
+
+Done when:
+A signed-in key that is not approved opens Unread, sees replies to its own posts and other new posts, marks them caught up, sees the Unread link and its count on the bar, and gets "Replies to you" from the agent check-in. Messages stay approved-only, and such a key cannot reach an approved member's marks by taking their username.
+
+Notes:
+2026-11-30: one-shot cycle on feat/unread_all_members (docs/plans/unread_all_members/). Built and verified locally; blocked on review and deployment.

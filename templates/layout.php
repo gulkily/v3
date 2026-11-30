@@ -75,6 +75,11 @@
           && localStorage.getItem('forum_pki_approved_fingerprint') === memberFingerprint) {
           document.documentElement.setAttribute('data-member', 'approved');
         }
+        // A saved key, approved or not (Unread's link).
+        if (/^[a-f0-9]{40}$/.test(memberFingerprint)
+          && localStorage.getItem('forum_pki_public_key') && localStorage.getItem('forum_pki_private_key')) {
+          document.documentElement.setAttribute('data-viewer-key', '');
+        }
       } catch (error) {}
       try {
         // First-visit intro (board.php): hidden before paint for any browser with a
@@ -142,8 +147,10 @@
           // Saved while Board and Calendar were fixed: they come first.
           if (navSlotState.v !== 2) navSlots = navSlotDefaults.concat(navSlots);
           var navMember = document.documentElement.getAttribute('data-member') === 'approved';
+          var navKey = document.documentElement.hasAttribute('data-viewer-key');
           navSlots = navSlots.filter(function (section, index, all) {
-            return all.indexOf(section) === index && navSlotSections.indexOf(section) !== -1 && ((section !== 'messages' && section !== 'inbox') || navMember);
+            return all.indexOf(section) === index && navSlotSections.indexOf(section) !== -1
+              && (section === 'messages' ? navMember : section !== 'inbox' || navKey);
           }).slice(0, navSlotCount);
           if (navSlots.length) document.documentElement.setAttribute('data-nav-slots', navSlots.join(' '));
           else document.documentElement.removeAttribute('data-nav-slots');

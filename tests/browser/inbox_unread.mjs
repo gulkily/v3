@@ -10,14 +10,17 @@ const project = resolve(new URL('../..', import.meta.url).pathname);
 const html = execFileSync('php', [`${project}/tests/Support/app_layout_fixture.php`, 'inbox', '1', '1', '1'], { encoding: 'utf8' });
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || '/opt/google/chrome/chrome', headless: true, args: ['--no-sandbox'] });
 for (const [width, height] of [[1100, 260], [390, 760]]) {
-  for (const approved of [true, false]) {
+  // A saved key is enough for Unread; Messages still needs a browser remembered as approved.
+  for (const viewer of ['approved', 'key', 'none']) {
+    const approved = viewer === 'approved';
     const page = await browser.newPage({ viewport: { width, height } });
     let count = 3, calls = 0;
-    if (approved) {
-      await page.addInitScript(() => {
+    if (viewer !== 'none') {
+      await page.addInitScript(approvedKey => {
         const fingerprint = 'a'.repeat(40);
-        for (const [key, value] of [['forum_pki_fingerprint', fingerprint], ['forum_pki_public_key', 'k'], ['forum_pki_private_key', 'k'], ['forum_pki_approved_fingerprint', fingerprint]]) localStorage.setItem(key, value);
-      });
+        for (const [key, value] of [['forum_pki_fingerprint', fingerprint], ['forum_pki_public_key', 'k'], ['forum_pki_private_key', 'k']]) localStorage.setItem(key, value);
+        if (approvedKey) localStorage.setItem('forum_pki_approved_fingerprint', fingerprint);
+      }, approved);
     }
     await page.route('http://app.test/**', async route => {
       const path = new URL(route.request().url()).pathname;
@@ -33,9 +36,20 @@ for (const [width, height] of [[1100, 260], [390, 760]]) {
     const boxes = () => page.evaluate(() => [...document.querySelectorAll('.site-header a, .site-header summary')].map(e => { const r = e.getBoundingClientRect(); return [r.x, r.y, r.width, r.height].join(','); }).join(';'));
     const state = () => page.evaluate(() => [document.querySelector('[data-inbox-unread]').dataset.unreadCount ?? null, document.querySelector('.account-menu__trigger').dataset.unreadCount ?? null, document.getElementById('inbox-unread-status').textContent]);
     await page.goto('http://app.test/unread');
-    if (!approved) {
+    if (viewer === 'key') {
+      await page.waitForFunction(() => document.querySelector('[data-inbox-unread]').dataset.unreadCount === '3');
+      assert.equal(await page.evaluate(() => document.documentElement.hasAttribute('data-viewer-key')), true, `${width}: marked before paint`);
+      if (width > 900) {
+        // On a phone both links sit under More, so only the wide bar shows them directly.
+        assert.equal(await page.locator('[data-inbox-unread]').isVisible(), true, `${width}: a saved key sees Unread`);
+        assert.equal(await page.locator('[data-private-message-unread]').isVisible(), false, `${width}: Messages stays approved-only`);
+      }
+      await page.close();
+      continue;
+    }
+    if (viewer === 'none') {
       await page.waitForTimeout(300);
-      assert.equal(calls, 0, `${width}: a browser not remembered as approved asks for nothing`);
+      assert.equal(calls, 0, `${width}: a browser without a saved key asks for nothing`);
       assert.deepEqual((await state()).slice(0, 2), [null, null]);
       await page.close();
       continue;
