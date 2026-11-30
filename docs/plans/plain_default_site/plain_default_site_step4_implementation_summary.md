@@ -124,3 +124,45 @@ Baseline: on `aa95b4cf`, the smoke set plus `SiteProfileRegistryTest` and `Prese
   - Retrospective stage-work assessment: **0.10**.
 
 *— Claude · 2026-11-30 UTC · Model: claude-opus-5-5*
+
+## Stage 6 - Acceptance and handoff
+
+**Original estimate: 0.10** (unchanged)
+
+- Changes:
+  - `TourSnapshotsTest::testPlainSiteHasNoTour` also drives `FrontController`: `/assets/tour.html` and `/assets/tour/` are not served on plain and are served on zenmemes. This covers the Apache path, which sends `.html` under `assets/` through PHP.
+- Verification:
+  - **Fresh clone, normal entry.** A clone of this branch started with no `FORUM_SITE_ID` (`./v3 start`) gave HTTP 200 for 18 pages, and none of them name ZenMemes:
+    - home, board, a thread, Recent, About, Tools, Operations, Docs, Agents, Agent start, Calendar, Users;
+    - manifest, `llms.txt`, `skill.md`.
+    - The exceptions are `/`, `/local/` and `/start/`. They mention zenmemes.com only as the import source (decided in Step 1). `/assets/tour/` returns 404. `./v3 status` shows `FORUM_SITE_ID: plain (default)`, and `./v3 tour refresh` says "This site has no tour."
+  - **Browser (Chrome, playwright-core).**
+    - The board in Light and Dark has the "plain" wordmark, Auto mapped to Light/Dark, no Zen strip, and only the plain favicon (no touch icon).
+    - Engagify on plain reads "Plain is better in the app" and "the best of Plain"; it was screenshotted and checked.
+  - **ZenMemes unchanged.** Board, thread, About, Tools, Operations, Docs and Agent start were rendered with `FORUM_SITE_ID=zenmemes` from `main` (`aa95b4cf`) and from this branch on the same repository, then diffed after normalizing fingerprints, hashes and times. The only differences are:
+    - the legacy theme-key script, which has the same behavior with a comment;
+    - the CSS comment;
+    - the two Platform Docs descriptions;
+    - the docs count, from this cycle's new docs.
+    - The ZenMemes manifest, favicon, touch icon and 11 launch images are byte-identical (manifest MD5 equal).
+  - `./v3 status` with `FORUM_SITE_ID=zenmemes`: `FORUM_SITE_ID: zenmemes (environment)`.
+  - `TourSnapshotsTest`: 11 run, 11 passed.
+  - **Pending, Ilya's:** zenmemes.com after Deploy now with `FORUM_SITE_ID => 'zenmemes'` in its private file (the home page shows the Zen memes, Gloss and the name zenmemes; `./v3 status` says `private file`).
+- Notes:
+  - Limitation: the local dev router (`public/router.php`) serves every file under `/assets/` directly, so on a plain `./v3 start` `/assets/tour.html` still answers with its redirect, which leads to a 404. Apache goes through the gate.
+  - Retrospective stage-work assessment: **0.10**.
+
+## Final review
+
+- Diff from `aa95b4cf`: 50 files, +387/−131 (before this summary). No duplicated components: the profile fields, the favicon slot, the `SITE_ID` test hook and the `tour()` gate follow existing patterns. `resources/local_seed/` copies part of a test fixture on purpose, so tests and new installs can change independently.
+- Checks:
+  - Passed: the focused serial runs listed per stage (largest: 78 files, 1279 tests), plus browser tests `browser_keychain`, `compose_layout_stability`, `visit_history`, `image_content_browser`, `offline_card_extra_line`, `theme_scripts`, `local_message_pull` and `local_message_send`.
+  - Not run: the full suite and the other browser and Python tests.
+  - Pre-existing: `ProfileThemePresentationTest` failed on `aa95b4cf` and is fixed (Stage 2). Parallel (`--jobs=4`) runs fail with read-model or signing errors on `aa95b4cf` too; not fixed here; see Stage 2 notes.
+  - Pending: zenmemes.com acceptance.
+
+## Cycle retrospective
+
+2026-11-30, Claude, single exposed rater. **Retrospective scope assessment: 1.05**, against the 0.85 Step 3 projection. The delivered scope grew within Step 2 requirement 3: the new-install seed and the default icon art were found only by running a fresh clone. The rest was the agent-prompt discovery and the pre-existing test fix. This is a scope assessment, not measured time. Maintainer comfortable-fit judgment: pending.
+
+*— Claude · 2026-11-30 UTC · Model: claude-opus-5-5*
