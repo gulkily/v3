@@ -1,5 +1,5 @@
 #!/usr/bin/env perl
-our $QUILL_VERSION = '2026-11-22.1';
+our $QUILL_VERSION = '2026-11-29.1';
 
 # quill.pl: portable forum client. Core Perl 5.10+, curl and GPG; no CPAN modules.
 # One of three versions (quill.py, quill.php, quill.pl) with the same commands, output,
@@ -762,7 +762,7 @@ sub PostLink { # $site, \%result ; the thread page, at the post for a reply; ser
 	if (!defined($threadId) || $threadId eq '') {
 		return "$site/posts/$postId";
 	}
-	return "$site/threads/$threadId" . ($threadId eq $postId ? '' : "#$postId");
+	return "$site/threads/$threadId" . ($threadId eq $postId ? '' : "#post-$postId");
 } # PostLink()
 
 sub Submit { # $operation, \%meta, $args ; sends the saved request and records the outcome
@@ -934,7 +934,7 @@ sub SignedPost { # $args, $site, $operation, \%meta, \%key, $author, $public, $o
 	my $now = time();
 	my $timestamp = UtcStamp($now, '%Y-%m-%dT%H:%M:%SZ');
 	my $prefix = UtcStamp($now, '%Y%m%d%H%M%S');
-	my $postId = $args->{'command'} . '-' . $prefix . '-' . RandomHex(16);
+	my $postId = $args->{'command'} . '-' . $prefix . '-' . RandomHex(4);
 	my $postTimestamp = $timestamp;
 	if ($meta->{'Replaces'}) {
 		# Same post ID and Created-At as the staged post; the server records when it arrived.
@@ -945,7 +945,7 @@ sub SignedPost { # $args, $site, $operation, \%meta, \%key, $author, $public, $o
 	}
 	my $thread = $args->{'thread'} || '';
 	my $canonical = Record($postId, $args->{'tags'}, $body, $subject, $thread, $args->{'parent'} || $thread, $postTimestamp, $author);
-	my $bootstrap = Record('bootstrap-' . $prefix . '-' . RandomHex(16), 'identity internal',
+	my $bootstrap = Record('bootstrap-' . $prefix . '-' . RandomHex(4), 'identity internal',
 		"Automatic account bootstrap anchor.\n", 'account bootstrap', '', '', $timestamp, $author);
 	my %payload = ('canonical_record' => $canonical, 'public_key' => decode('UTF-8', $public), 'bootstrap_record' => $bootstrap);
 	for my $name (sort keys %payload) {

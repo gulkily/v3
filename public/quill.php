@@ -3,7 +3,7 @@
 
 declare(strict_types=1);
 
-const QUILL_VERSION = '2026-11-22.1';
+const QUILL_VERSION = '2026-11-29.1';
 
 // quill.php: portable forum client. PHP 8.1+ CLI, curl and GPG; no extensions beyond core
 // (intl is used for Unicode normalization when present). One of three versions (quill.py,
@@ -644,7 +644,7 @@ function postLink(string $site, array $result): string
     if ($threadId === '') {
         return $site . '/posts/' . $postId;
     }
-    return $site . '/threads/' . $threadId . ($threadId === $postId ? '' : '#' . $postId);
+    return $site . '/threads/' . $threadId . ($threadId === $postId ? '' : '#post-' . $postId);
 }
 
 function submit(string $operation, array &$meta, array $args): int
@@ -786,7 +786,7 @@ function signedPost(array $args, string $site, string $operation, array &$meta, 
     $now = time();
     $timestamp = gmdate('Y-m-d\TH:i:s\Z', $now);
     $prefix = gmdate('YmdHis', $now);
-    $postId = $args['command'] . '-' . $prefix . '-' . randomHex(16);
+    $postId = $args['command'] . '-' . $prefix . '-' . randomHex(4);
     $postTimestamp = $timestamp;
     if (!empty($meta['Replaces'])) {
         // Same post ID and Created-At as the staged post; the server records when it arrived.
@@ -798,7 +798,7 @@ function signedPost(array $args, string $site, string $operation, array &$meta, 
     $thread = $args['thread'] ?? '';
     $parent = ($args['parent'] ?? '') !== '' ? $args['parent'] : $thread;
     $canonical = record($postId, $args['tags'], $body, $subject, $thread, $parent, $postTimestamp, $author);
-    $bootstrap = record('bootstrap-' . $prefix . '-' . randomHex(16), 'identity internal',
+    $bootstrap = record('bootstrap-' . $prefix . '-' . randomHex(4), 'identity internal',
         "Automatic account bootstrap anchor.\n", 'account bootstrap', '', '', $timestamp, $author);
     $payload = ['canonical_record' => $canonical, 'public_key' => $public, 'bootstrap_record' => $bootstrap];
     foreach ($payload as $name => $value) writeBytes("$operation/$name.txt", $value);
