@@ -413,7 +413,7 @@ final class BacklogPageController
     }
 
     /**
-     * A sort link switches to that sort, newest first. The active sort's link flips its order.
+     * A sort link switches to that sort in its first direction (order=newest). The active sort's link reverses it.
      *
      * @param array<string, mixed> $words
      * @return list<array{key: string, label: string, href: string, is_active: bool, order: string}>

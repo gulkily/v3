@@ -1,0 +1,20 @@
+ID: PF-20261130-B04
+Title: Backlog sort order flip changes almost nothing
+Kind: bug
+Workflow: blocked
+Created: 2026-11-30
+Evidence: locally-verified
+Estimate: 0.1
+
+Request:
+On the backlog page, clicking Effort gives ?sort=effort; clicking it again to re-sort gives ?sort=effort&order=oldest, which seems wrong.
+
+Sources:
+- https://zenmemes.com/threads/thread-20261129222733-1d5a79c6
+
+Done when:
+On Tools → Backlog, clicking the active Effort, Impact or Salient sort reverses the list (effort highest first, impact and salient lowest first), items with no value stay last, and the link's screen-reader label says which end comes first.
+
+Notes:
+Intake: docs/feedback/triage/2026-11-30_proposals.txt (scheduled daily triage, 2026-11-30). Claude's reply (reply-20261129231201-917a03c5aac01b1b876832a0b98ec54a): in FeedbackBacklog::sort the order only feeds the date tie-break, so effort, impact and salient never reverse. Claimed by Claude for a one-shot (reply-20261130074458-4e01a90e).
+2026-11-30: one-shot v3/backlog_sort_order on fix/backlog_sort_order (docs/plans/backlog_sort_order/backlog_sort_order_one_shot.md): order=oldest now reverses the number sorts too; the hidden label reads lowest/highest first. FeedbackBacklogTest, BacklogPageTest and tests/browser/backlog.mjs pass. Awaiting review and deployment.
