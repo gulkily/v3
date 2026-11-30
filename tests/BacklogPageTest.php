@@ -40,7 +40,7 @@ final class BacklogPageTest
             assertSame(count($shown), substr_count($html, 'class="backlog-row"'));
             assertTrue(strpos($html, $shown[0]->id()) < strpos($html, $shown[1]->id()), 'Rows follow the shared order.');
             assertStringContains('/assets/backlog.', $html, 'The page carries its own stylesheet.');
-            assertStringContains('aria-current="true">Salient<span class="visually-hidden">, newest first</span>', $html);
+            assertStringContains('aria-current="true">Salient<span class="visually-hidden">, highest first</span>', $html);
             assertStringContains('aria-current="true">Can start</a>', $html);
             assertStringNotContains('data-workflow="blocked"', $html);
             assertStringNotContains('data-workflow="done"', $html);
@@ -61,6 +61,7 @@ final class BacklogPageTest
             assertStringContains('href="/backlog?sort=effort&amp;show=waiting&amp;kind=bug"', $bugs, 'Effort flips back to newest; other words stay.');
             assertStringContains('href="/backlog?sort=impact&amp;show=waiting&amp;kind=bug"', $bugs, 'Another sort starts newest first.');
             assertStringContains('href="/backlog?sort=effort&amp;order=oldest&amp;kind=bug"', $bugs, 'Can start drops the show word.');
+            assertStringContains('aria-current="true">Effort<span class="visually-hidden">, highest first</span>', $bugs, 'Flipped effort says highest first.');
             assertStringContains('aria-current="true">Waiting on you</a>', $bugs);
             assertStringNotContains('data-workflow="untriaged"', $bugs);
             preg_match_all('/href="(\/backlog[^"]*)"/', $bugs, $links);

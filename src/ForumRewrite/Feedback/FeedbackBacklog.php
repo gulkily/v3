@@ -82,13 +82,16 @@ final class FeedbackBacklog
      */
     public static function sort(array $items, string $sort, string $order): array
     {
+        // newest is each sort's first direction (dates newest, effort lowest,
+        // impact and salient highest); oldest reverses the whole list. Items
+        // with no value stay last either way.
         $direction = $order === 'oldest' ? 1 : -1;
         $byDate = static function (FeedbackItem $a, FeedbackItem $b, bool $created) use ($direction): int {
             $left = $created ? $a->header('Created') : $a->touched();
             $right = $created ? $b->header('Created') : $b->touched();
             return ($direction * strcmp($left, $right)) ?: strcmp($a->id(), $b->id());
         };
-        usort($items, static function (FeedbackItem $a, FeedbackItem $b) use ($sort, $byDate): int {
+        usort($items, static function (FeedbackItem $a, FeedbackItem $b) use ($sort, $byDate, $direction): int {
             if ($sort === 'entered') {
                 return $byDate($a, $b, true);
             }
@@ -100,11 +103,11 @@ final class FeedbackBacklog
                     return $left === null ? 1 : -1;
                 }
                 if ($left !== null && $left !== $right) {
-                    return $sort === 'effort' ? $left <=> $right : $right <=> $left;
+                    return ($sort === 'effort' ? -$direction : $direction) * ($left <=> $right);
                 }
             }
             if ($sort === 'salient') {
-                $rank = self::salience($b) <=> self::salience($a);
+                $rank = $direction * (self::salience($a) <=> self::salience($b));
                 if ($rank !== 0) {
                     return $rank;
                 }
@@ -112,6 +115,20 @@ final class FeedbackBacklog
             return $byDate($a, $b, false);
         });
         return $items;
+    }
+
+    /**
+     * How a sort and order read to a person: "newest first" for the date sorts,
+     * "lowest first" or "highest first" for the number sorts.
+     */
+    public static function orderLabel(string $sort, string $order): string
+    {
+        $flipped = $order === 'oldest';
+        if ($sort === 'entered' || $sort === 'touched') {
+            return $flipped ? 'oldest first' : 'newest first';
+        }
+        $lowestFirst = $sort === 'effort' ? !$flipped : $flipped;
+        return $lowestFirst ? 'lowest first' : 'highest first';
     }
 
     /**

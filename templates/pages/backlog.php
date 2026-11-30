@@ -6,7 +6,7 @@ $backlogLinks = static function (array $options) use ($e): string {
     foreach ($options as $option) {
         $label = $e($option['label']);
         if (isset($option['order']) && $option['is_active']) {
-            $label .= '<span class="visually-hidden">, ' . ($option['order'] === 'oldest' ? 'oldest first' : 'newest first') . '</span>'
+            $label .= '<span class="visually-hidden">, ' . $e(\ForumRewrite\Feedback\FeedbackBacklog::orderLabel($option['key'], $option['order'])) . '</span>'
                 . '<span class="backlog-order" aria-hidden="true">' . ($option['order'] === 'oldest' ? '↑' : '↓') . '</span>';
         }
         $html .= '<a class="nav-link' . ($option['is_active'] ? ' is-active' : '') . '" href="' . $e($option['href']) . '"'
