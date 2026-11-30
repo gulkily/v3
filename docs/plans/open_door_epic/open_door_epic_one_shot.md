@@ -18,10 +18,18 @@ Completion conditions: the checklist exists, follows the template, links to the 
 Concepts touched: none changed.
 Verification and recovery plan: link and path checks; runtime checks inapplicable.
 Starting revision and branch: `3b241093816442fb200c5da8454d557f26353ea1`, `docs/open_door_epic`.
-Planning commit: pending.
+Planning commit: `783a62ccbb6220c914c212e441f894a0a8841d31`.
 
 ## Dated history
 
 - 2026-11-30: Decisions taken by voice while Ilya was driving; recorded in the checklist.
+
+## Verification and closeout
+
+- Every concept the checklist links exists under `docs/concepts/`; the mockup link is the canvas from the Open Door chat.
+- `./v3 feedback check`, then `./v3 feedback index`.
+- Runtime and full-suite checks: inapplicable (documentation only).
+
+Commit and publication: implementation commit reference pending in this record. Review pending.
 
 *— Claude · 2026-11-30 UTC*
