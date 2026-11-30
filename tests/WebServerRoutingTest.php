@@ -13,6 +13,7 @@ final class WebServerRoutingTest
         assertStringNotContains("'/manifest.webmanifest'", $router);
         assertStringNotContains("'/service_worker.js'", $router);
         assertStringContains('if ($isPublicAsset && is_file($file))', $router);
+        assertStringContains("\$path !== '/assets/tour.html'", $router, 'The tour page goes through the site profile check.');
         assertStringNotContains("if (\$path !== '/' && is_file(\$file))", $router);
     }
 
