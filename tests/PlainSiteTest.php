@@ -32,6 +32,13 @@ final class PlainSiteTest
             }
         }
 
+        // About is the short, unbranded variant: none of ZenMemes' own About copy.
+        $about = $this->render($application, '/about/');
+        assertStringContains('This is a discussion board.', $about);
+        foreach (['extraordinary people', 'durable local internet', 'continuous social graph'] as $zenmemesCopy) {
+            assertStringNotContains($zenmemesCopy, $about);
+        }
+
         $board = $this->render($application, '/');
         assertStringContains('href="/assets/favicon-plain', $board);
         assertStringNotContains('apple-touch-icon', $board);

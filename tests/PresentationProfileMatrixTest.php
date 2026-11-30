@@ -134,7 +134,8 @@ final class PresentationProfileMatrixTest
                     $context = $profileId . ' ' . $flag . '=' . $value;
                     // The home page link sits in the first-visit intro, which only ZenMemes has.
                     assertSame($shown && $profileId === 'zenmemes', str_contains($this->render($application, '/'), '<a href="/agent/start/">Use with your agent</a>'), $context);
-                    assertSame($shown, str_contains($this->render($application, '/about/'), '<a href="/agent/start/">Use with your agent</a>'), $context);
+                    // The About link sits in the full About variant; plain's short About leaves agents to the nav and Tools.
+                    assertSame($shown && $profileId === 'zenmemes', str_contains($this->render($application, '/about/'), '<a href="/agent/start/">Use with your agent</a>'), $context);
                     assertSame($shown, str_contains($this->render($application, '/tools/'), 'href="/agent/"'), $context);
                     assertSame($shown, str_contains($this->render($application, '/agent/start/'), 'data-copy-prompt'), $context);
                     assertSame($shown, preg_match('~<a [^>]*class="nav-link[^"]*" href="/agent/start/"[^>]*>Agents</a>~', $this->render($application, '/recent/')) === 1, $context . ' nav');

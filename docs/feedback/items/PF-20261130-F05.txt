@@ -1,0 +1,17 @@
+ID: PF-20261130-F05
+Title: Better first page for a fresh install
+Kind: feature
+Workflow: untriaged
+Created: 2026-11-30
+
+Request:
+The local development page is not the best page for a new fresh install; move that to its own task.
+
+Sources:
+- Session: Claude session with the maintainer, 2026-11-30, review of a fresh clone of feature/plain_default_site (PR #494)
+
+Done when:
+A fresh `./v3 start` opens on a page chosen for someone who just installed v3, and the local development page stays reachable for development work.
+
+Notes:
+2026-11-30: today the local development page replaces / on the local server. Related: PF-20261130-F04 (first root user), PF-20261130-F03 (seed content).

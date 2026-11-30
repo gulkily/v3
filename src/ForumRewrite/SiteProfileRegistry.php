@@ -29,7 +29,7 @@ final class SiteProfileRegistry
                 'editorialContentKey' => 'plain',
                 'enabledExperienceKeys' => ['forum'],
                 'composerPrompt' => 'Start a thread...',
-                'presentationSlots' => ['navigation' => 'app', 'boardCard' => 'list', 'compose' => 'thread', 'about' => 'default', 'editorial' => 'plain', 'brandedStylesheet' => 'site'],
+                'presentationSlots' => ['navigation' => 'app', 'boardCard' => 'list', 'compose' => 'thread', 'about' => 'short', 'editorial' => 'plain', 'brandedStylesheet' => 'site'],
             ],
             'zenmemes' => [
                 'name' => 'zenmemes',

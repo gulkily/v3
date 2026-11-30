@@ -41,6 +41,11 @@ final class ProfilePresentationContent
     private const EDITORIAL = [
         'plain' => [
             'agentPrompts' => self::AGENT_PROMPTS,
+            // The About page (short variant): what the board is and how to take part, nothing site-specific.
+            'shortAboutParagraphs' => [
+                'This is a discussion board. Anyone can read it; to post, your browser makes an identity key the first time you write, and members approve new keys.',
+                'Everything posted is kept as text in a Git repository. The <a href="/tools/backup/">Backup</a> page downloads it, and the <a href="/api/">plain-text API</a> and <a href="/llms.txt">llms.txt</a> are there for agents.',
+            ],
             'communityHeading' => 'The community',
             'communityParagraphs' => [
                 'This board is meant for extraordinary people: founders, creators, researchers, artists, organizers, and people who make the local internet more alive.',

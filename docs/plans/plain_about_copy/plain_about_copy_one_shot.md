@@ -5,7 +5,7 @@ Extended estimates: enabled
 
 **Cycle estimate: 0.10**
 
-Status: planned; next permitted action: implement after the planning commit.
+Status: complete on `feature/plain_default_site` (PR #494); planning commit `d3d31be`; completion commit pending at writing.
 
 ## Original request
 
@@ -55,5 +55,28 @@ Three feedback items get filed: a richer seed post (the suggestion is a prayer m
 ## Study checkpoint
 
 2026-11-30T16:40Z; scope v1; R1; Claude, single exposed rater; intake written after reading the current About content. **0.10**. Not hours.
+
+*— Claude · 2026-11-30 UTC · Model: claude-opus-5-5*
+
+## Development record (2026-11-30)
+
+- **Changes:**
+  - `SiteProfileRegistry`: plain's `about` slot is `short`.
+  - `ProfilePresentationContent`: plain gets two `shortAboutParagraphs`, one on what the board is and how to post, one on Git, Backup, the API and llms.txt.
+  - Plain still carries the long-form fields of the other profiles, but they're unused in the short variant.
+- **Tests:**
+  - `PlainSiteTest`: About shows the plain copy and none of "extraordinary people", "durable local internet" or "continuous social graph".
+  - `ProfilePresentationContentTest`: plain counts as short, and social links follow the sites that have them.
+  - `PresentationProfileMatrixTest`: the About agent link is now ZenMemes-only, since the short variant has none and agents stay reachable from the nav and Tools.
+- **Backlog items** (`./v3 feedback index` refreshed `docs/feedback/README.md`):
+  - PF-20261130-F03: a richer seed post, e.g. a widely accessible prayer.
+  - PF-20261130-F04: bootstrap the first root user from the local page.
+  - PF-20261130-F05: a better first page for a fresh install.
+- **Verification:**
+  - Smoke set plus `PlainSiteTest`, `PresentationProfileMatrixTest`, `ProfilePresentationContentTest` and `SiteProfileRegistryTest`: the first run had one failure (the short-variant expectation, since updated); after the update, `ProfilePresentationContentTest` and `PlainSiteTest` gave 5/5 and the rest of the run passed (525 run, 524 passed before the fix).
+  - `./v3 feedback check`: 398 items, 0 problems.
+  - The full suite was not run.
+- **Limitations:** the About page wasn't viewed in a browser; `PlainSiteTest` renders it through the application.
+- **Retrospective scope assessment:** 0.10. Maintainer judgment pending.
 
 *— Claude · 2026-11-30 UTC · Model: claude-opus-5-5*
