@@ -46,7 +46,7 @@ Where items came from and what is not yet folded in: [history](HISTORY.md).
 | [PF-20261122-F01](items/PF-20261122-F01.txt) | Local start page import shows what it is doing | blocked | deployed | 0.4 | 0.15 | 0 |
 | [PF-20261122-F02](items/PF-20261122-F02.txt) | Local start page reports the last import and offers one re-import | blocked | deployed | 0.35 | 0.1 | 0 |
 | [PF-20261123-F02](items/PF-20261123-F02.txt) | Backlog claims: Start claims the picked items and the page shows who holds them | blocked | deployed | 0.45 | 0.3 | 0 |
-| [PF-20261129-F07](items/PF-20261129-F07.txt) | Visitor statistics: bars for authenticated users | blocked | locally-verified | 0.05 | 0.05 | 1 |
+| [PF-20261129-F07](items/PF-20261129-F07.txt) | Visitor statistics: bars for authenticated users | blocked | deployed | 0.05 | 0.05 | 1 |
 | [PF-20261124-F01](items/PF-20261124-F01.txt) | Quill confirms a key's private access | planned | unknown | 0.20 | 0.15 | 0 |
 | [PF-20261021-F03](items/PF-20261021-F03.txt) | Text-entry macros | untriaged | unknown | 0.5 | 0.1 | 1 |
 | [PF-20261021-F08](items/PF-20261021-F08.txt) | View query coverage | untriaged | unknown | 0.6 | 0.1 | 1 |
@@ -97,7 +97,7 @@ Where items came from and what is not yet folded in: [history](HISTORY.md).
 | [PF-20261030-F60](items/PF-20261030-F60.txt) | Audience and export scope before posting | untriaged | unknown | 0.4 | 0.15 | 7 |
 | [PF-20261030-F61](items/PF-20261030-F61.txt) | Legible identity continuity | untriaged | unknown | 0.4 | 0.2 | 1 |
 | [PF-20261030-F62](items/PF-20261030-F62.txt) | Signed AI-assistance declarations | untriaged | unknown | 0.4 | 0.15 | 2 |
-| [PF-20261030-F63](items/PF-20261030-F63.txt) | Prefilled compose links for chat-only agents | untriaged | unknown | 0.4 | 0.3 | 1 |
+| [PF-20261030-F63](items/PF-20261030-F63.txt) | Prefilled compose links for chat-only agents | untriaged | unknown | 0.4 | 0.3 | 2 |
 | [PF-20261030-F64](items/PF-20261030-F64.txt) | Tiki theme | untriaged | unknown | 0.3 | 0.03 | 1 |
 | [PF-20261104-F01](items/PF-20261104-F01.txt) | Reload shows new content | untriaged | unknown | 0.2 | 0.15 | 2 |
 | [PF-20261104-F02](items/PF-20261104-F02.txt) | Hide posts with expandable placeholders | untriaged | unknown | 0.4 | 0.25 | 2 |
@@ -257,8 +257,8 @@ Where items came from and what is not yet folded in: [history](HISTORY.md).
 | [PF-20261122-B04](items/PF-20261122-B04.txt) | Recent text shows through the Pending author summary in Ochre | blocked | deployed | 0.05 | 0.03 | 1 |
 | [PF-20261125-B01](items/PF-20261125-B01.txt) | New key registration fails the first time with "Couldn't publish your key." | blocked | deployed | 0.2 | 0.5 | 1 |
 | [PF-20261129-B01](items/PF-20261129-B01.txt) | Like feedback runs off the post card | blocked | deployed | 0.1 | 0.15 | 1 |
-| [PF-20261129-B02](items/PF-20261129-B02.txt) | Post "..." menu needs a second tap on iPhone | blocked | locally-verified | 0.1 | 0.25 | 1 |
-| [PF-20261129-B03](items/PF-20261129-B03.txt) | Header Deploy now button disappears between pages | blocked | locally-verified | 0.1 | 0.1 | 1 |
+| [PF-20261129-B02](items/PF-20261129-B02.txt) | Post "..." menu needs a second tap on iPhone | blocked | deployed | 0.1 | 0.25 | 1 |
+| [PF-20261129-B03](items/PF-20261129-B03.txt) | Header Deploy now button disappears between pages | blocked | deployed | 0.1 | 0.1 | 1 |
 | [PF-20261122-B01](items/PF-20261122-B01.txt) | Tools → Import failure line shows the elapsed time, not the reason | ready | unknown | 0.03 | 0.1 | 0 |
 | [PF-20261122-B02](items/PF-20261122-B02.txt) | Last import can show the wrong run for two imports in one second | ready | unknown | 0.05 | 0.03 | 0 |
 | [PF-20261122-B03](items/PF-20261122-B03.txt) | A queued import can wait when a one-task worker is busy with another task | ready | unknown | 0.15 | 0.1 | 0 |
