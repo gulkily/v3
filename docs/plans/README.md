@@ -795,3 +795,5 @@ and repair its navigation and affected references. See the
 - [Post menu second tap](post_menu_second_tap/post_menu_second_tap_one_shot.md) — one-shot: on touch screens the post "…" menu (and the card's other summary toggles) opens on the first tap; the permalink tap reveal no longer fires for summaries and labels.
 - [JetLAG HQ site](jetlag_site/jetlag_site_one_shot.md) — one-shot: a `jetlag` site profile (JetLAG HQ, for jetlaghq.com) and the JetLAG / JetLAG Night themes from jetlagfestival.com.
 - [Agent responses default off](agent_responses_default_off/agent_responses_default_off_one_shot.md) — one-shot: legacy agent replies, automatic replies and reader agent-response requests start off on new instances; existing pinned configs keep their values.
+- [File window copy](file_window_copy/file_window_copy_one_shot.md) — one-shot: post file windows get a Copy link next to Raw that copies the text (text link for now; icon to revisit).
+- [Post menu format choice](post_menu_format_choice/post_menu_format_choice_one_shot.md) — one-shot: the post "…" menu becomes a proper menu with a checked Format choice.

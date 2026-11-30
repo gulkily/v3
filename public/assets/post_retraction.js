@@ -122,6 +122,22 @@
     }
   } catch (_) {}
 
+  // An opened "…" menu opens rightward; if that crosses the window's right edge,
+  // it opens leftward instead, whichever side has more room.
+  document.addEventListener("toggle", function (event) {
+    const menu = event.target;
+    if (!(menu instanceof Element) || !menu.matches("details.post-more-actions") || !menu.open) return;
+    const panel = menu.querySelector(".post-more-actions-panel");
+    if (!panel) return;
+    menu.removeAttribute("data-align");
+    const rect = panel.getBoundingClientRect();
+    const width = document.documentElement.clientWidth;
+    if (rect.right > width - 8) {
+      const trigger = menu.getBoundingClientRect();
+      if (trigger.right > width - trigger.left) menu.setAttribute("data-align", "end");
+    }
+  }, true);
+
   document.addEventListener("keydown", function (event) {
     if (event.key !== "Escape" || !(event.target instanceof Element)) return;
     const menu = event.target.closest("details.post-more-actions");

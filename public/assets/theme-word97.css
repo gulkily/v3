@@ -955,3 +955,25 @@ html[data-theme="word97"] ::-webkit-scrollbar-corner {
 :root[data-theme="word97"] .message-list-rows > .message-list-row + .message-list-row {
   border-top-color: #c0c0c0;
 }
+
+/* Post "…" menu: a classic context menu. Square, bevelled, flat items with a
+   navy highlight (see .post-more-actions-panel in content-interactions.css). */
+:root[data-theme="word97"] .post-more-actions-panel {
+  --post-menu-padding: 2px;
+  --post-menu-radius: 0;
+  --post-menu-item-radius: 0;
+  --post-menu-item-height: 1.9rem;
+  --post-menu-bg: #c0c0c0;
+  --post-menu-border: 1px solid;
+  --post-menu-shadow: inset 1px 1px 0 #ffffff, inset -1px -1px 0 #808080, 2px 2px 0 rgb(0 0 0 / 0.35);
+  --post-menu-hover-bg: #000080;
+  --post-menu-hover-ink: #ffffff;
+  --post-menu-ink: #000000;
+  --post-menu-danger-ink: #000000;
+  --post-menu-heading-ink: #404040;
+  --post-menu-divider: 1px solid #808080;
+  gap: 0;
+  border-color: #dfdfdf #000000 #000000 #dfdfdf;
+}
+:root[data-theme="word97"] .post-menu-divider { margin: 3px 2px; border-bottom: 1px solid #ffffff; }
+:root[data-theme="word97"] .post-more-actions > summary { border-radius: 0; }

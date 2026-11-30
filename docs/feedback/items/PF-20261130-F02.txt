@@ -1,0 +1,20 @@
+ID: PF-20261130-F02
+Title: Post "…" menu looks unfinished
+Kind: feature
+Workflow: blocked
+Created: 2026-11-30
+Evidence: locally-verified
+Estimate: 0.3
+Impact: 0.15
+
+Request:
+i feel like this menu looks about 20% as good as it could. can you please bring it to 80%
+
+Sources:
+- https://zenmemes.com/threads/thread-20261130041925-b3d83bda
+
+Done when:
+A post's "…" menu reads as a menu in every theme: single-line left-aligned items, a Format choice listing Plain text and Markdown with the current one checked, a divider, and Retract post; it stays on screen at phone width.
+
+Notes:
+2026-11-30: maintainer reviewed mockups and chose the checkmark list (option A) for the format choice. One-shot on feat/post_menu_format_choice (record docs/plans/post_menu_format_choice/post_menu_format_choice_one_shot.md); verified locally in headless Chrome across 22 themes; awaiting review and deployment.
