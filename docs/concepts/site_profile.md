@@ -1,0 +1,6 @@
+# Site profile
+
+Purpose: Give one v3 codebase several sites, each with its own name, themes, copy, icons and per-site settings, chosen by `FORUM_SITE_ID`.
+Scenario: A fresh clone with no `FORUM_SITE_ID` is `plain`: an unbranded board seeded from `resources/local_seed/`. zenmemes.com sets `FORUM_SITE_ID=zenmemes` and gets the ZenMemes name, Gloss themes, Zen strip, tour and "Z" icon; qdb.us sets `qdb`.
+Sources: [profiles](../../src/ForumRewrite/SiteProfileRegistry.php), [editorial copy](../../src/ForumRewrite/ProfilePresentationContent.php), [favicons](../../src/ForumRewrite/View/FaviconRegistry.php), [new-install seed](../../resources/local_seed/README.md), [plain site test](../../tests/PlainSiteTest.php).
+Boundary: A profile changes presentation and per-site settings, not content: profiles share the instance's repository and read model. `plain` is the required fallback, so an unknown or unset ID in the environment shows plain; an unknown ID in the private file is an error. Each profile has its own browser namespace, so saved preferences and offline caches don't cross sites. Related: [presentation slots](presentation_slots.md) pick a profile's layout and copy variants; [deployment configuration](deployment_configuration.md) is where a server names its profile.

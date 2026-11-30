@@ -101,3 +101,26 @@ Baseline: on `aa95b4cf`, the smoke set plus `SiteProfileRegistryTest` and `Prese
   - Retrospective stage-work assessment: **0.10**.
 
 *— Claude · 2026-11-30 UTC · Model: claude-opus-5-5*
+
+## Stage 5 - Docs and concepts
+
+**Original estimate: 0.10** (unchanged)
+
+- Changes:
+  - New concept [site profile](../../concepts/site_profile.md). Presentation slots, deployment configuration and tour snapshot each link to it and state what changed: the plain fallbacks, unset means plain, and the tour is per profile.
+  - `docs/runbooks/production_deploy.md`:
+    - the profile list now includes `plain` and `jetlag`, and says unset is `plain`;
+    - the static HTML folder rule is corrected;
+    - a short **ZenMemes after the plain default** section says to add `FORUM_SITE_ID => 'zenmemes'` before Deploy now, how to check it, and how to recover.
+  - README "Local exploration": a fresh `./v3 start` is plain; `FORUM_SITE_ID=zenmemes ./v3 start` shows ZenMemes.
+  - `docs/reference/v3_cli.md` names no default profile, so it's unchanged. Its zenmemes.com mentions are real hostnames for commands that target zenmemes.com.
+  - PF-20261030-F42 (busy copy without hardcoded branding): Workflow `blocked`, Evidence `locally-verified`, with a dated note. It is blocked until deployed with the setting on zenmemes.com.
+- Verification:
+  - `git diff --check`: clean.
+  - Every relative link in the changed docs resolves.
+  - Other servers: chouse, qdb, mitrapclub and jetlag show their own branding today, which is only possible if they already set `FORUM_SITE_ID`, so the new default leaves them unchanged. This is inferred, not checked on those hosts.
+- Notes:
+  - The Stage 3 commit carried a `Feedback: PF-20261030-F42` trailer without the item update; that update is here, and this commit carries the trailer too. Completed commits are not amended.
+  - Retrospective stage-work assessment: **0.10**.
+
+*— Claude · 2026-11-30 UTC · Model: claude-opus-5-5*
