@@ -597,7 +597,9 @@ Agents may construct and sign a dedicated bootstrap and ordinary thread/reply lo
 
 ### Local exploration and import
 
-Run `./v3 start` and open its local URL. The development homepage links to threads,
+Run `./v3 start` and open its local URL. With no `FORUM_SITE_ID` the site is `plain`,
+an unbranded board; `FORUM_SITE_ID=zenmemes ./v3 start` shows ZenMemes (see
+[site profile](docs/concepts/site_profile.md)). The development homepage links to threads,
 themes and documentation. Its Import form starts with `https://zenmemes.com`; one
 click imports public content, then **Browse imported threads** opens all threads.
 Local posts and settings remain; conflicts keep the local version. Private messages

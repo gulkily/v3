@@ -1,0 +1,15 @@
+ID: PF-20261130-F03
+Title: Tags as a dropdown filter on the threads page
+Kind: feature
+Workflow: untriaged
+Created: 2026-11-30
+Evidence: unknown
+
+Request:
+The tags button on the threads page should join the filters on the left and should be a dropdown filter. Please start with a couple of mockups.
+
+Sources:
+- https://zenmemes.com/threads/thread-20261130052828-57480fc0
+
+Notes:
+Intake: docs/feedback/triage/2026-11-30_proposals.txt (scheduled daily triage, 2026-11-30). Claude's reply (reply-20261130071411-3589afd8): Tags is a plain link to /tags/ in board_toolbar.php and /threads/ takes no tag, so a filter needs /threads/?tag=<tag> combined with the current filter and sort; the menu could reuse the Sort <details> from board_sort.php with an "All tags" item. Mockups not posted yet. Related but separate: PF-20261129-F03 (tag filter on Recent).

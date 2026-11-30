@@ -40,8 +40,8 @@ final class ProfilePresentationContentTest
         $profile = SiteProfileRegistry::all()['chouse'];
         $profile['presentationSlots']['editorial'] = 'untrusted-content.php';
 
-        assertSame('zenmemes', PresentationSlotRegistry::resolve($profile, 'editorial'));
-        assertSame('Meme Oven Is Busy', ProfilePresentationContent::busy($profile)['heading']);
+        assertSame('plain', PresentationSlotRegistry::resolve($profile, 'editorial'));
+        assertSame('Temporarily Busy', ProfilePresentationContent::busy($profile)['heading']);
         assertSame('chouse public architecture', ProfilePresentationContent::platformDocs($profile)['architectureTitle']);
     }
 
@@ -57,8 +57,10 @@ final class ProfilePresentationContentTest
                 assertStringContains('<h1>' . $profile['displayName'] . ' Platform Docs</h1>', $docs);
                 assertStringContains('<ol class="docs-flow" aria-label="' . htmlspecialchars($profile['displayName'], ENT_QUOTES) . ' public architecture">', $docs);
                 assertSame($profileId === 'chouse', str_contains($about, 'Hackable by design'));
-                $short = in_array($profileId, ['mitrapclub', 'jetlag'], true);
-                assertSame($short, str_contains($about, 'data-about-section="social-links"'));
+                $short = in_array($profileId, ['plain', 'mitrapclub', 'jetlag'], true);
+                // Social links come with the sites that have them; plain has none.
+                assertSame(in_array($profileId, ['mitrapclub', 'jetlag'], true), str_contains($about, 'data-about-section="social-links"'));
+                assertSame($profileId === 'plain', str_contains($about, 'This is a discussion board.'));
                 assertSame(true, str_contains($about, 'data-about-section="intro"'));
                 assertSame(!$short, str_contains($about, 'data-about-section="graph"'));
                 assertSame($profileId === 'mitrapclub', str_contains($about, 'href="mailto:rap_club_exec@mit.edu"'));

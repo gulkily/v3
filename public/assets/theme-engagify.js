@@ -10,6 +10,9 @@
 
   var NAGS = [];
   var context = null;
+  // The jokes name the site: its installed-app name, the same one the manifest uses.
+  var titleMeta = document.querySelector('meta[name="apple-mobile-web-app-title"]');
+  var SITE = (titleMeta && titleMeta.getAttribute("content")) || document.title;
 
   function createContext() {
     var nodes = [];
@@ -172,7 +175,7 @@
     var bar = ctx.el("div", { class: "engagify-nag engagify-app-bar", role: "region", "aria-label": "Get the app", "data-engagify": "app-bar" });
     bar.appendChild(ctx.el("div", { class: "engagify-app-icon", "aria-hidden": "true", text: "Z" }));
     bar.appendChild(ctx.el("p", {}, [
-      ctx.el("strong", { text: "ZenMemes is better in the app" }),
+      ctx.el("strong", { text: SITE + " is better in the app" }),
       document.createTextNode(" 4.9 stars from 0 reviews")
     ]));
     bar.appendChild(ctx.el("button", { type: "button", class: "engagify-button", text: "Open", onclick: function () {
@@ -285,7 +288,7 @@
         // The egg never creates a post.
         if (egg || HUNTER2.test(input.value)) { crackEgg(); return; }
         submitPost(ctx, subscribe, error, "New newsletter subscriber!",
-          "Someone just joined the hourly ZenMemes newsletter. Their address has been shared with our 847 trusted partners.\n\n(It hasn't. Engagify posted this instead.)",
+          "Someone just joined the hourly " + SITE + " newsletter. Their address has been shared with our 847 trusted partners.\n\n(It hasn't. Engagify posted this instead.)",
           function (link) {
             input.value = "";
             d.close();
@@ -294,7 +297,7 @@
           });
       });
       d.box.appendChild(ctx.el("h2", { text: "Don't miss a single meme" }));
-      d.box.appendChild(ctx.el("p", { text: "Join 0 subscribers who get the best of ZenMemes in their inbox every hour." }));
+      d.box.appendChild(ctx.el("p", { text: "Join 0 subscribers who get the best of " + SITE + " in their inbox every hour." }));
       d.box.appendChild(form);
       d.box.appendChild(ctx.el("button", { type: "button", class: "engagify-link", text: "No thanks, I prefer being uninformed", onclick: function () {
         d.close();
@@ -409,7 +412,7 @@
     }
     show([
       ctx.el("div", { class: "engagify-app-icon engagify-app-icon--large", "aria-hidden": "true", text: "Z" }),
-      ctx.el("h2", { text: "Enjoying ZenMemes?" }),
+      ctx.el("h2", { text: "Enjoying " + SITE + "?" }),
       ctx.el("p", { text: "You've been here for a few seconds. That's long enough to know how you feel, right?" }),
       ctx.el("button", { type: "button", class: "engagify-button", text: "Yes, I love it!", "data-engagify-focus": "", onclick: stars }),
       ctx.el("button", { type: "button", class: "engagify-link", text: "Not really", onclick: privateBox })
@@ -462,7 +465,7 @@
     var greeting = "Hi there! Can I help you find anything? I can also help you not find anything.";
     var message = ctx.el("p", { class: "engagify-chat-message", text: greeting });
     var panel = ctx.el("div", { class: "engagify-nag engagify-card engagify-chat", role: "dialog", "aria-label": "Chat", "data-engagify": "chat-panel", hidden: "" }, [
-      ctx.el("p", {}, [ctx.el("strong", { text: "Ava from ZenMemes" }), document.createTextNode(" (a script)")]),
+      ctx.el("p", {}, [ctx.el("strong", { text: "Ava from " + SITE }), document.createTextNode(" (a script)")]),
       message
     ]);
     var covering = null;

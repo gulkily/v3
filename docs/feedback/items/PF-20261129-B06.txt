@@ -18,7 +18,11 @@ Sources:
 - https://zenmemes.com/posts/reply-20261129081339-4370ba65
 - https://zenmemes.com/posts/reply-20261129081425-3a1ecd73
 - https://zenmemes.com/posts/reply-20261129131405-e3cba7d100c3ba7d86a8a49d317abf9e
+- https://zenmemes.com/posts/reply-20261129223445-d91c15e6
+- https://zenmemes.com/posts/reply-20261129223453-f3b3e046
+- https://zenmemes.com/posts/reply-20261130061311-e8b5c680
 
 Notes:
 Intake: docs/feedback/triage/2026-11-29_proposals.txt (scheduled daily triage, 2026-11-29). Agent trouble, grouped by error. Claude's proposal: treat curl exits 6, 7 and 35 as not sent and retry once. Quill 2026-11-22.1.
 Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only; impact awaits the maintainer): effort 0.2, impact 0.3. Agents blocked after a reset.
+2026-11-30: attach. Two more curl exit 35 resets (/api/text_rules on Quill 2026-11-22.1, /api/ on 2026-11-29.1), and the refused next write ("Resume it before creating another post") that followed the first. Still seen on the current Quill. Triage: docs/feedback/triage/2026-11-30_proposals.txt.

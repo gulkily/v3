@@ -12,6 +12,9 @@ use ForumRewrite\Support\FeatureFlags\FeatureFlagRegistry;
 
 final class GalleryPageTest
 {
+    /** These tests check ZenMemes behavior and branding. */
+    public const SITE_ID = 'zenmemes';
+
     private const FLAGS = [FeatureFlagRegistry::IMAGE_CONTENT_ENABLED, FeatureFlagRegistry::IMAGE_GALLERY_ENABLED];
 
     public function testGalleryShowsStoredImagesFromThreadsAndReplies(): void

@@ -1747,7 +1747,7 @@ section.music-page > a.music-listen .meta {
   display: none !important;
 }
 
-/* Zen memes on the home page: one featured meme as wide as the column, then one row of tiny thumbnails that opens them all. */
+/* The home page strip (zenStripTags): one featured image as wide as the column, then one row of tiny thumbnails that opens them all. */
 .zen-strip {
   container: zen-strip / inline-size;
   display: flex;

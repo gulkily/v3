@@ -3,7 +3,7 @@ Title: Post "…" menu looks unfinished
 Kind: feature
 Workflow: blocked
 Created: 2026-11-30
-Evidence: locally-verified
+Evidence: deployed
 Estimate: 0.3
 Impact: 0.15
 
@@ -18,3 +18,4 @@ A post's "…" menu reads as a menu in every theme: single-line left-aligned ite
 
 Notes:
 2026-11-30: maintainer reviewed mockups and chose the checkmark list (option A) for the format choice. One-shot on feat/post_menu_format_choice (record docs/plans/post_menu_format_choice/post_menu_format_choice_one_shot.md); verified locally in headless Chrome across 22 themes; awaiting review and deployment.
+2026-11-30: PR #493 (f7f1681) merged and live in dda786e. A look at the menu in a few themes on the maintainer's phone remains. Triage: docs/feedback/triage/2026-11-30_proposals.txt.

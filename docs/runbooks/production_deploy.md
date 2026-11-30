@@ -106,10 +106,10 @@ combined release until independent publication succeeds.
 
 Six settings tell a deployment which site it is and where its data lives:
 
-- `FORUM_SITE_ID`: the site profile (`zenmemes`, `chouse`, `qdb` or `mitrapclub`); selects branding, default theme and composer copy, not content
+- `FORUM_SITE_ID`: the [site profile](../concepts/site_profile.md) (`plain`, `zenmemes`, `chouse`, `qdb`, `mitrapclub` or `jetlag`); selects branding, default theme and composer copy, not content. Unset is `plain`, the unbranded default, so a branded site must name its profile
 - `FORUM_REPOSITORY_ROOT`: the canonical repository checkout
 - `FORUM_DATABASE_PATH`: the read-model SQLite database
-- `FORUM_STATIC_HTML_ROOT`: static releases; defaults to `<application-root>/state/static_html` (with a profile suffix for non-ZenMemes profiles)
+- `FORUM_STATIC_HTML_ROOT`: static releases; defaults to `<application-root>/state/static_html` for ZenMemes and `state/static_html_<profile>` for every other profile, `plain` included
 - `FORUM_PUBLIC_ARTIFACT_ROOT`: the public web root; defaults to `<application-root>/public`
 - `FORUM_IMAGE_ROOT`: private image storage; see [Image backup and recovery](image_backup.md)
 
@@ -153,6 +153,8 @@ curl -s https://qdb.us/ | grep -o '<title>[^<]*</title>'   # QDB's own Welcome p
 ```
 
 Then confirm the next cron run's log (`state/private/task_queue_cron.log`) shows no profile or repository errors. Record the result in the deployment configuration plan.
+
+**ZenMemes after the plain default (2026-11-30).** Before that release, an unset `FORUM_SITE_ID` meant ZenMemes; now it means `plain`. On zenmemes.com, and in any clone that should look like ZenMemes, add `'FORUM_SITE_ID' => 'zenmemes'` to the private file *before* pressing Deploy now, then run `./v3 status` and confirm `FORUM_SITE_ID: zenmemes (private file ...)`. If the site came up plain, add the line and reload; nothing else changes.
 
 For local development of another profile, `FORUM_SITE_ID=chouse ./v3 start` still works. Omitting `FORUM_REPOSITORY_ROOT` and `FORUM_DATABASE_PATH` uses the same default local instance state for every profile; only the disposable static HTML cache stays profile-specific.
 

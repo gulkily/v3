@@ -60,8 +60,9 @@ final class FeedbackBacklogTest
         ];
 
         assertSame(['F03', 'F02', 'F04', 'F01'], $this->ids(FeedbackBacklog::sort($items, 'effort', 'newest')));
-        assertSame(['F03', 'F02', 'F01', 'F04'], $this->ids(FeedbackBacklog::sort($items, 'effort', 'oldest')));
+        assertSame(['F02', 'F03', 'F01', 'F04'], $this->ids(FeedbackBacklog::sort($items, 'effort', 'oldest')), 'The flip reverses effort; no value stays last.');
         assertSame(['F03', 'F02', 'F04', 'F01'], $this->ids(FeedbackBacklog::sort($items, 'impact', 'newest')));
+        assertSame(['F02', 'F03', 'F01', 'F04'], $this->ids(FeedbackBacklog::sort($items, 'impact', 'oldest')), 'The flip reverses impact; no value stays last.');
     }
 
     public function testSalientRanksImpactOverEffortWithMissingValuesInTheMiddle(): void
@@ -76,7 +77,17 @@ final class FeedbackBacklogTest
         ];
 
         assertSame(['F06', 'F02', 'F04', 'F05', 'F01', 'F03'], $this->ids(FeedbackBacklog::sort($items, 'salient', 'newest')));
-        assertSame(['F06', 'F02', 'F04', 'F01', 'F05', 'F03'], $this->ids(FeedbackBacklog::sort($items, 'salient', 'oldest')));
+        assertSame(['F03', 'F01', 'F05', 'F04', 'F02', 'F06'], $this->ids(FeedbackBacklog::sort($items, 'salient', 'oldest')), 'The flip reverses salience.');
+    }
+
+    public function testOrderLabelsSayWhichEndComesFirst(): void
+    {
+        assertSame('newest first', FeedbackBacklog::orderLabel('touched', 'newest'));
+        assertSame('oldest first', FeedbackBacklog::orderLabel('entered', 'oldest'));
+        assertSame('lowest first', FeedbackBacklog::orderLabel('effort', 'newest'));
+        assertSame('highest first', FeedbackBacklog::orderLabel('effort', 'oldest'));
+        assertSame('highest first', FeedbackBacklog::orderLabel('impact', 'newest'));
+        assertSame('lowest first', FeedbackBacklog::orderLabel('salient', 'oldest'));
     }
 
     public function testFiltersByWorkflowGroupAndKind(): void

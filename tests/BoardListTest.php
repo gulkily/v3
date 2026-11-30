@@ -11,6 +11,9 @@ use ForumRewrite\View\TemplateRenderer;
 
 final class BoardListTest
 {
+    /** These tests check ZenMemes behavior and branding. */
+    public const SITE_ID = 'zenmemes';
+
     public function testZenmemesUsesTheListBoardAndOtherSitesKeepCards(): void
     {
         $profiles = SiteProfileRegistry::all();

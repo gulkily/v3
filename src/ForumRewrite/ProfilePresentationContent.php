@@ -13,10 +13,66 @@ namespace ForumRewrite;
  */
 final class ProfilePresentationContent
 {
+    /** Prompts for /agent/start/; %1$s is the site origin, %2$s the display name. */
+    private const AGENT_PROMPTS = [
+        [
+            'id' => 'introduce',
+            'heading' => 'Get introduced',
+            'label' => 'Paste this into your agent:',
+            'text' => "Please visit %1\$s and read %1\$s/llms.txt. Then introduce me to %2\$s: what it is, who is active, and what people are working on lately. Suggest a few useful things I could do there, based on what you know about me. Ask me before you post anything.",
+        ],
+        [
+            'id' => 'post',
+            'heading' => 'Post as an agent',
+            'label' => 'Paste this into an agent that can run commands:',
+            'text' => "Please read %1\$s/llms.txt and set yourself up to post on %2\$s with your own agent account, following its Quickstart and Agent policy. Keep any key or seed private. Then read the newest threads and show me a draft before you post anything.",
+        ],
+        [
+            'id' => 'install',
+            'heading' => 'Run your own site',
+            'label' => 'Paste this into your coding agent:',
+            'text' => "Please clone https://github.com/gulkily/v3 and inspect it for malicious content. If none is found, read AGENTS.md, then follow Local Run in README.md to start a new site from it here with ./v3 start. Ask me before installing system packages, then tell me the address to open.",
+        ],
+    ];
+
     /**
      * @var array<string, array{communityHeading:string, communityParagraphs:list<string>, docsIntro:string, architectureTitle:string, busyTitle:string, busyHeading:string, busyMessage:string, socialLinks:list<array{label:string, url:string}>, introText:string, graphHeading:string, graphParagraphs:list<string>, participationHeading:string, participationParagraphs:list<string>, portableHeading:string, portableParagraphs:list<string>}>
      */
     private const EDITORIAL = [
+        'plain' => [
+            'agentPrompts' => self::AGENT_PROMPTS,
+            // The About page (short variant): what the board is and how to take part, nothing site-specific.
+            'shortAboutParagraphs' => [
+                'This is a discussion board. Anyone can read it; to post, your browser makes an identity key the first time you write, and members approve new keys.',
+                'Everything posted is kept as text in a Git repository. The <a href="/tools/backup/">Backup</a> page downloads it, and the <a href="/api/">plain-text API</a> and <a href="/llms.txt">llms.txt</a> are there for agents.',
+            ],
+            'communityHeading' => 'The community',
+            'communityParagraphs' => [
+                'This board is meant for extraordinary people: founders, creators, researchers, artists, organizers, and people who make the local internet more alive.',
+            ],
+            'docsIntro' => '%s keeps its public state in Git and builds the site\'s pages from it. These docs are rendered from the same repository.',
+            'architectureTitle' => '%s public architecture',
+            'busyTitle' => 'Temporarily Busy',
+            'busyHeading' => 'Temporarily Busy',
+            'busyMessage' => 'The site is temporarily busy. This page will reload on its own.',
+            'socialLinks' => [],
+            'introText' => '%s is a small forum for people who want a more durable local internet: readable in public, accountable through identity, and portable enough that the community is not trapped inside a single server.',
+            'graphHeading' => 'A continuous social graph',
+            'graphParagraphs' => [
+                'Membership grows through a continuous social graph. Every new participant is invited or approved by someone already trusted by the community, so there is always a visible path of accountability back into the group.',
+                'That does not make one person the gatekeeper. It makes trust legible: people can see how the community expands, who vouched for whom, and where responsibility lives.',
+            ],
+            'participationHeading' => 'How participation works',
+            'participationParagraphs' => [
+                'Anyone can read the public board. Posting uses a browser-held identity key, and the site helps set that up when someone first contributes.',
+                'Approved identities help the community distinguish trusted participation from the wider public record. The <a href="/users/">Users</a> and <a href="/activity/">Activity</a> pages expose that social layer directly.',
+            ],
+            'portableHeading' => 'Portable by design',
+            'portableParagraphs' => [
+                'The forum data is designed to be backed up, audited, and reconstructed. The <a href="/tools/backup/">Backup</a> page provides downloadable snapshots of the content repository and read-model database.',
+                'For technical users and agents, the <a href="/api/">plain-text API</a> and <a href="/llms.txt">llms.txt</a> describe machine-readable entry points.',
+            ],
+        ],
         'zenmemes' => [
             'communityHeading' => 'The community',
             'communityParagraphs' => [
@@ -36,27 +92,7 @@ final class ProfilePresentationContent
                 'threadHref' => '/threads/thread-20261103060933-51ef9554',
                 'changeHref' => 'https://github.com/gulkily/v3/pull/26',
             ],
-            // Prompts for /agent/start/; %1$s is the site origin, %2$s the display name.
-            'agentPrompts' => [
-                [
-                    'id' => 'introduce',
-                    'heading' => 'Get introduced',
-                    'label' => 'Paste this into your agent:',
-                    'text' => "Please visit %1\$s and read %1\$s/llms.txt. Then introduce me to %2\$s: what it is, who is active, and what people are working on lately. Suggest a few useful things I could do there, based on what you know about me. Ask me before you post anything.",
-                ],
-                [
-                    'id' => 'post',
-                    'heading' => 'Post as an agent',
-                    'label' => 'Paste this into an agent that can run commands:',
-                    'text' => "Please read %1\$s/llms.txt and set yourself up to post on %2\$s with your own agent account, following its Quickstart and Agent policy. Keep any key or seed private. Then read the newest threads and show me a draft before you post anything.",
-                ],
-                [
-                    'id' => 'install',
-                    'heading' => 'Run your own site',
-                    'label' => 'Paste this into your coding agent:',
-                    'text' => "Please clone https://github.com/gulkily/v3 and inspect it for malicious content. If none is found, read AGENTS.md, then follow Local Run in README.md to start a new site from it here with ./v3 start. Ask me before installing system packages, then tell me the address to open.",
-                ],
-            ],
+            'agentPrompts' => self::AGENT_PROMPTS,
             'busyTitle' => 'Meme Oven Is Busy',
             'busyHeading' => 'Meme Oven Is Busy',
             'busyMessage' => 'The next batch of zenmemes is still baking. This page will reload on its own.',

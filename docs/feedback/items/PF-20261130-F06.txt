@@ -1,0 +1,15 @@
+ID: PF-20261130-F06
+Title: Clip bookmarklet writes clean Markdown
+Kind: feature
+Workflow: untriaged
+Created: 2026-11-30
+Evidence: unknown
+
+Request:
+Make the clip bookmarklet produce better formatted, cleaned-up text (screenshots attached in the thread show headings, bullets and source chips flattened).
+
+Sources:
+- https://zenmemes.com/threads/thread-20261130034000-dd195f98
+
+Notes:
+Intake: docs/feedback/triage/2026-11-30_proposals.txt (scheduled daily triage, 2026-11-30). Claude's reply (reply-20261130041330-82dd771b): the clip bookmarklet in public/assets/tools_bookmarklets.js uses window.getSelection().toString(); walking the selection's DOM and writing Markdown (headings, list items, links; skip buttons and chips) would fix it, starting from the HN port walker. Kept separate from PF-20261111-F04 (keep bold and italics), which the same walker would likely cover; review together.

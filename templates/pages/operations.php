@@ -41,8 +41,9 @@ $highTrafficRows = [
 <?php endif; ?>
       </div>
 <?php endforeach; ?>
+<?php if (($tourStatus ?? null) !== null): ?>
 <?php
-$tour = $tourStatus ?? [];
+$tour = $tourStatus;
 $tourState = $tour['State'] ?? null;
 $tourFailed = count(array_filter($tour, static fn (string $value, string $key): bool => str_starts_with($key, 'Route-') && str_starts_with($value, 'failed'), ARRAY_FILTER_USE_BOTH));
 ?>
@@ -66,6 +67,7 @@ endif; ?></p>
         </form>
 <?php endif; ?>
       </div>
+<?php endif; ?>
     </div>
   </article>
 <?= $indent($partial('partials/tools_nav_card.php'), 2) ?>

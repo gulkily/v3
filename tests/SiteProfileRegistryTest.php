@@ -10,13 +10,36 @@ use ForumRewrite\BrowserRuntimeProfile;
 
 final class SiteProfileRegistryTest
 {
-    public function testActiveDefaultsToZenmemesWhenUnset(): void
+    public function testActiveDefaultsToPlainWhenUnset(): void
     {
         putenv('FORUM_SITE_ID');
 
         $profile = SiteProfileRegistry::active();
 
-        assertSame(array_key_first(SiteProfileRegistry::all()), $profile['name']);
+        assertSame('plain', $profile['name']);
+        assertSame('plain', array_key_first(SiteProfileRegistry::all()));
+    }
+
+    public function testPlainIsUnbranded(): void
+    {
+        $plain = SiteProfileRegistry::all()['plain'];
+
+        assertSame(['light' => 'light', 'dark' => 'dark'], SiteProfileRegistry::autoThemes($plain));
+        assertSame([], $plain['pageThemes'] ?? []);
+        assertSame([], $plain['zenStripTags'] ?? []);
+        assertSame(null, $plain['calendarTimeZone'] ?? null);
+        assertSame('plain', \ForumRewrite\PresentationSlotRegistry::resolve($plain, 'editorial'));
+    }
+
+    public function testValidationRequiresThePlainFallback(): void
+    {
+        $profiles = SiteProfileRegistry::all();
+        unset($profiles['plain']);
+
+        assertThrowsRuntime(
+            static fn (): mixed => SiteProfileRegistry::validate($profiles),
+            'Site profiles must include the plain fallback.',
+        );
     }
 
     public function testActiveHonorsRegisteredOverrides(): void
@@ -31,7 +54,7 @@ final class SiteProfileRegistryTest
         }
     }
 
-    public function testActiveFallsBackToZenmemesForUnknownValue(): void
+    public function testActiveFallsBackToPlainForUnknownValue(): void
     {
         putenv('FORUM_SITE_ID=not-a-real-site');
 
@@ -189,7 +212,7 @@ final class SiteProfileRegistryTest
 
     public function testInstalledAppOpensTheHomePageUnderTheSiteName(): void
     {
-        $expectedNames = ['zenmemes' => 'ZenMemes', 'chouse' => 'Chouse', 'qdb' => 'QDB', 'mitrapclub' => 'MIT Rap Club', 'jetlag' => 'JetLAG HQ'];
+        $expectedNames = ['plain' => 'Plain', 'zenmemes' => 'ZenMemes', 'chouse' => 'Chouse', 'qdb' => 'QDB', 'mitrapclub' => 'MIT Rap Club', 'jetlag' => 'JetLAG HQ'];
         foreach (SiteProfileRegistry::all() as $profileId => $profile) {
             $manifest = json_decode(\ForumRewrite\Host\BrowserRuntimeAssetRenderer::manifest($profile), true, 512, JSON_THROW_ON_ERROR);
 

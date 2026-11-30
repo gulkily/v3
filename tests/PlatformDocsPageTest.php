@@ -21,7 +21,7 @@ final class PlatformDocsPageTest
         $html = $this->render('/docs/');
         $diagram = explode('</ol>', (string) strstr($html, '<ol class="docs-flow"'), 2)[0];
 
-        assertTrue(str_contains($html, '<h1>zenmemes Platform Docs</h1>'));
+        assertTrue(str_contains($html, '<h1>plain Platform Docs</h1>'));
         assertTrue(str_contains($html, 'Extending the Platform'));
         assertTrue(str_contains($html, '<h2>How it works</h2>'));
         assertTrue(strpos($html, 'docs-transparency') < strpos($html, 'docs-topics'));
@@ -41,7 +41,7 @@ final class PlatformDocsPageTest
         assertTrue(!str_contains($results, 'docs-topics'));
         assertTrue(!str_contains($results, 'docs-flow'));
         assertTrue(str_contains($this->render('/docs/?q=retraction'), 'value="retraction"'));
-        assertTrue(str_contains($html, '<ol class="docs-flow" aria-label="zenmemes public architecture">'));
+        assertTrue(str_contains($html, '<ol class="docs-flow" aria-label="plain public architecture">'));
         assertSame(4, substr_count($diagram, 'class="docs-flow__node'));
         assertSame(3, substr_count($diagram, '<span class="docs-flow__arrow" aria-hidden="true"></span>'));
         assertTrue(str_contains($diagram, "Member's browser"));
@@ -203,7 +203,7 @@ final class PlatformDocsPageTest
         try {
             $html = $this->render('/docs/');
 
-            assertTrue(str_contains($html, '<h1>zenmemes Platform Docs</h1>'));
+            assertTrue(str_contains($html, '<h1>plain Platform Docs</h1>'));
             assertTrue(!str_contains($html, '<h1>Lobby</h1>'));
         } finally {
             if ($previousFlag === false) {
