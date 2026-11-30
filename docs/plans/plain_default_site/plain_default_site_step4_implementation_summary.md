@@ -154,7 +154,7 @@ Baseline: on `aa95b4cf`, the smoke set plus `SiteProfileRegistryTest` and `Prese
 
 ## Final review
 
-- Diff from `aa95b4cf`: 50 files, +387/−131 (before this summary). No duplicated components: the profile fields, the favicon slot, the `SITE_ID` test hook and the `tour()` gate follow existing patterns. `resources/local_seed/` copies part of a test fixture on purpose, so tests and new installs can change independently.
+- Diff from `aa95b4cf`: 60 files, +983/−90 including plans and docs (corrected after the Stage 6 commit, which gave a wrong count). No duplicated components: the profile fields, the favicon slot, the `SITE_ID` test hook and the `tour()` gate follow existing patterns. `resources/local_seed/` copies part of a test fixture on purpose, so tests and new installs can change independently.
 - Checks:
   - Passed: the focused serial runs listed per stage (largest: 78 files, 1279 tests), plus browser tests `browser_keychain`, `compose_layout_stability`, `visit_history`, `image_content_browser`, `offline_card_extra_line`, `theme_scripts`, `local_message_pull` and `local_message_send`.
   - Not run: the full suite and the other browser and Python tests.

@@ -46,3 +46,20 @@
 
 **Uncertain assessments**
 - None.
+
+## 2026-11-30T08:20Z · Step 4
+*— Claude · 2026-11-30 UTC · Model: claude-opus-5-5*
+
+**Necessary/useful instructions**
+- `implementation_standards.md` "Complete the recorded outcome through its ordinary entry": running a fresh clone with `./v3 start` mid-Stage 3, not just the tests, found the two biggest leaks (the new-install seed copied from a test fixture, and the "Z" default favicon). The plan's checks alone would have missed them. Retain; consider moving "use normal entry" earlier than the acceptance stage in plan templates.
+- `step4_implementation_do.md` stage revision rule: recorded Stage 3's revision before the extra work. Retain.
+- User preference + AGENTS.md "fix pre-existing failures": surfaced and fixed `ProfileThemePresentationTest`, which failed on main.
+
+**Redundant/unnecessary instructions**
+- No supported findings.
+
+**Inapplicable instructions**
+- Documentation-only rules; read-model schema guidance.
+
+**Uncertain assessments**
+- Parallel test failures on main: the standards say to identify reproduced baseline failures, and the preference says fix them. Here they are harness-level (parallel workers) rather than individual tests, so they were reported, not fixed. The rule could say how to handle failures in the harness itself.
