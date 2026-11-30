@@ -242,3 +242,22 @@
     inset 1px 1px 0 0 #a0a0a0,
     inset -1px -1px 0 0 #dfdfdf;
 }
+
+/* Post "…" menu: a square platinum menu with a highlighted row (see
+   .post-more-actions-panel in content-interactions.css). */
+:root[data-theme="chicago"] .post-more-actions-panel {
+  --post-menu-padding: 2px;
+  --post-menu-radius: 0;
+  --post-menu-item-radius: 0;
+  --post-menu-item-height: 1.9rem;
+  --post-menu-bg: #dddddd;
+  --post-menu-border: 1px solid #000000;
+  --post-menu-shadow: inset 1px 1px 0 #ffffff, inset -1px -1px 0 #7b7b7b, 2px 2px 0 rgb(0 0 0 / 0.35);
+  --post-menu-hover-bg: #3a3aa0;
+  --post-menu-hover-ink: #ffffff;
+  --post-menu-ink: #000000;
+  --post-menu-divider: 1px solid #7b7b7b;
+  gap: 0;
+}
+:root[data-theme="chicago"] .post-menu-divider { margin: 3px 2px; border-bottom: 1px solid #ffffff; }
+:root[data-theme="chicago"] .post-more-actions > summary { border-radius: 0; }

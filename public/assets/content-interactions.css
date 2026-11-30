@@ -185,18 +185,127 @@
 
 .post-retraction-control { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0.5rem; min-width: 0; max-width: 100%; }
 .post-more-actions { position: relative; }
-.post-more-actions > summary { cursor: pointer; list-style: none; min-width: 2.5rem; min-height: 2.5rem; display: grid; place-items: center; }
+.post-more-actions > summary {
+  cursor: pointer;
+  list-style: none;
+  min-width: 2.25rem;
+  min-height: 2.25rem;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  color: var(--ink-soft);
+  font-weight: 700;
+  line-height: 1;
+  transition: background-color 0.12s ease, color 0.12s ease;
+}
 .post-more-actions > summary::-webkit-details-marker { display: none; }
 .post-more-actions > summary:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
-.post-more-actions-panel { position: absolute; inset-inline-end: 0; z-index: 40; min-width: 9rem; padding: 0.5rem; border: 1px solid var(--line); background-color: var(--page-bg); background-image: linear-gradient(var(--panel), var(--panel)); }
-.post-more-actions-panel button {
+.post-more-actions > summary:hover,
+.post-more-actions[open] > summary { background: var(--button-alt-bg, var(--panel)); color: var(--ink); }
+
+/* The "…" panel: a menu of single-line items. It opens rightward from the "…"
+   (the action row is left-aligned, so that side usually has room); when it
+   would cross the right edge, post_retraction.js sets data-align="end". It sizes
+   to its longest item so wide theme fonts never spill past the edge. Themes
+   restyle it through the --post-menu-* properties, not new selectors. */
+.post-more-actions-panel {
+  position: absolute;
+  top: calc(100% + 0.25rem);
+  inset-inline-start: 0;
+  z-index: 40;
+  display: grid;
+  gap: 2px;
+  width: max-content;
+  min-width: 12rem;
+  max-width: min(20rem, calc(100vw - 1.5rem));
+  padding: var(--post-menu-padding, 0.3rem);
+  border: var(--post-menu-border, 1px solid var(--line));
+  border-radius: var(--post-menu-radius, 0.6rem);
+  background-color: var(--page-bg);
+  background-image: linear-gradient(var(--post-menu-bg, var(--panel)), var(--post-menu-bg, var(--panel)));
+  box-shadow: var(--post-menu-shadow, 0 10px 28px rgb(0 0 0 / 0.14), 0 2px 6px rgb(0 0 0 / 0.08));
+  line-height: 1.4;
+}
+.post-more-actions[data-align="end"] > .post-more-actions-panel { inset-inline-start: auto; inset-inline-end: 0; }
+.post-more-actions-panel .post-format-choice { display: grid; gap: 2px; }
+.post-menu-heading {
+  padding: 0.35rem 0.7rem 0.1rem;
+  font-family: var(--ui-font, inherit);
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--post-menu-heading-ink, var(--ink-soft));
+}
+/* Menu items, not buttons: flat, left-aligned, one line. Doubled :root and the
+   :not() chain outrank every theme's generic button rule (the strongest,
+   Word97/Midnight's action-row bevel, is 0,8,1). */
+:root:root .post-more-actions-panel button.thread-reaction-button:not(.theme-swatch):not(.theme-menu__trigger):not(.theme-menu__option):not(.account-row):not(.copy-prompt__button) {
   box-sizing: border-box;
-  min-height: 2.5rem;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-width: 0;
+  min-height: var(--post-menu-item-height, 2.5rem);
   width: 100%;
   margin: 0;
-  padding: 0.5rem 0.75rem;
-  text-align: center;
+  padding: 0.45rem 0.9rem 0.45rem 0.7rem;
+  border: 0;
+  border-radius: var(--post-menu-item-radius, 0.35rem);
+  background: transparent;
+  box-shadow: none;
+  outline: none;
+  transform: none;
+  color: var(--post-menu-ink, var(--ink));
+  font-family: var(--ui-font, inherit);
+  font-size: 0.9rem;
+  font-weight: 500;
+  letter-spacing: normal;
+  line-height: 1.4;
+  text-align: left;
+  text-decoration: none;
+  text-transform: none;
+  white-space: nowrap;
 }
+:root:root .post-more-actions-panel button.thread-reaction-button:not(.theme-swatch):not(.theme-menu__trigger):not(.theme-menu__option):not(.account-row):not(.copy-prompt__button):is(:hover, :focus-visible):not([aria-pressed="true"]) {
+  background: var(--post-menu-hover-bg, var(--button-alt-bg, var(--active-bg)));
+  color: var(--post-menu-hover-ink, var(--post-menu-ink, var(--ink)));
+  outline: none;
+}
+:root:root .post-more-actions-panel button.post-retract-option:not(.theme-swatch):not(.theme-menu__trigger):not(.theme-menu__option):not(.account-row):not(.copy-prompt__button):not(:hover):not(:focus-visible) {
+  color: var(--post-menu-danger-ink, var(--status-error, var(--ink)));
+}
+/* Format choices: a check marks the current format, which does nothing when pressed. */
+.post-more-actions-panel .post-format-option::before { content: ""; width: 1.05rem; flex: none; text-align: center; font-weight: 700; }
+.post-more-actions-panel .post-format-option[aria-pressed="true"]::before { content: "\2713"; content: "\2713" / ""; }
+.post-more-actions-panel .post-format-option[aria-pressed="true"] { cursor: default; }
+.post-menu-divider { display: block; height: 0; margin: 0.2rem 0.4rem; border-top: var(--post-menu-divider, 1px solid var(--line)); }
+.post-menu-icon { width: 1.05rem; height: 1.05rem; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Inline variant (compact card's "More" row): no panel, so the format group sits
+   in the action row. The other format is an ordinary row button; the current one
+   reads as plain text in every theme. */
+.post-retraction-control > .post-format-choice { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+.post-retraction-control > .post-format-choice > * { white-space: nowrap; }
+.post-retraction-control > .post-format-choice > .post-menu-heading { padding: 0; text-transform: none; letter-spacing: 0; font-size: inherit; color: var(--ink-soft); }
+.post-retraction-control > .post-format-choice > .post-menu-heading::after { content: ":"; }
+:root:root .post-retraction-control > .post-format-choice > button[aria-pressed="true"]:not(.theme-swatch):not(.theme-menu__trigger):not(.theme-menu__option):not(.account-row):not(.copy-prompt__button) {
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  box-shadow: none;
+  transform: none;
+  color: var(--ink);
+  font-family: inherit;
+  font-weight: inherit;
+  letter-spacing: normal;
+  text-decoration: none;
+  text-transform: none;
+  cursor: default;
+}
+.post-retraction-control > .post-menu-divider,
+.post-retraction-control > .post-retract-option > .post-menu-icon { display: none; }
 .post-retraction-control .retraction-feedback,
 .post-retraction-control .retraction-details { flex-basis: 100%; min-width: 0; max-width: 100%; white-space: normal; overflow-wrap: anywhere; margin: 0; }
 

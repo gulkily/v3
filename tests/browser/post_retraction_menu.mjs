@@ -7,7 +7,7 @@ try {
     const context = await browser.newContext(mobile ? { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true } : {});
     const page = await context.newPage();
     page.setDefaultTimeout(5000);
-    await page.setContent(`<meta name="viewport" content="width=device-width, initial-scale=1"><style>${await readFile('public/assets/content-interactions.css', 'utf8')}</style><div style="margin:3rem"><div data-role="retraction-control" class="post-retraction-control"><details class="post-more-actions"><summary aria-label="More actions">…</summary><div class="post-more-actions-panel"><button data-action="retract-post" data-post-id="test">Retract post</button></div></details><p data-role="retraction-feedback" hidden></p></div><p id="outside">Post text</p><div data-role="retraction-control" class="post-retraction-control"><details class="post-more-actions" id="second"><summary aria-label="More actions">…</summary><div class="post-more-actions-panel"><button data-action="switch-post-format" data-post-id="other">Show as Markdown</button></div></details></div></div>`);
+    await page.setContent(`<meta name="viewport" content="width=device-width, initial-scale=1"><style>${await readFile('public/assets/content-interactions.css', 'utf8')}</style><div style="margin:3rem"><div data-role="retraction-control" class="post-retraction-control"><details class="post-more-actions"><summary aria-label="More actions">…</summary><div class="post-more-actions-panel"><button data-action="retract-post" data-post-id="test">Retract post</button></div></details><p data-role="retraction-feedback" hidden></p></div><p id="outside" style="margin-top:12rem">Post text</p><div data-role="retraction-control" class="post-retraction-control"><details class="post-more-actions" id="second"><summary aria-label="More actions">…</summary><div class="post-more-actions-panel"><button data-action="switch-post-format" data-post-id="other">Markdown</button></div></details></div></div>`);
     await page.addScriptTag({ content: await readFile('public/assets/post_retraction.js', 'utf8') });
     assert.equal(await page.getByRole('button', { name: 'Retract post' }).isVisible(), false);
     const summary = page.locator('summary[aria-label="More actions"]').first();
@@ -39,6 +39,13 @@ try {
   }
   // Zalgo transforms sibling cards. A panel can be visible in the DOM while
   // Activity or the composer actually receives the pointer at the menu item.
+  // The real partial's panel markup (Format: Plain text checked, Markdown, divider, Retract post).
+  const panelHtml = `<div class="post-format-choice" role="group" aria-labelledby="post-format-x">
+    <span class="post-menu-heading" id="post-format-x">Format</span>
+    <button type="button" class="thread-reaction-button post-format-option" aria-pressed="true">Plain text</button>
+    <button type="button" class="thread-reaction-button post-format-option" aria-pressed="false" data-action="switch-post-format" data-post-id="x" data-body-format="markdown">Markdown</button>
+    </div><span class="post-menu-divider" role="separator"></span>
+    <button type="button" class="thread-reaction-button post-retract-option" data-action="retract-post" data-post-id="x">Retract post</button>`;
   const cardCss = (await Promise.all(['site.css', 'content-interactions.css', 'theme-zalgo.css']
     .map(file => readFile(`public/assets/${file}`, 'utf8')))).join('\n');
   for (const width of [390, 1280]) {
@@ -55,10 +62,7 @@ try {
             <button class="thread-reaction-button">Like</button><button class="thread-reaction-button">Flag</button>
             <div class="post-retraction-control" data-role="retraction-control">
               <details class="post-more-actions"><summary aria-label="More actions">…</summary>
-                <div class="post-more-actions-panel">
-                  <button class="thread-reaction-button" data-action="switch-post-format">Show as plain text</button>
-                  <button class="thread-reaction-button" data-action="retract-post">Retract post</button>
-                </div>
+                <div class="post-more-actions-panel">${panelHtml}</div>
               </details>
             </div>
           </div>
@@ -74,8 +78,16 @@ try {
       const closedLayer = await card.evaluate(el => getComputedStyle(el).zIndex);
       if (mobile) await summary.tap();
       else await summary.press('Enter');
-      for (const name of ['Show as plain text', 'Retract post']) {
-        const hit = await page.getByRole('button', { name }).evaluate(el => {
+      for (const name of ['Plain text', 'Markdown', 'Retract post']) {
+        const item = page.getByRole('button', { name, exact: true });
+        const box = await item.boundingBox();
+        assert.ok(box.height < 48, `${theme} at ${width}px: ${name} stays on one line`);
+        assert.ok(box.x >= 0 && box.x + box.width <= width, `${theme} at ${width}px: ${name} stays on screen`);
+      }
+      assert.equal(await page.getByRole('button', { name: 'Plain text', exact: true }).getAttribute('data-action'), null,
+        'the current format has no switch action');
+      for (const name of ['Markdown', 'Retract post']) {
+        const hit = await page.getByRole('button', { name, exact: true }).evaluate(el => {
           const rect = el.getBoundingClientRect();
           return el.contains(document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2));
         });
