@@ -794,3 +794,4 @@ and repair its navigation and affected references. See the
 - [Quill post anchor](quill_post_anchor/quill_post_anchor_one_shot.md) — one-shot: Quill reply links use `#post-<ID>` so they land on the reply, and client post IDs are back to 8 hex (32 still accepted).
 - [Post menu second tap](post_menu_second_tap/post_menu_second_tap_one_shot.md) — one-shot: on touch screens the post "…" menu (and the card's other summary toggles) opens on the first tap; the permalink tap reveal no longer fires for summaries and labels.
 - [JetLAG HQ site](jetlag_site/jetlag_site_one_shot.md) — one-shot: a `jetlag` site profile (JetLAG HQ, for jetlaghq.com) and the JetLAG / JetLAG Night themes from jetlagfestival.com.
+- [File window copy](file_window_copy/file_window_copy_one_shot.md) — one-shot: post file windows get a Copy link next to Raw that copies the text (text link for now; icon to revisit).
