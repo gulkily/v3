@@ -8,7 +8,7 @@ use ForumRewrite\View\ThemeRegistry;
 
 final class SiteProfileRegistry
 {
-    private const DEFAULT_SITE_ID = 'zenmemes';
+    private const DEFAULT_SITE_ID = 'plain';
 
     /** @var null|array<string, array<string, mixed>> */
     private static ?array $profilesForTesting = null;
@@ -19,6 +19,18 @@ final class SiteProfileRegistry
     public static function all(): array
     {
         $profiles = self::$profilesForTesting ?? [
+            // The default: an unbranded v3 board, used when FORUM_SITE_ID names no profile.
+            'plain' => [
+                'name' => 'plain',
+                'displayName' => 'plain',
+                'defaultTheme' => 'auto',
+                'permittedThemes' => ['auto', 'light', 'dark', 'console', 'lcd', 'chicago', 'vapor', 'forge', 'sticker', 'bubblegum', 'spearmint', 'arena', 'thermal', 'whitehot', 'word97', 'midnight', 'zalgo', 'vaporgeist', 'gloss', 'glossdark', 'engagify', 'ochre'],
+                'browserNamespace' => 'plain',
+                'editorialContentKey' => 'plain',
+                'enabledExperienceKeys' => ['forum'],
+                'composerPrompt' => 'Start a thread...',
+                'presentationSlots' => ['navigation' => 'app', 'boardCard' => 'list', 'compose' => 'thread', 'about' => 'default', 'editorial' => 'plain', 'brandedStylesheet' => 'site'],
+            ],
             'zenmemes' => [
                 'name' => 'zenmemes',
                 'displayName' => 'zenmemes',
@@ -247,7 +259,7 @@ final class SiteProfileRegistry
     public static function validate(array $profiles): void
     {
         if (!isset($profiles[self::DEFAULT_SITE_ID])) {
-            throw new \RuntimeException('Site profiles must include the zenmemes fallback.');
+            throw new \RuntimeException('Site profiles must include the plain fallback.');
         }
 
         $browserNamespaces = [];

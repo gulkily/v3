@@ -17,6 +17,34 @@ final class ProfilePresentationContent
      * @var array<string, array{communityHeading:string, communityParagraphs:list<string>, docsIntro:string, architectureTitle:string, busyTitle:string, busyHeading:string, busyMessage:string, socialLinks:list<array{label:string, url:string}>, introText:string, graphHeading:string, graphParagraphs:list<string>, participationHeading:string, participationParagraphs:list<string>, portableHeading:string, portableParagraphs:list<string>}>
      */
     private const EDITORIAL = [
+        'plain' => [
+            'communityHeading' => 'The community',
+            'communityParagraphs' => [
+                'This board is meant for extraordinary people: founders, creators, researchers, artists, organizers, and people who make the local internet more alive.',
+            ],
+            'docsIntro' => '%s keeps its public state in Git and builds the site\'s pages from it. These docs are rendered from the same repository.',
+            'architectureTitle' => '%s public architecture',
+            'busyTitle' => 'Temporarily Busy',
+            'busyHeading' => 'Temporarily Busy',
+            'busyMessage' => 'The site is temporarily busy. This page will reload on its own.',
+            'socialLinks' => [],
+            'introText' => '%s is a small forum for people who want a more durable local internet: readable in public, accountable through identity, and portable enough that the community is not trapped inside a single server.',
+            'graphHeading' => 'A continuous social graph',
+            'graphParagraphs' => [
+                'Membership grows through a continuous social graph. Every new participant is invited or approved by someone already trusted by the community, so there is always a visible path of accountability back into the group.',
+                'That does not make one person the gatekeeper. It makes trust legible: people can see how the community expands, who vouched for whom, and where responsibility lives.',
+            ],
+            'participationHeading' => 'How participation works',
+            'participationParagraphs' => [
+                'Anyone can read the public board. Posting uses a browser-held identity key, and the site helps set that up when someone first contributes.',
+                'Approved identities help the community distinguish trusted participation from the wider public record. The <a href="/users/">Users</a> and <a href="/activity/">Activity</a> pages expose that social layer directly.',
+            ],
+            'portableHeading' => 'Portable by design',
+            'portableParagraphs' => [
+                'The forum data is designed to be backed up, audited, and reconstructed. The <a href="/tools/backup/">Backup</a> page provides downloadable snapshots of the content repository and read-model database.',
+                'For technical users and agents, the <a href="/api/">plain-text API</a> and <a href="/llms.txt">llms.txt</a> describe machine-readable entry points.',
+            ],
+        ],
         'zenmemes' => [
             'communityHeading' => 'The community',
             'communityParagraphs' => [

@@ -12,7 +12,7 @@ final class PresentationSlotRegistry
         'boardCard' => ['fallback' => 'thread', 'choices' => ['thread', 'quote', 'list']],
         'compose' => ['fallback' => 'thread', 'choices' => ['thread', 'qdb']],
         'about' => ['fallback' => 'default', 'choices' => ['default', 'chouse', 'short']],
-        'editorial' => ['fallback' => 'zenmemes', 'choices' => ['zenmemes', 'boston', 'qdb', 'mitrapclub', 'jetlag']],
+        'editorial' => ['fallback' => 'plain', 'choices' => ['plain', 'zenmemes', 'boston', 'qdb', 'mitrapclub', 'jetlag']],
         'brandedStylesheet' => ['fallback' => 'site', 'choices' => ['site', 'chouse', 'qdb', 'mitrapclub', 'underground', 'jetlag']],
         'toolsNav' => ['fallback' => 'visible', 'choices' => ['visible', 'hidden']],
         'favicon' => ['fallback' => 'default', 'choices' => ['default', 'chouse', 'qdb', 'mitrapclub', 'jetlag']],
