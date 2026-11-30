@@ -231,6 +231,7 @@ checklists, and proposals remain at the top level or in the collections below.
 
 ## Feature folders
 
+- [Plain About copy](plain_about_copy/plain_about_copy_one_shot.md): follow-up to plain_default_site; plain's About page drops the ZenMemes copy (one-shot).
 - [Plain default site](plain_default_site/plain_default_site_step1_solution_assessment.md) — a `plain` site profile becomes the default and ZenMemes becomes `FORUM_SITE_ID=zenmemes`; Step 3 approved (Option A; per-site folders saved for a later round).
 - [Visitor statistics authenticated-user bars](visitor_statistics_authenticated_bars/visitor_statistics_authenticated_bars_one_shot.md) — show authenticated users as bars and eligible requests as a line.
 
