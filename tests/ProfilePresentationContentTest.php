@@ -40,8 +40,8 @@ final class ProfilePresentationContentTest
         $profile = SiteProfileRegistry::all()['chouse'];
         $profile['presentationSlots']['editorial'] = 'untrusted-content.php';
 
-        assertSame('zenmemes', PresentationSlotRegistry::resolve($profile, 'editorial'));
-        assertSame('Meme Oven Is Busy', ProfilePresentationContent::busy($profile)['heading']);
+        assertSame('plain', PresentationSlotRegistry::resolve($profile, 'editorial'));
+        assertSame('Temporarily Busy', ProfilePresentationContent::busy($profile)['heading']);
         assertSame('chouse public architecture', ProfilePresentationContent::platformDocs($profile)['architectureTitle']);
     }
 

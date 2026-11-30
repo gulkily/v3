@@ -90,7 +90,7 @@ final class ThreadThemeTest
         [$root, $database, $service, $application] = $this->environment();
         $thread = $this->thread($service, 'Listed', 'Opening post', self::OPERATOR);
         $profiles = SiteProfileRegistry::all();
-        $profiles['zenmemes']['pageThemes'] = ['/threads/' . $thread => 'engagify'];
+        $profiles['plain']['pageThemes'] = ['/threads/' . $thread => 'engagify'];
         SiteProfileRegistry::setProfilesForTesting($profiles);
         try {
             threadThemeAssertContains('data-page-theme="engagify"', $this->render($application, '/threads/' . rawurlencode($thread)));

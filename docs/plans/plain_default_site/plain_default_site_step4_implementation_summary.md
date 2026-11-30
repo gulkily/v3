@@ -33,3 +33,23 @@ Baseline: on `aa95b4cf`, the smoke set plus `SiteProfileRegistryTest` and `Prese
   - Retrospective stage-work assessment: **0.15**.
 
 *— Claude · 2026-11-30 UTC · Model: claude-opus-5-5*
+
+## Stage 2 - Tests follow the new default
+
+**Original estimate: 0.30** (unchanged)
+
+- Changes:
+  - `tests/run.php`: a test class may declare `const SITE_ID = '<profile>'`, and each of its tests then runs under that profile; the runner restores the setting afterwards. Before this, seven test files each carried their own `withSite()` helper, and tests that clear `FORUM_SITE_ID` in `finally` change it for whatever runs next in the same process. The constant is set once per class and reset per test, so a class can't leak its profile into the next one.
+  - `SITE_ID = 'zenmemes'` added to `LocalAppSmokeTest`, `BoardListTest` and `GalleryPageTest`, which check ZenMemes behavior (the Zen strip, page themes, Gloss, the busy copy and its storage keys).
+  - Tests about the default now expect plain: `LocalAppSmokeTest::testBoardPageRendersActiveSiteProfilePerFormSiteId` (unset is plain; zenmemes is checked by name), `DeploymentSettingsTest` (`FORUM_SITE_ID: plain (default)`), `PlatformDocsPageTest`, `ProfilePresentationContentTest` (the fallback is plain, "Temporarily Busy"), and `ThreadThemeTest` (page theme set on plain).
+  - Found by the tests: the Agents page needs the profile's agent prompts, so plain would have lost `/agent/`. The three prompts are generic (origin and display name only), so they moved into one shared `AGENT_PROMPTS` constant used by both plain and zenmemes. `PresentationProfileMatrixTest` now expects the agent entry points on plain too, except the home-page link, which lives in the first-visit intro that only ZenMemes has. Giving plain an intro is new copy, so it stays out of scope.
+  - Pre-existing failure fixed: `ProfileThemePresentationTest` failed on `aa95b4cf` (it expected flag-gated Zalgo and Vaporgeist in the theme menu while their flags are off). It now computes the expected list with `ThemeRegistry::permitted()`.
+- Verification:
+  - Serial run of the smoke set plus every test file that mentions zenmemes, Gloss, the Zen strip, the busy copy, `FORUM_SITE_ID` or `SiteProfileRegistry` (69 files): 1251 run, 1251 passed. The full suite was not run.
+  - Browser tests that mention zenmemes but start a server without a site ID: `browser_keychain`, `compose_layout_stability`, `visit_history`, `image_content_browser` and `offline_card_extra_line` all passed (`npm install` of the existing `playwright-core` dev dependency, not committed). The other 50 browser tests that mention zenmemes set `FORUM_SITE_ID` themselves; not run.
+  - Python tests that mention the site set it explicitly (`zenmemes` or `qdb`); not run.
+- Notes:
+  - **Pre-existing, not fixed here:** the same 69-file run with `--jobs=4` fails 20–36 tests with "Read model unavailable (schema_identity_mismatch / metadata_unreadable)" and signing errors, on `aa95b4cf` and on this branch alike; serially they all pass. Parallel workers seem to share read-model or queue state. `./v3 fulltest` uses every core, so it may hit this too. Recorded for Ilya as a separate item; the fix is in the test harness, not in this cycle's files.
+  - Retrospective stage-work assessment: **0.35** (the agent-prompt discovery and the pre-existing fix).
+
+*— Claude · 2026-11-30 UTC · Model: claude-opus-5-5*

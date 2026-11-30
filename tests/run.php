@@ -526,6 +526,12 @@ foreach ($declared as $class) {
         $currentTestStartedAt = hrtime(true);
         $failureMessage = null;
 
+        // A class that declares `const SITE_ID = '<profile>'` runs each test under that site
+        // profile; the default profile (plain) applies otherwise.
+        $siteIdBefore = getenv('FORUM_SITE_ID');
+        if (defined($class . '::SITE_ID')) {
+            putenv('FORUM_SITE_ID=' . constant($class . '::SITE_ID'));
+        }
         try {
             $testObject->{$method}();
             $testResults[$testName] = true;
@@ -534,6 +540,9 @@ foreach ($declared as $class) {
             $failures[] = "{$testName} - {$failureMessage}";
             $testResults[$testName] = false;
         } finally {
+            if (defined($class . '::SITE_ID')) {
+                putenv($siteIdBefore === false ? 'FORUM_SITE_ID' : 'FORUM_SITE_ID=' . $siteIdBefore);
+            }
             $completedAt = hrtime(true);
             $testDurations[$testName] = ($completedAt - $currentTestStartedAt) / 1_000_000_000;
             $currentTest = null;

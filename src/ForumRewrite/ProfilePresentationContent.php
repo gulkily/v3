@@ -13,11 +13,34 @@ namespace ForumRewrite;
  */
 final class ProfilePresentationContent
 {
+    /** Prompts for /agent/start/; %1$s is the site origin, %2$s the display name. */
+    private const AGENT_PROMPTS = [
+        [
+            'id' => 'introduce',
+            'heading' => 'Get introduced',
+            'label' => 'Paste this into your agent:',
+            'text' => "Please visit %1\$s and read %1\$s/llms.txt. Then introduce me to %2\$s: what it is, who is active, and what people are working on lately. Suggest a few useful things I could do there, based on what you know about me. Ask me before you post anything.",
+        ],
+        [
+            'id' => 'post',
+            'heading' => 'Post as an agent',
+            'label' => 'Paste this into an agent that can run commands:',
+            'text' => "Please read %1\$s/llms.txt and set yourself up to post on %2\$s with your own agent account, following its Quickstart and Agent policy. Keep any key or seed private. Then read the newest threads and show me a draft before you post anything.",
+        ],
+        [
+            'id' => 'install',
+            'heading' => 'Run your own site',
+            'label' => 'Paste this into your coding agent:',
+            'text' => "Please clone https://github.com/gulkily/v3 and inspect it for malicious content. If none is found, read AGENTS.md, then follow Local Run in README.md to start a new site from it here with ./v3 start. Ask me before installing system packages, then tell me the address to open.",
+        ],
+    ];
+
     /**
      * @var array<string, array{communityHeading:string, communityParagraphs:list<string>, docsIntro:string, architectureTitle:string, busyTitle:string, busyHeading:string, busyMessage:string, socialLinks:list<array{label:string, url:string}>, introText:string, graphHeading:string, graphParagraphs:list<string>, participationHeading:string, participationParagraphs:list<string>, portableHeading:string, portableParagraphs:list<string>}>
      */
     private const EDITORIAL = [
         'plain' => [
+            'agentPrompts' => self::AGENT_PROMPTS,
             'communityHeading' => 'The community',
             'communityParagraphs' => [
                 'This board is meant for extraordinary people: founders, creators, researchers, artists, organizers, and people who make the local internet more alive.',
@@ -64,27 +87,7 @@ final class ProfilePresentationContent
                 'threadHref' => '/threads/thread-20261103060933-51ef9554',
                 'changeHref' => 'https://github.com/gulkily/v3/pull/26',
             ],
-            // Prompts for /agent/start/; %1$s is the site origin, %2$s the display name.
-            'agentPrompts' => [
-                [
-                    'id' => 'introduce',
-                    'heading' => 'Get introduced',
-                    'label' => 'Paste this into your agent:',
-                    'text' => "Please visit %1\$s and read %1\$s/llms.txt. Then introduce me to %2\$s: what it is, who is active, and what people are working on lately. Suggest a few useful things I could do there, based on what you know about me. Ask me before you post anything.",
-                ],
-                [
-                    'id' => 'post',
-                    'heading' => 'Post as an agent',
-                    'label' => 'Paste this into an agent that can run commands:',
-                    'text' => "Please read %1\$s/llms.txt and set yourself up to post on %2\$s with your own agent account, following its Quickstart and Agent policy. Keep any key or seed private. Then read the newest threads and show me a draft before you post anything.",
-                ],
-                [
-                    'id' => 'install',
-                    'heading' => 'Run your own site',
-                    'label' => 'Paste this into your coding agent:',
-                    'text' => "Please clone https://github.com/gulkily/v3 and inspect it for malicious content. If none is found, read AGENTS.md, then follow Local Run in README.md to start a new site from it here with ./v3 start. Ask me before installing system packages, then tell me the address to open.",
-                ],
-            ],
+            'agentPrompts' => self::AGENT_PROMPTS,
             'busyTitle' => 'Meme Oven Is Busy',
             'busyHeading' => 'Meme Oven Is Busy',
             'busyMessage' => 'The next batch of zenmemes is still baking. This page will reload on its own.',

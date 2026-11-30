@@ -130,9 +130,10 @@ final class PresentationProfileMatrixTest
                 putenv('FORUM_SITE_ID=' . $profileId);
                 foreach (['1', '0'] as $value) {
                     putenv($flag . '=' . $value);
-                    $shown = $profileId === 'zenmemes' && $value === '1';
+                    $shown = in_array($profileId, ['plain', 'zenmemes'], true) && $value === '1';
                     $context = $profileId . ' ' . $flag . '=' . $value;
-                    assertSame($shown, str_contains($this->render($application, '/'), '<a href="/agent/start/">Use with your agent</a>'), $context);
+                    // The home page link sits in the first-visit intro, which only ZenMemes has.
+                    assertSame($shown && $profileId === 'zenmemes', str_contains($this->render($application, '/'), '<a href="/agent/start/">Use with your agent</a>'), $context);
                     assertSame($shown, str_contains($this->render($application, '/about/'), '<a href="/agent/start/">Use with your agent</a>'), $context);
                     assertSame($shown, str_contains($this->render($application, '/tools/'), 'href="/agent/"'), $context);
                     assertSame($shown, str_contains($this->render($application, '/agent/start/'), 'data-copy-prompt'), $context);

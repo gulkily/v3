@@ -31,6 +31,9 @@ use ForumRewrite\Write\StaticArtifactInvalidator;
 
 final class LocalAppSmokeTest
 {
+    /** These tests check ZenMemes behavior and branding. */
+    public const SITE_ID = 'zenmemes';
+
     private string $databasePath;
     private string $repositoryRoot;
 
@@ -5627,6 +5630,9 @@ PHP;
         $application = new Application(dirname(__DIR__), $repositoryRoot, $databasePath);
 
         putenv('FORUM_SITE_ID');
+        $plainBoard = $this->render($application, '/');
+
+        putenv('FORUM_SITE_ID=zenmemes');
         $zenmemesBoard = $this->render($application, '/');
 
         putenv('FORUM_SITE_ID=chouse');
@@ -5637,7 +5643,8 @@ PHP;
             putenv('FORUM_SITE_ID');
         }
 
-        // ZenMemes uses the app shell, whose wordmark links home.
+        // With no site ID the board is plain; plain and ZenMemes both use the app shell, whose wordmark links home.
+        assertStringContains('<span class="site-brand__mark" aria-hidden="true"></span>plain</a></p>', $plainBoard);
         assertStringContains('<span class="site-brand__mark" aria-hidden="true"></span>zenmemes</a></p>', $zenmemesBoard);
         assertStringContains('<p class="eyebrow">chouse</p>', $chouseBoard);
         assertStringContains('data-default-theme="auto"', $zenmemesBoard);
