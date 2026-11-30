@@ -36,38 +36,61 @@ const styles = ['site', 'sqlite', 'thread-list', 'tags'].map(name => `<link rel=
       });
       const label = `${theme} ${width}px`;
       const toolbar = page.locator('[data-role="offline-reader-content"] > .board-toolbar');
-      const current = () => toolbar.locator('[aria-current]').evaluateAll(nodes => nodes.map(node => node.textContent));
-      const layout = async () => {
+      const current = () => toolbar.locator('a[aria-current]:not(.board-tag-filter a)').evaluateAll(nodes => nodes.map(node => node.textContent));
+      const layout = async (directory = false) => {
         const box = selector => toolbar.locator(selector).boundingBox();
-        const [filter, sort, tags, bar] = [await box('.board-filter'), await box('.board-sort'), await box('.board-tags-link'), await toolbar.boundingBox()];
+        const [filter, sort, tags, bar] = [await box('.board-filter'), await box(':scope > .board-sort'), await box(directory ? '.board-tags-link' : '.board-tag-filter'), await toolbar.boundingBox()];
         assert.equal(Math.round(filter.y), Math.round(sort.y), `${label}: filter and sort share a row`);
         // Themes that frame the toolbar as a window (Word97) pad it, so measure against its content edge.
         const inset = await toolbar.evaluate(node => { const style = getComputedStyle(node); return parseFloat(style.paddingRight) + parseFloat(style.borderRightWidth); });
-        assert.ok(Math.abs(tags.x + tags.width - (bar.x + bar.width - inset)) < 2, `${label}: Tags at the right`);
+        if (directory) {
+          assert.ok(Math.abs(tags.x + tags.width - (bar.x + bar.width - inset)) < 2, `${label}: Tags at the right`);
+        } else {
+          assert.ok(tags.x < sort.x, `${label}: Tags next to the view filters`);
+        }
         assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), `${label}: no page overflow`);
       };
 
       // Board: All and Newest current; choosing a sort updates the toolbar in place.
       await page.goto('http://offline.test/threads/');
-      await toolbar.waitFor();
+      await toolbar.waitFor({ timeout: 10000 }).catch(async error => {
+        const status = await page.locator('[data-role="offline-reader-status"]').textContent();
+        throw new Error(`${label}: ${status} ${errors.join(' ')}`, { cause: error });
+      });
       assert.equal(await page.locator('.board-controls-nav').count(), 0, `${label}: old controls gone`);
       assert.deepEqual(await current(), ['All', 'Newest']);
-      assert.equal(await toolbar.locator('.board-sort > summary').textContent(), 'Sort by Newest');
+      const sort = toolbar.locator(':scope > .board-sort');
+      const tags = toolbar.locator('.board-tag-filter');
+      assert.equal(await sort.locator('summary').textContent(), 'Sort by Newest');
       await layout();
       if (shots) await page.screenshot({ path: path.join(shots, `before-${theme}-${width}.png`), fullPage: true });
-      await toolbar.locator('.board-sort > summary').click();
+      await sort.locator('summary').click();
       if (shots) await page.screenshot({ path: path.join(shots, `board-${theme}-${width}.png`), clip: { x: 0, y: 0, width, height: 360 } });
-      await toolbar.locator('.board-sort__menu a', { hasText: 'Top' }).click();
+      await sort.getByRole('link', { name: 'Top' }).click();
       await page.waitForURL(/\/threads\/\?view=all&sort=top/);
       assert.deepEqual(await current(), ['All', 'Top']);
-      assert.equal(await toolbar.locator('.board-sort').evaluate(details => details.open), false, `${label}: sort menu closes`);
+      assert.equal(await sort.evaluate(details => details.open), false, `${label}: sort menu closes`);
+      await tags.locator('summary').click();
+      const choice = tags.locator('a').filter({ hasText: /^#/ }).first();
+      const selected = await choice.textContent();
+      await choice.click();
+      await page.waitForURL(url => url.searchParams.get('tag') === selected.slice(1));
+      assert.equal(await tags.locator('summary').textContent(), 'Tags ' + selected);
+      await tags.locator('summary').click();
+      await tags.getByRole('link', { name: 'Any tag' }).click();
+      await page.waitForURL(url => !url.searchParams.has('tag'));
+      assert.equal(await tags.locator('summary').textContent(), 'Tags');
+
+      await page.goto('http://offline.test/threads/?view=all&tag=not-in-snapshot');
+      await page.getByText('No saved threads match #not-in-snapshot.').waitFor();
+      assert.equal(await page.locator('article.thread-card').count(), 0);
 
       // Tags: only Tags is current.
       await page.goto('http://offline.test/tags/');
       await page.locator('.tags-section-card').waitFor();
       assert.deepEqual(await current(), ['Tags']);
       assert.equal(await toolbar.locator('button').count(), 0, `${label}: no disabled New Post`);
-      await layout();
+      await layout(true);
       if (shots) await page.screenshot({ path: path.join(shots, `tags-${theme}-${width}.png`), clip: { x: 0, y: 0, width, height: 360 } });
       assert.deepEqual(errors, [], `${label}: no page errors`);
       await context.close();

@@ -1222,6 +1222,31 @@ pre {
   background: var(--active-bg);
 }
 
+.board-toolbar:has(.board-tag-filter) > .board-filter {
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.board-tag-filter {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.board-tag-filter > summary,
+.board-tag-filter .nav-link,
+.board-list .board-empty {
+  overflow-wrap: anywhere;
+}
+
+.board-tag-filter .board-sort__menu {
+  width: 11rem;
+  max-width: calc(100vw - 2rem);
+}
+
+.board-tag-filter .nav-link[aria-current] {
+  border-color: var(--active-line);
+}
+
 .board-tags-link {
   margin-left: auto;
 }

@@ -42,6 +42,18 @@ final class BoardListingQueryTest
         assertSame([], $pdo->query(BoardListingQuery::context('liked', 'top')['querySql'])->fetchAll());
     }
 
+    public function testTagFilterMatchesBoardTagsAndLabelsCaseInsensitively(): void
+    {
+        $pdo = $this->fixture();
+        $pdo->exec("UPDATE threads SET board_tags_json = '[\"MeTa\"]', thread_labels_json = '[\"like\"]' WHERE root_post_id = 'thread-005'");
+        $pdo->exec("UPDATE threads SET thread_labels_json = '[\"META\",\"pinned\"]' WHERE root_post_id = 'thread-007'");
+        $query = BoardListingQuery::context('all', 'oldest', 'Meta');
+        assertSame('board-all-oldest-meta', $query['queryKey']);
+        assertSame(['thread-007', 'thread-005'], $pdo->query($query['querySql'])->fetchAll(PDO::FETCH_COLUMN));
+        $liked = BoardListingQuery::context('liked', 'oldest', 'meta');
+        assertSame(['thread-005'], $pdo->query($liked['querySql'])->fetchAll(PDO::FETCH_COLUMN));
+    }
+
     public function fixture(): PDO
     {
         $pdo = new PDO('sqlite::memory:');

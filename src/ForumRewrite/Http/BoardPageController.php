@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace ForumRewrite\Http;
 
 use ForumRewrite\PresentationSlotRegistry;
+use ForumRewrite\ReadModel\TagGrouping;
 use ForumRewrite\ReadModel\ThreadRepository;
 use ForumRewrite\Qdb\QdbBoardPolicy;
 use ForumRewrite\Support\FeatureFlags\FeatureFlagRegistry;
@@ -38,14 +39,18 @@ final class BoardPageController
 
     /** Threads per board list page; pinned threads come on the first page in addition. */
     private const LIST_PAGE_SIZE = 50;
+    private const TAG_MENU_SIZE = 5;
 
-    public function board(string $view, string $sort, string $activeSection = 'board', int $page = 1, ?QdbBoardPolicy $qdbPolicy = null, mixed $listPage = null, bool $zenHome = false): string
+    public function board(string $view, string $sort, string $activeSection = 'board', int $page = 1, ?QdbBoardPolicy $qdbPolicy = null, mixed $listPage = null, bool $zenHome = false, string $tag = ''): string
     {
         // No view in the URL: Liked, or All when nothing besides pinned threads is liked yet.
         $defaultView = $view === '' && $qdbPolicy === null;
         $view = $defaultView ? 'liked' : BoardViewOptions::normalizeView($view);
         $sort = BoardViewOptions::normalizeSort($sort);
         $fellBackToAll = false;
+        $boardCardSlot = PresentationSlotRegistry::resolve(\ForumRewrite\SiteProfileRegistry::active(), 'boardCard');
+        $listBoard = $boardCardSlot === 'list' && $qdbPolicy === null;
+        $tag = $listBoard ? $tag : '';
         if ($qdbPolicy !== null && $view === 'all' && in_array($activeSection, ['latest', 'top', 'leetness', 'queue'], true)
             && $sort === (in_array($activeSection, ['latest', 'queue'], true) ? 'newest' : $activeSection)) {
             $selected = \ForumRewrite\ReadModel\QdbPage::page($this->routeServices->pdo(), $activeSection, $page);
@@ -53,19 +58,20 @@ final class BoardPageController
             $qdbQuoteCount = $selected['count'];
             $pagination = $qdbPolicy->pagination($selected['count'], $selected['page'], '/' . $activeSection);
         } else {
-            $threads = $this->fetchBoardThreads($view, $sort, $qdbPolicy);
+            $source = ThreadRepository::fetchThreads($this->routeServices->pdo());
+            $threads = $this->selectBoardThreads($source, $view, $sort, $qdbPolicy);
             if ($defaultView && !$this->hasUnpinned($threads)) {
                 $view = 'all';
                 $fellBackToAll = true;
-                $threads = $this->fetchBoardThreads($view, $sort, null);
+                $threads = $this->selectBoardThreads($source, $view, $sort, null);
             }
             $qdbQuoteCount = $qdbPolicy?->quoteCount($threads) ?? 0;
             $qdbPresentation = $qdbPolicy?->paginate($threads, $activeSection, $page);
             $threads = $qdbPresentation['threads'] ?? $threads;
             $pagination = $qdbPresentation['pagination'] ?? null;
         }
-        $viewOptions = BoardViewOptions::viewOptions($view, $sort);
-        $sortOptions = BoardViewOptions::sortOptions($view, $sort);
+        $viewOptions = BoardViewOptions::viewOptions($view, $sort, $tag);
+        $sortOptions = BoardViewOptions::sortOptions($view, $sort, $tag);
         $qdbPendingCount = null;
         if ($qdbPolicy !== null && \ForumRewrite\Qdb\QdbModeration::current()->isActive()) {
             // The footer counts approved and pending quotes, as the original did, on every board page.
@@ -78,9 +84,20 @@ final class BoardPageController
         $viewerReactionState = $qdbPolicy?->viewerReactionState($threads) ?? ['voted' => [], 'flagged' => []];
         $voteCaptionPair = $qdbPolicy?->selectCaptionPair();
         $qdbVoteTags = $qdbPolicy?->voteTags() ?? [];
-        $boardCardSlot = PresentationSlotRegistry::resolve(\ForumRewrite\SiteProfileRegistry::active(), 'boardCard');
-        if ($boardCardSlot === 'list' && $qdbPolicy === null) {
-            return $this->boardList($view, $sort, $threads, $viewOptions, $sortOptions, \ForumRewrite\Pagination\PageNavigation::pageNumber($listPage), $fellBackToAll && \ForumRewrite\SiteProfileRegistry::gettingStarted(), $zenHome);
+        if ($listBoard) {
+            $commonTags = [];
+            foreach (TagGrouping::previewsFromUniqueThreads($source, 0) as $group) {
+                if (BoardViewOptions::normalizeTag($group['tag']) !== '') {
+                    $commonTags[] = $group['tag'];
+                    if (count($commonTags) === self::TAG_MENU_SIZE) break;
+                }
+            }
+            return $this->boardList(
+                $view, $sort, self::filterByTag($threads, $tag), $viewOptions, $sortOptions,
+                \ForumRewrite\Pagination\PageNavigation::pageNumber($listPage),
+                $fellBackToAll && \ForumRewrite\SiteProfileRegistry::gettingStarted(), $zenHome,
+                $tag, BoardViewOptions::tagOptions($view, $sort, $tag, $commonTags),
+            );
         }
 
         return $this->routeServices->renderPageTemplate(
@@ -140,13 +157,13 @@ final class BoardPageController
      * @param array<int, array{label:string,href:string,is_active:bool,key:string}> $viewOptions
      * @param array<int, array{label:string,href:string,is_active:bool,key:string}> $sortOptions
      */
-    private function boardList(string $view, string $sort, array $threads, array $viewOptions, array $sortOptions, int $number, bool $showGettingStarted = false, bool $zenHome = false): string
+    private function boardList(string $view, string $sort, array $threads, array $viewOptions, array $sortOptions, int $number, bool $showGettingStarted, bool $zenHome, string $tag, array $tagOptions): string
     {
         $pinned = array_values(array_filter($threads, fn (array $thread): bool => $this->isPinned($thread)));
         $latest = array_values(array_filter($threads, fn (array $thread): bool => !$this->isPinned($thread)));
         $items = array_slice($latest, ($number - 1) * self::LIST_PAGE_SIZE, self::LIST_PAGE_SIZE);
         $hasNext = $number * self::LIST_PAGE_SIZE < count($latest);
-        $pagination = \ForumRewrite\Pagination\PageNavigation::numbered('/threads/', self::listState($view, $sort), $number, $hasNext, $items === []);
+        $pagination = \ForumRewrite\Pagination\PageNavigation::numbered('/threads/', self::listState($view, $sort, $tag), $number, $hasNext, $items === []);
         $pinned = $number === 1 ? $pinned : [];
         $imagesEnabled = $this->routeServices->featureFlags()->isEnabled(FeatureFlagRegistry::LIST_THUMBNAILS_ENABLED);
         $pinned = \ForumRewrite\Images\ListThumbnails::attach($this->routeServices->pdo(), $this->repositoryRoot, $imagesEnabled, $pinned, 'root_post_id', true);
@@ -161,7 +178,11 @@ final class BoardPageController
         return $this->routeServices->renderPageTemplate(
             'board_list.php',
             [
-                'listingQuery' => \ForumRewrite\Tools\BoardListingQuery::context($view, $sort),
+                'listingQuery' => \ForumRewrite\Tools\BoardListingQuery::context($view, $sort, $tag),
+                'tag' => $tag,
+                'tagOptions' => $tagOptions,
+                'clearTagHref' => BoardViewOptions::threadsHref($view, $sort),
+                'showAllHref' => BoardViewOptions::threadsHref('all', $sort, $tag),
                 'view' => $view,
                 'sort' => $sort,
                 'viewOptions' => $viewOptions,
@@ -224,19 +245,21 @@ final class BoardPageController
      * page 1 for a pinned thread. Null for QDB boards, card layouts and
      * threads outside this view.
      */
-    public function listWithLocation(string $view, string $sort, mixed $with): ?string
+    public function listWithLocation(string $view, string $sort, mixed $with, string $tag = ''): ?string
     {
         $id = \ForumRewrite\Pagination\PageNavigation::withId($with);
         if ($id === null || PresentationSlotRegistry::resolve(\ForumRewrite\SiteProfileRegistry::active(), 'boardCard') !== 'list') return null;
         $sort = BoardViewOptions::normalizeSort($sort);
+        $source = ThreadRepository::fetchThreads($this->routeServices->pdo());
         if ($view === '') {
-            $threads = $this->fetchBoardThreads('liked', $sort, null);
+            $threads = $this->selectBoardThreads($source, 'liked', $sort, null);
             $view = $this->hasUnpinned($threads) ? 'liked' : 'all';
-            if ($view === 'all') $threads = $this->fetchBoardThreads($view, $sort, null);
+            if ($view === 'all') $threads = $this->selectBoardThreads($source, $view, $sort, null);
         } else {
             $view = BoardViewOptions::normalizeView($view);
-            $threads = $this->fetchBoardThreads($view, $sort, null);
+            $threads = $this->selectBoardThreads($source, $view, $sort, null);
         }
+        $threads = self::filterByTag($threads, $tag);
         $latest = array_values(array_filter($threads, fn (array $thread): bool => !$this->isPinned($thread)));
         $index = array_search($id, array_map(static fn (array $thread): string => (string) $thread['root_post_id'], $latest), true);
         if ($index === false) {
@@ -244,7 +267,7 @@ final class BoardPageController
             if (!$pinned) return null;
             $index = 0;
         }
-        return \ForumRewrite\Pagination\PageNavigation::withLocation('/threads/', self::listState($view, $sort), intdiv($index, self::LIST_PAGE_SIZE) + 1, $id);
+        return \ForumRewrite\Pagination\PageNavigation::withLocation('/threads/', self::listState($view, $sort, $tag), intdiv($index, self::LIST_PAGE_SIZE) + 1, $id);
     }
 
     /** @param array<int, array<string, mixed>> $threads */
@@ -257,11 +280,12 @@ final class BoardPageController
     }
 
     /** @return array<string,string> View and sort for links, leaving out the defaults (liked, newest). */
-    private static function listState(string $view, string $sort): array
+    private static function listState(string $view, string $sort, string $tag): array
     {
         $state = [];
-        if ($view !== 'liked') $state['view'] = $view;
+        if ($view !== 'liked' || $tag !== '') $state['view'] = $view;
         if ($sort !== 'newest') $state['sort'] = $sort;
+        if ($tag !== '') $state['tag'] = $tag;
         return $state;
     }
 
@@ -317,10 +341,10 @@ final class BoardPageController
     /**
      * @return array<int, array<string, mixed>>
      */
-    private function fetchBoardThreads(string $view, string $sort, ?QdbBoardPolicy $qdbPolicy): array
+    private function selectBoardThreads(array $source, string $view, string $sort, ?QdbBoardPolicy $qdbPolicy): array
     {
         $threads = array_values(array_filter(
-            ThreadRepository::fetchThreads($this->routeServices->pdo()),
+            $source,
             fn (array $thread): bool => $this->matchesView($thread, $view)
         ));
         if ($qdbPolicy !== null) {
@@ -330,6 +354,14 @@ final class BoardPageController
         usort($threads, fn (array $left, array $right): int => $this->compareThreads($left, $right, $sort, $qdbPolicy));
 
         return $threads;
+    }
+
+    private static function filterByTag(array $threads, string $tag): array
+    {
+        return $tag === '' ? $threads : array_values(array_filter(
+            $threads,
+            static fn (array $thread): bool => in_array($tag, TagGrouping::threadTags($thread), true),
+        ));
     }
 
     /**

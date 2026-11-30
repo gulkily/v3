@@ -122,6 +122,39 @@ final class TagPaginationTest
         } finally { @unlink($database); }
     }
 
+    public function testThreadsTagFilterCombinesWithViewSortAndPagination(): void
+    {
+        [$app, $pdo, $database] = $this->environment();
+        try {
+            $pdo->exec("UPDATE threads SET board_tags_json = '[\"PAGE\"]', thread_labels_json = '[\"like\"]' WHERE root_post_id = 'paged-000'");
+            $pdo->exec("UPDATE threads SET thread_labels_json = '[\"like\"]' WHERE root_post_id = 'paged-001'");
+            $pdo->exec("UPDATE threads SET board_tags_json = '[\"other\"]', thread_labels_json = '[\"pinned\"]' WHERE root_post_id = 'paged-002'");
+            $url = '/threads/?view=all&sort=oldest&tag=page';
+            $html = $this->render($app, '/threads/?view=all&sort=oldest&tag=PaGe');
+            assertStringContains('Tags #page</summary>', $html);
+            assertStringContains('/threads/?view=liked&amp;sort=oldest&amp;tag=page', $html);
+            assertStringContains('/threads/?view=all&amp;sort=top&amp;tag=page', $html);
+            assertStringContains('href="/threads/?view=all&amp;sort=oldest">Any tag', $html);
+            assertStringContains('href="/tags/">Browse all tags', $html);
+            assertStringContains('id="post-paged-000"', $html);
+            assertStringContains('id="post-paged-003"', $html);
+            assertStringNotContains('id="post-paged-002"', $html);
+            assertStringNotContains('id="post-paged-064"', $html);
+            assertStringContains('/threads/?view=all&amp;sort=oldest&amp;tag=page&amp;page=2', $html);
+            assertStringContains('id="post-paged-064"', $this->render($app, $url . '&page=2'));
+            assertStringContains('page=2#post-paged-064', $this->render($app, $url . '&with=paged-064'));
+
+            $liked = $this->render($app, '/threads/?view=liked&sort=oldest&tag=page');
+            assertStringContains('id="post-paged-000"', $liked);
+            assertStringNotContains('id="post-paged-003"', $liked);
+            $empty = $this->render($app, '/threads/?view=liked&sort=oldest&tag=unknown');
+            assertStringContains('No liked threads tagged #unknown', $empty);
+            assertStringContains('Clear tag filter', $empty);
+            assertStringContains('Show all threads tagged #unknown', $empty);
+            assertStringNotContains('Tags #', $this->render($app, '/threads/?view=all&tag[]=page'));
+        } finally { @unlink($database); }
+    }
+
     public function testMalformedAndExhaustedPagesOfferRecovery(): void
     {
         [$app, $pdo, $database] = $this->environment();
