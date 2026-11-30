@@ -18,7 +18,7 @@ Completion conditions: the procedure is linked from the agent index and the them
 Concepts touched: [page theme](../../concepts/page_theme.md), used unchanged.
 Verification and recovery plan: check links and named paths; runtime checks are inapplicable to documentation-only work.
 Starting revision and branch: `3b241093816442fb200c5da8454d557f26353ea1`, `docs/image_theme_recipe`.
-Planning commit: pending.
+Planning commit: `bf3de45ef9c1e255c5460d895f70467969de63e3`.
 
 ## Dated history
 
