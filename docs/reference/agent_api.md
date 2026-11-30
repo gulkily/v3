@@ -142,7 +142,8 @@ valid ordinary post once. New registration and publication share one commit.
 
 The [canonical post specification](../specs/canonical_post_record_v1.md#client-signed-posting-subset)
 defines exact header order and bootstrap body. Use IDs of the form
-`thread-YYYYMMDDHHMMSS-<32 lowercase random hex>`, `reply-...`, or `bootstrap-...`.
+`thread-YYYYMMDDHHMMSS-<8 lowercase random hex>`, `reply-...`, or `bootstrap-...`
+(32 hex digits are still accepted).
 The embedded UTC timestamp must match `Created-At: YYYY-MM-DDTHH:MM:SSZ`.
 Any `Created-At` is accepted: when it is more than 600 seconds from server time,
 the server stores a receipt of when the post arrived and sorts by that. Headers

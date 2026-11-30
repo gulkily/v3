@@ -15,6 +15,16 @@ final class SignedPostBundleValidatorTest
             try { $v->validateRecord($invalid); throw new LogicException('Expected rejection'); } catch (RuntimeException) {}
         }
     }
+    public function testClientIdsTakeEightHexAndStillTakeThirtyTwo(): void
+    {
+        $v = new SignedPostBundleValidator(true);
+        $short = str_replace(str_repeat('a', 32), 'abcd0123', $this->record());
+        assertSame('thread-20261030000000-abcd0123', $v->validateRecord($short)->postId);
+        assertSame('thread-20261030000000-' . str_repeat('a', 32), $v->validateRecord($this->record())->postId);
+        foreach (['abcd012', str_repeat('a', 16), 'ABCD0123'] as $suffix) {
+            try { $v->validateRecord(str_replace(str_repeat('a', 32), $suffix, $this->record())); throw new LogicException('Expected rejection of ' . $suffix); } catch (RuntimeException) {}
+        }
+    }
     public function testReorderedHeadersAreAcceptedAsSigned(): void
     {
         $v = new SignedPostBundleValidator(true);

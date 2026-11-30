@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Quill: portable forum client. Python 3 standard library, curl and GPG; no packages."""
-QUILL_VERSION = "2026-11-22.1"
+QUILL_VERSION = "2026-11-29.1"
 FRM_VERSION = QUILL_VERSION  # old name, kept for scripts that read it
 
 import argparse
@@ -344,7 +344,7 @@ def post_link(site, result):
     thread_id = result.get('thread_id')
     if not thread_id:
         return site + '/posts/' + post_id
-    return site + '/threads/' + thread_id + ('' if thread_id == post_id else '#' + post_id)
+    return site + '/threads/' + thread_id + ('' if thread_id == post_id else '#post-' + post_id)
 
 
 def submit(operation, meta, args):
@@ -444,7 +444,7 @@ def new_post(args, site, directory, operation=None, saved_meta=None, saved_key=N
                 print('Normalization: canonical whitespace/newlines' + (' and NFC' if unicode_mode else '') + '; original files retained.')
             now = datetime.datetime.now(datetime.timezone.utc)
             timestamp = now.strftime('%Y-%m-%dT%H:%M:%SZ'); prefix = now.strftime('%Y%m%d%H%M%S')
-            post_id = args.command + '-' + prefix + '-' + secrets.token_hex(16)
+            post_id = args.command + '-' + prefix + '-' + secrets.token_hex(4)
             post_timestamp = timestamp
             if meta.get('Replaces'):
                 # Same post ID and Created-At as the staged post; the server records when it arrived.
@@ -460,7 +460,7 @@ def new_post(args, site, directory, operation=None, saved_meta=None, saved_key=N
                     lines += ['Subject: ' + title]
                 return '\n'.join(lines) + '\n\n' + content
             canonical = record(post_id, args.tags, body, subject, args.thread or '', args.parent or args.thread or '', post_timestamp)
-            bootstrap = record('bootstrap-' + prefix + '-' + secrets.token_hex(16), 'identity internal',
+            bootstrap = record('bootstrap-' + prefix + '-' + secrets.token_hex(4), 'identity internal',
                                'Automatic account bootstrap anchor.\n', 'account bootstrap')
             payload = {'canonical_record': canonical, 'public_key': public, 'bootstrap_record': bootstrap}
             for name, value in payload.items():

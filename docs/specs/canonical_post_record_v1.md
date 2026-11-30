@@ -202,9 +202,10 @@ Legacy signed JSON headers remain readable without rewriting their bytes.
 ## Client-signed posting subset
 
 The additive single-request posting protocol uses existing records and signatures.
-Its client IDs are `thread-YYYYMMDDHHMMSS-<32 lowercase random hex>`,
-`reply-YYYYMMDDHHMMSS-<32 lowercase random hex>` or
-`bootstrap-YYYYMMDDHHMMSS-<32 lowercase random hex>`. The timestamp must match
+Its client IDs are `thread-YYYYMMDDHHMMSS-<8 lowercase random hex>`,
+`reply-YYYYMMDDHHMMSS-<8 lowercase random hex>` or
+`bootstrap-YYYYMMDDHHMMSS-<8 lowercase random hex>`; 32 hex digits, the
+earlier form, are still accepted. The timestamp must match
 `Created-At` (UTC, whole seconds). Any time is accepted; when it is more than
 600 seconds from server time, the server commits a receipt beside the record
 (`<record>.txt.received`, one `Received-At:` line) and sorts by the receipt.

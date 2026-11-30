@@ -139,7 +139,7 @@ final class StagedSubmissionStore
 
     public static function validPostId(string $postId): bool
     {
-        return preg_match('/^(thread|reply)-[0-9]{14}-[a-f0-9]{32}$/D', $postId) === 1;
+        return preg_match('/^(thread|reply)-[0-9]{14}-' . SignedPostBundleValidator::CLIENT_ID_SUFFIX . '$/D', $postId) === 1;
     }
 
     private static function assertPostId(string $postId): void
