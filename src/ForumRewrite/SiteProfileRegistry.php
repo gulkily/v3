@@ -102,6 +102,8 @@ final class SiteProfileRegistry
                 'editorialContentKey' => 'jetlag',
                 'enabledExperienceKeys' => ['forum'],
                 'composerPrompt' => 'Start a thread...',
+                // No /start/ page or Getting started links on this site.
+                'gettingStarted' => false,
                 // The festival is in Fort Ann, NY: calendar days are Eastern days.
                 'calendarTimeZone' => 'America/New_York',
                 'presentationSlots' => ['navigation' => 'forum', 'boardCard' => 'thread', 'compose' => 'thread', 'about' => 'short', 'editorial' => 'jetlag', 'brandedStylesheet' => 'jetlag', 'favicon' => 'jetlag'],
