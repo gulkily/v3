@@ -58,6 +58,8 @@ final class SiteProfileRegistry
                 'backlogClaimsThread' => null,
                 // Threads an approved member tagged with every one of these open the board as Zen memes.
                 'zenStripTags' => ['zen', 'meme'],
+                // The feature tour at /assets/tour/ (resources/tour.txt); off when absent.
+                'tour' => true,
                 'presentationSlots' => ['navigation' => 'app', 'boardCard' => 'list', 'compose' => 'thread', 'about' => 'default', 'editorial' => 'zenmemes', 'brandedStylesheet' => 'site', 'favicon' => 'zenmemes'],
             ],
             'chouse' => [
@@ -189,6 +191,12 @@ final class SiteProfileRegistry
         $threadId = self::active()['backlogClaimsThread'] ?? null;
 
         return is_string($threadId) && $threadId !== '' ? $threadId : null;
+    }
+
+    /** Whether the active site offers the feature tour (/assets/tour/, Tools → Operations, ./v3 tour); default no. */
+    public static function tour(): bool
+    {
+        return (self::active()['tour'] ?? false) === true;
     }
 
     /** Whether the active site offers the /start/ page and its Getting started links (default yes). */
@@ -328,6 +336,9 @@ final class SiteProfileRegistry
 
             if (array_key_exists('musicSection', $profile) && !is_bool($profile['musicSection'])) {
                 throw new \RuntimeException("Site profile {$siteId} musicSection must be true or false.");
+            }
+            if (array_key_exists('tour', $profile) && !is_bool($profile['tour'])) {
+                throw new \RuntimeException("Site profile {$siteId} tour must be true or false.");
             }
             if (array_key_exists('gettingStarted', $profile) && !is_bool($profile['gettingStarted'])) {
                 throw new \RuntimeException("Site profile {$siteId} gettingStarted must be true or false.");

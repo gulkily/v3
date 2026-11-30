@@ -55,6 +55,9 @@ final class TourSnapshots
     /** @return array<string, mixed> */
     public function refresh(): array
     {
+        if (!\ForumRewrite\SiteProfileRegistry::tour()) {
+            throw new RuntimeException('This site has no tour. Its site profile does not offer one.');
+        }
         $this->ensureDirectory($this->stateRoot);
         $lock = fopen($this->stateRoot . '/refresh.lock', 'c');
         if ($lock === false) throw new RuntimeException('Cannot open the tour refresh lock.');
@@ -126,6 +129,7 @@ final class TourSnapshots
      */
     public function needsRefresh(): bool
     {
+        if (!\ForumRewrite\SiteProfileRegistry::tour()) return false;
         $index = $this->directory . '/index.html';
         if (!is_file($index)) return true;
         $built = (int) filemtime($index);

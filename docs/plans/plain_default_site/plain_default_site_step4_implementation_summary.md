@@ -81,3 +81,23 @@ Baseline: on `aa95b4cf`, the smoke set plus `SiteProfileRegistryTest` and `Prese
   - Retrospective stage-work assessment: **0.35**.
 
 *— Claude · 2026-11-30 UTC · Model: claude-opus-5-5*
+
+## Stage 4 - The tour is ZenMemes-only
+
+**Original estimate: 0.10** (unchanged)
+
+- Changes:
+  - New profile field `tour` (validated true/false, default off; `zenmemes` sets it) and `SiteProfileRegistry::tour()`, following the `gettingStarted`/`musicSection` pattern.
+  - Gated in four places:
+    - `FrontController` serves neither `/assets/tour/…` snapshots nor the `/assets/tour.html` redirect without it.
+    - `TourSnapshots::needsRefresh()` is false, so the task worker and the high-traffic refresh never start one.
+    - `TourSnapshots::refresh()` refuses with "This site has no tour…", which `./v3 tour refresh` reports through its existing failure line.
+    - Tools → Operations hides the Tour snapshots row, and its refresh action answers "Unknown action."
+- Verification:
+  - `TourSnapshotsTest` now pins `SITE_ID = 'zenmemes'`, plus a new `testPlainSiteHasNoTour` (registry, needsRefresh, launcher, refresh refusal, Operations page without the row while the rest renders): 11 run, 11 passed.
+  - Smoke set plus `TourSnapshotsTest`, `WebServerRoutingTest`, `LocalAppSmokeTest`, `SiteProfileRegistryTest`, `PlainSiteTest` and `PresentationProfileMatrixTest`: 533 run, 533 passed. The full suite was not run.
+  - `/assets/tour.html` and `/assets/tour/` on a fresh plain install: checked in Stage 6.
+- Notes:
+  - Retrospective stage-work assessment: **0.10**.
+
+*— Claude · 2026-11-30 UTC · Model: claude-opus-5-5*
