@@ -204,7 +204,13 @@ final class PushNotifier
             $dms > 0 ? $dms . ($dms === 1 ? ' new message' : ' new messages') : '',
         ]);
 
-        return ['title' => 'ZenMemes', 'body' => implode(', ', $parts) . ' · ' . self::names($rows), 'url' => '/unread/', 'tag' => self::OVERFLOW_TAG];
+        return ['title' => self::siteTitle(), 'body' => implode(', ', $parts) . ' · ' . self::names($rows), 'url' => '/unread/', 'tag' => self::OVERFLOW_TAG];
+    }
+
+    /** The active site's installed-app name, the same one its manifest uses. */
+    public static function siteTitle(): string
+    {
+        return \ForumRewrite\BrowserRuntimeProfile::fromProfile(\ForumRewrite\SiteProfileRegistry::active())['manifestName'];
     }
 
     /** @param list<array<string, mixed>> $rows up to three names, newest first, then "…" */

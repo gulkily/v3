@@ -355,7 +355,7 @@ final class FrontController
         }
 
         $path = parse_url($requestUri, PHP_URL_PATH) ?: '/';
-        if (preg_match('#^/assets/tour/(?:([a-z0-9][a-z0-9-]{0,63})\.html)?$#D', $path, $matches) !== 1) {
+        if (preg_match('#^/assets/tour/(?:([a-z0-9][a-z0-9-]{0,63})\.html)?$#D', $path, $matches) !== 1 || !SiteProfileRegistry::tour()) {
             return null;
         }
 
@@ -371,6 +371,11 @@ final class FrontController
 
         $path = parse_url($requestUri, PHP_URL_PATH) ?: '/';
         if (preg_match('#^/assets/([A-Za-z0-9][A-Za-z0-9._-]*)$#', $path, $matches) !== 1) {
+            return null;
+        }
+
+        if ($matches[1] === 'tour.html' && !SiteProfileRegistry::tour()) {
+            // The tour's entry redirect; a site without a tour has none.
             return null;
         }
 

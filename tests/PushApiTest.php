@@ -101,7 +101,7 @@ final class PushApiTest
         [$status, $payload] = $this->call('test', $token, ['endpoint' => self::ENDPOINT]);
         assertSame([200, 'sent', 201], [$status, $payload['outcome'], $payload['http_status']]);
         assertSame(self::ENDPOINT, $this->sent[0][0]);
-        assertSame(PushApiController::TEST_PAYLOAD, json_decode(WebPushCryptoTest::decryptAsBrowser($this->sent[0][2], $browserKey, $auth), true));
+        assertSame(PushApiController::testPayload(), json_decode(WebPushCryptoTest::decryptAsBrowser($this->sent[0][2], $browserKey, $auth), true));
 
         [$status] = $this->call('unsubscribe', $token, ['endpoint' => self::ENDPOINT]);
         assertSame(200, $status);

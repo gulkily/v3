@@ -12,6 +12,8 @@ require $argv[1] . '/autoload.php';
 
 $databasePath = sys_get_temp_dir() . '/fast-navigation-' . bin2hex(random_bytes(6)) . '.sqlite3';
 putenv('FORUM_SECRETS_PATH=' . sys_get_temp_dir() . '/fast-navigation-absent-secrets.php');
+// ZenMemes: the launch images belong to its home-screen icon art.
+putenv('FORUM_SITE_ID=zenmemes');
 $_COOKIE = [];
 $_SERVER['REQUEST_METHOD'] = 'GET';
 function page(string $root, string $repository, string $databasePath, string $path): string

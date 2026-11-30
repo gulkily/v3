@@ -5,6 +5,53 @@ require_once dirname(__DIR__) . '/autoload.php';
 
 final class TourSnapshotsTest
 {
+    /** The tour belongs to ZenMemes; testPlainSiteHasNoTour clears this. */
+    public const SITE_ID = 'zenmemes';
+
+    public function testPlainSiteHasNoTour(): void
+    {
+        putenv('FORUM_SITE_ID=plain');
+        $repository = sys_get_temp_dir() . '/v3-tour-plain-' . bin2hex(random_bytes(6));
+        mkdir($repository);
+        assertSame(false, \ForumRewrite\SiteProfileRegistry::tour());
+        $snapshots = \ForumRewrite\Tour\TourSnapshots::forProject(dirname(__DIR__));
+        assertSame(false, $snapshots->needsRefresh());
+        assertSame('current', (new \ForumRewrite\Tour\TourRefreshLauncher(dirname(__DIR__), static fn (): bool => true))->startIfDue($snapshots));
+        try {
+            $snapshots->refresh();
+            throw new RuntimeException('A plain site refreshed a tour.');
+        } catch (RuntimeException $error) {
+            assertStringContains('This site has no tour.', $error->getMessage());
+        }
+        $page = $this->operationsRequest('GET', null, [], $repository, 'openpgp:0168ff20eb09c3ea6193bd3c92a73aa7d20a0954');
+        assertStringContains('data-high-traffic', $page);
+        assertSame(false, str_contains($page, 'data-tour-snapshots'));
+        assertSame(false, str_contains($page, 'refresh-tour'));
+        // The tour's files are only served where the site has a tour.
+        $public = sys_get_temp_dir() . '/v3-tour-public-' . bin2hex(random_bytes(6));
+        mkdir($public . '/assets/tour', 0777, true);
+        file_put_contents($public . '/assets/tour.html', 'TOUR-REDIRECT');
+        file_put_contents($public . '/assets/tour/index.html', 'TOUR-INDEX');
+        $database = sys_get_temp_dir() . '/v3-tour-front-' . bin2hex(random_bytes(6)) . '.sqlite3';
+        $fixture = __DIR__ . '/fixtures/parity_minimal_v1';
+        (new \ForumRewrite\ReadModel\ReadModelBuilder($fixture, $database, new \ForumRewrite\Canonical\CanonicalRecordRepository($fixture)))->rebuild();
+        $front = new \ForumRewrite\Host\FrontController(dirname(__DIR__), $fixture, $database, $public . '-static', $public);
+        $serve = static function (string $path) use ($front): string {
+            ob_start();
+            $front->handle('GET', $path, []);
+            return (string) ob_get_clean();
+        };
+        foreach (['/assets/tour.html' => 'TOUR-REDIRECT', '/assets/tour/' => 'TOUR-INDEX'] as $path => $marker) {
+            assertSame(false, str_contains($serve($path), $marker), 'plain ' . $path);
+            putenv('FORUM_SITE_ID=zenmemes');
+            try {
+                assertStringContains($marker, $serve($path), 'zenmemes ' . $path);
+            } finally {
+                putenv('FORUM_SITE_ID=plain');
+            }
+        }
+    }
+
     public function testTourRoutesArePlainPublicPaths(): void
     {
         foreach (['/', '/agent/', '/calendar', '/threads/root-001', '/account/key/'] as $route) {

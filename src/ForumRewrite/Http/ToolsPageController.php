@@ -401,7 +401,7 @@ final class ToolsPageController
         $canManage = $this->viewerCanManageFeatureFlags(($this->resolveViewerProfileFromIdentityHint)());
         $status = $this->routeServices->highTrafficStatus();
         try {
-            $tour = \ForumRewrite\Tour\TourSnapshots::forProject($this->routeServices->projectRoot())->status();
+            $tour = \ForumRewrite\SiteProfileRegistry::tour() ? \ForumRewrite\Tour\TourSnapshots::forProject($this->routeServices->projectRoot())->status() : null;
         } catch (\Throwable) {
             $tour = [];
         }
@@ -443,7 +443,7 @@ final class ToolsPageController
             $this->routeServices->sendHtml($this->operations('Refreshing requires a signed-in root-approved operator.'), 403, $headers);
             return;
         }
-        if ((string) ($this->routeServices->requestData($query)['action'] ?? '') !== 'refresh-tour') {
+        if ((string) ($this->routeServices->requestData($query)['action'] ?? '') !== 'refresh-tour' || !\ForumRewrite\SiteProfileRegistry::tour()) {
             $this->routeServices->sendHtml($this->operations('Unknown action.'), 400, $headers);
             return;
         }

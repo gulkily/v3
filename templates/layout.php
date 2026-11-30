@@ -186,12 +186,15 @@
 
       try {
         theme = localStorage.getItem(browserRuntime.themeStorageKey);
-        if (theme === null && browserRuntime.namespace === 'zenmemes' && browserRuntime.themeStorageKey !== 'zenmemes-theme') {
+<?php if ($browserRuntime['namespace'] === 'zenmemes'): ?>
+        // ZenMemes' theme key from before namespaced keys.
+        if (theme === null && browserRuntime.themeStorageKey !== 'zenmemes-theme') {
           theme = localStorage.getItem('zenmemes-theme');
           if (theme !== null) {
             localStorage.setItem(browserRuntime.themeStorageKey, theme);
           }
         }
+<?php endif; ?>
       } catch (error) {
       }
 

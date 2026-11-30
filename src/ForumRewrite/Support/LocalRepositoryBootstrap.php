@@ -28,16 +28,20 @@ final class LocalRepositoryBootstrap
         return $projectRoot . '/state/cache/post_index.sqlite3';
     }
 
-    public static function initializeLocalRepository(string $projectRoot, string $target): void
+    /**
+     * Copies the seed records into $target and makes it a Git repository. A new install
+     * starts from the unbranded seed (resources/local_seed); tests may pass their own fixture.
+     */
+    public static function initializeLocalRepository(string $projectRoot, string $target, ?string $source = null): void
     {
-        $source = $projectRoot . '/tests/fixtures/parity_minimal_v1';
+        $source ??= $projectRoot . '/resources/local_seed';
 
         if (is_dir($target . '/records') && is_dir($target . '/.git')) {
             return;
         }
 
         if (!is_dir($source)) {
-            throw new RuntimeException('Fixture repository is missing: ' . $source);
+            throw new RuntimeException('Seed repository is missing: ' . $source);
         }
 
         if (!is_dir($target) && !mkdir($target, 0777, true) && !is_dir($target)) {
@@ -61,7 +65,7 @@ final class LocalRepositoryBootstrap
                 }
 
                 if (!copy($item->getPathname(), $targetPath)) {
-                    throw new RuntimeException('Unable to copy fixture file: ' . $item->getPathname());
+                    throw new RuntimeException('Unable to copy seed file: ' . $item->getPathname());
                 }
             }
         }

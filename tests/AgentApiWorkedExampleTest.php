@@ -28,7 +28,7 @@ final class AgentApiWorkedExampleTest
         foreach (['public', 'templates', 'docs', 'prompts'] as $name) {
             symlink($projectRoot . '/' . $name, $root . '/' . $name);
         }
-        \ForumRewrite\Support\LocalRepositoryBootstrap::initializeLocalRepository($projectRoot, $root . '/repository');
+        \ForumRewrite\Support\LocalRepositoryBootstrap::initializeLocalRepository($projectRoot, $root . '/repository', $projectRoot . '/tests/fixtures/parity_minimal_v1');
         (new \ForumRewrite\ReadModel\ReadModelBuilder($root . '/repository', $root . '/read.sqlite3', new \ForumRewrite\Canonical\CanonicalRecordRepository($root . '/repository')))->rebuild();
 
         $router = '<?php ini_set("session.save_path", ' . var_export($root . '/sessions', true) . '); require ' . var_export($projectRoot . '/autoload.php', true) . ';'

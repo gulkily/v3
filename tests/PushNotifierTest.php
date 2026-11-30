@@ -25,6 +25,9 @@ if (!function_exists('assertSame')) {
 /** The DM and reply send pass: every device, the hold window, the per-member cap, read and gone devices. */
 final class PushNotifierTest
 {
+    /** The overflow notice is titled with the site's app name; these tests check ZenMemes'. */
+    public const SITE_ID = 'zenmemes';
+
     private int $now = 1_800_000_000;
     private PushSubscriptionStore $store;
     /** @var list<array{endpoint:string,payload:array<string,mixed>}> */

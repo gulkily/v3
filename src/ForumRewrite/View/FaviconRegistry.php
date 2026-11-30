@@ -10,7 +10,9 @@ final class FaviconRegistry
 {
     /** @var array<string, string> */
     private const PATHS = [
-        'default' => '/favicon.ico',
+        // The unbranded mark; /favicon.ico is ZenMemes' Z, kept at that path for existing installs.
+        'default' => '/assets/favicon-plain.ico',
+        'zenmemes' => '/favicon.ico',
         'chouse' => '/assets/favicon-chouse.ico',
         'qdb' => '/assets/favicon-qdb.ico',
         'mitrapclub' => '/assets/favicon-mitrapclub.ico',
@@ -24,7 +26,7 @@ final class FaviconRegistry
      * @var array<string, array{touch: string, sizes: array<int, string>}>
      */
     private const APP_ICONS = [
-        'default' => [
+        'zenmemes' => [
             'touch' => '/assets/app-icon-180.png',
             'sizes' => [192 => '/assets/app-icon-192.png', 512 => '/assets/app-icon-512.png'],
         ],

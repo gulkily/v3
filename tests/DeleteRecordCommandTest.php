@@ -410,7 +410,7 @@ final class DeleteRecordCommandTest
         $fixture = $project . '/tests/fixtures/parity_minimal_v1';
         mkdir($fixture, 0777, true);
         $this->copy(__DIR__ . '/fixtures/parity_minimal_v1', $fixture);
-        LocalRepositoryBootstrap::initializeLocalRepository($project, $project . '/state/local_repository');
+        LocalRepositoryBootstrap::initializeLocalRepository($project, $project . '/state/local_repository', $project . '/tests/fixtures/parity_minimal_v1');
         mkdir($project . '/public', 0777, true);
 
         return [$project, $project . '/state/local_repository', $project . '/state/cache/post_index.sqlite3', $project . '/public'];

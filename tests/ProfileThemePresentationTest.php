@@ -19,8 +19,9 @@ final class ProfileThemePresentationTest
 
         try {
             foreach (ProfileRegressionContract::all() as $profileId => $contract) {
-                $themes = $contract['profile']['permittedThemes'];
                 putenv('FORUM_SITE_ID=' . $profileId);
+                // Flag-gated themes (Zalgo, Vaporgeist) are left out of the menu while their flag is off.
+                $themes = array_column(ThemeRegistry::permitted($contract['profile']['permittedThemes'], new \ForumRewrite\Support\FeatureFlags\FeatureFlagEvaluator()), 'name');
                 $_COOKIE = [];
                 $html = $renderer->renderLayout('Theme', '<main></main>', 'board');
 

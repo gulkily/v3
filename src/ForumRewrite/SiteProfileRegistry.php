@@ -8,7 +8,7 @@ use ForumRewrite\View\ThemeRegistry;
 
 final class SiteProfileRegistry
 {
-    private const DEFAULT_SITE_ID = 'zenmemes';
+    private const DEFAULT_SITE_ID = 'plain';
 
     /** @var null|array<string, array<string, mixed>> */
     private static ?array $profilesForTesting = null;
@@ -19,6 +19,18 @@ final class SiteProfileRegistry
     public static function all(): array
     {
         $profiles = self::$profilesForTesting ?? [
+            // The default: an unbranded v3 board, used when FORUM_SITE_ID names no profile.
+            'plain' => [
+                'name' => 'plain',
+                'displayName' => 'plain',
+                'defaultTheme' => 'auto',
+                'permittedThemes' => ['auto', 'light', 'dark', 'console', 'lcd', 'chicago', 'vapor', 'forge', 'sticker', 'bubblegum', 'spearmint', 'arena', 'thermal', 'whitehot', 'word97', 'midnight', 'zalgo', 'vaporgeist', 'gloss', 'glossdark', 'engagify', 'ochre'],
+                'browserNamespace' => 'plain',
+                'editorialContentKey' => 'plain',
+                'enabledExperienceKeys' => ['forum'],
+                'composerPrompt' => 'Start a thread...',
+                'presentationSlots' => ['navigation' => 'app', 'boardCard' => 'list', 'compose' => 'thread', 'about' => 'short', 'editorial' => 'plain', 'brandedStylesheet' => 'site'],
+            ],
             'zenmemes' => [
                 'name' => 'zenmemes',
                 'displayName' => 'zenmemes',
@@ -46,7 +58,9 @@ final class SiteProfileRegistry
                 'backlogClaimsThread' => null,
                 // Threads an approved member tagged with every one of these open the board as Zen memes.
                 'zenStripTags' => ['zen', 'meme'],
-                'presentationSlots' => ['navigation' => 'app', 'boardCard' => 'list', 'compose' => 'thread', 'about' => 'default', 'editorial' => 'zenmemes', 'brandedStylesheet' => 'site'],
+                // The feature tour at /assets/tour/ (resources/tour.txt); off when absent.
+                'tour' => true,
+                'presentationSlots' => ['navigation' => 'app', 'boardCard' => 'list', 'compose' => 'thread', 'about' => 'default', 'editorial' => 'zenmemes', 'brandedStylesheet' => 'site', 'favicon' => 'zenmemes'],
             ],
             'chouse' => [
                 'name' => 'chouse',
@@ -179,6 +193,12 @@ final class SiteProfileRegistry
         return is_string($threadId) && $threadId !== '' ? $threadId : null;
     }
 
+    /** Whether the active site offers the feature tour (/assets/tour/, Tools → Operations, ./v3 tour); default no. */
+    public static function tour(): bool
+    {
+        return (self::active()['tour'] ?? false) === true;
+    }
+
     /** Whether the active site offers the /start/ page and its Getting started links (default yes). */
     public static function gettingStarted(): bool
     {
@@ -247,7 +267,7 @@ final class SiteProfileRegistry
     public static function validate(array $profiles): void
     {
         if (!isset($profiles[self::DEFAULT_SITE_ID])) {
-            throw new \RuntimeException('Site profiles must include the zenmemes fallback.');
+            throw new \RuntimeException('Site profiles must include the plain fallback.');
         }
 
         $browserNamespaces = [];
@@ -316,6 +336,9 @@ final class SiteProfileRegistry
 
             if (array_key_exists('musicSection', $profile) && !is_bool($profile['musicSection'])) {
                 throw new \RuntimeException("Site profile {$siteId} musicSection must be true or false.");
+            }
+            if (array_key_exists('tour', $profile) && !is_bool($profile['tour'])) {
+                throw new \RuntimeException("Site profile {$siteId} tour must be true or false.");
             }
             if (array_key_exists('gettingStarted', $profile) && !is_bool($profile['gettingStarted'])) {
                 throw new \RuntimeException("Site profile {$siteId} gettingStarted must be true or false.");
