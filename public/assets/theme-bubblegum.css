@@ -816,3 +816,19 @@
 :root[data-theme="bubblegum"] .deploy-actions > button.deploy-actions__secondary:not(.theme-swatch):not(.theme-menu__trigger):not(.theme-menu__option):hover {
   background-color: #ffc7e0;
 }
+
+/* Post "…" menu: a small window like the cards. Square, berry border, hard
+   offset shadow, berry highlight (see .post-more-actions-panel in
+   content-interactions.css). */
+:root[data-theme="bubblegum"] .post-more-actions-panel {
+  --post-menu-padding: 4px;
+  --post-menu-radius: 0;
+  --post-menu-item-radius: 0;
+  --post-menu-item-height: 2.25rem;
+  --post-menu-border: 3px solid var(--bubblegum-berry);
+  --post-menu-shadow: 4px 4px 0 var(--bubblegum-shadow);
+  --post-menu-ink: var(--bubblegum-berry);
+  --post-menu-hover-bg: var(--bubblegum-berry);
+  --post-menu-hover-ink: #ffffff;
+  --post-menu-divider: 2px dashed rgb(142 36 87 / 0.45);
+}

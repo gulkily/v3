@@ -2822,8 +2822,13 @@ section.music-page > a.music-listen .meta {
   white-space: nowrap;
 }
 
+.file-window__copy,
 .file-window__raw {
   flex: none;
+}
+
+.file-window__copy[hidden] {
+  display: none;
 }
 
 .file-window__head .file-window__close {

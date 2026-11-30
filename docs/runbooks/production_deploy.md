@@ -655,11 +655,14 @@ Rollout smoke test:
 
 ## Automatic Agent Replies
 
-Automatic replies can be disabled with:
+Agent replies are off by default on new instances: `DEDALUS_AGENT_REPLIES_ENABLED`, `DEDALUS_AGENT_REPLIES_AUTOMATIC_ENABLED` and `AGENT_RESPONSE_REQUESTS_ENABLED` all default to `false` (since 2026-11-29). A private config written by `./v3 private-config` pins each value, so an instance whose file predates the change keeps what it had. An instance with no value set follows the new default; check with `./v3 private-config view`, where each line ends `(file)`, `(environment override)` or `(default)`. To turn them on, set in the private config:
 
-```text
-DEDALUS_AGENT_REPLIES_ENABLED=false
+```php
+'DEDALUS_AGENT_REPLIES_ENABLED' => true,
+'AGENT_RESPONSE_REQUESTS_ENABLED' => true,
 ```
+
+To disable them later, set the same keys to `false` (or the environment variable, e.g. `DEDALUS_AGENT_REPLIES_ENABLED=false`).
 
 Agent replies are drafted by the post-analysis prompt and posted from the stored `engagement.suggested_response` when respondability gates pass. Production uses the configured `LLM_*` provider for that analysis call.
 

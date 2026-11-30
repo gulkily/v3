@@ -36,6 +36,27 @@ use ForumRewrite\Write\LocalWriteService;
 use ForumRewrite\Security\ApprovalPolicy;
 final class WriteApiSmokeTest
 {
+    /** Agent responses are off by default on new instances; these tests exercise them, so they run with them on. */
+    private const AGENT_RESPONSE_FLAGS = ['DEDALUS_AGENT_REPLIES_ENABLED', 'AGENT_RESPONSE_REQUESTS_ENABLED'];
+
+    /** @var array<string, string|false> */
+    private array $previousAgentResponseFlags = [];
+
+    public function __construct()
+    {
+        foreach (self::AGENT_RESPONSE_FLAGS as $flag) {
+            $this->previousAgentResponseFlags[$flag] = getenv($flag);
+            putenv($flag . '=true');
+        }
+    }
+
+    public function __destruct()
+    {
+        foreach ($this->previousAgentResponseFlags as $flag => $previous) {
+            putenv($previous === false ? $flag : $flag . '=' . $previous);
+        }
+    }
+
     public function testFastmodPanelAndSignedSelectionPersistWithoutContentWrites(): void
     {
         [$root, $database, $artifacts] = $this->createTempEnvironment();
@@ -1738,8 +1759,12 @@ CODE;
             }
             $_COOKIE = ['identity_hint' => $author['identity_id']];
             $page = $this->renderMethod(new Application(dirname(__DIR__), $root, $db, $artifacts), 'GET', '/threads/' . $author['thread_id']);
-            $expected = str_contains($page, 'data-body-format="plain"') ? 'Show as plain text' : 'Show as Markdown';
-            assertStringContains($expected, $page);
+            // Format lists both choices; the current one is pressed and carries no switch action.
+            assertStringContains('id="post-format-', $page);
+            $other = str_contains($page, 'data-body-format="plain"') ? 'plain' : 'markdown';
+            $current = $other === 'plain' ? 'Markdown' : 'Plain text';
+            assertStringContains('aria-pressed="true">' . $current . '</button>', $page);
+            assertSame(1, substr_count($page, 'data-action="switch-post-format"'));
         } finally {
             $_COOKIE = $oldCookies;
         }
@@ -2132,7 +2157,7 @@ CODE;
             assertSame(false, in_array($targetPostId, array_column($relatedContent, 'post_id'), true));
         } finally {
             $this->restoreLlmProviderEnv($previousLlmProviderEnv);
-            putenv('DEDALUS_AGENT_REPLIES_ENABLED');
+            putenv('DEDALUS_AGENT_REPLIES_ENABLED=true');
             $_COOKIE = [];
         }
     }
@@ -3176,7 +3201,7 @@ NODE;
             assertSame(1, $rowCount);
         } finally {
             $this->restoreLlmProviderEnv($previousLlmProviderEnv);
-            putenv('DEDALUS_AGENT_REPLIES_ENABLED');
+            putenv('DEDALUS_AGENT_REPLIES_ENABLED=true');
             $_COOKIE = [];
         }
     }
@@ -3213,7 +3238,7 @@ NODE;
             assertSame('config_disabled', $response['reason']);
             assertSame(0, $rowCount);
         } finally {
-            putenv('AGENT_RESPONSE_REQUESTS_ENABLED');
+            putenv('AGENT_RESPONSE_REQUESTS_ENABLED=true');
             $_COOKIE = [];
         }
     }
@@ -9569,7 +9594,7 @@ NODE;
             );
         } finally {
             if ($previous === false) {
-                putenv('DEDALUS_AGENT_REPLIES_ENABLED');
+                putenv('DEDALUS_AGENT_REPLIES_ENABLED=true');
             } else {
                 putenv('DEDALUS_AGENT_REPLIES_ENABLED=' . $previous);
             }
