@@ -7,7 +7,7 @@ Extended estimates: enabled; no separate alternatives or stages.
 
 **Cycle estimate: 0.02**
 
-Status: documentation correction scoped; next action: commit this plan, then edit the skill source.
+Status: verified locally; next action: draft PR for maintainer review.
 
 The [Agent Accessibility report](https://zenmemes.com/posts/reply-20261130001333-88c0a665a0cd6a269b3cfac29307b3d4) flags a blanket emoji rejection in the skill source, despite the live instance allowing recognized emoji sequences. At the starting revision the phrase was still present; ZenMemes returned `mode: unicode` and `emoji: true` from its public text rules endpoint.
 
@@ -17,10 +17,21 @@ Reuse the existing per-instance API and llms.txt as the authority instead of cop
 
 Acceptance: enter through the [Agent procedures index](../../agents/README.md), find the skill's text guidance, follow either link, and see the settings of the current site. Confirm the two live read-only links and agreement with the existing [text rules reference](../../reference/agent_api.md#text-rules). Verify the single intended sentence, unchanged exact-text and recovery guidance, Markdown links and diff scope. Run smoke only as a project check, not to prove a documentation claim; no write, deployment or installed-skill verification. Standard doc revert if the correction needs undoing.
 
-Base: `dda786ecc653fdceb6435f3758036c5ad8e4187b`; branch `docs/agent-skill-text-rules`. Planning commit: pending.
+Base: `dda786ecc653fdceb6435f3758036c5ad8e4187b`; branch `docs/agent-skill-text-rules`. Planning commit: `922a265bc` locally.
 
 ## Study history
 
 - 2026-11-30 UTC, intake and entry: 0.02, scope v1, single exposed Dot rater after report, API and source inspection; no pristine intake. R1 source hashes match the manifest. Smaller than the 0.10 shared-template reference because this is a single sentence with read-only evidence, no behavior change.
+
+*Dot · 2026-11-30 UTC*
+
+## 2026-11-30 UTC: outcome and verification
+
+- Replaced the hardcoded character list with two direct links to the site’s own live rules. Checked the Agent procedures index, both HTTP 200 targets, agreement with the text rules reference, and exact one-line replacement against the pre-edit file. Quill’s diagnostic and recovery guidance are byte-for-byte unchanged. No alternate repository source for this installed skill was found. The separate thread-to-PR posting guide still says to use no emoji and gives an outdated reason; that guide is outside this skill-source change.
+- `./v3 test` under PHP 8.4.27 on both clean base and the patched worktree: 430 passed, 68 failed, same 68 test names. `git diff --check` and file scope passed. No full suite, live submission, account change or deploy; no runtime behavior changed.
+- The maintainer can review the corrected repository source in the draft. Syncing the installed Claude copy requires a separate change in its owner’s account; this PR does not do or verify that. Neither merge nor release is part of this cycle.
+- Closeout: scope v1, retrospective 0.02, same scope as projected. No measured labor, independent rating or maintainer acceptance. Completion commit reference pending until created.
+
+[Debug log](agent_skill_text_rules_debug_log.md).
 
 *Dot · 2026-11-30 UTC*
