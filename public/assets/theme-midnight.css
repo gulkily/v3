@@ -915,3 +915,22 @@ html[data-theme="midnight"] ::-webkit-scrollbar-corner {
   border-color: #1a1a1a #4e4e4e #4e4e4e #1a1a1a;
   box-shadow: none;
 }
+
+/* Post "…" menu: Word97's context menu in Midnight's dark bevels (see
+   .post-more-actions-panel in content-interactions.css). */
+:root[data-theme="midnight"] .post-more-actions-panel {
+  --post-menu-padding: 2px;
+  --post-menu-radius: 0;
+  --post-menu-item-radius: 0;
+  --post-menu-item-height: 1.9rem;
+  --post-menu-bg: #2b2b2b;
+  --post-menu-border: 1px solid;
+  --post-menu-shadow: inset 1px 1px 0 #6a6a6a, inset -1px -1px 0 #000000, 2px 2px 0 rgb(0 0 0 / 0.5);
+  --post-menu-hover-bg: #0a246a;
+  --post-menu-hover-ink: #ffffff;
+  --post-menu-divider: 1px solid #000000;
+  gap: 0;
+  border-color: #6a6a6a #000000 #000000 #6a6a6a;
+}
+:root[data-theme="midnight"] .post-menu-divider { margin: 3px 2px; border-bottom: 1px solid #5a5a5a; }
+:root[data-theme="midnight"] .post-more-actions > summary { border-radius: 0; }

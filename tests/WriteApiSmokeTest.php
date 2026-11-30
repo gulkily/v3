@@ -1738,8 +1738,12 @@ CODE;
             }
             $_COOKIE = ['identity_hint' => $author['identity_id']];
             $page = $this->renderMethod(new Application(dirname(__DIR__), $root, $db, $artifacts), 'GET', '/threads/' . $author['thread_id']);
-            $expected = str_contains($page, 'data-body-format="plain"') ? 'Show as plain text' : 'Show as Markdown';
-            assertStringContains($expected, $page);
+            // Format lists both choices; the current one is pressed and carries no switch action.
+            assertStringContains('id="post-format-', $page);
+            $other = str_contains($page, 'data-body-format="plain"') ? 'plain' : 'markdown';
+            $current = $other === 'plain' ? 'Markdown' : 'Plain text';
+            assertStringContains('aria-pressed="true">' . $current . '</button>', $page);
+            assertSame(1, substr_count($page, 'data-action="switch-post-format"'));
         } finally {
             $_COOKIE = $oldCookies;
         }
