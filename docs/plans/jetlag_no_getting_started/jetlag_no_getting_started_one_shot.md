@@ -10,7 +10,7 @@ Extended estimates: disabled
 
 **Cycle estimate: 0.05 (intake)**
 
-Status: planned; next permitted action: implementation on `feat/jetlag-no-getting-started`.
+Status: implemented and verified locally; PR pending; next permitted action: maintainer review.
 
 ## Original request
 
@@ -46,14 +46,24 @@ Concepts touched: none.
 
 Starting revisions and branch: `origin/main` `c694f4194`; branch `feat/jetlag-no-getting-started`.
 
-Planning commit: pending.
+Planning commit: `f0853a8c6`.
 
 ## Dated execution history
 
-- 2026-11-29: record written.
+- 2026-11-29: record written; planning commit `f0853a8c6`.
+- 2026-11-29: `'gettingStarted' => false` on the jetlag profile; `BoardListTest::testSiteWithoutGettingStartedHasNoStartPageOrLinks` now checks mitrapclub and jetlag.
+
+## Verification
+
+`./v3 test --smoke BoardListTest SiteProfileRegistryTest`: 510 run, 510 passed. Full suite not run.
+
+## Outcome
+
+Delivered: no Getting started link or /start/ page on JetLAG HQ. Commit/merge status: PR pending.
 
 ## Study history
 
 - 2026-11-29 UTC, intake: **0.05**. Claude, single exposed rater.
+- 2026-11-29 UTC, closeout: **0.05**.
 
 Attribution: Claude · 2026-11-29 UTC · Model: claude-opus-5-5
