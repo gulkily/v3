@@ -9,6 +9,7 @@ workflow meaning. Missing steps are not reconstructed. Standalone assessments,
 checklists, and proposals remain at the top level or in the collections below.
 
 ## Awaiting review before merge
+- [Image to theme recipe](image_theme_recipe/image_theme_recipe_one_shot.md) — an agent procedure for turning an image into a new theme.
 - [Threads tag filter](threads_tag_filter/threads_tag_filter_one_shot.md) — select and clear a tag from the Threads toolbar.
 - [Agent skill text rules](agent_skill_text_rules/agent_skill_text_rules_one_shot.md) — point agents to the active instance policy instead of listing rejected characters.
 - [Post reaction feedback wrapping](post_reaction_feedback_wrap/post_reaction_feedback_wrap_one_shot.md) — keep longer Like and Flag feedback within the card on narrow screens.
