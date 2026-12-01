@@ -41,7 +41,7 @@ final class TestsCheck implements StatusCheck
         $row = $pdo->query("SELECT SUM(last_status = 'fail') AS failing, COUNT(*) AS total, MAX(last_run_at) AS last_run FROM test_run_results")->fetch(PDO::FETCH_ASSOC);
         $failing = (int) ($row['failing'] ?? 0);
         $total = (int) ($row['total'] ?? 0);
-        $lastRun = (string) ($row['last_run'] ?? '');
+        $lastRun = str_replace('T', ' ', substr((string) ($row['last_run'] ?? ''), 0, 16));
         if ($total === 0) {
             return $base->withLevel(StatusResult::NO_SOURCE, 'no source yet', 'The test history is empty.');
         }

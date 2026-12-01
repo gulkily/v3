@@ -711,6 +711,7 @@
 
 .annunciator-module-head {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 0.4rem;
   color: var(--ink);
@@ -721,6 +722,7 @@
 }
 
 .annunciator-name {
+  white-space: nowrap;
   font-weight: 700;
   font-size: 0.85rem;
 }

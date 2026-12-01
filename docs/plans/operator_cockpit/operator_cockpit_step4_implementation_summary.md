@@ -76,3 +76,24 @@ Full test suite: not run (maintainer runs it). Each stage lists the smoke set pl
 **Retrospective stage work: 0.10**
 
 *— Claude · 2026-12-01 UTC · Model: Claude Opus 5.5*
+
+## Stage 4 - Community checks
+
+**Original estimate: 0.15**
+
+- Changes:
+  - `CommunityRules` holds the five level rules as plain functions of each source's numbers: Keys to do when keys wait; Reports "off" while usage reports are off, to do when reports arrived in the last day; Staged to do while posts are staged; Fastmod "off" while fast scoring is off, caution above 200 pending (`FASTMOD_BACKLOG_LIMIT`); Traffic shows visits and high-traffic mode and never lights.
+  - `ClosureCheck` wraps a rule; `Application::operatorCommunityChecks()` wires each to its existing source: `ProfileRepository::pendingDirectoryProfiles()` (the User Access pending list), `UsageReportStore::reports()`, `StagedSubmissionStore`, `SqliteFastScoreStore::actionableWorkCountsByOrigin()`, `visitorStatisticsHourlySummary(1)` and `RouteServices::highTrafficStatus()`. A store file that doesn't exist yet is never created; it reads as empty.
+  - New `StagedSubmissionStore::forInstance()`; `LocalWriteService::stagedSubmissions()` now calls it, so the staged-posts folder is computed in one place.
+  - Annunciator polish from screenshots: a lit module's name no longer squeezes beside its pill (head row wraps); "no source yet" modules hide their source line; Tests shows its last run as `2026-12-01 01:00`.
+- Verification:
+  - `./v3 test --smoke OperatorCockpitTest StagedSubmissionStoreTest StagedPageTest`: 511 run, 511 passed. New test covers every Community rule and its thresholds.
+  - Manual `/tools/status.txt` on a fresh install first showed Reports, Fastmod and Traffic as "check failed" ("Using $this when not in object context" from a static closure). The other modules still rendered, which confirms the Stage 1 isolation. Fixed, and the route test now asserts no `level=failed` on a fresh install. Whole board: about 100 ms on this clone.
+  - Screenshots with a fake failing test history in Gloss, Gloss Dark and Word97 at desktop and phone width: the Warning pill reads clearly in all three; no overflow, no page errors. Caution and To do pills use the same pattern with theme tokens; not lit in the fixture, so not seen yet. Stage 6 or prod will show them.
+- Notes:
+  - Fastmod's queue shape was the uncertainty; `actionableWorkCountsByOrigin()` already gives pending, running and failed by origin, so no new query was needed.
+- Estimate details: original scope as in Step 3; no revision.
+
+**Retrospective stage work: 0.15**
+
+*— Claude · 2026-12-01 UTC · Model: Claude Opus 5.5*

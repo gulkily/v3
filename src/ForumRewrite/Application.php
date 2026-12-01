@@ -1823,7 +1823,54 @@ final class Application
             $this->routeServices()->pdo(...),
         );
 
-        return \ForumRewrite\Cockpit\StatusBoardFactory::create($collector->collect(...), $this->projectRoot);
+        return \ForumRewrite\Cockpit\StatusBoardFactory::create($collector->collect(...), $this->projectRoot, $this->operatorCommunityChecks());
+    }
+
+    /**
+     * The cockpit's Community row. Each check reads an existing store and never
+     * creates one: a store that doesn't exist yet reads as empty, not as a failure.
+     *
+     * @return array<string, \ForumRewrite\Cockpit\StatusCheck>
+     */
+    private function operatorCommunityChecks(): array
+    {
+        $check = static fn (string $module, string $source, \Closure $rule): \ForumRewrite\Cockpit\ClosureCheck => new \ForumRewrite\Cockpit\ClosureCheck($module, 'community', $source, $rule);
+        $rules = \ForumRewrite\Cockpit\CommunityRules::class;
+        $privateConfig = fn (): array => PrivateConfig::load($this->projectRoot);
+
+        return [
+            'keys' => $check('keys', 'SELECT COUNT(*) FROM profiles WHERE is_approved = 0 AND retired_at IS NULL;', fn ($base) => $rules::keys($base, count(\ForumRewrite\ReadModel\ProfileRepository::pendingDirectoryProfiles($this->routeServices()->pdo(), $this->featureFlags()->isEnabled(FeatureFlagRegistry::USERNAME_CHANGES_ENABLED))))),
+            'reports' => $check('reports', 'SELECT COUNT(*) FROM usage_reports WHERE received_at >= unixepoch() - 86400;', function ($base) use ($rules, $privateConfig) {
+                $path = \ForumRewrite\UsageReports\UsageReportDatabaseConfig::path($this->projectRoot, $privateConfig());
+                $enabled = $this->featureFlags()->isEnabled(FeatureFlagRegistry::USAGE_REPORTS_ENABLED);
+                $times = $enabled && is_file($path) ? array_column($this->usageReportStore()->reports(), 'received_at') : null;
+
+                return $rules::reports($base, $enabled, $times === [] ? null : $times, time());
+            }),
+            'staged' => $check('staged', 'ls state/private/staged-posts-*/ | wc -l   # see /staged/', fn ($base) => $rules::staged($base, count(\ForumRewrite\Write\StagedSubmissionStore::forInstance($this->databasePath, $this->repositoryRoot)->listFor(null)))),
+            'fastmod' => $check('fastmod', "SELECT state, COUNT(*) FROM fast_score_work WHERE state IN ('pending', 'running', 'failed') GROUP BY state;", function ($base) use ($rules, $privateConfig) {
+                $enabled = $this->featureFlags()->isEnabled(FeatureFlagRegistry::FAST_SCORING_ENABLED);
+                $path = \ForumRewrite\Scoring\FastScoreDatabaseConfig::path($this->projectRoot, $privateConfig());
+                $work = null;
+                if ($enabled && is_file($path)) {
+                    $counts = (new \ForumRewrite\Scoring\SqliteFastScoreStore(new PDO('sqlite:' . $path), false))->actionableWorkCountsByOrigin();
+                    $work = ['pending' => 0, 'running' => 0, 'failed' => 0];
+                    foreach ($counts as $byState) {
+                        foreach ($byState as $state => $count) {
+                            $work[$state] = ($work[$state] ?? 0) + $count;
+                        }
+                    }
+                }
+
+                return $rules::fastmod($base, $enabled, $work);
+            }),
+            'traffic' => $check('traffic', 'SELECT bucket_start, visit_count FROM visitor_statistics_hourly ORDER BY bucket_start DESC LIMIT 2;', function ($base) use ($rules, $privateConfig) {
+                $path = \ForumRewrite\Statistics\VisitorStatisticsDatabaseConfig::path($this->projectRoot, $privateConfig());
+                $visits = is_file($path) ? (int) ($this->visitorStatisticsHourlySummary(1)['visits'] ?? 0) : null;
+
+                return $rules::traffic($base, $visits, (string) ($this->routeServices()->highTrafficStatus()['effective_mode'] ?? 'normal'));
+            }),
+        ];
     }
 
     private function deployController(): \ForumRewrite\Http\DeployController

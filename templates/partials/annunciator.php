@@ -37,7 +37,7 @@ use ForumRewrite\Cockpit\StatusResult;
 <?php elseif ($result->level === StatusResult::NO_SOURCE && $result->reason !== ''): ?>
           <p class="annunciator-reason"><?= $e($result->reason) ?></p>
 <?php endif; ?>
-<?php if ($result->source !== 'none'): ?>
+<?php if ($result->source !== 'none' && $result->level !== StatusResult::NO_SOURCE): ?>
           <code class="annunciator-source"><?= $e($result->source) ?></code>
 <?php endif; ?>
         </li>

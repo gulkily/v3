@@ -10,6 +10,7 @@ use ForumRewrite\Cockpit\StatusBoard;
 use ForumRewrite\Cockpit\StatusCheck;
 use ForumRewrite\Cockpit\StatusResult;
 use ForumRewrite\Cockpit\WorkerCheck;
+use ForumRewrite\Cockpit\CommunityRules;
 use ForumRewrite\Cockpit\DeployCheck;
 use ForumRewrite\Cockpit\TestsCheck;
 use ForumRewrite\Deploy\AppUpdate;
@@ -92,6 +93,7 @@ final class OperatorCockpitTest
             assertStringContains('module=' . $module . "\n", $text);
         }
         assertStringNotContains(dirname(__DIR__), $text);
+        assertStringNotContains('level=failed', $text);
     }
 
     public function testToolsShowsTheAnnunciatorAboveTheLauncherOnlyWithTheFlag(): void
@@ -158,6 +160,35 @@ final class OperatorCockpitTest
         assertSame(StatusResult::WARNING, $failing->level);
         assertSame('1 failing', $failing->value);
         assertStringContains('BTest::testTwo', $failing->reason);
+    }
+
+    public function testCommunityRulesLightOnlyWhenSomethingWaits(): void
+    {
+        $base = static fn (string $module): StatusResult => new StatusResult($module, 'community', StatusResult::NONE, '', '', 'none');
+        $now = 1_800_000_000;
+
+        assertSame(['none', 'none waiting'], $this->levelAndValue(CommunityRules::keys($base('keys'), 0)));
+        assertSame(['todo', '2 waiting'], $this->levelAndValue(CommunityRules::keys($base('keys'), 2)));
+
+        assertSame(['off', 'off'], $this->levelAndValue(CommunityRules::reports($base('reports'), false, [$now], $now)));
+        assertSame(['none', 'none yet'], $this->levelAndValue(CommunityRules::reports($base('reports'), true, null, $now)));
+        assertSame(['todo', '1 today'], $this->levelAndValue(CommunityRules::reports($base('reports'), true, [$now - 90000, $now - 60], $now)));
+        assertSame(['none', '1 kept'], $this->levelAndValue(CommunityRules::reports($base('reports'), true, [$now - 90000], $now)));
+
+        assertSame(['todo', '1 staged'], $this->levelAndValue(CommunityRules::staged($base('staged'), 1)));
+
+        assertSame(['off', 'off'], $this->levelAndValue(CommunityRules::fastmod($base('fastmod'), false, null)));
+        assertSame(['none', '200 pending · 0 failed'], $this->levelAndValue(CommunityRules::fastmod($base('fastmod'), true, ['pending' => 200, 'running' => 0, 'failed' => 0])));
+        assertSame(['caution', '201 pending · 3 failed'], $this->levelAndValue(CommunityRules::fastmod($base('fastmod'), true, ['pending' => 201, 'running' => 1, 'failed' => 3])));
+
+        assertSame(['nosource', 'no source yet'], $this->levelAndValue(CommunityRules::traffic($base('traffic'), null, 'normal')));
+        assertSame(['none', '42 visits · high traffic on'], $this->levelAndValue(CommunityRules::traffic($base('traffic'), 42, 'high-traffic')));
+    }
+
+    /** @return array{0:string,1:string} */
+    private function levelAndValue(StatusResult $result): array
+    {
+        return [$result->level, $result->value];
     }
 
     /** @param array<string, string> $readModel */
