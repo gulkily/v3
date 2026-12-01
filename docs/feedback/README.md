@@ -50,6 +50,7 @@ Where items came from and what is not yet folded in: [history](HISTORY.md).
 | [PF-20261130-F01](items/PF-20261130-F01.txt) | Copy button in post file windows | blocked | deployed | 0.15 | 0.05 | 1 |
 | [PF-20261130-F02](items/PF-20261130-F02.txt) | Post "…" menu looks unfinished | blocked | deployed | 0.3 | 0.15 | 1 |
 | [PF-20261130-F03](items/PF-20261130-F03.txt) | Tags as a dropdown filter on the threads page | blocked | deployed | — | — | 1 |
+| [PF-20261130-F07](items/PF-20261130-F07.txt) | Visitor statistics graph is easier to read | blocked | locally-verified | — | — | 3 |
 | [PF-20261130-F12](items/PF-20261130-F12.txt) | Unread and the agent check-in for every signed-in member | blocked | deployed | — | — | 1 |
 | [PF-20261130-F13](items/PF-20261130-F13.txt) | Make a theme from an image by handing an agent the image and the repository | blocked | deployed | — | — | 0 |
 | [PF-20261124-F01](items/PF-20261124-F01.txt) | Quill confirms a key's private access | planned | unknown | 0.20 | 0.15 | 0 |
@@ -244,7 +245,6 @@ Where items came from and what is not yet folded in: [history](HISTORY.md).
 | [PF-20261130-F04](items/PF-20261130-F04.txt) | Link "PR #N" to the pull request | untriaged | unknown | — | — | 2 |
 | [PF-20261130-F05](items/PF-20261130-F05.txt) | Post file windows open in one step | untriaged | unknown | — | — | 2 |
 | [PF-20261130-F06](items/PF-20261130-F06.txt) | Clip bookmarklet writes clean Markdown | untriaged | unknown | — | — | 1 |
-| [PF-20261130-F07](items/PF-20261130-F07.txt) | Visitor statistics graph is easier to read | untriaged | unknown | — | — | 1 |
 | [PF-20261130-F08](items/PF-20261130-F08.txt) | Fresh install's first post says more than hello world | untriaged | unknown | — | — | 0 |
 | [PF-20261130-F09](items/PF-20261130-F09.txt) | Local start page bootstraps the first root user | untriaged | unknown | — | — | 0 |
 | [PF-20261130-F10](items/PF-20261130-F10.txt) | Better first page for a fresh install | untriaged | unknown | — | — | 0 |
