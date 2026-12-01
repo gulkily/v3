@@ -19,3 +19,21 @@
 ### Uncertain assessments
 - `RAILSPIKE.md`, Agent attribution: "Include the model name when verified." The model name comes from the session's system context; it is treated as verified, but the instruction does not say whether system-provided identity counts as verified metadata. Suggest clarifying.
 - The design was developed outside Railspike (mockups on a design canvas). Railspike has no guidance for linking an external design artifact from Step 1; a link in Understood Intent was used. Suggest a short rule on design references.
+
+## 2026-11-30 UTC · Step 2 handoff
+*— Claude · 2026-11-30 UTC · Model: Claude Opus 5.5*
+
+### Necessary/useful instructions
+- `implementation_standards.md`, Before dependent work: "Inspect existing implementations … A mockup … does not substitute for this inspection." Essential: the inspection found `OperatorStatusCollector` (reused), showed that Backup has no real source, and that test history exists only where tests run. The mockup had guessed all three. Retain.
+- `step2_feature_description.md`, Known user or environment. Useful: forced the iPhone header case and a text fallback into the plan. Retain.
+- `step2_feature_description.md`, Risks with earliest validation. Useful; surfaced the cached-page problem for the header, which raised the estimate. Retain.
+
+### Redundant/unnecessary instructions
+- No supported findings.
+
+### Inapplicable instructions
+- Documentation-only scope fields: this is an application change.
+
+### Uncertain assessments
+- `step2_feature_description.md`, Guardrails: "Avoid … database schema." The module source table names stores and files, not schemas; judged acceptable because Step 2 must record reuse decisions with source paths. The boundary between a source path and an implementation detail could be stated more clearly.
+- Maintainer answers recorded only in memory, outside the repo, were applied at the Step 1 approval commit. Railspike has no rule for answers given in another channel; they were copied into Step 1 as approval context.
