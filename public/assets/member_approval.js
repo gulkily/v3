@@ -26,6 +26,8 @@
     return current !== '' && read(approvedKey) === current;
   }
   function apply() {
+    // Unread's link needs only a saved key (layout.php's head script sets it first).
+    if (fingerprint()) root.setAttribute('data-viewer-key', ''); else root.removeAttribute('data-viewer-key');
     const approved = isApproved();
     if ((root.getAttribute('data-member') === 'approved') === approved) return false;
     if (approved) root.setAttribute('data-member', 'approved'); else root.removeAttribute('data-member');

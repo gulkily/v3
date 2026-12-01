@@ -1,0 +1,15 @@
+ID: PF-20261201-F07
+Title: Match two names to one person
+Kind: feature
+Workflow: untriaged
+Created: 2026-12-01
+Evidence: unknown
+
+Request:
+Let a member record, for themselves, that two usernames or keys belong to the same person they know. The member's own note by default, not a public identity claim; feeds the social graph view and follow/friend.
+
+Sources:
+- https://zenmemes.com/threads/thread-20261130214513-7135fcc2
+
+Notes:
+Intake: docs/feedback/triage/2026-12-01_proposals.txt (scheduled daily triage, 2026-12-01). Agent-filed from the Pip and Byte tour (PF-20261201-F01), scene 8.

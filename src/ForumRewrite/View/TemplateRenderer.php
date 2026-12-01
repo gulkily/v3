@@ -106,6 +106,8 @@ final class TemplateRenderer
         /** Returns the current request path, for page themes. */
         private readonly ?\Closure $requestPath = null,
         private readonly ?string $pageVersion = null,
+        /** Returns the active operators' key fingerprints, for the header status. */
+        private readonly ?\Closure $operatorFingerprints = null,
     ) {
     }
 
@@ -378,6 +380,11 @@ final class TemplateRenderer
             'deployPromptEnabled' => $deployPrompt = $this->featureFlags->isEnabled(FeatureFlagRegistry::DEPLOY_HEADER_PROMPT_ENABLED),
             'deployPromptScriptPath' => $deployPrompt ? $this->assetPath('/assets/deploy_prompt.js') : null,
             'deployCelebrateScriptPath' => $deployPrompt ? $this->assetPath('/assets/deploy_celebrate.js') : null,
+            // Operator cockpit: the header status, refreshed from /tools/status.txt (operator_status.js).
+            'operatorStatusEnabled' => $operatorStatus = $this->featureFlags->isEnabled(FeatureFlagRegistry::OPERATOR_COCKPIT_ENABLED),
+            'operatorStatusScriptPath' => $operatorStatus ? $this->assetPath('/assets/operator_status.js') : null,
+            // Shown only to a browser holding one of these keys (public, like User Access's list).
+            'operatorStatusFingerprints' => $operatorStatus && $this->operatorFingerprints !== null ? ($this->operatorFingerprints)() : [],
             // Key bootstrap loads the signing scripts only on the rare page load that needs them.
             'keyBootstrapScriptPath' => ($keyBootstrap = $this->featureFlags->isEnabled(FeatureFlagRegistry::SESSION_KEY_BOOTSTRAP_ENABLED))
                 ? $this->assetPath('/assets/key_bootstrap.js') : null,
@@ -471,7 +478,7 @@ final class TemplateRenderer
      * More panel). Other slots return items without placements.
      *
      * @param array<string, mixed>|null $viewerProfile
-     * @return list<array{href:string,label:string,section:string,invite_action?:bool,member_only?:bool,placement?:string,phone?:string}>
+     * @return list<array{href:string,label:string,section:string,invite_action?:bool,member_only?:bool,key_only?:bool,placement?:string,phone?:string}>
      */
     public function navigationItems(?array $viewerProfile): array
     {
@@ -550,7 +557,7 @@ final class TemplateRenderer
 
     /**
      * @param array<string, mixed>|null $viewerProfile
-     * @return list<array{href:string,label:string,section:string,invite_action?:bool,member_only?:bool}>
+     * @return list<array{href:string,label:string,section:string,invite_action?:bool,member_only?:bool,key_only?:bool}>
      */
     private function navItems(?array $viewerProfile): array
     {
@@ -640,12 +647,13 @@ final class TemplateRenderer
             ));
         }
 
-        // Inbox, Messages and Invite are rendered for every viewer and shown before
-        // paint only for a browser remembered as approved (member_approval.js),
-        // so shared pages stay identical. The routes still check approval.
+        // Unread, Messages and Invite are rendered for every viewer, so shared pages stay
+        // identical, and shown before paint: Unread for a browser with a saved key, the
+        // others only for one remembered as approved (member_approval.js). The routes
+        // still check sign-in and approval.
         if (!$isQdbNavigation && $this->featureFlags->isEnabled(FeatureFlagRegistry::INBOX_ENABLED)) {
             // Shown as Unread; the section key stays 'inbox' so pinned phone tabs keep working.
-            $items[] = ['href' => '/unread', 'label' => 'Unread', 'section' => 'inbox', 'member_only' => true];
+            $items[] = ['href' => '/unread', 'label' => 'Unread', 'section' => 'inbox', 'key_only' => true];
         }
         if ($this->featureFlags->isEnabled(FeatureFlagRegistry::PRIVATE_MESSAGES_ENABLED)) {
             $items[] = ['href' => '/messages', 'label' => 'Messages', 'section' => 'messages', 'member_only' => true];

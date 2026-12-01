@@ -31,7 +31,7 @@ final class AgentCheckinTest
             [$status, $text] = $this->get($app, '/api/checkin');
             assertSame(200, $status);
             assertStringContains("Check-in: ", $text);
-            assertStringContains("Viewer: anonymous\nSign-in: replies to you need a signed-in approved key. With a key, run: python3 quill.py --site http://forum.example checkin\n", $text);
+            assertStringContains("Viewer: anonymous\nSign-in: replies to you need a signed-in key. With a key, run: python3 quill.py --site http://forum.example checkin\n", $text);
             assertStringNotContains('Replies to you', $text);
 
             $open = $this->section($text, 'Open #issue items');
@@ -98,15 +98,16 @@ final class AgentCheckinTest
         });
     }
 
-    public function testUnapprovedViewerIsToldHowToGetApproved(): void
+    public function testUnapprovedViewerGetsItsOwnRepliesButNotConversations(): void
     {
         $this->withProfiles(function (\PDO $pdo, string $database): void {
             $pdo->exec("UPDATE profiles SET is_approved = 0 WHERE identity_id = 'openpgp:bob'");
             $this->post($pdo, 'bob-thread', '2026-11-07T11:00:00Z', 'openpgp:bob');
             $this->post($pdo, 'alice-reply', '2026-11-07T12:01:00Z', 'openpgp:alice', 'bob-thread');
             $text = $this->checkin($database, $this->profile($pdo, 'openpgp:bob'));
-            assertStringContains("Viewer: bob (openpgp:bob, not approved)\nApproval: replies to you need an approved key. Ask an approved member to approve openpgp:bob; see /llms.txt, \"Approving keys\".\n", $text);
-            assertStringNotContains('Replies to you', $text);
+            assertStringContains("Viewer: bob (openpgp:bob, not approved)\nApproval: messages need an approved key. Ask an approved member to approve openpgp:bob; see /llms.txt, \"Approving keys\".\n", $text);
+            assertStringContains('alice-reply by ', $this->section($text, 'Replies to you'));
+            assertStringNotContains('Unread conversations', $text);
             assertStringContains('Newest threads: 1', $text);
         });
     }
@@ -184,7 +185,7 @@ final class AgentCheckinTest
             $input = ['section' => 'replies', 'post_ids' => ['x']];
             assertSame(401, $this->catchUp($database, null, $input, $guard)[0]);
             $pdo->exec("UPDATE profiles SET is_approved = 0 WHERE identity_id = 'openpgp:bob'");
-            assertSame(403, $this->catchUp($database, $this->profile($pdo, 'openpgp:bob'), $input, $guard)[0]);
+            assertSame(200, $this->catchUp($database, $this->profile($pdo, 'openpgp:bob'), $input, $guard)[0], 'A key that is not approved has its own Unread to mark.');
             $viewer = $this->profile($pdo, 'openpgp:ilyag');
             foreach ([['section' => 'old', 'post_ids' => []], ['section' => 'replies', 'post_ids' => 'x'], ['section' => 'replies', 'post_ids' => [1]], ['section' => 'replies']] as $bad) {
                 [$status, $data] = $this->catchUp($database, $viewer, $bad, $guard);
