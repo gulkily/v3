@@ -35,6 +35,7 @@ final class FeatureFlagRegistry
     public const TAG_UNLOCKS_ENABLED = 'FORUM_TAG_UNLOCKS_ENABLED';
     public const QDB_QUEUE_ENABLED = 'FORUM_QDB_QUEUE_ENABLED';
     public const DEPLOY_HEADER_PROMPT_ENABLED = 'FORUM_DEPLOY_HEADER_PROMPT_ENABLED';
+    public const OPERATOR_COCKPIT_ENABLED = 'FORUM_OPERATOR_COCKPIT_ENABLED';
     public const INSTANCE_IMPORT_PAGE_ENABLED = 'FORUM_INSTANCE_IMPORT_PAGE_ENABLED';
     public const AGENT_PROMPT_ENABLED = 'FORUM_AGENT_PROMPT_ENABLED';
     public const ENGAGIFY_PASSWORD_NEWSLETTER = 'FORUM_ENGAGIFY_PASSWORD_NEWSLETTER';
@@ -91,7 +92,7 @@ final class FeatureFlagRegistry
             self::CALENDAR_FEED_ENABLED],
         'EXPERIENCE' => [self::APP_VERSION_NOTIFICATION, self::THREAD_DENSITY_TOGGLE_ENABLED,
             self::TITLE_DIRECTIVE_ENABLED, self::TITLE_DIRECTIVE_APPROVED_MEMBERS, self::INBOX_ENABLED,
-            self::DEPLOY_HEADER_PROMPT_ENABLED, self::INSTANCE_IMPORT_PAGE_ENABLED, self::ENGAGIFY_PASSWORD_NEWSLETTER,
+            self::DEPLOY_HEADER_PROMPT_ENABLED, self::OPERATOR_COCKPIT_ENABLED, self::INSTANCE_IMPORT_PAGE_ENABLED, self::ENGAGIFY_PASSWORD_NEWSLETTER,
             self::ZALGO_THEME_ENABLED, self::VAPORGEIST_THEME_ENABLED, self::PRIVATE_MESSAGE_CACHE_ENABLED,
             self::TAG_UNLOCKS_ENABLED, self::AGENT_PROMPT_ENABLED, self::AGENT_CHECKIN_ENABLED,
             self::READING_MARGINS_ENABLED, self::DRAGGABLE_WINDOWS_ENABLED, self::OPEN_BESIDE_ENABLED, self::GUESTBOOK_ENABLED, self::ZEN_STRIP_ENABLED, self::POST_RECORDS_ENABLED,
@@ -424,7 +425,7 @@ final class FeatureFlagRegistry
             new FeatureFlagDefinition(
                 self::INBOX_ENABLED,
                 'Unread',
-                'Show approved members an Unread page of unread messages, replies to their posts and other new posts, with Caught up marks shared across their devices. Unread appears on the bar just before Messages. Disabling keeps stored marks.',
+                'Show signed-in members an Unread page of replies to their posts and other new posts, plus unread messages for approved members, with Caught up marks shared across their devices. Unread appears on the bar just before Messages. Disabling keeps stored marks.',
                 false,
                 self::INBOX_ENABLED,
                 siteMutable: true,
@@ -470,6 +471,16 @@ final class FeatureFlagRegistry
                 siteMutable: true,
                 group: 'EXPERIENCE',
                 releasedOn: '2026-11-10',
+            ),
+            new FeatureFlagDefinition(
+                self::OPERATOR_COCKPIT_ENABLED,
+                'Operator cockpit',
+                'Show a status annunciator above the Tools launcher: ten modules that light up as warning, caution or to do, each with the command behind its value. The same status is at /tools/status.txt.',
+                false,
+                self::OPERATOR_COCKPIT_ENABLED,
+                siteMutable: true,
+                group: 'EXPERIENCE',
+                releasedOn: '2026-12-01',
             ),
             new FeatureFlagDefinition(
                 self::INSTANCE_IMPORT_PAGE_ENABLED,
@@ -544,7 +555,7 @@ final class FeatureFlagRegistry
             new FeatureFlagDefinition(
                 self::AGENT_CHECKIN_ENABLED,
                 'Agent check-in',
-                'Offer GET /api/checkin: one plain-text request that shows an agent the newest threads and open #issue items, plus, for a signed-in approved key, unread replies and conversations, each with the exact next request.',
+                'Offer GET /api/checkin: one plain-text request that shows an agent the newest threads and open #issue items, plus unread replies for a signed-in key and unread conversations for an approved one, each with the exact next request.',
                 true,
                 self::AGENT_CHECKIN_ENABLED,
                 siteMutable: true,

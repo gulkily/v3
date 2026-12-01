@@ -1945,8 +1945,10 @@ section.music-page > a.music-listen .meta {
 }
 
 /* Member-only links (Messages, Invite) are in every viewer's HTML; the head
-   script marks a browser remembered as approved before paint. */
-:root:not([data-member="approved"]) [data-member-only] {
+   script marks a browser remembered as approved before paint. Unread needs only
+   a saved key, which the head script marks the same way. */
+:root:not([data-member="approved"]) [data-member-only],
+:root:not([data-viewer-key]) [data-key-only] {
   display: none !important;
 }
 
@@ -2937,4 +2939,138 @@ section.music-page > a.music-listen .meta {
   font-size: 0.8em;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+}
+
+/* Operator cockpit header status (app_header.php, operator_status.js): the most
+   serious annunciator level as a pill; once seen, a small dot that opens into why. */
+.operator-status {
+  position: relative;
+  display: inline-block;
+  margin-left: 0.75rem;
+  vertical-align: middle;
+  font: 0.8rem/1.2 var(--ui-font);
+}
+
+.operator-status[hidden] {
+  display: none;
+}
+
+.operator-status__summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  list-style: none;
+  cursor: pointer;
+}
+
+.operator-status__summary::-webkit-details-marker {
+  display: none;
+}
+
+.operator-status__pill {
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 0.7rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.operator-status__dot {
+  display: none;
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+}
+
+.operator-status[data-seen] .operator-status__pill {
+  display: none;
+}
+
+.operator-status[data-seen] .operator-status__dot {
+  display: inline-block;
+}
+
+.operator-status[data-level="warning"] .operator-status__pill,
+.operator-status__list [data-level="warning"] .operator-status__word {
+  color: var(--status-error);
+  background: color-mix(in srgb, var(--status-error) 14%, transparent);
+}
+
+.operator-status[data-level="caution"] .operator-status__pill,
+.operator-status__list [data-level="caution"] .operator-status__word {
+  color: var(--status-warning);
+  background: color-mix(in srgb, var(--status-warning) 16%, transparent);
+}
+
+.operator-status[data-level="todo"] .operator-status__pill,
+.operator-status__list [data-level="todo"] .operator-status__word {
+  color: var(--active-ink);
+  background: var(--active-bg);
+}
+
+.operator-status[data-level="warning"] .operator-status__dot { background: var(--status-error); }
+.operator-status[data-level="caution"] .operator-status__dot { background: var(--status-warning); }
+.operator-status[data-level="todo"] .operator-status__dot { background: var(--active-line); }
+
+.operator-status__panel {
+  position: absolute;
+  z-index: 30;
+  top: calc(100% + 0.35rem);
+  left: 0;
+  width: min(22rem, calc(100vw - 2rem));
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--ink);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+  text-transform: none;
+  letter-spacing: normal;
+}
+
+.operator-status__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 0.4rem;
+}
+
+.operator-status__word {
+  padding: 0 0.35rem;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.operator-status__actions {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  margin: 0.6rem 0 0;
+}
+
+.operator-status__actions button[hidden] {
+  display: none;
+}
+
+/* Phones: the level word alone, no count, so the header doesn't wrap. */
+@media (max-width: 639px) {
+  .operator-status__count {
+    display: none;
+  }
+}
+
+.operator-status__actions a {
+  white-space: nowrap;
+}
+
+:root .operator-status__actions button {
+  flex: none;
+  width: auto;
+  min-height: 0;
+  padding: 0.2rem 0.6rem;
+  font: 600 0.8rem/1.2 var(--ui-font);
 }

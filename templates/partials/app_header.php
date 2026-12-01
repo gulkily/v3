@@ -6,6 +6,9 @@
  * is a native disclosure, so it opens without JavaScript. With the deploy prompt
  * flag on, a hidden Deploy now sits by the site name, outside the phone tab bar;
  * deploy_prompt.js reveals it for an operator's browser when updates are waiting.
+ * With the operator cockpit flag on, the most serious annunciator level sits there
+ * too, filled before paint from this browser's last check and refreshed by
+ * operator_status.js from /tools/status.txt. Without JavaScript it stays hidden.
  *
  * @var list<array<string, mixed>> $navItems
  */
@@ -21,7 +24,14 @@ $menuCurrent = array_values(array_filter($menuItems, static fn (array $item): bo
 $canPost = array_filter($navItems, static fn (array $item): bool => $item['section'] === 'board') !== [];
 ?>
 <header class="site-header site-header--app">
-  <p class="eyebrow"><a class="site-brand" href="/"><span class="site-brand__mark" aria-hidden="true"></span><?= $e($siteName) ?></a><?php if ($deployPromptEnabled ?? false): ?><span class="deploy-prompt" data-deploy-prompt hidden><button type="button" class="deploy-prompt__button" data-deploy-prompt-button>Deploy now</button><span class="deploy-prompt__status" data-deploy-prompt-status role="status" aria-live="polite"></span></span><?php endif; ?></p>
+  <p class="eyebrow"><a class="site-brand" href="/"><span class="site-brand__mark" aria-hidden="true"></span><?= $e($siteName) ?></a><?php if ($deployPromptEnabled ?? false): ?><span class="deploy-prompt" data-deploy-prompt hidden><button type="button" class="deploy-prompt__button" data-deploy-prompt-button>Deploy now</button><span class="deploy-prompt__status" data-deploy-prompt-status role="status" aria-live="polite"></span></span><?php endif; ?><?php if ($operatorStatusEnabled ?? false): ?><details class="operator-status" data-operator-status hidden><summary class="operator-status__summary"><span class="operator-status__pill"><span class="operator-status__count" data-operator-status-count></span> <span data-operator-status-word></span></span><span class="operator-status__dot" aria-hidden="true"></span></summary><div class="operator-status__panel"><ul class="operator-status__list" data-operator-status-list></ul><p class="operator-status__actions"><a href="/tools/">Open Tools</a><button type="button" data-operator-status-seen>Mark seen</button></p></div></details><script>
+    // Operator status (operator_status.js) from this browser's last check, filled before paint.
+    (function () { try { var s = JSON.parse(localStorage.getItem('forum_operator_status') || 'null'), d = document.currentScript.previousElementSibling;
+      if (!s || !s.top || s.top === 'none') return; d.hidden = false; d.dataset.level = s.top;
+      d.querySelector('[data-operator-status-count]').textContent = s.count;
+      d.querySelector('[data-operator-status-word]').textContent = ({ warning: 'Warning', caution: 'Caution', todo: 'To do' })[s.top];
+      if (localStorage.getItem('forum_operator_status_seen') === s.sig) d.dataset.seen = ''; } catch (error) {} })();
+  </script><?php endif; ?></p>
   <div class="site-header-actions">
 <?= $indent($partial('partials/nav.php'), 2) ?>
 <?php if ($canPost): ?>
@@ -36,14 +46,14 @@ $canPost = array_filter($navItems, static fn (array $item): bool => $item['secti
         <nav class="account-menu__links account-menu__more" aria-label="More destinations">
 <?php foreach ($moreItems as $item): ?>
 <?php $class = $item['section'] === $activeSection ? 'nav-link is-active' : 'nav-link'; ?>
-          <a data-more="<?= $e($item['section']) ?>" class="<?= $e($class) ?>" href="<?= $e($item['href']) ?>"<?= !empty($item['member_only']) ? ' data-member-only' : '' ?><?= $item['section'] === 'messages' ? ' data-private-message-unread-mirror' : '' ?><?= $item['section'] === 'inbox' ? ' data-inbox-unread-mirror' : '' ?>><?= $e($item['label']) ?></a>
+          <a data-more="<?= $e($item['section']) ?>" class="<?= $e($class) ?>" href="<?= $e($item['href']) ?>"<?= !empty($item['member_only']) ? ' data-member-only' : '' ?><?= !empty($item['key_only']) ? ' data-key-only' : '' ?><?= $item['section'] === 'messages' ? ' data-private-message-unread-mirror' : '' ?><?= $item['section'] === 'inbox' ? ' data-inbox-unread-mirror' : '' ?>><?= $e($item['label']) ?></a>
 <?php endforeach; ?>
         </nav>
 <?php endif; ?>
         <nav class="account-menu__links" aria-label="Account">
 <?php foreach ($menuItems as $item): ?>
 <?php $class = $item['section'] === $activeSection ? 'nav-link is-active' : 'nav-link'; ?>
-          <a data-tab="<?= $e($item['section']) ?>" class="<?= $e($class) ?>" href="<?= $e($item['href']) ?>"<?= !empty($item['member_only']) ? ' data-member-only' : '' ?><?= !empty($item['invite_action']) ? ' data-invite-navigation' : '' ?><?= $item['section'] === 'messages' ? ' data-private-message-unread-mirror' : '' ?>><?= $e($item['label']) ?></a>
+          <a data-tab="<?= $e($item['section']) ?>" class="<?= $e($class) ?>" href="<?= $e($item['href']) ?>"<?= !empty($item['member_only']) ? ' data-member-only' : '' ?><?= !empty($item['key_only']) ? ' data-key-only' : '' ?><?= !empty($item['invite_action']) ? ' data-invite-navigation' : '' ?><?= $item['section'] === 'messages' ? ' data-private-message-unread-mirror' : '' ?>><?= $e($item['label']) ?></a>
 <?php endforeach; ?>
         </nav>
         <div class="account-menu__controls">

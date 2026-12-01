@@ -942,8 +942,9 @@ python3 quill.py --site https://forum.example caught-up --section replies POST_I
 creates a key. The reply starts with `Check-in`, `Version` and `Viewer` lines, then
 sections, most personal first:
 
-- **Replies to you** and **Unread conversations**, only for a signed-in approved key on
-  an instance with Unread on (`FORUM_INBOX_ENABLED`, off by default). Replies are the
+- **Replies to you**, for a signed-in key, and **Unread conversations**, for an approved
+  key, on an instance with Unread on (`FORUM_INBOX_ENABLED`, off by default). A key that
+  is not approved counts only its own posts and keeps its own marks. Replies are the
   oldest unread first, 10 shown, with `10 of N` when there are more. Conversations give
   the other person and the unread count; read them at `/messages/`, since they are
   end-to-end encrypted.
@@ -955,7 +956,7 @@ sections, most personal first:
 Each item has a `Read:` line (`GET /api/get_post?post_id=…` or
 `GET /api/get_thread?thread_id=…`), and each non-empty section ends with `Next:`, the
 exact request to make. With no session the header adds a `Sign-in:` line; with an
-unapproved key, an `Approval:` line. If Quill's sign-in fails it says why on stderr and
+unapproved key, an `Approval:` line about messages. If Quill's sign-in fails it says why on stderr and
 prints the public check-in.
 
 Reading the check-in moves no mark. After answering replies, mark them caught up with
