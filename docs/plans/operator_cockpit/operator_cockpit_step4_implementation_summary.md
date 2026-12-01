@@ -119,3 +119,26 @@ Full test suite: not run (maintainer runs it). Each stage lists the smoke set pl
 **Retrospective stage work: 0.10**
 
 *— Claude · 2026-12-01 UTC · Model: Claude Opus 5.5*
+
+## Stage 6 - Header status and "seen"
+
+**Original estimate: 0.15**
+
+- Changes:
+  - `templates/partials/app_header.php`: with the flag on, a hidden `<details class="operator-status">` beside the Deploy now slot. Its summary is the pill (count and level word); its panel lists each lit module with its value and reason, an Open Tools link and a Mark seen button. A small inline script right after it fills the pill from this browser's last check before paint, following the `AGENTS.md` first-paint rule and the remembered-state approach of the deploy prompt.
+  - New `public/assets/operator_status.js` (deferred, loaded from `layout.php` only with the flag): refreshes from `/tools/status.txt` at most once a minute with a 5-second timeout, caches the result in `localStorage`, and hides the status when the address answers 404 (flag turned off). A failed fetch keeps the last known status.
+  - "Seen" is stored per browser as the status signature (each lit module's level and value). Seen hides the pill and shows a dot in the level's colour; the details still open into the reasons. Any change to a lit module's level or value clears it. The summary's `aria-label` names the level and "seen".
+  - `TemplateRenderer` passes `operatorStatusEnabled` and the script path. Styles in `site.css` use the theme's status tokens, like the annunciator. On phones the count is hidden and the level word stays.
+- Verification:
+  - New browser test `tests/browser/operator_status.mjs`, run with a local playwright-core: `operator_status: ok`. With a failing test in the history it checks, at 1280×800 and 390×844: Board, Recent and a thread show "1 Warning" (phone: "Warning"); later pages show it from the cache; the panel lists "Tests Warning 1 failing"; Mark seen survives a reload and shows the dot; a second failing test changes the value and clears seen. No page errors, no horizontal overflow.
+  - Screenshots: pill beside the site name on desktop and phone; panel layout fixed after the first screenshot showed a full-width Mark seen button.
+  - `./v3 test --smoke OperatorCockpitTest`: 509 run, 509 passed. `./v3 test AppNavigationPlacementTest FastNavigationLayoutTest`: passed.
+  - Pending: a page served by high-traffic mode was not loaded with the flag on. The header markup is in the stored HTML when the page is saved with the flag on, and the script reads only `/tools/status.txt`, which always reaches PHP. Checked on prod in Stage 7.
+- Notes:
+  - The pill count is the number of modules at the top level, not the number of failing tests; the panel gives the detail.
+  - Every visitor with the flag on fetches `/tools/status.txt` at most once a minute. Each fetch runs the board (about 100 ms here). Stage 7 checks the cost on prod.
+- Estimate details: original scope as in Step 3; no revision.
+
+**Retrospective stage work: 0.20** (the first-paint fill and the seen signature took more than planned)
+
+*— Claude · 2026-12-01 UTC · Model: Claude Opus 5.5*

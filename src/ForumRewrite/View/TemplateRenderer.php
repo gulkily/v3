@@ -378,6 +378,9 @@ final class TemplateRenderer
             'deployPromptEnabled' => $deployPrompt = $this->featureFlags->isEnabled(FeatureFlagRegistry::DEPLOY_HEADER_PROMPT_ENABLED),
             'deployPromptScriptPath' => $deployPrompt ? $this->assetPath('/assets/deploy_prompt.js') : null,
             'deployCelebrateScriptPath' => $deployPrompt ? $this->assetPath('/assets/deploy_celebrate.js') : null,
+            // Operator cockpit: the header status, refreshed from /tools/status.txt (operator_status.js).
+            'operatorStatusEnabled' => $operatorStatus = $this->featureFlags->isEnabled(FeatureFlagRegistry::OPERATOR_COCKPIT_ENABLED),
+            'operatorStatusScriptPath' => $operatorStatus ? $this->assetPath('/assets/operator_status.js') : null,
             // Key bootstrap loads the signing scripts only on the rare page load that needs them.
             'keyBootstrapScriptPath' => ($keyBootstrap = $this->featureFlags->isEnabled(FeatureFlagRegistry::SESSION_KEY_BOOTSTRAP_ENABLED))
                 ? $this->assetPath('/assets/key_bootstrap.js') : null,
