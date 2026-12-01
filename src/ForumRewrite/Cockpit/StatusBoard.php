@@ -14,8 +14,11 @@ final class StatusBoard
 {
     public const AREAS = ['site' => 'Site', 'community' => 'Community'];
 
-    /** @param list<StatusCheck> $checks */
-    public function __construct(private readonly array $checks, private readonly int $limitMs = 250)
+    /**
+     * @param list<StatusCheck> $checks
+     * @param array<string,int> $moduleLimitsMs a longer limit for a module whose first run can be slow
+     */
+    public function __construct(private readonly array $checks, private readonly int $limitMs = 250, private readonly array $moduleLimitsMs = [])
     {
     }
 
@@ -32,8 +35,9 @@ final class StatusBoard
                 continue;
             }
             $elapsedMs = (int) ((hrtime(true) - $started) / 1_000_000);
-            if ($elapsedMs > $this->limitMs) {
-                $result = $result->withLevel(StatusResult::FAILED, 'check failed', 'The ' . $check->module() . ' check took too long.', $check->module() . ' check: ' . $elapsedMs . ' ms, limit ' . $this->limitMs . ' ms. Last value: ' . $result->value);
+            $limitMs = $this->moduleLimitsMs[$check->module()] ?? $this->limitMs;
+            if ($elapsedMs > $limitMs) {
+                $result = $result->withLevel(StatusResult::FAILED, 'check failed', 'The ' . $check->module() . ' check took too long.', $check->module() . ' check: ' . $elapsedMs . ' ms, limit ' . $limitMs . ' ms. Last value: ' . $result->value);
             }
             $results[] = $result;
         }
@@ -72,6 +76,7 @@ final class StatusBoard
                 . 'value=' . self::oneLine($result->value) . "\n"
                 . 'reason=' . self::oneLine($result->reason) . "\n"
                 . 'source=' . self::oneLine($result->source) . "\n"
+                . (StatusModules::link($result) !== null ? 'link=' . StatusModules::link($result) . "\n" : '')
                 . ($result->detail !== '' ? 'detail=' . self::oneLine($result->detail) . "\n" : '');
         }
 

@@ -6,9 +6,9 @@ Approver: the maintainer approves every step. No delegation.
 
 ## Resume here
 
-- Next: finish item 1's prod acceptance (Stage 7), then settle the header audience question in item 1b, then start item 2.
-- Waits on: the maintainer turning on Feature Flags → Operator cockpit in prod and checking the iPhone.
-- Branch: none open. Each new item starts from a freshly fetched `origin/main`.
+- Next: the maintainer merges `cockpit_prod_feedback` and rechecks the phone panel, then checks `state/logs/status_history.txt` and accepts item 1; then item 2 starts at Step 1.
+- Waits on: the maintainer (merge, iPhone recheck, history file, acceptance).
+- Branch: `fix/cockpit_prod_feedback` (PR open). Each new item starts from a freshly fetched `origin/main`.
 - Last session: 2026-12-01.
 
 ## Items
@@ -22,14 +22,16 @@ Status checks, the two-row annunciator, `/tools/status.txt`, the header status a
 - [x] Steps 1–3 approved (Option B, first slice), 2026-11-30
 - [x] Stages 1–6 built; Stage 7 concept entries written
 - [x] PR #506 opened and merged
-- [ ] Deployed with the flag on in prod
-- [ ] Stage 7 checks, recorded in the Step 4 summary: at least 7 modules with a real source; `/tools/` under 300 ms; header pill on the iPhone SE in Safari with `/tools/status.txt` as the fallback; header status on a page served in high-traffic mode; one history block per change
+- [x] Deployed with the flag on in prod (seen 2026-12-01)
+- [ ] Stage 7 checks, recorded in the Step 4 summary: at least 7 modules with a real source (9, met); `/tools/` under 300 ms (about 110 ms over static, met); header pill on the iPhone SE in Safari with `/tools/status.txt` as the fallback (pill shown, panel overflowed: recheck after `cockpit_prod_feedback`; fallback not reported); header status on a page served in high-traffic mode (met); one history block per change (not checked)
 - [ ] Maintainer accepts
-- Follow-up one-shot `cockpit_copy_trim` ([record](./cockpit_copy_trim/cockpit_copy_trim_one_shot.md)), from his first look on a local install: shorter text, stale test history unlit after 3 days, softer borders. PR #507 merged 2026-12-01. Not yet seen in prod.
+- Follow-up one-shot `cockpit_copy_trim` ([record](./cockpit_copy_trim/cockpit_copy_trim_one_shot.md)), from his first look on a local install: shorter text, stale test history unlit after 3 days, softer borders. PR #507 merged 2026-12-01; seen in prod 2026-12-01 (Tests "15 failing, 5 days ago" unlit).
 
-### 1b. Header audience (one-shot; estimate 0.10) — needs the maintainer's choice
+- Follow-up one-shot `cockpit_prod_feedback` ([record](./cockpit_prod_feedback/cockpit_prod_feedback_one_shot.md)), from his prod check: header status for operators only, "Advisory" instead of "To do", module names link to where to act (Keys drops "In User Access."), the phone panel stays on screen, Traffic lights while high-traffic mode is on, Deploy's limit 1000 ms. PR open.
 
-The header status shows to every visitor, including visitors without a session, because Step 1's answer was "everyone sees the annunciator". Proposed: keep the annunciator and `/tools/status.txt` public, show the header pill only to approved members, or only to operators. Waiting for his choice; not started.
+### 1b. Header audience — settled 2026-12-01
+
+His choice: operators only; the annunciator and `/tools/status.txt` stay public. Built in `cockpit_prod_feedback` (above), not as its own cycle.
 
 ### 2. `cockpit_telemetry` (staged; estimate unrated)
 
@@ -57,4 +59,4 @@ A diagnosis written before the operator opens a lit module, with the command tha
 
 ## Wording
 
-No "master" anywhere: the header is the status, the mode row is Site mode.
+No "master" anywhere: the header is the status, the mode row is Site mode. The `todo` level reads "Advisory".

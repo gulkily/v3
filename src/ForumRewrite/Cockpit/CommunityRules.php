@@ -6,7 +6,8 @@ namespace ForumRewrite\Cockpit;
 
 /**
  * Level rules for the Community row, as plain functions of the numbers each
- * source gives, so they can be tested without the stores.
+ * source gives, so they can be tested without the stores. Reasons never say
+ * where to act: the module links there (StatusModules::link()).
  */
 final class CommunityRules
 {
@@ -16,7 +17,7 @@ final class CommunityRules
     public static function keys(StatusResult $base, int $pending): StatusResult
     {
         return $pending > 0
-            ? $base->withLevel(StatusResult::TODO, $pending . ' waiting', 'In User Access.')
+            ? $base->withLevel(StatusResult::TODO, $pending . ' waiting', '')
             : $base->withLevel(StatusResult::NONE, 'none waiting', '');
     }
 
@@ -39,7 +40,7 @@ final class CommunityRules
     public static function staged(StatusResult $base, int $staged): StatusResult
     {
         return $staged > 0
-            ? $base->withLevel(StatusResult::TODO, $staged . ' staged', 'At /staged/.')
+            ? $base->withLevel(StatusResult::TODO, $staged . ' staged', '')
             : $base->withLevel(StatusResult::NONE, 'none', '');
     }
 
@@ -65,8 +66,10 @@ final class CommunityRules
         if ($visits === null) {
             return $base->withLevel(StatusResult::NO_SOURCE, 'no source yet', '');
         }
-        $value = $visits . ($visits === 1 ? ' visit' : ' visits') . ($mode === 'high-traffic' ? ' · high traffic on' : '');
+        $value = $visits . ($visits === 1 ? ' visit' : ' visits');
 
-        return $base->withLevel(StatusResult::NONE, $value, '');
+        return $mode === 'high-traffic'
+            ? $base->withLevel(StatusResult::TODO, 'high traffic on', $value . '.')
+            : $base->withLevel(StatusResult::NONE, $value, '');
     }
 }

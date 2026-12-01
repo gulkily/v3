@@ -1,8 +1,8 @@
 <?php
 /**
  * Operator cockpit annunciator (FORUM_OPERATOR_COCKPIT_ENABLED): ten modules in
- * two fixed rows. Only warning, caution and to do light a module; everything
- * else stays quiet. Rendered on the server, so it works without JavaScript.
+ * two fixed rows. Only warning, caution and advisory light a module; everything
+ * else stays quiet. A module's name links to where an operator acts on it. Rendered on the server, so it works without JavaScript.
  *
  * @var list<\ForumRewrite\Cockpit\StatusResult> $statusResults
  */
@@ -22,7 +22,12 @@ use ForumRewrite\Cockpit\StatusResult;
         <li class="annunciator-module" data-module="<?= $e($result->module) ?>" data-level="<?= $e($result->level) ?>">
           <div class="annunciator-module-head">
             <svg class="annunciator-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="<?= $e($info['icon']) ?>"/></svg>
+<?php $link = StatusModules::link($result); ?>
+<?php if ($link !== null): ?>
+            <a class="annunciator-name" href="<?= $e($link) ?>"><?= $e($info['label']) ?></a>
+<?php else: ?>
             <span class="annunciator-name"><?= $e($info['label']) ?></span>
+<?php endif; ?>
 <?php if ($result->isLit()): ?>
             <span class="annunciator-pill" data-level="<?= $e($result->level) ?>"><?= $e(StatusModules::LEVEL_WORDS[$result->level]) ?></span>
 <?php endif; ?>
