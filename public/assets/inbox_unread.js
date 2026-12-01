@@ -1,10 +1,10 @@
 (function () {
   'use strict';
   // The Inbox link ships without a count, so every viewer gets the same HTML.
-  // For a browser remembered as approved, this sets data-unread-count on the link
+  // For a browser with a saved key, this sets data-unread-count on the link
   // and its mirrors; CSS draws an outline, which never changes layout.
   let generation = 0, scheduled;
-  function approved() { return document.documentElement.getAttribute('data-member') === 'approved'; }
+  function hasKey() { return document.documentElement.hasAttribute('data-viewer-key'); }
   function link() { return document.querySelector('[data-inbox-unread]'); }
   function targets() {
     return [link(), ...document.querySelectorAll('[data-inbox-unread-mirror]')].filter(Boolean);
@@ -18,7 +18,7 @@
     if (status) status.textContent = description || '';
   }
   async function refresh() {
-    if (!approved() || !targets().length) return;
+    if (!hasKey() || !targets().length) return;
     const current = ++generation;
     try {
       const response = await fetch('/api/inbox/unread', { credentials: 'same-origin', cache: 'no-store', headers: { Accept: 'application/json' } });

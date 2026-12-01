@@ -3,7 +3,7 @@ Title: Busy page copy without hardcoded branding
 Kind: feature
 Workflow: blocked
 Created: 2026-10-30
-Evidence: locally-verified
+Evidence: deployed
 Estimate: 0.05
 Impact: 0.1
 Aliases: 2026-10-30/F42
@@ -19,3 +19,4 @@ Status in the October 30 summary: Open — resolution not verified
 Catalogued in docs/plans/zenmemes_meta_feedback_2026-10-30_summary.md as row F42; that summary is a local snapshot review and its request wording is preserved here.
 Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only; impact awaits the maintainer): effort 0.05, impact 0.1. Branding for other instances.
 2026-11-30: plain_default_site makes `plain` the default profile with neutral busy copy ("Temporarily Busy"); the Meme Oven copy is now only ZenMemes' own, and profiles without editorial copy no longer fall back to it. PlainSiteTest checks it. Blocked until deployed with FORUM_SITE_ID=zenmemes on zenmemes.com.
+2026-12-01: plain_default_site (PR #494) is live at 41f2a77, and zenmemes.com still serves ZenMemes branding, so FORUM_SITE_ID=zenmemes appears set. Seeing the busy page itself on each profile remains. Triage: docs/feedback/triage/2026-12-01_proposals.txt.

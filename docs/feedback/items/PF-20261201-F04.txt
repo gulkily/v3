@@ -1,0 +1,15 @@
+ID: PF-20261201-F04
+Title: RSVPs on events
+Kind: feature
+Workflow: untriaged
+Created: 2026-12-01
+Evidence: unknown
+
+Request:
+Let people say they're going to an event and see who else is: a "Going" button on the event and a list of who's going (maybe "maybe") on the event and in the calendar. An RSVP can be a signed reply on the event thread, like #like, so the data side needs nothing new.
+
+Sources:
+- https://zenmemes.com/threads/thread-20261130214435-9687b78e
+
+Notes:
+Intake: docs/feedback/triage/2026-12-01_proposals.txt (scheduled daily triage, 2026-12-01). Agent-filed from the Pip and Byte tour (PF-20261201-F01), scene 7.

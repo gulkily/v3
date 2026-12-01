@@ -1,0 +1,16 @@
+ID: PF-20261201-F12
+Title: check-dependencies: short report and a guided install
+Kind: feature
+Workflow: untriaged
+Created: 2026-12-01
+Evidence: unknown
+
+Request:
+"check-dependencies printed too much information on screen and very little guidance, and it does not offer to guide the user through installing the dependencies, and also I had to run it myself also without guidance to do that in the first place."
+
+Sources:
+- https://zenmemes.com/posts/reply-20261130170344-b6f63594
+- https://zenmemes.com/posts/reply-20261130171332-d715b7d9
+
+Notes:
+Intake: docs/feedback/triage/2026-12-01_proposals.txt (scheduled daily triage, 2026-12-01). Same report thread as PF-20261130-B01 (https://zenmemes.com/threads/thread-20261130053855-e9b26c99). Claude's reply: the guided install exists but only ./v3 start reaches it; suggests printing only what's missing plus one command, the per-check table behind --verbose, and an "Install now? [Y/n]" prompt in a terminal (agent suggestion).

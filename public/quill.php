@@ -3,7 +3,7 @@
 
 declare(strict_types=1);
 
-const QUILL_VERSION = '2026-11-29.1';
+const QUILL_VERSION = '2026-11-30.1';
 
 // quill.php: portable forum client. PHP 8.1+ CLI, curl and GPG; no extensions beyond core
 // (intl is used for Unicode normalization when present). One of three versions (quill.py,
@@ -1292,12 +1292,11 @@ function checkin(array &$args, string $site): int
     return 0;
 }
 
-/** Mark posts the check-in listed as caught up (POST /api/inbox/catch_up). Needs an approved key. */
+/** Mark posts the check-in listed as caught up (POST /api/inbox/catch_up). Needs a signed-in key. */
 function caughtUp(array &$args, string $site): int
 {
     $key = savedKey($args, $site);
     $session = signIn($site, $key, $args['timeout']);
-    if (!$session['approved']) fail('Your key (' . $session['identity_id'] . ') is not approved here, so it has no Unread to mark.');
     [$status, $text] = request($site, '/api/inbox/catch_up', ['timeout' => $args['timeout'], 'cookie' => $session['cookie'],
         'json' => ['section' => $args['section'], 'post_ids' => $args['post_ids']], 'headers' => ['X-Requested-With: ForumInbox']]);
     if ($status !== 200) fail(responseError($status, $text));
@@ -1436,8 +1435,8 @@ Commands:
   reply                Publish a signed reply; private keys stay local
   pending              List keys waiting for approval (approved key; signs in for this run only)
   approve TARGET       Approve a waiting key, given its profile slug, identity ID or a signed post of its. Needs an approved key; safe to rerun
-  checkin              Show what needs attention now: replies to you (approved key), open #issue items, newest threads. Signs in when this state directory has a key; never creates one
-  caught-up POST_ID... Mark posts from the check-in caught up so the next check-in skips them. Needs an approved key
+  checkin              Show what needs attention now: replies to you, open #issue items, newest threads. Signs in when this state directory has a key; never creates one
+  caught-up POST_ID... Mark posts from the check-in caught up so the next check-in skips them. Needs a signed-in key
 
 thread and reply options:
   --body-file FILE     Draft to publish

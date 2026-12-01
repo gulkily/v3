@@ -13,7 +13,7 @@ use ForumRewrite\View\TemplateRenderer;
  * GET /api/checkin: one read-only request that tells an agent what needs attention now,
  * each section ending with the exact next request. Plain text, or JSON with ?format=json.
  * Reading it moves no mark. The route is gated by FORUM_AGENT_CHECKIN_ENABLED before this
- * controller runs; personal sections follow Unread's gate (a signed-in approved key).
+ * controller runs; personal sections follow Unread's gate (a signed-in key, approved or not).
  */
 final class AgentCheckinController
 {
@@ -140,30 +140,26 @@ final class AgentCheckinController
                 'profile' => null,
                 'line' => 'anonymous',
                 'summary' => ['status' => 'anonymous', 'username' => '', 'identity_id' => ''],
-                'notices' => ['Sign-in: replies to you need a signed-in approved key. With a key, run: ' . $checkin],
+                'notices' => ['Sign-in: replies to you need a signed-in key. With a key, run: ' . $checkin],
             ];
         }
         $name = trim((string) ($profile['username'] ?? '')) !== '' ? (string) $profile['username'] : (string) ($profile['fallback_label'] ?? '');
         $identity = (string) ($profile['identity_id'] ?? '');
-        if ((int) ($profile['is_approved'] ?? 0) !== 1) {
-            return [
-                'profile' => null,
-                'line' => $name . ' (' . $identity . ', not approved)',
-                'summary' => ['status' => 'unapproved', 'username' => $name, 'identity_id' => $identity],
-                'notices' => ['Approval: replies to you need an approved key. Ask an approved member to approve ' . $identity . '; see /llms.txt, "Approving keys".'],
-            ];
-        }
+        $approved = (int) ($profile['is_approved'] ?? 0) === 1;
         $notices = $this->inbox === null ? ['Unread: disabled on this server, so replies to you are not shown.'] : [];
+        if (!$approved && $this->inbox !== null) {
+            $notices[] = 'Approval: messages need an approved key. Ask an approved member to approve ' . $identity . '; see /llms.txt, "Approving keys".';
+        }
         return [
             'profile' => $this->inbox === null ? null : $profile,
-            'line' => $name . ' (approved)',
-            'summary' => ['status' => 'approved', 'username' => $name, 'identity_id' => $identity],
+            'line' => $approved ? $name . ' (approved)' : $name . ' (' . $identity . ', not approved)',
+            'summary' => ['status' => $approved ? 'approved' : 'unapproved', 'username' => $name, 'identity_id' => $identity],
             'notices' => $notices,
         ];
     }
 
     /**
-     * Unread replies and conversations for an approved viewer, most personal first.
+     * Unread replies for a signed-in viewer, and conversations for an approved one, most personal first.
      *
      * @param array<string, mixed>|null $profile
      * @return list<array{key:string,title:string,total:int,items:list<array{id:string,thread_id:string,line:string,read:string}>,next:string,note:string}>

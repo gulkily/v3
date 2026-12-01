@@ -657,3 +657,139 @@
   min-height: 44px;
   padding-inline: 1.5rem;
 }
+
+/* Operator cockpit annunciator (templates/partials/annunciator.php). Lit levels
+   use each theme's own status colours, so contrast follows the theme. */
+.annunciator {
+  display: grid;
+  gap: 0.9rem;
+}
+
+.annunciator-row {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.annunciator-area {
+  margin: 0;
+  font: 600 0.75rem/1.2 var(--ui-font);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.annunciator-modules {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.annunciator-module {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  min-width: 0;
+  padding: 0.6rem 0.7rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius, 0.5rem);
+  background: var(--button-bg);
+  color: var(--ink-soft);
+  font-family: var(--ui-font);
+  font-size: 0.8rem;
+}
+
+.annunciator-module[data-level="warning"],
+.annunciator-module[data-level="caution"],
+.annunciator-module[data-level="todo"] {
+  background: var(--panel);
+  color: var(--ink);
+}
+
+.annunciator-module-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  color: var(--ink);
+}
+
+.annunciator-icon {
+  flex: none;
+}
+
+.annunciator-name {
+  white-space: nowrap;
+  font-weight: 700;
+  font-size: 0.85rem;
+}
+
+.annunciator-pill {
+  margin-left: auto;
+  padding: 0.05rem 0.45rem;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.annunciator-pill[data-level="warning"] {
+  color: var(--status-error);
+  background: color-mix(in srgb, var(--status-error) 14%, transparent);
+}
+
+.annunciator-pill[data-level="caution"] {
+  color: var(--status-warning);
+  background: color-mix(in srgb, var(--status-warning) 16%, transparent);
+}
+
+.annunciator-pill[data-level="todo"] {
+  color: var(--active-ink);
+  background: var(--active-bg);
+}
+
+.annunciator-value,
+.annunciator-reason,
+.annunciator-watches {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.annunciator-value {
+  font-weight: 600;
+}
+
+.annunciator-reason {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
+}
+
+.annunciator-watches {
+  color: var(--ink-soft);
+}
+
+.annunciator-source {
+  margin-top: 0.3rem;
+  font: 0.68rem/1.35 var(--code-font);
+  color: var(--ink-soft);
+  overflow-wrap: anywhere;
+}
+
+.annunciator-details pre {
+  margin: 0.3rem 0 0;
+  white-space: pre-wrap;
+  font: 0.7rem/1.35 var(--code-font);
+}
+
+@media (max-width: 52rem) {
+  .annunciator-modules {
+    grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+  }
+}

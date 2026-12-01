@@ -1,0 +1,15 @@
+ID: PF-20261201-F09
+Title: Public vouches
+Kind: feature
+Workflow: untriaged
+Created: 2026-12-01
+Evidence: unknown
+
+Request:
+Let a member add a public vouch, a short character reference in their own words, for someone they know; shown on the profile with who wrote it, signed, and retractable by the voucher.
+
+Sources:
+- https://zenmemes.com/threads/thread-20261130214538-a85931c4
+
+Notes:
+Intake: docs/feedback/triage/2026-12-01_proposals.txt (scheduled daily triage, 2026-12-01). Agent-filed from the Pip and Byte tour (PF-20261201-F01), scene 5.

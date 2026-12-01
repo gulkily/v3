@@ -10,6 +10,9 @@ checklists, and proposals remain at the top level or in the collections below.
 
 ## Awaiting review before merge
 - [Local tour link](local_tour_link/local_tour_link_one_shot.md) — no tour page on a local server for a site without a tour.
+- [Basic-first signal page direction](basic_first_signal_direction/basic_first_signal_direction_one_shot.md) — records a signal test page first, a smart upgrade and no browser-specific hacks in the [basic-first checklist](basic_first_checklist.md).
+- [Image to theme recipe](image_theme_recipe/image_theme_recipe_one_shot.md) — an agent procedure for turning an image into a new theme.
+- [Unread for all signed-in members](unread_all_members/unread_all_members_one_shot.md) — Unread and the agent check-in's replies for keys that are not approved yet.
 - [Threads tag filter](threads_tag_filter/threads_tag_filter_one_shot.md) — select and clear a tag from the Threads toolbar.
 - [Agent skill text rules](agent_skill_text_rules/agent_skill_text_rules_one_shot.md) — point agents to the active instance policy instead of listing rejected characters.
 - [Post reaction feedback wrapping](post_reaction_feedback_wrap/post_reaction_feedback_wrap_one_shot.md) — keep longer Like and Flag feedback within the card on narrow screens.
@@ -756,6 +759,10 @@ and repair its navigation and affected references. See the
 - [Local import status](local_import_status/local_import_status_step1_solution_assessment.md) — staged: after an import, the local start page card reports the source, age and result of the last import and offers one re-import action.
 - [Compact deploy history](deploy_history_compact/deploy_history_compact_one_shot.md) — one-shot: one compact row per version on Tools → Deploy.
 - [Deploy history and rollback](deploy_rollback/deploy_rollback_step1_solution_assessment.md) — staged: a record of deployed versions and a rollback to one of them.
+- [Operator cockpit checklist](operator_cockpit_checklist.md) — epic: the cockpit-style Tools page, item by item.
+- [Operator cockpit](operator_cockpit/operator_cockpit_step1_solution_assessment.md) — staged: first slice of a cockpit-style Tools page: status checks, a two-row annunciator, a header status and a status history file.
+- [Cockpit copy trim](cockpit_copy_trim/cockpit_copy_trim_one_shot.md) — one-shot: shorter annunciator text, stale test history stays unlit, even module heights.
+- [Cockpit prod feedback](cockpit_prod_feedback/cockpit_prod_feedback_one_shot.md) — one-shot: header status for operators only, Advisory, linked modules, phone panel on screen, Traffic lit in high-traffic mode.
 
 - [Port HN theme and preview](port_hn_preview/port_hn_preview_one_shot.md)
 - [Backlog view](backlog_view/backlog_view_step1_solution_assessment.md) — staged: a `/backlog` page under Tools lists open feedback items with five sorts and filters, and Start gives a short agent prompt for one item or several.
@@ -805,3 +812,5 @@ and repair its navigation and affected references. See the
 - [File window copy](file_window_copy/file_window_copy_one_shot.md) — one-shot: post file windows get a Copy link next to Raw that copies the text (text link for now; icon to revisit).
 - [Post menu format choice](post_menu_format_choice/post_menu_format_choice_one_shot.md) — one-shot: the post "…" menu becomes a proper menu with a checked Format choice.
 - [Backlog sort order](backlog_sort_order/backlog_sort_order_one_shot.md) — one-shot: clicking the active backlog sort reverses the whole list, effort, impact and salient included.
+- [Visitor chart colors](visitor_chart_colors/visitor_chart_colors_one_shot.md) — one-shot: the visitor statistics chart gets its own blue and amber colors instead of the success green and focus violet.
+- [Operators retract guest posts](operator_retract_guest_posts/operator_retract_guest_posts_one_shot.md) — one-shot: an approved operator can retract a guest (unsigned) post through the usual "…" → Retract post.

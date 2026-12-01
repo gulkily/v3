@@ -4669,6 +4669,62 @@ NODE;
         assertStringContains('Reaction to retract was not found.', $missing['error']);
     }
 
+    public function testOperatorRetractsGuestPostAndOthersCannot(): void
+    {
+        [$root, $db, $artifacts] = $this->createTempEnvironment();
+        $app = new Application(dirname(__DIR__), $root, $db, $artifacts);
+        $guestThreadId = $this->extractValue($this->renderMethod($app, 'POST',
+            '/api/create_thread?board_tags=general&subject=Guest%20event&body=Guest%20event%20prose'), 'thread_id');
+        $this->renderMethod($app, 'POST', '/api/create_reply?thread_id=' . $guestThreadId . '&parent_id=' . $guestThreadId . '&body=Guest%20reply%20remains');
+        $original = sys_get_temp_dir() . '/guest-original-' . bin2hex(random_bytes(6));
+        $this->copyDirectory($root . '/records', $original . '/records');
+        $member = $this->linkSigningIdentity($app, 'guest-bystander');
+        $operator = $this->linkSigningIdentity($app, 'guest-operator');
+        $this->seedApprovedIdentity($root, $operator['identity_id']);
+
+        $refused = $this->prepareRetractionRequest($app, $member['identity_id'], $guestThreadId);
+        assertSame('error', $refused['status']);
+        assertStringContains('Only an approved operator can retract a guest post.', $refused['error']);
+
+        $oldCookies = $_COOKIE;
+        try {
+            $_COOKIE = ['identity_hint' => $member['identity_id']];
+            assertSame(false, str_contains($this->renderMethod($app, 'GET', '/threads/' . $guestThreadId), '>Retract post</button>'));
+            $_COOKIE = ['identity_hint' => $operator['identity_id']];
+            assertStringContains('>Retract post</button>', $this->renderMethod($app, 'GET', '/threads/' . $guestThreadId));
+        } finally { $_COOKIE = $oldCookies; }
+
+        $prepared = $this->prepareRetractionRequest($app, $operator['identity_id'], $guestThreadId);
+        assertSame('ok', $prepared['status']);
+        assertStringContains("Author-Identity-ID: guest\nActor-Identity-ID: " . $operator['identity_id'] . "\nRetraction-Class: operator\n", $prepared['canonical_record']);
+        $_POST = ['prepare_token' => $prepared['prepare_token'], 'post_id' => $prepared['post_id'],
+            'record_path' => $prepared['record_path'], 'actor_identity_id' => $operator['identity_id'],
+            'canonical_record' => $prepared['canonical_record'],
+            'detached_signature' => $this->signCanonicalRecord($operator['home'], $prepared['canonical_record'])];
+        $accepted = json_decode($this->renderMethod($app, 'POST', '/api/create_prepared_retraction'), true);
+        $_POST = [];
+        assertSame('complete', $accepted['retraction_status']);
+        $receipt = \ForumRewrite\Canonical\AcceptedRetraction::read($root, $guestThreadId);
+        assertSame($operator['identity_id'], $receipt['actor']);
+        assertSame(null, $receipt['post']['author_identity_id']);
+
+        foreach ([false, true] as $rebuild) {
+            if ($rebuild) (new ReadModelBuilder($root, $db, new CanonicalRecordRepository($root)))->rebuild();
+            $page = $this->renderMethod($app, 'GET', '/threads/' . $guestThreadId);
+            assertSame(false, str_contains($page, 'Guest event prose'));
+            assertStringContains('retracted by an operator', $page);
+            assertStringContains('Guest reply remains', $page);
+        }
+        $retry = $this->prepareRetractionRequest($app, $operator['identity_id'], $guestThreadId);
+        assertSame(true, $retry['already_retracted']);
+
+        $report = (new \ForumRewrite\Import\ContentImportRunner($root, $db))->run($original, function () use ($root, $db): void {
+            (new ReadModelBuilder($root, $db, new CanonicalRecordRepository($root)))->rebuild();
+        });
+        assertSame('complete', $report['status']);
+        assertSame(false, str_contains($this->renderMethod($app, 'GET', '/threads/' . $guestThreadId), 'Guest event prose'));
+    }
+
     public function testOperatorRetractionSignsAsActorAndRechecksPrivilegeAtFinalize(): void
     {
         [$root, $db, $artifacts] = $this->createTempEnvironment();

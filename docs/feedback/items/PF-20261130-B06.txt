@@ -1,19 +1,17 @@
 ID: PF-20261130-B06
-Title: Local server shows a tour page that links to a missing tour
+Title: Parallel test runs pass like serial runs
 Kind: bug
-Workflow: blocked
+Workflow: untriaged
 Created: 2026-11-30
-Evidence: locally-verified
 
 Request:
-On a plain local ./v3 start (a site with no tour), /assets/tour.html still answers with a link to /assets/tour/, which is missing. The live site doesn't have this problem. "Can we just like quickly fix that?" (the maintainer, by voice).
+File as a backlog item: running tests with --jobs=4 fails 20-36 tests on main too, while the same tests pass when run one at a time; ./v3 fulltest runs in parallel, so it may be affected.
 
 Sources:
-- Session: Claude voice session with the maintainer, 2026-11-30
-- Session: Claude chat "v3 default theme whitelabel", 2026-11-30 (found as a loose end)
+- Session: Claude session with the maintainer, 2026-11-30, follow-ups from plain_default_site (PR #494)
 
 Done when:
-On a site without a tour, the local development server answers 404 for /assets/tour.html, and ZenMemes still serves its tour.
+A parallel run of the same tests (for example the 69 profile and branding test files) passes whenever the serial run passes, and ./v3 fulltest is not affected.
 
 Notes:
-2026-11-30: one-shot on fix/local_tour_link (docs/plans/local_tour_link/); verified locally. Blocked on review.
+2026-11-30: seen on dda786e and aa95b4cf in Claude's cloud workspace, with ./v3 test --smoke --jobs=4 over 69 files. Failures were "Read model unavailable (schema_identity_mismatch / metadata_unreadable)" plus signing errors; each failing test passed serially. Parallel workers may share read-model or queue state. Not yet checked on the maintainer's machine. Details: docs/plans/plain_default_site/plain_default_site_step4_implementation_summary.md (Stage 2 notes).

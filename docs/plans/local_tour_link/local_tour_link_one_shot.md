@@ -8,7 +8,7 @@ Effort study: standing P2, R1. [Cycle ledger](../effort_ledger/local_tour_link.m
 
 Status: locally verified. Review and deployment pending.
 
-Original request: a loose end from the plain default site work: on a plain local `./v3 start`, `/assets/tour.html` still answers with a link to `/assets/tour/`, which is missing. Ilya by voice, 2026-11-30: "can we just like quickly fix that?" PF-20261130-B06.
+Original request: a loose end from the plain default site work: on a plain local `./v3 start`, `/assets/tour.html` still answers with a link to `/assets/tour/`, which is missing. Ilya by voice, 2026-11-30: "can we just like quickly fix that?" PF-20261130-B07 (first filed as B06, renumbered when merging main).
 Authorization: that request, 2026-11-30. It authorizes a one-shot fix through an open PR. Excluded: merging, deploying, other tour changes.
 Outcome and work type: application. On a site without a tour, the local development server answers 404 for `/assets/tour.html`, as production already does. ZenMemes keeps its tour.
 

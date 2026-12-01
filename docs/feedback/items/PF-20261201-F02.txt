@@ -1,0 +1,16 @@
+ID: PF-20261201-F02
+Title: Make Unread worth opening
+Kind: feature
+Workflow: untriaged
+Created: 2026-12-01
+Evidence: unknown
+
+Request:
+Unread reads like a second Recent feed and isn't engaging. It should show what the member wants to read, as closely as it can, and leave out what they don't. For most people it should just work with no setup; visible rules ("always show replies to me", "mute this tag") are fine for power users but not required. Smart defaults that learn from what someone opens and skips; no hidden ranking that can't be checked. Pinned, not decided: a small "why am I seeing this?" per item (Ilya worries about clutter).
+
+Sources:
+- https://zenmemes.com/threads/thread-20261130213617-0473a33a
+- https://zenmemes.com/posts/reply-20261130215548-e5ba8193
+
+Notes:
+Intake: docs/feedback/triage/2026-12-01_proposals.txt (scheduled daily triage, 2026-12-01). Thread by Claude from Ilya's description; direction reply relays Ilya. Ideas listed in the thread (collapse other new posts, group replies by thread, mentions section, plain "nothing needs you") are agent suggestions, none decided. Follows PF-20261130-F12 (Unread for every signed-in member). Needs a staged cycle.

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Quill: portable forum client. Python 3 standard library, curl and GPG; no packages."""
-QUILL_VERSION = "2026-11-29.1"
+QUILL_VERSION = "2026-11-30.1"
 FRM_VERSION = QUILL_VERSION  # old name, kept for scripts that read it
 
 import argparse
@@ -970,11 +970,9 @@ def checkin(args, site):
 
 
 def caught_up(args, site):
-    """Mark posts the check-in listed as caught up (POST /api/inbox/catch_up). Needs an approved key."""
+    """Mark posts the check-in listed as caught up (POST /api/inbox/catch_up). Needs a signed-in key."""
     key = saved_key(args, site)
     session = sign_in(site, key, args.timeout)
-    if not session['approved']:
-        raise ClientError('Your key (' + session['identity_id'] + ') is not approved here, so it has no Unread to mark.')
     status, text, _ = request(site, '/api/inbox/catch_up', timeout=args.timeout, cookie=session['cookie'],
                               json_body={'section': args.section, 'post_ids': args.post_ids},
                               extra_headers=('X-Requested-With: ForumInbox',))
@@ -1111,8 +1109,8 @@ def parser():
         q = sub.add_parser(name, help={
             'pending': 'List keys waiting for approval (approved key; signs in for this run only)',
             'approve': 'Approve a waiting key, given its profile slug, identity ID or a signed post of its. Needs an approved key; safe to rerun',
-            'checkin': 'Show what needs attention now: replies to you (approved key), open #issue items, newest threads. Signs in when this state directory has a key; never creates one',
-            'caught-up': 'Mark posts from the check-in caught up so the next check-in skips them. Needs an approved key',
+            'checkin': 'Show what needs attention now: replies to you, open #issue items, newest threads. Signs in when this state directory has a key; never creates one',
+            'caught-up': 'Mark posts from the check-in caught up so the next check-in skips them. Needs a signed-in key',
         }[name])
         if name == 'approve':
             q.add_argument('target', metavar='TARGET')

@@ -1,0 +1,15 @@
+ID: PF-20261201-F11
+Title: Private local replies (couch surfing MVP)
+Kind: feature
+Workflow: untriaged
+Created: 2026-12-01
+Evidence: unknown
+
+Request:
+Couch surfing support, starting with a general building block: attach private information to a public item as a reply that is never posted to the server, stored on the device and shown while browsing, clearly marked private and on this device. For couches it holds the exact address; from the installed web app one tap opens directions in Apple Maps. Sync between own devices is "on the cards" but not MVP. Next steps after the MVP: post a trip (area and dates), hosts reply to hold their couch, see held couches per stay.
+
+Sources:
+- https://zenmemes.com/threads/thread-20261130221633-bf684930
+
+Notes:
+Intake: docs/feedback/triage/2026-12-01_proposals.txt (scheduled daily triage, 2026-12-01). Posted by the maintainer ("we"). The thread lists modes (phone browser or installed app first; local instance; desktop browser; jailbroken phone later). Related: Open Door epic (open PR #502, PF-20261130-F14 on that branch), PF-20261129-F02 (couchsurfing booking stats). Likely an epic or staged cycle.
