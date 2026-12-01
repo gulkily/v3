@@ -2,7 +2,8 @@
   "use strict";
   // Messages for a registered key without a usable session: sign in where we are, then
   // reload into Messages if approved, or say the key is waiting. One reload at most, so a
-  // refused session can't loop; a failure offers Retry.
+  // refused session can't loop; a failure offers Retry. Unread (data-access-open="signed-in")
+  // reloads for any signed-in key, approved or not.
   const reloadKey = "forum_private_message_access_reload";
   function storage() { try { return window.sessionStorage; } catch (error) { return null; } }
   function recentlyReloaded() {
@@ -19,10 +20,12 @@
       // A fresh sign-in (force) reports approval; a remembered session would not.
       window.PrivateSiteAuth.authenticate({ navigate: false, quiet: true, force: true }).then(function (result) {
         const status = result && result.status;
-        if (status === "approved" && !recentlyReloaded()) {
+        const signedIn = status === "approved" || (root.dataset.accessOpen === "signed-in" && (status === "authenticated" || status === "pending"));
+        if (signedIn && !recentlyReloaded()) {
           try { storage().setItem(reloadKey, String(Date.now())); } catch (error) { /* Without storage, reload once anyway. */ }
           window.location.reload();
-        } else if (status === "authenticated" || status === "pending") show("waiting");
+        } else if (signedIn && root.dataset.accessOpen === "signed-in") show("failed");
+        else if (status === "authenticated" || status === "pending") show("waiting");
         else if (status === "not-configured") show("guest");
         else show("failed");
       }).catch(function () { show("failed"); });

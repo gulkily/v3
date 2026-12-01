@@ -471,7 +471,7 @@ final class TemplateRenderer
      * More panel). Other slots return items without placements.
      *
      * @param array<string, mixed>|null $viewerProfile
-     * @return list<array{href:string,label:string,section:string,invite_action?:bool,member_only?:bool,placement?:string,phone?:string}>
+     * @return list<array{href:string,label:string,section:string,invite_action?:bool,member_only?:bool,key_only?:bool,placement?:string,phone?:string}>
      */
     public function navigationItems(?array $viewerProfile): array
     {
@@ -550,7 +550,7 @@ final class TemplateRenderer
 
     /**
      * @param array<string, mixed>|null $viewerProfile
-     * @return list<array{href:string,label:string,section:string,invite_action?:bool,member_only?:bool}>
+     * @return list<array{href:string,label:string,section:string,invite_action?:bool,member_only?:bool,key_only?:bool}>
      */
     private function navItems(?array $viewerProfile): array
     {
@@ -640,12 +640,13 @@ final class TemplateRenderer
             ));
         }
 
-        // Inbox, Messages and Invite are rendered for every viewer and shown before
-        // paint only for a browser remembered as approved (member_approval.js),
-        // so shared pages stay identical. The routes still check approval.
+        // Unread, Messages and Invite are rendered for every viewer, so shared pages stay
+        // identical, and shown before paint: Unread for a browser with a saved key, the
+        // others only for one remembered as approved (member_approval.js). The routes
+        // still check sign-in and approval.
         if (!$isQdbNavigation && $this->featureFlags->isEnabled(FeatureFlagRegistry::INBOX_ENABLED)) {
             // Shown as Unread; the section key stays 'inbox' so pinned phone tabs keep working.
-            $items[] = ['href' => '/unread', 'label' => 'Unread', 'section' => 'inbox', 'member_only' => true];
+            $items[] = ['href' => '/unread', 'label' => 'Unread', 'section' => 'inbox', 'key_only' => true];
         }
         if ($this->featureFlags->isEnabled(FeatureFlagRegistry::PRIVATE_MESSAGES_ENABLED)) {
             $items[] = ['href' => '/messages', 'label' => 'Messages', 'section' => 'messages', 'member_only' => true];

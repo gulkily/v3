@@ -424,7 +424,7 @@ final class FeatureFlagRegistry
             new FeatureFlagDefinition(
                 self::INBOX_ENABLED,
                 'Unread',
-                'Show approved members an Unread page of unread messages, replies to their posts and other new posts, with Caught up marks shared across their devices. Unread appears on the bar just before Messages. Disabling keeps stored marks.',
+                'Show signed-in members an Unread page of replies to their posts and other new posts, plus unread messages for approved members, with Caught up marks shared across their devices. Unread appears on the bar just before Messages. Disabling keeps stored marks.',
                 false,
                 self::INBOX_ENABLED,
                 siteMutable: true,
@@ -544,7 +544,7 @@ final class FeatureFlagRegistry
             new FeatureFlagDefinition(
                 self::AGENT_CHECKIN_ENABLED,
                 'Agent check-in',
-                'Offer GET /api/checkin: one plain-text request that shows an agent the newest threads and open #issue items, plus, for a signed-in approved key, unread replies and conversations, each with the exact next request.',
+                'Offer GET /api/checkin: one plain-text request that shows an agent the newest threads and open #issue items, plus unread replies for a signed-in key and unread conversations for an approved one, each with the exact next request.',
                 true,
                 self::AGENT_CHECKIN_ENABLED,
                 siteMutable: true,

@@ -34,8 +34,9 @@ for (const theme of themes) {
       }
     }
   }
-  assert.equal(await page.locator('#m').innerText(), 'Messages');
-  assert.equal(await page.locator('#n').innerText(), 'Unread');
+  // The hidden status never shows in the label; some themes set text-transform, so compare case-insensitively.
+  assert.equal((await page.locator('#m').innerText()).toLowerCase(), 'messages', `${theme}: Messages label`);
+  assert.equal((await page.locator('#n').innerText()).toLowerCase(), 'unread', `${theme}: Unread label`);
 }
 console.log(`Unread outline checked without layout shift in ${themes.length} themes.`);
 await browser.close();
