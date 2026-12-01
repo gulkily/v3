@@ -29,8 +29,9 @@ final class InboxPageTest
             });
             $this->withFlag('true', function () use ($application): void {
                 $page = $this->render($application, '/unread/');
-                assertStringContains('Unread is for approved members', $page);
-                assertStringContains('Unread opens once a member approves you.', $page);
+                assertStringContains('Set up an account to see replies to your posts.', $page);
+                assertStringContains('data-access-open="signed-in"', $page, 'A saved key signs in and reloads, approved or not.');
+                assertStringNotContains('approved members', $page);
                 assertStringContains('Inbox is now Unread.', $this->render($application, '/inbox'), 'The old address redirects.');
                 assertStringNotContains('id="inbox-messages"', $page);
             });
@@ -169,18 +170,37 @@ final class InboxPageTest
             $failed = $this->count($databasePath, $viewer, static function (): PrivateMessageStore { throw new RuntimeException('down'); });
             assertSame([0, false], [$failed['unread_count'], $failed['messages_available']]);
 
-            $guest = $this->count($databasePath, ['identity_id' => 'openpgp:waiting', 'username_token' => 'waiting', 'is_approved' => 0], null);
-            assertSame('error', $guest['status']);
+            $waiting = $this->count($databasePath, ['identity_id' => 'openpgp:waiting', 'username_token' => 'waiting', 'is_approved' => 0], static fn (): PrivateMessageStore => $store);
+            assertSame(['ok', 0, 0], [$waiting['status'], $waiting['unread_count'], $waiting['conversations']], 'A key that is not approved gets a count without messages.');
         });
     }
 
-    public function testUnapprovedViewerGetsTheAccessPage(): void
+    public function testUnapprovedKeySeesOnlyItsOwnRepliesAndKeepsItsOwnMarks(): void
     {
         $this->withProfiles(function (\PDO $pdo, string $databasePath): void {
-            $viewer = ['identity_id' => 'openpgp:waiting', 'username_token' => 'waiting', 'is_approved' => 0];
-            $html = $this->renderInbox($databasePath, $viewer, null);
-            assertStringContains('Unread is for approved members', $html);
-            assertStringContains('data-viewer-identity-id="openpgp:waiting"', $html);
+            $member = $this->viewer('openpgp:ilyag', 'ilyag');
+            // Anyone can pick a username, so a waiting key named like a member must not reach the member's Unread.
+            $waiting = ['identity_id' => 'openpgp:waiting', 'username_token' => 'ilyag', 'is_approved' => 0];
+            $store = new PrivateMessageStore(new \PDO('sqlite::memory:'));
+            $this->post($pdo, 'member-thread', '2026-11-07T11:00:00Z', 'openpgp:ilyag');
+            $this->post($pdo, 'waiting-thread', '2026-11-07T11:01:00Z', 'openpgp:waiting');
+            $this->renderInbox($databasePath, $member, null);
+            $this->renderInbox($databasePath, $waiting, null);
+            $this->post($pdo, 'alice-reply', '2026-11-07T12:01:00Z', 'openpgp:alice', 'member-thread');
+            $this->post($pdo, 'bob-reply', '2026-11-07T12:02:00Z', 'openpgp:bob', 'waiting-thread');
+
+            $html = $this->renderInbox($databasePath, $waiting, static fn (): PrivateMessageStore => $store);
+            $replies = substr($html, (int) strpos($html, 'id="inbox-replies"'), (int) strpos($html, 'id="inbox-new"') - (int) strpos($html, 'id="inbox-replies"'));
+            assertStringContains('post-bob-reply', $replies);
+            assertStringNotContains('post-alice-reply', $replies, 'Replies count only this key\'s posts.');
+            assertStringNotContains('id="inbox-messages"', $html, 'Messages stay approved-only.');
+            assertStringNotContains('data-approved-identity', $html, 'The page must not tell the browser this key is approved.');
+
+            $this->renderInbox($databasePath, $waiting, null, 'POST', ['section' => 'replies', 'post_ids' => ['bob-reply']], ['HTTP_SEC_FETCH_SITE' => 'same-origin']);
+            assertStringContains('No new replies', $this->renderInbox($databasePath, $waiting, null));
+            $memberPage = $this->renderInbox($databasePath, $member, null);
+            assertStringContains('post-alice-reply', $memberPage, 'The waiting key\'s Caught up leaves the member\'s mark alone.');
+            assertStringContains('data-approved-identity="openpgp:ilyag"', $memberPage);
         });
     }
 

@@ -267,6 +267,7 @@ final class FeatureFlagEvaluatorTest
             FeatureFlagRegistry::AGENT_PROMPT_ENABLED,
             FeatureFlagRegistry::QDB_QUEUE_ENABLED,
             FeatureFlagRegistry::DEPLOY_HEADER_PROMPT_ENABLED,
+            FeatureFlagRegistry::OPERATOR_COCKPIT_ENABLED,
             FeatureFlagRegistry::INSTANCE_IMPORT_PAGE_ENABLED,
             FeatureFlagRegistry::PRIVATE_MESSAGE_CACHE_ENABLED,
             FeatureFlagRegistry::READING_MARGINS_ENABLED,

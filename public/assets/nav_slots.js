@@ -48,7 +48,8 @@
     return live.length ? list(live) : list(config().sections);
   }
   function approved() { return root.getAttribute('data-member') === 'approved'; }
-  function usable(name) { return sections().includes(name) && ((name !== 'messages' && name !== 'inbox') || approved()); }
+  function hasKey() { return root.hasAttribute('data-viewer-key'); }
+  function usable(name) { return sections().includes(name) && (name === 'messages' ? approved() : name !== 'inbox' || hasKey()); }
   function today() { return new Date().toISOString().slice(0, 10); }
 
   // The saved slots, with the starting tabs in front of state saved before they were earned.

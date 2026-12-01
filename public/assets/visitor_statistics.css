@@ -1,3 +1,20 @@
+/* Chart colors of their own, so the chart doesn't borrow the success green or
+   the focus color. Every theme sets color-scheme, so light-dark() picks the
+   lighter pair on dark themes. A theme may set these tokens itself. */
+:root {
+  --chart-users: #2563eb;
+  --chart-requests: #d97706;
+  --chart-requests-text: #b45309;
+}
+
+@supports (color: light-dark(#000, #fff)) {
+  :root {
+    --chart-users: light-dark(#2563eb, #60a5fa);
+    --chart-requests: light-dark(#d97706, #f59e0b);
+    --chart-requests-text: light-dark(#b45309, #f59e0b);
+  }
+}
+
 .visitor-statistics-period {
   display: flex;
   flex-wrap: wrap;
@@ -70,19 +87,22 @@
 
 .visitor-statistics-users-bar,
 .visitor-statistics-trend .visitor-statistics-users-label {
-  fill: var(--status-ok);
+  fill: var(--chart-users);
 }
 
 .visitor-statistics-requests-line {
   fill: none;
-  stroke: var(--active-line);
+  stroke: var(--chart-requests);
   stroke-width: 2;
   stroke-linejoin: round;
 }
 
-.visitor-statistics-requests-point,
+.visitor-statistics-requests-point {
+  fill: var(--chart-requests);
+}
+
 .visitor-statistics-trend .visitor-statistics-requests-label {
-  fill: var(--active-line);
+  fill: var(--chart-requests-text);
 }
 
 .visitor-statistics-trend .visitor-statistics-users-label,

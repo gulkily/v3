@@ -1,5 +1,5 @@
 #!/usr/bin/env perl
-our $QUILL_VERSION = '2026-11-29.1';
+our $QUILL_VERSION = '2026-11-30.1';
 
 # quill.pl: portable forum client. Core Perl 5.10+, curl and GPG; no CPAN modules.
 # One of three versions (quill.py, quill.php, quill.pl) with the same commands, output,
@@ -1549,14 +1549,11 @@ sub Checkin { # $args, $site ; prints what needs attention now (GET /api/checkin
 	return 0;
 } # Checkin()
 
-sub CaughtUp { # $args, $site ; marks posts the check-in listed as caught up (POST /api/inbox/catch_up). Needs an approved key
+sub CaughtUp { # $args, $site ; marks posts the check-in listed as caught up (POST /api/inbox/catch_up). Needs a signed-in key
 	my $args = shift;
 	my $site = shift;
 	my $key = SavedKey($args, $site);
 	my $session = SignIn($site, $key, $args->{'timeout'});
-	if (!$session->{'approved'}) {
-		Fail("Your key ($session->{'identity_id'}) is not approved here, so it has no Unread to mark.");
-	}
 	my ($status, $text) = Request($site, '/api/inbox/catch_up', {'timeout' => $args->{'timeout'}, 'cookie' => $session->{'cookie'},
 		'json' => {'section' => $args->{'section'}, 'post_ids' => $args->{'post_ids'}}, 'headers' => ['X-Requested-With: ForumInbox']});
 	if ($status != 200) {
@@ -1719,8 +1716,8 @@ Commands:
   reply                Publish a signed reply; private keys stay local
   pending              List keys waiting for approval (approved key; signs in for this run only)
   approve TARGET       Approve a waiting key, given its profile slug, identity ID or a signed post of its. Needs an approved key; safe to rerun
-  checkin              Show what needs attention now: replies to you (approved key), open #issue items, newest threads. Signs in when this state directory has a key; never creates one
-  caught-up POST_ID... Mark posts from the check-in caught up so the next check-in skips them. Needs an approved key
+  checkin              Show what needs attention now: replies to you, open #issue items, newest threads. Signs in when this state directory has a key; never creates one
+  caught-up POST_ID... Mark posts from the check-in caught up so the next check-in skips them. Needs a signed-in key
 
 thread and reply options:
   --body-file FILE     Draft to publish

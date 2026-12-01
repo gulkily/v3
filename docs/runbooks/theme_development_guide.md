@@ -5,6 +5,9 @@ building the Word 97 theme (`b21b525..cb45bd7`, July 2026). Word 97 is the
 most heavily customized theme in the codebase — read
 `public/assets/theme-word97.css` as the worked example for everything below.
 
+To make a theme from a picture someone likes, follow
+[image to theme](../agents/image_to_theme.md); it builds on this guide.
+
 ## Architecture: where a theme lives
 
 A theme is one registry entry plus one CSS file. No JS or template changes

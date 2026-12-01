@@ -1,0 +1,15 @@
+ID: PF-20261201-F13
+Title: ./v3 build as an alias for rebuild
+Kind: feature
+Workflow: untriaged
+Created: 2026-12-01
+Evidence: unknown
+
+Request:
+"we should also alias ./v3 build" (for ./v3 rebuild).
+
+Sources:
+- https://zenmemes.com/posts/reply-20261130194158-a2d996ec
+
+Notes:
+Intake: docs/feedback/triage/2026-12-01_proposals.txt (scheduled daily triage, 2026-12-01). Same report thread as PF-20261130-B01. Claude's reply: one case-statement change in the launcher plus a usage mention. Small one-shot.

@@ -10,8 +10,10 @@ use ForumRewrite\Messaging\PrivateMessageMailboxService;
 use ForumRewrite\Messaging\PrivateMessageStore;
 
 /**
- * One page for a signed-in approved member's unread things, most personal first.
+ * One page for a signed-in member's unread things, most personal first.
  * The route is gated by FORUM_INBOX_ENABLED before this controller runs.
+ * Approval is not needed. A key that is not approved has its own marks and counts only
+ * its own posts, because a username is not proof of identity; messages stay approved-only.
  */
 final class InboxPageController
 {
@@ -39,13 +41,14 @@ final class InboxPageController
             return;
         }
         $viewer = ($this->authenticatedViewerProfile)();
-        if ($viewer === null || ((int) ($viewer['is_approved'] ?? 0)) !== 1) {
+        if ($viewer === null) {
             $this->routeServices->sendHtml($this->routeServices->renderPageTemplate('private_message_access.php', [
                 'viewerIdentityId' => (string) ($viewer['identity_id'] ?? ''),
                 'featureName' => 'Unread',
+                'openToSignedIn' => true,
             ], 'Unread', 'inbox', [
                 '/assets/openpgp_loader.js', '/assets/browser_signing.js', '/assets/private_site_auth.js', '/assets/private_message_access.js',
-            ]), $viewer === null ? 401 : 403, $this->routeServices->noStoreHeaders());
+            ]), 401, $this->routeServices->noStoreHeaders());
             return;
         }
 
@@ -55,9 +58,10 @@ final class InboxPageController
             if ($failedCatchUp === null) return;
         }
 
-        $waiting = $this->privateMessageStore === null ? [] : \ForumRewrite\Security\PrivateKeyAccess::waitingCardKeys($this->routeServices->pdo(), $this->routeServices->repositoryRoot(), $viewer);
+        $waiting = $this->privateMessageStore === null || !self::approved($viewer) ? [] : \ForumRewrite\Security\PrivateKeyAccess::waitingCardKeys($this->routeServices->pdo(), $this->routeServices->repositoryRoot(), $viewer);
         $this->routeServices->sendHtml($this->routeServices->renderPageTemplate('inbox.php', [
             'viewerProfile' => $viewer,
+            'viewerApproved' => self::approved($viewer),
             'stagedCount' => $this->stagedCount($viewer),
             'messages' => $this->messages($viewer),
             'sections' => $this->sections($viewer, $failedCatchUp),
@@ -79,8 +83,8 @@ final class InboxPageController
             return;
         }
         $viewer = ($this->authenticatedViewerProfile)();
-        if ($viewer === null || ((int) ($viewer['is_approved'] ?? 0)) !== 1) {
-            $this->routeServices->sendJson(['status' => 'error', 'error' => 'Unread is for signed-in approved members.'], $viewer === null ? 401 : 403, $this->routeServices->noStoreHeaders());
+        if ($viewer === null) {
+            $this->routeServices->sendJson(['status' => 'error', 'error' => 'Sign in to see Unread.'], 401, $this->routeServices->noStoreHeaders());
             return;
         }
         try {
@@ -115,8 +119,8 @@ final class InboxPageController
             return;
         }
         $viewer = ($this->authenticatedViewerProfile)();
-        if ($viewer === null || ((int) ($viewer['is_approved'] ?? 0)) !== 1) {
-            $this->routeServices->sendJson(['status' => 'error', 'error' => 'Unread is for signed-in approved members.'], $viewer === null ? 401 : 403, $headers);
+        if ($viewer === null) {
+            $this->routeServices->sendJson(['status' => 'error', 'error' => 'Sign in to see Unread.'], 401, $headers);
             return;
         }
         // Same guard as /api/private_messages/read: a non-simple request that no other site's form can send.
@@ -186,10 +190,10 @@ final class InboxPageController
     }
 
     /**
-     * What Unread holds for an approved viewer, for other readers such as the agent check-in.
+     * What Unread holds for a signed-in viewer, for other readers such as the agent check-in.
      * Reading it moves no mark. A failing part reports failed instead of throwing.
      *
-     * @param array<string, mixed> $viewer an approved viewer profile
+     * @param array<string, mixed> $viewer a signed-in viewer profile
      * @return array{replies:list<array<string,mixed>>,reply_count:int,replies_failed:bool,conversations:list<array{counterpart:string,unread_count:int,latest_at:string}>,messages_enabled:bool,messages_failed:bool}
      */
     public function unreadFor(array $viewer, int $limit): array
@@ -227,9 +231,32 @@ final class InboxPageController
     private function feed(array $viewer): InboxFeed
     {
         $pdo = $this->routeServices->pdo();
+        if (!self::approved($viewer)) {
+            // Only the key itself: anyone can pick a username, so it must not reach a member's marks or posts.
+            return new InboxFeed($pdo, ($this->markStore)(), self::keyMarkOwner($viewer), [(string) $viewer['identity_id']], \ForumRewrite\SiteProfileRegistry::backlogClaimsThread());
+        }
         $keys = (new ApprovedUserKeyResolver($this->routeServices->repositoryRoot()))->keysForUsernameToken($pdo, (string) $viewer['username_token'], true);
         $identityIds = array_values(array_unique([(string) $viewer['identity_id'], ...array_column($keys, 'identity_id')]));
         return new InboxFeed($pdo, ($this->markStore)(), (string) $viewer['username_token'], $identityIds, \ForumRewrite\SiteProfileRegistry::backlogClaimsThread());
+    }
+
+    /** @param array<string, mixed> $viewer */
+    public static function approved(array $viewer): bool
+    {
+        return ((int) ($viewer['is_approved'] ?? 0)) === 1;
+    }
+
+    /**
+     * The mark owner for a key that is not approved. Usernames have no colon, so this never
+     * names a username's marks.
+     *
+     * @param array<string, mixed> $viewer
+     */
+    public static function keyMarkOwner(array $viewer): string
+    {
+        $identity = trim((string) ($viewer['identity_id'] ?? ''));
+        if ($identity === '') throw new \InvalidArgumentException('Unread needs a signed-in key.');
+        return 'key:' . $identity;
     }
 
     /**
@@ -238,7 +265,7 @@ final class InboxPageController
      */
     private function messages(array $viewer): array
     {
-        if ($this->privateMessageStore === null) {
+        if ($this->privateMessageStore === null || !self::approved($viewer)) {
             return ['enabled' => false, 'failed' => false, 'conversations' => []];
         }
         try {
