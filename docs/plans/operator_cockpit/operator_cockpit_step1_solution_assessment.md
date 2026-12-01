@@ -79,7 +79,7 @@ Option B, as the first cycle of an epic named `operator_cockpit`. It delivers th
 
 Vertical slice: on prod, the operator opens Tools on the desktop. The Site row shows Tests at warning, Backup at caution and Deploy at to do, each with its command. The header shows "1 WARNING" on every page, including on the iPhone. Clicking it marks it seen. `status_history.txt` gains one block per change.
 
-I suggest an epic checklist at `docs/plans/operator_cockpit_checklist.md`, created only if you ask for it.
+I suggest an epic checklist at `docs/plans/operator_cockpit_checklist.md`, created only if you ask for it. Created 2026-12-01: [operator_cockpit_checklist.md](../operator_cockpit_checklist.md).
 
 ## Open questions for the maintainer
 
