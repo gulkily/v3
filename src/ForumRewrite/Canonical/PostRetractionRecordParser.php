@@ -54,7 +54,8 @@ final class PostRetractionRecordParser
         }
 
         $authorIdentityId = $record->headers['Author-Identity-ID'];
-        if (preg_match('/^openpgp:[a-f0-9]{40}$/', $authorIdentityId) !== 1) {
+        $guestTarget = $authorIdentityId === PostRetractionRecord::GUEST_AUTHOR;
+        if (!$guestTarget && preg_match('/^openpgp:[a-f0-9]{40}$/', $authorIdentityId) !== 1) {
             throw new CanonicalRecordParseException('Author-Identity-ID must use the retained lowercase OpenPGP identity form.');
         }
 
@@ -66,6 +67,9 @@ final class PostRetractionRecordParser
                 || ($classification === 'author') !== ($actor === $authorIdentityId)) {
                 throw new CanonicalRecordParseException('Invalid retraction actor or classification.');
             }
+        }
+        if ($guestTarget && ($actor === null || $classification !== 'operator')) {
+            throw new CanonicalRecordParseException('Only an operator retraction may name a guest author.');
         }
 
         return new PostRetractionRecord(
