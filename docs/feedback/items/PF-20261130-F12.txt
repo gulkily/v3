@@ -3,7 +3,7 @@ Title: Unread and the agent check-in for every signed-in member
 Kind: feature
 Workflow: blocked
 Created: 2026-11-30
-Evidence: locally-verified
+Evidence: deployed
 
 Request:
 "Yes, the unread page should be for all" (the maintainer, by voice, 2026-11-30). He added that the agent check-in should follow the same rule. Unread and the check-in's replies were for approved keys only.
@@ -17,3 +17,4 @@ A signed-in key that is not approved opens Unread, sees replies to its own posts
 
 Notes:
 2026-11-30: one-shot cycle on feat/unread_all_members (docs/plans/unread_all_members/). Built and verified locally; blocked on review and deployment.
+2026-12-01: PR #500 (6fd532d) is live at 41f2a77. Acceptance with an unapproved key remains. Triage: docs/feedback/triage/2026-12-01_proposals.txt.

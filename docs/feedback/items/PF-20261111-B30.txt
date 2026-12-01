@@ -12,8 +12,10 @@ One test sometimes fails when the suite runs in parallel and never alone; not ye
 
 Sources:
 - https://zenmemes.com/posts/thread-20261110093417-a845671877a163967c6bf89f4a171c5f
+- https://zenmemes.com/posts/reply-20261130211014-6f676fe6
 
 Notes:
 Intake: docs/feedback/triage/2026-11-11_proposals.txt (approved by maintainer 2026-11-14). Local snapshot review only; reported runtime/device conditions were not replayed.
 Agent-filed (Claude); test name not recorded.
 Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only; impact awaits the maintainer): effort 0.2, impact 0.2. Flaky test; test_suite_health.
+2026-12-01: attach. Claude reports it has grown: --jobs=4 on unchanged main fails 20 to 36 tests that pass one at a time, and ./v3 fulltest runs on every core; Ilya asked to file it and come back later. Same outcome as PF-20261130-B06 (filed from the plain_default_site session); left both open because open PR #503 also touches a PF-20261130-B06 file. One should become a duplicate of the other. Triage: docs/feedback/triage/2026-12-01_proposals.txt.

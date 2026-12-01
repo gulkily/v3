@@ -1,0 +1,15 @@
+ID: PF-20261201-F06
+Title: Follow and friend
+Kind: feature
+Workflow: untriaged
+Created: 2026-12-01
+Evidence: unknown
+
+Request:
+Let a member follow (one-way) or friend (two-way, both say yes) another member. Both signed records the member owns, visible or private by the member's choice.
+
+Sources:
+- https://zenmemes.com/threads/thread-20261130214500-34c3c672
+
+Notes:
+Intake: docs/feedback/triage/2026-12-01_proposals.txt (scheduled daily triage, 2026-12-01). Agent-filed from the Pip and Byte tour (PF-20261201-F01), scene 8.
