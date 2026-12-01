@@ -404,6 +404,9 @@
 <?php if (($inboxUnreadScriptPath ?? null) !== null): ?>
   <script src="<?= $e($inboxUnreadScriptPath) ?>" defer></script>
 <?php endif; ?>
+<?php if ($navigationSlot === 'app' && ($operatorStatusScriptPath ?? null) !== null): ?>
+  <script src="<?= $e($operatorStatusScriptPath) ?>" defer></script>
+<?php endif; ?>
 <?php if ($navigationSlot === 'app' && ($deployPromptScriptPath ?? null) !== null): ?>
   <script src="<?= $e($deployPromptScriptPath) ?>" defer></script>
 <?php endif; ?>

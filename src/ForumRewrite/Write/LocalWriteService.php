@@ -871,8 +871,7 @@ class LocalWriteService
 
     public function stagedSubmissions(): StagedSubmissionStore
     {
-        // Keyed by repository like the reaction journal, so instances sharing a state directory stay apart.
-        return new StagedSubmissionStore(dirname($this->databasePath) . '/private/staged-posts-' . substr(hash('sha256', $this->repositoryRoot), 0, 16));
+        return StagedSubmissionStore::forInstance($this->databasePath, $this->repositoryRoot);
     }
 
     /** @return array<string, string> header values from a record that may break the canonical rules */
