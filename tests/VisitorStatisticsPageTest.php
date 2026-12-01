@@ -141,4 +141,18 @@ PHP;
 
         assertSame(0, $exitCode, implode("\n", $output));
     }
+
+    public function testChartUsesItsOwnColorsInsteadOfStatusAndFocusTokens(): void
+    {
+        $styles = (string) file_get_contents(__DIR__ . '/../public/assets/visitor_statistics.css');
+
+        assertStringContains('--chart-users: #2563eb;', $styles);
+        assertStringContains('--chart-requests: #d97706;', $styles);
+        assertStringContains('--chart-users: light-dark(#2563eb, #60a5fa);', $styles);
+        assertStringContains('--chart-requests: light-dark(#d97706, #f59e0b);', $styles);
+        assertStringContains('fill: var(--chart-users);', $styles);
+        assertStringContains('stroke: var(--chart-requests);', $styles);
+        assertSame(false, str_contains($styles, 'var(--status-ok)'));
+        assertSame(false, str_contains($styles, 'var(--active-line)'));
+    }
 }

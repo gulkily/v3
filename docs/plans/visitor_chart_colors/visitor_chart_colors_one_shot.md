@@ -5,7 +5,7 @@ Extended estimates: enabled; no separate alternatives or stages.
 
 **Cycle estimate: 0.05**
 
-Status: planned; next permitted action: implement on `fix/visitor_chart_colors`.
+Status: implemented and committed; next permitted action: maintainer review (PR).
 
 Original request: thread https://zenmemes.com/threads/thread-20261130022155-b070898a, "please improve appearance of this graph" (Tools → Visitor Statistics). Follow-ups from the maintainer: "i like all these suggestions, my main complaint was about the purple on green" and "please go ahead, pick two good colors and make a PR." Feedback item PF-20261130-F07.
 
@@ -30,10 +30,29 @@ Verification and recovery plan: the smoke set plus `VisitorStatisticsPageTest`; 
 
 Starting revisions and branch: `fix/visitor_chart_colors` from `origin/main` `41f2a77`.
 
-Planning commit: pending (this file, alone).
+Planning commit: `00414ee` (this file and the index line, before any implementation).
 
 Study history:
 - 2026-12-01 UTC, intake and execution entry: **0.05**, after reading the thread, the stylesheet and the template (not pristine). Claude, single exposed rater. Scope v1. Reference R1, hashes not re-verified.
 
+- 2026-12-01 UTC, closeout: retrospective **0.05**. Delivered as planned. Maintainer judgment pending; measured time unknown.
+
 Dated execution history:
 - 2026-12-01: claim posted in the request thread (zenmemes.com has no backlog claims thread).
+- 2026-12-01: tokens added at the top of `visitor_statistics.css`; bars, line, points and both labels switched to them. The requests label uses a third token, `--chart-requests-text` (`#b45309` on light themes), because `#d97706` is about 3:1 against white, enough for a 2 px line but thin for 11 px text.
+- 2026-12-01: noticed, not changed: Bubblegum colours the bars pink in its own stylesheet, so there only the line changes. That theme choice predates this cycle and reads fine with the amber line.
+
+Outcome: delivered.
+
+Verification:
+- `./v3 test --smoke VisitorStatisticsPageTest`: 500 run, 500 passed (includes the new `testChartUsesItsOwnColorsInsteadOfStatusAndFocusTokens`). The full suite was not run.
+- Rendered the real page (Application with a seeded 30-day statistics store, root session) in headless Chromium with each theme stylesheet swapped in, and read the computed colours: Gloss, Light, Word 97 `rgb(37, 99, 235)` / `rgb(217, 119, 6)` with `color-scheme: light`; Gloss Dark, Dark, Console, Midnight, Arena `rgb(96, 165, 250)` / `rgb(245, 158, 11)` with `color-scheme: dark`. Screenshots looked right at 1100 px and 390 px (the chart keeps its existing horizontal scroll on phones).
+- Not checked: the live page after deploy; a browser without `light-dark()` (it gets the light pair by design).
+
+Final review: the diff touches `visitor_statistics.css`, one test, the feedback item and index, this record, its debug log and ledger, and the plans index. No markup, dependency, schema, route or flag change. Deploy now is enough.
+
+Commit/merge/publication status: completion commit on `fix/visitor_chart_colors` (hash pending in this record); not merged.
+
+Follow-ups: the stacked strips, faded partial bar and short end labels from reply-20261130031216-84a824b7 stay on PF-20261130-F07.
+
+Attribution: Claude · 2026-12-01 UTC · Model: claude-opus-5-5
