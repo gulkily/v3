@@ -1823,7 +1823,7 @@ final class Application
             $this->routeServices()->pdo(...),
         );
 
-        return \ForumRewrite\Cockpit\StatusBoardFactory::create($collector->collect(...));
+        return \ForumRewrite\Cockpit\StatusBoardFactory::create($collector->collect(...), $this->projectRoot);
     }
 
     private function deployController(): \ForumRewrite\Http\DeployController

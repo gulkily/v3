@@ -10,10 +10,14 @@ use ForumRewrite\Cockpit\StatusBoard;
 use ForumRewrite\Cockpit\StatusCheck;
 use ForumRewrite\Cockpit\StatusResult;
 use ForumRewrite\Cockpit\WorkerCheck;
+use ForumRewrite\Cockpit\DeployCheck;
+use ForumRewrite\Cockpit\TestsCheck;
+use ForumRewrite\Deploy\AppUpdate;
 use ForumRewrite\ReadModel\ReadModelBuilder;
 use ForumRewrite\Support\LocalRepositoryBootstrap;
 
 require __DIR__ . '/../autoload.php';
+require_once __DIR__ . '/Support/TestRunHistoryStore.php';
 
 /** The operator cockpit's status checks, board and /tools/status.txt. */
 final class OperatorCockpitTest
@@ -109,6 +113,51 @@ final class OperatorCockpitTest
         assertStringContains('>Community</h3>', $html);
         assertStringContains('no source yet', $html);
         assertStringNotContains(dirname(__DIR__), $html);
+    }
+
+    public function testDeployIsToDoWhenTheLastFetchFoundTheCheckoutBehindAndNeverFetches(): void
+    {
+        $root = sys_get_temp_dir() . '/cockpit-deploy-' . bin2hex(random_bytes(6));
+        $git = static function (string $dir, string ...$args): void {
+            exec('git -C ' . escapeshellarg($dir) . ' ' . implode(' ', array_map('escapeshellarg', $args)) . ' 2>&1', $out, $code);
+            assertSame(0, $code, implode("\n", $out));
+        };
+        mkdir($root . '/origin', 0777, true);
+        $git($root . '/origin', 'init', '-q', '-b', 'main');
+        $git($root . '/origin', '-c', 'user.email=t@t', '-c', 'user.name=t', 'commit', '-q', '--allow-empty', '-m', 'first');
+        exec('git clone -q ' . escapeshellarg($root . '/origin') . ' ' . escapeshellarg($root . '/app'));
+
+        assertSame('current', (new DeployCheck(new AppUpdate($root . '/app')))->run()->value);
+
+        $git($root . '/origin', '-c', 'user.email=t@t', '-c', 'user.name=t', 'commit', '-q', '--allow-empty', '-m', 'second');
+        assertSame('current', (new DeployCheck(new AppUpdate($root . '/app')))->run()->value, 'the check must not fetch');
+
+        $git($root . '/app', 'fetch', '-q', 'origin');
+        $behind = (new DeployCheck(new AppUpdate($root . '/app')))->run();
+        assertSame(StatusResult::TODO, $behind->level);
+        assertSame('1 commit ready', $behind->value);
+        assertStringContains('Newest: second.', $behind->reason);
+
+        assertSame(StatusResult::NO_SOURCE, (new DeployCheck(new AppUpdate($root . '/origin-missing')))->run()->level);
+    }
+
+    public function testTestsWarnWhileATestsLatestResultIsAFailure(): void
+    {
+        $path = sys_get_temp_dir() . '/cockpit-tests-' . bin2hex(random_bytes(6)) . '.sqlite';
+        assertSame(StatusResult::NO_SOURCE, (new TestsCheck($path))->run()->level);
+
+        $store = new TestRunHistoryStore($path, 5);
+        $store->ensureSchema();
+        $store->recordResults(['ATest::testOne' => true, 'BTest::testTwo' => true], '2026-12-01T00:00:00+00:00');
+        $passing = (new TestsCheck($path))->run();
+        assertSame(StatusResult::NONE, $passing->level);
+        assertSame('2 passing', $passing->value);
+
+        $store->recordResults(['BTest::testTwo' => false], '2026-12-01T01:00:00+00:00');
+        $failing = (new TestsCheck($path))->run();
+        assertSame(StatusResult::WARNING, $failing->level);
+        assertSame('1 failing', $failing->value);
+        assertStringContains('BTest::testTwo', $failing->reason);
     }
 
     /** @param array<string, string> $readModel */

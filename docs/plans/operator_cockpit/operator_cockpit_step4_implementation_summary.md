@@ -56,3 +56,23 @@ Full test suite: not run (maintainer runs it). Each stage lists the smoke set pl
 **Retrospective stage work: 0.15**
 
 *— Claude · 2026-12-01 UTC · Model: Claude Opus 5.5*
+
+## Stage 3 - Deploy and Tests checks
+
+**Original estimate: 0.10**
+
+- Changes:
+  - `DeployCheck` reads `AppUpdate::inspect()`, which reads local Git state only. `check()` with a maximum age was not used: when the last fetch is old it fetches, which Step 2 rules out. To do when behind `origin/main` as of the last fetch, with the newest incoming subject; "not checked" when there is no fetch yet; "no source yet" outside a Git checkout.
+  - `TestsCheck` reads `test_run_results` in `state/test_run_history.sqlite` (or `FORUM_TEST_HISTORY_DB_PATH`), the store `tests/run.php` writes. Warning while any test's latest result is a failure, naming up to three; "no source yet" when the file is missing or empty, as on a production host.
+  - `StatusBoardFactory::create()` now takes the project root.
+- Verification:
+  - `./v3 test OperatorCockpitTest`: 8 run, 8 passed. The Deploy test builds a real origin and clone, adds a commit upstream, and shows the check stays "current" until a fetch, then reads "1 commit ready". The Tests test covers no file, all passing and one failing.
+  - `./v3 test --smoke OperatorCockpitTest`: 506 run, 506 passed.
+  - Whole board on this clone: 75 ms, Deploy the largest share. Prod timing is Stage 7.
+- Notes:
+  - Step 3's open question resolved: no accessor was needed in `AppUpdate`; `inspect()` already never fetches.
+- Estimate details: original scope as in Step 3; no revision.
+
+**Retrospective stage work: 0.10**
+
+*— Claude · 2026-12-01 UTC · Model: Claude Opus 5.5*
