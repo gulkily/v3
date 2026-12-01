@@ -54,3 +54,23 @@
 
 ### Uncertain assessments
 - Stage size "about <=50 lines of change": Stages 2 and 6 may run over in markup and CSS. They were kept whole because splitting them would leave a stage with no visible outcome. Raised in the handoff as split candidates.
+
+## 2026-12-01 UTC · Step 4 handoff
+*— Claude · 2026-12-01 UTC · Model: Claude Opus 5.5*
+
+### Necessary/useful instructions
+- `step4_implementation_do.md`, Stage Boundary Protocol (verify, summary, commit, log). Useful: kept each stage's evidence next to its commit; the summary records a real defect found in Stage 4 (a static closure) and its fix.
+- `implementation_standards.md`: "Complete the recorded outcome through its ordinary entry." Essential: the unit tests passed while `/tools/status.txt` on a fresh install showed three failed checks; only the end-to-end request found it. Retain.
+- `AGENTS.md` (host), "Pages must look final on first paint." Shaped Stage 6: the header status is filled synchronously from cache instead of appearing after a fetch.
+- `step3_development_plan_do.md` known-environment replay stage. Kept the iPhone SE check visible as pending instead of letting a desktop browser pass stand in for it.
+
+### Redundant/unnecessary instructions
+- `step4_implementation_do.md` and `step4_implementation_after.md` each restate the extended-estimate rules from `RAILSPIKE.md` and `effort-estimation.md`. Suggest one link.
+
+### Inapplicable instructions
+- Documentation-only verification rules.
+- Split-repository branch rules.
+
+### Uncertain assessments
+- Stage 7 depends on the maintainer's deploy and phone. Railspike has no state between "stage complete" and "stage blocked" for a stage whose local part is done and whose external acceptance waits on someone else; it was recorded as committed with acceptance pending.
+- The Effort ledger table's "Projected total" cell was stale (0.75) after Step 2 changed it to 0.80; no instruction says to update that cell at each checkpoint. Corrected in this handoff commit.
