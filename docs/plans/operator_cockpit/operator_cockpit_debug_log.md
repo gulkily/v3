@@ -37,3 +37,20 @@
 ### Uncertain assessments
 - `step2_feature_description.md`, Guardrails: "Avoid … database schema." The module source table names stores and files, not schemas; judged acceptable because Step 2 must record reuse decisions with source paths. The boundary between a source path and an implementation detail could be stated more clearly.
 - Maintainer answers recorded only in memory, outside the repo, were applied at the Step 1 approval commit. Railspike has no rule for answers given in another channel; they were copied into Step 1 as approval context.
+
+## 2026-11-30 UTC · Step 3 handoff
+*— Claude · 2026-11-30 UTC · Model: Claude Opus 5.5*
+
+### Necessary/useful instructions
+- `step3_development_plan_do.md`: "split stories into vertical slices, not layers." Useful: Stage 1 delivers a readable `/tools/status.txt` instead of a bare contract, and later stages each light real modules. Retain.
+- `step3_development_plan_do.md`, known user or environment replay stage. Useful: produced Stage 7's iPhone SE check. Retain.
+- `step3_development_plan_do.md`, `**High risk:**` prefix. Useful for flagging the check-runner risk that could break Tools for everyone. Retain.
+
+### Redundant/unnecessary instructions
+- `step3_development_plan_before.md`, Effort estimation and the Do file's estimation paragraph repeat the RAILSPIKE.md estimate rules nearly word for word. Suggest one link instead of the restatement.
+
+### Inapplicable instructions
+- Documentation-only Completion Contract fields.
+
+### Uncertain assessments
+- Stage size "about <=50 lines of change": Stages 2 and 6 may run over in markup and CSS. They were kept whole because splitting them would leave a stage with no visible outcome. Raised in the handoff as split candidates.
