@@ -13,7 +13,10 @@ use PDO;
  */
 final class TestsCheck implements StatusCheck
 {
-    public function __construct(private readonly string $databasePath)
+    /** History older than this is stale: it stays unlit and shows its age. */
+    public const STALE_DAYS = 3;
+
+    public function __construct(private readonly string $databasePath, private readonly ?int $now = null)
     {
     }
 
@@ -34,21 +37,26 @@ final class TestsCheck implements StatusCheck
     {
         $base = new StatusResult($this->module(), $this->area(), StatusResult::NONE, '', '', $this->source());
         if (!is_file($this->databasePath)) {
-            return $base->withLevel(StatusResult::NO_SOURCE, 'no source yet', 'Tests have not run on this host.');
+            return $base->withLevel(StatusResult::NO_SOURCE, 'no source yet', '');
         }
 
         $pdo = new PDO('sqlite:' . $this->databasePath, null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
         $row = $pdo->query("SELECT SUM(last_status = 'fail') AS failing, COUNT(*) AS total, MAX(last_run_at) AS last_run FROM test_run_results")->fetch(PDO::FETCH_ASSOC);
         $failing = (int) ($row['failing'] ?? 0);
         $total = (int) ($row['total'] ?? 0);
+        $lastRunAt = strtotime((string) ($row['last_run'] ?? '')) ?: null;
         $lastRun = str_replace('T', ' ', substr((string) ($row['last_run'] ?? ''), 0, 16));
+        $days = $lastRunAt === null ? 0 : intdiv(($this->now ?? time()) - $lastRunAt, 86400);
         if ($total === 0) {
-            return $base->withLevel(StatusResult::NO_SOURCE, 'no source yet', 'The test history is empty.');
+            return $base->withLevel(StatusResult::NO_SOURCE, 'no source yet', '');
+        }
+        if ($days >= self::STALE_DAYS) {
+            return $base->withLevel(StatusResult::NONE, ($failing > 0 ? $failing . ' failing' : $total . ' passing') . ', ' . $days . ' days ago', 'Last run ' . $lastRun . '.');
         }
         if ($failing > 0) {
-            $names = $pdo->query("SELECT test_name FROM test_run_results WHERE last_status = 'fail' ORDER BY last_run_at DESC LIMIT 3")->fetchAll(PDO::FETCH_COLUMN);
+            $name = (string) $pdo->query("SELECT test_name FROM test_run_results WHERE last_status = 'fail' ORDER BY last_run_at DESC, test_name LIMIT 1")->fetchColumn();
 
-            return $base->withLevel(StatusResult::WARNING, $failing . ' failing', 'Latest failing: ' . implode(', ', $names) . '. Last run ' . $lastRun . '.');
+            return $base->withLevel(StatusResult::WARNING, $failing . ' failing', $name . ($failing > 1 ? ' and ' . ($failing - 1) . ' more' : '') . '.');
         }
 
         return $base->withLevel(StatusResult::NONE, $total . ' passing', 'Last run ' . $lastRun . '.');

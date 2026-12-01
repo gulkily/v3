@@ -36,10 +36,10 @@ final class WorkerCheck implements StatusCheck
         $seen = in_array($executor, ['fresh', 'running'], true);
 
         if ($queued > 0 && !$seen) {
-            return $base->withLevel(StatusResult::WARNING, $value, $queued . ' tasks are waiting and the worker is ' . str_replace('_', ' ', $executor) . '. Last completed run: ' . $queue['executor_last_completed_at'] . '.');
+            return $base->withLevel(StatusResult::WARNING, $value, 'Worker ' . str_replace('_', ' ', $executor) . '; last run ' . $queue['executor_last_completed_at'] . '.');
         }
         if ($failed > 0) {
-            return $base->withLevel(StatusResult::CAUTION, $failed . ' failed', $failed . ' recent tasks failed. ' . $value . '.');
+            return $base->withLevel(StatusResult::CAUTION, $failed . ' failed', $value . '.');
         }
 
         return $base->withLevel(StatusResult::NONE, $value, 'Worker ' . str_replace('_', ' ', $executor) . '.');

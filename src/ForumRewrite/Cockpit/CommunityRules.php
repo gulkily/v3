@@ -16,7 +16,7 @@ final class CommunityRules
     public static function keys(StatusResult $base, int $pending): StatusResult
     {
         return $pending > 0
-            ? $base->withLevel(StatusResult::TODO, $pending . ' waiting', $pending === 1 ? 'One key is waiting for approval in Tools → User Access.' : $pending . ' keys are waiting for approval in Tools → User Access.')
+            ? $base->withLevel(StatusResult::TODO, $pending . ' waiting', 'In User Access.')
             : $base->withLevel(StatusResult::NONE, 'none waiting', '');
     }
 
@@ -27,19 +27,19 @@ final class CommunityRules
             return $base->withLevel(StatusResult::OFF, 'off', 'Usage reports are turned off.');
         }
         if ($receivedAt === null) {
-            return $base->withLevel(StatusResult::NONE, 'none yet', 'No report has been uploaded.');
+            return $base->withLevel(StatusResult::NONE, 'none yet', '');
         }
         $recent = count(array_filter($receivedAt, static fn (int $at): bool => $at >= $now - 86400));
 
         return $recent > 0
-            ? $base->withLevel(StatusResult::TODO, $recent . ' today', $recent . ' usage ' . ($recent === 1 ? 'report' : 'reports') . ' arrived in the last day. ' . count($receivedAt) . ' kept in all.')
+            ? $base->withLevel(StatusResult::TODO, $recent . ' today', count($receivedAt) . ' kept.')
             : $base->withLevel(StatusResult::NONE, count($receivedAt) . ' kept', 'None in the last day.');
     }
 
     public static function staged(StatusResult $base, int $staged): StatusResult
     {
         return $staged > 0
-            ? $base->withLevel(StatusResult::TODO, $staged . ' staged', $staged . ' signed ' . ($staged === 1 ? 'post is' : 'posts are') . ' kept until the author signs a fix. See /staged/.')
+            ? $base->withLevel(StatusResult::TODO, $staged . ' staged', 'At /staged/.')
             : $base->withLevel(StatusResult::NONE, 'none', '');
     }
 
@@ -50,11 +50,11 @@ final class CommunityRules
             return $base->withLevel(StatusResult::OFF, 'off', 'Fast scoring is turned off.');
         }
         if ($work === null) {
-            return $base->withLevel(StatusResult::NONE, 'no queue yet', 'Nothing has been queued for scoring.');
+            return $base->withLevel(StatusResult::NONE, 'no queue yet', '');
         }
         $value = $work['pending'] . ' pending · ' . $work['failed'] . ' failed';
         if ($work['pending'] > self::FASTMOD_BACKLOG_LIMIT) {
-            return $base->withLevel(StatusResult::CAUTION, $value, 'More than ' . self::FASTMOD_BACKLOG_LIMIT . ' posts are waiting to be scored.');
+            return $base->withLevel(StatusResult::CAUTION, $value, 'Over ' . self::FASTMOD_BACKLOG_LIMIT . ' waiting.');
         }
 
         return $base->withLevel(StatusResult::NONE, $value, '');
@@ -63,7 +63,7 @@ final class CommunityRules
     public static function traffic(StatusResult $base, ?int $visits, string $mode): StatusResult
     {
         if ($visits === null) {
-            return $base->withLevel(StatusResult::NO_SOURCE, 'no source yet', 'No visitor statistics recorded on this instance.');
+            return $base->withLevel(StatusResult::NO_SOURCE, 'no source yet', '');
         }
         $value = $visits . ($visits === 1 ? ' visit' : ' visits') . ($mode === 'high-traffic' ? ' · high traffic on' : '');
 

@@ -20,7 +20,7 @@ final class StatusBoardFactory
             new RebuildCheck($snapshot),
             new TestsCheck(TestsCheck::defaultPath($projectRoot)),
             new WorkerCheck($snapshot),
-            new NoSourceCheck('backup', 'site', 'Built on download; nothing records the last one.'),
+            new NoSourceCheck('backup', 'site', 'Built on download, not recorded.'),
             $community['keys'] ?? new NoSourceCheck('keys', 'community'),
             $community['reports'] ?? new NoSourceCheck('reports', 'community'),
             $community['staged'] ?? new NoSourceCheck('staged', 'community'),

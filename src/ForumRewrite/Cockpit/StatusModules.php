@@ -10,7 +10,7 @@ final class StatusModules
     public const INFO = [
         'deploy' => ['label' => 'Deploy', 'watches' => 'code waiting to go live', 'icon' => 'M12 19V5M5 12l7-7 7 7'],
         'rebuild' => ['label' => 'Rebuild', 'watches' => 'read model freshness', 'icon' => 'M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7'],
-        'tests' => ['label' => 'Tests', 'watches' => 'latest test run here', 'icon' => 'M4 4h16v16H4zM8 12l3 3 5-6'],
+        'tests' => ['label' => 'Tests', 'watches' => 'test results here', 'icon' => 'M4 4h16v16H4zM8 12l3 3 5-6'],
         'worker' => ['label' => 'Worker', 'watches' => 'background task runner', 'icon' => 'M12 9a3 3 0 1 0 0 6a3 3 0 1 0 0-6M12 2v4M12 18v4M2 12h4M18 12h4'],
         'backup' => ['label' => 'Backup', 'watches' => 'latest backup', 'icon' => 'M3 5h18v4H3zM5 9v10h14V9M10 13h4'],
         'keys' => ['label' => 'Keys', 'watches' => 'keys awaiting approval', 'icon' => 'M15 8a4 4 0 1 1-8 0a4 4 0 0 1 8 0M11 12l8 8M15 16l2-2'],
