@@ -142,3 +142,36 @@ Full test suite: not run (maintainer runs it). Each stage lists the smoke set pl
 **Retrospective stage work: 0.20** (the first-paint fill and the seen signature took more than planned)
 
 *— Claude · 2026-12-01 UTC · Model: Claude Opus 5.5*
+
+## Stage 7 - Prod acceptance, iPhone replay and concept entries
+
+**Original estimate: 0.10**
+
+- Changes:
+  - New concept entries `docs/concepts/status_check.md` and `docs/concepts/status_history.md`; `docs/concepts/tools_launcher.md` notes the annunciator above the launcher and that the page now scrolls at 1280×720 with the flag on.
+- Verification:
+  - Concept source paths: every repository link in the two new entries resolves (checked with a loop over the links). `git diff --check`: clean.
+  - **Pending (needs the maintainer):** merge, Deploy now on zenmemes.com, and Feature Flags → Operator cockpit on. Then:
+    - count modules with a real source on prod (target 7; expected: Deploy, Rebuild, Worker, Keys, Reports or off, Staged, Fastmod or off, Traffic, with Tests and Backup "no source yet");
+    - time `/tools/` (target under 300 ms);
+    - on the iPhone SE in Safari, load Board and see the header pill, then open `/tools/status.txt` as the fallback;
+    - load a page while high-traffic mode is on and see the header status;
+    - force one change and see one new block in `state/logs/status_history.txt`.
+- Notes:
+  - Stage 7 stays open until those checks are recorded. The rest of the Completion Contract is met locally.
+- Estimate details: original scope as in Step 3; prod checks not yet done.
+
+**Retrospective stage work:** pending until the prod checks.
+
+*— Claude · 2026-12-01 UTC · Model: Claude Opus 5.5*
+
+## Cycle closeout
+
+- Stages 1–6: done and committed; Stage 7: concept entries done, prod acceptance pending.
+- Planning history: Step 1 `a159b346`, Step 2 `44176de3`, Step 3 `cdd4d619`; stage commits follow on `feature/operator_cockpit`.
+- Final diff review: new code is under `src/ForumRewrite/Cockpit/` plus small hooks in `Application.php`, `ToolsPageController.php`, `TemplateRenderer.php`, `layout.php`, `app_header.php`, `StagedSubmissionStore.php` and `LocalWriteService.php`. No duplicate of an existing reader: Rebuild and Worker reuse `OperatorStatusCollector`; the other checks call each store's existing reader. No schema change.
+- Full test suite: not run (maintainer runs it). Focused runs listed per stage.
+
+**Cycle retrospective: 0.85** (projected 0.80). The header's first-paint fill and seen signature were the main overrun. Maintainer comfortable-fit judgment: pending.
+
+*— Claude · 2026-12-01 UTC · Model: Claude Opus 5.5*
