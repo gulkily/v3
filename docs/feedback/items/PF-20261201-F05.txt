@@ -1,0 +1,15 @@
+ID: PF-20261201-F05
+Title: Requests on events that attendees pick up
+Kind: feature
+Workflow: untriaged
+Created: 2026-12-01
+Evidence: unknown
+
+Request:
+Let an event carry requests attendees can pick up (bring a speaker, run the sign-in table, cook, translate); each is claimed by one person, like a backlog claim. Open: a reply on the event thread or its own small record.
+
+Sources:
+- https://zenmemes.com/threads/thread-20261130214448-6cba145f
+
+Notes:
+Intake: docs/feedback/triage/2026-12-01_proposals.txt (scheduled daily triage, 2026-12-01). Agent-filed from the Pip and Byte tour (PF-20261201-F01), scene 7. Claims model: docs/concepts/work_claim.md.

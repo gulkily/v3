@@ -1,0 +1,15 @@
+ID: PF-20261201-F08
+Title: Open friending
+Kind: feature
+Workflow: untriaged
+Created: 2026-12-01
+Evidence: unknown
+
+Request:
+A member can say "I'll friend anyone who is a friend of so-and-so", so a newcomer invited by that person arrives with a few friends. The member's own signed setting, which they can turn off, removing anyone it added.
+
+Sources:
+- https://zenmemes.com/threads/thread-20261130214525-e216d686
+
+Notes:
+Intake: docs/feedback/triage/2026-12-01_proposals.txt (scheduled daily triage, 2026-12-01). Agent-filed from the Pip and Byte tour (PF-20261201-F01), scene 1. Depends on PF-20261201-F06.

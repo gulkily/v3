@@ -1,0 +1,16 @@
+ID: PF-20261201-F03
+Title: Nav bar mock-ups: what belongs under You and on the bar
+Kind: feature
+Workflow: untriaged
+Created: 2026-12-01
+Evidence: unknown
+
+Request:
+A few mock-ups of a new nav bar before any code change: some items under the "You" menu don't belong there, and the items outside it feel crowded. Two or three directions as static mock-ups, each placing every current item, at phone and desktop widths, keeping Unread and Messages next to each other; Ilya picks one, which becomes its own task.
+
+Sources:
+- https://zenmemes.com/threads/thread-20261130204646-06b0d747
+- https://zenmemes.com/posts/reply-20261130215601-9513fc72
+
+Notes:
+Intake: docs/feedback/triage/2026-12-01_proposals.txt (scheduled daily triage, 2026-12-01). First mock-up posted: "Navbar Critters" canvas (each button a drawn character), private artifact. Decided by voice: critters show in the default themes but not on the basic-first signal page; animation later; open whether every critter keeps a text label. Related: PF-20261104-F15, PF-20261111-F17, PF-20261111-F33.

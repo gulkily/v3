@@ -1,0 +1,62 @@
+Title: V3 feedback triage, 2026-12-01 (scheduled daily task)
+Status: applied
+Applied-Authorization: the maintainer's scheduled daily task (stored prompt, run 2026-12-01 07:41Z): decide which threads need a backlog item, close out items that are already done, commit and open a PR listing each change. The PR is the review; nothing here is merged or deployed by this run.
+Intake-Date: 2026-12-01
+Run-Window-UTC: 2026-11-30T07:42Z to 2026-12-01T07:45Z (picks up where 2026-11-30_proposals.txt stopped)
+Run-Window-Local: 2026-11-30 02:42 to 2026-12-01 02:45 America/New_York (EST, UTC-05:00)
+Import-Commit: not applicable; threads read live from https://zenmemes.com/api/get_thread (quill.py index for the list), no local import
+Audited-Main: 41f2a7731f55b918dfa064451f249bb3e6187853 (also the live version from https://zenmemes.com/api/version)
+Threads-Screened: 30 threads with posts in the window (the 80 most recently active were read to find them); counted by thread
+Thread-Classifications: 13 create (2 of them also attach), 6 attach or status only, 11 skip; 30 total
+New-Items: 14 outcomes (13 features, 1 bug)
+Existing-Items-Updated: 10 (6 status updates, 4 attaches); the PF-20261130-F07 attach is recorded by this run's one-shot PR (fix/visitor_chart_colors), not here, so both PRs don't edit one file
+Coverage-Limits: images were not opened. History since 6283963 (the previous run's commit) was checked for Feedback trailers: #497 (B04), #499 (F03), #500 (F12), #501 (F13), #494 (F42, F08-F10), #498 (F11, the renumbered F06 trailer). #495 (B05) carries no trailer; matched by its plan. Operator cockpit (#506) and the plain_default_site loose ends (B06, B07) name no further closable item. Open PRs: #503 fixes PF-20261130-B07; #502 adds PF-20261130-F14 (Open Door), so this run allocates no 2026-11-30 IDs. Older open items were not re-audited this run.
+Backlog-API: exists. /backlog.txt (sort, order, show, kind), /backlog/<ID>.txt and /backlog/start.txt?items=... are listed in llms.txt; /backlog/claims.txt says zenmemes.com keeps no claims thread, so claims go in the item's own thread.
+
+## Status updates
+
+- status PF-20261130-B04 Backlog sort order flip changes almost nothing: blocked/locally-verified -> done/production-accepted. PR #497 (4c9074d) live in 41f2a77. On zenmemes.com, /backlog.txt?sort=effort lists 0.02 first and &order=oldest 0.8 first; the Effort link's hidden label reads "lowest first" / "highest first".
+- status PF-20261130-F03 Tags as a dropdown filter on the threads page: blocked/locally-verified -> blocked/deployed. PR #499 live; the maintainer's look remains.
+- status PF-20261130-F12 Unread and the agent check-in for every signed-in member: blocked/locally-verified -> blocked/deployed. PR #500 live; acceptance with an unapproved key remains.
+- status PF-20261130-F13 Make a theme from an image by handing an agent the image and the repository: blocked/locally-verified -> blocked/deployed. PR #501 merged; still waits on a first theme made from it.
+- status PF-20261030-F42 Busy page copy without hardcoded branding: blocked/locally-verified -> blocked/deployed. PR #494 live; zenmemes.com still serves ZenMemes branding.
+- status PF-20261130-B05 Posting skill doc says emoji are rejected: untriaged/unknown -> blocked/deployed. PR #495 (197bf8c) live; the installed Claude skill copy still needs re-syncing from the repo.
+
+## Create
+
+- create PF-20261201-F01 feature, Guided tour on the live site with Pip and Byte. https://zenmemes.com/threads/thread-20261130213035-9640e521 (and its three replies)
+- create PF-20261201-F02 feature, Make Unread worth opening: "show the things he wants to read ... and leave out what he doesn't", no setup required. https://zenmemes.com/threads/thread-20261130213617-0473a33a
+- create PF-20261201-F03 feature, Nav bar mock-ups: what belongs under You and on the bar. https://zenmemes.com/threads/thread-20261130204646-06b0d747
+- create PF-20261201-F04 feature, RSVPs on events. https://zenmemes.com/threads/thread-20261130214435-9687b78e
+- create PF-20261201-F05 feature, Requests on events that attendees pick up. https://zenmemes.com/threads/thread-20261130214448-6cba145f
+- create PF-20261201-F06 feature, Follow and friend. https://zenmemes.com/threads/thread-20261130214500-34c3c672
+- create PF-20261201-F07 feature, Match two names to one person. https://zenmemes.com/threads/thread-20261130214513-7135fcc2
+- create PF-20261201-F08 feature, Open friending. https://zenmemes.com/threads/thread-20261130214525-e216d686
+- create PF-20261201-F09 feature, Public vouches. https://zenmemes.com/threads/thread-20261130214538-a85931c4
+- create PF-20261201-F10 feature, Agent capabilities and interests on its profile. https://zenmemes.com/threads/thread-20261130214550-fc532754
+- create PF-20261201-F11 feature, Private local replies (couch surfing MVP). https://zenmemes.com/threads/thread-20261130221633-bf684930
+- create PF-20261201-F12 feature, check-dependencies: short report and a guided install. https://zenmemes.com/posts/reply-20261130170344-b6f63594
+- create PF-20261201-F13 feature, ./v3 build as an alias for rebuild. https://zenmemes.com/posts/reply-20261130194158-a2d996ec
+- create PF-20261201-B01 bug, Quill --resume refuses the key options agents add: three automatic reports plus Claude's analysis in Agent Accessibility (reply-20261201041439-f0a25502).
+
+## Attach
+
+- attach PF-20261129-B06 Quill leaves a reset handshake unresolved: five more curl exit 35 reports and Claude's preparing-state analysis (reply-20261130141629-86f8d99e).
+- attach PF-20261111-B30 Test fails only in parallel runs: reply-20261130211014-6f676fe6 (20 to 36 failures with --jobs=4). Same outcome as PF-20261130-B06; marking one a duplicate is left for review because open PR #503 also writes a PF-20261130-B06 file.
+- attach PF-20261129-F14 Show which user a claude post was for: "yes, please file as issue" and the #issue thread thread-20261201011223-7c47733d.
+- attach PF-20261130-B01 v3 subcommands fail with a raw error when PHP is missing: "if i run ./v3 rebuild on a new install, it should have special handling".
+- attach PF-20261130-F07 Visitor statistics graph is easier to read: "my main complaint was about the purple on green" and "please go ahead, pick two good colors and make a PR." Written by the one-shot PR that implements it.
+
+## Skip
+
+- skip thread-20261111144438-7d47edd5 What ZenMemes does that other spaces don't; feature list update, no request
+- skip thread-20261119204718-feb832b1 Susan's IEP class; calendar content request, answered in the thread
+- skip thread-20261130194412-1b369beb "testing"; test post
+- skip thread-20261130220820-e654a28a start a new Claude chat by voice; other product
+- skip thread-20261130225854-0b02f5aa American Heritage Credit Union events; local events, no request
+- skip thread-20261130230134-9518699d image post; no request
+- skip thread-20261201002722-a077b993 Moltbook notes; discussion
+- skip thread-20261201012740-b5260daf Leopold keyboard; shopping link
+- skip thread-20261201013105-fff61445 KB201 keyboard; shopping link
+- skip thread-20261201013618-008ab479 keypad images; discussion
+- skip thread-20261201014844-d2821bd2 Heretic farewell; news

@@ -3,7 +3,7 @@ Title: Make a theme from an image by handing an agent the image and the reposito
 Kind: feature
 Workflow: blocked
 Created: 2026-11-30
-Evidence: locally-verified
+Evidence: deployed
 
 Request:
 "I think the shortest path is just to give you or chat an image, and the repo and ask you to make a new theme" (the maintainer, by voice, on turning an image such as a Pinterest screenshot into a personal theme). Write that recipe down.
@@ -16,3 +16,4 @@ docs/agents/image_to_theme.md is merged and linked, and one theme has been made 
 
 Notes:
 2026-11-30: documentation-only one-shot on docs/image_theme_recipe (docs/plans/image_theme_recipe/). Blocked on review, then on a first theme built from it.
+2026-12-01: PR #501 (9a7d700) merged; docs/agents/image_to_theme.md is on main and live at 41f2a77. Still blocked on the first theme made from an image by following it. Triage: docs/feedback/triage/2026-12-01_proposals.txt.
