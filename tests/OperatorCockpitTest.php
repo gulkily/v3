@@ -7,6 +7,8 @@ use ForumRewrite\Canonical\CanonicalRecordRepository;
 use ForumRewrite\Cockpit\OperatorSnapshot;
 use ForumRewrite\Cockpit\RebuildCheck;
 use ForumRewrite\Cockpit\StatusBoard;
+use ForumRewrite\Cockpit\StatusBoardFactory;
+use ForumRewrite\Cockpit\StatusModules;
 use ForumRewrite\Cockpit\StatusCheck;
 use ForumRewrite\Cockpit\StatusResult;
 use ForumRewrite\Cockpit\WorkerCheck;
@@ -65,6 +67,14 @@ final class OperatorCockpitTest
         assertSame(['level' => StatusResult::CAUTION, 'count' => 1], StatusBoard::top($results));
     }
 
+    public function testAModuleWithItsOwnLimitIsNotFailedByTheDefaultLimit(): void
+    {
+        $slow = static function (): StatusResult { usleep(30_000); return new StatusResult('deploy', 'site', StatusResult::NONE, 'current', '', 'none'); };
+        assertSame(StatusResult::FAILED, (new StatusBoard([$this->fixed('deploy', $slow)], 10))->run()[0]->level);
+        assertSame(StatusResult::NONE, (new StatusBoard([$this->fixed('deploy', $slow)], 10, ['deploy' => 1000]))->run()[0]->level);
+        assertSame(1000, StatusBoardFactory::MODULE_LIMITS_MS['deploy']);
+    }
+
     public function testStatusTextIsOneKeyValueBlockPerModuleAfterTheTopLine(): void
     {
         $text = StatusBoard::toText([
@@ -75,6 +85,8 @@ final class OperatorCockpitTest
         assertTrue(str_starts_with($text, "top=warning\ntop_count=1\n\nmodule=tests\narea=site\nlevel=warning\n"), $text);
         assertStringContains("reason=line one line two\n", $text);
         assertStringContains("module=keys\narea=community\nlevel=todo\n", $text);
+        assertStringContains("source=none\nlink=/tools/user-access/\n", $text);
+        assertStringNotContains('link=', explode('module=keys', $text)[0]);
     }
 
     public function testStatusTextRouteFollowsTheFlag(): void
@@ -115,6 +127,8 @@ final class OperatorCockpitTest
         assertStringContains('>Site</h3>', $html);
         assertStringContains('>Community</h3>', $html);
         assertStringContains('no source yet', $html);
+        assertStringContains('<a class="annunciator-name" href="/tools/user-access/">Keys</a>', $html);
+        assertStringContains('<span class="annunciator-name">Tests</span>', $html);
         assertStringNotContains(dirname(__DIR__), $html);
     }
 
@@ -169,6 +183,31 @@ final class OperatorCockpitTest
         assertSame('2 failing, 3 days ago', $stale->value);
     }
 
+    public function testHeaderStatusCarriesTheOperatorListOnlyWithTheFlag(): void
+    {
+        $root = sys_get_temp_dir() . '/forum-rewrite-cockpit-' . bin2hex(random_bytes(6));
+        LocalRepositoryBootstrap::initializeLocalRepository(dirname(__DIR__), $root . '/repository');
+        (new ReadModelBuilder($root . '/repository', $root . '/read.sqlite3', new CanonicalRecordRepository($root . '/repository')))->rebuild();
+        $application = new Application(dirname(__DIR__), $root . '/repository', $root . '/read.sqlite3');
+        $operators = \ForumRewrite\Security\ApprovalPolicy::activeOperatorFingerprints($root . '/repository');
+        assertTrue($operators !== [], 'a fresh install has an operator');
+
+        putenv('FORUM_SITE_ID=zenmemes');
+        try {
+            putenv('FORUM_OPERATOR_COCKPIT_ENABLED');
+            assertStringNotContains('data-operator-status', $this->render($application, '/'));
+            putenv('FORUM_OPERATOR_COCKPIT_ENABLED=1');
+            $html = $this->render($application, '/');
+        } finally {
+            putenv('FORUM_OPERATOR_COCKPIT_ENABLED');
+            putenv('FORUM_SITE_ID');
+        }
+
+        assertStringContains('data-operators="' . implode(' ', $operators) . '" hidden>', $html);
+        assertStringContains("todo: 'Advisory'", $html);
+        assertStringNotContains("'To do'", $html);
+    }
+
     public function testCommunityRulesLightOnlyWhenSomethingWaits(): void
     {
         $base = static fn (string $module): StatusResult => new StatusResult($module, 'community', StatusResult::NONE, '', '', 'none');
@@ -189,7 +228,18 @@ final class OperatorCockpitTest
         assertSame(['caution', '201 pending · 3 failed'], $this->levelAndValue(CommunityRules::fastmod($base('fastmod'), true, ['pending' => 201, 'running' => 1, 'failed' => 3])));
 
         assertSame(['nosource', 'no source yet'], $this->levelAndValue(CommunityRules::traffic($base('traffic'), null, 'normal')));
-        assertSame(['none', '42 visits · high traffic on'], $this->levelAndValue(CommunityRules::traffic($base('traffic'), 42, 'high-traffic')));
+        assertSame(['none', '42 visits'], $this->levelAndValue(CommunityRules::traffic($base('traffic'), 42, 'normal')));
+        $highTraffic = CommunityRules::traffic($base('traffic'), 42, 'high-traffic');
+        assertSame(['todo', 'high traffic on'], $this->levelAndValue($highTraffic));
+        assertSame('42 visits.', $highTraffic->reason);
+
+        // A lit module links to where to act instead of saying where in its reason.
+        assertSame('', CommunityRules::keys($base('keys'), 2)->reason);
+        assertSame('', CommunityRules::staged($base('staged'), 1)->reason);
+        assertSame('/tools/user-access/', StatusModules::link(CommunityRules::keys($base('keys'), 2)));
+        assertSame('/tools/operations/', StatusModules::link($highTraffic));
+        assertSame('/tools/visitor-statistics/', StatusModules::link(CommunityRules::traffic($base('traffic'), 42, 'normal')));
+        assertSame(null, StatusModules::link(new StatusResult('tests', 'site', StatusResult::NONE, '', '', 'none')));
     }
 
     public function testHistoryKeepsOneBlockPerLevelChange(): void

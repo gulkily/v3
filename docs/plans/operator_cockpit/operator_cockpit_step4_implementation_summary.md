@@ -157,11 +157,19 @@ Full test suite: not run (maintainer runs it). Each stage lists the smoke set pl
     - on the iPhone SE in Safari, load Board and see the header pill, then open `/tools/status.txt` as the fallback;
     - load a page while high-traffic mode is on and see the header status;
     - force one change and see one new block in `state/logs/status_history.txt`.
+  - **Prod results, 2026-12-01** (flag on, PR #507 live; Claude from outside, the maintainer on his iPhone SE):
+    - Modules with a real source: **9 of 10** (met). Tests has a source on prod (a test history from 2026-11-26), so only Backup reads "no source yet".
+    - `/tools/`: about 110 ms over a static file from the same host (0.52 s vs 0.41 s to first byte, six requests each): under 300 ms (met, measured from outside, not server time).
+    - Header pill on the iPhone SE in Safari: **shown on Board** (the maintainer). Its panel ran past the right edge and pushed the page sideways; fixed in follow-up `cockpit_prod_feedback`, to be rechecked. `/tools/status.txt` as the phone fallback: not reported.
+    - High-traffic mode: a Board page served from the cache (`x-v3-high-traffic: hit`) carries the header markup and the script (met). The maintainer found no indicator that the mode was on: Traffic only appended "· high traffic on" and stayed unlit; it lights in the follow-up.
+    - One history block per change: not checked yet (needs `state/logs/status_history.txt` on the server). The first `/tools/status.txt` read showed Deploy "check failed" at 333 ms (limit 250), then "current" on ten more reads, so the file likely holds a deploy `none → failed → none` pair; the follow-up gives Deploy 1000 ms.
+    - Also seen: `/tools/status.txt` gets `Cache-Control: max-age=172800` and a 2-day `Expires` from the host's configuration alongside the app's `no-store`; browsers follow `no-store`. Not changed in the repository.
+  - Decisions from the check: the header status is for operators only (settles epic item 1b), with a word other than "To do" (now Advisory); a lit module links to where to act instead of saying where.
 - Notes:
-  - Stage 7 stays open until those checks are recorded. The rest of the Completion Contract is met locally.
-- Estimate details: original scope as in Step 3; prod checks not yet done.
+  - Stage 7 stays open until the history check, the phone recheck after `cockpit_prod_feedback`, and the maintainer's acceptance.
+- Estimate details: original scope as in Step 3; prod checks mostly done.
 
-**Retrospective stage work:** pending until the prod checks.
+**Retrospective stage work:** pending until the remaining prod checks.
 
 *— Claude · 2026-12-01 UTC · Model: Claude Opus 5.5*
 

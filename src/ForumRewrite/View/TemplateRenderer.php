@@ -106,6 +106,8 @@ final class TemplateRenderer
         /** Returns the current request path, for page themes. */
         private readonly ?\Closure $requestPath = null,
         private readonly ?string $pageVersion = null,
+        /** Returns the active operators' key fingerprints, for the header status. */
+        private readonly ?\Closure $operatorFingerprints = null,
     ) {
     }
 
@@ -381,6 +383,8 @@ final class TemplateRenderer
             // Operator cockpit: the header status, refreshed from /tools/status.txt (operator_status.js).
             'operatorStatusEnabled' => $operatorStatus = $this->featureFlags->isEnabled(FeatureFlagRegistry::OPERATOR_COCKPIT_ENABLED),
             'operatorStatusScriptPath' => $operatorStatus ? $this->assetPath('/assets/operator_status.js') : null,
+            // Shown only to a browser holding one of these keys (public, like User Access's list).
+            'operatorStatusFingerprints' => $operatorStatus && $this->operatorFingerprints !== null ? ($this->operatorFingerprints)() : [],
             // Key bootstrap loads the signing scripts only on the rare page load that needs them.
             'keyBootstrapScriptPath' => ($keyBootstrap = $this->featureFlags->isEnabled(FeatureFlagRegistry::SESSION_KEY_BOOTSTRAP_ENABLED))
                 ? $this->assetPath('/assets/key_bootstrap.js') : null,

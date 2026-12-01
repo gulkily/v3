@@ -3056,10 +3056,28 @@ section.music-page > a.music-listen .meta {
   display: none;
 }
 
-/* Phones: the level word alone, no count, so the header doesn't wrap. */
+/* Phones: the level word alone, no count, so the header doesn't wrap. The panel
+   hangs from the header, not the pill, so it spans the header and never runs past
+   the screen (on the iPhone SE it pushed the page sideways). */
 @media (max-width: 639px) {
   .operator-status__count {
     display: none;
+  }
+
+  .site-header:has(.operator-status[open]) {
+    position: relative;
+  }
+
+  .operator-status {
+    position: static;
+  }
+
+  .operator-status__panel {
+    left: 0;
+    right: 0;
+    top: 100%;
+    width: auto;
+    box-sizing: border-box;
   }
 }
 
