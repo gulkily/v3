@@ -51,7 +51,7 @@ Verification:
 
 Final review: the diff touches `visitor_statistics.css`, one test, the feedback item and index, this record, its debug log and ledger, and the plans index. No markup, dependency, schema, route or flag change. Deploy now is enough.
 
-Commit/merge/publication status: completion commit on `fix/visitor_chart_colors` (hash pending in this record); not merged.
+Commit/merge/publication status: completion commit `ab5022c` on `fix/visitor_chart_colors`, PR #509; not merged.
 
 Follow-ups: the stacked strips, faded partial bar and short end labels from reply-20261130031216-84a824b7 stay on PF-20261130-F07.
 
