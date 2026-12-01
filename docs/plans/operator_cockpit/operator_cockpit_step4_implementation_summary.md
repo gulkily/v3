@@ -97,3 +97,25 @@ Full test suite: not run (maintainer runs it). Each stage lists the smoke set pl
 **Retrospective stage work: 0.15**
 
 *— Claude · 2026-12-01 UTC · Model: Claude Opus 5.5*
+
+## Stage 5 - Status history file
+
+**Original estimate: 0.10**
+
+- Changes:
+  - New `StatusHistory` appends one `Key: value` block per level change to `state/logs/status_history.txt` (`Changed-At`, `Module`, `Old-Level`, `New-Level`, `Value`), in the block style of `deploy_history.txt`. Never rotated.
+  - It compares with `status_history.last`, a small derived file of the last level per module, so a run doesn't read the whole history. A missing `.last` is rebuilt from the history.
+  - The comparison and append happen under a non-blocking lock on `.last`. A run that finds it held skips, because the run holding it records the same state. Nobody waits.
+  - `Application::operatorStatusResults()` runs the board and records changes; both `/tools/` and `/tools/status.txt` use it. The first run records each module's first level, with `Old-Level: -`.
+- Verification:
+  - `./v3 test OperatorCockpitTest`: 11 run, 11 passed. New tests cover a first run, no change, one change, two changes, the exact block text, rebuilding `.last` from the history, and a run that finds the lock held appending nothing.
+  - `./v3 test --smoke OperatorCockpitTest`: passed (see the commit's run).
+  - Export check: `state/` is in `.gitignore` and outside the content repository; text and image backups export the content repository only, so the file never reaches an export.
+- Notes:
+  - Route tests construct `Application` with the checkout as project root, so they write to this checkout's `state/logs/`, as other state does in tests.
+  - The Key Risk "history noise" is resolved by the lock and compare.
+- Estimate details: original scope as in Step 3; no revision.
+
+**Retrospective stage work: 0.10**
+
+*— Claude · 2026-12-01 UTC · Model: Claude Opus 5.5*

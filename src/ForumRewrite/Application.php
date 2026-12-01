@@ -1238,7 +1238,7 @@ final class Application
                 $this->notFound();
                 return;
             }
-            $this->sendText(\ForumRewrite\Cockpit\StatusBoard::toText($this->operatorStatusBoard()->run()), 200, ['Cache-Control: no-store']);
+            $this->sendText(\ForumRewrite\Cockpit\StatusBoard::toText($this->operatorStatusResults()), 200, ['Cache-Control: no-store']);
             return;
         }
 
@@ -1812,6 +1812,20 @@ final class Application
         );
     }
 
+    /**
+     * Runs the cockpit's checks and keeps any level change in
+     * state/logs/status_history.txt.
+     *
+     * @return list<\ForumRewrite\Cockpit\StatusResult>
+     */
+    private function operatorStatusResults(): array
+    {
+        $results = $this->operatorStatusBoard()->run();
+        (new \ForumRewrite\Cockpit\StatusHistory($this->projectRoot . '/state'))->record($results, gmdate('Y-m-d\\TH:i:s\\Z'));
+
+        return $results;
+    }
+
     private function operatorStatusBoard(): \ForumRewrite\Cockpit\StatusBoard
     {
         $collector = new \ForumRewrite\Support\OperatorStatusCollector(
@@ -2212,7 +2226,7 @@ final class Application
             $this->featureFlags(),
             $this->resolveViewerProfileFromIdentityHint(...),
             $this->invalidateFeatureFlagsCache(...),
-            fn (): ?array => $this->featureFlags()->isEnabled(FeatureFlagRegistry::OPERATOR_COCKPIT_ENABLED) ? $this->operatorStatusBoard()->run() : null,
+            fn (): ?array => $this->featureFlags()->isEnabled(FeatureFlagRegistry::OPERATOR_COCKPIT_ENABLED) ? $this->operatorStatusResults() : null,
         );
     }
 

@@ -10,6 +10,7 @@ use ForumRewrite\Cockpit\StatusBoard;
 use ForumRewrite\Cockpit\StatusCheck;
 use ForumRewrite\Cockpit\StatusResult;
 use ForumRewrite\Cockpit\WorkerCheck;
+use ForumRewrite\Cockpit\StatusHistory;
 use ForumRewrite\Cockpit\CommunityRules;
 use ForumRewrite\Cockpit\DeployCheck;
 use ForumRewrite\Cockpit\TestsCheck;
@@ -183,6 +184,45 @@ final class OperatorCockpitTest
 
         assertSame(['nosource', 'no source yet'], $this->levelAndValue(CommunityRules::traffic($base('traffic'), null, 'normal')));
         assertSame(['none', '42 visits · high traffic on'], $this->levelAndValue(CommunityRules::traffic($base('traffic'), 42, 'high-traffic')));
+    }
+
+    public function testHistoryKeepsOneBlockPerLevelChange(): void
+    {
+        $state = sys_get_temp_dir() . '/cockpit-history-' . bin2hex(random_bytes(6));
+        $history = new StatusHistory($state);
+        $result = static fn (string $module, string $level, string $value = 'v'): StatusResult => new StatusResult($module, 'site', $level, $value, '', 'none');
+
+        assertSame(2, $history->record([$result('tests', 'none'), $result('keys', 'none')], '2026-12-01T00:00:00Z'));
+        assertSame(0, $history->record([$result('tests', 'none'), $result('keys', 'none')], '2026-12-01T00:01:00Z'));
+        assertSame(1, $history->record([$result('tests', 'warning', '3 failing'), $result('keys', 'none')], '2026-12-01T00:02:00Z'));
+        assertSame(2, $history->record([$result('tests', 'none'), $result('keys', 'todo')], '2026-12-01T00:03:00Z'));
+
+        $newest = $history->entries(1)[0];
+        assertSame(['Changed-At' => '2026-12-01T00:03:00Z', 'Module' => 'keys', 'Old-Level' => 'none', 'New-Level' => 'todo', 'Value' => 'v'], $newest);
+        assertSame(5, count($history->entries()));
+        assertStringContains("Module: tests\nOld-Level: none\nNew-Level: warning\nValue: 3 failing\n", (string) file_get_contents($state . '/logs/status_history.txt'));
+
+        // The comparison file is derived: without it, the last levels come back from the history.
+        unlink($state . '/logs/status_history.last');
+        assertSame(0, $history->record([$result('tests', 'none'), $result('keys', 'todo')], '2026-12-01T00:04:00Z'));
+    }
+
+    public function testAConcurrentRunSkipsInsteadOfAppendingTheSameChangeTwice(): void
+    {
+        $state = sys_get_temp_dir() . '/cockpit-history-' . bin2hex(random_bytes(6));
+        $history = new StatusHistory($state);
+        $history->record([new StatusResult('tests', 'site', 'none', 'v', '', 'none')], '2026-12-01T00:00:00Z');
+
+        $held = fopen($state . '/logs/status_history.last', 'c+');
+        flock($held, LOCK_EX);
+        try {
+            assertSame(0, $history->record([new StatusResult('tests', 'site', 'warning', 'v', '', 'none')], '2026-12-01T00:01:00Z'));
+        } finally {
+            flock($held, LOCK_UN);
+            fclose($held);
+        }
+        assertSame(1, $history->record([new StatusResult('tests', 'site', 'warning', 'v', '', 'none')], '2026-12-01T00:02:00Z'));
+        assertSame(2, count($history->entries()));
     }
 
     /** @return array{0:string,1:string} */
