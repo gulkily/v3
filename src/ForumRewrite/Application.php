@@ -1233,6 +1233,15 @@ final class Application
             return;
         }
 
+        if ($path === '/tools/status.txt') {
+            if (!$this->featureFlags()->isEnabled(FeatureFlagRegistry::OPERATOR_COCKPIT_ENABLED)) {
+                $this->notFound();
+                return;
+            }
+            $this->sendText(\ForumRewrite\Cockpit\StatusBoard::toText($this->operatorStatusBoard()->run()), 200, ['Cache-Control: no-store']);
+            return;
+        }
+
         if ($path === '/tools/bookmarklets/' || $path === '/tools/bookmarklets') {
             $this->sendHtml($this->toolsPageController()->bookmarklets(), 200);
             return;
@@ -1801,6 +1810,20 @@ final class Application
             $this->staleMarker(),
             $this->projectRoot,
         );
+    }
+
+    private function operatorStatusBoard(): \ForumRewrite\Cockpit\StatusBoard
+    {
+        $collector = new \ForumRewrite\Support\OperatorStatusCollector(
+            $this->repositoryRoot,
+            $this->databasePath,
+            TaskQueueDatabaseConfig::path($this->projectRoot),
+            $this->executionLock(),
+            $this->staleMarker(),
+            $this->routeServices()->pdo(...),
+        );
+
+        return \ForumRewrite\Cockpit\StatusBoardFactory::create($collector->collect(...));
     }
 
     private function deployController(): \ForumRewrite\Http\DeployController
@@ -2891,7 +2914,7 @@ final class Application
             '/tools/user-access', '/tools/user-access/', '/tools/user-access/pending', '/tools/user-access/pending/',
             '/tags', '/tags/',
             '/calendar', '/calendar/',
-            '/tools', '/tools/', '/tools/preferences', '/tools/preferences/', '/tools/bookmarklets', '/tools/bookmarklets/', '/tools/outbox', '/tools/outbox/',
+            '/tools', '/tools/', '/tools/status.txt', '/tools/preferences', '/tools/preferences/', '/tools/bookmarklets', '/tools/bookmarklets/', '/tools/outbox', '/tools/outbox/',
             '/tools/codebase', '/tools/codebase/', '/tools/feature-flags', '/tools/feature-flags/', '/tools/operations', '/tools/operations/', '/tools/deploy', '/tools/deploy/', '/tools/import', '/tools/import/',
             '/tools/fastmod', '/tools/fastmod/',
             '/tools/visitor-statistics', '/tools/visitor-statistics/',
