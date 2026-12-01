@@ -482,6 +482,24 @@ final class CanonicalRecordParsersTest
         );
     }
 
+    public function testGuestAuthorRetractionRequiresOperatorClass(): void
+    {
+        $parser = new PostRetractionRecordParser();
+        $operator = 'openpgp:' . str_repeat('ab', 20);
+        $guest = str_replace('Author-Identity-ID: openpgp:0168ff20eb09c3ea6193bd3c92a73aa7d20a0954', 'Author-Identity-ID: guest', $this->postRetractionContents());
+        $byOperator = str_replace("Author-Identity-ID: guest\n", "Author-Identity-ID: guest\nActor-Identity-ID: {$operator}\nRetraction-Class: operator\n", $guest);
+
+        $record = $parser->parse($byOperator);
+        assertSame('guest', $record->authorIdentityId);
+        assertSame($operator, $record->signerIdentityId());
+        assertSame('operator', $record->classification);
+        assertThrows(static fn () => $parser->parse($guest), 'Only an operator retraction may name a guest author.');
+        assertThrows(
+            static fn () => $parser->parse(str_replace('Author-Identity-ID: guest', 'Author-Identity-ID: anonymous', $byOperator)),
+            'Author-Identity-ID must use the retained lowercase OpenPGP identity form.'
+        );
+    }
+
     public function testRepositoryRejectsUnacceptedRetractionAndPathMismatch(): void
     {
         $tempRoot = $this->createTempFixtureRoot();

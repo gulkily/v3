@@ -1102,7 +1102,7 @@ class LocalWriteService
             if (RemovalTarget::family($postId) === 'post') {
                 $post = $this->requireRetractablePost($postId, $authorIdentityId);
                 $threadId = $post->threadId ?? $post->postId;
-                $targetAuthor = $post->authorIdentityId;
+                $targetAuthor = $post->authorIdentityId ?? \ForumRewrite\Canonical\PostRetractionRecord::GUEST_AUTHOR;
             } else {
                 $reaction = $this->requireRetractableReaction($postId, $authorIdentityId);
                 $threadId = $reaction['thread_id'];
@@ -1217,7 +1217,7 @@ class LocalWriteService
                 $threadId = $reaction['thread_id'];
             } else {
                 $post = $this->requireRetractablePost($postId, $authorIdentityId);
-                $targetAuthor = $post->authorIdentityId;
+                $targetAuthor = $post->authorIdentityId ?? \ForumRewrite\Canonical\PostRetractionRecord::GUEST_AUTHOR;
                 $threadId = $post->threadId ?? $post->postId;
             }
             if ($record->authorIdentityId !== $targetAuthor) {
@@ -1579,13 +1579,14 @@ class LocalWriteService
         if ($post === null) {
             throw new RuntimeException('Post to retract was not found.');
         }
-        if ($post->authorIdentityId === null) {
-            throw new RuntimeException('Only posts with a signing author can be retracted.');
-        }
         if ($post->authorIdentityId !== $authorIdentityId) {
             $allowed = $this->isApprovedIdentity($authorIdentityId)
                 && \ForumRewrite\Security\RetractionAuthority::currentOperator($this->repositoryRoot, $authorIdentityId);
-            if (!$allowed) throw new RuntimeException('Only the post author can retract this post. An approved operator may also retract it.');
+            if (!$allowed) {
+                throw new RuntimeException($post->authorIdentityId === null
+                    ? 'Only an approved operator can retract a guest post.'
+                    : 'Only the post author can retract this post. An approved operator may also retract it.');
+            }
         }
         // An operator (never its author) may retract a key bootstrap record; see RetractedPosts::retractable().
         if (!RetractedPosts::retractable($post, $post->authorIdentityId !== $authorIdentityId)) {

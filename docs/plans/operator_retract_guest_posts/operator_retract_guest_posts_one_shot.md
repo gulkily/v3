@@ -8,7 +8,7 @@ Effort study: `railspike-effort` / `v3/operator_retract_guest_posts`; host ledge
 
 **Cycle estimate: 0.20**
 
-Status: planned; next permitted action: implement on `feat/operator-retract-guest-posts`.
+Status: implemented, PR open; next permitted action: maintainer merge, deploy, and retracting the guest root of thread-20261119204718-feb832b1 on zenmemes.com.
 
 ## Original request
 
@@ -46,10 +46,35 @@ Application change.
 
 Verification on production (Ilya's thread) is the maintainer's after merge and deploy.
 
-Starting revision and branch: `bd03178a3`, `feat/operator-retract-guest-posts`. Planning commit: pending.
+Starting revision and branch: `bd03178a3`, `feat/operator-retract-guest-posts`. Planning commit: `8c345652b`.
 
 ## Study history
 
 - 2026-12-01 UTC, intake and entry: **0.20**. Claude, single exposed rater. R1 not reverified this session.
+- 2026-12-01 UTC, closeout: retrospective **0.20**. Same rater.
+
+## Execution history
+
+- 2026-12-01: Found one more consumer the plan did not list: `ContentImportPlanner` adds an `identity:<author>` dependency for every retraction, which would leave a `guest` request unresolved on import. It now skips the dependency for a guest author (correction within scope).
+- 2026-12-01: The receipt's `post.author_identity_id` decodes to null for a guest target. Checked its readers: the retry checks in `LocalWriteService` compare it to an OpenPGP id (never equal), and `LabelOwnership` compares it to a label's author (a guest post's labels have none). No change needed.
+
+## Outcome
+
+An approved current operator sees Retract post in the "…" menu of a guest post and can retract it the usual way: the request names `Author-Identity-ID: guest` with the operator as actor, the guest post's file is removed, its replies stay under the "retracted by an operator" notice, and the retraction holds after a full rebuild and after importing the original records again. Anyone else is refused with "Only an approved operator can retract a guest post." Signed-post rules are unchanged.
+
+Changed: `PostRetractionRecord` (constant), `PostRetractionRecordParser`, `RetractionReceipt`, `RemovalReceipt`, `RetractedPosts::applies`, `LocalWriteService` (`requireRetractablePost`, prepare and finalize target author), `ContentImportPlanner`, `retract_post_control.php`; specs `post_retraction_record_v1.md`, `removal_acceptance_record_v1.md`; reference `author_post_retraction.md`; concept `post_retraction.md` (changed: guest targets line).
+
+## Verification
+
+- Passed: `./v3 test --smoke CanonicalRecordParsersTest RetractionReceiptTest AcceptedRetractionTest ReadModelPostRetractionsTest WriteApiSmokeTest::testOperatorRetractsGuestPostAndOthersCannot WriteApiSmokeTest::testOperatorRetractionSignsAsActorAndRechecksPrivilegeAtFinalize WriteApiSmokeTest::testAuthorRetractionSuppressesThreadAndRejectsNonAuthorAndBadSignature`, 518 run, 518 passed (smoke set included).
+- New `WriteApiSmokeTest::testOperatorRetractsGuestPostAndOthersCannot`: member refused with the guest message and sees no Retract post; operator sees it; signed operator request names `guest`; receipt actor is the operator and author null; thread prose gone and reply kept live and after full rebuild; retry reports already retracted; import of the original records keeps it suppressed.
+- New `CanonicalRecordParsersTest::testGuestAuthorRetractionRequiresOperatorClass`: `guest` parses only with the operator class.
+- Not verified: production (the reported thread), theme screenshots (the menu item is the existing one, shown under a widened condition). Not run: the full suite.
+
+## Final review
+
+Diff: the files listed under Outcome, the two new tests, this record, the index, the ledger and the debug log. No client, UI copy, nav or schema change. Feedback: none matching.
+
+Commit/merge/publication status: completion commit pending at time of writing; PR to be opened from `feat/operator-retract-guest-posts`.
 
 *Claude Opus 5.5, 2026-12-01 UTC*

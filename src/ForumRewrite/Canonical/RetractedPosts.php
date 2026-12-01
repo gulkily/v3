@@ -15,10 +15,12 @@ final class RetractedPosts
 
     public static function applies(PostRecord $post, ?PostRetractionRecord $retraction): bool
     {
-        if ($retraction === null || $post->authorIdentityId === null) {
+        if ($retraction === null) {
             return false;
         }
-        if ($retraction->postId !== $post->postId || $retraction->authorIdentityId !== $post->authorIdentityId) {
+        // A guest post has no author to sign; only an operator retraction naming the guest author applies.
+        $targetAuthor = $post->authorIdentityId ?? PostRetractionRecord::GUEST_AUTHOR;
+        if ($retraction->postId !== $post->postId || $retraction->authorIdentityId !== $targetAuthor) {
             return false;
         }
 
