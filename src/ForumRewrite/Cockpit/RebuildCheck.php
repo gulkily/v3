@@ -26,7 +26,7 @@ final class RebuildCheck implements StatusCheck
         $base = new StatusResult($this->module(), $this->area(), StatusResult::NONE, $status, '', $this->source());
 
         if ($rebuildTask === 'failed') {
-            return $base->withLevel(StatusResult::WARNING, 'rebuild failed', 'The last read-model rebuild task failed. Rebuilt at ' . $readModel['rebuilt_at'] . '.');
+            return $base->withLevel(StatusResult::WARNING, 'rebuild failed', 'Last good rebuild ' . $readModel['rebuilt_at'] . '.');
         }
         if ($status === 'ready') {
             return $base->withLevel(StatusResult::NONE, 'ready', 'Rebuilt at ' . $readModel['rebuilt_at'] . '.');
@@ -35,6 +35,6 @@ final class RebuildCheck implements StatusCheck
         $why = $readModel['stale_marker'] === 'present' ? 'stale: ' . $readModel['stale_reason'] : $status;
         $task = $rebuildTask === 'absent' ? 'no rebuild queued' : 'rebuild ' . $rebuildTask;
 
-        return $base->withLevel(StatusResult::CAUTION, $why, 'The read model is ' . $status . '; ' . $task . '.');
+        return $base->withLevel(StatusResult::CAUTION, $why, ucfirst($task) . '.');
     }
 }

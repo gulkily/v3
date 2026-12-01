@@ -29,15 +29,15 @@ final class DeployCheck implements StatusCheck
         $base = new StatusResult($this->module(), $this->area(), StatusResult::NONE, '', '', $this->source());
 
         if (!$state['is_checkout']) {
-            return $base->withLevel(StatusResult::NO_SOURCE, 'no source yet', 'The application directory is not a Git checkout.');
+            return $base->withLevel(StatusResult::NO_SOURCE, 'no source yet', 'Not a Git checkout.');
         }
         if ($state['behind'] === null) {
-            return $base->withLevel(StatusResult::NONE, 'not checked', 'No fetch of origin/main yet. Tools → Deploy checks for updates.');
+            return $base->withLevel(StatusResult::NONE, 'not checked', 'Check from Tools → Deploy.');
         }
         $checked = $state['last_checked_at'] !== null ? 'Last checked ' . $state['last_checked_at'] . '.' : '';
         $behind = (int) $state['behind'];
         if ($behind > 0) {
-            return $base->withLevel(StatusResult::TODO, $behind . ($behind === 1 ? ' commit ready' : ' commits ready'), trim('Newest: ' . (string) ($state['incoming_commits'][0]['subject'] ?? 'unknown') . '. ' . $checked));
+            return $base->withLevel(StatusResult::TODO, $behind . ($behind === 1 ? ' commit ready' : ' commits ready'), 'Newest: ' . (string) ($state['incoming_commits'][0]['subject'] ?? 'unknown') . '.');
         }
 
         return $base->withLevel(StatusResult::NONE, 'current', $checked);

@@ -31,7 +31,7 @@ final class OperatorCockpitTest
         $stale = $this->rebuild(['status' => 'stale', 'stale_marker' => 'present', 'stale_reason' => 'retraction'], 'queued');
         assertSame(StatusResult::CAUTION, $stale->level);
         assertSame('stale: retraction', $stale->value);
-        assertStringContains('rebuild queued', $stale->reason);
+        assertSame('Rebuild queued.', $stale->reason);
 
         assertSame(StatusResult::WARNING, $this->rebuild(['status' => 'stale'], 'failed')->level);
     }
@@ -152,15 +152,21 @@ final class OperatorCockpitTest
         $store = new TestRunHistoryStore($path, 5);
         $store->ensureSchema();
         $store->recordResults(['ATest::testOne' => true, 'BTest::testTwo' => true], '2026-12-01T00:00:00+00:00');
-        $passing = (new TestsCheck($path))->run();
+        $passing = (new TestsCheck($path, strtotime('2026-12-01T02:00:00+00:00')))->run();
         assertSame(StatusResult::NONE, $passing->level);
         assertSame('2 passing', $passing->value);
 
-        $store->recordResults(['BTest::testTwo' => false], '2026-12-01T01:00:00+00:00');
-        $failing = (new TestsCheck($path))->run();
+        $store->recordResults(['ATest::testOne' => false, 'BTest::testTwo' => false], '2026-12-01T01:00:00+00:00');
+        $now = strtotime('2026-12-02T01:00:00+00:00');
+        $failing = (new TestsCheck($path, $now))->run();
         assertSame(StatusResult::WARNING, $failing->level);
-        assertSame('1 failing', $failing->value);
-        assertStringContains('BTest::testTwo', $failing->reason);
+        assertSame('2 failing', $failing->value);
+        assertTrue(preg_match('/^[AB]Test::test(One|Two) and 1 more\.$/', $failing->reason) === 1, $failing->reason);
+
+        // Three days later the history is stale: unlit, with its count and age.
+        $stale = (new TestsCheck($path, $now + 2 * 86400))->run();
+        assertSame(StatusResult::NONE, $stale->level);
+        assertSame('2 failing, 3 days ago', $stale->value);
     }
 
     public function testCommunityRulesLightOnlyWhenSomethingWaits(): void

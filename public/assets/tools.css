@@ -706,7 +706,6 @@
 .annunciator-module[data-level="todo"] {
   background: var(--panel);
   color: var(--ink);
-  border-color: var(--active-line);
 }
 
 .annunciator-module-head {
@@ -762,6 +761,14 @@
 
 .annunciator-value {
   font-weight: 600;
+}
+
+.annunciator-reason {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
 }
 
 .annunciator-watches {

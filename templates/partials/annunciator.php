@@ -29,7 +29,7 @@ use ForumRewrite\Cockpit\StatusResult;
           </div>
           <p class="annunciator-value"><?= $e($result->value) ?></p>
 <?php if ($result->isLit() && $result->reason !== ''): ?>
-          <p class="annunciator-reason"><?= $e($result->reason) ?></p>
+          <p class="annunciator-reason" title="<?= $e($result->reason) ?>"><?= $e($result->reason) ?></p>
 <?php endif; ?>
           <p class="annunciator-watches"><?= $e($info['watches']) ?></p>
 <?php if ($result->level === StatusResult::FAILED): ?>
