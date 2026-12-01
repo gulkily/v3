@@ -15,7 +15,7 @@ final class RebuildCheck implements StatusCheck
 
     public function area(): string { return 'site'; }
 
-    public function source(): string { return 'curl -s /api/read_model_status   # status, stale_marker, rebuild_task_status'; }
+    public function source(): string { return '/api/read_model_status'; }
 
     public function run(): StatusResult
     {

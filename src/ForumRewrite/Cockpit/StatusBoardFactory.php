@@ -17,7 +17,7 @@ final class StatusBoardFactory
             new RebuildCheck($snapshot),
             new NoSourceCheck('tests', 'site'),
             new WorkerCheck($snapshot),
-            new NoSourceCheck('backup', 'site', 'Backups are built when someone downloads one; nothing records the last backup.'),
+            new NoSourceCheck('backup', 'site', 'Built on download; nothing records the last one.'),
             new NoSourceCheck('keys', 'community'),
             new NoSourceCheck('reports', 'community'),
             new NoSourceCheck('staged', 'community'),

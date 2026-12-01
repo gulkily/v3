@@ -33,3 +33,26 @@ Full test suite: not run (maintainer runs it). Each stage lists the smoke set pl
 **Retrospective stage work: 0.15**
 
 *— Claude · 2026-12-01 UTC · Model: Claude Opus 5.5*
+
+## Stage 2 - Annunciator on /tools/
+
+**Original estimate: 0.15**
+
+- Changes:
+  - New partial `templates/partials/annunciator.php`, included from `templates/pages/tools.php` above the launcher only while the flag is on. Two labelled rows, Site and Community, in fixed order. Each module shows an inline stroke icon, name, value, what it watches, a pill for warning, caution or to do, the reason when lit, and its source as code. A failed check opens a native `<details>` with the error.
+  - `ToolsPageController` takes an optional closure for the results; `Application` passes the board only while the flag is on.
+  - `src/ForumRewrite/Cockpit/StatusModules.php` holds each module's label, description and icon.
+  - Styles in `public/assets/tools.css`. Pills use each theme's `--status-error`, `--status-warning` and `--active-bg`/`--active-ink`, so contrast follows the theme instead of fixed colours as Step 3 said.
+  - Shortened the Rebuild and Worker sources and the Backup reason after the first screenshot showed them wrapping badly.
+- Verification:
+  - `./v3 test --smoke OperatorCockpitTest ToolsRegistryTest`: 506 run, 506 passed. New test checks the flag gate, order before the launcher, all ten modules in order, both row labels and no absolute path.
+  - Screenshots of `/tools/` with a seeded zenmemes fixture in Gloss and Gloss Dark at 1280×900 and 390×844: no horizontal overflow, no page errors. Rows read clearly; the launcher now needs scrolling on desktop, as Step 3 expected.
+  - Without JavaScript: the partial is plain server HTML with `<details>`; no script is involved.
+  - Pending: lit pills are not visible in the fixture yet (no module is lit). Checked in Stage 4 when real counts can light modules.
+- Notes:
+  - `docs/concepts/tools_launcher.md` still states the old 720 px fit; updated in Stage 7 with the concept entries.
+- Estimate details: original scope as in Step 3; no revision.
+
+**Retrospective stage work: 0.15**
+
+*— Claude · 2026-12-01 UTC · Model: Claude Opus 5.5*

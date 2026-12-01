@@ -2165,6 +2165,7 @@ final class Application
             $this->featureFlags(),
             $this->resolveViewerProfileFromIdentityHint(...),
             $this->invalidateFeatureFlagsCache(...),
+            fn (): ?array => $this->featureFlags()->isEnabled(FeatureFlagRegistry::OPERATOR_COCKPIT_ENABLED) ? $this->operatorStatusBoard()->run() : null,
         );
     }
 

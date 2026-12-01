@@ -15,7 +15,7 @@ final class WorkerCheck implements StatusCheck
 
     public function area(): string { return 'site'; }
 
-    public function source(): string { return 'SELECT status, COUNT(*) FROM internal_tasks GROUP BY status;   # state/private/internal_tasks.sqlite3'; }
+    public function source(): string { return 'SELECT status, COUNT(*) FROM internal_tasks GROUP BY status;'; }
 
     public function run(): StatusResult
     {

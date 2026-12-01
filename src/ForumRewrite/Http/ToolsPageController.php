@@ -36,12 +36,14 @@ final class ToolsPageController
     /**
      * @param \Closure(): (array<string, mixed>|null) $resolveViewerProfileFromIdentityHint
      * @param \Closure(): void $invalidateFeatureFlagsCache
+     * @param (\Closure(): ?list<\ForumRewrite\Cockpit\StatusResult>)|null $statusResults the annunciator, or null while the cockpit flag is off
      */
     public function __construct(
         private readonly RouteServices $routeServices,
         private readonly FeatureFlagEvaluator $featureFlags,
         private readonly \Closure $resolveViewerProfileFromIdentityHint,
         private readonly \Closure $invalidateFeatureFlagsCache,
+        private readonly ?\Closure $statusResults = null,
     ) {
     }
 
@@ -177,6 +179,7 @@ final class ToolsPageController
             [
                 'toolPages' => ToolsPageSupport::registry(),
                 'toolGroups' => ToolsPageSupport::groups(),
+                'statusResults' => $this->statusResults === null ? null : ($this->statusResults)(),
             ],
             'Tools',
             'tools',

@@ -90,6 +90,27 @@ final class OperatorCockpitTest
         assertStringNotContains(dirname(__DIR__), $text);
     }
 
+    public function testToolsShowsTheAnnunciatorAboveTheLauncherOnlyWithTheFlag(): void
+    {
+        $application = $this->freshInstall();
+        putenv('FORUM_OPERATOR_COCKPIT_ENABLED');
+        assertStringNotContains('class="card annunciator"', $this->render($application, '/tools/'));
+        putenv('FORUM_OPERATOR_COCKPIT_ENABLED=1');
+        try {
+            $html = $this->render($application, '/tools/');
+        } finally {
+            putenv('FORUM_OPERATOR_COCKPIT_ENABLED');
+        }
+
+        assertTrue(strpos($html, 'class="card annunciator"') < strpos($html, 'tool-launcher tools-launcher-page'), 'annunciator comes first');
+        preg_match_all('/data-module="([a-z]+)"/', $html, $modules);
+        assertSame(['deploy', 'rebuild', 'tests', 'worker', 'backup', 'keys', 'reports', 'staged', 'fastmod', 'traffic'], $modules[1]);
+        assertStringContains('>Site</h3>', $html);
+        assertStringContains('>Community</h3>', $html);
+        assertStringContains('no source yet', $html);
+        assertStringNotContains(dirname(__DIR__), $html);
+    }
+
     /** @param array<string, string> $readModel */
     private function rebuild(array $readModel, string $taskStatus): StatusResult
     {
