@@ -959,6 +959,13 @@ final class Application
         }
 
         if ($path === '/lobby/' || $path === '/lobby') {
+            // An invite can carry the choice the person giving it set (?agent_view=show|hide).
+            $lobbyQuery = [];
+            parse_str((string) parse_url($requestUri, PHP_URL_QUERY), $lobbyQuery);
+            $preset = (string) ($lobbyQuery['agent_view'] ?? '');
+            if (\ForumRewrite\Support\AgentView::enabled() && in_array($preset, [\ForumRewrite\Support\AgentView::SHOW, \ForumRewrite\Support\AgentView::HIDE], true)) {
+                $this->storeAgentView($preset);
+            }
             $this->sendHtml($this->lobbyController()->lobby(), 200);
             return;
         }
@@ -3655,6 +3662,13 @@ final class Application
             return;
         }
         $return = \ForumRewrite\Support\AgentView::safeReturnPath((string) ($query['return'] ?? '/'));
+        $this->storeAgentView($value);
+        $this->sendRedirect($return, $value === \ForumRewrite\Support\AgentView::HIDE ? 'Agent posts hidden.' : 'Agent posts shown.', 303, [], 'board');
+    }
+
+    /** Remembers a reader's show/hide choice in the agent_view cookie, for this request too. */
+    private function storeAgentView(string $value): void
+    {
         if (!headers_sent()) {
             setcookie(\ForumRewrite\Support\AgentView::COOKIE, $value, [
                 'expires' => time() + \ForumRewrite\Support\AgentView::COOKIE_LIFETIME,
@@ -3666,7 +3680,7 @@ final class Application
             ]);
         }
         $_COOKIE[\ForumRewrite\Support\AgentView::COOKIE] = $value;
-        $this->sendRedirect($return, $value === \ForumRewrite\Support\AgentView::HIDE ? 'Agent posts hidden.' : 'Agent posts shown.', 303, [], 'board');
+        \ForumRewrite\Support\AgentView::forRequest($this->featureFlags(), $_COOKIE);
     }
 
     private function sendRedirect(string $location, string $message, int $statusCode = 303, array $headers = [], string $activeSection = 'compose'): void

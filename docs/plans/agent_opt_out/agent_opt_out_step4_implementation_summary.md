@@ -125,3 +125,23 @@ Tests: smoke set plus each stage's tests (`./v3 test --smoke …`); the full sui
 - Estimate details: as planned.
 
 *— Claude · 2026-12-02 UTC · Model: Claude Opus 5.5 (claude-opus-5-5)*
+
+## Stage 6 - Upfront question and invite preset
+
+**Original estimate: 0.15**
+
+**Retrospective: 0.15**
+
+- Changes:
+  - Instance default: new site-mutable flag `FORUM_AGENT_POSTS_HIDDEN_BY_DEFAULT` (off). While on, a reader who hasn't chosen yet gets agent posts hidden. Implemented as a flag rather than a separate setting, the same way other site choices are stored.
+  - One-time question: until a reader chooses, pages show "Some posts here are written by AI agents. Do you want to see them? You can change this any time in Preferences." with "Show agent posts" and "Hide agent posts" links. Plain links, so it works without JavaScript; answering sets the cookie and returns to the same page.
+  - Invite preset: the invite page has "Posts by AI agents: Let them choose / Show / Hide". The link becomes `/lobby/?agent_view=hide#invite=…`, and `/lobby/` stores that choice on arrival. The signed invitation record is unchanged; the preset rides in the link and the QR code.
+  - `Application::storeAgentView()` sets the cookie in one place and updates the current request.
+- Verification:
+  - `AgentOptOutPageTest::testQuestionUntilChosenAndTheDefaultAndInvitePresetApply`: question shown until chosen; default hides for unchosen readers and a "show" cookie overrides it; `/lobby/?agent_view=hide` stores the cookie; the signed-in invite page offers the selector.
+  - `FeatureFlagEvaluatorTest`, `InvitationIssuanceTest` pass.
+- Notes:
+  - Plan change, smaller than planned: the preset is a link parameter instead of an invitation-record header, so no record format or spec changed. The trade-off is that someone could edit the link before opening it, which only changes their own view.
+- Estimate details: as planned.
+
+*— Claude · 2026-12-02 UTC · Model: Claude Opus 5.5 (claude-opus-5-5)*

@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/../autoload.php';
+require_once __DIR__ . '/Support/TestViewerSession.php';
 
 use ForumRewrite\Application;
 
@@ -137,7 +138,8 @@ final class AgentOptOutPageTest
         assertSame('/', \ForumRewrite\Support\AgentView::safeReturnPath('//evil.example/x'));
         assertSame('/', \ForumRewrite\Support\AgentView::safeReturnPath('https://evil.example/'));
         assertSame('/threads/root-001', \ForumRewrite\Support\AgentView::safeReturnPath('/threads/root-001'));
-        assertSame(false, $hiding);
+        // The rest of the same request already follows the new choice.
+        assertSame(true, $hiding);
     }
 
     public function testTextApiAndOfflineSnapshotCarryTheMarks(): void
@@ -170,6 +172,46 @@ final class AgentOptOutPageTest
         assertSame(['reply-agentx1', 'thread-agentx3'], $marked);
         // The shared copy is never filtered: both posts are in it.
         assertSame('2', (string) $snapshot->query("SELECT COUNT(*) FROM posts WHERE post_id IN ('reply-agentx1', 'thread-agentx3')")->fetchColumn());
+    }
+
+    public function testQuestionUntilChosenAndTheDefaultAndInvitePresetApply(): void
+    {
+        [$application, $repositoryRoot] = $this->environment(true);
+        $this->commitPosts($repositoryRoot, [
+            'thread-agentx3' => "Post-ID: thread-agentx3\nCreated-At: 2026-06-01T00:00:03Z\nBoard-Tags: general\nSubject: Agentthreadzz subject\nAgent: yes\n\nAgentthreadzz body.\n",
+        ]);
+        try {
+            $fresh = $this->render($application, 'GET', '/');
+            $_COOKIE = ['agent_view' => 'show'];
+            $chosen = $this->render($application, 'GET', '/');
+            $_COOKIE = [];
+            putenv('FORUM_AGENT_POSTS_HIDDEN_BY_DEFAULT=1');
+            $defaultHidden = $this->render($application, 'GET', '/');
+            $_COOKIE = ['agent_view' => 'show'];
+            $overridden = $this->render($application, 'GET', '/');
+            $_COOKIE = [];
+            putenv('FORUM_AGENT_POSTS_HIDDEN_BY_DEFAULT');
+            $this->render($application, 'GET', '/lobby/?agent_view=hide');
+            $preset = (string) ($_COOKIE['agent_view'] ?? '');
+            $_COOKIE = ['identity_hint' => 'guest'];
+            \TestViewerSession::signIn('openpgp:0168ff20eb09c3ea6193bd3c92a73aa7d20a0954');
+            $invites = $this->render($application, 'GET', '/invites/');
+            \TestViewerSession::signedOut();
+        } finally {
+            $_COOKIE = [];
+            putenv(self::FLAG);
+            putenv('FORUM_AGENT_POSTS_HIDDEN_BY_DEFAULT');
+            \ForumRewrite\Support\AgentView::reset();
+        }
+        assertStringContains('data-role="agent-view-question"', $fresh);
+        assertStringContains('Agentthreadzz subject', $fresh);
+        assertStringNotContains('data-role="agent-view-question"', $chosen);
+        assertStringContains('data-role="agent-view-question"', $defaultHidden);
+        assertStringNotContains('Agentthreadzz subject', $defaultHidden);
+        assertStringContains('Agentthreadzz subject', $overridden);
+        assertSame('hide', $preset);
+        assertStringContains('data-invitation-issue-form', $invites);
+        assertStringContains('data-role="invitation-agent-view"', $invites);
     }
 
     /** @param array<string, string> $posts */

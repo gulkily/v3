@@ -31,7 +31,9 @@ final class AgentView
         self::$enabled = $flags->isEnabled(FeatureFlagRegistry::AGENT_OPT_OUT_ENABLED);
         $value = (string) ($cookies[self::COOKIE] ?? '');
         self::$chosen = self::$enabled && in_array($value, [self::SHOW, self::HIDE], true);
-        self::$hiding = self::$enabled && $value === self::HIDE;
+        self::$hiding = self::$enabled && (self::$chosen
+            ? $value === self::HIDE
+            : $flags->isEnabled(FeatureFlagRegistry::AGENT_POSTS_HIDDEN_BY_DEFAULT));
     }
 
     public static function reset(): void
