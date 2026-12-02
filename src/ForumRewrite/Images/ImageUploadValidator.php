@@ -37,7 +37,6 @@ final class ImageUploadValidator
         try {
             $decoded = imagecreatefromstring($bytes);
             if ($decoded === false) { throw new RuntimeException('Image cannot be decoded.'); }
-            imagedestroy($decoded);
         } finally {
             restore_error_handler();
         }

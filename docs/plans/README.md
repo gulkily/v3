@@ -9,6 +9,15 @@ workflow meaning. Missing steps are not reconstructed. Standalone assessments,
 checklists, and proposals remain at the top level or in the collections below.
 
 ## Awaiting review before merge
+- [Retire the test-file registration check](retire_test_file_registration/retire_test_file_registration_one_shot.md) — one-shot: removes TestFileRegistrationTest, which enforced listing test files that the runner now discovers automatically.
+- [Retraction cron test gives the instance a repository](retraction_sweep_test_git/retraction_sweep_test_git_one_shot.md) — one-shot: the retraction cron test initialises a Git repository, which the task worker now requires before discovery.
+- [Busy page tests expect the backoff reload](busy_page_test_backoff/busy_page_test_backoff_one_shot.md) — one-shot: busy page tests expect the 30 s no-script reload and backoff script instead of the old 10 s refresh.
+- [Retraction script check delivers clicks like a browser](retraction_script_test_harness/retraction_script_test_harness_one_shot.md) — one-shot: the retraction script harness delivers clicks to every listener and stubs `document.querySelectorAll`.
+- [Legacy timestamp import accepts Git's Z suffix](legacy_timestamp_utc_z/legacy_timestamp_utc_z_one_shot.md) — one-shot: legacy timestamp import accepts the `Z` suffix Git 2.53 prints for UTC author dates.
+- [Image validator stops calling imagedestroy](image_validator_php85/image_validator_php85_one_shot.md) — one-shot: the image validator no longer calls `imagedestroy()`, whose PHP 8.5 deprecation notice rejected every valid upload.
+- [Guestbook test runs on the ZenMemes profile](guestbook_test_site_profile/guestbook_test_site_profile_one_shot.md) — one-shot: the guestbook test class pins the ZenMemes profile, whose About page links to the guestbook.
+- [Calendar time zone tests run on the ZenMemes profile](calendar_test_zenmemes_zone/calendar_test_zenmemes_zone_one_shot.md) — one-shot: the two calendar time zone tests set the ZenMemes profile they depend on.
+- [Calendar tests pass the month in the request](calendar_test_month_query/calendar_test_month_query_one_shot.md) — one-shot: calendar tests send `?month=` in the request URI, so they no longer pass only in November 2026.
 - [Fresh install checklist](fresh_install_checklist.md) — epic for a good out-of-the-box install: first page, first root user, first post, then per-site folders. [Record](fresh_install_epic/fresh_install_epic_one_shot.md).
 - [Open Door checklist](open_door_checklist.md) — epic for doors (embassy-like help points): eight cycles, decisions so far, open questions. [Record](open_door_epic/open_door_epic_one_shot.md).
 - [Local tour link](local_tour_link/local_tour_link_one_shot.md) — no tour page on a local server for a site without a tour.

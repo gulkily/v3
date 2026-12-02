@@ -1183,7 +1183,7 @@ CODE;
             assertSame(ImageContentTest::png(), file_get_contents((new \ForumRewrite\Images\ImageStore($root))->resolve($ref)));
             // New oversized uploads fail even when correctly signed; exact legacy repair remains valid.
             $large = imagecreatetruecolor(2049, 1);
-            imagepng($large, $source); imagedestroy($large);
+            imagepng($large, $source);
             $largeRef = \ForumRewrite\Images\ImageStore::inspect($source, 'Legacy wide image');
             $largeInput = array_replace($input, ['body' => \ForumRewrite\Images\ImageReference::line($largeRef)]);
             $largePrepared = $writer->prepareThread($largeInput);

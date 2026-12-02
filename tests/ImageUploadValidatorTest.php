@@ -27,11 +27,11 @@ final class ImageUploadValidatorTest
             file_put_contents($path, substr_replace($png, 'x', 45, 1));
             $this->reject($path);
             $large = imagecreatetruecolor(2049, 1);
-            imagepng($large, $path); imagedestroy($large);
+            imagepng($large, $path);
             $this->reject($path);
             file_put_contents($path, str_repeat('x', 5 * 1024 * 1024 + 1));
             $this->reject($path);
-        } finally { imagedestroy($image); unlink($path); }
+        } finally { unlink($path); }
     }
 
     public function testMissingDecoderFailsClosed(): void
