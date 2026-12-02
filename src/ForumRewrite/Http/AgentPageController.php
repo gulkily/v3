@@ -21,16 +21,21 @@ final class AgentPageController
     ) {
     }
 
-    public function renderStart(): string
+    public function renderStart(bool $membersOnly = false): string
     {
+        $profile = SiteProfileRegistry::active();
+        $origin = TemplateRenderer::requestOrigin();
+
         return ($this->renderPageTemplate)(
             'agent_start.php',
             [
-                'agentPrompts' => ProfilePresentationContent::agentPrompts(SiteProfileRegistry::active(), TemplateRenderer::requestOrigin()),
+                'connectPrompts' => ProfilePresentationContent::connectPrompts($profile, $origin, $membersOnly),
+                'agentPrompts' => ProfilePresentationContent::agentPrompts($profile, $origin),
             ],
-            'Use this site with your agent',
+            'Connect your agent',
             'agent',
-            [],
+            // A members-only site's member prompt makes an invite with the browser's key.
+            $membersOnly ? ['/assets/openpgp_loader.js', '/assets/browser_signing.js', '/assets/private_site_auth.js', '/assets/private_message_history_crypto.js', '/assets/invite_issuance.js', '/assets/connect_agent.js'] : [],
         );
     }
 
