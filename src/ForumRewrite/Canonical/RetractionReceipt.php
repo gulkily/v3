@@ -34,7 +34,7 @@ final class RetractionReceipt
             'Operation'=>'delete', 'Authority'=>'signed-retraction', 'Accepted-At'=>$record['accepted_at'],
             'Actor'=>$record['actor'], 'Source-SHA256'=>$record['source_hash'] ?? '', 'Thread-ID'=>$post['thread_id'],
             'Parent-ID'=>$post['parent_id'] ?? '', RemovalTarget::CREATED_AT=>$post['created_at'],
-            'Author-Identity-ID'=>$post['author_identity_id'], 'Thread-Type'=>$post['thread_type'] ?? '',
+            'Author-Identity-ID'=>$post['author_identity_id'] ?? '', 'Thread-Type'=>$post['thread_type'] ?? '',
             'Retraction-Class'=>$record['classification'], 'Retraction-Attribution'=>$record['attribution'],
             'Request-SHA256'=>hash('sha256', $record['signed_request']), 'Signature-SHA256'=>hash('sha256', $record['signature'])]);
         self::decode($bytes, $record['post_id'], $record['signed_request'], $record['signature']);
@@ -51,13 +51,19 @@ final class RetractionReceipt
             || !hash_equals($h['Signature-SHA256'], hash('sha256', $signature))) throw new RuntimeException('Retraction evidence hash mismatch.');
         $signed = (new PostRetractionRecordParser())->parse($request);
         if ($signed->postId !== $id || $signed->createdAt !== $h['Accepted-At']
-            || $signed->authorIdentityId !== $h['Author-Identity-ID'] || $signed->signerIdentityId() !== $h['Actor']
+            || self::receiptAuthor($signed) !== $h['Author-Identity-ID'] || $signed->signerIdentityId() !== $h['Actor']
             || $signed->classification !== $h['Retraction-Class']) throw new RuntimeException('Retraction request mismatch.');
         return ['version' => 1, 'source_hash' => $h['Source-SHA256'] ?: null, 'post_id' => $id, 'accepted_at' => $h['Accepted-At'],
             'actor' => $h['Actor'], 'classification' => $h['Retraction-Class'], 'attribution' => $h['Retraction-Attribution'],
             'signed_request' => $request, 'signature' => $signature,
             'post' => ['post_id' => $id, 'thread_id' => $h['Thread-ID'], 'parent_id' => $h['Parent-ID'] ?: null,
-                'created_at' => $target['created_at'], 'author_identity_id' => $h['Author-Identity-ID'], 'thread_type' => $h['Thread-Type'] ?: null]];
+                'created_at' => $target['created_at'], 'author_identity_id' => $h['Author-Identity-ID'] ?: null, 'thread_type' => $h['Thread-Type'] ?: null]];
+    }
+
+    /** A guest target's receipt leaves the author empty, as for other anonymous authors. */
+    private static function receiptAuthor(PostRetractionRecord $signed): string
+    {
+        return $signed->authorIdentityId === PostRetractionRecord::GUEST_AUTHOR ? '' : $signed->authorIdentityId;
     }
 
     private static function id(string $id): void

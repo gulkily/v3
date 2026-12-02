@@ -7,8 +7,7 @@ $retractTags = json_decode((string) ($post['board_tags_json'] ?? '[]'), true);
 $retractIsAuthority = is_array($retractTags) && array_intersect($retractTags, ['identity', 'approval', 'invitation']) !== [];
 $canRetractPost = ($post['retracted_at'] ?? null) === null
     && $retractViewerIdentityId !== ''
-    && $retractAuthorIdentityId !== ''
-    && ($retractViewerIdentityId === $retractAuthorIdentityId || ($viewerCanRetractOthers ?? false))
+    && (($retractAuthorIdentityId !== '' && $retractViewerIdentityId === $retractAuthorIdentityId) || ($viewerCanRetractOthers ?? false))
     && !$retractIsAuthority;
 ?>
 <?php if ($canRetractPost): ?>

@@ -69,7 +69,9 @@ final class RemovalReceipt
         if (!in_array($h['Thread-Type'], ['', 'task'], true)) throw new RuntimeException('Invalid receipt thread type.');
         if ($h['Source-SHA256'] !== '') self::hash($h['Source-SHA256']);
         if ($h['Authority'] === 'signed-retraction') {
-            if ($h['Operation'] !== 'delete' || !self::identity($h['Actor']) || !self::identity($h['Author-Identity-ID'])
+            // An empty author is a guest target, which only an operator retraction can name.
+            $guestTarget = $h['Author-Identity-ID'] === '' && $h['Retraction-Class'] === 'operator';
+            if ($h['Operation'] !== 'delete' || !self::identity($h['Actor']) || (!$guestTarget && !self::identity($h['Author-Identity-ID']))
                 || !in_array($h['Retraction-Class'], ['author', 'operator'], true)
                 || !in_array($h['Retraction-Attribution'], ['author', 'operator'], true)) throw new RuntimeException('Invalid signed removal profile.');
             self::hash($h['Request-SHA256']); self::hash($h['Signature-SHA256']);

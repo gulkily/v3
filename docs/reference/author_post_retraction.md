@@ -2,7 +2,7 @@
 
 Retraction deletes the current canonical post and its detached signature and commits a signed text request, detached signature and separate text acceptance receipt together. The receipt contains target, actor, time, conversation structure, display attribution, source content hash and hashes binding the signed evidence; it contains no post prose or cleanup progress. Independent replies survive.
 
-Use **… → Retract post** on the post or thread. Authors can retract their own posts; an approved operator can retract eligible posts. Signing, action-time privilege checks and protected identity/approval/invitation restrictions still apply. QDB and Forte display the shared notices.
+Use **… → Retract post** on the post or thread. Authors can retract their own posts; an approved operator can retract eligible posts, guest (unsigned) posts included. Signing, action-time privilege checks and protected identity/approval/invitation restrictions still apply. QDB and Forte display the shared notices.
 
 Acceptance means the repository commit succeeded. Ordinary refresh updates the views, and the existing worker cleans generated artifacts and saved LLM payloads later. Cached pages and saved exchanges may remain readable until successful maintenance; queueing is not completion and five-minute discovery is not a deadline. Retractions do not disable publication or require recurring reconstruction of Git acceptance evidence.
 

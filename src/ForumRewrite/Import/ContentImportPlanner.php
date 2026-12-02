@@ -347,6 +347,7 @@ final class ContentImportPlanner
                 $entry['dependencies'][] = 'post:' . ($record->threadId ?? $record->postId);
                 $author = $record->authorIdentityId;
                 if ($record instanceof \ForumRewrite\Canonical\PostRetractionRecord) {
+                    if ($author === \ForumRewrite\Canonical\PostRetractionRecord::GUEST_AUTHOR) $author = null;
                     $contents = (string) RecordLimits::read($root . '/' . $path);
                     if (\ForumRewrite\Security\ReactionSignature::status($root, $path, $contents,
                         $record->signerIdentityId(), $keyFallbackRoot) !== 'verified') {
