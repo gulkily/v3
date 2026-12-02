@@ -138,15 +138,19 @@ final class PresentationProfileMatrixTest
                 putenv('FORUM_SITE_ID=' . $profileId);
                 foreach (['1', '0'] as $value) {
                     putenv($flag . '=' . $value);
-                    $shown = in_array($profileId, ['plain', 'zenmemes', 'jetlag'], true) && $value === '1';
+                    // One setting decides agent access; QDB has no agent prompts for now.
+                    $shown = $profileId !== 'qdb' && $value === '1';
                     $context = $profileId . ' ' . $flag . '=' . $value;
                     // The home page link sits in the first-visit intro, which only ZenMemes has.
                     assertSame($shown && $profileId === 'zenmemes', str_contains($this->render($application, '/'), '<a href="/agent/start/">Connect your agent</a>'), $context);
-                    // The About link sits in the full About variant; plain's short About leaves agents to the nav and Tools.
-                    assertSame($shown && $profileId === 'zenmemes', str_contains($this->render($application, '/about/'), '<a href="/agent/start/">Connect your agent</a>'), $context);
+                    // The About link sits in the full About variant (ZenMemes, chouse); plain's short About leaves agents to the nav and Tools.
+                    assertSame($shown && in_array($profileId, ['zenmemes', 'chouse'], true), str_contains($this->render($application, '/about/'), '<a href="/agent/start/">Connect your agent</a>'), $context);
                     assertSame($shown, str_contains($this->render($application, '/tools/'), 'href="/agent/"'), $context);
                     assertSame($shown, str_contains($this->render($application, '/agent/start/'), 'data-copy-prompt'), $context);
                     assertSame($shown, preg_match('~<a [^>]*class="nav-link[^"]*" href="/agent/start/"[^>]*>Agents</a>~', $this->render($application, '/recent/')) === 1, $context . ' nav');
+                    // The setup guide and the llms.txt line pointing at it follow the same rule.
+                    assertSame($shown, str_starts_with($this->render($application, '/agent/setup.txt'), "Setup-Version: 1\n"), $context . ' setup.txt');
+                    assertSame($shown, str_contains($this->render($application, '/llms.txt'), 'Working for a person? Start with /agent/setup.txt'), $context . ' llms.txt');
                 }
             }
         } finally {

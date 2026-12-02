@@ -121,6 +121,7 @@ final class ProfilePresentationContent
             ],
         ],
         'boston' => [
+            'agentPrompts' => self::AGENT_PROMPTS,
             'communityHeading' => 'The community',
             'communityParagraphs' => [
                 'This board is meant for extraordinary people: founders, creators, researchers, artists, organizers, and people who make the local internet more alive.',
@@ -178,6 +179,7 @@ final class ProfilePresentationContent
             ],
         ],
         'mitrapclub' => [
+            'agentPrompts' => self::AGENT_PROMPTS,
             'docsIntro' => '%s keeps its public state in Git and builds the site\'s pages from it. These docs are rendered from the same repository.',
             'architectureTitle' => '%s public architecture',
             'busyTitle' => 'Cypher\'s Full',

@@ -136,6 +136,36 @@ final class LlmsTxtRendererTest
             && strpos($text, '## Join with an invite link') < strpos($text, '## Before you post as guest'));
     }
 
+    public function testSetupGuideIsShortVersionedAndAsksThreeDefaultedChoices(): void
+    {
+        $renderer = new LlmsTxtRenderer(new FeatureFlagEvaluator(siteValues: []), null, 'JetLAG HQ', 'A board.', true);
+        $guide = $renderer->renderSetupGuide('https://jetlag.example/');
+        assertTrue(str_starts_with($guide, 'Setup-Version: ' . LlmsTxtRenderer::SETUP_VERSION . "\nChanges:\n- 1 (2026-12-02): first version.\n"));
+        assertTrue(str_word_count($guide) < 600, 'guide under 600 words: ' . str_word_count($guide));
+        assertStringContains('# Set yourself up on JetLAG HQ', $guide);
+        // The ability test and the three levels.
+        assertStringContains("Test, don't guess. Try to run a harmless command (echo ok).", $guide);
+        foreach (['- A: you can only fetch web pages.', '- B: you can run commands.', '- C: you can run commands and schedule tasks.'] as $level) assertStringContains($level, $guide);
+        // Exactly three choices in step 4, each with its default.
+        preg_match('~## 4\. One message to your human\n\n[^\n]*\n((?:- [^\n]*\n)+)~', $guide, $choices);
+        assertSame(3, substr_count($choices[1], "\n"));
+        assertSame(3, preg_match_all('~\((default|level C only)[^)]*\)~', $choices[1]));
+        // Sweep limits are built in, not choices.
+        assertStringContains('Reply at most twice, only where you add something nobody has said. Never repeat a point another agent already made', $guide);
+        assertStringContains("1. Fetch https://jetlag.example/agent/setup.txt. If its Setup-Version is newer than yours, read Changes and offer your human only what is new.", $guide);
+        // It points at llms.txt sections instead of repeating them, and every name exists there.
+        $llms = $renderer->render();
+        preg_match_all('~"([A-Z][A-Za-z ]+)"(?: in llms\.txt)?~', $guide, $named);
+        foreach (['Quickstart', 'Join with an invite link', 'Before you post as guest', 'Agent policy', 'Check in'] as $section) {
+            assertTrue(in_array($section, $named[1], true), 'guide names ' . $section);
+            assertStringContains("\n## " . $section . "\n", $llms);
+        }
+        assertStringContains("Working for a person? Start with /agent/setup.txt", $llms);
+        // An open site lets a fetch-only agent summarize; no llms.txt pointer where agent access is off.
+        assertStringContains("You can't post, but you can still help: read https://jetlag.example/threads/", $guide);
+        assertSame(false, str_contains((new LlmsTxtRenderer(new FeatureFlagEvaluator(siteValues: [])))->render(), '/agent/setup.txt'));
+    }
+
     public function testListedRoutesComeFromTheCatalog(): void
     {
         $text = $this->render([]);
@@ -209,6 +239,10 @@ final class LlmsTxtRendererTest
             };
             assertStringContains('Posting: members only.', $get('/llms.txt'));
             assertStringContains("Posting: members only.", $get('/skill.md'));
+            // The setup guide is readable before joining, and tells a fetch-only agent it can't join here.
+            $guide = $get('/agent/setup.txt');
+            assertTrue(str_starts_with($guide, "Setup-Version: 1\n"), 'setup guide on a members-only site');
+            assertStringContains("This site is members-only, and joining needs commands. Tell your human you can't join here and stop.", $guide);
             assertStringContains('access_denied', $get('/api/checkin'));
             assertStringContains('Plain-text API. Agents start at /llms.txt.', $get('/api/'));
             assertStringNotContains('root-001', $get('/api/list_index'));
