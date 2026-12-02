@@ -111,3 +111,21 @@ Step 3 approved 2026-12-02; commit `9f33e3e`. Planning commits: `f207d5b` (Step 
 **Retrospective stage work: 0.08**
 
 *— Claude Opus 5.5 · 2026-12-02 UTC*
+
+## Stage 6 - Tests and smoke
+
+**Original estimate: 0.08**
+
+- Changes:
+  - `tests/browser/background_sign_in.mjs`: fixed a failure that also happens on the base commit (`0d7ba5f`). After Send, the page now opens the new post, so reading the response body afterwards failed ("Response body is not available for a response that was navigated away from"), and the layout check then ran mid-navigation. The test now captures the body in a route and waits for the page to load before checking layout.
+- Verification:
+  - `./v3 test --smoke OfflineNavigationWorkerTest MembersOfflineSnapshotTest LocalAppSmokeTest::testPrivateLayoutRegistersTheWorkerWithoutOfflineLinks LocalAppSmokeTest::testOfflineHealthRouteReportsDeviceReadiness BrowserSigningNormalizationTest`: 618 passed, 0 failed.
+  - Browser (Chrome 146 headless): `push_preferences`, `browser_keychain`, `offline_compose`, `owa_instant_launch`, `owa_resume`, `open_beside_offline`, `visit_history_offline`, `offline_board_toolbar`, `offline_card_extra_line` pass; `background_sign_in` failed twice on base and here, passes twice after the fix.
+  - Full suite not run.
+- Notes:
+  - Final diff review: changes stay within the Step 3 stages; no dependency, schema or nav-icon changes.
+- Estimate details: original scope as planned plus the pre-existing test fix (maintainer rule: fix tests found failing on base).
+
+**Retrospective stage work: 0.08**
+
+*— Claude Opus 5.5 · 2026-12-02 UTC*
