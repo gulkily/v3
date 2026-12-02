@@ -1,0 +1,7 @@
+# Cycle v3/agent_setup
+
+| Stable cycle ID | Status | Scope / reference / protocol | Projected total | Canonical checkpoints | Parent / acceptance |
+| --- | --- | --- | --- | --- | --- |
+| `v3/agent_setup` | Step 1 approved | v1 / R1 / P2 | 1.60 (Option A, four cycles); about 0.40 for this first cycle | [Step 1](../agent_setup/agent_setup_step1_solution_assessment.md#recommendation) | Epic [checklist](../agent_setup_checklist.md); follows `v3/connect_agent` |
+
+2026-12-02: Step 1 approved, Option A as four cycles; this cycle is the setup guide. Intake after source inspection, single exposed Claude rater. Baseline `0d7ba5f2`.
