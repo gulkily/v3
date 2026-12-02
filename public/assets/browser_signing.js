@@ -1018,7 +1018,7 @@
     }
   }
 
-  async function submitUrlEncoded(endpoint, fields) {
+  async function submitUrlEncoded(endpoint, fields, signal) {
     const response = await fetch(endpoint, {
       method: "POST",
       credentials: "same-origin",
@@ -1026,6 +1026,7 @@
         "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8",
       },
       body: new URLSearchParams(fields).toString(),
+      signal: signal || undefined,
     });
 
     return {
@@ -1300,8 +1301,58 @@
     return finalized;
   }
 
+  // Approvals from the pending page can run several at once; they share one identity check.
+  let approvalIdentityCheck = null;
+  function sharedApprovalIdentityCheck() {
+    if (!approvalIdentityCheck) {
+      approvalIdentityCheck = Promise.resolve(ensureActionIdentity(null, null)).finally(function () {
+        approvalIdentityCheck = null;
+      });
+    }
+    return approvalIdentityCheck;
+  }
+
+  // Time limits per approval step. A step that runs out fails with its name and how long it waited.
+  const APPROVAL_STEP_LIMITS_MS = {
+    "approval: identity": 30000,
+    "approval: prepare": 30000,
+    "approval: sign": 30000,
+    "approval: create": 60000,
+  };
+
+  async function approvalStep(step, options, run) {
+    if (typeof options.onStep === "function") {
+      options.onStep(step);
+    }
+    const limitMs = (options.stepLimitsMs && options.stepLimitsMs[step]) || APPROVAL_STEP_LIMITS_MS[step];
+    const controller = typeof AbortController === "function" ? new AbortController() : null;
+    const started = Date.now();
+    let timer = null;
+    const timeout = new Promise(function (resolve, reject) {
+      timer = setTimeout(function () {
+        if (controller) {
+          controller.abort();
+        }
+        const error = new Error(`${step} did not finish within ${Math.round(limitMs / 1000)} seconds.`);
+        error.name = "TimeoutError";
+        reject(error);
+      }, limitMs);
+    });
+    try {
+      return await Promise.race([run(controller ? controller.signal : null), timeout]);
+    } catch (error) {
+      if (error && typeof error === "object" && !error.step) {
+        error.step = step;
+        error.waitedMs = Date.now() - started;
+      }
+      throw error;
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
   async function submitSignedApproval(profileSlug, options = {}) {
-    await ensureActionIdentity(null, null);
+    await approvalStep("approval: identity", options, sharedApprovalIdentityCheck);
     const authorIdentityId = currentAuthorIdentityId();
     if (!authorIdentityId) {
       return {
@@ -1311,8 +1362,10 @@
       };
     }
 
-    const preparedResponse = await submitUrlEncoded("/api/prepare_approval", {
-      profile_slug: String(profileSlug || ""),
+    const preparedResponse = await approvalStep("approval: prepare", options, function (signal) {
+      return submitUrlEncoded("/api/prepare_approval", {
+        profile_slug: String(profileSlug || ""),
+      }, signal);
     });
     const prepared = parsePreparedPostJsonResponse(
       preparedResponse.text,
@@ -1336,14 +1389,18 @@
       return { ok: false, error: "Approval cancelled. No key was approved." };
     }
 
-    const detachedSignature = await signCanonicalRecord(prepared.canonicalRecord);
-    const finalizedResponse = await submitUrlEncoded("/api/create_prepared_approval", {
-      prepare_token: prepared.prepareToken,
-      post_id: prepared.postId,
-      record_path: prepared.recordPath,
-      author_identity_id: authorIdentityId,
-      canonical_record: prepared.canonicalRecord,
-      detached_signature: detachedSignature,
+    const detachedSignature = await approvalStep("approval: sign", options, function () {
+      return signCanonicalRecord(prepared.canonicalRecord);
+    });
+    const finalizedResponse = await approvalStep("approval: create", options, function (signal) {
+      return submitUrlEncoded("/api/create_prepared_approval", {
+        prepare_token: prepared.prepareToken,
+        post_id: prepared.postId,
+        record_path: prepared.recordPath,
+        author_identity_id: authorIdentityId,
+        canonical_record: prepared.canonicalRecord,
+        detached_signature: detachedSignature,
+      }, signal);
     });
     const finalized = parsePreparedPostJsonResponse(
       finalizedResponse.text,
@@ -2307,7 +2364,7 @@
   function pageHasSignedActionSurfaces(root) {
     const scope = root || document;
     return Boolean(scope && typeof scope.querySelector === "function" && scope.querySelector(
-      "[data-compose-root], [data-thread-reactions-root], .post-card[data-post-id]"
+      "[data-compose-root], [data-thread-reactions-root], .post-card[data-post-id], [data-pending-approvals-root], [data-signed-approval-form]"
     ));
   }
 

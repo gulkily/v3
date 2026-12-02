@@ -17,10 +17,38 @@
 
     const result = await signing.submitSignedApproval(profileSlug, options);
     if (!result || !result.ok) {
-      throw new Error(result && result.error ? result.error : "Unable to approve user.");
+      const error = new Error(result && result.error ? result.error : "Unable to approve user.");
+      error.technicalDetails = result && (result.technicalDetails || result.rawError) ? String(result.technicalDetails || result.rawError) : "";
+      throw error;
     }
 
     return result;
+  }
+
+  // Details for a failed approval, in the shape of CONTRIBUTING.md "Error messages and diagnostics":
+  // public facts only (step, error, timing, conditions), never keys or cookies.
+  function failureDetails(fields) {
+    const text = Object.keys(fields)
+      .filter((key) => fields[key] !== null && fields[key] !== undefined && fields[key] !== "")
+      .map((key) => `${key}: ${String(fields[key]).replace(/\s*\n\s*/g, " / ")}`)
+      .join("\n");
+    const details = document.createElement("details");
+    details.className = "pending-approvals-details";
+    const summary = document.createElement("summary");
+    summary.textContent = "Details";
+    const pre = document.createElement("pre");
+    pre.textContent = text;
+    const copy = document.createElement("button");
+    copy.type = "button";
+    copy.textContent = "Copy";
+    copy.addEventListener("click", () => {
+      (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject(new Error("Clipboard unavailable"))).then(() => {
+        copy.textContent = "Copied";
+        window.setTimeout(() => { copy.textContent = "Copy"; }, 1500);
+      }, () => { copy.textContent = "Select the text to copy"; });
+    });
+    details.append(summary, pre, copy);
+    return details;
   }
 
   function bindPendingApprovals(root) {
@@ -28,11 +56,47 @@
     const feedback = root.querySelector('[data-role="pending-approvals-feedback"]');
     const emptyState = root.querySelector('[data-role="pending-approvals-empty"]');
 
+    function updateWaitingCount() {
+      // Users › Waiting (N) counts the rows still waiting.
+      const waiting = body ? body.querySelectorAll("tr[data-username]:not([data-approved])").length : 0;
+      const waitingTab = document.querySelector('nav.board-filter[aria-label="Users"] a[aria-current="page"][href="/users/pending"]');
+      if (waitingTab && body) {
+        waitingTab.textContent = `Waiting (${waiting})`;
+      }
+      if (body && waiting === 0 && emptyState) {
+        emptyState.hidden = false;
+      }
+    }
+
+    function clearRowError(row) {
+      const next = row ? row.nextElementSibling : null;
+      if (next && next.hasAttribute("data-pending-approval-error")) {
+        next.remove();
+      }
+    }
+
+    // A failure is shown in a row of its own right under the row that failed, so nothing above it moves.
+    function showRowError(row, message, details) {
+      clearRowError(row);
+      const errorRow = document.createElement("tr");
+      errorRow.setAttribute("data-pending-approval-error", "");
+      errorRow.className = "pending-approvals-error-row";
+      const cell = document.createElement("td");
+      cell.colSpan = row.children.length || 3;
+      const text = document.createElement("p");
+      text.className = "pending-approvals-error";
+      text.setAttribute("role", "alert");
+      text.textContent = message;
+      cell.append(text, details);
+      errorRow.append(cell);
+      row.after(errorRow);
+    }
+
     root.addEventListener("click", async (event) => {
       const button = event.target instanceof Element
         ? event.target.closest('[data-action="approve-user"]')
         : null;
-      if (!button) {
+      if (!button || button.disabled) {
         return;
       }
 
@@ -42,43 +106,69 @@
         return;
       }
 
-      button.setAttribute("disabled", "disabled");
-      setFeedback(feedback, "Preparing and signing approval...", "ok");
+      if (!window.ForumBrowserSigning || typeof window.ForumBrowserSigning.submitSignedApproval !== "function") {
+        // Page-wide: nothing on this page can sign. The only case that still uses the card above the table.
+        setFeedback(feedback, "Browser signing is unavailable. Refresh this page and try again.", "error");
+        return;
+      }
 
+      const row = button.closest("tr");
+      clearRowError(row);
+
+      // Progress stays in the button: same box, pressed and busy, so no row moves.
+      const box = button.getBoundingClientRect();
+      button.style.width = `${box.width}px`;
+      button.style.height = `${box.height}px`;
+      button.disabled = true;
+      button.setAttribute("aria-busy", "true");
+      button.textContent = "Signing…";
+
+      const started = Date.now();
+      let step = "approval: start";
       try {
-        await approveUser(profileSlug, { confirm: false });
+        await approveUser(profileSlug, {
+          confirm: false,
+          onStep(name) { step = name; },
+        });
 
         // The row stays where it was, marked Approved, so everyone approved
         // on this visit stays in view and the next row doesn't shift under the finger.
-        const row = button.closest("tr");
         if (row) {
           row.setAttribute("data-approved", "");
         }
         const chip = document.createElement("span");
-        chip.className = "chip chip--approved";
+        chip.className = "chip chip--approved pending-approvals-approved";
         chip.textContent = "Approved";
+        chip.style.minWidth = `${box.width}px`;
+        chip.style.minHeight = `${box.height}px`;
         button.replaceWith(chip);
-
-        // Users › Waiting (N) counts the rows still waiting.
-        const waiting = body ? body.querySelectorAll("tr:not([data-approved])").length : 0;
-        const waitingTab = document.querySelector('nav.board-filter[aria-label="Users"] a[aria-current="page"][href="/users/pending"]');
-        if (waitingTab && body) {
-          waitingTab.textContent = `Waiting (${waiting})`;
-        }
-        if (body && waiting === 0 && emptyState) {
-          emptyState.hidden = false;
-        }
-
-        if (feedback) {
-          feedback.hidden = true;
-        }
+        updateWaitingCount();
       } catch (error) {
-        setFeedback(
-          feedback,
-          error instanceof Error ? error.message : "Unable to approve user.",
-          "error"
-        );
-        button.removeAttribute("disabled");
+        const timedOut = error && error.name === "TimeoutError";
+        const message = timedOut
+          ? "Approval took too long. It may still go through: reload the page to check before trying again."
+          : (error instanceof Error && error.message ? error.message : "Unable to approve user. Try again.");
+        const details = failureDetails({
+          step: (error && error.step) || step,
+          error: error instanceof Error ? `${error.name}: ${error.message}` : String(error),
+          technical: error && error.technicalDetails && error.technicalDetails !== error.message ? error.technicalDetails : "",
+          waited_ms: Date.now() - started,
+          target: profileSlug,
+          page: location.pathname,
+          online: navigator.onLine,
+          browser: navigator.userAgent,
+          at: new Date().toISOString(),
+        });
+        button.disabled = false;
+        button.removeAttribute("aria-busy");
+        button.textContent = "Approve";
+        button.style.width = "";
+        button.style.height = "";
+        if (row) {
+          showRowError(row, message, details);
+        } else {
+          setFeedback(feedback, message, "error");
+        }
       }
     });
   }
