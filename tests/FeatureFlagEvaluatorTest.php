@@ -294,6 +294,7 @@ final class FeatureFlagEvaluatorTest
             FeatureFlagRegistry::BACKLOG_ENABLED,
             FeatureFlagRegistry::PUSH_ENABLED,
             FeatureFlagRegistry::OWA_RESUME_ENABLED,
+            FeatureFlagRegistry::AGENT_OPT_OUT_ENABLED,
             FeatureFlagRegistry::OWA_INSTANT_LAUNCH_ENABLED,
             FeatureFlagRegistry::PLEDGES_ENABLED,
             FeatureFlagRegistry::THREAD_PORT_ENABLED,

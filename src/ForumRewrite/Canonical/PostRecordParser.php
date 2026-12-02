@@ -140,6 +140,15 @@ final class PostRecordParser
             throw new CanonicalRecordParseException('Theme must be a lowercase theme name or none when present.');
         }
 
+        $agent = null;
+        if (isset($record->headers['Agent'])) {
+            $agent = match ($record->headers['Agent']) {
+                'yes' => true,
+                'no' => false,
+                default => throw new CanonicalRecordParseException('Agent must be yes or no when present.'),
+            };
+        }
+
         $eventDate = isset($record->headers['Event-Date']) ? $this->parseEventDate($record->headers['Event-Date']) : null;
         $eventLocation = $record->headers['Event-Location'] ?? null;
         $eventLink = $record->headers['Event-Link'] ?? null;
@@ -195,6 +204,7 @@ final class PostRecordParser
             $eventWhen,
             PortedSource::fromHeaders($record->headers),
             $eventEndTime,
+            $agent,
         );
     }
 

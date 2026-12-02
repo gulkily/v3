@@ -57,8 +57,11 @@ final class ReadModelSchema
                 ported_author TEXT NULL,
                 ported_created_at TEXT NULL,
                 ported_by TEXT NULL,
+                agent_declared INTEGER NULL,
+                agent_tagged INTEGER NOT NULL DEFAULT 0,
                 sequence_number INTEGER NOT NULL
             )',
+            'CREATE INDEX posts_agent_declared_idx ON posts (author_identity_id, created_at) WHERE agent_declared IS NOT NULL',
             'CREATE INDEX posts_recent_idx ON posts (created_at DESC, post_id DESC) WHERE is_hidden = 0 AND retracted_at IS NULL',
             'CREATE INDEX posts_author_identity_idx ON posts (author_identity_id)',
             'CREATE INDEX posts_parent_idx ON posts (parent_id)',

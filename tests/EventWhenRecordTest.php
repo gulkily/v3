@@ -56,7 +56,7 @@ final class EventWhenRecordTest
         $fresh = new Application(dirname(__DIR__), $root, $database, $root . '-public');
         eventWhenAssertContains('at 13:00–16:00</span>', $this->get($fresh, '/threads/' . $threadId));
         $rebuilt = new PDO('sqlite:' . $database);
-        eventWhenAssertSame('57', $rebuilt->query("SELECT value FROM metadata WHERE key = 'schema_version'")->fetchColumn());
+        eventWhenAssertSame(\ForumRewrite\ReadModel\ReadModelMetadata::SCHEMA_VERSION, $rebuilt->query("SELECT value FROM metadata WHERE key = 'schema_version'")->fetchColumn());
         eventWhenAssertSame('16:00', $rebuilt->query("SELECT event_end_time FROM threads WHERE subject = 'Lecture'")->fetchColumn());
     }
 
