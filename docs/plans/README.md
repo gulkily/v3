@@ -819,3 +819,4 @@ and repair its navigation and affected references. See the
 - [Operators retract guest posts](operator_retract_guest_posts/operator_retract_guest_posts_one_shot.md) — one-shot: an approved operator can retract a guest (unsigned) post through the usual "…" → Retract post.
 - [Thread port from Lobsters](thread_port_lobsters/thread_port_lobsters_one_shot.md) — one-shot: a Port Lobsters bookmarklet ports a lobste.rs thread, nested, like Port HN.
 - [Image size choice](image_size_choice/image_size_choice_one_shot.md) — one-shot: attaching an image offers Full, Smaller and Smallest with their sizes, Smaller preselected.
+- [JetLAG HQ home-screen icon](jetlag_app_icon/jetlag_app_icon_one_shot.md) — one-shot: JetLAG HQ gets its own app icons and launch images (the patchwork gem), and the board's page title is the site's app name, so a home-screen install isn't "B" / "board".

@@ -136,7 +136,7 @@ final class BoardPageController
                 'leetness' => '1337 Quotes',
                 'queue' => 'Queue',
                 default => 'Quotes',
-            } : 'Board',
+            } : self::boardTitle(),
             $activeSection,
             array_merge([
                 '/assets/inline_reply_form.js',
@@ -196,7 +196,7 @@ final class BoardPageController
                 'gettingStartedPage' => \ForumRewrite\SiteProfileRegistry::gettingStarted(),
                 'zenStrip' => $this->zenStrip($zenHome && $number === 1),
             ],
-            'Board',
+            self::boardTitle(),
             'board',
             ['/assets/inline_reply_form.js', '/assets/lazy_compose_signing.js', '/assets/outbox_store.js', '/assets/outbox_storage.js', '/assets/outbox_compose.js', '/assets/outbox_sender.js'],
         );
@@ -456,6 +456,15 @@ final class BoardPageController
         }
 
         return $this->compareNewest($left, $right);
+    }
+
+    /**
+     * The board's page title is the site's app name: iOS browsers that skip the
+     * apple-mobile-web-app-title meta (Firefox) name a home-screen app from the title.
+     */
+    private static function boardTitle(): string
+    {
+        return \ForumRewrite\BrowserRuntimeProfile::fromProfile(\ForumRewrite\SiteProfileRegistry::active())['manifestName'];
     }
 
     /**
