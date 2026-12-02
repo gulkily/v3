@@ -41,3 +41,13 @@
 *Claude (claude-opus-5-5), 2026-12-02*
 
 - Maintainer: "approved step 3" after a pause of about 75 minutes. PR #518 has since merged to main (`5c3d8755`); the branch is rebased onto it before Step 4.
+
+## 2026-12-02T16:10Z, Step 4 handoff
+
+*Claude (claude-opus-5-5), 2026-12-02*
+
+- Stages 1-4 committed (`c8b63042`, `7228e705`, `3d14e2c0`, `60efee1d`). `quill_member_posting` ran first as its own one-shot (PR #519); this branch is stacked on it, so its PR shows #519's commit until #519 merges.
+- Restack note: rebasing twice onto a moving base conflicted on the plans index (each approval commit edited the same appended line). Resolved by keeping both sides, which duplicated the entry; Stage 4 removed the duplicates. Approval commits kept their content; hashes changed.
+- Finding: on a members-only site `/agent/start/` redirects signed-out visitors to the lobby (existing rule), so the visitor case only shows to a signed-in key without remembered approval. Not changed; reported in the handoff.
+- Finding: JetLAG's editorial had no agent prompts, so its Agents page didn't exist; Stage 2 added them under the maintainer's "this can be the case for all sites". MIT Rap Club and the Boston (chouse) profile still have none.
+- Unverified: a real-browser member click with OpenPGP signing on a live members-only site.
