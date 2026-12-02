@@ -511,11 +511,12 @@ final class CalendarPageTest
     /** @param array<string, string> $query */
     private function render(Application $application, string $path, array $query = []): string
     {
+        // Application::handle() reads the query from the request URI, as a real request does; $_GET too, for callers that read it.
         $_GET = $query;
         http_response_code(200);
         ob_start();
         try {
-            $application->handle('GET', $path);
+            $application->handle('GET', $query === [] ? $path : $path . '?' . http_build_query($query));
         } finally {
             $html = (string) ob_get_clean();
             $_GET = [];
