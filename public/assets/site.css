@@ -2936,6 +2936,19 @@ section.music-page > a.music-listen .meta {
 .pledge-form form { margin: 0; }
 .pledge-field { display: flex; align-items: center; gap: 0.5rem; }
 .pledge-field input { flex: 0 1 8rem; min-width: 0; width: 8rem; }
+/* Pledging asks for a username (pledge_field.js claims it first). A browser with one, marked
+   before paint by the head script, never sees the field; the pledge form drops the guest note. */
+.pledge-username { display: flex; align-items: center; gap: 0.5rem; margin-top: 0.5rem; }
+.pledge-username input { flex: 1 1 10rem; min-width: 0; max-width: 16rem; }
+:root[data-viewer-named] .pledge-username,
+[data-pledge-form] .compose-guest-note { display: none; }
+/* Without script a pledge could never count, so the form says so instead of offering Post pledge. */
+.pledge-noscript { margin: 0.5rem 0 0; }
+:root[data-script] .pledge-noscript,
+:root:not([data-script]) [data-pledge-form] .compose-form-actions,
+:root:not([data-script]) [data-pledge-form] .pledge-username { display: none; }
+.pledge-username__status p { margin: 0.35rem 0 0; }
+.pledge-username__status pre { white-space: pre-wrap; overflow-wrap: anywhere; }
 .pledge-field__unit { color: var(--ink-soft); overflow-wrap: anywhere; }
 
 /* Local start page: Details under a messages-pull failure. */

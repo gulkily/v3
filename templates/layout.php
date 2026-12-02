@@ -59,6 +59,8 @@
   <meta name="apple-mobile-web-app-title" content="<?= $e($appName) ?>">
   <link id="theme-stylesheet" rel="stylesheet" href="<?= $e($initialThemeStylesheetPath) ?>" fetchpriority="high">
   <script>
+    // Scripts run in this browser: UI that only works with them (the pledge form) shows before paint.
+    document.documentElement.setAttribute('data-script', '');
     (function () {
       var allowed = <?= json_encode($explicitThemeNames, JSON_HEX_TAG | JSON_THROW_ON_ERROR) ?>;
       var themeStylesheetPaths = <?= json_encode($themeStylesheetPaths, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR) ?>;
