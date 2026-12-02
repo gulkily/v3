@@ -28,3 +28,16 @@
 *Claude (claude-opus-5-5), 2026-12-02*
 
 - Maintainer: "Approved step 2." Defaults (7-day expiry, intro in the main prompt) stand. Offer to run `quill_member_posting` as a one-shot was not answered.
+
+## 2026-12-02T14:50Z, Step 3 handoff
+
+*Claude (claude-opus-5-5), 2026-12-02*
+
+- Checked: `invite_issuance.js` binds to `[data-invitation-page]` inside one IIFE; signing, prepare/finalize and the uncertain-outcome check live in the form handler, so Stage 1 factors them out before a second page uses them.
+- Four stages, cycle 0.50 (independently judged; not the stage sum). Stage 4 depends on PR #518 and `quill_member_posting`, neither merged.
+
+## 2026-12-02T15:36Z, Step 3 approved
+
+*Claude (claude-opus-5-5), 2026-12-02*
+
+- Maintainer: "approved step 3" after a pause of about 75 minutes. PR #518 has since merged to main (`5c3d8755`); the branch is rebased onto it before Step 4.
