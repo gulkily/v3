@@ -20,3 +20,25 @@
 ### Uncertain assessments
 
 No supported findings.
+
+## 2026-12-02 UTC · Step 2
+
+*— Claude · 2026-12-02 UTC · Model: claude-opus-5-5*
+
+### Necessary/useful instructions
+
+- `step2_feature_description.md`, "Shared component inventory": surfaced that nav icons are keyed by URL, which would have silently dropped the User Access icon. Retain.
+- `step2_feature_description.md`, "Risks": forced the visibility change (public Tools page → approved-only Waiting) into the open. Retain.
+
+### Redundant/unnecessary instructions
+
+No supported findings.
+
+### Inapplicable instructions
+
+- "Known user or environment": no user or machine named.
+- Documentation-only scope fields: application change.
+
+### Uncertain assessments
+
+No supported findings.
