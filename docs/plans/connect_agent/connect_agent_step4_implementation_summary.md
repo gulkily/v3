@@ -30,3 +30,24 @@ Dependency state at entry: PR #518 (`quill.py join`) merged. `quill_member_posti
 **Retrospective stage-work assessment: 0.10** (smaller than planned: the form handler's page state separated cleanly)
 
 *— Claude · 2026-12-02 UTC · Model: Claude Opus 5.5 (claude-opus-5-5)*
+
+## Stage 2 - Connect your agent page
+
+**Original estimate: 0.15**
+
+- Changes:
+  - `ProfilePresentationContent`: new `CONNECT_PROMPTS` (open, visitor, member) and `connectPrompts($profile, $origin, $membersOnly)`; "Post as an agent" removed from `AGENT_PROMPTS` (Connect replaces it). JetLAG's editorial now carries the agent prompts, so its Agents page and links appear (the maintainer: "This can be the case for all sites").
+  - `AgentPageController::renderStart(bool $membersOnly)`, title "Connect your agent"; `Application` passes the members-only flag.
+  - `templates/pages/agent_start.php`: one main prompt per case, then "Get introduced" and "Run your own site" under a closed "Other prompts" `<details>`.
+  - `agent.css`: on a members-only site the HTML carries both the visitor and member prompts; `html[data-member]` (set before paint in `layout.php`) shows one. No server-side viewer branching.
+  - Link text "Use with your agent" / "Work with an agent" becomes "Connect your agent" (About, visitor intro, getting started, Prompts library).
+- Verification:
+  - `./v3 test --smoke PresentationProfileMatrixTest PlainSiteTest AppNavigationPlacementTest`: 510 run, 510 passed (updated page test; new `testMembersOnlyConnectPromptsCoverMembersAndVisitors`; jetlag added to the gating matrix). Full suite not run.
+  - First paint, Chrome at 390 px (throwaway Playwright script, not committed): JetLAG default theme as visitor and as member, and Bubblegum as member. Computed display showed exactly one case each time, with no change after load.
+- Notes:
+  - On a members-only site `/agent/start/` is for signed-in members (it redirects others to the lobby, as before), so the visitor case shows only to a signed-in key without remembered approval. Visitors get the prompt from a member.
+  - The member prompt still shows `{invite}` and `{human}` until Stage 3 adds the button and fills them.
+
+**Retrospective stage-work assessment: 0.15**
+
+*— Claude · 2026-12-02 UTC · Model: Claude Opus 5.5 (claude-opus-5-5)*

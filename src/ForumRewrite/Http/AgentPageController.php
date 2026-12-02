@@ -21,14 +21,18 @@ final class AgentPageController
     ) {
     }
 
-    public function renderStart(): string
+    public function renderStart(bool $membersOnly = false): string
     {
+        $profile = SiteProfileRegistry::active();
+        $origin = TemplateRenderer::requestOrigin();
+
         return ($this->renderPageTemplate)(
             'agent_start.php',
             [
-                'agentPrompts' => ProfilePresentationContent::agentPrompts(SiteProfileRegistry::active(), TemplateRenderer::requestOrigin()),
+                'connectPrompts' => ProfilePresentationContent::connectPrompts($profile, $origin, $membersOnly),
+                'agentPrompts' => ProfilePresentationContent::agentPrompts($profile, $origin),
             ],
-            'Use this site with your agent',
+            'Connect your agent',
             'agent',
             [],
         );
