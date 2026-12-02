@@ -18,6 +18,12 @@ final class InvitationIssuanceTest
         assertSame(0, $status);
     }
 
+    public function testConnectYourAgentMakesOneInviteOnClick(): void
+    {
+        exec('node ' . escapeshellarg(__DIR__ . '/browser/connect_agent_invite.cjs') . ' 2>&1', $output, $status);
+        assertSame(0, $status, implode("\n", $output));
+    }
+
     public function testGeneratedQrAndCopyFallback(): void
     {
         exec('node ' . escapeshellarg(__DIR__ . '/browser/invitation_issuance.cjs') . ' 2>&1', $output, $status);

@@ -51,3 +51,21 @@ Dependency state at entry: PR #518 (`quill.py join`) merged. `quill_member_posti
 **Retrospective stage-work assessment: 0.15**
 
 *— Claude · 2026-12-02 UTC · Model: Claude Opus 5.5 (claude-opus-5-5)*
+
+## Stage 3 - One-click invite
+
+**Original estimate: 0.15**
+
+- Changes:
+  - `public/assets/connect_agent.js` (new): the member case's "Make an invite for my agent" calls `ForumInvitationIssuer.issue` with 7 days, fills `{invite}` and `{human}` (the browser's username; "myname" when it has none) into the prompt, shows it, hides the button and says "Invite ready. It works once and expires in 7 days." A failure shows the issuer's message plus a closed Details (step, error, wait, online, signed-in name, browser) with Copy details; an unconfirmed finalization turns the button into "Check invitation", which checks the same invite.
+  - `invite_issuance.js`: errors from the shared issuer carry `step` (`invite prepare`, `invite finalize`, `invite check`); its requests abort after 30 s (CONTRIBUTING: nothing waits forever), so a stalled finalization becomes the existing check-don't-redo path. This applies to the Invite page too.
+  - `agent_start.php`: member case = button, status, Details and the prompt hidden until filled. `AgentPageController` loads the signing scripts and `connect_agent.js` only on members-only sites.
+- Verification:
+  - New `tests/browser/connect_agent_invite.cjs` (run by `InvitationIssuanceTest::testConnectYourAgentMakesOneInviteOnClick`): page load makes no invite; one click makes one with a 7-day expiry and fills link and username; a lost finalization then a retry makes no second invite and fills the same token; a refusal shows the server message and Details with the step; no username falls back to "myname".
+  - `./v3 test --smoke InvitationIssuanceTest PresentationProfileMatrixTest`: 521 run, 521 passed (existing Invite page browser cases unchanged). Full suite not run.
+  - First paint (same throwaway script): JetLAG member view shows only the button and "Other prompts"; visitor and Bubblegum views unchanged.
+- Notes: issuer messages still replace some original errors with friendlier ones (pre-existing on the Invite page); Details carries the step and the message we have, not the lost original.
+
+**Retrospective stage-work assessment: 0.15**
+
+*— Claude · 2026-12-02 UTC · Model: Claude Opus 5.5 (claude-opus-5-5)*

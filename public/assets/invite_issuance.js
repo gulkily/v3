@@ -27,13 +27,22 @@
     return "sha256:" + shared.digest(token);
   }
 
+  // Nothing waits forever: a request still open after 30 s is aborted and
+  // fails like a lost connection (a lost finalization is checked, not redone).
   async function post(endpoint, values) {
-    const response = await fetch(endpoint, {
-      method: "POST", credentials: "same-origin",
-      headers: { "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8" },
-      body: new URLSearchParams(values).toString(),
-    });
-    return response.json();
+    const controller = typeof AbortController === "function" ? new AbortController() : null;
+    const timer = controller ? setTimeout(function () { controller.abort(); }, 30000) : null;
+    try {
+      const response = await fetch(endpoint, {
+        method: "POST", credentials: "same-origin",
+        headers: { "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8" },
+        body: new URLSearchParams(values).toString(),
+        signal: controller ? controller.signal : undefined,
+      });
+      return await response.json();
+    } finally {
+      if (timer) clearTimeout(timer);
+    }
   }
 
   async function copyInvitationLink(link) {
@@ -113,10 +122,22 @@
   // throws with error.pending set; pass that back as `pending` to check.
   // Shared by the Invite page and Connect your agent.
   async function issueInvitation(root, feedback, options) {
+    let step = "invite prepare";
+    try {
+      return await issueInvitationSteps(root, feedback, options, function (name) { step = name; });
+    } catch (error) {
+      // Details name the step that failed (CONTRIBUTING: error messages).
+      if (error && !error.step) error.step = step;
+      throw error;
+    }
+  }
+
+  async function issueInvitationSteps(root, feedback, options, at) {
     const pending = options && options.pending || null;
     const token = pending ? pending.token : randomToken();
     const destination = pending ? pending.destination : String(options && options.destination || "");
     if (pending) {
+      at("invite check");
       let inspected;
       try { inspected = await post("/api/inspect_invitation", { invite_token: token }); }
       catch (error) { throw new Error("Could not check the invitation. Keep this page open and check again when your connection returns."); }
@@ -132,6 +153,7 @@
         destination: destination,
       });
       let finalized;
+      at("invite finalize");
       try {
         finalized = await post("/api/create_prepared_invitation", prepared);
         if (!finalized || !["ok", "error"].includes(finalized.status)) throw new Error("Unrecognized finalization response");

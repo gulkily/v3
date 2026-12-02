@@ -197,3 +197,8 @@ html:not([data-member="approved"]) .agent-page__connect[data-connect-case="membe
 .agent-page__more > summary {
   cursor: pointer;
 }
+
+.agent-page__details pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

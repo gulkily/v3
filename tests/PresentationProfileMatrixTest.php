@@ -99,6 +99,7 @@ final class PresentationProfileMatrixTest
             assertSame(false, str_contains($page, 'data-connect-case="member"') || str_contains($page, 'data-connect-case="visitor"'));
             assertTrue(strpos($page, 'data-connect-case="open"') < strpos($page, '<details class="agent-page__more">'));
             assertStringContains('<summary>Other prompts</summary>', $page);
+            assertSame(false, str_contains($page, 'connect_agent'), 'an open site loads no invite scripts');
             assertTrue(!str_contains($page, 'id="prompts"'));
             assertStringContains('<a href="/agent/">Browse community prompts</a>', $page);
             assertStringContains('class="nav-link is-active" href="/agent/start/">Agents</a>', $page);
@@ -180,6 +181,9 @@ final class PresentationProfileMatrixTest
         assertStringContains('<section class="agent-page__connect" data-connect-case="visitor">', $page);
         assertStringContains('<section class="agent-page__connect" data-connect-case="member">', $page);
         assertSame(false, str_contains($page, 'data-connect-case="open"') || str_contains($page, 'Other prompts'));
+        // The member case starts as a button; its prompt shows once the invite exists.
+        assertStringContains('<button type="button" data-action="make-agent-invite">Make an invite for my agent</button>', $page);
+        assertStringContains('<div data-role="agent-invite-prompt" hidden>', $page);
         $css = (string) file_get_contents(dirname(__DIR__) . '/public/assets/agent.css');
         assertStringContains('html[data-member="approved"] .agent-page__connect[data-connect-case="visitor"],', $css);
         assertStringContains('html:not([data-member="approved"]) .agent-page__connect[data-connect-case="member"] {', $css);
