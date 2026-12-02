@@ -25,6 +25,7 @@ use ForumRewrite\Canonical\SiteFeatureFlagsRecordParser;
 use ForumRewrite\Canonical\ThreadLabelRecordParser;
 use ForumRewrite\Canonical\ThreadSubjectRecordParser;
 use ForumRewrite\Security\TitleDirectiveAuthority;
+use ForumRewrite\Support\AgentMarker;
 use ForumRewrite\Support\TitleDirective;
 use ForumRewrite\Qdb\QdbModeration;
 use ForumRewrite\Qdb\QdbQuoteNumbers;
@@ -1517,16 +1518,17 @@ class LocalWriteService
     }
 
     /**
-     * A like the actor may retract: their own, or anyone's for a current operator. Other reactions
-     * (flags, labels, labels owned by a post's hashtags) are listed but not retractable yet.
+     * A like or #agent mark the actor may retract: their own, or anyone's for a current operator.
+     * Other reactions (flags, labels, labels owned by a post's hashtags) are listed but not retractable yet.
      *
      * @return array{record_id: string, thread_id: string, target_post_id: string, created_at: string, author_identity_id: string}
      */
     private function requireRetractableReaction(string $recordId, string $actorIdentityId): array
     {
         $described = \ForumRewrite\Canonical\ReactionTarget::describe($this->repositoryRoot, $recordId);
-        if (!$described['is_like']) {
-            throw new RuntimeException('Only likes can be retracted for now.');
+        $isAgentMark = (bool) ($described['is_agent_mark'] ?? false);
+        if (!$described['is_like'] && !$isAgentMark) {
+            throw new RuntimeException('Only likes and agent marks can be retracted for now.');
         }
         $reaction = array_intersect_key($described, array_flip(['record_id', 'thread_id', 'target_post_id', 'created_at', 'author_identity_id']));
         if ($reaction['record_id'] !== $recordId || $reaction['author_identity_id'] === '') {
@@ -1534,7 +1536,9 @@ class LocalWriteService
         }
         if ($reaction['author_identity_id'] !== $actorIdentityId
             && !($this->isApprovedIdentity($actorIdentityId) && \ForumRewrite\Security\RetractionAuthority::currentOperator($this->repositoryRoot, $actorIdentityId))) {
-            throw new RuntimeException('Only the person who liked this can retract it. An approved operator may also retract it.');
+            throw new RuntimeException($isAgentMark
+                ? 'Only the member who marked this post as agent can retract the mark. An approved operator may also retract it.'
+                : 'Only the person who liked this can retract it. An approved operator may also retract it.');
         }
         return $reaction;
     }
@@ -1857,8 +1861,12 @@ class LocalWriteService
             $post = $this->canonicalRepository->loadPost(CanonicalPathResolver::post($postId));
             $threadId = $post->threadId ?? $post->postId;
             $unlockedTag = $this->unlockedPostTag((string) ($input['tag'] ?? ''), $post);
-            $tag = $unlockedTag ?? $this->normalizeThreadTag((string) ($input['tag'] ?? ''), false);
+            $agentMark = $unlockedTag === null && $this->isAgentMarkTag((string) ($input['tag'] ?? ''));
+            $tag = $unlockedTag ?? ($agentMark ? AgentMarker::TAG : $this->normalizeThreadTag((string) ($input['tag'] ?? ''), false));
             $authorIdentityId = $this->requireOpenPgpIdentityId((string) ($input['author_identity_id'] ?? ''), 'author_identity_id');
+            if ($agentMark && !$this->isApprovedIdentity($authorIdentityId)) {
+                throw new RuntimeException('Only approved members can mark a post as agent.');
+            }
             $createdAt = $this->canonicalTimestampNow();
             $actionAt = $this->optionalOfflineActionAt($input);
             $intentId = $this->optionalOfflineIntentId($input);
@@ -5344,6 +5352,13 @@ class LocalWriteService
         }
 
         return $this->buildThreadSubjectRecord($threadId, $title, $createdAt, $authorIdentityId, $replyPostId, hash('sha256', $replyContents), TitleDirective::REASON);
+    }
+
+    /** #agent on a post, offered while agent opt-out is on. See docs/concepts/agent_marker.md. */
+    private function isAgentMarkTag(string $value): bool
+    {
+        return strtolower(trim($value)) === AgentMarker::TAG
+            && $this->featureFlags->isEnabled(FeatureFlagRegistry::AGENT_OPT_OUT_ENABLED);
     }
 
     private function normalizeThreadTag(string $value, bool $allowQdbCaptionTag = false): string

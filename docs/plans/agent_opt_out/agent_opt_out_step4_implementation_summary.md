@@ -35,3 +35,26 @@ Tests: smoke set plus each stage's tests (`./v3 test --smoke …`); the full sui
 - Estimate details: original scope as planned; no revision.
 
 *— Claude · 2026-12-02 UTC · Model: Claude Opus 5.5 (claude-opus-5-5)*
+
+## Stage 2 - Member #agent mark
+
+**Original estimate: 0.10**
+
+**Retrospective: 0.15**
+
+- Changes:
+  - `LocalWriteService::applyPostTag` accepts `agent` while the flag is on, through the existing reaction record (`Target-Kind: post`). An unapproved key is refused: "Only approved members can mark a post as agent."
+  - Retraction: `ReactionTarget` reports `is_agent_mark`; `requireRetractableReaction` lets the mark's author or a current operator retract it, the same rule as likes. The records table offers Retract for "Agent mark" rows, and `PostRecordList` labels them.
+  - "Mark agent" button on reply cards and the root card for approved viewers while the flag is on; hidden once the post is marked. The existing "Agent" button (request an agent reply) is unrelated and unchanged.
+  - Thread and post queries (`fetchThreadPosts`, `fetchPost`, `ThreadRepository`) now select `agent_tagged` and `agent_declared`.
+- Verification:
+  - New `AgentOptOutPageTest`: flag off refuses the tag and shows no button; flag on writes the record, sets `agent_tagged`, and the button leaves the marked reply.
+  - `AgentMarkerTest::testAnAgentMarkIsDescribedAsRetractable`.
+  - Updated `WriteApiSmokeTest::testReplyLikesRetractAndOtherReactionsAreRefused` for the new refusal text.
+  - `./v3 test --smoke AgentOptOutPageTest AgentMarkerTest WriteApiSmokeTest::testReplyLikesRetractAndOtherReactionsAreRefused WriteApiSmokeTest::testApplyPostTagApiRejectsAnonymousViewerAndUnknownTag`: all pass.
+- Notes:
+  - The button is gated on the identity hint's profile being approved, as the retract control is, not on a signed-in session.
+  - A retracted mark's receipt row still reads "Like" in the records table: receipts don't carry the tag, and `PostRecordList` assumes reaction receipts are likes. Left as is; logged for later.
+- Estimate details: retrospective above the original because the thread page loads posts through `Application::fetchThreadPosts`, not only `ThreadRepository`.
+
+*— Claude · 2026-12-02 UTC · Model: Claude Opus 5.5 (claude-opus-5-5)*

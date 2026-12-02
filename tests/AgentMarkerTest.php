@@ -112,6 +112,19 @@ final class AgentMarkerTest
         }
     }
 
+    public function testAnAgentMarkIsDescribedAsRetractable(): void
+    {
+        $fixture = new RebuildHistoryFixture(0);
+        try {
+            $this->writeReaction($fixture, 'd1', 'reply-001', self::APPROVED, '2026-06-01T00:00:01Z');
+            $described = \ForumRewrite\Canonical\ReactionTarget::describe($fixture->repository, 'post-reaction-agent-d1');
+            assertSame(true, $described['is_agent_mark']);
+            assertSame(false, $described['is_like']);
+        } finally {
+            $fixture->remove();
+        }
+    }
+
     private function rebuild(RebuildHistoryFixture $fixture): PDO
     {
         $fixture->git('add', '.');

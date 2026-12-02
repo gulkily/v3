@@ -20,7 +20,7 @@ $shortIdentity = static fn (?string $identity): string => $identity === null ? '
         <td title="<?= $e((string) ($record['author_identity_id'] ?? '')) ?>"><?= $e($shortIdentity($record['author_identity_id'] ?? null)) ?></td>
         <td><?= $e($record['created_at']) ?></td>
         <td><a href="<?= $e($sourceHref((string) $record['path'])) ?>"><?= !empty($record['retracted']) ? 'receipt' : 'source' ?></a></td>
-        <td><?php if (empty($record['retracted']) && $record['kind'] === 'Like'): ?><?= $partial('partials/retract_record_control.php', [
+        <td><?php if (empty($record['retracted']) && in_array($record['kind'], ['Like', 'Agent mark'], true)): ?><?= $partial('partials/retract_record_control.php', [
             'recordId' => $record['record_id'], 'recordAuthorIdentityId' => $record['author_identity_id'] ?? '',
             'viewerProfile' => $viewerProfile ?? null, 'viewerCanRetractOthers' => $viewerCanRetractOthers ?? false]) ?><?php endif; ?></td>
       </tr>

@@ -4664,7 +4664,7 @@ NODE;
         $this->runCommand($root, 'git add records && git commit -qm "flag fixture"');
         $refused = $this->prepareTargetRetraction($app, $liker['identity_id'], $flag);
         assertSame('error', $refused['status']);
-        assertStringContains('Only likes can be retracted for now.', $refused['error']);
+        assertStringContains('Only likes and agent marks can be retracted for now.', $refused['error']);
         $missing = $this->prepareTargetRetraction($app, $liker['identity_id'], 'post-reaction-missing');
         assertStringContains('Reaction to retract was not found.', $missing['error']);
     }
