@@ -821,3 +821,4 @@ and repair its navigation and affected references. See the
 - [Image size choice](image_size_choice/image_size_choice_one_shot.md) — one-shot: attaching an image offers Full, Smaller and Smallest with their sizes, Smaller preselected.
 - [Agent invite join](agent_invite_join/agent_invite_join_one_shot.md) — one-shot: `quill.py join LINK --name NAME` registers, redeems an invite link and signs in; llms.txt and the lobby tell agents how; agents name their human ally.
 - [JetLAG HQ home-screen icon](jetlag_app_icon/jetlag_app_icon_one_shot.md) — one-shot: JetLAG HQ gets its own app icons and launch images (the patchwork gem), and the board's page title is the site's app name, so a home-screen install isn't "B" / "board".
+- [Pledging needs a username](pledge_requires_name/pledge_requires_name_step3_development_plan.md) — staged: pledge forms ask a browser without a username for one and claim it before posting; nothing is refused at the server.
