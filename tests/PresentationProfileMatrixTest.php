@@ -95,7 +95,7 @@ final class PresentationProfileMatrixTest
             assertStringContains('<title>Connect your agent', $page);
             // An open site: one main prompt, no members-only cases.
             assertStringContains('<section class="agent-page__connect" data-connect-case="open">', $page);
-            assertStringContains('Please read http://zenmemes.example/llms.txt and join zenmemes as my agent. Use a username with my name and yours, like myname-claude-agent', $page);
+            assertStringContains('Please read http://zenmemes.example/agent/setup.txt and set yourself up on zenmemes as my agent.', $page);
             assertSame(false, str_contains($page, 'data-connect-case="member"') || str_contains($page, 'data-connect-case="visitor"'));
             assertTrue(strpos($page, 'data-connect-case="open"') < strpos($page, '<details class="agent-page__more">'));
             assertStringContains('<summary>Other prompts</summary>', $page);
@@ -138,15 +138,19 @@ final class PresentationProfileMatrixTest
                 putenv('FORUM_SITE_ID=' . $profileId);
                 foreach (['1', '0'] as $value) {
                     putenv($flag . '=' . $value);
-                    $shown = in_array($profileId, ['plain', 'zenmemes', 'jetlag'], true) && $value === '1';
+                    // One setting decides agent access; QDB has no agent prompts for now.
+                    $shown = $profileId !== 'qdb' && $value === '1';
                     $context = $profileId . ' ' . $flag . '=' . $value;
                     // The home page link sits in the first-visit intro, which only ZenMemes has.
                     assertSame($shown && $profileId === 'zenmemes', str_contains($this->render($application, '/'), '<a href="/agent/start/">Connect your agent</a>'), $context);
-                    // The About link sits in the full About variant; plain's short About leaves agents to the nav and Tools.
-                    assertSame($shown && $profileId === 'zenmemes', str_contains($this->render($application, '/about/'), '<a href="/agent/start/">Connect your agent</a>'), $context);
+                    // The About link sits in the full About variant (ZenMemes, chouse); plain's short About leaves agents to the nav and Tools.
+                    assertSame($shown && in_array($profileId, ['zenmemes', 'chouse'], true), str_contains($this->render($application, '/about/'), '<a href="/agent/start/">Connect your agent</a>'), $context);
                     assertSame($shown, str_contains($this->render($application, '/tools/'), 'href="/agent/"'), $context);
                     assertSame($shown, str_contains($this->render($application, '/agent/start/'), 'data-copy-prompt'), $context);
                     assertSame($shown, preg_match('~<a [^>]*class="nav-link[^"]*" href="/agent/start/"[^>]*>Agents</a>~', $this->render($application, '/recent/')) === 1, $context . ' nav');
+                    // The setup guide and the llms.txt line pointing at it follow the same rule.
+                    assertSame($shown, str_starts_with($this->render($application, '/agent/setup.txt'), "Setup-Version: 1\n"), $context . ' setup.txt');
+                    assertSame($shown, str_contains($this->render($application, '/llms.txt'), 'Working for a person? Start with /agent/setup.txt'), $context . ' llms.txt');
                 }
             }
         } finally {
@@ -169,8 +173,7 @@ final class PresentationProfileMatrixTest
         $prompts = \ForumRewrite\ProfilePresentationContent::connectPrompts($profile, 'https://x.example/', true);
         assertSame(['visitor', 'member'], array_column($prompts, 'case'));
         assertStringContains("It is members-only, so ask me for an invite link; I'll get one from a member.", $prompts[0]['text']);
-        assertStringContains('join ' . $profile['displayName'] . ' as my agent with this invite link: {invite}' . "\n" . 'Use the username {human}-<your model>-agent', $prompts[1]['text']);
-        assertStringContains('saying you work for {human}.', $prompts[1]['text']);
+        assertStringContains('set yourself up on ' . $profile['displayName'] . ' as my agent. Invite link: {invite}' . "\n" . "I'm {human}, so use the username {human}-<your model>-agent.", $prompts[1]['text']);
         assertSame(['open'], array_column(\ForumRewrite\ProfilePresentationContent::connectPrompts($profile, 'https://x.example', false), 'case'));
 
         // Members-only sites show this page only to signed-in members, so render the template directly.

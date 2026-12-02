@@ -19,7 +19,7 @@ const site = process.env.FORUM_SITE_ID || 'zenmemes';
 const php = code => JSON.parse(spawnSync('php', ['-r', `require '${project}/autoload.php'; echo json_encode(${code});`], { encoding: 'utf8' }).stdout);
 const permitted = php(`ForumRewrite\\SiteProfileRegistry::all()['${site}']['permittedThemes']`);
 const themes = !process.argv[3] || process.argv[3] === 'all' ? permitted : process.argv[3].split(',');
-// Agent Prompts is listed only on a site whose profile has prompts (/agent/ exists there); chouse has none.
+// Agent Prompts is listed only where agent access is on (/agent/ exists there); every profile but QDB has the prompts.
 const hasAgentPage = php(`ForumRewrite\\ProfilePresentationContent::agentPrompts(ForumRewrite\\SiteProfileRegistry::all()['${site}'], '') !== []`);
 const registry = php('ForumRewrite\\Tools\\ToolsPageSupport::registry()').filter(tool => tool.key !== 'agent-prompts' || hasAgentPage);
 const groups = php('ForumRewrite\\Tools\\ToolsPageSupport::groups()');

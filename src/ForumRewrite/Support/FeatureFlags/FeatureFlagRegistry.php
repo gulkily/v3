@@ -445,7 +445,7 @@ final class FeatureFlagRegistry
             new FeatureFlagDefinition(
                 self::AGENT_PROMPT_ENABLED,
                 'Agent prompt',
-                'Offer the community prompt library at /agent/ and the site\'s agent getting-started prompts at /agent/start/. Only sites whose profile has prompts show these pages.',
+                'Agent access: the community prompt library at /agent/, Connect your agent at /agent/start/ and the setup guide at /agent/setup.txt. Off turns off all three. The QDB profile has none of these for now.',
                 true,
                 self::AGENT_PROMPT_ENABLED,
                 siteMutable: true,
