@@ -42,3 +42,25 @@ No supported findings.
 ### Uncertain assessments
 
 No supported findings.
+
+## 2026-12-02 UTC · Step 3
+
+*— Claude · 2026-12-02 UTC · Model: claude-opus-5-5*
+
+### Necessary/useful instructions
+
+- `step3_development_plan_do.md`, "Canonical components/API contracts touched": kept the card move as a partial extraction rather than a copy. Retain.
+- `step3_development_plan_do.md`, vertical-slice guidance: Stage 1 delivers the merged page before any redirects, so each stage leaves the site working. Retain.
+
+### Redundant/unnecessary instructions
+
+- `step3_development_plan_before.md`, enhancement-request reconciliation: nothing to reconcile in a cycle with none recorded; a one-line "skip when none" would save a read.
+
+### Inapplicable instructions
+
+- Known user or environment replay stage: none named in Step 2.
+- Documentation-only fields.
+
+### Uncertain assessments
+
+No supported findings.
