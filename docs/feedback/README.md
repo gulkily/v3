@@ -54,6 +54,7 @@ Where items came from and what is not yet folded in: [history](HISTORY.md).
 | [PF-20261130-F12](items/PF-20261130-F12.txt) | Unread and the agent check-in for every signed-in member | blocked | deployed | — | — | 1 |
 | [PF-20261130-F13](items/PF-20261130-F13.txt) | Make a theme from an image by handing an agent the image and the repository | blocked | deployed | — | — | 0 |
 | [PF-20261124-F01](items/PF-20261124-F01.txt) | Quill confirms a key's private access | planned | unknown | 0.20 | 0.15 | 0 |
+| [PF-20261130-F14](items/PF-20261130-F14.txt) | Open Door: embassy-like help points on a v3 instance | planned | unknown | — | — | 0 |
 | [PF-20261021-F03](items/PF-20261021-F03.txt) | Text-entry macros | untriaged | unknown | 0.5 | 0.1 | 1 |
 | [PF-20261021-F08](items/PF-20261021-F08.txt) | View query coverage | untriaged | unknown | 0.6 | 0.1 | 1 |
 | [PF-20261021-F09](items/PF-20261021-F09.txt) | Compact query buttons | untriaged | unknown | 0.15 | 0.05 | 1 |
