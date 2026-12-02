@@ -107,6 +107,46 @@
     return message;
   }
 
+  // Creates one invitation, or, given `pending` from an earlier unconfirmed
+  // attempt, checks that one instead of making another. Returns
+  // { token, destination, link }. When finalization can't be confirmed it
+  // throws with error.pending set; pass that back as `pending` to check.
+  // Shared by the Invite page and Connect your agent.
+  async function issueInvitation(root, feedback, options) {
+    const pending = options && options.pending || null;
+    const token = pending ? pending.token : randomToken();
+    const destination = pending ? pending.destination : String(options && options.destination || "");
+    if (pending) {
+      let inspected;
+      try { inspected = await post("/api/inspect_invitation", { invite_token: token }); }
+      catch (error) { throw new Error("Could not check the invitation. Keep this page open and check again when your connection returns."); }
+      if (!inspected || inspected.status !== "ok" || inspected.state !== "available") {
+        throw new Error("The invitation is not confirmed as available. Keep this page open and check again; another invitation has not been generated.");
+      }
+    } else {
+      const days = options && options.days || 30;
+      const prepared = await prepareSignedInvitation(root, feedback, {
+        action: "issue",
+        verification_hash: await verificationHash(token),
+        expires_at: new Date(Date.now() + days * 86400 * 1000).toISOString().replace(/\.\d{3}Z$/, "Z"),
+        destination: destination,
+      });
+      let finalized;
+      try {
+        finalized = await post("/api/create_prepared_invitation", prepared);
+        if (!finalized || !["ok", "error"].includes(finalized.status)) throw new Error("Unrecognized finalization response");
+      } catch (error) {
+        const uncertain = new Error("Could not confirm whether the invitation was created. Keep this page open and use Check invitation when your connection returns.");
+        uncertain.pending = { token: token, destination: destination };
+        throw uncertain;
+      }
+      if (!finalized || finalized.status !== "ok") throw new Error(finalized && finalized.error || "Unable to create invitation.");
+    }
+    return { token: token, destination: destination, link: window.location.origin + "/lobby/#invite=" + token };
+  }
+
+  window.ForumInvitationIssuer = { issue: issueInvitation, failure: invitationFailure };
+
   function renderInvitationQr(canvas, value) {
     window.ForumQrCanvas.render(canvas, value);
   }
@@ -265,37 +305,16 @@
       if (qrCanvas) qrCanvas.width = 0;
       setFeedback(feedback, uncertainInvitation ? "Checking invitation…" : "Creating invitation…", "ok");
       try {
-        const token = uncertainInvitation ? uncertainInvitation.token : randomToken();
-        const selectedDestination = uncertainInvitation ? uncertainInvitation.destination
-          : includeDestination.checked ? String(destination.value || "") : "";
-        if (uncertainInvitation) {
-          let inspected;
-          try { inspected = await post("/api/inspect_invitation", { invite_token: token }); }
-          catch (error) { throw new Error("Could not check the invitation. Keep this page open and check again when your connection returns."); }
-          if (!inspected || inspected.status !== "ok" || inspected.state !== "available") {
-            throw new Error("The invitation is not confirmed as available. Keep this page open and check again; another invitation has not been generated.");
-          }
-        } else {
-          const prepared = await prepareSignedInvitation(root, feedback, {
-            action: "issue",
-            verification_hash: await verificationHash(token),
-            expires_at: new Date(Date.now() + 30 * 86400 * 1000).toISOString().replace(/\.\d{3}Z$/, "Z"),
-            destination: selectedDestination,
-          });
-          let finalized;
-          try {
-            finalized = await post("/api/create_prepared_invitation", prepared);
-            if (!finalized || !["ok", "error"].includes(finalized.status)) throw new Error("Unrecognized finalization response");
-          } catch (error) {
-            uncertainInvitation = { token, destination: selectedDestination };
-            throw new Error("Could not confirm whether the invitation was created. Keep this page open and use Check invitation when your connection returns.");
-          }
-          if (!finalized || finalized.status !== "ok") throw new Error(finalized && finalized.error || "Unable to create invitation.");
-        }
+        const issued = await issueInvitation(root, feedback, {
+          pending: uncertainInvitation,
+          destination: includeDestination.checked ? String(destination.value || "") : "",
+          days: 30,
+        });
+        const selectedDestination = issued.destination;
         uncertainInvitation = null;
         rememberInvitationDestination(selectedDestination);
         addDestinationOption(destinationOptions, selectedDestination);
-        link.value = window.location.origin + "/lobby/#invite=" + token;
+        link.value = issued.link;
         result.hidden = false;
         showIssuerControls(false);
         setFeedback(feedback, "", "ok");
@@ -307,6 +326,7 @@
           setFeedback(feedback, "Invitation created. QR code unavailable; copy the invitation link instead. It expires in 30 days.", "ok");
         }
       } catch (error) {
+        if (error && error.pending) uncertainInvitation = error.pending;
         setFeedback(feedback, invitationFailure(error), "error");
       } finally {
         issuing = false;
