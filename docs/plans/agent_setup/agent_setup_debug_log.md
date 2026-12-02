@@ -30,3 +30,23 @@
 *Claude (claude-opus-5-5), 2026-12-02*
 
 - Maintainer: "approved step 2". Defaults for the three choices stand.
+
+## 2026-12-02T20:40Z, Step 3 handoff
+
+*Claude (claude-opus-5-5), 2026-12-02*
+
+- Three stages, cycle 0.40. Guide renderer goes in `LlmsTxtRenderer` beside `renderSkill()` rather than a new class: same origin and site-name inputs, same members-only handling.
+- Stage 3 uses a fresh Claude session (subagent) as the cold reader; the guide is the risk, not the code.
+
+## 2026-12-02T20:37Z, Step 3 revised before approval
+
+*Claude (claude-opus-5-5), 2026-12-02*
+
+- Maintainer asked whether this is available on all sites that enable agent access, then what makes MIT/chouse/QDB different. Finding: the Agents page needs the flag and profile prompts; boston, mitrapclub and qdb lack prompts by history (prompts began as ZenMemes copy, were shared with plain on 2026-11-30 in `plain_default_site`, JetLAG added in `connect_agent`). The QDB test pins its absence.
+- Maintainer: "please fold it into step 3, leave it out of qdb for now". Stage 1 now adds prompts to boston and mitrapclub and gates `/agent/setup.txt` on `agentPageEnabled()`. Estimates revised before approval: Stage 1 0.15 to 0.20, cycle 0.40 to 0.45.
+
+## 2026-12-02T20:38Z, Step 3 approved
+
+*Claude (claude-opus-5-5), 2026-12-02*
+
+- Maintainer: "approved step 3" (the revised plan with agent access gating).
