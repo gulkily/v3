@@ -9,7 +9,7 @@
 <?php endforeach; ?>
     </div>
 <?php if ($view === 'security'): ?>
-    <p><a href="/tools/user-access/#access-history">User Access</a></p>
+    <p><a href="/users/pending#access-history">User Access</a></p>
 <?= $partial('partials/activity_security_notice.php', ['approvalPolicyEnabled' => $approvalPolicyEnabled]) ?>
 <?php endif; ?>
   </article>

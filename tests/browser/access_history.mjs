@@ -36,7 +36,7 @@ try {
   page.on('request', request => { if (request.url().includes('forte_activity_')) activityDebug.push(request.url()); });
   await page.goto(base + '/account/key/');
   await page.waitForFunction(() => document.querySelector('[data-private-site-auth-state]').dataset.authenticatedIdentityId !== '');
-  await page.goto(base+'/tools/user-access/');
+  await page.goto(base+'/users/pending');
   await page.getByText('No access changes recorded yet.').waitFor();
   const security = '/activity/?view=security';
   await page.goto(base+security);await page.getByText('No access changes recorded yet.').waitFor();
@@ -77,7 +77,7 @@ try {
     assert.equal(result.status,'ok',JSON.stringify(result));
   }
   for(let i=0;i<5;i++) await changePolicy(i%2===1);
-  await page.goto(base+'/tools/user-access/');
+  await page.goto(base+'/users/pending');
   assert.equal(await page.locator('.access-history-event').count(),5);
   assert.equal(await page.getByRole('link',{name:'View all',exact:true}).count(),0);
   await changePolicy(true); await page.reload();
@@ -92,7 +92,7 @@ try {
   const fullIds=await page.locator('.access-history-event').evaluateAll(nodes=>nodes.map(n=>n.dataset.accessHistoryId));
   assert.equal(fullIds.length,6);assert.deepEqual(fullIds.slice(0,5),recentIds);
   await page.getByRole('link',{name:'User Access',exact:true}).click();
-  await page.getByRole('heading',{name:'User Access',exact:true}).waitFor();
+  await page.waitForURL(/\/users\/pending#access-history$/);await page.locator('#access-history').waitFor();
   // Canonical legacy fixtures exercise shared-date cursor boundaries without fabricating receipts.
   for(let i=0;i<105;i++) {
     const id='legacy-access-'+String(i).padStart(3,'0');
@@ -144,16 +144,16 @@ try {
   const memberPage=await member.newPage();await memberPage.goto(base+'/account/key/');
   await memberPage.waitForFunction(()=>document.querySelector('[data-private-site-auth-state]').dataset.authenticatedIdentityId!=='');
   await member.addCookies([{name:'identity_hint',value:'openpgp:'+fingerprint,url:base}]);
-  await memberPage.goto(base+'/tools/user-access/');
+  await memberPage.goto(base+'/users/pending');
   assert.equal(await memberPage.locator('#access-history').count(),0);
   const memberDenied=await member.request.get(base+security);
   assert.equal(memberDenied.status(),403);assert.doesNotMatch(await memberDenied.text(),/data-access-history-id/);
   await member.close();
   await context.clearCookies();await context.addCookies([{name:'identity_hint',value:'openpgp:'+fingerprint,url:base}]);
-  const resume=await context.request.get(base+'/tools/user-access/');
+  const resume=await context.request.get(base+'/users/pending');
   assert.match(await resume.text(),/Sign in with your operator account/);
   assert.doesNotMatch(await resume.text(),/data-access-history-id/);
-  await page.goto(base+'/tools/user-access/');await page.locator('.access-history-event').first().waitFor();
+  await page.goto(base+'/users/pending');await page.locator('.access-history-event').first().waitFor();
   const screenshotDir=process.env.ACCESS_HISTORY_SCREENSHOT_DIR || '/tmp';
   const themes=(await readdir(join(project,'public/assets'))).map(f=>f.match(/^theme-([a-z0-9]+)\.css$/)?.[1]).filter(Boolean);
   async function theme(name){await page.evaluate(async name=>{
@@ -164,17 +164,13 @@ try {
   },name);}
   for(const width of [390,1280]){
     await page.setViewportSize({width,height:900});
-    await page.goto(base+'/tools/user-access/');
+    await page.goto(base+'/users/pending');
     const summary=page.locator('.access-history-event > summary').first();
     await summary.focus();await page.keyboard.press('Enter');
     assert.equal(await page.locator('.access-history-event').first().getAttribute('open'),'');
     for(const name of themes){await theme(name);
       assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,`User Access ${name}/${width}`);
       assert.equal(await page.getByRole('link',{name:'View all',exact:true}).isVisible(),true);
-      if(['word97','chicago','midnight'].includes(name)) {
-        const icon=await page.locator('.tools-nav a[href="/tools/user-access/"]').evaluate(el=>getComputedStyle(el,'::before').backgroundImage);
-        assert.notEqual(icon,'none',`User Access icon ${name}`);
-      }
       await page.screenshot({path:join(screenshotDir,`access-history-${name}-${width}.png`),fullPage:true});
     }
     await page.getByRole('link',{name:'View all',exact:true}).click();
@@ -182,10 +178,11 @@ try {
     await page.locator('.access-history-source > summary').first().click();
     for(const name of themes){await theme(name);assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,`Full history ${name}/${width}`);}
     await page.getByRole('link',{name:'User Access',exact:true}).click();
-    await page.getByRole('link',{name:'Pending approvals',exact:true}).click();
-    await page.getByRole('heading',{name:'Users Awaiting Approval',exact:true}).waitFor();
+    await page.waitForURL(/\/users\/pending#access-history$/);await page.locator('#access-history').waitFor();
     await page.goto(base+'/tools/');
-    for(const name of ['word97','chicago','midnight']){await theme(name);assert.notEqual(await page.locator('.tool-launcher-button[href="/tools/user-access/"]').evaluate(el=>getComputedStyle(el,'::before').backgroundImage),'none');}
+    for(const name of ['word97','chicago','midnight']){await theme(name);assert.notEqual(await page.locator('.tool-launcher-button[href="/users/pending"]').evaluate(el=>getComputedStyle(el,'::before').backgroundImage),'none');}
+    await page.goto(base+'/tools/feature-flags/');
+    for(const name of ['word97','chicago','midnight']){await theme(name);assert.notEqual(await page.locator('.tools-nav a[href="/users/pending"]').evaluate(el=>getComputedStyle(el,'::before').backgroundImage),'none',`User Access icon ${name}`);}
   }
   console.log(`PASS access history: recovery/roles, recent/full evidence, 111-event tied-date pagination, Forte and ${themes.length} themes at phone/desktop widths`);
 } finally {

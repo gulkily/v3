@@ -1194,17 +1194,14 @@ final class Application
             return;
         }
 
-        if ($path === '/tools/user-access/pending/' || $path === '/tools/user-access/pending') {
-            $this->userAccessController()->pending($method);
+        // User Access lives on Users › Waiting; the old Tools addresses lead there.
+        if (in_array($path, ['/tools/user-access', '/tools/user-access/', '/tools/user-access/pending', '/tools/user-access/pending/'], true)) {
+            $this->routeServices()->sendRedirect('/users/pending', 'User Access is now Users › Waiting.', 301, $this->routeServices()->noStoreHeaders(), 'profiles');
             return;
         }
         if ($method === 'GET' && preg_match('#^/tools/user-access/profiles/([^/]+)/?$#', $path, $matches) === 1) {
             $html = $this->userAccessController()->profile($matches[1], $query);
             $this->sendHtml($html ?? $this->renderMessagePage('Not Found', 'Not Found', 'Account key not found.', 'tools'), $html === null ? 404 : 200, $this->routeServices()->noStoreHeaders());
-            return;
-        }
-        if ($method === 'GET' && ($path === '/tools/user-access/' || $path === '/tools/user-access')) {
-            $this->sendHtml($this->userAccessController()->index(), 200, $this->routeServices()->noStoreHeaders());
             return;
         }
         if ($method === 'GET' && preg_match('#^/tools/user-access/accounts/([^/]+)/?$#', $path, $matches) === 1) {
@@ -1214,7 +1211,7 @@ final class Application
         }
 
         if ($path === '/users/pending/' || $path === '/users/pending') {
-            $this->profilePageController()->pendingDirectory($method);
+            $this->userAccessController()->waiting($method);
             return;
         }
 

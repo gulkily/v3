@@ -47,10 +47,9 @@ try {
   for (const width of [1280, 390]) {
     await page.setViewportSize({ width, height: 844 });
     await page.goto(base + '/tools/');
-    await page.locator('.tool-launcher a[href="/tools/user-access/"]').click();
-    await page.getByRole('heading', { name: 'User Access', exact: true }).waitFor();
-    await page.getByRole('link', { name: 'Pending approvals', exact: true }).click();
-    await page.getByRole('heading', { name: 'Users Awaiting Approval', exact: true }).waitFor();
+    await page.locator('.tool-launcher a[href="/users/pending"]').click();
+    // User Access is Users › Waiting.
+    await page.waitForURL(url => new URL(url).pathname === '/users/pending');
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
     // Users › Waiting lists the same people beside the member directory.
     await page.goto(base + '/users/pending/');
@@ -71,34 +70,28 @@ try {
   const first = await target('browser-member');
   const own = await target('browser-inviter');
   const cross = await target('browser-member');
-  async function approve(target, label, cancel = false) {
+  // Approving signs straight away (the confirmation dialog was removed in 2fb6a546), so
+  // reviewOnly checks the review at a width without approving.
+  async function approve(target, label, reviewOnly = false) {
     const response = await page.goto(base + '/tools/user-access/profiles/' + target.profile_slug);
     assert.match(response.headers()['cache-control'], /no-store/);
-    if (process.env.USER_ACCESS_SCREENSHOT_DIR && cancel) await page.screenshot({ path: join(process.env.USER_ACCESS_SCREENSHOT_DIR, 'review.png'), fullPage: true });
+    if (process.env.USER_ACCESS_SCREENSHOT_DIR && reviewOnly) await page.screenshot({ path: join(process.env.USER_ACCESS_SCREENSHOT_DIR, 'review.png'), fullPage: true });
     assert.equal(await page.locator('[data-signed-approval-form] button').innerText(), label);
     const consequence = await page.locator('[data-signed-approval-form] p').innerText();
     assert.match(consequence, /This key will be able to act as/);
     if (label.startsWith('Approve')) assert.match(consequence, /By approving this user, you vouch for their conduct and integrity/);
     else assert.doesNotMatch(consequence, /vouch/);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
-    page.once('dialog', async dialog => {
-      assert.match(dialog.message(), new RegExp(label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
-      assert.ok(dialog.message().includes(target.identity_id));
-      assert.ok(dialog.message().includes(consequence));
-      if (label.startsWith('Grant')) assert.match(dialog.message(), /already has 1 approved keys/);
-      await (cancel ? dialog.dismiss() : dialog.accept());
-    });
-    await page.locator('[data-signed-approval-form] button').click();
-    if (cancel) {
-      await page.locator('[data-role=signed-approval-feedback]').filter({ hasText: 'cancelled' }).waitFor();
+    if (reviewOnly) {
       const profile = await context.request.get(base + '/api/get_profile?profile_slug=' + target.profile_slug);
       assert.match(await profile.text(), /Approved: no/);
-    } else {
-      await page.waitForURL(/approval=success/);
-      assert.ok(new URL(page.url()).pathname.startsWith('/tools/user-access/profiles/'));
-      assert.match(await page.locator('main').innerText(), /Approval complete/);
-      assert.match(await page.locator('.account-key-history').innerText(), /Accepted:/);
+      return;
     }
+    await page.locator('[data-signed-approval-form] button').click();
+    await page.waitForURL(/approval=success/);
+    assert.ok(new URL(page.url()).pathname.startsWith('/tools/user-access/profiles/'));
+    assert.match(await page.locator('main').innerText(), /Approval complete/);
+    assert.match(await page.locator('.account-key-history').innerText(), /Accepted:/);
   }
   await page.setViewportSize({ width: 1280, height: 800 });
   await approve(first, 'Approve new member browser-member', true);
@@ -183,8 +176,9 @@ try {
     assert.equal(await page.getByRole('link', { name: 'RSS', exact: true }).getAttribute('href'), '/activity/?view=approval&format=rss');
     await page.locator('[data-paned-sort-column="kind"]').click();
     await page.waitForURL(/sort=kind/);
-    await page.locator('[data-paned-activity-filter-tree] [data-paned-activity-view="security"]').click();
-    await page.waitForURL(/view=security/);
+    // Access history is not in the filter tree (it is reached from User Access), so open it by address.
+    const securityUrl = new URL(page.url()); securityUrl.searchParams.set('view', 'security');
+    await page.goto(securityUrl.toString());
     assert.equal(await visibleRows.count(), 3);
     await visibleRows.first().click();
     await page.locator('[data-paned-activity-content-item-id]:visible').getByRole('link', { name: 'Acceptance receipt', exact: true }).waitFor();

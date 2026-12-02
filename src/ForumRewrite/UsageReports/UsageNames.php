@@ -60,6 +60,7 @@ final class UsageNames
         '/top/*' => 'Top',
         '/user/*' => 'Profile',
         '/users' => 'Users',
+        '/users/pending' => 'Users › Waiting',
         '/watch' => 'Watch',
         '/tools/feature-flags/changes/*' => 'Feature flag change',
         '/tools/llm-exchanges/*' => 'LLM exchange',

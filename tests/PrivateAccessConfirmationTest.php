@@ -279,7 +279,7 @@ final class PrivateAccessConfirmationTest
             file_put_contents($root . '/records/instance/feature-flags.txt', "Schema: site-feature-flags-v1\n\nFORUM_PRIVATE_KEY_ACCESS_ENFORCED: false\n");
             $page = $this->pageAs($root, $db, $keys);
             try {
-                $html = $page('bob', '/tools/user-access/');
+                $html = $page('bob', '/users/pending');
                 assertSame(true, str_contains($html, 'Waiting for private access'));
                 foreach (['mira2', 'mira3'] as $name) {
                     assertSame(true, str_contains($html, 'data-target-identity-id="' . $keys[$name]['identity_id'] . '"'));
@@ -289,10 +289,14 @@ final class PrivateAccessConfirmationTest
                 assertSame(true, str_contains($html, 'data-private-access-operator-only'));
                 // The page is the same for every viewer; the operator list decides Confirm in the browser.
                 assertSame(true, str_contains($html, json_encode([substr(self::ROOT_IDENTITY, 8)])));
+                // Users › Waiting carries the same card below the approval queue, with its Confirm script.
+                $waiting = $page('bob', '/users/pending');
+                assertSame(true, str_contains($waiting, 'data-target-identity-id="' . $keys['mira2']['identity_id'] . '"'));
+                assertSame(true, str_contains($waiting, '/assets/private_access_confirm.'));
 
                 $this->confirm($writer, $keys['mira1'], $keys['mira2']);
                 $this->confirm($writer, $keys['mira1'], $keys['mira3']);
-                assertSame(false, str_contains($page('bob', '/tools/user-access/'), 'Waiting for private access'));
+                assertSame(false, str_contains($page('bob', '/users/pending'), 'Waiting for private access'));
             } finally {
                 TestViewerSession::reset();
             }
