@@ -49,3 +49,26 @@ Step 4 entry (2026-12-02 UTC): projection **0.45** reaffirmed from Step 3. Stage
 
 *— Claude · 2026-12-02 UTC · Model: claude-opus-5-5*
 
+## Stage 3 - Every entry point leads to Waiting
+
+**Original estimate: 0.10**
+
+**Retrospective stage work: 0.20**
+
+- Changes:
+  - Tools launcher: User Access is now a standalone entry (↗) pointing at `/users/pending`; its icon mapping in `theme-nav-icons.css` follows the new href in every set (launcher and Tools subnavigation).
+  - Cockpit Keys module, the "User Access" links on Activity, Forte activity and the access-history sign-in page now go to `/users/pending` (history links to `#access-history`).
+  - Usage reports: `/users/pending` named "Users › Waiting" (it would otherwise take the launcher's "User Access" label).
+  - `TemplateRenderer` page stylesheets: the Waiting page now loads `access-history.css` and `private_access.css`; the removed `user_access.php` entry is gone. Found in the browser walk-through: without it the history card rendered unstyled.
+  - Concept and reference docs that said "Tools → User Access" now say Users › Waiting, or name the key page route: `replaced_key`, `private_key_access`, `operator_grant`, `status_check`, `v3_cli`, `authentication_modes`, `account_key_approval_safety`.
+  - Tests: `UserAccessTest`, `OperatorCockpitTest`, `LocalAppSmokeTest` (launcher order, icon CSS); browser tests `access_history`, `account_key_approval`, `key_retirement` updated to the new addresses. New `tests/browser/user_access_waiting.mjs` covers the journey end to end.
+- Verification:
+  - `./v3 test --smoke UserAccessTest PrivateAccessConfirmationTest OperatorCockpitTest NavIconSetsTest UsageNamesTest UsagePageKindTest KeyBootstrapTest` plus the two `LocalAppSmokeTest` cases and the security-review `WriteApiSmokeTest` case: 541 run, 541 passed.
+  - `node tests/browser/user_access_waiting.mjs`: passed (301s from both old addresses, launcher → Waiting, approve in place, Access history after reload, no horizontal overflow in Gloss, Word97 and Bubblegum at 390 and 1280, Activity's User Access link, no page errors). Screenshots inspected.
+  - `node tests/browser/private_access_card.mjs`: passed.
+- Notes:
+  - **Pre-existing browser failures (baseline `5c3d8755`, reproduced in a clean worktree before any change):** `access_history.mjs` (the private-site sign-in failure state and Sign in button never appear), `account_key_approval.mjs` (expected an approval confirm dialog removed in `2fb6a546`; then expects Access history in Forte's filter tree, which hides it on purpose; then the security detail pane doesn't show its Acceptance receipt link), `key_retirement.mjs` (a Users row link is never visible to click). I fixed the two stale assertions in `account_key_approval.mjs` (no dialog; open the security view by address); the rest are outside this cycle's area and are raised for the maintainer to decide on, per the fix-baseline-failures rule.
+  - Estimate details: stage work revised to 0.20 at completion (new understanding: page stylesheet map, docs sweep and baseline browser investigation). Cycle projection revised to **0.55**.
+
+*— Claude · 2026-12-02 UTC · Model: claude-opus-5-5*
+

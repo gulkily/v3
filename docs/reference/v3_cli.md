@@ -1065,7 +1065,7 @@ Runs the local (non-live) agent-reply test suite: `AgentReplyGenerationTest`,
 
 Shorthand alias for `./v3 approval seed` (see below for parameter details).
 
-An operator can also make an approved key an operator from the browser: Tools → User Access → the key's page → **Make root**. It signs a grant and writes the same kind of seed; see the [operator grant spec](../specs/operator_grant_record_v1.md). Imported instances still start with no operators, so use `./v3 approve` for the first one.
+An operator can also make an approved key an operator from the browser: the key's page (a member's Identities tab → Approval details) → **Make root**. It signs a grant and writes the same kind of seed; see the [operator grant spec](../specs/operator_grant_record_v1.md). Imported instances still start with no operators, so use `./v3 approve` for the first one.
 
 ## Seed an approved identity
 
@@ -1108,7 +1108,7 @@ Read-only. Lists every approved key with why it may read its account's private
 messages: `root`, `first`, `own_account`, `operator`, `confirmed` or
 `public_only` ([private access](../concepts/private_key_access.md)). Use
 `--public-only` before turning on `FORUM_PRIVATE_KEY_ACCESS_ENFORCED` to see
-which keys would lose access; confirm them from Tools → User Access or the
+which keys would lose access; confirm them from Users › Waiting or the
 account's own devices.
 
 ## Standalone scripts (not wired into `./v3`)

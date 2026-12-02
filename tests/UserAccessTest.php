@@ -17,7 +17,7 @@ final class UserAccessTest
             $pdo = new PDO('sqlite:' . $db);
             $user = $pdo->query('SELECT * FROM profiles WHERE is_approved = 1 LIMIT 1')->fetch(PDO::FETCH_ASSOC);
             $name = $user['username_token'];
-            assertStringContains('href="/tools/user-access/"', $this->render($root, $db, '/tools/'));
+            assertStringContains('href="/users/pending"', $this->render($root, $db, '/tools/'));
             // The Tools pages moved to Users › Waiting; their addresses redirect there.
             foreach (['/tools/user-access/', '/tools/user-access', '/tools/user-access/pending/'] as $old) {
                 $this->render($root, $db, $old);

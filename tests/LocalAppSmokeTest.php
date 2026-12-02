@@ -2327,7 +2327,7 @@ PHP;
         $toolsBar = substr($featureFlags, (int) strpos($featureFlags, '<div class="nav tools-nav"'));
         $toolsBar = substr($toolsBar, 0, (int) strpos($toolsBar, '</div>'));
         assertSame(4, substr_count($toolsBar, 'tools-nav-divider'));
-        $order = ['href="/tools/outbox/"', 'href="/activity/"', 'href="/tools/user-access/"', 'href="/docs/"', 'href="/tools/feature-flags/"', 'href="/tools/operations/"'];
+        $order = ['href="/tools/outbox/"', 'href="/activity/"', 'href="/users/pending"', 'href="/docs/"', 'href="/tools/feature-flags/"', 'href="/tools/operations/"'];
         for ($i = 1; $i < count($order); $i++) {
             assertOrdered($toolsBar, $order[$i - 1], $order[$i]);
         }
@@ -3675,7 +3675,7 @@ PHP;
         assertStringContains('title="Copy one-line bookmarklet"', $bookmarklets);
         assertStringContains('role="status"', $bookmarklets);
         $navIconsCss = (string) file_get_contents(__DIR__ . '/../public/assets/theme-nav-icons.css');
-        foreach (['/tools/fastmod/', '/tools/user-access/'] as $toolHref) {
+        foreach (['/tools/fastmod/', '/users/pending'] as $toolHref) {
             assertStringContains('.tool-launcher-button[href="' . $toolHref . '"]::before', $navIconsCss);
             assertStringContains('.tools-nav .nav-link[href="' . $toolHref . '"]::before', $navIconsCss);
         }
