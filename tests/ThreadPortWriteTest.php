@@ -111,6 +111,32 @@ final class ThreadPortWriteTest
         threadPortWriteAssertContains('data-reply-depth="2" style="margin-left:2rem"', $html);
     }
 
+    public function testLobstersPortUsesLobstersAddressesAndNoOchreDefault(): void
+    {
+        [$root, $service] = $this->environment();
+        $text = "Port-Format: lobsters-v1\nThread-Title: A Lobsters story\nThread-Link: https://lobste.rs/s/abc123\n"
+            . "%%\nItem: abc123\nAuthor: storyteller\nCreated-At: 2026-01-01T00:00:00Z\nTitle: A Lobsters story\nLink: https://example.com/story\n\nStory text\n"
+            . "%%\nItem: c0001\nParent: abc123\nAuthor: alice\nCreated-At: 2026-01-01T00:01:00Z\n\n> Story text\n\nA reply\n"
+            . "%%\nItem: c0002\nParent: c0001\nAuthor: bob\nCreated-At: 2026-01-01T00:02:00Z\n\nNested\n";
+        $port = PortFile::parse($text);
+        threadPortWriteAssertSame($text, $port->toText());
+        $result = $service->createPortedThread($port, self::PORTER);
+        threadPortWriteAssertSame(3, $result['post_count']);
+
+        $pdo = new PDO('sqlite:' . $root . '.sqlite3');
+        $rows = $pdo->query('SELECT post_id, parent_id, ported_from, author_label FROM posts WHERE thread_id = ' . $pdo->quote($result['thread_id']))->fetchAll(PDO::FETCH_ASSOC);
+        $byFrom = array_column($rows, null, 'ported_from');
+        threadPortWriteAssertSame(['https://lobste.rs/c/c0001', 'https://lobste.rs/c/c0002', 'https://lobste.rs/s/abc123'], (static function (array $k) { sort($k); return $k; })(array_keys($byFrom)));
+        threadPortWriteAssertSame($result['thread_id'], $byFrom['https://lobste.rs/s/abc123']['post_id']);
+        threadPortWriteAssertSame($byFrom['https://lobste.rs/c/c0001']['post_id'], $byFrom['https://lobste.rs/c/c0002']['parent_id']);
+        threadPortWriteAssertSame('alice on Lobsters', $byFrom['https://lobste.rs/c/c0001']['author_label']);
+        threadPortWriteAssertSame(null, ThreadTheme::forThread($pdo, $root, $result['thread_id']));
+
+        $again = $service->createPortedThread(PortFile::parse($text), self::PORTER);
+        threadPortWriteAssertSame(true, $again['existing']);
+        threadPortWriteAssertSame($result['thread_id'], $again['thread_id']);
+    }
+
     /** A story with $comments comments: each comment replies to the root or to an earlier comment. */
     private function portText(int $comments): string
     {

@@ -12,7 +12,8 @@
  */
 $root = $port->root();
 $count = $port->commentCount();
-$isComment = \ForumRewrite\Port\PortFile::itemId($port->threadLink) !== $root->id;
+$isComment = $port->rootIsComment();
+$site = $port->siteName();
 ?>
 <section class="stack port-preview">
   <article class="card">
@@ -20,16 +21,16 @@ $isComment = \ForumRewrite\Port\PortFile::itemId($port->threadLink) !== $root->i
     <p class="meta">
       <?= $e($root->author) ?> · <time datetime="<?= $e($root->createdAt) ?>"><?= $e(str_replace(['T', 'Z'], [' ', ' UTC'], $root->createdAt)) ?></time>
 <?php if ($isComment): ?>
-      · <a href="<?= $e(\ForumRewrite\Port\PortFile::itemAddress($root->id)) ?>" rel="nofollow noopener">Original comment</a>
+      · <a href="<?= $e($port->itemAddress($root->id)) ?>" rel="nofollow noopener">Original comment</a>
 <?php endif; ?>
     </p>
     <p class="meta">
-      <a href="<?= $e($port->threadLink) ?>" rel="nofollow noopener">HN discussion</a>
+      <a href="<?= $e($port->threadLink) ?>" rel="nofollow noopener"><?= $e($site) ?> discussion</a>
 <?php if ($port->points !== null): ?>
       · <?= $e($port->points . ($port->points === 1 ? ' point' : ' points')) ?>
 <?php endif; ?>
 <?php if ($port->sourceCommentCount !== null): ?>
-      · <?= $e($port->sourceCommentCount . ($port->sourceCommentCount === 1 ? ' comment on HN' : ' comments on HN')) ?>
+      · <?= $e($port->sourceCommentCount . ($port->sourceCommentCount === 1 ? ' comment on ' : ' comments on ') . $site) ?>
 <?php endif; ?>
     </p>
     <p class="meta"><?= $e($count . ($count === 1 ? ' comment to port' : ' comments to port')) ?></p>

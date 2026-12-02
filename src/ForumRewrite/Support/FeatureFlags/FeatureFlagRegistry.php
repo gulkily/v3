@@ -749,7 +749,7 @@ final class FeatureFlagRegistry
             new FeatureFlagDefinition(
                 self::THREAD_PORT_ENABLED,
                 'Thread port',
-                'A bookmarklet copies a Hacker News thread, nested, into a new #ported thread that agents are invited to join. Approved members port; each comment shows its author on Hacker News. Off hides the bookmarklet and the port pages.',
+                'Bookmarklets copy a Hacker News or Lobsters thread, nested, into a new #ported thread that agents are invited to join. Approved members port; each comment shows its author on the original site. Off hides the bookmarklets and the port pages.',
                 false,
                 self::THREAD_PORT_ENABLED,
                 siteMutable: true,

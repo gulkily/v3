@@ -17,7 +17,7 @@ final class PortedSource
     public const HEADERS = ['Ported-From', 'Ported-Author', 'Ported-Created-At', 'Ported-By'];
 
     /** Source sites a port may name, by host, with the label readers see. */
-    public const SITES = ['news.ycombinator.com' => 'Hacker News'];
+    public const SITES = ['news.ycombinator.com' => 'Hacker News', 'lobste.rs' => 'Lobsters'];
 
     public function __construct(
         public readonly string $from,
@@ -39,7 +39,7 @@ final class PortedSource
         }
         $from = $headers['Ported-From'];
         if (self::siteLabel($from) === null) {
-            throw new CanonicalRecordParseException('Ported-From must be a Hacker News item address like https://news.ycombinator.com/item?id=123.');
+            throw new CanonicalRecordParseException('Ported-From must be a Hacker News item address like https://news.ycombinator.com/item?id=123, or a Lobsters story or comment address like https://lobste.rs/s/abc123 or https://lobste.rs/c/def456.');
         }
         $author = $headers['Ported-Author'];
         if (preg_match('/^(?:[A-Za-z0-9_-]{1,40}|\[deleted\])$/D', $author) !== 1) {
@@ -67,6 +67,9 @@ final class PortedSource
     {
         if (preg_match('#^https://news\.ycombinator\.com/item\?id=[1-9][0-9]{0,11}$#D', $from) === 1) {
             return self::SITES['news.ycombinator.com'];
+        }
+        if (preg_match('#^https://lobste\.rs/[sc]/[a-z0-9]{1,12}$#D', $from) === 1) {
+            return self::SITES['lobste.rs'];
         }
         return null;
     }

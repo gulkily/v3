@@ -211,7 +211,7 @@ class LocalWriteService
             $this->assertWritableRepository();
             $totalStartedAt = hrtime(true);
             $root = $port->root();
-            $rootSource = \ForumRewrite\Port\PortFile::itemAddress($root->id);
+            $rootSource = $port->itemAddress($root->id);
             $existing = $this->readModelPdo()->prepare('SELECT post_id FROM posts WHERE ported_from = :from AND post_id = thread_id AND retracted_at IS NULL LIMIT 1');
             $existing->execute(['from' => $rootSource]);
             $existingId = $existing->fetchColumn();
@@ -231,7 +231,7 @@ class LocalWriteService
                 $isRoot = $index === 0;
                 $postId = $isRoot ? $threadId : sprintf('reply-%s-%s%04x', $stamp, $run, $index);
                 $postIds[$item->id] = $postId;
-                $ported = 'Ported-From: ' . \ForumRewrite\Port\PortFile::itemAddress($item->id) . "\n"
+                $ported = 'Ported-From: ' . $port->itemAddress($item->id) . "\n"
                     . 'Ported-Author: ' . $item->author . "\n"
                     . 'Ported-Created-At: ' . $item->createdAt . "\n"
                     . 'Ported-By: ' . $porterIdentityId . "\n";
@@ -240,7 +240,8 @@ class LocalWriteService
                     $context = $item->title !== '' ? ($item->link !== '' ? $item->link : '') : $port->threadTitle . "\n" . $port->threadLink;
                     $body = $this->portedBody(trim($context . "\n\n" . $item->text));
                     $contents = "Post-ID: {$threadId}\nCreated-At: {$createdAt}\nBoard-Tags: general\n"
-                        . ($subject !== '' ? "Subject: {$subject}\n" : '') . $ported . "Theme: ochre\nBody-Format: plain\n\n{$body}";
+                        . ($subject !== '' ? "Subject: {$subject}\n" : '') . $ported
+                        . ($port->format === \ForumRewrite\Port\PortFile::FORMAT ? "Theme: ochre\n" : '') . "Body-Format: plain\n\n{$body}";
                 } else {
                     $body = $this->portedBody($item->text);
                     $contents = "Post-ID: {$postId}\nCreated-At: {$createdAt}\nBoard-Tags: general\nThread-ID: {$threadId}\nParent-ID: {$postIds[(string) $item->parent]}\n"

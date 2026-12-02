@@ -38,7 +38,7 @@ final class HeldPortStore
         if (!is_dir($folder) && !mkdir($folder, 0700, true) && !is_dir($folder)) {
             throw new RuntimeException('Unable to keep the port.');
         }
-        $meta = 'Held-At: ' . gmdate('Y-m-d\TH:i:s\Z', $now) . "\nSource: " . PortFile::itemAddress($port->root()->id) . "\n";
+        $meta = 'Held-At: ' . gmdate('Y-m-d\TH:i:s\Z', $now) . "\nSource: " . $port->itemAddress($port->root()->id) . "\n";
         if (file_put_contents($folder . '/port.txt', $text, LOCK_EX) === false || file_put_contents($folder . '/held.txt', $meta, LOCK_EX) === false) {
             throw new RuntimeException('Unable to keep the port.');
         }
@@ -81,7 +81,7 @@ final class HeldPortStore
         }
         $line = trim(str_replace(["\r", "\n"], ' ', $message));
         file_put_contents($this->directory . '/' . $id . '/held.txt',
-            'Held-At: ' . $held['held_at'] . "\nSource: " . PortFile::itemAddress($held['port']->root()->id) . "\nError: " . mb_substr($line, 0, 300) . "\n", LOCK_EX);
+            'Held-At: ' . $held['held_at'] . "\nSource: " . $held['port']->itemAddress($held['port']->root()->id) . "\nError: " . mb_substr($line, 0, 300) . "\n", LOCK_EX);
     }
 
     public function discard(string $id): void

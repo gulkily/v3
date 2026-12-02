@@ -1,0 +1,1 @@
+Synthetic Lobsters story page for the Lobsters thread port bookmarklet check (`tests/browser/thread_port_lobsters_bookmarklet.mjs`). The markup copies Lobsters' structure as of 2026-12-02 (`comments/_comment.html.erb`, `stories/_listdetail.html.erb`), including the class attributes that span several lines; users and text are invented.

@@ -28,6 +28,10 @@ final class ThreadPortRecordTest
         $base = "Post-ID: t1\nCreated-At: 2026-11-19T12:00:00Z\nBoard-Tags: general\n";
         $this->assertRejected($base . "Ported-Author: dhouston\n\nx\n", 'must all be present or all absent');
         $this->assertRejected($base . str_replace('news.ycombinator.com', 'evil.example', self::PORTED) . "\nx\n", 'Ported-From must be a Hacker News item address');
+        $this->assertRejected($base . str_replace('https://news.ycombinator.com/item?id=8863', 'https://lobste.rs/t/privacy', self::PORTED) . "\nx\n", 'or a Lobsters story or comment address');
+        foreach (['https://lobste.rs/s/abc123' => 'Lobsters', 'https://lobste.rs/c/def456' => 'Lobsters', 'https://lobste.rs/s/abc123/a_slug' => null, 'http://lobste.rs/s/abc123' => null] as $address => $label) {
+            threadPortAssertSame($label, \ForumRewrite\Canonical\PortedSource::siteLabel($address));
+        }
         $this->assertRejected($base . str_replace('dhouston', 'd houston', self::PORTED) . "\nx\n", 'Ported-Author must be');
         $this->assertRejected($base . str_replace('2007-04-04T19:16:40Z', 'yesterday', self::PORTED) . "\nx\n", 'Ported-Created-At must use');
     }
