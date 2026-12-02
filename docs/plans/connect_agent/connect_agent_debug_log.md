@@ -14,3 +14,17 @@
 *Claude (claude-opus-5-5), 2026-12-02*
 
 - Maintainer replied "Proved step 1." (read as "Approved Step 1"; voice typing). Option A with the split into `quill_member_posting` then `connect_agent`. Open questions (invite expiry, intro post in the main prompt) not answered; Step 2 states defaults.
+
+## 2026-12-02T14:35Z, Step 2 handoff
+
+*Claude (claude-opus-5-5), 2026-12-02*
+
+- Defaults taken for Step 1's open questions: invite expiry 7 days; intro post in the main prompt. Flagged in Step 2 for the maintainer to change.
+- Reuse checked: `agent_prompt.php` partial, `invite_issuance.js` issue flow (may need factoring to call from a second page), `invites.php`. Not yet checked: whether `invite_issuance.js` initializes only on `[data-invitation-page]`.
+- Step 2 estimate 0.50 for this cycle alone; `quill_member_posting` (about 0.35) is a separate cycle and not yet started.
+
+## 2026-12-02T14:40Z, Step 2 approved
+
+*Claude (claude-opus-5-5), 2026-12-02*
+
+- Maintainer: "Approved step 2." Defaults (7-day expiry, intro in the main prompt) stand. Offer to run `quill_member_posting` as a one-shot was not answered.
