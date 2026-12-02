@@ -1,9 +1,9 @@
 ID: PF-20261129-F11
 Title: Choose a smaller image size when attaching
 Kind: feature
-Workflow: untriaged
+Workflow: blocked
 Created: 2026-11-29
-Evidence: unknown
+Evidence: locally-verified
 Estimate: 0.2
 Impact: 0.15
 
@@ -14,7 +14,13 @@ Sources:
 - https://zenmemes.com/threads/thread-20261128194601-14b7ded1
 - https://zenmemes.com/posts/reply-20261128194816-41b31bf9
 - https://zenmemes.com/posts/reply-20261128223437-ca9bf9f5
+- https://zenmemes.com/posts/reply-20261201183241-d428097f
+
+Done when:
+Attaching an image in the thread or reply composer offers Full, Smaller and Smallest with each size shown, a smaller JPEG preselected when it saves space, and the chosen version is the one uploaded.
 
 Notes:
 Intake: docs/feedback/triage/2026-11-29_proposals.txt (scheduled daily triage, 2026-11-29). Claude answered one-shot: prepare() in public/assets/image_prepare.js already re-encodes through a canvas; PNG transparency needs a white fill for JPEG; browser_signing.js calls prepare() too. Safari may fall back to PNG for WebP.
 Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only; impact awaits the maintainer): effort 0.2, impact 0.15. Image size choice.
+2026-12-01: attach. The maintainer: "please make PR, thank you for your thorough review." Triage: docs/feedback/triage/2026-12-02_proposals.txt.
+2026-12-02: one-shot v3/image_size_choice on feat/image_size_choice (docs/plans/image_size_choice/image_size_choice_one_shot.md): Full (format kept), Smaller (JPEG 0.85) and Smallest (JPEG 0.7, 1024 px), each kept only when it saves 10%, Smaller preselected; white behind transparency. Verified in headless Chromium (tests/browser/image_prepare.mjs) and by eye in five themes. Awaiting review, deployment and an iPhone try.

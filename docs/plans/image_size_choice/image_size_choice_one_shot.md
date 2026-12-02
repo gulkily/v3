@@ -5,7 +5,7 @@ Extended estimates: enabled; no separate alternatives or stages.
 
 **Cycle estimate: 0.2**
 
-Status: planned and committed; next permitted action: implementation on `feat/image_size_choice`.
+Status: implemented and committed; next permitted action: maintainer review (PR).
 
 Original request: thread https://zenmemes.com/threads/thread-20261128194601-14b7ded1 (feedback item PF-20261129-F11). The maintainer: attaching an image "should encourage user to be aware of the space they use and give them options to reduce", "Like there could immediately be three different quality thumbnails with a preselected default? Or under an expando?" Claude suggested a preselected smaller JPEG with each choice showing its resulting size; the maintainer: "this sounds great, do you think this can be a one-shot, or needs a railspike?" Claude answered one-shot; the maintainer (2026-12-01, reply-20261201183241-d428097f): "please make PR, thank you for your thorough review."
 
@@ -37,10 +37,32 @@ Verification and recovery plan: the smoke set plus the PHP tests that cover the 
 
 Starting revisions and branch: `feat/image_size_choice` from `origin/main` `ee6e0fa`.
 
-Planning commit: pending (this file and the index line, before any implementation).
+Planning commit: `c188694` (this file and the index line, before any implementation).
 
 Study history:
 - 2026-12-02 UTC, intake and execution entry: **0.2**, after reading the thread, `image_prepare.js`, `image_upload.js` and the `browser_signing.js` callers (not pristine). Claude, single exposed rater. Scope v1. Reference R1, hashes not re-verified. Matches the 2026-11-29 batch rating of the item.
 
 Dated execution history:
 - 2026-12-02: claim posted in the item's thread (zenmemes.com has no backlog claims thread).
+- 2026-12-02: `image_prepare.js` split into `load()` (decode once) and `encode()` (one canvas encode, white fill for JPEG); `prepare()` keeps its Full-only contract and `prepareChoices()` builds the list. A choice that fails (for example Full over 5 MiB) is skipped as long as another succeeds, so a huge PNG that used to fail can now go up as Smaller.
+- 2026-12-02: `image_upload.js` uses `prepareChoices()` when present, adds `choose(form, key)` and a radio row rebuilt once per prepared image; radios are disabled while posting. With a row shown, the status line drops its KiB figure (each choice shows its own) and keeps the dimensions.
+- 2026-12-02: correction to the plan's sketch: no new copy, legend or help text; the row is `role="radiogroup"` with `aria-label="Image size"`.
+- 2026-12-02: noticed, not changed: in the reply continuation path, a reply posted before preparation finishes re-prepares the source file with `prepare()` (Full), so the choice applies only once the preview has appeared. Posting is normally gated on the preview, so this is an edge case.
+
+- 2026-12-02 UTC, closeout: retrospective **0.2**. Delivered as planned. Maintainer judgment pending; measured time unknown.
+
+Outcome: delivered. Attaching an image in a composer offers Full, Smaller and Smallest with their sizes, Smaller preselected when it saves space; the chosen version is uploaded. Exclusions (WebP, server, Quill) unchanged.
+
+Verification:
+- `BROWSER_PATH=<preinstalled Chromium> node tests/browser/image_prepare.mjs`: all three PASS lines, including the new size-choices check (a 1170 × 2532 PNG gives Full PNG, Smaller and Smallest JPEG at 946 and 473 px wide, Smaller preselected; a JPEG source has no Smaller; transparent areas come out white; choosing Full swaps the file and preview; the row is locked while posting; a tiny PNG shows no row). Run with the pre-installed Playwright linked into an untracked `node_modules/playwright-core`; no dependency change.
+- `./v3 test --smoke ImageUploadValidatorTest`: 501 run, 501 passed. `./v3 test --smoke MediaEmbedRendererTest`: 520 run, 520 passed. The full suite was not run.
+- Looked at the row in headless Chromium at 390 px, injected into the real `/compose/thread` page of a local server, in Gloss, Gloss Dark, Word 97, Ochre and Dark: labels and sizes legible, radios themed. On narrow composers the third choice wraps to a second line.
+- Not checked: iPhone Safari, a real signed upload end to end (needs an approved key on an HTTPS instance), the live site after deploy.
+
+Final review: the diff touches `image_prepare.js`, `image_upload.js`, `compose.css`, the image fields partial, one browser test, the feedback item and index, this record, its debug log and ledger, and the plans index. No server, route, flag, schema or dependency change. Deploy now is enough.
+
+Commit/merge/publication status: completion commit pending at the time of writing (see the PR); not merged.
+
+Follow-ups: none new; WebP output stays out until Safari's canvas encoding can be checked.
+
+Attribution: Claude · 2026-12-02 UTC · Model: claude-opus-5-5
