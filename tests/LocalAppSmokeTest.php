@@ -4153,10 +4153,13 @@ PHP;
         assertStringContains('fileName === "sql-wasm.wasm" ? runtimeUrl', $readerScript);
     }
 
-    public function testPrivateLayoutRegistersTheWorkerWithoutOfflineLinks(): void
+    public function testPrivateLayoutIsAnInstallableAppWithoutOfflineLinks(): void
     {
-        $previousFlag = getenv('FORUM_APPROVED_MEMBERS_ONLY');
+        $names = ['FORUM_APPROVED_MEMBERS_ONLY', 'FORUM_OWA_RESUME_ENABLED', 'FORUM_OWA_INSTANT_LAUNCH_ENABLED'];
+        $previous = array_combine($names, array_map('getenv', $names));
         putenv('FORUM_APPROVED_MEMBERS_ONLY=true');
+        putenv('FORUM_OWA_RESUME_ENABLED=true');
+        putenv('FORUM_OWA_INSTANT_LAUNCH_ENABLED=true');
 
         try {
             $application = new Application(
@@ -4167,15 +4170,28 @@ PHP;
 
             $lobby = $this->render($application, '/lobby/');
 
-            assertStringNotContains('rel="manifest"', $lobby);
+            // The manifest makes the installed app cover the whole site; without it an iPhone
+            // opens links outside the folder it was added from in an in-app browser.
+            assertStringContains('rel="manifest"', $lobby);
+            assertStringContains('rel="apple-touch-startup-image"', $lobby);
             // Notifications and members' offline reading need the worker on private sites too.
             assertStringContains('/assets/pwa_registration.', $lobby);
+            assertStringContains('owa_resume', $lobby);
+            assertStringContains('data-owa-instant-launch="1"', $lobby);
             assertStringNotContains('href="/offline/"', $lobby);
+
+            // iPhone fetches the manifest while adding the app, before anyone signs in.
+            ['controller' => $controller, 'staticHtmlRoot' => $staticHtmlRoot, 'publicRoot' => $publicRoot] = $this->buildFrontController();
+            try {
+                $manifest = $this->renderFrontController($controller, 'GET', '/manifest.webmanifest', []);
+                assertStringContains('"scope": "/"', $manifest);
+            } finally {
+                $this->deleteTree($staticHtmlRoot);
+                $this->deleteTree($publicRoot);
+            }
         } finally {
-            if ($previousFlag === false) {
-                putenv('FORUM_APPROVED_MEMBERS_ONLY');
-            } else {
-                putenv('FORUM_APPROVED_MEMBERS_ONLY=' . $previousFlag);
+            foreach ($previous as $name => $value) {
+                putenv($value === false ? $name : $name . '=' . $value);
             }
         }
     }

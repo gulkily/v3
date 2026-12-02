@@ -350,12 +350,12 @@
 <?php if (($touchIconPath ?? null) !== null): ?>
   <link rel="apple-touch-icon" href="<?= $e($touchIconPath) ?>">
 <?php endif; ?>
-<?php if (!$approvedMembersOnlyEnabled): ?>
+<?php /* Private sites too: without it an installed iPhone app covers only the folder it was
+   added from and opens every other link in an in-app browser. It holds no member content. */ ?>
   <link rel="manifest" href="<?= $e($manifestPath) ?>">
 <?php foreach (($launchImages ?? []) as $launchImage): ?>
   <link rel="apple-touch-startup-image" media="<?= $e($launchImage['media']) ?>" href="<?= $e($launchImage['href']) ?>">
 <?php endforeach; ?>
-<?php endif; ?>
   <link rel="alternate" type="text/plain" href="/llms.txt" title="Agent guide">
   <script>
     window.__forumAssetPaths = <?= json_encode($browserRuntimeAssetPaths, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR) ?>;

@@ -1,0 +1,20 @@
+ID: PF-20261202-F03
+Title: Fast paths for private sites (static pages, images, high-traffic mode)
+Kind: feature
+Workflow: untriaged
+Created: 2026-12-02
+Evidence: unknown
+
+Request:
+Private (approved-members-only) sites turn off every fast path that serves files without the members' check, so every page, image and docs file goes through PHP. Find ways to keep the speed while still checking membership: high-traffic mode (turning it on fails on purpose), pre-built static pages, tour snapshots, static docs files, and images served straight by the web server. Each should only ever reach a signed-in approved member, and never land in a shared or public cache.
+
+Sources:
+- Session: Claude session, 2026-12-02, after private_site_offline (PR #529); the maintainer asked which features private sites lack, then asked to log a task for optimizing the ones off on purpose
+
+Done when:
+- For each listed fast path there is a decision: a members-checked fast version, or a recorded reason to keep it off.
+- Any fast version refuses a signed-out visitor and sends private, no-store (or private, immutable for images) caching, verified on a private site.
+- Public sites behave as before.
+
+Notes:
+2026-12-02: logged at the maintainer's request. Gates today: FrontController (high-traffic, tour, static docs, static artifacts), HighTrafficMode::turnOn, StaticArtifactBuilder::renderPublicRoute, PublishedImages::allowed. Members' offline snapshot already goes through the members' gate (Application::sendMembersOfflineSnapshot) and may be a pattern.
