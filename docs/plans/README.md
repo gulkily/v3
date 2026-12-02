@@ -9,6 +9,7 @@ workflow meaning. Missing steps are not reconstructed. Standalone assessments,
 checklists, and proposals remain at the top level or in the collections below.
 
 ## Awaiting review before merge
+- [Busy page tests expect the backoff reload](busy_page_test_backoff/busy_page_test_backoff_one_shot.md) — one-shot: busy page tests expect the 30 s no-script reload and backoff script instead of the old 10 s refresh.
 - [Retraction script check delivers clicks like a browser](retraction_script_test_harness/retraction_script_test_harness_one_shot.md) — one-shot: the retraction script harness delivers clicks to every listener and stubs `document.querySelectorAll`.
 - [Legacy timestamp import accepts Git's Z suffix](legacy_timestamp_utc_z/legacy_timestamp_utc_z_one_shot.md) — one-shot: legacy timestamp import accepts the `Z` suffix Git 2.53 prints for UTC author dates.
 - [Image validator stops calling imagedestroy](image_validator_php85/image_validator_php85_one_shot.md) — one-shot: the image validator no longer calls `imagedestroy()`, whose PHP 8.5 deprecation notice rejected every valid upload.

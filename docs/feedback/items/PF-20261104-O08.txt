@@ -23,3 +23,4 @@ Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only;
 2026-12-02: `v3/image_validator_php85` fixes 3 failing test(s) from the full suite run in docs/plans/full_suite_baseline_20261202.md. Open until the whole suite is clean.
 2026-12-02: `v3/legacy_timestamp_utc_z` fixes 3 failing test(s) from the full suite run in docs/plans/full_suite_baseline_20261202.md. Open until the whole suite is clean.
 2026-12-02: `v3/retraction_script_test_harness` fixes 1 failing test(s) from the full suite run in docs/plans/full_suite_baseline_20261202.md. Open until the whole suite is clean.
+2026-12-02: `v3/busy_page_test_backoff` fixes 2 failing test(s) from the full suite run in docs/plans/full_suite_baseline_20261202.md. Open until the whole suite is clean.
