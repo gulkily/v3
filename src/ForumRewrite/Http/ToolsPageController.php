@@ -286,6 +286,18 @@ final class ToolsPageController
                             'description' => 'The Hacker News thread, nested, or the comment holding your selection and its replies.',
                             'bookmarklet_kind' => 'hn-port',
                         ],
+                        [
+                            'label' => 'Port Lobsters',
+                            'mode' => 'same-window',
+                            'description' => 'The Lobsters thread, nested, or the comment holding your selection and its replies.',
+                            'bookmarklet_kind' => 'lobsters-port',
+                        ],
+                        [
+                            'label' => 'Port Lobsters',
+                            'mode' => 'new-window',
+                            'description' => 'The Lobsters thread, nested, or the comment holding your selection and its replies.',
+                            'bookmarklet_kind' => 'lobsters-port',
+                        ],
                     ] : []),
                 ],
                 'portsWaitingLink' => $this->featureFlags->isEnabled(FeatureFlagRegistry::THREAD_PORT_ENABLED)

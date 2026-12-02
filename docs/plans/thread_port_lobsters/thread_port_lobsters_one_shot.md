@@ -1,13 +1,13 @@
 # Thread port from Lobsters
 
 Cycle: v3/thread_port_lobsters · One-shot · [Plans](../README.md)
-Debug mode: enabled by repository marker (`.railspike_debug_on`)
+Debug mode: enabled by repository marker (`.railspike_debug_on`); [debug log](thread_port_lobsters_debug_log.md)
 Effort study: railspike-effort / `v3/thread_port_lobsters`, P2, R1, scope v1; host ledger [thread_port_lobsters.md](../effort_ledger/thread_port_lobsters.md)
 Extended estimates: enabled (no alternatives or work units to estimate)
 
 **Cycle estimate: 0.35 projected**
 
-Status: planned; next permitted action: implementation after the planning commit.
+Status: implemented locally and committed on `thread-port-lobsters`; next permitted action: open the PR. Production replay pending Ilya's deploy.
 
 Original request (Ilya, 2026-12-02, Claude in Chrome side panel, while reading a Lobsters thread): "let's make a thread port for lobsters, please".
 
@@ -34,10 +34,46 @@ Concepts touched: [Ported thread](../../concepts/ported_thread.md) (changed: sec
 Verification and recovery plan: `./v3 test --smoke` plus `ThreadPortRecordTest`, `ThreadPortWriteTest`, `ThreadPortPageTest`, `LlmsTxtRendererTest`; the HN bookmarklet browser check unchanged and a new Lobsters one on a synthetic fixture; an ad-hoc run of the bookmarklet on the real thread Ilya had open (read-only, not committed). Production replay on iPhone Safari needs Ilya's deploy and stays pending.
 
 Starting revision and branch: `origin/main` `ac0b76e7c`, branch `thread-port-lobsters`.
-Planning commit: pending.
+Planning commit: `4e551eb4d` (confirmed with Git before implementation).
 
 ## Study
 
 Intake: missed. The 0.35 projection was made after reading the thread_port code and Lobsters' markup, so it is exposed. Execution entry: 0.35 reaffirmed before implementation. Single rater (Claude).
+
+*— Claude · 2026-12-02 UTC · Model: claude-opus-5-5*
+
+## Execution history (2026-12-02 UTC)
+
+- `PortFile` gained a site table keyed by format (`hn-v1`, `lobsters-v1`); `itemAddress` became an instance method, with `siteName()` and `rootIsComment()`. All five callers (write service, held store, controller, preview) use the port's own site. `toText()` writes the port's own format back.
+- `PortedSource::siteLabel` accepts `https://lobste.rs/s/<id>` and `/c/<id>` as "Lobsters"; slugged or `http` addresses are refused.
+- The Ochre default stays HN only, as planned.
+- Wording: the preview now says "Hacker News discussion" / "comments on Hacker News" instead of "HN", from the site name; the expired, `/port/` pointer, flag description, `/llms.txt` and agent API reference name both sites. Correction of HN-only copy, not a new feature.
+- Bookmarklet `lobstersPortSubmit`. Two defects found by running it read-only on the thread Ilya had open (`/s/vldbcn`, 94 comments), both fixed before commit: quoted text recursed without end (the quote reader re-read its own `<blockquote>`), and nesting missed every parent because Lobsters' `class` attribute spans several lines, so the class check now matches any whitespace. After the fixes the real page gave 94 comments, 12 top-level (matching the page's 12 top-level threads), nesting 13 deep, every comment with an author and a time, 21 with quotes. Nothing was sent from the real page.
+- Concept [Ported thread](../../concepts/ported_thread.md) updated (changed).
+- No additional requests or scope revisions.
+
+## Outcome
+
+Port Lobsters (same-window and new-window) sits under Port HN on Tools → Bookmarklets while `FORUM_THREAD_PORT_ENABLED` is on. A Lobsters story page ports the story and every comment, nested; a selection ports that comment and its replies. The preview, Port, Already ported, guest waiting and Try again flows are the existing ones. Bylines read "alice on Lobsters" and link to the comment's short link. No schema change and no rebuild needed.
+
+Limitations: merged Lobsters stories port only the main story's comments; `Ported-Created-At` is the last-edit time when a comment was edited; Lobsters threads over 500 comments need a selection, as on HN; the iPhone Safari production replay is pending.
+
+## Verification
+
+- `./v3 test --smoke ThreadPortRecordTest ThreadPortWriteTest ThreadPortPageTest LlmsTxtRendererTest FeatureFlagEvaluatorTest ToolsRegistryTest`: 532 passed, 0 failed. New coverage: Lobsters addresses and labels in `ThreadPortRecordTest`; a Lobsters write (addresses, parents, byline, no Ochre, repeat opens the same thread, `toText` round trip) in `ThreadPortWriteTest`; a Lobsters preview and port, plus Port Lobsters listed twice with the flag and never without, in `ThreadPortPageTest`. The full suite was not run.
+- `node tests/browser/thread_port_lobsters_bookmarklet.mjs` (Chrome, Playwright, synthetic page): ok. Covers story page (every parent pair, `data-at-unix` times, quotes, code, lists, full links, `%%` text, a removed comment, a time fallback), the copied one-line bookmarklet in new-window mode, a selection, and a non-story Lobsters page (alert, nothing sent).
+- `node tests/browser/thread_port_bookmarklet.mjs` and `node tests/browser/bookmarklet_copy.cjs`: ok, so HN and the other bookmarklets are unchanged.
+- Visual check at 380 px on a local `./v3 start` with the flag on (default profile): preview, ported thread and Bookmarklets page; nesting and Lobsters byline links are right, no horizontal scroll. Screenshots not committed. Other themes not rechecked: the change adds no markup, only text and two rows of the existing bookmarklet component.
+- Pending: Ilya ports a real Lobsters thread from iPhone Safari after deploying.
+
+## Final review
+
+Diff against `origin/main` checked: 16 changed files plus the new browser check, fixture, plan and ledger; `git diff --check` clean; no debug output left; no new dependency (`npm install` restored the approved `playwright-core` into the ignored `node_modules`). No nav destination added, so nav icon sets are unchanged.
+
+## Study closeout
+
+Execution entry reaffirmed 0.35. Retrospective functional scope assessment: 0.35; the two bookmarklet defects were found and fixed within the planned real-page check. Maintainer fit and acceptance pending.
+
+Commit status: completion commit on `thread-port-lobsters` (hash recorded by Git; not amended into this record). Not merged or deployed.
 
 *— Claude · 2026-12-02 UTC · Model: claude-opus-5-5*
