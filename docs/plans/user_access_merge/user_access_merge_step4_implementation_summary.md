@@ -72,3 +72,24 @@ Step 4 entry (2026-12-02 UTC): projection **0.45** reaffirmed from Step 3. Stage
 
 *— Claude · 2026-12-02 UTC · Model: claude-opus-5-5*
 
+## Stage 4 - End-to-end check and PR
+
+**Original estimate: 0.05**
+
+**Retrospective stage work: 0.05**
+
+- Changes: none to code. Closeout of this summary, the ledger and the PR.
+- Verification:
+  - Local server journey in `tests/browser/user_access_waiting.mjs` (Stage 3) covers the Completion Contract's normal entry, approve-in-place, Access history and old-address recovery. The unapproved-visitor message on Waiting is covered by `UserAccessTest` and `WriteApiSmokeTest`.
+  - Final diff review of `5c3d8755..HEAD`: `git diff --check` clean after trimming this file's trailing blank line; no dependency changes (`playwright-core` was installed locally with `--no-save` from the existing `package.json`); no schema or read-model changes.
+  - Full suite not run (maintainer runs it).
+- Notes: deployment is Deploy now only; production acceptance pending.
+
+*— Claude · 2026-12-02 UTC · Model: claude-opus-5-5*
+
+## Closeout
+
+- Completion Contract: met locally; production check pending the maintainer.
+- Planning commits `642137c6`, `a24fd378`, `5296d7dc`; stage commits for Stages 1–3 and this closeout commit.
+- Pending: decision on the three pre-existing browser failures listed under Stage 3.
+- Retrospective scope assessment (not a measured actual): **0.55**. The delivered scope matches Step 3; the overrun came from the page stylesheet map, the docs sweep and investigating baseline browser failures. Maintainer comfortable-fit judgment: pending.
