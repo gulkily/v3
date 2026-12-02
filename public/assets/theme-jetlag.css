@@ -22,7 +22,7 @@
   --jl-periwinkle: #849fd4;
   --jl-lavender: #d1cfdf;
   --jl-sage: #597b6c;
-  --jl-strip: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='14' viewBox='0 0 240 14'%3E%3Cpath d='M0.0 0L27.5 0L30.1 14L0.0 14Z' fill='%23eeb067'/%3E%3Cpath d='M27.5 0L55.1 0L53.5 14L30.1 14Z' fill='%23db6b5d'/%3E%3Cpath d='M55.1 0L92.1 0L89.1 14L53.5 14Z' fill='%23849fd4'/%3E%3Cpath d='M92.1 0L114.0 0L114.0 14L89.1 14Z' fill='%23d1cfdf'/%3E%3Cpath d='M114.0 0L150.5 0L144.3 14L114.0 14Z' fill='%23597b6c'/%3E%3Cpath d='M150.5 0L178.1 0L178.9 14L144.3 14Z' fill='%23849fd4'/%3E%3Cpath d='M178.1 0L203.8 0L214.6 14L178.9 14Z' fill='%23a9b8dd'/%3E%3Cpath d='M203.8 0L240.0 0L240.0 14L214.6 14Z' fill='%23eeb067'/%3E%3Cg stroke='%232d3142' stroke-width='1.6' fill='none'%3E%3Cpath d='M0.0 0L0.0 14'/%3E%3Cpath d='M27.5 0L30.1 14'/%3E%3Cpath d='M55.1 0L53.5 14'/%3E%3Cpath d='M92.1 0L89.1 14'/%3E%3Cpath d='M114.0 0L114.0 14'/%3E%3Cpath d='M150.5 0L144.3 14'/%3E%3Cpath d='M178.1 0L178.9 14'/%3E%3Cpath d='M203.8 0L214.6 14'/%3E%3Cpath d='M240.0 0L240.0 14'/%3E%3Cpath d='M0 .8H240M0 13.2H240'/%3E%3C/g%3E%3C/svg%3E");
+  --jl-strip: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='14' viewBox='0 0 240 14' preserveAspectRatio='none'%3E%3Cpath d='M0.0 0L27.5 0L30.1 14L0.0 14Z' fill='%23eeb067'/%3E%3Cpath d='M27.5 0L55.1 0L53.5 14L30.1 14Z' fill='%23db6b5d'/%3E%3Cpath d='M55.1 0L92.1 0L89.1 14L53.5 14Z' fill='%23849fd4'/%3E%3Cpath d='M92.1 0L114.0 0L114.0 14L89.1 14Z' fill='%23d1cfdf'/%3E%3Cpath d='M114.0 0L150.5 0L144.3 14L114.0 14Z' fill='%23597b6c'/%3E%3Cpath d='M150.5 0L178.1 0L178.9 14L144.3 14Z' fill='%23849fd4'/%3E%3Cpath d='M178.1 0L203.8 0L214.6 14L178.9 14Z' fill='%23a9b8dd'/%3E%3Cpath d='M203.8 0L240.0 0L240.0 14L214.6 14Z' fill='%23eeb067'/%3E%3Cg stroke='%232d3142' stroke-width='1.6' fill='none'%3E%3Cpath d='M0.0 0L0.0 14'/%3E%3Cpath d='M27.5 0L30.1 14'/%3E%3Cpath d='M55.1 0L53.5 14'/%3E%3Cpath d='M92.1 0L89.1 14'/%3E%3Cpath d='M114.0 0L114.0 14'/%3E%3Cpath d='M150.5 0L144.3 14'/%3E%3Cpath d='M178.1 0L178.9 14'/%3E%3Cpath d='M203.8 0L214.6 14'/%3E%3Cpath d='M240.0 0L240.0 14'/%3E%3C/g%3E%3C/svg%3E");
   --jl-gem: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cg stroke='%232d3142' stroke-width='2.4' stroke-linejoin='round'%3E%3Cpath d='M20 2L29 9L20 9Z' fill='%23eeb067'/%3E%3Cpath d='M20 2L20 9L11 9Z' fill='%23db6b5d'/%3E%3Cpath d='M29 9L38 16L20 22L20 9Z' fill='%23849fd4'/%3E%3Cpath d='M11 9L20 9L20 22L2 16Z' fill='%23d1cfdf'/%3E%3Cpath d='M38 16L31 37L20 22Z' fill='%23597b6c'/%3E%3Cpath d='M2 16L20 22L9 37Z' fill='%23eeb067'/%3E%3Cpath d='M20 22L31 37L9 37Z' fill='%23db6b5d'/%3E%3C/g%3E%3C/svg%3E");
 }
 
@@ -141,11 +141,41 @@
 }
 
 /* Header: the name hand-lettered, a touch off level, with a faceted gem,
-   and a patchwork strip under the header like a festival wristband. */
+   and a patchwork strip under the header like a festival wristband.
+   The strip is its own band, outlined and rounded like the cards and pills,
+   with the patches stretched a little so whole patches meet both ends at
+   any width. The header keeps the same space below it on every page. */
 :root:is([data-theme="jetlag"], [data-theme="jetlagnight"]) .site-header {
+  --jl-strip-height: 16px;
+  position: relative;
   padding-top: 1rem;
-  padding-bottom: 1.15rem;
-  background: var(--jl-strip) left bottom / 240px 14px repeat-x;
+  padding-bottom: calc(0.75rem + var(--jl-strip-height));
+  margin-bottom: 1.25rem;
+}
+
+:root:is([data-theme="jetlag"], [data-theme="jetlagnight"]) .site-header::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: var(--jl-strip-height);
+  box-sizing: border-box;
+  border: 2px solid #2d3142;
+  border-radius: 4px;
+  background: var(--jl-strip) left center / 200px 100% round;
+  box-shadow: 2px 2px 0 var(--jl-shadow);
+  pointer-events: none;
+}
+
+/* Pages that open with a visually hidden title would otherwise start a
+   line lower than pages that open with a card. */
+:root:is([data-theme="jetlag"], [data-theme="jetlagnight"]) .main > .stack > .visually-hidden:first-child {
+  margin: 0;
+}
+
+:root:is([data-theme="jetlag"], [data-theme="jetlagnight"]) .main > .stack > .visually-hidden:first-child + * {
+  margin-top: 0;
 }
 
 :root:is([data-theme="jetlag"], [data-theme="jetlagnight"]) .site-header > .eyebrow,
@@ -435,8 +465,8 @@
   :root:is([data-theme="jetlag"], [data-theme="jetlagnight"]) body::after {
     display: none;
   }
-  :root:is([data-theme="jetlag"], [data-theme="jetlagnight"]) .site-header {
-    background: none;
+  :root:is([data-theme="jetlag"], [data-theme="jetlagnight"]) .site-header::after {
+    display: none;
   }
   :root:is([data-theme="jetlag"], [data-theme="jetlagnight"]) .card {
     box-shadow: none;
