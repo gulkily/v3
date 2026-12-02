@@ -8,7 +8,7 @@ Extended estimates: enabled
 
 **Cycle estimate: 0.20**
 
-Status: planning committed (hash pending); next permitted action: implementation.
+Status: implementation complete, PR open; phone check pending deploy. Planning commit `f0a8d63`.
 
 ## Original request
 
@@ -44,5 +44,34 @@ Update `LocalAppSmokeTest::testPrivateLayoutRegistersTheWorkerWithoutOfflineLink
 ## Study checkpoint
 
 2026-12-02T21:42Z — Intake and projected total **0.20**, single exposed Claude rater (diagnosis preceded the cycle). Baseline `f9c559c`, R1/P2.
+
+*— Claude Opus 5.5 · 2026-12-02 UTC*
+
+## Execution record
+
+- 2026-12-02: planning committed as `f0a8d63` (it also carried the ledger file, which the one-shot rule keeps for the completion commit; disclosed, not amended).
+- Changes:
+  - `templates/layout.php`: manifest and launch images linked on private sites.
+  - `src/ForumRewrite/View/TemplateRenderer.php`: `owaResumeEnabled` and `owaInstantLaunchEnabled` follow their flags alone.
+  - `tests/LocalAppSmokeTest.php`: `testPrivateLayoutRegistersTheWorkerWithoutOfflineLinks` became `testPrivateLayoutIsAnInstallableAppWithoutOfflineLinks`: with the private flag and both feature flags on, the Lobby links the manifest and launch images, renders the resume script and `data-owa-instant-launch="1"`, still has no `/offline/` link; a cookie-free `FrontController` request for the manifest returns it with `"scope": "/"`.
+  - Backlog: [PF-20261202-F03](../../feedback/items/PF-20261202-F03.txt) for members-checked fast paths (high-traffic, static pages, tour snapshots, static docs, direct images); feedback index regenerated.
+- Discovery: `Application` alone gates the manifest on a private site; it is served by `FrontController` before the gate, which is what production does (jetlaghq.com answered 200 signed out).
+
+## Verification
+
+- `./v3 test --smoke LocalAppSmokeTest::testPrivateLayoutIsAnInstallableAppWithoutOfflineLinks FastNavigationLayoutTest FeatureFlagEvaluatorTest OfflineNavigationWorkerTest`: 522 passed, 0 failed.
+- Browser (Chrome headless): `owa_instant_launch`, `owa_resume`, `push_preferences` pass.
+- `./v3 feedback check`: 0 problems.
+- Full suite not run.
+- Final diff review: three exclusions removed, no other behaviour; no dependency or nav-icon changes; no UI copy added.
+
+## Outcome and limitations
+
+- **Pending (unverified):** the reported iPhone behaviour. After Deploy now on jetlaghq.com, delete the JetLAG HQ home-screen icon and add it again from Safari (iPhone reads the manifest only when adding), then check that links stay in the app.
+- Instant launch on a private site keeps member pages on the device until sign-out, as offline reading does.
+
+## Closeout checkpoint
+
+2026-12-02T21:50Z — Retrospective scope assessment **0.15**, single exposed Claude rater. Maintainer judgment pending; measured time unknown.
 
 *— Claude Opus 5.5 · 2026-12-02 UTC*
