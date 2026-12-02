@@ -56,3 +56,18 @@
 
 **Uncertain assessments**
 - Step 2 approval preceded a scope change the maintainer asked for (no server refusal). Recorded as a dated Revision in Step 2 rather than a new approval; the rewritten Step 3 asks for approval as usual.
+
+## 2026-12-02 UTC — Step 4
+
+**Necessary/useful instructions**
+- `AGENTS.md`, Error messages (added to main after Step 3 was written): the claim failure needed a closed Details disclosure with the step and Copy. Caught only because the instructions were re-read at Step 4 entry. Retain.
+- `CONTRIBUTING.md`, "Verify the failure path": led to failing the claim and the post separately in the browser check. Retain.
+
+**Redundant/unnecessary instructions**
+- No supported findings.
+
+**Inapplicable instructions**
+- No supported findings.
+
+**Uncertain assessments**
+- Steps 2 and 3 assumed usernames are unique ("a taken username"). They aren't; the plan should have checked `prepareProfileName` before naming that case. Suggest Step 3's risk section ask "does this failure case exist?" for each named error case.

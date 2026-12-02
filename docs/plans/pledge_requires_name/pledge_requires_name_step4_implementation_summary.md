@@ -6,7 +6,7 @@ Effort study: `railspike-effort` / `v3/pledge_requires_name`; ledger `../effort_
 
 Extended estimates: enabled
 
-Status: in progress on `feat/pledge-requires-name` from `5c3d875`. Planning commit `b8fcc52`.
+Status: three stages complete on `feat/pledge-requires-name` from `5c3d875`. Planning commit `b8fcc52`. Release check pending.
 
 **Cycle estimate: 0.30**
 
@@ -52,5 +52,22 @@ Step 4 entry: the Step 3 projection of 0.30 is reaffirmed, unchanged, before imp
   - 21 themes at 375 and 1280 in a fresh browser: no overflow, and the field fits the form.
 - Notes: the first runs failed on two of my own assumptions (a "taken" username, and `<noscript>` under automation), both fixed in Stage 1 as noted there.
 - Estimate details: original scope; a little over for the reruns.
+
+*— Claude · 2026-12-02 UTC · Model: Claude Opus 5.5*
+
+## Stage 3 - Documents and closeout
+
+**Original estimate: 0.05**
+
+**Retrospective: 0.05**
+
+- Changes: the [pledge campaign](../../concepts/pledge_campaign.md) concept (pledging needs a username; no server refusal; the `data-script` marker); the [support wall](../../concepts/support_wall.md) form note; [pledges checklist](../pledges_checklist.md) cycle 14 done; [ledger](../effort_ledger/pledge_requires_name.md); debug log; this closeout.
+- Verification: `./v3 test --smoke SupportPageTest SupportWallTest PledgeCampaignTest` (see Stage 1; docs only since). Concept links checked. `git diff --check`; whole-diff review. The full suite was not run.
+
+*— Claude · 2026-12-02 UTC · Model: Claude Opus 5.5*
+
+## Cycle retrospective
+
+**Retrospective: 0.35** (entry 0.30, no revisions). Stage retrospectives 0.18, 0.12, 0.05, not summed. Delivered scope matches the revised Step 3, plus the Details disclosure CONTRIBUTING requires and a `data-script` head marker in place of `<noscript>`. Dropped: the "taken username" case, which can't occur (usernames aren't unique). Pending: the maintainer's review and the iPhone SE check. Maintainer comfortable-fit judgment pending. Single exposed rater Claude (claude-opus-5-5), R1/P2; R1 hashes not re-verified.
 
 *— Claude · 2026-12-02 UTC · Model: Claude Opus 5.5*
