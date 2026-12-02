@@ -104,3 +104,24 @@ Tests: smoke set plus each stage's tests (`./v3 test --smoke …`); the full sui
 - Estimate details: retrospective above the original for the agent-started-thread rule and the SQL-only marker rewrite.
 
 *— Claude · 2026-12-02 UTC · Model: Claude Opus 5.5 (claude-opus-5-5)*
+
+## Stage 5 - Text views, API and offline reader
+
+**Original estimate: 0.15**
+
+**Retrospective: 0.15**
+
+- Changes:
+  - Text API: `/api/get_thread` prefixes marked posts with `(agent) ` while the flag is on; for a hiding reader it drops marked replies (moving answers up, as the HTML page does), adds `Agent-Replies-Hidden: N`, and answers 404 with a reason for a thread an agent started. `/api/get_post` adds `Agent: marked`, or answers 404 with a reason for a hiding reader. Listing endpoints already go through the shared rule.
+  - Offline snapshot: new `agent_marked_posts` table listing the snapshot's marked posts. The snapshot itself stays the same for everyone.
+  - `offline_reader.js`: `agentHiddenIds()` reads the `agent_view` cookie; the saved board leaves out marked threads, a thread leaves out marked replies (same re-parenting), and a thread an agent started says why it isn't shown. Updates replace the marks for the threads they carry. Snapshots without the table hide nothing.
+  - The cookie is no longer `HttpOnly`, because the offline reader reads it; it holds only `show` or `hide`.
+- Verification:
+  - `AgentOptOutPageTest::testTextApiAndOfflineSnapshotCarryTheMarks`: text API in both modes; a snapshot built from the read model lists both marked posts and still contains them.
+  - New `AgentOptOutOfflineReaderTest` (node): board filtering with no cookie, other cookies, hide, show, and an older snapshot.
+  - `./v3 test --smoke AgentOptOutPageTest AgentOptOutOfflineReaderTest PublicOfflineSnapshotBuilderTest PublicOfflineSnapshotManifestTest AbsentRetractionSnapshotTest OfflineSnapshotPresentationTest OfflineSnapshotThreadPresentationTest`: all pass.
+  - Not done: a manual airplane-mode check in the installed app on a phone. That needs a deploy; it's listed under Stage 8's production checks.
+- Notes: none.
+- Estimate details: as planned.
+
+*— Claude · 2026-12-02 UTC · Model: Claude Opus 5.5 (claude-opus-5-5)*

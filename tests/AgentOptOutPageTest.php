@@ -140,6 +140,38 @@ final class AgentOptOutPageTest
         assertSame(false, $hiding);
     }
 
+    public function testTextApiAndOfflineSnapshotCarryTheMarks(): void
+    {
+        [$application, $repositoryRoot, $databasePath] = $this->environment(true);
+        $this->commitPosts($repositoryRoot, [
+            'reply-agentx1' => "Post-ID: reply-agentx1\nCreated-At: 2026-06-01T00:00:01Z\nBoard-Tags: general\nThread-ID: root-001\nParent-ID: root-001\nAgent: yes\n\nAgentreplyzz text.\n",
+            'thread-agentx3' => "Post-ID: thread-agentx3\nCreated-At: 2026-06-01T00:00:03Z\nBoard-Tags: general\nSubject: Agentthreadzz subject\nAgent: yes\n\nAgentthreadzz body.\n",
+        ]);
+        $snapshotPath = dirname($databasePath) . '/snapshot.sqlite3';
+        try {
+            $shownThread = $this->render($application, 'GET', '/api/get_thread?thread_id=root-001');
+            $shownPost = $this->render($application, 'GET', '/api/get_post?post_id=reply-agentx1');
+            (new \ForumRewrite\Offline\PublicOfflineSnapshotBuilder())->build($databasePath, $snapshotPath);
+            $_COOKIE = ['agent_view' => 'hide'];
+            $hiddenThread = $this->render($application, 'GET', '/api/get_thread?thread_id=root-001');
+            $hiddenPost = $this->render($application, 'GET', '/api/get_post?post_id=reply-agentx1');
+        } finally {
+            $_COOKIE = [];
+            putenv(self::FLAG);
+            \ForumRewrite\Support\AgentView::reset();
+        }
+        assertStringContains('[reply-agentx1] (agent) Agentreplyzz text.', $shownThread);
+        assertStringContains("Agent: marked\n", $shownPost);
+        assertStringNotContains('Agentreplyzz', $hiddenThread);
+        assertStringContains('Agent-Replies-Hidden: 1', $hiddenThread);
+        assertStringContains('post hidden: marked as agent', $hiddenPost);
+        $snapshot = new PDO('sqlite:' . $snapshotPath);
+        $marked = $snapshot->query('SELECT post_id FROM agent_marked_posts ORDER BY post_id')->fetchAll(PDO::FETCH_COLUMN);
+        assertSame(['reply-agentx1', 'thread-agentx3'], $marked);
+        // The shared copy is never filtered: both posts are in it.
+        assertSame('2', (string) $snapshot->query("SELECT COUNT(*) FROM posts WHERE post_id IN ('reply-agentx1', 'thread-agentx3')")->fetchColumn());
+    }
+
     /** @param array<string, string> $posts */
     private function commitPosts(string $repositoryRoot, array $posts): void
     {

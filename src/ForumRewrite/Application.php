@@ -3660,7 +3660,8 @@ final class Application
                 'expires' => time() + \ForumRewrite\Support\AgentView::COOKIE_LIFETIME,
                 'path' => '/',
                 'secure' => ($_SERVER['HTTPS'] ?? '') !== '' && ($_SERVER['HTTPS'] ?? '') !== 'off',
-                'httponly' => true,
+                // The offline reader reads it too, so it is not HttpOnly; it holds only show or hide.
+                'httponly' => false,
                 'samesite' => 'Lax',
             ]);
         }

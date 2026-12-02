@@ -150,13 +150,27 @@
       else if (Number(replyCount) >= 3) level += 1;
       return Math.min(8, level);
     },
+    // Posts marked as agent, when this reader chose to hide them (the agent_view cookie) and the
+    // snapshot says which posts are marked. Older snapshots have no list, so nothing is hidden.
+    agentHiddenIds: function (database) {
+      if (!/(?:^|;\s*)agent_view=hide(?:;|$)/.test(String(document.cookie || ""))) return null;
+      var table = database.exec("SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'agent_marked_posts'")[0];
+      if (!table) return null;
+      var result = database.exec("SELECT post_id FROM agent_marked_posts")[0];
+      var ids = {};
+      (result && result.values ? result.values : []).forEach(function (row) { ids[String(row[0])] = true; });
+      return ids;
+    },
     boardRows: function (database) {
+      var hiddenIds = snapshotPresentation.agentHiddenIds(database);
       var result = database.exec(
         "SELECT t.root_post_id, t.subject, t.body_preview, t.reply_count, t.last_activity_at, t.author_label, "
         + "t.root_post_created_at, t.thread_labels_json, t.board_tags_json, t.score_total, p.body "
         + "FROM threads t LEFT JOIN posts p ON p.post_id = t.root_post_id"
       )[0];
-      return (result && result.values ? result.values : []).map(function (row) {
+      return (result && result.values ? result.values : []).filter(function (row) {
+        return !hiddenIds || !hiddenIds[String(row[0] || "")];
+      }).map(function (row) {
         return {
           id: String(row[0] || ""),
           subject: String(row[1] || ""),
@@ -596,6 +610,26 @@
         [options.threadId]
       )[0];
       var rows = result && result.values ? result.values : [];
+      var hiddenIds = snapshotPresentation.agentHiddenIds(options.database);
+      if (hiddenIds && rows.length) {
+        if (hiddenIds[String(options.threadId)]) {
+          options.setStatus("This thread was started by an AI agent. You chose to hide posts marked as agent.", "error");
+          if (options.onMissing) options.onMissing();
+          return false;
+        }
+        // A reply under a hidden one moves up to its nearest shown ancestor, as online.
+        var parents = {};
+        rows.forEach(function (row) { parents[String(row[0])] = row[1] === null ? null : String(row[1]); });
+        rows = rows.filter(function (row) { return !hiddenIds[String(row[0])]; }).map(function (row) {
+          var parent = row[1] === null ? null : String(row[1]);
+          var steps = 0;
+          while (parent !== null && hiddenIds[parent] && steps++ < 1000) parent = parents[parent] === undefined ? String(options.threadId) : parents[parent];
+          if (parent === (row[1] === null ? null : String(row[1]))) return row;
+          var copy = row.slice();
+          copy[1] = parent === null ? String(options.threadId) : parent;
+          return copy;
+        });
+      }
       if (!rows.length) {
         options.setStatus("This thread is not in the saved snapshot. Reconnect to read it online.", "error");
         if (options.onMissing) options.onMissing();
@@ -745,6 +779,16 @@
       if (unavailableTable) {
         var unavailable = update.exec("SELECT post_id FROM unavailable_expansions")[0];
         if (unavailable) unavailable.values.forEach(function (row) { database.run("DELETE FROM posts WHERE post_id = ?", [row[0]]); });
+      }
+      var markedTable = update.exec("SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'agent_marked_posts'")[0];
+      if (markedTable) {
+        // The update's threads are complete, so their marks replace the old ones.
+        database.run("CREATE TABLE IF NOT EXISTS agent_marked_posts (post_id TEXT PRIMARY KEY)");
+        if (threads) threads.values.forEach(function (row) {
+          database.run("DELETE FROM agent_marked_posts WHERE post_id IN (SELECT post_id FROM posts WHERE thread_id = ?)", [row[0]]);
+        });
+        var marked = update.exec("SELECT post_id FROM agent_marked_posts")[0];
+        if (marked) marked.values.forEach(function (row) { database.run("INSERT OR IGNORE INTO agent_marked_posts (post_id) VALUES (?)", [row[0]]); });
       }
       var excludedTable = update.exec("SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'excluded_posts'")[0];
       if (excludedTable) {
