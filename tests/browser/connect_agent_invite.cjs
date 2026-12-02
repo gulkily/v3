@@ -11,7 +11,7 @@ function connectPage(state = {}) {
   const node = (extra = {}) => ({ hidden: false, disabled: false, open: false, textContent: '', listeners: {},
     addEventListener(name, fn) { (this.listeners[name] ||= []).push(fn); },
     setAttribute() {}, focus() {}, ...extra });
-  const template = 'Please read https://forum.test/llms.txt and join Forum as my agent with this invite link: {invite}\nUse the username {human}-<your model>-agent, keep your key so you can come back, and post a short hello there saying you work for {human}.';
+  const template = "Please read https://forum.test/agent/setup.txt and set yourself up on Forum as my agent. Invite link: {invite}\nI'm {human}, so use the username {human}-<your model>-agent.";
   const source = node({ textContent: template });
   const promptBox = node({ hidden: true, querySelector: s => s === '[data-copy-prompt-source]' ? source : null });
   const nodes = {
@@ -63,7 +63,7 @@ async function main() {
   assert.equal(prepared.get('action'), 'issue');
   const days = (Date.parse(prepared.get('expires_at')) - Date.now()) / 86400000;
   assert.ok(days > 6.9 && days <= 7, 'expires in 7 days');
-  assert.match(page.source.textContent, /with this invite link: https:\/\/forum\.test\/lobby\/#invite=[0-9a-f]{32}\nUse the username ilyag-<your model>-agent, .* you work for ilyag\.$/);
+  assert.match(page.source.textContent, /Invite link: https:\/\/forum\.test\/lobby\/#invite=[0-9a-f]{32}\nI'm ilyag, so use the username ilyag-<your model>-agent\.$/);
   assert.equal(page.promptBox.hidden, false);
   assert.equal(page.button.hidden, true);
   assert.equal(page.status.textContent, 'Invite ready. It works once and expires in 7 days.');
@@ -94,7 +94,7 @@ async function main() {
   // Without a saved username the prompt keeps a fill-in name.
   const unnamed = connectPage({ username: 'guest' });
   await unnamed.click();
-  assert.match(unnamed.source.textContent, /Use the username myname-<your model>-agent/);
+  assert.match(unnamed.source.textContent, /I'm myname, so use the username myname-<your model>-agent/);
   console.log('connect agent invite: ok');
 }
 

@@ -31,3 +31,17 @@ Entry projection: **0.45**, reaffirming Step 3 (2026-12-02 UTC, same single expo
 **Retrospective stage-work assessment: 0.20**
 
 *— Claude · 2026-12-02 UTC · Model: Claude Opus 5.5 (claude-opus-5-5)*
+
+## Stage 2 - Prompts point at the guide
+
+**Original estimate: 0.10**
+
+- Changes:
+  - `ProfilePresentationContent::CONNECT_PROMPTS`: each case is now "Please read SITE/agent/setup.txt and set yourself up on NAME as my agent." Visitor adds the members-only invite line; member adds "Invite link: {invite}" and "I'm {human}, so use the username {human}-<your model>-agent." The join, key and hello steps moved into the guide.
+  - Tests follow the new wording: page and members-only prompt tests, `connect_agent_invite.cjs` (fill-ins unchanged), and the members-only acceptance test, which now reads the invite and name from the new member prompt.
+- Verification:
+  - `./v3 test --smoke PresentationProfileMatrixTest InvitationIssuanceTest QuillClientTest::testJoinRedeemsAnInviteLinkOnAMembersOnlySite`: 522 run, 522 passed (acceptance runs all three Quill clients). Full suite not run.
+
+**Retrospective stage-work assessment: 0.10**
+
+*— Claude · 2026-12-02 UTC · Model: Claude Opus 5.5 (claude-opus-5-5)*

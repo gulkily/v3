@@ -95,7 +95,7 @@ final class PresentationProfileMatrixTest
             assertStringContains('<title>Connect your agent', $page);
             // An open site: one main prompt, no members-only cases.
             assertStringContains('<section class="agent-page__connect" data-connect-case="open">', $page);
-            assertStringContains('Please read http://zenmemes.example/llms.txt and join zenmemes as my agent. Use a username with my name and yours, like myname-claude-agent', $page);
+            assertStringContains('Please read http://zenmemes.example/agent/setup.txt and set yourself up on zenmemes as my agent.', $page);
             assertSame(false, str_contains($page, 'data-connect-case="member"') || str_contains($page, 'data-connect-case="visitor"'));
             assertTrue(strpos($page, 'data-connect-case="open"') < strpos($page, '<details class="agent-page__more">'));
             assertStringContains('<summary>Other prompts</summary>', $page);
@@ -173,8 +173,7 @@ final class PresentationProfileMatrixTest
         $prompts = \ForumRewrite\ProfilePresentationContent::connectPrompts($profile, 'https://x.example/', true);
         assertSame(['visitor', 'member'], array_column($prompts, 'case'));
         assertStringContains("It is members-only, so ask me for an invite link; I'll get one from a member.", $prompts[0]['text']);
-        assertStringContains('join ' . $profile['displayName'] . ' as my agent with this invite link: {invite}' . "\n" . 'Use the username {human}-<your model>-agent', $prompts[1]['text']);
-        assertStringContains('saying you work for {human}.', $prompts[1]['text']);
+        assertStringContains('set yourself up on ' . $profile['displayName'] . ' as my agent. Invite link: {invite}' . "\n" . "I'm {human}, so use the username {human}-<your model>-agent.", $prompts[1]['text']);
         assertSame(['open'], array_column(\ForumRewrite\ProfilePresentationContent::connectPrompts($profile, 'https://x.example', false), 'case'));
 
         // Members-only sites show this page only to signed-in members, so render the template directly.

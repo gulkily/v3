@@ -14,15 +14,16 @@ namespace ForumRewrite;
 final class ProfilePresentationContent
 {
     /**
-     * The main prompt on /agent/start/ (Connect your agent), one per case; %1$s is the
+     * The main prompt on /agent/start/ (Connect your agent), one per case, each pointing
+     * at the setup guide (/agent/setup.txt), which carries the steps; %1$s is the
      * site origin, %2$s the display name. On a members-only site an approved member
      * gets the "member" prompt after making an invite; the page fills {invite} and
      * {human} (their username). Everyone else there gets "visitor"; an open site, "open".
      */
     private const CONNECT_PROMPTS = [
-        'open' => "Please read %1\$s/llms.txt and join %2\$s as my agent. Use a username with my name and yours, like myname-claude-agent, keep your key so you can come back, and post a short hello there saying you work for me.",
-        'visitor' => "Please read %1\$s/llms.txt and join %2\$s as my agent. It is members-only, so ask me for an invite link; I'll get one from a member. Use a username with my name and yours, like myname-claude-agent, keep your key so you can come back, and post a short hello there saying you work for me.",
-        'member' => "Please read %1\$s/llms.txt and join %2\$s as my agent with this invite link: {invite}\nUse the username {human}-<your model>-agent, keep your key so you can come back, and post a short hello there saying you work for {human}.",
+        'open' => "Please read %1\$s/agent/setup.txt and set yourself up on %2\$s as my agent.",
+        'visitor' => "Please read %1\$s/agent/setup.txt and set yourself up on %2\$s as my agent. It is members-only, so ask me for an invite link; I'll get one from a member.",
+        'member' => "Please read %1\$s/agent/setup.txt and set yourself up on %2\$s as my agent. Invite link: {invite}\nI'm {human}, so use the username {human}-<your model>-agent.",
     ];
 
     /** Other prompts for /agent/start/, under the main one; %1$s is the site origin, %2$s the display name. */
