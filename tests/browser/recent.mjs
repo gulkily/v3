@@ -8,7 +8,7 @@ import {once} from 'node:events';
 const {chromium}=await import(process.env.PLAYWRIGHT_MODULE||'playwright-core');
 const project=resolve(new URL('../..',import.meta.url).pathname);
 const parent=await mkdtemp(join(tmpdir(),'recent-browser-')),root=join(parent,'fixture');
-const env={...process.env,FORUM_SITE_ID:'zenmemes',SIGNED_REACTION_TEST_ROOT:root,FORUM_SECRETS_PATH:join(root,'absent.php'),VISITOR_STATISTICS_DATABASE_PATH:join(root,'visitors.sqlite3')};
+const env={...process.env,FORUM_SITE_ID:'zenmemes',FORUM_ZALGO_THEME_ENABLED:'1',FORUM_VAPORGEIST_THEME_ENABLED:'1',SIGNED_REACTION_TEST_ROOT:root,FORUM_SECRETS_PATH:join(root,'absent.php'),VISITOR_STATISTICS_DATABASE_PATH:join(root,'visitors.sqlite3')};
 const seed=spawnSync('php',[join(project,'tests/Support/recent_browser_fixture.php'),root],{env,encoding:'utf8'});assert.equal(seed.status,0,seed.stderr);
 const {themes}=JSON.parse(seed.stdout);
 const socket=createServer().listen(0,'127.0.0.1');await once(socket,'listening');const port=socket.address().port;await new Promise(r=>socket.close(r));
@@ -19,7 +19,7 @@ try {
  for(let i=0;i<60;i++){try{await fetch(base+'/api/version');break}catch{await new Promise(r=>setTimeout(r,100))}}
  for(const width of [390,1280])for(const theme of themes){
   const context=await browser.newContext({viewport:{width,height:900},serviceWorkers:'block'});
-  await context.addInitScript(theme=>{localStorage.setItem('forum-zenmemes-theme',theme)},theme);
+  await context.addInitScript(theme=>{localStorage.setItem('forum-zenmemes-theme',theme);localStorage.setItem('forum_nav_slots',JSON.stringify({v:2,slots:['board','calendar','recent'],visits:{}}))},theme);
   const page=await context.newPage();await page.goto(base+'/recent/');
   assert.equal(await page.locator('html').getAttribute('data-resolved-theme'),theme);
   assert.equal(await page.locator('.recent-entry').count(),50);
@@ -28,7 +28,7 @@ try {
    console.log('Local Recent timing: '+JSON.stringify(await page.evaluate(()=>({responseMs:performance.getEntriesByType('navigation')[0].responseEnd,paintMs:performance.getEntriesByName('first-contentful-paint')[0]?.startTime}))))
   }
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true,`${theme} ${width} overflow`);
-  const nav=page.locator('.site-header a[href="/recent/"]');await nav.scrollIntoViewIfNeeded();assert.equal(await nav.isVisible(),true);
+  const nav=page.locator('.site-header a[data-tab="recent"]');await nav.scrollIntoViewIfNeeded();assert.equal(await nav.isVisible(),true);
   if(['word97','chicago','midnight'].includes(theme)) {
    assert.match(await nav.evaluate(el=>getComputedStyle(el,'::before').backgroundImage),/data:image\/svg/);
    await page.screenshot({path:`/tmp/recent-${theme}-${width}.png`});
@@ -38,7 +38,7 @@ try {
   await context.close();
  }
  const context=await browser.newContext({javaScriptEnabled:false,viewport:{width:390,height:900},serviceWorkers:'block'});
- const page=await context.newPage();await page.goto(base+'/');await page.locator('.site-header a[href="/recent/"]').click();
+ const page=await context.newPage();await page.goto(base+'/');await page.locator('.account-menu__trigger').click();await page.locator('.account-menu__more a[href="/recent/"]').click();
  assert.equal(await page.locator('.recent-entry').count(),50);
  await page.getByRole('link',{name:'Next',exact:true}).focus();await page.keyboard.press('Enter');await page.waitForURL(/\?page=2$/);
  assert.ok(await page.locator('.recent-entry').count()>0);assert.ok(await page.locator('.recent-entry').count()<50);

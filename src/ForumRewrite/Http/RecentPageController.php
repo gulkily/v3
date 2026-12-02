@@ -101,13 +101,15 @@ final class RecentPageController
     }
 
     /**
-     * Adds what a Recent row shows: the link to the exact post, the thread title and a one-line excerpt.
+     * Adds what a Recent row shows: the link to the exact post, the thread title, the post's own text
+     * and whether the row continues a run of posts from the same thread.
      *
      * @param list<array<string, mixed>> $items rows from RecentPostRepository
      * @return list<array<string, mixed>>
      */
     public static function present(array $items): array
     {
+        $previousThread = null;
         foreach ($items as &$item) {
             $item['is_reply'] = $item['post_id'] !== $item['thread_id'];
             // Open the thread, anchored to the reply's card; a post whose thread is unavailable keeps its own page.
@@ -119,8 +121,29 @@ final class RecentPageController
             if (trim((string)$item['body']) === '') {
                 $item['excerpt'] = trim((string)$item['subject']) !== '' ? $item['subject'] : 'Post';
             }
+            $item['thread_href'] = $item['context_id'] === null ? null : '/threads/' . rawurlencode($item['thread_id']);
+            // A reply right after another post of the same thread names the thread only once, on the first row.
+            $item['continues_thread'] = $item['is_reply'] && $item['context_id'] !== null && $previousThread === $item['thread_id'];
+            $previousThread = $item['context_id'] === null ? null : $item['thread_id'];
+            if (!$item['is_reply'] && trim((string)$item['context_subject']) === '') {
+                $item['excerpt'] = self::afterTitle((string)$item['context_title'], (string)$item['excerpt']);
+            }
         }
         unset($item);
         return $items;
+    }
+
+    /**
+     * An untitled thread's title is the start of its body; its text line picks up where the title
+     * stopped, so the opening is not shown twice. Empty when the title already holds all of it.
+     */
+    private static function afterTitle(string $title, string $excerpt): string
+    {
+        $stem = str_ends_with($title, '...') ? rtrim(substr($title, 0, -3)) : $title;
+        if ($stem === '' || !str_starts_with($excerpt, $stem)) {
+            return $excerpt === $title ? '' : $excerpt;
+        }
+        $rest = ltrim(substr($excerpt, strlen($stem)), " \t.,:;-");
+        return $rest === '' ? '' : '…' . $rest;
     }
 }

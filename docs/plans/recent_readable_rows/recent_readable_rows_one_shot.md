@@ -8,7 +8,7 @@ Effort study: `railspike-effort` / `v3/recent_readable_rows`; host ledger [recen
 
 **Cycle estimate: 0.20**
 
-Status: planned; next permitted action: implement on `feat/recent-readable-rows`.
+Status: implemented, PR open; next permitted action: maintainer merge, deploy and a look at Recent on a phone.
 
 ## Original request
 
@@ -55,15 +55,40 @@ Concepts touched: none.
 
 `./v3 test --smoke RecentPostTest` plus the Unread page tests that render rows; `node tests/browser/recent.mjs` and the Unread browser test if the environment runs them; headless screenshots of `/recent/` on a local instance in each theme at 375px and once at desktop width. The full suite is not run (maintainer runs it). Production is not verified. Recovery: the change is a template and CSS change; reverting the PR restores the old rows.
 
-Starting revision and branch: `bd8d3d4`, `feat/recent-readable-rows`. Planning commit: pending.
+Starting revision and branch: `bd8d3d4`, `feat/recent-readable-rows`. Planning commit: `2fb732b`. Completion commit: pending (a record cannot hold its own hash).
 
 ## Study history
 
 - 2026-12-02 UTC, intake and entry: **0.20**. Claude, single exposed rater: the estimate was made after reading the Recent template, controller and theme rules and building the mockup, so it is not a blind intake. R1 not reverified this session.
+- 2026-12-02 UTC, closeout: retrospective **0.25**. The row change itself matched the estimate; two browser tests that already failed on `bd8d3d4` were fixed in the work. Same rater. Maintainer comfortable-fit judgment pending.
 
 ## Execution history
 
 - 2026-12-02: claim check: `./v3 feedback claim --site=https://zenmemes.com` reports the site keeps no backlog claims; no branch or PR names either item.
 - 2026-12-02: both items are `untriaged`. Checked: real requests (reported by the maintainer and a triage reply), not already done on main, and F69 is the "more text in the summary" half of the same row change. Built together as one cycle.
+
+- 2026-12-02: first browser screenshots showed new-thread titles landing in the row's second grid column: the board's title is a row's first child, so it never needed a column, but here it follows the context line. Fixed with an explicit column (a correction inside this cycle).
+- 2026-12-02: `RecentPostTest` caught that a reply whose thread is unavailable lost the words "Unavailable thread"; the context line now says "replied in Unavailable thread" without a link (correction).
+- 2026-12-02: pre-existing failures on `bd8d3d4`, fixed per the rule that tests failing on the base commit are fixed in the work: `tests/browser/recent.mjs` (two Recent links in the header since phone tabs became earned slots, and Zalgo and Vaporgeist listed as permitted but off behind their flags) and `tests/browser/inbox_catch_up.mjs` (Node's fetch crashed with `assert(!this.paused)` while the startup poll loaded the whole Unread page). Recent now gives the test browser a Recent tab, reaches Recent through More on the no-JavaScript phone check, and turns both flagged themes on; Unread polls `/api/version` instead. Test changes only.
+
+## Outcome
+
+- Recent and Unread rows lead with what was said. A reply shows "<author> replied in <thread> · <date>" (Pending chip kept) and up to three lines of its own text; the thread title links to the thread, the text to the reply in it. A reply right after another post of the same thread says "<author> replied · <date>" and hangs under the row above, indented with a rule and no separator (`data-continues`). A new thread shows "<author> started a thread · <date>", its title and up to two lines of body; when the title came from the body, the body line starts with "…" where the title stopped, or is left out when the title holds it all.
+- Rows on Recent and Unread get 0.8rem above and below (board rows keep 0.6rem). Themes that set their own row padding (Ochre) keep it; Ochre still hides new-thread excerpts and thumbnails but shows reply text.
+- `RecentPageController::present()` adds `thread_href`, `continues_thread` and the title-free body line; `recent_entry.php` marks rows with `data-kind` and `data-continues` so the `class="thread-row recent-entry"` string tests count is unchanged.
+
+## Verification
+
+- Passed: `./v3 test --smoke RecentPostTest InboxPageTest` (515/515). `RecentPostTest` adds checks for the context line, a five-reply run naming its thread once (four `data-continues` rows), "started a thread", reply text as the row link, and a new test for the untitled-thread body line.
+- Passed: `node tests/browser/recent.mjs` (23 themes at 390 and 1280px, icons, no-JavaScript paging, anchored reply, Back/reload, offline reconnect) after fixing it. `node tests/browser/inbox_catch_up.mjs` passed 4 of 5 runs after its fix; one run still ended in Node's fetch crash, so it may be intermittent in this environment.
+- Screenshots: zenmemes.com's public content imported into a scratch local instance (`./v3 import-instance`), `/recent/` in all 23 themes at 390px and 1280px, none with horizontal overflow; reviewed every phone shot and Gloss, Ochre and Word 97 at desktop, plus Gloss, Ochre and Word 97 with list thumbnails on. Approvals were not imported, so every author shows Pending there.
+- Not run: the full suite. Not verified: production, and Unread in a browser beyond `inbox_catch_up.mjs`.
+- `./v3 feedback check` reports one problem, in PF-20261202-F01 (its source line format); it is there on `bd8d3d4` too and is outside this cycle.
+
+## Final review
+
+Diff: `RecentPageController.php`, `recent_entry.php`, `site.css`, `RecentPostTest.php`, the two browser tests, both feedback items, this record, the index, the ledger and the debug log. No query, ordering, URL or paging change. Reused the row grid, thumbnail column, author and date helpers; the only new classes are `recent-entry__context`, `recent-entry__text` and `recent-entry__thread`. Open point for the maintainer: continuation rows also apply on Unread, whose sections list oldest first.
+
+Commit/merge/publication status: planning commit `2fb732b`; completion commit pending at writing; branch pushed and PR opened after it. Not merged or deployed.
 
 *Claude Opus 5.5, 2026-12-02*

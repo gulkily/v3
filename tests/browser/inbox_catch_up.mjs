@@ -22,7 +22,7 @@ const server = spawn('php', ['-S', `127.0.0.1:${port}`, `${project}/tests/Suppor
 async function reset(next = 'ok') { await writeFile(stateFile, `Replies: r1,r2\nNew: n1\nNext: ${next}\nPosts: \nCount calls: 0\n`); }
 async function steer(next) { await writeFile(stateFile, (await readFile(stateFile, 'utf8')).replace(/^Next: .*$/m, `Next: ${next}`)); }
 async function state() { return Object.fromEntries((await readFile(stateFile, 'utf8')).trim().split('\n').map(line => line.split(/: ?(.*)/s).slice(0, 2))); }
-for (let i = 0; i < 50; i++) { try { await fetch(origin + '/unread'); break; } catch { await new Promise(r => setTimeout(r, 100)); } }
+for (let i = 0; i < 50; i++) { try { const response = await fetch(origin + '/api/version'); await response.text(); break; } catch { await new Promise(r => setTimeout(r, 100)); } }
 
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || '/opt/google/chrome/chrome', headless: true, args: ['--no-sandbox'] });
 try {
