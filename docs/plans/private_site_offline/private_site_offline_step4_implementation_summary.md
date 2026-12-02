@@ -91,3 +91,23 @@ Step 3 approved 2026-12-02; commit `9f33e3e`. Planning commits: `f207d5b` (Step 
 **Retrospective stage work: 0.05**
 
 *— Claude Opus 5.5 · 2026-12-02 UTC*
+
+## Stage 5 - Sign-out clears saved private copies
+
+**Original estimate: 0.10**
+
+- Changes:
+  - `public/assets/pwa_registration.js`: `window.forumDropPrivateOfflineCopies()` deletes every cache with the site's `offlineCachePrefix` (reader, snapshot, revision, nav copies) when `<html data-approved-members-only="1">`; on a public site it does nothing.
+  - `public/assets/browser_signing.js`: the shared `clearAuthenticatedIdentity()` calls it after the server confirms sign-out. Sign-out entry points found: removing the active key, and switching to a different key (both go through this function). A failure to delete is logged, not shown; the sign-out itself already succeeded.
+  - Reuse: same prefix-based cache deletion as `nav_cached_copy.js`; the revision lives in the same cache, so no worker message was needed (plan said "tell the worker to drop its revision").
+- Verification:
+  - `OfflineNavigationWorkerTest::testSignOutOnAPrivateSiteRemovesTheSavedCopies` (private: only another site's cache is left; source check that sign-out calls the helper) and `testSignOutOnAPublicSiteKeepsThePublicCopy`.
+  - `./v3 test --smoke OfflineNavigationWorkerTest`: 521 passed, 0 failed. The "no such table: threads" log line comes from `testFrontControllerSanitizesUnexpectedApplicationFailure` and shows on the base smoke set too. Full suite not run.
+- Notes:
+  - A session that just expires on the server is not a sign-out and keeps the copy, as Step 2 specified.
+  - Not covered: clearing site data from iOS Settings, which removes everything anyway.
+- Estimate details: original scope as planned; no revision.
+
+**Retrospective stage work: 0.08**
+
+*— Claude Opus 5.5 · 2026-12-02 UTC*

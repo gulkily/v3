@@ -555,6 +555,49 @@ NODE;
         assertSame('outbox', $result['shell']);
     }
 
+    /** private_site_offline: sign-out removes the site's offline caches on a private site only. */
+    private function dropOnSignOut(bool $privateSite): array
+    {
+        $script = <<<'NODE'
+const fs = require('fs'), vm = require('vm');
+const privateSite = process.argv[2] === '1';
+let names = ['zenmemes-offline-reader-v16', 'zenmemes-offline-reader-nav-copy', 'someone-elses-cache'];
+const window = {
+  forumBrowserRuntime: { offlineDiagnosticKey: 'zenmemes-offline-registration-error', offlineCachePrefix: 'zenmemes-offline-reader-' },
+  caches: { keys: async () => names, delete: async (name) => { names = names.filter((n) => n !== name); return true; } },
+  addEventListener() {}, localStorage: { setItem() {}, removeItem() {} }, location: { href: 'https://forum.test/', origin: 'https://forum.test' }
+};
+const document = { documentElement: { getAttribute: (name) => name === 'data-approved-members-only' ? (privateSite ? '1' : '0') : null } };
+const navigator = { serviceWorker: { addEventListener() {} }, onLine: true };
+vm.runInNewContext(fs.readFileSync(process.argv[1], 'utf8'), { window, document, navigator, console, Promise });
+window.forumDropPrivateOfflineCopies().then((dropped) => process.stdout.write(JSON.stringify({ dropped, left: names })));
+NODE;
+        exec(sprintf('node -e %s %s %s', escapeshellarg($script), escapeshellarg(__DIR__ . '/../public/assets/pwa_registration.js'), $privateSite ? '1' : '0') . ' 2>&1', $output, $exitCode);
+        if ($exitCode !== 0) {
+            throw new RuntimeException('Sign-out cache contract failed: ' . implode("\n", $output));
+        }
+
+        return json_decode(implode("\n", $output), true, 512, JSON_THROW_ON_ERROR);
+    }
+
+    public function testSignOutOnAPrivateSiteRemovesTheSavedCopies(): void
+    {
+        $outcome = $this->dropOnSignOut(true);
+
+        assertSame(['someone-elses-cache'], $outcome['left']);
+        $signing = (string) file_get_contents(__DIR__ . '/../public/assets/browser_signing.js');
+        $start = strpos($signing, 'async function clearAuthenticatedIdentity()');
+        assertStringContains('forumDropPrivateOfflineCopies', substr($signing, $start, 900));
+    }
+
+    public function testSignOutOnAPublicSiteKeepsThePublicCopy(): void
+    {
+        $outcome = $this->dropOnSignOut(false);
+
+        assertSame([], $outcome['dropped']);
+        assertSame(3, count($outcome['left']));
+    }
+
     public function testNotificationTapOpensItsPageInTheOpenWindowOrANewOne(): void
     {
         $script = <<<'NODE'
