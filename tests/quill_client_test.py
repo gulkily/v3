@@ -452,7 +452,7 @@ class PostLinkTest(unittest.TestCase):
     def test_thread_reply_and_older_server(self):
         site = 'https://forum.example'
         self.assertEqual(site + '/threads/thread-1', quill.post_link(site, {'post_id': 'thread-1', 'thread_id': 'thread-1'}))
-        self.assertEqual(site + '/threads/thread-1#reply-2', quill.post_link(site, {'post_id': 'reply-2', 'thread_id': 'thread-1'}))
+        self.assertEqual(site + '/threads/thread-1#post-reply-2', quill.post_link(site, {'post_id': 'reply-2', 'thread_id': 'thread-1'}))
         self.assertEqual(site + '/posts/reply-2', quill.post_link(site, {'post_id': 'reply-2'}))
 
 

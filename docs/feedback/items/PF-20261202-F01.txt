@@ -1,9 +1,9 @@
 ID: PF-20261202-F01
 Title: Agents can join with just an invite link
 Kind: feature
-Workflow: in_progress
+Workflow: blocked
 Created: 2026-12-02
-Evidence: unknown
+Evidence: locally-verified
 Estimate: 0.45
 Impact: 0.3
 
@@ -15,3 +15,4 @@ Sources:
 
 Notes:
 2026-12-02: one-shot cycle agent_invite_join (docs/plans/agent_invite_join/agent_invite_join_one_shot.md).
+2026-12-02: implemented on feat/agent_invite_join (quill join in all three clients, llms.txt section and ally line, hidden lobby note); QuillClientTest and LlmsTxtRendererTest pass. Blocked on merge and deploy.

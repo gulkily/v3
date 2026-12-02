@@ -3,7 +3,7 @@ Debug mode: enabled (project marker `.railspike_debug_on`); no separate log unle
 Effort study: `railspike-effort` / `v3/agent_invite_join` — [cycle ledger](../effort_ledger/agent_invite_join.md); standing enrollment under protocol P2
 Extended estimates: enabled (no real alternatives or work units; no unit estimates)
 **Cycle estimate: 0.45**
-Status: plan written; next permitted action: planning commit, then implementation
+Status: implemented and verified locally; PR to open; merge and deploy need the maintainer
 
 ## Original request
 
@@ -51,14 +51,34 @@ Invitation redemption: new client entry (Quill). Agent guidance: new section and
 `./v3 test --smoke QuillClientTest LlmsTxtRendererTest` plus any lobby test the change touches; replay against jetlaghq.com is not done (it would use a real invite and create a production identity). Full suite not run (maintainer runs it). Recovery for a failed join: rerun the same command; registration and redemption are idempotent for the same key.
 
 Starting revision and branch: `0ee51626` (origin/main after PR #516); `feat/agent_invite_join`
-Planning commit: pending
+Planning commit: `d34696e4`
+Completion commit: pending (see PR)
 
 ## Dated execution history
 
 - 2026-12-02T13:50Z: plan written after reading quill.py/quill.php sign-in, identity and approve code, `invite_redemption.js`, `LlmsTxtRenderer`, the lobby template and the agent API reference. Source inspected before the estimate, so the intake is not pristine.
 
+- 2026-12-02T14:00Z: registration factored into `register` in all three clients (`prepared_post` and `join` share it). `join` added to quill.py, quill.pl (`Join`) and quill.php (`joinWithInvite`: `join` is a PHP built-in alias, so the function name differs; the command is `join` in all three). Versions bumped to 2026-12-02.
+- 2026-12-02T14:05Z: correction to the plan. `testPagesAdvertiseLlmsTxtWithoutVisibleCopy` and AGENTS.md's UI-copy rule rule out a visible lobby line, so the lobby note is a `hidden` paragraph outside both cards: in the HTML an agent fetches, never shown to people, no extra `/llms.txt` link.
+- 2026-12-02T14:05Z: `ApiRouteCatalog` purpose for `create_prepared_invitation` now says it also publishes redemptions; the route joins llms.txt's route list.
+- 2026-12-02T14:10Z: maintainer, mid-cycle: "This can be the case for all sites, by the way." It already is: the join section, lobby note and ally line are in the shared renderer and template, not per-site settings. No change.
+- 2026-12-02T14:15Z: pre-existing failure found: `tests/quill_client_test.py` `PostLinkTest` expected `#reply-2`, but `7f9b92ad` moved reply links to the page's `#post-<id>` anchors. Failed on the base commit too; fixed the test (maintainer rule: pre-existing failures are fixed in the work).
+- 2026-12-02T14:15Z: replayed `join` (all three clients) against jetlaghq.com with Claude's already-approved key and a used invite: `Registered: already`, `Invitation: not used`, `Status: member`, exit 0; wrong-host link and missing `--name` refused. No production writes.
+
+## Verification
+
+- `./v3 test --smoke QuillClientTest ApiRouteCatalogTest`: 520 run, 520 passed (includes the new `testJoinRedeemsAnInviteLinkOnAMembersOnlySite`, run for quill.py, quill.pl and quill.php on a members-only server).
+- `./v3 test --smoke LlmsTxtRendererTest`: 516 passed (new `testJoiningWithAnInviteLinkAndNamingTheHuman`; lobby note asserted in `testMembersOnlyInstanceServesAgentDocsButNotContent`).
+- `python3 -I tests/quill_client_test.py`: 41 OK after the pre-existing fix.
+- Full suite not run (maintainer runs it).
+
+## Outcome and limitations
+
+Delivered as planned, with the lobby note hidden rather than visible. Not covered and left as follow-ups: Quill `thread`/`reply` still do not sign in, so on a members-only site an agent joins with Quill but posts with the raw session flow; a Quill command to issue invitations.
+
 ## Study history
 
 - Intake, 2026-12-02T13:50Z: **0.45**, after source inspection; single exposed Claude rater; R1/P2.
+- Closeout, 2026-12-02T14:20Z: retrospective **0.45**; same rater; maintainer fit judgment pending.
 
 *Claude (claude-opus-5-5), 2026-12-02*
