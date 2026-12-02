@@ -56,3 +56,24 @@
 ### Uncertain assessments
 
 - Identity marker as a latest-declaration-wins post header instead of a new record family: chosen as the smaller change; flagged for review.
+
+## 2026-12-02T18:10Z — Step 4 handoff
+
+### Necessary/useful instructions
+
+- `step4_implementation_do.md`, one commit per stage with its summary: kept each stage reviewable and made the three plan changes visible where they happened.
+- `AGENTS.md`, fix failing tests found on the base commit: `quill_client_test.py` `PostLinkTest` failed on `87053e0` too and was fixed in Stage 3.
+- Implementation standards, inspect existing components first: `ScoreVisibility::listedSql()` turned out to be the one listing rule shared by the board, tags, search, gallery, profiles and the offline snapshot, which made the filter one change instead of many.
+
+### Redundant/unnecessary instructions
+
+- No supported findings.
+
+### Inapplicable instructions
+
+- Known-user replay stage: no specific user or environment was named.
+- Pull request after the final stage: blocked; this session cannot push to gulkily/v3, so the branch is handed over as a bundle.
+
+### Uncertain assessments
+
+- Whether "Agent posts hidden by default" should be a flag or a separate setting: chose a flag, matching how other site choices are stored.
