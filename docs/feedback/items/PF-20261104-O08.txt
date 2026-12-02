@@ -18,3 +18,4 @@ Existing test procedure remains authoritative: smoke plus affected tests; no ful
 Intake: docs/feedback/triage/2026-11-04_proposals.txt (approved by maintainer 2026-11-04). Local snapshot review only; reported runtime/device conditions were not replayed.
 Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only; impact awaits the maintainer): effort 0.4, impact 0.3. Test_suite_health cycle.
 2026-12-02: `v3/calendar_test_month_query` fixes 6 failing test(s) from the full suite run in docs/plans/full_suite_baseline_20261202.md. Open until the whole suite is clean.
+2026-12-02: `v3/calendar_test_zenmemes_zone` fixes 2 failing test(s) from the full suite run in docs/plans/full_suite_baseline_20261202.md. Open until the whole suite is clean.
