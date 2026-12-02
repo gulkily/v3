@@ -9,6 +9,7 @@ workflow meaning. Missing steps are not reconstructed. Standalone assessments,
 checklists, and proposals remain at the top level or in the collections below.
 
 ## Awaiting review before merge
+- [Retire the test-file registration check](retire_test_file_registration/retire_test_file_registration_one_shot.md) — one-shot: removes TestFileRegistrationTest, which enforced listing test files that the runner now discovers automatically.
 - [Retraction cron test gives the instance a repository](retraction_sweep_test_git/retraction_sweep_test_git_one_shot.md) — one-shot: the retraction cron test initialises a Git repository, which the task worker now requires before discovery.
 - [Busy page tests expect the backoff reload](busy_page_test_backoff/busy_page_test_backoff_one_shot.md) — one-shot: busy page tests expect the 30 s no-script reload and backoff script instead of the old 10 s refresh.
 - [Retraction script check delivers clicks like a browser](retraction_script_test_harness/retraction_script_test_harness_one_shot.md) — one-shot: the retraction script harness delivers clicks to every listener and stubs `document.querySelectorAll`.
