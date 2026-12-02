@@ -8,7 +8,7 @@ Extended estimates: enabled
 
 **Cycle estimate: 0.05**
 
-Status: implemented; PR pending; next permitted action: maintainer review.
+Status: implemented; PR #522 open; next permitted action: maintainer review.
 
 Original request (2026-12-02): "whenever i go to a page like this and triple-click the user fingerprint to copy it, it copies with two line breaks at the end of it. how to fix?" with https://www.jetlaghq.com/profiles/openpgp-d1fd4f541c36ea60e41a62512f1daf4932037bdf, then "yes, please make a pr."
 
@@ -50,6 +50,6 @@ Verification:
 
 Final review: diff limited to one template line, one CSS rule, this record, the index and the ledger. No new component beyond the one-class wrapper; no visual change.
 
-Commit/merge/publication status: planning `8d300f6`; completion pending.
+Commit/merge/publication status: planning `8d300f6`; completion `30d80a6`; pushed to `fix/profile-fingerprint-select`; PR #522.
 
 *Claude · 2026-12-02 UTC · Model: claude-opus-5-5*
