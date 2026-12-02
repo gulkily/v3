@@ -8392,10 +8392,10 @@ NODE;
             $approvedTarget
         );
         $approvedUsers = $this->renderMethod($application, 'GET', '/users/');
-        $pendingUsers = $this->renderMethod($application, 'GET', '/tools/user-access/pending/');
+        $pendingUsers = $this->renderMethod($application, 'GET', '/users/pending/');
 
         $_COOKIE = ['identity_hint' => 'bob'];
-        $pendingUsersForbidden = $this->renderMethod($application, 'GET', '/tools/user-access/pending/');
+        $pendingUsersForbidden = $this->renderMethod($application, 'GET', '/users/pending/');
         $_COOKIE = [];
 
         assertStringNotContains('/users/pending/', $approvedUsersWithoutPending);
@@ -8405,7 +8405,7 @@ NODE;
         assertStringNotContains('Profile:', $approvedUsers);
         assertStringNotContains('Username route:', $approvedUsers);
         assertStringNotContains('/users/pending/', $approvedUsers);
-        assertStringContains('Users Awaiting Approval', $pendingUsers);
+        assertStringContains('Waiting (', $pendingUsers);
         assertStringContains('bob', $pendingUsers);
         assertStringNotContains('alice', $pendingUsers);
         assertStringContains('title="' . $pendingTarget['profile_slug'] . '"', $pendingUsers);
@@ -8434,7 +8434,7 @@ NODE;
         assertStringNotContains('Threads', $pendingUsers);
         assertStringNotContains('Posts', $pendingUsers);
         assertStringNotContains('Bootstrap thread', $pendingUsers);
-        assertStringContains('Only approved users can view pending approvals.', $pendingUsersForbidden);
+        assertStringContains('Only approved users can view the pending approval directory.', $pendingUsersForbidden);
     }
 
     public function testPendingDirectoryRendersLaterActivityWithReadingFriendlyTimestampAndFallback(): void
@@ -8452,7 +8452,7 @@ NODE;
         ]);
 
         $_COOKIE = ['identity_hint' => 'guest'];
-        $pendingUsers = $this->renderMethod($application, 'GET', '/tools/user-access/pending/');
+        $pendingUsers = $this->renderMethod($application, 'GET', '/users/pending/');
         $_COOKIE = [];
 
         assertStringContains('Later pending activity', $pendingUsers);
@@ -8470,7 +8470,7 @@ NODE;
         ]);
 
         $_COOKIE = ['identity_hint' => 'guest'];
-        $fallback = $this->renderMethod($application, 'GET', '/tools/user-access/pending/');
+        $fallback = $this->renderMethod($application, 'GET', '/users/pending/');
         $_COOKIE = [];
 
         assertStringContains('No recorded activity', $fallback);
@@ -8629,7 +8629,7 @@ NODE;
             'POST',
             '/api/approve_user?profile_slug=' . rawurlencode($target['profile_slug'])
         );
-        $pendingUsersAfter = $this->renderMethod($application, 'GET', '/tools/user-access/pending/');
+        $pendingUsersAfter = $this->renderMethod($application, 'GET', '/users/pending/');
         $_COOKIE = [];
 
         assertStringContains('error=Approval requires a browser signature.', $response);
@@ -9190,7 +9190,7 @@ NODE;
             $operator = $this->extractValue($response, 'identity_id');
             $this->seedApprovedIdentity($root, $operator);
             TestViewerSession::signIn($operator);
-            assertStringContains('No access changes recorded yet.', $this->renderMethod($app, 'GET', '/tools/user-access/'));
+            assertStringContains('No access changes recorded yet.', $this->renderMethod($app, 'GET', '/users/pending/'));
             TestViewerSession::signedOut();
             $target = $this->linkGeneratedIdentity($app, 'security-target');
             $writer = new LocalWriteService($root, $db, $artifacts, new CanonicalRecordRepository($root));
@@ -9207,7 +9207,7 @@ NODE;
             foreach ([null, $target['identity_id']] as $viewer) {
                 $_COOKIE = ['identity_hint' => $operator];
                 $viewer === null ? TestViewerSession::signedOut() : TestViewerSession::signIn($viewer);
-                assertStringNotContains('>Security review</a>', $this->renderMethod($app, 'GET', '/tools/user-access/'));
+                assertStringNotContains('>Security review</a>', $this->renderMethod($app, 'GET', '/users/pending/'));
                 foreach ($paths as $path) {
                     $denied = $this->renderMethod($app, 'GET', $path);
                     assertSame(403, http_response_code());
@@ -9222,14 +9222,14 @@ NODE;
             }
             $_COOKIE = [];
             TestViewerSession::signIn($operator);
-            $recent = $this->renderMethod($app, 'GET', '/tools/user-access/');
+            $recent = $this->renderMethod($app, 'GET', '/users/pending/');
             assertStringContains('<h2>Access history</h2>', $recent);
             assertStringContains('Account key approved for security-target', $recent);
             assertStringContains('Acceptance receipt', $recent);
             assertSame(4, substr_count($recent, 'class="access-history-event"'));
             assertStringNotContains('>View all</a>', $recent);
             $change(true); $change(false); $change(true);
-            $recent = $this->renderMethod($app, 'GET', '/tools/user-access/');
+            $recent = $this->renderMethod($app, 'GET', '/users/pending/');
             assertSame(5, substr_count($recent, 'class="access-history-event"'));
             assertStringContains('>View all</a>', $recent);
             assertStringNotContains('Review account key grants', $this->renderMethod($app, 'GET', '/tools/feature-flags/'));

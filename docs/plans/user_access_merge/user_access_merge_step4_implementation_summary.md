@@ -30,3 +30,22 @@ Step 4 entry (2026-12-02 UTC): projection **0.45** reaffirmed from Step 3. Stage
 
 *— Claude · 2026-12-02 UTC · Model: claude-opus-5-5*
 
+## Stage 2 - One queue, Tools addresses redirect
+
+**Original estimate: 0.10**
+
+**Retrospective stage work: 0.10**
+
+- Changes:
+  - `/tools/user-access`, `/tools/user-access/`, `/tools/user-access/pending` and `/tools/user-access/pending/` answer 301 to `/users/pending` through `RouteServices::sendRedirect`, as Inbox → Unread does.
+  - Removed `templates/pages/user_access.php` (its Accounts list repeated Members), `UserAccessController::index()` and `pending()`, and the Waiting template's Tools variant. Queue rows now always link to `/profiles/…`.
+  - `pending_approvals.js` kept unchanged: its Tools branch belongs to the key review page under `/tools/user-access/profiles/…`, which stays.
+  - Tests moved from the Tools queue to `/users/pending/`: `UserAccessTest` (now asserts the 301s, including through the host), `PrivateAccessConfirmationTest`, `KeyBootstrapTest`, `ApprovalSeedCommandTest`, `LocalAppSmokeTest::testApplicationRendersCoreRoutes`, and the pending-directory and security-review cases in `WriteApiSmokeTest`.
+- Verification:
+  - `./v3 test --smoke` plus the classes and cases above: 549 run, 547 passed; the 2 failures expected the removed "Users Awaiting Approval" heading and the old forbidden message. Updated, then rerun: 2/2 passed. Five more pending-directory and approval cases: 5/5 passed.
+- Notes:
+  - `UrlHintsTest` uses `/tools/user-access/pending/` only as a sample URL for hint normalization; left as is.
+  - Estimate details: original scope unchanged; no revisions.
+
+*— Claude · 2026-12-02 UTC · Model: claude-opus-5-5*
+

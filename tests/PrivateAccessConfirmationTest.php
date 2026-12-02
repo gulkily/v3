@@ -279,7 +279,7 @@ final class PrivateAccessConfirmationTest
             file_put_contents($root . '/records/instance/feature-flags.txt', "Schema: site-feature-flags-v1\n\nFORUM_PRIVATE_KEY_ACCESS_ENFORCED: false\n");
             $page = $this->pageAs($root, $db, $keys);
             try {
-                $html = $page('bob', '/tools/user-access/');
+                $html = $page('bob', '/users/pending');
                 assertSame(true, str_contains($html, 'Waiting for private access'));
                 foreach (['mira2', 'mira3'] as $name) {
                     assertSame(true, str_contains($html, 'data-target-identity-id="' . $keys[$name]['identity_id'] . '"'));
@@ -296,7 +296,7 @@ final class PrivateAccessConfirmationTest
 
                 $this->confirm($writer, $keys['mira1'], $keys['mira2']);
                 $this->confirm($writer, $keys['mira1'], $keys['mira3']);
-                assertSame(false, str_contains($page('bob', '/tools/user-access/'), 'Waiting for private access'));
+                assertSame(false, str_contains($page('bob', '/users/pending'), 'Waiting for private access'));
             } finally {
                 TestViewerSession::reset();
             }

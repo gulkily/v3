@@ -18,7 +18,11 @@ final class UserAccessTest
             $user = $pdo->query('SELECT * FROM profiles WHERE is_approved = 1 LIMIT 1')->fetch(PDO::FETCH_ASSOC);
             $name = $user['username_token'];
             assertStringContains('href="/tools/user-access/"', $this->render($root, $db, '/tools/'));
-            assertStringContains('href="/tools/user-access/accounts/' . $name . '"', $this->render($root, $db, '/tools/user-access/'));
+            // The Tools pages moved to Users › Waiting; their addresses redirect there.
+            foreach (['/tools/user-access/', '/tools/user-access', '/tools/user-access/pending/'] as $old) {
+                $this->render($root, $db, $old);
+                assertSame(301, http_response_code());
+            }
             $html = $this->render($root, $db, '/tools/user-access/accounts/' . $name);
             assertSame(200, http_response_code());
             assertStringContains('Account key history', $html);
@@ -40,7 +44,7 @@ final class UserAccessTest
             $actor = $pdo->query('SELECT identity_id FROM profiles WHERE is_approved = 1 LIMIT 1')->fetchColumn();
             foreach (['', $target['identity_id']] as $viewer) {
                 $viewer === '' ? TestViewerSession::signedOut() : TestViewerSession::signIn($viewer);
-                assertStringContains('Only approved users', $this->render($root, $db, '/tools/user-access/pending/'));
+                assertStringContains('Only approved users', $this->render($root, $db, '/users/pending/'));
                 assertSame(403, http_response_code());
             }
             $pendingProfile = \ForumRewrite\ReadModel\ProfileRepository::bySlug($pdo, $target['profile_slug']);
@@ -48,7 +52,7 @@ final class UserAccessTest
             assertSame('ok', $detail['status']);
             assertStringContains('Pending approval', $detail['html']);
             TestViewerSession::signIn($actor);
-            assertStringContains('/tools/user-access/profiles/' . $target['profile_slug'], $this->render($root, $db, '/tools/user-access/pending/'));
+            assertStringContains('/profiles/' . $target['profile_slug'], $this->render($root, $db, '/users/pending/'));
             assertSame(200, http_response_code());
             $html = $this->render($root, $db, '/tools/user-access/profiles/' . $target['profile_slug']);
             assertStringContains('data-profile-slug="' . $target['profile_slug'] . '"', $html);
@@ -147,12 +151,12 @@ final class UserAccessTest
                 assertStringContains('/tools/user-access/profiles/', $profile);
                 foreach (['/tools/user-access/index.html', '/tools/user-access/pending/index.html', '/users/pending/index.html'] as $path) $workspace->put($public . $path, 'STALE ACCESS');
                 $host = new \ForumRewrite\Host\FrontController(dirname(__DIR__), $root, $db, $static, $public);
-                foreach (['/tools/user-access/', '/tools/user-access/pending/', '/users/pending/', '/users/'] as $url) {
+                foreach (['/tools/user-access/' => 301, '/tools/user-access/pending/' => 301, '/users/pending/' => 403, '/users/' => 200] as $url => $status) {
                     ob_start();
                     try { $host->handle('GET', $url, []); $html = (string) ob_get_contents(); }
                     finally { ob_end_clean(); }
                     assertStringNotContains('STALE ACCESS', $html);
-                    assertSame(str_contains($url, 'pending') ? 403 : 200, http_response_code());
+                    assertSame($status, http_response_code());
                 }
             });
         } finally {

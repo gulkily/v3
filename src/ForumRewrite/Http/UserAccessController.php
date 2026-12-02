@@ -20,15 +20,6 @@ final class UserAccessController
     ) {
     }
 
-    public function index(): string
-    {
-        $cards = $this->accessCards();
-        return $this->services->renderPageTemplate('user_access.php', [
-            'users' => ProfileRepository::approvedDirectoryUsers($this->services->pdo()),
-            'toolNavOptions' => ToolsPageSupport::navOptions('user-access'),
-        ] + $cards['data'], 'User Access', 'tools', $cards['scripts'], !$cards['data']['canResumeHistory']);
-    }
-
     /**
      * Users › Waiting: the approval queue, then replaced keys, keys waiting for private
      * access and recent access history. Approved viewers only.
@@ -47,7 +38,6 @@ final class UserAccessController
         $cards = $this->accessCards();
         $this->services->sendHtml($this->services->renderPageTemplate('users_pending.php', [
             'profiles' => $this->pendingProfiles(),
-            'accessManagement' => false,
         ] + $cards['data'], 'Users', 'profiles', array_values(array_unique(array_merge(['/assets/openpgp_loader.js', '/assets/browser_signing.js', '/assets/pending_approvals.js'], $cards['scripts']))), !$cards['data']['canResumeHistory']), 200, $this->services->noStoreHeaders());
     }
 
@@ -123,24 +113,6 @@ final class UserAccessController
             'replacedKeys' => array_column(\ForumRewrite\ReadModel\ReplacedKeys::all($this->services->pdo(), $username), null, 'identity_id'),
             'approvalHistory' => $this->services->approvalHistory()->forUsername($username, 50, max(0, (int) ($query['key_offset'] ?? 0))),
         ]);
-    }
-
-    public function pending(string $method): void
-    {
-        if ($method !== 'GET') {
-            $this->services->sendHtml($this->services->renderMessagePage('Method Not Allowed', 'Method Not Allowed', 'Only GET is supported.', 'tools'), 405, $this->services->noStoreHeaders());
-            return;
-        }
-        $viewer = ($this->viewer)();
-        if ($viewer === null || (int) $viewer['is_approved'] !== 1) {
-            $this->services->sendHtml($this->services->renderMessagePage('Forbidden', 'Forbidden', 'Only approved users can view pending approvals. Sign in with an approved account and try again.', 'tools'), 403, $this->services->noStoreHeaders());
-            return;
-        }
-        $this->services->sendHtml($this->services->renderPageTemplate('users_pending.php', [
-            'profiles' => ProfileRepository::pendingDirectoryProfiles($this->services->pdo(), $this->services->featureFlags()->isEnabled(\ForumRewrite\Support\FeatureFlags\FeatureFlagRegistry::USERNAME_CHANGES_ENABLED)),
-            'accessManagement' => true,
-            'toolNavOptions' => ToolsPageSupport::navOptions('user-access'),
-        ], 'Pending approvals', 'tools', ['/assets/openpgp_loader.js', '/assets/browser_signing.js', '/assets/pending_approvals.js']), 200, $this->services->noStoreHeaders());
     }
 
     public function profile(string $slug, array $query): ?string
