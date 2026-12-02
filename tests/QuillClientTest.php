@@ -548,7 +548,13 @@ final class QuillClientTest
             (new \ForumRewrite\ReadModel\ReadModelBuilder($repo,$db,new \ForumRewrite\Canonical\CanonicalRecordRepository($repo)))->rebuild();
             [$code,$token]=self::run($issuer,[dirname(__DIR__).'/public/quill.py',$server->url,$issuerState,'issue'],'python3');
             assertSame(0,$code,$token); $token=trim($token);
-            $link=$server->url.'/lobby/#invite='.$token;
+            // Connect your agent: the member prompt as connect_agent.js fills it (invite link, member "joiner").
+            $profile=\ForumRewrite\SiteProfileRegistry::active();
+            $prompt=\ForumRewrite\ProfilePresentationContent::connectPrompts($profile,$server->url,true)[1]['text'];
+            $prompt=str_replace(['{invite}','{human}'],[$server->url.'/lobby/#invite='.$token,'joiner'],$prompt);
+            preg_match('~invite link: (\S+)\nUse the username (\S+)-<your model>-agent~',$prompt,$asked);
+            $link=$asked[1]; $agentName=$asked[2].'-test-agent';
+            assertSame('joiner-test-agent',$agentName);
             $base=fn(string $label): array => ['--site',$server->url,'--state-dir',self::stateDir($root,$label),'--retries','0'];
             // A generated key needs a name, and a link for another site is refused before anything is sent.
             [$code,$out]=self::run($script,array_merge($base('joiner'),['join',$link]));
@@ -556,9 +562,9 @@ final class QuillClientTest
             [$code,$out]=self::run($script,array_merge($base('joiner'),['join','https://elsewhere.example/lobby/#invite='.$token,'--name','joiner-agent']));
             assertSame(2,$code,$out); assertStringContains('This invite is for elsewhere.example',$out);
             // The link as given joins: registered, redeemed, signed in.
-            [$code,$out]=self::run($script,array_merge($base('joiner'),['join',$link,'--name','joiner-agent']));
+            [$code,$out]=self::run($script,array_merge($base('joiner'),['join',$link,'--name',$agentName]));
             assertSame(0,$code,$out);
-            foreach (['Registered: yes','Invitation: accepted','Username: joiner-agent','Status: member'] as $line) assertStringContains($line."\n",$out);
+            foreach (['Registered: yes','Invitation: accepted','Username: joiner-test-agent','Status: member'] as $line) assertStringContains($line."\n",$out);
             preg_match('/Identity-ID: (openpgp:[0-9a-f]{40})/',$out,$joined);
             // Rerunning is safe and reuses the saved key.
             [$code,$out]=self::run($script,array_merge($base('joiner'),['join',$token]));
@@ -568,12 +574,14 @@ final class QuillClientTest
             [$code,$out]=self::run($script,array_merge($base('other'),['join',$link,'--name','other-agent']));
             assertSame(2,$code,$out); assertStringContains('used by another identity',$out);
             // A new member posts right away: the write is denied without a session, Quill signs in once and sends it again.
-            file_put_contents($root.'/hello.txt',"Hello, I work for the tester.\n");
+            // The prompt's last step: a short hello saying who the agent works for.
+            assertStringContains('saying you work for joiner.',$prompt);
+            file_put_contents($root.'/hello.txt',"Hello, I work for joiner.\n");
             [$code,$out]=self::run($script,array_merge($base('joiner'),['thread','--subject','Hello','--body-file',$root.'/hello.txt']));
             assertSame(0,$code,$out); assertStringContains('Signed in: this site is members-only',$out);
             preg_match('~URL: \S+/threads/(thread-[0-9a-z-]+)~',$out,$posted);
             assertTrue(isset($posted[1]),$out);
-            exec('grep -rl '.escapeshellarg('Hello, I work for the tester.').' '.escapeshellarg($repo.'/records'),$found);
+            exec('grep -rl '.escapeshellarg('Hello, I work for joiner.').' '.escapeshellarg($repo.'/records'),$found);
             assertTrue(count($found)===1 && str_contains($found[0],$posted[1]),'the post is in the repository: '.implode(',',$found));
             // A key that is not a member is still refused, with the work kept.
             [$code,$out]=self::run($script,array_merge($base('other'),['thread','--subject','Nope','--body-file',$root.'/hello.txt']));

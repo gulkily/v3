@@ -5,7 +5,7 @@
 Cycle: `v3/connect_agent`; Mode: staged; Debug mode: enabled, inherited from Step 3 ([log](./connect_agent_debug_log.md))
 Effort study: `railspike-effort` / `v3/connect_agent`, protocol P2, reference R1; [ledger](../effort_ledger/connect_agent.md)
 Extended estimates: enabled, inherited
-Branch: `feat/connect_agent`, rebased onto `5c3d8755` (PR #518 merged); approved planning commits `7c098d6d` (Step 1), `f4afd1c1` (Step 2), `a47ee161` (Step 3), index repair `c4e339cb`.
+Branch: `feat/connect_agent`, stacked on `feat/quill_member_posting` (PR #519), which sits on main `5c3d8755` (PR #518 merged). Approved planning commits after the restack: `47cf8c2e` (Step 1), `da1d6d91` (Step 2), `443d5b9f` (Step 3). The earlier index-repair commit fell away in the restack (its change conflicted with the same index lines); Stage 4 repairs the index again.
 Feedback: [PF-20261129-F12](../../feedback/items/PF-20261129-F12.txt) (parts c, d, e and the "Run your own site" expando)
 
 **Cycle estimate: 0.50**
@@ -14,7 +14,7 @@ Feedback: [PF-20261129-F12](../../feedback/items/PF-20261129-F12.txt) (parts c, 
 
 Entry projection: **0.50**, reaffirming Step 3 (2026-12-02 UTC, same single exposed Claude rater). Stage originals copied from Step 3, not re-rated: S1 0.15, S2 0.15, S3 0.15, S4 0.10.
 
-Dependency state at entry: PR #518 (`quill.py join`) merged. `quill_member_posting` not started; Stage 4's agent-posting check needs it.
+Dependency state at entry: PR #518 (`quill.py join`) merged. `quill_member_posting` not started; Stage 4's agent-posting check needs it. Before Stage 4 it ran as its own one-shot ([record](../quill_member_posting/quill_member_posting_one_shot.md), PR #519) and this branch was rebased onto it, so stage commits above now carry new hashes: Stage 1 `c8b63042`, Stage 2 `7228e705`, Stage 3 `3d14e2c0`.
 
 ## Stage 1 - Shared invite issuer
 
@@ -69,3 +69,25 @@ Dependency state at entry: PR #518 (`quill.py join`) merged. `quill_member_posti
 **Retrospective stage-work assessment: 0.15**
 
 *— Claude · 2026-12-02 UTC · Model: Claude Opus 5.5 (claude-opus-5-5)*
+
+## Stage 4 - Acceptance end to end
+
+**Original estimate: 0.10**
+
+- Changes:
+  - `QuillClientTest::testJoinRedeemsAnInviteLinkOnAMembersOnlySite` now follows the Connect your agent member prompt: it takes `connectPrompts(..., true)`'s member text, fills `{invite}` and `{human}` as `connect_agent.js` does, reads the invite link and the username rule from the prompt, joins with `joiner-test-agent`, and posts the hello the prompt asks for ("Hello, I work for joiner."). The hello lands in the repository; a non-member key is refused.
+  - Plans index: one entry for this cycle again (restack duplicate).
+- Verification:
+  - `./v3 test --smoke QuillClientTest InvitationIssuanceTest PresentationProfileMatrixTest LlmsTxtRendererTest AppNavigationPlacementTest PlainSiteTest`: 561 run, 561 passed. The acceptance test runs for quill.py, quill.pl and quill.php on a members-only server. Full suite not run.
+  - The member's click in a real browser with real OpenPGP signing is not exercised end to end: the click path runs against stubbed routes (`connect_agent_invite.cjs`), and the invite in the acceptance test is issued through the same server routes by a Python helper. Not replayed on jetlaghq.com (it would create an invite and a post in production).
+- Notes: final diff review done (`git diff 5c3d8755..HEAD`, excluding #519's commit): no unrelated files; no new dependencies (`npm install` of the existing `playwright-core` devDependency was used only for throwaway screenshots, not committed).
+
+**Retrospective stage-work assessment: 0.10**
+
+*— Claude · 2026-12-02 UTC · Model: Claude Opus 5.5 (claude-opus-5-5)*
+
+## Closeout
+
+- Completion Contract: normal entry (renamed links, Agents nav) passed; one click makes one 7-day invite and fills the prompt (stubbed browser test); agent joins and posts its hello under a name containing the member's (acceptance test, all three clients); recovery (lost finalization checks the same invite, refusal shows message and Details) passed in the stubbed test. Release condition pending: merge #519, then this PR, then deploy.
+- Pending: the maintainer's comfortable-fit judgment; a real-browser click on a deployed members-only site.
+- Cycle retrospective assessment: **0.50** (this cycle, excluding `quill_member_posting`).
