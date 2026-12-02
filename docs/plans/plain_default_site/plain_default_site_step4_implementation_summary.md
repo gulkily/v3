@@ -166,3 +166,10 @@ Baseline: on `aa95b4cf`, the smoke set plus `SiteProfileRegistryTest` and `Prese
 2026-11-30, Claude, single exposed rater. **Retrospective scope assessment: 1.05**, against the 0.85 Step 3 projection. The delivered scope grew within Step 2 requirement 3: the new-install seed and the default icon art were found only by running a fresh clone. The rest was the agent-prompt discovery and the pre-existing test fix. This is a scope assessment, not measured time. Maintainer comfortable-fit judgment: pending.
 
 *— Claude · 2026-11-30 UTC · Model: claude-opus-5-5*
+
+## Acceptance (2026-12-01)
+
+- Merged in PR #494 on 2026-11-30 (`9262a18`). The maintainer set `FORUM_SITE_ID=zenmemes` on zenmemes.com and deployed.
+- Checked from outside on 2026-11-30: zenmemes.com serves the new code (the zenmemes-only theme-key script is present) with the ZenMemes name, favicon and theme.
+- The maintainer checked zenmemes.com on 2026-12-01: "zenmemes looks fine." **Accepted.**
+- Follow-ups: [plain_about_copy](../plain_about_copy/plain_about_copy_one_shot.md) (merged with #494), [collapse_same_author_default_off](../collapse_same_author_default_off/collapse_same_author_default_off_one_shot.md) (PR #498), local_tour_link (PR #503). Remaining work is in the [fresh install checklist](../fresh_install_checklist.md).
