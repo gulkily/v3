@@ -72,3 +72,22 @@ Step 3 approved 2026-12-02; commit `9f33e3e`. Planning commits: `f207d5b` (Step 
 **Retrospective stage work: 0.12**
 
 *— Claude Opus 5.5 · 2026-12-02 UTC*
+
+## Stage 4 - Worker saves and refreshes with the session
+
+**Original estimate: 0.12**
+
+- Changes:
+  - No further worker code: Stage 1's session retry in `fetchOfflineResource()` already covers `refreshOfflineReader()`, `currentRevision()` and `refreshSnapshot()`, and `refreshResources()` already fetches everything before writing, so a refusal leaves the saved copy untouched.
+  - Tests added for both outcomes.
+- Verification:
+  - `OfflineNavigationWorkerTest::testPrivateSiteRefreshSavesTheMembersSnapshot`: a member's forced refresh saves the reader, health, compose pages, assets and snapshot.
+  - `OfflineNavigationWorkerTest::testPrivateSiteRefreshWithoutASessionKeepsTheSavedCopy`: without a session the refresh reports `error` with `HTTP 401` to the page and writes nothing.
+  - `./v3 test --smoke` with both: 501 passed, 0 failed. Full suite not run.
+- Notes:
+  - The refusal reaches `/offline/` through the existing `offline-reader-refreshed` error message.
+- Estimate details: original scope as planned; the work shrank because Stage 1's retry covered it (new understanding, not changed scope).
+
+**Retrospective stage work: 0.05**
+
+*— Claude Opus 5.5 · 2026-12-02 UTC*

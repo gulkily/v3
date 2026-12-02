@@ -206,6 +206,75 @@ NODE;
         assertTrue(!in_array('/offline/snapshot.sqlite3', $outcome['stored'], true), 'A missing snapshot must not be cached.');
     }
 
+    /** private_site_offline: a refresh on a private site, signed in ('member') or not ('signed-out'). */
+    private function privateSiteRefresh(string $site): array
+    {
+        $script = <<<'NODE'
+const fs = require('fs');
+const vm = require('vm');
+const source = fs.readFileSync(process.argv[1], 'utf8');
+const site = process.argv[2];
+async function refresh() {
+  const listeners = {};
+  const stored = [];
+  const port = { messages: [], postMessage(message) { this.messages.push(message); } };
+  const context = {
+    URL, Request, Response, Promise, TextEncoder, crypto: require('crypto').webcrypto, console: { info() {}, error() {} },
+    self: {
+      location: { href: 'https://forum.test/service_worker.js', origin: 'https://forum.test' },
+      navigator: { onLine: true },
+      addEventListener(type, listener) { listeners[type] = listener; },
+      skipWaiting() { return Promise.resolve(); },
+      clients: { claim() { return Promise.resolve(); } }
+    },
+    caches: {
+      open() { return Promise.resolve({ put(request) { stored.push(new URL(request.url || request).pathname); return Promise.resolve(); }, match() { return Promise.resolve(undefined); }, keys() { return Promise.resolve([]); } }); },
+      keys() { return Promise.resolve([]); }, delete() { return Promise.resolve(true); }
+    },
+    fetch: async function (request) {
+      const pathname = new URL(request.url).pathname;
+      if (site === 'signed-out' || request.credentials === 'omit') return new Response('sign in', { status: 401 });
+      if (pathname === '/offline/update.sqlite3') return new Response('none', { status: 404 });
+      const body = pathname === '/offline/reader/' ? '<script src="/assets/offline_reader.js"></script>' : pathname === '/offline/snapshot.sqlite3' ? 'SQLite format 3' : 'page';
+      return new Response(body, { status: 200 });
+    }
+  };
+  vm.runInNewContext(source, context);
+  let completion;
+  listeners.message({ data: { type: 'refresh-offline-reader', force: true }, ports: [port], waitUntil(promise) { completion = promise; } });
+  await completion.catch(() => {});
+  return { result: port.messages[0], stored };
+}
+refresh().then((outcome) => process.stdout.write(JSON.stringify(outcome)));
+NODE;
+        exec(sprintf('node -e %s %s %s', escapeshellarg($script), escapeshellarg(__DIR__ . '/../public/service_worker.js'), escapeshellarg($site)) . ' 2>&1', $output, $exitCode);
+        if ($exitCode !== 0) {
+            throw new RuntimeException('Worker private-site refresh contract failed: ' . implode("\n", $output));
+        }
+
+        return json_decode(implode("\n", $output), true, 512, JSON_THROW_ON_ERROR);
+    }
+
+    public function testPrivateSiteRefreshSavesTheMembersSnapshot(): void
+    {
+        $outcome = $this->privateSiteRefresh('member');
+
+        assertSame('ready', $outcome['result']['status']);
+        foreach (['/offline/reader/', '/offline/', '/compose/reply', '/assets/offline_reader.js', '/offline/snapshot.sqlite3'] as $path) {
+            assertTrue(in_array($path, $outcome['stored'], true), $path . ' should be saved for a member.');
+        }
+    }
+
+    public function testPrivateSiteRefreshWithoutASessionKeepsTheSavedCopy(): void
+    {
+        // An expired session: report the refusal, and write nothing over the last saved copy.
+        $outcome = $this->privateSiteRefresh('signed-out');
+
+        assertSame('error', $outcome['result']['status']);
+        assertStringContains('HTTP 401', $outcome['result']['errorMessage']);
+        assertSame([], $outcome['stored']);
+    }
+
     public function testReaderRevisionFollowsEmbeddedSnapshotRevisionAndIsStoredByRefresh(): void
     {
         $script = <<<'NODE'
