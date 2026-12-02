@@ -108,6 +108,8 @@ final class TemplateRenderer
         private readonly ?string $pageVersion = null,
         /** Returns the active operators' key fingerprints, for the header status. */
         private readonly ?\Closure $operatorFingerprints = null,
+        /** Returns the support campaign's thread ID (an operator's #support-wall tag, else the profile). */
+        private readonly ?\Closure $supportThreadId = null,
     ) {
     }
 
@@ -812,7 +814,7 @@ final class TemplateRenderer
             'agentPageEnabled' => $this->agentPageEnabled(),
             // The guestbook thread while /guestbook/ is on; the thread and About pages link to the book.
             // The support campaign while pledges are on; its thread page links to /support/.
-            'siteSupportThreadId' => $this->featureFlags->isEnabled(FeatureFlagRegistry::PLEDGES_ENABLED) ? SiteProfileRegistry::supportThread() : null,
+            'siteSupportThreadId' => $this->featureFlags->isEnabled(FeatureFlagRegistry::PLEDGES_ENABLED) ? ($this->supportThreadId !== null ? ($this->supportThreadId)() : SiteProfileRegistry::supportThread()) : null,
             'siteGuestbookThreadId' => $this->featureFlags->isEnabled(FeatureFlagRegistry::GUESTBOOK_ENABLED) ? SiteProfileRegistry::guestbookThread() : null,
             'agentPromptOrigin' => self::requestOrigin(),
             'tagLinksEnabled' => $this->featureFlags->isEnabled(FeatureFlagRegistry::TAG_LINKS_ENABLED),

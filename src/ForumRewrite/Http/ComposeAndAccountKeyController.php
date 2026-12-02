@@ -442,7 +442,7 @@ final class ComposeAndAccountKeyController
             return '/guestbook/';
         }
         // Pledging from the support wall returns to the wall.
-        if ($requestedReturnTo === '/support/' && $threadId === \ForumRewrite\SiteProfileRegistry::supportThread()) {
+        if ($requestedReturnTo === '/support/' && $threadId === \ForumRewrite\Support\SupportThread::resolve($this->routeServices->repositoryRoot(), $this->routeServices->databasePath())) {
             return '/support/';
         }
         // Play next on a Music row returns to the Music page with that row marked Queued.

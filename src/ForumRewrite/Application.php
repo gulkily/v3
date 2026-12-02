@@ -1135,7 +1135,7 @@ final class Application
         }
 
         if ($path === '/support/' || $path === '/support') {
-            $supportThreadId = \ForumRewrite\SiteProfileRegistry::supportThread();
+            $supportThreadId = \ForumRewrite\Support\SupportThread::resolve($this->repositoryRoot, $this->databasePath);
             if ($supportThreadId === null || !$this->featureFlags()->isEnabled(\ForumRewrite\Support\FeatureFlags\FeatureFlagRegistry::PLEDGES_ENABLED)) {
                 $this->routeServices()->notFound();
                 return;
@@ -2367,6 +2367,7 @@ final class Application
             requestPath: fn (): string => $this->requestPath,
             pageVersion: $this->docsPage ? null : $this->appVersion() . ':' . ReadModelMetadata::repositoryHead($this->repositoryRoot),
             operatorFingerprints: fn (): array => \ForumRewrite\Security\ApprovalPolicy::activeOperatorFingerprints($this->repositoryRoot),
+            supportThreadId: fn (): ?string => \ForumRewrite\Support\SupportThread::resolve($this->repositoryRoot, $this->databasePath),
         );
     }
 

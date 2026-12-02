@@ -136,6 +136,61 @@ final class SupportPageTest
         });
     }
 
+    public function testAnOperatorsSupportWallTagChoosesTheThreadAndTheNewestWins(): void
+    {
+        [$root, $database, $service] = $this->environment();
+        $first = $this->thread($service, 'Support ZenMemes', "Keep the work going.\ngoal: 50 squares");
+        $second = $this->thread($service, 'Support ZenMemes, again', "Round two.\ngoal: 20 squares");
+        $app = fn (): Application => new Application(dirname(__DIR__), $root, $database);
+        $support = function () use ($app): string {
+            \ForumRewrite\Support\SupportThread::forget();
+            putenv('FORUM_PLEDGES_ENABLED=1');
+            try {
+                return $this->render($app(), '/support/');
+            } finally {
+                putenv('FORUM_PLEDGES_ENABLED');
+            }
+        };
+
+        $this->withProfile(null, function () use ($root, $database, $service, $support, $app, $first, $second): void {
+            supportAssertContains('There is no page at this address.', $support());
+            // The web UI way: an operator's reply that is only the tag makes a thread label.
+            $this->reply($service, $first, '#support-wall');
+            supportAssertContains('Keep the work going.', $support());
+            // A newer tag from someone who isn't an operator changes nothing.
+            $this->commitLabel($root, $database, $second, 'openpgp:' . str_repeat('ab', 20), '2099-01-01T00:00:00Z');
+            supportAssertContains('Keep the work going.', $support());
+            // A newer operator tag on another thread wins.
+            $this->commitLabel($root, $database, $second, self::MEMBER, '2099-01-02T00:00:00Z');
+            $page = $support();
+            supportAssertContains('Round two.', $page);
+            supportAssertNotContains('Keep the work going.', $page);
+            // The thread page's link and the return path follow the tag.
+            putenv('FORUM_PLEDGES_ENABLED=1');
+            try {
+                $secondPage = $this->render($app(), '/threads/' . rawurlencode($second));
+                $firstPage = $this->render($app(), '/threads/' . rawurlencode($first));
+            } finally {
+                putenv('FORUM_PLEDGES_ENABLED');
+            }
+            supportAssertContains('<a href="/support/">Open the wall</a>', $secondPage);
+            supportAssertNotContains('Open the wall', $firstPage);
+        });
+        // With a profile thread too, the tag still wins; the profile is only the fallback.
+        $this->withProfile($first, function () use ($support): void {
+            supportAssertContains('Round two.', $support());
+        });
+    }
+
+    /** A label record committed by hand (a non-operator, or a set time), then the read model rebuilt. */
+    private function commitLabel(string $root, string $database, string $threadId, string $author, string $createdAt): void
+    {
+        $id = 'thread-label-' . preg_replace('/\D/', '', $createdAt) . '-' . bin2hex(random_bytes(4));
+        file_put_contents($root . '/records/thread-labels/' . $id . '.txt', "Record-ID: {$id}\nCreated-At: {$createdAt}\nThread-ID: {$threadId}\nOperation: add\nLabels: support-wall\nAuthor-Identity-ID: {$author}\nReason: support wall test\n\n");
+        $this->run($root, 'git add . && git -c commit.gpgsign=false commit -q -m label');
+        (new \ForumRewrite\ReadModel\ReadModelBuilder($root, $database, new CanonicalRecordRepository($root)))->rebuild();
+    }
+
     public function testANamedThreadThatDoesNotExistShowsAnEmptyPage(): void
     {
         [$root, $database] = $this->environment();
@@ -159,10 +214,12 @@ final class SupportPageTest
             $profiles[$siteId]['appName'] = 'ZenMemes';
         }
         SiteProfileRegistry::setProfilesForTesting($profiles);
+        \ForumRewrite\Support\SupportThread::forget();
         try {
             $test();
         } finally {
             SiteProfileRegistry::setProfilesForTesting(null);
+            \ForumRewrite\Support\SupportThread::forget();
         }
     }
 
