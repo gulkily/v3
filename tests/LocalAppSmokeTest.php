@@ -4093,6 +4093,9 @@ PHP;
         assertStringContains('<link rel="apple-touch-icon" href="/assets/app-icon-180.png">', $board);
         // Named in the page for browsers that skip the manifest; the link carries the manifest's hash.
         assertStringContains('<meta name="apple-mobile-web-app-title" content="', $board);
+        // Firefox on iPhone names a home-screen app from the title, so the board is titled with the app name.
+        $appName = \ForumRewrite\BrowserRuntimeProfile::fromProfile(\ForumRewrite\SiteProfileRegistry::active())['manifestName'];
+        assertStringContains('<title>' . htmlspecialchars($appName, ENT_QUOTES) . '</title>', $board);
         $manifest = \ForumRewrite\Host\BrowserRuntimeAssetRenderer::manifest(\ForumRewrite\SiteProfileRegistry::active());
         assertStringContains('<link rel="manifest" href="/manifest.webmanifest?v=' . substr(hash('sha256', $manifest), 0, 12) . '">', $board);
         assertStringNotContains('href="/offline/"', $board);
@@ -4582,19 +4585,31 @@ PHP;
 
                 assertStringContains('"id": "/offline/?site=' . $runtime['namespace'] . '"', $manifest);
                 assertStringContains('"name": "' . $runtime['manifestName'] . '"', $manifest);
-                // Home-screen icons follow the favicon slot: ZenMemes' art has its own PNGs;
+                // Home-screen icons follow the favicon slot: ZenMemes' and JetLAG's art have their own PNGs;
                 // slots without art, the plain default included, keep the favicon only.
                 $icons = json_decode($manifest, true, 512, JSON_THROW_ON_ERROR)['icons'];
                 $sizes = array_column($icons, 'sizes');
-                $hasAppIcons = \ForumRewrite\PresentationSlotRegistry::resolve($contract['profile'], 'favicon') === 'zenmemes';
+                $hasAppIcons = in_array(\ForumRewrite\PresentationSlotRegistry::resolve($contract['profile'], 'favicon'), ['zenmemes', 'jetlag'], true);
                 assertTrue($profileId !== 'zenmemes' || $hasAppIcons, 'ZenMemes uses the zenmemes favicon slot');
+                assertTrue($profileId !== 'jetlag' || $hasAppIcons, 'JetLAG HQ uses the jetlag favicon slot');
                 if ($hasAppIcons) {
-                    assertTrue($sizes === ['32x32', '192x192', '512x512', '512x512'], 'ZenMemes manifest icon sizes: ' . implode(' ', $sizes));
+                    assertTrue($sizes === ['32x32', '192x192', '512x512', '512x512'], $profileId . ' manifest icon sizes: ' . implode(' ', $sizes));
                     assertTrue(($icons[3]['purpose'] ?? '') === 'maskable', 'largest icon also maskable');
                     foreach (array_slice($icons, 1) as $icon) {
                         $size = getimagesize(dirname(__DIR__) . '/public' . $icon['src']);
                         assertTrue($icon['sizes'] === $size[0] . 'x' . $size[1], $icon['src'] . ' is ' . $size[0] . 'x' . $size[1]);
                     }
+                    // The touch icon and the launch images are this slot's own art, and every file exists at its size.
+                    $touch = \ForumRewrite\View\FaviconRegistry::touchIcon($contract['profile']);
+                    assertTrue($touch !== null && getimagesize(dirname(__DIR__) . '/public' . $touch)[0] === 180, $profileId . ' touch icon is 180 px');
+                    $launchImages = \ForumRewrite\View\FaviconRegistry::launchImages($contract['profile']);
+                    assertTrue(count($launchImages) === 11, $profileId . ' launch images');
+                    foreach ($launchImages as $launchImage) {
+                        preg_match('/-(\d+)x(\d+)\.png$/', $launchImage['href'], $match);
+                        $size = getimagesize(dirname(__DIR__) . '/public' . $launchImage['href']);
+                        assertTrue($size[0] === (int) $match[1] && $size[1] === (int) $match[2], $launchImage['href'] . ' size');
+                    }
+                    assertTrue($profileId !== 'jetlag' || str_contains($touch . $launchImages[0]['href'], 'jetlag'), 'JetLAG HQ does not borrow ZenMemes art');
                 } else {
                     assertTrue($sizes === ['32x32'], $profileId . ' manifest keeps the favicon only');
                 }

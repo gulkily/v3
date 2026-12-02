@@ -23,12 +23,21 @@ final class FaviconRegistry
      * Home-screen icons drawn to match the favicon, by the same slot. Slots
      * without their own art keep the favicon-only manifest.
      *
-     * @var array<string, array{touch: string, sizes: array<int, string>}>
+     * `launch` is the path prefix of the slot's iPhone launch images (see LAUNCH_SCREENS).
+     *
+     * @var array<string, array{touch: string, sizes: array<int, string>, launch: string}>
      */
     private const APP_ICONS = [
         'zenmemes' => [
             'touch' => '/assets/app-icon-180.png',
             'sizes' => [192 => '/assets/app-icon-192.png', 512 => '/assets/app-icon-512.png'],
+            'launch' => '/assets/launch/launch-',
+        ],
+        // The JetLAG gem from the favicon, on the festival's cream paper.
+        'jetlag' => [
+            'touch' => '/assets/app-icon-jetlag-180.png',
+            'sizes' => [192 => '/assets/app-icon-jetlag-192.png', 512 => '/assets/app-icon-jetlag-512.png'],
+            'launch' => '/assets/launch/jetlag-launch-',
         ],
     ];
 
@@ -57,13 +66,14 @@ final class FaviconRegistry
      */
     public static function launchImages(array $profile): array
     {
-        if (!isset(self::APP_ICONS[PresentationSlotRegistry::resolve($profile, 'favicon')])) {
+        $prefix = self::APP_ICONS[PresentationSlotRegistry::resolve($profile, 'favicon')]['launch'] ?? null;
+        if ($prefix === null) {
             return [];
         }
         $images = [];
         foreach (self::LAUNCH_SCREENS as [$width, $height, $ratio]) {
             $images[] = [
-                'href' => '/assets/launch/launch-' . ($width * $ratio) . 'x' . ($height * $ratio) . '.png',
+                'href' => $prefix . ($width * $ratio) . 'x' . ($height * $ratio) . '.png',
                 'media' => '(device-width: ' . $width . 'px) and (device-height: ' . $height . 'px) and (-webkit-device-pixel-ratio: ' . $ratio . ') and (orientation: portrait)',
             ];
         }
