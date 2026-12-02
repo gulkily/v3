@@ -129,3 +129,24 @@ Step 3 approved 2026-12-02; commit `9f33e3e`. Planning commits: `f207d5b` (Step 
 **Retrospective stage work: 0.08**
 
 *— Claude Opus 5.5 · 2026-12-02 UTC*
+
+## Stage 7 - Replay on the reported phone
+
+**Original estimate: 0.05**
+
+- Changes: none yet.
+- Verification: **pending.** Needs merge and Deploy now on jetlaghq.com, then on the maintainer's iPhone (JetLAG HQ installed, signed in):
+  1. `/offline/`: one worker registration, an active worker, page controller set; Check again after Refresh saved reader shows a saved snapshot.
+  2. Preferences → Turn on notifications ends in On; Send a test arrives.
+  3. Airplane mode: Board and a saved thread open.
+  4. Sign out: `/offline/` shows no saved copy.
+  The reported failure stays unverified until this is done.
+- Notes: if Turn on still fails, Details now names the worker state, host and private-site setting.
+
+**Retrospective stage work: pending**
+
+## Cycle retrospective
+
+2026-12-02T21:40Z — Stages 1–6 committed; Stage 7 pending deploy. Retrospective scope assessment **0.70**, single exposed Claude rater (Stage 1's session retry made Stage 4 nearly free). Maintainer comfortable-fit judgment pending; measured time unknown.
+
+*— Claude Opus 5.5 · 2026-12-02 UTC*
