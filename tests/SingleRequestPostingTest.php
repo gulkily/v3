@@ -274,6 +274,23 @@ final class SingleRequestPostingTest
         assertSame($reply,file_get_contents($root.'/'.$result['record_path']));
         assertSame('midnight',(new CanonicalRecordRepository($root))->loadPost($result['record_path'])->theme);
     }
+    /** Quill's Agent header after Subject publishes as signed, and the read model keeps the declaration. */
+    public function testSignedThreadCarriesAgentHeader(): void
+    {
+        [$root, $db, $artifacts] = SignedPostIdentityTest::helper('createTempEnvironment');
+        $writer = new LocalWriteService($root, $db, $artifacts, new CanonicalRecordRepository($root));
+        $input = SignedPostIdentityTest::bundle();
+        $writer->createSignedPost($input);
+        $record = preg_replace('/\n\n/', "\nAgent: yes\n\n", $this->signedRecord($input, null, "Written by an agent\n"), 1);
+        $bundle = ['canonical_record' => $record, 'detached_signature' => SignedPostIdentityTest::helper('signCanonicalRecord', SignedPostIdentityTest::$home, $record)] + $input;
+        unset($bundle['public_key'], $bundle['bootstrap_record'], $bundle['bootstrap_signature']);
+        $result = $writer->createSignedPost($bundle);
+        assertSame('ok', $result['status']);
+        assertSame($record, file_get_contents($root . '/' . $result['record_path']));
+        assertSame(true, (new CanonicalRecordRepository($root))->loadPost($result['record_path'])->agent);
+        $pdo = new PDO('sqlite:' . $db);
+        assertSame(1, (int) $pdo->query('SELECT agent_declared FROM posts WHERE post_id = ' . $pdo->quote($result['post_id']))->fetchColumn());
+    }
     public function testAgedReplayAndConflictingSignedContent(): void
     {
         [$root,$db,$artifacts]=SignedPostIdentityTest::helper('createTempEnvironment');

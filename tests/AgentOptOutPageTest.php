@@ -49,6 +49,30 @@ final class AgentOptOutPageTest
         assertSame(1, substr_count($after, '>Mark agent</button>'));
     }
 
+    public function testWritersAndTextRulesCarryTheMarkerOnlyWhileTheFlagIsOn(): void
+    {
+        $identityId = 'openpgp:0168ff20eb09c3ea6193bd3c92a73aa7d20a0954';
+        $prepare = '/api/prepare_reply?thread_id=root-001&parent_id=root-001&body=Prepared%20reply&agent=yes&author_identity_id=' . rawurlencode($identityId);
+        try {
+            [$off] = $this->environment(false);
+            $offRecord = json_decode($this->render($off, 'POST', $prepare), true, 512, JSON_THROW_ON_ERROR)['canonical_record'];
+            $offRules = json_decode($this->render($off, 'GET', '/api/text_rules'), true, 512, JSON_THROW_ON_ERROR);
+            [$on] = $this->environment(true);
+            $onRecord = json_decode($this->render($on, 'POST', $prepare), true, 512, JSON_THROW_ON_ERROR)['canonical_record'];
+            $human = json_decode($this->render($on, 'POST', str_replace('agent=yes', 'agent=no', $prepare)), true, 512, JSON_THROW_ON_ERROR)['canonical_record'];
+            $onRules = json_decode($this->render($on, 'GET', '/api/text_rules'), true, 512, JSON_THROW_ON_ERROR);
+            $guide = $this->render($on, 'GET', '/llms.txt');
+        } finally {
+            putenv(self::FLAG);
+        }
+        assertStringNotContains('Agent:', $offRecord);
+        assertSame(false, isset($offRules['agent_marker']));
+        assertStringContains("Body-Format: markdown\nAgent: yes\n\nPrepared reply\n", $onRecord);
+        assertStringContains("Agent: no\n", $human);
+        assertSame(true, $onRules['agent_marker']);
+        assertStringContains('Put "Agent: yes" in each post you sign', $guide);
+    }
+
     /** @return array{0: Application, 1: string, 2: string} */
     private function environment(bool $enabled): array
     {

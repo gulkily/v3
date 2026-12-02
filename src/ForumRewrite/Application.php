@@ -149,10 +149,15 @@ final class Application
         \ForumRewrite\Images\PublishedImages::forProject()->enforce($this->featureFlags());
         if ($path === '/api/text_rules') {
             if ($method !== 'GET') { $this->sendJson(['status' => 'error', 'error' => 'method not allowed'], 405); return; }
-            $this->sendJson(\ForumRewrite\Support\UnicodeTextPolicy::rules(
+            $rules = \ForumRewrite\Support\UnicodeTextPolicy::rules(
                 $this->featureFlags()->isEnabled(\ForumRewrite\Support\FeatureFlags\FeatureFlagRegistry::UNICODE_AUTHORED_TEXT),
                 $this->featureFlags()->isEnabled(\ForumRewrite\Support\FeatureFlags\FeatureFlagRegistry::EMOJI_AUTHORED_TEXT)
-            ), 200);
+            );
+            // Quill adds the Agent header only where the site says it reads it, so older sites never stage it.
+            if ($this->featureFlags()->isEnabled(\ForumRewrite\Support\FeatureFlags\FeatureFlagRegistry::AGENT_OPT_OUT_ENABLED)) {
+                $rules['agent_marker'] = true;
+            }
+            $this->sendJson($rules, 200);
             return;
         }
         if ($path === '/api/docs-version') {

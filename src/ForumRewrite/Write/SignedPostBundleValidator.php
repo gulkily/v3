@@ -85,6 +85,7 @@ final class SignedPostBundleValidator
         if ($record->threadId === null && ($record->subject ?? '') !== '') $canonical .= "Subject: {$record->subject}\n";
         if ($record->bodyFormat !== null) $canonical .= "Body-Format: {$record->bodyFormat}\n";
         if ($record->theme !== null) $canonical .= "Theme: {$record->theme}\n";
+        if ($record->agent !== null) $canonical .= 'Agent: ' . ($record->agent ? 'yes' : 'no') . "\n";
         $canonical .= "\n{$record->body}";
         // Every reader parses headers in any order, so order alone is stored as signed.
         if ($canonical !== $bytes && !self::sameHeadersInAnyOrder($canonical, $bytes)) {

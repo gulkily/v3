@@ -58,3 +58,25 @@ Tests: smoke set plus each stage's tests (`./v3 test --smoke …`); the full sui
 - Estimate details: retrospective above the original because the thread page loads posts through `Application::fetchThreadPosts`, not only `ThreadRepository`.
 
 *— Claude · 2026-12-02 UTC · Model: Claude Opus 5.5 (claude-opus-5-5)*
+
+## Stage 3 - Quill marks agents by default
+
+**Original estimate: 0.10**
+
+**Retrospective: 0.15**
+
+- Changes:
+  - Server: `/api/text_rules` adds `"agent_marker": true` while the flag is on. The prepare/create routes take `agent=yes|no` (ignored while the flag is off) and write the `Agent:` header last. `SignedPostBundleValidator` accepts the header in client-signed records; the staging reason no longer calls it unsupported.
+  - Quill (`quill.py`, `quill.pl`, `quill.php`, version `2026-12-02.2` after rebasing onto main, which had already used `.1`): signed records carry `Agent: yes` only when text rules advertise `agent_marker`, so older sites never stage an unknown header. The prepared flow always sends `agent`; sites without the feature ignore it. New `--human` sends `Agent: no`.
+  - `/llms.txt` and `/skill.md`: one Agent policy line about marking, shown only while the flag is on.
+- Verification:
+  - `AgentOptOutPageTest::testWritersAndTextRulesCarryTheMarkerOnlyWhileTheFlagIsOn` (prepare route, text rules and guide, flag on and off).
+  - `SingleRequestPostingTest::testSignedThreadCarriesAgentHeader`.
+  - `tests/quill_client_test.py`: new `AgentValueTest`; all 43 pass. `QuillClientTest`, `LlmsTxtRendererTest`, `AgentPostingApiTest` pass.
+  - `perl -c public/quill.pl`, `php -l public/quill.php`.
+- Notes:
+  - Pre-existing failure fixed: `PostLinkTest.test_thread_reply_and_older_server` failed on the base commit too; it expected `#reply-2`, but Quill prints `#post-reply-2`, which matches the page's `post-<id>` anchors. The expectation was stale.
+  - claude's identity will declare itself on its first post with the new Quill after the flag is on.
+- Estimate details: retrospective above the original for the server-side write paths, which the plan had under Stage 1.
+
+*— Claude · 2026-12-02 UTC · Model: Claude Opus 5.5 (claude-opus-5-5)*

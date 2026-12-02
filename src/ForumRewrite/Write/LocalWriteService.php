@@ -157,7 +157,7 @@ class LocalWriteService
                 $postId = $attemptId;
                 $createdAt = $this->composeAttemptCreatedAt($postId) ?? $createdAt;
             }
-            $contents = $this->buildThreadPostRecord($postId, $createdAt, $boardTags, $subject, $body, $authorIdentityId, $eventDate, $eventLocation, $eventLink, $eventTime, $bodyFormat, $eventEndDate, $this->normalizeTheme($input), $eventWhen, $eventEndTime);
+            $contents = $this->buildThreadPostRecord($postId, $createdAt, $boardTags, $subject, $body, $authorIdentityId, $eventDate, $eventLocation, $eventLink, $eventTime, $bodyFormat, $eventEndDate, $this->normalizeTheme($input), $eventWhen, $eventEndTime, $this->normalizeAgent($input));
 
             $record = (new PostRecordParser())->parse($contents);
             $recordPath = $attemptId !== null ? CanonicalPathResolver::post($postId) : CanonicalPathResolver::datedPost($postId, $createdAt);
@@ -384,7 +384,7 @@ class LocalWriteService
                 $this->invalidator()->invalidateReply($threadId, $parentId);
                 return ['status' => 'ok', 'post_id' => $postId, 'thread_id' => $threadId, 'already_posted' => true];
             }
-            $contents = $this->buildReplyPostRecord($postId, $createdAt, $boardTags, $threadId, $parentId, $body, $authorIdentityId, $agentResponse, $this->normalizeBodyFormat($input, PostRecord::FORMAT_MARKDOWN), $this->normalizeTheme($input));
+            $contents = $this->buildReplyPostRecord($postId, $createdAt, $boardTags, $threadId, $parentId, $body, $authorIdentityId, $agentResponse, $this->normalizeBodyFormat($input, PostRecord::FORMAT_MARKDOWN), $this->normalizeTheme($input), $this->normalizeAgent($input));
 
             $record = (new PostRecordParser())->parse($contents);
             $recordPath = ($agentResponse['type'] ?? '') === \ForumRewrite\Canonical\AgentResponseMetadata::EXPANSION || $attemptId !== null
@@ -501,7 +501,7 @@ class LocalWriteService
             $eventWhen = $this->normalizeEventWhen($input, $eventDate);
             $eventEndTime = $this->normalizeEventEndTime((string) ($input['event_end_time'] ?? ''), $eventTime);
             $bodyFormat = $this->normalizeBodyFormat($input, $isQdbQuote ? PostRecord::FORMAT_PLAIN : PostRecord::FORMAT_MARKDOWN);
-            $contents = $this->buildThreadPostRecord($postId, $createdAt, $boardTags, $subject, $body, $authorIdentityId, $eventDate, $eventLocation, $eventLink, $eventTime, $bodyFormat, $eventEndDate, $this->normalizeTheme($input), $eventWhen, $eventEndTime);
+            $contents = $this->buildThreadPostRecord($postId, $createdAt, $boardTags, $subject, $body, $authorIdentityId, $eventDate, $eventLocation, $eventLink, $eventTime, $bodyFormat, $eventEndDate, $this->normalizeTheme($input), $eventWhen, $eventEndTime, $this->normalizeAgent($input));
 
             (new PostRecordParser())->parse($contents);
             $recordPath = CanonicalPathResolver::datedPost($postId, $createdAt);
@@ -547,7 +547,7 @@ class LocalWriteService
             $this->assertReplyTarget($threadId, $parentId);
 
             $postId = $this->generateRecordId('reply');
-            $contents = $this->buildReplyPostRecord($postId, $createdAt, $boardTags, $threadId, $parentId, $body, $authorIdentityId, null, $this->normalizeBodyFormat($input, PostRecord::FORMAT_MARKDOWN), $this->normalizeTheme($input));
+            $contents = $this->buildReplyPostRecord($postId, $createdAt, $boardTags, $threadId, $parentId, $body, $authorIdentityId, null, $this->normalizeBodyFormat($input, PostRecord::FORMAT_MARKDOWN), $this->normalizeTheme($input), $this->normalizeAgent($input));
 
             (new PostRecordParser())->parse($contents);
             $recordPath = CanonicalPathResolver::datedPost($postId, $createdAt);
@@ -895,7 +895,7 @@ class LocalWriteService
      */
     private static function stagingReason(RuntimeException $error, array $headers, string $record): array
     {
-        $authored = ['Post-ID', 'Created-At', 'Board-Tags', 'Thread-ID', 'Parent-ID', 'Author-Identity-ID', 'Subject', 'Body-Format', 'Theme'];
+        $authored = ['Post-ID', 'Created-At', 'Board-Tags', 'Thread-ID', 'Parent-ID', 'Author-Identity-ID', 'Subject', 'Body-Format', 'Theme', 'Agent'];
         $unknown = array_values(array_diff(array_keys($headers), $authored));
         if ($unknown !== []) {
             return ['Unsupported header: ' . implode(', ', $unknown) . '.', 'record', []];
@@ -963,7 +963,8 @@ class LocalWriteService
         string $eventEndDate = '',
         ?string $theme = null,
         string $eventWhen = '',
-        string $eventEndTime = ''
+        string $eventEndTime = '',
+        ?bool $agent = null
     ): string {
         return "Post-ID: {$postId}\n"
             . "Created-At: {$createdAt}\n"
@@ -979,6 +980,7 @@ class LocalWriteService
             . ($eventWhen !== '' ? "Event-When: {$eventWhen}\n" : '')
             . ($bodyFormat !== null ? "Body-Format: {$bodyFormat}\n" : '')
             . ($theme !== null ? "Theme: {$theme}\n" : '')
+            . ($agent !== null ? 'Agent: ' . ($agent ? 'yes' : 'no') . "\n" : '')
             . "\n{$body}";
     }
 
@@ -1033,7 +1035,8 @@ class LocalWriteService
         ?string $authorIdentityId,
         ?array $agentResponse = null,
         ?string $bodyFormat = null,
-        ?string $theme = null
+        ?string $theme = null,
+        ?bool $agent = null
     ): string {
         return "Post-ID: {$postId}\n"
             . "Created-At: {$createdAt}\n"
@@ -1044,6 +1047,7 @@ class LocalWriteService
             . ($agentResponse !== null ? \ForumRewrite\Canonical\AgentResponseMetadata::toHeaders($agentResponse) : '')
             . ($bodyFormat !== null ? "Body-Format: {$bodyFormat}\n" : '')
             . ($theme !== null ? "Theme: {$theme}\n" : '')
+            . ($agent !== null ? 'Agent: ' . ($agent ? 'yes' : 'no') . "\n" : '')
             . "\n{$body}";
     }
 
@@ -5721,6 +5725,26 @@ class LocalWriteService
         }
 
         return $identityId;
+    }
+
+    /**
+     * Reads the optional `agent` input (`yes` or `no`), which writes the `Agent:` header while
+     * agent opt-out is on; ignored while it is off. See docs/concepts/agent_marker.md.
+     *
+     * @param array<string, mixed> $input
+     */
+    private function normalizeAgent(array $input): ?bool
+    {
+        if (!$this->featureFlags->isEnabled(FeatureFlagRegistry::AGENT_OPT_OUT_ENABLED)) {
+            return null;
+        }
+
+        return match (strtolower(trim((string) ($input['agent'] ?? '')))) {
+            '' => null,
+            'yes' => true,
+            'no' => false,
+            default => throw new RuntimeException('agent must be yes or no.'),
+        };
     }
 
     /**

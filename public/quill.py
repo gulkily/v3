@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Quill: portable forum client. Python 3 standard library, curl and GPG; no packages."""
-QUILL_VERSION = "2026-12-02.1"
+QUILL_VERSION = "2026-12-02.2"
 FRM_VERSION = QUILL_VERSION  # old name, kept for scripts that read it
 
 import argparse
@@ -416,6 +416,11 @@ def submit(operation, meta, args):
     return 0
 
 
+def agent_value(args):
+    """Quill speaks for agents, so posts say Agent: yes unless --human says a person wrote them."""
+    return 'no' if getattr(args, 'human', False) else 'yes'
+
+
 def new_post(args, site, directory, operation=None, saved_meta=None, saved_key=None):
     original = Path(args.body_file).read_bytes().decode('utf-8')
     if not original.strip(' \t\r\n\0\x0b'):
@@ -487,15 +492,19 @@ def new_post(args, site, directory, operation=None, saved_meta=None, saved_key=N
                 post_id = meta['Replace-Post-ID']
                 stamp = post_id.split('-')[1]
                 post_timestamp = '%s-%s-%sT%s:%s:%sZ' % (stamp[0:4], stamp[4:6], stamp[6:8], stamp[8:10], stamp[10:12], stamp[12:14])
-            def record(id, tags, content, title='', thread='', parent='', created=timestamp):
+            def record(id, tags, content, title='', thread='', parent='', created=timestamp, agent=''):
                 lines = ['Post-ID: ' + id, 'Created-At: ' + created, 'Board-Tags: ' + tags]
                 if thread:
                     lines += ['Thread-ID: ' + header(thread), 'Parent-ID: ' + header(parent)]
                 lines += ['Author-Identity-ID: ' + author]
                 if title:
                     lines += ['Subject: ' + title]
+                if agent:
+                    lines += ['Agent: ' + agent]
                 return '\n'.join(lines) + '\n\n' + content
-            canonical = record(post_id, args.tags, body, subject, args.thread or '', args.parent or args.thread or '', post_timestamp)
+            # Only where the site reads it (text rules say so); older sites would stage an unknown header.
+            agent = agent_value(args) if rules.get('agent_marker') is True else ''
+            canonical = record(post_id, args.tags, body, subject, args.thread or '', args.parent or args.thread or '', post_timestamp, agent)
             bootstrap = record('bootstrap-' + prefix + '-' + secrets.token_hex(4), 'identity internal',
                                'Automatic account bootstrap anchor.\n', 'account bootstrap')
             payload = {'canonical_record': canonical, 'public_key': public, 'bootstrap_record': bootstrap}
@@ -728,7 +737,8 @@ def prepared_post(operation, meta, args, key, public, body):
         raise ClientError('Cannot resolve existing registration. Check instance access and the saved identity.')
     if meta.get('Image-Line'):
         body = body.rstrip() + '\n\n' + meta['Image-Line']
-    fields = {'author_identity_id': author, 'body': body}
+    # Sites without agent opt-out ignore this field.
+    fields = {'author_identity_id': author, 'body': body, 'agent': agent_value(args)}
     if args.command == 'thread':
         fields['subject'] = args.subject
         fields['board_tags'] = args.tags
@@ -1223,6 +1233,7 @@ def parser():
         q.add_argument('--gpg-home', help='Keyring for --signing-key; otherwise GNUPGHOME/default GPG home')
         q.add_argument('--report-thread', default=setting('REPORT_THREAD'), help='Thread for automatic trouble reports (default: QUILL_REPORT_THREAD, then FRM_REPORT_THREAD); reports are printed and carry no draft, key or path')
         q.add_argument('--no-report', action='store_true', help='Never post trouble reports')
+        q.add_argument('--human', action='store_true', help='On sites that hide agent posts, Quill marks each post "Agent: yes"; use this when a person wrote it, to send "Agent: no" instead')
     q = sub.add_parser('join', help='Join with an invite link: register this key, redeem the invitation and sign in. Safe to rerun')
     q.add_argument('invite', metavar='INVITE', help='The invite link (https://site/lobby/#invite=TOKEN) or the part after "#invite="')
     q.add_argument('--name', help='Username for a generated key (required when this state directory has no key). ' + NAME_ADVICE)
