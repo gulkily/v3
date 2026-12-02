@@ -622,15 +622,18 @@ NODE;
     }
 
     /** @return array{fetched: list<string>, stored: list<string>, skipped: bool} */
-    private function installWithExistingCaches(array $cacheNames): array
+    /** @param string $site public, member (private site, signed in) or signed-out (private site) */
+    private function installWithExistingCaches(array $cacheNames, string $site = 'public'): array
     {
         $script = <<<'NODE'
 const fs = require('fs');
 const vm = require('vm');
 const source = fs.readFileSync(process.argv[1], 'utf8');
 const cacheNames = JSON.parse(process.argv[2]);
+const site = process.argv[3];
 const listeners = {};
 const fetched = [];
+const credentials = [];
 const stored = [];
 let skipped = false;
 const context = {
@@ -649,20 +652,23 @@ const context = {
   fetch: async function (request) {
     const pathname = new URL(request.url).pathname;
     fetched.push(pathname);
+    credentials.push(pathname + ' ' + request.credentials);
+    // A private site refuses requests without a member's session.
+    if (site !== 'public' && (site === 'signed-out' || request.credentials === 'omit')) return new Response('sign in', { status: 401 });
     return new Response(pathname === '/offline/reader/' ? '<script src="/assets/offline_reader.js"></script>' : 'asset', { status: 200 });
   }
 };
 vm.runInNewContext(source, context);
 let completion;
 listeners.install({ waitUntil(promise) { completion = promise; } });
-completion.then(() => process.stdout.write(JSON.stringify({ fetched, stored, skipped })));
+completion.then(() => process.stdout.write(JSON.stringify({ fetched, stored, skipped, credentials })), (error) => process.stdout.write(JSON.stringify({ fetched, stored, skipped, credentials, failed: error.message })));
 NODE;
         $command = sprintf(
             'node -e %s %s %s',
             escapeshellarg($script),
             escapeshellarg(__DIR__ . '/../public/service_worker.js'),
             escapeshellarg(json_encode($cacheNames, JSON_THROW_ON_ERROR)),
-        );
+        ) . ' ' . escapeshellarg($site);
         exec($command . ' 2>&1', $output, $exitCode);
         if ($exitCode !== 0) {
             throw new RuntimeException('Worker install contract failed: ' . implode("\n", $output));
@@ -679,6 +685,34 @@ NODE;
         assertSame(['/offline/reader/'], $outcome['fetched']);
         assertSame(['/offline/reader/'], $outcome['stored']);
         assertTrue($outcome['skipped'], 'A first install should activate without waiting.');
+    }
+
+    public function testPrivateSiteFirstInstallFetchesTheShellWithTheMembersSession(): void
+    {
+        $outcome = $this->installWithExistingCaches([], 'member');
+
+        assertSame(['/offline/reader/ omit', '/offline/reader/ same-origin'], $outcome['credentials']);
+        assertSame(['/offline/reader/'], $outcome['stored']);
+        assertTrue($outcome['skipped'], 'A member\'s first install should activate at once.');
+    }
+
+    public function testPrivateSiteFirstInstallStillActivatesWhenSignedOut(): void
+    {
+        // Notifications need the worker even when the reader can't be saved yet.
+        $outcome = $this->installWithExistingCaches([], 'signed-out');
+
+        assertTrue(!isset($outcome['failed']), 'A refused shell must not fail the install: ' . ($outcome['failed'] ?? ''));
+        assertSame([], $outcome['stored']);
+        assertTrue($outcome['skipped'], 'The worker should still activate.');
+    }
+
+    public function testPublicSiteFetchesWithoutCookies(): void
+    {
+        $outcome = $this->installWithExistingCaches(['zenmemes-offline-reader-v15']);
+
+        foreach ($outcome['credentials'] as $line) {
+            assertTrue(str_ends_with($line, ' omit'), 'A public site never sends the session: ' . $line);
+        }
     }
 
     public function testUpdateInstallKeepsTheFullRefreshSoTheSnapshotIsNeverLost(): void

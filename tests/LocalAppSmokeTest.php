@@ -4153,7 +4153,7 @@ PHP;
         assertStringContains('fileName === "sql-wasm.wasm" ? runtimeUrl', $readerScript);
     }
 
-    public function testPrivateLayoutDoesNotRegisterOfflineReaderPwa(): void
+    public function testPrivateLayoutRegistersTheWorkerWithoutOfflineLinks(): void
     {
         $previousFlag = getenv('FORUM_APPROVED_MEMBERS_ONLY');
         putenv('FORUM_APPROVED_MEMBERS_ONLY=true');
@@ -4168,7 +4168,8 @@ PHP;
             $lobby = $this->render($application, '/lobby/');
 
             assertStringNotContains('rel="manifest"', $lobby);
-            assertStringNotContains('/assets/pwa_registration.', $lobby);
+            // Notifications and members' offline reading need the worker on private sites too.
+            assertStringContains('/assets/pwa_registration.', $lobby);
             assertStringNotContains('href="/offline/"', $lobby);
         } finally {
             if ($previousFlag === false) {
