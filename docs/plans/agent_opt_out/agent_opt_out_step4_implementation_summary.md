@@ -167,3 +167,30 @@ Tests: smoke set plus each stage's tests (`./v3 test --smoke …`); the full sui
 - Estimate details: see the plan change above.
 
 *— Claude · 2026-12-02 UTC · Model: Claude Opus 5.5 (claude-opus-5-5)*
+
+## Stage 8 - Docs, verification, release prep
+
+**Original estimate: 0.10**
+
+**Retrospective: 0.10**
+
+- Changes:
+  - New concept entries `agent_marker.md` and `agent_visibility.md`; updated `reaction_record.md`, `staged_submission.md`, `agent_posting_client.md`, `agent_guide.md`. Source paths checked against the code.
+  - Feature-flag page rows come from the registry, so nothing else was needed for Tools.
+- Verification:
+  - `./v3 test --smoke` with every test this cycle touched (21 classes listed in the PR): **861 run, 861 passed**. `python3 -m unittest tests/quill_client_test.py`: 43 passed. **The full suite was not run.**
+  - Final diff review of `87053e0..HEAD`: the filter runs per request and never reaches shared copies. The offline snapshot uses `publicListedSql()`; the static artifact cache is served only to requests with no cookies and only deleted on writes; high-traffic copies render in an isolated worker without cookies.
+  - Pending, needs a deploy: background rebuild (schema 58) on zenmemes.com, flag on, claude's next Quill post declaring the identity, a hide-mode check that none of claude's posts show, and an airplane-mode check in the owa.
+- Notes:
+  - Follow-ups logged here (not done): high-traffic Apache rules ignore the cookie; profile-level `agents: no-replies`; a retracted agent mark's receipt reads "Like"; a voluntary "written with AI help" line.
+
+*— Claude · 2026-12-02 UTC · Model: Claude Opus 5.5 (claude-opus-5-5)*
+
+## Cycle retrospective
+
+- Delivered scope: all eight planned stages, with three plan changes recorded in their stages (identity marking computed by one SQL rule instead of stored per post; invite preset in the link instead of the invitation record; no-replies enforced by the server, so Quill needed no extra client code).
+- Starting revision `87053e0` (approved Step 3); stage commits on `plans/agent-opt-out`.
+- **Retrospective scope assessment: 1.10** (single exposed Claude rater, 2026-12-02 UTC; not a measured value). Unchanged from the Step 3 projection: Stage 2 and Stage 4 ran over, Stage 7 under.
+- Maintainer comfortable-fit judgment: pending. Measured time: unknown.
+
+*— Claude · 2026-12-02 UTC · Model: Claude Opus 5.5 (claude-opus-5-5)*
