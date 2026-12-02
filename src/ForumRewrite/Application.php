@@ -1214,7 +1214,7 @@ final class Application
         }
 
         if ($path === '/users/pending/' || $path === '/users/pending') {
-            $this->profilePageController()->pendingDirectory($method);
+            $this->userAccessController()->waiting($method);
             return;
         }
 

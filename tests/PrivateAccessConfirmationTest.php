@@ -289,6 +289,10 @@ final class PrivateAccessConfirmationTest
                 assertSame(true, str_contains($html, 'data-private-access-operator-only'));
                 // The page is the same for every viewer; the operator list decides Confirm in the browser.
                 assertSame(true, str_contains($html, json_encode([substr(self::ROOT_IDENTITY, 8)])));
+                // Users › Waiting carries the same card below the approval queue, with its Confirm script.
+                $waiting = $page('bob', '/users/pending');
+                assertSame(true, str_contains($waiting, 'data-target-identity-id="' . $keys['mira2']['identity_id'] . '"'));
+                assertSame(true, str_contains($waiting, '/assets/private_access_confirm.'));
 
                 $this->confirm($writer, $keys['mira1'], $keys['mira2']);
                 $this->confirm($writer, $keys['mira1'], $keys['mira3']);

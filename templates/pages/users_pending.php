@@ -61,6 +61,7 @@ $latestActivityPostId = trim((string) ($profile['latest_activity_post_id'] ?? ''
       </tbody>
     </table>
   </article>
+<?= $partial('partials/user_access_cards.php') ?>
 <?php if (!empty($accessManagement)): ?>
 <?= $indent($partial('partials/tools_nav_card.php'), 2) ?>
 <?php endif; ?>
