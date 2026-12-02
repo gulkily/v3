@@ -2,7 +2,8 @@
 // serious annunciator level, from /tools/status.txt, for an operator's browser only
 // (app_header.php marks it data-operator before paint; other browsers never fetch).
 // app_header.php fills it from this browser's last check; this script refreshes it
-// at most once a minute and keeps "seen" per browser. Seen leaves a dot; opening it
+// at most once a minute, and on every Tools page, where operators act (a deploy
+// reloads the deploy page within the minute), and keeps "seen" per browser. Seen leaves a dot; opening it
 // lists why, each module linked to where to act.
 (() => {
   const KEY = 'forum_operator_status';
@@ -90,5 +91,5 @@
 
   const status = cached();
   render(status);
-  if (!status || Date.now() - (status.at || 0) > REFRESH_MS) refresh();
+  if (!status || Date.now() - (status.at || 0) > REFRESH_MS || window.location.pathname.startsWith('/tools/')) refresh();
 })();

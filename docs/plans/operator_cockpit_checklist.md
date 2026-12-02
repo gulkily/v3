@@ -6,9 +6,9 @@ Approver: the maintainer approves every step. No delegation.
 
 ## Resume here
 
-- Next: the maintainer merges `cockpit_prod_feedback` and rechecks the phone panel, then checks `state/logs/status_history.txt` and accepts item 1; then item 2 starts at Step 1.
+- Next: the maintainer merges `cockpit_header_refresh` and rechecks the phone panel, then checks `state/logs/status_history.txt` and accepts item 1; then item 2 starts at Step 1.
 - Waits on: the maintainer (merge, iPhone recheck, history file, acceptance).
-- Branch: `fix/cockpit_prod_feedback` (PR open). Each new item starts from a freshly fetched `origin/main`.
+- Branch: `fix/cockpit_header_refresh` (PR open). Each new item starts from a freshly fetched `origin/main`.
 - Last session: 2026-12-01.
 
 ## Items
@@ -27,7 +27,8 @@ Status checks, the two-row annunciator, `/tools/status.txt`, the header status a
 - [ ] Maintainer accepts
 - Follow-up one-shot `cockpit_copy_trim` ([record](./cockpit_copy_trim/cockpit_copy_trim_one_shot.md)), from his first look on a local install: shorter text, stale test history unlit after 3 days, softer borders. PR #507 merged 2026-12-01; seen in prod 2026-12-01 (Tests "15 failing, 5 days ago" unlit).
 
-- Follow-up one-shot `cockpit_prod_feedback` ([record](./cockpit_prod_feedback/cockpit_prod_feedback_one_shot.md)), from his prod check: header status for operators only, "Advisory" instead of "To do", module names link to where to act (Keys drops "In User Access."), the phone panel stays on screen, Traffic lights while high-traffic mode is on, Deploy's limit 1000 ms. PR open.
+- Follow-up one-shot `cockpit_prod_feedback` ([record](./cockpit_prod_feedback/cockpit_prod_feedback_one_shot.md)), from his prod check: header status for operators only, "Advisory" instead of "To do", module names link to where to act (Keys drops "In User Access."), the phone panel stays on screen, Traffic lights while high-traffic mode is on, Deploy's limit 1000 ms. PR #510 merged 2026-12-01.
+- Follow-up one-shot `cockpit_header_refresh` ([record](./cockpit_header_refresh/cockpit_header_refresh_one_shot.md)): after a deploy the header still said the site was behind until a second reload (it reused the last check for a minute); it now checks fresh on every Tools page. The panel was see-through in themes with a translucent `--panel` (Arena: transparent), so the nav showed through; it now sits on the page colour. PR open.
 
 ### 1b. Header audience — settled 2026-12-01
 

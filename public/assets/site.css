@@ -3022,7 +3022,8 @@ section.music-page > a.music-listen .meta {
   width: min(22rem, calc(100vw - 2rem));
   padding: 0.6rem 0.75rem;
   border: 1px solid var(--line);
-  background: var(--panel);
+  /* Some themes' --panel is see-through (Arena's is transparent); the page colour underneath keeps the nav from showing through. */
+  background: linear-gradient(var(--panel), var(--panel)) var(--page-bg);
   color: var(--ink);
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
   text-transform: none;

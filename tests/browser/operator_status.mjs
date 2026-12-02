@@ -3,7 +3,8 @@
 // an operator's browser (alice's saved key; the fixture seeds her as an operator) sees "1 Warning"
 // on Board, Recent and a thread from the first check; the next page shows it before paint from the
 // cached check; the open panel stays on screen and links each module; Mark seen leaves a dot that
-// survives a reload; a second failing test changes the status and brings the pill back. A browser
+// survives a reload; a second failing test changes the status and brings the pill back; a Tools
+// page checks fresh within the minute (the deploy page after a deploy). A browser
 // without an operator key never shows it and never fetches /tools/status.txt.
 // Desktop and phone width (iPhone SE, 375), no page errors, no overflow.
 import assert from 'node:assert/strict';
@@ -108,7 +109,13 @@ try {
     await page.reload();
     await page.waitForFunction(() => document.querySelector('[data-operator-status-list]').textContent.includes('2 failing'), null, { timeout: 8000 });
     assert.equal((await header(page)).seen, false, `${tag}: a new failure clears seen`);
-    recordTests({ 'BTest::testTwo': true });
+    // Within the minute, Board keeps the last check; a Tools page (where a deploy lands) checks fresh.
+    recordTests({ 'ATest::testOne': true, 'BTest::testTwo': true });
+    await page.goto(base + '/');
+    assert.equal((await header(page)).hidden, false, `${tag}: Board reuses the last check within the minute`);
+    await page.goto(base + '/tools/deploy/');
+    await page.waitForFunction(() => document.querySelector('[data-operator-status]').hidden, null, { timeout: 8000 });
+    recordTests({ 'ATest::testOne': false });
     assert.deepEqual(errors, [], `${tag}: page errors`);
     await context.close();
   }
