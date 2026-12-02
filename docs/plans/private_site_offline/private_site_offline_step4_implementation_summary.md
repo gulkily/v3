@@ -54,3 +54,21 @@ Step 3 approved 2026-12-02; commit `9f33e3e`. Planning commits: `f207d5b` (Step 
 **Retrospective stage work: 0.10**
 
 *— Claude Opus 5.5 · 2026-12-02 UTC*
+
+## Stage 3 - Members' snapshot and update behind the gate
+
+**Original estimate: 0.15**
+
+- Changes:
+  - `src/ForumRewrite/Application.php`: on private sites, `GET`/`HEAD` `/offline/snapshot.sqlite3` and `/offline/update.sqlite3` are served by `sendMembersOfflineSnapshot()`, after the existing members' gate. The snapshot is published on the first member's request under the same lock and builder `FrontController` uses (`OfflineSnapshotLocator`, `OfflineSnapshotPublisher`, `PublicOfflineSnapshotBuilder` unchanged). Headers: `Cache-Control: private, no-store`, `Vary: Cookie`; sent with `RouteServices::sendBinary()`.
+  - `FrontController` keeps skipping both paths on private sites, so no static or high-traffic copy exists.
+- Verification:
+  - New `tests/MembersOfflineSnapshotTest.php`: signed-out visitor gets no snapshot and nothing is published; approved member gets SQLite bytes, published under the static root (outside `public/`); missing update → 404. Header check is a source assertion; the in-process harness can't read headers (Stage 7 checks them on the site).
+  - `./v3 test --smoke MembersOfflineSnapshotTest`: 501 passed, 0 failed. Full suite not run.
+- Notes:
+  - Freshness follows the existing task-queue publication and write invalidation; nothing private-specific added.
+- Estimate details: original scope as planned; no revision.
+
+**Retrospective stage work: 0.12**
+
+*— Claude Opus 5.5 · 2026-12-02 UTC*

@@ -958,6 +958,14 @@ final class Application
             return;
         }
 
+        // Private sites: the members' gate above has passed, so this viewer is an approved
+        // member. The public path in FrontController stays off here; this copy is never shared.
+        if ($this->approvedMembersOnlyEnabled() && ($method === 'GET' || $method === 'HEAD')
+            && ($path === '/offline/snapshot.sqlite3' || $path === '/offline/update.sqlite3')) {
+            $this->sendMembersOfflineSnapshot($path === '/offline/update.sqlite3');
+            return;
+        }
+
         if ($path === '/offline/reader/' || $path === '/offline/reader') {
             $this->sendHtml($this->offlineReaderController()->reader(), 200);
             return;
@@ -3517,6 +3525,27 @@ final class Application
     private function sendHtml(string $html, int $statusCode, array $headers = []): void
     {
         $this->routeServices()->sendHtml($html, $statusCode, $headers);
+    }
+
+    /** A private site's offline snapshot (or compact update), published on first request as on public sites. */
+    private function sendMembersOfflineSnapshot(bool $update): void
+    {
+        $root = $this->docsStaticRoot();
+        $locator = new \ForumRewrite\Offline\OfflineSnapshotLocator();
+        $path = $update ? $locator->servedUpdatePath($root) : $locator->servedSnapshotPath($root);
+        if ($path === null && !$update) {
+            $path = (new ExecutionLock($root . '/offline/snapshot-bootstrap.lock'))->withExclusiveLock(
+                fn (): ?string => $locator->servedSnapshotPath($root)
+                    ?? (new \ForumRewrite\Offline\OfflineSnapshotPublisher($root, new \ForumRewrite\Offline\PublicOfflineSnapshotBuilder($this->projectRoot)))->publish($this->databasePath)['path'],
+            );
+        }
+        $bytes = $path !== null ? @file_get_contents($path) : false;
+        $headers = ['Cache-Control: private, no-store', 'Vary: Cookie'];
+        if ($bytes === false) {
+            $this->sendText('No offline snapshot is published yet.', 404, $headers);
+            return;
+        }
+        $this->routeServices()->sendBinary($bytes, 'application/x-sqlite3', $headers);
     }
 
     private function sendText(string $text, int $statusCode, array $headers = []): void
