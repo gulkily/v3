@@ -1628,6 +1628,11 @@ section.music-page > a.music-listen .meta {
   flex: 0 0 auto;
   white-space: nowrap;
 }
+/* One click selects the whole fingerprint; a triple-click no longer copies the paragraph's line breaks. */
+.profile-fingerprint {
+  -webkit-user-select: all;
+  user-select: all;
+}
 .person-identity .account-row__title {
   display: flex;
   flex-direction: column;

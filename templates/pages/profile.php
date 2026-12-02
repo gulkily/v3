@@ -12,7 +12,7 @@ $isReplyAgentProfile = (string) ($profile['username'] ?? '') === 'reply-agent';
 <section class="stack">
   <article class="card">
     <h1><?= $e($headingLabel) ?></h1>
-    <p class="meta"><?= $e($profileSlug) ?></p>
+    <p class="meta"><span class="profile-fingerprint"><?= $e($profileSlug) ?></span></p>
 <?php if ($isReplyAgentProfile): ?>
     <p class="meta"><span class="agent-label">Automated reply agent</span></p>
 <?php endif; ?>
