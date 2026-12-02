@@ -817,3 +817,4 @@ and repair its navigation and affected references. See the
 - [Backlog sort order](backlog_sort_order/backlog_sort_order_one_shot.md) — one-shot: clicking the active backlog sort reverses the whole list, effort, impact and salient included.
 - [Visitor chart colors](visitor_chart_colors/visitor_chart_colors_one_shot.md) — one-shot: the visitor statistics chart gets its own blue and amber colors instead of the success green and focus violet.
 - [Operators retract guest posts](operator_retract_guest_posts/operator_retract_guest_posts_one_shot.md) — one-shot: an approved operator can retract a guest (unsigned) post through the usual "…" → Retract post.
+- [Thread port from Lobsters](thread_port_lobsters/thread_port_lobsters_one_shot.md) — one-shot: a Port Lobsters bookmarklet ports a lobste.rs thread, nested, like Port HN.
