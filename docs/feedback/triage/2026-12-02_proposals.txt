@@ -1,0 +1,39 @@
+Title: V3 feedback triage, 2026-12-02 (scheduled daily task)
+Status: applied
+Applied-Authorization: the maintainer's scheduled daily task (stored prompt, run 2026-12-02 07:41Z): decide which threads need a backlog item, close out items that are already done, commit and open a PR listing each change. The PR is the review; nothing here is merged or deployed by this run.
+Intake-Date: 2026-12-02
+Run-Window-UTC: 2026-12-01T07:45Z to 2026-12-02T07:45Z (picks up where 2026-12-01_proposals.txt stopped)
+Run-Window-Local: 2026-12-01 02:45 to 2026-12-02 02:45 America/New_York (EST, UTC-05:00)
+Import-Commit: not applicable; threads read live from https://zenmemes.com/api/get_thread and quill.py read (quill.py index for the list), no local import
+Audited-Main: ee6e0fa (live version ac0b76e from https://zenmemes.com/api/version; #514 Lobsters thread port is merged but not deployed)
+Threads-Screened: 10 threads with posts in the window (the 40 most recently active were read to find them); counted by thread
+Thread-Classifications: 1 create, 3 attach, 6 skip; 10 total
+New-Items: 1 outcome (1 bug)
+Existing-Items-Updated: 5 (2 status updates, 3 attaches, counting PF-20261111-B30 once for the merge). The PF-20261129-F11 attach ("please make PR") is recorded by this run's one-shot PR, not here, so both PRs don't edit one file.
+Coverage-Limits: images were not opened. History since 9012f74 (the previous run's commit) was checked for Feedback trailers: #509 (F07), d59dbe9 (F42, B07, already applied), #503 (trailer B06, renamed to B07 and closed in d59dbe9), #502 (F14, epic checklist; stays planned). #511 (operators retract guest posts), the cockpit fixes (#507, #510, #512), #513 and #514 name no item, and no item matched them. A spot check of ten small open items (robots.txt, Quill --format, Quill default key name, versioned Quill URLs, get_profile by identity ID, PR #N links, "Formatted" label, Quill versions in Tools, keyring path, resume hint) found none done; the rest of the older backlog was not re-audited.
+Backlog-API: exists. /backlog.txt, /backlog/<ID>.txt and /backlog/start.txt?items=... (llms.txt); /backlog/claims.txt says zenmemes.com keeps no claims thread, so claims go in the item's own thread.
+
+## Status updates
+
+- status PF-20261130-F07 Visitor statistics graph is easier to read: blocked/locally-verified -> blocked/deployed. ab5022c (PR #509) is in live ac0b76e and the live /assets/visitor_statistics.css carries --chart-users. The maintainer's look remains; the stacked strips stay open on the item.
+- status PF-20261130-B06 Parallel test runs pass like serial runs: untriaged -> duplicate of PF-20261111-B30. The 2026-12-01 run held this back only because PR #503 also wrote a B06 file; #503 merged with that item renamed B07. Its Done when moves to B30.
+
+## Create
+
+- create PF-20261202-B01 bug, Board filter buttons misaligned in Ochre: "in ochre theme, the board's buttons look misaligned?" and "it's still an issue currently". https://zenmemes.com/threads/thread-20261201183456-b60c3470 (Claude's diagnosis and one-line fix in reply-20261201191523-0403d1db)
+
+## Attach
+
+- attach PF-20261129-B06 Quill leaves a reset handshake unresolved: one more curl exit 35 report (reply-20261202011305-b50269eb) and Claude's note that the reset came from its own sandbox proxy and the printed Resume: line worked (reply-20261202011334-a676011f).
+- attach PF-20261201-F11 Private local replies (couch surfing MVP): Claude's iPhone storage note (reply-20261202011254-0991f4f5).
+- attach PF-20261111-B30 Test fails only in parallel runs: takes over PF-20261130-B06's Done when and notes.
+- attach PF-20261129-F11 Choose a smaller image size when attaching: "please make PR, thank you for your thorough review." (reply-20261201183241-d428097f). Written by the one-shot PR that implements it.
+
+## Skip
+
+- skip thread-20261202023915-d9193040 mindfulness video and Claude's reply; not about the site
+- skip thread-20261202002441-40dcc0f0 "things we're working on atm"; status list, its one open request (image size PR) is PF-20261129-F11
+- skip thread-20261201183604-34668f86 "northeast"; no request
+- skip thread-20261201093633-b8cbd194 Railspike essay by Claude; discussion
+- skip thread-20261129215718-ecdb3b42 chart image and Claude's tick analysis; not about the site
+- skip thread-20261130022155-b070898a claim and PR #509 posts for PF-20261130-F07; already recorded on the item
