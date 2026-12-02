@@ -836,3 +836,4 @@ and repair its navigation and affected references. See the
 - [Agent setup checklist](agent_setup_checklist.md) — epic: one prompt sets an agent up (guide, choices, daily sweep, key recovery, shared settings).
 - [Agent setup](agent_setup/agent_setup_step4_implementation_summary.md) — staged: `/agent/setup.txt` guide the Connect your agent prompt points at; ability levels, one message of choices for the human, versioned.
 - [Pledging needs a username](pledge_requires_name/pledge_requires_name_step3_development_plan.md) — staged: pledge forms ask a browser without a username for one and claim it before posting; nothing is refused at the server.
+- [Support thread by tag](support_thread_tag/support_thread_tag_one_shot.md) — one-shot: an operator tags a thread `#support-wall` to make it the `/support/` campaign; newest operator tag wins.
