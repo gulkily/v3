@@ -182,3 +182,23 @@
 .agent-page__prompt h2 {
   margin-bottom: 0.25rem;
 }
+
+/* Connect your agent: on a members-only site the page carries the visitor and
+   member prompts; html[data-member] (set before paint in layout.php) picks one. */
+html[data-member="approved"] .agent-page__connect[data-connect-case="visitor"],
+html:not([data-member="approved"]) .agent-page__connect[data-connect-case="member"] {
+  display: none;
+}
+
+.agent-page__more {
+  margin-top: 1.25rem;
+}
+
+.agent-page__more > summary {
+  cursor: pointer;
+}
+
+.agent-page__details pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

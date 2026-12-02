@@ -10,6 +10,9 @@ use ForumRewrite\Support\FeatureFlags\FeatureFlagRegistry;
 
 final class GuestbookPageTest
 {
+    /** The About-to-guestbook link is on ZenMemes' long About page; plain uses the short one. */
+    public const SITE_ID = 'zenmemes';
+
     private const BOOK = 'guestbook-root';
 
     public function testBookShowsTopLevelRepliesOnStablePages(): void

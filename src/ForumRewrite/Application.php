@@ -876,7 +876,7 @@ final class Application
             }
             if ($path === '/agent/start/' || $path === '/agent/start') {
                 $controller = new \ForumRewrite\Http\AgentPageController($this->renderPageTemplate(...));
-                $this->sendHtml($controller->renderStart(), 200);
+                $this->sendHtml($controller->renderStart($this->approvedMembersOnlyEnabled()), 200);
                 return;
             }
             $this->sendHtml((new \ForumRewrite\Http\AgentPageController($this->renderPageTemplate(...), $this->pdo()))->render($query['sort'] ?? null, $query['tag'] ?? null), 200);

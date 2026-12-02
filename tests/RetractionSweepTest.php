@@ -136,6 +136,9 @@ final class RetractionSweepTest
     public function testCronCommandDiscoversAndExecutesMissedRetractionCleanup(): void
     {
         [$root, $pdo] = $this->fixture();
+        // The task worker skips retraction discovery until the instance has a repository.
+        exec('git init -q ' . escapeshellarg($root), $ignored, $code);
+        assertSame(0, $code);
         mkdir($root . '/static');
         mkdir($root . '/public');
         file_put_contents($root . '/secrets.php', '<?php return ' . var_export(['LLM_EXCHANGE_DATABASE_PATH' => $root . '/exchanges.sqlite3'], true) . ';');

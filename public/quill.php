@@ -3,7 +3,7 @@
 
 declare(strict_types=1);
 
-const QUILL_VERSION = '2026-12-02';
+const QUILL_VERSION = '2026-12-02.1';
 
 // quill.php: portable forum client. PHP 8.1+ CLI, curl and GPG; no extensions beyond core
 // (intl is used for Unicode normalization when present). One of three versions (quill.py,
@@ -29,6 +29,8 @@ final class Quill
     public const STAGED_EXIT = 3;
     public const REJECTED_GUIDANCE = 'Rejected: the server refused this write, so nothing was published. Correct the original draft and start a new write; do not resume.';
     public const SESSION_COOKIES = ['__Host-v3_session', 'v3_session'];
+    /** This run's members-only session (see request()). */
+    public static array $memberSession = [];
     public const IMAGE_TYPES = ['png' => 'image/png', 'jpg' => 'image/jpeg'];
     // Same limits as the browser composer (public/assets/image_prepare.js) and the server's upload check.
     public const IMAGE_SOURCE_BYTES = 32 * 1024 * 1024;
@@ -306,7 +308,7 @@ function runCommand(array $command, ?string $inputPath = null): array
  * (extra 'Name: value' lines), cookie ('name=value' held in memory for this run), timeout.
  * Returns [status, text, headers]; headers carry every Set-Cookie value under 'set-cookies'.
  */
-function request(string $site, string $route, array $options = []): array
+function oneRequest(string $site, string $route, array $options = []): array
 {
     if (!findProgram('curl')) fail('curl is required. Install it using your operating system tools.');
     Quill::$trace['route'] = explode('?', $route, 2)[0];
@@ -362,6 +364,47 @@ function request(string $site, string $route, array $options = []): array
         err('Update: ' . $notice . "\n");
     }
     return [(int) $output, $text, $values];
+}
+
+/**
+ * oneRequest, signing in once when a members-only site denies this run's key.
+ * Write commands set Quill::$memberSession 'site' and 'key'; the session cookie
+ * stays in memory for this run only. A denied request wrote nothing, so it is
+ * sent again once signed in.
+ */
+function request(string $site, string $route, array $options = []): array
+{
+    $session = &Quill::$memberSession;
+    $own = empty($options['cookie']) && ($session['site'] ?? '') === $site && empty($session['signing']);
+    if ($own && !empty($session['cookie'])) $options['cookie'] = $session['cookie'];
+    [$status, $text, $headers] = oneRequest($site, $route, $options);
+    if ($own && $status === 403 && empty($session['cookie']) && !empty($session['key']) && accessDenied($text)) {
+        $session['signing'] = true;
+        try {
+            $signed = signIn($site, $session['key'], (int) ($options['timeout'] ?? 60));
+        } catch (ClientError $error) {
+            fwrite(STDERR, 'Sign-in: ' . $error->getMessage() . "\n");
+            return [$status, $text, $headers];
+        } finally {
+            $session['signing'] = false;
+        }
+        $session['cookie'] = $signed['cookie'];
+        fwrite(STDERR, 'Signed in: this site is members-only' . ($signed['approved'] ? '' : '; this key is not an approved member yet') . "\n");
+        $options['cookie'] = $signed['cookie'];
+        [$status, $text, $headers] = oneRequest($site, $route, $options);
+    }
+    return [$status, $text, $headers];
+}
+
+/** True when the text is a JSON access_denied answer. */
+function accessDenied(string $text): bool
+{
+    try {
+        $result = jsonDecode($text);
+    } catch (JsonException) {
+        return false;
+    }
+    return is_array($result) && ($result['code'] ?? '') === 'access_denied';
 }
 
 /** Decoded JSON value; throws JsonException when the text is not JSON. */
@@ -709,6 +752,7 @@ function newPost(array &$args, string $site, string $directory, ?string $operati
         $protocol = 'prepared';
     }
     $key = $savedKey ?? (!empty($args['replaces']) ? loadMeta($args['replaces'] . '/key.txt') : identity($args, $directory));
+    Quill::$memberSession = ['site' => $site, 'key' => $key];
     $fingerprint = $key['Fingerprint'];
     $author = 'openpgp:' . strtolower($fingerprint);
     if ($operation === null) {
@@ -1060,6 +1104,7 @@ function resumePost(string $operation, array $meta, array &$args): int
         fail('Unknown saved route; no request sent.');
     }
     $key = loadMeta("$operation/key.txt");
+    Quill::$memberSession = ['site' => $meta['Site'], 'key' => $key];
     $state = $meta['State'];
     $protocol = $meta['Protocol'];
     if ($state === 'staged' || $state === 'replaced') {

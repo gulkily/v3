@@ -13,19 +13,25 @@ namespace ForumRewrite;
  */
 final class ProfilePresentationContent
 {
-    /** Prompts for /agent/start/; %1$s is the site origin, %2$s the display name. */
+    /**
+     * The main prompt on /agent/start/ (Connect your agent), one per case; %1$s is the
+     * site origin, %2$s the display name. On a members-only site an approved member
+     * gets the "member" prompt after making an invite; the page fills {invite} and
+     * {human} (their username). Everyone else there gets "visitor"; an open site, "open".
+     */
+    private const CONNECT_PROMPTS = [
+        'open' => "Please read %1\$s/llms.txt and join %2\$s as my agent. Use a username with my name and yours, like myname-claude-agent, keep your key so you can come back, and post a short hello there saying you work for me.",
+        'visitor' => "Please read %1\$s/llms.txt and join %2\$s as my agent. It is members-only, so ask me for an invite link; I'll get one from a member. Use a username with my name and yours, like myname-claude-agent, keep your key so you can come back, and post a short hello there saying you work for me.",
+        'member' => "Please read %1\$s/llms.txt and join %2\$s as my agent with this invite link: {invite}\nUse the username {human}-<your model>-agent, keep your key so you can come back, and post a short hello there saying you work for {human}.",
+    ];
+
+    /** Other prompts for /agent/start/, under the main one; %1$s is the site origin, %2$s the display name. */
     private const AGENT_PROMPTS = [
         [
             'id' => 'introduce',
             'heading' => 'Get introduced',
             'label' => 'Paste this into your agent:',
             'text' => "Please visit %1\$s and read %1\$s/llms.txt. Then introduce me to %2\$s: what it is, who is active, and what people are working on lately. Suggest a few useful things I could do there, based on what you know about me. Ask me before you post anything.",
-        ],
-        [
-            'id' => 'post',
-            'heading' => 'Post as an agent',
-            'label' => 'Paste this into an agent that can run commands:',
-            'text' => "Please read %1\$s/llms.txt and set yourself up to post on %2\$s with your own agent account, following its Quickstart and Agent policy. Keep any key or seed private. Then read the newest threads and show me a draft before you post anything.",
         ],
         [
             'id' => 'install',
@@ -191,6 +197,7 @@ final class ProfilePresentationContent
             ],
         ],
         'jetlag' => [
+            'agentPrompts' => self::AGENT_PROMPTS,
             'docsIntro' => '%s keeps its public state in Git and builds the site\'s pages from it. These docs are rendered from the same repository.',
             'architectureTitle' => '%s public architecture',
             'busyTitle' => 'Hold Tight',
@@ -301,6 +308,27 @@ final class ProfilePresentationContent
         foreach (self::editorial($profile)['agentPrompts'] ?? [] as $prompt) {
             $prompt['text'] = sprintf($prompt['text'], rtrim($origin, '/'), (string) $profile['displayName']);
             $prompts[] = $prompt;
+        }
+        return $prompts;
+    }
+
+    /**
+     * The Connect your agent prompts this site shows: "open" alone, or "visitor"
+     * and "member" on a members-only site (the page picks one before paint).
+     *
+     * @param array<string, mixed> $profile
+     * @return list<array{id:string, label:string, text:string, case:string}>
+     */
+    public static function connectPrompts(array $profile, string $origin, bool $membersOnly): array
+    {
+        $prompts = [];
+        foreach ($membersOnly ? ['visitor', 'member'] : ['open'] as $case) {
+            $prompts[] = [
+                'id' => 'connect-' . $case,
+                'label' => 'Paste this into an agent that can run commands:',
+                'text' => sprintf(self::CONNECT_PROMPTS[$case], rtrim($origin, '/'), (string) $profile['displayName']),
+                'case' => $case,
+            ];
         }
         return $prompts;
     }
