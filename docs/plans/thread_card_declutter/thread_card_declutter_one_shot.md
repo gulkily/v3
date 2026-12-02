@@ -8,7 +8,7 @@ Extended estimates: enabled. No alternatives or work units, so no unit estimates
 
 **Cycle estimate: 0.35**
 
-Status: planned; next permitted action: implementation.
+Status: implemented and verified 2026-12-02 on `feat/thread-card-declutter` from `5c658135e`; planning commit `44041f5d4`; completion commit pending (this record's own commit); next permitted action: PR.
 
 Original request: the maintainer shared a screenshot of a thread page ("this looks very busy, there's a lot of duplicated information and unnecessary text, please make a mockup with improvement"), approved the mockup Claude made ("this looks good, please go ahead with implementing one-shot"), 2026-12-02.
 
@@ -40,12 +40,35 @@ Verification and recovery plan: `./v3 test --smoke` with `PostSignalsTemplateTes
 
 Starting revisions and branch: `feat/thread-card-declutter` from `origin/main` `5c658135e`.
 
-Planning commit: pending (this record's own commit).
+Planning commit: `44041f5d4` (plan only, before any implementation).
 
 Study history:
 - 2026-12-02 UTC, intake and execution entry: **0.35**, before implementation, after reading the thread card templates, `thread_reactions.js` and the "…" menu. Claude, single exposed rater. Scope v1. Reference R1, hashes not re-verified.
 
 Dated execution history:
 - 2026-12-02: plan written. No matching feedback item in `docs/feedback/items/` (searched likes, byline, busy).
+- 2026-12-02: `partials/like_button.php` (new): one Like for both cards, heart from CSS on `aria-pressed`, hidden `data-reaction-label`, `data-reaction-count`, likers in `title`. New because the root and reply cards each had their own inline Like markup; this replaces both rather than adding a third.
+- 2026-12-02: `partials/post_menu_items.php` (new): Reply (`a.post-menu-item`, `data-inline-reply-link` on the root) and Flag for the "…" panel. `retract_post_control.php` takes them as `moreMenuItems` and now renders the menu when it has items or the viewer can retract; Format/Retract and the retraction feedback stay author-only.
+- 2026-12-02: `post_signals.php` gains `signalsFoldLikes` (segment kept, hidden, `data-signal-folded`). `thread_reactions.js`: `reactionLabelNode` for pending/confirmed/capture/restore; `appendSignalActor` bumps the card's Like count and tooltip and leaves a folded segment hidden.
+- 2026-12-02: bylines use `$rowMeta` on the root and on every `post_card.php` (thread page and single-post page). `ThreadLabels::withoutReactions` drops `like`/`flag` from "Labels:"; the reply count is gone from both byline paths.
+- 2026-12-02: pledge-campaign compact cards keep their "More" row and old Like/Flag buttons (excluded); they now share the same `$rowMeta` byline they already used.
+- 2026-12-02: correction: the heart glyph took the theme's underline in Gloss and Bubblegum; `.reaction-like-icon` is now `inline-block`.
+- Discovery: Gloss and Bubblegum draw reaction buttons as underlined text, so the count is underlined there; left to the themes.
+
+Study history, when enrolled:
+- 2026-12-02 UTC, closeout: retrospective scope assessment **0.35**. Delivered as planned; the browser test update was the extra piece. Claude, single exposed rater. Maintainer judgment pending; measured time unknown.
+
+Outcome: delivered. Thread cards show "author · Dec 2", a heart with the like count (names in the tooltip, and in the activity drawer), and "…" holding Reply and Flag for every reader. The byline no longer repeats likes as a label or counts replies. Not done (excluded): unliking, one shared card for post/replies/composer, the offline reader's own thread view, Forte, QDB and campaign compact cards.
+
+Verification:
+- `./v3 test --smoke WriteApiSmokeTest LocalAppSmokeTest PledgeCampaignTest PostSignalsTemplateTest ReactionOutboxTest ReactionSendOrderTest TagUnlocksTest GuestbookPageTest ThreadRootCardRepeatedTitleTest`: 788 run, 788 passed. Updated assertions: compact bylines (`LocalAppSmokeTest`, `WriteApiSmokeTest`, `PledgeCampaignTest`), no reply count, the Liked label span. The full suite was not run.
+- `tests/browser/post_signals.mjs` (updated; playwright-core 1.58.1, system Chrome): ok. Covers no-JS markup (count 1, likers in the tooltip, Reply and Flag in "…", byline without reply count or like label), 16 themes at 375px and 1280px (Like visible and in the viewport; Word97/Chicago Like keeps the UI font and bevel), an approved viewer liking a reply (count and tooltip update in place, label "Liked", "Flagged by" stays) and the same after reload.
+- Screenshots, Gloss/Bubblegum/Word97 at 380px and 1280px with a reply's "…" open: no overflow; the panel opens over the composer.
+- Root menu Reply: clicking it focuses the inline composer on the same URL.
+- Not replayed: a failed like restoring the button (covered by `ReactionOutboxTest`/`ReactionSendOrderTest` on the label path, not in a browser).
+
+Final review: the diff touches the two card templates, `retract_post_control.php`, `post_signals.php`, two new partials, `ThreadLabels.php`, `thread_reactions.js`, `content-interactions.css`, four test files and this record. No dependency or schema change; Deploy now is enough. Follow-up worth logging: the offline reader still draws "Reply" and "Like" text buttons.
+
+Commit/merge/publication status: completion commit pending at time of writing; branch `feat/thread-card-declutter`; not merged.
 
 *Claude · 2026-12-02 UTC · Model: claude-opus-5-5*

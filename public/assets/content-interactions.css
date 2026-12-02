@@ -239,7 +239,8 @@
 /* Menu items, not buttons: flat, left-aligned, one line. Doubled :root and the
    :not() chain outrank every theme's generic button rule (the strongest,
    Word97/Midnight's action-row bevel, is 0,8,1). */
-:root:root .post-more-actions-panel button.thread-reaction-button:not(.theme-swatch):not(.theme-menu__trigger):not(.theme-menu__option):not(.account-row):not(.copy-prompt__button) {
+:root:root .post-more-actions-panel button.thread-reaction-button:not(.theme-swatch):not(.theme-menu__trigger):not(.theme-menu__option):not(.account-row):not(.copy-prompt__button),
+:root:root .post-more-actions-panel a.post-menu-item {
   box-sizing: border-box;
   display: flex;
   align-items: center;
@@ -266,7 +267,8 @@
   text-transform: none;
   white-space: nowrap;
 }
-:root:root .post-more-actions-panel button.thread-reaction-button:not(.theme-swatch):not(.theme-menu__trigger):not(.theme-menu__option):not(.account-row):not(.copy-prompt__button):is(:hover, :focus-visible):not([aria-pressed="true"]) {
+:root:root .post-more-actions-panel button.thread-reaction-button:not(.theme-swatch):not(.theme-menu__trigger):not(.theme-menu__option):not(.account-row):not(.copy-prompt__button):is(:hover, :focus-visible):not([aria-pressed="true"]),
+:root:root .post-more-actions-panel a.post-menu-item:is(:hover, :focus-visible) {
   background: var(--post-menu-hover-bg, var(--button-alt-bg, var(--active-bg)));
   color: var(--post-menu-hover-ink, var(--post-menu-ink, var(--ink)));
   outline: none;
@@ -278,6 +280,12 @@
 .post-more-actions-panel .post-format-option::before { content: ""; width: 1.05rem; flex: none; text-align: center; font-weight: 700; }
 .post-more-actions-panel .post-format-option[aria-pressed="true"]::before { content: "\2713"; content: "\2713" / ""; }
 .post-more-actions-panel .post-format-option[aria-pressed="true"] { cursor: default; }
+/* A card's Like (partials/like_button.php): a heart, filled once liked, and the count. */
+.reaction-like { display: inline-flex; align-items: center; gap: 0.35em; }
+.reaction-like-icon::before { content: "\2661"; content: "\2661" / ""; }
+.reaction-like[aria-pressed="true"] .reaction-like-icon::before { content: "\2665"; content: "\2665" / ""; }
+.reaction-like-icon { display: inline-block; font-size: 1.15em; line-height: 1; }
+.reaction-count { font-variant-numeric: tabular-nums; }
 .post-menu-divider { display: block; height: 0; margin: 0.2rem 0.4rem; border-top: var(--post-menu-divider, 1px solid var(--line)); }
 .post-menu-icon { width: 1.05rem; height: 1.05rem; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
