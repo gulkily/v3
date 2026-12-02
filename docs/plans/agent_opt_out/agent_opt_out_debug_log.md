@@ -18,3 +18,22 @@
 ### Uncertain assessments
 
 - Whether a self-declared identity marker belongs in a profile record or in each key's public key text: left to Step 2.
+
+## 2026-12-02T15:45Z — Step 2 handoff
+
+### Necessary/useful instructions
+
+- `step2_feature_description.md`, shared component inventory: inspecting Preferences showed it stores everything in localStorage, so a server-side filter needs the first server-read preference. That raised the estimate.
+- Approval commit gate: Step 1 committed as `2aa3e2b` before drafting.
+
+### Redundant/unnecessary instructions
+
+- No supported findings.
+
+### Inapplicable instructions
+
+- `step2_feature_description.md`, known user or environment: no specific machine or environment was named.
+
+### Uncertain assessments
+
+- Where the identity agent marker lives: left to Step 3.
