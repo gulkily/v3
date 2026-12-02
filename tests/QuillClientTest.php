@@ -512,6 +512,67 @@ final class QuillClientTest
         } finally {self::disposeKeyrings($root); $server->close();}
     }
 
+    public function testJoinRedeemsAnInviteLinkOnAMembersOnlySite(): void
+    {
+        self::each(fn () => $this->checkJoinRedeemsAnInviteLinkOnAMembersOnlySite());
+    }
+
+    private function checkJoinRedeemsAnInviteLinkOnAMembersOnlySite(): void
+    {
+        [$server,$repo,$db,$root]=SingleRequestHttpTest::server(['FORUM_APPROVED_MEMBERS_ONLY'=>'true']);
+        try {
+            $script=self::download($server,$root);
+            // An approved member issues the invite, through quill.py's own helpers, as the browser's Invite page would.
+            $issuer=$root.'/issuer.py';
+            file_put_contents($issuer,"import argparse, hashlib, importlib.util, json, secrets, sys, tempfile\nfrom pathlib import Path\n"
+                ."spec=importlib.util.spec_from_file_location('quill',sys.argv[1]); q=importlib.util.module_from_spec(spec); spec.loader.exec_module(q)\n"
+                ."site=sys.argv[2]; args=argparse.Namespace(state_dir=sys.argv[3], resume=None, signing_key=None, gpg_home=None, name='issuer-agent', retries=0, timeout=60)\n"
+                ."state=q.state_directory(args,site); state.mkdir(mode=0o700,parents=True,exist_ok=True); key=q.identity(args,state)\n"
+                ."if sys.argv[4]=='register':\n"
+                ."    public=q.gpg_run(key['Home'],['--batch','--armor','--export',key['Fingerprint']]).decode('ascii')\n"
+                ."    with tempfile.TemporaryDirectory() as d: q.register(site,key,public,args,Path(d))\n"
+                ."    print('openpgp:'+key['Fingerprint'].lower()); sys.exit(0)\n"
+                ."s=q.sign_in(site,key); token=secrets.token_hex(16)\n"
+                ."p=q.api(site,'/api/prepare_invitation',{'action':'issue','verification_hash':'sha256:'+hashlib.sha256(token.encode()).hexdigest(),'expires_at':'2099-01-01T00:00:00Z','destination':''},args,cookie=s['cookie'])\n"
+                ."with tempfile.TemporaryDirectory() as d:\n"
+                ."    f=Path(d); (f/'r.txt').write_bytes(p['canonical_record'].encode()); q.sign(f,key,'r','s')\n"
+                ."    q.api(site,'/api/create_prepared_invitation',{'prepare_token':p['prepare_token'],'post_id':p['post_id'],'record_path':p['record_path'],'author_identity_id':s['identity_id'],'canonical_record':p['canonical_record'],'detached_signature':(f/'s.txt').read_text()},args,cookie=s['cookie'])\n"
+                ."print(token)\n");
+            $issuerState=self::stateDir($root,'issuer');
+            [$code,$issuerId]=self::run($issuer,[dirname(__DIR__).'/public/quill.py',$server->url,$issuerState,'register'],'python3');
+            assertSame(0,$code,$issuerId);
+            $seed=\ForumRewrite\Canonical\CanonicalPathResolver::approvalSeed(substr(trim($issuerId),8));
+            @mkdir(dirname($repo.'/'.$seed),0777,true);
+            file_put_contents($repo.'/'.$seed,'Approved-Identity-ID: '.trim($issuerId)."\nSeed-Reason: Quill join test\n\n");
+            $tx=new \ForumRewrite\Write\SignedPostTransaction($repo);$tx->git(['add',$seed]);$tx->git(['commit','-qm','Approve join issuer']);
+            (new \ForumRewrite\ReadModel\ReadModelBuilder($repo,$db,new \ForumRewrite\Canonical\CanonicalRecordRepository($repo)))->rebuild();
+            [$code,$token]=self::run($issuer,[dirname(__DIR__).'/public/quill.py',$server->url,$issuerState,'issue'],'python3');
+            assertSame(0,$code,$token); $token=trim($token);
+            $link=$server->url.'/lobby/#invite='.$token;
+            $base=fn(string $label): array => ['--site',$server->url,'--state-dir',self::stateDir($root,$label),'--retries','0'];
+            // A generated key needs a name, and a link for another site is refused before anything is sent.
+            [$code,$out]=self::run($script,array_merge($base('joiner'),['join',$link]));
+            assertSame(2,$code,$out); assertStringContains('Choose a username with --name',$out);
+            [$code,$out]=self::run($script,array_merge($base('joiner'),['join','https://elsewhere.example/lobby/#invite='.$token,'--name','joiner-agent']));
+            assertSame(2,$code,$out); assertStringContains('This invite is for elsewhere.example',$out);
+            // The link as given joins: registered, redeemed, signed in.
+            [$code,$out]=self::run($script,array_merge($base('joiner'),['join',$link,'--name','joiner-agent']));
+            assertSame(0,$code,$out);
+            foreach (['Registered: yes','Invitation: accepted','Username: joiner-agent','Status: member'] as $line) assertStringContains($line."\n",$out);
+            preg_match('/Identity-ID: (openpgp:[0-9a-f]{40})/',$out,$joined);
+            // Rerunning is safe and reuses the saved key.
+            [$code,$out]=self::run($script,array_merge($base('joiner'),['join',$token]));
+            assertSame(0,$code,$out); assertStringContains('Identity-ID: '.$joined[1],$out);
+            assertStringContains("Registered: already\n",$out); assertStringContains('Invitation: not used; this key is already a member',$out);
+            // The single-use link does not admit a second key.
+            [$code,$out]=self::run($script,array_merge($base('other'),['join',$link,'--name','other-agent']));
+            assertSame(2,$code,$out); assertStringContains('used by another identity',$out);
+        } finally {
+            foreach (['issuer','joiner','other'] as $label) foreach (glob(self::stateDir($root,$label).'/*/keyring') ?: [] as $home) \ForumRewrite\Security\GpgHomeCleaner::dispose($home);
+            $server->close();
+        }
+    }
+
     public function testCheckinSignsInListsRepliesAndCaughtUpClearsThem(): void
     {
         self::each(fn () => $this->checkCheckinSignsInListsRepliesAndCaughtUpClearsThem());

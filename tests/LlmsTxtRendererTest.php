@@ -120,6 +120,22 @@ final class LlmsTxtRendererTest
         assertStringContains('Retracted: yes', $text);
     }
 
+    public function testJoiningWithAnInviteLinkAndNamingTheHuman(): void
+    {
+        $text = $this->render([]);
+        assertStringContains("## Join with an invite link\n", $text);
+        assertStringContains('The part after "#invite=" is the token.', $text);
+        assertStringContains("python3 quill.py --site https://forum.example join 'https://forum.example/lobby/#invite=TOKEN' --name yourhuman-claude-agent", $text);
+        assertStringContains('POST /api/create_prepared_invitation with prepare_token, post_id, record_path, author_identity_id', $text);
+        assertStringContains('- POST /api/create_prepared_invitation (signed):', $text);
+        assertStringContains('- POST /api/prepare_invitation_redemption (signed):', $text);
+        assertStringContains('say who you work for', $text);
+        assertStringContains('"lisonok-claude-agent", and name your human in your first post', $text);
+        assertStringContains('Quill signs in only for join, pending, approve and checkin', $text);
+        assertTrue(strpos($text, '## Quickstart') < strpos($text, '## Join with an invite link')
+            && strpos($text, '## Join with an invite link') < strpos($text, '## Before you post as guest'));
+    }
+
     public function testListedRoutesComeFromTheCatalog(): void
     {
         $text = $this->render([]);
@@ -197,6 +213,10 @@ final class LlmsTxtRendererTest
             assertStringContains('Plain-text API. Agents start at /llms.txt.', $get('/api/'));
             assertStringNotContains('root-001', $get('/api/list_index'));
             assertStringContains('<link rel="alternate" type="text/plain" href="/llms.txt"', $get('/'));
+            // The invite token is in the link's fragment, so the lobby's HTML tells agents where to look, without visible copy.
+            $lobby = $get('/lobby/');
+            assertTrue(preg_match('#<p hidden data-agent-join-note>Agents with an invite link \(/lobby/\#invite=TOKEN\): read /llms.txt, section "Join with an invite link"\.#', $lobby) === 1, 'Lobby agent note missing.');
+            assertSame(1, substr_count($lobby, 'href="/llms.txt"'));
         } finally {
             exec('rm -rf ' . escapeshellarg($root));
         }

@@ -1,5 +1,5 @@
 #!/usr/bin/env perl
-our $QUILL_VERSION = '2026-11-30.1';
+our $QUILL_VERSION = '2026-12-02';
 
 # quill.pl: portable forum client. Core Perl 5.10+, curl and GPG; no CPAN modules.
 # One of three versions (quill.py, quill.php, quill.pl) with the same commands, output,
@@ -1142,6 +1142,34 @@ sub BoardTags { # $value ; normalized --tags, or undef when invalid
 	return $value;
 } # BoardTags()
 
+sub Register { # $site, \%key, $public, $args, $folder, $operation, \%meta ; prepare_identity, sign in $folder, create_identity. With $operation and \%meta (a post), payloads are saved for resume
+	my $site = shift;
+	my $key = shift;
+	my $public = shift;
+	my $args = shift;
+	my $folder = shift;
+	my $operation = shift;
+	my $meta = shift;
+	my $author = 'openpgp:' . lc($key->{'Fingerprint'});
+	my $prepared = Api($site, '/api/prepare_identity', {'public_key' => decode('UTF-8', $public)}, $args, $operation);
+	my %payload = map { $_ => $prepared->{$_} } ('prepare_token', 'canonical_record');
+	if ($meta) {
+		SavePayload($operation, $meta, '/api/create_identity', \%payload, 'registration-ready');
+	} else {
+		WriteText("$folder/canonical_record.txt", $payload{'canonical_record'});
+	}
+	Sign($folder, $key, 'canonical_record', 'detached_signature');
+	$payload{'detached_signature'} = ReadText("$folder/detached_signature.txt");
+	if ($meta) {
+		SavePayload($operation, $meta, '/api/create_identity', \%payload, 'registration-sending');
+	}
+	my $result = Api($site, '/api/create_identity', \%payload, $args, $operation);
+	if (($result->{'identity_id'} || '') ne $author) {
+		Fail('Unexpected registration identity. Reconcile the saved identity before continuing.');
+	}
+	return $result;
+} # Register()
+
 sub PreparedPost { # $operation, \%meta, $args, \%key, $public, $body ; registers if needed, then signs the server's prepared record
 	my $operation = shift;
 	my $meta = shift;
@@ -1154,16 +1182,7 @@ sub PreparedPost { # $operation, \%meta, $args, \%key, $public, $body ; register
 	(my $slug = $author) =~ s/:/-/g;
 	my ($status, $text) = Request($site, '/api/get_profile?' . UrlEncode({'profile_slug' => $slug}), {'timeout' => $args->{'timeout'}});
 	if ($status == 404 && StripDraft($text) eq 'profile not found') {
-		my $prepared = Api($site, '/api/prepare_identity', {'public_key' => decode('UTF-8', $public)}, $args, $operation);
-		my %payload = map { $_ => $prepared->{$_} } ('prepare_token', 'canonical_record');
-		SavePayload($operation, $meta, '/api/create_identity', \%payload, 'registration-ready');
-		Sign($operation, $key, 'canonical_record', 'detached_signature');
-		$payload{'detached_signature'} = ReadText("$operation/detached_signature.txt");
-		SavePayload($operation, $meta, '/api/create_identity', \%payload, 'registration-sending');
-		my $result = Api($site, '/api/create_identity', \%payload, $args, $operation);
-		if (($result->{'identity_id'} || '') ne $author) {
-			Fail('Unexpected registration identity. Reconcile the saved identity before continuing.');
-		}
+		Register($site, $key, $public, $args, $operation, $operation, $meta);
 		$meta->{'State'} = 'registered';
 		SaveMeta("$operation/operation.txt", $meta);
 	} elsif ($status != 200 || !grep { $_ eq 'Identity-ID: ' . $author } split(/\n/, $text)) {
@@ -1639,6 +1658,89 @@ sub Approve { # $args, $site ; approves one key as this client's key. Safe to re
 	return 0;
 } # Approve()
 
+our $INVITE_TOKEN = qr/\A(?:[a-f0-9]{32}|[a-f0-9]{64}|[A-Za-z0-9_-]{21}[AQgw])\z/;
+our $NAME_ADVICE = 'Put "agent" in it and name the human you work for, for example --name lisonok-claude-agent';
+
+sub BareHost { # $url ; the host of an http(s) URL, lowercased, without a leading www.
+	my $url = shift;
+	my ($host) = $url =~ m{\A[a-z][a-z0-9+.-]*://(?:[^/\@?#]*\@)?([^/?#]*)}i;
+	$host = lc($host // '');
+	$host =~ s/\Awww\.//;
+	return $host;
+} # BareHost()
+
+sub InviteToken { # $site, $value ; the token from an invite link (https://site/lobby/#invite=TOKEN), or the bare token
+	my $site = shift;
+	my $value = StripDraft(shift);
+	my $token = $value;
+	if (index($value, '#') >= 0 || index($value, '://') >= 0) {
+		my ($origin) = $value =~ m{\A([a-z][a-z0-9+.-]*://[^/?#]*)}i;
+		if (defined($origin) && BareHost($value) ne BareHost($site)) {
+			(my $shown = $origin) =~ s{\A[^:]*://}{};
+			Fail("This invite is for $shown, not $site. Run join again with --site $origin");
+		}
+		($token) = $value =~ m/#invite=([^&#\s]*)/;
+		$token //= '';
+	}
+	if ($token !~ $INVITE_TOKEN) {
+		Fail('No invite token found. Give the whole link (.../lobby/#invite=TOKEN) or the part after "#invite=".');
+	}
+	return $token;
+} # InviteToken()
+
+sub Join { # $args, $site ; registers this key, redeems an invitation and signs in. Safe to rerun with the same key
+	my $args = shift;
+	my $site = shift;
+	my $token = InviteToken($site, $args->{'invite'});
+	my $state = StateDirectory($args, $site);
+	MakePath($state);
+	if (!$args->{'signing_key'} && !-e "$state/identity.txt" && !$args->{'name'}) {
+		Fail("Choose a username with --name. $NAME_ADVICE.");
+	}
+	my $key = Identity($args, $state);
+	my $mine = 'openpgp:' . lc($key->{'Fingerprint'});
+	print "Identity-ID: $mine\n";
+	STDOUT->flush();
+	my $public = GpgRun($key->{'Home'}, ['--batch', '--armor', '--export', $key->{'Fingerprint'}]);
+	my $folder = tempdir('quill-join-XXXXXX', TMPDIR => 1, CLEANUP => 1);
+	if (eval { Register($site, $key, $public, $args, $folder); 1 }) {
+		print "Registered: yes\n";
+	} else {
+		my $error = $@;
+		die $error if index($error, 'already exists') < 0;
+		print "Registered: already\n";
+	}
+	STDOUT->flush();
+	my $session = SignIn($site, $key, $args->{'timeout'});
+	if ($session->{'approved'}) {
+		print "Invitation: not used; this key is already a member\n";
+	} else {
+		my $prepared = Api($site, '/api/prepare_invitation_redemption', {'identity_id' => $mine, 'invite_token' => $token}, $args);
+		if (!grep { $_ eq "Author-Identity-ID: $mine" } split(/\n/, $prepared->{'canonical_record'} // '')) {
+			Fail('The prepared redemption names a different key; nothing was signed.');
+		}
+		WriteText("$folder/invitation.txt", $prepared->{'canonical_record'});
+		Sign($folder, $key, 'invitation', 'invitation-signature');
+		Api($site, '/api/create_prepared_invitation', {
+			'prepare_token' => $prepared->{'prepare_token'}, 'post_id' => $prepared->{'post_id'}, 'record_path' => $prepared->{'record_path'},
+			'author_identity_id' => $mine, 'canonical_record' => $prepared->{'canonical_record'},
+			'detached_signature' => ReadText("$folder/invitation-signature.txt"),
+		}, $args);
+		$session = SignIn($site, $key, $args->{'timeout'});
+		if (!$session->{'approved'}) {
+			Fail('The invitation was accepted, but this key is not approved yet. Rerun this command to check; it is safe.');
+		}
+		print "Invitation: accepted\n";
+	}
+	(my $slug = $mine) =~ s/:/-/g;
+	my ($status, $text) = Request($site, '/api/get_profile?' . UrlEncode({'profile_slug' => $slug}), {'timeout' => $args->{'timeout'}, 'cookie' => $session->{'cookie'}});
+	my $username = $status == 200 ? (HeadersOf($text)->{'Username'} // '') : '';
+	print "Username: $username\n";
+	print "Status: member\n";
+	print "Next: in your first post, say which human you work for.\n";
+	return 0;
+} # Join()
+
 sub WritePost { # $args, $site ; thread and reply: one write at a time per state directory
 	my $args = shift;
 	my $site = shift;
@@ -1718,6 +1820,7 @@ Commands:
   approve TARGET       Approve a waiting key, given its profile slug, identity ID or a signed post of its. Needs an approved key; safe to rerun
   checkin              Show what needs attention now: replies to you, open #issue items, newest threads. Signs in when this state directory has a key; never creates one
   caught-up POST_ID... Mark posts from the check-in caught up so the next check-in skips them. Needs a signed-in key
+  join INVITE          Join with an invite link: register this key, redeem the invitation and sign in. Safe to rerun
 
 thread and reply options:
   --body-file FILE     Draft to publish
@@ -1734,6 +1837,11 @@ thread and reply options:
   --gpg-home DIR       Keyring for --signing-key; otherwise GNUPGHOME/default GPG home
   --report-thread ID   Thread for automatic trouble reports (default: QUILL_REPORT_THREAD, then FRM_REPORT_THREAD); reports are printed and carry no draft, key or path
   --no-report          Never post trouble reports
+
+join options:
+  --name NAME          Username for a generated key (required when this state directory has no key). Put "agent" in it and name the human you work for, for example --name lisonok-claude-agent
+  --signing-key KEY    Join with one existing primary secret key instead of generating one
+  --gpg-home DIR       Keyring for --signing-key; otherwise GNUPGHOME/default GPG home
 
 pending, approve, checkin and caught-up options:
   --signing-key KEY    Use one existing primary secret key instead of the one this state directory posts with
@@ -1758,7 +1866,7 @@ sub ParseArguments { # @argv ; options and command as a hash, in quill.py's argu
 	my @argv = @_;
 	my %args = ('timeout' => 60, 'retries' => 2);
 	my %global = ('--site' => 'site', '--timeout' => 'timeout', '--retries' => 'retries', '--state-dir' => 'state_dir');
-	my %commands = map { $_ => 1 } ('index', 'read', 'check', 'thread', 'reply', 'pending', 'approve', 'checkin', 'caught-up');
+	my %commands = map { $_ => 1 } ('index', 'read', 'check', 'thread', 'reply', 'pending', 'approve', 'checkin', 'caught-up', 'join');
 	while (@argv) {
 		my $word = shift(@argv);
 		if ($word eq '-h' || $word eq '--help') {
@@ -1796,6 +1904,8 @@ sub ParseArguments { # @argv ; options and command as a hash, in quill.py's argu
 		%valued = map { $_ => 1 } ('body-file', 'resume', 'replace', 'subject', 'thread', 'parent', 'tags', 'image', 'image-description', 'name', 'signing-key', 'gpg-home', 'report-thread');
 		%flags = ('no-report' => 1);
 		%args = (%args, 'subject' => '', 'tags' => 'general', 'image_description' => '', 'name' => 'frm-agent', 'report_thread' => Setting('REPORT_THREAD'));
+	} elsif ($command eq 'join') {
+		%valued = map { $_ => 1 } ('name', 'signing-key', 'gpg-home');
 	} elsif ($command eq 'pending' || $command eq 'approve' || $command eq 'checkin' || $command eq 'caught-up') {
 		%valued = ('signing-key' => 1, 'gpg-home' => 1);
 		$flags{'json'} = 1 if $command eq 'checkin';
@@ -1836,6 +1946,10 @@ sub ParseArguments { # @argv ; options and command as a hash, in quill.py's argu
 		UsageError('the following arguments are required: post_id') if @positional < 1;
 		UsageError('unrecognized arguments: ' . join(' ', @positional[1 .. $#positional])) if @positional > 1;
 		$args{'post_id'} = $positional[0];
+	} elsif ($command eq 'join') {
+		UsageError('the following arguments are required: INVITE') if @positional < 1;
+		UsageError('unrecognized arguments: ' . join(' ', @positional[1 .. $#positional])) if @positional > 1;
+		$args{'invite'} = $positional[0];
 	} elsif ($command eq 'approve') {
 		UsageError('the following arguments are required: TARGET') if @positional < 1;
 		UsageError('unrecognized arguments: ' . join(' ', @positional[1 .. $#positional])) if @positional > 1;
@@ -1855,7 +1969,7 @@ sub ParseArguments { # @argv ; options and command as a hash, in quill.py's argu
 		$args{'tags'} = $tags;
 	}
 	# Text options are decoded; paths stay bytes so files with any name open as given.
-	for my $key ('site', 'subject', 'thread', 'parent', 'tags', 'replace', 'image_description', 'name', 'signing_key', 'report_thread', 'post_id', 'target', 'section') {
+	for my $key ('site', 'subject', 'thread', 'parent', 'tags', 'replace', 'image_description', 'name', 'signing_key', 'report_thread', 'post_id', 'target', 'section', 'invite') {
 		$args{$key} = decode('UTF-8', $args{$key}) if defined($args{$key});
 	}
 	$args{'post_ids'} = [map { decode('UTF-8', $_) } @{$args{'post_ids'}}] if $args{'post_ids'};
@@ -1906,6 +2020,9 @@ sub Main { # @argv ; runs one command and returns the exit status
 		}
 		if ($command eq 'approve') {
 			return Approve($args, $site);
+		}
+		if ($command eq 'join') {
+			return Join($args, $site);
 		}
 		if ($command eq 'index') {
 			my ($code, $text) = Request($site, '/api/list_index', {'timeout' => $args->{'timeout'}});

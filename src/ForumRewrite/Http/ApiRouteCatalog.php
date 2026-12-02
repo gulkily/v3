@@ -84,7 +84,7 @@ final class ApiRouteCatalog
             ['POST', '/api/prepare_approval', 'signed', 'json', 'Prepare a signed approval of profile_slug.'],
             ['POST', '/api/create_prepared_approval', 'signed', 'json', 'Publish a prepared approval.'],
             ['POST', '/api/prepare_invitation', 'member', 'json', 'Prepare an invitation to sign.'],
-            ['POST', '/api/create_prepared_invitation', 'signed', 'json', 'Publish a prepared invitation.'],
+            ['POST', '/api/create_prepared_invitation', 'signed', 'json', 'Publish a prepared invitation, or a prepared redemption of one.'],
             ['POST', '/api/inspect_invitation', 'public', 'json', 'Check an invitation token.'],
             ['POST', '/api/prepare_invitation_redemption', 'signed', 'json', 'Prepare redemption of an invitation by an identity.'],
             ['POST', '/api/approve_user', 'retired', 'text', 'Replaced by prepare_approval.'],
