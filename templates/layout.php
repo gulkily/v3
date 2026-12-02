@@ -437,9 +437,8 @@
 <?php endif; ?>
 <?php /* After the version checker, which reads its __v reload token first. */ ?>
   <script src="<?= $e($urlHintsScriptPath) ?>" defer></script>
-<?php if (!$approvedMembersOnlyEnabled): ?>
+<?php /* Private sites too: notifications and members' offline reading need the worker. */ ?>
   <script src="<?= $e($pwaRegistrationScriptPath) ?>" defer></script>
-<?php endif; ?>
 </head>
 <body data-backup-state="<?= ($textBackupEnabled ?? true) ? '1' : '0' ?><?= ($imageBackupEnabled ?? true) ? '1' : '0' ?>" data-image-content-state="<?= ($imageContentEnabled ?? false) ? '1' : '0' ?>"<?= $publicAuthenticationResume ? ' data-private-site-auth-state data-public-auth-resume="true" data-authenticated-identity-id=""' : '' ?>>
 <?php if ($appVersionNotificationEnabled): ?>

@@ -206,6 +206,75 @@ NODE;
         assertTrue(!in_array('/offline/snapshot.sqlite3', $outcome['stored'], true), 'A missing snapshot must not be cached.');
     }
 
+    /** private_site_offline: a refresh on a private site, signed in ('member') or not ('signed-out'). */
+    private function privateSiteRefresh(string $site): array
+    {
+        $script = <<<'NODE'
+const fs = require('fs');
+const vm = require('vm');
+const source = fs.readFileSync(process.argv[1], 'utf8');
+const site = process.argv[2];
+async function refresh() {
+  const listeners = {};
+  const stored = [];
+  const port = { messages: [], postMessage(message) { this.messages.push(message); } };
+  const context = {
+    URL, Request, Response, Promise, TextEncoder, crypto: require('crypto').webcrypto, console: { info() {}, error() {} },
+    self: {
+      location: { href: 'https://forum.test/service_worker.js', origin: 'https://forum.test' },
+      navigator: { onLine: true },
+      addEventListener(type, listener) { listeners[type] = listener; },
+      skipWaiting() { return Promise.resolve(); },
+      clients: { claim() { return Promise.resolve(); } }
+    },
+    caches: {
+      open() { return Promise.resolve({ put(request) { stored.push(new URL(request.url || request).pathname); return Promise.resolve(); }, match() { return Promise.resolve(undefined); }, keys() { return Promise.resolve([]); } }); },
+      keys() { return Promise.resolve([]); }, delete() { return Promise.resolve(true); }
+    },
+    fetch: async function (request) {
+      const pathname = new URL(request.url).pathname;
+      if (site === 'signed-out' || request.credentials === 'omit') return new Response('sign in', { status: 401 });
+      if (pathname === '/offline/update.sqlite3') return new Response('none', { status: 404 });
+      const body = pathname === '/offline/reader/' ? '<script src="/assets/offline_reader.js"></script>' : pathname === '/offline/snapshot.sqlite3' ? 'SQLite format 3' : 'page';
+      return new Response(body, { status: 200 });
+    }
+  };
+  vm.runInNewContext(source, context);
+  let completion;
+  listeners.message({ data: { type: 'refresh-offline-reader', force: true }, ports: [port], waitUntil(promise) { completion = promise; } });
+  await completion.catch(() => {});
+  return { result: port.messages[0], stored };
+}
+refresh().then((outcome) => process.stdout.write(JSON.stringify(outcome)));
+NODE;
+        exec(sprintf('node -e %s %s %s', escapeshellarg($script), escapeshellarg(__DIR__ . '/../public/service_worker.js'), escapeshellarg($site)) . ' 2>&1', $output, $exitCode);
+        if ($exitCode !== 0) {
+            throw new RuntimeException('Worker private-site refresh contract failed: ' . implode("\n", $output));
+        }
+
+        return json_decode(implode("\n", $output), true, 512, JSON_THROW_ON_ERROR);
+    }
+
+    public function testPrivateSiteRefreshSavesTheMembersSnapshot(): void
+    {
+        $outcome = $this->privateSiteRefresh('member');
+
+        assertSame('ready', $outcome['result']['status']);
+        foreach (['/offline/reader/', '/offline/', '/compose/reply', '/assets/offline_reader.js', '/offline/snapshot.sqlite3'] as $path) {
+            assertTrue(in_array($path, $outcome['stored'], true), $path . ' should be saved for a member.');
+        }
+    }
+
+    public function testPrivateSiteRefreshWithoutASessionKeepsTheSavedCopy(): void
+    {
+        // An expired session: report the refusal, and write nothing over the last saved copy.
+        $outcome = $this->privateSiteRefresh('signed-out');
+
+        assertSame('error', $outcome['result']['status']);
+        assertStringContains('HTTP 401', $outcome['result']['errorMessage']);
+        assertSame([], $outcome['stored']);
+    }
+
     public function testReaderRevisionFollowsEmbeddedSnapshotRevisionAndIsStoredByRefresh(): void
     {
         $script = <<<'NODE'
@@ -486,6 +555,49 @@ NODE;
         assertSame('outbox', $result['shell']);
     }
 
+    /** private_site_offline: sign-out removes the site's offline caches on a private site only. */
+    private function dropOnSignOut(bool $privateSite): array
+    {
+        $script = <<<'NODE'
+const fs = require('fs'), vm = require('vm');
+const privateSite = process.argv[2] === '1';
+let names = ['zenmemes-offline-reader-v16', 'zenmemes-offline-reader-nav-copy', 'someone-elses-cache'];
+const window = {
+  forumBrowserRuntime: { offlineDiagnosticKey: 'zenmemes-offline-registration-error', offlineCachePrefix: 'zenmemes-offline-reader-' },
+  caches: { keys: async () => names, delete: async (name) => { names = names.filter((n) => n !== name); return true; } },
+  addEventListener() {}, localStorage: { setItem() {}, removeItem() {} }, location: { href: 'https://forum.test/', origin: 'https://forum.test' }
+};
+const document = { documentElement: { getAttribute: (name) => name === 'data-approved-members-only' ? (privateSite ? '1' : '0') : null } };
+const navigator = { serviceWorker: { addEventListener() {} }, onLine: true };
+vm.runInNewContext(fs.readFileSync(process.argv[1], 'utf8'), { window, document, navigator, console, Promise });
+window.forumDropPrivateOfflineCopies().then((dropped) => process.stdout.write(JSON.stringify({ dropped, left: names })));
+NODE;
+        exec(sprintf('node -e %s %s %s', escapeshellarg($script), escapeshellarg(__DIR__ . '/../public/assets/pwa_registration.js'), $privateSite ? '1' : '0') . ' 2>&1', $output, $exitCode);
+        if ($exitCode !== 0) {
+            throw new RuntimeException('Sign-out cache contract failed: ' . implode("\n", $output));
+        }
+
+        return json_decode(implode("\n", $output), true, 512, JSON_THROW_ON_ERROR);
+    }
+
+    public function testSignOutOnAPrivateSiteRemovesTheSavedCopies(): void
+    {
+        $outcome = $this->dropOnSignOut(true);
+
+        assertSame(['someone-elses-cache'], $outcome['left']);
+        $signing = (string) file_get_contents(__DIR__ . '/../public/assets/browser_signing.js');
+        $start = strpos($signing, 'async function clearAuthenticatedIdentity()');
+        assertStringContains('forumDropPrivateOfflineCopies', substr($signing, $start, 900));
+    }
+
+    public function testSignOutOnAPublicSiteKeepsThePublicCopy(): void
+    {
+        $outcome = $this->dropOnSignOut(false);
+
+        assertSame([], $outcome['dropped']);
+        assertSame(3, count($outcome['left']));
+    }
+
     public function testNotificationTapOpensItsPageInTheOpenWindowOrANewOne(): void
     {
         $script = <<<'NODE'
@@ -622,15 +734,18 @@ NODE;
     }
 
     /** @return array{fetched: list<string>, stored: list<string>, skipped: bool} */
-    private function installWithExistingCaches(array $cacheNames): array
+    /** @param string $site public, member (private site, signed in) or signed-out (private site) */
+    private function installWithExistingCaches(array $cacheNames, string $site = 'public'): array
     {
         $script = <<<'NODE'
 const fs = require('fs');
 const vm = require('vm');
 const source = fs.readFileSync(process.argv[1], 'utf8');
 const cacheNames = JSON.parse(process.argv[2]);
+const site = process.argv[3];
 const listeners = {};
 const fetched = [];
+const credentials = [];
 const stored = [];
 let skipped = false;
 const context = {
@@ -649,20 +764,23 @@ const context = {
   fetch: async function (request) {
     const pathname = new URL(request.url).pathname;
     fetched.push(pathname);
+    credentials.push(pathname + ' ' + request.credentials);
+    // A private site refuses requests without a member's session.
+    if (site !== 'public' && (site === 'signed-out' || request.credentials === 'omit')) return new Response('sign in', { status: 401 });
     return new Response(pathname === '/offline/reader/' ? '<script src="/assets/offline_reader.js"></script>' : 'asset', { status: 200 });
   }
 };
 vm.runInNewContext(source, context);
 let completion;
 listeners.install({ waitUntil(promise) { completion = promise; } });
-completion.then(() => process.stdout.write(JSON.stringify({ fetched, stored, skipped })));
+completion.then(() => process.stdout.write(JSON.stringify({ fetched, stored, skipped, credentials })), (error) => process.stdout.write(JSON.stringify({ fetched, stored, skipped, credentials, failed: error.message })));
 NODE;
         $command = sprintf(
             'node -e %s %s %s',
             escapeshellarg($script),
             escapeshellarg(__DIR__ . '/../public/service_worker.js'),
             escapeshellarg(json_encode($cacheNames, JSON_THROW_ON_ERROR)),
-        );
+        ) . ' ' . escapeshellarg($site);
         exec($command . ' 2>&1', $output, $exitCode);
         if ($exitCode !== 0) {
             throw new RuntimeException('Worker install contract failed: ' . implode("\n", $output));
@@ -679,6 +797,34 @@ NODE;
         assertSame(['/offline/reader/'], $outcome['fetched']);
         assertSame(['/offline/reader/'], $outcome['stored']);
         assertTrue($outcome['skipped'], 'A first install should activate without waiting.');
+    }
+
+    public function testPrivateSiteFirstInstallFetchesTheShellWithTheMembersSession(): void
+    {
+        $outcome = $this->installWithExistingCaches([], 'member');
+
+        assertSame(['/offline/reader/ omit', '/offline/reader/ same-origin'], $outcome['credentials']);
+        assertSame(['/offline/reader/'], $outcome['stored']);
+        assertTrue($outcome['skipped'], 'A member\'s first install should activate at once.');
+    }
+
+    public function testPrivateSiteFirstInstallStillActivatesWhenSignedOut(): void
+    {
+        // Notifications need the worker even when the reader can't be saved yet.
+        $outcome = $this->installWithExistingCaches([], 'signed-out');
+
+        assertTrue(!isset($outcome['failed']), 'A refused shell must not fail the install: ' . ($outcome['failed'] ?? ''));
+        assertSame([], $outcome['stored']);
+        assertTrue($outcome['skipped'], 'The worker should still activate.');
+    }
+
+    public function testPublicSiteFetchesWithoutCookies(): void
+    {
+        $outcome = $this->installWithExistingCaches(['zenmemes-offline-reader-v15']);
+
+        foreach ($outcome['credentials'] as $line) {
+            assertTrue(str_ends_with($line, ' omit'), 'A public site never sends the session: ' . $line);
+        }
     }
 
     public function testUpdateInstallKeepsTheFullRefreshSoTheSnapshotIsNeverLost(): void

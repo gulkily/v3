@@ -20,6 +20,8 @@
   var runtime = window.forumBrowserRuntime || null;
   if (!runtime || !runtime.offlineDiagnosticKey || !runtime.offlineCachePrefix) return;
   var diagnosticKey = runtime.offlineDiagnosticKey;
+  // A private site serves the reader and snapshot only with a member's session.
+  var offlineCredentials = document.documentElement.getAttribute("data-approved-members-only") === "1" ? "same-origin" : "omit";
   var checking = false;
   var pendingCheck = false;
   var refreshing = false;
@@ -249,7 +251,7 @@
     try {
       var response = await window.fetch(snapshotUrl, {
         method: "HEAD",
-        credentials: "omit",
+        credentials: offlineCredentials,
         cache: "no-store",
         signal: controller ? controller.signal : undefined,
       });
@@ -267,7 +269,7 @@
     var timeout = controller ? window.setTimeout(function () { controller.abort(); }, 3000) : null;
     try {
       var response = await window.fetch(readerUrl, {
-        credentials: "omit",
+        credentials: offlineCredentials,
         cache: "no-store",
         signal: controller ? controller.signal : undefined,
       });

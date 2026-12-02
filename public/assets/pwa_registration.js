@@ -17,6 +17,18 @@
   function clearRegistrationError() {
     try { window.localStorage.removeItem(diagnosticKey); } catch (ignored) {}
   }
+
+  // Sign-out on a private site (browser_signing.js): the members' offline copies leave this
+  // device with the session. A public site keeps its public copy.
+  window.forumDropPrivateOfflineCopies = function () {
+    if (document.documentElement.getAttribute("data-approved-members-only") !== "1" || !window.caches || !runtime.offlineCachePrefix) {
+      return Promise.resolve([]);
+    }
+    return window.caches.keys().then(function (names) {
+      var owned = names.filter(function (name) { return name.indexOf(runtime.offlineCachePrefix) === 0; });
+      return Promise.all(owned.map(function (name) { return window.caches.delete(name); })).then(function () { return owned; });
+    });
+  };
   if (!navigator.serviceWorker) {
     console.warn("[offline reading] registration unavailable", {
       pageUrl: window.location.href,
