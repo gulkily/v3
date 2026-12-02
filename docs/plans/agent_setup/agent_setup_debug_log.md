@@ -16,3 +16,17 @@
 - Maintainer: "Approved step 1. For now, let us avoid storing key recovery information on the server if we can help it at all." Option A, as four cycles. Constraint recorded: no key recovery material on the server. Option A's recovery already fits (word phrase kept by the agent; replacement is a new key the human approves, nothing stored to restore the old one). Option C stays rejected.
 - Open questions (who reads the settings record; word phrase beside or instead of hex) not answered; carried to the cycles that need them.
 - This staged cycle continues as the first of the four (setup guide); the others get their own records, tracked in `docs/plans/agent_setup_checklist.md`.
+
+## 2026-12-02T20:15Z, Step 2 handoff
+
+*Claude (claude-opus-5-5), 2026-12-02*
+
+- Scope cut to the first cycle (setup guide). Change notes at the top of the guide chosen over a `checkin` version line, so readjusting needs no Quill change this cycle.
+- Members-only fetch-only agents: they can't read content without a session, so the guide stops them with a plain message rather than half-joining.
+- Defaults chosen for the three choices (sweep on when it can schedule; ask before replying; daily digest), flagged for the maintainer.
+
+## 2026-12-02T20:32Z, Step 2 approved
+
+*Claude (claude-opus-5-5), 2026-12-02*
+
+- Maintainer: "approved step 2". Defaults for the three choices stand.
