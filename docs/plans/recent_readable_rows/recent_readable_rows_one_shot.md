@@ -55,7 +55,7 @@ Concepts touched: none.
 
 `./v3 test --smoke RecentPostTest` plus the Unread page tests that render rows; `node tests/browser/recent.mjs` and the Unread browser test if the environment runs them; headless screenshots of `/recent/` on a local instance in each theme at 375px and once at desktop width. The full suite is not run (maintainer runs it). Production is not verified. Recovery: the change is a template and CSS change; reverting the PR restores the old rows.
 
-Starting revision and branch: `bd8d3d4`, `feat/recent-readable-rows`. Planning commit: `2fb732b`. Completion commit: pending (a record cannot hold its own hash).
+Starting revision and branch: `bd8d3d4`, `feat/recent-readable-rows`. Planning commit: `2fb732b`. Completion commit: `5112ea98`.
 
 ## Study history
 
@@ -89,6 +89,6 @@ Starting revision and branch: `bd8d3d4`, `feat/recent-readable-rows`. Planning c
 
 Diff: `RecentPageController.php`, `recent_entry.php`, `site.css`, `RecentPostTest.php`, the two browser tests, both feedback items, this record, the index, the ledger and the debug log. No query, ordering, URL or paging change. Reused the row grid, thumbnail column, author and date helpers; the only new classes are `recent-entry__context`, `recent-entry__text` and `recent-entry__thread`. Open point for the maintainer: continuation rows also apply on Unread, whose sections list oldest first.
 
-Commit/merge/publication status: planning commit `2fb732b`; completion commit pending at writing; branch pushed and PR opened after it. Not merged or deployed.
+Commit/merge/publication status: planning commit `2fb732b`, completion commit `5112ea98`, branch `feat/recent-readable-rows` pushed, [PR #530](https://github.com/gulkily/v3/pull/530) open. Not merged or deployed.
 
 *Claude Opus 5.5, 2026-12-02*
