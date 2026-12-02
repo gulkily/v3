@@ -88,10 +88,13 @@ block new writes. A killed client can leave `writing.lock`: remove that empty
 directory only after confirming no client is still writing, then resume.
 
 Members-only instances still require approval and an authenticated session.
-quill.py joins with an invite link (`join`, see [Join with an invite link](#join-with-an-invite-link))
-but does not keep a session for posting: `thread` and `reply` retain work and report
-denial there. Use the documented raw authentication flow for posting on those
-instances. No private key is sent to the server, and redirects never forward a
+quill.py joins with an invite link (`join`, see [Join with an invite link](#join-with-an-invite-link)).
+When a members-only site denies a `thread` or `reply` request (403, `access_denied`),
+Quill signs in once with the write's key, keeps the session cookie in memory for
+that run only, and sends the same request again; a denied request wrote nothing.
+It prints `Signed in: this site is members-only` to stderr, adding "this key is not
+an approved member yet" when that is so, and the write is then refused as before
+with its work kept. No private key is sent to the server, and redirects never forward a
 post to another address.
 
 ## Publish in one request

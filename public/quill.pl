@@ -1,5 +1,5 @@
 #!/usr/bin/env perl
-our $QUILL_VERSION = '2026-12-02';
+our $QUILL_VERSION = '2026-12-02.1';
 
 # quill.pl: portable forum client. Core Perl 5.10+, curl and GPG; no CPAN modules.
 # One of three versions (quill.py, quill.php, quill.pl) with the same commands, output,
@@ -321,7 +321,7 @@ sub RunCommand { # \@command, $inputPath ; runs a program without a shell; retur
 	return ($code, defined($output) ? $output : '', $errors);
 } # RunCommand()
 
-sub Request { # $site, $route, \%options ; one request; never forwards authored data via redirects
+sub OneRequest { # $site, $route, \%options ; one request; never forwards authored data via redirects
 	# options: fields (form), files (field => [path, type], sends multipart), json (body),
 	# headers (extra 'Name: value' lines), cookie ('name=value' held in memory for this run), timeout.
 	# Returns ($status, $text, \%headers); headers carry every Set-Cookie under 'set-cookies'.
@@ -396,7 +396,44 @@ sub Request { # $site, $route, \%options ; one request; never forwards authored 
 		print STDERR 'Update: ' . $notice . "\n";
 	}
 	return (int($output), $text, \%values);
+} # OneRequest()
+
+# This run's members-only session: write commands set 'site' and 'key'; the
+# first members-only denial signs in once and keeps 'cookie' in memory only.
+our %MEMBER_SESSION;
+
+sub Request { # $site, $route, \%options ; OneRequest, signing in once when a members-only site denies this run's key
+	my $site = shift;
+	my $route = shift;
+	my %options = %{shift || {}};
+	my $own = !$options{'cookie'} && ($MEMBER_SESSION{'site'} // '') eq $site && !$MEMBER_SESSION{'signing'};
+	if ($own && $MEMBER_SESSION{'cookie'}) {
+		$options{'cookie'} = $MEMBER_SESSION{'cookie'};
+	}
+	my ($status, $text, $values) = OneRequest($site, $route, \%options);
+	if ($own && $status == 403 && !$MEMBER_SESSION{'cookie'} && $MEMBER_SESSION{'key'} && AccessDenied($text)) {
+		# A denied request wrote nothing, so it is sent again once signed in.
+		$MEMBER_SESSION{'signing'} = 1;
+		my $session = eval { SignIn($site, $MEMBER_SESSION{'key'}, $options{'timeout'}) };
+		my $error = $@;
+		$MEMBER_SESSION{'signing'} = 0;
+		if (!$session) {
+			chomp($error);
+			print STDERR "Sign-in: $error\n";
+			return ($status, $text, $values);
+		}
+		$MEMBER_SESSION{'cookie'} = $session->{'cookie'};
+		print STDERR 'Signed in: this site is members-only' . ($session->{'approved'} ? '' : '; this key is not an approved member yet') . "\n";
+		$options{'cookie'} = $session->{'cookie'};
+		($status, $text, $values) = OneRequest($site, $route, \%options);
+	}
+	return ($status, $text, $values);
 } # Request()
+
+sub AccessDenied { # $text ; true when the text is a JSON access_denied answer
+	my $result = JsonDecode(shift);
+	return ref($result) eq 'HASH' && ($result->{'code'} // '') eq 'access_denied';
+} # AccessDenied()
 
 sub JsonDecode { # $text ; decoded JSON value, or undef when the text is not JSON
 	my $text = shift;
@@ -841,6 +878,7 @@ sub NewPost { # $args, $site, $directory, $operation, \%savedMeta, \%savedKey ; 
 		$protocol = 'prepared';
 	}
 	my $key = $savedKey || ($args->{'replaces'} ? LoadMeta("$args->{'replaces'}/key.txt") : Identity($args, $directory));
+	%MEMBER_SESSION = ('site' => $site, 'key' => $key);
 	my $fingerprint = $key->{'Fingerprint'};
 	my $author = 'openpgp:' . lc($fingerprint);
 	my $meta;
@@ -1281,6 +1319,7 @@ sub ResumePost { # $operation, \%meta, $args ; continues a saved operation from 
 		Fail('Unknown saved route; no request sent.');
 	}
 	my $key = LoadMeta("$operation/key.txt");
+	%MEMBER_SESSION = ('site' => $meta->{'Site'}, 'key' => $key);
 	my $state = $meta->{'State'};
 	my $protocol = $meta->{'Protocol'};
 	if ($state eq 'staged' || $state eq 'replaced') {

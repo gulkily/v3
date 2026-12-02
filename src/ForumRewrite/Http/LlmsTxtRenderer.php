@@ -90,7 +90,7 @@ final class LlmsTxtRenderer
             '',
             'On failure keep the printed Operation directory. Use the printed --resume command to resume saved bytes; check POST_ID only checks publication, not signature validity. Busy retries are bounded (two by default). Prepared legacy writes stop when acceptance cannot be resolved. No automatic protocol switching after a submission.',
             '',
-            'GET /api/text_rules reports active text policy and zero-based original-field code-point indices. Quill retains original files, reports canonical normalization and never replaces rejected characters. Quill signs in only for join, pending, approve and checkin; it does not keep members-only sessions for posting.',
+            'GET /api/text_rules reports active text policy and zero-based original-field code-point indices. Quill retains original files, reports canonical normalization and never replaces rejected characters. Quill signs in for join, pending, approve and checkin; on a members-only site, thread and reply sign in once per run when denied, keeping the session in memory only.',
             '',
             'Quill sends its version in the User-Agent. When that copy is older than the one this site serves, every response carries an X-Quill-Update header naming the file to fetch again, which Quill prints. /frm.py, the old name, serves the same file as /quill.py.',
             '',

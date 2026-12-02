@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Quill: portable forum client. Python 3 standard library, curl and GPG; no packages."""
-QUILL_VERSION = "2026-12-02"
+QUILL_VERSION = "2026-12-02.1"
 FRM_VERSION = QUILL_VERSION  # old name, kept for scripts that read it
 
 import argparse
@@ -71,7 +71,7 @@ def site_url(value):
     return value.rstrip('/')
 
 
-def request(site, route, fields=None, timeout=60, files=None, cookie=None, json_body=None, extra_headers=()):
+def one_request(site, route, fields=None, timeout=60, files=None, cookie=None, json_body=None, extra_headers=()):
     """One request. Never forward authored data via redirects. No curl config or cookie jar.
 
     files maps a form field to (path, content type) and sends the request as multipart.
@@ -249,6 +249,41 @@ def saved_key(args, site):
     return load_meta(file)
 
 
+# This run's members-only session: write commands set 'site' and 'key'; the
+# first members-only denial signs in once and keeps 'cookie' in memory only.
+MEMBER_SESSION = {}
+
+
+def request(site, route, fields=None, timeout=60, files=None, cookie=None, json_body=None, extra_headers=()):
+    """one_request, signing in once when a members-only site denies this run's key (see MEMBER_SESSION)."""
+    own = cookie is None and MEMBER_SESSION.get('site') == site and not MEMBER_SESSION.get('signing')
+    if own and MEMBER_SESSION.get('cookie'):
+        cookie = MEMBER_SESSION['cookie']
+    status, text, values = one_request(site, route, fields, timeout, files, cookie, json_body, extra_headers)
+    if own and status == 403 and not MEMBER_SESSION.get('cookie') and MEMBER_SESSION.get('key') and access_denied(text):
+        # A denied request wrote nothing, so it is sent again once signed in.
+        MEMBER_SESSION['signing'] = True
+        try:
+            session = sign_in(site, MEMBER_SESSION['key'], timeout)
+        except ClientError as error:
+            print('Sign-in: ' + str(error), file=sys.stderr)
+            return status, text, values
+        finally:
+            MEMBER_SESSION['signing'] = False
+        MEMBER_SESSION['cookie'] = session['cookie']
+        print('Signed in: this site is members-only' + ('' if session['approved'] else '; this key is not an approved member yet'), file=sys.stderr)
+        status, text, values = one_request(site, route, fields, timeout, files, MEMBER_SESSION['cookie'], json_body, extra_headers)
+    return status, text, values
+
+
+def access_denied(text):
+    try:
+        result = json.loads(text)
+    except ValueError:
+        return False
+    return isinstance(result, dict) and result.get('code') == 'access_denied'
+
+
 def sign_in(site, key, timeout=60):
     """Sign the server's challenge and return the session cookie ('name=value') for this run only.
 
@@ -400,6 +435,7 @@ def new_post(args, site, directory, operation=None, saved_meta=None, saved_key=N
     key = saved_key or (load_meta(args.replaces / 'key.txt') if getattr(args, 'replaces', None) else identity(args, directory))
     fingerprint = key['Fingerprint']
     author = 'openpgp:' + fingerprint.lower()
+    MEMBER_SESSION.update({'site': site, 'key': key})
     if operation is None:
         operation = directory / ('operation-' + secrets.token_hex(16))
         operation.mkdir(mode=0o700)
@@ -763,6 +799,7 @@ def resume_post(operation, meta, args):
     if meta.get('Route') not in (None, '/api/create_signed_post', '/api/create_prepared_post', '/api/create_identity'):
         raise ClientError('Unknown saved route; no request sent.')
     key = load_meta(operation / 'key.txt')
+    MEMBER_SESSION.update({'site': meta['Site'], 'key': key})
     state = meta['State']
     if state in ('staged', 'replaced'):
         raise ClientError('This post was staged, not lost; resending the same draft stages it again. ' + ('Publish a fix with: ' + replace_command(meta) if state == 'staged' else 'It was replaced by a fixed version.'))

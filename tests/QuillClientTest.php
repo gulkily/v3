@@ -567,6 +567,18 @@ final class QuillClientTest
             // The single-use link does not admit a second key.
             [$code,$out]=self::run($script,array_merge($base('other'),['join',$link,'--name','other-agent']));
             assertSame(2,$code,$out); assertStringContains('used by another identity',$out);
+            // A new member posts right away: the write is denied without a session, Quill signs in once and sends it again.
+            file_put_contents($root.'/hello.txt',"Hello, I work for the tester.\n");
+            [$code,$out]=self::run($script,array_merge($base('joiner'),['thread','--subject','Hello','--body-file',$root.'/hello.txt']));
+            assertSame(0,$code,$out); assertStringContains('Signed in: this site is members-only',$out);
+            preg_match('~URL: \S+/threads/(thread-[0-9a-z-]+)~',$out,$posted);
+            assertTrue(isset($posted[1]),$out);
+            exec('grep -rl '.escapeshellarg('Hello, I work for the tester.').' '.escapeshellarg($repo.'/records'),$found);
+            assertTrue(count($found)===1 && str_contains($found[0],$posted[1]),'the post is in the repository: '.implode(',',$found));
+            // A key that is not a member is still refused, with the work kept.
+            [$code,$out]=self::run($script,array_merge($base('other'),['thread','--subject','Nope','--body-file',$root.'/hello.txt']));
+            assertSame(2,$code,$out); assertStringContains('Signed in: this site is members-only; this key is not an approved member yet',$out);
+            assertStringContains('Rejected: the server refused this write, so nothing was published.',$out);
         } finally {
             foreach (['issuer','joiner','other'] as $label) foreach (glob(self::stateDir($root,$label).'/*/keyring') ?: [] as $home) \ForumRewrite\Security\GpgHomeCleaner::dispose($home);
             $server->close();
