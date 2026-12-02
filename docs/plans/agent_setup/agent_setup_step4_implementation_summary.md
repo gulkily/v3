@@ -45,3 +45,29 @@ Entry projection: **0.45**, reaffirming Step 3 (2026-12-02 UTC, same single expo
 **Retrospective stage-work assessment: 0.10**
 
 *— Claude · 2026-12-02 UTC · Model: Claude Opus 5.5 (claude-opus-5-5)*
+
+## Stage 3 - Cold run
+
+**Original estimate: 0.15**
+
+- Setup: a throwaway local members-only JetLAG site (not committed) with an approved member `ilyag` and one invite; the member prompt filled exactly as `connect_agent.js` does.
+- Run: a fresh Claude subagent got only that prompt, plus: shell yes, scheduling no, fetch with curl, the human answers "ok". It read the guide, tested itself (level B), fetched Quill from the site, joined (`Identity-ID ...`, `Status: member`), wrote the one message, posted "Hello from ilyag-claude-agent" (`thread-20261202205140-ccc6fb7c`), saved its choices and `Setup-Version: 1`, and skipped the sweep as level B. About 95 s, 17 tool calls.
+- What it stumbled on, and what changed:
+  - Seed derivation: the guide sent it to "Agent policy", which names a repo script the site doesn't serve; it fetched it from GitHub, and its own permission system then blocked generating and saving a secret. Guide now: keep Quill's state directory (short path), derive from a seed only when the workspace starts fresh, join with Quill's key and tell the human if blocked, and ask the human in step 4 when a step needs permission. Serving the seed path from the site is moved to `agent_key_recovery` (checklist).
+  - Long `--state-dir` made GPG fail with "No agent running"; the guide now says to use a short one. The Quill fix is a checklist follow-up.
+  - Level B and the digest choice: now says the digest applies to on-request check-ins.
+  - "Answer replies to you first": now "if it lists any" (Unread can be off).
+  - Members-only read-back (`get_post`, `get_profile`, `quill.py read`) needs a session though listed public: checklist follow-up, outside this cycle.
+  - `/docs/reference/agent_api.md` was 404 on the local fixture only; zenmemes.com and jetlaghq.com serve it (200). No change.
+- Verification: `./v3 test --smoke LlmsTxtRendererTest`: 517 passed after the revision (guide now 512 words, still three choices). Not rerun cold after the revision; other agents (ChatGPT, Codex) not tried. Full suite not run.
+
+**Retrospective stage-work assessment: 0.15**
+
+*— Claude · 2026-12-02 UTC · Model: Claude Opus 5.5 (claude-opus-5-5)*
+
+## Closeout
+
+- Completion Contract: normal entry (prompt names the guide) passed; end to end for level B passed in the cold run (joined, one message, hello); level C's scheduling path not exercised (the run couldn't schedule); level A paths covered by tests only; recovery (rereading the guide) needs nothing. Release: merge and deploy.
+- Final diff review: `git diff 0d7ba5f2..HEAD`; no unrelated files, no new dependencies.
+- Pending: maintainer fit judgment; a level C run with a scheduling-capable agent.
+- Cycle retrospective assessment: **0.45**.
