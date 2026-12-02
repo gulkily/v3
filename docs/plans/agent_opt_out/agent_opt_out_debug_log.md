@@ -37,3 +37,22 @@
 ### Uncertain assessments
 
 - Where the identity agent marker lives: left to Step 3.
+
+## 2026-12-02T16:05Z — Step 3 handoff
+
+### Necessary/useful instructions
+
+- `step3_development_plan_do.md`, about eight stages and split at 1.0: the plan landed at eight stages and 1.10, so the handoff names Stage 7 as the split point instead of silently trimming.
+- Approval commit gate: Step 2 committed as `e5ee5c3` before drafting.
+
+### Redundant/unnecessary instructions
+
+- No supported findings.
+
+### Inapplicable instructions
+
+- Known-user replay stage: Step 2 named no specific user or environment.
+
+### Uncertain assessments
+
+- Identity marker as a latest-declaration-wins post header instead of a new record family: chosen as the smaller change; flagged for review.
