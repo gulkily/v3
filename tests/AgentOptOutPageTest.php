@@ -214,6 +214,31 @@ final class AgentOptOutPageTest
         assertStringContains('data-role="invitation-agent-view"', $invites);
     }
 
+    public function testNoRepliesDirectiveRefusesAgentRepliesOnly(): void
+    {
+        [$application, $repositoryRoot] = $this->environment(true);
+        $this->commitPosts($repositoryRoot, [
+            'thread-quietx4' => "Post-ID: thread-quietx4\nCreated-At: 2026-06-01T00:00:04Z\nBoard-Tags: general\nSubject: People only please\n\nAsking people.\n\nagents: no-replies\n",
+        ]);
+        $identityId = 'openpgp:0168ff20eb09c3ea6193bd3c92a73aa7d20a0954';
+        $base = '/api/prepare_reply?thread_id=thread-quietx4&parent_id=thread-quietx4&body=Hi&author_identity_id=' . rawurlencode($identityId);
+        try {
+            $agent = json_decode($this->render($application, 'POST', $base . '&agent=yes'), true, 512, JSON_THROW_ON_ERROR);
+            $human = json_decode($this->render($application, 'POST', $base . '&agent=no'), true, 512, JSON_THROW_ON_ERROR);
+            $guestAgent = $this->render($application, 'POST', '/api/create_reply?thread_id=thread-quietx4&parent_id=thread-quietx4&body=Hi&agent=yes');
+            $guestPerson = $this->render($application, 'POST', '/api/create_reply?thread_id=thread-quietx4&parent_id=thread-quietx4&body=Hello');
+            $elsewhere = json_decode($this->render($application, 'POST', str_replace('thread-quietx4', 'root-001', $base) . '&agent=yes'), true, 512, JSON_THROW_ON_ERROR);
+        } finally {
+            putenv(self::FLAG);
+        }
+        assertSame('error', $agent['status']);
+        assertStringContains('no agent replies', $agent['error']);
+        assertSame('ok', $human['status']);
+        assertStringContains('no agent replies', $guestAgent);
+        assertStringContains('status=ok', $guestPerson);
+        assertSame('ok', $elsewhere['status']);
+    }
+
     /** @param array<string, string> $posts */
     private function commitPosts(string $repositoryRoot, array $posts): void
     {

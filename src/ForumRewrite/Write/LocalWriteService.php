@@ -361,6 +361,10 @@ class LocalWriteService
             $createdAt = $this->canonicalTimestampNow();
 
             $this->assertReplyTarget($threadId, $parentId);
+            // The site's own agent replies count as agent replies.
+            if ($this->agentReplyRefused($threadId, $parentId, $this->normalizeAgent($input) ?? ($agentResponse !== null ? true : null), $authorIdentityId)) {
+                throw new RuntimeException(\ForumRewrite\Support\AgentReplyDirective::REASON);
+            }
 
             $attemptId = $authorIdentityId === null && $agentResponse === null && $signer === null ? $this->composeAttemptPostId('reply', $input) : null;
             if ($attemptId !== null) {
@@ -545,6 +549,10 @@ class LocalWriteService
             $createdAt = $this->canonicalTimestampNow();
 
             $this->assertReplyTarget($threadId, $parentId);
+            // Refused before anything is signed, so Quill stops here with the reason.
+            if ($this->agentReplyRefused($threadId, $parentId, $this->normalizeAgent($input), $authorIdentityId)) {
+                throw new RuntimeException(\ForumRewrite\Support\AgentReplyDirective::REASON);
+            }
 
             $postId = $this->generateRecordId('reply');
             $contents = $this->buildReplyPostRecord($postId, $createdAt, $boardTags, $threadId, $parentId, $body, $authorIdentityId, null, $this->normalizeBodyFormat($input, PostRecord::FORMAT_MARKDOWN), $this->normalizeTheme($input), $this->normalizeAgent($input));
@@ -750,6 +758,12 @@ class LocalWriteService
                 $validator->validateRecord($input['canonical_record']);
                 if ($this->postTargetExists($post->postId)) throw new RuntimeException('Post ID is already reserved.', 409);
                 if ($post->isReply()) $this->assertReplyTarget($post->threadId, $post->parentId);
+                // A signed agent reply the post's author asked not to get is kept for its author, not published.
+                if ($post->isReply() && $this->agentReplyRefused($post->threadId, $post->parentId, $post->agent, $post->authorIdentityId)) {
+                    $staged = $this->stageSignedPost($input, new RuntimeException(\ForumRewrite\Support\AgentReplyDirective::REASON));
+                    if ($staged !== null) return $staged;
+                    throw new RuntimeException(\ForumRewrite\Support\AgentReplyDirective::REASON);
+                }
                 if (!$bundle['known']) {
                     if (\ForumRewrite\Canonical\AcceptedRemoval::read($this->repositoryRoot, $bundle['bootstrap']->postId) !== null || $this->postTargetExists($bundle['bootstrap']->postId)) throw new RuntimeException('Bootstrap ID is already reserved.', 409);
                 }
@@ -1066,6 +1080,38 @@ class LocalWriteService
         $parentThreadId = ($parentRemoval['operation'] ?? null) === 'delete'
             ? $parentRemoval['post']['thread_id'] : (($parent = $this->canonicalRepository->loadPost(CanonicalPathResolver::post($parentId)))->threadId ?? $parent->postId);
         if ($parentThreadId !== $threadId) throw new RuntimeException('Parent post must belong to the target thread.');
+    }
+
+    /**
+     * Whether a reply from this author to this post is one the post's author asked agents not to
+     * make (`agents: no-replies`). Only while agent opt-out is on, and only for authors marked as
+     * agent: the post says `Agent: yes`, or says nothing and its identity is marked.
+     */
+    private function agentReplyRefused(string $threadId, string $parentId, ?bool $agentDeclared, ?string $authorIdentityId): bool
+    {
+        if (!$this->featureFlags->isEnabled(FeatureFlagRegistry::AGENT_OPT_OUT_ENABLED) || $agentDeclared === false) {
+            return false;
+        }
+        try {
+            $root = $this->canonicalRepository->loadPost(CanonicalPathResolver::post($threadId));
+            $parent = $parentId === $threadId ? $root : $this->canonicalRepository->loadPost(CanonicalPathResolver::post($parentId));
+        } catch (\Throwable) {
+            return false; // A removed post carries no request.
+        }
+        if (!\ForumRewrite\Support\AgentReplyDirective::refuses($parent, $root)) {
+            return false;
+        }
+        if ($agentDeclared === true) {
+            return true;
+        }
+        if ($authorIdentityId === null) {
+            return false;
+        }
+        try {
+            return in_array($authorIdentityId, AgentMarker::markedIdentityIds($this->readModelPdo()), true);
+        } catch (\Throwable) {
+            return false;
+        }
     }
 
     /**

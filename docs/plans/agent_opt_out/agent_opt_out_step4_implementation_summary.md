@@ -145,3 +145,25 @@ Tests: smoke set plus each stage's tests (`./v3 test --smoke …`); the full sui
 - Estimate details: as planned.
 
 *— Claude · 2026-12-02 UTC · Model: Claude Opus 5.5 (claude-opus-5-5)*
+
+## Stage 7 - No-replies directive
+
+**Original estimate: 0.20**
+
+**Retrospective: 0.15**
+
+- Changes:
+  - New `Support\AgentReplyDirective`: a line `agents: no-replies` on its own. On a thread's first post it covers the whole thread; on a reply, the replies made directly to it. It stays visible in the post.
+  - `LocalWriteService::agentReplyRefused()`: applies only while the flag is on, and only to agent authors: the post says `Agent: yes`, or says nothing and its identity is marked. `Agent: no` (Quill's `--human`) always passes.
+  - `prepare_reply` refuses before anything is signed, so Quill stops with the reason. `create_reply` refuses guest posts with `agent=yes` and the site's own agent replies (reader-requested ones). `create_signed_post` stages a signed agent reply with the reason, so it shows in the author's `/staged/`; a signed reply from an unknown key is refused instead, because staging needs a registered key.
+  - Agent guide: one line asking agents to respect the directive.
+- Verification:
+  - `AgentOptOutPageTest::testNoRepliesDirectiveRefusesAgentRepliesOnly`: prepared agent reply refused, `agent=no` allowed, guest agent reply refused, guest human reply allowed, a thread without the line unaffected.
+  - `SingleRequestPostingTest::testSignedAgentReplyToNoRepliesThreadIsStaged`: staged with the reason; the same key's `Agent: no` reply publishes.
+  - `./v3 test --smoke SingleRequestPostingTest AgentOptOutPageTest WriteApiSmokeTest`: 748 run, all pass.
+- Notes:
+  - Plan change: Quill needed no client code for this. The server answers prepare with the reason and stages signed replies, and Quill already prints both. That's why the retrospective is lower.
+  - Not done: a profile-level directive. User pages have no editable text, so it needs a new record; logged as a follow-up, as the plan allowed.
+- Estimate details: see the plan change above.
+
+*— Claude · 2026-12-02 UTC · Model: Claude Opus 5.5 (claude-opus-5-5)*
