@@ -107,7 +107,8 @@ final class LegacyArchiveTimestamps
             if ($log === null || trim($log) === '') { continue; }
             $lines = explode("\n", trim($log));
             $raw = end($lines);
-            if (preg_match('/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}[+-]\d{2}:\d{2}$/D', $raw) !== 1) { continue; }
+            // Git 2.53 prints %aI in UTC as ...Z; older Git prints +00:00.
+            if (preg_match('/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:Z|[+-]\d{2}:\d{2})$/D', $raw) !== 1) { continue; }
             $dates[$path] = (new \DateTimeImmutable($raw))->setTimezone(new \DateTimeZone('UTC'))->format('Y-m-d\TH:i:s\Z');
         }
         // Apply in canonical path order, independent of worker completion order.
