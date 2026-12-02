@@ -194,3 +194,11 @@ Tests: smoke set plus each stage's tests (`./v3 test --smoke …`); the full sui
 - Maintainer comfortable-fit judgment: pending. Measured time: unknown.
 
 *— Claude · 2026-12-02 UTC · Model: Claude Opus 5.5 (claude-opus-5-5)*
+
+## Rebase onto main
+
+- 2026-12-02: rebased onto `origin/main` `0d7ba5f` (32 new commits). Commit hashes quoted earlier in these plans are from before the rebase; the rebased planning commits are `8c2a1d2` (Step 1), `d5e4d73` (Step 2), `d41fc6d` (Step 3).
+- Conflicts resolved: Quill's new `join` command (kept beside `--human`); the agent guide's new labeling line (kept main's wording, added ours after it); invite links now come from `issueInvitation()` (the preset is inserted into `issued.link`). Quill's `join` reads `#invite=` anywhere in the link, so `/lobby/?agent_view=hide#invite=…` still works. Main had already used Quill version `2026-12-02.1`, so this branch uses `2026-12-02.2`.
+- Re-verified after the rebase: smoke set plus the 21 touched test classes, 864 run, all pass; `quill_client_test.py` OK. Full suite not run.
+
+*— Claude · 2026-12-02 UTC · Model: Claude Opus 5.5 (claude-opus-5-5)*
