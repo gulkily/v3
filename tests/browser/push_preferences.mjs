@@ -34,7 +34,21 @@ const stubs = answer => `
     subscribe: options => { if (window.__pushHang) return new Promise(() => {}); window.__push.calls.push('subscribe:' + options.userVisibleOnly); window.__push.subscription = new FakeSubscription(options.applicationServerKey); sessionStorage.setItem('stub-subscription', JSON.stringify(Array.from(options.applicationServerKey))); return Promise.resolve(window.__push.subscription); },
   };
   window.PushManager = function () {};
-  Object.defineProperty(navigator, 'serviceWorker', { value: { ready: Promise.resolve({ pushManager }), register: () => Promise.resolve({}), getRegistrations: () => Promise.resolve([]), addEventListener() {} } });
+  // __noWorker: nothing registered yet (a private site before this fix); registering installs
+  // the worker shortly, unless __workerHang keeps it installing forever.
+  const registration = { pushManager, active: {} };
+  let registered = !window.__noWorker;
+  let installed;
+  const ready = new Promise(resolve => { installed = () => { registered = true; resolve(registration); }; });
+  if (registered) installed();
+  Object.defineProperty(navigator, 'serviceWorker', { value: {
+    controller: null,
+    ready,
+    getRegistration: () => Promise.resolve(registered ? registration : undefined),
+    register: (url, options) => { (window.__registers = window.__registers || []).push(url + ' ' + options.scope); if (!window.__workerHang) setTimeout(installed, 50); return Promise.resolve({ installing: {} }); },
+    getRegistrations: () => Promise.resolve([]),
+    addEventListener() {},
+  } });
   let permission = sessionStorage.getItem('stub-permission') || 'default';
   window.Notification = { get permission() { return permission; }, requestPermission: () => {
     window.__push.calls.push('ask');
@@ -48,9 +62,10 @@ const stubs = answer => `
 let blockPushScript = false;
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || '/opt/google/chrome/chrome', headless: true, args: ['--no-sandbox'] });
 
-async function open({ flag = 'on', key = true, answer = 'granted', testOutcome = 'sent', width = 380, hangSubscribe = false, saveStatus = 200, permissionHang = '' } = {}) {
+async function open({ flag = 'on', key = true, answer = 'granted', testOutcome = 'sent', width = 380, hangSubscribe = false, saveStatus = 200, permissionHang = '', noWorker = false, workerHang = false } = {}) {
   const context = await browser.newContext({ serviceWorkers: 'block', viewport: { width, height: 900 }, reducedMotion: 'reduce' });
   const api = [];
+  if (noWorker) await context.addInitScript(hang => { window.__noWorker = true; window.__workerHang = hang; window.__forumPushInstallMs = 300; }, workerHang);
   await context.addInitScript(stubs(answer));
   if (permissionHang) await context.addInitScript(mode => { window.__permissionHang = mode; window.__forumPushPermissionMs = 400; }, permissionHang);
   if (hangSubscribe) await context.addInitScript(() => { window.__pushHang = true; window.__forumPushStepMs = 300; });
@@ -61,6 +76,8 @@ async function open({ flag = 'on', key = true, answer = 'granted', testOutcome =
     if (url.pathname.startsWith('/assets/')) {
       const file = url.pathname.replace(/\.[0-9a-f]{12}\./, '.');
       if (blockPushScript && file === '/assets/push_preferences.js') return route.abort();
+      // The reported private site never loaded the registration script.
+      if (noWorker && file === '/assets/pwa_registration.js') return route.abort();
       try { return route.fulfill({ contentType: file.endsWith('.css') ? 'text/css' : 'application/javascript', body: await readFile(`${project}/public${file}`, 'utf8') }); }
       catch { return route.fulfill({ status: 404, body: '' }); }
     }
@@ -179,7 +196,7 @@ try {
     assert.equal(await details.isVisible(), true);
     assert.equal(await details.evaluate(element => element.open), false, 'details start closed');
     const text = await page.locator('[data-push-details-text]').textContent();
-    assert.match(text, /^Action: Turn on notifications\nStep: push subscribe\nError: Timeout: No answer after 0 s\nWaited: 0\.\d s\nPermission: granted\nInstalled app: no\n/);
+    assert.match(text, /^Action: Turn on notifications\nStep: push subscribe\nError: Timeout: No answer after 0 s\nWaited: 0\.\d s\nHost: prefs\.test\nWorker: active\nPage controller: no\nPrivate site: no\nPermission: granted\nInstalled app: no\n/);
     assert.doesNotMatch(text, /web\.push\.apple\.com|forum_pki/, 'no endpoint or key in the details');
     for (let tries = 0; tries < 50 && !api.some(([path]) => path === '/api/push/report'); tries++) await page.waitForTimeout(20);
     const report = api.find(([path]) => path === '/api/push/report');
@@ -223,9 +240,28 @@ try {
     await page.waitForFunction(() => document.querySelector('[data-preference-value="notifications"]').textContent === 'Try again');
     assert.equal(await row(page).getAttribute('data-push-state'), 'off');
     const text = await page.locator('[data-push-details-text]').textContent();
-    assert.match(text, /Step: permission\nError: NotAllowed: Answer: default\nWaited: \d+\.\d s\nPermission: default\n/);
+    assert.match(text, /Step: permission\nError: NotAllowed: Answer: default\nWaited: \d+\.\d s\nHost: prefs\.test\nWorker: active\nPage controller: no\nPrivate site: no\nPermission: default\n/);
     for (let tries = 0; tries < 50 && !api.some(([path]) => path === '/api/push/report'); tries++) await page.waitForTimeout(20);
     assert.ok(api.some(([path]) => path === '/api/push/report'), 'reported');
+    await context.close();
+  }
+  // No worker registered (the private-site report): Turn on registers it and finishes.
+  {
+    const { context, page, errors } = await open({ noWorker: true });
+    await page.waitForFunction(() => document.querySelector('[data-preference-value="notifications"]').textContent === 'Off');
+    await page.locator('[data-push-toggle]').click();
+    await page.waitForFunction(() => document.querySelector('[data-preference-row="notifications"]').getAttribute('data-push-state') === 'on');
+    assert.deepEqual(await page.evaluate(() => window.__registers), ['/service_worker.js /'], 'the worker is registered from the page');
+    assert.deepEqual(errors, []);
+    await context.close();
+  }
+  // A worker that never finishes installing: Details names the install step and the state.
+  {
+    const { context, page } = await open({ noWorker: true, workerHang: true });
+    await page.locator('[data-push-toggle]').click();
+    await page.waitForFunction(() => document.querySelector('[data-preference-value="notifications"]').textContent === 'Didn\u2019t respond');
+    const text = await page.locator('[data-push-details-text]').textContent();
+    assert.match(text, /Step: service worker install\nError: Timeout: No answer after 0 s\n.*Worker: installing\n/s);
     await context.close();
   }
   // A server refusal shows Try again, with its status and text in Details.

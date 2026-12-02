@@ -207,7 +207,7 @@ final class ProfilePageController
         $sortOptions = self::directorySortOptions($sort);
         // Every viewer gets the same page, so shared copies match live ones. The
         // Members / Waiting tabs are shown before paint only for a browser
-        // remembered as approved; Waiting itself stays approved-only (see pendingDirectory).
+        // remembered as approved; Waiting itself stays approved-only (see UserAccessController::waiting).
         // Only /users/ itself is served as a static page; ?sort= requests render live, like the board's.
         return $this->routeServices->renderPageTemplate('users.php', [
             'users' => $users,
@@ -238,24 +238,6 @@ final class ProfilePageController
             ['key' => 'activity', 'label' => 'Activity', 'href' => '/users/?sort=activity', 'is_active' => $activeSort === 'activity'],
             ['key' => 'name', 'label' => 'Name', 'href' => '/users/?sort=name', 'is_active' => $activeSort === 'name'],
         ];
-    }
-
-    public function pendingDirectory(string $method): void
-    {
-        if ($method !== 'GET') {
-            $this->routeServices->sendHtml($this->routeServices->renderMessagePage('Method Not Allowed', 'Method Not Allowed', 'Only GET is supported.', 'tools'), 405, $this->routeServices->noStoreHeaders());
-            return;
-        }
-        $viewer = ($this->resolveViewerProfile)();
-        if ($viewer === null || (int) $viewer['is_approved'] !== 1) {
-            $this->routeServices->sendHtml($this->routeServices->renderMessagePage('Forbidden', 'Forbidden', 'Only approved users can view the pending approval directory.', 'tools'), 403, $this->routeServices->noStoreHeaders());
-            return;
-        }
-        // Users › Waiting: the same list and Approve buttons as User Access, beside the member directory.
-        $this->routeServices->sendHtml($this->routeServices->renderPageTemplate('users_pending.php', [
-            'profiles' => ProfileRepository::pendingDirectoryProfiles($this->routeServices->pdo(), $this->routeServices->featureFlags()->isEnabled(\ForumRewrite\Support\FeatureFlags\FeatureFlagRegistry::USERNAME_CHANGES_ENABLED)),
-            'accessManagement' => false,
-        ], 'Users', 'profiles', ['/assets/openpgp_loader.js', '/assets/browser_signing.js', '/assets/pending_approvals.js']), 200, $this->routeServices->noStoreHeaders());
     }
 
     /**

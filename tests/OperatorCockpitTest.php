@@ -85,7 +85,7 @@ final class OperatorCockpitTest
         assertTrue(str_starts_with($text, "top=warning\ntop_count=1\n\nmodule=tests\narea=site\nlevel=warning\n"), $text);
         assertStringContains("reason=line one line two\n", $text);
         assertStringContains("module=keys\narea=community\nlevel=todo\n", $text);
-        assertStringContains("source=none\nlink=/tools/user-access/\n", $text);
+        assertStringContains("source=none\nlink=/users/pending\n", $text);
         assertStringNotContains('link=', explode('module=keys', $text)[0]);
     }
 
@@ -127,7 +127,7 @@ final class OperatorCockpitTest
         assertStringContains('>Site</h3>', $html);
         assertStringContains('>Community</h3>', $html);
         assertStringContains('no source yet', $html);
-        assertStringContains('<a class="annunciator-name" href="/tools/user-access/">Keys</a>', $html);
+        assertStringContains('<a class="annunciator-name" href="/users/pending">Keys</a>', $html);
         assertStringContains('<span class="annunciator-name">Tests</span>', $html);
         assertStringNotContains(dirname(__DIR__), $html);
     }
@@ -236,7 +236,7 @@ final class OperatorCockpitTest
         // A lit module links to where to act instead of saying where in its reason.
         assertSame('', CommunityRules::keys($base('keys'), 2)->reason);
         assertSame('', CommunityRules::staged($base('staged'), 1)->reason);
-        assertSame('/tools/user-access/', StatusModules::link(CommunityRules::keys($base('keys'), 2)));
+        assertSame('/users/pending', StatusModules::link(CommunityRules::keys($base('keys'), 2)));
         assertSame('/tools/operations/', StatusModules::link($highTraffic));
         assertSame('/tools/visitor-statistics/', StatusModules::link(CommunityRules::traffic($base('traffic'), 42, 'normal')));
         assertSame(null, StatusModules::link(new StatusResult('tests', 'site', StatusResult::NONE, '', '', 'none')));

@@ -2074,7 +2074,7 @@ PHP;
         $users = $this->render($application, '/users/');
         $tags = $this->render($application, '/tags/');
         $tagPage = $this->render($application, '/tags/bug');
-        $pendingUsers = $this->render($application, '/tools/user-access/pending/');
+        $pendingUsers = $this->render($application, '/users/pending/');
         $_COOKIE = [];
         $composeThread = $this->render($application, '/compose/thread');
         $prefilledSubjectCompose = $this->render($application, '/compose/thread?subject=Saved%20Title');
@@ -2327,7 +2327,7 @@ PHP;
         $toolsBar = substr($featureFlags, (int) strpos($featureFlags, '<div class="nav tools-nav"'));
         $toolsBar = substr($toolsBar, 0, (int) strpos($toolsBar, '</div>'));
         assertSame(4, substr_count($toolsBar, 'tools-nav-divider'));
-        $order = ['href="/tools/outbox/"', 'href="/activity/"', 'href="/tools/user-access/"', 'href="/docs/"', 'href="/tools/feature-flags/"', 'href="/tools/operations/"'];
+        $order = ['href="/tools/outbox/"', 'href="/activity/"', 'href="/users/pending"', 'href="/docs/"', 'href="/tools/feature-flags/"', 'href="/tools/operations/"'];
         for ($i = 1; $i < count($order); $i++) {
             assertOrdered($toolsBar, $order[$i - 1], $order[$i]);
         }
@@ -2395,7 +2395,7 @@ PHP;
         assertTrue(strpos($tagPage, '/threads/root-001') < strpos($tagPage, 'Back to Tags'));
         assertStringNotContains('Score: 0', $tagPage);
         assertStringContains('/threads/root-001', $tagPage);
-        assertStringContains('Users Awaiting Approval', $pendingUsers);
+        assertStringContains('Waiting (', $pendingUsers);
         assertFingerprintedAsset($pendingUsers, 'pending_approvals.js');
         assertStringContains('meta name="app-version" content="' . ReadModelMetadata::repositoryHead(dirname(__DIR__)) . '"', $board);
         assertStringContains('var allowed = ["light","dark","console","lcd","chicago","vapor","forge","sticker","bubblegum","spearmint","arena","thermal","whitehot","word97","midnight","gloss","glossdark","engagify","underground","undergrounddark","ochre"];', $board);
@@ -3675,7 +3675,7 @@ PHP;
         assertStringContains('title="Copy one-line bookmarklet"', $bookmarklets);
         assertStringContains('role="status"', $bookmarklets);
         $navIconsCss = (string) file_get_contents(__DIR__ . '/../public/assets/theme-nav-icons.css');
-        foreach (['/tools/fastmod/', '/tools/user-access/'] as $toolHref) {
+        foreach (['/tools/fastmod/', '/users/pending'] as $toolHref) {
             assertStringContains('.tool-launcher-button[href="' . $toolHref . '"]::before', $navIconsCss);
             assertStringContains('.tools-nav .nav-link[href="' . $toolHref . '"]::before', $navIconsCss);
         }
@@ -4153,7 +4153,7 @@ PHP;
         assertStringContains('fileName === "sql-wasm.wasm" ? runtimeUrl', $readerScript);
     }
 
-    public function testPrivateLayoutDoesNotRegisterOfflineReaderPwa(): void
+    public function testPrivateLayoutRegistersTheWorkerWithoutOfflineLinks(): void
     {
         $previousFlag = getenv('FORUM_APPROVED_MEMBERS_ONLY');
         putenv('FORUM_APPROVED_MEMBERS_ONLY=true');
@@ -4168,7 +4168,8 @@ PHP;
             $lobby = $this->render($application, '/lobby/');
 
             assertStringNotContains('rel="manifest"', $lobby);
-            assertStringNotContains('/assets/pwa_registration.', $lobby);
+            // Notifications and members' offline reading need the worker on private sites too.
+            assertStringContains('/assets/pwa_registration.', $lobby);
             assertStringNotContains('href="/offline/"', $lobby);
         } finally {
             if ($previousFlag === false) {

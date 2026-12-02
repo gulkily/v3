@@ -1957,6 +1957,10 @@
     if (!response.ok) {
       throw new Error(parseApiErrorResponse(responseText) || "Unable to clear the authenticated identity.");
     }
+    // Signed out: a private site's offline copies go too (pwa_registration.js).
+    if (typeof window.forumDropPrivateOfflineCopies === "function") {
+      try { await window.forumDropPrivateOfflineCopies(); } catch (error) { console.warn("[offline reading] could not remove saved private copies", error); }
+    }
   }
 
   async function copyText(text) {

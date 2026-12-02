@@ -958,6 +958,14 @@ final class Application
             return;
         }
 
+        // Private sites: the members' gate above has passed, so this viewer is an approved
+        // member. The public path in FrontController stays off here; this copy is never shared.
+        if ($this->approvedMembersOnlyEnabled() && ($method === 'GET' || $method === 'HEAD')
+            && ($path === '/offline/snapshot.sqlite3' || $path === '/offline/update.sqlite3')) {
+            $this->sendMembersOfflineSnapshot($path === '/offline/update.sqlite3');
+            return;
+        }
+
         if ($path === '/offline/reader/' || $path === '/offline/reader') {
             $this->sendHtml($this->offlineReaderController()->reader(), 200);
             return;
@@ -1135,7 +1143,7 @@ final class Application
         }
 
         if ($path === '/support/' || $path === '/support') {
-            $supportThreadId = \ForumRewrite\SiteProfileRegistry::supportThread();
+            $supportThreadId = \ForumRewrite\Support\SupportThread::resolve($this->repositoryRoot, $this->databasePath);
             if ($supportThreadId === null || !$this->featureFlags()->isEnabled(\ForumRewrite\Support\FeatureFlags\FeatureFlagRegistry::PLEDGES_ENABLED)) {
                 $this->routeServices()->notFound();
                 return;
@@ -1194,17 +1202,14 @@ final class Application
             return;
         }
 
-        if ($path === '/tools/user-access/pending/' || $path === '/tools/user-access/pending') {
-            $this->userAccessController()->pending($method);
+        // User Access lives on Users › Waiting; the old Tools addresses lead there.
+        if (in_array($path, ['/tools/user-access', '/tools/user-access/', '/tools/user-access/pending', '/tools/user-access/pending/'], true)) {
+            $this->routeServices()->sendRedirect('/users/pending', 'User Access is now Users › Waiting.', 301, $this->routeServices()->noStoreHeaders(), 'profiles');
             return;
         }
         if ($method === 'GET' && preg_match('#^/tools/user-access/profiles/([^/]+)/?$#', $path, $matches) === 1) {
             $html = $this->userAccessController()->profile($matches[1], $query);
             $this->sendHtml($html ?? $this->renderMessagePage('Not Found', 'Not Found', 'Account key not found.', 'tools'), $html === null ? 404 : 200, $this->routeServices()->noStoreHeaders());
-            return;
-        }
-        if ($method === 'GET' && ($path === '/tools/user-access/' || $path === '/tools/user-access')) {
-            $this->sendHtml($this->userAccessController()->index(), 200, $this->routeServices()->noStoreHeaders());
             return;
         }
         if ($method === 'GET' && preg_match('#^/tools/user-access/accounts/([^/]+)/?$#', $path, $matches) === 1) {
@@ -1214,7 +1219,7 @@ final class Application
         }
 
         if ($path === '/users/pending/' || $path === '/users/pending') {
-            $this->profilePageController()->pendingDirectory($method);
+            $this->userAccessController()->waiting($method);
             return;
         }
 
@@ -2367,6 +2372,7 @@ final class Application
             requestPath: fn (): string => $this->requestPath,
             pageVersion: $this->docsPage ? null : $this->appVersion() . ':' . ReadModelMetadata::repositoryHead($this->repositoryRoot),
             operatorFingerprints: fn (): array => \ForumRewrite\Security\ApprovalPolicy::activeOperatorFingerprints($this->repositoryRoot),
+            supportThreadId: fn (): ?string => \ForumRewrite\Support\SupportThread::resolve($this->repositoryRoot, $this->databasePath),
         );
     }
 
@@ -3519,6 +3525,27 @@ final class Application
     private function sendHtml(string $html, int $statusCode, array $headers = []): void
     {
         $this->routeServices()->sendHtml($html, $statusCode, $headers);
+    }
+
+    /** A private site's offline snapshot (or compact update), published on first request as on public sites. */
+    private function sendMembersOfflineSnapshot(bool $update): void
+    {
+        $root = $this->docsStaticRoot();
+        $locator = new \ForumRewrite\Offline\OfflineSnapshotLocator();
+        $path = $update ? $locator->servedUpdatePath($root) : $locator->servedSnapshotPath($root);
+        if ($path === null && !$update) {
+            $path = (new ExecutionLock($root . '/offline/snapshot-bootstrap.lock'))->withExclusiveLock(
+                fn (): ?string => $locator->servedSnapshotPath($root)
+                    ?? (new \ForumRewrite\Offline\OfflineSnapshotPublisher($root, new \ForumRewrite\Offline\PublicOfflineSnapshotBuilder($this->projectRoot)))->publish($this->databasePath)['path'],
+            );
+        }
+        $bytes = $path !== null ? @file_get_contents($path) : false;
+        $headers = ['Cache-Control: private, no-store', 'Vary: Cookie'];
+        if ($bytes === false) {
+            $this->sendText('No offline snapshot is published yet.', 404, $headers);
+            return;
+        }
+        $this->routeServices()->sendBinary($bytes, 'application/x-sqlite3', $headers);
     }
 
     private function sendText(string $text, int $statusCode, array $headers = []): void

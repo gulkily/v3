@@ -1,20 +1,7 @@
-<section class="stack">
-  <article class="card">
-    <h1>User Access</h1>
-    <p><a href="/tools/user-access/pending/">Pending approvals</a></p>
-  </article>
-  <article class="card">
-    <h2>Accounts</h2>
-<?php if ($users === []): ?>
-    <p>No approved accounts.</p>
-<?php else: ?>
-    <ul>
-<?php foreach ($users as $user): ?>
-      <li><a href="/tools/user-access/accounts/<?= $e($user['username_token']) ?>"><?= $e($user['username']) ?></a></li>
-<?php endforeach; ?>
-    </ul>
-<?php endif; ?>
-  </article>
+<?php
+// Replaced keys, keys waiting for private access and recent access history:
+// shown below the approval queue on Users › Waiting, each only when it has something.
+?>
 <?php if (($replacedKeys ?? []) !== []): ?>
   <article class="card" id="replaced-keys">
     <h2>Replaced keys</h2>
@@ -71,16 +58,16 @@
 <?php endif; ?>
   </article>
 <?php endif; ?>
-<?php if ($canSecurityReview || ($canResumeHistory ?? false)): ?>
+<?php $canSecurityReview = !empty($canSecurityReview); if ($canSecurityReview || !empty($canResumeHistory)): ?>
   <article class="card" id="access-history">
     <div class="access-history-heading">
       <h2>Access history</h2>
-<?php if ($canSecurityReview && $historyHasMore): ?>
+<?php if ($canSecurityReview && !empty($historyHasMore)): ?>
       <a href="/activity/?view=security">View all</a>
 <?php endif; ?>
     </div>
 <?php if (!$canSecurityReview): ?>
-<?= $partial('partials/access_history_auth.php', ['canSignIn' => true, 'authReturnTo' => '/tools/user-access/#access-history']) ?>
+<?= $partial('partials/access_history_auth.php', ['canSignIn' => true, 'authReturnTo' => '/users/pending#access-history']) ?>
 <?php elseif ($historyItems === []): ?>
     <p class="meta">No access changes recorded yet.</p>
 <?php else: ?>
@@ -90,5 +77,3 @@
 <?php endif; ?>
   </article>
 <?php endif; ?>
-<?= $indent($partial('partials/tools_nav_card.php'), 2) ?>
-</section>

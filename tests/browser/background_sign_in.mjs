@@ -92,9 +92,16 @@ try {
       const before = await input.evaluate(node => ({ value: node.value, start: node.selectionStart, end: node.selectionEnd, scroll: scrollY }));
       const actions = page.locator('[data-compose-kind="reply"] .compose-form-actions');
       const actionBox = mode === 'account' ? null : await actions.boundingBox();
-      let accepted;
+      let accepted, reopened;
       if (mode === 'submit') {
-        accepted = page.waitForResponse(r => r.url().endsWith('/api/create_prepared_post'));
+        reopened = page.waitForEvent('framenavigated', { predicate: frame => frame === page.mainFrame(), timeout: 15000 });
+        // The page navigates after a post, which discards the body; capture it on the way through.
+        accepted = new Promise(resolve => page.route('**/api/create_prepared_post', async route => {
+          const response = await route.fetch();
+          const text = await response.text();
+          resolve({ ok: response.ok(), text });
+          await route.fulfill({ response, body: text });
+        }));
         await page.locator('[data-compose-kind="reply"] .compose-form-actions > button[type="submit"]').click();
       }
       release();
@@ -110,9 +117,12 @@ try {
       assert.equal(navigations, 1, 'background authentication does not navigate');
       if (mode === 'submit') {
         const response = await accepted;
-        assert.equal(response.ok(), true);
-        assert.match(await response.text(), /ok/);
+        assert.equal(response.ok, true);
+        assert.match(response.text, /ok/);
         assert.equal(submissions, 1, 'submission sent once');
+        // A sent post then opens its page; check the layout there once it has loaded.
+        await reopened;
+        await page.waitForLoadState('load');
       } else {
         const after = await input.evaluate(node => ({ value: node.value, start: node.selectionStart, end: node.selectionEnd, scroll: scrollY, focused: document.activeElement === node }));
         assert.deepEqual(after, { ...before, focused: true });

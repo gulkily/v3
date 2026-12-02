@@ -17,15 +17,22 @@ const BOOTSTRAP_QUERY_PARAMETER = "__offline_bootstrap";
 const REVISION_KEY = "/__offline_reader_revision__";
 
 // A first install caches only the reader shell so the worker activates at once (Chrome's
-// install offer waits for it); the page then asks for the full refresh. An update keeps
+// install offer waits for it); the page then asks for the full refresh. On a private site
+// the shell needs a member's session, and a refusal doesn't stop the install. An update keeps
 // the full refresh here so an installed copy never loses its snapshot.
 self.addEventListener("install", (event) => event.waitUntil((async () => {
   try {
     if ((await caches.keys()).some(isOwnedCacheName)) {
       await refreshOfflineReader([]);
     } else {
-      const shell = await fetchOfflineResource(OFFLINE_READER_URL, "offline reader shell");
-      await (await caches.open(CACHE_NAME)).put(cacheKey(OFFLINE_READER_URL), shell);
+      try {
+        const shell = await fetchOfflineResource(OFFLINE_READER_URL, "offline reader shell");
+        await (await caches.open(CACHE_NAME)).put(cacheKey(OFFLINE_READER_URL), shell);
+      } catch (error) {
+        // A private site refuses a signed-out visitor; install anyway so notifications work,
+        // and save the reader once a member's refresh can fetch it.
+        if (error.status !== 401 && error.status !== 403) throw error;
+      }
     }
     await self.skipWaiting();
   } catch (error) {
@@ -77,7 +84,12 @@ async function fetchOfflineResource(url, purpose) {
   requestUrl.searchParams.set(BOOTSTRAP_QUERY_PARAMETER, CACHE_NAME);
   let response;
   try {
+    // Cookie-free first, so public sites keep their static, cacheable copies. A private site
+    // answers 401/403 without the session, so ask again with it.
     response = await fetch(new Request(requestUrl.href, { credentials: "omit", cache: "no-store" }));
+    if (response.status === 401 || response.status === 403) {
+      response = await fetch(new Request(requestUrl.href, { credentials: "same-origin", cache: "no-store" }));
+    }
   } catch (error) {
     console.error("[offline reading] fetch failed", Object.assign(workerDetails(), {
       purpose,
@@ -88,6 +100,7 @@ async function fetchOfflineResource(url, purpose) {
   }
   if (!response.ok) {
     const error = new Error("Unable to cache " + cacheKeyUrl + " (HTTP " + response.status + ")");
+    error.status = response.status;
     console.error("[offline reading] fetch returned an error response", Object.assign(workerDetails(), {
       purpose,
       cacheKeyUrl,

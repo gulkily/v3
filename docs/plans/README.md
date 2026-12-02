@@ -772,6 +772,7 @@ and repair its navigation and affected references. See the
 - [Compact deploy history](deploy_history_compact/deploy_history_compact_one_shot.md) — one-shot: one compact row per version on Tools → Deploy.
 - [Deploy history and rollback](deploy_rollback/deploy_rollback_step1_solution_assessment.md) — staged: a record of deployed versions and a rollback to one of them.
 - [Operator cockpit checklist](operator_cockpit_checklist.md) — epic: the cockpit-style Tools page, item by item.
+- [User access merge](user_access_merge/user_access_merge_step1_solution_assessment.md) — staged: Users › Waiting becomes the one access page; Tools › User Access redirects there.
 - [Operator cockpit](operator_cockpit/operator_cockpit_step1_solution_assessment.md) — staged: first slice of a cockpit-style Tools page: status checks, a two-row annunciator, a header status and a status history file.
 - [Cockpit copy trim](cockpit_copy_trim/cockpit_copy_trim_one_shot.md) — one-shot: shorter annunciator text, stale test history stays unlit, even module heights.
 - [Cockpit prod feedback](cockpit_prod_feedback/cockpit_prod_feedback_one_shot.md) — one-shot: header status for operators only, Advisory, linked modules, phone panel on screen, Traffic lit in high-traffic mode.
@@ -837,3 +838,4 @@ and repair its navigation and affected references. See the
 - [Agent setup](agent_setup/agent_setup_step4_implementation_summary.md) — staged: `/agent/setup.txt` guide the Connect your agent prompt points at; ability levels, one message of choices for the human, versioned.
 - [Pledging needs a username](pledge_requires_name/pledge_requires_name_step3_development_plan.md) — staged: pledge forms ask a browser without a username for one and claim it before posting; nothing is refused at the server.
 - [Recent readable rows](recent_readable_rows/recent_readable_rows_one_shot.md) — one-shot: Recent rows lead with the post's own text under "X replied in Thread", group runs of replies in one thread, and stop repeating a new thread's opening (PF-20261129-B05, PF-20261104-F69).
+- [Support thread by tag](support_thread_tag/support_thread_tag_one_shot.md) — one-shot: an operator tags a thread `#support-wall` to make it the `/support/` campaign; newest operator tag wins.

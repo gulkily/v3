@@ -17,6 +17,9 @@
   var script = document.currentScript ? String(document.currentScript.src).replace(/^.*\//, '') : '';
   var STEP_MS = window.__forumPushStepMs || 15000;
   var WORKER_MS = window.__forumPushWorkerMs || 10000;
+  // A first install saves the offline reader before it activates, which can take a while.
+  var INSTALL_MS = window.__forumPushInstallMs || 60000;
+  var worker = 'unknown';
   var PERMISSION_MS = window.__forumPushPermissionMs || 60000;
 
   function remember(state) {
@@ -84,9 +87,29 @@
     return true;
   }
 
-  // The worker is registered by pwa_registration.js; if it never becomes ready, give up.
+  function workerState(reg) {
+    if (!reg) return 'none';
+    return reg.active ? 'active' : reg.waiting ? 'waiting' : reg.installing ? 'installing' : 'none';
+  }
+  // pwa_registration.js registers the worker on load. If there is none yet, register it here
+  // rather than wait for one that may never come; one still installing gets longer.
   function registration() {
-    return within('service worker', function () { return navigator.serviceWorker.ready; }, WORKER_MS);
+    return within('service worker', function () {
+      return navigator.serviceWorker.getRegistration('/');
+    }, WORKER_MS).then(function (reg) {
+      worker = workerState(reg);
+      if (reg && reg.active) return reg;
+      var started = reg ? Promise.resolve(reg) : within('register service worker', function () {
+        return navigator.serviceWorker.register('/service_worker.js', { scope: '/' });
+      }, WORKER_MS);
+      return started.then(function (registered) {
+        worker = workerState(registered);
+        return within('service worker install', function () { return navigator.serviceWorker.ready; }, INSTALL_MS);
+      }).then(function (ready) {
+        worker = workerState(ready);
+        return ready;
+      });
+    });
   }
   // Subscribes with the site's current key, replacing a subscription made with an older one.
   function subscribe(reg) {
@@ -129,6 +152,10 @@
     if (failure.status) lines.push('HTTP status: ' + failure.status);
     if (typeof failure.waited === 'number') lines.push('Waited: ' + (failure.waited / 1000).toFixed(1) + ' s');
     lines.push(
+      'Host: ' + location.host,
+      'Worker: ' + worker,
+      'Page controller: ' + yesNo(!!navigator.serviceWorker.controller),
+      'Private site: ' + yesNo(document.documentElement.getAttribute('data-approved-members-only') === '1'),
       'Permission: ' + (window.Notification ? Notification.permission : 'unavailable'),
       'Installed app: ' + yesNo(installed()),
       'Online: ' + yesNo(navigator.onLine !== false),
