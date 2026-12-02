@@ -35,3 +35,22 @@ Step 4 entry: the Step 3 projection of 0.30 is reaffirmed, unchanged, before imp
 - Estimate details: original scope plus the Details disclosure (required by CONTRIBUTING, missed in Step 3) and the `data-script` marker; slightly over.
 
 *— Claude · 2026-12-02 UTC · Model: Claude Opus 5.5*
+
+## Stage 2 - In a real browser
+
+**Original estimate: 0.10**
+
+**Retrospective: 0.12**
+
+- Changes: new `tests/browser/pledge_username.mjs`, reusing the support wall fixture and router.
+- Verification: `node tests/browser/pledge_username.mjs` passes:
+  - At 375 by 667 in a fresh browser on `/support/`, Username shows and the guest note doesn't. Pressing "3", typing "zoe" and Post pledge once lands on `/support/?created_post_id=` with one pending 3-square block under "zoe", nothing under "guest", and one profile-name record. On reload there's no field, and on the thread it's hidden at first paint.
+  - An empty username: "Type a username first.", nothing sent, amount kept. A username the rules reject ("!!!"): their message, no Details, draft kept.
+  - The claim failed at the server (`prepare_profile_name` 500): the plain message, Details closed and naming the step and "Server busy", nothing posted, no record. The next press claims and posts (5 squares under "ana").
+  - The claim worked and the post failed (`prepare_reply`/`create_*_post` 500): one record, still on the page. The next press posts with no second claim.
+  - Without script: "Pledging needs JavaScript.", no Post pledge, no field, on `/support/` and on the thread; the thread's reply form still has Post reply.
+  - 21 themes at 375 and 1280 in a fresh browser: no overflow, and the field fits the form.
+- Notes: the first runs failed on two of my own assumptions (a "taken" username, and `<noscript>` under automation), both fixed in Stage 1 as noted there.
+- Estimate details: original scope; a little over for the reruns.
+
+*— Claude · 2026-12-02 UTC · Model: Claude Opus 5.5*
