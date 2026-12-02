@@ -8,7 +8,7 @@ Extended estimates: enabled. No alternatives or work units, so no unit estimates
 
 **Cycle estimate: 0.15**
 
-Status: implemented and committed; next permitted action: maintainer review (PR).
+Status: implemented and committed (PR #533); next permitted action: maintainer review.
 
 Original request (ilyag, 2026-12-02, in a Claude chat with a screen recording of /users/pending): "we've improved the /users/pending page and how it responds to clicks of approve, but it still has issues. can you please review this video and make a plan for improvement." After the review: "we don't need to undo. it's ok if we do multiple concurrently, it should keep up. the other issue is: the progress thing at the top pushes the whole list down and then it jumps again when the progress goes away". Then: "Please go ahead. Thank you. Work all the way up to a PR."
 
@@ -80,7 +80,7 @@ Outcome: delivered. Approve reacts in its own row and the list no longer moves; 
 
 Final review: diff touches `pending_approvals.js`, `pending-approvals.css`, `browser_signing.js` (approval steps, request signal, prewarm selector), `access_history_auth.js`, three browser tests, the feedback item, this record, its ledger, debug log and the plans index. No template, dependency or schema change. Deploy now is enough.
 
-Commit/merge/publication status: completion commit pending at time of writing; branch `feat/pending-approve-in-row`; not merged.
+Commit/merge/publication status: completion commit `d8f256b` on branch `feat/pending-approve-in-row`; PR #533 opened 2026-12-02; not merged.
 
 Study history, closeout:
 - 2026-12-02 UTC, closeout: retrospective scope assessment **0.25**. The planned scope landed as estimated; the two pre-existing test failures and the access history reload fix added work. Claude, single exposed rater. Maintainer judgment pending; measured time unknown.
