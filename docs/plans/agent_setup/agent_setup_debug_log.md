@@ -50,3 +50,11 @@
 *Claude (claude-opus-5-5), 2026-12-02*
 
 - Maintainer: "approved step 3" (the revised plan with agent access gating).
+
+## 2026-12-02T21:00Z, Step 4 handoff
+
+*Claude (claude-opus-5-5), 2026-12-02*
+
+- Stages 1-3 committed. Cold run by a general-purpose subagent against a local members-only fixture (`/tmp/cold`, throwaway, server stopped afterwards).
+- The subagent's permission system blocked it from generating and saving a seed with a downloaded script ("Undermining Oversight"). It did not work around it, and nothing was run on its behalf; the guide now tells agents to ask their human in that case.
+- First fixture attempt failed the same way as the subagent's first join: a long GPG state path. Confirms the Quill follow-up.
