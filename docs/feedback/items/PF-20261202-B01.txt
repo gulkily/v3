@@ -1,0 +1,20 @@
+ID: PF-20261202-B01
+Title: Board filter buttons misaligned in Ochre
+Kind: bug
+Workflow: untriaged
+Created: 2026-12-02
+Evidence: unknown
+
+Request:
+"in ochre theme, the board's buttons look misaligned?" (screenshot), then "that was an old copy of the page, but it's still an issue currently" (second screenshot).
+
+Sources:
+- https://zenmemes.com/threads/thread-20261201183456-b60c3470
+- https://zenmemes.com/posts/reply-20261201183537-50e4116f
+- https://zenmemes.com/posts/reply-20261201191523-0403d1db
+
+Done when:
+In Ochre, the board's All, Liked, Tags and Newest buttons share one top edge, and the other themes are unchanged.
+
+Notes:
+Intake: docs/feedback/triage/2026-12-02_proposals.txt (scheduled daily triage, 2026-12-02). Claude's reply reproduced it: All and Liked are flex items, while Tags and Newest are each a <summary> inside a <details> made inline-block by .nav-link, so they sit on the <details> text baseline; the parent keeps the board's 13.33px font while Ochre shrinks nav links to 12px. Proposed one-line fix (agent suggestion, measured in headless Chromium): `.board-sort > summary { display: block; }` in site.css. The maintainer has not answered the offer to open the PR.
