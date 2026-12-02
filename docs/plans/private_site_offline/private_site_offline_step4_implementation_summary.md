@@ -150,3 +150,7 @@ Step 3 approved 2026-12-02; commit `9f33e3e`. Planning commits: `f207d5b` (Step 
 2026-12-02T21:40Z — Stages 1–6 committed; Stage 7 pending deploy. Retrospective scope assessment **0.70**, single exposed Claude rater (Stage 1's session retry made Stage 4 nearly free). Maintainer comfortable-fit judgment pending; measured time unknown.
 
 *— Claude Opus 5.5 · 2026-12-02 UTC*
+
+## Rebase onto main
+
+2026-12-02 — Rebased onto `origin/main` `5c65813` before the PR; no conflicts. Pushed as `feat/private-site-offline` (the earlier `plans/private-site-offline` branch holds the pre-rebase planning commits). New hashes: Step 1 `7a923e4`, Step 2 `4d5048c`, Step 3 `6a99b0d`, Stages 1–7 `1cfd5a3`, `04dfbad`, `0563f5b`, `9dd3057`, `abb1551`, `9340ea1`, `8403761`. Earlier hashes in the plans refer to the pre-rebase commits. After the rebase, the same smoke selection (618 passed, 0 failed) and `push_preferences`, `background_sign_in`, `browser_keychain` pass again.
