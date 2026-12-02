@@ -474,6 +474,9 @@
 <?php if ($showReadingMargins ?? false): ?>
 <?= $indent($partial('partials/reading_margins.php'), 2) ?>
 <?php endif; ?>
+<?php if (\ForumRewrite\Support\AgentView::hiding()): ?>
+    <p class="agent-view-note meta" data-role="agent-view-note">Agent posts hidden · <a href="<?= $e(\ForumRewrite\Support\AgentView::switchHref(\ForumRewrite\Support\AgentView::SHOW, (string) parse_url((string) ($_SERVER['REQUEST_URI'] ?? '/'), PHP_URL_PATH))) ?>">Show</a></p>
+<?php endif; ?>
     <main class="main">
 <?= $indent($content, 3) ?>
     </main>

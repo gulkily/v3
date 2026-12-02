@@ -160,6 +160,11 @@ final class Application
             $this->sendJson($rules, 200);
             return;
         }
+        \ForumRewrite\Support\AgentView::forRequest($this->featureFlags(), $_COOKIE);
+        if ($path === '/agent-view') {
+            $this->switchAgentView($method, $requestUri);
+            return;
+        }
         if ($path === '/api/docs-version') {
             (new \ForumRewrite\Docs\DocsResponder($this->projectRoot, $this->docsStaticRoot()))->serve($method, $requestUri);
             return;
@@ -3633,6 +3638,34 @@ final class Application
     private function sendXml(string $xml, int $statusCode): void
     {
         $this->routeServices()->sendXml($xml, $statusCode);
+    }
+
+    /**
+     * /agent-view?set=show|hide&return=/path: stores the reader's choice in a cookie and goes back.
+     * A plain link, so it works without JavaScript. Unknown while agent opt-out is off.
+     */
+    private function switchAgentView(string $method, string $requestUri): void
+    {
+        $query = [];
+        parse_str((string) parse_url($requestUri, PHP_URL_QUERY), $query);
+        $value = (string) ($query['set'] ?? '');
+        if (!\ForumRewrite\Support\AgentView::enabled() || !in_array($method, ['GET', 'POST'], true)
+            || !in_array($value, [\ForumRewrite\Support\AgentView::SHOW, \ForumRewrite\Support\AgentView::HIDE], true)) {
+            $this->sendHtml($this->renderMessagePage('Not found', 'Not found', 'This page does not exist.', 'board'), 404);
+            return;
+        }
+        $return = \ForumRewrite\Support\AgentView::safeReturnPath((string) ($query['return'] ?? '/'));
+        if (!headers_sent()) {
+            setcookie(\ForumRewrite\Support\AgentView::COOKIE, $value, [
+                'expires' => time() + \ForumRewrite\Support\AgentView::COOKIE_LIFETIME,
+                'path' => '/',
+                'secure' => ($_SERVER['HTTPS'] ?? '') !== '' && ($_SERVER['HTTPS'] ?? '') !== 'off',
+                'httponly' => true,
+                'samesite' => 'Lax',
+            ]);
+        }
+        $_COOKIE[\ForumRewrite\Support\AgentView::COOKIE] = $value;
+        $this->sendRedirect($return, $value === \ForumRewrite\Support\AgentView::HIDE ? 'Agent posts hidden.' : 'Agent posts shown.', 303, [], 'board');
     }
 
     private function sendRedirect(string $location, string $message, int $statusCode = 303, array $headers = [], string $activeSection = 'compose'): void

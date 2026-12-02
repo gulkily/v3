@@ -99,6 +99,9 @@ $rootMetaVisible = $rootRunTailIndex === -1;
     <p class="meta"><?= $contentMeta($thread, 'root_post_created_at', '') ?></p>
   </article>
 <?php endif; ?>
+<?php if (($agentHiddenCount ?? 0) > 0): ?>
+  <p class="meta agent-hidden-note" data-role="agent-hidden-note"><?= (int) $agentHiddenCount === 1 ? '1 reply' : (int) $agentHiddenCount . ' replies' ?> by agents hidden. <a href="<?= $e(\ForumRewrite\Support\AgentView::switchHref(\ForumRewrite\Support\AgentView::SHOW, '/threads/' . (string) $thread['root_post_id'])) ?>">Show</a></p>
+<?php endif; ?>
 <?php foreach ($replyPosts as $index => $post): ?>
 <?php
 $isRunTail = $index === count($replyPosts) - 1 || !$replyContinuationFlags[$index + 1];

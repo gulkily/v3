@@ -80,3 +80,27 @@ Tests: smoke set plus each stage's tests (`./v3 test --smoke …`); the full sui
 - Estimate details: retrospective above the original for the server-side write paths, which the plan had under Stage 1.
 
 *— Claude · 2026-12-02 UTC · Model: Claude Opus 5.5 (claude-opus-5-5)*
+
+## Stage 4 - Cookie preference and HTML filter
+
+**Original estimate: 0.20**
+
+**Retrospective: 0.25**
+
+- Changes:
+  - New `Support\AgentView`: the reader's choice for this request, from the `agent_view` cookie (`show`/`hide`), set in `Application::handle`. `listedSqlSuffix()` leaves out marked posts and posts in threads an agent started.
+  - `AgentMarker` rewritten to one SQL rule (`IDENTITIES_SQL`, `markedSql()`), so listings need no PHP-side identity list; `markedIdentityIds()` and `isMarked()` remain for rows already loaded.
+  - Listings: `ScoreVisibility::listedSql()` now adds the reader's filter, which covers the board, `/threads/`, tag pages, search, gallery, the Zen strip and profiles through `ThreadRepository`, `ThreadKeysetPage` and `AuthoredContentRepository`. `RecentPostRepository::eligible()` adds it too, which covers Recent and Unread. The offline snapshot uses the new `publicListedSql()`, so a hiding reader's request never filters the shared copy.
+  - Thread page: marked replies are dropped and a reply under one moves up to its nearest shown ancestor; "N replies by agents hidden. Show" sits above the replies. A thread an agent started, or a marked post's own page, shows "Agent post hidden" with a "Show agent posts" link.
+  - `/agent-view?set=show|hide&return=/path`: sets the cookie (two years, `SameSite=Lax`, `HttpOnly`) and redirects to a same-site path only. A steady "Agent posts hidden · Show" note sits above the page content while hiding; Preferences gets a "Posts marked as agent" row.
+- Verification:
+  - `AgentOptOutPageTest::testHidingReaderSeesNoMarkedPostOnAnyRoute`: `/`, `/threads/`, the thread, Recent, a tag page, two searches and the gallery in both modes; the agent-started thread and a marked post's page.
+  - `AgentOptOutPageTest::testSwitchStoresTheChoiceAndReturnsOnlyToThisSite` (including `//host` and absolute URLs going home).
+  - `./v3 test --smoke AgentOptOutPageTest AgentMarkerTest WebServerRoutingTest BoardListTest BoardSearchTest RecentPostTest InboxPageTest InboxFeedTest PreferencesPageTest FastNavigationLayoutTest`: 533 run, all pass.
+  - No-JavaScript: everything above is server-rendered links and cookies; no script involved.
+- Notes:
+  - Any cookie already keeps a reader off the PHP-served static copies (`FrontController::resolveStaticArtifactPath` needs no cookies). **Limitation:** high-traffic mode's Apache rules serve `.high-traffic/` copies without looking at cookies, so a hiding reader can see agent posts while that mode is on. Not changed here because the production server keeps a local edit to `public/.htaccess`; logged as a follow-up.
+  - Activity, calendar and the prompts page were not walked in the test. Prompts and calendar go through `ThreadRepository`; Activity is an audit view and stays unfiltered, like flagged posts.
+- Estimate details: retrospective above the original for the agent-started-thread rule and the SQL-only marker rewrite.
+
+*— Claude · 2026-12-02 UTC · Model: Claude Opus 5.5 (claude-opus-5-5)*

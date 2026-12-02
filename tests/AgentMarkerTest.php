@@ -65,7 +65,6 @@ final class AgentMarkerTest
             $token = (string) $pdo->query("SELECT username_token FROM profiles WHERE identity_id = '" . self::APPROVED . "'")->fetchColumn();
             $pdo->prepare("INSERT INTO profiles (identity_id, profile_slug, username, username_token, fallback_label, signer_fingerprint, bootstrap_post_id, bootstrap_thread_id, public_key)
                 VALUES (:id, 'second-key', 'x', :token, 'x', 'CC', 'b', 'b', 'k')")->execute(['id' => self::UNAPPROVED, 'token' => $token]);
-            AgentMarker::reset();
             assertSame([self::APPROVED, self::UNAPPROVED], AgentMarker::markedIdentityIds($pdo));
         } finally {
             $fixture->remove();
@@ -139,7 +138,7 @@ final class AgentMarkerTest
     private function markedPostIds(PDO $pdo, array $ids): array
     {
         $in = implode(',', array_map([$pdo, 'quote'], $ids));
-        $rows = $pdo->query('SELECT post_id FROM posts WHERE post_id IN (' . $in . ') AND ' . AgentMarker::markedCondition($pdo, 'posts') . ' ORDER BY post_id')->fetchAll(PDO::FETCH_COLUMN);
+        $rows = $pdo->query('SELECT post_id FROM posts WHERE post_id IN (' . $in . ') AND ' . AgentMarker::markedSql('posts') . ' ORDER BY post_id')->fetchAll(PDO::FETCH_COLUMN);
 
         return array_map('strval', $rows);
     }

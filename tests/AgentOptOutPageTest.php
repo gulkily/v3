@@ -73,6 +73,85 @@ final class AgentOptOutPageTest
         assertStringContains('Put "Agent: yes" in each post you sign', $guide);
     }
 
+    /** Every route that lists or shows posts leaves out marked posts for a reader who hides them. */
+    public function testHidingReaderSeesNoMarkedPostOnAnyRoute(): void
+    {
+        [$application, $repositoryRoot] = $this->environment(true);
+        $this->commitPosts($repositoryRoot, [
+            'reply-agentx1' => "Post-ID: reply-agentx1\nCreated-At: 2026-06-01T00:00:01Z\nBoard-Tags: general\nThread-ID: root-001\nParent-ID: root-001\nAgent: yes\n\nAgentreplyzz text.\n",
+            'reply-humanx2' => "Post-ID: reply-humanx2\nCreated-At: 2026-06-01T00:00:02Z\nBoard-Tags: general\nThread-ID: root-001\nParent-ID: reply-agentx1\n\nHumananswerzz text.\n",
+            'thread-agentx3' => "Post-ID: thread-agentx3\nCreated-At: 2026-06-01T00:00:03Z\nBoard-Tags: general\nSubject: Agentthreadzz subject\nAgent: yes\n\nAgentthreadzz body.\n",
+        ]);
+        $routes = ['/', '/threads/', '/threads/root-001', '/recent/', '/tags/general', '/search?q=Agentthreadzz', '/search?q=Agentreplyzz', '/gallery/'];
+        try {
+            $shown = [];
+            foreach ($routes as $route) {
+                $shown[$route] = $this->render($application, 'GET', $route);
+            }
+            $_COOKIE = ['agent_view' => 'hide'];
+            $hidden = [];
+            foreach ($routes as $route) {
+                $hidden[$route] = $this->render($application, 'GET', $route);
+            }
+            $agentThread = $this->render($application, 'GET', '/threads/thread-agentx3');
+            $agentPost = $this->render($application, 'GET', '/posts/reply-agentx1');
+        } finally {
+            $_COOKIE = [];
+            putenv(self::FLAG);
+            \ForumRewrite\Support\AgentView::reset();
+        }
+        assertStringContains('Agentthreadzz subject', $shown['/']);
+        assertStringContains('Agentthreadzz subject', $shown['/search?q=Agentthreadzz']);
+        assertStringContains('Agentreplyzz text', $shown['/threads/root-001']);
+        foreach ($hidden as $route => $html) {
+            // Search pages echo the query, so look for the posts' own text.
+            assertStringNotContains('Agentthreadzz subject', $html, $route);
+            assertStringNotContains('Agentthreadzz body', $html, $route);
+            assertStringNotContains('Agentreplyzz text', $html, $route);
+            assertStringContains('data-role="agent-view-note"', $html, $route);
+        }
+        // The person's answer stays, moved up under the root, and the thread says what it left out.
+        assertStringContains('Humananswerzz', $hidden['/threads/root-001']);
+        assertStringContains('1 reply by agents hidden.', $hidden['/threads/root-001']);
+        foreach ([$agentThread, $agentPost] as $page) {
+            assertStringContains('Agent post hidden', $page);
+            assertStringContains('/agent-view?set=show', $page);
+            assertStringNotContains('Agentthreadzz body', $page);
+            assertStringNotContains('Agentreplyzz', $page);
+        }
+    }
+
+    public function testSwitchStoresTheChoiceAndReturnsOnlyToThisSite(): void
+    {
+        [$application] = $this->environment(true);
+        try {
+            $this->render($application, 'GET', '/agent-view?set=hide&return=' . rawurlencode('/threads/root-001'));
+            $hiding = \ForumRewrite\Support\AgentView::hiding();
+            $hidden = (string) ($_COOKIE['agent_view'] ?? '');
+        } finally {
+            $_COOKIE = [];
+            putenv(self::FLAG);
+            \ForumRewrite\Support\AgentView::reset();
+        }
+        assertSame('hide', $hidden);
+        assertSame('/', \ForumRewrite\Support\AgentView::safeReturnPath('//evil.example/x'));
+        assertSame('/', \ForumRewrite\Support\AgentView::safeReturnPath('https://evil.example/'));
+        assertSame('/threads/root-001', \ForumRewrite\Support\AgentView::safeReturnPath('/threads/root-001'));
+        assertSame(false, $hiding);
+    }
+
+    /** @param array<string, string> $posts */
+    private function commitPosts(string $repositoryRoot, array $posts): void
+    {
+        foreach ($posts as $id => $text) {
+            file_put_contents($repositoryRoot . '/records/posts/' . $id . '.txt', $text);
+        }
+        exec('cd ' . escapeshellarg($repositoryRoot) . ' && git add . && git commit -qm posts 2>&1', $output, $status);
+        if ($status !== 0) {
+            throw new RuntimeException('git failed: ' . implode("\n", $output));
+        }
+    }
+
     /** @return array{0: Application, 1: string, 2: string} */
     private function environment(bool $enabled): array
     {
