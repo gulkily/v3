@@ -9,6 +9,7 @@ workflow meaning. Missing steps are not reconstructed. Standalone assessments,
 checklists, and proposals remain at the top level or in the collections below.
 
 ## Awaiting review before merge
+- [Image validator stops calling imagedestroy](image_validator_php85/image_validator_php85_one_shot.md) — one-shot: the image validator no longer calls `imagedestroy()`, whose PHP 8.5 deprecation notice rejected every valid upload.
 - [Guestbook test runs on the ZenMemes profile](guestbook_test_site_profile/guestbook_test_site_profile_one_shot.md) — one-shot: the guestbook test class pins the ZenMemes profile, whose About page links to the guestbook.
 - [Calendar time zone tests run on the ZenMemes profile](calendar_test_zenmemes_zone/calendar_test_zenmemes_zone_one_shot.md) — one-shot: the two calendar time zone tests set the ZenMemes profile they depend on.
 - [Calendar tests pass the month in the request](calendar_test_month_query/calendar_test_month_query_one_shot.md) — one-shot: calendar tests send `?month=` in the request URI, so they no longer pass only in November 2026.

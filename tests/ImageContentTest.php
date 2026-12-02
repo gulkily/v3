@@ -78,7 +78,7 @@ final class ImageContentTest
             $store->put($base . '/pixel.png', $ref);
             file_put_contents($base . '/repo/records/posts/pixel.txt', "Post-ID: pixel\nCreated-At: 2026-10-13T00:00:00Z\nBoard-Tags: general\n\n" . ImageReference::line($ref) . "\n");
             $legacy = imagecreatetruecolor(2049, 1);
-            imagepng($legacy, $base . '/legacy.png'); imagedestroy($legacy);
+            imagepng($legacy, $base . '/legacy.png');
             $legacyRef = ImageStore::inspect($base . '/legacy.png', 'Legacy wide image');
             $store->put($base . '/legacy.png', $legacyRef);
             file_put_contents($base . '/repo/records/posts/legacy.txt', "Post-ID: legacy\nBoard-Tags: general\n\n" . ImageReference::line($legacyRef) . "\n");

@@ -20,3 +20,4 @@ Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only;
 2026-12-02: `v3/calendar_test_month_query` fixes 6 failing test(s) from the full suite run in docs/plans/full_suite_baseline_20261202.md. Open until the whole suite is clean.
 2026-12-02: `v3/calendar_test_zenmemes_zone` fixes 2 failing test(s) from the full suite run in docs/plans/full_suite_baseline_20261202.md. Open until the whole suite is clean.
 2026-12-02: `v3/guestbook_test_site_profile` fixes 1 failing test(s) from the full suite run in docs/plans/full_suite_baseline_20261202.md. Open until the whole suite is clean.
+2026-12-02: `v3/image_validator_php85` fixes 3 failing test(s) from the full suite run in docs/plans/full_suite_baseline_20261202.md. Open until the whole suite is clean.
