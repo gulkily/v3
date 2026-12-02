@@ -156,6 +156,10 @@
 .image-upload-preview img { display: block; max-width: 100%; max-height: 120px; width: auto; height: auto; border-radius: .35rem; }
 .image-upload-status { margin: .5rem 0; overflow-wrap: anywhere; }
 .image-upload-status[data-error="true"] { color: var(--danger-color, #a52323); }
+.image-size-choices { display: flex; flex-wrap: wrap; gap: 0 .75rem; }
+.image-size-choice { display: inline-flex; align-items: center; gap: .4rem; min-height: 44px; cursor: pointer; }
+.image-size-choice input { width: 1.1rem; height: 1.1rem; margin: 0; flex: none; }
+.image-size-choice .meta { font-weight: normal; }
 .image-photo-details { margin-top: .5rem; }
 .image-photo-details-list { display: flex; flex-direction: column; }
 .image-photo-detail { display: flex; align-items: flex-start; gap: .75rem; min-height: 44px; box-sizing: border-box; padding: .6rem 0; border-top: 1px solid var(--line); cursor: pointer; }

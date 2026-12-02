@@ -11,6 +11,7 @@
     <button type="button" class="image-upload-remove" aria-label="Remove image" title="Remove image" hidden><span aria-hidden="true">×</span></button>
   </div>
   <p class="meta image-upload-status" role="status" aria-live="polite"></p>
+  <div class="image-size-choices" role="radiogroup" aria-label="Image size" hidden></div>
   <details class="compose-disclosure image-photo-details" data-compose-disclosure="photo" hidden>
     <summary>Photo details <span class="meta" data-role="compose-disclosure-summary"></span></summary>
     <div class="image-photo-details-list"></div>

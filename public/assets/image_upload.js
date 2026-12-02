@@ -19,13 +19,23 @@
     if (!file) return;
     const state = {file:null,sourceFile:file,error:null,promise:null,url:null};
     form.__imageState = state;
-    state.promise = window.ForumImagePrepare.prepare(file).then(prepared => {
+    // Size choices (Full, Smaller, Smallest) when the preparer offers them; the chosen one is state.file.
+    const prepare = window.ForumImagePrepare.prepareChoices || window.ForumImagePrepare.prepare;
+    state.promise = prepare(file).then(prepared => {
       if (form.__imageState !== state) return;
       Object.assign(state, prepared);
       state.url = URL.createObjectURL(prepared.file);
     }).catch(error => {
       if (form.__imageState === state) state.error = error;
     }).finally(() => { if (form.__imageState === state) notify(form); });
+    notify(form);
+  }
+  function choose(form, key) {
+    const state = form.__imageState;
+    const choice = state?.choices?.find(item => item.key === key);
+    if (!choice || form.__imageBusy || state.choice === key) return;
+    if (state.url) URL.revokeObjectURL(state.url);
+    Object.assign(state, {file:choice.file, width:choice.width, height:choice.height, choice:key, url:URL.createObjectURL(choice.file)});
     notify(form);
   }
   function bind(form, identity) {
@@ -48,6 +58,7 @@
     if (fields) {
       form.querySelector('.image-upload-choose').addEventListener('click', () => input.click());
       fields.querySelector('.image-upload-remove').addEventListener('click', () => { if (!form.__imageBusy) clear(form); });
+      fields.querySelector('.image-size-choices')?.addEventListener('change', event => { if (event.target.name === 'image_size') choose(form, event.target.value); });
       form.querySelector('.image-upload-recovery button')?.addEventListener('click', () => { if (!form.__imageBusy) clear(form); });
       form.addEventListener('forum:image-state', () => render(form));
       const chooseFiles = files => {
@@ -100,7 +111,9 @@
     if (state?.url) { if (img.getAttribute('src') !== state.url) img.src = state.url; }
     else img.removeAttribute('src');
     const status = fields.querySelector('.image-upload-status');
-    status.textContent = form.__imageInputNotice || state?.error?.message || (state ? (state.file ? `${state.width} × ${state.height} · ${Math.ceil(state.file.size / 1024)} KiB` : 'Preparing image on your device…') : '');
+    // With a size row, each choice shows its own KiB, so the status line keeps only the dimensions.
+    const sized = state?.file && state.choices?.length > 1;
+    status.textContent = form.__imageInputNotice || state?.error?.message || (state ? (state.file ? `${state.width} × ${state.height}` + (sized ? '' : ` · ${kib(state.file)}`) : 'Preparing image on your device…') : '');
     status.dataset.error = String(Boolean(form.__imageInputNotice || state?.error));
     const choose = form.querySelector('.image-upload-choose');
     choose.textContent = state ? 'Replace image' : 'Attach image';
@@ -112,9 +125,37 @@
     if (why) renderReason(form, why, !choose.hidden && form.__imageEligible !== true);
     const remove = fields.querySelector('.image-upload-remove');remove.hidden = !state;
     fields.querySelectorAll('button').forEach(button=>{button.disabled=busy || form.__imageEligible===false;});
+    renderSizeChoices(fields, state, busy);
     renderPhotoDetails(form, fields, state, busy);
     const recovery = form.querySelector('.image-upload-recovery');
     if (recovery) { recovery.hidden = !state || form.__imageEligible !== false; recovery.querySelector('button').disabled = busy; }
+  }
+  const kib = file => Math.ceil(file.size / 1024) + ' KiB';
+  // One radio per size choice, rebuilt once per prepared image; hidden when there is only one.
+  function renderSizeChoices(fields, state, busy) {
+    const row = fields.querySelector('.image-size-choices');
+    if (!row) return;
+    const choices = state?.file && Array.isArray(state.choices) ? state.choices : [];
+    row.hidden = choices.length < 2;
+    if (row.__sizeChoices !== choices) {
+      row.__sizeChoices = choices;
+      row.replaceChildren(...choices.map(choice => {
+        const label = document.createElement('label');
+        label.className = 'image-size-choice';
+        const radio = document.createElement('input');
+        radio.type = 'radio';
+        radio.name = 'image_size';
+        radio.value = choice.key;
+        const name = document.createElement('span');
+        name.textContent = choice.label;
+        const size = document.createElement('span');
+        size.className = 'meta';
+        size.textContent = kib(choice.file);
+        label.append(radio, name, size);
+        return label;
+      }));
+    }
+    row.querySelectorAll('input').forEach(radio => { radio.checked = radio.value === state?.choice; radio.disabled = busy; });
   }
   // Why Attach image is unavailable, keyed by the check in refreshEligibility() that said no.
   const reasons = {
@@ -286,5 +327,5 @@
     // pessimistic reset would hide the attachment and show the recovery prompt mid-upload.
     if (!await refreshEligibility(form, true)) throw new Error('Image uploading is unavailable for this identity or connection. Your draft is retained; reconnect or remove the attachment to post text.');
   }
-  window.ForumImageUpload = {bind,select,clear,ready,lock,assertEligible,refreshEligibility,chosenLines,has:form=>Boolean(form.__imageState)};
+  window.ForumImageUpload = {bind,select,choose,clear,ready,lock,assertEligible,refreshEligibility,chosenLines,has:form=>Boolean(form.__imageState)};
 })();

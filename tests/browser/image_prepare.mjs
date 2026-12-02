@@ -102,4 +102,54 @@ try {
  assert.ok(photo.loop<=1);
  assert.deepEqual(photo.control,['Photo-Camera: Evil Photo-Location: 1 2 Cam']);
  console.log('PASS photo details: big/little-endian EXIF in JPEG/PNG, none, truncated, looping, oversized, control characters');
+ // Size choices (PF-20261129-F11): Full keeps the format, Smaller and Smallest are JPEG, each kept only when it saves 10%.
+ const fieldsHtml = (await import('node:fs')).readFileSync('templates/partials/image_compose_fields.php','utf8').replace(/<\?php[\s\S]*?\?>\n?/g,'');
+ const sizes = await page.evaluate(async html=>{
+   const screenshot=async(w,h,transparent=false)=>{
+     const c=document.createElement('canvas');c.width=w;c.height=h;const ctx=c.getContext('2d');
+     if(!transparent){ctx.fillStyle='#f4f4f4';ctx.fillRect(0,0,w,h);}
+     for(let y=20;y<h-40;y+=48){ctx.fillStyle=`hsl(${y%360} 60% 40%)`;ctx.font='28px sans-serif';ctx.fillText('Screenshot line '+y+' with some text to compress',20,y+30);}
+     const pixels=ctx.getImageData(0,0,w,Math.floor(h/3));for(let i=0;i<pixels.data.length;i+=4){if(transparent&&i%16)continue;pixels.data[i]=Math.random()*256;pixels.data[i+1]=Math.random()*256;pixels.data[i+2]=Math.random()*256;pixels.data[i+3]=255;}ctx.putImageData(pixels,0,0);
+     return new File([await new Promise(r=>c.toBlob(r,'image/png'))],'shot.png',{type:'image/png'});
+   };
+   const out={};
+   const png=await ForumImagePrepare.prepareChoices(await screenshot(1170,2532));
+   out.pngKeys=png.choices.map(c=>c.key);out.pngChoice=png.choice;out.pngType=png.file.type;
+   out.pngTypes=png.choices.map(c=>c.file.type);out.pngWidths=png.choices.map(c=>c.width);
+   out.shrinking=png.choices.every((c,i)=>i===0||c.file.size<=0.9*Math.min(...png.choices.slice(0,i).map(p=>p.file.size)));
+   const jc=document.createElement('canvas');jc.width=1600;jc.height=1200;const jctx=jc.getContext('2d');const noise=jctx.createImageData(1600,1200);for(let i=0;i<noise.data.length;i++)noise.data[i]=i%4===3?255:Math.random()*256;jctx.putImageData(noise,0,0);
+   const jpeg=await ForumImagePrepare.prepareChoices(new File([await new Promise(r=>jc.toBlob(r,'image/jpeg',0.95))],'p.jpg',{type:'image/jpeg'}));
+   out.jpegKeys=jpeg.choices.map(c=>c.key);out.jpegChoice=jpeg.choice;
+   const clear=await ForumImagePrepare.prepareChoices(await screenshot(600,900,true));
+   const smaller=clear.choices.find(c=>c.key==='smaller');
+   if(smaller){const b=await createImageBitmap(smaller.file);const c=document.createElement('canvas');c.width=b.width;c.height=b.height;const x=c.getContext('2d');x.drawImage(b,0,0);out.clearPixel=Array.from(x.getImageData(c.width-2,c.height-2,1,1).data);b.close();}
+   out.tiny=(await ForumImagePrepare.prepareChoices(new File([await new Promise(r=>{const c=document.createElement('canvas');c.width=2;c.height=1;c.toBlob(r,'image/png');})],'t.png',{type:'image/png'}))).choices.map(c=>c.key);
+   out.prepareKeepsPng=(await ForumImagePrepare.prepare(png.choices[0].file)).file.type;
+   // The composer row: Smaller preselected, each choice with its size, and picking Full swaps the uploaded file.
+   const form=document.createElement('form');form.innerHTML='<textarea name="body"></textarea>'+html;document.body.append(form);
+   ForumImageUpload.bind(form);form.__imageEligible=true;
+   ForumImageUpload.select(form,await screenshot(1170,2532));
+   const state=await ForumImageUpload.ready(form);
+   const row=form.querySelector('.image-size-choices');
+   out.row={hidden:row.hidden,labels:Array.from(row.querySelectorAll('label'),l=>l.textContent),checked:row.querySelector('input:checked')?.value,status:form.querySelector('.image-upload-status').textContent,type:state.file.type};
+   const full=row.querySelector('input[value="full"]');full.checked=true;full.dispatchEvent(new Event('change',{bubbles:true}));
+   const after=await ForumImageUpload.ready(form);
+   out.afterFull={type:after.file.type,size:after.file.size===after.choices[0].file.size,checked:row.querySelector('input:checked')?.value,preview:form.querySelector('.image-upload-preview img').src===after.url};
+   ForumImageUpload.lock(form,true);ForumImageUpload.choose(form,'smaller');out.lockedChoice=(await ForumImageUpload.ready(form)).choice;out.lockedDisabled=full.disabled;ForumImageUpload.lock(form,false);
+   ForumImageUpload.select(form,new File([await new Promise(r=>{const c=document.createElement('canvas');c.width=2;c.height=1;c.toBlob(r,'image/png');})],'t.png',{type:'image/png'}));
+   await ForumImageUpload.ready(form);out.singleHidden=row.hidden;out.singleStatus=form.querySelector('.image-upload-status').textContent;
+   return out;
+ }, fieldsHtml);
+ assert.deepEqual(sizes.pngKeys,['full','smaller','smallest']);assert.equal(sizes.pngChoice,'smaller');assert.equal(sizes.pngType,'image/jpeg');
+ assert.deepEqual(sizes.pngTypes,['image/png','image/jpeg','image/jpeg']);assert.deepEqual(sizes.pngWidths,[946,946,473]);assert.ok(sizes.shrinking);
+ assert.ok(!sizes.jpegKeys.includes('smaller'));assert.equal(sizes.jpegChoice,'full');
+ assert.ok(sizes.clearPixel,'a transparent PNG offers Smaller');assert.ok(sizes.clearPixel.slice(0,3).every(v=>v>240),'transparent areas turn white in JPEG: '+sizes.clearPixel);
+ assert.deepEqual(sizes.tiny,['full']);assert.equal(sizes.prepareKeepsPng,'image/png');
+ assert.equal(sizes.row.hidden,false);assert.equal(sizes.row.checked,'smaller');assert.equal(sizes.row.type,'image/jpeg');
+ assert.equal(sizes.row.labels.length,3);assert.ok(sizes.row.labels.every((l,i)=>l.startsWith(['Full','Smaller','Smallest'][i])&&/\d+ KiB$/.test(l)),sizes.row.labels.join('|'));
+ assert.ok(!sizes.row.status.includes('KiB'),sizes.row.status);
+ assert.deepEqual(sizes.afterFull,{type:'image/png',size:true,checked:'full',preview:true});
+ assert.equal(sizes.lockedChoice,'full');assert.ok(sizes.lockedDisabled);
+ assert.ok(sizes.singleHidden);assert.match(sizes.singleStatus,/KiB$/);
+ console.log('PASS size choices: Full/Smaller/Smallest with sizes, Smaller preselected, JPEG source skips Smaller, white behind transparency, choosing Full uploads the PNG, locked while posting');
 } finally {await browser.close();}
