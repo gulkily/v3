@@ -26,7 +26,13 @@ if (($pledgePlacement ?? false) && is_array($pledgeCampaign ?? null)) {
     $pledgePresetList = implode(',', array_map('intval', $pledgePresets ?? []));
     $composerLeadFields = '  <label class="pledge-field">Pledge<input type="text" name="pledge_amount" inputmode="decimal" autocomplete="off" size="8" maxlength="20" data-role="pledge-amount"'
         . ($pledgePresetList !== '' ? ' data-pledge-presets="' . $e($pledgePresetList) . '"' : '') . '>'
-        . ($pledgeCampaign['unit'] !== '' ? '<span class="pledge-field__unit">' . $e($pledgeCampaign['unit']) . '</span>' : '') . '</label>' . "\n";
+        . ($pledgeCampaign['unit'] !== '' ? '<span class="pledge-field__unit">' . $e($pledgeCampaign['unit']) . '</span>' : '') . '</label>' . "\n"
+        // A browser without a username picks one here; pledge_field.js claims it before posting.
+        // A named browser never sees it (hidden before paint by data-viewer-named).
+        . '  <label class="pledge-username">Username<input type="text" name="pledge_username" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="80" data-role="pledge-username"></label>' . "\n"
+        // A pledge without script has no key, so it could never count: say so in place of Post pledge
+        // (shown until the head script marks the page data-script; see site.css).
+        . '  <p class="meta pledge-noscript">Pledging needs JavaScript.</p>' . "\n";
     $composerFormAttributes .= ' data-pledge-form data-compose-draft-scope="pledge"';
     $composerShowOptions = false;
 }

@@ -108,6 +108,34 @@ final class SupportPageTest
         });
     }
 
+    public function testPledgeFormsAskForAUsernameAndTheReplyFormDoesNot(): void
+    {
+        [$root, $database, $service] = $this->environment();
+        $thread = $this->thread($service, 'Support ZenMemes', 'goal: 50 squares');
+        $app = fn (): Application => new Application(dirname(__DIR__), $root, $database);
+
+        $this->withProfile($thread, function () use ($app, $thread): void {
+            putenv('FORUM_PLEDGES_ENABLED=1');
+            try {
+                $pages = ['/support/' => $this->render($app(), '/support/'), 'thread' => $this->render($app(), '/threads/' . rawurlencode($thread))];
+            } finally {
+                putenv('FORUM_PLEDGES_ENABLED');
+            }
+            foreach ($pages as $page) {
+                $start = (int) strpos($page, 'data-pledge-form');
+                $pledgeForm = substr($page, $start, (int) strpos($page, '</form>', $start) - $start);
+                supportAssertContains('<label class="pledge-username">Username<input type="text" name="pledge_username" autocomplete="username"', $pledgeForm);
+                supportAssertContains('<p class="meta pledge-noscript">Pledging needs JavaScript.</p>', $pledgeForm);
+            }
+            // The thread's regular reply form has neither.
+            $threadPage = $pages['thread'];
+            $replyStart = (int) strpos($threadPage, '</form>', (int) strpos($threadPage, 'data-pledge-form'));
+            supportAssertNotContains('pledge-username', substr($threadPage, $replyStart));
+            supportAssertNotContains('Pledging needs JavaScript.', substr($threadPage, $replyStart));
+            supportAssertSame(1, substr_count($threadPage, 'name="pledge_username"'));
+        });
+    }
+
     public function testANamedThreadThatDoesNotExistShowsAnEmptyPage(): void
     {
         [$root, $database] = $this->environment();

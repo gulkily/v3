@@ -3114,6 +3114,8 @@
     rememberActiveKey();
     migratePreviousKey();
     window.__forumBrowserIdentity = {
+      // Pledge forms claim a username before posting (pledge_field.js).
+      saveRegisteredName: saveRegisteredName,
       // Installs a key handed over from another page (key_handoff.js) exactly as a backup restore does.
       importPrivateKey: function (text, fingerprint, options) {
         return importAccountPrivateKey(document.createElement("div"), String(text), String(fingerprint || "").toLowerCase(), options || {});
