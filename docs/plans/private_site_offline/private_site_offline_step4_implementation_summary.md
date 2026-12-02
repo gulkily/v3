@@ -33,3 +33,24 @@ Step 3 approved 2026-12-02; commit `9f33e3e`. Planning commits: `f207d5b` (Step 
 **Retrospective stage work: 0.10**
 
 *— Claude Opus 5.5 · 2026-12-02 UTC*
+
+## Stage 2 - Turn on finds or registers the worker; Details says why
+
+**Original estimate: 0.10**
+
+- Changes:
+  - `public/assets/push_preferences.js`: `registration()` looks up the root registration, registers `/service_worker.js` when none exists, and waits up to 60 s (`service worker install`) while one installs. Details adds `Host`, `Worker` (none, installing, waiting, active), `Page controller` and `Private site`.
+  - `public/assets/offline_health.js`: on a private site (`data-approved-members-only="1"`, already on `<html>`), the reader and snapshot checks send the session, so a member no longer sees 401 for the reader.
+  - Reuse: extended the existing `within()` and `detailText()`; no new diagnostics surface.
+- Verification:
+  - `node tests/browser/push_preferences.mjs`: ok. New cases: no worker and no registration script (the reported condition) → Turn on registers the worker and ends On; a worker stuck installing → Details names `service worker install` and `Worker: installing`. Existing Details assertions updated for the new lines.
+  - Against the previous `push_preferences.js` the updated test fails, as expected.
+  - `./v3 test --smoke LocalAppSmokeTest::testOfflineHealthRouteReportsDeviceReadiness`: 499 passed, 0 failed.
+  - `playwright-core` linked from `/opt/node-tools` into `/home/claude/node_modules`, outside the repository.
+- Notes:
+  - Before the first check the Details line reads `Worker: unknown` (a permission stall happens before any lookup).
+- Estimate details: original scope as planned; no revision.
+
+**Retrospective stage work: 0.10**
+
+*— Claude Opus 5.5 · 2026-12-02 UTC*
