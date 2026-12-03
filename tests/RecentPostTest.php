@@ -91,6 +91,11 @@ final class RecentPostTest
         assertStringContains('(unsigned)',$html);
         assertStringContains('Unavailable thread',$html);
         assertStringContains('>Image</a>',$html);
+        // Rows say who did what where; a run of replies in one thread names the thread once.
+        assertSame(1,substr_count($html,'replied in <a class="recent-entry__thread" href="/threads/old-thread">Subject old-thread</a>'));
+        assertSame(4,substr_count($html,' data-continues'));
+        assertStringContains('started a thread',$html);
+        assertStringContains('>Body reply-5</a>',$html);
         assertStringNotContains('Hidden secret',$html);
         assertStringNotContains('Removed secret',$html);
         assertStringNotContains('data-role="thread-compose"',$html);
@@ -109,6 +114,22 @@ final class RecentPostTest
         assertSame(12,substr_count($render('/recent/?with=no-such-post'),'class="thread-row recent-entry"'));
         $pdo->exec('DELETE FROM posts');assertStringContains('No posts yet', $render('/recent/'));
         unset($pdo,$app);@unlink($file);
+    }
+
+    public function testUntitledThreadTextStartsWhereItsTitleStops(): void
+    {
+        $body=str_repeat('word ',30).'and the rest of the opening post';
+        $row=['post_id'=>'t1','thread_id'=>'t1','subject'=>'','body'=>$body,'body_format'=>null,
+            'context_id'=>'t1','context_subject'=>'','context_body'=>$body,'context_body_format'=>null];
+        $item=\ForumRewrite\Http\RecentPageController::present([$row])[0];
+        assertTrue(str_ends_with($item['context_title'],'...'));
+        assertTrue(str_starts_with($item['excerpt'],'…'));
+        assertStringContains('the rest of the opening post',$item['excerpt']);
+        assertStringNotContains(rtrim(substr($item['context_title'],0,-3)),$item['excerpt']);
+        $short=\ForumRewrite\Http\RecentPageController::present([['body'=>'short','context_body'=>'short']+$row])[0];
+        assertSame('',$short['excerpt']);
+        $titled=\ForumRewrite\Http\RecentPageController::present([['subject'=>'A title','context_subject'=>'A title']+$row])[0];
+        assertStringContains('word word',$titled['excerpt']);
     }
 
     public function testHighTrafficModeFallsThroughToRecent(): void

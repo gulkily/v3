@@ -373,10 +373,11 @@ final class TemplateRenderer
             // Visit history (visit_history.js): loaded before page scripts, so it sees their address changes.
             'visitHistoryScriptPath' => $this->featureFlags->isEnabled(FeatureFlagRegistry::VISIT_HISTORY_ENABLED) ? $this->assetPath('/assets/visit_history.js') : null,
             'fastNavigationScriptPath' => $this->featureFlags->isEnabled(FeatureFlagRegistry::FAST_NAVIGATION_ENABLED) ? $this->assetPath('/assets/fast_navigation.js') : null,
-            'owaResumeEnabled' => $this->featureFlags->isEnabled(FeatureFlagRegistry::OWA_RESUME_ENABLED) && !$this->featureFlags->isEnabled(FeatureFlagRegistry::APPROVED_MEMBERS_ONLY),
+            'owaResumeEnabled' => $this->featureFlags->isEnabled(FeatureFlagRegistry::OWA_RESUME_ENABLED),
             'navCachedCopyEnabled' => $navCachedCopy = $this->featureFlags->isEnabled(FeatureFlagRegistry::NAV_CACHED_COPY_ENABLED),
             // Installed app opens instantly (owa_instant_launch) reuses the navbar copy script.
-            'owaInstantLaunchEnabled' => $owaInstantLaunch = $this->featureFlags->isEnabled(FeatureFlagRegistry::OWA_INSTANT_LAUNCH_ENABLED) && !$this->featureFlags->isEnabled(FeatureFlagRegistry::APPROVED_MEMBERS_ONLY),
+            // Private sites too: sign-out deletes the kept copies (pwa_registration.js).
+            'owaInstantLaunchEnabled' => $owaInstantLaunch = $this->featureFlags->isEnabled(FeatureFlagRegistry::OWA_INSTANT_LAUNCH_ENABLED),
             'navCachedCopyScriptPath' => ($navCachedCopy || $owaInstantLaunch) ? $this->assetPath('/assets/nav_cached_copy.js') : null,
             'deployPromptEnabled' => $deployPrompt = $this->featureFlags->isEnabled(FeatureFlagRegistry::DEPLOY_HEADER_PROMPT_ENABLED),
             'deployPromptScriptPath' => $deployPrompt ? $this->assetPath('/assets/deploy_prompt.js') : null,

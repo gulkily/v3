@@ -1509,8 +1509,74 @@ section.music-page > a.music-listen .meta {
 .thread-row--thumb > .thread-row__excerpt,
 .thread-row--thumb > .thread-row__pledge,
 .thread-row--thumb > .thread-row__meta,
-.thread-row--thumb > .event-block {
+.thread-row--thumb > .event-block,
+.thread-row--thumb > .recent-entry__text {
   grid-column: 2;
+}
+
+/* Recent and Unread rows (recent_readable_rows): a "who replied in where" line,
+   then what was said. A reply's own text leads, up to three lines; a new
+   thread keeps its title with two lines of body. Rows get more room than board
+   rows, and a run of replies in one thread hangs under its first row. Themes
+   that set their own row padding or hide excerpts keep doing so. */
+.thread-rows > .recent-entry {
+  padding-top: 0.8rem;
+  padding-bottom: 0.8rem;
+}
+
+.recent-entry > .recent-entry__context {
+  margin-top: 0;
+}
+
+.recent-entry > .thread-row__title {
+  grid-column: 1;
+  margin-top: 0.15rem;
+}
+
+.thread-row--thumb.recent-entry > .thread-row__title {
+  grid-column: 2;
+}
+
+.recent-entry__text {
+  grid-column: 1;
+  margin: 0.2rem 0 0;
+  line-height: 1.4;
+}
+
+.recent-entry__text,
+.recent-entry > .thread-row__excerpt {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
+  white-space: normal;
+}
+
+.recent-entry > .thread-row__excerpt {
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+:root .thread-rows .recent-entry__text a {
+  color: var(--ink);
+  text-decoration: none;
+}
+
+:root .thread-rows .recent-entry__text a:hover {
+  text-decoration: underline;
+}
+
+:root .thread-rows .recent-entry__thread {
+  color: var(--ink);
+}
+
+:root .thread-rows > .thread-row.recent-entry[data-continues] {
+  border-top: none;
+  margin-left: 0.9rem;
+  padding-top: 0;
+  padding-left: 0.75rem;
+  box-shadow: inset 2px 0 0 var(--line);
 }
 
 .thread-row--thumb > .thread-row__count {
