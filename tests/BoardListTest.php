@@ -181,6 +181,35 @@ final class BoardListTest
         }
     }
 
+    public function testSmallSiteNavFollowsTheDeviceWithoutThemePicker(): void
+    {
+        [$repositoryRoot, $databasePath] = $this->createTempEnvironment(0);
+        try {
+            putenv('FORUM_SITE_ID=jetlag');
+            $board = $this->render(new Application(dirname(__DIR__), $repositoryRoot, $databasePath), '/threads/');
+            preg_match('#<nav class="nav">(.*?)</nav>#s', $board, $nav);
+            foreach (['/recent/', '/agent/start/', '/about/', '/tools/'] as $href) {
+                assertStringNotContains('href="' . $href . '"', $nav[1], 'Not in the JetLAG nav: ' . $href);
+            }
+            assertStringContains('href="/users/"', $nav[1]);
+            assertStringContains('<footer class="site-footer">', $board);
+            assertStringContains('href="/about/">About JetLAG HQ</a>', $board);
+            assertStringNotContains('data-role="theme-menu"', $board);
+            assertStringContains('data-default-theme="auto" data-auto-light-theme="jetlag" data-auto-dark-theme="jetlagnight"', $board);
+            $about = $this->render(new Application(dirname(__DIR__), $repositoryRoot, $databasePath), '/about/');
+            assertStringContains('About JetLAG HQ', $about, 'The About page still works.');
+
+            putenv('FORUM_SITE_ID=chouse');
+            $chouse = $this->render(new Application(dirname(__DIR__), $repositoryRoot, $databasePath), '/threads/');
+            assertStringContains('data-role="theme-menu"', $chouse, 'Other sites keep the theme picker.');
+            assertStringContains('href="/recent/"', $chouse);
+            assertStringNotContains('<footer class="site-footer">', $chouse);
+            assertStringContains('data-default-theme="chouse"', $chouse);
+        } finally {
+            putenv('FORUM_SITE_ID');
+        }
+    }
+
     public function testGalleryHomeSiteShowsGalleryAtTheBareHomePage(): void
     {
         [$repositoryRoot, $databasePath] = $this->createTempEnvironment(0);

@@ -108,8 +108,13 @@ final class SiteProfileRegistry
                 'name' => 'jetlag',
                 'displayName' => 'JetLAG HQ',
                 'appName' => 'JetLAG HQ',
-                'defaultTheme' => 'jetlag',
-                'permittedThemes' => ['auto', 'light', 'dark', 'console', 'lcd', 'chicago', 'vapor', 'forge', 'sticker', 'bubblegum', 'arena', 'thermal', 'whitehot', 'word97', 'midnight', 'zalgo', 'vaporgeist', 'jetlag', 'jetlagnight'],
+                // Follows the device (JetLAG by day, JetLAG Night in dark mode); no theme picker.
+                'defaultTheme' => 'auto',
+                'permittedThemes' => ['auto', 'jetlag', 'jetlagnight'],
+                'themeMenu' => false,
+                // Recent and Agents leave the nav; About moves to a link at the bottom of every page.
+                'navHidden' => ['recent', 'agent'],
+                'navFooter' => ['about'],
                 // Auto/System follows the device into the festival's day and night looks.
                 'autoThemes' => ['light' => 'jetlag', 'dark' => 'jetlagnight'],
                 'browserNamespace' => 'jetlag',
@@ -126,7 +131,7 @@ final class SiteProfileRegistry
                 'composerPosition' => 'bottom',
                 // The festival is in Fort Ann, NY: calendar days are Eastern days.
                 'calendarTimeZone' => 'America/New_York',
-                'presentationSlots' => ['navigation' => 'forum', 'boardCard' => 'thread', 'compose' => 'thread', 'about' => 'short', 'editorial' => 'jetlag', 'brandedStylesheet' => 'jetlag', 'favicon' => 'jetlag'],
+                'presentationSlots' => ['navigation' => 'forum', 'boardCard' => 'thread', 'compose' => 'thread', 'about' => 'short', 'editorial' => 'jetlag', 'brandedStylesheet' => 'jetlag', 'toolsNav' => 'hidden', 'favicon' => 'jetlag'],
             ],
         ];
 
@@ -233,6 +238,24 @@ final class SiteProfileRegistry
     public static function composerPosition(): string
     {
         return (self::active()['composerPosition'] ?? 'top') === 'bottom' ? 'bottom' : 'top';
+    }
+
+    /** Whether the header shows the theme picker (default yes). Preferences still lists the permitted themes. */
+    public static function themeMenu(): bool
+    {
+        return (self::active()['themeMenu'] ?? true) !== false;
+    }
+
+    /** @return list<string> Nav sections the active site leaves out of the nav (their pages still work). */
+    public static function navHidden(): array
+    {
+        return array_values(array_merge(self::active()['navHidden'] ?? [], self::navFooter()));
+    }
+
+    /** @return list<string> Nav sections the active site shows as a link at the bottom of every page instead. */
+    public static function navFooter(): array
+    {
+        return array_values(self::active()['navFooter'] ?? []);
     }
 
     /** What the active site's home page (/) shows: 'board' (default) or 'gallery'. */
@@ -379,6 +402,15 @@ final class SiteProfileRegistry
             foreach (['boardControls', 'listingQuery'] as $flag) {
                 if (array_key_exists($flag, $profile) && !is_bool($profile[$flag])) {
                     throw new \RuntimeException("Site profile {$siteId} {$flag} must be true or false.");
+                }
+            }
+            if (array_key_exists('themeMenu', $profile) && !is_bool($profile['themeMenu'])) {
+                throw new \RuntimeException("Site profile {$siteId} themeMenu must be true or false.");
+            }
+            foreach (['navHidden', 'navFooter'] as $navField) {
+                if (array_key_exists($navField, $profile) && (!is_array($profile[$navField]) || !array_is_list($profile[$navField])
+                    || array_diff($profile[$navField], ['recent', 'agent', 'about', 'calendar', 'gallery', 'music', 'profiles', 'search']) !== [])) {
+                    throw new \RuntimeException("Site profile {$siteId} {$navField} must list nav sections: recent, agent, about, calendar, gallery, music, profiles or search.");
                 }
             }
             if (array_key_exists('composerPosition', $profile) && !in_array($profile['composerPosition'], ['top', 'bottom'], true)) {

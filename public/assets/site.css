@@ -165,6 +165,15 @@ pre {
   display: none;
 }
 
+/* Links a site moves out of the nav (navFooter), at the bottom of every page. */
+.site-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+  margin: 1.5rem 0 1rem;
+}
+
 .app-version-banner {
   position: sticky;
   top: 0;

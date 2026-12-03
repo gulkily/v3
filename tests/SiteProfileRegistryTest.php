@@ -249,6 +249,29 @@ final class SiteProfileRegistryTest
         }
     }
 
+    public function testNavAndThemeMenuSettingsDefaultToFullAndAreValidated(): void
+    {
+        putenv('FORUM_SITE_ID=chouse');
+        try {
+            assertSame([true, [], []], [SiteProfileRegistry::themeMenu(), SiteProfileRegistry::navHidden(), SiteProfileRegistry::navFooter()]);
+            putenv('FORUM_SITE_ID=jetlag');
+            assertSame([false, ['recent', 'agent', 'about'], ['about']], [SiteProfileRegistry::themeMenu(), SiteProfileRegistry::navHidden(), SiteProfileRegistry::navFooter()]);
+        } finally {
+            putenv('FORUM_SITE_ID');
+        }
+
+        $cases = [
+            ['themeMenu', 'no', 'Site profile chouse themeMenu must be true or false.'],
+            ['navHidden', ['board'], 'Site profile chouse navHidden must list nav sections: recent, agent, about, calendar, gallery, music, profiles or search.'],
+            ['navFooter', 'about', 'Site profile chouse navFooter must list nav sections: recent, agent, about, calendar, gallery, music, profiles or search.'],
+        ];
+        foreach ($cases as [$key, $value, $message]) {
+            $profiles = SiteProfileRegistry::all();
+            $profiles['chouse'][$key] = $value;
+            assertThrowsRuntime(static fn (): mixed => SiteProfileRegistry::validate($profiles), $message);
+        }
+    }
+
     public function testEmptyAppNameIsRejected(): void
     {
         $profiles = SiteProfileRegistry::all();

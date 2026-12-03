@@ -10,7 +10,7 @@ Extended estimates: disabled
 
 **Cycle estimate: 0.25 (intake)**
 
-Status: planned; next permitted action: implementation.
+Status: implemented and verified locally; push/PR blocked (no write access in this session); next permitted action: maintainer review.
 
 ## Original request
 
@@ -54,14 +54,36 @@ Concepts touched: site profile (three settings; update `docs/concepts/site_profi
 
 Starting revisions and branch: `feat/jetlag-board-trim` `8cfc14813` (on `origin/main` `c36ca3690`); branch `feat/jetlag-nav-trim`.
 
-Planning commit: pending.
+Planning commit: `b2060b96c`.
 
 ## Dated execution history
 
-- 2026-12-03: record written.
+- 2026-12-03: record written; planning commit `b2060b96c`.
+- 2026-12-03: `SiteProfileRegistry` gains `themeMenu`, `navHidden`, `navFooter` (validated; `navHidden()` includes footer sections). jetlag: `defaultTheme` `auto`, permitted themes Auto / JetLAG / JetLAG Night, `themeMenu` false, `navHidden` recent + agent, `navFooter` about, `toolsNav` hidden.
+- 2026-12-03: `TemplateRenderer::navItems()` filters `navHidden`; `defaultThemeName()` keeps Auto for a branded profile whose default is `auto` (only jetlag); layout gets `themeMenuEnabled` and `footerLinks`. `layout.php` and `app_header.php` skip the theme menu when off; `layout.php` renders `<footer class="site-footer">` with the About link (label uses the app name); `site.css` styles it.
+- 2026-12-03, correction: tests that assumed every branded profile shows its theme in the header picker, and every agent-enabled profile shows Agents in the nav, now read `themeMenu` / `navHidden` (`ProfileRegressionContract`, `PresentationProfileMatrixTest`).
+
+## Verification
+
+- New `BoardListTest::testSmallSiteNavFollowsTheDeviceWithoutThemePicker` (jetlag nav without Recent/Agents/About/Tools, footer About link, no theme menu, Auto default with JetLAG / JetLAG Night; /about/ still works; chouse unchanged) and `SiteProfileRegistryTest::testNavAndThemeMenuSettingsDefaultToFullAndAreValidated`.
+- `./v3 test --smoke BoardListTest SiteProfileRegistryTest AppNavigationPlacementTest PresentationProfileMatrixTest ThemeRegistryTest NavIconSetsTest`: 528 run, 528 passed. Full suite not run.
+- Browser (Chrome via playwright-core, local `php -S` with `FORUM_SITE_ID=jetlag`): light scheme renders JetLAG, dark renders JetLAG Night, at 390 and 1280 px, on / and /about/; no page errors. A browser with Word 97 saved falls back to JetLAG. /tools/preferences/ offers Auto, JetLAG, JetLAG Night. chouse (port 8412) keeps its full nav, picker and chouse default.
+- `git diff --check` clean.
+- Not verified: the signed-in member nav (Messages, Unread, Invite show for approved members via the existing pre-paint script, unchanged); the app navigation slot's account menu with `themeMenu` off (no profile uses both yet; same gate as the forum header).
+
+## Outcome
+
+Delivered: JetLAG HQ follows the device's light/dark setting with no theme picker; nav shows Board, Users, Account and the member items; About is a footer link on every page; Tools, Recent, Agents and About pages work by URL. Tools is hidden for everyone, operator included (no operator-only nav item exists; would be new work).
+
+## Final review
+
+Diff limited to the allowed paths plus the two test-support files above; no duplicate components (filter in the existing nav builder, existing `toolsNav` slot). Concept entry updated.
+
+Commit/merge/publication status: completion commit pending at writing; branch `feat/jetlag-nav-trim` stacked on `feat/jetlag-board-trim`; neither pushed.
 
 ## Study history
 
 - 2026-12-03 UTC, intake: **0.25**. Claude, single exposed rater (intake after reading the nav and theme code).
+- 2026-12-03 UTC, closeout: **0.25**.
 
 Attribution: Claude · 2026-12-03 UTC · Model: claude-opus-5-5
