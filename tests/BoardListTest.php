@@ -139,6 +139,77 @@ final class BoardListTest
         }
     }
 
+    public function testSmallSiteBoardShowsEveryThreadWithoutControlsOrQueryFooter(): void
+    {
+        [$repositoryRoot, $databasePath] = $this->createTempEnvironment(1);
+        file_put_contents($repositoryRoot . '/records/thread-labels/thread-label-20260601000000-likeroot.txt',
+            "Record-ID: thread-label-20260601000000-likeroot\nCreated-At: 2026-06-01T00:00:00Z\nThread-ID: root-001\nOperation: add\nLabels: like\nAuthor-Identity-ID: openpgp:0168ff20eb09c3ea6193bd3c92a73aa7d20a0954\n\n");
+        $this->runCommand($repositoryRoot, 'git add .');
+        $this->runCommand($repositoryRoot, 'git commit -m "Like a thread"');
+        try {
+            putenv('FORUM_SITE_ID=jetlag');
+            foreach (['/', '/threads/'] as $path) {
+                $board = $this->render(new Application(dirname(__DIR__), $repositoryRoot, $databasePath), $path);
+                assertStringContains('href="/threads/board-list-001"', $board, $path . ': an unliked thread shows; the default is All.');
+                assertStringContains('href="/threads/root-001"', $board);
+                assertTrue(strpos($board, 'href="/threads/board-list-001"') < strpos($board, 'href="/threads/root-001"'), $path . ': newest first.');
+                assertTrue(strpos($board, 'data-compose-root') > strrpos($board, 'href="/threads/root-001"'), $path . ': Start a thread comes after the threads.');
+                assertStringContains('data-pending-thread-position="top"', $board);
+                foreach (['<div class="nav board-controls-nav">', 'data-nav-key="liked"', 'href="/tags/"', '<footer class="listing-query-footer">', 'data-view-query data-query-key'] as $absent) {
+                    assertStringNotContains($absent, $board, $path . ': no ' . $absent . '.');
+                }
+            }
+            $reader = $this->render(new Application(dirname(__DIR__), $repositoryRoot, $databasePath), '/offline/reader/');
+            assertStringContains('data-board-controls="0" data-composer-position="bottom"', $reader, 'The offline board follows the same settings.');
+            $liked = $this->render(new Application(dirname(__DIR__), $repositoryRoot, $databasePath), '/threads/?view=liked');
+            assertStringNotContains('href="/threads/board-list-001"', $liked, 'The Liked URL still works.');
+
+            putenv('FORUM_SITE_ID=chouse');
+            $chouse = $this->render(new Application(dirname(__DIR__), $repositoryRoot, $databasePath), '/threads/');
+            assertStringContains('<div class="nav board-controls-nav">', $chouse, 'Other card boards keep their controls.');
+            assertStringContains('<footer class="listing-query-footer">', $chouse);
+            assertStringNotContains('href="/threads/board-list-001"', $chouse, 'Other sites still default to Liked.');
+            assertTrue(strpos($chouse, 'data-compose-root') < strpos($chouse, 'href="/threads/root-001"'), 'Other sites keep the composer above the threads.');
+            assertStringContains('data-pending-thread-position="after"', $chouse);
+            assertStringContains('data-board-controls="1" data-composer-position="top"', $this->render(new Application(dirname(__DIR__), $repositoryRoot, $databasePath), '/offline/reader/'));
+            putenv('FORUM_SITE_ID=zenmemes');
+            $zenmemes = $this->render(new Application(dirname(__DIR__), $repositoryRoot, $databasePath), '/threads/');
+            assertStringContains('class="board-toolbar"', $zenmemes, 'The list board keeps its toolbar.');
+            assertStringContains('<footer class="listing-query-footer">', $zenmemes);
+        } finally {
+            putenv('FORUM_SITE_ID');
+        }
+    }
+
+    public function testSmallSiteNavFollowsTheDeviceWithoutThemePicker(): void
+    {
+        [$repositoryRoot, $databasePath] = $this->createTempEnvironment(0);
+        try {
+            putenv('FORUM_SITE_ID=jetlag');
+            $board = $this->render(new Application(dirname(__DIR__), $repositoryRoot, $databasePath), '/threads/');
+            preg_match('#<nav class="nav">(.*?)</nav>#s', $board, $nav);
+            foreach (['/recent/', '/agent/start/', '/about/', '/tools/'] as $href) {
+                assertStringNotContains('href="' . $href . '"', $nav[1], 'Not in the JetLAG nav: ' . $href);
+            }
+            assertStringContains('href="/users/"', $nav[1]);
+            assertStringContains('<footer class="site-footer">', $board);
+            assertStringContains('href="/about/">About JetLAG HQ</a>', $board);
+            assertStringNotContains('data-role="theme-menu"', $board);
+            assertStringContains('data-default-theme="auto" data-auto-light-theme="jetlag" data-auto-dark-theme="jetlagnight"', $board);
+            $about = $this->render(new Application(dirname(__DIR__), $repositoryRoot, $databasePath), '/about/');
+            assertStringContains('About JetLAG HQ', $about, 'The About page still works.');
+
+            putenv('FORUM_SITE_ID=chouse');
+            $chouse = $this->render(new Application(dirname(__DIR__), $repositoryRoot, $databasePath), '/threads/');
+            assertStringContains('data-role="theme-menu"', $chouse, 'Other sites keep the theme picker.');
+            assertStringContains('href="/recent/"', $chouse);
+            assertStringNotContains('<footer class="site-footer">', $chouse);
+            assertStringContains('data-default-theme="chouse"', $chouse);
+        } finally {
+            putenv('FORUM_SITE_ID');
+        }
+    }
+
     public function testGalleryHomeSiteShowsGalleryAtTheBareHomePage(): void
     {
         [$repositoryRoot, $databasePath] = $this->createTempEnvironment(0);

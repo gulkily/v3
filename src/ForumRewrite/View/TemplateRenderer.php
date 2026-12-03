@@ -287,6 +287,12 @@ final class TemplateRenderer
             'scriptPaths' => $assetScriptPaths,
             'routeSource' => $routeSource,
             'showThreadDensityToggle' => $showThreadDensityToggle,
+            'themeMenuEnabled' => SiteProfileRegistry::themeMenu(),
+            // Destinations a site shows at the bottom of every page instead of in the nav.
+            'footerLinks' => array_values(array_filter(
+                [['href' => '/about/', 'label' => 'About ' . ($profile['appName'] ?? $profile['displayName']), 'section' => 'about']],
+                static fn (array $link): bool => in_array($link['section'], SiteProfileRegistry::navFooter(), true),
+            )),
             'showReadingMargins' => $showReadingMargins,
             'draggableWindowsEnabled' => $draggableWindowsEnabled,
             'openBesideEnabled' => $this->featureFlags->isEnabled(FeatureFlagRegistry::OPEN_BESIDE_ENABLED),
@@ -417,7 +423,8 @@ final class TemplateRenderer
     private function defaultThemeName(array $profile, array $permittedThemeNames): string
     {
         $brandedStylesheet = PresentationSlotRegistry::resolve($profile, 'brandedStylesheet');
-        $defaultTheme = $brandedStylesheet === 'site' ? $profile['defaultTheme'] : $brandedStylesheet;
+        // A branded site whose default is Auto follows the device into its own light and dark themes.
+        $defaultTheme = $brandedStylesheet === 'site' || $profile['defaultTheme'] === 'auto' ? $profile['defaultTheme'] : $brandedStylesheet;
 
         return in_array($defaultTheme, $permittedThemeNames, true) ? $defaultTheme : $profile['defaultTheme'];
     }
@@ -641,6 +648,15 @@ final class TemplateRenderer
                 if ($after !== false) break;
             }
             array_splice($items, $after === false ? 1 : $after + 1, 0, [['href' => '/agent/start/', 'label' => 'Agents', 'section' => 'agent']]);
+        }
+
+        // Sections a site leaves out of the nav (or moves to the footer); their pages still work.
+        $navHidden = SiteProfileRegistry::navHidden();
+        if (!$isQdbNavigation && $navHidden !== []) {
+            $items = array_values(array_filter(
+                $items,
+                static fn (array $item): bool => !in_array($item['section'], $navHidden, true),
+            ));
         }
 
         // Tools stays reachable by direct URL even when hidden from the nav,

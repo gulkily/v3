@@ -465,7 +465,9 @@
 <?php if ($showThreadDensityToggle): ?>
 <?= $indent($partial('partials/thread_density_toggle.php'), 4) ?>
 <?php endif; ?>
+<?php if ($themeMenuEnabled ?? true): ?>
 <?= $indent($partial('partials/theme_menu.php'), 4) ?>
+<?php endif; ?>
       </div>
     </header>
 <?php endif; ?>
@@ -475,6 +477,13 @@
     <main class="main">
 <?= $indent($content, 3) ?>
     </main>
+<?php if (($footerLinks ?? []) !== []): ?>
+    <footer class="site-footer">
+<?php foreach ($footerLinks as $footerLink): ?>
+      <a class="nav-link<?= $footerLink['section'] === $activeSection ? ' is-active' : '' ?>" href="<?= $e($footerLink['href']) ?>"<?= $footerLink['section'] === $activeSection ? ' aria-current="page"' : '' ?>><?= $e($footerLink['label']) ?></a>
+<?php endforeach; ?>
+    </footer>
+<?php endif; ?>
     <footer class="site-status-bar" aria-hidden="true">
       <span class="site-status-bar__panel">Page 1</span>
       <span class="site-status-bar__panel">Sec 1</span>

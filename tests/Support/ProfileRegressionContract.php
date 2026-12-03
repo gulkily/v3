@@ -47,7 +47,8 @@ final class ProfileRegressionContract
             'composePath' => $isQdbExperience ? '/add' : '/compose/thread',
             'composeMarker' => $compose === 'qdb' ? 'class="stack qdb-add-page"' : '<h1>New post</h1>',
             'aboutHackable' => $about === 'chouse',
-            'brandedTheme' => $stylesheet === 'site' ? null : $stylesheet,
+            // The branded theme is offered in the header's theme picker, which a site can leave out.
+            'brandedTheme' => $stylesheet === 'site' || ($profile['themeMenu'] ?? true) === false ? null : $stylesheet,
         ];
     }
 

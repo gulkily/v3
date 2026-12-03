@@ -5145,6 +5145,29 @@ boardRoot.querySelector = function(selector) {
 const boardShell = helper.createPendingThreadShell({ pendingId: 'pending-thread:board' });
 const boardInserted = helper.insertPendingThreadShell(boardRoot, boardShell);
 
+// A composer after the list: the pending thread goes above the first thread, not below the composer.
+const listSection = makeNode('section');
+const topPinnedThread = makeNode('article');
+topPinnedThread.id = 'top-pinned-thread';
+topPinnedThread.querySelector = function(selector) {
+  return selector === '.pinned-thread-marker' ? {} : null;
+};
+const topFirstThread = makeNode('article');
+topFirstThread.id = 'top-first-thread';
+const topSecondThread = makeNode('article');
+topSecondThread.id = 'top-second-thread';
+const bottomComposeRoot = makeNode('article');
+bottomComposeRoot.id = 'bottom-compose-card';
+bottomComposeRoot.setAttribute('data-pending-thread-position', 'top');
+listSection.appendChild(topPinnedThread);
+listSection.appendChild(topFirstThread);
+listSection.appendChild(topSecondThread);
+listSection.appendChild(bottomComposeRoot);
+listSection.querySelectorAll = function() {
+  return [topPinnedThread, topFirstThread, topSecondThread];
+};
+const topInserted = helper.insertPendingThreadShell(bottomComposeRoot, helper.createPendingThreadShell({ pendingId: 'pending-thread:top' }));
+
 process.stdout.write(JSON.stringify({
   inserted,
   boardInserted,
@@ -5157,7 +5180,9 @@ process.stdout.write(JSON.stringify({
   bodyChildCount: shell.querySelector('.body').children.length,
   status: shell.querySelector('[data-role="pending-thread-status"]').textContent,
   order: root.children.map((child) => child.id),
-  boardOrder: boardRoot.children.map((child) => child.id)
+  boardOrder: boardRoot.children.map((child) => child.id),
+  topInserted,
+  topOrder: listSection.children.map((child) => child.id)
 }));
 NODE;
 
@@ -5174,6 +5199,8 @@ NODE;
         assertSame('Creating thread...', $result['status']);
         assertSame(['intro', 'pending-thread:test', 'compose-card'], $result['order']);
         assertSame(true, $result['boardInserted']);
+        assertSame(true, $result['topInserted']);
+        assertSame(['top-pinned-thread', 'pending-thread:top', 'top-first-thread', 'top-second-thread', 'bottom-compose-card'], $result['topOrder']);
         assertSame(['board-compose-card', 'pending-thread:board', 'first-thread'], $result['boardOrder']);
     }
 

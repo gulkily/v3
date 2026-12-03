@@ -108,8 +108,13 @@ final class SiteProfileRegistry
                 'name' => 'jetlag',
                 'displayName' => 'JetLAG HQ',
                 'appName' => 'JetLAG HQ',
-                'defaultTheme' => 'jetlag',
-                'permittedThemes' => ['auto', 'light', 'dark', 'console', 'lcd', 'chicago', 'vapor', 'forge', 'sticker', 'bubblegum', 'arena', 'thermal', 'whitehot', 'word97', 'midnight', 'zalgo', 'vaporgeist', 'jetlag', 'jetlagnight'],
+                // Follows the device (JetLAG by day, JetLAG Night in dark mode); no theme picker.
+                'defaultTheme' => 'auto',
+                'permittedThemes' => ['auto', 'jetlag', 'jetlagnight'],
+                'themeMenu' => false,
+                // Recent and Agents leave the nav; About moves to a link at the bottom of every page.
+                'navHidden' => ['recent', 'agent'],
+                'navFooter' => ['about'],
                 // Auto/System follows the device into the festival's day and night looks.
                 'autoThemes' => ['light' => 'jetlag', 'dark' => 'jetlagnight'],
                 'browserNamespace' => 'jetlag',
@@ -118,9 +123,15 @@ final class SiteProfileRegistry
                 'composerPrompt' => 'Start a thread...',
                 // No /start/ page or Getting started links on this site.
                 'gettingStarted' => false,
+                // A small new site: the board opens on every thread, newest first, with no
+                // view, sort or Tags links, no View query footer, and the composer after the list.
+                'boardDefaultView' => 'all',
+                'boardControls' => false,
+                'listingQuery' => false,
+                'composerPosition' => 'bottom',
                 // The festival is in Fort Ann, NY: calendar days are Eastern days.
                 'calendarTimeZone' => 'America/New_York',
-                'presentationSlots' => ['navigation' => 'forum', 'boardCard' => 'thread', 'compose' => 'thread', 'about' => 'short', 'editorial' => 'jetlag', 'brandedStylesheet' => 'jetlag', 'favicon' => 'jetlag'],
+                'presentationSlots' => ['navigation' => 'forum', 'boardCard' => 'thread', 'compose' => 'thread', 'about' => 'short', 'editorial' => 'jetlag', 'brandedStylesheet' => 'jetlag', 'toolsNav' => 'hidden', 'favicon' => 'jetlag'],
             ],
         ];
 
@@ -203,6 +214,48 @@ final class SiteProfileRegistry
     public static function gettingStarted(): bool
     {
         return (self::active()['gettingStarted'] ?? true) !== false;
+    }
+
+    /** The board view a URL without ?view= shows: 'liked' (default; All when nothing is liked yet) or 'all'. */
+    public static function boardDefaultView(): string
+    {
+        return (self::active()['boardDefaultView'] ?? 'liked') === 'all' ? 'all' : 'liked';
+    }
+
+    /** Whether the board shows its view, sort and Tags links (default yes). The URLs work either way. */
+    public static function boardControls(): bool
+    {
+        return (self::active()['boardControls'] ?? true) !== false;
+    }
+
+    /** Whether the board shows its View query footer (default yes). */
+    public static function listingQuery(): bool
+    {
+        return (self::active()['listingQuery'] ?? true) !== false;
+    }
+
+    /** Where the board's Start a thread composer sits: 'top' (default, above the threads) or 'bottom' (after them). */
+    public static function composerPosition(): string
+    {
+        return (self::active()['composerPosition'] ?? 'top') === 'bottom' ? 'bottom' : 'top';
+    }
+
+    /** Whether the header shows the theme picker (default yes). Preferences still lists the permitted themes. */
+    public static function themeMenu(): bool
+    {
+        return (self::active()['themeMenu'] ?? true) !== false;
+    }
+
+    /** @return list<string> Nav sections the active site leaves out of the nav (their pages still work). */
+    public static function navHidden(): array
+    {
+        return array_values(array_merge(self::active()['navHidden'] ?? [], self::navFooter()));
+    }
+
+    /** @return list<string> Nav sections the active site shows as a link at the bottom of every page instead. */
+    public static function navFooter(): array
+    {
+        return array_values(self::active()['navFooter'] ?? []);
     }
 
     /** What the active site's home page (/) shows: 'board' (default) or 'gallery'. */
@@ -342,6 +395,26 @@ final class SiteProfileRegistry
             }
             if (array_key_exists('gettingStarted', $profile) && !is_bool($profile['gettingStarted'])) {
                 throw new \RuntimeException("Site profile {$siteId} gettingStarted must be true or false.");
+            }
+            if (array_key_exists('boardDefaultView', $profile) && !in_array($profile['boardDefaultView'], ['liked', 'all'], true)) {
+                throw new \RuntimeException("Site profile {$siteId} boardDefaultView must be liked or all.");
+            }
+            foreach (['boardControls', 'listingQuery'] as $flag) {
+                if (array_key_exists($flag, $profile) && !is_bool($profile[$flag])) {
+                    throw new \RuntimeException("Site profile {$siteId} {$flag} must be true or false.");
+                }
+            }
+            if (array_key_exists('themeMenu', $profile) && !is_bool($profile['themeMenu'])) {
+                throw new \RuntimeException("Site profile {$siteId} themeMenu must be true or false.");
+            }
+            foreach (['navHidden', 'navFooter'] as $navField) {
+                if (array_key_exists($navField, $profile) && (!is_array($profile[$navField]) || !array_is_list($profile[$navField])
+                    || array_diff($profile[$navField], ['recent', 'agent', 'about', 'calendar', 'gallery', 'music', 'profiles', 'search']) !== [])) {
+                    throw new \RuntimeException("Site profile {$siteId} {$navField} must list nav sections: recent, agent, about, calendar, gallery, music, profiles or search.");
+                }
+            }
+            if (array_key_exists('composerPosition', $profile) && !in_array($profile['composerPosition'], ['top', 'bottom'], true)) {
+                throw new \RuntimeException("Site profile {$siteId} composerPosition must be top or bottom.");
             }
 
             if (isset($profile['guestbookThread']) && (!is_string($profile['guestbookThread']) || preg_match('/^[A-Za-z0-9._-]+$/', $profile['guestbookThread']) !== 1)) {

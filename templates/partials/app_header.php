@@ -65,7 +65,9 @@ $canPost = array_filter($navItems, static fn (array $item): bool => $item['secti
 <?php if ($showThreadDensityToggle): ?>
 <?= $indent($partial('partials/thread_density_toggle.php'), 5) ?>
 <?php endif; ?>
+<?php if ($themeMenuEnabled ?? true): ?>
 <?= $indent($partial('partials/theme_menu.php'), 5) ?>
+<?php endif; ?>
         </div>
       </div>
     </details>

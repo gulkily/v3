@@ -43,9 +43,10 @@ final class BoardPageController
 
     public function board(string $view, string $sort, string $activeSection = 'board', int $page = 1, ?QdbBoardPolicy $qdbPolicy = null, mixed $listPage = null, bool $zenHome = false, string $tag = ''): string
     {
-        // No view in the URL: Liked, or All when nothing besides pinned threads is liked yet.
+        // No view in the URL: the site's default view. For Liked (the usual default), All when
+        // nothing besides pinned threads is liked yet.
         $defaultView = $view === '' && $qdbPolicy === null;
-        $view = $defaultView ? 'liked' : BoardViewOptions::normalizeView($view);
+        $view = $defaultView ? \ForumRewrite\SiteProfileRegistry::boardDefaultView() : BoardViewOptions::normalizeView($view);
         $sort = BoardViewOptions::normalizeSort($sort);
         $fellBackToAll = false;
         $boardCardSlot = PresentationSlotRegistry::resolve(\ForumRewrite\SiteProfileRegistry::active(), 'boardCard');
@@ -60,7 +61,7 @@ final class BoardPageController
         } else {
             $source = ThreadRepository::fetchThreads($this->routeServices->pdo());
             $threads = $this->selectBoardThreads($source, $view, $sort, $qdbPolicy);
-            if ($defaultView && !$this->hasUnpinned($threads)) {
+            if ($defaultView && $view === 'liked' && !$this->hasUnpinned($threads)) {
                 $view = 'all';
                 $fellBackToAll = true;
                 $threads = $this->selectBoardThreads($source, $view, $sort, null);
@@ -103,7 +104,9 @@ final class BoardPageController
         return $this->routeServices->renderPageTemplate(
             'board.php',
             [
-                'listingQuery' => $qdbPolicy === null ? \ForumRewrite\Tools\BoardListingQuery::context($view, $sort) : null,
+                'listingQuery' => $qdbPolicy === null && \ForumRewrite\SiteProfileRegistry::listingQuery() ? \ForumRewrite\Tools\BoardListingQuery::context($view, $sort) : null,
+                'boardControls' => \ForumRewrite\SiteProfileRegistry::boardControls(),
+                'composerPosition' => \ForumRewrite\SiteProfileRegistry::composerPosition(),
                 'threads' => $threads,
                 'view' => $view,
                 'sort' => $sort,
@@ -178,7 +181,9 @@ final class BoardPageController
         return $this->routeServices->renderPageTemplate(
             'board_list.php',
             [
-                'listingQuery' => \ForumRewrite\Tools\BoardListingQuery::context($view, $sort, $tag),
+                'listingQuery' => \ForumRewrite\SiteProfileRegistry::listingQuery() ? \ForumRewrite\Tools\BoardListingQuery::context($view, $sort, $tag) : null,
+                'boardControls' => \ForumRewrite\SiteProfileRegistry::boardControls(),
+                'composerPosition' => \ForumRewrite\SiteProfileRegistry::composerPosition(),
                 'tag' => $tag,
                 'tagOptions' => $tagOptions,
                 'clearTagHref' => BoardViewOptions::threadsHref($view, $sort),
@@ -251,7 +256,10 @@ final class BoardPageController
         if ($id === null || PresentationSlotRegistry::resolve(\ForumRewrite\SiteProfileRegistry::active(), 'boardCard') !== 'list') return null;
         $sort = BoardViewOptions::normalizeSort($sort);
         $source = ThreadRepository::fetchThreads($this->routeServices->pdo());
-        if ($view === '') {
+        if ($view === '' && \ForumRewrite\SiteProfileRegistry::boardDefaultView() === 'all') {
+            $view = 'all';
+            $threads = $this->selectBoardThreads($source, $view, $sort, null);
+        } elseif ($view === '') {
             $threads = $this->selectBoardThreads($source, 'liked', $sort, null);
             $view = $this->hasUnpinned($threads) ? 'liked' : 'all';
             if ($view === 'all') $threads = $this->selectBoardThreads($source, $view, $sort, null);
@@ -279,11 +287,11 @@ final class BoardPageController
         return false;
     }
 
-    /** @return array<string,string> View and sort for links, leaving out the defaults (liked, newest). */
+    /** @return array<string,string> View and sort for links, leaving out the defaults (the site's default view, newest). */
     private static function listState(string $view, string $sort, string $tag): array
     {
         $state = [];
-        if ($view !== 'liked' || $tag !== '') $state['view'] = $view;
+        if ($view !== \ForumRewrite\SiteProfileRegistry::boardDefaultView() || $tag !== '') $state['view'] = $view;
         if ($sort !== 'newest') $state['sort'] = $sort;
         if ($tag !== '') $state['tag'] = $tag;
         return $state;
