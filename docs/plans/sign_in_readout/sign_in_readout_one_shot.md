@@ -5,7 +5,7 @@ Extended estimates: enabled
 
 **Cycle estimate: 0.30**
 
-Status: planned; next permitted action: implement.
+Status: implemented, PR open; acceptance pending on the maintainer's phone. Next permitted action: review and merge.
 
 Feedback: `PF-20261104-F22` (optional sign-in debug display).
 Evidence: [problem definition](./sign_in_state_problem_definition.md).
@@ -61,14 +61,50 @@ Session, browser key, identity hint, approval, saved page copy: used unchanged. 
 
 Baseline `f291472d` (`origin/main`); branch `feat/sign-in-readout`.
 
-Planning commit: pending.
+Planning commit: `2c382335`.
 
 ## Dated execution history
 
-- 2026-12-03: plan written.
+- 2026-12-03: plan written and committed (`2c382335`) before any source edit.
+- 2026-12-03: built `SignInReadoutController`, `templates/pages/sign_in_readout.php`, `public/assets/sign_in_readout.js`, the two routes and the Account link. `resolveViewerProfileFromIdentityHint()` now calls a new `profileForIdentityHint()`, so the readout and pages share one hint lookup.
+- 2026-12-03, discovery: in the browser check, a script that every page already loads tried to sign the stored key in again. A readout fetched after that would hide a dropped session. Addition inside scope: the page now carries the server's answer for its own request, taken before any script runs. The script compares "when the page opened" with "now" and reports a session that the page itself restored. It also flags a page that is a saved copy.
+- 2026-12-03, correction: the "you are on http" note no longer shows on localhost.
+- 2026-12-03: the draft Step 1, debug log and ledger of `v3/sign_in_state` are not in this branch. Step 1 is unapproved; the maintainer has it as a chat attachment.
 
 ## Study history
 
-- 2026-12-03 intake: **0.30**, after source inspection (the problem definition was the inspection), single exposed Claude rater.
+- 2026-12-03 intake: **0.30**, after source inspection, single exposed Claude rater.
+- 2026-12-03 closeout: retrospective **0.30**.
+
+## Outcome
+
+Delivered: Sign-in check at `/account/sign-in/`, linked from Account → Advanced. It lists the browser's side and the site's side, names disagreements, and gives a report to copy. `GET /api/sign_in_readout` gives the site's side as `Key: value` text.
+
+Limitations:
+
+- Not yet opened on the maintainer's iPhone or on zenmemes.com. The dropped-session report is unverified there.
+- Saved page copies are counted, not inspected. The page cannot tell whether another page was shown from a stale copy.
+- The comparison rules in the script have no automated test; they were checked by hand in two states.
+- The readout shows state when opened. It keeps no history.
+
+Next action: merge, deploy, open Account → Advanced → Sign-in check on the phone the next time something looks wrong, and paste the report.
+
+## Verification
+
+- `./v3 test SignInReadoutTest`: 10 passed. Passed.
+- `./v3 test --smoke UsageNamesTest AuthNavigationTest KeyBootstrapTest`: 508 passed. Passed. The full suite was not run.
+- Browser check, local server, 375 px wide: signed out with no key shows ALL AGREE; a stored key marked registered and approved with no session shows 2 PROBLEMS with the expected findings and report. Passed.
+- Members-only site, signed out: page and answer open (test). Passed.
+- Recovery when the site does not answer: read in code, not exercised. Pending.
+- Maintainer's iPhone in production: pending.
+- Themes: the page reuses the Offline Reading layout; only the default theme was looked at. Other themes unverified.
+
+## Final review
+
+Diff checked: one new controller, template, script, test and concept entry; edits to `Application.php` (routes, hint lookup split), `TemplateRenderer.php` (stylesheet map), `ApiRouteCatalog.php`, `account_key.php` (one link), `authentication_modes.md`, the feedback item and the plans index. No CSS added. No change to sessions, keys, hints or approval.
+
+## Commit/merge/publication status
+
+Planning commit `2c382335`. Completion commit: pending at the time of writing. Not merged. Not deployed.
 
 *— Claude · 2026-12-03 UTC · Model: claude-fable-5-2*
