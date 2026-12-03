@@ -8,7 +8,7 @@ Extended estimates: enabled. No alternatives or work units, so no unit estimates
 
 **Cycle estimate: 0.04**
 
-Status: implemented and committed (PR pending); next permitted action: maintainer review.
+Status: implemented and committed (PR #536); next permitted action: maintainer review.
 
 Original request (ilyag, 2026-12-01, https://zenmemes.com/threads/thread-20261201183456-b60c3470): "in ochre theme, the board's buttons look misaligned?" (screenshot), then "that was an old copy of the page, but it's still an issue currently" (second screenshot).
 
@@ -64,7 +64,7 @@ Outcome: delivered. The board toolbar's Tags and Newest menus sit level with All
 
 Final review: diff touches one line of `site.css`, the new browser test, the feedback item, this record, its debug log, its ledger file and the plans index. No template, script, dependency or data change.
 
-Commit/merge/publication status: completion commit pending on `fix/ochre-board-sort-align`; PR not yet opened; not merged.
+Commit/merge/publication status: completion commit `82c98ae` on branch `fix/ochre-board-sort-align`; PR #536 opened 2026-12-03; not merged.
 
 Study history, closeout:
 - 2026-12-03 UTC, closeout: retrospective scope assessment **0.05**; slightly over, since reproducing the reported case needed the Verdana stand-in. Claude, single exposed rater. Maintainer judgment pending; measured time unknown.
