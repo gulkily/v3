@@ -3,7 +3,7 @@ Title: Recent: replies look like copies of one post
 Kind: bug
 Workflow: blocked
 Created: 2026-11-29
-Evidence: locally-verified
+Evidence: deployed
 Estimate: 0.15
 Impact: 0.15
 
@@ -17,3 +17,4 @@ Notes:
 Intake: docs/feedback/triage/2026-11-29_proposals.txt (scheduled daily triage, 2026-11-29). Claude's reply: every Recent row leads with the thread title, so replies in one thread look alike; untitled threads also show their opening twice when the first line exceeds the 100-character title cut. Related: PF-20261104-F69 (scannable Recent summaries).
 Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only; impact awaits the maintainer): effort 0.15, impact 0.15. Recent readability.
 2026-12-02: Built on feat/recent-readable-rows (cycle recent_readable_rows, mockup approved by the maintainer). A reply row now leads with the reply's own text under "<author> replied in <thread> · <date>", a run of replies in one thread names the thread once, and an untitled thread's text line starts where its title stops. Next: maintainer merge, deploy and a look at Recent on phone.
+2026-12-03: status. PR #530 (5112ea9) is in live 3564eaf (https://zenmemes.com/api/version). Next: the maintainer's look at Recent on his phone. Triage: docs/feedback/triage/2026-12-03_proposals.txt.

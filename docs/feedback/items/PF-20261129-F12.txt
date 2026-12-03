@@ -3,7 +3,7 @@ Title: Agents page rework
 Kind: feature
 Workflow: blocked
 Created: 2026-11-29
-Evidence: locally-verified
+Evidence: deployed
 Estimate: 0.4
 Impact: 0.35
 
@@ -18,3 +18,4 @@ Notes:
 Intake: docs/feedback/triage/2026-11-29_proposals.txt (scheduled daily triage, 2026-11-29). Many parts; likely a staged cycle. On (i), Claude noted claude.ai/new?q= and chatgpt.com/?q= take a prompt in the URL.
 Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only; impact awaits the maintainer): effort 0.4, impact 0.35. Agent onboarding page.
 2026-12-02: staged cycle connect_agent (docs/plans/connect_agent/) covers (c) one prompt with the others under an expand, (d) a short readable prompt, (e) join, keep the key and post an intro naming the human, and "Run your own site" behind the expand; adds a one-click invite for members on members-only sites. Locally verified; blocked on merge of PR #519 and this cycle's PR, then deploy. Still open: (a) looks, (b) why use it, (f) Run your own site visuals, (g) copy buttons, (h) screenshot, (i) prefilled chat link.
+2026-12-03: status. PRs #519 and #520 (connect_agent) are in live 3564eaf. Items (a), (b), (f), (g), (h) and (i) stay open. Triage: docs/feedback/triage/2026-12-03_proposals.txt.
