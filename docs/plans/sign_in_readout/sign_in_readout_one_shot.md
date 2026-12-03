@@ -105,6 +105,6 @@ Diff checked: one new controller, template, script, test and concept entry; edit
 
 ## Commit/merge/publication status
 
-Planning commit `2c382335`. Completion commit: pending at the time of writing. Not merged. Not deployed.
+Planning commit `2c382335`. Completion commit `427c6d9d`. PR [#537](https://github.com/gulkily/v3/pull/537) open. Not merged. Not deployed.
 
 *— Claude · 2026-12-03 UTC · Model: claude-fable-5-2*
