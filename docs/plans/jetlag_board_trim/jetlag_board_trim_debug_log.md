@@ -17,3 +17,20 @@ Attribution: Claude · 2026-12-03 UTC · Model: claude-opus-5-5
 
 **Uncertain assessments**
 - Whether a one-shot would have been acceptable: the user asked for Step 1 explicitly, so staged was used.
+
+## 2026-12-03 UTC — Step 2
+
+Attribution: Claude · 2026-12-03 UTC · Model: claude-opus-5-5
+
+**Necessary/useful instructions**
+- Approval commit gate (RAILSPIKE.md): branch, folder move, index entry and ledger link repair before drafting Step 2; done in `c3166e161`.
+- Step 2 "Shared component inventory": surfaced the offline reader's own control row and the pending-thread placement, both easy to miss.
+
+**Redundant/unnecessary instructions**
+- No supported findings.
+
+**Inapplicable instructions**
+- Documentation-only scope fields; "Known user or environment" beyond the installed-app note.
+
+**Uncertain assessments**
+- Whether the list-board support (not used by jetlag) is within "each setting reusable"; kept as an extension, flagged for Step 3 sizing.
