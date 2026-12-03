@@ -2326,8 +2326,8 @@ PHP;
         // The Tools bar follows the launcher's groups, with a divider between each.
         $toolsBar = substr($featureFlags, (int) strpos($featureFlags, '<div class="nav tools-nav"'));
         $toolsBar = substr($toolsBar, 0, (int) strpos($toolsBar, '</div>'));
-        assertSame(4, substr_count($toolsBar, 'tools-nav-divider'));
-        $order = ['href="/tools/outbox/"', 'href="/activity/"', 'href="/users/pending"', 'href="/docs/"', 'href="/tools/feature-flags/"', 'href="/tools/operations/"'];
+        assertSame(count(\ForumRewrite\Tools\ToolsPageSupport::groups()) - 1, substr_count($toolsBar, 'tools-nav-divider'));
+        $order = ['href="/tools/outbox/"', 'href="/account/sign-in/"', 'href="/offline/"', 'href="/activity/"', 'href="/users/pending"', 'href="/docs/"', 'href="/tools/feature-flags/"', 'href="/tools/operations/"'];
         for ($i = 1; $i < count($order); $i++) {
             assertOrdered($toolsBar, $order[$i - 1], $order[$i]);
         }

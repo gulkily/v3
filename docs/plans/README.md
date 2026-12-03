@@ -846,4 +846,5 @@ and repair its navigation and affected references. See the
 - [Ochre board buttons line up](ochre_board_sort_align/ochre_board_sort_align_one_shot.md) — one-shot: the board toolbar's Tags and Newest menus sit on the same top edge as All and Liked in Ochre and every other theme (PF-20261202-B01).
 - [Sign-in check](sign_in_readout/sign_in_readout_one_shot.md) — one-shot: one page shows every place that answers "who is this browser, and is it approved?", marks the ones that disagree and gives a block to copy (PF-20261104-F22).
 - [www redirect flag](www_redirect/www_redirect_one_shot.md) — one-shot: a feature flag that sends `www.` visitors to the bare domain, so one board is not two sign-ins.
+- [Tools diagnostics](tools_diagnostics/tools_diagnostics_one_shot.md) — one-shot: a Diagnostics group on Tools with Sign-in check and Offline Reading.
 - [Hashtag self-tags](hashtag_self_tags/hashtag_self_tags_step1_solution_assessment.md) — staged: which hashtags in a post tag its thread and which are only references.
