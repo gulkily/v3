@@ -124,7 +124,8 @@ if (isset($pledgeCampaign['used_lines'][(string) $post['post_id']])) {
 <?php // The pledge form follows the pitch, so a reader has read it before pledging. ?>
 <?= $partial('partials/pledge_totals.php', ['pledgePart' => 'form']) ?>
 <?php if ($metaVisible && !$isQdbQuoteRoot): ?>
-  <p class="meta" data-post-byline><?= $contentMeta($post, 'created_at', '') ?><?php if ($rootTakesState): ?> <span class="post-resolution-state" data-role="post-state-label"<?= $postStateLabel === '' ? ' hidden' : '' ?>><?= $e($postStateLabel) ?></span><?php endif; ?><?php if ($thread['thread_labels'] !== []): ?> · Labels: <?= $renderLabels($thread['thread_labels']) ?><?php endif; ?><?php if ($isAgentPost): ?> · <span class="agent-label">Agent-authored reply</span><?php endif; ?><?php $trueReplyCount = (int) ($trueReplyCount ?? 0); if ($trueReplyCount > 0): ?> · <?= $trueReplyCount ?> <?= $trueReplyCount === 1 ? 'reply' : 'replies' ?><?php endif; ?></p>
+<?php $bylineLabels = \ForumRewrite\Support\ThreadLabels::withoutReactions($thread['thread_labels']); ?>
+  <p class="meta" data-post-byline><?= $rowMeta($post, 'created_at') ?><?php if ($rootTakesState): ?> <span class="post-resolution-state" data-role="post-state-label"<?= $postStateLabel === '' ? ' hidden' : '' ?>><?= $e($postStateLabel) ?></span><?php endif; ?><?php if ($bylineLabels !== []): ?> · Labels: <?= $renderLabels($bylineLabels) ?><?php endif; ?><?php if ($isAgentPost): ?> · <span class="agent-label">Agent-authored reply</span><?php endif; ?></p>
 <?php endif; ?>
 <?php if ($rootTakesState && (!$metaVisible || $isQdbQuoteRoot)): ?>
   <p class="meta post-resolution-root"><span class="post-resolution-state" data-role="post-state-label"<?= $postStateLabel === '' ? ' hidden' : '' ?>><?= $e($postStateLabel) ?></span></p>
@@ -184,32 +185,17 @@ if (!is_array($postAnalysisLabels)) {
         'title_author' => is_array($signalActors) ? ($signalActors['title_author'] ?? null) : null,
     ],
     'signalsScope' => 'thread',
+    'signalsFoldLikes' => true,
 ]), 1) ?>
 <?php endif; ?>
   <div class="button-row button-row-natural post-card-actions thread-root-actions">
-<?php if (!$isQdbQuoteRoot): ?>
-    <a href="/compose/reply?thread_id=<?= $e($post['thread_id']) ?>&amp;parent_id=<?= $e($post['post_id']) ?>" data-inline-reply-link>Reply</a>
-<?php endif; ?>
 <?php if (!$isQdbQuoteRoot && !$isRetracted): ?>
-    <button
-      type="button"
-      class="thread-reaction-button"
-      data-action="apply-thread-tag"
-      data-tag="like"
-      data-applied-label="Liked"
-      aria-pressed="<?= $viewerHasLiked ? 'true' : 'false' ?>"
-<?= $viewerHasLiked ? ' disabled="disabled"' : '' ?>
-    ><?= $viewerHasLiked ? 'Liked' : 'Like' ?></button>
-    <button
-      type="button"
-      class="thread-reaction-button"
-      data-action="apply-post-tag"
-      data-post-id="<?= $e($post['post_id']) ?>"
-      data-tag="flag"
-      data-applied-label="Flagged"
-      aria-pressed="<?= $viewerHasFlaggedPost ? 'true' : 'false' ?>"
-<?= $viewerHasFlaggedPost ? ' disabled="disabled"' : '' ?>
-    ><?= $viewerHasFlaggedPost ? 'Flagged' : 'Flag' ?></button>
+<?= $indent($partial('partials/like_button.php', [
+    'likeAction' => 'apply-thread-tag',
+    'likePostId' => '',
+    'likeApplied' => $viewerHasLiked,
+    'likeActors' => is_array($signalActors ?? null) ? ($signalActors['thread_likes'] ?? []) : [],
+]), 2) ?>
 <?php endif; ?>
 <?php if ($unlockedPostTags !== []): ?>
 <?= $indent($partial('partials/post_unlocked_tags.php', ['post' => $post, 'unlockedPostTags' => $unlockedPostTags, 'postResolution' => $postResolution]), 2) ?>
@@ -223,7 +209,12 @@ if (!is_array($postAnalysisLabels)) {
     >Agent</button>
 <?php endif; ?>
 <?php if (!$isQdbQuoteRoot): ?>
-<?= $partial('partials/retract_post_control.php') ?>
+<?= $partial('partials/retract_post_control.php', ['moreMenuItems' => $partial('partials/post_menu_items.php', [
+    'menuReplyHref' => '/compose/reply?thread_id=' . $post['thread_id'] . '&parent_id=' . $post['post_id'],
+    'menuReplyInline' => true,
+    'menuFlagApplied' => $viewerHasFlaggedPost,
+    'menuCanFlag' => !$isRetracted,
+])]) ?>
 <?php endif; ?>
 <?php if (!$isQdbQuoteRoot): ?>
     <p class="meta thread-reaction-feedback" data-role="post-reaction-feedback" hidden></p>

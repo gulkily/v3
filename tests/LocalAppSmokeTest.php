@@ -2156,7 +2156,7 @@ PHP;
         // Same-author collapsing is off by default, so the root card keeps its own metadata.
         assertStringContains('class="card post-card thread-root-card"', $thread);
         assertStringContains('data-thread-id="root-001" data-post-id="root-001"', $thread);
-        assertSame(1, substr_count($thread, 'by guest on <time datetime="2026-04-10T12:05:00Z">Apr 10, 2026 at 12:05 UTC</time>'));
+        assertSame(1, substr_count($thread, 'guest · <time datetime="2026-04-10T12:05:00Z" title="Apr 10, 2026 at 12:05 UTC">Apr 10</time>'));
         assertOrdered($thread, '<h1>Hello world</h1>', 'First line preview.');
         assertOrdered($thread, 'First line preview.', 'id="post-reply-001"');
         assertStringContains('inline-reply-composer', $thread);
@@ -2197,7 +2197,7 @@ PHP;
         assertStringNotContains('disabled="disabled"', $thread);
         // With collapsing off, root-001 shows its own byline, linked to /user/guest.
         assertStringContains('/user/guest', $thread);
-        assertStringContains('by guest on <time datetime="2026-04-10T12:05:00Z">Apr 10, 2026 at 12:05 UTC</time>', $thread);
+        assertStringContains('guest · <time datetime="2026-04-10T12:05:00Z" title="Apr 10, 2026 at 12:05 UTC">Apr 10</time>', $thread);
         assertStringNotContains('Last activity <time datetime=', $thread);
         assertStringContains('id="post-root-001"', $thread);
         assertStringContains('id="post-reply-001"', $thread);
@@ -2210,7 +2210,7 @@ PHP;
         assertStringContains('Public key', $post);
         assertStringContains('/source/current/records/public-keys/openpgp-0168FF20EB09C3EA6193BD3C92A73AA7D20A0954.asc', $post);
         assertStringNotContains('BEGIN PGP PUBLIC KEY BLOCK', $post);
-        assertStringContains('by <a href="/user/guest">guest</a> on <time datetime="2026-04-10T12:00:00Z">Apr 10, 2026 at 12:00 UTC</time>', $post);
+        assertStringContains('<a href="/user/guest">guest</a> · <time datetime="2026-04-10T12:00:00Z" title="Apr 10, 2026 at 12:00 UTC">Apr 10</time>', $post);
         assertStringContains('/compose/reply?thread_id=root-001&amp;parent_id=root-001', $post);
         assertStringContains('<th scope="row">Source</th>', $post);
         assertStringContains('href="/source/current/records/posts/root-001.txt"', $post);
@@ -2768,13 +2768,14 @@ PHP;
             preg_match('/<article id="post-cont-merge-r2"[^>]*>.*?<p class="meta"[^>]*>(.*?)<\/p>/s', $thread, $metaMatch) === 1,
             'Expected to find the run tail (r2) meta line.'
         );
-        assertStringContains('2 replies', $metaMatch[1]);
+        // The replies are right below, so the byline carries no reply count.
+        assertStringNotContains('replies', $metaMatch[1]);
 
         file_put_contents($flagPath, "Schema: site-feature-flags-v1\n\nFORUM_COLLAPSE_SAME_AUTHOR_POSTS_ENABLED: false\n");
         $separate = $this->render(new Application(dirname(__DIR__), $repositoryRoot, $databasePath), '/threads/cont-merge-root');
         assertStringNotContains(' continuation', $separate);
         assertStringNotContains('meta-deferred', $separate);
-        assertStringContains('4 replies', $separate);
+        assertStringNotContains('4 replies', $separate);
         foreach (['root', 'r1', 'r2', 'r3', 'r4'] as $suffix) {
             assertSame(1, preg_match('/<article id="post-cont-merge-' . $suffix . '"[^>]*>(.*?)<\/article>/s', $separate, $card));
             assertStringContains('<p class="meta"', $card[1]);
@@ -2784,7 +2785,8 @@ PHP;
         unlink($flagPath);
         $restored = $this->render(new Application(dirname(__DIR__), $repositoryRoot, $databasePath), '/threads/cont-merge-root');
         assertStringNotContains(' continuation', $restored);
-        assertStringContains('4 replies', $restored);
+        assertStringNotContains('4 replies', $restored);
+        assertSame(1, preg_match('/<article id="post-cont-merge-root"[^>]*>.*?data-post-byline/s', $restored));
 
         exec('rm -rf ' . escapeshellarg($repositoryRoot));
         @unlink($databasePath);

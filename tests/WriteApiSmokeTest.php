@@ -1459,7 +1459,7 @@ CODE;
         assertTrue(preg_match('#^records/posts/\d{4}/\d{2}/\d{2}/' . preg_quote($replyId, '#') . '\.txt$#', $replyRecordPath) === 1);
         assertStringContains('Created-At: ', (string) file_get_contents($repositoryRoot . '/' . $replyRecordPath));
         assertStringContains('Reply body', $postPage);
-        assertStringContains('by guest on <time datetime="', $postPage);
+        assertStringContains('data-post-byline>guest · <time datetime="', $postPage);
         assertFalse(is_file($artifactRoot . '/threads/' . $threadId . '.html'));
         assertFalse(is_file($artifactRoot . '/posts/' . $replyId . '.html'));
         assertTrue(is_file($artifactRoot . '/posts/' . $threadId . '.html'));
@@ -4066,7 +4066,7 @@ NODE;
         assertStringContains('status=ok', $threadResponse);
         assertStringContains('forum-user', $threadPage);
         assertStringContains('/user/forum-user', $threadPage);
-        assertStringContains('by <a href="/user/forum-user">forum-user</a> on <time datetime="', $threadPage);
+        assertStringContains('data-post-byline><a href="/user/forum-user">forum-user</a> · <time datetime="', $threadPage);
         assertStringNotContains('<span class="chip chip--pending">Pending</span>', $threadPage);
         assertFalse(str_contains($threadPage, 'by guest'));
     }
@@ -7684,7 +7684,7 @@ NODE;
         assertTrue(strlen($this->extractValue($response, 'commit_sha')) === 40);
         assertSame($recordsBefore + 1, $recordsAfter);
         assertStringNotContains('Score: 1', $threadPage);
-        assertStringContains('>Liked</button>', $threadPage);
+        assertStringContains('<span class="visually-hidden" data-reaction-label>Liked</span>', $threadPage);
         assertStringContains('aria-pressed="true"', $threadPage);
         assertStringNotContains('Set up or choose an identity', $threadPage);
     }
@@ -7786,7 +7786,7 @@ NODE;
         assertSame($recordsBefore + 1, $recordsAfter);
         assertStringContains('data-post-id="reply-001"', $threadPage);
         assertStringContains('data-tag="like"', $threadPage);
-        assertStringContains('>Liked</button>', $threadPage);
+        assertStringContains('<span class="visually-hidden" data-reaction-label>Liked</span>', $threadPage);
         assertStringContains('aria-pressed="true"', $threadPage);
     }
 
@@ -7924,7 +7924,7 @@ NODE;
         assertStringContains('score_total=0', $response);
         assertStringContains('wrote_record=yes', $response);
         assertSame($recordsBefore + 1, $recordsAfter);
-        assertStringContains('>Liked</button>', $threadPage);
+        assertStringContains('<span class="visually-hidden" data-reaction-label>Liked</span>', $threadPage);
         assertStringNotContains('start affecting score once you are approved.', $threadPage);
     }
 

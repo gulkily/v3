@@ -1,6 +1,8 @@
 <?php
 // Inside a card's "More" the buttons sit in its action row, not in a second "…" menu.
 $retractInline = (bool) ($retractInline ?? false);
+// Every viewer's items (Reply, Flag) at the top of the "…" menu; Format and Retract follow for the author.
+$moreMenuItems = $retractInline ? '' : (string) ($moreMenuItems ?? '');
 $retractViewerIdentityId = is_array($viewerProfile ?? null) ? (string) ($viewerProfile['identity_id'] ?? '') : '';
 $retractAuthorIdentityId = (string) ($post['author_identity_id'] ?? '');
 $retractTags = json_decode((string) ($post['board_tags_json'] ?? '[]'), true);
@@ -10,12 +12,19 @@ $canRetractPost = ($post['retracted_at'] ?? null) === null
     && (($retractAuthorIdentityId !== '' && $retractViewerIdentityId === $retractAuthorIdentityId) || ($viewerCanRetractOthers ?? false))
     && !$retractIsAuthority;
 ?>
-<?php if ($canRetractPost): ?>
+<?php if ($canRetractPost || $moreMenuItems !== ''): ?>
     <div class="post-retraction-control" data-role="retraction-control">
 <?php if (!$retractInline): ?>
       <details class="post-more-actions">
         <summary aria-label="More actions">…</summary>
         <div class="post-more-actions-panel">
+<?php endif; ?>
+<?php if ($moreMenuItems !== ''): ?>
+<?= $moreMenuItems ?>
+<?php endif; ?>
+<?php if ($canRetractPost): ?>
+<?php if ($moreMenuItems !== ''): ?>
+          <span class="post-menu-divider" role="separator"></span>
 <?php endif; ?>
 <?php $formatCurrent = ($post['body_format'] ?? null) === 'markdown' ? 'markdown' : 'plain'; ?>
           <div class="post-format-choice" role="group" aria-labelledby="post-format-<?= $e($post['post_id']) ?>">
@@ -44,10 +53,12 @@ $canRetractPost = ($post['retracted_at'] ?? null) === null
             data-confirm="<?= $e(\ForumRewrite\Support\RetractedPostNotice::CONFIRM) ?>"
             data-done="<?= $e(\ForumRewrite\Support\RetractedPostNotice::DONE) ?>"
           ><svg class="post-menu-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/></svg>Retract post</button>
+<?php endif; ?>
 <?php if (!$retractInline): ?>
         </div>
       </details>
 <?php endif; ?>
+<?php if ($canRetractPost): ?>
       <button type="button" class="thread-reaction-button" data-role="retraction-retry" data-action="retract-post"
         data-post-id="<?= $e($post['post_id']) ?>" data-confirm="<?= $e(\ForumRewrite\Support\RetractedPostNotice::CONFIRM) ?>"
         data-done="<?= $e(\ForumRewrite\Support\RetractedPostNotice::DONE) ?>" hidden>Retry retraction</button>
@@ -56,5 +67,6 @@ $canRetractPost = ($post['retracted_at'] ?? null) === null
         <summary>Details</summary>
         <p class="meta"></p>
       </details>
+<?php endif; ?>
     </div>
 <?php endif; ?>

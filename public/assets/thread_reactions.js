@@ -558,17 +558,24 @@
     pendingReactionOperations.delete(key);
   }
 
+  // A Like with a heart and count (partials/like_button.php) keeps its word in a hidden
+  // label span; every other reaction button is its own label.
+  function reactionLabelNode(button) {
+    const label = typeof button.querySelector === "function" ? button.querySelector("[data-reaction-label]") : null;
+    return label || button;
+  }
+
   function captureButtonState(button) {
     return {
       disabled: button.disabled,
-      textContent: button.textContent,
+      textContent: reactionLabelNode(button).textContent,
       ariaPressed: button.getAttribute("aria-pressed"),
     };
   }
 
   function restoreButtonState(button, state) {
     button.disabled = state.disabled;
-    button.textContent = state.textContent;
+    reactionLabelNode(button).textContent = state.textContent;
     if (state.ariaPressed === null || state.ariaPressed === undefined) {
       if (typeof button.removeAttribute === "function") {
         button.removeAttribute("aria-pressed");
@@ -580,12 +587,12 @@
 
   function setPendingReactionButton(button, appliedLabel) {
     button.disabled = true;
-    button.textContent = appliedLabel;
+    reactionLabelNode(button).textContent = appliedLabel;
     button.setAttribute("aria-pressed", "true");
   }
 
   function setConfirmedReactionButton(button, appliedLabel) {
-    button.textContent = appliedLabel;
+    reactionLabelNode(button).textContent = appliedLabel;
     button.setAttribute("aria-pressed", "true");
   }
 
@@ -621,8 +628,27 @@
       more.hidden = false;
     }
     segment.setAttribute("data-signal-count", String(count + 1));
+    showReactionCount(signalsNode, tag, count + 1, name);
+    // A folded segment's names live on the card's Like button instead.
+    if (segment.hasAttribute("data-signal-folded")) {
+      return;
+    }
     segment.hidden = false;
     signalsNode.hidden = false;
+  }
+
+  // The card's Like shows the same count the signals line keeps, and the names in its tooltip.
+  function showReactionCount(signalsNode, tag, count, name) {
+    const card = typeof signalsNode.closest === "function" ? signalsNode.closest(".post-card") : null;
+    const button = card ? card.querySelector(`button.reaction-like[data-tag="${tag}"]`) : null;
+    const countNode = button ? button.querySelector("[data-reaction-count]") : null;
+    if (!countNode) {
+      return;
+    }
+    countNode.textContent = String(count);
+    countNode.hidden = false;
+    const title = button.getAttribute("title") || "";
+    button.setAttribute("title", title ? `${title}, ${name}` : `Liked by ${name}`);
   }
 
   function notifyReactionApplied() {
