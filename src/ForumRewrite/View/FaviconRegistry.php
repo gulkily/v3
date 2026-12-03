@@ -10,7 +10,7 @@ final class FaviconRegistry
 {
     /** @var array<string, string> */
     private const PATHS = [
-        // The unbranded mark; /favicon.ico is ZenMemes' Z, kept at that path for existing installs.
+        // The unbranded mark; /favicon.ico is ZenMemes' ensō, kept at that path for existing installs.
         'default' => '/assets/favicon-plain.ico',
         'zenmemes' => '/favicon.ico',
         'chouse' => '/assets/favicon-chouse.ico',

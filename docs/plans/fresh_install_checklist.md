@@ -33,7 +33,7 @@ Estimates are whole-cycle projections and are never summed. Mode leans are plans
 - [ ] **3. `seed_first_post`** (one-shot) — the seeded first post says more than "hello world", for example a prayer most people can relate to; text chosen with the maintainer. PF-20261130-F08.
   - Status: not started.
 - MVP line: items 1–3.
-- [ ] **4. `site_packs`** (staged; estimate 1.60 at plain_default_site Step 1, Option B) — per-site folders, so a default checkout carries only `plain` and ZenMemes material (including `/favicon.ico`'s Z) lives in its own pack.
+- [ ] **4. `site_packs`** (staged; estimate 1.60 at plain_default_site Step 1, Option B) — per-site folders, so a default checkout carries only `plain` and ZenMemes material (including `/favicon.ico`'s ensō) lives in its own pack.
   - Status: saved for a later round on 2026-11-30.
 
 ## Decisions so far
