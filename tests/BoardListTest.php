@@ -159,6 +159,8 @@ final class BoardListTest
                     assertStringNotContains($absent, $board, $path . ': no ' . $absent . '.');
                 }
             }
+            $reader = $this->render(new Application(dirname(__DIR__), $repositoryRoot, $databasePath), '/offline/reader/');
+            assertStringContains('data-board-controls="0" data-composer-position="bottom"', $reader, 'The offline board follows the same settings.');
             $liked = $this->render(new Application(dirname(__DIR__), $repositoryRoot, $databasePath), '/threads/?view=liked');
             assertStringNotContains('href="/threads/board-list-001"', $liked, 'The Liked URL still works.');
 
@@ -169,6 +171,7 @@ final class BoardListTest
             assertStringNotContains('href="/threads/board-list-001"', $chouse, 'Other sites still default to Liked.');
             assertTrue(strpos($chouse, 'data-compose-root') < strpos($chouse, 'href="/threads/root-001"'), 'Other sites keep the composer above the threads.');
             assertStringContains('data-pending-thread-position="after"', $chouse);
+            assertStringContains('data-board-controls="1" data-composer-position="top"', $this->render(new Application(dirname(__DIR__), $repositoryRoot, $databasePath), '/offline/reader/'));
             putenv('FORUM_SITE_ID=zenmemes');
             $zenmemes = $this->render(new Application(dirname(__DIR__), $repositoryRoot, $databasePath), '/threads/');
             assertStringContains('class="board-toolbar"', $zenmemes, 'The list board keeps its toolbar.');

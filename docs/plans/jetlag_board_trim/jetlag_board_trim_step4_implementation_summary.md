@@ -49,3 +49,20 @@ Baseline before changes: `./v3 test --smoke BoardListTest SiteProfileRegistryTes
 - Estimate details: original scope unchanged; retrospective a little higher for the pinned-card case.
 
 *— Claude Opus 5.5 · 2026-12-03 UTC*
+
+## Stage 3 - Offline board matches
+
+**Original estimate: 0.10**
+**Retrospective: 0.08** (the offline board already defaults to All / Newest)
+
+- Changes:
+  - `OfflineReaderController` passes `boardControls` and `composerPosition`; `offline_reader.php` carries them as `data-board-controls` and `data-composer-position` (defaults keep a bare include unchanged).
+  - `offline_reader.js`: `renderThreadList` skips `appendBoardControls` when `boardControls` is false; `mountComposer("thread")` appends the composer after the list with `data-pending-thread-position="top"` when the position is `bottom`.
+- Verification:
+  - `tests/browser/offline_board_toolbar.cjs` (Chrome): existing toolbar checks still pass in four themes at two widths; new small-site block checks no toolbar, composer last, `top` pending position, no page errors.
+  - `BoardListTest`: `/offline/reader/` carries `data-board-controls="0" data-composer-position="bottom"` on jetlag and `"1"`/`top` on chouse.
+  - `./v3 test --smoke BoardListTest OfflineSnapshotPresentationTest OfflineNavigationWorkerTest`: 530 run, 530 passed. Full suite not run.
+- Notes: checked on a public fixture snapshot. On jetlaghq.com itself (members-only) offline reading still depends on the separate `private_site_offline` cycle.
+- Estimate details: original scope unchanged.
+
+*— Claude Opus 5.5 · 2026-12-03 UTC*

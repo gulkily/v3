@@ -547,7 +547,7 @@
       });
       clearSnapshotNode(options.content);
       options.content.hidden = false;
-      if (options.onBoardChange) {
+      if (options.onBoardChange && options.boardControls !== false) {
         snapshotPresentation.appendBoardControls(options.content, state, {
           boardPath: options.boardPath || "/",
           tags: commonTags,
@@ -866,6 +866,10 @@
         composer.querySelector('[name="thread_id"]').value = threadId;
         composer.querySelector('[name="parent_id"]').value = threadId;
         content.appendChild(composer);
+      } else if (root.dataset.composerPosition === "bottom") {
+        // After the list, as online; a pending thread goes above the first thread.
+        composer.setAttribute("data-pending-thread-position", "top");
+        content.appendChild(composer);
       } else {
         var toolbar = content.querySelector(".board-toolbar");
         content.insertBefore(composer, toolbar ? toolbar.nextSibling : content.firstChild);
@@ -901,6 +905,8 @@
         database: database,
         boardState: boardState,
         boardPath: boardPath,
+        // A site without board controls (data-board-controls="0") shows none offline either.
+        boardControls: root.dataset.boardControls !== "0",
         emptyMessage: boardState.tag ? "No saved threads match #" + boardState.tag + "."
           : boardState.view === "liked" ? "No liked public threads were included in this snapshot."
           : "No recent public threads were included in this snapshot.",

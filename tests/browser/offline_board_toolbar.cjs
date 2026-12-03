@@ -15,6 +15,9 @@ require $argv[1] . '/tests/AbsentRetractionSnapshotTest.php';
 echo $root . '/snapshot.sqlite3';
 `, project], { encoding: 'utf8' });
 const section = execFileSync('php', ['-r', '$tagLinksEnabled = true; include $argv[1];', project + '/templates/pages/offline_reader.php'], { encoding: 'utf8' });
+// A site without board controls and with the composer after the list (JetLAG HQ); a stand-in composer template.
+const smallSection = execFileSync('php', ['-r', '$tagLinksEnabled = true; $boardControls = false; $composerPosition = "bottom"; include $argv[1];', project + '/templates/pages/offline_reader.php'], { encoding: 'utf8' })
+  + '<template data-offline-composer="thread"><article class="card inline-reply-composer" data-compose-root>Start a thread</article></template>';
 const styles = ['site', 'sqlite', 'thread-list', 'tags'].map(name => `<link rel="stylesheet" href="/assets/${name}.css">`).join('') + '<style>body { padding-top: 3.5rem; }</style>';
 
 (async () => {
@@ -93,6 +96,32 @@ const styles = ['site', 'sqlite', 'thread-list', 'tags'].map(name => `<link rel=
       await layout(true);
       if (shots) await page.screenshot({ path: path.join(shots, `tags-${theme}-${width}.png`), clip: { x: 0, y: 0, width, height: 360 } });
       assert.deepEqual(errors, [], `${label}: no page errors`);
+      await context.close();
+    }
+
+    // Small site: no toolbar, threads newest first, composer after them.
+    {
+      const context = await browser.newContext({ viewport: { width: 390, height: 900 } });
+      const page = await context.newPage();
+      const errors = [];
+      page.on('pageerror', error => errors.push(error.message));
+      await page.route('http://offline.test/**', async route => {
+        const url = new URL(route.request().url());
+        if (url.pathname.startsWith('/assets/')) {
+          return route.fulfill({ contentType: url.pathname.endsWith('.wasm') ? 'application/wasm' : url.pathname.endsWith('.css') ? 'text/css' : 'application/javascript', body: fs.readFileSync(project + '/public' + url.pathname) });
+        }
+        if (url.pathname === '/offline/snapshot.sqlite3') return route.fulfill({ body: fs.readFileSync(snapshot) });
+        if (url.pathname === '/offline/update.sqlite3') return route.fulfill({ status: 404, body: 'missing' });
+        return route.fulfill({ contentType: 'text/html', body: `<!doctype html><html><head><meta name="viewport" content="width=device-width, initial-scale=1">${styles}</head><body><main class="main">${smallSection}</main><script src="/assets/sql-wasm.js"></script><script src="/assets/offline_reader.js"></script></body></html>` });
+      });
+      await page.goto('http://offline.test/threads/');
+      await page.locator('[data-role="offline-reader-content"] article.thread-card').first().waitFor({ timeout: 10000 });
+      const order = await page.locator('[data-role="offline-reader-content"] > *').evaluateAll(nodes => nodes.map(node => node.matches('[data-compose-root]') ? 'composer' : node.matches('.board-toolbar') ? 'toolbar' : 'other'));
+      assert.ok(!order.includes('toolbar'), 'small site: no offline toolbar');
+      assert.equal(order[order.length - 1], 'composer', 'small site: composer after the list');
+      assert.equal(await page.locator('[data-compose-root]').getAttribute('data-pending-thread-position'), 'top');
+      if (shots) await page.screenshot({ path: path.join(shots, 'small-site-390.png'), fullPage: true });
+      assert.deepEqual(errors, [], 'small site: no page errors');
       await context.close();
     }
     console.log('offline_board_toolbar: ok');

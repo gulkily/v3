@@ -22,6 +22,9 @@ final class OfflineReaderController
                 'runtimeUrl' => $this->routeServices->assetPath('/assets/sql-wasm.wasm'),
                 'readerRevision' => $this->routeServices->assetPath('/assets/offline_reader.js'),
                 'snapshotRevision' => (new OfflineSnapshotLocator())->manifestRevision($this->staticHtmlRoot),
+                // The offline board follows the site's board settings, like the online one.
+                'boardControls' => \ForumRewrite\SiteProfileRegistry::boardControls(),
+                'composerPosition' => \ForumRewrite\SiteProfileRegistry::composerPosition(),
             ],
             'Offline Reader',
             'board',
