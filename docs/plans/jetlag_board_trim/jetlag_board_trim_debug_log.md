@@ -52,3 +52,21 @@ Attribution: Claude · 2026-12-03 UTC · Model: claude-opus-5-5
 
 **Uncertain assessments**
 - Stage 3 offline check may only be possible on a public local snapshot until private-site offline ships; noted in the stage.
+
+## 2026-12-03 UTC — Step 4
+
+Attribution: Claude · 2026-12-03 UTC · Model: claude-opus-5-5
+
+**Necessary/useful instructions**
+- Stage Boundary Protocol (one commit per stage with its summary): kept four reviewable commits.
+- Shared standards, "inspect existing implementations": led to one composer partial instead of a third copy.
+- Shared standards, "replay in the relevant environment": the browser check found the pending shell landing above the pinned card, which the unit fake didn't model.
+
+**Redundant/unnecessary instructions**
+- Step 4 Do repeats the commit-per-stage rule in both Execution Rules and the Stage Boundary Protocol.
+
+**Inapplicable instructions**
+- Known-user replay; schema and migration checks.
+
+**Uncertain assessments**
+- Whether pushing and opening the PR falls under "release condition: an open PR" without a separate request; treated it as authorized by the approved Step 3 contract.
