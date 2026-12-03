@@ -76,6 +76,7 @@ Reviewed 2026-11-03 against the `app_sessions` cycle. Sessions are app-owned: a 
 - **Sign-out** (`/api/clear_identity`) ends the session on the server at once, so a copy of the cookie stops signing anyone in.
 - **Approval** is read from the current profile on every request.
 - **Switching from PHP sessions:** existing `PHPSESSID` cookies are expired on contact and not read. Browsers with a saved key sign back in on their next page load; a cold POST or API call from such a browser gets the ordinary signed-out response once. Deleting the session store has the same effect.
+- **Seeing the state:** Sign-in check (`/account/sign-in/`, Account → Advanced) shows the session, the name hint, the browser's key and its remembered approval side by side and names any that disagree. See [sign-in readout](../concepts/sign_in_readout.md).
 
 1. **Lost/expired session, saved key:** for eligible protected HTML GETs without an authenticated profile, members-only mode serves Reconnecting (HTTP 401). The browser signs a challenge, authenticates, and returns an approved member to the validated destination. A fresh challenge expires after five minutes; the browser retries once on the explicit missing/expired-challenge error.
 2. **Following links from an approved members-only page:** the installed navigation guard checks session status before eligible same-origin navigation and authenticates if needed. New tabs, modified clicks, downloads, API links, and dedicated invitation links are not all handled by this guard; server-side gating remains necessary.
