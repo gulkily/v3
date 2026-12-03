@@ -847,3 +847,4 @@ and repair its navigation and affected references. See the
 - [Sign-in check](sign_in_readout/sign_in_readout_one_shot.md) — one-shot: one page shows every place that answers "who is this browser, and is it approved?", marks the ones that disagree and gives a block to copy (PF-20261104-F22).
 - [www redirect flag](www_redirect/www_redirect_one_shot.md) — one-shot: a feature flag that sends `www.` visitors to the bare domain, so one board is not two sign-ins.
 - [Tools diagnostics](tools_diagnostics/tools_diagnostics_one_shot.md) — one-shot: a Diagnostics group on Tools with Sign-in check and Offline Reading.
+- [Hashtag self-tags](hashtag_self_tags/hashtag_self_tags_step1_solution_assessment.md) — staged: which hashtags in a post tag its thread and which are only references.
