@@ -34,3 +34,21 @@ Attribution: Claude · 2026-12-03 UTC · Model: claude-opus-5-5
 
 **Uncertain assessments**
 - Whether the list-board support (not used by jetlag) is within "each setting reusable"; kept as an extension, flagged for Step 3 sizing.
+
+## 2026-12-03 UTC — Step 3
+
+Attribution: Claude · 2026-12-03 UTC · Model: claude-opus-5-5
+
+**Necessary/useful instructions**
+- Step 3 Do, "Key Risks ... **High risk:** prefix": put the pending-thread placement first, ahead of the offline work.
+- Extended estimates (stage work separate from cycle total): made the 0.30 → 0.35 revision explicit instead of silently summing stages.
+
+**Redundant/unnecessary instructions**
+- Step 3 Before's instruction-summary reminder repeats RAILSPIKE.md's contract; no new action here.
+
+**Inapplicable instructions**
+- Known-user replay stage: Step 2 named no reported failure.
+- Database/schema guidance: no schema change.
+
+**Uncertain assessments**
+- Stage 3 offline check may only be possible on a public local snapshot until private-site offline ships; noted in the stage.
