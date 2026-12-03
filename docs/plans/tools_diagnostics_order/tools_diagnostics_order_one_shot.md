@@ -62,7 +62,7 @@ Diagnostics sits directly above Developer on the launcher and the bar. Not deplo
 
 ## Commit/merge/publication status
 
-Planning commit `6f515921`; completion commit pending at the time of writing.
+Planning commit `6f515921`; completion commit `4c698ea1`; PR [#542](https://github.com/gulkily/v3/pull/542) open.
 
 ## Study history
 
