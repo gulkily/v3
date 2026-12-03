@@ -122,7 +122,7 @@ final class BoardPageController
                     'voteCaptionPair' => $voteCaptionPair,
                     'qdbVoteTags' => $qdbVoteTags,
                     'qdbModerationActors' => $activeSection === 'queue' ? \ForumRewrite\Qdb\QdbModeration::current()->operatorFingerprints() : [],
-                ] : ['showPinnedMarker' => true],
+                ] : ['showPinnedMarker' => true, 'fullText' => \ForumRewrite\SiteProfileRegistry::boardFullText()],
                 'boardFooterPartial' => $qdbPolicy === null ? null : 'partials/qdb_footer.php',
                 'viewerVotedThreadIds' => $viewerReactionState['voted'],
                 'viewerFlaggedPostIds' => $viewerReactionState['flagged'],

@@ -16,7 +16,7 @@ echo $root . '/snapshot.sqlite3';
 `, project], { encoding: 'utf8' });
 const section = execFileSync('php', ['-r', '$tagLinksEnabled = true; include $argv[1];', project + '/templates/pages/offline_reader.php'], { encoding: 'utf8' });
 // A site without board controls and with the composer after the list (JetLAG HQ); a stand-in composer template.
-const smallSection = execFileSync('php', ['-r', '$tagLinksEnabled = true; $boardControls = false; $composerPosition = "bottom"; include $argv[1];', project + '/templates/pages/offline_reader.php'], { encoding: 'utf8' })
+const smallSection = execFileSync('php', ['-r', '$tagLinksEnabled = true; $boardControls = false; $composerPosition = "bottom"; $boardFullText = true; include $argv[1];', project + '/templates/pages/offline_reader.php'], { encoding: 'utf8' })
   + '<template data-offline-composer="thread"><article class="card inline-reply-composer" data-compose-root>Start a thread</article></template>';
 const styles = ['site', 'sqlite', 'thread-list', 'tags'].map(name => `<link rel="stylesheet" href="/assets/${name}.css">`).join('') + '<style>body { padding-top: 3.5rem; }</style>';
 
@@ -120,6 +120,10 @@ const styles = ['site', 'sqlite', 'thread-list', 'tags'].map(name => `<link rel=
       assert.ok(!order.includes('toolbar'), 'small site: no offline toolbar');
       assert.equal(order[order.length - 1], 'composer', 'small site: composer after the list');
       assert.equal(await page.locator('[data-compose-root]').getAttribute('data-pending-thread-position'), 'top');
+      // Full text: the whole first post, every line, instead of the preview.
+      const hello = page.locator('article.thread-card', { hasText: 'Hello world' });
+      assert.equal(await hello.locator('.thread-card__preview').count(), 0, 'small site: no preview line');
+      assert.match(await hello.locator('.thread-card__body').innerText(), /First line preview\.\nSecond line body\./);
       if (shots) await page.screenshot({ path: path.join(shots, 'small-site-390.png'), fullPage: true });
       assert.deepEqual(errors, [], 'small site: no page errors');
       await context.close();

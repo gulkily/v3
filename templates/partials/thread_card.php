@@ -2,6 +2,8 @@
 $subject = $threadTitle($thread);
 $showPinnedMarker ??= false;
 $showLabels ??= false;
+// A site's boardFullText setting: the whole first post, rendered as on the thread page.
+$fullText = ($fullText ?? false) && isset($thread['root_post_body']);
 $isPinned = $showPinnedMarker && in_array('pinned', $thread['thread_labels'] ?? [], true);
 $previewDuplicatesTitle = trim((string) $thread['body_preview']) === trim($subject)
     && !$hasMediaEmbed($thread['body_preview']);
@@ -15,7 +17,9 @@ $bareMediaEmbedWarmBeacon = $partial('partials/media_embed_warm_beacon.php', ['t
 <?php if ($showLabels && ($thread['thread_labels'] ?? []) !== []): ?>
   <p class="meta">Labels: <?= $renderLabels($thread['thread_labels']) ?></p>
 <?php endif; ?>
-<?php if (!$previewDuplicatesTitle && ($thread['retracted_at'] ?? null) === null): ?>
+<?php if ($fullText && ($thread['retracted_at'] ?? null) === null): ?>
+  <div class="body thread-card__body<?= $isMarkdownPost($thread, 'root_post_body_format') ? ' post-markdown' : '' ?>"><?= $renderPostBody($thread, (string) $thread['root_post_body'], 'root_post_body_format') ?></div>
+<?php elseif (!$previewDuplicatesTitle && ($thread['retracted_at'] ?? null) === null): ?>
 <?php if ($hasMediaEmbed($thread['body_preview'])): ?>
   <div class="thread-card__preview"><?= $br($plainText($thread, (string) $thread['body_preview'])) ?></div>
 <?php else: ?>

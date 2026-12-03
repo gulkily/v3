@@ -129,6 +129,8 @@ final class SiteProfileRegistry
                 'boardControls' => false,
                 'listingQuery' => false,
                 'composerPosition' => 'bottom',
+                // Board cards show each thread's whole first post, not a one-line preview.
+                'boardFullText' => true,
                 // The festival is in Fort Ann, NY: calendar days are Eastern days.
                 'calendarTimeZone' => 'America/New_York',
                 'presentationSlots' => ['navigation' => 'forum', 'boardCard' => 'thread', 'compose' => 'thread', 'about' => 'short', 'editorial' => 'jetlag', 'brandedStylesheet' => 'jetlag', 'toolsNav' => 'hidden', 'favicon' => 'jetlag'],
@@ -238,6 +240,12 @@ final class SiteProfileRegistry
     public static function composerPosition(): string
     {
         return (self::active()['composerPosition'] ?? 'top') === 'bottom' ? 'bottom' : 'top';
+    }
+
+    /** Whether board cards show each thread's whole first post instead of a one-line preview (default no). */
+    public static function boardFullText(): bool
+    {
+        return (self::active()['boardFullText'] ?? false) === true;
     }
 
     /** Whether the header shows the theme picker (default yes). Preferences still lists the permitted themes. */
@@ -399,7 +407,7 @@ final class SiteProfileRegistry
             if (array_key_exists('boardDefaultView', $profile) && !in_array($profile['boardDefaultView'], ['liked', 'all'], true)) {
                 throw new \RuntimeException("Site profile {$siteId} boardDefaultView must be liked or all.");
             }
-            foreach (['boardControls', 'listingQuery'] as $flag) {
+            foreach (['boardControls', 'listingQuery', 'boardFullText'] as $flag) {
                 if (array_key_exists($flag, $profile) && !is_bool($profile[$flag])) {
                     throw new \RuntimeException("Site profile {$siteId} {$flag} must be true or false.");
                 }
