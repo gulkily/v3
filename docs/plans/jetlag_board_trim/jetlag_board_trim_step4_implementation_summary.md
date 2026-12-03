@@ -66,3 +66,25 @@ Baseline before changes: `./v3 test --smoke BoardListTest SiteProfileRegistryTes
 - Estimate details: original scope unchanged.
 
 *— Claude Opus 5.5 · 2026-12-03 UTC*
+
+## Stage 4 - Docs and final review
+
+**Original estimate: 0.05**
+**Retrospective: 0.05**
+
+- Changes: `docs/concepts/site_profile.md` names the four board settings and links the test; ledger closeout.
+- Verification:
+  - Cross-theme screenshots (Stage 2): JetLAG, JetLAG Night, Word 97 at 390 px; offline small-site view (Stage 3).
+  - `git diff --check`: clean. Final diff review against `c36ca3690`: only the planned files; the duplicated composer card was merged into one partial rather than copied a third time; no new dependencies (`npm install` restored the already-declared `playwright-core` for the browser checks, nothing committed).
+- Notes: none.
+
+## Closeout
+
+- Contract: JetLAG opens on All / Newest; no control row, Tags link or View query footer is sent; composer last; a pending thread shows above the first unpinned thread; offline matches; other profiles unchanged (tests on chouse and zenmemes). Removing a setting restores that part.
+- Not verified: a real signed post end to end on the local instance; offline reading on jetlaghq.com itself (members-only, waits on `private_site_offline`); deployment.
+- Checks: smoke set plus `BoardListTest`, `SiteProfileRegistryTest`, `PresentationProfileMatrixTest`, `BrowserSigningNormalizationTest`, `OfflineSnapshotPresentationTest`, `OfflineNavigationWorkerTest` passed; `tests/browser/offline_board_toolbar.cjs` passed. Full suite not run.
+- Commits: planning `c3166e161`, `6eb84e435`, `67831a599`; stages `577e1493f`, `a7560c585`, `df65dc31d`, and this stage.
+
+**Cycle retrospective: 0.35** (scope as planned; pinned-thread handling was the only surprise). Maintainer comfortable-fit judgment: pending.
+
+*— Claude Opus 5.5 · 2026-12-03 UTC*
