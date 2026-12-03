@@ -106,6 +106,7 @@ final class BoardPageController
             [
                 'listingQuery' => $qdbPolicy === null && \ForumRewrite\SiteProfileRegistry::listingQuery() ? \ForumRewrite\Tools\BoardListingQuery::context($view, $sort) : null,
                 'boardControls' => \ForumRewrite\SiteProfileRegistry::boardControls(),
+                'composerPosition' => \ForumRewrite\SiteProfileRegistry::composerPosition(),
                 'threads' => $threads,
                 'view' => $view,
                 'sort' => $sort,
@@ -182,6 +183,7 @@ final class BoardPageController
             [
                 'listingQuery' => \ForumRewrite\SiteProfileRegistry::listingQuery() ? \ForumRewrite\Tools\BoardListingQuery::context($view, $sort, $tag) : null,
                 'boardControls' => \ForumRewrite\SiteProfileRegistry::boardControls(),
+                'composerPosition' => \ForumRewrite\SiteProfileRegistry::composerPosition(),
                 'tag' => $tag,
                 'tagOptions' => $tagOptions,
                 'clearTagHref' => BoardViewOptions::threadsHref($view, $sort),

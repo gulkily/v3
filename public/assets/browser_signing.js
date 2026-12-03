@@ -861,6 +861,23 @@
     const formCard = form && typeof form.closest === "function" ? form.closest(".card") : null;
     const target = formCard || form || null;
 
+    // A composer after the list ('top'): the new thread goes where the newest threads are, above the first one.
+    // An empty board has none, so the shell falls through to just above the composer.
+    if (typeof composeRoot.getAttribute === "function" && composeRoot.getAttribute("data-pending-thread-position") === "top") {
+      const list = composeRoot.parentNode;
+      // Pinned threads stay first; the list board keeps them in their own .pinned-list.
+      const threads = list && typeof list.querySelectorAll === "function"
+        ? Array.from(list.querySelectorAll(".thread-rows:not(.pinned-list) > .thread-row, .thread-card"))
+        : [];
+      const firstThread = threads.find(function (thread) {
+        return !(typeof thread.querySelector === "function" && thread.querySelector(".pinned-thread-marker"));
+      }) || null;
+      if (firstThread && firstThread.parentNode && typeof firstThread.parentNode.insertBefore === "function") {
+        firstThread.parentNode.insertBefore(shell, firstThread);
+        return true;
+      }
+    }
+
     if (target && target.parentNode && typeof target.parentNode.insertBefore === "function") {
       if (
         typeof composeRoot.getAttribute === "function" &&

@@ -153,6 +153,8 @@ final class BoardListTest
                 assertStringContains('href="/threads/board-list-001"', $board, $path . ': an unliked thread shows; the default is All.');
                 assertStringContains('href="/threads/root-001"', $board);
                 assertTrue(strpos($board, 'href="/threads/board-list-001"') < strpos($board, 'href="/threads/root-001"'), $path . ': newest first.');
+                assertTrue(strpos($board, 'data-compose-root') > strrpos($board, 'href="/threads/root-001"'), $path . ': Start a thread comes after the threads.');
+                assertStringContains('data-pending-thread-position="top"', $board);
                 foreach (['<div class="nav board-controls-nav">', 'data-nav-key="liked"', 'href="/tags/"', '<footer class="listing-query-footer">', 'data-view-query data-query-key'] as $absent) {
                     assertStringNotContains($absent, $board, $path . ': no ' . $absent . '.');
                 }
@@ -165,6 +167,8 @@ final class BoardListTest
             assertStringContains('<div class="nav board-controls-nav">', $chouse, 'Other card boards keep their controls.');
             assertStringContains('<footer class="listing-query-footer">', $chouse);
             assertStringNotContains('href="/threads/board-list-001"', $chouse, 'Other sites still default to Liked.');
+            assertTrue(strpos($chouse, 'data-compose-root') < strpos($chouse, 'href="/threads/root-001"'), 'Other sites keep the composer above the threads.');
+            assertStringContains('data-pending-thread-position="after"', $chouse);
             putenv('FORUM_SITE_ID=zenmemes');
             $zenmemes = $this->render(new Application(dirname(__DIR__), $repositoryRoot, $databasePath), '/threads/');
             assertStringContains('class="board-toolbar"', $zenmemes, 'The list board keeps its toolbar.');

@@ -1,3 +1,4 @@
+<?php $composerAtBottom = ($composerPosition ?? 'top') === 'bottom'; ?>
 <section class="stack board-list">
 <?php if (($zenStrip ?? null) !== null): ?>
 <?= $indent($partial('partials/zen_strip.php', $zenStrip), 1) ?>
@@ -13,20 +14,10 @@
     'gettingStarted' => $showGettingStarted ?? false,
 ]), 1) ?>
 <?php endif; ?>
-  <article class="card inline-reply-composer compact-thread-compose" data-compose-root data-pending-thread-position="after" data-unicode-authored-text="<?= $unicodeAuthoredTextEnabled ? '1' : '0' ?>" data-emoji-authored-text="<?= $emojiAuthoredTextEnabled ? '1' : '0' ?>">
-    <div class="inline-reply-expanded" data-inline-thread-compose data-inline-thread-expanded="0">
-        <p class="meta inline-reply-identity-status" data-role="compose-identity-status" hidden></p>
-<?= $indent($partial('partials/thread_compose_form.php', [
-    'boardTags' => 'general',
-    'subject' => '',
-    'body' => '',
-    'notice' => null,
-    'error' => null,
-    'compact' => true,
-    'bodyPlaceholder' => $composerPrompt,
-]), 4) ?>
-    </div>
-  </article>
+<?php $composer = $partial('partials/board_thread_composer.php', ['pendingThreadPosition' => $composerAtBottom ? 'top' : 'after']); ?>
+<?php if (!$composerAtBottom): ?>
+<?= $composer ?>
+<?php endif; ?>
 <?php if ($paginationError !== null): ?>
   <p class="board-list__error" role="alert"><?= $e($paginationError) ?></p>
 <?php elseif ($pinnedThreads === [] && $threads === []): ?>
@@ -68,6 +59,9 @@
   </div>
 <?php endif; ?>
 <?= $indent($partial('partials/page_navigation.php', ['pagination' => $pagination, 'paginationLabel' => 'Board pages', 'previousLabel' => 'Newer threads', 'nextLabel' => 'Show older threads']), 1) ?>
+<?php if ($composerAtBottom): ?>
+<?= $composer ?>
+<?php endif; ?>
 </section>
 <?php if (!empty($listingQuery)): ?>
 <footer class="listing-query-footer">
