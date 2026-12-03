@@ -8,7 +8,7 @@ Extended estimates: enabled. No alternatives or work units, so no unit estimates
 
 **Cycle estimate: 0.08**
 
-Status: implemented and committed; next permitted action: maintainer review (PR).
+Status: implemented and committed (PR #534); next permitted action: maintainer review.
 
 Original request (ilyag, 2026-12-02, Claude chat, after PR #533 was merged and tried): "when i click about 10 buttons in a row, i eventually get messages like this" — "Approval context changed. Refresh and review the account and key again before signing." with Details `step: approval: create`, target a guest key. After the cause was explained (two options offered: queue, auto-retry, or drop the count from the signed context): "yes, queue the same name, please."
 
@@ -66,7 +66,7 @@ Outcome: delivered. Same-name approvals no longer collide on the pending page; a
 
 Final review: diff touches `pending_approvals.js`, `LocalWriteService.php` (message only), `ApprovalPolicyTest.php`, `approval_review.mjs`, the feedback item, this record, its ledger, debug log and the plans index. No template, dependency, schema or signed-format change.
 
-Commit/merge/publication status: completion commit pending at time of writing; branch `fix/pending-approve-queue-same-name`; not merged.
+Commit/merge/publication status: completion commit `d187f48` on branch `fix/pending-approve-queue-same-name`; PR #534 opened 2026-12-02; not merged.
 
 Study history, closeout:
 - 2026-12-02 UTC, closeout: retrospective scope assessment **0.08**; landed as estimated. Claude, single exposed rater. Maintainer judgment pending; measured time unknown.
