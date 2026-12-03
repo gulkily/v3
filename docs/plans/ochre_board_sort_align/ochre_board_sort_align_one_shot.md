@@ -8,7 +8,7 @@ Extended estimates: enabled. No alternatives or work units, so no unit estimates
 
 **Cycle estimate: 0.04**
 
-Status: planned; next permitted action: implement on `fix/ochre-board-sort-align`.
+Status: implemented and committed (PR pending); next permitted action: maintainer review.
 
 Original request (ilyag, 2026-12-01, https://zenmemes.com/threads/thread-20261201183456-b60c3470): "in ochre theme, the board's buttons look misaligned?" (screenshot), then "that was an old copy of the page, but it's still an issue currently" (second screenshot).
 
@@ -35,12 +35,38 @@ Verification and recovery plan: new `tests/browser/board_toolbar_align.mjs` (eve
 
 Starting revisions and branch: `fix/ochre-board-sort-align` from `origin/main` `f291472`.
 
-Planning commit: pending.
+Planning commit: `61ed819` (plan only, before any implementation).
+
+Debug log: [ochre_board_sort_align_debug_log.md](ochre_board_sort_align_debug_log.md)
 
 Study history:
 - 2026-12-03 UTC, intake and execution entry: **0.04**, recorded after reading the item and its diagnosis and a first measurement run (not a clean intake). Claude, single exposed rater. Scope v1. Reference R1, hashes not re-verified.
 
 Dated execution history:
 - 2026-12-03: claimed in the item's thread. Before this plan was written, a measurement run (exploration) wrote the new browser test and tried the one-line fix in `site.css` to see which themes it changes; the `site.css` edit was reverted before the planning commit, and the test file stays out of it. Findings: on `main` with this workspace's fonts, Qdb and Zalgo fail the check and Ochre passes; with the fix, Qdb passes too; Zalgo still differs because it rotates and shifts `.nav-link` on purpose (`theme-zalgo.css`, `nth-child` transforms), which is that theme's look, not this bug.
+- 2026-12-03: plan written and committed (`61ed819`).
+- 2026-12-03: `site.css`: `.board-sort > summary` gets `display: block`.
+- 2026-12-03: `tests/browser/board_toolbar_align.mjs`: every theme but Zalgo, at 1280px and 390px, with the installed fonts and with a Verdana stand-in (a local `@font-face` named Verdana on DejaVu Sans with Verdana's vertical metrics: ascent 2059, descent 430, line gap 0 per 2048 units), since this workspace has no Verdana and Ochre lined up with DejaVu Sans alone. Checks: buttons on one row share a top edge (0.5px), each menu button sits at the top of its `<details>`, and an open menu sits just under its button.
+- 2026-12-03 (addition, same outcome): Qdb had the same drop with every font here; the same line fixes it.
+
+Reuse decisions confirmed: as planned.
+
+Enhancement requests: none.
+
+Verification:
+- `node tests/browser/board_toolbar_align.mjs` on `main`'s `site.css`: FAIL. Ochre with Verdana metrics: Tags and Newest 1.20px below All and Liked at 1280px and 390px; Qdb with both font sets. Open-menu placement passes on both.
+- Same test on the branch: PASS in 23 themes, both widths, both font sets.
+- Before/after screenshot of the Ochre toolbar with Verdana metrics: Tags, Newest and Getting started drop on `main`, line up on the branch.
+- `./v3 test --smoke ThemeToggleScriptTest`: 504 run, 504 passed. Full suite not run.
+- Not checked: the maintainer's iPhone with real Verdana (a stand-in was used); Safari and Firefox; Zalgo is outside the test because it tilts and nudges `.nav-link` on purpose, and was only seen in the exploratory run; the offline board (`offline_reader.js` builds the same `.board-sort` markup, so it gets the same rule) was not opened.
+
+Outcome: delivered. The board toolbar's Tags and Newest menus sit level with All and Liked in Ochre (and Qdb), and every other theme measures the same.
+
+Final review: diff touches one line of `site.css`, the new browser test, the feedback item, this record, its debug log, its ledger file and the plans index. No template, script, dependency or data change.
+
+Commit/merge/publication status: completion commit pending on `fix/ochre-board-sort-align`; PR not yet opened; not merged.
+
+Study history, closeout:
+- 2026-12-03 UTC, closeout: retrospective scope assessment **0.05**; slightly over, since reproducing the reported case needed the Verdana stand-in. Claude, single exposed rater. Maintainer judgment pending; measured time unknown.
 
 *Claude · 2026-12-03 UTC · Model: claude-opus-5-5*
