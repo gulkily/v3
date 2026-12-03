@@ -117,12 +117,13 @@ final class ApprovalPolicyTest
             assertSame('Grant this key access as bob', $cross['approval_review']['label']);
             assertStringContains('Approval-Context-SHA256:', $cross['canonical_record']);
             $pdo->exec("UPDATE profiles SET username_token = 'bob', is_approved = 1 WHERE identity_id = '" . $this->id(4) . "'");
-            $this->rejects(fn () => $writer->finalizePreparedApproval($cross + ['author_identity_id' => $this->id(2)]), 'Approval context changed');
+            // Another bob key approved meanwhile: only the approved-key count moved.
+            $this->rejects(fn () => $writer->finalizePreparedApproval($cross + ['author_identity_id' => $this->id(2)]), 'another approval for this username finished first. Approve again.');
             $pdo->exec("UPDATE profiles SET username_token = 'new', is_approved = 0 WHERE identity_id = '" . $this->id(4) . "'");
             $first = $prepare(4);
             assertSame('Approve new member new', $first['approval_review']['label']);
             putenv('FORUM_ALLOW_NON_OPERATOR_CROSS_ACCOUNT_APPROVAL=false');
-            $this->rejects(fn () => $writer->finalizePreparedApproval($first + ['author_identity_id' => $this->id(2)]), 'Approval context changed');
+            $this->rejects(fn () => $writer->finalizePreparedApproval($first + ['author_identity_id' => $this->id(2)]), 'Approval context changed. Refresh and review the account and key again');
             putenv('FORUM_ALLOW_NON_OPERATOR_CROSS_ACCOUNT_APPROVAL=true');
             $fresh = $prepare(4);
             $this->rejects(fn () => $writer->finalizePreparedApproval(array_merge($fresh, ['author_identity_id' => $this->id(2), 'canonical_record' => str_replace($this->id(4), $this->id(6), $fresh['canonical_record'])])), 'canonical record mismatch');
