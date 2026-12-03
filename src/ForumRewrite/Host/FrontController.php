@@ -101,6 +101,14 @@ final class FrontController
             && \ForumRewrite\Support\LocalDevelopmentImport::enabled($_SERVER);
 
         $featureFlags = FeatureFlagEvaluator::forApplication($this->repositoryRoot, $this->projectRoot);
+        // One address per board: sessions and browser keys do not carry between www and the bare domain.
+        if ($featureFlags->isEnabled(FeatureFlagRegistry::WWW_REDIRECT_ENABLED)
+            && ($bareAddress = WwwRedirect::target($method, $requestUri, $_SERVER)) !== null) {
+            header('Location: ' . $bareAddress, true, 301);
+            // Revalidate, so turning the flag off takes effect at once.
+            header('Cache-Control: no-cache');
+            return;
+        }
         $approvedMembersOnly = $featureFlags->isEnabled(FeatureFlagRegistry::APPROVED_MEMBERS_ONLY);
 
         $highTraffic = new HighTrafficCache($this->projectRoot, $this->repositoryRoot, $this->databasePath, $this->publicRoot);

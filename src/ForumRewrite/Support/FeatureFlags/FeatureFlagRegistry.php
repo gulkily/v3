@@ -78,6 +78,7 @@ final class FeatureFlagRegistry
     public const THREAD_PORT_GUESTS_ENABLED = 'FORUM_THREAD_PORT_GUESTS_ENABLED';
     public const SESSION_KEY_BOOTSTRAP_ENABLED = 'FORUM_SESSION_KEY_BOOTSTRAP_ENABLED';
     public const SESSION_KEY_BOOTSTRAP_HTTP_ENABLED = 'FORUM_SESSION_KEY_BOOTSTRAP_HTTP_ENABLED';
+    public const WWW_REDIRECT_ENABLED = 'FORUM_WWW_REDIRECT_ENABLED';
     public const FAST_NAVIGATION_ENABLED = 'FORUM_FAST_NAVIGATION_ENABLED';
     public const NAV_CACHED_COPY_ENABLED = 'FORUM_NAV_CACHED_COPY_ENABLED';
     public const OWA_INSTANT_LAUNCH_ENABLED = 'FORUM_OWA_INSTANT_LAUNCH_ENABLED';
@@ -86,7 +87,7 @@ final class FeatureFlagRegistry
     public const PRESENTATION_ORDER = [
         'ACCESS' => [self::PRIVATE_MESSAGES_ENABLED, self::PRIVATE_KEY_ACCESS_ENFORCED, self::ALLOW_NON_OPERATOR_CROSS_ACCOUNT_APPROVAL,
             self::APPROVED_MEMBERS_ONLY, self::AUTOMATIC_GUEST_KEYPAIR_ENABLED, self::USERNAME_CHANGES_ENABLED,
-            self::VERIFIED_ATTRIBUTION, self::SESSION_KEY_BOOTSTRAP_ENABLED, self::SESSION_KEY_BOOTSTRAP_HTTP_ENABLED],
+            self::VERIFIED_ATTRIBUTION, self::SESSION_KEY_BOOTSTRAP_ENABLED, self::SESSION_KEY_BOOTSTRAP_HTTP_ENABLED, self::WWW_REDIRECT_ENABLED],
         'AUTHORING' => [self::IMAGE_CONTENT_ENABLED, self::IMAGE_DIRECT_SERVING_ENABLED, self::LIST_THUMBNAILS_ENABLED, self::IMAGE_GALLERY_ENABLED, self::INSTAGRAM_CLIP_ENABLED, self::UNICODE_AUTHORED_TEXT,
             self::EMOJI_AUTHORED_TEXT, self::EVENT_SUPPORT_ENABLED, self::EVENT_WHEN_ENABLED,
             self::CALENDAR_FEED_ENABLED],
@@ -327,6 +328,16 @@ final class FeatureFlagRegistry
                 requiresEnabledFlag: self::SESSION_KEY_BOOTSTRAP_ENABLED,
                 group: 'ACCESS',
                 releasedOn: '2026-11-16',
+            ),
+            new FeatureFlagDefinition(
+                self::WWW_REDIRECT_ENABLED,
+                'Redirect www',
+                'Send pages asked for at www.example.com to example.com, so the board has one address and one sign-in. Check that the address without www opens this site before turning this on.',
+                false,
+                self::WWW_REDIRECT_ENABLED,
+                siteMutable: true,
+                group: 'ACCESS',
+                releasedOn: '2026-12-03',
             ),
             new FeatureFlagDefinition(
                 self::UNICODE_AUTHORED_TEXT,
