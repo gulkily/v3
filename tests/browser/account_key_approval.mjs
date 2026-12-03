@@ -181,12 +181,17 @@ try {
     await page.goto(securityUrl.toString());
     assert.equal(await visibleRows.count(), 3);
     await visibleRows.first().click();
+    // Access history entries are closed disclosures; open the first to reach its receipt.
+    await page.locator('[data-paned-activity-content-item-id]:visible .access-history-event > summary').first().click();
     await page.locator('[data-paned-activity-content-item-id]:visible').getByRole('link', { name: 'Acceptance receipt', exact: true }).waitFor();
     assert.match(await page.locator('.paned-window .activity-security-notice').innerText(), /Current cross-account policy: restricted/);
     assert.equal(await page.locator('[data-paned-activity-rss]').isVisible(), false);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+    // The security view is not in the filter tree, so nothing may be selected there; when something is, it stays in view.
     const filterInView = await page.locator('[data-paned-activity-filter-tree]').evaluate(tree => {
-      const selected = tree.querySelector('[aria-selected="true"]').getBoundingClientRect();
+      const item = tree.querySelector('[aria-selected="true"]');
+      if (!item) return true;
+      const selected = item.getBoundingClientRect();
       const bounds = tree.getBoundingClientRect();
       return selected.top >= bounds.top && selected.bottom <= bounds.bottom;
     });

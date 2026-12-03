@@ -50,7 +50,11 @@ try {
   const apiDenied=await context.request.get(base+'/api/forte_activity_page?view=security');
   assert.equal(apiDenied.status(),403);
   await page.route('**/api/auth_challenge',route=>route.fulfill({status:503,body:'error=Temporary authentication failure. Try again.'}));
+  // The page signs in quietly on load; a failed quiet attempt leaves Sign in, and pressing it shows the failure.
+  const quietAttempt=page.waitForRequest('**/api/auth_challenge');
   await page.goto(base+security);
+  await quietAttempt;
+  await page.getByRole('button',{name:'Sign in',exact:true}).click();
   await page.locator('[data-role="private-site-auth-status"]').filter({hasText:'Temporary authentication failure'}).waitFor();
   assert.equal(await page.getByRole('button',{name:'Sign in',exact:true}).isEnabled(),true);
   await page.unroute('**/api/auth_challenge');
