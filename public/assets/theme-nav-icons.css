@@ -394,7 +394,7 @@
 }
 
 /* Tools launcher group headings, keyed to data-shape (ToolsPageSupport::groups()):
-   Your device, Diagnostics (a magnifier), Reading, Community (the Users glyph),
+   Your device, Reading, Community (the Users glyph), Diagnostics (a magnifier),
    Developer (angle brackets around a slash) and Operator. */
 :root:is([data-theme="word97"], [data-theme="chicago"], [data-theme="midnight"], [data-theme="gloss"], [data-theme="glossdark"], [data-theme="engagify"], [data-theme="bubblegum"], [data-theme="spearmint"]) .tool-launcher-group-heading[data-shape]::before {
   content: "";

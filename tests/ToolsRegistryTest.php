@@ -23,7 +23,7 @@ final class ToolsRegistryTest
         foreach ($tools as $tool) {
             assertSame(1, preg_match('/^[a-z][a-z-]*$/', $tool['tone']), $tool['key']);
         }
-        assertSame(['device', 'diagnostics', 'reading', 'community', 'developer', 'operator'], $groups);
+        assertSame(['device', 'reading', 'community', 'diagnostics', 'developer', 'operator'], $groups);
         $in = static fn (string $group): array => array_column(array_values(array_filter($tools, static fn (array $tool): bool => $tool['group'] === $group)), 'key');
         assertSame(['sign-in-check', 'offline-reading'], $in('diagnostics'));
         assertSame(['activity', 'forte', 'history'], $in('reading'));

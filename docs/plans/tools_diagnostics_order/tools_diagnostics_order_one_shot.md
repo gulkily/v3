@@ -5,7 +5,7 @@ Extended estimates: enabled
 
 **Cycle estimate: 0.03**
 
-Status: planned; next permitted action: implement.
+Status: implemented, PR open. Next permitted action: review and merge.
 
 Follow-up to [`tools_diagnostics`](../tools_diagnostics/tools_diagnostics_one_shot.md) (PR #540, merged).
 
@@ -45,10 +45,28 @@ None.
 
 Baseline `c36ca369` (`origin/main`); branch `feat/tools-diagnostics-more`.
 
-Planning commit: pending.
+Planning commit: `6f515921`.
+
+## Dated execution history
+
+- 2026-12-03: plan committed (`6f515921`); moved the group and its two rows; updated `ToolsRegistryTest`, the order check in `LocalAppSmokeTest` and the comment in `theme-nav-icons.css`.
+
+## Outcome
+
+Diagnostics sits directly above Developer on the launcher and the bar. Not deployed.
+
+## Verification
+
+- `./v3 test --smoke ToolsRegistryTest NavIconSetsTest`: 503 passed. The full suite was not run.
+- Local server, `/tools/`: headings in the order device, reading, community, diagnostics, developer, operator. Passed.
+
+## Commit/merge/publication status
+
+Planning commit `6f515921`; completion commit pending at the time of writing.
 
 ## Study history
 
 - 2026-12-03 intake: **0.03**, single exposed Claude rater.
+- 2026-12-03 closeout: retrospective **0.03**.
 
 *— Claude · 2026-12-03 UTC · Model: claude-opus-5-5*
