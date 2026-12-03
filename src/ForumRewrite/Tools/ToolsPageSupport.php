@@ -25,10 +25,10 @@ final class ToolsPageSupport
     {
         return [
             'device' => 'Your device',
-            // Why something on this device or connection is not working: for every visitor.
-            'diagnostics' => 'Diagnostics',
             'reading' => 'Reading',
             'community' => 'Community',
+            // Why something on this device or connection is not working: for every visitor.
+            'diagnostics' => 'Diagnostics',
             // People and agents who change the software, as opposed to the operator who runs this site.
             'developer' => 'Developer',
             'operator' => 'Operator',
@@ -55,14 +55,14 @@ final class ToolsPageSupport
             ['key' => 'bookmarklets', 'label' => 'Bookmarklets', 'href' => '/tools/bookmarklets/', 'group' => 'device', 'tone' => 'bookmarklets', 'standalone' => false],
             ['key' => 'agent-prompts', 'label' => 'Agent Prompts', 'href' => '/agent/', 'group' => 'device', 'tone' => 'agent', 'standalone' => true],
             ['key' => 'usage-log', 'label' => 'Usage Log', 'href' => '/tools/usage-log/', 'group' => 'device', 'tone' => 'usage', 'standalone' => false],
-            ['key' => 'sign-in-check', 'label' => 'Sign-in check', 'href' => '/account/sign-in/', 'group' => 'diagnostics', 'tone' => 'sign-in', 'standalone' => true],
-            ['key' => 'offline-reading', 'label' => 'Offline Reading', 'href' => '/offline/', 'group' => 'diagnostics', 'tone' => 'offline', 'standalone' => true],
             ['key' => 'activity', 'label' => 'Activity', 'href' => '/activity/', 'group' => 'reading', 'tone' => 'activity', 'standalone' => true],
             ['key' => 'forte', 'label' => 'Forte', 'href' => '/forte', 'group' => 'reading', 'tone' => 'forte', 'standalone' => true],
             ['key' => 'history', 'label' => 'History', 'href' => '/tools/history/', 'group' => 'reading', 'tone' => 'history', 'standalone' => false],
             ['key' => 'user-access', 'label' => 'User Access', 'href' => '/users/pending', 'group' => 'community', 'tone' => 'access', 'standalone' => true],
             ['key' => 'visitor-statistics', 'label' => 'Visitor Statistics', 'href' => '/tools/visitor-statistics/', 'group' => 'community', 'tone' => 'statistics', 'standalone' => false],
             ['key' => 'tag-unlocks', 'label' => 'Tag Unlocks', 'href' => '/tools/tag-unlocks/', 'group' => 'community', 'tone' => 'unlocks', 'standalone' => false],
+            ['key' => 'sign-in-check', 'label' => 'Sign-in check', 'href' => '/account/sign-in/', 'group' => 'diagnostics', 'tone' => 'sign-in', 'standalone' => true],
+            ['key' => 'offline-reading', 'label' => 'Offline Reading', 'href' => '/offline/', 'group' => 'diagnostics', 'tone' => 'offline', 'standalone' => true],
             ['key' => 'docs', 'label' => 'Platform Docs', 'href' => '/docs/', 'group' => 'developer', 'tone' => 'docs', 'standalone' => true],
             ['key' => 'backlog', 'label' => 'Backlog', 'href' => '/backlog', 'group' => 'developer', 'tone' => 'backlog', 'standalone' => true],
             ['key' => 'feature-flags', 'label' => 'Feature Flags', 'href' => '/tools/feature-flags/', 'group' => 'operator', 'tone' => 'flags', 'standalone' => false],
