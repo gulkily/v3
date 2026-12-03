@@ -47,6 +47,7 @@ Where items came from and what is not yet folded in: [history](HISTORY.md).
 | [PF-20261122-F02](items/PF-20261122-F02.txt) | Local start page reports the last import and offers one re-import | blocked | deployed | 0.35 | 0.1 | 0 |
 | [PF-20261123-F02](items/PF-20261123-F02.txt) | Backlog claims: Start claims the picked items and the page shows who holds them | blocked | deployed | 0.45 | 0.3 | 0 |
 | [PF-20261129-F07](items/PF-20261129-F07.txt) | Visitor statistics: bars for authenticated users | blocked | deployed | 0.05 | 0.05 | 1 |
+| [PF-20261129-F10](items/PF-20261129-F10.txt) | Approve button reacts in its row | blocked | locally-verified | 0.05 | 0.1 | 2 |
 | [PF-20261129-F11](items/PF-20261129-F11.txt) | Choose a smaller image size when attaching | blocked | locally-verified | 0.2 | 0.15 | 4 |
 | [PF-20261129-F12](items/PF-20261129-F12.txt) | Agents page rework | blocked | locally-verified | 0.4 | 0.35 | 2 |
 | [PF-20261130-F01](items/PF-20261130-F01.txt) | Copy button in post file windows | blocked | deployed | 0.15 | 0.05 | 1 |
@@ -235,7 +236,6 @@ Where items came from and what is not yet folded in: [history](HISTORY.md).
 | [PF-20261129-F06](items/PF-20261129-F06.txt) | One theme with IE6-level support | untriaged | unknown | 0.6 | 0.1 | 2 |
 | [PF-20261129-F08](items/PF-20261129-F08.txt) | Calendar day composer less overwhelming | untriaged | unknown | 0.3 | 0.2 | 1 |
 | [PF-20261129-F09](items/PF-20261129-F09.txt) | Scrolling feed with a chosen algorithm | untriaged | unknown | 0.6 | 0.2 | 1 |
-| [PF-20261129-F10](items/PF-20261129-F10.txt) | Approve button reacts in its row | untriaged | unknown | 0.05 | 0.1 | 2 |
 | [PF-20261129-F13](items/PF-20261129-F13.txt) | Fewer taps to post a photo | untriaged | unknown | 0.2 | 0.3 | 1 |
 | [PF-20261129-F14](items/PF-20261129-F14.txt) | Show which user a claude post was for | untriaged | unknown | 0.15 | 0.1 | 3 |
 | [PF-20261129-F15](items/PF-20261129-F15.txt) | User approval and listing offline | untriaged | unknown | 0.4 | 0.05 | 1 |
@@ -289,6 +289,7 @@ Where items came from and what is not yet folded in: [history](HISTORY.md).
 | [PF-20261129-B03](items/PF-20261129-B03.txt) | Header Deploy now button disappears between pages | blocked | deployed | 0.1 | 0.1 | 1 |
 | [PF-20261129-B05](items/PF-20261129-B05.txt) | Recent: replies look like copies of one post | blocked | locally-verified | 0.15 | 0.15 | 1 |
 | [PF-20261130-B05](items/PF-20261130-B05.txt) | Posting skill doc says emoji are rejected | blocked | deployed | — | — | 1 |
+| [PF-20261202-B01](items/PF-20261202-B01.txt) | Board filter buttons misaligned in Ochre | blocked | locally-verified | — | — | 3 |
 | [PF-20261122-B01](items/PF-20261122-B01.txt) | Tools → Import failure line shows the elapsed time, not the reason | ready | unknown | 0.03 | 0.1 | 0 |
 | [PF-20261122-B02](items/PF-20261122-B02.txt) | Last import can show the wrong run for two imports in one second | ready | unknown | 0.05 | 0.03 | 0 |
 | [PF-20261122-B03](items/PF-20261122-B03.txt) | A queued import can wait when a one-task worker is busy with another task | ready | unknown | 0.15 | 0.1 | 0 |
@@ -369,7 +370,6 @@ Where items came from and what is not yet folded in: [history](HISTORY.md).
 | [PF-20261130-B02](items/PF-20261130-B02.txt) | Stock Ubuntu PHP labelled custom by the dependency checker | untriaged | unknown | — | — | 2 |
 | [PF-20261130-B03](items/PF-20261130-B03.txt) | Invalid FORUM_SITE_ID caught before deployment | untriaged | unknown | — | — | 1 |
 | [PF-20261201-B01](items/PF-20261201-B01.txt) | Quill --resume refuses the key options agents add | untriaged | unknown | — | — | 4 |
-| [PF-20261202-B01](items/PF-20261202-B01.txt) | Board filter buttons misaligned in Ochre | untriaged | unknown | — | — | 3 |
 
 ## Other
 
