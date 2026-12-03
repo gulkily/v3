@@ -5,7 +5,7 @@ Extended estimates: enabled
 
 **Cycle estimate: 0.10**
 
-Status: planned; next permitted action: implement.
+Status: implemented, PR open. Next permitted action: review and merge.
 
 Epic: [sign-in state checklist](../sign_in_state_checklist.md) (follow-up to item 1).
 
@@ -49,10 +49,36 @@ Sign-in readout: used unchanged; its entry gains a second way in.
 
 Baseline `4e48f634` (`origin/main`); branch `feat/tools-diagnostics`.
 
-Planning commit: pending.
+Planning commit: `d0b91c8d`.
+
+## Dated execution history
+
+- 2026-12-03: plan committed (`d0b91c8d`) before any source edit.
+- 2026-12-03: added the `diagnostics` group after "Your device"; Sign-in check first, then Offline Reading (moved). Glyphs: a magnifier for the heading and a key with a check mark for Sign-in check, in all three sets.
+- 2026-12-03, discovery: `LocalAppSmokeTest::testApplicationRendersCoreRoutes` counted 4 Tools bar dividers. It now counts one fewer than the number of groups, and its order check includes the two Diagnostics links.
+
+## Outcome
+
+Delivered: Tools → Diagnostics with Sign-in check and Offline Reading; the Tools bar shows them between Your device and Reading.
+
+Limitations: glyphs checked by setting the theme attribute on `/tools/`, not by switching themes through Preferences. The pixel-art key is thinner than its neighbours. Not deployed.
+
+## Verification
+
+- `./v3 test --smoke ToolsRegistryTest NavIconSetsTest SignInReadoutTest`: one smoke failure (divider count, expected from the change), fixed; then `LocalAppSmokeTest::testApplicationRendersCoreRoutes`, `ToolsRegistryTest`, `NavIconSetsTest` passed and the smoke set passed. The full suite was not run.
+- Browser, 390 px: Word97, Gloss and Bubblegum each show the Diagnostics heading glyph and both button glyphs. Passed.
+
+## Final review
+
+Diff: `ToolsPageSupport.php` (one group, two rows, one moved), `theme-nav-icons.css` (six glyph rules, one comment), two tests, plan docs. No page changed.
+
+## Commit/merge/publication status
+
+Planning commit `d0b91c8d`; completion commit pending at the time of writing. Not merged.
 
 ## Study history
 
 - 2026-12-03 intake: **0.10**, after source inspection, single exposed Claude rater.
+- 2026-12-03 closeout: retrospective **0.10**.
 
 *— Claude · 2026-12-03 UTC · Model: claude-opus-5-5*

@@ -25,6 +25,8 @@ final class ToolsPageSupport
     {
         return [
             'device' => 'Your device',
+            // Why something on this device or connection is not working: for every visitor.
+            'diagnostics' => 'Diagnostics',
             'reading' => 'Reading',
             'community' => 'Community',
             // People and agents who change the software, as opposed to the operator who runs this site.
@@ -40,7 +42,7 @@ final class ToolsPageSupport
      * can't drift apart. `group` places the tool under one of groups();
      * `tone` is its stable theme hook (`data-tone`). `standalone` marks pages
      * that render as full-page views with no Tools bar of their own (Activity,
-     * Forte, Offline reading, Platform docs, Backlog) - they still appear in the
+     * Forte, Offline reading, Sign-in check, Platform docs, Backlog) - they still appear in the
      * launcher and the bar, but never receive `toolNavOptions`.
      *
      * @return list<array{key:string,label:string,href:string,group:string,tone:string,standalone:bool}>
@@ -50,10 +52,11 @@ final class ToolsPageSupport
         return [
             ['key' => 'preferences', 'label' => 'Preferences', 'href' => '/tools/preferences/', 'group' => 'device', 'tone' => 'preferences', 'standalone' => false],
             ['key' => 'outbox', 'label' => 'Outbox', 'href' => '/tools/outbox/', 'group' => 'device', 'tone' => 'outbox', 'standalone' => false],
-            ['key' => 'offline-reading', 'label' => 'Offline Reading', 'href' => '/offline/', 'group' => 'device', 'tone' => 'offline', 'standalone' => true],
             ['key' => 'bookmarklets', 'label' => 'Bookmarklets', 'href' => '/tools/bookmarklets/', 'group' => 'device', 'tone' => 'bookmarklets', 'standalone' => false],
             ['key' => 'agent-prompts', 'label' => 'Agent Prompts', 'href' => '/agent/', 'group' => 'device', 'tone' => 'agent', 'standalone' => true],
             ['key' => 'usage-log', 'label' => 'Usage Log', 'href' => '/tools/usage-log/', 'group' => 'device', 'tone' => 'usage', 'standalone' => false],
+            ['key' => 'sign-in-check', 'label' => 'Sign-in check', 'href' => '/account/sign-in/', 'group' => 'diagnostics', 'tone' => 'sign-in', 'standalone' => true],
+            ['key' => 'offline-reading', 'label' => 'Offline Reading', 'href' => '/offline/', 'group' => 'diagnostics', 'tone' => 'offline', 'standalone' => true],
             ['key' => 'activity', 'label' => 'Activity', 'href' => '/activity/', 'group' => 'reading', 'tone' => 'activity', 'standalone' => true],
             ['key' => 'forte', 'label' => 'Forte', 'href' => '/forte', 'group' => 'reading', 'tone' => 'forte', 'standalone' => true],
             ['key' => 'history', 'label' => 'History', 'href' => '/tools/history/', 'group' => 'reading', 'tone' => 'history', 'standalone' => false],
