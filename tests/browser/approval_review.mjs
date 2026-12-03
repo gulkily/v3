@@ -22,6 +22,7 @@ try {
       window.gates = [];
       window.review = { label: 'Grant this key access as bob', consequence: 'bob already has 2 approved keys. This key will be able to act as bob.', target_identity_id: 'openpgp:' + 'b'.repeat(40) };
       window.fetch = async url => ({ headers: { get() { return ''; } }, text: async () => {
+        if (url === '/api/prepare_approval') window.prepared = (window.prepared || 0) + 1;
         if (url === '/api/prepare_approval') return JSON.stringify({ status: 'ok', prepare_token: 'token', post_id: 'approval', canonical_record: 'Author-Identity-ID: openpgp:' + fingerprint + '\n', approval_review: window.review });
         if (url === '/api/create_prepared_approval') {
           if (window.holdCreate) await new Promise(release => window.gates.push(release));
@@ -64,16 +65,19 @@ try {
     // The pending page: real markup shape and styles, five waiting rows.
     await page.evaluate(() => {
       const names = ['bob', 'carol', 'dave', 'erin', 'frank'];
-      const rows = names.map(name => `<tr data-role="pending-approval-row" data-profile-slug="${name}-slug" data-username="${name}"><td class="pending-approvals-user-cell" data-label="User"><a href="#">${name}</a></td><td class="pending-approvals-activity-cell" data-label="Recent activity"><div class="pending-approvals-activity"><a href="#">Hey</a></div></td><td class="pending-approvals-action-cell" data-label="Approve"><button type="button" class="pending-approvals-action-button" data-action="approve-user" data-profile-slug="${name}-slug">Approve</button></td></tr>`).join('');
+      // erin and frank are two keys of one username (differing only in case), like several guest keys.
+      const usernames = { erin: 'Guest', frank: 'guest' };
+      const rows = names.map(name => `<tr data-role="pending-approval-row" data-profile-slug="${name}-slug" data-username="${usernames[name] || name}"><td class="pending-approvals-user-cell" data-label="User"><a href="#">${name}</a></td><td class="pending-approvals-activity-cell" data-label="Recent activity"><div class="pending-approvals-activity"><a href="#">Hey</a></div></td><td class="pending-approvals-action-cell" data-label="Approve"><button type="button" class="pending-approvals-action-button" data-action="approve-user" data-profile-slug="${name}-slug">Approve</button></td></tr>`).join('');
       document.body.innerHTML = `<nav class="board-filter" aria-label="Users"><a aria-current="page" href="/users/pending">Waiting (5)</a></nav><section class="stack users-page" data-pending-approvals-root><article class="card" data-role="pending-approvals-feedback" hidden></article><article class="card" data-role="pending-approvals-empty" hidden><h2>No one is waiting.</h2></article><article class="card" data-role="pending-approvals-table"><table data-role="pending-approvals-table-element"><thead><tr><th class="pending-approvals-user-cell">User</th><th class="pending-approvals-activity-cell">Recent activity</th><th class="pending-approvals-action-cell">Approve</th></tr></thead><tbody data-role="pending-approvals-body">${rows}</tbody></table></article></section>`;
     });
     await page.addStyleTag({ path: 'public/assets/site.css' });
     await page.addStyleTag({ path: 'public/assets/pending-approvals.css' });
     await page.addScriptTag({ path: 'public/assets/pending_approvals.js' });
     await page.evaluate(() => document.dispatchEvent(new Event('DOMContentLoaded')));
-    const tops = () => page.evaluate(() => Object.fromEntries([...document.querySelectorAll('tr[data-username]')].map(row => [row.dataset.username, Math.round(row.getBoundingClientRect().top * 10) / 10])));
+    // Row tops relative to the document, so scrolling to reach a button doesn't count as movement.
+    const tops = () => page.evaluate(() => Object.fromEntries([...document.querySelectorAll('tr[data-username]')].map(row => [row.dataset.profileSlug.replace(/-slug$/, ''), Math.round((row.getBoundingClientRect().top + window.scrollY) * 10) / 10])));
     const before = await tops();
-    const approveIn = name => page.locator(`tr[data-username="${name}"] [data-action="approve-user"]`);
+    const approveIn = name => page.locator(`tr[data-profile-slug="${name}-slug"] [data-action="approve-user"]`);
     const feedbackHidden = () => page.locator('[data-role="pending-approvals-feedback"]').isHidden();
 
     // A failure shows in that row with closed Details; rows at and above it stay put; Approve comes back.
@@ -82,7 +86,7 @@ try {
       window.openpgp.sign = async () => { window.openpgp.sign = sign; throw new Error('Signing failed. Try again.'); };
     });
     await approveIn('bob').click();
-    await page.waitForSelector('tr[data-username="bob"] + tr[data-pending-approval-error] [role="alert"]');
+    await page.waitForSelector('tr[data-profile-slug="bob-slug"] + tr[data-pending-approval-error] [role="alert"]');
     assert.match(await page.locator('[data-pending-approval-error] [role="alert"]').textContent(), /Signing failed/);
     assert.equal(await page.locator('[data-pending-approval-error] details').getAttribute('open'), null);
     assert.match(await page.locator('[data-pending-approval-error] details pre').textContent(), /step: approval: sign\nerror: Error: Signing failed[\s\S]*target: bob-slug/);
@@ -114,19 +118,34 @@ try {
     await page.evaluate(() => { window.holdCreate = false; const [b, c, d] = window.gates; d(); b(); c(); window.gates = []; });
     await page.waitForFunction(() => document.querySelectorAll('tr[data-approved] .chip--approved').length === 3);
     assert.deepEqual(await tops(), before);
-    const chipBox = await page.locator('tr[data-username="bob"] .chip--approved').boundingBox();
+    const chipBox = await page.locator('tr[data-profile-slug="bob-slug"] .chip--approved').boundingBox();
     assert.ok(Math.abs(chipBox.width - buttonBox.width) < 1 && Math.abs(chipBox.height - buttonBox.height) < 1, 'Approved chip keeps the button box');
     assert.equal(await page.locator('nav.board-filter a').textContent(), 'Waiting (2)');
     assert.equal(await feedbackHidden(), true);
     assert.equal(await page.locator('[data-role="pending-approvals-empty"]').isHidden(), true);
 
+    // Same username: the second waits for the first (each changes the name's approved-key count, which is signed).
+    await page.evaluate(() => { window.holdCreate = true; window.prepared = 0; });
     await approveIn('erin').click();
     await approveIn('frank').click();
+    await page.waitForFunction(() => window.gates.length === 1);
+    assert.equal(await approveIn('erin').textContent(), 'Signing…');
+    assert.equal(await approveIn('frank').textContent(), 'Queued…');
+    assert.equal(await approveIn('frank').getAttribute('aria-busy'), 'true');
+    assert.ok(await approveIn('frank').evaluate(el => el.scrollWidth <= el.clientWidth + 1), 'the queued label fits its button');
+    assert.equal(await page.evaluate(() => window.prepared), 1, 'the queued approval is not prepared yet');
+    assert.deepEqual(await tops(), before);
+    await page.evaluate(() => { window.gates.shift()(); });
+    await page.waitForFunction(() => window.gates.length === 1);
+    assert.equal(await page.locator('tr[data-profile-slug="erin-slug"] .chip--approved').count(), 1);
+    assert.equal(await approveIn('frank').textContent(), 'Signing…');
+    await page.evaluate(() => { window.holdCreate = false; window.gates.shift()(); });
     await page.waitForFunction(() => document.querySelectorAll('.chip--approved').length === 5);
+    // With no one left, the empty-state card appears above the table; nothing is left to click.
     assert.equal(await page.locator('nav.board-filter a').textContent(), 'Waiting (0)');
     assert.equal(await page.locator('[data-role="pending-approvals-empty"]').isVisible(), true);
     assert.equal(dialogCount, 2);
     await context.close();
   }
-  console.log('PASS approval review: desktop/mobile profile confirmation, cancel, retry, missing review, step time limit; pending page: progress, success and failure (with Details) stay in the row, no row moves, the Approved chip keeps the button box, concurrent approvals finishing out of order, waiting count and empty state');
+  console.log('PASS approval review: desktop/mobile profile confirmation, cancel, retry, missing review, step time limit; pending page: progress, success and failure (with Details) stay in the row, no row moves, the Approved chip keeps the button box, concurrent approvals finishing out of order, same-username approvals queued one after another, waiting count and empty state');
 } finally { await browser.close(); }

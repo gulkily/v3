@@ -2825,7 +2825,14 @@ class LocalWriteService
             $targetProfileSlug = $this->requireAsciiToken((string) ($prepared['target_profile_slug'] ?? ''), 'target_profile_slug');
 
             $context = $this->approvalContext($authorIdentityId, $targetIdentityId, $threadId, (string) $prepared['parent_id']);
-            if (($prepared['approval_context'] ?? null) !== $context) {
+            $preparedContext = $prepared['approval_context'] ?? null;
+            if ($preparedContext !== $context) {
+                // The approved-key count is part of the signed review, so it must match too; when it is the only
+                // change, another approval for this username finished first and nothing needs reviewing again.
+                if (is_array($preparedContext) && array_key_exists('existing_key_count', $preparedContext)
+                    && array_diff_key($preparedContext, ['existing_key_count' => true]) === array_diff_key($context, ['existing_key_count' => true])) {
+                    throw new RuntimeException('Approval context changed: another approval for this username finished first. Approve again.');
+                }
                 throw new RuntimeException('Approval context changed. Refresh and review the account and key again before signing.');
             }
             if ($this->postTargetExists($postId)) {

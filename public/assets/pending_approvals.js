@@ -92,6 +92,26 @@
       row.after(errorRow);
     }
 
+    // Each approval for a username changes that username's approved-key count, which is part of the
+    // signed approval, so approvals for the same username run one after another; different names overlap.
+    const queues = new Map();
+    function queueFor(username, run) {
+      const key = String(username || "").toLowerCase();
+      if (!key) {
+        return { queued: false, done: run() };
+      }
+      const previous = queues.get(key);
+      const done = (previous ? previous.then(() => undefined, () => undefined) : Promise.resolve()).then(run);
+      const tail = done.then(() => undefined, () => undefined);
+      queues.set(key, tail);
+      tail.then(() => {
+        if (queues.get(key) === tail) {
+          queues.delete(key);
+        }
+      });
+      return { queued: Boolean(previous), done };
+    }
+
     root.addEventListener("click", async (event) => {
       const button = event.target instanceof Element
         ? event.target.closest('[data-action="approve-user"]')
@@ -121,15 +141,22 @@
       button.style.height = `${box.height}px`;
       button.disabled = true;
       button.setAttribute("aria-busy", "true");
-      button.textContent = "Signing…";
 
       const started = Date.now();
       let step = "approval: start";
-      try {
-        await approveUser(profileSlug, {
+      const { queued, done } = queueFor(row ? row.getAttribute("data-username") : "", () => {
+        button.textContent = "Signing…";
+        return approveUser(profileSlug, {
           confirm: false,
           onStep(name) { step = name; },
         });
+      });
+      if (queued) {
+        step = "approval: queued behind another approval for this username";
+        button.textContent = "Queued…";
+      }
+      try {
+        await done;
 
         // The row stays where it was, marked Approved, so everyone approved
         // on this visit stays in view and the next row doesn't shift under the finger.
