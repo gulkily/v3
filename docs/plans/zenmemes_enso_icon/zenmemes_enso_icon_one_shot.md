@@ -8,7 +8,7 @@ Effort study: `railspike-effort`, protocol P2, reference R1; [cycle ledger](../e
 
 **Cycle estimate: 0.08 (intake; scored after inspecting the icon paths and the JetLAG precedent, so not fully prospective)**
 
-Status: planned; next permitted action: implementation.
+Status: implemented and verified locally; PR pending; next action: maintainer review, merge, deploy, and re-adding ZenMemes to an iPhone home screen.
 
 ## Original request
 
@@ -56,9 +56,33 @@ A ZenMemes page's tab icon, apple-touch-icon, manifest icons and launch images a
 
 Starting revision and branch: `4fb7af047` on `main`; branch `feat/zenmemes-new-icon`.
 
-Planning commit: pending.
+Planning commit: `bf5e6b9a7`.
 
 ## Execution history
 
 - 2026-12-03: Disclosed order: draft assets were generated in the working tree while settling the design, before this plan was written. They were stashed, this plan committed, then restored; nothing was committed before the plan.
 - 2026-12-03: First draft (an open ring with a gap at upper right) read as a letter C / loading spinner; redrawn as a closed ensō whose tail overshoots inside its start. Dry-brush streaks tried and dropped (looked mechanical, grey at small sizes).
+- 2026-12-03: Assets restored from the stash; `FaviconRegistry` comment and the fresh install checklist's mention of "/favicon.ico's Z" now say ensō. Historical records that mention the Z are left as written.
+
+## Outcome
+
+Delivered as planned: favicon (16/32/48), app icons (180/192/512) and 11 launch images redrawn as the ensō at the same paths. No code paths changed. Other site profiles untouched.
+
+## Verification
+
+- `./v3 test --smoke PresentationSlotRegistryTest LocalAppSmokeTest::testFrontControllerDerivesManifestAndWorkerFromTheActiveProfile FastNavigationLayoutTest`: 505 of 505 (smoke set plus those tests).
+- ICO entries checked: 16, 32, 48 px, 32-bit PNG entries, same encoding as the file it replaces.
+- Checked by eye: 512 and 180 px icons, favicon at all three sizes on light and dark strips, the 750x1334 launch image.
+- Not checkable here: a real iPhone install and a live browser tab (need deployment). Full suite not run.
+
+## Final review
+
+Diff holds only the 15 icon files, one comment line, one checklist line and this cycle's records. No new components or dependencies (Pillow was used only in the uncommitted scratch script).
+
+Commit/merge/publication status: completion commit pending at time of writing; PR to follow; not merged or deployed.
+
+## Study closeout
+
+Retrospective scope assessment: 0.08 held (assets-only redraw following a precedent). Maintainer comfortable-fit judgment: pending.
+
+Attribution: Claude Opus 5.5, 2026-12-03 UTC.
