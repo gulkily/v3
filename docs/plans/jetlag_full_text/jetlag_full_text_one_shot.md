@@ -10,7 +10,7 @@ Extended estimates: disabled
 
 **Cycle estimate: 0.15 (intake)**
 
-Status: planned; next permitted action: implementation.
+Status: implemented and verified locally; PR pending; next permitted action: maintainer review.
 
 ## Original request
 
@@ -52,14 +52,34 @@ Concepts touched: site profile (one setting; update `docs/concepts/site_profile.
 
 Starting revisions and branch: `origin/main` `abdd45676`; branch `feat/jetlag-full-text`.
 
-Planning commit: pending.
+Planning commit: `0676fb6a4`.
 
 ## Dated execution history
 
-- 2026-12-03: record written.
+- 2026-12-03: record written; planning commit `0676fb6a4`.
+- 2026-12-03: `boardFullText` added to `SiteProfileRegistry` (validated with the other board booleans), set on jetlag. `BoardPageController` passes `fullText` to `thread_card.php`, which renders `root_post_body` through `$renderPostBody` in a `body thread-card__body` div (plus `post-markdown` for Markdown posts) in place of the preview. Offline: `data-board-full-text` on the reader; `appendThreadCards` shows the whole body as text lines (image references skipped) instead of the two-line preview.
+- 2026-12-03, risk check: pledge-line hiding only applies to a thread page with an active campaign; JetLAG has none, so the card shows the post as written. Untitled posts take their title from the first line, so that line shows twice (title and body), as on the thread page.
+
+## Verification
+
+- New `BoardListTest::testFullTextSiteShowsTheWholeFirstPostOnTheBoard` (jetlag shows every line, no preview, offline attribute on; chouse keeps the one-line preview, attribute off); `SiteProfileRegistryTest` board-settings test covers `boardFullText`.
+- `tests/browser/offline_board_toolbar.cjs`: small-site block now checks the whole body and no preview line; passed.
+- `./v3 test --smoke BoardListTest SiteProfileRegistryTest PresentationProfileMatrixTest OfflineSnapshotPresentationTest`: 535 run, 535 passed. Full suite not run.
+- Browser (Chrome, 390 px, light and dark, local `php -S` with `FORUM_SITE_ID=jetlag`): multi-line post, Markdown list post and a long pinned post render in full; no page errors.
+
+## Outcome
+
+Delivered: JetLAG HQ's board shows each thread's full first post, online and offline; other sites unchanged. Not verified: images/embeds in a card on jetlaghq.com (same renderer as the thread page); offline on jetlaghq.com itself (waits on `private_site_offline`).
+
+## Final review
+
+Diff within the allowed paths; card body reuses the paned board's rendering call; no CSS needed (the card's existing `.body` styles apply). Concept entry updated. `git diff --check` clean.
+
+Commit/merge/publication status: completion commit pending at writing; PR pending.
 
 ## Study history
 
 - 2026-12-03 UTC, intake: **0.15**. Claude, single exposed rater (intake after reading the card and board query).
+- 2026-12-03 UTC, closeout: **0.15**.
 
 Attribution: Claude · 2026-12-03 UTC · Model: claude-opus-5-5

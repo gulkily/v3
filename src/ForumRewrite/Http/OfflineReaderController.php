@@ -25,6 +25,7 @@ final class OfflineReaderController
                 // The offline board follows the site's board settings, like the online one.
                 'boardControls' => \ForumRewrite\SiteProfileRegistry::boardControls(),
                 'composerPosition' => \ForumRewrite\SiteProfileRegistry::composerPosition(),
+                'boardFullText' => \ForumRewrite\SiteProfileRegistry::boardFullText(),
             ],
             'Offline Reader',
             'board',

@@ -168,7 +168,8 @@
           labels: snapshotPresentation.threadLabels(row[7]),
           boardTags: snapshotPresentation.tagsFromJson(row[8]),
           score: Number(row[9] || 0),
-          nextLine: row[2] ? snapshotPresentation.nextBodyLine(row[10]) : ""
+          nextLine: row[2] ? snapshotPresentation.nextBodyLine(row[10]) : "",
+          body: String(row[10] || "")
         };
       });
     },
@@ -473,7 +474,13 @@
       details.append(summary, menu);
       filter.appendChild(details);
     },
-    appendThreadCards: function (content, threads, onSelect) {
+    // The whole post as text lines for a full-text board card; image references are data, not text.
+    fullBodyLines: function (body) {
+      return String(body || "").replace(/\s+$/, "").split(/\r\n|\r|\n/).filter(function (line) {
+        return !/^Image-v1: /.test(line);
+      });
+    },
+    appendThreadCards: function (content, threads, onSelect, fullText) {
       threads.forEach(function (thread) {
         var card = document.createElement("article");
         card.className = "card thread-card";
@@ -505,11 +512,22 @@
         meta.className = "meta";
         meta.textContent = "by " + thread.author + (thread.createdAt ? " on " + thread.createdAt : "");
         card.appendChild(meta);
+        // A full-text site (data-board-full-text) shows the whole post, as its online board does.
+        var bodyLines = fullText ? snapshotPresentation.fullBodyLines(thread.body) : [];
+        if (bodyLines.length) {
+          var body = document.createElement("p");
+          body.className = "body thread-card__body";
+          bodyLines.forEach(function (line, index) {
+            if (index) body.appendChild(document.createElement("br"));
+            body.appendChild(document.createTextNode(line));
+          });
+          card.appendChild(body);
+        }
         // Offline cards show one more body line than the first (the online list stays one line).
         var previewLines = [];
         if (thread.preview.trim() !== snapshotPresentation.threadTitle(thread.subject, thread.preview).trim()) previewLines.push(thread.preview);
         if (thread.nextLine) previewLines.push(thread.nextLine);
-        if (previewLines.length) {
+        if (previewLines.length && !bodyLines.length) {
           var preview = document.createElement("p");
           preview.className = "thread-card__preview";
           previewLines.forEach(function (line, index) {
@@ -554,7 +572,7 @@
           onBoardChange: options.onBoardChange,
         });
       }
-      snapshotPresentation.appendThreadCards(options.content, rows, options.onSelect);
+      snapshotPresentation.appendThreadCards(options.content, rows, options.onSelect, options.fullText === true);
       if (!rows.length) {
         var empty = document.createElement("p");
         empty.className = "meta";
@@ -907,6 +925,7 @@
         boardPath: boardPath,
         // A site without board controls (data-board-controls="0") shows none offline either.
         boardControls: root.dataset.boardControls !== "0",
+        fullText: root.dataset.boardFullText === "1",
         emptyMessage: boardState.tag ? "No saved threads match #" + boardState.tag + "."
           : boardState.view === "liked" ? "No liked public threads were included in this snapshot."
           : "No recent public threads were included in this snapshot.",

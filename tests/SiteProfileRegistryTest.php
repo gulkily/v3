@@ -232,6 +232,9 @@ final class SiteProfileRegistryTest
             assertSame(['liked', true, true, 'top'], [SiteProfileRegistry::boardDefaultView(), SiteProfileRegistry::boardControls(), SiteProfileRegistry::listingQuery(), SiteProfileRegistry::composerPosition()]);
             putenv('FORUM_SITE_ID=jetlag');
             assertSame(['all', false, false, 'bottom'], [SiteProfileRegistry::boardDefaultView(), SiteProfileRegistry::boardControls(), SiteProfileRegistry::listingQuery(), SiteProfileRegistry::composerPosition()]);
+            assertSame(true, SiteProfileRegistry::boardFullText());
+            putenv('FORUM_SITE_ID=chouse');
+            assertSame(false, SiteProfileRegistry::boardFullText());
         } finally {
             putenv('FORUM_SITE_ID');
         }
@@ -240,6 +243,7 @@ final class SiteProfileRegistryTest
             ['boardDefaultView', 'top', 'Site profile chouse boardDefaultView must be liked or all.'],
             ['boardControls', 'no', 'Site profile chouse boardControls must be true or false.'],
             ['listingQuery', 0, 'Site profile chouse listingQuery must be true or false.'],
+            ['boardFullText', 'yes', 'Site profile chouse boardFullText must be true or false.'],
             ['composerPosition', 'end', 'Site profile chouse composerPosition must be top or bottom.'],
         ];
         foreach ($cases as [$key, $value, $message]) {

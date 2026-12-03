@@ -210,6 +210,31 @@ final class BoardListTest
         }
     }
 
+    public function testFullTextSiteShowsTheWholeFirstPostOnTheBoard(): void
+    {
+        [$repositoryRoot, $databasePath] = $this->createTempEnvironment(0);
+        file_put_contents($repositoryRoot . '/records/posts/board-list-full.txt',
+            "Post-ID: board-list-full\nCreated-At: 2026-06-04T00:00:00Z\nBoard-Tags: general\nSubject: Rideshare\n\nWho is driving up Friday?\nI can take two people.\n\nMeet at Alewife.\n");
+        $this->runCommand($repositoryRoot, 'git add .');
+        $this->runCommand($repositoryRoot, 'git commit -m "A longer post"');
+        try {
+            putenv('FORUM_SITE_ID=jetlag');
+            $board = $this->render(new Application(dirname(__DIR__), $repositoryRoot, $databasePath), '/');
+            assertStringContains('<div class="body thread-card__body">Who is driving up Friday?<br />', $board);
+            assertStringContains('Meet at Alewife.', $board, 'Lines after the first show too.');
+            assertStringNotContains('class="thread-card__preview"', $board);
+            assertStringContains('data-board-full-text="1"', $this->render(new Application(dirname(__DIR__), $repositoryRoot, $databasePath), '/offline/reader/'));
+
+            putenv('FORUM_SITE_ID=chouse');
+            $chouse = $this->render(new Application(dirname(__DIR__), $repositoryRoot, $databasePath), '/?view=all');
+            assertStringContains('<p class="thread-card__preview">Who is driving up Friday?</p>', $chouse, 'Other sites keep the one-line preview.');
+            assertStringNotContains('Meet at Alewife.', $chouse);
+            assertStringContains('data-board-full-text="0"', $this->render(new Application(dirname(__DIR__), $repositoryRoot, $databasePath), '/offline/reader/'));
+        } finally {
+            putenv('FORUM_SITE_ID');
+        }
+    }
+
     public function testGalleryHomeSiteShowsGalleryAtTheBareHomePage(): void
     {
         [$repositoryRoot, $databasePath] = $this->createTempEnvironment(0);
