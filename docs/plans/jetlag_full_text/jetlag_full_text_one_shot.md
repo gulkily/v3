@@ -75,7 +75,7 @@ Delivered: JetLAG HQ's board shows each thread's full first post, online and off
 
 Diff within the allowed paths; card body reuses the paned board's rendering call; no CSS needed (the card's existing `.body` styles apply). Concept entry updated. `git diff --check` clean.
 
-Commit/merge/publication status: completion commit pending at writing; PR pending.
+Commit/merge/publication status: completion commit `587020561`; PR opened from `feat/jetlag-full-text`.
 
 ## Study history
 
