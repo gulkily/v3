@@ -79,7 +79,7 @@ Delivered: JetLAG HQ follows the device's light/dark setting with no theme picke
 
 Diff limited to the allowed paths plus the two test-support files above; no duplicate components (filter in the existing nav builder, existing `toolsNav` slot). Concept entry updated.
 
-Commit/merge/publication status: completion commit pending at writing; branch `feat/jetlag-nav-trim` stacked on `feat/jetlag-board-trim`; neither pushed.
+Commit/merge/publication status: completion commit `a51e38a51`; branch `feat/jetlag-nav-trim` stacked on `feat/jetlag-board-trim`; neither pushed.
 
 ## Study history
 
