@@ -132,6 +132,7 @@ window.forumAccountInitialNameHint();
   <details class="account-key-advanced" id="key-advanced">
     <summary>Advanced <span class="meta">Keys, linking, storage</span></summary>
     <div class="stack">
+      <p class="meta"><a href="/account/sign-in/">Sign-in check</a></p>
       <p class="meta account-key-profile-link" data-role="profile-link-wrap"<?= $viewerProfileHref === '' ? ' hidden' : '' ?>><a data-role="profile-link" href="<?= $e($viewerProfileHref !== '' ? $viewerProfileHref : '/account/key/') ?>"><?= $e($viewerProfileLabel !== '' ? $viewerProfileLabel : 'This key’s profile') ?></a></p>
       <details class="account-key-reveal" id="key-keys">
         <summary>Keys</summary>
