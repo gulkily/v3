@@ -28,7 +28,7 @@ Standing rules for every PR in this review; followed so far, so they stay untick
   - `public/assets/*.PROVENANCE` and code comments, for things kept on purpose (the OpenPGP source map).
   - `git log -S<name>`, to see whether a caller was removed on purpose and when.
 - [ ] **Before rating something as removable, list its test callers too.** A member only tests use may be a test seam (fixture helper, reference algorithm, single-page entry point) rather than dead code. Search without a display limit and include reflection strings.
-- [ ] **Check that new tests run.** `tests/run.php` lists test files explicitly; `TestFileRegistrationTest` now fails when a `*Test.php` file is missing from it.
+- [ ] **Check that new tests run.** `tests/run.php` runs every `tests/*Test.php`; its list only fixes the order of the files it names (TestRunnerBehaviorTest covers discovery). The old `TestFileRegistrationTest` was retired on 2026-12-02.
 - [ ] Start from the earlier audit, `docs/plans/codebase_cleanup_audit_findings_v1.md`. It already resolved some false leads, including the OpenPGP pair.
 - [ ] **Intentional-duplicate rule.** If something looks unused or duplicated but is kept on purpose, the reason has to be visible *at the file*, not just in a plan doc:
   - Vendored third-party files get a `<name>.PROVENANCE` sidecar (upstream, version, integrity, SHA-256, modifications, why it's here, how to update) and a `<name>.LICENSE`. Examples: `qrcode-generator.PROVENANCE`, `openpgp.PROVENANCE` (PR #139).

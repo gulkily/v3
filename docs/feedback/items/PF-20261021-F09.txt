@@ -5,6 +5,7 @@ Workflow: untriaged
 Created: 2026-10-21
 Evidence: unknown
 Estimate: 0.15
+Impact: 0.05
 Aliases: 2026-10-21/F09, 2026-10-30/F37
 
 Request:
@@ -24,3 +25,4 @@ Estimate 0.15 is inherited from October 21 feedback-only triage. Recommended wor
 Historical triage: docs/plans/zenmemes_meta_feedback_2026-10-21_mini_triage.md
 History: docs/plans/production_feedback_register.md#pf-20261021-f09
 October 30 summary row F37: Use the small square View query button from /tools/codebase. Status there: Open — resolution not verified (docs/plans/zenmemes_meta_feedback_2026-10-30_summary.md)
+Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only; impact awaits the maintainer): impact 0.05. Consistency nit.

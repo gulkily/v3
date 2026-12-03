@@ -27,7 +27,7 @@ final class PrivateMessageHistorySyncStore
         $pdo->exec('CREATE TABLE IF NOT EXISTS history_sync_sender_scan (account TEXT NOT NULL, source TEXT NOT NULL, target TEXT NOT NULL, after_id TEXT NOT NULL, PRIMARY KEY(account,source))');
         foreach(PrivateMessageHistoryRevision::statements('history_sync_transfers','history_arrivals',["@.account || ':' || @.target"]) as $sql) $pdo->exec($sql);
         $pdo->exec('CREATE TABLE IF NOT EXISTS history_donor_revision (account TEXT PRIMARY KEY, token TEXT NOT NULL)');
-        $pdo->exec("CREATE TRIGGER IF NOT EXISTS history_donor_delete AFTER DELETE ON history_sync_transfers BEGIN INSERT INTO history_donor_revision VALUES (OLD.source,lower(hex(randomblob(16)))) ON CONFLICT(account) DO UPDATE SET token=excluded.token; END");
+        $pdo->exec("CREATE TRIGGER IF NOT EXISTS history_donor_delete AFTER DELETE ON history_sync_transfers BEGIN INSERT INTO history_donor_revision (account,token) VALUES (OLD.source,lower(hex(randomblob(16)))) ON CONFLICT(account) DO UPDATE SET token=excluded.token; END");
         PrivateMessageHistoryRevision::ensureEpoch($pdo,'history_arrivals');
         PrivateMessageHistoryRevision::ensureEpoch($pdo,'history_donor');
         $pdo->exec('CREATE TABLE IF NOT EXISTS history_sync_schedule (account TEXT NOT NULL, source TEXT NOT NULL, mode TEXT NOT NULL, state TEXT NOT NULL, PRIMARY KEY(account,source,mode))');
@@ -44,7 +44,7 @@ final class PrivateMessageHistorySyncStore
     }
     public function saveVerification(string $account, string $source, string $mode, array $state): void
     {
-        $q=$this->pdo->prepare('INSERT INTO history_sync_verification VALUES (?,?,?,?) ON CONFLICT(account,source,mode) DO UPDATE SET state=excluded.state');
+        $q=$this->pdo->prepare('INSERT INTO history_sync_verification (account,source,mode,state) VALUES (?,?,?,?) ON CONFLICT(account,source,mode) DO UPDATE SET state=excluded.state');
         $q->execute([$account,$source,$mode,json_encode($state,JSON_THROW_ON_ERROR)]);
     }
     public function donorRevision(string $source): string { return PrivateMessageHistoryRevision::token($this->pdo,'history_donor',$source); }
@@ -57,7 +57,7 @@ final class PrivateMessageHistorySyncStore
     }
     public function saveSchedule(string $account, string $source, string $mode, array $state): void
     {
-        $q=$this->pdo->prepare('INSERT INTO history_sync_schedule VALUES (?,?,?,?) ON CONFLICT(account,source,mode) DO UPDATE SET state=excluded.state');
+        $q=$this->pdo->prepare('INSERT INTO history_sync_schedule (account,source,mode,state) VALUES (?,?,?,?) ON CONFLICT(account,source,mode) DO UPDATE SET state=excluded.state');
         $q->execute([$account,$source,$mode,json_encode($state,JSON_THROW_ON_ERROR)]);
     }
     public function destination(string $account, string $source, string $target, string $revision): array
@@ -67,7 +67,7 @@ final class PrivateMessageHistorySyncStore
     }
     public function saveDestination(string $account, string $source, string $target, string $revision, string $after, bool $finished): void
     {
-        $q=$this->pdo->prepare('INSERT INTO history_sync_destinations VALUES (?,?,?,?,?,?) ON CONFLICT(account,source,target) DO UPDATE SET revision=excluded.revision,after_id=excluded.after_id,finished=excluded.finished');
+        $q=$this->pdo->prepare('INSERT INTO history_sync_destinations (account,source,target,revision,after_id,finished) VALUES (?,?,?,?,?,?) ON CONFLICT(account,source,target) DO UPDATE SET revision=excluded.revision,after_id=excluded.after_id,finished=excluded.finished');
         $q->execute([$account,$source,$target,$revision,$after,(int)$finished]);
     }
     public function pendingDestination(string $account, string $source, string $revision, string $after=''): ?string
@@ -77,7 +77,7 @@ final class PrivateMessageHistorySyncStore
     }
     public function recordActivity(string $account, string $source, int $now): void
     {
-        $q=$this->pdo->prepare('INSERT INTO history_sync_activity VALUES (?,?,?) ON CONFLICT(account,source) DO UPDATE SET active_at=excluded.active_at WHERE excluded.active_at>=active_at+5 OR excluded.active_at<active_at');
+        $q=$this->pdo->prepare('INSERT INTO history_sync_activity (account,source,active_at) VALUES (?,?,?) ON CONFLICT(account,source) DO UPDATE SET active_at=excluded.active_at WHERE excluded.active_at>=active_at+5 OR excluded.active_at<active_at');
         $q->execute([$account,$source,$now]);
     }
     public function recentActivity(string $account, int $limit = 16): array
@@ -100,7 +100,7 @@ final class PrivateMessageHistorySyncStore
             // redundant durable write while other clients are being admitted.
             if ($retry>0) {$this->pdo->exec('COMMIT');return $retry;}
             $events[]=[$source,$now];
-            $q=$this->pdo->prepare('INSERT INTO history_sync_admission VALUES (?,?) ON CONFLICT(account) DO UPDATE SET events=excluded.events');
+            $q=$this->pdo->prepare('INSERT INTO history_sync_admission (account,events) VALUES (?,?) ON CONFLICT(account) DO UPDATE SET events=excluded.events');
             $q->execute([$account,json_encode($events,JSON_THROW_ON_ERROR)]);
             $this->pdo->exec('COMMIT');
             return max(0,$retry);
@@ -117,7 +117,7 @@ final class PrivateMessageHistorySyncStore
     {
         if($this->checkpoint($account,$source,$sender)===['target'=>$target,'after_id'=>$after]) return;
         $table=$sender?'history_sync_sender_scan':'history_sync_scan';
-        $q=$this->pdo->prepare('INSERT INTO '.$table.' VALUES (?,?,?,?) ON CONFLICT(account,source) DO UPDATE SET target=excluded.target,after_id=excluded.after_id WHERE target!=excluded.target OR after_id!=excluded.after_id');
+        $q=$this->pdo->prepare('INSERT INTO '.$table.' (account,source,target,after_id) VALUES (?,?,?,?) ON CONFLICT(account,source) DO UPDATE SET target=excluded.target,after_id=excluded.after_id WHERE target!=excluded.target OR after_id!=excluded.after_id');
         $q->execute([$account,$source,$target,$after]);
     }
     public function transferItems(string $transfer): array
@@ -151,7 +151,7 @@ final class PrivateMessageHistorySyncStore
         $id=hash('sha256',json_encode([$account,$source,$target,$ciphertext,$items],JSON_THROW_ON_ERROR));
         $this->pdo->beginTransaction();
         try {
-            $q=$this->pdo->prepare('INSERT INTO history_sync_transfers VALUES (?,?,?,?,?) ON CONFLICT(transfer_id) DO NOTHING');
+            $q=$this->pdo->prepare('INSERT INTO history_sync_transfers (transfer_id,account,source,target,ciphertext) VALUES (?,?,?,?,?) ON CONFLICT(transfer_id) DO NOTHING');
             $q->execute([$id,$account,$source,$target,$ciphertext]);
             $old=[];
             foreach($items as $item) {
@@ -159,7 +159,7 @@ final class PrivateMessageHistorySyncStore
                 $q->execute([$account,$source,$target,$item['message_id']]);
                 if($prior=$q->fetchColumn()) $old[]=$prior;
                 // Keep acknowledged ciphertext reachable; unconfirmed bad uploads can be replaced.
-                $q=$this->pdo->prepare("INSERT INTO history_sync_items VALUES (?,?,?,?,?,?) ON CONFLICT(account,source,target,message_id) DO UPDATE SET digest=excluded.digest,transfer_id=excluded.transfer_id WHERE history_sync_items.digest!=excluded.digest OR NOT EXISTS(SELECT 1 FROM history_sync_coverage c JOIN history_sync_transfers t ON t.transfer_id=c.transfer_id WHERE c.account=history_sync_items.account AND c.target=history_sync_items.target AND c.message_id=history_sync_items.message_id AND c.digest=history_sync_items.digest AND c.transfer_id=history_sync_items.transfer_id)");
+                $q=$this->pdo->prepare("INSERT INTO history_sync_items (account,source,target,message_id,digest,transfer_id) VALUES (?,?,?,?,?,?) ON CONFLICT(account,source,target,message_id) DO UPDATE SET digest=excluded.digest,transfer_id=excluded.transfer_id WHERE history_sync_items.digest!=excluded.digest OR NOT EXISTS(SELECT 1 FROM history_sync_coverage c JOIN history_sync_transfers t ON t.transfer_id=c.transfer_id WHERE c.account=history_sync_items.account AND c.target=history_sync_items.target AND c.message_id=history_sync_items.message_id AND c.digest=history_sync_items.digest AND c.transfer_id=history_sync_items.transfer_id)");
                 $q->execute([$account,$source,$target,$item['message_id'],$item['digest'],$id]);
             }
             foreach(array_unique(array_merge($old,[$id])) as $candidate) {
@@ -173,10 +173,102 @@ final class PrivateMessageHistorySyncStore
     {
         $this->pdo->beginTransaction();
         try {
-            $q=$this->pdo->prepare('INSERT INTO history_sync_coverage VALUES (?,?,?,?,?) ON CONFLICT(account,target,message_id) DO UPDATE SET digest=excluded.digest,transfer_id=excluded.transfer_id WHERE digest!=excluded.digest OR transfer_id!=excluded.transfer_id');
+            $q=$this->pdo->prepare('INSERT INTO history_sync_coverage (account,target,message_id,digest,transfer_id) VALUES (?,?,?,?,?) ON CONFLICT(account,target,message_id) DO UPDATE SET digest=excluded.digest,transfer_id=excluded.transfer_id WHERE digest!=excluded.digest OR transfer_id!=excluded.transfer_id');
             foreach($items as $item) $q->execute([$account,$target,$item['message_id'],$item['digest'],$item['transfer_id']??'']);
             $this->pdo->commit();
         } catch (\Throwable $e) { $this->pdo->rollBack();throw $e; }
+    }
+    /**
+     * Stores a pulled transfer under its original ID. Local transfers and items always win.
+     * @param array{transfer_id:string,source:string,target:string,ciphertext:string,items:list<array{message_id:string,digest:string}>} $transfer
+     * @return 'added'|'existing'|'mismatch'
+     */
+    public function importTransfer(string $account, array $transfer): string
+    {
+        foreach (['transfer_id', 'source', 'target', 'ciphertext'] as $field) {
+            if (!is_string($transfer[$field] ?? null) || $transfer[$field] === '') throw new \InvalidArgumentException('Pulled transfer is missing ' . $field . '.');
+        }
+        if (preg_match('/^[a-f0-9]{64}$/D', $transfer['transfer_id']) !== 1 || !is_array($transfer['items'] ?? null)) {
+            throw new \InvalidArgumentException('Pulled transfer is malformed.');
+        }
+        $this->pdo->beginTransaction();
+        try {
+            $q = $this->pdo->prepare('INSERT INTO history_sync_transfers (transfer_id, account, source, target, ciphertext) VALUES (?,?,?,?,?) ON CONFLICT(transfer_id) DO NOTHING');
+            $q->execute([$transfer['transfer_id'], $account, $transfer['source'], $transfer['target'], $transfer['ciphertext']]);
+            $outcome = $q->rowCount() === 1 ? 'added' : 'existing';
+            if ($outcome === 'existing') {
+                $q = $this->pdo->prepare('SELECT 1 FROM history_sync_transfers WHERE transfer_id=? AND account=? AND source=? AND target=? AND ciphertext=?');
+                $q->execute([$transfer['transfer_id'], $account, $transfer['source'], $transfer['target'], $transfer['ciphertext']]);
+                if ($q->fetchColumn() === false) { $this->pdo->rollBack(); return 'mismatch'; }
+            }
+            $q = $this->pdo->prepare('INSERT INTO history_sync_items (account, source, target, message_id, digest, transfer_id) VALUES (?,?,?,?,?,?) ON CONFLICT(account,source,target,message_id) DO NOTHING');
+            foreach ($transfer['items'] as $item) {
+                if (!is_string($item['message_id'] ?? null) || !is_string($item['digest'] ?? null)) throw new \InvalidArgumentException('Pulled transfer item is malformed.');
+                $q->execute([$account, $transfer['source'], $transfer['target'], $item['message_id'], $item['digest'], $transfer['transfer_id']]);
+            }
+            $this->pdo->commit();
+            return $outcome;
+        } catch (\Throwable $e) { if ($this->pdo->inTransaction()) $this->pdo->rollBack(); throw $e; }
+    }
+
+    /** @return list<string> donor key fingerprints of transfers to this target */
+    public function sourcesFor(string $account, string $target): array
+    {
+        $q = $this->pdo->prepare('SELECT DISTINCT source FROM history_sync_transfers WHERE account = ? AND target = ? ORDER BY source');
+        $q->execute([$account, $target]);
+        return $q->fetchAll(PDO::FETCH_COLUMN);
+    }
+
+    /**
+     * Transfers to this target key that still hold uncovered messages, by transfer ID. A message is
+     * done once any transfer covers it, so its other donors' transfers are not offered again.
+     * @return array{transfers:list<array<string, mixed>>,next:?string}
+     */
+    public function unverifiedFor(string $account, string $target, string $after = '', int $limit = 10): array
+    {
+        $q = $this->pdo->prepare('SELECT DISTINCT t.transfer_id, t.source, t.target, t.ciphertext FROM history_sync_transfers t
+            JOIN history_sync_items i ON i.transfer_id = t.transfer_id AND i.account = t.account
+            WHERE t.account = ? AND t.target = ? AND t.transfer_id > ?
+              AND NOT EXISTS (SELECT 1 FROM history_sync_coverage c WHERE c.account = i.account AND c.target = i.target
+                AND c.message_id = i.message_id AND c.digest = i.digest)
+            ORDER BY t.transfer_id LIMIT ' . (max(1, min(25, $limit)) + 1));
+        $q->execute([$account, $target, $after]);
+        $rows = $q->fetchAll();
+        $more = count($rows) > $limit;
+        $rows = array_slice($rows, 0, $limit);
+        $items = $this->pdo->prepare('SELECT message_id, digest FROM history_sync_items WHERE account = ? AND transfer_id = ? ORDER BY message_id');
+        foreach ($rows as &$row) {
+            $items->execute([$account, $row['transfer_id']]);
+            $row['items'] = $items->fetchAll();
+        }
+        unset($row);
+        return ['transfers' => $rows, 'next' => $more && $rows !== [] ? (string) $rows[count($rows) - 1]['transfer_id'] : null];
+    }
+
+    /**
+     * Transfers whose destination is this account (and, when given, this target key), for the given messages. Each carries
+     * only the items for those messages; a transfer spanning pages repeats on each page.
+     *
+     * @param list<string> $messageIds
+     * @return list<array{transfer_id:string,source:string,target:string,ciphertext:string,items:list<array{message_id:string,digest:string}>}>
+     */
+    public function transfersFor(string $account, array $messageIds, ?string $target = null): array
+    {
+        if ($messageIds === []) return [];
+        $marks = implode(',', array_fill(0, count($messageIds), '?'));
+        $q = $this->pdo->prepare("SELECT t.transfer_id, t.source, t.target, t.ciphertext, i.message_id, i.digest
+            FROM history_sync_items i JOIN history_sync_transfers t ON t.transfer_id = i.transfer_id
+            WHERE i.account = ? AND t.account = i.account AND i.message_id IN ($marks)" . ($target === null ? '' : ' AND t.target = ?') . "
+            ORDER BY t.transfer_id, i.message_id");
+        $q->execute(array_merge([$account], array_values($messageIds), $target === null ? [] : [$target]));
+        $transfers = [];
+        foreach ($q->fetchAll() as $row) {
+            $id = $row['transfer_id'];
+            $transfers[$id] ??= ['transfer_id' => $id, 'source' => $row['source'], 'target' => $row['target'],
+                'ciphertext' => $row['ciphertext'], 'items' => []];
+            $transfers[$id]['items'][] = ['message_id' => $row['message_id'], 'digest' => $row['digest']];
+        }
+        return array_values($transfers);
     }
     public function candidate(string $account, string $target, string $id, string $digest, string $transfer): ?array
     {

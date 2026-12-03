@@ -16,10 +16,13 @@ ReadModelThreadLabelsTest
 # Routing and pages
 WebServerRoutingTest
 LocalDevelopmentImportTest::testOnlyLocalDevelopmentRequestsReceiveImportControls
+ContactsImportTest::testConfirmPersistsAcrossRestartAndCancelDoesNotWrite
 ApiRouteCatalogTest
 AuthNavigationTest
 AppNavigationPlacementTest
 BoardListTest
+GalleryPageTest::testHomeThumbnailsOpenThePaginatedZenGallery
+SupportWallTest
 BoardSearchTest
 PlatformDocsCatalogTest
 ThemeRegistryTest
@@ -50,6 +53,7 @@ PrivateMessageStoreTest
 OfflineSnapshotPublisherTest
 
 # CLI and the test runner itself
+DevServerStartTest::testFallbackServesRequestsRegistersActualPortAndStopsWithoutPcntl
 StatusCommandTest
 TestRunnerBehaviorTest
 
@@ -57,3 +61,6 @@ TestRunnerBehaviorTest
 UsageReportUploadTest
 UsageJourneysTest
 UsageNamesTest
+
+# Source rules
+SqlInsertColumnsTest

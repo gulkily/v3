@@ -4,6 +4,8 @@ Kind: feature
 Workflow: untriaged
 Created: 2026-11-04
 Evidence: unknown
+Estimate: 0.25
+Impact: 0.1
 
 Request:
 Recent should show the same options as Activity and expand into the same data. Forte is a reported workaround.
@@ -15,3 +17,4 @@ Sources:
 Notes:
 Distinct from creating the simple recent page in PF-20261021-F04; reconcile any overlap during scope review.
 Intake: docs/feedback/triage/2026-11-04_proposals.txt (approved by maintainer 2026-11-04). Local snapshot review only; reported runtime/device conditions were not replayed.
+Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only; impact awaits the maintainer): effort 0.25, impact 0.1. Page parity.

@@ -163,6 +163,10 @@
 .image-upload-preview img { display: block; max-width: 100%; max-height: 120px; width: auto; height: auto; border-radius: .35rem; }
 .image-upload-status { margin: .5rem 0; overflow-wrap: anywhere; }
 .image-upload-status[data-error="true"] { color: var(--danger-color, #a52323); }
+.image-size-choices { display: flex; flex-wrap: wrap; gap: 0 .75rem; }
+.image-size-choice { display: inline-flex; align-items: center; gap: .4rem; min-height: 44px; cursor: pointer; }
+.image-size-choice input { width: 1.1rem; height: 1.1rem; margin: 0; flex: none; }
+.image-size-choice .meta { font-weight: normal; }
 .image-photo-details { margin-top: .5rem; }
 .image-photo-details-list { display: flex; flex-direction: column; }
 .image-photo-detail { display: flex; align-items: flex-start; gap: .75rem; min-height: 44px; box-sizing: border-box; padding: .6rem 0; border-top: 1px solid var(--line); cursor: pointer; }
@@ -237,8 +241,10 @@
 :root .compose-tools > .compose-disclosure:not([open]) > summary:hover { opacity: 1; }
 :root .compose-tools > .compose-disclosure:not([open]) > summary::after { margin-left: .15rem; }
 /* When and Fill share a row: the phrase grows, Fill sits at the end of the box. */
-.compose-event-when { display: flex; align-items: flex-end; gap: .5rem; margin-top: .5rem; }
-.compose-event-when > label { flex: 1 1 auto; min-width: 0; margin: 0; }
+.compose-event-when, .compose-event-times { display: flex; align-items: flex-end; gap: .5rem; margin-top: .5rem; }
+.compose-event-when > label, .compose-event-times > label { flex: 1 1 auto; min-width: 0; margin: 0; }
+.compose-event-times { flex-wrap: wrap; }
+.compose-event-times > label { flex-basis: 8rem; }
 .compose-event-when > button { flex: 0 0 auto; width: auto; min-height: 44px; margin: 0; }
 /* Options: a settings list. One row per option, name left, control right,
    hairlines between; on/off is a switch, a choice is a menu. Add options as rows. */
@@ -277,6 +283,15 @@
 .compose-action-menu--below .compose-action-menu-list { top: calc(100% + .25rem); bottom: auto; }
 .compose-action-menu-list > button { width: 100%; min-height: 44px; margin: 0; text-align: left; white-space: nowrap; }
 .compose-action-menu-list > button { padding: .6rem .9rem; font-size: inherit; }
+/* Attach image's reason: the (i) row lies over the disabled item, so a tap on the
+   item or the badge opens the reason, which reads below it. */
+.compose-action-menu-list > .image-upload-why { margin-top: calc(-44px - .25rem); }
+.image-upload-why > summary { display: flex; align-items: center; justify-content: flex-end; min-height: 44px; padding: 0 .7rem; list-style: none; cursor: pointer; }
+.image-upload-why > summary::-webkit-details-marker { display: none; }
+.image-upload-why > summary:focus-visible { outline: 3px solid var(--accent-color, #356bd8); outline-offset: -3px; }
+.image-upload-why > summary .compose-options-help { margin-left: 0; font-style: italic; font-family: Georgia, serif; }
+.image-upload-why > [data-role="image-upload-why"] { max-width: 16rem; margin: 0; padding: .25rem .9rem .5rem; white-space: normal; }
+.image-upload-why pre { margin: .4rem 0 0; white-space: pre-wrap; overflow-wrap: anywhere; font-size: .8em; }
 
 /* Phones: the full composer (New post page, paned New Thread dialog) starts at the
    compact form's body height, so it and Post fit above the on-screen keyboard.

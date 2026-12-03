@@ -106,10 +106,10 @@ combined release until independent publication succeeds.
 
 Six settings tell a deployment which site it is and where its data lives:
 
-- `FORUM_SITE_ID`: the site profile (`zenmemes`, `chouse`, `qdb` or `mitrapclub`); selects branding, default theme and composer copy, not content
+- `FORUM_SITE_ID`: the [site profile](../concepts/site_profile.md) (`plain`, `zenmemes`, `chouse`, `qdb`, `mitrapclub` or `jetlag`); selects branding, default theme and composer copy, not content. Unset is `plain`, the unbranded default, so a branded site must name its profile
 - `FORUM_REPOSITORY_ROOT`: the canonical repository checkout
 - `FORUM_DATABASE_PATH`: the read-model SQLite database
-- `FORUM_STATIC_HTML_ROOT`: static releases; defaults to `<application-root>/state/static_html` (with a profile suffix for non-ZenMemes profiles)
+- `FORUM_STATIC_HTML_ROOT`: static releases; defaults to `<application-root>/state/static_html` for ZenMemes and `state/static_html_<profile>` for every other profile, `plain` included
 - `FORUM_PUBLIC_ARTIFACT_ROOT`: the public web root; defaults to `<application-root>/public`
 - `FORUM_IMAGE_ROOT`: private image storage; see [Image backup and recovery](image_backup.md)
 
@@ -153,6 +153,8 @@ curl -s https://qdb.us/ | grep -o '<title>[^<]*</title>'   # QDB's own Welcome p
 ```
 
 Then confirm the next cron run's log (`state/private/task_queue_cron.log`) shows no profile or repository errors. Record the result in the deployment configuration plan.
+
+**ZenMemes after the plain default (2026-11-30).** Before that release, an unset `FORUM_SITE_ID` meant ZenMemes; now it means `plain`. On zenmemes.com, and in any clone that should look like ZenMemes, add `'FORUM_SITE_ID' => 'zenmemes'` to the private file *before* pressing Deploy now, then run `./v3 status` and confirm `FORUM_SITE_ID: zenmemes (private file ...)`. If the site came up plain, add the line and reload; nothing else changes.
 
 For local development of another profile, `FORUM_SITE_ID=chouse ./v3 start` still works. Omitting `FORUM_REPOSITORY_ROOT` and `FORUM_DATABASE_PATH` uses the same default local instance state for every profile; only the disposable static HTML cache stays profile-specific.
 
@@ -242,6 +244,19 @@ A root-approved operator can update the application checkout from **Tools → De
 After a check finds new commits, the **Incoming** row shows what a deploy would bring in: the size of the change (files, lines added and removed), and the commits themselves, newest first, up to 20, with merge commits left out. Commits link to the source repository when `FORUM_SOURCE_REPOSITORY_URL` is a GitHub address. When the update also changes a file the server keeps a local edit to, the row names it, because that is when a deploy can stop with `local_changes_conflict`. `./v3 deploy --status` prints the same as `Incoming-*` lines.
 
 After a successful update, the deploy runs `./v3 task-queue check-read-model` with the new code. It reads only the read model's metadata, so the deploy stays as fast as before. When the new code expects a different read-model schema, it queues a rebuild, and the **Site data** row follows it (waiting, rebuilding with its latest progress line, done or failed). Until it finishes, visitors see a short "Back in a moment" page that reloads itself, backing off from 10 seconds to every 2 minutes (preview it at `/preview/site-update`). If the row says the task worker is not running, or the rebuild failed, run `./v3 rebuild` over SSH. The attempt log records `Read-Model: current`, `queued` or `unknown`, and `./v3 deploy --status` prints it as `Latest-Read-Model`. The check runs the command-line PHP (`PHP_BINDIR/php`), not the web server's php-fpm or php-cgi; set `FORUM_PHP_CLI` to its absolute path if that is wrong on the host. If a deploy's reply is lost or the site answers 503 while the code or site data changes, the page keeps checking status and reloads when the deploy is done.
+
+### Deploy history and rollback
+
+The **History** section of Tools → Deploy lists the versions this checkout has run, newest first, with the running one marked. The record is `state/logs/deploy_history.txt`, one `Key: value` block per deploy or rollback; it is never rotated, and its first use fills it from the deploys still in `state/logs/app_update.log`. Over SSH, `./v3 deploy --history` prints all of it.
+
+**Roll back** on an earlier version shows what it would undo, then **Roll back to <commit>** moves the checkout back to that commit. Over SSH: `./v3 deploy --rollback=<commit>`.
+
+- A rollback goes only to a commit in the history that is behind the running one. It never contacts GitHub.
+- Local edits such as `public/.htaccess` are kept, as in a deploy. If an edit does not apply at the older commit, nothing changes and the page says so.
+- The confirmation warns when the rollback crosses a site data format change, a change to the code that reads records, or a change under `docs/specs/`. Older code may not show records written since; nothing is lost, and deploying forward restores the view. A site data format change also means a rebuild after rolling back and another after deploying forward.
+- The checkout stays on `main`, behind `origin/main`. **Deploy now** returns it to the latest version; the header prompt, when on, offers that as usual.
+
+Only the application checkout moves. Content is never rolled back.
 
 ### Deploy now in the header
 
@@ -573,7 +588,8 @@ verification hash, never the secret or the share URL.
 
 Recipients create a disposable browser key in Lobby, redeem the invitation,
 authenticate with that key, and then enter the selected internal destination
-or the board. Invitations expire after seven days. An issuer can revoke an
+or the board. Invitations created with **Invite** in the browser expire after
+30 days. For API-issued links, see [Invitation entry](../reference/invitation_entry.md#capped-invitations-through-the-api). An issuer can revoke an
 unused invitation from the Invite page using its invitation ID and verification
 hash.
 
@@ -588,6 +604,10 @@ Activity, tickets, logs, or shell history.
 `FORUM_APP_VERSION_NOTIFICATION=false` disables the browser-side `/api/version` polling and the "A new version is available." reload banner.
 
 The default is enabled. `/api/version` remains available when the notification is disabled.
+
+`/api/version` and forum `app-version` metadata report the application checkout's Git HEAD, independently of content commits. Source-only deployments return `no-git` and cannot detect Git updates. Navbar copies track code and content separately through `page-version`; Docs uses its own release version.
+
+After deploying the application-version fix, operators who disabled notifications to suppress false notices can enable App version notification on Tools → Feature Flags. Remove a disabling private-config/environment override first if present; restart the service for an environment change. Verify that posting leaves `/api/version` unchanged and a later code deploy raises Reload on an older open page.
 
 If production serves prebuilt static HTML artifacts, rebuild those artifacts after changing this flag so rendered pages include or omit the notification markup consistently.
 
@@ -637,11 +657,14 @@ Rollout smoke test:
 
 ## Automatic Agent Replies
 
-Automatic replies can be disabled with:
+Agent replies are off by default on new instances: `DEDALUS_AGENT_REPLIES_ENABLED`, `DEDALUS_AGENT_REPLIES_AUTOMATIC_ENABLED` and `AGENT_RESPONSE_REQUESTS_ENABLED` all default to `false` (since 2026-11-29). A private config written by `./v3 private-config` pins each value, so an instance whose file predates the change keeps what it had. An instance with no value set follows the new default; check with `./v3 private-config view`, where each line ends `(file)`, `(environment override)` or `(default)`. To turn them on, set in the private config:
 
-```text
-DEDALUS_AGENT_REPLIES_ENABLED=false
+```php
+'DEDALUS_AGENT_REPLIES_ENABLED' => true,
+'AGENT_RESPONSE_REQUESTS_ENABLED' => true,
 ```
+
+To disable them later, set the same keys to `false` (or the environment variable, e.g. `DEDALUS_AGENT_REPLIES_ENABLED=false`).
 
 Agent replies are drafted by the post-analysis prompt and posted from the stored `engagement.suggested_response` when respondability gates pass. Production uses the configured `LLM_*` provider for that analysis call.
 

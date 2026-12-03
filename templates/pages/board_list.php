@@ -7,6 +7,8 @@
     'viewOptions' => $viewOptions,
     'sortOptions' => $sortOptions,
     'sortLabel' => $sortLabel,
+    'tag' => $tag,
+    'tagOptions' => $tagOptions,
     'gettingStarted' => $showGettingStarted ?? false,
 ]), 1) ?>
   <article class="card inline-reply-composer compact-thread-compose" data-compose-root data-pending-thread-position="after" data-unicode-authored-text="<?= $unicodeAuthoredTextEnabled ? '1' : '0' ?>" data-emoji-authored-text="<?= $emojiAuthoredTextEnabled ? '1' : '0' ?>">
@@ -27,13 +29,21 @@
   <p class="board-list__error" role="alert"><?= $e($paginationError) ?></p>
 <?php elseif ($pinnedThreads === [] && $threads === []): ?>
   <div class="board-empty">
+<?php if ($tag !== ''): ?>
+    <h2><?= $view === 'liked' ? 'No liked threads tagged ' : 'No threads tagged ' ?>#<?= $e($tag) ?></h2>
 <?php if ($view === 'liked'): ?>
+    <a class="nav-link" href="<?= $e($showAllHref) ?>">Show all threads tagged #<?= $e($tag) ?></a>
+<?php endif; ?>
+    <a class="nav-link" href="<?= $e($clearTagHref) ?>">Clear tag filter</a>
+<?php elseif ($view === 'liked'): ?>
     <h2>No liked threads yet</h2>
     <p>Threads people like show up here.</p>
-    <a class="nav-link" href="/threads/?view=all&amp;sort=<?= $e(rawurlencode($sort)) ?>">Show all threads</a>
+    <a class="nav-link" href="<?= $e($showAllHref) ?>">Show all threads</a>
 <?php else: ?>
     <h2>No threads yet</h2>
+<?php if ($gettingStartedPage ?? true): ?>
     <a class="nav-link" href="/start/">Getting started</a>
+<?php endif; ?>
 <?php endif; ?>
   </div>
 <?php endif; ?>

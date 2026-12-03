@@ -1,0 +1,18 @@
+ID: PF-20261129-F04
+Title: Reply page that leads with the post
+Kind: feature
+Workflow: untriaged
+Created: 2026-11-29
+Evidence: unknown
+Estimate: 0.3
+Impact: 0.25
+
+Request:
+There needs to be a page that is just the item's page (with the content as the first thing on the page) that only has a small header that reads "reply to ...". It should be similar to the # page, but more user-oriented.
+
+Sources:
+- https://zenmemes.com/threads/thread-20261128213248-1c754384
+
+Notes:
+Intake: docs/feedback/triage/2026-11-29_proposals.txt (scheduled daily triage, 2026-11-29). Claude's reply points at /compose/reply (compose_reply.php) as the existing page closest to this: large "Reply to" heading first, long posts clamped behind Show more.
+Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only; impact awaits the maintainer): effort 0.3, impact 0.25. Reply page for humans.

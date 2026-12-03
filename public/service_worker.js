@@ -16,9 +16,24 @@ const COMPOSE_REPLY_URL = "/compose/reply";
 const BOOTSTRAP_QUERY_PARAMETER = "__offline_bootstrap";
 const REVISION_KEY = "/__offline_reader_revision__";
 
+// A first install caches only the reader shell so the worker activates at once (Chrome's
+// install offer waits for it); the page then asks for the full refresh. On a private site
+// the shell needs a member's session, and a refusal doesn't stop the install. An update keeps
+// the full refresh here so an installed copy never loses its snapshot.
 self.addEventListener("install", (event) => event.waitUntil((async () => {
   try {
-    await refreshOfflineReader([]);
+    if ((await caches.keys()).some(isOwnedCacheName)) {
+      await refreshOfflineReader([]);
+    } else {
+      try {
+        const shell = await fetchOfflineResource(OFFLINE_READER_URL, "offline reader shell");
+        await (await caches.open(CACHE_NAME)).put(cacheKey(OFFLINE_READER_URL), shell);
+      } catch (error) {
+        // A private site refuses a signed-out visitor; install anyway so notifications work,
+        // and save the reader once a member's refresh can fetch it.
+        if (error.status !== 401 && error.status !== 403) throw error;
+      }
+    }
     await self.skipWaiting();
   } catch (error) {
     console.error("[offline reading] worker install failed", Object.assign(workerDetails(), errorDetails(error)));
@@ -69,7 +84,12 @@ async function fetchOfflineResource(url, purpose) {
   requestUrl.searchParams.set(BOOTSTRAP_QUERY_PARAMETER, CACHE_NAME);
   let response;
   try {
+    // Cookie-free first, so public sites keep their static, cacheable copies. A private site
+    // answers 401/403 without the session, so ask again with it.
     response = await fetch(new Request(requestUrl.href, { credentials: "omit", cache: "no-store" }));
+    if (response.status === 401 || response.status === 403) {
+      response = await fetch(new Request(requestUrl.href, { credentials: "same-origin", cache: "no-store" }));
+    }
   } catch (error) {
     console.error("[offline reading] fetch failed", Object.assign(workerDetails(), {
       purpose,
@@ -80,6 +100,7 @@ async function fetchOfflineResource(url, purpose) {
   }
   if (!response.ok) {
     const error = new Error("Unable to cache " + cacheKeyUrl + " (HTTP " + response.status + ")");
+    error.status = response.status;
     console.error("[offline reading] fetch returned an error response", Object.assign(workerDetails(), {
       purpose,
       cacheKeyUrl,
@@ -255,18 +276,55 @@ const NAV_COPY_CACHE = CACHE_PREFIX + "nav-copy";
 const NAV_COPY_PATHS_KEY = "/__nav_copy_paths__";
 const navCopyRefreshes = new Map();
 
+// Installed app opens instantly (owa_instant_launch): the installed app writes this marker
+// into the copy cache. With it, every route the offline reader serves is answered from its
+// kept copy like a navbar page, and one with no copy that the network has not answered
+// within INSTANT_FALLBACK_MS gets the reader, so a slow connection never shows a blank app.
+const INSTANT_LAUNCH_KEY = "/__instant_launch__";
+const INSTANT_FALLBACK_MS = 3000;
+const INSTANT_KEPT_LIMIT = 150;
+
 async function navCopyTarget(request) {
   if (request.method !== "GET" || self.navigator.onLine === false) return null;
   const url = new URL(request.url);
   if (url.origin !== self.location.origin || url.search) return null;
   if (!(await caches.has(NAV_COPY_CACHE))) return null;
   const cache = await caches.open(NAV_COPY_CACHE);
+  const instant = Boolean(await cache.match(cacheKey(INSTANT_LAUNCH_KEY)));
   const listed = await cache.match(cacheKey(NAV_COPY_PATHS_KEY));
-  if (!listed) return null;
-  const paths = (await listed.text()).split("\n");
-  if (!paths.includes(url.pathname)) return null;
+  const paths = listed ? (await listed.text()).split("\n") : [];
+  const reader = instant && supportsOfflineNavigation(url);
+  if (!paths.includes(url.pathname) && !reader) return null;
   url.hash = "";
-  return { cache, key: url.href, path: url.pathname };
+  return { cache, key: url.href, path: url.pathname, reader };
+}
+
+function isCopyControlKey(url) {
+  const path = new URL(url).pathname;
+  return path === NAV_COPY_PATHS_KEY || path === INSTANT_LAUNCH_KEY;
+}
+
+// Keep a fresh copy; past the limit, drop the copies stored longest ago.
+async function keepCopy(target, response) {
+  await target.cache.put(target.key, response);
+  const pages = (await target.cache.keys()).filter((request) => !isCopyControlKey(request.url));
+  for (const request of pages.slice(0, Math.max(0, pages.length - INSTANT_KEPT_LIMIT))) await target.cache.delete(request);
+}
+
+// The network answer, or the cached reader if none came within the limit. The network
+// request goes on either way and becomes the kept copy for next time.
+async function networkOrReader(event, target, network) {
+  if (!target || !target.reader) return { response: await network, reader: false };
+  const shell = await cachedResponse(await caches.open(CACHE_NAME), OFFLINE_READER_URL);
+  if (!shell) return { response: await network, reader: false };
+  let timer;
+  const late = new Promise((done) => { timer = setTimeout(() => done(null), INSTANT_FALLBACK_MS); });
+  const outcome = await Promise.race([network.then((response) => ({ response }), (error) => ({ error })), late]);
+  clearTimeout(timer);
+  if (outcome && outcome.error) throw outcome.error; // the usual offline fallback follows
+  if (outcome) return { response: outcome.response, reader: false };
+  event.waitUntil(network.then((response) => keepable(response) ? keepCopy(target, response.clone()) : null).catch(() => {}));
+  return { response: shell, reader: true };
 }
 
 function keepable(response) {
@@ -275,7 +333,9 @@ function keepable(response) {
 }
 
 async function pageVersion(response) {
-  const match = (await response.clone().text()).match(/<meta name="app-version" content="([^"]*)">/);
+  const html = await response.clone().text();
+  const match = html.match(/<meta name="page-version" content="([^"]*)">/)
+    || html.match(/<meta name="app-version" content="([^"]*)">/);
   return match ? match[1] : null;
 }
 
@@ -293,7 +353,7 @@ async function networkFirstNavigation(event) {
         let fresh = (await earlyFetch) || (await preload);
         if (!fresh) fresh = await fetch(target.key, { credentials: "same-origin", headers: { Accept: "text/html" } });
         if (!keepable(fresh)) return null;
-        await target.cache.put(target.key, fresh.clone());
+        await keepCopy(target, fresh.clone());
         return pageVersion(fresh);
       })().catch(() => null);
       navCopyRefreshes.set(target.path, refresh);
@@ -304,8 +364,9 @@ async function networkFirstNavigation(event) {
     }
     // This page comes from the network, so an older background refresh says nothing about it.
     if (target) navCopyRefreshes.delete(target.path);
-    const response = (await earlyFetch) || (await preload) || (await fetch(request));
-    if (target && keepable(response)) event.waitUntil(target.cache.put(target.key, response.clone()).catch(() => {}));
+    const network = (async () => (await earlyFetch) || (await preload) || (await fetch(request)))();
+    const { response, reader } = await networkOrReader(event, target, network);
+    if (target && !reader && keepable(response)) event.waitUntil(keepCopy(target, response.clone()).catch(() => {}));
     return response;
   } catch (error) {
     const url = new URL(request.url);
@@ -367,4 +428,64 @@ self.addEventListener("fetch", (event) => {
     const cached = await cachedResponse(await caches.open(CACHE_NAME), event.request.url);
     return cached || fetch(event.request);
   })());
+});
+
+// Notifications (push_subscribe): show every push, because iPhone stops delivering to a site
+// that receives a push without showing one. The payload is the server's JSON (title, body,
+// url, tag); anything unreadable still shows a plain notice.
+function pushNotice(event) {
+  let data = {};
+  try { data = event.data ? event.data.json() : {}; } catch (error) { data = {}; }
+  if (!data || typeof data !== "object") data = {};
+  let url = "/";
+  try {
+    const target = new URL(typeof data.url === "string" ? data.url : "/", self.location.origin);
+    if (target.origin === self.location.origin) url = target.pathname + target.search + target.hash;
+  } catch (error) { url = "/"; }
+  const options = {
+    body: typeof data.body === "string" ? data.body : "Something new",
+    icon: "/assets/app-icon-192.png",
+    data: { url }
+  };
+  if (typeof data.tag === "string" && data.tag) options.tag = data.tag;
+  return { title: typeof data.title === "string" && data.title ? data.title : "ZenMemes", options };
+}
+self.addEventListener("push", (event) => {
+  const notice = pushNotice(event);
+  event.waitUntil(self.registration.showNotification(notice.title, notice.options));
+});
+// The page a tap opens. With no network, a page that has no offline copy (a DM conversation,
+// Unread) gives way to the home page, which is the offline reader.
+function noticeTapUrl(data) {
+  let url;
+  try { url = new URL((data && data.url) || "/", self.location.origin); } catch (error) { url = new URL("/", self.location.origin); }
+  if (url.origin !== self.location.origin) url = new URL("/", self.location.origin);
+  if (self.navigator && self.navigator.onLine === false && !supportsOfflineNavigation(url)) url = new URL("/", self.location.origin);
+  return url.href;
+}
+
+// An open app window is brought to the front and sent to the page; navigate() is not
+// available everywhere (nor for a window this worker doesn't control), so the page is
+// asked to go there itself (pwa_registration.js). With no window, a new one opens there.
+async function openNoticePage(url) {
+  const windows = (await self.clients.matchAll({ type: "window", includeUncontrolled: true }))
+    .filter((client) => new URL(client.url).origin === self.location.origin && "focus" in client);
+  if (!windows.length) return self.clients.openWindow(url);
+  const open = windows.find((client) => client.url === url) || windows[0];
+  let client = open;
+  try { client = (await open.focus()) || open; } catch (error) { client = open; }
+  if (client.url === url) return client;
+  if (typeof client.navigate === "function") {
+    try {
+      const moved = await client.navigate(url);
+      if (moved) return moved;
+    } catch (error) { /* fall through to asking the page */ }
+  }
+  client.postMessage({ type: "open-url", url: new URL(url).pathname + new URL(url).search + new URL(url).hash });
+  return client;
+}
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  event.waitUntil(openNoticePage(noticeTapUrl(event.notification.data)));
 });

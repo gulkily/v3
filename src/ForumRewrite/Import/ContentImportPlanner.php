@@ -299,7 +299,7 @@ final class ContentImportPlanner
                 return [...$entry, 'state' => 'invalid', 'reason' => self::reason($error)];
             }
         }
-        if (preg_match('#^records/(instance|approval-seeds|approval-acceptances|key-retirements|key-retirement-acceptances|feature-flag-changes|operator-grants|attribution-cutoffs|private-messages|invitations)/#', $path)) {
+        if (preg_match('#^records/(instance|approval-seeds|approval-acceptances|key-retirements|key-retirement-acceptances|private-access-confirmations|private-access-confirmation-acceptances|feature-flag-changes|operator-grants|attribution-cutoffs|private-messages|invitations)/#', $path)) {
             return [...$entry, 'state' => 'excluded', 'reason' => 'Instance authority, settings, or private data'];
         }
         if (!ArchiveRecordCatalog::isRecordPath($path)) {
@@ -347,6 +347,7 @@ final class ContentImportPlanner
                 $entry['dependencies'][] = 'post:' . ($record->threadId ?? $record->postId);
                 $author = $record->authorIdentityId;
                 if ($record instanceof \ForumRewrite\Canonical\PostRetractionRecord) {
+                    if ($author === \ForumRewrite\Canonical\PostRetractionRecord::GUEST_AUTHOR) $author = null;
                     $contents = (string) RecordLimits::read($root . '/' . $path);
                     if (\ForumRewrite\Security\ReactionSignature::status($root, $path, $contents,
                         $record->signerIdentityId(), $keyFallbackRoot) !== 'verified') {

@@ -117,6 +117,7 @@ final class Application
     ) {
         SignatureCheckCache::useBeside($databasePath);
         \ForumRewrite\Qdb\QdbModeration::useRepository($repositoryRoot);
+        \ForumRewrite\Support\Tagsets::useRepository($repositoryRoot);
     }
 
     /**
@@ -143,6 +144,9 @@ final class Application
             $this->routeServices = null;
         }
         $this->docsPage = $docsPage;
+        // Published image copies exist only while the site may publish them (one stat when there are none).
+        // First, so every request that reaches the application enforces it.
+        \ForumRewrite\Images\PublishedImages::forProject()->enforce($this->featureFlags());
         if ($path === '/api/text_rules') {
             if ($method !== 'GET') { $this->sendJson(['status' => 'error', 'error' => 'method not allowed'], 405); return; }
             $this->sendJson(\ForumRewrite\Support\UnicodeTextPolicy::rules(
@@ -182,6 +186,20 @@ final class Application
             return;
         }
 
+        if ($path === '/internal/instagram-clip/image') {
+            if (!$this->featureFlags()->isEnabled(FeatureFlagRegistry::INSTAGRAM_CLIP_ENABLED)) {
+                $this->routeServices()->sendText("Not found.\n", 404);
+                return;
+            }
+            (new \ForumRewrite\Http\InstagramClipImageController($this->routeServices()))->image($method, $query);
+            return;
+        }
+
+        if (preg_match('#^/internal/media-embeds/posters/([A-Za-z0-9_-]{11})\.jpg$#', $path, $posterMatch) === 1) {
+            $this->mediaEmbedPreviewController()->poster($method, $posterMatch[1]);
+            return;
+        }
+
         if ($path === '/internal/media-embeds/warm-preview') {
             $this->mediaEmbedPreviewController()->warmPreview($method, $query);
             return;
@@ -194,12 +212,29 @@ final class Application
         }
         $this->ensureReadModel();
 
+        if ($path === '/local' && in_array($method, ['GET', 'HEAD'], true) && \ForumRewrite\Support\LocalDevelopmentImport::enabled($_SERVER)) {
+            $query = (string) parse_url($requestUri, PHP_URL_QUERY);
+            header('Location: /local/' . ($query === '' ? '' : '?' . $query), true, 301);
+            return;
+        }
+        if ($path === '/local/remote' && \ForumRewrite\Support\LocalDevelopmentImport::enabled($_SERVER)) {
+            (new \ForumRewrite\Http\LocalDevelopmentRemoteController($this->routeServices(), $this->localDevelopmentImport(),
+                pullFactory: fn (): \ForumRewrite\Support\LocalMessagePull => new \ForumRewrite\Support\LocalMessagePull(
+                    $this->privateMessageStore(),
+                    new \ForumRewrite\Messaging\PrivateMessageHistorySyncStore(\ForumRewrite\Messaging\PrivateMessageHistorySyncDatabaseConfig::open($this->projectRoot, PrivateConfig::load($this->projectRoot))),
+                    dirname(PrivateMessageDatabaseConfig::path($this->projectRoot, PrivateConfig::load($this->projectRoot))) . '/local_pull_progress.json',
+                ),
+                localStores: fn (): array => [$this->privateMessageStore(),
+                    new \ForumRewrite\Messaging\PrivateMessageHistorySyncStore(\ForumRewrite\Messaging\PrivateMessageHistorySyncDatabaseConfig::open($this->projectRoot, PrivateConfig::load($this->projectRoot)))],
+                connection: \ForumRewrite\Support\LocalConnection::forProject($this->projectRoot, PrivateConfig::load($this->projectRoot)),
+            ))->handle($method);
+            return;
+        }
         if (\ForumRewrite\Support\LocalDevelopmentImport::isEntry($requestUri) && \ForumRewrite\Support\LocalDevelopmentImport::enabled($_SERVER)) {
             (new \ForumRewrite\Http\LocalDevelopmentPageController($this->routeServices(),
-                new \ForumRewrite\Support\LocalDevelopmentImport(
-                    $this->projectRoot, $this->repositoryRoot, $this->databasePath,
-                    $this->staticHtmlRoot ?? \ForumRewrite\PresentationPathResolver::staticHtmlRoot($this->projectRoot, \ForumRewrite\SiteProfileRegistry::active()),
-                )
+                new \ForumRewrite\Support\LocalDevelopmentImport($this->repositoryRoot),
+                $this->localImportRequests(),
+                new \ForumRewrite\Import\LastImportSummary($this->repositoryRoot),
             ))->handle($method);
             return;
         }
@@ -286,7 +321,9 @@ final class Application
         }
 
         if ($path === '/api/clear_identity') {
+            $sessionKey = $method === 'POST' ? $this->viewerSessions()->sessionKey() : '';
             $this->identityHintController()->clearIdentity($method);
+            $this->forgetPushDevicesForSession($sessionKey);
             return;
         }
 
@@ -302,6 +339,11 @@ final class Application
 
         if ($path === '/api/auth_status') {
             $this->authApiController()->authenticationStatus($method);
+            return;
+        }
+
+        if ($path === '/api/sign_in_readout') {
+            $this->signInReadoutController()->readout($method);
             return;
         }
 
@@ -331,6 +373,11 @@ final class Application
 
         if ($path === '/api/private_messages/inbox') {
             $this->privateMessageApiController()->inbox($method, $query);
+            return;
+        }
+
+        if ($path === '/api/private_messages/export') {
+            $this->privateMessageApiController()->export($method, $query);
             return;
         }
 
@@ -364,6 +411,31 @@ final class Application
                 return;
             }
             $this->inboxPageController()->unread($method);
+            return;
+        }
+
+        if ($path === '/api/inbox/catch_up') {
+            if (!$this->featureFlags()->isEnabled(FeatureFlagRegistry::INBOX_ENABLED)) {
+                $this->sendJson(['status' => 'error', 'code' => 'inbox_disabled', 'error' => 'Unread is disabled on this server.'], 404, $this->routeServices()->noStoreHeaders());
+                return;
+            }
+            $this->inboxPageController()->apiCatchUp($method, $query);
+            return;
+        }
+
+        if (in_array($path, ['/api/push/key', '/api/push/subscribe', '/api/push/unsubscribe', '/api/push/test', '/api/push/report'], true)) {
+            if (!$this->featureFlags()->isEnabled(FeatureFlagRegistry::PUSH_ENABLED)) {
+                $this->sendJson(['status' => 'error', 'code' => 'push_disabled', 'error' => 'Notifications are off on this server.'], 404, $this->routeServices()->noStoreHeaders());
+                return;
+            }
+            $controller = $this->pushApiController();
+            match ($path) {
+                '/api/push/key' => $controller->key($method),
+                '/api/push/subscribe' => $controller->subscribe($method, $query),
+                '/api/push/unsubscribe' => $controller->unsubscribe($method, $query),
+                '/api/push/report' => $controller->report($method, $query),
+                default => $controller->test($method, $query),
+            };
             return;
         }
 
@@ -422,6 +494,11 @@ final class Application
 
         if (preg_match('#^/messages/conversation/([^/]+)/?$#', $path, $matches) === 1) {
             $this->privateMessagePageController()->conversation($method, $matches[1]);
+            return;
+        }
+
+        if (preg_match('#^/account/confirm/([a-f0-9]{40})/?$#D', $path, $matches) === 1) {
+            $this->privateMessagePageController()->confirmPage($method, $matches[1]);
             return;
         }
 
@@ -550,6 +627,16 @@ final class Application
             return;
         }
 
+        if ($path === '/api/preview_tagsets') {
+            $this->toolsPageController()->previewTagsetsApi($method, $query);
+            return;
+        }
+
+        if ($path === '/api/prepare_tagsets_change' || $path === '/api/finalize_tagsets_change') {
+            $this->toolsPageController()->tagsetsChangeApi($method, $query, $path === '/api/finalize_tagsets_change');
+            return;
+        }
+
         if ($path === '/api/prepare_fastmod_rubrics' || $path === '/api/finalize_fastmod_rubrics') {
             $this->toolsPageController()->fastmodChangeApi($method, $query, $path === '/api/finalize_fastmod_rubrics');
             return;
@@ -597,6 +684,11 @@ final class Application
             return;
         }
 
+        if (in_array($path,['/api/prepare_private_access_confirmation','/api/confirm_private_access','/api/private_access_status'],true)) {
+            $action = $path === '/api/private_access_status' ? 'status' : ($path === '/api/prepare_private_access_confirmation' ? 'prepare' : 'finalize');
+            $this->identityApprovalAndInvitationApiController()->privateAccessConfirmation($method,$query,$action);
+            return;
+        }
         if (in_array($path,['/api/prepare_key_retirement','/api/finalize_key_retirement','/api/key_retirement_status'],true)) {
             $action = $path === '/api/key_retirement_status' ? 'status' : ($path === '/api/prepare_key_retirement' ? 'prepare' : 'finalize');
             $this->identityApprovalAndInvitationApiController()->keyRetirement($method,$query,$action);
@@ -724,6 +816,14 @@ final class Application
             return;
         }
 
+        // A site whose home page is Gallery shows it at a bare /; the board stays at /threads/.
+        if (($path === '/' || $path === '') && SiteProfileRegistry::homePage() === 'gallery'
+            && array_intersect(['view', 'sort', 'with', 'page', 'format'], array_keys($query)) === []
+            && $this->featureFlags()->isEnabled(FeatureFlagRegistry::IMAGE_GALLERY_ENABLED)) {
+            $this->sendHtml((new \ForumRewrite\Http\RecentPageController($this->routeServices()))->gallery(), 200);
+            return;
+        }
+
         if ($path === '/' || $path === '' || $path === '/threads/' || $path === '/threads') {
             if (($query['format'] ?? null) === 'rss') {
                 $this->sendXml(
@@ -735,10 +835,12 @@ final class Application
                 return;
             }
 
+            $tag = in_array($path, ['/threads', '/threads/'], true) ? BoardViewOptions::normalizeTag($query['tag'] ?? null) : '';
             $location = $this->qdbExperience()->isEnabled() ? null : $this->boardPageController()->listWithLocation(
                 (string) ($query['view'] ?? ''),
                 (string) ($query['sort'] ?? 'newest'),
                 $query['with'] ?? null,
+                $tag,
             );
             if ($location !== null) {
                 $this->sendRedirect($location, 'Opening that thread on the board.', 303, activeSection: 'board');
@@ -749,6 +851,9 @@ final class Application
                     (string) ($query['view'] ?? ''),
                     (string) ($query['sort'] ?? 'newest'),
                     listPage: $query['page'] ?? null,
+                    tag: $tag,
+                    // The Zen memes open the home page only: not /threads/, and not a chosen view or sort.
+                    zenHome: ($path === '/' || $path === '') && !isset($query['view']) && !isset($query['sort']),
                 ),
                 200
             );
@@ -756,6 +861,10 @@ final class Application
         }
 
         if ($path === '/start/' || $path === '/start') {
+            if (!\ForumRewrite\SiteProfileRegistry::gettingStarted()) {
+                $this->routeServices()->notFound();
+                return;
+            }
             $this->sendHtml($this->renderGettingStarted(), 200);
             return;
         }
@@ -765,9 +874,14 @@ final class Application
             return;
         }
 
-        if ($path === '/agent/' || $path === '/agent') {
+        if (in_array($path, ['/agent/', '/agent', '/agent/start/', '/agent/start'], true)) {
             if (!$this->renderer()->agentPageEnabled()) {
                 $this->routeServices()->notFound();
+                return;
+            }
+            if ($path === '/agent/start/' || $path === '/agent/start') {
+                $controller = new \ForumRewrite\Http\AgentPageController($this->renderPageTemplate(...));
+                $this->sendHtml($controller->renderStart($this->approvedMembersOnlyEnabled()), 200);
                 return;
             }
             $this->sendHtml((new \ForumRewrite\Http\AgentPageController($this->renderPageTemplate(...), $this->pdo()))->render($query['sort'] ?? null, $query['tag'] ?? null), 200);
@@ -849,6 +963,14 @@ final class Application
             return;
         }
 
+        // Private sites: the members' gate above has passed, so this viewer is an approved
+        // member. The public path in FrontController stays off here; this copy is never shared.
+        if ($this->approvedMembersOnlyEnabled() && ($method === 'GET' || $method === 'HEAD')
+            && ($path === '/offline/snapshot.sqlite3' || $path === '/offline/update.sqlite3')) {
+            $this->sendMembersOfflineSnapshot($path === '/offline/update.sqlite3');
+            return;
+        }
+
         if ($path === '/offline/reader/' || $path === '/offline/reader') {
             $this->sendHtml($this->offlineReaderController()->reader(), 200);
             return;
@@ -905,16 +1027,133 @@ final class Application
         }
 
         if ($path === '/gallery/' || $path === '/gallery') {
-            if (!$this->featureFlags()->isEnabled(\ForumRewrite\Support\FeatureFlags\FeatureFlagRegistry::IMAGE_GALLERY_ENABLED)) {
+            $flags = $this->featureFlags();
+            $galleryEnabled = $flags->isEnabled(\ForumRewrite\Support\FeatureFlags\FeatureFlagRegistry::IMAGE_GALLERY_ENABLED);
+            $controller = new \ForumRewrite\Http\RecentPageController($this->routeServices());
+            if (($query['view'] ?? null) === 'zen') {
+                $tags = SiteProfileRegistry::zenStripTags();
+                if ($tags === [] || !$flags->isEnabled(\ForumRewrite\Support\FeatureFlags\FeatureFlagRegistry::ZEN_STRIP_ENABLED)) {
+                    $this->routeServices()->notFound();
+                } elseif (!$galleryEnabled) {
+                    $this->sendRedirect('/tags/' . implode('+', $tags), 'Opening the Zen meme threads.', 302, activeSection: 'board');
+                } else {
+                    $this->sendHtml($controller->zenGallery($tags, $query['page'] ?? null), 200);
+                }
+                return;
+            }
+            if (!$galleryEnabled) {
                 $this->routeServices()->notFound();
                 return;
             }
-            $location = (new \ForumRewrite\Http\RecentPageController($this->routeServices()))->withLocation('gallery', $query['with'] ?? null);
+            $location = $controller->withLocation('gallery', $query['with'] ?? null);
             if ($location !== null) {
                 $this->sendRedirect($location, 'Opening that post in Gallery.', 303, activeSection: 'gallery');
                 return;
             }
-            $this->sendHtml((new \ForumRewrite\Http\RecentPageController($this->routeServices()))->gallery($query['page'] ?? null), 200);
+            $this->sendHtml($controller->gallery($query['page'] ?? null), 200);
+            return;
+        }
+
+        if ($path === '/music/slides/added.txt') {
+            if (!SiteProfileRegistry::musicSection()
+                || !$this->featureFlags()->isEnabled(\ForumRewrite\Support\FeatureFlags\FeatureFlagRegistry::MUSIC_SLIDES_ENABLED)
+                || !$this->featureFlags()->isEnabled(\ForumRewrite\Support\FeatureFlags\FeatureFlagRegistry::MUSIC_QUEUE_ENABLED)) {
+                $this->routeServices()->notFound();
+                return;
+            }
+            $answer = (new \ForumRewrite\Http\MusicPageController($this->routeServices()))->added($query['after'] ?? null);
+            // The answer changes with every share, so a browser or proxy must ask again each time.
+            $this->sendText($answer['text'], $answer['status'], ['Cache-Control: no-store']);
+            return;
+        }
+
+        if ($path === '/music/slides' || preg_match('#^/music/slides/([^/]*)$#', $path, $slideMatch) === 1) {
+            if (!SiteProfileRegistry::musicSection() || !$this->featureFlags()->isEnabled(\ForumRewrite\Support\FeatureFlags\FeatureFlagRegistry::MUSIC_SLIDES_ENABLED)) {
+                $this->routeServices()->notFound();
+                return;
+            }
+            $slideId = rawurldecode((string) ($slideMatch[1] ?? ''));
+            $result = (new \ForumRewrite\Http\MusicPageController($this->routeServices()))->slides($slideId === '' ? null : $slideId);
+            if (isset($result['location'])) {
+                $this->sendRedirect($result['location'], 'Opening the queue from its newest track.', 303, activeSection: 'music');
+                return;
+            }
+            $this->sendHtml((string) $result['html'], $result['status']);
+            return;
+        }
+
+        if ($path === '/music/' || $path === '/music') {
+            if (!SiteProfileRegistry::musicSection()) {
+                $this->routeServices()->notFound();
+                return;
+            }
+            $this->sendHtml((new \ForumRewrite\Http\MusicPageController($this->routeServices()))->page($query['page'] ?? null, $query['queued'] ?? null), 200);
+            return;
+        }
+
+        if ($path === '/backlog' || $path === '/backlog/') {
+            if (!$this->featureFlags()->isEnabled(\ForumRewrite\Support\FeatureFlags\FeatureFlagRegistry::BACKLOG_ENABLED)) {
+                $this->routeServices()->notFound();
+                return;
+            }
+            $this->sendHtml((new \ForumRewrite\Http\BacklogPageController($this->routeServices(), $this->projectRoot))->list($query, $this->resolveViewerProfileFromIdentityHint()), 200);
+            return;
+        }
+
+        if ($path === '/backlog.txt' || $path === '/backlog/start.txt' || $path === '/backlog/claims.txt') {
+            if (!$this->featureFlags()->isEnabled(\ForumRewrite\Support\FeatureFlags\FeatureFlagRegistry::BACKLOG_ENABLED)) {
+                $this->routeServices()->notFound();
+                return;
+            }
+            $backlog = new \ForumRewrite\Http\BacklogPageController($this->routeServices(), $this->projectRoot);
+            // These answers change as claims are posted, so a browser or proxy must ask again each time.
+            $fresh = ['Cache-Control: no-cache'];
+            if ($path === '/backlog.txt') {
+                $this->sendText($backlog->listText($query), 200, $fresh);
+                return;
+            }
+            $answer = $path === '/backlog/claims.txt' ? $backlog->claimsText($query) : $backlog->startText($query);
+            $this->sendText($answer['text'], $answer['status'], [...$fresh, ...$answer['headers']]);
+            return;
+        }
+
+        if (preg_match('#^/backlog/(PF-\d{8}-[FBO]\d{2,})(\.txt|/)?$#D', $path, $matches) === 1) {
+            if (!$this->featureFlags()->isEnabled(\ForumRewrite\Support\FeatureFlags\FeatureFlagRegistry::BACKLOG_ENABLED)) {
+                $this->routeServices()->notFound();
+                return;
+            }
+            $backlog = new \ForumRewrite\Http\BacklogPageController($this->routeServices(), $this->projectRoot);
+            if (($matches[2] ?? '') === '.txt') {
+                $text = $backlog->itemText($matches[1]);
+                $this->sendText($text ?? "No such backlog item.\nThe list is at /backlog.txt.\n", $text === null ? 404 : 200, ['Cache-Control: no-cache']);
+                return;
+            }
+            $html = $backlog->item($matches[1], $this->resolveViewerProfileFromIdentityHint());
+            $this->sendHtml($html ?? $this->renderMessagePage('Not Found', 'Not Found', 'No such backlog item.', 'tools'), $html === null ? 404 : 200);
+            return;
+        }
+
+        if ($path === '/backlog/start' || $path === '/backlog/start/') {
+            if (!$this->featureFlags()->isEnabled(\ForumRewrite\Support\FeatureFlags\FeatureFlagRegistry::BACKLOG_ENABLED)) {
+                $this->routeServices()->notFound();
+                return;
+            }
+            $tidy = \ForumRewrite\Http\BacklogPageController::startRedirect($query, $requestUri);
+            if ($tidy !== null) {
+                $this->sendRedirect($tidy, $tidy === '/backlog' ? 'Pick at least one item to start.' : 'Opening the start page.', 303, [], 'tools');
+                return;
+            }
+            $this->sendHtml((new \ForumRewrite\Http\BacklogPageController($this->routeServices(), $this->projectRoot))->start($query, $this->resolveViewerProfileFromIdentityHint()), 200);
+            return;
+        }
+
+        if ($path === '/support/' || $path === '/support') {
+            $supportThreadId = \ForumRewrite\Support\SupportThread::resolve($this->repositoryRoot, $this->databasePath);
+            if ($supportThreadId === null || !$this->featureFlags()->isEnabled(\ForumRewrite\Support\FeatureFlags\FeatureFlagRegistry::PLEDGES_ENABLED)) {
+                $this->routeServices()->notFound();
+                return;
+            }
+            $this->sendHtml((new \ForumRewrite\Http\SupportPageController($this->routeServices(), $this->fetchThreadPosts(...)))->page($supportThreadId), 200);
             return;
         }
 
@@ -968,17 +1207,14 @@ final class Application
             return;
         }
 
-        if ($path === '/tools/user-access/pending/' || $path === '/tools/user-access/pending') {
-            $this->userAccessController()->pending($method);
+        // User Access lives on Users › Waiting; the old Tools addresses lead there.
+        if (in_array($path, ['/tools/user-access', '/tools/user-access/', '/tools/user-access/pending', '/tools/user-access/pending/'], true)) {
+            $this->routeServices()->sendRedirect('/users/pending', 'User Access is now Users › Waiting.', 301, $this->routeServices()->noStoreHeaders(), 'profiles');
             return;
         }
         if ($method === 'GET' && preg_match('#^/tools/user-access/profiles/([^/]+)/?$#', $path, $matches) === 1) {
             $html = $this->userAccessController()->profile($matches[1], $query);
             $this->sendHtml($html ?? $this->renderMessagePage('Not Found', 'Not Found', 'Account key not found.', 'tools'), $html === null ? 404 : 200, $this->routeServices()->noStoreHeaders());
-            return;
-        }
-        if ($method === 'GET' && ($path === '/tools/user-access/' || $path === '/tools/user-access')) {
-            $this->sendHtml($this->userAccessController()->index(), 200, $this->routeServices()->noStoreHeaders());
             return;
         }
         if ($method === 'GET' && preg_match('#^/tools/user-access/accounts/([^/]+)/?$#', $path, $matches) === 1) {
@@ -988,7 +1224,7 @@ final class Application
         }
 
         if ($path === '/users/pending/' || $path === '/users/pending') {
-            $this->profilePageController()->pendingDirectory($method);
+            $this->userAccessController()->waiting($method);
             return;
         }
 
@@ -1004,6 +1240,15 @@ final class Application
 
         if ($path === '/tools/' || $path === '/tools') {
             $this->sendHtml($this->toolsPageController()->index(), 200);
+            return;
+        }
+
+        if ($path === '/tools/status.txt') {
+            if (!$this->featureFlags()->isEnabled(FeatureFlagRegistry::OPERATOR_COCKPIT_ENABLED)) {
+                $this->notFound();
+                return;
+            }
+            $this->sendText(\ForumRewrite\Cockpit\StatusBoard::toText($this->operatorStatusResults()), 200, ['Cache-Control: no-store']);
             return;
         }
 
@@ -1027,6 +1272,12 @@ final class Application
             return;
         }
 
+        if (($path === '/tools/history/' || $path === '/tools/history')
+            && $this->featureFlags()->isEnabled(FeatureFlagRegistry::VISIT_HISTORY_ENABLED)) {
+            $this->sendHtml($this->toolsPageController()->history(), 200);
+            return;
+        }
+
         if (($path === '/tools/usage-log/' || $path === '/tools/usage-log')
             && $this->featureFlags()->isEnabled(FeatureFlagRegistry::USAGE_REPORTS_ENABLED)) {
             $this->usageReportsController()->log();
@@ -1040,6 +1291,12 @@ final class Application
 
         if ($path === '/tools/visitor-statistics/' || $path === '/tools/visitor-statistics') {
             $this->visitorStatisticsController()->render($query);
+            return;
+        }
+
+        if (($path === '/tools/push-reports/' || $path === '/tools/push-reports')
+            && $this->featureFlags()->isEnabled(FeatureFlagRegistry::PUSH_ENABLED)) {
+            $this->pushApiController()->reportsPage($this->routeServices()->profileIsActiveOperator($this->authenticatedViewerProfile()));
             return;
         }
 
@@ -1089,6 +1346,14 @@ final class Application
             $this->sendHtml($this->composeAndAccountKeyController()->accountKey(), 200);
             return;
         }
+        if ($path === '/account/sign-in/' || $path === '/account/sign-in') {
+            $this->sendHtml($this->signInReadoutController()->page(), 200);
+            return;
+        }
+        if ($path === '/account/key/share' && in_array($method, ['GET', 'HEAD'], true)) {
+            $this->sendHtml($this->composeAndAccountKeyController()->accountKeyShare($query), 200);
+            return;
+        }
 
         if ($path === '/api/' || $path === '/api') {
             $this->apiTextController()->index();
@@ -1100,8 +1365,17 @@ final class Application
             return;
         }
 
+        if ($path === '/api/checkin') {
+            if (!$this->featureFlags()->isEnabled(FeatureFlagRegistry::AGENT_CHECKIN_ENABLED)) {
+                $this->sendText("error=The agent check-in is disabled on this server.\n", 404, $this->routeServices()->noStoreHeaders());
+                return;
+            }
+            $this->agentCheckinController()->show($method, $query);
+            return;
+        }
+
         if ($path === '/api/get_thread') {
-            $this->apiTextController()->getThread((string) ($query['thread_id'] ?? ''));
+            $this->apiTextController()->getThread((string) ($query['thread_id'] ?? ''), ($query['include_authors'] ?? '') === '1');
             return;
         }
 
@@ -1370,6 +1644,17 @@ final class Application
             return;
         }
 
+        // The setup guide the Connect your agent prompt points at; only where agent access is on.
+        if ($path === '/agent/setup.txt' && $this->renderer()->agentPageEnabled()) {
+            $this->sendText($this->llmsTxtRenderer()->renderSetupGuide(\ForumRewrite\View\TemplateRenderer::requestOrigin()), 200);
+            return;
+        }
+
+        if ($path === '/skill.md') {
+            $this->sendText($this->llmsTxtRenderer()->renderSkill($this->appVersion(), (string) preg_replace('#^https?://#', '', \ForumRewrite\View\TemplateRenderer::requestOrigin())), 200, ['Content-Type: text/markdown; charset=utf-8']);
+            return;
+        }
+
         $qdbRoute = $this->qdbExperience()->dispatchUnmatched($path);
         if ($qdbRoute !== null) {
             $this->sendQdbExperienceResult($qdbRoute);
@@ -1547,6 +1832,81 @@ final class Application
         );
     }
 
+    /**
+     * Runs the cockpit's checks and keeps any level change in
+     * state/logs/status_history.txt.
+     *
+     * @return list<\ForumRewrite\Cockpit\StatusResult>
+     */
+    private function operatorStatusResults(): array
+    {
+        $results = $this->operatorStatusBoard()->run();
+        (new \ForumRewrite\Cockpit\StatusHistory($this->projectRoot . '/state'))->record($results, gmdate('Y-m-d\\TH:i:s\\Z'));
+
+        return $results;
+    }
+
+    private function operatorStatusBoard(): \ForumRewrite\Cockpit\StatusBoard
+    {
+        $collector = new \ForumRewrite\Support\OperatorStatusCollector(
+            $this->repositoryRoot,
+            $this->databasePath,
+            TaskQueueDatabaseConfig::path($this->projectRoot),
+            $this->executionLock(),
+            $this->staleMarker(),
+            $this->routeServices()->pdo(...),
+        );
+
+        return \ForumRewrite\Cockpit\StatusBoardFactory::create($collector->collect(...), $this->projectRoot, $this->operatorCommunityChecks());
+    }
+
+    /**
+     * The cockpit's Community row. Each check reads an existing store and never
+     * creates one: a store that doesn't exist yet reads as empty, not as a failure.
+     *
+     * @return array<string, \ForumRewrite\Cockpit\StatusCheck>
+     */
+    private function operatorCommunityChecks(): array
+    {
+        $check = static fn (string $module, string $source, \Closure $rule): \ForumRewrite\Cockpit\ClosureCheck => new \ForumRewrite\Cockpit\ClosureCheck($module, 'community', $source, $rule);
+        $rules = \ForumRewrite\Cockpit\CommunityRules::class;
+        $privateConfig = fn (): array => PrivateConfig::load($this->projectRoot);
+
+        return [
+            'keys' => $check('keys', 'SELECT COUNT(*) FROM profiles WHERE is_approved = 0 AND retired_at IS NULL;', fn ($base) => $rules::keys($base, count(\ForumRewrite\ReadModel\ProfileRepository::pendingDirectoryProfiles($this->routeServices()->pdo(), $this->featureFlags()->isEnabled(FeatureFlagRegistry::USERNAME_CHANGES_ENABLED))))),
+            'reports' => $check('reports', 'SELECT COUNT(*) FROM usage_reports WHERE received_at > unixepoch() - 86400;', function ($base) use ($rules, $privateConfig) {
+                $path = \ForumRewrite\UsageReports\UsageReportDatabaseConfig::path($this->projectRoot, $privateConfig());
+                $enabled = $this->featureFlags()->isEnabled(FeatureFlagRegistry::USAGE_REPORTS_ENABLED);
+                $times = $enabled && is_file($path) ? array_column($this->usageReportStore()->reports(), 'received_at') : null;
+
+                return $rules::reports($base, $enabled, $times === [] ? null : $times, time());
+            }),
+            'staged' => $check('staged', '/staged/', fn ($base) => $rules::staged($base, count(\ForumRewrite\Write\StagedSubmissionStore::forInstance($this->databasePath, $this->repositoryRoot)->listFor(null)))),
+            'fastmod' => $check('fastmod', 'SELECT state, COUNT(*) FROM fast_score_work GROUP BY state;', function ($base) use ($rules, $privateConfig) {
+                $enabled = $this->featureFlags()->isEnabled(FeatureFlagRegistry::FAST_SCORING_ENABLED);
+                $path = \ForumRewrite\Scoring\FastScoreDatabaseConfig::path($this->projectRoot, $privateConfig());
+                $work = null;
+                if ($enabled && is_file($path)) {
+                    $counts = (new \ForumRewrite\Scoring\SqliteFastScoreStore(new PDO('sqlite:' . $path), false))->actionableWorkCountsByOrigin();
+                    $work = ['pending' => 0, 'running' => 0, 'failed' => 0];
+                    foreach ($counts as $byState) {
+                        foreach ($byState as $state => $count) {
+                            $work[$state] = ($work[$state] ?? 0) + $count;
+                        }
+                    }
+                }
+
+                return $rules::fastmod($base, $enabled, $work);
+            }),
+            'traffic' => $check('traffic', '/tools/visitor-statistics/', function ($base) use ($rules, $privateConfig) {
+                $path = \ForumRewrite\Statistics\VisitorStatisticsDatabaseConfig::path($this->projectRoot, $privateConfig());
+                $visits = is_file($path) ? (int) ($this->visitorStatisticsHourlySummary(1)['visits'] ?? 0) : null;
+
+                return $rules::traffic($base, $visits, (string) ($this->routeServices()->highTrafficStatus()['effective_mode'] ?? 'normal'));
+            }),
+        ];
+    }
+
     private function deployController(): \ForumRewrite\Http\DeployController
     {
         return new \ForumRewrite\Http\DeployController(
@@ -1559,14 +1919,30 @@ final class Application
 
     private function importController(): \ForumRewrite\Http\ImportController
     {
-        $queuePath = TaskQueueDatabaseConfig::path($this->projectRoot);
-
         return new \ForumRewrite\Http\ImportController(
             $this->routeServices(),
             $this->repositoryRoot,
-            $queuePath,
-            fn (): string => (new \ForumRewrite\TaskQueue\DetachedTaskQueueLauncher($this->projectRoot, $queuePath))->launchForOperator(),
+            TaskQueueDatabaseConfig::path($this->projectRoot),
+            $this->importWorkerLauncher(),
         );
+    }
+
+    /** The local start page's import requests; the page applies its own local guard first. */
+    private function localImportRequests(): \ForumRewrite\Import\InstanceImportRequests
+    {
+        return new \ForumRewrite\Import\InstanceImportRequests(
+            $this->repositoryRoot,
+            TaskQueueDatabaseConfig::path($this->projectRoot),
+            $this->importWorkerLauncher(),
+        );
+    }
+
+    /** @return \Closure():string */
+    private function importWorkerLauncher(): \Closure
+    {
+        $queuePath = TaskQueueDatabaseConfig::path($this->projectRoot);
+
+        return fn (): string => (new \ForumRewrite\TaskQueue\DetachedTaskQueueLauncher($this->projectRoot, $queuePath))->launchForOperator();
     }
 
     private function calendarPageController(): \ForumRewrite\Http\CalendarPageController
@@ -1819,6 +2195,39 @@ final class Application
         );
     }
 
+    private function pushApiController(): \ForumRewrite\Http\PushApiController
+    {
+        $config = PrivateConfig::load($this->projectRoot);
+        $keys = new \ForumRewrite\Push\PushVapidKeys(\ForumRewrite\Push\PushStorageConfig::vapidKeyPath($this->projectRoot, $config));
+        $host = strtolower((string) preg_replace('/[^A-Za-z0-9.\-:\[\]]/', '', (string) ($_SERVER['HTTP_HOST'] ?? 'localhost')));
+
+        return new \ForumRewrite\Http\PushApiController(
+            $this->routeServices(),
+            $this->authenticatedViewerProfile(...),
+            fn (): \ForumRewrite\Push\PushSubscriptionStore => \ForumRewrite\Push\PushSubscriptionStore::open(\ForumRewrite\Push\PushStorageConfig::databasePath($this->projectRoot, $config)),
+            $keys,
+            // The VAPID contact is the site's own https address (Step 1, question 3).
+            fn (): \ForumRewrite\Push\PushSender => new \ForumRewrite\Push\PushSender($keys, 'https://' . ($host !== '' ? $host : 'localhost')),
+        );
+    }
+
+    /** Signing out turns off notifications on every device this session subscribed. Best effort. */
+    private function forgetPushDevicesForSession(string $sessionKey): void
+    {
+        if ($sessionKey === '') {
+            return;
+        }
+        $path = \ForumRewrite\Push\PushStorageConfig::databasePath($this->projectRoot, PrivateConfig::load($this->projectRoot));
+        if (!is_file($path)) {
+            return;
+        }
+        try {
+            \ForumRewrite\Push\PushSubscriptionStore::open($path)->deleteForSession($sessionKey);
+        } catch (\Throwable) {
+            // A send still checks the session, so a missed delete never delivers.
+        }
+    }
+
     private function usageReportStore(): \ForumRewrite\UsageReports\UsageReportStore
     {
         $path = \ForumRewrite\UsageReports\UsageReportDatabaseConfig::path($this->projectRoot, PrivateConfig::load($this->projectRoot));
@@ -1837,6 +2246,7 @@ final class Application
             $this->featureFlags(),
             $this->resolveViewerProfileFromIdentityHint(...),
             $this->invalidateFeatureFlagsCache(...),
+            fn (): ?array => $this->featureFlags()->isEnabled(FeatureFlagRegistry::OPERATOR_COCKPIT_ENABLED) ? $this->operatorStatusResults() : null,
         );
     }
 
@@ -1884,12 +2294,18 @@ final class Application
 
     private function renderLlmsTxt(): string
     {
-        return (new \ForumRewrite\Http\LlmsTxtRenderer(
+        return $this->llmsTxtRenderer()->render();
+    }
+
+    private function llmsTxtRenderer(): \ForumRewrite\Http\LlmsTxtRenderer
+    {
+        return new \ForumRewrite\Http\LlmsTxtRenderer(
             $this->featureFlags(),
             \ForumRewrite\Support\SourceRepository::fromProjectRoot($this->projectRoot),
             (string) \ForumRewrite\SiteProfileRegistry::active()['displayName'],
             \ForumRewrite\ProfilePresentationContent::siteDescription(\ForumRewrite\SiteProfileRegistry::active()),
-        ))->render();
+            $this->renderer()->agentPageEnabled(),
+        );
     }
 
     /**
@@ -1959,10 +2375,13 @@ final class Application
             $this->projectRoot . '/templates',
             $this->docsPage ? $this->docsVersion() : $this->appVersion(),
             $this->featureFlags(),
-            new MediaEmbedRenderer(previewCacheStore: MediaEmbedPreviewCacheStore::openAt($this->projectRoot), imageStore: new \ForumRewrite\Images\ImageStore($this->repositoryRoot)),
+            new MediaEmbedRenderer(previewCacheStore: MediaEmbedPreviewCacheStore::openAt($this->projectRoot), imageStore: new \ForumRewrite\Images\ImageStore($this->repositoryRoot), posterStore: $this->mediaEmbedPosterStore()),
             versionEndpoint: $this->docsPage ? '/api/docs-version' : '/api/version',
             versionStorageKey: $this->docsPage ? 'forum_pending_docs_version' : 'forum_pending_app_version',
             requestPath: fn (): string => $this->requestPath,
+            pageVersion: $this->docsPage ? null : $this->appVersion() . ':' . ReadModelMetadata::repositoryHead($this->repositoryRoot),
+            operatorFingerprints: fn (): array => \ForumRewrite\Security\ApprovalPolicy::activeOperatorFingerprints($this->repositoryRoot),
+            supportThreadId: fn (): ?string => \ForumRewrite\Support\SupportThread::resolve($this->repositoryRoot, $this->databasePath),
         );
     }
 
@@ -2040,7 +2459,7 @@ final class Application
             return $this->appVersion;
         }
 
-        $this->appVersion = ReadModelMetadata::repositoryHead($this->repositoryRoot);
+        $this->appVersion = ReadModelMetadata::repositoryHead($this->projectRoot);
 
         return $this->appVersion;
     }
@@ -2053,7 +2472,7 @@ final class Application
         $stmt = $this->pdo()->prepare(
             'SELECT threads.root_post_id, threads.root_post_created_at, threads.last_activity_at, threads.subject, threads.body_preview, threads.retracted_at, threads.retraction_class, threads.retraction_attribution,
                     threads.reply_count, threads.last_post_id, threads.score_total, threads.vote_count, threads.board_tags_json, threads.thread_labels_json, posts.author_label, posts.ported_from, posts.ported_created_at, posts.author_profile_slug, posts.attribution_counted,
-                    threads.event_date, threads.event_location, threads.event_link, threads.event_time, threads.event_end_date, threads.event_when,
+                    threads.event_date, threads.event_location, threads.event_link, threads.event_time, threads.event_end_date, threads.event_when, threads.event_end_time,
                     profiles.username_token AS author_username_token, COALESCE(CASE WHEN profiles.retired_at IS NOT NULL THEN profiles.was_approved ELSE profiles.is_approved END, 0) AS author_is_approved
              FROM threads
              JOIN posts ON posts.post_id = threads.root_post_id
@@ -2067,20 +2486,29 @@ final class Application
             return null;
         }
 
+        if ($thread['event_date'] !== null) {
+            [$thread] = \ForumRewrite\Calendar\EventTimes::apply($this->pdo(), $this->repositoryRoot, [$thread]);
+        }
+
         return $this->hydrateThreadRow($thread);
     }
 
     /**
      * @return array<int, array<string, mixed>>
      */
-    private function fetchThreadPosts(string $threadId): array
+    private function fetchThreadPosts(string $threadId, bool $includeAuthors = false): array
     {
+        // Reuse get_post's earliest source row without a separate SQL call per post.
+        // The existing activity_post_id_idx bounds each lookup to this post's activity.
+        $authorSourceSelect = $includeAuthors ? ", (SELECT source_path FROM activity
+            WHERE post_id = posts.post_id AND kind IN ('thread', 'reply') AND source_path IS NOT NULL
+            ORDER BY id ASC LIMIT 1) AS author_source_path" : '';
         $stmt = $this->pdo()->prepare(
             'SELECT posts.post_id, posts.thread_id, posts.parent_id, posts.subject, posts.body, posts.body_format, posts.retracted_at, posts.retraction_class, posts.retraction_attribution, posts.author_identity_id, posts.author_label, posts.ported_from, posts.ported_created_at,
                     posts.created_at, posts.board_tags_json, posts.agent_response_json, posts.resolution_state, (SELECT COALESCE(NULLIF(profiles.username, \'\'), profiles.fallback_label) FROM profiles WHERE profiles.identity_id = posts.resolution_set_by) AS resolution_set_by_username,
                     posts.author_profile_slug, posts.attribution_counted, profiles.username_token AS author_username_token,
                     COALESCE(CASE WHEN profiles.retired_at IS NOT NULL THEN profiles.was_approved ELSE profiles.is_approved END, 0) AS author_is_approved,
-                    profiles.public_key AS author_public_key
+                    profiles.public_key AS author_public_key' . $authorSourceSelect . '
              FROM posts
              LEFT JOIN profiles ON profiles.identity_id = posts.author_identity_id
              WHERE posts.thread_id = :thread_id
@@ -2088,8 +2516,20 @@ final class Application
              ORDER BY posts.sequence_number ASC'
         );
         $stmt->execute(['thread_id' => $threadId]);
+        $posts = $stmt->fetchAll();
+        if ($includeAuthors) {
+            foreach ($posts as $index => $post) {
+                if ((string) ($post['author_identity_id'] ?? '') !== '') {
+                    $sourcePath = (string) ($post['author_source_path'] ?? '');
+                    if ($sourcePath === '') {
+                        $sourcePath = $this->postSourcePath((string) $post['post_id']);
+                    }
+                    $posts[$index]['source_signature_path'] = $this->sourceSignatureLink($sourcePath)['path'];
+                }
+            }
+        }
 
-        return $stmt->fetchAll();
+        return $posts;
     }
 
     /**
@@ -2325,30 +2765,33 @@ final class Application
             return null;
         }
 
-        $stmt = $this->pdo()->prepare('SELECT identity_id FROM username_routes WHERE username_token = :username_token');
-        $stmt->execute(['username_token' => $hint]);
-        $route = $stmt->fetch();
-        if ($route !== false) {
-            $profile = $this->fetchProfileByIdentityId((string) $route['identity_id']);
-            if ($profile !== null) {
-                $profile['_authenticated_identity'] = false;
-            }
-            return $profile;
-        }
-
-        if (str_starts_with($hint, 'openpgp:')) {
-            $profile = $this->fetchProfileByIdentityId($hint);
-            if ($profile !== null) {
-                $profile['_authenticated_identity'] = false;
-            }
-            return $profile;
-        }
-
-        $profile = $this->fetchProfileBySlug($hint);
+        $profile = $this->profileForIdentityHint($hint);
         if ($profile !== null) {
             $profile['_authenticated_identity'] = false;
         }
         return $profile;
+    }
+
+    /**
+     * The profile a name hint points at: a username's routed key, a key ID, or a profile slug.
+     * The hint is unproven; callers must not treat the result as signed in.
+     *
+     * @return array<string, mixed>|null
+     */
+    private function profileForIdentityHint(string $hint): ?array
+    {
+        $stmt = $this->pdo()->prepare('SELECT identity_id FROM username_routes WHERE username_token = :username_token');
+        $stmt->execute(['username_token' => $hint]);
+        $route = $stmt->fetch();
+        if ($route !== false) {
+            return $this->fetchProfileByIdentityId((string) $route['identity_id']);
+        }
+
+        if (str_starts_with($hint, 'openpgp:')) {
+            return $this->fetchProfileByIdentityId($hint);
+        }
+
+        return $this->fetchProfileBySlug($hint);
     }
 
     private function approvedMembersOnlyEnabled(): bool
@@ -2490,15 +2933,17 @@ final class Application
         }
 
         // Agent onboarding text: protocol and instance flags only, no content.
-        if ($method === 'GET' && ($path === '/llms.txt' || $path === '/api/' || $path === '/api')) {
+        if ($method === 'GET' && ($path === '/llms.txt' || $path === '/skill.md' || $path === '/agent/setup.txt' || $path === '/api/' || $path === '/api')) {
             return true;
         }
 
         if ($path === '/lobby/' || $path === '/lobby'
-            || $path === '/account/key/' || $path === '/account/key'
+            || $path === '/account/key/' || $path === '/account/key' || $path === '/account/key/share'
             || $path === '/api/auth_challenge' || $path === '/api/authenticate_identity' || $path === '/api/auth_status'
+            || $path === '/account/sign-in/' || $path === '/account/sign-in' || $path === '/api/sign_in_readout'
             || $path === '/api/set_identity_hint' || $path === '/api/clear_identity'
             || in_array($path,['/api/prepare_key_retirement','/api/finalize_key_retirement','/api/key_retirement_status'],true)
+            || in_array($path,['/api/prepare_private_access_confirmation','/api/confirm_private_access','/api/private_access_status'],true)
             || $path === '/api/link_identity'
             || $path === '/api/prepare_identity' || $path === '/api/create_identity'
             || $path === '/api/prepare_profile_name' || $path === '/api/finalize_profile_name'
@@ -2530,7 +2975,7 @@ final class Application
 
     private function isApplicationRoute(string $path): bool
     {
-        if (str_starts_with($path, '/images/') || str_starts_with($path, '/messages/conversation/') || str_starts_with($path, '/port/') || $path === '/port') {
+        if (str_starts_with($path, '/music/slides/') || str_starts_with($path, '/images/') || str_starts_with($path, '/messages/conversation/') || str_starts_with($path, '/account/confirm/') || str_starts_with($path, '/port/') || $path === '/port') {
             return true;
         }
 
@@ -2543,7 +2988,7 @@ final class Application
             '/threads', '/threads/',
             '/about', '/about/', '/start', '/start/',
             '/themes', '/themes/',
-            '/agent', '/agent/',
+            '/agent', '/agent/', '/agent/start', '/agent/start/',
             '/docs', '/docs/',
             '/lobby', '/lobby/',
             '/instance', '/instance/', '/backup', '/backup/', '/tools/backup', '/tools/backup/',
@@ -2553,42 +2998,44 @@ final class Application
             '/downloads/images.zip', '/downloads/images.tar', '/downloads/repository.tar.gz', '/downloads/repository.zip',
             '/downloads/read_model.sqlite3', '/downloads/sqlite_query_catalog.sql',
             '/offline/snapshot.sqlite3',
-            '/activity', '/activity/', '/recent', '/recent/', '/gallery', '/gallery/', '/guestbook', '/guestbook/',
+            '/activity', '/activity/', '/recent', '/recent/', '/gallery', '/gallery/', '/music', '/music/', '/music/slides', '/guestbook', '/guestbook/', '/support', '/support/', '/backlog', '/backlog/', '/backlog/start', '/backlog/start/', '/backlog.txt', '/backlog/start.txt',
             '/users', '/users/', '/users/pending', '/users/pending/',
             '/tools/user-access', '/tools/user-access/', '/tools/user-access/pending', '/tools/user-access/pending/',
             '/tags', '/tags/',
             '/calendar', '/calendar/',
-            '/tools', '/tools/', '/tools/preferences', '/tools/preferences/', '/tools/bookmarklets', '/tools/bookmarklets/', '/tools/outbox', '/tools/outbox/',
+            '/tools', '/tools/', '/tools/status.txt', '/tools/preferences', '/tools/preferences/', '/tools/bookmarklets', '/tools/bookmarklets/', '/tools/outbox', '/tools/outbox/',
             '/tools/codebase', '/tools/codebase/', '/tools/feature-flags', '/tools/feature-flags/', '/tools/operations', '/tools/operations/', '/tools/deploy', '/tools/deploy/', '/tools/import', '/tools/import/',
             '/tools/fastmod', '/tools/fastmod/',
             '/tools/visitor-statistics', '/tools/visitor-statistics/',
-            '/tools/usage-log', '/tools/usage-log/', '/tools/usage-log/upload', '/tools/usage-reports', '/tools/usage-reports/',
+            '/tools/usage-log', '/tools/usage-log/', '/tools/usage-log/upload', '/tools/usage-reports', '/tools/usage-reports/', '/tools/push-reports', '/tools/push-reports/',
+            '/tools/history', '/tools/history/',
             '/tools/tag-unlocks', '/tools/tag-unlocks/',
             '/compose/thread', '/compose/reply',
-            '/unread', '/unread/', '/inbox', '/inbox/', '/api/inbox/unread', '/staged', '/staged/',
+            '/unread', '/unread/', '/inbox', '/inbox/', '/api/inbox/unread', '/api/inbox/catch_up', '/staged', '/staged/',
             '/messages', '/messages/', '/messages/inbox', '/messages/sent', '/api/private_messages/conversation', '/api/private_messages/conversations', '/api/private_messages/unread', '/api/private_messages/read',
-            '/account/key', '/account/key/', '/invites', '/invites/',
-            '/api', '/api/', '/api/version', '/api/list_index',
+            '/account/key', '/account/key/', '/account/key/share', '/account/sign-in', '/account/sign-in/', '/invites', '/invites/',
+            '/api', '/api/', '/api/version', '/api/list_index', '/api/checkin',
             '/api/get_thread', '/api/get_post', '/api/get_profile', '/api/get_username', '/api/get_username_claim_cta', '/api/pending_keys',
             '/api/read_model_status', '/api/set_identity_hint', '/api/clear_identity',
-            '/api/auth_challenge', '/api/authenticate_identity', '/api/auth_status', '/api/create_thread', '/api/create_quote',
+            '/api/auth_challenge', '/api/authenticate_identity', '/api/auth_status', '/api/sign_in_readout', '/api/create_thread', '/api/create_quote',
             '/api/key_bootstrap_status', '/api/prepare_key_bootstrap', '/api/finalize_key_bootstrap',
             '/api/prepare_thread', '/api/prepare_quote', '/api/prepare_identity', '/api/create_reply',
             '/api/prepare_reply', '/api/create_prepared_post', '/api/create_signed_post', '/api/prepare_retraction', '/api/create_prepared_retraction', '/api/prepare_post_format', '/api/create_prepared_post_format', '/api/create_identity',
             '/api/analyze_post', '/api/score_post', '/api/generate_agent_reply', '/api/scripture_reply_status', '/api/expand_agent_reply', '/api/agent_expansion_status',
             '/api/apply_thread_tag', '/api/apply_post_tag', '/api/apply_signed_reaction',
             '/api/prepare_profile_name', '/api/finalize_profile_name',
-            '/api/prepare_key_retirement', '/api/finalize_key_retirement', '/api/key_retirement_status',
+            '/api/prepare_key_retirement', '/api/finalize_key_retirement', '/api/key_retirement_status', '/api/prepare_private_access_confirmation', '/api/confirm_private_access', '/api/private_access_status',
             '/api/inspect_invitation', '/api/prepare_invitation', '/api/create_prepared_invitation', '/api/prepare_invitation_redemption',
+            '/api/preview_tagsets', '/api/prepare_tagsets_change', '/api/finalize_tagsets_change',
             '/api/prepare_fastmod_rubrics', '/api/finalize_fastmod_rubrics', '/api/feature_flags/navigation', '/api/read_event_phrase', '/api/set_feature_flag', '/api/prepare_feature_flag_change', '/api/finalize_feature_flag_change', '/api/prepare_attribution_cutoff', '/api/finalize_attribution_cutoff', '/api/prepare_operator_grant', '/api/finalize_operator_grant', '/api/link_identity', '/api/approve_user',
-            '/forte', '/forte/', '/llms.txt',
+            '/forte', '/forte/', '/llms.txt', '/skill.md', '/agent/setup.txt',
             '/latest', '/top', '/leetness', '/queue', '/add', '/random', '/search',
         ], true)) {
             return true;
         }
 
         return preg_match(
-            '#^/(?:docs/.+|tools/llm-exchanges/\d+|tools/user-access/(?:accounts|profiles)/[^/]+|approvals/root/[^/]+|tools/feature-flags/changes/[^/]+|source/current/.+|source/blob/[^/]+/.+|source/commits/[^/]+|threads/[^/]+(?:/forte)?|forte/threads/[^/]+/replies|tags/[a-zA-Z0-9]+(?:-[a-zA-Z0-9]+)*|calendar/[a-zA-Z0-9]+(?:-[a-zA-Z0-9]+)*(?:/\d{4}-\d{2}-\d{2})?|calendar(?:/[a-zA-Z0-9]+(?:-[a-zA-Z0-9]+)*)?\.ics|posts/[^/]+|records/[^/]+|profiles/[^/]+(?:/approve)?|user/[^/]+|latest/\d+|top/\d+|queue/\d+)/?$#',
+            '#^/(?:docs/.+|tools/llm-exchanges/\d+|tools/user-access/(?:accounts|profiles)/[^/]+|approvals/root/[^/]+|tools/feature-flags/changes/[^/]+|source/current/.+|source/blob/[^/]+/.+|source/commits/[^/]+|backlog/PF-\d{8}-[FBO]\d{2,}(?:\.txt)?|threads/[^/]+(?:/forte)?|forte/threads/[^/]+/replies|tags/[a-zA-Z0-9]+(?:-[a-zA-Z0-9]+)*|calendar/[a-zA-Z0-9]+(?:-[a-zA-Z0-9]+)*(?:/\d{4}-\d{2}-\d{2})?|calendar(?:/[a-zA-Z0-9]+(?:-[a-zA-Z0-9]+)*)?\.ics|posts/[^/]+|records/[^/]+|profiles/[^/]+(?:/approve)?|user/[^/]+|latest/\d+|top/\d+|queue/\d+)/?$#',
             $path,
         ) === 1;
     }
@@ -2768,7 +3215,15 @@ final class Application
 
     private function mediaEmbedPreviewController(): MediaEmbedPreviewController
     {
-        return new MediaEmbedPreviewController($this->routeServices(), $this->projectRoot);
+        return new MediaEmbedPreviewController($this->routeServices(), $this->projectRoot, posterStore: $this->mediaEmbedPosterStore());
+    }
+
+    /** The poster copies, when Media embed posters (and the flags it needs) are on. */
+    private function mediaEmbedPosterStore(): ?\ForumRewrite\View\MediaEmbedPosterStore
+    {
+        return $this->featureFlags()->isEnabled(FeatureFlagRegistry::MEDIA_EMBEDS_POSTERS_ENABLED)
+            ? \ForumRewrite\View\MediaEmbedPosterStore::openAt($this->projectRoot)
+            : null;
     }
 
     private function recordHistoryActivity(array $viewer): void
@@ -2783,6 +3238,11 @@ final class Application
         } catch (\Throwable $e) { /* Ordinary auth/reading remains available during sync outages. */ }
     }
 
+    private function signInReadoutController(): \ForumRewrite\Http\SignInReadoutController
+    {
+        return new \ForumRewrite\Http\SignInReadoutController($this->routeServices(), $this->profileForIdentityHint(...));
+    }
+
     private function authApiController(): AuthApiController
     {
         return new AuthApiController(
@@ -2792,6 +3252,11 @@ final class Application
         );
     }
 
+    private function localDevelopmentImport(): \ForumRewrite\Support\LocalDevelopmentImport
+    {
+        return new \ForumRewrite\Support\LocalDevelopmentImport($this->repositoryRoot);
+    }
+
     private function privateMessageApiController(): PrivateMessageApiController
     {
         return new PrivateMessageApiController(
@@ -2799,6 +3264,9 @@ final class Application
             $this->authenticatedViewerProfile(...),
             $this->privateMessageStore(...),
             $this->recordHistoryActivity(...),
+            fn (): \ForumRewrite\Messaging\PrivateMessageHistorySyncStore => new \ForumRewrite\Messaging\PrivateMessageHistorySyncStore(
+                \ForumRewrite\Messaging\PrivateMessageHistorySyncDatabaseConfig::open($this->projectRoot, PrivateConfig::load($this->projectRoot))),
+            $this->localConnection(...),
         );
     }
 
@@ -2817,6 +3285,18 @@ final class Application
         return new \ForumRewrite\Http\StagedPageController($this->routeServices(), $this->authenticatedViewerProfile(...));
     }
 
+    private function agentCheckinController(): \ForumRewrite\Http\AgentCheckinController
+    {
+        return new \ForumRewrite\Http\AgentCheckinController(
+            $this->routeServices(),
+            $this->displayThreadTitle(...),
+            $this->appVersion(),
+            $this->featureFlags()->isEnabled(FeatureFlagRegistry::TAG_UNLOCKS_ENABLED),
+            $this->authenticatedViewerProfile(...),
+            $this->featureFlags()->isEnabled(FeatureFlagRegistry::INBOX_ENABLED) ? $this->inboxPageController(...) : null,
+        );
+    }
+
     private function inboxPageController(): \ForumRewrite\Http\InboxPageController
     {
         return new \ForumRewrite\Http\InboxPageController(
@@ -2833,7 +3313,15 @@ final class Application
             $this->routeServices(),
             $this->authenticatedViewerProfile(...),
             $this->privateMessageStore(...),
+            $this->localConnection(...),
+            fn (): string => $this->localDevelopmentImport()->token(),
         );
+    }
+
+    /** @return array{source:string,identity_id:string,username_token:string,connected_at:string}|null */
+    private function localConnection(): ?array
+    {
+        return \ForumRewrite\Support\LocalConnection::forProject($this->projectRoot, PrivateConfig::load($this->projectRoot))->activeFor($_SERVER);
     }
 
     private function writePostAndIdentityApiController(): WritePostAndIdentityApiController
@@ -3055,6 +3543,27 @@ final class Application
     private function sendHtml(string $html, int $statusCode, array $headers = []): void
     {
         $this->routeServices()->sendHtml($html, $statusCode, $headers);
+    }
+
+    /** A private site's offline snapshot (or compact update), published on first request as on public sites. */
+    private function sendMembersOfflineSnapshot(bool $update): void
+    {
+        $root = $this->docsStaticRoot();
+        $locator = new \ForumRewrite\Offline\OfflineSnapshotLocator();
+        $path = $update ? $locator->servedUpdatePath($root) : $locator->servedSnapshotPath($root);
+        if ($path === null && !$update) {
+            $path = (new ExecutionLock($root . '/offline/snapshot-bootstrap.lock'))->withExclusiveLock(
+                fn (): ?string => $locator->servedSnapshotPath($root)
+                    ?? (new \ForumRewrite\Offline\OfflineSnapshotPublisher($root, new \ForumRewrite\Offline\PublicOfflineSnapshotBuilder($this->projectRoot)))->publish($this->databasePath)['path'],
+            );
+        }
+        $bytes = $path !== null ? @file_get_contents($path) : false;
+        $headers = ['Cache-Control: private, no-store', 'Vary: Cookie'];
+        if ($bytes === false) {
+            $this->sendText('No offline snapshot is published yet.', 404, $headers);
+            return;
+        }
+        $this->routeServices()->sendBinary($bytes, 'application/x-sqlite3', $headers);
     }
 
     private function sendText(string $text, int $statusCode, array $headers = []): void

@@ -40,7 +40,8 @@ try {
     if (!filename.endsWith('.txt')) continue;
     const path = join(root, 'repository/records/thread-labels', filename);
     const text = await readFile(path, 'utf8');
-    if (text.includes(`Thread-ID: ${posts.account.post_id}\n`)) {
+    // Label records name their thread as Target-ID (older records: Thread-ID).
+    if (text.includes(`Target-ID: ${posts.account.post_id}\n`) || text.includes(`Thread-ID: ${posts.account.post_id}\n`)) {
       await writeFile(path, text.replace(/^Source-Post-(?:ID|SHA256):.*\n/gm, ''));
     }
   }
@@ -140,7 +141,7 @@ try {
     const signature = await readFile(join(root, 'repository', result.signature_path), 'utf8');
     const receipt = await readFile(join(root, 'repository', result.acceptance_path), 'utf8');
     assert.equal(record, fields.get('canonical_record'));
-    assert.match(receipt, /^Format: removal-acceptance-v1\nPost-ID: /);
+    assert.match(receipt, /^Format: removal-acceptance-v1\nTarget-ID: /);
     assert.match(signature, /BEGIN PGP SIGNATURE/);
     const verification = await openpgp.verify({ message: await openpgp.createMessage({ text: record }),
       signature: await openpgp.readSignature({ armoredSignature: signature }), verificationKeys: await openpgp.readKey({ armoredKey: keys[role].publicKey }) });

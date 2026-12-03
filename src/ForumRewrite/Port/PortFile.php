@@ -17,6 +17,8 @@ use RuntimeException;
  *     Port-Format: hn-v1
  *     Thread-Title: My YC app: Dropbox
  *     Thread-Link: https://news.ycombinator.com/item?id=8863
+ *     Points: 111
+ *     Comment-Count: 25
  *     %%
  *     Item: 8863
  *     Author: dhouston
@@ -29,20 +31,49 @@ use RuntimeException;
  *     Parent: 8863
  *     ...
  *
+ * Points and Comment-Count are optional story statistics for the preview.
  * The first item is the root: the story, or the comment the user chose. Every
  * later item names a Parent that appears earlier in the file.
+ *
+ * The format names the source site: `hn-v1` for Hacker News, `lobsters-v1`
+ * for Lobsters. The site decides what an item ID looks like and the address
+ * each item gets (see SITES).
  */
 final class PortFile
 {
     public const FORMAT = 'hn-v1';
+    public const LOBSTERS_FORMAT = 'lobsters-v1';
     public const MAX_ITEMS = 501;
+
+    /**
+     * Sites a port file may come from, by format: reader-facing name, item ID
+     * pattern, and the story and comment address prefixes. Hacker News uses one
+     * address for both; Lobsters' short links are /s/ for stories, /c/ for comments.
+     */
+    private const SITES = [
+        self::FORMAT => [
+            'name' => 'Hacker News',
+            'id' => '[1-9][0-9]{0,11}',
+            'story' => 'https://news.ycombinator.com/item?id=',
+            'comment' => 'https://news.ycombinator.com/item?id=',
+        ],
+        self::LOBSTERS_FORMAT => [
+            'name' => 'Lobsters',
+            'id' => '[a-z0-9]{1,12}',
+            'story' => 'https://lobste.rs/s/',
+            'comment' => 'https://lobste.rs/c/',
+        ],
+    ];
     public const MAX_BYTES = 4_000_000;
 
     /** @param list<PortItem> $items */
     private function __construct(
+        public readonly string $format,
         public readonly string $threadTitle,
         public readonly string $threadLink,
         public readonly array $items,
+        public readonly ?int $points,
+        public readonly ?int $sourceCommentCount,
     ) {
     }
 
@@ -57,13 +88,15 @@ final class PortFile
             throw new RuntimeException('The page sent no thread.');
         }
         $header = self::parseBlock(array_shift($blocks))[0];
-        if (($header['Port-Format'] ?? '') !== self::FORMAT) {
+        $format = $header['Port-Format'] ?? '';
+        if (!isset(self::SITES[$format])) {
             throw new RuntimeException('This bookmarklet is out of date. Copy it again from Tools → Bookmarklets.');
         }
+        $site = self::SITES[$format];
         $threadTitle = self::line($header['Thread-Title'] ?? '', 'Thread-Title');
         $threadLink = $header['Thread-Link'] ?? '';
-        if (self::itemId($threadLink) === null) {
-            throw new RuntimeException('Thread-Link must be a Hacker News item address.');
+        if (self::storyId($format, $threadLink) === null) {
+            throw new RuntimeException('Thread-Link must be a ' . $site['name'] . ' story address.');
         }
         if (count($blocks) > self::MAX_ITEMS) {
             throw new RuntimeException('This thread has more than ' . (self::MAX_ITEMS - 1) . ' comments. Select one comment to port it and its replies.');
@@ -74,15 +107,15 @@ final class PortFile
         foreach ($blocks as $index => $block) {
             [$fields, $text] = self::parseBlock($block);
             $id = $fields['Item'] ?? '';
-            if (preg_match('/^[1-9][0-9]{0,11}$/D', $id) !== 1) {
-                throw new RuntimeException('Item ' . ($index + 1) . ' has no Hacker News item number.');
+            if (preg_match('/^' . $site['id'] . '$/D', $id) !== 1) {
+                throw new RuntimeException('Item ' . ($index + 1) . ' has no ' . $site['name'] . ' item ID.');
             }
             if (isset($seen[$id])) {
                 throw new RuntimeException('Item ' . $id . ' appears twice.');
             }
             $parent = $fields['Parent'] ?? null;
             if ($index === 0 && $parent !== null) {
-                $parent = null; // The root's own parent on Hacker News is not ported.
+                $parent = null; // The root's own parent on the source site is not ported.
             }
             if ($index > 0 && ($parent === null || !isset($seen[$parent]))) {
                 throw new RuntimeException('Comment ' . $id . ' replies to a comment that is not in the port.');
@@ -103,13 +136,26 @@ final class PortFile
             $items[] = new PortItem($id, $parent, $author, $createdAt, self::line($fields['Title'] ?? '', 'Title'), $link, trim($text));
         }
 
-        return new self($threadTitle, $threadLink, $items);
+        return new self(
+            $format,
+            $threadTitle,
+            $threadLink,
+            $items,
+            self::optionalCount($header['Points'] ?? ''),
+            self::optionalCount($header['Comment-Count'] ?? ''),
+        );
     }
 
     /** Writes the format back out; the bookmarklet's JavaScript writes the same text. */
     public function toText(): string
     {
-        $out = "Port-Format: " . self::FORMAT . "\nThread-Title: {$this->threadTitle}\nThread-Link: {$this->threadLink}\n";
+        $out = "Port-Format: {$this->format}\nThread-Title: {$this->threadTitle}\nThread-Link: {$this->threadLink}\n";
+        if ($this->points !== null) {
+            $out .= "Points: {$this->points}\n";
+        }
+        if ($this->sourceCommentCount !== null) {
+            $out .= "Comment-Count: {$this->sourceCommentCount}\n";
+        }
         foreach ($this->items as $item) {
             $out .= "%%\nItem: {$item->id}\n"
                 . ($item->parent !== null ? "Parent: {$item->parent}\n" : '')
@@ -131,14 +177,34 @@ final class PortFile
         return count($this->items) - 1;
     }
 
-    public static function itemAddress(string $id): string
+    /** The source site's reader-facing name, like "Hacker News". */
+    public function siteName(): string
     {
-        return 'https://news.ycombinator.com/item?id=' . $id;
+        return self::SITES[$this->format]['name'];
     }
 
-    public static function itemId(string $address): ?string
+    /** The original address of an item in this port: the story's own page, or the comment's. */
+    public function itemAddress(string $id): string
     {
-        return preg_match('#^https://news\.ycombinator\.com/item\?id=([1-9][0-9]{0,11})$#D', $address, $m) === 1 ? $m[1] : null;
+        $site = self::SITES[$this->format];
+        return ($id === $this->threadStoryId() ? $site['story'] : $site['comment']) . $id;
+    }
+
+    /** Whether the root is a comment the user chose rather than the story. */
+    public function rootIsComment(): bool
+    {
+        return $this->threadStoryId() !== $this->root()->id;
+    }
+
+    private function threadStoryId(): string
+    {
+        return (string) self::storyId($this->format, $this->threadLink);
+    }
+
+    private static function storyId(string $format, string $address): ?string
+    {
+        $site = self::SITES[$format];
+        return preg_match('#^' . preg_quote($site['story'], '#') . '(' . $site['id'] . ')$#D', $address, $m) === 1 ? $m[1] : null;
     }
 
     /** @return list<string> */
@@ -174,6 +240,11 @@ final class PortFile
             $fields[substr($line, 0, $colon)] = substr($line, $colon + 2);
         }
         return [$fields, $parts[1] ?? ''];
+    }
+
+    private static function optionalCount(string $value): ?int
+    {
+        return preg_match('/^\d{1,9}$/D', $value) === 1 ? (int) $value : null;
     }
 
     private static function line(string $value, string $field): string

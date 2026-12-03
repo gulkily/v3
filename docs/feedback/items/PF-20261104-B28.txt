@@ -4,6 +4,8 @@ Kind: bug
 Workflow: untriaged
 Created: 2026-11-04
 Evidence: unknown
+Estimate: 0.1
+Impact: 0.3
 
 Request:
 The deleted-post placeholder’s timestamp and username are leaks. Remove the reported metadata exposure from that display.
@@ -14,3 +16,4 @@ Sources:
 Notes:
 Separate observable privacy outcome from placeholder wording. Preserve content-free retraction-record requirement; do not erase durable evidence arbitrarily.
 Intake: docs/feedback/triage/2026-11-04_proposals.txt (approved by maintainer 2026-11-04). Local snapshot review only; reported runtime/device conditions were not replayed.
+Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only; impact awaits the maintainer): effort 0.1, impact 0.3. Privacy leak on retracted posts.

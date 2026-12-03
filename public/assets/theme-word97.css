@@ -1,6 +1,8 @@
 /* Theme: word97 */
 :root[data-theme="word97"],
 .theme-menu__option[data-theme-option="word97"] {
+  /* Title bar, toolbar and status bar: room kept so the home page's Zen meme shows whole. */
+  --zen-chrome: 12.5rem;
   color-scheme: light;
   --page-bg: #808080;
   --body-background: #808080;
@@ -486,11 +488,16 @@
     inset 1px 1px 0 0 #808080;
 }
 
-/* Post actions (Reply, Like, Flag, Agent, Retract) default to inherited body
-   text with an underline; in Word 97 they are UI controls, so they take the
+/* Post actions (Reply, Like, Flag, Agent, Retract, and the More, "…", Post
+   analysis and retraction Details toggles) default to inherited body text,
+   some with an underline; in Word 97 they are UI controls, so they take the
    UI font and no underline. */
 :root[data-theme="word97"] .post-card-actions > a[href^="/compose/reply"],
-:root[data-theme="word97"] .thread-reaction-button {
+:root[data-theme="word97"] .thread-reaction-button,
+:root[data-theme="word97"] .post-more-summary,
+:root[data-theme="word97"] .post-more-actions > summary,
+:root[data-theme="word97"] .post-analysis > summary,
+:root[data-theme="word97"] .retraction-details > summary {
   font-family: var(--ui-font);
   text-decoration: none;
 }
@@ -948,3 +955,25 @@ html[data-theme="word97"] ::-webkit-scrollbar-corner {
 :root[data-theme="word97"] .message-list-rows > .message-list-row + .message-list-row {
   border-top-color: #c0c0c0;
 }
+
+/* Post "…" menu: a classic context menu. Square, bevelled, flat items with a
+   navy highlight (see .post-more-actions-panel in content-interactions.css). */
+:root[data-theme="word97"] .post-more-actions-panel {
+  --post-menu-padding: 2px;
+  --post-menu-radius: 0;
+  --post-menu-item-radius: 0;
+  --post-menu-item-height: 1.9rem;
+  --post-menu-bg: #c0c0c0;
+  --post-menu-border: 1px solid;
+  --post-menu-shadow: inset 1px 1px 0 #ffffff, inset -1px -1px 0 #808080, 2px 2px 0 rgb(0 0 0 / 0.35);
+  --post-menu-hover-bg: #000080;
+  --post-menu-hover-ink: #ffffff;
+  --post-menu-ink: #000000;
+  --post-menu-danger-ink: #000000;
+  --post-menu-heading-ink: #404040;
+  --post-menu-divider: 1px solid #808080;
+  gap: 0;
+  border-color: #dfdfdf #000000 #000000 #dfdfdf;
+}
+:root[data-theme="word97"] .post-menu-divider { margin: 3px 2px; border-bottom: 1px solid #ffffff; }
+:root[data-theme="word97"] .post-more-actions > summary { border-radius: 0; }

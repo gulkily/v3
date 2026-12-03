@@ -62,6 +62,49 @@ Before marking a UI change complete:
   implementation document for other UI work. Distinguish completed cleanup
   from unresolved layout or behavior issues.
 
+## Error messages and diagnostics
+
+Every failure a person or agent can see has two layers.
+
+1. **The message**: one short, plain sentence saying what happened, plus the
+   next step or recovery action. It stays visible. Keep it free of internals.
+2. **Details**: a closed disclosure under the message, following the
+   [progressive disclosure guidance](docs/reference/progressive_disclosure.md).
+   It holds what someone needs to diagnose the failure without the device in
+   hand:
+   - the step that failed, named as in the code (for example `push subscribe`);
+   - the error's name and message, or the HTTP status and the server's error
+     text;
+   - how long the step waited;
+   - the relevant conditions: browser and OS version, installed app or browser
+     tab, online state, permission state, signed in or not, the client or app
+     version.
+
+   Offer a Copy control for the details so they can be pasted to the operator
+   or to an agent. Plain-text clients and APIs return the same two layers: the
+   message plus a stable error code and the detail fields.
+
+Never put secrets in the details: no private keys, session cookies, tokens,
+full push endpoints or the content of private messages.
+
+**Nothing waits forever.** Every network request, service-worker call and
+browser API that can stall gets a time limit. When it runs out, the flow ends in
+the failure state with the step named in the details. "Working…" or a spinner
+always ends in success or a message.
+
+**Keep the error.** Carry the original error object or response through to the
+details. Don't replace it with a generic string partway up the chain, and
+don't catch and ignore it.
+
+**Report what the person can't.** When a flow mostly fails on other people's
+devices, which the operator can't inspect, send the same details to the server
+as a best-effort report the operator can read. Choose the mechanism in the
+cycle that builds the flow.
+
+**Verify the failure path.** Failure states are part of
+[UI verification](#ui-copy-and-verification). Make each step fail or time out,
+check the message, expand the details, and confirm they name the step.
+
 ## Tests
 
 | Command | Runs | When |
@@ -73,6 +116,8 @@ Before marking a UI change complete:
 | `./v3 test --all` | the full suite in one process | when a parallel failure needs ruling out |
 
 During a task, run the smoke set plus the tests covering what you changed (the classes for the code you touched and any area runner such as `./v3 agent-reply test-local`). Do not run or wait for `--all`; the maintainer runs it periodically and follows up on failures. Records, commits and PRs list what ran and state that the full suite was not run.
+
+A new `tests/FooTest.php` runs without being added anywhere; the list in `tests/run.php` only fixes the order of the files it names. A test named on the command line must exist: an unknown class or method stops the run with `Test not found`.
 
 `--jobs=N` works with any selection. Each worker is an ordinary runner process given whole classes or, for classes whose recorded time is long, chunks of their methods; the slowest work starts first, using durations kept in test history. Write tests so they can run at the same time as any other test: use a fresh temporary directory for anything a test writes, and keep a test's read-model database in its own directory rather than directly in the system temp folder, because the rebuild lock (`forum-rewrite.lock`) sits beside the database and would otherwise be shared with every other test doing the same.
 
@@ -105,6 +150,13 @@ keep top-level help current, and follow existing subcommand meanings: `cron`
 prints installation instructions; `run` executes the scheduled worker. Verify
 help, output modes and required next steps in the relevant implementation plan.
 
+`./v3` instance arguments accept known names, bare hostnames (HTTPS by default)
+and explicit HTTP(S) URLs through `InstanceSourceResolver`; use an explicit
+`http://` URL for HTTP. Show the resolved repository path when a command reads
+or changes canonical records. In the implementation record, name the comparable
+command and explain intentional differences. Verify its real usage examples and
+the reported checkout and data source before handoff.
+
 ## Private runtime configuration
 
 Register new private-config/environment settings in `PrivateConfigSchema`, with
@@ -114,6 +166,14 @@ and examples when operators need guidance. Do not maintain a separate key list.
 Verify creation and `private-config refresh-template` preserve every template
 setting and existing custom values with `PrivateConfigCommandTest`; run the
 schema and affected configuration-consumer checks as well.
+
+## SQL inserts name their columns
+
+Write `INSERT INTO t (a, b) VALUES (?, ?)`, never `INSERT INTO t VALUES (?, ?)`. The same goes for `REPLACE INTO` and `INSERT ... SELECT`, and for inserts inside triggers. The rule covers test fixtures too. An insert without a column list breaks as soon as its table gains a column. That makes a rollback to older code fail, and it makes newer code fail against a table it hasn't migrated yet.
+
+For the same reason, add a column to a SQLite store outside the read model only with a default (or as nullable), so code that doesn't know the column can still insert. A stored trigger keeps its old text, so a migration that changes a table a trigger writes to must recreate that trigger.
+
+`SqlInsertColumnsTest` enforces the first rule across `src/` and `scripts/`, with no exceptions.
 
 ## Read-model schema changes
 

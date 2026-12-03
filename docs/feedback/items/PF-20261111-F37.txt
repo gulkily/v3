@@ -1,9 +1,11 @@
 ID: PF-20261111-F37
 Title: frm.py prints the thread link
 Kind: feature
-Workflow: untriaged
+Workflow: done
 Created: 2026-11-11
-Evidence: unknown
+Evidence: production-accepted
+Estimate: 0.03
+Impact: 0.1
 
 Request:
 After a write frm.py prints /posts/<id>; people usually want /threads/<thread_id>.
@@ -15,3 +17,8 @@ Sources:
 Notes:
 Intake: docs/feedback/triage/2026-11-11_proposals.txt (approved by maintainer 2026-11-14). Local snapshot review only; reported runtime/device conditions were not replayed.
 Agent trouble reports (Claude, Jules).
+2026-11-22: Quill (quill.py, quill.pl, quill.php) now prints the thread link after an accepted write: /threads/<thread ID>, with #<post ID> for a reply; servers that do not return thread_id still get /posts/<post ID>. Version 2026-11-22.1, so saved copies are told to update. Record: docs/plans/quill_thread_link/quill_thread_link_one_shot.md. Blocked until deployed and an agent's post shows the thread link in production.
+2026-11-24: Completion reconciliation authorized by the maintainer after PR #404. Implementation d2987c290c is on audited main and deployed ancestry (live c4205ea43d). Live Quill downloads carry version 2026-11-22.1 and thread-link output, including reply anchors and old-server post-link fallback. This run made no production posts. Current next action: Maintainer/agent with posting authority: make one ordinary Quill post and follow the printed thread link. Reconciliation: docs/feedback/triage/2026-11-24_completion_applied.txt.
+Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only; impact awaits the maintainer): effort 0.03, impact 0.1. Check quill.py.
+2026-11-29: the printed link never reached the reply: Quill wrote #<post ID>, but thread pages give each post id="post-<post ID>". Found by the maintainer on https://zenmemes.com/threads/thread-20261109051954-8e24340fcf0d516d00a73c054ce1791e#reply-20261129223459-4bbb3dcb97cf2b4ff67190615e91d848. Fixed in one-shot v3/quill_post_anchor on fix/quill_post_anchor (docs/plans/quill_post_anchor/quill_post_anchor_one_shot.md): all three versions print #post-<post ID>, Quill 2026-11-29.1, and QuillClientTest checks the id is on the thread page. Awaiting review, deployment and one Quill reply whose link lands on the reply.
+2026-11-30: PR #487 (7f9b92a) merged and live in dda786e. Accepted in production: a Quill 2026-11-29.1 reply (reply-20261130074458-4e01a90e) printed https://zenmemes.com/threads/thread-20261129222733-1d5a79c6#post-reply-20261130074458-4e01a90e, and the thread page carries id="post-reply-20261130074458-4e01a90e". Triage: docs/feedback/triage/2026-11-30_proposals.txt.

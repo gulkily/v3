@@ -11,7 +11,7 @@ final class ToolsRegistryTest
     {
         $groups = array_keys(ToolsPageSupport::groups());
         $tools = ToolsPageSupport::registry();
-        assertSame(22, count($tools));
+        assertSame(24, count($tools));
         assertSame(count($tools), count(array_unique(array_column($tools, 'key'))));
         assertSame(count($tools), count(array_unique(array_column($tools, 'href'))));
         assertSame(count($tools), count(array_unique(array_column($tools, 'tone'))));
@@ -23,6 +23,11 @@ final class ToolsRegistryTest
         foreach ($tools as $tool) {
             assertSame(1, preg_match('/^[a-z][a-z-]*$/', $tool['tone']), $tool['key']);
         }
+        assertSame(['device', 'reading', 'community', 'developer', 'operator'], $groups);
+        $in = static fn (string $group): array => array_column(array_values(array_filter($tools, static fn (array $tool): bool => $tool['group'] === $group)), 'key');
+        assertSame(['activity', 'forte', 'history'], $in('reading'));
+        // Platform Docs first: it has no flag, so the bar's divider for the group never lands on a hidden tool.
+        assertSame(['docs', 'backlog'], $in('developer'));
     }
 
     public function testTheToolsBarMarksEachGroupBoundary(): void

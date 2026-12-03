@@ -36,12 +36,14 @@ final class ToolsPageController
     /**
      * @param \Closure(): (array<string, mixed>|null) $resolveViewerProfileFromIdentityHint
      * @param \Closure(): void $invalidateFeatureFlagsCache
+     * @param (\Closure(): ?list<\ForumRewrite\Cockpit\StatusResult>)|null $statusResults the annunciator, or null while the cockpit flag is off
      */
     public function __construct(
         private readonly RouteServices $routeServices,
         private readonly FeatureFlagEvaluator $featureFlags,
         private readonly \Closure $resolveViewerProfileFromIdentityHint,
         private readonly \Closure $invalidateFeatureFlagsCache,
+        private readonly ?\Closure $statusResults = null,
     ) {
     }
 
@@ -106,6 +108,59 @@ final class ToolsPageController
         }
     }
 
+    /**
+     * POST text: the rules it gives, its errors by line, and the threads whose marks would
+     * lose their buttons. Saves nothing. Operators only.
+     */
+    public function previewTagsetsApi(string $method, array $query): void
+    {
+        if (!$this->tagsetsRequestAllowed($method)) {
+            return;
+        }
+        $text = \ForumRewrite\Write\LocalWriteService::normalizeTagsetsText((string) ($this->routeServices->requestData($query)['text'] ?? ''));
+        $errors = \ForumRewrite\Support\Tagsets::check($text);
+        $next = \ForumRewrite\Support\Tagsets::parse($text);
+        $affected = $errors === []
+            ? \ForumRewrite\Tools\MarkedPostsQuery::losingButtons($this->routeServices->pdo(), \ForumRewrite\Support\Tagsets::forApplication(), $next)
+            : [];
+        $this->routeServices->sendJson([
+            'status' => 'ok', 'errors' => $errors, 'rules' => $errors === [] ? $next->all() : [], 'affected_threads' => $affected,
+        ], 200, $this->routeServices->noStoreHeaders());
+    }
+
+    /** POST prepare or finalize a signed tagsets change (operation set with text, or reset). Operators only. */
+    public function tagsetsChangeApi(string $method, array $query, bool $finalize): void
+    {
+        if (!$this->tagsetsRequestAllowed($method)) {
+            return;
+        }
+        $viewer = ($this->resolveViewerProfileFromIdentityHint)();
+        try {
+            $input = $this->routeServices->requestData($query);
+            $writer = $this->routeServices->writer();
+            $result = $finalize
+                ? $writer->finalizePreparedTagsetsChange($input, (string) ($viewer['identity_id'] ?? ''))
+                : $writer->prepareTagsetsChange($input, (string) ($viewer['identity_id'] ?? ''));
+            $this->routeServices->sendJson($result, 200, $this->routeServices->noStoreHeaders());
+        } catch (\RuntimeException | \InvalidArgumentException $error) {
+            $this->routeServices->sendJson(['status' => 'error', 'error' => $error->getMessage()], 400, $this->routeServices->noStoreHeaders());
+        }
+    }
+
+    private function tagsetsRequestAllowed(string $method): bool
+    {
+        if ($method !== 'POST') {
+            $this->routeServices->sendJson(['status' => 'error', 'error' => 'method not allowed'], 405, $this->routeServices->noStoreHeaders());
+            return false;
+        }
+        if (!$this->viewerCanManageFeatureFlags(($this->resolveViewerProfileFromIdentityHint)())) {
+            $this->routeServices->sendJson(['status' => 'error', 'error' => 'Editing tagsets requires an approved operator identity.'], 403, $this->routeServices->noStoreHeaders());
+            return false;
+        }
+
+        return true;
+    }
+
     public function highTrafficApi(string $method, array $query, bool $finalize): void
     {
         if ($method!=='POST') { $this->routeServices->sendJson(['status'=>'error','error'=>'method not allowed'],405,$this->routeServices->noStoreHeaders());return; }
@@ -124,6 +179,7 @@ final class ToolsPageController
             [
                 'toolPages' => ToolsPageSupport::registry(),
                 'toolGroups' => ToolsPageSupport::groups(),
+                'statusResults' => $this->statusResults === null ? null : ($this->statusResults)(),
             ],
             'Tools',
             'tools',
@@ -146,11 +202,12 @@ final class ToolsPageController
                 'draggableWindowsEnabled' => $this->featureFlags->isEnabled(FeatureFlagRegistry::DRAGGABLE_WINDOWS_ENABLED),
                 'openBesideEnabled' => $this->featureFlags->isEnabled(FeatureFlagRegistry::OPEN_BESIDE_ENABLED),
                 'usageLogEnabled' => $this->featureFlags->isEnabled(FeatureFlagRegistry::USAGE_REPORTS_ENABLED),
+                'pushEnabled' => $pushEnabled = $this->featureFlags->isEnabled(FeatureFlagRegistry::PUSH_ENABLED),
                 'toolNavOptions' => ToolsPageSupport::navOptions('preferences'),
             ],
             'Preferences',
             'tools',
-            ['/assets/preferences.js'],
+            $pushEnabled ? ['/assets/preferences.js', '/assets/push_preferences.js'] : ['/assets/preferences.js'],
         );
     }
 
@@ -202,6 +259,20 @@ final class ToolsPageController
                         'description' => 'Tweet text, author, and link from x.com.',
                         'bookmarklet_kind' => 'tweet',
                     ],
+                    ...($this->featureFlags->isEnabled(FeatureFlagRegistry::INSTAGRAM_CLIP_ENABLED) ? [
+                        [
+                            'label' => 'Instagram',
+                            'mode' => 'same-window',
+                            'description' => 'The image of the Instagram post on screen, in a new post.',
+                            'bookmarklet_kind' => 'instagram',
+                        ],
+                        [
+                            'label' => 'Instagram',
+                            'mode' => 'new-window',
+                            'description' => 'The image of the Instagram post on screen, in a new post. Uses this window where a new one is blocked.',
+                            'bookmarklet_kind' => 'instagram',
+                        ],
+                    ] : []),
                     ...($this->featureFlags->isEnabled(FeatureFlagRegistry::THREAD_PORT_ENABLED) ? [
                         [
                             'label' => 'Port HN',
@@ -215,6 +286,18 @@ final class ToolsPageController
                             'description' => 'The Hacker News thread, nested, or the comment holding your selection and its replies.',
                             'bookmarklet_kind' => 'hn-port',
                         ],
+                        [
+                            'label' => 'Port Lobsters',
+                            'mode' => 'same-window',
+                            'description' => 'The Lobsters thread, nested, or the comment holding your selection and its replies.',
+                            'bookmarklet_kind' => 'lobsters-port',
+                        ],
+                        [
+                            'label' => 'Port Lobsters',
+                            'mode' => 'new-window',
+                            'description' => 'The Lobsters thread, nested, or the comment holding your selection and its replies.',
+                            'bookmarklet_kind' => 'lobsters-port',
+                        ],
                     ] : []),
                 ],
                 'portsWaitingLink' => $this->featureFlags->isEnabled(FeatureFlagRegistry::THREAD_PORT_ENABLED)
@@ -227,20 +310,39 @@ final class ToolsPageController
         );
     }
 
-    /** Read-only: which thread tags unlock which post tags, and every post marked claimed, resolved or closed. */
+    /** Which thread tags unlock which post tags, every post marked claimed, resolved or closed, and the operators' editor. */
     public function tagUnlocks(): string
     {
         $enabled = $this->featureFlags->isEnabled(FeatureFlagRegistry::TAG_UNLOCKS_ENABLED);
+        $active = \ForumRewrite\Support\Tagsets::active();
+        $shipped = (string) @file_get_contents(\ForumRewrite\Support\Tagsets::shippedPath());
 
         return $this->routeServices->renderPageTemplate(
             'tag_unlocks.php',
             [
-                'tagsets' => \ForumRewrite\Support\Tagsets::forApplication()->all(),
+                'tagsets' => $active['tagsets']->all(),
+                'tagsetsSource' => $active['source'],
+                'tagsetsError' => $active['error'],
+                'tagsetsText' => $active['source'] === \ForumRewrite\Support\Tagsets::SOURCE_SITE ? $active['text'] : $shipped,
+                'shippedTagsetsText' => $shipped,
+                'tagsetEditors' => \ForumRewrite\Security\ApprovalPolicy::activeOperatorFingerprints($this->routeServices->repositoryRoot()),
                 'markedPosts' => $enabled ? \ForumRewrite\Tools\MarkedPostsQuery::byState($this->routeServices->pdo()) : [],
                 'tagUnlocksOn' => $enabled,
                 'toolNavOptions' => ToolsPageSupport::navOptions('tag-unlocks'),
             ],
             'Tag Unlocks',
+            'tools',
+            ['/assets/openpgp_loader.js', '/assets/browser_signing.js', '/assets/tag_unlocks_edit.js'],
+        );
+    }
+
+    /** Tools → History: the tree of pages this browser opened (visit_history.js); drawn in the page from browser storage. */
+    public function history(): string
+    {
+        return $this->routeServices->renderPageTemplate(
+            'history.php',
+            ['toolNavOptions' => ToolsPageSupport::navOptions('history')],
+            'History',
             'tools',
         );
     }
@@ -314,7 +416,7 @@ final class ToolsPageController
         $canManage = $this->viewerCanManageFeatureFlags(($this->resolveViewerProfileFromIdentityHint)());
         $status = $this->routeServices->highTrafficStatus();
         try {
-            $tour = \ForumRewrite\Tour\TourSnapshots::forProject($this->routeServices->projectRoot())->status();
+            $tour = \ForumRewrite\SiteProfileRegistry::tour() ? \ForumRewrite\Tour\TourSnapshots::forProject($this->routeServices->projectRoot())->status() : null;
         } catch (\Throwable) {
             $tour = [];
         }
@@ -356,7 +458,7 @@ final class ToolsPageController
             $this->routeServices->sendHtml($this->operations('Refreshing requires a signed-in root-approved operator.'), 403, $headers);
             return;
         }
-        if ((string) ($this->routeServices->requestData($query)['action'] ?? '') !== 'refresh-tour') {
+        if ((string) ($this->routeServices->requestData($query)['action'] ?? '') !== 'refresh-tour' || !\ForumRewrite\SiteProfileRegistry::tour()) {
             $this->routeServices->sendHtml($this->operations('Unknown action.'), 400, $headers);
             return;
         }

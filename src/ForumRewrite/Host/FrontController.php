@@ -58,6 +58,13 @@ final class FrontController
             if($busy) { header('Retry-After: 10'); $payload['retry_after']=10; }
             echo json_encode($payload, JSON_THROW_ON_ERROR);
         }
+        if (\ForumRewrite\Push\PushAfterResponse::requested()) {
+            try {
+                \ForumRewrite\Push\PushAfterResponse::run($this->projectRoot, $this->databasePath);
+            } catch (Throwable $error) {
+                error_log('Push notices after the response failed: ' . $error->getMessage());
+            }
+        }
     }
 
     private function handleRequest(string $method, string $requestUri, array $cookies = []): void
@@ -94,6 +101,14 @@ final class FrontController
             && \ForumRewrite\Support\LocalDevelopmentImport::enabled($_SERVER);
 
         $featureFlags = FeatureFlagEvaluator::forApplication($this->repositoryRoot, $this->projectRoot);
+        // One address per board: sessions and browser keys do not carry between www and the bare domain.
+        if ($featureFlags->isEnabled(FeatureFlagRegistry::WWW_REDIRECT_ENABLED)
+            && ($bareAddress = WwwRedirect::target($method, $requestUri, $_SERVER)) !== null) {
+            header('Location: ' . $bareAddress, true, 301);
+            // Revalidate, so turning the flag off takes effect at once.
+            header('Cache-Control: no-cache');
+            return;
+        }
         $approvedMembersOnly = $featureFlags->isEnabled(FeatureFlagRegistry::APPROVED_MEMBERS_ONLY);
 
         $highTraffic = new HighTrafficCache($this->projectRoot, $this->repositoryRoot, $this->databasePath, $this->publicRoot);
@@ -348,7 +363,7 @@ final class FrontController
         }
 
         $path = parse_url($requestUri, PHP_URL_PATH) ?: '/';
-        if (preg_match('#^/assets/tour/(?:([a-z0-9][a-z0-9-]{0,63})\.html)?$#D', $path, $matches) !== 1) {
+        if (preg_match('#^/assets/tour/(?:([a-z0-9][a-z0-9-]{0,63})\.html)?$#D', $path, $matches) !== 1 || !SiteProfileRegistry::tour()) {
             return null;
         }
 
@@ -364,6 +379,11 @@ final class FrontController
 
         $path = parse_url($requestUri, PHP_URL_PATH) ?: '/';
         if (preg_match('#^/assets/([A-Za-z0-9][A-Za-z0-9._-]*)$#', $path, $matches) !== 1) {
+            return null;
+        }
+
+        if ($matches[1] === 'tour.html' && !SiteProfileRegistry::tour()) {
+            // The tour's entry redirect; a site without a tour has none.
             return null;
         }
 

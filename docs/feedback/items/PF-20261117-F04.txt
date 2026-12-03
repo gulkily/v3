@@ -4,6 +4,8 @@ Kind: feature
 Workflow: untriaged
 Created: 2026-11-17
 Evidence: unknown
+Estimate: 0.5
+Impact: 0.15
 
 Request:
 doing a big import should be root-only, but doing a user-level import should be for any approved user.
@@ -16,3 +18,4 @@ An approved member can import their own content from another instance through th
 
 Notes:
 2026-11-17: filed from the import-instance GUI thread at the maintainer's request ("file anything we have not finished or addressed yet"). Split out of v3/import_instance_gui Step 2; what a user-level import covers is not decided.
+Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only; impact awaits the maintainer): effort 0.5, impact 0.15. User-level import.

@@ -56,14 +56,15 @@ final class PrivateConfigSchema
             'DEDALUS_TIMEOUT_SECONDS' => self::definition(null, 'integer'),
             'DEDALUS_POST_ANALYSIS_PROMPT_PATH' => self::definition(null, 'path'),
             'DEDALUS_ANALYSIS_MODE' => self::definition(null, 'string'),
-            'DEDALUS_AGENT_REPLIES_ENABLED' => self::definition(true, 'boolean', template: true),
+            'DEDALUS_AGENT_REPLIES_ENABLED' => self::definition(false, 'boolean', template: true),
             'DEDALUS_AGENT_REPLIES_AUTOMATIC_ENABLED' => self::definition(false, 'boolean', template: true),
-            'AGENT_RESPONSE_REQUESTS_ENABLED' => self::definition(true, 'boolean', template: true),
+            'AGENT_RESPONSE_REQUESTS_ENABLED' => self::definition(false, 'boolean', template: true),
             'LLM_CONVERSATION_RECORDING_ENABLED' => self::definition(true, 'boolean', template: true),
             'LLM_CONVERSATION_UI_ENABLED' => self::definition(true, 'boolean', template: true),
             'LLM_EXCHANGE_DATABASE_PATH' => self::definition(null, 'path'),
             'VISITOR_STATISTICS_DATABASE_PATH' => self::definition(null, 'path'),
             'USAGE_REPORTS_DATABASE_PATH' => self::definition(null, 'path'),
+            'PUSH_DATABASE_PATH' => self::definition(null, 'path'),
             'PRIVATE_MESSAGE_DATABASE_PATH' => self::definition(null, 'path'),
             'PRIVATE_MESSAGE_HISTORY_SYNC_DATABASE_PATH' => self::definition(null, 'path'),
             'VIEWER_SESSION_DATABASE_PATH' => self::definition(null, 'path'),
@@ -75,6 +76,7 @@ final class PrivateConfigSchema
             'FORUM_STATIC_HTML_ROOT' => self::definition(null, 'string'),
             'FORUM_PUBLIC_ARTIFACT_ROOT' => self::definition(null, 'string'),
             'FORUM_IMAGE_ROOT' => self::definition(null, 'string'),
+            'FORUM_PUBLISHED_IMAGE_ROOT' => self::definition(null, 'string'),
         ];
     }
 
@@ -109,6 +111,7 @@ final class PrivateConfigSchema
                     'FORUM_STATIC_HTML_ROOT' => '/home/forum/state/static_html',
                     'FORUM_PUBLIC_ARTIFACT_ROOT' => '/home/forum/public_html',
                     'FORUM_IMAGE_ROOT' => '/home/forum/images',
+                    'FORUM_PUBLISHED_IMAGE_ROOT' => '/home/forum/public_html/.published-images',
                 ],
             ],
             [
@@ -117,6 +120,7 @@ final class PrivateConfigSchema
                     'LLM_EXCHANGE_DATABASE_PATH' => '/home/forum/private/llm_exchanges.sqlite3',
                     'VISITOR_STATISTICS_DATABASE_PATH' => '/home/forum/private/visitor_statistics.sqlite3',
                     'USAGE_REPORTS_DATABASE_PATH' => '/home/forum/private/usage_reports.sqlite3',
+                    'PUSH_DATABASE_PATH' => '/home/forum/private/push.sqlite3',
                     'PRIVATE_MESSAGE_DATABASE_PATH' => '/home/forum/private/messages.sqlite3',
                     'PRIVATE_MESSAGE_HISTORY_SYNC_DATABASE_PATH' => '/home/forum/private/message_history_sync.sqlite3',
                     'VIEWER_SESSION_DATABASE_PATH' => '/home/forum/private/viewer_sessions.sqlite3',

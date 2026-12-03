@@ -4,6 +4,8 @@ Kind: feature
 Workflow: untriaged
 Created: 2026-11-04
 Evidence: unknown
+Estimate: 0.4
+Impact: 0.1
 
 Request:
 Make individual pages easier to style; Bear Blog is offered as inspiration.
@@ -14,3 +16,4 @@ Sources:
 Notes:
 No third-party component or style implementation chosen.
 Intake: docs/feedback/triage/2026-11-04_proposals.txt (approved by maintainer 2026-11-04). Local snapshot review only; reported runtime/device conditions were not replayed.
+Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only; impact awaits the maintainer): effort 0.4, impact 0.1. Page styling.

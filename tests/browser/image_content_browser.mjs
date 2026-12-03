@@ -20,7 +20,7 @@ const fingerprint = key.getFingerprint();
 const env = {...process.env, IMAGE_TEST_ROOT:root, FORUM_SECRETS_PATH:join(root,'unused.php'), FORUM_STATIC_HTML_ROOT:join(root,'static'),FORUM_PUBLIC_ARTIFACT_ROOT:join(root,'artifacts'),FAST_SCORING_ENABLED:'false', FORUM_APP_VERSION_NOTIFICATION:'false'};
 // Thread forms keep Attach image in the "..." menu; open it before using the entry.
 // Eligibility shows the Attach image entry in the ··· menu; the image area itself appears only with an attachment.
-const eligible=scope=>scope.locator('.image-upload-choose:not([hidden])').waitFor({state:'attached'});
+const eligible=scope=>scope.locator('.image-upload-choose:not([hidden]):not([disabled])').waitFor({state:'attached'});
 const attachEntry=async scope=>{const toggle=scope.locator('.compose-action-menu-toggle');if(await toggle.count()){await eligible(scope);await toggle.click();}return scope.locator('.image-upload-choose');};
 function command(executable,args,options={}) {
  const r=spawnSync(executable,args,{cwd:project,env,encoding:'utf8',...options});
@@ -112,16 +112,16 @@ try {
  // Exercise native transport there; Chromium separately covers lost-response replay.
  if(!webkitRun) await page.route('**/api/create_prepared_post', async route=>{const response=await route.fetch();outcomes.push(await response.json());if(loseResponse){loseResponse=false;await route.abort();}else await route.fulfill({response});});
  await page.goto(base+'/compose/thread');
- await page.waitForFunction(()=>document.querySelector('.image-upload-choose')?.hidden===false);
+ await page.waitForFunction(()=>document.querySelector('.image-upload-choose')?.disabled===false);
  // Eligible but nothing attached: no empty image area between the text and Post.
  assert.equal(await page.locator('.image-compose-fields').isVisible(),false,'no empty image area');
  await page.route('**/api/get_profile?*',route=>route.fulfill({status:200,body:'Identity-ID: openpgp:'+fingerprint+'\nApproved: no\nImage-Upload-Allowed: no\n'}));
  await page.evaluate(()=>ForumImageUpload.refreshEligibility(document.querySelector('[data-compose-form]')));
  assert.equal(await page.locator('.image-compose-fields').isVisible(),false);
- assert.equal(await page.locator('.image-upload-choose').evaluate(e=>e.hidden),true,'Attach image entry hidden when ineligible');
+ assert.deepEqual(await page.evaluate(()=>{const c=document.querySelector('.image-upload-choose'),w=document.querySelector('.image-upload-why');return [c.hidden,c.disabled,w.hidden,w.querySelector('[data-role="image-upload-why"]').textContent];}),[false,true,false,'This browser’s key is waiting for approval.'],'Attach image stays listed, disabled, with its reason');
  await page.unroute('**/api/get_profile?*');
  await page.evaluate(()=>ForumImageUpload.refreshEligibility(document.querySelector('[data-compose-form]')));
- assert.equal(await page.locator('.image-upload-choose').evaluate(e=>e.hidden),false,'Attach image entry shown when eligible');
+ assert.deepEqual(await page.evaluate(()=>[document.querySelector('.image-upload-choose').disabled,document.querySelector('.image-upload-why').hidden]),[false,true],'Attach image enabled, no reason, when eligible');
  await context.setOffline(true);
  await page.evaluate(()=>ForumImageUpload.refreshEligibility(document.querySelector('[data-compose-form]')));
  assert.equal(await page.locator('.image-compose-fields').isVisible(),false);
@@ -249,7 +249,7 @@ try {
  assert.equal(await page.locator('[name="body"]').inputValue(),'Browser image thread');
  if(!webkitRun) {
    await page.locator('[data-compose-form] button[type="submit"]').first().click();
-   await page.getByText(/Failed to fetch|Load failed/).waitFor();
+   await page.locator('[data-role="browser-key-status-technical-details"]',{hasText:/Failed to fetch|Load failed/}).waitFor({state:'attached'});
    assert.equal(await page.locator('[name="body"]').inputValue(),'Browser image thread');
    assert.equal(outcomes[0].status,'ok',JSON.stringify(outcomes[0]));
  }
@@ -259,9 +259,10 @@ try {
  if(!webkitRun) assert.equal(thread.post_id,outcomes[0].post_id);
  await page.waitForURL(/\/threads\//);
  const image=page.locator('.post-image img').first();await image.waitFor();
- await image.evaluate(e=>e.decode()); assert.equal(await image.evaluate(e=>e.naturalWidth),2048);
- const imageUrl=await image.getAttribute('src');
- const imageResponse=await context.request.get(base+imageUrl);assert.equal(imageResponse.status(),200);assert.match(imageResponse.headers()['cache-control'],/no-store/);assert.equal(imageResponse.headers()['x-content-type-options'],'nosniff');assert.deepEqual(await imageResponse.body(),preparedPng);
+ // The page shows a compressed copy sized for the screen; the original opens from the link (image_loading).
+ await image.evaluate(e=>e.decode()); assert.ok(await image.evaluate(e=>e.naturalWidth>0)); assert.equal(await image.getAttribute('width'),'2048');
+ const imageUrl=await page.locator('.post-image a.post-image__original').first().getAttribute('href');
+ const imageResponse=await context.request.get(base+imageUrl);assert.equal(imageResponse.status(),200);assert.match(imageResponse.headers()['cache-control'],/max-age=31536000/);assert.equal(imageResponse.headers()['x-content-type-options'],'nosniff');assert.deepEqual(await imageResponse.body(),preparedPng);
  await page.setViewportSize({width:390,height:844});
  await page.goto(base+`/compose/reply?thread_id=${thread.thread_id}&parent_id=${thread.post_id}`);
  await page.waitForFunction(()=>document.querySelector('[name="image"]')?.disabled===false);
@@ -280,7 +281,7 @@ try {
  const replyResponse=page.waitForResponse(r=>r.url().endsWith('/api/create_prepared_post')).then(r=>webkitRun?r.json():outcomes.at(-1));
  await page.locator('[data-compose-form] button[type="submit"]').first().click();
  const reply=await replyResponse;assert.equal(reply.status,'ok',JSON.stringify(reply));
- await page.locator('[data-reply-state="accepted"]').waitFor();
+ await page.waitForURL(/created_post_id=/);
  await page.goto(base+'/threads/'+reply.thread_id);
  await page.setViewportSize({width:1280,height:900});
  await page.goto(base+'/tools/backup/');
@@ -366,7 +367,7 @@ try {
  assert.equal(authenticated.status(),200,await authenticated.text());
  assert.equal((await context.request.get(base+imageUrl)).status(),200);
  assert.equal((await context.request.get(base+imagesHref)).status(),200);
- await page.goto(base+'/compose/thread');await page.waitForFunction(()=>document.querySelector('.image-upload-choose')?.hidden===false);
+ await page.goto(base+'/compose/thread');await page.waitForFunction(()=>document.querySelector('.image-upload-choose')?.disabled===false);
  await anonymous.close();
  assert.deepEqual(errors,[]);
  console.log(JSON.stringify({status:'passed',root,expectedOfflineErrors:expectedOfflineErrors.length,thread:thread.post_id,reply:reply.post_id,checks:['browser signed thread/reply',webkitRun?'native WebKit multipart upload':'lost-response retry without duplication','fresh-instance/Forte/QDB rendering','anonymous draft preservation','verified image delivery','revision-matched backups','CLI verify/restore/rebuild','identical restored bytes','flag off','member access']},null,2));

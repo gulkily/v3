@@ -1,0 +1,20 @@
+ID: PF-20261202-F02
+Title: "Waiting for private access" explains itself and looks designed
+Kind: feature
+Workflow: untriaged
+Created: 2026-12-02
+Evidence: unknown
+
+Request:
+Make the "Waiting for private access" section on Users › Waiting clearer and better designed, and have it better explain what it does. The maintainer had to ask what the section was. It lists keys that are approved (can post) but can't read the account's private messages yet, and it is where operators Confirm them; that and what a key owner or operator should do about each row are not apparent from the section itself.
+
+Sources:
+- Session: Claude session, 2026-12-02, after user_access_merge (PR #526) moved the section from Tools › User Access to Users › Waiting; maintainer asked "what is 'Waiting for private access'?" and then for this task
+
+Done when:
+- A first-time operator can tell from the section what a listed key can and can't do, and what Confirm and Not me do, without reading docs.
+- The section's layout is designed to match the queue above it on Users › Waiting, in every theme, at phone and desktop widths.
+- Any added explanation follows AGENTS.md UI copy guidance (short, explorable; no internals).
+
+Notes:
+2026-12-02: logged at the maintainer's request. Concept: docs/concepts/private_key_access.md. Card: templates/partials/private_access_waiting.php, rendered by templates/partials/user_access_cards.php (PR #526).

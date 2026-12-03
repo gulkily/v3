@@ -1,0 +1,495 @@
+/* Theme: underground */
+/* Theme: undergrounddark (shares this stylesheet; see the dark colours below) */
+/* MIT Rap Club, from "the underground concert" flyer: lavender paper,
+   ultramarine ink, heavy rounded lowercase type, blue and grey halftone
+   smudges, film grain and scratch streaks. Chrome text (wordmark, nav,
+   buttons, labels) is lowercased; what people write is left as written. */
+/* Type shared by both. */
+:root:is([data-theme="underground"], [data-theme="undergrounddark"]),
+.theme-menu__option:is([data-theme-option="underground"], [data-theme-option="undergrounddark"]) {
+  --ug-display-font: ui-rounded, "SF Pro Rounded", "Arial Rounded MT Bold",
+                     "Nunito", "Varela Round", "Quicksand", system-ui,
+                     -apple-system, "Segoe UI", sans-serif;
+  --body-font: ui-rounded, "SF Pro Rounded", "Nunito", "Varela Round",
+               system-ui, -apple-system, "Segoe UI", sans-serif;
+  --ui-font: var(--ug-display-font);
+  --code-font: ui-monospace, "Cascadia Code", "SF Mono", "Consolas",
+               "Liberation Mono", monospace;
+}
+
+:root[data-theme="underground"],
+.theme-menu__option[data-theme-option="underground"] {
+  color-scheme: light;
+  --ug-paper: #d9d6ec;
+  --ug-paper-light: #e7e5f4;
+  --ug-blue: #2b2fd6;
+  --ug-blue-deep: #1e21a8;
+  --embed-accent: var(--ug-blue);
+  --embed-accent-ink: #ffffff;
+  --ug-graphite: #4a4959;
+  --ug-card-edge: rgba(43, 47, 214, 0.16);
+  --ug-card-shadow: rgba(31, 31, 85, 0.45);
+  --ug-pill-edge: rgba(43, 47, 214, 0.35);
+  --ug-pill-bg: rgba(231, 229, 244, 0.75);
+  --ug-bleed: rgba(43, 47, 214, 0.55);
+  --ug-bleed-soft: rgba(43, 47, 214, 0.35);
+  /* Film grain, tinted toward the ink so it reads as print, not dust. */
+  --ug-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .16 0 0 0 0 .16 0 0 0 0 .32 0 0 0 -1.6 0.95'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+  --page-bg: var(--ug-paper);
+  --body-background:
+    var(--ug-grain),
+    /* Scratch streaks down the right-hand edge, like the flyer's. */
+    linear-gradient(90deg,
+      transparent 0 86.2%, rgba(58, 57, 72, 0.22) 86.2% 86.35%,
+      transparent 86.35% 91.6%, rgba(58, 57, 72, 0.32) 91.6% 91.72%,
+      transparent 91.72% 96.4%, rgba(43, 47, 214, 0.20) 96.4% 96.5%,
+      transparent 96.5%),
+    linear-gradient(90deg,
+      transparent 0 3.1%, rgba(58, 57, 72, 0.18) 3.1% 3.2%, transparent 3.2%),
+    radial-gradient(ellipse 120% 80% at 50% 40%, #e1def2 0%, var(--ug-paper) 60%, #cfcbe5 100%);
+  --ink: #1f1f55;
+  --ink-soft: var(--ug-graphite);
+  --line: #a9a5d0;
+  --panel: rgba(231, 229, 244, 0.95);
+  --input-bg: #f3f2fa;
+  --button-bg: var(--ug-paper-light);
+  --button-alt-bg: #dcd9ef;
+  --feedback-ok-bg: #dfeee6;
+  --feedback-error-bg: #f4dde4;
+  --status-error: #b0143a;
+  --status-ok: #136b3a;
+  --status-warning: #7a5200;
+  --active-bg: var(--ug-blue);
+  --active-ink: #f3f2fd;
+  --active-line: var(--ug-blue);
+  --active-ring: rgba(43, 47, 214, 0.35);
+}
+
+.theme-swatch[data-theme="underground"] {
+  background:
+    radial-gradient(circle at 34% 34%, #2b2fd6 0 26%, transparent 27%),
+    radial-gradient(circle, #2b2fd6 0.9px, transparent 1.2px) 0 0 / 3.5px 3.5px,
+    #d9d6ec;
+  border-color: #2b2fd6;
+}
+
+.theme-menu__option[data-theme-option="underground"] {
+  font-family: var(--ug-display-font);
+  font-weight: 800;
+  text-transform: lowercase;
+  color: #2b2fd6;
+}
+
+/* Underground Dark: the same print on a night-ink page. Ultramarine is
+   lifted to periwinkle so it reads on the dark; filled controls flip to
+   dark text on that periwinkle. Everything else comes from the shared
+   rules below. */
+:root[data-theme="undergrounddark"],
+.theme-menu__option[data-theme-option="undergrounddark"] {
+  color-scheme: dark;
+  --ug-paper: #121334;
+  --ug-paper-light: #1b1c45;
+  --ug-blue: #9a9dff;
+  --ug-blue-deep: #c3c5ff;
+  --embed-accent: var(--ug-blue);
+  --embed-accent-ink: #121334;
+  --ug-graphite: #aeacc8;
+  --ug-card-edge: rgba(154, 157, 255, 0.22);
+  --ug-card-shadow: rgba(0, 0, 0, 0.7);
+  --ug-pill-edge: rgba(154, 157, 255, 0.4);
+  --ug-pill-bg: rgba(27, 28, 69, 0.8);
+  --ug-bleed: rgba(154, 157, 255, 0.45);
+  --ug-bleed-soft: rgba(154, 157, 255, 0.25);
+  /* Pale grain: dust on black paper. */
+  --ug-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .82 0 0 0 0 .82 0 0 0 0 .95 0 0 0 -1.6 0.92'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+  --page-bg: var(--ug-paper);
+  --body-background:
+    var(--ug-grain),
+    linear-gradient(90deg,
+      transparent 0 86.2%, rgba(200, 198, 225, 0.14) 86.2% 86.35%,
+      transparent 86.35% 91.6%, rgba(200, 198, 225, 0.2) 91.6% 91.72%,
+      transparent 91.72% 96.4%, rgba(154, 157, 255, 0.2) 96.4% 96.5%,
+      transparent 96.5%),
+    linear-gradient(90deg,
+      transparent 0 3.1%, rgba(200, 198, 225, 0.12) 3.1% 3.2%, transparent 3.2%),
+    radial-gradient(ellipse 120% 80% at 50% 40%, #191a42 0%, var(--ug-paper) 60%, #0b0c24 100%);
+  --ink: #e2e0f5;
+  --ink-soft: var(--ug-graphite);
+  --line: #3d3e7c;
+  --panel: rgba(27, 28, 69, 0.95);
+  --input-bg: #0e0f2b;
+  --button-bg: var(--ug-paper-light);
+  --button-alt-bg: #23245a;
+  --feedback-ok-bg: #143326;
+  --feedback-error-bg: #3d1424;
+  --status-error: #ff8fa8;
+  --status-ok: #7fdca6;
+  --status-warning: #f0c060;
+  --active-bg: var(--ug-blue);
+  --active-ink: #0d0e2b;
+  --active-line: var(--ug-blue);
+  --active-ring: rgba(154, 157, 255, 0.4);
+}
+
+.theme-swatch[data-theme="undergrounddark"] {
+  background:
+    radial-gradient(circle at 34% 34%, #9a9dff 0 26%, transparent 27%),
+    radial-gradient(circle, #9a9dff 0.9px, transparent 1.2px) 0 0 / 3.5px 3.5px,
+    #121334;
+  border-color: #9a9dff;
+}
+
+.theme-menu__option[data-theme-option="undergrounddark"] {
+  font-family: var(--ug-display-font);
+  font-weight: 800;
+  text-transform: lowercase;
+  color: #9a9dff;
+}
+
+/* Page: grain and streaks tile at their own sizes over the paper fade. */
+:root:is([data-theme="underground"], [data-theme="undergrounddark"]) body::before {
+  background-repeat: repeat, no-repeat, no-repeat, no-repeat;
+  background-size: 200px 200px, cover, cover, cover;
+}
+
+/* Halftone smudges. Each dot is a soft blue-to-white spot; the blobs below
+   multiply into it, and the high contrast filter snaps the result to hard
+   dots whose size follows the blob (big in the middle, shrinking to nothing
+   at the edge). Blue spots stay blue because their blue channel never drops
+   below the threshold; grey blobs pull every channel down and print dark.
+   Multiplied onto the paper, white disappears and only the dots remain. */
+:root:is([data-theme="underground"], [data-theme="undergrounddark"]) body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(closest-side, rgb(150, 150, 255), #ffffff) 0 0 / 7px 7px,
+    /* The blue moon, top left: solid core, dots shrinking outward. */
+    radial-gradient(circle at 9% 11%, rgb(30, 34, 235) 0 1.5rem, #ffffff 8.5rem) no-repeat,
+    /* Blue fleck, lower right. */
+    radial-gradient(ellipse 6rem 3rem at 90% 80%, rgb(95, 99, 240) 0, #ffffff 100%) no-repeat,
+    /* Grey smudges, dots only (no solid core): left edge, upper right, bottom left. */
+    radial-gradient(ellipse 3.5rem 9rem at 2% 50%, rgb(150, 150, 150) 0, #ffffff 100%) no-repeat,
+    radial-gradient(ellipse 5rem 3.5rem at 97% 24%, rgb(150, 150, 150) 0, #ffffff 100%) no-repeat,
+    radial-gradient(ellipse 8rem 3rem at 6% 96%, rgb(155, 155, 155) 0, #ffffff 100%) no-repeat,
+    #ffffff;
+  background-blend-mode: multiply;
+  filter: contrast(24);
+  mix-blend-mode: multiply;
+  opacity: 0.85;
+}
+
+/* Phones have no margins: one smaller moon tucked into the top-right
+   corner, clear of the wordmark, and a faint fleck at the bottom. */
+@media (max-width: 760px) {
+  :root:is([data-theme="underground"], [data-theme="undergrounddark"]) body::after {
+    background:
+      radial-gradient(closest-side, rgb(150, 150, 255), #ffffff) 0 0 / 6px 6px,
+      radial-gradient(circle at 104% -2%, rgb(30, 34, 235) 0 1rem, #ffffff 6rem) no-repeat,
+      radial-gradient(ellipse 5rem 2rem at 0% 99%, rgb(150, 150, 150) 0, #ffffff 100%) no-repeat,
+      #ffffff;
+    background-blend-mode: multiply;
+  }
+}
+
+/* Wordmark: the site name in the flyer's heavy blue lowercase, with a
+   speckled, slightly bled ink. */
+:root:is([data-theme="underground"], [data-theme="undergrounddark"]) .site-header {
+  padding-top: 1.1rem;
+}
+
+:root:is([data-theme="underground"], [data-theme="undergrounddark"]) .site-header > .eyebrow,
+:root:is([data-theme="underground"], [data-theme="undergrounddark"]) .site-brand .eyebrow {
+  /* The grain fill is clipped to the text but only painted inside this box,
+     and line-height 0.95 leaves descenders (the p in "rap") below it. Pad the
+     box down to cover them and take the same off the margin so layout holds. */
+  margin: 0 0 calc(0.6rem - 0.2em);
+  padding-bottom: 0.2em;
+  font-family: var(--ug-display-font);
+  font-size: clamp(2.3rem, 8vw, 3.8rem);
+  font-weight: 900;
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+  word-spacing: 0.08em;
+  text-transform: lowercase;
+  color: var(--ug-blue);
+  background: var(--ug-grain) 0 0 / 120px 120px, var(--ug-blue);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0.6px 0.4px 0 var(--ug-bleed)) drop-shadow(-0.4px 0 0.8px var(--ug-bleed-soft));
+}
+
+:root:is([data-theme="underground"], [data-theme="undergrounddark"]) .eyebrow {
+  font-family: var(--ug-display-font);
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  text-transform: lowercase;
+  color: var(--ug-blue);
+}
+
+/* The header Deploy now sits inside the eyebrow; without this it inherits the
+   name's transparent text fill and the button shows a blank pill. */
+:root:is([data-theme="underground"], [data-theme="undergrounddark"]) .deploy-prompt {
+  -webkit-text-fill-color: currentColor;
+}
+
+/* Headings and links in ultramarine. */
+:root:is([data-theme="underground"], [data-theme="undergrounddark"]) h1,
+:root:is([data-theme="underground"], [data-theme="undergrounddark"]) h2,
+:root:is([data-theme="underground"], [data-theme="undergrounddark"]) h3 {
+  font-family: var(--ug-display-font);
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  color: var(--ug-blue);
+}
+
+:root:is([data-theme="underground"], [data-theme="undergrounddark"]) a {
+  color: var(--ug-blue);
+  text-decoration-thickness: 0.1em;
+  text-underline-offset: 0.15em;
+}
+
+:root:is([data-theme="underground"], [data-theme="undergrounddark"]) a:hover {
+  color: var(--ug-blue-deep);
+}
+
+:root:is([data-theme="underground"], [data-theme="undergrounddark"]) h2 a,
+:root:is([data-theme="underground"], [data-theme="undergrounddark"]) h1 a {
+  text-decoration: none;
+}
+
+:root:is([data-theme="underground"], [data-theme="undergrounddark"]) h2 a:hover,
+:root:is([data-theme="underground"], [data-theme="undergrounddark"]) h1 a:hover {
+  text-decoration: underline;
+}
+
+:root:is([data-theme="underground"], [data-theme="undergrounddark"]) .meta,
+:root:is([data-theme="underground"], [data-theme="undergrounddark"]) time {
+  color: var(--ug-graphite);
+}
+
+/* Cards: paper slips, nearly solid so text sits on calm ground. */
+:root:is([data-theme="underground"], [data-theme="undergrounddark"]) .card {
+  position: relative;
+  border: none;
+  border-radius: 14px;
+  background: var(--panel);
+  box-shadow: 0 0 0 1.5px var(--ug-card-edge), 0 6px 18px -12px var(--ug-card-shadow);
+}
+
+:root:is([data-theme="underground"], [data-theme="undergrounddark"]) .post-card:target {
+  box-shadow: 0 0 0 2.5px var(--ug-blue), 0 6px 18px -12px var(--ug-card-shadow);
+}
+
+/* Nav: lowercase rounded pills. */
+:root:is([data-theme="underground"], [data-theme="undergrounddark"]) .nav-link {
+  font-family: var(--ug-display-font);
+  font-weight: 800;
+  text-transform: lowercase;
+  letter-spacing: 0.01em;
+  color: var(--ug-blue);
+  border: 1.5px solid var(--ug-pill-edge);
+  border-radius: 999px;
+  background: var(--ug-pill-bg);
+}
+
+:root:is([data-theme="underground"], [data-theme="undergrounddark"]) .nav-link:hover {
+  border-color: var(--ug-blue);
+}
+
+:root:is([data-theme="underground"], [data-theme="undergrounddark"]) .nav-link.is-active {
+  color: var(--active-ink);
+  background: var(--ug-blue);
+  border-color: var(--ug-blue);
+}
+
+/* Buttons: blue ink pills. Theme-menu controls keep their own look. */
+:root:is([data-theme="underground"], [data-theme="undergrounddark"]) button:not(.theme-swatch):not(.theme-menu__trigger):not(.theme-menu__option):not(.lcd-palette__trigger),
+:root:is([data-theme="underground"], [data-theme="undergrounddark"]) .button {
+  font-family: var(--ug-display-font);
+  font-weight: 800;
+  text-transform: lowercase;
+  border-radius: 999px;
+}
+
+:root:is([data-theme="underground"], [data-theme="undergrounddark"]) button[type="submit"]:not(.theme-menu__option):not([data-action]):not(.switch) {
+  color: var(--active-ink);
+  background: var(--ug-blue);
+  border-color: var(--ug-blue);
+}
+
+:root:is([data-theme="underground"], [data-theme="undergrounddark"]) button[type="submit"]:not(.theme-menu__option):not([data-action]):not(.switch):hover {
+  background: var(--ug-blue-deep);
+}
+
+:root:is([data-theme="underground"], [data-theme="undergrounddark"]) label,
+:root:is([data-theme="underground"], [data-theme="undergrounddark"]) summary {
+  font-family: var(--ug-display-font);
+}
+
+/* Inputs: light paper, blue focus. */
+:root:is([data-theme="underground"], [data-theme="undergrounddark"]) input,
+:root:is([data-theme="underground"], [data-theme="undergrounddark"]) textarea,
+:root:is([data-theme="underground"], [data-theme="undergrounddark"]) select {
+  border-color: var(--line);
+  border-radius: 10px;
+}
+
+:root:is([data-theme="underground"], [data-theme="undergrounddark"]) input:focus-visible,
+:root:is([data-theme="underground"], [data-theme="undergrounddark"]) textarea:focus-visible,
+:root:is([data-theme="underground"], [data-theme="undergrounddark"]) select:focus-visible,
+:root:is([data-theme="underground"], [data-theme="undergrounddark"]) a:focus-visible,
+:root:is([data-theme="underground"], [data-theme="undergrounddark"]) button:focus-visible {
+  outline: 2.5px solid var(--ug-blue);
+  outline-offset: 2px;
+}
+
+:root:is([data-theme="underground"], [data-theme="undergrounddark"]) ::selection {
+  background: var(--ug-blue);
+  color: var(--active-ink);
+}
+
+/* Dark halftone: the same dot layer, flipped. Inverting turns the white
+   ground black (gone under screen) and the dots light; the hue turn brings
+   the moon back to blue, and grey smudges print pale. */
+:root[data-theme="undergrounddark"] body::after {
+  filter: contrast(24) invert(1) hue-rotate(180deg);
+  mix-blend-mode: screen;
+  opacity: 0.6;
+}
+
+/* Club notes in the page margins, printed in the same ink: the
+   cypherposium cube, scansion and rhyme-scheme marks, "what is rap?", a
+   mic, a waveform and the cypher circle. A mask, so the ink follows
+   --ug-blue in both light and dark. On .shell, inside body's stacking
+   layer, under the halftone. Only where the page has margins. */
+@media (min-width: 1180px) {
+  :root:is([data-theme="underground"], [data-theme="undergrounddark"]) .shell::before {
+    content: "";
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    width: 1240px;
+    margin-left: -620px;
+    z-index: -1;
+    pointer-events: none;
+    background: var(--ug-blue);
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='230' height='760' viewBox='0 0 230 760'%3E%3Cdefs%3E%3Cfilter id='c' x='-5%25' y='-5%25' width='110%25' height='110%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' seed='3' result='n'/%3E%3CfeDisplacementMap in='SourceGraphic' in2='n' scale='1.6' result='d'/%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.4' numOctaves='1' seed='7' result='s'/%3E%3CfeColorMatrix in='s' values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -1.6 1.6' result='m'/%3E%3CfeComposite in='d' in2='m' operator='in'/%3E%3C/filter%3E%3C/defs%3E%3Cg filter='url(%23c)' fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M44 72 L132 70 L134 158 L46 160 Z' stroke='%23ecebe4' stroke-width='2.6'/%3E%3Cpath d='M44 72 L82 38 L168 37 L132 70 M168 37 L170 124 L134 158' stroke='%23ecebe4' stroke-width='2.6'/%3E%3Cpath d='M46 160 L83 127 L170 124 M82 38 L83 127' stroke='%23ecebe4' stroke-width='1.6'/%3E%3Ctext x='56' y='196' fill='%23ecebe4' stroke='none' font-family='SF Pro Rounded,Arial Rounded MT Bold,Nunito,Varela Round,Helvetica,Arial,sans-serif' font-weight='800' font-size='17' text-anchor='start' transform='rotate(-3 56 196)'%3Emit rap club%3C/text%3E%3Cpath d='M30 292 L40 270 M86 292 L96 270 M142 292 L152 270 M198 292 L208 270' stroke='%23ecebe4' stroke-width='2.6'/%3E%3Cpath d='M56 276 Q63 292 70 276 M112 276 Q119 292 126 276 M168 276 Q175 292 182 276' stroke='%23ecebe4' stroke-width='2.6'/%3E%3Cpath d='M26 304 L214 300' stroke='%23ecebe4' stroke-width='1.4'/%3E%3Ctext x='30' y='338' fill='%23ecebe4' stroke='none' font-family='SF Pro Rounded,Arial Rounded MT Bold,Nunito,Varela Round,Helvetica,Arial,sans-serif' font-weight='800' font-size='20' text-anchor='start'%3Ex . x . x . x .%3C/text%3E%3Ctext x='52' y='420' fill='%239aa0ff' stroke='none' font-family='SF Pro Rounded,Arial Rounded MT Bold,Nunito,Varela Round,Helvetica,Arial,sans-serif' font-weight='800' font-size='34' text-anchor='start'%3Ea%3C/text%3E%3Ctext x='52' y='470' fill='%239aa0ff' stroke='none' font-family='SF Pro Rounded,Arial Rounded MT Bold,Nunito,Varela Round,Helvetica,Arial,sans-serif' font-weight='800' font-size='34' text-anchor='start'%3Ea%3C/text%3E%3Ctext x='52' y='534' fill='%23ff7d8c' stroke='none' font-family='SF Pro Rounded,Arial Rounded MT Bold,Nunito,Varela Round,Helvetica,Arial,sans-serif' font-weight='800' font-size='34' text-anchor='start'%3Eb%3C/text%3E%3Ctext x='52' y='584' fill='%23ff7d8c' stroke='none' font-family='SF Pro Rounded,Arial Rounded MT Bold,Nunito,Varela Round,Helvetica,Arial,sans-serif' font-weight='800' font-size='34' text-anchor='start'%3Eb%3C/text%3E%3Cpath d='M86 410 Q120 437 86 462' stroke='%239aa0ff' stroke-width='2.6'/%3E%3Cpath d='M86 524 Q120 551 86 576' stroke='%23ff7d8c' stroke-width='2.6'/%3E%3Cpath d='M134 436 L196 436' stroke='%23ecebe4' stroke-width='1.5'/%3E%3Cpath d='M134 550 L182 550' stroke='%23ecebe4' stroke-width='1.5'/%3E%3Ctext x='134' y='426' fill='%239aa0ff' stroke='none' font-family='SF Pro Rounded,Arial Rounded MT Bold,Nunito,Varela Round,Helvetica,Arial,sans-serif' font-weight='800' font-size='18' text-anchor='start'%3E-ology%3C/text%3E%3Ctext x='134' y='540' fill='%23ff7d8c' stroke='none' font-family='SF Pro Rounded,Arial Rounded MT Bold,Nunito,Varela Round,Helvetica,Arial,sans-serif' font-weight='800' font-size='18' text-anchor='start'%3Eflow%3C/text%3E%3Cpath d='M40 660 C40 620 170 616 186 652 C200 690 70 712 44 684 C34 674 36 664 52 656' stroke='%23ecebe4' stroke-width='1.8'/%3E%3Ctext x='66' y='668' fill='%23ecebe4' stroke='none' font-family='SF Pro Rounded,Arial Rounded MT Bold,Nunito,Varela Round,Helvetica,Arial,sans-serif' font-weight='800' font-size='19' text-anchor='start'%3Estudy it%3C/text%3E%3C/g%3E%3C/svg%3E") left 0 top 150px / 230px 760px no-repeat,
+                  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='230' height='760' viewBox='0 0 230 760'%3E%3Cdefs%3E%3Cfilter id='c' x='-5%25' y='-5%25' width='110%25' height='110%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' seed='3' result='n'/%3E%3CfeDisplacementMap in='SourceGraphic' in2='n' scale='1.6' result='d'/%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.4' numOctaves='1' seed='7' result='s'/%3E%3CfeColorMatrix in='s' values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -1.6 1.6' result='m'/%3E%3CfeComposite in='d' in2='m' operator='in'/%3E%3C/filter%3E%3C/defs%3E%3Cg filter='url(%23c)' fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Ctext x='18' y='70' fill='%23ecebe4' stroke='none' font-family='SF Pro Rounded,Arial Rounded MT Bold,Nunito,Varela Round,Helvetica,Arial,sans-serif' font-weight='800' font-size='27' text-anchor='start' transform='rotate(-4 18 70)'%3Ewhat is rap?%3C/text%3E%3Cpath d='M20 86 C70 78 130 80 196 70' stroke='%23ff7d8c' stroke-width='2.2'/%3E%3Cpath d='M115 140 m-34 0 a34 34 0 1 0 68 0 a34 34 0 1 0 -68 0' stroke='%23ecebe4' stroke-width='2.6'/%3E%3Cpath d='M90 120 L140 160 M84 140 L146 140 M90 160 L140 120 M115 106 L115 174' stroke='%23ecebe4' stroke-width='1.4'/%3E%3Cpath d='M96 172 L104 262 L126 262 L134 172' stroke='%23ecebe4' stroke-width='2.6'/%3E%3Cpath d='M115 262 C115 300 60 290 72 330 C82 360 150 340 140 380' stroke='%23ecebe4' stroke-width='1.8'/%3E%3Cpath d='M18 440 L32 440 L38 420 L46 462 L54 404 L62 476 L70 428 L78 452 L86 412 L94 470 L102 432 L110 448 L118 424 L126 458 L134 436 L142 444 L150 438 L212 440' stroke='%239aa0ff' stroke-width='2.2'/%3E%3Cpath d='M177 600 m-10 0 a10 10 0 1 0 20 0 a10 10 0 1 0 -20 0' stroke='%23ecebe4' stroke-width='2.2'/%3E%3Cpath d='M159 644 m-10 0 a10 10 0 1 0 20 0 a10 10 0 1 0 -20 0' stroke='%23ecebe4' stroke-width='2.2'/%3E%3Cpath d='M115 662 m-10 0 a10 10 0 1 0 20 0 a10 10 0 1 0 -20 0' stroke='%23ecebe4' stroke-width='2.2'/%3E%3Cpath d='M71 644 m-10 0 a10 10 0 1 0 20 0 a10 10 0 1 0 -20 0' stroke='%23ecebe4' stroke-width='2.2'/%3E%3Cpath d='M53 600 m-10 0 a10 10 0 1 0 20 0 a10 10 0 1 0 -20 0' stroke='%23ecebe4' stroke-width='2.2'/%3E%3Cpath d='M71 556 m-10 0 a10 10 0 1 0 20 0 a10 10 0 1 0 -20 0' stroke='%23ecebe4' stroke-width='2.2'/%3E%3Cpath d='M115 538 m-10 0 a10 10 0 1 0 20 0 a10 10 0 1 0 -20 0' stroke='%23ecebe4' stroke-width='2.2'/%3E%3Cpath d='M159 556 m-10 0 a10 10 0 1 0 20 0 a10 10 0 1 0 -20 0' stroke='%23ecebe4' stroke-width='2.2'/%3E%3Cpath d='M115 600 m-4 0 a4 4 0 1 0 8 0 a4 4 0 1 0 -8 0' stroke='%23ff7d8c' stroke-width='3'/%3E%3Cpath d='M140 576 C160 590 160 612 142 626' stroke='%23ff7d8c' stroke-width='1.6'/%3E%3Ctext x='115' y='712' fill='%23ecebe4' stroke='none' font-family='SF Pro Rounded,Arial Rounded MT Bold,Nunito,Varela Round,Helvetica,Arial,sans-serif' font-weight='800' font-size='19' text-anchor='middle'%3E1 bar = 4 beats%3C/text%3E%3C/g%3E%3C/svg%3E") right 0 top 150px / 230px 760px no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='230' height='760' viewBox='0 0 230 760'%3E%3Cdefs%3E%3Cfilter id='c' x='-5%25' y='-5%25' width='110%25' height='110%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' seed='3' result='n'/%3E%3CfeDisplacementMap in='SourceGraphic' in2='n' scale='1.6' result='d'/%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.4' numOctaves='1' seed='7' result='s'/%3E%3CfeColorMatrix in='s' values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -1.6 1.6' result='m'/%3E%3CfeComposite in='d' in2='m' operator='in'/%3E%3C/filter%3E%3C/defs%3E%3Cg filter='url(%23c)' fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M44 72 L132 70 L134 158 L46 160 Z' stroke='%23ecebe4' stroke-width='2.6'/%3E%3Cpath d='M44 72 L82 38 L168 37 L132 70 M168 37 L170 124 L134 158' stroke='%23ecebe4' stroke-width='2.6'/%3E%3Cpath d='M46 160 L83 127 L170 124 M82 38 L83 127' stroke='%23ecebe4' stroke-width='1.6'/%3E%3Ctext x='56' y='196' fill='%23ecebe4' stroke='none' font-family='SF Pro Rounded,Arial Rounded MT Bold,Nunito,Varela Round,Helvetica,Arial,sans-serif' font-weight='800' font-size='17' text-anchor='start' transform='rotate(-3 56 196)'%3Emit rap club%3C/text%3E%3Cpath d='M30 292 L40 270 M86 292 L96 270 M142 292 L152 270 M198 292 L208 270' stroke='%23ecebe4' stroke-width='2.6'/%3E%3Cpath d='M56 276 Q63 292 70 276 M112 276 Q119 292 126 276 M168 276 Q175 292 182 276' stroke='%23ecebe4' stroke-width='2.6'/%3E%3Cpath d='M26 304 L214 300' stroke='%23ecebe4' stroke-width='1.4'/%3E%3Ctext x='30' y='338' fill='%23ecebe4' stroke='none' font-family='SF Pro Rounded,Arial Rounded MT Bold,Nunito,Varela Round,Helvetica,Arial,sans-serif' font-weight='800' font-size='20' text-anchor='start'%3Ex . x . x . x .%3C/text%3E%3Ctext x='52' y='420' fill='%239aa0ff' stroke='none' font-family='SF Pro Rounded,Arial Rounded MT Bold,Nunito,Varela Round,Helvetica,Arial,sans-serif' font-weight='800' font-size='34' text-anchor='start'%3Ea%3C/text%3E%3Ctext x='52' y='470' fill='%239aa0ff' stroke='none' font-family='SF Pro Rounded,Arial Rounded MT Bold,Nunito,Varela Round,Helvetica,Arial,sans-serif' font-weight='800' font-size='34' text-anchor='start'%3Ea%3C/text%3E%3Ctext x='52' y='534' fill='%23ff7d8c' stroke='none' font-family='SF Pro Rounded,Arial Rounded MT Bold,Nunito,Varela Round,Helvetica,Arial,sans-serif' font-weight='800' font-size='34' text-anchor='start'%3Eb%3C/text%3E%3Ctext x='52' y='584' fill='%23ff7d8c' stroke='none' font-family='SF Pro Rounded,Arial Rounded MT Bold,Nunito,Varela Round,Helvetica,Arial,sans-serif' font-weight='800' font-size='34' text-anchor='start'%3Eb%3C/text%3E%3Cpath d='M86 410 Q120 437 86 462' stroke='%239aa0ff' stroke-width='2.6'/%3E%3Cpath d='M86 524 Q120 551 86 576' stroke='%23ff7d8c' stroke-width='2.6'/%3E%3Cpath d='M134 436 L196 436' stroke='%23ecebe4' stroke-width='1.5'/%3E%3Cpath d='M134 550 L182 550' stroke='%23ecebe4' stroke-width='1.5'/%3E%3Ctext x='134' y='426' fill='%239aa0ff' stroke='none' font-family='SF Pro Rounded,Arial Rounded MT Bold,Nunito,Varela Round,Helvetica,Arial,sans-serif' font-weight='800' font-size='18' text-anchor='start'%3E-ology%3C/text%3E%3Ctext x='134' y='540' fill='%23ff7d8c' stroke='none' font-family='SF Pro Rounded,Arial Rounded MT Bold,Nunito,Varela Round,Helvetica,Arial,sans-serif' font-weight='800' font-size='18' text-anchor='start'%3Eflow%3C/text%3E%3Cpath d='M40 660 C40 620 170 616 186 652 C200 690 70 712 44 684 C34 674 36 664 52 656' stroke='%23ecebe4' stroke-width='1.8'/%3E%3Ctext x='66' y='668' fill='%23ecebe4' stroke='none' font-family='SF Pro Rounded,Arial Rounded MT Bold,Nunito,Varela Round,Helvetica,Arial,sans-serif' font-weight='800' font-size='19' text-anchor='start'%3Estudy it%3C/text%3E%3C/g%3E%3C/svg%3E") left 0 top 150px / 230px 760px no-repeat,
+          url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='230' height='760' viewBox='0 0 230 760'%3E%3Cdefs%3E%3Cfilter id='c' x='-5%25' y='-5%25' width='110%25' height='110%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' seed='3' result='n'/%3E%3CfeDisplacementMap in='SourceGraphic' in2='n' scale='1.6' result='d'/%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.4' numOctaves='1' seed='7' result='s'/%3E%3CfeColorMatrix in='s' values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -1.6 1.6' result='m'/%3E%3CfeComposite in='d' in2='m' operator='in'/%3E%3C/filter%3E%3C/defs%3E%3Cg filter='url(%23c)' fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Ctext x='18' y='70' fill='%23ecebe4' stroke='none' font-family='SF Pro Rounded,Arial Rounded MT Bold,Nunito,Varela Round,Helvetica,Arial,sans-serif' font-weight='800' font-size='27' text-anchor='start' transform='rotate(-4 18 70)'%3Ewhat is rap?%3C/text%3E%3Cpath d='M20 86 C70 78 130 80 196 70' stroke='%23ff7d8c' stroke-width='2.2'/%3E%3Cpath d='M115 140 m-34 0 a34 34 0 1 0 68 0 a34 34 0 1 0 -68 0' stroke='%23ecebe4' stroke-width='2.6'/%3E%3Cpath d='M90 120 L140 160 M84 140 L146 140 M90 160 L140 120 M115 106 L115 174' stroke='%23ecebe4' stroke-width='1.4'/%3E%3Cpath d='M96 172 L104 262 L126 262 L134 172' stroke='%23ecebe4' stroke-width='2.6'/%3E%3Cpath d='M115 262 C115 300 60 290 72 330 C82 360 150 340 140 380' stroke='%23ecebe4' stroke-width='1.8'/%3E%3Cpath d='M18 440 L32 440 L38 420 L46 462 L54 404 L62 476 L70 428 L78 452 L86 412 L94 470 L102 432 L110 448 L118 424 L126 458 L134 436 L142 444 L150 438 L212 440' stroke='%239aa0ff' stroke-width='2.2'/%3E%3Cpath d='M177 600 m-10 0 a10 10 0 1 0 20 0 a10 10 0 1 0 -20 0' stroke='%23ecebe4' stroke-width='2.2'/%3E%3Cpath d='M159 644 m-10 0 a10 10 0 1 0 20 0 a10 10 0 1 0 -20 0' stroke='%23ecebe4' stroke-width='2.2'/%3E%3Cpath d='M115 662 m-10 0 a10 10 0 1 0 20 0 a10 10 0 1 0 -20 0' stroke='%23ecebe4' stroke-width='2.2'/%3E%3Cpath d='M71 644 m-10 0 a10 10 0 1 0 20 0 a10 10 0 1 0 -20 0' stroke='%23ecebe4' stroke-width='2.2'/%3E%3Cpath d='M53 600 m-10 0 a10 10 0 1 0 20 0 a10 10 0 1 0 -20 0' stroke='%23ecebe4' stroke-width='2.2'/%3E%3Cpath d='M71 556 m-10 0 a10 10 0 1 0 20 0 a10 10 0 1 0 -20 0' stroke='%23ecebe4' stroke-width='2.2'/%3E%3Cpath d='M115 538 m-10 0 a10 10 0 1 0 20 0 a10 10 0 1 0 -20 0' stroke='%23ecebe4' stroke-width='2.2'/%3E%3Cpath d='M159 556 m-10 0 a10 10 0 1 0 20 0 a10 10 0 1 0 -20 0' stroke='%23ecebe4' stroke-width='2.2'/%3E%3Cpath d='M115 600 m-4 0 a4 4 0 1 0 8 0 a4 4 0 1 0 -8 0' stroke='%23ff7d8c' stroke-width='3'/%3E%3Cpath d='M140 576 C160 590 160 612 142 626' stroke='%23ff7d8c' stroke-width='1.6'/%3E%3Ctext x='115' y='712' fill='%23ecebe4' stroke='none' font-family='SF Pro Rounded,Arial Rounded MT Bold,Nunito,Varela Round,Helvetica,Arial,sans-serif' font-weight='800' font-size='19' text-anchor='middle'%3E1 bar = 4 beats%3C/text%3E%3C/g%3E%3C/svg%3E") right 0 top 150px / 230px 760px no-repeat;
+    opacity: 0.62;
+  }
+}
+
+/* The cypherposium cube before the club's name, in the wordmark's ink. */
+:root:is([data-theme="underground"], [data-theme="undergrounddark"]) .site-header > .eyebrow::before,
+:root:is([data-theme="underground"], [data-theme="undergrounddark"]) .site-brand .eyebrow::before {
+  content: "";
+  display: inline-block;
+  width: 0.78em;
+  height: 0.78em;
+  margin-right: 0.22em;
+  vertical-align: -0.02em;
+  background: var(--ug-blue);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cg fill='none' stroke='%23ecebe4' stroke-width='2.4' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M4 14 L24 13 L25 35 L5 36 Z M4 14 L14 4 L35 3 L24 13 M35 3 L36 25 L25 35'/%3E%3Cpath d='M5 36 L15 26 L36 25 M14 4 L15 26' stroke-width='1.3'/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cg fill='none' stroke='%23ecebe4' stroke-width='2.4' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M4 14 L24 13 L25 35 L5 36 Z M4 14 L14 4 L35 3 L24 13 M35 3 L36 25 L25 35'/%3E%3Cpath d='M5 36 L15 26 L36 25 M14 4 L15 26' stroke-width='1.3'/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+/* Gallery: Polaroids, like the cypherposium photo captioned "mit rap
+   club", each pinned a little off straight. */
+:root:is([data-theme="underground"], [data-theme="undergrounddark"]) .gallery-grid {
+  gap: 0.9rem;
+  padding: 0.3rem 0.2rem 0.6rem;
+}
+
+:root:is([data-theme="underground"], [data-theme="undergrounddark"]) .gallery-tile {
+  padding: 0.45rem 0.45rem 0;
+  border: none;
+  border-radius: 2px;
+  background: #f8f7fc;
+  color: #1f1f55;
+  box-shadow: 0 10px 18px -11px var(--ug-card-shadow), 0 0 0 1px rgba(31, 31, 85, 0.08);
+  transform: rotate(-1.1deg);
+  transition: transform 0.15s ease;
+}
+
+:root:is([data-theme="underground"], [data-theme="undergrounddark"]) .gallery-tile:nth-child(3n + 2) {
+  transform: rotate(0.9deg);
+}
+
+:root:is([data-theme="underground"], [data-theme="undergrounddark"]) .gallery-tile:nth-child(3n) {
+  transform: rotate(-0.4deg);
+}
+
+:root:is([data-theme="underground"], [data-theme="undergrounddark"]) .gallery-tile:hover,
+:root:is([data-theme="underground"], [data-theme="undergrounddark"]) .gallery-tile:focus-visible {
+  transform: rotate(0deg) scale(1.02);
+}
+
+:root:is([data-theme="underground"], [data-theme="undergrounddark"]) .gallery-tile__caption {
+  padding: 0.35em 0.2em 0.55em;
+  font-family: var(--ug-display-font);
+}
+
+:root:is([data-theme="underground"], [data-theme="undergrounddark"]) .gallery-tile__title {
+  color: #2b2fd6;
+  font-weight: 800;
+  text-transform: lowercase;
+}
+
+:root:is([data-theme="underground"], [data-theme="undergrounddark"]) .gallery-tile__meta {
+  color: #4a4959;
+}
+
+/* No caption: keep the Polaroid's thick bottom edge. */
+:root:is([data-theme="underground"], [data-theme="undergrounddark"]) .gallery-tile:not(:has(.gallery-tile__caption)) {
+  padding-bottom: 1.4rem;
+}
+
+/* Images in posts: the same Polaroid frame. */
+:root:is([data-theme="underground"], [data-theme="undergrounddark"]) .post-image__original {
+  display: inline-block;
+  padding: 0.45rem 0.45rem 1.6rem;
+  background: #f8f7fc;
+  border-radius: 2px;
+  box-shadow: 0 10px 18px -11px var(--ug-card-shadow), 0 0 0 1px rgba(31, 31, 85, 0.08);
+  transform: rotate(-0.6deg);
+}
+
+:root:is([data-theme="underground"], [data-theme="undergrounddark"]) .post-image__original img {
+  display: block;
+}
+
+/* Events: a ticket stub off the flyer, date in the heavy blue type. */
+:root:is([data-theme="underground"], [data-theme="undergrounddark"]) .event-block {
+  padding: 0.55rem 0.8rem;
+  border: 2px dashed var(--ug-blue);
+  border-radius: 12px;
+  font-family: var(--ug-display-font);
+  text-transform: lowercase;
+}
+
+:root:is([data-theme="underground"], [data-theme="undergrounddark"]) .event-block__date {
+  color: var(--ug-blue);
+  font-size: 1.15em;
+  font-weight: 900;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root:is([data-theme="underground"], [data-theme="undergrounddark"]) .gallery-tile {
+    transition: none;
+  }
+}
+
+/* Print and forced colours: drop the texture. */
+@media print, (forced-colors: active) {
+  :root:is([data-theme="underground"], [data-theme="undergrounddark"]) body::after,
+  :root:is([data-theme="underground"], [data-theme="undergrounddark"]) .shell::before {
+    display: none;
+  }
+}

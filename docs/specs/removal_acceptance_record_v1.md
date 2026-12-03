@@ -64,7 +64,8 @@ valid. Resolution binds ownership without deleting or suppressing a live source.
 
 Signed receipts retain `records/post-retraction-acceptances/post-retraction-<id>.txt`.
 Authority is `signed-retraction`, operation `delete`, actor and author are OpenPGP
-identities, class/attribution are `author` or `operator`. Request/signature hashes
+identities, class/attribution are `author` or `operator`. The author is empty only
+for an `operator` receipt whose target is a guest post (request author `guest`). Request/signature hashes
 are mandatory and bind the separate evidence. Source hash is optional for signed
 requests: the signed target/author binding remains required; ordinary deletion
 captures the exact source hash when available. No hash may be invented.

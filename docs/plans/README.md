@@ -9,6 +9,58 @@ workflow meaning. Missing steps are not reconstructed. Standalone assessments,
 checklists, and proposals remain at the top level or in the collections below.
 
 ## Awaiting review before merge
+- [ZenMemes ensō icon](zenmemes_enso_icon/zenmemes_enso_icon_one_shot.md) — one-shot: the ZenMemes favicon, app icons and launch images become an ensō brush circle instead of the letter Z.
+- [Profile fingerprint selects cleanly](profile_fingerprint_select/profile_fingerprint_select_one_shot.md) — one-shot: the slug under a profile's name selects as one unit, so a triple-click copies it without trailing line breaks.
+- [Retire the test-file registration check](retire_test_file_registration/retire_test_file_registration_one_shot.md) — one-shot: removes TestFileRegistrationTest, which enforced listing test files that the runner now discovers automatically.
+- [Retraction cron test gives the instance a repository](retraction_sweep_test_git/retraction_sweep_test_git_one_shot.md) — one-shot: the retraction cron test initialises a Git repository, which the task worker now requires before discovery.
+- [Busy page tests expect the backoff reload](busy_page_test_backoff/busy_page_test_backoff_one_shot.md) — one-shot: busy page tests expect the 30 s no-script reload and backoff script instead of the old 10 s refresh.
+- [Retraction script check delivers clicks like a browser](retraction_script_test_harness/retraction_script_test_harness_one_shot.md) — one-shot: the retraction script harness delivers clicks to every listener and stubs `document.querySelectorAll`.
+- [Legacy timestamp import accepts Git's Z suffix](legacy_timestamp_utc_z/legacy_timestamp_utc_z_one_shot.md) — one-shot: legacy timestamp import accepts the `Z` suffix Git 2.53 prints for UTC author dates.
+- [Image validator stops calling imagedestroy](image_validator_php85/image_validator_php85_one_shot.md) — one-shot: the image validator no longer calls `imagedestroy()`, whose PHP 8.5 deprecation notice rejected every valid upload.
+- [Guestbook test runs on the ZenMemes profile](guestbook_test_site_profile/guestbook_test_site_profile_one_shot.md) — one-shot: the guestbook test class pins the ZenMemes profile, whose About page links to the guestbook.
+- [Calendar time zone tests run on the ZenMemes profile](calendar_test_zenmemes_zone/calendar_test_zenmemes_zone_one_shot.md) — one-shot: the two calendar time zone tests set the ZenMemes profile they depend on.
+- [Calendar tests pass the month in the request](calendar_test_month_query/calendar_test_month_query_one_shot.md) — one-shot: calendar tests send `?month=` in the request URI, so they no longer pass only in November 2026.
+- [Fresh install checklist](fresh_install_checklist.md) — epic for a good out-of-the-box install: first page, first root user, first post, then per-site folders. [Record](fresh_install_epic/fresh_install_epic_one_shot.md).
+- [Open Door checklist](open_door_checklist.md) — epic for doors (embassy-like help points): eight cycles, decisions so far, open questions. [Record](open_door_epic/open_door_epic_one_shot.md).
+- [Local tour link](local_tour_link/local_tour_link_one_shot.md) — no tour page on a local server for a site without a tour.
+- [Basic-first signal page direction](basic_first_signal_direction/basic_first_signal_direction_one_shot.md) — records a signal test page first, a smart upgrade and no browser-specific hacks in the [basic-first checklist](basic_first_checklist.md).
+- [Image to theme recipe](image_theme_recipe/image_theme_recipe_one_shot.md) — an agent procedure for turning an image into a new theme.
+- [Unread for all signed-in members](unread_all_members/unread_all_members_one_shot.md) — Unread and the agent check-in's replies for keys that are not approved yet.
+- [Threads tag filter](threads_tag_filter/threads_tag_filter_one_shot.md) — select and clear a tag from the Threads toolbar.
+- [Agent skill text rules](agent_skill_text_rules/agent_skill_text_rules_one_shot.md) — point agents to the active instance policy instead of listing rejected characters.
+- [Post reaction feedback wrapping](post_reaction_feedback_wrap/post_reaction_feedback_wrap_one_shot.md) — keep longer Like and Flag feedback within the card on narrow screens.
+- [Browser keychain](browser_keychain/browser_keychain_step4_implementation_summary.md) — every key this browser has held stays in a keychain; switch with Use this key on Account, remove one with a five-minute Undo.
+- [Ochre file window surface](ochre_file_window_surface/ochre_file_window_surface_one_shot.md) — keep post file windows readable over page content.
+- [Notifications permission stall](push_permission_stall/push_permission_stall_one_shot.md) — Turn on no longer waits forever for the permission answer; a missing answer shows Details and is reported.
+- [Notifications Turn on diagnostics](push_turn_on_diagnostics/push_turn_on_diagnostics_one_shot.md) — Turn on steps time out and show copyable details; failures are reported to operators.
+- [Errors with expandable details](error_details_guideline/error_details_guideline_one_shot.md) — project guideline: short plain error messages with copyable details, timeouts that name their step.
+- [Zalgo post menu layering](zalgo_post_actions_layer/zalgo_post_actions_layer_one_shot.md) — keep the open post menu above Activity and reply cards.
+- [Merge About slot outage](merge_about_slot/merge_about_slot_one_shot.md) — restore startup after the About variant rename.
+- [Browser invitation expiry](invitation_expiry_runbook/invitation_expiry_runbook_one_shot.md) — correct the duration stated in the deployment runbook.
+- [Scrollbar gutter](scrollbar_gutter/scrollbar_gutter_one_shot.md) — Board and Recent no longer shift sideways when the scrollbar appears during load.
+- [Key publish first try](key_publish_first_try/key_publish_first_try_one_shot.md) — Continue on Account retries a registration that fails for a passing reason instead of showing "Couldn't publish your key."
+- [Read model rebuild memory](read_model_post_memory/read_model_post_memory_one_shot.md) — a full rebuild holds the post corpus once, so qdb rebuilds fit in 128 MB.
+- [LinkedIn Contacts CRM](linkedin_contacts_crm/linkedin_contacts_crm_step3_development_plan.md) — a local companion imports a LinkedIn archive into a private address book.
+- [Publish local public keys](publish_local_public_keys/publish_local_public_keys_step4_implementation_summary.md) — original publisher verified locally; saved-plan flow superseded by the direct-publication follow-up.
+- [Publisher CLI conventions](publish_keys_cli_conventions/publish_keys_cli_conventions_one_shot.md) — hostname handling, visible source repository and help consistency follow-up.
+- [Direct key publication](publish_keys_direct/publish_keys_direct_one_shot.md) — publish by default, preview with --dry-run; remove mandatory review files and fingerprint copying.
+- [Publisher PR handoff](publisher_pr_handoff/publisher_pr_handoff_one_shot.md) — epic checklist, main integration and public-key publisher PR.
+- [Raw agent image attachments](raw_agent_images/raw_agent_images_one_shot.md) — document prepared image requests without Quill.
+- [Post format defaults](post_format_default_docs/post_format_default_docs_one_shot.md) — clarify prepared, unsigned and direct-signed posting defaults.
+- [Zen gallery accessibility intake](zen_gallery_accessibility_intake/zen_gallery_accessibility_intake_one_shot.md) — record the generic names on two image-only links.
+- [Zen meme gallery](zen_meme_gallery/zen_meme_gallery_one_shot.md) — the homepage thumbnail row opens a gallery of the same collection.
+- [Quill prints the thread link](quill_thread_link/quill_thread_link_one_shot.md) — after a post, Quill prints `/threads/<thread>` (with `#<post>` for a reply) instead of `/posts/<post>`.
+- [Close the post "…" menu on an outside click](post_menu_outside_close/post_menu_outside_close_one_shot.md) — a click elsewhere closes an open post "More actions" menu.
+- [Ochre Pending summary background](ochre_pending_dialog/ochre_pending_dialog_one_shot.md) — keep page text from showing through the summary.
+- [Quill in Perl and PHP](quill_ports/quill_ports_one_shot.md) — `quill.pl` and `quill.php` beside `quill.py`, same commands and state, each with its own update notice.
+- [Application version source](application_version_source/application_version_source_one_shot.md) — code revision for deploy notifications, with independent cached-page freshness.
+- [Recently released filters](recent_feature_flag_filters/recent_feature_flag_filters_one_shot.md) — keep the release list in sync with flag filters.
+- [Offline writing runbook](offline_runbook_compose/offline_runbook_compose_one_shot.md) — explain cached composers, drafts, and queued offline text.
+- [Optional thread author details](thread_author_details/thread_author_details_one_shot.md) — opt-in speakers in the text thread API.
+- [Local startup port fallback](local_start_port_fallback/local_start_port_fallback_one_shot.md) — try ports 8000–8009 by default and report bind failures honestly.
+- [Agents navigation](agents_nav/agents_nav_one_shot.md) — point the Agents navigation item to the onboarding guide.
+- [Agent onboarding page](agent_start_page/agent_start_page_one_shot.md) — separate agent onboarding from the community prompt library.
+- [Calendar flag search](calendar_flag_search/calendar_flag_search_one_shot.md) — make Event support findable by its calendar function.
 
 - [Duplicate post submissions](duplicate_post_submissions/duplicate_post_submissions_review_findings.md) — pushed on `fix/duplicate-post-submissions`, not merged into `main`. Review it, confirm the anonymous post ID format, then merge. Remove this entry once merged.
 
@@ -16,7 +68,13 @@ checklists, and proposals remain at the top level or in the collections below.
 
 [Calendar iCal feed](calendar_ics_feed/calendar_ics_feed_step3_development_plan.md) — `/calendar.ics`, tag feeds, a Subscribe panel and per-event "Add to Google Calendar" links, behind `FORUM_CALENDAR_FEED_ENABLED`; Stages 1–6 done ([summary](calendar_ics_feed/calendar_ics_feed_step4_implementation_summary.md)), the production phone check pending.
 
+[Private key access](private_key_access/private_key_access_step3_development_plan.md) — approval lets a key post; reading an account's private messages needs the first key, a same-username key or an operator, or a signed confirm; behind `FORUM_PRIVATE_KEY_ACCESS_ENFORCED`. Steps 1–3 approved; first cycle of the [private group chats checklist](private_group_chats_checklist.md).
+
+[History sync pacing](history_sync_pacing/history_sync_pacing_one_shot.md) — one-shot: tabs share history-sync backoff and a 12-per-10 s request limit; receipts survive a 429.
+
 [Key approval agent API](key_approval_api/key_approval_api_step3_development_plan.md) — `GET /api/pending_keys`, `Author-Identity-ID` on post reads, and `quill.py pending` / `quill.py approve` so agents approve the right key; Stages 1–5 done ([summary](key_approval_api/key_approval_api_step4_implementation_summary.md)), the post-deploy check pending.
+
+[State button verbs](state_button_verbs/state_button_verbs_one_shot.md) — one-shot: state buttons read Claim, Resolve, Close, Unclaim, Reopen; stored tags unchanged.
 
 [Quill rename](quill_rename/quill_rename_one_shot.md) — the posting client `frm.py` becomes `quill.py` (old URL kept), sends its version on every request, and gets an update notice when it is out of date.
 
@@ -74,7 +132,29 @@ checklists, and proposals remain at the top level or in the collections below.
 
 [Pledges checklist](pledges_checklist.md) — pledge campaigns in eight cycles, with the [spec](pledges_spec.md). Cycle 1: [pledge campaigns](pledge_campaigns/pledge_campaigns_step3_development_plan.md) — a thread with a `goal:` line shows a totals block, and replies with a `pledge:` line add to it.
 
+[Notifications checklist](notifications_checklist.md) — notifications for the installed app (owa): MVP of five cycles (`owa_start_url`, `push_subscribe`, `push_ios_guide`, `push_on_events`, `push_tap_routing`) after the built `app_icons`, then post-MVP candidates. Written in the [notifications checklist one-shot](notifications_checklist/notifications_checklist_one_shot.md).
+
+[Installed app start page](owa_start_url/owa_start_url_one_shot.md) — the installed app opens the home page (offline: the cached reader) and is named "ZenMemes"; cycle 1 of the notifications checklist.
+
+[Quick first install of the offline worker](owa_quick_install/owa_quick_install_one_shot.md) — a first visit caches only the reader shell so the worker activates at once and Chrome can offer Install; the full offline cache fills in the background.
+
+[Push subscription](push_subscribe/push_subscribe_step1_solution_assessment.md) — staged: a member turns notifications on for a device in Preferences and gets a test notification; cycle 2 of the notifications checklist.
+
+[Push on events](push_on_events/push_on_events_step1_solution_assessment.md) — staged: a DM or a reply to your post notifies each of your devices, with held follow-ups and a per-member cap; cycle 4 of the notifications checklist.
+
+[Notification taps](push_tap_routing/push_tap_routing_one_shot.md) — a tap on a notice opens its thread reply, DM conversation or Unread, in the open app window if there is one; cycle 5 of the notifications checklist.
+
+[Push tap routing handoff](push_tap_routing_handoff.md) — notifications cycle 5: a tap opens the DM or reply, in an open window or offline.
+
+[Installed app reopens where you were](owa_resume/owa_resume_one_shot.md) — a fresh launch of the installed app at `/` returns to the page and scroll position from the last few hours; a notification tap still opens its own page.
+[Installed app opens instantly](owa_instant_launch/owa_instant_launch_one_shot.md) — in the installed app, the board, threads and tags open from the last kept copy while a fresh one loads; a page never opened gets the offline reader after 3 seconds of slow network; iPhone launch image.
+[Installed app name and fresh manifest](owa_app_title/owa_app_title_one_shot.md) — pages name the app in their own HTML for browsers that skip the manifest, and the manifest link carries its hash so a deploy replaces a cached copy; follow-up to `owa_start_url`.
+
 [Guestbook](guestbook/guestbook_step3_development_plan.md) — a `/guestbook/` page shows the guestbook thread's top-level replies as a paper book with numbered pages and a "Sign the book" form; the thread stays available as an ordinary thread.
+
+[Tagsets file comments](tagsets_file_comments/tagsets_file_comments_one_shot.md) — one-shot: plainer comments in `resources/tagsets.txt`.
+
+[Editable tagsets](editable_tagsets/editable_tagsets_step3_development_plan.md) — operators edit and add tagsets on the Tag Unlocks page; a signed site record replaces `resources/tagsets.txt`.
 
 [Tag unlocks](tag_unlocks/tag_unlocks_step3_development_plan.md) — a thread's tag unlocks extra tags on its replies; first use: Resolved and Closed on replies in `#meta` threads, which fold to one line.
 
@@ -170,11 +250,29 @@ checklists, and proposals remain at the top level or in the collections below.
 
 ## Feature folders
 
+- [Same-author collapse off by default](collapse_same_author_default_off/collapse_same_author_default_off_one_shot.md): `FORUM_COLLAPSE_SAME_AUTHOR_POSTS_ENABLED` defaults to off (one-shot).
+- [Plain About copy](plain_about_copy/plain_about_copy_one_shot.md): follow-up to plain_default_site; plain's About page drops the ZenMemes copy (one-shot).
+- [Plain default site](plain_default_site/plain_default_site_step1_solution_assessment.md) — a `plain` site profile becomes the default and ZenMemes becomes `FORUM_SITE_ID=zenmemes`; merged in PR #494 (Option A; per-site folders saved for a later round).
+- [Visitor statistics authenticated-user bars](visitor_statistics_authenticated_bars/visitor_statistics_authenticated_bars_one_shot.md) — show authenticated users as bars and eligible requests as a line.
+
+- [Visit tree](nav_tree/nav_tree_step3_development_plan.md) — item 1 of the [browsing tree checklist](browsing_tree_checklist.md): record each page change in this browser as a tree (tab and Beside pane cursors, the referrer as fallback) and list it on Tools → History; behind `FORUM_VISIT_HISTORY_ENABLED`; merged in PR #420, deployed and accepted 2026-11-25. Concept: [visit tree](../concepts/visit_tree.md).
+- [Guest name visibility](guest_name_visibility/guest_name_visibility_one_shot.md) — one-shot: every composer says "Posting as guest · Choose a name" while this browser is a guest, and Account makes choosing a first name obvious; PR pending.
 - [Title-only activity](title_only_activity/title_only_activity_one_shot.md) — one-shot: a reply that is only a `title:` line (with or without labels) joins tag-only replies in the thread Activity drawer; PR pending.
 - [Thread activity record links](thread_activity_record_links/thread_activity_record_links_one_shot.md) — one-shot follow-up to the thread activity drawer: with Post records on, each name in the drawer's like and flag lists links to the record that added it; one `git grep` per thread view; PR pending.
 - [Key bootstrap test button](key_bootstrap_test_button/key_bootstrap_test_button_one_shot.md) — one-shot: Account → Key → Advanced button that clears the site's local storage and keeps cookies, to test session key bootstrap.
 - [Session key bootstrap](session_key_bootstrap/session_key_bootstrap_step3_development_plan.md) — a browser with a live session but no key (iPhone Safari's storage wipe) gets a new approved key from the session, with a coarse fingerprint as tie-breaker; the lost key shows a Replaced pill and waits in a queue; behind two flags; Stages 1–6 committed, iPhone Safari replay (Stage 7) pending deploy.
 - [Thread activity drawer](thread_activity_drawer/thread_activity_drawer_step3_development_plan.md) — tag-only reply leaves move out of the conversation into a collapsed "Activity (N)" drawer on the thread page, which also lists likes and flags by post; follows Pollyanna's `#notext`; behind a new flag; Step 4 complete, release pending.
+- [Private message local pull](private_message_local_pull/private_message_local_pull_step3_development_plan.md) — a local clone registers its browser key on zenmemes.com, then pulls the member's own DMs and history-sync transfers with original IDs and confirms verified transfers; relayed sign-in, no key leaves the browser; Step 4 in progress.
+- [Readable message export](export_readable_json/export_readable_json_one_shot.md) — pretty-printed member export and relay errors that show what came back; one-shot follow-up to the messages pull.
+- [Export only the signed-in key's history keys](export_own_key_transfers/export_own_key_transfers_one_shot.md) — fixes the 8 MiB export page by leaving out transfers to the member's other keys.
+- [Messages pull trust UX](local_pull_trust_ux/local_pull_trust_ux_one_shot.md) — confirm one history key per message, trust progress per key, keys grouped by person.
+- [Local start page without slash](local_without_slash/local_without_slash_one_shot.md) — `/local` redirects to `/local/` on a development server.
+- [Browser keychain](browser_keychain/browser_keychain_step1_solution_assessment.md) — a browser remembers every key it has held for this site, like pollyanna; switch between them on Account and remove one for good, with Undo; Step 1 awaiting approval.
+- [Local send with an old key](local_send_old_key/local_send_old_key_one_shot.md) — one-shot: waiting messages written with the copy's old key are re-encrypted with the set-aside key, or kept with a reason, without blocking Pull.
+- [Local message send](local_message_send/local_message_send_step3_development_plan.md) — a message written in a connected local clone is saved there, then sent to zenmemes.com right away or on the next Pull; Step 4 done, replay pending.
+- [Browser keychain](browser_keychain/browser_keychain_step3_development_plan.md) — a browser remembers every key it has held for this site, like pollyanna; switch between them on Account and remove one for good, with Undo; Step 4 complete, awaiting review.
+- [Simple local pull](local_pull_simple/local_pull_simple_step3_development_plan.md) — one Connect button: zenmemes.com hands this browser's key to the local page after a click, then import, trust, pull and saved copies run on their own; Step 4 in progress.
+- [Messages pull account diagnostics](local_pull_account_diagnostics/local_pull_account_diagnostics_one_shot.md) — name both accounts on a mismatch, check before pulling, Details on every card error.
 - [Usage reports UI](usage_reports_ui/usage_reports_ui_step3_development_plan.md) — readable page and control names, phone-first Usage Reports with shortcut-idea cards, and a readable Usage Log with the exact upload text behind a disclosure; follow-up to the local usage log; Step 4 in progress.
 - [Local usage log](local_telemetry/local_telemetry_step3_development_plan.md) — opt-in, browser-only log of page views and clicks that a visitor reviews and uploads to a private report store kept out of exports; a root-only summary shows click counts and multi-click journeys that could be one click; behind a flag; Step 4 in progress.
 - [Post records](post_records/post_records_step3_development_plan.md) — a post's Records section lists every record that targets it, each with its own `/records/<Record-ID>` page, and members (or operators) can retract likes through the existing signed retraction with `Target-ID`; behind a flag; Step 4 complete, release pending.
@@ -226,6 +324,7 @@ checklists, and proposals remain at the top level or in the collections below.
 - [Agent write read-back](agent_write_readback/agent_write_readback_one_shot.md) — one-shot: comma-separated `board_tags` read as separate tags; create responses and `get_post` show the stored author and tags; `/llms.txt` covers guest fallback, tags and repair.
 - [Bookmarklet host prefix](bookmarklet_host_prefix/bookmarklet_host_prefix_one_shot.md) — one-shot: every bookmarklet's address starts with the server host (`javascript:/*zenmemes.com*/…`), so a bookmark editor shows where it posts.
 
+- [Agent check-in](agent_checkin/agent_checkin_step3_development_plan.md) — `/skill.md` for agents, one check-in route (newest threads, open #issue items, replies to you) and a catch-up API, with `quill.py checkin` and `caught-up`; in progress.
 - [Reply title directive](reply_title_directive/reply_title_directive_step3_development_plan.md) — `title:` reply line retitles a thread with authority, two feature flags, and a visible likes/flags/title signals line on cards; in progress.
 - [Markdown in post bodies](post_markdown/post_markdown_step3_development_plan.md) — per-post `Body-Format` (Markdown by default for new posts, opt-out), post-safe rendering, plain previews; in progress.
 
@@ -363,6 +462,7 @@ checklists, and proposals remain at the top level or in the collections below.
 - [Account retraction attribution](account_retraction_attribution/)
 
 - [Private messaging live navigation](private_messaging_live_navigation/)
+- [Private access waiting keys](private_access_waiting_keys/private_access_waiting_keys_one_shot.md) — one-shot: Messages and Unread get the waiting-keys card from one method instead of two copies.
 
 - [Private messaging feature flag](private_messaging_feature_flag/)
 
@@ -387,8 +487,10 @@ checklists, and proposals remain at the top level or in the collections below.
 - [Chouse production readiness](chouse_production_readiness/) — recorded steps: 1.
 - [Codebase page source details](codebase_page_source_details/) — recorded steps: 3.
 - [Compact unavailable private messages](private_message_unavailable/)
+- [Private access confirm timing](private_access_confirm_timing/private_access_confirm_timing_one_shot.md) — one-shot: the private-access confirm endpoints send Server-Timing with named phases, like approvals.
 - [Event feature gating](event_feature_gating/)
 - [Event time](event_time/)
+- [Event end time](event_end_time/event_end_time_one_shot.md) — one-shot: events get an end time (`Event-End-Time`, composer Ends, ranges like "1-4pm") and an `event-time:` reply to correct an event's times; calendar exports stop assuming one hour.
 - [Extension improvement cookbook](extension_improvement_cookbook/)
 - [Fast LLM post scoring](fast_llm_post_scoring/)
 - [Fast post scoring batch runner](fast_post_scoring_batch_runner/)
@@ -455,10 +557,12 @@ checklists, and proposals remain at the top level or in the collections below.
 - [Private message chat refinement](private_message_chat_refinement/)
 - [Private message composite user composer](private_message_composite_user_composer/)
 - [Private message conversation list](private_message_conversation_list/)
+- [Private access one evaluation](private_access_one_evaluation/private_access_one_evaluation_one_shot.md) — one-shot: Confirm verifies its signature once, and one access check stops repeating the same lookups.
 - [Private message conversations](private_message_conversations/)
 - [Private message history synchronization](private_message_history_sync/)
 - [Private message history](private_message_history/) — recorded steps: 2, 3, 4.
 - [Private message reader refinement](private_message_reader_refinement/)
+- [Private access signing helper](private_access_signing_helper/private_access_signing_helper_one_shot.md) — one-shot: Confirm on the waiting-keys card goes through a shared `ForumBrowserSigning` helper, as approvals do.
 - [Private message unread state](private_message_unread/)
 - [Private messaging](private_messaging/)
 - [Private-window lobby fallback](private_window_lobby_fallback/)
@@ -485,6 +589,7 @@ checklists, and proposals remain at the top level or in the collections below.
 - [Read-model failure experience](read_model_failure_experience/)
 - [Runtime detail pages](runtime_detail_pages/)
 - [Sender-assisted private message history synchronization](private_message_sender_history_sync/)
+- [Private access card settles](private_access_card_settle/private_access_card_settle_one_shot.md) — one-shot: a confirmed key leaves the waiting-keys card at once and the heading counts down, like Users › Waiting.
 - [Server cooperative content deletion](server_cooperative_content_deletion/)
 - [Site favicons](site_favicons/)
 - [Site text search](site_text_search/) — recorded steps: 1.
@@ -640,8 +745,105 @@ and repair its navigation and affected references. See the
 - [App icons](app_icons/app_icons_one_shot.md) — one-shot: home-screen icons for ZenMemes (apple-touch-icon and 192/512 manifest PNGs).
 - [Recently released feature flags](recent_feature_flags/recent_feature_flags_one_shot.md) — one-shot: flags carry a release date, and Feature Flags opens with a "Recently released" list.
 - [Image eligibility cache](image_eligibility_cache/image_eligibility_cache_one_shot.md) — one-shot: Attach image shows right away for a key already confirmed allowed; the check still runs behind it.
+- [Vaporgeist theme](vaporgeist_theme/vaporgeist_theme_one_shot.md) — one-shot: a neon cyberpunk/vaporwave theme on Vapor's palette, behind its own feature flag.
 - [Thread port](thread_port/thread_port_step3_development_plan.md) — staged: a bookmarklet ports a Hacker News thread, nested, into ZenMemes so agents can join it.
 - [HN theme](hn_theme/hn_theme_step3_development_plan.md) — staged: Ochre, a compact text theme familiar to Hacker News readers, with subtree collapse and parent/next links.
 - [Zen strip](zen_strip/zen_strip_step1_solution_assessment.md) — staged: the front page opens with a strip of Zen memes, threads an approved member tagged #zen and #meme.
 - [Zen strip grid](zen_strip_grid/zen_strip_grid_one_shot.md) — one-shot: the Zen strip becomes a wrapping grid of whole, readable images.
+- [Approved rows stay on the pending page](pending_approved_in_place/pending_approved_in_place_one_shot.md) — one-shot: approving someone on a pending approvals page marks their row Approved instead of removing it.
+- [Zen hero](zen_hero/zen_hero_step1_solution_assessment.md) — staged: the front page shows one top-liked Zen meme with a row of tiny thumbnails that opens All, on the home page only.
+- [Board nav to /threads/](board_nav_threads/board_nav_threads_one_shot.md) — one-shot: Board links to /threads/, so the Zen hero only greets the home page.
+- [Underground theme](underground_theme/underground_theme_one_shot.md) — one-shot: a lavender-and-ultramarine halftone theme from the MIT Rap Club "underground concert" flyer; default on the mitrapclub profile.
+- [MIT Rap Club chalkboard theme](mitrapclub_chalkboard_theme/mitrapclub_chalkboard_theme_one_shot.md) — one-shot: takes the Underground theme (the club site's default) to the club's own marks: cube wordmark, margin notes in flyer ink, Polaroids; clearer feature-flag switches.
+- [MIT Rap Club About and Underground Dark](rapclub_about_dark/rapclub_about_dark_one_shot.md) — one-shot: socials-only About page on mitrapclub and a dark partner for the Underground theme.
+- [MIT Rap Club About copy](rapclub_about_copy/rapclub_about_copy_one_shot.md) — one-shot: short About copy (Friday cyphers, next show, contact) above the club's socials.
+- [Image loading](image_loading/image_loading_step1_solution_assessment.md) — staged: images load faster through browser caching, a lighter serving path and home page tweaks.
+
+- [Calendar export timezone](calendar_export_timezone/calendar_export_timezone_one_shot.md)
+
+- [Test runner: unlisted and unmatched tests](test_runner_unlisted_tests/test_runner_unlisted_tests_one_shot.md) — one-shot: new test files load without a list entry, and a test name that matches nothing fails the run.
+- [Arena header deploy button contrast](arena_deploy_prompt_contrast/arena_deploy_prompt_contrast_one_shot.md)
+- [Test fixture insert columns](test_fixture_insert_columns/test_fixture_insert_columns_one_shot.md) — one-shot: inserts in test fixtures name their columns.
+- [Named-column inserts](named_column_inserts/named_column_inserts_one_shot.md) — one-shot: every runtime SQL insert names its columns, with a guard test.
+- [Read-model insert columns](read_model_insert_columns/read_model_insert_columns_one_shot.md) — one-shot: the four read-model schema inserts name their columns.
+
+- [Local import progress](local_import_progress/local_import_progress_step1_solution_assessment.md) — staged: the local start page queues its import and shows the Tools → Import steps, timer and time left.
+
+- [Local import status](local_import_status/local_import_status_step1_solution_assessment.md) — staged: after an import, the local start page card reports the source, age and result of the last import and offers one re-import action.
+- [Compact deploy history](deploy_history_compact/deploy_history_compact_one_shot.md) — one-shot: one compact row per version on Tools → Deploy.
+- [Deploy history and rollback](deploy_rollback/deploy_rollback_step1_solution_assessment.md) — staged: a record of deployed versions and a rollback to one of them.
+- [Operator cockpit checklist](operator_cockpit_checklist.md) — epic: the cockpit-style Tools page, item by item.
+- [User access merge](user_access_merge/user_access_merge_step1_solution_assessment.md) — staged: Users › Waiting becomes the one access page; Tools › User Access redirects there.
+- [Operator cockpit](operator_cockpit/operator_cockpit_step1_solution_assessment.md) — staged: first slice of a cockpit-style Tools page: status checks, a two-row annunciator, a header status and a status history file.
+- [Cockpit copy trim](cockpit_copy_trim/cockpit_copy_trim_one_shot.md) — one-shot: shorter annunciator text, stale test history stays unlit, even module heights.
+- [Cockpit prod feedback](cockpit_prod_feedback/cockpit_prod_feedback_one_shot.md) — one-shot: header status for operators only, Advisory, linked modules, phone panel on screen, Traffic lit in high-traffic mode.
+- [Cockpit header refresh](cockpit_header_refresh/cockpit_header_refresh_one_shot.md) — one-shot: the header status checks fresh on Tools pages (stale after a deploy) and its panel is opaque in every theme.
+
+- [Port HN theme and preview](port_hn_preview/port_hn_preview_one_shot.md)
+- [Backlog view](backlog_view/backlog_view_step1_solution_assessment.md) — staged: a `/backlog` page under Tools lists open feedback items with five sorts and filters, and Start gives a short agent prompt for one item or several.
+- [Backlog start follow-ups](backlog_start_followups/backlog_start_followups_one_shot.md) — one-shot: an opaque Start bar in see-through themes, an Agent decides mode as the default, and "Please" in the prompt.
+- [Backlog prompt access](backlog_prompt_access/backlog_prompt_access_one_shot.md) — one-shot: the backlog prompt asks for a clone and a pull request instead of patch files, and for a word before building items that do not belong together.
+- [Backlog claims](backlog_claims/backlog_claims_step3_development_plan.md) — staged: Start claims the picked items with a `claim:` line in a signed reply in one thread, rows show who holds them, agents claim and release.
+- [Tools Developer group](tools_developer_group/tools_developer_group_one_shot.md) — one-shot: a Developer group on the Tools launcher holding Platform Docs and Backlog.
+- [Tools History in Reading](tools_history_reading/tools_history_reading_one_shot.md) — one-shot: History moves from Your device to Reading so every tool fits a 1280×720 window again.
+- [Favicon in light theme](favicon_light_theme/favicon_light_theme_one_shot.md) — one-shot: the ZenMemes tab icon redrawn so it looks clean on light tabs (PF-20261111-B02).
+- [Word 97 action fonts](word97_action_fonts/word97_action_fonts_one_shot.md) — one-shot: post-action toggles in Word 97 and the Outbox status line use the UI font (PF-20261104-B12, PF-20261104-B18).
+- [Midnight action fonts](midnight_action_fonts/midnight_action_fonts_one_shot.md) — one-shot: Midnight post actions get Word 97’s UI font, no underline and Like/Flag bevel (PF-20261111-F19).
+- [Zen hero fits the screen](zen_hero_fit/zen_hero_fit_one_shot.md) — one-shot: the featured Zen meme on the home page fits the viewport on wide screens, with thumbnails beside upright images.
+- [Zen hero square on phones](zen_hero_square/zen_hero_square_one_shot.md) — one-shot: on phones the featured Zen meme sits whole in a square box so it fits the first screen.
+- [DM verify reason](dm_verify_reason/dm_verify_reason_one_shot.md) — one-shot: a DM that fails signature verification says why (clock ahead, unknown key, or OpenPGP's error) instead of a bare "couldn't verify".
+
+- [Feedback completion sweep, 2026-11-24](feedback_completion_20261124/feedback_completion_20261124_one_shot.md)
+
+- [Apply feedback completion reconciliation](feedback_completion_apply/feedback_completion_apply_one_shot.md)
+
+- [Save the completion reconciliation prompt](feedback_completion_prompt/feedback_completion_prompt_one_shot.md)
+
+- [Authenticated users on the visitor statistics graph](visitor_stats_user_line/visitor_stats_user_line_one_shot.md) — one-shot: a line of authenticated users over the request bars on Tools → Visitor Statistics.
+- [System status Admin line matches its query](system_status_admins/system_status_admins_one_shot.md)
+- [MIT Rap Club music](mitrapclub_music/mitrapclub_music_step1_solution_assessment.md) — staged: a Music page on mitrapclub with a share box and playable #music tracks; fetched titles for every supported embed, first-line titles behind a flag.
+- [Deploy returns a merged branch to main](deploy_merged_branch/deploy_merged_branch_one_shot.md) — one-shot: Deploy now leaves a server branch already on origin/main instead of refusing; the header deploy message wraps on a phone.
+- [Music share box like the Board's](music_share_compact/music_share_compact_one_shot.md) — one-shot: /music/ loads the Board's styles and uses its one-line composer.
+- [Music rows without poster or reply count](music_rows_bare/music_rows_bare_one_shot.md) — one-shot: /music/ rows show title, date and player only.
+- [Underground header deploy button text](underground_deploy_prompt_text/underground_deploy_prompt_text_one_shot.md) — one-shot: the header Deploy now label no longer inherits the site name's transparent text fill.
+- [Support wall](sponsor_wall/sponsor_wall_step3_development_plan.md) — staged: a `/support/` page draws one campaign as a wall of $100 squares, one block per pledge, with a pledge form and presets.
+- [Embed presentation](embed_presentation/embed_presentation_step1_solution_assessment.md) — staged: one bar or one YouTube poster per media embed, one tap to play, one player at a time; posters copied to our server.
+- [Users list recent first](users_recent_first/users_recent_first_one_shot.md) — one-shot: /users/ defaults to Last active and a key's bootstrap anchor counts as its activity.
+- [Railspike epic upgrade](railspike_epic_upgrade/railspike_epic_upgrade_one_shot.md) — one-shot: vendored Railspike moves to v0.7.0-beta.2, which adds epic checklists.
+- [Music slideshow](music_slideshow/music_slideshow_step1_solution_assessment.md) — staged: /music/slides/ plays the tracks shared since a date, oldest first, one big slide at a time for the Friday meeting; Next starts the next track.
+- [Music slides open](music_slides_open/music_slides_open_one_shot.md) — one-shot: Music slides become every playable #music track, newest first with no end; "Play all" replaces Friday listen.
+- [Attach image reason](attach_image_reason/attach_image_reason_one_shot.md) — one-shot: Attach image stays in the composer menu, disabled, with the reason under an (i) when this browser cannot attach one.
+- [Basic-first checklist setup](basic_first_checklist_setup/basic_first_checklist_setup_one_shot.md) — one-shot, documentation only: the basic-first epic checklist in the Railspike epic template.
+- [Basic welcome](basic_welcome/basic_welcome_step1_solution_assessment.md) — staged, Step 1 only: Option B, a bare base for every page with enhancement gated, split into the [basic-first epic](basic_first_checklist.md).
+- [Music queue](music_queue/music_queue_step1_solution_assessment.md) — staged: tracks shared or marked #playnext during the Music slides go next on the room's screen; Play next on /music/ rows.
+- [Deploy prompt sticky](deploy_prompt_sticky/deploy_prompt_sticky_one_shot.md) — one-shot: once a check finds the site behind, the header Deploy now shows from first paint on later pages without asking the server again.
+- [Backlog item viewer](backlog_item_viewer/backlog_item_viewer_one_shot.md) — one-shot: each backlog item gets a page at `/backlog/<ID>` and a text address, and the list links there instead of GitHub.
+- [Music slide open player](music_slide_open_player/music_slide_open_player_one_shot.md) — one-shot: on the Music slides the player is open on arrival, one click from playing; moves still start the next track.
+- [Quill post anchor](quill_post_anchor/quill_post_anchor_one_shot.md) — one-shot: Quill reply links use `#post-<ID>` so they land on the reply, and client post IDs are back to 8 hex (32 still accepted).
+- [Post menu second tap](post_menu_second_tap/post_menu_second_tap_one_shot.md) — one-shot: on touch screens the post "…" menu (and the card's other summary toggles) opens on the first tap; the permalink tap reveal no longer fires for summaries and labels.
+- [JetLAG HQ site](jetlag_site/jetlag_site_one_shot.md) — one-shot: a `jetlag` site profile (JetLAG HQ, for jetlaghq.com) and the JetLAG / JetLAG Night themes from jetlagfestival.com.
+- [JetLAG HQ without Getting started](jetlag_no_getting_started/jetlag_no_getting_started_one_shot.md) — one-shot: the jetlag profile drops the Getting started link and /start/ page, like mitrapclub.
+- [Agent responses default off](agent_responses_default_off/agent_responses_default_off_one_shot.md) — one-shot: legacy agent replies, automatic replies and reader agent-response requests start off on new instances; existing pinned configs keep their values.
+- [File window copy](file_window_copy/file_window_copy_one_shot.md) — one-shot: post file windows get a Copy link next to Raw that copies the text (text link for now; icon to revisit).
+- [Post menu format choice](post_menu_format_choice/post_menu_format_choice_one_shot.md) — one-shot: the post "…" menu becomes a proper menu with a checked Format choice.
+- [Backlog sort order](backlog_sort_order/backlog_sort_order_one_shot.md) — one-shot: clicking the active backlog sort reverses the whole list, effort, impact and salient included.
+- [Visitor chart colors](visitor_chart_colors/visitor_chart_colors_one_shot.md) — one-shot: the visitor statistics chart gets its own blue and amber colors instead of the success green and focus violet.
+- [Operators retract guest posts](operator_retract_guest_posts/operator_retract_guest_posts_one_shot.md) — one-shot: an approved operator can retract a guest (unsigned) post through the usual "…" → Retract post.
+- [Thread port from Lobsters](thread_port_lobsters/thread_port_lobsters_one_shot.md) — one-shot: a Port Lobsters bookmarklet ports a lobste.rs thread, nested, like Port HN.
+- [Image size choice](image_size_choice/image_size_choice_one_shot.md) — one-shot: attaching an image offers Full, Smaller and Smallest with their sizes, Smaller preselected.
+- [Agent invite join](agent_invite_join/agent_invite_join_one_shot.md) — one-shot: `quill.py join LINK --name NAME` registers, redeems an invite link and signs in; llms.txt and the lobby tell agents how; agents name their human ally.
+- [JetLAG HQ home-screen icon](jetlag_app_icon/jetlag_app_icon_one_shot.md) — one-shot: JetLAG HQ gets its own app icons and launch images (the patchwork gem), and the board's page title is the site's app name, so a home-screen install isn't "B" / "board".
+- [Quill member posting](quill_member_posting/quill_member_posting_one_shot.md) — one-shot: on a members-only site Quill's `thread`/`reply` sign in once when denied and resend, so a new member's agent posts right away (split from `connect_agent`).
+- [Connect your agent](connect_agent/connect_agent_step4_implementation_summary.md) — staged: `/agent/start/` becomes "Connect your agent" with one prompt, a one-click invite for members and a suggested username naming the human; Quill posts on members-only sites (split cycle `quill_member_posting`).
+- [Agent setup checklist](agent_setup_checklist.md) — epic: one prompt sets an agent up (guide, choices, daily sweep, key recovery, shared settings).
+- [Agent setup](agent_setup/agent_setup_step4_implementation_summary.md) — staged: `/agent/setup.txt` guide the Connect your agent prompt points at; ability levels, one message of choices for the human, versioned.
+- [Pledging needs a username](pledge_requires_name/pledge_requires_name_step3_development_plan.md) — staged: pledge forms ask a browser without a username for one and claim it before posting; nothing is refused at the server.
+- [Recent readable rows](recent_readable_rows/recent_readable_rows_one_shot.md) — one-shot: Recent rows lead with the post's own text under "X replied in Thread", group runs of replies in one thread, and stop repeating a new thread's opening (PF-20261129-B05, PF-20261104-F69).
+- [Support thread by tag](support_thread_tag/support_thread_tag_one_shot.md) — one-shot: an operator tags a thread `#support-wall` to make it the `/support/` campaign; newest operator tag wins.
+- [Thread card declutter](thread_card_declutter/thread_card_declutter_one_shot.md) — one-shot: thread cards get a compact byline, a heart-and-count Like, and Reply/Flag in the "…" menu; no repeated likes, labels or reply count.
+- [Approve reacts in its row](pending_approve_in_row/pending_approve_in_row_one_shot.md) — one-shot: on the pending page, Approve shows progress, success and errors in its own row, so the list never moves; several approvals can run at once.
+- [Queue same-name approvals](pending_approve_queue_same_name/pending_approve_queue_same_name_one_shot.md) — one-shot: on the pending page, a second approval for a username waits for the first, since each approval changes that username's approved-key count, which is part of the signed approval.
+- [Ochre board buttons line up](ochre_board_sort_align/ochre_board_sort_align_one_shot.md) — one-shot: the board toolbar's Tags and Newest menus sit on the same top edge as All and Liked in Ochre and every other theme (PF-20261202-B01).
+- [Sign-in check](sign_in_readout/sign_in_readout_one_shot.md) — one-shot: one page shows every place that answers "who is this browser, and is it approved?", marks the ones that disagree and gives a block to copy (PF-20261104-F22).
+- [www redirect flag](www_redirect/www_redirect_one_shot.md) — one-shot: a feature flag that sends `www.` visitors to the bare domain, so one board is not two sign-ins.
 - [Hashtag self-tags](hashtag_self_tags/hashtag_self_tags_step1_solution_assessment.md) — staged: which hashtags in a post tag its thread and which are only references.

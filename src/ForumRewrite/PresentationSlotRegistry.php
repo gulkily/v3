@@ -11,11 +11,11 @@ final class PresentationSlotRegistry
         'navigation' => ['fallback' => 'forum', 'choices' => ['forum', 'qdb', 'app']],
         'boardCard' => ['fallback' => 'thread', 'choices' => ['thread', 'quote', 'list']],
         'compose' => ['fallback' => 'thread', 'choices' => ['thread', 'qdb']],
-        'about' => ['fallback' => 'default', 'choices' => ['default', 'chouse']],
-        'editorial' => ['fallback' => 'zenmemes', 'choices' => ['zenmemes', 'boston', 'qdb', 'mitrapclub']],
-        'brandedStylesheet' => ['fallback' => 'site', 'choices' => ['site', 'chouse', 'qdb', 'mitrapclub']],
+        'about' => ['fallback' => 'default', 'choices' => ['default', 'chouse', 'short']],
+        'editorial' => ['fallback' => 'plain', 'choices' => ['plain', 'zenmemes', 'boston', 'qdb', 'mitrapclub', 'jetlag']],
+        'brandedStylesheet' => ['fallback' => 'site', 'choices' => ['site', 'chouse', 'qdb', 'mitrapclub', 'underground', 'jetlag']],
         'toolsNav' => ['fallback' => 'visible', 'choices' => ['visible', 'hidden']],
-        'favicon' => ['fallback' => 'default', 'choices' => ['default', 'chouse', 'qdb', 'mitrapclub']],
+        'favicon' => ['fallback' => 'default', 'choices' => ['default', 'zenmemes', 'chouse', 'qdb', 'mitrapclub', 'jetlag']],
     ];
 
     /** @return array<string, array{fallback:string, choices:list<string>}> */

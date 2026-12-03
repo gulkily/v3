@@ -4,7 +4,8 @@ declare(strict_types=1);
 
 $path = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
 $file = __DIR__ . $path;
-$isPublicAsset = str_starts_with($path, '/assets/')
+// tour.html goes through index.php, which hides it on a site without a tour (as Apache does).
+$isPublicAsset = (str_starts_with($path, '/assets/') && $path !== '/assets/tour.html')
     || $path === '/favicon.ico';
 
 // scripts/dev_server.php sets V3_DEV_LOG; it reads one line per request from stderr.

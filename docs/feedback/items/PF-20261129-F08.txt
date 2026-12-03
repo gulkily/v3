@@ -1,0 +1,18 @@
+ID: PF-20261129-F08
+Title: Calendar day composer less overwhelming
+Kind: feature
+Workflow: untriaged
+Created: 2026-11-29
+Evidence: unknown
+Estimate: 0.3
+Impact: 0.2
+
+Request:
+This form is overwhelming; keep those options available without showing the whole giant form by default. Let's discuss and make mockups, please.
+
+Sources:
+- https://zenmemes.com/threads/thread-20261128233757-dfbf3bf9
+
+Notes:
+Intake: docs/feedback/triage/2026-11-29_proposals.txt (scheduled daily triage, 2026-11-29). Wants discussion and mockups first. Claude's reply says the Event section opens by itself on the calendar day page because the prefilled date counts as a value (composer.php, calendar_day.php). Related: PF-20261104-B10 (cannot collapse the event section).
+Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only; impact awaits the maintainer): effort 0.3, impact 0.2. Calendar form; mockups first.

@@ -6,6 +6,9 @@ namespace ForumRewrite\Canonical;
 
 final class PostRetractionRecord
 {
+    /** Author-Identity-ID of a guest (unsigned) target; only an operator can retract one. */
+    public const GUEST_AUTHOR = 'guest';
+
     public function __construct(
         public readonly string $recordId,
         public readonly string $createdAt,

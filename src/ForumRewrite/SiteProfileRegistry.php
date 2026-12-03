@@ -8,24 +8,39 @@ use ForumRewrite\View\ThemeRegistry;
 
 final class SiteProfileRegistry
 {
-    private const DEFAULT_SITE_ID = 'zenmemes';
+    private const DEFAULT_SITE_ID = 'plain';
 
     /** @var null|array<string, array<string, mixed>> */
     private static ?array $profilesForTesting = null;
 
     /**
-     * @return array<string, array{name: string, displayName: string, defaultTheme: string, permittedThemes: list<string>, browserNamespace: string, editorialContentKey: string, enabledExperienceKeys: list<string>, composerPrompt: string}>
+     * @return array<string, array{name: string, displayName: string, defaultTheme: string, permittedThemes: list<string>, browserNamespace: string, editorialContentKey: string, enabledExperienceKeys: list<string>, composerPrompt: string, appName?: string, calendarTimeZone?: string}>
      */
     public static function all(): array
     {
         $profiles = self::$profilesForTesting ?? [
+            // The default: an unbranded v3 board, used when FORUM_SITE_ID names no profile.
+            'plain' => [
+                'name' => 'plain',
+                'displayName' => 'plain',
+                'defaultTheme' => 'auto',
+                'permittedThemes' => ['auto', 'light', 'dark', 'console', 'lcd', 'chicago', 'vapor', 'forge', 'sticker', 'bubblegum', 'spearmint', 'arena', 'thermal', 'whitehot', 'word97', 'midnight', 'zalgo', 'vaporgeist', 'gloss', 'glossdark', 'engagify', 'ochre'],
+                'browserNamespace' => 'plain',
+                'editorialContentKey' => 'plain',
+                'enabledExperienceKeys' => ['forum'],
+                'composerPrompt' => 'Start a thread...',
+                'presentationSlots' => ['navigation' => 'app', 'boardCard' => 'list', 'compose' => 'thread', 'about' => 'short', 'editorial' => 'plain', 'brandedStylesheet' => 'site'],
+            ],
             'zenmemes' => [
                 'name' => 'zenmemes',
                 'displayName' => 'zenmemes',
+                // The installed app's name on a home screen (BrowserRuntimeProfile); defaults to displayName.
+                'appName' => 'ZenMemes',
+                'calendarTimeZone' => 'America/New_York',
                 'defaultTheme' => 'auto',
                 // What Auto/System shows for a light or dark device setting.
                 'autoThemes' => ['light' => 'gloss', 'dark' => 'glossdark'],
-                'permittedThemes' => ['auto', 'light', 'dark', 'console', 'lcd', 'chicago', 'vapor', 'forge', 'sticker', 'bubblegum', 'spearmint', 'arena', 'thermal', 'whitehot', 'word97', 'midnight', 'zalgo', 'gloss', 'glossdark', 'engagify', 'ochre'],
+                'permittedThemes' => ['auto', 'light', 'dark', 'console', 'lcd', 'chicago', 'vapor', 'forge', 'sticker', 'bubblegum', 'spearmint', 'arena', 'thermal', 'whitehot', 'word97', 'midnight', 'zalgo', 'vaporgeist', 'gloss', 'glossdark', 'engagify', 'ochre', 'underground', 'undergrounddark'],
                 'browserNamespace' => 'zenmemes',
                 'editorialContentKey' => 'zenmemes',
                 'enabledExperienceKeys' => ['forum'],
@@ -37,15 +52,21 @@ final class SiteProfileRegistry
                 ],
                 // The thread whose top-level replies /guestbook/ shows as a book; null until it exists.
                 'guestbookThread' => null,
+                // The pledge campaign /support/ draws as a wall of squares; null until it exists.
+                'supportThread' => null,
+                // The thread whose replies carry backlog claims (`claim:` lines); null until it exists, and then the backlog shows no holders.
+                'backlogClaimsThread' => null,
                 // Threads an approved member tagged with every one of these open the board as Zen memes.
                 'zenStripTags' => ['zen', 'meme'],
-                'presentationSlots' => ['navigation' => 'app', 'boardCard' => 'list', 'compose' => 'thread', 'about' => 'default', 'editorial' => 'zenmemes', 'brandedStylesheet' => 'site'],
+                // The feature tour at /assets/tour/ (resources/tour.txt); off when absent.
+                'tour' => true,
+                'presentationSlots' => ['navigation' => 'app', 'boardCard' => 'list', 'compose' => 'thread', 'about' => 'default', 'editorial' => 'zenmemes', 'brandedStylesheet' => 'site', 'favicon' => 'zenmemes'],
             ],
             'chouse' => [
                 'name' => 'chouse',
                 'displayName' => 'chouse',
                 'defaultTheme' => 'chouse',
-                'permittedThemes' => ['auto', 'light', 'dark', 'console', 'lcd', 'chicago', 'vapor', 'forge', 'sticker', 'bubblegum', 'arena', 'thermal', 'whitehot', 'word97', 'midnight', 'zalgo', 'chouse'],
+                'permittedThemes' => ['auto', 'light', 'dark', 'console', 'lcd', 'chicago', 'vapor', 'forge', 'sticker', 'bubblegum', 'arena', 'thermal', 'whitehot', 'word97', 'midnight', 'zalgo', 'vaporgeist', 'chouse'],
                 'browserNamespace' => 'chouse',
                 'editorialContentKey' => 'chouse',
                 'enabledExperienceKeys' => ['forum'],
@@ -55,8 +76,9 @@ final class SiteProfileRegistry
             'qdb' => [
                 'name' => 'qdb',
                 'displayName' => 'qdb',
+                'appName' => 'QDB',
                 'defaultTheme' => 'qdb',
-                'permittedThemes' => ['auto', 'light', 'dark', 'console', 'lcd', 'chicago', 'vapor', 'forge', 'sticker', 'bubblegum', 'arena', 'thermal', 'whitehot', 'word97', 'midnight', 'zalgo', 'qdb'],
+                'permittedThemes' => ['auto', 'light', 'dark', 'console', 'lcd', 'chicago', 'vapor', 'forge', 'sticker', 'bubblegum', 'arena', 'thermal', 'whitehot', 'word97', 'midnight', 'zalgo', 'vaporgeist', 'qdb'],
                 'browserNamespace' => 'qdb',
                 'editorialContentKey' => 'qdb',
                 'enabledExperienceKeys' => ['qdb'],
@@ -66,13 +88,39 @@ final class SiteProfileRegistry
             'mitrapclub' => [
                 'name' => 'mitrapclub',
                 'displayName' => 'MIT Rap Club',
-                'defaultTheme' => 'mitrapclub',
-                'permittedThemes' => ['auto', 'light', 'dark', 'console', 'lcd', 'chicago', 'vapor', 'forge', 'sticker', 'bubblegum', 'arena', 'thermal', 'whitehot', 'word97', 'midnight', 'zalgo', 'mitrapclub'],
+                'defaultTheme' => 'underground',
+                'permittedThemes' => ['auto', 'light', 'dark', 'console', 'lcd', 'chicago', 'vapor', 'forge', 'sticker', 'bubblegum', 'arena', 'thermal', 'whitehot', 'word97', 'midnight', 'zalgo', 'vaporgeist', 'mitrapclub', 'underground', 'undergrounddark'],
                 'browserNamespace' => 'mitrapclub',
                 'editorialContentKey' => 'mitrapclub',
                 'enabledExperienceKeys' => ['forum'],
                 'composerPrompt' => 'Drop a verse, a cypher clip, or an announcement...',
-                'presentationSlots' => ['navigation' => 'forum', 'boardCard' => 'thread', 'compose' => 'thread', 'about' => 'default', 'editorial' => 'mitrapclub', 'brandedStylesheet' => 'mitrapclub', 'toolsNav' => 'hidden', 'favicon' => 'mitrapclub'],
+                // No /start/ page or Getting started links on this site.
+                'gettingStarted' => false,
+                // The home page (/) shows Gallery; the board stays at /threads/.
+                'homePage' => 'gallery',
+                // A Music page (/music/) where people share tracks, tagged #music.
+                'musicSection' => true,
+                // The club meets in Cambridge: calendar days and the Music slides' "since" date are Eastern days.
+                'calendarTimeZone' => 'America/New_York',
+                'presentationSlots' => ['navigation' => 'forum', 'boardCard' => 'thread', 'compose' => 'thread', 'about' => 'short', 'editorial' => 'mitrapclub', 'brandedStylesheet' => 'underground', 'toolsNav' => 'hidden', 'favicon' => 'mitrapclub'],
+            ],
+            'jetlag' => [
+                'name' => 'jetlag',
+                'displayName' => 'JetLAG HQ',
+                'appName' => 'JetLAG HQ',
+                'defaultTheme' => 'jetlag',
+                'permittedThemes' => ['auto', 'light', 'dark', 'console', 'lcd', 'chicago', 'vapor', 'forge', 'sticker', 'bubblegum', 'arena', 'thermal', 'whitehot', 'word97', 'midnight', 'zalgo', 'vaporgeist', 'jetlag', 'jetlagnight'],
+                // Auto/System follows the device into the festival's day and night looks.
+                'autoThemes' => ['light' => 'jetlag', 'dark' => 'jetlagnight'],
+                'browserNamespace' => 'jetlag',
+                'editorialContentKey' => 'jetlag',
+                'enabledExperienceKeys' => ['forum'],
+                'composerPrompt' => 'Start a thread...',
+                // No /start/ page or Getting started links on this site.
+                'gettingStarted' => false,
+                // The festival is in Fort Ann, NY: calendar days are Eastern days.
+                'calendarTimeZone' => 'America/New_York',
+                'presentationSlots' => ['navigation' => 'forum', 'boardCard' => 'thread', 'compose' => 'thread', 'about' => 'short', 'editorial' => 'jetlag', 'brandedStylesheet' => 'jetlag', 'favicon' => 'jetlag'],
             ],
         ];
 
@@ -95,7 +143,7 @@ final class SiteProfileRegistry
     }
 
     /**
-     * @return array{name: string, displayName: string, defaultTheme: string, permittedThemes: list<string>, browserNamespace: string, editorialContentKey: string, enabledExperienceKeys: list<string>, composerPrompt: string}
+     * @return array{name: string, displayName: string, defaultTheme: string, permittedThemes: list<string>, browserNamespace: string, editorialContentKey: string, enabledExperienceKeys: list<string>, composerPrompt: string, appName?: string, calendarTimeZone?: string}
      */
     public static function active(): array
     {
@@ -130,10 +178,57 @@ final class SiteProfileRegistry
         return $path === '/' ? '/' : rtrim($path, '/');
     }
 
+    public static function calendarTimeZone(): ?\DateTimeZone
+    {
+        $zone = self::active()['calendarTimeZone'] ?? null;
+
+        return $zone === null ? null : new \DateTimeZone($zone);
+    }
+
+    /** The active site's backlog claims thread ID, or null when the site has none. */
+    public static function backlogClaimsThread(): ?string
+    {
+        $threadId = self::active()['backlogClaimsThread'] ?? null;
+
+        return is_string($threadId) && $threadId !== '' ? $threadId : null;
+    }
+
+    /** Whether the active site offers the feature tour (/assets/tour/, Tools → Operations, ./v3 tour); default no. */
+    public static function tour(): bool
+    {
+        return (self::active()['tour'] ?? false) === true;
+    }
+
+    /** Whether the active site offers the /start/ page and its Getting started links (default yes). */
+    public static function gettingStarted(): bool
+    {
+        return (self::active()['gettingStarted'] ?? true) !== false;
+    }
+
+    /** What the active site's home page (/) shows: 'board' (default) or 'gallery'. */
+    /** Whether this site has the Music page (/music/): shared tracks tagged #music and a share box. */
+    public static function musicSection(): bool
+    {
+        return (self::active()['musicSection'] ?? false) === true;
+    }
+
+    public static function homePage(): string
+    {
+        return (string) (self::active()['homePage'] ?? 'board');
+    }
+
     /** The active site's guestbook thread ID, or null when the site has none. */
     public static function guestbookThread(): ?string
     {
         $threadId = self::active()['guestbookThread'] ?? null;
+
+        return is_string($threadId) && $threadId !== '' ? $threadId : null;
+    }
+
+    /** The active site's support campaign thread ID, or null when the site has none. */
+    public static function supportThread(): ?string
+    {
+        $threadId = self::active()['supportThread'] ?? null;
 
         return is_string($threadId) && $threadId !== '' ? $threadId : null;
     }
@@ -172,7 +267,7 @@ final class SiteProfileRegistry
     public static function validate(array $profiles): void
     {
         if (!isset($profiles[self::DEFAULT_SITE_ID])) {
-            throw new \RuntimeException('Site profiles must include the zenmemes fallback.');
+            throw new \RuntimeException('Site profiles must include the plain fallback.');
         }
 
         $browserNamespaces = [];
@@ -185,6 +280,10 @@ final class SiteProfileRegistry
                 if (!isset($profile[$field]) || !is_string($profile[$field]) || $profile[$field] === '') {
                     throw new \RuntimeException("Site profile {$siteId} requires a non-empty {$field}.");
                 }
+            }
+
+            if (array_key_exists('appName', $profile) && (!is_string($profile['appName']) || trim($profile['appName']) === '')) {
+                throw new \RuntimeException("Site profile {$siteId} has an empty appName.");
             }
 
             foreach (['permittedThemes', 'enabledExperienceKeys'] as $field) {
@@ -231,8 +330,25 @@ final class SiteProfileRegistry
                 }
             }
 
+            if (array_key_exists('homePage', $profile) && !in_array($profile['homePage'], ['board', 'gallery'], true)) {
+                throw new \RuntimeException("Site profile {$siteId} homePage must be board or gallery.");
+            }
+
+            if (array_key_exists('musicSection', $profile) && !is_bool($profile['musicSection'])) {
+                throw new \RuntimeException("Site profile {$siteId} musicSection must be true or false.");
+            }
+            if (array_key_exists('tour', $profile) && !is_bool($profile['tour'])) {
+                throw new \RuntimeException("Site profile {$siteId} tour must be true or false.");
+            }
+            if (array_key_exists('gettingStarted', $profile) && !is_bool($profile['gettingStarted'])) {
+                throw new \RuntimeException("Site profile {$siteId} gettingStarted must be true or false.");
+            }
+
             if (isset($profile['guestbookThread']) && (!is_string($profile['guestbookThread']) || preg_match('/^[A-Za-z0-9._-]+$/', $profile['guestbookThread']) !== 1)) {
                 throw new \RuntimeException("Site profile {$siteId} has an invalid guestbook thread ID.");
+            }
+            if (isset($profile['backlogClaimsThread']) && (!is_string($profile['backlogClaimsThread']) || preg_match('/^[A-Za-z0-9._-]+$/', $profile['backlogClaimsThread']) !== 1)) {
+                throw new \RuntimeException("Site profile {$siteId} has an invalid backlog claims thread ID.");
             }
 
             if (isset($profile['zenStripTags'])) {

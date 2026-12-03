@@ -60,7 +60,8 @@ final class ComposeAndAccountKeyController
             (string) ($query['event_location'] ?? ''),
             (string) ($query['event_link'] ?? ''),
             (string) ($query['event_time'] ?? ''),
-            (string) ($query['event_end_date'] ?? '')
+            (string) ($query['event_end_date'] ?? ''),
+            (string) ($query['event_end_time'] ?? '')
         );
     }
 
@@ -78,6 +79,15 @@ final class ComposeAndAccountKeyController
     public function accountKey(): string
     {
         return $this->renderAccountKeyPage();
+    }
+
+    /** /account/key/share?to=<loopback origin>: hands this browser's key to a local copy, after a click. */
+    public function accountKeyShare(array $query): string
+    {
+        $to = is_string($query['to'] ?? null) ? $query['to'] : '';
+        $target = preg_match('#^http://(127\.0\.0\.1|localhost|\[::1\]):[0-9]{1,5}$#D', $to) === 1 ? $to : '';
+        return $this->routeServices->renderPageTemplate('account_key_share.php', ['target' => $target],
+            'Use this key on your computer', 'account', $this->identityScripts(['/assets/key_handoff.js']), false);
     }
 
     /**
@@ -140,6 +150,7 @@ final class ComposeAndAccountKeyController
                         (string) ($input['event_link'] ?? ''),
                         (string) ($input['event_time'] ?? ''),
                         (string) ($input['event_end_date'] ?? ''),
+                        (string) ($input['event_end_time'] ?? ''),
                         $exception instanceof ComposeAttemptRetired ? $exception->attempt : null,
                         $this->eventWhenState($input)
                     ),
@@ -282,6 +293,7 @@ final class ComposeAndAccountKeyController
         string $eventLink = '',
         string $eventTime = '',
         string $eventEndDate = '',
+        string $eventEndTime = '',
         ?string $retiredComposeAttempt = null,
         array $eventWhenState = []
     ): string {
@@ -296,8 +308,10 @@ final class ComposeAndAccountKeyController
             'eventLink' => $eventLink,
             'eventTime' => $eventTime,
             'eventEndDate' => $eventEndDate,
+            'eventEndTime' => $eventEndTime,
             'retiredComposeAttempt' => $retiredComposeAttempt,
-        ], 'New Post', 'compose', $this->identityScripts(['/assets/outbox_store.js', '/assets/outbox_storage.js', '/assets/outbox_compose.js']));
+        ], 'New Post', 'compose', $this->identityScripts(['/assets/outbox_store.js', '/assets/outbox_storage.js', '/assets/outbox_compose.js',
+            ...($this->routeServices->featureFlags()->isEnabled(\ForumRewrite\Support\FeatureFlags\FeatureFlagRegistry::INSTAGRAM_CLIP_ENABLED) ? ['/assets/instagram_clip.js'] : [])]));
     }
 
     /**
@@ -318,6 +332,7 @@ final class ComposeAndAccountKeyController
                 'event_date' => (string) ($input['event_date'] ?? ''),
                 'event_end_date' => (string) ($input['event_end_date'] ?? ''),
                 'event_time' => (string) ($input['event_time'] ?? ''),
+                'event_end_time' => (string) ($input['event_end_time'] ?? ''),
             ],
             $state['composerEventDateFixed']
         );
@@ -338,6 +353,7 @@ final class ComposeAndAccountKeyController
             (string) ($input['event_link'] ?? ''),
             $result['fields']['event_time'],
             $result['fields']['event_end_date'],
+            $result['fields']['event_end_time'],
             null,
             $state
         );
@@ -413,7 +429,7 @@ final class ComposeAndAccountKeyController
             'notice' => $notice,
             'error' => $error,
         // The page signs in itself (data-auth-in-place) instead of the reloading public resume.
-        ], 'Account', 'account', $this->identityScripts(['/assets/private_site_auth.js', '/assets/key_backup.js', '/assets/key_backup_status.js', '/assets/starfield.js', '/assets/key_backup_ui.js', '/assets/testing_self_approval.js']), false);
+        ], 'Account', 'account', $this->identityScripts(['/assets/private_site_auth.js', '/assets/private_message_cache.js', '/assets/key_backup.js', '/assets/key_backup_status.js', '/assets/starfield.js', '/assets/key_backup_ui.js', '/assets/testing_self_approval.js']), false);
     }
 
     private function resolveComposeReplyReturnTo(string $requestedReturnTo, string $threadId): string
@@ -424,6 +440,14 @@ final class ComposeAndAccountKeyController
         // Signing the guestbook from its book page returns to the book.
         if ($requestedReturnTo === '/guestbook/' && $threadId === \ForumRewrite\SiteProfileRegistry::guestbookThread()) {
             return '/guestbook/';
+        }
+        // Pledging from the support wall returns to the wall.
+        if ($requestedReturnTo === '/support/' && $threadId === \ForumRewrite\Support\SupportThread::resolve($this->routeServices->repositoryRoot(), $this->routeServices->databasePath())) {
+            return '/support/';
+        }
+        // Play next on a Music row returns to the Music page with that row marked Queued.
+        if (\ForumRewrite\SiteProfileRegistry::musicSection() && $requestedReturnTo === '/music/?queued=' . $threadId) {
+            return '/music/?queued=' . rawurlencode($threadId);
         }
 
         return '/threads/' . $threadId;
@@ -440,6 +464,10 @@ final class ComposeAndAccountKeyController
     {
         if (preg_match('#^/forte(?:\?(.*))?$#', $requestedReturnTo, $matches) === 1) {
             return $this->buildForteBoardReturnTo($matches[1] ?? '', $newThreadId);
+        }
+        // A track shared from the Music page lands back on the page, newest first.
+        if ($requestedReturnTo === '/music/' && \ForumRewrite\SiteProfileRegistry::musicSection()) {
+            return '/music/';
         }
 
         return '/threads/' . $newThreadId;

@@ -79,17 +79,14 @@ $hoverTimeLabel = $isRunTail ? '' : $postTimeLabel;
 // byline-above-body order.
 $metaLine = '';
 if ($isRunTail) {
-    $metaLine = '<p class="meta" data-post-byline>' . ($compactCard ? $rowMeta($post, 'created_at', !$isPledgeRow) : $contentMeta($post, 'created_at', ''));
+    $metaLine = '<p class="meta" data-post-byline>' . $rowMeta($post, 'created_at', !$isPledgeRow);
     if ($postFoldable) {
         $metaLine .= ' <span class="post-resolution-state" data-role="post-state-label"' . ($postStateLabel === '' ? ' hidden' : '') . '>' . $e($postStateLabel) . '</span>';
     }
     if ($showRootMetaExtras) {
-        if ($thread['thread_labels'] !== []) {
-            $metaLine .= ' · Labels: ' . $renderLabels($thread['thread_labels']);
-        }
-        $trueReplyCount = (int) ($trueReplyCount ?? 0);
-        if ($trueReplyCount > 0) {
-            $metaLine .= ' · ' . $trueReplyCount . ' ' . ($trueReplyCount === 1 ? 'reply' : 'replies');
+        $bylineLabels = \ForumRewrite\Support\ThreadLabels::withoutReactions($thread['thread_labels']);
+        if ($bylineLabels !== []) {
+            $metaLine .= ' · Labels: ' . $renderLabels($bylineLabels);
         }
     }
     $metaLine .= '</p>';
@@ -178,17 +175,27 @@ if (!is_array($postAnalysisLabels)) {
 <?= $indent($partial('partials/post_signals.php', [
     'signals' => ['like' => $postSignals['like'] ?? [], 'flag' => $postSignals['flag'] ?? [], 'title_author' => null],
     'signalsScope' => 'post',
+    'signalsFoldLikes' => !$compactCard,
 ]), 1) ?>
 <?php if ($compactCard): ?>
   <details class="post-more" data-role="post-more">
     <summary class="meta post-more-summary">More</summary>
 <?php endif; ?>
   <div class="button-row button-row-natural post-card-actions">
+<?php if ($compactCard): ?>
     <a href="/compose/reply?thread_id=<?= $e($post['thread_id']) ?>&amp;parent_id=<?= $e($post['post_id']) ?>">Reply</a>
+<?php elseif (!$isRetracted): ?>
+<?= $indent($partial('partials/like_button.php', [
+    'likeAction' => 'apply-post-tag',
+    'likePostId' => (string) $post['post_id'],
+    'likeApplied' => $viewerHasLikedPost,
+    'likeActors' => $postSignals['like'] ?? [],
+]), 2) ?>
+<?php endif; ?>
 <?php if ($compactCard && !$isRetracted): ?>
 <?= $partial('partials/pledge_amount.php', ['post' => $post, 'pledgePart' => 'buttons']) ?>
 <?php endif; ?>
-<?php if (!$isRetracted): ?>
+<?php if ($compactCard && !$isRetracted): ?>
     <button
       type="button"
       class="thread-reaction-button"
@@ -221,7 +228,11 @@ if (!is_array($postAnalysisLabels)) {
       data-post-id="<?= $e($post['post_id']) ?>"
     >Agent</button>
 <?php endif; ?>
-<?= $partial('partials/retract_post_control.php', ['retractInline' => $compactCard]) ?>
+<?= $partial('partials/retract_post_control.php', ['retractInline' => $compactCard, 'moreMenuItems' => $compactCard ? '' : $partial('partials/post_menu_items.php', [
+    'menuReplyHref' => '/compose/reply?thread_id=' . $post['thread_id'] . '&parent_id=' . $post['post_id'],
+    'menuFlagApplied' => $viewerHasFlaggedPost,
+    'menuCanFlag' => !$isRetracted,
+])]) ?>
     <p class="meta thread-reaction-feedback" data-role="post-reaction-feedback" hidden></p>
 <?php if (!$agentReplyIsUnfinished): ?>
     <p class="meta agent-reply-feedback" data-role="agent-reply-feedback"<?= $agentReplyFeedbackText === '' ? ' hidden' : '' ?>><?= $e($agentReplyFeedbackText) ?></p>

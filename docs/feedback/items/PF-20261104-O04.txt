@@ -4,6 +4,8 @@ Kind: other
 Workflow: untriaged
 Created: 2026-11-04
 Evidence: unknown
+Estimate: 0.1
+Impact: 0.03
 
 Request:
 How can a feature flag be changed from the command line while creating an activity record?
@@ -15,3 +17,4 @@ Sources:
 Notes:
 Agent describes API-only path and proposes ./v3 feature-flag set. That proposed command is not an approved contract.
 Intake: docs/feedback/triage/2026-11-04_proposals.txt (approved by maintainer 2026-11-04). Local snapshot review only; reported runtime/device conditions were not replayed.
+Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only; impact awaits the maintainer): effort 0.1, impact 0.03. Question.

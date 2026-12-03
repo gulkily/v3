@@ -45,7 +45,7 @@ foreach ($viewCounts as $viewCount) {
           <a data-paned-activity-rss href="/activity/?view=<?= $e($selectedView) ?>&amp;format=rss"<?= in_array($selectedView, ['security', 'commits'], true) ? ' hidden' : '' ?>>RSS</a>
         </div>
 <?php if ($selectedView === 'security'): ?>
-<p><a href="/tools/user-access/#access-history">User Access</a></p>
+<p><a href="/users/pending#access-history">User Access</a></p>
 <?php if ($items === []): ?><p>No access changes recorded yet.</p><?php endif; ?>
 <?= $partial('partials/activity_security_notice.php', ['approvalPolicyEnabled' => $approvalPolicyEnabled]) ?>
 <?php endif; ?>

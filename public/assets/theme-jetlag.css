@@ -1,0 +1,474 @@
+/* Theme: jetlag */
+/* Theme: jetlagnight (shares this stylesheet; see the dark colours below) */
+/* JetLAG HQ, from jetlagfestival.com: cream paper, navy hand-lettered ink,
+   and faceted patchwork in marigold, coral, periwinkle, sage and lavender,
+   like the festival's cubist players and their tiled ground. Night is the
+   same patchwork on black, as in the festival's night-stage art. The
+   patchwork is drawn here as plain shapes; no festival artwork or fonts are
+   shipped. Labels borrow the site's typewriter caps and its ↷ ↶ marks. */
+/* Type and patchwork shared by both. */
+:root:is([data-theme="jetlag"], [data-theme="jetlagnight"]),
+.theme-menu__option:is([data-theme-option="jetlag"], [data-theme-option="jetlagnight"]) {
+  --jl-hand-font: "Chalkboard SE", "Chalkboard", "Comic Neue", "Segoe Print",
+                  "Marker Felt", ui-rounded, "SF Pro Rounded", "Nunito",
+                  system-ui, -apple-system, "Segoe UI", sans-serif;
+  --jl-mono-font: "Space Mono", ui-monospace, "SF Mono", "Cascadia Mono",
+                  "Consolas", "Liberation Mono", monospace;
+  --body-font: system-ui, -apple-system, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  --ui-font: var(--jl-mono-font);
+  --code-font: var(--jl-mono-font);
+  --jl-marigold: #eeb067;
+  --jl-coral: #db6b5d;
+  --jl-periwinkle: #849fd4;
+  --jl-lavender: #d1cfdf;
+  --jl-sage: #597b6c;
+  --jl-strip: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='14' viewBox='0 0 240 14' preserveAspectRatio='none'%3E%3Cpath d='M0.0 0L27.5 0L30.1 14L0.0 14Z' fill='%23eeb067'/%3E%3Cpath d='M27.5 0L55.1 0L53.5 14L30.1 14Z' fill='%23db6b5d'/%3E%3Cpath d='M55.1 0L92.1 0L89.1 14L53.5 14Z' fill='%23849fd4'/%3E%3Cpath d='M92.1 0L114.0 0L114.0 14L89.1 14Z' fill='%23d1cfdf'/%3E%3Cpath d='M114.0 0L150.5 0L144.3 14L114.0 14Z' fill='%23597b6c'/%3E%3Cpath d='M150.5 0L178.1 0L178.9 14L144.3 14Z' fill='%23849fd4'/%3E%3Cpath d='M178.1 0L203.8 0L214.6 14L178.9 14Z' fill='%23a9b8dd'/%3E%3Cpath d='M203.8 0L240.0 0L240.0 14L214.6 14Z' fill='%23eeb067'/%3E%3Cg stroke='%232d3142' stroke-width='1.6' fill='none'%3E%3Cpath d='M0.0 0L0.0 14'/%3E%3Cpath d='M27.5 0L30.1 14'/%3E%3Cpath d='M55.1 0L53.5 14'/%3E%3Cpath d='M92.1 0L89.1 14'/%3E%3Cpath d='M114.0 0L114.0 14'/%3E%3Cpath d='M150.5 0L144.3 14'/%3E%3Cpath d='M178.1 0L178.9 14'/%3E%3Cpath d='M203.8 0L214.6 14'/%3E%3Cpath d='M240.0 0L240.0 14'/%3E%3C/g%3E%3C/svg%3E");
+  --jl-gem: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cg stroke='%232d3142' stroke-width='2.4' stroke-linejoin='round'%3E%3Cpath d='M20 2L29 9L20 9Z' fill='%23eeb067'/%3E%3Cpath d='M20 2L20 9L11 9Z' fill='%23db6b5d'/%3E%3Cpath d='M29 9L38 16L20 22L20 9Z' fill='%23849fd4'/%3E%3Cpath d='M11 9L20 9L20 22L2 16Z' fill='%23d1cfdf'/%3E%3Cpath d='M38 16L31 37L20 22Z' fill='%23597b6c'/%3E%3Cpath d='M2 16L20 22L9 37Z' fill='%23eeb067'/%3E%3Cpath d='M20 22L31 37L9 37Z' fill='%23db6b5d'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+:root[data-theme="jetlag"],
+.theme-menu__option[data-theme-option="jetlag"] {
+  color-scheme: light;
+  --jl-paper: #f8f5ed;
+  --jl-card: #fffdf8;
+  --jl-ink: #2d3142;
+  --jl-link: #2f4f9e;
+  --jl-link-hover: #a63d30;
+  --jl-shadow: #2d3142;
+  --jl-muted: #5b5d68;
+  --embed-accent: var(--jl-ink);
+  --embed-accent-ink: #fffdf8;
+  --page-bg: var(--jl-paper);
+  --body-background: var(--jl-paper);
+  --ink: var(--jl-ink);
+  --ink-soft: var(--jl-muted);
+  --line: #c9c3b3;
+  --panel: var(--jl-card);
+  --input-bg: #ffffff;
+  --button-bg: var(--jl-card);
+  --button-alt-bg: #efe9dc;
+  --feedback-ok-bg: #e1ece5;
+  --feedback-error-bg: #f7e0dc;
+  --status-error: #a63d30;
+  --status-ok: #2f5f4b;
+  --status-warning: #7a5200;
+  --active-bg: var(--jl-marigold);
+  --active-ink: #2d3142;
+  --active-line: var(--jl-ink);
+  --active-ring: rgba(45, 49, 66, 0.3);
+}
+
+.theme-swatch[data-theme="jetlag"] {
+  background:
+    linear-gradient(135deg, #eeb067 0 33%, transparent 33%),
+    linear-gradient(225deg, #849fd4 0 33%, transparent 33%),
+    linear-gradient(45deg, #db6b5d 0 33%, transparent 33%),
+    linear-gradient(315deg, #597b6c 0 33%, transparent 33%),
+    #f8f5ed;
+  border-color: #2d3142;
+}
+
+.theme-menu__option[data-theme-option="jetlag"] {
+  font-family: var(--jl-hand-font);
+  font-weight: 700;
+  color: #2d3142;
+}
+
+/* Night: the patchwork on black. Ink turns cream; links lift to periwinkle;
+   the hard shadows under cards and pills become a cream line. */
+:root[data-theme="jetlagnight"],
+.theme-menu__option[data-theme-option="jetlagnight"] {
+  color-scheme: dark;
+  --jl-paper: #101116;
+  --jl-card: #1b1d26;
+  --jl-ink: #f1ede2;
+  --jl-link: #a9bdf0;
+  --jl-link-hover: #f2a092;
+  --jl-shadow: #000000;
+  --jl-muted: #b6b2a6;
+  --embed-accent: var(--jl-marigold);
+  --embed-accent-ink: #101116;
+  --page-bg: var(--jl-paper);
+  --body-background: var(--jl-paper);
+  --ink: var(--jl-ink);
+  --ink-soft: var(--jl-muted);
+  --line: #3c3f4d;
+  --panel: var(--jl-card);
+  --input-bg: #0c0d12;
+  --button-bg: var(--jl-card);
+  --button-alt-bg: #252836;
+  --feedback-ok-bg: #16302a;
+  --feedback-error-bg: #3a1a17;
+  --status-error: #f2a092;
+  --status-ok: #8fd0b2;
+  --status-warning: #f0c060;
+  --active-bg: var(--jl-marigold);
+  --active-ink: #101116;
+  --active-line: var(--jl-marigold);
+  --active-ring: rgba(238, 176, 103, 0.4);
+}
+
+.theme-swatch[data-theme="jetlagnight"] {
+  background:
+    linear-gradient(135deg, #eeb067 0 33%, transparent 33%),
+    linear-gradient(225deg, #849fd4 0 33%, transparent 33%),
+    linear-gradient(45deg, #db6b5d 0 33%, transparent 33%),
+    linear-gradient(315deg, #597b6c 0 33%, transparent 33%),
+    #101116;
+  border-color: #f1ede2;
+}
+
+.theme-menu__option[data-theme-option="jetlagnight"] {
+  font-family: var(--jl-hand-font);
+  font-weight: 700;
+  color: #eeb067;
+}
+
+/* The tiled ground from the festival art, in the bottom corners of the
+   page margins. Fixed, behind everything, only where there are margins. */
+@media (min-width: 1180px) {
+  :root:is([data-theme="jetlag"], [data-theme="jetlagnight"]) body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='150' viewBox='-2 -2 304 154'%3E%3Cg stroke='%232d3142' stroke-width='1.4' stroke-linejoin='round'%3E%3Cpath d='M97.0 0.0L135.8 0.0L125.2 40.5Z' fill='%23db6b5d'/%3E%3Cpath d='M97.0 0.0L125.2 40.5L99.4 40.6Z' fill='%23eeb067'/%3E%3Cpath d='M135.8 0.0L169.6 0.0L175.3 38.0Z' fill='%23a9b8dd'/%3E%3Cpath d='M135.8 0.0L175.3 38.0L125.2 40.5Z' fill='%23d1cfdf'/%3E%3Cpath d='M169.6 0.0L189.9 0.0L175.3 38.0Z' fill='%23eeb067'/%3E%3Cpath d='M189.9 0.0L205.6 41.4L175.3 38.0Z' fill='%23597b6c'/%3E%3Cpath d='M66.0 45.1L99.4 40.6L75.5 79.8Z' fill='%23eeb067'/%3E%3Cpath d='M99.4 40.6L109.8 72.6L75.5 79.8Z' fill='%23d1cfdf'/%3E%3Cpath d='M99.4 40.6L125.2 40.5L109.8 72.6Z' fill='%23849fd4'/%3E%3Cpath d='M125.2 40.5L140.4 73.8L109.8 72.6Z' fill='%23597b6c'/%3E%3Cpath d='M125.2 40.5L175.3 38.0L140.4 73.8Z' fill='%23849fd4'/%3E%3Cpath d='M175.3 38.0L176.8 83.5L140.4 73.8Z' fill='%23597b6c'/%3E%3Cpath d='M175.3 38.0L205.6 41.4L190.6 66.8Z' fill='%23eeb067'/%3E%3Cpath d='M175.3 38.0L190.6 66.8L176.8 83.5Z' fill='%23849fd4'/%3E%3Cpath d='M205.6 41.4L223.2 43.3L226.7 85.5Z' fill='%23eeb067'/%3E%3Cpath d='M205.6 41.4L226.7 85.5L190.6 66.8Z' fill='%23597b6c'/%3E%3Cpath d='M32.7 79.9L75.5 79.8L30.7 109.1Z' fill='%23db6b5d'/%3E%3Cpath d='M75.5 79.8L68.7 114.4L30.7 109.1Z' fill='%23d1cfdf'/%3E%3Cpath d='M75.5 79.8L109.8 72.6L109.4 116.6Z' fill='%23849fd4'/%3E%3Cpath d='M75.5 79.8L109.4 116.6L68.7 114.4Z' fill='%23db6b5d'/%3E%3Cpath d='M109.8 72.6L140.4 73.8L109.4 116.6Z' fill='%23a9b8dd'/%3E%3Cpath d='M140.4 73.8L143.3 120.5L109.4 116.6Z' fill='%23849fd4'/%3E%3Cpath d='M140.4 73.8L176.8 83.5L178.1 116.4Z' fill='%23db6b5d'/%3E%3Cpath d='M140.4 73.8L178.1 116.4L143.3 120.5Z' fill='%23a9b8dd'/%3E%3Cpath d='M176.8 83.5L190.6 66.8L192.1 120.6Z' fill='%23d1cfdf'/%3E%3Cpath d='M176.8 83.5L192.1 120.6L178.1 116.4Z' fill='%23a9b8dd'/%3E%3Cpath d='M190.6 66.8L226.7 85.5L192.1 120.6Z' fill='%23e9dcc4'/%3E%3Cpath d='M226.7 85.5L244.2 121.6L192.1 120.6Z' fill='%23a9b8dd'/%3E%3Cpath d='M226.7 85.5L265.2 77.8L244.2 121.6Z' fill='%23597b6c'/%3E%3Cpath d='M265.2 77.8L268.3 117.3L244.2 121.6Z' fill='%23eeb067'/%3E%3Cpath d='M30.7 109.1L68.7 114.4L41.1 150.0Z' fill='%23a9b8dd'/%3E%3Cpath d='M68.7 114.4L68.4 150.0L41.1 150.0Z' fill='%23597b6c'/%3E%3Cpath d='M68.7 114.4L109.4 116.6L95.0 150.0Z' fill='%23e9dcc4'/%3E%3Cpath d='M68.7 114.4L95.0 150.0L68.4 150.0Z' fill='%23e9dcc4'/%3E%3Cpath d='M109.4 116.6L143.3 120.5L95.0 150.0Z' fill='%23849fd4'/%3E%3Cpath d='M143.3 120.5L123.1 150.0L95.0 150.0Z' fill='%23d1cfdf'/%3E%3Cpath d='M143.3 120.5L178.1 116.4L123.1 150.0Z' fill='%23597b6c'/%3E%3Cpath d='M178.1 116.4L174.9 150.0L123.1 150.0Z' fill='%23849fd4'/%3E%3Cpath d='M178.1 116.4L192.1 120.6L174.9 150.0Z' fill='%23eeb067'/%3E%3Cpath d='M192.1 120.6L211.4 150.0L174.9 150.0Z' fill='%23a9b8dd'/%3E%3Cpath d='M192.1 120.6L244.2 121.6L223.7 150.0Z' fill='%23597b6c'/%3E%3Cpath d='M192.1 120.6L223.7 150.0L211.4 150.0Z' fill='%23849fd4'/%3E%3Cpath d='M244.2 121.6L268.3 117.3L273.7 150.0Z' fill='%23597b6c'/%3E%3Cpath d='M244.2 121.6L273.7 150.0L223.7 150.0Z' fill='%23597b6c'/%3E%3C/g%3E%3C/svg%3E") left -40px bottom -34px / 300px 150px no-repeat,
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='170' viewBox='-2 -2 264 174'%3E%3Cg stroke='%232d3142' stroke-width='1.4' stroke-linejoin='round'%3E%3Cpath d='M66.4 0.0L107.2 0.0L88.2 40.3Z' fill='%23849fd4'/%3E%3Cpath d='M66.4 0.0L88.2 40.3L55.8 30.0Z' fill='%23a9b8dd'/%3E%3Cpath d='M107.2 0.0L129.2 0.0L88.2 40.3Z' fill='%23a9b8dd'/%3E%3Cpath d='M129.2 0.0L134.4 24.7L88.2 40.3Z' fill='%23597b6c'/%3E%3Cpath d='M129.2 0.0L162.7 0.0L173.5 43.5Z' fill='%23eeb067'/%3E%3Cpath d='M129.2 0.0L173.5 43.5L134.4 24.7Z' fill='%23db6b5d'/%3E%3Cpath d='M162.7 0.0L197.0 0.0L198.5 36.4Z' fill='%23a9b8dd'/%3E%3Cpath d='M162.7 0.0L198.5 36.4L173.5 43.5Z' fill='%23597b6c'/%3E%3Cpath d='M55.8 30.0L88.2 40.3L54.3 67.3Z' fill='%23eeb067'/%3E%3Cpath d='M88.2 40.3L96.1 75.0L54.3 67.3Z' fill='%23eeb067'/%3E%3Cpath d='M88.2 40.3L134.4 24.7L96.1 75.0Z' fill='%23db6b5d'/%3E%3Cpath d='M134.4 24.7L130.4 70.9L96.1 75.0Z' fill='%23d1cfdf'/%3E%3Cpath d='M134.4 24.7L173.5 43.5L162.5 71.3Z' fill='%23a9b8dd'/%3E%3Cpath d='M134.4 24.7L162.5 71.3L130.4 70.9Z' fill='%23597b6c'/%3E%3Cpath d='M173.5 43.5L198.5 36.4L194.0 63.5Z' fill='%23849fd4'/%3E%3Cpath d='M173.5 43.5L194.0 63.5L162.5 71.3Z' fill='%23d1cfdf'/%3E%3Cpath d='M25.5 62.7L54.3 67.3L60.2 93.2Z' fill='%23eeb067'/%3E%3Cpath d='M25.5 62.7L60.2 93.2L28.3 96.5Z' fill='%23db6b5d'/%3E%3Cpath d='M54.3 67.3L96.1 75.0L60.2 93.2Z' fill='%23db6b5d'/%3E%3Cpath d='M96.1 75.0L103.6 100.0L60.2 93.2Z' fill='%23eeb067'/%3E%3Cpath d='M96.1 75.0L130.4 70.9L103.6 100.0Z' fill='%23849fd4'/%3E%3Cpath d='M130.4 70.9L137.9 99.7L103.6 100.0Z' fill='%23597b6c'/%3E%3Cpath d='M130.4 70.9L162.5 71.3L172.9 109.1Z' fill='%23597b6c'/%3E%3Cpath d='M130.4 70.9L172.9 109.1L137.9 99.7Z' fill='%23d1cfdf'/%3E%3Cpath d='M162.5 71.3L194.0 63.5L172.9 109.1Z' fill='%23db6b5d'/%3E%3Cpath d='M194.0 63.5L183.6 96.1L172.9 109.1Z' fill='%23a9b8dd'/%3E%3Cpath d='M194.0 63.5L238.8 78.1L236.8 101.4Z' fill='%23e9dcc4'/%3E%3Cpath d='M194.0 63.5L236.8 101.4L183.6 96.1Z' fill='%23db6b5d'/%3E%3Cpath d='M28.3 96.5L60.2 93.2L71.3 131.3Z' fill='%23db6b5d'/%3E%3Cpath d='M28.3 96.5L71.3 131.3L22.8 138.6Z' fill='%23a9b8dd'/%3E%3Cpath d='M60.2 93.2L103.6 100.0L71.3 131.3Z' fill='%23e9dcc4'/%3E%3Cpath d='M103.6 100.0L88.1 132.6L71.3 131.3Z' fill='%23db6b5d'/%3E%3Cpath d='M103.6 100.0L137.9 99.7L140.6 141.3Z' fill='%23e9dcc4'/%3E%3Cpath d='M103.6 100.0L140.6 141.3L88.1 132.6Z' fill='%23597b6c'/%3E%3Cpath d='M137.9 99.7L172.9 109.1L153.8 130.8Z' fill='%23d1cfdf'/%3E%3Cpath d='M137.9 99.7L153.8 130.8L140.6 141.3Z' fill='%23d1cfdf'/%3E%3Cpath d='M172.9 109.1L183.6 96.1L153.8 130.8Z' fill='%23d1cfdf'/%3E%3Cpath d='M183.6 96.1L185.9 127.0L153.8 130.8Z' fill='%23eeb067'/%3E%3Cpath d='M183.6 96.1L236.8 101.4L234.3 129.4Z' fill='%23eeb067'/%3E%3Cpath d='M183.6 96.1L234.3 129.4L185.9 127.0Z' fill='%23597b6c'/%3E%3Cpath d='M22.8 138.6L71.3 131.3L31.3 170.0Z' fill='%23db6b5d'/%3E%3Cpath d='M71.3 131.3L58.0 170.0L31.3 170.0Z' fill='%23e9dcc4'/%3E%3Cpath d='M71.3 131.3L88.1 132.6L58.0 170.0Z' fill='%23849fd4'/%3E%3Cpath d='M88.1 132.6L102.8 170.0L58.0 170.0Z' fill='%23d1cfdf'/%3E%3Cpath d='M88.1 132.6L140.6 141.3L102.8 170.0Z' fill='%23597b6c'/%3E%3Cpath d='M140.6 141.3L121.6 170.0L102.8 170.0Z' fill='%23d1cfdf'/%3E%3Cpath d='M140.6 141.3L153.8 130.8L165.8 170.0Z' fill='%23db6b5d'/%3E%3Cpath d='M140.6 141.3L165.8 170.0L121.6 170.0Z' fill='%23e9dcc4'/%3E%3Cpath d='M153.8 130.8L185.9 127.0L165.8 170.0Z' fill='%23db6b5d'/%3E%3Cpath d='M185.9 127.0L186.3 170.0L165.8 170.0Z' fill='%23db6b5d'/%3E%3Cpath d='M185.9 127.0L234.3 129.4L225.7 170.0Z' fill='%23e9dcc4'/%3E%3Cpath d='M185.9 127.0L225.7 170.0L186.3 170.0Z' fill='%23a9b8dd'/%3E%3C/g%3E%3C/svg%3E") right -70px bottom -40px / 260px 170px no-repeat;
+    opacity: 0.9;
+  }
+}
+
+/* Header: the name hand-lettered, a touch off level, with a faceted gem,
+   and a patchwork strip under the header like a festival wristband.
+   The strip is its own band, outlined and rounded like the cards and pills,
+   with the patches stretched a little so whole patches meet both ends at
+   any width. The header keeps the same space below it on every page. */
+:root:is([data-theme="jetlag"], [data-theme="jetlagnight"]) .site-header {
+  --jl-strip-height: 16px;
+  position: relative;
+  padding-top: 1rem;
+  padding-bottom: calc(0.75rem + var(--jl-strip-height));
+  margin-bottom: 1.25rem;
+}
+
+:root:is([data-theme="jetlag"], [data-theme="jetlagnight"]) .site-header::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: var(--jl-strip-height);
+  box-sizing: border-box;
+  border: 2px solid #2d3142;
+  border-radius: 4px;
+  background: var(--jl-strip) left center / 200px 100% round;
+  box-shadow: 2px 2px 0 var(--jl-shadow);
+  pointer-events: none;
+}
+
+/* Pages that open with a visually hidden title would otherwise start a
+   line lower than pages that open with a card. */
+:root:is([data-theme="jetlag"], [data-theme="jetlagnight"]) .main > .stack > .visually-hidden:first-child {
+  margin: 0;
+}
+
+:root:is([data-theme="jetlag"], [data-theme="jetlagnight"]) .main > .stack > .visually-hidden:first-child + * {
+  margin-top: 0;
+}
+
+:root:is([data-theme="jetlag"], [data-theme="jetlagnight"]) .site-header > .eyebrow,
+:root:is([data-theme="jetlag"], [data-theme="jetlagnight"]) .site-brand .eyebrow {
+  margin: 0 0 0.5rem;
+  font-family: var(--jl-hand-font);
+  font-size: clamp(2.1rem, 7.5vw, 3.4rem);
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: 0.01em;
+  text-transform: none;
+  color: var(--jl-ink);
+  transform: rotate(-1.5deg);
+  transform-origin: left center;
+}
+
+:root:is([data-theme="jetlag"], [data-theme="jetlagnight"]) .site-header > .eyebrow::before,
+:root:is([data-theme="jetlag"], [data-theme="jetlagnight"]) .site-brand .eyebrow::before {
+  content: "";
+  display: inline-block;
+  width: 0.8em;
+  height: 0.8em;
+  margin-right: 0.25em;
+  vertical-align: -0.06em;
+  background: var(--jl-gem) center / contain no-repeat;
+  transform: rotate(4deg);
+}
+
+:root[data-theme="jetlagnight"] .site-header > .eyebrow::before,
+:root[data-theme="jetlagnight"] .site-brand .eyebrow::before {
+  filter: drop-shadow(0 0 0.5px #f1ede2) drop-shadow(0 0 0.5px #f1ede2);
+}
+
+/* Small eyebrows elsewhere: typewriter caps. */
+:root:is([data-theme="jetlag"], [data-theme="jetlagnight"]) .eyebrow {
+  font-family: var(--jl-mono-font);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--jl-ink);
+}
+
+:root:is([data-theme="jetlag"], [data-theme="jetlagnight"]) .deploy-prompt {
+  font-family: var(--jl-mono-font);
+  font-size: 0.8rem;
+  text-transform: none;
+  vertical-align: middle;
+}
+
+/* Headings hand-lettered; section headings in cards get the site's
+   arrow marks. */
+:root:is([data-theme="jetlag"], [data-theme="jetlagnight"]) h1,
+:root:is([data-theme="jetlag"], [data-theme="jetlagnight"]) h2,
+:root:is([data-theme="jetlag"], [data-theme="jetlagnight"]) h3 {
+  font-family: var(--jl-hand-font);
+  font-weight: 700;
+  letter-spacing: 0.005em;
+  color: var(--jl-ink);
+}
+
+:root:is([data-theme="jetlag"], [data-theme="jetlagnight"]) .card > h3::before {
+  content: "↷ ";
+  color: var(--jl-coral);
+}
+
+:root:is([data-theme="jetlag"], [data-theme="jetlagnight"]) .card > h3::after {
+  content: " ↶";
+  color: var(--jl-coral);
+}
+
+:root:is([data-theme="jetlag"], [data-theme="jetlagnight"]) a {
+  color: var(--jl-link);
+  text-decoration-thickness: 0.09em;
+  text-underline-offset: 0.16em;
+}
+
+:root:is([data-theme="jetlag"], [data-theme="jetlagnight"]) a:hover {
+  color: var(--jl-link-hover);
+}
+
+:root:is([data-theme="jetlag"], [data-theme="jetlagnight"]) h1 a,
+:root:is([data-theme="jetlag"], [data-theme="jetlagnight"]) h2 a {
+  color: var(--jl-ink);
+  text-decoration: none;
+}
+
+:root:is([data-theme="jetlag"], [data-theme="jetlagnight"]) h1 a:hover,
+:root:is([data-theme="jetlag"], [data-theme="jetlagnight"]) h2 a:hover {
+  color: var(--jl-link-hover);
+  text-decoration: underline;
+}
+
+:root:is([data-theme="jetlag"], [data-theme="jetlagnight"]) .meta,
+:root:is([data-theme="jetlag"], [data-theme="jetlagnight"]) time {
+  font-family: var(--jl-mono-font);
+  font-size: 0.82em;
+  color: var(--jl-muted);
+}
+
+/* Cards: cut-paper slips with an ink outline and a hard offset shadow,
+   like the cut-out figures on the festival page. */
+:root:is([data-theme="jetlag"], [data-theme="jetlagnight"]) .card {
+  border: 2px solid var(--jl-ink);
+  border-radius: 6px;
+  background: var(--panel);
+  box-shadow: 4px 4px 0 var(--jl-shadow);
+}
+
+:root[data-theme="jetlagnight"] .card {
+  border-color: #4a4d5c;
+  box-shadow: 4px 4px 0 #000000;
+}
+
+/* Thread and post cards get a patchwork tab on the top edge, in rotating
+   colours. */
+:root:is([data-theme="jetlag"], [data-theme="jetlagnight"]) :is(.thread-card, .post-card) {
+  border-top-width: 6px;
+}
+
+:root:is([data-theme="jetlag"], [data-theme="jetlagnight"]) :is(.thread-card, .post-card):nth-of-type(5n + 1) { border-top-color: var(--jl-marigold); }
+:root:is([data-theme="jetlag"], [data-theme="jetlagnight"]) :is(.thread-card, .post-card):nth-of-type(5n + 2) { border-top-color: var(--jl-periwinkle); }
+:root:is([data-theme="jetlag"], [data-theme="jetlagnight"]) :is(.thread-card, .post-card):nth-of-type(5n + 3) { border-top-color: var(--jl-coral); }
+:root:is([data-theme="jetlag"], [data-theme="jetlagnight"]) :is(.thread-card, .post-card):nth-of-type(5n + 4) { border-top-color: var(--jl-sage); }
+:root:is([data-theme="jetlag"], [data-theme="jetlagnight"]) :is(.thread-card, .post-card):nth-of-type(5n) { border-top-color: var(--jl-lavender); }
+
+:root:is([data-theme="jetlag"], [data-theme="jetlagnight"]) .post-card:target {
+  outline: 3px solid var(--jl-coral);
+  outline-offset: 2px;
+}
+
+/* Nav: typewriter caps with an ink underline that thickens on hover; the
+   current page is a marigold patch. */
+:root:is([data-theme="jetlag"], [data-theme="jetlagnight"]) .nav-link {
+  font-family: var(--jl-mono-font);
+  font-size: 0.86em;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--jl-ink);
+  border: 2px solid transparent;
+  border-radius: 4px;
+  background: transparent;
+  box-shadow: inset 0 -2px 0 var(--jl-ink);
+  transition: box-shadow 0.15s ease, background-color 0.15s ease;
+}
+
+:root:is([data-theme="jetlag"], [data-theme="jetlagnight"]) .nav-link:hover {
+  box-shadow: inset 0 -5px 0 var(--jl-coral);
+}
+
+:root:is([data-theme="jetlag"], [data-theme="jetlagnight"]) .nav-link.is-active {
+  color: #2d3142;
+  background: var(--jl-marigold);
+  border-color: var(--jl-ink);
+  box-shadow: 2px 2px 0 var(--jl-shadow);
+}
+
+:root[data-theme="jetlagnight"] .nav-link.is-active {
+  border-color: var(--jl-marigold);
+}
+
+/* Buttons: typewriter caps on cream, ink outline and a small hard shadow;
+   submit buttons are coral patches. Theme-menu controls keep their look. */
+:root:is([data-theme="jetlag"], [data-theme="jetlagnight"]) button:not(.theme-swatch):not(.theme-menu__trigger):not(.theme-menu__option):not(.lcd-palette__trigger),
+:root:is([data-theme="jetlag"], [data-theme="jetlagnight"]) .button {
+  font-family: var(--jl-mono-font);
+  letter-spacing: 0.03em;
+  border: 2px solid var(--jl-ink);
+  border-radius: 4px;
+  box-shadow: 2px 2px 0 var(--jl-shadow);
+}
+
+:root[data-theme="jetlagnight"] button:not(.theme-swatch):not(.theme-menu__trigger):not(.theme-menu__option):not(.lcd-palette__trigger),
+:root[data-theme="jetlagnight"] .button {
+  border-color: #6a6d7c;
+}
+
+:root:is([data-theme="jetlag"], [data-theme="jetlagnight"]) button:not(.theme-swatch):not(.theme-menu__trigger):not(.theme-menu__option):not(.lcd-palette__trigger):active,
+:root:is([data-theme="jetlag"], [data-theme="jetlagnight"]) .button:active {
+  transform: translate(2px, 2px);
+  box-shadow: none;
+}
+
+/* Reaction buttons are bare text by default; give them room inside the
+   outline. */
+:root:is([data-theme="jetlag"], [data-theme="jetlagnight"]) .thread-reaction-button {
+  padding: 0.15em 0.6em;
+}
+
+:root:is([data-theme="jetlag"], [data-theme="jetlagnight"]) button[type="submit"]:not(.theme-menu__option):not([data-action]):not(.switch) {
+  color: #2d3142;
+  background: var(--jl-marigold);
+  border-color: var(--jl-ink);
+}
+
+:root[data-theme="jetlagnight"] button[type="submit"]:not(.theme-menu__option):not([data-action]):not(.switch) {
+  border-color: var(--jl-marigold);
+}
+
+:root:is([data-theme="jetlag"], [data-theme="jetlagnight"]) button[type="submit"]:not(.theme-menu__option):not([data-action]):not(.switch):hover {
+  background: #f3c28a;
+}
+
+:root:is([data-theme="jetlag"], [data-theme="jetlagnight"]) label,
+:root:is([data-theme="jetlag"], [data-theme="jetlagnight"]) summary {
+  font-family: var(--jl-mono-font);
+  font-size: 0.92em;
+}
+
+/* Inputs: plain paper, ink edges, coral focus. */
+:root:is([data-theme="jetlag"], [data-theme="jetlagnight"]) input,
+:root:is([data-theme="jetlag"], [data-theme="jetlagnight"]) textarea,
+:root:is([data-theme="jetlag"], [data-theme="jetlagnight"]) select {
+  border: 2px solid var(--line);
+  border-radius: 4px;
+}
+
+:root:is([data-theme="jetlag"], [data-theme="jetlagnight"]) input:focus-visible,
+:root:is([data-theme="jetlag"], [data-theme="jetlagnight"]) textarea:focus-visible,
+:root:is([data-theme="jetlag"], [data-theme="jetlagnight"]) select:focus-visible,
+:root:is([data-theme="jetlag"], [data-theme="jetlagnight"]) a:focus-visible,
+:root:is([data-theme="jetlag"], [data-theme="jetlagnight"]) button:focus-visible {
+  outline: 3px solid var(--jl-coral);
+  outline-offset: 2px;
+}
+
+:root:is([data-theme="jetlag"], [data-theme="jetlagnight"]) ::selection {
+  background: var(--jl-marigold);
+  color: #2d3142;
+}
+
+/* Gallery: patchwork-edged prints, a little off straight. */
+:root:is([data-theme="jetlag"], [data-theme="jetlagnight"]) .gallery-grid {
+  gap: 0.9rem;
+  padding: 0.3rem 0.2rem 0.6rem;
+}
+
+:root:is([data-theme="jetlag"], [data-theme="jetlagnight"]) .gallery-tile {
+  border: 2px solid var(--jl-ink);
+  border-radius: 4px;
+  background: var(--jl-card);
+  box-shadow: 4px 4px 0 var(--jl-shadow);
+  transform: rotate(-0.8deg);
+  transition: transform 0.15s ease;
+}
+
+:root:is([data-theme="jetlag"], [data-theme="jetlagnight"]) .gallery-tile:nth-child(3n + 2) { transform: rotate(0.7deg); }
+:root:is([data-theme="jetlag"], [data-theme="jetlagnight"]) .gallery-tile:nth-child(3n) { transform: rotate(-0.3deg); }
+
+:root:is([data-theme="jetlag"], [data-theme="jetlagnight"]) .gallery-tile:hover,
+:root:is([data-theme="jetlag"], [data-theme="jetlagnight"]) .gallery-tile:focus-visible {
+  transform: rotate(0deg) scale(1.02);
+}
+
+:root:is([data-theme="jetlag"], [data-theme="jetlagnight"]) .gallery-tile__title {
+  font-family: var(--jl-hand-font);
+  font-weight: 700;
+}
+
+/* Events: a wristband, the date in typewriter caps on a marigold patch. */
+:root:is([data-theme="jetlag"], [data-theme="jetlagnight"]) .event-block {
+  padding: 0.5rem 0.8rem 0.9rem;
+  border: 2px solid var(--jl-ink);
+  border-radius: 6px;
+  background: var(--jl-strip) left bottom / 240px 10px repeat-x, var(--jl-card);
+}
+
+:root:is([data-theme="jetlag"], [data-theme="jetlagnight"]) .event-block__date {
+  display: inline-block;
+  padding: 0.05em 0.4em;
+  font-family: var(--jl-mono-font);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #2d3142;
+  background: var(--jl-marigold);
+  border-radius: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root:is([data-theme="jetlag"], [data-theme="jetlagnight"]) .gallery-tile,
+  :root:is([data-theme="jetlag"], [data-theme="jetlagnight"]) .nav-link {
+    transition: none;
+  }
+}
+
+/* Print and forced colours: drop the patchwork and hard shadows. */
+@media print, (forced-colors: active) {
+  :root:is([data-theme="jetlag"], [data-theme="jetlagnight"]) body::after {
+    display: none;
+  }
+  :root:is([data-theme="jetlag"], [data-theme="jetlagnight"]) .site-header::after {
+    display: none;
+  }
+  :root:is([data-theme="jetlag"], [data-theme="jetlagnight"]) .card {
+    box-shadow: none;
+  }
+}

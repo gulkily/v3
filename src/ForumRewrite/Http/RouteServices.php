@@ -325,7 +325,49 @@ final class RouteServices
             enqueueOfflineSnapshotPublication: function (): void {
                 $this->enqueueOfflineSnapshotPublication();
             },
+            onPostPublished: $this->featureFlags->isEnabled(FeatureFlagRegistry::PUSH_ENABLED)
+                ? fn (string $postId): int => $this->recordPushNotices(static fn (\ForumRewrite\Push\PushNotices $notices): int => $notices->recordReply($postId))
+                : null,
         );
+    }
+
+    /**
+     * Records push notices for a new reply or DM (FORUM_PUSH_ENABLED). Best effort: a failure is
+     * logged and never reaches the poster.
+     *
+     * @param \Closure(\ForumRewrite\Push\PushNotices): int $record
+     */
+    public function recordPushNotices(\Closure $record): int
+    {
+        try {
+            $config = PrivateConfig::load($this->projectRoot);
+            $store = \ForumRewrite\Push\PushSubscriptionStore::open(\ForumRewrite\Push\PushStorageConfig::databasePath($this->projectRoot, $config));
+            $host = strtolower((string) preg_replace('/[^A-Za-z0-9.\-:\[\]]/', '', (string) ($_SERVER['HTTP_HOST'] ?? '')));
+            if ($host !== '') {
+                $store->rememberSite('https://' . $host);
+            }
+            $site = $host !== '' ? 'https://' . $host : $store->site();
+            if ($site === null) {
+                return 0;
+            }
+            $notices = new \ForumRewrite\Push\PushNotices($this->pdo(), static fn (): \ForumRewrite\Push\PushSubscriptionStore => $store, $site, \ForumRewrite\SiteProfileRegistry::backlogClaimsThread());
+
+            $recorded = $record($notices);
+            if ($recorded > 0) {
+                // The queue task is the fallback; the request itself sends once its response is out.
+                $queuePath = TaskQueueDatabaseConfig::path($this->projectRoot);
+                if (!is_dir(dirname($queuePath))) {
+                    @mkdir(dirname($queuePath), 0700, true);
+                }
+                $task = (new SqliteTaskQueueStore(new PDO('sqlite:' . $queuePath)))->enqueue(SqliteTaskQueueStore::PUSH_NOTIFY, 'push-notify');
+                \ForumRewrite\Push\PushAfterResponse::request((int) $task['id']);
+            }
+
+            return $recorded;
+        } catch (\Throwable $error) {
+            error_log('Push notice could not be recorded: ' . $error->getMessage());
+            return 0;
+        }
     }
 
     public function enqueueOfflineSnapshotPublication(): void
@@ -825,14 +867,28 @@ final class RouteServices
         echo $text;
     }
 
+    /** Bytes already in memory (e.g. a fetched image), as the given type. @param string[] $headers */
+    public function sendBinary(string $bytes, string $contentType, array $headers = []): void
+    {
+        http_response_code(200);
+        header('Content-Type: ' . $contentType);
+        header('X-Content-Type-Options: nosniff');
+        foreach ($headers as $headerValue) {
+            header($headerValue);
+        }
+        echo $bytes;
+    }
+
     public function errorPayload(\Throwable $error): array
     {
-        return ['status' => 'error', 'error' => $error->getMessage()] + ($error instanceof \ForumRewrite\Support\TextValidationException ? $error->details() : []);
+        return ['status' => 'error', 'error' => $error->getMessage()] + ($error instanceof \ForumRewrite\Support\TextValidationException ? $error->details() : [])
+            + ($error instanceof \ForumRewrite\Security\PublicOnlyKeyException ? ['reason' => 'public_only'] : []);
     }
 
     /** @param array<string, mixed> $payload
      * @param string[] $headers */
-    public function sendJson(array $payload, int $statusCode, array $headers = []): void
+    /** $pretty puts one field per line, for responses people read in a browser. */
+    public function sendJson(array $payload, int $statusCode, array $headers = [], bool $pretty = false): void
     {
         if ($statusCode >= 400 && ApiErrors::isBusy((string) ($payload['error'] ?? ''))) {
             $payload = ApiErrors::busy(); $statusCode = 503; $headers[] = 'Retry-After: 10';
@@ -842,7 +898,7 @@ final class RouteServices
         foreach ($headers as $headerValue) {
             header($headerValue);
         }
-        echo json_encode($payload, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES) . "\n";
+        echo json_encode($payload, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | ($pretty ? JSON_PRETTY_PRINT : 0)) . "\n";
     }
 
     public function sendXml(string $xml, int $statusCode): void

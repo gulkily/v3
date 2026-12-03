@@ -1,0 +1,19 @@
+ID: PF-20261130-B06
+Title: Parallel test runs pass like serial runs
+Kind: bug
+Workflow: duplicate
+Duplicate-Of: PF-20261111-B30
+Created: 2026-11-30
+
+Request:
+File as a backlog item: running tests with --jobs=4 fails 20-36 tests on main too, while the same tests pass when run one at a time; ./v3 fulltest runs in parallel, so it may be affected.
+
+Sources:
+- Session: Claude session with the maintainer, 2026-11-30, follow-ups from plain_default_site (PR #494)
+
+Done when:
+A parallel run of the same tests (for example the 69 profile and branding test files) passes whenever the serial run passes, and ./v3 fulltest is not affected.
+
+Notes:
+2026-11-30: seen on dda786e and aa95b4cf in Claude's cloud workspace, with ./v3 test --smoke --jobs=4 over 69 files. Failures were "Read model unavailable (schema_identity_mismatch / metadata_unreadable)" plus signing errors; each failing test passed serially. Parallel workers may share read-model or queue state. Not yet checked on the maintainer's machine. Details: docs/plans/plain_default_site/plain_default_site_step4_implementation_summary.md (Stage 2 notes).
+2026-12-02: duplicate of PF-20261111-B30 (same outcome: tests that pass alone fail in parallel runs). The 2026-12-01 triage left both open only because PR #503 also wrote a PF-20261130-B06 file; #503 merged with that item renamed to PF-20261130-B07, so nothing blocks the merge now. Its Done when moves to B30. Triage: docs/feedback/triage/2026-12-02_proposals.txt.

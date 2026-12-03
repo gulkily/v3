@@ -194,7 +194,8 @@ final class ContentImportRunner
                 $this->at('published');
                 $run['phase'] = 'complete';
                 $run['report']['commit'] = $run['commit'];
-                $this->save($directory . '/report.json', $run['report']);
+                // First in the file, so LastImportSummary's head read sees it: orders runs that finish in the same second.
+                $this->save($directory . '/report.json', ['completed_at' => sprintf('%.6f', microtime(true))] + $run['report']);
                 if (!unlink($pending)) {
                     throw new RuntimeException('Published successfully, but recovery journal could not be cleared.');
                 }

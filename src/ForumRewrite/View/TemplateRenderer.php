@@ -6,6 +6,7 @@ namespace ForumRewrite\View;
 
 use ForumRewrite\BrowserRuntimeProfile;
 use ForumRewrite\Host\AssetFingerprint;
+use ForumRewrite\Host\BrowserRuntimeAssetRenderer;
 use ForumRewrite\PresentationSlotRegistry;
 use ForumRewrite\Qdb\QdbPresentation;
 use ForumRewrite\SiteConfig;
@@ -26,9 +27,14 @@ final class TemplateRenderer
     /** @var array<string, list<string>> */
     private const PAGE_STYLESHEET_PATHS = [
         'about.php' => ['/assets/about.css'],
+        'backlog.php' => ['/assets/backlog.css'],
+        'backlog_start.php' => ['/assets/agent.css', '/assets/backlog.css'],
+        'backlog_item.php' => ['/assets/backlog.css'],
         'guestbook.php' => ['/assets/compose.css', '/assets/guestbook.css'],
+        'support.php' => ['/assets/compose.css', '/assets/support.css'],
         'themes.php' => ['/assets/themes.css'],
         'agent.php' => ['/assets/agent.css'],
+        'agent_start.php' => ['/assets/agent.css'],
         'activity.php' => ['/assets/activity.css', '/assets/access-history.css'],
         'account_key.php' => ['/assets/identity.css', '/assets/account.css'],
         'bookmarklets.php' => ['/assets/tools.css'],
@@ -39,11 +45,15 @@ final class TemplateRenderer
         'username.php' => ['/assets/identity.css', '/assets/account.css', '/assets/thread-list.css'],
         'users.php' => ['/assets/account.css'],
         'preferences.php' => ['/assets/account.css', '/assets/preferences.css'],
-        'private_message_list.php' => ['/assets/private_message_list.css'],
+        'private_message_list.php' => ['/assets/private_message_list.css', '/assets/private_access.css'],
+        'private_access_confirm.php' => ['/assets/private_access.css'],
+        'inbox.php' => ['/assets/private_access.css'],
         'private_message_access.php' => ['/assets/private_message_list.css'],
         'private_message_conversation.php' => ['/assets/private_message_conversation.css'],
         'board.php' => ['/assets/thread-list.css', '/assets/compose.css'],
         'board_list.php' => ['/assets/thread-list.css', '/assets/compose.css'],
+        'music.php' => ['/assets/thread-list.css', '/assets/compose.css'],
+        'music_slides.php' => ['/assets/music-slides.css'],
         'compose_reply.php' => ['/assets/compose.css'],
         'compose_thread.php' => ['/assets/compose.css'],
         'qdb_add.php' => ['/assets/compose.css'],
@@ -53,9 +63,11 @@ final class TemplateRenderer
         'operations.php' => ['/assets/tool-details.css'],
         'deploy.php' => ['/assets/tool-details.css'],
         'tools_import.php' => ['/assets/tool-details.css'],
+        'local_development.php' => ['/assets/tool-details.css'],
         'feature_flag_change.php' => ['/assets/tool-details.css'],
         'llm_exchanges.php' => ['/assets/tool-details.css'],
         'offline_health.php' => ['/assets/tool-details.css'],
+        'sign_in_readout.php' => ['/assets/tool-details.css'],
         'offline_reader.php' => ['/assets/sqlite.css', '/assets/thread-list.css', '/assets/tags.css', '/assets/content-interactions.css', '/assets/compose.css'],
         'platform_docs_document.php' => ['/assets/platform_docs.css'],
         'platform_docs_index.php' => ['/assets/platform_docs.css'],
@@ -66,15 +78,15 @@ final class TemplateRenderer
         'thread.php' => ['/assets/identity.css', '/assets/content-interactions.css', '/assets/compose.css'],
         'tools.php' => ['/assets/tools.css'],
         'usage_log.php' => ['/assets/tools.css'],
+        'history.php' => ['/assets/tools.css'],
         'usage_reports.php' => ['/assets/tools.css'],
         'tag_unlocks.php' => ['/assets/tools.css'],
         'fastmod.php' => ['/assets/tools.css'],
         'visitor_statistics.php' => ['/assets/visitor_statistics.css'],
         'sqlite_viewer.php' => ['/assets/sqlite.css'],
-        'user_access.php' => ['/assets/tools.css', '/assets/access-history.css'],
         'user_access_account.php' => ['/assets/tools.css', '/assets/identity.css'],
         'user_access_profile.php' => ['/assets/tools.css', '/assets/identity.css'],
-        'users_pending.php' => ['/assets/pending-approvals.css'],
+        'users_pending.php' => ['/assets/pending-approvals.css', '/assets/access-history.css', '/assets/private_access.css'],
     ];
     private const CRITICAL_CSS_END_MARKER = '/* critical-css-end */';
     // Indentation is only for readable generated markup.  Splitting a large
@@ -93,6 +105,11 @@ final class TemplateRenderer
         private readonly string $versionStorageKey = 'forum_pending_app_version',
         /** Returns the current request path, for page themes. */
         private readonly ?\Closure $requestPath = null,
+        private readonly ?string $pageVersion = null,
+        /** Returns the active operators' key fingerprints, for the header status. */
+        private readonly ?\Closure $operatorFingerprints = null,
+        /** Returns the support campaign's thread ID (an operator's #support-wall tag, else the profile). */
+        private readonly ?\Closure $supportThreadId = null,
     ) {
     }
 
@@ -218,6 +235,8 @@ final class TemplateRenderer
         $scriptPaths = array_values(array_unique($scriptPaths));
         if ($this->featureFlags->isEnabled(FeatureFlagRegistry::IMAGE_CONTENT_ENABLED)) {
             array_unshift($scriptPaths, '/assets/image_prepare.js', '/assets/image_upload.js');
+            // Every page that can show an image retries a failed one once.
+            $scriptPaths[] = '/assets/image_retry.js';
         }
         $assetScriptPaths = [];
         foreach ($scriptPaths as $scriptPath) {
@@ -275,6 +294,7 @@ final class TemplateRenderer
             'openBesideCssPath' => $this->assetPath('/assets/open-beside.css'),
             'siteName' => SiteConfig::displayName(),
             'appVersion' => $this->appVersion,
+            'pageVersion' => $this->pageVersion ?? $this->appVersion,
             'versionEndpoint' => $this->versionEndpoint,
             'versionStorageKey' => $this->versionStorageKey,
             'appVersionNotificationEnabled' => $this->featureFlags->isEnabled(FeatureFlagRegistry::APP_VERSION_NOTIFICATION),
@@ -283,6 +303,11 @@ final class TemplateRenderer
             'faviconPath' => $this->versionEndpoint === '/api/docs-version'
                 ? '/docs/_assets/' . basename(FaviconRegistry::resolve($profile)) : FaviconRegistry::resolve($profile),
             'touchIconPath' => $this->versionEndpoint === '/api/docs-version' ? null : FaviconRegistry::touchIcon($profile),
+            'launchImages' => $this->versionEndpoint === '/api/docs-version' ? [] : FaviconRegistry::launchImages($profile),
+            // Named in the page itself for browsers that skip the manifest when adding to the home screen.
+            'appName' => BrowserRuntimeProfile::fromProfile($profile)['manifestName'],
+            // The hash makes a browser that cached an older manifest fetch the current one.
+            'manifestPath' => '/manifest.webmanifest?v=' . substr(hash('sha256', BrowserRuntimeAssetRenderer::manifest($profile)), 0, 12),
             'browserRuntimeAssetPaths' => [
                 'openpgpV6' => $this->assetPath('/assets/openpgp.min.js'),
                 'openpgpV5' => $this->assetPath('/assets/openpgp.v5.11.3.min.js'),
@@ -348,11 +373,23 @@ final class TemplateRenderer
             'tabBarScrollScriptPath' => $this->assetPath('/assets/tab_bar_scroll.js'),
             'navSlotsScriptPath' => $this->assetPath('/assets/nav_slots.js'),
             'usageLogScriptPath' => $this->assetPath('/assets/usage_log.js'),
+            // Visit history (visit_history.js): loaded before page scripts, so it sees their address changes.
+            'visitHistoryScriptPath' => $this->featureFlags->isEnabled(FeatureFlagRegistry::VISIT_HISTORY_ENABLED) ? $this->assetPath('/assets/visit_history.js') : null,
             'fastNavigationScriptPath' => $this->featureFlags->isEnabled(FeatureFlagRegistry::FAST_NAVIGATION_ENABLED) ? $this->assetPath('/assets/fast_navigation.js') : null,
-            'navCachedCopyScriptPath' => $this->featureFlags->isEnabled(FeatureFlagRegistry::NAV_CACHED_COPY_ENABLED) ? $this->assetPath('/assets/nav_cached_copy.js') : null,
+            'owaResumeEnabled' => $this->featureFlags->isEnabled(FeatureFlagRegistry::OWA_RESUME_ENABLED),
+            'navCachedCopyEnabled' => $navCachedCopy = $this->featureFlags->isEnabled(FeatureFlagRegistry::NAV_CACHED_COPY_ENABLED),
+            // Installed app opens instantly (owa_instant_launch) reuses the navbar copy script.
+            // Private sites too: sign-out deletes the kept copies (pwa_registration.js).
+            'owaInstantLaunchEnabled' => $owaInstantLaunch = $this->featureFlags->isEnabled(FeatureFlagRegistry::OWA_INSTANT_LAUNCH_ENABLED),
+            'navCachedCopyScriptPath' => ($navCachedCopy || $owaInstantLaunch) ? $this->assetPath('/assets/nav_cached_copy.js') : null,
             'deployPromptEnabled' => $deployPrompt = $this->featureFlags->isEnabled(FeatureFlagRegistry::DEPLOY_HEADER_PROMPT_ENABLED),
             'deployPromptScriptPath' => $deployPrompt ? $this->assetPath('/assets/deploy_prompt.js') : null,
             'deployCelebrateScriptPath' => $deployPrompt ? $this->assetPath('/assets/deploy_celebrate.js') : null,
+            // Operator cockpit: the header status, refreshed from /tools/status.txt (operator_status.js).
+            'operatorStatusEnabled' => $operatorStatus = $this->featureFlags->isEnabled(FeatureFlagRegistry::OPERATOR_COCKPIT_ENABLED),
+            'operatorStatusScriptPath' => $operatorStatus ? $this->assetPath('/assets/operator_status.js') : null,
+            // Shown only to a browser holding one of these keys (public, like User Access's list).
+            'operatorStatusFingerprints' => $operatorStatus && $this->operatorFingerprints !== null ? ($this->operatorFingerprints)() : [],
             // Key bootstrap loads the signing scripts only on the rare page load that needs them.
             'keyBootstrapScriptPath' => ($keyBootstrap = $this->featureFlags->isEnabled(FeatureFlagRegistry::SESSION_KEY_BOOTSTRAP_ENABLED))
                 ? $this->assetPath('/assets/key_bootstrap.js') : null,
@@ -446,7 +483,7 @@ final class TemplateRenderer
      * More panel). Other slots return items without placements.
      *
      * @param array<string, mixed>|null $viewerProfile
-     * @return list<array{href:string,label:string,section:string,invite_action?:bool,member_only?:bool,placement?:string,phone?:string}>
+     * @return list<array{href:string,label:string,section:string,invite_action?:bool,member_only?:bool,key_only?:bool,placement?:string,phone?:string}>
      */
     public function navigationItems(?array $viewerProfile): array
     {
@@ -457,7 +494,7 @@ final class TemplateRenderer
 
         // Desktop bar order. The account menu keeps only the viewer's own items:
         // Profile, Account and Invite. Everything else is a main destination.
-        $barOrder = ['board', 'lobby', 'recent', 'calendar', 'gallery', 'agent', 'profiles', 'messages', 'search', 'about', 'tools'];
+        $barOrder = ['board', 'lobby', 'recent', 'calendar', 'gallery', 'music', 'agent', 'profiles', 'messages', 'search', 'about', 'tools'];
         $menuSections = ['account', 'invite'];
         // Inbox sits just before Messages on the bar. Messages stays on the bar: its
         // link is where the unread count and history sync start.
@@ -525,7 +562,7 @@ final class TemplateRenderer
 
     /**
      * @param array<string, mixed>|null $viewerProfile
-     * @return list<array{href:string,label:string,section:string,invite_action?:bool,member_only?:bool}>
+     * @return list<array{href:string,label:string,section:string,invite_action?:bool,member_only?:bool,key_only?:bool}>
      */
     private function navItems(?array $viewerProfile): array
     {
@@ -556,7 +593,7 @@ final class TemplateRenderer
         $items = $isQdbNavigation
             ? QdbPresentation::navigation()
             : [
-                ['href' => '/', 'label' => 'Board', 'section' => 'board'],
+                ['href' => '/threads/', 'label' => 'Board', 'section' => 'board'],
                 ['href' => '/recent/', 'label' => 'Recent', 'section' => 'recent'],
                 ['href' => '/about/', 'label' => 'About', 'section' => 'about'],
                 ['href' => '/users/', 'label' => 'Users', 'section' => 'profiles'],
@@ -584,15 +621,26 @@ final class TemplateRenderer
             array_splice($items, $after === false ? 1 : $after + 1, 0, [['href' => '/gallery/', 'label' => 'Gallery', 'section' => 'gallery']]);
         }
 
-        // Prompts (/agent/) follows the content destinations while the agent page is on.
-        if (!$isQdbNavigation && $this->agentPageEnabled()) {
+        // Music follows Gallery (or Calendar, or Recent) on sites with the Music page.
+        if (!$isQdbNavigation && SiteProfileRegistry::musicSection()) {
             $sections = array_column($items, 'section');
             $after = false;
             foreach (['gallery', 'calendar', 'recent'] as $section) {
                 $after = array_search($section, $sections, true);
                 if ($after !== false) break;
             }
-            array_splice($items, $after === false ? 1 : $after + 1, 0, [['href' => '/agent/', 'label' => 'Prompts', 'section' => 'agent']]);
+            array_splice($items, $after === false ? 1 : $after + 1, 0, [['href' => '/music/', 'label' => 'Music', 'section' => 'music']]);
+        }
+
+        // Agents (/agent/start/) follows the content destinations while the agent page is on.
+        if (!$isQdbNavigation && $this->agentPageEnabled()) {
+            $sections = array_column($items, 'section');
+            $after = false;
+            foreach (['music', 'gallery', 'calendar', 'recent'] as $section) {
+                $after = array_search($section, $sections, true);
+                if ($after !== false) break;
+            }
+            array_splice($items, $after === false ? 1 : $after + 1, 0, [['href' => '/agent/start/', 'label' => 'Agents', 'section' => 'agent']]);
         }
 
         // Tools stays reachable by direct URL even when hidden from the nav,
@@ -604,12 +652,13 @@ final class TemplateRenderer
             ));
         }
 
-        // Inbox, Messages and Invite are rendered for every viewer and shown before
-        // paint only for a browser remembered as approved (member_approval.js),
-        // so shared pages stay identical. The routes still check approval.
+        // Unread, Messages and Invite are rendered for every viewer, so shared pages stay
+        // identical, and shown before paint: Unread for a browser with a saved key, the
+        // others only for one remembered as approved (member_approval.js). The routes
+        // still check sign-in and approval.
         if (!$isQdbNavigation && $this->featureFlags->isEnabled(FeatureFlagRegistry::INBOX_ENABLED)) {
             // Shown as Unread; the section key stays 'inbox' so pinned phone tabs keep working.
-            $items[] = ['href' => '/unread', 'label' => 'Unread', 'section' => 'inbox', 'member_only' => true];
+            $items[] = ['href' => '/unread', 'label' => 'Unread', 'section' => 'inbox', 'key_only' => true];
         }
         if ($this->featureFlags->isEnabled(FeatureFlagRegistry::PRIVATE_MESSAGES_ENABLED)) {
             $items[] = ['href' => '/messages', 'label' => 'Messages', 'section' => 'messages', 'member_only' => true];
@@ -662,6 +711,10 @@ final class TemplateRenderer
         array $additionalCssPaths = [],
     ): string {
         $content = $this->renderFile('pages/' . $pageTemplate, $pageData);
+        // Visit history first, so it sees the Forte readers' address changes.
+        if ($this->featureFlags->isEnabled(FeatureFlagRegistry::VISIT_HISTORY_ENABLED)) {
+            array_unshift($scriptPaths, '/assets/visit_history.js');
+        }
         if ($this->featureFlags->isEnabled(FeatureFlagRegistry::MEDIA_EMBEDS_INLINE_PLAYER_ENABLED)) {
             $scriptPaths = array_merge($scriptPaths, [
                 '/assets/media_embed_inline_player.js',
@@ -669,6 +722,8 @@ final class TemplateRenderer
         }
         if ($this->featureFlags->isEnabled(FeatureFlagRegistry::IMAGE_CONTENT_ENABLED)) {
             array_unshift($scriptPaths, '/assets/image_prepare.js', '/assets/image_upload.js');
+            // Every page that can show an image retries a failed one once.
+            $scriptPaths[] = '/assets/image_retry.js';
         }
         $assetScriptPaths = [];
         foreach (array_values(array_unique($scriptPaths)) as $scriptPath) {
@@ -697,6 +752,7 @@ final class TemplateRenderer
             'siteCssPath' => $this->assetPath('/assets/site.css'),
             'faviconPath' => FaviconRegistry::resolve($profile),
             'touchIconPath' => FaviconRegistry::touchIcon($profile),
+            'appName' => BrowserRuntimeProfile::fromProfile($profile)['manifestName'],
             'additionalCssPaths' => $assetAdditionalCssPaths,
             'themeStorageKey' => BrowserRuntimeProfile::fromProfile($profile)['themeStorageKey'],
             'defaultTheme' => $this->defaultThemeName($profile, array_column($themes, 'name')),
@@ -761,17 +817,21 @@ final class TemplateRenderer
             'siteDescription' => \ForumRewrite\ProfilePresentationContent::siteDescription(SiteProfileRegistry::active()),
             'agentPageEnabled' => $this->agentPageEnabled(),
             // The guestbook thread while /guestbook/ is on; the thread and About pages link to the book.
+            // The support campaign while pledges are on; its thread page links to /support/.
+            'siteSupportThreadId' => $this->featureFlags->isEnabled(FeatureFlagRegistry::PLEDGES_ENABLED) ? ($this->supportThreadId !== null ? ($this->supportThreadId)() : SiteProfileRegistry::supportThread()) : null,
             'siteGuestbookThreadId' => $this->featureFlags->isEnabled(FeatureFlagRegistry::GUESTBOOK_ENABLED) ? SiteProfileRegistry::guestbookThread() : null,
             'agentPromptOrigin' => self::requestOrigin(),
             'tagLinksEnabled' => $this->featureFlags->isEnabled(FeatureFlagRegistry::TAG_LINKS_ENABLED),
             'tagUnlocksEnabled' => $this->featureFlags->isEnabled(FeatureFlagRegistry::TAG_UNLOCKS_ENABLED),
             'mediaEmbedsEnabled' => $this->featureFlags->isEnabled(FeatureFlagRegistry::MEDIA_EMBEDS_ENABLED),
+            'mediaEmbedFirstLineTitles' => $this->featureFlags->isEnabled(FeatureFlagRegistry::MEDIA_EMBEDS_FIRST_LINE_TITLES_ENABLED),
             // The composer's theme choice lists only themes this site offers now.
             'themeFlags' => $this->featureFlags,
         ], $data);
         // Drop tools whose pages are off: Agent Prompts opens /agent/, the
-        // usage tools exist only while the "Usage reports" flag is on, and
-        // Import only while the "Import page" flag is on.
+        // usage tools exist only while the "Usage reports" flag is on,
+        // Import only while the "Import page" flag is on, and History only
+        // while the "Visit history" flag is on.
         $hiddenTools = [];
         if (!$data['agentPageEnabled']) {
             $hiddenTools[] = 'agent-prompts';
@@ -781,6 +841,12 @@ final class TemplateRenderer
         }
         if (!$this->featureFlags->isEnabled(FeatureFlagRegistry::INSTANCE_IMPORT_PAGE_ENABLED)) {
             $hiddenTools[] = 'import';
+        }
+        if (!$this->featureFlags->isEnabled(FeatureFlagRegistry::BACKLOG_ENABLED)) {
+            $hiddenTools[] = 'backlog';
+        }
+        if (!$this->featureFlags->isEnabled(FeatureFlagRegistry::VISIT_HISTORY_ENABLED)) {
+            $hiddenTools[] = 'history';
         }
         if ($hiddenTools !== []) {
             foreach (['toolPages', 'toolNavOptions'] as $toolListKey) {
@@ -821,6 +887,7 @@ final class TemplateRenderer
         $shortenProfileSlug = static fn (string $slug): string => strlen($slug) > 17 ? substr($slug, 0, 17) . '...' : $slug;
         $author = fn (array $record): string => $this->renderAuthorHtml($record, $e);
         $forteAuthor = fn (array $record): string => $this->renderAuthorHtml($record, $e, true);
+        $authorWithoutChip = fn (array $record): string => $this->renderAuthorHtml($record, $e, false, false);
         $contentMeta = fn (array $record, string $timeField = 'created_at', string $timeLabel = 'Posted'): string => $this->renderContentMeta($record, $timeField, $timeLabel, $e);
         $rowMeta = fn (array $record, string $timeField = 'created_at', bool $withAuthor = true): string => $this->renderRowMeta($record, $timeField, $e, $withAuthor);
         $forteContentMeta = fn (array $record, string $timeField = 'created_at', string $timeLabel = 'Posted'): string => $this->renderContentMeta($record, $timeField, $timeLabel, $e, true);
@@ -894,7 +961,7 @@ final class TemplateRenderer
     /**
      * @param callable(mixed): string $escape
      */
-    private function renderAuthorHtml(array $record, callable $escape, bool $forteTarget = false): string
+    private function renderAuthorHtml(array $record, callable $escape, bool $forteTarget = false, bool $withPendingChip = true): string
     {
         $authorLabel = trim((string) ($record['author_label'] ?? ''));
         if ($authorLabel === '') {
@@ -929,7 +996,38 @@ final class TemplateRenderer
             return '<a href="' . $userBase . $escape($authorUsernameToken) . '"' . $summaryAttrs . '>' . $escape($authorLabel) . '</a>';
         }
 
-        return '<a href="' . $profilesBase . $escape($authorProfileSlug) . '"' . $summaryAttrs . '>' . $escape($authorLabel) . '</a> <span class="meta">(unapproved)</span>';
+        $link = '<a href="' . $profilesBase . $escape($authorProfileSlug) . '"' . $summaryAttrs . '>' . $escape($authorLabel) . '</a>';
+
+        return $withPendingChip ? $link . ' ' . $this->renderPendingChipHtml($record, $escape) : $link;
+    }
+
+    /** Whether a record's author is a signed key that is not yet approved (shows the Pending chip). */
+    private function authorIsPending(array $record): bool
+    {
+        return ((int) ($record['attribution_counted'] ?? 1)) !== 0
+            && (string) ($record['ported_from'] ?? '') === ''
+            && trim((string) ($record['author_profile_slug'] ?? '')) !== ''
+            && !(((int) ($record['author_is_approved'] ?? 0)) === 1 && trim((string) ($record['author_username_token'] ?? '')) !== '');
+    }
+
+    /**
+     * The "Pending" chip for an unapproved author. With PENDING_CHIP_APPROVAL_ENABLED it
+     * opens an in-page summary with Approve (pending_user_summary.js); without script it
+     * is a plain link to the profile, which has Approve too.
+     *
+     * @param callable(mixed): string $escape
+     */
+    private function renderPendingChipHtml(array $record, callable $escape): string
+    {
+        $chip = '<span class="chip chip--pending">Pending</span>';
+        if (!$this->featureFlags->isEnabled(FeatureFlagRegistry::PENDING_CHIP_APPROVAL_ENABLED)) {
+            return $chip;
+        }
+
+        $profileSlug = trim((string) ($record['author_profile_slug'] ?? ''));
+        $authorLabel = trim((string) ($record['author_label'] ?? ''));
+
+        return '<a class="pending-chip" href="/profiles/' . $escape($profileSlug) . '" data-pending-profile="' . $escape($profileSlug) . '" data-pending-username="' . $escape($authorLabel) . '">' . $chip . '</a>';
     }
 
     /** A ported post's byline shows when it was written on its source site, not when it was ported. */
@@ -964,28 +1062,18 @@ final class TemplateRenderer
     /** Without the author, for a byline whose row already names them (a pledge row). */
     private function renderRowMeta(array $record, string $timeField, callable $escape, bool $withAuthor = true): string
     {
-        $authorHtml = $this->renderAuthorHtml($record, $escape);
-        $authorHtml = str_replace(' <span class="meta">(unapproved)</span>', '', $authorHtml, $unapproved);
+        $authorHtml = $this->renderAuthorHtml($record, $escape, false, false);
         $parts = $withAuthor ? [$authorHtml] : [];
         $dateHtml = $this->renderShortDateHtml((string) ($this->portedTime($record) ?? $record[$timeField] ?? ''), $escape);
         if ($dateHtml !== '') {
             $parts[] = $dateHtml;
         }
 
-        if ($unapproved === 0) {
+        if (!$this->authorIsPending($record)) {
             return implode(' · ', $parts);
         }
-        if (!$this->featureFlags->isEnabled(FeatureFlagRegistry::PENDING_CHIP_APPROVAL_ENABLED)) {
-            return implode(' · ', $parts) . ' <span class="chip chip--pending">Pending</span>';
-        }
 
-        // The chip opens an in-page summary with Approve (pending_user_summary.js);
-        // without script it is a plain link to the profile, which has Approve too.
-        $profileSlug = trim((string) ($record['author_profile_slug'] ?? ''));
-        $authorLabel = trim((string) ($record['author_label'] ?? ''));
-
-        return implode(' · ', $parts)
-            . ' <a class="pending-chip" href="/profiles/' . $escape($profileSlug) . '" data-pending-profile="' . $escape($profileSlug) . '" data-pending-username="' . $escape($authorLabel) . '"><span class="chip chip--pending">Pending</span></a>';
+        return implode(' · ', $parts) . ' ' . $this->renderPendingChipHtml($record, $escape);
     }
 
     /**

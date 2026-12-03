@@ -40,12 +40,12 @@ and the bootstrap flow.
 ## Synchronize Railspike workflow documentation
 
 ```bash
-./v3 railspike sync [--repository-root=/path/repository] [--remote-url=https://github.com/rlspk/railspike.git] [--ref=v0.6.1-beta.1]
+./v3 railspike sync [--repository-root=/path/repository] [--remote-url=https://github.com/rlspk/railspike.git] [--ref=v0.7.0-beta.2]
 ./v3 fdp sync ... # deprecated alias; updates Railspike, never FDP
 ```
 
 Updates the vendored `docs/railspike/` subtree to an explicit release tag
-(`--ref`, default the pinned `v0.6.1-beta.1`), creating Git update commits. Branch
+(`--ref`, default the pinned `v0.7.0-beta.2`), creating Git update commits. Branch
 names such as `main` are refused, so a plain sync never moves the installed
 version. The tag must descend from the commit in `docs/railspike/RAILSPIKE_SOURCE.md`,
 which the command updates and commits after a successful merge. The target defaults to this checkout; `--repository-root`
@@ -86,18 +86,27 @@ repair. The marker file is not created by installation or tracked in Git.
 ## Start the local dev server
 
 ```
-./v3 start [--listen-all|host:port] [--verbose|--quiet] [--no-worker] [--log-file=/path/dev.log]
+./v3 start [--listen-all|port|host:port] [--verbose|--quiet] [--no-worker] [--log-file=/path/dev.log]
 ```
 
-Starts the PHP built-in dev server on `127.0.0.1:8000` by default.
+Starts the PHP built-in dev server on `127.0.0.1:8000` by default. If occupied,
+tries successive ports through 8009 and prints the actual URL after binding.
+`--listen-all` uses the same range on `0.0.0.0`. Explicit ports, including
+`8000`, `:8000` and `127.0.0.1:8000`, never fall back. Exhaustion or another
+startup error exits nonzero; choose another port with `./v3 start 8010`.
 It also runs the internal task worker (`scripts/task_queue.php run --limit=1`) every
 5 seconds while the server runs, as cron does on a server, so queued imports,
 rebuilds and offline snapshots run locally. `--no-worker` turns that off. A worker
 still busy when the server stops finishes its task on its own.
 Loopback browsers get a local exploration homepage with a prefilled public-content
 Import form. `/local/` returns to that page; `/threads/?view=all` opens all local
-threads. Import uses the existing `import-instance` command and its recovery
-journal. Failures retain the source; Resume finishes interrupted publication.
+threads. Import queues the existing `import-instance` command for the task worker
+and shows its steps, elapsed time and time left; other pages stay usable while it
+runs. With `--no-worker` the page starts a worker for the import itself.
+After an import the card reports the source, the age and the result of the last
+import, including one run with `./v3 import-instance`, and offers Check for new
+content, which imports again from the same source.
+Failures retain the source; Resume finishes interrupted publication.
 These controls require a loopback peer and Host without proxy headers. Remote
 clients and deployed servers keep their existing homepage. Imports merge content;
 they do not copy private messages, settings or approval authority.
@@ -113,10 +122,29 @@ once with the original address, logging options and caller identity; failures
 return 1 without starting a listener. Redirected startup never prompts or installs.
 Options are validated before recovery. Stop the launcher with Ctrl+C or SIGTERM.
 
-- `--listen-all` — bind `0.0.0.0:8000` instead of `127.0.0.1:8000`
+- `--listen-all` — bind all interfaces, trying ports 8000–8009
 - `host:port` — bind an explicit address or bare port number instead of the default
 - `--verbose` / `--quiet` — show all requests / server errors only
 - `--log-file=...` — append plain request logs to the chosen file
+
+## Start local Contacts
+
+```bash
+./v3 contacts [--data-dir=/private/path] [--port=PORT]
+```
+
+Starts a private address book on `127.0.0.1`. Open the full URL printed by the
+launcher in a browser on the same computer. Stop it with Ctrl+C or SIGTERM.
+
+- `--data-dir` selects a dedicated owner-only directory outside the checkout
+  and forum data. The default is `$XDG_DATA_HOME/v3/contacts` or
+  `$HOME/.local/share/v3/contacts`.
+- `--port` requests a loopback port. If it cannot bind there, the launcher
+  tries an available port. The printed URL uses the bound port.
+
+Import a LinkedIn ZIP with PHP's ZIP extension or choose `Connections.csv`
+directly. See [Local Contacts](../runbooks/local_contacts.md) for import,
+recovery, backup, and restore.
 
 ## Check local-server prerequisites
 
@@ -380,10 +408,10 @@ the recorded target applies to this host, not arbitrary OS scheduling delays.
 ## Update the application checkout
 
 ```
-./v3 deploy [--check|--status] [--timeout=SECONDS]
+./v3 deploy [--check|--status|--history|--rollback=COMMIT] [--timeout=SECONDS]
 ```
 
-Fetches `origin/main` and fast-forwards this application checkout, the same routine as **Tools → Deploy**. `--check` only fetches and reports how far behind the checkout is; `--status` reports local state and the latest attempt without contacting GitHub. The default timeout is 120 seconds.
+Fetches `origin/main` and fast-forwards this application checkout, the same routine as **Tools → Deploy**. `--check` only fetches and reports how far behind the checkout is; `--status` reports local state and the latest attempt without contacting GitHub. `--history` lists the versions this checkout has run, newest first. `--rollback=COMMIT` returns to one of them (7 or more hex digits): it prints the commits it undoes and any format warnings, never contacts GitHub, and leaves the checkout on `main` so the next deploy moves forward again; see [deploy history and rollback](../runbooks/production_deploy.md#deploy-history-and-rollback). The default timeout is 120 seconds.
 
 Local edits to tracked files are kept (stashed, then reapplied after the fast-forward). It refuses with the checkout unchanged when the update conflicts with a local edit, on a branch other than `main`, diverged history or a deploy already running, and prints `Outcome`, `Reason`, `Old-Commit`, `New-Commit` and `Message`. Exit status: 0 deployed, up to date or checked; 1 refused or failed; 2 usage error. Pull only; see [Deploy from the Site](../runbooks/production_deploy.md#deploy-from-the-site).
 
@@ -623,6 +651,39 @@ work from historical backfill, and shows batch progress and reservation state.
 Use `--verbose` for recent individual work rows. See
 [Fastmod](fast_post_scoring.md) for pricing configuration, retention, and the
 controlled operator workflow.
+
+## Publish local public keys
+
+```sh
+./v3 publish-keys zenmemes.com
+./v3 publish-keys zenmemes.com --dry-run
+```
+
+Publishes eligible missing public identities. `--dry-run` checks without
+registering. Optionally repeat `--key=FULL_FINGERPRINT` to limit either operation;
+without it, all local identities are checked. No review file or confirmation is
+required. Existing identities are skipped; retired keys and name conflicts are
+refused. An eligible key can publish even when another key is refused.
+
+The source defaults to `FORUM_REPOSITORY_ROOT`, then this checkout's
+`state/local_repository`. Check the printed `Repository` path. From a separate
+worktree, add `--repository-root=/path/to/local_repository` to use your usual
+local records. Destinations accept known names such as `zenmemes`, hostnames
+(HTTPS) and explicit HTTP(S) URLs. Use `http://` for an HTTP instance.
+`--timeout=SECONDS` bounds each request (1–120, default 10).
+
+`State: published` means read-back confirmed registration. Each missing key is
+attempted once per command; resolve a partial/unknown result and rerun the same
+command. Accepted keys are skipped. Source changes stop further writes; rerun
+to check the new source. Exit status 1 means a refused/unknown result or command
+failure; 0 means all results succeeded. Dry-run `State: missing` means eligible
+for registration, not already published.
+
+The old `--plan` and `--publish` options fail before requests; use `--dry-run`
+to preview. Registration sends only public keys and creates the API's normal
+bootstrap anchor. It grants no membership or message access. Private keys,
+approvals and message history stay local. See
+[public-key publication](../concepts/public_key_publication.md).
 
 ## Import content from a remote instance
 
@@ -981,6 +1042,21 @@ Runs the local (non-live) agent-reply test suite: `AgentReplyGenerationTest`,
 
 - no parameters
 
+## List the backlog and start an agent on it
+
+```bash
+./v3 feedback list [--sort=salient|entered|touched|effort|impact] [--order=newest|oldest] [--show=can-start|waiting|open|<workflow>] [--kind=all|bug|feature|other]
+./v3 feedback start <ID>... [--mode=auto|one-shot|staged]
+./v3 feedback claim --site=<address> <ID>... [--note=<text>] [--anyway]
+./v3 feedback release --site=<address> <ID>... [--post=<claim post ID>]
+```
+
+`list` prints the open [feedback items](../concepts/feedback_items.md) as `Key: value` blocks, in the same order as the Backlog page and `/backlog.txt` for the same words. The defaults are `salient`, `newest`, `can-start` (ready and untriaged) and `all`. An unknown word falls back to its default, is named on standard error, and the command exits 2.
+
+`start` prints the short prompt that starts an agent on the named items as one cycle. The mode defaults to `auto`, which leaves one-shot or staged to the agent. The prompt asks for work in a clone and an open pull request, not patch files; for several items it also asks the agent to say so first when they do not belong in one pull request. Unknown and closed IDs are named on standard error and left out; with no open item left it exits 1. The agent's side is [backlog to pull request](../agents/backlog_to_pr.md).
+
+`claim --site=<address> <ID>...` reads `<address>/backlog/claims.txt` for the named items and prints it. If a counted, unstale claim holds any of them, it names the holder, posts nothing and exits 1; `--anyway` claims regardless. Otherwise it posts one signed reply in the site's claims thread whose first line is `claim: <ID>, <ID>`, followed by `--note=<text>` when given. `release --site=<address> <ID>...` replies to the holder's claim post on each item with `release: <ID>`; `--post=<claim post ID>` names another claim, such as your own when someone else holds the item. Both post with `public/quill.py`; set `V3_QUILL` to use another client, such as `V3_QUILL="php public/quill.php"`. A site whose profile names no claims thread answers that it keeps no claims, and the commands exit 1. A release by anyone but the claim's author or an operator has no effect.
+
 ## Seed an approved identity (shorthand)
 
 ```
@@ -989,7 +1065,7 @@ Runs the local (non-live) agent-reply test suite: `AgentReplyGenerationTest`,
 
 Shorthand alias for `./v3 approval seed` (see below for parameter details).
 
-An operator can also make an approved key an operator from the browser: Tools → User Access → the key's page → **Make root**. It signs a grant and writes the same kind of seed; see the [operator grant spec](../specs/operator_grant_record_v1.md). Imported instances still start with no operators, so use `./v3 approve` for the first one.
+An operator can also make an approved key an operator from the browser: the key's page (a member's Identities tab → Approval details) → **Make root**. It signs a grant and writes the same kind of seed; see the [operator grant spec](../specs/operator_grant_record_v1.md). Imported instances still start with no operators, so use `./v3 approve` for the first one.
 
 ## Seed an approved identity
 
@@ -1021,6 +1097,19 @@ is resolved.
 - `repository_root` — canonical records checkout to write the approval to
 - `database_path` — SQLite file to rebuild after approving
 - `artifact_root` — static HTML output directory to rebuild after approving
+
+## Private access report
+
+```
+./v3 approval private-access-report [--repository-root=/path/repository] [--database-path=/path/read-model.sqlite3] [--public-only] [--json]
+```
+
+Read-only. Lists every approved key with why it may read its account's private
+messages: `root`, `first`, `own_account`, `operator`, `confirmed` or
+`public_only` ([private access](../concepts/private_key_access.md)). Use
+`--public-only` before turning on `FORUM_PRIVATE_KEY_ACCESS_ENFORCED` to see
+which keys would lose access; confirm them from Users › Waiting or the
+account's own devices.
 
 ## Standalone scripts (not wired into `./v3`)
 

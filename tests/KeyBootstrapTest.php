@@ -260,7 +260,7 @@ final class KeyBootstrapTest
             assertSame([$lost['identity_id']], array_column($queue, 'identity_id'));
             assertSame($replacement['profile_slug'], $queue[0]['replacement_profile_slug']);
             TestViewerSession::signIn($replacement['identity_id']);
-            $index = $this->html($root, $db, $artifacts, '/tools/user-access/');
+            $index = $this->html($root, $db, $artifacts, '/users/pending/');
             assertSame(true, str_contains($index, 'Replaced keys') && str_contains($index, '<span class="chip chip--replaced">Replaced</span>')
                 && str_contains($index, '/tools/user-access/profiles/' . $lost['profile_slug']), 'queue on User Access');
             $account = $this->html($root, $db, $artifacts, '/tools/user-access/accounts/ada');
@@ -275,7 +275,7 @@ final class KeyBootstrapTest
             $writer->finalizePreparedKeyRetirement(['prepare_token' => $prepared['prepare_token'], 'canonical_record' => $prepared['canonical_record'],
                 'detached_signature' => $this->sign($replacement['home'], $prepared['canonical_record'])]);
             assertSame([], \ForumRewrite\ReadModel\ReplacedKeys::all((new ReadModelConnection($db))->open()));
-            assertSame(false, str_contains($this->html($root, $db, $artifacts, '/tools/user-access/'), 'Replaced keys'));
+            assertSame(false, str_contains($this->html($root, $db, $artifacts, '/users/pending/'), 'Replaced keys'));
             TestViewerSession::reset();
         });
     }

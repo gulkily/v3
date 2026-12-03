@@ -259,6 +259,12 @@
   border-radius: 0;
 }
 
+/* Floating windows need an opaque surface over the page content. */
+:root[data-theme="ochre"] .card.pending-user-dialog,
+:root[data-theme="ochre"] dialog.card.file-window {
+  background: var(--panel);
+}
+
 :root[data-theme="ochre"] textarea,
 :root[data-theme="ochre"] input[type="text"],
 :root[data-theme="ochre"] input[type="search"],

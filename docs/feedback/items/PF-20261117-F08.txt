@@ -4,6 +4,8 @@ Kind: feature
 Workflow: untriaged
 Created: 2026-11-17
 Evidence: unknown
+Estimate: 0.3
+Impact: 0.1
 
 Request:
 perhaps i could somehow see a link to the claude conversation, idk how though. maybe claude can encrypt it for me?
@@ -16,3 +18,4 @@ Agent replies in a thread can carry a link back to the conversation that produce
 
 Notes:
 2026-11-17: filed from the import-instance GUI thread at the maintainer's request ("file anything we have not finished or addressed yet"). Explained in session 2026-11-17; the claude.ai session link only opens for the owner's signed-in account.
+Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only; impact awaits the maintainer): effort 0.3, impact 0.1. Nice idea.

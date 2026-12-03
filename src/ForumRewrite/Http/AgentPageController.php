@@ -10,12 +10,6 @@ use ForumRewrite\SiteProfileRegistry;
 use ForumRewrite\View\TemplateRenderer;
 use PDO;
 
-/**
- * Renders /agent/, the Prompts page: the site's own prompts a visitor pastes
- * into their agent (get introduced, post as an agent, run a copy), then the
- * library of prompts members share as #prompt threads. The route checks
- * TemplateRenderer::agentPageEnabled() before this runs.
- */
 final class AgentPageController
 {
     /**
@@ -25,6 +19,24 @@ final class AgentPageController
         private readonly \Closure $renderPageTemplate,
         private readonly ?PDO $pdo = null,
     ) {
+    }
+
+    public function renderStart(bool $membersOnly = false): string
+    {
+        $profile = SiteProfileRegistry::active();
+        $origin = TemplateRenderer::requestOrigin();
+
+        return ($this->renderPageTemplate)(
+            'agent_start.php',
+            [
+                'connectPrompts' => ProfilePresentationContent::connectPrompts($profile, $origin, $membersOnly),
+                'agentPrompts' => ProfilePresentationContent::agentPrompts($profile, $origin),
+            ],
+            'Connect your agent',
+            'agent',
+            // A members-only site's member prompt makes an invite with the browser's key.
+            $membersOnly ? ['/assets/openpgp_loader.js', '/assets/browser_signing.js', '/assets/private_site_auth.js', '/assets/private_message_history_crypto.js', '/assets/invite_issuance.js', '/assets/connect_agent.js'] : [],
+        );
     }
 
     public function render(mixed $sort = null, mixed $tag = null): string
@@ -52,7 +64,6 @@ final class AgentPageController
         return ($this->renderPageTemplate)(
             'agent.php',
             [
-                'agentPrompts' => ProfilePresentationContent::agentPrompts(SiteProfileRegistry::active(), TemplateRenderer::requestOrigin()),
                 'sharedPrompts' => $shown,
                 'sharedPromptCount' => count($library['approved']),
                 'waitingPrompts' => $library['waiting'],
@@ -62,7 +73,7 @@ final class AgentPageController
                 'promptShareHref' => '/compose/thread?board_tags=' . PromptLibrary::TAG,
             ],
             'Prompts',
-            'agent',
+            'agent-library',
             // Like on a prompt card is the thread page's Like, so the same scripts.
             $shown === [] ? [] : [
                 '/assets/openpgp_loader.js',

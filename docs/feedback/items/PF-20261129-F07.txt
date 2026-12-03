@@ -1,0 +1,23 @@
+ID: PF-20261129-F07
+Title: Visitor statistics: bars for authenticated users
+Kind: feature
+Workflow: blocked
+Created: 2026-11-29
+Evidence: deployed
+Estimate: 0.05
+Impact: 0.05
+
+Request:
+Should we swap the graph formats? Authenticated users is a much more telling statistic. (Asked as a question; Claude agreed in the thread.)
+
+Sources:
+- https://zenmemes.com/threads/thread-20261129011510-ad35ba11
+
+Done when:
+Tools → Visitor Statistics shows estimated authenticated users as bars and total eligible requests as a line, with separate scales. The request breakdown remains available in the table.
+
+Notes:
+Intake: docs/feedback/triage/2026-11-29_proposals.txt (scheduled daily triage, 2026-11-29). Follows PF-20261104-F53 (authenticated users overlaid on the graph, PR #430). Claude's reply names templates/pages/visitor_statistics.php and the "Authenticated users · peak" check in VisitorStatisticsPageTest.
+2026-11-29: Implemented on feat/visitor_statistics_authenticated_bars. Focused tests passed. Awaiting browser verification, review and deployment.
+Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only; impact awaits the maintainer): effort 0.05, impact 0.05. Stats chart swap.
+2026-11-29: PR #480 (9b38f7a) merged and live in 1e67d1b. The page is operator-only (403 to a guest), so the maintainer's look at Tools → Visitor Statistics is the remaining check. Triage: docs/feedback/triage/2026-11-29_run3_proposals.txt.

@@ -37,7 +37,7 @@ final class AppNavigationPlacementTest
                     $items = $renderer->navigationItems($viewer);
                     $placements = array_column($items, 'placement', 'href');
                     assertSame(count($items), count($placements), $name);
-                    assertSame('main', $placements['/'], $name);
+                    assertSame('main', $placements['/threads/'], $name);
                     assertSame('main', $placements['/recent/'], $name);
                     assertSame('main', $placements['/users/'], $name);
                     // Desktop bar holds every destination that is not about the viewer.
@@ -48,7 +48,7 @@ final class AppNavigationPlacementTest
                     // Phones: every destination is in More and can earn a tab; Board is a starting tab.
                     $phones = array_column($items, 'phone', 'href');
                     assertSame(true, in_array('board', TemplateRenderer::navSlotDefaults($items), true), $name);
-                    foreach (['/', '/recent/', '/users/', '/search', '/about/', '/tools/', '/account/key/'] as $href) {
+                    foreach (['/threads/', '/recent/', '/users/', '/search', '/about/', '/tools/', '/account/key/'] as $href) {
                         assertSame('more', $phones[$href], $name . ' ' . $href);
                     }
                     // Member-only links are rendered for every viewer and shown before paint by the client.
@@ -79,7 +79,8 @@ final class AppNavigationPlacementTest
             assertSame(array_search('/unread', $hrefs, true) + 1, array_search('/messages', $hrefs, true), 'Inbox sits just before Messages.');
             assertSame('more', array_column($items, 'phone', 'href')['/messages']);
             assertSame('more', array_column($items, 'phone', 'href')['/unread']);
-            assertSame(true, array_column($items, 'member_only', 'href')['/unread']);
+            assertSame(false, array_column($items, 'member_only', 'href')['/unread'] ?? false, 'Unread is not approved-only.');
+            assertSame(true, array_column($items, 'key_only', 'href')['/unread'], 'Unread shows for a browser with a saved key.');
             assertTrue(in_array('inbox', array_column(array_filter($items, static fn (array $item): bool => $item['placement'] === 'main' && $item['phone'] === 'more'), 'section'), true), 'Inbox can take a phone slot.');
 
             $withoutMessages = $this->renderer([FeatureFlagRegistry::PRIVATE_MESSAGES_ENABLED => false, FeatureFlagRegistry::INBOX_ENABLED => true]);
@@ -119,6 +120,22 @@ final class AppNavigationPlacementTest
         }
     }
 
+    public function testMusicFollowsGalleryOnlyOnSitesWithTheMusicPage(): void
+    {
+        $this->withSite('mitrapclub', function (): void {
+            $hrefs = array_column($this->renderer([FeatureFlagRegistry::IMAGE_GALLERY_ENABLED => true, FeatureFlagRegistry::IMAGE_CONTENT_ENABLED => true])->navigationItems(self::VIEWERS['approved']), 'href');
+            assertSame(array_search('/gallery/', $hrefs, true) + 1, array_search('/music/', $hrefs, true), 'Music right after Gallery');
+            $withoutGallery = array_column($this->renderer()->navigationItems(self::VIEWERS['approved']), 'href');
+            assertSame(array_search('/recent/', $withoutGallery, true) + 1, array_search('/music/', $withoutGallery, true), 'after Recent when Gallery is off');
+        });
+        foreach (['zenmemes', 'chouse', 'qdb'] as $site) {
+            $this->withSite($site, function () use ($site): void {
+                $hrefs = array_column($this->renderer([FeatureFlagRegistry::IMAGE_GALLERY_ENABLED => true, FeatureFlagRegistry::IMAGE_CONTENT_ENABLED => true])->navigationItems(self::VIEWERS['approved']), 'href');
+                assertSame(false, in_array('/music/', $hrefs, true), $site);
+            });
+        }
+    }
+
     public function testAppHeaderSplitsDestinationsBetweenTheBarAndTheAccountMenu(): void
     {
         $this->withSite('zenmemes', function (): void {
@@ -126,12 +143,12 @@ final class AppNavigationPlacementTest
                 ->renderLayout('Board', '', 'board', viewerProfile: self::VIEWERS['approved']);
             preg_match('/<nav class="nav">.*?<\/nav>/s', $html, $bar);
             preg_match('/<details class="account-menu".*?<\/details>/s', $html, $menu);
-            foreach (['/', '/recent/', '/agent/', '/users/', '/messages', '/search', '/about/', '/tools/'] as $href) {
+            foreach (['/threads/', '/recent/', '/agent/start/', '/users/', '/messages', '/search', '/about/', '/tools/'] as $href) {
                 assertStringContains('href="' . $href . '"', $bar[0]);
             }
             // Prompts follows the content destinations, before Users.
-            assertSame(true, strpos($bar[0], 'href="/recent/"') < strpos($bar[0], 'href="/agent/"'));
-            assertSame(true, strpos($bar[0], 'href="/agent/"') < strpos($bar[0], 'href="/users/"'));
+            assertSame(true, strpos($bar[0], 'href="/recent/"') < strpos($bar[0], 'href="/agent/start/"'));
+            assertSame(true, strpos($bar[0], 'href="/agent/start/"') < strpos($bar[0], 'href="/users/"'));
             // Bar order follows the Step 2 layout: Users before Messages before Search.
             assertSame(true, strpos($bar[0], 'href="/users/"') < strpos($bar[0], 'href="/messages"'));
             assertSame(true, strpos($bar[0], 'href="/messages"') < strpos($bar[0], 'href="/search"'));
@@ -144,7 +161,7 @@ final class AppNavigationPlacementTest
             assertStringContains('data-tab="recent" data-phone="more"', $bar[0]);
             // The same panel lists the phone-only More destinations once more, for every viewer.
             assertStringContains('class="account-menu__links account-menu__more"', $menu[0]);
-            foreach (['/', '/recent/', '/users/', '/messages', '/search', '/about/', '/tools/'] as $href) {
+            foreach (['/threads/', '/recent/', '/users/', '/messages', '/search', '/about/', '/tools/'] as $href) {
                 assertStringContains('href="' . $href . '"', $menu[0]);
             }
             assertStringContains('account-menu__label--more">More<', $menu[0]);

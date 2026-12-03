@@ -31,7 +31,7 @@ async function scenario(confirmAnswer, submit, slow = false) {
   const context = {
     Element,
     Error,
-    document: { addEventListener: (type, handler) => handlers.push({ type, handler }) },
+    document: { addEventListener: (type, handler) => handlers.push({ type, handler }), querySelectorAll: () => [] },
     window: {
       ForumBrowserSigning: submit ? { submitSignedRetraction: async (id) => { calls.submit += 1; if (slow) await new Promise(resolve => { finish = resolve; }); return submit(id); } } : {},
       confirm: () => { calls.confirm += 1; return confirmAnswer; },
@@ -43,7 +43,9 @@ async function scenario(confirmAnswer, submit, slow = false) {
   vm.createContext(context);
   vm.runInContext(source, context);
   const { button, feedback, attributes } = makeButton();
-  handlers.find((h) => h.type === "click").handler({ target: button, preventDefault: () => {} });
+  // Like a browser, deliver the click to every click listener (the menu closer runs first).
+  const click = { target: button, preventDefault: () => {} };
+  for (const h of handlers) { if (h.type === "click") h.handler(click); }
   const initialHidden = feedback.hidden;
   let progress = null;
   if (slow) {

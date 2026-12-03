@@ -4,6 +4,8 @@ Kind: feature
 Workflow: untriaged
 Created: 2026-10-30
 Evidence: unknown
+Estimate: 0.2
+Impact: 0.1
 Aliases: 2026-10-30/F47
 
 Request:
@@ -17,3 +19,4 @@ Notes:
 Status in the October 30 summary: Open — resolution not verified
 Catalogued in docs/plans/zenmemes_meta_feedback_2026-10-30_summary.md as row F47; that summary is a local snapshot review and its request wording is preserved here.
 2026-11-14: Triage 2026-11-11 attached 1 source(s): Agent write-up of the maintainer's idea: gently nudge HTTP visitors that can use HTTPS, since offline mode needs a secure origin; never force it.
+Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only; impact awaits the maintainer): effort 0.2, impact 0.1. Https_nudge cycle covers it.

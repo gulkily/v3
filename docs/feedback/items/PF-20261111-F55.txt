@@ -4,6 +4,8 @@ Kind: feature
 Workflow: untriaged
 Created: 2026-11-11
 Evidence: unknown
+Estimate: 0.1
+Impact: 0.15
 
 Request:
 After pressing Post offline, the only sign is a small grey line under the form; make saving offline as clear as a successful post.
@@ -15,3 +17,4 @@ Sources:
 Notes:
 Intake: docs/feedback/triage/2026-11-11_proposals.txt (approved by maintainer 2026-11-14). Local snapshot review only; reported runtime/device conditions were not replayed.
 Maintainer's screenshot, written up by Claude.
+Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only; impact awaits the maintainer): effort 0.1, impact 0.15. Offline confirmation.

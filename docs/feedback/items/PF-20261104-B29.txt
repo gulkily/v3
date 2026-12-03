@@ -4,6 +4,8 @@ Kind: bug
 Workflow: untriaged
 Created: 2026-11-04
 Evidence: unknown
+Estimate: 0.3
+Impact: 0.3
 
 Request:
 After a deploy, the site briefly showed Temporarily Unavailable; the next reload fixed it, but it should not happen. Also investigate the unexplained Focus stream/average/footer material on that error page.
@@ -15,3 +17,4 @@ Sources:
 Notes:
 No reproduction or root cause established.
 Intake: docs/feedback/triage/2026-11-04_proposals.txt (approved by maintainer 2026-11-04). Local snapshot review only; reported runtime/device conditions were not replayed.
+Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only; impact awaits the maintainer): effort 0.3, impact 0.3. Brief outage after every deploy.

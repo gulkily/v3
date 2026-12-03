@@ -1118,9 +1118,9 @@ final class PledgeCampaignTest
         pledgeAssertContains('data-action="retract-post"', $more);
         pledgeAssertNotContains('post-more-actions', $card($campaign, $pledge));
         pledgeAssertContains('<details class="post-more-actions">', $card($other, $plainReply));
-        // Other threads keep the full byline and the open action row.
+        // Other threads keep the open action row (Like, then "…"); every reply card has the short byline now.
         pledgeAssertNotContains('data-role="post-more"', $card($other, $plainReply));
-        pledgeAssertContains('data-post-byline>by ', $card($other, $plainReply));
+        pledgeAssertContains('class="thread-reaction-button reaction-like"', $card($other, $plainReply));
     }
 
     public function testBoardRowsGetTheThreadPagesTotalsAndOnlyCampaignsAreRead(): void

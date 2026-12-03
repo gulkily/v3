@@ -4,6 +4,8 @@ Kind: bug
 Workflow: untriaged
 Created: 2026-11-11
 Evidence: unknown
+Estimate: 0.15
+Impact: 0.1
 
 Request:
 Trying to apply a second tag while the first one is still taking a long time results in "Unable to apply tag."
@@ -14,3 +16,4 @@ Sources:
 Notes:
 Intake: docs/feedback/triage/2026-11-11_proposals.txt (approved by maintainer 2026-11-14). Local snapshot review only; reported runtime/device conditions were not replayed.
 Point 4 of the same post.
+Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only; impact awaits the maintainer): effort 0.15, impact 0.1. Tag queueing.

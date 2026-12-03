@@ -4,6 +4,8 @@ Kind: bug
 Workflow: untriaged
 Created: 2026-11-04
 Evidence: unknown
+Estimate: 0.03
+Impact: 0.05
 
 Request:
 “Automatic fast scoring — inactive - requires Fast scoring” reads like it requires itself. Make the dependency understandable.
@@ -15,3 +17,4 @@ Sources:
 Notes:
 Agent explains two separate flags; rename/link options are suggestions, not chosen fixes.
 Intake: docs/feedback/triage/2026-11-04_proposals.txt (approved by maintainer 2026-11-04). Local snapshot review only; reported runtime/device conditions were not replayed.
+Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only; impact awaits the maintainer): effort 0.03, impact 0.05. Label copy.

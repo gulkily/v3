@@ -4,6 +4,8 @@ Kind: bug
 Workflow: untriaged
 Created: 2026-11-11
 Evidence: unknown
+Estimate: 0.4
+Impact: 0.03
 
 Request:
 The Chicago theme has a lot of inconsistently styled pages; see screenshots for some examples.
@@ -19,3 +21,4 @@ Sources:
 Notes:
 Intake: docs/feedback/triage/2026-11-11_proposals.txt (approved by maintainer 2026-11-14). Local snapshot review only; reported runtime/device conditions were not replayed.
 Five screenshots attached as replies; separate from PF-20261104-F66 (apply Word97 repairs to Chicago).
+Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only; impact awaits the maintainer): effort 0.4, impact 0.03. Theme consistency.

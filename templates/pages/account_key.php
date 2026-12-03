@@ -71,7 +71,7 @@ window.forumAccountInitialNameHint();
     <div class="account-row" data-tone="neutral">
       <span class="account-row__title">Name</span>
       <span class="account-row__value" data-role="name-row-value">guest</span>
-      <button type="button" class="account-row__action" data-action="rename-profile"<?= $usernameChangesEnabled ? '' : ' hidden' ?>>Change</button>
+      <button type="button" class="account-row__action" data-action="rename-profile"<?= $usernameChangesEnabled ? '' : ' hidden' ?>><span class="account-name-action--change">Change</span><span class="account-name-action--choose">Choose a name</span></button>
     </div>
     <form class="account-name-editor" data-role="name-editor" hidden>
       <label>Name <input type="text" data-role="name-editor-input" autocomplete="nickname" autocapitalize="none" spellcheck="false" maxlength="80" required></label>
@@ -86,6 +86,17 @@ window.forumAccountInitialNameHint();
       <span class="account-row__value account-key-fingerprint-value" data-role="fingerprint-field">No key yet</span>
       <button type="button" class="account-row__action account-key-viewer-copy" data-action="copy-fingerprint" hidden>Copy</button>
     </div>
+  </div>
+  <div class="account-group" data-role="keychain" hidden>
+    <template data-role="keychain-row">
+      <div class="account-row" data-tone="neutral">
+        <span class="account-row__title" data-role="keychain-name"></span>
+        <span class="account-row__value account-key-fingerprint-value" data-role="keychain-fingerprint"></span>
+        <span class="account-row__value meta" data-role="keychain-active">In use</span>
+        <button type="button" class="account-row__action" data-action="use-keychain-key">Use this key</button>
+        <button type="button" class="account-row__action" data-tone="danger" data-action="remove-keychain-key">Remove</button>
+      </div>
+    </template>
   </div>
   <div class="account-group">
     <a class="account-row account-row--link" data-tone="neutral" href="#key-backup" data-backup-open="backup" data-account-when="member"><span class="account-row__title">Save a copy of this key</span><span class="account-row__value" data-role="saved-copy-date"></span></a>
@@ -121,6 +132,7 @@ window.forumAccountInitialNameHint();
   <details class="account-key-advanced" id="key-advanced">
     <summary>Advanced <span class="meta">Keys, linking, storage</span></summary>
     <div class="stack">
+      <p class="meta"><a href="/account/sign-in/">Sign-in check</a></p>
       <p class="meta account-key-profile-link" data-role="profile-link-wrap"<?= $viewerProfileHref === '' ? ' hidden' : '' ?>><a data-role="profile-link" href="<?= $e($viewerProfileHref !== '' ? $viewerProfileHref : '/account/key/') ?>"><?= $e($viewerProfileLabel !== '' ? $viewerProfileLabel : 'This key’s profile') ?></a></p>
       <details class="account-key-reveal" id="key-keys">
         <summary>Keys</summary>
@@ -355,6 +367,49 @@ No browser private key saved yet.
       }
       syncJoinHint(root, state, username);
       syncSaveCopy(root, fingerprint);
+      syncKeychain(root, fingerprint);
+    }
+
+    // Every key this browser holds (browser_signing.js keeps forum_pki_keychain); shown with two or more.
+    function syncKeychain(root, fingerprint) {
+      var group = root.querySelector('[data-role="keychain"]');
+      var template = group && group.querySelector('[data-role="keychain-row"]');
+      if (!group || !template) {
+        return;
+      }
+      var entries = [];
+      try {
+        var parsed = JSON.parse(readStorageValue('forum_pki_keychain') || '[]');
+        entries = Array.isArray(parsed) ? parsed.filter(function (entry) {
+          return entry && /^[A-Fa-f0-9]{40}$/.test(String(entry.fingerprint || ''));
+        }) : [];
+      } catch (error) {}
+      group.querySelectorAll('.account-row').forEach(function (row) { row.remove(); });
+      group.hidden = entries.length < 2;
+      if (group.hidden) {
+        return;
+      }
+      entries.forEach(function (entry) {
+        var entryFingerprint = String(entry.fingerprint).toLowerCase();
+        var active = entryFingerprint === fingerprint;
+        var row = template.content.firstElementChild.cloneNode(true);
+        row.dataset.keychainFingerprint = entryFingerprint;
+        if (active) row.setAttribute('aria-current', 'true');
+        row.querySelector('[data-role="keychain-name"]').textContent = String(entry.username || 'guest');
+        var value = row.querySelector('[data-role="keychain-fingerprint"]');
+        value.textContent = shortFingerprint(entryFingerprint);
+        value.title = 'openpgp-' + entryFingerprint;
+        row.querySelector('[data-role="keychain-active"]').hidden = !active;
+        var use = row.querySelector('[data-action="use-keychain-key"]');
+        use.hidden = active;
+        use.dataset.fingerprint = entryFingerprint;
+        // The key in use is removed with Remove this key below.
+        var remove = row.querySelector('[data-action="remove-keychain-key"]');
+        remove.hidden = active;
+        remove.dataset.fingerprint = entryFingerprint;
+        remove.dataset.username = String(entry.username || 'guest');
+        group.appendChild(row);
+      });
     }
 
     // The Save row shows when this browser last saved a copy of this key.
@@ -504,7 +559,24 @@ No browser private key saved yet.
       }
       var saveFirst = dialog.querySelector('[data-role="remove-save-first"]');
 
+      // Remove on a keychain row: that key, which isn't in use, so no session or approval changes.
+      root.addEventListener('click', function (event) {
+        var button = event.target && event.target.closest ? event.target.closest('[data-action="remove-keychain-key"]') : null;
+        if (!button) {
+          return;
+        }
+        dialog.dataset.removeFingerprint = button.dataset.fingerprint || '';
+        dialog.querySelector('[data-role="remove-consequence"]').textContent = 'Posts stay under ' + (button.dataset.username || 'guest') + '.';
+        saveFirst.hidden = true;
+        if (typeof dialog.showModal === 'function') {
+          dialog.showModal();
+        } else {
+          dialog.setAttribute('open', '');
+        }
+      });
+
       open.addEventListener('click', function () {
+        dialog.dataset.removeFingerprint = '';
         var name = readStorageValue('forum_pki_username') || 'guest';
         var approved = root.dataset.accountState === 'approved';
         var saved = readStorageValue('forum_pki_backup_verified_' + storedFingerprint()) !== '';
@@ -554,7 +626,8 @@ No browser private key saved yet.
 
       change.addEventListener('click', function () {
         editor.hidden = false;
-        input.value = readStorageValue('forum_pki_username') || '';
+        var current = readStorageValue('forum_pki_username') || '';
+        input.value = current === 'guest' ? '' : current;
         input.focus();
         input.select();
       });
@@ -565,6 +638,23 @@ No browser private key saved yet.
           close();
         }
       });
+    }
+
+    // #choose-name (the composer's "Choose a name" link): straight to naming.
+    function openChooseNameFromHash() {
+      var root = accountKeyRoot();
+      if (!root || window.location.hash !== '#choose-name') {
+        return;
+      }
+      if (root.dataset.accountState === 'guest') {
+        var field = root.querySelector('[data-role="account-name-input"]');
+        if (field) field.focus();
+        return;
+      }
+      var change = root.querySelector('[data-action="rename-profile"]');
+      if (change && change.getClientRects().length > 0) {
+        change.click();
+      }
     }
 
     function initAccountKeySimpleUi() {
@@ -594,6 +684,7 @@ No browser private key saved yet.
         syncSimpleUI();
       });
       window.addEventListener('pageshow', mirrorAdvancedStatus);
+      openChooseNameFromHash();
 
       if (statusNode && typeof MutationObserver === 'function') {
         new MutationObserver(function () {

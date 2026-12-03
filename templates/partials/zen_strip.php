@@ -1,27 +1,29 @@
 <?php
 /**
- * The Zen strip: a grid of Zen memes at the top of the board's first page, as tall
- * as its cards need, then a link to their tag page. An image card shows the
- * thread's first image whole, large enough to read, described by its alt text
- * (or the title when it has none); a text card shows the title.
+ * The Zen memes at the top of the home page: the featured meme (the first
+ * thread, top-scored), then one row of tiny thumbnails of the others. The
+ * featured meme shows its first image whole (or its title), linking to its
+ * thread: a compressed copy sized for the screen, never the stored original,
+ * fetched first, over a tiny blurred stand-in while it loads. The row links
+ * to the collection. With one Zen meme there is no row.
  *
- * @var list<array{root_post_id:string, subject:string, thumbnail?:array{preview:string, full:string, width:int, height:int, description:string}}> $threads
+ * @var list<array{root_post_id:string, subject:string, body_preview:string, thumbnail?:array{src:string, srcset:?string, display:list<array{url:string, width:int}>, display_srcset:?string, placeholder?:?string, width:int, height:int, description:string}}> $threads
  * @var string $allHref
  */
+$featured = $threads[0];
+$others = array_slice($threads, 1);
 ?>
 <section class="zen-strip" aria-label="Zen memes">
-  <ul class="zen-strip__grid">
-<?php foreach ($threads as $thread): ?>
-<?php $href = '/threads/' . rawurlencode($thread['root_post_id']); ?>
+<?= $indent($partial('partials/zen_meme_card.php', ['thread' => $featured, 'featured' => true]), 1) ?>
+<?php if ($others !== []): ?>
+  <a class="zen-strip__row" href="<?= $e($allHref) ?>" aria-label="All Zen memes">
+<?php foreach ($others as $thread): ?>
 <?php if (isset($thread['thumbnail'])): ?>
-<?php $image = $thread['thumbnail']; ?>
-<?php $alt = trim($image['description']) !== '' ? $image['description'] : $thread['subject']; ?>
-<?php $srcset = $image['full'] === $image['preview'] ? null : $image['preview'] . ' 480w, ' . $image['full'] . ' ' . max(481, (int) $image['width']) . 'w'; ?>
-    <li class="zen-strip__item"><a class="zen-strip__card zen-strip__card--image" href="<?= $e($href) ?>"><img src="<?= $e($image['preview']) ?>"<?php if ($srcset !== null): ?> srcset="<?= $e($srcset) ?>" sizes="(min-width: 48rem) 22rem, 100vw"<?php endif; ?> alt="<?= $e($alt) ?>" width="<?= (int) $image['width'] ?>" height="<?= (int) $image['height'] ?>" loading="lazy" decoding="async"></a></li>
+    <img class="zen-strip__thumb" src="<?= $e($thread['thumbnail']['src']) ?>"<?php if (($thread['thumbnail']['srcset'] ?? null) !== null): ?> srcset="<?= $e($thread['thumbnail']['srcset']) ?>"<?php endif; ?> alt="" width="48" height="48" loading="lazy" decoding="async">
 <?php else: ?>
-    <li class="zen-strip__item"><a class="zen-strip__card zen-strip__card--text" href="<?= $e($href) ?>"><span><?= $e($thread['subject']) ?></span></a></li>
+    <span class="zen-strip__thumb zen-strip__thumb--text" aria-hidden="true"><?= $e($thread['subject']) ?></span>
 <?php endif; ?>
 <?php endforeach; ?>
-  </ul>
-  <p class="zen-strip__more"><a href="<?= $e($allHref) ?>">All</a></p>
+  </a>
+<?php endif; ?>
 </section>

@@ -45,6 +45,8 @@ use ForumRewrite\Support\ExecutionLock;
 use ForumRewrite\Support\FeatureFlags\FeatureFlagEvaluator;
 use ForumRewrite\Support\FeatureFlags\FeatureFlagRegistry;
 use ForumRewrite\Support\Tagsets;
+use ForumRewrite\Canonical\TagsetsChangeRecord;
+use ForumRewrite\Canonical\TagsetsChangeRecordParser;
 use ForumRewrite\Support\UnicodeTextPolicy;
 use ForumRewrite\Security\ApprovalPolicy;
 use ForumRewrite\Security\AttributionCutoff;
@@ -57,6 +59,10 @@ use RuntimeException;
 use ForumRewrite\Security\KeyRetirement;
 use ForumRewrite\Security\KeyBootstrapReplay;
 use ForumRewrite\Security\KeyRetirementPolicy;
+use ForumRewrite\Security\PrivateAccessConfirmation;
+use ForumRewrite\Security\ReactionSignature;
+use ForumRewrite\Security\PrivateAccessConfirmationPolicy;
+use ForumRewrite\Security\PrivateKeyAccess;
 use ForumRewrite\Images\ImageReference;
 use ForumRewrite\Images\ImageStore;
 
@@ -70,6 +76,8 @@ class LocalWriteService
 
     /** @var (callable():void)|null */
     private $enqueueOfflineSnapshotPublication;
+    /** @var (callable(string): void)|null called with a new post's ID after its write lock is released */
+    private $onPostPublished;
     private $enqueueRetractionSweep;
     /** @var array<string,int|string> */
     private array $identityUpdateMetrics = [];
@@ -85,9 +93,12 @@ class LocalWriteService
         private readonly array $additionalArtifactRoots = [],
         ?callable $enqueueOfflineSnapshotPublication = null,
         ?callable $enqueueRetractionSweep = null,
+        ?callable $onPostPublished = null,
     ) {
         $this->enqueueOfflineSnapshotPublication = $enqueueOfflineSnapshotPublication;
         $this->enqueueRetractionSweep = $enqueueRetractionSweep;
+        $this->onPostPublished = $onPostPublished;
+        Tagsets::useRepository($repositoryRoot);
     }
 
     /**
@@ -137,6 +148,7 @@ class LocalWriteService
             $eventTime = $this->normalizeEventTime((string) ($input['event_time'] ?? ''));
             $eventEndDate = $this->normalizeEventEndDate((string) ($input['event_end_date'] ?? ''), $eventDate);
             $eventWhen = $this->normalizeEventWhen($input, $eventDate);
+            $eventEndTime = $this->normalizeEventEndTime((string) ($input['event_end_time'] ?? ''), $eventTime);
 
             $bodyFormat = $this->normalizeBodyFormat($input, $isQdbQuote ? PostRecord::FORMAT_PLAIN : PostRecord::FORMAT_MARKDOWN);
             $attemptId = !$isQdbQuote && $authorIdentityId === null ? $this->composeAttemptPostId('thread', $input) : null;
@@ -144,7 +156,7 @@ class LocalWriteService
                 $postId = $attemptId;
                 $createdAt = $this->composeAttemptCreatedAt($postId) ?? $createdAt;
             }
-            $contents = $this->buildThreadPostRecord($postId, $createdAt, $boardTags, $subject, $body, $authorIdentityId, $eventDate, $eventLocation, $eventLink, $eventTime, $bodyFormat, $eventEndDate, $this->normalizeTheme($input), $eventWhen);
+            $contents = $this->buildThreadPostRecord($postId, $createdAt, $boardTags, $subject, $body, $authorIdentityId, $eventDate, $eventLocation, $eventLink, $eventTime, $bodyFormat, $eventEndDate, $this->normalizeTheme($input), $eventWhen, $eventEndTime);
 
             $record = (new PostRecordParser())->parse($contents);
             $recordPath = $attemptId !== null ? CanonicalPathResolver::post($postId) : CanonicalPathResolver::datedPost($postId, $createdAt);
@@ -199,7 +211,7 @@ class LocalWriteService
             $this->assertWritableRepository();
             $totalStartedAt = hrtime(true);
             $root = $port->root();
-            $rootSource = \ForumRewrite\Port\PortFile::itemAddress($root->id);
+            $rootSource = $port->itemAddress($root->id);
             $existing = $this->readModelPdo()->prepare('SELECT post_id FROM posts WHERE ported_from = :from AND post_id = thread_id AND retracted_at IS NULL LIMIT 1');
             $existing->execute(['from' => $rootSource]);
             $existingId = $existing->fetchColumn();
@@ -219,7 +231,7 @@ class LocalWriteService
                 $isRoot = $index === 0;
                 $postId = $isRoot ? $threadId : sprintf('reply-%s-%s%04x', $stamp, $run, $index);
                 $postIds[$item->id] = $postId;
-                $ported = 'Ported-From: ' . \ForumRewrite\Port\PortFile::itemAddress($item->id) . "\n"
+                $ported = 'Ported-From: ' . $port->itemAddress($item->id) . "\n"
                     . 'Ported-Author: ' . $item->author . "\n"
                     . 'Ported-Created-At: ' . $item->createdAt . "\n"
                     . 'Ported-By: ' . $porterIdentityId . "\n";
@@ -228,7 +240,8 @@ class LocalWriteService
                     $context = $item->title !== '' ? ($item->link !== '' ? $item->link : '') : $port->threadTitle . "\n" . $port->threadLink;
                     $body = $this->portedBody(trim($context . "\n\n" . $item->text));
                     $contents = "Post-ID: {$threadId}\nCreated-At: {$createdAt}\nBoard-Tags: general\n"
-                        . ($subject !== '' ? "Subject: {$subject}\n" : '') . $ported . "Body-Format: plain\n\n{$body}";
+                        . ($subject !== '' ? "Subject: {$subject}\n" : '') . $ported
+                        . ($port->format === \ForumRewrite\Port\PortFile::FORMAT ? "Theme: ochre\n" : '') . "Body-Format: plain\n\n{$body}";
                 } else {
                     $body = $this->portedBody($item->text);
                     $contents = "Post-ID: {$postId}\nCreated-At: {$createdAt}\nBoard-Tags: general\nThread-ID: {$threadId}\nParent-ID: {$postIds[(string) $item->parent]}\n"
@@ -485,8 +498,9 @@ class LocalWriteService
             $eventTime = $this->normalizeEventTime((string) ($input['event_time'] ?? ''));
             $eventEndDate = $this->normalizeEventEndDate((string) ($input['event_end_date'] ?? ''), $eventDate);
             $eventWhen = $this->normalizeEventWhen($input, $eventDate);
+            $eventEndTime = $this->normalizeEventEndTime((string) ($input['event_end_time'] ?? ''), $eventTime);
             $bodyFormat = $this->normalizeBodyFormat($input, $isQdbQuote ? PostRecord::FORMAT_PLAIN : PostRecord::FORMAT_MARKDOWN);
-            $contents = $this->buildThreadPostRecord($postId, $createdAt, $boardTags, $subject, $body, $authorIdentityId, $eventDate, $eventLocation, $eventLink, $eventTime, $bodyFormat, $eventEndDate, $this->normalizeTheme($input), $eventWhen);
+            $contents = $this->buildThreadPostRecord($postId, $createdAt, $boardTags, $subject, $body, $authorIdentityId, $eventDate, $eventLocation, $eventLink, $eventTime, $bodyFormat, $eventEndDate, $this->normalizeTheme($input), $eventWhen, $eventEndTime);
 
             (new PostRecordParser())->parse($contents);
             $recordPath = CanonicalPathResolver::datedPost($postId, $createdAt);
@@ -858,8 +872,7 @@ class LocalWriteService
 
     public function stagedSubmissions(): StagedSubmissionStore
     {
-        // Keyed by repository like the reaction journal, so instances sharing a state directory stay apart.
-        return new StagedSubmissionStore(dirname($this->databasePath) . '/private/staged-posts-' . substr(hash('sha256', $this->repositoryRoot), 0, 16));
+        return StagedSubmissionStore::forInstance($this->databasePath, $this->repositoryRoot);
     }
 
     /** @return array<string, string> header values from a record that may break the canonical rules */
@@ -948,7 +961,8 @@ class LocalWriteService
         ?string $bodyFormat = null,
         string $eventEndDate = '',
         ?string $theme = null,
-        string $eventWhen = ''
+        string $eventWhen = '',
+        string $eventEndTime = ''
     ): string {
         return "Post-ID: {$postId}\n"
             . "Created-At: {$createdAt}\n"
@@ -958,6 +972,7 @@ class LocalWriteService
             . ($eventDate !== '' ? "Event-Date: {$eventDate}\n" : '')
             . ($eventEndDate !== '' ? "Event-End-Date: {$eventEndDate}\n" : '')
             . ($eventTime !== '' ? "Event-Time: {$eventTime}\n" : '')
+            . ($eventEndTime !== '' ? "Event-End-Time: {$eventEndTime}\n" : '')
             . ($eventLocation !== '' ? "Event-Location: {$eventLocation}\n" : '')
             . ($eventLink !== '' ? "Event-Link: {$eventLink}\n" : '')
             . ($eventWhen !== '' ? "Event-When: {$eventWhen}\n" : '')
@@ -1000,7 +1015,7 @@ class LocalWriteService
             return;
         }
 
-        foreach (['event_date', 'event_end_date', 'event_location', 'event_link', 'event_time'] as $field) {
+        foreach (['event_date', 'event_end_date', 'event_location', 'event_link', 'event_time', 'event_end_time'] as $field) {
             if (trim((string) ($input[$field] ?? '')) !== '') {
                 throw new RuntimeException('Event support is disabled for this site.');
             }
@@ -1088,7 +1103,7 @@ class LocalWriteService
             if (RemovalTarget::family($postId) === 'post') {
                 $post = $this->requireRetractablePost($postId, $authorIdentityId);
                 $threadId = $post->threadId ?? $post->postId;
-                $targetAuthor = $post->authorIdentityId;
+                $targetAuthor = $post->authorIdentityId ?? \ForumRewrite\Canonical\PostRetractionRecord::GUEST_AUTHOR;
             } else {
                 $reaction = $this->requireRetractableReaction($postId, $authorIdentityId);
                 $threadId = $reaction['thread_id'];
@@ -1203,7 +1218,7 @@ class LocalWriteService
                 $threadId = $reaction['thread_id'];
             } else {
                 $post = $this->requireRetractablePost($postId, $authorIdentityId);
-                $targetAuthor = $post->authorIdentityId;
+                $targetAuthor = $post->authorIdentityId ?? \ForumRewrite\Canonical\PostRetractionRecord::GUEST_AUTHOR;
                 $threadId = $post->threadId ?? $post->postId;
             }
             if ($record->authorIdentityId !== $targetAuthor) {
@@ -1565,13 +1580,14 @@ class LocalWriteService
         if ($post === null) {
             throw new RuntimeException('Post to retract was not found.');
         }
-        if ($post->authorIdentityId === null) {
-            throw new RuntimeException('Only posts with a signing author can be retracted.');
-        }
         if ($post->authorIdentityId !== $authorIdentityId) {
             $allowed = $this->isApprovedIdentity($authorIdentityId)
                 && \ForumRewrite\Security\RetractionAuthority::currentOperator($this->repositoryRoot, $authorIdentityId);
-            if (!$allowed) throw new RuntimeException('Only the post author can retract this post. An approved operator may also retract it.');
+            if (!$allowed) {
+                throw new RuntimeException($post->authorIdentityId === null
+                    ? 'Only an approved operator can retract a guest post.'
+                    : 'Only the post author can retract this post. An approved operator may also retract it.');
+            }
         }
         // An operator (never its author) may retract a key bootstrap record; see RetractedPosts::retractable().
         if (!RetractedPosts::retractable($post, $post->authorIdentityId !== $authorIdentityId)) {
@@ -1850,7 +1866,7 @@ class LocalWriteService
             $signed = $this->signedReactionInput('post', $input, $postId, $tag, $authorIdentityId);
             $viewerIsApproved = $this->isApprovedIdentity($authorIdentityId) ? 'yes' : 'no';
             // A state tag (resolved/closed/open) may be given again: the latest counted mark wins.
-            $repeatable = $unlockedTag !== null && Tagsets::forApplication()->exclusiveGroupOf($tag) !== null;
+            $repeatable = $unlockedTag !== null && Tagsets::forRepository($this->repositoryRoot)->exclusiveGroupOf($tag) !== null;
             if ($repeatable
                 ? $this->hasPostTagFromIdentity($postId, $tag, $authorIdentityId, $intentId ?? $this->signedIntentId($input) ?? '')
                 : $this->hasPostTagFromIdentity($postId, $tag, $authorIdentityId)) {
@@ -2615,6 +2631,99 @@ class LocalWriteService
         });
     }
 
+    /**
+     * @param array<string, mixed> $input
+     * @return array<string, mixed>
+     */
+    public function preparePrivateAccessConfirmation(array $input): array
+    {
+        return $this->withTimedWriteLock(function () use ($input): array {
+            $this->assertWritableRepository();
+            $actor = $this->requireOpenPgpIdentityId((string) ($input['actor_identity_id'] ?? ''), 'actor_identity_id');
+            $target = $this->requireOpenPgpIdentityId((string) ($input['target_identity_id'] ?? ''), 'target_identity_id');
+            $timings = [];
+            $context = $this->timePhase($timings, 'policy', fn (): array
+                => (new PrivateAccessConfirmationPolicy($this->readModelPdo(), $this->repositoryRoot))->evaluate($actor, $target));
+            $id = 'private-access-confirmation-' . bin2hex(random_bytes(16));
+            $created = $this->canonicalTimestampNow();
+            $hash = PrivateAccessConfirmationPolicy::hash($context);
+            $record = "Version: 1\nAction-ID: {$id}\nCreated-At: {$created}\nActor-Identity-ID: {$actor}\nTarget-Identity-ID: {$target}\n"
+                . "Account: {$context['account']}\nAuthority: {$context['authority']}\nContext-SHA256: {$hash}\n\n";
+            PrivateAccessConfirmation::parse($record);
+            $path = PrivateAccessConfirmation::path($target);
+
+            return $this->storePreparedPost($path, $record, ['kind' => 'private-access-confirmation', 'confirmation_context' => $context])
+                + ['status' => 'ok', 'canonical_record' => $record, 'record_path' => $path, 'confirmation_context' => $context, 'timings' => $timings];
+        });
+    }
+
+    /** @return array<string, mixed> */
+    public function privateAccessStatus(string $target): array
+    {
+        $target = $this->requireOpenPgpIdentityId($target, 'target_identity_id');
+        $access = new PrivateKeyAccess($this->readModelPdo(), $this->repositoryRoot);
+        $record = PrivateAccessConfirmation::read($this->repositoryRoot, $target);
+
+        return ['status' => 'ok', 'target_identity_id' => $target, 'reason' => $access->reason($target), 'has_access' => $access->hasAccess($target)]
+            + ($record === null ? [] : ['confirmed_at' => $record['Accepted-At'], 'actor_identity_id' => $record['Actor-Identity-ID'], 'record_path' => $record['source_path']]);
+    }
+
+    /**
+     * @param array<string, mixed> $input
+     * @return array<string, mixed>
+     */
+    public function finalizePrivateAccessConfirmation(array $input): array
+    {
+        return $this->withTimedWriteLock(function () use ($input): array {
+            $this->assertWritableRepository();
+            $bytes = (string) ($input['canonical_record'] ?? '');
+            $record = PrivateAccessConfirmation::parse($bytes);
+            $target = $record['Target-Identity-ID'];
+            $signature = (string) ($input['detached_signature'] ?? '');
+            if (strlen($signature) > 65536 || $signature === '') {
+                throw new RuntimeException('Invalid confirmation signature.');
+            }
+            $timings = [];
+            $existing = PrivateAccessConfirmation::read($this->repositoryRoot, $target);
+            if ($existing !== null) {
+                // A repeat of the accepted request is a no-op; any other confirm for the target is refused.
+                if (!hash_equals($existing['canonical_record'], $bytes)
+                    || !hash_equals((string) file_get_contents($this->repositoryRoot . '/' . $existing['source_path'] . '.asc'), $signature)) {
+                    throw new RuntimeException('This key already has a different accepted confirmation.');
+                }
+                $sha = ReadModelMetadata::repositoryHead($this->repositoryRoot);
+            } else {
+                $token = $this->requireHexToken((string) ($input['prepare_token'] ?? ''), 'prepare_token');
+                $prepared = $this->loadPreparedPost($token);
+                if (($prepared['kind'] ?? '') !== 'private-access-confirmation' || strtotime($prepared['expires_at']) < time()
+                    || !hash_equals($prepared['canonical_sha256'], hash('sha256', $bytes))) {
+                    throw new RuntimeException('Confirmation review changed or expired. Prepare it again.');
+                }
+                $context = $this->timePhase($timings, 'policy', fn (): array
+                    => (new PrivateAccessConfirmationPolicy($this->readModelPdo(), $this->repositoryRoot))->evaluate($record['Actor-Identity-ID'], $target));
+                if (!hash_equals(PrivateAccessConfirmationPolicy::hash($context), $record['Context-SHA256'])
+                    || $context !== $prepared['confirmation_context']) {
+                    throw new RuntimeException('Confirmation authority changed. Prepare it again.');
+                }
+                [$key, $fingerprint] = $this->publicKeyForIdentity($record['Actor-Identity-ID']);
+                $verified = $this->timePhase($timings, 'verify', fn (): bool => $this->signatureVerifier->verifyDetached($key, $bytes, $signature, $fingerprint)['ok']);
+                if (!$verified) {
+                    throw new RuntimeException('Confirmation signature verification failed.');
+                }
+                $path = PrivateAccessConfirmation::path($target);
+                $sha = $this->timePhase($timings, 'commit', fn (): string => (new SignedPostTransaction($this->repositoryRoot))->accept([$path => $bytes, $path . '.asc' => $signature,
+                    PrivateAccessConfirmation::acceptancePath($target) => PrivateAccessConfirmation::acceptance($bytes, $signature, $this->canonicalTimestampNow())]));
+                // The answer below and the next page load read this record back; reuse this check instead of running gpg again.
+                ReactionSignature::rememberVerified($this->repositoryRoot, $path, $bytes, $signature, $record['Actor-Identity-ID'], $key, $fingerprint);
+                $this->deletePreparedPost($token);
+            }
+
+            $status = $this->timePhase($timings, 'status', fn (): array => $this->privateAccessStatus($target));
+
+            return $status + ['commit_sha' => $sha, 'recovered' => $existing !== null, 'timings' => $timings];
+        });
+    }
+
     public function prepareApproval(array $input): array
     {
         return $this->withTimedWriteLock(function () use ($input): array {
@@ -2716,7 +2825,14 @@ class LocalWriteService
             $targetProfileSlug = $this->requireAsciiToken((string) ($prepared['target_profile_slug'] ?? ''), 'target_profile_slug');
 
             $context = $this->approvalContext($authorIdentityId, $targetIdentityId, $threadId, (string) $prepared['parent_id']);
-            if (($prepared['approval_context'] ?? null) !== $context) {
+            $preparedContext = $prepared['approval_context'] ?? null;
+            if ($preparedContext !== $context) {
+                // The approved-key count is part of the signed review, so it must match too; when it is the only
+                // change, another approval for this username finished first and nothing needs reviewing again.
+                if (is_array($preparedContext) && array_key_exists('existing_key_count', $preparedContext)
+                    && array_diff_key($preparedContext, ['existing_key_count' => true]) === array_diff_key($context, ['existing_key_count' => true])) {
+                    throw new RuntimeException('Approval context changed: another approval for this username finished first. Approve again.');
+                }
                 throw new RuntimeException('Approval context changed. Refresh and review the account and key again before signing.');
             }
             if ($this->postTargetExists($postId)) {
@@ -3598,6 +3714,166 @@ class LocalWriteService
                 ? ['attribution_cutoff_at' => AttributionCutoff::resolve($this->repositoryRoot)['cutoff_at'] ?? '']
                 : []);
         });
+    }
+
+    /**
+     * Prepare an operator's change to the site tagsets: `operation` set with `text`, or reset.
+     * Text that fails Tagsets::check() is refused with every error, one per line.
+     *
+     * @param array<string, mixed> $input
+     * @return array<string, mixed>
+     */
+    public function prepareTagsetsChange(array $input, string $operatorIdentityId): array
+    {
+        return $this->withTimedWriteLock(function () use ($input, $operatorIdentityId): array {
+            $this->assertWritableRepository();
+            $operatorIdentityId = $this->requireTagsetsOperator($operatorIdentityId);
+            $operation = (string) ($input['operation'] ?? TagsetsChangeRecord::SET);
+            if (!in_array($operation, [TagsetsChangeRecord::SET, TagsetsChangeRecord::RESET], true)) {
+                throw new RuntimeException('operation must be set or reset.');
+            }
+            $text = $operation === TagsetsChangeRecord::SET ? self::normalizeTagsetsText((string) ($input['text'] ?? '')) : '';
+            if ($operation === TagsetsChangeRecord::SET && ($errors = Tagsets::check($text)) !== []) {
+                throw new RuntimeException(implode("\n", $errors));
+            }
+            $sitePath = $this->repositoryRoot . '/' . CanonicalPathResolver::tagsets();
+            $current = is_file($sitePath) ? (string) file_get_contents($sitePath) : null;
+            if (($operation === TagsetsChangeRecord::RESET && $current === null) || ($operation === TagsetsChangeRecord::SET && $current === $text)) {
+                return ['status' => 'ok', 'wrote_record' => 'no', 'operation' => $operation];
+            }
+
+            $recordId = $this->generateRecordId('tagsets-change');
+            $canonicalRecord = $this->buildTagsetsChangeRecord($recordId, $this->canonicalTimestampNow(), $operation, $operatorIdentityId, $text);
+            $recordPath = CanonicalPathResolver::tagsetsChange($recordId);
+            $prepared = $this->storePreparedPost($recordPath, $canonicalRecord, [
+                'kind' => 'tagsets-change', 'record_id' => $recordId, 'operation' => $operation,
+                'operator_identity_id' => $operatorIdentityId,
+            ]);
+
+            return array_merge($prepared, [
+                'status' => 'ok', 'wrote_record' => 'yes', 'operation' => $operation, 'record_id' => $recordId,
+                'record_path' => $recordPath, 'canonical_record' => $canonicalRecord,
+            ]);
+        });
+    }
+
+    /**
+     * Verify the operator's signature, then write the change record and set or remove
+     * records/instance/tagsets.txt in one commit.
+     *
+     * @param array<string, mixed> $input
+     * @return array<string, mixed>
+     */
+    public function finalizePreparedTagsetsChange(array $input, string $operatorIdentityId): array
+    {
+        return $this->withTimedWriteLock(function () use ($input, $operatorIdentityId): array {
+            $this->assertWritableRepository();
+            $prepareToken = $this->requireHexToken((string) ($input['prepare_token'] ?? ''), 'prepare_token');
+            $prepared = $this->loadPreparedPost($prepareToken);
+            if (($prepared['kind'] ?? '') !== 'tagsets-change') {
+                throw new RuntimeException('Prepared record is not a tagsets change.');
+            }
+            if (strtotime((string) ($prepared['expires_at'] ?? '')) < time()) {
+                throw new RuntimeException('Prepared tagsets change has expired. Save again.');
+            }
+            $operatorIdentityId = $this->requireTagsetsOperator($operatorIdentityId);
+            if ($operatorIdentityId !== (string) ($prepared['operator_identity_id'] ?? '')) {
+                throw new RuntimeException('Prepared tagsets change operator identity mismatch.');
+            }
+            $canonicalRecord = (string) ($input['canonical_record'] ?? '');
+            if ($canonicalRecord === '' || !hash_equals((string) ($prepared['canonical_sha256'] ?? ''), hash('sha256', $canonicalRecord))) {
+                throw new RuntimeException('Prepared tagsets change canonical record mismatch.');
+            }
+            $recordPath = $this->requirePreparedMatch($input, $prepared, 'record_path');
+            $recordId = $this->requirePreparedMatch($input, $prepared, 'record_id');
+            $action = (new TagsetsChangeRecordParser())->parse($canonicalRecord);
+            if ($action->recordId !== $recordId || CanonicalPathResolver::tagsetsChange($action->recordId) !== $recordPath
+                || $action->operatorIdentityId !== $operatorIdentityId || $action->operation !== (string) ($prepared['operation'] ?? '')) {
+                throw new RuntimeException('Prepared tagsets change does not match its canonical action record.');
+            }
+            if ($action->operation === TagsetsChangeRecord::SET && ($errors = Tagsets::check($action->text)) !== []) {
+                throw new RuntimeException(implode("\n", $errors));
+            }
+            if (is_file($this->repositoryRoot . '/' . $recordPath) || is_file($this->repositoryRoot . '/' . $recordPath . '.asc')) {
+                throw new RuntimeException('Tagsets change record already exists.');
+            }
+            $signature = $this->normalizeAsciiBody((string) ($input['detached_signature'] ?? ''), 'detached_signature');
+            [$publicKey, $expectedFingerprint] = $this->publicKeyForIdentity($operatorIdentityId);
+            $verification = $this->signatureVerifier->verifyDetached($publicKey, $canonicalRecord, $signature, $expectedFingerprint);
+            if (!$verification['ok']) {
+                throw new RuntimeException('Detached signature verification failed: ' . $verification['status']);
+            }
+
+            $snapshotPath = CanonicalPathResolver::tagsets();
+            $this->writeFile($recordPath, $canonicalRecord);
+            $this->writeFile($recordPath . '.asc', $signature);
+            if ($action->operation === TagsetsChangeRecord::SET) {
+                $this->writeFile($snapshotPath, $action->text);
+            } elseif (is_file($this->repositoryRoot . '/' . $snapshotPath) && !unlink($this->repositoryRoot . '/' . $snapshotPath)) {
+                throw new RuntimeException('Unable to remove the site tagsets record.');
+            }
+            $commitResult = $this->commitCanonicalWrite(
+                [$snapshotPath, $recordPath, $recordPath . '.asc'],
+                ($action->operation === TagsetsChangeRecord::SET ? 'Set site tagsets' : 'Reset site tagsets to the shipped default')
+                    . ' by ' . $operatorIdentityId
+            );
+            Tagsets::forget();
+            $this->deletePreparedPost($prepareToken);
+            $commitSha = $commitResult['commit_sha'];
+            $changedPostIds = [];
+            if ($this->canIncrementallyUpdateReadModel()) {
+                try {
+                    $changedPostIds = $this->incrementalReadModelUpdater()->applyTagsetsWrite($commitSha)['changed_post_ids'];
+                } catch (\Throwable $error) {
+                    $this->staleMarker()->mark(['reason' => 'tagsets_refresh_failed', 'commit_sha' => $commitSha, 'failed_at' => gmdate('c'), 'message' => $error->getMessage()]);
+                    throw new RuntimeException('Tagsets saved as ' . $commitSha . ', but post states could not be updated: '
+                        . $error->getMessage() . ' The read model is marked stale and will rebuild.', 0, $error);
+                }
+            } else {
+                $this->refreshDerivedStateAfterCommit($commitSha);
+            }
+            $this->invalidator()->invalidateAllGeneratedPresentation(false);
+
+            return [
+                'status' => 'ok', 'wrote_record' => 'yes', 'operation' => $action->operation,
+                'updated_posts' => (string) count($changedPostIds),
+                'source' => Tagsets::stateFor($this->repositoryRoot)['source'],
+                'record_id' => $recordId, 'record_path' => $recordPath, 'signature_path' => $recordPath . '.asc',
+                'operator_identity_id' => $operatorIdentityId, 'commit_sha' => $commitResult['commit_sha'],
+                'timings' => $commitResult['timings'],
+            ];
+        });
+    }
+
+    private function requireTagsetsOperator(string $operatorIdentityId): string
+    {
+        $operatorIdentityId = $this->requireOpenPgpIdentityId($operatorIdentityId, 'operator_identity_id');
+        if (!$this->isApprovedIdentity($operatorIdentityId) || !ApprovalPolicy::isOperator($this->repositoryRoot, $operatorIdentityId)) {
+            throw new RuntimeException('Tagset changes require an approved operator identity.');
+        }
+
+        return $operatorIdentityId;
+    }
+
+    /** LF line endings, no trailing spaces, exactly one final newline; empty text stays empty. */
+    public static function normalizeTagsetsText(string $text): string
+    {
+        $lines = array_map('rtrim', explode("\n", str_replace(["\r\n", "\r"], "\n", $text)));
+        $text = rtrim(implode("\n", $lines), "\n");
+
+        return $text === '' ? '' : $text . "\n";
+    }
+
+    private function buildTagsetsChangeRecord(string $recordId, string $createdAt, string $operation, string $operatorIdentityId, string $text): string
+    {
+        $contents = "Record-ID: {$recordId}\n"
+            . "Created-At: {$createdAt}\n"
+            . "Operation: {$operation}\n"
+            . "Operator-Identity-ID: {$operatorIdentityId}\n\n"
+            . $text;
+        (new TagsetsChangeRecordParser())->parse($contents);
+
+        return $contents;
     }
 
     /**
@@ -4650,6 +4926,15 @@ class LocalWriteService
                 $timings['high_traffic_refresh'] = $this->elapsedMilliseconds($refreshStartedAt);
             }
         }
+        if ($refreshThreadPage && $this->onPostPublished !== null && ($result['status'] ?? null) === 'ok' && is_string($result['post_id'] ?? null)
+            && empty($result['already_posted']) && empty($result['already_applied']) && empty($result['existing'])) {
+            // After the lock, like the refresh above: push notices for the new post (PushNotices).
+            try {
+                ($this->onPostPublished)($result['post_id']);
+            } catch (\Throwable $error) {
+                error_log('Push notice after a successful write failed: ' . $error->getMessage());
+            }
+        }
         $result['timings'] = array_merge($locked['timings'], $timings);
 
         return $result;
@@ -5080,7 +5365,7 @@ class LocalWriteService
     private function unlockedPostTag(string $value, PostRecord $post): ?string
     {
         $tag = strtolower(trim($value));
-        $tagsets = Tagsets::forApplication();
+        $tagsets = Tagsets::forRepository($this->repositoryRoot);
         if (TagScore::isScoredTag($tag) || !$tagsets->isUnlockable($tag)
             || !FeatureFlagEvaluator::forRepository($this->repositoryRoot)->isEnabled(FeatureFlagRegistry::TAG_UNLOCKS_ENABLED)) {
             return null;
@@ -5537,7 +5822,7 @@ class LocalWriteService
         return $value === $eventDate ? '' : $value;
     }
 
-    private function normalizeEventTime(string $value): string
+    private function normalizeEventTime(string $value, string $field = 'event_time'): string
     {
         $value = trim($value);
         if ($value === '') {
@@ -5545,12 +5830,23 @@ class LocalWriteService
         }
 
         if (preg_match('/^\d{2}:\d{2}$/', $value) !== 1) {
-            throw new RuntimeException('event_time must use 24-hour HH:MM format like 19:00.');
+            throw new RuntimeException($field . ' must use 24-hour HH:MM format like 19:00.');
         }
 
         $time = \DateTimeImmutable::createFromFormat('!H:i', $value);
         if ($time === false || $time->format('H:i') !== $value) {
-            throw new RuntimeException('event_time must be a valid 24-hour time.');
+            throw new RuntimeException($field . ' must be a valid 24-hour time.');
+        }
+
+        return $value;
+    }
+
+    /** An end time needs a start time; one at or before the start means the next day. */
+    private function normalizeEventEndTime(string $value, string $eventTime): string
+    {
+        $value = $this->normalizeEventTime($value, 'event_end_time');
+        if ($value !== '' && $eventTime === '') {
+            throw new RuntimeException('event_end_time requires event_time.');
         }
 
         return $value;

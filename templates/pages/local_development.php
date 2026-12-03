@@ -1,37 +1,113 @@
+<?php
+$s = $importState;
+$pending = $s['pending'] !== null;
+$failed = !$s['busy'] && ($s['task']['status'] ?? null) === 'failed';
+// $last is the newest finished import (LastImportSummary), from this page or the terminal.
+// The card reports on it; the newest request's own output ($result, $log) adds detail when it
+// is the same run, and explains a failure when it is not.
+$sameRun = $last !== null && $result['run_id'] === $last['id'];
+$failure = $result['failure'] !== null ? $result['failure'] . ' Retry or resume below.' : 'Import did not finish. Check import details, then retry or resume below.';
+$alert = $notice ?? ($failed ? $failure : null);
+$cameIn = $last === null ? '' : ($last['imported'] > 0
+    ? number_format($last['imported']) . ($last['repeat'] ? ' new' : ' imported')
+    : 'nothing new');
+// Held-back records are a quiet line that opens the details, not an alert on every visit.
+$heldBack = [];
+if ($last !== null && $last['held_back'] > 0) {
+    $heldBack[] = number_format($last['held_back']) . ' held back for review';
+    if ($last['conflicts'] > 0) $heldBack[] = number_format($last['conflicts']) . ($last['conflicts'] === 1 ? ' conflict' : ' conflicts');
+}
+if ($sameRun && ($result['images'] ?? 'complete') !== 'complete') $heldBack[] = 'some images not copied';
+// Importing again: the failed request's source when retrying, otherwise the copy's own source.
+$again = $failed && ($s['task']['source'] ?? '') !== '' ? $s['task']['source'] : ($last['source'] ?? '');
+// What a re-import costs, from the last run's own output when this page has it.
+$took = '';
+if ($sameRun && $result['seconds'] !== null) {
+    // A no-break space keeps the number and its unit on one line.
+    $took = $result['seconds'] < 90 ? max(1, (int) round($result['seconds'])) . "\u{00A0}s" : 'about ' . (int) round($result['seconds'] / 60) . "\u{00A0}min";
+}
+?>
 <section class="stack">
   <article class="card stack">
     <h1>Local development</h1>
     <p>Explore your local copy, or bring in public content from another instance.</p>
 <?= $indent($partial('partials/getting_started_links.php', ['part' => 'browse']), 2) ?>
   </article>
-  <article class="card stack">
+  <article class="card stack" data-import-root data-import-busy="<?= $s['busy'] ? '1' : '0' ?>">
     <h2>Import public content</h2>
-    <p>Local posts and settings stay. Private messages and approval authority are excluded. Conflicts keep the local version.</p>
-<?php if ($error !== null): ?>
-    <p role="alert"><?= $e($error) ?></p>
-<?php elseif ($result !== null): ?>
-    <p><a href="/threads/?view=all">Browse imported threads</a></p>
+<?php if ($alert !== null && !$s['busy']): ?>
+    <p role="alert" data-import-result><?= $e($alert) ?></p>
 <?php endif; ?>
+<?php if ($failed && $log !== null && !$sameRun): ?>
+    <details data-import-result>
+      <summary>Import details</summary>
+      <pre><?= $e($log) ?></pre>
+    </details>
+<?php endif; ?>
+<?php if ($last !== null && !$s['busy']): ?>
+    <p data-import-result data-import-last>Imported from <strong><?= $e($last['host']) ?></strong> <?= $relativeTimestamp(gmdate('c', $last['at'])) ?> · <?= $e($cameIn) ?></p>
+    <details data-import-result>
+      <summary><?= $e($heldBack === [] ? 'Import details' : implode(' · ', $heldBack)) ?></summary>
+      <p><?= trim($partial('partials/import_run.php', ['part' => 'counts', 'counts' => $last['counts']])) ?></p>
+<?php if ($sameRun && $log !== null): ?>
+      <pre><?= $e($log) ?></pre>
+<?php endif; ?>
+    </details>
+    <p data-import-result><a href="/threads/?view=all">Browse imported threads</a></p>
+<?php endif; ?>
+<?= $indent($partial('partials/import_run.php', ['s' => $s, 'part' => 'run', 'action' => '/local/', 'failureLine' => false]), 4) ?>
+<?php if ($pending || $last === null): ?>
+    <form method="post" action="/local/" class="stack import-actions" data-local-import data-import-form<?= $s['busy'] ? ' hidden' : '' ?>>
+      <p>Local posts and settings stay. Private messages and approval authority are excluded. Conflicts keep the local version.</p>
 <?php if ($pending): ?>
-    <p>An interrupted import needs to finish before another can start.</p>
+      <p>An interrupted import needs to finish before another can start.</p>
 <?php endif; ?>
-    <form method="post" action="/local/" class="stack" data-local-import>
       <input type="hidden" name="token" value="<?= $e($token) ?>">
       <label>Source <input type="text" name="source" value="<?= $e($source) ?>" required maxlength="2048"<?= $pending ? ' readonly' : '' ?>></label>
       <div class="button-row">
-        <button type="submit" name="action" value="<?= $pending ? 'resume' : 'import' ?>"><?= $pending ? 'Resume import' : ($error !== null ? 'Retry import' : ($result !== null ? 'Import again' : 'Import')) ?></button>
-<?php if ($error !== null): ?>
+        <button type="submit" name="action" value="<?= $pending ? 'resume' : 'import' ?>"><?= $pending ? 'Resume import' : ($failed ? 'Retry import' : 'Import') ?></button>
+<?php if ($failed): ?>
         <a href="/threads/?view=all">Browse local content</a>
 <?php endif; ?>
       </div>
-      <p class="meta" data-local-import-pending hidden role="status">Importing… This can take several minutes. Keep this page open.</p>
     </form>
-<?php if ($result !== null): ?>
-    <details>
-      <summary>Import details</summary>
-      <pre><?= $e($result['output']) ?></pre>
+<?php else: ?>
+<?php // One action for a copy that has imported: the button carries its source, so no field has to be visible or valid. ?>
+    <form method="post" action="/local/" class="stack import-actions" data-local-import data-import-form<?= $s['busy'] ? ' hidden' : '' ?>>
+      <input type="hidden" name="token" value="<?= $e($token) ?>">
+      <input type="hidden" name="source" value="<?= $e($again) ?>">
+      <div class="button-row">
+        <button type="submit" name="action" value="import"><?= $failed ? 'Retry import' : 'Check for new content' ?></button>
+      </div>
+      <p class="meta">Downloads everything again<?= $took !== '' ? '; last time took ' . $e($took) : '' ?>.</p>
+    </form>
+<?php if (!$s['busy']): ?>
+    <details data-import-result<?= $changeOpen ? ' open' : '' ?>>
+      <summary>Change source</summary>
+      <form method="post" action="/local/" class="stack">
+        <input type="hidden" name="token" value="<?= $e($token) ?>">
+        <label>Source <input type="text" name="source" value="<?= $e($source) ?>" required maxlength="2048"></label>
+        <div class="button-row">
+          <button type="submit" name="action" value="import">Import</button>
+        </div>
+      </form>
     </details>
 <?php endif; ?>
+<?php endif; ?>
+<?= $indent($partial('partials/import_run.php', ['s' => $s, 'part' => 'not_started', 'action' => '/local/', 'token' => $token]), 4) ?>
+    <p class="meta" role="status" aria-live="polite" data-import-status hidden></p>
+  </article>
+  <article class="card stack" data-local-pull data-token="<?= $e($token) ?>" data-source="<?= $e($source) ?>">
+    <h2>Your messages</h2>
+    <p>Read your own private messages here. Connect asks <span data-local-pull-host></span> for this browser's key in a small window; it comes straight to this page, and no server sees it. Then your mail is pulled.</p>
+    <div class="button-row"><button type="button" data-local-connect>Connect to <span data-local-pull-host></span></button><button type="button" data-local-pull-start hidden>Pull new messages</button></div>
+    <p data-local-connect-fallback hidden><a data-local-connect-link target="forum-key-handoff" rel="opener">Open <span data-local-pull-host></span> to connect</a></p>
+    <div class="stack" data-local-earlier hidden>
+      <p data-local-earlier-text></p>
+      <div class="button-row"><button type="button" data-local-earlier-send>Send them</button><button type="button" data-local-earlier-keep>Leave them here</button></div>
+    </div>
+    <p data-local-pull-status role="status">Checking this browser's key…</p>
+    <p class="meta" data-local-pull-summary role="status" hidden></p>
   </article>
   <article class="card stack">
     <h2>Try the forum</h2>

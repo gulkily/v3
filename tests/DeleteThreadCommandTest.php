@@ -234,7 +234,7 @@ final class DeleteThreadCommandTest
         $fixture = $project . '/tests/fixtures/parity_minimal_v1';
         mkdir($fixture, 0777, true);
         exec('cp -R ' . escapeshellarg(__DIR__ . '/fixtures/parity_minimal_v1/.') . ' ' . escapeshellarg($fixture));
-        LocalRepositoryBootstrap::initializeLocalRepository($project, $project . '/state/local_repository');
+        LocalRepositoryBootstrap::initializeLocalRepository($project, $project . '/state/local_repository', $project . '/tests/fixtures/parity_minimal_v1');
         mkdir($project . '/public', 0777, true);
 
         return [$project, $project . '/state/local_repository', $project . '/state/cache/post_index.sqlite3', $project . '/public'];

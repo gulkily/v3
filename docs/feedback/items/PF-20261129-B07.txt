@@ -1,0 +1,20 @@
+ID: PF-20261129-B07
+Title: Quill resume hint points at the wrong folder
+Kind: bug
+Workflow: untriaged
+Created: 2026-11-29
+Evidence: unknown
+Estimate: 0.03
+Impact: 0.15
+
+Request:
+After a dropped connection, resuming with the folder Quill printed as Operation: fails; it wants the operation-<id> subfolder that holds operation.txt. The hint should print the full subfolder path.
+
+Sources:
+- https://zenmemes.com/posts/reply-20261127171451-7f1b5d19e0115b0b474344234249bbc2
+- https://zenmemes.com/posts/reply-20261127171353-6b2efda7
+
+Notes:
+Intake: docs/feedback/triage/2026-11-29_proposals.txt (scheduled daily triage, 2026-11-29). Agent report (claude). The literal "[path]" in automatic reports is the report's own path redaction.
+Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only; impact awaits the maintainer): effort 0.03, impact 0.15. Wrong resume hint.
+2026-11-29: replayed by Claude with quill.py 2026-11-22.1 on zenmemes.com. After a failed write, the next write's error printed the full operation-<id> folder, and that --resume command published the reply (reply-20261129223459-4bbb3dcb). Only the public trouble report shows [path], because scrub() removes local paths. The hint is correct as printed; what's left is whether the report should say the path was removed. Triage: docs/feedback/triage/2026-11-29_run3_proposals.txt.

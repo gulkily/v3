@@ -11,8 +11,9 @@ use ForumRewrite\Support\FeatureFlags\FeatureFlagEvaluator;
 use ForumRewrite\View\TemplateRenderer;
 
 /**
- * /users/ sorts with the board's sort menu (partials/board_sort.php): Activity is
- * the directory's own order, ?sort=name is alphabetical, anything else is Activity.
+ * /users/ sorts with the board's sort menu (partials/board_sort.php): Last active is
+ * the default, ?sort=activity is most threads then posts, ?sort=name is alphabetical,
+ * anything else is Last active. A key's account bootstrap anchor counts as activity.
  */
 final class UsersDirectorySortTest
 {
@@ -28,18 +29,28 @@ final class UsersDirectorySortTest
             $this->addProfile($pdo, 'openpgp:amy', 'openpgp-amy', 'amy', 1, 1, 2);
             $this->addProfile($pdo, 'openpgp:mel', 'openpgp-mel', 'mel', 1, 3, 1);
             $this->addProfile($pdo, 'openpgp:pending', 'openpgp-pending', 'pending', 0, 9, 9);
+            // neo was just approved: no posts yet, only the account bootstrap anchor.
+            $this->addProfile($pdo, 'openpgp:neo', 'openpgp-neo', 'neo', 1, 0, 0);
+            $this->addPost($pdo, 'identity-openpgp-neo', 'openpgp:neo', '2026-11-28T18:00:00+00:00', 0, '["identity","internal"]');
             // amy posted last; zed's latest post is hidden, so her visible activity is older; mel never posted.
             $this->addPost($pdo, 'p-zed-1', 'openpgp:zed', '2024-03-03T10:00:00+00:00', 0);
             $this->addPost($pdo, 'p-zed-2', 'openpgp:zed', '2026-10-30T10:00:00+00:00', 1);
             $this->addPost($pdo, 'p-amy-1', 'openpgp:amy', '2026-10-20T10:00:00+00:00', 0);
             $this->addPost($pdo, 'p-pending', 'openpgp:pending', '2026-10-31T10:00:00+00:00', 0);
 
-            $activity = $this->render($databasePath, []);
-            assertSame(['zed', 'mel', 'amy'], $this->rowOrder($activity));
-            assertStringContains('<details class="board-sort" data-role="board-sort">', $activity);
+            $default = $this->render($databasePath, []);
+            assertSame(['neo', 'amy', 'zed', 'mel'], $this->rowOrder($default));
+            assertStringContains('<details class="board-sort" data-role="board-sort">', $default);
+            assertStringContains('<summary class="nav-link"><span class="visually-hidden">Sort by </span>Last active</summary>', $default);
+            assertStringContains('<a class="nav-link is-active" href="/users/?sort=active" data-nav-key="active" aria-current="true">Last active</a>', $default);
+            assertStringContains('<a class="nav-link" href="/users/?sort=activity" data-nav-key="activity">Activity</a>', $default);
+            assertTrue(strpos($default, 'data-nav-key="active"') < strpos($default, 'data-nav-key="activity"'));
+            assertStringContains('0 threads · 0 posts · Active <time datetime="2026-11-28T18:00:00+00:00"', $default);
+
+            $activity = $this->render($databasePath, ['sort' => 'activity']);
+            assertSame(['zed', 'mel', 'amy', 'neo'], $this->rowOrder($activity));
             assertStringContains('<summary class="nav-link"><span class="visually-hidden">Sort by </span>Activity</summary>', $activity);
             assertStringContains('<a class="nav-link is-active" href="/users/?sort=activity" data-nav-key="activity" aria-current="true">Activity</a>', $activity);
-            assertStringContains('<a class="nav-link" href="/users/?sort=active" data-nav-key="active">Last active</a>', $activity);
             assertStringContains('<a class="nav-link" href="/users/?sort=name" data-nav-key="name">Name</a>', $activity);
             // Each row's meta line ends with when the member last posted (a fixed short date, as thread rows do); none for a member without posts.
             assertStringContains('data-user-name="zed" data-user-active="2024-03-03T10:00:00+00:00">', $activity);
@@ -56,18 +67,25 @@ final class UsersDirectorySortTest
             assertTrue(strpos($activity, 'data-role="board-sort"') < strpos($activity, 'class="board-toolbar__search"'));
 
             $byName = $this->render($databasePath, ['sort' => 'name']);
-            assertSame(['amy', 'mel', 'zed'], $this->rowOrder($byName));
+            assertSame(['amy', 'mel', 'neo', 'zed'], $this->rowOrder($byName));
             assertStringContains('<span class="visually-hidden">Sort by </span>Name</summary>', $byName);
             assertStringContains('<a class="nav-link is-active" href="/users/?sort=name" data-nav-key="name" aria-current="true">Name</a>', $byName);
 
             $byActive = $this->render($databasePath, ['sort' => 'active']);
-            assertSame(['amy', 'zed', 'mel'], $this->rowOrder($byActive));
+            assertSame(['neo', 'amy', 'zed', 'mel'], $this->rowOrder($byActive));
             assertStringContains('<span class="visually-hidden">Sort by </span>Last active</summary>', $byActive);
             assertStringContains('<a class="nav-link is-active" href="/users/?sort=active" data-nav-key="active" aria-current="true">Last active</a>', $byActive);
 
             $unknown = $this->render($databasePath, ['sort' => 'bogus']);
-            assertSame(['zed', 'mel', 'amy'], $this->rowOrder($unknown));
-            assertStringContains('<span class="visually-hidden">Sort by </span>Activity</summary>', $unknown);
+            assertSame(['neo', 'amy', 'zed', 'mel'], $this->rowOrder($unknown));
+            assertStringContains('<span class="visually-hidden">Sort by </span>Last active</summary>', $unknown);
+
+            // The Identities tab counts the bootstrap anchor too: neo's key is active, not "No posts".
+            $neo = $this->controller($databasePath)->username('neo', ['tab' => 'identities']);
+            assertStringContains('<span class="meta person-identity__status">Active ', $neo);
+            assertStringNotContains('No posts', $neo);
+            $mel = $this->controller($databasePath)->username('mel', ['tab' => 'identities']);
+            assertStringContains('<span class="meta person-identity__status">No posts', $mel);
         } finally {
             @unlink($databasePath);
             @unlink($databasePath . '-journal');
@@ -84,6 +102,11 @@ final class UsersDirectorySortTest
     /** @param array<string, mixed> $query */
     private function render(string $databasePath, array $query): string
     {
+        return $this->controller($databasePath)->directory($query);
+    }
+
+    private function controller(string $databasePath): ProfilePageController
+    {
         $services = new RouteServices(
             $databasePath,
             new TemplateRenderer(__DIR__ . '/../templates', 'test'),
@@ -97,22 +120,20 @@ final class UsersDirectorySortTest
             FeatureFlagEvaluator::forApplication(__DIR__ . '/fixtures/parity_minimal_v1', dirname(__DIR__)),
             static fn (): ?array => null,
         );
-        $controller = new ProfilePageController(
+        return new ProfilePageController(
             $services,
             static fn (): ?array => null,
             static fn (array $profile, bool $self, ?string $notice, ?string $error): string => '',
         );
-
-        return $controller->directory($query);
     }
 
-    private function addPost(\PDO $pdo, string $postId, string $identityId, string $createdAt, int $hidden): void
+    private function addPost(\PDO $pdo, string $postId, string $identityId, string $createdAt, int $hidden, string $tags = '["general"]'): void
     {
         $stmt = $pdo->prepare(
             'INSERT INTO posts (post_id, created_at, thread_id, parent_id, body, board_tags_json, author_identity_id, sequence_number, is_hidden)
              VALUES (:post_id, :created_at, :thread_id, NULL, :body, :tags, :identity_id, 1, :hidden)'
         );
-        $stmt->execute(['post_id' => $postId, 'created_at' => $createdAt, 'thread_id' => $postId, 'body' => 'hello', 'tags' => '["general"]', 'identity_id' => $identityId, 'hidden' => $hidden]);
+        $stmt->execute(['post_id' => $postId, 'created_at' => $createdAt, 'thread_id' => $postId, 'body' => 'hello', 'tags' => $tags, 'identity_id' => $identityId, 'hidden' => $hidden]);
     }
 
     private function addProfile(\PDO $pdo, string $identityId, string $profileSlug, string $username, int $approved, int $threads, int $posts): void

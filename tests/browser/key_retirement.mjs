@@ -58,7 +58,7 @@ try {
  assert.equal((await (await fetch(base+'/api/key_retirement_status?target_identity_id=openpgp:'+target.fp)).json()).status,'retired');
  assert.equal(await m.evaluate(()=>localStorage.getItem('forum_pki_private_key')),member.privateKey);
  assert.equal(await m.locator('[data-signed-approval-form]').count(),0);
- await m.goto(base+'/tools/user-access/pending/');assert.equal(await m.locator(`a[href*="${target.fp}"]`).count(),0);
+ await m.goto(base+'/users/pending');assert.equal(await m.locator(`a[href*="${target.fp}"]`).count(),0);
  await m.goto(base+'/user/'+member.name);assert.match(await m.locator('#account-keys').textContent(),/Retired/);
  await m.goto(base+'/forte/profiles/openpgp-'+target.fp);assert.match(await m.locator('body').textContent(),/Retired/);
  // Operator replaces the last unchanged key through the ordinary approval UI first.

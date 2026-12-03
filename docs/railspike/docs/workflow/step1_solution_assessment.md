@@ -15,7 +15,7 @@ When [extended estimates](../effort-estimation.md#extended-estimates) are enable
 Resolve uncertainty when there are multiple viable approaches, complex trade-offs, or an unclear direction before investing in further planning.
 
 ## Deliverable
-- Ultra-concise comparison document (≤1 page) located in `docs/plans/`
+- Ultra-concise comparison document located in `docs/plans/`: about a three-minute read (about 600 words), with about 100 words per option; see [plan length](../../RAILSPIKE.md#plan-length)
 - Filename: `{feature_name}_step1_solution_assessment.md`
 
 ## Structure
@@ -25,7 +25,7 @@ Resolve uncertainty when there are multiple viable approaches, complex trade-off
 - When the query alone would leave the requested outcome unclear, follow it with `## Understood Intent`: a brief, clearly labeled statement of the inferred goal and relevant context. Do not invent scope or replace the original query; omit this section when it adds no useful clarification.
 - Problem statement (1 sentence)
 - ≥2 solution options tagged sequentially (Option A/B/C/etc.). After its estimate line when enabled, start each option with one concise standalone paragraph explaining the approach and how it addresses the problem, then list pros/cons as bullets.
-- Recommendation, including vertical-slice viability
+- Recommendation, including vertical-slice viability. If the recommended estimate is above 1.0, discuss a split and suggest an [epic checklist](epic_checklist.md); create one only on request
 - In extended mode, put a standalone bold `Estimate: <value>` line directly beneath each option heading, before its approach paragraph; keep driver/uncertainty and shared metadata separate. Use a dedicated estimate column for a comparison table. Follow [estimate presentation](../effort-estimation.md#estimate-presentation), including the separate cycle estimate and plain numbers without approximation signs.
 - Sign beneath each authored/revised contribution using [agent attribution](../../RAILSPIKE.md#agent-attribution); include model/settings only when verified and preserve prior signatures.
 
@@ -45,4 +45,4 @@ After writing Step 1, only if the conversation already contained discussion befo
 
 > Reminder: Now is a good opportunity to /new or /clear.
 
-The reminder is advisory; do not require a reset or repeat it on revisions or resumption. Request “Approved Step 1” and stop. Do not create Step 2 until the user explicitly responds with “Approved Step 1.” When approval arrives, continue with `docs/workflow/step2_feature_description.md`.
+The reminder is advisory; to carry the cycle into a new chat, the user can ask for a [handoff prompt](../../RAILSPIKE.md#handoff-prompts). Do not require a reset or repeat it on revisions or resumption. Request “Approved Step 1” and stop. Do not create Step 2 until the user explicitly responds with “Approved Step 1.” When approval arrives, follow the [approval commit gate](../../RAILSPIKE.md#approval-commit-gate): establish the host branch/folder, commit and verify the approved Step 1 (or record an explicit no-commit override). Only then continue with `docs/workflow/step2_feature_description.md`.

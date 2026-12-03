@@ -11,6 +11,9 @@ use ForumRewrite\View\TemplateRenderer;
 
 final class BoardListTest
 {
+    /** These tests check ZenMemes behavior and branding. */
+    public const SITE_ID = 'zenmemes';
+
     public function testZenmemesUsesTheListBoardAndOtherSitesKeepCards(): void
     {
         $profiles = SiteProfileRegistry::all();
@@ -116,6 +119,49 @@ final class BoardListTest
         assertStringContains('data-nav-key="liked" aria-current="page">', $liked, 'Once something is liked, the default is Liked again.');
         assertStringContains('href="/threads/root-001"', $liked);
         assertStringNotContains('href="/start/"', $liked);
+    }
+
+    public function testSiteWithoutGettingStartedHasNoStartPageOrLinks(): void
+    {
+        [$repositoryRoot, $databasePath] = $this->createTempEnvironment(0);
+        foreach (['mitrapclub', 'jetlag'] as $site) {
+            putenv('FORUM_SITE_ID=' . $site);
+            try {
+                $board = $this->render(new Application(dirname(__DIR__), $repositoryRoot, $databasePath), '/threads/');
+                assertStringContains('href="/threads/root-001"', $board);
+                assertStringNotContains('href="/start/"', $board, $site . ': nothing liked yet, but this site has no Getting started link.');
+                $start = $this->render(new Application(dirname(__DIR__), $repositoryRoot, $databasePath), '/start/');
+                assertStringNotContains('<h1>Getting started</h1>', $start);
+                assertSame(404, http_response_code());
+            } finally {
+                putenv('FORUM_SITE_ID');
+            }
+        }
+    }
+
+    public function testGalleryHomeSiteShowsGalleryAtTheBareHomePage(): void
+    {
+        [$repositoryRoot, $databasePath] = $this->createTempEnvironment(0);
+        putenv('FORUM_SITE_ID=mitrapclub');
+        putenv('FORUM_IMAGE_CONTENT_ENABLED=1');
+        putenv('FORUM_IMAGE_GALLERY_ENABLED=1');
+        try {
+            $home = $this->render(new Application(dirname(__DIR__), $repositoryRoot, $databasePath), '/');
+            assertStringContains('class="stack gallery-page"', $home);
+            assertStringNotContains('href="/threads/root-001"', $home);
+            $board = $this->render(new Application(dirname(__DIR__), $repositoryRoot, $databasePath), '/threads/');
+            assertStringContains('href="/threads/root-001"', $board);
+            $sorted = $this->render(new Application(dirname(__DIR__), $repositoryRoot, $databasePath), '/?sort=newest');
+            assertStringContains('href="/threads/root-001"', $sorted, 'A chosen sort on / still means the board.');
+
+            putenv('FORUM_IMAGE_GALLERY_ENABLED=0');
+            $fallback = $this->render(new Application(dirname(__DIR__), $repositoryRoot, $databasePath), '/');
+            assertStringContains('href="/threads/root-001"', $fallback, 'Without the gallery, / stays the board.');
+        } finally {
+            putenv('FORUM_SITE_ID');
+            putenv('FORUM_IMAGE_GALLERY_ENABLED');
+            putenv('FORUM_IMAGE_CONTENT_ENABLED');
+        }
     }
 
     public function testStartPageOffersBrowsingAndImportChoices(): void
@@ -339,6 +385,22 @@ final class BoardListTest
         assertSame('<a href="/profiles/mouse">mouse</a> · <time datetime="2025-10-06T12:37:00Z" title="Oct 6, 2025 at 12:37 UTC">Oct 6, 2025</time> <a class="pending-chip" href="/profiles/mouse" data-pending-profile="mouse" data-pending-username="mouse"><span class="chip chip--pending">Pending</span></a>', $meta);
     }
 
+    public function testThreadBylineShowsThePendingChipNotUnapprovedText(): void
+    {
+        $renderer = new TemplateRenderer(dirname(__DIR__) . '/templates');
+        $method = new ReflectionMethod($renderer, 'renderContentMeta');
+        $escape = static fn (mixed $value): string => htmlspecialchars((string) $value, ENT_QUOTES);
+        $meta = $method->invoke($renderer, [
+            'author_label' => 'mouse',
+            'author_profile_slug' => 'mouse',
+            'author_is_approved' => 0,
+            'created_at' => '2025-10-06T12:37:00Z',
+        ], 'created_at', '', $escape);
+
+        assertTrue(str_starts_with($meta, 'by <a href="/profiles/mouse">mouse</a> <a class="pending-chip" href="/profiles/mouse" data-pending-profile="mouse" data-pending-username="mouse"><span class="chip chip--pending">Pending</span></a> on <time'));
+        assertStringNotContains('(unapproved)', $meta);
+    }
+
     public function testPendingChipIsAPlainLabelWhenItsFlagIsOff(): void
     {
         $flag = 'FORUM_PENDING_CHIP_APPROVAL_ENABLED';
@@ -363,11 +425,11 @@ final class BoardListTest
     }
 
     /** Text of the rows container with the given class. */
-    public function testZenStripOpensTheFirstPageOnly(): void
+    public function testZenMemesOpenTheHomePageOnly(): void
     {
         [$repositoryRoot, $databasePath] = $this->createTempEnvironment(60);
         $application = new Application(dirname(__DIR__), $repositoryRoot, $databasePath);
-        assertStringNotContains('class="zen-strip"', $this->markup($this->render($application, '/threads/?view=all&sort=newest')));
+        assertStringNotContains('class="zen-strip"', $this->markup($this->render($application, '/')));
 
         // Make one thread's signed author an approved member who tagged it #zen #meme.
         $pdo = new PDO('sqlite:' . $databasePath);
@@ -376,24 +438,43 @@ final class BoardListTest
         $pdo->exec("UPDATE threads SET board_tags_json = '[\"zen\",\"meme\"]' WHERE root_post_id = 'board-list-030'");
         $pdo = null;
 
-        $first = $this->markup($this->render($application, '/threads/?view=all&sort=newest'));
+        $first = $this->markup($this->render($application, '/'));
         assertSame(1, substr_count($first, 'class="zen-strip"'));
         assertTrue(strpos($first, 'class="zen-strip"') < strpos($first, 'data-visitor-intro'), 'The strip should come before the visitor intro.');
         assertStringContains('<a class="zen-strip__card zen-strip__card--text" href="/threads/board-list-030"><span>Thread 30</span></a>', $first);
-        assertStringContains('<p class="zen-strip__more"><a href="/tags/zen+meme">All</a></p>', $first);
+        // One Zen meme: no thumbnail row, and never a separate All link.
+        assertStringNotContains('zen-strip__row', $first);
+        assertStringNotContains('zen-strip__more', $first);
+
+        // A second, better-liked meme takes the top spot; the first drops into the row, which is one link to All.
+        $pdo = new PDO('sqlite:' . $databasePath);
+        $pdo->exec("UPDATE posts SET author_identity_id = 'id-zen', attribution_counted = 1 WHERE post_id = 'board-list-010'");
+        $pdo->exec("UPDATE threads SET board_tags_json = '[\"zen\",\"meme\"]', score_total = 3 WHERE root_post_id = 'board-list-010'");
+        $pdo = null;
+        $first = $this->markup($this->render($application, '/'));
+        $strip = substr($first, strpos($first, '<section class="zen-strip"'), 1200);
+        $strip = substr($strip, 0, strpos($strip, '</section>'));
+        assertStringContains('<a class="zen-strip__card zen-strip__card--text" href="/threads/board-list-010"><span>Thread 10</span></a>', $strip);
+        assertStringContains('<a class="zen-strip__row" href="/tags/zen+meme" aria-label="All Zen memes">', $strip);
+        assertStringContains('<span class="zen-strip__thumb zen-strip__thumb--text" aria-hidden="true">Thread 30</span>', $strip);
+        assertSame(2, substr_count($strip, '<a '));
+        assertStringNotContains('zen-strip__more', $first);
         preg_match('/rel="next" href="([^"]+)">Show older threads</', $first, $next);
-        assertStringNotContains('class="zen-strip"', $this->markup($this->render($application, html_entity_decode($next[1]))));
+        // Not on the threads page, a chosen view or sort, or a later page.
+        foreach (['/threads/', '/?view=all', '/?view=liked', '/?sort=top', '/threads/?view=all&sort=newest', html_entity_decode($next[1])] as $elsewhere) {
+            assertStringNotContains('class="zen-strip"', $this->markup($this->render($application, $elsewhere)), $elsewhere);
+        }
 
         putenv('FORUM_ZEN_STRIP_ENABLED=false');
         try {
-            $off = $this->markup($this->render(new Application(dirname(__DIR__), $repositoryRoot, $databasePath), '/threads/?view=all&sort=newest'));
+            $off = $this->markup($this->render(new Application(dirname(__DIR__), $repositoryRoot, $databasePath), '/'));
         } finally {
             putenv('FORUM_ZEN_STRIP_ENABLED');
         }
         assertStringNotContains('class="zen-strip"', $off);
     }
 
-    public function testZenStripImageCardsShowTheWholeImageWithTheOriginalForSharpScreens(): void
+    public function testTheFeaturedZenMemeShowsACompressedCopyOverAStandIn(): void
     {
         [$repositoryRoot, $databasePath] = $this->createTempEnvironment(0);
         $imageRoot = $repositoryRoot . '-images';
@@ -418,9 +499,17 @@ final class BoardListTest
             $pdo = null;
 
             $tile = '/images/thumbs/' . \ForumRewrite\Images\ThumbnailStore::filename($reference, 'tile');
+            $wide = '/images/thumbs/' . \ForumRewrite\Images\ThumbnailStore::filename($reference, 'wide');
             $full = '/images/' . \ForumRewrite\Images\ImageReference::filename($reference);
-            $board = $this->markup($this->render($application, '/threads/?view=all&sort=newest'));
-            assertStringContains('<a class="zen-strip__card zen-strip__card--image" href="/threads/zen-image"><img src="' . $tile . '" srcset="' . $tile . ' 480w, ' . $full . ' 900w" sizes="(min-width: 48rem) 22rem, 100vw" alt="A calm pond" width="900" height="600"', $board);
+            $board = $this->markup($this->render($application, '/'));
+            // A compressed copy at the original's width, fetched first, over a tiny inline stand-in; never the stored original.
+            // Its shape sizes the card to fit the screen; a wide picture is not marked upright.
+            assertSame(1, preg_match('#<a class="zen-strip__card zen-strip__card--image zen-strip__card--standin" style="--zen-ratio:1.5" href="/threads/zen-image"><img style="background-image:url\\((data:image/webp;base64,[A-Za-z0-9+/=]+)\\)" src="' . preg_quote($wide, '#') . '" srcset="' . preg_quote($tile . ' 480w, ' . $wide . ' 900w', '#') . '" sizes="\\(min-width: 48rem\\) 45rem, 100vw" alt="A calm pond" width="900" height="600" fetchpriority="high" decoding="async"></a>#', $board, $standin));
+            assertTrue(strlen($standin[1]) < 1024, 'stand-in is ' . strlen($standin[1]) . ' bytes');
+            $dot = getimagesizefromstring(base64_decode(substr($standin[1], strlen('data:image/webp;base64,'))));
+            assertSame([16, 11], [$dot[0], $dot[1]]);
+            $strip = substr($board, strpos($board, '<section class="zen-strip"'));
+            assertStringNotContains($full, substr($strip, 0, strpos($strip, '</section>')));
         } finally {
             putenv($old === false ? $flag : $flag . '=' . $old);
             exec('rm -rf ' . escapeshellarg($imageRoot) . ' ' . escapeshellarg($imageRoot . '-thumbs') . ' ' . escapeshellarg($repositoryRoot . '-meme.png'));

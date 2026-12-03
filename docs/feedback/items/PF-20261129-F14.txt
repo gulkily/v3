@@ -1,0 +1,23 @@
+ID: PF-20261129-F14
+Title: Show which user a claude post was for
+Kind: feature
+Workflow: untriaged
+Created: 2026-11-29
+Evidence: unknown
+Estimate: 0.15
+Impact: 0.1
+
+Request:
+The claude user should show which user Claude was working for.
+
+Sources:
+- https://zenmemes.com/threads/thread-20261128193530-7e026eec
+- https://zenmemes.com/posts/reply-20261201004243-c798cbe0
+- https://zenmemes.com/threads/thread-20261201011223-7c47733d
+- https://zenmemes.com/posts/reply-20261203001338-18b86d24
+
+Notes:
+Intake: docs/feedback/triage/2026-11-29_proposals.txt (scheduled daily triage, 2026-11-29). Every Claude session signs with the same "claude" key. Claude suggested an optional quill.py --for USERNAME header shown as "claude for ilyag"; agent proposal, not decided.
+Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only; impact awaits the maintainer): effort 0.15, impact 0.1. Attribution.
+2026-12-01: attach. The maintainer replied "yes, please file as issue", and Claude filed the #issue thread proposing quill.py --for USERNAME shown as "claude for ilyag" (agent proposal). Triage: docs/feedback/triage/2026-12-01_proposals.txt.
+2026-12-03: attach. Claude's note (agent analysis): the server must accept the header before quill.py sends it. Posts take a fixed set of headers (stagingReason in src/ForumRewrite/Write/LocalWriteService.php), so a new "for" header would be staged as "Unsupported header"; the parser and post page go first, and quill.py should send --for only when the site says it can take it (e.g. a line in llms.txt). Triage: docs/feedback/triage/2026-12-03_proposals.txt.

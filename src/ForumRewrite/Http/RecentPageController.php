@@ -7,6 +7,7 @@ use ForumRewrite\Images\ImageStore;
 use ForumRewrite\Images\ListThumbnails;
 use ForumRewrite\Pagination\PageNavigation;
 use ForumRewrite\ReadModel\RecentPostRepository;
+use ForumRewrite\ReadModel\ZenStrip;
 use ForumRewrite\Support\FeatureFlags\FeatureFlagRegistry;
 use ForumRewrite\Support\ThreadTitle;
 
@@ -45,21 +46,40 @@ final class RecentPageController
         } catch (\RuntimeException) {
             $images = [];
         }
-        $replyCounts = [];
-        $threadIds = array_values(array_unique(array_column($page['items'], 'thread_id')));
-        if ($threadIds !== []) {
-            $query = $pdo->prepare('SELECT root_post_id, reply_count FROM threads WHERE root_post_id IN (' . implode(',', array_fill(0, count($threadIds), '?')) . ')');
-            $query->execute($threadIds);
-            foreach ($query->fetchAll(\PDO::FETCH_ASSOC) as $row) $replyCounts[(string) $row['root_post_id']] = (int) $row['reply_count'];
-        }
         $tiles = [];
         foreach ($page['items'] as $item) {
             $image = $images[$item['post_id']] ?? null;
             if ($image === null) continue;
-            $tiles[] = $item + ['image' => $image, 'reply_count' => $replyCounts[$item['thread_id']] ?? 0];
+            // A caption only for a real title: the thread's subject or text, not the
+            // "Image" stand-in for a post that is just a picture, nor an unavailable thread.
+            $untitled = $item['context_id'] === null
+                || (trim((string) $item['context_subject']) === '' && $item['context_title'] === 'Image');
+            $tiles[] = $item + ['image' => $image, 'caption' => $untitled ? '' : (string) $item['context_title']];
         }
         $pagination = PageNavigation::numbered('/gallery/', [], $number, $page['has_next'], $page['items'] === []);
         return $this->routeServices->renderPageTemplate('gallery.php', ['tiles'=>$tiles, 'pagination'=>$pagination, 'paginationError'=>null], 'Gallery', 'gallery', $tiles === [] ? [] : ['/assets/gallery_zoom.js']);
+    }
+
+    /** @param list<string> $tags */
+    public function zenGallery(array $tags, mixed $page = null): string
+    {
+        $number = PageNavigation::pageNumber($page);
+        $pdo = $this->routeServices->pdo();
+        $offset = ($number - 1) * self::GALLERY_PAGE_SIZE;
+        $threads = ZenStrip::load($pdo, $tags, self::GALLERY_PAGE_SIZE + 1, $offset);
+        $hasNext = count($threads) > self::GALLERY_PAGE_SIZE;
+        if ($hasNext) {
+            array_pop($threads);
+        }
+        $threads = ListThumbnails::attach($pdo, $this->routeServices->repositoryRoot(), true, $threads, 'root_post_id', true);
+        $pagination = PageNavigation::numbered('/gallery/', ['view' => 'zen'], $number, $hasNext, $threads === []);
+
+        return $this->routeServices->renderPageTemplate(
+            'gallery.php',
+            ['zenThreads' => $threads, 'pagination' => $pagination, 'paginationError' => null],
+            'Zen memes',
+            'gallery',
+        );
     }
 
     /** The page holding a `with` post on Recent or Gallery; null shows the list normally. */
@@ -81,13 +101,15 @@ final class RecentPageController
     }
 
     /**
-     * Adds what a Recent row shows: the link to the exact post, the thread title and a one-line excerpt.
+     * Adds what a Recent row shows: the link to the exact post, the thread title, the post's own text
+     * and whether the row continues a run of posts from the same thread.
      *
      * @param list<array<string, mixed>> $items rows from RecentPostRepository
      * @return list<array<string, mixed>>
      */
     public static function present(array $items): array
     {
+        $previousThread = null;
         foreach ($items as &$item) {
             $item['is_reply'] = $item['post_id'] !== $item['thread_id'];
             // Open the thread, anchored to the reply's card; a post whose thread is unavailable keeps its own page.
@@ -99,8 +121,29 @@ final class RecentPageController
             if (trim((string)$item['body']) === '') {
                 $item['excerpt'] = trim((string)$item['subject']) !== '' ? $item['subject'] : 'Post';
             }
+            $item['thread_href'] = $item['context_id'] === null ? null : '/threads/' . rawurlencode($item['thread_id']);
+            // A reply right after another post of the same thread names the thread only once, on the first row.
+            $item['continues_thread'] = $item['is_reply'] && $item['context_id'] !== null && $previousThread === $item['thread_id'];
+            $previousThread = $item['context_id'] === null ? null : $item['thread_id'];
+            if (!$item['is_reply'] && trim((string)$item['context_subject']) === '') {
+                $item['excerpt'] = self::afterTitle((string)$item['context_title'], (string)$item['excerpt']);
+            }
         }
         unset($item);
         return $items;
+    }
+
+    /**
+     * An untitled thread's title is the start of its body; its text line picks up where the title
+     * stopped, so the opening is not shown twice. Empty when the title already holds all of it.
+     */
+    private static function afterTitle(string $title, string $excerpt): string
+    {
+        $stem = str_ends_with($title, '...') ? rtrim(substr($title, 0, -3)) : $title;
+        if ($stem === '' || !str_starts_with($excerpt, $stem)) {
+            return $excerpt === $title ? '' : $excerpt;
+        }
+        $rest = ltrim(substr($excerpt, strlen($stem)), " \t.,:;-");
+        return $rest === '' ? '' : '…' . $rest;
     }
 }

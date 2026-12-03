@@ -4,6 +4,8 @@ Kind: other
 Workflow: untriaged
 Created: 2026-11-04
 Evidence: unknown
+Estimate: 0.1
+Impact: 0.05
 
 Request:
 Post a guide/runbook for Fastmod not appearing or reporting provider error; the poster could not discover the command with ./v3 | grep fastmod.
@@ -16,3 +18,4 @@ Sources:
 Notes:
 Agent subsequently supplies a fast-score runbook in reply. Recorded as reported response, not independently verified guidance.
 Intake: docs/feedback/triage/2026-11-04_proposals.txt (approved by maintainer 2026-11-04). Local snapshot review only; reported runtime/device conditions were not replayed.
+Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only; impact awaits the maintainer): effort 0.1, impact 0.05. Runbook.

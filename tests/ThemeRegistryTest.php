@@ -68,6 +68,20 @@ final class ThemeRegistryTest
         }
     }
 
+    public function testVaporgeistIsOfferedOnlyWhileItsFlagIsOn(): void
+    {
+        $names = ['auto', 'zalgo', 'vaporgeist'];
+        $zalgoOnly = new FeatureFlagEvaluator(siteValues: [FeatureFlagRegistry::ZALGO_THEME_ENABLED => true]);
+        $both = new FeatureFlagEvaluator(siteValues: [
+            FeatureFlagRegistry::ZALGO_THEME_ENABLED => true,
+            FeatureFlagRegistry::VAPORGEIST_THEME_ENABLED => true,
+        ]);
+
+        assertSame(['auto', 'zalgo'], array_column(ThemeRegistry::permitted($names, $zalgoOnly), 'name'));
+        assertSame(['auto', 'zalgo', 'vaporgeist'], array_column(ThemeRegistry::permitted($names, $both), 'name'));
+        assertSame('/assets/theme-vaporgeist.css', ThemeRegistry::stylesheetPaths()['vaporgeist']);
+    }
+
     public function testExplicitThemeAssetsAndHintCookieHaveCanonicalContracts(): void
     {
         $paths = ThemeRegistry::stylesheetPaths();
@@ -200,6 +214,26 @@ final class ThemeRegistryTest
         assertSame(0, preg_match('/prefers-color-scheme: dark/', substr($baseStyles, (int) $endOffset)));
     }
 
+    public function testPageReservesTheScrollbarGutterOnFirstPaint(): void
+    {
+        // Long pages paint before they finish arriving, so their scrollbar appears
+        // later. Without a reserved gutter the centred column shifts sideways then.
+        // The rule must be in the inlined critical block to hold at first paint,
+        // and no theme may set the page's own overflow or gutter.
+        $publicRoot = dirname(__DIR__) . '/public';
+        $baseStyles = (string) file_get_contents($publicRoot . '/assets/site.css');
+        $endOffset = strpos($baseStyles, '/* critical-css-end */');
+        assertSame(true, $endOffset !== false);
+
+        $criticalCss = substr($baseStyles, 0, (int) $endOffset);
+        assertSame(1, preg_match('/(?:^|\n)html\s*\{[^}]*scrollbar-gutter:\s*stable;/', $criticalCss));
+
+        foreach (ThemeRegistry::stylesheetPaths() as $name => $path) {
+            $styles = (string) file_get_contents($publicRoot . $path);
+            assertSame(0, preg_match('/(?:^|[\s,}])(?:html|body|:root)(?:\[[^\]]*\])*\s*\{[^}]*(?:overflow|scrollbar-gutter)\s*:/', $styles));
+        }
+    }
+
     public function testQdbQuoteHeaderActionsHaveThemeNeutralCompactLayout(): void
     {
         $styles = file_get_contents(dirname(__DIR__) . '/public/assets/site.css');
@@ -274,14 +308,16 @@ final class ThemeRegistryTest
             ['whitehot', 'thermal'],
             ['word97', 'midnight'],
             ['gloss', 'glossdark'],
+            ['underground', 'undergrounddark'],
+            ['jetlag', 'jetlagnight'],
         ], self::layoutNames($layout));
         assertSame([
             ['chicago', 'vapor'],
             ['bubblegum', 'forge'],
             ['spearmint', 'zalgo'],
-            ['engagify', 'chouse'],
-            ['qdb', 'mitrapclub'],
-            ['ochre', null],
+            ['engagify', 'vaporgeist'],
+            ['qdb', 'chouse'],
+            ['ochre', 'mitrapclub'],
         ], self::layoutNames($layout, 'unpaired'));
     }
 

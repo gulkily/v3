@@ -17,6 +17,20 @@ final class ThreadLabels
     /** A hashtag that renders as a tag link (View\PostHashtags). */
     private const LINK_HASHTAG = '~(?<![\p{L}\p{N}\p{M}_/#&-])#([a-z0-9]+(?:-[a-z0-9]+)*)(?![\p{L}\p{N}\p{M}_-])~u';
 
+    /** Labels a card already shows through its Like button and signals line. */
+    private const REACTIONS = ['like', 'flag'];
+
+    /**
+     * A byline's labels without the reactions the card shows elsewhere (#like is the Like count).
+     *
+     * @param list<string> $labels
+     * @return list<string>
+     */
+    public static function withoutReactions(array $labels): array
+    {
+        return array_values(array_filter($labels, static fn (string $label): bool => !in_array($label, self::REACTIONS, true)));
+    }
+
     /** @return list<string> labels in first-seen order; quoted (`>`) lines are skipped */
     public static function fromBody(string $body): array
     {

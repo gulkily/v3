@@ -206,6 +206,75 @@ NODE;
         assertTrue(!in_array('/offline/snapshot.sqlite3', $outcome['stored'], true), 'A missing snapshot must not be cached.');
     }
 
+    /** private_site_offline: a refresh on a private site, signed in ('member') or not ('signed-out'). */
+    private function privateSiteRefresh(string $site): array
+    {
+        $script = <<<'NODE'
+const fs = require('fs');
+const vm = require('vm');
+const source = fs.readFileSync(process.argv[1], 'utf8');
+const site = process.argv[2];
+async function refresh() {
+  const listeners = {};
+  const stored = [];
+  const port = { messages: [], postMessage(message) { this.messages.push(message); } };
+  const context = {
+    URL, Request, Response, Promise, TextEncoder, crypto: require('crypto').webcrypto, console: { info() {}, error() {} },
+    self: {
+      location: { href: 'https://forum.test/service_worker.js', origin: 'https://forum.test' },
+      navigator: { onLine: true },
+      addEventListener(type, listener) { listeners[type] = listener; },
+      skipWaiting() { return Promise.resolve(); },
+      clients: { claim() { return Promise.resolve(); } }
+    },
+    caches: {
+      open() { return Promise.resolve({ put(request) { stored.push(new URL(request.url || request).pathname); return Promise.resolve(); }, match() { return Promise.resolve(undefined); }, keys() { return Promise.resolve([]); } }); },
+      keys() { return Promise.resolve([]); }, delete() { return Promise.resolve(true); }
+    },
+    fetch: async function (request) {
+      const pathname = new URL(request.url).pathname;
+      if (site === 'signed-out' || request.credentials === 'omit') return new Response('sign in', { status: 401 });
+      if (pathname === '/offline/update.sqlite3') return new Response('none', { status: 404 });
+      const body = pathname === '/offline/reader/' ? '<script src="/assets/offline_reader.js"></script>' : pathname === '/offline/snapshot.sqlite3' ? 'SQLite format 3' : 'page';
+      return new Response(body, { status: 200 });
+    }
+  };
+  vm.runInNewContext(source, context);
+  let completion;
+  listeners.message({ data: { type: 'refresh-offline-reader', force: true }, ports: [port], waitUntil(promise) { completion = promise; } });
+  await completion.catch(() => {});
+  return { result: port.messages[0], stored };
+}
+refresh().then((outcome) => process.stdout.write(JSON.stringify(outcome)));
+NODE;
+        exec(sprintf('node -e %s %s %s', escapeshellarg($script), escapeshellarg(__DIR__ . '/../public/service_worker.js'), escapeshellarg($site)) . ' 2>&1', $output, $exitCode);
+        if ($exitCode !== 0) {
+            throw new RuntimeException('Worker private-site refresh contract failed: ' . implode("\n", $output));
+        }
+
+        return json_decode(implode("\n", $output), true, 512, JSON_THROW_ON_ERROR);
+    }
+
+    public function testPrivateSiteRefreshSavesTheMembersSnapshot(): void
+    {
+        $outcome = $this->privateSiteRefresh('member');
+
+        assertSame('ready', $outcome['result']['status']);
+        foreach (['/offline/reader/', '/offline/', '/compose/reply', '/assets/offline_reader.js', '/offline/snapshot.sqlite3'] as $path) {
+            assertTrue(in_array($path, $outcome['stored'], true), $path . ' should be saved for a member.');
+        }
+    }
+
+    public function testPrivateSiteRefreshWithoutASessionKeepsTheSavedCopy(): void
+    {
+        // An expired session: report the refusal, and write nothing over the last saved copy.
+        $outcome = $this->privateSiteRefresh('signed-out');
+
+        assertSame('error', $outcome['result']['status']);
+        assertStringContains('HTTP 401', $outcome['result']['errorMessage']);
+        assertSame([], $outcome['stored']);
+    }
+
     public function testReaderRevisionFollowsEmbeddedSnapshotRevisionAndIsStoredByRefresh(): void
     {
         $script = <<<'NODE'
@@ -486,6 +555,129 @@ NODE;
         assertSame('outbox', $result['shell']);
     }
 
+    /** private_site_offline: sign-out removes the site's offline caches on a private site only. */
+    private function dropOnSignOut(bool $privateSite): array
+    {
+        $script = <<<'NODE'
+const fs = require('fs'), vm = require('vm');
+const privateSite = process.argv[2] === '1';
+let names = ['zenmemes-offline-reader-v16', 'zenmemes-offline-reader-nav-copy', 'someone-elses-cache'];
+const window = {
+  forumBrowserRuntime: { offlineDiagnosticKey: 'zenmemes-offline-registration-error', offlineCachePrefix: 'zenmemes-offline-reader-' },
+  caches: { keys: async () => names, delete: async (name) => { names = names.filter((n) => n !== name); return true; } },
+  addEventListener() {}, localStorage: { setItem() {}, removeItem() {} }, location: { href: 'https://forum.test/', origin: 'https://forum.test' }
+};
+const document = { documentElement: { getAttribute: (name) => name === 'data-approved-members-only' ? (privateSite ? '1' : '0') : null } };
+const navigator = { serviceWorker: { addEventListener() {} }, onLine: true };
+vm.runInNewContext(fs.readFileSync(process.argv[1], 'utf8'), { window, document, navigator, console, Promise });
+window.forumDropPrivateOfflineCopies().then((dropped) => process.stdout.write(JSON.stringify({ dropped, left: names })));
+NODE;
+        exec(sprintf('node -e %s %s %s', escapeshellarg($script), escapeshellarg(__DIR__ . '/../public/assets/pwa_registration.js'), $privateSite ? '1' : '0') . ' 2>&1', $output, $exitCode);
+        if ($exitCode !== 0) {
+            throw new RuntimeException('Sign-out cache contract failed: ' . implode("\n", $output));
+        }
+
+        return json_decode(implode("\n", $output), true, 512, JSON_THROW_ON_ERROR);
+    }
+
+    public function testSignOutOnAPrivateSiteRemovesTheSavedCopies(): void
+    {
+        $outcome = $this->dropOnSignOut(true);
+
+        assertSame(['someone-elses-cache'], $outcome['left']);
+        $signing = (string) file_get_contents(__DIR__ . '/../public/assets/browser_signing.js');
+        $start = strpos($signing, 'async function clearAuthenticatedIdentity()');
+        assertStringContains('forumDropPrivateOfflineCopies', substr($signing, $start, 900));
+    }
+
+    public function testSignOutOnAPublicSiteKeepsThePublicCopy(): void
+    {
+        $outcome = $this->dropOnSignOut(false);
+
+        assertSame([], $outcome['dropped']);
+        assertSame(3, count($outcome['left']));
+    }
+
+    public function testNotificationTapOpensItsPageInTheOpenWindowOrANewOne(): void
+    {
+        $script = <<<'NODE'
+const fs = require('fs'), vm = require('vm');
+const listeners = {};
+const log = [];
+let windows = [];
+const self = {
+  location: { href: 'https://forum.test/service_worker.js', origin: 'https://forum.test' },
+  navigator: { onLine: true },
+  addEventListener(type, listener) { listeners[type] = listener; },
+  clients: { matchAll: async () => windows, openWindow: async (url) => { log.push(['open', url]); return null; } }
+};
+vm.runInNewContext(fs.readFileSync(process.argv[1], 'utf8'), { self, URL, Response, caches: {}, fetch, console });
+const win = (url, navigate) => {
+  const client = { url, focus: async () => { log.push(['focus', client.url]); return client; }, postMessage: (message) => log.push(['message', message.type, message.url]) };
+  if (navigate === 'works') client.navigate = async (to) => { log.push(['navigate', to]); return { url: to }; };
+  if (navigate === 'fails') client.navigate = async () => { throw new TypeError('not controlled'); };
+  return client;
+};
+const tap = (url) => new Promise((done) => listeners.notificationclick({ notification: { data: { url }, close() {} }, waitUntil: (promise) => promise.then(done) }));
+const reply = '/threads/root-1#post-reply-2';
+(async () => {
+  const results = {};
+  windows = [];
+  await tap(reply); results.closed = log.splice(0);
+  windows = [win('https://forum.test/tags/', 'works')];
+  await tap(reply); results.navigates = log.splice(0);
+  windows = [win('https://forum.test/tags/', 'fails')];
+  await tap('/messages/conversation/alice'); results.asksThePage = log.splice(0);
+  windows = [win('https://forum.test/tags/')];
+  await tap('/unread/'); results.noNavigate = log.splice(0);
+  windows = [win('https://forum.test/', 'works'), win('https://forum.test/unread/', 'works')];
+  await tap('/unread/'); results.alreadyThere = log.splice(0);
+  windows = [win('https://other.test/', 'works')];
+  await tap('https://evil.test/x'); results.otherOrigin = log.splice(0);
+  self.navigator.onLine = false;
+  windows = [];
+  await tap('/messages/conversation/alice'); await tap('/unread/'); await tap(reply); results.offline = log.splice(0);
+  process.stdout.write(JSON.stringify(results));
+})().catch((error) => { console.error(error); process.exitCode = 1; });
+NODE;
+        $output = [];
+        exec('node -e ' . escapeshellarg($script) . ' ' . escapeshellarg(__DIR__ . '/../public/service_worker.js') . ' 2>&1', $output, $code);
+        assertSame(0, $code, implode("\n", $output));
+        $r = json_decode(implode("\n", $output), true, 512, JSON_THROW_ON_ERROR);
+
+        assertSame([['open', 'https://forum.test/threads/root-1#post-reply-2']], $r['closed']);
+        assertSame([['focus', 'https://forum.test/tags/'], ['navigate', 'https://forum.test/threads/root-1#post-reply-2']], $r['navigates']);
+        assertSame([['focus', 'https://forum.test/tags/'], ['message', 'open-url', '/messages/conversation/alice']], $r['asksThePage']);
+        assertSame([['focus', 'https://forum.test/tags/'], ['message', 'open-url', '/unread/']], $r['noNavigate']);
+        assertSame([['focus', 'https://forum.test/unread/']], $r['alreadyThere'], 'a window already on the page is only focused');
+        assertSame([['open', 'https://forum.test/']], $r['otherOrigin'], 'another site is never opened, and its windows are not used');
+        assertSame([['open', 'https://forum.test/'], ['open', 'https://forum.test/'], ['open', 'https://forum.test/threads/root-1#post-reply-2']], $r['offline'],
+            'offline, pages with no offline copy open the home page; a thread still opens');
+    }
+
+    public function testPageFollowsOnlySameSiteOpenUrlMessages(): void
+    {
+        $script = <<<'NODE'
+const fs = require('fs'), vm = require('vm');
+let listener = null;
+const assigned = [];
+const window = {
+  forumBrowserRuntime: { offlineDiagnosticKey: 'diag' },
+  location: { origin: 'https://forum.test', href: 'https://forum.test/tags/', assign: (url) => assigned.push(url) },
+  addEventListener() {}, localStorage: { setItem() {}, removeItem() {} }
+};
+const navigator = { serviceWorker: { addEventListener(type, fn) { if (type === 'message') listener = fn; }, startMessages() {} } };
+vm.runInNewContext(fs.readFileSync(process.argv[1], 'utf8'), { window, navigator, URL, console });
+for (const data of [{ type: 'open-url', url: '/threads/t#post-p' }, { type: 'open-url', url: '//evil.test/x' }, { type: 'open-url', url: 'https://evil.test/' },
+  { type: 'open-url', url: '/tags/' }, { type: 'other', url: '/unread/' }, null]) listener({ data });
+process.stdout.write(JSON.stringify(assigned));
+NODE;
+        $output = [];
+        exec('node -e ' . escapeshellarg($script) . ' ' . escapeshellarg(__DIR__ . '/../public/assets/pwa_registration.js') . ' 2>&1', $output, $code);
+        assertSame(0, $code, implode("\n", $output));
+        assertSame(['https://forum.test/threads/t#post-p'], json_decode(implode("\n", $output), true, 512, JSON_THROW_ON_ERROR));
+    }
+
     public function testActivationRefreshesOnlyTheActiveProfileCacheFamily(): void
     {
         $script = <<<'NODE'
@@ -539,6 +731,110 @@ NODE;
 
             assertSame([$runtime['offlineCachePrefix'] . 'v13'], json_decode(implode("\n", $output), true, 512, JSON_THROW_ON_ERROR));
         }
+    }
+
+    /** @return array{fetched: list<string>, stored: list<string>, skipped: bool} */
+    /** @param string $site public, member (private site, signed in) or signed-out (private site) */
+    private function installWithExistingCaches(array $cacheNames, string $site = 'public'): array
+    {
+        $script = <<<'NODE'
+const fs = require('fs');
+const vm = require('vm');
+const source = fs.readFileSync(process.argv[1], 'utf8');
+const cacheNames = JSON.parse(process.argv[2]);
+const site = process.argv[3];
+const listeners = {};
+const fetched = [];
+const credentials = [];
+const stored = [];
+let skipped = false;
+const context = {
+  URL, Request, Response, Promise, TextEncoder, crypto: require('crypto').webcrypto, console: { info() {}, error() {} },
+  self: {
+    location: { href: 'https://forum.test/service_worker.js', origin: 'https://forum.test' },
+    navigator: { onLine: true },
+    addEventListener(type, listener) { listeners[type] = listener; },
+    skipWaiting() { skipped = true; return Promise.resolve(); },
+    clients: { claim() { return Promise.resolve(); } }
+  },
+  caches: {
+    open() { return Promise.resolve({ put(request) { stored.push(new URL(request.url || request).pathname); return Promise.resolve(); }, match() { return Promise.resolve(undefined); } }); },
+    keys() { return Promise.resolve(cacheNames); }, delete() { return Promise.resolve(true); }
+  },
+  fetch: async function (request) {
+    const pathname = new URL(request.url).pathname;
+    fetched.push(pathname);
+    credentials.push(pathname + ' ' + request.credentials);
+    // A private site refuses requests without a member's session.
+    if (site !== 'public' && (site === 'signed-out' || request.credentials === 'omit')) return new Response('sign in', { status: 401 });
+    return new Response(pathname === '/offline/reader/' ? '<script src="/assets/offline_reader.js"></script>' : 'asset', { status: 200 });
+  }
+};
+vm.runInNewContext(source, context);
+let completion;
+listeners.install({ waitUntil(promise) { completion = promise; } });
+completion.then(() => process.stdout.write(JSON.stringify({ fetched, stored, skipped, credentials })), (error) => process.stdout.write(JSON.stringify({ fetched, stored, skipped, credentials, failed: error.message })));
+NODE;
+        $command = sprintf(
+            'node -e %s %s %s',
+            escapeshellarg($script),
+            escapeshellarg(__DIR__ . '/../public/service_worker.js'),
+            escapeshellarg(json_encode($cacheNames, JSON_THROW_ON_ERROR)),
+        ) . ' ' . escapeshellarg($site);
+        exec($command . ' 2>&1', $output, $exitCode);
+        if ($exitCode !== 0) {
+            throw new RuntimeException('Worker install contract failed: ' . implode("\n", $output));
+        }
+
+        return json_decode(implode("\n", $output), true, 512, JSON_THROW_ON_ERROR);
+    }
+
+    public function testFirstInstallCachesOnlyTheReaderShellSoTheWorkerActivatesAtOnce(): void
+    {
+        // Another site's cache on the same origin does not count as this site's install.
+        $outcome = $this->installWithExistingCaches(['someone-elses-cache']);
+
+        assertSame(['/offline/reader/'], $outcome['fetched']);
+        assertSame(['/offline/reader/'], $outcome['stored']);
+        assertTrue($outcome['skipped'], 'A first install should activate without waiting.');
+    }
+
+    public function testPrivateSiteFirstInstallFetchesTheShellWithTheMembersSession(): void
+    {
+        $outcome = $this->installWithExistingCaches([], 'member');
+
+        assertSame(['/offline/reader/ omit', '/offline/reader/ same-origin'], $outcome['credentials']);
+        assertSame(['/offline/reader/'], $outcome['stored']);
+        assertTrue($outcome['skipped'], 'A member\'s first install should activate at once.');
+    }
+
+    public function testPrivateSiteFirstInstallStillActivatesWhenSignedOut(): void
+    {
+        // Notifications need the worker even when the reader can't be saved yet.
+        $outcome = $this->installWithExistingCaches([], 'signed-out');
+
+        assertTrue(!isset($outcome['failed']), 'A refused shell must not fail the install: ' . ($outcome['failed'] ?? ''));
+        assertSame([], $outcome['stored']);
+        assertTrue($outcome['skipped'], 'The worker should still activate.');
+    }
+
+    public function testPublicSiteFetchesWithoutCookies(): void
+    {
+        $outcome = $this->installWithExistingCaches(['zenmemes-offline-reader-v15']);
+
+        foreach ($outcome['credentials'] as $line) {
+            assertTrue(str_ends_with($line, ' omit'), 'A public site never sends the session: ' . $line);
+        }
+    }
+
+    public function testUpdateInstallKeepsTheFullRefreshSoTheSnapshotIsNeverLost(): void
+    {
+        $outcome = $this->installWithExistingCaches(['zenmemes-offline-reader-v15']);
+
+        assertTrue(in_array('/offline/snapshot.sqlite3', $outcome['fetched'], true), 'An update should refetch the snapshot.');
+        assertTrue(in_array('/compose/reply', $outcome['stored'], true), 'An update should recache the compose pages.');
+        assertTrue(in_array('/assets/offline_reader.js', $outcome['stored'], true), 'An update should recache reader assets.');
+        assertTrue($outcome['skipped'], 'An update should activate without waiting.');
     }
 
     public function testFourthProfileFixtureUsesTheSameWorkerMatrix(): void

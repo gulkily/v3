@@ -1,0 +1,22 @@
+ID: PF-20261202-B01
+Title: Board filter buttons misaligned in Ochre
+Kind: bug
+Workflow: blocked
+Created: 2026-12-02
+Evidence: locally-verified
+
+Request:
+"in ochre theme, the board's buttons look misaligned?" (screenshot), then "that was an old copy of the page, but it's still an issue currently" (second screenshot).
+
+Sources:
+- https://zenmemes.com/threads/thread-20261201183456-b60c3470
+- https://zenmemes.com/posts/reply-20261201183537-50e4116f
+- https://zenmemes.com/posts/reply-20261201191523-0403d1db
+
+Done when:
+In Ochre, the board's All, Liked, Tags and Newest buttons share one top edge, and the other themes are unchanged.
+
+Notes:
+Intake: docs/feedback/triage/2026-12-02_proposals.txt (scheduled daily triage, 2026-12-02). Claude's reply reproduced it: All and Liked are flex items, while Tags and Newest are each a <summary> inside a <details> made inline-block by .nav-link, so they sit on the <details> text baseline; the parent keeps the board's 13.33px font while Ochre shrinks nav links to 12px. Proposed one-line fix (agent suggestion, measured in headless Chromium): `.board-sort > summary { display: block; }` in site.css. The maintainer has not answered the offer to open the PR.
+2026-12-03: one-shot v3/ochre_board_sort_align on fix/ochre-board-sort-align (docs/plans/ochre_board_sort_align/ochre_board_sort_align_one_shot.md), claimed in the thread (reply-20261203074526-a3bbb3d0). `.board-sort > summary { display: block; }`; tests/browser/board_toolbar_align.mjs checks every theme but Zalgo at two widths, with a Verdana-metrics stand-in that reproduces the 1.2px drop on main. Qdb had the same drop and is fixed too. Awaiting review, deployment and a look on the maintainer's iPhone.
+2026-12-03: PR #536 (completion commit 82c98ae).

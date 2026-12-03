@@ -41,9 +41,10 @@ final class PresentationSlotRegistryTest
         }
     }
 
-    public function testEachSiteResolvesItsOwnFaviconAndZenmemesKeepsTheDefault(): void
+    public function testEachSiteResolvesItsOwnFaviconAndZenmemesKeepsTheRootFavicon(): void
     {
         $expected = [
+            'plain' => '/assets/favicon-plain.ico',
             'zenmemes' => '/favicon.ico',
             'chouse' => '/assets/favicon-chouse.ico',
             'qdb' => '/assets/favicon-qdb.ico',
@@ -57,6 +58,29 @@ final class PresentationSlotRegistryTest
 
         $unselected = $profiles['chouse'];
         unset($unselected['presentationSlots']['favicon']);
-        assertSame('/favicon.ico', FaviconRegistry::resolve($unselected));
+        assertSame('/assets/favicon-plain.ico', FaviconRegistry::resolve($unselected));
+    }
+
+    public function testDefaultFaviconsCarryTabSizedImages(): void
+    {
+        foreach (['/favicon.ico', '/assets/favicon-plain.ico'] as $path) {
+            $this->assertTabSizedImages(__DIR__ . '/../public' . $path);
+        }
+    }
+
+    private function assertTabSizedImages(string $file): void
+    {
+        // Browsers draw tab icons at 16 px; a lone 32 px image downscales into a muddy edge.
+        $ico = (string) file_get_contents($file);
+        $header = unpack('vreserved/vtype/vcount', substr($ico, 0, 6));
+        assertSame(1, $header['type']);
+        $sizes = [];
+        for ($i = 0; $i < $header['count']; $i++) {
+            $width = ord($ico[6 + 16 * $i]);
+            $sizes[] = $width === 0 ? 256 : $width;
+        }
+        sort($sizes);
+        assertSame(true, in_array(16, $sizes, true), 'favicon has a 16 px image');
+        assertSame(true, in_array(32, $sizes, true), 'favicon has a 32 px image');
     }
 }

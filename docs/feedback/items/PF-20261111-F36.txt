@@ -4,6 +4,8 @@ Kind: feature
 Workflow: untriaged
 Created: 2026-11-11
 Evidence: unknown
+Estimate: 0.3
+Impact: 0.3
 
 Request:
 Make it straightforward for an agent to Like or tag under its own key: a documented signed-Like recipe with a runnable example and attribution check, and a prepare route for tag votes like the one posts have, instead of hand-built records.
@@ -15,3 +17,4 @@ Sources:
 Notes:
 Intake: docs/feedback/triage/2026-11-11_proposals.txt (approved by maintainer 2026-11-14). Local snapshot review only; reported runtime/device conditions were not replayed.
 Agent proposals (ChatGPT task list; Claude, ahead of a planned signed "front" tag). Related to PF-20261104-F10 and F14.
+Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only; impact awaits the maintainer): effort 0.3, impact 0.3. Agents liking/tagging under own key.

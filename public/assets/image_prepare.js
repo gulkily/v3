@@ -160,7 +160,16 @@
     const url = URL.createObjectURL(file), img = new Image();
     try { img.src = url; await img.decode(); return img; } finally { URL.revokeObjectURL(url); }
   }
-  async function prepare(file) {
+  // Size choices offered when attaching (PF-20261129-F11). Full is the long-standing preparation:
+  // the file's own format (JPEG or PNG). Smaller and Smallest are JPEG, offered only when they save
+  // at least 10% over every choice before them, so a row never lists two versions of the same size.
+  const CHOICES = [
+    {key:'full', label:'Full', side:OUTPUT_SIDE, quality:0.85},
+    {key:'smaller', label:'Smaller', side:OUTPUT_SIDE, quality:0.85, type:'image/jpeg'},
+    {key:'smallest', label:'Smallest', side:1024, quality:0.7, type:'image/jpeg'},
+  ];
+  const NOTE = 'Prepared still image. Animated images use a single frame; only this preview will be uploaded.';
+  async function load(file) {
     if (!file || !file.size || file.size > MAX_BYTES) throw new Error('Attach an image of at most 32 MiB.');
     const sourceBytes = await file.arrayBuffer();
     const [sourceWidth, sourceHeight, format] = dimensions(sourceBytes);
@@ -174,25 +183,57 @@
       decoding.then(late => { if (late.close) late.close(); }).catch(() => {});
       throw new Error(error.message || 'Unable to decode this image; choose another file.');
     } finally { clearTimeout(timer); }
+    const width = bitmap.width || bitmap.naturalWidth, height = bitmap.height || bitmap.naturalHeight;
+    try { bound(width, height); } catch (error) { if (bitmap.close) bitmap.close(); throw error; }
+    return {bitmap, width, height, format, details};
+  }
+  async function encode(source, type, quality, side) {
     const canvas = document.createElement('canvas');
     try {
-      const width = bitmap.width || bitmap.naturalWidth, height = bitmap.height || bitmap.naturalHeight;
-      bound(width, height);
-      let ratio = Math.min(1, OUTPUT_SIDE / Math.max(width, height));
-      const type = format === 'jpeg' ? 'image/jpeg' : 'image/png';
+      let ratio = Math.min(1, side / Math.max(source.width, source.height));
       for (let attempt = 0; attempt < 8; attempt++, ratio *= 0.8) {
-        canvas.width = Math.max(1, Math.floor(width * ratio)); canvas.height = Math.max(1, Math.floor(height * ratio));
+        canvas.width = Math.max(1, Math.floor(source.width * ratio)); canvas.height = Math.max(1, Math.floor(source.height * ratio));
         const ctx = canvas.getContext('2d');
         if (!ctx) throw new Error('Image preparation is unavailable on this device.');
-        ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-        const blob = await new Promise(resolve => canvas.toBlob(resolve, type, 0.85));
+        // JPEG has no transparency: without a white fill, transparent pixels come out black.
+        if (type === 'image/jpeg') { ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, canvas.width, canvas.height); }
+        ctx.drawImage(source.bitmap, 0, 0, canvas.width, canvas.height);
+        const blob = await new Promise(resolve => canvas.toBlob(resolve, type, quality));
         if (blob && blob.type === type && blob.size <= OUTPUT_BYTES) {
           const name = 'image.' + (type === 'image/jpeg' ? 'jpg' : 'png');
-          return {file:new File([blob], name, {type}), width:canvas.width, height:canvas.height, details, note:'Prepared still image. Animated images use a single frame; only this preview will be uploaded.'};
+          return {file:new File([blob], name, {type}), width:canvas.width, height:canvas.height};
         }
       }
       throw new Error('Unable to prepare this image within 5 MiB. Try a smaller copy.');
-    } finally { if (bitmap.close) bitmap.close(); canvas.width = canvas.height = 0; }
+    } finally { canvas.width = canvas.height = 0; }
   }
-  window.ForumImagePrepare = {prepare, photoDetails};
+  // Full only: the reply continuation path re-prepares an already prepared file with this and
+  // relies on it keeping that file's format.
+  async function prepare(file) {
+    const source = await load(file);
+    try {
+      const full = await encode(source, source.format === 'jpeg' ? 'image/jpeg' : 'image/png', 0.85, OUTPUT_SIDE);
+      return Object.assign(full, {details:source.details, note:NOTE});
+    } finally { if (source.bitmap.close) source.bitmap.close(); }
+  }
+  async function prepareChoices(file) {
+    const source = await load(file);
+    try {
+      const choices = [];
+      let failure = null;
+      for (const choice of CHOICES) {
+        if (choice.key === 'smaller' && source.format === 'jpeg') continue;
+        const type = choice.type || (source.format === 'jpeg' ? 'image/jpeg' : 'image/png');
+        let made;
+        try { made = await encode(source, type, choice.quality, choice.side); }
+        catch (error) { failure = failure || error; continue; }
+        const smallest = Math.min(...choices.map(kept => kept.file.size));
+        if (!choices.length || made.file.size <= smallest * 0.9) choices.push(Object.assign(made, {key:choice.key, label:choice.label}));
+      }
+      if (!choices.length) throw failure;
+      const chosen = choices.find(choice => choice.key === 'smaller') || choices[0];
+      return {file:chosen.file, width:chosen.width, height:chosen.height, choice:chosen.key, choices, details:source.details, note:NOTE};
+    } finally { if (source.bitmap.close) source.bitmap.close(); }
+  }
+  window.ForumImagePrepare = {prepare, prepareChoices, photoDetails};
 })();

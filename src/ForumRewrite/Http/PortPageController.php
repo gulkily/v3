@@ -12,7 +12,7 @@ use ForumRewrite\Support\FeatureFlags\FeatureFlagRegistry;
  * Porting a thread from another site (docs/concepts/ported_thread.md).
  *
  * POST /port       the bookmarklet's form, from the other site: hold the file, 303 to the preview.
- * GET  /port/<id>  the preview: title, comment count, and Port for an approved member.
+ * GET  /port/<id>  the preview: source details and Port for an approved member.
  * POST /port/<id>  Port, from the preview on this site: write the thread, 303 to it.
  *
  * The first POST carries no session cookie (SameSite=Lax), so it only holds the
@@ -54,7 +54,7 @@ final class PortPageController
     {
         $held = $this->store->find($id);
         if ($held === null) {
-            $this->message('Port expired', 'This port is no longer waiting. Tap the bookmarklet on the Hacker News page again.', 404);
+            $this->message('Port expired', 'This port is no longer waiting. Tap the bookmarklet on the original thread again.', 404);
             return;
         }
         $viewer = ($this->viewerProfile)();
@@ -93,7 +93,7 @@ final class PortPageController
     {
         $viewer = ($this->viewerProfile)();
         if (!($this->flagEnabled)(FeatureFlagRegistry::THREAD_PORT_GUESTS_ENABLED) || !RouteServices::signedInApproved($viewer)) {
-            $this->message('Port a thread', 'Use the Port HN bookmarklet on Tools → Bookmarklets on a Hacker News thread.', 200);
+            $this->message('Port a thread', 'Use a Port bookmarklet from Tools → Bookmarklets on a Hacker News or Lobsters thread.', 200);
             return;
         }
         $this->routeServices->sendHtml($this->routeServices->renderPageTemplate('port_waiting.php', [
@@ -106,7 +106,7 @@ final class PortPageController
     {
         try {
             $stmt = $this->routeServices->pdo()->prepare('SELECT post_id FROM posts WHERE ported_from = ? AND post_id = thread_id AND retracted_at IS NULL LIMIT 1');
-            $stmt->execute([PortFile::itemAddress($port->root()->id)]);
+            $stmt->execute([$port->itemAddress($port->root()->id)]);
             $id = $stmt->fetchColumn();
             return is_string($id) && $id !== '' ? $id : null;
         } catch (\Throwable) {

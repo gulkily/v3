@@ -29,8 +29,11 @@ $composerLeadFields = (string) ($composerLeadFields ?? '');
 $composerTagsSummary = implode(' ', array_map(static fn (string $tag): string => '#' . ltrim($tag, '#'), preg_split('/[\s,]+/', trim((string) $boardTags), -1, PREG_SPLIT_NO_EMPTY) ?: []));
 $composerTagsOpen = $composerFull && ((string) $boardTags !== 'general' || ($error ?? null) !== null);
 $composerEventSpan = (string) ($eventDate ?? '') !== '' && (string) ($eventEndDate ?? '') !== '' ? $eventDate . ' – ' . $eventEndDate : (string) ($eventDate ?? '');
-$composerEventValues = array_values(array_filter([$composerEventSpan, (string) ($eventTime ?? ''), (string) ($eventLocation ?? '')], static fn (string $value): bool => $value !== ''));
-$composerEventOpen = $composerEventValues !== [] || (string) ($eventLink ?? '') !== '' || (string) ($eventWhen ?? '') !== '' || ($error ?? null) !== null;
+$composerEventTime = (string) ($eventTime ?? '');
+$composerEventEndTime = (string) ($eventEndTime ?? '');
+$composerEventClock = $composerEventTime !== '' && $composerEventEndTime !== '' ? $composerEventTime . '–' . $composerEventEndTime : $composerEventTime;
+$composerEventValues = array_values(array_filter([$composerEventSpan, $composerEventClock, (string) ($eventLocation ?? '')], static fn (string $value): bool => $value !== ''));
+$composerEventOpen = $composerEventValues !== [] || $composerEventEndTime !== '' || (string) ($eventLink ?? '') !== '' || (string) ($eventWhen ?? '') !== '' || ($error ?? null) !== null;
 $composerNormalizationStatus = static fn (string $field): string => <<<HTML
   <p class="meta compose-normalization-inline" data-role="compose-field-normalization-status" data-compose-field-status-for="{$field}" hidden>
     <span data-role="compose-field-normalization-message"></span>
@@ -93,7 +96,11 @@ if (!($composerShowOptions ?? true)) {
     <button type="submit"><?= $e($composerSubmitLabel) ?></button>
 <?php ob_start(); ?>
 <?php if ($imageContentEnabled ?? false): ?>
-        <button type="button" class="image-upload-choose" hidden>Attach image</button>
+        <button type="button" class="image-upload-choose" disabled>Attach image</button>
+        <details class="image-upload-why">
+          <summary aria-label="Why Attach image is unavailable" title="Why Attach image is unavailable"><span class="compose-options-help" aria-hidden="true">i</span></summary>
+          <div class="meta" data-role="image-upload-why">Attaching an image needs JavaScript.</div>
+        </details>
 <?php endif; ?>
         <button type="submit" data-action="submit-anonymous-compose"><?= $e($composerAnonymousLabel) ?></button>
         <button type="button" data-action="save-compose-outbox" disabled>Save to Outbox</button>
@@ -102,6 +109,7 @@ if (!($composerShowOptions ?? true)) {
 <?php $composerMenuItems = (string) ob_get_clean(); ?>
 <?= $partial('partials/compose_action_menu.php', ['composeActionMenuItems' => $composerMenuItems]) ?>
   </div>
+  <p class="meta compose-guest-note">Posting as guest · <a href="/account/key/#choose-name">Choose a name</a></p>
 <?php if ($composerFull): ?>
   <input type="text" name="subject" class="compose-title" data-compose-field-label="Subject" aria-label="Title" placeholder="Title — or we’ll use your first line" value="<?= $e($subject) ?>">
 <?= $composerNormalizationStatus('subject') ?>
@@ -128,7 +136,10 @@ if (!($composerShowOptions ?? true)) {
 <?php endif; ?>
       <label>Date<input type="date" name="event_date" value="<?= $e($eventDate ?? '') ?>"<?= ($composerEventDateFixed ?? false) ? ' readonly' : '' ?>></label>
       <label>Until<input type="date" name="event_end_date" value="<?= $e($eventEndDate ?? '') ?>"></label>
-      <label>Time<input type="time" name="event_time" value="<?= $e($eventTime ?? '') ?>"></label>
+      <div class="compose-event-times">
+        <label>Time<input type="time" name="event_time" value="<?= $e($eventTime ?? '') ?>"></label>
+        <label>Ends<input type="time" name="event_end_time" value="<?= $e($eventEndTime ?? '') ?>"></label>
+      </div>
       <label>Place<input type="text" name="event_location" value="<?= $e($eventLocation ?? '') ?>"></label>
       <label>Link<input type="text" name="event_link" value="<?= $e($eventLink ?? '') ?>"></label>
     </details>

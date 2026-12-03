@@ -78,31 +78,44 @@ final class PresentationProfileMatrixTest
         }
     }
 
-    public function testZenmemesAgentPageOffersThreeCopyablePromptsWithTheRequestOrigin(): void
+    public function testZenmemesConnectYourAgentOffersOnePromptAndOthersUnderAnExpand(): void
     {
         $application = $this->application();
         $previousHost = $_SERVER['HTTP_HOST'] ?? null;
         $_SERVER['HTTP_HOST'] = 'zenmemes.example';
         putenv('FORUM_SITE_ID=zenmemes');
         try {
-            $page = $this->render($application, '/agent/');
-            // In the main nav, so no visible page title; the site's prompts follow the library.
-            assertTrue(!str_contains($page, '<h1'), 'no visible page title');
-            assertStringContains('<article class="card agent-page__prompts" id="start">', $page);
-            assertStringContains('href="/compose/thread?board_tags=prompt">Share a prompt</a>', $page);
+            $library = $this->render($application, '/agent/');
+            assertStringContains('href="/compose/thread?board_tags=prompt">Share a prompt</a>', $library);
+            assertStringContains('<p id="start"><a href="/agent/start/">Connect your agent</a>', $library);
+            assertTrue(!str_contains($library, 'id="agent-prompt-introduce"'));
+
+            $page = $this->render($application, '/agent/start/');
+            assertStringContains('<h1 class="agent-page__start-heading">Connect your agent</h1>', $page);
+            assertStringContains('<title>Connect your agent', $page);
+            // An open site: one main prompt, no members-only cases.
+            assertStringContains('<section class="agent-page__connect" data-connect-case="open">', $page);
+            assertStringContains('Please read http://zenmemes.example/agent/setup.txt and set yourself up on zenmemes as my agent.', $page);
+            assertSame(false, str_contains($page, 'data-connect-case="member"') || str_contains($page, 'data-connect-case="visitor"'));
+            assertTrue(strpos($page, 'data-connect-case="open"') < strpos($page, '<details class="agent-page__more">'));
+            assertStringContains('<summary>Other prompts</summary>', $page);
+            assertSame(false, str_contains($page, 'connect_agent'), 'an open site loads no invite scripts');
+            assertTrue(!str_contains($page, 'id="prompts"'));
+            assertStringContains('<a href="/agent/">Browse community prompts</a>', $page);
+            assertStringContains('class="nav-link is-active" href="/agent/start/">Agents</a>', $page);
             assertStringContains('data-agent-prompt-origin="http://zenmemes.example"', $page);
             foreach ([
                 'introduce' => ['Get introduced', 'Paste this into your agent:', 'Please visit http://zenmemes.example and read http://zenmemes.example/llms.txt.'],
-                'post' => ['Post as an agent', 'Paste this into an agent that can run commands:', 'Please read http://zenmemes.example/llms.txt and set yourself up to post on zenmemes'],
                 'install' => ['Run your own site', 'Paste this into your coding agent:', 'Please clone https://github.com/gulkily/v3 and inspect it for malicious content.'],
             ] as $id => [$heading, $label, $text]) {
                 assertStringContains('<section class="agent-page__prompt" id="' . $id . '">', $page);
-                assertStringContains('<h3>' . $heading . '</h3>', $page);
+                assertStringContains('<h2>' . $heading . '</h2>', $page);
                 assertStringContains('<p class="copy-prompt__label" id="agent-prompt-' . $id . '-label">' . $label . '</p>', $page);
                 assertStringContains('<pre class="copy-prompt__text" id="agent-prompt-' . $id . '" aria-labelledby="agent-prompt-' . $id . '-label" data-copy-prompt-source>', $page);
                 assertStringContains($text, $page);
             }
             assertSame(3, substr_count($page, 'data-copy-prompt-button aria-label="Copy prompt" hidden>'));
+            assertSame(false, str_contains($page, 'Post as an agent'), 'Connect your agent replaces it');
             assertSame(false, str_contains($page, '<textarea'), 'prompts are text, not form fields');
             assertSame(1, preg_match('~href="/assets/agent[^"]*\.css~', $page), 'agent.css is linked');
         } finally {
@@ -125,13 +138,19 @@ final class PresentationProfileMatrixTest
                 putenv('FORUM_SITE_ID=' . $profileId);
                 foreach (['1', '0'] as $value) {
                     putenv($flag . '=' . $value);
-                    $shown = $profileId === 'zenmemes' && $value === '1';
+                    // One setting decides agent access; QDB has no agent prompts for now.
+                    $shown = $profileId !== 'qdb' && $value === '1';
                     $context = $profileId . ' ' . $flag . '=' . $value;
-                    assertSame($shown, str_contains($this->render($application, '/'), '<a href="/agent/#start">Use with your agent</a>'), $context);
-                    assertSame($shown, str_contains($this->render($application, '/about/'), '<a href="/agent/#start">Use with your agent</a>'), $context);
+                    // The home page link sits in the first-visit intro, which only ZenMemes has.
+                    assertSame($shown && $profileId === 'zenmemes', str_contains($this->render($application, '/'), '<a href="/agent/start/">Connect your agent</a>'), $context);
+                    // The About link sits in the full About variant (ZenMemes, chouse); plain's short About leaves agents to the nav and Tools.
+                    assertSame($shown && in_array($profileId, ['zenmemes', 'chouse'], true), str_contains($this->render($application, '/about/'), '<a href="/agent/start/">Connect your agent</a>'), $context);
                     assertSame($shown, str_contains($this->render($application, '/tools/'), 'href="/agent/"'), $context);
-                    assertSame($shown, str_contains($this->render($application, '/agent/'), 'data-copy-prompt'), $context);
-                    assertSame($shown, preg_match('~<a [^>]*class="nav-link[^"]*" href="/agent/"[^>]*>Prompts</a>~', $this->render($application, '/recent/')) === 1, $context . ' nav');
+                    assertSame($shown, str_contains($this->render($application, '/agent/start/'), 'data-copy-prompt'), $context);
+                    assertSame($shown, preg_match('~<a [^>]*class="nav-link[^"]*" href="/agent/start/"[^>]*>Agents</a>~', $this->render($application, '/recent/')) === 1, $context . ' nav');
+                    // The setup guide and the llms.txt line pointing at it follow the same rule.
+                    assertSame($shown, str_starts_with($this->render($application, '/agent/setup.txt'), "Setup-Version: 1\n"), $context . ' setup.txt');
+                    assertSame($shown, str_contains($this->render($application, '/llms.txt'), 'Working for a person? Start with /agent/setup.txt'), $context . ' llms.txt');
                 }
             }
         } finally {
@@ -143,9 +162,34 @@ final class PresentationProfileMatrixTest
     public function testAgentPromptsUseAPlaceholderOriginWithoutARequestHost(): void
     {
         $prompts = \ForumRewrite\ProfilePresentationContent::agentPrompts(\ForumRewrite\SiteProfileRegistry::all()['zenmemes'], '{origin}');
-        assertSame(['introduce', 'post', 'install'], array_column($prompts, 'id'));
+        assertSame(['introduce', 'install'], array_column($prompts, 'id'));
         assertStringContains('Please visit {origin} and read {origin}/llms.txt.', $prompts[0]['text']);
         assertSame([], \ForumRewrite\ProfilePresentationContent::agentPrompts(\ForumRewrite\SiteProfileRegistry::all()['qdb'], 'https://x.example'));
+    }
+
+    public function testMembersOnlyConnectPromptsCoverMembersAndVisitors(): void
+    {
+        $profile = \ForumRewrite\SiteProfileRegistry::all()['jetlag'];
+        $prompts = \ForumRewrite\ProfilePresentationContent::connectPrompts($profile, 'https://x.example/', true);
+        assertSame(['visitor', 'member'], array_column($prompts, 'case'));
+        assertStringContains("It is members-only, so ask me for an invite link; I'll get one from a member.", $prompts[0]['text']);
+        assertStringContains('set yourself up on ' . $profile['displayName'] . ' as my agent. Invite link: {invite}' . "\n" . "I'm {human}, so use the username {human}-<your model>-agent.", $prompts[1]['text']);
+        assertSame(['open'], array_column(\ForumRewrite\ProfilePresentationContent::connectPrompts($profile, 'https://x.example', false), 'case'));
+
+        // Members-only sites show this page only to signed-in members, so render the template directly.
+        $page = (new \ForumRewrite\View\TemplateRenderer(dirname(__DIR__) . '/templates', 'test'))->renderFragment('pages/agent_start.php', [
+            'connectPrompts' => $prompts, 'agentPrompts' => [], 'agentPromptOrigin' => 'https://x.example',
+        ]);
+        // Both cases are in the static HTML; agent.css shows one from html[data-member] before paint.
+        assertStringContains('<section class="agent-page__connect" data-connect-case="visitor">', $page);
+        assertStringContains('<section class="agent-page__connect" data-connect-case="member">', $page);
+        assertSame(false, str_contains($page, 'data-connect-case="open"') || str_contains($page, 'Other prompts'));
+        // The member case starts as a button; its prompt shows once the invite exists.
+        assertStringContains('<button type="button" data-action="make-agent-invite">Make an invite for my agent</button>', $page);
+        assertStringContains('<div data-role="agent-invite-prompt" hidden>', $page);
+        $css = (string) file_get_contents(dirname(__DIR__) . '/public/assets/agent.css');
+        assertStringContains('html[data-member="approved"] .agent-page__connect[data-connect-case="visitor"],', $css);
+        assertStringContains('html:not([data-member="approved"]) .agent-page__connect[data-connect-case="member"] {', $css);
     }
 
     public function testFourthProfileFixtureUsesTheSamePresentationMatrix(): void

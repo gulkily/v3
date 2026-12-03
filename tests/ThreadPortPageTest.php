@@ -30,7 +30,8 @@ final class ThreadPortPageTest
         $member = ['identity_id' => self::MEMBER, 'username_token' => 'ilyag', 'is_approved' => 1, '_authenticated_identity' => true];
 
         // The bookmarklet's form: from another site, no session.
-        [$status, $html] = $this->call(null, 'receive', 'POST', ['port' => self::PORT], ['HTTP_SEC_FETCH_SITE' => 'cross-site']);
+        $port = str_replace("%%\nItem: 500", "Points: 42\nComment-Count: 7\n%%\nItem: 500", self::PORT);
+        [$status, $html] = $this->call(null, 'receive', 'POST', ['port' => $port], ['HTTP_SEC_FETCH_SITE' => 'cross-site']);
         threadPortPageAssertSame(303, $status);
         preg_match('#/port/([a-f0-9]{12})#', $html, $m);
         $id = $m[1] ?? '';
@@ -39,7 +40,12 @@ final class ThreadPortPageTest
         [$status, $html] = $this->call($member, 'preview', 'GET', [], [], $id);
         threadPortPageAssertSame(200, $status);
         threadPortPageAssertContains('Ask HN: Test', $html);
-        threadPortPageAssertContains('2 comments', $html);
+        threadPortPageAssertContains('2 comments to port', $html);
+        threadPortPageAssertContains('7 comments on Hacker News', $html);
+        threadPortPageAssertContains('rel="nofollow noopener">Hacker News discussion</a>', $html);
+        threadPortPageAssertContains('42 points', $html);
+        threadPortPageAssertContains('2026-01-01 00:00:00 UTC', $html);
+        threadPortPageAssertContains('Question?', $html);
         threadPortPageAssertContains('<form method="post" action="/port/' . $id . '">', $html);
 
         // Port from another site is refused; nothing is written.
@@ -59,6 +65,29 @@ final class ThreadPortPageTest
         preg_match('#/port/([a-f0-9]{12})#', $html, $m);
         [, $html] = $this->call($member, 'preview', 'GET', [], [], $m[1]);
         threadPortPageAssertContains('Already ported.', $html);
+    }
+
+    public function testLobstersPortPreviewsAndPortsWithLobstersLinks(): void
+    {
+        $this->root = '';
+        $this->site(true, false);
+        $member = ['identity_id' => self::MEMBER, 'username_token' => 'ilyag', 'is_approved' => 1, '_authenticated_identity' => true];
+        $port = "Port-Format: lobsters-v1\nThread-Title: A Lobsters story\nThread-Link: https://lobste.rs/s/abc123\nPoints: 9\nComment-Count: 3\n"
+            . "%%\nItem: c0002\nAuthor: bob\nCreated-At: 2026-01-01T00:00:00Z\n\nA chosen comment\n"
+            . "%%\nItem: c0003\nParent: c0002\nAuthor: carol\nCreated-At: 2026-01-01T00:01:00Z\n\nIts reply\n";
+        [$status, $html] = $this->call(null, 'receive', 'POST', ['port' => $port], ['HTTP_SEC_FETCH_SITE' => 'cross-site']);
+        threadPortPageAssertSame(303, $status);
+        preg_match('#/port/([a-f0-9]{12})#', $html, $m);
+        [$status, $html] = $this->call($member, 'preview', 'GET', [], [], $m[1]);
+        threadPortPageAssertSame(200, $status);
+        threadPortPageAssertContains('<a href="https://lobste.rs/s/abc123" rel="nofollow noopener">Lobsters discussion</a>', $html);
+        threadPortPageAssertContains('<a href="https://lobste.rs/c/c0002" rel="nofollow noopener">Original comment</a>', $html);
+        threadPortPageAssertContains('3 comments on Lobsters', $html);
+        threadPortPageAssertContains('1 comment to port', $html);
+
+        [$status] = $this->call($member, 'preview', 'POST', [], ['HTTP_SEC_FETCH_SITE' => 'same-origin'], $m[1]);
+        threadPortPageAssertSame(303, $status);
+        threadPortPageAssertSame(2, $this->portedCount());
     }
 
     public function testGuestsSeeSignInOrWaitingAndAFailedWriteKeepsTheRetry(): void
@@ -156,6 +185,7 @@ final class ThreadPortPageTest
                 $html = (string) ob_get_clean();
             }
             threadPortPageAssertSame($expected, substr_count($html, 'data-bookmarklet-kind="hn-port"'));
+            threadPortPageAssertSame($expected, substr_count($html, 'data-bookmarklet-kind="lobsters-port"'));
         }
     }
 

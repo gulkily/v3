@@ -1,13 +1,6 @@
 <section class="stack users-page" data-pending-approvals-root>
-<?php if (!empty($accessManagement)): ?>
-  <article class="card">
-    <h1>Users Awaiting Approval</h1>
-    <p><a href="/tools/user-access/">User Access</a></p>
-  </article>
-<?php else: ?>
   <h1 class="visually-hidden">Users</h1>
 <?= $indent($partial('partials/users_tabs.php', ['usersTab' => 'waiting', 'pendingCount' => count($profiles)]), 1) ?>
-<?php endif; ?>
   <article class="card" data-role="pending-approvals-feedback" hidden></article>
   <article class="card" data-role="pending-approvals-empty"<?= $profiles === [] ? '' : ' hidden' ?>>
     <h2>No one is waiting.</h2>
@@ -31,10 +24,10 @@ $latestActivityPostId = trim((string) ($profile['latest_activity_post_id'] ?? ''
 ?>
         <tr data-role="pending-approval-row" data-profile-slug="<?= $e($profile['profile_slug']) ?>" data-username="<?= $e($profile['username']) ?>">
           <td class="pending-approvals-user-cell" data-label="User">
-            <a href="<?= !empty($accessManagement) ? '/tools/user-access/profiles/' : '/profiles/' ?><?= $e($profile['profile_slug']) ?>"><?= $e($profile['username']) ?></a>
+            <a href="/profiles/<?= $e($profile['profile_slug']) ?>"><?= $e($profile['username']) ?></a>
             <a
               class="pending-approvals-profile-link"
-              href="<?= !empty($accessManagement) ? '/tools/user-access/profiles/' : '/profiles/' ?><?= $e($profile['profile_slug']) ?>"
+              href="/profiles/<?= $e($profile['profile_slug']) ?>"
               title="<?= $e($profile['profile_slug']) ?>"
               aria-label="<?= $e($profile['profile_slug']) ?>"
             ><?= $e($shortenProfileSlug($profile['profile_slug'])) ?></a>
@@ -61,7 +54,5 @@ $latestActivityPostId = trim((string) ($profile['latest_activity_post_id'] ?? ''
       </tbody>
     </table>
   </article>
-<?php if (!empty($accessManagement)): ?>
-<?= $indent($partial('partials/tools_nav_card.php'), 2) ?>
-<?php endif; ?>
+<?= $partial('partials/user_access_cards.php') ?>
 </section>

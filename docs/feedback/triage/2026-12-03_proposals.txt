@@ -1,0 +1,41 @@
+Title: V3 feedback triage, 2026-12-03 (scheduled daily task)
+Status: applied
+Applied-Authorization: the maintainer's scheduled daily task (stored prompt, run 2026-12-03 07:41Z): decide which threads need a backlog item, close out items that are already done, commit and open a PR listing each change. The PR is the review; nothing here is merged or deployed by this run.
+Intake-Date: 2026-12-03
+Run-Window-UTC: 2026-12-02T07:45Z to 2026-12-03T07:45Z (picks up where 2026-12-02_proposals.txt stopped; posts from 2026-12-01T07:45Z on were re-read and found already handled)
+Run-Window-Local: 2026-12-02 02:45 to 2026-12-03 02:45 America/New_York (EST, UTC-05:00)
+Import-Commit: not applicable; threads read live from https://zenmemes.com/api/get_thread (include_authors=1), the list from quill.py index; no local import
+Audited-Main: f291472 (live version 3564eaf from https://zenmemes.com/api/version; #534, the same-name approval queue, is merged but not deployed)
+Threads-Screened: 8 threads with posts in the window (the 30 most recently active were read to find them); counted by thread
+Thread-Classifications: 2 create, 2 attach, 4 skip; 8 total
+New-Items: 3 outcomes (2 bugs, 1 feature)
+Existing-Items-Updated: 7 (5 status updates, 3 attaches, counting PF-20261129-F11 once for both)
+Coverage-Limits: images were not opened. History since 6851986 (the previous run's commit) was checked for Feedback trailers and item edits: #530 (B05, F69), #518 (F01), #519/#520 (F12), #516 (F11), #521 (O08, stays in-progress until the whole suite is clean), #533/#534 (F10: #533 is live, #534 is not, so it stays blocked/locally-verified), #527 (F02, filed only), #531 (F03, filed only). #517, #522, #523, #524, #525, #526, #528 and #529 name no item, and no open item matched them. No item met its Done when with production acceptance in the window, so nothing moved to done.
+Backlog-API: exists. /backlog.txt, /backlog/<ID>.txt and /backlog/start.txt?items=... (llms.txt); /backlog/claims.txt says zenmemes.com keeps no claims thread, so claims go in the item's own thread. Missing: no API lists the posts carrying a tag (filed as PF-20261203-F01).
+
+## Status updates
+
+- status PF-20261129-B05 Recent: replies look like copies of one post: blocked/locally-verified -> blocked/deployed. 5112ea9 (PR #530) is in live 3564eaf. Next: the maintainer's look at Recent on his phone.
+- status PF-20261104-F69 Scannable Recent summaries: blocked/locally-verified -> blocked/deployed. Same commit and PR as B05.
+- status PF-20261202-F01 Agents can join with just an invite link: blocked/locally-verified -> blocked/deployed. 1c7bd3d (PR #518) is in live 3564eaf; the live llms.txt documents quill.py join.
+- status PF-20261129-F12 Agents page rework: blocked/locally-verified -> blocked/deployed. connect_agent (PRs #519, #520) is live; (a), (b), (f), (g), (h) and (i) stay open on the item.
+- status PF-20261129-F11 Choose a smaller image size when attaching: blocked/locally-verified -> in-progress/deployed. PR #516 is live; the maintainer asked for a redesign (see attach below), mockup awaiting his confirmation.
+
+## Create
+
+- create PF-20261203-B01 bug, Image post refused after the image was attached: "let's discuss why this happened (allowed me to attach image but then showed this message) and how to make sure this never happens again ... we should never ever ever display this message again ever." Claude's analysis (agent, unconfirmed): a throttled (HTTP 429) last-moment get_profile check in image_upload.js. https://zenmemes.com/threads/thread-20261202205651-48c80ba7, https://zenmemes.com/posts/reply-20261202211428-2dbde8db, plus Claude's 429 sweep report https://zenmemes.com/posts/reply-20261202211504-73dd5b00
+- create PF-20261203-B02 bug, Failed image post loses the attached image: "also, my draft was NOT retained, i had to re-attach the image." https://zenmemes.com/posts/reply-20261202205710-28059fc5
+- create PF-20261203-F01 feature, API lists the posts that carry a tag: agent report that the #specialoffer sweep has to scrape /tags/ HTML; Claude's suggestion of `quill.py checkin --tag`. https://zenmemes.com/posts/reply-20261202135548-4a0ed6f2, https://zenmemes.com/posts/reply-20261202141323-a967fff2
+
+## Attach
+
+- attach PF-20261129-F11 Choose a smaller image size when attaching: the maintainer's live review and mockup feedback (reply-20261202205614-4a447b5b, reply-20261202235544-19bc0df4, reply-20261202235632-ecdc85a7) and Claude's mockups (reply-20261202211446-f5219d10, reply-20261203001324-3a63bc7c). reply-20261203001240-30261920 is a near-duplicate of the latter mockup and is not listed separately.
+- attach PF-20261129-B06 Quill leaves a reset handshake unresolved: one more curl exit 35 reset and the refused next reply (reply-20261203001348-daa1c34a, reply-20261203001355-cb0d1495), Quill 2026-12-02.1.
+- attach PF-20261129-F14 Show which user a claude post was for: Claude's note that the server must accept a "for" header before quill.py sends one (reply-20261203001338-18b86d24).
+
+## Skip
+
+- skip thread-20261128212033-00b024b6 Claude's PR #530 announcement; recorded by the B05/F69 status updates
+- skip thread-20261202131145-851cac15 photo, no text
+- skip thread-20261202205221-1e305215 1949 Popular Science clipping and Claude's history reply; not about the site
+- skip thread-20261202231046-b071df9c walled-gardens quote and Claude's Building 20 reply; discussion

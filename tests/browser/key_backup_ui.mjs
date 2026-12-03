@@ -118,7 +118,7 @@ try {
   assert.equal(await restored.evaluate(()=>localStorage.getItem('forum_pki_username')),null);
   await restored.route('**/api/set_identity_hint?*',route=>route.abort());
   await restored.locator('[data-restore-password]').fill(passphrase);await restored.locator('[data-backup-restore]').click();
-  await restored.waitForFunction(()=>document.querySelector('[data-backup-status]').textContent!=='Working locally…');
+  await restored.waitForFunction(()=>document.querySelector('[data-backup-status]').textContent!=='Working locally…',null,{timeout:60000}); // publish retries for about 15 s before giving up
   assert.equal(await restored.evaluate(()=>localStorage.getItem('forum_pki_private_key')),null);
   await restored.unroute('**/api/set_identity_hint?*');
   await restored.route('**/api/set_identity_hint?*',async route=>{
@@ -126,7 +126,7 @@ try {
     await route.abort();
   });
   await restored.locator('[data-restore-password]').fill(passphrase);await restored.locator('[data-backup-restore]').click();
-  await restored.waitForFunction(()=>document.querySelector('[data-backup-status]').textContent!=='Working locally…');
+  await restored.waitForFunction(()=>document.querySelector('[data-backup-status]').textContent!=='Working locally…',null,{timeout:60000}); // publish retries for about 15 s before giving up
   assert.equal(await restored.evaluate(()=>localStorage.getItem('forum_pki_private_key')),'newer identity from another tab');
   await restored.unroute('**/api/set_identity_hint?*');
   await restored.evaluate(()=>localStorage.clear());
@@ -159,10 +159,25 @@ try {
   assert.equal(navigated,false);restored.off('framenavigated',onNavigation);
   const other=await pgp.generateKey({type:'ecc',curve:'ed25519',userIDs:[{name:'other'}],format:'armored'});
   const different=await restored.evaluate(async({key,passphrase})=>(await window.ForumKeyBackup.createBackup(key,passphrase)).text,{key:other.privateKey,passphrase});
-  await restored.locator('[data-backup-file]').setInputFiles({name:'different.txt',mimeType:'text/plain',buffer:Buffer.from(different)});
-  await restored.locator('[data-restore-password]').fill(passphrase);await restored.locator('[data-backup-restore]').click();
-  await restored.waitForFunction(()=>document.querySelector('[data-backup-status]').textContent.includes('fingerprint does not match'));
+  const otherFingerprint=(await pgp.readKey({armoredKey:other.publicKey})).getFingerprint().toUpperCase();
+  const restoreDifferent=async()=>{
+    await restored.locator('[data-backup-file]').setInputFiles({name:'different.txt',mimeType:'text/plain',buffer:Buffer.from(different)});
+    await restored.locator('[data-restore-password]').fill(passphrase);await restored.locator('[data-backup-restore]').click();
+    await restored.waitForFunction(()=>document.querySelector('[data-backup-status]').textContent!=='Working locally…',null,{timeout:60000});
+  };
+  // A backup of a different key whose sign-in fails leaves the old key active and signed back in.
+  await restored.route('**/api/set_identity_hint?*',route=>route.abort());
+  await restoreDifferent();
+  await restored.unroute('**/api/set_identity_hint?*');
   assert.equal(await restored.evaluate(()=>localStorage.getItem('forum_pki_private_key')),keys.privateKey);
+  assert.deepEqual(await restored.evaluate(()=>window.__forumBrowserIdentity.keychain().map(e=>e.username)),['alice']);
+  // A backup of a different key is added to the keychain and becomes active, signed in.
+  await restoreDifferent();
+  assert.match(await restored.locator('[data-backup-status]').textContent(),/Backup restored/);
+  assert.equal(await restored.evaluate(()=>localStorage.getItem('forum_pki_fingerprint')),otherFingerprint);
+  assert.deepEqual(await restored.evaluate(()=>window.__forumBrowserIdentity.keychain().map(e=>[e.username,e.active])),[['alice',false],['other',true]]);
+  const session=await restored.evaluate(()=>fetch('/account/key/',{credentials:'same-origin'}).then(r=>r.text()).then(html=>(/data-authenticated-identity-id="([^"]*)"/.exec(html)||[])[1]||''));
+  assert.equal(session,'openpgp:'+otherFingerprint.toLowerCase(),'The session names the restored key');
   assert.equal(await page.evaluate(()=>window.__forumOpenPgpLoader.selectedVersion),process.env.BUNDLE||'v6');
   assert.equal(await restored.evaluate(()=>window.__forumOpenPgpLoader.selectedVersion),process.env.RESTORE_BUNDLE||'v6');
   assert(requests.every(r=>!r.includes(passphrase)&&!r.includes('PRIVATE KEY')&&!r.includes(encodeURIComponent(passphrase))));

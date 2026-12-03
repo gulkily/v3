@@ -31,6 +31,9 @@ use ForumRewrite\Write\StaticArtifactInvalidator;
 
 final class LocalAppSmokeTest
 {
+    /** These tests check ZenMemes behavior and branding. */
+    public const SITE_ID = 'zenmemes';
+
     private string $databasePath;
     private string $repositoryRoot;
 
@@ -882,7 +885,7 @@ PHP;
             $databasePath = sys_get_temp_dir() . '/forum-rewrite-private-clear-identity-' . bin2hex(random_bytes(6)) . '.sqlite3';
             $application = new Application(dirname(__DIR__), $this->repositoryRoot, $databasePath);
 
-            assertStringContains('class="nav-link is-active" href="/">Board</a>', $this->render($application, '/'));
+            assertStringContains('class="nav-link is-active" href="/threads/">Board</a>', $this->render($application, '/'));
 
             $response = $this->renderMethod($application, 'POST', '/api/clear_identity');
             $boardAfterClear = $this->render($application, '/');
@@ -912,7 +915,7 @@ PHP;
                 'class="nav-link" href="/profiles/openpgp-0168ff20eb09c3ea6193bd3c92a73aa7d20a0954">Profile</a>',
                 $lobbyAfterClear,
             );
-            assertStringNotContains('href="/">Board</a>', $lobbyAfterClear);
+            assertStringNotContains('href="/threads/">Board</a>', $lobbyAfterClear);
         } finally {
             $_COOKIE = $previousCookie;
             TestViewerSession::reset();
@@ -970,7 +973,7 @@ PHP;
             assertStringContains('<h1>Lobby</h1>', $lobby);
             assertStringContains('class="nav-link is-active" href="/lobby/"', $lobby);
             assertStringContains('class="nav-link" href="/account/key/"', $lobby);
-            assertStringNotContains('href="/">Board</a>', $lobby);
+            assertStringNotContains('href="/threads/">Board</a>', $lobby);
             assertStringNotContains('href="/about/">About</a>', $lobby);
             assertStringNotContains('href="/users/">Users</a>', $lobby);
             assertStringNotContains('href="/tools/">Tools</a>', $lobby);
@@ -979,7 +982,7 @@ PHP;
             assertStringContains('data-role="profile-link-wrap" hidden', $account);
             assertStringContains('class="nav-link" href="/lobby/"', $account);
             assertStringContains('class="nav-link is-active" href="/account/key/"', $account);
-            assertStringNotContains('href="/">Board</a>', $account);
+            assertStringNotContains('href="/threads/">Board</a>', $account);
             $threadResume = $this->render($application, '/threads/root-001');
             assertStringContains('<h1 class="requires-script">Reconnecting</h1>', $threadResume);
             assertStringContains('data-auth-return-to="/threads/root-001"', $threadResume);
@@ -1088,7 +1091,7 @@ PHP;
                 $lobby,
             );
             assertStringContains('class="nav-link" href="/account/key/"', $lobby);
-            assertStringNotContains('href="/">Board</a>', $lobby);
+            assertStringNotContains('href="/threads/">Board</a>', $lobby);
             assertStringNotContains('href="/about/">About</a>', $lobby);
             assertStringNotContains('href="/users/">Users</a>', $lobby);
             assertStringNotContains('href="/tools/">Tools</a>', $lobby);
@@ -2005,6 +2008,41 @@ PHP;
         }
     }
 
+    public function testSystemStatusAdminsAreTheRootApprovedUsersItsQueryShows(): void
+    {
+        @unlink($this->databasePath);
+        $application = new Application(
+            dirname(__DIR__),
+            $this->repositoryRoot,
+            $this->databasePath,
+        );
+        $this->render($application, '/');
+        // An approved user whom root did not approve, busy enough to lead the /users/ directory.
+        $pdo = new PDO('sqlite:' . $this->databasePath);
+        $pdo->prepare(
+            'INSERT INTO profiles (identity_id, profile_slug, username, username_token, fallback_label, signer_fingerprint,
+                bootstrap_post_id, bootstrap_thread_id, public_key, is_approved, approved_by_label, thread_count, post_count)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, 9, 9)'
+        )->execute(['openpgp:helper', 'openpgp-helper', 'helper', 'helper', 'helper', str_repeat('B', 40), 'identity-openpgp-helper', 'thread-openpgp-helper', 'PUBLIC KEY helper', 'guest']);
+        $pdo = null;
+
+        $codebase = $this->render($application, '/tools/codebase/');
+        $instance = $this->render($application, '/instance/');
+        preg_match('#<strong>Admin:</strong>(.*?)</p>#s', $codebase, $codebaseAdmins);
+        preg_match('#<strong>Admins:</strong>(.*?)</p>#s', $instance, $instanceAdmins);
+
+        assertStringContains('<a href="/user/guest">guest</a>', $codebaseAdmins[1] ?? '');
+        assertStringNotContains('helper', $codebaseAdmins[1] ?? '');
+        assertSame($this->adminTokens($instanceAdmins[1] ?? ''), $this->adminTokens($codebaseAdmins[1] ?? ''));
+    }
+
+    /** @return list<string> */
+    private function adminTokens(string $html): array
+    {
+        preg_match_all('#href="/user/([^"]+)"#', $html, $matches);
+        return $matches[1];
+    }
+
     public function testApplicationRendersCoreRoutes(): void
     {
         @unlink($this->databasePath);
@@ -2036,7 +2074,7 @@ PHP;
         $users = $this->render($application, '/users/');
         $tags = $this->render($application, '/tags/');
         $tagPage = $this->render($application, '/tags/bug');
-        $pendingUsers = $this->render($application, '/tools/user-access/pending/');
+        $pendingUsers = $this->render($application, '/users/pending/');
         $_COOKIE = [];
         $composeThread = $this->render($application, '/compose/thread');
         $prefilledSubjectCompose = $this->render($application, '/compose/thread?subject=Saved%20Title');
@@ -2054,13 +2092,14 @@ PHP;
         assertStringContains('Board', $threadsIndexNoSlash);
         assertSame($board, $threadsIndex);
         assertSame($board, $threadsIndexNoSlash);
-        assertStringContains('href="/">Board</a>', $board);
+        assertStringContains('href="/threads/">Board</a>', $board);
         assertStringContains('href="/about/">About</a>', $board);
         assertStringNotContains('New Post', $board);
         assertStringContains('New post', $board);
         assertStringContains('href="/compose/thread"', $board);
         assertStringNotContains('href="/compose/thread">Compose</a>', $board);
-        assertStringContains('>Tags</a>', $board);
+        assertStringContains('>Tags</summary>', $board);
+        assertStringContains('href="/tags/">Browse all tags</a>', $board);
         assertStringContains('href="/tags/"', $board);
         assertStringContains('data-compose-root', $board);
         assertStringContains('data-inline-thread-compose', $board);
@@ -2114,11 +2153,10 @@ PHP;
         assertFingerprintedAsset($thread, 'post_analysis.js');
         assertStringContains('data-thread-reactions-root', $thread);
         assertStringContains('data-action="apply-thread-tag"', $thread);
-        assertStringContains('class="card post-card thread-root-card meta-deferred"', $thread);
+        // Same-author collapsing is off by default, so the root card keeps its own metadata.
+        assertStringContains('class="card post-card thread-root-card"', $thread);
         assertStringContains('data-thread-id="root-001" data-post-id="root-001"', $thread);
-        // root-001 has a same-author continuation (reply-001) right after it, so the byline moves
-        // to reply-001 (the run's tail) instead of showing on the root card.
-        assertSame(1, substr_count($thread, 'by guest on <time datetime="2026-04-10T12:05:00Z">Apr 10, 2026 at 12:05 UTC</time>'));
+        assertSame(1, substr_count($thread, 'guest · <time datetime="2026-04-10T12:05:00Z" title="Apr 10, 2026 at 12:05 UTC">Apr 10</time>'));
         assertOrdered($thread, '<h1>Hello world</h1>', 'First line preview.');
         assertOrdered($thread, 'First line preview.', 'id="post-reply-001"');
         assertStringContains('inline-reply-composer', $thread);
@@ -2157,10 +2195,9 @@ PHP;
         assertStringNotContains('Score: 0', $thread);
         assertStringNotContains('Set up or choose an identity in <a href="/account/key/">Account</a> to use Like.', $thread);
         assertStringNotContains('disabled="disabled"', $thread);
-        // root-001's own byline (which links to /user/guest) is now deferred to reply-001, the
-        // run's tail; reply-001 has no claimed profile, so it renders a plain, unlinked "guest".
-        assertStringNotContains('/user/guest', $thread);
-        assertStringContains('by guest on <time datetime="2026-04-10T12:05:00Z">Apr 10, 2026 at 12:05 UTC</time>', $thread);
+        // With collapsing off, root-001 shows its own byline, linked to /user/guest.
+        assertStringContains('/user/guest', $thread);
+        assertStringContains('guest · <time datetime="2026-04-10T12:05:00Z" title="Apr 10, 2026 at 12:05 UTC">Apr 10</time>', $thread);
         assertStringNotContains('Last activity <time datetime=', $thread);
         assertStringContains('id="post-root-001"', $thread);
         assertStringContains('id="post-reply-001"', $thread);
@@ -2173,7 +2210,7 @@ PHP;
         assertStringContains('Public key', $post);
         assertStringContains('/source/current/records/public-keys/openpgp-0168FF20EB09C3EA6193BD3C92A73AA7D20A0954.asc', $post);
         assertStringNotContains('BEGIN PGP PUBLIC KEY BLOCK', $post);
-        assertStringContains('by <a href="/user/guest">guest</a> on <time datetime="2026-04-10T12:00:00Z">Apr 10, 2026 at 12:00 UTC</time>', $post);
+        assertStringContains('<a href="/user/guest">guest</a> · <time datetime="2026-04-10T12:00:00Z" title="Apr 10, 2026 at 12:00 UTC">Apr 10</time>', $post);
         assertStringContains('/compose/reply?thread_id=root-001&amp;parent_id=root-001', $post);
         assertStringContains('<th scope="row">Source</th>', $post);
         assertStringContains('href="/source/current/records/posts/root-001.txt"', $post);
@@ -2225,8 +2262,8 @@ PHP;
         assertStringNotContains('class="nav tools-nav"', $tools);
         assertStringNotContains('tool-launcher-description', $tools);
         foreach (\ForumRewrite\Tools\ToolsPageSupport::registry() as $tool) {
-            // The usage tools and Import appear only while their flags are on (off by default).
-            if (in_array($tool['key'], ['usage-log', 'usage-reports', 'import'], true)) {
+            // The usage tools, History, Import and Backlog appear only while their flags are on (off by default).
+            if (in_array($tool['key'], ['usage-log', 'usage-reports', 'history', 'import', 'backlog'], true)) {
                 assertSame(0, substr_count($tools, 'href="' . $tool['href'] . '"'), $tool['href']);
                 continue;
             }
@@ -2237,6 +2274,11 @@ PHP;
             assertStringContains('data-shape="' . $key . '">' . $label . '</h2>', $tools);
         }
         assertOrdered($tools, '>Your device</h2>', '>Operator</h2>');
+        // Developer sits between Community and Operator and holds Platform Docs (Backlog joins it while its flag is on).
+        assertOrdered($tools, '>Community</h2>', '>Developer</h2>');
+        assertOrdered($tools, '>Developer</h2>', 'class="tool-launcher-button" href="/docs/"');
+        assertOrdered($tools, 'class="tool-launcher-button" href="/docs/"', '>Operator</h2>');
+        assertOrdered($tools, 'class="tool-launcher-button" href="/forte"', '>Community</h2>');
         assertStringContains('System status', $codebase);
         assertStringContains('<strong>Name:</strong> zenmemes', $codebase);
         assertStringContains('<strong>Admin:</strong>', $codebase);
@@ -2284,8 +2326,8 @@ PHP;
         // The Tools bar follows the launcher's groups, with a divider between each.
         $toolsBar = substr($featureFlags, (int) strpos($featureFlags, '<div class="nav tools-nav"'));
         $toolsBar = substr($toolsBar, 0, (int) strpos($toolsBar, '</div>'));
-        assertSame(3, substr_count($toolsBar, 'tools-nav-divider'));
-        $order = ['href="/tools/outbox/"', 'href="/activity/"', 'href="/tools/user-access/"', 'href="/tools/feature-flags/"', 'href="/tools/operations/"'];
+        assertSame(4, substr_count($toolsBar, 'tools-nav-divider'));
+        $order = ['href="/tools/outbox/"', 'href="/activity/"', 'href="/users/pending"', 'href="/docs/"', 'href="/tools/feature-flags/"', 'href="/tools/operations/"'];
         for ($i = 1; $i < count($order); $i++) {
             assertOrdered($toolsBar, $order[$i - 1], $order[$i]);
         }
@@ -2353,10 +2395,10 @@ PHP;
         assertTrue(strpos($tagPage, '/threads/root-001') < strpos($tagPage, 'Back to Tags'));
         assertStringNotContains('Score: 0', $tagPage);
         assertStringContains('/threads/root-001', $tagPage);
-        assertStringContains('Users Awaiting Approval', $pendingUsers);
+        assertStringContains('Waiting (', $pendingUsers);
         assertFingerprintedAsset($pendingUsers, 'pending_approvals.js');
-        assertStringContains('meta name="app-version" content="no-git"', $board);
-        assertStringContains('var allowed = ["light","dark","console","lcd","chicago","vapor","forge","sticker","bubblegum","spearmint","arena","thermal","whitehot","word97","midnight","gloss","glossdark","engagify","ochre"];', $board);
+        assertStringContains('meta name="app-version" content="' . ReadModelMetadata::repositoryHead(dirname(__DIR__)) . '"', $board);
+        assertStringContains('var allowed = ["light","dark","console","lcd","chicago","vapor","forge","sticker","bubblegum","spearmint","arena","thermal","whitehot","word97","midnight","gloss","glossdark","engagify","underground","undergrounddark","ochre"];', $board);
         assertStringContains('data-role="theme-menu"', $board);
         assertStringContains('aria-haspopup="menu"', $board);
         assertStringContains('data-theme-option="auto"', $board);
@@ -2441,6 +2483,9 @@ PHP;
         assertStringContains('data-role="compose-identity-status" hidden', $composeThread);
         assertStringContains('data-action="submit-anonymous-compose"', $composeThread);
         assertStringContains('<details class="compose-action-menu" data-role="compose-action-menu">', $composeThread);
+        // Guests see who they post as and where to choose a name; the head script hides it for a named browser.
+        assertStringContains('<p class="meta compose-guest-note">Posting as guest · <a href="/account/key/#choose-name">Choose a name</a></p>', $composeThread);
+        assertStringContains("document.documentElement.setAttribute('data-viewer-named', '')", $composeThread);
         assertStringContains('Bookmarklets', $bookmarklets);
         assertStringContains('class="nav"', $bookmarklets);
         assertStringContains('class="nav-link is-active" href="/tools/bookmarklets/"', $bookmarklets);
@@ -2454,6 +2499,7 @@ PHP;
         assertStringNotContains('/assets/inline_reply_form.js', $composeReply);
         assertStringContains('data-role="compose-identity-status" hidden', $composeReply);
         assertStringContains('data-action="submit-anonymous-compose"', $composeReply);
+        assertStringContains('class="meta compose-guest-note"', $composeReply);
         assertStringContains('Storage and privacy', $account);
         assertStringContains('You’re posting as <span data-role="guest-name">guest</span>', $account);
         assertStringContains('data-action="clear-browser-identity"', $account);
@@ -2671,6 +2717,10 @@ PHP;
         );
 
         $databasePath = sys_get_temp_dir() . '/forum-rewrite-continuation-merge-db-' . bin2hex(random_bytes(6)) . '.sqlite3';
+        // Collapsing is off by default; the operator turns it on from the site.
+        $flagPath = $repositoryRoot . '/records/instance/feature-flags.txt';
+        if (!is_dir(dirname($flagPath))) { mkdir(dirname($flagPath), 0777, true); }
+        file_put_contents($flagPath, "Schema: site-feature-flags-v1\n\nFORUM_COLLAPSE_SAME_AUTHOR_POSTS_ENABLED: true\n");
         $application = new Application(dirname(__DIR__), $repositoryRoot, $databasePath);
 
         $thread = $this->render($application, '/threads/cont-merge-root');
@@ -2718,25 +2768,25 @@ PHP;
             preg_match('/<article id="post-cont-merge-r2"[^>]*>.*?<p class="meta"[^>]*>(.*?)<\/p>/s', $thread, $metaMatch) === 1,
             'Expected to find the run tail (r2) meta line.'
         );
-        assertStringContains('2 replies', $metaMatch[1]);
+        // The replies are right below, so the byline carries no reply count.
+        assertStringNotContains('replies', $metaMatch[1]);
 
-        $flagPath = $repositoryRoot . '/records/instance/feature-flags.txt';
-        if (!is_dir(dirname($flagPath))) { mkdir(dirname($flagPath), 0777, true); }
         file_put_contents($flagPath, "Schema: site-feature-flags-v1\n\nFORUM_COLLAPSE_SAME_AUTHOR_POSTS_ENABLED: false\n");
         $separate = $this->render(new Application(dirname(__DIR__), $repositoryRoot, $databasePath), '/threads/cont-merge-root');
         assertStringNotContains(' continuation', $separate);
         assertStringNotContains('meta-deferred', $separate);
-        assertStringContains('4 replies', $separate);
+        assertStringNotContains('4 replies', $separate);
         foreach (['root', 'r1', 'r2', 'r3', 'r4'] as $suffix) {
             assertSame(1, preg_match('/<article id="post-cont-merge-' . $suffix . '"[^>]*>(.*?)<\/article>/s', $separate, $card));
             assertStringContains('<p class="meta"', $card[1]);
             assertStringContains('post-card-actions', $card[1]);
         }
+        // Without a site setting the default (off) applies again.
         unlink($flagPath);
         $restored = $this->render(new Application(dirname(__DIR__), $repositoryRoot, $databasePath), '/threads/cont-merge-root');
-        assertStringContains(' continuation', $restored);
-        assertStringContains('2 replies', $restored);
-
+        assertStringNotContains(' continuation', $restored);
+        assertStringNotContains('4 replies', $restored);
+        assertSame(1, preg_match('/<article id="post-cont-merge-root"[^>]*>.*?data-post-byline/s', $restored));
 
         exec('rm -rf ' . escapeshellarg($repositoryRoot));
         @unlink($databasePath);
@@ -3140,6 +3190,7 @@ PHP;
 
         try {
             $repositoryRoot = $root . '/repository';
+            mkdir($repositoryRoot, 0700);
             $this->copyDirectory(__DIR__ . '/fixtures/parity_minimal_v1', $repositoryRoot);
             $application = new Application(dirname(__DIR__), $repositoryRoot, $root . '/index.sqlite3');
             $featureFlags = $this->render($application, '/tools/feature-flags/');
@@ -3249,7 +3300,7 @@ PHP;
         assertStringContains('Created-At: 2026-04-10T12:00:00Z', $post);
         assertStringContains('Profile-Slug: openpgp-0168ff20eb09c3ea6193bd3c92a73aa7d20a0954', $profile);
         assertStringContains('Approved: yes', $profile);
-        assertSame("no-git\n", $version);
+        assertSame(ReadModelMetadata::repositoryHead(dirname(__DIR__)) . "\n", $version);
         assertStringContains('status=ready', $readModelStatus);
         assertStringContains('lock_status=unlocked', $readModelStatus);
         assertStringContains('stale_marker=absent', $readModelStatus);
@@ -3626,7 +3677,7 @@ PHP;
         assertStringContains('title="Copy one-line bookmarklet"', $bookmarklets);
         assertStringContains('role="status"', $bookmarklets);
         $navIconsCss = (string) file_get_contents(__DIR__ . '/../public/assets/theme-nav-icons.css');
-        foreach (['/tools/fastmod/', '/tools/user-access/'] as $toolHref) {
+        foreach (['/tools/fastmod/', '/users/pending'] as $toolHref) {
             assertStringContains('.tool-launcher-button[href="' . $toolHref . '"]::before', $navIconsCss);
             assertStringContains('.tools-nav .nav-link[href="' . $toolHref . '"]::before', $navIconsCss);
         }
@@ -4020,9 +4071,9 @@ PHP;
         assertStringContains('/assets/thread-list.', $reader);
         assertStringContains('/assets/tags.', $reader);
         assertFingerprintedAsset($reader, 'content-interactions.css');
-        assertStringContains('class="nav-link is-active" href="/"', $reader);
+        assertStringContains('class="nav-link is-active" href="/threads/"', $reader);
         assertStringNotContains('class="nav-link is-active" href="/offline/"', $reader);
-        assertStringContains('rel="manifest" href="/manifest.webmanifest"', $reader);
+        assertStringContains('rel="manifest" href="/manifest.webmanifest?v=', $reader);
         assertStringContains('/assets/pwa_registration.', $reader);
     }
 
@@ -4038,12 +4089,21 @@ PHP;
         $serviceWorker = (string) file_get_contents(dirname(__DIR__) . '/public/service_worker.js');
         $registration = (string) file_get_contents(dirname(__DIR__) . '/public/assets/pwa_registration.js');
 
-        assertStringContains('rel="manifest" href="/manifest.webmanifest"', $board);
+        assertStringContains('rel="manifest" href="/manifest.webmanifest?v=', $board);
         assertStringContains('/assets/pwa_registration.', $board);
         // A home-screen install gets a real icon on iPhone.
         assertStringContains('<link rel="apple-touch-icon" href="/assets/app-icon-180.png">', $board);
+        // Named in the page for browsers that skip the manifest; the link carries the manifest's hash.
+        assertStringContains('<meta name="apple-mobile-web-app-title" content="', $board);
+        // Firefox on iPhone names a home-screen app from the title, so the board is titled with the app name.
+        $appName = \ForumRewrite\BrowserRuntimeProfile::fromProfile(\ForumRewrite\SiteProfileRegistry::active())['manifestName'];
+        assertStringContains('<title>' . htmlspecialchars($appName, ENT_QUOTES) . '</title>', $board);
+        $manifest = \ForumRewrite\Host\BrowserRuntimeAssetRenderer::manifest(\ForumRewrite\SiteProfileRegistry::active());
+        assertStringContains('<link rel="manifest" href="/manifest.webmanifest?v=' . substr(hash('sha256', $manifest), 0, 12) . '">', $board);
         assertStringNotContains('href="/offline/"', $board);
         assertStringContains('refresh-offline-reader', $serviceWorker);
+        // A first visit's worker becomes active only after register() returns, so wait for it.
+        assertStringContains('return navigator.serviceWorker.ready;', $registration);
         assertStringContains('status: "unchanged"', $serviceWorker);
         assertStringContains('event.data.force', $serviceWorker);
         assertStringContains('await refreshSnapshot();', $serviceWorker);
@@ -4095,10 +4155,13 @@ PHP;
         assertStringContains('fileName === "sql-wasm.wasm" ? runtimeUrl', $readerScript);
     }
 
-    public function testPrivateLayoutDoesNotRegisterOfflineReaderPwa(): void
+    public function testPrivateLayoutIsAnInstallableAppWithoutOfflineLinks(): void
     {
-        $previousFlag = getenv('FORUM_APPROVED_MEMBERS_ONLY');
+        $names = ['FORUM_APPROVED_MEMBERS_ONLY', 'FORUM_OWA_RESUME_ENABLED', 'FORUM_OWA_INSTANT_LAUNCH_ENABLED'];
+        $previous = array_combine($names, array_map('getenv', $names));
         putenv('FORUM_APPROVED_MEMBERS_ONLY=true');
+        putenv('FORUM_OWA_RESUME_ENABLED=true');
+        putenv('FORUM_OWA_INSTANT_LAUNCH_ENABLED=true');
 
         try {
             $application = new Application(
@@ -4109,14 +4172,28 @@ PHP;
 
             $lobby = $this->render($application, '/lobby/');
 
-            assertStringNotContains('rel="manifest" href="/manifest.webmanifest"', $lobby);
-            assertStringNotContains('/assets/pwa_registration.', $lobby);
+            // The manifest makes the installed app cover the whole site; without it an iPhone
+            // opens links outside the folder it was added from in an in-app browser.
+            assertStringContains('rel="manifest"', $lobby);
+            assertStringContains('rel="apple-touch-startup-image"', $lobby);
+            // Notifications and members' offline reading need the worker on private sites too.
+            assertStringContains('/assets/pwa_registration.', $lobby);
+            assertStringContains('owa_resume', $lobby);
+            assertStringContains('data-owa-instant-launch="1"', $lobby);
             assertStringNotContains('href="/offline/"', $lobby);
+
+            // iPhone fetches the manifest while adding the app, before anyone signs in.
+            ['controller' => $controller, 'staticHtmlRoot' => $staticHtmlRoot, 'publicRoot' => $publicRoot] = $this->buildFrontController();
+            try {
+                $manifest = $this->renderFrontController($controller, 'GET', '/manifest.webmanifest', []);
+                assertStringContains('"scope": "/"', $manifest);
+            } finally {
+                $this->deleteTree($staticHtmlRoot);
+                $this->deleteTree($publicRoot);
+            }
         } finally {
-            if ($previousFlag === false) {
-                putenv('FORUM_APPROVED_MEMBERS_ONLY');
-            } else {
-                putenv('FORUM_APPROVED_MEMBERS_ONLY=' . $previousFlag);
+            foreach ($previous as $name => $value) {
+                putenv($value === false ? $name : $name . '=' . $value);
             }
         }
     }
@@ -4527,19 +4604,31 @@ PHP;
 
                 assertStringContains('"id": "/offline/?site=' . $runtime['namespace'] . '"', $manifest);
                 assertStringContains('"name": "' . $runtime['manifestName'] . '"', $manifest);
-                // Home-screen icons follow the favicon slot: the default (ZenMemes) art has
-                // its own PNGs; slots without art keep the favicon only.
+                // Home-screen icons follow the favicon slot: ZenMemes' and JetLAG's art have their own PNGs;
+                // slots without art, the plain default included, keep the favicon only.
                 $icons = json_decode($manifest, true, 512, JSON_THROW_ON_ERROR)['icons'];
                 $sizes = array_column($icons, 'sizes');
-                $hasAppIcons = \ForumRewrite\PresentationSlotRegistry::resolve($contract['profile'], 'favicon') === 'default';
-                assertTrue($profileId !== 'zenmemes' || $hasAppIcons, 'ZenMemes uses the default favicon slot');
+                $hasAppIcons = in_array(\ForumRewrite\PresentationSlotRegistry::resolve($contract['profile'], 'favicon'), ['zenmemes', 'jetlag'], true);
+                assertTrue($profileId !== 'zenmemes' || $hasAppIcons, 'ZenMemes uses the zenmemes favicon slot');
+                assertTrue($profileId !== 'jetlag' || $hasAppIcons, 'JetLAG HQ uses the jetlag favicon slot');
                 if ($hasAppIcons) {
-                    assertTrue($sizes === ['32x32', '192x192', '512x512', '512x512'], 'ZenMemes manifest icon sizes: ' . implode(' ', $sizes));
+                    assertTrue($sizes === ['32x32', '192x192', '512x512', '512x512'], $profileId . ' manifest icon sizes: ' . implode(' ', $sizes));
                     assertTrue(($icons[3]['purpose'] ?? '') === 'maskable', 'largest icon also maskable');
                     foreach (array_slice($icons, 1) as $icon) {
                         $size = getimagesize(dirname(__DIR__) . '/public' . $icon['src']);
                         assertTrue($icon['sizes'] === $size[0] . 'x' . $size[1], $icon['src'] . ' is ' . $size[0] . 'x' . $size[1]);
                     }
+                    // The touch icon and the launch images are this slot's own art, and every file exists at its size.
+                    $touch = \ForumRewrite\View\FaviconRegistry::touchIcon($contract['profile']);
+                    assertTrue($touch !== null && getimagesize(dirname(__DIR__) . '/public' . $touch)[0] === 180, $profileId . ' touch icon is 180 px');
+                    $launchImages = \ForumRewrite\View\FaviconRegistry::launchImages($contract['profile']);
+                    assertTrue(count($launchImages) === 11, $profileId . ' launch images');
+                    foreach ($launchImages as $launchImage) {
+                        preg_match('/-(\d+)x(\d+)\.png$/', $launchImage['href'], $match);
+                        $size = getimagesize(dirname(__DIR__) . '/public' . $launchImage['href']);
+                        assertTrue($size[0] === (int) $match[1] && $size[1] === (int) $match[2], $launchImage['href'] . ' size');
+                    }
+                    assertTrue($profileId !== 'jetlag' || str_contains($touch . $launchImages[0]['href'], 'jetlag'), 'JetLAG HQ does not borrow ZenMemes art');
                 } else {
                     assertTrue($sizes === ['32x32'], $profileId . ' manifest keeps the favicon only');
                 }
@@ -5526,8 +5615,8 @@ PHP;
     public function testDefaultRepositoryBootstrapCreatesWritableLocalRepository(): void
     {
         $projectRoot = sys_get_temp_dir() . '/forum-rewrite-project-' . bin2hex(random_bytes(6));
-        mkdir($projectRoot . '/tests/fixtures/parity_minimal_v1', 0777, true);
-        $this->copyDirectory(__DIR__ . '/fixtures/parity_minimal_v1', $projectRoot . '/tests/fixtures/parity_minimal_v1');
+        mkdir($projectRoot . '/resources/local_seed', 0777, true);
+        $this->copyDirectory(dirname(__DIR__) . '/resources/local_seed', $projectRoot . '/resources/local_seed');
 
         $repositoryRoot = LocalRepositoryBootstrap::defaultRepositoryRoot($projectRoot);
 
@@ -5535,13 +5624,16 @@ PHP;
         assertTrue(is_dir($repositoryRoot . '/records'));
         assertTrue(is_dir($repositoryRoot . '/.git'));
         assertTrue(is_file($repositoryRoot . '/records/posts/root-001.txt'));
+        // A new install carries no site's content.
+        $seeded = (string) shell_exec('cat ' . escapeshellarg($repositoryRoot) . '/records/*/*');
+        assertFalse((bool) preg_match('/zen ?memes/i', $seeded));
     }
 
     public function testDefaultRepositoryBootstrapRepairsExistingLocalRepositoryWithoutGit(): void
     {
         $projectRoot = sys_get_temp_dir() . '/forum-rewrite-project-' . bin2hex(random_bytes(6));
-        mkdir($projectRoot . '/tests/fixtures/parity_minimal_v1', 0777, true);
-        $this->copyDirectory(__DIR__ . '/fixtures/parity_minimal_v1', $projectRoot . '/tests/fixtures/parity_minimal_v1');
+        mkdir($projectRoot . '/resources/local_seed', 0777, true);
+        $this->copyDirectory(dirname(__DIR__) . '/resources/local_seed', $projectRoot . '/resources/local_seed');
         mkdir($projectRoot . '/state/local_repository', 0777, true);
         $this->copyDirectory(__DIR__ . '/fixtures/parity_minimal_v1', $projectRoot . '/state/local_repository');
 
@@ -5556,8 +5648,8 @@ PHP;
     public function testDefaultInstanceStateIsIndependentOfSiteProfile(): void
     {
         $projectRoot = sys_get_temp_dir() . '/forum-rewrite-project-' . bin2hex(random_bytes(6));
-        mkdir($projectRoot . '/tests/fixtures/parity_minimal_v1', 0777, true);
-        $this->copyDirectory(__DIR__ . '/fixtures/parity_minimal_v1', $projectRoot . '/tests/fixtures/parity_minimal_v1');
+        mkdir($projectRoot . '/resources/local_seed', 0777, true);
+        $this->copyDirectory(dirname(__DIR__) . '/resources/local_seed', $projectRoot . '/resources/local_seed');
 
         $repositoryRoot = LocalRepositoryBootstrap::defaultRepositoryRoot($projectRoot);
 
@@ -5576,6 +5668,9 @@ PHP;
         $application = new Application(dirname(__DIR__), $repositoryRoot, $databasePath);
 
         putenv('FORUM_SITE_ID');
+        $plainBoard = $this->render($application, '/');
+
+        putenv('FORUM_SITE_ID=zenmemes');
         $zenmemesBoard = $this->render($application, '/');
 
         putenv('FORUM_SITE_ID=chouse');
@@ -5586,7 +5681,8 @@ PHP;
             putenv('FORUM_SITE_ID');
         }
 
-        // ZenMemes uses the app shell, whose wordmark links home.
+        // With no site ID the board is plain; plain and ZenMemes both use the app shell, whose wordmark links home.
+        assertStringContains('<span class="site-brand__mark" aria-hidden="true"></span>plain</a></p>', $plainBoard);
         assertStringContains('<span class="site-brand__mark" aria-hidden="true"></span>zenmemes</a></p>', $zenmemesBoard);
         assertStringContains('<p class="eyebrow">chouse</p>', $chouseBoard);
         assertStringContains('data-default-theme="auto"', $zenmemesBoard);
@@ -5816,7 +5912,7 @@ PHP;
         $repositoryRoot = $projectRoot . '/state/local_repository';
         mkdir($projectRoot . '/tests/fixtures/parity_minimal_v1', 0777, true);
         $this->copyDirectory(__DIR__ . '/fixtures/parity_minimal_v1', $projectRoot . '/tests/fixtures/parity_minimal_v1');
-        LocalRepositoryBootstrap::initializeLocalRepository($projectRoot, $repositoryRoot);
+        LocalRepositoryBootstrap::initializeLocalRepository($projectRoot, $repositoryRoot, $projectRoot . '/tests/fixtures/parity_minimal_v1');
 
         return [
             $repositoryRoot,
@@ -5834,7 +5930,7 @@ PHP;
         $artifactRoot = $projectRoot . '/public';
         mkdir($projectRoot . '/tests/fixtures/parity_minimal_v1', 0777, true);
         $this->copyDirectory(__DIR__ . '/fixtures/parity_minimal_v1', $projectRoot . '/tests/fixtures/parity_minimal_v1');
-        LocalRepositoryBootstrap::initializeLocalRepository($projectRoot, $repositoryRoot);
+        LocalRepositoryBootstrap::initializeLocalRepository($projectRoot, $repositoryRoot, $projectRoot . '/tests/fixtures/parity_minimal_v1');
         mkdir($artifactRoot, 0777, true);
 
         return [

@@ -1,0 +1,66 @@
+Title: V3 feedback triage, 2026-11-29 (scheduled daily run)
+Status: applied
+Applied-Authorization: the maintainer's scheduled daily task (stored prompt, run 2026-11-29): decide which threads need a backlog item, close out items that are already done, commit and open a PR listing each change. The PR is the review; nothing here is merged or deployed by this run.
+Intake-Date: 2026-11-29
+Run-Window-UTC: 2026-11-27T16:22Z to 2026-11-29T16:22Z (threads created or active in the last two days)
+Run-Window-Local: 2026-11-27 11:22 to 2026-11-29 11:22 America/New_York (EST, UTC-05:00)
+Import-Commit: not applicable; threads read live from https://zenmemes.com/api/get_thread (quill.py index for the list), no local import
+Audited-Main: dcfb654f9526bfec1de1d02ee0229c4a8e06f03c (also the live version from https://zenmemes.com/api/version)
+Threads-Screened: 61 threads with activity since 2026-11-27T10:00Z (a little wider than the window), read whole; counted by thread, not by post
+Thread-Classifications: 24 create (two threads yield two outcomes; one also adds an attach), 37 skip; 61 total
+New-Items: 26 outcomes (19 features, 7 bugs)
+Existing-Items-Updated: 7 (3 closed done, 3 evidence updates on blocked items, 1 attach)
+Coverage-Limits: images in posts were not opened; requests are taken from post text and replies. One thread from before the window (theme across tabs, 2026-11-25) was filed because no item covered it. Older unfiled threads between the 2026-11-24 run and this window were not swept.
+
+## Status updates (backlog closures)
+
+- status PF-20261104-F53 Authenticated visitors graph series: untriaged/unknown -> done/deployed. PR #430 (merged 2026-11-25) overlays authenticated users on the graph; the maintainer has looked at both series since (thread-20261129011510-ad35ba11).
+- status PF-20261116-O01 Claude's installed posting skill uses Quill: untriaged -> done/production-accepted. The installed skill this run loaded posts through public/quill.py.
+- status PF-20261128-F01 Keep approved users visible on the pending approvals page: blocked/locally-verified -> done/production-accepted. PR #459 merged and live; maintainer: "this is a good start" (reply-20261128233051-28296bdf). Follow-ups split to PF-20261129-F10.
+- status PF-20261125-B01 New key registration fails the first time: blocked/locally-verified -> blocked/deployed. PR #417 is in the live version; production acceptance pending.
+- status PF-20261104-F19 Local keychain and identity switching: blocked/(invalid Evidence value) -> blocked/deployed. PR #461 is live; fixes the one `./v3 feedback check` problem on main.
+- status PF-20261110-B01 Page titles are inconsistent across pages: blocked/locally-verified -> blocked/deployed. PR #142 long deployed; acceptance pending.
+
+## Attach
+
+- attach PF-20261111-B07 Like is slow and can fail with Load failed: https://zenmemes.com/posts/reply-20261129052352-7807d364 ("It was not saved by the way", after a Like on a slow iPhone connection).
+
+## Create
+
+- create PF-20261129-F01 feature, Engagify interaction contest: https://zenmemes.com/threads/thread-20261129001835-43fe78c4
+- create PF-20261129-F02 feature, Couchsurfing: days booked ahead and booking rate: https://zenmemes.com/threads/thread-20261128211555-94eb0822
+- create PF-20261129-F03 feature, Filter Recent by tag with tag buttons: https://zenmemes.com/threads/thread-20261128223610-1c83928f
+- create PF-20261129-F04 feature, Reply page that leads with the post: https://zenmemes.com/threads/thread-20261128213248-1c754384
+- create PF-20261129-F05 feature, Optional address bar in the installed iOS app: https://zenmemes.com/threads/thread-20261128211836-cd173774
+- create PF-20261129-B02 bug, Post "..." menu needs a second tap on iPhone: https://zenmemes.com/posts/reply-20261128211931-818afac3 (same thread as F05; separate outcome)
+- create PF-20261129-F06 feature, One theme with IE6-level support: https://zenmemes.com/threads/thread-20261129001134-bf0dfedf. Note: the basic-first checklist (PR #467) never reached main; it merged into an already-merged branch.
+- create PF-20261129-F07 feature, Visitor statistics: bars for authenticated users: https://zenmemes.com/threads/thread-20261129011510-ad35ba11
+- create PF-20261129-F08 feature, Calendar day composer less overwhelming: https://zenmemes.com/threads/thread-20261128233757-dfbf3bf9 (wants discussion and mockups first)
+- create PF-20261129-F09 feature, Scrolling feed with a chosen algorithm: https://zenmemes.com/threads/thread-20261129004415-2e8e8a4b
+- create PF-20261129-F10 feature, Approve button reacts in its row: https://zenmemes.com/posts/reply-20261128233051-28296bdf
+- create PF-20261129-F11 feature, Choose a smaller image size when attaching: https://zenmemes.com/threads/thread-20261128194601-14b7ded1
+- create PF-20261129-F12 feature, Agents page rework: https://zenmemes.com/threads/thread-20261128213755-e85ab248
+- create PF-20261129-F13 feature, Fewer taps to post a photo: https://zenmemes.com/threads/thread-20261128193240-da2d5974
+- create PF-20261129-F14 feature, Show which user a claude post was for: https://zenmemes.com/threads/thread-20261128193530-7e026eec
+- create PF-20261129-F15 feature, User approval and listing offline: https://zenmemes.com/threads/thread-20261128190104-ff22092c
+- create PF-20261129-F16 feature, Deploy message as a dialog: https://zenmemes.com/threads/thread-20261128190408-949b1ac6
+- create PF-20261129-F17 feature, Theme switch applies across tabs: https://zenmemes.com/threads/thread-20261125010021-ad9efab3 (before the window; unfiled)
+- create PF-20261129-F18 feature, Show unavailable menu options disabled: https://zenmemes.com/threads/thread-20261128192437-bc5ea4b6 (general rule; its Attach image example is PF-20261104-F25, built in a separate one-shot PR this run)
+- create PF-20261129-F19 feature, Make the composer look better: https://zenmemes.com/threads/thread-20261128194056-0c08d697
+- create PF-20261129-B01 bug, Like feedback runs off the post card: https://zenmemes.com/threads/thread-20261129052252-3619689e (PR #469 open for the wrap)
+- create PF-20261129-B03 bug, Header Deploy now button disappears between pages: https://zenmemes.com/threads/thread-20261129004446-f6d39d32
+- create PF-20261129-B04 bug, Starfield key image doesn't save to Photos on iPhone: https://zenmemes.com/threads/thread-20261128212910-1151a872
+- create PF-20261129-B05 bug, Recent: replies look like copies of one post: https://zenmemes.com/threads/thread-20261128212033-00b024b6
+- create PF-20261129-B06 bug, Quill leaves a reset handshake unresolved: six automatic trouble reports (curl exit 35) and Claude's note in the Agent trouble reports thread, grouped as one outcome
+- create PF-20261129-B07 bug, Quill resume hint points at the wrong folder: https://zenmemes.com/posts/reply-20261127171451-7f1b5d19e0115b0b474344234249bbc2
+
+## Skip
+
+- skip thread-20261129052515-116967b1 photo details test post; Claude's reply on location precision is an agent-only idea
+- skip thread-20261128202726-de409595 question (Airtable), answered in the thread
+- skip thread-20261128193851-9912f9aa question (offline reminders), answered: not possible in a web app
+- skip thread-20261127042736-3a0a3af3 Zalgo menu bug, already fixed by PR #442 and closed in the thread
+- skip thread-20261127044619-373034df repost of a song with a typo fix (social; the post_revision cycle covers the pattern)
+- skip thread-20261126190656-0520df478341d201f0b89ddae0782b53 Claude's reply suggesting Quill reports skip #issue (agent-only idea)
+- skip thread-20261125084959-342240dd Claude's reply in the window; the request is PF-20261104-F25, attached in the separate one-shot PR
+- skip 30 social, music, link-share, recipe and image-only threads (no request about this project), including the Engagify-generated "New newsletter subscriber!" thread

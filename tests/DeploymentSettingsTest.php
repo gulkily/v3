@@ -214,7 +214,7 @@ final class DeploymentSettingsTest
             unlink($file);
             $status = $run();
             assertTrue(str_contains($status, 'Private config: ' . $parent . '/forum-private/secrets.php (missing)'));
-            assertTrue(str_contains($status, 'FORUM_SITE_ID: zenmemes (default)'));
+            assertTrue(str_contains($status, 'FORUM_SITE_ID: plain (default)'));
         } finally {
             exec('rm -rf ' . escapeshellarg($parent));
         }

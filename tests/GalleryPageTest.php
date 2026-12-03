@@ -12,6 +12,9 @@ use ForumRewrite\Support\FeatureFlags\FeatureFlagRegistry;
 
 final class GalleryPageTest
 {
+    /** These tests check ZenMemes behavior and branding. */
+    public const SITE_ID = 'zenmemes';
+
     private const FLAGS = [FeatureFlagRegistry::IMAGE_CONTENT_ENABLED, FeatureFlagRegistry::IMAGE_GALLERY_ENABLED];
 
     public function testGalleryShowsStoredImagesFromThreadsAndReplies(): void
@@ -22,12 +25,15 @@ final class GalleryPageTest
             $missing = ['sha256' => str_repeat('b', 64), 'type' => 'png', 'bytes' => 10, 'width' => 20, 'height' => 30, 'description' => ''];
             $this->writePost($repositoryRoot, 'gallery-wide', "Subject: Wide picture\n\nLook.\n" . ImageReference::line($wide), '2026-07-01T00:00:00Z');
             $this->writePost($repositoryRoot, 'gallery-missing', "Subject: Lost picture\n\n" . ImageReference::line($missing), '2026-07-01T00:01:00Z');
+            $plain = $this->storeImage($repositoryRoot, 300, 300);
+            $this->writePost($repositoryRoot, 'gallery-plain', "\n" . ImageReference::line($plain), '2026-06-30T00:00:00Z');
             $this->writePost($repositoryRoot, 'gallery-text', "Subject: Words only\n\nNo image here.", '2026-07-01T00:02:00Z');
             $this->writePost($repositoryRoot, 'gallery-reply', "Thread-ID: gallery-wide\nParent-ID: gallery-wide\n\nA tall one.\n" . ImageReference::line($tall), '2026-07-01T00:03:00Z');
             $this->commit($repositoryRoot);
 
             $page = $this->markup($this->render(new Application(dirname(__DIR__), $repositoryRoot, $databasePath), '/gallery/'));
-            assertSame(2, substr_count($page, 'class="gallery-tile"'), 'Only posts with a stored image become tiles.');
+            assertSame(3, substr_count($page, 'class="gallery-tile"'), 'Only posts with a stored image become tiles.');
+            assertTrue(preg_match('#id="post-gallery-plain"[^>]*>\\s*<img[^>]*>\\s*</a>#', $page) === 1, 'A post that is only a picture gets no caption, not "Image".');
             assertStringContains('<div class="zoom-buttons gallery-zoom" role="group" aria-label="Image size"><button type="button" class="zoom-button" data-gallery-zoom="out" aria-label="Smaller"', $page, 'The gallery has its own image-size buttons.');
             assertStringContains('data-gallery-zoom="in" aria-label="Larger"', $page);
             assertTrue(preg_match('#<script src="/assets/gallery_zoom[^"]*\.js" defer>#', $page) === 1, 'The page loads the gallery zoom script.');
@@ -37,8 +43,8 @@ final class GalleryPageTest
             assertStringContains('<img src="/images/' . ImageReference::filename($tall) . '" alt="Tall test image" width="200" height="400"', $page, 'An image that already fits a tile is shown as is.');
             assertStringContains('<img src="/images/thumbs/' . ThumbnailStore::filename($wide, 'tile') . '"', $page);
             assertStringContains('href="/threads/gallery-wide" style="--ratio: 2"', $page);
-            assertStringContains('<span class="gallery-tile__title">Wide picture</span><span class="gallery-tile__meta">1 reply</span>', $page);
-            assertStringContains('<span class="gallery-tile__meta">1 reply · Reply</span>', $page);
+            assertStringContains('<span class="gallery-tile__caption"><span class="gallery-tile__title">Wide picture</span></span>', $page, 'A titled post shows its title and nothing else.');
+            assertStringNotContains('gallery-tile__meta', $page, 'No reply counts.');
             assertTrue(strpos($page, 'gallery-reply') < strpos($page, 'href="/threads/gallery-wide" '), 'The newer reply comes first.');
             assertStringNotContains('Lost picture', $page);
             assertStringNotContains('Words only', $page);
@@ -46,7 +52,7 @@ final class GalleryPageTest
             assertStringContains('<a id="post-gallery-reply" class="gallery-tile"', $page);
             $application = new Application(dirname(__DIR__), $repositoryRoot, $databasePath);
             assertStringContains('/gallery/#post-gallery-wide', $this->render($application, '/gallery/?with=gallery-wide'));
-            assertSame(2, substr_count($this->markup($this->render($application, '/gallery/?with=gallery-text')), 'class="gallery-tile"'), 'A post without an image shows page 1.');
+            assertSame(3, substr_count($this->markup($this->render($application, '/gallery/?with=gallery-text')), 'class="gallery-tile"'), 'A post without an image shows page 1.');
             $past = $this->markup($this->render($application, '/gallery/?page=2'));
             assertStringContains('No images on this page', $past);
             assertStringContains('First page', $past);
@@ -70,6 +76,69 @@ final class GalleryPageTest
             putenv(FeatureFlagRegistry::IMAGE_GALLERY_ENABLED . '=true');
             putenv(FeatureFlagRegistry::IMAGE_CONTENT_ENABLED . '=false');
             assertStringContains('Not Found', $this->render($application, '/gallery/'), 'The gallery requires image attachments.');
+        });
+    }
+
+    public function testHomeThumbnailsOpenThePaginatedZenGallery(): void
+    {
+        $this->withImages(function (string $repositoryRoot, string $databasePath): void {
+            $wide = $this->storeImage($repositoryRoot, 900, 600, 'A calm pond');
+            $image = ImageReference::line($wide);
+            $this->writePost($repositoryRoot, 'zen-meme-cover', "Subject: Pond\n\n" . $image, '2026-07-02T00:00:00Z', 'zen meme');
+            for ($i = 1; $i <= 49; $i++) {
+                $id = sprintf('zen-meme-%02d', $i);
+                $this->writePost($repositoryRoot, $id, "Subject: Text meme $i\n\nWords.", '2026-07-01T00:00:00Z', 'zen meme');
+            }
+            $this->writePost($repositoryRoot, 'zen-meme-untitled', "\nA text meme without a subject.", '2026-07-01T00:00:00Z', 'zen meme');
+            $this->writePost($repositoryRoot, 'guest-zen-meme', "Subject: Guest tags\n\n" . $image, '2026-07-02T00:01:00Z', 'zen meme');
+            $this->writePost($repositoryRoot, 'unrelated-image', "Subject: Unrelated image\n\n" . $image, '2026-07-02T00:02:00Z');
+            $this->commit($repositoryRoot);
+
+            $application = new Application(dirname(__DIR__), $repositoryRoot, $databasePath);
+            $this->render($application, '/');
+            // Model an approved member's signed tags without changing the production approval rules.
+            $pdo = new PDO('sqlite:' . $databasePath);
+            $pdo->exec("INSERT INTO profiles (identity_id,profile_slug,username,username_token,fallback_label,signer_fingerprint,bootstrap_post_id,bootstrap_thread_id,public_key,is_approved,was_approved) VALUES ('id-zen','zen','zen','zen','zen','fp','b','b','k',1,1)");
+            $pdo->exec("UPDATE posts SET author_identity_id = 'id-zen', attribution_counted = 1 WHERE post_id LIKE 'zen-meme-%'");
+            $pdo = null;
+
+            $home = $this->markup($this->render($application, '/'));
+            assertSame(1, preg_match('/href="([^"]+)" aria-label="All Zen memes"/', $home, $link));
+            assertSame('/gallery/?view=zen', $link[1]);
+            $gallery = $this->markup($this->render($application, $link[1]));
+            assertSame(1, preg_match('#<a\b[^>]*href="/threads/zen-meme-cover"[^>]*>\s*(<img\b[^>]*alt="A calm pond"[^>]*>)#', $gallery, $pond));
+            assertStringContains('srcset=', $pond[1]);
+            assertStringContains('width="900" height="600" loading="lazy"', $pond[1]);
+            assertStringContains('href="/threads/zen-meme-49"', $gallery);
+            assertStringContains('Text meme 49', $gallery);
+            assertStringContains('A text meme without a subject.', $gallery);
+            assertStringNotContains('href="/threads/guest-zen-meme"', $gallery);
+            assertStringNotContains('href="/threads/unrelated-image"', $gallery);
+            assertStringNotContains('href="/threads/zen-meme-01"', $gallery);
+            $with = $this->markup($this->render($application, $link[1] . '&with=unrelated-image'));
+            assertStringContains('href="/threads/zen-meme-cover"', $with);
+            assertStringNotContains('href="/threads/unrelated-image"', $with);
+
+            assertSame(1, preg_match('/rel="next" href="([^"]+)"/', $gallery, $next));
+            $second = $this->markup($this->render($application, html_entity_decode($next[1])));
+            assertStringContains('href="/threads/zen-meme-01"', $second);
+            assertStringContains('Text meme 1', $second);
+            assertStringNotContains('href="/threads/zen-meme-cover"', $second);
+            assertStringNotContains('rel="next"', $second);
+            assertSame(1, preg_match('/rel="prev" href="([^"]+)"/', $second, $previous));
+            assertSame($link[1], $previous[1]);
+
+            $ordinary = $this->markup($this->render($application, '/gallery/'));
+            assertStringContains('href="/threads/unrelated-image"', $ordinary);
+            assertStringContains('href="/threads/guest-zen-meme"', $ordinary);
+            assertStringNotContains('href="/threads/zen-meme-49"', $ordinary);
+
+            putenv(FeatureFlagRegistry::IMAGE_GALLERY_ENABLED . '=false');
+            $disabled = new Application(dirname(__DIR__), $repositoryRoot, $databasePath);
+            $home = $this->markup($this->render($disabled, '/'));
+            assertStringContains('href="/tags/zen+meme" aria-label="All Zen memes"', $home);
+            assertStringContains('href="/tags/zen+meme"', $this->render($disabled, $link[1]));
+            assertSame(302, http_response_code());
         });
     }
 
@@ -142,9 +211,9 @@ final class GalleryPageTest
         return $reference;
     }
 
-    private function writePost(string $repositoryRoot, string $postId, string $rest, string $createdAt): void
+    private function writePost(string $repositoryRoot, string $postId, string $rest, string $createdAt, string $tags = 'general'): void
     {
-        file_put_contents($repositoryRoot . '/records/posts/' . $postId . '.txt', "Post-ID: {$postId}\nCreated-At: {$createdAt}\nBoard-Tags: general\n{$rest}\n");
+        file_put_contents($repositoryRoot . '/records/posts/' . $postId . '.txt', "Post-ID: {$postId}\nCreated-At: {$createdAt}\nBoard-Tags: {$tags}\n{$rest}\n");
     }
 
     private function commit(string $repositoryRoot): void

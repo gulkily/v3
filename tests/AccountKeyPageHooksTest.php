@@ -22,6 +22,10 @@ final class AccountKeyPageHooksTest
         'data-action="remove-key"',
         'data-action="undo-remove"',
         'data-role="remove-dialog"',
+        'data-role="keychain"',
+        'data-role="keychain-row"',
+        'data-action="use-keychain-key"',
+        'data-action="remove-keychain-key"',
         'data-action="undo-clear-browser-key"',
         'data-role="username-field"',
         'data-role="simple-status-badge"',
@@ -86,6 +90,9 @@ final class AccountKeyPageHooksTest
             ->renderPageTemplate('account_key.php', ['notice' => null, 'error' => null], 'Account', 'account');
         preg_match('/<button\b[^>]*data-action="rename-profile"[^>]*>/', $default, $button);
         assertStringContains(' hidden', $button[0]);
+        // A guest's first name reads "Choose a name"; the label is picked by CSS from the pre-paint hint.
+        assertStringContains('<span class="account-name-action--change">Change</span><span class="account-name-action--choose">Choose a name</span>', $default);
+        assertStringContains("window.location.hash !== '#choose-name'", $default);
     }
 
     public function testPageChoosesItsStateBeforeFirstPaint(): void

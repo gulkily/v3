@@ -32,20 +32,30 @@
 <?php $periodStartTimestamp = (new \DateTimeImmutable($dashboard['period_start']))->getTimestamp(); ?>
 <?php $periodEndTimestamp = (new \DateTimeImmutable($dashboard['period_end']))->getTimestamp(); ?>
 <?php $periodDuration = max(1, $periodEndTimestamp - $periodStartTimestamp); ?>
+<?php $maxUsers = $buckets === [] ? 0 : max(array_map(static fn (array $bucket): int => $bucket['authenticated_users'], $buckets)); ?>
+<?php $requestPoints = []; ?>
     <figure class="visitor-statistics-trend">
-      <figcaption>Eligible requests over time (<?= $e($periodOptions[$periodKey]['label']) ?>)</figcaption>
+      <figcaption>Authenticated users over time (<?= $e($periodOptions[$periodKey]['label']) ?>)</figcaption>
       <svg viewBox="0 0 740 210" role="img" aria-labelledby="visitor-statistics-trend-title visitor-statistics-trend-description">
-        <title id="visitor-statistics-trend-title">Eligible requests over time</title>
-        <desc id="visitor-statistics-trend-description">Each bar shows the eligible requests in an observed <?= $periodKey === '24h' ? 'UTC hour' : 'UTC day' ?>. The lower, darker part of each bar is server-authenticated requests; the upper, lighter part is anonymous requests.</desc>
+        <title id="visitor-statistics-trend-title">Authenticated users and eligible requests over time</title>
+        <desc id="visitor-statistics-trend-description">Bars show estimated authenticated users. The line shows total eligible requests. Each point and bar represents an observed <?= $periodKey === '24h' ? 'UTC hour' : 'UTC day' ?>. The two series use separate scales, each with its own peak at the top.</desc>
         <line x1="20" y1="180" x2="720" y2="180" class="visitor-statistics-axis" />
-<?php foreach ($buckets as $index => $bucket): ?>
-<?php $height = $maxVisits === 0 ? 0 : (int) round($plotHeight * $bucket['visits'] / $maxVisits); ?>
-<?php $authenticatedHeight = $bucket['visits'] === 0 ? 0 : (int) round($height * $bucket['authenticated_visits'] / $bucket['visits']); ?>
+<?php foreach ($buckets as $bucket): ?>
+<?php $userHeight = $maxUsers === 0 ? 0 : (int) round($plotHeight * $bucket['authenticated_users'] / $maxUsers); ?>
+<?php $requestHeight = $maxVisits === 0 ? 0 : (int) round($plotHeight * $bucket['visits'] / $maxVisits); ?>
 <?php $bucketTimestamp = (new \DateTimeImmutable($bucket['bucket_start']))->getTimestamp(); ?>
 <?php $x = 20 + (int) round(($plotWidth - $barWidth) * max(0, min(1, ($bucketTimestamp - $periodStartTimestamp) / $periodDuration))); ?>
-        <rect class="visitor-statistics-bar-anonymous" x="<?= $x ?>" y="<?= 180 - $height ?>" width="<?= $barWidth ?>" height="<?= $height - $authenticatedHeight ?>"><title><?= $e($bucket['bucket_start'] . ': ' . $bucket['anonymous_visits'] . ' anonymous requests') ?></title></rect>
-        <rect class="visitor-statistics-bar-authenticated" x="<?= $x ?>" y="<?= 180 - $authenticatedHeight ?>" width="<?= $barWidth ?>" height="<?= $authenticatedHeight ?>"><title><?= $e($bucket['bucket_start'] . ': ' . $bucket['authenticated_visits'] . ' server-authenticated requests') ?></title></rect>
+        <rect class="visitor-statistics-users-bar" x="<?= $x ?>" y="<?= 180 - $userHeight ?>" width="<?= $barWidth ?>" height="<?= $userHeight ?>"><title><?= $e($bucket['bucket_start'] . ': ' . $bucket['authenticated_users'] . ' authenticated users') ?></title></rect>
+<?php $requestPoints[] = ['x' => $x + $barWidth / 2, 'y' => 180 - $requestHeight, 'bucket' => $bucket]; ?>
 <?php endforeach; ?>
+<?php if ($requestPoints !== []): ?>
+        <polyline class="visitor-statistics-requests-line" points="<?= $e(implode(' ', array_map(static fn (array $point): string => $point['x'] . ',' . $point['y'], $requestPoints))) ?>" />
+<?php foreach ($requestPoints as $point): ?>
+        <circle class="visitor-statistics-requests-point" cx="<?= $point['x'] ?>" cy="<?= $point['y'] ?>" r="2.5"><title><?= $e($point['bucket']['bucket_start'] . ': ' . $point['bucket']['visits'] . ' eligible requests') ?></title></circle>
+<?php endforeach; ?>
+        <text class="visitor-statistics-users-label" x="20" y="13"><?= $e('Authenticated users · peak ' . number_format($maxUsers)) ?></text>
+        <text class="visitor-statistics-requests-label" x="720" y="13" text-anchor="end"><?= $e('Eligible requests · peak ' . number_format($maxVisits)) ?></text>
+<?php endif; ?>
         <text x="20" y="202"><?= $e($dashboard['period_start']) ?></text>
         <text x="720" y="202" text-anchor="end"><?= $e($dashboard['period_end']) ?></text>
       </svg>

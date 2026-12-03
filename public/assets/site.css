@@ -1,5 +1,7 @@
 :root {
   color-scheme: light;
+  /* Brightness for pictures the site shows on the page: 1 on a light page; dark schemes set it lower. */
+  --media-dim: 1;
   --page-bg: #ffffff;
   --body-background: var(--page-bg);
   --ink: #0b3ea8;
@@ -28,6 +30,7 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme]) {
     color-scheme: dark;
+    --media-dim: 0.85;
     --body-background: var(--page-bg);
     --page-bg: #0b1220;
     --ink: #d9e7ff;
@@ -53,9 +56,12 @@
   box-sizing: border-box;
 }
 
+/* The gutter keeps the scrollbar's space on every page, so a long page does not
+   shift sideways when its scrollbar appears partway through loading. */
 html {
   min-height: 100%;
   background-color: var(--page-bg);
+  scrollbar-gutter: stable;
 }
 
 body {
@@ -626,21 +632,40 @@ pre {
    browser. It sits outside .site-header-actions, so the phone tab bar keeps its tabs. */
 .deploy-prompt {
   display: inline-flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 0.5rem;
+  max-width: 100%;
   margin-left: 0.75rem;
   vertical-align: middle;
+}
+
+/* Phones: a long status (a refusal names the branch) wraps instead of widening the page. */
+@media (max-width: 639px) {
+  [data-shell="app"] .site-header--app .eyebrow:has(.deploy-prompt:not([hidden])),
+  :root[data-deploy-behind] [data-shell="app"] .site-header--app .eyebrow:has(.deploy-prompt) {
+    flex-shrink: 1;
+    min-width: 0;
+  }
 }
 
 .deploy-prompt[hidden] {
   display: none;
 }
 
+/* Remembered as behind (layout.php head script): shown from first paint, before
+   deploy_prompt.js runs. Not on the Deploy page, which has its own buttons. */
+:root[data-deploy-behind]:not(:has([data-deploy-root])) .deploy-prompt[hidden] {
+  display: inline-flex;
+}
+
 /* Wider screens: under the site name, so the destinations beside it neither shift nor wrap. */
 @media (min-width: 640px) {
-  .deploy-prompt {
+  .deploy-prompt,
+  :root[data-deploy-behind]:not(:has([data-deploy-root])) .deploy-prompt[hidden] {
     display: flex;
     width: max-content;
+    max-width: 13rem;
     margin: 0.3rem 0 0;
   }
 }
@@ -660,6 +685,8 @@ pre {
 }
 
 .deploy-prompt__status {
+  min-width: 0;
+  overflow-wrap: anywhere;
   font: 0.8rem/1.2 var(--ui-font);
   text-transform: none;
   letter-spacing: normal;
@@ -964,6 +991,7 @@ pre {
   html[data-nav-slots~="recent"] [data-shell="app"] .site-header--app .nav > .nav-link[data-tab="recent"],
   html[data-nav-slots~="calendar"] [data-shell="app"] .site-header--app .nav > .nav-link[data-tab="calendar"],
   html[data-nav-slots~="gallery"] [data-shell="app"] .site-header--app .nav > .nav-link[data-tab="gallery"],
+  html[data-nav-slots~="music"] [data-shell="app"] .site-header--app .nav > .nav-link[data-tab="music"],
   html[data-nav-slots~="agent"] [data-shell="app"] .site-header--app .nav > .nav-link[data-tab="agent"],
   html[data-nav-slots~="profiles"] [data-shell="app"] .site-header--app .nav > .nav-link[data-tab="profiles"],
   html[data-nav-slots~="messages"] [data-shell="app"] .site-header--app .nav > .nav-link[data-tab="messages"],
@@ -1001,6 +1029,7 @@ pre {
   html[data-nav-slots~="recent"] [data-shell="app"] .account-menu[data-current="recent"],
   html[data-nav-slots~="calendar"] [data-shell="app"] .account-menu[data-current="calendar"],
   html[data-nav-slots~="gallery"] [data-shell="app"] .account-menu[data-current="gallery"],
+  html[data-nav-slots~="music"] [data-shell="app"] .account-menu[data-current="music"],
   html[data-nav-slots~="agent"] [data-shell="app"] .account-menu[data-current="agent"],
   html[data-nav-slots~="profiles"] [data-shell="app"] .account-menu[data-current="profiles"],
   html[data-nav-slots~="messages"] [data-shell="app"] .account-menu[data-current="messages"],
@@ -1158,6 +1187,7 @@ pre {
 }
 
 .board-sort > summary {
+  display: block;
   list-style: none;
   cursor: pointer;
 }
@@ -1191,6 +1221,31 @@ pre {
 .board-sort__menu .nav-link[aria-current] {
   color: var(--active-ink);
   background: var(--active-bg);
+}
+
+.board-toolbar:has(.board-tag-filter) > .board-filter {
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.board-tag-filter {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.board-tag-filter > summary,
+.board-tag-filter .nav-link,
+.board-list .board-empty {
+  overflow-wrap: anywhere;
+}
+
+.board-tag-filter .board-sort__menu {
+  width: 11rem;
+  max-width: calc(100vw - 2rem);
+}
+
+.board-tag-filter .nav-link[aria-current] {
+  border-color: var(--active-line);
 }
 
 .board-tags-link {
@@ -1296,6 +1351,155 @@ pre {
   font-size: 0.75rem;
 }
 
+/* Play all (the Music page): one link under the share box to every playable
+   track as slides. Element selectors keep themes' link colours off it. */
+section.music-page > a.music-listen {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 3.25rem;
+  padding: 0.6rem 0.9rem;
+  border-radius: 0.9rem;
+  background: var(--embed-accent, var(--button-bg));
+  color: var(--embed-accent-ink, #fff);
+  text-decoration: none;
+}
+
+section.music-page > a.music-listen .meta {
+  color: inherit;
+  opacity: 0.85;
+}
+
+.music-listen__play {
+  flex: none;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 50%;
+  background: var(--embed-accent-ink, #fff);
+  position: relative;
+}
+
+.music-listen__play::before {
+  /* The play triangle, in the accent colour. */
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 54%;
+  transform: translate(-50%, -50%);
+  border-style: solid;
+  border-width: 0.45rem 0 0.45rem 0.75rem;
+  border-color: transparent transparent transparent var(--embed-accent, var(--button-bg));
+}
+
+/* A row with a player (the Music page): the embed spans the row under the meta
+   and never widens it. */
+.thread-row__player {
+  grid-column: 1 / -1;
+  min-width: 0;
+  margin: 0.4rem 0 0;
+}
+
+.thread-row__player .media-embed-card,
+.thread-row__player .media-embed-player {
+  max-width: 100%;
+  margin: 0;
+}
+
+/* A Music row: while its player is closed, the player is a small tile (poster
+   or play button) in a first column beside the title, with the provider link
+   under it. Opening it moves the player under the row at full width. */
+.music-tracks .thread-row:has(> .thread-row__player details[data-media-embed-card]:not([open])) {
+  grid-template-columns: 5.5rem minmax(0, 1fr) auto;
+}
+
+.music-tracks .thread-row:has(> .thread-row__player details[data-media-embed-card]:not([open])) > :is(.thread-row__title, .thread-row__excerpt, .thread-row__meta, .event-block) {
+  grid-column: 2;
+}
+
+.music-tracks .thread-row:has(> .thread-row__player details[data-media-embed-card]:not([open])) > .thread-row__count {
+  grid-column: 3;
+}
+
+.music-tracks .thread-row__player:has(details[data-media-embed-card]:not([open])) {
+  grid-column: 1;
+  grid-row: 1 / span 3;
+  align-self: start;
+  margin: 0;
+}
+
+.music-tracks .media-embed-player:has(> details:not([open])) {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 0.2rem;
+  margin: 0;
+}
+
+.music-tracks .media-embed-player:has(> details:not([open])) > .media-embed-card__source {
+  position: static;
+  height: auto;
+  padding: 0;
+  justify-content: center;
+  background: none;
+  font-size: 0.75rem;
+}
+
+.music-tracks .media-embed-card--inline-player:not([open]) > summary {
+  position: relative;
+  display: block;
+  aspect-ratio: 16 / 9;
+  min-height: 0;
+  padding: 0;
+  border-radius: 0.5rem;
+}
+
+.music-tracks .media-embed-card--inline-player:not([open]) .media-embed-card__action {
+  display: none;
+}
+
+.music-tracks .media-embed-card--inline-player:not([open]) .media-embed-card__play {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 2rem;
+  height: 2rem;
+  transform: translate(-50%, -50%);
+}
+
+.music-tracks .media-embed-card--poster:not([open]) .media-embed-card__play::before {
+  border-width: 0.4rem 0 0.4rem 0.65rem;
+}
+
+/* Play next on a Music row: a small button under the title (or "Queued" once tapped).
+   The site's buttons fill their container; this one sizes to its label. */
+.thread-row__action {
+  grid-column: 1 / -1;
+  margin: 0.3rem 0 0;
+}
+
+.music-tracks .thread-row:has(> .thread-row__player details[data-media-embed-card]:not([open])) > .thread-row__action {
+  grid-column: 2;
+}
+
+.music-play-next {
+  margin: 0;
+}
+
+.music-play-next button {
+  width: auto;
+  min-height: 2.75rem;
+  margin: 0;
+  padding: 0 1rem;
+  border-radius: 999px;
+  font-size: 0.9rem;
+}
+
+.music-queued {
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+
 /* A row with an attached image: the thumbnail fills a narrow first column as
    tall as the row; the image never adds height of its own. */
 .thread-row--thumb {
@@ -1306,8 +1510,74 @@ pre {
 .thread-row--thumb > .thread-row__excerpt,
 .thread-row--thumb > .thread-row__pledge,
 .thread-row--thumb > .thread-row__meta,
-.thread-row--thumb > .event-block {
+.thread-row--thumb > .event-block,
+.thread-row--thumb > .recent-entry__text {
   grid-column: 2;
+}
+
+/* Recent and Unread rows (recent_readable_rows): a "who replied in where" line,
+   then what was said. A reply's own text leads, up to three lines; a new
+   thread keeps its title with two lines of body. Rows get more room than board
+   rows, and a run of replies in one thread hangs under its first row. Themes
+   that set their own row padding or hide excerpts keep doing so. */
+.thread-rows > .recent-entry {
+  padding-top: 0.8rem;
+  padding-bottom: 0.8rem;
+}
+
+.recent-entry > .recent-entry__context {
+  margin-top: 0;
+}
+
+.recent-entry > .thread-row__title {
+  grid-column: 1;
+  margin-top: 0.15rem;
+}
+
+.thread-row--thumb.recent-entry > .thread-row__title {
+  grid-column: 2;
+}
+
+.recent-entry__text {
+  grid-column: 1;
+  margin: 0.2rem 0 0;
+  line-height: 1.4;
+}
+
+.recent-entry__text,
+.recent-entry > .thread-row__excerpt {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
+  white-space: normal;
+}
+
+.recent-entry > .thread-row__excerpt {
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+:root .thread-rows .recent-entry__text a {
+  color: var(--ink);
+  text-decoration: none;
+}
+
+:root .thread-rows .recent-entry__text a:hover {
+  text-decoration: underline;
+}
+
+:root .thread-rows .recent-entry__thread {
+  color: var(--ink);
+}
+
+:root .thread-rows > .thread-row.recent-entry[data-continues] {
+  border-top: none;
+  margin-left: 0.9rem;
+  padding-top: 0;
+  padding-left: 0.75rem;
+  box-shadow: inset 2px 0 0 var(--line);
 }
 
 .thread-row--thumb > .thread-row__count {
@@ -1405,6 +1675,7 @@ pre {
   }
 }
 .thread-rows > .thread-row[hidden],
+.account-group[hidden],
 .account-group > .account-row[hidden],
 .person-head > .starfield.banner:empty {
   display: none;
@@ -1423,6 +1694,11 @@ pre {
 .person-page .account-key-fingerprint-value {
   flex: 0 0 auto;
   white-space: nowrap;
+}
+/* One click selects the whole fingerprint; a triple-click no longer copies the paragraph's line breaks. */
+.profile-fingerprint {
+  -webkit-user-select: all;
+  user-select: all;
 }
 .person-identity .account-row__title {
   display: flex;
@@ -1568,22 +1844,16 @@ pre {
   display: none !important;
 }
 
-/* Zen strip: a grid of Zen memes, as tall as it needs; one column on a phone, two in the content column. */
-.zen-strip__grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
-  gap: 0.75rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.zen-strip__item {
+/* The home page strip (zenStripTags): one featured image as wide as the column, then one row of tiny thumbnails that opens them all. */
+.zen-strip {
+  container: zen-strip / inline-size;
   display: flex;
-  min-width: 0;
+  flex-wrap: wrap;
+  column-gap: 0.4rem;
 }
 
 .zen-strip__card {
+  box-sizing: border-box;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1596,7 +1866,9 @@ pre {
 }
 
 .zen-strip__card:hover,
-.zen-strip__card:focus-visible {
+.zen-strip__card:focus-visible,
+.zen-strip__row:hover .zen-strip__thumb,
+.zen-strip__row:focus-visible .zen-strip__thumb {
   border-color: var(--ink-soft);
 }
 
@@ -1608,8 +1880,26 @@ pre {
   background: var(--line);
 }
 
+/* While the featured image loads, it shows a tiny copy of itself stretched into a blur.
+   The stand-in sits on the image element, so dark schemes dim it like the image. */
+.zen-strip__card--standin img {
+  background-color: transparent;
+  background-size: cover;
+  background-position: center;
+}
+
+/* Light-backed pictures glare on a dark page, so dark schemes dim them. */
+.zen-strip img,
+.zen-gallery img {
+  filter: brightness(var(--media-dim, 1));
+}
+
 .zen-strip__card--text {
   min-height: 9rem;
+}
+
+.zen-gallery .zen-strip__card--text {
+  min-height: 0;
 }
 
 .zen-strip__card--text span {
@@ -1620,9 +1910,77 @@ pre {
   overflow-wrap: anywhere;
 }
 
-.zen-strip__more {
-  margin: 0.4rem 0 0;
-  text-align: right;
+/* One line, one link: what doesn't fit is cut off, never scrolled or wrapped. */
+.zen-strip__row {
+  display: flex;
+  flex: 1 0 100%;
+  gap: 0.4rem;
+  height: 3rem;
+  margin-top: 0.4rem;
+  overflow: hidden;
+  color: inherit;
+  text-decoration: none;
+}
+
+/* On a narrow column (phones) the featured meme sits in a square, so a tall one
+   doesn't fill the first screen. The whole picture shows inside it, never
+   cropped, so its caption still reads; the blurred stand-in fills the sides. */
+@container zen-strip (max-width: 35.99rem) {
+  .zen-strip > .zen-strip__card--image {
+    aspect-ratio: 1;
+  }
+
+  .zen-strip > .zen-strip__card--image img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+}
+
+/* On a wide column the featured meme fits the screen whole: its width comes from
+   its stored shape, so the box is final before the picture loads. An upright meme
+   leaves room at its side, which the thumbnails fill down to its height.
+   --zen-chrome is the screen height kept for the header; themes with taller
+   chrome or a status bar raise it. */
+@container zen-strip (min-width: 36rem) {
+  .zen-strip > .zen-strip__card--image {
+    --zen-fit: calc((100svh - var(--zen-chrome, 10rem)) * var(--zen-ratio, 1));
+    width: min(100%, var(--zen-fit));
+    margin-inline: auto;
+  }
+
+  .zen-strip > .zen-strip__card--upright {
+    width: min(100% - 3.4rem, var(--zen-fit));
+    margin-inline: 0;
+  }
+
+  .zen-strip:has(> .zen-strip__card--upright) > .zen-strip__row {
+    flex: 1 1 0;
+    flex-wrap: wrap;
+    align-content: flex-start;
+    min-width: 3rem;
+    height: auto;
+    margin-top: 0;
+    contain: size;
+  }
+}
+
+.zen-strip__thumb {
+  flex: none;
+  box-sizing: border-box;
+  width: 3rem;
+  height: 3rem;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  object-fit: cover;
+}
+
+.zen-strip__thumb--text {
+  overflow: hidden;
+  padding: 0.2rem;
+  font-size: 0.5rem;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
 }
 
 .visitor-intro {
@@ -1659,9 +2017,20 @@ pre {
 }
 
 /* Member-only links (Messages, Invite) are in every viewer's HTML; the head
-   script marks a browser remembered as approved before paint. */
-:root:not([data-member="approved"]) [data-member-only] {
+   script marks a browser remembered as approved before paint. Unread needs only
+   a saved key, which the head script marks the same way. */
+:root:not([data-member="approved"]) [data-member-only],
+:root:not([data-viewer-key]) [data-key-only] {
   display: none !important;
+}
+
+/* The composer's "Posting as guest · Choose a name" line; the head script
+   marks a browser whose key has a name before paint. */
+.compose-guest-note {
+  margin: 0.5rem 0 0;
+}
+:root[data-viewer-named] .compose-guest-note {
+  display: none;
 }
 
 /* Gallery zoomed far out (gallery_zoom.js, restored before paint in layout.php):
@@ -1748,9 +2117,10 @@ pre {
 /* On touch screens a tap puts the whole card in :hover. If that revealed the
    permalink, iOS Safari would treat a tap on Like (or any link in the card) as
    a hover and fire it only on the second tap. So the reveal skips hovers that
-   come from a link or button; tapping or scrolling elsewhere still shows it. */
+   come from a link, button, summary (the "…" and More menus) or label;
+   tapping or scrolling elsewhere still shows it. */
 @media (hover: none), (pointer: coarse), (pointer: none) {
-  .post-card:hover:not(:has(a:hover, button:hover)) .post-card-permalink {
+  .post-card:hover:not(:has(a:hover, button:hover, summary:hover, label:hover)) .post-card-permalink {
     opacity: 1;
   }
 }
@@ -2116,17 +2486,152 @@ pre {
   max-width: 100%;
 }
 
+/* One bar per embed: the summary is the play control; the provider link sits
+   over the bar's right end, outside the summary, so tapping it never toggles. */
+.media-embed-player {
+  position: relative;
+  display: block;
+  max-width: 100%;
+  margin: 0.4rem 0;
+}
+
+.media-embed-player > .media-embed-card__source {
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  height: 2.75rem;
+  padding: 0 1rem 0 0.5rem;
+  font-size: 0.85rem;
+}
+
 .media-embed-card--inline-player > summary {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 2.75rem;
+  box-sizing: border-box;
+  padding: 0.3rem 7rem 0.3rem 0.3rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--button-bg);
+  color: var(--ink);
+  font-family: var(--ui-font);
+  font-weight: 600;
   cursor: pointer;
+  list-style: none;
+}
+
+.media-embed-card--inline-player > summary::-webkit-details-marker {
+  display: none;
+}
+
+.media-embed-card__play {
+  position: relative;
+  flex: 0 0 auto;
+  width: 2.1rem;
+  height: 2.1rem;
+  border-radius: 50%;
+  background: var(--embed-accent, var(--ink));
+}
+
+/* A triangle when closed, a cross when open; drawn with borders, no glyph. */
+.media-embed-card__play::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 55%;
+  border-style: solid;
+  border-width: 0.4rem 0 0.4rem 0.65rem;
+  border-color: transparent transparent transparent var(--embed-accent-ink, var(--page-bg));
+  transform: translate(-50%, -50%);
+}
+
+.media-embed-card--inline-player[open] .media-embed-card__play::before,
+.media-embed-card--inline-player[open] .media-embed-card__play::after {
+  left: 50%;
+  width: 0.85rem;
+  height: 2px;
+  border: 0;
+  background: var(--embed-accent-ink, var(--page-bg));
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+
+.media-embed-card--inline-player[open] .media-embed-card__play::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%) rotate(-45deg);
+}
+
+.media-embed-card__action--close,
+.media-embed-card--inline-player[open] .media-embed-card__action {
+  display: none;
+}
+
+.media-embed-card--inline-player[open] .media-embed-card__action--close {
+  display: inline;
 }
 
 .media-embed-card--inline-player[open] > .media-embed-card__iframe {
   margin-top: 0.5rem;
+  border-radius: 0.6rem;
 }
 
 .media-embed-card__source {
   display: block;
   overflow-wrap: anywhere;
+}
+
+/* With a stored poster, a closed YouTube player is the poster itself, 16:9,
+   with the play control over its middle; opening it turns it back into the bar. */
+.media-embed-card--poster:not([open]) > summary {
+  position: relative;
+  display: block;
+  aspect-ratio: 16 / 9;
+  padding: 0;
+  border: 0;
+  border-radius: 0.6rem;
+  overflow: hidden;
+  background: var(--panel);
+}
+
+.media-embed-card__poster {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.media-embed-card--poster[open] .media-embed-card__poster,
+.media-embed-card--poster:not([open]) .media-embed-card__action {
+  display: none;
+}
+
+.media-embed-card--poster:not([open]) .media-embed-card__play {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 3.5rem;
+  height: 3.5rem;
+  transform: translate(-50%, -50%);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+}
+
+.media-embed-card--poster:not([open]) .media-embed-card__play::before {
+  border-width: 0.6rem 0 0.6rem 1rem;
+}
+
+/* Over a poster, the provider link gets a backing so it stays readable. */
+.media-embed-player:has(> .media-embed-card--poster:not([open])) > .media-embed-card__source {
+  top: 0.5rem;
+  right: 0.5rem;
+  height: auto;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  background: var(--panel);
 }
 
 .media-embed-card--portrait > .media-embed-card__iframe {
@@ -2246,6 +2751,11 @@ pre {
 
 .outbox-unsent__item {
   border-style: dashed;
+}
+
+/* The Outbox page's status line ("No local drafts…") is UI text, not content. */
+[data-role="outbox-status"] {
+  font-family: var(--ui-font);
 }
 
 /* Post records list (post page) and record page */
@@ -2411,8 +2921,13 @@ pre {
   white-space: nowrap;
 }
 
+.file-window__copy,
 .file-window__raw {
   flex: none;
+}
+
+.file-window__copy[hidden] {
+  display: none;
 }
 
 .file-window__head .file-window__close {
@@ -2488,4 +3003,178 @@ pre {
 .pledge-form form { margin: 0; }
 .pledge-field { display: flex; align-items: center; gap: 0.5rem; }
 .pledge-field input { flex: 0 1 8rem; min-width: 0; width: 8rem; }
+/* Pledging asks for a username (pledge_field.js claims it first). A browser with one, marked
+   before paint by the head script, never sees the field; the pledge form drops the guest note. */
+.pledge-username { display: flex; align-items: center; gap: 0.5rem; margin-top: 0.5rem; }
+.pledge-username input { flex: 1 1 10rem; min-width: 0; max-width: 16rem; }
+:root[data-viewer-named] .pledge-username,
+[data-pledge-form] .compose-guest-note { display: none; }
+/* Without script a pledge could never count, so the form says so instead of offering Post pledge. */
+.pledge-noscript { margin: 0.5rem 0 0; }
+:root[data-script] .pledge-noscript,
+:root:not([data-script]) [data-pledge-form] .compose-form-actions,
+:root:not([data-script]) [data-pledge-form] .pledge-username { display: none; }
+.pledge-username__status p { margin: 0.35rem 0 0; }
+.pledge-username__status pre { white-space: pre-wrap; overflow-wrap: anywhere; }
 .pledge-field__unit { color: var(--ink-soft); overflow-wrap: anywhere; }
+
+/* Local start page: Details under a messages-pull failure. */
+.local-pull-details pre {
+  margin: 0.25rem 0;
+  font-size: 0.8em;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* Operator cockpit header status (app_header.php, operator_status.js): the most
+   serious annunciator level as a pill; once seen, a small dot that opens into why. */
+.operator-status {
+  position: relative;
+  display: inline-block;
+  margin-left: 0.75rem;
+  vertical-align: middle;
+  font: 0.8rem/1.2 var(--ui-font);
+}
+
+.operator-status[hidden] {
+  display: none;
+}
+
+.operator-status__summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  list-style: none;
+  cursor: pointer;
+}
+
+.operator-status__summary::-webkit-details-marker {
+  display: none;
+}
+
+.operator-status__pill {
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 0.7rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.operator-status__dot {
+  display: none;
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+}
+
+.operator-status[data-seen] .operator-status__pill {
+  display: none;
+}
+
+.operator-status[data-seen] .operator-status__dot {
+  display: inline-block;
+}
+
+.operator-status[data-level="warning"] .operator-status__pill,
+.operator-status__list [data-level="warning"] .operator-status__word {
+  color: var(--status-error);
+  background: color-mix(in srgb, var(--status-error) 14%, transparent);
+}
+
+.operator-status[data-level="caution"] .operator-status__pill,
+.operator-status__list [data-level="caution"] .operator-status__word {
+  color: var(--status-warning);
+  background: color-mix(in srgb, var(--status-warning) 16%, transparent);
+}
+
+.operator-status[data-level="todo"] .operator-status__pill,
+.operator-status__list [data-level="todo"] .operator-status__word {
+  color: var(--active-ink);
+  background: var(--active-bg);
+}
+
+.operator-status[data-level="warning"] .operator-status__dot { background: var(--status-error); }
+.operator-status[data-level="caution"] .operator-status__dot { background: var(--status-warning); }
+.operator-status[data-level="todo"] .operator-status__dot { background: var(--active-line); }
+
+.operator-status__panel {
+  position: absolute;
+  z-index: 30;
+  top: calc(100% + 0.35rem);
+  left: 0;
+  width: min(22rem, calc(100vw - 2rem));
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--line);
+  /* Some themes' --panel is see-through (Arena's is transparent); the page colour underneath keeps the nav from showing through. */
+  background: linear-gradient(var(--panel), var(--panel)) var(--page-bg);
+  color: var(--ink);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+  text-transform: none;
+  letter-spacing: normal;
+}
+
+.operator-status__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 0.4rem;
+}
+
+.operator-status__word {
+  padding: 0 0.35rem;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.operator-status__actions {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  margin: 0.6rem 0 0;
+}
+
+.operator-status__actions button[hidden] {
+  display: none;
+}
+
+/* Phones: the level word alone, no count, so the header doesn't wrap. The panel
+   hangs from the header, not the pill, so it spans the header and never runs past
+   the screen (on the iPhone SE it pushed the page sideways). */
+@media (max-width: 639px) {
+  .operator-status__count {
+    display: none;
+  }
+
+  .site-header:has(.operator-status[open]) {
+    position: relative;
+  }
+
+  .operator-status {
+    position: static;
+  }
+
+  .operator-status__panel {
+    left: 0;
+    right: 0;
+    top: 100%;
+    width: auto;
+    box-sizing: border-box;
+  }
+}
+
+.operator-status__actions a {
+  white-space: nowrap;
+}
+
+:root .operator-status__actions button {
+  flex: none;
+  width: auto;
+  min-height: 0;
+  padding: 0.2rem 0.6rem;
+  font: 600 0.8rem/1.2 var(--ui-font);
+}

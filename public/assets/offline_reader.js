@@ -104,7 +104,8 @@
         : "";
     },
     normalBoardUrl: function (pathname, state) {
-      return pathname + "?view=" + encodeURIComponent(state.view) + "&sort=" + encodeURIComponent(state.sort);
+      return pathname + "?view=" + encodeURIComponent(state.view) + "&sort=" + encodeURIComponent(state.sort)
+        + (state.tag ? "&tag=" + encodeURIComponent(state.tag) : "");
     },
     threadIdFromPathname: function (pathname) {
       var match = String(pathname || "").match(/^\/threads\/([^/]+)\/?$/);
@@ -197,8 +198,11 @@
       return [...new Set([...(thread.boardTags || []), ...(thread.labels || [])].map(snapshotPresentation.canonicalTag))];
     },
     tagGroups: function (database) {
+      return snapshotPresentation.groupThreadTags(snapshotPresentation.boardRows(database));
+    },
+    groupThreadTags: function (threads) {
       var groups = Object.create(null);
-      snapshotPresentation.boardRows(database).forEach(function (thread) {
+      threads.forEach(function (thread) {
         snapshotPresentation.threadTags(thread).forEach(function (tag) {
           if (!groups[tag]) groups[tag] = { tag: tag, threads: [] };
           groups[tag].threads.push(thread);
@@ -320,7 +324,7 @@
       tagsLink.href = "/tags/";
       tagsLink.textContent = "Back to Tags";
       var boardLink = document.createElement("a");
-      boardLink.href = "/";
+      boardLink.href = "/threads/";
       boardLink.textContent = "Back to Board";
       navigation.appendChild(tagsLink);
       navigation.appendChild(document.createTextNode(" | "));
@@ -378,7 +382,7 @@
       }
       return right.createdAt.localeCompare(left.createdAt) || right.id.localeCompare(left.id);
     },
-    // Mirrors partials/board_toolbar.php: filter, sort menu, then Tags (current on /tags/).
+    // Mirrors partials/board_toolbar.php. The directory keeps its current-page link.
     appendBoardControls: function (content, state, options) {
       var toolbar = document.createElement("div");
       toolbar.className = "board-toolbar";
@@ -404,7 +408,7 @@
         { key: "oldest", label: "Oldest", group: "sort", parent: menu, current: "true" },
         { key: "top", label: "Top", group: "sort", parent: menu, current: "true" }
       ].forEach(function (option) {
-        var nextState = { view: state.view, sort: state.sort };
+        var nextState = { ...state };
         nextState[option.group] = option.key;
         var isCurrent = !options.tagsActive && state[option.group] === option.key;
         var link = document.createElement("a");
@@ -423,15 +427,51 @@
       });
       sort.appendChild(summary);
       sort.appendChild(menu);
-      var tagsLink = document.createElement("a");
-      tagsLink.className = "nav-link board-tags-link" + (options.tagsActive ? " is-active" : "");
-      tagsLink.href = "/tags/";
-      if (options.tagsActive) tagsLink.setAttribute("aria-current", "page");
-      tagsLink.textContent = "Tags";
       toolbar.appendChild(filter);
       toolbar.appendChild(sort);
-      toolbar.appendChild(tagsLink);
+      if (options.tags) {
+        snapshotPresentation.appendTagFilter(filter, state, options);
+      } else {
+        var tagsLink = document.createElement("a");
+        tagsLink.className = "nav-link board-tags-link" + (options.tagsActive ? " is-active" : "");
+        tagsLink.href = "/tags/";
+        if (options.tagsActive) tagsLink.setAttribute("aria-current", "page");
+        tagsLink.textContent = "Tags";
+        toolbar.appendChild(tagsLink);
+      }
       content.appendChild(toolbar);
+    },
+    appendTagFilter: function (filter, state, options) {
+      var details = document.createElement("details");
+      details.className = "board-sort board-tag-filter";
+      details.dataset.role = "board-sort";
+      var summary = document.createElement("summary");
+      summary.className = "nav-link" + (state.tag ? " is-active" : "");
+      summary.textContent = state.tag ? "Tags #" + state.tag : "Tags";
+      var menu = document.createElement("div");
+      menu.className = "board-sort__menu";
+      var tags = options.tags.slice();
+      if (state.tag && !tags.includes(state.tag)) tags.unshift(state.tag);
+      ["", ...tags].forEach(function (tag) {
+        var link = document.createElement("a");
+        var nextState = { ...state, tag: tag };
+        link.href = snapshotPresentation.normalBoardUrl("/threads/", nextState);
+        link.className = "nav-link" + (tag === state.tag ? " is-active" : "");
+        link.textContent = tag ? "#" + tag : "Any tag";
+        if (tag === state.tag) link.setAttribute("aria-current", "true");
+        link.addEventListener("click", function (event) {
+          event.preventDefault();
+          options.onBoardChange(nextState);
+        });
+        menu.appendChild(link);
+      });
+      var tagsLink = document.createElement("a");
+      tagsLink.className = "nav-link";
+      tagsLink.href = "/tags/";
+      tagsLink.textContent = "Browse all tags";
+      menu.appendChild(tagsLink);
+      details.append(summary, menu);
+      filter.appendChild(details);
     },
     appendThreadCards: function (content, threads, onSelect) {
       threads.forEach(function (thread) {
@@ -490,6 +530,13 @@
     renderThreadList: function (options) {
       var rows = snapshotPresentation.boardRows(options.database);
       var state = options.boardState || { view: "all", sort: "newest" };
+      var commonTags = options.onBoardChange ? snapshotPresentation.groupThreadTags(rows)
+        .map(function (group) { return group.tag; })
+        .filter(function (tag) { return /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(tag); })
+        .slice(0, 5) : [];
+      if (state.tag) {
+        rows = rows.filter(function (thread) { return snapshotPresentation.threadTags(thread).includes(state.tag); });
+      }
       if (state.view === "liked") {
         rows = rows.filter(function (thread) {
           return thread.labels.indexOf("like") !== -1 && thread.score >= 0;
@@ -503,6 +550,7 @@
       if (options.onBoardChange) {
         snapshotPresentation.appendBoardControls(options.content, state, {
           boardPath: options.boardPath || "/",
+          tags: commonTags,
           onBoardChange: options.onBoardChange,
         });
       }
@@ -838,7 +886,11 @@
       setStatus("", "ok");
       var boardPath = snapshotPresentation.boardPathFromPathname(window.location.pathname);
       var parameters = new URLSearchParams(window.location.search);
+      var rawTag = parameters.get("tag") || "";
+      var tag = /^\/threads\/?$/.test(boardPath) && /^[a-z0-9]+(?:-[a-z0-9]+)*$/i.test(rawTag)
+        ? snapshotPresentation.canonicalTag(rawTag) : "";
       var boardState = {
+        tag: tag,
         view: parameters.get("view") === "liked" ? "liked" : "all",
         sort: ["newest", "oldest", "top"].indexOf(parameters.get("sort")) !== -1
           ? parameters.get("sort")
@@ -849,11 +901,11 @@
         database: database,
         boardState: boardState,
         boardPath: boardPath,
-        emptyMessage: boardState.view === "liked"
-          ? "No liked public threads were included in this snapshot."
+        emptyMessage: boardState.tag ? "No saved threads match #" + boardState.tag + "."
+          : boardState.view === "liked" ? "No liked public threads were included in this snapshot."
           : "No recent public threads were included in this snapshot.",
         onBoardChange: function (nextState) {
-          var nextUrl = snapshotPresentation.normalBoardUrl(boardPath, nextState);
+          var nextUrl = snapshotPresentation.normalBoardUrl(nextState.tag ? "/threads/" : boardPath, nextState);
           window.history.pushState({}, "", nextUrl);
           renderOfflineBoard(database);
         },
@@ -907,6 +959,11 @@
         },
         threadId: threadId
       }) && mountComposer("reply", threadId);
+      // The thread is drawn after load, so the browser's own jump to #post-<id> (a notification tap) found nothing.
+      var postMatch = String(window.location.hash || "").match(/^#(post-.+)$/);
+      var target = null;
+      try { target = postMatch ? document.getElementById(decodeURIComponent(postMatch[1])) : null; } catch (error) { target = null; }
+      if (target) target.scrollIntoView({ block: "start" });
     }
 
     window.addEventListener("online", function () {

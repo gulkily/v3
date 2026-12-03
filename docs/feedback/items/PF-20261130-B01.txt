@@ -1,0 +1,18 @@
+ID: PF-20261130-B01
+Title: v3 subcommands fail with a raw error when PHP is missing
+Kind: bug
+Workflow: untriaged
+Created: 2026-11-30
+Evidence: unknown
+
+Request:
+"./v3 rebuild" prints "./v3: line 267: php: command not found" on a machine without PHP; "a pretty horrible experience all-around".
+
+Sources:
+- https://zenmemes.com/threads/thread-20261130053855-e9b26c99
+- https://zenmemes.com/posts/reply-20261130054117-2ac49b2d
+- https://zenmemes.com/posts/reply-20261130194215-9d6931d2
+
+Notes:
+Intake: docs/feedback/triage/2026-11-30_proposals.txt (scheduled daily triage, 2026-11-30). Claude's study (reply-20261130054611-b8e946ae, reproduced on Ubuntu 24.04 at aa95b4cf0): only ./v3 start has the PHP guard (scripts/local_server_dependencies.sh); the launcher's other bare php calls exit 127 with no hint. Proposed one-shot: a require_php function in the launcher before PHP-backed subcommands, reusing start's message, extending tests/missing_php_startup_test.sh.
+2026-12-01: attach. "if i run ./v3 rebuild on a new install, it should have special handling of this". Claude's reply (reply-20261130201342-9a57fddc): rebuild can reuse start's dependency check and Y/n install, and when only the seed is there end with a "New install. Next: ..." line (agent suggestion). The other two asks in that thread are PF-20261201-F12 and F13. Triage: docs/feedback/triage/2026-12-01_proposals.txt.

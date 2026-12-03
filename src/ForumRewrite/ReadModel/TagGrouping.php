@@ -13,6 +13,20 @@ namespace ForumRewrite\ReadModel;
  */
 final class TagGrouping
 {
+    /** @return list<string> Tags and labels counted once per thread. */
+    public static function threadTags(array $thread): array
+    {
+        $tags = [];
+        foreach (['board_tags', 'thread_labels'] as $field) {
+            foreach ($thread[$field] ?? [] as $tag) {
+                if (is_string($tag) && $tag !== '') {
+                    $tags[strtolower($tag)] = true;
+                }
+            }
+        }
+        return array_map('strval', array_keys($tags));
+    }
+
     /**
      * Count all tags while retaining only their first previews. Input must
      * contain one row per root, in display order (as iterateThreads yields).
@@ -24,16 +38,7 @@ final class TagGrouping
     {
         $groups = [];
         foreach ($threads as $thread) {
-            $tags = [];
-            foreach (['board_tags', 'thread_labels'] as $field) {
-                foreach ($thread[$field] ?? [] as $tag) {
-                    if (is_string($tag) && $tag !== '') {
-                        $tags[strtolower($tag)] = true;
-                    }
-                }
-            }
-            foreach ($tags as $tag => $_) {
-                $tag = (string) $tag;
+            foreach (self::threadTags($thread) as $tag) {
                 $groups[$tag] ??= [
                     'tag' => $tag,
                     'count' => 0,

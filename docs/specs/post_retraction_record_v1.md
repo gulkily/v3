@@ -33,6 +33,25 @@ rejected. New requests always use `Target-ID`.
 The target's record family is read from its ID: posts may not use the
 `post-reaction-` or `thread-label-` prefixes, which belong to reactions.
 
+## Guest targets
+
+Since 2026-12-01, an approved current operator may retract a guest (unsigned)
+post. The request then says `Author-Identity-ID: guest`, which is valid only with
+`Actor-Identity-ID` and `Retraction-Class: operator`; a guest has no key to sign
+with, so there is no author retraction of a guest post. The receipt leaves
+`Author-Identity-ID` empty for such a target, as for other anonymous authors.
+
+```text
+Record-ID: post-retraction-thread-20261119204718-feb832b1
+Created-At: 2026-12-01T12:00:00Z
+Target-ID: thread-20261119204718-feb832b1
+Operation: retract
+Author-Identity-ID: guest
+Actor-Identity-ID: openpgp:0168ff20eb09c3ea6193bd3c92a73aa7d20a0954
+Retraction-Class: operator
+
+```
+
 ## Reaction targets
 
 Since 2026-11-14, `Target-ID` may name a like: a reaction record in

@@ -36,6 +36,27 @@ use ForumRewrite\Write\LocalWriteService;
 use ForumRewrite\Security\ApprovalPolicy;
 final class WriteApiSmokeTest
 {
+    /** Agent responses are off by default on new instances; these tests exercise them, so they run with them on. */
+    private const AGENT_RESPONSE_FLAGS = ['DEDALUS_AGENT_REPLIES_ENABLED', 'AGENT_RESPONSE_REQUESTS_ENABLED'];
+
+    /** @var array<string, string|false> */
+    private array $previousAgentResponseFlags = [];
+
+    public function __construct()
+    {
+        foreach (self::AGENT_RESPONSE_FLAGS as $flag) {
+            $this->previousAgentResponseFlags[$flag] = getenv($flag);
+            putenv($flag . '=true');
+        }
+    }
+
+    public function __destruct()
+    {
+        foreach ($this->previousAgentResponseFlags as $flag => $previous) {
+            putenv($previous === false ? $flag : $flag . '=' . $previous);
+        }
+    }
+
     public function testFastmodPanelAndSignedSelectionPersistWithoutContentWrites(): void
     {
         [$root, $database, $artifacts] = $this->createTempEnvironment();
@@ -1162,7 +1183,7 @@ CODE;
             assertSame(ImageContentTest::png(), file_get_contents((new \ForumRewrite\Images\ImageStore($root))->resolve($ref)));
             // New oversized uploads fail even when correctly signed; exact legacy repair remains valid.
             $large = imagecreatetruecolor(2049, 1);
-            imagepng($large, $source); imagedestroy($large);
+            imagepng($large, $source);
             $largeRef = \ForumRewrite\Images\ImageStore::inspect($source, 'Legacy wide image');
             $largeInput = array_replace($input, ['body' => \ForumRewrite\Images\ImageReference::line($largeRef)]);
             $largePrepared = $writer->prepareThread($largeInput);
@@ -1438,7 +1459,7 @@ CODE;
         assertTrue(preg_match('#^records/posts/\d{4}/\d{2}/\d{2}/' . preg_quote($replyId, '#') . '\.txt$#', $replyRecordPath) === 1);
         assertStringContains('Created-At: ', (string) file_get_contents($repositoryRoot . '/' . $replyRecordPath));
         assertStringContains('Reply body', $postPage);
-        assertStringContains('by guest on <time datetime="', $postPage);
+        assertStringContains('data-post-byline>guest · <time datetime="', $postPage);
         assertFalse(is_file($artifactRoot . '/threads/' . $threadId . '.html'));
         assertFalse(is_file($artifactRoot . '/posts/' . $replyId . '.html'));
         assertTrue(is_file($artifactRoot . '/posts/' . $threadId . '.html'));
@@ -1738,8 +1759,12 @@ CODE;
             }
             $_COOKIE = ['identity_hint' => $author['identity_id']];
             $page = $this->renderMethod(new Application(dirname(__DIR__), $root, $db, $artifacts), 'GET', '/threads/' . $author['thread_id']);
-            $expected = str_contains($page, 'data-body-format="plain"') ? 'Show as plain text' : 'Show as Markdown';
-            assertStringContains($expected, $page);
+            // Format lists both choices; the current one is pressed and carries no switch action.
+            assertStringContains('id="post-format-', $page);
+            $other = str_contains($page, 'data-body-format="plain"') ? 'plain' : 'markdown';
+            $current = $other === 'plain' ? 'Markdown' : 'Plain text';
+            assertStringContains('aria-pressed="true">' . $current . '</button>', $page);
+            assertSame(1, substr_count($page, 'data-action="switch-post-format"'));
         } finally {
             $_COOKIE = $oldCookies;
         }
@@ -2132,7 +2157,7 @@ CODE;
             assertSame(false, in_array($targetPostId, array_column($relatedContent, 'post_id'), true));
         } finally {
             $this->restoreLlmProviderEnv($previousLlmProviderEnv);
-            putenv('DEDALUS_AGENT_REPLIES_ENABLED');
+            putenv('DEDALUS_AGENT_REPLIES_ENABLED=true');
             $_COOKIE = [];
         }
     }
@@ -2252,110 +2277,122 @@ PHP);
 
     public function testApprovedViewerSeesAgentReplyRequestButtonUntilRequestExists(): void
     {
-        [$repositoryRoot, $databasePath, $artifactRoot] = $this->createTempEnvironment();
-
+        // These layouts are checked with same-author collapsing on (off by default).
+        putenv('FORUM_COLLAPSE_SAME_AUTHOR_POSTS_ENABLED=true');
         try {
-            $application = new Application(dirname(__DIR__), $repositoryRoot, $databasePath, $artifactRoot);
-            $threadResponse = $this->renderMethod(
-                $application,
-                'POST',
-                '/api/create_thread?board_tags=general&subject=Agent%20Request&body=Should%20the%20agent%20join%3F'
-            );
-            $postId = $this->extractValue($threadResponse, 'post_id');
-            $this->renderMethod(
-                $application,
-                'POST',
-                '/api/create_reply?thread_id=' . rawurlencode($postId) . '&parent_id=' . rawurlencode($postId) . '&body=Reply%20body'
-            );
+            [$repositoryRoot, $databasePath, $artifactRoot] = $this->createTempEnvironment();
 
-            $_COOKIE = [];
-            $anonymousThreadPage = $this->renderMethod($application, 'GET', '/threads/' . rawurlencode($postId));
-            // A hint cookie naming the approved member, with no session: no member tools,
-            // a refused request, and a page that asks the browser to sign in.
-            $_COOKIE = ['identity_hint' => 'guest'];
-            $hintOnlyThreadPage = $this->renderMethod($application, 'GET', '/threads/' . rawurlencode($postId));
-            $hintOnlyRequest = json_decode($this->renderMethod($application, 'POST', '/api/generate_agent_reply?post_id=' . rawurlencode($postId)), true);
-            assertStringNotContains('data-action="request-agent-reply"', $hintOnlyThreadPage);
-            assertStringContains('data-public-auth-resume="true"', $hintOnlyThreadPage);
-            assertSame('forbidden', $hintOnlyRequest['error']);
-            $this->signInApprovedGuest();
-            $approvedThreadPage = $this->renderMethod($application, 'GET', '/threads/' . rawurlencode($postId));
-            assertStringNotContains('data-public-auth-resume="true"', $approvedThreadPage);
-            $response = json_decode($this->renderMethod($application, 'POST', '/api/generate_agent_reply?post_id=' . rawurlencode($postId)), true);
-            $requestedThreadPage = $this->renderMethod($application, 'GET', '/threads/' . rawurlencode($postId));
+            try {
+                $application = new Application(dirname(__DIR__), $repositoryRoot, $databasePath, $artifactRoot);
+                $threadResponse = $this->renderMethod(
+                    $application,
+                    'POST',
+                    '/api/create_thread?board_tags=general&subject=Agent%20Request&body=Should%20the%20agent%20join%3F'
+                );
+                $postId = $this->extractValue($threadResponse, 'post_id');
+                $this->renderMethod(
+                    $application,
+                    'POST',
+                    '/api/create_reply?thread_id=' . rawurlencode($postId) . '&parent_id=' . rawurlencode($postId) . '&body=Reply%20body'
+                );
 
-            assertStringNotContains('data-action="request-agent-reply"', $anonymousThreadPage);
-            assertStringContains('data-action="request-agent-reply"', $approvedThreadPage);
-            assertStringContains('>Agent</button>', $approvedThreadPage);
-            assertStringContains('data-agent-response-mode-catalog', $approvedThreadPage);
-            assertStringContains('Logic analysis', $approvedThreadPage);
-            $approvedPostPage = $this->renderMethod($application, 'GET', '/posts/' . rawurlencode($postId));
-            foreach ([$approvedThreadPage, $approvedPostPage] as $page) {
-                assertSame(1, substr_count($page, '"type":"scripture_oriented_analysis"'));
-                assertStringContains('Scripture-oriented analysis', $page);
+                $_COOKIE = [];
+                $anonymousThreadPage = $this->renderMethod($application, 'GET', '/threads/' . rawurlencode($postId));
+                // A hint cookie naming the approved member, with no session: no member tools,
+                // a refused request, and a page that asks the browser to sign in.
+                $_COOKIE = ['identity_hint' => 'guest'];
+                $hintOnlyThreadPage = $this->renderMethod($application, 'GET', '/threads/' . rawurlencode($postId));
+                $hintOnlyRequest = json_decode($this->renderMethod($application, 'POST', '/api/generate_agent_reply?post_id=' . rawurlencode($postId)), true);
+                assertStringNotContains('data-action="request-agent-reply"', $hintOnlyThreadPage);
+                assertStringContains('data-public-auth-resume="true"', $hintOnlyThreadPage);
+                assertSame('forbidden', $hintOnlyRequest['error']);
+                $this->signInApprovedGuest();
+                $approvedThreadPage = $this->renderMethod($application, 'GET', '/threads/' . rawurlencode($postId));
+                assertStringNotContains('data-public-auth-resume="true"', $approvedThreadPage);
+                $response = json_decode($this->renderMethod($application, 'POST', '/api/generate_agent_reply?post_id=' . rawurlencode($postId)), true);
+                $requestedThreadPage = $this->renderMethod($application, 'GET', '/threads/' . rawurlencode($postId));
+
+                assertStringNotContains('data-action="request-agent-reply"', $anonymousThreadPage);
+                assertStringContains('data-action="request-agent-reply"', $approvedThreadPage);
+                assertStringContains('>Agent</button>', $approvedThreadPage);
+                assertStringContains('data-agent-response-mode-catalog', $approvedThreadPage);
+                assertStringContains('Logic analysis', $approvedThreadPage);
+                $approvedPostPage = $this->renderMethod($application, 'GET', '/posts/' . rawurlencode($postId));
+                foreach ([$approvedThreadPage, $approvedPostPage] as $page) {
+                    assertSame(1, substr_count($page, '"type":"scripture_oriented_analysis"'));
+                    assertStringContains('Scripture-oriented analysis', $page);
+                }
+                assertSame(2, substr_count($approvedThreadPage, 'data-action="request-agent-reply"'));
+                assertSame('requested', $response['generation_status']);
+                assertSame(1, substr_count($requestedThreadPage, 'data-action="request-agent-reply"'));
+                assertStringContains('Agent reply requested.', $requestedThreadPage);
+                assertSame(
+                    1,
+                    preg_match('#<article id="post-' . preg_quote($postId, '#') . '"[^>]*thread-root-card[^>]*meta-deferred[^>]*>(.*?)</article>#s', $requestedThreadPage, $rootCard),
+                );
+                assertOrdered(
+                    $rootCard[1],
+                    'data-role="agent-reply-feedback">Agent reply requested.</p>',
+                    'class="button-row button-row-natural post-card-actions thread-root-actions"',
+                );
+            } finally {
+                $_COOKIE = [];
             }
-            assertSame(2, substr_count($approvedThreadPage, 'data-action="request-agent-reply"'));
-            assertSame('requested', $response['generation_status']);
-            assertSame(1, substr_count($requestedThreadPage, 'data-action="request-agent-reply"'));
-            assertStringContains('Agent reply requested.', $requestedThreadPage);
-            assertSame(
-                1,
-                preg_match('#<article id="post-' . preg_quote($postId, '#') . '"[^>]*thread-root-card[^>]*meta-deferred[^>]*>(.*?)</article>#s', $requestedThreadPage, $rootCard),
-            );
-            assertOrdered(
-                $rootCard[1],
-                'data-role="agent-reply-feedback">Agent reply requested.</p>',
-                'class="button-row button-row-natural post-card-actions thread-root-actions"',
-            );
         } finally {
-            $_COOKIE = [];
+            putenv('FORUM_COLLAPSE_SAME_AUTHOR_POSTS_ENABLED');
         }
     }
 
     public function testRequestedAgentReplyNoticePrecedesCollapsedReplyActions(): void
     {
-        [$repositoryRoot, $databasePath, $artifactRoot] = $this->createTempEnvironment();
-
+        // These layouts are checked with same-author collapsing on (off by default).
+        putenv('FORUM_COLLAPSE_SAME_AUTHOR_POSTS_ENABLED=true');
         try {
-            $application = new Application(dirname(__DIR__), $repositoryRoot, $databasePath, $artifactRoot);
-            $threadResponse = $this->renderMethod(
-                $application,
-                'POST',
-                '/api/create_thread?board_tags=general&subject=Reply%20Request&body=Thread%20body'
-            );
-            $threadId = $this->extractValue($threadResponse, 'post_id');
-            $firstReply = $this->renderMethod(
-                $application,
-                'POST',
-                '/api/create_reply?thread_id=' . rawurlencode($threadId) . '&parent_id=' . rawurlencode($threadId) . '&body=First%20reply'
-            );
-            $firstReplyId = $this->extractValue($firstReply, 'post_id');
-            $this->renderMethod(
-                $application,
-                'POST',
-                '/api/create_reply?thread_id=' . rawurlencode($threadId) . '&parent_id=' . rawurlencode($firstReplyId) . '&body=Second%20reply'
-            );
+            [$repositoryRoot, $databasePath, $artifactRoot] = $this->createTempEnvironment();
 
-            $this->signInApprovedGuest();
-            $response = json_decode($this->renderMethod(
-                $application,
-                'POST',
-                '/api/generate_agent_reply?post_id=' . rawurlencode($firstReplyId)
-            ), true);
-            $requestedThreadPage = $this->renderMethod($application, 'GET', '/threads/' . rawurlencode($threadId));
+            try {
+                $application = new Application(dirname(__DIR__), $repositoryRoot, $databasePath, $artifactRoot);
+                $threadResponse = $this->renderMethod(
+                    $application,
+                    'POST',
+                    '/api/create_thread?board_tags=general&subject=Reply%20Request&body=Thread%20body'
+                );
+                $threadId = $this->extractValue($threadResponse, 'post_id');
+                $firstReply = $this->renderMethod(
+                    $application,
+                    'POST',
+                    '/api/create_reply?thread_id=' . rawurlencode($threadId) . '&parent_id=' . rawurlencode($threadId) . '&body=First%20reply'
+                );
+                $firstReplyId = $this->extractValue($firstReply, 'post_id');
+                $this->renderMethod(
+                    $application,
+                    'POST',
+                    '/api/create_reply?thread_id=' . rawurlencode($threadId) . '&parent_id=' . rawurlencode($firstReplyId) . '&body=Second%20reply'
+                );
 
-            assertSame('requested', $response['generation_status']);
-            assertSame(
-                1,
-                preg_match('#<article id="post-' . preg_quote($firstReplyId, '#') . '"[^>]*continuation[^>]*>(.*?)</article>#s', $requestedThreadPage, $replyCard),
-            );
-            assertOrdered(
-                $replyCard[1],
-                'data-role="agent-reply-feedback">Agent reply requested.</p>',
-                'class="button-row button-row-natural post-card-actions"',
-            );
+                $this->signInApprovedGuest();
+                $response = json_decode($this->renderMethod(
+                    $application,
+                    'POST',
+                    '/api/generate_agent_reply?post_id=' . rawurlencode($firstReplyId)
+                ), true);
+                $requestedThreadPage = $this->renderMethod($application, 'GET', '/threads/' . rawurlencode($threadId));
+
+                assertSame('requested', $response['generation_status']);
+                assertSame(
+                    1,
+                    preg_match('#<article id="post-' . preg_quote($firstReplyId, '#') . '"[^>]*continuation[^>]*>(.*?)</article>#s', $requestedThreadPage, $replyCard),
+                );
+                assertOrdered(
+                    $replyCard[1],
+                    'data-role="agent-reply-feedback">Agent reply requested.</p>',
+                    'class="button-row button-row-natural post-card-actions"',
+                );
+            } finally {
+                $_COOKIE = [];
+            }
         } finally {
-            $_COOKIE = [];
+            putenv('FORUM_COLLAPSE_SAME_AUTHOR_POSTS_ENABLED');
         }
     }
 
@@ -3176,7 +3213,7 @@ NODE;
             assertSame(1, $rowCount);
         } finally {
             $this->restoreLlmProviderEnv($previousLlmProviderEnv);
-            putenv('DEDALUS_AGENT_REPLIES_ENABLED');
+            putenv('DEDALUS_AGENT_REPLIES_ENABLED=true');
             $_COOKIE = [];
         }
     }
@@ -3213,7 +3250,7 @@ NODE;
             assertSame('config_disabled', $response['reason']);
             assertSame(0, $rowCount);
         } finally {
-            putenv('AGENT_RESPONSE_REQUESTS_ENABLED');
+            putenv('AGENT_RESPONSE_REQUESTS_ENABLED=true');
             $_COOKIE = [];
         }
     }
@@ -4029,8 +4066,8 @@ NODE;
         assertStringContains('status=ok', $threadResponse);
         assertStringContains('forum-user', $threadPage);
         assertStringContains('/user/forum-user', $threadPage);
-        assertStringContains('by <a href="/user/forum-user">forum-user</a> on <time datetime="', $threadPage);
-        assertStringNotContains('(unapproved)', $threadPage);
+        assertStringContains('data-post-byline><a href="/user/forum-user">forum-user</a> · <time datetime="', $threadPage);
+        assertStringNotContains('<span class="chip chip--pending">Pending</span>', $threadPage);
         assertFalse(str_contains($threadPage, 'by guest'));
     }
 
@@ -4630,6 +4667,62 @@ NODE;
         assertStringContains('Only likes can be retracted for now.', $refused['error']);
         $missing = $this->prepareTargetRetraction($app, $liker['identity_id'], 'post-reaction-missing');
         assertStringContains('Reaction to retract was not found.', $missing['error']);
+    }
+
+    public function testOperatorRetractsGuestPostAndOthersCannot(): void
+    {
+        [$root, $db, $artifacts] = $this->createTempEnvironment();
+        $app = new Application(dirname(__DIR__), $root, $db, $artifacts);
+        $guestThreadId = $this->extractValue($this->renderMethod($app, 'POST',
+            '/api/create_thread?board_tags=general&subject=Guest%20event&body=Guest%20event%20prose'), 'thread_id');
+        $this->renderMethod($app, 'POST', '/api/create_reply?thread_id=' . $guestThreadId . '&parent_id=' . $guestThreadId . '&body=Guest%20reply%20remains');
+        $original = sys_get_temp_dir() . '/guest-original-' . bin2hex(random_bytes(6));
+        $this->copyDirectory($root . '/records', $original . '/records');
+        $member = $this->linkSigningIdentity($app, 'guest-bystander');
+        $operator = $this->linkSigningIdentity($app, 'guest-operator');
+        $this->seedApprovedIdentity($root, $operator['identity_id']);
+
+        $refused = $this->prepareRetractionRequest($app, $member['identity_id'], $guestThreadId);
+        assertSame('error', $refused['status']);
+        assertStringContains('Only an approved operator can retract a guest post.', $refused['error']);
+
+        $oldCookies = $_COOKIE;
+        try {
+            $_COOKIE = ['identity_hint' => $member['identity_id']];
+            assertSame(false, str_contains($this->renderMethod($app, 'GET', '/threads/' . $guestThreadId), '>Retract post</button>'));
+            $_COOKIE = ['identity_hint' => $operator['identity_id']];
+            assertStringContains('>Retract post</button>', $this->renderMethod($app, 'GET', '/threads/' . $guestThreadId));
+        } finally { $_COOKIE = $oldCookies; }
+
+        $prepared = $this->prepareRetractionRequest($app, $operator['identity_id'], $guestThreadId);
+        assertSame('ok', $prepared['status']);
+        assertStringContains("Author-Identity-ID: guest\nActor-Identity-ID: " . $operator['identity_id'] . "\nRetraction-Class: operator\n", $prepared['canonical_record']);
+        $_POST = ['prepare_token' => $prepared['prepare_token'], 'post_id' => $prepared['post_id'],
+            'record_path' => $prepared['record_path'], 'actor_identity_id' => $operator['identity_id'],
+            'canonical_record' => $prepared['canonical_record'],
+            'detached_signature' => $this->signCanonicalRecord($operator['home'], $prepared['canonical_record'])];
+        $accepted = json_decode($this->renderMethod($app, 'POST', '/api/create_prepared_retraction'), true);
+        $_POST = [];
+        assertSame('complete', $accepted['retraction_status']);
+        $receipt = \ForumRewrite\Canonical\AcceptedRetraction::read($root, $guestThreadId);
+        assertSame($operator['identity_id'], $receipt['actor']);
+        assertSame(null, $receipt['post']['author_identity_id']);
+
+        foreach ([false, true] as $rebuild) {
+            if ($rebuild) (new ReadModelBuilder($root, $db, new CanonicalRecordRepository($root)))->rebuild();
+            $page = $this->renderMethod($app, 'GET', '/threads/' . $guestThreadId);
+            assertSame(false, str_contains($page, 'Guest event prose'));
+            assertStringContains('retracted by an operator', $page);
+            assertStringContains('Guest reply remains', $page);
+        }
+        $retry = $this->prepareRetractionRequest($app, $operator['identity_id'], $guestThreadId);
+        assertSame(true, $retry['already_retracted']);
+
+        $report = (new \ForumRewrite\Import\ContentImportRunner($root, $db))->run($original, function () use ($root, $db): void {
+            (new ReadModelBuilder($root, $db, new CanonicalRecordRepository($root)))->rebuild();
+        });
+        assertSame('complete', $report['status']);
+        assertSame(false, str_contains($this->renderMethod($app, 'GET', '/threads/' . $guestThreadId), 'Guest event prose'));
     }
 
     public function testOperatorRetractionSignsAsActorAndRechecksPrivilegeAtFinalize(): void
@@ -7064,42 +7157,48 @@ NODE;
 
     public function testThreadActivityDrawerFlagMovesTagOnlyLeavesOutOfTheConversation(): void
     {
-        [$repositoryRoot, $databasePath, $artifactRoot] = $this->createTempEnvironment();
-        $application = new Application(dirname(__DIR__), $repositoryRoot, $databasePath, $artifactRoot);
-        $reply = function (string $parentId, string $body) use ($application): string {
-            $response = $this->renderMethod($application, 'POST', '/api/create_reply?thread_id=root-001&parent_id=' . rawurlencode($parentId) . '&body=' . rawurlencode($body));
-            assertStringContains('status=ok', $response);
-            return $this->extractValue($response, 'post_id');
-        };
-        $first = $reply('root-001', "First words\n");
-        $leaf = $reply('root-001', "#bug #ux\n");
-        $answered = $reply('root-001', "> First words\n#answered\n");
-        $answer = $reply($answered, "Why answered?\n");
-        $last = $reply('root-001', "Last words\n");
-        $card = static fn (string $page, string $id): bool => preg_match('/<article[^>]*data-post-id="' . preg_quote($id, '/') . '"/', $page) === 1;
-
-        putenv('FORUM_THREAD_ACTIVITY_DRAWER_ENABLED');
-        $off = $this->renderMethod($application, 'GET', '/threads/root-001');
-        foreach ([$first, $leaf, $answered, $answer, $last] as $id) {
-            assertSame(true, $card($off, $id));
-        }
-
-        putenv('FORUM_THREAD_ACTIVITY_DRAWER_ENABLED=1');
+        // These layouts are checked with same-author collapsing on (off by default).
+        putenv('FORUM_COLLAPSE_SAME_AUTHOR_POSTS_ENABLED=true');
         try {
-            $on = $this->renderMethod(new Application(dirname(__DIR__), $repositoryRoot, $databasePath, $artifactRoot), 'GET', '/threads/root-001');
-        } finally {
+            [$repositoryRoot, $databasePath, $artifactRoot] = $this->createTempEnvironment();
+            $application = new Application(dirname(__DIR__), $repositoryRoot, $databasePath, $artifactRoot);
+            $reply = function (string $parentId, string $body) use ($application): string {
+                $response = $this->renderMethod($application, 'POST', '/api/create_reply?thread_id=root-001&parent_id=' . rawurlencode($parentId) . '&body=' . rawurlencode($body));
+                assertStringContains('status=ok', $response);
+                return $this->extractValue($response, 'post_id');
+            };
+            $first = $reply('root-001', "First words\n");
+            $leaf = $reply('root-001', "#bug #ux\n");
+            $answered = $reply('root-001', "> First words\n#answered\n");
+            $answer = $reply($answered, "Why answered?\n");
+            $last = $reply('root-001', "Last words\n");
+            $card = static fn (string $page, string $id): bool => preg_match('/<article[^>]*data-post-id="' . preg_quote($id, '/') . '"/', $page) === 1;
+
             putenv('FORUM_THREAD_ACTIVITY_DRAWER_ENABLED');
+            $off = $this->renderMethod($application, 'GET', '/threads/root-001');
+            foreach ([$first, $leaf, $answered, $answer, $last] as $id) {
+                assertSame(true, $card($off, $id));
+            }
+
+            putenv('FORUM_THREAD_ACTIVITY_DRAWER_ENABLED=1');
+            try {
+                $on = $this->renderMethod(new Application(dirname(__DIR__), $repositoryRoot, $databasePath, $artifactRoot), 'GET', '/threads/root-001');
+            } finally {
+                putenv('FORUM_THREAD_ACTIVITY_DRAWER_ENABLED');
+            }
+            assertSame(false, $card($on, $leaf));
+            assertStringContains('data-activity-kind="tagged" data-post-id="' . $leaf . '"', $on);
+            foreach ([$first, $answered, $answer, $last] as $id) {
+                assertSame(true, $card($on, $id));
+            }
+            // The same-author run around the moved reply still groups: the reply after it stays a continuation.
+            $classOf = static fn (string $page, string $id): string =>
+                preg_match('/<article id="[^"]*" class="([^"]*)"[^>]*data-post-id="' . preg_quote($id, '/') . '"/', $page, $m) === 1 ? $m[1] : '';
+            assertSame(true, str_contains($classOf($off, $answered), 'continuation'));
+            assertSame(true, str_contains($classOf($on, $answered), 'continuation'));
+        } finally {
+            putenv('FORUM_COLLAPSE_SAME_AUTHOR_POSTS_ENABLED');
         }
-        assertSame(false, $card($on, $leaf));
-        assertStringContains('data-activity-kind="tagged" data-post-id="' . $leaf . '"', $on);
-        foreach ([$first, $answered, $answer, $last] as $id) {
-            assertSame(true, $card($on, $id));
-        }
-        // The same-author run around the moved reply still groups: the reply after it stays a continuation.
-        $classOf = static fn (string $page, string $id): string =>
-            preg_match('/<article id="[^"]*" class="([^"]*)"[^>]*data-post-id="' . preg_quote($id, '/') . '"/', $page, $m) === 1 ? $m[1] : '';
-        assertSame(true, str_contains($classOf($off, $answered), 'continuation'));
-        assertSame(true, str_contains($classOf($on, $answered), 'continuation'));
     }
 
     public function testLabeledWritesUseIncrementalReadModelAndPublishLabelActivityImmediately(): void
@@ -7585,7 +7684,7 @@ NODE;
         assertTrue(strlen($this->extractValue($response, 'commit_sha')) === 40);
         assertSame($recordsBefore + 1, $recordsAfter);
         assertStringNotContains('Score: 1', $threadPage);
-        assertStringContains('>Liked</button>', $threadPage);
+        assertStringContains('<span class="visually-hidden" data-reaction-label>Liked</span>', $threadPage);
         assertStringContains('aria-pressed="true"', $threadPage);
         assertStringNotContains('Set up or choose an identity', $threadPage);
     }
@@ -7687,7 +7786,7 @@ NODE;
         assertSame($recordsBefore + 1, $recordsAfter);
         assertStringContains('data-post-id="reply-001"', $threadPage);
         assertStringContains('data-tag="like"', $threadPage);
-        assertStringContains('>Liked</button>', $threadPage);
+        assertStringContains('<span class="visually-hidden" data-reaction-label>Liked</span>', $threadPage);
         assertStringContains('aria-pressed="true"', $threadPage);
     }
 
@@ -7825,7 +7924,7 @@ NODE;
         assertStringContains('score_total=0', $response);
         assertStringContains('wrote_record=yes', $response);
         assertSame($recordsBefore + 1, $recordsAfter);
-        assertStringContains('>Liked</button>', $threadPage);
+        assertStringContains('<span class="visually-hidden" data-reaction-label>Liked</span>', $threadPage);
         assertStringNotContains('start affecting score once you are approved.', $threadPage);
     }
 
@@ -8293,10 +8392,10 @@ NODE;
             $approvedTarget
         );
         $approvedUsers = $this->renderMethod($application, 'GET', '/users/');
-        $pendingUsers = $this->renderMethod($application, 'GET', '/tools/user-access/pending/');
+        $pendingUsers = $this->renderMethod($application, 'GET', '/users/pending/');
 
         $_COOKIE = ['identity_hint' => 'bob'];
-        $pendingUsersForbidden = $this->renderMethod($application, 'GET', '/tools/user-access/pending/');
+        $pendingUsersForbidden = $this->renderMethod($application, 'GET', '/users/pending/');
         $_COOKIE = [];
 
         assertStringNotContains('/users/pending/', $approvedUsersWithoutPending);
@@ -8306,7 +8405,7 @@ NODE;
         assertStringNotContains('Profile:', $approvedUsers);
         assertStringNotContains('Username route:', $approvedUsers);
         assertStringNotContains('/users/pending/', $approvedUsers);
-        assertStringContains('Users Awaiting Approval', $pendingUsers);
+        assertStringContains('Waiting (', $pendingUsers);
         assertStringContains('bob', $pendingUsers);
         assertStringNotContains('alice', $pendingUsers);
         assertStringContains('title="' . $pendingTarget['profile_slug'] . '"', $pendingUsers);
@@ -8335,7 +8434,7 @@ NODE;
         assertStringNotContains('Threads', $pendingUsers);
         assertStringNotContains('Posts', $pendingUsers);
         assertStringNotContains('Bootstrap thread', $pendingUsers);
-        assertStringContains('Only approved users can view pending approvals.', $pendingUsersForbidden);
+        assertStringContains('Only approved users can view the pending approval directory.', $pendingUsersForbidden);
     }
 
     public function testPendingDirectoryRendersLaterActivityWithReadingFriendlyTimestampAndFallback(): void
@@ -8353,7 +8452,7 @@ NODE;
         ]);
 
         $_COOKIE = ['identity_hint' => 'guest'];
-        $pendingUsers = $this->renderMethod($application, 'GET', '/tools/user-access/pending/');
+        $pendingUsers = $this->renderMethod($application, 'GET', '/users/pending/');
         $_COOKIE = [];
 
         assertStringContains('Later pending activity', $pendingUsers);
@@ -8371,7 +8470,7 @@ NODE;
         ]);
 
         $_COOKIE = ['identity_hint' => 'guest'];
-        $fallback = $this->renderMethod($application, 'GET', '/tools/user-access/pending/');
+        $fallback = $this->renderMethod($application, 'GET', '/users/pending/');
         $_COOKIE = [];
 
         assertStringContains('No recorded activity', $fallback);
@@ -8530,7 +8629,7 @@ NODE;
             'POST',
             '/api/approve_user?profile_slug=' . rawurlencode($target['profile_slug'])
         );
-        $pendingUsersAfter = $this->renderMethod($application, 'GET', '/tools/user-access/pending/');
+        $pendingUsersAfter = $this->renderMethod($application, 'GET', '/users/pending/');
         $_COOKIE = [];
 
         assertStringContains('error=Approval requires a browser signature.', $response);
@@ -9091,7 +9190,7 @@ NODE;
             $operator = $this->extractValue($response, 'identity_id');
             $this->seedApprovedIdentity($root, $operator);
             TestViewerSession::signIn($operator);
-            assertStringContains('No access changes recorded yet.', $this->renderMethod($app, 'GET', '/tools/user-access/'));
+            assertStringContains('No access changes recorded yet.', $this->renderMethod($app, 'GET', '/users/pending/'));
             TestViewerSession::signedOut();
             $target = $this->linkGeneratedIdentity($app, 'security-target');
             $writer = new LocalWriteService($root, $db, $artifacts, new CanonicalRecordRepository($root));
@@ -9108,7 +9207,7 @@ NODE;
             foreach ([null, $target['identity_id']] as $viewer) {
                 $_COOKIE = ['identity_hint' => $operator];
                 $viewer === null ? TestViewerSession::signedOut() : TestViewerSession::signIn($viewer);
-                assertStringNotContains('>Security review</a>', $this->renderMethod($app, 'GET', '/tools/user-access/'));
+                assertStringNotContains('>Security review</a>', $this->renderMethod($app, 'GET', '/users/pending/'));
                 foreach ($paths as $path) {
                     $denied = $this->renderMethod($app, 'GET', $path);
                     assertSame(403, http_response_code());
@@ -9123,14 +9222,14 @@ NODE;
             }
             $_COOKIE = [];
             TestViewerSession::signIn($operator);
-            $recent = $this->renderMethod($app, 'GET', '/tools/user-access/');
+            $recent = $this->renderMethod($app, 'GET', '/users/pending/');
             assertStringContains('<h2>Access history</h2>', $recent);
             assertStringContains('Account key approved for security-target', $recent);
             assertStringContains('Acceptance receipt', $recent);
             assertSame(4, substr_count($recent, 'class="access-history-event"'));
             assertStringNotContains('>View all</a>', $recent);
             $change(true); $change(false); $change(true);
-            $recent = $this->renderMethod($app, 'GET', '/tools/user-access/');
+            $recent = $this->renderMethod($app, 'GET', '/users/pending/');
             assertSame(5, substr_count($recent, 'class="access-history-event"'));
             assertStringContains('>View all</a>', $recent);
             assertStringNotContains('Review account key grants', $this->renderMethod($app, 'GET', '/tools/feature-flags/'));
@@ -9569,7 +9668,7 @@ NODE;
             );
         } finally {
             if ($previous === false) {
-                putenv('DEDALUS_AGENT_REPLIES_ENABLED');
+                putenv('DEDALUS_AGENT_REPLIES_ENABLED=true');
             } else {
                 putenv('DEDALUS_AGENT_REPLIES_ENABLED=' . $previous);
             }

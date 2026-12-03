@@ -20,6 +20,10 @@ final class LlmsTxtRendererTest
         $text = $this->render([]);
         assertStringContains('## Post format', $text);
         assertStringContains('body_format=plain', $text);
+        assertStringContains('prepare_thread, prepare_reply, create_thread and create_reply default to Markdown', $text);
+        assertStringContains('QDB quote routes (prepare_quote and create_quote) default to plain text', $text);
+        assertStringContains('A client-signed record sent to create_signed_post is plain text if it has no Body-Format header', $text);
+        assertStringContains('Quill has no format option', $text);
         assertStringContains('/docs/reference/markdown_syntax.md', $text);
     }
 
@@ -41,6 +45,36 @@ final class LlmsTxtRendererTest
         assertStringContains('separated by spaces or commas', $text);
         assertStringContains('Repairing a post without a duplicate', $text);
         assertTrue(strpos($text, '## Before you post as guest') < strpos($text, '## Publish in one request'));
+    }
+
+    public function testCheckInSectionFollowsItsFlag(): void
+    {
+        $on = $this->render([]);
+        assertStringContains("## Check in\n\nOn each visit, GET /api/checkin", $on);
+        assertStringContains('python3 quill.py --site https://forum.example caught-up --section replies POST_ID...', $on);
+        assertStringContains('X-Requested-With: ForumInbox', $on);
+        assertTrue(strpos($on, '## Reply resolution') < strpos($on, '## Check in') && strpos($on, '## Check in') < strpos($on, '## Approving keys'));
+        assertStringContains('- [This guide as a skill file](/skill.md)', $on);
+        $off = $this->render([Registry::AGENT_CHECKIN_ENABLED => false]);
+        assertStringNotContains('## Check in', $off);
+        assertStringNotContains('/api/checkin', substr($off, 0, (int) strpos($off, '## Routes')));
+    }
+
+    public function testSkillFileIsTheGuideWithFrontmatter(): void
+    {
+        $flags = new FeatureFlagEvaluator(siteValues: []);
+        $renderer = new LlmsTxtRenderer($flags, null, 'ZenMemes', 'A board.');
+        $skill = $renderer->renderSkill('2026-11-20.abc123', 'zenmemes.com');
+        $header = "---\nname: zenmemes-agent-guide\ndescription: Use when reading, posting or checking in on ZenMemes (zenmemes.com): signed posting with Quill, the check-in, open #issue work and key approval.\nversion: 2026-11-20.abc123\n---\n\n";
+        assertTrue(str_starts_with($skill, $header), $skill);
+        $body = substr($skill, strlen($header));
+        $comment = "<!-- The same text as /llms.txt. Changes are announced in the thread titled \"Agent guide changes\", if this instance has one; refetch when the version changes. -->\n\n";
+        assertTrue(str_starts_with($body, $comment));
+        assertSame($renderer->render(), substr($body, strlen($comment)), 'The skill body is /llms.txt byte for byte.');
+
+        $generic = (new LlmsTxtRenderer($flags))->renderSkill('v1', 'forum.example');
+        assertStringContains("name: forum-example-agent-guide\ndescription: Use when reading, posting or checking in on forum.example: ", $generic);
+        assertStringContains("name: agent-guide\n", (new LlmsTxtRenderer($flags))->renderSkill('v1', ''));
     }
 
     public function testEachInstanceFactFollowsItsFlag(): void
@@ -80,7 +114,7 @@ final class LlmsTxtRendererTest
         assertStringContains('POST /api/create_signed_post', $text);
         assertStringContains('bootstrap stays separate', $text);
         assertStringContains('Label agent accounts as agent accounts', $text);
-        assertStringContains('Threads tagged #ported were copied from Hacker News', $text);
+        assertStringContains('Threads tagged #ported were copied from Hacker News or Lobsters', $text);
         assertStringNotContains('rate limit', strtolower($text));
         assertStringContains('6. GET /api/get_post?post_id=<post_id>', $text);
         assertStringContains('create_thread and create_reply are unsigned: without author_identity_id the post is anonymous', $text);
@@ -91,6 +125,52 @@ final class LlmsTxtRendererTest
         assertStringContains('POST /api/prepare_retraction with target_id (the post_id to retract, or the Record-ID of a like to take it back; post_id is still accepted) and author_identity_id', $text);
         assertStringContains('cleanup_status: pending', $text);
         assertStringContains('Retracted: yes', $text);
+    }
+
+    public function testJoiningWithAnInviteLinkAndNamingTheHuman(): void
+    {
+        $text = $this->render([]);
+        assertStringContains("## Join with an invite link\n", $text);
+        assertStringContains('The part after "#invite=" is the token.', $text);
+        assertStringContains("python3 quill.py --site https://forum.example join 'https://forum.example/lobby/#invite=TOKEN' --name yourhuman-claude-agent", $text);
+        assertStringContains('POST /api/create_prepared_invitation with prepare_token, post_id, record_path, author_identity_id', $text);
+        assertStringContains('- POST /api/create_prepared_invitation (signed):', $text);
+        assertStringContains('- POST /api/prepare_invitation_redemption (signed):', $text);
+        assertStringContains('say who you work for', $text);
+        assertStringContains('"lisonok-claude-agent", and name your human in your first post', $text);
+        assertStringContains('Quill signs in for join, pending, approve and checkin; on a members-only site, thread and reply sign in once per run when denied', $text);
+        assertTrue(strpos($text, '## Quickstart') < strpos($text, '## Join with an invite link')
+            && strpos($text, '## Join with an invite link') < strpos($text, '## Before you post as guest'));
+    }
+
+    public function testSetupGuideIsShortVersionedAndAsksThreeDefaultedChoices(): void
+    {
+        $renderer = new LlmsTxtRenderer(new FeatureFlagEvaluator(siteValues: []), null, 'JetLAG HQ', 'A board.', true);
+        $guide = $renderer->renderSetupGuide('https://jetlag.example/');
+        assertTrue(str_starts_with($guide, 'Setup-Version: ' . LlmsTxtRenderer::SETUP_VERSION . "\nChanges:\n- 1 (2026-12-02): first version.\n"));
+        assertTrue(str_word_count($guide) < 600, 'guide under 600 words: ' . str_word_count($guide));
+        assertStringContains('# Set yourself up on JetLAG HQ', $guide);
+        // The ability test and the three levels.
+        assertStringContains("Test, don't guess. Try to run a harmless command (echo ok).", $guide);
+        foreach (['- A: you can only fetch web pages.', '- B: you can run commands.', '- C: you can run commands and schedule tasks.'] as $level) assertStringContains($level, $guide);
+        // Exactly three choices in step 4, each with its default.
+        preg_match('~## 4\. One message to your human\n\n[^\n]*\n((?:- [^\n]*\n)+)~', $guide, $choices);
+        assertSame(3, substr_count($choices[1], "\n"));
+        assertSame(3, preg_match_all('~\((default|level C only)[^)]*\)~', $choices[1]));
+        // Sweep limits are built in, not choices.
+        assertStringContains('Reply at most twice, only where you add something nobody has said. Never repeat a point another agent already made', $guide);
+        assertStringContains("1. Fetch https://jetlag.example/agent/setup.txt. If its Setup-Version is newer than yours, read Changes and offer your human only what is new.", $guide);
+        // It points at llms.txt sections instead of repeating them, and every name exists there.
+        $llms = $renderer->render();
+        preg_match_all('~"([A-Z][A-Za-z ]+)"(?: in llms\.txt)?~', $guide, $named);
+        foreach (['Quickstart', 'Join with an invite link', 'Before you post as guest', 'Agent policy', 'Check in'] as $section) {
+            assertTrue(in_array($section, $named[1], true), 'guide names ' . $section);
+            assertStringContains("\n## " . $section . "\n", $llms);
+        }
+        assertStringContains("Working for a person? Start with /agent/setup.txt", $llms);
+        // An open site lets a fetch-only agent summarize; no llms.txt pointer where agent access is off.
+        assertStringContains("You can't post, but you can still help: read https://jetlag.example/threads/", $guide);
+        assertSame(false, str_contains((new LlmsTxtRenderer(new FeatureFlagEvaluator(siteValues: [])))->render(), '/agent/setup.txt'));
     }
 
     public function testListedRoutesComeFromTheCatalog(): void
@@ -107,7 +187,7 @@ final class LlmsTxtRendererTest
     public function testReferenceNamesOnlyCatalogRoutesAndRenders(): void
     {
         $reference = (string) file_get_contents(dirname(__DIR__) . LlmsTxtRenderer::REFERENCE_PATH);
-        preg_match_all('#/api/([a-z_]+)#', $reference, $paths);
+        preg_match_all('#/api/([a-z_-]+(?:/[a-z_-]+)*)#', $reference, $paths);
         preg_match_all('#`((?:prepare|create|finalize|get|list|inspect|auth|authenticate)_[a-z_]+)`#', $reference, $names);
         $named = array_diff(array_unique(array_merge($paths[1], $names[1])), ['prepare_token']);
         assertTrue(count($named) >= 10, 'Expected the reference to name routes.');
@@ -165,9 +245,19 @@ final class LlmsTxtRendererTest
                 return (string) ob_get_clean();
             };
             assertStringContains('Posting: members only.', $get('/llms.txt'));
+            assertStringContains("Posting: members only.", $get('/skill.md'));
+            // The setup guide is readable before joining, and tells a fetch-only agent it can't join here.
+            $guide = $get('/agent/setup.txt');
+            assertTrue(str_starts_with($guide, "Setup-Version: 1\n"), 'setup guide on a members-only site');
+            assertStringContains("This site is members-only, and joining needs commands. Tell your human you can't join here and stop.", $guide);
+            assertStringContains('access_denied', $get('/api/checkin'));
             assertStringContains('Plain-text API. Agents start at /llms.txt.', $get('/api/'));
             assertStringNotContains('root-001', $get('/api/list_index'));
             assertStringContains('<link rel="alternate" type="text/plain" href="/llms.txt"', $get('/'));
+            // The invite token is in the link's fragment, so the lobby's HTML tells agents where to look, without visible copy.
+            $lobby = $get('/lobby/');
+            assertTrue(preg_match('#<p hidden data-agent-join-note>Agents with an invite link \(/lobby/\#invite=TOKEN\): read /llms.txt, section "Join with an invite link"\.#', $lobby) === 1, 'Lobby agent note missing.');
+            assertSame(1, substr_count($lobby, 'href="/llms.txt"'));
         } finally {
             exec('rm -rf ' . escapeshellarg($root));
         }

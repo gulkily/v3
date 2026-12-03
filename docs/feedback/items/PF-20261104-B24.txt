@@ -4,6 +4,8 @@ Kind: bug
 Workflow: untriaged
 Created: 2026-11-04
 Evidence: unknown
+Estimate: 0.15
+Impact: 0.2
 
 Request:
 New post → paste indented paragraphs → Post: temporary local preview shows indentation that disappears in the final page. Preview should render exactly as the finished post.
@@ -15,3 +17,4 @@ Sources:
 Notes:
 Intake: docs/feedback/triage/2026-11-04_proposals.txt (approved by maintainer 2026-11-04). Local snapshot review only; reported runtime/device conditions were not replayed.
 2026-11-14: Triage 2026-11-11 attached 1 source(s): General restatement: the JavaScript preview shown while the server responds must stay in line with the server's rendering as development continues.
+Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only; impact awaits the maintainer): effort 0.15, impact 0.2. Preview should match post.

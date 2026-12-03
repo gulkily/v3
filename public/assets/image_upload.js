@@ -19,13 +19,23 @@
     if (!file) return;
     const state = {file:null,sourceFile:file,error:null,promise:null,url:null};
     form.__imageState = state;
-    state.promise = window.ForumImagePrepare.prepare(file).then(prepared => {
+    // Size choices (Full, Smaller, Smallest) when the preparer offers them; the chosen one is state.file.
+    const prepare = window.ForumImagePrepare.prepareChoices || window.ForumImagePrepare.prepare;
+    state.promise = prepare(file).then(prepared => {
       if (form.__imageState !== state) return;
       Object.assign(state, prepared);
       state.url = URL.createObjectURL(prepared.file);
     }).catch(error => {
       if (form.__imageState === state) state.error = error;
     }).finally(() => { if (form.__imageState === state) notify(form); });
+    notify(form);
+  }
+  function choose(form, key) {
+    const state = form.__imageState;
+    const choice = state?.choices?.find(item => item.key === key);
+    if (!choice || form.__imageBusy || state.choice === key) return;
+    if (state.url) URL.revokeObjectURL(state.url);
+    Object.assign(state, {file:choice.file, width:choice.width, height:choice.height, choice:key, url:URL.createObjectURL(choice.file)});
     notify(form);
   }
   function bind(form, identity) {
@@ -48,6 +58,7 @@
     if (fields) {
       form.querySelector('.image-upload-choose').addEventListener('click', () => input.click());
       fields.querySelector('.image-upload-remove').addEventListener('click', () => { if (!form.__imageBusy) clear(form); });
+      fields.querySelector('.image-size-choices')?.addEventListener('change', event => { if (event.target.name === 'image_size') choose(form, event.target.value); });
       form.querySelector('.image-upload-recovery button')?.addEventListener('click', () => { if (!form.__imageBusy) clear(form); });
       form.addEventListener('forum:image-state', () => render(form));
       const chooseFiles = files => {
@@ -100,17 +111,87 @@
     if (state?.url) { if (img.getAttribute('src') !== state.url) img.src = state.url; }
     else img.removeAttribute('src');
     const status = fields.querySelector('.image-upload-status');
-    status.textContent = form.__imageInputNotice || state?.error?.message || (state ? (state.file ? `${state.width} × ${state.height} · ${Math.ceil(state.file.size / 1024)} KiB` : 'Preparing image on your device…') : '');
+    // With a size row, each choice shows its own KiB, so the status line keeps only the dimensions.
+    const sized = state?.file && state.choices?.length > 1;
+    status.textContent = form.__imageInputNotice || state?.error?.message || (state ? (state.file ? `${state.width} × ${state.height}` + (sized ? '' : ` · ${kib(state.file)}`) : 'Preparing image on your device…') : '');
     status.dataset.error = String(Boolean(form.__imageInputNotice || state?.error));
     const choose = form.querySelector('.image-upload-choose');
     choose.textContent = state ? 'Replace image' : 'Attach image';
-    choose.hidden = form.__imageEligible !== true;
-    choose.disabled = busy || form.__imageEligible === false;
+    // In the ··· menu the item stays listed while unavailable, disabled, with its reason under (i).
+    // Elsewhere (the dropzone placement) it is offered only when eligible, as before.
+    const why = form.querySelector('.image-upload-why');
+    choose.hidden = why ? form.__imageReason === 'off' : form.__imageEligible !== true;
+    choose.disabled = busy || form.__imageEligible !== true;
+    if (why) renderReason(form, why, !choose.hidden && form.__imageEligible !== true);
     const remove = fields.querySelector('.image-upload-remove');remove.hidden = !state;
     fields.querySelectorAll('button').forEach(button=>{button.disabled=busy || form.__imageEligible===false;});
+    renderSizeChoices(fields, state, busy);
     renderPhotoDetails(form, fields, state, busy);
     const recovery = form.querySelector('.image-upload-recovery');
     if (recovery) { recovery.hidden = !state || form.__imageEligible !== false; recovery.querySelector('button').disabled = busy; }
+  }
+  const kib = file => Math.ceil(file.size / 1024) + ' KiB';
+  // One radio per size choice, rebuilt once per prepared image; hidden when there is only one.
+  function renderSizeChoices(fields, state, busy) {
+    const row = fields.querySelector('.image-size-choices');
+    if (!row) return;
+    const choices = state?.file && Array.isArray(state.choices) ? state.choices : [];
+    row.hidden = choices.length < 2;
+    if (row.__sizeChoices !== choices) {
+      row.__sizeChoices = choices;
+      row.replaceChildren(...choices.map(choice => {
+        const label = document.createElement('label');
+        label.className = 'image-size-choice';
+        const radio = document.createElement('input');
+        radio.type = 'radio';
+        radio.name = 'image_size';
+        radio.value = choice.key;
+        const name = document.createElement('span');
+        name.textContent = choice.label;
+        const size = document.createElement('span');
+        size.className = 'meta';
+        size.textContent = kib(choice.file);
+        label.append(radio, name, size);
+        return label;
+      }));
+    }
+    row.querySelectorAll('input').forEach(radio => { radio.checked = radio.value === state?.choice; radio.disabled = busy; });
+  }
+  // Why Attach image is unavailable, keyed by the check in refreshEligibility() that said no.
+  const reasons = {
+    checking: 'Checking whether this key can attach images…',
+    offline: 'You’re offline. Attaching an image needs a connection.',
+    insecure: 'Attaching an image needs the https:// address of this site.',
+    nocrypto: 'This browser can’t sign images.',
+    guest: 'Attaching an image needs a named key. ',
+    pending: 'This browser’s key is waiting for approval.',
+    'not-allowed': 'This key isn’t allowed to attach images.',
+    error: 'Couldn’t check whether this key can attach images. It checks again when you come back to this page.',
+  };
+  function renderReason(form, why, show) {
+    why.hidden = !show;
+    if (!show) { why.open = false; return; }
+    const code = form.__imageReason || 'checking';
+    if (why.dataset.reason === code && why.dataset.detail === (form.__imageReasonDetail || '')) return;
+    why.dataset.reason = code;
+    why.dataset.detail = form.__imageReasonDetail || '';
+    const text = why.querySelector('[data-role="image-upload-why"]');
+    text.replaceChildren(reasons[code] || reasons.checking);
+    if (code === 'guest') {
+      const link = document.createElement('a');
+      link.href = '/account/key/#choose-name';
+      link.textContent = 'Choose a name';
+      text.append(link);
+    }
+    if (code === 'error' && form.__imageReasonDetail) {
+      const details = document.createElement('details');
+      const summary = document.createElement('summary');
+      summary.textContent = 'Details';
+      const pre = document.createElement('pre');
+      pre.textContent = form.__imageReasonDetail;
+      details.append(summary, pre);
+      text.append(details);
+    }
   }
   // Photo details: one unticked box per detail the photo carries; nothing is shared unless ticked.
   function renderPhotoDetails(form, fields, state, busy) {
@@ -173,9 +254,20 @@
     if (input) input.disabled = busy || form.__imageEligible === false;
     notify(form);
   }
-  function displayEligibility(form, allowed) {
+  function displayEligibility(form, allowed, reason = 'checking', detail = '') {
     form.__imageEligible = allowed;
+    form.__imageReason = allowed ? null : reason;
+    form.__imageReasonDetail = allowed ? '' : detail;
     lock(form, Boolean(form.__imageBusy));
+  }
+  // The Details text for a check that could not finish (CONTRIBUTING: step, error, conditions).
+  function checkDetail(error, startedAt) {
+    return ['step: image eligibility check (GET /api/get_profile)',
+      'error: ' + error,
+      'waited: ' + Math.round(performance.now() - startedAt) + ' ms (limit 8000 ms)',
+      'online: ' + navigator.onLine,
+      'browser: ' + navigator.userAgent,
+      'at: ' + new Date().toISOString()].join('\n');
   }
   // The identity last confirmed allowed, so a resumed or reloaded page can offer Attach image before
   // the profile check answers (on iOS that request can take seconds after the app was suspended).
@@ -189,18 +281,23 @@
   async function refreshEligibility(form, preserveCurrent = false) {
     const serial = form.__imageEligibilitySerial = (form.__imageEligibilitySerial || 0) + 1;
     if (!preserveCurrent) displayEligibility(form, false);
-    let timer;
+    let timer, startedAt = performance.now();
     try {
-      if (!navigator.onLine || !window.isSecureContext || !window.crypto?.subtle || document.body.dataset.imageContentState !== '1') {
-        displayEligibility(form, false);
+      const unavailable = document.body.dataset.imageContentState !== '1' ? 'off'
+        : !navigator.onLine ? 'offline'
+        : !window.isSecureContext ? 'insecure'
+        : !window.crypto?.subtle ? 'nocrypto' : '';
+      if (unavailable) {
+        displayEligibility(form, false, unavailable);
         return false;
       }
       const identity = await form.__imageIdentity();
       if (serial !== form.__imageEligibilitySerial) return false;
       if (identity !== form.__imageEligibleIdentity) displayEligibility(form, false);
-      if (!/^openpgp:[a-f0-9]{40,64}$/.test(identity)) return false;
+      if (!/^openpgp:[a-f0-9]{40,64}$/.test(identity)) { displayEligibility(form, false, 'guest'); return false; }
       if (form.__imageEligible !== true && identity === remembered()) displayEligibility(form, true);
       const controller = new AbortController();
+      startedAt = performance.now();
       timer = setTimeout(() => controller.abort(), 8000);
       const response = await fetch('/api/get_profile?profile_slug=' + encodeURIComponent(identity.replace(':','-')), {credentials:'same-origin',cache:'no-store',signal:controller.signal});
       const text = await response.text();
@@ -212,10 +309,16 @@
       form.__imageEligibleIdentity = allowed ? identity : null;
       if (allowed) remember(identity);
       else if (response.ok && remembered() === identity) remember('');
-      displayEligibility(form, allowed);
+      const reason = !response.ok || values['Identity-ID'] !== identity ? 'error'
+        : values['Approved'] !== 'yes' ? 'pending' : 'not-allowed';
+      const detail = reason === 'error' ? checkDetail('HTTP ' + response.status + ' ' + (values['Error'] || text.slice(0, 200).trim()), startedAt) : '';
+      displayEligibility(form, allowed, reason, detail);
       return allowed;
-    } catch {
-      if (serial === form.__imageEligibilitySerial) displayEligibility(form, false);
+    } catch (error) {
+      if (serial === form.__imageEligibilitySerial) {
+        const what = error?.name === 'AbortError' ? 'timed out after 8000 ms' : (error?.name || 'Error') + ': ' + (error?.message || error);
+        displayEligibility(form, false, 'error', checkDetail(what, startedAt));
+      }
       return false;
     } finally { clearTimeout(timer); }
   }
@@ -224,5 +327,5 @@
     // pessimistic reset would hide the attachment and show the recovery prompt mid-upload.
     if (!await refreshEligibility(form, true)) throw new Error('Image uploading is unavailable for this identity or connection. Your draft is retained; reconnect or remove the attachment to post text.');
   }
-  window.ForumImageUpload = {bind,select,clear,ready,lock,assertEligible,refreshEligibility,chosenLines,has:form=>Boolean(form.__imageState)};
+  window.ForumImageUpload = {bind,select,choose,clear,ready,lock,assertEligible,refreshEligibility,chosenLines,has:form=>Boolean(form.__imageState)};
 })();

@@ -1,0 +1,19 @@
+ID: PF-20261129-F05
+Title: Optional address bar in the installed iOS app
+Kind: feature
+Workflow: untriaged
+Created: 2026-11-29
+Evidence: unknown
+Estimate: 0.4
+Impact: 0.2
+
+Request:
+For the iOS app we need an optional address bar feature, since the OS takes the address bar away as the price of doing notifications, and it needs to be very solid and unflaky. Workaround for now: we can get the links for most things one way or another.
+
+Sources:
+- https://zenmemes.com/threads/thread-20261128211836-cd173774
+- https://zenmemes.com/posts/reply-20261128211902-10cf2e5e
+
+Notes:
+Intake: docs/feedback/triage/2026-11-29_proposals.txt (scheduled daily triage, 2026-11-29). The same thread also reports the iPhone "..." menu bug, filed separately as PF-20261129-B02.
+Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only; impact awaits the maintainer): effort 0.4, impact 0.2. IOS app address bar.

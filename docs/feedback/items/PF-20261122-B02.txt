@@ -1,0 +1,22 @@
+ID: PF-20261122-B02
+Title: Last import can show the wrong run for two imports in one second
+Kind: bug
+Workflow: ready
+Created: 2026-11-22
+Evidence: unknown
+Estimate: 0.05
+Impact: 0.03
+
+Request:
+InstanceImportStatus picks the newest run by directory name, and the name carries a time to the second plus a random suffix. Two imports that start within the same second sort by the random part, so Tools → Import's "Last import" row can show the earlier run's counts.
+
+Sources:
+- Session: Claude chat with the maintainer, 2026-11-22
+
+Done when:
+Two imports started within one second show the later run as the last import.
+
+Notes:
+2026-11-22: Found by tests during v3/local_import_progress (Stage 4). Small sources finish in well under a second; real imports take longer, so this is rare in use. Source: src/ForumRewrite/Import/InstanceImportStatus.php.
+2026-11-22: The local start page no longer depends on this ordering: LastImportSummary (v3/local_import_status) orders runs by when each report was written. Tools → Import still uses InstanceImportStatus and could adopt the same rule.
+Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only; impact awaits the maintainer): effort 0.05, impact 0.03. Rare race.

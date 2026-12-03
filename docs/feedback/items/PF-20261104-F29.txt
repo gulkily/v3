@@ -4,6 +4,8 @@ Kind: feature
 Workflow: untriaged
 Created: 2026-11-04
 Evidence: unknown
+Estimate: 0.05
+Impact: 0.05
 
 Request:
 “Removed 2 unsupported characters from Body.” — should this tell me what the characters were? Maybe.
@@ -14,3 +16,4 @@ Sources:
 Notes:
 UI removal feedback is separate from PF-20261030-F56’s API validation errors.
 Intake: docs/feedback/triage/2026-11-04_proposals.txt (approved by maintainer 2026-11-04). Local snapshot review only; reported runtime/device conditions were not replayed.
+Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only; impact awaits the maintainer): effort 0.05, impact 0.05. Maybe.

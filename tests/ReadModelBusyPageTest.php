@@ -23,8 +23,10 @@ final class ReadModelBusyPageTest
             }
 
             assertStringContains('503', $headers[0]);
-            assertTrue(in_array('Retry-After: 10', $headers, true), 'busy page sends Retry-After: 10');
-            assertStringContains('<meta http-equiv="refresh" content="10">', $body);
+            // The page backs off with JavaScript; Retry-After matches the 30 s no-script reload.
+            assertTrue(in_array('Retry-After: 30', $headers, true), 'busy page sends Retry-After: 30');
+            assertStringContains('<noscript><meta http-equiv="refresh" content="30"></noscript>', $body);
+            assertStringContains('v3-wait-retry', $body);
             assertTrue($elapsed < 4.0, sprintf('busy page took %.2fs; expected about the 2s wait limit', $elapsed));
             assertSame($before, hash_file('sha256', $db), 'a locked read model is not rebuilt by the request');
 
@@ -55,7 +57,7 @@ final class ReadModelBusyPageTest
             assertSame('busy', $busy['status'] ?? null, $body);
             assertSame(10, $busy['retry_after'] ?? null);
             assertStringContains('503', $plainHeaders[0]);
-            assertStringContains('<meta http-equiv="refresh" content="10">', $plainBody);
+            assertStringContains('<noscript><meta http-equiv="refresh" content="30"></noscript>', $plainBody);
 
             unlink($db);
             mkdir($db);

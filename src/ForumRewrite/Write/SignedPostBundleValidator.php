@@ -12,6 +12,9 @@ use RuntimeException;
 /** Strict authoring subset; parsing a canonical record alone does not authorize it. */
 final class SignedPostBundleValidator
 {
+    /** Random part of a client-signed post ID: 8 lowercase hex, the server's own length; 32, the earlier client length, still accepted. */
+    public const CLIENT_ID_SUFFIX = '[a-f0-9]{8}(?:[a-f0-9]{24})?';
+
     public function __construct(private readonly bool $unicode = false, private readonly bool $emoji = false) {}
 
     public function validateRecord(string $bytes, bool $bootstrap = false, bool $enforcePolicy = true): PostRecord
@@ -37,10 +40,10 @@ final class SignedPostBundleValidator
             throw $error;
         }
         $kind = $bootstrap ? 'bootstrap' : ($record->threadId === null ? 'thread' : 'reply');
-        if (!preg_match('/^' . $kind . '-([0-9]{14})-[a-f0-9]{32}$/D', $record->postId, $match)
+        if (!preg_match('/^' . $kind . '-([0-9]{14})-' . self::CLIENT_ID_SUFFIX . '$/D', $record->postId, $match)
             || !preg_match('/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/D', $record->createdAt)
             || gmdate('YmdHis', strtotime($record->createdAt)) !== $match[1]) {
-            throw new RuntimeException('Invalid client post ID or timestamp. Use kind-YYYYMMDDHHMMSS-32lowercasehex matching Created-At.');
+            throw new RuntimeException('Invalid client post ID or timestamp. Use kind-YYYYMMDDHHMMSS-<8 lowercase hex> matching Created-At.');
         }
         if (!preg_match('/^openpgp:[a-f0-9]{40,64}$/D', $record->authorIdentityId ?? '')) {
             throw new RuntimeException('Author-Identity-ID must identify the signing key.');

@@ -61,9 +61,10 @@ final class FeatureFlagEvaluatorTest
     {
         $key = FeatureFlagRegistry::COLLAPSE_SAME_AUTHOR_POSTS_ENABLED;
         $this->withEnvironment([], function () use ($key): void {
-            assertSame(true, (new FeatureFlagEvaluator())->isEnabled($key));
+            // Off by default; an operator can turn it on from the site.
+            assertSame(false, (new FeatureFlagEvaluator())->isEnabled($key));
             assertSame(true, (new FeatureFlagEvaluator())->evaluate($key)->canChangeFromSite());
-            assertSame(false, (new FeatureFlagEvaluator(siteValues: [$key => false]))->isEnabled($key));
+            assertSame(true, (new FeatureFlagEvaluator(siteValues: [$key => true]))->isEnabled($key));
         });
         $this->withEnvironment([$key => 'false'], function () use ($key): void {
             $state = (new FeatureFlagEvaluator(siteValues: [$key => true]))->evaluate($key);
@@ -155,11 +156,12 @@ final class FeatureFlagEvaluatorTest
             assertSame(false, $staticDetailPages->effectiveValue);
             assertSame('default', $staticDetailPages->source);
             assertSame(true, $staticDetailPages->isDefault());
-            assertSame(true, $agentReplies->effectiveValue);
+            // Agent responses start off on a new instance; an instance turns them on in its private config.
+            assertSame(false, $agentReplies->effectiveValue);
             assertSame('default', $agentReplies->source);
-            assertSame(true, $automaticAgentReplies->effectiveValue);
+            assertSame(false, $automaticAgentReplies->effectiveValue);
             assertSame('default', $automaticAgentReplies->source);
-            assertSame(true, $agentResponseRequests->effectiveValue);
+            assertSame(false, $agentResponseRequests->effectiveValue);
             assertSame('default', $agentResponseRequests->source);
             assertSame(true, $conversationRecording->effectiveValue);
             assertSame('default', $conversationRecording->source);
@@ -239,9 +241,11 @@ final class FeatureFlagEvaluatorTest
             FeatureFlagRegistry::TEXT_BACKUP_ENABLED,
             FeatureFlagRegistry::COLLAPSE_SAME_AUTHOR_POSTS_ENABLED,
             FeatureFlagRegistry::IMAGE_CONTENT_ENABLED,
+            FeatureFlagRegistry::IMAGE_DIRECT_SERVING_ENABLED,
             FeatureFlagRegistry::LIST_THUMBNAILS_ENABLED,
             FeatureFlagRegistry::IMAGE_GALLERY_ENABLED,
             FeatureFlagRegistry::PRIVATE_MESSAGES_ENABLED,
+            FeatureFlagRegistry::PRIVATE_KEY_ACCESS_ENFORCED,
             FeatureFlagRegistry::ALLOW_NON_OPERATOR_CROSS_ACCOUNT_APPROVAL,
             FeatureFlagRegistry::APPROVED_MEMBERS_ONLY,
             FeatureFlagRegistry::AUTOMATIC_GUEST_KEYPAIR_ENABLED,
@@ -249,6 +253,7 @@ final class FeatureFlagEvaluatorTest
             FeatureFlagRegistry::VERIFIED_ATTRIBUTION,
             FeatureFlagRegistry::SESSION_KEY_BOOTSTRAP_ENABLED,
             FeatureFlagRegistry::SESSION_KEY_BOOTSTRAP_HTTP_ENABLED,
+            FeatureFlagRegistry::WWW_REDIRECT_ENABLED,
             FeatureFlagRegistry::UNICODE_AUTHORED_TEXT,
             FeatureFlagRegistry::EMOJI_AUTHORED_TEXT,
             FeatureFlagRegistry::EVENT_SUPPORT_ENABLED,
@@ -264,6 +269,7 @@ final class FeatureFlagEvaluatorTest
             FeatureFlagRegistry::AGENT_PROMPT_ENABLED,
             FeatureFlagRegistry::QDB_QUEUE_ENABLED,
             FeatureFlagRegistry::DEPLOY_HEADER_PROMPT_ENABLED,
+            FeatureFlagRegistry::OPERATOR_COCKPIT_ENABLED,
             FeatureFlagRegistry::INSTANCE_IMPORT_PAGE_ENABLED,
             FeatureFlagRegistry::PRIVATE_MESSAGE_CACHE_ENABLED,
             FeatureFlagRegistry::READING_MARGINS_ENABLED,
@@ -271,16 +277,28 @@ final class FeatureFlagEvaluatorTest
             FeatureFlagRegistry::OPEN_BESIDE_ENABLED,
             FeatureFlagRegistry::GUESTBOOK_ENABLED,
             FeatureFlagRegistry::ZEN_STRIP_ENABLED,
+            FeatureFlagRegistry::AGENT_CHECKIN_ENABLED,
             FeatureFlagRegistry::ENGAGIFY_PASSWORD_NEWSLETTER,
             FeatureFlagRegistry::ZALGO_THEME_ENABLED,
+            FeatureFlagRegistry::VAPORGEIST_THEME_ENABLED,
             FeatureFlagRegistry::MEDIA_EMBEDS_ENABLED,
             FeatureFlagRegistry::MEDIA_EMBEDS_INLINE_PLAYER_ENABLED,
+            FeatureFlagRegistry::MEDIA_EMBEDS_FIRST_LINE_TITLES_ENABLED,
+            FeatureFlagRegistry::MEDIA_EMBEDS_POSTERS_ENABLED,
+            FeatureFlagRegistry::MUSIC_SLIDES_ENABLED,
+            FeatureFlagRegistry::MUSIC_QUEUE_ENABLED,
             FeatureFlagRegistry::POST_RECORDS_ENABLED,
             FeatureFlagRegistry::PENDING_CHIP_APPROVAL_ENABLED,
             FeatureFlagRegistry::USAGE_REPORTS_ENABLED,
+            FeatureFlagRegistry::VISIT_HISTORY_ENABLED,
+            FeatureFlagRegistry::BACKLOG_ENABLED,
+            FeatureFlagRegistry::PUSH_ENABLED,
+            FeatureFlagRegistry::OWA_RESUME_ENABLED,
+            FeatureFlagRegistry::OWA_INSTANT_LAUNCH_ENABLED,
             FeatureFlagRegistry::PLEDGES_ENABLED,
             FeatureFlagRegistry::THREAD_PORT_ENABLED,
             FeatureFlagRegistry::THREAD_PORT_GUESTS_ENABLED,
+            FeatureFlagRegistry::INSTAGRAM_CLIP_ENABLED,
             FeatureFlagRegistry::FAST_NAVIGATION_ENABLED,
             FeatureFlagRegistry::NAV_CACHED_COPY_ENABLED,
             FeatureFlagRegistry::POST_MARKDOWN_ENABLED,
@@ -607,20 +625,32 @@ PHP);
             FeatureFlagRegistry::INSTANCE_IMPORT_PAGE_ENABLED,
             FeatureFlagRegistry::ENGAGIFY_PASSWORD_NEWSLETTER,
             FeatureFlagRegistry::ZALGO_THEME_ENABLED,
+            FeatureFlagRegistry::VAPORGEIST_THEME_ENABLED,
             FeatureFlagRegistry::PRIVATE_MESSAGE_CACHE_ENABLED,
             FeatureFlagRegistry::READING_MARGINS_ENABLED,
             FeatureFlagRegistry::DRAGGABLE_WINDOWS_ENABLED,
             FeatureFlagRegistry::OPEN_BESIDE_ENABLED,
             FeatureFlagRegistry::GUESTBOOK_ENABLED,
             FeatureFlagRegistry::ZEN_STRIP_ENABLED,
+            FeatureFlagRegistry::AGENT_CHECKIN_ENABLED,
             FeatureFlagRegistry::MEDIA_EMBEDS_ENABLED,
             FeatureFlagRegistry::MEDIA_EMBEDS_INLINE_PLAYER_ENABLED,
+            FeatureFlagRegistry::MEDIA_EMBEDS_FIRST_LINE_TITLES_ENABLED,
+            FeatureFlagRegistry::MEDIA_EMBEDS_POSTERS_ENABLED,
+            FeatureFlagRegistry::MUSIC_SLIDES_ENABLED,
+            FeatureFlagRegistry::MUSIC_QUEUE_ENABLED,
             FeatureFlagRegistry::POST_RECORDS_ENABLED,
             FeatureFlagRegistry::PENDING_CHIP_APPROVAL_ENABLED,
             FeatureFlagRegistry::USAGE_REPORTS_ENABLED,
+            FeatureFlagRegistry::VISIT_HISTORY_ENABLED,
+            FeatureFlagRegistry::BACKLOG_ENABLED,
+            FeatureFlagRegistry::PUSH_ENABLED,
+            FeatureFlagRegistry::OWA_RESUME_ENABLED,
+            FeatureFlagRegistry::OWA_INSTANT_LAUNCH_ENABLED,
             FeatureFlagRegistry::PLEDGES_ENABLED,
             FeatureFlagRegistry::THREAD_PORT_ENABLED,
             FeatureFlagRegistry::THREAD_PORT_GUESTS_ENABLED,
+            FeatureFlagRegistry::INSTAGRAM_CLIP_ENABLED,
             FeatureFlagRegistry::FAST_NAVIGATION_ENABLED,
             FeatureFlagRegistry::NAV_CACHED_COPY_ENABLED,
             FeatureFlagRegistry::POST_MARKDOWN_ENABLED,

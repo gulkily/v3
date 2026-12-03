@@ -1,16 +1,29 @@
 ID: PF-20261104-F25
 Title: Explain unavailable image attachment
 Kind: feature
-Workflow: untriaged
+Workflow: blocked
 Created: 2026-11-04
-Evidence: unknown
+Evidence: deployed
+Estimate: 0.10
+Impact: 0.2
 
 Request:
 Show whether Attach image is unavailable only because the user is not logged in.
 
 Sources:
 - https://zenmemes.com/posts/thread-20261103040821-a074fe92
+- https://zenmemes.com/threads/thread-20261125084959-342240dd
+- https://zenmemes.com/posts/reply-20261128211444-a33751a7
+
+Done when:
+- In the composer's "..." menu, Attach image stays listed while this browser can't attach an image, disabled, with an (i) that shows why: offline, not on https://, no signing support, guest, key waiting for approval, key not allowed, or the check failed (with Details).
+- An approved, allowed key sees Attach image enabled as before; with images off for the instance the item is not listed.
 
 Notes:
 Separate from PF-20261030-F22’s clipboard discoverability/inability report: this is availability feedback.
 Intake: docs/feedback/triage/2026-11-04_proposals.txt (approved by maintainer 2026-11-04). Local snapshot review only; reported runtime/device conditions were not replayed.
+2026-11-25: ilyag: "i'm once again logged into an approved account but have no attach image feature. if it's not available, it should at least report why to help troubleshoot."
+2026-11-28: ilyag, on showing unavailable menu options disabled (the general rule is PF-20261129-F18): "Exactly. Let's save space and make the reason hidden under an I icon, please."
+2026-11-29: one-shot v3/attach_image_reason on feat/attach_image_reason (docs/plans/attach_image_reason/attach_image_reason_one_shot.md). Verified locally in headless Chrome; awaiting review, deployment and a look on the maintainer's iPhone.
+2026-11-29: PR #471 merged and live in 8272a89 per https://zenmemes.com/api/version. Production acceptance pending: the maintainer's iPhone with a pending key.
+Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only; impact awaits the maintainer): effort 0.10, impact 0.2. Explains why image attach is missing.

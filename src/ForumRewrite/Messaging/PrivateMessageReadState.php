@@ -28,7 +28,7 @@ final class PrivateMessageReadState
                     throw new RuntimeException('Private message tracking metadata needs repair.');
                 }
                 $last = $this->pdo->query('SELECT rowid AS position, message_id FROM private_messages ORDER BY rowid DESC LIMIT 1')->fetch();
-                $stmt = $this->pdo->prepare('INSERT INTO private_message_tracking VALUES (1, :row, :id, :secret)');
+                $stmt = $this->pdo->prepare('INSERT INTO private_message_tracking (singleton, baseline_row, baseline_id, signing_secret) VALUES (1, :row, :id, :secret)');
                 $stmt->execute(['row' => $last['position'] ?? 0, 'id' => $last['message_id'] ?? '', 'secret' => bin2hex(random_bytes(32))]);
             });
         }
@@ -101,6 +101,25 @@ final class PrivateMessageReadState
             $this->pdo->rollBack();
             throw $error;
         }
+    }
+
+    /**
+     * True when the viewer has read this message from the counterpart (on any device), or it
+     * predates read tracking. False for an unknown message.
+     */
+    public function isSeen(string $viewer, string $counterpart, string $messageId): bool
+    {
+        $viewer = strtolower(trim($viewer));
+        $counterpart = strtolower(trim($counterpart));
+        $stmt = $this->pdo->prepare('SELECT m.rowid AS position, COALESCE(s.seen_row, 0) AS seen_row,
+                COALESCE((SELECT baseline_row FROM private_message_tracking WHERE singleton = 1), 0) AS baseline_row
+            FROM private_messages m
+            LEFT JOIN private_message_seen s ON s.viewer = :viewer AND s.counterpart = :counterpart
+            WHERE m.message_id = :id AND m.recipient_username_token = :viewer AND m.sender_username_token = :counterpart');
+        $stmt->execute(['viewer' => $viewer, 'counterpart' => $counterpart, 'id' => $messageId]);
+        $row = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        return is_array($row) && ((int) $row['position'] <= (int) $row['seen_row'] || (int) $row['position'] <= (int) $row['baseline_row']);
     }
 
     public function mark(string $viewer, string $counterpart, string $messageId): void

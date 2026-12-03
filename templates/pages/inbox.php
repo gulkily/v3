@@ -6,17 +6,21 @@
  * @var array{enabled:bool,failed:bool,conversations:list<array{counterpart:string,unread_count:int,latest_at:string}>} $messages
  * @var array<string, array{items:list<array<string,mixed>>,failed:bool,catch_up_failed:bool}> $sections
  * @var int $stagedCount signed posts held for this viewer (or everyone's, for an operator)
+ * @var bool $viewerApproved only an approved viewer's page tells member_approval.js it is approved
  */
 ?>
-<section class="stack inbox" data-approved-identity="<?= $e((string) ($viewerProfile['identity_id'] ?? '')) ?>">
+<section class="stack inbox"<?php if ($viewerApproved ?? false): ?> data-approved-identity="<?= $e((string) ($viewerProfile['identity_id'] ?? '')) ?>"<?php endif; ?>>
   <h1 class="visually-hidden">Unread</h1>
 <?php if (($stagedCount ?? 0) > 0): ?>
   <p class="card inbox-staged"><a href="/staged/">Staged (<?= $e((string) $stagedCount) ?>)</a> <span class="chip chip--pending">Held</span></p>
 <?php endif; ?>
+<?= $partial('partials/private_access_waiting.php', ['waitingKeys' => $waitingKeys ?? [], 'accountName' => $accountName ?? '']) ?>
 <?php if ($messages['enabled']): ?>
   <article class="card inbox-section" id="inbox-messages-section" aria-labelledby="inbox-messages">
     <h2 id="inbox-messages">Messages</h2>
-<?php if ($messages['failed']): ?>
+<?php if (!empty($messages['public_only'])): ?>
+    <p>This device can't read messages yet. <a href="/messages">Confirm it</a></p>
+<?php elseif ($messages['failed']): ?>
     <p class="message-list-alert" role="alert">Couldn’t check messages. <a href="/unread">Retry</a></p>
 <?php elseif ($messages['conversations'] === []): ?>
     <p class="meta">No unread messages</p>

@@ -23,6 +23,12 @@ final class StagedSubmissionStore
 
     public function __construct(private readonly string $directory) {}
 
+    /** Keyed by repository like the reaction journal, so instances sharing a state directory stay apart. */
+    public static function forInstance(string $databasePath, string $repositoryRoot): self
+    {
+        return new self(dirname($databasePath) . '/private/staged-posts-' . substr(hash('sha256', $repositoryRoot), 0, 16));
+    }
+
     /**
      * Keeps a signed post, or updates the reason for one already staged by
      * the same author. An identical resubmission returns the existing item.
@@ -139,7 +145,7 @@ final class StagedSubmissionStore
 
     public static function validPostId(string $postId): bool
     {
-        return preg_match('/^(thread|reply)-[0-9]{14}-[a-f0-9]{32}$/D', $postId) === 1;
+        return preg_match('/^(thread|reply)-[0-9]{14}-' . SignedPostBundleValidator::CLIENT_ID_SUFFIX . '$/D', $postId) === 1;
     }
 
     private static function assertPostId(string $postId): void

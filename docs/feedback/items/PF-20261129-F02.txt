@@ -1,0 +1,19 @@
+ID: PF-20261129-F02
+Title: Couchsurfing: days booked ahead and booking rate
+Kind: feature
+Workflow: untriaged
+Created: 2026-11-29
+Evidence: unknown
+Estimate: 0.6
+Impact: 0.05
+
+Request:
+As a couchsurfing user, I want to see how many days ahead I am booked, and my booking rate in the next 2 weeks. If travel is required, include that information and whether it is pledged, planned already or not planned yet.
+
+Sources:
+- https://zenmemes.com/threads/thread-20261128211555-94eb0822
+- https://zenmemes.com/posts/reply-20261128211624-eca314f8
+
+Notes:
+Intake: docs/feedback/triage/2026-11-29_proposals.txt (scheduled daily triage, 2026-11-29). Claude's reply suggests one #couchsurfing calendar event per stay and a 14-day summary line on /calendar/couchsurfing; agent proposal, not decided.
+Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only; impact awaits the maintainer): effort 0.6, impact 0.05. Separate product idea.

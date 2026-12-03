@@ -367,6 +367,78 @@ NODE;
         assertStringContains('detached_signature=approval-signature', $result['fetches'][2]['body']);
     }
 
+    public function testPrivateAccessConfirmPreparesSignsSubmitsAndRetriesTheSameRequest(): void
+    {
+        $script = <<<'NODE'
+const state = {
+  store: {
+    forum_pki_fingerprint: 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA',
+    forum_pki_public_key: 'public',
+    forum_pki_private_key: 'private'
+  },
+  fetches: [],
+  confirmReplies: [{ status: 'error', error: 'Repository is busy.' }, { status: 'ok', has_access: true, reason: 'confirmed' }]
+};
+global.window = {
+  openpgp: {
+    async readKey(){ return { getFingerprint(){ return 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA'; } }; },
+    async readPrivateKey(){ return { getFingerprint(){ return 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA'; } }; },
+    async createMessage(input){ return input; },
+    async sign(){ return 'confirm-signature'; }
+  }
+};
+global.localStorage = {
+  getItem(key){ return state.store[key] || ''; },
+  setItem(key, value){ state.store[key] = String(value); },
+  removeItem(key){ delete state.store[key]; }
+};
+global.document = {
+  addEventListener(){},
+  querySelector(){ return null; },
+  createElement(){ return { setAttribute(){}, style:{}, select(){}, value:'' }; },
+  body: { appendChild(){}, removeChild(){} }
+};
+global.navigator = {};
+global.fetch = async function(url, options) {
+  state.fetches.push({ url, body: options.body });
+  const payload = url === '/api/prepare_private_access_confirmation'
+    ? { status: 'ok', prepare_token: 'confirm-token', canonical_record: 'Version: 1\nTarget-Identity-ID: openpgp:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n\n' }
+    : state.confirmReplies.shift();
+  return { text: async () => JSON.stringify(payload), headers: { get(name){ return name === 'Server-Timing' ? 'commit;dur=12.5' : ''; } } };
+};
+const fs = require('fs');
+const vm = require('vm');
+vm.runInThisContext(fs.readFileSync(process.argv[1], 'utf8'));
+(async () => {
+  const signing = window.ForumBrowserSigning;
+  const failed = await signing.submitSignedPrivateAccessConfirmation('openpgp:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb');
+  const retried = await signing.submitSignedPrivateAccessConfirmation('openpgp:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb', { signed: failed.signed });
+  process.stdout.write(JSON.stringify({ failed, retried, fetches: state.fetches }));
+})().catch((error) => {
+  process.stderr.write(error.stack || String(error));
+  process.exit(1);
+});
+NODE;
+
+        $result = $this->runScript($script);
+
+        assertSame('/api/prepare_private_access_confirmation', $result['fetches'][0]['url']);
+        assertStringContains('actor_identity_id=openpgp%3Aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', $result['fetches'][0]['body']);
+        assertStringContains('target_identity_id=openpgp%3Abbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb', $result['fetches'][0]['body']);
+        assertSame('/api/confirm_private_access', $result['fetches'][1]['url']);
+        assertStringContains('prepare_token=confirm-token', $result['fetches'][1]['body']);
+        assertStringContains('detached_signature=confirm-signature', $result['fetches'][1]['body']);
+        assertSame(false, $result['failed']['ok']);
+        assertSame('Repository is busy.', $result['failed']['error']);
+        // Retry repeats the same signed request without preparing again.
+        assertSame(3, count($result['fetches']));
+        assertSame('/api/confirm_private_access', $result['fetches'][2]['url']);
+        assertSame($result['fetches'][1]['body'], $result['fetches'][2]['body']);
+        assertSame(true, $result['retried']['ok']);
+        assertSame(true, $result['retried']['hasAccess']);
+        assertSame(12.5, $result['retried']['serverTiming']['commit'] ?? null);
+    }
+
     public function testNormalizeComposeAsciiTransliteratesApprovedLatinDiacritics(): void
     {
         $result = $this->runHelper('Café déjà vu. François ate smörgåsbord.');
@@ -829,7 +901,10 @@ NODE;
 
         $result = $this->runScript($script);
 
+        // The key leaves the keychain (empty, so deleted) and the active slot. The only thing left is
+        // the five-minute Undo record (forum_pki_removed).
         assertSame([
+            'forum_pki_keychain',
             'forum_pki_username',
             'forum_pki_public_key',
             'forum_pki_private_key',
@@ -837,7 +912,7 @@ NODE;
             'forum_pki_published_fingerprint',
             'forum_pki_compose_prompt_cancelled',
         ], $result['removeCalls']);
-        assertSame([], $result['remainingKeys']);
+        assertSame(['forum_pki_removed'], $result['remainingKeys']);
         assertSame('/api/clear_identity', $result['fetches'][1]['url']);
         assertSame('POST', $result['fetches'][1]['method']);
         assertSame('guest', $result['username']);
@@ -928,7 +1003,9 @@ NODE;
         assertSame('/api/prepare_identity', $result['fetches'][2]['url']);
         assertSame('/api/link_identity', $result['fetches'][3]['url']);
         assertStringContains('/api/set_identity_hint?identity_hint=openpgp%3A0168ff20eb09c3ea6193bd3c92a73aa7d20a0954', $result['fetches'][4]['url']);
-        assertSame(['forum_pki_published_fingerprint', '0168FF20EB09C3EA6193BD3C92A73AA7D20A0954'], $result['localSetCalls'][0]);
+        // The keychain (forum_pki_keychain) also records the key on load; the first identity write is the published fingerprint.
+        $identityWrites = array_values(array_filter($result['localSetCalls'], static fn (array $call): bool => $call[0] !== 'forum_pki_keychain'));
+        assertSame(['forum_pki_published_fingerprint', '0168FF20EB09C3EA6193BD3C92A73AA7D20A0954'], $identityWrites[0]);
         assertSame('Finishing browser identity setup...', $result['status']);
     }
 
@@ -1110,6 +1187,396 @@ NODE;
         assertSame("-----BEGIN PGP PUBLIC KEY BLOCK-----\nfixture-key\n-----END PGP PUBLIC KEY BLOCK-----", $result['publicKeyField']);
         assertSame('Browser keypair ready for forum-user. Public key linked.', $result['status']);
         assertSame(false, $result['buttonDisabled']);
+    }
+
+    public function testAccountSetupRidesOutLostFirstResponseWithoutShowingAnError(): void
+    {
+        $script = <<<'NODE'
+const fs = require('fs');
+const vm = require('vm');
+const source = fs.readFileSync(process.argv[1], 'utf8');
+const generatedPublicKey = '-----BEGIN PGP PUBLIC KEY BLOCK-----\nfixture-key\n-----END PGP PUBLIC KEY BLOCK-----';
+const generatedPrivateKey = '-----BEGIN PGP PRIVATE KEY BLOCK-----\nfixture-key\n-----END PGP PRIVATE KEY BLOCK-----';
+const fingerprint = '0168FF20EB09C3EA6193BD3C92A73AA7D20A0954';
+const state = {
+  localStore: {
+    forum_pki_published_fingerprint: 'OLDPUBLISHED'
+  },
+  localSetCalls: [],
+  localRemoveCalls: [],
+  fetches: [],
+  domContentLoaded: null,
+  generateClickHandler: null,
+  generatedUsername: '',
+  generatedKeyDate: null,
+  prepareCalls: 0,
+  statuses: [],
+  waits: []
+};
+
+Date.now = () => 200000;
+
+function makeElement(text) {
+  return {
+    textContent: text || '',
+    value: '',
+    dataset: {},
+    hidden: false,
+    disabled: false,
+    href: '',
+    addEventListener() {},
+    setAttribute() {},
+    removeAttribute() {},
+    querySelector() { return null; },
+    querySelectorAll() { return []; },
+    appendChild(child) { return child; },
+    select() {}
+  };
+}
+
+const statusMessage = makeElement('Ready.');
+const statusNode = {
+  textContent: '',
+  dataset: {},
+  querySelector(selector) {
+    if (selector === '[data-role="browser-key-status-message"]') {
+      return statusMessage;
+    }
+    return null;
+  }
+};
+const publicKeyField = makeElement('');
+const usernameField = makeElement('');
+const privateKeyViewer = makeElement('');
+const publicKeyViewer = makeElement('');
+const identityIdField = makeElement('');
+const profileLink = makeElement('');
+const profileLinkWrap = makeElement('');
+const generateButton = {
+  disabled: false,
+  addEventListener(type, handler) {
+    if (type === 'click') {
+      state.generateClickHandler = handler;
+    }
+  }
+};
+
+const root = {
+  querySelector(selector) {
+    if (selector === '[data-role="browser-key-status"]') return statusNode;
+    if (selector === '[data-role="public-key-field"]') return publicKeyField;
+    if (selector === '[data-action="generate-browser-key"]') return generateButton;
+    if (selector === '[data-role="account-name-input"]') return Object.assign(makeElement(''), { value: 'forum-user' });
+    if (selector === '[data-action="load-browser-key"]') return null;
+    if (selector === '[data-action="clear-browser-key"]') return null;
+    if (selector === '[data-action="clear-browser-identity"]') return null;
+    if (selector === '[data-action="undo-clear-browser-key"]') return null;
+    if (selector === '[data-action="copy-public-key"]') return null;
+    if (selector === '[data-action="copy-private-key"]') return null;
+    if (selector === '[data-role="username-field"]') return usernameField;
+    if (selector === '[data-role="private-key-viewer"]') return privateKeyViewer;
+    if (selector === '[data-role="public-key-viewer"]') return publicKeyViewer;
+    if (selector === '[data-role="identity-id-field"]') return identityIdField;
+    if (selector === '[data-role="profile-link"]') return profileLink;
+    if (selector === '[data-role="profile-link-wrap"]') return profileLinkWrap;
+    return null;
+  }
+};
+
+global.window = {
+  addEventListener() {},
+  openpgp: {
+    async generateKey(options) {
+      state.generatedUsername = options.userIDs[0].name;
+      state.generatedKeyDate = options.date.getTime();
+      return { publicKey: generatedPublicKey, privateKey: generatedPrivateKey };
+    },
+    async readKey() {
+      return { getFingerprint() { return fingerprint; } };
+    },
+    async readPrivateKey() { return { getFingerprint() { return fingerprint; } }; },
+    async createMessage(input) { return input; },
+    async sign() { return 'detached-signature'; }
+  },
+  localStorage: {
+    getItem(key) { return Object.prototype.hasOwnProperty.call(state.localStore, key) ? state.localStore[key] : null; },
+    setItem(key, value) {
+      state.localSetCalls.push([key, String(value)]);
+      state.localStore[key] = String(value);
+    },
+    removeItem(key) {
+      state.localRemoveCalls.push(key);
+      delete state.localStore[key];
+    }
+  }
+};
+global.openpgp = global.window.openpgp;
+global.localStorage = global.window.localStorage;
+global.document = {
+  addEventListener(type, handler) {
+    if (type === 'DOMContentLoaded') {
+      state.domContentLoaded = handler;
+    }
+  },
+  querySelector(selector) {
+    if (selector === '[data-account-key-root]') {
+      return root;
+    }
+    return null;
+  },
+  createElement() { return makeElement(''); },
+  createTextNode(text) { return makeElement(text); },
+  body: { appendChild() {}, removeChild() {} }
+};
+global.navigator = {};
+global.setTimeout = (callback, milliseconds) => { state.waits.push(milliseconds); Promise.resolve().then(callback); return 0; };
+global.fetch = async function (url, options) {
+  const body = options && options.body ? String(options.body) : '';
+  state.fetches.push({ url: String(url), method: options && options.method ? options.method : 'GET', body });
+  state.statuses.push(statusMessage.textContent);
+  if (String(url).indexOf('/api/set_identity_hint?') === 0) {
+    return { ok: true, status: 200, text: async () => 'identity_hint=openpgp:0168ff20eb09c3ea6193bd3c92a73aa7d20a0954\n' };
+  }
+  if (String(url).indexOf('/api/get_profile?') === 0) {
+    // The read model has not caught up, so only prepare's file check knows the key.
+    return { ok: false, status: 404, text: async () => '' };
+  }
+  if (String(url) === '/api/prepare_identity') {
+    state.prepareCalls += 1;
+    if (state.prepareCalls === 2) {
+      // The busy server holds the write lock a little longer.
+      return { ok: false, status: 400, text: async () => JSON.stringify({ status: 'error', error: 'Timed out waiting for execution lock: /state/forum.lock' }) };
+    }
+    if (state.prepareCalls >= 3) {
+      return { ok: false, status: 400, text: async () => JSON.stringify({ status: 'error', error: 'Identity already exists for this fingerprint.' }) };
+    }
+    return { ok: true, status: 200, text: async () => JSON.stringify({ status: 'ok', prepare_token: 'token', canonical_record: 'record' }) };
+  }
+  if (String(url) === '/api/create_identity') {
+    // The write committed, but the response was lost to a gateway timeout.
+    return { ok: false, status: 504, text: async () => '<html><body>Gateway Timeout</body></html>' };
+  }
+
+  throw new Error('Unexpected fetch: ' + url);
+};
+
+vm.runInThisContext(source);
+state.domContentLoaded();
+
+Promise.resolve(state.generateClickHandler()).then(() => {
+  process.stdout.write(JSON.stringify({
+    generatedUsername: state.generatedUsername,
+    generatedKeyDate: state.generatedKeyDate,
+    fetches: state.fetches,
+    localSetCalls: state.localSetCalls,
+    localRemoveCalls: state.localRemoveCalls,
+    publishedFingerprint: state.localStore.forum_pki_published_fingerprint || '',
+    prepareCalls: state.prepareCalls,
+    statuses: state.statuses,
+    waits: state.waits,
+    publicKeyField: publicKeyField.value,
+    status: statusMessage.textContent,
+    buttonDisabled: generateButton.disabled
+  }));
+}).catch((error) => {
+  process.stderr.write(error.stack || String(error));
+  process.exit(1);
+});
+NODE;
+
+        $result = $this->runScript($script);
+
+        // Attempt 1 commits but loses its response; attempt 2 waits on a busy lock;
+        // attempt 3 finds the committed key. The person never sees an error.
+        assertSame(3, $result['prepareCalls']);
+        assertSame([1000, 2000], $result['waits']);
+        assertSame(1, count(array_filter($result['fetches'], static fn (array $fetch): bool => $fetch['url'] === '/api/create_identity')));
+        foreach ($result['statuses'] as $status) {
+            assertSame(false, str_contains($status, "Couldn't publish"));
+        }
+        assertSame('0168FF20EB09C3EA6193BD3C92A73AA7D20A0954', $result['publishedFingerprint']);
+        assertSame('Browser keypair ready for forum-user. Public key linked.', $result['status']);
+        assertSame(false, $result['buttonDisabled']);
+    }
+
+    public function testAccountSetupReportsFinalRefusalWithoutRetrying(): void
+    {
+        $script = <<<'NODE'
+const fs = require('fs');
+const vm = require('vm');
+const source = fs.readFileSync(process.argv[1], 'utf8');
+const generatedPublicKey = '-----BEGIN PGP PUBLIC KEY BLOCK-----\nfixture-key\n-----END PGP PUBLIC KEY BLOCK-----';
+const generatedPrivateKey = '-----BEGIN PGP PRIVATE KEY BLOCK-----\nfixture-key\n-----END PGP PRIVATE KEY BLOCK-----';
+const fingerprint = '0168FF20EB09C3EA6193BD3C92A73AA7D20A0954';
+const state = {
+  localStore: {
+    forum_pki_published_fingerprint: 'OLDPUBLISHED'
+  },
+  localSetCalls: [],
+  localRemoveCalls: [],
+  fetches: [],
+  domContentLoaded: null,
+  generateClickHandler: null,
+  generatedUsername: '',
+  generatedKeyDate: null,
+  waits: []
+};
+
+Date.now = () => 200000;
+
+function makeElement(text) {
+  return {
+    textContent: text || '',
+    value: '',
+    dataset: {},
+    hidden: false,
+    disabled: false,
+    href: '',
+    addEventListener() {},
+    setAttribute() {},
+    removeAttribute() {},
+    querySelector() { return null; },
+    querySelectorAll() { return []; },
+    appendChild(child) { return child; },
+    select() {}
+  };
+}
+
+const statusMessage = makeElement('Ready.');
+const statusNode = {
+  textContent: '',
+  dataset: {},
+  querySelector(selector) {
+    if (selector === '[data-role="browser-key-status-message"]') {
+      return statusMessage;
+    }
+    return null;
+  }
+};
+const publicKeyField = makeElement('');
+const usernameField = makeElement('');
+const privateKeyViewer = makeElement('');
+const publicKeyViewer = makeElement('');
+const identityIdField = makeElement('');
+const profileLink = makeElement('');
+const profileLinkWrap = makeElement('');
+const generateButton = {
+  disabled: false,
+  addEventListener(type, handler) {
+    if (type === 'click') {
+      state.generateClickHandler = handler;
+    }
+  }
+};
+
+const root = {
+  querySelector(selector) {
+    if (selector === '[data-role="browser-key-status"]') return statusNode;
+    if (selector === '[data-role="public-key-field"]') return publicKeyField;
+    if (selector === '[data-action="generate-browser-key"]') return generateButton;
+    if (selector === '[data-role="account-name-input"]') return Object.assign(makeElement(''), { value: 'forum-user' });
+    if (selector === '[data-action="load-browser-key"]') return null;
+    if (selector === '[data-action="clear-browser-key"]') return null;
+    if (selector === '[data-action="clear-browser-identity"]') return null;
+    if (selector === '[data-action="undo-clear-browser-key"]') return null;
+    if (selector === '[data-action="copy-public-key"]') return null;
+    if (selector === '[data-action="copy-private-key"]') return null;
+    if (selector === '[data-role="username-field"]') return usernameField;
+    if (selector === '[data-role="private-key-viewer"]') return privateKeyViewer;
+    if (selector === '[data-role="public-key-viewer"]') return publicKeyViewer;
+    if (selector === '[data-role="identity-id-field"]') return identityIdField;
+    if (selector === '[data-role="profile-link"]') return profileLink;
+    if (selector === '[data-role="profile-link-wrap"]') return profileLinkWrap;
+    return null;
+  }
+};
+
+global.window = {
+  addEventListener() {},
+  openpgp: {
+    async generateKey(options) {
+      state.generatedUsername = options.userIDs[0].name;
+      state.generatedKeyDate = options.date.getTime();
+      return { publicKey: generatedPublicKey, privateKey: generatedPrivateKey };
+    },
+    async readKey() {
+      return { getFingerprint() { return fingerprint; } };
+    }
+  },
+  localStorage: {
+    getItem(key) { return Object.prototype.hasOwnProperty.call(state.localStore, key) ? state.localStore[key] : null; },
+    setItem(key, value) {
+      state.localSetCalls.push([key, String(value)]);
+      state.localStore[key] = String(value);
+    },
+    removeItem(key) {
+      state.localRemoveCalls.push(key);
+      delete state.localStore[key];
+    }
+  }
+};
+global.openpgp = global.window.openpgp;
+global.localStorage = global.window.localStorage;
+global.document = {
+  addEventListener(type, handler) {
+    if (type === 'DOMContentLoaded') {
+      state.domContentLoaded = handler;
+    }
+  },
+  querySelector(selector) {
+    if (selector === '[data-account-key-root]') {
+      return root;
+    }
+    return null;
+  },
+  createElement() { return makeElement(''); },
+  createTextNode(text) { return makeElement(text); },
+  body: { appendChild() {}, removeChild() {} }
+};
+global.navigator = {};
+global.setTimeout = (callback, milliseconds) => { state.waits.push(milliseconds); Promise.resolve().then(callback); return 0; };
+global.fetch = async function (url, options) {
+  state.fetches.push({ url: String(url) });
+  if (String(url).indexOf('/api/set_identity_hint?') === 0) {
+    return { ok: true, status: 200, text: async () => 'identity_hint=openpgp:0168ff20eb09c3ea6193bd3c92a73aa7d20a0954\n' };
+  }
+  if (String(url).indexOf('/api/get_profile?') === 0) {
+    return { ok: false, status: 404, text: async () => '' };
+  }
+  if (String(url) === '/api/prepare_identity') {
+    return { ok: false, status: 400, text: async () => JSON.stringify({ status: 'error', error: 'This key is retired. Use another approved key or ask an operator to approve a replacement.' }) };
+  }
+  throw new Error('Unexpected fetch: ' + url);
+};
+
+vm.runInThisContext(source);
+state.domContentLoaded();
+
+Promise.resolve(state.generateClickHandler()).then(() => {
+  process.stdout.write(JSON.stringify({
+    generatedUsername: state.generatedUsername,
+    generatedKeyDate: state.generatedKeyDate,
+    fetches: state.fetches,
+    localSetCalls: state.localSetCalls,
+    localRemoveCalls: state.localRemoveCalls,
+    publishedFingerprint: state.localStore.forum_pki_published_fingerprint || '',
+    waits: state.waits,
+    publicKeyField: publicKeyField.value,
+    status: statusMessage.textContent,
+    buttonDisabled: generateButton.disabled
+  }));
+}).catch((error) => {
+  process.stderr.write(error.stack || String(error));
+  process.exit(1);
+});
+NODE;
+
+        $result = $this->runScript($script);
+
+        assertSame([], $result['waits']);
+        assertSame(1, count(array_filter($result['fetches'], static fn (array $fetch): bool => $fetch['url'] === '/api/prepare_identity')));
+        assertSame('', $result['publishedFingerprint']);
+        assertSame("Couldn't publish your key.", $result['status']);
     }
 
     public function testAccountSetupPublishesGeneratedKeyOnMembersOnlySites(): void
@@ -1908,6 +2375,7 @@ Object.defineProperty(global, 'navigator', {
     }
   }
 });
+global.setTimeout = (callback) => { Promise.resolve().then(callback); return 0; };
 global.fetch = async function (url, options) {
   const body = options && options.body ? String(options.body) : '';
   state.fetches.push({ url: String(url), method: options && options.method ? options.method : 'GET', body });
@@ -1916,6 +2384,10 @@ global.fetch = async function (url, options) {
   }
   if (String(url) === '/api/link_identity') {
     return { ok: false, status: 500, text: async () => 'error=Unable to inspect OpenPGP public key.\n' };
+  }
+  // A different key replaces the active one, so the session signs out of the old key first.
+  if (String(url) === '/api/clear_identity') {
+    return { ok: true, status: 200, text: async () => 'status=ok\n' };
   }
 
   throw new Error('Unexpected fetch: ' + url);
@@ -1946,9 +2418,10 @@ NODE;
         $result = $this->runScript($script);
 
         assertStringContains('/api/set_identity_hint?', $result['fetches'][0]['url']);
-        assertSame('/api/get_profile?profile_slug=openpgp-bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb', $result['fetches'][1]['url']);
-        assertSame('/api/prepare_identity', $result['fetches'][2]['url']);
-        assertSame('/api/link_identity', $result['fetches'][3]['url']);
+        assertSame('/api/clear_identity', $result['fetches'][1]['url']);
+        assertSame('/api/get_profile?profile_slug=openpgp-bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb', $result['fetches'][2]['url']);
+        assertSame('/api/prepare_identity', $result['fetches'][3]['url']);
+        assertSame('/api/link_identity', $result['fetches'][4]['url']);
         assertSame('old-user', $result['localStore']['forum_pki_username']);
         assertSame("-----BEGIN PGP PUBLIC KEY BLOCK-----\nold public\n-----END PGP PUBLIC KEY BLOCK-----\n", $result['localStore']['forum_pki_public_key']);
         assertSame("-----BEGIN PGP PRIVATE KEY BLOCK-----\nold private\n-----END PGP PRIVATE KEY BLOCK-----\n", $result['localStore']['forum_pki_private_key']);
@@ -2175,7 +2648,7 @@ NODE;
         assertSame('0168FF20EB09C3EA6193BD3C92A73AA7D20A0954', $result['publishedFingerprint']);
     }
 
-    public function testReadyIdentityStopsAfterSecondBootstrapSignatureVerificationFailure(): void
+    public function testReadyIdentityStopsAfterRepeatedBootstrapSignatureVerificationFailures(): void
     {
         $script = <<<'NODE'
 const fs = require('fs');
@@ -2218,6 +2691,7 @@ global.document = {
   body: { appendChild(){}, removeChild(){} }
 };
 global.navigator = {};
+global.setTimeout = (callback) => { Promise.resolve().then(callback); return 0; };
 global.fetch = async function(url) {
   if (String(url) === '/api/prepare_identity') {
     state.prepareCalls += 1;
@@ -2252,8 +2726,9 @@ NODE;
 
         $result = $this->runScript($script);
 
-        assertSame(2, $result['prepareCalls']);
-        assertSame(2, $result['createCalls']);
+        // One attempt plus four spaced retries, then the cause is reported.
+        assertSame(5, $result['prepareCalls']);
+        assertSame(5, $result['createCalls']);
         assertSame('', $result['publishedFingerprint']);
         assertSame('Could not prepare your browser identity automatically. Open /account/key/ to finish manually. Diagnostic code: signature_verification_failed.', $result['message']);
         assertSame("Identity bootstrap signature verification failed: signature_verification_failed\nAttempt ID: 0b60dfd0-0161-4d34-9e89-bc4089bb23c4", $result['technicalDetails']);
@@ -3526,6 +4001,7 @@ NODE;
                 'event_date' => '',
                 'event_end_date' => '',
                 'event_time' => '',
+                'event_end_time' => '',
                 'event_location' => '',
                 'event_link' => '',
                 'event_when' => '',
@@ -3560,6 +4036,7 @@ const fields = [
   field('event_date', '2026-11-14'),
   field('event_end_date', '2026-11-15'),
   field('event_time', '19:30'),
+  field('event_end_time', '22:00'),
   field('event_location', 'MIT Media Lab, E14'),
   field('event_link', 'https://example.test/cypher-night'),
   field('event_when', 'Saturday 7:30pm')
@@ -3606,6 +4083,7 @@ NODE;
                 'event_date' => '2026-11-14',
                 'event_end_date' => '2026-11-15',
                 'event_time' => '19:30',
+                'event_end_time' => '22:00',
                 'event_location' => 'MIT Media Lab, E14',
                 'event_link' => 'https://example.test/cypher-night',
                 'event_when' => 'Saturday 7:30pm',

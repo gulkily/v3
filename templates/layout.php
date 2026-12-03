@@ -1,11 +1,66 @@
 <!doctype html>
-<html lang="en" data-default-theme="<?= $e($defaultTheme) ?>" data-auto-light-theme="<?= $e($autoThemes['light']) ?>" data-auto-dark-theme="<?= $e($autoThemes['dark']) ?>"<?php if ($pageTheme !== null): ?> data-page-theme="<?= $e($pageTheme) ?>" data-page-path="<?= $e($pagePath) ?>"<?php endif; ?> data-theme-hint-cookie="<?= $e($themeHintCookieName) ?>" data-approved-members-only="<?= $approvedMembersOnlyEnabled ? '1' : '0' ?>" data-fast-navigation="<?= ($fastNavigationScriptPath ?? null) !== null ? '1' : '0' ?>" data-nav-cached-copy="<?= ($navCachedCopyScriptPath ?? null) !== null ? '1' : '0' ?>"<?php if (($navSlotCount ?? 0) > 0 && ($navSlotDefaults ?? []) !== []): ?> data-nav-slots="<?= $e(implode(' ', $navSlotDefaults)) ?>"<?php endif; ?><?php if ($usageReportsEnabled ?? false): ?><?php if (($usagePageKind ?? null) !== null): ?> data-usage-page="<?= $e($usagePageKind) ?>"<?php endif; ?> data-usage-words="<?= $e($usagePageWords) ?>"<?php endif; ?>>
+<html lang="en" data-default-theme="<?= $e($defaultTheme) ?>" data-auto-light-theme="<?= $e($autoThemes['light']) ?>" data-auto-dark-theme="<?= $e($autoThemes['dark']) ?>"<?php if ($pageTheme !== null): ?> data-page-theme="<?= $e($pageTheme) ?>" data-page-path="<?= $e($pagePath) ?>"<?php endif; ?> data-theme-hint-cookie="<?= $e($themeHintCookieName) ?>" data-approved-members-only="<?= $approvedMembersOnlyEnabled ? '1' : '0' ?>" data-fast-navigation="<?= ($fastNavigationScriptPath ?? null) !== null ? '1' : '0' ?>" data-nav-cached-copy="<?= ($navCachedCopyEnabled ?? false) ? '1' : '0' ?>"<?php if ($owaInstantLaunchEnabled ?? false): ?> data-owa-instant-launch="1"<?php endif; ?><?php if (($navSlotCount ?? 0) > 0 && ($navSlotDefaults ?? []) !== []): ?> data-nav-slots="<?= $e(implode(' ', $navSlotDefaults)) ?>"<?php endif; ?><?php if ($usageReportsEnabled ?? false): ?><?php if (($usagePageKind ?? null) !== null): ?> data-usage-page="<?= $e($usagePageKind) ?>"<?php endif; ?> data-usage-words="<?= $e($usagePageWords) ?>"<?php endif; ?>>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title><?= $e($title) ?></title>
+<?php if ($owaResumeEnabled ?? false): ?>
+  <script>
+    // Installed app (owa_resume): a fresh launch at / returns to the page left in the last 6 hours.
+    (function () {
+      var key = <?= json_encode($browserRuntime['resumeStorageKey'], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_THROW_ON_ERROR) ?>;
+      var standalone = window.navigator.standalone === true
+        || (typeof window.matchMedia === 'function' && window.matchMedia('(display-mode: standalone)').matches);
+      if (!standalone) return;
+      try {
+        var launch = sessionStorage.getItem(key) === null;
+        sessionStorage.setItem(key, '1');
+        var saved = JSON.parse(localStorage.getItem(key) || 'null');
+        var age = saved ? Date.now() - Number(saved.at) : NaN;
+        if (launch && location.pathname === '/' && location.search === '' && location.hash === ''
+          && saved && typeof saved.address === 'string' && /^\/(?!\/)/.test(saved.address) && saved.address !== '/'
+          && age >= 0 && age < 6 * 3600 * 1000) {
+          sessionStorage.setItem(key + '-scroll', String(Number(saved.y) || 0));
+          location.replace(saved.address);
+          return;
+        }
+        var scroll = sessionStorage.getItem(key + '-scroll');
+        if (scroll !== null) {
+          sessionStorage.removeItem(key + '-scroll');
+          window.addEventListener('load', function () { window.scrollTo(0, Number(scroll) || 0); });
+        }
+      } catch (error) {
+        return;
+      }
+      function remember() {
+        try {
+          localStorage.setItem(key, JSON.stringify({ address: location.pathname + location.search + location.hash, y: Math.round(window.scrollY), at: Date.now() }));
+        } catch (error) {}
+      }
+      window.addEventListener('pagehide', remember);
+      document.addEventListener('visibilitychange', function () {
+        if (document.visibilityState === 'hidden') remember();
+      });
+    })();
+  </script>
+<?php endif; ?>
+<?php if ($owaInstantLaunchEnabled ?? false): ?>
+  <script>
+    // Installed app opens instantly (owa_instant_launch): pages may be kept copies, so in the
+    // installed app they behave as navbar copies (notice instead of reload).
+    (function () {
+      if (window.navigator.standalone === true
+        || (typeof window.matchMedia === 'function' && window.matchMedia('(display-mode: standalone)').matches)) {
+        document.documentElement.setAttribute('data-nav-cached-copy', '1');
+      }
+    })();
+  </script>
+<?php endif; ?>
+  <meta name="apple-mobile-web-app-title" content="<?= $e($appName) ?>">
   <link id="theme-stylesheet" rel="stylesheet" href="<?= $e($initialThemeStylesheetPath) ?>" fetchpriority="high">
   <script>
+    // Scripts run in this browser: UI that only works with them (the pledge form) shows before paint.
+    document.documentElement.setAttribute('data-script', '');
     (function () {
       var allowed = <?= json_encode($explicitThemeNames, JSON_HEX_TAG | JSON_THROW_ON_ERROR) ?>;
       var themeStylesheetPaths = <?= json_encode($themeStylesheetPaths, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR) ?>;
@@ -22,6 +77,11 @@
           && localStorage.getItem('forum_pki_approved_fingerprint') === memberFingerprint) {
           document.documentElement.setAttribute('data-member', 'approved');
         }
+        // A saved key, approved or not (Unread's link).
+        if (/^[a-f0-9]{40}$/.test(memberFingerprint)
+          && localStorage.getItem('forum_pki_public_key') && localStorage.getItem('forum_pki_private_key')) {
+          document.documentElement.setAttribute('data-viewer-key', '');
+        }
       } catch (error) {}
       try {
         // First-visit intro (board.php): hidden before paint for any browser with a
@@ -32,6 +92,25 @@
           document.documentElement.setAttribute('data-visitor', 'known');
         }
       } catch (error) {}
+      try {
+        // Named browser: a saved key with a name other than guest, or a chosen name still pending
+        // (same keys as Account's guest naming). Hides the composer's "Posting as guest" line.
+        var namedFingerprint = (localStorage.getItem('forum_pki_fingerprint') || '').trim().toLowerCase();
+        if (localStorage.getItem('forum_pki_public_key') && localStorage.getItem('forum_pki_private_key')
+          && ((localStorage.getItem('forum_pki_username') || 'guest').trim().toLowerCase() !== 'guest'
+            || localStorage.getItem('forum_pending_profile_name:openpgp:' + namedFingerprint))) {
+          document.documentElement.setAttribute('data-viewer-named', '');
+        }
+      } catch (error) {}
+<?php if ($navigationSlot === 'app' && ($deployPromptScriptPath ?? null) !== null): ?>
+      try {
+        // Header Deploy now (deploy_prompt.js): a browser that deployed before and whose
+        // last check found the site behind shows it before paint, without asking again.
+        if (localStorage.getItem('forum_deploy_prompt') === '1' && localStorage.getItem('forum_deploy_prompt_behind')) {
+          document.documentElement.setAttribute('data-deploy-behind', '');
+        }
+      } catch (error) {}
+<?php endif; ?>
       try {
         // Zoom table text size per kind (ZoomTable, table_zoom.js), restored before paint.
         var tableZoomKeys = <?= json_encode(\ForumRewrite\View\ZoomTable::KINDS, JSON_HEX_TAG | JSON_THROW_ON_ERROR) ?>;
@@ -70,8 +149,10 @@
           // Saved while Board and Calendar were fixed: they come first.
           if (navSlotState.v !== 2) navSlots = navSlotDefaults.concat(navSlots);
           var navMember = document.documentElement.getAttribute('data-member') === 'approved';
+          var navKey = document.documentElement.hasAttribute('data-viewer-key');
           navSlots = navSlots.filter(function (section, index, all) {
-            return all.indexOf(section) === index && navSlotSections.indexOf(section) !== -1 && ((section !== 'messages' && section !== 'inbox') || navMember);
+            return all.indexOf(section) === index && navSlotSections.indexOf(section) !== -1
+              && (section === 'messages' ? navMember : section !== 'inbox' || navKey);
           }).slice(0, navSlotCount);
           if (navSlots.length) document.documentElement.setAttribute('data-nav-slots', navSlots.join(' '));
           else document.documentElement.removeAttribute('data-nav-slots');
@@ -114,12 +195,15 @@
 
       try {
         theme = localStorage.getItem(browserRuntime.themeStorageKey);
-        if (theme === null && browserRuntime.namespace === 'zenmemes' && browserRuntime.themeStorageKey !== 'zenmemes-theme') {
+<?php if ($browserRuntime['namespace'] === 'zenmemes'): ?>
+        // ZenMemes' theme key from before namespaced keys.
+        if (theme === null && browserRuntime.themeStorageKey !== 'zenmemes-theme') {
           theme = localStorage.getItem('zenmemes-theme');
           if (theme !== null) {
             localStorage.setItem(browserRuntime.themeStorageKey, theme);
           }
         }
+<?php endif; ?>
       } catch (error) {
       }
 
@@ -254,6 +338,9 @@
   </script>
 <?php if ($appVersionNotificationEnabled): ?>
   <meta name="app-version" content="<?= $e($appVersion) ?>">
+<?php if (($navCachedCopyScriptPath ?? null) !== null): ?>
+  <meta name="page-version" content="<?= $e($pageVersion) ?>">
+<?php endif; ?>
   <meta name="app-version-endpoint" content="<?= $e($versionEndpoint) ?>">
 <?php if ($versionStorageKey !== 'forum_pending_app_version'): ?>
   <meta name="app-version-storage-key" content="<?= $e($versionStorageKey) ?>">
@@ -263,9 +350,12 @@
 <?php if (($touchIconPath ?? null) !== null): ?>
   <link rel="apple-touch-icon" href="<?= $e($touchIconPath) ?>">
 <?php endif; ?>
-<?php if (!$approvedMembersOnlyEnabled): ?>
-  <link rel="manifest" href="/manifest.webmanifest">
-<?php endif; ?>
+<?php /* Private sites too: without it an installed iPhone app covers only the folder it was
+   added from and opens every other link in an in-app browser. It holds no member content. */ ?>
+  <link rel="manifest" href="<?= $e($manifestPath) ?>">
+<?php foreach (($launchImages ?? []) as $launchImage): ?>
+  <link rel="apple-touch-startup-image" media="<?= $e($launchImage['media']) ?>" href="<?= $e($launchImage['href']) ?>">
+<?php endforeach; ?>
   <link rel="alternate" type="text/plain" href="/llms.txt" title="Agent guide">
   <script>
     window.__forumAssetPaths = <?= json_encode($browserRuntimeAssetPaths, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR) ?>;
@@ -293,6 +383,10 @@
 <?php if ($showReadingMargins ?? false): ?>
   <script src="<?= $e($readingMarginsScriptPath) ?>" defer></script>
 <?php endif; ?>
+<?php /* Visit history before open beside, which tells it what each pane load is. */ ?>
+<?php if (($visitHistoryScriptPath ?? null) !== null): ?>
+  <script src="<?= $e($visitHistoryScriptPath) ?>" defer></script>
+<?php endif; ?>
 <?php if ($openBesideEnabled ?? false): ?>
   <link rel="stylesheet" href="<?= $e($openBesideCssPath) ?>">
   <script src="<?= $e($openBesideScriptPath) ?>" defer></script>
@@ -314,6 +408,9 @@
   <script src="<?= $e($inviteNavigationScriptPath) ?>" defer></script>
 <?php if (($inboxUnreadScriptPath ?? null) !== null): ?>
   <script src="<?= $e($inboxUnreadScriptPath) ?>" defer></script>
+<?php endif; ?>
+<?php if ($navigationSlot === 'app' && ($operatorStatusScriptPath ?? null) !== null): ?>
+  <script src="<?= $e($operatorStatusScriptPath) ?>" defer></script>
 <?php endif; ?>
 <?php if ($navigationSlot === 'app' && ($deployPromptScriptPath ?? null) !== null): ?>
   <script src="<?= $e($deployPromptScriptPath) ?>" defer></script>
@@ -343,9 +440,8 @@
 <?php endif; ?>
 <?php /* After the version checker, which reads its __v reload token first. */ ?>
   <script src="<?= $e($urlHintsScriptPath) ?>" defer></script>
-<?php if (!$approvedMembersOnlyEnabled): ?>
+<?php /* Private sites too: notifications and members' offline reading need the worker. */ ?>
   <script src="<?= $e($pwaRegistrationScriptPath) ?>" defer></script>
-<?php endif; ?>
 </head>
 <body data-backup-state="<?= ($textBackupEnabled ?? true) ? '1' : '0' ?><?= ($imageBackupEnabled ?? true) ? '1' : '0' ?>" data-image-content-state="<?= ($imageContentEnabled ?? false) ? '1' : '0' ?>"<?= $publicAuthenticationResume ? ' data-private-site-auth-state data-public-auth-resume="true" data-authenticated-identity-id=""' : '' ?>>
 <?php if ($appVersionNotificationEnabled): ?>

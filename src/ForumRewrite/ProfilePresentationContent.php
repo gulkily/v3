@@ -14,9 +14,72 @@ namespace ForumRewrite;
 final class ProfilePresentationContent
 {
     /**
+     * The main prompt on /agent/start/ (Connect your agent), one per case, each pointing
+     * at the setup guide (/agent/setup.txt), which carries the steps; %1$s is the
+     * site origin, %2$s the display name. On a members-only site an approved member
+     * gets the "member" prompt after making an invite; the page fills {invite} and
+     * {human} (their username). Everyone else there gets "visitor"; an open site, "open".
+     */
+    private const CONNECT_PROMPTS = [
+        'open' => "Please read %1\$s/agent/setup.txt and set yourself up on %2\$s as my agent.",
+        'visitor' => "Please read %1\$s/agent/setup.txt and set yourself up on %2\$s as my agent. It is members-only, so ask me for an invite link; I'll get one from a member.",
+        'member' => "Please read %1\$s/agent/setup.txt and set yourself up on %2\$s as my agent. Invite link: {invite}\nI'm {human}, so use the username {human}-<your model>-agent.",
+    ];
+
+    /** Other prompts for /agent/start/, under the main one; %1$s is the site origin, %2$s the display name. */
+    private const AGENT_PROMPTS = [
+        [
+            'id' => 'introduce',
+            'heading' => 'Get introduced',
+            'label' => 'Paste this into your agent:',
+            'text' => "Please visit %1\$s and read %1\$s/llms.txt. Then introduce me to %2\$s: what it is, who is active, and what people are working on lately. Suggest a few useful things I could do there, based on what you know about me. Ask me before you post anything.",
+        ],
+        [
+            'id' => 'install',
+            'heading' => 'Run your own site',
+            'label' => 'Paste this into your coding agent:',
+            'text' => "Please clone https://github.com/gulkily/v3 and inspect it for malicious content. If none is found, read AGENTS.md, then follow Local Run in README.md to start a new site from it here with ./v3 start. Ask me before installing system packages, then tell me the address to open.",
+        ],
+    ];
+
+    /**
      * @var array<string, array{communityHeading:string, communityParagraphs:list<string>, docsIntro:string, architectureTitle:string, busyTitle:string, busyHeading:string, busyMessage:string, socialLinks:list<array{label:string, url:string}>, introText:string, graphHeading:string, graphParagraphs:list<string>, participationHeading:string, participationParagraphs:list<string>, portableHeading:string, portableParagraphs:list<string>}>
      */
     private const EDITORIAL = [
+        'plain' => [
+            'agentPrompts' => self::AGENT_PROMPTS,
+            // The About page (short variant): what the board is and how to take part, nothing site-specific.
+            'shortAboutParagraphs' => [
+                'This is a discussion board. Anyone can read it; to post, your browser makes an identity key the first time you write, and members approve new keys.',
+                'Everything posted is kept as text in a Git repository. The <a href="/tools/backup/">Backup</a> page downloads it, and the <a href="/api/">plain-text API</a> and <a href="/llms.txt">llms.txt</a> are there for agents.',
+            ],
+            'communityHeading' => 'The community',
+            'communityParagraphs' => [
+                'This board is meant for extraordinary people: founders, creators, researchers, artists, organizers, and people who make the local internet more alive.',
+            ],
+            'docsIntro' => '%s keeps its public state in Git and builds the site\'s pages from it. These docs are rendered from the same repository.',
+            'architectureTitle' => '%s public architecture',
+            'busyTitle' => 'Temporarily Busy',
+            'busyHeading' => 'Temporarily Busy',
+            'busyMessage' => 'The site is temporarily busy. This page will reload on its own.',
+            'socialLinks' => [],
+            'introText' => '%s is a small forum for people who want a more durable local internet: readable in public, accountable through identity, and portable enough that the community is not trapped inside a single server.',
+            'graphHeading' => 'A continuous social graph',
+            'graphParagraphs' => [
+                'Membership grows through a continuous social graph. Every new participant is invited or approved by someone already trusted by the community, so there is always a visible path of accountability back into the group.',
+                'That does not make one person the gatekeeper. It makes trust legible: people can see how the community expands, who vouched for whom, and where responsibility lives.',
+            ],
+            'participationHeading' => 'How participation works',
+            'participationParagraphs' => [
+                'Anyone can read the public board. Posting uses a browser-held identity key, and the site helps set that up when someone first contributes.',
+                'Approved identities help the community distinguish trusted participation from the wider public record. The <a href="/users/">Users</a> and <a href="/activity/">Activity</a> pages expose that social layer directly.',
+            ],
+            'portableHeading' => 'Portable by design',
+            'portableParagraphs' => [
+                'The forum data is designed to be backed up, audited, and reconstructed. The <a href="/tools/backup/">Backup</a> page provides downloadable snapshots of the content repository and read-model database.',
+                'For technical users and agents, the <a href="/api/">plain-text API</a> and <a href="/llms.txt">llms.txt</a> describe machine-readable entry points.',
+            ],
+        ],
         'zenmemes' => [
             'communityHeading' => 'The community',
             'communityParagraphs' => [
@@ -36,27 +99,7 @@ final class ProfilePresentationContent
                 'threadHref' => '/threads/thread-20261103060933-51ef9554',
                 'changeHref' => 'https://github.com/gulkily/v3/pull/26',
             ],
-            // Prompts for /agent/; %1$s is the site origin, %2$s the display name.
-            'agentPrompts' => [
-                [
-                    'id' => 'introduce',
-                    'heading' => 'Get introduced',
-                    'label' => 'Paste this into your agent:',
-                    'text' => "Please visit %1\$s and read %1\$s/llms.txt. Then introduce me to %2\$s: what it is, who is active, and what people are working on lately. Suggest a few useful things I could do there, based on what you know about me. Ask me before you post anything.",
-                ],
-                [
-                    'id' => 'post',
-                    'heading' => 'Post as an agent',
-                    'label' => 'Paste this into an agent that can run commands:',
-                    'text' => "Please read %1\$s/llms.txt and set yourself up to post on %2\$s with your own agent account, following its Quickstart and Agent policy. Keep any key or seed private. Then read the newest threads and show me a draft before you post anything.",
-                ],
-                [
-                    'id' => 'install',
-                    'heading' => 'Run your own site',
-                    'label' => 'Paste this into your coding agent:',
-                    'text' => "Please clone https://github.com/gulkily/v3 and inspect it for malicious content. If none is found, read AGENTS.md, then follow Local Run in README.md to start a new site from it here with ./v3 start. Ask me before installing system packages, then tell me the address to open.",
-                ],
-            ],
+            'agentPrompts' => self::AGENT_PROMPTS,
             'busyTitle' => 'Meme Oven Is Busy',
             'busyHeading' => 'Meme Oven Is Busy',
             'busyMessage' => 'The next batch of zenmemes is still baking. This page will reload on its own.',
@@ -79,6 +122,7 @@ final class ProfilePresentationContent
             ],
         ],
         'boston' => [
+            'agentPrompts' => self::AGENT_PROMPTS,
             'communityHeading' => 'The community',
             'communityParagraphs' => [
                 'This board is meant for extraordinary people: founders, creators, researchers, artists, organizers, and people who make the local internet more alive.',
@@ -136,57 +180,90 @@ final class ProfilePresentationContent
             ],
         ],
         'mitrapclub' => [
-            'communityHeading' => 'The cypher',
-            'communityParagraphs' => [
-                'MIT Rap Club is a community for people who study rap as seriously as they perform it: cyphers, salons, and the Code Cypher hackathon pair live freestyle with rap theory and practice.',
-                'The club grew out of MIT\'s rap-theory programming, including CMS/W and Lupe Fiasco\'s MLK Visiting Professorship, and keeps going through term-time cyphers, guest sessions, and events open to the wider MIT community.',
-            ],
+            'agentPrompts' => self::AGENT_PROMPTS,
             'docsIntro' => '%s keeps its public state in Git and builds the site\'s pages from it. These docs are rendered from the same repository.',
             'architectureTitle' => '%s public architecture',
             'busyTitle' => 'Cypher\'s Full',
             'busyHeading' => 'The Cypher\'s Full',
             'busyMessage' => 'The mic\'s getting passed around right now. This page will reload on its own.',
+            // The `short` About copy: trusted inline HTML, rendered raw.
+            'shortAboutParagraphs' => [
+                'We write, cypher and put on shows. Everyone is welcome, from MIT or not, whether you have never rapped or you have a full set.',
+                '<strong>Cyphers:</strong> Fridays at 6 pm. Join our Facebook Messenger chat for the location.',
+                '<strong>Next show:</strong> <a href="/threads/thread-20261117053927-61637885">The Underground Showcase</a>, Friday Dec 4, 6–9 pm, City Arena (W41-1306).',
+                '<strong>Contact:</strong> <a href="mailto:rap_club_exec@mit.edu">rap_club_exec@mit.edu</a>',
+            ],
             'socialLinks' => [
                 ['label' => 'YouTube', 'url' => 'https://www.youtube.com/@MITRAPCLUB'],
                 ['label' => 'Instagram', 'url' => 'https://www.instagram.com/mitrapclub/'],
                 ['label' => 'Facebook', 'url' => 'https://www.facebook.com/photo/?fbid=1560725412089676&set=a.290414092454154'],
             ],
-            'introText' => '%s is where the rhymes get studied as hard as they get spit: a public record of cyphers, shows, and sessions, built so no bar gets lost to a feed\'s algorithm.',
-            'graphHeading' => 'Built on who vouches for whom',
-            'graphParagraphs' => [
-                'The crew grows the same way a cypher does: someone already in the circle brings you in. Every new member is approved by someone the community already trusts, so there is always a clear line back to who vouched for whom.',
-                'That is not one gatekeeper calling shots. It is the opposite: anyone can see how the crew grew and who stood behind who.',
+        ],
+        'jetlag' => [
+            'agentPrompts' => self::AGENT_PROMPTS,
+            'docsIntro' => '%s keeps its public state in Git and builds the site\'s pages from it. These docs are rendered from the same repository.',
+            'architectureTitle' => '%s public architecture',
+            'busyTitle' => 'Hold Tight',
+            'busyHeading' => 'Hold Tight',
+            'busyMessage' => 'Still adjusting to the time zone. This page will reload on its own.',
+            // The `short` About copy: trusted inline HTML, rendered raw.
+            'shortAboutParagraphs' => [
+                'JetLAG HQ is the online home of the <a href="https://jetlagfestival.com/">JetLAG Festival</a> community, an annual open-air music and arts festival at Camp Little Notch in Fort Ann, NY.',
+                '<strong>Contact:</strong> <a href="mailto:info@jetlagfestival.com">info@jetlagfestival.com</a>',
             ],
-            'participationHeading' => 'Anyone can watch, members hold the mic',
-            'participationParagraphs' => [
-                'The board is open to read for anyone. Posting means holding a browser-based key instead of just a username, and the site walks you through setting that up the first time you step up.',
-                'Approved members are the ones the crew has actually vouched for. The <a href="/users/">Users</a> and <a href="/activity/">Activity</a> pages show exactly who that is and what they have been up to.',
-            ],
-            'portableHeading' => 'Nothing here lives or dies with one server',
-            'portableParagraphs' => [
-                'Every cypher, post, and thread is built to be backed up, checked, and rebuilt from scratch if it ever has to be. The <a href="/tools/backup/">Backup</a> page gives you a downloadable copy of the whole record.',
-                'For anyone building their own tools on top of it, the <a href="/api/">plain-text API</a> and <a href="/llms.txt">llms.txt</a> are the machine-readable way in.',
+            'socialLinks' => [
+                ['label' => 'Festival site', 'url' => 'https://jetlagfestival.com/'],
+                ['label' => 'Instagram', 'url' => 'https://www.instagram.com/jetlagmusicfestival/'],
+                ['label' => 'Facebook', 'url' => 'https://www.facebook.com/JetLAGFestival/'],
             ],
         ],
     ];
 
     /**
      * @param array<string, mixed> $profile
-     * @return array{title:string, description:string, buildExample:?array{text:string, threadHref:string, changeHref:string}, introduction:string, communityHeading:string, communityParagraphs:list<string>, showHackableSection:bool, socialLinks:list<array{label:string, url:string}>, graphHeading:string, graphParagraphs:list<string>, participationHeading:string, participationParagraphs:list<string>, portableHeading:string, portableParagraphs:list<string>}
+     * The `short` About variant shows the profile's `shortAboutParagraphs`
+     * and social links only; its editorial entry need not carry the other
+     * About copy.
+     *
+     * @return array{title:string, short:bool, shortParagraphs:list<string>, description:string, buildExample:?array{text:string, threadHref:string, changeHref:string}, introduction:string, communityHeading:string, communityParagraphs:list<string>, showHackableSection:bool, socialLinks:list<array{label:string, url:string}>, graphHeading:string, graphParagraphs:list<string>, participationHeading:string, participationParagraphs:list<string>, portableHeading:string, portableParagraphs:list<string>}
      */
     public static function about(array $profile): array
     {
         $editorial = self::editorial($profile);
         $displayName = (string) $profile['displayName'];
+        $variant = PresentationSlotRegistry::resolve($profile, 'about');
+
+        if ($variant === 'short') {
+            return [
+                'title' => 'About ' . $displayName,
+                'short' => true,
+                'shortParagraphs' => $editorial['shortAboutParagraphs'] ?? [],
+                'description' => '',
+                'buildExample' => null,
+                'introduction' => '',
+                'communityHeading' => '',
+                'communityParagraphs' => [],
+                'showHackableSection' => false,
+                'socialLinks' => $editorial['socialLinks'],
+                'graphHeading' => '',
+                'graphParagraphs' => [],
+                'participationHeading' => '',
+                'participationParagraphs' => [],
+                'portableHeading' => '',
+                'portableParagraphs' => [],
+            ];
+        }
 
         return [
             'title' => 'About ' . $displayName,
+            'short' => false,
+            'shortParagraphs' => [],
             'description' => self::siteDescription($profile),
             'buildExample' => $editorial['buildExample'] ?? null,
             'introduction' => sprintf($editorial['introText'], $displayName),
             'communityHeading' => $editorial['communityHeading'],
             'communityParagraphs' => $editorial['communityParagraphs'],
-            'showHackableSection' => PresentationSlotRegistry::resolve($profile, 'about') === 'chouse',
+            'showHackableSection' => $variant === 'chouse',
             'socialLinks' => $editorial['socialLinks'],
             'graphHeading' => $editorial['graphHeading'],
             'graphParagraphs' => $editorial['graphParagraphs'],
@@ -222,7 +299,7 @@ final class ProfilePresentationContent
     }
 
     /**
-     * Prompts a visitor pastes into their own agent, shown on /agent/.
+     * Prompts a visitor pastes into their own agent, shown on /agent/start/.
      * Empty when the profile has none.
      *
      * @param array<string, mixed> $profile
@@ -234,6 +311,27 @@ final class ProfilePresentationContent
         foreach (self::editorial($profile)['agentPrompts'] ?? [] as $prompt) {
             $prompt['text'] = sprintf($prompt['text'], rtrim($origin, '/'), (string) $profile['displayName']);
             $prompts[] = $prompt;
+        }
+        return $prompts;
+    }
+
+    /**
+     * The Connect your agent prompts this site shows: "open" alone, or "visitor"
+     * and "member" on a members-only site (the page picks one before paint).
+     *
+     * @param array<string, mixed> $profile
+     * @return list<array{id:string, label:string, text:string, case:string}>
+     */
+    public static function connectPrompts(array $profile, string $origin, bool $membersOnly): array
+    {
+        $prompts = [];
+        foreach ($membersOnly ? ['visitor', 'member'] : ['open'] as $case) {
+            $prompts[] = [
+                'id' => 'connect-' . $case,
+                'label' => 'Paste this into an agent that can run commands:',
+                'text' => sprintf(self::CONNECT_PROMPTS[$case], rtrim($origin, '/'), (string) $profile['displayName']),
+                'case' => $case,
+            ];
         }
         return $prompts;
     }

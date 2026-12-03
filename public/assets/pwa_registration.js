@@ -17,6 +17,18 @@
   function clearRegistrationError() {
     try { window.localStorage.removeItem(diagnosticKey); } catch (ignored) {}
   }
+
+  // Sign-out on a private site (browser_signing.js): the members' offline copies leave this
+  // device with the session. A public site keeps its public copy.
+  window.forumDropPrivateOfflineCopies = function () {
+    if (document.documentElement.getAttribute("data-approved-members-only") !== "1" || !window.caches || !runtime.offlineCachePrefix) {
+      return Promise.resolve([]);
+    }
+    return window.caches.keys().then(function (names) {
+      var owned = names.filter(function (name) { return name.indexOf(runtime.offlineCachePrefix) === 0; });
+      return Promise.all(owned.map(function (name) { return window.caches.delete(name); })).then(function () { return owned; });
+    });
+  };
   if (!navigator.serviceWorker) {
     console.warn("[offline reading] registration unavailable", {
       pageUrl: window.location.href,
@@ -40,8 +52,21 @@
   // Navbar pages from last copy: with the flag off, drop any copies kept while it was on.
   function dropNavCopiesWhenOff() {
     if (document.documentElement.getAttribute("data-nav-cached-copy") !== "0" || !window.caches || !runtime.offlineCachePrefix) return;
+    // Installed app opens instantly keeps its copies in the same cache.
+    if (document.documentElement.getAttribute("data-owa-instant-launch") === "1") return;
     window.caches.delete(runtime.offlineCachePrefix + "nav-copy").catch(function () {});
   }
+
+  // Notification taps: when the worker can't move an open window itself, it asks the page.
+  navigator.serviceWorker.addEventListener("message", function (event) {
+    var data = event.data;
+    if (!data || data.type !== "open-url" || typeof data.url !== "string" || data.url.charAt(0) !== "/" || data.url.charAt(1) === "/") return;
+    var target;
+    try { target = new URL(data.url, window.location.origin); } catch (error) { return; }
+    if (target.origin !== window.location.origin || target.href === window.location.href) return;
+    window.location.assign(target.href);
+  });
+  if (typeof navigator.serviceWorker.startMessages === "function") navigator.serviceWorker.startMessages();
 
   window.addEventListener("load", function () {
     applyNavigationPreload();
@@ -59,6 +84,8 @@
         if (!navigator.onLine) return registration;
         return registration.update().then(function () { return registration; });
       })
+      // A first visit has no active worker until its quick install finishes.
+      .then(function () { return navigator.serviceWorker.ready; })
       .then(function (registration) {
         clearRegistrationError();
         if (navigator.onLine && registration.active && !registration.installing && !registration.waiting) {

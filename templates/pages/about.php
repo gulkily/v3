@@ -1,6 +1,14 @@
 <section class="stack">
   <h1 class="visually-hidden"><?= $e($aboutContent['title']) ?></h1>
   <article class="card about-sections">
+<?php if ($aboutContent['short']): ?>
+<?php // Trusted inline markup from ProfilePresentationContent::EDITORIAL; see the note below. ?>
+    <section class="about-section" data-about-section="intro">
+<?php foreach ($aboutContent['shortParagraphs'] as $paragraph): ?>
+      <p><?= $paragraph ?></p>
+<?php endforeach; ?>
+    </section>
+<?php else: ?>
     <section class="about-section" data-about-section="intro">
 <?php if ($aboutContent['description'] !== ''): ?>
       <p data-site-description><?= $e($aboutContent['description']) ?></p>
@@ -10,7 +18,7 @@
 <?php endif; ?>
       <p><?= $e($aboutContent['introduction']) ?></p>
 <?php if ($agentPageEnabled): ?>
-      <p><a href="/agent/#start">Use with your agent</a></p>
+      <p><a href="/agent/start/">Connect your agent</a></p>
 <?php endif; ?>
 <?php if ($siteGuestbookThreadId !== null): ?>
       <p><a href="/guestbook/">Sign the guestbook</a></p>
@@ -29,6 +37,7 @@
       <p>Bring an idea, make a fork, or add a small feature: the site is a shared foundation, not a finished product.</p>
     </section>
 <?php endif; ?>
+<?php endif; ?>
 <?php if ($aboutContent['socialLinks'] !== []): ?>
     <section class="about-section" data-about-section="social-links">
       <h2>Find us</h2>
@@ -39,6 +48,7 @@
       </ul>
     </section>
 <?php endif; ?>
+<?php if (!$aboutContent['short']): ?>
 <?php
 // graph/participation/portable paragraphs below are rendered without $e()
 // because they carry trusted inline <a> markup (links to /users/,
@@ -65,5 +75,6 @@
       <p><?= $paragraph ?></p>
 <?php endforeach; ?>
     </section>
+<?php endif; ?>
   </article>
 </section>

@@ -1,0 +1,23 @@
+ID: PF-20261130-F07
+Title: Visitor statistics graph is easier to read
+Kind: feature
+Workflow: blocked
+Created: 2026-11-30
+Evidence: deployed
+
+Request:
+Please improve the appearance of this graph (screenshot of Tools → Visitor Statistics).
+
+Sources:
+- https://zenmemes.com/threads/thread-20261130022155-b070898a
+- https://zenmemes.com/posts/reply-20261201004352-de9d8162
+- https://zenmemes.com/posts/reply-20261201012840-37e26c7b
+
+Done when:
+On Tools → Visitor Statistics the users bars and the requests line use their own chart colors (blue and amber, lighter on dark themes) instead of the success green and the focus violet.
+
+Notes:
+Intake: docs/feedback/triage/2026-11-30_proposals.txt (scheduled daily triage, 2026-11-30). Follows PF-20261129-F07 (bars for authenticated users, deployed). Claude's reply (reply-20261130031216-84a824b7): two series share one box on separate scales, so peaks look paired; proposes two stacked strips on one day axis, today's partial bar faded, and short end labels ("Oct 31" / "Nov 30") in templates/pages/visitor_statistics.php. Not decided.
+2026-12-01: attach. The maintainer likes all the suggestions; "my main complaint was about the purple on green", then "please go ahead, pick two good colors and make a PR." Triage: docs/feedback/triage/2026-12-01_proposals.txt.
+2026-12-01: one-shot v3/visitor_chart_colors on fix/visitor_chart_colors (docs/plans/visitor_chart_colors/visitor_chart_colors_one_shot.md): chart tokens --chart-users (#2563eb, dark #60a5fa) and --chart-requests (#d97706, dark #f59e0b) replace --status-ok and --active-line. Checked in Gloss, Gloss Dark, Light, Dark, Console, Word 97, Bubblegum (keeps its own pink bars), Midnight and Arena. Awaiting review and deployment. Left on this item: the stacked strips, faded partial bar and short end labels.
+2026-12-02: deployed. ab5022c (PR #509) is in the live version ac0b76e (https://zenmemes.com/api/version), and the live /assets/visitor_statistics.css carries --chart-users. Remaining: the maintainer's look at the colors; the stacked strips, faded partial bar and short end labels stay open on this item. Triage: docs/feedback/triage/2026-12-02_proposals.txt.

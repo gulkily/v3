@@ -4,6 +4,8 @@ Kind: feature
 Workflow: untriaged
 Created: 2026-11-04
 Evidence: unknown
+Estimate: 0.3
+Impact: 0.15
 
 Request:
 Allow stashing an in-progress message in drafts and writing another. New post should open blank while autosaving the previous draft.
@@ -18,3 +20,4 @@ Notes:
 Separate from PF-20261030-B03: no claim here that a successfully submitted draft remained in the composer.
 Intake: docs/feedback/triage/2026-11-04_proposals.txt (approved by maintainer 2026-11-04). Local snapshot review only; reported runtime/device conditions were not replayed.
 2026-11-14: Triage 2026-11-11 attached 1 source(s): Split repost; no new content.
+Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only; impact awaits the maintainer): effort 0.3, impact 0.15. Drafts.

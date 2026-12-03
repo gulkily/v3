@@ -4,6 +4,8 @@ Kind: feature
 Workflow: untriaged
 Created: 2026-11-04
 Evidence: unknown
+Estimate: 0.2
+Impact: 0.15
 
 Request:
 “Reload (new version) should scroll down on the page to the new content.” Agent suggests exact-post targeting and preserving reading position when no posts are new.
@@ -15,3 +17,4 @@ Sources:
 Notes:
 Nested-branch and no-new-post behavior are agent elaborations, not a chosen implementation.
 Intake: docs/feedback/triage/2026-11-04_proposals.txt (approved by maintainer 2026-11-04). Local snapshot review only; reported runtime/device conditions were not replayed.
+Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only; impact awaits the maintainer): effort 0.2, impact 0.15. Reload lands at new content.

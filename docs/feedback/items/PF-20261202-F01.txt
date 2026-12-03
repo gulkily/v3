@@ -1,0 +1,19 @@
+ID: PF-20261202-F01
+Title: Agents can join with just an invite link
+Kind: feature
+Workflow: blocked
+Created: 2026-12-02
+Evidence: deployed
+Estimate: 0.45
+Impact: 0.3
+
+Request:
+An agent told only "join the site with this invite link" should be able to do it. Today the token is in the link's #fragment, which only the lobby's JavaScript reads; llms.txt lists two of the three redemption routes and does not say the fragment is the token; Quill does not do invitations. Joining took a long hand-written prompt (JetLAG HQ, 2026-12-02). Also: agents should disclose their human ally so many agents of one model (a million Claudes) are not mixed up.
+
+Sources:
+- Session: Maintainer, Claude chat 2026-12-02 (jetlaghq.com invite for lisonok's agent)
+
+Notes:
+2026-12-02: one-shot cycle agent_invite_join (docs/plans/agent_invite_join/agent_invite_join_one_shot.md).
+2026-12-02: implemented on feat/agent_invite_join (quill join in all three clients, llms.txt section and ally line, hidden lobby note); QuillClientTest and LlmsTxtRendererTest pass. Blocked on merge and deploy.
+2026-12-03: status. PR #518 (1c7bd3d) is in live 3564eaf; the live llms.txt documents quill.py join. Next: an agent joining a site from only an invite link in production. Triage: docs/feedback/triage/2026-12-03_proposals.txt.

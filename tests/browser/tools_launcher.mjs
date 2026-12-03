@@ -19,7 +19,9 @@ const site = process.env.FORUM_SITE_ID || 'zenmemes';
 const php = code => JSON.parse(spawnSync('php', ['-r', `require '${project}/autoload.php'; echo json_encode(${code});`], { encoding: 'utf8' }).stdout);
 const permitted = php(`ForumRewrite\\SiteProfileRegistry::all()['${site}']['permittedThemes']`);
 const themes = !process.argv[3] || process.argv[3] === 'all' ? permitted : process.argv[3].split(',');
-const registry = php('ForumRewrite\\Tools\\ToolsPageSupport::registry()');
+// Agent Prompts is listed only where agent access is on (/agent/ exists there); every profile but QDB has the prompts.
+const hasAgentPage = php(`ForumRewrite\\ProfilePresentationContent::agentPrompts(ForumRewrite\\SiteProfileRegistry::all()['${site}'], '') !== []`);
+const registry = php('ForumRewrite\\Tools\\ToolsPageSupport::registry()').filter(tool => tool.key !== 'agent-prompts' || hasAgentPage);
 const groups = php('ForumRewrite\\Tools\\ToolsPageSupport::groups()');
 const themeKey = php(`ForumRewrite\\BrowserRuntimeProfile::fromProfile(ForumRewrite\\SiteProfileRegistry::all()['${site}'])['themeStorageKey']`);
 const iconThemes = ['word97', 'chicago', 'midnight', 'gloss', 'engagify', 'bubblegum', 'spearmint'];
@@ -31,8 +33,10 @@ runInThisContext(readFileSync(join(project, 'public/assets/openpgp.min.js'), 'ut
 const keys = await globalThis.openpgp.generateKey({ type: 'ecc', curve: 'ed25519', userIDs: [{ name: 'alice' }], format: 'armored' });
 const fingerprint = (await globalThis.openpgp.readKey({ armoredKey: keys.publicKey })).getFingerprint();
 const root = await mkdtemp(join(tmpdir(), 'tools-launcher-'));
-// Usage reports and the Import page on, so every registry tool is listed (they are hidden while their flags are off).
-const env = { ...process.env, FORUM_SECRETS_PATH: join(root, 'unused-secrets.php'), FORUM_USAGE_REPORTS_ENABLED: '1', FORUM_INSTANCE_IMPORT_PAGE_ENABLED: '1' };
+// Usage reports, History, the Import page and the Backlog on, so every registry tool is listed (they are hidden while their flags are off).
+const env = { ...process.env, FORUM_SECRETS_PATH: join(root, 'unused-secrets.php'), FORUM_USAGE_REPORTS_ENABLED: '1', FORUM_INSTANCE_IMPORT_PAGE_ENABLED: '1', FORUM_BACKLOG_ENABLED: '1', FORUM_VISIT_HISTORY_ENABLED: '1',
+  // Permitted themes that sit behind a flag, so the theme matrix can apply them.
+  FORUM_ZALGO_THEME_ENABLED: '1', FORUM_VAPORGEIST_THEME_ENABLED: '1' };
 const seeded = spawnSync('php', [join(project, 'tests/Support/private_message_browser_fixture.php'), root], {
   input: JSON.stringify({ profiles: [{ name: 'alice', fingerprint, publicKey: keys.publicKey }], incoming: 'unused', outgoing: 'unused' }), encoding: 'utf8', env,
 });
@@ -104,6 +108,16 @@ try {
         const icon = await iconOf(page.locator(`.tool-launcher-group-heading[data-shape="${shape}"]`));
         assert.ok(icon.image.includes('data:image/svg+xml') && icon.width > 0, `${label}: ${shape} group heading icon ${JSON.stringify(icon)}`);
       }
+    }
+    // Every tool in view in a 1280x720 window without scrolling. Measured with every flagged tool listed (24), which is
+    // the tallest the launcher gets. These themes are taller than that with all 24 and are left out: Bubblegum, Engagify,
+    // Spearmint, Arena, Zalgo and Underground already were before the Developer group; Word97 and Midnight are by 7 to 10 px since.
+    // Underground Dark shares Underground's layout and ends at 720.4 px. Little room is left with History under Reading:
+    // the default themes end at 712 px and Sticker at 719.
+    // Checked on zenmemes only: chouse's taller header puts its last tool at about 742 px in the default themes, as it did before.
+    if (site === 'zenmemes' && width === 1280 && !['bubblegum', 'engagify', 'spearmint', 'arena', 'zalgo', 'underground', 'undergrounddark', 'word97', 'midnight'].includes(theme)) {
+      const lowest = await page.locator('.tool-launcher-button').evaluateAll(links => Math.max(...links.map(link => link.getBoundingClientRect().bottom)));
+      assert.ok(lowest <= 720, `${label}: the last tool ends at ${Math.round(lowest)} px, below a 720 px window`);
     }
     const listed = await page.locator('.tool-launcher-button').evaluateAll(links => links.map(link => link.getAttribute('href')));
     assert.deepEqual(listed, expected, `${label}: every tool once, in group order`);

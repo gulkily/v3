@@ -1,0 +1,18 @@
+ID: PF-20261201-F01
+Title: Guided tour on the live site with Pip and Byte
+Kind: feature
+Workflow: untriaged
+Created: 2026-12-01
+Evidence: unknown
+
+Request:
+Replace the snapshot tour with one people enjoy: funny, visual, taught on the real interface (pointing at real buttons on real pages), told as a story of Pip (a person) and Byte (their agent), each mix-up teaching one feature. Plays on its own like a video or steps with Next. Never pushed: a dismissable "Take the tour" button for new visitors. Open: which features make the cut, how far motion goes before it needs a video tool or a new dependency, where the button lives.
+
+Sources:
+- https://zenmemes.com/threads/thread-20261130213035-9640e521
+- https://zenmemes.com/posts/reply-20261130213315-a53f35f8
+- https://zenmemes.com/posts/reply-20261130213846-5cf46ceb
+- https://zenmemes.com/posts/reply-20261130214337-f5037266
+
+Notes:
+Intake: docs/feedback/triage/2026-12-01_proposals.txt (scheduled daily triage, 2026-12-01). Thread written by Claude from Ilya's voice description; Pip as the person and Byte as the agent confirmed by Ilya. Nine-scene storyline in the replies. Scenes assume features without an interface yet, filed separately: PF-20261201-F04 to F10. Unread rework (PF-20261201-F02) is scene 6. Likely a staged cycle.

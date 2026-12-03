@@ -12,6 +12,7 @@ final class FeatureFlagRegistry
     public const LIST_THUMBNAILS_ENABLED = 'FORUM_LIST_THUMBNAILS_ENABLED';
     public const IMAGE_GALLERY_ENABLED = 'FORUM_IMAGE_GALLERY_ENABLED';
     public const IMAGE_CONTENT_ENABLED = 'FORUM_IMAGE_CONTENT_ENABLED';
+    public const IMAGE_DIRECT_SERVING_ENABLED = 'FORUM_IMAGE_DIRECT_SERVING_ENABLED';
     public const PRIVATE_MESSAGES_ENABLED = 'FORUM_PRIVATE_MESSAGES_ENABLED';
     public const PRIVATE_MESSAGE_CACHE_ENABLED = 'FORUM_PRIVATE_MESSAGE_CACHE_ENABLED';
     public const UNICODE_AUTHORED_TEXT = 'FORUM_UNICODE_AUTHORED_TEXT';
@@ -26,19 +27,27 @@ final class FeatureFlagRegistry
     public const DRAGGABLE_WINDOWS_ENABLED = 'FORUM_DRAGGABLE_WINDOWS_ENABLED';
     public const OPEN_BESIDE_ENABLED = 'FORUM_OPEN_BESIDE_ENABLED';
     public const GUESTBOOK_ENABLED = 'FORUM_GUESTBOOK_ENABLED';
+    public const BACKLOG_ENABLED = 'FORUM_BACKLOG_ENABLED';
     public const ZEN_STRIP_ENABLED = 'FORUM_ZEN_STRIP_ENABLED';
+    public const AGENT_CHECKIN_ENABLED = 'FORUM_AGENT_CHECKIN_ENABLED';
     public const TITLE_DIRECTIVE_ENABLED = 'FORUM_TITLE_DIRECTIVE_ENABLED';
     public const TITLE_DIRECTIVE_APPROVED_MEMBERS = 'FORUM_TITLE_DIRECTIVE_APPROVED_MEMBERS';
     public const INBOX_ENABLED = 'FORUM_INBOX_ENABLED';
     public const TAG_UNLOCKS_ENABLED = 'FORUM_TAG_UNLOCKS_ENABLED';
     public const QDB_QUEUE_ENABLED = 'FORUM_QDB_QUEUE_ENABLED';
     public const DEPLOY_HEADER_PROMPT_ENABLED = 'FORUM_DEPLOY_HEADER_PROMPT_ENABLED';
+    public const OPERATOR_COCKPIT_ENABLED = 'FORUM_OPERATOR_COCKPIT_ENABLED';
     public const INSTANCE_IMPORT_PAGE_ENABLED = 'FORUM_INSTANCE_IMPORT_PAGE_ENABLED';
     public const AGENT_PROMPT_ENABLED = 'FORUM_AGENT_PROMPT_ENABLED';
     public const ENGAGIFY_PASSWORD_NEWSLETTER = 'FORUM_ENGAGIFY_PASSWORD_NEWSLETTER';
     public const ZALGO_THEME_ENABLED = 'FORUM_ZALGO_THEME_ENABLED';
+    public const VAPORGEIST_THEME_ENABLED = 'FORUM_VAPORGEIST_THEME_ENABLED';
     public const MEDIA_EMBEDS_ENABLED = 'FORUM_MEDIA_EMBEDS_ENABLED';
     public const MEDIA_EMBEDS_INLINE_PLAYER_ENABLED = 'FORUM_MEDIA_EMBEDS_INLINE_PLAYER_ENABLED';
+    public const MEDIA_EMBEDS_FIRST_LINE_TITLES_ENABLED = 'FORUM_MEDIA_EMBEDS_FIRST_LINE_TITLES_ENABLED';
+    public const MEDIA_EMBEDS_POSTERS_ENABLED = 'FORUM_MEDIA_EMBEDS_POSTERS_ENABLED';
+    public const MUSIC_SLIDES_ENABLED = 'FORUM_MUSIC_SLIDES_ENABLED';
+    public const MUSIC_QUEUE_ENABLED = 'FORUM_MUSIC_QUEUE_ENABLED';
     public const TAG_LINKS_ENABLED = 'FORUM_TAG_LINKS_ENABLED';
     public const POST_MARKDOWN_ENABLED = 'FORUM_POST_MARKDOWN_ENABLED';
     public const STATIC_PROFILE_PAGES_ENABLED = 'FORUM_STATIC_PROFILE_PAGES_ENABLED';
@@ -50,6 +59,7 @@ final class FeatureFlagRegistry
     public const LLM_CONVERSATION_UI_ENABLED = 'LLM_CONVERSATION_UI_ENABLED';
     public const APPROVED_MEMBERS_ONLY = 'FORUM_APPROVED_MEMBERS_ONLY';
     public const ALLOW_NON_OPERATOR_CROSS_ACCOUNT_APPROVAL = 'FORUM_ALLOW_NON_OPERATOR_CROSS_ACCOUNT_APPROVAL';
+    public const PRIVATE_KEY_ACCESS_ENFORCED = 'FORUM_PRIVATE_KEY_ACCESS_ENFORCED';
     public const AUTOMATIC_GUEST_KEYPAIR_ENABLED = 'FORUM_AUTOMATIC_GUEST_KEYPAIR_ENABLED';
     public const USERNAME_CHANGES_ENABLED = 'FORUM_USERNAME_CHANGES_ENABLED';
     public const VERIFIED_ATTRIBUTION = 'FORUM_VERIFIED_ATTRIBUTION';
@@ -59,33 +69,39 @@ final class FeatureFlagRegistry
     public const POST_RECORDS_ENABLED = 'FORUM_POST_RECORDS_ENABLED';
     public const PENDING_CHIP_APPROVAL_ENABLED = 'FORUM_PENDING_CHIP_APPROVAL_ENABLED';
     public const USAGE_REPORTS_ENABLED = 'FORUM_USAGE_REPORTS_ENABLED';
+    public const VISIT_HISTORY_ENABLED = 'FORUM_VISIT_HISTORY_ENABLED';
+    public const PUSH_ENABLED = 'FORUM_PUSH_ENABLED';
+    public const OWA_RESUME_ENABLED = 'FORUM_OWA_RESUME_ENABLED';
     public const THREAD_ACTIVITY_DRAWER_ENABLED = 'FORUM_THREAD_ACTIVITY_DRAWER_ENABLED';
     public const PLEDGES_ENABLED = 'FORUM_PLEDGES_ENABLED';
     public const THREAD_PORT_ENABLED = 'FORUM_THREAD_PORT_ENABLED';
+    public const INSTAGRAM_CLIP_ENABLED = 'FORUM_INSTAGRAM_CLIP_ENABLED';
     public const THREAD_PORT_GUESTS_ENABLED = 'FORUM_THREAD_PORT_GUESTS_ENABLED';
     public const SESSION_KEY_BOOTSTRAP_ENABLED = 'FORUM_SESSION_KEY_BOOTSTRAP_ENABLED';
     public const SESSION_KEY_BOOTSTRAP_HTTP_ENABLED = 'FORUM_SESSION_KEY_BOOTSTRAP_HTTP_ENABLED';
+    public const WWW_REDIRECT_ENABLED = 'FORUM_WWW_REDIRECT_ENABLED';
     public const FAST_NAVIGATION_ENABLED = 'FORUM_FAST_NAVIGATION_ENABLED';
     public const NAV_CACHED_COPY_ENABLED = 'FORUM_NAV_CACHED_COPY_ENABLED';
+    public const OWA_INSTANT_LAUNCH_ENABLED = 'FORUM_OWA_INSTANT_LAUNCH_ENABLED';
 
     /** Stable UI order, independent of definition insertion order. See CONTRIBUTING.md. */
     public const PRESENTATION_ORDER = [
-        'ACCESS' => [self::PRIVATE_MESSAGES_ENABLED, self::ALLOW_NON_OPERATOR_CROSS_ACCOUNT_APPROVAL,
+        'ACCESS' => [self::PRIVATE_MESSAGES_ENABLED, self::PRIVATE_KEY_ACCESS_ENFORCED, self::ALLOW_NON_OPERATOR_CROSS_ACCOUNT_APPROVAL,
             self::APPROVED_MEMBERS_ONLY, self::AUTOMATIC_GUEST_KEYPAIR_ENABLED, self::USERNAME_CHANGES_ENABLED,
-            self::VERIFIED_ATTRIBUTION, self::SESSION_KEY_BOOTSTRAP_ENABLED, self::SESSION_KEY_BOOTSTRAP_HTTP_ENABLED],
-        'AUTHORING' => [self::IMAGE_CONTENT_ENABLED, self::LIST_THUMBNAILS_ENABLED, self::IMAGE_GALLERY_ENABLED, self::UNICODE_AUTHORED_TEXT,
+            self::VERIFIED_ATTRIBUTION, self::SESSION_KEY_BOOTSTRAP_ENABLED, self::SESSION_KEY_BOOTSTRAP_HTTP_ENABLED, self::WWW_REDIRECT_ENABLED],
+        'AUTHORING' => [self::IMAGE_CONTENT_ENABLED, self::IMAGE_DIRECT_SERVING_ENABLED, self::LIST_THUMBNAILS_ENABLED, self::IMAGE_GALLERY_ENABLED, self::INSTAGRAM_CLIP_ENABLED, self::UNICODE_AUTHORED_TEXT,
             self::EMOJI_AUTHORED_TEXT, self::EVENT_SUPPORT_ENABLED, self::EVENT_WHEN_ENABLED,
             self::CALENDAR_FEED_ENABLED, self::HASHTAG_SELF_TAGS_ENABLED],
         'EXPERIENCE' => [self::APP_VERSION_NOTIFICATION, self::THREAD_DENSITY_TOGGLE_ENABLED,
             self::TITLE_DIRECTIVE_ENABLED, self::TITLE_DIRECTIVE_APPROVED_MEMBERS, self::INBOX_ENABLED,
-            self::DEPLOY_HEADER_PROMPT_ENABLED, self::INSTANCE_IMPORT_PAGE_ENABLED, self::ENGAGIFY_PASSWORD_NEWSLETTER,
-            self::ZALGO_THEME_ENABLED, self::PRIVATE_MESSAGE_CACHE_ENABLED,
-            self::TAG_UNLOCKS_ENABLED, self::AGENT_PROMPT_ENABLED,
+            self::DEPLOY_HEADER_PROMPT_ENABLED, self::OPERATOR_COCKPIT_ENABLED, self::INSTANCE_IMPORT_PAGE_ENABLED, self::ENGAGIFY_PASSWORD_NEWSLETTER,
+            self::ZALGO_THEME_ENABLED, self::VAPORGEIST_THEME_ENABLED, self::PRIVATE_MESSAGE_CACHE_ENABLED,
+            self::TAG_UNLOCKS_ENABLED, self::AGENT_PROMPT_ENABLED, self::AGENT_CHECKIN_ENABLED,
             self::READING_MARGINS_ENABLED, self::DRAGGABLE_WINDOWS_ENABLED, self::OPEN_BESIDE_ENABLED, self::GUESTBOOK_ENABLED, self::ZEN_STRIP_ENABLED, self::POST_RECORDS_ENABLED,
-            self::PENDING_CHIP_APPROVAL_ENABLED, self::USAGE_REPORTS_ENABLED, self::PLEDGES_ENABLED, self::THREAD_PORT_ENABLED, self::THREAD_PORT_GUESTS_ENABLED,
-            self::FAST_NAVIGATION_ENABLED, self::NAV_CACHED_COPY_ENABLED, self::QDB_QUEUE_ENABLED],
+            self::PENDING_CHIP_APPROVAL_ENABLED, self::USAGE_REPORTS_ENABLED, self::VISIT_HISTORY_ENABLED, self::PLEDGES_ENABLED, self::THREAD_PORT_ENABLED, self::THREAD_PORT_GUESTS_ENABLED,
+            self::FAST_NAVIGATION_ENABLED, self::NAV_CACHED_COPY_ENABLED, self::QDB_QUEUE_ENABLED, self::BACKLOG_ENABLED, self::PUSH_ENABLED, self::OWA_RESUME_ENABLED, self::OWA_INSTANT_LAUNCH_ENABLED],
         'RENDERING' => [self::COLLAPSE_SAME_AUTHOR_POSTS_ENABLED, self::STATIC_DETAIL_PAGES_ENABLED, self::STATIC_PROFILE_PAGES_ENABLED,
-            self::MEDIA_EMBEDS_ENABLED, self::MEDIA_EMBEDS_INLINE_PLAYER_ENABLED, self::POST_MARKDOWN_ENABLED, self::TAG_LINKS_ENABLED,
+            self::MEDIA_EMBEDS_ENABLED, self::MEDIA_EMBEDS_FIRST_LINE_TITLES_ENABLED, self::MEDIA_EMBEDS_INLINE_PLAYER_ENABLED, self::MEDIA_EMBEDS_POSTERS_ENABLED, self::MUSIC_SLIDES_ENABLED, self::MUSIC_QUEUE_ENABLED, self::POST_MARKDOWN_ENABLED, self::TAG_LINKS_ENABLED,
             self::THREAD_ACTIVITY_DRAWER_ENABLED],
         'BACKUP' => [self::IMAGE_BACKUP_ENABLED, self::TEXT_BACKUP_ENABLED],
         'FASTMOD' => [self::FAST_SCORING_ENABLED, self::FAST_SCORING_AUTOMATIC_ENQUEUE_ENABLED,
@@ -173,7 +189,7 @@ final class FeatureFlagRegistry
                 self::COLLAPSE_SAME_AUTHOR_POSTS_ENABLED,
                 'Collapse posts from same author',
                 'Group consecutive posts by the same author within 15 minutes in thread views.',
-                true,
+                false,
                 self::COLLAPSE_SAME_AUTHOR_POSTS_ENABLED,
                 siteMutable: true,
                 group: 'RENDERING',
@@ -188,6 +204,17 @@ final class FeatureFlagRegistry
                 siteMutable: true,
                 group: 'AUTHORING',
                 releasedOn: '2026-10-13',
+            ),
+            new FeatureFlagDefinition(
+                self::IMAGE_DIRECT_SERVING_ENABLED,
+                'Direct image serving',
+                'For public boards. The web server answers for images it has served before, without starting the application, so images stay fast when the site is busy. An image address then works for anyone who has it. Nothing is served this way on a members-only board, and turning this off or making the board members-only removes the published copies.',
+                false,
+                self::IMAGE_DIRECT_SERVING_ENABLED,
+                siteMutable: true,
+                requiresEnabledFlag: self::IMAGE_CONTENT_ENABLED,
+                group: 'AUTHORING',
+                releasedOn: '2026-11-22',
             ),
             new FeatureFlagDefinition(
                 self::LIST_THUMBNAILS_ENABLED,
@@ -220,6 +247,17 @@ final class FeatureFlagRegistry
                 siteMutable: true,
                 group: 'ACCESS',
                 releasedOn: '2026-10-13',
+            ),
+            new FeatureFlagDefinition(
+                self::PRIVATE_KEY_ACCESS_ENFORCED,
+                'Private access needs the account\'s own key',
+                'A key reads its account\'s private messages only if it is the account\'s first key, was approved by another of the account\'s keys or by an operator, or was confirmed. Other approved keys still post, but get no messages or message history. Turn off to let every approved key read again; confirmations are kept.',
+                true,
+                self::PRIVATE_KEY_ACCESS_ENFORCED,
+                siteMutable: true,
+                requiresEnabledFlag: self::PRIVATE_MESSAGES_ENABLED,
+                group: 'ACCESS',
+                releasedOn: '2026-11-24',
             ),
             new FeatureFlagDefinition(
                 self::ALLOW_NON_OPERATOR_CROSS_ACCOUNT_APPROVAL,
@@ -293,6 +331,16 @@ final class FeatureFlagRegistry
                 releasedOn: '2026-11-16',
             ),
             new FeatureFlagDefinition(
+                self::WWW_REDIRECT_ENABLED,
+                'Redirect www',
+                'Send pages asked for at www.example.com to example.com, so the board has one address and one sign-in. Check that the address without www opens this site before turning this on.',
+                false,
+                self::WWW_REDIRECT_ENABLED,
+                siteMutable: true,
+                group: 'ACCESS',
+                releasedOn: '2026-12-03',
+            ),
+            new FeatureFlagDefinition(
                 self::UNICODE_AUTHORED_TEXT,
                 'Unicode authored text',
                 'Allow visible UTF-8 prose in human-authored post subject and body fields.',
@@ -316,7 +364,7 @@ final class FeatureFlagRegistry
             new FeatureFlagDefinition(
                 self::EVENT_SUPPORT_ENABLED,
                 'Event support',
-                'Allow threads to include and display optional event date, location, and link details.',
+                'Allow event date, location, and link details on threads and show the calendar.',
                 false,
                 self::EVENT_SUPPORT_ENABLED,
                 siteMutable: true,
@@ -399,7 +447,7 @@ final class FeatureFlagRegistry
             new FeatureFlagDefinition(
                 self::INBOX_ENABLED,
                 'Unread',
-                'Show approved members an Unread page of unread messages, replies to their posts and other new posts, with Caught up marks shared across their devices. Unread appears on the bar just before Messages. Disabling keeps stored marks.',
+                'Show signed-in members an Unread page of replies to their posts and other new posts, plus unread messages for approved members, with Caught up marks shared across their devices. Unread appears on the bar just before Messages. Disabling keeps stored marks.',
                 false,
                 self::INBOX_ENABLED,
                 siteMutable: true,
@@ -419,7 +467,7 @@ final class FeatureFlagRegistry
             new FeatureFlagDefinition(
                 self::AGENT_PROMPT_ENABLED,
                 'Agent prompt',
-                'Offer /agent/ (Prompts in the main nav): the library of prompts members share as #prompt threads, with copy, search and categories, plus the site\'s own prompts for being introduced, posting as an agent, or running a copy. About, the first-visit intro and Tools link to it. Only sites whose profile has prompts show it.',
+                'Agent access: the community prompt library at /agent/, Connect your agent at /agent/start/ and the setup guide at /agent/setup.txt. Off turns off all three. The QDB profile has none of these for now.',
                 true,
                 self::AGENT_PROMPT_ENABLED,
                 siteMutable: true,
@@ -445,6 +493,16 @@ final class FeatureFlagRegistry
                 siteMutable: true,
                 group: 'EXPERIENCE',
                 releasedOn: '2026-11-10',
+            ),
+            new FeatureFlagDefinition(
+                self::OPERATOR_COCKPIT_ENABLED,
+                'Operator cockpit',
+                'Show a status annunciator above the Tools launcher: ten modules that light up as warning, caution or to do, each with the command behind its value. The same status is at /tools/status.txt.',
+                false,
+                self::OPERATOR_COCKPIT_ENABLED,
+                siteMutable: true,
+                group: 'EXPERIENCE',
+                releasedOn: '2026-12-01',
             ),
             new FeatureFlagDefinition(
                 self::INSTANCE_IMPORT_PAGE_ENABLED,
@@ -509,9 +567,19 @@ final class FeatureFlagRegistry
             new FeatureFlagDefinition(
                 self::ZEN_STRIP_ENABLED,
                 'Zen strip',
-                "Open the board's first page with a row of Zen memes: threads an approved member tagged with every tag the site profile names (on zenmemes.com, #zen and #meme), newest first, with an All link to their tag page. Sites whose profile names no tags show no strip.",
+                "Open the home page with Zen memes: threads an approved member tagged with every tag the site profile names (for example #zen and #meme). The top-liked one shows large, and a row of tiny thumbnails under it opens the Zen meme gallery (their tag page if Gallery is off). Sites whose profile names no tags show none.",
                 true,
                 self::ZEN_STRIP_ENABLED,
+                siteMutable: true,
+                group: 'EXPERIENCE',
+                releasedOn: '2026-11-20',
+            ),
+            new FeatureFlagDefinition(
+                self::AGENT_CHECKIN_ENABLED,
+                'Agent check-in',
+                'Offer GET /api/checkin: one plain-text request that shows an agent the newest threads and open #issue items, plus unread replies for a signed-in key and unread conversations for an approved one, each with the exact next request.',
+                true,
+                self::AGENT_CHECKIN_ENABLED,
                 siteMutable: true,
                 group: 'EXPERIENCE',
                 releasedOn: '2026-11-20',
@@ -537,6 +605,16 @@ final class FeatureFlagRegistry
                 releasedOn: '2026-11-16',
             ),
             new FeatureFlagDefinition(
+                self::VAPORGEIST_THEME_ENABLED,
+                'Vaporgeist theme',
+                'Offer the Vaporgeist theme: Vapor\'s pink, cyan and purple with a sinking sun and grid, corrupted as heavily as Zalgo. Off by default; while it is off, anyone who chose Vaporgeist sees the site default.',
+                false,
+                self::VAPORGEIST_THEME_ENABLED,
+                siteMutable: true,
+                group: 'EXPERIENCE',
+                releasedOn: '2026-11-19',
+            ),
+            new FeatureFlagDefinition(
                 self::MEDIA_EMBEDS_ENABLED,
                 'Media embed cards',
                 'Render a small local card for a recognized YouTube/Instagram URL in a post body, instead of a bare link. Off by default; enable per site once ready.',
@@ -556,6 +634,49 @@ final class FeatureFlagRegistry
                 requiresEnabledFlag: self::MEDIA_EMBEDS_ENABLED,
                 group: 'RENDERING',
                 releasedOn: '2026-10-09',
+            ),
+            new FeatureFlagDefinition(
+                self::MEDIA_EMBEDS_FIRST_LINE_TITLES_ENABLED,
+                'Media embed first-line titles',
+                'Fetch the title for an untitled post whose first line is one music or video link, even with text after it. Off: only a post that is just the link gets a fetched title. Turning it on retitles existing untitled posts of that shape as they are viewed. Requires Media embed cards.',
+                false,
+                self::MEDIA_EMBEDS_FIRST_LINE_TITLES_ENABLED,
+                siteMutable: true,
+                requiresEnabledFlag: self::MEDIA_EMBEDS_ENABLED,
+                group: 'RENDERING',
+                releasedOn: '2026-11-25',
+            ),
+            new FeatureFlagDefinition(
+                self::MEDIA_EMBEDS_POSTERS_ENABLED,
+                'Media embed posters',
+                'Show a YouTube link\'s poster image with a play button instead of the plain play bar. Each poster is copied from YouTube once and served from this site, so page views never contact YouTube. Off by default; requires Media embed inline player.',
+                false,
+                self::MEDIA_EMBEDS_POSTERS_ENABLED,
+                siteMutable: true,
+                requiresEnabledFlag: self::MEDIA_EMBEDS_INLINE_PLAYER_ENABLED,
+                group: 'RENDERING',
+                releasedOn: '2026-11-27',
+            ),
+            new FeatureFlagDefinition(
+                self::MUSIC_SLIDES_ENABLED,
+                'Music slides',
+                'Show the tracks shared on the Music page since a date as slides, oldest first, one big track at a time, for playing them in order at a meeting (/music/slides/). Next starts the next track where the browser allows. Only on sites with a Music page.',
+                true,
+                self::MUSIC_SLIDES_ENABLED,
+                siteMutable: true,
+                group: 'RENDERING',
+                releasedOn: '2026-11-29',
+            ),
+            new FeatureFlagDefinition(
+                self::MUSIC_QUEUE_ENABLED,
+                'Music queue',
+                'While the Music slides are open, tracks shared on the Music page, and tracks someone taps Play next on, go next on the screen. Adds the Play next button to Music rows. Requires Music slides.',
+                true,
+                self::MUSIC_QUEUE_ENABLED,
+                siteMutable: true,
+                requiresEnabledFlag: self::MUSIC_SLIDES_ENABLED,
+                group: 'RENDERING',
+                releasedOn: '2026-11-29',
             ),
             new FeatureFlagDefinition(
                 self::POST_RECORDS_ENABLED,
@@ -588,6 +709,56 @@ final class FeatureFlagRegistry
                 releasedOn: '2026-11-14',
             ),
             new FeatureFlagDefinition(
+                self::VISIT_HISTORY_ENABLED,
+                'Visit history',
+                'Keep a tree of the pages each reader opens, in their own browser only, and list it on Tools → History with a Clear button. A page opened from another becomes its branch, and pages opened beside sit under the page they came from. Nothing is sent to the site.',
+                false,
+                self::VISIT_HISTORY_ENABLED,
+                siteMutable: true,
+                group: 'EXPERIENCE',
+                releasedOn: '2026-11-25',
+            ),
+            new FeatureFlagDefinition(
+                self::BACKLOG_ENABLED,
+                'Backlog',
+                'Offer Tools → Backlog at /backlog: the open feedback items from this site\'s own copy of the code (docs/feedback/items), which anyone can sort and filter, with a Start step that gives a short prompt for an agent. Agents read the same list at /backlog.txt. For sites that develop the software; others leave it off.',
+                false,
+                self::BACKLOG_ENABLED,
+                siteMutable: true,
+                group: 'EXPERIENCE',
+                releasedOn: '2026-11-23',
+            ),
+            new FeatureFlagDefinition(
+                self::PUSH_ENABLED,
+                'Notifications',
+                'Offer Preferences → Notifications, where a signed-in member turns notifications on for one device and sends a test. Subscriptions and the site\'s push key are kept in private files outside exports. On iPhone this works only in the app added to the Home Screen.',
+                false,
+                self::PUSH_ENABLED,
+                siteMutable: true,
+                group: 'EXPERIENCE',
+                releasedOn: '2026-11-24',
+            ),
+            new FeatureFlagDefinition(
+                self::OWA_RESUME_ENABLED,
+                'Reopen where you left off',
+                'In the app added to the home screen, a fresh start returns to the page and scroll position left in the last 6 hours instead of the home page. A notification still opens its own page. Browser tabs are not affected.',
+                true,
+                self::OWA_RESUME_ENABLED,
+                siteMutable: true,
+                group: 'EXPERIENCE',
+                releasedOn: '2026-11-25',
+            ),
+            new FeatureFlagDefinition(
+                self::OWA_INSTANT_LAUNCH_ENABLED,
+                'Installed app opens instantly',
+                'In the app added to the home screen, the board, threads, tags and navbar pages open at once from the copy kept last time while a fresh copy loads in the background; if it changed, the new-version notice offers Reload. A page with no kept copy that the network has not delivered within 3 seconds opens in the offline reader. Browser tabs are not affected.',
+                true,
+                self::OWA_INSTANT_LAUNCH_ENABLED,
+                siteMutable: true,
+                group: 'EXPERIENCE',
+                releasedOn: '2026-11-27',
+            ),
+            new FeatureFlagDefinition(
                 self::PLEDGES_ENABLED,
                 'Pledges',
                 'A thread whose opening post has a line "goal: 1000 coffees" shows a running total, and replies with a line "pledge: 300" from approved members add to it. No money moves through the site. Off leaves the lines as plain text.',
@@ -600,7 +771,7 @@ final class FeatureFlagRegistry
             new FeatureFlagDefinition(
                 self::THREAD_PORT_ENABLED,
                 'Thread port',
-                'A bookmarklet copies a Hacker News thread, nested, into a new #ported thread that agents are invited to join. Approved members port; each comment shows its author on Hacker News. Off hides the bookmarklet and the port pages.',
+                'Bookmarklets copy a Hacker News or Lobsters thread, nested, into a new #ported thread that agents are invited to join. Approved members port; each comment shows its author on the original site. Off hides the bookmarklets and the port pages.',
                 false,
                 self::THREAD_PORT_ENABLED,
                 siteMutable: true,
@@ -616,6 +787,17 @@ final class FeatureFlagRegistry
                 siteMutable: true,
                 group: 'EXPERIENCE',
                 releasedOn: '2026-11-19',
+            ),
+            new FeatureFlagDefinition(
+                self::INSTAGRAM_CLIP_ENABLED,
+                'Instagram clip',
+                'A bookmarklet opens a new post with the Instagram post\'s link and its image attached. The site fetches that image from Instagram for the poster. Off hides the bookmarklet and the image fetch.',
+                false,
+                self::INSTAGRAM_CLIP_ENABLED,
+                siteMutable: true,
+                requiresEnabledFlag: self::IMAGE_CONTENT_ENABLED,
+                group: 'AUTHORING',
+                releasedOn: '2026-11-25',
             ),
             new FeatureFlagDefinition(
                 self::FAST_NAVIGATION_ENABLED,
@@ -691,7 +873,7 @@ final class FeatureFlagRegistry
                 self::DEDALUS_AGENT_REPLIES_ENABLED,
                 'Legacy suggested agent replies',
                 'Allow the legacy post-analysis suggested-response path to generate and publish agent replies when reply gates pass.',
-                true,
+                false,
                 self::DEDALUS_AGENT_REPLIES_ENABLED,
                 'private',
                 releasedOn: '2026-06-27',
@@ -700,7 +882,7 @@ final class FeatureFlagRegistry
                 self::DEDALUS_AGENT_REPLIES_AUTOMATIC_ENABLED,
                 'Legacy automatic agent replies',
                 'Allow eligible post pages and analysis requests to publish legacy suggested agent replies automatically. Does not affect reader-requested response modes.',
-                true,
+                false,
                 self::DEDALUS_AGENT_REPLIES_AUTOMATIC_ENABLED,
                 'private',
                 requiresEnabledFlag: self::DEDALUS_AGENT_REPLIES_ENABLED,
@@ -710,7 +892,7 @@ final class FeatureFlagRegistry
                 self::AGENT_RESPONSE_REQUESTS_ENABLED,
                 'Request agent responses',
                 'Allow approved readers to request a selected agent response for a post.',
-                true,
+                false,
                 self::AGENT_RESPONSE_REQUESTS_ENABLED,
                 'private',
                 group: 'DEDALUS',

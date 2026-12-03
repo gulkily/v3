@@ -4,6 +4,8 @@ Kind: feature
 Workflow: untriaged
 Created: 2026-11-17
 Evidence: unknown
+Estimate: 0.2
+Impact: 0.15
 
 Request:
 it would be amazing if i could have a link to step1 on the website, how can we do this? Plans appear under /docs/plans/ only after they reach main and are deployed; Railspike keeps step docs uncommitted until Step 3 is approved.
@@ -16,3 +18,4 @@ A step doc written for a thread can be opened on the website while the cycle is 
 
 Notes:
 2026-11-17: filed from the import-instance GUI thread at the maintainer's request ("file anything we have not finished or addressed yet"). Options were offered in the thread; no choice recorded yet.
+Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only; impact awaits the maintainer): effort 0.2, impact 0.15. Plan visibility for the maintainer.

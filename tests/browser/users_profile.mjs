@@ -54,9 +54,9 @@ try {
   await page.getByRole('searchbox', { name: 'Search members' }).fill('nobody-by-this-name');
   await page.getByText('No members match.').waitFor();
   await page.getByRole('searchbox', { name: 'Search members' }).fill('');
-  // Sort is the board's "Sort by ▾" menu: Name reloads the page in alphabetical order, Last active by the row dates, Activity restores the directory's own order.
+  // Sort is the board's "Sort by ▾" menu: Last active (the default) orders by the row dates, Name reloads the page in alphabetical order, Activity orders by thread and post counts.
   const sortMenu = page.locator('.users-page .board-toolbar details.board-sort');
-  assert.equal(await sortMenu.locator('summary').textContent(), 'Sort by Activity');
+  assert.equal(await sortMenu.locator('summary').textContent(), 'Sort by Last active');
   await sortMenu.locator('summary').click();
   await sortMenu.getByRole('link', { name: 'Name' }).click();
   await page.waitForURL(/\/users\/\?sort=name$/);
@@ -124,15 +124,21 @@ try {
   await row.waitFor();
   page.on('dialog', dialog => void dialog.accept());
   await row.getByRole('button', { name: 'Approve' }).click();
-  // Approved in place: the row goes, the count follows, and the confirmation shows beside the list.
-  await page.getByText('Approved user browser-member.').waitFor();
-  assert.equal(await row.count(), 0);
-  assert.match(await page.locator('nav.board-filter[aria-label="Users"] a[aria-current="page"]').textContent(), /^Waiting \(\d+\)$/);
-  assert.equal(await page.locator('nav.board-filter[aria-label="Users"] a[aria-current="page"]').textContent(), 'Waiting (' + await page.locator('[data-role="pending-approval-row"]').count() + ')');
+  // Approved in place: the row stays, marked Approved, and the count follows the rows still waiting.
+  await row.locator('.chip--approved', { hasText: 'Approved' }).waitFor();
+  assert.equal(await row.getAttribute('data-approved'), '');
+  assert.equal(await row.getByRole('button', { name: 'Approve' }).count(), 0);
+  assert.equal(await page.locator('nav.board-filter[aria-label="Users"] a[aria-current="page"]').textContent(), 'Waiting (' + await page.locator('[data-role="pending-approval-row"]:not([data-approved])').count() + ')');
   await page.screenshot({ path: '/tmp/users-approved-390.png', fullPage: true });
 
-  // The new member is now in the directory; their page offers Message, which opens the conversation.
+  // The new member is now in the directory near the top: their account bootstrap counts as activity,
+  // so only the approver (whose approval came after it) is ahead of them.
   await page.goto(base + '/users/');
+  const order = await rows.evaluateAll(items => items.map(item => item.dataset.userName));
+  assert.ok(order.indexOf('browser-member') >= 0 && order.indexOf('browser-member') <= 1, 'new member near the top: ' + order.join(', '));
+  assert.ok(order.indexOf('browser-member') < order.indexOf('guest'), 'new member ahead of older activity');
+  await page.screenshot({ path: '/tmp/users-new-member-390.png', fullPage: false });
+  // Their page offers Message, which opens the conversation.
   await page.getByRole('searchbox', { name: 'Search members' }).fill('browser-member');
   await rows.first().getByRole('link', { name: 'browser-member' }).click();
   await page.waitForURL(/\/user\/browser-member/);
@@ -164,6 +170,6 @@ try {
   const plainNames = await plainPage.locator('[data-users-list] > .thread-row').evaluateAll(items => items.map(item => item.dataset.userName));
   assert.deepEqual(plainNames, [...plainNames].sort((a, b) => a.localeCompare(b)));
   await plain.close();
-  console.log('PASS users and profiles: search, sort menu (Name, Last active, Activity), own page, Replies, approve from Waiting, Message opens the conversation, Waiting for approved members only, no JavaScript');
+  console.log('PASS users and profiles: search, sort menu (Last active default, Name, Last active, Activity), own page, Replies, approve from Waiting, Message opens the conversation, Waiting for approved members only, no JavaScript');
 } catch (error) { console.error(logs.slice(-3000)); throw error; }
 finally { await browser.close(); server.kill(); }

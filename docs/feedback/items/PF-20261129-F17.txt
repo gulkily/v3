@@ -1,0 +1,18 @@
+ID: PF-20261129-F17
+Title: Theme switch applies across tabs
+Kind: feature
+Workflow: untriaged
+Created: 2026-11-29
+Evidence: unknown
+Estimate: 0.05
+Impact: 0.05
+
+Request:
+It would be nice if the theme switch took effect across tabs. There's no reason it couldn't.
+
+Sources:
+- https://zenmemes.com/threads/thread-20261125010021-ad9efab3
+
+Notes:
+Intake: docs/feedback/triage/2026-11-29_proposals.txt (scheduled daily triage, 2026-11-29). Posted 2026-11-25, before this run's window, and not filed by an earlier triage. Claude's reply: theme_toggle.js saves to localStorage but has no storage listener; open question whether a page with its own page theme should keep it.
+Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only; impact awaits the maintainer): effort 0.05, impact 0.05. Cross-tab theme.
