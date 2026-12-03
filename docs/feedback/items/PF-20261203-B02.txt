@@ -1,0 +1,18 @@
+ID: PF-20261203-B02
+Title: Failed image post loses the attached image
+Kind: bug
+Workflow: untriaged
+Created: 2026-12-03
+Evidence: unknown
+
+Request:
+After the image post was refused (PF-20261203-B01): "also, my draft was NOT retained, i had to re-attach the image."
+
+Sources:
+- https://zenmemes.com/posts/reply-20261202205710-28059fc5
+
+Done when:
+When posting fails, the composer keeps the text and the attached image, so trying again needs no re-attach.
+
+Notes:
+Intake: docs/feedback/triage/2026-12-03_proposals.txt (scheduled daily triage, 2026-12-03). Split from PF-20261203-B01 as its own outcome; Claude's reply called it a separate bug and offered to take both in one PR (reply-20261202211428-2dbde8db). Related: PF-20261030-B03 (submitted draft stays in composer).

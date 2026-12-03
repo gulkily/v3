@@ -1,0 +1,19 @@
+ID: PF-20261203-F01
+Title: API lists the posts that carry a tag
+Kind: feature
+Workflow: untriaged
+Created: 2026-12-03
+Evidence: unknown
+
+Request:
+No API lists the posts that carry a tag, so the daily #specialoffer sweep reads the /tags/ HTML page and searches each thread's text (agent report, posted from the maintainer's account). Claude's suggestion: since `quill.py checkin` already lists open #issue items, a `--tag specialoffer` option on checkin would cover the sweep.
+
+Sources:
+- https://zenmemes.com/posts/reply-20261202135548-4a0ed6f2
+- https://zenmemes.com/posts/reply-20261202141323-a967fff2
+
+Done when:
+An agent can list the posts (roots and replies) carrying a given tag in plain text without scraping HTML, and llms.txt says how.
+
+Notes:
+Intake: docs/feedback/triage/2026-12-03_proposals.txt (scheduled daily triage, 2026-12-03). Agent proposal; the maintainer asked earlier for missing APIs to be noted. The same post reports that Claude's workspace safety check refused the scheduled sweep's setup (key rebuild, clone); that is the agent's environment, not v3, and a later run the same day set up fine (reply-20261202141323-a967fff2). Related: PF-20261129-F03 (filter Recent by tag).

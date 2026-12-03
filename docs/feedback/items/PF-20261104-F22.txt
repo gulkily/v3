@@ -3,7 +3,7 @@ Title: Optional sign-in debug display
 Kind: feature
 Workflow: blocked
 Created: 2026-11-04
-Evidence: docs/plans/sign_in_readout/sign_in_readout_one_shot.md
+Evidence: locally-verified
 Estimate: 0.1
 Impact: 0.05
 
@@ -20,3 +20,4 @@ Intake: docs/feedback/triage/2026-11-04_proposals.txt (approved by maintainer 20
 2026-11-14: Triage 2026-11-11 attached 1 source(s): Split repost; no new content.
 Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only; impact awaits the maintainer): effort 0.1, impact 0.05. Debug aid.
 2026-12-03: Built as the Sign-in check page (/account/sign-in/), opened on purpose rather than always shown, so nothing is on screen by default. Blocked until the maintainer opens it on his phone in production.
+2026-12-03: Evidence held the record path (docs/plans/sign_in_readout/sign_in_readout_one_shot.md), which ./v3 feedback check rejects; set to locally-verified by the 2026-12-03 triage merge, record path kept here.
