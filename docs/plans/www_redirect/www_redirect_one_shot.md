@@ -10,7 +10,7 @@ Extended estimates: disabled (one approach, no stages)
 
 **Cycle estimate: 0.08 (execution entry; intake missing, see Study history)**
 
-Status: plan written; next permitted action: implement.
+Status: done locally; PR open, awaiting maintainer merge. Not deployed; not tried on DreamHost.
 
 ## Original request
 
@@ -71,19 +71,49 @@ A small pure helper returns the target address or null; `FrontController::handle
 
 Branch `feat/www-redirect` from `origin/main` at `4fb7af04`.
 
-Planning commit: pending.
+Planning commit: `a0867d3`.
 
 ## Dated execution history
 
-- 2026-12-03: record written.
+- 2026-12-03: record written; planning commit `a0867d3`.
+- 2026-12-03: added `WwwRedirect::target()`, the `FORUM_WWW_REDIRECT_ENABLED` definition (Access group, last), the call in `FrontController::handleRequest` after the flags load, `tests/WwwRedirectTest.php`, and the concept entry. `FeatureFlagEvaluatorTest`'s registry list gained the new key.
+- 2026-12-03: decision: hosts without a dot after `www.` (for example `www.localhost`) are left alone, so a local test name cannot be redirected to a bare word.
 
 ## Study history
 
 - Intake: missing. The front controller, `.htaccess` and flag registry were read before any estimate was written; not reconstructed.
 - 2026-12-03 execution entry **0.08**, scope v1, R1, P2. Single exposed Claude rater. Not hours.
+- 2026-12-03 closeout, retrospective scope assessment **0.08**: scope v1 unchanged. Maintainer fit judgment pending.
 
 ## Enhancement requests
 
 None.
+
+## Outcome
+
+Delivered as planned: the flag, the redirect, tests and a concept entry. Nothing is redirected until an operator turns the flag on.
+
+Limits and next actions:
+- Direction was assumed (`www` to bare). If the maintainer wanted bare to `www`, that is a new cycle.
+- Requests Apache answers without PHP are not redirected.
+- Next action: maintainer merges and deploys, checks that `https://jetlaghq.com/` opens the site, turns on Redirect www at Tools → Feature Flags, then opens `https://www.jetlaghq.com/`. If the `www` name has no DNS record or certificate at the host, the browser never reaches v3 and the flag cannot help; that is fixed in the hosting panel.
+
+## Verification
+
+- Passed: `./v3 test --smoke WwwRedirectTest FeatureFlagEvaluatorTest` (502 run, 502 passed).
+- Passed: `./v3 test FeatureFlagEvaluatorTest FeatureFlagsBehaviorTest FeatureFlagChangePageTest WebServerRoutingTest` (36 run, 36 passed).
+- Passed, end to end: `WwwRedirectTest::testTheFlagTurnsTheRedirectOnAndItIsOffByDefault` starts PHP's built-in server and sends a `www.example.com` Host header: 301 with the bare `Location` and `no-cache` when on; 200 and no `Location` when off or on the bare host.
+- Not checked: the new row on the Feature Flags page in a browser. The registry order and completeness tests cover that it is listed once under Access.
+- Not applicable: themes, nav icons, read-model schema, migrations.
+- Unverified: Apache with FastCGI on DreamHost, HTTPS behind the host's TLS, and the real jetlaghq.com names. Production acceptance pending with the maintainer.
+- Full suite not run.
+
+## Final review
+
+Diff holds one new class, one flag definition and its order entry, eight lines in the front controller, one test file, one line in the registry-list test, the concept entry, this record, the index line, the ledger file and the debug log. `git diff --check` clean. `public/.htaccess` and `todo.txt` untouched.
+
+## Commit, merge and publication status
+
+Completion commit: this commit. Pushed as `feat/www-redirect`; PR open. Not merged, not deployed.
 
 *— Claude · 2026-12-03 UTC · Model: claude-fable-5-2*

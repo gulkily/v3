@@ -1,0 +1,5 @@
+Name: www redirect
+Purpose: Give a board one address, so `www.example.com` and `example.com` are not two separate sign-ins.
+Scenario: With `FORUM_WWW_REDIRECT_ENABLED` on (Feature Flags, Access; off by default), a visitor opens `https://www.example.com/threads/?page=2` and is sent with a 301 to `https://example.com/threads/?page=2`. Only GET and HEAD requests that reach PHP are redirected: a POST is answered where it was sent, and files the web server answers itself (plain assets, high-traffic pages, directly served images) are not redirected. The redirect is sent with `Cache-Control: no-cache`, so turning the flag off takes effect at once; `FORUM_WWW_REDIRECT_ENABLED=false` in the environment overrides the site setting. The bare domain must already open the site. The opposite direction (bare domain to `www`) is not offered.
+Sources: src/ForumRewrite/Host/WwwRedirect.php; src/ForumRewrite/Host/FrontController.php; src/ForumRewrite/Support/FeatureFlags/FeatureFlagRegistry.php
+Verification: tests/WwwRedirectTest.php

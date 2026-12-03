@@ -253,6 +253,7 @@ final class FeatureFlagEvaluatorTest
             FeatureFlagRegistry::VERIFIED_ATTRIBUTION,
             FeatureFlagRegistry::SESSION_KEY_BOOTSTRAP_ENABLED,
             FeatureFlagRegistry::SESSION_KEY_BOOTSTRAP_HTTP_ENABLED,
+            FeatureFlagRegistry::WWW_REDIRECT_ENABLED,
             FeatureFlagRegistry::UNICODE_AUTHORED_TEXT,
             FeatureFlagRegistry::EMOJI_AUTHORED_TEXT,
             FeatureFlagRegistry::EVENT_SUPPORT_ENABLED,
