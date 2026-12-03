@@ -5,7 +5,7 @@ Extended estimates: enabled
 
 **Cycle estimate: 0.05**
 
-Status: planned; next permitted action: write the checklist.
+Status: written; next permitted action: maintainer review.
 
 Original request: "if i visit this page through /account/key, its results will probably change, right? please write the epic for this whole thing" (2026-12-03).
 
@@ -25,8 +25,19 @@ Verification plan: links and file scope. Runtime checks are inapplicable.
 
 Starting revision and branch: `origin/main` after PR #537; branch `plans/sign-in-state-epic`.
 
-Planning commit: pending.
+Planning commit: `2e03f66e`.
 
-Study history: 2026-12-03 intake **0.05**, single exposed Claude rater.
+Study history: 2026-12-03 intake **0.05**, single exposed Claude rater. Closeout: retrospective **0.05**.
+
+Dated execution history:
+
+- 2026-12-03: checked that Account signs a stored key in again on load (`data-auth-in-place`, `private_site_auth.js`), which is why item 2 exists.
+- 2026-12-03: wrote [the checklist](../sign_in_state_checklist.md) with seven items.
+
+Outcome: the checklist. It approves nothing.
+
+Verification: links checked by script; `git diff --check` clean; only `docs/plans/` changed. Runtime checks inapplicable.
+
+Commit/merge/publication status: completion commit pending at the time of writing; branch `plans/sign-in-state-epic`; no PR.
 
 *— Claude · 2026-12-03 UTC · Model: claude-fable-5-2*

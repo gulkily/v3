@@ -8,6 +8,7 @@ Extended estimates: enabled
 Status: implemented, PR open; acceptance pending on the maintainer's phone. Next permitted action: review and merge.
 
 Feedback: `PF-20261104-F22` (optional sign-in debug display).
+Epic: [sign-in state checklist](../sign_in_state_checklist.md) (item 1).
 Evidence: [problem definition](./sign_in_state_problem_definition.md).
 
 ## Original request
