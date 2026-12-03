@@ -225,6 +225,30 @@ final class SiteProfileRegistryTest
         }
     }
 
+    public function testBoardSettingsDefaultToTheFullBoardAndAreValidated(): void
+    {
+        putenv('FORUM_SITE_ID=chouse');
+        try {
+            assertSame(['liked', true, true, 'top'], [SiteProfileRegistry::boardDefaultView(), SiteProfileRegistry::boardControls(), SiteProfileRegistry::listingQuery(), SiteProfileRegistry::composerPosition()]);
+            putenv('FORUM_SITE_ID=jetlag');
+            assertSame(['all', false, false, 'bottom'], [SiteProfileRegistry::boardDefaultView(), SiteProfileRegistry::boardControls(), SiteProfileRegistry::listingQuery(), SiteProfileRegistry::composerPosition()]);
+        } finally {
+            putenv('FORUM_SITE_ID');
+        }
+
+        $cases = [
+            ['boardDefaultView', 'top', 'Site profile chouse boardDefaultView must be liked or all.'],
+            ['boardControls', 'no', 'Site profile chouse boardControls must be true or false.'],
+            ['listingQuery', 0, 'Site profile chouse listingQuery must be true or false.'],
+            ['composerPosition', 'end', 'Site profile chouse composerPosition must be top or bottom.'],
+        ];
+        foreach ($cases as [$key, $value, $message]) {
+            $profiles = SiteProfileRegistry::all();
+            $profiles['chouse'][$key] = $value;
+            assertThrowsRuntime(static fn (): mixed => SiteProfileRegistry::validate($profiles), $message);
+        }
+    }
+
     public function testEmptyAppNameIsRejected(): void
     {
         $profiles = SiteProfileRegistry::all();

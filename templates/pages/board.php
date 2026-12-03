@@ -3,7 +3,7 @@
 <?= $indent($partial('partials/zen_strip.php', $zenStrip), 1) ?>
 <?php endif; ?>
 <?= $indent($partial('partials/visitor_intro.php', []), 1) ?>
-<?php if (!$isQdbInstance): ?>
+<?php if (!$isQdbInstance && ($boardControls ?? true)): ?>
   <article class="card">
     <div class="nav board-controls-nav">
       <a class="nav-link" href="/tags/">Tags</a>

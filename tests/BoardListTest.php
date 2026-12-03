@@ -139,6 +139,41 @@ final class BoardListTest
         }
     }
 
+    public function testSmallSiteBoardShowsEveryThreadWithoutControlsOrQueryFooter(): void
+    {
+        [$repositoryRoot, $databasePath] = $this->createTempEnvironment(1);
+        file_put_contents($repositoryRoot . '/records/thread-labels/thread-label-20260601000000-likeroot.txt',
+            "Record-ID: thread-label-20260601000000-likeroot\nCreated-At: 2026-06-01T00:00:00Z\nThread-ID: root-001\nOperation: add\nLabels: like\nAuthor-Identity-ID: openpgp:0168ff20eb09c3ea6193bd3c92a73aa7d20a0954\n\n");
+        $this->runCommand($repositoryRoot, 'git add .');
+        $this->runCommand($repositoryRoot, 'git commit -m "Like a thread"');
+        try {
+            putenv('FORUM_SITE_ID=jetlag');
+            foreach (['/', '/threads/'] as $path) {
+                $board = $this->render(new Application(dirname(__DIR__), $repositoryRoot, $databasePath), $path);
+                assertStringContains('href="/threads/board-list-001"', $board, $path . ': an unliked thread shows; the default is All.');
+                assertStringContains('href="/threads/root-001"', $board);
+                assertTrue(strpos($board, 'href="/threads/board-list-001"') < strpos($board, 'href="/threads/root-001"'), $path . ': newest first.');
+                foreach (['<div class="nav board-controls-nav">', 'data-nav-key="liked"', 'href="/tags/"', '<footer class="listing-query-footer">', 'data-view-query data-query-key'] as $absent) {
+                    assertStringNotContains($absent, $board, $path . ': no ' . $absent . '.');
+                }
+            }
+            $liked = $this->render(new Application(dirname(__DIR__), $repositoryRoot, $databasePath), '/threads/?view=liked');
+            assertStringNotContains('href="/threads/board-list-001"', $liked, 'The Liked URL still works.');
+
+            putenv('FORUM_SITE_ID=chouse');
+            $chouse = $this->render(new Application(dirname(__DIR__), $repositoryRoot, $databasePath), '/threads/');
+            assertStringContains('<div class="nav board-controls-nav">', $chouse, 'Other card boards keep their controls.');
+            assertStringContains('<footer class="listing-query-footer">', $chouse);
+            assertStringNotContains('href="/threads/board-list-001"', $chouse, 'Other sites still default to Liked.');
+            putenv('FORUM_SITE_ID=zenmemes');
+            $zenmemes = $this->render(new Application(dirname(__DIR__), $repositoryRoot, $databasePath), '/threads/');
+            assertStringContains('class="board-toolbar"', $zenmemes, 'The list board keeps its toolbar.');
+            assertStringContains('<footer class="listing-query-footer">', $zenmemes);
+        } finally {
+            putenv('FORUM_SITE_ID');
+        }
+    }
+
     public function testGalleryHomeSiteShowsGalleryAtTheBareHomePage(): void
     {
         [$repositoryRoot, $databasePath] = $this->createTempEnvironment(0);

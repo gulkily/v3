@@ -1,0 +1,32 @@
+> **Feature plan:** [Step 1](./jetlag_board_trim_step1_solution_assessment.md) · [Step 2](./jetlag_board_trim_step2_feature_description.md) · [Step 3](./jetlag_board_trim_step3_development_plan.md) · [Step 4](./jetlag_board_trim_step4_implementation_summary.md)
+
+Debug mode: enabled; [debug log](./jetlag_board_trim_debug_log.md)
+
+Effort study: `railspike-effort` / `v3/jetlag_board_trim`; [host ledger](../effort_ledger/jetlag_board_trim.md). Standing P2 enrollment.
+
+Extended estimates: enabled
+
+**Cycle estimate: 0.35** (Step 4 entry, Step 3 projection reaffirmed)
+
+Planning commits verified on `feat/jetlag-board-trim` (from `origin/main` `c36ca3690`): Step 1 `c3166e161`, Step 2 `6eb84e435`, Step 3 `67831a599`.
+
+Baseline before changes: `./v3 test --smoke BoardListTest SiteProfileRegistryTest` 513 run, 513 passed.
+
+## Stage 1 - Profile settings and the online board
+
+**Original estimate: 0.10**
+**Retrospective: 0.10**
+
+- Changes:
+  - `SiteProfileRegistry`: optional `boardDefaultView`, `boardControls`, `listingQuery`, `composerPosition`, with accessors and validation beside `gettingStarted`; all four set on `jetlag`.
+  - `BoardPageController`: a URL without a view uses the site's default (the Liked → All fallback only applies when the default is Liked); `listWithLocation` and `listState` follow the same default; `listingQuery` is null and `boardControls` false when the profile says so.
+  - `board.php` skips the controls card; `board_list.php` skips the toolbar.
+- Verification:
+  - New `BoardListTest::testSmallSiteBoardShowsEveryThreadWithoutControlsOrQueryFooter` (jetlag `/` and `/threads/`: unliked thread shown, newest first, no controls, Tags link, query footer or dialog button; `?view=liked` still works; chouse and zenmemes unchanged). Fails on the base code, passes now.
+  - New `SiteProfileRegistryTest::testBoardSettingsDefaultToTheFullBoardAndAreValidated`.
+  - `PresentationProfileMatrixTest::testListingQueryRoutesAndCodebaseCoverage` expected the footer on every forum profile; updated to expect none where `listingQuery` is off (intended change).
+  - `./v3 test --smoke BoardListTest SiteProfileRegistryTest PresentationProfileMatrixTest`: 524 run, 524 passed after the matrix update. Full suite not run.
+- Notes: the Getting started link lived in the controls card; jetlag has `gettingStarted` off already, so nothing is lost there.
+- Estimate details: original scope unchanged; no revision.
+
+*— Claude Opus 5.5 · 2026-12-03 UTC*

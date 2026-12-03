@@ -3,6 +3,7 @@
 <?= $indent($partial('partials/zen_strip.php', $zenStrip), 1) ?>
 <?php endif; ?>
 <?= $indent($partial('partials/visitor_intro.php', []), 1) ?>
+<?php if ($boardControls ?? true): ?>
 <?= $indent($partial('partials/board_toolbar.php', [
     'viewOptions' => $viewOptions,
     'sortOptions' => $sortOptions,
@@ -11,6 +12,7 @@
     'tagOptions' => $tagOptions,
     'gettingStarted' => $showGettingStarted ?? false,
 ]), 1) ?>
+<?php endif; ?>
   <article class="card inline-reply-composer compact-thread-compose" data-compose-root data-pending-thread-position="after" data-unicode-authored-text="<?= $unicodeAuthoredTextEnabled ? '1' : '0' ?>" data-emoji-authored-text="<?= $emojiAuthoredTextEnabled ? '1' : '0' ?>">
     <div class="inline-reply-expanded" data-inline-thread-compose data-inline-thread-expanded="0">
         <p class="meta inline-reply-identity-status" data-role="compose-identity-status" hidden></p>

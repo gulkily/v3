@@ -207,7 +207,11 @@ final class PresentationProfileMatrixTest
                     foreach (['all', 'liked'] as $view) {
                         foreach (['newest', 'oldest', 'top'] as $sort) {
                             $html = $this->render($application, $path . '?view=' . $view . '&sort=' . $sort);
-                            if ($contract['experience'] === 'forum') {
+                            if ($contract['experience'] === 'forum' && !\ForumRewrite\SiteProfileRegistry::listingQuery()) {
+                                // A site without the View query footer (JetLAG HQ) ships neither footer nor dialog.
+                                assertStringNotContains('<footer class="listing-query-footer">', $html);
+                                assertStringNotContains('data-query-dialog ', $html);
+                            } elseif ($contract['experience'] === 'forum') {
                                 assertStringContains('data-query-key="board-' . $view . '-' . $sort . '"', $html);
                                 assertSame(1, substr_count($html, 'data-query-dialog '));
                                 assertStringContains('sqlite_dialog.', $html);
