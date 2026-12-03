@@ -74,7 +74,7 @@ Diff: `ToolsPageSupport.php` (one group, two rows, one moved), `theme-nav-icons.
 
 ## Commit/merge/publication status
 
-Planning commit `d0b91c8d`; completion commit pending at the time of writing. Not merged.
+Planning commit `d0b91c8d`; completion commit `4d192869`; PR [#540](https://github.com/gulkily/v3/pull/540) open. Not merged.
 
 ## Study history
 
