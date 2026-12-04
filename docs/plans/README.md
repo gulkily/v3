@@ -861,3 +861,4 @@ and repair its navigation and affected references. See the
 - [Tracks route](tracks_route/tracks_route_one_shot.md) — one-shot: the Music page moves to `/tracks/` (slides at `/tracks/slides/`); every old `/music` address redirects permanently.
 - [MIT Rap Club favicon](mitrapclub_favicon/mitrapclub_favicon_one_shot.md) — one-shot: mitrapclub.com's placeholder "Z" favicon becomes the cypherposium cube from the Underground wordmark, with matching app icons and launch images.
 - [Activity like dates](activity_like_dates/activity_like_dates_one_shot.md) — one-shot: likes and flags in the Activity drawer get a date link to their record, like tagged rows.
+- [`./v3 cron`](cli_cron_command/cli_cron_command_one_shot.md) — one-shot: `./v3 cron` prints the task-queue cron line and points at the high-traffic one; an unknown command that is a subcommand somewhere gets "Did you mean:".
