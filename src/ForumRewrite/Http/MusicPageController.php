@@ -20,7 +20,8 @@ final class MusicPageController
     /** Slides in the tile row around the current one. */
     private const TILE_WINDOW = 9;
 
-    public function __construct(private readonly RouteServices $routeServices) {}
+    /** @param ?\Closure(): int $now the clock, for tests; defaults to time() */
+    public function __construct(private readonly RouteServices $routeServices, private readonly ?\Closure $now = null) {}
 
     public function page(mixed $page = null, mixed $queued = null): string
     {
@@ -95,7 +96,10 @@ final class MusicPageController
         if ($thread !== null) {
             $first = (new MediaEmbedDetector())->detect((string) ($thread['body_preview'] ?? ''))[0] ?? null;
             $slide = [
-                'thread' => $thread + ['music_link' => $first === null ? null : $first['url']],
+                'thread' => $thread + [
+                    'music_link' => $first === null ? null : $first['url'],
+                    'music_audio' => ($upload = $this->audioReferences([$ids[$index]])[$ids[$index]] ?? null) === null ? null : (new \ForumRewrite\View\MediaEmbedRenderer())->renderAudio($upload),
+                ],
                 'position' => $index + 1,
                 'total' => count($ids),
                 'previous_href' => $index > 0 ? self::slidesHref($ids[$index - 1]) : null,
@@ -132,8 +136,10 @@ final class MusicPageController
             // The next check's `after`: never earlier than this one's, and two minutes back from now.
             'Next-After: ' . max($after, gmdate('Y-m-d\TH:i:s\Z', $now - self::ADDED_OVERLAP_SECONDS)),
         ];
-        foreach (TagPage::addedSince($this->routeServices->pdo(), self::TAG, $after) as $item) {
-            if ($detector->detect($item['body_preview']) === []) continue;
+        $items = TagPage::addedSince($this->routeServices->pdo(), self::TAG, $after);
+        $audio = $this->audioReferences(array_values(array_unique(array_map(static fn (array $item): string => (string) $item['root_post_id'], $items))));
+        foreach ($items as $item) {
+            if (!isset($audio[$item['root_post_id']]) && $detector->detect($item['body_preview']) === []) continue;
             if ($item['kind'] === 'playnext' && (!\ForumRewrite\Support\ThreadLabels::isTagOnly((array) $item['post'])
                 || !in_array('playnext', \ForumRewrite\Support\ThreadLabels::fromBody((string) $item['post']['body']), true))) {
                 continue;
@@ -166,13 +172,25 @@ final class MusicPageController
         $rows = TagPage::newestShared($this->routeServices->pdo(), self::TAG);
         $audio = $this->routeServices->featureFlags()->isEnabled(\ForumRewrite\Support\FeatureFlags\FeatureFlagRegistry::AUDIO_CONTENT_ENABLED)
             ? $this->audioReferences(array_column($rows, 'root_post_id')) : [];
-        $ids = [];
+        // Friday's order (Ilya, Dec 4): recordings uploaded in the past 14 days first, so the last
+        // two meetings' new work is heard before older links; then everything else. Both newest first.
+        $since = gmdate('Y-m-d\TH:i:s\Z', ($this->now ?? time(...))() - self::FRESH_UPLOAD_DAYS * 86400);
+        $fresh = [];
+        $rest = [];
         foreach ($rows as $row) {
-            if (isset($audio[$row['root_post_id']]) || $detector->detect($row['body_preview']) !== []) $ids[$row['root_post_id']] = true;
+            $id = $row['root_post_id'];
+            if (isset($audio[$id]) && $row['root_post_created_at'] >= $since) {
+                $fresh[$id] = true;
+            } elseif (isset($audio[$id]) || $detector->detect($row['body_preview']) !== []) {
+                $rest[$id] = true;
+            }
         }
 
-        return $ids;
+        return $fresh + $rest;
     }
+
+    /** How far back an upload counts as fresh and leads the queue. */
+    public const FRESH_UPLOAD_DAYS = 14;
 
     /**
      * Opening posts among $ids that carry an audio attachment, read from the stored post body

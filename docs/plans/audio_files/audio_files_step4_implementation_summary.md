@@ -87,3 +87,17 @@ Storage changes: none.
   - Not run: the full suite.
 
 *— Claude · 2026-12-04 UTC*
+
+## Stage 6 - the Friday queue order
+
+- Changes:
+  - `MusicPageController::playable()`: the queue (slides, Play all count) now plays recordings uploaded in the past 14 days first, then everything else (links and older uploads), both newest shared first, as Ilya set. `FRESH_UPLOAD_DAYS = 14`. The controller takes an optional clock for tests.
+  - A slide for an upload plays its recording on the play bar (`music_slides.php`).
+  - `added.txt`: a new upload reaches an open queue like a new link. `#playnext` is unchanged.
+  - `TagPage::newestShared()` also returns `root_post_created_at`, an existing column. No new storage.
+- Verification:
+  - Passed: new `MusicPageTest::testQueuePlaysThisFortnightsUploadsFirstThenEverythingNewestFirst`. It walks the slides with a 1-day-old link, a 3-day-old upload, a 30-day-old upload, a 60-day-old link and a text post, and expects fresh upload, new link, older upload, old link. It also checks Play all counts 4, the upload row and slide play the recording, `added.txt` carries the new upload, and with audio off the queue goes back to links only, in today's order.
+  - Passed: `MusicPageTest`, `MusicQueueTest`, `MusicSlidesPageTest`, `AudioAttachmentTest`, `LocalAppSmokeTest` (194 tests).
+  - Not run: the full suite and the music browser scripts (no browser-side change).
+
+*— Claude · 2026-12-04 UTC*
