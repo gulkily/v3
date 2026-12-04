@@ -4604,13 +4604,14 @@ PHP;
 
                 assertStringContains('"id": "/offline/?site=' . $runtime['namespace'] . '"', $manifest);
                 assertStringContains('"name": "' . $runtime['manifestName'] . '"', $manifest);
-                // Home-screen icons follow the favicon slot: ZenMemes' and JetLAG's art have their own PNGs;
+                // Home-screen icons follow the favicon slot: ZenMemes', JetLAG's and MIT Rap Club's art have their own PNGs;
                 // slots without art, the plain default included, keep the favicon only.
                 $icons = json_decode($manifest, true, 512, JSON_THROW_ON_ERROR)['icons'];
                 $sizes = array_column($icons, 'sizes');
-                $hasAppIcons = in_array(\ForumRewrite\PresentationSlotRegistry::resolve($contract['profile'], 'favicon'), ['zenmemes', 'jetlag'], true);
+                $hasAppIcons = in_array(\ForumRewrite\PresentationSlotRegistry::resolve($contract['profile'], 'favicon'), ['zenmemes', 'jetlag', 'mitrapclub'], true);
                 assertTrue($profileId !== 'zenmemes' || $hasAppIcons, 'ZenMemes uses the zenmemes favicon slot');
                 assertTrue($profileId !== 'jetlag' || $hasAppIcons, 'JetLAG HQ uses the jetlag favicon slot');
+                assertTrue($profileId !== 'mitrapclub' || $hasAppIcons, 'MIT Rap Club uses the mitrapclub favicon slot');
                 if ($hasAppIcons) {
                     assertTrue($sizes === ['32x32', '192x192', '512x512', '512x512'], $profileId . ' manifest icon sizes: ' . implode(' ', $sizes));
                     assertTrue(($icons[3]['purpose'] ?? '') === 'maskable', 'largest icon also maskable');
@@ -4629,6 +4630,7 @@ PHP;
                         assertTrue($size[0] === (int) $match[1] && $size[1] === (int) $match[2], $launchImage['href'] . ' size');
                     }
                     assertTrue($profileId !== 'jetlag' || str_contains($touch . $launchImages[0]['href'], 'jetlag'), 'JetLAG HQ does not borrow ZenMemes art');
+                    assertTrue($profileId !== 'mitrapclub' || str_contains($touch . $launchImages[0]['href'], 'mitrapclub'), 'MIT Rap Club does not borrow ZenMemes art');
                 } else {
                     assertTrue($sizes === ['32x32'], $profileId . ' manifest keeps the favicon only');
                 }
