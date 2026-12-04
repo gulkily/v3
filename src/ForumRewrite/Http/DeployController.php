@@ -107,7 +107,60 @@ final class DeployController
             $this->routeServices->sendHtml($this->render($result['branch'] === null ? $result['message'] : null, null, $result['branch'] === null ? null : $result), 200, $headers);
             return;
         }
-        $this->respond($wantsJson, 200, ['status' => 'ok', 'action' => $action, 'result' => $result, 'state' => $this->publicState()], $headers);
+        $state = $this->publicState();
+        $payload = ['status' => 'ok', 'action' => $action, 'result' => $result, 'state' => $state];
+        // The Deployed dialog (deploy_celebrate.js) shows what a deploy shipped: from Deploy now's
+        // own reply, or, after a queued deploy, from the status poll that sees it finish.
+        $shipped = match (true) {
+            ($result['outcome'] ?? null) === 'deployed' => $this->shipped((string) ($result['old_commit'] ?? ''), (string) ($result['new_commit'] ?? ''), (string) ($result['message'] ?? '')),
+            $action === 'status' && ($state['latest']['Outcome'] ?? null) === 'deployed'
+                => $this->shipped((string) ($state['latest']['Old-Commit'] ?? ''), (string) ($state['latest']['New-Commit'] ?? ''), (string) ($state['latest']['Message'] ?? '')),
+            default => null,
+        };
+        if ($shipped !== null) {
+            $payload['shipped'] = $shipped;
+        }
+        $this->respond($wantsJson, 200, $payload, $headers);
+    }
+
+    /**
+     * What a deploy from $old to $new shipped, for the Deployed dialog: both commits, the commits
+     * in between (capped, newest first), a link to the change and the server's notes beyond
+     * "Updated to <commit>." (kept local edits, a queued rebuild).
+     *
+     * @return array{old_commit: string, new_commit: string, commits: list<array{commit: string, subject: string, url: ?string}>, more: int, compare_url: ?string, notes: string}|null
+     */
+    private function shipped(string $old, string $new, string $message): ?array
+    {
+        if (preg_match('/^[0-9a-f]{40,64}$/', $old) !== 1 || preg_match('/^[0-9a-f]{40,64}$/', $new) !== 1 || $old === $new) {
+            return null;
+        }
+        [$commits, $more] = $this->update->commitsBetween($old, $new);
+        $base = $this->commitLinkBase();
+
+        return [
+            'old_commit' => $old,
+            'new_commit' => $new,
+            'commits' => array_map(static fn (array $c): array => [
+                'commit' => $c['commit'],
+                'subject' => $c['subject'],
+                'url' => $base === null ? null : $base . '/commit/' . $c['commit'],
+            ], $commits),
+            'more' => $more,
+            'compare_url' => $this->compareUrl($old, $new),
+            'notes' => trim((string) preg_replace('/^Updated to [0-9a-f]+\.\s*/', '', $message)),
+        ];
+    }
+
+    /**
+     * The one place that says where "See what changed" goes. GitHub's compare page for now; an
+     * in-house "what changed" page can take its place here later.
+     */
+    private function compareUrl(string $old, string $new): ?string
+    {
+        $base = $this->commitLinkBase();
+
+        return $base === null ? null : $base . '/compare/' . $old . '...' . $new;
     }
 
     /**

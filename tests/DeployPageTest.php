@@ -246,6 +246,18 @@ if (strpos($page, '<summary>3 earlier</summary>') < strpos($page, 'c4</span>') |
 }
 if (str_contains($page, 'class="deploy-rollback"')) throw new RuntimeException('No confirmation before it is asked for.');
 
+// The status poll after a queued deploy carries what the latest deploy shipped, for the Deployed dialog.
+$_SERVER['HTTP_X_REQUESTED_WITH'] = 'ForumDeploy';
+$status = json_decode($post(['action' => 'status']), true);
+unset($_SERVER['HTTP_X_REQUESTED_WITH']);
+$shipped = $status['shipped'] ?? null;
+if (!is_array($shipped) || $shipped['new_commit'] !== $third || ($shipped['commits'][0]['subject'] ?? null) !== 'Merge pull request #12 from ada/short-name'
+    || count($shipped['commits']) !== 1 || $shipped['more'] !== 0 || $shipped['notes'] !== ''
+    || ($shipped['commits'][0]['url'] ?? null) !== 'https://github.com/example/app/commit/' . $third
+    || $shipped['compare_url'] !== 'https://github.com/example/app/compare/' . $shipped['old_commit'] . '...' . $third) {
+    throw new RuntimeException('Status shipped: ' . json_encode($status));
+}
+
 $confirm = $post(['action' => 'rollback_preview', 'commit' => $second]);
 $need($confirm, ['class="deploy-rollback"', 'Roll back to', 'Undoes 6 commits', 'short-name', 'value="rollback"', 'name="commit" value="' . $second . '"', '>Cancel</a>'], 'Confirmation');
 if ($head() !== $third) throw new RuntimeException('A preview must not move the checkout.');
@@ -464,6 +476,10 @@ if (($queued['result']['outcome'] ?? null) !== 'queued' || ($again['result']['ta
 $now = $send('now');
 if (($now['status'] ?? null) !== 'ok' || ($now['result']['outcome'] ?? null) !== 'deployed' || ($now['state']['commit'] ?? null) !== $argv[5]) {
     throw new RuntimeException('Deploy now did not complete its response: ' . json_encode($now));
+}
+$shipped = $now['shipped'] ?? null;
+if (!is_array($shipped) || $shipped['new_commit'] !== $argv[5] || array_column($shipped['commits'], 'subject') !== ['change the deploy page'] || $shipped['more'] !== 0) {
+    throw new RuntimeException('Deploy now did not say what it shipped: ' . json_encode($now));
 }
 if (!str_contains((string) file_get_contents($argv[4] . '/app/templates/pages/deploy.php'), 'replaced by the deploy under test')) {
     throw new RuntimeException('Deployed template was not written.');

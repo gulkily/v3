@@ -1,0 +1,16 @@
+ID: PF-20261203-F02
+Title: Site is open about what changes happen to it
+Kind: feature
+Workflow: untriaged
+Created: 2026-12-03
+
+Request:
+"add a task for making the site more open about what changes happen to it, taking into account that a lot of changes can happen in a short period of time."
+
+Sources:
+- https://zenmemes.com/threads/thread-20261116073847-438a3167
+
+Notes:
+2026-12-03: filed at the maintainer's request in a Claude chat, while building PF-20261129-F16 (the Deployed dialog, cycle v3/deploy_dialog). Earlier in the deploy_banner thread (reply-20261116073940-fb265528) he asked whether deploys "should be more publicly announced/documented".
+The constraint he named: changes come in bursts (many merged PRs and several deploys in a day), so whatever visitors see has to group or summarize them rather than post one notice per commit or per deploy.
+Starting points already in the code: the deploy history log (state/logs/deploy_history.txt, Tools → Deploy History), the shipped-commits summary the Deployed dialog now gets from DeployController, and the maintainer's wish for an in-house "what changed" page covering at least what GitHub's compare page shows (DeployController::compareUrl() is the one place to swap it in). Questions for Step 1: who the audience is (members, agents, the public), where it shows (a page, a feed, a post on the board, the version link), how bursts are grouped (per day, per deploy, per feature), and whether entries are written by hand, generated from commit subjects, or summarized by the LLM.
