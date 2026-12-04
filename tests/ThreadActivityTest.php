@@ -41,6 +41,12 @@ final class ThreadActivityTest
         assertSame(false, isset($linked[1]['flag'][0]['record_id']));
         assertSame('post-reaction-h', $linked[3]['flag'][0]['record_id']);
         assertSame(false, isset($entries[1]['like'][1]['record_id']));
+        assertSame('', $linked[1]['like'][1]['record_created_at']);
+
+        // reactionRecords() shape: the record's date travels with its ID.
+        $dated = [\ForumRewrite\Canonical\PostRecordList::reactionKey('root', 'like', 'openpgp:b') => ['record_id' => 'thread-label-b', 'created_at' => '2026-11-28T21:39:07Z']];
+        $datedEntries = ThreadActivity::partition($root, $replies, $actors, true, $dated)['entries'];
+        assertSame(['thread-label-b', '2026-11-28T21:39:07Z'], [$datedEntries[1]['like'][1]['record_id'], $datedEntries[1]['like'][1]['record_created_at']]);
 
         assertSame([], ThreadActivity::partition($root, [$post('r1', 'Hi', 1)], ['thread_likes' => [], 'posts' => []], false)['entries']);
     }
