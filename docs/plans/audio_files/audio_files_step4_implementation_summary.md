@@ -101,3 +101,22 @@ Storage changes: none.
   - Not run: the full suite and the music browser scripts (no browser-side change).
 
 *— Claude · 2026-12-04 UTC*
+
+## Stage 7 - end-to-end check and documentation
+
+- Changes:
+  - New `tests/browser/audio_end_to_end.mjs` with `tests/Support/audio_browser_router.php` (reusing the image browser fixture's approved key): at 390×844, the composer's ··· menu offers Attach audio, a voice memo (M4A) shows "0:02 · …", the signed post lands on its thread with the play bar, the served file's hash matches the signed reference, a Safari-style `bytes=0-1` probe gets 206 with the right `Content-Range`, and Download answers as an attachment.
+  - New concept page `docs/concepts/audio_attachment.md`; `media_embed.md` and `music_section.md` note the shared one-at-a-time rule, uploads on `/tracks/` and the queue order.
+- Verification:
+  - Passed: `audio_end_to_end.mjs`, `audio_upload_check.mjs`, `post_audio_player.mjs` in Chromium.
+  - Concept links checked against the tree.
+  - Not run: the full suite, and a real Safari engine (Playwright here has Chromium only).
+- Pending, after deploy (Ilya's iPhone check):
+  1. On mitrapclub, turn on Audio attachments in Tools → Feature Flags (Authored content).
+  2. On the iPhone, open the board or `/tracks/`, tap ··· and Attach audio, and pick a short voice memo. Expect its length and size under the box.
+  3. Post. The thread shows the play bar. Tap play, drag the line, tap Download.
+  4. Try a four-minute recording: expect "Export as MP3 or M4A, three minutes or less." before anything uploads.
+  5. On `/tracks/slides/`, the new upload comes first.
+- Notes: a download is named after the recording's title, or "Audio". The composer doesn't set a title yet, so downloads are named "Audio" for now; using the post's subject would be a small follow-up.
+
+*— Claude · 2026-12-04 UTC*
