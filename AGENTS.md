@@ -68,6 +68,18 @@ Read `PRINCIPLES.md` before weighing options; it wins over common industry defau
 
 Follow `CONTRIBUTING.md`, including its requirements for read-model schema changes.
 
+## Read-model schema changes are loud
+
+Adding, changing or removing a read-model table, column or index is a decision for the maintainer, not an implementation detail. Follow [Read-model schema changes in CONTRIBUTING.md](CONTRIBUTING.md#read-model-schema-changes). In short:
+
+- Use what the read model already holds first. Name the existing fields you checked and why they can't serve. Never add a column for a single attribute or a single tag that tag data can answer.
+- Put a `Storage changes:` line near the top of every Step 1 option, Step 3 plan and one-shot record. Write `none`, or a `⚠ READ-MODEL SCHEMA CHANGE` callout. Repeat it in the message that asks for approval.
+- If implementation needs storage the approved plan didn't name (an extra column or index included), stop and ask before building it.
+- A schema change PR's title starts with `⚠ Schema N:`, and its body and commit message open with the callout.
+- `ReadModelSchemaVersionTest` fails when the schema changes without a version bump and a matching spec entry.
+
+Until Railspike itself carries these checkpoints, this section adds them to every Railspike step in this project.
+
 ## Continuing Railspike effort study
 
 Every future Railspike cycle participates in the same `railspike-effort` study under protocol P2. Follow [standing enrollment and checkpoint collection](docs/plans/effort_estimation_trial.md#continuing-enrollment--2026-10-21-protocol-p2); do not ask to select each cycle again. Keep snapshots in that cycle's artifacts and index them in the cycle's own ledger file, `docs/plans/effort_ledger/<feature_prefix>.md` (see [its README](docs/plans/effort_ledger/README.md)); do not append to `effort_estimation_trial.md`. Preserve R1, stable IDs, score revisions and incomplete outcomes; deduplicate worktree copies. Existing cycles join at their next checkpoint without invented earlier scores. Collection does not approve implementation, bypass normal approvals, require debug mode or authorize uploads.

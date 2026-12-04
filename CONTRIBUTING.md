@@ -182,10 +182,43 @@ from canonical records by `ReadModelBuilder`. A schema change is any change
 to its core tables, columns, indexes, constraints, or a query that depends on
 one of them.
 
+The procedure below is how to make a justified schema change. It is not
+permission to make one.
+
+### Justify new storage
+
+Before adding a column, table or index, check what the read model already holds
+and use it. The plan must name the existing tables and fields checked and say why
+none of them can serve. A column for a single attribute or a single tag is not
+allowed when tag data (`posts.post_tags_json`, `viewer_tags`) can answer the
+question. Read it from there instead, even if the query is a little longer. The
+cost of a column is paid in every rebuild path (`ReadModelBuilder`, the incremental
+updater, scoped updates) and in every future reader of the schema.
+
+### Make it visible
+
+A schema change must never ride inside another approval:
+
+- Plans: every Step 1 option and every Step 3 plan or one-shot record has a
+  `Storage changes:` line near the top. It says `none`, or names each table,
+  column and index added, changed or removed, in a `⚠ READ-MODEL SCHEMA CHANGE`
+  callout. The message asking for approval repeats it.
+- Implementation: a storage change that differs from the approved plan,
+  including an extra column or index, stops dependent work until it is approved
+  again. Recording it in the summary afterward is not enough.
+- Commits and pull requests: the PR title starts with `⚠ Schema N:` (the new
+  version), and the PR body and commit message open with a callout naming the
+  storage change and saying that deployed sites rebuild.
+
+### Required in the same change set
+
 When making a read-model schema change, the same change set must:
 
-1. Increment `ReadModelMetadata::SCHEMA_VERSION`.
-2. Update `docs/specs/read_model_schema_v1.md`.
+1. Increment `ReadModelMetadata::SCHEMA_VERSION`. Always move forward, including
+   when reverting a schema change.
+2. Update `docs/specs/read_model_schema_v1.md` with a `## Version N` section
+   whose `Fingerprint:` line is the new `ReadModelSchema::fingerprint()`.
+   `ReadModelSchemaVersionTest` fails until both exist.
 3. Add or update a regression test that starts with the prior schema version
    and verifies that normal application startup rebuilds the read model before
    the changed query runs.

@@ -9,6 +9,7 @@ PostFormatRecordTest
 
 # Read model rebuild
 ReadModelSchemaTest
+ReadModelSchemaVersionTest
 ReadModelCandidateBuilderTest
 ReadModelBuilderTimingTest
 ReadModelThreadLabelsTest
