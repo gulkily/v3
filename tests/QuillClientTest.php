@@ -3,10 +3,10 @@ require_once __DIR__.'/AgentPostingApiTest.php';
 final class QuillClientTest
 {
     /**
-     * quill.py keeps its keyring at <state-dir>/<64-hex site hash>/keyring. Under a long test root the
-     * gpg-agent socket paths (the longest is S.gpg-agent.browser) pass the ~107-byte Unix socket limit and the agent cannot start unless
-     * /run/user/<uid> exists (it does on desktop Linux, not in containers). With a 64-character site
-     * hash and /keyring, the state dir itself must stay within 13 characters (/tmp/f + 6 hex).
+     * Quill keeps its keyring at <state-dir>/<16-hex site hash>/keyring (the full 64-hex hash for a
+     * folder that already held a key). Under a long test root the gpg-agent socket paths (the longest is
+     * S.gpg-agent.browser) pass the ~107-byte Unix socket limit and the agent cannot start unless
+     * /run/user/<uid> exists (it does on desktop Linux, not in containers), so the test state dir stays short.
      */
     private static function stateDir(string $root, string $name): string
     {

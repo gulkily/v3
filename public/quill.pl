@@ -1,5 +1,5 @@
 #!/usr/bin/env perl
-our $QUILL_VERSION = '2026-12-02.2';
+our $QUILL_VERSION = '2026-12-04.1';
 
 # quill.pl: portable forum client. Core Perl 5.10+, curl and GPG; no CPAN modules.
 # One of three versions (quill.py, quill.php, quill.pl) with the same commands, output,
@@ -1436,7 +1436,14 @@ sub StateDirectory { # $args, $site ; this site's private directory: keys, saved
 	if (!$args->{'state_dir'}) {
 		$args->{'state_dir'} = DefaultStateDir();
 	}
-	return ResolvePath($args->{'state_dir'}) . '/' . sha256_hex(encode('UTF-8', $site));
+	my $base = ResolvePath($args->{'state_dir'});
+	my $digest = sha256_hex(encode('UTF-8', $site));
+	# 16 hex characters keep the keyring's gpg-agent socket under the ~107-byte Unix limit;
+	# a folder from before that, under the full hash, is kept while it holds a key.
+	if (-f "$base/$digest/identity.txt") {
+		return "$base/$digest";
+	}
+	return "$base/" . substr($digest, 0, 16);
 } # StateDirectory()
 
 sub PostTroubleReport { # $site, $threadId, $body, $identityId, $timeout ; unsigned reply, so a broken key or registration can still be reported
