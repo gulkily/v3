@@ -5,7 +5,7 @@ Ilya assigns each item a layer: base (no class, always shown), beginner (shown u
 | # | Where | Item | Layer | Explanation bubble |
 |---|---|---|---|---|
 | 1 | Header | Reload button | advanced | no |
-| 2 | Nav | Board | advanced | |
+| 2 | Nav | Board | base (moved from advanced Dec 4: without it a phone visitor could not reach the composer; [layer_board_base](../layer_board_base/layer_board_base_one_shot.md)) | |
 | 3 | Nav | Recent | advanced | |
 | 4 | Nav | Calendar | base | |
 | 5 | Nav | Gallery (the home page) | base | |

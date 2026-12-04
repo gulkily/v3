@@ -89,7 +89,7 @@ final class LayerSetting
      * layered_interface_base_inventory.md). Sections not listed are base. Per-site
      * assignments may override these later.
      */
-    public const NAV_LAYERS = ['board' => 'advanced', 'recent' => 'advanced', 'about' => 'beginner'];
+    public const NAV_LAYERS = ['recent' => 'advanced', 'about' => 'beginner'];
 
     private static bool $active = false;
 
@@ -118,16 +118,17 @@ final class LayerSetting
     }
 
     /**
-     * The π: a small glyph in the bottom-right corner, easy to miss, with a tap target of at
-     * least 44px. Lit (full opacity, theme link colour) while advanced is on. Styled here so
-     * pages stay the same for every visitor.
+     * The π: a small glyph in the bottom-right corner, quiet but findable on a phone (at 0.25
+     * opacity it vanished into textured themes), with a tap target of at least 44px that clears
+     * the iPhone safe areas. Lit (full opacity, theme link colour) while advanced is on. Styled
+     * here so pages stay the same for every visitor.
      */
     private static function piStyles(bool $advanced): string
     {
-        $css = ".layer-pi { position: fixed; right: 0; bottom: 0; z-index: 50; display: inline-flex;"
+        $css = ".layer-pi { position: fixed; right: env(safe-area-inset-right, 0px); bottom: env(safe-area-inset-bottom, 0px); z-index: 50; display: inline-flex;"
             . " align-items: center; justify-content: center; min-width: 44px; min-height: 44px;"
-            . " color: inherit; opacity: 0.25; font-size: 0.85rem; line-height: 1; text-decoration: none; }\n"
-            . ".layer-pi:hover, .layer-pi:focus-visible { opacity: 0.6; }\n"
+            . " color: var(--link, currentColor); opacity: 0.55; font-size: 1rem; line-height: 1; text-decoration: none; }\n"
+            . ".layer-pi:hover, .layer-pi:focus-visible { opacity: 0.8; }\n"
             . ".layer-pi:focus-visible { outline: 2px solid currentColor; outline-offset: -6px; }\n";
         if ($advanced) {
             $css .= ".layer-pi, .layer-pi:hover, .layer-pi:focus-visible { opacity: 1; color: var(--link, currentColor); font-weight: 700; }\n";
