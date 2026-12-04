@@ -86,6 +86,7 @@ final class RecentPostRepository
     private static function eligible(bool $imagesOnly): string
     {
         return self::ELIGIBLE . \ForumRewrite\Qdb\QdbModeration::current()->listedSqlSuffix('posts')
+            . \ForumRewrite\Support\AgentView::listedSqlSuffix('posts')
             . ($imagesOnly ? " AND instr(posts.body, '" . \ForumRewrite\Images\ImageReference::PREFIX . "') > 0" : '');
     }
 }

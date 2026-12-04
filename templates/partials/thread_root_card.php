@@ -214,6 +214,7 @@ if (!is_array($postAnalysisLabels)) {
     'menuReplyInline' => true,
     'menuFlagApplied' => $viewerHasFlaggedPost,
     'menuCanFlag' => !$isRetracted,
+    'menuCanMarkAgent' => !$isRetracted && (bool) ($agentMarkEnabled ?? false) && (int) ($post['agent_tagged'] ?? 0) !== 1,
 ])]) ?>
 <?php endif; ?>
 <?php if (!$isQdbQuoteRoot): ?>

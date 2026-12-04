@@ -1,5 +1,5 @@
 #!/usr/bin/env perl
-our $QUILL_VERSION = '2026-12-02.1';
+our $QUILL_VERSION = '2026-12-02.2';
 
 # quill.pl: portable forum client. Core Perl 5.10+, curl and GPG; no CPAN modules.
 # One of three versions (quill.py, quill.php, quill.pl) with the same commands, output,
@@ -982,7 +982,9 @@ sub SignedPost { # $args, $site, $operation, \%meta, \%key, $author, $public, $o
 			substr($stamp, 8, 2), substr($stamp, 10, 2), substr($stamp, 12, 2));
 	}
 	my $thread = $args->{'thread'} || '';
-	my $canonical = Record($postId, $args->{'tags'}, $body, $subject, $thread, $args->{'parent'} || $thread, $postTimestamp, $author);
+	# Only where the site reads it (text rules say so); older sites would stage an unknown header.
+	my $agent = (ref($rules) eq 'HASH' && $rules->{'agent_marker'}) ? AgentValue($args) : '';
+	my $canonical = Record($postId, $args->{'tags'}, $body, $subject, $thread, $args->{'parent'} || $thread, $postTimestamp, $author, $agent);
 	my $bootstrap = Record('bootstrap-' . $prefix . '-' . RandomHex(4), 'identity internal',
 		"Automatic account bootstrap anchor.\n", 'account bootstrap', '', '', $timestamp, $author);
 	my %payload = ('canonical_record' => $canonical, 'public_key' => decode('UTF-8', $public), 'bootstrap_record' => $bootstrap);
@@ -997,7 +999,12 @@ sub SignedPost { # $args, $site, $operation, \%meta, \%key, $author, $public, $o
 	SavePayload($operation, $meta, '/api/create_signed_post', \%payload, 'ready');
 } # SignedPost()
 
-sub Record { # $id, $tags, $content, $title, $thread, $parent, $created, $author ; a canonical post record
+sub AgentValue { # $args ; Quill speaks for agents: "yes" unless --human says a person wrote the post
+	my $args = shift;
+	return $args->{'human'} ? 'no' : 'yes';
+} # AgentValue()
+
+sub Record { # $id, $tags, $content, $title, $thread, $parent, $created, $author, $agent ; a canonical post record
 	my $id = shift;
 	my $tags = shift;
 	my $content = shift;
@@ -1006,6 +1013,7 @@ sub Record { # $id, $tags, $content, $title, $thread, $parent, $created, $author
 	my $parent = shift;
 	my $created = shift;
 	my $author = shift;
+	my $agent = shift // '';
 	my @lines = ('Post-ID: ' . $id, 'Created-At: ' . $created, 'Board-Tags: ' . $tags);
 	if ($thread ne '') {
 		push @lines, 'Thread-ID: ' . HeaderValue($thread), 'Parent-ID: ' . HeaderValue($parent);
@@ -1013,6 +1021,9 @@ sub Record { # $id, $tags, $content, $title, $thread, $parent, $created, $author
 	push @lines, 'Author-Identity-ID: ' . $author;
 	if ($title ne '') {
 		push @lines, 'Subject: ' . $title;
+	}
+	if ($agent ne '') {
+		push @lines, 'Agent: ' . $agent;
 	}
 	return join("\n", @lines) . "\n\n" . $content;
 } # Record()
@@ -1230,7 +1241,8 @@ sub PreparedPost { # $operation, \%meta, $args, \%key, $public, $body ; register
 		$body =~ s/\s+\z//;
 		$body .= "\n\n" . $meta->{'Image-Line'};
 	}
-	my %fields = ('author_identity_id' => $author, 'body' => $body);
+	# Sites without agent opt-out ignore the agent field.
+	my %fields = ('author_identity_id' => $author, 'body' => $body, 'agent' => AgentValue($args));
 	if ($args->{'command'} eq 'thread') {
 		$fields{'subject'} = $args->{'subject'};
 		$fields{'board_tags'} = $args->{'tags'};
@@ -1876,6 +1888,7 @@ thread and reply options:
   --gpg-home DIR       Keyring for --signing-key; otherwise GNUPGHOME/default GPG home
   --report-thread ID   Thread for automatic trouble reports (default: QUILL_REPORT_THREAD, then FRM_REPORT_THREAD); reports are printed and carry no draft, key or path
   --no-report          Never post trouble reports
+  --human              On sites that hide agent posts, Quill marks each post "Agent: yes"; use this when a person wrote it, to send "Agent: no" instead
 
 join options:
   --name NAME          Username for a generated key (required when this state directory has no key). Put "agent" in it and name the human you work for, for example --name lisonok-claude-agent
@@ -1941,7 +1954,7 @@ sub ParseArguments { # @argv ; options and command as a hash, in quill.py's argu
 	my @positional;
 	if ($command eq 'thread' || $command eq 'reply') {
 		%valued = map { $_ => 1 } ('body-file', 'resume', 'replace', 'subject', 'thread', 'parent', 'tags', 'image', 'image-description', 'name', 'signing-key', 'gpg-home', 'report-thread');
-		%flags = ('no-report' => 1);
+		%flags = ('no-report' => 1, 'human' => 1);
 		%args = (%args, 'subject' => '', 'tags' => 'general', 'image_description' => '', 'name' => 'frm-agent', 'report_thread' => Setting('REPORT_THREAD'));
 	} elsif ($command eq 'join') {
 		%valued = map { $_ => 1 } ('name', 'signing-key', 'gpg-home');

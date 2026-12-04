@@ -114,6 +114,16 @@ final class ThreadAndPostPageController
         }
         $posts = ($this->fetchThreadPosts)($threadId);
         $posts = array_values(array_filter($posts, static fn (array $row): bool => !self::isScriptureExpansion($row)));
+        $agentHiddenCount = 0;
+        if (\ForumRewrite\Support\AgentView::hiding()) {
+            $marked = \ForumRewrite\Support\AgentMarker::markedIdentityIds($this->routeServices->pdo());
+            foreach ($posts as $row) {
+                if ((string) $row['post_id'] === $threadId && \ForumRewrite\Support\AgentMarker::isMarked($row, $marked)) {
+                    return $this->agentHiddenPage('/threads/' . rawurlencode($threadId), 'This thread was started by an AI agent.');
+                }
+            }
+            [$posts, $agentHiddenCount] = self::withoutAgentReplies($posts, $marked, $threadId);
+        }
         $viewerPostFlags = $viewerProfile !== null
             ? $this->viewerPostTagsForPosts(array_column($posts, 'post_id'), 'flag', (string) $viewerProfile['identity_id'])
             : [];
@@ -165,6 +175,7 @@ final class ThreadAndPostPageController
                 'threadTheme' => \ForumRewrite\View\ThreadTheme::forThread($this->routeServices->pdo(), $this->repositoryRoot, $threadId),
                 'pledgeCampaign' => $pledgeCampaign,
                 'posts' => $posts,
+                'agentHiddenCount' => $agentHiddenCount,
                 'title' => $title,
                 'viewerProfile' => $viewerProfile,
                 'viewerCanRetractOthers' => $viewerProfile !== null
@@ -181,6 +192,7 @@ final class ThreadAndPostPageController
                 'qdbModerationState' => $qdbModerationState,
                 'viewerCanSeePostAnalysis' => $viewerCanSeePostAnalysis,
                 'viewerCanRequestAgentReply' => $viewerCanRequestAgentReply,
+                'agentMarkEnabled' => $viewerProfile !== null && (int) ($viewerProfile['is_approved'] ?? 0) === 1 && $this->routeServices->featureFlags()->isEnabled(\ForumRewrite\Support\FeatureFlags\FeatureFlagRegistry::AGENT_OPT_OUT_ENABLED),
                 'agentResponseModes' => $viewerCanRequestAgentReply ? AgentResponseTask::selectableModes() : [],
                 'postAnalysesByPostId' => $viewerCanSeePostAnalysis ? $postAnalysesForWork : [],
                 'agentRepliesByPostId' => $agentRepliesByPostId,
@@ -314,6 +326,60 @@ final class ThreadAndPostPageController
         );
     }
 
+    /** The page a reader who hides agent posts gets for a marked post or thread, with a way to show it. */
+    private function agentHiddenPage(string $returnPath, string $message): string
+    {
+        return $this->routeServices->renderMessagePage(
+            'Agent post hidden',
+            'Agent post hidden',
+            $message . ' You chose to hide posts marked as agent.',
+            'board',
+            \ForumRewrite\Support\AgentView::switchHref(\ForumRewrite\Support\AgentView::SHOW, $returnPath),
+            'Show agent posts',
+        );
+    }
+
+    /**
+     * Drops marked replies from a thread for a reader who hides them. A reply under a dropped one
+     * moves up to its nearest shown ancestor, so a person's answer to an agent stays in the thread.
+     *
+     * @param list<array<string, mixed>> $posts
+     * @param list<string> $markedIdentityIds
+     * @return array{0: list<array<string, mixed>>, 1: int}
+     */
+    public static function withoutAgentReplies(array $posts, array $markedIdentityIds, string $threadId): array
+    {
+        $parents = [];
+        $hidden = [];
+        foreach ($posts as $row) {
+            $id = (string) $row['post_id'];
+            $parents[$id] = (string) ($row['parent_id'] ?? '');
+            if ($id !== $threadId && \ForumRewrite\Support\AgentMarker::isMarked($row, $markedIdentityIds)) {
+                $hidden[$id] = true;
+            }
+        }
+        if ($hidden === []) {
+            return [$posts, 0];
+        }
+        $kept = [];
+        foreach ($posts as $row) {
+            if (isset($hidden[(string) $row['post_id']])) {
+                continue;
+            }
+            $parent = (string) ($row['parent_id'] ?? '');
+            $steps = 0;
+            while ($parent !== '' && isset($hidden[$parent]) && $steps++ < 1000) {
+                $parent = $parents[$parent] ?? $threadId;
+            }
+            if ($parent !== (string) ($row['parent_id'] ?? '')) {
+                $row['parent_id'] = $parent === '' ? $threadId : $parent;
+            }
+            $kept[] = $row;
+        }
+
+        return [$kept, count($hidden)];
+    }
+
     public function post(string $postId): ?string
     {
         $post = ($this->fetchPost)($postId, true);
@@ -323,6 +389,10 @@ final class ThreadAndPostPageController
 
         if (((int) ($post['is_hidden'] ?? 0)) === 1) {
             return $this->routeServices->renderMessagePage('Post Hidden', 'Post Hidden', 'This post has been hidden.', 'board');
+        }
+        if (\ForumRewrite\Support\AgentView::hiding()
+            && \ForumRewrite\Support\AgentMarker::isMarked($post, \ForumRewrite\Support\AgentMarker::markedIdentityIds($this->routeServices->pdo()))) {
+            return $this->agentHiddenPage('/posts/' . rawurlencode($postId), 'This post was written by an AI agent.');
         }
 
         $service = $this->postWorkflowService();
@@ -362,6 +432,7 @@ final class ThreadAndPostPageController
                 'signalActors' => $signalActors,
                 'viewerCanSeePostAnalysis' => $viewerCanSeePostAnalysis,
                 'viewerCanRequestAgentReply' => $viewerCanRequestAgentReply,
+                'agentMarkEnabled' => $viewerProfile !== null && (int) ($viewerProfile['is_approved'] ?? 0) === 1 && $this->routeServices->featureFlags()->isEnabled(\ForumRewrite\Support\FeatureFlags\FeatureFlagRegistry::AGENT_OPT_OUT_ENABLED),
                 'agentResponseModes' => $viewerCanRequestAgentReply ? AgentResponseTask::selectableModes() : [],
                 'postAnalysesByPostId' => $viewerCanSeePostAnalysis ? $postAnalysesForWork : [],
                 'agentRepliesByPostId' => $agentRepliesByPostId,

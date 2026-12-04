@@ -25,6 +25,7 @@ use ForumRewrite\Canonical\SiteFeatureFlagsRecordParser;
 use ForumRewrite\Canonical\ThreadLabelRecordParser;
 use ForumRewrite\Canonical\ThreadSubjectRecordParser;
 use ForumRewrite\Security\TitleDirectiveAuthority;
+use ForumRewrite\Support\AgentMarker;
 use ForumRewrite\Support\TitleDirective;
 use ForumRewrite\Qdb\QdbModeration;
 use ForumRewrite\Qdb\QdbQuoteNumbers;
@@ -156,7 +157,7 @@ class LocalWriteService
                 $postId = $attemptId;
                 $createdAt = $this->composeAttemptCreatedAt($postId) ?? $createdAt;
             }
-            $contents = $this->buildThreadPostRecord($postId, $createdAt, $boardTags, $subject, $body, $authorIdentityId, $eventDate, $eventLocation, $eventLink, $eventTime, $bodyFormat, $eventEndDate, $this->normalizeTheme($input), $eventWhen, $eventEndTime);
+            $contents = $this->buildThreadPostRecord($postId, $createdAt, $boardTags, $subject, $body, $authorIdentityId, $eventDate, $eventLocation, $eventLink, $eventTime, $bodyFormat, $eventEndDate, $this->normalizeTheme($input), $eventWhen, $eventEndTime, $this->normalizeAgent($input));
 
             $record = (new PostRecordParser())->parse($contents);
             $recordPath = $attemptId !== null ? CanonicalPathResolver::post($postId) : CanonicalPathResolver::datedPost($postId, $createdAt);
@@ -360,6 +361,10 @@ class LocalWriteService
             $createdAt = $this->canonicalTimestampNow();
 
             $this->assertReplyTarget($threadId, $parentId);
+            // The site's own agent replies count as agent replies.
+            if ($this->agentReplyRefused($threadId, $parentId, $this->normalizeAgent($input) ?? ($agentResponse !== null ? true : null), $authorIdentityId)) {
+                throw new RuntimeException(\ForumRewrite\Support\AgentReplyDirective::REASON);
+            }
 
             $attemptId = $authorIdentityId === null && $agentResponse === null && $signer === null ? $this->composeAttemptPostId('reply', $input) : null;
             if ($attemptId !== null) {
@@ -383,7 +388,7 @@ class LocalWriteService
                 $this->invalidator()->invalidateReply($threadId, $parentId);
                 return ['status' => 'ok', 'post_id' => $postId, 'thread_id' => $threadId, 'already_posted' => true];
             }
-            $contents = $this->buildReplyPostRecord($postId, $createdAt, $boardTags, $threadId, $parentId, $body, $authorIdentityId, $agentResponse, $this->normalizeBodyFormat($input, PostRecord::FORMAT_MARKDOWN), $this->normalizeTheme($input));
+            $contents = $this->buildReplyPostRecord($postId, $createdAt, $boardTags, $threadId, $parentId, $body, $authorIdentityId, $agentResponse, $this->normalizeBodyFormat($input, PostRecord::FORMAT_MARKDOWN), $this->normalizeTheme($input), $this->normalizeAgent($input));
 
             $record = (new PostRecordParser())->parse($contents);
             $recordPath = ($agentResponse['type'] ?? '') === \ForumRewrite\Canonical\AgentResponseMetadata::EXPANSION || $attemptId !== null
@@ -500,7 +505,7 @@ class LocalWriteService
             $eventWhen = $this->normalizeEventWhen($input, $eventDate);
             $eventEndTime = $this->normalizeEventEndTime((string) ($input['event_end_time'] ?? ''), $eventTime);
             $bodyFormat = $this->normalizeBodyFormat($input, $isQdbQuote ? PostRecord::FORMAT_PLAIN : PostRecord::FORMAT_MARKDOWN);
-            $contents = $this->buildThreadPostRecord($postId, $createdAt, $boardTags, $subject, $body, $authorIdentityId, $eventDate, $eventLocation, $eventLink, $eventTime, $bodyFormat, $eventEndDate, $this->normalizeTheme($input), $eventWhen, $eventEndTime);
+            $contents = $this->buildThreadPostRecord($postId, $createdAt, $boardTags, $subject, $body, $authorIdentityId, $eventDate, $eventLocation, $eventLink, $eventTime, $bodyFormat, $eventEndDate, $this->normalizeTheme($input), $eventWhen, $eventEndTime, $this->normalizeAgent($input));
 
             (new PostRecordParser())->parse($contents);
             $recordPath = CanonicalPathResolver::datedPost($postId, $createdAt);
@@ -544,9 +549,13 @@ class LocalWriteService
             $createdAt = $this->canonicalTimestampNow();
 
             $this->assertReplyTarget($threadId, $parentId);
+            // Refused before anything is signed, so Quill stops here with the reason.
+            if ($this->agentReplyRefused($threadId, $parentId, $this->normalizeAgent($input), $authorIdentityId)) {
+                throw new RuntimeException(\ForumRewrite\Support\AgentReplyDirective::REASON);
+            }
 
             $postId = $this->generateRecordId('reply');
-            $contents = $this->buildReplyPostRecord($postId, $createdAt, $boardTags, $threadId, $parentId, $body, $authorIdentityId, null, $this->normalizeBodyFormat($input, PostRecord::FORMAT_MARKDOWN), $this->normalizeTheme($input));
+            $contents = $this->buildReplyPostRecord($postId, $createdAt, $boardTags, $threadId, $parentId, $body, $authorIdentityId, null, $this->normalizeBodyFormat($input, PostRecord::FORMAT_MARKDOWN), $this->normalizeTheme($input), $this->normalizeAgent($input));
 
             (new PostRecordParser())->parse($contents);
             $recordPath = CanonicalPathResolver::datedPost($postId, $createdAt);
@@ -749,6 +758,12 @@ class LocalWriteService
                 $validator->validateRecord($input['canonical_record']);
                 if ($this->postTargetExists($post->postId)) throw new RuntimeException('Post ID is already reserved.', 409);
                 if ($post->isReply()) $this->assertReplyTarget($post->threadId, $post->parentId);
+                // A signed agent reply the post's author asked not to get is kept for its author, not published.
+                if ($post->isReply() && $this->agentReplyRefused($post->threadId, $post->parentId, $post->agent, $post->authorIdentityId)) {
+                    $staged = $this->stageSignedPost($input, new RuntimeException(\ForumRewrite\Support\AgentReplyDirective::REASON));
+                    if ($staged !== null) return $staged;
+                    throw new RuntimeException(\ForumRewrite\Support\AgentReplyDirective::REASON);
+                }
                 if (!$bundle['known']) {
                     if (\ForumRewrite\Canonical\AcceptedRemoval::read($this->repositoryRoot, $bundle['bootstrap']->postId) !== null || $this->postTargetExists($bundle['bootstrap']->postId)) throw new RuntimeException('Bootstrap ID is already reserved.', 409);
                 }
@@ -894,7 +909,7 @@ class LocalWriteService
      */
     private static function stagingReason(RuntimeException $error, array $headers, string $record): array
     {
-        $authored = ['Post-ID', 'Created-At', 'Board-Tags', 'Thread-ID', 'Parent-ID', 'Author-Identity-ID', 'Subject', 'Body-Format', 'Theme'];
+        $authored = ['Post-ID', 'Created-At', 'Board-Tags', 'Thread-ID', 'Parent-ID', 'Author-Identity-ID', 'Subject', 'Body-Format', 'Theme', 'Agent'];
         $unknown = array_values(array_diff(array_keys($headers), $authored));
         if ($unknown !== []) {
             return ['Unsupported header: ' . implode(', ', $unknown) . '.', 'record', []];
@@ -962,7 +977,8 @@ class LocalWriteService
         string $eventEndDate = '',
         ?string $theme = null,
         string $eventWhen = '',
-        string $eventEndTime = ''
+        string $eventEndTime = '',
+        ?bool $agent = null
     ): string {
         return "Post-ID: {$postId}\n"
             . "Created-At: {$createdAt}\n"
@@ -978,6 +994,7 @@ class LocalWriteService
             . ($eventWhen !== '' ? "Event-When: {$eventWhen}\n" : '')
             . ($bodyFormat !== null ? "Body-Format: {$bodyFormat}\n" : '')
             . ($theme !== null ? "Theme: {$theme}\n" : '')
+            . ($agent !== null ? 'Agent: ' . ($agent ? 'yes' : 'no') . "\n" : '')
             . "\n{$body}";
     }
 
@@ -1032,7 +1049,8 @@ class LocalWriteService
         ?string $authorIdentityId,
         ?array $agentResponse = null,
         ?string $bodyFormat = null,
-        ?string $theme = null
+        ?string $theme = null,
+        ?bool $agent = null
     ): string {
         return "Post-ID: {$postId}\n"
             . "Created-At: {$createdAt}\n"
@@ -1043,6 +1061,7 @@ class LocalWriteService
             . ($agentResponse !== null ? \ForumRewrite\Canonical\AgentResponseMetadata::toHeaders($agentResponse) : '')
             . ($bodyFormat !== null ? "Body-Format: {$bodyFormat}\n" : '')
             . ($theme !== null ? "Theme: {$theme}\n" : '')
+            . ($agent !== null ? 'Agent: ' . ($agent ? 'yes' : 'no') . "\n" : '')
             . "\n{$body}";
     }
 
@@ -1061,6 +1080,38 @@ class LocalWriteService
         $parentThreadId = ($parentRemoval['operation'] ?? null) === 'delete'
             ? $parentRemoval['post']['thread_id'] : (($parent = $this->canonicalRepository->loadPost(CanonicalPathResolver::post($parentId)))->threadId ?? $parent->postId);
         if ($parentThreadId !== $threadId) throw new RuntimeException('Parent post must belong to the target thread.');
+    }
+
+    /**
+     * Whether a reply from this author to this post is one the post's author asked agents not to
+     * make (`agents: no-replies`). Only while agent opt-out is on, and only for authors marked as
+     * agent: the post says `Agent: yes`, or says nothing and its identity is marked.
+     */
+    private function agentReplyRefused(string $threadId, string $parentId, ?bool $agentDeclared, ?string $authorIdentityId): bool
+    {
+        if (!$this->featureFlags->isEnabled(FeatureFlagRegistry::AGENT_OPT_OUT_ENABLED) || $agentDeclared === false) {
+            return false;
+        }
+        try {
+            $root = $this->canonicalRepository->loadPost(CanonicalPathResolver::post($threadId));
+            $parent = $parentId === $threadId ? $root : $this->canonicalRepository->loadPost(CanonicalPathResolver::post($parentId));
+        } catch (\Throwable) {
+            return false; // A removed post carries no request.
+        }
+        if (!\ForumRewrite\Support\AgentReplyDirective::refuses($parent, $root)) {
+            return false;
+        }
+        if ($agentDeclared === true) {
+            return true;
+        }
+        if ($authorIdentityId === null) {
+            return false;
+        }
+        try {
+            return in_array($authorIdentityId, AgentMarker::markedIdentityIds($this->readModelPdo()), true);
+        } catch (\Throwable) {
+            return false;
+        }
     }
 
     /**
@@ -1517,16 +1568,17 @@ class LocalWriteService
     }
 
     /**
-     * A like the actor may retract: their own, or anyone's for a current operator. Other reactions
-     * (flags, labels, labels owned by a post's hashtags) are listed but not retractable yet.
+     * A like or #agent mark the actor may retract: their own, or anyone's for a current operator.
+     * Other reactions (flags, labels, labels owned by a post's hashtags) are listed but not retractable yet.
      *
      * @return array{record_id: string, thread_id: string, target_post_id: string, created_at: string, author_identity_id: string}
      */
     private function requireRetractableReaction(string $recordId, string $actorIdentityId): array
     {
         $described = \ForumRewrite\Canonical\ReactionTarget::describe($this->repositoryRoot, $recordId);
-        if (!$described['is_like']) {
-            throw new RuntimeException('Only likes can be retracted for now.');
+        $isAgentMark = (bool) ($described['is_agent_mark'] ?? false);
+        if (!$described['is_like'] && !$isAgentMark) {
+            throw new RuntimeException('Only likes and agent marks can be retracted for now.');
         }
         $reaction = array_intersect_key($described, array_flip(['record_id', 'thread_id', 'target_post_id', 'created_at', 'author_identity_id']));
         if ($reaction['record_id'] !== $recordId || $reaction['author_identity_id'] === '') {
@@ -1534,7 +1586,9 @@ class LocalWriteService
         }
         if ($reaction['author_identity_id'] !== $actorIdentityId
             && !($this->isApprovedIdentity($actorIdentityId) && \ForumRewrite\Security\RetractionAuthority::currentOperator($this->repositoryRoot, $actorIdentityId))) {
-            throw new RuntimeException('Only the person who liked this can retract it. An approved operator may also retract it.');
+            throw new RuntimeException($isAgentMark
+                ? 'Only the member who marked this post as agent can retract the mark. An approved operator may also retract it.'
+                : 'Only the person who liked this can retract it. An approved operator may also retract it.');
         }
         return $reaction;
     }
@@ -1857,8 +1911,12 @@ class LocalWriteService
             $post = $this->canonicalRepository->loadPost(CanonicalPathResolver::post($postId));
             $threadId = $post->threadId ?? $post->postId;
             $unlockedTag = $this->unlockedPostTag((string) ($input['tag'] ?? ''), $post);
-            $tag = $unlockedTag ?? $this->normalizeThreadTag((string) ($input['tag'] ?? ''), false);
+            $agentMark = $unlockedTag === null && $this->isAgentMarkTag((string) ($input['tag'] ?? ''));
+            $tag = $unlockedTag ?? ($agentMark ? AgentMarker::TAG : $this->normalizeThreadTag((string) ($input['tag'] ?? ''), false));
             $authorIdentityId = $this->requireOpenPgpIdentityId((string) ($input['author_identity_id'] ?? ''), 'author_identity_id');
+            if ($agentMark && !$this->isApprovedIdentity($authorIdentityId)) {
+                throw new RuntimeException('Only approved members can mark a post as agent.');
+            }
             $createdAt = $this->canonicalTimestampNow();
             $actionAt = $this->optionalOfflineActionAt($input);
             $intentId = $this->optionalOfflineIntentId($input);
@@ -5346,6 +5404,13 @@ class LocalWriteService
         return $this->buildThreadSubjectRecord($threadId, $title, $createdAt, $authorIdentityId, $replyPostId, hash('sha256', $replyContents), TitleDirective::REASON);
     }
 
+    /** #agent on a post, offered while agent opt-out is on. See docs/concepts/agent_marker.md. */
+    private function isAgentMarkTag(string $value): bool
+    {
+        return strtolower(trim($value)) === AgentMarker::TAG
+            && $this->featureFlags->isEnabled(FeatureFlagRegistry::AGENT_OPT_OUT_ENABLED);
+    }
+
     private function normalizeThreadTag(string $value, bool $allowQdbCaptionTag = false): string
     {
         $tag = strtolower(trim($value));
@@ -5706,6 +5771,26 @@ class LocalWriteService
         }
 
         return $identityId;
+    }
+
+    /**
+     * Reads the optional `agent` input (`yes` or `no`), which writes the `Agent:` header while
+     * agent opt-out is on; ignored while it is off. See docs/concepts/agent_marker.md.
+     *
+     * @param array<string, mixed> $input
+     */
+    private function normalizeAgent(array $input): ?bool
+    {
+        if (!$this->featureFlags->isEnabled(FeatureFlagRegistry::AGENT_OPT_OUT_ENABLED)) {
+            return null;
+        }
+
+        return match (strtolower(trim((string) ($input['agent'] ?? '')))) {
+            '' => null,
+            'yes' => true,
+            'no' => false,
+            default => throw new RuntimeException('agent must be yes or no.'),
+        };
     }
 
     /**

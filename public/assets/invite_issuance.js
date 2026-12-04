@@ -336,7 +336,10 @@
         uncertainInvitation = null;
         rememberInvitationDestination(selectedDestination);
         addDestinationOption(destinationOptions, selectedDestination);
-        link.value = issued.link;
+        // The choice about posts by AI agents, if the issuer set one, rides along as ?agent_view=.
+        const agentView = form.querySelector("[data-role='invitation-agent-view']");
+        const agentViewValue = agentView && (agentView.value === "show" || agentView.value === "hide") ? agentView.value : "";
+        link.value = agentViewValue ? issued.link.replace("/lobby/#", "/lobby/?agent_view=" + agentViewValue + "#") : issued.link;
         result.hidden = false;
         showIssuerControls(false);
         setFeedback(feedback, "", "ok");

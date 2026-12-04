@@ -122,6 +122,7 @@ final class PublicOfflineSnapshotBuilder
             }
 
             $this->insertUnavailableExpansions($snapshot, $source);
+            $this->insertAgentMarkedPosts($snapshot, $source);
             $publicKeyCount = $this->insertPublicKeys($snapshot, $source, array_keys($selectedAuthorIdentityIds));
 
             $this->writeMetadata($snapshot, [
@@ -197,6 +198,8 @@ final class PublicOfflineSnapshotBuilder
             sequence_number INTEGER NOT NULL
         )');
         $pdo->exec('CREATE TABLE excluded_posts (post_id TEXT PRIMARY KEY)');
+        // Posts marked as agent; the reader leaves them out for a reader who hides them.
+        $pdo->exec('CREATE TABLE agent_marked_posts (post_id TEXT PRIMARY KEY)');
         $pdo->exec('CREATE TABLE unavailable_expansions (post_id TEXT PRIMARY KEY)');
         $pdo->exec('CREATE TABLE public_keys (
             identity_id TEXT PRIMARY KEY,
@@ -254,7 +257,7 @@ final class PublicOfflineSnapshotBuilder
                     posts.author_profile_slug
              FROM threads
              JOIN posts ON posts.post_id = threads.root_post_id
-             WHERE posts.is_hidden = 0 AND ' . \ForumRewrite\ReadModel\ScoreVisibility::listedSql() . '
+             WHERE posts.is_hidden = 0 AND ' . \ForumRewrite\ReadModel\ScoreVisibility::publicListedSql() . '
              ORDER BY threads.last_activity_at DESC, threads.root_post_id DESC'
         );
         try {
@@ -420,6 +423,22 @@ final class PublicOfflineSnapshotBuilder
             'author_label' => $thread['author_label'],
             'author_profile_slug' => $thread['author_profile_slug'],
         ]);
+    }
+
+    /** Marks the snapshot's posts that are marked as agent; an older read model without the columns has none. */
+    private function insertAgentMarkedPosts(PDO $snapshot, PDO $source): void
+    {
+        $columns = array_column($source->query('PRAGMA table_info(posts)')->fetchAll(PDO::FETCH_ASSOC), 'name');
+        if (!in_array('agent_tagged', $columns, true) || !in_array('agent_declared', $columns, true)) {
+            return;
+        }
+        $saved = array_flip(array_map('strval', $snapshot->query('SELECT post_id FROM posts')->fetchAll(PDO::FETCH_COLUMN)));
+        $insert = $snapshot->prepare('INSERT OR IGNORE INTO agent_marked_posts (post_id) VALUES (?)');
+        foreach ($source->query('SELECT post_id FROM posts WHERE ' . \ForumRewrite\Support\AgentMarker::markedSql('posts')) as $row) {
+            if (isset($saved[(string) $row['post_id']])) {
+                $insert->execute([(string) $row['post_id']]);
+            }
+        }
     }
 
     /** @param array<string, mixed> $post */

@@ -23,6 +23,14 @@
             </details>
           </div>
         </div>
+<?php if (\ForumRewrite\Support\AgentView::enabled()): ?>
+        <label class="account-key-label" for="invite-agent-view">Posts by AI agents</label>
+        <select id="invite-agent-view" name="agent_view" data-role="invitation-agent-view">
+          <option value="">Let them choose</option>
+          <option value="show">Show</option>
+          <option value="hide">Hide</option>
+        </select>
+<?php endif; ?>
         <button type="submit">Generate invite link</button>
       </form>
     </div>

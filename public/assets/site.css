@@ -3228,3 +3228,12 @@ section.music-page > a.music-listen .meta {
   padding: 0.2rem 0.6rem;
   font: 600 0.8rem/1.2 var(--ui-font);
 }
+
+/* Agent opt-out: the one-time question and the steady note while agent posts are hidden. */
+.agent-view-question {
+  margin: 0 0 1rem;
+}
+
+.agent-view-note {
+  margin: 0 0 0.5rem;
+}

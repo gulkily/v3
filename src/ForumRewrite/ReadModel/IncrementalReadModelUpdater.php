@@ -131,10 +131,10 @@ class IncrementalReadModelUpdater
                 $stmt = $pdo->prepare(
                     'INSERT INTO posts (
                         post_id, created_at, thread_id, parent_id, subject, body, board_tags_json,
-                        thread_type, agent_response_json, body_format, theme, author_identity_id, author_profile_slug, author_label, ported_from, ported_author, ported_created_at, ported_by, sequence_number
+                        thread_type, agent_response_json, body_format, theme, author_identity_id, author_profile_slug, author_label, ported_from, ported_author, ported_created_at, ported_by, agent_declared, sequence_number
                      ) VALUES (
                         :post_id, :created_at, :thread_id, :parent_id, :subject, :body, :board_tags_json,
-                        :thread_type, :agent_response_json, :body_format, :theme, :author_identity_id, :author_profile_slug, :author_label, :ported_from, :ported_author, :ported_created_at, :ported_by, :sequence_number
+                        :thread_type, :agent_response_json, :body_format, :theme, :author_identity_id, :author_profile_slug, :author_label, :ported_from, :ported_author, :ported_created_at, :ported_by, :agent_declared, :sequence_number
                      )'
                 );
                 $stmt->execute([
@@ -152,6 +152,7 @@ class IncrementalReadModelUpdater
                     'author_identity_id' => $record->authorIdentityId,
                     'author_profile_slug' => $author['profile_slug'],
                     'author_label' => $record->ported?->authorLabel() ?? $author['label'],
+                    'agent_declared' => $record->agent === null ? null : (int) $record->agent,
                     'sequence_number' => $sequenceNumber,
                 ] + \ForumRewrite\Canonical\PortedSource::columns($record->ported));
             });
@@ -243,7 +244,7 @@ class IncrementalReadModelUpdater
 
                 $this->measure($timings, 'write_placeholder_post', function () use ($pdo, $postId, $meta, $retraction): void {
                     $pdo->prepare('UPDATE posts SET subject = NULL, body = \'\', board_tags_json = \'[]\', thread_type = :thread_type,
-                            agent_response_json = NULL, body_format = NULL, theme = NULL, ported_from = NULL, ported_author = NULL, ported_created_at = NULL, ported_by = NULL, retracted_at = :at, retraction_class = :class,
+                            agent_response_json = NULL, body_format = NULL, theme = NULL, agent_declared = NULL, ported_from = NULL, ported_author = NULL, ported_created_at = NULL, ported_by = NULL, retracted_at = :at, retraction_class = :class,
                             retraction_attribution = :attribution WHERE post_id = :id')
                         ->execute(['thread_type' => $meta['thread_type'] ?? null, 'id' => $postId] + $retraction);
                 });
@@ -1283,10 +1284,10 @@ class IncrementalReadModelUpdater
         $stmt = $pdo->prepare(
             'INSERT INTO posts (
                 post_id, created_at, thread_id, parent_id, subject, body, board_tags_json,
-                thread_type, agent_response_json, body_format, theme, author_identity_id, author_profile_slug, author_label, ported_from, ported_author, ported_created_at, ported_by, sequence_number
+                thread_type, agent_response_json, body_format, theme, author_identity_id, author_profile_slug, author_label, ported_from, ported_author, ported_created_at, ported_by, agent_declared, sequence_number
              ) VALUES (
                 :post_id, :created_at, :thread_id, :parent_id, :subject, :body, :board_tags_json,
-                :thread_type, :agent_response_json, :body_format, :theme, :author_identity_id, :author_profile_slug, :author_label, :ported_from, :ported_author, :ported_created_at, :ported_by, :sequence_number
+                :thread_type, :agent_response_json, :body_format, :theme, :author_identity_id, :author_profile_slug, :author_label, :ported_from, :ported_author, :ported_created_at, :ported_by, :agent_declared, :sequence_number
              )'
         );
         $stmt->execute([
@@ -1304,6 +1305,7 @@ class IncrementalReadModelUpdater
             'author_identity_id' => $record->authorIdentityId,
             'author_profile_slug' => $author['profile_slug'],
             'author_label' => $record->ported?->authorLabel() ?? $author['label'],
+            'agent_declared' => $record->agent === null ? null : (int) $record->agent,
             'sequence_number' => $sequenceNumber,
         ] + \ForumRewrite\Canonical\PortedSource::columns($record->ported));
     }
@@ -1999,6 +2001,7 @@ class IncrementalReadModelUpdater
         $verifiedFlaggers = [];
         $countedVerifiedScoredTags = [];
         $eligible = [];
+        $agentTagged = false;
 
         foreach ($records as $record) {
             if ($record->postId !== $postId) {
@@ -2013,6 +2016,9 @@ class IncrementalReadModelUpdater
                     continue;
                 }
 
+                if ($tag === \ForumRewrite\Support\AgentMarker::TAG) {
+                    $agentTagged = true;
+                }
                 $recordCountsVerified ??= VerifiedAttribution::counts($this->repositoryRoot, $cutoffAt, CanonicalPathResolver::postReaction($record->recordId), $record->authorIdentityId, $record->createdAt);
                 if ($tag === 'flag') {
                     $approvedFlaggers[$record->authorIdentityId] = true;
@@ -2061,6 +2067,7 @@ class IncrementalReadModelUpdater
             'verified_approved_flag_count' => $verifiedFlagCount,
             'is_hidden' => $isHidden ? 1 : 0,
             'hidden_reason' => $isHidden ? 'approved_flagged_reply_agent' : null,
+            'agent_tagged' => $agentTagged ? 1 : 0,
             'eligible' => $eligible,
         ];
     }
@@ -2083,10 +2090,12 @@ class IncrementalReadModelUpdater
                  claimed_approved_flag_count = :claimed_approved_flag_count,
                  verified_approved_flag_count = :verified_approved_flag_count,
                  is_hidden = :is_hidden,
-                 hidden_reason = :hidden_reason
+                 hidden_reason = :hidden_reason,
+                 agent_tagged = :agent_tagged
              WHERE post_id = :post_id'
         );
         $stmt->execute([
+            'agent_tagged' => $state['agent_tagged'] ?? 0,
             'post_tags_json' => json_encode($state['tags'], JSON_THROW_ON_ERROR),
             'resolution_state' => $state['resolution']['state'],
             'resolution_set_at' => $state['resolution']['set_at'],

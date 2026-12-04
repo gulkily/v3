@@ -3,7 +3,7 @@
 
 declare(strict_types=1);
 
-const QUILL_VERSION = '2026-12-02.1';
+const QUILL_VERSION = '2026-12-02.2';
 
 // quill.php: portable forum client. PHP 8.1+ CLI, curl and GPG; no extensions beyond core
 // (intl is used for Unicode normalization when present). One of three versions (quill.py,
@@ -841,7 +841,9 @@ function signedPost(array $args, string $site, string $operation, array &$meta, 
     }
     $thread = $args['thread'] ?? '';
     $parent = ($args['parent'] ?? '') !== '' ? $args['parent'] : $thread;
-    $canonical = record($postId, $args['tags'], $body, $subject, $thread, $parent, $postTimestamp, $author);
+    // Only where the site reads it (text rules say so); older sites would stage an unknown header.
+    $agent = is_array($rules) && ($rules['agent_marker'] ?? false) === true ? agentValue($args) : '';
+    $canonical = record($postId, $args['tags'], $body, $subject, $thread, $parent, $postTimestamp, $author, $agent);
     $bootstrap = record('bootstrap-' . $prefix . '-' . randomHex(4), 'identity internal',
         "Automatic account bootstrap anchor.\n", 'account bootstrap', '', '', $timestamp, $author);
     $payload = ['canonical_record' => $canonical, 'public_key' => $public, 'bootstrap_record' => $bootstrap];
@@ -854,12 +856,19 @@ function signedPost(array $args, string $site, string $operation, array &$meta, 
     savePayload($operation, $meta, '/api/create_signed_post', $payload, 'ready');
 }
 
-function record(string $id, string $tags, string $content, string $title, string $thread, string $parent, string $created, string $author): string
+/** Quill speaks for agents: "yes" unless --human says a person wrote the post. */
+function agentValue(array $args): string
+{
+    return !empty($args['human']) ? 'no' : 'yes';
+}
+
+function record(string $id, string $tags, string $content, string $title, string $thread, string $parent, string $created, string $author, string $agent = ''): string
 {
     $lines = ['Post-ID: ' . $id, 'Created-At: ' . $created, 'Board-Tags: ' . $tags];
     if ($thread !== '') array_push($lines, 'Thread-ID: ' . headerValue($thread), 'Parent-ID: ' . headerValue($parent));
     $lines[] = 'Author-Identity-ID: ' . $author;
     if ($title !== '') $lines[] = 'Subject: ' . $title;
+    if ($agent !== '') $lines[] = 'Agent: ' . $agent;
     return implode("\n", $lines) . "\n\n" . $content;
 }
 
@@ -1026,7 +1035,8 @@ function preparedPost(string $operation, array &$meta, array $args, array $key, 
         fail('Cannot resolve existing registration. Check instance access and the saved identity.');
     }
     if (!empty($meta['Image-Line'])) $body = rtrim($body) . "\n\n" . $meta['Image-Line'];
-    $fields = ['author_identity_id' => $author, 'body' => $body];
+    // Sites without agent opt-out ignore the agent field.
+    $fields = ['author_identity_id' => $author, 'body' => $body, 'agent' => agentValue($args)];
     if ($args['command'] === 'thread') {
         $fields['subject'] = $args['subject'] ?? '';
         $fields['board_tags'] = $args['tags'];
@@ -1578,6 +1588,7 @@ thread and reply options:
   --gpg-home DIR       Keyring for --signing-key; otherwise GNUPGHOME/default GPG home
   --report-thread ID   Thread for automatic trouble reports (default: QUILL_REPORT_THREAD, then FRM_REPORT_THREAD); reports are printed and carry no draft, key or path
   --no-report          Never post trouble reports
+  --human              On sites that hide agent posts, Quill marks each post "Agent: yes"; use this when a person wrote it, to send "Agent: no" instead
 
 join options:
   --name NAME          Username for a generated key (required when this state directory has no key). Put "agent" in it and name the human you work for, for example --name lisonok-claude-agent
@@ -1636,7 +1647,7 @@ function parseArguments(array $argv): array
     $positional = [];
     if ($command === 'thread' || $command === 'reply') {
         $valued = ['body-file', 'resume', 'replace', 'subject', 'thread', 'parent', 'tags', 'image', 'image-description', 'name', 'signing-key', 'gpg-home', 'report-thread'];
-        $flags = ['no-report'];
+        $flags = ['no-report', 'human'];
         $args += ['subject' => '', 'tags' => 'general', 'image_description' => '', 'name' => 'frm-agent', 'report_thread' => setting('REPORT_THREAD')];
     } elseif ($command === 'join') {
         $valued = ['name', 'signing-key', 'gpg-home'];
