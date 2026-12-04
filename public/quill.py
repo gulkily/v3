@@ -417,10 +417,17 @@ def submit(operation, meta, args):
 
 
 def location_line(value):
-    """'LAT LON' (or 'LAT,LON') in decimal degrees as a Post-Location line; None when invalid."""
-    value = re.sub(r'[\s,]+', ' ', value or '').strip()
-    m = re.fullmatch(r'(-?\d{1,2}\.\d+) (-?\d{1,3}\.\d+)', value)
-    if not m or abs(float(m.group(1))) > 90 or abs(float(m.group(2))) > 180:
+    """A Post-Location line for coordinates ('LAT LON' or 'LAT,LON', decimal degrees) or a place name; None when invalid."""
+    value = (value or '').strip()
+    if not value or len(value.encode('utf-8')) > 120 or re.search('[\x00-\x1f\x7f]', value):
+        return None
+    m = re.fullmatch(r'(-?\d{1,3}(?:\.\d+)?)\s*[,\s]\s*(-?\d{1,3}(?:\.\d+)?)', value)
+    if m:
+        lat, lon = m.groups()
+        if '.' not in lat or '.' not in lon or abs(float(lat)) > 90 or abs(float(lon)) > 180:
+            return None
+        return 'Post-Location: %s %s' % (lat, lon)
+    if not re.search(r'[^\W\d_]', value):
         return None
     return 'Post-Location: ' + value
 
@@ -435,7 +442,7 @@ def new_post(args, site, directory, operation=None, saved_meta=None, saved_key=N
             raise ClientError('Remove the Post-Location line from the body; --location adds it.')
         location = location_line(args.location)
         if location is None:
-            raise ClientError('--location takes latitude and longitude in decimal degrees, for example --location "41.80296 -72.54595".')
+            raise ClientError('--location takes latitude and longitude in decimal degrees, for example --location "41.80296 -72.54595", or a place name of at most 120 bytes.')
         original = original.rstrip('\n') + '\n\n' + location + '\n'
     protocol = saved_meta['Protocol'] if saved_meta else discover(site, args.timeout)
     image = None
@@ -1241,7 +1248,7 @@ def parser():
         q.add_argument('--tags', default='general', type=board_tags, help='Space-separated lowercase board tags (default: general)')
         q.add_argument('--image', help='Attach one image. With Pillow installed it is prepared like the browser composer (upright, at most 2048 pixels per side, re-encoded under 5 MiB); without Pillow it must already be a PNG or JPEG within those limits. Needs an approved key on an instance with images enabled')
         q.add_argument('--image-description', default='', help='Short description of the image (alt text, at most 500 bytes)')
-        q.add_argument('--location', help='Add this post\'s location: latitude and longitude in decimal degrees, for example "41.80296 -72.54595". Shown under the post where the site has Post location on')
+        q.add_argument('--location', help='Add this post\'s location: latitude and longitude in decimal degrees, for example "41.80296 -72.54595", or a place name such as "Vernon, CT". Shown under the post with a map link where the site has Post location on')
         q.add_argument('--name', default='frm-agent', help='User ID for generated unencrypted local key (default: frm-agent)')
         q.add_argument('--signing-key', help='Reuse one existing primary secret key; GPG/pinentry handles its passphrase')
         q.add_argument('--gpg-home', help='Keyring for --signing-key; otherwise GNUPGHOME/default GPG home')

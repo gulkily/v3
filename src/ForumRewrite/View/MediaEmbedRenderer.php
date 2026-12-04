@@ -122,11 +122,11 @@ final class MediaEmbedRenderer
     /** True while the content of a post with a location is rendered, so only its first line counts. */
     private bool $renderingLocatedPost = false;
 
-    /** @param array{line: string, value: string, display: string} $location */
+    /** @param array{line: string, value: string, kind: string, display: string, map: string} $location */
     public function renderLocation(array $location): string
     {
         return '<span class="post-location" data-post-location="' . $this->escape($location['value']) . '">'
-            . '<span class="meta">Location</span> <span>' . $this->escape($location['display']) . '</span></span>';
+            . '<span class="meta">Location</span> <a href="' . $this->escape($location['map']) . '" rel="noopener nofollow">' . $this->escape($location['display']) . '</a></span>';
     }
 
     /** Whether audio attachments are served on this site; set by the page renderer. */
