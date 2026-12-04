@@ -3,7 +3,7 @@ Title: Floating dialogs see-through in Ochre and other themes
 Kind: bug
 Workflow: blocked
 Created: 2026-12-03
-Evidence: locally-verified
+Evidence: deployed
 Estimate: 0.12
 
 Request:
@@ -11,6 +11,8 @@ Request:
 
 Sources:
 - Session: Claude chat with the maintainer, 2026-12-03, after PR #546 was deployed
+- https://zenmemes.com/threads/thread-20261204015526-071405fb
+- https://zenmemes.com/posts/reply-20261204021244-ea2f46fe
 
 Done when:
 The Deployed dialog, the Pending summary, post file windows and any other open dialog.card are opaque in every theme, and a browser test fails when a theme makes one see-through.
@@ -19,3 +21,4 @@ Notes:
 Reported by the maintainer in a Claude chat after PR #546 (the Deployed dialog, PF-20261129-F16) was deployed. Third Ochre occurrence: PF-20261122-B04 (Pending summary, PR #374) and PF-20261118-F05 (file windows, PR #456).
 Cause: Ochre's `.card:not(.post-card) { background: transparent }` outranks each dialog's own background, and each fix added one more dialog to an exception list. A second cause showed up when checking every theme: Console, LCD, Vapor, Arena, Underground and Underground Dark use a see-through `--panel` (Arena: transparent), so the Pending summary and file windows showed the page through them too.
 2026-12-03: one-shot v3/floating_surfaces_opaque on branch fix/ochre-opaque-dialogs (docs/plans/floating_surfaces_opaque/floating_surfaces_opaque_one_shot.md): one site.css rule makes every open dialog.card opaque, Ochre's flat-card rule skips dialogs, new test tests/browser/floating_surfaces_opaque.mjs checks four surfaces in all 28 themes, rule added to the theme guide. Verified locally; blocked on review and deployment.
+2026-12-04: deployed. ca8ec20 (PR #548) is in live 40e4b4a. Attach: the maintainer's on-site report of the same see-through Deployed dialog in Ochre, asking for the root cause and a PR, and Claude's root-cause reply. Next: the maintainer opens the Deployed dialog or a file window in Ochre on his phone. Triage: docs/feedback/triage/2026-12-04_proposals.txt.

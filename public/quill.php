@@ -1193,7 +1193,12 @@ function stateDirectory(array &$args, string $site): string
 {
     if (!empty($args['resume'])) return dirname(resolvePath($args['resume']));
     if (empty($args['state_dir'])) $args['state_dir'] = defaultStateDir();
-    return resolvePath($args['state_dir']) . '/' . hash('sha256', $site);
+    $base = resolvePath($args['state_dir']);
+    $digest = hash('sha256', $site);
+    // 16 hex characters keep the keyring's gpg-agent socket under the ~107-byte Unix limit;
+    // a folder from before that, under the full hash, is kept while it holds a key.
+    if (is_file("$base/$digest/identity.txt")) return "$base/$digest";
+    return "$base/" . substr($digest, 0, 16);
 }
 
 /** Unsigned reply, so a broken key or registration can still be reported. */

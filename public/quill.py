@@ -876,7 +876,13 @@ def state_directory(args, site):
         return Path(args.resume).expanduser().resolve().parent
     if not getattr(args, 'state_dir', None):
         args.state_dir = default_state_dir()
-    return Path(args.state_dir).expanduser().resolve() / hashlib.sha256(site.encode()).hexdigest()
+    base = Path(args.state_dir).expanduser().resolve()
+    digest = hashlib.sha256(site.encode()).hexdigest()
+    # 16 hex characters keep the keyring's gpg-agent socket under the ~107-byte Unix limit;
+    # a folder from before that, under the full hash, is kept while it holds a key.
+    if (base / digest / 'identity.txt').exists():
+        return base / digest
+    return base / digest[:16]
 
 
 def post_trouble_report(site, thread_id, body, identity_id, timeout):
