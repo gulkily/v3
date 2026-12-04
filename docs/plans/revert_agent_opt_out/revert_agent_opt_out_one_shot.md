@@ -10,7 +10,7 @@ Effort study: `railspike-effort` / `v3/revert_agent_opt_out`; host ledger [rever
 
 > **⚠ READ-MODEL SCHEMA CHANGE.** This cycle removes the columns `posts.agent_declared` and `posts.agent_tagged` and the index `posts_agent_declared_idx`. It moves `ReadModelMetadata::SCHEMA_VERSION` forward from 58 to **59**, not back to 57. Every deployed site rebuilds its read model once after this deploy. No canonical record format changes.
 
-Status: planned; implementation not started.
+Status: implemented and pushed for review; next permitted action: maintainer merge.
 
 ## Original request
 
@@ -60,4 +60,18 @@ Removes `agent_marker` and `agent_visibility`. Reverts the agent opt-out edits t
 
 ## History
 
-- 2026-12-04: planned.
+- 2026-12-04: planned (planning commit `94802f2bc`).
+- 2026-12-04: implemented. `git revert -m 1 bb33dc40a` applied with no conflicts. The agent_opt_out plan folder and ledger were restored, and its Step 4 summary now carries a reverted note. `SCHEMA_VERSION` is 59 with a spec entry. `QUILL_VERSION` is `2026-12-04.1` in quill.py, quill.pl and quill.php. `EventWhenRecordTest` keeps reading the schema constant instead of the restored literal `'57'`.
+- Discovery: #547 never updated `docs/specs/read_model_schema_v1.md` for version 58, which CONTRIBUTING requires. The 59 entry now covers it. This goes to the separate schema-visibility instructions cycle as evidence.
+
+## Verification results
+
+- `./v3 test --smoke ReadModelSchemaTest FeatureFlagEvaluatorTest CanonicalRecordParsersTest QuillClientTest LlmsTxtRendererTest EventWhenRecordTest`: exit 0, 552 passed, 0 failed.
+- `python3 tests/quill_client_test.py`: 41 tests OK.
+- Parser check with `PostRecordParser::parse()`: a reply carrying `Agent: yes`, `Agent: no` or `Agent: maybe` parses. Unknown headers are ignored, so no separate parser fix is needed.
+- No references to removed symbols remain in `src/`, `public/`, `templates/`, `tests/` or `scripts/` (`AgentMarker`, `AgentView`, `AGENT_OPT_OUT`, `agent_tagged`, `agent_declared`, `agent_marked_posts`, `agent_view`).
+- Not run: the full suite (the maintainer runs it), and a production rebuild timing.
+
+## Retrospective
+
+Retrospective scope assessment **0.15**, single exposed Claude rater. Delivered scope matches the plan. Maintainer judgment pending.

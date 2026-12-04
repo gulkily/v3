@@ -10,7 +10,6 @@ use ForumRewrite\Canonical\CanonicalPathResolver;
 use ForumRewrite\Canonical\PostReactionRecord;
 use ForumRewrite\Canonical\PostRecord;
 use ForumRewrite\Canonical\RecordReceipt;
-use ForumRewrite\Support\AgentMarker;
 use ForumRewrite\Canonical\PostRetractionRecord;
 use ForumRewrite\Canonical\RetractedPosts;
 use ForumRewrite\Canonical\ThreadLabelRecord;
@@ -189,8 +188,8 @@ final class ReadModelBuilder
     private function indexPosts(PDO $pdo): array
     {
         $insertPost = $pdo->prepare(
-            'INSERT INTO posts (post_id, created_at, thread_id, parent_id, subject, body, board_tags_json, thread_type, agent_response_json, body_format, theme, author_identity_id, retracted_at, retraction_class, retraction_attribution, ported_from, ported_author, ported_created_at, ported_by, author_label, agent_declared, sequence_number)
-             VALUES (:post_id, :created_at, :thread_id, :parent_id, :subject, :body, :board_tags_json, :thread_type, :agent_response_json, :body_format, :theme, :author_identity_id, :retracted_at, :retraction_class, :retraction_attribution, :ported_from, :ported_author, :ported_created_at, :ported_by, :author_label, :agent_declared, :sequence_number)'
+            'INSERT INTO posts (post_id, created_at, thread_id, parent_id, subject, body, board_tags_json, thread_type, agent_response_json, body_format, theme, author_identity_id, retracted_at, retraction_class, retraction_attribution, ported_from, ported_author, ported_created_at, ported_by, author_label, sequence_number)
+             VALUES (:post_id, :created_at, :thread_id, :parent_id, :subject, :body, :board_tags_json, :thread_type, :agent_response_json, :body_format, :theme, :author_identity_id, :retracted_at, :retraction_class, :retraction_attribution, :ported_from, :ported_author, :ported_created_at, :ported_by, :author_label, :sequence_number)'
         );
         $insertThread = $pdo->prepare(
             'INSERT INTO threads (root_post_id, root_post_created_at, last_activity_at, subject, body_preview, reply_count, last_post_id, board_tags_json, thread_labels_json, score_total, vote_count, event_date, event_location, event_link, event_time, event_end_date, event_when, event_end_time, retracted_at, retraction_class, retraction_attribution)
@@ -237,7 +236,6 @@ final class ReadModelBuilder
                 'event_when' => $isRetracted ? null : $record->eventWhen,
                 'event_end_time' => $isRetracted ? null : $record->eventEndTime,
                 'author_label' => (!$isRetracted ? $record->ported?->authorLabel() : null) ?? 'guest',
-                'agent_declared' => $isRetracted || $record->agent === null ? null : (int) $record->agent,
             ] + \ForumRewrite\Canonical\PortedSource::columns($isRetracted ? null : $record->ported) + [
                 'source_path' => $relativePath,
                 'source_commit_sha' => $this->sourceCommitShaForPath($relativePath),
@@ -315,7 +313,6 @@ final class ReadModelBuilder
                 'ported_created_at' => $post['ported_created_at'] ?? null,
                 'ported_by' => $post['ported_by'] ?? null,
                 'author_label' => $post['author_label'] ?? 'guest',
-                'agent_declared' => $post['agent_declared'] ?? null,
                 'sequence_number' => $post['sequence_number'],
             ]);
 
@@ -685,7 +682,6 @@ final class ReadModelBuilder
         $countedVerifiedScoredTagsByPost = [];
         $eligibleByPost = [];
         $reactionRecordsByPost = [];
-        $agentTaggedByPost = [];
         foreach ($this->progressItems('deriving_post_reaction_records', $records) as $record) {
             if (!isset($knownPosts[$record->postId])) {
                 continue;
@@ -718,9 +714,6 @@ final class ReadModelBuilder
                     continue;
                 }
 
-                if ($tag === AgentMarker::TAG) {
-                    $agentTaggedByPost[$record->postId] = true;
-                }
                 $recordCountsVerified ??= VerifiedAttribution::counts($this->repositoryRoot, $this->attributionCutoff, CanonicalPathResolver::postReaction($record->recordId), $record->authorIdentityId, $record->createdAt);
                 if ($tag === 'flag') {
                     $flaggersByPost[$record->postId][$record->authorIdentityId] = true;
@@ -765,8 +758,7 @@ final class ReadModelBuilder
                  claimed_approved_flag_count = :approved_flag_count,
                  verified_approved_flag_count = :verified_approved_flag_count,
                  is_hidden = :is_hidden,
-                 hidden_reason = :hidden_reason,
-                 agent_tagged = :agent_tagged
+                 hidden_reason = :hidden_reason
              WHERE post_id = :post_id'
         );
 
@@ -778,7 +770,6 @@ final class ReadModelBuilder
             $resolution = PostResolution::derive($reactionRecordsByPost[$postId] ?? [], $approvalState, \ForumRewrite\Support\Tagsets::forRepository($this->repositoryRoot));
             $updatePost->execute([
                 'post_tags_json' => json_encode($tags, JSON_THROW_ON_ERROR),
-                'agent_tagged' => isset($agentTaggedByPost[$postId]) ? 1 : 0,
                 'resolution_state' => $resolution['state'],
                 'resolution_set_at' => $resolution['set_at'],
                 'resolution_set_by' => $resolution['set_by'],

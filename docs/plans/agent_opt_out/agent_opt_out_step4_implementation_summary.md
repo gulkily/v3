@@ -1,5 +1,7 @@
 > **Feature plan:** [Step 1](./agent_opt_out_step1_solution_assessment.md) · [Step 2](./agent_opt_out_step2_feature_description.md) · [Step 3](./agent_opt_out_step3_development_plan.md) · [Step 4](./agent_opt_out_step4_implementation_summary.md)
 
+> **Reverted 2026-12-04.** The maintainer asked for this implementation to be undone, so it was reverted with a commit rather than by rewriting history. See [revert_agent_opt_out](../revert_agent_opt_out/revert_agent_opt_out_one_shot.md). The trigger was the read-model columns `agent_declared` and `agent_tagged`, added for a single attribute.
+
 Cycle: `v3/agent_opt_out`. Branch `plans/agent-opt-out`. Planning commits: Step 1 `2aa3e2b`, Step 2 `e5ee5c3`, Step 3 `87053e0` (verified before Stage 1).
 
 Debug mode: enabled

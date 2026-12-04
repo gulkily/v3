@@ -20,6 +20,10 @@ behind this layer.
 
 ## Schema-change contract
 
+Version 59 removes `posts.agent_declared`, `posts.agent_tagged` and the
+`posts_agent_declared_idx` index that version 58 added (agent opt-out, reverted);
+the tables are otherwise version 57's. Prior-version startup rebuild is required.
+
 Version 57 adds nullable `threads.event_end_time` from the root's `Event-End-Time`;
 prior-version startup rebuild is required.
 
@@ -792,3 +796,11 @@ Both rebuilds and incremental writes project the root's optional `Event-End-Time
 into `threads.event_end_time`. A retracted root clears this column with the other
 event fields. Reply corrections are resolved on read. Startup rebuilds version 56
 and older models before querying the new column.
+
+## Version 59 — Agent opt-out reverted
+
+Version 58 added `posts.agent_declared` and `posts.agent_tagged` for the agent
+opt-out feature. That feature was reverted
+([revert_agent_opt_out](../plans/revert_agent_opt_out/revert_agent_opt_out_one_shot.md)),
+so version 59 drops both columns and their index. The version moves forward rather than
+back to 57 so that every deployed model, whether stamped 57 or 58, rebuilds once.

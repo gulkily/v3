@@ -522,19 +522,5 @@ class SignInTest(unittest.TestCase):
                 quill.saved_key(args, 'https://forum.example')
 
 
-
-class AgentValueTest(unittest.TestCase):
-    """Quill marks posts Agent: yes on sites that read it; --human sends Agent: no."""
-
-    def test_default_is_agent_and_human_opts_out(self):
-        self.assertEqual('yes', quill.agent_value(argparse.Namespace()))
-        self.assertEqual('yes', quill.agent_value(argparse.Namespace(human=False)))
-        self.assertEqual('no', quill.agent_value(argparse.Namespace(human=True)))
-
-    def test_thread_and_reply_accept_human(self):
-        args = quill.parser().parse_args(['--site', 'https://forum.example', 'reply', '--human', '--thread', 't'])
-        self.assertTrue(args.human)
-        self.assertFalse(quill.parser().parse_args(['--site', 'https://forum.example', 'thread']).human)
-
 if __name__ == '__main__':
     unittest.main()
