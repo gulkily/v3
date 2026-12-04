@@ -9,6 +9,7 @@ workflow meaning. Missing steps are not reconstructed. Standalone assessments,
 checklists, and proposals remain at the top level or in the collections below.
 
 ## Awaiting review before merge
+- [Revert agent opt-out](revert_agent_opt_out/revert_agent_opt_out_one_shot.md) — one-shot: undoes the agent opt-out feature (#547) with a revert commit; **read-model schema change** (drops two `posts` columns, schema 59).
 - [ZenMemes ensō icon](zenmemes_enso_icon/zenmemes_enso_icon_one_shot.md) — one-shot: the ZenMemes favicon, app icons and launch images become an ensō brush circle instead of the letter Z.
 - [Profile fingerprint selects cleanly](profile_fingerprint_select/profile_fingerprint_select_one_shot.md) — one-shot: the slug under a profile's name selects as one unit, so a triple-click copies it without trailing line breaks.
 - [Retire the test-file registration check](retire_test_file_registration/retire_test_file_registration_one_shot.md) — one-shot: removes TestFileRegistrationTest, which enforced listing test files that the runner now discovers automatically.
