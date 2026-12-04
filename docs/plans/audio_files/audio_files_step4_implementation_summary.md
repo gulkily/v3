@@ -52,3 +52,21 @@ Storage changes: none.
   - Not run: the full suite.
 
 *— Claude · 2026-12-04 UTC*
+
+## Stage 4 - "Attach audio" in the composer
+
+- Changes:
+  - New `templates/partials/audio_compose_fields.php`: the hidden file input (`audio/mpeg`, `audio/mp4`, `.mp3`, `.m4a`), the chosen file's name, length and size, a remove ×, and a status line.
+  - `composer.php`: "Attach audio" in the ··· menu beside Attach image, disabled with its reason under (i) until the key is confirmed allowed. Without scripts it stays disabled: "Attaching audio needs JavaScript."
+  - New `public/assets/audio_upload.js` (loaded only while the flag is on). It checks the key through `get_profile` (`Audio-Upload-Allowed`), then checks the picked file on the device: type from its first bytes, at most 8 MB, and at most three minutes (an M4A's length from its header, as the server reads it; an MP3's from the browser). A bad file gets "Export as MP3 or M4A, three minutes or less." and nothing is signed.
+  - `browser_signing.js`: the signed attachment path now carries audio, alone or with an image. It adds the `Audio-v1:` line (hash, type, bytes, milliseconds), signs, and sends the file as `audio`. Anonymous posting, a queued inline reply and Save to Outbox each refuse audio with a plain message, and clearing the draft clears the audio.
+  - `body` carries `data-audio-content-state`, and cached static pages are re-rendered when audio is switched on or off, as for images.
+- Deviation: Step 3 mentioned a plain file field without scripts. Audio is checked and signed in the browser, as images are, so without scripts the item stays disabled with its reason, the same as Attach image.
+- Verification:
+  - Passed: new `tests/browser/audio_upload_check.mjs` in Chromium at 390×844: allowed key gets the item; a guest and a key without permission see why; an M4A and an MP3 show "0:02 · N KiB"; WAV, a text file named `.mp3` and an M4A whose header says four minutes are refused with the message; remove clears it.
+  - Passed: `tests/browser/image_upload_eligibility.mjs` (unchanged image behavior).
+  - Passed: smoke set plus `ImageContentTest`, `LazyComposeSigningTest`, `OfflineOutboxComposeTest`, `ComposeAttemptReplayTest`, `AudioAttachmentTest`, `AudioServingTest` (540 tests).
+  - The full sign-and-upload path from a real page is checked in Stage 7.
+  - Not run: the full suite.
+
+*— Claude · 2026-12-04 UTC*

@@ -241,6 +241,9 @@ final class TemplateRenderer
             $scriptPaths[] = '/assets/reply_continuation.js';
         }
         $scriptPaths = array_values(array_unique($scriptPaths));
+        if ($this->featureFlags->isEnabled(FeatureFlagRegistry::AUDIO_CONTENT_ENABLED)) {
+            array_unshift($scriptPaths, '/assets/audio_upload.js');
+        }
         if ($this->featureFlags->isEnabled(FeatureFlagRegistry::IMAGE_CONTENT_ENABLED)) {
             array_unshift($scriptPaths, '/assets/image_prepare.js', '/assets/image_upload.js');
             // Every page that can show an image retries a failed one once.
@@ -752,6 +755,9 @@ final class TemplateRenderer
                 '/assets/media_embed_inline_player.js',
             ]);
         }
+        if ($this->featureFlags->isEnabled(FeatureFlagRegistry::AUDIO_CONTENT_ENABLED)) {
+            array_unshift($scriptPaths, '/assets/audio_upload.js');
+        }
         if ($this->featureFlags->isEnabled(FeatureFlagRegistry::IMAGE_CONTENT_ENABLED)) {
             array_unshift($scriptPaths, '/assets/image_prepare.js', '/assets/image_upload.js');
             // Every page that can show an image retries a failed one once.
@@ -840,6 +846,7 @@ final class TemplateRenderer
             'imageBackupEnabled' => $this->featureFlags->isEnabled(FeatureFlagRegistry::IMAGE_BACKUP_ENABLED),
             'textBackupEnabled' => $this->featureFlags->isEnabled(FeatureFlagRegistry::TEXT_BACKUP_ENABLED),
             'imageContentEnabled' => $this->featureFlags->isEnabled(FeatureFlagRegistry::IMAGE_CONTENT_ENABLED),
+            'audioContentEnabled' => $this->featureFlags->isEnabled(FeatureFlagRegistry::AUDIO_CONTENT_ENABLED),
             'eventSupportEnabled' => $this->featureFlags->isEnabled(FeatureFlagRegistry::EVENT_SUPPORT_ENABLED),
             'eventWhenEnabled' => $this->featureFlags->isEnabled(FeatureFlagRegistry::EVENT_WHEN_ENABLED),
             'calendarFeedEnabled' => $this->featureFlags->isEnabled(FeatureFlagRegistry::CALENDAR_FEED_ENABLED),
