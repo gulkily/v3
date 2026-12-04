@@ -364,6 +364,12 @@ final class TemplateRenderer
             'themeHintCookieName' => ThemeRegistry::THEME_HINT_COOKIE,
             // Layered interface: /layer.css carries the per-visitor hiding rules (see LayerSetting).
             'layerStylesheetPath' => LayerSetting::enabled($this->featureFlags) ? LayerSetting::STYLESHEET_PATH : null,
+            // The π's no-script link returns to this page.
+            'layerSwitchHref' => LayerSetting::enabled($this->featureFlags)
+                ? LayerSetting::SWITCH_PATH . '?toggle=advanced&return=' . rawurlencode(LayerSetting::safeReturnPath(
+                    $this->requestPath !== null ? (string) (parse_url((string) ($this->requestPath)(), PHP_URL_PATH) ?: '/') : '/',
+                ))
+                : null,
             'themeLegacyAliases' => ThemeRegistry::LEGACY_ALIASES,
             'approvedMembersOnlyEnabled' => $this->featureFlags->isEnabled(FeatureFlagRegistry::APPROVED_MEMBERS_ONLY),
             'automaticGuestKeypairEnabled' => $this->featureFlags->isEnabled(FeatureFlagRegistry::AUTOMATIC_GUEST_KEYPAIR_ENABLED),

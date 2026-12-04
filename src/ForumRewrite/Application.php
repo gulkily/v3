@@ -1651,6 +1651,29 @@ final class Application
             return;
         }
 
+        // Layered interface: the π's switch. Works without scripts: sets the cookie and returns to the page.
+        if ($path === \ForumRewrite\View\LayerSetting::SWITCH_PATH
+            && \ForumRewrite\View\LayerSetting::enabled($this->featureFlags())) {
+            $current = \ForumRewrite\View\LayerSetting::fromCookie(
+                isset($_COOKIE[\ForumRewrite\View\LayerSetting::COOKIE]) ? (string) $_COOKIE[\ForumRewrite\View\LayerSetting::COOKIE] : null,
+            );
+            $next = \ForumRewrite\View\LayerSetting::applySwitch(
+                $current,
+                (string) ($query['toggle'] ?? ''),
+                isset($query['beginner']) ? (string) $query['beginner'] : null,
+                (int) floor(microtime(true) * 1000),
+            );
+            $secure = (($_SERVER['HTTPS'] ?? '') !== '' && ($_SERVER['HTTPS'] ?? '') !== 'off')
+                || strtolower((string) ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '')) === 'https';
+            $this->sendRedirect(
+                \ForumRewrite\View\LayerSetting::safeReturnPath(isset($query['return']) ? (string) $query['return'] : null),
+                $next['advanced'] ? 'Advanced view on.' : 'Advanced view off.',
+                303,
+                [\ForumRewrite\View\LayerSetting::setCookieHeader($next, $secure), 'Cache-Control: private, no-store'],
+            );
+            return;
+        }
+
         // Layered interface: the only per-visitor part of a page. Never cached across visitors.
         if ($path === \ForumRewrite\View\LayerSetting::STYLESHEET_PATH
             && \ForumRewrite\View\LayerSetting::enabled($this->featureFlags())) {

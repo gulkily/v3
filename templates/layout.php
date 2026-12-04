@@ -487,6 +487,9 @@
 <?php endforeach; ?>
     </footer>
 <?php endif; ?>
+<?php if (($layerSwitchHref ?? null) !== null): ?>
+    <a class="layer-pi" href="<?= $e($layerSwitchHref) ?>" aria-label="Switch advanced view" data-layer-switch>π</a>
+<?php endif; ?>
     <footer class="site-status-bar" aria-hidden="true">
       <span class="site-status-bar__panel">Page 1</span>
       <span class="site-status-bar__panel">Sec 1</span>

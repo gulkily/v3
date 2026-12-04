@@ -48,3 +48,19 @@ Planning commits verified on `plans/layered-interface`: Step 1 (`314490a`), Step
   - Not run: the full suite, and the screenshots from Step 3. Those wait for a browser pass after Stage 3, when the π exists.
 
 *— Claude · 2026-12-04 UTC*
+
+## Stage 3 - the π without JavaScript
+
+- Changes:
+  - The π is a plain link in the bottom-right corner of every page while the flag is on (`templates/layout.php`). It has `aria-label="Switch advanced view"` and nothing visible besides the glyph, per Ilya. It sits outside the status bar, which screen readers skip.
+  - New route `/layer` (`Application.php`). `?toggle=advanced` flips advanced and leaves beginner as it is. `?beginner=0|1` sets beginner, ready for "I already know this stuff". The route writes the `layer-hint` cookie (two years, `SameSite=Lax`, `Secure` over HTTPS, readable by scripts for Stage 4) and redirects 303 to `?return=`.
+  - `LayerSetting::safeReturnPath()` keeps the return on this site. It rejects absolute URLs, `//host`, backslashes and control characters.
+  - The π's look lives in `/layer.css`, so pages stay the same for every visitor. It is dim (opacity 0.25) with a 44px tap target, and lit (full opacity, theme link colour, bold) while advanced is on, hover and focus included.
+- Verification:
+  - Passed: `LayerSettingTest` (7 tests). It covers the switch logic, cookie header, return path checks, π styles, the π link on the item page, the route answering on and off, and no π and no route with the flag off.
+  - Passed: new `tests/browser/layer_switch.mjs` in Chromium at 375×667, with scripts off and on. The item page starts basic (top section hidden, Back to thread shown) and the π measures at least 44px and is dim. A click turns advanced on, shows the top section and lights the π. Tab reaches the π, and Enter turns advanced off again.
+  - Passed: smoke set plus `AppNavigationPlacementTest`, `BoardListTest`, `GalleryPageTest`, `LocalAppSmokeTest`, `PostSignalsTemplateTest`, `PresentationProfileMatrixTest`, `VersionCheckBehaviorTest` and `FeatureFlagEvaluatorTest` (537 tests).
+  - Not run: the full suite.
+- Found and fixed while testing: the hover rule dimmed the lit π right after a click. The lit rule now covers hover and focus too.
+
+*— Claude · 2026-12-04 UTC*

@@ -27,6 +27,9 @@ final class LayerSetting
 {
     public const COOKIE = 'layer-hint';
     public const STYLESHEET_PATH = '/layer.css';
+    /** The π link and the no-script switch: GET /layer?toggle=advanced&return=/path */
+    public const SWITCH_PATH = '/layer';
+    private const COOKIE_MAX_AGE = 63072000; // two years
 
     /** @return array{beginner: bool, advanced: bool, at: int} */
     public static function defaults(): array
@@ -75,7 +78,8 @@ final class LayerSetting
             $hidden[] = '.layer-advanced-beginner';
         }
         $css = "/* Layered interface: beginner " . ($setting['beginner'] ? 'on' : 'off')
-            . ', advanced ' . ($setting['advanced'] ? 'on' : 'off') . " (from the layer-hint cookie). */\n";
+            . ', advanced ' . ($setting['advanced'] ? 'on' : 'off') . " (from the layer-hint cookie). */\n"
+            . self::piStyles($setting['advanced']);
 
         return $hidden === [] ? $css : $css . implode(', ', $hidden) . " { display: none !important; }\n";
     }
@@ -111,6 +115,63 @@ final class LayerSetting
         $layer = self::NAV_LAYERS[$section] ?? null;
 
         return $layer === null ? '' : self::cls($layer);
+    }
+
+    /**
+     * The π: a small glyph in the bottom-right corner, easy to miss, with a tap target of at
+     * least 44px. Lit (full opacity, theme link colour) while advanced is on. Styled here so
+     * pages stay the same for every visitor.
+     */
+    private static function piStyles(bool $advanced): string
+    {
+        $css = ".layer-pi { position: fixed; right: 0; bottom: 0; z-index: 50; display: inline-flex;"
+            . " align-items: center; justify-content: center; min-width: 44px; min-height: 44px;"
+            . " color: inherit; opacity: 0.25; font-size: 0.85rem; line-height: 1; text-decoration: none; }\n"
+            . ".layer-pi:hover, .layer-pi:focus-visible { opacity: 0.6; }\n"
+            . ".layer-pi:focus-visible { outline: 2px solid currentColor; outline-offset: -6px; }\n";
+        if ($advanced) {
+            $css .= ".layer-pi, .layer-pi:hover, .layer-pi:focus-visible { opacity: 1; color: var(--link, currentColor); font-weight: 700; }\n";
+        }
+
+        return $css;
+    }
+
+    /** A same-site path to return to, or '/' when the value is missing or points elsewhere. */
+    public static function safeReturnPath(?string $value): string
+    {
+        $value = (string) $value;
+        if ($value === '' || $value[0] !== '/' || str_starts_with($value, '//') || str_contains($value, '\\') || preg_match('/[\x00-\x1f\x7f]/', $value) === 1) {
+            return '/';
+        }
+
+        return $value;
+    }
+
+    /**
+     * The no-script switch: flip advanced (π) or turn beginner off/on, keeping the other switch.
+     *
+     * @param array{beginner: bool, advanced: bool, at: int} $current
+     * @return array{beginner: bool, advanced: bool, at: int}
+     */
+    public static function applySwitch(array $current, string $toggle, ?string $beginner, int $nowMilliseconds): array
+    {
+        $next = $current;
+        if ($toggle === 'advanced') {
+            $next['advanced'] = !$current['advanced'];
+        }
+        if ($beginner === '0' || $beginner === '1') {
+            $next['beginner'] = $beginner === '1';
+        }
+        $next['at'] = $nowMilliseconds;
+
+        return $next;
+    }
+
+    /** The Set-Cookie header value for a setting. Readable by scripts (Stage 4 keeps localStorage in step). */
+    public static function setCookieHeader(array $setting, bool $secure): string
+    {
+        return 'Set-Cookie: ' . self::COOKIE . '=' . self::toCookie($setting) . '; Path=/; Max-Age=' . self::COOKIE_MAX_AGE
+            . '; SameSite=Lax' . ($secure ? '; Secure' : '');
     }
 
     /** Whether this site shows the layered interface: any site can turn it on with its flag (off by default). */
