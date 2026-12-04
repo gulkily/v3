@@ -132,6 +132,10 @@ final class TemplateRenderer
         $pageData['privateMessageCacheEnabled'] ??= $this->featureFlags->isEnabled(FeatureFlagRegistry::PRIVATE_MESSAGE_CACHE_ENABLED);
         // Layered interface: page templates add base-only helpers (such as Back to thread) only when it is on.
         $pageData['layeredInterfaceEnabled'] ??= LayerSetting::enabled($this->featureFlags);
+        // The "I already know this stuff" ✕ on beginner shortcuts: a plain link that also works without scripts.
+        $pageData['layerBeginnerOffHref'] ??= $pageData['layeredInterfaceEnabled']
+            ? LayerSetting::SWITCH_PATH . '?beginner=0&return=' . rawurlencode($this->layerReturnPath())
+            : null;
         $content = $this->renderFile('pages/' . $pageTemplate, $pageData);
         $hasQueryDialog = $pageTemplate === 'codebase_state.php' || !empty($pageData['listingQuery']);
         if ($hasQueryDialog) {
@@ -368,9 +372,7 @@ final class TemplateRenderer
             'layerStylesheetPath' => LayerSetting::enabled($this->featureFlags) ? LayerSetting::STYLESHEET_PATH : null,
             // The π's no-script link returns to this page.
             'layerSwitchHref' => LayerSetting::enabled($this->featureFlags)
-                ? LayerSetting::SWITCH_PATH . '?toggle=advanced&return=' . rawurlencode(LayerSetting::safeReturnPath(
-                    $this->requestPath !== null ? (string) (parse_url((string) ($this->requestPath)(), PHP_URL_PATH) ?: '/') : '/',
-                ))
+                ? LayerSetting::SWITCH_PATH . '?toggle=advanced&return=' . rawurlencode($this->layerReturnPath())
                 : null,
             'themeLegacyAliases' => ThemeRegistry::LEGACY_ALIASES,
             'approvedMembersOnlyEnabled' => $this->featureFlags->isEnabled(FeatureFlagRegistry::APPROVED_MEMBERS_ONLY),
@@ -1281,5 +1283,13 @@ final class TemplateRenderer
     public function assetPath(string $path): string
     {
         return AssetFingerprint::fingerprintedPath(dirname($this->templateRoot) . '/public', $path);
+    }
+
+    /** Where the layer switch links send the visitor back to: this page's path (no query, so pages stay cacheable). */
+    private function layerReturnPath(): string
+    {
+        return LayerSetting::safeReturnPath(
+            $this->requestPath !== null ? (string) (parse_url((string) ($this->requestPath)(), PHP_URL_PATH) ?: '/') : '/',
+        );
     }
 }

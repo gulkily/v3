@@ -5,7 +5,7 @@
 <?php endif; ?>
 <?= $indent($partial('partials/visitor_intro.php', []), 1) ?>
 <?php if (!$isQdbInstance && ($boardControls ?? true)): ?>
-  <article class="card">
+  <article class="card<?= \ForumRewrite\View\LayerSetting::cls('advanced') ?>">
     <div class="nav board-controls-nav<?= \ForumRewrite\View\LayerSetting::cls('advanced') ?>">
       <a class="nav-link" href="/tags/">Tags</a>
 <?php foreach ($viewOptions as $option): ?>
@@ -21,6 +21,9 @@
 <?php endif; ?>
     </div>
   </article>
+<?php endif; ?>
+<?php if (!empty($layeredInterfaceEnabled) && !($isQdbInstance ?? false) && ($boardControls ?? true)): ?>
+<?= $indent($partial('partials/layer_shortcuts.php', ['layerBeginnerOffHref' => $layerBeginnerOffHref]), 1) ?>
 <?php endif; ?>
 <?php if (!empty($pagination)): ?>
 <?= $indent($partial('partials/board_pagination_nav.php', ['pagination' => $pagination]), 0) ?>

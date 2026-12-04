@@ -14,6 +14,9 @@
     'gettingStarted' => $showGettingStarted ?? false,
 ]), 1) ?>
 <?php endif; ?>
+<?php if (!empty($layeredInterfaceEnabled) && !($isQdbInstance ?? false) && ($boardControls ?? true)): ?>
+<?= $indent($partial('partials/layer_shortcuts.php', ['layerBeginnerOffHref' => $layerBeginnerOffHref]), 1) ?>
+<?php endif; ?>
 <?php $composer = $partial('partials/board_thread_composer.php', ['pendingThreadPosition' => $composerAtBottom ? 'top' : 'after']); ?>
 <?php if (!$composerAtBottom): ?>
 <?= $composer ?>

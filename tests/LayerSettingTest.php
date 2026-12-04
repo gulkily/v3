@@ -153,8 +153,26 @@ final class LayerSettingTest
                 $_COOKIE = [LayerSetting::COOKIE => '1.1.1764860000000'];
                 assertStringContains('Advanced view off.', $get('/layer?toggle=advanced&return=%2F'), $siteId);
                 $_COOKIE = [];
+                // Stage 5: beginner shortcuts on the board, with a ✕ that turns beginner off only.
+                $board = $get('/threads/');
+                assertStringContains('<nav class="layer-shortcuts layer-beginner" aria-label="Shortcuts">', $board, $siteId);
+                assertStringContains("href=\"/threads/?view=all&amp;sort=newest\">What's new</a>", $board, $siteId);
+                assertStringContains('href="/threads/?view=all&amp;sort=top">Most liked</a>', $board, $siteId);
+                assertStringContains('href="/layer?beginner=0&amp;return=%2Fthreads%2F" data-layer-beginner="0" aria-label="I already know this stuff"', $board, $siteId);
+                $_COOKIE = [LayerSetting::COOKIE => '1.1.1764860000000'];
+                assertStringContains('Beginner shortcuts off.', $get('/layer?beginner=0&return=%2Fthreads%2F'), $siteId);
+                $_COOKIE = [];
+                // The About π line is mitrapclub's own copy.
+                $about = $get('/about/');
+                if ($siteId === 'mitrapclub') {
+                    assertStringContains('<p data-layer-help><strong>Where is everything?</strong> Did you click the π?</p>', $about, $siteId);
+                } else {
+                    assertStringNotContains('data-layer-help', $about, $siteId);
+                }
                 unset($_SERVER['REQUEST_URI']);
                 $flags(null);
+                assertStringNotContains('layer-shortcuts', $get('/threads/'), $siteId . ': no shortcuts with the flag off');
+                assertStringNotContains('Did you click the π?', $get('/about/'), $siteId . ': no π line with the flag off');
                 assertStringNotContains('Back to thread', $get('/posts/reply-001'), $siteId . ': no back link with the flag off');
                 assertStringNotContains('layer-pi', $get('/posts/reply-001'), $siteId . ': no π with the flag off');
                 assertStringNotContains('Advanced view', $get('/layer?toggle=advanced'), $siteId . ': no switch with the flag off');

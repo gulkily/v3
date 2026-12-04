@@ -1667,7 +1667,9 @@ final class Application
                 || strtolower((string) ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '')) === 'https';
             $this->sendRedirect(
                 \ForumRewrite\View\LayerSetting::safeReturnPath(isset($query['return']) ? (string) $query['return'] : null),
-                $next['advanced'] ? 'Advanced view on.' : 'Advanced view off.',
+                isset($query['beginner']) && !isset($query['toggle'])
+                    ? ($next['beginner'] ? 'Beginner shortcuts on.' : 'Beginner shortcuts off.')
+                    : ($next['advanced'] ? 'Advanced view on.' : 'Advanced view off.'),
                 303,
                 [\ForumRewrite\View\LayerSetting::setCookieHeader($next, $secure), 'Cache-Control: private, no-store'],
             );

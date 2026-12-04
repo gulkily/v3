@@ -7,6 +7,9 @@
 <?php foreach ($aboutContent['shortParagraphs'] as $paragraph): ?>
       <p><?= $paragraph ?></p>
 <?php endforeach; ?>
+<?php if (!empty($layeredInterfaceEnabled) && ($aboutContent['layerHelp'] ?? null) !== null): ?>
+      <p data-layer-help><?= $aboutContent['layerHelp'] ?></p>
+<?php endif; ?>
     </section>
 <?php else: ?>
     <section class="about-section" data-about-section="intro">

@@ -77,3 +77,21 @@ Planning commits verified on `plans/layered-interface`: Step 1 (`314490a`), Step
   - Not run: the full suite.
 
 *— Claude · 2026-12-04 UTC*
+
+## Stage 5 - beginner shortcuts, the ✕ and the π line
+
+Approved by Ilya by voice ("I approve stage five"). Per the inventory, no beginner tips for now, so this stage is the shortcuts, their ✕ and the About line.
+
+- Changes:
+  - New `templates/partials/layer_shortcuts.php` (inventory 16a), beginner layer, on the card board and the list board while the flag is on: "What's new" (`/threads/?view=all&sort=newest`) and "Most liked" (`sort=top`), wording as Ilya chose.
+  - An "I already know this stuff" ✕ on the shortcuts: `/layer?beginner=0&return=<this page>`, with `data-layer-beginner="0"` so `layer_switch.js` makes it instant. It turns beginner off and leaves advanced alone. The route now answers "Beginner shortcuts off." for it.
+  - mitrapclub's About adds "**Where is everything?** Did you click the π?" (`layerHelpParagraph` in `ProfilePresentationContent`), shown only while the flag is on.
+  - Fix found in screenshots: the board controls left an empty card in the basic view. The card itself is now marked advanced too.
+- Verification:
+  - Passed: `LayerSettingTest` (shortcut links and ✕ href, the route message, the π line on mitrapclub only, nothing with the flag off).
+  - Passed: `tests/browser/layer_switch.mjs`, new checks with and without scripts: shortcuts show by default, ✕ has a 44px target, hides them, the cookie becomes `0.1.*` and the advanced controls stay.
+  - Passed: smoke set plus related tests. Screenshots at 375px on mitrapclub: board with beginner on and off, About.
+  - Fixed a pre-existing failure, `PlainSiteTest`: `/docs/` lists the plan folder `calendar_test_zenmemes_zone`, which the branding scan read as ZenMemes branding. The scan now skips plan folder links.
+  - Not run: the full suite.
+
+*— Claude · 2026-12-04 UTC*

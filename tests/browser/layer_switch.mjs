@@ -94,6 +94,30 @@ try {
     console.log('ok newer copy wins on load');
     await context.close();
   }
+
+  // Stage 5: the beginner shortcuts show by default; ✕ hides them and leaves advanced as it was.
+  for (const javaScriptEnabled of [false, true]) {
+    const label = javaScriptEnabled ? 'with scripts' : 'without scripts';
+    const context = await browser.newContext({ serviceWorkers: 'block', javaScriptEnabled, viewport: { width: 375, height: 667 } });
+    await context.addCookies([{ name: 'layer-hint', value: '1.1.' + Date.now(), url: base }]);
+    const page = await context.newPage();
+    const boardUrl = `${base}/threads/`;
+    await page.goto(boardUrl);
+    const shortcuts = page.locator('.layer-shortcuts');
+    assert.equal(await shortcuts.isVisible(), true, `${label}: shortcuts shown while beginner is on`);
+    const dismiss = shortcuts.locator('.layer-dismiss');
+    const box = await dismiss.boundingBox();
+    assert.ok(box && box.width >= 44 && box.height >= 44, `${label}: ✕ tap target is at least 44px`);
+    await dismiss.click();
+    await page.waitForURL(boardUrl);
+    await shortcuts.waitFor({ state: 'hidden', timeout: 2000 }).catch(() => {});
+    assert.equal(await shortcuts.isVisible(), false, `${label}: shortcuts hidden after ✕`);
+    const cookie = (await context.cookies(base)).find(c => c.name === 'layer-hint')?.value ?? '';
+    assert.match(cookie, /^0\.1\.\d+$/, `${label}: ✕ turned beginner off and left advanced on`);
+    assert.equal(await page.locator('.board-toolbar, .board-controls-nav').first().isVisible(), true, `${label}: advanced controls still shown`);
+    console.log(`ok ✕ ${label}`);
+    await context.close();
+  }
 } finally {
   await browser?.close();
   server.kill();
