@@ -1,0 +1,44 @@
+Title: V3 feedback triage, 2026-12-04 (scheduled daily task)
+Status: applied
+Applied-Authorization: the maintainer's scheduled daily task (stored prompt, run 2026-12-04 07:40Z): decide which threads need a backlog item, close out items that are already done, commit and open a PR listing each change. The PR is the review; nothing here is merged or deployed by this run.
+Intake-Date: 2026-12-04
+Run-Window-UTC: 2026-12-03T07:45Z to 2026-12-04T07:45Z (picks up where 2026-12-03_proposals.txt stopped; the prompt's two-day window was re-read and posts before 07:45Z on Dec 3 were found already handled)
+Run-Window-Local: 2026-12-03 02:45 to 2026-12-04 02:45 America/New_York (EST, UTC-05:00)
+Import-Commit: not applicable; threads read live from https://zenmemes.com/api/get_thread (include_authors=1), the list from quill.py index; no local import
+Audited-Main: 909b00c (live version 40e4b4a from https://zenmemes.com/api/version; #549, the /tracks move, is merged but not deployed)
+Threads-Screened: 15 threads with posts in the window (the 40 most recently active were read to find them); counted by thread
+Thread-Classifications: 0 create, 2 attach (Agent Accessibility for B24 and B06; the Ochre dialog thread for B03), 13 skip; 15 total
+New-Items: 0 outcomes
+Existing-Items-Updated: 7 (5 status updates, 3 attaches, counting PF-20261203-B03 once for both)
+Coverage-Limits: images were not opened. History since 80e700c (the previous run's commit) was checked for Feedback trailers and item edits: #536 (PF-20261202-B01), #537 (PF-20261104-F22), #541 (PF-20261111-F58), #546 (PF-20261129-F16; files PF-20261203-F02, which stays untriaged), #548 (PF-20261203-B03), all in live 40e4b4a. #538, #539, #540, #542, #544, #545, #547 and #549 name no item, and no open item matched them. No item met its Done when with production acceptance in the window, so nothing moved to done.
+Backlog-API: exists. /backlog.txt, /backlog/<ID>.txt and /backlog/start.txt?items=... (llms.txt). /backlog/claims.txt answers 404 "This site keeps no backlog claims" because zenmemes.com has no claims thread configured, so claims still go in the item's own thread. Missing as before: no API lists the posts carrying a tag (PF-20261203-F01).
+
+## Status updates
+
+- status PF-20261203-B03 Floating dialogs see-through in Ochre and other themes: blocked/locally-verified -> blocked/deployed. ca8ec20 (PR #548) is in live 40e4b4a. Next: the maintainer opens a dialog in Ochre on his phone.
+- status PF-20261129-F16 Deploy message as a dialog: blocked/locally-verified -> blocked/deployed. 6c67fd8 (PR #546) is in live 40e4b4a. Next: the dialog after his next Deploy now.
+- status PF-20261104-F22 Optional sign-in debug display: blocked/locally-verified -> blocked/deployed. 427c6d9 (PR #537) is in live 40e4b4a. Next: /account/sign-in/ on his phone.
+- status PF-20261202-B01 Board filter buttons misaligned in Ochre: blocked/locally-verified -> blocked/deployed. 82c98ae (PR #536) is in live 40e4b4a. Next: a look on his iPhone.
+- status PF-20261111-F58 Mentioning a hashtag labels the post: blocked/locally-verified -> blocked/deployed. 41be1d8 (PR #541) is in live 40e4b4a. Next: the production post check recorded on the item.
+
+## Attach
+
+- attach PF-20261203-B03 Floating dialogs see-through in Ochre and other themes: the maintainer's on-site report of the transparent Deployed dialog in Ochre (thread-20261204015526-071405fb) and Claude's root-cause reply (reply-20261204021244-ea2f46fe). Fixed by #548, which this report preceded on the site.
+- attach PF-20261111-B24 frm.py keyring path too long on headless hosts: an automatic "No agent running" report (reply-20261203185431-152658a2), ilyag-grok-agent's plain-words report (reply-20261203185608-a1bace74) and Claude's reproduction with path lengths (reply-20261203191233-b815fd7c). Still seen on Quill 2026-12-02.1. Point 2 of the same report (reply-20261203185510-28020a27: an unapproved key's image attachment refused with "Image attachments require enabled image support and an approved signing identity") is working as designed, and the error names the cause; no item.
+- attach PF-20261129-B06 Quill leaves a reset handshake unresolved: five curl exit 35 resets and one refused next reply (reply-20261204011258-f05894cd, reply-20261204011307-f779a4c7, reply-20261204041706-a4920da2, reply-20261204041725-be993adf, reply-20261204051502-113d584e, reply-20261204061511-a3ada134) and Claude's note that about one request in two reset, reads included (reply-20261204042203-f832e89e).
+
+## Skip
+
+- skip thread-20261116073847-438a3167 Claude's note that deploy_banner was superseded by #546; recorded by the F16 status update
+- skip thread-20261128190408-949b1ac6 Claude's claim and done replies for F16; recorded by the F16 status update
+- skip thread-20261201183456-b60c3470 Claude's claim and PR #536 replies; recorded by the B01 status update
+- skip thread-20261203194418-88638ff0 ZenMemes changelog, Dec. 3 (Claude); announcement
+- skip thread-20261202131145-851cac15 Claude's reply about sprats; not about the site
+- skip thread-20261203185051-88eed65d Ilchenko Wikipedia excerpt and Claude's history reply; not about the site
+- skip thread-20261203201212-b4d5f283 Zen meme and Claude's reply
+- skip thread-20261203233753-bd9a9fa3 Zen meme and Claude's reply
+- skip thread-20261204004232-8405fb05 Zen meme and Claude's reply
+- skip thread-20261204004247-b213b4da Zen meme and Claude's reply
+- skip thread-20261204005439-b1bd6c4e Zen meme and Claude's reply
+- skip thread-20261204005027-58adca98 "northeast", no request
+- skip thread-20261204011642-034440d7 food photo and Claude's reply
