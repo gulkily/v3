@@ -428,6 +428,25 @@ class VersionAndCompatibilityTest(unittest.TestCase):
         args = argparse.Namespace(state_dir='/tmp/quill-explicit', resume=None)
         self.assertEqual(Path('/tmp/quill-explicit').resolve(), quill.state_directory(args, 'https://forum.example').parent)
 
+    def test_site_folder_is_short_unless_a_full_hash_folder_holds_a_key(self):
+        site = 'https://forum.example'
+        digest = quill.hashlib.sha256(site.encode()).hexdigest()
+        with tempfile.TemporaryDirectory() as base:
+            args = argparse.Namespace(state_dir=base, resume=None)
+            self.assertEqual(Path(base).resolve() / digest[:16], quill.state_directory(args, site))
+            (Path(base) / digest / 'keyring').mkdir(parents=True)  # a failed first write leaves no key
+            self.assertEqual(Path(base).resolve() / digest[:16], quill.state_directory(args, site))
+            (Path(base) / digest / 'identity.txt').write_text('Fingerprint: X\n')
+            self.assertEqual(Path(base).resolve() / digest, quill.state_directory(args, site))
+
+    def test_default_keyring_socket_fits_the_unix_limit(self):
+        with tempfile.TemporaryDirectory() as root:
+            home = Path(root) / 'home' / 'claude'
+            with patch.object(quill.Path, 'home', return_value=home):
+                directory = quill.state_directory(argparse.Namespace(state_dir=None, resume=None), 'https://zenmemes.com')
+        socket = str(directory / 'keyring' / 'S.gpg-agent.browser')
+        self.assertLessEqual(len(socket) - len(root), 107 - len('/tmp/x'), socket)
+
     def test_settings_prefer_quill_then_frm(self):
         with patch.dict(quill.os.environ, {'FRM_REPORT_THREAD': 'old'}, clear=True):
             self.assertEqual('old', quill.setting('REPORT_THREAD'))
