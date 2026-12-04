@@ -75,7 +75,7 @@ try {
   assert.equal(probe.status(), 206, 'Safari-style range probe');
   assert.equal(probe.headers()['content-range'], `bytes 0-1/${memo.length}`);
   const download = await context.request.get(base + (await player.locator('.post-audio__download').getAttribute('href')));
-  assert.match(download.headers()['content-disposition'], /^attachment; filename="Audio\.m4a"$/);
+  assert.equal(download.headers()['content-disposition'], `attachment; filename="${hash}.m4a"`, 'named by its hash, like images');
 
   assert.deepEqual(errors, [], 'no page errors');
   console.log('ok audio end to end');

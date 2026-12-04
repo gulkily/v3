@@ -34,6 +34,7 @@ final class AudioServingTest
         assertSame('Friday verse.m4a', AudioController::downloadName('Friday verse', 'm4a'));
         assertSame('beat.mp3', AudioController::downloadName('beat.mp3', 'mp3'));
         assertSame('audio.mp3', AudioController::downloadName('../"', 'mp3'));
+        assertSame(str_repeat('d', 64) . '.m4a', AudioController::downloadName('', 'm4a', str_repeat('d', 64)), 'no title: named by its hash, like images');
         assertSame('evilname.m4a', AudioController::downloadName("evil\"\r\nname", 'm4a'));
     }
 

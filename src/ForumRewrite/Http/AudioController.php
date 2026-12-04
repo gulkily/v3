@@ -67,7 +67,7 @@ final class AudioController
             if ($range !== null) {
                 header('Content-Range: bytes ' . $start . '-' . $end . '/' . $size);
             }
-            header('Content-Disposition: ' . ($download ? 'attachment' : 'inline') . '; filename="' . self::downloadName((string) ($query['name'] ?? ''), $ref['type']) . '"');
+            header('Content-Disposition: ' . ($download ? 'attachment' : 'inline') . '; filename="' . self::downloadName((string) ($query['name'] ?? ''), $ref['type'], $ref['sha256']) . '"');
         }
         if ($method === 'GET') {
             $handle = fopen($path, 'rb');
@@ -102,11 +102,14 @@ final class AudioController
         return $start >= $size || $start > $end ? false : [$start, $end];
     }
 
-    /** A plain, safe download name: the given name's letters, digits, spaces, dots, dashes and underscores. */
-    public static function downloadName(string $name, string $type): string
+    /**
+     * A plain, safe download name: the given name's letters, digits, spaces, dots, dashes and
+     * underscores; without one, the stored name (hash and type), as images are named.
+     */
+    public static function downloadName(string $name, string $type, string $sha256 = ''): string
     {
         $clean = trim((string) preg_replace('/[^A-Za-z0-9 ._-]+/', '', $name), ' .');
-        $clean = substr($clean === '' ? 'audio' : $clean, 0, 80);
+        $clean = substr($clean === '' ? ($sha256 !== '' ? $sha256 : 'audio') : $clean, 0, 80);
 
         return str_ends_with(strtolower($clean), '.' . $type) ? $clean : $clean . '.' . $type;
     }

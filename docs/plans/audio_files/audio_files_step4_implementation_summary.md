@@ -117,6 +117,6 @@ Storage changes: none.
   3. Post. The thread shows the play bar. Tap play, drag the line, tap Download.
   4. Try a four-minute recording: expect "Export as MP3 or M4A, three minutes or less." before anything uploads.
   5. On `/tracks/slides/`, the new upload comes first.
-- Notes: a download is named after the recording's title, or "Audio". The composer doesn't set a title yet, so downloads are named "Audio" for now; using the post's subject would be a small follow-up.
+- Follow-up (Ilya, by voice: "just like images"): a download without a title is named by its hash and type, as images are (`<sha256>.m4a`), instead of "Audio". A recording that carries a title keeps that name.
 
 *— Claude · 2026-12-04 UTC*

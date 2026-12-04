@@ -120,7 +120,8 @@ final class MediaEmbedRenderer
         $title = $audio['title'] !== '' ? $audio['title'] : 'Audio';
         $seconds = intdiv($audio['milliseconds'] + 500, 1000);
         $length = intdiv($seconds, 60) . ':' . str_pad((string) ($seconds % 60), 2, '0', STR_PAD_LEFT);
-        $download = $src . '?download=1&name=' . rawurlencode($title);
+        // Named like an image: by the stored hash, unless the recording carries its own title.
+        $download = $src . '?download=1' . ($audio['title'] === '' ? '' : '&name=' . rawurlencode($audio['title']));
 
         return '<span class="post-audio" data-post-audio data-audio-reference="' . $audio['sha256'] . '" data-milliseconds="' . $audio['milliseconds'] . '">'
             . '<audio class="post-audio__native" controls preload="none" src="' . $this->escape($src) . '"></audio>'
