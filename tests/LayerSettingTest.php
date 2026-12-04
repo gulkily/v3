@@ -74,11 +74,12 @@ final class LayerSettingTest
     {
         $off = LayerSetting::stylesheet(['beginner' => true, 'advanced' => false, 'at' => 1]);
         $on = LayerSetting::stylesheet(['beginner' => true, 'advanced' => true, 'at' => 1]);
-        assertStringContains('.layer-pi { position: fixed; right: env(safe-area-inset-right, 0px); bottom: env(safe-area-inset-bottom, 0px);', $off);
-        assertStringContains('color: var(--link, currentColor); opacity: 0.55; font-size: 1rem;', $off);
-        assertStringContains('min-width: 44px; min-height: 44px;', $off);
-        assertStringNotContains('opacity: 1;', $off);
-        assertStringContains('.layer-pi, .layer-pi:hover, .layer-pi:focus-visible { opacity: 1;', $on);
+        assertStringContains('.layer-pi { position: fixed; right: calc(env(safe-area-inset-right, 0px) + 6px); bottom: calc(env(safe-area-inset-bottom, 0px) + 6px);', $off);
+        assertStringContains('width: 44px; height: 44px; border: 2px solid var(--link, currentColor); border-radius: 50%;', $off);
+        assertStringContains('opacity: 0.85; font-size: 1.5rem;', $off);
+        assertStringNotContains('--active-bg', $off);
+        assertStringContains('background: var(--active-bg, var(--link, currentColor)); color: var(--active-ink, Canvas)', $on);
+        assertStringContains(':root a.layer-pi[data-layer-switch], :root a.layer-pi[data-layer-switch]:hover, :root a.layer-pi[data-layer-switch]:focus-visible { opacity: 1;', $on);
     }
 
     public function testStorageKeyIsPerSite(): void
