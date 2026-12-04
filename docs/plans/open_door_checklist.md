@@ -87,3 +87,4 @@ Candidate fields for the door record (item 1, with live status in item 7). All o
 - Handing open requests on when a door closes.
 - Per-door helpers replacing instance-wide helpers.
 - An instance-level key.
+- Doors in other regions (Ilya, 2026-12-04, by voice): a door can refer a request to a door in another region, or on another instance, when that door is better placed to help. A region could have a regional representative that doors refer to.
