@@ -23,7 +23,7 @@ final class ThreadActivity
      * @param array<string,mixed>|null $rootPost
      * @param list<array<string,mixed>> $replies replies after RetractedLeafFilter, in thread order
      * @param array<string,mixed>|null $signalActors
-     * @param array<string,string> $recordIds PostRecordList::reactionRecordIds() result; names with a record link to it
+     * @param array<string,array{record_id: string, created_at: string}|string> $recordIds PostRecordList::reactionRecords() result; a reactor with a record gets a date linking to it
      * @param bool $titleLines move replies that are only a `title:` line (Title directive in replies is on)
      * @return array{shown: list<array<string,mixed>>, moved: list<array<string,mixed>>, entries: list<array<string,mixed>>}
      */
@@ -43,7 +43,7 @@ final class ThreadActivity
      * @param list<array<string,mixed>> $movedReplies tag-only and title-only replies taken out of the conversation
      * @param list<array<string,mixed>> $shownReplies replies still in the conversation
      * @param array<string,mixed>|null $signalActors SignalActors::load() result
-     * @param array<string,string> $recordIds PostRecordList::reactionRecordIds() result
+     * @param array<string,array{record_id: string, created_at: string}|string> $recordIds PostRecordList::reactionRecords() result
      * @return list<array<string,mixed>>
      */
     public static function build(?array $rootPost, array $movedReplies, array $shownReplies, ?array $signalActors, bool $recordsEnabled, array $recordIds = []): array
@@ -86,8 +86,12 @@ final class ThreadActivity
     {
         if ($likes !== [] || $flags !== []) {
             $withRecord = static fn (array $actors, string $tag): array => array_map(static function (array $actor) use ($postId, $tag, $recordIds): array {
-                $recordId = $recordIds[PostRecordList::reactionKey($postId, $tag, (string) ($actor['identity_id'] ?? ''))] ?? null;
-                return $recordId !== null ? $actor + ['record_id' => $recordId] : $actor;
+                $record = $recordIds[PostRecordList::reactionKey($postId, $tag, (string) ($actor['identity_id'] ?? ''))] ?? null;
+                if ($record === null) return $actor;
+                // A bare string is a record ID without a date (reactionRecordIds() shape).
+                return is_array($record)
+                    ? $actor + ['record_id' => $record['record_id'], 'record_created_at' => $record['created_at']]
+                    : $actor + ['record_id' => $record, 'record_created_at' => ''];
             }, $actors);
             [$likes, $flags] = [$withRecord($likes, 'like'), $withRecord($flags, 'flag')];
             $entries[] = ['kind' => 'reactions', 'post_id' => $postId, 'label' => $label, 'like' => $likes, 'flag' => $flags,
