@@ -74,7 +74,8 @@ final class LayerSettingTest
     {
         $off = LayerSetting::stylesheet(['beginner' => true, 'advanced' => false, 'at' => 1]);
         $on = LayerSetting::stylesheet(['beginner' => true, 'advanced' => true, 'at' => 1]);
-        assertStringContains('.layer-pi { position: fixed; right: 0; bottom: 0;', $off);
+        assertStringContains('.layer-pi { position: fixed; right: env(safe-area-inset-right, 0px); bottom: env(safe-area-inset-bottom, 0px);', $off);
+        assertStringContains('color: var(--link, currentColor); opacity: 0.55; font-size: 1rem;', $off);
         assertStringContains('min-width: 44px; min-height: 44px;', $off);
         assertStringNotContains('opacity: 1;', $off);
         assertStringContains('.layer-pi, .layer-pi:hover, .layer-pi:focus-visible { opacity: 1;', $on);
@@ -140,7 +141,7 @@ final class LayerSettingTest
                 // Stage 2: default layers from the inventory.
                 $board = $get('/threads/');
                 assertTrue(str_contains($board, 'class="nav board-controls-nav layer-advanced"') || str_contains($board, 'class="board-toolbar layer-advanced"'), $siteId . ': board controls are advanced');
-                assertTrue(preg_match('#class="nav-link( is-active)? layer-advanced" href="/threads/"#', $board) === 1, $siteId . ': Board nav item is advanced');
+                assertTrue(preg_match('#class="nav-link( is-active)?" href="/threads/"#', $board) === 1, $siteId . ': Board nav item is base, so the composer is reachable without the π');
                 assertTrue(preg_match('#class="nav-link( is-active)? layer-beginner" href="/about/"#', $board) === 1, $siteId . ': About nav item is beginner');
                 assertStringContains('class="theme-menu layer-advanced"', $board, $siteId);
                 $item = $get('/posts/reply-001');
