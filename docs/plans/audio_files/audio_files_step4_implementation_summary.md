@@ -17,7 +17,7 @@ Storage changes: none.
 - Deviation: the upload permission is reused in Stage 2, where the write path checks it, rather than wrapped in a new class here.
 - Verification:
   - Passed: new `AudioAttachmentTest` (5 tests). It covers the reference round trip and bad values; type and length for CBR MP3, VBR MP3 and M4A; a renamed M4A detected by content; refusal of WAV, MP4 video, ALAC M4A, a 3:01 MP3, an M4A whose header says four minutes, a 9 MB file and plain text; store put, verify, permissions, mismatch refusal, removal and the path check; and the flag's defaults.
-  - Passed: `FeatureFlagEvaluatorTest` (new flag added to its expected list), `FeatureFlagChangePageTest`, `FeatureFlagsBehaviorTest`, `LocalAppSmokeTest`.
+  - Passed: `FeatureFlagEvaluatorTest` (new flag added to its expected list), `FeatureFlagChangePageTest`, `FeatureFlagsBehaviorTest` and `LocalAppSmokeTest`. `FeatureFlagsBehaviorTest` first failed because the new flag sat between Image attachments and the flags that depend on it; it now follows them in the Authoring list.
   - Not run: the full suite.
 
 *— Claude · 2026-12-04 UTC*
