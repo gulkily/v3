@@ -40,7 +40,7 @@ try {
     const seen = { errors: [] };
     page.on('pageerror', e => seen.errors.push(e.message));
     if (javaScriptEnabled) {
-      await page.goto(base + '/music/');
+      await page.goto(base + '/tracks/');
       await page.evaluate(theme => localStorage.setItem('forum-mitrapclub-theme', theme), theme);
     }
     return { context, page, frames, seen };
@@ -51,7 +51,7 @@ try {
   for (const theme of ['underground', 'undergrounddark']) {
     for (const [width, height] of [[1920, 1080], [1280, 720], [390, 844]]) {
       const { context, page, seen } = await open({ width, height, theme });
-      await page.goto(base + '/music/slides/');
+      await page.goto(base + '/tracks/slides/');
       assert.equal(await page.locator('html').getAttribute('data-resolved-theme'), theme);
       assert.equal(await page.locator('.music-slide').getAttribute('id'), 'post-' + ids[0], 'the queue opens on its newest track');
       assert.equal((await page.locator('.music-slides__position').textContent()).trim(), `1 / ${ids.length}`);
@@ -70,7 +70,7 @@ try {
       }
       await page.screenshot({ path: join(shots, `music-slides-${theme}-${width}.png`) });
       // A provider without a poster: the bar sits in a panel of the same shape.
-      await page.goto(base + `/music/slides/${ids[1]}`);
+      await page.goto(base + `/tracks/slides/${ids[1]}`);
       assert.equal(await page.locator('.music-slide [data-provider="spotify"]').count(), 1);
       assert.equal(await noSideways(page), true, `${theme} ${width}: bar slide scrolls sideways`);
       if (width === 1920) await page.screenshot({ path: join(shots, `music-slides-${theme}-${width}-bar.png`) });
@@ -79,22 +79,22 @@ try {
     }
   }
 
-  // Play all on /music/ opens the queue: two taps from the Music page's nav item.
+  // Play all on /tracks/ opens the queue: two taps from the Music page's nav item.
   {
     const { context, page } = await open({ width: 390 });
-    await page.goto(base + '/music/');
+    await page.goto(base + '/tracks/');
     const listen = page.locator('a.music-listen');
     assert.match(await listen.textContent(), new RegExp(`Play all\\s+${ids.length} tracks$`));
     await page.screenshot({ path: join(shots, 'music-listen-390.png') });
     // Play next on a row: posts its mark and comes back with that row marked Queued.
     const row = page.locator(`#post-${ids[2]}`);
     await row.getByRole('button', { name: 'Play next' }).click();
-    await page.waitForURL(new RegExp(`/music/\\?queued=${ids[2]}`));
+    await page.waitForURL(new RegExp(`/tracks/\\?queued=${ids[2]}`));
     assert.equal((await page.locator(`#post-${ids[2]} .music-queued`).textContent()).trim(), 'Queued');
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth), true, 'rows with Play next fit at 390px');
     await page.screenshot({ path: join(shots, 'music-play-next-390.png') });
     await listen.click();
-    await page.waitForURL(/\/music\/slides\/$/);
+    await page.waitForURL(/\/tracks\/slides\/$/);
     assert.equal(await page.locator('.music-slide').getAttribute('id'), 'post-' + ids[0]);
     await context.close();
   }
@@ -102,12 +102,12 @@ try {
   // With script: Next, Back, a tile and the arrow keys change the slide in place.
   {
     const { context, page, frames, seen } = await open({ width: 1280, height: 720 });
-    await page.goto(base + '/music/slides/');
+    await page.goto(base + '/tracks/slides/');
     await page.evaluate(() => { window.__sameDocument = true; });
     await page.locator('a[data-music-slides-step="next"]').click();
     await page.waitForFunction(id => document.querySelector('.music-slide')?.id === 'post-' + id, ids[1]);
     assert.equal(await page.evaluate(() => window.__sameDocument), true, 'Next swaps without a page load');
-    assert.match(page.url(), new RegExp(`/music/slides/${ids[1]}$`), 'the address follows');
+    assert.match(page.url(), new RegExp(`/tracks/slides/${ids[1]}$`), 'the address follows');
     assert.equal((await page.locator('.music-slides__position').textContent()).trim(), `2 / ${ids.length}`);
     await page.goBack();
     await page.waitForFunction(id => document.querySelector('.music-slide')?.id === 'post-' + id, ids[0]);
@@ -134,7 +134,7 @@ try {
     const { context, page, frames, seen } = await open({ width: 1280, height: 720 });
     const frameSrc = () => page.locator('.music-slide iframe').getAttribute('src');
     const waitFor = id => page.waitForFunction(id => document.querySelector('.music-slide')?.id === 'post-' + id, id);
-    await page.goto(base + `/music/slides/${ids[3]}`);
+    await page.goto(base + `/tracks/slides/${ids[3]}`);
     // On arrival the player is open and loaded, without the start request.
     await page.waitForFunction(() => document.querySelector('.music-slide details[data-media-embed-card]')?.open && document.querySelector('.music-slide iframe')?.getAttribute('src'));
     assert.doesNotMatch(await frameSrc(), /autoplay=1/, 'arriving does not start the track');
@@ -153,7 +153,7 @@ try {
     await page.waitForFunction(() => document.querySelector('.music-slide iframe')?.getAttribute('src'));
     assert.match(await frameSrc(), /autoplay=1/, 'an arrow key starts the track too');
     assert.equal(await page.locator('details[data-media-embed-card][open]').count(), 1, 'one player at a time');
-    await page.goto(base + `/music/slides/${ids[1]}`);
+    await page.goto(base + `/tracks/slides/${ids[1]}`);
     await page.locator('a[data-music-slides-step="next"]').click();
     await waitFor(ids[2]);
     await page.waitForFunction(() => document.querySelector('.music-slide iframe')?.getAttribute('src'));
@@ -175,7 +175,7 @@ try {
   // A clearly sideways swipe moves; a mostly vertical one (a scroll) does not.
   {
     const { context, page } = await open({ width: 390 });
-    await page.goto(base + '/music/slides/');
+    await page.goto(base + '/tracks/slides/');
     const swipe = (dx, dy) => page.evaluate(([dx, dy]) => {
       const target = document.querySelector('.music-slide');
       const point = (x, y) => new Touch({ identifier: 1, target, clientX: x, clientY: y });
@@ -195,8 +195,8 @@ try {
   // A fetch that fails falls back to following the link.
   {
     const { context, page } = await open({ width: 1280, height: 720 });
-    await page.route(`**/music/slides/${ids[1]}*`, route => route.request().resourceType() === 'fetch' ? route.abort() : route.continue());
-    await page.goto(base + '/music/slides/');
+    await page.route(`**/tracks/slides/${ids[1]}*`, route => route.request().resourceType() === 'fetch' ? route.abort() : route.continue());
+    await page.goto(base + '/tracks/slides/');
     await page.evaluate(() => { window.__sameDocument = true; });
     await page.locator('a[data-music-slides-step="next"]').click();
     await page.waitForFunction(id => document.querySelector('.music-slide')?.id === 'post-' + id, ids[1]);
@@ -207,13 +207,13 @@ try {
   // Without script the same moves are links.
   {
     const { context, page } = await open({ width: 390, javaScriptEnabled: false });
-    await page.goto(base + '/music/slides/');
+    await page.goto(base + '/tracks/slides/');
     await page.locator('a[data-music-slides-step="next"]').click();
-    await page.waitForURL(new RegExp(`/music/slides/${ids[1]}$`));
+    await page.waitForURL(new RegExp(`/tracks/slides/${ids[1]}$`));
     await page.locator('a[data-music-slides-step="previous"]').click();
-    await page.waitForURL(new RegExp(`/music/slides/${ids[0]}$`));
+    await page.waitForURL(new RegExp(`/tracks/slides/${ids[0]}$`));
     assert.equal((await page.locator('.music-slides__position').textContent()).trim(), `1 / ${ids.length}`);
-    assert.equal(await page.locator(`a[href="/music/slides/${textOnly}"]`).count(), 0, 'a text-only post has no slide');
+    assert.equal(await page.locator(`a[href="/tracks/slides/${textOnly}"]`).count(), 0, 'a text-only post has no slide');
     await context.close();
   }
 
@@ -230,9 +230,9 @@ try {
     const { context, page, seen } = await open({ width: 1280, height: 720 });
     await page.clock.install();
     const waitFor = id => page.waitForFunction(id => document.querySelector('.music-slide')?.id === 'post-' + id, id);
-    await page.goto(base + `/music/slides/${ids[3]}`);
+    await page.goto(base + `/tracks/slides/${ids[3]}`);
     await new Promise(r => setTimeout(r, 1100)); // the server's clock moves past the page's opening second
-    const shared = new URL(await post('/compose/thread', { body: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ', subject: 'Queued Artist - Shared During The Meeting', board_tags: 'music', return_to: '/music/' }), base).searchParams.get('created_post_id');
+    const shared = new URL(await post('/compose/thread', { body: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ', subject: 'Queued Artist - Shared During The Meeting', board_tags: 'music', return_to: '/tracks/' }), base).searchParams.get('created_post_id');
     assert(shared, 'the share returned its thread');
     await mark(ids[7]);
     await page.clock.runFor(10500);
@@ -261,11 +261,11 @@ try {
       await waitFor(id);
     }
     // A check that keeps failing shows a notice with Details, and a good check clears it.
-    await page.route('**/music/slides/added.txt*', route => route.abort());
+    await page.route('**/tracks/slides/added.txt*', route => route.abort());
     await page.clock.runFor(20500);
     await page.waitForSelector('[data-music-queue-notice]');
     assert.match(await page.locator('[data-music-queue-notice] pre').textContent(), /Step: music queue check/);
-    await page.unroute('**/music/slides/added.txt*');
+    await page.unroute('**/tracks/slides/added.txt*');
     await page.clock.runFor(10500);
     await page.waitForFunction(() => !document.querySelector('[data-music-queue-notice]'));
     assert.deepEqual(seen.errors, []);
@@ -276,7 +276,7 @@ try {
   for (const theme of themes) {
     const { context, page } = await open({ width: 390, theme });
     for (const id of [ids[0], ids[1]]) {
-      await page.goto(base + `/music/slides/${id}`);
+      await page.goto(base + `/tracks/slides/${id}`);
       if (theme === 'zalgo') await page.addStyleTag({ content: '* { transform: none !important; transition: none !important; }' });
       assert.equal(await noSideways(page), true, `${theme} ${id}: sideways scroll`);
     }

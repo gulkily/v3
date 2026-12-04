@@ -18,7 +18,7 @@ final class MusicPageTest
             $this->commit($repositoryRoot);
             $application = new Application(dirname(__DIR__), $repositoryRoot, $databasePath);
 
-            $page = $this->markup($this->render($application, '/music/'));
+            $page = $this->markup($this->render($application, '/tracks/'));
             $tag = $this->markup($this->render($application, '/tags/music'));
             preg_match_all('#id="post-(thread-[a-z-]+)"#', $page, $listed);
             preg_match_all('#id="post-(thread-[a-z-]+)"#', $tag, $tagged);
@@ -26,7 +26,7 @@ final class MusicPageTest
             assertSame($tagged[1], $listed[1], 'The Music page lists exactly what /tags/music lists.');
             assertStringNotContains('Where Do Minds Come From?', $page, 'An untagged video stays off the page.');
             assertStringContains('<title>Music', $page);
-            assertStringContains('No tracks on this page', $this->markup($this->render($application, '/music/?page=2')));
+            assertStringContains('No tracks on this page', $this->markup($this->render($application, '/tracks/?page=2')));
         });
     }
 
@@ -39,7 +39,7 @@ final class MusicPageTest
                 $this->writePost($repositoryRoot, 'thread-music-note', "Subject: Deante' Hitchcock - I Done Changed A Lot\n\nhttps://open.spotify.com/album/3LVR5at2HIWpbqFfV7Zzdj\nthe whole album", '2026-07-01T00:00:00Z', 'music');
                 $this->writePost($repositoryRoot, 'thread-music-text', "Subject: What are you listening to?\n\nTell us.", '2026-07-02T00:00:00Z', 'music');
                 $this->commit($repositoryRoot);
-                $page = $this->markup($this->render(new Application(dirname(__DIR__), $repositoryRoot, $databasePath), '/music/'));
+                $page = $this->markup($this->render(new Application(dirname(__DIR__), $repositoryRoot, $databasePath), '/tracks/'));
                 $note = substr($page, strpos($page, 'id="post-thread-music-note"'));
                 $text = substr($page, strpos($page, 'id="post-thread-music-text"'), strpos($page, 'id="post-thread-music-note"') - strpos($page, 'id="post-thread-music-text"'));
                 assertStringContains('<div class="thread-row__player">', $note);
@@ -62,7 +62,7 @@ final class MusicPageTest
             file_put_contents($repositoryRoot . '/records/posts/reply-music-talked.txt', "Post-ID: reply-music-talked\nCreated-At: 2026-07-02T00:00:00Z\nBoard-Tags: general\nThread-ID: thread-music-talked\nParent-ID: thread-music-talked\n\nGreat track.\n");
             $this->commit($repositoryRoot);
             $application = new Application(dirname(__DIR__), $repositoryRoot, $databasePath);
-            $row = $this->row($this->markup($this->render($application, '/music/')), 'thread-music-talked');
+            $row = $this->row($this->markup($this->render($application, '/tracks/')), 'thread-music-talked');
             $boardRow = $this->row($this->markup($this->render($application, '/threads/')), 'thread-music-talked');
             assertStringContains('1 reply', $boardRow, 'The Board still counts replies.');
             assertStringContains('guest', $boardRow, 'The Board still names the poster.');
@@ -86,20 +86,20 @@ final class MusicPageTest
         $this->withSite('mitrapclub', function (string $repositoryRoot, string $databasePath): void {
             $this->writePost($repositoryRoot, 'thread-music-text', "Subject: What are you listening to?\n\nTell us.", '2026-11-23T00:00:00Z', 'music');
             $this->commit($repositoryRoot);
-            assertStringNotContains('music-listen', $this->markup($this->render(new Application(dirname(__DIR__), $repositoryRoot, $databasePath), '/music/')), 'No link without a playable track.');
+            assertStringNotContains('music-listen', $this->markup($this->render(new Application(dirname(__DIR__), $repositoryRoot, $databasePath), '/tracks/')), 'No link without a playable track.');
         });
         $this->withSite('mitrapclub', function (string $repositoryRoot, string $databasePath): void {
             $this->writePost($repositoryRoot, 'thread-music-text', "Subject: What are you listening to?\n\nTell us.", '2026-11-23T00:00:00Z', 'music');
             $this->writePost($repositoryRoot, 'thread-music-recent', "Subject: KOAD - dirty\n\nhttps://www.youtube.com/watch?v=B7Gj3YodcWU", '2026-11-24T00:00:00Z', 'music');
             $this->writePost($repositoryRoot, 'thread-music-old', "Subject: DC3 - SEEK\n\nhttps://www.youtube.com/watch?v=GQLciY_ityU", '2025-03-01T00:00:00Z', 'music');
             $this->commit($repositoryRoot);
-            $page = $this->markup($this->render(new Application(dirname(__DIR__), $repositoryRoot, $databasePath), '/music/'));
-            assertStringContains('<a class="music-listen" href="/music/slides/"', $page);
+            $page = $this->markup($this->render(new Application(dirname(__DIR__), $repositoryRoot, $databasePath), '/tracks/'));
+            assertStringContains('<a class="music-listen" href="/tracks/slides/"', $page);
             assertStringContains('<strong>Play all</strong> <span class="meta">2 tracks</span>', $page, 'Counts every playable track, old ones included, and not the text post.');
 
             putenv('FORUM_MUSIC_SLIDES_ENABLED=false');
             try {
-                $off = $this->markup($this->render(new Application(dirname(__DIR__), $repositoryRoot, $databasePath), '/music/'));
+                $off = $this->markup($this->render(new Application(dirname(__DIR__), $repositoryRoot, $databasePath), '/tracks/'));
                 assertStringNotContains('music-listen', $off, 'The flag hides the link.');
             } finally {
                 putenv('FORUM_MUSIC_SLIDES_ENABLED');
@@ -114,18 +114,18 @@ final class MusicPageTest
             $this->writePost($repositoryRoot, 'thread-music-text', "Subject: What are you listening to?\n\nTell us.", '2026-11-23T00:00:00Z', 'music');
             $this->commit($repositoryRoot);
             $application = new Application(dirname(__DIR__), $repositoryRoot, $databasePath);
-            $page = $this->markup($this->render($application, '/music/'));
+            $page = $this->markup($this->render($application, '/tracks/'));
             $track = $this->row($page, 'thread-music-track');
             assertStringContains('<form class="music-play-next" method="post" action="/compose/reply">', $track);
             assertStringContains('<input type="hidden" name="body" value="#playnext">', $track);
-            assertStringContains('name="return_to" value="/music/?queued=thread-music-track"', $track);
+            assertStringContains('name="return_to" value="/tracks/?queued=thread-music-track"', $track);
             assertStringNotContains('music-play-next', $this->row($page, 'thread-music-text'), 'No button without a player.');
-            $queued = $this->row($this->markup($this->render($application, '/music/?queued=thread-music-track')), 'thread-music-track');
+            $queued = $this->row($this->markup($this->render($application, '/tracks/?queued=thread-music-track')), 'thread-music-track');
             assertStringContains('<p class="music-queued">Queued</p>', $queued);
             assertStringNotContains('music-play-next', $queued);
 
             // As a browser without JavaScript posts it, signed out.
-            $_POST = ['thread_id' => 'thread-music-track', 'parent_id' => 'thread-music-track', 'body' => '#playnext', 'body_format' => 'plain', 'return_to' => '/music/?queued=thread-music-track'];
+            $_POST = ['thread_id' => 'thread-music-track', 'parent_id' => 'thread-music-track', 'body' => '#playnext', 'body_format' => 'plain', 'return_to' => '/tracks/?queued=thread-music-track'];
             try {
                 ob_start();
                 $application->handle('POST', '/compose/reply');
@@ -133,12 +133,12 @@ final class MusicPageTest
             } finally {
                 $_POST = [];
             }
-            assertStringContains('/music/?queued=thread-music-track&amp;created_post_id=', $redirect, 'A guest mark returns to the Music page.');
+            assertStringContains('/tracks/?queued=thread-music-track&amp;created_post_id=', $redirect, 'A guest mark returns to the Music page.');
             $latest = trim((string) shell_exec('cd ' . escapeshellarg($repositoryRoot) . ' && git log -1 --name-only --format='));
             assertStringContains("\n#playnext\n", (string) file_get_contents($repositoryRoot . '/' . strtok($latest, "\n")));
 
             // Any other return address for another thread still goes to that thread.
-            $_POST = ['thread_id' => 'thread-music-text', 'parent_id' => 'thread-music-text', 'body' => '#playnext', 'body_format' => 'plain', 'return_to' => '/music/?queued=thread-music-track'];
+            $_POST = ['thread_id' => 'thread-music-text', 'parent_id' => 'thread-music-text', 'body' => '#playnext', 'body_format' => 'plain', 'return_to' => '/tracks/?queued=thread-music-track'];
             try {
                 ob_start();
                 $application->handle('POST', '/compose/reply');
@@ -153,7 +153,7 @@ final class MusicPageTest
             $this->withSite('mitrapclub', function (string $repositoryRoot, string $databasePath): void {
                 $this->writePost($repositoryRoot, 'thread-music-track', "Subject: KOAD - dirty\n\nhttps://www.youtube.com/watch?v=B7Gj3YodcWU", '2026-11-24T00:00:00Z', 'music');
                 $this->commit($repositoryRoot);
-                assertStringNotContains('music-play-next', $this->markup($this->render(new Application(dirname(__DIR__), $repositoryRoot, $databasePath), '/music/')), 'The flag hides the button.');
+                assertStringNotContains('music-play-next', $this->markup($this->render(new Application(dirname(__DIR__), $repositoryRoot, $databasePath), '/tracks/')), 'The flag hides the button.');
             });
         } finally {
             putenv('FORUM_MUSIC_QUEUE_ENABLED');
@@ -166,16 +166,16 @@ final class MusicPageTest
         try {
             $this->withSite('mitrapclub', function (string $repositoryRoot, string $databasePath): void {
                 $application = new Application(dirname(__DIR__), $repositoryRoot, $databasePath);
-                $page = $this->markup($this->render($application, '/music/'));
+                $page = $this->markup($this->render($application, '/tracks/'));
                 assertStringContains('data-compose-draft-scope="music"', $page, 'Its own drafts, apart from the Board composer.');
                 assertStringContains('<input type="hidden" name="board_tags" value="music">', $page, 'The tag rides along unseen, as on the Board.');
                 assertStringContains('class="card inline-reply-composer compact-thread-compose music-share"', $page, 'The Board composer: one line that grows on focus.');
-                assertStringContains('name="return_to" value="/music/"', $page);
+                assertStringContains('name="return_to" value="/tracks/"', $page);
                 assertStringContains('placeholder="Paste a link to a track"', $page);
                 assertTrue(preg_match('#href="/assets/compose\.[0-9a-f]{12}\.css"#', $page) === 1 && preg_match('#href="/assets/thread-list\.[0-9a-f]{12}\.css"#', $page) === 1, 'The Board\'s composer and list styles load, so the box starts as one line.');
 
                 // As a browser without JavaScript sends it, signed out.
-                $_POST = ['body' => 'https://www.youtube.com/watch?v=B7Gj3YodcWU', 'subject' => '', 'board_tags' => 'music', 'return_to' => '/music/', 'body_format' => 'plain'];
+                $_POST = ['body' => 'https://www.youtube.com/watch?v=B7Gj3YodcWU', 'subject' => '', 'board_tags' => 'music', 'return_to' => '/tracks/', 'body_format' => 'plain'];
                 try {
                     ob_start();
                     $application->handle('POST', '/compose/thread');
@@ -183,13 +183,13 @@ final class MusicPageTest
                 } finally {
                     $_POST = [];
                 }
-                assertStringContains('/music/?created_post_id=thread-', $redirect, 'Back on the Music page.');
+                assertStringContains('/tracks/?created_post_id=thread-', $redirect, 'Back on the Music page.');
                 $latest = trim((string) shell_exec('cd ' . escapeshellarg($repositoryRoot) . ' && git log -1 --name-only --format='));
                 $record = (string) file_get_contents($repositoryRoot . '/' . strtok($latest, "\n"));
                 assertStringContains("Board-Tags: music\n", $record);
                 assertStringNotContains('Author-Identity-ID', $record, 'A guest share.');
 
-                $after = $this->markup($this->render(new Application(dirname(__DIR__), $repositoryRoot, $databasePath), '/music/'));
+                $after = $this->markup($this->render(new Application(dirname(__DIR__), $repositoryRoot, $databasePath), '/tracks/'));
                 assertStringContains('provider=youtube&amp;url=' . rawurlencode('https://www.youtube.com/watch?v=B7Gj3YodcWU'), $after, 'The untitled share asks for its title from the Music page.');
             });
         } finally {
@@ -197,11 +197,27 @@ final class MusicPageTest
         }
     }
 
+    public function testShareFromAPageOpenedBeforeTheMoveLandsOnTracks(): void
+    {
+        $this->withSite('mitrapclub', function (string $repositoryRoot, string $databasePath): void {
+            $application = new Application(dirname(__DIR__), $repositoryRoot, $databasePath);
+            $_POST = ['body' => 'https://www.youtube.com/watch?v=B7Gj3YodcWU', 'subject' => '', 'board_tags' => 'music', 'return_to' => '/music/', 'body_format' => 'plain'];
+            try {
+                ob_start();
+                $application->handle('POST', '/compose/thread');
+                $redirect = (string) ob_get_clean();
+            } finally {
+                $_POST = [];
+            }
+            assertStringContains('/tracks/?created_post_id=thread-', $redirect, 'The old return address lands on /tracks/.');
+        });
+    }
+
     public function testShareBoxReturnAddressIsIgnoredWithoutTheSection(): void
     {
         $this->withSite('zenmemes', function (string $repositoryRoot, string $databasePath): void {
             $application = new Application(dirname(__DIR__), $repositoryRoot, $databasePath);
-            $_POST = ['body' => 'Just a thought', 'subject' => 'A thought', 'board_tags' => 'general', 'return_to' => '/music/', 'body_format' => 'plain'];
+            $_POST = ['body' => 'Just a thought', 'subject' => 'A thought', 'board_tags' => 'general', 'return_to' => '/tracks/', 'body_format' => 'plain'];
             try {
                 ob_start();
                 $application->handle('POST', '/compose/thread');
@@ -210,16 +226,42 @@ final class MusicPageTest
                 $_POST = [];
             }
             assertStringContains('/threads/thread-', $redirect, 'Lands on the new thread.');
-            assertStringNotContains('/music/', $redirect);
+            assertStringNotContains('/tracks/', $redirect);
         });
     }
 
     public function testEmptyMusicPageStillRenders(): void
     {
         $this->withSite('mitrapclub', function (string $repositoryRoot, string $databasePath): void {
-            $page = $this->markup($this->render(new Application(dirname(__DIR__), $repositoryRoot, $databasePath), '/music/'));
+            $page = $this->markup($this->render(new Application(dirname(__DIR__), $repositoryRoot, $databasePath), '/tracks/'));
             assertStringContains('No tracks yet', $page);
         });
+    }
+
+    public function testOldMusicAddressesRedirectToTracks(): void
+    {
+        $this->withSite('mitrapclub', function (string $repositoryRoot, string $databasePath): void {
+            $application = new Application(dirname(__DIR__), $repositoryRoot, $databasePath);
+            foreach ([
+                '/music' => '/tracks',
+                '/music/' => '/tracks/',
+                '/music/?page=2' => '/tracks/?page=2',
+                '/music/?queued=thread-music-track' => '/tracks/?queued=thread-music-track',
+                '/music/slides/' => '/tracks/slides/',
+                '/music/slides/thread-music-track' => '/tracks/slides/thread-music-track',
+                '/music/slides/added.txt?after=2026-11-29T19:00:00Z' => '/tracks/slides/added.txt?after=2026-11-29T19:00:00Z',
+            ] as $old => $new) {
+                $body = $this->render($application, $old);
+                assertSame(301, http_response_code(), $old . ' moved permanently');
+                assertStringContains(htmlspecialchars($new, ENT_QUOTES), $body, $old . ' points at ' . $new);
+            }
+        });
+        foreach (['zenmemes', 'qdb'] as $site) {
+            $this->withSite($site, function (string $repositoryRoot, string $databasePath) use ($site): void {
+                $this->render(new Application(dirname(__DIR__), $repositoryRoot, $databasePath), '/music/');
+                assertSame(404, http_response_code(), $site . ' has no Music page to redirect to');
+            });
+        }
     }
 
     public function testMusicPageIsNotFoundWithoutTheSection(): void
@@ -227,7 +269,7 @@ final class MusicPageTest
         foreach (['zenmemes', 'chouse', 'qdb'] as $site) {
             $this->withSite($site, function (string $repositoryRoot, string $databasePath) use ($site): void {
                 $application = new Application(dirname(__DIR__), $repositoryRoot, $databasePath);
-                $this->render($application, '/music/');
+                $this->render($application, '/tracks/');
                 assertSame(404, http_response_code(), $site . ' has no Music page');
             });
         }

@@ -10,7 +10,7 @@ use ForumRewrite\ReadModel\ThreadRepository;
 use ForumRewrite\View\MediaEmbedDetector;
 
 /**
- * The Music page (/music/) on sites whose profile sets `musicSection`: the
+ * The Music page (/tracks/) on sites whose profile sets `musicSection`: the
  * threads tagged #music, newest activity first, exactly as /tags/music lists
  * them. Rendered live like /gallery/.
  */
@@ -26,7 +26,7 @@ final class MusicPageController
     {
         $number = PageNavigation::pageNumber($page);
         $selected = TagPage::page($this->routeServices->pdo(), self::TAG, $number);
-        $pagination = PageNavigation::numbered('/music/', [], $number, $selected['has_next'], $selected['items'] === []);
+        $pagination = PageNavigation::numbered('/tracks/', [], $number, $selected['has_next'], $selected['items'] === []);
         // Each row plays the opening post's first recognized link; a row without one shows no player.
         $detector = new MediaEmbedDetector();
         $threads = array_map(static function (array $thread) use ($detector): array {
@@ -106,7 +106,7 @@ final class MusicPageController
     public const ADDED_OVERLAP_SECONDS = 120;
 
     /**
-     * The Music queue's additions (/music/slides/added.txt?after=…): playable tracks
+     * The Music queue's additions (/tracks/slides/added.txt?after=…): playable tracks
      * shared after the time, and tracks given a hashtag-only `#playnext` reply after
      * it, oldest first, as plain `Key: value` blocks. The slides insert each once.
      *
@@ -144,7 +144,7 @@ final class MusicPageController
     /** A slide's address: readable, the thread ID alone. */
     public static function slidesHref(?string $threadId): string
     {
-        return '/music/slides/' . ($threadId === null ? '' : rawurlencode($threadId));
+        return '/tracks/slides/' . ($threadId === null ? '' : rawurlencode($threadId));
     }
 
     /**

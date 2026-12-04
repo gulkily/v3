@@ -1,4 +1,4 @@
-// Music slides (/music/slides/): Previous, Next, the tiles, the arrow keys and a
+// Music slides (/tracks/slides/): Previous, Next, the tiles, the arrow keys and a
 // sideways swipe change the slide in place, without a page load, keep the
 // address and Back in step, and start the new slide's track. Without this
 // script every one of them is a link and nothing starts on its own.
@@ -20,7 +20,7 @@
   const sameOrigin = (href) => {
     try { return new URL(href, location.href).origin === location.origin; } catch (_) { return false; }
   };
-  const idOf = (href) => decodeURIComponent((new URL(href, location.href).pathname.match(/^\/music\/slides\/([^/]+)$/) || [])[1] || "");
+  const idOf = (href) => decodeURIComponent((new URL(href, location.href).pathname.match(/^\/tracks\/slides\/([^/]+)$/) || [])[1] || "");
   const currentId = () => (root.querySelector(".music-slide")?.id || "").replace(/^post-/, "");
   const stepHref = (step) => root.querySelector('a[data-music-slides-step="' + step + '"]')?.getAttribute("href") || null;
 

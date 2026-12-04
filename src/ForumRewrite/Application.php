@@ -1071,7 +1071,19 @@ final class Application
             return;
         }
 
-        if ($path === '/music/slides/added.txt') {
+        // Music was the page's first address; every old /music address keeps working.
+        if ($path === '/music' || str_starts_with($path, '/music/')) {
+            if (!SiteProfileRegistry::musicSection()) {
+                $this->routeServices()->notFound();
+                return;
+            }
+            $queryString = (string) parse_url($requestUri, PHP_URL_QUERY);
+            $location = '/tracks' . substr($path, strlen('/music')) . ($queryString === '' ? '' : '?' . $queryString);
+            $this->sendRedirect($location, 'Music is now at /tracks/.', 301, activeSection: 'music');
+            return;
+        }
+
+        if ($path === '/tracks/slides/added.txt') {
             if (!SiteProfileRegistry::musicSection()
                 || !$this->featureFlags()->isEnabled(\ForumRewrite\Support\FeatureFlags\FeatureFlagRegistry::MUSIC_SLIDES_ENABLED)
                 || !$this->featureFlags()->isEnabled(\ForumRewrite\Support\FeatureFlags\FeatureFlagRegistry::MUSIC_QUEUE_ENABLED)) {
@@ -1084,7 +1096,7 @@ final class Application
             return;
         }
 
-        if ($path === '/music/slides' || preg_match('#^/music/slides/([^/]*)$#', $path, $slideMatch) === 1) {
+        if ($path === '/tracks/slides' || preg_match('#^/tracks/slides/([^/]*)$#', $path, $slideMatch) === 1) {
             if (!SiteProfileRegistry::musicSection() || !$this->featureFlags()->isEnabled(\ForumRewrite\Support\FeatureFlags\FeatureFlagRegistry::MUSIC_SLIDES_ENABLED)) {
                 $this->routeServices()->notFound();
                 return;
@@ -1099,7 +1111,7 @@ final class Application
             return;
         }
 
-        if ($path === '/music/' || $path === '/music') {
+        if ($path === '/tracks/' || $path === '/tracks') {
             if (!SiteProfileRegistry::musicSection()) {
                 $this->routeServices()->notFound();
                 return;
@@ -2992,7 +3004,7 @@ final class Application
 
     private function isApplicationRoute(string $path): bool
     {
-        if (str_starts_with($path, '/music/slides/') || str_starts_with($path, '/images/') || str_starts_with($path, '/messages/conversation/') || str_starts_with($path, '/account/confirm/') || str_starts_with($path, '/port/') || $path === '/port') {
+        if (str_starts_with($path, '/music/') || str_starts_with($path, '/tracks/slides/') || str_starts_with($path, '/images/') || str_starts_with($path, '/messages/conversation/') || str_starts_with($path, '/account/confirm/') || str_starts_with($path, '/port/') || $path === '/port') {
             return true;
         }
 
@@ -3015,7 +3027,7 @@ final class Application
             '/downloads/images.zip', '/downloads/images.tar', '/downloads/repository.tar.gz', '/downloads/repository.zip',
             '/downloads/read_model.sqlite3', '/downloads/sqlite_query_catalog.sql',
             '/offline/snapshot.sqlite3',
-            '/activity', '/activity/', '/recent', '/recent/', '/gallery', '/gallery/', '/music', '/music/', '/music/slides', '/guestbook', '/guestbook/', '/support', '/support/', '/backlog', '/backlog/', '/backlog/start', '/backlog/start/', '/backlog.txt', '/backlog/start.txt',
+            '/activity', '/activity/', '/recent', '/recent/', '/gallery', '/gallery/', '/music', '/music/', '/music/slides', '/tracks', '/tracks/', '/tracks/slides', '/guestbook', '/guestbook/', '/support', '/support/', '/backlog', '/backlog/', '/backlog/start', '/backlog/start/', '/backlog.txt', '/backlog/start.txt',
             '/users', '/users/', '/users/pending', '/users/pending/',
             '/tools/user-access', '/tools/user-access/', '/tools/user-access/pending', '/tools/user-access/pending/',
             '/tags', '/tags/',
