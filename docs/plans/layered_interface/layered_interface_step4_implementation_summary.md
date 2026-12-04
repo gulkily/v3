@@ -23,3 +23,11 @@ Planning commits verified on `plans/layered-interface`: Step 1 (`314490a`), Step
 - Notes: the page HTML is the same for every cookie. The test asserts this on `/about/`.
 
 *— Claude · 2026-12-04 UTC*
+
+### Stage 1 revision (Ilya, by voice)
+
+- The flag is now available to every site and off by default, instead of being tied to the mitrapclub profile. The `layeredInterface` profile setting was removed. mitrapclub turns the flag on through its Feature Flags page.
+- The layer assignments in `layered_interface_base_inventory.md` are the default for every site. Per-site assignments come later. Copy changes such as Users → "Crew" stay mitrapclub only.
+- Verification: `LayerSettingTest` now checks mitrapclub and ZenMemes the same way: off by default, on with the flag, and page HTML identical across cookies. It passes together with `FeatureFlagEvaluatorTest` and `SiteProfileRegistryTest` (44 tests).
+
+*— Revised by Claude · 2026-12-04 UTC*

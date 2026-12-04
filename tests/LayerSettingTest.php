@@ -45,25 +45,13 @@ final class LayerSettingTest
         assertStringContains('.layer-beginner, .layer-advanced, .layer-advanced-beginner { display: none !important; }', $css(false, false));
     }
 
-    public function testOnlyTheRapClubProfileOffersIt(): void
-    {
-        try {
-            foreach (array_keys(SiteProfileRegistry::all()) as $profileId) {
-                putenv('FORUM_SITE_ID=' . $profileId);
-                assertSame($profileId === 'mitrapclub', SiteProfileRegistry::layeredInterface(), $profileId);
-            }
-        } finally {
-            putenv('FORUM_SITE_ID');
-        }
-    }
-
     public function testStorageKeyIsPerSite(): void
     {
         $profile = SiteProfileRegistry::all()['mitrapclub'];
         assertSame('forum-mitrapclub-layer', BrowserRuntimeProfile::fromProfile($profile)['layerStorageKey']);
     }
 
-    public function testLayerStylesheetRouteAndPageLinkFollowTheProfileAndFlag(): void
+    public function testLayerStylesheetRouteAndPageLinkFollowTheFlagOnAnySite(): void
     {
         $root = sys_get_temp_dir() . '/layer-setting-' . bin2hex(random_bytes(6));
         $repositoryRoot = $root . '/repo';
@@ -79,33 +67,42 @@ final class LayerSettingTest
                 return (string) ob_get_clean();
             };
 
-            putenv('FORUM_SITE_ID=mitrapclub');
-            $_COOKIE = [];
-            assertStringContains('beginner on, advanced off', $get('/layer.css'));
-            $_COOKIE = [LayerSetting::COOKIE => '1.1.1764860000000'];
-            assertStringContains('beginner on, advanced on', $get('/layer.css'));
-            $_COOKIE = [LayerSetting::COOKIE => 'nonsense'];
-            assertStringContains('beginner on, advanced off', $get('/layer.css'));
+            $flags = static function (?bool $on) use ($repositoryRoot): void {
+                @mkdir($repositoryRoot . '/records/instance', 0700, true);
+                $file = $repositoryRoot . '/records/instance/feature-flags.txt';
+                if ($on === null) {
+                    @unlink($file);
+                    return;
+                }
+                file_put_contents($file, "Schema: site-feature-flags-v1\n\nFORUM_LAYERED_INTERFACE_ENABLED: " . ($on ? 'true' : 'false') . "\n");
+            };
 
-            // The page links the stylesheet but does not change with the cookie: caches stay shared.
-            $_COOKIE = [];
-            $plain = $get('/about/');
-            assertStringContains('<link id="layer-stylesheet" rel="stylesheet" href="/layer.css"', $plain);
-            $_COOKIE = [LayerSetting::COOKIE => '0.1.1764860000000'];
-            assertStringNotContains('advanced on', $get('/about/'));
+            foreach (['mitrapclub', 'zenmemes'] as $siteId) {
+                putenv('FORUM_SITE_ID=' . $siteId);
 
-            // Turning the flag off removes both.
-            @mkdir($repositoryRoot . '/records/instance', 0700, true);
-            file_put_contents($repositoryRoot . '/records/instance/feature-flags.txt', "Schema: site-feature-flags-v1\n\nFORUM_LAYERED_INTERFACE_ENABLED: false\n");
-            assertStringNotContains('layer-stylesheet', $get('/about/'));
-            assertStringNotContains('Layered interface:', $get('/layer.css'));
-            unlink($repositoryRoot . '/records/instance/feature-flags.txt');
+                // Off by default on every site: no link, no stylesheet.
+                $flags(null);
+                $_COOKIE = [];
+                assertStringNotContains('layer-stylesheet', $get('/about/'), $siteId);
+                assertStringNotContains('Layered interface:', $get('/layer.css'), $siteId);
 
-            // Other sites: no link, no stylesheet.
-            putenv('FORUM_SITE_ID=zenmemes');
-            $_COOKIE = [];
-            assertStringNotContains('layer-stylesheet', $get('/about/'));
-            assertStringNotContains('Layered interface:', $get('/layer.css'));
+                // Turned on: the stylesheet follows the cookie.
+                $flags(true);
+                assertStringContains('beginner on, advanced off', $get('/layer.css'), $siteId);
+                $_COOKIE = [LayerSetting::COOKIE => '1.1.1764860000000'];
+                assertStringContains('beginner on, advanced on', $get('/layer.css'), $siteId);
+                $_COOKIE = [LayerSetting::COOKIE => 'nonsense'];
+                assertStringContains('beginner on, advanced off', $get('/layer.css'), $siteId);
+
+                // The page links the stylesheet but does not change with the cookie: caches stay shared.
+                $_COOKIE = [];
+                $plain = $get('/about/');
+                assertStringContains('<link id="layer-stylesheet" rel="stylesheet" href="/layer.css"', $plain, $siteId);
+                $_COOKIE = [LayerSetting::COOKIE => '0.1.1764860000000'];
+                assertSame($plain, $get('/about/'), $siteId . ': page HTML must not vary by the layer cookie');
+                $_COOKIE = [];
+                $flags(null);
+            }
         } finally {
             $_COOKIE = $savedCookies;
             putenv('FORUM_SITE_ID');

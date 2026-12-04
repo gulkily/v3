@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace ForumRewrite\View;
 
-use ForumRewrite\SiteProfileRegistry;
 use ForumRewrite\Support\FeatureFlags\FeatureFlagEvaluator;
 use ForumRewrite\Support\FeatureFlags\FeatureFlagRegistry;
 
@@ -81,10 +80,9 @@ final class LayerSetting
         return $hidden === [] ? $css : $css . implode(', ', $hidden) . " { display: none !important; }\n";
     }
 
-    /** Whether this site shows the layered interface: its profile offers it and the flag is on. */
+    /** Whether this site shows the layered interface: any site can turn it on with its flag (off by default). */
     public static function enabled(FeatureFlagEvaluator $featureFlags): bool
     {
-        return SiteProfileRegistry::layeredInterface()
-            && $featureFlags->isEnabled(FeatureFlagRegistry::LAYERED_INTERFACE_ENABLED);
+        return $featureFlags->isEnabled(FeatureFlagRegistry::LAYERED_INTERFACE_ENABLED);
     }
 }

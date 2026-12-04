@@ -100,8 +100,6 @@ final class SiteProfileRegistry
                 'homePage' => 'gallery',
                 // A Music page (/tracks/) where people share tracks, tagged #music.
                 'musicSection' => true,
-                // Layered interface: visitors start in a base view; a small pi switches on the advanced layer.
-                'layeredInterface' => true,
                 // The club meets in Cambridge: calendar days and the Music slides' "since" date are Eastern days.
                 'calendarTimeZone' => 'America/New_York',
                 'presentationSlots' => ['navigation' => 'forum', 'boardCard' => 'thread', 'compose' => 'thread', 'about' => 'short', 'editorial' => 'mitrapclub', 'brandedStylesheet' => 'underground', 'toolsNav' => 'hidden', 'favicon' => 'mitrapclub'],
@@ -290,12 +288,6 @@ final class SiteProfileRegistry
         return (self::active()['musicSection'] ?? false) === true;
     }
 
-    /** Whether this site offers the layered interface (base view first, advanced behind the pi); default no. */
-    public static function layeredInterface(): bool
-    {
-        return (self::active()['layeredInterface'] ?? false) === true;
-    }
-
     public static function homePage(): string
     {
         return (string) (self::active()['homePage'] ?? 'board');
@@ -420,9 +412,6 @@ final class SiteProfileRegistry
 
             if (array_key_exists('musicSection', $profile) && !is_bool($profile['musicSection'])) {
                 throw new \RuntimeException("Site profile {$siteId} musicSection must be true or false.");
-            }
-            if (array_key_exists('layeredInterface', $profile) && !is_bool($profile['layeredInterface'])) {
-                throw new \RuntimeException("Site profile {$siteId} layeredInterface must be true or false.");
             }
             if (array_key_exists('tour', $profile) && !is_bool($profile['tour'])) {
                 throw new \RuntimeException("Site profile {$siteId} tour must be true or false.");

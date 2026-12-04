@@ -661,8 +661,8 @@ final class FeatureFlagRegistry
             new FeatureFlagDefinition(
                 self::LAYERED_INTERFACE_ENABLED,
                 'Layered interface',
-                'Visitors start in a base view with beginner tips; a small pi in the corner switches on the advanced layer. Each visitor\'s choice is kept in a cookie and in this browser. Only on sites whose profile offers it (MIT Rap Club).',
-                true,
+                'Visitors start in a base view; a small pi in the corner switches on the advanced layer, and beginner parts hide once someone says they already know them. Each visitor\'s choice is kept in a cookie and in this browser.',
+                false,
                 self::LAYERED_INTERFACE_ENABLED,
                 siteMutable: true,
                 group: 'EXPERIENCE',
