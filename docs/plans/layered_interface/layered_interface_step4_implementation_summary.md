@@ -95,3 +95,25 @@ Approved by Ilya by voice ("I approve stage five"). Per the inventory, no beginn
   - Not run: the full suite.
 
 *— Claude · 2026-12-04 UTC*
+
+## Stage 6 - the iPhone replay, unchanged sites and the concept page
+
+Approved by Ilya by voice ("Yes, please start stage six").
+
+- Changes:
+  - `tests/browser/layer_switch.mjs` replays Ilya's iPhone case: the cookie says advanced and was set eight days ago, localStorage is empty. The page opens in advanced with the π lit before any click, rewrites localStorage from the cookie, and stays advanced after a reload.
+  - New concept page `docs/concepts/layer_setting.md`: purpose, scenario, sources, the four groups, why the setting lives in two places, and what stays cacheable.
+- Verification:
+  - Passed: the full browser script in Chromium (no scripts, scripts, tab sync in 16 ms, newer copy wins, iPhone replay, ✕ both ways).
+  - Unchanged sites: rendered ten pages (board, thread, item, About, Recent, Users, Tools, QDB's Top and Latest) for ZenMemes, QDB and mitrapclub with the flag off, on this branch and on its base `62928f6`. The only differences are the app version and one new entry in the page's runtime settings (`layerStorageKey`), which nothing reads while the flag is off. Markup is otherwise identical.
+  - Concept page links checked against the tree.
+  - Not run: the full suite, and a real Safari engine (Playwright here has Chromium only).
+- Pending, after deploy (Ilya's iPhone check):
+  1. On mitrapclub, turn on the Layered interface flag in Tools → Feature Flags.
+  2. On the iPhone, open the board. Expect "What's new" and "Most liked", no board controls, and a faint π in the bottom-right corner.
+  3. Tap the π. The controls appear right away and the π lights up.
+  4. Close Safari and come back later, or wait past a week. The board should open with the controls still showing.
+  5. Tap the ✕ beside the shortcuts. They go away and the controls stay.
+  6. Open About and check the "Did you click the π?" line.
+
+*— Claude · 2026-12-04 UTC*

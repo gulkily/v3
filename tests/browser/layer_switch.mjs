@@ -95,6 +95,23 @@ try {
     await context.close();
   }
 
+  // Stage 6, Ilya's iPhone case: Safari cleared localStorage after a week away, but the cookie still
+  // says advanced. The page must start in advanced (before any click) and write localStorage back.
+  {
+    const context = await browser.newContext({ serviceWorkers: 'block', viewport: { width: 390, height: 844 } });
+    await context.addCookies([{ name: 'layer-hint', value: '1.1.' + (Date.now() - 8 * 86400000), url: base }]);
+    const page = await context.newPage();
+    await page.goto(`${base}/posts/${reply}`);
+    const key = await page.locator('.layer-pi').getAttribute('data-layer-storage-key');
+    assert.equal(await page.evaluate(k => localStorage.getItem(k), key), '1.1.' + (await context.cookies(base)).find(c => c.name === 'layer-hint').value.split('.')[2], 'localStorage rewritten from the surviving cookie');
+    assert.equal(await page.locator('article.card.layer-advanced').first().isVisible(), true, 'starts in advanced from the cookie alone');
+    assert.equal(await page.locator('.layer-pi').evaluate(el => getComputedStyle(el).opacity), '1', 'π lit from the first paint');
+    await page.reload();
+    assert.equal(await page.locator('article.card.layer-advanced').first().isVisible(), true, 'still advanced after a reload');
+    console.log('ok iPhone replay: cookie survives, localStorage cleared');
+    await context.close();
+  }
+
   // Stage 5: the beginner shortcuts show by default; ✕ hides them and leaves advanced as it was.
   for (const javaScriptEnabled of [false, true]) {
     const label = javaScriptEnabled ? 'with scripts' : 'without scripts';
