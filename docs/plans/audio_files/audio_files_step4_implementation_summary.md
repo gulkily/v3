@@ -36,3 +36,19 @@ Storage changes: none.
   - Not run: the full suite.
 
 *— Claude · 2026-12-04 UTC*
+
+## Stage 3 - serving the file
+
+- Changes:
+  - New `src/ForumRewrite/Http/AudioController.php` at `/audio/<sha256>.<mp3|m4a>`, after the instance access gate and only while the flag is on. It re-reads the stored file and checks its hash and type against the address before serving.
+  - Byte ranges (`Accept-Ranges`, `206` with `Content-Range`, `416` when out of range), because iPhone Safari won't play or seek audio without them. Several ranges in one request get the whole file.
+  - `?download=1` sends it as an attachment, named from `?name=` cleaned to letters, digits, spaces, dots, dashes and underscores. Otherwise it is inline.
+  - The same year-long private caching as images; error answers are never kept.
+  - `Application.php` routes `/audio/` beside `/images/` and counts it as an application route. `public/.htaccess` was read: no rule serves `/audio/` statically.
+- Verification:
+  - Passed: new `AudioServingTest` (range parsing, download names, whole file, Safari's two-byte probe, a middle range, a suffix range, an unsatisfiable range, the download answer, unknown hash, bad name, wrong extension, flag off).
+  - Passed: `AudioAttachmentTest`, `ApiRouteCatalogTest`, `ImageServingTest`, `LocalAppSmokeTest` (187 tests).
+  - Not testable in CLI: response headers and status codes; checked by reading. The browser check in Stage 7 plays and seeks for real.
+  - Not run: the full suite.
+
+*— Claude · 2026-12-04 UTC*
