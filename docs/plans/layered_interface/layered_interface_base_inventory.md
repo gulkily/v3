@@ -12,34 +12,38 @@ Ilya assigns each item a layer: base (no class, always shown), beginner (shown u
 | 6 | Nav | Music (tracks queue) | base | |
 | 7 | Nav | About | beginner | |
 | 8 | Nav | Users (rename to "Crew" on mitrapclub; covers people and agents) | base | |
-| 9 | Nav | Account | | |
-| 10 | Nav | Messages | | |
-| 11 | Nav | Invite | | |
-| 12 | Header | Palette colour buttons (Green, Amber, Cyan, White, Purple, Gray) | | |
-| 13 | Header | Theme menu (▾ and the theme list) | | |
-| 14 | Board | Tags link | | |
-| 15 | Board | View: All / Liked | | |
-| 16 | Board | Sort: Newest / Oldest / Top | | |
-| 17 | Board | Composer: text box and Post | | |
-| 18 | Board | Composer: … More actions (Attach image, Post anonymously, Save to Outbox, Discard draft) | | |
-| 19 | Board | Composer: Options (Markdown, Theme) | | |
-| 20 | Board | Composer: Posting as guest · Choose a name | | |
-| 21 | Board | Composer: Remove unsupported characters (appears when needed) | | |
-| 22 | Board | Thread row: author name link | | |
-| 23 | Board | Thread row: media link (YouTube ↗) and Play / Close | | |
-| 24 | Board | View query footer button | | |
-| 25 | Thread | Tag links (#rapclub) | | |
-| 26 | Thread | Author byline link to the key profile | | |
-| 27 | Thread | Like | | |
-| 28 | Thread | Reply | | |
-| 29 | Thread | … More actions: Flag | | |
-| 30 | Thread | # permalink | | |
-| 31 | Thread | Activity drawer (records) | | |
-| 32 | Thread | Reply composer (same parts as the board composer) | | |
-| 33 | Footer | Status bar (Page 1, Sec 1, REC TRK EXT OVR) | | |
-| 34 | Footer | π (new; always shown) | | |
+| 9 | Nav | Account | base | |
+| 10 | Nav | Messages | base | |
+| 11 | Nav | Invite | base | |
+| 12 | Header | Palette colour buttons (Green, Amber, Cyan, White, Purple, Gray) | advanced | |
+| 13 | Header | Theme menu (▾ and the theme list) | advanced (mark the whole theme widget, with item 12) | |
+| 14 | Board | Tags link | advanced (one mark for the whole board control cluster, 14–16) | |
+| 15 | Board | View: All / Liked | advanced (cluster) | |
+| 16 | Board | Sort: Newest / Oldest / Top | advanced (cluster) | |
+| 16a | Board | NEW: beginner shortcuts — plain links to what people usually want from the sorts (wording to decide) | beginner | |
+| 17 | Board | Composer: text box and Post | base | |
+| 18 | Board | Composer: … More actions (Attach image, Post anonymously, Save to Outbox, Discard draft) | base (already tucked behind …) | |
+| 19 | Board | Composer: Options (Markdown, Theme) | base (as is, already folded) | |
+| 20 | Board | Composer: Posting as guest · Choose a name | base | |
+| 21 | Board | Composer: Remove unsupported characters (appears when needed) | DEFERRED: come back to it last; Ilya: "terrible for usability", rethink | |
+| 22 | Board | Thread row: author name link | base | |
+| 23 | Board | Thread row: media link (YouTube ↗) and Play / Close | base | |
+| 24 | Board | View query footer button | advanced | |
+| 25 | Thread | Tag links (#rapclub) | base (all tag links) | |
+| 26 | Thread | Author byline link to the key profile | base | |
+| 27 | Thread | Like | base | |
+| 28 | Thread | Reply (per-post link for nested replies) | advanced | |
+| 29 | Thread | … More actions: Flag (keep the name "Flag" for now) | base | |
+| 30 | Thread | # permalink (goes to the item page, /posts/<id>; item page inventory next) | base | |
+| 31 | Thread | Activity drawer (records) | advanced | |
+| 32 | Thread | Reply composer (same parts as the board composer) | base | |
+| 33 | Footer | Status bar (Page 1, Sec 1, REC TRK EXT OVR) | base (part of the theme; hidden by default, shown only by Word 97 and Midnight) | |
+| 34 | Footer | π (new; always shown) | base (a toggle; lit while advanced is on, as planned; nothing else added: no hover hint) | |
 
 ## Notes
 
 - Grouping (Ilya, Dec 4): when several controls share a layer and sit inside one container, mark the container, not each control. Stage 2 applies this when it adds the classes.
 - Scope (Ilya, Dec 4): the layered interface is a feature flag any site can turn on (off by default). This inventory is the **default** layer assignment for every site; per-site assignments come later. Copy changes such as Users → "Crew" are mitrapclub only.
+- Local expand (Ilya, Dec 4, from Pollyanna): a dialog with commonly used but advanced options gets its own expander that opens only that dialog, without switching the whole site to advanced, and is not remembered: the next page load starts closed again. Existing collapsed menus like … More actions already work this way.
+- Future layer idea (Ilya, Dec 4): a "no numbers" layer that hides vote, like and reply counts (maybe dates), like the demetricator sites. Related backlog item: [Hide Numbers Focus Toggle](../backlog/hide_numbers_focus_toggle_step1_solution_assessment.md). Later, not this cycle.
+- For later (Ilya, Dec 4): base components can carry their own advanced details. Example: a media row (item 23) could show the full URL, duration and similar details only in advanced mode. Possibly part of demetrication, or a nested advanced layer. Not decided.
