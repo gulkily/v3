@@ -94,7 +94,7 @@
     const outcome = data.result && data.result.outcome;
     if (outcome === 'deployed' || outcome === 'up_to_date') {
       forgetBehind();
-      if (outcome === 'deployed' && window.ForumDeployCelebrate) window.ForumDeployCelebrate.remember(data.result.message);
+      if (outcome === 'deployed' && window.ForumDeployCelebrate) window.ForumDeployCelebrate.remember(data.result.message, data.shipped);
       window.location.reload();
       return;
     }

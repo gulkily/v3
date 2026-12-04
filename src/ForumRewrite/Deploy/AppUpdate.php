@@ -234,6 +234,21 @@ Requested-At: " . gmdate('Y-m-d\TH:i:s\Z') . "
     }
 
     /**
+     * The non-merge commits a deploy from $old to $new brought in, newest first and capped, and
+     * how many more there are. Reads local Git state only; both commits must be full hashes.
+     *
+     * @return array{0: list<array{commit: string, subject: string, author: string, date: string}>, 1: int}
+     */
+    public function commitsBetween(string $old, string $new): array
+    {
+        if (preg_match('/^[0-9a-f]{40,64}$/', $old) !== 1 || preg_match('/^[0-9a-f]{40,64}$/', $new) !== 1 || !$this->isCheckout()) {
+            return [[], 0];
+        }
+
+        return $this->commitList($old . '..' . $new);
+    }
+
+    /**
      * What rolling back to $commit would undo, and whether it crosses a format change that the
      * older code may not handle. Reads local Git state only and changes nothing.
      *
