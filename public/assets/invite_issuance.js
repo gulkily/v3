@@ -146,12 +146,13 @@
       }
     } else {
       const days = options && options.days || 30;
-      const prepared = await prepareSignedInvitation(root, feedback, {
+      const maxRedemptions = options && options.maxRedemptions || 1;
+      const prepared = await prepareSignedInvitation(root, feedback, Object.assign({
         action: "issue",
         verification_hash: await verificationHash(token),
         expires_at: new Date(Date.now() + days * 86400 * 1000).toISOString().replace(/\.\d{3}Z$/, "Z"),
         destination: destination,
-      });
+      }, maxRedemptions > 1 ? { max_redemptions: maxRedemptions } : {}));
       let finalized;
       at("invite finalize");
       try {
@@ -247,6 +248,11 @@
     const showIssuerControls = function (visible) {
       issuerOnly.forEach(function (node) { if (node) node.hidden = !visible; });
     };
+    // The site's invite settings (inviteMaxRedemptions, inviteDays), set on the page.
+    const inviteSettings = root.dataset || {};
+    const inviteDays = Number(inviteSettings.inviteDays) || 30;
+    const inviteMaxRedemptions = Number(inviteSettings.inviteMaxRedemptions) || 1;
+    const qrUnavailable = "Invitation created. QR code unavailable; copy the invitation link instead. It expires in " + (inviteSettings.inviteValidity || inviteDays + " days") + ".";
     const issueButton = form.querySelector('button[type="submit"]');
     let issuing = false;
     let uncertainInvitation = null;
@@ -257,7 +263,7 @@
         renderInvitationQr(qrCanvas, link.value);
       } catch (error) {
         qrResult.hidden = true;
-        setFeedback(feedback, "Invitation created. QR code unavailable; copy the invitation link instead. It expires in 30 days.", "ok");
+        setFeedback(feedback, qrUnavailable, "ok");
       }
     };
     if (window.MutationObserver) {
@@ -330,7 +336,8 @@
         const issued = await issueInvitation(root, feedback, {
           pending: uncertainInvitation,
           destination: includeDestination.checked ? String(destination.value || "") : "",
-          days: 30,
+          days: inviteDays,
+          maxRedemptions: inviteMaxRedemptions,
         });
         const selectedDestination = issued.destination;
         uncertainInvitation = null;
@@ -348,7 +355,7 @@
           qrResult.hidden = false;
         } catch (error) {
           if (qrResult) qrResult.hidden = true;
-          setFeedback(feedback, "Invitation created. QR code unavailable; copy the invitation link instead. It expires in 30 days.", "ok");
+          setFeedback(feedback, qrUnavailable, "ok");
         }
       } catch (error) {
         if (error && error.pending) uncertainInvitation = error.pending;

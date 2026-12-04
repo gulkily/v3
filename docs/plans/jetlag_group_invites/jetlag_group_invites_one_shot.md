@@ -10,7 +10,7 @@ Extended estimates: disabled
 
 **Cycle estimate: 0.15 (intake)**
 
-Status: planned; next permitted action: implementation.
+Status: implemented and verified locally; PR opened; next permitted action: maintainer review.
 
 ## Original request
 
@@ -52,14 +52,36 @@ Concepts touched: site profile (two settings), invitation lifecycle ("browser is
 
 Starting revisions and branch: `origin/main` `86f80b367`; branch `feat/jetlag-group-invites`.
 
-Planning commit: pending.
+Planning commit: `1803dfc71`.
 
 ## Dated execution history
 
-- 2026-12-04: record written.
+- 2026-12-04: record written; planning commit `1803dfc71`.
+- 2026-12-04: `SiteProfileRegistry` gains `inviteMaxRedemptions` (1–1000) and `inviteDays` (1–3650), validated; jetlag sets 25 and 360. `LobbyController::invitation()` passes them; `invites.php` puts them on the page as data attributes and words the intro and QR caption from them ("up to 25 people · valid 1 year"; single-person sites keep today's text). `invite_issuance.js` sends `max_redemptions` when above 1 and the expiry from the days; the "QR unavailable" message names the validity.
+- 2026-12-04, correction: the test harness's page root has no `dataset`; the script reads the settings through `root.dataset || {}`.
+- 2026-12-04: `InvitationIssuanceTest` had a source check for the literal "Scan to join · valid 30 days"; it now checks the caption start, and a new render test checks both wordings.
+
+## Verification
+
+- `tests/browser/invitation_issuance.cjs`: default page sends no `max_redemptions` and a 30-day expiry (existing); new group case sends `max_redemptions=25` and a 360-day expiry.
+- New `InvitationIssuanceTest::testInvitePageStatesTheSiteGroupLinkSettings` (one-person and 25-person wording, data attributes); `SiteProfileRegistryTest` covers the two settings and their validation.
+- Server path (prepare with `max_redemptions`, signing, capped acceptance) already covered by `WriteApiSmokeTest` and `tests/browser/invite_multi_redemption.mjs`; unchanged.
+- `./v3 test --smoke InvitationIssuanceTest SiteProfileRegistryTest WriteApiSmokeTest ApprovalAcceptanceTest`: 762 run, 761 passed; the one failure was the literal-caption source check above, fixed; `./v3 test InvitationIssuanceTest SiteProfileRegistryTest` then 30 of 30. Full suite not run.
+- Not verified: issuing a real link in a browser on jetlaghq.com (needs an approved member key); seeing the "uses left" count, which the page doesn't show today.
+
+## Outcome
+
+Delivered: on JetLAG HQ every Generate invite link admits up to 25 people and lasts 360 days, with the page saying so; any approved member can make one, as before. Other sites unchanged. Revoke still closes a link's unused places.
+
+## Final review
+
+Diff within the allowed paths; no new field or component; the server's existing limits and counting are reused. Concept entries updated. `git diff --check` clean.
+
+Commit/merge/publication status: completion commit and PR from `feat/jetlag-group-invites`.
 
 ## Study history
 
 - 2026-12-04 UTC, intake: **0.15**. Claude, single exposed rater (intake after reading issuance and the invitation API).
+- 2026-12-04 UTC, closeout: **0.15**.
 
 Attribution: Claude · 2026-12-04 UTC · Model: claude-opus-5-5
