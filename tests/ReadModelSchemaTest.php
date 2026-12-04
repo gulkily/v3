@@ -36,7 +36,6 @@ final class ReadModelSchemaTest
             'instance_public',
             'metadata',
             'posts',
-            'posts_agent_declared_idx',
             'posts_author_identity_idx',
             'posts_parent_idx',
             'posts_recent_idx',

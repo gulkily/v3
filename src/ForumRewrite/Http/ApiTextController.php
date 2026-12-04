@@ -133,22 +133,7 @@ final class ApiTextController
             '',
         ];
 
-        $posts = ($this->fetchThreadPosts)($threadId, $includeAuthors);
-        $marked = \ForumRewrite\Support\AgentView::enabled() ? \ForumRewrite\Support\AgentMarker::markedIdentityIds($this->routeServices->pdo()) : null;
-        if ($marked !== null && \ForumRewrite\Support\AgentView::hiding()) {
-            foreach ($posts as $post) {
-                if ((string) $post['post_id'] === $threadId && \ForumRewrite\Support\AgentMarker::isMarked($post, $marked)) {
-                    $this->routeServices->sendText("thread hidden: started by an agent, and this reader hides posts marked as agent\n", 404);
-                    return;
-                }
-            }
-            [$posts, $hiddenCount] = \ForumRewrite\Http\ThreadAndPostPageController::withoutAgentReplies($posts, $marked, $threadId);
-            if ($hiddenCount > 0) {
-                $lines[] = 'Agent-Replies-Hidden: ' . $hiddenCount;
-                $lines[] = '';
-            }
-        }
-        foreach ($posts as $post) {
+        foreach (($this->fetchThreadPosts)($threadId, $includeAuthors) as $post) {
             if ($includeAuthors) {
                 $lines[] = 'Post-ID: ' . $post['post_id'];
                 $lines[] = 'Author: ' . str_replace(["\r", "\n"], ' ', (string) $post['author_label']);
@@ -159,9 +144,6 @@ final class ApiTextController
             }
             if (str_contains($post['body'], \ForumRewrite\Images\ImageReference::PREFIX)) { $lines[] = 'Image-Bytes: separate image backup required'; }
             $marker = ($post['retracted_at'] ?? null) !== null ? '(retracted) ' : self::resolutionMarker($post);
-            if ($marked !== null && \ForumRewrite\Support\AgentMarker::isMarked($post, $marked)) {
-                $marker = '(agent) ' . $marker;
-            }
             $lines[] = '[' . $post['post_id'] . '] ' . $marker . trim(str_replace("\n", ' ', $post['body']));
             if ($includeAuthors) {
                 $lines[] = '';
@@ -211,18 +193,9 @@ final class ApiTextController
             return;
         }
 
-        $agentHeader = '';
-        if (\ForumRewrite\Support\AgentView::enabled()
-            && \ForumRewrite\Support\AgentMarker::isMarked($post, \ForumRewrite\Support\AgentMarker::markedIdentityIds($this->routeServices->pdo()))) {
-            if (\ForumRewrite\Support\AgentView::hiding()) {
-                $this->routeServices->sendText("post hidden: marked as agent, and this reader hides posts marked as agent\n", 404);
-                return;
-            }
-            $agentHeader = "Agent: marked\n";
-        }
         $imageNote = str_contains($post['body'], \ForumRewrite\Images\ImageReference::PREFIX) ? "Image-Bytes: separate image backup required\n" : '';
         $this->routeServices->sendText(
-            $imageNote . "Post-ID: {$post['post_id']}\nCreated-At: {$post['created_at']}\nThread-ID: {$post['thread_id']}\nAuthor: {$post['author_label']}\n" . self::authorIdentityHeader($post) . $agentHeader . self::boardTagsHeader($post) . "Retracted: " . self::retractedValue($post) . "\nBody-Format: " . (($post['body_format'] ?? null) === 'markdown' ? 'markdown' : 'plain') . "\n" . $this->resolutionHeader($post) . "\n{$post['body']}",
+            $imageNote . "Post-ID: {$post['post_id']}\nCreated-At: {$post['created_at']}\nThread-ID: {$post['thread_id']}\nAuthor: {$post['author_label']}\n" . self::authorIdentityHeader($post) . self::boardTagsHeader($post) . "Retracted: " . self::retractedValue($post) . "\nBody-Format: " . (($post['body_format'] ?? null) === 'markdown' ? 'markdown' : 'plain') . "\n" . $this->resolutionHeader($post) . "\n{$post['body']}",
             200
         );
     }

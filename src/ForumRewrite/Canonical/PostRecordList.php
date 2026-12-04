@@ -181,7 +181,7 @@ final class PostRecordList
     {
         return match ($family) {
             'post' => 'Post',
-            'post-reactions', 'post-reaction' => $tags === ['like'] ? 'Like' : ($tags === ['flag'] ? 'Flag' : ($tags === ['agent'] ? 'Agent mark' : 'Reaction')),
+            'post-reactions', 'post-reaction' => $tags === ['like'] ? 'Like' : ($tags === ['flag'] ? 'Flag' : 'Reaction'),
             'thread-labels', 'thread-label' => $tags === ['like'] ? 'Like' : 'Label',
             'post-formats' => 'Format',
             'thread-subjects' => 'Title',

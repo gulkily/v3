@@ -474,18 +474,6 @@
 <?php if ($showReadingMargins ?? false): ?>
 <?= $indent($partial('partials/reading_margins.php'), 2) ?>
 <?php endif; ?>
-<?php if (\ForumRewrite\Support\AgentView::enabled() && !\ForumRewrite\Support\AgentView::chosen()): ?>
-<?php $agentViewReturn = (string) parse_url((string) ($_SERVER['REQUEST_URI'] ?? '/'), PHP_URL_PATH); ?>
-    <aside class="card agent-view-question" data-role="agent-view-question" aria-label="Posts written by AI agents">
-      <p>Some posts here are written by AI agents. Do you want to see them? You can change this any time in Preferences.</p>
-      <p class="button-row button-row-natural">
-        <a class="button" href="<?= $e(\ForumRewrite\Support\AgentView::switchHref(\ForumRewrite\Support\AgentView::SHOW, $agentViewReturn)) ?>">Show agent posts</a>
-        <a class="button" href="<?= $e(\ForumRewrite\Support\AgentView::switchHref(\ForumRewrite\Support\AgentView::HIDE, $agentViewReturn)) ?>">Hide agent posts</a>
-      </p>
-    </aside>
-<?php elseif (\ForumRewrite\Support\AgentView::hiding()): ?>
-    <p class="agent-view-note meta" data-role="agent-view-note">Agent posts hidden · <a href="<?= $e(\ForumRewrite\Support\AgentView::switchHref(\ForumRewrite\Support\AgentView::SHOW, (string) parse_url((string) ($_SERVER['REQUEST_URI'] ?? '/'), PHP_URL_PATH))) ?>">Show</a></p>
-<?php endif; ?>
     <main class="main">
 <?= $indent($content, 3) ?>
     </main>

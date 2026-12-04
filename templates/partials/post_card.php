@@ -60,8 +60,6 @@ $isPledgeRow = is_array($pledgeCampaign ?? null) && !$isRetracted
 $compactCard = is_array($pledgeCampaign ?? null);
 $viewerHasLikedPost = isset($viewerPostLikes[(string) $post['post_id']]);
 $viewerHasFlaggedPost = isset($viewerPostFlags[(string) $post['post_id']]);
-// Approved members may mark a post #agent while agent opt-out is on; already-marked posts don't offer it.
-$showAgentMarkButton = (bool) ($agentMarkEnabled ?? false) && (int) ($post['agent_tagged'] ?? 0) !== 1;
 $postPermalinkLabel = 'Post ' . (string) $post['post_id'];
 $postAnchorId = 'post-' . (string) $post['post_id'];
 $isContinuation = (bool) ($isContinuation ?? false);
@@ -218,18 +216,6 @@ if (!is_array($postAnalysisLabels)) {
       aria-pressed="<?= $viewerHasFlaggedPost ? 'true' : 'false' ?>"
 <?= $viewerHasFlaggedPost ? ' disabled="disabled"' : '' ?>
     ><?= $viewerHasFlaggedPost ? 'Flagged' : 'Flag' ?></button>
-<?php if ($showAgentMarkButton): ?>
-    <button
-      type="button"
-      class="thread-reaction-button"
-      data-action="apply-post-tag"
-      data-post-id="<?= $e($post['post_id']) ?>"
-      data-tag="agent"
-      data-applied-label="Marked agent"
-      title="Mark this post as written by an AI agent. Readers who hide agent posts won't see it."
-      aria-pressed="false"
-    >Mark agent</button>
-<?php endif; ?>
 <?php endif; ?>
 <?php if ($unlockedPostTags !== []): ?>
 <?= $indent($partial('partials/post_unlocked_tags.php', ['post' => $post, 'unlockedPostTags' => $unlockedPostTags, 'postResolution' => $postResolution]), 2) ?>
@@ -246,7 +232,6 @@ if (!is_array($postAnalysisLabels)) {
     'menuReplyHref' => '/compose/reply?thread_id=' . $post['thread_id'] . '&parent_id=' . $post['post_id'],
     'menuFlagApplied' => $viewerHasFlaggedPost,
     'menuCanFlag' => !$isRetracted,
-    'menuCanMarkAgent' => !$isRetracted && $showAgentMarkButton,
 ])]) ?>
     <p class="meta thread-reaction-feedback" data-role="post-reaction-feedback" hidden></p>
 <?php if (!$agentReplyIsUnfinished): ?>

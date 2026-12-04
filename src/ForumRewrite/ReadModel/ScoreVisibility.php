@@ -15,13 +15,6 @@ final class ScoreVisibility
 {
     public static function listedSql(string $postsAlias = 'posts'): string
     {
-        // A reader who hides agent posts doesn't get them in any listing (see AgentView).
-        return self::publicListedSql($postsAlias) . \ForumRewrite\Support\AgentView::listedSqlSuffix($postsAlias);
-    }
-
-    /** The listing rule shared by every reader, for copies built once for everyone (the offline snapshot). */
-    public static function publicListedSql(string $postsAlias = 'posts'): string
-    {
         return self::scoreSql($postsAlias) . \ForumRewrite\Qdb\QdbModeration::current()->listedSqlSuffix($postsAlias);
     }
 

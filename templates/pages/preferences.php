@@ -23,14 +23,6 @@ $tableZoomKeys = array_values(\ForumRewrite\View\ZoomTable::KINDS);
         </select>
         <a class="account-row__action" href="/themes/">Browse</a>
       </div>
-<?php if (\ForumRewrite\Support\AgentView::enabled()): ?>
-<?php $agentHiding = \ForumRewrite\Support\AgentView::hiding(); ?>
-      <div class="account-row" data-tone="neutral" data-preference-row="agent-view">
-        <span class="account-row__title">Posts marked as agent</span>
-        <span class="account-row__value" data-preference-value="agent-view"><?= $agentHiding ? 'Hidden' : 'Shown' ?></span>
-        <a class="account-row__action" href="<?= $e(\ForumRewrite\Support\AgentView::switchHref($agentHiding ? \ForumRewrite\Support\AgentView::SHOW : \ForumRewrite\Support\AgentView::HIDE, '/tools/preferences/')) ?>"><?= $agentHiding ? 'Show' : 'Hide' ?></a>
-      </div>
-<?php endif; ?>
 <?php if ($threadDensityEnabled): ?>
       <div class="account-row" data-tone="neutral">
         <label class="account-row__title" for="preference-thread-view">Thread view</label>

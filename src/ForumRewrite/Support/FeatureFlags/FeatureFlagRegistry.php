@@ -83,8 +83,6 @@ final class FeatureFlagRegistry
     public const FAST_NAVIGATION_ENABLED = 'FORUM_FAST_NAVIGATION_ENABLED';
     public const NAV_CACHED_COPY_ENABLED = 'FORUM_NAV_CACHED_COPY_ENABLED';
     public const OWA_INSTANT_LAUNCH_ENABLED = 'FORUM_OWA_INSTANT_LAUNCH_ENABLED';
-    public const AGENT_OPT_OUT_ENABLED = 'FORUM_AGENT_OPT_OUT_ENABLED';
-    public const AGENT_POSTS_HIDDEN_BY_DEFAULT = 'FORUM_AGENT_POSTS_HIDDEN_BY_DEFAULT';
 
     /** Stable UI order, independent of definition insertion order. See CONTRIBUTING.md. */
     public const PRESENTATION_ORDER = [
@@ -101,8 +99,7 @@ final class FeatureFlagRegistry
             self::TAG_UNLOCKS_ENABLED, self::AGENT_PROMPT_ENABLED, self::AGENT_CHECKIN_ENABLED,
             self::READING_MARGINS_ENABLED, self::DRAGGABLE_WINDOWS_ENABLED, self::OPEN_BESIDE_ENABLED, self::GUESTBOOK_ENABLED, self::ZEN_STRIP_ENABLED, self::POST_RECORDS_ENABLED,
             self::PENDING_CHIP_APPROVAL_ENABLED, self::USAGE_REPORTS_ENABLED, self::VISIT_HISTORY_ENABLED, self::PLEDGES_ENABLED, self::THREAD_PORT_ENABLED, self::THREAD_PORT_GUESTS_ENABLED,
-            self::FAST_NAVIGATION_ENABLED, self::NAV_CACHED_COPY_ENABLED, self::QDB_QUEUE_ENABLED, self::BACKLOG_ENABLED, self::PUSH_ENABLED, self::OWA_RESUME_ENABLED, self::OWA_INSTANT_LAUNCH_ENABLED,
-            self::AGENT_OPT_OUT_ENABLED, self::AGENT_POSTS_HIDDEN_BY_DEFAULT],
+            self::FAST_NAVIGATION_ENABLED, self::NAV_CACHED_COPY_ENABLED, self::QDB_QUEUE_ENABLED, self::BACKLOG_ENABLED, self::PUSH_ENABLED, self::OWA_RESUME_ENABLED, self::OWA_INSTANT_LAUNCH_ENABLED],
         'RENDERING' => [self::COLLAPSE_SAME_AUTHOR_POSTS_ENABLED, self::STATIC_DETAIL_PAGES_ENABLED, self::STATIC_PROFILE_PAGES_ENABLED,
             self::MEDIA_EMBEDS_ENABLED, self::MEDIA_EMBEDS_FIRST_LINE_TITLES_ENABLED, self::MEDIA_EMBEDS_INLINE_PLAYER_ENABLED, self::MEDIA_EMBEDS_POSTERS_ENABLED, self::MUSIC_SLIDES_ENABLED, self::MUSIC_QUEUE_ENABLED, self::POST_MARKDOWN_ENABLED, self::TAG_LINKS_ENABLED,
             self::THREAD_ACTIVITY_DRAWER_ENABLED],
@@ -750,26 +747,6 @@ final class FeatureFlagRegistry
                 siteMutable: true,
                 group: 'EXPERIENCE',
                 releasedOn: '2026-11-25',
-            ),
-            new FeatureFlagDefinition(
-                self::AGENT_OPT_OUT_ENABLED,
-                'Hide posts marked as agent',
-                'Let readers hide posts marked as written by an AI agent. A post is marked when its author says so (Quill does this by default) or an approved member tags it #agent; unmarked posts are shown as usual. Readers choose in Preferences or from the header note.',
-                false,
-                self::AGENT_OPT_OUT_ENABLED,
-                siteMutable: true,
-                group: 'EXPERIENCE',
-                releasedOn: '2026-12-02',
-            ),
-            new FeatureFlagDefinition(
-                self::AGENT_POSTS_HIDDEN_BY_DEFAULT,
-                'Agent posts hidden by default',
-                'For a reader who hasn\'t chosen yet, hide posts marked as agent until they choose. Needs "Hide posts marked as agent". Off: everything is shown until a reader chooses.',
-                false,
-                self::AGENT_POSTS_HIDDEN_BY_DEFAULT,
-                siteMutable: true,
-                group: 'EXPERIENCE',
-                releasedOn: '2026-12-02',
             ),
             new FeatureFlagDefinition(
                 self::OWA_INSTANT_LAUNCH_ENABLED,
