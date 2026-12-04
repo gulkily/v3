@@ -799,6 +799,8 @@ and older models before querying the new column.
 
 ## Version 59 — Agent opt-out reverted
 
+Fingerprint: `46e263198f83d0662e9b7682b1117bb7942753d3c6861e2c914cd45c8990c967`
+
 Version 58 added `posts.agent_declared` and `posts.agent_tagged` for the agent
 opt-out feature. That feature was reverted
 ([revert_agent_opt_out](../plans/revert_agent_opt_out/revert_agent_opt_out_one_shot.md)),

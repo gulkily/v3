@@ -10,7 +10,7 @@ Effort study: `railspike-effort` / `v3/schema_change_visibility`; host ledger [s
 
 Storage changes: none. This cycle changes instructions, the schema spec and one test. It changes no read-model table, column or index.
 
-Status: planned; implementation not started.
+Status: implemented and pushed for review; stacked on #555; next permitted action: maintainer merge.
 
 ## Original request
 
@@ -71,4 +71,24 @@ None. These are workflow and contributing rules, not product concepts.
 
 ## History
 
-- 2026-12-04: planned.
+- 2026-12-04: planned (planning commit `04dab7c4d`).
+- 2026-12-04: implemented.
+  - `CONTRIBUTING.md` "Read-model schema changes" gains three subsections: the procedure is not permission; **Justify new storage** (name the fields checked, no single-attribute or single-tag column when `post_tags_json`/`viewer_tags` can answer); **Make it visible** (`Storage changes:` line in Step 1 options, Step 3 plans and one-shot records; a storage difference from the plan stops work for renewed approval; `⚠ Schema N:` PR title and an opening callout in the PR body and commit message). The required steps now say the version always moves forward and the spec section carries a `Fingerprint:` line.
+  - `AGENTS.md` gains a short "Read-model schema changes are loud" section pointing to CONTRIBUTING. It applies the checkpoints to every Railspike step here until Railspike carries them.
+  - New `tests/ReadModelSchemaVersionTest.php`, in the smoke set. The spec's Version 59 section now records its fingerprint.
+  - Discovery: the shared `assertSame()` helper drops its message argument, so the guard throws its own error to keep the instructions in the failure output.
+
+## Verification results
+
+- `./v3 test --smoke ReadModelSchemaTest` (smoke set now includes the new test): 504 passed, 0 failed.
+- Deliberate breakages in the real repo, each reverted afterward: adding a column to `ReadModelSchema` without a bump fails with "READ-MODEL SCHEMA CHANGE not recorded. The schema changed since Version 59 was recorded…", and a version bump to 60 without a spec section fails with "SCHEMA_VERSION is 60 but the newest spec section is Version 59."
+- `git diff --check` clean. The anchor `CONTRIBUTING.md#read-model-schema-changes` is unchanged.
+- Not run: the full suite.
+
+## Left for later (not authorized here)
+
+- Upstream Railspike PR to rlspk/railspike: a `Storage changes` field in the Step 1 option and Step 3 templates, and storage differences as a renewed-approval trigger in Step 4. Once released and synced, the AGENTS.md bridge sentence can go.
+
+## Retrospective
+
+Retrospective scope assessment **0.25**, single exposed Claude rater. Maintainer judgment pending.
