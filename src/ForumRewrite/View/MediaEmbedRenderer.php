@@ -31,6 +31,20 @@ final class MediaEmbedRenderer
      */
     public function render(string $body, bool $enabled, bool $inlinePlayerEnabled = false, bool $imagesEnabled = false, bool $markdown = false, bool $tagLinks = true): string
     {
+        // A post's location (post_location): the first valid Post-Location line, shown under the content.
+        if (self::$postLocationEnabled && !$this->renderingLocatedPost) {
+            $location = \ForumRewrite\Support\PostLocation::fromBody($body);
+            if ($location !== null) {
+                $this->renderingLocatedPost = true;
+                try {
+                    $html = $this->render(\ForumRewrite\Support\PostLocation::withoutLine($body), $enabled, $inlinePlayerEnabled, $imagesEnabled, $markdown, $tagLinks);
+                } finally {
+                    $this->renderingLocatedPost = false;
+                }
+
+                return $html . $this->renderLocation($location);
+            }
+        }
         try { $audio = \ForumRewrite\Audio\AudioReference::fromBody($body); }
         catch (\RuntimeException) { $audio = null; }
         if ($audio !== null) {
@@ -100,6 +114,19 @@ final class MediaEmbedRenderer
         $result .= $text(substr($body, $cursor));
 
         return $result;
+    }
+
+    /** Whether Post-Location lines show as a location (FORUM_POST_LOCATION_ENABLED); set by the page renderer. */
+    public static bool $postLocationEnabled = false;
+
+    /** True while the content of a post with a location is rendered, so only its first line counts. */
+    private bool $renderingLocatedPost = false;
+
+    /** @param array{line: string, value: string, display: string} $location */
+    public function renderLocation(array $location): string
+    {
+        return '<span class="post-location" data-post-location="' . $this->escape($location['value']) . '">'
+            . '<span class="meta">Location</span> <span>' . $this->escape($location['display']) . '</span></span>';
     }
 
     /** Whether audio attachments are served on this site; set by the page renderer. */

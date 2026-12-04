@@ -3,7 +3,7 @@ Debug mode: enabled (project marker `.railspike_debug_on`)
 Effort study: `railspike-effort` / `v3/post_location`; host ledger [post_location.md](../effort_ledger/post_location.md); standing P2 enrollment
 Extended estimates: enabled (no real alternatives or work units; no unit estimates)
 **Cycle estimate: 0.3**
-Status: planned; next permitted action: implement after the planning commit
+Status: implemented; PR pending (merge and deploy: see Commit status)
 
 Storage changes: none. The location is a line in the signed post body; no read-model table, column or index.
 
@@ -55,6 +55,35 @@ New concept page `docs/concepts/post_location.md`; [Photo details](../../concept
 New `PostLocationTest` (parsing, rendering, flag off, titles); quill.py `--location` check; smoke set plus `MediaEmbedRendererTest`, `ImageReferenceTest` if present, `FeatureFlagEvaluatorTest`. Full suite not run (maintainer runs it).
 
 Starting revision and branch: `feat/post-location` from `5ec6f61`.
-Planning commit: pending.
+Planning commit: `9b7236c`.
+
+*— Claude · 2026-12-04 UTC · Model: claude-opus-5-5*
+
+## Dated execution history
+
+- 2026-12-04: `ImageReference::coordinatesDisplay()` now holds the `LAT LON` → `41.8030° N, 72.5460° W` formatting; `photoDisplay` calls it, so photo and post locations read the same.
+- 2026-12-04: New `ForumRewrite\Support\PostLocation` (`fromBody`, `withoutLine`, `line`). Correction to the plan: the location shows under the post's content rather than where the line was. Rendering in place would split the body in two, and a second valid line in either half would then render too; one line under the content is simpler and is how a single photo detail reads.
+- 2026-12-04: `MediaEmbedRenderer::render` handles the line first, before audio and images, and renders the rest of the body once; `TemplateRenderer` sets `MediaEmbedRenderer::$postLocationEnabled` from the flag, as it does for audio. `ThreadTitle` strips the line.
+- 2026-12-04: `FORUM_POST_LOCATION_ENABLED` ("Post location", Rendering, default on). `quill.py --location "LAT LON"` (comma also accepted) appends the line before signing, refuses a body that already has one and refuses a bad value before anything is signed; `--resume` refuses it like other content options. llms.txt mentions it. `quill.php` has no matching option yet (follow-up).
+- 2026-12-04: Styles: `.post-location`, one quiet line like a single photo detail.
+- Follow-ups (not built): an "Add my location" control in the browser composer (geolocation, opt-in per post); `quill.php --location`; the offline reader shows the raw line until it learns the format.
+
+## Outcome
+
+Delivered as planned, with the placement correction above. Limitations: browser composer and `quill.php` have no control for it yet; the offline reader shows the line as text.
+
+## Verification
+
+- `./v3 test --smoke PostLocationTest MediaEmbedRendererTest ThreadTitleTest FeatureFlagEvaluatorTest LlmsTxtRendererTest QuillClientTest`: 588 run, 587 passed; the one failure was `FeatureFlagEvaluatorTest::testRegistryListsCurrentPublicFlags`, which lists every flag in order and needed the new one. Fixed; that test and `PostLocationTest` then passed (28 of 28).
+- `PostLocationTest` covers parsing (whole line only, first only, range, place names refused), rendering with the flag on and off, Markdown posts, titles, and quill.py's `location_line`.
+- Not run: the full suite; a browser check of the rendered line; the end-to-end post on a live site, pending deploy.
+
+## Final review
+
+Diff checked: one shared coordinate formatter, no second copy; no read-model change; files limited to the plan's scope plus the concept page and the flag-list test.
+
+## Commit/merge/publication status
+
+Completion commit: pending at time of writing. PR, merge and deploy follow.
 
 *— Claude · 2026-12-04 UTC · Model: claude-opus-5-5*

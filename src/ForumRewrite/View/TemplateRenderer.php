@@ -115,6 +115,8 @@ final class TemplateRenderer
         LayerSetting::activate(LayerSetting::enabled($featureFlags));
         // Attached audio renders its player only while the site serves audio.
         MediaEmbedRenderer::$audioEnabled = $this->featureFlags->isEnabled(FeatureFlagRegistry::AUDIO_CONTENT_ENABLED);
+        // A Post-Location line shows as a location only while its flag is on (post_location).
+        MediaEmbedRenderer::$postLocationEnabled = $this->featureFlags->isEnabled(FeatureFlagRegistry::POST_LOCATION_ENABLED);
     }
 
     /**

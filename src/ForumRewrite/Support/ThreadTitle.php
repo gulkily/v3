@@ -30,6 +30,8 @@ final class ThreadTitle
         if ($image !== null) {
             $body = ImageReference::withoutReference($body);
         }
+        // A post's location line is not part of its title or excerpt (post_location).
+        $body = PostLocation::withoutLine($body);
         $audio = null;
         try { $audio = \ForumRewrite\Audio\AudioReference::fromBody($body); } catch (\RuntimeException) {}
         if ($audio !== null) {

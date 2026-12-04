@@ -3018,6 +3018,9 @@ section.music-page > a.music-listen .meta {
 .post-photo-details-disclosure > summary:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
 .post-photo-details-disclosure > .post-photo-details { margin-top: 0; }
 .post-photo-details { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: .75rem; row-gap: .15rem; margin: .35rem 0; font-size: .9em; overflow-wrap: anywhere; }
+/* A post's location (post_location): one quiet line under the content, like a single photo detail. */
+.post-location { display: block; margin: .35rem 0; font-size: .9em; overflow-wrap: anywhere; }
+.post-location .meta { margin-right: .75rem; }
 
 /* Pledge campaign (thread page): totals under the title, amount on each pledge reply */
 /* Totals under the title: delivered (the ink) over pledged (the ink, faded) on the card itself,

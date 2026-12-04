@@ -89,13 +89,25 @@ final class ImageReference
             $taken = \DateTimeImmutable::createFromFormat('!Y-m-d\TH:i:s', $m[1], new \DateTimeZone('UTC'));
             if ($taken !== false && $taken->format('Y-m-d\TH:i:s') === $m[1]) { return $taken->format('M j, Y, g:i A'); }
         }
-        if ($label === 'Location' && preg_match('/^(-?\d{1,2}\.\d+) (-?\d{1,3}\.\d+)$/D', $value, $m) === 1
-            && abs((float) $m[1]) <= 90 && abs((float) $m[2]) <= 180) {
-            $lat = (float) $m[1];
-            $lon = (float) $m[2];
-            return sprintf('%.4f° %s, %.4f° %s', abs($lat), $lat < 0 ? 'S' : 'N', abs($lon), $lon < 0 ? 'W' : 'E');
+        if ($label === 'Location') {
+            return self::coordinatesDisplay($value) ?? $value;
         }
         return $value;
+    }
+
+    /**
+     * `LAT LON` in decimal degrees (as Photo-Location and Post-Location carry it) shown as
+     * `41.8030° N, 72.5460° W`; null when the value is not in that form or out of range.
+     */
+    public static function coordinatesDisplay(string $value): ?string
+    {
+        if (preg_match('/^(-?\d{1,2}\.\d+) (-?\d{1,3}\.\d+)$/D', $value, $m) !== 1
+            || abs((float) $m[1]) > 90 || abs((float) $m[2]) > 180) {
+            return null;
+        }
+        $lat = (float) $m[1];
+        $lon = (float) $m[2];
+        return sprintf('%.4f° %s, %.4f° %s', abs($lat), $lat < 0 ? 'S' : 'N', abs($lon), $lon < 0 ? 'W' : 'E');
     }
 
     public static function filename(array $reference): string

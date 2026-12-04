@@ -287,6 +287,7 @@ final class FeatureFlagEvaluatorTest
             FeatureFlagRegistry::MEDIA_EMBEDS_FIRST_LINE_TITLES_ENABLED,
             FeatureFlagRegistry::MEDIA_EMBEDS_POSTERS_ENABLED,
             FeatureFlagRegistry::LAYERED_INTERFACE_ENABLED,
+            FeatureFlagRegistry::POST_LOCATION_ENABLED,
             FeatureFlagRegistry::MUSIC_SLIDES_ENABLED,
             FeatureFlagRegistry::MUSIC_QUEUE_ENABLED,
             FeatureFlagRegistry::POST_RECORDS_ENABLED,

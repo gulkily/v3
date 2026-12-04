@@ -416,10 +416,27 @@ def submit(operation, meta, args):
     return 0
 
 
+def location_line(value):
+    """'LAT LON' (or 'LAT,LON') in decimal degrees as a Post-Location line; None when invalid."""
+    value = re.sub(r'[\s,]+', ' ', value or '').strip()
+    m = re.fullmatch(r'(-?\d{1,2}\.\d+) (-?\d{1,3}\.\d+)', value)
+    if not m or abs(float(m.group(1))) > 90 or abs(float(m.group(2))) > 180:
+        return None
+    return 'Post-Location: ' + value
+
+
 def new_post(args, site, directory, operation=None, saved_meta=None, saved_key=None):
     original = Path(args.body_file).read_bytes().decode('utf-8')
     if not original.strip(' \t\r\n\0\x0b'):
         raise ClientError('Body is required.')
+    if not saved_meta and getattr(args, 'location', None):
+        # post_location: one Post-Location line, in a photo location's format (decimal degrees).
+        if re.search(r'(?m)^Post-Location:', original):
+            raise ClientError('Remove the Post-Location line from the body; --location adds it.')
+        location = location_line(args.location)
+        if location is None:
+            raise ClientError('--location takes latitude and longitude in decimal degrees, for example --location "41.80296 -72.54595".')
+        original = original.rstrip('\n') + '\n\n' + location + '\n'
     protocol = saved_meta['Protocol'] if saved_meta else discover(site, args.timeout)
     image = None
     if not saved_meta and getattr(args, 'image', None):
@@ -1224,6 +1241,7 @@ def parser():
         q.add_argument('--tags', default='general', type=board_tags, help='Space-separated lowercase board tags (default: general)')
         q.add_argument('--image', help='Attach one image. With Pillow installed it is prepared like the browser composer (upright, at most 2048 pixels per side, re-encoded under 5 MiB); without Pillow it must already be a PNG or JPEG within those limits. Needs an approved key on an instance with images enabled')
         q.add_argument('--image-description', default='', help='Short description of the image (alt text, at most 500 bytes)')
+        q.add_argument('--location', help='Add this post\'s location: latitude and longitude in decimal degrees, for example "41.80296 -72.54595". Shown under the post where the site has Post location on')
         q.add_argument('--name', default='frm-agent', help='User ID for generated unencrypted local key (default: frm-agent)')
         q.add_argument('--signing-key', help='Reuse one existing primary secret key; GPG/pinentry handles its passphrase')
         q.add_argument('--gpg-home', help='Keyring for --signing-key; otherwise GNUPGHOME/default GPG home')
@@ -1264,7 +1282,7 @@ def main():
         if args.timeout <= 0:
             raise ClientError('--timeout must be positive.')
         if args.command in ('thread', 'reply'):
-            if args.resume and any((args.body_file, args.subject, args.thread, args.parent, args.signing_key, args.gpg_home, args.image, args.image_description, args.replace)):
+            if args.resume and any((args.body_file, args.subject, args.thread, args.parent, args.signing_key, args.gpg_home, args.image, args.image_description, args.replace, args.location)):
                 raise ClientError('--resume uses saved inputs; do not combine it with new content or key options.')
             if args.replace and (args.thread or args.parent or args.image or args.signing_key or args.gpg_home):
                 raise ClientError('--replace keeps the staged post\'s thread and key; give only the fixed --body-file (and --subject for threads).')
