@@ -25,7 +25,7 @@ Ilya assigns each item a layer: base (no class, always shown), beginner (shown u
 | 18 | Board | Composer: … More actions (Attach image, Post anonymously, Save to Outbox, Discard draft) | base (already tucked behind …) | |
 | 19 | Board | Composer: Options (Markdown, Theme) | base (as is, already folded) | |
 | 20 | Board | Composer: Posting as guest · Choose a name | base | |
-| 21 | Board | Composer: Remove unsupported characters (appears when needed) | DEFERRED: come back to it last; Ilya: "terrible for usability", rethink | |
+| 21 | Board | Composer: Remove unsupported characters (appears when needed) | base (Ilya: horrible, but the user needs to know when the server will not take emoji or Unicode) | |
 | 22 | Board | Thread row: author name link | base | |
 | 23 | Board | Thread row: media link (YouTube ↗) and Play / Close | base | |
 | 24 | Board | View query footer button | advanced | |
@@ -39,6 +39,12 @@ Ilya assigns each item a layer: base (no class, always shown), beginner (shown u
 | 32 | Thread | Reply composer (same parts as the board composer) | base | |
 | 33 | Footer | Status bar (Page 1, Sec 1, REC TRK EXT OVR) | base (part of the theme; hidden by default, shown only by Word 97 and Midnight) | |
 | 34 | Footer | π (new; always shown) | base (a toggle; lit while advanced is on, as planned; nothing else added: no hover hint) | |
+| 35 | Item page | Heading "Post <id>" | | |
+| 36 | Item page | Link back to the thread | | |
+| 37 | Item page | Source details: record file, commit, signature and public key links | | |
+| 38 | Item page | Records drawer (and its "source" links) | | |
+
+Item page (/posts/<id>) also repeats items 25–30 (tags, byline, Like, Reply, Flag, #); they take the same layers as on the thread page.
 
 ## Notes
 
@@ -47,3 +53,4 @@ Ilya assigns each item a layer: base (no class, always shown), beginner (shown u
 - Local expand (Ilya, Dec 4, from Pollyanna): a dialog with commonly used but advanced options gets its own expander that opens only that dialog, without switching the whole site to advanced, and is not remembered: the next page load starts closed again. Existing collapsed menus like … More actions already work this way.
 - Future layer idea (Ilya, Dec 4): a "no numbers" layer that hides vote, like and reply counts (maybe dates), like the demetricator sites. Related backlog item: [Hide Numbers Focus Toggle](../backlog/hide_numbers_focus_toggle_step1_solution_assessment.md). Later, not this cycle.
 - For later (Ilya, Dec 4): base components can carry their own advanced details. Example: a media row (item 23) could show the full URL, duration and similar details only in advanced mode. Possibly part of demetrication, or a nested advanced layer. Not decided.
+- Item 21 follow-up idea (Ilya, Dec 4): if someone sends a post with characters the server can't take, don't block it; save it and put it in a holding queue instead, so nothing gets stuck. Fits v3's accept-and-stage principle and the existing staged submissions.
