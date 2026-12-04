@@ -863,6 +863,7 @@ and repair its navigation and affected references. See the
 - [Tools diagnostics](tools_diagnostics/tools_diagnostics_one_shot.md) — one-shot: a Diagnostics group on Tools with Sign-in check and Offline Reading.
 - [Hashtag self-tags](hashtag_self_tags/hashtag_self_tags_step1_solution_assessment.md) — staged: which hashtags in a post tag its thread and which are only references.
 - [Tools diagnostics order](tools_diagnostics_order/tools_diagnostics_order_one_shot.md) — one-shot: Diagnostics moves directly above Developer on Tools.
+- [Post location](post_location/post_location_one_shot.md) — one-shot: a `Post-Location: LAT LON` line puts a location on any post, shown like a photo's location; `quill.py --location`.
 - [Tracks route](tracks_route/tracks_route_one_shot.md) — one-shot: the Music page moves to `/tracks/` (slides at `/tracks/slides/`); every old `/music` address redirects permanently.
 - [MIT Rap Club favicon](mitrapclub_favicon/mitrapclub_favicon_one_shot.md) — one-shot: mitrapclub.com's placeholder "Z" favicon becomes the cypherposium cube from the Underground wordmark, with matching app icons and launch images.
 - [Activity like dates](activity_like_dates/activity_like_dates_one_shot.md) — one-shot: likes and flags in the Activity drawer get a date link to their record, like tagged rows.

@@ -1,0 +1,6 @@
+# Post location
+
+Purpose: Let any post say where it was written, not only a photo, in the same readable signed form as a photo's location.
+Scenario: Ilya logs a drive by voice. Claude posts each stop with `quill.py reply --location "41.80296 -72.54595"`, which adds `Post-Location: 41.80296 -72.54595` to the signed body. The reply page shows the text, then `Location 41.8030° N, 72.5460° W` under it. A title or excerpt never includes the line.
+Format: one `Post-Location: LAT LON` line on its own line, decimal degrees, latitude then longitude, as [photo details](photo_details.md) keep `Photo-Location`. Only the first whole line in that form, within range, counts; anything else, a place name included, stays ordinary text. Behind `FORUM_POST_LOCATION_ENABLED` (Post location, Rendering, on by default); off, the line shows as text.
+Sources: [parsing](../../src/ForumRewrite/Support/PostLocation.php), [shared coordinate format](../../src/ForumRewrite/Images/ImageReference.php) (`coordinatesDisplay`), [rendering](../../src/ForumRewrite/View/MediaEmbedRenderer.php) (`renderLocation`), [titles](../../src/ForumRewrite/Support/ThreadTitle.php), [client option](../../public/quill.py) (`--location`), [tests](../../tests/PostLocationTest.php), [plan](../plans/post_location/post_location_one_shot.md).

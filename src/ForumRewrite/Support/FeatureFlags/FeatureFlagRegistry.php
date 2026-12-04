@@ -49,6 +49,7 @@ final class FeatureFlagRegistry
     public const MEDIA_EMBEDS_FIRST_LINE_TITLES_ENABLED = 'FORUM_MEDIA_EMBEDS_FIRST_LINE_TITLES_ENABLED';
     public const MEDIA_EMBEDS_POSTERS_ENABLED = 'FORUM_MEDIA_EMBEDS_POSTERS_ENABLED';
     public const MUSIC_SLIDES_ENABLED = 'FORUM_MUSIC_SLIDES_ENABLED';
+    public const POST_LOCATION_ENABLED = 'FORUM_POST_LOCATION_ENABLED';
     public const MUSIC_QUEUE_ENABLED = 'FORUM_MUSIC_QUEUE_ENABLED';
     public const TAG_LINKS_ENABLED = 'FORUM_TAG_LINKS_ENABLED';
     public const POST_MARKDOWN_ENABLED = 'FORUM_POST_MARKDOWN_ENABLED';
@@ -103,7 +104,7 @@ final class FeatureFlagRegistry
             self::PENDING_CHIP_APPROVAL_ENABLED, self::USAGE_REPORTS_ENABLED, self::VISIT_HISTORY_ENABLED, self::PLEDGES_ENABLED, self::THREAD_PORT_ENABLED, self::THREAD_PORT_GUESTS_ENABLED,
             self::FAST_NAVIGATION_ENABLED, self::NAV_CACHED_COPY_ENABLED, self::QDB_QUEUE_ENABLED, self::BACKLOG_ENABLED, self::PUSH_ENABLED, self::OWA_RESUME_ENABLED, self::OWA_INSTANT_LAUNCH_ENABLED],
         'RENDERING' => [self::COLLAPSE_SAME_AUTHOR_POSTS_ENABLED, self::STATIC_DETAIL_PAGES_ENABLED, self::STATIC_PROFILE_PAGES_ENABLED,
-            self::MEDIA_EMBEDS_ENABLED, self::MEDIA_EMBEDS_FIRST_LINE_TITLES_ENABLED, self::MEDIA_EMBEDS_INLINE_PLAYER_ENABLED, self::MEDIA_EMBEDS_POSTERS_ENABLED, self::MUSIC_SLIDES_ENABLED, self::MUSIC_QUEUE_ENABLED, self::POST_MARKDOWN_ENABLED, self::TAG_LINKS_ENABLED,
+            self::MEDIA_EMBEDS_ENABLED, self::MEDIA_EMBEDS_FIRST_LINE_TITLES_ENABLED, self::MEDIA_EMBEDS_INLINE_PLAYER_ENABLED, self::MEDIA_EMBEDS_POSTERS_ENABLED, self::MUSIC_SLIDES_ENABLED, self::MUSIC_QUEUE_ENABLED, self::POST_LOCATION_ENABLED, self::POST_MARKDOWN_ENABLED, self::TAG_LINKS_ENABLED,
             self::THREAD_ACTIVITY_DRAWER_ENABLED],
         'BACKUP' => [self::IMAGE_BACKUP_ENABLED, self::TEXT_BACKUP_ENABLED],
         'FASTMOD' => [self::FAST_SCORING_ENABLED, self::FAST_SCORING_AUTOMATIC_ENQUEUE_ENABLED,
@@ -677,6 +678,16 @@ final class FeatureFlagRegistry
                 self::LAYERED_INTERFACE_ENABLED,
                 siteMutable: true,
                 group: 'EXPERIENCE',
+                releasedOn: '2026-12-04',
+            ),
+            new FeatureFlagDefinition(
+                self::POST_LOCATION_ENABLED,
+                'Post location',
+                'Show a post\'s Post-Location line (latitude and longitude, as a photo\'s location is kept) as a location under the post instead of as text. Agents add it with quill.py --location.',
+                true,
+                self::POST_LOCATION_ENABLED,
+                siteMutable: true,
+                group: 'RENDERING',
                 releasedOn: '2026-12-04',
             ),
             new FeatureFlagDefinition(
