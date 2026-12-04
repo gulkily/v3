@@ -147,7 +147,7 @@ final class LayerSettingTest
                 assertStringContains('<p class="post-back-link"><a href="/threads/root-001#post-reply-001">Back to thread</a></p>', $item, $siteId);
                 assertStringContains('<article class="card layer-advanced">', $item, $siteId);
                 // Stage 3: the π, a plain link that works without scripts.
-                assertStringContains('<a class="layer-pi" href="/layer?toggle=advanced&amp;return=%2Fposts%2Freply-001" aria-label="Switch advanced view" data-layer-switch>π</a>', $item, $siteId);
+                assertStringContains('<a class="layer-pi" href="/layer?toggle=advanced&amp;return=%2Fposts%2Freply-001" aria-label="Switch advanced view" data-layer-switch data-layer-storage-key="forum-' . $siteId . '-layer">π</a>', $item, $siteId);
                 $_SERVER['REQUEST_URI'] = '/layer?toggle=advanced&return=%2Fposts%2Freply-001';
                 assertStringContains('Advanced view on.', $get('/layer?toggle=advanced&return=%2Fposts%2Freply-001'), $siteId);
                 $_COOKIE = [LayerSetting::COOKIE => '1.1.1764860000000'];

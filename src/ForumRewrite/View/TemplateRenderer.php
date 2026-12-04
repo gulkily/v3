@@ -332,6 +332,8 @@ final class TemplateRenderer
             'pageStylesheetPaths' => $pageStylesheetPaths,
             'criticalCss' => $this->criticalCss(),
             'themeToggleScriptPath' => $this->assetPath('/assets/theme_toggle.js'),
+            'layerSwitchScriptPath' => LayerSetting::enabled($this->featureFlags) ? $this->assetPath('/assets/layer_switch.js') : null,
+            'layerStorageKey' => $browserRuntime['layerStorageKey'],
             'memberApprovalScriptPath' => $this->assetPath('/assets/member_approval.js'),
             'pendingUserSummaryScriptPath' => $this->featureFlags->isEnabled(FeatureFlagRegistry::PENDING_CHIP_APPROVAL_ENABLED)
                 ? $this->assetPath('/assets/pending_user_summary.js') : null,

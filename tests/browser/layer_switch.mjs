@@ -39,7 +39,9 @@ try {
 
     await pi.click();
     await page.waitForURL(itemUrl);
+    await top.waitFor({ state: 'visible', timeout: 2000 }).catch(() => {});
     assert.equal(await top.isVisible(), true, `${label}: top section shown after the π`);
+    await page.mouse.move(0, 0);
     assert.equal(await pi.evaluate(el => getComputedStyle(el).opacity), '1', `${label}: π lit in advanced`);
 
     let focused = false;
@@ -50,8 +52,47 @@ try {
     assert.ok(focused, `${label}: π reachable by keyboard`);
     await page.keyboard.press('Enter');
     await page.waitForURL(itemUrl);
+    await top.waitFor({ state: 'hidden', timeout: 2000 }).catch(() => {});
     assert.equal(await top.isVisible(), false, `${label}: back to basic after the second π`);
     console.log(`ok ${label}`);
+  }
+
+  // Stage 4, with scripts: the π switches without a page load, other tabs follow within a second,
+  // and on load the newer copy (cookie or localStorage) wins.
+  {
+    const context = await browser.newContext({ serviceWorkers: 'block', viewport: { width: 375, height: 667 } });
+    const itemUrl = `${base}/posts/${reply}`;
+    const a = await context.newPage();
+    const b = await context.newPage();
+    await a.goto(itemUrl);
+    await b.goto(itemUrl);
+    const key = await a.locator('.layer-pi').getAttribute('data-layer-storage-key');
+    await a.evaluate(() => { window.__sameDocument = true; });
+    await a.locator('.layer-pi').click();
+    await a.locator('article.card.layer-advanced').first().waitFor({ state: 'visible', timeout: 2000 });
+    assert.equal(await a.evaluate(() => window.__sameDocument === true), true, 'π switched without a page load');
+    const stored = await a.evaluate(k => localStorage.getItem(k), key);
+    assert.match(stored, /^1\.1\.\d+$/, 'localStorage holds the new setting');
+    const started = Date.now();
+    await b.locator('article.card.layer-advanced').first().waitFor({ state: 'visible', timeout: 1000 });
+    console.log(`ok other tab followed in ${Date.now() - started} ms`);
+
+    // localStorage newer than the cookie (as after the cookie was cleared): the page follows localStorage.
+    await context.clearCookies();
+    await a.evaluate(k => localStorage.setItem(k, '1.1.' + Date.now()), key);
+    await a.reload();
+    await a.locator('article.card.layer-advanced').first().waitFor({ state: 'visible', timeout: 2000 });
+    const cookies = await context.cookies(base);
+    assert.match(cookies.find(c => c.name === 'layer-hint')?.value ?? '', /^1\.1\.\d+$/, 'cookie rewritten from localStorage');
+
+    // Cookie newer (as after iPhone Safari cleared localStorage): localStorage is rewritten from the cookie.
+    await a.evaluate(k => localStorage.removeItem(k), key);
+    await context.addCookies([{ name: 'layer-hint', value: '1.0.' + Date.now(), url: base }]);
+    await a.reload();
+    assert.equal(await a.locator('article.card.layer-advanced').first().isVisible(), false, 'cookie setting (basic) applied');
+    assert.match(await a.evaluate(k => localStorage.getItem(k), key) ?? '', /^1\.0\.\d+$/, 'localStorage rewritten from the cookie');
+    console.log('ok newer copy wins on load');
+    await context.close();
   }
 } finally {
   await browser?.close();

@@ -64,3 +64,16 @@ Planning commits verified on `plans/layered-interface`: Step 1 (`314490a`), Step
 - Found and fixed while testing: the hover rule dimmed the lit π right after a click. The lit rule now covers hover and focus too.
 
 *— Claude · 2026-12-04 UTC*
+
+## Stage 4 - instant switching and tabs in step
+
+- Changes:
+  - New `public/assets/layer_switch.js` (loaded only while the flag is on). The π switches without a page load. It writes the cookie and localStorage with the same time, then loads the new `/layer.css` before dropping the old one, so nothing flashes. A `storage` listener refreshes other open tabs, the same approach as `member_approval.js`. It also handles `data-layer-beginner` links, ready for "I already know this stuff" in Stage 5. Modified clicks (new tab and so on) keep the plain link.
+  - A head script in `layout.php`, right after the layer stylesheet, reconciles the two copies before paint. If localStorage is newer, it rewrites the cookie and reloads `/layer.css` if the setting differs. If the cookie is newer or localStorage is empty (as after iPhone Safari clears it), it rewrites localStorage. Blocked storage leaves the cookie alone.
+  - Both files carry the "why both copies" comment.
+- Verification:
+  - Passed: `tests/browser/layer_switch.mjs`, now with Stage 4 checks. With scripts, the π switches in the same document. A second tab followed in 22 ms. A newer localStorage value with no cookie restores advanced and rewrites the cookie. A newer cookie with localStorage cleared applies the cookie and rewrites localStorage. The no-script and scripted π checks from Stage 3 still pass.
+  - Passed: `LayerSettingTest` (7) and the smoke set plus related tests (533).
+  - Not run: the full suite.
+
+*— Claude · 2026-12-04 UTC*
