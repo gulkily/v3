@@ -264,6 +264,8 @@ final class ApiTextController
         $imageUpload = $approved === 'yes'
             && $this->routeServices->featureFlags()->isEnabled(\ForumRewrite\Support\FeatureFlags\FeatureFlagRegistry::IMAGE_CONTENT_ENABLED)
             && \ForumRewrite\Images\ImageUploadValidator::available() ? 'yes' : 'no';
+        $audioUpload = $approved === 'yes'
+            && $this->routeServices->featureFlags()->isEnabled(\ForumRewrite\Support\FeatureFlags\FeatureFlagRegistry::AUDIO_CONTENT_ENABLED) ? 'yes' : 'no';
         $approvedBy = ((int) $profile['is_approved']) === 1 ? (string) ($profile['approved_by_label'] ?? '') : '';
 
         $history = $this->routeServices->approvalHistory()->forProfile($profile);
@@ -273,7 +275,7 @@ final class ApiTextController
             . "\nAccount-Key-History: /user/" . rawurlencode((string) $profile['username_token']) . "#account-keys\n";
         $historyText .= self::recentPostLines($this->routeServices->pdo(), (string) $profile['identity_id']);
         $this->routeServices->sendText(
-            "Profile-Slug: {$profile['profile_slug']}\nIdentity-ID: {$profile['identity_id']}\nUsername: {$profile['username']}\nApproved: {$approved}\nImage-Upload-Allowed: {$imageUpload}\nApproved-By: {$approvedBy}\nPosts: {$profile['post_count']}\nThreads: {$profile['thread_count']}\n" . $historyText,
+            "Profile-Slug: {$profile['profile_slug']}\nIdentity-ID: {$profile['identity_id']}\nUsername: {$profile['username']}\nApproved: {$approved}\nImage-Upload-Allowed: {$imageUpload}\nAudio-Upload-Allowed: {$audioUpload}\nApproved-By: {$approvedBy}\nPosts: {$profile['post_count']}\nThreads: {$profile['thread_count']}\n" . $historyText,
             200,
             ['Cache-Control: no-store']
         );

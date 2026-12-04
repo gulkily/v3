@@ -1140,6 +1140,75 @@ CODE;
         } finally { $this->deleteTree($key['home']); }
     }
 
+    public function testAudioSignedPublicationRejectsBadFilesAndRetriesSafely(): void
+    {
+        [$root, $db, $artifacts] = $this->createTempEnvironment();
+        $key = $this->createSigningKey('audio-author');
+        $old = getenv('FORUM_AUDIO_CONTENT_ENABLED');
+        $source = $root . '/upload.m4a';
+        $fixture = __DIR__ . '/fixtures/audio/voice.m4a';
+        try {
+            putenv('FORUM_AUDIO_CONTENT_ENABLED=true');
+            $app = new Application(dirname(__DIR__), $root, $db, $artifacts);
+            $_POST = ['public_key' => $key['public_key']];
+            $linked = $this->renderMethod($app, 'POST', '/api/link_identity');
+            $_POST = [];
+            $identity = $this->extractValue($linked, 'identity_id');
+            $this->seedApprovedIdentity($root, $identity);
+            (new ReadModelBuilder($root, $db, new CanonicalRecordRepository($root)))->rebuild();
+            $writer = new LocalWriteService($root, $db, $artifacts, new CanonicalRecordRepository($root));
+            copy($fixture, $source);
+            $ref = \ForumRewrite\Audio\AudioInspector::inspect($source, 'Voice memo');
+            $input = ['body' => "New verse\n" . \ForumRewrite\Audio\AudioReference::line($ref), 'subject' => 'Audio', 'author_identity_id' => $identity];
+
+            try { $writer->createThread($input); throw new \LogicException('Unsigned audio accepted'); }
+            catch (RuntimeException $e) { assertStringContains('Audio attachments require signed publication', $e->getMessage()); }
+
+            $prepared = $writer->prepareThread($input);
+            $final = $prepared + ['author_identity_id' => $identity, 'detached_signature' => $this->signCanonicalRecord($key['home'], $prepared['canonical_record'])];
+
+            // Different bytes than the signed reference: nothing is written.
+            copy(__DIR__ . '/fixtures/audio/cbr.mp3', $source);
+            try { $writer->createPreparedPost($final, null, $source); throw new \LogicException('Mismatched audio accepted'); }
+            catch (RuntimeException) { assertTrue(!is_file($root . '/' . $prepared['record_path'])); }
+            copy($fixture, $source);
+
+            try { $writer->createPreparedPost($final); throw new \LogicException('Missing audio accepted'); }
+            catch (RuntimeException $e) { assertStringContains('Select the audio file again', $e->getMessage()); }
+
+            putenv('FORUM_AUDIO_CONTENT_ENABLED=false');
+            try { $writer->createPreparedPost($final, null, $source); throw new \LogicException('Disabled audio accepted'); }
+            catch (RuntimeException $e) { assertStringContains('enabled audio support', $e->getMessage()); }
+            putenv('FORUM_AUDIO_CONTENT_ENABLED=true');
+
+            $result = $writer->createPreparedPost($final, null, $source);
+            $retry = $writer->createPreparedPost($final, null, $source);
+            assertSame($result['post_id'], $retry['post_id']);
+            assertSame($result['commit_sha'], $retry['commit_sha']);
+            $store = new \ForumRewrite\Audio\AudioStore($root);
+            assertSame(hash_file('sha256', $fixture), hash_file('sha256', $store->resolve($ref)));
+
+            // A file the plain composer would refuse is refused here too, even when correctly signed.
+            $long = $root . '/long.mp3';
+            file_put_contents($long, str_repeat("\xff\xe3\x18\xc4" . str_repeat("\x00", 68), 2520));
+            $longPrepared = $writer->prepareThread(['body' => 'Too long', 'subject' => 'Long', 'author_identity_id' => $identity]);
+            $longFinal = $longPrepared + ['author_identity_id' => $identity, 'detached_signature' => $this->signCanonicalRecord($key['home'], $longPrepared['canonical_record'])];
+            try { $writer->createPreparedPost($longFinal, null, $long); throw new \LogicException('Unbound audio accepted'); }
+            catch (RuntimeException $e) { assertStringContains('not bound to the signed post', $e->getMessage()); }
+
+            // get_profile says who may attach audio.
+            assertStringContains('Audio-Upload-Allowed: yes', $this->renderMethod(new Application(dirname(__DIR__), $root, $db, $artifacts), 'GET', '/api/get_profile?identity_id=' . rawurlencode($identity)) . $this->renderMethod(new Application(dirname(__DIR__), $root, $db, $artifacts), 'GET', '/api/get_profile?profile_slug=' . rawurlencode(str_replace(':', '-', strtolower($identity)))));
+        } finally {
+            $_POST = [];
+            putenv($old === false ? 'FORUM_AUDIO_CONTENT_ENABLED' : 'FORUM_AUDIO_CONTENT_ENABLED=' . $old);
+            $this->deleteTree($root);
+            $this->deleteTree($root . '-audio');
+            $this->deleteTree($artifacts);
+            $this->deleteTree($key['home']);
+            @unlink($db);
+        }
+    }
+
     public function testImageSignedPublicationRejectsTamperingAndRetriesSafely(): void
     {
         [$root, $db, $artifacts] = $this->createTempEnvironment();

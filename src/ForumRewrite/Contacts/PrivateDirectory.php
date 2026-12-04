@@ -25,7 +25,7 @@ final class PrivateDirectory
         }
         $excluded = [$checkout];
         foreach (['FORUM_REPOSITORY_ROOT', 'FORUM_STATIC_HTML_ROOT', 'FORUM_PUBLIC_ARTIFACT_ROOT',
-            'FORUM_IMAGE_ROOT', 'FORUM_PUBLISHED_IMAGE_ROOT', 'FORUM_DATABASE_PATH'] as $key) {
+            'FORUM_IMAGE_ROOT', 'FORUM_PUBLISHED_IMAGE_ROOT', 'FORUM_AUDIO_ROOT', 'FORUM_DATABASE_PATH'] as $key) {
             $setting = DeploymentSettings::value($key, $checkout);
             if ($setting !== null) {
                 $excluded[] = $key === 'FORUM_DATABASE_PATH' ? dirname($setting) : $setting;

@@ -62,9 +62,10 @@ final class SourceLabelRemoval
                     throw new RuntimeException('Removal accepted at ' . $commit . '; refresh incomplete. Retry the same command: ' . $error->getMessage(), 0, $error);
                 }
                 $images = $record['operation'] === 'delete' ? self::removeUnreferencedImages($root, [$source[1]], $say) : [];
+                $audio = $record['operation'] === 'delete' ? self::removeUnreferencedAudio($root, [$source[1]], $say) : [];
                 $say('Checking result');
                 $inspection = LabelRemoval::inspect($root, $id, null, $database, $source);
-                return ['status' => 'ok', 'source_id' => $id, 'commit' => $commit, 'removed_images' => $images,
+                return ['status' => 'ok', 'source_id' => $id, 'commit' => $commit, 'removed_images' => $images, 'removed_audio' => $audio,
                     'label_cleanup_status' => $inspection['review_candidates'] === [] ? 'complete' : 'unresolved',
                     'removed_labels' => array_keys($record['labels']), 'unresolved_labels' => array_values(array_diff($inspection['unresolved'], array_keys($record['labels'])))];
             }, static fn () => $say('Waiting for publication lock (another write is running)'))
@@ -136,13 +137,14 @@ final class SourceLabelRemoval
                     throw new RuntimeException('Removal accepted at ' . $commit . '; refresh incomplete. Retry the same command: ' . $error->getMessage(), 0, $error);
                 }
                 $images = self::removeUnreferencedImages($root, array_map(static fn (array $source): string => $source[1], array_values($sources)), $say);
+                $audio = self::removeUnreferencedAudio($root, array_map(static fn (array $source): string => $source[1], array_values($sources)), $say);
                 $say('Checking result');
                 $unresolved = [];
                 foreach ($ids as $id) {
                     $inspection = LabelRemoval::inspect($root, $id, null, $database, $sources[$id]);
                     $unresolved = array_merge($unresolved, array_diff($inspection['unresolved'], array_keys($records[$id]['labels'])));
                 }
-                return ['status' => 'ok', 'commit' => $commit, 'removed_images' => $images, 'removed_labels' => $labels, 'unresolved_labels' => array_values(array_unique($unresolved))];
+                return ['status' => 'ok', 'commit' => $commit, 'removed_images' => $images, 'removed_audio' => $audio, 'removed_labels' => $labels, 'unresolved_labels' => array_values(array_unique($unresolved))];
             }, static fn () => $say('Waiting for publication lock (another write is running)'))
         , static fn () => $say('Waiting for read-model lock (another command is running)'));
     }
@@ -180,6 +182,40 @@ final class SourceLabelRemoval
             $say('Image cleanup incomplete: ' . $error->getMessage());
         }
         if ($removed !== []) $say('Removed ' . count($removed) . ' image(s)');
+
+        return $removed;
+    }
+
+    /**
+     * The same for audio: each file the removed posts attached goes, unless another file in the
+     * repository still mentions its hash. A failure is reported and leaves the file for a rerun.
+     *
+     * @param list<string> $sourceBytes removed posts' original bytes
+     * @return list<string> audio filenames removed
+     */
+    private static function removeUnreferencedAudio(string $root, array $sourceBytes, \Closure $say): array
+    {
+        $references = [];
+        foreach ($sourceBytes as $bytes) {
+            $body = explode("\n\n", $bytes, 2)[1] ?? '';
+            try { $reference = \ForumRewrite\Audio\AudioReference::fromBody($body); }
+            catch (\RuntimeException) { continue; }
+            if ($reference !== null) $references[$reference['sha256']] = $reference;
+        }
+        if ($references === []) return [];
+        $removed = [];
+        try {
+            $store = new \ForumRewrite\Audio\AudioStore($root);
+            foreach ($references as $hash => $reference) {
+                exec('git -C ' . escapeshellarg($root) . ' grep -q -F -e ' . escapeshellarg($hash) . ' 2>/dev/null', $unused, $status);
+                if ($status === 0) { $say('Keeping audio ' . $hash . ' (still referenced)'); continue; }
+                if ($status !== 1) throw new RuntimeException('Cannot check references to audio ' . $hash);
+                if ($store->remove($reference)) $removed[] = \ForumRewrite\Audio\AudioReference::filename($reference);
+            }
+        } catch (\Throwable $error) {
+            $say('Audio cleanup incomplete: ' . $error->getMessage());
+        }
+        if ($removed !== []) $say('Removed ' . count($removed) . ' audio file(s)');
 
         return $removed;
     }

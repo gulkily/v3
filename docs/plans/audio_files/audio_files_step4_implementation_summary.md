@@ -21,3 +21,18 @@ Storage changes: none.
   - Not run: the full suite.
 
 *— Claude · 2026-12-04 UTC*
+
+## Stage 2 - posting with an audio file
+
+- Changes:
+  - `LocalWriteService`: unsigned thread and reply writes refuse an `Audio-v1:` line or an `audio` field, as they do for images. Preparing a thread or reply checks the flag and that the signer is approved. `createPreparedPost()` takes an optional audio file, checks its bytes against the signed reference before anything is written, saves it after the commit, and stays safe to retry after a lost response, the same as images.
+  - `WritePostAndIdentityApiController`: accepts an `audio` upload beside `image`. The type comes from the bytes, never the browser's label. The over-limit message now names both caps.
+  - Removal (`SourceLabelRemoval`): deleting a post also deletes its audio file unless another file still mentions its hash, reported as `removed_audio`.
+  - `FORUM_AUDIO_ROOT` is a deployment setting (private config schema, template example, private directory exclusions), like `FORUM_IMAGE_ROOT`.
+  - `get_profile` adds `Audio-Upload-Allowed`, and `llms.txt` mentions audio and that quill.py has no audio option yet.
+- Verification:
+  - Passed: new `WriteApiSmokeTest::testAudioSignedPublicationRejectsBadFilesAndRetriesSafely` (unsigned refusal, mismatched bytes leave no record, missing file, flag off, success and identical retry, stored bytes match, an unbound file refused, `Audio-Upload-Allowed: yes`).
+  - Passed: `AudioAttachmentTest`, `DeleteRecordCommandTest`, `DeleteThreadCommandTest`, `LlmsTxtRendererTest`, `LocalAppSmokeTest`, `ThreadTitleWithdrawalAndConsumersTest`, all of `WriteApiSmokeTest` and `PrivateConfigCommandTest` (449 tests).
+  - Not run: the full suite.
+
+*— Claude · 2026-12-04 UTC*
