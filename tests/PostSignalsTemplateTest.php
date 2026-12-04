@@ -189,9 +189,10 @@ final class PostSignalsTemplateTest
                 putenv('FORUM_POST_RECORDS_ENABLED');
             }
             $drawer = $drawerOf($html);
-            assertStringContains('Liked by <a href="/records/thread-label-link-1">', $drawer);
-            assertStringContains('Liked by <a href="/records/post-reaction-link-new">', $drawer);
-            assertStringContains('Flagged by <a href="/records/post-reaction-link-flag">', $drawer);
+            // Like a tagged row: the name opens the profile, the date opens the record.
+            assertSame(1, preg_match('#Root post</a> — Liked by <a href="/profiles/[^"]+">[^<]+</a> · <a href="/records/thread-label-link-1">.*?Jun 1, 2026.*?</a></li>#', $drawer));
+            assertSame(1, preg_match('#Liked by <a href="/profiles/[^"]+">[^<]+</a> · <a href="/records/post-reaction-link-new">.*?Jun 1, 2026#', $drawer));
+            assertSame(1, preg_match('#Flagged by <a href="/profiles/[^"]+">[^<]+</a> · <a href="/records/post-reaction-link-flag">.*?Jun 1, 2026#', $drawer));
             assertStringNotContains('post-reaction-link-old', $drawer);
             assertStringNotContains('/records/', $withoutRecords);
             assertStringContains('Record-ID', $record);

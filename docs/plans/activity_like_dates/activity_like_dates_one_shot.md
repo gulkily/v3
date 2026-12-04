@@ -3,7 +3,7 @@ Debug mode: enabled (project marker `.railspike_debug_on`)
 Effort study: `railspike-effort` / `v3/activity_like_dates`; host ledger [activity_like_dates.md](../effort_ledger/activity_like_dates.md); standing P2 enrollment
 Extended estimates: enabled (no real alternatives or work units; no unit estimates)
 **Cycle estimate: 0.1**
-Status: planned; next permitted action: implement
+Status: implemented; PR open (merge and deploy need the maintainer)
 
 ## Original request
 
@@ -50,6 +50,33 @@ Application change. Normal entry: a thread page → Activity drawer.
 
 `./v3 test --smoke ThreadActivityTest PostSignalsTemplateTest` plus the smoke set; full suite not run (maintainer runs it).
 
-Planning commit: pending
+Planning commit: `d5cb64874`
 
 *— Claude · 2026-12-04 UTC · Model: claude-opus-5-5*
+
+## Dated execution history
+
+- 2026-12-04: `PostRecordList::reactionRecords()` returns `record_id` and `created_at` per reaction; `reactionRecordIds()` wraps it. The thread page controller calls `reactionRecords()`.
+- 2026-12-04: `ThreadActivity` adds `record_created_at` beside `record_id` (still accepts a bare record ID string, with no date).
+- 2026-12-04: Drawer: a reactor with a record renders `profile link · <date link to record>` through `$shortDate`; without a record, the profile link alone. Addition: the separator between the Liked and Flagged parts changed from ` · ` to `; `, since ` · ` now sits inside each name.
+
+## Outcome
+
+Delivered as planned. `Root post — Liked by ilyag · Nov 28`, the date opening the like's record.
+
+## Verification
+
+- `./v3 test --smoke ThreadActivityTest PostSignalsTemplateTest`: 509 run, 509 passed. Full suite not run.
+- `ThreadActivityTest` checks the date travels with the record ID; `PostSignalsTemplateTest::testThreadActivityDrawerLinksEachReactorToTheRecordThatAddedIt` checks the rendered drawer: profile link, then a date link to the record, for a thread like, a reply like and a flag; with Post records off, no record links.
+- Pending on deploy: the mitrapclub.com thread from the request showing the date.
+
+## Final review
+
+`git diff origin/main` reviewed: four source files, two tests, this record, index and ledger; no schema change, no new dependency; `git diff --check` clean.
+
+## Study
+
+Intake 0.1. Closeout retrospective **0.1**. Single exposed Claude rater. Maintainer judgment pending. Measured time unknown.
+
+*— Claude · 2026-12-04 UTC · Model: claude-opus-5-5*
+Debug log: [activity_like_dates_debug_log.md](activity_like_dates_debug_log.md)

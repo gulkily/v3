@@ -145,7 +145,7 @@ final class ThreadAndPostPageController
         $threadReactionRecordIds = [];
         if ($threadActivityDrawerEnabled && $postRecordsEnabled && $hasReactions) {
             try {
-                $threadReactionRecordIds = \ForumRewrite\Canonical\PostRecordList::reactionRecordIds($this->repositoryRoot, array_map('strval', array_column($posts, 'post_id')), $threadId);
+                $threadReactionRecordIds = \ForumRewrite\Canonical\PostRecordList::reactionRecords($this->repositoryRoot, array_map('strval', array_column($posts, 'post_id')), $threadId);
             } catch (\Throwable) { /* names fall back to profile links */ }
         }
 
