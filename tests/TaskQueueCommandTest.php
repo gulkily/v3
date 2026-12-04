@@ -137,6 +137,40 @@ final class TaskQueueCommandTest
         assertSame('', $stderr);
     }
 
+    public function testBareCronIsTheTaskQueueCronReferenceAndPointsAtHighTraffic(): void
+    {
+        $root = dirname(__DIR__);
+        [$aliasExit, $aliasStdout, $aliasStderr] = $this->runCommand($root, './v3 cron --log=/tmp/forum-task-queue-test.log');
+        [, $fullStdout] = $this->runCommand($root, './v3 task-queue cron --log=/tmp/forum-task-queue-test.log');
+
+        assertSame(0, $aliasExit);
+        assertSame($fullStdout, $aliasStdout);
+        assertStringContains('./v3 high-traffic cron /path/to/access.log', $aliasStderr);
+
+        [$badExit, , $badStderr] = $this->runCommand($root, './v3 cron --bogus');
+        assertSame(1, $badExit);
+        assertStringContains('Unknown option: --bogus', $badStderr);
+        assertStringNotContains('High-traffic mode', $badStderr);
+    }
+
+    public function testUnknownCommandSuggestsTheGroupsThatHaveItAsASubcommand(): void
+    {
+        [$exitCode, $stdout, $stderr] = $this->runCommand(dirname(__DIR__), './v3 run');
+
+        assertSame(1, $exitCode);
+        assertSame('', $stdout);
+        assertStringContains('Unknown command: run', $stderr);
+        assertStringContains('Did you mean:', $stderr);
+        assertStringContains('./v3 task-queue run', $stderr);
+        assertStringContains('./v3 high-traffic cron|run', $stderr);
+        assertStringNotContains('./v3 task-queue status', $stderr);
+
+        [$noMatchExit, , $noMatchStderr] = $this->runCommand(dirname(__DIR__), './v3 no-such-thing');
+        assertSame(1, $noMatchExit);
+        assertStringContains('Unknown command: no-such-thing', $noMatchStderr);
+        assertStringNotContains('Did you mean:', $noMatchStderr);
+    }
+
     public function testTaskQueueCronReferenceDefaultsItsLogToPrivateApplicationState(): void
     {
         [$exitCode, $stdout, $stderr] = $this->runCommand(dirname(__DIR__), './v3 task-queue cron');

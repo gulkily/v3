@@ -23,6 +23,11 @@ When adding or changing a `./v3` command or worker command:
 - add a regression test through the `./v3` dispatcher for unknown-option
   handling.
 
+An unknown top-level command that is a subcommand of a group (for example
+`./v3 run`) lists the matching usage lines under "Did you mean:" before the
+usual hint. It still exits 1. The list comes from the root usage text, so keep
+each group's subcommands on its usage line as `./v3 <group> a|b|c ...`.
+
 Most data-touching commands accept optional positional `repository_root` and
 `database_path` arguments. When omitted they fall back to, in order:
 
@@ -581,6 +586,7 @@ stderr with elapsed seconds; the result stays on stdout. Follow the
 ./v3 task-queue run [--limit=1] [--score-limit=25] [--work-limit=250] [--dry-run] [--quiet] [--verbose] [--repository-root=/path/repository] [--database-path=/path/read-model.sqlite3] [--queue-database-path=/private/path/tasks.sqlite3]
 ./v3 task-queue status [--limit=25] [--queue-database-path=/private/path/tasks.sqlite3]
 ./v3 task-queue cron [--log=<application-private-log-path>]
+./v3 cron [--log=<application-private-log-path>]
 ```
 
 A small SQLite-backed job queue (`scripts/task_queue.php`) serializes
@@ -624,7 +630,8 @@ being installed via cron.
 - `cron` — prints one ready-to-install crontab line running the worker once a
   minute. The default log path is
   `<application-root>/state/private/task_queue_cron.log`; `--log=...` changes
-  the path baked into the line.
+  the path baked into the line. `./v3 cron` is the same command, and also
+  points (on stderr) at `./v3 high-traffic cron`, v3's only other cron job.
 
 ## Audit or backfill Fastmod
 
