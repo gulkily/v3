@@ -185,6 +185,15 @@ retraction already drops the thread's baked page.
   each end — hide the `:vertical:start:increment`, `:vertical:end:decrement`
   (and horizontal equivalents) pieces. Firefox only gets
   `scrollbar-color`, behind `@supports not selector(::-webkit-scrollbar)`.
+- **Floating cards stay opaque.** A dialog with the `card` class (the
+  Deployed dialog, the Pending summary, file windows) sits over page text.
+  `site.css` gives every open `dialog.card` the panel colour layered over
+  `--page-bg`, so a see-through `--panel` is fine. What breaks it is a theme
+  rule that repaints `.card` more specifically than
+  `:root[data-theme="x"] .card`, for example a flat transparent card: scope
+  such a rule with `:not(dialog)` instead of adding a per-dialog exception.
+  Ochre did the latter three times and missed the newest dialog each time.
+  `tests/browser/floating_surfaces_opaque.mjs` checks every theme.
 - **Check what base rules assume before overriding.** Example: `.post-card`
   relies on `padding-bottom: 2.25rem` for its absolutely-positioned
   permalink; a theme that overrides `.card` padding must restate it.

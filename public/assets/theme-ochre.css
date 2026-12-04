@@ -254,15 +254,15 @@
 /* Composers, the Activity drawer and other cards stay framed, thinly. */
 :root[data-theme="ochre"] .card:not(.post-card) {
   border: 1px solid #d6d6c8;
-  background: transparent;
   box-shadow: none;
   border-radius: 0;
 }
 
-/* Floating windows need an opaque surface over the page content. */
-:root[data-theme="ochre"] .card.pending-user-dialog,
-:root[data-theme="ochre"] dialog.card.file-window {
-  background: var(--panel);
+/* In-page cards sit flat on the page. Floating cards (dialogs) are left out, so
+   they keep site.css's opaque surface; a list of dialog exceptions here kept
+   missing the newest one (tests/browser/floating_surfaces_opaque.mjs). */
+:root[data-theme="ochre"] .card:not(.post-card, dialog) {
+  background: transparent;
 }
 
 :root[data-theme="ochre"] textarea,
