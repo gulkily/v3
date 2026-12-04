@@ -52,10 +52,31 @@ Application change. Normal entry: the composer's ··· menu on any page with a 
 `tests/browser/post_location_compose.mjs` (granted and refused permission, replace on second tap, menu closes); `PostLocationTest` gains a page check that the item and script appear only with the flag on; smoke set. A real iPhone check after deploy.
 
 Starting revision and branch: `feat/post-location-composer` from `2bf2fc1`.
-Planning commit: committed after implementation had begun (see execution history).
+Planning commit: `cd6decb`, made after implementation had begun (see execution history).
 
 ## Dated execution history
 
 - 2026-12-04: Historical omission, disclosed: the menu item, script, styles and tests were written before this record and its planning commit existed, because the request arrived mid-call and the implementation was started straight away. The plan commit is made now, separately and before the implementation commit, without backdating; the implementation commit follows.
+
+- 2026-12-04: Browser test found a second tap returned the cached first position; set `maximumAge: 0` so every tap asks for a fresh fix (correction).
+- 2026-12-04: Script loads on composer pages (where `browser_signing.js` loads) while the flag is on; `postLocationEnabled` is passed to templates beside `audioContentEnabled`.
+
+## Outcome
+
+Delivered as planned. Limitations: not tried on a real iPhone; place names and map links remain on the unmerged `wip/post-location-place-names` branch.
+
+## Verification
+
+- `CHROMIUM_PATH=… node tests/browser/post_location_compose.mjs`: passed (granted: line written, menu closes, second tap replaces; refused: nothing written, status explains).
+- `./v3 test --smoke PostLocationTest FeatureFlagEvaluatorTest`: 509 run, 509 passed (includes the new page check that the item and script appear only with the flag on).
+- Not run: the full suite; a real iPhone (Safari asks for location permission per site).
+
+## Final review
+
+Diff checked: one new script and one menu item reusing the existing menu; no change to signing or storage; files within scope plus concept page and tests.
+
+## Commit/merge/publication status
+
+Implementation commit: pending at time of writing; PR follows; merge and deploy need the maintainer's OK.
 
 *— Claude · 2026-12-04 UTC · Model: claude-opus-5-5*

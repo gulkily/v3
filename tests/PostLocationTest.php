@@ -68,4 +68,29 @@ final class PostLocationTest
         assertSame(0, $code);
         assertSame(['Post-Location: 41.80296 -72.54595', 'None'], $output);
     }
+
+    public function testComposerOffersAddLocationWhileTheFlagIsOn(): void
+    {
+        $root = sys_get_temp_dir() . '/post-location-' . bin2hex(random_bytes(6));
+        mkdir($root, 0700);
+        exec('cp -r ' . escapeshellarg(__DIR__ . '/fixtures/parity_minimal_v1') . ' ' . escapeshellarg($root . '/repo'));
+        $old = getenv('FORUM_POST_LOCATION_ENABLED');
+        $page = static function () use ($root): string {
+            (new \ForumRewrite\ReadModel\ReadModelBuilder($root . '/repo', $root . '/read.sqlite3', new \ForumRewrite\Canonical\CanonicalRecordRepository($root . '/repo')))->rebuild();
+            ob_start();
+            (new \ForumRewrite\Application(dirname(__DIR__), $root . '/repo', $root . '/read.sqlite3'))->handle('GET', '/threads/');
+            return (string) ob_get_clean();
+        };
+        try {
+            putenv('FORUM_POST_LOCATION_ENABLED=true');
+            $html = $page();
+            assertStringContains('class="post-location-add"', $html);
+            assertStringContains('post_location_compose', $html);
+            putenv('FORUM_POST_LOCATION_ENABLED=false');
+            assertSame(false, str_contains($page(), 'post-location-add'));
+        } finally {
+            putenv($old === false ? 'FORUM_POST_LOCATION_ENABLED' : 'FORUM_POST_LOCATION_ENABLED=' . $old);
+            exec('rm -rf ' . escapeshellarg($root));
+        }
+    }
 }

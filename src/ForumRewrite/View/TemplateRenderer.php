@@ -249,6 +249,10 @@ final class TemplateRenderer
             array_unshift($scriptPaths, '/assets/audio_upload.js');
             $scriptPaths[] = '/assets/post_audio_player.js';
         }
+        if ($this->featureFlags->isEnabled(FeatureFlagRegistry::POST_LOCATION_ENABLED) && in_array('/assets/browser_signing.js', $scriptPaths, true)) {
+            // Post location: "Add location" in the composer's ··· menu (pages with a composer load browser_signing.js).
+            $scriptPaths[] = '/assets/post_location_compose.js';
+        }
         if ($this->featureFlags->isEnabled(FeatureFlagRegistry::IMAGE_CONTENT_ENABLED)) {
             array_unshift($scriptPaths, '/assets/image_prepare.js', '/assets/image_upload.js');
             // Every page that can show an image retries a failed one once.
@@ -764,6 +768,10 @@ final class TemplateRenderer
             array_unshift($scriptPaths, '/assets/audio_upload.js');
             $scriptPaths[] = '/assets/post_audio_player.js';
         }
+        if ($this->featureFlags->isEnabled(FeatureFlagRegistry::POST_LOCATION_ENABLED) && in_array('/assets/browser_signing.js', $scriptPaths, true)) {
+            // Post location: "Add location" in the composer's ··· menu (pages with a composer load browser_signing.js).
+            $scriptPaths[] = '/assets/post_location_compose.js';
+        }
         if ($this->featureFlags->isEnabled(FeatureFlagRegistry::IMAGE_CONTENT_ENABLED)) {
             array_unshift($scriptPaths, '/assets/image_prepare.js', '/assets/image_upload.js');
             // Every page that can show an image retries a failed one once.
@@ -853,6 +861,7 @@ final class TemplateRenderer
             'textBackupEnabled' => $this->featureFlags->isEnabled(FeatureFlagRegistry::TEXT_BACKUP_ENABLED),
             'imageContentEnabled' => $this->featureFlags->isEnabled(FeatureFlagRegistry::IMAGE_CONTENT_ENABLED),
             'audioContentEnabled' => $this->featureFlags->isEnabled(FeatureFlagRegistry::AUDIO_CONTENT_ENABLED),
+            'postLocationEnabled' => $this->featureFlags->isEnabled(FeatureFlagRegistry::POST_LOCATION_ENABLED),
             'eventSupportEnabled' => $this->featureFlags->isEnabled(FeatureFlagRegistry::EVENT_SUPPORT_ENABLED),
             'eventWhenEnabled' => $this->featureFlags->isEnabled(FeatureFlagRegistry::EVENT_WHEN_ENABLED),
             'calendarFeedEnabled' => $this->featureFlags->isEnabled(FeatureFlagRegistry::CALENDAR_FEED_ENABLED),
