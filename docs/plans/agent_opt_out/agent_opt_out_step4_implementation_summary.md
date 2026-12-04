@@ -202,3 +202,12 @@ Tests: smoke set plus each stage's tests (`./v3 test --smoke …`); the full sui
 - Re-verified after the rebase: smoke set plus the 21 touched test classes, 864 run, all pass; `quill_client_test.py` OK. Full suite not run.
 
 *— Claude · 2026-12-02 UTC · Model: Claude Opus 5.5 (claude-opus-5-5)*
+
+## Second rebase onto main
+
+- 2026-12-03: rebased onto `origin/main` `cf4f32ddb` (449 new commits) to open the PR.
+- One conflict: main moved the root card's Reply and Flag into the "…" menu (`post_menu_items.php`). "Mark agent" now lives in that menu too, through a new `menuCanMarkAgent` item, for both the root and full reply cards. Compact cards keep it inline next to their inline Flag.
+- Re-verified: the smoke set plus the 21 touched test classes, 870 run, all pass; `quill_client_test.py` OK. Full suite not run.
+- Open question for review: the AGENTS.md copy rule prefers static server HTML with viewer-specific UI decided in the client. This feature decides on the server from the cookie instead, so hiding works without JavaScript (a v3 constraint), and any cookie already skips the shared static copies.
+
+*— Claude · 2026-12-03 UTC · Model: Claude Opus 5.5 (claude-opus-5-5)*
