@@ -15,7 +15,7 @@
         <p class="meta inline-reply-identity-status" data-role="compose-identity-status" hidden></p>
 <?= $indent($partial('partials/thread_compose_form.php', [
     'compact' => true,
-    'returnTo' => '/music/',
+    'returnTo' => '/tracks/',
     'composeDraftScope' => 'music',
     'bodyPlaceholder' => 'Paste a link to a track',
 ]), 4) ?>
@@ -46,7 +46,7 @@
             . '<input type="hidden" name="parent_id" value="' . $e($thread['root_post_id']) . '">'
             . '<input type="hidden" name="body" value="#playnext">'
             . '<input type="hidden" name="body_format" value="plain">'
-            . '<input type="hidden" name="return_to" value="' . $e('/music/?queued=' . $thread['root_post_id']) . '">'
+            . '<input type="hidden" name="return_to" value="' . $e('/tracks/?queued=' . $thread['root_post_id']) . '">'
             . '<button type="submit">Play next</button></form>'),
 ]), 2) ?>
 <?php endforeach; ?>

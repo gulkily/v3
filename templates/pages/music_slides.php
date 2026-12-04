@@ -1,6 +1,6 @@
 <?php
 /**
- * Music slides (/music/slides/): every playable #music track, newest shared
+ * Music slides (/tracks/slides/): every playable #music track, newest shared
  * first, one at a time, with no end; the room stops when it wants. Same HTML
  * for every viewer; Previous and Next are plain links.
  *
@@ -8,12 +8,12 @@
  * @var ?array{thread:array<string, mixed>, position:int, total:int, previous_href:?string, next_href:?string, tiles:list<array<string, mixed>>} $slide
  */
 ?>
-<section class="music-slides" data-music-slides<?php if (($queueOpenedAt ?? null) !== null): ?> data-music-queue-opened-at="<?= $e($queueOpenedAt) ?>" data-music-queue-src="/music/slides/added.txt"<?php endif; ?>>
+<section class="music-slides" data-music-slides<?php if (($queueOpenedAt ?? null) !== null): ?> data-music-queue-opened-at="<?= $e($queueOpenedAt) ?>" data-music-queue-src="/tracks/slides/added.txt"<?php endif; ?>>
   <header class="music-slides__bar">
 <?php if ($slide !== null): ?>
     <p class="music-slides__position"><?= $slide['position'] ?> / <?= $slide['total'] ?></p>
 <?php endif; ?>
-    <a class="music-slides__list" href="/music/">List</a>
+    <a class="music-slides__list" href="/tracks/">List</a>
   </header>
 <?php if ($slide === null): ?>
   <div class="music-slides__empty">

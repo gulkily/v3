@@ -636,7 +636,7 @@ final class TemplateRenderer
                 $after = array_search($section, $sections, true);
                 if ($after !== false) break;
             }
-            array_splice($items, $after === false ? 1 : $after + 1, 0, [['href' => '/music/', 'label' => 'Music', 'section' => 'music']]);
+            array_splice($items, $after === false ? 1 : $after + 1, 0, [['href' => '/tracks/', 'label' => 'Music', 'section' => 'music']]);
         }
 
         // Agents (/agent/start/) follows the content destinations while the agent page is on.

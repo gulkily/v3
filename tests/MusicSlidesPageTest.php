@@ -21,20 +21,20 @@ final class MusicSlidesPageTest
             $this->commit($repositoryRoot);
             $application = new Application(dirname(__DIR__), $repositoryRoot, $databasePath);
 
-            $first = $this->markup($this->render($application, '/music/slides/'));
+            $first = $this->markup($this->render($application, '/tracks/slides/'));
             assertSame(200, http_response_code());
             assertStringContains('id="post-thread-music-newest"', $first, 'The queue opens on the newest share.');
             assertStringContains('1 / 3', $first, 'The text-only post and the untagged video are not in the queue; a 2025 track is.');
-            assertStringContains('href="/music/slides/thread-music-middle"', $first, 'Next goes to the next older track.');
+            assertStringContains('href="/tracks/slides/thread-music-middle"', $first, 'Next goes to the next older track.');
             assertStringNotContains('name="since"', $first, 'No date to pick.');
             assertStringContains('<title>Music slides', $first);
 
-            $last = $this->markup($this->render($application, '/music/slides/thread-music-oldest'));
+            $last = $this->markup($this->render($application, '/tracks/slides/thread-music-oldest'));
             assertStringContains('3 / 3', $last, 'Back as far as the first share.');
-            assertStringContains('href="/music/slides/thread-music-middle"', $last, 'Previous goes newer.');
+            assertStringContains('href="/tracks/slides/thread-music-middle"', $last, 'Previous goes newer.');
             assertStringContains('Next →</span>', $last, 'The oldest track has no Next link.');
 
-            $old = $this->markup($this->render($application, '/music/slides/?since=2026-11-21'));
+            $old = $this->markup($this->render($application, '/tracks/slides/?since=2026-11-21'));
             assertSame(200, http_response_code(), 'An address from the dated version still opens.');
             assertStringContains('id="post-thread-music-newest"', $old);
         });
@@ -45,7 +45,7 @@ final class MusicSlidesPageTest
         $this->withSite('mitrapclub', function (string $repositoryRoot, string $databasePath): void {
             $this->writePost($repositoryRoot, 'thread-music-text', "Subject: What are you listening to?\n\nTell us.", '2026-11-23T00:00:00Z', 'music');
             $this->commit($repositoryRoot);
-            $page = $this->markup($this->render(new Application(dirname(__DIR__), $repositoryRoot, $databasePath), '/music/slides/'));
+            $page = $this->markup($this->render(new Application(dirname(__DIR__), $repositoryRoot, $databasePath), '/tracks/slides/'));
             assertSame(200, http_response_code());
             assertStringContains('No tracks yet', $page, 'A text-only post does not make a slide.');
         });
@@ -56,9 +56,9 @@ final class MusicSlidesPageTest
         $this->withSite('mitrapclub', function (string $repositoryRoot, string $databasePath): void {
             $this->writePost($repositoryRoot, 'thread-music-text', "Subject: What are you listening to?\n\nTell us.", '2026-11-23T00:00:00Z', 'music');
             $this->commit($repositoryRoot);
-            $redirect = $this->render(new Application(dirname(__DIR__), $repositoryRoot, $databasePath), '/music/slides/thread-music-text');
+            $redirect = $this->render(new Application(dirname(__DIR__), $repositoryRoot, $databasePath), '/tracks/slides/thread-music-text');
             assertSame(303, http_response_code(), 'A post without a player has no slide.');
-            assertStringContains('/music/slides/', $redirect);
+            assertStringContains('/tracks/slides/', $redirect);
         });
     }
 
@@ -66,14 +66,14 @@ final class MusicSlidesPageTest
     {
         foreach (['zenmemes', 'chouse', 'qdb'] as $site) {
             $this->withSite($site, function (string $repositoryRoot, string $databasePath) use ($site): void {
-                $this->render(new Application(dirname(__DIR__), $repositoryRoot, $databasePath), '/music/slides/');
+                $this->render(new Application(dirname(__DIR__), $repositoryRoot, $databasePath), '/tracks/slides/');
                 assertSame(404, http_response_code(), $site . ' has no Music slides');
             });
         }
         putenv('FORUM_MUSIC_SLIDES_ENABLED=false');
         try {
             $this->withSite('mitrapclub', function (string $repositoryRoot, string $databasePath): void {
-                $this->render(new Application(dirname(__DIR__), $repositoryRoot, $databasePath), '/music/slides/');
+                $this->render(new Application(dirname(__DIR__), $repositoryRoot, $databasePath), '/tracks/slides/');
                 assertSame(404, http_response_code(), 'The flag turns the slides off.');
             });
         } finally {

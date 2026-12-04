@@ -98,7 +98,7 @@ final class SiteProfileRegistry
                 'gettingStarted' => false,
                 // The home page (/) shows Gallery; the board stays at /threads/.
                 'homePage' => 'gallery',
-                // A Music page (/music/) where people share tracks, tagged #music.
+                // A Music page (/tracks/) where people share tracks, tagged #music.
                 'musicSection' => true,
                 // The club meets in Cambridge: calendar days and the Music slides' "since" date are Eastern days.
                 'calendarTimeZone' => 'America/New_York',
@@ -267,7 +267,7 @@ final class SiteProfileRegistry
     }
 
     /** What the active site's home page (/) shows: 'board' (default) or 'gallery'. */
-    /** Whether this site has the Music page (/music/): shared tracks tagged #music and a share box. */
+    /** Whether this site has the Music page (/tracks/): shared tracks tagged #music and a share box. */
     public static function musicSection(): bool
     {
         return (self::active()['musicSection'] ?? false) === true;

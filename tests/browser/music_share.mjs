@@ -45,9 +45,9 @@ try {
   for (let i = 0; i < 60; i++) { try { await fetch(base + '/api/version'); break; } catch { await new Promise(r => setTimeout(r, 100)); } }
   const link = 'https://www.youtube.com/watch?v=GQLciY_ityU';
 
-  // With JavaScript at phone width: paste, add a title, Post; back on /music/ with the track first.
+  // With JavaScript at phone width: paste, add a title, Post; back on /tracks/ with the track first.
   const writer = await open(true);
-  await writer.page.goto(base + '/music/');
+  await writer.page.goto(base + '/tracks/');
   await settled(writer.page);
   const composer = writer.page.locator('.music-share');
   const form = composer.locator('[data-compose-kind="thread"]');
@@ -55,7 +55,7 @@ try {
   await form.getByRole('textbox', { name: 'Body' }).fill(link);
   assert.equal(await composer.locator('[data-inline-thread-compose]').getAttribute('data-inline-thread-expanded'), '1', 'grows while in use');
   await form.getByRole('button', { name: 'Post', exact: true }).click();
-  await writer.page.waitForURL(/\/music\/\?created_post_id=/, { timeout: 60000 });
+  await writer.page.waitForURL(/\/tracks\/\?created_post_id=/, { timeout: 60000 });
   const created = new URL(writer.page.url()).searchParams.get('created_post_id');
   const first = writer.page.locator('.music-tracks .thread-row').first();
   assert.equal(await first.getAttribute('id'), 'post-' + created, 'the new track is first');
@@ -65,8 +65,8 @@ try {
   assert.match(record, /^Board-Tags: music$/m);
   assert.equal(await writer.page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth), true, 'nothing scrolls sideways at 390px');
 
-  // A draft typed on /music/ stays out of the Board's composer.
-  await writer.page.goto(base + '/music/');
+  // A draft typed on /tracks/ stays out of the Board's composer.
+  await writer.page.goto(base + '/tracks/');
   await settled(writer.page);
   await writer.page.locator('.music-share textarea[name="body"]').fill('half a link');
   await writer.page.waitForTimeout(1500);
@@ -77,15 +77,15 @@ try {
   assert.deepEqual(writer.seen, { dialogs: [], errors: [] });
   await writer.context.close();
 
-  // Without JavaScript: the same form posts and returns to /music/.
+  // Without JavaScript: the same form posts and returns to /tracks/.
   const plain = await open(false);
-  await plain.page.goto(base + '/music/');
+  await plain.page.goto(base + '/tracks/');
   await plain.page.locator('.music-share textarea[name="body"]').fill('https://open.spotify.com/album/3LVR5at2HIWpbqFfV7Zzdj');
   await plain.page.locator('.music-share button[type="submit"]').first().click();
-  await plain.page.waitForURL(/\/music\/\?created_post_id=/, { timeout: 20000 });
+  await plain.page.waitForURL(/\/tracks\/\?created_post_id=/, { timeout: 20000 });
   assert.equal(await plain.page.locator('.music-tracks .thread-row').first().locator('[data-provider="spotify"]').count(), 1);
   await plain.context.close();
 
-  console.log('PASS music share: the Board-style one-line composer grows, paste and Post from /music/ at 390px with and without JavaScript, track first with its player and #music, no Music draft on the Board');
+  console.log('PASS music share: the Board-style one-line composer grows, paste and Post from /tracks/ at 390px with and without JavaScript, track first with its player and #music, no Music draft on the Board');
 } catch (error) { console.error(serverLog.slice(-3000)); throw error; }
 finally { await browser.close(); server.kill(); }

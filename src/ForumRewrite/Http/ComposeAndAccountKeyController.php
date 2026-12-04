@@ -446,8 +446,10 @@ final class ComposeAndAccountKeyController
             return '/support/';
         }
         // Play next on a Music row returns to the Music page with that row marked Queued.
-        if (\ForumRewrite\SiteProfileRegistry::musicSection() && $requestedReturnTo === '/music/?queued=' . $threadId) {
-            return '/music/?queued=' . rawurlencode($threadId);
+        // `/music/` is the page's old address, still sent by pages opened before the move.
+        if (\ForumRewrite\SiteProfileRegistry::musicSection()
+            && in_array($requestedReturnTo, ['/tracks/?queued=' . $threadId, '/music/?queued=' . $threadId], true)) {
+            return '/tracks/?queued=' . rawurlencode($threadId);
         }
 
         return '/threads/' . $threadId;
@@ -466,8 +468,8 @@ final class ComposeAndAccountKeyController
             return $this->buildForteBoardReturnTo($matches[1] ?? '', $newThreadId);
         }
         // A track shared from the Music page lands back on the page, newest first.
-        if ($requestedReturnTo === '/music/' && \ForumRewrite\SiteProfileRegistry::musicSection()) {
-            return '/music/';
+        if (in_array($requestedReturnTo, ['/tracks/', '/music/'], true) && \ForumRewrite\SiteProfileRegistry::musicSection()) {
+            return '/tracks/';
         }
 
         return '/threads/' . $newThreadId;

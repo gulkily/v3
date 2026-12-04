@@ -663,7 +663,7 @@ final class FeatureFlagRegistry
             new FeatureFlagDefinition(
                 self::MUSIC_SLIDES_ENABLED,
                 'Music slides',
-                'Show the tracks shared on the Music page since a date as slides, oldest first, one big track at a time, for playing them in order at a meeting (/music/slides/). Next starts the next track where the browser allows. Only on sites with a Music page.',
+                'Show the tracks shared on the Music page since a date as slides, oldest first, one big track at a time, for playing them in order at a meeting (/tracks/slides/). Next starts the next track where the browser allows. Only on sites with a Music page.',
                 true,
                 self::MUSIC_SLIDES_ENABLED,
                 siteMutable: true,
