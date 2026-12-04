@@ -3,7 +3,7 @@ Debug mode: enabled (project marker `.railspike_debug_on`)
 Effort study: `railspike-effort` / `v3/tracks_route`; host ledger [tracks_route.md](../effort_ledger/tracks_route.md); standing P2 enrollment
 Extended estimates: enabled (no real alternatives or work units; no unit estimates)
 **Cycle estimate: 0.1**
-Status: implemented; PR pending (merge and deploy need the maintainer)
+Status: implemented; PR #549 open (merge and deploy need the maintainer)
 
 ## Original request
 
@@ -82,3 +82,4 @@ Delivered as planned. The nav label stays "Music"; whether it should say "Tracks
 Intake 0.1 (above). Closeout retrospective **0.1**. Single exposed Claude rater. Maintainer judgment pending. Measured time unknown.
 
 *— Claude · 2026-12-04 UTC · Model: claude-opus-5-5*
+- 2026-12-04: implementation commit `f5860dc`; PR #549 opened.
