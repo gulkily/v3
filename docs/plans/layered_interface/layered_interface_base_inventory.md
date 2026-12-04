@@ -55,3 +55,5 @@ Item page (/posts/<id>) also repeats items 25–30 (tags, byline, Like, Reply, F
 - Future layer idea (Ilya, Dec 4): a "no numbers" layer that hides vote, like and reply counts (maybe dates), like the demetricator sites. Related backlog item: [Hide Numbers Focus Toggle](../backlog/hide_numbers_focus_toggle_step1_solution_assessment.md). Later, not this cycle.
 - For later (Ilya, Dec 4): base components can carry their own advanced details. Example: a media row (item 23) could show the full URL, duration and similar details only in advanced mode. Possibly part of demetrication, or a nested advanced layer. Not decided.
 - Item 21 follow-up idea (Ilya, Dec 4): if someone sends a post with characters the server can't take, don't block it; save it and put it in a holding queue instead, so nothing gets stuck. Fits v3's accept-and-stage principle and the existing staged submissions.
+- Beginner shortcuts wording (Ilya, Dec 4): keep "What's new" and "Most liked" for now.
+- Pinned idea (Ilya, Dec 4): an "MIT mode" and a "Harvard mode" for the Rap Club site. Just for fun; not designed.
