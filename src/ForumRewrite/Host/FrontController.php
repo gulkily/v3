@@ -222,7 +222,10 @@ final class FrontController
             }
 
             $imagesEnabled = $featureFlags->isEnabled(FeatureFlagRegistry::IMAGE_CONTENT_ENABLED);
+            $audioEnabled = $featureFlags->isEnabled(FeatureFlagRegistry::AUDIO_CONTENT_ENABLED);
             if (str_contains($contents, 'data-image-content-state="1"') === $imagesEnabled
+                // Pages rendered before audio was switched on or off carry the old composer; re-render them.
+                && str_contains($contents, 'data-audio-content-state="1"') === $audioEnabled
                 && \ForumRewrite\Support\FeatureFlags\BackupAvailability::matchesHtml($contents, $featureFlags)
                 // Pages rendered before the on-site Railspike workflow was removed still load its script; re-render them.
                 && !str_contains($contents, '/assets/railspike_workflow.js')) {

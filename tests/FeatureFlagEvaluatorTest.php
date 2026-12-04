@@ -240,6 +240,7 @@ final class FeatureFlagEvaluatorTest
             FeatureFlagRegistry::IMAGE_BACKUP_ENABLED,
             FeatureFlagRegistry::TEXT_BACKUP_ENABLED,
             FeatureFlagRegistry::COLLAPSE_SAME_AUTHOR_POSTS_ENABLED,
+            FeatureFlagRegistry::AUDIO_CONTENT_ENABLED,
             FeatureFlagRegistry::IMAGE_CONTENT_ENABLED,
             FeatureFlagRegistry::IMAGE_DIRECT_SERVING_ENABLED,
             FeatureFlagRegistry::LIST_THUMBNAILS_ENABLED,

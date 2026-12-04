@@ -35,11 +35,11 @@
 <?php foreach ($threads as $thread): ?>
 <?= $indent($partial('partials/thread_row.php', [
     'thread' => $thread,
-    'rowPlayer' => $thread['music_link'] === null ? '' : $br($thread['music_link']),
-    'rowPlayerLink' => $thread['music_link'],
+    'rowPlayer' => ($thread['music_audio'] ?? null) !== null ? $thread['music_audio'] : ($thread['music_link'] === null ? '' : $br($thread['music_link'])),
+    'rowPlayerLink' => ($thread['music_audio'] ?? null) !== null ? null : $thread['music_link'],
     'rowBare' => true,
     // Play next: a reply holding only #playnext, posted like the share box; the slides on the room's screen pick it up.
-    'rowAction' => !$playNext || $thread['music_link'] === null ? '' : ($queuedId === $thread['root_post_id']
+    'rowAction' => !$playNext || ($thread['music_link'] === null && ($thread['music_audio'] ?? null) === null) ? '' : ($queuedId === $thread['root_post_id']
         ? '<p class="music-queued">Queued</p>'
         : '<form class="music-play-next" method="post" action="/compose/reply">'
             . '<input type="hidden" name="thread_id" value="' . $e($thread['root_post_id']) . '">'

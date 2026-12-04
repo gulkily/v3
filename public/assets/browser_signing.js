@@ -1233,6 +1233,15 @@
     return null;
   }
 
+  function composeAudioFile(form) {
+    return Boolean(window.ForumAudioUpload && window.ForumAudioUpload.has(form));
+  }
+
+  function audioSignedLine(state, hash) {
+    const ms = Math.max(1, Math.round(state.milliseconds || 0));
+    return "Audio-v1: " + [hash, state.type, state.file.size, ms].join(" ");
+  }
+
   function composeImageFile(form) {
     if (window.ForumImageUpload) return window.ForumImageUpload.has(form);
     const field = form.querySelector('[name="image"]');
@@ -1254,13 +1263,24 @@
 
   async function submitImageCompose(form) {
     if (!navigator.onLine || !window.crypto || !window.crypto.subtle) throw new Error("Image publication requires an online HTTPS connection (or localhost).");
-    if (!window.ForumImageUpload) throw new Error("Image preparation is unavailable. Reload and select the image again.");
-    window.ForumImageUpload.lock(form, true);
+    const withImage = Boolean(composeImageFile(form));
+    const withAudio = composeAudioFile(form);
+    if (withImage && !window.ForumImageUpload) throw new Error("Image preparation is unavailable. Reload and select the image again.");
+    if (withImage) window.ForumImageUpload.lock(form, true);
+    if (withAudio) window.ForumAudioUpload.lock(form, true);
     try {
-    await window.ForumImageUpload.assertEligible(form);
-    const preparedImage = await window.ForumImageUpload.ready(form);
-    const fields = await imageSignedFields(collectSignedSubmitFields(form), preparedImage, composeFormFieldValue(form, "image_description").trim(), window.ForumImageUpload.chosenLines(form));
-    const file = preparedImage.file;
+    if (withImage) await window.ForumImageUpload.assertEligible(form);
+    if (withAudio) await window.ForumAudioUpload.assertEligible(form);
+    const preparedImage = withImage ? await window.ForumImageUpload.ready(form) : null;
+    const preparedAudio = withAudio ? await window.ForumAudioUpload.ready(form) : null;
+    let fields = collectSignedSubmitFields(form);
+    if (preparedImage) fields = await imageSignedFields(fields, preparedImage, composeFormFieldValue(form, "image_description").trim(), window.ForumImageUpload.chosenLines(form));
+    if (preparedAudio) {
+      if (fields.body.includes("Audio-v1:")) throw new Error("Remove the existing audio reference before attaching new audio.");
+      const audioHash = Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", await preparedAudio.file.arrayBuffer())), b => b.toString(16).padStart(2, "0")).join("");
+      fields.body = fields.body.trimEnd() + "\n\n" + audioSignedLine(preparedAudio, audioHash);
+    }
+    const file = preparedImage ? preparedImage.file : null;
     const identity = JSON.stringify(fields);
     let pending = form.__pendingImagePost;
     if (!pending || pending.identity !== identity) {
@@ -1271,10 +1291,15 @@
       form.__pendingImagePost = pending;
     }
     // Keep the exact prepared record on failure; retry cannot create a second post.
-    if (preparedImage !== form.__imageState) throw new Error('The attachment changed. Review the draft and retry.');
-    if (fields.author_identity_id !== await form.__imageIdentity()) throw new Error('The signing identity changed. Review the draft and retry.');
-    return await finalizePreparedPost(Object.assign({}, fields, { imageFile: file }), pending.prepared, pending.signature);
-    } finally { window.ForumImageUpload.lock(form, false); }
+    if (preparedImage && preparedImage !== form.__imageState) throw new Error('The attachment changed. Review the draft and retry.');
+    if (preparedAudio && preparedAudio !== form.__audioState) throw new Error('The attachment changed. Review the draft and retry.');
+    const currentIdentity = await (form.__imageIdentity || form.__audioIdentity)();
+    if (fields.author_identity_id !== currentIdentity) throw new Error('The signing identity changed. Review the draft and retry.');
+    return await finalizePreparedPost(Object.assign({}, fields, { imageFile: file, audioFile: preparedAudio ? preparedAudio.file : null }), pending.prepared, pending.signature);
+    } finally {
+      if (withImage) window.ForumImageUpload.lock(form, false);
+      if (withAudio) window.ForumAudioUpload.lock(form, false);
+    }
   }
 
   async function finalizePreparedPost(fields, prepared, detachedSignature) {
@@ -1287,14 +1312,15 @@
       detached_signature: detachedSignature,
     };
     let result;
-    if (fields.imageFile) {
+    if (fields.imageFile || fields.audioFile) {
       const data = new FormData();
       Object.entries(payload).forEach(([key, value]) => {
         // Multipart string fields normalize LF to CRLF. Preserve signed bytes exactly.
         if (key === "canonical_record") data.append("canonical_record_base64", btoa(Array.from(new TextEncoder().encode(value), b => String.fromCharCode(b)).join("")));
         else data.append(key, value);
       });
-      data.append("image", fields.imageFile);
+      if (fields.imageFile) data.append("image", fields.imageFile);
+      if (fields.audioFile) data.append("audio", fields.audioFile);
       const response = await fetch("/api/create_prepared_post", { method: "POST", credentials: "same-origin", body: data });
       result = { text: await response.text(), serverTiming: {} };
     } else {
@@ -3741,6 +3767,13 @@
     if (!form) {
       return;
     }
+    const audioInput = form.querySelector('[name="audio"]');
+    if (audioInput && window.ForumAudioUpload) {
+      window.ForumAudioUpload.bind(form, async function () {
+        if (!localStorage.getItem(storageKeys.privateKey) || !localStorage.getItem(storageKeys.publicKey)) return '';
+        return 'openpgp:' + String(await ensureStoredFingerprint()).toLowerCase();
+      });
+    }
     const imageInput = form.querySelector('[name="image"]');
     if (imageInput) {
       imageInput.disabled = !window.ForumImageUpload;
@@ -3991,12 +4024,14 @@
         if (field.name === "subject" || field.name === "body") field.value = "";
       });
       if (window.ForumImageUpload) window.ForumImageUpload.clear(form);
+      if (window.ForumAudioUpload) window.ForumAudioUpload.clear(form);
       delete form.__pendingImagePost;
     }
 
     function clearComposeFields() {
       anonymousComposeAttempts.delete(form);
       if (window.ForumImageUpload) window.ForumImageUpload.clear(form);
+      if (window.ForumAudioUpload) window.ForumAudioUpload.clear(form);
       const imageField = form.querySelector('[name="image"]');
       if (imageField) imageField.value = "";
       delete form.__pendingImagePost;
@@ -4547,6 +4582,9 @@
         if (isAnonymousComposeSubmitter(submitter) && composeImageFile(form)) {
           throw new Error("Image attachments require signed publication by an approved member. Remove the image to post anonymously.");
         }
+        if (isAnonymousComposeSubmitter(submitter) && composeAudioFile(form)) {
+          throw new Error("Audio attachments require signed publication by an approved member. Remove the audio to post anonymously.");
+        }
         if (isAnonymousComposeSubmitter(submitter)) {
           clearComposeAuthorIdentity(form);
           attachAnonymousComposeAttempt();
@@ -4557,6 +4595,9 @@
           return;
         }
 
+        if (continuation && composeAudioFile(form)) {
+          throw new Error("Audio can't be queued with a reply yet. Open the reply page to attach audio, or remove it to post text.");
+        }
         if (continuation) {
           const fields = collectReplySubmitFields(form);
           const image = form.__imageState;
@@ -4576,8 +4617,8 @@
         await ensureComposeIdentity(root, statusNode, timing);
         markActionTiming(timing, "forum_identity_ready");
         ensureComposeAuthorIdentity(form);
-        if (composeImageFile(form)) {
-          setStatus(statusNode, "Validating, signing and uploading image…", "ok");
+        if (composeImageFile(form) || composeAudioFile(form)) {
+          setStatus(statusNode, composeAudioFile(form) && !composeImageFile(form) ? "Checking, signing and uploading audio…" : "Validating, signing and uploading image…", "ok");
           const result = await submitImageCompose(form);
           if (!result.ok) throw new Error(result.error);
           clearComposeDraftForPendingSubmit(form);

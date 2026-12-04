@@ -107,6 +107,57 @@ final class MusicPageTest
         });
     }
 
+    public function testQueuePlaysThisFortnightsUploadsFirstThenEverythingNewestFirst(): void
+    {
+        $this->withSite('mitrapclub', function (string $repositoryRoot, string $databasePath): void {
+            $ago = static fn (int $days): string => gmdate('Y-m-d\TH:i:s\Z', time() - $days * 86400);
+            $audio = static fn (string $hash): string => \ForumRewrite\Audio\AudioReference::line(['sha256' => str_repeat($hash, 64), 'type' => 'm4a', 'bytes' => 7261, 'milliseconds' => 2000, 'title' => '']);
+            $this->writePost($repositoryRoot, 'thread-link-new', "Subject: New link\n\nhttps://www.youtube.com/watch?v=B7Gj3YodcWU", $ago(1), 'music');
+            $this->writePost($repositoryRoot, 'thread-upload-fresh', "Subject: Fresh verse\n\nFrom Friday\n" . $audio('a'), $ago(3), 'music');
+            $this->writePost($repositoryRoot, 'thread-upload-older', "Subject: Older verse\n\nFrom last month\n" . $audio('b'), $ago(30), 'music');
+            $this->writePost($repositoryRoot, 'thread-link-old', "Subject: Old link\n\nhttps://www.youtube.com/watch?v=GQLciY_ityU", $ago(60), 'music');
+            $this->writePost($repositoryRoot, 'thread-text', "Subject: Just talk\n\nNo track here.", $ago(2), 'music');
+            $this->commit($repositoryRoot);
+
+            putenv('FORUM_AUDIO_CONTENT_ENABLED=true');
+            try {
+                $order = [];
+                $path = '/tracks/slides/';
+                while ($path !== null && count($order) < 10) {
+                    $slide = $this->render(new Application(dirname(__DIR__), $repositoryRoot, $databasePath), $path);
+                    preg_match('#<article class="music-slide" id="post-([^"]+)"#', $slide, $m);
+                    $order[] = $m[1] ?? '?';
+                    $path = preg_match('#rel="next" href="([^"]+)"#', $slide, $next) === 1 ? html_entity_decode($next[1]) : null;
+                    if ($m[1] === 'thread-upload-fresh') {
+                        assertStringContains('data-post-audio', $slide, 'An upload slide plays its recording.');
+                    }
+                }
+                assertSame(['thread-upload-fresh', 'thread-link-new', 'thread-upload-older', 'thread-link-old'], $order);
+
+                $page = $this->markup($this->render(new Application(dirname(__DIR__), $repositoryRoot, $databasePath), '/tracks/'));
+                assertStringContains('<strong>Play all</strong> <span class="meta">4 tracks</span>', $page);
+                assertStringContains('data-post-audio data-audio-reference="' . str_repeat('a', 64) . '"', $page, 'The upload row plays its recording.');
+
+                $added = $this->render(new Application(dirname(__DIR__), $repositoryRoot, $databasePath), '/tracks/slides/added.txt?after=' . rawurlencode($ago(5)));
+                assertStringContains('Thread-ID: thread-upload-fresh', $added, 'A new upload reaches an open queue.');
+                assertStringNotContains('Thread-ID: thread-text', $added);
+            } finally {
+                putenv('FORUM_AUDIO_CONTENT_ENABLED');
+            }
+
+            // With audio off, uploads drop out and links keep today's order.
+            $order = [];
+            $path = '/tracks/slides/';
+            while ($path !== null && count($order) < 10) {
+                $slide = $this->render(new Application(dirname(__DIR__), $repositoryRoot, $databasePath), $path);
+                preg_match('#<article class="music-slide" id="post-([^"]+)"#', $slide, $m);
+                $order[] = $m[1] ?? '?';
+                $path = preg_match('#rel="next" href="([^"]+)"#', $slide, $next) === 1 ? html_entity_decode($next[1]) : null;
+            }
+            assertSame(['thread-link-new', 'thread-link-old'], $order);
+        });
+    }
+
     public function testPlayNextOnPlayableRowsPostsAMarkAndComesBackQueued(): void
     {
         $this->withSite('mitrapclub', function (string $repositoryRoot, string $databasePath): void {

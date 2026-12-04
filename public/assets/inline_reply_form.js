@@ -8,7 +8,7 @@
     function sync() {
       const editing = composer.contains(document.activeElement);
       if (editing) engaged = true;
-      const attached = form.__imagePickerOpen || window.ForumImageUpload?.has(form);
+      const attached = form.__imagePickerOpen || window.ForumImageUpload?.has(form) || window.ForumAudioUpload?.has(form);
       const warning = composer.querySelector('[data-kind="error"], [data-role="compose-field-normalization-status"]:not([hidden])');
       composer.dataset[stateKey] = editing || ((stateKey !== 'inlineThreadExpanded' || engaged) && body.value.trim() !== "") || attached || warning ? '1' : '0';
     }

@@ -310,6 +310,11 @@ final class Application
             return;
         }
 
+        if (str_starts_with($path, \ForumRewrite\Http\AudioController::PATH_PREFIX)) {
+            (new \ForumRewrite\Http\AudioController($this->routeServices(), $this->repositoryRoot, $this->featureFlags()))->serve($method, substr($path, strlen(\ForumRewrite\Http\AudioController::PATH_PREFIX)), $query);
+            return;
+        }
+
         if (str_starts_with($path, '/images/')) {
             (new \ForumRewrite\Http\ImageController($this->routeServices(), $this->repositoryRoot, $this->featureFlags()))->serve($method, substr($path, strlen('/images/')));
             return;
@@ -3027,7 +3032,7 @@ final class Application
 
     private function isApplicationRoute(string $path): bool
     {
-        if (str_starts_with($path, '/music/') || str_starts_with($path, '/tracks/slides/') || str_starts_with($path, '/images/') || str_starts_with($path, '/messages/conversation/') || str_starts_with($path, '/account/confirm/') || str_starts_with($path, '/port/') || $path === '/port') {
+        if (str_starts_with($path, '/music/') || str_starts_with($path, '/tracks/slides/') || str_starts_with($path, '/images/') || str_starts_with($path, '/audio/') || str_starts_with($path, '/messages/conversation/') || str_starts_with($path, '/account/confirm/') || str_starts_with($path, '/port/') || $path === '/port') {
             return true;
         }
 

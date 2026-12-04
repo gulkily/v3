@@ -77,6 +77,7 @@ final class PrivateConfigSchema
             'FORUM_PUBLIC_ARTIFACT_ROOT' => self::definition(null, 'string'),
             'FORUM_IMAGE_ROOT' => self::definition(null, 'string'),
             'FORUM_PUBLISHED_IMAGE_ROOT' => self::definition(null, 'string'),
+            'FORUM_AUDIO_ROOT' => self::definition(null, 'string'),
         ];
     }
 
@@ -112,6 +113,7 @@ final class PrivateConfigSchema
                     'FORUM_PUBLIC_ARTIFACT_ROOT' => '/home/forum/public_html',
                     'FORUM_IMAGE_ROOT' => '/home/forum/images',
                     'FORUM_PUBLISHED_IMAGE_ROOT' => '/home/forum/public_html/.published-images',
+                    'FORUM_AUDIO_ROOT' => '/home/forum/audio',
                 ],
             ],
             [

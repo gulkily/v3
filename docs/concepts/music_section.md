@@ -15,3 +15,5 @@ Queue: with `FORUM_MUSIC_QUEUE_ENABLED` (on by default, needs slides), the slide
 *— Revised by Claude · 2026-11-29 UTC · Model: claude-opus-5-5* (newest-first queue, playable only)
 *— Revised by Claude · 2026-11-29 UTC · Model: claude-opus-5-5* (queue additions, Play next)
 *— Revised by Claude · 2026-11-29 UTC · Model: claude-opus-5-5* (player open on arrival)
+
+Uploads (2026-12-04, [audio_files](../plans/audio_files/audio_files_step3_development_plan.md)): with audio attachments on, a track can be an uploaded recording ([audio attachment](audio_attachment.md)); its row and slide play it. The queue plays uploads from the past 14 days first, then everything else, both newest shared first.

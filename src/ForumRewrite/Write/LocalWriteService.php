@@ -140,6 +140,9 @@ class LocalWriteService
             if (!empty($input['image']) || str_contains($body, ImageReference::PREFIX)) {
                 throw new RuntimeException('Image attachments require signed publication by an approved member.');
             }
+            if (!empty($input['audio']) || str_contains($body, \ForumRewrite\Audio\AudioReference::PREFIX)) {
+                throw new RuntimeException('Audio attachments require signed publication by an approved member.');
+            }
             $authorIdentityId = $this->resolveAuthorIdentityId($input);
             $createdAt = $this->canonicalTimestampNow();
             $eventDate = $this->normalizeEventDate((string) ($input['event_date'] ?? ''));
@@ -355,6 +358,9 @@ class LocalWriteService
             if (!empty($input['image']) || str_contains($body, ImageReference::PREFIX)) {
                 throw new RuntimeException('Image attachments require signed publication by an approved member.');
             }
+            if (!empty($input['audio']) || str_contains($body, \ForumRewrite\Audio\AudioReference::PREFIX)) {
+                throw new RuntimeException('Audio attachments require signed publication by an approved member.');
+            }
             $boardTags = $this->normalizeBoardTags($this->boardTagsInput($input));
             $authorIdentityId = $this->resolveAuthorIdentityId($input);
             $createdAt = $this->canonicalTimestampNow();
@@ -491,6 +497,7 @@ class LocalWriteService
             $body = $this->normalizeAuthoredBody((string) ($input['body'] ?? ''), 'body');
             $authorIdentityId = $this->requirePreparedAuthorIdentityId($input);
             $this->assertImageAuthor($body, $authorIdentityId);
+            $this->assertAudioAuthor($body, $authorIdentityId);
             $createdAt = $this->canonicalTimestampNow();
             $eventDate = $this->normalizeEventDate((string) ($input['event_date'] ?? ''));
             $eventLocation = $this->normalizeAuthoredLine((string) ($input['event_location'] ?? ''), 'event_location');
@@ -541,6 +548,7 @@ class LocalWriteService
             $boardTags = $this->normalizeBoardTags($this->boardTagsInput($input));
             $authorIdentityId = $this->requirePreparedAuthorIdentityId($input);
             $this->assertImageAuthor($body, $authorIdentityId);
+            $this->assertAudioAuthor($body, $authorIdentityId);
             $createdAt = $this->canonicalTimestampNow();
 
             $this->assertReplyTarget($threadId, $parentId);
@@ -575,9 +583,9 @@ class LocalWriteService
      * @param array<string, mixed> $input
      * @return array<string, mixed>
      */
-    public function createPreparedPost(array $input, ?string $imagePath = null): array
+    public function createPreparedPost(array $input, ?string $imagePath = null, ?string $audioPath = null): array
     {
-        return $this->withTimedWriteLock(function () use ($input, $imagePath): array {
+        return $this->withTimedWriteLock(function () use ($input, $imagePath, $audioPath): array {
             $this->assertWritableRepository();
             $timings = [];
             $totalStartedAt = hrtime(true);
@@ -633,13 +641,22 @@ class LocalWriteService
             } elseif ($imagePath !== null) {
                 throw new RuntimeException('Uploaded image is not bound to the signed post.');
             }
+            $audio = $this->assertAudioAuthor($record->body, $authorIdentityId);
+            $audioStore = $audio !== null ? new \ForumRewrite\Audio\AudioStore($this->repositoryRoot) : null;
+            if ($audio !== null) {
+                if ($audioPath === null) { throw new RuntimeException('Select the audio file again to publish or repair this attachment.'); }
+                $audioStore->validateUpload($audioPath, $audio);
+            } elseif ($audioPath !== null) {
+                throw new RuntimeException('Uploaded audio is not bound to the signed post.');
+            }
             if ($this->postTargetExists($postId)) {
-                // Image finalization is retryable after a lost response or interrupted save.
-                $committed = $this->runGitCommand(['show', 'HEAD:' . $recordPath], 'Unable to verify existing image post');
-                if ($image === null || rtrim($committed, "\n") !== rtrim($canonicalRecord, "\n")) {
+                // Attachment finalization is retryable after a lost response or interrupted save.
+                $committed = $this->runGitCommand(['show', 'HEAD:' . $recordPath], 'Unable to verify existing attachment post');
+                if (($image === null && $audio === null) || rtrim($committed, "\n") !== rtrim($canonicalRecord, "\n")) {
                     throw new RuntimeException('Prepared post target already exists.');
                 }
-                $imageStore->put($imagePath, $image);
+                if ($image !== null) { $imageStore->put($imagePath, $image); }
+                if ($audio !== null) { $audioStore->put($audioPath, $audio); }
                 $head = $this->runGitCommand(['rev-parse', 'HEAD'], 'Unable to read repository revision');
                 $this->synchronizePostDerivedState($record, $head, true);
                 $this->invalidator()->invalidateReply($threadId, $postId);
@@ -682,6 +699,12 @@ class LocalWriteService
                     throw new RuntimeException('Post ' . $postId . ' committed, but image save failed. Retry this signed submission with the same image: ' . $error->getMessage());
                 }
             }
+            if ($audio !== null) {
+                try { $audioStore->put($audioPath, $audio); }
+                catch (RuntimeException $error) {
+                    throw new RuntimeException('Post ' . $postId . ' committed, but audio save failed. Retry this signed submission with the same file: ' . $error->getMessage());
+                }
+            }
             $timings = array_merge($timings, $commitResult['timings']);
             $timings = array_merge($timings, $this->synchronizePostDerivedState($record, $commitSha, $labelRecordPath !== null, $subjectRecord !== null));
 
@@ -695,7 +718,7 @@ class LocalWriteService
                 $this->invalidator()->invalidateBoardThread($postId);
             }
             $timings['artifact_invalidate'] = $this->elapsedMilliseconds($phaseStartedAt);
-            if ($image === null) { $this->deletePreparedPost($prepareToken); }
+            if ($image === null && $audio === null) { $this->deletePreparedPost($prepareToken); }
             $timings['total'] = $this->elapsedMilliseconds($totalStartedAt);
 
             return [
@@ -936,6 +959,16 @@ class LocalWriteService
         }
 
         return $rebuilt($this->synchronizePostDerivedState($post, $commit, $hasLabels, $hasSubject)) ? 'rebuilt' : 'targeted';
+    }
+
+    /** @return array{sha256:string, type:string, bytes:int, milliseconds:int, title:string}|null */
+    private function assertAudioAuthor(string $body, string $identity): ?array
+    {
+        $audio = \ForumRewrite\Audio\AudioReference::fromBody($body);
+        if ($audio !== null && (!$this->featureFlags->isEnabled(FeatureFlagRegistry::AUDIO_CONTENT_ENABLED) || !$this->isApprovedIdentity($identity))) {
+            throw new RuntimeException('Audio attachments require enabled audio support and an approved signing identity.');
+        }
+        return $audio;
     }
 
     private function assertImageAuthor(string $body, string $identity): ?array

@@ -470,7 +470,7 @@
 <?php /* Private sites too: notifications and members' offline reading need the worker. */ ?>
   <script src="<?= $e($pwaRegistrationScriptPath) ?>" defer></script>
 </head>
-<body data-backup-state="<?= ($textBackupEnabled ?? true) ? '1' : '0' ?><?= ($imageBackupEnabled ?? true) ? '1' : '0' ?>" data-image-content-state="<?= ($imageContentEnabled ?? false) ? '1' : '0' ?>"<?= $publicAuthenticationResume ? ' data-private-site-auth-state data-public-auth-resume="true" data-authenticated-identity-id=""' : '' ?>>
+<body data-backup-state="<?= ($textBackupEnabled ?? true) ? '1' : '0' ?><?= ($imageBackupEnabled ?? true) ? '1' : '0' ?>" data-image-content-state="<?= ($imageContentEnabled ?? false) ? '1' : '0' ?>" data-audio-content-state="<?= ($audioContentEnabled ?? false) ? '1' : '0' ?>"<?= $publicAuthenticationResume ? ' data-private-site-auth-state data-public-auth-resume="true" data-authenticated-identity-id=""' : '' ?>>
 <?php if ($appVersionNotificationEnabled): ?>
   <div class="app-version-banner<?= \ForumRewrite\View\LayerSetting::cls('advanced') ?>" data-role="app-version-banner" hidden>
     <div class="app-version-banner__inner">

@@ -12,6 +12,7 @@ final class FeatureFlagRegistry
     public const LIST_THUMBNAILS_ENABLED = 'FORUM_LIST_THUMBNAILS_ENABLED';
     public const IMAGE_GALLERY_ENABLED = 'FORUM_IMAGE_GALLERY_ENABLED';
     public const IMAGE_CONTENT_ENABLED = 'FORUM_IMAGE_CONTENT_ENABLED';
+    public const AUDIO_CONTENT_ENABLED = 'FORUM_AUDIO_CONTENT_ENABLED';
     public const IMAGE_DIRECT_SERVING_ENABLED = 'FORUM_IMAGE_DIRECT_SERVING_ENABLED';
     public const PRIVATE_MESSAGES_ENABLED = 'FORUM_PRIVATE_MESSAGES_ENABLED';
     public const PRIVATE_MESSAGE_CACHE_ENABLED = 'FORUM_PRIVATE_MESSAGE_CACHE_ENABLED';
@@ -90,7 +91,7 @@ final class FeatureFlagRegistry
         'ACCESS' => [self::PRIVATE_MESSAGES_ENABLED, self::PRIVATE_KEY_ACCESS_ENFORCED, self::ALLOW_NON_OPERATOR_CROSS_ACCOUNT_APPROVAL,
             self::APPROVED_MEMBERS_ONLY, self::AUTOMATIC_GUEST_KEYPAIR_ENABLED, self::USERNAME_CHANGES_ENABLED,
             self::VERIFIED_ATTRIBUTION, self::SESSION_KEY_BOOTSTRAP_ENABLED, self::SESSION_KEY_BOOTSTRAP_HTTP_ENABLED, self::WWW_REDIRECT_ENABLED],
-        'AUTHORING' => [self::IMAGE_CONTENT_ENABLED, self::IMAGE_DIRECT_SERVING_ENABLED, self::LIST_THUMBNAILS_ENABLED, self::IMAGE_GALLERY_ENABLED, self::INSTAGRAM_CLIP_ENABLED, self::UNICODE_AUTHORED_TEXT,
+        'AUTHORING' => [self::IMAGE_CONTENT_ENABLED, self::IMAGE_DIRECT_SERVING_ENABLED, self::LIST_THUMBNAILS_ENABLED, self::IMAGE_GALLERY_ENABLED, self::INSTAGRAM_CLIP_ENABLED, self::AUDIO_CONTENT_ENABLED, self::UNICODE_AUTHORED_TEXT,
             self::EMOJI_AUTHORED_TEXT, self::EVENT_SUPPORT_ENABLED, self::EVENT_WHEN_ENABLED,
             self::CALENDAR_FEED_ENABLED, self::HASHTAG_SELF_TAGS_ENABLED],
         'EXPERIENCE' => [self::APP_VERSION_NOTIFICATION, self::THREAD_DENSITY_TOGGLE_ENABLED, self::LAYERED_INTERFACE_ENABLED,
@@ -195,6 +196,16 @@ final class FeatureFlagRegistry
                 siteMutable: true,
                 group: 'RENDERING',
                 releasedOn: '2026-10-21',
+            ),
+            new FeatureFlagDefinition(
+                self::AUDIO_CONTENT_ENABLED,
+                'Audio attachments',
+                'Allow approved members to attach one MP3 or M4A recording to a post (three minutes and 8 MB at most). Off by default.',
+                false,
+                self::AUDIO_CONTENT_ENABLED,
+                siteMutable: true,
+                group: 'AUTHORING',
+                releasedOn: '2026-12-04',
             ),
             new FeatureFlagDefinition(
                 self::IMAGE_CONTENT_ENABLED,

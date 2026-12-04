@@ -1,0 +1,90 @@
+// Attach audio (audio_upload.js): the ··· menu item is offered only to keys allowed to attach audio,
+// with the reason under (i) otherwise; a picked file is checked on the device before anything is
+// signed, and a wrong type or an over-length file gets the export message.
+// Run: CHROMIUM_PATH=... node tests/browser/audio_upload_check.mjs
+import assert from 'node:assert/strict';
+import {readFileSync, writeFileSync, mkdtempSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {chromium} from 'playwright-core';
+
+const strip = text => text.replace(/<\?php[\s\S]*?\?>/g, '');
+const fields = strip(readFileSync('templates/partials/audio_compose_fields.php', 'utf8'));
+const composer = readFileSync('templates/partials/composer.php', 'utf8');
+const start = composer.indexOf('<button type="button" class="audio-upload-choose"');
+const menuItem = composer.slice(start, composer.indexOf('</details>', start) + '</details>'.length);
+const mine = 'openpgp:' + 'a'.repeat(40);
+const dir = mkdtempSync(join(tmpdir(), 'audio-check-'));
+// An M4A whose movie header says four minutes.
+const m4a = readFileSync('tests/fixtures/audio/voice.m4a');
+const at = m4a.indexOf('mvhd');
+const scale = m4a.readUInt32BE(at + 4 + 12);
+const long = Buffer.from(m4a); long.writeUInt32BE(scale * 240, at + 4 + 16);
+writeFileSync(join(dir, 'long.m4a'), long);
+writeFileSync(join(dir, 'notes.mp3'), 'not audio at all\n'.repeat(20));
+
+const browser = await chromium.launch({executablePath: process.env.CHROMIUM_PATH || '/usr/bin/google-chrome', headless: true, args: ['--no-sandbox']});
+try {
+  const page = await browser.newPage({viewport: {width: 390, height: 844}});
+  let answer = id => `Identity-ID: ${id}\nApproved: yes\nAudio-Upload-Allowed: yes\n`;
+  await page.route('https://audio.test/', route => route.fulfill({contentType: 'text/html', body: '<!doctype html><body data-audio-content-state="1"></body>'}));
+  await page.route('https://audio.test/api/get_profile**', route => {
+    const id = new URL(route.request().url()).searchParams.get('profile_slug').replace('-', ':');
+    return route.fulfill({contentType: 'text/plain', body: answer(id)});
+  });
+  await page.goto('https://audio.test/');
+  await page.addScriptTag({path: 'public/assets/audio_upload.js'});
+  const open = async id => {
+    await page.evaluate(([fields, item, id]) => {
+      document.body.innerHTML = `<form>${fields}<div class="menu">${item}</div></form>`;
+      ForumAudioUpload.bind(document.querySelector('form'), async () => id);
+    }, [fields, menuItem, id]);
+    await page.waitForTimeout(150);
+    return page.evaluate(() => ({
+      enabled: !document.querySelector('.audio-upload-choose').disabled,
+      why: document.querySelector('.audio-upload-why').hidden ? '' : document.querySelector('[data-role="audio-upload-why"]').textContent,
+    }));
+  };
+
+  assert.deepEqual(await open(mine), {enabled: true, why: ''}, 'an allowed key gets Attach audio');
+  assert.match((await open('')).why, /needs a named key/, 'a guest sees why');
+  answer = id => `Identity-ID: ${id}\nApproved: yes\nAudio-Upload-Allowed: no\n`;
+  assert.match((await open(mine)).why, /isn’t allowed to attach audio/, 'a key without permission sees why');
+  answer = id => `Identity-ID: ${id}\nApproved: yes\nAudio-Upload-Allowed: yes\n`;
+  await open(mine);
+
+  const pick = async path => {
+    await page.setInputFiles('[name="audio"]', path);
+    await page.waitForFunction(() => {
+      const status = document.querySelector('.audio-upload-status').textContent;
+      return status !== 'Checking the file…';
+    }, null, {timeout: 5000});
+    return page.evaluate(() => ({
+      shown: !document.querySelector('.audio-compose-fields').hidden,
+      name: document.querySelector('[data-role="audio-upload-name"]').textContent,
+      meta: document.querySelector('[data-role="audio-upload-meta"]').textContent,
+      status: document.querySelector('.audio-upload-status').textContent,
+      label: document.querySelector('.audio-upload-choose').textContent,
+    }));
+  };
+
+  const voice = await pick('tests/fixtures/audio/voice.m4a');
+  assert.equal(voice.shown, true);
+  assert.equal(voice.name, 'voice.m4a');
+  assert.match(voice.meta, /^0:02 · \d+ KiB$/, 'shows length and size: ' + voice.meta);
+  assert.equal(voice.status, '');
+  assert.equal(voice.label, 'Replace audio');
+  const mp3 = await pick('tests/fixtures/audio/cbr.mp3');
+  assert.match(mp3.meta, /^0:02 · /, 'mp3 length: ' + mp3.meta);
+
+  for (const path of ['tests/fixtures/audio/tone.wav', join(dir, 'notes.mp3'), join(dir, 'long.m4a')]) {
+    const refused = await pick(path);
+    assert.equal(refused.status, 'Export as MP3 or M4A, three minutes or less.', path);
+  }
+
+  await page.click('.audio-upload-remove');
+  assert.equal(await page.evaluate(() => document.querySelector('.audio-compose-fields').hidden), true, 'remove clears it');
+  console.log('ok audio upload check');
+} finally {
+  await browser.close();
+}

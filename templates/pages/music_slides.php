@@ -23,7 +23,7 @@
 <?php $thread = $slide['thread']; ?>
   <article class="music-slide" id="post-<?= $e($thread['root_post_id']) ?>">
     <div class="music-slide__media">
-      <?= $br((string) $thread['music_link']) ?>
+      <?= ($thread['music_audio'] ?? null) !== null ? $thread['music_audio'] : $br((string) $thread['music_link']) ?>
       <?= $partial('partials/media_embed_warm_beacon.php', ['thread' => $thread, 'beaconBody' => (string) $thread['body_preview']]) ?>
     </div>
     <div class="music-slide__text">

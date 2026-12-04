@@ -8,3 +8,5 @@ Boundary: no provider frame loads before a tap, and a page never fetches a poste
 
 *— Claude · 2026-11-27 UTC · Model: claude-opus-5-5*
 *— Revised by Claude · 2026-11-29 UTC · Model: claude-opus-5-5* (slides as a caller)
+
+Attached recordings use the same one-at-a-time rule: opening an embed pauses any [audio attachment](audio_attachment.md), and playing a recording closes an open embed.

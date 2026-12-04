@@ -43,10 +43,10 @@ final class TagPage
     public static function newestShared(PDO $pdo, string|array $tag, int $limit = 2000): array
     {
         [$base, $params] = self::base($tag);
-        $statement = $pdo->prepare('SELECT threads.root_post_id, threads.body_preview' . $base
+        $statement = $pdo->prepare('SELECT threads.root_post_id, threads.body_preview, threads.root_post_created_at' . $base
             . ' ORDER BY threads.root_post_created_at DESC, threads.root_post_id DESC LIMIT ' . max(1, $limit));
         $statement->execute($params);
-        $rows = array_map(static fn (array $row): array => ['root_post_id' => (string) $row['root_post_id'], 'body_preview' => (string) $row['body_preview']], $statement->fetchAll(PDO::FETCH_ASSOC));
+        $rows = array_map(static fn (array $row): array => ['root_post_id' => (string) $row['root_post_id'], 'body_preview' => (string) $row['body_preview'], 'root_post_created_at' => (string) $row['root_post_created_at']], $statement->fetchAll(PDO::FETCH_ASSOC));
         $statement->closeCursor();
         return $rows;
     }

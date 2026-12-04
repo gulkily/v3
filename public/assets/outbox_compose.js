@@ -62,6 +62,7 @@
   // The composer's current text as an Outbox draft item.
   function itemFromForm(form) {
     if (hasImage(form)) throw new Error("Images cannot be saved to Outbox. Keep this draft open and publish online, or remove the image.");
+    if (window.ForumAudioUpload && window.ForumAudioUpload.has(form)) throw new Error("Audio cannot be saved to Outbox. Keep this draft open and publish online, or remove the audio.");
     if (form.dataset.composeKind === "reply") {
       return replyItem({
         threadId: fieldValue(form, "thread_id"),

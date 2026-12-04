@@ -92,6 +92,9 @@ if (!($composerShowOptions ?? true)) {
 <?php if ($imageContentEnabled ?? false): ?>
 <?= $partial('partials/image_compose_fields.php', ['imageChooseInMenu' => true]) ?>
 <?php endif; ?>
+<?php if ($audioContentEnabled ?? false): ?>
+<?= $partial('partials/audio_compose_fields.php', []) ?>
+<?php endif; ?>
   <div class="compose-form-actions<?= $composerIsThread && $composerCompact ? ' compact-thread-compose-actions' : '' ?>">
     <button type="submit"><?= $e($composerSubmitLabel) ?></button>
 <?php ob_start(); ?>
@@ -100,6 +103,13 @@ if (!($composerShowOptions ?? true)) {
         <details class="image-upload-why">
           <summary aria-label="Why Attach image is unavailable" title="Why Attach image is unavailable"><span class="compose-options-help" aria-hidden="true">i</span></summary>
           <div class="meta" data-role="image-upload-why">Attaching an image needs JavaScript.</div>
+        </details>
+<?php endif; ?>
+<?php if ($audioContentEnabled ?? false): ?>
+        <button type="button" class="audio-upload-choose" disabled>Attach audio</button>
+        <details class="audio-upload-why">
+          <summary aria-label="Why Attach audio is unavailable" title="Why Attach audio is unavailable"><span class="compose-options-help" aria-hidden="true">i</span></summary>
+          <div class="meta" data-role="audio-upload-why">Attaching audio needs JavaScript.</div>
         </details>
 <?php endif; ?>
         <button type="submit" data-action="submit-anonymous-compose"><?= $e($composerAnonymousLabel) ?></button>

@@ -21,6 +21,7 @@ final class DeploymentSettings
         'FORUM_PUBLIC_ARTIFACT_ROOT',
         'FORUM_IMAGE_ROOT',
         'FORUM_PUBLISHED_IMAGE_ROOT',
+        'FORUM_AUDIO_ROOT',
     ];
 
     /** @var array<string, array<string, string>> */
