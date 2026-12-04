@@ -95,6 +95,9 @@ if (!($composerShowOptions ?? true)) {
 <?php if ($audioContentEnabled ?? false): ?>
 <?= $partial('partials/audio_compose_fields.php', []) ?>
 <?php endif; ?>
+<?php if ($postLocationEnabled ?? false): ?>
+  <p class="meta post-location-status" role="status" aria-live="polite" hidden></p>
+<?php endif; ?>
   <div class="compose-form-actions<?= $composerIsThread && $composerCompact ? ' compact-thread-compose-actions' : '' ?>">
     <button type="submit"><?= $e($composerSubmitLabel) ?></button>
 <?php ob_start(); ?>
@@ -111,6 +114,9 @@ if (!($composerShowOptions ?? true)) {
           <summary aria-label="Why Attach audio is unavailable" title="Why Attach audio is unavailable"><span class="compose-options-help" aria-hidden="true">i</span></summary>
           <div class="meta" data-role="audio-upload-why">Attaching audio needs JavaScript.</div>
         </details>
+<?php endif; ?>
+<?php if ($postLocationEnabled ?? false): ?>
+        <button type="button" class="post-location-add" disabled title="Adding a location needs JavaScript.">Add location</button>
 <?php endif; ?>
         <button type="submit" data-action="submit-anonymous-compose"><?= $e($composerAnonymousLabel) ?></button>
         <button type="button" data-action="save-compose-outbox" disabled>Save to Outbox</button>
