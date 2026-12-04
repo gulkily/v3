@@ -120,3 +120,8 @@ Storage changes: none.
 - Follow-up (Ilya, by voice: "just like images"): a download without a title is named by its hash and type, as images are (`<sha256>.m4a`), instead of "Audio". A recording that carries a title keeps that name.
 
 *— Claude · 2026-12-04 UTC*
+
+- Follow-up after PR review (Ilya asked for it by voice, 2026-12-04):
+  - Rebased onto the layered interface branch (`plans/layered-interface`, PR #558), which conflicted in `site.css`, `TemplateRenderer.php` and the plans README; both features kept. Merge #558 first.
+  - `/audio/<hash>.<ext>` no longer re-reads and hashes the whole file on every request. iPhone Safari sends many small range requests while playing and seeking, and each one cost a full read and SHA-256 of up to 8 MB. Serving now checks the name, extension and size only; the bytes were checked when `AudioStore::put` wrote the file, and stored files are never rewritten. Answers stream in 256 KB pieces instead of one read.
+  - Checks: `./v3 test --smoke AudioServingTest AudioAttachmentTest MusicPageTest WriteApiSmokeTest LayerSettingTest PlainSiteTest FeatureFlagEvaluatorTest`. Full suite not run.

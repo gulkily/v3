@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace ForumRewrite\Http;
 
-use ForumRewrite\Audio\AudioInspector;
 use ForumRewrite\Audio\AudioReference;
 use ForumRewrite\Audio\AudioStore;
 use ForumRewrite\Support\FeatureFlags\FeatureFlagEvaluator;
@@ -37,13 +36,19 @@ final class AudioController
             $this->services->sendText("Audio unavailable\n", 404, $headers);
             return;
         }
+        // Cheap per request: iPhone Safari asks for many small ranges while playing and seeking, so
+        // re-reading and hashing up to 8 MB each time would load the server. The store only ever
+        // writes a file under its hash after AudioInspector has checked its bytes (AudioStore::put),
+        // and files are never rewritten, so the name, the extension and the size are enough here.
         try {
             $store = new AudioStore($this->repositoryRoot);
-            $ref = AudioInspector::inspect($store->root . '/' . $name);
-            if ($ref['sha256'] !== $m[1] || $ref['type'] !== $m[2]) {
-                throw new RuntimeException('Audio checksum mismatch.');
-            }
             $path = $store->root . '/' . $name;
+            clearstatcache(true, $path);
+            $size = is_link($path) || !is_file($path) ? false : filesize($path);
+            if ($size === false || $size < 1 || $size > AudioReference::MAX_BYTES) {
+                throw new RuntimeException('Audio unavailable.');
+            }
+            $ref = ['sha256' => $m[1], 'type' => $m[2], 'bytes' => $size];
         } catch (RuntimeException) {
             $this->services->sendText("Audio unavailable\n", 404, $headers);
             return;
@@ -73,7 +78,12 @@ final class AudioController
             $handle = fopen($path, 'rb');
             if ($handle === false) { return; }
             fseek($handle, $start);
-            echo fread($handle, $end - $start + 1);
+            // Stream in pieces so a whole-file answer doesn't hold 8 MB in memory.
+            for ($left = $end - $start + 1; $left > 0 && !feof($handle); $left -= strlen($chunk)) {
+                $chunk = (string) fread($handle, min(262144, $left));
+                if ($chunk === '') { break; }
+                echo $chunk;
+            }
             fclose($handle);
         }
     }
