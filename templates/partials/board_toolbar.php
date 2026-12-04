@@ -5,7 +5,7 @@
 $tagsCurrent = (bool) ($tagsCurrent ?? false);
 $isCurrent = static fn (array $option): bool => !$tagsCurrent && $option['is_active'];
 ?>
-<div class="board-toolbar">
+<div class="board-toolbar<?= \ForumRewrite\View\LayerSetting::cls('advanced') ?>">
   <nav class="board-filter" aria-label="Show">
 <?php foreach ($viewOptions as $option): ?>
     <a class="nav-link<?= $isCurrent($option) ? ' is-active' : '' ?>" href="<?= $e($option['href']) ?>" data-nav-key="<?= $e($option['key']) ?>"<?= $isCurrent($option) ? ' aria-current="page"' : '' ?>><?php if ($option['key'] === 'liked'): ?><span class="like-mark" aria-hidden="true"></span><?php endif; ?><?= $e($option['label']) ?></a>

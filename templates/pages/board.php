@@ -6,7 +6,7 @@
 <?= $indent($partial('partials/visitor_intro.php', []), 1) ?>
 <?php if (!$isQdbInstance && ($boardControls ?? true)): ?>
   <article class="card">
-    <div class="nav board-controls-nav">
+    <div class="nav board-controls-nav<?= \ForumRewrite\View\LayerSetting::cls('advanced') ?>">
       <a class="nav-link" href="/tags/">Tags</a>
 <?php foreach ($viewOptions as $option): ?>
 <?php $class = $option['is_active'] ? 'nav-link is-active' : 'nav-link'; ?>
@@ -44,7 +44,7 @@
 <?= $partial($boardFooterPartial, ['qdbQuoteCount' => $qdbQuoteCount, 'qdbPendingCount' => $qdbPendingCount ?? null]) ?>
 <?php endif; ?>
 <?php if (!empty($listingQuery)): ?>
-<footer class="listing-query-footer">
+<footer class="listing-query-footer<?= \ForumRewrite\View\LayerSetting::cls('advanced') ?>">
 <?= $partial('partials/query_action.php', $listingQuery) ?>
 </footer>
 <?php endif; ?>

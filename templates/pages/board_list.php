@@ -64,7 +64,7 @@
 <?php endif; ?>
 </section>
 <?php if (!empty($listingQuery)): ?>
-<footer class="listing-query-footer">
+<footer class="listing-query-footer<?= \ForumRewrite\View\LayerSetting::cls('advanced') ?>">
 <?= $partial('partials/query_action.php', $listingQuery) ?>
 </footer>
 <?php endif; ?>

@@ -9,7 +9,7 @@
  */
 $menuFlagApplied = (bool) ($menuFlagApplied ?? false);
 ?>
-          <a class="post-menu-item" href="<?= $e($menuReplyHref) ?>"<?= ($menuReplyInline ?? false) ? ' data-inline-reply-link' : '' ?>>Reply</a>
+          <a class="post-menu-item<?= \ForumRewrite\View\LayerSetting::cls('advanced') ?>" href="<?= $e($menuReplyHref) ?>"<?= ($menuReplyInline ?? false) ? ' data-inline-reply-link' : '' ?>>Reply</a>
 <?php if ($menuCanFlag ?? true): ?>
           <button
             type="button"

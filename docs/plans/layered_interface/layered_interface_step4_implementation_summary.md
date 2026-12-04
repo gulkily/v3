@@ -31,3 +31,20 @@ Planning commits verified on `plans/layered-interface`: Step 1 (`314490a`), Step
 - Verification: `LayerSettingTest` now checks mitrapclub and ZenMemes the same way: off by default, on with the flag, and page HTML identical across cookies. It passes together with `FeatureFlagEvaluatorTest` and `SiteProfileRegistryTest` (44 tests).
 
 *— Revised by Claude · 2026-12-04 UTC*
+
+## Stage 2 - content groups and the default base view
+
+- Changes:
+  - Layer classes follow `layered_interface_base_inventory.md`. Templates add them through `LayerSetting::cls()` only while the flag is on, so sites without it render exactly as before.
+  - Advanced: the new-version banner (its Reload button), Board and Recent in the nav, the theme widget (menu and palette colours), the board controls (`board-controls-nav` and ZenMemes' `board-toolbar`), the View query footer, the per-post Reply link and menu item, the thread Activity drawer, the item page's top section, and the Records drawer.
+  - Beginner: About in the nav.
+  - New on the item page, base and only while the flag is on: a plain "Back to thread" link above the advanced top section.
+  - `LayerSetting::NAV_LAYERS` holds the default nav layers by section. Per-site overrides come later.
+- Deferred, waiting on Ilya's wording: the beginner shortcuts that replace the board controls (inventory 16a) and the mitrapclub-only rename of Users to "Crew".
+- Note: the inventory's "Reload button" (item 1) is the new-version banner's Reload. It is marked as one unit with its banner.
+- Verification:
+  - Passed: `LayerSettingTest` on mitrapclub and ZenMemes. It checks the board controls, Board and About nav classes, the theme widget, the item page back link and top section, and no back link with the flag off.
+  - Passed: smoke set plus `AppNavigationPlacementTest`, `BacklogPageTest`, `BoardListTest`, `CalendarPageTest`, `FeatureFlagChangePageTest`, `GalleryPageTest`, `LocalAppSmokeTest`, `PostSignalsTemplateTest`, `PreferencesPageTest`, `PresentationProfileMatrixTest`, `PrivateMessageReleaseIsolationTest`, `QuoteCardDisplayNumberTest`, `UsersDirectorySortTest`, `VersionCheckBehaviorTest`, `FeatureFlagEvaluatorTest` and `SiteProfileRegistryTest`: 616 tests. An earlier draft that added the classes unconditionally broke six exact-markup tests; the conditional classes fixed all six without editing them.
+  - Not run: the full suite, and the screenshots from Step 3. Those wait for a browser pass after Stage 3, when the π exists.
+
+*— Claude · 2026-12-04 UTC*

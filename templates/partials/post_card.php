@@ -183,7 +183,7 @@ if (!is_array($postAnalysisLabels)) {
 <?php endif; ?>
   <div class="button-row button-row-natural post-card-actions">
 <?php if ($compactCard): ?>
-    <a href="/compose/reply?thread_id=<?= $e($post['thread_id']) ?>&amp;parent_id=<?= $e($post['post_id']) ?>">Reply</a>
+    <a<?= \ForumRewrite\View\LayerSetting::cls('advanced') !== '' ? ' class="layer-advanced"' : '' ?> href="/compose/reply?thread_id=<?= $e($post['thread_id']) ?>&amp;parent_id=<?= $e($post['post_id']) ?>">Reply</a>
 <?php elseif (!$isRetracted): ?>
 <?= $indent($partial('partials/like_button.php', [
     'likeAction' => 'apply-post-tag',

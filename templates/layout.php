@@ -448,7 +448,7 @@
 </head>
 <body data-backup-state="<?= ($textBackupEnabled ?? true) ? '1' : '0' ?><?= ($imageBackupEnabled ?? true) ? '1' : '0' ?>" data-image-content-state="<?= ($imageContentEnabled ?? false) ? '1' : '0' ?>"<?= $publicAuthenticationResume ? ' data-private-site-auth-state data-public-auth-resume="true" data-authenticated-identity-id=""' : '' ?>>
 <?php if ($appVersionNotificationEnabled): ?>
-  <div class="app-version-banner" data-role="app-version-banner" hidden>
+  <div class="app-version-banner<?= \ForumRewrite\View\LayerSetting::cls('advanced') ?>" data-role="app-version-banner" hidden>
     <div class="app-version-banner__inner">
       <span class="app-version-banner__text">A new version is available.</span>
       <button type="button" class="app-version-banner__reload" data-action="reload-for-new-version">Reload</button>

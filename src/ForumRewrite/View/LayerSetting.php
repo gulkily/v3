@@ -80,6 +80,39 @@ final class LayerSetting
         return $hidden === [] ? $css : $css . implode(', ', $hidden) . " { display: none !important; }\n";
     }
 
+    /**
+     * Default layers for nav items, by section (inventory: docs/plans/layered_interface/
+     * layered_interface_base_inventory.md). Sections not listed are base. Per-site
+     * assignments may override these later.
+     */
+    public const NAV_LAYERS = ['board' => 'advanced', 'recent' => 'advanced', 'about' => 'beginner'];
+
+    private static bool $active = false;
+
+    /** Set by TemplateRenderer for the current request: whether templates add layer classes. */
+    public static function activate(bool $active): void
+    {
+        self::$active = $active;
+    }
+
+    /**
+     * A leading-space class for a layer (`advanced`, `beginner` or `advanced-beginner`), for
+     * appending to an existing class list; '' while the layered interface is off, so sites
+     * without it render exactly as before.
+     */
+    public static function cls(string $layer): string
+    {
+        return self::$active && in_array($layer, ['advanced', 'beginner', 'advanced-beginner'], true) ? ' layer-' . $layer : '';
+    }
+
+    /** The layer class for a nav item, by section; '' for base or while off. */
+    public static function navLayerClass(string $section): string
+    {
+        $layer = self::NAV_LAYERS[$section] ?? null;
+
+        return $layer === null ? '' : self::cls($layer);
+    }
+
     /** Whether this site shows the layered interface: any site can turn it on with its flag (off by default). */
     public static function enabled(FeatureFlagEvaluator $featureFlags): bool
     {

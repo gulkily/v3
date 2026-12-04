@@ -111,6 +111,8 @@ final class TemplateRenderer
         /** Returns the support campaign's thread ID (an operator's #support-wall tag, else the profile). */
         private readonly ?\Closure $supportThreadId = null,
     ) {
+        // Templates add layer classes only while the layered interface is on, so other sites' HTML is unchanged.
+        LayerSetting::activate(LayerSetting::enabled($featureFlags));
     }
 
     /**
@@ -128,6 +130,8 @@ final class TemplateRenderer
     ): string {
         // Page templates (not only the layout) need this flag: messaging pages mark their roots with it.
         $pageData['privateMessageCacheEnabled'] ??= $this->featureFlags->isEnabled(FeatureFlagRegistry::PRIVATE_MESSAGE_CACHE_ENABLED);
+        // Layered interface: page templates add base-only helpers (such as Back to thread) only when it is on.
+        $pageData['layeredInterfaceEnabled'] ??= LayerSetting::enabled($this->featureFlags);
         $content = $this->renderFile('pages/' . $pageTemplate, $pageData);
         $hasQueryDialog = $pageTemplate === 'codebase_state.php' || !empty($pageData['listingQuery']);
         if ($hasQueryDialog) {

@@ -5,7 +5,10 @@ $authorPublicKeyHref = trim((string) ($post['author_public_key_href'] ?? ''));
 ?>
 <?= $partial('partials/agent_response_mode_catalog.php') ?>
 <section class="stack">
-  <article class="card">
+<?php if (!empty($layeredInterfaceEnabled)): ?>
+  <p class="post-back-link"><a href="/threads/<?= $e($post['thread_id']) ?>#post-<?= $e($post['post_id']) ?>">Back to thread</a></p>
+<?php endif; ?>
+  <article class="card<?= \ForumRewrite\View\LayerSetting::cls('advanced') ?>">
     <h1>Post <?= $e($post['post_id']) ?></h1>
     <table class="codebase-facts post-facts" data-file-windows>
       <tbody>

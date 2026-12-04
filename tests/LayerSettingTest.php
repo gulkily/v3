@@ -101,7 +101,18 @@ final class LayerSettingTest
                 $_COOKIE = [LayerSetting::COOKIE => '0.1.1764860000000'];
                 assertSame($plain, $get('/about/'), $siteId . ': page HTML must not vary by the layer cookie');
                 $_COOKIE = [];
+
+                // Stage 2: default layers from the inventory.
+                $board = $get('/threads/');
+                assertTrue(str_contains($board, 'class="nav board-controls-nav layer-advanced"') || str_contains($board, 'class="board-toolbar layer-advanced"'), $siteId . ': board controls are advanced');
+                assertTrue(preg_match('#class="nav-link( is-active)? layer-advanced" href="/threads/"#', $board) === 1, $siteId . ': Board nav item is advanced');
+                assertTrue(preg_match('#class="nav-link( is-active)? layer-beginner" href="/about/"#', $board) === 1, $siteId . ': About nav item is beginner');
+                assertStringContains('class="theme-menu layer-advanced"', $board, $siteId);
+                $item = $get('/posts/reply-001');
+                assertStringContains('<p class="post-back-link"><a href="/threads/root-001#post-reply-001">Back to thread</a></p>', $item, $siteId);
+                assertStringContains('<article class="card layer-advanced">', $item, $siteId);
                 $flags(null);
+                assertStringNotContains('Back to thread', $get('/posts/reply-001'), $siteId . ': no back link with the flag off');
             }
         } finally {
             $_COOKIE = $savedCookies;
