@@ -4,7 +4,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 COMMAND="${1:-}"
 
-if [[ -z "${COMMAND}" || "${COMMAND}" == "help" || "${COMMAND}" == "--help" || "${COMMAND}" == "-h" ]]; then
+print_usage() {
   cat <<'EOF'
 Usage:
   ./v3 start [--listen-all|port|host:port] [--verbose|--quiet] [--no-worker] [--log-file=/path/dev.log]
@@ -66,6 +66,7 @@ Usage:
   ./v3 task-queue run [--task-id=N] [--limit=1] [--score-limit=25] [--work-limit=250] [--dry-run] [--quiet] [--verbose] [--error-log=/path/task_queue_errors.log]
   ./v3 task-queue status [--limit=25] [--queue-database-path=/private/path/tasks.sqlite3]
   ./v3 task-queue cron [--log=/var/log/forum-task-queue.log]
+  ./v3 cron [--log=/var/log/forum-task-queue.log] (alias: task-queue cron)
   ./v3 approve <identity_id> [seed_reason] [repository_root] [database_path]
   ./v3 approval seed <identity_id> [seed_reason] [repository_root] [database_path]
     Seed commands apply immediately on a current read model, without a full rebuild.
@@ -89,6 +90,20 @@ Publish public keys to another instance:
   ./v3 publish-keys zenmemes.com --dry-run
   Run ./v3 publish-keys --help for source selection and recovery.
 EOF
+}
+
+# Usage lines whose subcommand word (split on "|") is $1, e.g. "run" finds
+# "./v3 task-queue run ..." and "./v3 high-traffic cron|run ...".
+usage_lines_for_subcommand() {
+  print_usage | awk -v word="$1" '
+    $1 == "./v3" && NF >= 3 {
+      n = split($3, parts, "|")
+      for (i = 1; i <= n; i++) if (parts[i] == word) { print; next }
+    }'
+}
+
+if [[ -z "${COMMAND}" || "${COMMAND}" == "help" || "${COMMAND}" == "--help" || "${COMMAND}" == "-h" ]]; then
+  print_usage
   if [[ -n "${COMMAND}" ]]; then
     exit 0
   fi
@@ -422,6 +437,14 @@ EOF
     shift
     php "${ROOT}/scripts/task_queue.php" "$@"
     ;;
+  cron)
+    shift
+    php "${ROOT}/scripts/task_queue.php" cron "$@"
+    case "${1:-}" in
+      -h|--help) ;;
+      *) echo "High-traffic mode has its own job: ./v3 high-traffic cron /path/to/access.log" >&2 ;;
+    esac
+    ;;
   approval)
     shift
     if [[ "${1:-}" == "receipts" ]]; then
@@ -446,6 +469,11 @@ EOF
     ;;
   *)
     echo "Unknown command: ${COMMAND}" >&2
+    SUGGESTIONS="$(usage_lines_for_subcommand "${COMMAND}")"
+    if [[ -n "${SUGGESTIONS}" ]]; then
+      echo "Did you mean:" >&2
+      echo "${SUGGESTIONS}" >&2
+    fi
     echo "Run ./v3 with no arguments to see available commands." >&2
     exit 1
     ;;
