@@ -252,7 +252,7 @@ checklists, and proposals remain at the top level or in the collections below.
 
 ## Feature folders
 
-- [Layered interface](layered_interface/layered_interface_step2_feature_description.md) — Steps 1–2 approved: mitrapclub starts in a basic view (tracks queue, share box, next meeting); a small π in the bottom-right corner switches to the full board. Pages stay cached and one small `/layer.css` varies by a cookie, mirrored in localStorage so other tabs switch at once; works without scripts.
+- [Layered interface](layered_interface/layered_interface_step3_development_plan.md) — Steps 1–3 approved (six stages): mitrapclub starts in a basic view (tracks queue, share box, next meeting); a small π in the bottom-right corner switches to the full board. Pages stay cached and one small `/layer.css` varies by a cookie, mirrored in localStorage so other tabs switch at once; works without scripts.
 - [Same-author collapse off by default](collapse_same_author_default_off/collapse_same_author_default_off_one_shot.md): `FORUM_COLLAPSE_SAME_AUTHOR_POSTS_ENABLED` defaults to off (one-shot).
 - [Plain About copy](plain_about_copy/plain_about_copy_one_shot.md): follow-up to plain_default_site; plain's About page drops the ZenMemes copy (one-shot).
 - [Plain default site](plain_default_site/plain_default_site_step1_solution_assessment.md) — a `plain` site profile becomes the default and ZenMemes becomes `FORUM_SITE_ID=zenmemes`; merged in PR #494 (Option A; per-site folders saved for a later round).
