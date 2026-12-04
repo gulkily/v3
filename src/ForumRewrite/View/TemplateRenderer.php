@@ -111,6 +111,8 @@ final class TemplateRenderer
         /** Returns the support campaign's thread ID (an operator's #support-wall tag, else the profile). */
         private readonly ?\Closure $supportThreadId = null,
     ) {
+        // Templates add layer classes only while the layered interface is on, so other sites' HTML is unchanged.
+        LayerSetting::activate(LayerSetting::enabled($featureFlags));
     }
 
     /**
@@ -128,6 +130,12 @@ final class TemplateRenderer
     ): string {
         // Page templates (not only the layout) need this flag: messaging pages mark their roots with it.
         $pageData['privateMessageCacheEnabled'] ??= $this->featureFlags->isEnabled(FeatureFlagRegistry::PRIVATE_MESSAGE_CACHE_ENABLED);
+        // Layered interface: page templates add base-only helpers (such as Back to thread) only when it is on.
+        $pageData['layeredInterfaceEnabled'] ??= LayerSetting::enabled($this->featureFlags);
+        // The "I already know this stuff" ✕ on beginner shortcuts: a plain link that also works without scripts.
+        $pageData['layerBeginnerOffHref'] ??= $pageData['layeredInterfaceEnabled']
+            ? LayerSetting::SWITCH_PATH . '?beginner=0&return=' . rawurlencode($this->layerReturnPath())
+            : null;
         $content = $this->renderFile('pages/' . $pageTemplate, $pageData);
         $hasQueryDialog = $pageTemplate === 'codebase_state.php' || !empty($pageData['listingQuery']);
         if ($hasQueryDialog) {
@@ -328,6 +336,8 @@ final class TemplateRenderer
             'pageStylesheetPaths' => $pageStylesheetPaths,
             'criticalCss' => $this->criticalCss(),
             'themeToggleScriptPath' => $this->assetPath('/assets/theme_toggle.js'),
+            'layerSwitchScriptPath' => LayerSetting::enabled($this->featureFlags) ? $this->assetPath('/assets/layer_switch.js') : null,
+            'layerStorageKey' => $browserRuntime['layerStorageKey'],
             'memberApprovalScriptPath' => $this->assetPath('/assets/member_approval.js'),
             'pendingUserSummaryScriptPath' => $this->featureFlags->isEnabled(FeatureFlagRegistry::PENDING_CHIP_APPROVAL_ENABLED)
                 ? $this->assetPath('/assets/pending_user_summary.js') : null,
@@ -358,6 +368,12 @@ final class TemplateRenderer
             'themeScriptPaths' => $themeScriptPaths,
             'initialThemeStylesheetPath' => $themeStylesheetPaths[$initialTheme],
             'themeHintCookieName' => ThemeRegistry::THEME_HINT_COOKIE,
+            // Layered interface: /layer.css carries the per-visitor hiding rules (see LayerSetting).
+            'layerStylesheetPath' => LayerSetting::enabled($this->featureFlags) ? LayerSetting::STYLESHEET_PATH : null,
+            // The π's no-script link returns to this page.
+            'layerSwitchHref' => LayerSetting::enabled($this->featureFlags)
+                ? LayerSetting::SWITCH_PATH . '?toggle=advanced&return=' . rawurlencode($this->layerReturnPath())
+                : null,
             'themeLegacyAliases' => ThemeRegistry::LEGACY_ALIASES,
             'approvedMembersOnlyEnabled' => $this->featureFlags->isEnabled(FeatureFlagRegistry::APPROVED_MEMBERS_ONLY),
             'automaticGuestKeypairEnabled' => $this->featureFlags->isEnabled(FeatureFlagRegistry::AUTOMATIC_GUEST_KEYPAIR_ENABLED),
@@ -1267,5 +1283,13 @@ final class TemplateRenderer
     public function assetPath(string $path): string
     {
         return AssetFingerprint::fingerprintedPath(dirname($this->templateRoot) . '/public', $path);
+    }
+
+    /** Where the layer switch links send the visitor back to: this page's path (no query, so pages stay cacheable). */
+    private function layerReturnPath(): string
+    {
+        return LayerSetting::safeReturnPath(
+            $this->requestPath !== null ? (string) (parse_url((string) ($this->requestPath)(), PHP_URL_PATH) ?: '/') : '/',
+        );
     }
 }

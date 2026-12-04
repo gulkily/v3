@@ -1,0 +1,186 @@
+<?php
+
+declare(strict_types=1);
+
+use ForumRewrite\Application;
+use ForumRewrite\BrowserRuntimeProfile;
+use ForumRewrite\Canonical\CanonicalRecordRepository;
+use ForumRewrite\ReadModel\ReadModelBuilder;
+use ForumRewrite\SiteProfileRegistry;
+use ForumRewrite\View\LayerSetting;
+
+require __DIR__ . '/../autoload.php';
+
+final class LayerSettingTest
+{
+    public function testCookieRoundTripsAndBadValuesReadAsDefaults(): void
+    {
+        $setting = ['beginner' => false, 'advanced' => true, 'at' => 1764860000000];
+        assertSame('0.1.1764860000000', LayerSetting::toCookie($setting));
+        assertSame($setting, LayerSetting::fromCookie('0.1.1764860000000'));
+
+        foreach ([null, '', '1.1', '2.0.5', '1.0.-5', '1.0.abc', '1.0.5;x', '1.0.1234567890123456'] as $bad) {
+            assertSame(LayerSetting::defaults(), LayerSetting::fromCookie($bad), 'cookie ' . var_export($bad, true));
+        }
+        assertSame(['beginner' => true, 'advanced' => false, 'at' => 0], LayerSetting::defaults());
+    }
+
+    public function testStylesheetHidesEachGroupByTheTwoSwitches(): void
+    {
+        $css = static fn (bool $beginner, bool $advanced): string
+            => LayerSetting::stylesheet(['beginner' => $beginner, 'advanced' => $advanced, 'at' => 1]);
+
+        // Default: beginner tips show; advanced parts and their tips are hidden.
+        $default = $css(true, false);
+        assertStringContains('.layer-advanced, .layer-advanced-beginner { display: none !important; }', $default);
+        assertStringNotContains('.layer-beginner,', $default);
+
+        // Both on: nothing hidden.
+        assertStringNotContains('display: none', $css(true, true));
+
+        // "I already know this stuff" with advanced on: only the tips go.
+        assertStringContains('.layer-beginner, .layer-advanced-beginner { display: none !important; }', $css(false, true));
+
+        // Both off: everything but base.
+        assertStringContains('.layer-beginner, .layer-advanced, .layer-advanced-beginner { display: none !important; }', $css(false, false));
+    }
+
+    public function testSwitchFlipsAdvancedKeepsBeginnerAndStampsTheTime(): void
+    {
+        $start = ['beginner' => true, 'advanced' => false, 'at' => 5];
+        assertSame(['beginner' => true, 'advanced' => true, 'at' => 9], LayerSetting::applySwitch($start, 'advanced', null, 9));
+        assertSame(['beginner' => true, 'advanced' => false, 'at' => 10], LayerSetting::applySwitch(
+            LayerSetting::applySwitch($start, 'advanced', null, 9), 'advanced', null, 10,
+        ));
+        // "I already know this stuff" turns beginner off and leaves advanced alone.
+        assertSame(['beginner' => false, 'advanced' => false, 'at' => 11], LayerSetting::applySwitch($start, '', '0', 11));
+        assertSame(['beginner' => true, 'advanced' => false, 'at' => 12], LayerSetting::applySwitch($start, 'nonsense', 'x', 12));
+
+        assertSame('Set-Cookie: layer-hint=1.1.9; Path=/; Max-Age=63072000; SameSite=Lax; Secure',
+            LayerSetting::setCookieHeader(['beginner' => true, 'advanced' => true, 'at' => 9], true));
+        assertStringNotContains('Secure', LayerSetting::setCookieHeader(['beginner' => true, 'advanced' => true, 'at' => 9], false));
+    }
+
+    public function testReturnPathStaysOnThisSite(): void
+    {
+        assertSame('/threads/abc', LayerSetting::safeReturnPath('/threads/abc'));
+        assertSame('/tracks/?x=1', LayerSetting::safeReturnPath('/tracks/?x=1'));
+        foreach ([null, '', 'https://evil.example/', '//evil.example/', '/\\evil.example', "/a\nb", 'threads'] as $bad) {
+            assertSame('/', LayerSetting::safeReturnPath($bad), var_export($bad, true));
+        }
+    }
+
+    public function testPiIsLitOnlyWhileAdvancedIsOn(): void
+    {
+        $off = LayerSetting::stylesheet(['beginner' => true, 'advanced' => false, 'at' => 1]);
+        $on = LayerSetting::stylesheet(['beginner' => true, 'advanced' => true, 'at' => 1]);
+        assertStringContains('.layer-pi { position: fixed; right: 0; bottom: 0;', $off);
+        assertStringContains('min-width: 44px; min-height: 44px;', $off);
+        assertStringNotContains('opacity: 1;', $off);
+        assertStringContains('.layer-pi, .layer-pi:hover, .layer-pi:focus-visible { opacity: 1;', $on);
+    }
+
+    public function testStorageKeyIsPerSite(): void
+    {
+        $profile = SiteProfileRegistry::all()['mitrapclub'];
+        assertSame('forum-mitrapclub-layer', BrowserRuntimeProfile::fromProfile($profile)['layerStorageKey']);
+    }
+
+    public function testLayerStylesheetRouteAndPageLinkFollowTheFlagOnAnySite(): void
+    {
+        $root = sys_get_temp_dir() . '/layer-setting-' . bin2hex(random_bytes(6));
+        $repositoryRoot = $root . '/repo';
+        $databasePath = $root . '/read.sqlite3';
+        mkdir($root, 0700);
+        exec('cp -r ' . escapeshellarg(__DIR__ . '/fixtures/parity_minimal_v1') . ' ' . escapeshellarg($repositoryRoot));
+        $savedCookies = $_COOKIE;
+        try {
+            (new ReadModelBuilder($repositoryRoot, $databasePath, new CanonicalRecordRepository($repositoryRoot)))->rebuild();
+            $get = static function (string $path) use ($repositoryRoot, $databasePath): string {
+                ob_start();
+                (new Application(dirname(__DIR__), $repositoryRoot, $databasePath))->handle('GET', $path);
+                return (string) ob_get_clean();
+            };
+
+            $flags = static function (?bool $on) use ($repositoryRoot): void {
+                @mkdir($repositoryRoot . '/records/instance', 0700, true);
+                $file = $repositoryRoot . '/records/instance/feature-flags.txt';
+                if ($on === null) {
+                    @unlink($file);
+                    return;
+                }
+                file_put_contents($file, "Schema: site-feature-flags-v1\n\nFORUM_LAYERED_INTERFACE_ENABLED: " . ($on ? 'true' : 'false') . "\n");
+            };
+
+            foreach (['mitrapclub', 'zenmemes'] as $siteId) {
+                putenv('FORUM_SITE_ID=' . $siteId);
+
+                // Off by default on every site: no link, no stylesheet.
+                $flags(null);
+                $_COOKIE = [];
+                assertStringNotContains('layer-stylesheet', $get('/about/'), $siteId);
+                assertStringNotContains('Layered interface:', $get('/layer.css'), $siteId);
+
+                // Turned on: the stylesheet follows the cookie.
+                $flags(true);
+                assertStringContains('beginner on, advanced off', $get('/layer.css'), $siteId);
+                $_COOKIE = [LayerSetting::COOKIE => '1.1.1764860000000'];
+                assertStringContains('beginner on, advanced on', $get('/layer.css'), $siteId);
+                $_COOKIE = [LayerSetting::COOKIE => 'nonsense'];
+                assertStringContains('beginner on, advanced off', $get('/layer.css'), $siteId);
+
+                // The page links the stylesheet but does not change with the cookie: caches stay shared.
+                $_COOKIE = [];
+                $plain = $get('/about/');
+                assertStringContains('<link id="layer-stylesheet" rel="stylesheet" href="/layer.css"', $plain, $siteId);
+                $_COOKIE = [LayerSetting::COOKIE => '0.1.1764860000000'];
+                assertSame($plain, $get('/about/'), $siteId . ': page HTML must not vary by the layer cookie');
+                $_COOKIE = [];
+
+                // Stage 2: default layers from the inventory.
+                $board = $get('/threads/');
+                assertTrue(str_contains($board, 'class="nav board-controls-nav layer-advanced"') || str_contains($board, 'class="board-toolbar layer-advanced"'), $siteId . ': board controls are advanced');
+                assertTrue(preg_match('#class="nav-link( is-active)? layer-advanced" href="/threads/"#', $board) === 1, $siteId . ': Board nav item is advanced');
+                assertTrue(preg_match('#class="nav-link( is-active)? layer-beginner" href="/about/"#', $board) === 1, $siteId . ': About nav item is beginner');
+                assertStringContains('class="theme-menu layer-advanced"', $board, $siteId);
+                $item = $get('/posts/reply-001');
+                assertStringContains('<p class="post-back-link"><a href="/threads/root-001#post-reply-001">Back to thread</a></p>', $item, $siteId);
+                assertStringContains('<article class="card layer-advanced">', $item, $siteId);
+                // Stage 3: the π, a plain link that works without scripts.
+                assertStringContains('<a class="layer-pi" href="/layer?toggle=advanced&amp;return=%2Fposts%2Freply-001" aria-label="Switch advanced view" data-layer-switch data-layer-storage-key="forum-' . $siteId . '-layer">π</a>', $item, $siteId);
+                $_SERVER['REQUEST_URI'] = '/layer?toggle=advanced&return=%2Fposts%2Freply-001';
+                assertStringContains('Advanced view on.', $get('/layer?toggle=advanced&return=%2Fposts%2Freply-001'), $siteId);
+                $_COOKIE = [LayerSetting::COOKIE => '1.1.1764860000000'];
+                assertStringContains('Advanced view off.', $get('/layer?toggle=advanced&return=%2F'), $siteId);
+                $_COOKIE = [];
+                // Stage 5: beginner shortcuts on the board, with a ✕ that turns beginner off only.
+                $board = $get('/threads/');
+                assertStringContains('<nav class="layer-shortcuts layer-beginner" aria-label="Shortcuts">', $board, $siteId);
+                assertStringContains("href=\"/threads/?view=all&amp;sort=newest\">What's new</a>", $board, $siteId);
+                assertStringContains('href="/threads/?view=all&amp;sort=top">Most liked</a>', $board, $siteId);
+                assertStringContains('href="/layer?beginner=0&amp;return=%2Fthreads%2F" data-layer-beginner="0" aria-label="I already know this stuff"', $board, $siteId);
+                $_COOKIE = [LayerSetting::COOKIE => '1.1.1764860000000'];
+                assertStringContains('Beginner shortcuts off.', $get('/layer?beginner=0&return=%2Fthreads%2F'), $siteId);
+                $_COOKIE = [];
+                // The About π line is mitrapclub's own copy.
+                $about = $get('/about/');
+                if ($siteId === 'mitrapclub') {
+                    assertStringContains('<p data-layer-help><strong>Where is everything?</strong> Did you click the π?</p>', $about, $siteId);
+                } else {
+                    assertStringNotContains('data-layer-help', $about, $siteId);
+                }
+                unset($_SERVER['REQUEST_URI']);
+                $flags(null);
+                assertStringNotContains('layer-shortcuts', $get('/threads/'), $siteId . ': no shortcuts with the flag off');
+                assertStringNotContains('Did you click the π?', $get('/about/'), $siteId . ': no π line with the flag off');
+                assertStringNotContains('Back to thread', $get('/posts/reply-001'), $siteId . ': no back link with the flag off');
+                assertStringNotContains('layer-pi', $get('/posts/reply-001'), $siteId . ': no π with the flag off');
+                assertStringNotContains('Advanced view', $get('/layer?toggle=advanced'), $siteId . ': no switch with the flag off');
+            }
+        } finally {
+            $_COOKIE = $savedCookies;
+            putenv('FORUM_SITE_ID');
+            exec('rm -rf ' . escapeshellarg($root));
+        }
+    }
+}

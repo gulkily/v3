@@ -1,0 +1,142 @@
+// Run with: CHROMIUM_PATH=/usr/bin/google-chrome node tests/browser/layer_switch.mjs
+// Layered interface: the π works with and without scripts. The item page starts in the basic view
+// (top section hidden, Back to thread shown); the π, by mouse and by keyboard, turns advanced on
+// and off again, and is lit while advanced is on.
+import assert from 'node:assert/strict';
+import { mkdtemp, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
+import { spawn, spawnSync } from 'node:child_process';
+import { createServer } from 'node:net';
+import { once } from 'node:events';
+import { chromium } from 'playwright-core';
+
+const project = resolve(new URL('../..', import.meta.url).pathname);
+const root = await mkdtemp(join(tmpdir(), 'layer-switch-'));
+const env = { ...process.env, LAYER_SWITCH_BROWSER_ROOT: root, FORUM_INSTANCE_CONFIG_FILE: join(root, 'unused.php') };
+const fixture = spawnSync('php', [join(project, 'tests/Support/layer_switch_browser_fixture.php'), root], { cwd: project, env, encoding: 'utf8' });
+assert.equal(fixture.status, 0, fixture.stderr);
+const { reply } = JSON.parse(fixture.stdout);
+const socket = createServer().listen(0, '127.0.0.1'); await once(socket, 'listening'); const port = socket.address().port; await new Promise(r => socket.close(r));
+const base = `http://127.0.0.1:${port}`;
+const server = spawn('php', ['-d', `session.save_path=${root}/sessions`, '-S', `127.0.0.1:${port}`, join(project, 'tests/Support/layer_switch_browser_router.php')], { cwd: project, env });
+let browser;
+try {
+  for (let i = 0; i < 100; i++) { try { if ((await fetch(base + '/api/version')).ok) break; } catch {} await new Promise(r => setTimeout(r, 50)); }
+  browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || '/opt/google/chrome/chrome', headless: true, args: ['--no-sandbox'] });
+  for (const javaScriptEnabled of [false, true]) {
+    const label = javaScriptEnabled ? 'with scripts' : 'without scripts';
+    const page = await (await browser.newContext({ serviceWorkers: 'block', javaScriptEnabled, viewport: { width: 375, height: 667 } })).newPage();
+    const itemUrl = `${base}/posts/${reply}`;
+    await page.goto(itemUrl);
+    const top = page.locator('article.card.layer-advanced').first();
+    const pi = page.locator('.layer-pi');
+    assert.equal(await top.isVisible(), false, `${label}: top section hidden in the basic view`);
+    assert.equal(await page.getByText('Back to thread').isVisible(), true, `${label}: Back to thread shown`);
+    const box = await pi.boundingBox();
+    assert.ok(box && box.width >= 44 && box.height >= 44, `${label}: π tap target is at least 44px`);
+    assert.notEqual(await pi.evaluate(el => getComputedStyle(el).opacity), '1', `${label}: π dim in basic`);
+
+    await pi.click();
+    await page.waitForURL(itemUrl);
+    await top.waitFor({ state: 'visible', timeout: 2000 }).catch(() => {});
+    assert.equal(await top.isVisible(), true, `${label}: top section shown after the π`);
+    await page.mouse.move(0, 0);
+    assert.equal(await pi.evaluate(el => getComputedStyle(el).opacity), '1', `${label}: π lit in advanced`);
+
+    let focused = false;
+    for (let i = 0; i < 120 && !focused; i++) {
+      await page.keyboard.press('Tab');
+      focused = await page.evaluate(() => document.activeElement?.classList.contains('layer-pi') ?? false);
+    }
+    assert.ok(focused, `${label}: π reachable by keyboard`);
+    await page.keyboard.press('Enter');
+    await page.waitForURL(itemUrl);
+    await top.waitFor({ state: 'hidden', timeout: 2000 }).catch(() => {});
+    assert.equal(await top.isVisible(), false, `${label}: back to basic after the second π`);
+    console.log(`ok ${label}`);
+  }
+
+  // Stage 4, with scripts: the π switches without a page load, other tabs follow within a second,
+  // and on load the newer copy (cookie or localStorage) wins.
+  {
+    const context = await browser.newContext({ serviceWorkers: 'block', viewport: { width: 375, height: 667 } });
+    const itemUrl = `${base}/posts/${reply}`;
+    const a = await context.newPage();
+    const b = await context.newPage();
+    await a.goto(itemUrl);
+    await b.goto(itemUrl);
+    const key = await a.locator('.layer-pi').getAttribute('data-layer-storage-key');
+    await a.evaluate(() => { window.__sameDocument = true; });
+    await a.locator('.layer-pi').click();
+    await a.locator('article.card.layer-advanced').first().waitFor({ state: 'visible', timeout: 2000 });
+    assert.equal(await a.evaluate(() => window.__sameDocument === true), true, 'π switched without a page load');
+    const stored = await a.evaluate(k => localStorage.getItem(k), key);
+    assert.match(stored, /^1\.1\.\d+$/, 'localStorage holds the new setting');
+    const started = Date.now();
+    await b.locator('article.card.layer-advanced').first().waitFor({ state: 'visible', timeout: 1000 });
+    console.log(`ok other tab followed in ${Date.now() - started} ms`);
+
+    // localStorage newer than the cookie (as after the cookie was cleared): the page follows localStorage.
+    await context.clearCookies();
+    await a.evaluate(k => localStorage.setItem(k, '1.1.' + Date.now()), key);
+    await a.reload();
+    await a.locator('article.card.layer-advanced').first().waitFor({ state: 'visible', timeout: 2000 });
+    const cookies = await context.cookies(base);
+    assert.match(cookies.find(c => c.name === 'layer-hint')?.value ?? '', /^1\.1\.\d+$/, 'cookie rewritten from localStorage');
+
+    // Cookie newer (as after iPhone Safari cleared localStorage): localStorage is rewritten from the cookie.
+    await a.evaluate(k => localStorage.removeItem(k), key);
+    await context.addCookies([{ name: 'layer-hint', value: '1.0.' + Date.now(), url: base }]);
+    await a.reload();
+    assert.equal(await a.locator('article.card.layer-advanced').first().isVisible(), false, 'cookie setting (basic) applied');
+    assert.match(await a.evaluate(k => localStorage.getItem(k), key) ?? '', /^1\.0\.\d+$/, 'localStorage rewritten from the cookie');
+    console.log('ok newer copy wins on load');
+    await context.close();
+  }
+
+  // Stage 6, Ilya's iPhone case: Safari cleared localStorage after a week away, but the cookie still
+  // says advanced. The page must start in advanced (before any click) and write localStorage back.
+  {
+    const context = await browser.newContext({ serviceWorkers: 'block', viewport: { width: 390, height: 844 } });
+    await context.addCookies([{ name: 'layer-hint', value: '1.1.' + (Date.now() - 8 * 86400000), url: base }]);
+    const page = await context.newPage();
+    await page.goto(`${base}/posts/${reply}`);
+    const key = await page.locator('.layer-pi').getAttribute('data-layer-storage-key');
+    assert.equal(await page.evaluate(k => localStorage.getItem(k), key), '1.1.' + (await context.cookies(base)).find(c => c.name === 'layer-hint').value.split('.')[2], 'localStorage rewritten from the surviving cookie');
+    assert.equal(await page.locator('article.card.layer-advanced').first().isVisible(), true, 'starts in advanced from the cookie alone');
+    assert.equal(await page.locator('.layer-pi').evaluate(el => getComputedStyle(el).opacity), '1', 'π lit from the first paint');
+    await page.reload();
+    assert.equal(await page.locator('article.card.layer-advanced').first().isVisible(), true, 'still advanced after a reload');
+    console.log('ok iPhone replay: cookie survives, localStorage cleared');
+    await context.close();
+  }
+
+  // Stage 5: the beginner shortcuts show by default; ✕ hides them and leaves advanced as it was.
+  for (const javaScriptEnabled of [false, true]) {
+    const label = javaScriptEnabled ? 'with scripts' : 'without scripts';
+    const context = await browser.newContext({ serviceWorkers: 'block', javaScriptEnabled, viewport: { width: 375, height: 667 } });
+    await context.addCookies([{ name: 'layer-hint', value: '1.1.' + Date.now(), url: base }]);
+    const page = await context.newPage();
+    const boardUrl = `${base}/threads/`;
+    await page.goto(boardUrl);
+    const shortcuts = page.locator('.layer-shortcuts');
+    assert.equal(await shortcuts.isVisible(), true, `${label}: shortcuts shown while beginner is on`);
+    const dismiss = shortcuts.locator('.layer-dismiss');
+    const box = await dismiss.boundingBox();
+    assert.ok(box && box.width >= 44 && box.height >= 44, `${label}: ✕ tap target is at least 44px`);
+    await dismiss.click();
+    await page.waitForURL(boardUrl);
+    await shortcuts.waitFor({ state: 'hidden', timeout: 2000 }).catch(() => {});
+    assert.equal(await shortcuts.isVisible(), false, `${label}: shortcuts hidden after ✕`);
+    const cookie = (await context.cookies(base)).find(c => c.name === 'layer-hint')?.value ?? '';
+    assert.match(cookie, /^0\.1\.\d+$/, `${label}: ✕ turned beginner off and left advanced on`);
+    assert.equal(await page.locator('.board-toolbar, .board-controls-nav').first().isVisible(), true, `${label}: advanced controls still shown`);
+    console.log(`ok ✕ ${label}`);
+    await context.close();
+  }
+} finally {
+  await browser?.close();
+  server.kill();
+  await rm(root, { recursive: true, force: true });
+}

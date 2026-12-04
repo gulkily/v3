@@ -3238,3 +3238,28 @@ section.music-page > a.music-listen .meta {
   padding: 0.2rem 0.6rem;
   font: 600 0.8rem/1.2 var(--ui-font);
 }
+
+/* Layered interface: beginner shortcuts above the board (shown only while beginner is on). */
+.layer-shortcuts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.layer-shortcuts .layer-dismiss {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  color: inherit;
+  opacity: 0.5;
+  text-decoration: none;
+}
+
+.layer-shortcuts .layer-dismiss:hover,
+.layer-shortcuts .layer-dismiss:focus-visible {
+  opacity: 1;
+}

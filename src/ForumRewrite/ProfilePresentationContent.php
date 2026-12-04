@@ -193,6 +193,8 @@ final class ProfilePresentationContent
                 '<strong>Next show:</strong> <a href="/threads/thread-20261117053927-61637885">The Underground Showcase</a>, Friday Dec 4, 6–9 pm, City Arena (W41-1306).',
                 '<strong>Contact:</strong> <a href="mailto:rap_club_exec@mit.edu">rap_club_exec@mit.edu</a>',
             ],
+            // Layered interface only (shown while its flag is on): the answer to "where did everything go".
+            'layerHelpParagraph' => '<strong>Where is everything?</strong> Did you click the π?',
             'socialLinks' => [
                 ['label' => 'YouTube', 'url' => 'https://www.youtube.com/@MITRAPCLUB'],
                 ['label' => 'Instagram', 'url' => 'https://www.instagram.com/mitrapclub/'],
@@ -225,7 +227,7 @@ final class ProfilePresentationContent
      * and social links only; its editorial entry need not carry the other
      * About copy.
      *
-     * @return array{title:string, short:bool, shortParagraphs:list<string>, description:string, buildExample:?array{text:string, threadHref:string, changeHref:string}, introduction:string, communityHeading:string, communityParagraphs:list<string>, showHackableSection:bool, socialLinks:list<array{label:string, url:string}>, graphHeading:string, graphParagraphs:list<string>, participationHeading:string, participationParagraphs:list<string>, portableHeading:string, portableParagraphs:list<string>}
+     * @return array{title:string, short:bool, shortParagraphs:list<string>, layerHelp:?string, description:string, buildExample:?array{text:string, threadHref:string, changeHref:string}, introduction:string, communityHeading:string, communityParagraphs:list<string>, showHackableSection:bool, socialLinks:list<array{label:string, url:string}>, graphHeading:string, graphParagraphs:list<string>, participationHeading:string, participationParagraphs:list<string>, portableHeading:string, portableParagraphs:list<string>}
      */
     public static function about(array $profile): array
     {
@@ -238,6 +240,7 @@ final class ProfilePresentationContent
                 'title' => 'About ' . $displayName,
                 'short' => true,
                 'shortParagraphs' => $editorial['shortAboutParagraphs'] ?? [],
+                'layerHelp' => $editorial['layerHelpParagraph'] ?? null,
                 'description' => '',
                 'buildExample' => null,
                 'introduction' => '',
@@ -258,6 +261,7 @@ final class ProfilePresentationContent
             'title' => 'About ' . $displayName,
             'short' => false,
             'shortParagraphs' => [],
+            'layerHelp' => $editorial['layerHelpParagraph'] ?? null,
             'description' => self::siteDescription($profile),
             'buildExample' => $editorial['buildExample'] ?? null,
             'introduction' => sprintf($editorial['introText'], $displayName),

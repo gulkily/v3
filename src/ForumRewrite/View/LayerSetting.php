@@ -1,0 +1,182 @@
+<?php
+
+declare(strict_types=1);
+
+namespace ForumRewrite\View;
+
+use ForumRewrite\Support\FeatureFlags\FeatureFlagEvaluator;
+use ForumRewrite\Support\FeatureFlags\FeatureFlagRegistry;
+
+/**
+ * The layered interface's per-visitor setting: two independent switches, beginner (on by
+ * default) and advanced (off by default), as in Pollyanna.
+ *
+ * Why the setting lives in two places:
+ * - The `layer-hint` cookie lets the server answer /layer.css, so a page starts in the right
+ *   layer before it paints, and lets the π work as a plain link without JavaScript.
+ * - localStorage (BrowserRuntimeProfile layerStorageKey) lasts longer in some browsers and lets
+ *   every other open tab switch within about a second through the `storage` event.
+ * Both copies carry the time they were set; on load the newer one wins and the other is
+ * rewritten. iPhone Safari clears localStorage after about seven days without a visit while
+ * the cookie remains, so either copy can be the survivor.
+ *
+ * Pages themselves never vary by visitor (static and high-traffic caches keep working);
+ * only /layer.css does.
+ */
+final class LayerSetting
+{
+    public const COOKIE = 'layer-hint';
+    public const STYLESHEET_PATH = '/layer.css';
+    /** The π link and the no-script switch: GET /layer?toggle=advanced&return=/path */
+    public const SWITCH_PATH = '/layer';
+    private const COOKIE_MAX_AGE = 63072000; // two years
+
+    /** @return array{beginner: bool, advanced: bool, at: int} */
+    public static function defaults(): array
+    {
+        return ['beginner' => true, 'advanced' => false, 'at' => 0];
+    }
+
+    /**
+     * Cookie format: `<beginner>.<advanced>.<set-at milliseconds>`, for example `1.0.1764860000000`.
+     * Anything else reads as the defaults.
+     *
+     * @return array{beginner: bool, advanced: bool, at: int}
+     */
+    public static function fromCookie(?string $value): array
+    {
+        if ($value === null || preg_match('/^([01])\.([01])\.(\d{1,15})$/', $value, $match) !== 1) {
+            return self::defaults();
+        }
+
+        return ['beginner' => $match[1] === '1', 'advanced' => $match[2] === '1', 'at' => (int) $match[3]];
+    }
+
+    /** @param array{beginner: bool, advanced: bool, at: int} $setting */
+    public static function toCookie(array $setting): string
+    {
+        return ($setting['beginner'] ? '1' : '0') . '.' . ($setting['advanced'] ? '1' : '0') . '.' . max(0, $setting['at']);
+    }
+
+    /**
+     * The hiding rules for one setting. Content groups: base (no class, always shown),
+     * `layer-beginner`, `layer-advanced`, and `layer-advanced-beginner` (beginner tips for
+     * advanced parts, shown only when both switches are on).
+     *
+     * @param array{beginner: bool, advanced: bool, at: int} $setting
+     */
+    public static function stylesheet(array $setting): string
+    {
+        $hidden = [];
+        if (!$setting['beginner']) {
+            $hidden[] = '.layer-beginner';
+        }
+        if (!$setting['advanced']) {
+            $hidden[] = '.layer-advanced';
+        }
+        if (!$setting['beginner'] || !$setting['advanced']) {
+            $hidden[] = '.layer-advanced-beginner';
+        }
+        $css = "/* Layered interface: beginner " . ($setting['beginner'] ? 'on' : 'off')
+            . ', advanced ' . ($setting['advanced'] ? 'on' : 'off') . " (from the layer-hint cookie). */\n"
+            . self::piStyles($setting['advanced']);
+
+        return $hidden === [] ? $css : $css . implode(', ', $hidden) . " { display: none !important; }\n";
+    }
+
+    /**
+     * Default layers for nav items, by section (inventory: docs/plans/layered_interface/
+     * layered_interface_base_inventory.md). Sections not listed are base. Per-site
+     * assignments may override these later.
+     */
+    public const NAV_LAYERS = ['board' => 'advanced', 'recent' => 'advanced', 'about' => 'beginner'];
+
+    private static bool $active = false;
+
+    /** Set by TemplateRenderer for the current request: whether templates add layer classes. */
+    public static function activate(bool $active): void
+    {
+        self::$active = $active;
+    }
+
+    /**
+     * A leading-space class for a layer (`advanced`, `beginner` or `advanced-beginner`), for
+     * appending to an existing class list; '' while the layered interface is off, so sites
+     * without it render exactly as before.
+     */
+    public static function cls(string $layer): string
+    {
+        return self::$active && in_array($layer, ['advanced', 'beginner', 'advanced-beginner'], true) ? ' layer-' . $layer : '';
+    }
+
+    /** The layer class for a nav item, by section; '' for base or while off. */
+    public static function navLayerClass(string $section): string
+    {
+        $layer = self::NAV_LAYERS[$section] ?? null;
+
+        return $layer === null ? '' : self::cls($layer);
+    }
+
+    /**
+     * The π: a small glyph in the bottom-right corner, easy to miss, with a tap target of at
+     * least 44px. Lit (full opacity, theme link colour) while advanced is on. Styled here so
+     * pages stay the same for every visitor.
+     */
+    private static function piStyles(bool $advanced): string
+    {
+        $css = ".layer-pi { position: fixed; right: 0; bottom: 0; z-index: 50; display: inline-flex;"
+            . " align-items: center; justify-content: center; min-width: 44px; min-height: 44px;"
+            . " color: inherit; opacity: 0.25; font-size: 0.85rem; line-height: 1; text-decoration: none; }\n"
+            . ".layer-pi:hover, .layer-pi:focus-visible { opacity: 0.6; }\n"
+            . ".layer-pi:focus-visible { outline: 2px solid currentColor; outline-offset: -6px; }\n";
+        if ($advanced) {
+            $css .= ".layer-pi, .layer-pi:hover, .layer-pi:focus-visible { opacity: 1; color: var(--link, currentColor); font-weight: 700; }\n";
+        }
+
+        return $css;
+    }
+
+    /** A same-site path to return to, or '/' when the value is missing or points elsewhere. */
+    public static function safeReturnPath(?string $value): string
+    {
+        $value = (string) $value;
+        if ($value === '' || $value[0] !== '/' || str_starts_with($value, '//') || str_contains($value, '\\') || preg_match('/[\x00-\x1f\x7f]/', $value) === 1) {
+            return '/';
+        }
+
+        return $value;
+    }
+
+    /**
+     * The no-script switch: flip advanced (π) or turn beginner off/on, keeping the other switch.
+     *
+     * @param array{beginner: bool, advanced: bool, at: int} $current
+     * @return array{beginner: bool, advanced: bool, at: int}
+     */
+    public static function applySwitch(array $current, string $toggle, ?string $beginner, int $nowMilliseconds): array
+    {
+        $next = $current;
+        if ($toggle === 'advanced') {
+            $next['advanced'] = !$current['advanced'];
+        }
+        if ($beginner === '0' || $beginner === '1') {
+            $next['beginner'] = $beginner === '1';
+        }
+        $next['at'] = $nowMilliseconds;
+
+        return $next;
+    }
+
+    /** The Set-Cookie header value for a setting. Readable by scripts (Stage 4 keeps localStorage in step). */
+    public static function setCookieHeader(array $setting, bool $secure): string
+    {
+        return 'Set-Cookie: ' . self::COOKIE . '=' . self::toCookie($setting) . '; Path=/; Max-Age=' . self::COOKIE_MAX_AGE
+            . '; SameSite=Lax' . ($secure ? '; Secure' : '');
+    }
+
+    /** Whether this site shows the layered interface: any site can turn it on with its flag (off by default). */
+    public static function enabled(FeatureFlagEvaluator $featureFlags): bool
+    {
+        return $featureFlags->isEnabled(FeatureFlagRegistry::LAYERED_INTERFACE_ENABLED);
+    }
+}

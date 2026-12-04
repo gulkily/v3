@@ -58,6 +58,30 @@
 <?php endif; ?>
   <meta name="apple-mobile-web-app-title" content="<?= $e($appName) ?>">
   <link id="theme-stylesheet" rel="stylesheet" href="<?= $e($initialThemeStylesheetPath) ?>" fetchpriority="high">
+<?php if (($layerStylesheetPath ?? null) !== null): ?>
+  <link id="layer-stylesheet" rel="stylesheet" href="<?= $e($layerStylesheetPath) ?>" fetchpriority="high">
+  <script>
+    // Layered interface: reconcile the cookie and localStorage copies before paint (see layer_switch.js).
+    (function () {
+      try {
+        var key = <?= json_encode($layerStorageKey, JSON_HEX_TAG | JSON_THROW_ON_ERROR) ?>;
+        var pattern = /^([01]\.[01])\.(\d{1,15})$/;
+        var cookieMatch = document.cookie.match(/(?:^|;\s*)layer-hint=([^;]*)/);
+        var cookie = cookieMatch && cookieMatch[1].match(pattern);
+        var stored = (localStorage.getItem(key) || '').match(pattern);
+        if (stored && (!cookie || Number(stored[2]) > Number(cookie[2]))) {
+          document.cookie = 'layer-hint=' + stored[0] + '; Path=/; Max-Age=63072000; SameSite=Lax' + (location.protocol === 'https:' ? '; Secure' : '');
+          if (!cookie || cookie[1] !== stored[1]) {
+            var link = document.getElementById('layer-stylesheet');
+            if (link) link.href = link.href.split('?')[0] + '?t=' + Date.now();
+          }
+        } else if (cookie && (!stored || Number(cookie[2]) > Number(stored[2]))) {
+          localStorage.setItem(key, cookie[0]);
+        }
+      } catch (error) { /* storage blocked: the cookie alone still works */ }
+    })();
+  </script>
+<?php endif; ?>
   <script>
     // Scripts run in this browser: UI that only works with them (the pledge form) shows before paint.
     document.documentElement.setAttribute('data-script', '');
@@ -373,6 +397,9 @@
   <link rel="stylesheet" href="<?= $e($pageStylesheetPath) ?>">
 <?php endforeach; ?>
   <script src="<?= $e($themeToggleScriptPath) ?>" defer></script>
+<?php if (($layerSwitchScriptPath ?? null) !== null): ?>
+  <script src="<?= $e($layerSwitchScriptPath) ?>" defer></script>
+<?php endif; ?>
   <script src="<?= $e($memberApprovalScriptPath) ?>" defer></script>
 <?php if ($pendingUserSummaryScriptPath !== null): ?>
   <script src="<?= $e($pendingUserSummaryScriptPath) ?>" defer></script>
@@ -445,7 +472,7 @@
 </head>
 <body data-backup-state="<?= ($textBackupEnabled ?? true) ? '1' : '0' ?><?= ($imageBackupEnabled ?? true) ? '1' : '0' ?>" data-image-content-state="<?= ($imageContentEnabled ?? false) ? '1' : '0' ?>"<?= $publicAuthenticationResume ? ' data-private-site-auth-state data-public-auth-resume="true" data-authenticated-identity-id=""' : '' ?>>
 <?php if ($appVersionNotificationEnabled): ?>
-  <div class="app-version-banner" data-role="app-version-banner" hidden>
+  <div class="app-version-banner<?= \ForumRewrite\View\LayerSetting::cls('advanced') ?>" data-role="app-version-banner" hidden>
     <div class="app-version-banner__inner">
       <span class="app-version-banner__text">A new version is available.</span>
       <button type="button" class="app-version-banner__reload" data-action="reload-for-new-version">Reload</button>
@@ -483,6 +510,9 @@
       <a class="nav-link<?= $footerLink['section'] === $activeSection ? ' is-active' : '' ?>" href="<?= $e($footerLink['href']) ?>"<?= $footerLink['section'] === $activeSection ? ' aria-current="page"' : '' ?>><?= $e($footerLink['label']) ?></a>
 <?php endforeach; ?>
     </footer>
+<?php endif; ?>
+<?php if (($layerSwitchHref ?? null) !== null): ?>
+    <a class="layer-pi" href="<?= $e($layerSwitchHref) ?>" aria-label="Switch advanced view" data-layer-switch data-layer-storage-key="<?= $e($layerStorageKey) ?>">π</a>
 <?php endif; ?>
     <footer class="site-status-bar" aria-hidden="true">
       <span class="site-status-bar__panel">Page 1</span>
