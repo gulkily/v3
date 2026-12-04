@@ -102,5 +102,5 @@ Delivered as described. Limitations: no in-house "what changed" page (GitHub com
 
 Diff limited to the deploy controller and update helper, the three deploy scripts, the dialog's CSS block, their tests, this record and its log and ledger, the index line and two feedback items.
 
-Commit/merge/publication status: completion commit on `feat/deploy_dialog`; reference pending in this record.
+Commit/merge/publication status: completion commit 6c67fd862 on `feat/deploy_dialog`, pushed; PR open, not merged or deployed.
 Attribution: Claude (claude-opus-5-5), 2026-12-04.
