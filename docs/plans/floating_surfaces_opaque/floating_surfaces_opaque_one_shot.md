@@ -88,5 +88,5 @@ Delivered. Limitations: Chromium only; non-card dialogs outside this test.
 
 Diff limited to `site.css`, `theme-ochre.css`, the fixture, the new test, the theme guide, this record, its ledger, the index and the item.
 
-Commit/merge/publication status: completion commit on `fix/ochre-opaque-dialogs`; reference pending.
+Commit/merge/publication status: completion commit ca8ec2080 on `fix/ochre-opaque-dialogs`, pushed; PR open, not merged or deployed.
 Attribution: Claude (claude-opus-5-5), 2026-12-04 UTC.
