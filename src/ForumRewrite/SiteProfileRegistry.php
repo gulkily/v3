@@ -131,6 +131,9 @@ final class SiteProfileRegistry
                 'composerPosition' => 'bottom',
                 // Board cards show each thread's whole first post, not a one-line preview.
                 'boardFullText' => true,
+                // Invite links from Generate invite work for 25 people and last a year.
+                'inviteMaxRedemptions' => 25,
+                'inviteDays' => 360,
                 // The festival is in Fort Ann, NY: calendar days are Eastern days.
                 'calendarTimeZone' => 'America/New_York',
                 'presentationSlots' => ['navigation' => 'forum', 'boardCard' => 'thread', 'compose' => 'thread', 'about' => 'short', 'editorial' => 'jetlag', 'brandedStylesheet' => 'jetlag', 'toolsNav' => 'hidden', 'favicon' => 'jetlag'],
@@ -240,6 +243,18 @@ final class SiteProfileRegistry
     public static function composerPosition(): string
     {
         return (self::active()['composerPosition'] ?? 'top') === 'bottom' ? 'bottom' : 'top';
+    }
+
+    /** How many people one link from Generate invite admits (default 1; the record format allows up to 1000). */
+    public static function inviteMaxRedemptions(): int
+    {
+        return (int) (self::active()['inviteMaxRedemptions'] ?? 1);
+    }
+
+    /** How many days a link from Generate invite stays valid (default 30). */
+    public static function inviteDays(): int
+    {
+        return (int) (self::active()['inviteDays'] ?? 30);
     }
 
     /** Whether board cards show each thread's whole first post instead of a one-line preview (default no). */
@@ -406,6 +421,12 @@ final class SiteProfileRegistry
             }
             if (array_key_exists('boardDefaultView', $profile) && !in_array($profile['boardDefaultView'], ['liked', 'all'], true)) {
                 throw new \RuntimeException("Site profile {$siteId} boardDefaultView must be liked or all.");
+            }
+            if (array_key_exists('inviteMaxRedemptions', $profile) && (!is_int($profile['inviteMaxRedemptions']) || $profile['inviteMaxRedemptions'] < 1 || $profile['inviteMaxRedemptions'] > 1000)) {
+                throw new \RuntimeException("Site profile {$siteId} inviteMaxRedemptions must be a whole number from 1 to 1000.");
+            }
+            if (array_key_exists('inviteDays', $profile) && (!is_int($profile['inviteDays']) || $profile['inviteDays'] < 1 || $profile['inviteDays'] > 3650)) {
+                throw new \RuntimeException("Site profile {$siteId} inviteDays must be a whole number from 1 to 3650.");
             }
             foreach (['boardControls', 'listingQuery', 'boardFullText'] as $flag) {
                 if (array_key_exists($flag, $profile) && !is_bool($profile[$flag])) {

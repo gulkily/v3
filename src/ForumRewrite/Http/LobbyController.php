@@ -61,6 +61,8 @@ final class LobbyController
                 'destination' => trim((string) ($query['destination'] ?? '')),
                 'invitationSiteName' => (string) $profile['displayName'],
                 'invitationReasons' => \ForumRewrite\ProfilePresentationContent::invitationReasons($profile),
+                'inviteMaxRedemptions' => \ForumRewrite\SiteProfileRegistry::inviteMaxRedemptions(),
+                'inviteDays' => \ForumRewrite\SiteProfileRegistry::inviteDays(),
             ],
             'Generate invite',
             'invite',
