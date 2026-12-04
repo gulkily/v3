@@ -1,4 +1,4 @@
-> **Feature plan:** [Step 1](./audio_files_step1_solution_assessment.md)
+> **Feature plan:** [Step 1](./audio_files_step1_solution_assessment.md) · [Step 2](./audio_files_step2_feature_description.md)
 
 # Audio files: Step 1 solution assessment
 
