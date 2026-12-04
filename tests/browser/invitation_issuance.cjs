@@ -5,7 +5,7 @@ const assert = require('node:assert/strict');
 const { webcrypto } = require('node:crypto');
 const assets = path.resolve(__dirname, '../../public/assets');
 
-function invitationPage() {
+function invitationPage(settings = undefined) {
   const node = (extra = {}) => ({ hidden: false, value: '', dataset: {}, listeners: {},
     addEventListener(name, fn) { this.listeners[name] = fn; },
     setAttribute() {}, focus() {}, select() {}, ...extra });
@@ -24,7 +24,7 @@ function invitationPage() {
     '[data-role=invitation-result]': result, '[data-role=invitation-link]': link,
     '[data-action=copy-invitation-link]': copy, '[data-role=invitation-qr]': qr,
     '[data-role=invitation-qr-code]': canvas };
-  const root = { querySelector(selector) { return nodes[selector] || null; } };
+  const root = { querySelector(selector) { return nodes[selector] || null; }, ...(settings ? { dataset: settings } : {}) };
   const document = node({ querySelector() { return root; } });
   const calls = [], payloads = [];
   const state = { failure: '', pause: null, copied: '' };
@@ -130,6 +130,17 @@ async function main() {
   const expiry = Date.parse(page.calls.find(call => call.endpoint === '/api/prepare_invitation').values.get('expires_at'));
   const lifetime = 30 * 86400 * 1000;
   assert(expiry >= issuedAfter + lifetime - 1000 && expiry <= Date.now() + lifetime);
+  assert.equal(page.calls.find(call => call.endpoint === '/api/prepare_invitation').values.has('max_redemptions'), false, 'one person by default');
+  // A site's invite settings (JetLAG HQ): one link for 25 people, valid 360 days.
+  const group = invitationPage({ inviteMaxRedemptions: '25', inviteDays: '360', inviteValidity: '1 year' });
+  const groupIssuedAfter = Date.now();
+  await group.issue();
+  const groupPrepare = group.calls.find(call => call.endpoint === '/api/prepare_invitation').values;
+  assert.equal(groupPrepare.get('max_redemptions'), '25');
+  const groupLifetime = 360 * 86400 * 1000;
+  const groupExpiry = Date.parse(groupPrepare.get('expires_at'));
+  assert(groupExpiry >= groupIssuedAfter + groupLifetime - 1000 && groupExpiry <= Date.now() + groupLifetime);
+  assert.equal(group.result.hidden, false);
   assert.equal(page.result.hidden, false);
   assert.equal(page.qr.hidden, false);
   assert.equal(page.feedback.hidden, true);

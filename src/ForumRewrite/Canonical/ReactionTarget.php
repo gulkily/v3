@@ -11,7 +11,7 @@ final class ReactionTarget
 {
     /**
      * @return array{record_id: string, thread_id: string, target_post_id: string, created_at: string,
-     *     author_identity_id: string, is_like: bool, is_agent_mark: bool, path: string, bytes: string}
+     *     author_identity_id: string, is_like: bool, path: string, bytes: string}
      */
     public static function describe(string $root, string $recordId): array
     {
@@ -26,7 +26,6 @@ final class ReactionTarget
                 'created_at' => $label->createdAt, 'author_identity_id' => (string) $label->authorIdentityId,
                 // A label owned by a post's hashtag is removed with that post, never on its own.
                 'is_like' => $label->labels === ['like'] && $label->operation === 'add' && $label->sourcePostId === null,
-                'is_agent_mark' => false,
                 'path' => $path, 'bytes' => $bytes];
         }
         $reaction = (new PostReactionRecordParser())->parse($bytes);
@@ -37,8 +36,6 @@ final class ReactionTarget
         }
         return ['record_id' => $reaction->recordId, 'thread_id' => $threadId, 'target_post_id' => $reaction->postId,
             'created_at' => $reaction->createdAt, 'author_identity_id' => (string) $reaction->authorIdentityId,
-            'is_like' => $reaction->tags === ['like'] && $reaction->operation === 'add',
-            'is_agent_mark' => $reaction->tags === [\ForumRewrite\Support\AgentMarker::TAG] && $reaction->operation === 'add',
-            'path' => $path, 'bytes' => $bytes];
+            'is_like' => $reaction->tags === ['like'] && $reaction->operation === 'add', 'path' => $path, 'bytes' => $bytes];
     }
 }

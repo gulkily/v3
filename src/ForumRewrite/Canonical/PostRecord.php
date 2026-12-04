@@ -49,8 +49,6 @@ final class PostRecord
         public readonly ?PortedSource $ported = null,
         /** When a timed event ends, 24-hour `HH:MM`; requires a start time. At or before the start means the next day. */
         public readonly ?string $eventEndTime = null,
-        /** Self-reported `Agent:` header: true (yes), false (no) or null when absent. */
-        public readonly ?bool $agent = null,
     ) {
     }
 

@@ -233,8 +233,10 @@ final class SiteProfileRegistryTest
             putenv('FORUM_SITE_ID=jetlag');
             assertSame(['all', false, false, 'bottom'], [SiteProfileRegistry::boardDefaultView(), SiteProfileRegistry::boardControls(), SiteProfileRegistry::listingQuery(), SiteProfileRegistry::composerPosition()]);
             assertSame(true, SiteProfileRegistry::boardFullText());
+            assertSame([25, 360], [SiteProfileRegistry::inviteMaxRedemptions(), SiteProfileRegistry::inviteDays()]);
             putenv('FORUM_SITE_ID=chouse');
             assertSame(false, SiteProfileRegistry::boardFullText());
+            assertSame([1, 30], [SiteProfileRegistry::inviteMaxRedemptions(), SiteProfileRegistry::inviteDays()]);
         } finally {
             putenv('FORUM_SITE_ID');
         }
@@ -244,6 +246,9 @@ final class SiteProfileRegistryTest
             ['boardControls', 'no', 'Site profile chouse boardControls must be true or false.'],
             ['listingQuery', 0, 'Site profile chouse listingQuery must be true or false.'],
             ['boardFullText', 'yes', 'Site profile chouse boardFullText must be true or false.'],
+            ['inviteMaxRedemptions', 1001, 'Site profile chouse inviteMaxRedemptions must be a whole number from 1 to 1000.'],
+            ['inviteMaxRedemptions', '25', 'Site profile chouse inviteMaxRedemptions must be a whole number from 1 to 1000.'],
+            ['inviteDays', 0, 'Site profile chouse inviteDays must be a whole number from 1 to 3650.'],
             ['composerPosition', 'end', 'Site profile chouse composerPosition must be top or bottom.'],
         ];
         foreach ($cases as [$key, $value, $message]) {

@@ -62,6 +62,17 @@ final class PostRecordList
      */
     public static function reactionRecordIds(string $root, array $postIds, string $rootPostId): array
     {
+        return array_map(static fn (array $record): string => $record['record_id'], self::reactionRecords($root, $postIds, $rootPostId));
+    }
+
+    /**
+     * Like reactionRecordIds(), with each record's Created-At beside its ID.
+     *
+     * @param list<string> $postIds
+     * @return array<string, array{record_id: string, created_at: string}>
+     */
+    public static function reactionRecords(string $root, array $postIds, string $rootPostId): array
+    {
         $postIds = array_values(array_unique(array_filter(array_map('strval', $postIds), static fn (string $id): bool => $id !== '')));
         if ($postIds === []) return [];
         $sources = [
@@ -86,7 +97,7 @@ final class PostRecordList
                 }
             }
         }
-        return array_map(static fn (array $pair): string => $pair[1], $found);
+        return array_map(static fn (array $pair): array => ['record_id' => $pair[1], 'created_at' => $pair[0]], $found);
     }
 
     public static function reactionKey(string $targetId, string $tag, string $identityId): string
@@ -170,7 +181,7 @@ final class PostRecordList
     {
         return match ($family) {
             'post' => 'Post',
-            'post-reactions', 'post-reaction' => $tags === ['like'] ? 'Like' : ($tags === ['flag'] ? 'Flag' : ($tags === ['agent'] ? 'Agent mark' : 'Reaction')),
+            'post-reactions', 'post-reaction' => $tags === ['like'] ? 'Like' : ($tags === ['flag'] ? 'Flag' : 'Reaction'),
             'thread-labels', 'thread-label' => $tags === ['like'] ? 'Like' : 'Label',
             'post-formats' => 'Format',
             'thread-subjects' => 'Title',

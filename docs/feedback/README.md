@@ -283,6 +283,7 @@ Where items came from and what is not yet folded in: [history](HISTORY.md).
 | [PF-20261111-B11](items/PF-20261111-B11.txt) | Post stays disabled after Back | blocked | deployed | 0.1 | 0.15 | 1 |
 | [PF-20261111-B16](items/PF-20261111-B16.txt) | Like needs two taps on iOS | blocked | deployed | 0.15 | 0.25 | 6 |
 | [PF-20261111-B17](items/PF-20261111-B17.txt) | Thread links redirect to a trailing slash | blocked | deployed | 0.1 | 0.05 | 2 |
+| [PF-20261111-B24](items/PF-20261111-B24.txt) | frm.py keyring path too long on headless hosts | blocked | locally-verified | 0.1 | 0.2 | 3 |
 | [PF-20261121-B01](items/PF-20261121-B01.txt) | Keep the Arena header Deploy now button readable on hover | blocked | deployed | 0.03 | 0.03 | 1 |
 | [PF-20261122-B04](items/PF-20261122-B04.txt) | Recent text shows through the Pending author summary in Ochre | blocked | deployed | 0.05 | 0.03 | 1 |
 | [PF-20261125-B01](items/PF-20261125-B01.txt) | New key registration fails the first time with "Couldn't publish your key." | blocked | deployed | 0.2 | 0.5 | 1 |

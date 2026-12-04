@@ -9,6 +9,7 @@ workflow meaning. Missing steps are not reconstructed. Standalone assessments,
 checklists, and proposals remain at the top level or in the collections below.
 
 ## Awaiting review before merge
+- [Revert agent opt-out](revert_agent_opt_out/revert_agent_opt_out_one_shot.md) — one-shot: undoes the agent opt-out feature (#547) with a revert commit; **read-model schema change** (drops two `posts` columns, schema 59).
 - [ZenMemes ensō icon](zenmemes_enso_icon/zenmemes_enso_icon_one_shot.md) — one-shot: the ZenMemes favicon, app icons and launch images become an ensō brush circle instead of the letter Z.
 - [Profile fingerprint selects cleanly](profile_fingerprint_select/profile_fingerprint_select_one_shot.md) — one-shot: the slug under a profile's name selects as one unit, so a triple-click copies it without trailing line breaks.
 - [Retire the test-file registration check](retire_test_file_registration/retire_test_file_registration_one_shot.md) — one-shot: removes TestFileRegistrationTest, which enforced listing test files that the runner now discovers automatically.
@@ -838,6 +839,7 @@ and repair its navigation and affected references. See the
 - [JetLAG HQ board trim](jetlag_board_trim/jetlag_board_trim_step4_implementation_summary.md) — staged: the JetLAG HQ board opens on All / Newest with no filter, sort or Tags links, no View query footer, and the composer after the list.
 - [JetLAG HQ nav and theme picker trim](jetlag_nav_trim/jetlag_nav_trim_one_shot.md) — one-shot: JetLAG HQ drops the theme picker (follows the device: JetLAG / JetLAG Night), Recent, Agents and Tools from the nav, and moves About to a footer link.
 - [JetLAG HQ board shows full post text](jetlag_full_text/jetlag_full_text_one_shot.md) — one-shot: JetLAG HQ board cards show the whole first post (formatted as on the thread page), online and offline.
+- [JetLAG HQ group invite links](jetlag_group_invites/jetlag_group_invites_one_shot.md) — one-shot: on JetLAG HQ every Generate invite link works for 25 people and lasts a year (site settings).
 - [Quill member posting](quill_member_posting/quill_member_posting_one_shot.md) — one-shot: on a members-only site Quill's `thread`/`reply` sign in once when denied and resend, so a new member's agent posts right away (split from `connect_agent`).
 - [Connect your agent](connect_agent/connect_agent_step4_implementation_summary.md) — staged: `/agent/start/` becomes "Connect your agent" with one prompt, a one-click invite for members and a suggested username naming the human; Quill posts on members-only sites (split cycle `quill_member_posting`).
 - [Agent setup checklist](agent_setup_checklist.md) — epic: one prompt sets an agent up (guide, choices, daily sweep, key recovery, shared settings).
@@ -849,9 +851,12 @@ and repair its navigation and affected references. See the
 - [Approve reacts in its row](pending_approve_in_row/pending_approve_in_row_one_shot.md) — one-shot: on the pending page, Approve shows progress, success and errors in its own row, so the list never moves; several approvals can run at once.
 - [Queue same-name approvals](pending_approve_queue_same_name/pending_approve_queue_same_name_one_shot.md) — one-shot: on the pending page, a second approval for a username waits for the first, since each approval changes that username's approved-key count, which is part of the signed approval.
 - [Ochre board buttons line up](ochre_board_sort_align/ochre_board_sort_align_one_shot.md) — one-shot: the board toolbar's Tags and Newest menus sit on the same top edge as All and Liked in Ochre and every other theme (PF-20261202-B01).
+- [Quill keeps a short state folder](quill_short_state_dir/quill_short_state_dir_one_shot.md) — one-shot: the per-site state folder uses 16 hex characters so the gpg-agent socket fits on hosts without /run/user (PF-20261111-B24).
 - [Sign-in check](sign_in_readout/sign_in_readout_one_shot.md) — one-shot: one page shows every place that answers "who is this browser, and is it approved?", marks the ones that disagree and gives a block to copy (PF-20261104-F22).
 - [www redirect flag](www_redirect/www_redirect_one_shot.md) — one-shot: a feature flag that sends `www.` visitors to the bare domain, so one board is not two sign-ins.
 - [Tools diagnostics](tools_diagnostics/tools_diagnostics_one_shot.md) — one-shot: a Diagnostics group on Tools with Sign-in check and Offline Reading.
 - [Hashtag self-tags](hashtag_self_tags/hashtag_self_tags_step1_solution_assessment.md) — staged: which hashtags in a post tag its thread and which are only references.
 - [Tools diagnostics order](tools_diagnostics_order/tools_diagnostics_order_one_shot.md) — one-shot: Diagnostics moves directly above Developer on Tools.
 - [Tracks route](tracks_route/tracks_route_one_shot.md) — one-shot: the Music page moves to `/tracks/` (slides at `/tracks/slides/`); every old `/music` address redirects permanently.
+- [MIT Rap Club favicon](mitrapclub_favicon/mitrapclub_favicon_one_shot.md) — one-shot: mitrapclub.com's placeholder "Z" favicon becomes the cypherposium cube from the Underground wordmark, with matching app icons and launch images.
+- [Activity like dates](activity_like_dates/activity_like_dates_one_shot.md) — one-shot: likes and flags in the Activity drawer get a date link to their record, like tagged rows.

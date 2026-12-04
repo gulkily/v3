@@ -122,6 +122,32 @@ NODE);
         assertSame(2, substr_count($template, '<article class="card"'));
     }
 
+    public function testInvitePageStatesTheSiteGroupLinkSettings(): void
+    {
+        $render = static function (array $settings): string {
+            $e = static fn (string $value): string => htmlspecialchars($value, ENT_QUOTES, 'UTF-8');
+            $destination = '';
+            $siteDescription = '';
+            $invitationReasons = [];
+            $invitationSiteName = 'Test';
+            extract($settings);
+            ob_start();
+            include __DIR__ . '/../templates/pages/invites.php';
+            return (string) ob_get_clean();
+        };
+
+        $single = $render([]);
+        assertStringContains('data-invite-max-redemptions="1" data-invite-days="30" data-invite-validity="30 days"', $single);
+        assertStringContains('Share it only with the intended recipient.', $single);
+        assertStringContains('Scan to join · valid 30 days', $single);
+
+        $group = $render(['inviteMaxRedemptions' => 25, 'inviteDays' => 360]);
+        assertStringContains('data-invite-max-redemptions="25" data-invite-days="360" data-invite-validity="1 year"', $group);
+        assertStringContains('Anyone with this link can join, up to 25 people.', $group);
+        assertStringNotContains('intended recipient', $group);
+        assertStringContains('Scan to join · up to 25 people · valid 1 year', $group);
+    }
+
     public function testInviteQrShowsAPitchForThePersonScanning(): void
     {
         $template = file_get_contents(__DIR__ . '/../templates/pages/invites.php');
@@ -392,7 +418,8 @@ NODE);
 
         $template = file_get_contents(__DIR__ . '/../templates/pages/invites.php');
         assertStringContains('<input id="invite-link" type="text"', $template);
-        assertStringContains('Scan to join · valid 30 days', $template);
+        // The caption's people count and validity come from the site settings (rendered in testInvitePageStatesTheSiteGroupLinkSettings).
+        assertStringContains('<figcaption>Scan to join', $template);
         assertSame(true, strpos($template, 'data-role="invitation-qr"') < strpos($template, 'data-role="invitation-link"'));
     }
 }

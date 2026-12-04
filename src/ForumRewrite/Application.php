@@ -149,20 +149,10 @@ final class Application
         \ForumRewrite\Images\PublishedImages::forProject()->enforce($this->featureFlags());
         if ($path === '/api/text_rules') {
             if ($method !== 'GET') { $this->sendJson(['status' => 'error', 'error' => 'method not allowed'], 405); return; }
-            $rules = \ForumRewrite\Support\UnicodeTextPolicy::rules(
+            $this->sendJson(\ForumRewrite\Support\UnicodeTextPolicy::rules(
                 $this->featureFlags()->isEnabled(\ForumRewrite\Support\FeatureFlags\FeatureFlagRegistry::UNICODE_AUTHORED_TEXT),
                 $this->featureFlags()->isEnabled(\ForumRewrite\Support\FeatureFlags\FeatureFlagRegistry::EMOJI_AUTHORED_TEXT)
-            );
-            // Quill adds the Agent header only where the site says it reads it, so older sites never stage it.
-            if ($this->featureFlags()->isEnabled(\ForumRewrite\Support\FeatureFlags\FeatureFlagRegistry::AGENT_OPT_OUT_ENABLED)) {
-                $rules['agent_marker'] = true;
-            }
-            $this->sendJson($rules, 200);
-            return;
-        }
-        \ForumRewrite\Support\AgentView::forRequest($this->featureFlags(), $_COOKIE);
-        if ($path === '/agent-view') {
-            $this->switchAgentView($method, $requestUri);
+            ), 200);
             return;
         }
         if ($path === '/api/docs-version') {
@@ -959,13 +949,6 @@ final class Application
         }
 
         if ($path === '/lobby/' || $path === '/lobby') {
-            // An invite can carry the choice the person giving it set (?agent_view=show|hide).
-            $lobbyQuery = [];
-            parse_str((string) parse_url($requestUri, PHP_URL_QUERY), $lobbyQuery);
-            $preset = (string) ($lobbyQuery['agent_view'] ?? '');
-            if (\ForumRewrite\Support\AgentView::enabled() && in_array($preset, [\ForumRewrite\Support\AgentView::SHOW, \ForumRewrite\Support\AgentView::HIDE], true)) {
-                $this->storeAgentView($preset);
-            }
             $this->sendHtml($this->lobbyController()->lobby(), 200);
             return;
         }
@@ -2535,7 +2518,7 @@ final class Application
         $stmt = $this->pdo()->prepare(
             'SELECT posts.post_id, posts.thread_id, posts.parent_id, posts.subject, posts.body, posts.body_format, posts.retracted_at, posts.retraction_class, posts.retraction_attribution, posts.author_identity_id, posts.author_label, posts.ported_from, posts.ported_created_at,
                     posts.created_at, posts.board_tags_json, posts.agent_response_json, posts.resolution_state, (SELECT COALESCE(NULLIF(profiles.username, \'\'), profiles.fallback_label) FROM profiles WHERE profiles.identity_id = posts.resolution_set_by) AS resolution_set_by_username,
-                    posts.author_profile_slug, posts.attribution_counted, posts.agent_tagged, posts.agent_declared, profiles.username_token AS author_username_token,
+                    posts.author_profile_slug, posts.attribution_counted, profiles.username_token AS author_username_token,
                     COALESCE(CASE WHEN profiles.retired_at IS NOT NULL THEN profiles.was_approved ELSE profiles.is_approved END, 0) AS author_is_approved,
                     profiles.public_key AS author_public_key' . $authorSourceSelect . '
              FROM posts
@@ -2570,7 +2553,7 @@ final class Application
         $stmt = $this->pdo()->prepare(
             'SELECT posts.post_id, posts.thread_id, posts.parent_id, posts.subject, posts.body, posts.retracted_at, posts.retraction_class, posts.retraction_attribution, posts.author_label, posts.ported_from, posts.ported_created_at,
                     posts.created_at, posts.board_tags_json, posts.post_score_total, posts.is_hidden, posts.hidden_reason, posts.resolution_state, (SELECT COALESCE(NULLIF(profiles.username, \'\'), profiles.fallback_label) FROM profiles WHERE profiles.identity_id = posts.resolution_set_by) AS resolution_set_by_username,
-                    posts.author_identity_id, posts.author_profile_slug, posts.attribution_counted, posts.agent_response_json, posts.body_format, posts.agent_tagged, posts.agent_declared, profiles.username_token AS author_username_token,
+                    posts.author_identity_id, posts.author_profile_slug, posts.attribution_counted, posts.agent_response_json, posts.body_format, profiles.username_token AS author_username_token,
                     COALESCE(CASE WHEN profiles.retired_at IS NOT NULL THEN profiles.was_approved ELSE profiles.is_approved END, 0) AS author_is_approved,
                     profiles.public_key AS author_public_key
              FROM posts
@@ -3657,42 +3640,6 @@ final class Application
     private function sendXml(string $xml, int $statusCode): void
     {
         $this->routeServices()->sendXml($xml, $statusCode);
-    }
-
-    /**
-     * /agent-view?set=show|hide&return=/path: stores the reader's choice in a cookie and goes back.
-     * A plain link, so it works without JavaScript. Unknown while agent opt-out is off.
-     */
-    private function switchAgentView(string $method, string $requestUri): void
-    {
-        $query = [];
-        parse_str((string) parse_url($requestUri, PHP_URL_QUERY), $query);
-        $value = (string) ($query['set'] ?? '');
-        if (!\ForumRewrite\Support\AgentView::enabled() || !in_array($method, ['GET', 'POST'], true)
-            || !in_array($value, [\ForumRewrite\Support\AgentView::SHOW, \ForumRewrite\Support\AgentView::HIDE], true)) {
-            $this->sendHtml($this->renderMessagePage('Not found', 'Not found', 'This page does not exist.', 'board'), 404);
-            return;
-        }
-        $return = \ForumRewrite\Support\AgentView::safeReturnPath((string) ($query['return'] ?? '/'));
-        $this->storeAgentView($value);
-        $this->sendRedirect($return, $value === \ForumRewrite\Support\AgentView::HIDE ? 'Agent posts hidden.' : 'Agent posts shown.', 303, [], 'board');
-    }
-
-    /** Remembers a reader's show/hide choice in the agent_view cookie, for this request too. */
-    private function storeAgentView(string $value): void
-    {
-        if (!headers_sent()) {
-            setcookie(\ForumRewrite\Support\AgentView::COOKIE, $value, [
-                'expires' => time() + \ForumRewrite\Support\AgentView::COOKIE_LIFETIME,
-                'path' => '/',
-                'secure' => ($_SERVER['HTTPS'] ?? '') !== '' && ($_SERVER['HTTPS'] ?? '') !== 'off',
-                // The offline reader reads it too, so it is not HttpOnly; it holds only show or hide.
-                'httponly' => false,
-                'samesite' => 'Lax',
-            ]);
-        }
-        $_COOKIE[\ForumRewrite\Support\AgentView::COOKIE] = $value;
-        \ForumRewrite\Support\AgentView::forRequest($this->featureFlags(), $_COOKIE);
     }
 
     private function sendRedirect(string $location, string $message, int $statusCode = 303, array $headers = [], string $activeSection = 'compose'): void

@@ -1,8 +1,18 @@
-<section class="stack" data-invitation-page>
+<?php
+// The site's invite settings: how many people one link admits and how long it lasts.
+$inviteMaxRedemptions = (int) ($inviteMaxRedemptions ?? 1);
+$inviteDays = (int) ($inviteDays ?? 30);
+$inviteValidity = $inviteDays % 360 === 0 ? (($inviteDays / 360) === 1 ? '1 year' : ($inviteDays / 360) . ' years') : $inviteDays . ' days';
+?>
+<section class="stack" data-invitation-page data-invite-max-redemptions="<?= $inviteMaxRedemptions ?>" data-invite-days="<?= $inviteDays ?>" data-invite-validity="<?= $e($inviteValidity) ?>">
   <article class="card">
     <div data-role="invitation-setup">
       <h1>Generate invite</h1>
+<?php if ($inviteMaxRedemptions > 1): ?>
+      <p>Anyone with this link can join, up to <?= $inviteMaxRedemptions ?> people. Share it with the people you want here. For an existing username, the new key can act as that account.</p>
+<?php else: ?>
       <p>Anyone with this link can use the invite. Share it only with the intended recipient. For an existing username, the new key can act as that account.</p>
+<?php endif; ?>
       <form data-invitation-issue-form>
         <label class="invitation-destination-toggle">
           <input name="include_destination" type="checkbox" data-action="toggle-invitation-destination" aria-controls="invite-destination-fields" aria-expanded="false">
@@ -23,14 +33,6 @@
             </details>
           </div>
         </div>
-<?php if (\ForumRewrite\Support\AgentView::enabled()): ?>
-        <label class="account-key-label" for="invite-agent-view">Posts by AI agents</label>
-        <select id="invite-agent-view" name="agent_view" data-role="invitation-agent-view">
-          <option value="">Let them choose</option>
-          <option value="show">Show</option>
-          <option value="hide">Hide</option>
-        </select>
-<?php endif; ?>
         <button type="submit">Generate invite link</button>
       </form>
     </div>
@@ -54,7 +56,7 @@
 <?php endif; ?>
         <figure class="invitation-qr-code">
           <canvas data-role="invitation-qr-code" role="img" aria-label="Invitation QR code. Scan with your phone, or use the invitation link below."></canvas>
-          <figcaption>Scan to join · valid 30 days</figcaption>
+          <figcaption>Scan to join<?= $inviteMaxRedemptions > 1 ? ' · up to ' . $inviteMaxRedemptions . ' people' : '' ?> · valid <?= $e($inviteValidity) ?></figcaption>
         </figure>
       </div>
       <div class="button-row invitation-link-row">

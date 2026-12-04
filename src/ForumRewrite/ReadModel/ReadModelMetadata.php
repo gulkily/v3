@@ -8,7 +8,7 @@ use PDO;
 
 final class ReadModelMetadata
 {
-    public const SCHEMA_VERSION = '58';
+    public const SCHEMA_VERSION = '59';
 
     /**
      * @return array{schema_version:string,schema_fingerprint:string}
