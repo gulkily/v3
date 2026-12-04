@@ -517,6 +517,18 @@ pre {
   overflow-wrap: anywhere;
 }
 
+/* A card that floats over the page (a dialog) is always opaque. Some themes use
+   a see-through --panel for cards on a textured page, or flatten cards to
+   transparent; under a dialog that lets the page show through the text. The
+   panel is layered over the page colour so it keeps the theme's tint.
+   `[open]` makes this outrank a theme's `:root[data-theme="..."] .card`
+   background. A theme rule that styles cards more specifically must leave
+   dialogs out (`:not(dialog)`, as Ochre does) or keep them opaque; every theme
+   is checked by tests/browser/floating_surfaces_opaque.mjs. */
+:root dialog.card[open] {
+  background: linear-gradient(var(--panel), var(--panel)), var(--page-bg, Canvas);
+}
+
 /* The card's padding is the space above its first line; a heading's default
    top margin would add a blank line on top of it. */
 .card > :first-child,
@@ -718,8 +730,6 @@ pre {
   padding: 1.5rem 1.25rem 1.25rem;
   overflow: hidden auto;
   border: 2px solid var(--active-line, var(--line));
-  /* Some themes use a see-through panel; layer it over the page so the dialog stays solid. */
-  background: linear-gradient(var(--panel), var(--panel)), var(--page-bg, Canvas);
   color: var(--ink);
   font: 1rem/1.4 var(--ui-font);
   text-align: center;
