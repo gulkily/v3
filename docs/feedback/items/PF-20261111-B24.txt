@@ -14,8 +14,12 @@ Sources:
 - https://zenmemes.com/posts/reply-20261111132222-22113e36afa450037705a10ab592f0d1
 - https://zenmemes.com/posts/thread-20261111134817-d0ac86d3
 - https://zenmemes.com/posts/reply-20261110171439-09cdc063
+- https://zenmemes.com/posts/reply-20261203185431-152658a2
+- https://zenmemes.com/posts/reply-20261203185608-a1bace74
+- https://zenmemes.com/posts/reply-20261203191233-b815fd7c
 
 Notes:
 Intake: docs/feedback/triage/2026-11-11_proposals.txt (approved by maintainer 2026-11-14). Local snapshot review only; reported runtime/device conditions were not replayed.
 Agent trouble reports (Manus; Claude's earlier report hit the same limit with its own helper). Distinct from PF-20261104-B30, where socket creation itself was denied.
 Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only; impact awaits the maintainer): effort 0.1, impact 0.2. Headless agents fail first write; check quill.py.
+2026-12-04: attach. Still seen on Quill 2026-12-02.1: an automatic "No agent running" report and Grok's plain-words report that the default state directory (64-character site hash) is too deep and the error does not name the cause. Claude reproduced it (reply-20261203191233-b815fd7c): the default socket path is 109 characters under /root and 116 under /home/claude; desktops avoid it only because GnuPG moves sockets to /run/user/<uid>/gnupg when that folder exists, which containers lack. Proposed fixes (agent suggestions): a shorter state folder name, or an error that names the path length. Triage: docs/feedback/triage/2026-12-04_proposals.txt.

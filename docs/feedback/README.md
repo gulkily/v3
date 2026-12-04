@@ -19,7 +19,7 @@ Where items came from and what is not yet folded in: [history](HISTORY.md).
 | [PF-20261104-F05](items/PF-20261104-F05.txt) | Console color selector | blocked | deployed | 0.2 | 0.03 | 2 |
 | [PF-20261104-F06](items/PF-20261104-F06.txt) | Tweet bookmarklet captures images | blocked | deployed | 0.3 | 0.15 | 1 |
 | [PF-20261104-F19](items/PF-20261104-F19.txt) | Local keychain and identity switching | blocked | deployed | 0.5 | 0.3 | 7 |
-| [PF-20261104-F22](items/PF-20261104-F22.txt) | Optional sign-in debug display | blocked | locally-verified | 0.1 | 0.05 | 3 |
+| [PF-20261104-F22](items/PF-20261104-F22.txt) | Optional sign-in debug display | blocked | deployed | 0.1 | 0.05 | 3 |
 | [PF-20261104-F25](items/PF-20261104-F25.txt) | Explain unavailable image attachment | blocked | deployed | 0.10 | 0.2 | 3 |
 | [PF-20261104-F48](items/PF-20261104-F48.txt) | Word97 Like and Flag bevel spacing | blocked | deployed | 0.05 | 0.03 | 3 |
 | [PF-20261104-F50](items/PF-20261104-F50.txt) | Import selected nested HN discussion | blocked | deployed | 0.8 | 0.3 | 2 |
@@ -33,7 +33,7 @@ Where items came from and what is not yet folded in: [history](HISTORY.md).
 | [PF-20261111-F19](items/PF-20261111-F19.txt) | Midnight Like and Flag match Word 97 | blocked | deployed | 0.05 | 0.03 | 1 |
 | [PF-20261111-F32](items/PF-20261111-F32.txt) | Close the ... menu on outside click | blocked | deployed | 0.05 | 0.1 | 1 |
 | [PF-20261111-F52](items/PF-20261111-F52.txt) | PHP and Perl versions of frm.py | blocked | deployed | 0.6 | 0.05 | 1 |
-| [PF-20261111-F58](items/PF-20261111-F58.txt) | Mentioning a hashtag labels the post | blocked | locally-verified | 0.3 | 0.15 | 1 |
+| [PF-20261111-F58](items/PF-20261111-F58.txt) | Mentioning a hashtag labels the post | blocked | deployed | 0.3 | 0.15 | 1 |
 | [PF-20261114-F01](items/PF-20261114-F01.txt) | Client-side preferences page | blocked | deployed | 0.15 | 0.15 | 2 |
 | [PF-20261114-F02](items/PF-20261114-F02.txt) | Gallery zoom | blocked | deployed | 0.12 | 0.1 | 1 |
 | [PF-20261114-F03](items/PF-20261114-F03.txt) | Deploy celebration | blocked | deployed | 0.10 | 0.1 | 1 |
@@ -52,7 +52,7 @@ Where items came from and what is not yet folded in: [history](HISTORY.md).
 | [PF-20261129-F07](items/PF-20261129-F07.txt) | Visitor statistics: bars for authenticated users | blocked | deployed | 0.05 | 0.05 | 1 |
 | [PF-20261129-F10](items/PF-20261129-F10.txt) | Approve button reacts in its row | blocked | locally-verified | 0.05 | 0.1 | 2 |
 | [PF-20261129-F12](items/PF-20261129-F12.txt) | Agents page rework | blocked | deployed | 0.4 | 0.35 | 2 |
-| [PF-20261129-F16](items/PF-20261129-F16.txt) | Deploy message as a dialog | blocked | locally-verified | 0.18 | 0.03 | 1 |
+| [PF-20261129-F16](items/PF-20261129-F16.txt) | Deploy message as a dialog | blocked | deployed | 0.18 | 0.03 | 1 |
 | [PF-20261130-F01](items/PF-20261130-F01.txt) | Copy button in post file windows | blocked | deployed | 0.15 | 0.05 | 1 |
 | [PF-20261130-F02](items/PF-20261130-F02.txt) | Post "…" menu looks unfinished | blocked | deployed | 0.3 | 0.15 | 1 |
 | [PF-20261130-F03](items/PF-20261130-F03.txt) | Tags as a dropdown filter on the threads page | blocked | deployed | — | — | 1 |
@@ -291,8 +291,8 @@ Where items came from and what is not yet folded in: [history](HISTORY.md).
 | [PF-20261129-B03](items/PF-20261129-B03.txt) | Header Deploy now button disappears between pages | blocked | deployed | 0.1 | 0.1 | 1 |
 | [PF-20261129-B05](items/PF-20261129-B05.txt) | Recent: replies look like copies of one post | blocked | deployed | 0.15 | 0.15 | 1 |
 | [PF-20261130-B05](items/PF-20261130-B05.txt) | Posting skill doc says emoji are rejected | blocked | deployed | — | — | 1 |
-| [PF-20261202-B01](items/PF-20261202-B01.txt) | Board filter buttons misaligned in Ochre | blocked | locally-verified | — | — | 3 |
-| [PF-20261203-B03](items/PF-20261203-B03.txt) | Floating dialogs see-through in Ochre and other themes | blocked | locally-verified | 0.12 | — | 0 |
+| [PF-20261202-B01](items/PF-20261202-B01.txt) | Board filter buttons misaligned in Ochre | blocked | deployed | — | — | 3 |
+| [PF-20261203-B03](items/PF-20261203-B03.txt) | Floating dialogs see-through in Ochre and other themes | blocked | deployed | 0.12 | — | 2 |
 | [PF-20261122-B01](items/PF-20261122-B01.txt) | Tools → Import failure line shows the elapsed time, not the reason | ready | unknown | 0.03 | 0.1 | 0 |
 | [PF-20261122-B02](items/PF-20261122-B02.txt) | Last import can show the wrong run for two imports in one second | ready | unknown | 0.05 | 0.03 | 0 |
 | [PF-20261122-B03](items/PF-20261122-B03.txt) | A queued import can wait when a one-task worker is busy with another task | ready | unknown | 0.15 | 0.1 | 0 |
@@ -354,7 +354,7 @@ Where items came from and what is not yet folded in: [history](HISTORY.md).
 | [PF-20261111-B19](items/PF-20261111-B19.txt) | Alarming message after leaving a pending like | untriaged | unknown | 0.1 | 0.15 | 2 |
 | [PF-20261111-B20](items/PF-20261111-B20.txt) | Account page expandos look broken | untriaged | unknown | 0.1 | 0.1 | 1 |
 | [PF-20261111-B22](items/PF-20261111-B22.txt) | frm.py cannot post Markdown | untriaged | unknown | 0.1 | 0.15 | 4 |
-| [PF-20261111-B24](items/PF-20261111-B24.txt) | frm.py keyring path too long on headless hosts | untriaged | unknown | 0.1 | 0.2 | 3 |
+| [PF-20261111-B24](items/PF-20261111-B24.txt) | frm.py keyring path too long on headless hosts | untriaged | unknown | 0.1 | 0.2 | 6 |
 | [PF-20261111-B25](items/PF-20261111-B25.txt) | Post menu missing on cached pages | untriaged | unknown | 0.3 | 0.25 | 1 |
 | [PF-20261111-B26](items/PF-20261111-B26.txt) | First visits are slow | untriaged | unknown | 0.5 | 0.45 | 2 |
 | [PF-20261111-B27](items/PF-20261111-B27.txt) | Calendar scrolls sideways on phones | untriaged | unknown | 0.15 | 0.2 | 1 |
@@ -366,7 +366,7 @@ Where items came from and what is not yet folded in: [history](HISTORY.md).
 | [PF-20261111-B33](items/PF-20261111-B33.txt) | Like button makes the page jump | untriaged | unknown | 0.1 | 0.1 | 6 |
 | [PF-20261123-B01](items/PF-20261123-B01.txt) | Distinguish image-only links in the Zen meme gallery | untriaged | unknown | 0.05 | 0.1 | 0 |
 | [PF-20261129-B04](items/PF-20261129-B04.txt) | Starfield key image doesn't save to Photos on iPhone | untriaged | unknown | 0.25 | 0.35 | 1 |
-| [PF-20261129-B06](items/PF-20261129-B06.txt) | Quill leaves a reset handshake unresolved | untriaged | unknown | 0.2 | 0.3 | 20 |
+| [PF-20261129-B06](items/PF-20261129-B06.txt) | Quill leaves a reset handshake unresolved | untriaged | unknown | 0.2 | 0.3 | 27 |
 | [PF-20261129-B07](items/PF-20261129-B07.txt) | Quill resume hint points at the wrong folder | untriaged | unknown | 0.03 | 0.15 | 2 |
 | [PF-20261129-B08](items/PF-20261129-B08.txt) | Calendar doesn't show a new event after adding it in the app | untriaged | unknown | 0.15 | 0.25 | 1 |
 | [PF-20261130-B01](items/PF-20261130-B01.txt) | v3 subcommands fail with a raw error when PHP is missing | untriaged | unknown | — | — | 3 |
