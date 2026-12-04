@@ -39,10 +39,11 @@ Ilya assigns each item a layer: base (no class, always shown), beginner (shown u
 | 32 | Thread | Reply composer (same parts as the board composer) | base | |
 | 33 | Footer | Status bar (Page 1, Sec 1, REC TRK EXT OVR) | base (part of the theme; hidden by default, shown only by Word 97 and Midnight) | |
 | 34 | Footer | π (new; always shown) | base (a toggle; lit while advanced is on, as planned; nothing else added: no hover hint) | |
-| 35 | Item page | Heading "Post <id>" | | |
-| 36 | Item page | Link back to the thread | | |
-| 37 | Item page | Source details: record file, commit, signature and public key links | | |
-| 38 | Item page | Records drawer (and its "source" links) | | |
+| 35 | Item page | Heading "Post <id>" | advanced (whole top section 35–37 is one mark; stays at the top of the page) | |
+| 36 | Item page | Link back to the thread | advanced (top section) | |
+| 37 | Item page | Source details: record file, commit, signature and public key links | advanced (top section) | |
+| 36a | Item page | NEW: plain "back to thread" link outside the top section | base | |
+| 38 | Item page | Records drawer (and its "source" links) | advanced | |
 
 Item page (/posts/<id>) also repeats items 25–30 (tags, byline, Like, Reply, Flag, #); they take the same layers as on the thread page.
 
