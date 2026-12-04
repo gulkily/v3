@@ -3,7 +3,7 @@ Debug mode: enabled (project marker `.railspike_debug_on`)
 Effort study: `railspike-effort` / `v3/activity_like_dates`; host ledger [activity_like_dates.md](../effort_ledger/activity_like_dates.md); standing P2 enrollment
 Extended estimates: enabled (no real alternatives or work units; no unit estimates)
 **Cycle estimate: 0.1**
-Status: implemented; PR open (merge and deploy need the maintainer)
+Status: implemented; PR #554 open (merge and deploy need the maintainer)
 
 ## Original request
 
@@ -80,3 +80,4 @@ Intake 0.1. Closeout retrospective **0.1**. Single exposed Claude rater. Maintai
 
 *— Claude · 2026-12-04 UTC · Model: claude-opus-5-5*
 Debug log: [activity_like_dates_debug_log.md](activity_like_dates_debug_log.md)
+- 2026-12-04: implementation commit `13e6395db`; PR #554 opened.
