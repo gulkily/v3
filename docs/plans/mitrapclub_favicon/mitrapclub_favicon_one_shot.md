@@ -6,7 +6,7 @@ Effort study: `railspike-effort`, protocol P2, reference R1; [cycle ledger](../e
 
 **Cycle estimate: 0.06 (intake)**
 
-Status: implemented and verified locally; PR pending; next action: maintainer review, merge, deploy.
+Status: implemented and verified locally; PR #551 open; next action: maintainer review, merge, deploy.
 
 ## Original request
 
