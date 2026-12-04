@@ -63,6 +63,8 @@ Outcome: delivered. With the default state dir, a first write on a container hos
 
 Final review: diff touches the three Quill clients' state folder function and version line, two Python tests, one PHP test comment, the feedback item, this record, its debug log, its ledger file and the plans index. No server, dependency or data change.
 
+Commit/merge/publication status: completion commit `2656e68` on branch `fix/quill-short-state-dir`; PR opened 2026-12-04; not merged.
+
 Study history, closeout:
 - 2026-12-04 UTC, closeout: retrospective scope assessment **0.10**; as estimated. Claude, single exposed rater. Maintainer judgment pending; measured time unknown.
 
