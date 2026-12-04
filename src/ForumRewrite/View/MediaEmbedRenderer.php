@@ -31,6 +31,15 @@ final class MediaEmbedRenderer
      */
     public function render(string $body, bool $enabled, bool $inlinePlayerEnabled = false, bool $imagesEnabled = false, bool $markdown = false, bool $tagLinks = true): string
     {
+        try { $audio = \ForumRewrite\Audio\AudioReference::fromBody($body); }
+        catch (\RuntimeException) { $audio = null; }
+        if ($audio !== null) {
+            [$before, $after] = explode(\ForumRewrite\Audio\AudioReference::line($audio), $body, 2);
+
+            return $this->render($before, $enabled, $inlinePlayerEnabled, $imagesEnabled, $markdown, $tagLinks)
+                . $this->renderAudio($audio)
+                . $this->render($after, $enabled, $inlinePlayerEnabled, $imagesEnabled, $markdown, $tagLinks);
+        }
         try { $image = \ForumRewrite\Images\ImageReference::fromBody($body); }
         catch (\RuntimeException) { $image = null; }
         if ($image !== null) {
@@ -91,6 +100,37 @@ final class MediaEmbedRenderer
         $result .= $text(substr($body, $cursor));
 
         return $result;
+    }
+
+    /** Whether audio attachments are served on this site; set by the page renderer. */
+    public static bool $audioEnabled = false;
+
+    /**
+     * An attached recording: the browser's own player (works without scripts), which
+     * post_audio_player.js swaps for the site's play bar, plus a plain Download link.
+     *
+     * @param array{sha256:string, type:string, bytes:int, milliseconds:int, title:string} $audio
+     */
+    public function renderAudio(array $audio): string
+    {
+        if (!self::$audioEnabled) {
+            return '<span class="post-audio meta" data-audio-reference="' . $audio['sha256'] . '">Audio unavailable</span>';
+        }
+        $src = \ForumRewrite\Http\AudioController::PATH_PREFIX . \ForumRewrite\Audio\AudioReference::filename($audio);
+        $title = $audio['title'] !== '' ? $audio['title'] : 'Audio';
+        $seconds = intdiv($audio['milliseconds'] + 500, 1000);
+        $length = intdiv($seconds, 60) . ':' . str_pad((string) ($seconds % 60), 2, '0', STR_PAD_LEFT);
+        $download = $src . '?download=1&name=' . rawurlencode($title);
+
+        return '<span class="post-audio" data-post-audio data-audio-reference="' . $audio['sha256'] . '" data-milliseconds="' . $audio['milliseconds'] . '">'
+            . '<audio class="post-audio__native" controls preload="none" src="' . $this->escape($src) . '"></audio>'
+            . '<span class="post-audio__bar" hidden>'
+            . '<button type="button" class="post-audio__play" aria-label="Play ' . $this->escape($title) . '"><span aria-hidden="true">▶</span></button>'
+            . '<input type="range" class="post-audio__seek" min="0" max="' . $audio['milliseconds'] . '" step="100" value="0" aria-label="Position in ' . $this->escape($title) . '">'
+            . '<span class="post-audio__time meta"><span data-role="elapsed">0:00</span> / ' . $length . '</span>'
+            . '</span>'
+            . '<a class="post-audio__download meta" href="' . $this->escape($download) . '" download>Download</a>'
+            . '</span>';
     }
 
     /** @param array{offset:int,length:int} $match */

@@ -70,3 +70,20 @@ Storage changes: none.
   - Not run: the full suite.
 
 *— Claude · 2026-12-04 UTC*
+
+## Stage 5 - the play bar in threads and on /tracks/
+
+- Changes:
+  - `MediaEmbedRenderer::renderAudio()`: an attached recording renders as the browser's own `<audio controls preload="none">` (so it plays without scripts), a hidden site play bar (play/pause, a seek line, elapsed / total time) and a plain Download link named after the title. The text around the `Audio-v1:` line renders as before. With the flag off it says "Audio unavailable".
+  - New `public/assets/post_audio_player.js`: swaps the native controls for the play bar, keeps the seek line and time in step, and plays one thing at a time (starting a recording pauses the others and closes an open embed). `media_embed_inline_player.js` pauses attached audio when an embed opens. It watches for rows added later.
+  - `ThreadTitle`: a post that is only a recording is titled by its title, or "Audio".
+  - `/tracks/`: a row whose opening post has a recording plays it, ahead of any link; uploads count as playable. The reference is read from the stored post body (`posts.body`), since `body_preview` holds only the first line. No new storage.
+  - Styles in `site.css`: one line, 44px play button, tabular time.
+- Verification:
+  - Passed: `AudioAttachmentTest` (6 tests, now including the rendered player, the flag-off text and the title).
+  - Passed: new `tests/browser/post_audio_player.mjs` at 390×844: without scripts, native controls and Download links show; with scripts, the bar replaces them, the play button is 44px, play works, starting the second pauses the first, seeking lands near one second, and a second click pauses.
+  - Passed: `MusicPageTest`, `MediaEmbedRendererTest`, `AudioServingTest`, `LocalAppSmokeTest`, `ThreadTitleWithdrawalAndConsumersTest` (214 tests).
+  - An upload row on `/tracks/` is checked end to end in Stage 7.
+  - Not run: the full suite.
+
+*— Claude · 2026-12-04 UTC*

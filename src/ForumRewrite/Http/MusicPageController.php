@@ -29,9 +29,16 @@ final class MusicPageController
         $pagination = PageNavigation::numbered('/tracks/', [], $number, $selected['has_next'], $selected['items'] === []);
         // Each row plays the opening post's first recognized link; a row without one shows no player.
         $detector = new MediaEmbedDetector();
-        $threads = array_map(static function (array $thread) use ($detector): array {
+        // An attached recording plays first; otherwise the first recognized link.
+        $audio = $this->audioReferences(array_map(static fn (array $thread): string => (string) $thread['root_post_id'], $selected['items']));
+        $renderer = new \ForumRewrite\View\MediaEmbedRenderer();
+        $threads = array_map(static function (array $thread) use ($detector, $audio, $renderer): array {
             $first = $detector->detect((string) ($thread['body_preview'] ?? ''))[0] ?? null;
-            return $thread + ['music_link' => $first === null ? null : $first['url']];
+            $upload = $audio[(string) $thread['root_post_id']] ?? null;
+            return $thread + [
+                'music_link' => $first === null ? null : $first['url'],
+                'music_audio' => $upload === null ? null : $renderer->renderAudio($upload),
+            ];
         }, $selected['items']);
 
         // Play all: the slides queue, named by its size; absent when empty or switched off.
@@ -156,12 +163,41 @@ final class MusicPageController
     private function playable(): array
     {
         $detector = new MediaEmbedDetector();
+        $rows = TagPage::newestShared($this->routeServices->pdo(), self::TAG);
+        $audio = $this->routeServices->featureFlags()->isEnabled(\ForumRewrite\Support\FeatureFlags\FeatureFlagRegistry::AUDIO_CONTENT_ENABLED)
+            ? $this->audioReferences(array_column($rows, 'root_post_id')) : [];
         $ids = [];
-        foreach (TagPage::newestShared($this->routeServices->pdo(), self::TAG) as $row) {
-            if ($detector->detect($row['body_preview']) !== []) $ids[$row['root_post_id']] = true;
+        foreach ($rows as $row) {
+            if (isset($audio[$row['root_post_id']]) || $detector->detect($row['body_preview']) !== []) $ids[$row['root_post_id']] = true;
         }
 
         return $ids;
+    }
+
+    /**
+     * Opening posts among $ids that carry an audio attachment, read from the stored post body
+     * (body_preview holds only the first line). No new read-model storage.
+     *
+     * @param list<string> $ids
+     * @return array<string, array{sha256:string, type:string, bytes:int, milliseconds:int, title:string}>
+     */
+    private function audioReferences(array $ids): array
+    {
+        if ($ids === [] || !$this->routeServices->featureFlags()->isEnabled(\ForumRewrite\Support\FeatureFlags\FeatureFlagRegistry::AUDIO_CONTENT_ENABLED)) {
+            return [];
+        }
+        $found = [];
+        foreach (array_chunk($ids, 500) as $chunk) {
+            $statement = $this->routeServices->pdo()->prepare('SELECT post_id, body FROM posts WHERE post_id IN (' . implode(',', array_fill(0, count($chunk), '?')) . ") AND body LIKE '%Audio-v1:%'");
+            $statement->execute($chunk);
+            foreach ($statement->fetchAll(\PDO::FETCH_ASSOC) as $row) {
+                try { $reference = \ForumRewrite\Audio\AudioReference::fromBody((string) $row['body']); } catch (\RuntimeException) { continue; }
+                if ($reference !== null) $found[(string) $row['post_id']] = $reference;
+            }
+            $statement->closeCursor();
+        }
+
+        return $found;
     }
 
     /**

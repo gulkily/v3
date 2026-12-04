@@ -133,6 +133,35 @@ final class AudioAttachmentTest
         assertSame(false, (new FeatureFlagEvaluator())->isEnabled(FeatureFlagRegistry::AUDIO_CONTENT_ENABLED));
     }
 
+    public function testPostRendersThePlayerOnlyWhileAudioIsOn(): void
+    {
+        $reference = ['sha256' => str_repeat('c', 64), 'type' => 'mp3', 'bytes' => 8482, 'milliseconds' => 125_400, 'title' => 'Friday verse'];
+        $body = "New one\n" . AudioReference::line($reference) . "\nthoughts?";
+        $saved = \ForumRewrite\View\MediaEmbedRenderer::$audioEnabled;
+        try {
+            \ForumRewrite\View\MediaEmbedRenderer::$audioEnabled = true;
+            $html = (new \ForumRewrite\View\MediaEmbedRenderer())->render($body, true);
+            assertStringContains('<audio class="post-audio__native" controls preload="none" src="/audio/' . str_repeat('c', 64) . '.mp3"></audio>', $html);
+            assertStringContains('aria-label="Play Friday verse"', $html);
+            assertStringContains('max="125400"', $html);
+            assertStringContains('<span data-role="elapsed">0:00</span> / 2:05', $html);
+            assertStringContains('href="/audio/' . str_repeat('c', 64) . '.mp3?download=1&amp;name=Friday%20verse" download>Download</a>', $html);
+            assertStringContains('New one', $html);
+            assertStringContains('thoughts?', $html);
+            assertStringNotContains('Audio-v1:', $html);
+
+            \ForumRewrite\View\MediaEmbedRenderer::$audioEnabled = false;
+            $off = (new \ForumRewrite\View\MediaEmbedRenderer())->render($body, true);
+            assertStringContains('Audio unavailable', $off);
+            assertStringNotContains('<audio', $off);
+        } finally {
+            \ForumRewrite\View\MediaEmbedRenderer::$audioEnabled = $saved;
+        }
+
+        // A post that is only a recording is titled by it.
+        assertSame('Friday verse', \ForumRewrite\Support\ThreadTitle::displayTitle('', AudioReference::line($reference), 'thread-1'));
+    }
+
     private function tempDir(): string
     {
         $root = sys_get_temp_dir() . '/audio-test-' . bin2hex(random_bytes(6));

@@ -113,6 +113,8 @@ final class TemplateRenderer
     ) {
         // Templates add layer classes only while the layered interface is on, so other sites' HTML is unchanged.
         LayerSetting::activate(LayerSetting::enabled($featureFlags));
+        // Attached audio renders its player only while the site serves audio.
+        MediaEmbedRenderer::$audioEnabled = $this->featureFlags->isEnabled(FeatureFlagRegistry::AUDIO_CONTENT_ENABLED);
     }
 
     /**
@@ -243,6 +245,7 @@ final class TemplateRenderer
         $scriptPaths = array_values(array_unique($scriptPaths));
         if ($this->featureFlags->isEnabled(FeatureFlagRegistry::AUDIO_CONTENT_ENABLED)) {
             array_unshift($scriptPaths, '/assets/audio_upload.js');
+            $scriptPaths[] = '/assets/post_audio_player.js';
         }
         if ($this->featureFlags->isEnabled(FeatureFlagRegistry::IMAGE_CONTENT_ENABLED)) {
             array_unshift($scriptPaths, '/assets/image_prepare.js', '/assets/image_upload.js');
@@ -757,6 +760,7 @@ final class TemplateRenderer
         }
         if ($this->featureFlags->isEnabled(FeatureFlagRegistry::AUDIO_CONTENT_ENABLED)) {
             array_unshift($scriptPaths, '/assets/audio_upload.js');
+            $scriptPaths[] = '/assets/post_audio_player.js';
         }
         if ($this->featureFlags->isEnabled(FeatureFlagRegistry::IMAGE_CONTENT_ENABLED)) {
             array_unshift($scriptPaths, '/assets/image_prepare.js', '/assets/image_upload.js');

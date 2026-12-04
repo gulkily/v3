@@ -66,6 +66,8 @@
       for (const other of document.querySelectorAll("details[data-media-embed-card][open]")) {
         if (other !== details) other.open = false;
       }
+      // Attached audio (post_audio_player.js) stops too: one thing plays at a time.
+      for (const audio of document.querySelectorAll("[data-post-audio] audio")) audio.pause();
     },
     true,
   );

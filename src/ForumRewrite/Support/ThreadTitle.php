@@ -30,6 +30,11 @@ final class ThreadTitle
         if ($image !== null) {
             $body = ImageReference::withoutReference($body);
         }
+        $audio = null;
+        try { $audio = \ForumRewrite\Audio\AudioReference::fromBody($body); } catch (\RuntimeException) {}
+        if ($audio !== null) {
+            $body = \ForumRewrite\Audio\AudioReference::withoutReference($body);
+        }
 
         $excerpt = self::bodyExcerpt($body, $limit);
         if ($excerpt !== '') {
@@ -37,6 +42,9 @@ final class ThreadTitle
         }
         if ($image !== null) {
             return 'Image';
+        }
+        if ($audio !== null) {
+            return $audio['title'] !== '' ? $audio['title'] : 'Audio';
         }
 
         return trim($fallbackId) !== '' ? $fallbackId : 'Untitled thread';
