@@ -23,6 +23,7 @@ final class FeatureFlagRegistry
     public const HASHTAG_SELF_TAGS_ENABLED = 'FORUM_HASHTAG_SELF_TAGS_ENABLED';
     public const APP_VERSION_NOTIFICATION = 'FORUM_APP_VERSION_NOTIFICATION';
     public const THREAD_DENSITY_TOGGLE_ENABLED = 'FORUM_THREAD_DENSITY_TOGGLE_ENABLED';
+    public const LAYERED_INTERFACE_ENABLED = 'FORUM_LAYERED_INTERFACE_ENABLED';
     public const READING_MARGINS_ENABLED = 'FORUM_READING_MARGINS_ENABLED';
     public const DRAGGABLE_WINDOWS_ENABLED = 'FORUM_DRAGGABLE_WINDOWS_ENABLED';
     public const OPEN_BESIDE_ENABLED = 'FORUM_OPEN_BESIDE_ENABLED';
@@ -92,7 +93,7 @@ final class FeatureFlagRegistry
         'AUTHORING' => [self::IMAGE_CONTENT_ENABLED, self::IMAGE_DIRECT_SERVING_ENABLED, self::LIST_THUMBNAILS_ENABLED, self::IMAGE_GALLERY_ENABLED, self::INSTAGRAM_CLIP_ENABLED, self::UNICODE_AUTHORED_TEXT,
             self::EMOJI_AUTHORED_TEXT, self::EVENT_SUPPORT_ENABLED, self::EVENT_WHEN_ENABLED,
             self::CALENDAR_FEED_ENABLED, self::HASHTAG_SELF_TAGS_ENABLED],
-        'EXPERIENCE' => [self::APP_VERSION_NOTIFICATION, self::THREAD_DENSITY_TOGGLE_ENABLED,
+        'EXPERIENCE' => [self::APP_VERSION_NOTIFICATION, self::THREAD_DENSITY_TOGGLE_ENABLED, self::LAYERED_INTERFACE_ENABLED,
             self::TITLE_DIRECTIVE_ENABLED, self::TITLE_DIRECTIVE_APPROVED_MEMBERS, self::INBOX_ENABLED,
             self::DEPLOY_HEADER_PROMPT_ENABLED, self::OPERATOR_COCKPIT_ENABLED, self::INSTANCE_IMPORT_PAGE_ENABLED, self::ENGAGIFY_PASSWORD_NEWSLETTER,
             self::ZALGO_THEME_ENABLED, self::VAPORGEIST_THEME_ENABLED, self::PRIVATE_MESSAGE_CACHE_ENABLED,
@@ -656,6 +657,16 @@ final class FeatureFlagRegistry
                 requiresEnabledFlag: self::MEDIA_EMBEDS_INLINE_PLAYER_ENABLED,
                 group: 'RENDERING',
                 releasedOn: '2026-11-27',
+            ),
+            new FeatureFlagDefinition(
+                self::LAYERED_INTERFACE_ENABLED,
+                'Layered interface',
+                'Visitors start in a base view with beginner tips; a small pi in the corner switches on the advanced layer. Each visitor\'s choice is kept in a cookie and in this browser. Only on sites whose profile offers it (MIT Rap Club).',
+                true,
+                self::LAYERED_INTERFACE_ENABLED,
+                siteMutable: true,
+                group: 'EXPERIENCE',
+                releasedOn: '2026-12-04',
             ),
             new FeatureFlagDefinition(
                 self::MUSIC_SLIDES_ENABLED,

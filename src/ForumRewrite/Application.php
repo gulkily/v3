@@ -1651,6 +1651,21 @@ final class Application
             return;
         }
 
+        // Layered interface: the only per-visitor part of a page. Never cached across visitors.
+        if ($path === \ForumRewrite\View\LayerSetting::STYLESHEET_PATH
+            && \ForumRewrite\View\LayerSetting::enabled($this->featureFlags())) {
+            $setting = \ForumRewrite\View\LayerSetting::fromCookie(
+                isset($_COOKIE[\ForumRewrite\View\LayerSetting::COOKIE]) ? (string) $_COOKIE[\ForumRewrite\View\LayerSetting::COOKIE] : null,
+            );
+            $this->sendText(\ForumRewrite\View\LayerSetting::stylesheet($setting), 200, [
+                'Content-Type: text/css; charset=utf-8',
+                'Cache-Control: private, no-store',
+                'Vary: Cookie',
+                'X-Content-Type-Options: nosniff',
+            ]);
+            return;
+        }
+
         if ($path === '/llms.txt') {
             $this->sendText($this->renderLlmsTxt(), 200);
             return;

@@ -58,6 +58,9 @@
 <?php endif; ?>
   <meta name="apple-mobile-web-app-title" content="<?= $e($appName) ?>">
   <link id="theme-stylesheet" rel="stylesheet" href="<?= $e($initialThemeStylesheetPath) ?>" fetchpriority="high">
+<?php if (($layerStylesheetPath ?? null) !== null): ?>
+  <link id="layer-stylesheet" rel="stylesheet" href="<?= $e($layerStylesheetPath) ?>" fetchpriority="high">
+<?php endif; ?>
   <script>
     // Scripts run in this browser: UI that only works with them (the pledge form) shows before paint.
     document.documentElement.setAttribute('data-script', '');
