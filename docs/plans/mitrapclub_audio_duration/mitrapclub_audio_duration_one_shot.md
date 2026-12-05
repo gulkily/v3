@@ -44,3 +44,13 @@ The composer and signed post guard use the same profile-specific duration. The M
 One bounded change with boundary and publication checks. No additions or split. Maintainer fit and acceptance are pending.
 
 *Codex, 2026-12-05 UTC*
+
+## Scope v2 · 2026-12-05 UTC
+
+Ilya asked to include the proposed 18 MiB upload cap in the open PR. A 320 kbps MP3 uses 16,800,000 bytes over seven minutes. Apply 18 MiB to MIT Rap Club's MP3 and M4A uploads. Keep the three-minute and 8 MiB limits on other profiles and retain the existing 512 MiB audio store capacity. Storage changes: none.
+
+Reuse the existing upload policy, composer fields, signed publication guard, and portable file and range handling. Display both limits on refusal. Record the PHP multipart limits needed on the MIT Rap Club host. Check each profile's size boundary and post and download a full-bitrate seven-minute MP3 through the normal browser flow. Keep the change in PR #565.
+
+R1/P2 execution-entry projection for the cumulative v2 scope: 0.28. The size bound adds browser and HTTP ingress checks and a realistic bitrate fixture. The v1 projection and retrospective remain in the earlier record.
+
+*Codex, 2026-12-05 UTC*
