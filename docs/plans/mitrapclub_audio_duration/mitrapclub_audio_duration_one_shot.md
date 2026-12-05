@@ -54,3 +54,21 @@ Reuse the existing upload policy, composer fields, signed publication guard, and
 R1/P2 execution-entry projection for the cumulative v2 scope: 0.28. The size bound adds browser and HTTP ingress checks and a realistic bitrate fixture. The v1 projection and retrospective remain in the earlier record.
 
 *Codex, 2026-12-05 UTC*
+
+A 420-second, 320 kbps LAME export contains 420.024 seconds measured in MP3 frames. The browser and server need a small allowance for those frames so the requested export can be posted. Keep M4A and the other profiles at their exact duration boundaries. Revised cumulative projection: 0.30, same user-facing scope.
+
+*Codex, 2026-12-05 UTC*
+
+### Scope v2 closeout
+
+MIT Rap Club uses an 18 MiB file limit at file selection, request ingress, and signed publication. Portable storage and serving recognize the larger files. Other profiles retain their 8 MiB upload limit. MIT Rap Club allows up to 75 milliseconds of MP3 frame padding, including browser/server differences in reported duration. Uploads still verify the full file hash, size and format against the signed reference.
+
+Chromium accepted an 18 MiB M4A and refused a file one byte larger. The signed browser tests posted and downloaded both a synthetic high-bitrate track and a real 420-second, 320 kbps LAME export (16,801,964 bytes). The default profile's M4A test and all focused PHP tests passed. PHP and JavaScript syntax and `git diff --check` passed.
+
+The smoke run plus focused tests passed 529 of 536 checks and reproduced the same seven failures as the base. The full suite was not run.
+
+The [deployment runbook](../../runbooks/production_deploy.md#audio-upload-limits) documents the PHP and proxy request limits. The values on the production host could not be verified. Merge, deploy, and live acceptance are pending.
+
+**Retrospective cycle scope: 0.30**
+
+*Codex, 2026-12-05 UTC*

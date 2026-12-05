@@ -2,7 +2,8 @@
 // the composer's ··· menu, posts it, and the thread shows the play bar; the served file is the
 // signed bytes, answers byte ranges (which Safari needs to play and seek) and downloads.
 // Run: CHROMIUM_PATH=... node tests/browser/audio_end_to_end.mjs
-// Add AUDIO_TEST_SITE=mitrapclub to upload a seven-minute MP3 on MIT Rap Club.
+// Add AUDIO_TEST_SITE=mitrapclub to upload a 320 kbps, seven-minute MP3 on MIT Rap Club.
+// Set AUDIO_TEST_MP3 to use an encoder-generated seven-minute MP3 in that run.
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {mkdtemp} from 'node:fs/promises';
@@ -26,12 +27,14 @@ const fixture = spawnSync('php', [join(project, 'tests/Support/image_browser_fix
 assert.equal(fixture.status, 0, fixture.stderr + fixture.stdout);
 const socket = createServer().listen(0, '127.0.0.1'); await once(socket, 'listening'); const port = socket.address().port; await new Promise(r => socket.close(r));
 const base = `http://127.0.0.1:${port}`;
-const server = spawn('php', ['-d', `session.save_path=${root}/sessions`, '-d', 'upload_max_filesize=9M', '-d', 'post_max_size=10M', '-S', `127.0.0.1:${port}`, join(project, 'tests/Support/audio_browser_router.php')], {cwd: project, env});
-let log = ''; server.stderr.on('data', b => { log += b; });
 const rapClub = env.AUDIO_TEST_SITE === 'mitrapclub';
-const frame = Buffer.alloc(72);
-frame.set([0xff, 0xe3, 0x18, 0xc4]); // Silent MPEG-2.5 frame, 8 kbps and 8 kHz.
-const audio = rapClub ? Buffer.concat(Array(5833).fill(frame)) : readFileSync(join(project, 'tests/fixtures/audio/voice.m4a'));
+const server = spawn('php', ['-d', `session.save_path=${root}/sessions`, '-d', rapClub ? 'upload_max_filesize=18M' : 'upload_max_filesize=9M', '-d', rapClub ? 'post_max_size=25M' : 'post_max_size=10M', '-S', `127.0.0.1:${port}`, join(project, 'tests/Support/audio_browser_router.php')], {cwd: project, env});
+let log = ''; server.stderr.on('data', b => { log += b; });
+const frame = Buffer.alloc(960);
+frame.set([0xff, 0xfb, 0xe4, 0xc4]); // Silent MPEG-1 Layer III frame, 320 kbps and 48 kHz.
+const audio = rapClub
+  ? (env.AUDIO_TEST_MP3 ? readFileSync(env.AUDIO_TEST_MP3) : Buffer.concat(Array(17_501).fill(frame)))
+  : readFileSync(join(project, 'tests/fixtures/audio/voice.m4a'));
 const extension = rapClub ? 'mp3' : 'm4a';
 const duration = rapClub ? '7:00' : '0:02';
 const contentType = rapClub ? 'audio/mpeg' : 'audio/mp4';
@@ -60,7 +63,10 @@ try {
   await page.waitForFunction(expected => document.querySelector('[data-role="audio-upload-meta"]').textContent.startsWith(expected + ' ·'), duration);
   await form.locator('[name="body"]').fill('Friday verse, take two');
   await form.locator('[name="subject"]').fill('Voice memo test');
+  const upload = page.waitForResponse(response => new URL(response.url()).pathname === '/api/create_prepared_post');
   await form.locator('.compose-form-actions > button[type="submit"]').click();
+  const uploaded = await upload;
+  if (!uploaded.ok()) assert.fail(await uploaded.text());
   await page.waitForURL(/\/threads\//, {timeout: 20000});
 
   const player = page.locator('[data-post-audio]').first();

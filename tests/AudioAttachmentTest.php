@@ -37,7 +37,7 @@ final class AudioAttachmentTest
             try { AudioReference::validate($bad + $reference); } catch (RuntimeException) { $refused = true; }
             assertTrue($refused, 'refuses ' . json_encode($bad));
         }
-        $sevenMinutes = array_replace($reference, ['milliseconds' => 420_000]);
+        $sevenMinutes = array_replace($reference, ['bytes' => 18 * 1024 * 1024, 'milliseconds' => 420_000]);
         assertSame($sevenMinutes, AudioReference::fromBody(AudioReference::line($sevenMinutes)));
         foreach (["$line\n$line", 'Audio-v1: nonsense'] as $body) {
             $refused = false;
@@ -50,12 +50,26 @@ final class AudioAttachmentTest
     {
         $previous = getenv('FORUM_SITE_ID');
         try {
-            foreach (['mitrapclub' => 420_000, 'zenmemes' => 180_000] as $site => $limit) {
+            foreach (['mitrapclub' => [420_000, 18], 'zenmemes' => [180_000, 8]] as $site => [$limit, $mebibytes]) {
                 putenv('FORUM_SITE_ID=' . $site);
-                AudioReference::assertUploadDuration($limit);
+                AudioReference::assertUploadDuration($limit, 'm4a');
+                $mp3Limit = $limit + ($site === 'mitrapclub' ? 75 : 0);
+                AudioReference::assertUploadDuration($mp3Limit, 'mp3');
+                foreach (['m4a' => $limit, 'mp3' => $mp3Limit] as $type => $maxDuration) {
+                    $message = null;
+                    try {
+                        AudioReference::assertUploadDuration($maxDuration + 1, $type);
+                    } catch (RuntimeException $exception) {
+                        $message = $exception->getMessage();
+                    }
+                    assertSame(AudioReference::uploadRefusal(), $message, $site . ' ' . $type);
+                }
+
+                $bytes = $mebibytes * 1024 * 1024;
+                AudioReference::assertUploadSize($bytes);
                 $message = null;
                 try {
-                    AudioReference::assertUploadDuration($limit + 1);
+                    AudioReference::assertUploadSize($bytes + 1);
                 } catch (RuntimeException $exception) {
                     $message = $exception->getMessage();
                 }

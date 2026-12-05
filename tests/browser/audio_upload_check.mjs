@@ -24,6 +24,13 @@ for (const seconds of [240, 420, 421]) {
   track.writeUInt32BE(scale * seconds, at + 4 + 16);
   writeFileSync(join(dir, seconds + '.m4a'), track);
 }
+for (const size of [18 * 1024 * 1024, 18 * 1024 * 1024 + 1]) {
+  const track = Buffer.alloc(size);
+  m4a.copy(track);
+  track.writeUInt32BE(size - m4a.length, m4a.length);
+  track.write('free', m4a.length + 4);
+  writeFileSync(join(dir, size + '.m4a'), track);
+}
 writeFileSync(join(dir, 'notes.mp3'), 'not audio at all\n'.repeat(20));
 
 const browser = await chromium.launch({executablePath: process.env.CHROMIUM_PATH || '/usr/bin/google-chrome', headless: true, args: ['--no-sandbox']});
@@ -80,17 +87,20 @@ try {
   const mp3 = await pick('tests/fixtures/audio/cbr.mp3');
   assert.match(mp3.meta, /^0:02 · /, 'mp3 length: ' + mp3.meta);
 
-  for (const path of ['tests/fixtures/audio/tone.wav', join(dir, 'notes.mp3'), join(dir, '240.m4a')]) {
+  for (const path of ['tests/fixtures/audio/tone.wav', join(dir, 'notes.mp3'), join(dir, '240.m4a'), join(dir, '18874368.m4a')]) {
     const refused = await pick(path);
-    assert.equal(refused.status, 'Export as MP3 or M4A, three minutes or less.', path);
+    assert.equal(refused.status, 'Export as MP3 or M4A, at most 3 minutes and 8 MiB.', path);
   }
 
   await page.locator('.audio-compose-fields').evaluate(fields => {
     fields.dataset.maxMinutes = '7';
-    fields.dataset.uploadRefusal = 'Export as MP3 or M4A, 7 minutes or less.';
+    fields.dataset.maxBytes = String(18 * 1024 * 1024);
+    fields.dataset.uploadRefusal = 'Export as MP3 or M4A, at most 7 minutes and 18 MiB.';
   });
   assert.match((await pick(join(dir, '420.m4a'))).meta, /^7:00 · /);
-  assert.equal((await pick(join(dir, '421.m4a'))).status, 'Export as MP3 or M4A, 7 minutes or less.');
+  assert.equal((await pick(join(dir, '421.m4a'))).status, 'Export as MP3 or M4A, at most 7 minutes and 18 MiB.');
+  assert.match((await pick(join(dir, '18874368.m4a'))).meta, /18432 KiB$/);
+  assert.equal((await pick(join(dir, '18874369.m4a'))).status, 'Export as MP3 or M4A, at most 7 minutes and 18 MiB.');
 
   await page.click('.audio-upload-remove');
   assert.equal(await page.evaluate(() => document.querySelector('.audio-compose-fields').hidden), true, 'remove clears it');

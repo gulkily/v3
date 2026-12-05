@@ -1,9 +1,11 @@
 <?php
-// Audio attachment (docs/plans/audio_files): one MP3 or M4A of at most 8 MiB.
+// Audio attachment (docs/plans/audio_files): one MP3 or M4A per post.
 // The file input stays here; "Attach audio" in the ··· menu opens it. audio_upload.js checks the
 // file before anything is signed or sent. Without scripts the menu item stays disabled with its reason.
 ?>
 <fieldset class="audio-compose-fields"
+          data-max-bytes="<?= \ForumRewrite\Audio\AudioReference::uploadLimitBytes() ?>"
+          data-mp3-padding-milliseconds="<?= \ForumRewrite\Audio\AudioReference::uploadMp3PaddingMilliseconds() ?>"
           data-max-minutes="<?= \ForumRewrite\Audio\AudioReference::uploadLimitMinutes() ?>"
           data-upload-refusal="<?= htmlspecialchars(\ForumRewrite\Audio\AudioReference::uploadRefusal(), ENT_QUOTES, 'UTF-8') ?>" hidden>
   <legend class="audio-compose-legend">Audio</legend>

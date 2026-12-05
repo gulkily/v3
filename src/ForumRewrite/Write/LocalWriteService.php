@@ -971,7 +971,8 @@ class LocalWriteService
         if (!$this->featureFlags->isEnabled(FeatureFlagRegistry::AUDIO_CONTENT_ENABLED) || !$this->isApprovedIdentity($identity)) {
             throw new RuntimeException('Audio attachments require enabled audio support and an approved signing identity.');
         }
-        \ForumRewrite\Audio\AudioReference::assertUploadDuration($audio['milliseconds']);
+        \ForumRewrite\Audio\AudioReference::assertUploadDuration($audio['milliseconds'], $audio['type']);
+        \ForumRewrite\Audio\AudioReference::assertUploadSize($audio['bytes']);
         return $audio;
     }
 
