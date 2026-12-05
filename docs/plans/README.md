@@ -10,6 +10,8 @@ checklists, and proposals remain at the top level or in the collections below.
 
 ## Awaiting review before merge
 - [Rap Club poster typography](rap_club_poster_type/rap_club_poster_type_one_shot.md) — heavier display lettering for both Underground themes.
+- [Compact audio attachment](audio_compose_attachment_row/audio_compose_attachment_row_one_shot.md) — shared composer attachment row and Remove action.
+- [MIT Rap Club audio duration](mitrapclub_audio_duration/mitrapclub_audio_duration_one_shot.md) — one-shot for seven-minute audio attachments on the Rap Club site.
 - [Schema change visibility](schema_change_visibility/schema_change_visibility_one_shot.md) — one-shot: plans, PRs and commits call out read-model schema changes up front, a test fails when the schema changes without a spec entry, and new columns must justify why existing data can't serve.
 - [Revert agent opt-out](revert_agent_opt_out/revert_agent_opt_out_one_shot.md) — one-shot: undoes the agent opt-out feature (#547) with a revert commit; **read-model schema change** (drops two `posts` columns, schema 59).
 - [ZenMemes ensō icon](zenmemes_enso_icon/zenmemes_enso_icon_one_shot.md) — one-shot: the ZenMemes favicon, app icons and launch images become an ensō brush circle instead of the letter Z.
@@ -866,6 +868,7 @@ and repair its navigation and affected references. See the
 - [Tools diagnostics order](tools_diagnostics_order/tools_diagnostics_order_one_shot.md) — one-shot: Diagnostics moves directly above Developer on Tools.
 - [Post location composer](post_location_composer/post_location_composer_one_shot.md) — one-shot: "Add location" in the composer's ··· menu writes a `Post-Location` line from the device's position.
 - [Layer: Board to base, findable π](layer_board_base/layer_board_base_one_shot.md) — one-shot: Board leaves the advanced layer; the π is visible on phones.
+- [Layer: outlined π](layer_pi_outline/layer_pi_outline_one_shot.md) — one-shot: the π becomes a bigger outlined circle, filled while advanced is on.
 - [Post location](post_location/post_location_one_shot.md) — one-shot: a `Post-Location: LAT LON` line puts a location on any post, shown like a photo's location; `quill.py --location`.
 - [Tracks route](tracks_route/tracks_route_one_shot.md) — one-shot: the Music page moves to `/tracks/` (slides at `/tracks/slides/`); every old `/music` address redirects permanently.
 - [MIT Rap Club favicon](mitrapclub_favicon/mitrapclub_favicon_one_shot.md) — one-shot: mitrapclub.com's placeholder "Z" favicon becomes the cypherposium cube from the Underground wordmark, with matching app icons and launch images.

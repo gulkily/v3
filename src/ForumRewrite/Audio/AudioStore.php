@@ -42,7 +42,13 @@ final class AudioStore
     public function validateUpload(string $source, array $reference): void
     {
         $reference = AudioReference::validate($reference);
-        if (AudioInspector::inspect($source, $reference['title']) !== $reference) {
+        $actual = AudioInspector::inspect($source, $reference['title']);
+        // Browsers and the inspector may count MP3 metadata and padding frames differently.
+        if ($actual['type'] === 'mp3'
+            && abs($actual['milliseconds'] - $reference['milliseconds']) <= AudioReference::uploadMp3PaddingMilliseconds()) {
+            $actual['milliseconds'] = $reference['milliseconds'];
+        }
+        if ($actual !== $reference) {
             throw new RuntimeException('Audio bytes do not match the signed reference.');
         }
         $inventory = $this->listing();

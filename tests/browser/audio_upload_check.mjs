@@ -8,7 +8,7 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {chromium} from 'playwright-core';
 
-const strip = text => text.replace(/<\?php[\s\S]*?\?>/g, '');
+const strip = text => text.replace(/<\?(?:php|=)[\s\S]*?\?>/g, '');
 const fields = strip(readFileSync('templates/partials/audio_compose_fields.php', 'utf8'));
 const composer = readFileSync('templates/partials/composer.php', 'utf8');
 const start = composer.indexOf('<button type="button" class="audio-upload-choose"');
@@ -19,8 +19,18 @@ const dir = mkdtempSync(join(tmpdir(), 'audio-check-'));
 const m4a = readFileSync('tests/fixtures/audio/voice.m4a');
 const at = m4a.indexOf('mvhd');
 const scale = m4a.readUInt32BE(at + 4 + 12);
-const long = Buffer.from(m4a); long.writeUInt32BE(scale * 240, at + 4 + 16);
-writeFileSync(join(dir, 'long.m4a'), long);
+for (const seconds of [240, 420, 421]) {
+  const track = Buffer.from(m4a);
+  track.writeUInt32BE(scale * seconds, at + 4 + 16);
+  writeFileSync(join(dir, seconds + '.m4a'), track);
+}
+for (const size of [18 * 1024 * 1024, 18 * 1024 * 1024 + 1]) {
+  const track = Buffer.alloc(size);
+  m4a.copy(track);
+  track.writeUInt32BE(size - m4a.length, m4a.length);
+  track.write('free', m4a.length + 4);
+  writeFileSync(join(dir, size + '.m4a'), track);
+}
 writeFileSync(join(dir, 'notes.mp3'), 'not audio at all\n'.repeat(20));
 
 const browser = await chromium.launch({executablePath: process.env.CHROMIUM_PATH || '/usr/bin/google-chrome', headless: true, args: ['--no-sandbox']});
@@ -33,10 +43,14 @@ try {
     return route.fulfill({contentType: 'text/plain', body: answer(id)});
   });
   await page.goto('https://audio.test/');
+  for (const file of ['site.css', 'theme-gloss.css', 'theme-mitrapclub.css', 'compose.css']) {
+    await page.addStyleTag({path: 'public/assets/' + file});
+  }
+  await page.locator('html').evaluate(html => { html.dataset.theme = 'glossdark'; });
   await page.addScriptTag({path: 'public/assets/audio_upload.js'});
   const open = async id => {
     await page.evaluate(([fields, item, id]) => {
-      document.body.innerHTML = `<form>${fields}<div class="menu">${item}</div></form>`;
+      document.body.innerHTML = `<form><textarea name="body"></textarea>${fields}<div class="menu">${item}</div></form>`;
       ForumAudioUpload.bind(document.querySelector('form'), async () => id);
     }, [fields, menuItem, id]);
     await page.waitForTimeout(150);
@@ -68,22 +82,62 @@ try {
     }));
   };
 
+  const draft = page.locator('textarea[name="body"]');
+  await draft.fill('Keep this draft when I remove the audio.');
+  const row = page.locator('.audio-upload-file');
+  const remove = page.getByRole('button', {name: 'Remove audio', exact: true});
+  assert.equal(await row.isVisible(), false, 'no attachment row before choosing a file');
+
+  const assertAttachmentFits = async () => {
+    const rowBox = await row.boundingBox();
+    const removeBox = await remove.boundingBox();
+    const detailsBox = await row.locator('.audio-upload-details').boundingBox();
+    assert.ok(removeBox.width >= 44 && removeBox.height >= 44, 'Remove has a touch target');
+    assert.ok(removeBox.x >= detailsBox.x + detailsBox.width, 'Remove sits beside the file details');
+    assert.ok(removeBox.x + removeBox.width <= rowBox.x + rowBox.width, 'Remove stays inside the row');
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false, 'the page fits the viewport');
+  };
+
   const voice = await pick('tests/fixtures/audio/voice.m4a');
   assert.equal(voice.shown, true);
   assert.equal(voice.name, 'voice.m4a');
   assert.match(voice.meta, /^0:02 · \d+ KiB$/, 'shows length and size: ' + voice.meta);
   assert.equal(voice.status, '');
   assert.equal(voice.label, 'Replace audio');
+  assert.equal(await remove.textContent(), 'Remove');
+  await assertAttachmentFits();
+  assert.ok((await row.boundingBox()).height < 80, 'ordinary attachment stays compact');
+
+  await page.setViewportSize({width: 320, height: 844});
+  const longName = 'UnbrokenAudioFilename'.repeat(4) + '.m4a';
+  assert.equal((await pick({name: longName, mimeType: 'audio/mp4', buffer: m4a})).name, longName);
+  await assertAttachmentFits();
+
+  await page.setViewportSize({width: 1280, height: 844});
+  await page.locator('html').evaluate(html => { html.dataset.theme = 'mitrapclub'; });
   const mp3 = await pick('tests/fixtures/audio/cbr.mp3');
   assert.match(mp3.meta, /^0:02 · /, 'mp3 length: ' + mp3.meta);
+  await assertAttachmentFits();
 
-  for (const path of ['tests/fixtures/audio/tone.wav', join(dir, 'notes.mp3'), join(dir, 'long.m4a')]) {
+  for (const path of ['tests/fixtures/audio/tone.wav', join(dir, 'notes.mp3'), join(dir, '240.m4a'), join(dir, '18874368.m4a')]) {
     const refused = await pick(path);
-    assert.equal(refused.status, 'Export as MP3 or M4A, three minutes or less.', path);
+    assert.equal(refused.status, 'Export as MP3 or M4A, at most 3 minutes and 8 MiB.', path);
   }
 
-  await page.click('.audio-upload-remove');
+  await page.locator('.audio-compose-fields').evaluate(fields => {
+    fields.dataset.maxMinutes = '7';
+    fields.dataset.maxBytes = String(18 * 1024 * 1024);
+    fields.dataset.uploadRefusal = 'Export as MP3 or M4A, at most 7 minutes and 18 MiB.';
+  });
+  assert.match((await pick(join(dir, '420.m4a'))).meta, /^7:00 · /);
+  assert.equal((await pick(join(dir, '421.m4a'))).status, 'Export as MP3 or M4A, at most 7 minutes and 18 MiB.');
+  assert.match((await pick(join(dir, '18874368.m4a'))).meta, /18432 KiB$/);
+  assert.equal((await pick(join(dir, '18874369.m4a'))).status, 'Export as MP3 or M4A, at most 7 minutes and 18 MiB.');
+
+  await remove.focus();
+  await page.keyboard.press('Enter');
   assert.equal(await page.evaluate(() => document.querySelector('.audio-compose-fields').hidden), true, 'remove clears it');
+  assert.equal(await draft.inputValue(), 'Keep this draft when I remove the audio.');
   console.log('ok audio upload check');
 } finally {
   await browser.close();

@@ -37,7 +37,7 @@ final class AudioController
             return;
         }
         // Cheap per request: iPhone Safari asks for many small ranges while playing and seeking, so
-        // re-reading and hashing up to 8 MB each time would load the server. The store only ever
+        // re-reading and hashing the entire file each time would load the server. The store only ever
         // writes a file under its hash after AudioInspector has checked its bytes (AudioStore::put),
         // and files are never rewritten, so the name, the extension and the size are enough here.
         try {
@@ -78,7 +78,7 @@ final class AudioController
             $handle = fopen($path, 'rb');
             if ($handle === false) { return; }
             fseek($handle, $start);
-            // Stream in pieces so a whole-file answer doesn't hold 8 MB in memory.
+            // Stream in pieces so a whole-file answer doesn't hold the recording in memory.
             for ($left = $end - $start + 1; $left > 0 && !feof($handle); $left -= strlen($chunk)) {
                 $chunk = (string) fread($handle, min(262144, $left));
                 if ($chunk === '') { break; }

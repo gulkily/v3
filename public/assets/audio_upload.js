@@ -3,7 +3,7 @@
 // (AudioInspector), so this check is for a quick, kind answer, not for safety.
 (function () {
   'use strict';
-  var REFUSAL = 'Export as MP3 or M4A, three minutes or less.';
+  var REFUSAL = 'Export as MP3 or M4A, at most 3 minutes and 8 MiB.';
   var MAX_BYTES = 8 * 1024 * 1024;
   var MAX_MS = 180000;
 
@@ -55,16 +55,17 @@
     });
   }
 
-  function check(file) {
-    if (!file || file.size < 1 || file.size > MAX_BYTES) return Promise.reject(new Error(REFUSAL));
+  function check(file, maxBytes, maxMilliseconds, mp3PaddingMilliseconds, refusal) {
+    if (!file || file.size < 1 || file.size > maxBytes) return Promise.reject(new Error(refusal));
     return file.arrayBuffer().then(function (buffer) {
       var bytes = new Uint8Array(buffer);
       var type = sniff(bytes);
-      if (!type) throw new Error(REFUSAL);
+      if (!type) throw new Error(refusal);
       var header = type === 'm4a' ? m4aMilliseconds(bytes) : null;
       return (header !== null ? Promise.resolve(header) : duration(file)).then(function (ms) {
         // A length this browser can't read is left to the server, which reads it from the bytes.
-        if (ms !== null && ms > MAX_MS) throw new Error(REFUSAL);
+        var maxDuration = maxMilliseconds + (type === 'mp3' ? mp3PaddingMilliseconds : 0);
+        if (ms !== null && ms > maxDuration) throw new Error(refusal);
         return { file: file, type: type, milliseconds: ms };
       });
     });
@@ -84,7 +85,12 @@
     if (!file) return;
     var state = { file: null, name: file.name, error: null, promise: null };
     form.__audioState = state;
-    state.promise = check(file).then(function (checked) {
+    var fields = form.querySelector('.audio-compose-fields');
+    var maxBytes = Number(fields && fields.dataset.maxBytes) || MAX_BYTES;
+    var maxMilliseconds = Number(fields && fields.dataset.maxMinutes) * 60000 || MAX_MS;
+    var mp3PaddingMilliseconds = Number(fields && fields.dataset.mp3PaddingMilliseconds) || 0;
+    var refusal = (fields && fields.dataset.uploadRefusal) || REFUSAL;
+    state.promise = check(file, maxBytes, maxMilliseconds, mp3PaddingMilliseconds, refusal).then(function (checked) {
       if (form.__audioState === state) Object.assign(state, checked);
     }).catch(function (error) {
       if (form.__audioState === state) state.error = error;

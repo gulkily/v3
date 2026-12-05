@@ -29,7 +29,7 @@ final class AudioAttachmentTest
         foreach ([
             ['type' => 'wav'],
             ['bytes' => AudioReference::MAX_BYTES + 1],
-            ['milliseconds' => 180_001],
+            ['milliseconds' => 420_001],
             ['milliseconds' => 0],
             ['title' => "line\nbreak"],
         ] as $bad) {
@@ -37,10 +37,46 @@ final class AudioAttachmentTest
             try { AudioReference::validate($bad + $reference); } catch (RuntimeException) { $refused = true; }
             assertTrue($refused, 'refuses ' . json_encode($bad));
         }
+        $sevenMinutes = array_replace($reference, ['bytes' => 18 * 1024 * 1024, 'milliseconds' => 420_000]);
+        assertSame($sevenMinutes, AudioReference::fromBody(AudioReference::line($sevenMinutes)));
         foreach (["$line\n$line", 'Audio-v1: nonsense'] as $body) {
             $refused = false;
             try { AudioReference::fromBody($body); } catch (RuntimeException) { $refused = true; }
             assertTrue($refused, 'refuses body ' . $body);
+        }
+    }
+
+    public function testUploadLimitFollowsTheSiteProfile(): void
+    {
+        $previous = getenv('FORUM_SITE_ID');
+        try {
+            foreach (['mitrapclub' => [420_000, 18], 'zenmemes' => [180_000, 8]] as $site => [$limit, $mebibytes]) {
+                putenv('FORUM_SITE_ID=' . $site);
+                AudioReference::assertUploadDuration($limit, 'm4a');
+                $mp3Limit = $limit + ($site === 'mitrapclub' ? 75 : 0);
+                AudioReference::assertUploadDuration($mp3Limit, 'mp3');
+                foreach (['m4a' => $limit, 'mp3' => $mp3Limit] as $type => $maxDuration) {
+                    $message = null;
+                    try {
+                        AudioReference::assertUploadDuration($maxDuration + 1, $type);
+                    } catch (RuntimeException $exception) {
+                        $message = $exception->getMessage();
+                    }
+                    assertSame(AudioReference::uploadRefusal(), $message, $site . ' ' . $type);
+                }
+
+                $bytes = $mebibytes * 1024 * 1024;
+                AudioReference::assertUploadSize($bytes);
+                $message = null;
+                try {
+                    AudioReference::assertUploadSize($bytes + 1);
+                } catch (RuntimeException $exception) {
+                    $message = $exception->getMessage();
+                }
+                assertSame(AudioReference::uploadRefusal(), $message, $site);
+            }
+        } finally {
+            putenv($previous === false ? 'FORUM_SITE_ID' : 'FORUM_SITE_ID=' . $previous);
         }
     }
 
@@ -68,17 +104,17 @@ final class AudioAttachmentTest
     {
         $root = $this->tempDir();
         try {
-            // A three-minute-and-a-bit MP3 made of silent MPEG-2.5 frames (8 kbps, 8 kHz: 72 ms each).
+            // A seven-minute-and-a-bit MP3 made of silent MPEG-2.5 frames (8 kbps, 8 kHz: 72 ms each).
             $frame = "\xff\xe3\x18\xc4" . str_repeat("\x00", 68);
-            file_put_contents($root . '/long.mp3', str_repeat($frame, 2520));
-            file_put_contents($root . '/short.mp3', str_repeat($frame, 2480));
-            assertTrue(AudioInspector::inspect($root . '/short.mp3')['milliseconds'] <= 180_000, 'just under three minutes is accepted');
+            file_put_contents($root . '/long.mp3', str_repeat($frame, 5840));
+            file_put_contents($root . '/short.mp3', str_repeat($frame, 5833));
+            assertTrue(AudioInspector::inspect($root . '/short.mp3')['milliseconds'] === 419_976, 'just under seven minutes is accepted');
 
-            // An M4A whose movie header says four minutes.
+            // An M4A whose movie header says eight minutes.
             $m4a = (string) file_get_contents(self::FIXTURES . 'voice.m4a');
             $at = strpos($m4a, 'mvhd');
             $timescale = unpack('N', substr($m4a, $at + 4 + 12, 4))[1];
-            file_put_contents($root . '/long.m4a', substr_replace($m4a, pack('N', $timescale * 240), $at + 4 + 16, 4));
+            file_put_contents($root . '/long.m4a', substr_replace($m4a, pack('N', $timescale * 480), $at + 4 + 16, 4));
 
             file_put_contents($root . '/big.mp3', str_repeat($frame, intdiv(AudioReference::MAX_BYTES, 72) + 1));
             file_put_contents($root . '/text.mp3', str_repeat("not audio\n", 100));
@@ -86,7 +122,7 @@ final class AudioAttachmentTest
             foreach ([self::FIXTURES . 'tone.wav', self::FIXTURES . 'video.mp4', self::FIXTURES . 'alac.m4a', $root . '/long.mp3', $root . '/long.m4a', $root . '/big.mp3', $root . '/text.mp3'] as $path) {
                 $message = null;
                 try { AudioInspector::inspect($path); } catch (RuntimeException $e) { $message = $e->getMessage(); }
-                assertSame(AudioReference::REFUSAL, $message, basename($path));
+                assertSame(AudioReference::uploadRefusal(), $message, basename($path));
             }
         } finally {
             exec('rm -rf ' . escapeshellarg($root));

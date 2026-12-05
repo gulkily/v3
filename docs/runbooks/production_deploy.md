@@ -79,6 +79,15 @@ Optional runtime setting:
 - `PRIVATE_MESSAGE_DATABASE_PATH`: optional private SQLite mailbox path; defaults to `<application-root>/state/private/messages.sqlite3`.
 - `PRIVATE_MESSAGE_HISTORY_SYNC_DATABASE_PATH`: separate private history-transfer SQLite path; defaults to `<application-root>/state/private/message_history_sync.sqlite3`. Must resolve to a different file from the mailbox.
 
+### Audio upload limits
+
+On the MIT Rap Club host, allow an 18 MiB audio attachment in PHP with
+`upload_max_filesize=18M` or higher and `post_max_size=25M` or higher. The
+multipart request also carries the signed post and can include an image up to
+5 MiB. Any web server or reverse proxy request body limit must also allow that
+request. Verify the effective settings for the PHP web SAPI. The app checks
+the file sizes independently.
+
 ## Writable Paths
 
 The web user must be able to write:

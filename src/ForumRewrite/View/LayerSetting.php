@@ -118,20 +118,21 @@ final class LayerSetting
     }
 
     /**
-     * The π: a small glyph in the bottom-right corner, quiet but findable on a phone (at 0.25
-     * opacity it vanished into textured themes), with a tap target of at least 44px that clears
-     * the iPhone safe areas. Lit (full opacity, theme link colour) while advanced is on. Styled
-     * here so pages stay the same for every visitor.
+     * The π: an outlined 44px circle in the bottom-right corner, clear of the iPhone safe areas
+     * (a bare faint glyph vanished into textured themes). Filled like the active nav tab while
+     * advanced is on. Styled here so pages stay the same for every visitor.
      */
     private static function piStyles(bool $advanced): string
     {
-        $css = ".layer-pi { position: fixed; right: env(safe-area-inset-right, 0px); bottom: env(safe-area-inset-bottom, 0px); z-index: 50; display: inline-flex;"
-            . " align-items: center; justify-content: center; min-width: 44px; min-height: 44px;"
-            . " color: var(--link, currentColor); opacity: 0.55; font-size: 1rem; line-height: 1; text-decoration: none; }\n"
-            . ".layer-pi:hover, .layer-pi:focus-visible { opacity: 0.8; }\n"
-            . ".layer-pi:focus-visible { outline: 2px solid currentColor; outline-offset: -6px; }\n";
+        $css = ".layer-pi { position: fixed; right: calc(env(safe-area-inset-right, 0px) + 6px); bottom: calc(env(safe-area-inset-bottom, 0px) + 6px); z-index: 50;"
+            . " display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; width: 44px; height: 44px;"
+            . " border: 2px solid var(--link, currentColor); border-radius: 50%; background: var(--panel, Canvas);"
+            . " color: var(--link, currentColor); opacity: 0.85; font-size: 1.5rem; line-height: 1; text-decoration: none; }\n"
+            . ".layer-pi:hover, .layer-pi:focus-visible { opacity: 1; }\n"
+            . ".layer-pi:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }\n";
         if ($advanced) {
-            $css .= ".layer-pi, .layer-pi:hover, .layer-pi:focus-visible { opacity: 1; color: var(--link, currentColor); font-weight: 700; }\n";
+            // Lit: filled like the active nav tab. The extra weight outranks themes' link colours (Underground: `:root:is([data-theme=…]) a`) so the glyph keeps readable ink.
+            $css .= ":root a.layer-pi[data-layer-switch], :root a.layer-pi[data-layer-switch]:hover, :root a.layer-pi[data-layer-switch]:focus-visible { opacity: 1; border-color: var(--active-bg, var(--link, currentColor)); background: var(--active-bg, var(--link, currentColor)); color: var(--active-ink, Canvas); font-weight: 700; }\n";
         }
 
         return $css;
