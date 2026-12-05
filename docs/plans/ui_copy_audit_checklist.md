@@ -71,6 +71,11 @@ rendered checks or deployment verification. Preserved prior evidence and limits.
 - Reconciled the stale Browser identity ready triage entry with its completed implementation record below. Local completion does not establish deployment to the live instance. Deployment/live verification and the original feedback-comment reply remain open, as does the separate production legacy-ownership acceptance task.
 - This review changed tracking only; no product changes, rendered checks, production inspection, or deployment were performed.
 
+## Audio attachment composer row — December 5, 2026
+
+- [x] Put filename, duration, size, and Remove in one row. The legend stays available to assistive technology. The checking and error messages appear below the row.
+- Chromium verified long filenames at 320px, Gloss Dark at 390px, and the MIT Rap Club theme at 1280px. Keyboard removal kept the draft. Both signed upload tests passed. Physical phone and production checks are pending. [One-shot record](audio_compose_attachment_row/audio_compose_attachment_row_one_shot.md)
+
 ## Image attachment copy reduction — October 23, 2026
 
 - [x] Attachment status now shows only dimensions and file size (for example, “175 × 68 · 2 KiB”). Removed the image description field from the shared composer and its unused field styling/visibility and lazy-signing selector. Existing preparation, error and recovery feedback remains.
