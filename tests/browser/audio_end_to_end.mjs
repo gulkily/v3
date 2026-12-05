@@ -2,6 +2,7 @@
 // the composer's ··· menu, posts it, and the thread shows the play bar; the served file is the
 // signed bytes, answers byte ranges (which Safari needs to play and seek) and downloads.
 // Run: CHROMIUM_PATH=... node tests/browser/audio_end_to_end.mjs
+// Add AUDIO_TEST_SITE=mitrapclub to upload a seven-minute MP3 on MIT Rap Club.
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {mkdtemp} from 'node:fs/promises';
@@ -27,7 +28,13 @@ const socket = createServer().listen(0, '127.0.0.1'); await once(socket, 'listen
 const base = `http://127.0.0.1:${port}`;
 const server = spawn('php', ['-d', `session.save_path=${root}/sessions`, '-d', 'upload_max_filesize=9M', '-d', 'post_max_size=10M', '-S', `127.0.0.1:${port}`, join(project, 'tests/Support/audio_browser_router.php')], {cwd: project, env});
 let log = ''; server.stderr.on('data', b => { log += b; });
-const memo = readFileSync(join(project, 'tests/fixtures/audio/voice.m4a'));
+const rapClub = env.AUDIO_TEST_SITE === 'mitrapclub';
+const frame = Buffer.alloc(72);
+frame.set([0xff, 0xe3, 0x18, 0xc4]); // Silent MPEG-2.5 frame, 8 kbps and 8 kHz.
+const audio = rapClub ? Buffer.concat(Array(5833).fill(frame)) : readFileSync(join(project, 'tests/fixtures/audio/voice.m4a'));
+const extension = rapClub ? 'mp3' : 'm4a';
+const duration = rapClub ? '7:00' : '0:02';
+const contentType = rapClub ? 'audio/mpeg' : 'audio/mp4';
 let browser;
 try {
   for (let i = 0; i < 100; i++) { try { await fetch(base + '/api/version'); break; } catch { await new Promise(r => setTimeout(r, 50)); } }
@@ -49,8 +56,8 @@ try {
   await form.locator('.compose-action-menu-toggle').click();
   const chooser = page.waitForEvent('filechooser');
   await form.locator('.audio-upload-choose').click();
-  await (await chooser).setFiles({name: 'Voice memo.m4a', mimeType: 'audio/x-m4a', buffer: memo});
-  await page.waitForFunction(() => /0:02 ·/.test(document.querySelector('[data-role="audio-upload-meta"]').textContent));
+  await (await chooser).setFiles({name: 'Recording.' + extension, mimeType: contentType, buffer: audio});
+  await page.waitForFunction(expected => document.querySelector('[data-role="audio-upload-meta"]').textContent.startsWith(expected + ' ·'), duration);
   await form.locator('[name="body"]').fill('Friday verse, take two');
   await form.locator('[name="subject"]').fill('Voice memo test');
   await form.locator('.compose-form-actions > button[type="submit"]').click();
@@ -60,22 +67,22 @@ try {
   await player.waitFor();
   assert.equal(await player.locator('.post-audio__bar').isVisible(), true, 'the play bar shows');
   assert.equal(await page.locator('audio:visible').count(), 0, 'native controls swapped out');
-  assert.match(await player.locator('.post-audio__time').textContent(), /0:00 \/ 0:02/);
-  const hash = createHash('sha256').update(memo).digest('hex');
+  assert.equal(await player.locator('.post-audio__time').textContent(), '0:00 / ' + duration);
+  const hash = createHash('sha256').update(audio).digest('hex');
   assert.equal(await player.getAttribute('data-audio-reference'), hash, 'the post names the memo by its hash');
   assert.ok(await page.getByText('Friday verse, take two').isVisible());
 
   const src = await player.locator('audio').getAttribute('src');
   const whole = await context.request.get(base + src);
   assert.equal(whole.status(), 200);
-  assert.equal(whole.headers()['content-type'], 'audio/mp4');
+  assert.equal(whole.headers()['content-type'], contentType);
   assert.equal(whole.headers()['accept-ranges'], 'bytes');
   assert.equal(createHash('sha256').update(await whole.body()).digest('hex'), hash, 'served bytes are the signed bytes');
   const probe = await context.request.get(base + src, {headers: {Range: 'bytes=0-1'}});
   assert.equal(probe.status(), 206, 'Safari-style range probe');
-  assert.equal(probe.headers()['content-range'], `bytes 0-1/${memo.length}`);
+  assert.equal(probe.headers()['content-range'], `bytes 0-1/${audio.length}`);
   const download = await context.request.get(base + (await player.locator('.post-audio__download').getAttribute('href')));
-  assert.equal(download.headers()['content-disposition'], `attachment; filename="${hash}.m4a"`, 'named by its hash, like images');
+  assert.equal(download.headers()['content-disposition'], `attachment; filename="${hash}.${extension}"`, 'named by its hash, like images');
 
   assert.deepEqual(errors, [], 'no page errors');
   console.log('ok audio end to end');

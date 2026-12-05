@@ -55,16 +55,16 @@
     });
   }
 
-  function check(file) {
-    if (!file || file.size < 1 || file.size > MAX_BYTES) return Promise.reject(new Error(REFUSAL));
+  function check(file, maxMilliseconds, refusal) {
+    if (!file || file.size < 1 || file.size > MAX_BYTES) return Promise.reject(new Error(refusal));
     return file.arrayBuffer().then(function (buffer) {
       var bytes = new Uint8Array(buffer);
       var type = sniff(bytes);
-      if (!type) throw new Error(REFUSAL);
+      if (!type) throw new Error(refusal);
       var header = type === 'm4a' ? m4aMilliseconds(bytes) : null;
       return (header !== null ? Promise.resolve(header) : duration(file)).then(function (ms) {
         // A length this browser can't read is left to the server, which reads it from the bytes.
-        if (ms !== null && ms > MAX_MS) throw new Error(REFUSAL);
+        if (ms !== null && ms > maxMilliseconds) throw new Error(refusal);
         return { file: file, type: type, milliseconds: ms };
       });
     });
@@ -84,7 +84,10 @@
     if (!file) return;
     var state = { file: null, name: file.name, error: null, promise: null };
     form.__audioState = state;
-    state.promise = check(file).then(function (checked) {
+    var fields = form.querySelector('.audio-compose-fields');
+    var maxMilliseconds = Number(fields && fields.dataset.maxMinutes) * 60000 || MAX_MS;
+    var refusal = (fields && fields.dataset.uploadRefusal) || REFUSAL;
+    state.promise = check(file, maxMilliseconds, refusal).then(function (checked) {
       if (form.__audioState === state) Object.assign(state, checked);
     }).catch(function (error) {
       if (form.__audioState === state) state.error = error;

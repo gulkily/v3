@@ -201,7 +201,7 @@ final class FeatureFlagRegistry
             new FeatureFlagDefinition(
                 self::AUDIO_CONTENT_ENABLED,
                 'Audio attachments',
-                'Allow approved members to attach one MP3 or M4A recording to a post (three minutes and 8 MB at most). Off by default.',
+                'Allow approved members to attach one MP3 or M4A recording of up to 8 MiB to a post. Off by default.',
                 false,
                 self::AUDIO_CONTENT_ENABLED,
                 siteMutable: true,

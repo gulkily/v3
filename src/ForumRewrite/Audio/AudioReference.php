@@ -4,24 +4,45 @@ declare(strict_types=1);
 
 namespace ForumRewrite\Audio;
 
+use ForumRewrite\SiteProfileRegistry;
 use RuntimeException;
 
 /**
  * An audio attachment as portable text inside the signed post body, like Image-v1; never a storage URL.
  *
  * Line format: `Audio-v1: <sha256> <mp3|m4a> <bytes> <milliseconds>[ <title, rawurlencoded>]`.
- * One per post. Only MP3 and M4A (AAC), the formats every current browser plays, at most
- * three minutes and 8 MiB (Ilya, 2026-12-04).
+ * One MP3 or M4A (AAC) per post, up to 8 MiB. Portable references accept the longest
+ * supported recording, while each site applies its own limit to new uploads.
  */
 final class AudioReference
 {
     public const PREFIX = 'Audio-v1:';
     public const TYPES = ['mp3', 'm4a'];
     public const MAX_BYTES = 8 * 1024 * 1024;
-    public const MAX_MILLISECONDS = 180_000;
+    private const MIT_RAP_CLUB_UPLOAD_MINUTES = 7;
+    private const DEFAULT_UPLOAD_MINUTES = 3;
+    public const MAX_MILLISECONDS = self::MIT_RAP_CLUB_UPLOAD_MINUTES * 60_000;
     public const MAX_TITLE_BYTES = 200;
-    /** Shown whenever a file is refused, in the browser and on the server. */
-    public const REFUSAL = 'Export as MP3 or M4A, three minutes or less.';
+
+    public static function uploadLimitMinutes(): int
+    {
+        return SiteProfileRegistry::active()['name'] === 'mitrapclub'
+            ? self::MIT_RAP_CLUB_UPLOAD_MINUTES
+            : self::DEFAULT_UPLOAD_MINUTES;
+    }
+
+    public static function uploadRefusal(): string
+    {
+        $minutes = self::uploadLimitMinutes();
+        return 'Export as MP3 or M4A, ' . ($minutes === self::DEFAULT_UPLOAD_MINUTES ? 'three' : $minutes) . ' minutes or less.';
+    }
+
+    public static function assertUploadDuration(int $milliseconds): void
+    {
+        if ($milliseconds > self::uploadLimitMinutes() * 60_000) {
+            throw new RuntimeException(self::uploadRefusal());
+        }
+    }
 
     /**
      * @param array<string, mixed> $value
@@ -39,7 +60,7 @@ final class AudioReference
         }
         foreach (['bytes' => self::MAX_BYTES, 'milliseconds' => self::MAX_MILLISECONDS] as $key => $max) {
             if (!isset($value[$key]) || filter_var($value[$key], FILTER_VALIDATE_INT) === false || (int) $value[$key] < 1 || (int) $value[$key] > $max) {
-                throw new RuntimeException(self::REFUSAL);
+                throw new RuntimeException(self::uploadRefusal());
             }
         }
 

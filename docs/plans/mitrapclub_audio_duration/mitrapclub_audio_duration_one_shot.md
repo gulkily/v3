@@ -7,7 +7,7 @@ Extended estimates: enabled
 
 **Cycle estimate: 0.20**
 
-Status: Planning complete, ready for implementation.
+Status: Implementation verified locally. Merge and MIT Rap Club deployment are pending.
 Storage changes: none.
 
 ## Scope and authorization
@@ -26,6 +26,21 @@ Verify the rendered composer, acceptance through seven minutes and refusal above
 
 2026-12-05 UTC. Pristine intake was missed during source discovery. Execution entry projects 0.20 for profile-scoped policy, its existing browser/server integration, and boundary checks. Codex was a single exposed rater. Baseline `30cc9e2cffefb6d20fdecb2dd8bc80762f4d006c`. R1 sources were not re-verified. Parent: the [audio attachment cycle](../audio_files/audio_files_step4_implementation_summary.md).
 
-Planning commit: pending.
+Planning commit: `c110580f14b4870ce8127372b6ef0de6f0544ca8` on GitHub (local `3bd98e245cdb30092f601f67e68b63b04acda61d`, identical tree).
+
+*Codex, 2026-12-05 UTC*
+
+## Closeout
+
+The composer and signed post guard use the same profile-specific duration. The MIT Rap Club profile accepts seven minutes, while shared parsers and playback recognize a portable seven-minute reference. The other profiles accept new uploads up to three minutes. Each file is still capped at 8 MiB.
+
+- Focused PHP checks passed (32 tests). Browser file checks passed, including a 7:00 M4A and refusal of a 7:01 M4A. The signed end-to-end browser test passed with the default profile's M4A and MIT Rap Club's MP3 displayed as 7:00. It confirmed the post, player, byte ranges, download, and original bytes.
+- The smoke run plus focused checks found the same seven failures on the base and change. GnuPG cannot start its agent in this environment. The new run passed 529 of 536 tests, compared with 528 of 535 on base. The full suite was not run.
+- PHP and JavaScript syntax and `git diff --check` passed. The signed post retry path was preserved but not replayed separately.
+- The live site served the three-minute build at `30cc9e2c`. The deployment page exposed status only in this session. Production acceptance follows merge and an operator deploy.
+
+**Retrospective cycle scope: 0.20**
+
+One bounded change with boundary and publication checks. No additions or split. Maintainer fit and acceptance are pending.
 
 *Codex, 2026-12-05 UTC*

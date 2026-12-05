@@ -965,9 +965,13 @@ class LocalWriteService
     private function assertAudioAuthor(string $body, string $identity): ?array
     {
         $audio = \ForumRewrite\Audio\AudioReference::fromBody($body);
-        if ($audio !== null && (!$this->featureFlags->isEnabled(FeatureFlagRegistry::AUDIO_CONTENT_ENABLED) || !$this->isApprovedIdentity($identity))) {
+        if ($audio === null) {
+            return null;
+        }
+        if (!$this->featureFlags->isEnabled(FeatureFlagRegistry::AUDIO_CONTENT_ENABLED) || !$this->isApprovedIdentity($identity)) {
             throw new RuntimeException('Audio attachments require enabled audio support and an approved signing identity.');
         }
+        \ForumRewrite\Audio\AudioReference::assertUploadDuration($audio['milliseconds']);
         return $audio;
     }
 
