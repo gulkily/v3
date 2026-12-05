@@ -17,3 +17,15 @@ Check both theme variants at desktop and phone widths, including a narrow header
 Study history: P2 intake and execution entry both 0.04 against R1, single Codex estimate on 2026-12-05 UTC.
 
 *— Codex · 2026-12-05 UTC*
+
+## Implementation and verification
+
+Planning commit on GitHub: `ce7a870aa5b199764b3c85539b73ae4b6d0e9e7f`.
+
+The wordmark and headings use a shared Arial Black stack with system fallbacks and tighter tracking. The heading weight is 900. The existing ink treatment on the brand supplies its edge without adding a stroke that could thicken letters and affect nested controls.
+
+Static selector, font-token and whitespace checks passed. PHP was unavailable for the smoke suite. Chromium's executable was missing, so the desktop and phone fixture did not run. The full test suite was not run. Live deployment and visual acceptance are pending.
+
+Study closeout: retrospective 0.04, same rater, 2026-12-05 UTC.
+
+*— Codex · 2026-12-05 UTC*

@@ -10,6 +10,8 @@
   --ug-display-font: ui-rounded, "SF Pro Rounded", "Arial Rounded MT Bold",
                      "Nunito", "Varela Round", "Quicksand", system-ui,
                      -apple-system, "Segoe UI", sans-serif;
+  --ug-headline-font: "Arial Black", system-ui, -apple-system,
+                      "Segoe UI", Arial, sans-serif;
   --body-font: ui-rounded, "SF Pro Rounded", "Nunito", "Varela Round",
                system-ui, -apple-system, "Segoe UI", sans-serif;
   --ui-font: var(--ug-display-font);
@@ -207,12 +209,12 @@
      box down to cover them and take the same off the margin so layout holds. */
   margin: 0 0 calc(0.6rem - 0.2em);
   padding-bottom: 0.2em;
-  font-family: var(--ug-display-font);
+  font-family: var(--ug-headline-font);
   font-size: clamp(2.3rem, 8vw, 3.8rem);
   font-weight: 900;
   line-height: 0.95;
-  letter-spacing: -0.02em;
-  word-spacing: 0.08em;
+  letter-spacing: -0.04em;
+  word-spacing: 0.02em;
   text-transform: lowercase;
   color: var(--ug-blue);
   background: var(--ug-grain) 0 0 / 120px 120px, var(--ug-blue);
@@ -240,9 +242,9 @@
 :root:is([data-theme="underground"], [data-theme="undergrounddark"]) h1,
 :root:is([data-theme="underground"], [data-theme="undergrounddark"]) h2,
 :root:is([data-theme="underground"], [data-theme="undergrounddark"]) h3 {
-  font-family: var(--ug-display-font);
-  font-weight: 800;
-  letter-spacing: -0.015em;
+  font-family: var(--ug-headline-font);
+  font-weight: 900;
+  letter-spacing: -0.03em;
   color: var(--ug-blue);
 }
 
