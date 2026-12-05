@@ -27,11 +27,11 @@ final class AudioInspector
     {
         clearstatcache(true, $path);
         if (is_link($path) || !is_file($path)) {
-            throw new RuntimeException(AudioReference::REFUSAL);
+            throw new RuntimeException(AudioReference::uploadRefusal());
         }
         $size = filesize($path);
         if ($size === false || $size < 1 || $size > AudioReference::MAX_BYTES) {
-            throw new RuntimeException(AudioReference::REFUSAL);
+            throw new RuntimeException(AudioReference::uploadRefusal());
         }
         $bytes = file_get_contents($path);
         if ($bytes === false) {
@@ -88,7 +88,7 @@ final class AudioInspector
         }
         // Real MP3s are frames from the first to the last byte; allow a short tail (padding, a tag).
         if ($frames < self::MIN_MP3_FRAMES || $rate === 0 || $end - $offset > 4096) {
-            throw new RuntimeException(AudioReference::REFUSAL);
+            throw new RuntimeException(AudioReference::uploadRefusal());
         }
 
         return (int) round($samples * 1000 / $rate);
@@ -124,12 +124,12 @@ final class AudioInspector
         $boxes = self::boxes($bytes, 0, strlen($bytes));
         $ftyp = $boxes[0] ?? null;
         if ($ftyp === null || $ftyp['type'] !== 'ftyp') {
-            throw new RuntimeException(AudioReference::REFUSAL);
+            throw new RuntimeException(AudioReference::uploadRefusal());
         }
         $moov = self::first($boxes, 'moov');
         $mvhd = $moov === null ? null : self::first(self::boxes($bytes, $moov['start'], $moov['end']), 'mvhd');
         if ($mvhd === null) {
-            throw new RuntimeException(AudioReference::REFUSAL);
+            throw new RuntimeException(AudioReference::uploadRefusal());
         }
         $body = substr($bytes, $mvhd['start'], $mvhd['end'] - $mvhd['start']);
         if (ord($body[0] ?? "\xff") === 1 && strlen($body) >= 32) {
@@ -139,10 +139,10 @@ final class AudioInspector
             $timescale = unpack('N', substr($body, 12, 4))[1];
             $duration = unpack('N', substr($body, 16, 4))[1];
         } else {
-            throw new RuntimeException(AudioReference::REFUSAL);
+            throw new RuntimeException(AudioReference::uploadRefusal());
         }
         if ($timescale < 1 || $duration < 1) {
-            throw new RuntimeException(AudioReference::REFUSAL);
+            throw new RuntimeException(AudioReference::uploadRefusal());
         }
 
         // One or more sound tracks coded as AAC, and no video: an audio file browsers can all play.
@@ -153,17 +153,17 @@ final class AudioInspector
             }
             $handler = self::trackHandler($bytes, $trak);
             if ($handler === 'vide') {
-                throw new RuntimeException(AudioReference::REFUSAL);
+                throw new RuntimeException(AudioReference::uploadRefusal());
             }
             if ($handler === 'soun') {
                 if (!str_contains(substr($bytes, $trak['start'], $trak['end'] - $trak['start']), 'mp4a')) {
-                    throw new RuntimeException(AudioReference::REFUSAL);
+                    throw new RuntimeException(AudioReference::uploadRefusal());
                 }
                 $sound = true;
             }
         }
         if (!$sound) {
-            throw new RuntimeException(AudioReference::REFUSAL);
+            throw new RuntimeException(AudioReference::uploadRefusal());
         }
 
         return (int) round($duration * 1000 / $timescale);
@@ -204,7 +204,7 @@ final class AudioInspector
                 $size = $end - $offset;
             }
             if ($size < $header || $offset + $size > $end) {
-                throw new RuntimeException(AudioReference::REFUSAL);
+                throw new RuntimeException(AudioReference::uploadRefusal());
             }
             $boxes[] = ['type' => $type, 'start' => $offset + $header, 'end' => $offset + $size];
             $offset += $size;

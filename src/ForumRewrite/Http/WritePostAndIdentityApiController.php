@@ -191,7 +191,7 @@ final class WritePostAndIdentityApiController
 
         if (str_starts_with((string) ($_SERVER['CONTENT_TYPE'] ?? ''), 'multipart/form-data')
             && (int) ($_SERVER['CONTENT_LENGTH'] ?? 0) > 0 && $_POST === [] && $_FILES === []) {
-            $this->routeServices->sendJson(['status' => 'error', 'error' => 'Upload is empty or exceeds the server upload limit. Keep the draft, reselect the file (images at most 5 MiB, audio at most 8 MiB), and ask the operator to check PHP request limits.'], 413);
+            $this->routeServices->sendJson(['status' => 'error', 'error' => 'Upload is empty or exceeds the server upload limit. Keep the draft, reselect the file (images at most 5 MiB, audio at most ' . \ForumRewrite\Audio\AudioReference::uploadLimitMiB() . ' MiB), and ask the operator to check PHP request limits.'], 413);
             return;
         }
 
@@ -228,6 +228,7 @@ final class WritePostAndIdentityApiController
                 }
                 // The type comes from the bytes (AudioInspector), never from the browser's label.
                 $audioPath = $file['tmp_name'];
+                \ForumRewrite\Audio\AudioReference::assertUploadSize((int) ($file['size'] ?? 0));
                 \ForumRewrite\Audio\AudioInspector::inspect($audioPath);
                 if (isset($input['canonical_record_base64']) && !isset($input['canonical_record'])) {
                     $decoded = base64_decode((string) $input['canonical_record_base64'], true);
