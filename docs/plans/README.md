@@ -9,6 +9,7 @@ workflow meaning. Missing steps are not reconstructed. Standalone assessments,
 checklists, and proposals remain at the top level or in the collections below.
 
 ## Awaiting review before merge
+- [Rap Club poster typography](rap_club_poster_type/rap_club_poster_type_one_shot.md) — heavier display lettering for both Underground themes.
 - [Compact audio attachment](audio_compose_attachment_row/audio_compose_attachment_row_one_shot.md) — shared composer attachment row and Remove action.
 - [MIT Rap Club audio duration](mitrapclub_audio_duration/mitrapclub_audio_duration_one_shot.md) — one-shot for seven-minute audio attachments on the Rap Club site.
 - [Schema change visibility](schema_change_visibility/schema_change_visibility_one_shot.md) — one-shot: plans, PRs and commits call out read-model schema changes up front, a test fails when the schema changes without a spec entry, and new columns must justify why existing data can't serve.
