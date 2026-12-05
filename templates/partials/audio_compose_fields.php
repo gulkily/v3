@@ -10,6 +10,13 @@
           data-upload-refusal="<?= htmlspecialchars(\ForumRewrite\Audio\AudioReference::uploadRefusal(), ENT_QUOTES, 'UTF-8') ?>" hidden>
   <legend class="audio-compose-legend">Audio</legend>
   <input type="file" name="audio" disabled accept="audio/mpeg,audio/mp4,audio/x-m4a,.mp3,.m4a" aria-label="Attach audio" tabindex="-1" class="audio-upload-input" hidden>
-  <p class="audio-upload-file" hidden><span data-role="audio-upload-name"></span> <span class="meta" data-role="audio-upload-meta"></span> <button type="button" class="audio-upload-remove" aria-label="Remove audio" title="Remove audio"><span aria-hidden="true">×</span></button></p>
+  <p class="audio-upload-file" hidden>
+    <span class="audio-upload-icon" aria-hidden="true">♪</span>
+    <span class="audio-upload-details">
+      <span data-role="audio-upload-name"></span>
+      <span class="meta" data-role="audio-upload-meta"></span>
+    </span>
+    <button type="button" class="audio-upload-remove" aria-label="Remove audio">Remove</button>
+  </p>
   <p class="meta audio-upload-status" role="status" aria-live="polite"></p>
 </fieldset>

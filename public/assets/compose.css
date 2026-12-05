@@ -150,8 +150,8 @@
   }
 }
 
-.image-compose-fields { min-width: 0; border: 0; padding: 0; margin: .5rem 0; }
-.image-compose-legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.image-compose-fields, .audio-compose-fields { min-width: 0; border: 0; padding: 0; margin: .5rem 0; }
+.image-compose-legend, .audio-compose-legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .image-compose-fields[hidden], .image-upload-recovery[hidden], .image-compose-fields [hidden] { display: none !important; }
 .image-upload-dropzone { position: relative; display: flex; align-items: center; flex-wrap: wrap; gap: .5rem; padding: 0; border: 0; }
 .image-upload-dropzone.is-dragging { outline: 3px dashed var(--accent-color, #356bd8); outline-offset: 4px; }
@@ -176,6 +176,55 @@
 .image-photo-detail-name { font-weight: 600; }
 .image-photo-detail .meta { font-weight: normal; }
 .image-photo-detail-warning { color: var(--status-warning, #8a5a00); }
+
+.audio-upload-file {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: .65rem;
+  margin: 0;
+  padding: .4rem .6rem;
+  border: 1px solid var(--line);
+  border-radius: .65rem;
+  background: var(--button-bg);
+}
+.audio-upload-file[hidden] { display: none; }
+.audio-upload-icon {
+  display: grid;
+  place-items: center;
+  width: 1.35rem;
+  height: 1.6rem;
+  border: 1px solid currentColor;
+  border-radius: .2rem;
+  color: var(--ink-soft);
+  line-height: 1;
+}
+.audio-upload-details {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  line-height: 1.35;
+}
+.audio-upload-details [data-role="audio-upload-name"] { font-weight: 600; }
+.audio-upload-details .meta { display: block; }
+.audio-upload-details .meta:empty { display: none; }
+.audio-upload-file .audio-upload-remove {
+  width: auto;
+  min-width: 44px;
+  min-height: 44px;
+  margin: 0;
+  padding: .3rem .7rem;
+  background: transparent;
+  font-size: .9rem;
+  touch-action: manipulation;
+}
+.audio-upload-file .audio-upload-remove:focus-visible {
+  outline: 2px solid var(--active-line);
+  outline-offset: 2px;
+}
+.audio-upload-status { margin: .4rem 0 0; overflow-wrap: anywhere; }
+.audio-upload-status:empty { margin: 0; }
+.audio-upload-status[data-error="true"] { color: var(--status-error); }
+
 @media (max-width: 480px) {
   .compose-form-actions { flex-wrap: wrap; }
   .compose-form-actions > button { flex: 1 1 44%; min-height: 44px; overflow-wrap: normal; }
