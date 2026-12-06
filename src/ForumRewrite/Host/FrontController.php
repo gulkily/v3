@@ -693,6 +693,7 @@ final class FrontController
     private function renderConfigurationError(string $details): string
     {
         return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
+            . '<meta name="format-detection" content="telephone=no, date=no, address=no, email=no">'
             . '<title>Configuration Error</title><link rel="stylesheet" href="/assets/site.css"></head><body>'
             . '<div class="shell"><header class="site-header"><p class="eyebrow">'
             . htmlspecialchars(SiteConfig::displayName(), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8')
@@ -716,6 +717,7 @@ final class FrontController
     private function renderUnexpectedError(): string
     {
         return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
+            . '<meta name="format-detection" content="telephone=no, date=no, address=no, email=no">'
             . '<title>Temporarily Unavailable</title><link rel="stylesheet" href="/assets/site.css"></head><body>'
             . '<div class="shell"><header class="site-header"><p class="eyebrow">'
             . htmlspecialchars(SiteConfig::displayName(), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8')
@@ -738,6 +740,7 @@ final class FrontController
         $e = static fn (string $value): string => htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 
         return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
+            . '<meta name="format-detection" content="telephone=no, date=no, address=no, email=no">'
             . self::retryRefreshTag()
             . '<title>' . $e($title) . '</title><link rel="stylesheet" href="/assets/site.css"></head><body class="wait-page">'
             . '<div class="shell"><header class="site-header"><p class="eyebrow">' . $e(SiteConfig::displayName()) . '</p></header>'
