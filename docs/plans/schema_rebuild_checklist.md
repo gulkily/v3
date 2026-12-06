@@ -33,6 +33,8 @@ Item 3 is from reading the code, not from a log on zenmemes.com; cycle 1 starts 
 - [ ] A launch counts as dead when its task has no heartbeat for a set time (around 60 s); the next page request requeues the task and starts a new worker, up to a small cap (3)
 - [ ] The detached worker writes to a log file in the task-queue directory instead of `/dev/null`; the last lines are shown under "Details" on the Deploy page and the wait page (operators only)
 - [ ] When the cap is reached, the wait page says the rebuild failed (not "Back in a moment"), and Tools / Deploy shows a "Retry rebuild" button (uses `resetAutomaticRecovery`)
+- [ ] The worker releases a dead claim by heartbeat (not after 900 s); the Deploy page shows whether cron runs and the `./v3 cron` line when it doesn't
+- [ ] A host that can't start a worker at all shows the failed state with that reason
 - [ ] Each finished rebuild records its total time and phase times, shown on the Deploy page next to the deploy that caused it, so "takes a long time" has numbers
 
 ## 2. `rebuild_resume`: a rebuild made of small steps that can resume
@@ -44,6 +46,7 @@ Proposed 2026-12-06 after Ilya asked whether the rebuild can be resumed; makes c
 - [ ] Long phases (posts, labels, reactions, activity, commits) commit in batches with a cursor (the sorted source path or commit position), so a restart loses at most one batch
 - [ ] Later phases read what they need back from the candidate's tables instead of the in-memory corpus, which also bounds memory
 - [ ] When HEAD moved during the build, finish at the starting HEAD, then apply the commits since with the incremental updater; build again only if that fails. Drops the build-under-the-write-lock step
+- [ ] When no worker can start (from `rebuild_liveness` Option D), page requests advance the rebuild one batch at a time
 - [ ] Orphan candidates from other schema identities or older HEADs are deleted at the start of a rebuild
 - [ ] Test: kill the worker in each phase and in the middle of a batch; the next worker finishes and the result matches an uninterrupted build table for table
 

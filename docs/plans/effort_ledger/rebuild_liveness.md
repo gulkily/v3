@@ -1,0 +1,11 @@
+# Cycle v3/rebuild_liveness
+
+| Stable cycle ID | Status | Scope / reference / protocol | Projected total | Canonical checkpoints | Parent / acceptance |
+| --- | --- | --- | --- | --- | --- |
+| `v3/rebuild_liveness` | Approved Step 1; Step 2 in progress | v2 / R1 / P2 | 0.6 (v1: 0.5) | [Step 1](../rebuild_liveness/rebuild_liveness_step1_solution_assessment.md#study-checkpoint) | Cycle 1 of the schema rebuild checklist; maintainer judgment pending |
+
+2026-12-06 — Step 1 handoff. Intake and projected total **0.5** (A 0.5, B 0.4, C 0.8, non-additive), single exposed Claude rater, no pristine intake. Baseline `6c15b8a0d`.
+
+2026-12-06 — Step 1 revised to Option D (all three combined), scope v2. Projected total **0.6**.
+
+2026-12-06 — Approved Step 1 (Option D); projected total 0.6 reaffirmed.
