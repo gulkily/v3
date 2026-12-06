@@ -46,6 +46,6 @@ The switch and collapsed Options summary read “Formatted text”. Formatting h
 
 Final review: changed only the two UI strings, existing assertions, and cycle, concept and feedback records. No migration or dependency changes.
 
-Implementation commit: pending creation. Merge and deployment remain pending.
+Implementation commit: 4f92dbc9a. Merge and deployment remain pending.
 
 *Codex, 2026-12-06 UTC.*
