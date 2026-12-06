@@ -57,9 +57,48 @@ final class ReadModelResumeTest
             $messages = [];
             (new ReadModelCandidateBuilder($fixture->repository, $live, 'resume_test', static function (string $message) use (&$messages): void { $messages[] = $message; }, true))->build();
             $output = implode("\n", $messages);
-            assertSame(true, str_contains($output, 'index_corpus already built; skipped.'));
+            assertSame(true, str_contains($output, 'index_posts already built; skipped.'));
+            assertSame(true, str_contains($output, 'index_activity already built; skipped.'));
             assertSame(true, str_contains($output, 'index_commits already built; skipped.'));
             assertSame(false, str_contains($output, 'parsing post records'));
+        });
+    }
+
+    public function testACorpusPhaseResumesFromTheScratchFileWithoutParsingAgain(): void
+    {
+        $this->withFixture(function (RebuildHistoryFixture $fixture): void {
+            $expected = self::dump($this->cleanBuild($fixture, 'clean'));
+            $live = $fixture->root . '/corpus/model.sqlite';
+            $killAt = self::firstLineAfter($this->buildLines($fixture, 'probe'), 'index thread labels complete');
+            $this->killedBuild($fixture, $live, $killAt);
+            $scratch = ReadModelCandidateBuilder::resumablePath($fixture->repository, $live) . '.resume';
+            assertSame(true, is_file($scratch));
+
+            $messages = [];
+            $candidate = (new ReadModelCandidateBuilder($fixture->repository, $live, 'resume_test', static function (string $message) use (&$messages): void { $messages[] = $message; }, true))->build();
+            $output = implode("\n", $messages);
+            assertSame(false, str_contains($output, 'parsing post records'));
+            assertSame(true, str_contains($output, 'index thread subjects'));
+            assertSame([], self::differences($expected, self::dump($candidate)));
+            assertSame(false, is_file($scratch));
+        });
+    }
+
+    public function testAnEntryForAnUnfinishedPhaseAndATornTailAreIgnored(): void
+    {
+        $this->withFixture(function (RebuildHistoryFixture $fixture): void {
+            $expected = self::dump($this->cleanBuild($fixture, 'clean'));
+            $live = $fixture->root . '/torn/model.sqlite';
+            $killAt = self::firstLineAfter($this->buildLines($fixture, 'probe'), 'derive approval state complete');
+            $this->killedBuild($fixture, $live, $killAt);
+            $scratch = ReadModelCandidateBuilder::resumablePath($fixture->repository, $live) . '.resume';
+            // A killed attempt appended the next phase's entry but never committed it, then a
+            // second one died mid-append.
+            (new ForumRewrite\ReadModel\ReadModelResumeScratch($scratch))->append('index_thread_labels', [], ['threadLabelActivityEvents' => [['bogus' => true]]]);
+            file_put_contents($scratch, "999\nhalf an ent", FILE_APPEND);
+
+            $candidate = (new ReadModelCandidateBuilder($fixture->repository, $live, 'resume_test', null, true))->build();
+            assertSame([], self::differences($expected, self::dump($candidate)));
         });
     }
 

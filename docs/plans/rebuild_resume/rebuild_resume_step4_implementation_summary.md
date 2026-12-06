@@ -35,3 +35,21 @@ Baseline at `291978542`: smoke set plus ReadModelRebuildTaskHandlerTest, Automat
   - No caller uses resumable mode yet (Stage 5).
 
 *— Claude · 2026-12-06 UTC · Model: Claude Opus 5.5 (claude-opus-5-5)*
+
+## Stage 2 - Corpus phases resume through a scratch file
+
+**Original estimate: 0.12**
+**Retrospective: 0.1**
+
+- Changes:
+  - The single `index_corpus` phase is split into its twelve steps (`index_posts` to `index_activity`), each its own resumable phase.
+  - New `ReadModelResumeScratch`: an append-only file `<candidate>.resume`, one entry per finished corpus phase, in PHP's serialized form (an internal cache, not a human-facing record). Each entry holds the values the phase passes on (posts, profiles, approval state, attribution, profile counts) and the builder's running state (invalid-record counts, the three activity-event lists, source commit hashes).
+  - An entry is written just before its phase's commit. Loading keeps only entries for phases the candidate lists as finished, the last one winning, and cuts a torn tail so new entries line up.
+  - A fresh build deletes any old scratch; a finished build deletes it. When every corpus phase is finished, a resume keeps only the running state, not the corpus.
+  - Stage 1's `resume_count:` metadata keys are gone: the counts travel in the running state.
+- Verification:
+  - `ReadModelResumeTest` 7/7: the 70-point kill sweep now crosses every corpus phase boundary; a build killed after `index_thread_labels` resumes without parsing posts again and matches a clean build; an entry for an uncommitted phase plus a torn tail are ignored; the scratch file is gone after a finished build.
+  - `./v3 test --smoke ReadModelResumeTest ReadModelCandidateBuilderTest ReadModelBuilderTimingTest ReadModelRebuildTaskHandlerTest ActivityProjectionTest`: 515/515. Full suite not run.
+- Notes: memory use is as before, as agreed at Step 3. The scratch file holds the corpus once per phase that returns it (posts once), plus the running state after each phase.
+
+*— Claude · 2026-12-06 UTC · Model: Claude Opus 5.5 (claude-opus-5-5)*

@@ -49,6 +49,8 @@ final class ReadModelBuilder
     /** @var array<string, true> */
     private array $finishedPhases = [];
     private ?PDO $pdo = null;
+    /** @var array<string, mixed> values corpus phases pass on (posts, profiles, approval state…) */
+    private array $corpus = [];
 
     public function __construct(
         private readonly string $repositoryRoot,
@@ -84,9 +86,14 @@ final class ReadModelBuilder
         $this->sourceCommitShaByPath = [];
         $this->excludedPublicationPosts = $this->publicationExclusions;
         $this->pdo = $pdo;
+        $this->corpus = [];
         $this->finishedPhases = $this->resumable ? $this->loadFinishedPhases($pdo) : [];
+        if ($this->resumable && $this->finishedPhases === []) {
+            $this->scratch()->delete();
+        }
         if ($this->finishedPhases !== []) {
             $this->reportProgress('Read model: resuming; already built: ' . implode(', ', array_keys($this->finishedPhases)) . '.');
+            $this->restoreFromScratch();
         }
         if (!$this->resumable) {
             $pdo->beginTransaction();
@@ -98,28 +105,27 @@ final class ReadModelBuilder
             });
             $this->attributionCutoff = $this->measure('resolve_attribution_cutoff', fn (): ?string => VerifiedAttribution::resolveCutoff($this->repositoryRoot));
 
-            $this->phase('index_corpus', function () use ($pdo): void {
-                $posts = $this->measure('index_posts', fn (): array => $this->indexPosts($pdo));
-                $profiles = $this->measure('index_profiles', fn (): array => $this->indexProfiles($pdo));
-                $approvalState = $this->measure('derive_approval_state', fn (): array => $this->deriveApprovalState($profiles, $posts));
-                $this->measure('index_thread_labels', fn (): mixed => $this->indexThreadLabels($pdo, $approvalState));
-                $this->measure('index_thread_subjects', fn (): mixed => $this->indexThreadSubjects($pdo));
-                $this->measure('index_post_formats', fn (): mixed => $this->indexPostFormats($pdo));
-                $postAttribution = $this->measure('derive_post_attribution', fn (): array => $this->derivePostAttribution($posts));
-                $profileCounts = $this->measure('derive_profile_counts', fn (): array => $this->deriveProfileCounts($profiles, $posts, $postAttribution));
-                $this->measure('link_post_authors', fn (): mixed => $this->linkPostAuthors($pdo, $profiles, $approvalState, $profileCounts, $postAttribution));
-                $this->measure('index_post_reactions', fn (): mixed => $this->indexPostReactions($pdo, $approvalState));
-                $this->measure('index_instance', fn (): mixed => $this->indexInstance($pdo));
-                $this->measure('index_activity', fn (): mixed => $this->indexActivity($pdo, $posts));
-                $this->rememberCounts($pdo);
-            });
+            // Corpus phases pass values to each other in memory; a resumable build also keeps
+            // each phase's values in the scratch file so a later attempt can skip it.
+            $this->corpusPhase('index_posts', fn (): array => ['posts' => $this->measure('index_posts', fn (): array => $this->indexPosts($pdo))]);
+            $this->corpusPhase('index_profiles', fn (): array => ['profiles' => $this->measure('index_profiles', fn (): array => $this->indexProfiles($pdo))]);
+            $this->corpusPhase('derive_approval_state', fn (): array => ['approvalState' => $this->measure('derive_approval_state', fn (): array => $this->deriveApprovalState($this->corpus['profiles'], $this->corpus['posts']))]);
+            $this->corpusPhase('index_thread_labels', fn (): array => $this->none($this->measure('index_thread_labels', fn (): mixed => $this->indexThreadLabels($pdo, $this->corpus['approvalState']))));
+            $this->corpusPhase('index_thread_subjects', fn (): array => $this->none($this->measure('index_thread_subjects', fn (): mixed => $this->indexThreadSubjects($pdo))));
+            $this->corpusPhase('index_post_formats', fn (): array => $this->none($this->measure('index_post_formats', fn (): mixed => $this->indexPostFormats($pdo))));
+            $this->corpusPhase('derive_post_attribution', fn (): array => ['postAttribution' => $this->measure('derive_post_attribution', fn (): array => $this->derivePostAttribution($this->corpus['posts']))]);
+            $this->corpusPhase('derive_profile_counts', fn (): array => ['profileCounts' => $this->measure('derive_profile_counts', fn (): array => $this->deriveProfileCounts($this->corpus['profiles'], $this->corpus['posts'], $this->corpus['postAttribution']))]);
+            $this->corpusPhase('link_post_authors', fn (): array => $this->none($this->measure('link_post_authors', fn (): mixed => $this->linkPostAuthors($pdo, $this->corpus['profiles'], $this->corpus['approvalState'], $this->corpus['profileCounts'], $this->corpus['postAttribution']))));
+            $this->corpusPhase('index_post_reactions', fn (): array => $this->none($this->measure('index_post_reactions', fn (): mixed => $this->indexPostReactions($pdo, $this->corpus['approvalState']))));
+            $this->corpusPhase('index_instance', fn (): array => $this->none($this->measure('index_instance', fn (): mixed => $this->indexInstance($pdo))));
+            $this->corpusPhase('index_activity', fn (): array => $this->none($this->measure('index_activity', fn (): mixed => $this->indexActivity($pdo, $this->corpus['posts']))));
             // These source projections have all been written; do not retain
             // the corpus while building commit and signature evidence.
+            $this->corpus = [];
             $this->threadLabelActivityEvents = [];
             $this->postReactionActivityEvents = [];
             $this->profileNameActivityEvents = [];
             $this->sourceCommitShaByPath = [];
-            $this->restoreCounts($pdo);
             $this->phase('mark_activity_attribution', fn (): mixed => $this->measure('mark_activity_attribution', fn (): mixed => VerifiedAttribution::markActivity($pdo, $this->repositoryRoot, $this->attributionCutoff, false)));
             $this->phase('index_commits', fn (): mixed => $this->measure('index_commits', fn (): mixed => $this->indexCommits($pdo)));
             $this->phase('index_reaction_signatures', fn (): mixed => $this->measure('index_reaction_signatures', fn (): mixed => ReactionSignatureIndex::refresh($pdo, $this->repositoryRoot)));
@@ -137,6 +143,9 @@ final class ReadModelBuilder
                 $this->measure('write_metadata', fn (): mixed => $this->writeMetadata($pdo));
                 $this->measure('apply_verified_attribution', fn (): mixed => VerifiedAttribution::sync($pdo, $this->repositoryRoot, $this->attributionCutoff));
             }, final: true);
+            if ($this->resumable) {
+                $this->scratch()->delete();
+            }
             if (!$this->resumable) {
                 $this->measure('commit_read_model', fn (): bool => $pdo->commit());
             }
@@ -199,40 +208,54 @@ final class ReadModelBuilder
         $this->finishedPhases[$name] = true;
     }
 
-    /** Invalid-record counts outlive the corpus phase; a resumed build reads them back. */
-    private function rememberCounts(PDO $pdo): void
+    /**
+     * A corpus phase: its returned values join the in-memory corpus for later phases, and a
+     * resumable build saves them with the builder's running state before committing.
+     *
+     * @param \Closure():array<string, mixed> $work
+     */
+    private function corpusPhase(string $name, \Closure $work): void
     {
-        if (!$this->resumable) {
-            return;
-        }
-        $insert = $pdo->prepare('INSERT INTO metadata (key, value) VALUES (:key, :value)');
-        foreach ($this->countFields() as $name => $value) {
-            $insert->execute(['key' => self::RESUME_KEY_PREFIX . 'count:' . $name, 'value' => (string) $value]);
-        }
-    }
-
-    private function restoreCounts(PDO $pdo): void
-    {
-        if (!$this->resumable) {
-            return;
-        }
-        $query = $pdo->prepare('SELECT key, value FROM metadata WHERE key LIKE :prefix');
-        $query->execute(['prefix' => self::RESUME_KEY_PREFIX . 'count:%']);
-        foreach ($query->fetchAll(PDO::FETCH_KEY_PAIR) as $key => $value) {
-            $name = substr((string) $key, strlen(self::RESUME_KEY_PREFIX . 'count:'));
-            if (property_exists($this, $name)) {
-                $this->{$name} = (int) $value;
+        $this->phase($name, function () use ($name, $work): void {
+            $values = $work();
+            $this->corpus = array_merge($this->corpus, $values);
+            if ($this->resumable) {
+                $this->scratch()->append($name, $values, $this->runningState());
             }
+        });
+    }
+
+    /** @return array<string, mixed> for a phase that leaves nothing but rows and running state */
+    private function none(mixed $result): array
+    {
+        return [];
+    }
+
+    private function scratch(): ReadModelResumeScratch
+    {
+        return new ReadModelResumeScratch($this->databasePath . '.resume');
+    }
+
+    private function restoreFromScratch(): void
+    {
+        $saved = $this->scratch()->load($this->finishedPhases);
+        $this->corpus = isset($this->finishedPhases['index_activity']) ? [] : $saved['values'];
+        foreach ($saved['state'] ?? [] as $name => $value) {
+            $this->{$name} = $value;
         }
     }
 
-    /** @return array<string, int> */
-    private function countFields(): array
+    /** Builder fields corpus phases add to and later phases read; saved after every corpus phase. */
+    private function runningState(): array
     {
         return [
             'invalidThreadLabelRecordCount' => $this->invalidThreadLabelRecordCount,
             'invalidPostReactionRecordCount' => $this->invalidPostReactionRecordCount,
             'invalidThreadSubjectRecordCount' => $this->invalidThreadSubjectRecordCount,
+            'threadLabelActivityEvents' => $this->threadLabelActivityEvents,
+            'postReactionActivityEvents' => $this->postReactionActivityEvents,
+            'profileNameActivityEvents' => $this->profileNameActivityEvents,
+            'sourceCommitShaByPath' => $this->sourceCommitShaByPath,
         ];
     }
 
