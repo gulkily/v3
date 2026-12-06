@@ -58,3 +58,33 @@ Suggestion: None.
 ### Uncertain assessments
 
 No supported findings.
+
+## 2026-12-06 UTC — Step 3
+
+*— Claude · 2026-12-06 UTC · Model: Claude Opus 5.5 (claude-opus-5-5)*
+
+### Necessary/useful instructions
+
+Source: AGENTS.md "Read-model schema changes are loud", Storage changes line in Step 3.
+Observation: Writing the line forced a second look at the launch table; the existing attempts cap and a reused launch row avoid the task-queue change Steps 1–2 expected.
+Suggestion: Retain; the line pays off even when it ends up "none".
+
+Source: step3_development_plan_do.md, known-environment replay stage.
+Observation: Produced Stage 7's five scenarios and kept production evidence marked pending.
+Suggestion: Retain.
+
+### Redundant/unnecessary instructions
+
+No supported findings.
+
+### Inapplicable instructions
+
+Source: Documentation-only fields.
+Observation: Application change.
+Suggestion: None.
+
+### Uncertain assessments
+
+Source: Stage sizing (<=1 hour or <=50 lines).
+Observation: Stage 6 (Deploy page) is near the limit; left whole because its parts share one template and test.
+Suggestion: Say whether a shared template counts toward splitting.
