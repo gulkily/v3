@@ -341,7 +341,10 @@ final class FrontController
             return null;
         }
 
-        $automatic = new AutomaticReadModelRebuild($this->projectRoot);
+        $automatic = new AutomaticReadModelRebuild(
+            $this->projectRoot,
+            advanceRebuild: fn (\Closure $report): string => (new \ForumRewrite\TaskQueue\ReadModelRebuildSlice($this->repositoryRoot, $this->databasePath))->advance($report),
+        );
         $state = $automatic->request(AutomaticReadModelRebuild::SCHEMA_REASON);
 
         return [$state, $automatic->failure() ?? []];

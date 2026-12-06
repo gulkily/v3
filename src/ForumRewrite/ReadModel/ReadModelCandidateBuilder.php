@@ -12,6 +12,7 @@ final class ReadModelCandidateBuilder
 {
     /** @var array<string, float> */
     private array $timings = [];
+    private ?float $deadline = null;
 
     /**
      * @param bool $resumable build into a file named by schema and starting HEAD that a killed
@@ -50,6 +51,13 @@ final class ReadModelCandidateBuilder
             flock($lock, LOCK_UN);
             fclose($lock);
         }
+    }
+
+    /** A resumable build stops at its first commit after this time ({@see ReadModelBuilder::stopAfter()}). */
+    public function stopAfter(?float $deadline): self
+    {
+        $this->deadline = $deadline;
+        return $this;
     }
 
     /** @return array<string, float> phase timings of the last successful build */
@@ -157,7 +165,7 @@ final class ReadModelCandidateBuilder
         }
 
         // A failure keeps the file: its finished phases are the next attempt's head start.
-        $builder = $this->builder($candidatePath)->resumable();
+        $builder = $this->builder($candidatePath)->resumable()->stopAfter($this->deadline);
         $builder->rebuild();
         $this->timings = $builder->timings();
 

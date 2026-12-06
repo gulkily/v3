@@ -1778,7 +1778,11 @@ final class Application
             return;
         }
 
-        $automatic = new \ForumRewrite\TaskQueue\AutomaticReadModelRebuild($this->projectRoot);
+        $automatic = new \ForumRewrite\TaskQueue\AutomaticReadModelRebuild(
+            $this->projectRoot,
+            // With no worker, page requests finish a schema rebuild a few seconds at a time.
+            advanceRebuild: fn (\Closure $report): string => (new \ForumRewrite\TaskQueue\ReadModelRebuildSlice($this->repositoryRoot, $this->databasePath))->advance($report),
+        );
         // After a schema change no page works until the rebuild is done. Behind a hosting web
         // server, a rebuild inside a page request can be cut off by the host's time limit, after
         // which every later request starts again from zero, so a schema mismatch there always

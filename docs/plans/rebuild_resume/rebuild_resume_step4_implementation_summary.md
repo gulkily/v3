@@ -113,3 +113,26 @@ Baseline at `291978542`: smoke set plus ReadModelRebuildTaskHandlerTest, Automat
 - Notes: the wait is bounded so it can't hold a worker forever; a live-but-silent worker for 120 s is already the abnormal case `rebuild_liveness` handles.
 
 *— Claude · 2026-12-06 UTC · Model: Claude Opus 5.5 (claude-opus-5-5)*
+
+## Stage 6 - Page requests advance the build when no worker can start
+
+**Original estimate: 0.14**
+**Retrospective: 0.14**
+
+- Changes:
+  - `ReadModelBuilder::stopAfter(?float $deadline)`: a resumable build stops with `ReadModelSliceEnded` at its first commit after the deadline (phase end, write batch, evidence batch, saved parse batch). When out of time, batches end early, so a slice overruns by at most one item or one unsplittable call.
+  - `rememberedValue()`: `LabelOwnership::inactive()` (6 s on the copy, one call) is kept in the scratch file like the `git log` read, so it runs once per rebuild, not once per slice.
+  - New `ReadModelRebuildSlice::advance(\Closure $report): string` (`done`, `more`, `busy`): continues the resumable candidate for `BUDGET_SECONDS` (5 s), then swaps the finished file in under the write lock.
+  - `AutomaticReadModelRebuild` takes an optional `advanceRebuild` closure. Where it answered `failed` with `worker_unavailable` (start disabled or failed, before the 15-minute retry), a schema rebuild now runs one slice: claim the task, run the slice, then mark it completed, or hand it back unfinished with `requeueClaimed()` (no attempt spent). A slice that throws spends an attempt (`rebuild_slice_failed`); one the host cut off is released after 120 s of silence and spends one. After 3, the failed page as before.
+  - `Application` and `FrontController` pass a slice closure. Stale (readable) rebuilds are unchanged.
+- Verification:
+  - `ReadModelRequestRebuildTest`: new `testOldSchemaWhenNoWorkerCanStartIsFinishedByPageRequestsInSlices` (worker start fails; zero-second slices; dozens of requests, each "rebuilding", then the site; tables match a clean build apart from `rebuild_reason`; task completed after 1 attempt; one worker start tried; no candidate files left). New `testASliceThatKeepsFailingEndsInTheFailedPage` (rebuilding, rebuilding, failed with `attempts_used_up` and the error). It replaces the old "no worker means failed" case.
+  - `LocalAppSmokeTest::testFrontControllerMakesOnlyOneDisabledFallbackLaunchAttempt` updated: with `FORUM_TASK_QUEUE_AUTO_START=false`, the first request shows "Back in a moment" and rebuilds a slice, the second gets the site, and the worker start was tried once (`disabled`).
+  - On the replayed copy of zenmemes.com: 4 slices, 19.7 s in all, peak memory 50 MB. Every slice but the first stayed within 5 s; the first took 7.4 s because of the one `LabelOwnership::inactive()` call.
+  - `./v3 test --smoke ReadModelRequestRebuildTest AutomaticReadModelRebuildTest ReadModelRebuildTaskHandlerTest ReadModelResumeTest ReadModelBuilderTimingTest ReadModelCandidateBuilderTest ReadModelBusyPageTest TaskQueueStoreTest DeployPageTest`: 565/565. Full suite not run.
+- Notes:
+  - **For review:** `LabelOwnership::inactive()` is one silent 6 s call locally. On a host 5× slower, one slice runs about 35 s, past PHP's default 30 s limit; at 20× it's also past the 120 s silence rule for workers. Splitting it is outside this cycle; profiling it fits cycle 5.
+  - A repository with no Git HEAD has no resumable candidate, so a slice there builds the whole file in one request.
+  - The liveness `worker_unavailable` failed state still applies to stale rebuilds and when no slice closure is given (`AutomaticReadModelRebuildTest`).
+
+*— Claude · 2026-12-06 UTC · Model: Claude Opus 5.5 (claude-opus-5-5)*

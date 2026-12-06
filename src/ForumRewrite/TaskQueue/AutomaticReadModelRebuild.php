@@ -39,6 +39,13 @@ final class AutomaticReadModelRebuild
         private readonly ?DetachedTaskQueueLauncher $launcher = null,
         /** Stands in for time() in tests. */
         private readonly ?int $now = null,
+        /**
+         * Advances a schema rebuild by one time-boxed slice inside this request, for hosts that
+         * can't start a worker ({@see ReadModelRebuildSlice::advance()}). Null: report failed.
+         *
+         * @var (\Closure(\Closure(string):void):string)|null
+         */
+        private readonly ?\Closure $advanceRebuild = null,
     ) {
     }
 
@@ -115,7 +122,7 @@ final class AutomaticReadModelRebuild
                 // Starting one is cheap, so try again after the retry delay.
                 $retryAt = strtotime($launch['started_at']) + self::AUTOMATIC_RETRY_AFTER_SECONDS;
                 if ($retryAt > ($this->now ?? time())) {
-                    return $this->failed($store, 'worker_unavailable', $taskId, $launch['status'], gmdate('Y-m-d\\TH:i:s\\Z', $retryAt));
+                    return $this->withoutWorker($store, $taskId, $reason, $launch['status'], gmdate('Y-m-d\\TH:i:s\\Z', $retryAt));
                 }
                 $launchId = $store->reuseAutomaticRecoveryLaunch($reason, $taskId, $launch['started_at']);
                 return $launchId === null ? 'rebuilding' : $this->startWorker($store, $launchId, $reason);
@@ -209,7 +216,54 @@ final class AutomaticReadModelRebuild
 
         return $launchStatus === 'launched'
             ? 'rebuilding'
-            : $this->failed($store, 'worker_unavailable', $store->automaticRecoveryStatus($reason)['task_id'], $launchStatus, gmdate('Y-m-d\\TH:i:s\\Z', ($this->now ?? time()) + self::AUTOMATIC_RETRY_AFTER_SECONDS));
+            : $this->withoutWorker($store, (int) $store->automaticRecoveryStatus($reason)['task_id'], $reason, $launchStatus, gmdate('Y-m-d\\TH:i:s\\Z', ($this->now ?? time()) + self::AUTOMATIC_RETRY_AFTER_SECONDS));
+    }
+
+    /**
+     * No worker could start. A schema rebuild then advances one slice inside this request, so
+     * the page requests that keep arriving (the wait page reloads itself) finish it. Each slice
+     * claims the task and hands it back unfinished without spending an attempt; a slice that
+     * throws, or one the host cut off (silent), spends one.
+     *
+     * @return 'rebuilding'|'failed'
+     */
+    private function withoutWorker(SqliteTaskQueueStore $store, int $taskId, string $reason, string $launchStatus, string $nextTry): string
+    {
+        if ($this->advanceRebuild === null || $reason !== self::SCHEMA_REASON) {
+            return $this->failed($store, 'worker_unavailable', $taskId, $launchStatus, $nextTry);
+        }
+        $task = $store->findById($taskId);
+        if (($task['status'] ?? null) === 'running') {
+            // Another request's slice, or one the host cut off without a word.
+            $outcome = $store->releaseStalledTask($taskId);
+            if ($outcome === 'failed') {
+                return $this->failed($store, 'attempts_used_up', $taskId);
+            }
+            if ($outcome !== 'requeued') {
+                return 'rebuilding';
+            }
+        }
+        $claimed = $store->claimNext(1, $taskId);
+        if ($claimed === []) {
+            return ($store->findById($taskId)['status'] ?? null) === 'failed' ? $this->failed($store, 'attempts_used_up', $taskId) : 'rebuilding';
+        }
+        $claimedAt = (string) $claimed[0]['claimed_at'];
+        try {
+            $outcome = ($this->advanceRebuild)(static function (string $message) use ($store, $taskId): void {
+                $store->recordTaskProgress($taskId, $message);
+            });
+        } catch (Throwable $error) {
+            $task = $store->markFailed($taskId, 'rebuild_slice_failed', get_class($error) . ': ' . $error->getMessage(), true, $claimedAt);
+
+            return $task['status'] === 'failed' ? $this->failed($store, 'attempts_used_up', $taskId) : 'rebuilding';
+        }
+        if ($outcome === 'done') {
+            $store->markCompleted($taskId, $claimedAt);
+        } else {
+            $store->requeueClaimed($taskId);
+        }
+
+        return 'rebuilding';
     }
 
     private function path(): string

@@ -4920,15 +4920,17 @@ PHP;
             $store = new SqliteTaskQueueStore(new PDO('sqlite:' . $queuePath));
             $first = $this->renderFrontController($controller, 'GET', '/', []);
             $second = $this->renderFrontController($controller, 'GET', '/', []);
-            $recovery = $store->automaticRecoveryStatus(SqliteTaskQueueStore::READ_MODEL_SCHEMA_RECOVERY_REASON);
 
-            assertStringContains('This update didn’t finish', $first);
-            assertStringContains('reason: worker_unavailable', $first);
-            assertStringContains('worker start: disabled', $first);
-            assertSame($first, $second);
+            // No worker may start, so the first request rebuilt a slice itself; this small
+            // repository fits in one, and the second request gets the site.
+            assertStringContains('Back in a moment', $first);
+            assertStringNotContains('Back in a moment', $second);
+            assertStringNotContains('This update didn’t finish', $second);
+            $task = $store->latestByType(SqliteTaskQueueStore::REBUILD_READ_MODEL);
+            assertSame('completed', $task['status']);
             assertSame('disabled', $store->automaticRecoveryLaunchStatus(
                 SqliteTaskQueueStore::READ_MODEL_SCHEMA_RECOVERY_REASON,
-                $recovery['task_id'],
+                (int) $task['id'],
             ));
         } finally {
             $previousQueuePath === false ? putenv('FORUM_TASK_QUEUE_DATABASE_PATH') : putenv('FORUM_TASK_QUEUE_DATABASE_PATH=' . $previousQueuePath);

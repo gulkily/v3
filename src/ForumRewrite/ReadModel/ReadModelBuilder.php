@@ -55,6 +55,7 @@ final class ReadModelBuilder
     /** @var array<string, int> rows a loop's earlier attempt committed; its cursor never goes below */
     private array $writtenFloor = [];
     private static int $batchSize = 200;
+    private ?float $deadline = null;
     private static ?\Closure $itemHookForTests = null;
 
     public function __construct(
@@ -145,6 +146,7 @@ final class ReadModelBuilder
                     self::$itemHookForTests?->__invoke('activity_evidence');
                     $this->pdo->commit();
                     $this->pdo->beginTransaction();
+                    $this->stopIfOutOfTime();
                 } : null,
             )));
             $this->phase('finish', function () use ($pdo): void {
@@ -183,6 +185,30 @@ final class ReadModelBuilder
         return $this;
     }
 
+    /**
+     * Stop a resumable build at the first committed batch or phase after this time (from
+     * microtime(true)), by throwing {@see ReadModelSliceEnded}. For page requests that advance a
+     * rebuild a few seconds at a time when no worker can run it.
+     */
+    public function stopAfter(?float $deadline): self
+    {
+        $this->deadline = $deadline;
+        return $this;
+    }
+
+    private function outOfTime(): bool
+    {
+        return $this->deadline !== null && microtime(true) >= $this->deadline;
+    }
+
+    private function stopIfOutOfTime(): void
+    {
+        if ($this->resumable && $this->outOfTime()) {
+            $this->reportProgress('Read model: slice ended; the next request continues.');
+            throw new ReadModelSliceEnded('The rebuild slice ended; call again to continue.');
+        }
+    }
+
     /** @return array<string, true> phases a previous attempt finished, from the file's metadata */
     private function loadFinishedPhases(PDO $pdo): array
     {
@@ -219,6 +245,9 @@ final class ReadModelBuilder
         }
         $this->pdo->commit();
         $this->finishedPhases[$name] = true;
+        if (!$final) {
+            $this->stopIfOutOfTime();
+        }
     }
 
     /**
@@ -263,9 +292,10 @@ final class ReadModelBuilder
             }
             $results[$itemKey] = $pending[$itemKey] = $parse($item, $itemKey);
             self::$itemHookForTests?->__invoke($loop);
-            if ($this->resumable && count($pending) >= self::$batchSize) {
+            if ($this->resumable && (count($pending) >= self::$batchSize || $this->outOfTime())) {
                 $this->scratch()->appendBatch($key, $pending);
                 $pending = [];
+                $this->stopIfOutOfTime();
             }
         }
         if ($this->resumable && $pending !== []) {
@@ -299,13 +329,14 @@ final class ReadModelBuilder
     private function wroteRows(string $loop, int $count): void
     {
         self::$itemHookForTests?->__invoke($loop);
-        if (!$this->resumable || $count <= ($this->writtenFloor[$loop] ?? 0) || $count % self::$batchSize !== 0) {
+        if (!$this->resumable || $count <= ($this->writtenFloor[$loop] ?? 0) || ($count % self::$batchSize !== 0 && !$this->outOfTime())) {
             return;
         }
         $this->pdo->prepare('INSERT OR REPLACE INTO metadata (key, value) VALUES (:key, :value)')
             ->execute(['key' => $this->cursorKey($loop), 'value' => (string) $count]);
         $this->pdo->commit();
         $this->pdo->beginTransaction();
+        $this->stopIfOutOfTime();
     }
 
     private function cursorKey(string $loop): string
@@ -323,6 +354,27 @@ final class ReadModelBuilder
     public static function useBatchSizeForTests(int $size): void
     {
         self::$batchSize = max(1, $size);
+    }
+
+    /**
+     * A value computed in one blocking call, kept in the scratch file so a later attempt at
+     * the same phase (or the next page-request slice) doesn't compute it again.
+     */
+    private function rememberedValue(string $name, \Closure $compute): mixed
+    {
+        if (!$this->resumable) {
+            return $compute();
+        }
+        $key = 'value:' . $this->currentPhase . ':' . $name;
+        $saved = $this->scratch()->batches($key);
+        if (array_key_exists('value', $saved)) {
+            return $saved['value'];
+        }
+        $value = $compute();
+        $this->scratch()->appendBatch($key, ['value' => $value]);
+        $this->stopIfOutOfTime();
+
+        return $value;
     }
 
     /** @return array<string, mixed> for a phase that leaves nothing but rows and running state */
@@ -663,7 +715,7 @@ final class ReadModelBuilder
         $viewerTagRows = [];
         $labelFiles = [];
 
-        $inactive = \ForumRewrite\Canonical\LabelOwnership::inactive($this->repositoryRoot);
+        $inactive = $this->rememberedValue('inactive_labels', fn (): array => $this->measure('resolve_inactive_labels', fn (): array => \ForumRewrite\Canonical\LabelOwnership::inactive($this->repositoryRoot)));
         $paths = $this->findRelativePaths('records/thread-labels');
         $parsed = $this->parsedInBatches('parsing_thread_label_records', $paths, function (string $relativePath): ThreadLabelRecord|false {
             try {
