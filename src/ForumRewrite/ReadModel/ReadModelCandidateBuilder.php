@@ -41,6 +41,10 @@ final class ReadModelCandidateBuilder
 
         $lock = self::lock($candidatePath);
         try {
+            $removed = self::removeOrphans($this->liveDatabasePath, $candidatePath);
+            if ($removed > 0) {
+                $this->report("Read model: removed {$removed} leftover candidate file(s) from older attempts.");
+            }
             return $this->buildResumable($candidatePath);
         } finally {
             flock($lock, LOCK_UN);
@@ -93,6 +97,56 @@ final class ReadModelCandidateBuilder
                 @unlink($candidatePath . $suffix);
             }
         }
+    }
+
+    /**
+     * Deletes candidates nothing will finish: resumable ones for another schema or HEAD, and
+     * one-off ones older than a day. A candidate whose lock is held is in use and kept.
+     *
+     * @return int candidates removed
+     */
+    public static function removeOrphans(string $liveDatabasePath, ?string $keep = null, ?int $now = null): int
+    {
+        $prefix = dirname($liveDatabasePath) . '/.' . basename($liveDatabasePath);
+        $candidates = [];
+        foreach (glob($prefix . '.resume-*.sqlite3*') ?: [] as $file) {
+            if (preg_match('/^(.*\.resume-[0-9a-f]{16}\.sqlite3)/', $file, $match)) {
+                $candidates[$match[1]] = true;
+            }
+        }
+        foreach (glob($prefix . '.candidate-*.sqlite3') ?: [] as $file) {
+            if ((int) @filemtime($file) < ($now ?? time()) - 86400) {
+                $candidates[$file] = true;
+            }
+        }
+        $removed = 0;
+        foreach (array_keys($candidates) as $candidate) {
+            if ($candidate === $keep || self::inUse($candidate)) {
+                continue;
+            }
+            self::remove($candidate);
+            $removed++;
+        }
+
+        return $removed;
+    }
+
+    private static function inUse(string $candidatePath): bool
+    {
+        if (!is_file($candidatePath . '.lock')) {
+            return false;
+        }
+        $handle = @fopen($candidatePath . '.lock', 'c');
+        if ($handle === false) {
+            return true;
+        }
+        $free = flock($handle, LOCK_EX | LOCK_NB);
+        if ($free) {
+            flock($handle, LOCK_UN);
+        }
+        fclose($handle);
+
+        return !$free;
     }
 
     private function buildResumable(string $candidatePath): string

@@ -94,3 +94,22 @@ Baseline at `291978542`: smoke set plus ReadModelRebuildTaskHandlerTest, Automat
   - The copy imported in one commit with the instance seed; `git fast-import` replayed it as one commit per record (script outside the repo). Cycle 1 measured 8 s on its copy; this copy's 19 s is the same with or without resume, so it's the data, not this cycle.
 
 *— Claude · 2026-12-06 UTC · Model: Claude Opus 5.5 (claude-opus-5-5)*
+
+## Stage 5 - Workers resume; orphans cleaned up
+
+**Original estimate: 0.08**
+**Retrospective: 0.08**
+
+- Changes:
+  - `ReadModelRebuildTaskHandler` builds resumable candidates. A worker started after one was killed (by `rebuild_liveness`'s restart) opens the same file and skips what's done. The behind-HEAD path is unchanged: its next build has a new HEAD, so a new file.
+  - When a worker counted dead still holds the candidate's lock, the new worker waits up to 60 s (`busyWaitSeconds`), writing "waiting for the previous attempt to stop" so it doesn't look silent, then fails its attempt with `ReadModelCandidateBusy`.
+  - `ReadModelCandidateBuilder::removeOrphans(string $liveDatabasePath, ?string $keep = null, ?int $now = null): int`, run before each resumable build: deletes resumable candidates for another schema or HEAD (with their scratch and lock files) and one-off candidates older than a day. A candidate whose lock is held is kept.
+  - After a swap, or a failed one, the handler deletes the candidate with its lock and scratch files (`ReadModelCandidateBuilder::remove()`).
+  - Other callers (`./v3 rebuild`, write refresh, import, static build, high-traffic prepare) still build one-off candidates.
+- Verification:
+  - `ReadModelRebuildTaskHandlerTest` 6/6, three new: a handler killed after `index_commits` leaves its file, and the next one skips the corpus (no post parsing) and swaps in a current file; leftover candidates removed except the locked one and a new one-off; a held candidate makes the worker wait, then give up.
+  - Every handler test now also checks that no resumable candidate files are left.
+  - `./v3 test --smoke ReadModelRebuildTaskHandlerTest AutomaticReadModelRebuildTest ReadModelRequestRebuildTest TaskQueueWorkerTest TaskQueueCommandTest ReadModelResumeTest ReadModelCandidateBuilderTest`: 561/561. Full suite not run.
+- Notes: the wait is bounded so it can't hold a worker forever; a live-but-silent worker for 120 s is already the abnormal case `rebuild_liveness` handles.
+
+*— Claude · 2026-12-06 UTC · Model: Claude Opus 5.5 (claude-opus-5-5)*

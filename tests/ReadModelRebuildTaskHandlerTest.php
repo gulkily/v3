@@ -7,6 +7,8 @@ require_once __DIR__ . '/Support/RebuildHistoryFixture.php';
 
 use ForumRewrite\Canonical\CanonicalRecordRepository;
 use ForumRewrite\ReadModel\ReadModelBuilder;
+use ForumRewrite\ReadModel\ReadModelCandidateBuilder;
+use ForumRewrite\ReadModel\ReadModelCandidateBusy;
 use ForumRewrite\ReadModel\ReadModelConnection;
 use ForumRewrite\TaskQueue\ReadModelRebuildTaskHandler;
 
@@ -59,6 +61,81 @@ final class ReadModelRebuildTaskHandlerTest
         });
     }
 
+    public function testTheNextWorkerContinuesAKilledWorkersCandidate(): void
+    {
+        $this->withFixture(function (RebuildHistoryFixture $fixture, string $db): void {
+            $fixture->write('thread-labels', 300);
+            $fixture->git('add', '.');
+            $fixture->git('commit', '-qm', 'schema bump stand-in');
+            $killed = new ReadModelRebuildTaskHandler($fixture->repository, $db, null,
+                static function (int $taskId, string $message): void {
+                    if (str_contains($message, 'index commits complete')) throw new RuntimeException('worker killed');
+                });
+            try {
+                $killed(1);
+                throw new LogicException('the first worker should have died');
+            } catch (RuntimeException $error) {
+                assertSame('worker killed', $error->getMessage());
+            }
+            assertSame(1, count(glob(dirname($db) . '/.' . basename($db) . '.resume-*.sqlite3') ?: []));
+
+            $messages = [];
+            (new ReadModelRebuildTaskHandler($fixture->repository, $db, null,
+                static function (int $taskId, string $message) use (&$messages): void { $messages[] = $message; }))(2);
+
+            assertSame(1, $this->count($messages, 'index_posts already built; skipped.'));
+            assertSame(0, $this->count($messages, 'parsing post records'));
+            $this->assertCurrent($fixture, $db);
+        });
+    }
+
+    public function testLeftoverCandidatesAreRemovedButOneInUseIsKept(): void
+    {
+        $this->withFixture(function (RebuildHistoryFixture $fixture, string $db): void {
+            $prefix = dirname($db) . '/.' . basename($db);
+            $stale = $prefix . '.resume-0000000000000000.sqlite3';
+            file_put_contents($stale, 'old schema');
+            file_put_contents($stale . '.resume', 'scratch');
+            file_put_contents($stale . '.lock', '');
+            $busy = $prefix . '.resume-1111111111111111.sqlite3';
+            file_put_contents($busy, 'another process');
+            $held = ReadModelCandidateBuilder::lock($busy);
+            $oldOneOff = $prefix . '.candidate-abc.sqlite3';
+            file_put_contents($oldOneOff, 'old');
+            touch($oldOneOff, time() - 2 * 86400);
+            $newOneOff = $prefix . '.candidate-def.sqlite3';
+            file_put_contents($newOneOff, 'new');
+            try {
+                (new ReadModelRebuildTaskHandler($fixture->repository, $db))(1);
+                assertSame(false, is_file($stale) || is_file($stale . '.resume') || is_file($stale . '.lock'));
+                assertSame(true, is_file($busy));
+                assertSame(false, is_file($oldOneOff));
+                assertSame(true, is_file($newOneOff));
+            } finally {
+                flock($held, LOCK_UN);
+                fclose($held);
+            }
+        });
+    }
+
+    public function testAWorkerWaitsForOneStillHoldingTheCandidateThenGivesUp(): void
+    {
+        $this->withFixture(function (RebuildHistoryFixture $fixture, string $db): void {
+            $held = ReadModelCandidateBuilder::lock(ReadModelCandidateBuilder::resumablePath($fixture->repository, $db));
+            $messages = [];
+            try {
+                (new ReadModelRebuildTaskHandler($fixture->repository, $db, null,
+                    static function (int $taskId, string $message) use (&$messages): void { $messages[] = $message; }, busyWaitSeconds: 1))(1);
+                throw new LogicException('expected the candidate to stay busy');
+            } catch (ReadModelCandidateBusy) {
+                assertSame(true, $this->count($messages, 'waiting for the previous attempt to stop') >= 1);
+            } finally {
+                flock($held, LOCK_UN);
+                fclose($held);
+            }
+        });
+    }
+
     /** @return list<string> */
     private function runHandler(RebuildHistoryFixture $fixture, string $db, int $commitsDuringBuilds): array
     {
@@ -86,6 +163,7 @@ final class ReadModelRebuildTaskHandlerTest
         $pdo = (new ReadModelConnection($db))->open();
         assertSame($fixture->git('rev-parse', 'HEAD'), $pdo->query("SELECT value FROM metadata WHERE key = 'repository_head'")->fetchColumn());
         assertSame([], glob(dirname($db) . '/.' . basename($db) . '.candidate-*') ?: []);
+        assertSame([], glob(dirname($db) . '/.' . basename($db) . '.resume-*') ?: []);
     }
 
     /** @param list<string> $messages */
