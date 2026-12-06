@@ -285,6 +285,20 @@ try {
     console.log('ok Calendar titles/Subscribe and independent preference');
     await context.close();
   }
+  {
+    const context = await browser.newContext({ serviceWorkers: 'block', viewport: { width: 375, height: 667 } });
+    const page = await context.newPage();
+    await page.goto(`${base}/users/`);
+    assert.equal(await page.locator('.crew-identities').first().isVisible(), false);
+    await page.locator('.layer-pi').click();
+    await page.locator('.crew-identities').first().waitFor({ state: 'visible' });
+    assert.equal(await page.locator('[data-user-name="club member"] .crew-identities a').count(), 2, 'multiple approved identities; pending excluded');
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    await page.locator('[data-users-search]').fill('unmatched');
+    assert.equal(await page.locator('.crew-identities').first().isVisible(), false, 'search hides the whole row');
+    console.log('ok Crew multiple public identities/search/phone overflow');
+    await context.close();
+  }
 } finally {
   await browser?.close();
   server.kill();

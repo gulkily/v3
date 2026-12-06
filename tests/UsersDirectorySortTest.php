@@ -92,6 +92,36 @@ final class UsersDirectorySortTest
         }
     }
 
+    public function testRapClubDirectoryKeepsMultipleApprovedIdentitiesAndExcludesPending(): void
+    {
+        $root = sys_get_temp_dir() . '/crew-layer-' . bin2hex(random_bytes(6));
+        mkdir($root, 0700);
+        $db = $root . '/read.sqlite3';
+        $site = getenv('FORUM_SITE_ID');
+        $flag = getenv('FORUM_LAYERED_INTERFACE_ENABLED');
+        try {
+            $pdo = new \PDO('sqlite:' . $db);
+            foreach (ReadModelSchema::statements() as $statement) $pdo->exec($statement);
+            $this->addProfile($pdo, 'openpgp:one', 'openpgp-one', 'person', 1, 1, 2);
+            $this->addProfile($pdo, 'openpgp:two', 'openpgp-two', 'person', 1, 0, 1);
+            $this->addProfile($pdo, 'openpgp:secret', 'openpgp-pending', 'person', 0, 0, 0);
+            putenv('FORUM_SITE_ID=mitrapclub');
+            putenv('FORUM_LAYERED_INTERFACE_ENABLED=true');
+            $html = $this->render($db, []);
+            assertStringContains('crew-identities layer-advanced', $html);
+            assertStringContains('href="/profiles/openpgp-one"', $html);
+            assertStringContains('href="/profiles/openpgp-two"', $html);
+            assertStringNotContains('href="/profiles/openpgp-pending"', $html);
+            assertSame(['person'], $this->rowOrder($html));
+            putenv('FORUM_LAYERED_INTERFACE_ENABLED=false');
+            assertStringNotContains('class="crew-identities', $this->render($db, []));
+        } finally {
+            putenv($site === false ? 'FORUM_SITE_ID' : 'FORUM_SITE_ID=' . $site);
+            putenv($flag === false ? 'FORUM_LAYERED_INTERFACE_ENABLED' : 'FORUM_LAYERED_INTERFACE_ENABLED=' . $flag);
+            @unlink($db); @unlink($db . '-journal'); rmdir($root);
+        }
+    }
+
     /** @return list<string> */
     private function rowOrder(string $html): array
     {

@@ -26,4 +26,11 @@ file_put_contents($root . '/repository/records/posts/music-layer-01.txt', "Post-
 file_put_contents($root . '/repository/records/posts/event-layer-01.txt', "Post-ID: event-layer-01\nCreated-At: {$at}\nBoard-Tags: general\nSubject: Club cypher\n\nSee you there.\nevent: " . gmdate('Y-m-d') . "\n");
 exec('cd ' . escapeshellarg($root . '/repository') . ' && git add -A && git -c user.name=t -c user.email=t@example.invalid commit -qm seed 2>&1');
 (new \ForumRewrite\ReadModel\ReadModelBuilder($root . '/repository', $root . '/read.sqlite3', new \ForumRewrite\Canonical\CanonicalRecordRepository($root . '/repository')))->rebuild();
+// Seed derived public profiles, using the same approved-directory contract as UsersDirectorySortTest.
+$pdo = new PDO('sqlite:' . $root . '/read.sqlite3');
+$insert = $pdo->prepare('INSERT INTO profiles (identity_id, profile_slug, username, username_token, fallback_label, signer_fingerprint, bootstrap_post_id, bootstrap_thread_id, public_key, is_approved) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)');
+foreach (['one', 'two', 'pending'] as $name) {
+    $slug = 'openpgp-' . str_repeat($name === 'one' ? 'a' : ($name === 'two' ? 'b' : 'c'), 40);
+    $insert->execute(['openpgp:' . $name, $slug, 'Club member', 'club-member', 'Club member', str_repeat('A', 40), 'identity-' . $name, 'identity-' . $name, '', $name === 'pending' ? 0 : 1]);
+}
 echo json_encode(['thread' => 'thread-layer-01', 'reply' => 'reply-layer-01']), "\n";

@@ -76,3 +76,14 @@ Stage 1 verification correction: the first summary overlooked three failures lis
 - Notes: no new event data or feed; disabled feed stays absent. Existing Calendar tests cover feed/event off. No third-party or storage change; estimate unchanged. Real Safari remains pending.
 
 *— Codex · 2026-12-06 UTC*
+
+## Stage 6 - Crew public identities
+
+**Original estimate: 0.12**
+**Retrospective stage work: 0.10**
+
+- Changes: one bulk approved-profile read supplies existing username_token, profile_slug, and retired_at fields, grouped consistently with the existing directory. Advanced Crew rows link full public profile identifiers to canonical identity/approval evidence. Multiple keys remain distinct; unapproved profiles never enter this payload. Existing search/sort hides or moves complete rows.
+- Verification: LayerSettingTest, UsersDirectorySortTest, ProfilePublicDetailsTest, PresentationProfileMatrixTest passed (24 tests). Added two-key/same-person and pending-exclusion regression. Browser phone flow passed identifier visibility, multiple keys, pending exclusion, whole-row search, and overflow. Test assertion was scoped to its fixture person after discovering the local bootstrap's additional approved operator. Logs: /tmp/pi-stage6-tests.log, /tmp/pi-stage6-browser-fixed.log. Reviewed one explicit additional bulk query with no per-person reads. Full suite not run.
+- Notes: existing read-model fields suffice; no schema change. Public keys/approval history remain on their existing profile pages. Retrospective 0.10 reflects reuse of canonical evidence links. Real Safari pending.
+
+*— Codex · 2026-12-06 UTC*

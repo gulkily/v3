@@ -313,3 +313,6 @@ html[data-account-initial-name="1"] .account-name-action--change {
 html[data-account-initial-name="1"] .account-name-action--choose {
   display: inline;
 }
+
+.crew-identities { min-width: 0; overflow-wrap: anywhere; }
+.crew-identities p { margin-block: 0.25rem; }

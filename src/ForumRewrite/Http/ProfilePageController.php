@@ -211,6 +211,8 @@ final class ProfilePageController
         // Only /users/ itself is served as a static page; ?sort= requests render live, like the board's.
         return $this->routeServices->renderPageTemplate('users.php', [
             'users' => $users,
+            'directoryIdentities' => \ForumRewrite\View\LayerSetting::publicInformationEnabled($this->routeServices->featureFlags())
+                ? ProfileRepository::approvedDirectoryIdentities($pdo) : [],
             'pendingCount' => count(ProfileRepository::pendingDirectoryProfiles($pdo, $this->routeServices->featureFlags()->isEnabled(\ForumRewrite\Support\FeatureFlags\FeatureFlagRegistry::USERNAME_CHANGES_ENABLED))),
             'sortOptions' => $sortOptions,
             'sortLabel' => BoardViewOptions::activeLabel($sortOptions, $sort),
