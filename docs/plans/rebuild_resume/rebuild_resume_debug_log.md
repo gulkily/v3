@@ -58,3 +58,33 @@ Suggestion: None.
 ### Uncertain assessments
 
 No supported findings.
+
+## 2026-12-06 UTC — Step 3
+
+*— Claude · 2026-12-06 UTC · Model: Claude Opus 5.5 (claude-opus-5-5)*
+
+### Necessary/useful instructions
+
+Source: AGENTS.md "If implementation needs storage the approved plan didn't name … stop and ask".
+Observation: Reading the builder showed later phases need far more in-memory state than the corpus; the rule steered the plan to a scratch file beside the candidate rather than columns, and to flag the change of approach for review.
+Suggestion: Retain.
+
+Source: step3_development_plan_do.md, eight-stage limit and stage size.
+Observation: The plan lands at exactly eight stages; batching was split into two stages to stay near an hour each.
+Suggestion: Retain.
+
+### Redundant/unnecessary instructions
+
+No supported findings.
+
+### Inapplicable instructions
+
+Source: step3_development_plan_do.md, documentation-only fields.
+Observation: Application change.
+Suggestion: None.
+
+### Uncertain assessments
+
+Source: Step 2 approved text versus Step 1 Option C ("read back from the candidate's tables, which bounds memory").
+Observation: Step 2's wording ("re-derived or kept in a scratch file") allows the scratch file, but Step 1 promised bounded memory. Whether this needs renewed Step 1 approval is a judgment call; the plan raises it as a decision for review instead.
+Suggestion: Say whether a Step 3 that narrows a Step 1 benefit, within Step 2's wording, needs an explicit note or a renewed approval.
