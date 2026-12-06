@@ -532,11 +532,7 @@ try {
     }
 
     if ($command === 'cron') {
-        $logPath = (string) ($options['log'] ?? ($projectRoot . '/state/private/task_queue_cron.log'));
-        $appRoot = realpath($projectRoot) ?: $projectRoot;
-        $workerCronLine = '* * * * * cd ' . escapeshellarg($appRoot)
-            . ' && php scripts/task_queue.php run --quiet --limit=1 >> '
-            . escapeshellarg($logPath) . ' 2>&1';
+        $workerCronLine = \ForumRewrite\TaskQueue\TaskQueueCron::workerLine($projectRoot, isset($options['log']) ? (string) $options['log'] : null);
         fwrite(STDOUT, "Task queue cron reference\n\nInstall:\n  crontab -e\n  {$workerCronLine}\n\nSite settings: "
             . \ForumRewrite\Support\PrivateConfig::path($projectRoot) . "\n");
         exit(0);

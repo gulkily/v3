@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace ForumRewrite\Http;
 
 use ForumRewrite\Deploy\AppUpdate;
+use ForumRewrite\TaskQueue\DetachedTaskQueueLauncher;
 use ForumRewrite\TaskQueue\SqliteTaskQueueStore;
 use ForumRewrite\Tools\ToolsPageSupport;
 use PDO;
@@ -24,6 +25,8 @@ final class DeployController
         private readonly AppUpdate $update,
         private readonly string $queueDatabasePath,
         private readonly ?string $sourceRepositoryUrl = null,
+        /** For the cron line shown when the task worker isn't running. */
+        private readonly ?string $projectRoot = null,
     ) {
     }
 
@@ -46,6 +49,7 @@ final class DeployController
                 'rollbackPreview' => $rollbackPreview,
                 'returnPreview' => $returnPreview,
                 'commitLinkBase' => $this->commitLinkBase(),
+                'cronLine' => $this->projectRoot === null ? null : \ForumRewrite\TaskQueue\TaskQueueCron::workerLine($this->projectRoot),
             ],
             'Deploy',
             'tools',
@@ -343,7 +347,7 @@ final class DeployController
      * The latest read-model rebuild task, with its newest progress line, so the page can follow
      * a rebuild a deploy queued.
      *
-     * @return array{status: string, progress: ?string, requested_at: ?string}|null
+     * @return array{status: string, progress: ?string, requested_at: ?string, attempts: string, duration_seconds: ?int, error: ?string, log: list<string>}|null
      */
     private function rebuildState(SqliteTaskQueueStore $store): ?array
     {
@@ -359,7 +363,19 @@ final class DeployController
             }
         }
 
-        return ['status' => (string) $task['status'], 'progress' => $progress, 'requested_at' => $task['requested_at'] ?? null];
+        $requestedAt = isset($task['requested_at']) ? strtotime((string) $task['requested_at']) : false;
+        $completedAt = isset($task['completed_at']) ? strtotime((string) $task['completed_at']) : false;
+
+        return [
+            'status' => (string) $task['status'],
+            'progress' => $progress,
+            'requested_at' => $task['requested_at'] ?? null,
+            'attempts' => $task['attempts'] . ' of ' . $task['max_attempts'],
+            // From queued to done or failed: what a visitor waited, restarts included.
+            'duration_seconds' => $requestedAt !== false && $completedAt !== false ? max(0, $completedAt - $requestedAt) : null,
+            'error' => $task['status'] === 'failed' ? trim(($task['failure_code'] ?? '') . ': ' . ($task['failure_message'] ?? ''), ': ') : null,
+            'log' => DetachedTaskQueueLauncher::logTail($this->queueDatabasePath, 40),
+        ];
     }
 
     private function existingStore(): ?SqliteTaskQueueStore

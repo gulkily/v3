@@ -19,10 +19,17 @@ final class AutomaticReadModelRebuild
     /** The read model cannot be read by this code (schema, root or file problem). */
     public const SCHEMA_REASON = SqliteTaskQueueStore::READ_MODEL_SCHEMA_RECOVERY_REASON;
 
+    /** A failed rebuild tries again on its own after this long ... */
+    public const AUTOMATIC_RETRY_AFTER_SECONDS = 900;
+    /** ... at most this many times a day, so a rebuild that can't succeed stops costing the host. */
+    public const AUTOMATIC_RETRIES_PER_DAY = 3;
+
     private ?SqliteTaskQueueStore $store = null;
 
     /** @var array<string, string>|null */
     private ?array $failure = null;
+
+    private string $reason = self::SCHEMA_REASON;
 
     private static ?bool $requestsMayRebuildSchemaForTests = null;
 
@@ -30,6 +37,8 @@ final class AutomaticReadModelRebuild
         private readonly string $projectRoot,
         private readonly ?string $queuePath = null,
         private readonly ?DetachedTaskQueueLauncher $launcher = null,
+        /** Stands in for time() in tests. */
+        private readonly ?int $now = null,
     ) {
     }
 
@@ -71,6 +80,7 @@ final class AutomaticReadModelRebuild
     public function request(string $reason): string
     {
         $this->failure = null;
+        $this->reason = $reason;
         try {
             $queueDirectory = dirname($this->path());
             if (!is_dir($queueDirectory) && !mkdir($queueDirectory, 0777, true) && !is_dir($queueDirectory)) {
@@ -81,7 +91,13 @@ final class AutomaticReadModelRebuild
             $store = $this->store();
             $request = $store->requestAutomaticRebuild($reason);
             if ($request['status'] === 'blocked') {
-                return $this->failed($store, 'attempts_used_up', $store->automaticRecoveryStatus($reason)['task_id']);
+                if (!$this->retryAutomatically($store, $reason)) {
+                    return $this->failed($store, 'attempts_used_up', $store->automaticRecoveryStatus($reason)['task_id']);
+                }
+                $request = $store->requestAutomaticRebuild($reason);
+                if ($request['status'] === 'blocked') {
+                    return $this->failed($store, 'attempts_used_up', $store->automaticRecoveryStatus($reason)['task_id']);
+                }
             }
 
             if ($store->executorHeartbeatStatus()['status'] === 'fresh') {
@@ -96,7 +112,13 @@ final class AutomaticReadModelRebuild
             }
             if (!in_array($launch['status'], ['launched', 'starting'], true)) {
                 // The host could not start a worker (disabled, unavailable or failed to spawn).
-                return $this->failed($store, 'worker_unavailable', $taskId, $launch['status']);
+                // Starting one is cheap, so try again after the retry delay.
+                $retryAt = strtotime($launch['started_at']) + self::AUTOMATIC_RETRY_AFTER_SECONDS;
+                if ($retryAt > ($this->now ?? time())) {
+                    return $this->failed($store, 'worker_unavailable', $taskId, $launch['status'], gmdate('Y-m-d\\TH:i:s\\Z', $retryAt));
+                }
+                $launchId = $store->reuseAutomaticRecoveryLaunch($reason, $taskId, $launch['started_at']);
+                return $launchId === null ? 'rebuilding' : $this->startWorker($store, $launchId, $reason);
             }
 
             // The worker we started may have died: silent while running, or never picked the task
@@ -128,12 +150,45 @@ final class AutomaticReadModelRebuild
         return $this->failure;
     }
 
+    /**
+     * Opens a blocked rebuild again once AUTOMATIC_RETRY_AFTER_SECONDS have passed since it failed,
+     * unless AUTOMATIC_RETRIES_PER_DAY retries already failed in the last day.
+     */
+    private function retryAutomatically(SqliteTaskQueueStore $store, string $reason): bool
+    {
+        $next = $this->nextAutomaticRetry($store, $reason);
+        if ($next === null || strtotime($next) > ($this->now ?? time())) {
+            return false;
+        }
+
+        return $store->resetAutomaticRecovery($reason);
+    }
+
+    /** When a blocked rebuild will next try on its own, or null when it won't today. */
+    private function nextAutomaticRetry(SqliteTaskQueueStore $store, string $reason): ?string
+    {
+        $openedAt = $store->automaticRecoveryOpenedAt($reason);
+        if ($openedAt === null) {
+            return null;
+        }
+        $failedToday = $store->failedTaskCountSince(SqliteTaskQueueStore::REBUILD_READ_MODEL, gmdate('c', ($this->now ?? time()) - 86400));
+        if ($failedToday > self::AUTOMATIC_RETRIES_PER_DAY) {
+            return null;
+        }
+
+        return gmdate('Y-m-d\\TH:i:s\\Z', strtotime($openedAt) + self::AUTOMATIC_RETRY_AFTER_SECONDS);
+    }
+
     /** @return 'failed' */
-    private function failed(SqliteTaskQueueStore $store, string $reason, ?int $taskId, ?string $launchStatus = null): string
+    private function failed(SqliteTaskQueueStore $store, string $reason, ?int $taskId, ?string $launchStatus = null, ?string $nextTry = null): string
     {
         $task = $taskId === null ? null : $store->findById($taskId);
+        if ($nextTry === null && $reason === 'attempts_used_up') {
+            $nextTry = $this->nextAutomaticRetry($store, $this->reason) ?? 'none today';
+        }
         $this->failure = array_filter([
             'reason' => $reason,
+            'next_try' => $nextTry,
             'worker_start' => $launchStatus,
             'attempts' => $task === null ? null : $task['attempts'] . ' of ' . $task['max_attempts'],
             'error' => $task === null ? null : trim(($task['failure_code'] ?? '') . ': ' . ($task['failure_message'] ?? ''), ': '),
@@ -152,7 +207,9 @@ final class AutomaticReadModelRebuild
         $launchStatus = $reason === self::SCHEMA_REASON ? $launcher->launchForRebuild() : $launcher->launchQueuedWorker();
         $store->completeAutomaticRecoveryLaunch($launchId, $launchStatus);
 
-        return $launchStatus === 'launched' ? 'rebuilding' : $this->failed($store, 'worker_unavailable', $store->automaticRecoveryStatus($reason)['task_id'], $launchStatus);
+        return $launchStatus === 'launched'
+            ? 'rebuilding'
+            : $this->failed($store, 'worker_unavailable', $store->automaticRecoveryStatus($reason)['task_id'], $launchStatus, gmdate('Y-m-d\\TH:i:s\\Z', ($this->now ?? time()) + self::AUTOMATIC_RETRY_AFTER_SECONDS));
     }
 
     private function path(): string

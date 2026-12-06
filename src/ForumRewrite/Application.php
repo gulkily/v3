@@ -1977,6 +1977,7 @@ final class Application
             \ForumRewrite\Deploy\AppUpdate::forProject($this->projectRoot),
             TaskQueueDatabaseConfig::path($this->projectRoot),
             \ForumRewrite\Support\SourceRepository::fromProjectRoot($this->projectRoot),
+            $this->projectRoot,
         );
     }
 

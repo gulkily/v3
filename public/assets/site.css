@@ -3329,3 +3329,16 @@ section.music-page > a.music-listen .meta {
   border: 1px solid var(--line);
   border-radius: 6px;
 }
+
+/* Deploy page diagnostics (worker log, cron line): closed, copyable. */
+.deploy-diagnostics {
+  margin-top: 0.5rem;
+  font-size: 0.85rem;
+}
+
+.deploy-diagnostics pre {
+  max-height: 16rem;
+  overflow: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
+}

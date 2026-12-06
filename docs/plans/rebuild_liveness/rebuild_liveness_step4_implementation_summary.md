@@ -104,3 +104,23 @@ Baseline: smoke set 504/504 and the touched tests (`--smoke` with TaskQueueStore
 - Notes: visitors see the task's error and last progress line, never the worker log. The look stays plain; its design is cycle 3 (`wait_page_design`).
 
 *— Claude · 2026-12-06 UTC · Model: Claude Opus 5.5 (claude-opus-5-5)*
+
+## Stage 6 - Automatic retry; Deploy page log, cron and rebuild time
+
+**Original estimate: 0.12**
+**Revised estimate: 0.12** (2026-12-06, changed scope: the Deploy page Retry button became an automatic retry; similar size)
+**Retrospective: 0.14**
+
+- Finding: the Deploy page can't be opened while the site is in this state. `Application::handle()` calls `ensureReadModel()` before routing `/tools/deploy/`, and the operator check needs the read model's approvals, so during a schema rebuild, or after it fails, the Deploy page shows the same wait page. A Retry button there would be unreachable exactly when it's needed.
+- Decision (Ilya, 2026-12-06, asked mid-stage): an automatic retry instead of a Retry button; worker log lines only on the Deploy page, not the failed page.
+- Changes:
+  - `AutomaticReadModelRebuild`: a rebuild whose attempts are used up opens again on its own 15 minutes after it failed (`AUTOMATIC_RETRY_AFTER_SECONDS = 900`), until more than 3 rebuilds have failed in the last day (`AUTOMATIC_RETRIES_PER_DAY = 3`). A host that couldn't start a worker is tried again after the same delay. The failure details carry `next_try` (a time, or `none today`); the failed page says either "It will try again on its own" or that it won't today and `./v3 rebuild` runs it. Retries are driven by page requests (the failed page reloads itself), as worker restarts already are.
+  - `SqliteTaskQueueStore::automaticRecoveryOpenedAt()` and `failedTaskCountSince()`. No storage change.
+  - Deploy page "Site data" row: a failed rebuild shows its attempts, last error and the retry rule; a finished one shows how long it took from queued to done and the attempt; the worker log's last 40 lines sit under a closed, copyable "Worker log" (operators only). The "Task worker" row offers the cron line under "Run it every minute with cron" when the worker isn't running (operators only). The row also shows when the last rebuild failed, not only while one is pending.
+  - `TaskQueueCron::workerLine()` now builds the cron line for both `./v3 cron` (output unchanged, checked before and after) and the Deploy page. `DeployController` takes the project root for it.
+- Verification:
+  - `AutomaticReadModelRebuildTest` 6/6: retry after the delay (not before), no automatic retry after four failures in a day (`none today`), a host that can't start a worker tried again after the delay.
+  - `DeployPageTest` 8/8: the existing rebuild-following test now also checks the cron line, the failed row (attempts, error, retry rule, worker log) and the finished row. The finished-row check only runs when the row is shown (it appears after a deploy that queued a rebuild); the fixture has no deploy, so that assertion is effectively skipped. Recorded as a gap.
+  - Full suite not run.
+
+*— Claude · 2026-12-06 UTC · Model: Claude Opus 5.5 (claude-opus-5-5)*

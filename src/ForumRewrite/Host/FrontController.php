@@ -82,6 +82,7 @@ final class FrontController
                 'busy' => $this->renderBusyError(),
                 'failed' => $this->renderReadModelRecovery('failed', [
                     'reason' => 'attempts_used_up (preview)',
+                    'next_try' => gmdate('Y-m-d\\TH:i:s\\Z', time() + 900),
                     'attempts' => '3 of 3',
                     'error' => 'worker_interrupted: No progress since 2026-12-06T21:00:00+00:00; the worker stopped.',
                 ]),
@@ -721,7 +722,9 @@ final class FrontController
     {
         [$heading, $message] = match ($state) {
             'updating', 'rebuilding' => ['Back in a moment', 'We’re updating site data. This page will reload on its own.'],
-            'failed' => ['This update didn’t finish', 'The site’s data update stopped. The operator can restart it from Deploy; this page will keep checking.'],
+            'failed' => ['This update didn’t finish', ($details['next_try'] ?? '') === 'none today'
+                ? 'The site’s data update stopped and won’t try again on its own today. The operator can run it again with ./v3 rebuild.'
+                : 'The site’s data update stopped. It will try again on its own; this page keeps checking.'],
             default => ['Down for maintenance', 'This site needs maintenance. This page will keep checking.'],
         };
 

@@ -172,6 +172,28 @@ final class SqliteTaskQueueStore
         ]);
     }
 
+    /** When the recovery circuit for $reason opened (its rebuild used up its attempts), or null. */
+    public function automaticRecoveryOpenedAt(string $reason): ?string
+    {
+        $this->assertRecoveryReason($reason);
+        $stmt = $this->pdo->prepare('SELECT opened_at FROM automatic_recovery_state WHERE reason = :reason AND status = :blocked');
+        $stmt->execute(['reason' => $reason, 'blocked' => 'blocked']);
+        $openedAt = $stmt->fetchColumn();
+
+        return is_string($openedAt) && $openedAt !== '' ? $openedAt : null;
+    }
+
+    /** How many tasks of $type failed for good at or after $since. */
+    public function failedTaskCountSince(string $type, string $since): int
+    {
+        $stmt = $this->pdo->prepare(
+            'SELECT COUNT(*) FROM internal_tasks WHERE type = :type AND status = :failed AND completed_at >= :since'
+        );
+        $stmt->execute(['type' => $type, 'failed' => 'failed', 'since' => $since]);
+
+        return (int) $stmt->fetchColumn();
+    }
+
     /**
      * The detached-worker start recorded for this recovery task: its status and when it was
      * started (completed_at, else created_at for a start still in progress).

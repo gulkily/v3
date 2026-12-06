@@ -71,7 +71,53 @@ final class AutomaticReadModelRebuildTest
         assertSame('completed', $store->markCompleted($new['id'], $new['claimed_at'])['status']);
     }
 
-    /** @return array{AutomaticReadModelRebuild, PDO, object} */
+    public function testFailedRebuildTriesAgainAfterTheDelayAtMostThreeTimesADay(): void
+    {
+        [$rebuild, $pdo, $starts, $at] = $this->fixture();
+        $rebuild->request(self::REASON);
+        for ($i = 0; $i < 3; $i++) {
+            $pdo->exec("UPDATE automatic_recovery_launches SET created_at = '2000-01-01T00:00:00+00:00', completed_at = '2000-01-01T00:00:00+00:00'");
+            $rebuild->request(self::REASON);
+        }
+        assertSame('failed', $rebuild->request(self::REASON));
+        assertTrue(str_starts_with($rebuild->failure()['next_try'], gmdate('Y-m-d')), 'the page says when it tries again');
+        $soon = $at(time() + 60);
+        assertSame('failed', $soon->request(self::REASON));
+        assertSame(3, $starts->count);
+
+        $later = $at(time() + AutomaticReadModelRebuild::AUTOMATIC_RETRY_AFTER_SECONDS + 1);
+        assertSame('rebuilding', $later->request(self::REASON));
+        assertSame(4, $starts->count);
+
+        // Three more rebuilds failed today: no more automatic tries.
+        $store = new SqliteTaskQueueStore($pdo);
+        $pdo->exec("UPDATE internal_tasks SET status = 'failed', completed_at = '" . gmdate('c') . "' WHERE status IN ('queued', 'running')");
+        for ($i = 0; $i < 2; $i++) {
+            $pdo->exec("INSERT INTO internal_tasks (type, deduplication_key, status, attempts, max_attempts, requested_at, completed_at) VALUES ('rebuild_read_model', 'old-$i', 'failed', 3, 3, '" . gmdate('c') . "', '" . gmdate('c') . "')");
+        }
+        $pdo->exec("UPDATE automatic_recovery_state SET status = 'blocked', opened_at = '" . gmdate('c', time() - 3600) . "'");
+        assertSame('failed', $later->request(self::REASON));
+        assertSame('none today', $later->failure()['next_try']);
+        assertSame(4, $starts->count);
+        assertSame('blocked', $store->automaticRecoveryStatus(self::REASON)['status']);
+    }
+
+    public function testHostThatCannotStartAWorkerIsTriedAgainAfterTheDelay(): void
+    {
+        [, $pdo, , $at, $launcherFor] = $this->fixture();
+        $failing = new AutomaticReadModelRebuild(dirname(__DIR__), $this->queuePath, $launcherFor(false));
+        assertSame('failed', $failing->request(self::REASON));
+        assertSame('worker_unavailable', $failing->failure()['reason']);
+        assertTrue(isset($failing->failure()['next_try']));
+        assertSame('failed', $failing->request(self::REASON));
+
+        $pdo->exec("UPDATE automatic_recovery_launches SET created_at = '2000-01-01T00:00:00+00:00', completed_at = '2000-01-01T00:00:00+00:00'");
+        assertSame('rebuilding', $at(time())->request(self::REASON));
+    }
+
+    private string $queuePath = '';
+
+    /** @return array{AutomaticReadModelRebuild, PDO, object, \Closure(int): AutomaticReadModelRebuild, \Closure(bool): DetachedTaskQueueLauncher} */
     private function fixture(): array
     {
         putenv('FORUM_TASK_QUEUE_EMERGENCY_LAUNCH_ENABLED=true');
@@ -81,16 +127,20 @@ final class AutomaticReadModelRebuildTest
         $starts = new class {
             public int $count = 0;
         };
-        $launcher = new DetachedTaskQueueLauncher(dirname(__DIR__), $queuePath, static function () use ($starts): bool {
+        $this->queuePath = $queuePath;
+        $launcherFor = static fn (bool $succeeds): DetachedTaskQueueLauncher => new DetachedTaskQueueLauncher(dirname(__DIR__), $queuePath, static function () use ($starts, $succeeds): bool {
             $starts->count++;
-            return true;
+            return $succeeds;
         });
+        $launcher = $launcherFor(true);
         register_shutdown_function(static function () use ($directory): void {
             putenv('FORUM_TASK_QUEUE_EMERGENCY_LAUNCH_ENABLED');
             array_map('unlink', glob($directory . '/*') ?: []);
             @rmdir($directory);
         });
 
-        return [new AutomaticReadModelRebuild(dirname(__DIR__), $queuePath, $launcher), new PDO('sqlite:' . $queuePath), $starts];
+        $at = static fn (int $now): AutomaticReadModelRebuild => new AutomaticReadModelRebuild(dirname(__DIR__), $queuePath, $launcher, $now);
+
+        return [new AutomaticReadModelRebuild(dirname(__DIR__), $queuePath, $launcher), new PDO('sqlite:' . $queuePath), $starts, $at, $launcherFor];
     }
 }
