@@ -3,7 +3,7 @@
 ## 2026-12-06 UTC — one-shot closeout / v3/import_failure_reason
 *— orange · 2026-12-06 UTC*
 
-Outcome: bounded fix locally verified; completion commit and PR publication next. Plan commit 25f3f6c56 preceded implementation. No merge/deploy authorized.
+Outcome: bounded fix locally verified; implementation 155afebac44e49be0728e887e7511c04aaba83b7 pushed and PR #575 verified open (https://github.com/gulkily/v3/pull/575), non-draft, base main. Plan commit 25f3f6c56 preceded implementation. No merge/deploy authorized.
 
 Instructions: read host AGENTS/PRINCIPLES/CONTRIBUTING, backlog/thread-to-PR procedures, Railspike one-shot and shared implementation standards. Used one evolving record and a separate diagnostic log because host debug marker is present. Kept normal source/test checks, concept maintenance and feedback item/index updates. Source request is a session, not a public post, so no public completion reply.
 

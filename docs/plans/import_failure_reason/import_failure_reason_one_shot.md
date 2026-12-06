@@ -9,7 +9,7 @@ Dependency changes: none
 
 **Cycle estimate: 0.10**
 
-Status: locally verified; next action: completion commit, push and open PR.
+Status: locally verified; [PR #575](https://github.com/gulkily/v3/pull/575) open for review, not merged/deployed. Next action belongs to maintainer.
 
 Original request: Select an unfinished high-impact, low-effort backlog item and prepare without implementing. Selected PF-20261122-B01.
 Authorization: Ilya G, 2026-12-06: “please go ahead to a pr”. Scope includes this fix, branch push and PR, not merge or deployment.
@@ -64,6 +64,6 @@ Final review: focused producer fix, no duplicate parser/component, existing exce
 
 2026-12-06 UTC retrospective scope assessment: 0.10, same exposed rater/R1/P2/scope v1. Estimate unchanged; setup recovery is recorded, not measured or added as stage arithmetic. Maintainer fit/acceptance pending; no accepted-count increment.
 
-Commit/merge/publication: plan committed at 25f3f6c56; completion commit pending. No merge or deployment authorized.
+Commit/merge/publication: plan 25f3f6c56; implementation 155afebac44e49be0728e887e7511c04aaba83b7, confirmed and pushed. PR #575 verified OPEN, non-draft, base main; head matched implementation before this records-only handoff update. No merge or deployment authorized. This records-only commit updates confirmed references; its hash is reported in the handoff.
 
 *— orange · 2026-12-06 UTC*
