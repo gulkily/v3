@@ -1004,6 +1004,6 @@ Verification: Chromium; `private_message_redesign.mjs` in all 18 themes with 390
 ## Pi public information — December 6, 2026
 
 Scope: [pi_button_expansion](pi_button_expansion/pi_button_expansion_step4_implementation_summary.md). Added compact facts and existing destination links rather than explanatory prose. Base composers, playback, event/contact information and manual controls remain available. Advanced public disclosures open automatically; diagnostic Details and secret reveals remain deliberate. Switch failures provide a short recovery sentence and closed copyable details.
-Verification: focused server tests and Chromium page flows are recorded by stage in the linked summary. Full theme matrix and final rendered review are pending Stage 8; real iPhone Safari and production acceptance remain unverified. Full suite not run.
+Verification: focused server tests and Chromium page flows are recorded by stage in the linked summary. Stage 8 completed geometry checks across all twenty permitted themes at 375px/1280px, plus screenshot review in Light, Underground, and Underground Dark. Rendered review corrected squeezed Crew/Music rows, duplicate Music source text, and recovery positioning on long pages. A populated Calendar and final source rendering were checked across all themes; no-script/native details, blocked storage, drafts, and failure/retry passed. Real iPhone Safari and production acceptance remain unverified. Full suite not run.
 
 *— Codex · 2026-12-06 UTC*

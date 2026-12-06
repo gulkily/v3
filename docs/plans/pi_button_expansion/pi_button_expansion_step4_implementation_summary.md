@@ -5,7 +5,7 @@ Effort study: railspike-effort / v3/pi_button_expansion; standing P2 enrollment;
 Extended estimates: enabled.
 **Cycle estimate: 0.95**
 Storage changes: none. Dependency changes: none.
-Status: implementing; release and real iPhone Safari acceptance pending.
+Status: local implementation and verification complete; release and real iPhone Safari acceptance pending.
 
 ## Entry and reuse
 
@@ -100,5 +100,40 @@ Stage 6 corrected result: /tmp/pi-stage6-browser-drained.log completed with exit
 - Changes: Rap Club editorial contract supplies compact public-record/API, backup, contribution, and agent links. About shows them only in advanced mode; disabled backup/agent entry points are omitted using existing availability checks. Club contact/event copy stays base. Updated concept, layer inventory, progressive disclosure exception, and UI audit.
 - Verification: LayerSettingTest, ProfilePresentationContentTest, PresentationProfileMatrixTest passed (19 tests), including disabled backup/agent cases. Browser flow passed advanced About visibility, phone overflow, and HTTP success for every displayed link. Earlier cases also passed. Logs: /tmp/pi-stage7-tests-final.log and /tmp/pi-stage7-browser-verified.log; verified final browser exit 0. Full suite not run.
 - Notes: browser fixture docs originally used an external symlink, intentionally refused by the docs path boundary. It now copies the one existing contribution document into the temporary fixture, matching production's real file layout; no app path-boundary change. Retrospective 0.08 includes this fixture correction. Final theme matrix and real Safari/production acceptance remain pending.
+
+*— Codex · 2026-12-06 UTC*
+
+## Stage 8 - Integrated verification and review handoff
+
+**Original estimate: 0.18**
+**Revised stage-work estimate: 0.25**
+**Retrospective stage work: 0.25**
+
+- Changes: integrated rendering, generated-page parity, twenty-theme matrix, no-script and blocked-storage flows, draft retention, and visible event fixtures. Screenshot review caught Crew/Music grid placement; metadata now spans the shared row. Moved shared layout rules into existing critical CSS so they are ready before paint. Recovery stays in view on long pages and outranks theme card positioning. Clipboard handling also catches synchronous errors. Music reuses its existing source line, adding a full URL only where a player hides it; a plain-text fallback becomes one usable link. Error Details name the existing application version when available and account for installed Safari display mode without recording identity secrets.
+- Verification: ./v3 test --smoke LayerSettingTest GalleryPageTest MusicPageTest MusicMediaEmbedTest CalendarPageTest CalendarIcsTest UsersDirectorySortTest ProfilePublicDetailsTest ProfilePresentationContentTest PresentationProfileMatrixTest FastNavigationLayoutTest completed: 583 run, 579 passed, four failed. All failures match the unchanged baseline reproductions recorded in Stage 1. Log: /tmp/pi-final-tests.log. Full suite was not run.
+- Verification: after layout/copy corrections, ./v3 test LayerSettingTest GalleryPageTest MusicPageTest MusicMediaEmbedTest UsersDirectorySortTest FastNavigationLayoutTest passed 32/32. Log: /tmp/pi-final-metadata-tests-fixed.log. Includes generated About/live parity on Rap Club and ZenMemes, full-URL deduplication with plain/inline rendering, multiple approved keys, and flag-off compatibility.
+- Verification: Chromium completed 320 page/theme/viewport checks (eight pages, twenty permitted themes, 375px and 1280px), with no page overflow or squeezed names/titles and with distinct π ink/background and 44px targets. That process later exited 143 during its final shared-profile tail; the completed matrix is recorded separately, not as a successful whole-script exit. Repeated the tail and core successfully with 80 additional Music/Calendar renders, including a visible approved event: /tmp/pi-final-content-checks-fixed.log, verified exit 0. Initial 288-render matrix was superseded by these checks. Screenshots under /tmp/pi-<theme>-<width>-<page>.png were visually inspected for Light, Underground, and Underground Dark, including corrected Crew, Music, Gallery, About, and Calendar views.
+- Verification: core browser flows cover CSS errors, ten-second timeout, initial error/basic fallback, retry, denied copying, competing tabs, rapid switches, earliest-frame expansion, excluded/nested/inserted details, cookie/storage reconciliation, manual choices, no-script public pages/native disclosure, blocked storage, and ordinary draft retention. Final diagnostics/core browser check passed with exit 0 in /tmp/pi-final-browser-acceptance.log, including version/secret-exclusion assertions.
+- Notes: 2026-12-06 stage-work revision 0.18 → 0.25 reflects additional rendered-layout and harness corrections. Captured late after most verification; no earlier revised score is invented. Original estimate retained. External provider playback and real iPhone Safari were not exercised; no provider request is required by the feature. Screenshot review noted the pre-existing pale Play all button in Light; this unrelated control was not restyled.
+
+## Closeout and acceptance
+
+**Retrospective cycle scope assessment: 1.05**
+
+Study: 2026-12-06 UTC; same v1/B baseline/R1/P2, Codex single exposed rater. Latest prospective projection 0.95 preserved; original Step 1/2 projections 0.90 remain intact. The retrospective includes ordinary layout, fixture and recovery corrections, not additional requested scope. Active work measurements and independent ratings are unavailable. Maintainer comfortable-fit/study acceptance remains pending; no accepted outcome is counted.
+
+Local source scope: approved application/templates/styles, affected tests/fixtures, and named project documentation only. No new dependency, package, external asset, schema, migration, navigation destination, todo edit, or production access. Profile identifiers use existing profiles.username_token/profile_slug/retired_at/is_approved; Gallery and Music reuse existing post/image metadata. Final diff review found no equivalent component duplication or extra storage.
+
+Pending release/device acceptance:
+
+1. Maintainer merges and deploys the branch; enable Layered interface on Rap Club if needed. No push, merge, or deployment has been performed here.
+2. On a real iPhone Safari visit, start basic, press π, and inspect Gallery, Music, Calendar, Crew, About, plus available Activity/Records. Expected: useful information and designated public details already open. Use Calendar zoom controls if needed for its existing small title presentation.
+3. Close a disclosure manually; turn advanced off/on. Manual choices survive deactivation, and activation opens designated details again. Check Calendar's independent title preference and an unsent draft.
+4. Reload and revisit with localStorage cleared but the cookie retained; advanced should remain applied and storage should recover. Verify another open tab follows a real switch.
+5. After the page is loaded, go offline and press π. The working view and visible recovery panel should remain; reconnect and use Retry. Details should identify the layer stylesheet and contain no secrets; Copy or manual selection should work.
+
+Technical local verification, branch review, deployment, real Safari acceptance, and study acceptance remain separate. Full suite was not run. This record does not claim production recovery or completed release acceptance.
+
+Final integrity: PHP syntax checks passed for all 23 changed PHP files; JavaScript syntax, local planning links, whitespace, and git diff --check passed. Only authorized files are included. All eight local stages have implementation commits; external acceptance remains pending.
 
 *— Codex · 2026-12-06 UTC*

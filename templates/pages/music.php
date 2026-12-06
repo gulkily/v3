@@ -33,12 +33,22 @@
 <?php else: ?>
   <div class="thread-rows music-tracks">
 <?php foreach ($threads as $thread): ?>
+<?php
+$trackPlayer = ($thread['music_audio'] ?? null) !== null ? $thread['music_audio'] : ($thread['music_link'] === null ? '' : $br($thread['music_link']));
+// With cards off the existing source is plain text. Reuse that line as a link, rather than repeating it.
+if (!empty($layerPublicInformationEnabled) && !$mediaEmbedsEnabled && $thread['music_audio'] === null && $thread['music_link'] !== null) {
+    $trackPlayer = '<a href="' . $e($thread['music_link']) . '" rel="noopener noreferrer">' . $e($thread['music_link']) . '</a>';
+}
+?>
 <?= $indent($partial('partials/thread_row.php', [
     'thread' => $thread,
-    'rowPlayer' => ($thread['music_audio'] ?? null) !== null ? $thread['music_audio'] : ($thread['music_link'] === null ? '' : $br($thread['music_link'])),
+    'rowPlayer' => $trackPlayer,
     'rowPlayerLink' => ($thread['music_audio'] ?? null) !== null ? null : $thread['music_link'],
     'rowBare' => true,
-    'rowAdvancedSource' => !empty($layerPublicInformationEnabled) ? (string) ($thread['music_link'] ?? '') : null,
+    // Plain cards already show their full URL; only inline/audio players need another source line.
+    'rowAdvancedSource' => !empty($layerPublicInformationEnabled)
+        ? (($thread['music_audio'] !== null || ($mediaEmbedsEnabled && $mediaEmbedsInlinePlayerEnabled)) ? (string) ($thread['music_link'] ?? '') : '')
+        : null,
     // Play next: a reply holding only #playnext, posted like the share box; the slides on the room's screen pick it up.
     'rowAction' => !$playNext || ($thread['music_link'] === null && ($thread['music_audio'] ?? null) === null) ? '' : ($queuedId === $thread['root_post_id']
         ? '<p class="music-queued">Queued</p>'

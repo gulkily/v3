@@ -191,13 +191,18 @@ try {
     const context = await browser.newContext({ serviceWorkers: 'block' });
     const page = await context.newPage();
     await page.goto(`${base}/posts/${reply}`);
+    await page.evaluate(() => document.querySelector('main').insertAdjacentHTML('beforeend', '<p>Long page content.</p>'.repeat(80)));
     await page.route('**/layer.css?*', route => route.abort('failed'));
     await page.locator('.layer-pi').click();
     await page.locator('[data-layer-failure]').waitFor({ state: 'visible' });
     assert.equal(await page.locator('#layer-stylesheet').count(), 1, 'working sheet retains its ID');
+    const failureBox = await page.locator('[data-layer-failure]').boundingBox();
+    assert.ok(failureBox.y >= 0 && failureBox.y + failureBox.height <= page.viewportSize().height, 'recovery stays in view on a long page');
     assert.equal(await page.evaluate(() => forumLayer.advanced), false, 'failed switch keeps basic applied');
     assert.equal(await page.locator('[data-layer-failure] details').evaluate(n => n.open), false);
     assert.match(await page.locator('[data-layer-error-text]').textContent(), /Step: layer stylesheet/);
+    assert.match(await page.locator('[data-layer-error-text]').textContent(), /Version:/);
+    assert.doesNotMatch(await page.locator('[data-layer-error-text]').textContent(), /layer-hint=|forum_pki_private_key/);
     assert.match(await page.locator('[data-layer-error-text]').textContent(), /StylesheetError/);
     await page.locator('[data-layer-failure] summary').click();
     await page.evaluate(() => Object.defineProperty(navigator, 'clipboard', { configurable: true,
@@ -262,7 +267,7 @@ try {
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     await page.goto(`${base}/tracks/`);
     assert.equal(await page.locator('.music-source').first().isVisible(), true);
-    assert.match(await page.locator('.music-source').first().textContent(), /youtube/);
+    assert.equal(await page.locator('.music-page a[href="https://www.youtube.com/watch?v=GQLciY_ityU"]').count(), 1, 'original URL appears once');
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     console.log('ok Gallery/Music advanced metadata through ordinary pages');
     await context.close();
@@ -274,6 +279,7 @@ try {
     await page.locator('.layer-pi').click();
     await page.waitForFunction(() => document.querySelector('.calendar').classList.contains('calendar--titles'));
     assert.equal(await page.locator('[data-calendar-subscribe]').evaluate(n => n.open), true);
+    await page.locator('.calendar-day__entries').filter({ hasText: 'Club cypher' }).first().waitFor({ state: 'visible' });
     assert.equal(await page.locator('[data-calendar-titles]').isVisible(), false, 'no conflicting title control');
     assert.equal(await page.evaluate(() => localStorage.getItem('calendar-titles')), null, 'pi does not write title preference');
     await page.locator('.layer-pi').click();
@@ -319,6 +325,104 @@ try {
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     console.log('ok About useful links and their ordinary destinations');
     await context.close();
+  }
+  {
+    const context = await browser.newContext({ serviceWorkers: 'block', javaScriptEnabled: false, viewport: { width: 375, height: 667 } });
+    await context.addCookies([{ name: 'layer-hint', value: '1.1.' + Date.now(), url: base }]);
+    const page = await context.newPage();
+    for (const path of ['/gallery/', '/tracks/', '/calendar', '/users/', '/about/']) {
+      await page.goto(base + path);
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), `no-script ${path} overflow`);
+    }
+    await page.goto(`${base}/posts/${reply}`);
+    assert.equal(await page.locator('#records').evaluate(n => n.open), false, 'no-script details remain deliberate');
+    await page.locator('#records > summary').click();
+    assert.equal(await page.locator('#records').evaluate(n => n.open), true, 'native disclosure still works');
+    await context.close();
+    const blocked = await browser.newContext({ serviceWorkers: 'block' });
+    await blocked.addCookies([{ name: 'layer-hint', value: '1.1.' + Date.now(), url: base }]);
+    await blocked.addInitScript(() => Object.defineProperty(window, 'localStorage', { get() { throw new DOMException('Storage blocked', 'SecurityError'); } }));
+    const blockedPage = await blocked.newPage(); await blockedPage.goto(`${base}/posts/${reply}`);
+    assert.equal(await blockedPage.locator('#records').evaluate(n => n.open), true, 'cookie works with blocked storage');
+    await blockedPage.locator('.layer-pi').click(); await blockedPage.waitForFunction(() => !forumLayer.advanced);
+    await blocked.close();
+    const draftContext = await browser.newContext({ serviceWorkers: 'block' });
+    const draftPage = await draftContext.newPage(); await draftPage.goto(`${base}/tracks/`);
+    const draft = draftPage.locator('textarea[name=body]').first();
+    await draft.fill('Keep this draft while changing views');
+    await draftPage.locator('.layer-pi').click(); await draftPage.waitForFunction(() => forumLayer.advanced);
+    assert.equal(await draft.inputValue(), 'Keep this draft while changing views');
+    await draftPage.locator('.layer-pi').click(); await draftPage.waitForFunction(() => !forumLayer.advanced);
+    assert.equal(await draft.inputValue(), 'Keep this draft while changing views');
+    await draftContext.close();
+    console.log('ok no-script public pages/native disclosure, blocked storage, and ordinary draft retention');
+  }
+  if (process.env.PI_THEME_MATRIX === '1') {
+    let checked = 0;
+    const inheritedOverflow = [];
+    for (const width of [375, 1280]) {
+      const context = await browser.newContext({ serviceWorkers: 'block', viewport: { width, height: 900 } });
+      await context.route('**/*', route => new URL(route.request().url()).origin === base ? route.continue() : route.abort());
+      await context.addCookies([{ name: 'layer-hint', value: '1.1.' + Date.now(), url: base }]);
+      const page = await context.newPage();
+      await page.goto(`${base}/about/`);
+      const themes = await page.locator('[data-theme-option]').evaluateAll(nodes => [...new Set([...nodes.map(n => n.dataset.themeOption), 'zalgo', 'vaporgeist'])]);
+      for (const theme of themes) {
+        await page.evaluate(theme => localStorage.setItem(forumBrowserRuntime.themeStorageKey, theme), theme);
+        for (const path of (process.env.PI_THEME_PAGES ? process.env.PI_THEME_PAGES.split(',') : ['/gallery/', '/tracks/', '/calendar', '/users/', '/about/', '/threads/', `/threads/thread-layer-01`, `/posts/${reply}`])) {
+          await page.goto(base + path);
+          const geometry = await page.evaluate(() => {
+            const pi = document.querySelector('.layer-pi'); const style = getComputedStyle(pi); const box = pi.getBoundingClientRect();
+            return { overflow: document.documentElement.scrollWidth > innerWidth + 1,
+              color: style.color, background: style.backgroundColor, width: box.width, height: box.height };
+          });
+          assert.ok(geometry.width >= 44 && geometry.height >= 44, `${theme} ${width} π target`);
+          assert.notEqual(geometry.color, geometry.background, `${theme} ${width} π ink`);
+          if (path === '/users/' || path === '/tracks/') {
+            const readable = await page.locator('.thread-row').evaluateAll(rows => rows.every(row => {
+              const title = row.querySelector('.thread-row__title');
+              return !title || title.getBoundingClientRect().width >= row.getBoundingClientRect().width * 0.55;
+            }));
+            assert.ok(readable, `${theme} ${width} ${path}: names/titles must not be squeezed by metadata`);
+          }
+          if (geometry.overflow) {
+            await page.setExtraHTTPHeaders({ 'X-Layer-Test-Off': '1' });
+            await page.goto(base + path);
+            const baseline = await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1);
+            await page.setExtraHTTPHeaders({});
+            assert.ok(baseline, `${theme} ${width} ${path}: new page overflow`);
+            inheritedOverflow.push(`${theme}/${width}${path}`);
+          }
+          if (['underground', 'undergrounddark', 'light'].includes(theme) && ['/gallery/', '/tracks/', '/calendar', '/users/', '/about/'].includes(path)) {
+            await page.screenshot({ path: `/tmp/pi-${theme}-${width}-${path.replaceAll('/', '')}.png`, fullPage: true });
+          }
+          checked++;
+        }
+        // Check the unlit state in every offered theme too, through the actual switch.
+        await page.goto(`${base}/about/`);
+        await page.locator('.layer-pi').click();
+        await page.waitForFunction(() => !forumLayer.advanced);
+        const ink = await page.locator('.layer-pi').evaluate(n => { const s=getComputedStyle(n); return [s.color,s.backgroundColor]; });
+        assert.notEqual(ink[0], ink[1], `${theme} ${width} unlit π ink`);
+        await page.locator('.layer-pi').click();
+        await page.waitForFunction(() => forumLayer.advanced);
+      }
+      console.log(`ok ${width}px theme matrix: ${themes.join(', ')}`);
+      await context.close();
+    }
+    console.log(`ok ${checked} theme/page/viewport renders; inherited overflow: ${inheritedOverflow.join(', ') || 'none'}`);
+    // Verify a shared consumer and flag-off markup through ordinary server entry.
+    const other = await browser.newContext({ extraHTTPHeaders: { 'X-Layer-Test-Site': 'zenmemes' }, serviceWorkers: 'block' });
+    const otherPage = await other.newPage(); await otherPage.goto(`${base}/about/`);
+    assert.equal(await otherPage.locator('[data-about-section=advanced]').count(), 0);
+    await otherPage.goto(`${base}/posts/${reply}`); await otherPage.locator('.layer-pi').click();
+    await otherPage.waitForFunction(() => document.querySelector('#records').open);
+    await other.close();
+    const off = await browser.newContext({ extraHTTPHeaders: { 'X-Layer-Test-Off': '1' }, serviceWorkers: 'block' });
+    const offPage = await off.newPage(); await offPage.goto(`${base}/about/`);
+    assert.equal(await offPage.locator('.layer-pi, [data-about-section=advanced], [data-layer-expand]').count(), 0);
+    await off.close();
+    console.log('ok enabled shared profile and flag-off server entry');
   }
 } catch (error) {
   process.stderr.write(serverOutput);

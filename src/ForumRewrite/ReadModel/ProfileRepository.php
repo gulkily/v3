@@ -87,7 +87,7 @@ final class ProfileRepository
         return $stmt->fetchAll();
     }
 
-    /** Public keys for the same approved people as approvedDirectoryUsers, in one read.
+    /** Public profile identifiers for the same approved people as approvedDirectoryUsers, in one read.
      * @return array<string, list<array<string, mixed>>>
      */
     public static function approvedDirectoryIdentities(PDO $pdo): array

@@ -8,11 +8,8 @@ feature even when only some steps were recorded; step numbers retain their origi
 workflow meaning. Missing steps are not reconstructed. Standalone assessments,
 checklists, and proposals remain at the top level or in the collections below.
 
-## Planning
-
-- [Pi button expansion](pi_button_expansion/pi_button_expansion_step1_solution_assessment.md) — Step 1 approved; automatic advanced disclosure expansion and useful information on the main Rap Club pages.
-
 ## Awaiting review before merge
+- [Pi button expansion](pi_button_expansion/pi_button_expansion_step4_implementation_summary.md) — implemented locally: automatic public disclosure expansion and advanced context on the main Rap Club pages; real Safari and production acceptance pending.
 - [Rap Club poster typography](rap_club_poster_type/rap_club_poster_type_one_shot.md) — heavier display lettering for both Underground themes.
 - [Compact audio attachment](audio_compose_attachment_row/audio_compose_attachment_row_one_shot.md) — shared composer attachment row and Remove action.
 - [MIT Rap Club audio duration](mitrapclub_audio_duration/mitrapclub_audio_duration_one_shot.md) — one-shot for seven-minute audio attachments on the Rap Club site.

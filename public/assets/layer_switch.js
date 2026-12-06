@@ -36,13 +36,16 @@
     retry = wanted;
     failure.hidden = false;
     failure.querySelector('details').open = false;
+    var version = document.querySelector('meta[name="app-version"]');
     text.textContent = [
       'Step: layer stylesheet',
       'Error: ' + error.name + ': ' + error.message,
       'Waited: ' + error.waited + ' ms',
       'Requested view: beginner ' + (wanted.beginner ? 'on' : 'off') + ', advanced ' + (wanted.advanced ? 'on' : 'off'),
       'Online: ' + navigator.onLine,
-      'Display: ' + (window.matchMedia('(display-mode: standalone)').matches ? 'installed app' : 'browser tab'),
+      'Version: ' + (version ? version.content : 'unavailable'),
+      'Authentication: not required for this public view preference',
+      'Display: ' + (navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches ? 'installed app' : 'browser tab'),
       'Browser: ' + navigator.userAgent
     ].join('\n');
   }
@@ -128,8 +131,10 @@
   failure.querySelector('[data-layer-copy]').addEventListener('click', function () {
     var status = failure.querySelector('[data-layer-copy-status]');
     var timer;
-    var work = navigator.clipboard && navigator.clipboard.writeText
-      ? navigator.clipboard.writeText(text.textContent) : Promise.reject(new Error('Clipboard unavailable'));
+    var work = Promise.resolve().then(function () {
+      if (!navigator.clipboard || !navigator.clipboard.writeText) throw new Error('Clipboard unavailable');
+      return navigator.clipboard.writeText(text.textContent);
+    });
     Promise.race([work, new Promise(function (_, reject) {
       timer = setTimeout(function () { reject(new Error('Clipboard timed out after 5 s')); }, 5000);
     })]).then(function () { status.hidden = true; }, function (error) {

@@ -140,6 +140,12 @@ final class LayerSettingTest
                 $_COOKIE = [LayerSetting::COOKIE => '0.1.1764860000000'];
                 assertSame($plain, $get('/about/'), $siteId . ': page HTML must not vary by the layer cookie');
                 $_COOKIE = [];
+                $artifacts = $root . '/static-' . $siteId;
+                $builder = new \ForumRewrite\Host\StaticArtifactBuilder(dirname(__DIR__), $repositoryRoot, $databasePath, $artifacts);
+                assertTrue($builder->buildSingleRoute('/about/'));
+                $generated = (string) file_get_contents($artifacts . '/about/index.html');
+                $withoutSource = static fn (string $html): string => (string) preg_replace('/<!-- route-source: .*? -->/', '', $html);
+                assertSame($withoutSource($plain), $withoutSource($generated), $siteId . ': generated About must retain the same layer contract');
 
                 // Stage 2: default layers from the inventory.
                 $board = $get('/threads/');

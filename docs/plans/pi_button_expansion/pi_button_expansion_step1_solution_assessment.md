@@ -1,4 +1,4 @@
-> **Feature plan:** [Step 1](./pi_button_expansion_step1_solution_assessment.md) · [Step 2](./pi_button_expansion_step2_feature_description.md) · [Step 3](./pi_button_expansion_step3_development_plan.md) · Step 4 (pending)
+> **Feature plan:** [Step 1](./pi_button_expansion_step1_solution_assessment.md) · [Step 2](./pi_button_expansion_step2_feature_description.md) · [Step 3](./pi_button_expansion_step3_development_plan.md) · [Step 4](./pi_button_expansion_step4_implementation_summary.md)
 
 Debug mode: enabled (project marker present).
 Effort study: railspike-effort / v3/pi_button_expansion; standing P2 enrollment; [ledger](.././effort_ledger/pi_button_expansion.md).
