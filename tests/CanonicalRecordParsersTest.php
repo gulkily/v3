@@ -737,6 +737,16 @@ final class CanonicalRecordParsersTest
         );
     }
 
+    public function testPostFormatRecordsAreServableSourcePaths(): void
+    {
+        // A post's Records table links each record's source; a format change was "Invalid source path".
+        $path = CanonicalPathResolver::postFormat('post-format-thread-20261205224646-d469e912-20261205225516-a01d99c8');
+        assertSame('records/post-formats/post-format-thread-20261205224646-d469e912-20261205225516-a01d99c8.txt', $path);
+        assertTrue(SourcePathValidator::isValidCanonicalPath($path));
+        assertTrue(SourcePathValidator::isValidCanonicalPath($path . '.asc'));
+        assertSame(false, SourcePathValidator::isValidCanonicalPath('records/post-formats/notes.txt'));
+    }
+
     public function testParsesAndRejectsOperatorGrantRecords(): void
     {
         $valid = "Record-ID: operator-grant-20261109060000-ab12cd34\nCreated-At: 2026-11-09T06:00:00Z\nOperator-Identity-ID: openpgp:0168ff20eb09c3ea6193bd3c92a73aa7d20a0954\nTarget-Identity-ID: openpgp:1fc2edb074108568ad28fec8748e323e033d32b4\nTarget-Username: ilyag\n\n";
