@@ -1,0 +1,15 @@
+ID: PF-20261206-F03
+Title: Launcher that picks Perl, Python or PHP for multi-language scripts
+Kind: feature
+Workflow: untriaged
+Created: 2026-12-06
+Evidence: unknown
+
+Request:
+Quill, publish_text and stress_probe ship in Perl, Python and PHP (docs/reference/multi_language_scripts.md) but nothing picks between them. Idea for later: a small launcher per set that reads a preferred order (default Python, Perl, PHP), checks the interpreter and version each header states plus optional needs such as Pillow, runs the first that passes and says why. Open questions: POSIX sh or another language; whether llms.txt points at it; whether parity tests cover it. "Not urgent."
+
+Sources:
+- https://zenmemes.com/threads/thread-20261204150655-d53f15f4
+
+Notes:
+2026-12-06: filed by the daily triage run. Agent proposal: Claude filed the thread (#issue #meta #agents) during the Dec 4 voice session; the maintainer's stated plan is to expand the multi-language scripts.

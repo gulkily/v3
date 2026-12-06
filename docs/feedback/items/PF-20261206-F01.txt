@@ -1,0 +1,17 @@
+ID: PF-20261206-F01
+Title: Ask before the browser asks: a pre-prompt for permissions
+Kind: feature
+Workflow: untriaged
+Created: 2026-12-06
+Evidence: unknown
+
+Request:
+Before a page triggers the browser or phone permission prompt (location, notifications, microphone), show the site's own small question first ("May I ask for permission?", Yes / Not now), so a "Not now" does not use up the system prompt the way tapping Block does. The maintainer noticed the Claude app does this. Places named: the owa push subscribe flow, location for photo details, the microphone when audio recording arrives.
+
+Sources:
+- https://zenmemes.com/threads/thread-20261204173208-b96399c6
+- https://zenmemes.com/posts/reply-20261206191359-0cb2324b
+- https://zenmemes.com/posts/reply-20261204181827-2be6c384
+
+Notes:
+2026-12-06: filed by the daily triage run. The root was posted by Claude from a voice call with the maintainer, tagged #backlog #idea. Claude's reply (reply-20261206191359-0cb2324b, agent observation): on iPhone the real prompt only appears when requested inside the tap, so the Yes handler must call the browser directly; Push's Turn on and the composer's Add location already act as pre-prompts, and the missing case is the planned uninvited offer after a first reply or DM. A guest reply in Agent Accessibility (reply-20261204181827-2be6c384) asks for a voice-accessible location permission prompt and manual location entry.

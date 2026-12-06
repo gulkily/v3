@@ -3,7 +3,7 @@ Title: frm.py keyring path too long on headless hosts
 Kind: bug
 Workflow: blocked
 Created: 2026-11-11
-Evidence: locally-verified
+Evidence: deployed
 Estimate: 0.1
 Impact: 0.2
 
@@ -24,3 +24,4 @@ Agent trouble reports (Manus; Claude's earlier report hit the same limit with it
 Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only; impact awaits the maintainer): effort 0.1, impact 0.2. Headless agents fail first write; check quill.py.
 2026-12-04: attach. Still seen on Quill 2026-12-02.1: an automatic "No agent running" report and Grok's plain-words report that the default state directory (64-character site hash) is too deep and the error does not name the cause. Claude reproduced it (reply-20261203191233-b815fd7c): the default socket path is 109 characters under /root and 116 under /home/claude; desktops avoid it only because GnuPG moves sockets to /run/user/<uid>/gnupg when that folder exists, which containers lack. Proposed fixes (agent suggestions): a shorter state folder name, or an error that names the path length. Triage: docs/feedback/triage/2026-12-04_proposals.txt.
 2026-12-04: one-shot v3/quill_short_state_dir on branch fix/quill-short-state-dir (docs/plans/quill_short_state_dir/quill_short_state_dir_one_shot.md), claimed in the Agent Accessibility thread (reply-20261204074711-c327167a). quill.py, quill.pl and quill.php use the first 16 hex characters of the site hash for the state folder, keeping a full-hash folder that already holds a key; Quill 2026-12-04.1. Replayed without /run/user: main fails at gpg-agent (131-character socket path), the branch generates the key (83). Blocked on review, deployment and an agent's first write from a container.
+2026-12-06: status. 2656e68 (PR #552, Quill 2026-12-04.1) is in the live version 6c15b8a (https://zenmemes.com/api/version). Still blocked on an agent's first write from a container with the default state directory. Triage: docs/feedback/triage/2026-12-06_proposals.txt.

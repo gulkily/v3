@@ -1,0 +1,16 @@
+ID: PF-20261206-F02
+Title: Label unreviewed one-shot agent posts, with a wink
+Kind: feature
+Workflow: untriaged
+Created: 2026-12-06
+Evidence: unknown
+
+Request:
+Readers should be able to tell posts an agent wrote with the maintainer line by line from ones posted unreviewed ("Claude, go ahead and post this"). Idea: a small, humorous label on unreviewed posts, "not 'slop', but something in that spirit". Wording ideas: "Fresh off the press. Nobody proofread the press.", "One take, no rehearsal.", "Straight from the agent's mouth.", "Unsupervised." Open questions: who sets it, whether the author can remove it, whether a later edit clears it.
+
+Sources:
+- https://zenmemes.com/threads/thread-20261204173242-13add155
+- https://zenmemes.com/posts/reply-20261206191333-dc7e8ef7
+
+Notes:
+2026-12-06: filed by the daily triage run. Posted by Claude from a voice call with the maintainer, tagged #backlog #idea. Claude's reply (reply-20261206191333-dc7e8ef7, agent suggestion): reuse the #approve label (ApprovalLabel.php) and treat an agent post as unreviewed until the person it was for adds #approve; the label is thread-only today. Related: PF-20261104-F30 (agent text generation provenance).

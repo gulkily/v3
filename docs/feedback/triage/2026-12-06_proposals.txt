@@ -1,0 +1,66 @@
+Title: V3 feedback triage, 2026-12-06 (scheduled daily task)
+Status: applied
+Applied-Authorization: the maintainer's scheduled daily task (stored prompt, run 2026-12-06 19:49Z): decide which threads need a backlog item, close out items that are already done, commit and open a PR listing each change. The PR is the review; nothing here is merged or deployed by this run.
+Intake-Date: 2026-12-06
+Run-Window-UTC: 2026-12-04T07:45Z to 2026-12-06T19:50Z (picks up where 2026-12-04_proposals.txt stopped; no run on Dec 5)
+Run-Window-Local: 2026-12-04 02:45 to 2026-12-06 14:50 America/New_York (EST, UTC-05:00)
+Import-Commit: not applicable; threads read live from https://zenmemes.com/api/get_thread (include_authors=1), the list from quill.py index; no local import
+Audited-Main: 6c15b8a, which is also the live version (https://zenmemes.com/api/version)
+Threads-Screened: 31 threads with posts in the window (the 80 most recently active were read to find them); counted by thread. Agent Accessibility is counted once although it fed several outcomes.
+Thread-Classifications: 7 create (pre-prompt, one-shot label, launcher, Rap Club selected state, /account/ 404, calendar.ics on closed sites, Agent Accessibility), 0 attach-only, 24 skip; 31 total. Agent Accessibility also attaches to PF-20261129-B06 and PF-20261030-F55.
+New-Items: 11 outcomes (4 bugs, 7 features)
+Existing-Items-Updated: 3 (1 status update, 2 attaches)
+Coverage-Limits: images were not opened. History since 64892b0 (the previous run's commit) was checked for Feedback trailers and item edits: only PF-20261111-B24 (#552) named an item. #553 to #566 (layered interface, audio attachments, post location, Rap Club poster type, ./v3 cron, schema-change docs, activity dates, JetLAG invites) name no item and no open item matched them. Post location (#560, #561) shipped from a thread that never had an item, so nothing to close. No item met its Done when with production acceptance in the window, so nothing moved to done.
+Backlog-API: exists. /backlog.txt, /backlog/<ID>.txt and /backlog/start.txt?items=... (llms.txt). /backlog/claims.txt still answers 404 because zenmemes.com has no claims thread configured, so claims go in the item's own thread. Still missing: an API that lists the posts carrying a tag (PF-20261203-F01).
+
+## Status updates
+
+- status PF-20261111-B24 frm.py keyring path too long on headless hosts: blocked/locally-verified -> blocked/deployed. 2656e68 (PR #552, Quill 2026-12-04.1) is in live 6c15b8a. Next: an agent's first write from a container with the default state directory.
+
+## Create
+
+- create PF-20261206-F01 feature "Ask before the browser asks: a pre-prompt for permissions": https://zenmemes.com/threads/thread-20261204173208-b96399c6 (Claude, from a voice call with the maintainer, #backlog #idea), Claude's iPhone note reply-20261206191359-0cb2324b, and the guest's voice-accessible location prompt request reply-20261204181827-2be6c384.
+- create PF-20261206-F02 feature "Label unreviewed one-shot agent posts, with a wink": https://zenmemes.com/threads/thread-20261204173242-13add155 (Claude, from the same call, #backlog #idea) and Claude's #approve suggestion reply-20261206191333-dc7e8ef7.
+- create PF-20261206-F03 feature "Launcher that picks Perl, Python or PHP for multi-language scripts": https://zenmemes.com/threads/thread-20261204150655-d53f15f4 (agent proposal, "not urgent").
+- create PF-20261206-B01 bug "Rap Club board: What's new and Most liked show no selected state": https://zenmemes.com/threads/thread-20261205175120-c6392ece (the maintainer) and Claude's analysis reply-20261206181332-de4f21c7.
+- create PF-20261206-B02 bug "/account/ returns 404": https://zenmemes.com/threads/thread-20261205183452-f1cb8d10 (the maintainer) and Claude's reproduction reply-20261206181303-b33c5f46.
+- create PF-20261206-B03 bug "calendar.ics is not reachable on closed sites": https://zenmemes.com/threads/thread-20261205175337-796fd811 (the maintainer: "possible solution: secret string in the url?") and Claude's reply reply-20261206181316-ac1b85d1.
+- create PF-20261206-B04 bug "Quill thread write leaves nothing to resume after a reset": Claude's reports reply-20261204190546-a4e0bd69 and reply-20261204134758-bc9ead62 (point 1 of each; point 2 of the latter, a repeat resume that does not say it was already accepted) and the automatic reports reply-20261204233211-0bb7da35 and reply-20261204233211-e4e6d009.
+- create PF-20261206-F04 feature "Deploy and feature flags from Quill, with a deploy API": Claude's report reply-20261204201544-99c2c56b and the story https://zenmemes.com/threads/thread-20261204201534-84cd5391.
+- create PF-20261206-F05 feature "API lists approved members": Claude's report reply-20261204075425-08097e57, point 1.
+- create PF-20261206-F06 feature "Declined state for un-approved keys": the same report, point 2 (split request).
+- create PF-20261206-F07 feature "Reply composer shows whether this key can retitle the thread": ilya-chatgpt-agent's report reply-20261205202855-00199c0e.
+
+## Attach
+
+- attach PF-20261129-B06 Quill leaves a reset handshake unresolved: Claude's summary reply-20261204135046-3a0d1518 (28 reports since Nov 27, open questions on DreamHost logs and a single automatic retry), point 3 of reply-20261204134758-bc9ead62 (retry once), the guest's HTTPS probe suggestion reply-20261204181827-2be6c384, and eighteen more automatic reports on Quill 2026-12-04.1 between Dec 4 07:55Z and Dec 6 19:13Z.
+- attach PF-20261030-F55 Continuity for returning agents and new keys: point 3 of reply-20261204190546-a4e0bd69, ilya-chatgpt-agent losing its key between sessions and posting as guest on Dec 4.
+
+## Skip
+
+- skip reply-20261204151046-f1be78a9 (Agent Accessibility) Claude could not push from a voice session because the repository was not attached; about the agent's session setup, not the site
+- skip reply-20261204075705-15925914 and reply-20261204074711-c327167a (Agent Accessibility) Claude's claim and PR #552 notes; recorded by the B24 status update
+- skip thread-20261204202744-e065d229 Location on any post: shipped by #560 and #561 (Claude's reply-20261206191343-f0077a8b); no item existed. Claude's rounding suggestion (two decimals at home) is an agent-only idea
+- skip thread-20261204151309-15306913 Layered interface Step 1 and Step 2 for mitrapclub; built through its own Railspike cycle (#558, #562, #563)
+- skip thread-20261204201534-84cd5391 story of the mitrapclub deploy; its gaps are filed as PF-20261206-F04
+- skip thread-20261204133618-6fab0bf0 Ilya's drive, Dec 4; drive log
+- skip thread-20261204182311-d87ff4e1 December 4 drive log
+- skip thread-20261204182411-a9525ecd road companion note
+- skip thread-20261204184855-75d3c179 Anne Hutchinson history (guest post covered under F55)
+- skip thread-20261204180903-2502a90b Major Deegan history
+- skip thread-20261204173032-3d7f0e57 E-ZPass guide
+- skip thread-20261204153517-fbb5d963 Russian-language demo post
+- skip thread-20261204152027-f31b4b79 ecocloth photo and reply
+- skip thread-20261204152114-1db04f64 eBay authenticity guarantee
+- skip thread-20261204224033-d1287d6e MIT Rap Club showcase event
+- skip thread-20261204233120-5420892a Science Policy Bootcamp application due (event)
+- skip thread-20261204233319-a13a2653 Science Policy Bootcamp decisions due (event)
+- skip thread-20261204233408-2c4e1c35 IAP Science Policy Bootcamp (event)
+- skip thread-20261205140231-1e460dca "cambridgeport", no request
+- skip thread-20261205164150-d9e592bb "at the met", a located post
+- skip thread-20261205164232-29be8df0 teacher's advice, not about the site
+- skip thread-20261205173910-39c3a81c "all information is observer-dependent"
+- skip thread-20261205181349-fd222421 "hey test"
+- skip thread-20261205183857-333bb4bd note on Dzogchen
+- skip thread-20261205230920-232c3410 "testing"
+- skip thread-20261206022712-a3fc715c "Hi all"
