@@ -43,6 +43,13 @@ final class ReadModelBuilder
     private ?string $attributionCutoff = null;
     private array $excludedPublicationPosts = [];
 
+    /** Metadata keys a resumable build uses for its own progress; deleted before it finishes. */
+    public const RESUME_KEY_PREFIX = 'resume_';
+    private bool $resumable = false;
+    /** @var array<string, true> */
+    private array $finishedPhases = [];
+    private ?PDO $pdo = null;
+
     public function __construct(
         private readonly string $repositoryRoot,
         private readonly string $databasePath,
@@ -76,51 +83,157 @@ final class ReadModelBuilder
         $this->profileNameActivityEvents = [];
         $this->sourceCommitShaByPath = [];
         $this->excludedPublicationPosts = $this->publicationExclusions;
-        $pdo->beginTransaction();
+        $this->pdo = $pdo;
+        $this->finishedPhases = $this->resumable ? $this->loadFinishedPhases($pdo) : [];
+        if ($this->finishedPhases !== []) {
+            $this->reportProgress('Read model: resuming; already built: ' . implode(', ', array_keys($this->finishedPhases)) . '.');
+        }
+        if (!$this->resumable) {
+            $pdo->beginTransaction();
+        }
         try {
-            $this->measure('drop_schema', fn (): mixed => $this->dropSchema($pdo));
-            $this->measure('create_schema', fn (): mixed => $this->createSchema($pdo));
+            $this->phase('create_schema', function () use ($pdo): void {
+                $this->measure('drop_schema', fn (): mixed => $this->dropSchema($pdo));
+                $this->measure('create_schema', fn (): mixed => $this->createSchema($pdo));
+            });
             $this->attributionCutoff = $this->measure('resolve_attribution_cutoff', fn (): ?string => VerifiedAttribution::resolveCutoff($this->repositoryRoot));
 
-            $posts = $this->measure('index_posts', fn (): array => $this->indexPosts($pdo));
-            $profiles = $this->measure('index_profiles', fn (): array => $this->indexProfiles($pdo));
-            $approvalState = $this->measure('derive_approval_state', fn (): array => $this->deriveApprovalState($profiles, $posts));
-            $this->measure('index_thread_labels', fn (): mixed => $this->indexThreadLabels($pdo, $approvalState));
-            $this->measure('index_thread_subjects', fn (): mixed => $this->indexThreadSubjects($pdo));
-            $this->measure('index_post_formats', fn (): mixed => $this->indexPostFormats($pdo));
-            $postAttribution = $this->measure('derive_post_attribution', fn (): array => $this->derivePostAttribution($posts));
-            $profileCounts = $this->measure('derive_profile_counts', fn (): array => $this->deriveProfileCounts($profiles, $posts, $postAttribution));
-            $this->measure('link_post_authors', fn (): mixed => $this->linkPostAuthors($pdo, $profiles, $approvalState, $profileCounts, $postAttribution));
-            $this->measure('index_post_reactions', fn (): mixed => $this->indexPostReactions($pdo, $approvalState));
-            $this->measure('index_instance', fn (): mixed => $this->indexInstance($pdo));
-            $this->measure('index_activity', fn (): mixed => $this->indexActivity($pdo, $posts));
+            $this->phase('index_corpus', function () use ($pdo): void {
+                $posts = $this->measure('index_posts', fn (): array => $this->indexPosts($pdo));
+                $profiles = $this->measure('index_profiles', fn (): array => $this->indexProfiles($pdo));
+                $approvalState = $this->measure('derive_approval_state', fn (): array => $this->deriveApprovalState($profiles, $posts));
+                $this->measure('index_thread_labels', fn (): mixed => $this->indexThreadLabels($pdo, $approvalState));
+                $this->measure('index_thread_subjects', fn (): mixed => $this->indexThreadSubjects($pdo));
+                $this->measure('index_post_formats', fn (): mixed => $this->indexPostFormats($pdo));
+                $postAttribution = $this->measure('derive_post_attribution', fn (): array => $this->derivePostAttribution($posts));
+                $profileCounts = $this->measure('derive_profile_counts', fn (): array => $this->deriveProfileCounts($profiles, $posts, $postAttribution));
+                $this->measure('link_post_authors', fn (): mixed => $this->linkPostAuthors($pdo, $profiles, $approvalState, $profileCounts, $postAttribution));
+                $this->measure('index_post_reactions', fn (): mixed => $this->indexPostReactions($pdo, $approvalState));
+                $this->measure('index_instance', fn (): mixed => $this->indexInstance($pdo));
+                $this->measure('index_activity', fn (): mixed => $this->indexActivity($pdo, $posts));
+                $this->rememberCounts($pdo);
+            });
             // These source projections have all been written; do not retain
             // the corpus while building commit and signature evidence.
-            unset($posts, $profiles, $approvalState, $postAttribution, $profileCounts);
             $this->threadLabelActivityEvents = [];
             $this->postReactionActivityEvents = [];
             $this->profileNameActivityEvents = [];
             $this->sourceCommitShaByPath = [];
-            $this->measure('mark_activity_attribution', fn (): mixed => VerifiedAttribution::markActivity($pdo, $this->repositoryRoot, $this->attributionCutoff, false));
-            $this->measure('index_commits', fn (): mixed => $this->indexCommits($pdo));
-            $this->measure('index_reaction_signatures', fn (): mixed => ReactionSignatureIndex::refresh($pdo, $this->repositoryRoot));
-            $this->measure('index_activity_evidence', fn (): mixed => ActivityEvidenceIndex::refresh(
+            $this->restoreCounts($pdo);
+            $this->phase('mark_activity_attribution', fn (): mixed => $this->measure('mark_activity_attribution', fn (): mixed => VerifiedAttribution::markActivity($pdo, $this->repositoryRoot, $this->attributionCutoff, false)));
+            $this->phase('index_commits', fn (): mixed => $this->measure('index_commits', fn (): mixed => $this->indexCommits($pdo)));
+            $this->phase('index_reaction_signatures', fn (): mixed => $this->measure('index_reaction_signatures', fn (): mixed => ReactionSignatureIndex::refresh($pdo, $this->repositoryRoot)));
+            $this->phase('index_activity_evidence', fn (): mixed => $this->measure('index_activity_evidence', fn (): mixed => ActivityEvidenceIndex::refresh(
                 $pdo,
                 $this->repositoryRoot,
                 $this->databasePath,
                 fn (int $done, int $total) => $this->reportProgress("Read model: activity evidence ({$done}/{$total})."),
-            ));
-            \ForumRewrite\Security\KeyRetirement::apply($pdo, $this->repositoryRoot);
-            $this->measure('write_metadata', fn (): mixed => $this->writeMetadata($pdo));
-            $this->measure('apply_verified_attribution', fn (): mixed => VerifiedAttribution::sync($pdo, $this->repositoryRoot, $this->attributionCutoff));
-            $this->measure('commit_read_model', fn (): bool => $pdo->commit());
+            )));
+            $this->phase('finish', function () use ($pdo): void {
+                \ForumRewrite\Security\KeyRetirement::apply($pdo, $this->repositoryRoot);
+                if ($this->resumable) {
+                    $pdo->exec("DELETE FROM metadata WHERE key LIKE '" . self::RESUME_KEY_PREFIX . "%'");
+                }
+                $this->measure('write_metadata', fn (): mixed => $this->writeMetadata($pdo));
+                $this->measure('apply_verified_attribution', fn (): mixed => VerifiedAttribution::sync($pdo, $this->repositoryRoot, $this->attributionCutoff));
+            }, final: true);
+            if (!$this->resumable) {
+                $this->measure('commit_read_model', fn (): bool => $pdo->commit());
+            }
         } catch (\Throwable $throwable) {
             if ($pdo->inTransaction()) {
                 $pdo->rollBack();
             }
 
             throw $throwable;
+        } finally {
+            $this->pdo = null;
         }
+    }
+
+    /**
+     * Build in resumable steps: each phase commits on its own and records itself in `metadata`,
+     * so a build that was killed continues from its last finished phase. Only for a private
+     * candidate file; a live database must not be left half-built.
+     */
+    public function resumable(): self
+    {
+        $this->resumable = true;
+        return $this;
+    }
+
+    /** @return array<string, true> phases a previous attempt finished, from the file's metadata */
+    private function loadFinishedPhases(PDO $pdo): array
+    {
+        $exists = $pdo->query("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'metadata'")->fetchColumn();
+        if ($exists === false) {
+            return [];
+        }
+        $query = $pdo->prepare('SELECT key FROM metadata WHERE key LIKE :prefix');
+        $query->execute(['prefix' => self::RESUME_KEY_PREFIX . 'phase:%']);
+        $phases = [];
+        foreach ($query->fetchAll(PDO::FETCH_COLUMN) as $key) {
+            $phases[substr((string) $key, strlen(self::RESUME_KEY_PREFIX . 'phase:'))] = true;
+        }
+
+        return $phases;
+    }
+
+    private function phase(string $name, \Closure $work, bool $final = false): void
+    {
+        if (!$this->resumable) {
+            $work();
+            return;
+        }
+        if (isset($this->finishedPhases[$name])) {
+            $this->reportProgress("Read model: {$name} already built; skipped.");
+            return;
+        }
+        $this->pdo->beginTransaction();
+        $work();
+        if (!$final) {
+            $this->pdo->prepare('INSERT INTO metadata (key, value) VALUES (:key, :value)')
+                ->execute(['key' => self::RESUME_KEY_PREFIX . 'phase:' . $name, 'value' => gmdate('c')]);
+        }
+        $this->pdo->commit();
+        $this->finishedPhases[$name] = true;
+    }
+
+    /** Invalid-record counts outlive the corpus phase; a resumed build reads them back. */
+    private function rememberCounts(PDO $pdo): void
+    {
+        if (!$this->resumable) {
+            return;
+        }
+        $insert = $pdo->prepare('INSERT INTO metadata (key, value) VALUES (:key, :value)');
+        foreach ($this->countFields() as $name => $value) {
+            $insert->execute(['key' => self::RESUME_KEY_PREFIX . 'count:' . $name, 'value' => (string) $value]);
+        }
+    }
+
+    private function restoreCounts(PDO $pdo): void
+    {
+        if (!$this->resumable) {
+            return;
+        }
+        $query = $pdo->prepare('SELECT key, value FROM metadata WHERE key LIKE :prefix');
+        $query->execute(['prefix' => self::RESUME_KEY_PREFIX . 'count:%']);
+        foreach ($query->fetchAll(PDO::FETCH_KEY_PAIR) as $key => $value) {
+            $name = substr((string) $key, strlen(self::RESUME_KEY_PREFIX . 'count:'));
+            if (property_exists($this, $name)) {
+                $this->{$name} = (int) $value;
+            }
+        }
+    }
+
+    /** @return array<string, int> */
+    private function countFields(): array
+    {
+        return [
+            'invalidThreadLabelRecordCount' => $this->invalidThreadLabelRecordCount,
+            'invalidPostReactionRecordCount' => $this->invalidPostReactionRecordCount,
+            'invalidThreadSubjectRecordCount' => $this->invalidThreadSubjectRecordCount,
+        ];
     }
 
     /**

@@ -1,0 +1,37 @@
+> **Feature plan:** [Step 1](./rebuild_resume_step1_solution_assessment.md) · [Step 2](./rebuild_resume_step2_feature_description.md) · [Step 3](./rebuild_resume_step3_development_plan.md) · [Step 4](./rebuild_resume_step4_implementation_summary.md)
+
+Debug mode: enabled (project marker)
+
+Effort study: `railspike-effort` / `v3/rebuild_resume`; host ledger [rebuild_resume.md](../effort_ledger/rebuild_resume.md). Standing P2 enrollment.
+Extended estimates: enabled
+
+**Cycle estimate: 0.9** (Step 3 projection reaffirmed at Step 4 entry, 2026-12-06)
+
+# Step 4: Implementation Summary — Rebuild resume
+
+Planning commits: Step 1 `67e0b4d2b` (epic checklist `b4f4d6ea6`), Step 2 `5da992345`, Step 3 `291978542` on `feat/rebuild-resume` from `main` at `f320c87c7`. Stage originals copied from Step 3: 0.12, 0.12, 0.12, 0.1, 0.08, 0.14, 0.06, 0.1, non-additive; copying is not a new rating.
+
+Storage changes: none so far (read model and task-queue database).
+
+Baseline at `291978542`: smoke set plus ReadModelRebuildTaskHandlerTest, AutomaticReadModelRebuildTest, ReadModelRequestRebuildTest, DeployPageTest, TaskQueueStoreTest: 549/549. No pre-existing failures to fix.
+
+## Stage 1 - Resumable candidate and the compare test
+
+**Original estimate: 0.12**
+**Retrospective: 0.12**
+
+- Changes:
+  - `ReadModelBuilder::resumable()`: each phase runs in its own transaction and records `resume_phase:<name>` in `metadata`. A later attempt skips recorded phases and doesn't drop the schema. The final phase deletes every `resume_` key before writing the real metadata. Without `resumable()`, the build is one transaction as before.
+  - Phases: `create_schema`, `index_corpus` (from `index_posts` to `index_activity`, one unit until Stage 2), `mark_activity_attribution`, `index_commits`, `index_reaction_signatures`, `index_activity_evidence`, `finish` (key retirement, metadata, verified attribution). The attribution cutoff is resolved on every attempt (cheap, read from the repository).
+  - Invalid-record counts outlive the corpus phase; they're kept as `resume_count:` keys and read back on resume.
+  - `ReadModelCandidateBuilder` takes `bool $resumable` (default false). The file is `.<db>.resume-<hash>.sqlite3`, the hash of schema version, schema fingerprint, starting HEAD and repository root. A repository without a Git HEAD falls back to a random name. A failed attempt keeps the file; a failed validation deletes it. A file a previous attempt finished is returned as is.
+  - `ReadModelCandidateBuilder::lock()`: an exclusive, non-waiting lock on `<candidate>.lock`; a second builder gets the new `ReadModelCandidateBusy`. `remove()` deletes a candidate with its journal, scratch and lock files.
+- Verification:
+  - New `ReadModelResumeTest` (fixture: posts, profiles, 8 labels, 6 reactions, 2 flag changes): two clean builds match (only `history_keys_revision.token` is random, as `ReadModelSnapshot` already notes); a build stopped at 70 points across its 151 progress lines and resumed matches a clean build in every table; finished phases are skipped; a second builder can't take the lock; a new HEAD gives a new file.
+  - `./v3 test --smoke ReadModelResumeTest ReadModelCandidateBuilderTest ReadModelBuilderTimingTest ReadModelRebuildTaskHandlerTest ActivityProjectionTest CommitEvidenceLookupTest`: 517/517. Full suite not run.
+- Notes:
+  - The test stops a build by throwing from the progress reporter, so the open transaction rolls back. A real kill leaves a journal that SQLite rolls back on the next open; Stage 8 replays real kills.
+  - Code changes without a schema change and without a new HEAD would resume an old attempt's file. On a deploy the code and records share one repository, so a code change moves HEAD.
+  - No caller uses resumable mode yet (Stage 5).
+
+*— Claude · 2026-12-06 UTC · Model: Claude Opus 5.5 (claude-opus-5-5)*
