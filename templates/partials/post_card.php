@@ -238,7 +238,7 @@ if (!is_array($postAnalysisLabels)) {
     <p class="meta agent-reply-feedback" data-role="agent-reply-feedback"<?= $agentReplyFeedbackText === '' ? ' hidden' : '' ?>><?= $e($agentReplyFeedbackText) ?></p>
 <?php endif; ?>
 <?php if (is_array($postAnalysis) && ($postAnalysis['status'] ?? '') === 'complete'): ?>
-  <details class="post-analysis">
+  <details class="post-analysis"<?= \ForumRewrite\View\LayerSetting::expandAttribute() ?>>
     <summary>Post analysis</summary>
     <div class="stack">
       <p class="meta">Provider: <?= $e(($postAnalysis['provider'] ?? 'unknown') . ' / ' . ($postAnalysis['provider_model'] ?? 'unknown')) ?></p>

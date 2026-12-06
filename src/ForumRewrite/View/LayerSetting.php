@@ -81,6 +81,13 @@ final class LayerSetting
             . ', advanced ' . ($setting['advanced'] ? 'on' : 'off') . " (from the layer-hint cookie). */\n"
             . self::piStyles($setting['advanced']);
 
+        if ($setting['advanced']) {
+            $css .= ".calendar[data-layer-calendar]:not(.calendar--titles) .calendar-day__entries { display: block !important; overflow-wrap: anywhere; }\n"
+                . ".calendar[data-layer-calendar]:not(.calendar--titles) .calendar-day__count { display: none !important; }\n"
+                . ".music-page[data-layer-information] .thread-row__meta { display: block !important; }\n"
+                . ":root[data-gallery-compact] .gallery-page[data-layer-information] .gallery-tile__caption { position: static !important; width: auto !important; height: auto !important; padding: 0.3em 0.5em 0.4em !important; overflow: visible !important; clip-path: none !important; white-space: normal !important; }\n";
+        }
+
         return $hidden === [] ? $css : $css . implode(', ', $hidden) . " { display: none !important; }\n";
     }
 
@@ -107,6 +114,12 @@ final class LayerSetting
     public static function cls(string $layer): string
     {
         return self::$active && in_array($layer, ['advanced', 'beginner', 'advanced-beginner'], true) ? ' layer-' . $layer : '';
+    }
+
+    /** Opt in only public informational disclosures, never action menus or secret reveals. */
+    public static function expandAttribute(): string
+    {
+        return self::$active ? ' data-layer-expand' : '';
     }
 
     /** The layer class for a nav item, by section; '' for base or while off. */
@@ -174,6 +187,12 @@ final class LayerSetting
     {
         return 'Set-Cookie: ' . self::COOKIE . '=' . self::toCookie($setting) . '; Path=/; Max-Age=' . self::COOKIE_MAX_AGE
             . '; SameSite=Lax' . ($secure ? '; Secure' : '');
+    }
+
+    /** Public-page additions are Rap Club's content, within the existing shared mode. */
+    public static function publicInformationEnabled(FeatureFlagEvaluator $featureFlags): bool
+    {
+        return self::enabled($featureFlags) && \ForumRewrite\SiteProfileRegistry::active()['name'] === 'mitrapclub';
     }
 
     /** Whether this site shows the layered interface: any site can turn it on with its flag (off by default). */

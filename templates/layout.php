@@ -59,7 +59,32 @@
   <meta name="apple-mobile-web-app-title" content="<?= $e($appName) ?>">
   <link id="theme-stylesheet" rel="stylesheet" href="<?= $e($initialThemeStylesheetPath) ?>" fetchpriority="high">
 <?php if (($layerStylesheetPath ?? null) !== null): ?>
-  <link id="layer-stylesheet" rel="stylesheet" href="<?= $e($layerStylesheetPath) ?>" fetchpriority="high">
+  <script>
+    // Capture initial CSS failure even before deferred scripts or the body exist.
+    (function () {
+      var load = window.forumLayerLoad = { state: 'pending', started: Date.now() };
+      load.fail = function (name, message) {
+        if (load.state !== 'pending') return;
+        load.state = 'failed';
+        load.error = { name: name, message: message, waited: Date.now() - load.started };
+        clearTimeout(load.timer);
+        var fallback = document.createElement('style');
+        fallback.id = 'layer-fallback';
+        fallback.textContent = <?= json_encode(\ForumRewrite\View\LayerSetting::stylesheet(\ForumRewrite\View\LayerSetting::defaults()), JSON_HEX_TAG | JSON_THROW_ON_ERROR) ?>;
+        document.head.appendChild(fallback);
+        var link = document.getElementById('layer-stylesheet');
+        if (link) link.remove();
+        if (load.onFailure) load.onFailure(load.error);
+      };
+      load.start = function () {
+        clearTimeout(load.timer); load.state = 'pending'; load.started = Date.now();
+        load.timer = setTimeout(function () { load.fail('Timeout', 'No answer after 10 s'); }, 10000);
+      };
+      load.start();
+      load.loaded = function () { if (load.state === 'pending') { load.state = 'loaded'; clearTimeout(load.timer); } };
+    })();
+  </script>
+  <link id="layer-stylesheet" rel="stylesheet" href="<?= $e($layerStylesheetPath) ?>" fetchpriority="high" onload="window.forumLayerLoad.loaded()" onerror="window.forumLayerLoad.fail('StylesheetError', 'Stylesheet error event; HTTP status unavailable')">
   <script>
     // Layered interface: reconcile the cookie and localStorage copies before paint (see layer_switch.js).
     (function () {
@@ -73,12 +98,72 @@
           document.cookie = 'layer-hint=' + stored[0] + '; Path=/; Max-Age=63072000; SameSite=Lax' + (location.protocol === 'https:' ? '; Secure' : '');
           if (!cookie || cookie[1] !== stored[1]) {
             var link = document.getElementById('layer-stylesheet');
-            if (link) link.href = link.href.split('?')[0] + '?t=' + Date.now();
+            if (link) { window.forumLayerLoad.start(); link.href = link.href.split('?')[0] + '?t=' + Date.now(); }
           }
         } else if (cookie && (!stored || Number(cookie[2]) > Number(stored[2]))) {
           localStorage.setItem(key, cookie[0]);
         }
       } catch (error) { /* storage blocked: the cookie alone still works */ }
+    })();
+    // Observe while the parser builds the page, before any advanced details can paint closed.
+    (function () {
+      var match = document.cookie.match(/(?:^|;\s*)layer-hint=([01])\.([01])\.\d{1,15}(?:;|$)/);
+      var layer = window.forumLayer = { advanced: window.forumLayerLoad.state !== 'failed' && !!(match && match[2] === '1') };
+      var states = new WeakMap();
+      var selector = 'details[data-layer-expand]';
+      layer.initialize = function (root) {
+        var nodes = [];
+        if (root.nodeType !== 1) return;
+        if (root.matches('[data-layer-calendar]')) {
+          var titles = false;
+          try { titles = localStorage.getItem('calendar-titles') === 'on'; } catch (error) {}
+          root.classList.toggle('calendar--titles', layer.advanced || titles);
+        }
+        if (root.matches(selector)) nodes.push(root);
+        Array.prototype.push.apply(nodes, root.querySelectorAll(selector));
+        nodes.forEach(function (node) {
+          if (states.has(node)) return;
+          var before = node.open;
+          if (layer.advanced) node.open = true;
+          states.set(node, { before: before, expected: node.open, manual: false });
+        });
+      };
+      layer.setAdvanced = function (on) {
+        if (layer.advanced === on) return;
+        layer.advanced = on;
+        document.querySelectorAll(selector).forEach(function (node) {
+          var state = states.get(node);
+          if (!state) { layer.initialize(node); return; }
+          if (on) {
+            state.before = node.open;
+            state.manual = false;
+            node.open = true;
+          } else if (!state.manual) {
+            node.open = state.before;
+          }
+          state.expected = node.open;
+        });
+        document.dispatchEvent(new CustomEvent('forum:layer-change', { detail: { advanced: on } }));
+      };
+      // Record actual summary interactions even if native toggle events are coalesced.
+      document.addEventListener('click', function (event) {
+        var summary = event.target instanceof Element && event.target.closest('summary');
+        var node = summary && summary.parentElement;
+        if (event.defaultPrevented || !node || !node.matches(selector)) return;
+        var state = states.get(node);
+        if (state) state.manual = true;
+      });
+      document.addEventListener('toggle', function (event) {
+        var state = states.get(event.target);
+        if (!state) return;
+        if (event.target.open !== state.expected) state.manual = true;
+        state.expected = event.target.open;
+      }, true);
+      new MutationObserver(function (records) {
+        records.forEach(function (record) {
+          record.addedNodes.forEach(function (node) { layer.initialize(node); });
+        });
+      }).observe(document.documentElement, { childList: true, subtree: true });
     })();
   </script>
 <?php endif; ?>
@@ -504,6 +589,18 @@
     <main class="main">
 <?= $indent($content, 3) ?>
     </main>
+<?php if (($layerSwitchHref ?? null) !== null): ?>
+    <aside class="card layer-failure" data-layer-failure hidden role="alert">
+      <p>Couldn't change the view. Retry or reload the page.</p>
+      <button type="button" data-layer-retry>Retry</button>
+      <a href="<?= $e($layerReloadHref) ?>" data-layer-reload>Reload</a>
+      <details><summary>Details</summary>
+        <pre data-layer-error-text></pre>
+        <button type="button" data-layer-copy>Copy</button>
+        <p data-layer-copy-status hidden></p>
+      </details>
+    </aside>
+<?php endif; ?>
 <?php if (($footerLinks ?? []) !== []): ?>
     <footer class="site-footer">
 <?php foreach ($footerLinks as $footerLink): ?>

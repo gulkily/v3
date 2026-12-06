@@ -87,6 +87,19 @@ final class ProfileRepository
         return $stmt->fetchAll();
     }
 
+    /** Public profile identifiers for the same approved people as approvedDirectoryUsers, in one read.
+     * @return array<string, list<array<string, mixed>>>
+     */
+    public static function approvedDirectoryIdentities(PDO $pdo): array
+    {
+        $rows = $pdo->query('SELECT username_token, profile_slug, retired_at FROM profiles WHERE is_approved = 1 ORDER BY username_token, profile_slug')->fetchAll(PDO::FETCH_ASSOC);
+        $grouped = [];
+        foreach ($rows as $row) {
+            $grouped[(string) $row['username_token']][] = $row;
+        }
+        return $grouped;
+    }
+
     /**
      * First and latest visible post per approved username, keyed by username_token:
      * the "Joined" and "Active" dates of the directories (/users/ and /forte/users).

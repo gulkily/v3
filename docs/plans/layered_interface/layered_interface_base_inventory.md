@@ -57,3 +57,9 @@ Item page (/posts/<id>) also repeats items 25–30 (tags, byline, Like, Reply, F
 - Item 21 follow-up idea (Ilya, Dec 4): if someone sends a post with characters the server can't take, don't block it; save it and put it in a holding queue instead, so nothing gets stuck. Fits v3's accept-and-stage principle and the existing staged submissions.
 - Beginner shortcuts wording (Ilya, Dec 4): keep "What's new" and "Most liked" for now.
 - Pinned idea (Ilya, Dec 4): an "MIT mode" and a "Harvard mode" for the Rap Club site. Just for fun; not designed.
+
+## Pi expansion follow-up — 2026-12-06
+
+The [approved expansion plan](../pi_button_expansion/pi_button_expansion_step3_development_plan.md) adds automatic opening for Activity, Records, bootstrap public-key details, completed Post analysis, and Rap Club Subscribe. Only explicit public-information disclosures participate. Menus, editors, secret reveals, media, folded replies, and diagnostic Details retain their deliberate behavior. Beginner remains independent.
+
+Rap Club advanced additions: Gallery dimensions/author/date/source context; Music author/source link with existing date; Calendar titles/state and subscription; Crew approved profile identifiers/evidence links; About available record/backup/contribution/agent destinations. No new information is added to Account, Messages, or Tools. Without scripts, π reveals the advanced layer and native disclosures open manually.

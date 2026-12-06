@@ -326,6 +326,36 @@ final class MusicPageTest
         }
     }
 
+    public function testRapClubAdvancedSourceDoesNotOpenThePlayer(): void
+    {
+        $old = getenv('FORUM_LAYERED_INTERFACE_ENABLED');
+        putenv('FORUM_LAYERED_INTERFACE_ENABLED=true');
+        $embed = getenv('FORUM_MEDIA_EMBEDS_ENABLED');
+        $inline = getenv('FORUM_MEDIA_EMBEDS_INLINE_PLAYER_ENABLED');
+        putenv('FORUM_MEDIA_EMBEDS_ENABLED=false');
+        putenv('FORUM_MEDIA_EMBEDS_INLINE_PLAYER_ENABLED=false');
+        try {
+            $this->withSite('mitrapclub', function (string $repo, string $db): void {
+                $this->writePost($repo, 'track-source', "Subject: Track source\n\nhttps://www.youtube.com/watch?v=GQLciY_ityU", '2026-07-01T00:00:00Z', 'music');
+                $this->commit($repo);
+                $page = $this->markup($this->render(new Application(dirname(__DIR__), $repo, $db), '/tracks/'));
+                assertStringContains('music-source layer-advanced', $page);
+                assertStringContains('href="https://www.youtube.com/watch?v=GQLciY_ityU"', $page);
+                assertStringNotContains('data-media-embed-card data-layer-expand', $page);
+                assertSame(1, substr_count($page, '>https://www.youtube.com/watch?v=GQLciY_ityU</a>'), 'Plain URL appears once.');
+                putenv('FORUM_MEDIA_EMBEDS_ENABLED=true');
+                putenv('FORUM_MEDIA_EMBEDS_INLINE_PLAYER_ENABLED=true');
+                $inlinePage = $this->markup($this->render(new Application(dirname(__DIR__), $repo, $db), '/tracks/'));
+                assertSame(1, substr_count($inlinePage, '>https://www.youtube.com/watch?v=GQLciY_ityU</a>'), 'Inline player gets one full source URL.');
+                assertStringContains('data-media-embed-card', $inlinePage);
+            });
+        } finally {
+            putenv($old === false ? 'FORUM_LAYERED_INTERFACE_ENABLED' : 'FORUM_LAYERED_INTERFACE_ENABLED=' . $old);
+            putenv($embed === false ? 'FORUM_MEDIA_EMBEDS_ENABLED' : 'FORUM_MEDIA_EMBEDS_ENABLED=' . $embed);
+            putenv($inline === false ? 'FORUM_MEDIA_EMBEDS_INLINE_PLAYER_ENABLED' : 'FORUM_MEDIA_EMBEDS_INLINE_PLAYER_ENABLED=' . $inline);
+        }
+    }
+
     private function withSite(string $site, callable $test): void
     {
         $old = getenv('FORUM_SITE_ID');

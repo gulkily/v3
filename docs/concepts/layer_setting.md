@@ -9,3 +9,11 @@ Content is in one of four groups: base (no class, always shown), `layer-beginner
 The setting lives in two places on purpose. The `layer-hint` cookie (`<beginner>.<advanced>.<set-at ms>`, two years, readable by scripts) lets the server answer `/layer.css`, so the page paints in the right layer, and lets the π and ✕ work as plain links without JavaScript. localStorage (`forum-<namespace>-layer`) lasts longer in some browsers and lets other tabs follow through the `storage` event. A head script reconciles the two before paint: the newer copy wins and the other is rewritten.
 
 Page HTML never varies by visitor, so static and high-traffic caches keep working. `/layer.css` is the only per-visitor response (`private, no-store`, `Vary: Cookie`). The flag is off by default on every site; the inventory's layer assignments are the default for all sites, and per-site assignments are proposed, not built.
+
+Designated public informational disclosures carry `data-layer-expand` only while the flag is enabled. The head bootstrap opens them during parsing when advanced mode is remembered, including nested and later-inserted disclosures. Other native disclosures keep their own behavior.
+
+Activation opens every designated disclosure. Deactivation restores automatic changes while preserving manual summary choices. Unrelated storage and beginner changes do not reopen sections. Individual state lasts for the current page visit; a new advanced visit opens designated sections again.
+
+Stylesheet replacement keeps the last working view until success. A load error or ten-second timeout offers Retry/Reload with closed, copyable Details. Initial failure uses the canonical basic stylesheet. Rollback is allowed only while the failed request still owns the shared choice; a newer tab wins.
+
+Rap Club alone adds public information while the feature flag is on: image dimensions and post context in Gallery, author/source links in Music, event titles/Subscribe in Calendar, approved public profile links in Crew, and existing record/backup/contribution/agent entry points in About. Calendar title preferences remain independent. Existing profiles and fields supply the data; no new read-model storage or remote metadata lookups are needed.

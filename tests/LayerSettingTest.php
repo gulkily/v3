@@ -35,8 +35,10 @@ final class LayerSettingTest
         assertStringContains('.layer-advanced, .layer-advanced-beginner { display: none !important; }', $default);
         assertStringNotContains('.layer-beginner,', $default);
 
-        // Both on: nothing hidden.
-        assertStringNotContains('display: none', $css(true, true));
+        // Both on: no layer group is hidden (other view rules can hide redundant controls).
+        foreach (['beginner', 'advanced', 'advanced-beginner'] as $group) {
+            assertStringNotContains('.layer-' . $group . ' { display: none', $css(true, true));
+        }
 
         // "I already know this stuff" with advanced on: only the tips go.
         assertStringContains('.layer-beginner, .layer-advanced-beginner { display: none !important; }', $css(false, true));
@@ -138,6 +140,12 @@ final class LayerSettingTest
                 $_COOKIE = [LayerSetting::COOKIE => '0.1.1764860000000'];
                 assertSame($plain, $get('/about/'), $siteId . ': page HTML must not vary by the layer cookie');
                 $_COOKIE = [];
+                $artifacts = $root . '/static-' . $siteId;
+                $builder = new \ForumRewrite\Host\StaticArtifactBuilder(dirname(__DIR__), $repositoryRoot, $databasePath, $artifacts);
+                assertTrue($builder->buildSingleRoute('/about/'));
+                $generated = (string) file_get_contents($artifacts . '/about/index.html');
+                $withoutSource = static fn (string $html): string => (string) preg_replace('/<!-- route-source: .*? -->/', '', $html);
+                assertSame($withoutSource($plain), $withoutSource($generated), $siteId . ': generated About must retain the same layer contract');
 
                 // Stage 2: default layers from the inventory.
                 $board = $get('/threads/');
@@ -182,6 +190,23 @@ final class LayerSettingTest
                 $about = $get('/about/');
                 if ($siteId === 'mitrapclub') {
                     assertStringContains('<p data-layer-help><strong>Where is everything?</strong> Did you click the π?</p>', $about, $siteId);
+                    assertStringContains('data-about-section="advanced"', $about);
+                    assertStringContains('href="/api/">Public records and API', $about);
+                    $availability = [];
+                    foreach (['FORUM_TEXT_BACKUP_ENABLED', 'FORUM_IMAGE_BACKUP_ENABLED', 'FORUM_AGENT_PROMPT_ENABLED'] as $flag) {
+                        $availability[$flag] = getenv($flag);
+                        putenv($flag . '=false');
+                    }
+                    try {
+                        $limited = $get('/about/');
+                        assertStringNotContains('>Download a backup</a>', $limited);
+                        assertStringNotContains('>Connect an agent</a>', $limited);
+                        assertStringContains('>Contribute</a>', $limited);
+                    } finally {
+                        foreach ($availability as $flag => $old) {
+                            putenv($old === false ? $flag : $flag . '=' . $old);
+                        }
+                    }
                 } else {
                     assertStringNotContains('data-layer-help', $about, $siteId);
                 }

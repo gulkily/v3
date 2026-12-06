@@ -8,7 +8,7 @@
  */
 $weekdays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 ?>
-<section class="stack calendar">
+<section class="stack calendar"<?= !empty($layerPublicInformationEnabled) ? ' data-layer-calendar' : '' ?>>
 <?php if ($calendarTag === null): ?>
   <h1 class="visually-hidden">Calendar</h1>
 <?php endif; ?>
@@ -37,7 +37,7 @@ $weekdays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
     </nav>
 <?php if ($calendarFeedEnabled ?? false): ?>
 <?php $calendarFeed = $calendarBase . '.ics'; ?>
-    <details class="calendar-subscribe meta" data-calendar-subscribe>
+    <details class="calendar-subscribe meta" data-calendar-subscribe<?= !empty($layerPublicInformationEnabled) ? \ForumRewrite\View\LayerSetting::expandAttribute() : '' ?>>
       <summary>Subscribe</summary>
       <p>
         <a href="<?= $e($calendarFeed) ?>" data-calendar-subscribe-google hidden>Add to Google Calendar</a>
@@ -99,8 +99,16 @@ $weekdays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
       button.setAttribute('aria-pressed', on ? 'true' : 'false');
       button.textContent = on ? 'Hide titles' : 'Show titles';
     };
-    try { show(localStorage.getItem(key) === 'on'); } catch (e) { show(false); }
-    button.hidden = false;
+    var managed = section.hasAttribute('data-layer-calendar') && window.forumLayer;
+    var update = function () {
+      var preferred = false;
+      try { preferred = localStorage.getItem(key) === 'on'; } catch (e) {}
+      var advanced = managed && window.forumLayer.advanced;
+      show(advanced || preferred);
+      button.hidden = !!advanced;
+    };
+    update();
+    if (managed) document.addEventListener('forum:layer-change', update);
     button.addEventListener('click', function (event) {
       event.preventDefault();
       var on = !section.classList.contains('calendar--titles');

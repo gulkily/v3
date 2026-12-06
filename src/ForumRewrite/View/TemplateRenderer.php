@@ -136,6 +136,7 @@ final class TemplateRenderer
         $pageData['privateMessageCacheEnabled'] ??= $this->featureFlags->isEnabled(FeatureFlagRegistry::PRIVATE_MESSAGE_CACHE_ENABLED);
         // Layered interface: page templates add base-only helpers (such as Back to thread) only when it is on.
         $pageData['layeredInterfaceEnabled'] ??= LayerSetting::enabled($this->featureFlags);
+        $pageData['layerPublicInformationEnabled'] ??= LayerSetting::publicInformationEnabled($this->featureFlags);
         // The "I already know this stuff" ✕ on beginner shortcuts: a plain link that also works without scripts.
         $pageData['layerBeginnerOffHref'] ??= $pageData['layeredInterfaceEnabled']
             ? LayerSetting::SWITCH_PATH . '?beginner=0&return=' . rawurlencode($this->layerReturnPath())
@@ -382,6 +383,7 @@ final class TemplateRenderer
             'themeHintCookieName' => ThemeRegistry::THEME_HINT_COOKIE,
             // Layered interface: /layer.css carries the per-visitor hiding rules (see LayerSetting).
             'layerStylesheetPath' => LayerSetting::enabled($this->featureFlags) ? LayerSetting::STYLESHEET_PATH : null,
+            'layerReloadHref' => $this->layerReturnPath(),
             // The π's no-script link returns to this page.
             'layerSwitchHref' => LayerSetting::enabled($this->featureFlags)
                 ? LayerSetting::SWITCH_PATH . '?toggle=advanced&return=' . rawurlencode($this->layerReturnPath())

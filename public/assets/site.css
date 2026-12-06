@@ -2105,6 +2105,24 @@ section.music-page > a.music-listen .meta {
   white-space: nowrap !important;
 }
 
+
+:root .shell .card.layer-failure {
+  position: fixed;
+  right: calc(env(safe-area-inset-right, 0px) + 6px);
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 56px);
+  z-index: 60;
+  box-sizing: border-box;
+  width: min(32rem, calc(100vw - 2rem));
+  max-height: 65vh;
+  overflow: auto;
+  margin: 0;
+}
+.layer-failure pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+.gallery-tile__meta, .music-source { overflow-wrap: anywhere; min-width: 0; }
+
+.music-source { grid-column: 1 / -1; }
+
 /* critical-css-end */
 
 .post-card {

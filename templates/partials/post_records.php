@@ -4,7 +4,7 @@ $records = $records ?? [];
 $sourceHref = static fn (string $path): string => '/source/current/' . implode('/', array_map('rawurlencode', explode('/', $path)));
 $shortIdentity = static fn (?string $identity): string => $identity === null ? 'unsigned' : 'openpgp:…' . substr($identity, -8);
 ?>
-<details class="card post-records<?= \ForumRewrite\View\LayerSetting::cls('advanced') ?>" id="records">
+<details class="card post-records<?= \ForumRewrite\View\LayerSetting::cls('advanced') ?>" id="records"<?= \ForumRewrite\View\LayerSetting::expandAttribute() ?>>
   <summary>Records (<?= count($records) ?>)</summary>
   <p class="meta">Every signed record that targets this post. Each one has its own page.</p>
 <?php if ($records === []): ?>

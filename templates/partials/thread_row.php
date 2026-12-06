@@ -51,6 +51,9 @@ $pledgeStatusLabel = match ($pledgeStatus) {
   <p class="thread-row__excerpt"><?= $e($excerpt) ?></p>
 <?php endif; ?>
   <p class="meta thread-row__meta"><?= $rowMeta($thread, 'root_post_created_at', !$rowBare) ?></p>
+<?php if (($rowAdvancedSource ?? null) !== null): ?>
+  <p class="meta music-source layer-advanced"><?= $e((string) ($thread['author_label'] ?? '')) ?><?php if ($rowAdvancedSource !== ''): ?> · <a href="<?= $e($rowAdvancedSource) ?>" rel="noopener noreferrer"><?= $e($rowAdvancedSource) ?></a><?php endif; ?></p>
+<?php endif; ?>
 <?php if ($rowPlayer !== ''): ?>
   <div class="thread-row__player"><?= $rowPlayer ?><?= $partial('partials/media_embed_warm_beacon.php', ['thread' => $thread, 'beaconBody' => (string) $thread['body_preview']]) ?></div>
 <?php endif; ?>

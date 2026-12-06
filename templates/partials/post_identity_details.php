@@ -11,7 +11,7 @@ if (!$isBootstrapPost) {
 }
 ?>
 <?php if ($isBootstrapPost): ?>
-  <details class="account-key-advanced">
+  <details class="account-key-advanced"<?= \ForumRewrite\View\LayerSetting::expandAttribute() ?>>
     <summary>Advanced / technical details</summary>
     <div class="stack">
       <div>

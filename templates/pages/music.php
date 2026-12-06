@@ -9,7 +9,7 @@
  * @var ?array{href:string, count:int} $listen the Play all link (Music slides), when on and a track is playable
  */
 ?>
-<section class="stack board-list music-page">
+<section class="stack board-list music-page"<?= !empty($layerPublicInformationEnabled) ? ' data-layer-information' : '' ?>>
   <article class="card inline-reply-composer compact-thread-compose music-share" data-compose-root data-pending-thread-position="after" data-unicode-authored-text="<?= $unicodeAuthoredTextEnabled ? '1' : '0' ?>" data-emoji-authored-text="<?= $emojiAuthoredTextEnabled ? '1' : '0' ?>">
     <div class="inline-reply-expanded" data-inline-thread-compose data-inline-thread-expanded="0">
         <p class="meta inline-reply-identity-status" data-role="compose-identity-status" hidden></p>
@@ -33,11 +33,22 @@
 <?php else: ?>
   <div class="thread-rows music-tracks">
 <?php foreach ($threads as $thread): ?>
+<?php
+$trackPlayer = ($thread['music_audio'] ?? null) !== null ? $thread['music_audio'] : ($thread['music_link'] === null ? '' : $br($thread['music_link']));
+// With cards off the existing source is plain text. Reuse that line as a link, rather than repeating it.
+if (!empty($layerPublicInformationEnabled) && !$mediaEmbedsEnabled && $thread['music_audio'] === null && $thread['music_link'] !== null) {
+    $trackPlayer = '<a href="' . $e($thread['music_link']) . '" rel="noopener noreferrer">' . $e($thread['music_link']) . '</a>';
+}
+?>
 <?= $indent($partial('partials/thread_row.php', [
     'thread' => $thread,
-    'rowPlayer' => ($thread['music_audio'] ?? null) !== null ? $thread['music_audio'] : ($thread['music_link'] === null ? '' : $br($thread['music_link'])),
+    'rowPlayer' => $trackPlayer,
     'rowPlayerLink' => ($thread['music_audio'] ?? null) !== null ? null : $thread['music_link'],
     'rowBare' => true,
+    // Plain cards already show their full URL; only inline/audio players need another source line.
+    'rowAdvancedSource' => !empty($layerPublicInformationEnabled)
+        ? (($thread['music_audio'] !== null || ($mediaEmbedsEnabled && $mediaEmbedsInlinePlayerEnabled)) ? (string) ($thread['music_link'] ?? '') : '')
+        : null,
     // Play next: a reply holding only #playnext, posted like the share box; the slides on the room's screen pick it up.
     'rowAction' => !$playNext || ($thread['music_link'] === null && ($thread['music_audio'] ?? null) === null) ? '' : ($queuedId === $thread['root_post_id']
         ? '<p class="music-queued">Queued</p>'

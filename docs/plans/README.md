@@ -254,6 +254,7 @@ checklists, and proposals remain at the top level or in the collections below.
 [Request register](production_feedback_register.md) — current tracking for migrated requests; [intake and update guide](../reference/production_feedback_management.md). Older inventories are linked from the register and await reconciliation.
 
 ## Feature folders
+- [Pi button expansion](pi_button_expansion/pi_button_expansion_step4_implementation_summary.md) — main integration of automatic public disclosure expansion and advanced Rap Club page context; deployment and real Safari acceptance pending.
 
 - [Layered interface](layered_interface/layered_interface_step3_development_plan.md) — Steps 1–3 approved; Stages 1–6 built, iPhone check pending after deploy: mitrapclub starts in a basic view (tracks queue, share box, next meeting); a small π in the bottom-right corner switches to the full board. Pages stay cached and one small `/layer.css` varies by a cookie, mirrored in localStorage so other tabs switch at once; works without scripts.
 - [Audio files](audio_files/audio_files_step1_solution_assessment.md) — Step 1 approved: members attach MP3 or M4A recordings (three minutes, 8 MB), played on the site's play bar with Download; recent uploads lead the Friday queue; browser conversion for other formats next; server conversion deferred.
