@@ -25,6 +25,7 @@ final class ApplicationVersionTest
             assertSame($initial . "\n", $this->get($fixture, $code, '/api/version'));
             $html = $this->get($fixture, $code, '/');
             assertStringContains('meta name="app-version" content="' . $initial . '"', $html);
+            assertStringContains('meta name="format-detection" content="telephone=no, date=no, address=no, email=no"', $html);
             assertStringContains('meta name="page-version" content="' . $initial . ':' . $fixture->git('rev-parse', 'HEAD') . '"', $html);
 
             $fixture->git('commit', '--allow-empty', '-m', 'New post');

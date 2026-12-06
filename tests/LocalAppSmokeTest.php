@@ -4948,6 +4948,7 @@ PHP;
 
             assertStringContains('Temporarily Unavailable', $response);
             assertStringNotContains('SQLSTATE', $response);
+            assertStringContains('meta name="format-detection" content="telephone=no, date=no, address=no, email=no"', $response);
             assertStringNotContains('no such table', $response);
             assertStringNotContains('Configuration Error', $response);
         } finally {
