@@ -3315,3 +3315,5 @@ section.music-page > a.music-listen .meta {
 
 .layer-failure { margin-block: 1rem; }
 .layer-failure pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+.gallery-tile__meta, .music-source { overflow-wrap: anywhere; min-width: 0; }

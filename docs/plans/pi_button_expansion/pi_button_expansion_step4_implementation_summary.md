@@ -54,3 +54,14 @@ Stage 1 verification correction: the first summary overlooked three failures lis
 - Notes: CSS link errors do not expose HTTP status; Details state that limitation rather than inventing it. Initial reconciliation restarts load tracking. Applied disclosure state changes only after successful replacement. Retrospective 0.20 reflects initial fallback and competing-tab verification; cycle projection remains 0.95. Safari/production acceptance pending.
 
 *— Codex · 2026-12-06 UTC*
+
+## Stage 4 - Gallery and Music context
+
+**Original estimate: 0.12**
+**Retrospective stage work: 0.12**
+
+- Changes: Rap Club-only information flag reuses the shared LayerSetting contract. Gallery extends tile captions with dimensions, author/date, and post identifier; tile destination retains source context. Music adds author and original track URL, reusing the existing date and leaving media disclosures deliberate. Advanced CSS keeps this information visible with compact Gallery or collapsed media cards. Shared rows and flag-off markup stay unchanged.
+- Verification: LayerSettingTest, GalleryPageTest, MusicPageTest, MusicMediaEmbedTest passed (29 tests). Browser flow passed ordinary Gallery/Music entry, metadata hidden/basic then shown/advanced, and 375px overflow. The fixture enables its required default-off Image attachments feature; an initial absent-image attempt was corrected in the fixture. Prior recovery and expansion checks pass. Logs: /tmp/pi-stage4-tests.log and /tmp/pi-stage4-browser.log (latest run exit 0). Full suite not run.
+- Notes: existing public data only; no provider calls, fabricated durations, new schema, or dependencies. Phone/desktop and full theme matrix continue in Stage 8. Estimate unchanged.
+
+*— Codex · 2026-12-06 UTC*

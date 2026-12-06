@@ -246,6 +246,23 @@ try {
     console.log('ok stylesheet error/timeout/initial failure/rapid switches, denied copy, competing tab and retry');
     await initialContext.close();
   }
+  {
+    const context = await browser.newContext({ serviceWorkers: 'block', viewport: { width: 375, height: 667 } });
+    const page = await context.newPage();
+    await page.goto(`${base}/gallery/`);
+    const info = page.locator('.gallery-tile__meta').first();
+    assert.equal(await info.isVisible(), false);
+    await page.locator('.layer-pi').click();
+    await info.waitFor({ state: 'visible' });
+    assert.match(await info.textContent(), /960 × 480/);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    await page.goto(`${base}/tracks/`);
+    assert.equal(await page.locator('.music-source').first().isVisible(), true);
+    assert.match(await page.locator('.music-source').first().textContent(), /youtube/);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    console.log('ok Gallery/Music advanced metadata through ordinary pages');
+    await context.close();
+  }
 } finally {
   await browser?.close();
   server.kill();

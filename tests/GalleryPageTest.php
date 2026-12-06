@@ -199,6 +199,30 @@ final class GalleryPageTest
         }
     }
 
+    public function testRapClubAdvancedInformationUsesExistingImageAndPostData(): void
+    {
+        $oldSite = getenv('FORUM_SITE_ID');
+        $oldLayer = getenv('FORUM_LAYERED_INTERFACE_ENABLED');
+        try {
+            putenv('FORUM_SITE_ID=mitrapclub');
+            putenv('FORUM_LAYERED_INTERFACE_ENABLED=true');
+            $this->withImages(function (string $repo, string $db): void {
+                $image = $this->storeImage($repo, 960, 480, 'Club poster');
+                $this->writePost($repo, 'gallery-info', "Subject: Club poster\n\n" . ImageReference::line($image), '2026-07-01T00:00:00Z');
+                $this->commit($repo);
+                $page = $this->markup($this->render(new Application(dirname(__DIR__), $repo, $db), '/gallery/'));
+                assertStringContains('960 × 480', $page);
+                assertStringContains('gallery-tile__meta layer-advanced', $page);
+                assertStringContains('alt="Club poster"', $page);
+                putenv('FORUM_LAYERED_INTERFACE_ENABLED=false');
+                assertStringNotContains('gallery-tile__meta layer-advanced', $this->markup($this->render(new Application(dirname(__DIR__), $repo, $db), '/gallery/')));
+            });
+        } finally {
+            putenv($oldSite === false ? 'FORUM_SITE_ID' : 'FORUM_SITE_ID=' . $oldSite);
+            putenv($oldLayer === false ? 'FORUM_LAYERED_INTERFACE_ENABLED' : 'FORUM_LAYERED_INTERFACE_ENABLED=' . $oldLayer);
+        }
+    }
+
     private function storeImage(string $repositoryRoot, int $width, int $height, string $description = ''): array
     {
         $image = imagecreatetruecolor($width, $height);

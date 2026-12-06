@@ -9,7 +9,7 @@
  * @var list<array<string, mixed>> $zenThreads Zen view only
  */
 ?>
-<section class="stack gallery-page">
+<section class="stack gallery-page"<?= !empty($layerPublicInformationEnabled) ? ' data-layer-information' : '' ?>>
 <?php if ($paginationError !== null): ?>
   <p role="alert"><?= $e($paginationError) ?></p>
 <?php elseif (isset($zenThreads)): ?>
@@ -36,8 +36,8 @@
 <?php $image = $tile['image']; $ratio = max(0.6, min(2.2, $image['width'] / $image['height'])); ?>
     <a id="post-<?= $e($tile['post_id']) ?>" class="gallery-tile" href="<?= $e($tile['href']) ?>" style="--ratio: <?= round($ratio, 3) ?>">
       <img src="<?= $e($image['preview']) ?>" alt="<?= $e($image['description']) ?>" width="<?= (int) $image['width'] ?>" height="<?= (int) $image['height'] ?>" loading="lazy" decoding="async">
-<?php if ($tile['caption'] !== ''): ?>
-      <span class="gallery-tile__caption"><span class="gallery-tile__title"><?= $e($tile['caption']) ?></span></span>
+<?php if ($tile['caption'] !== '' || !empty($layerPublicInformationEnabled)): ?>
+      <span class="gallery-tile__caption<?= $tile['caption'] === '' ? \ForumRewrite\View\LayerSetting::cls('advanced') : '' ?>"><?php if ($tile['caption'] !== ''): ?><span class="gallery-tile__title"><?= $e($tile['caption']) ?></span><?php endif; ?><?php if (!empty($layerPublicInformationEnabled)): ?><span class="gallery-tile__meta layer-advanced"><?= (int) $image['width'] ?> × <?= (int) $image['height'] ?> · <?= $e($tile['author_label']) ?> · <?= $shortDate((string) $tile['created_at']) ?></span><span class="gallery-tile__meta layer-advanced"><?= $e($tile['post_id']) ?></span><?php endif; ?></span>
 <?php endif; ?>
     </a>
 <?php endforeach; ?>

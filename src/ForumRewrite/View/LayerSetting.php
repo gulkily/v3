@@ -81,6 +81,11 @@ final class LayerSetting
             . ', advanced ' . ($setting['advanced'] ? 'on' : 'off') . " (from the layer-hint cookie). */\n"
             . self::piStyles($setting['advanced']);
 
+        if ($setting['advanced']) {
+            $css .= ".music-page[data-layer-information] .thread-row__meta { display: block !important; }\n"
+                . ":root[data-gallery-compact] .gallery-page[data-layer-information] .gallery-tile__caption { position: static !important; width: auto !important; height: auto !important; padding: 0.3em 0.5em 0.4em !important; overflow: visible !important; clip-path: none !important; white-space: normal !important; }\n";
+        }
+
         return $hidden === [] ? $css : $css . implode(', ', $hidden) . " { display: none !important; }\n";
     }
 
@@ -180,6 +185,12 @@ final class LayerSetting
     {
         return 'Set-Cookie: ' . self::COOKIE . '=' . self::toCookie($setting) . '; Path=/; Max-Age=' . self::COOKIE_MAX_AGE
             . '; SameSite=Lax' . ($secure ? '; Secure' : '');
+    }
+
+    /** Public-page additions are Rap Club's content, within the existing shared mode. */
+    public static function publicInformationEnabled(FeatureFlagEvaluator $featureFlags): bool
+    {
+        return self::enabled($featureFlags) && \ForumRewrite\SiteProfileRegistry::active()['name'] === 'mitrapclub';
     }
 
     /** Whether this site shows the layered interface: any site can turn it on with its flag (off by default). */

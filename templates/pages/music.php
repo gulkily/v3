@@ -9,7 +9,7 @@
  * @var ?array{href:string, count:int} $listen the Play all link (Music slides), when on and a track is playable
  */
 ?>
-<section class="stack board-list music-page">
+<section class="stack board-list music-page"<?= !empty($layerPublicInformationEnabled) ? ' data-layer-information' : '' ?>>
   <article class="card inline-reply-composer compact-thread-compose music-share" data-compose-root data-pending-thread-position="after" data-unicode-authored-text="<?= $unicodeAuthoredTextEnabled ? '1' : '0' ?>" data-emoji-authored-text="<?= $emojiAuthoredTextEnabled ? '1' : '0' ?>">
     <div class="inline-reply-expanded" data-inline-thread-compose data-inline-thread-expanded="0">
         <p class="meta inline-reply-identity-status" data-role="compose-identity-status" hidden></p>
@@ -38,6 +38,7 @@
     'rowPlayer' => ($thread['music_audio'] ?? null) !== null ? $thread['music_audio'] : ($thread['music_link'] === null ? '' : $br($thread['music_link'])),
     'rowPlayerLink' => ($thread['music_audio'] ?? null) !== null ? null : $thread['music_link'],
     'rowBare' => true,
+    'rowAdvancedSource' => !empty($layerPublicInformationEnabled) ? (string) ($thread['music_link'] ?? '') : null,
     // Play next: a reply holding only #playnext, posted like the share box; the slides on the room's screen pick it up.
     'rowAction' => !$playNext || ($thread['music_link'] === null && ($thread['music_audio'] ?? null) === null) ? '' : ($queuedId === $thread['root_post_id']
         ? '<p class="music-queued">Queued</p>'

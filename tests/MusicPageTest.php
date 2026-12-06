@@ -326,6 +326,24 @@ final class MusicPageTest
         }
     }
 
+    public function testRapClubAdvancedSourceDoesNotOpenThePlayer(): void
+    {
+        $old = getenv('FORUM_LAYERED_INTERFACE_ENABLED');
+        putenv('FORUM_LAYERED_INTERFACE_ENABLED=true');
+        try {
+            $this->withSite('mitrapclub', function (string $repo, string $db): void {
+                $this->writePost($repo, 'track-source', "Subject: Track source\n\nhttps://www.youtube.com/watch?v=GQLciY_ityU", '2026-07-01T00:00:00Z', 'music');
+                $this->commit($repo);
+                $page = $this->markup($this->render(new Application(dirname(__DIR__), $repo, $db), '/tracks/'));
+                assertStringContains('music-source layer-advanced', $page);
+                assertStringContains('href="https://www.youtube.com/watch?v=GQLciY_ityU"', $page);
+                assertStringNotContains('data-media-embed-card data-layer-expand', $page);
+            });
+        } finally {
+            putenv($old === false ? 'FORUM_LAYERED_INTERFACE_ENABLED' : 'FORUM_LAYERED_INTERFACE_ENABLED=' . $old);
+        }
+    }
+
     private function withSite(string $site, callable $test): void
     {
         $old = getenv('FORUM_SITE_ID');

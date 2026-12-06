@@ -136,6 +136,7 @@ final class TemplateRenderer
         $pageData['privateMessageCacheEnabled'] ??= $this->featureFlags->isEnabled(FeatureFlagRegistry::PRIVATE_MESSAGE_CACHE_ENABLED);
         // Layered interface: page templates add base-only helpers (such as Back to thread) only when it is on.
         $pageData['layeredInterfaceEnabled'] ??= LayerSetting::enabled($this->featureFlags);
+        $pageData['layerPublicInformationEnabled'] ??= LayerSetting::publicInformationEnabled($this->featureFlags);
         // The "I already know this stuff" ✕ on beginner shortcuts: a plain link that also works without scripts.
         $pageData['layerBeginnerOffHref'] ??= $pageData['layeredInterfaceEnabled']
             ? LayerSetting::SWITCH_PATH . '?beginner=0&return=' . rawurlencode($this->layerReturnPath())
