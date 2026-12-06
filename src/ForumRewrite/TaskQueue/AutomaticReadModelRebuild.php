@@ -260,7 +260,7 @@ final class AutomaticReadModelRebuild
         if ($outcome === 'done') {
             $store->markCompleted($taskId, $claimedAt);
         } else {
-            $store->requeueClaimed($taskId);
+            $store->requeueClaimed($taskId, $claimedAt);
         }
 
         return 'rebuilding';

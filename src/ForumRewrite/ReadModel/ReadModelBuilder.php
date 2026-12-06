@@ -57,6 +57,7 @@ final class ReadModelBuilder
     private static int $batchSize = 200;
     private ?float $deadline = null;
     private int $attempt = 1;
+    private string $startingHead = '';
     private static ?\Closure $itemHookForTests = null;
 
     public function __construct(
@@ -96,6 +97,8 @@ final class ReadModelBuilder
         $this->corpus = [];
         $this->finishedPhases = $this->resumable ? $this->loadFinishedPhases($pdo) : [];
         $this->attempt = $this->resumable ? $this->previousAttempts($pdo) + 1 : 1;
+        $this->startingHead = ($this->finishedPhases !== [] ? $this->resumeValue($pdo, 'head') : null)
+            ?? ReadModelMetadata::repositoryHead($this->repositoryRoot);
         if ($this->resumable && $this->finishedPhases === []) {
             $this->scratch()->delete();
         }
@@ -110,6 +113,10 @@ final class ReadModelBuilder
             $this->phase('create_schema', function () use ($pdo): void {
                 $this->measure('drop_schema', fn (): mixed => $this->dropSchema($pdo));
                 $this->measure('create_schema', fn (): mixed => $this->createSchema($pdo));
+                if ($this->resumable) {
+                    $pdo->prepare('INSERT INTO metadata (key, value) VALUES (:key, :value)')
+                        ->execute(['key' => self::RESUME_KEY_PREFIX . 'head', 'value' => $this->startingHead]);
+                }
             });
             $this->attributionCutoff = $this->measure('resolve_attribution_cutoff', fn (): ?string => VerifiedAttribution::resolveCutoff($this->repositoryRoot));
 
@@ -214,6 +221,15 @@ final class ReadModelBuilder
 
     /** Prefix of the progress lines that list a resumable build's phase times, for the Deploy page. */
     public const PHASE_TIMES_PREFIX = 'Read model: phase times:';
+
+    private function resumeValue(PDO $pdo, string $name): ?string
+    {
+        $query = $pdo->prepare('SELECT value FROM metadata WHERE key = :key');
+        $query->execute(['key' => self::RESUME_KEY_PREFIX . $name]);
+        $value = $query->fetchColumn();
+
+        return is_string($value) && $value !== '' ? $value : null;
+    }
 
     private function previousAttempts(PDO $pdo): int
     {
@@ -436,9 +452,28 @@ final class ReadModelBuilder
         return new ReadModelResumeScratch($this->databasePath . '.resume');
     }
 
+    /** Corpus phases, in order; each saves a scratch entry before its commit. */
+    private const CORPUS_PHASES = [
+        'index_posts', 'index_profiles', 'derive_approval_state', 'index_thread_labels', 'index_thread_subjects',
+        'index_post_formats', 'derive_post_attribution', 'derive_profile_counts', 'link_post_authors',
+        'index_post_reactions', 'index_instance', 'index_activity',
+    ];
+
+    /**
+     * Loads what finished corpus phases saved. When the scratch file lost an entry for one
+     * (deleted, or cut short), the file can't be continued, so the build starts over.
+     */
     private function restoreFromScratch(): void
     {
         $saved = $this->scratch()->load($this->finishedPhases);
+        $missing = array_diff(array_keys(array_intersect_key($this->finishedPhases, array_flip(self::CORPUS_PHASES))), array_keys($saved['phases']));
+        if ($missing !== []) {
+            $this->reportProgress('Read model: saved values missing for ' . implode(', ', $missing) . '; starting this file over.');
+            $this->finishedPhases = [];
+            $this->attempt = 1;
+            $this->scratch()->delete();
+            return;
+        }
         $this->corpus = isset($this->finishedPhases['index_activity']) ? [] : $saved['values'];
         foreach ($saved['state'] ?? [] as $name => $value) {
             $this->{$name} = $value;
@@ -1628,7 +1663,9 @@ final class ReadModelBuilder
         $stmt = $pdo->prepare('INSERT INTO metadata (key, value) VALUES (:key, :value)');
         $metadata = array_merge(ReadModelMetadata::expectedSchemaIdentity(), [
             'repository_root' => $this->repositoryRoot,
-            'repository_head' => ReadModelMetadata::repositoryHead($this->repositoryRoot),
+            // The HEAD this build started from, not the HEAD now: a commit that landed during
+            // the build isn't in it, so validation must see it as behind and build again.
+            'repository_head' => $this->startingHead,
             'rebuilt_at' => gmdate('c'),
             'rebuild_reason' => $this->rebuildReason,
             'thread_label_invalid_count' => (string) $this->invalidThreadLabelRecordCount,

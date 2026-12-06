@@ -216,6 +216,57 @@ final class ReadModelResumeTest
         });
     }
 
+    public function testALostScratchFileStartsTheFileOver(): void
+    {
+        $this->withFixture(function (RebuildHistoryFixture $fixture): void {
+            $expected = self::dump($this->cleanBuild($fixture, 'clean'));
+            $live = $fixture->root . '/lost/model.sqlite';
+            $this->killedBuild($fixture, $live, self::firstLineAfter($this->buildLines($fixture, 'probe'), 'index profiles...') - 1);
+            $scratch = ReadModelCandidateBuilder::resumablePath($fixture->repository, $live) . '.resume';
+            assertSame(true, is_file($scratch));
+            unlink($scratch);
+
+            $messages = [];
+            $candidate = (new ReadModelCandidateBuilder($fixture->repository, $live, 'resume_test', static function (string $message) use (&$messages): void { $messages[] = $message; }, true))->build();
+            assertSame(true, str_contains(implode("\n", $messages), 'saved values missing for index_posts; starting this file over.'));
+            assertSame([], self::differences($expected, self::dump($candidate)));
+        });
+    }
+
+    public function testAScratchEntryCutShortForAFinishedPhaseStartsTheFileOver(): void
+    {
+        $this->withFixture(function (RebuildHistoryFixture $fixture): void {
+            $expected = self::dump($this->cleanBuild($fixture, 'clean'));
+            $live = $fixture->root . '/cut/model.sqlite';
+            $this->killedBuild($fixture, $live, self::firstLineAfter($this->buildLines($fixture, 'probe'), 'index thread labels complete'));
+            $scratch = ReadModelCandidateBuilder::resumablePath($fixture->repository, $live) . '.resume';
+            // Keep only part of the first entry (index_posts), as a short write would.
+            $handle = fopen($scratch, 'r+b');
+            $length = (int) fgets($handle);
+            ftruncate($handle, ftell($handle) + intdiv($length, 2));
+            fclose($handle);
+
+            $messages = [];
+            $candidate = (new ReadModelCandidateBuilder($fixture->repository, $live, 'resume_test', static function (string $message) use (&$messages): void { $messages[] = $message; }, true))->build();
+            assertSame(true, str_contains(implode("\n", $messages), 'starting this file over.'));
+            assertSame([], self::differences($expected, self::dump($candidate)));
+        });
+    }
+
+    public function testAFailedScratchWriteThrows(): void
+    {
+        if (!is_writable('/dev/full')) {
+            return; // No device that always reports a full disk here.
+        }
+        $failed = false;
+        try {
+            (new ForumRewrite\ReadModel\ReadModelResumeScratch('/dev/full'))->append('index_posts', ['posts' => [str_repeat('x', 100000)]], []);
+        } catch (RuntimeException) {
+            $failed = true;
+        }
+        assertSame(true, $failed);
+    }
+
     public function testASecondBuilderCannotWriteTheSameCandidate(): void
     {
         $this->withFixture(function (RebuildHistoryFixture $fixture): void {

@@ -19,6 +19,28 @@ final class TaskQueueStoreTest
         assertSame($first['id'], $second['id']);
     }
 
+    public function testALateRequeueLeavesANewerClaimRunning(): void
+    {
+        $pdo = new PDO('sqlite::memory:');
+        $store = new SqliteTaskQueueStore($pdo);
+        $task = $store->enqueue(SqliteTaskQueueStore::REBUILD_READ_MODEL, 'read-model');
+        $id = (int) $task['id'];
+        $store->claimNext(1, $id);
+        // The first slice's claim, then it goes silent long enough to be released.
+        $original = '2026-01-01T00:00:00+00:00';
+        $pdo->exec("UPDATE internal_tasks SET claimed_at = '{$original}' WHERE id = {$id}");
+        assertSame('requeued', $store->releaseStalledTask($id));
+        $replacement = $store->claimNext(1, $id)[0];
+        assertSame(false, $replacement['claimed_at'] === $original);
+
+        $late = $store->requeueClaimed($id, $original);
+
+        assertSame('running', $late['status']);
+        assertSame($replacement['claimed_at'], $late['claimed_at']);
+        assertSame((int) $replacement['attempts'], (int) $late['attempts']);
+        assertSame('completed', $store->markCompleted($id, (string) $replacement['claimed_at'])['status']);
+    }
+
     public function testPhaseTimesComeFromTheRebuildsSummaryLinesSlowestFirst(): void
     {
         $store = $this->store();

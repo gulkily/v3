@@ -717,21 +717,24 @@ final class SqliteTaskQueueStore
      * attempts. This is for a deliberately bounded task that has more normal
      * work to continue, not a retry after an error.
      *
+     * @param string|null $claimedAt as for {@see self::markCompleted()}: only that claim is
+     *        handed back, so a late caller can't requeue a newer claim on the same task
      * @return array<string, mixed>
      */
-    public function requeueClaimed(int $id): array
+    public function requeueClaimed(int $id, ?string $claimedAt = null): array
     {
         $stmt = $this->pdo->prepare(
             'UPDATE internal_tasks
              SET status = :status, attempts = MAX(attempts - 1, 0), requested_at = :requested_at,
                  claimed_at = NULL, completed_at = NULL, failure_code = NULL, failure_message = NULL
-             WHERE id = :id AND status = :running'
+             WHERE id = :id AND status = :running AND (:claimed_at IS NULL OR claimed_at = :claimed_at)'
         );
         $stmt->execute([
             'status' => 'queued',
             'requested_at' => gmdate('c'),
             'id' => $id,
             'running' => 'running',
+            'claimed_at' => $claimedAt,
         ]);
 
         return $this->requiredTask($id);

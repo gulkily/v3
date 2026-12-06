@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../autoload.php';
 require_once __DIR__ . '/Support/RebuildHistoryFixture.php';
+require_once __DIR__ . '/ReadModelResumeTest.php';
 
 use ForumRewrite\Canonical\CanonicalRecordRepository;
 use ForumRewrite\ReadModel\ReadModelBuilder;
@@ -59,6 +60,57 @@ final class ReadModelRebuildTaskHandlerTest
             assertTrue($sawOldDuringBuild, 'a reader during the build reads the old file without waiting');
             $this->assertCurrent($fixture, $db);
         });
+    }
+
+    public function testACommitLandingJustBeforeTheMetadataWriteIsNotLostWhenStartingFresh(): void
+    {
+        $this->withFixture(function (RebuildHistoryFixture $fixture, string $db): void {
+            $this->runHandlerCommittingBeforeMetadata($fixture, $db);
+            $this->assertCurrentWithEveryCommit($fixture, $db);
+        });
+    }
+
+    public function testACommitLandingJustBeforeTheMetadataWriteIsNotLostWhenResuming(): void
+    {
+        $this->withFixture(function (RebuildHistoryFixture $fixture, string $db): void {
+            // A killed worker left a candidate with finished phases for this HEAD.
+            try {
+                (new ReadModelCandidateBuilder($fixture->repository, $db, 'test', static function (string $message): void {
+                    if (str_contains($message, 'index posts complete')) throw new RuntimeException('worker killed');
+                }, true))->build();
+            } catch (RuntimeException) {
+            }
+            $this->runHandlerCommittingBeforeMetadata($fixture, $db);
+            $this->assertCurrentWithEveryCommit($fixture, $db);
+        });
+    }
+
+    /** The review's reproduction: commit a record when the build is about to stamp its metadata. */
+    private function runHandlerCommittingBeforeMetadata(RebuildHistoryFixture $fixture, string $db): void
+    {
+        $committed = false;
+        (new ReadModelRebuildTaskHandler($fixture->repository, $db, null,
+            static function (int $taskId, string $message) use ($fixture, &$committed): void {
+                if (!$committed && $message === 'Read model: write metadata...') {
+                    $committed = true;
+                    $fixture->write('thread-labels', 400);
+                    $fixture->git('add', '.');
+                    $fixture->git('commit', '-qm', 'lands before the metadata write');
+                }
+            }))(1);
+        assertTrue($committed, 'the commit was injected');
+    }
+
+    private function assertCurrentWithEveryCommit(RebuildHistoryFixture $fixture, string $db): void
+    {
+        $this->assertCurrent($fixture, $db);
+        $head = $fixture->git('rev-parse', 'HEAD');
+        $pdo = (new ReadModelConnection($db))->open();
+        assertSame(1, (int) $pdo->query("SELECT COUNT(*) FROM commits WHERE sha = '{$head}'")->fetchColumn(), 'the late commit is in the commits table');
+        $clean = dirname($db) . '/clean.sqlite3';
+        (new ReadModelBuilder($fixture->repository, $clean, new CanonicalRecordRepository($fixture->repository)))->rebuild();
+        $reasonless = static fn (array $d): array => ['metadata' => array_values(array_filter($d['metadata'], static fn (string $r): bool => !str_contains($r, '"rebuild_reason"')))] + $d;
+        assertSame([], ReadModelResumeTest::differences($reasonless(ReadModelResumeTest::dump($clean)), $reasonless(ReadModelResumeTest::dump($db))));
     }
 
     public function testTheNextWorkerContinuesAKilledWorkersCandidate(): void

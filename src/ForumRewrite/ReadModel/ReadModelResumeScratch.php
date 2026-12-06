@@ -23,22 +23,25 @@ final class ReadModelResumeScratch
 
     /**
      * @param array<string, true> $finishedPhases
-     * @return array{values: array<string, mixed>, state: ?array<string, mixed>}
-     *         values left by finished phases, and the builder state after the last of them
+     * @return array{values: array<string, mixed>, state: ?array<string, mixed>, phases: array<string, true>}
+     *         values left by finished phases, the builder state after the last of them, and
+     *         which finished phases have an entry (a lost or damaged file leaves some without)
      */
     public function load(array $finishedPhases): array
     {
         $values = [];
         $state = null;
+        $phases = [];
         foreach ($this->entries(truncateTail: true) as [$phase, $phaseValues, $phaseState]) {
             if (!isset($finishedPhases[$phase])) {
                 continue;
             }
             $values = array_merge($values, $phaseValues);
             $state = $phaseState;
+            $phases[$phase] = true;
         }
 
-        return ['values' => $values, 'state' => $state];
+        return ['values' => $values, 'state' => $state, 'phases' => $phases];
     }
 
     /**
@@ -53,7 +56,9 @@ final class ReadModelResumeScratch
             throw new RuntimeException('Unable to write the read-model resume file: ' . $this->path);
         }
         try {
-            if (fwrite($handle, strlen($data) . "\n" . $data) === false || !fflush($handle)) {
+            $entry = strlen($data) . "\n" . $data;
+            // A short write (disk full) must fail here, not leave a phase that looks saved.
+            if (fwrite($handle, $entry) !== strlen($entry) || !fflush($handle)) {
                 throw new RuntimeException('Unable to write the read-model resume file: ' . $this->path);
             }
         } finally {
