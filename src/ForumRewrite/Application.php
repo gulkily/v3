@@ -1779,7 +1779,13 @@ final class Application
         }
 
         $automatic = new \ForumRewrite\TaskQueue\AutomaticReadModelRebuild($this->projectRoot);
-        if (!$automatic->workerAvailable()) {
+        // After a schema change no page works until the rebuild is done. Behind a hosting web
+        // server, a rebuild inside a page request can be cut off by the host's time limit, after
+        // which every later request starts again from zero, so a schema mismatch there always
+        // gets a worker. The local server and the CLI may still rebuild in the request.
+        $schemaNeedsWorker = $reason === 'schema_identity_mismatch'
+            && !\ForumRewrite\TaskQueue\AutomaticReadModelRebuild::requestsMayRebuildSchema();
+        if (!$schemaNeedsWorker && !$automatic->workerAvailable()) {
             $this->rebuildReadModelInRequest($reason);
             return;
         }

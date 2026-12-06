@@ -49,3 +49,23 @@ Baseline: smoke set 504/504 and the touched tests (`--smoke` with TaskQueueStore
 - Notes: the launch's start time (`completed_at`, else `created_at`) is the token for winning a restart, so two requests in the same second can't both restart.
 
 *— Claude · 2026-12-06 UTC · Model: Claude Opus 5.5 (claude-opus-5-5)*
+
+## Stage 3 - No schema rebuild inside a hosted page request
+
+**Original estimate: 0.08**
+**Retrospective: 0.12**
+
+- Changes:
+  - `Application`: a `schema_identity_mismatch` behind a hosting web server (any SAPI other than `cli` and `cli-server`) always goes to the queue and a worker, never `rebuildReadModelInRequest()`. Other reasons (stale marker, behind HEAD, missing or unreadable file, moved repository) are unchanged.
+  - `AutomaticReadModelRebuild::requestsMayRebuildSchema()` (with a test override) holds that rule. Schema-reason starts use the new `DetachedTaskQueueLauncher::launchForRebuild()`, which doesn't need `FORUM_TASK_QUEUE_EMERGENCY_LAUNCH_ENABLED`. This also covers the deploy's `check-read-model` and the front controller's missing-column recovery, which call the same `request()`.
+  - `FORUM_TASK_QUEUE_AUTO_START=false` turns those automatic starts off, for a host that forbids background processes; the start then reports `disabled`.
+  - `DetachedTaskQueueLauncher::useStartProcessForTests()` so page-request tests record starts instead of spawning workers.
+- Verification:
+  - `ReadModelRequestRebuildTest`: new cases for a hosted request (old schema, no worker: one start without the flag, wait page, file untouched; start fails: `maintenance`, file untouched) and for the local server (still rebuilds in the request). 8/8.
+  - Smoke set plus TaskQueueStoreTest, AutomaticReadModelRebuildTest, DetachedTaskQueueLauncherTest, ReadModelBusyPageTest, DeployPageTest, TaskQueueCommandTest, ReadModelRebuildTaskHandlerTest, ReadModelRequestRebuildTest: 567/567. Full suite not run.
+- Notes:
+  - **Plan deviation, for review:** Step 2 said a schema rebuild never runs in a page request. A first attempt applied that everywhere and failed 26 tests: the local server and the test suite rely on an old-schema page rebuilding in the request, with no worker. Since the problem is the host's request time limit, the rule now applies only behind a hosting web server; `./v3 start` keeps today's behavior.
+  - **Added, for review:** `FORUM_TASK_QUEUE_AUTO_START=false`. Two existing tests (`TaskQueueCommandTest::testCheckReadModelQueuesARebuildOnlyForAnOldSchema`, `LocalAppSmokeTest::testFrontControllerMakesOnlyOneDisabledFallbackLaunchAttempt`) otherwise started a real worker against the checkout's own `state/`; they now set it. Without the switch the tests have no way to keep a CLI subprocess from starting one.
+  - Known gap, unchanged: a worker started by `check-read-model` doesn't receive that command's `--database-path`/`--repository-root`; on a deploy both are the defaults, so it rebuilds the right files.
+
+*— Claude · 2026-12-06 UTC · Model: Claude Opus 5.5 (claude-opus-5-5)*

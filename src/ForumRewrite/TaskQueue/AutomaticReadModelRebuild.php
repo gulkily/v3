@@ -21,11 +21,29 @@ final class AutomaticReadModelRebuild
 
     private ?SqliteTaskQueueStore $store = null;
 
+    private static ?bool $requestsMayRebuildSchemaForTests = null;
+
     public function __construct(
         private readonly string $projectRoot,
         private readonly ?string $queuePath = null,
         private readonly ?DetachedTaskQueueLauncher $launcher = null,
     ) {
+    }
+
+    /**
+     * Whether a page request may rebuild after a schema change itself. Only on the local server
+     * and the CLI, which have no request time limit; behind a hosting web server (FastCGI, FPM,
+     * Apache) the rebuild always runs in a worker.
+     */
+    public static function requestsMayRebuildSchema(): bool
+    {
+        return self::$requestsMayRebuildSchemaForTests ?? in_array(PHP_SAPI, ['cli', 'cli-server'], true);
+    }
+
+    /** Tests stand in for a hosting web server with false; null restores the real check. */
+    public static function useRequestsMayRebuildSchemaForTests(?bool $may): void
+    {
+        self::$requestsMayRebuildSchemaForTests = $may;
     }
 
     /** True when a queued rebuild will run soon without this request doing it. */
@@ -68,7 +86,7 @@ final class AutomaticReadModelRebuild
             $launch = $store->automaticRecoveryLaunch($reason, $taskId);
             if ($launch === null) {
                 $launchId = $store->reserveAutomaticRecoveryLaunch($reason, $taskId);
-                return $launchId === null ? 'rebuilding' : $this->startWorker($store, $launchId);
+                return $launchId === null ? 'rebuilding' : $this->startWorker($store, $launchId, $reason);
             }
             if (!in_array($launch['status'], ['launched', 'starting'], true)) {
                 // The host could not start a worker (disabled, unavailable or failed to spawn).
@@ -86,16 +104,18 @@ final class AutomaticReadModelRebuild
             }
             $launchId = $store->reuseAutomaticRecoveryLaunch($reason, $taskId, $launch['started_at']);
 
-            return $launchId === null ? 'rebuilding' : $this->startWorker($store, $launchId);
+            return $launchId === null ? 'rebuilding' : $this->startWorker($store, $launchId, $reason);
         } catch (Throwable) {
             return 'maintenance';
         }
     }
 
     /** @return 'rebuilding'|'maintenance' */
-    private function startWorker(SqliteTaskQueueStore $store, int $launchId): string
+    private function startWorker(SqliteTaskQueueStore $store, int $launchId, string $reason): string
     {
-        $launchStatus = ($this->launcher ?? new DetachedTaskQueueLauncher($this->projectRoot, $this->path()))->launchQueuedWorker();
+        $launcher = $this->launcher ?? new DetachedTaskQueueLauncher($this->projectRoot, $this->path());
+        // A schema rebuild always gets a worker: no page works until it is done.
+        $launchStatus = $reason === self::SCHEMA_REASON ? $launcher->launchForRebuild() : $launcher->launchQueuedWorker();
         $store->completeAutomaticRecoveryLaunch($launchId, $launchStatus);
 
         return $launchStatus === 'launched' ? 'rebuilding' : 'maintenance';

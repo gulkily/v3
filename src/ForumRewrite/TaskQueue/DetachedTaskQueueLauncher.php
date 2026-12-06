@@ -9,6 +9,15 @@ final class DetachedTaskQueueLauncher
     /** @var (callable(string):bool)|null */
     private $startProcess;
 
+    /** @var (\Closure(string):bool)|null replaces process starts for launchers built without one (tests only) */
+    private static ?\Closure $startProcessForTests = null;
+
+    /** Tests that drive a page request swap real worker starts for a recorder; null restores them. */
+    public static function useStartProcessForTests(?\Closure $startProcess): void
+    {
+        self::$startProcessForTests = $startProcess;
+    }
+
     /**
      * @param (callable(string):bool)|null $startProcess
      */
@@ -23,6 +32,23 @@ final class DetachedTaskQueueLauncher
     public function launchQueuedWorker(): string
     {
         if (getenv('FORUM_TASK_QUEUE_EMERGENCY_LAUNCH_ENABLED') !== 'true') {
+            return 'disabled';
+        }
+
+        return $this->launch();
+    }
+
+    /**
+     * Start a worker for a read-model rebuild after a schema change. Not gated by
+     * FORUM_TASK_QUEUE_EMERGENCY_LAUNCH_ENABLED: until it finishes, no page can be shown, and the
+     * alternative (rebuilding inside a page request) is cut off by request time limits on shared
+     * hosts. Callers keep it to one outstanding start per rebuild ({@see AutomaticReadModelRebuild}).
+     */
+    public function launchForRebuild(): string
+    {
+        // An operator whose host forbids background processes can turn automatic starts off; the
+        // wait page then says no worker could start, and `./v3 rebuild` finishes the job.
+        if (getenv('FORUM_TASK_QUEUE_AUTO_START') === 'false') {
             return 'disabled';
         }
 
@@ -62,7 +88,7 @@ final class DetachedTaskQueueLauncher
             . ' ' . escapeshellarg($workerScript)
             . ' run --quiet ' . ($taskId !== null ? '--task-id=' . $taskId : '--limit=1') . ' --queue-database-path=' . escapeshellarg($this->queuePath)
             . ' > /dev/null 2>&1 &';
-        $startProcess = $this->startProcess ?? $this->startDetachedProcess(...);
+        $startProcess = $this->startProcess ?? self::$startProcessForTests ?? $this->startDetachedProcess(...);
 
         return $startProcess($command) ? 'launched' : 'failed';
     }

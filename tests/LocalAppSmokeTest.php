@@ -4909,6 +4909,8 @@ PHP;
         $previousEmergencyLaunch = getenv('FORUM_TASK_QUEUE_EMERGENCY_LAUNCH_ENABLED');
         putenv('FORUM_TASK_QUEUE_DATABASE_PATH=' . $queuePath);
         putenv('FORUM_TASK_QUEUE_EMERGENCY_LAUNCH_ENABLED');
+        // A schema rebuild starts a worker without the emergency flag; this host has them off.
+        putenv('FORUM_TASK_QUEUE_AUTO_START=false');
         @unlink($this->databasePath);
         (new ReadModelBuilder($this->repositoryRoot, $this->databasePath, new CanonicalRecordRepository($this->repositoryRoot)))->rebuild();
         (new PDO('sqlite:' . $this->databasePath))->exec('ALTER TABLE threads DROP COLUMN vote_count');
@@ -4929,6 +4931,7 @@ PHP;
         } finally {
             $previousQueuePath === false ? putenv('FORUM_TASK_QUEUE_DATABASE_PATH') : putenv('FORUM_TASK_QUEUE_DATABASE_PATH=' . $previousQueuePath);
             $previousEmergencyLaunch === false ? putenv('FORUM_TASK_QUEUE_EMERGENCY_LAUNCH_ENABLED') : putenv('FORUM_TASK_QUEUE_EMERGENCY_LAUNCH_ENABLED=' . $previousEmergencyLaunch);
+            putenv('FORUM_TASK_QUEUE_AUTO_START');
             @unlink($queuePath);
             @unlink($this->databasePath);
             $this->deleteTree($staticHtmlRoot);

@@ -209,7 +209,8 @@ final class TaskQueueCommandTest
         $queuePath = sys_get_temp_dir() . '/forum-task-queue-check-' . bin2hex(random_bytes(6)) . '.sqlite3';
         $databasePath = sys_get_temp_dir() . '/forum-task-queue-check-model-' . bin2hex(random_bytes(6)) . '.sqlite3';
         $repository = __DIR__ . '/fixtures/parity_minimal_v1';
-        $command = './v3 task-queue check-read-model --queue-database-path=' . escapeshellarg($queuePath)
+        // No real worker: this checks the queueing, not the rebuild.
+        $command = 'FORUM_TASK_QUEUE_AUTO_START=false ./v3 task-queue check-read-model --queue-database-path=' . escapeshellarg($queuePath)
             . ' --database-path=' . escapeshellarg($databasePath);
         try {
             (new \ForumRewrite\ReadModel\ReadModelBuilder($repository, $databasePath, new \ForumRewrite\Canonical\CanonicalRecordRepository($repository)))->rebuild();
