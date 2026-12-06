@@ -88,3 +88,37 @@ Suggestion: None.
 Source: Step 2 approved text versus Step 1 Option C ("read back from the candidate's tables, which bounds memory").
 Observation: Step 2's wording ("re-derived or kept in a scratch file") allows the scratch file, but Step 1 promised bounded memory. Whether this needs renewed Step 1 approval is a judgment call; the plan raises it as a decision for review instead.
 Suggestion: Say whether a Step 3 that narrows a Step 1 benefit, within Step 2's wording, needs an explicit note or a renewed approval.
+
+## 2026-12-06 UTC — Step 4
+
+*— Claude · 2026-12-06 UTC · Model: Claude Opus 5.5 (claude-opus-5-5)*
+
+### Necessary/useful instructions
+
+Source: implementation_standards.md, "Replay each reported failure in the relevant user/environment as acceptance evidence".
+Observation: Drove the replay with real workers and `kill -9` on a copy of zenmemes.com, which found nothing the unit tests missed but did catch my own replay script's false "tables match" (it skipped `schema_version`).
+Suggestion: Retain; consider saying a replay's comparison must first prove the new file is live.
+
+Source: step4_implementation_do.md, stage boundary protocol.
+Observation: Eight stage commits kept each change reviewable; the mid-cycle discovery about progress-line pruning was recorded as a dated stage revision before the dependent work.
+Suggestion: Retain.
+
+Source: AGENTS.md, "Read-model schema changes are loud".
+Observation: Phase times first looked like they needed durable storage; the rule pushed toward summary progress lines instead of new metadata keys in the live file.
+Suggestion: Retain.
+
+### Redundant/unnecessary instructions
+
+No supported findings.
+
+### Inapplicable instructions
+
+Source: step4_implementation_do.md, documentation-only verification.
+Observation: Application change.
+Suggestion: None.
+
+### Uncertain assessments
+
+Source: Step 3 plan versus Stage 6 behavior.
+Observation: The plan said slices replace `worker_unavailable` failures; it didn't call out that an existing smoke test encoded the old behavior. Updating it was in scope but is listed for review.
+Suggestion: Ask plans to name tests whose expectations an approved behavior change reverses.
