@@ -166,18 +166,42 @@
   color: var(--ink-soft);
 }
 
-/* Outranks the base `button[type="button"]` fill so button rows stay flat. */
+/* A button row is a list row, not a control: themes style every `button`
+   (pills, bevels, outlines, stripes, hard shadows) with selectors long enough
+   to outrank anything here, so the chrome that would draw a box inside the
+   group is reset with !important. Theme fonts and colours still apply. */
 .account-group > button.account-row {
   width: 100%;
-  background: transparent;
-  box-shadow: none;
+  margin: 0 !important;
+  border-width: 1px 0 0 !important;
+  border-style: solid !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  outline: none !important;
+  transform: none !important;
   cursor: pointer;
 }
 
-.account-group > button.account-row:hover {
-  /* Neutral ink tint, so it reads on every theme's panel; a red mix turns
-     muddy on tinted panels. */
-  background: color-mix(in srgb, var(--ink) 6%, transparent);
+.account-group > button.account-row:first-child {
+  border-top-width: 0 !important;
+}
+
+/* Keyboard focus still gets a ring, drawn inside the row so the group's
+   rounded edge doesn't clip it. */
+.account-group > button.account-row:focus-visible {
+  outline: 2px solid var(--ink) !important;
+  outline-offset: -3px !important;
+}
+
+/* Neutral ink tint, so it reads on every theme's panel; a red mix turns
+   muddy on tinted panels. */
+.account-group > button.account-row:is(:hover, :focus-visible) {
+  background: color-mix(in srgb, var(--ink) 12%, transparent) !important;
+}
+
+.account-group > button.account-row:active {
+  background: color-mix(in srgb, var(--ink) 18%, transparent) !important;
 }
 
 .account-row--danger {
