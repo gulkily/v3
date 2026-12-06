@@ -127,7 +127,9 @@ final class ReadModelRequestRebuildTest
                 $this->get($fixture, $db);
                 throw new RuntimeException('Expected the read model to be unavailable.');
             } catch (ReadModelUnavailable $unavailable) {
-                assertSame('maintenance', $unavailable->state);
+                assertSame('failed', $unavailable->state);
+                assertSame('worker_unavailable', $unavailable->details['reason']);
+                assertSame('failed', $unavailable->details['worker_start']);
             } finally {
                 \ForumRewrite\TaskQueue\DetachedTaskQueueLauncher::useStartProcessForTests(null);
                 \ForumRewrite\TaskQueue\AutomaticReadModelRebuild::useRequestsMayRebuildSchemaForTests(null);

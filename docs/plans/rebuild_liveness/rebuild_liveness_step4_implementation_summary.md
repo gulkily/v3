@@ -86,3 +86,21 @@ Baseline: smoke set 504/504 and the touched tests (`--smoke` with TaskQueueStore
 - Notes: the worker still runs with `--quiet`, so the log holds starts, errors and exits, not progress (progress stays in the queue's progress lines). The worker prints no private configuration.
 
 *— Claude · 2026-12-06 UTC · Model: Claude Opus 5.5 (claude-opus-5-5)*
+
+## Stage 5 - The wait page ends in a failure, not forever
+
+**Original estimate: 0.1**
+**Retrospective: 0.1**
+
+- Changes:
+  - `AutomaticReadModelRebuild::request()` answers `failed` (was `maintenance`) when attempts are used up or no worker could start, and `failure()` says why: `reason` (`attempts_used_up`, `worker_unavailable`), `worker_start`, `attempts` ("3 of 3"), the task's last `error`, `last_progress` and `since`. Unexpected queue errors stay `maintenance` but now keep the error (`queue_error`) instead of swallowing it.
+  - `ReadModelUnavailable` carries `reason` and `details`; `Application` passes the failure through.
+  - `FrontController`: the failed state reads "This update didn’t finish / The site’s data update stopped. The operator can restart it from Deploy; this page will keep checking." with a closed Details (step `read-model rebuild`, the failure fields, time) and Copy. It still reloads itself. The deploy script's JSON gets `read_model_failed` and the same details. Preview at `/preview/rebuild-failed`.
+  - `site.css`: `.wait-page__details`.
+- Verification:
+  - `AutomaticReadModelRebuildTest`, `ReadModelRequestRebuildTest` (failed state and reasons), `ReadModelBusyPageTest`, `LocalAppSmokeTest::testFrontControllerMakesOnlyOneDisabledFallbackLaunchAttempt` (now the failed page with `worker start: disabled`) and `::testFrontControllerPreviewsWaitPagesWithoutTouchingTheReadModel` (failed preview): all pass.
+  - Screenshots of `/preview/rebuild-failed` on the local server at 1200 px and 375 px (Details open); text wraps, no horizontal scroll.
+  - Full suite not run.
+- Notes: visitors see the task's error and last progress line, never the worker log. The look stays plain; its design is cycle 3 (`wait_page_design`).
+
+*— Claude · 2026-12-06 UTC · Model: Claude Opus 5.5 (claude-opus-5-5)*

@@ -21,6 +21,9 @@ final class AutomaticReadModelRebuild
 
     private ?SqliteTaskQueueStore $store = null;
 
+    /** @var array<string, string>|null */
+    private ?array $failure = null;
+
     private static ?bool $requestsMayRebuildSchemaForTests = null;
 
     public function __construct(
@@ -62,20 +65,23 @@ final class AutomaticReadModelRebuild
     /**
      * Queues one rebuild (repeat requests reuse it) and starts a worker when cron is not running.
      *
-     * @return 'updating'|'rebuilding'|'maintenance' what a visitor should be told meanwhile
+     * @return 'updating'|'rebuilding'|'failed'|'maintenance' what a visitor should be told meanwhile;
+     *         after failed or maintenance, {@see self::failure()} says why
      */
     public function request(string $reason): string
     {
+        $this->failure = null;
         try {
             $queueDirectory = dirname($this->path());
             if (!is_dir($queueDirectory) && !mkdir($queueDirectory, 0777, true) && !is_dir($queueDirectory)) {
+                $this->failure = ['reason' => 'queue_unwritable', 'error' => 'Cannot create the task queue directory.'];
                 return 'maintenance';
             }
 
             $store = $this->store();
             $request = $store->requestAutomaticRebuild($reason);
             if ($request['status'] === 'blocked') {
-                return 'maintenance';
+                return $this->failed($store, 'attempts_used_up', $store->automaticRecoveryStatus($reason)['task_id']);
             }
 
             if ($store->executorHeartbeatStatus()['status'] === 'fresh') {
@@ -90,14 +96,14 @@ final class AutomaticReadModelRebuild
             }
             if (!in_array($launch['status'], ['launched', 'starting'], true)) {
                 // The host could not start a worker (disabled, unavailable or failed to spawn).
-                return 'maintenance';
+                return $this->failed($store, 'worker_unavailable', $taskId, $launch['status']);
             }
 
             // The worker we started may have died: silent while running, or never picked the task
             // up. Then free the task and start one more, within the task's attempts.
             $outcome = $store->releaseStalledTask($taskId, $launch['started_at']);
             if ($outcome === 'failed') {
-                return 'maintenance';
+                return $this->failed($store, 'attempts_used_up', $taskId);
             }
             if ($outcome !== 'requeued') {
                 return 'rebuilding';
@@ -105,12 +111,40 @@ final class AutomaticReadModelRebuild
             $launchId = $store->reuseAutomaticRecoveryLaunch($reason, $taskId, $launch['started_at']);
 
             return $launchId === null ? 'rebuilding' : $this->startWorker($store, $launchId, $reason);
-        } catch (Throwable) {
+        } catch (Throwable $error) {
+            $this->failure = ['reason' => 'queue_error', 'error' => get_class($error) . ': ' . $error->getMessage()];
             return 'maintenance';
         }
     }
 
-    /** @return 'rebuilding'|'maintenance' */
+    /**
+     * Why the last request() answered failed or maintenance: a reason code and what is known
+     * (attempts, the task's last error, the worker start's status). Null after other answers.
+     *
+     * @return array<string, string>|null
+     */
+    public function failure(): ?array
+    {
+        return $this->failure;
+    }
+
+    /** @return 'failed' */
+    private function failed(SqliteTaskQueueStore $store, string $reason, ?int $taskId, ?string $launchStatus = null): string
+    {
+        $task = $taskId === null ? null : $store->findById($taskId);
+        $this->failure = array_filter([
+            'reason' => $reason,
+            'worker_start' => $launchStatus,
+            'attempts' => $task === null ? null : $task['attempts'] . ' of ' . $task['max_attempts'],
+            'error' => $task === null ? null : trim(($task['failure_code'] ?? '') . ': ' . ($task['failure_message'] ?? ''), ': '),
+            'last_progress' => $task === null ? null : (($store->taskProgress($taskId, 1)[0]['message'] ?? null)),
+            'since' => $task === null ? null : ($task['completed_at'] ?? $task['requested_at']),
+        ], static fn ($value): bool => $value !== null && $value !== '');
+
+        return 'failed';
+    }
+
+    /** @return 'rebuilding'|'failed' */
     private function startWorker(SqliteTaskQueueStore $store, int $launchId, string $reason): string
     {
         $launcher = $this->launcher ?? new DetachedTaskQueueLauncher($this->projectRoot, $this->path());
@@ -118,7 +152,7 @@ final class AutomaticReadModelRebuild
         $launchStatus = $reason === self::SCHEMA_REASON ? $launcher->launchForRebuild() : $launcher->launchQueuedWorker();
         $store->completeAutomaticRecoveryLaunch($launchId, $launchStatus);
 
-        return $launchStatus === 'launched' ? 'rebuilding' : 'maintenance';
+        return $launchStatus === 'launched' ? 'rebuilding' : $this->failed($store, 'worker_unavailable', $store->automaticRecoveryStatus($reason)['task_id'], $launchStatus);
     }
 
     private function path(): string

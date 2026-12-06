@@ -1798,7 +1798,7 @@ final class Application
             return;
         }
 
-        throw new \ForumRewrite\ReadModel\ReadModelUnavailable($state, $reason);
+        throw new \ForumRewrite\ReadModel\ReadModelUnavailable($state, $reason, $automatic->failure() ?? []);
     }
 
     /**

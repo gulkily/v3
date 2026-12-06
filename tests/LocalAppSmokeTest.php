@@ -4922,7 +4922,9 @@ PHP;
             $second = $this->renderFrontController($controller, 'GET', '/', []);
             $recovery = $store->automaticRecoveryStatus(SqliteTaskQueueStore::READ_MODEL_SCHEMA_RECOVERY_REASON);
 
-            assertStringContains('This site needs maintenance', $first);
+            assertStringContains('This update didn’t finish', $first);
+            assertStringContains('reason: worker_unavailable', $first);
+            assertStringContains('worker start: disabled', $first);
             assertSame($first, $second);
             assertSame('disabled', $store->automaticRecoveryLaunchStatus(
                 SqliteTaskQueueStore::READ_MODEL_SCHEMA_RECOVERY_REASON,
@@ -4975,8 +4977,14 @@ PHP;
             $update = $this->renderFrontController($controller, 'GET', '/preview/site-update', []);
             $maintenance = $this->renderFrontController($controller, 'GET', '/preview/maintenance', []);
             $busy = $this->renderFrontController($controller, 'GET', '/preview/busy', []);
+            $failed = $this->renderFrontController($controller, 'GET', '/preview/rebuild-failed', []);
 
             assertSame(200, http_response_code());
+            assertStringContains('This update didn’t finish', $failed);
+            assertStringContains('<details class="wait-page__details"><summary>Details</summary>', $failed);
+            assertStringContains('step: read-model rebuild', $failed);
+            assertStringContains('>Copy</button>', $failed);
+            assertStringContains('Math.min(10*Math.pow(2,n),120)', $failed);
             assertStringContains('Back in a moment', $update);
             assertStringContains('Down for maintenance', $maintenance);
             assertStringContains('wait-page__progress', $busy);

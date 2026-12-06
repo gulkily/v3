@@ -48,7 +48,10 @@ final class AutomaticReadModelRebuildTest
             $state = $rebuild->request(self::REASON);
         }
 
-        assertSame('maintenance', $state);
+        assertSame('failed', $state);
+        assertSame('attempts_used_up', $rebuild->failure()['reason']);
+        assertSame('3 of 3', $rebuild->failure()['attempts']);
+        assertStringContains('never picked up the task', $rebuild->failure()['error']);
         assertSame(3, $starts->count);
         assertSame('blocked', (new SqliteTaskQueueStore($pdo))->automaticRecoveryStatus(self::REASON)['status']);
     }
