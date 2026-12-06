@@ -88,3 +88,37 @@ Suggestion: None.
 Source: Stage sizing (<=1 hour or <=50 lines).
 Observation: Stage 6 (Deploy page) is near the limit; left whole because its parts share one template and test.
 Suggestion: Say whether a shared template counts toward splitting.
+
+## 2026-12-06 UTC — Step 4
+
+*— Claude · 2026-12-06 UTC · Model: Claude Opus 5.5 (claude-opus-5-5)*
+
+### Necessary/useful instructions
+
+Source: implementation_standards.md, "Complete the recorded outcome through its ordinary entry".
+Observation: Checking how the Deploy page is reached showed it sits behind `ensureReadModel()`, so the planned Retry button would have been unreachable; caught before building it, and the decision went to the maintainer mid-stage.
+Suggestion: Retain; consider a Step 3 prompt to confirm each planned UI entry is reachable in the failure state it serves.
+
+Source: step4_implementation_do.md, Stage Boundary Protocol.
+Observation: One commit per stage kept the Stage 3 rework (26 failing tests on a first attempt) contained and reviewable.
+Suggestion: Retain.
+
+Source: AGENTS.md "Tests" (smoke set plus touched tests).
+Observation: The smoke set caught the Stage 3 regression that touched-test runs alone missed.
+Suggestion: Retain.
+
+### Redundant/unnecessary instructions
+
+No supported findings.
+
+### Inapplicable instructions
+
+Source: Documentation-only stage checks.
+Observation: Application change.
+Suggestion: None.
+
+### Uncertain assessments
+
+Source: Enhancement Requests / scope-change approval.
+Observation: Two small deviations (hosted-only rule, `FORUM_TASK_QUEUE_AUTO_START`) were needed to keep existing local and test behavior; they were recorded for review rather than stopping for approval, while the Retry change did stop. Where the line sits between "needed to deliver the approved outcome" and "changed scope" is a judgment call.
+Suggestion: Give an example of each in the Step 4 guidance.
