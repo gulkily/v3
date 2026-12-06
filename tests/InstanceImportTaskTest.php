@@ -50,7 +50,7 @@ final class InstanceImportTaskTest
         assertStringContains('Import result: complete', (string) $log);
     }
 
-    public function testFailedSourceMarksTaskFailedWithTheLastLine(): void
+    public function testFailedSourceKeepsItsReasonThroughTheWorkerAndPage(): void
     {
         $w = new ImportTestWorkspace();
         $target = $w->repository('target', true);
@@ -64,7 +64,21 @@ final class InstanceImportTaskTest
         $row = $store->findById($queued['task_id']);
         assertSame('failed', $row['status']);
         assertSame('instance_import_failed', $row['failure_code']);
-        assertStringContains('Elapsed time', (string) $row['failure_message']);
+        assertStringContains('Import failed: Source archive returned HTTP 500.', (string) $row['failure_message']);
+        assertStringNotContains('Elapsed time', (string) $row['failure_message']);
+        $log = (string) $task->log((string) $row['deduplication_key']);
+        assertStringContains((string) $row['failure_message'], $log);
+        assertStringContains('Elapsed time:', $log);
+        $progress = array_column($store->recentTaskProgress(200), 'message');
+        assertTrue(in_array((string) $row['failure_message'], $progress, true));
+        assertStringContains('Elapsed time:', implode("\n", $progress));
+
+        $state = (new \ForumRewrite\Import\InstanceImportRequests($target, $w->root . '/private/tasks.sqlite3'))->state();
+        assertSame($row['failure_message'], $state['task']['failure']);
+        $html = $this->renderRun($state);
+        assertStringContains('Last request failed:</strong> ' . htmlspecialchars((string) $row['failure_message'], ENT_QUOTES, 'UTF-8'), $html);
+        assertStringNotContains('Last request failed:</strong> Elapsed time', $html);
+        assertTrue($task->queue($store, 'import', $server->url, 'openpgp:operator')['enqueued']);
     }
 
     public function testQueueRejectsBadInputAndCancelNeedsNoSource(): void
@@ -167,6 +181,62 @@ final class InstanceImportTaskTest
         assertSame('Unable to download source archive.', $failed['failure']);
         assertSame([], $failed['counts']);
         assertSame(null, $failed['outcome']);
+    }
+
+    public function testFailedOutputPrefersTheReasonButKeepsFallbackAndSuccessfulMessages(): void
+    {
+        $w = new ImportTestWorkspace();
+        [$store, $task] = $this->queueStore($w->root . '/private/tasks.sqlite3');
+        $reason = 'source <unreachable> & "offline"';
+        foreach ([
+            [1, "Import failed: {$reason}\nElapsed time: 0.02 seconds\n", '', 'Import failed: ' . $reason],
+            [1, '', "Import failed: source unreachable\nElapsed time: 0.02 seconds", 'Import failed: source unreachable'],
+            [1, "Unexpected failure\n", '', 'Unexpected failure'],
+            [0, "Import result: complete\nElapsed time: 1 seconds\n", '', 'Elapsed time: 1 seconds'],
+            [2, "Import result: partial\nElapsed time: 2 seconds\n", '', 'Elapsed time: 2 seconds'],
+        ] as [$code, $stdout, $stderr, $message]) {
+            // Exercise the real process boundary without a network or a slow import per case.
+            $w->put($w->root . '/scripts/import_instance.php', '<?php fwrite(STDOUT, ' . var_export($stdout, true) . '); fwrite(STDERR, ' . var_export($stderr, true) . '); exit(' . $code . ');');
+            $queued = $task->queue($store, 'import', 'source.example', 'openpgp:operator');
+            $claimed = $store->claimNext()[0];
+            $result = $task->run($claimed, $w->root, [
+                'repository_root' => $w->root, 'database_path' => $w->root . '/index.sqlite3', 'static_html_root' => $w->root . '/static',
+            ], static function (string $line): void {});
+            assertSame($code, $result['exit_code']);
+            assertSame($message, $result['message']);
+            assertSame($stdout . $stderr, $task->log((string) $claimed['deduplication_key']));
+            $store->markCompleted($queued['task_id']);
+        }
+        $html = $this->renderRun(['task' => ['status' => 'failed', 'failure' => 'Import failed: ' . $reason], 'busy' => false, 'progress' => []]);
+        assertStringContains('Import failed: source &lt;unreachable&gt; &amp; &quot;offline&quot;', $html);
+        assertStringNotContains('<unreachable>', $html);
+    }
+
+    public function testProcessExceptionIsNotReplacedByAnEarlierImportReason(): void
+    {
+        $w = new ImportTestWorkspace();
+        [$store, $task] = $this->queueStore($w->root . '/private/tasks.sqlite3');
+        $w->put($w->root . '/scripts/import_instance.php', '<?php echo "Import failed: earlier reason\\nElapsed time: 0.02 seconds\\n";');
+        $task->queue($store, 'import', 'source.example', 'openpgp:operator');
+        $result = $task->run($store->claimNext()[0], $w->root, [
+            'repository_root' => $w->root, 'database_path' => $w->root . '/index.sqlite3', 'static_html_root' => $w->root . '/static',
+        ], static function (string $line): void {
+            if (str_starts_with($line, 'Elapsed time:')) {
+                throw new RuntimeException('Import progress reader failed.');
+            }
+        });
+        assertSame(1, $result['exit_code']);
+        assertSame('Import progress reader failed.', $result['message']);
+    }
+
+    private function renderRun(array $state): string
+    {
+        $s = $state;
+        $part = 'run';
+        $e = static fn ($value): string => htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
+        ob_start();
+        require __DIR__ . '/../templates/partials/import_run.php';
+        return (string) ob_get_clean();
     }
 
     private function queueStore(string $queuePath): array

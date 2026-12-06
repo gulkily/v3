@@ -142,6 +142,13 @@ final class InstanceImportTask
                 });
             $emit($buffer);
             $exitCode = $result['exit_code'];
+            // The CLI ends with elapsed time, not the reason a failed import stopped.
+            if (!in_array($exitCode, [0, 2], true)) {
+                $failure = InstanceImportRequests::resultFromLog($result['stdout'] . "\n" . $result['stderr'])['failure'];
+                if ($failure !== null) {
+                    $lastLine = 'Import failed: ' . $failure;
+                }
+            }
         } catch (\Throwable $error) {
             fwrite($handle, $error->getMessage() . "\n");
             $emit($error->getMessage());

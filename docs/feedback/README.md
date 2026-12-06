@@ -292,6 +292,7 @@ Where items came from and what is not yet folded in: [history](HISTORY.md).
 | [PF-20261111-B17](items/PF-20261111-B17.txt) | Thread links redirect to a trailing slash | blocked | deployed | 0.1 | 0.05 | 2 |
 | [PF-20261111-B24](items/PF-20261111-B24.txt) | frm.py keyring path too long on headless hosts | blocked | deployed | 0.1 | 0.2 | 6 |
 | [PF-20261121-B01](items/PF-20261121-B01.txt) | Keep the Arena header Deploy now button readable on hover | blocked | deployed | 0.03 | 0.03 | 1 |
+| [PF-20261122-B01](items/PF-20261122-B01.txt) | Tools → Import failure line shows the elapsed time, not the reason | blocked | locally-verified | 0.03 | 0.1 | 0 |
 | [PF-20261122-B04](items/PF-20261122-B04.txt) | Recent text shows through the Pending author summary in Ochre | blocked | deployed | 0.05 | 0.03 | 1 |
 | [PF-20261125-B01](items/PF-20261125-B01.txt) | New key registration fails the first time with "Couldn't publish your key." | blocked | deployed | 0.2 | 0.5 | 1 |
 | [PF-20261129-B01](items/PF-20261129-B01.txt) | Like feedback runs off the post card | blocked | deployed | 0.1 | 0.15 | 1 |
@@ -302,7 +303,6 @@ Where items came from and what is not yet folded in: [history](HISTORY.md).
 | [PF-20261202-B01](items/PF-20261202-B01.txt) | Board filter buttons misaligned in Ochre | blocked | deployed | — | — | 3 |
 | [PF-20261203-B03](items/PF-20261203-B03.txt) | Floating dialogs see-through in Ochre and other themes | blocked | deployed | 0.12 | — | 2 |
 | [PF-20261206-B01](items/PF-20261206-B01.txt) | Rap Club board: What's new and Most liked show no selected state | blocked | locally-verified | — | — | 2 |
-| [PF-20261122-B01](items/PF-20261122-B01.txt) | Tools → Import failure line shows the elapsed time, not the reason | ready | unknown | 0.03 | 0.1 | 0 |
 | [PF-20261122-B02](items/PF-20261122-B02.txt) | Last import can show the wrong run for two imports in one second | ready | unknown | 0.05 | 0.03 | 0 |
 | [PF-20261122-B03](items/PF-20261122-B03.txt) | A queued import can wait when a one-task worker is busy with another task | ready | unknown | 0.15 | 0.1 | 0 |
 | [PF-20261021-B01](items/PF-20261021-B01.txt) | Composer jumping | untriaged | unknown | 0.75 | 0.5 | 1 |

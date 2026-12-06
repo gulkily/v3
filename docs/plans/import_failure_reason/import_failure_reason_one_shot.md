@@ -9,13 +9,13 @@ Dependency changes: none
 
 **Cycle estimate: 0.10**
 
-Status: planned; next action: commit plan, then implement.
+Status: locally verified; next action: completion commit, push and open PR.
 
 Original request: Select an unfinished high-impact, low-effort backlog item and prepare without implementing. Selected PF-20261122-B01.
 Authorization: Ilya G, 2026-12-06: “please go ahead to a pr”. Scope includes this fix, branch push and PR, not merge or deployment.
 Starting revision: f320c87c7, freshly fetched origin/main.
 Branch: fix/import-failure-reason.
-Planning commit: pending.
+Planning commit: 25f3f6c56 (confirmed before application/test edits).
 
 ## Outcome, approach and reuse
 
@@ -46,7 +46,24 @@ Concepts touched: [Instance content import](../../concepts/instance_content_impo
 ## Execution and verification
 
 Baseline focused tests: 25/25 passed (InstanceImportTaskTest ImportPageTest LocalDevelopmentImportTest LastImportSummaryTest). PHP was absent; installed host PHP CLI/standard extensions, no repository dependency additions.
-Implementation pending.
-Commit/merge/publication: plan pending; no merge or deployment authorized.
+2026-12-06 UTC: implemented the six-line failure-selection branch plus a comment in InstanceImportTask; no template/JS/API changes. Explicit failure uses the existing parser, log/progress remain unchanged. Tests cover real HTTP 500 through worker, persisted message, state, shared render and retry queueing; five output variants cover stdout/stderr, trailing elapsed time, final unterminated line, missing reason, and unchanged success/partial exits. Escaping is checked through the existing partial.
+
+Corrections during verification: initial test fixture passed claimNext's list instead of its first task (fixed); HTTP-500 expected copy was corrected from a generic download failure to the actual Source archive returned HTTP 500 message. A 4 MiB output-limit test passed but took 5.3s, so replaced it with a 0.03s progress-reader exception test exercising the same catch precedence without the large payload. Existing BoundedProcess output-limit behavior is unchanged, not newly retested by the final small fixture. Initial synthetic regression failed before the fix on the trailing elapsed-time message, then passed afterward.
+
+Passed: `./v3 test --smoke InstanceImportTaskTest ImportPageTest LocalDevelopmentImportTest LastImportSummaryTest`: **531/531**, 72.91s. Final focused task run: 8/8 in 0.87s; baseline focused run: 25/25. First smoke attempt had 530/531 because host ZIP support was absent; installing host zip/php-zip restored that unrelated archive test (1/1 recheck), then the entire smoke+focused command passed. No product dependency added.
+
+Passed: `./v3 feedback check`: 448 items, 0 problems, 41 existing review advisories. `./v3 feedback index` regenerated only this item's row. `git diff --check` passed. PHP source/test syntax checked. Generated item stays blocked/locally-verified awaiting review/deployment; estimate/impact preserved.
+
+Passed ordinary-entry replay: an external verification harness queued the loopback HTTP-500 import, ran the real worker, then signed in with the existing fixture's root session and captured actual GET /tools/import/. Confirmed the page contains 'Import failed: Source archive returned HTTP 500. Check the source repository download and retry.' Durable evidence outside the repository: `/home/user/store/zenmemes-v3-improvements/render-import-check.php`, `visual/failure.html`, `visual/actual-failure.txt`.
+
+Browser verification: headless Chromium rendered that actual GET HTML with this checkout's assets at 390×844 and 1280×900, light and dark CSS. Visible failure includes reason/retry hint, Import action remains visible, log can expand, no horizontal page overflow. Inspected phone, desktop and phone-dark-expanded screenshots. Evidence: project-level `visual/*.png`, `visual/results.json`, `visual-check.cjs`. These are read-only HTML replays, not a browser POST to a live PHP server. Existing ImportPageTest covers actual import/resume/cancel POST→worker and operator/flag gates; LocalDevelopmentImportTest covers shared local-start behavior.
+
+Not verified: full suite (intentionally not run), production deployment, physical phone/Safari, all other themes, and a browser-driven retry click against a running backend. Retry queueing and ordinary GET are verified locally; no new interactions, access gates, CSS or JS. Release acceptance remains with maintainer after merge/deploy. No migrations or new storage; no schema bump needed.
+
+Final review: focused producer fix, no duplicate parser/component, existing exception fallback and status codes preserved. Reviewed source/test/doc diff for authorization, log retention, escaping and concepts. No extra feature requests or scope additions. Read implementation-standards closeout; no unresolved required local checks.
+
+2026-12-06 UTC retrospective scope assessment: 0.10, same exposed rater/R1/P2/scope v1. Estimate unchanged; setup recovery is recorded, not measured or added as stage arithmetic. Maintainer fit/acceptance pending; no accepted-count increment.
+
+Commit/merge/publication: plan committed at 25f3f6c56; completion commit pending. No merge or deployment authorized.
 
 *— orange · 2026-12-06 UTC*

@@ -10,6 +10,8 @@ Known instances: [`resources/known_instances.txt`](../../resources/known_instanc
 
 Browser entry: Tools → Import queues `./v3 import-instance` (import, `--resume` or `--cancel`) as an `instance_import` task for the worker, behind the "Import page" flag and the root-operator gate; sources: [task](../../src/ForumRewrite/Import/InstanceImportTask.php), [page](../../src/ForumRewrite/Http/ImportController.php), [status](../../src/ForumRewrite/Import/InstanceImportStatus.php). The local start page queues the same task behind its own loopback guard ([local development import](local_development_import.md)); both pages share [queueing and state](../../src/ForumRewrite/Import/InstanceImportRequests.php), the [step list](../../templates/partials/import_run.php) and the page script.
 
+Failed requests: the task uses the shared log parser's `Import failed:` reason instead of the CLI's trailing elapsed-time line, so Tools → Import shows the cause and its recovery hint. Unrecognized failures keep the last output line; process exceptions retain their own message. Raw logs and progress keep timing output.
+
 Signature checks: planning reuses successful checks saved beside the destination database, and imports each signer key into GPG once per process; see [signature check cache](signature_check_cache.md).
 
 Command boundary: The [capacity study](../plans/application_capacity_study/capacity_report.txt) verifies loopback import-instance and saved-input resume, but the older import-repository command rejects the unchanged repository/records layout of the ordinary TAR download at the tested revision. Do not treat a repacked archive as proof of direct format compatibility.
@@ -17,3 +19,5 @@ Command boundary: The [capacity study](../plans/application_capacity_study/capac
 *— Codex · 2026-11-01 UTC*
 
 *— Claude · 2026-11-17 UTC (signature checks line) · Model: Claude Opus 5.5*
+
+*— orange · 2026-12-06 UTC (failed request propagation)*
