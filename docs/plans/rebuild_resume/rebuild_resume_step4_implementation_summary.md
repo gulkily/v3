@@ -156,3 +156,36 @@ Baseline at `291978542`: smoke set plus ReadModelRebuildTaskHandlerTest, Automat
 - Notes: no screenshot; the row reuses the existing details block, which cycle 1 checked at 375 px.
 
 *— Claude · 2026-12-06 UTC · Model: Claude Opus 5.5 (claude-opus-5-5)*
+
+## Stage 8 - Replay the failures; docs
+
+**Original estimate: 0.1**
+**Retrospective: 0.12**
+
+- Changes:
+  - Concept entries: [read-model rebuild](../../concepts/read_model_rebuild.md) (resumable candidate), [internal task queue](../../concepts/internal_task_queue.md) (restarts resume; page-request slices; `phaseTimes()`), [busy page](../../concepts/busy_page.md) (reloads do slices when no worker can start), [application update](../../concepts/application_update.md) (phase times).
+  - Runbook `docs/runbooks/operator_recovery.md`: restarted workers continue the `resume-*` file; don't delete those files mid-rebuild; `FORUM_TASK_QUEUE_AUTO_START=false` without cron now finishes through page requests.
+  - Epic checklist: cycle 2 items ticked; the read-back item recorded as the scratch file (Step 3 decision); production check added as pending; `LabelOwnership::inactive()` noted as cycle 5's first candidate; cycle 1's phase-times item ticked.
+- Verification (replay scripts outside the repo; real detached workers, real `kill -9`; the hosted-server rule forced on through `useRequestsMayRebuildSchemaForTests(false)`; the replayed copy of zenmemes.com, 11,048 records, one commit each; 120 s of silence and the 15-minute retry simulated by backdating queue timestamps):
+  1. Schema bump, no cron: worker killed while parsing posts, then while parsing reactions. The third worker skipped the 10 finished phases and reused 384 parsed reactions; site back; every table matches a clean build of the same commit (`rebuild_reason` aside); `worker.log` shows two `status 137` and one `status 0`; no candidate files left. Passed.
+  2. Killed three times (author linking, activity writes, activity evidence): failed page with `attempts_used_up`, 3 of 3, the stall error and `next_try`. After the retry delay, the next visit's worker resumed the same file (every phase up to evidence already built) and finished; tables match. Passed.
+  3. `FORUM_TASK_QUEUE_AUTO_START=false`, no cron: page visits only. Visit 1 ran 5.1 s, visit 2 ran 3.2 s, visit 3 got the site; task completed in 1 attempt; tables match; no files left. Passed.
+  4. Phase times from `phaseTimes()` after scenario 1: evidence 4.0 s (attempt 3), posts 1.1 s (attempt 2), labels 1.0 s (attempt 2), … Passed. The Deploy page rendering was checked in Stage 7.
+  - Smoke set plus every touched test (ReadModelResumeTest, ReadModelRebuildTaskHandlerTest, ReadModelRequestRebuildTest, AutomaticReadModelRebuildTest, ReadModelCandidateBuilderTest, ReadModelBuilderTimingTest, TaskQueueStoreTest, DeployPageTest, ReadModelBusyPageTest, ActivityProjectionTest, CommitEvidenceLookupTest, CommitHistoryReaderTest, TaskQueueWorkerTest, TaskQueueCommandTest, DetachedTaskQueueLauncherTest, ReadModelSchemaVersionTest): 605/605. `LocalAppSmokeTest` in full: 170/170. `git diff --check` clean. Full suite not run.
+- Notes:
+  - Pending, not claimed: the check on zenmemes.com (DreamHost FastCGI) after Ilya deploys. Locally the slice path ran on the CLI SAPI; DreamHost's time limit and process killer are unmeasured.
+  - Cron with a killed worker uses the same handler code as scenario 1 and was not replayed separately.
+
+*— Claude · 2026-12-06 UTC · Model: Claude Opus 5.5 (claude-opus-5-5)*
+
+## Cycle closeout
+
+- Delivered: a killed schema-bump rebuild is continued by the next worker from its last committed batch (phases, batches, saved parse results), with a result identical to an uninterrupted build; on a host with no worker, page requests finish it in 5-second slices; leftover candidates are cleaned up; the Deploy page shows each phase's time and which attempt finished it.
+- Decided at Step 3 with Ilya: values passed between phases resume from a scratch file beside the candidate, not the tables; memory use is unchanged.
+- Changed without a separate decision, for review: the `worker_unavailable` failed state no longer appears for schema rebuilds (page requests do the work instead); `LocalAppSmokeTest::testFrontControllerMakesOnlyOneDisabledFallbackLaunchAttempt` and the request test were updated for that. Phase times needed summary progress lines because the queue keeps only its newest 250 lines.
+- Storage changes: none. Read model: no table, column or index changes; `resume_` metadata rows exist only in a candidate and are deleted before it's validated. Task-queue database: none (one new read query).
+- Gaps: production evidence pending; `LabelOwnership::inactive()` is one unsplittable 6 s call (cycle 5); the Deploy page's finished row still can't be checked in `DeployPageTest`'s fixture (carried from cycle 1); a repository with no Git HEAD gets no resumable candidate.
+- Final diff review: no new storage; no duplicated components (resume helpers live in `ReadModelBuilder`; candidate naming, locking and cleanup in `ReadModelCandidateBuilder`); the slice reuses the candidate builder and promoter; the Deploy row reuses the existing details block.
+- **Retrospective cycle assessment: 0.95** (projected 0.9). New understanding rather than new scope: the parse loops' side effects, progress-line pruning for phase times, and the unsplittable label-ownership call. Single exposed Claude rater. Maintainer comfortable-fit judgment: pending.
+
+*— Claude · 2026-12-06 UTC · Model: Claude Opus 5.5 (claude-opus-5-5)*
