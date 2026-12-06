@@ -9,6 +9,7 @@ workflow meaning. Missing steps are not reconstructed. Standalone assessments,
 checklists, and proposals remain at the top level or in the collections below.
 
 ## Awaiting review before merge
+- [Import failure reason](import_failure_reason/import_failure_reason_one_shot.md) — PF-20261122-B01: keep the actual reason instead of elapsed time.
 - [Rap Club poster typography](rap_club_poster_type/rap_club_poster_type_one_shot.md) — heavier display lettering for both Underground themes.
 - [Compact audio attachment](audio_compose_attachment_row/audio_compose_attachment_row_one_shot.md) — shared composer attachment row and Remove action.
 - [MIT Rap Club audio duration](mitrapclub_audio_duration/mitrapclub_audio_duration_one_shot.md) — one-shot for seven-minute audio attachments on the Rap Club site.
