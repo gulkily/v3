@@ -10,7 +10,7 @@ $shortIdentity = static fn (?string $identity): string => $identity === null ? '
 <?php if ($records === []): ?>
   <p class="meta">No records found.</p>
 <?php else: ?>
-  <table class="post-records-table">
+  <table class="post-records-table" data-file-windows>
     <thead><tr><th scope="col">Kind</th><th scope="col">What</th><th scope="col">By</th><th scope="col">When</th><th scope="col">Files</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead>
     <tbody>
 <?php foreach ($records as $record): ?>

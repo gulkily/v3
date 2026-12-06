@@ -336,8 +336,9 @@
 }
 
 /* Buttons: typewriter caps on cream, ink outline and a small hard shadow;
-   submit buttons are coral patches. Theme-menu controls keep their look. */
-:root:is([data-theme="jetlag"], [data-theme="jetlagnight"]) button:not(.theme-swatch):not(.theme-menu__trigger):not(.theme-menu__option):not(.lcd-palette__trigger),
+   submit buttons are coral patches. Theme-menu controls and grouped account
+   rows (`button.account-row`) keep their look. */
+:root:is([data-theme="jetlag"], [data-theme="jetlagnight"]) button:not(.theme-swatch):not(.theme-menu__trigger):not(.theme-menu__option):not(.lcd-palette__trigger):not(.account-row),
 :root:is([data-theme="jetlag"], [data-theme="jetlagnight"]) .button {
   font-family: var(--jl-mono-font);
   letter-spacing: 0.03em;
@@ -346,12 +347,12 @@
   box-shadow: 2px 2px 0 var(--jl-shadow);
 }
 
-:root[data-theme="jetlagnight"] button:not(.theme-swatch):not(.theme-menu__trigger):not(.theme-menu__option):not(.lcd-palette__trigger),
+:root[data-theme="jetlagnight"] button:not(.theme-swatch):not(.theme-menu__trigger):not(.theme-menu__option):not(.lcd-palette__trigger):not(.account-row),
 :root[data-theme="jetlagnight"] .button {
   border-color: #6a6d7c;
 }
 
-:root:is([data-theme="jetlag"], [data-theme="jetlagnight"]) button:not(.theme-swatch):not(.theme-menu__trigger):not(.theme-menu__option):not(.lcd-palette__trigger):active,
+:root:is([data-theme="jetlag"], [data-theme="jetlagnight"]) button:not(.theme-swatch):not(.theme-menu__trigger):not(.theme-menu__option):not(.lcd-palette__trigger):not(.account-row):active,
 :root:is([data-theme="jetlag"], [data-theme="jetlagnight"]) .button:active {
   transform: translate(2px, 2px);
   box-shadow: none;

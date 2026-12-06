@@ -4575,6 +4575,13 @@ NODE;
             assertStringContains('href="/records/' . $author['thread_id'] . '">Post</a>', $page);
             assertStringContains('href="/records/' . $likeId . '">Like</a>', $page);
             assertStringContains('href="/source/current/records/thread-labels/' . $likeId . '.txt">source</a>', $page);
+            // Source links open in the post's file windows, and every one names a servable path.
+            assertStringContains('<table class="post-records-table" data-file-windows>', $page);
+            preg_match_all('#href="(/source/current/[^"]+)">(?:source|receipt)</a>#', $page, $sourceLinks);
+            assertSame(2, count($sourceLinks[1]));
+            foreach ($sourceLinks[1] as $sourceLink) {
+                assertStringContains('-ID: ', $this->renderMethod(new Application(dirname(__DIR__), $root, $db, $artifacts), 'GET', $sourceLink));
+            }
 
             $prepared = $this->prepareTargetRetraction($app, $liker['identity_id'], $likeId);
             assertSame('complete', $this->finalizeRetraction($app, $prepared, $liker['identity_id'], $liker['home'])['retraction_status']);
