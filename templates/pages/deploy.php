@@ -8,7 +8,16 @@ $rebuild = $s['rebuild'] ?? null;
 $rebuilding = in_array($rebuild['status'] ?? null, ['queued', 'running'], true);
 $pending = $s['busy'] || $rebuilding || in_array($task['status'] ?? null, ['queued', 'running'], true);
 // Show the read model only while a rebuild is pending or after the last deploy queued one.
-$showRebuild = $rebuilding || (($latest['Read-Model'] ?? '') === 'queued' && $rebuild !== null);
+$showRebuild = $rebuilding || ($rebuild['status'] ?? null) === 'failed' || (($latest['Read-Model'] ?? '') === 'queued' && $rebuild !== null);
+$duration = static function (?int $seconds): string {
+    if ($seconds === null) {
+        return '';
+    }
+    return $seconds < 60 ? $seconds . ' s' : intdiv($seconds, 60) . ' min ' . ($seconds % 60) . ' s';
+};
+// A closed, copyable block for diagnostics (CONTRIBUTING: error messages and diagnostics).
+$copyDetails = static fn (string $summary, string $text): string => '<details class="deploy-diagnostics"><summary>' . $e($summary) . '</summary><pre>' . $e($text) . '</pre>'
+    . '<button type="button" class="deploy-actions__secondary" onclick="var t=this.previousElementSibling.textContent,b=this;navigator.clipboard&&navigator.clipboard.writeText(t).then(function(){b.textContent=\'Copied\';});">Copy</button></details>';
 if ($s['behind'] === null) {
     $behind = 'unknown';
 } elseif ($s['behind'] === 0) {
@@ -140,7 +149,8 @@ $summary = implode(' · ', $parts);
 <?php endif; ?>
         <tr>
           <th scope="row">Task worker</th>
-          <td><?= $e($workerLabels[$s['worker']] ?? $s['worker']) ?></td>
+          <td><?= $e($workerLabels[$s['worker']] ?? $s['worker']) ?><?php if ($workerQuiet && $canDeploy && ($cronLine ?? null) !== null): ?>
+            <?= $copyDetails('Run it every minute with cron', "crontab -e\n" . $cronLine) ?><?php endif; ?></td>
         </tr>
 <?php if ($showRebuild): ?>
         <tr>
@@ -151,9 +161,13 @@ $summary = implode(' · ', $parts);
 <?php elseif (($rebuild['status'] ?? '') === 'queued'): ?>
             rebuild waiting for the task worker<?php if ($workerQuiet): ?><br><span class="meta">The worker is not running; run <code>./v3 rebuild</code> over SSH.</span><?php endif; ?>
 <?php elseif (($rebuild['status'] ?? '') === 'failed'): ?>
-            rebuild failed<br><span class="meta">Run <code>./v3 rebuild</code> over SSH.</span>
+            rebuild failed after <?= $e($rebuild['attempts'] ?? '') ?> attempts<?php if (($rebuild['error'] ?? null) !== null): ?><br><span class="meta"><?= $e($rebuild['error']) ?></span><?php endif; ?>
+            <br><span class="meta">It tries again on its own 15 minutes after failing, up to 3 times a day. <code>./v3 rebuild</code> over SSH runs it now.</span>
 <?php else: ?>
-            rebuilt after the last deploy
+            rebuilt after the last deploy<?php if (($rebuild['duration_seconds'] ?? null) !== null): ?> <span class="meta">in <?= $e($duration($rebuild['duration_seconds'])) ?>, attempt <?= $e($rebuild['attempts'] ?? '') ?></span><?php endif; ?>
+<?php endif; ?>
+<?php if ($canDeploy && ($rebuild['log'] ?? []) !== []): ?>
+            <?= $copyDetails('Worker log', implode("\n", $rebuild['log'])) ?>
 <?php endif; ?>
           </td>
         </tr>

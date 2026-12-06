@@ -26,6 +26,11 @@ final class SqliteTaskQueueStore
     public const TERMINAL_TASK_HISTORY_LIMIT = 100;
     public const EXECUTOR_RUN_HISTORY_LIMIT = 100;
     public const TASK_PROGRESS_HISTORY_LIMIT = 250;
+    /**
+     * A running rebuild with no progress line for this long counts as dead. Well above the longest
+     * normal gap between lines (measured in docs/plans/rebuild_liveness).
+     */
+    public const STALLED_TASK_SILENT_SECONDS = 120;
 
     public function __construct(
         private readonly PDO $pdo,
@@ -165,6 +170,80 @@ final class SqliteTaskQueueStore
             'starting' => 'starting',
             'completed_at' => gmdate('c'),
         ]);
+    }
+
+    /** When the recovery circuit for $reason opened (its rebuild used up its attempts), or null. */
+    public function automaticRecoveryOpenedAt(string $reason): ?string
+    {
+        $this->assertRecoveryReason($reason);
+        $stmt = $this->pdo->prepare('SELECT opened_at FROM automatic_recovery_state WHERE reason = :reason AND status = :blocked');
+        $stmt->execute(['reason' => $reason, 'blocked' => 'blocked']);
+        $openedAt = $stmt->fetchColumn();
+
+        return is_string($openedAt) && $openedAt !== '' ? $openedAt : null;
+    }
+
+    /** How many tasks of $type failed for good at or after $since. */
+    public function failedTaskCountSince(string $type, string $since): int
+    {
+        $stmt = $this->pdo->prepare(
+            'SELECT COUNT(*) FROM internal_tasks WHERE type = :type AND status = :failed AND completed_at >= :since'
+        );
+        $stmt->execute(['type' => $type, 'failed' => 'failed', 'since' => $since]);
+
+        return (int) $stmt->fetchColumn();
+    }
+
+    /**
+     * The detached-worker start recorded for this recovery task: its status and when it was
+     * started (completed_at, else created_at for a start still in progress).
+     *
+     * @return array{id:int,status:string,started_at:string}|null
+     */
+    public function automaticRecoveryLaunch(string $reason, int $taskId): ?array
+    {
+        $this->assertRecoveryReason($reason);
+        $stmt = $this->pdo->prepare(
+            'SELECT id, status, COALESCE(completed_at, created_at) AS started_at FROM automatic_recovery_launches
+             WHERE reason = :reason AND task_id = :task_id'
+        );
+        $stmt->execute(['reason' => $reason, 'task_id' => $taskId]);
+        $row = $stmt->fetch();
+
+        return $row === false ? null : ['id' => (int) $row['id'], 'status' => (string) $row['status'], 'started_at' => (string) $row['started_at']];
+    }
+
+    /**
+     * Claims the right to start another worker for this task after the last one died, reusing its
+     * launch record. Only one caller wins for a given previous start.
+     *
+     * @return int|null the launch id to complete, or null when another request already restarted it
+     */
+    public function reuseAutomaticRecoveryLaunch(string $reason, int $taskId, string $previousStartedAt): ?int
+    {
+        $this->assertRecoveryReason($reason);
+
+        return $this->withImmediateTransaction(function () use ($reason, $taskId, $previousStartedAt): ?int {
+            $stmt = $this->pdo->prepare(
+                'UPDATE automatic_recovery_launches
+                 SET status = :starting, created_at = :now, completed_at = NULL
+                 WHERE reason = :reason AND task_id = :task_id AND COALESCE(completed_at, created_at) = :previous'
+            );
+            $stmt->execute([
+                'starting' => 'starting',
+                'now' => gmdate('c'),
+                'reason' => $reason,
+                'task_id' => $taskId,
+                'previous' => $previousStartedAt,
+            ]);
+            if ($stmt->rowCount() !== 1) {
+                return null;
+            }
+            $id = $this->pdo->prepare('SELECT id FROM automatic_recovery_launches WHERE reason = :reason AND task_id = :task_id');
+            $id->execute(['reason' => $reason, 'task_id' => $taskId]);
+
+            return (int) $id->fetchColumn();
+        });
     }
 
     public function automaticRecoveryLaunchStatus(string $reason, int $taskId): ?string
@@ -577,19 +656,27 @@ final class SqliteTaskQueueStore
     /**
      * @return array<string, mixed>
      */
-    public function markCompleted(int $id): array
+    /**
+     * @param string|null $claimedAt the claim the caller holds; when given, a worker whose claim was
+     *        released (it went silent and another worker took over) cannot close the task
+     */
+    public function markCompleted(int $id, ?string $claimedAt = null): array
     {
         $stmt = $this->pdo->prepare(
             'UPDATE internal_tasks
              SET status = :status, completed_at = :completed_at, failure_code = NULL, failure_message = NULL
-             WHERE id = :id AND status = :running'
+             WHERE id = :id AND status = :running AND (:claimed_at IS NULL OR claimed_at = :claimed_at)'
         );
         $stmt->execute([
             'status' => 'completed',
             'completed_at' => gmdate('c'),
             'id' => $id,
             'running' => 'running',
+            'claimed_at' => $claimedAt,
         ]);
+        if ($stmt->rowCount() !== 1) {
+            return $this->requiredTask($id);
+        }
 
         $task = $this->requiredTask($id);
         $this->resolveAutomaticRecoveryForCompletedTask($id);
@@ -625,10 +712,11 @@ final class SqliteTaskQueueStore
     /**
      * @return array<string, mixed>
      */
-    public function markFailed(int $id, string $failureCode, string $failureMessage, bool $retryable): array
+    /** @param string|null $claimedAt as for {@see self::markCompleted()} */
+    public function markFailed(int $id, string $failureCode, string $failureMessage, bool $retryable, ?string $claimedAt = null): array
     {
         $task = $this->requiredTask($id);
-        if ($task['status'] !== 'running') {
+        if ($task['status'] !== 'running' || ($claimedAt !== null && $task['claimed_at'] !== $claimedAt)) {
             return $task;
         }
 
@@ -656,15 +744,105 @@ final class SqliteTaskQueueStore
         return $updated;
     }
 
+    /**
+     * When a running task last showed signs of life: its newest progress line written since it
+     * was claimed, else the claim itself. Null when the task is not running.
+     */
+    public function taskHeartbeatAt(int $taskId): ?string
+    {
+        $task = $this->findById($taskId);
+        if ($task === null || $task['status'] !== 'running' || $task['claimed_at'] === null) {
+            return null;
+        }
+
+        return $this->latestProgressSince($taskId, (string) $task['claimed_at']) ?? (string) $task['claimed_at'];
+    }
+
+    /**
+     * Decides whether a task's worker has died and, if so, frees the task for another worker.
+     *
+     * A running task is dead when it has shown no progress for $silentSeconds. A queued task whose
+     * worker was started at $launchedAt is dead when that start is older than $silentSeconds and
+     * nothing has written a progress line since: the worker never ran, so the start costs one
+     * attempt (a worker that claims the task already spends one).
+     *
+     * @return 'alive'|'requeued'|'failed'|'finished' alive: leave it; requeued: start a worker;
+     *         failed: attempts are used up (the recovery circuit is open); finished: nothing to do
+     */
+    public function releaseStalledTask(
+        int $taskId,
+        ?string $launchedAt = null,
+        int $silentSeconds = self::STALLED_TASK_SILENT_SECONDS,
+        ?int $now = null,
+    ): string {
+        $cutoff = gmdate('c', ($now ?? time()) - max(1, $silentSeconds));
+
+        return $this->withImmediateTransaction(function () use ($taskId, $launchedAt, $cutoff): string {
+            $task = $this->findById($taskId);
+            if ($task === null || !in_array($task['status'], ['queued', 'running'], true)) {
+                return 'finished';
+            }
+
+            if ($task['status'] === 'running') {
+                $heartbeat = $this->latestProgressSince($taskId, (string) $task['claimed_at']) ?? (string) $task['claimed_at'];
+                if ($heartbeat >= $cutoff) {
+                    return 'alive';
+                }
+                $message = 'No progress since ' . $heartbeat . '; the worker stopped.';
+                $attempts = $task['attempts'];
+            } else {
+                if ($launchedAt === null || $launchedAt >= $cutoff) {
+                    return 'alive';
+                }
+                if ($this->latestProgressSince($taskId, $launchedAt) !== null) {
+                    // A worker ran it and handed it back to the queue (a retryable failure).
+                    return 'requeued';
+                }
+                $message = 'The worker started at ' . $launchedAt . ' never picked up the task.';
+                $attempts = $task['attempts'] + 1;
+            }
+
+            $failed = $attempts >= $task['max_attempts'];
+            $update = $this->pdo->prepare(
+                'UPDATE internal_tasks
+                 SET status = :status, attempts = :attempts, claimed_at = NULL, completed_at = :completed_at,
+                     failure_code = :failure_code, failure_message = :failure_message
+                 WHERE id = :id AND status IN (\'queued\', \'running\')'
+            );
+            $update->execute([
+                'status' => $failed ? 'failed' : 'queued',
+                'attempts' => $attempts,
+                'completed_at' => $failed ? gmdate('c') : null,
+                'failure_code' => 'worker_interrupted',
+                'failure_message' => substr($message, 0, 500),
+                'id' => $taskId,
+            ]);
+            if ($failed) {
+                $this->openAutomaticRecoveryCircuitForTask($taskId);
+            }
+
+            return $failed ? 'failed' : 'requeued';
+        });
+    }
+
     public function recoverAbandonedRunning(int $olderThanSeconds = 900): int
     {
         $cutoff = gmdate('c', time() - max(1, $olderThanSeconds));
 
-        return $this->withImmediateTransaction(function () use ($cutoff): int {
+        // Rebuilds go by their progress lines, not their claim's age: a long rebuild that keeps
+        // reporting is alive however old its claim, and a silent one is dead well before 900 s.
+        $released = 0;
+        $running = $this->pdo->prepare('SELECT id FROM internal_tasks WHERE status = :running AND type = :type');
+        $running->execute(['running' => 'running', 'type' => self::REBUILD_READ_MODEL]);
+        foreach ($running->fetchAll(PDO::FETCH_COLUMN) as $rebuildId) {
+            $released += $this->releaseStalledTask((int) $rebuildId) === 'alive' ? 0 : 1;
+        }
+
+        return $released + $this->withImmediateTransaction(function () use ($cutoff): int {
             $retry = $this->pdo->prepare(
                 'UPDATE internal_tasks
                  SET status = :queued, claimed_at = NULL, failure_code = :failure_code, failure_message = :failure_message
-                 WHERE status = :running AND claimed_at < :cutoff AND attempts < max_attempts'
+                 WHERE status = :running AND claimed_at < :cutoff AND attempts < max_attempts AND type <> :rebuild'
             );
             $retry->execute([
                 'queued' => 'queued',
@@ -672,6 +850,7 @@ final class SqliteTaskQueueStore
                 'failure_message' => 'A worker claim expired before completion.',
                 'running' => 'running',
                 'cutoff' => $cutoff,
+                'rebuild' => self::REBUILD_READ_MODEL,
             ]);
             $recovered = $retry->rowCount();
 
@@ -679,7 +858,7 @@ final class SqliteTaskQueueStore
                 'UPDATE internal_tasks
                  SET status = :failed, completed_at = :completed_at, failure_code = :failure_code,
                      failure_message = :failure_message
-                 WHERE status = :running AND claimed_at < :cutoff AND attempts >= max_attempts'
+                 WHERE status = :running AND claimed_at < :cutoff AND attempts >= max_attempts AND type <> :rebuild'
             );
             $fail->execute([
                 'failed' => 'failed',
@@ -688,6 +867,7 @@ final class SqliteTaskQueueStore
                 'failure_message' => 'A worker claim expired after the final allowed attempt.',
                 'running' => 'running',
                 'cutoff' => $cutoff,
+                'rebuild' => self::REBUILD_READ_MODEL,
             ]);
 
             if ($fail->rowCount() > 0) {
@@ -712,6 +892,18 @@ final class SqliteTaskQueueStore
 
             return $recovered + $fail->rowCount();
         });
+    }
+
+    /** The newest progress line for a task written at or after $since, or null. */
+    private function latestProgressSince(int $taskId, string $since): ?string
+    {
+        $stmt = $this->pdo->prepare(
+            'SELECT MAX(created_at) FROM task_queue_progress_events WHERE task_id = :task_id AND created_at >= :since'
+        );
+        $stmt->execute(['task_id' => $taskId, 'since' => $since]);
+        $latest = $stmt->fetchColumn();
+
+        return is_string($latest) && $latest !== '' ? $latest : null;
     }
 
     /**

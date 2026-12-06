@@ -73,7 +73,8 @@ Optional runtime setting:
 - `VISITOR_STATISTICS_DATABASE_PATH`: optional private SQLite path for aggregate visitor statistics; defaults to `<application-root>/state/private/visitor_statistics.sqlite3`.
 - `USAGE_REPORTS_DATABASE_PATH`: optional private SQLite path for uploaded usage logs; defaults to `<application-root>/state/private/usage_reports.sqlite3`.
 - `FORUM_TASK_QUEUE_DATABASE_PATH`: optional private SQLite path for queued internal maintenance; defaults to `<application-root>/state/private/internal_tasks.sqlite3`.
-- `FORUM_TASK_QUEUE_EMERGENCY_LAUNCH_ENABLED`: optional `true` enables one detached, allowlisted queue-worker launch when a classified schema recovery finds no fresh executor heartbeat. Leave it unset on hosts that prohibit child processes.
+- `FORUM_TASK_QUEUE_EMERGENCY_LAUNCH_ENABLED`: optional `true` enables one detached, allowlisted queue-worker launch for a stale read model when no fresh executor heartbeat is seen. A schema-change rebuild starts its worker without it.
+- `FORUM_TASK_QUEUE_AUTO_START`: set `false` on hosts that prohibit child processes; schema-change rebuilds then wait for cron or `./v3 rebuild`, and the visitor page says no worker could start.
 - `FAST_SCORING_DATABASE_PATH`: optional private SQLite score-state path; defaults to `<application-root>/state/private/fast_scores.sqlite3`.
 - `FAST_SCORING_AUTOMATIC_ENQUEUE_ENABLED`: when `true` alongside `FAST_SCORING_ENABLED`, creates private score work for newly published posts only; defaults to `false`.
 - `PRIVATE_MESSAGE_DATABASE_PATH`: optional private SQLite mailbox path; defaults to `<application-root>/state/private/messages.sqlite3`.
@@ -504,7 +505,7 @@ Install the cron worker with the current-path reference:
 ./v3 task-queue cron
 ```
 
-Remove any legacy agent-reply cron entry, then install only the line printed by this command. With the worker running, page requests never rebuild the read model: a stale read model keeps serving while a queued rebuild builds a new file and swaps it in, and an old schema shows a "Back in a moment" page until the rebuild finishes. Without the worker (and without `FORUM_TASK_QUEUE_EMERGENCY_LAUNCH_ENABLED`), a page request still rebuilds when it must. The worker processes one task per minute and exits successfully when another queue worker is active. The default cron-output path is application-private (`state/private/task_queue_cron.log`), so ensure its directory is writable by the cron user before installing the line. Successful site updates enqueue the deduplicated offline-snapshot task. Useful operator commands are:
+Remove any legacy agent-reply cron entry, then install only the line printed by this command. With the worker running, page requests never rebuild the read model: a stale read model keeps serving while a queued rebuild builds a new file and swaps it in, and an old schema shows a "Back in a moment" page until the rebuild finishes. Without the worker, a schema change still gets a detached worker of its own (see `FORUM_TASK_QUEUE_AUTO_START`), and other cases rebuild in a page request when they must; a dead worker is replaced after 120 seconds without progress, and a failed rebuild retries itself 15 minutes later, up to 3 times a day. The worker processes one task per minute and exits successfully when another queue worker is active. The default cron-output path is application-private (`state/private/task_queue_cron.log`), so ensure its directory is writable by the cron user before installing the line. Successful site updates enqueue the deduplicated offline-snapshot task. Useful operator commands are:
 
 ```bash
 ./v3 task-queue enqueue-rebuild

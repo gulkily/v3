@@ -102,6 +102,84 @@ final class TaskQueueStoreTest
         assertSame('worker_interrupted', $task['failure_code']);
     }
 
+    public function testRebuildWithRecentProgressIsAliveHoweverOldItsClaim(): void
+    {
+        $pdo = new PDO('sqlite::memory:');
+        $store = new SqliteTaskQueueStore($pdo);
+        $store->enqueue(SqliteTaskQueueStore::REBUILD_READ_MODEL, 'read-model');
+        $claimed = $store->claimNext()[0];
+        $pdo->exec("UPDATE internal_tasks SET claimed_at = '2000-01-01T00:00:00+00:00' WHERE id = " . $claimed['id']);
+        $store->recordTaskProgress($claimed['id'], 'Read model: index posts (100/200).');
+
+        assertSame(0, $store->recoverAbandonedRunning());
+        assertSame('running', $store->findById($claimed['id'])['status']);
+        assertSame('alive', $store->releaseStalledTask($claimed['id']));
+    }
+
+    public function testSilentRunningRebuildIsRequeuedThenFailsOnItsLastAttempt(): void
+    {
+        $store = $this->store();
+        $request = $store->requestAutomaticRebuild(SqliteTaskQueueStore::READ_MODEL_SCHEMA_RECOVERY_REASON, 2);
+        $taskId = $request['task']['id'];
+        $now = time();
+
+        $store->claimNext();
+        $store->recordTaskProgress($taskId, 'Read model: index posts...');
+        assertSame('alive', $store->releaseStalledTask($taskId, null, 120, $now));
+        assertSame('requeued', $store->releaseStalledTask($taskId, null, 120, $now + 121));
+        $task = $store->findById($taskId);
+        assertSame('queued', $task['status']);
+        assertSame('worker_interrupted', $task['failure_code']);
+        assertTrue(str_contains((string) $task['failure_message'], 'No progress since'));
+
+        $store->claimNext();
+        assertSame('failed', $store->releaseStalledTask($taskId, null, 120, $now + 300));
+        assertSame('failed', $store->findById($taskId)['status']);
+        assertSame('blocked', $store->automaticRecoveryStatus(SqliteTaskQueueStore::READ_MODEL_SCHEMA_RECOVERY_REASON)['status']);
+    }
+
+    public function testQueuedTaskWhoseWorkerNeverStartedSpendsAnAttempt(): void
+    {
+        $store = $this->store();
+        $request = $store->requestAutomaticRebuild(SqliteTaskQueueStore::READ_MODEL_SCHEMA_RECOVERY_REASON, 2);
+        $taskId = $request['task']['id'];
+        $launchedAt = gmdate('c', time() - 200);
+
+        assertSame('alive', $store->releaseStalledTask($taskId, gmdate('c')));
+        assertSame('requeued', $store->releaseStalledTask($taskId, $launchedAt));
+        assertSame(1, $store->findById($taskId)['attempts']);
+        assertSame('failed', $store->releaseStalledTask($taskId, $launchedAt));
+        assertSame('finished', $store->releaseStalledTask($taskId, $launchedAt));
+    }
+
+    public function testQueuedTaskThatAWorkerRanAndHandedBackKeepsItsAttempts(): void
+    {
+        $store = $this->store();
+        $request = $store->requestAutomaticRebuild(SqliteTaskQueueStore::READ_MODEL_SCHEMA_RECOVERY_REASON);
+        $taskId = $request['task']['id'];
+        $launchedAt = gmdate('c', time() - 200);
+        $store->claimNext();
+        $store->recordTaskProgress($taskId, 'Read model: worker started.');
+        $store->markFailed($taskId, 'read_model_rebuild_failed', 'Test failure.', true);
+
+        assertSame('requeued', $store->releaseStalledTask($taskId, $launchedAt));
+        assertSame(1, $store->findById($taskId)['attempts']);
+    }
+
+    public function testTaskHeartbeatIsTheNewestProgressSinceTheClaim(): void
+    {
+        $pdo = new PDO('sqlite::memory:');
+        $store = new SqliteTaskQueueStore($pdo);
+        $store->enqueue(SqliteTaskQueueStore::REBUILD_READ_MODEL, 'read-model');
+        $claimed = $store->claimNext()[0];
+        $pdo->exec("UPDATE internal_tasks SET claimed_at = '2000-01-01T00:00:00+00:00' WHERE id = " . $claimed['id']);
+        $pdo->exec("INSERT INTO task_queue_progress_events (task_id, message, created_at) VALUES (" . $claimed['id'] . ", 'old', '1999-01-01T00:00:00+00:00')");
+
+        assertSame('2000-01-01T00:00:00+00:00', $store->taskHeartbeatAt($claimed['id']));
+        $store->recordTaskProgress($claimed['id'], 'new');
+        assertTrue($store->taskHeartbeatAt($claimed['id']) > '2026-01-01');
+    }
+
     public function testRejectsUnknownTaskType(): void
     {
         $store = $this->store();

@@ -24,9 +24,12 @@ final class ActivityEvidenceIndex
         $pdo->prepare("UPDATE activity SET evidence_json = NULL WHERE author_identity_id = ? AND COALESCE(source_path, '') != ''")->execute([$identity]);
     }
 
-    public static function refresh(PDO $pdo, string $root, string $database): void
+    /** @param (\Closure(int, int):void)|null $progress called after each batch with rows done and rows total */
+    public static function refresh(PDO $pdo, string $root, string $database, ?\Closure $progress = null): void
     {
         $update = $pdo->prepare('UPDATE activity SET evidence_json = ? WHERE id = ?');
+        $total = $progress === null ? 0 : (int) $pdo->query('SELECT COUNT(*) FROM activity WHERE evidence_json IS NULL')->fetchColumn();
+        $done = 0;
         // Completed rows leave the existing pending-evidence index. Fetch a
         // bounded batch and close its cursor before updating the same table.
         $lookup = new CommitEvidenceLookup($root);
@@ -37,7 +40,11 @@ final class ActivityEvidenceIndex
                 $query->closeCursor();
                 if ($rows === []) return;
                 self::refreshBatch($pdo, $root, $database, $rows, $update, $lookup);
+                $done += count($rows);
                 unset($rows);
+                // One of a rebuild's longest steps: report each batch so a slow host's worker
+                // still shows progress (a silent rebuild counts as dead after a while).
+                $progress?->__invoke(min($done, $total), $total);
             }
         } finally { $lookup->close(); }
     }

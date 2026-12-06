@@ -78,7 +78,16 @@ final class FrontController
         if ($waitPreview !== null) {
             header('Cache-Control: no-store');
             header('X-Robots-Tag: noindex');
-            $this->sendHtml($waitPreview === 'busy' ? $this->renderBusyError() : $this->renderReadModelRecovery($waitPreview), 200);
+            $this->sendHtml(match ($waitPreview) {
+                'busy' => $this->renderBusyError(),
+                'failed' => $this->renderReadModelRecovery('failed', [
+                    'reason' => 'attempts_used_up (preview)',
+                    'next_try' => gmdate('Y-m-d\\TH:i:s\\Z', time() + 900),
+                    'attempts' => '3 of 3',
+                    'error' => 'worker_interrupted: No progress since 2026-12-06T21:00:00+00:00; the worker stopped.',
+                ]),
+                default => $this->renderReadModelRecovery($waitPreview),
+            }, 200);
             return;
         }
         // Keep discovery independent of sessions, read-model initialization and public caches.
@@ -258,9 +267,10 @@ final class FrontController
 
             $recovery = $this->requestReadModelSchemaRecovery($throwable);
             if ($recovery !== null) {
+                [$state, $details] = $recovery;
                 $deployScript
-                    ? $this->sendRetryableJson(['status' => 'busy', 'code' => 'read_model_' . $recovery, 'error' => 'Site data is updating.'])
-                    : $this->sendRetryablePage($this->renderReadModelRecovery($recovery));
+                    ? $this->sendRetryableJson(['status' => 'busy', 'code' => 'read_model_' . $state, 'error' => $state === 'failed' ? 'The site data update did not finish.' : 'Site data is updating.'] + ($details === [] ? [] : ['details' => $details]))
+                    : $this->sendRetryablePage($this->renderReadModelRecovery($state, $details));
                 return;
             }
 
@@ -321,16 +331,20 @@ final class FrontController
         return true;
     }
 
-    private function requestReadModelSchemaRecovery(Throwable $throwable): ?string
+    /** @return array{0: string, 1: array<string, string>}|null the state and, when it failed, why */
+    private function requestReadModelSchemaRecovery(Throwable $throwable): ?array
     {
         if ($throwable instanceof \ForumRewrite\ReadModel\ReadModelUnavailable) {
-            return $throwable->state;
+            return [$throwable->state, $throwable->details];
         }
         if (!str_contains($throwable->getMessage(), 'no such column: threads.vote_count')) {
             return null;
         }
 
-        return (new AutomaticReadModelRebuild($this->projectRoot))->request(AutomaticReadModelRebuild::SCHEMA_REASON);
+        $automatic = new AutomaticReadModelRebuild($this->projectRoot);
+        $state = $automatic->request(AutomaticReadModelRebuild::SCHEMA_REASON);
+
+        return [$state, $automatic->failure() ?? []];
     }
 
     private function resolveFingerprintedAssetPath(string $method, string $requestUri): ?string
@@ -704,14 +718,18 @@ final class FrontController
             . '</p></article></section></main></div></body></html>';
     }
 
-    private function renderReadModelRecovery(string $state): string
+    /** @param array<string, string> $details why a rebuild failed, shown under a closed Details */
+    private function renderReadModelRecovery(string $state, array $details = []): string
     {
         [$heading, $message] = match ($state) {
             'updating', 'rebuilding' => ['Back in a moment', 'We’re updating site data. This page will reload on its own.'],
+            'failed' => ['This update didn’t finish', ($details['next_try'] ?? '') === 'none today'
+                ? 'The site’s data update stopped and won’t try again on its own today. The operator can run it again with ./v3 rebuild.'
+                : 'The site’s data update stopped. It will try again on its own; this page keeps checking.'],
             default => ['Down for maintenance', 'This site needs maintenance. This page will keep checking.'],
         };
 
-        return $this->renderWaitPage($heading, $heading, $message);
+        return $this->renderWaitPage($heading, $heading, $message, $details === [] ? [] : ['step' => 'read-model rebuild'] + $details);
     }
 
     private function renderUnexpectedError(): string
@@ -734,10 +752,24 @@ final class FrontController
         return $this->renderWaitPage($busyContent['title'], $busyContent['heading'], $busyContent['message']);
     }
 
-    /** Shared 503 page that reloads itself: busy read model and site data updates. */
-    private function renderWaitPage(string $title, string $heading, string $message): string
+    /**
+     * Shared 503 page that reloads itself: busy read model and site data updates.
+     *
+     * @param array<string, string> $details a failure's step, reason and conditions; shown closed, with Copy
+     */
+    private function renderWaitPage(string $title, string $heading, string $message, array $details = []): string
     {
         $e = static fn (string $value): string => htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+        $detailsHtml = '';
+        if ($details !== []) {
+            $lines = [];
+            foreach ($details as $key => $value) {
+                $lines[] = str_replace('_', ' ', (string) $key) . ': ' . $value;
+            }
+            $lines[] = 'time: ' . gmdate('Y-m-d\TH:i:s\Z');
+            $detailsHtml = '<details class="wait-page__details"><summary>Details</summary><pre>' . $e(implode("\n", $lines)) . '</pre>'
+                . '<button type="button" onclick="var t=this.previousElementSibling.textContent,b=this;navigator.clipboard&&navigator.clipboard.writeText(t).then(function(){b.textContent=\'Copied\';});">Copy</button></details>';
+        }
 
         return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
             . '<meta name="format-detection" content="telephone=no, date=no, address=no, email=no">'
@@ -746,7 +778,7 @@ final class FrontController
             . '<div class="shell"><header class="site-header"><p class="eyebrow">' . $e(SiteConfig::displayName()) . '</p></header>'
             . '<main class="main"><section class="stack" role="status"><h1>' . $e($heading) . '</h1>'
             . '<p>' . $e($message) . '</p>'
-            . '<div class="wait-page__progress" aria-hidden="true"></div>'
+            . ($details === [] ? '<div class="wait-page__progress" aria-hidden="true"></div>' : $detailsHtml)
             . '</section></main></div></body></html>';
     }
 
@@ -763,6 +795,7 @@ final class FrontController
     private const WAIT_PREVIEWS = [
         '/preview/site-update' => 'updating',
         '/preview/maintenance' => 'unknown',
+        '/preview/rebuild-failed' => 'failed',
         '/preview/busy' => 'busy',
     ];
 

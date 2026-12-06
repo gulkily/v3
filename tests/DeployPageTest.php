@@ -154,10 +154,25 @@ try {
     $store->claimNext();
     $store->recordTaskProgress((int) $task['id'], 'Read model: index posts...');
     $page = $render($app, '/tools/deploy/');
-    foreach (['rebuilding', 'Read model: index posts...', 'data-deploy-pending="1"'] as $needle) {
+    foreach (['rebuilding', 'Read model: index posts...', 'data-deploy-pending="1"', 'Run it every minute with cron', 'php scripts/task_queue.php run --quiet --limit=1'] as $needle) {
         if (!str_contains($page, $needle)) throw new RuntimeException('Running rebuild page missing: ' . $needle);
     }
+
+    file_put_contents(dirname($queuePath) . '/worker.log', "=== worker started\nPHP Fatal error: Allowed memory size exhausted\n=== worker exited with status 255\n");
+    $store->markFailed((int) $task['id'], 'read_model_rebuild_failed', 'Allowed memory size exhausted', false);
+    $page = $render($app, '/tools/deploy/');
+    foreach (['rebuild failed after 1 of 3 attempts', 'read_model_rebuild_failed: Allowed memory size exhausted', 'It tries again on its own', '<summary>Worker log</summary>', 'exited with status 255'] as $needle) {
+        if (!str_contains($page, $needle)) throw new RuntimeException('Failed rebuild page missing: ' . $needle);
+    }
+
+    $done = $store->enqueue(SqliteTaskQueueStore::REBUILD_READ_MODEL, 'read-model');
+    $claimed = $store->claimNext()[0];
+    $store->markCompleted((int) $done['id']);
+    (new PDO('sqlite:' . $queuePath))->exec("UPDATE internal_tasks SET requested_at = '2026-12-06T10:00:00+00:00', completed_at = '2026-12-06T10:04:12+00:00' WHERE id = " . (int) $done['id']);
+    $page = $render($app, '/tools/deploy/');
+    if (str_contains($page, 'Site data') && !str_contains($page, 'in 4 min 12 s, attempt 1 of 3')) throw new RuntimeException('Finished rebuild missing its time.');
 } finally {
+    @unlink(dirname($queuePath) . '/worker.log');
     TestViewerSession::reset();
     @unlink($databasePath);
     @unlink($queuePath);
