@@ -7,9 +7,11 @@ if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }
 require dirname(__DIR__, 2) . '/autoload.php';
 
 $root = $argv[1];
-foreach (['public', 'templates', 'docs', 'prompts'] as $name) {
+foreach (['public', 'templates', 'prompts'] as $name) {
     symlink(dirname(__DIR__, 2) . '/' . $name, $root . '/' . $name);
 }
+mkdir($root . '/docs', 0700);
+copy(dirname(__DIR__, 2) . '/docs/contribute_with_an_agent.md', $root . '/docs/contribute_with_an_agent.md');
 file_put_contents($root . '/unused.php', '<?php return [];');
 mkdir($root . '/sessions', 0700);
 \ForumRewrite\Support\LocalRepositoryBootstrap::initializeLocalRepository(dirname(__DIR__, 2), $root . '/repository');

@@ -195,6 +195,12 @@ final class ProfilePresentationContent
             ],
             // Layered interface only (shown while its flag is on): the answer to "where did everything go".
             'layerHelpParagraph' => '<strong>Where is everything?</strong> Did you click the π?',
+            'layerAboutLinks' => [
+                ['label' => 'Public records and API', 'href' => '/api/'],
+                ['label' => 'Download a backup', 'href' => '/tools/backup/', 'requires' => 'backup'],
+                ['label' => 'Contribute', 'href' => '/docs/contribute_with_an_agent.md'],
+                ['label' => 'Connect an agent', 'href' => '/agent/start/', 'requires' => 'agent'],
+            ],
             'socialLinks' => [
                 ['label' => 'YouTube', 'url' => 'https://www.youtube.com/@MITRAPCLUB'],
                 ['label' => 'Instagram', 'url' => 'https://www.instagram.com/mitrapclub/'],
@@ -227,7 +233,7 @@ final class ProfilePresentationContent
      * and social links only; its editorial entry need not carry the other
      * About copy.
      *
-     * @return array{title:string, short:bool, shortParagraphs:list<string>, layerHelp:?string, description:string, buildExample:?array{text:string, threadHref:string, changeHref:string}, introduction:string, communityHeading:string, communityParagraphs:list<string>, showHackableSection:bool, socialLinks:list<array{label:string, url:string}>, graphHeading:string, graphParagraphs:list<string>, participationHeading:string, participationParagraphs:list<string>, portableHeading:string, portableParagraphs:list<string>}
+     * @return array{title:string, short:bool, shortParagraphs:list<string>, layerHelp:?string, advancedLinks:list<array{label:string, href:string, requires?:string}>, description:string, buildExample:?array{text:string, threadHref:string, changeHref:string}, introduction:string, communityHeading:string, communityParagraphs:list<string>, showHackableSection:bool, socialLinks:list<array{label:string, url:string}>, graphHeading:string, graphParagraphs:list<string>, participationHeading:string, participationParagraphs:list<string>, portableHeading:string, portableParagraphs:list<string>}
      */
     public static function about(array $profile): array
     {
@@ -241,6 +247,7 @@ final class ProfilePresentationContent
                 'short' => true,
                 'shortParagraphs' => $editorial['shortAboutParagraphs'] ?? [],
                 'layerHelp' => $editorial['layerHelpParagraph'] ?? null,
+                'advancedLinks' => $editorial['layerAboutLinks'] ?? [],
                 'description' => '',
                 'buildExample' => null,
                 'introduction' => '',
@@ -262,6 +269,7 @@ final class ProfilePresentationContent
             'short' => false,
             'shortParagraphs' => [],
             'layerHelp' => $editorial['layerHelpParagraph'] ?? null,
+            'advancedLinks' => [],
             'description' => self::siteDescription($profile),
             'buildExample' => $editorial['buildExample'] ?? null,
             'introduction' => sprintf($editorial['introText'], $displayName),

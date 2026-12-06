@@ -303,7 +303,24 @@ try {
     console.log('ok Crew multiple public identities/search/phone overflow');
     await context.close();
   }
- } catch (error) {
+  {
+    const context = await browser.newContext({ serviceWorkers: 'block', viewport: { width: 375, height: 667 } });
+    const page = await context.newPage();
+    await page.goto(`${base}/about/`);
+    const extra = page.locator('[data-about-section=advanced]');
+    assert.equal(await extra.isVisible(), false);
+    await page.locator('.layer-pi').click();
+    await extra.waitFor({ state: 'visible' });
+    const links = await extra.locator('a').evaluateAll(nodes => nodes.map(n => n.getAttribute('href')));
+    for (const path of links) {
+      const response = await context.request.get(base + path);
+      assert.ok(response.ok(), `${path} is an available entry point (${response.status()})`);
+    }
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    console.log('ok About useful links and their ordinary destinations');
+    await context.close();
+  }
+} catch (error) {
   process.stderr.write(serverOutput);
   throw error;
 } finally {

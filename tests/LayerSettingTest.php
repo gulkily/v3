@@ -170,6 +170,23 @@ final class LayerSettingTest
                 $about = $get('/about/');
                 if ($siteId === 'mitrapclub') {
                     assertStringContains('<p data-layer-help><strong>Where is everything?</strong> Did you click the π?</p>', $about, $siteId);
+                    assertStringContains('data-about-section="advanced"', $about);
+                    assertStringContains('href="/api/">Public records and API', $about);
+                    $availability = [];
+                    foreach (['FORUM_TEXT_BACKUP_ENABLED', 'FORUM_IMAGE_BACKUP_ENABLED', 'FORUM_AGENT_PROMPT_ENABLED'] as $flag) {
+                        $availability[$flag] = getenv($flag);
+                        putenv($flag . '=false');
+                    }
+                    try {
+                        $limited = $get('/about/');
+                        assertStringNotContains('>Download a backup</a>', $limited);
+                        assertStringNotContains('>Connect an agent</a>', $limited);
+                        assertStringContains('>Contribute</a>', $limited);
+                    } finally {
+                        foreach ($availability as $flag => $old) {
+                            putenv($old === false ? $flag : $flag . '=' . $old);
+                        }
+                    }
                 } else {
                     assertStringNotContains('data-layer-help', $about, $siteId);
                 }

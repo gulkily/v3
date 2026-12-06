@@ -41,6 +41,18 @@
     </section>
 <?php endif; ?>
 <?php endif; ?>
+<?php if (!empty($layerPublicInformationEnabled) && !empty($aboutContent['advancedLinks'])): ?>
+    <section class="about-section layer-advanced" data-about-section="advanced">
+      <h2>Explore the site</h2>
+      <ul>
+<?php foreach ($aboutContent['advancedLinks'] as $link): ?>
+<?php if (($link['requires'] ?? '') === 'backup' && !$textBackupEnabled && !$imageBackupEnabled) continue; ?>
+<?php if (($link['requires'] ?? '') === 'agent' && !$agentPageEnabled) continue; ?>
+        <li><a href="<?= $e($link['href']) ?>"><?= $e($link['label']) ?></a></li>
+<?php endforeach; ?>
+      </ul>
+    </section>
+<?php endif; ?>
 <?php if ($aboutContent['socialLinks'] !== []): ?>
     <section class="about-section" data-about-section="social-links">
       <h2>Find us</h2>

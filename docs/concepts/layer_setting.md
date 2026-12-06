@@ -15,3 +15,5 @@ Designated public informational disclosures carry `data-layer-expand` only while
 Activation opens every designated disclosure. Deactivation restores automatic changes while preserving manual summary choices. Unrelated storage and beginner changes do not reopen sections. Individual state lasts for the current page visit; a new advanced visit opens designated sections again.
 
 Stylesheet replacement keeps the last working view until success. A load error or ten-second timeout offers Retry/Reload with closed, copyable Details. Initial failure uses the canonical basic stylesheet. Rollback is allowed only while the failed request still owns the shared choice; a newer tab wins.
+
+Rap Club alone adds public information while the feature flag is on: image dimensions and post context in Gallery, author/source links in Music, event titles/Subscribe in Calendar, approved public profile links in Crew, and existing record/backup/contribution/agent entry points in About. Calendar title preferences remain independent. Existing profiles and fields supply the data; no new read-model storage or remote metadata lookups are needed.

@@ -91,3 +91,14 @@ Stage 1 verification correction: the first summary overlooked three failures lis
 Stage 6 verification correction: the preceding commit recorded the browser pass before checking its final process result. Rechecking found an earlier cross-tab timeout. The expanded fixture also increased PHP server logging; the browser harness now drains both server pipes and retains bounded diagnostic output. A clean rerun is required before proceeding.
 
 Stage 6 corrected result: /tmp/pi-stage6-browser-drained.log completed with exit 0, including the cross-tab check and Crew identifiers/search/375px overflow. Draining the test server pipes prevents its request log from blocking subsequent HTTP responses. This correction is committed before Stage 7; product behavior was unchanged by the harness fix.
+
+## Stage 7 - About and durable guidance
+
+**Original estimate: 0.07**
+**Retrospective stage work: 0.08**
+
+- Changes: Rap Club editorial contract supplies compact public-record/API, backup, contribution, and agent links. About shows them only in advanced mode; disabled backup/agent entry points are omitted using existing availability checks. Club contact/event copy stays base. Updated concept, layer inventory, progressive disclosure exception, and UI audit.
+- Verification: LayerSettingTest, ProfilePresentationContentTest, PresentationProfileMatrixTest passed (19 tests), including disabled backup/agent cases. Browser flow passed advanced About visibility, phone overflow, and HTTP success for every displayed link. Earlier cases also passed. Logs: /tmp/pi-stage7-tests-final.log and /tmp/pi-stage7-browser-verified.log; verified final browser exit 0. Full suite not run.
+- Notes: browser fixture docs originally used an external symlink, intentionally refused by the docs path boundary. It now copies the one existing contribution document into the temporary fixture, matching production's real file layout; no app path-boundary change. Retrospective 0.08 includes this fixture correction. Final theme matrix and real Safari/production acceptance remain pending.
+
+*— Codex · 2026-12-06 UTC*

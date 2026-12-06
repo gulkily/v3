@@ -40,7 +40,13 @@ never substitute for authorization or protections for secret material.
 ## Disclosure controls and content
 
 Prefer native `details` and `summary`, closed initially for optional technical
-content. Use a short label that identifies the contents, such as “Public key”;
+content. On sites with Layered interface enabled, π opens explicitly designated
+public informational disclosures when advanced mode is activated or remembered.
+Users may close them individually. Deactivation restores untouched automatic
+openings. This exception never applies to private-key reveals, action menus,
+editors, folded replies, media players, or diagnostic Details. The latter remain
+closed initially under the error contract. Without scripts, disclosures remain
+manually operable. Use a short label that identifies the contents, such as “Public key”;
 use “Advanced / technical details” for an established mixed technical section.
 Controls must work by keyboard and touch, expose their expanded state to assistive
 technology, and have a visible focus indicator. Do not make access depend on hover.

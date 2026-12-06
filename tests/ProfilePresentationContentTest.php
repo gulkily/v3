@@ -27,6 +27,8 @@ final class ProfilePresentationContentTest
         assertSame(false, $qdb['showHackableSection']);
         $rapClub = ProfilePresentationContent::about($profiles['mitrapclub']);
         assertSame(true, $rapClub['short']);
+        assertSame(['Public records and API', 'Download a backup', 'Contribute', 'Connect an agent'], array_column($rapClub['advancedLinks'], 'label'));
+        assertSame([], $zenmemes['advancedLinks']);
         assertSame(false, $zenmemes['short']);
         assertSame(4, count($rapClub['shortParagraphs']));
         assertSame(['YouTube', 'Instagram', 'Facebook'], array_column($rapClub['socialLinks'], 'label'));
