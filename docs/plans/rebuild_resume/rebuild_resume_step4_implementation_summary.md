@@ -53,3 +53,24 @@ Baseline at `291978542`: smoke set plus ReadModelRebuildTaskHandlerTest, Automat
 - Notes: memory use is as before, as agreed at Step 3. The scratch file holds the corpus once per phase that returns it (posts once), plus the running state after each phase.
 
 *— Claude · 2026-12-06 UTC · Model: Claude Opus 5.5 (claude-opus-5-5)*
+
+## Stage 3 - Batches in posts, labels and reactions
+
+**Original estimate: 0.12**
+**Retrospective: 0.14**
+
+- Changes:
+  - `ReadModelBuilder::parsedInBatches(loop, items, parse)`: parses each item, saving results to the scratch file every batch (200 rows). A later attempt at the same phase reuses them. The parse step must be a pure function of its item, so the three parse loops now return the record (or `false` for an unreadable one) and the counting, viewer tags and label-file bookkeeping happen in a plain loop after.
+  - Write loops commit every batch with a cursor (`resume_cursor:<phase>:<loop>` in `metadata`). A resumed attempt still runs the loop, because later rows depend on running totals (thread summaries, sequence numbers), but doesn't write rows before the cursor. Posts use plain inserts, so the skip is required; labels and reactions are updates, and their earlier writes (`viewer_tags`, `thread_label_files`, eligibility) are already rerunnable.
+  - `preloadSourceCommitShas()`: the one `git log` per record family is saved in the scratch file and reused by a later attempt at the same phase.
+  - Test hooks: `useBatchSizeForTests()` and `useItemHookForTests()` (called after each parsed item and written row).
+- Verification:
+  - New `ReadModelResumeTest::testAKillInsideABatchedLoopResumesToTheSameReadModelAndRepeatsAtMostOneBatch`: batch size 2; a build stopped after every single parsed item and written row in the six loops, then resumed, matches a clean build table for table, and redoes at most one batch of the loop it was stopped in.
+  - Mutation checks (reverted): with the cursor ignored, the resume fails on a duplicate `posts.post_id`; with parse batches never saved, the redo check fails.
+  - `./v3 test --smoke ReadModelResumeTest ReadModelCandidateBuilderTest ReadModelBuilderTimingTest ReadModelRebuildTaskHandlerTest ActivityProjectionTest ReadModelProvenanceTest FastmodDerivedTagsTest`: 528/528. Full suite not run.
+- Notes:
+  - The sorts and the derivation loops between parse and write are rerun on resume; they work in memory on saved results.
+  - `preloadLegacyPostCreatedAts()` still runs on every attempt at `index_posts`; Stage 6 times it.
+  - Estimate details: new understanding (the parse loops mixed parsing with side effects), same scope.
+
+*— Claude · 2026-12-06 UTC · Model: Claude Opus 5.5 (claude-opus-5-5)*

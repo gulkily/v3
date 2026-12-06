@@ -46,6 +46,55 @@ final class ReadModelResumeTest
         });
     }
 
+    public function testAKillInsideABatchedLoopResumesToTheSameReadModelAndRepeatsAtMostOneBatch(): void
+    {
+        ReadModelBuilder::useBatchSizeForTests(2);
+        try {
+            $this->withFixture(function (RebuildHistoryFixture $fixture): void {
+                $expected = self::dump($this->cleanBuild($fixture, 'clean'));
+                $loops = [];
+                ReadModelBuilder::useItemHookForTests(static function (string $loop) use (&$loops): void { $loops[] = $loop; });
+                $this->buildLines($fixture, 'probe');
+                $clean = array_count_values($loops);
+                $total = count($loops);
+                assertSame(true, isset($clean['parsing_post_records'], $clean['writing_post_records'], $clean['parsing_thread_label_records'], $clean['writing_thread_labels'], $clean['parsing_post_reaction_records'], $clean['writing_post_reactions']));
+
+                $failures = [];
+                for ($killAt = 1; $killAt < $total; $killAt++) {
+                    $seen = 0;
+                    ReadModelBuilder::useItemHookForTests(static function () use (&$seen, $killAt): void {
+                        if (++$seen === $killAt) throw new SimulatedKill('killed at item ' . $killAt);
+                    });
+                    $live = $fixture->root . '/item-' . $killAt . '/model.sqlite';
+                    try {
+                        (new ReadModelCandidateBuilder($fixture->repository, $live, 'resume_test', null, true))->build();
+                        $failures[] = "item {$killAt}: build finished before the kill";
+                        continue;
+                    } catch (SimulatedKill) {
+                    }
+                    $killedLoop = $loops[$killAt - 1];
+                    $resumed = [];
+                    ReadModelBuilder::useItemHookForTests(static function (string $loop) use (&$resumed): void { $resumed[] = $loop; });
+                    $candidate = (new ReadModelCandidateBuilder($fixture->repository, $live, 'resume_test', null, true))->build();
+                    $differences = self::differences($expected, self::dump($candidate));
+                    if ($differences !== []) {
+                        $failures[] = "item {$killAt} ({$killedLoop}): " . implode('; ', array_slice($differences, 0, 3));
+                    }
+                    // Items of the killed loop done before the kill, minus what the resume redid.
+                    $doneBefore = count(array_filter(array_slice($loops, 0, $killAt - 1), static fn (string $loop): bool => $loop === $killedLoop));
+                    $redone = (array_count_values($resumed)[$killedLoop] ?? 0) - (($clean[$killedLoop] ?? 0) - $doneBefore);
+                    if ($redone > 2) {
+                        $failures[] = "item {$killAt} ({$killedLoop}): redid {$redone} items, more than one batch";
+                    }
+                }
+                assertSame([], $failures);
+            });
+        } finally {
+            ReadModelBuilder::useItemHookForTests(null);
+            ReadModelBuilder::useBatchSizeForTests(200);
+        }
+    }
+
     public function testAFinishedPhaseIsNotBuiltAgain(): void
     {
         $this->withFixture(function (RebuildHistoryFixture $fixture): void {

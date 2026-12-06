@@ -61,6 +61,30 @@ final class ReadModelResumeScratch
         }
     }
 
+    /**
+     * Saves part of a loop's results inside an unfinished phase. Batch entries never count as a
+     * finished phase; results are pure functions of their items, so any saved batch is valid.
+     *
+     * @param array<int|string, mixed> $results
+     */
+    public function appendBatch(string $key, array $results): void
+    {
+        $this->append('batch:' . $key, $results, []);
+    }
+
+    /** @return array<int|string, mixed> every saved result for $key, keyed like the loop's items */
+    public function batches(string $key): array
+    {
+        $results = [];
+        foreach ($this->entries(truncateTail: true) as [$entryKey, $values]) {
+            if ($entryKey === 'batch:' . $key) {
+                $results = $values + $results;
+            }
+        }
+
+        return $results;
+    }
+
     public function delete(): void
     {
         if (is_file($this->path)) {
