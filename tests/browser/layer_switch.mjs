@@ -20,6 +20,10 @@ const { reply } = JSON.parse(fixture.stdout);
 const socket = createServer().listen(0, '127.0.0.1'); await once(socket, 'listening'); const port = socket.address().port; await new Promise(r => socket.close(r));
 const base = `http://127.0.0.1:${port}`;
 const server = spawn('php', ['-d', `session.save_path=${root}/sessions`, '-S', `127.0.0.1:${port}`, join(project, 'tests/Support/layer_switch_browser_router.php')], { cwd: project, env });
+// Drain the PHP server's pipes: a full stderr buffer otherwise blocks later HTTP requests.
+let serverOutput = '';
+server.stdout.on('data', chunk => { serverOutput = (serverOutput + chunk).slice(-8000); });
+server.stderr.on('data', chunk => { serverOutput = (serverOutput + chunk).slice(-8000); });
 let browser;
 try {
   for (let i = 0; i < 100; i++) { try { if ((await fetch(base + '/api/version')).ok) break; } catch {} await new Promise(r => setTimeout(r, 50)); }
@@ -299,6 +303,9 @@ try {
     console.log('ok Crew multiple public identities/search/phone overflow');
     await context.close();
   }
+ } catch (error) {
+  process.stderr.write(serverOutput);
+  throw error;
 } finally {
   await browser?.close();
   server.kill();
