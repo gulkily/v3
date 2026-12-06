@@ -917,6 +917,8 @@ Change: the composer's ··· menu holds only actions. Markdown, Formatting help
 Verification: see the record; headless Chrome at 390/1100px in default, Gloss and Word97 (plus dark and Chicago for the menu in #103). Other themes and the phone reply panel with Options open unchecked.
 Follow-up 2026-11-09: Options became a settings list (name left, switch or menu right); the "Formatting help" link became a "?" beside Markdown with "Formatting help" as its accessible name and tooltip. No wording added.
 
+Follow-up 2026-12-06: “Formatted text” is the switch label and the checked Options summary on the shared composer. The adjacent “?” still opens Formatting help. See the [verification record](compose_formatted_text/compose_formatted_text_one_shot.md#verification).
+
 
 ## Site Update and busy pages — 2026-11-11
 

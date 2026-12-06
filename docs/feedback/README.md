@@ -30,6 +30,7 @@ Where items came from and what is not yet folded in: [history](HISTORY.md).
 | [PF-20261108-F02](items/PF-20261108-F02.txt) | Only approved members put events on the calendar | blocked | deployed | 0.45 | 0.2 | 1 |
 | [PF-20261111-F01](items/PF-20261111-F01.txt) | Describe an event's date in words | blocked | deployed | 0.90 | 0.15 | 1 |
 | [PF-20261111-F03](items/PF-20261111-F03.txt) | Gloss and Gloss Dark are the ZenMemes defaults | blocked | deployed | 0.10 | 0.2 | 1 |
+| [PF-20261111-F06](items/PF-20261111-F06.txt) | Call the Markdown switch Formatted | blocked | locally-verified | 0.03 | 0.15 | 1 |
 | [PF-20261111-F19](items/PF-20261111-F19.txt) | Midnight Like and Flag match Word 97 | blocked | deployed | 0.05 | 0.03 | 1 |
 | [PF-20261111-F32](items/PF-20261111-F32.txt) | Close the ... menu on outside click | blocked | deployed | 0.05 | 0.1 | 1 |
 | [PF-20261111-F52](items/PF-20261111-F52.txt) | PHP and Perl versions of frm.py | blocked | deployed | 0.6 | 0.05 | 1 |
@@ -171,7 +172,6 @@ Where items came from and what is not yet folded in: [history](HISTORY.md).
 | [PF-20261104-F76](items/PF-20261104-F76.txt) | Ignore leading hashtag-only title line | untriaged | unknown | 0.05 | 0.1 | 1 |
 | [PF-20261104-F77](items/PF-20261104-F77.txt) | Align and copy pictured values | untriaged | unknown | 0.1 | 0.03 | 1 |
 | [PF-20261111-F04](items/PF-20261111-F04.txt) | Clip bookmarklet keeps bold and italics | untriaged | unknown | 0.2 | 0.1 | 2 |
-| [PF-20261111-F06](items/PF-20261111-F06.txt) | Call the Markdown switch Formatted | untriaged | unknown | 0.03 | 0.15 | 1 |
 | [PF-20261111-F07](items/PF-20261111-F07.txt) | Show new visitors they already have a guest identity | untriaged | unknown | 0.15 | 0.35 | 3 |
 | [PF-20261111-F08](items/PF-20261111-F08.txt) | Rename the events flag | untriaged | unknown | 0.03 | 0.02 | 1 |
 | [PF-20261111-F09](items/PF-20261111-F09.txt) | Faster default import-instance | untriaged | unknown | 0.4 | 0.15 | 4 |

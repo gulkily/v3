@@ -23,7 +23,7 @@
     } else if (kind === 'options') {
       var markdown = form.querySelector('[data-role="markdown-toggle"]');
       var theme = form.querySelector('[data-role="thread-theme-choice"]');
-      parts = [markdown && markdown.checked ? 'Markdown' : '', theme && theme.value !== '' && theme.selectedIndex >= 0 ? theme.options[theme.selectedIndex].text : ''];
+      parts = [markdown && markdown.checked ? 'Formatted text' : '', theme && theme.value !== '' && theme.selectedIndex >= 0 ? theme.options[theme.selectedIndex].text : ''];
     }
     return parts.filter(function (part) { return part !== ''; }).join(' · ');
   }
