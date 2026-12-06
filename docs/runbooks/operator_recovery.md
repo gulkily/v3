@@ -81,24 +81,31 @@ The configured cron worker runs the queue. A failed task remains visible in the 
 
 ### Classified schema-recovery fallback
 
-When a visitor encounters the narrowly recognized missing `threads.vote_count`
-read-model column, the application queues the existing rebuild task. A fresh
-executor heartbeat yields the short site-update page. With no fresh heartbeat,
-the application may make one detached worker launch only when
-`FORUM_TASK_QUEUE_EMERGENCY_LAUNCH_ENABLED=true`; it records the outcome in the
-private queue database and never retries that launch on page refresh.
+After a deploy changes the read-model schema, or when a visitor encounters the
+narrowly recognized missing `threads.vote_count` column, the application queues
+the existing rebuild task. A fresh executor heartbeat yields the short
+site-update page. With no fresh heartbeat, it starts one detached worker
+(without needing `FORUM_TASK_QUEUE_EMERGENCY_LAUNCH_ENABLED`; set
+`FORUM_TASK_QUEUE_AUTO_START=false` to forbid it) and records the start in the
+private queue database. A worker that shows no progress for 120 seconds counts
+as dead: the next page request (or cron run) starts another, up to the task's
+3 attempts. The worker's errors and exit status are in `worker.log` beside the
+queue database (status 137: the host killed it), and the Deploy page shows its
+last lines once the site is back.
 
 If the automatic rebuild exhausts its attempts, the recovery circuit is
-blocked. After fixing the root cause, reset it explicitly and inspect status:
+blocked and visitors see "This update didn’t finish" with Details. It opens
+again on its own 15 minutes later, up to 3 times a day. To retry at once, or
+after fixing the root cause, reset it explicitly and inspect status:
 
 ```bash
 ./v3 task-queue reset-recovery
 ./v3 task-queue status
 ```
 
-Do not enable the detached fallback on a host that kills or forbids child
-processes. In that case the visitor page correctly remains maintenance while
-the normal cron worker can process the queued task.
+On a host that kills or forbids child processes, set
+`FORUM_TASK_QUEUE_AUTO_START=false` and keep the cron worker; the failed page
+then names `worker_unavailable` until cron or `./v3 rebuild` finishes the job.
 
 ### Scratch verification of schema recovery
 

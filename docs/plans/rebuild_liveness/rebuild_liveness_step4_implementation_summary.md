@@ -124,3 +124,36 @@ Baseline: smoke set 504/504 and the touched tests (`--smoke` with TaskQueueStore
   - Full suite not run.
 
 *— Claude · 2026-12-06 UTC · Model: Claude Opus 5.5 (claude-opus-5-5)*
+
+## Stage 7 - Replay the failure paths, docs
+
+**Original estimate: 0.1**
+**Retrospective: 0.1**
+
+- Changes:
+  - Concept entries: [internal task queue](../../concepts/internal_task_queue.md) (worker liveness, restarts, automatic retry, `worker.log`, `FORUM_TASK_QUEUE_AUTO_START`), [busy page](../../concepts/busy_page.md) (failed state, new preview), [read-model rebuild](../../concepts/read_model_rebuild.md) (hosted schema mismatch always goes to a worker), [application update](../../concepts/application_update.md) (Site data row).
+  - Runbooks: `docs/runbooks/operator_recovery.md` (schema recovery now starts its own worker, restarts, retry, `worker.log`) and `docs/runbooks/production_deploy.md` (`FORUM_TASK_QUEUE_AUTO_START`, worker behavior).
+  - Epic checklist: cycle 1 items ticked, with the Retry change and the phase-times gap noted; cycle 3's failed-state item updated.
+- Verification (replay script outside the repo, real detached workers, PHP 8.3 CLI standing in for FastCGI through `useRequestsMayRebuildSchemaForTests(false)`, on the 11,031-commit copy of zenmemes.com's records):
+  1. Schema bump, no cron, emergency flag off: first visit `rebuilding`; site served again after 10.6 s; `worker.log` shows start and exit 0. Passed.
+  2. Worker killed (SIGKILL) mid-rebuild: still `rebuilding` until it counts as silent (backdated); the next visit restarted it; site back 9.8 s later, attempts 2; log shows `Killed`, `status 137`, a new start, `status 0`. Passed.
+  3. Killed three times: third visit answers `failed` with reason `attempts_used_up`, attempts 3 of 3, the stall error, last progress line and `next_try` 15 minutes on; 16 minutes later (backdated) the next visit restarted it and the site came back in 10.2 s. Passed.
+  4. No worker can start (`FORUM_TASK_QUEUE_AUTO_START=false`): `failed` with `worker_unavailable`, `worker start: disabled` and `next_try`; after the delay a visit started a worker and the site came back in 10.2 s. Passed.
+  5. Cron running, no visitors: the page answers `updating` and starts nothing; a cron worker killed mid-rebuild and silent is requeued and finished by the next cron run (`run --limit=1`, 10.6 s) with no page visit. Passed.
+  - Smoke set plus all touched tests: 587/587. `LocalAppSmokeTest` in full: 170/170. `git diff --check` clean. Full suite not run.
+- Notes:
+  - Pending, not claimed: the production check on zenmemes.com (DreamHost FastCGI) after Ilya deploys. The replay ran the CLI SAPI with the hosted-server rule forced on; DreamHost's process limits and real kill behavior are unverified.
+  - Waiting 120 s for silence and 15 minutes for the retry were simulated by backdating timestamps in the queue database; the code paths are the real ones.
+
+*— Claude · 2026-12-06 UTC · Model: Claude Opus 5.5 (claude-opus-5-5)*
+
+## Cycle closeout
+
+- Delivered: a schema-bump rebuild behind a hosting web server always runs in a worker; a silent or never-started worker is replaced (by a page request or cron) up to 3 attempts; a replaced worker can't close the task; failures show "This update didn’t finish" with Details and retry automatically after 15 minutes, up to 3 times a day; worker errors and exit status land in `worker.log`; the Deploy page shows rebuild time, attempts, last error, the log and the cron line.
+- Changed from the approved plan, with Ilya's decision: no Retry button (the Deploy page can't open during a failed rebuild); automatic retry instead; log lines only on the Deploy page.
+- Changed without a separate decision, for review: in-request rebuilds after a schema change remain on the local server and CLI (Stage 3); new `FORUM_TASK_QUEUE_AUTO_START=false` switch.
+- Storage changes: none (read model and task-queue database).
+- Gaps: phase times aren't shown on the Deploy page; the finished-rebuild row check in `DeployPageTest` doesn't run in its fixture; production evidence pending.
+- **Retrospective cycle assessment: 0.7** (projected 0.6). New understanding rather than new scope: the activity-evidence progress lines, the hosted-only rule and the Deploy page reachability finding. Single exposed Claude rater. Maintainer comfortable-fit judgment: pending.
+
+*— Claude · 2026-12-06 UTC · Model: Claude Opus 5.5 (claude-opus-5-5)*

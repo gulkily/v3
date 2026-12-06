@@ -28,14 +28,17 @@ Item 3 is from reading the code, not from a log on zenmemes.com; cycle 1 starts 
 
 ## 1. `rebuild_liveness`: a rebuild always finishes or says why it didn't
 
-- [ ] Confirm on zenmemes.com: task-queue rows for the last schema-bump rebuild (task status, launch status, claimed_at, attempts)
-- [ ] The rebuild's existing progress lines double as the worker's heartbeat (add a throttled line inside long phases so a slow phase still beats)
-- [ ] A launch counts as dead when its task has no heartbeat for a set time (around 60 s); the next page request requeues the task and starts a new worker, up to a small cap (3)
-- [ ] The detached worker writes to a log file in the task-queue directory instead of `/dev/null`; the last lines are shown under "Details" on the Deploy page and the wait page (operators only)
-- [ ] When the cap is reached, the wait page says the rebuild failed (not "Back in a moment"), and Tools / Deploy shows a "Retry rebuild" button (uses `resetAutomaticRecovery`)
-- [ ] The worker releases a dead claim by heartbeat (not after 900 s); the Deploy page shows whether cron runs and the `./v3 cron` line when it doesn't
-- [ ] A host that can't start a worker at all shows the failed state with that reason
-- [ ] Each finished rebuild records its total time and phase times, shown on the Deploy page next to the deploy that caused it, so "takes a long time" has numbers
+[Plans](rebuild_liveness/rebuild_liveness_step4_implementation_summary.md); built 2026-12-06 on `feat/rebuild-liveness`.
+
+- [ ] Confirm on zenmemes.com: task-queue rows for the last schema-bump rebuild (task status, launch status, claimed_at, attempts); pending Ilya's deploy
+- [x] The rebuild's existing progress lines double as the worker's heartbeat (add a throttled line inside long phases so a slow phase still beats)
+- [x] A launch counts as dead when its task has no heartbeat for 120 s (measured longest gap: 0.6 s of an 8 s rebuild); the next page request requeues the task and starts a new worker, up to 3 attempts
+- [x] The detached worker writes to `worker.log` in the task-queue directory instead of `/dev/null`; the last lines are shown under Details on the Deploy page (operators only); the wait page shows the reason and last error, not the log
+- [x] When the cap is reached, the wait page says the rebuild failed (not "Back in a moment"). Changed during Step 4: the Deploy page can't open while the read model is unavailable, so instead of a Retry button the rebuild retries on its own after 15 minutes, up to 3 times a day
+- [x] The worker releases a dead claim by heartbeat (not after 900 s); the Deploy page shows whether cron runs and the `./v3 cron` line when it doesn't
+- [x] A host that can't start a worker at all shows the failed state with that reason
+- [x] Each finished rebuild's total time (queued to done) and attempt show on the Deploy page
+- [ ] Phase times on the Deploy page (the builder measures them; not shown yet, left for `rebuild_resume`, which times each resumed phase)
 
 ## 2. `rebuild_resume`: a rebuild made of small steps that can resume
 
@@ -56,7 +59,7 @@ Proposed 2026-12-06 after Ilya asked whether the rebuild can be resumed; makes c
 - [ ] Says what is happening in plain words ("The site got an update and is re-reading its history"), with live progress from cycle 1 ("Posts: 12,400 of 30,000"), when it started, and a rough time left once there is a previous rebuild to compare with
 - [ ] Offers an option to use what still works: the offline web app keeps its cached copy, Platform Docs are served from the static release, and anything else that doesn't need the read model
 - [ ] The current top Zen meme, saved as a static file at the end of each rebuild so the wait page needs no database, shown with the time-left estimate
-- [ ] Distinct states: updating, failed (with Retry for operators), maintenance; simple message with expandable details (PR #450 principle)
+- [ ] Distinct states: updating, failed (built in `rebuild_liveness`: reason, next automatic try), maintenance; simple message with expandable details (PR #450 principle)
 - [ ] Works without JavaScript (meta refresh stays) and on an iPhone SE; checked at `/preview/site-update`, `/preview/maintenance`, `/preview/busy`
 
 ## 4. `deploy_prebuild`: no dark site for a schema bump
