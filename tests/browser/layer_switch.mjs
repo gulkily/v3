@@ -135,6 +135,35 @@ try {
     console.log(`ok ✕ ${label}`);
     await context.close();
   }
+  // Remembered advanced mode is applied while the real page is parsed, before deferred code.
+  {
+    const context = await browser.newContext({ serviceWorkers: 'block' });
+    await context.addCookies([{ name: 'layer-hint', value: '1.1.' + Date.now(), url: base }]);
+    await context.addInitScript(() => {
+      window.layerFrames = [];
+      function sample() {
+        const nodes = [...document.querySelectorAll('details[data-layer-expand]')];
+        if (nodes.length) window.layerFrames.push(nodes.every(n => n.open));
+        requestAnimationFrame(sample);
+      }
+      requestAnimationFrame(sample);
+    });
+    const page = await context.newPage();
+    await page.route('**/assets/layer_switch.js*', async route => {
+      await new Promise(r => setTimeout(r, 250)); await route.continue();
+    });
+    await page.goto(`${base}/posts/${reply}`);
+    assert.equal(await page.locator('#records').evaluate(n => n.open), true);
+    assert.ok(await page.evaluate(() => layerFrames.length && layerFrames.every(Boolean)), 'no sampled closed frame');
+    await page.evaluate(() => document.querySelector('main').insertAdjacentHTML('beforeend',
+      '<details data-layer-expand id="outer"><summary>Outer</summary><details data-layer-expand id="inner"><summary>Inner</summary>Evidence</details><details id="secret"><summary>Secret</summary>Deliberate reveal</details></details>'));
+    await page.waitForFunction(() => document.querySelector('#inner').open);
+    assert.equal(await page.locator('#secret').evaluate(n => n.open), false);
+    await page.locator('#outer > summary').click();
+    assert.equal(await page.locator('#outer').evaluate(n => n.open), false);
+    console.log('ok initial/nested/inserted expansion before deferred script; manual close; excluded child');
+    await context.close();
+  }
 } finally {
   await browser?.close();
   server.kill();

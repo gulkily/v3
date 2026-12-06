@@ -18,7 +18,7 @@ $activityReactor = static function (array $actor) use ($e, $activityActor, $shor
 };
 $activityActors = static fn (array $actors): string => implode(', ', array_map($activityReactor, $actors));
 ?>
-<details class="card thread-activity<?= \ForumRewrite\View\LayerSetting::cls('advanced') ?>" id="activity">
+<details class="card thread-activity<?= \ForumRewrite\View\LayerSetting::cls('advanced') ?>" id="activity"<?= \ForumRewrite\View\LayerSetting::expandAttribute() ?>>
   <summary>Activity (<?= count($entries) ?>)</summary>
   <ul class="thread-activity-list">
 <?php foreach ($entries as $entry): ?>

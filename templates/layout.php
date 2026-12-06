@@ -80,6 +80,29 @@
         }
       } catch (error) { /* storage blocked: the cookie alone still works */ }
     })();
+    // Observe while the parser builds the page, before any advanced details can paint closed.
+    (function () {
+      var match = document.cookie.match(/(?:^|;\s*)layer-hint=([01])\.([01])\.\d{1,15}(?:;|$)/);
+      var layer = window.forumLayer = { advanced: !!(match && match[2] === '1') };
+      var states = new WeakMap();
+      var selector = 'details[data-layer-expand]';
+      layer.initialize = function (root) {
+        var nodes = [];
+        if (root.nodeType !== 1) return;
+        if (root.matches(selector)) nodes.push(root);
+        Array.prototype.push.apply(nodes, root.querySelectorAll(selector));
+        nodes.forEach(function (node) {
+          if (states.has(node)) return;
+          states.set(node, { before: node.open });
+          if (layer.advanced) node.open = true;
+        });
+      };
+      new MutationObserver(function (records) {
+        records.forEach(function (record) {
+          record.addedNodes.forEach(function (node) { layer.initialize(node); });
+        });
+      }).observe(document.documentElement, { childList: true, subtree: true });
+    })();
   </script>
 <?php endif; ?>
   <script>

@@ -109,6 +109,12 @@ final class LayerSetting
         return self::$active && in_array($layer, ['advanced', 'beginner', 'advanced-beginner'], true) ? ' layer-' . $layer : '';
     }
 
+    /** Opt in only public informational disclosures, never action menus or secret reveals. */
+    public static function expandAttribute(): string
+    {
+        return self::$active ? ' data-layer-expand' : '';
+    }
+
     /** The layer class for a nav item, by section; '' for base or while off. */
     public static function navLayerClass(string $section): string
     {

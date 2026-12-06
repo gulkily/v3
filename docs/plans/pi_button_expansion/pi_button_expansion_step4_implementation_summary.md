@@ -1,0 +1,32 @@
+> **Feature plan:** [Step 1](./pi_button_expansion_step1_solution_assessment.md) · [Step 2](./pi_button_expansion_step2_feature_description.md) · [Step 3](./pi_button_expansion_step3_development_plan.md) · [Step 4](./pi_button_expansion_step4_implementation_summary.md)
+
+Debug mode: enabled; inherited.
+Effort study: railspike-effort / v3/pi_button_expansion; standing P2 enrollment; [ledger](../effort_ledger/pi_button_expansion.md).
+Extended estimates: enabled.
+**Cycle estimate: 0.95**
+Storage changes: none. Dependency changes: none.
+Status: implementing; release and real iPhone Safari acceptance pending.
+
+## Entry and reuse
+
+2026-12-06 UTC: user approved Step 3. Verified planning commits f335b7e04, 2db9de7fd, and 20a4a219c on plans/pi-button-expansion. Entry projection 0.95 reaffirmed; original baseline 6c15b8a0d7b8b2e6e9626b57b2e15d0d828fb813, R1/P2, Codex single exposed rater. Pristine intake remains missing. No measured work duration claimed.
+
+Reuse: approved Step 2/3 inventory governs existing LayerSetting, layout, switch script, disclosure partials, page controllers/templates, metadata and identity contracts. No new equivalent UI component, storage format, dependency, or authorization rule is planned. The head bootstrap owns initial mode; explicit disclosure designations exclude secrets, editors, action menus, media, folded replies, and error Details.
+
+Original stage-work estimates, copied from approved Step 3: S1 0.14 initial expansion; S2 0.16 manual/switch state; S3 0.18 recovery; S4 0.12 Gallery/Music; S5 0.10 Calendar; S6 0.12 Crew; S7 0.07 About/docs; S8 0.18 integrated verification. These are independent annotations, not additive forecasts. Stage retrospectives remain pending until verified.
+
+Completion uses normal site navigation and π, including return visits, independent beginner state, other tabs, failure/retry, no-script manual disclosures, and preserved work. Deployment/production acceptance and real Safari checks remain pending separately from local verification. Full suite will not be run.
+
+*— Codex · 2026-12-06 UTC*
+
+## Stage 1 - Initial expansion
+
+**Original estimate: 0.14**
+**Retrospective stage work: 0.14**
+
+- Changes: explicit conditional designation on Activity, Records, bootstrap public-key details, and completed analysis. Head observer initializes designated disclosures during parsing; flag-off markup remains unchanged. Reused existing layout and partials, with no equivalent component added.
+- Verification: browser layer flow passed, including actual page frame sampling with deferred switch delayed, nested/inserted disclosures, manual closing, excluded child, no-script switching, storage reconciliation and tabs. The browser fixture explicitly enables Records; the first test attempt correctly found its default-off flag and was corrected.
+- Verification: ./v3 test --smoke LayerSettingTest completed with one failure: SignedPostBundleValidatorTest::testStrictSubsetAndExactBytes. Reproduced unchanged on detached planning baseline 20a4a219c at /tmp/pi-expansion-baseline; PCRE reports an unsupported Unicode property in unchanged UnicodeTextPolicy.php. LayerSettingTest and other selected checks passed. Logs: /tmp/pi-stage1-tests.log, /tmp/pi-stage1-browser.log, /tmp/pi-baseline-validator.log. Full suite not run.
+- Notes: actual iPhone Safari and release remain pending. Initial frame test is Chromium, not Safari. Estimate unchanged. This stage retains pre-open states for Stage 2.
+
+*— Codex · 2026-12-06 UTC*
