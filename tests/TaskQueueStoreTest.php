@@ -19,6 +19,25 @@ final class TaskQueueStoreTest
         assertSame($first['id'], $second['id']);
     }
 
+    public function testPhaseTimesComeFromTheRebuildsSummaryLinesSlowestFirst(): void
+    {
+        $store = $this->store();
+        $task = $store->enqueue(SqliteTaskQueueStore::REBUILD_READ_MODEL, 'read-model');
+        $other = $store->enqueue(SqliteTaskQueueStore::PUBLISH_OFFLINE_SNAPSHOT, 'offline');
+        $store->recordTaskProgress((int) $task['id'], 'Read model: index posts complete (1244.0 ms).');
+        $store->recordTaskProgress((int) $task['id'], 'Read model: phase times: create_schema 0.0 s, index_posts 1.2 s, index_thread_labels 6.7 s (attempt 2)');
+        $store->recordTaskProgress((int) $task['id'], 'Read model: phase times: index_activity_evidence 3.6 s (attempt 3)');
+        $store->recordTaskProgress((int) $other['id'], 'Read model: phase times: index_posts 99.0 s');
+
+        assertSame([
+            ['phase' => 'index_thread_labels', 'seconds' => 6.7, 'attempt' => 2],
+            ['phase' => 'index_activity_evidence', 'seconds' => 3.6, 'attempt' => 3],
+            ['phase' => 'index_posts', 'seconds' => 1.2, 'attempt' => 1],
+            ['phase' => 'create_schema', 'seconds' => 0.0, 'attempt' => 1],
+        ], $store->phaseTimes((int) $task['id']));
+        assertSame([], $store->phaseTimes(999));
+    }
+
     public function testEnqueueDeduplicatesOutstandingFastScoreSweep(): void
     {
         $store = $this->store();

@@ -165,6 +165,9 @@ $summary = implode(' · ', $parts);
             <br><span class="meta">It tries again on its own 15 minutes after failing, up to 3 times a day. <code>./v3 rebuild</code> over SSH runs it now.</span>
 <?php else: ?>
             rebuilt after the last deploy<?php if (($rebuild['duration_seconds'] ?? null) !== null): ?> <span class="meta">in <?= $e($duration($rebuild['duration_seconds'])) ?>, attempt <?= $e($rebuild['attempts'] ?? '') ?></span><?php endif; ?>
+<?php if (($rebuild['phase_times'] ?? []) !== []): ?>
+            <?= $copyDetails('Phase times', implode("\n", array_map(static fn (array $t): string => sprintf('%-28s %7.1f s', $t['phase'], $t['seconds']) . ($t['attempt'] > 1 ? '  (attempt ' . $t['attempt'] . ')' : ''), $rebuild['phase_times']))) ?>
+<?php endif; ?>
 <?php endif; ?>
 <?php if ($canDeploy && ($rebuild['log'] ?? []) !== []): ?>
             <?= $copyDetails('Worker log', implode("\n", $rebuild['log'])) ?>

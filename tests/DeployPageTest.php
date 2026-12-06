@@ -167,10 +167,12 @@ try {
 
     $done = $store->enqueue(SqliteTaskQueueStore::REBUILD_READ_MODEL, 'read-model');
     $claimed = $store->claimNext()[0];
+    $store->recordTaskProgress((int) $done['id'], 'Read model: phase times: index_posts 1.2 s, index_thread_labels 6.7 s (attempt 2)');
     $store->markCompleted((int) $done['id']);
     (new PDO('sqlite:' . $queuePath))->exec("UPDATE internal_tasks SET requested_at = '2026-12-06T10:00:00+00:00', completed_at = '2026-12-06T10:04:12+00:00' WHERE id = " . (int) $done['id']);
     $page = $render($app, '/tools/deploy/');
     if (str_contains($page, 'Site data') && !str_contains($page, 'in 4 min 12 s, attempt 1 of 3')) throw new RuntimeException('Finished rebuild missing its time.');
+    if (str_contains($page, 'Site data') && !str_contains($page, '<summary>Phase times</summary>')) throw new RuntimeException('Finished rebuild missing its phase times.');
 } finally {
     @unlink(dirname($queuePath) . '/worker.log');
     TestViewerSession::reset();

@@ -136,3 +136,23 @@ Baseline at `291978542`: smoke set plus ReadModelRebuildTaskHandlerTest, Automat
   - The liveness `worker_unavailable` failed state still applies to stale rebuilds and when no slice closure is given (`AutomaticReadModelRebuildTest`).
 
 *— Claude · 2026-12-06 UTC · Model: Claude Opus 5.5 (claude-opus-5-5)*
+
+## Stage 7 - Phase times on the Deploy page
+
+**Original estimate: 0.06**
+**Revised estimate: 0.08** (2026-12-06, new understanding: the queue keeps only the newest 250 progress lines, so a rebuild's 600+ per-phase lines are pruned when its worker exits)
+**Retrospective: 0.08**
+
+- Changes:
+  - A resumable build records each phase's time and the attempt that finished it (`resume_time:<phase>`, `resume_attempt` in the candidate's `metadata`, deleted with the other resume keys). Just before finishing, it writes them as one or two "Read model: phase times:" progress lines of at most 300 characters ("index_posts 1.2 s, index_thread_labels 6.7 s (attempt 2), …"). These are among the rebuild's last lines, so the queue's pruning keeps them.
+  - `SqliteTaskQueueStore::phaseTimes(int $taskId): array`: parses those lines, slowest first.
+  - `DeployController::rebuildState()` adds `phase_times` for a completed rebuild; the "Site data" row shows them under a closed, copyable "Phase times", the same block as "Worker log".
+  - Times count only the attempt that finished each phase; a killed attempt's partial time isn't counted.
+- Verification:
+  - `TaskQueueStoreTest::testPhaseTimesComeFromTheRebuildsSummaryLinesSlowestFirst`; `ReadModelResumeTest::testAResumedBuildReportsEachPhasesTimeAndTheAttemptThatFinishedIt` (phases before the kill show no attempt, later ones attempt 2, lines ≤ 300 characters).
+  - `DeployPageTest` checks "Phase times" alongside the existing finished-row check; like that check, it only runs when the row shows, which needs a deploy record the fixture doesn't have (gap carried from cycle 1).
+  - Rendered `/tools/deploy/` in a throwaway worktree with a seeded deploy log (`Read-Model: queued`) and a finished task: "Phase times" shows, slowest first, with attempts.
+  - `./v3 test --smoke TaskQueueStoreTest ReadModelResumeTest DeployPageTest ReadModelRebuildTaskHandlerTest ReadModelRequestRebuildTest` passed (the one failure was a wrong constant in the new test, fixed; rerun 38/38). Full suite not run.
+- Notes: no screenshot; the row reuses the existing details block, which cycle 1 checked at 375 px.
+
+*— Claude · 2026-12-06 UTC · Model: Claude Opus 5.5 (claude-opus-5-5)*

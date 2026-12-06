@@ -198,6 +198,24 @@ final class ReadModelResumeTest
         });
     }
 
+    public function testAResumedBuildReportsEachPhasesTimeAndTheAttemptThatFinishedIt(): void
+    {
+        $this->withFixture(function (RebuildHistoryFixture $fixture): void {
+            $live = $fixture->root . '/times/model.sqlite';
+            $killAt = self::firstLineAfter($this->buildLines($fixture, 'probe'), 'index thread labels complete');
+            $this->killedBuild($fixture, $live, $killAt);
+            $messages = [];
+            (new ReadModelCandidateBuilder($fixture->repository, $live, 'resume_test', static function (string $message) use (&$messages): void { $messages[] = $message; }, true))->build();
+            $lines = array_values(array_filter($messages, static fn (string $m): bool => str_starts_with($m, ReadModelBuilder::PHASE_TIMES_PREFIX)));
+            assertSame(true, $lines !== []);
+            $all = implode(', ', $lines);
+            assertSame(1, preg_match('/index_posts \d+\.\d s(,|$)/', $all), $all);
+            assertSame(1, preg_match('/index_thread_subjects \d+\.\d s \(attempt 2\)/', $all), $all);
+            assertSame(1, preg_match('/index_activity_evidence \d+\.\d s \(attempt 2\)/', $all), $all);
+            foreach ($lines as $line) assertSame(true, strlen($line) <= 300, $line);
+        });
+    }
+
     public function testASecondBuilderCannotWriteTheSameCandidate(): void
     {
         $this->withFixture(function (RebuildHistoryFixture $fixture): void {

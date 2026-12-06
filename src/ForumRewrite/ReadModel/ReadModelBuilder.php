@@ -56,6 +56,7 @@ final class ReadModelBuilder
     private array $writtenFloor = [];
     private static int $batchSize = 200;
     private ?float $deadline = null;
+    private int $attempt = 1;
     private static ?\Closure $itemHookForTests = null;
 
     public function __construct(
@@ -94,6 +95,7 @@ final class ReadModelBuilder
         $this->pdo = $pdo;
         $this->corpus = [];
         $this->finishedPhases = $this->resumable ? $this->loadFinishedPhases($pdo) : [];
+        $this->attempt = $this->resumable ? $this->previousAttempts($pdo) + 1 : 1;
         if ($this->resumable && $this->finishedPhases === []) {
             $this->scratch()->delete();
         }
@@ -152,6 +154,7 @@ final class ReadModelBuilder
             $this->phase('finish', function () use ($pdo): void {
                 \ForumRewrite\Security\KeyRetirement::apply($pdo, $this->repositoryRoot);
                 if ($this->resumable) {
+                    $this->reportPhaseTimes($pdo);
                     $pdo->exec("DELETE FROM metadata WHERE key LIKE '" . self::RESUME_KEY_PREFIX . "%'");
                 }
                 $this->measure('write_metadata', fn (): mixed => $this->writeMetadata($pdo));
@@ -209,6 +212,47 @@ final class ReadModelBuilder
         }
     }
 
+    /** Prefix of the progress lines that list a resumable build's phase times, for the Deploy page. */
+    public const PHASE_TIMES_PREFIX = 'Read model: phase times:';
+
+    private function previousAttempts(PDO $pdo): int
+    {
+        if ($this->finishedPhases === []) {
+            return 0;
+        }
+        $query = $pdo->prepare('SELECT value FROM metadata WHERE key = :key');
+        $query->execute(['key' => self::RESUME_KEY_PREFIX . 'attempt']);
+
+        return (int) ($query->fetchColumn() ?: 0);
+    }
+
+    /**
+     * Reports how long each phase took, and which attempt finished it, in progress lines of at
+     * most 300 characters (the task queue's limit): "index_posts 1.2 s (attempt 2), …".
+     */
+    private function reportPhaseTimes(PDO $pdo): void
+    {
+        $query = $pdo->prepare('SELECT key, value FROM metadata WHERE key LIKE :prefix ORDER BY rowid');
+        $query->execute(['prefix' => self::RESUME_KEY_PREFIX . 'time:%']);
+        $parts = [];
+        foreach ($query->fetchAll(PDO::FETCH_KEY_PAIR) as $key => $value) {
+            [$milliseconds, $attempt] = array_pad(explode('|', (string) $value), 2, '1');
+            $parts[] = substr((string) $key, strlen(self::RESUME_KEY_PREFIX . 'time:')) . ' '
+                . number_format((int) $milliseconds / 1000, 1, '.', '') . ' s' . ($attempt === '1' ? '' : " (attempt {$attempt})");
+        }
+        $line = '';
+        foreach ($parts as $part) {
+            if ($line !== '' && strlen(self::PHASE_TIMES_PREFIX . ' ' . $line . ', ' . $part) > 290) {
+                $this->reportProgress(self::PHASE_TIMES_PREFIX . ' ' . $line);
+                $line = '';
+            }
+            $line .= ($line === '' ? '' : ', ') . $part;
+        }
+        if ($line !== '') {
+            $this->reportProgress(self::PHASE_TIMES_PREFIX . ' ' . $line);
+        }
+    }
+
     /** @return array<string, true> phases a previous attempt finished, from the file's metadata */
     private function loadFinishedPhases(PDO $pdo): array
     {
@@ -238,10 +282,14 @@ final class ReadModelBuilder
             return;
         }
         $this->pdo->beginTransaction();
+        $startedAt = hrtime(true);
         $work();
         if (!$final) {
-            $this->pdo->prepare('INSERT INTO metadata (key, value) VALUES (:key, :value)')
-                ->execute(['key' => self::RESUME_KEY_PREFIX . 'phase:' . $name, 'value' => gmdate('c')]);
+            $insert = $this->pdo->prepare('INSERT OR REPLACE INTO metadata (key, value) VALUES (:key, :value)');
+            $insert->execute(['key' => self::RESUME_KEY_PREFIX . 'phase:' . $name, 'value' => gmdate('c')]);
+            // This attempt's time for the phase; an earlier, killed attempt's share isn't counted.
+            $insert->execute(['key' => self::RESUME_KEY_PREFIX . 'time:' . $name, 'value' => round((hrtime(true) - $startedAt) / 1e6) . '|' . $this->attempt]);
+            $insert->execute(['key' => self::RESUME_KEY_PREFIX . 'attempt', 'value' => (string) $this->attempt]);
         }
         $this->pdo->commit();
         $this->finishedPhases[$name] = true;

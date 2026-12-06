@@ -319,6 +319,34 @@ final class SqliteTaskQueueStore
     }
 
     /** @return list<array<string, mixed>> */
+    /**
+     * A finished rebuild's phase times, from its "Read model: phase times:" progress lines,
+     * slowest first. Empty when the lines were pruned or the rebuild wasn't resumable.
+     *
+     * @return list<array{phase: string, seconds: float, attempt: int}>
+     */
+    public function phaseTimes(int $taskId): array
+    {
+        $prefix = \ForumRewrite\ReadModel\ReadModelBuilder::PHASE_TIMES_PREFIX;
+        $stmt = $this->pdo->prepare(
+            'SELECT message FROM task_queue_progress_events
+             WHERE task_id = :task_id AND substr(message, 1, :length) = :prefix
+             ORDER BY id ASC'
+        );
+        $stmt->execute(['task_id' => $taskId, 'length' => strlen($prefix), 'prefix' => $prefix]);
+        $times = [];
+        foreach ($stmt->fetchAll(PDO::FETCH_COLUMN) as $message) {
+            foreach (explode(', ', trim(substr((string) $message, strlen($prefix)))) as $part) {
+                if (preg_match('/^([a-z_]+) (\d+(?:\.\d+)?) s(?: \(attempt (\d+)\))?$/', $part, $match) === 1) {
+                    $times[$match[1]] = ['phase' => $match[1], 'seconds' => (float) $match[2], 'attempt' => (int) ($match[3] ?? 1)];
+                }
+            }
+        }
+        usort($times, static fn (array $a, array $b): int => $b['seconds'] <=> $a['seconds'] ?: strcmp($a['phase'], $b['phase']));
+
+        return $times;
+    }
+
     public function recentTaskProgress(int $limit = 25): array
     {
         $stmt = $this->pdo->prepare(
