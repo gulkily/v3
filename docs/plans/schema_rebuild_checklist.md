@@ -8,6 +8,12 @@ Storage changes: none to the read model. Cycle 1 may add a column to the task-qu
 
 "site rebuilds after a schema bump take a long time, sometimes never finish, and also the page looks very plain and unfinished. let's work on a plan to address all of these" (Ilya, 2026-12-06)
 
+## Decisions (Ilya, 2026-12-06)
+
+- Schema deploys use prebuild (cycle 3): Deploy now returns fast, the site stays up, and the new code goes live on its own once its data is built.
+- Order: cycles 1, 2, 3 as written.
+- Wait page: top Zen meme with a time-left estimate, plus an option to use what still works.
+
 ## What the code does today (main at `6c15b8a0d`)
 
 1. A deploy that changes the read-model schema fast-forwards the code, then `check-read-model` queues `rebuild_read_model`. From that moment the new code cannot read the old database, so every page throws `ReadModelUnavailable` and shows "Back in a moment" until a full rebuild from Git history finishes. **The site is dark for the whole rebuild**, however long it takes.
@@ -31,8 +37,8 @@ Item 3 is from reading the code, not from a log on zenmemes.com; cycle 1 starts 
 
 - [ ] Renders in the site's active default theme (Gloss on zenmemes.com), with the site header; plain `site.css` stays as the no-theme fallback
 - [ ] Says what is happening in plain words ("The site got an update and is re-reading its history"), with live progress from cycle 1 ("Posts: 12,400 of 30,000"), when it started, and a rough time left once there is a previous rebuild to compare with
-- [ ] Shows what still works: the offline web app keeps its cached copy, Platform Docs are served from the static release, and anything else that doesn't need the read model
-- [ ] Something worth looking at while waiting (candidate: the current top Zen meme, saved as a static file at the end of each rebuild so the wait page needs no database)
+- [ ] Offers an option to use what still works: the offline web app keeps its cached copy, Platform Docs are served from the static release, and anything else that doesn't need the read model
+- [ ] The current top Zen meme, saved as a static file at the end of each rebuild so the wait page needs no database, shown with the time-left estimate
 - [ ] Distinct states: updating, failed (with Retry for operators), maintenance; simple message with expandable details (PR #450 principle)
 - [ ] Works without JavaScript (meta refresh stays) and on an iPhone SE; checked at `/preview/site-update`, `/preview/maintenance`, `/preview/busy`
 
