@@ -51,3 +51,29 @@ Before Step 3, validate first-paint expansion, designated disclosures, bounded p
 ### Checks and limitations
 
 Verified the approval commit, frozen R1 hashes, document links, whitespace, and changed-file scope. Runtime/browser tests and the full suite were not run. Only Step 2 and its navigation/study/debug bookkeeping remain uncommitted.
+
+## 2026-12-06 UTC — Step 3 handoff
+
+*— Codex · 2026-12-06 UTC*
+
+### Necessary/useful instructions
+
+- Source: step3_development_plan_before.md, verified planning history. Step 2 was committed as 2db9de7fd before plan drafting; Step 1 f335b7e04 remains intact. Retain this recoverable boundary.
+- Source: step3_development_plan_do.md, resolve material risks before dependent work. A disposable Chromium probe established an early-observer approach can open designated initial/nested/inserted details while preserving manual closing. Inspection also found stylesheet replacement failure loses the working identifier. Retain explicit early validation and separate recovery ownership.
+- Source: step3_development_plan_after.md, atomic stages and external verification. The eight-stage plan separates initial expansion, manual state, and recovery from page additions, and leaves real Safari/deployment acceptance distinct. Retain.
+
+### Redundant/unnecessary instructions
+
+No supported findings.
+
+### Inapplicable instructions
+
+No read-model migration, dependency change, or implementation commit applies at this planning handoff. Product tests have not been run because no product code changed.
+
+### Uncertain assessments
+
+The first-paint probe sampled Chromium animation frames on isolated markup; it does not prove production paint behavior or Safari behavior. Stage 1 must verify actual page parsing and delayed scripts. Stage 3 must prove rollback and request ownership. Revisit stage sizing if these exceed their bounded scope; do not hide extra work inside page stages.
+
+### Checks and limitations
+
+Verified the approved planning commits, R1 hashes, local links, referenced files and named test classes, whitespace, and documentation-only scope. Runtime tests and full suite not run. Only Step 3 and navigation/ledger/debug bookkeeping remain uncommitted. The cycle projection changed from 0.90 to 0.95 for new recovery understanding, preserving earlier values.
