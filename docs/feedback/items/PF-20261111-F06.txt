@@ -1,9 +1,9 @@
 ID: PF-20261111-F06
 Title: Call the Markdown switch Formatted
 Kind: feature
-Workflow: untriaged
+Workflow: blocked
 Created: 2026-11-11
-Evidence: unknown
+Evidence: locally-verified
 Estimate: 0.03
 Impact: 0.15
 
@@ -16,3 +16,4 @@ Sources:
 Notes:
 Intake: docs/feedback/triage/2026-11-11_proposals.txt (approved by maintainer 2026-11-14). Local snapshot review only; reported runtime/device conditions were not replayed.
 Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only; impact awaits the maintainer): effort 0.03, impact 0.15. Plain word for non-technical users.
+2026-12-06: On branch fix/compose-formatted-text, the shared composer switch and Options summary now say “Formatted text”. Verified locally; awaiting review and deployment. Record: docs/plans/compose_formatted_text/compose_formatted_text_one_shot.md.

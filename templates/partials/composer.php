@@ -54,7 +54,7 @@ HTML;
       <div class="compose-options-list">
         <input type="hidden" name="body_format" value="plain">
         <label class="compose-options-row">
-          <span class="compose-options-name">Markdown <a class="compose-options-help" href="/docs/reference/markdown_syntax.md" target="_blank" rel="noopener" aria-label="Formatting help" title="Formatting help">?</a></span>
+          <span class="compose-options-name">Formatted text <a class="compose-options-help" href="/docs/reference/markdown_syntax.md" target="_blank" rel="noopener" aria-label="Formatting help" title="Formatting help">?</a></span>
           <input type="checkbox" class="compose-switch" role="switch" name="body_format" value="markdown" data-role="markdown-toggle">
         </label>
         <label class="compose-options-row"<?= $composerIsThread ? '' : ' title="Counts only from the thread\'s author or an operator"' ?>>

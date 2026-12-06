@@ -1698,7 +1698,7 @@ CODE;
             assertSame(true, $options !== false);
             assertSame(true, strpos($page, '</details>', (int) strpos($page, 'compose-action-menu-list')) < $options);
             assertStringContains('class="compose-switch" role="switch" name="body_format" value="markdown"', $page);
-            foreach (['data-role="markdown-toggle"', 'href="/docs/reference/markdown_syntax.md"', 'data-role="thread-theme-choice"'] as $setting) {
+            foreach (['class="compose-options-name">Formatted text ', 'data-role="markdown-toggle"', 'href="/docs/reference/markdown_syntax.md"', 'data-role="thread-theme-choice"'] as $setting) {
                 assertSame(true, strpos($page, $setting, $options) > $options);
                 assertSame(true, strpos($page, $setting, $options) < strpos($page, '</details>', $options));
             }

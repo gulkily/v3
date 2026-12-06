@@ -159,6 +159,18 @@ try {
      const label=`${theme} ${width}x${height}`;
      assert.equal(fit.overflow,false,`${label}: no horizontal overflow`);
      assert.equal(fit.titleBelowPost,true,`${label}: Title sits below Post`);
+     const options=page.locator('[data-compose-disclosure="options"]');
+     const summary=options.locator('summary');
+     assert.equal((await summary.textContent()).trim(),'Options');
+     await summary.click();
+     const formatting=options.getByRole('switch',{name:/Formatted text/});
+     assert.equal(await formatting.isChecked(),false);
+     assert.equal(await options.getByRole('link',{name:'Formatting help'}).isVisible(),true);
+     await formatting.check();
+     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth>innerWidth),false,
+       `${label}: no horizontal overflow with Options expanded`);
+     await summary.click();
+     assert.equal((await summary.textContent()).replace(/\s+/g,' ').trim(),'Options Formatted text');
      if (width < 640) {
        assert.ok(fit.span <= 300,`${label}: body top to Post bottom ${fit.span}px fits above a keyboard`);
        // What a phone does on focus: scroll the field into view. Post must then be on screen.
