@@ -35,8 +35,10 @@ final class LayerSettingTest
         assertStringContains('.layer-advanced, .layer-advanced-beginner { display: none !important; }', $default);
         assertStringNotContains('.layer-beginner,', $default);
 
-        // Both on: nothing hidden.
-        assertStringNotContains('display: none', $css(true, true));
+        // Both on: no layer group is hidden (other view rules can hide redundant controls).
+        foreach (['beginner', 'advanced', 'advanced-beginner'] as $group) {
+            assertStringNotContains('.layer-' . $group . ' { display: none', $css(true, true));
+        }
 
         // "I already know this stuff" with advanced on: only the tips go.
         assertStringContains('.layer-beginner, .layer-advanced-beginner { display: none !important; }', $css(false, true));

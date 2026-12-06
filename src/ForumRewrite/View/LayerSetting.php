@@ -82,7 +82,9 @@ final class LayerSetting
             . self::piStyles($setting['advanced']);
 
         if ($setting['advanced']) {
-            $css .= ".music-page[data-layer-information] .thread-row__meta { display: block !important; }\n"
+            $css .= ".calendar[data-layer-calendar]:not(.calendar--titles) .calendar-day__entries { display: block !important; overflow-wrap: anywhere; }\n"
+                . ".calendar[data-layer-calendar]:not(.calendar--titles) .calendar-day__count { display: none !important; }\n"
+                . ".music-page[data-layer-information] .thread-row__meta { display: block !important; }\n"
                 . ":root[data-gallery-compact] .gallery-page[data-layer-information] .gallery-tile__caption { position: static !important; width: auto !important; height: auto !important; padding: 0.3em 0.5em 0.4em !important; overflow: visible !important; clip-path: none !important; white-space: normal !important; }\n";
         }
 

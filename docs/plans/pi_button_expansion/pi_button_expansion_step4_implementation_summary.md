@@ -65,3 +65,14 @@ Stage 1 verification correction: the first summary overlooked three failures lis
 - Notes: existing public data only; no provider calls, fabricated durations, new schema, or dependencies. Phone/desktop and full theme matrix continue in Stage 8. Estimate unchanged.
 
 *— Codex · 2026-12-06 UTC*
+
+## Stage 5 - Calendar information
+
+**Original estimate: 0.10**
+**Retrospective stage work: 0.10**
+
+- Changes: Rap Club advanced Calendar uses existing title/state presentation and opens Subscribe when the feed is enabled. Head initialization sets remembered titles during parsing. Mode changes derive the effective view from advanced plus the existing title preference, hide the redundant title control while advanced, and never rewrite that preference. No-script advanced CSS also reveals event entries.
+- Verification: LayerSettingTest, CalendarPageTest, and CalendarIcsTest passed after updating the all-layers-visible assertion to check layer groups rather than unrelated redundant-count CSS. Browser flow passed phone titles, Subscribe opening, base restoration, retained title preference, and overflow, plus earlier cases. Logs: /tmp/pi-stage5-tests-fixed.log and /tmp/pi-stage5-browser.log. Full suite not run.
+- Notes: no new event data or feed; disabled feed stays absent. Existing Calendar tests cover feed/event off. No third-party or storage change; estimate unchanged. Real Safari remains pending.
+
+*— Codex · 2026-12-06 UTC*

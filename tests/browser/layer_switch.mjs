@@ -263,6 +263,28 @@ try {
     console.log('ok Gallery/Music advanced metadata through ordinary pages');
     await context.close();
   }
+  {
+    const context = await browser.newContext({ serviceWorkers: 'block', viewport: { width: 375, height: 667 } });
+    const page = await context.newPage();
+    await page.goto(`${base}/calendar`);
+    await page.locator('.layer-pi').click();
+    await page.waitForFunction(() => document.querySelector('.calendar').classList.contains('calendar--titles'));
+    assert.equal(await page.locator('[data-calendar-subscribe]').evaluate(n => n.open), true);
+    assert.equal(await page.locator('[data-calendar-titles]').isVisible(), false, 'no conflicting title control');
+    assert.equal(await page.evaluate(() => localStorage.getItem('calendar-titles')), null, 'pi does not write title preference');
+    await page.locator('.layer-pi').click();
+    await page.waitForFunction(() => !document.querySelector('.calendar').classList.contains('calendar--titles'));
+    await page.locator('[data-calendar-titles]').click();
+    assert.equal(await page.evaluate(() => localStorage.getItem('calendar-titles')), 'on');
+    await page.locator('.layer-pi').click();
+    await page.waitForFunction(() => forumLayer.advanced);
+    await page.locator('.layer-pi').click();
+    await page.waitForFunction(() => !forumLayer.advanced);
+    assert.equal(await page.locator('.calendar').evaluate(n => n.classList.contains('calendar--titles')), true, 'existing preference survives');
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    console.log('ok Calendar titles/Subscribe and independent preference');
+    await context.close();
+  }
 } finally {
   await browser?.close();
   server.kill();

@@ -114,6 +114,11 @@
       layer.initialize = function (root) {
         var nodes = [];
         if (root.nodeType !== 1) return;
+        if (root.matches('[data-layer-calendar]')) {
+          var titles = false;
+          try { titles = localStorage.getItem('calendar-titles') === 'on'; } catch (error) {}
+          root.classList.toggle('calendar--titles', layer.advanced || titles);
+        }
         if (root.matches(selector)) nodes.push(root);
         Array.prototype.push.apply(nodes, root.querySelectorAll(selector));
         nodes.forEach(function (node) {

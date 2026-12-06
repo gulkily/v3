@@ -23,6 +23,7 @@ $poster = \ForumRewrite\Images\ImageStore::inspect($root . '/poster.png', 'Club 
 (new \ForumRewrite\Images\ImageStore($root . '/repository'))->put($root . '/poster.png', $poster);
 file_put_contents($root . '/repository/records/posts/gallery-layer-01.txt', "Post-ID: gallery-layer-01\nCreated-At: {$at}\nBoard-Tags: general\nSubject: Club poster\n\n" . \ForumRewrite\Images\ImageReference::line($poster) . "\n");
 file_put_contents($root . '/repository/records/posts/music-layer-01.txt', "Post-ID: music-layer-01\nCreated-At: {$at}\nBoard-Tags: music\nSubject: Club track\n\nhttps://www.youtube.com/watch?v=GQLciY_ityU\n");
+file_put_contents($root . '/repository/records/posts/event-layer-01.txt', "Post-ID: event-layer-01\nCreated-At: {$at}\nBoard-Tags: general\nSubject: Club cypher\n\nSee you there.\nevent: " . gmdate('Y-m-d') . "\n");
 exec('cd ' . escapeshellarg($root . '/repository') . ' && git add -A && git -c user.name=t -c user.email=t@example.invalid commit -qm seed 2>&1');
 (new \ForumRewrite\ReadModel\ReadModelBuilder($root . '/repository', $root . '/read.sqlite3', new \ForumRewrite\Canonical\CanonicalRecordRepository($root . '/repository')))->rebuild();
 echo json_encode(['thread' => 'thread-layer-01', 'reply' => 'reply-layer-01']), "\n";

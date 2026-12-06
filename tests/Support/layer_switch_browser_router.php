@@ -10,6 +10,8 @@ putenv('FORUM_SITE_ID=mitrapclub');
 putenv('FORUM_LAYERED_INTERFACE_ENABLED=true');
 putenv('FORUM_POST_RECORDS_ENABLED=true');
 putenv('FORUM_IMAGE_CONTENT_ENABLED=true');
+putenv('FORUM_EVENT_SUPPORT_ENABLED=true');
+putenv('FORUM_CALENDAR_FEED_ENABLED=true');
 putenv('FORUM_APPROVED_MEMBERS_ONLY=false');
 (new \ForumRewrite\Host\FrontController($root, $root . '/repository', $root . '/read.sqlite3', $root . '/static'))
     ->handle($_SERVER['REQUEST_METHOD'], $_SERVER['REQUEST_URI'], $_COOKIE);
