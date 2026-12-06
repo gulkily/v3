@@ -103,7 +103,7 @@ final class TaskQueueWorker
 
         return match ($task['type'] ?? null) {
             SqliteTaskQueueStore::RETRACTION_SWEEP => $this->runRetractionSweepTask($id),
-            SqliteTaskQueueStore::REBUILD_READ_MODEL => $this->runReadModelRebuild($id),
+            SqliteTaskQueueStore::REBUILD_READ_MODEL => $this->runReadModelRebuild($id, isset($task['claimed_at']) ? (string) $task['claimed_at'] : null),
             SqliteTaskQueueStore::FAST_SCORE_SWEEP => $this->runFastScoreSweep($id),
             SqliteTaskQueueStore::LOCAL_SCORE_SWEEP => $this->runLocalScoreSweep($id),
             SqliteTaskQueueStore::LOCAL_META_TRAIN => $this->runLocalMetaTrain($id),
@@ -155,16 +155,17 @@ final class TaskQueueWorker
     }
 
     /** @return array<string, mixed> */
-    private function runReadModelRebuild(int $id): array
+    private function runReadModelRebuild(int $id, ?string $claimedAt = null): array
     {
         try {
             ($this->rebuildReadModel)($id);
         } catch (Throwable $throwable) {
             $this->reportThrowable($id, $throwable);
-            return $this->store->markFailed($id, 'read_model_rebuild_failed', $throwable->getMessage(), true);
+            return $this->store->markFailed($id, 'read_model_rebuild_failed', $throwable->getMessage(), true, $claimedAt);
         }
 
-        return $this->store->markCompleted($id);
+        // A worker that went silent may have been replaced; only the current claim closes the task.
+        return $this->store->markCompleted($id, $claimedAt);
     }
 
     /** @return array<string, mixed> */

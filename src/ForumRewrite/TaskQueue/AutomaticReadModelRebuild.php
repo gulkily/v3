@@ -24,6 +24,7 @@ final class AutomaticReadModelRebuild
     public function __construct(
         private readonly string $projectRoot,
         private readonly ?string $queuePath = null,
+        private readonly ?DetachedTaskQueueLauncher $launcher = null,
     ) {
     }
 
@@ -64,26 +65,40 @@ final class AutomaticReadModelRebuild
             }
 
             $taskId = (int) $request['task']['id'];
-            $existingLaunch = $store->automaticRecoveryLaunchStatus($reason, $taskId);
-            if ($existingLaunch === 'launched') {
+            $launch = $store->automaticRecoveryLaunch($reason, $taskId);
+            if ($launch === null) {
+                $launchId = $store->reserveAutomaticRecoveryLaunch($reason, $taskId);
+                return $launchId === null ? 'rebuilding' : $this->startWorker($store, $launchId);
+            }
+            if (!in_array($launch['status'], ['launched', 'starting'], true)) {
+                // The host could not start a worker (disabled, unavailable or failed to spawn).
+                return 'maintenance';
+            }
+
+            // The worker we started may have died: silent while running, or never picked the task
+            // up. Then free the task and start one more, within the task's attempts.
+            $outcome = $store->releaseStalledTask($taskId, $launch['started_at']);
+            if ($outcome === 'failed') {
+                return 'maintenance';
+            }
+            if ($outcome !== 'requeued') {
                 return 'rebuilding';
             }
-            if ($existingLaunch !== null) {
-                return 'maintenance';
-            }
+            $launchId = $store->reuseAutomaticRecoveryLaunch($reason, $taskId, $launch['started_at']);
 
-            $launchId = $store->reserveAutomaticRecoveryLaunch($reason, $taskId);
-            if ($launchId === null) {
-                return 'maintenance';
-            }
-
-            $launchStatus = (new DetachedTaskQueueLauncher($this->projectRoot, $this->path()))->launchQueuedWorker();
-            $store->completeAutomaticRecoveryLaunch($launchId, $launchStatus);
-
-            return $launchStatus === 'launched' ? 'rebuilding' : 'maintenance';
+            return $launchId === null ? 'rebuilding' : $this->startWorker($store, $launchId);
         } catch (Throwable) {
             return 'maintenance';
         }
+    }
+
+    /** @return 'rebuilding'|'maintenance' */
+    private function startWorker(SqliteTaskQueueStore $store, int $launchId): string
+    {
+        $launchStatus = ($this->launcher ?? new DetachedTaskQueueLauncher($this->projectRoot, $this->path()))->launchQueuedWorker();
+        $store->completeAutomaticRecoveryLaunch($launchId, $launchStatus);
+
+        return $launchStatus === 'launched' ? 'rebuilding' : 'maintenance';
     }
 
     private function path(): string

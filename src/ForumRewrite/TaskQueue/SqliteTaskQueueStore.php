@@ -172,6 +172,58 @@ final class SqliteTaskQueueStore
         ]);
     }
 
+    /**
+     * The detached-worker start recorded for this recovery task: its status and when it was
+     * started (completed_at, else created_at for a start still in progress).
+     *
+     * @return array{id:int,status:string,started_at:string}|null
+     */
+    public function automaticRecoveryLaunch(string $reason, int $taskId): ?array
+    {
+        $this->assertRecoveryReason($reason);
+        $stmt = $this->pdo->prepare(
+            'SELECT id, status, COALESCE(completed_at, created_at) AS started_at FROM automatic_recovery_launches
+             WHERE reason = :reason AND task_id = :task_id'
+        );
+        $stmt->execute(['reason' => $reason, 'task_id' => $taskId]);
+        $row = $stmt->fetch();
+
+        return $row === false ? null : ['id' => (int) $row['id'], 'status' => (string) $row['status'], 'started_at' => (string) $row['started_at']];
+    }
+
+    /**
+     * Claims the right to start another worker for this task after the last one died, reusing its
+     * launch record. Only one caller wins for a given previous start.
+     *
+     * @return int|null the launch id to complete, or null when another request already restarted it
+     */
+    public function reuseAutomaticRecoveryLaunch(string $reason, int $taskId, string $previousStartedAt): ?int
+    {
+        $this->assertRecoveryReason($reason);
+
+        return $this->withImmediateTransaction(function () use ($reason, $taskId, $previousStartedAt): ?int {
+            $stmt = $this->pdo->prepare(
+                'UPDATE automatic_recovery_launches
+                 SET status = :starting, created_at = :now, completed_at = NULL
+                 WHERE reason = :reason AND task_id = :task_id AND COALESCE(completed_at, created_at) = :previous'
+            );
+            $stmt->execute([
+                'starting' => 'starting',
+                'now' => gmdate('c'),
+                'reason' => $reason,
+                'task_id' => $taskId,
+                'previous' => $previousStartedAt,
+            ]);
+            if ($stmt->rowCount() !== 1) {
+                return null;
+            }
+            $id = $this->pdo->prepare('SELECT id FROM automatic_recovery_launches WHERE reason = :reason AND task_id = :task_id');
+            $id->execute(['reason' => $reason, 'task_id' => $taskId]);
+
+            return (int) $id->fetchColumn();
+        });
+    }
+
     public function automaticRecoveryLaunchStatus(string $reason, int $taskId): ?string
     {
         $this->assertRecoveryReason($reason);
@@ -582,19 +634,27 @@ final class SqliteTaskQueueStore
     /**
      * @return array<string, mixed>
      */
-    public function markCompleted(int $id): array
+    /**
+     * @param string|null $claimedAt the claim the caller holds; when given, a worker whose claim was
+     *        released (it went silent and another worker took over) cannot close the task
+     */
+    public function markCompleted(int $id, ?string $claimedAt = null): array
     {
         $stmt = $this->pdo->prepare(
             'UPDATE internal_tasks
              SET status = :status, completed_at = :completed_at, failure_code = NULL, failure_message = NULL
-             WHERE id = :id AND status = :running'
+             WHERE id = :id AND status = :running AND (:claimed_at IS NULL OR claimed_at = :claimed_at)'
         );
         $stmt->execute([
             'status' => 'completed',
             'completed_at' => gmdate('c'),
             'id' => $id,
             'running' => 'running',
+            'claimed_at' => $claimedAt,
         ]);
+        if ($stmt->rowCount() !== 1) {
+            return $this->requiredTask($id);
+        }
 
         $task = $this->requiredTask($id);
         $this->resolveAutomaticRecoveryForCompletedTask($id);
@@ -630,10 +690,11 @@ final class SqliteTaskQueueStore
     /**
      * @return array<string, mixed>
      */
-    public function markFailed(int $id, string $failureCode, string $failureMessage, bool $retryable): array
+    /** @param string|null $claimedAt as for {@see self::markCompleted()} */
+    public function markFailed(int $id, string $failureCode, string $failureMessage, bool $retryable, ?string $claimedAt = null): array
     {
         $task = $this->requiredTask($id);
-        if ($task['status'] !== 'running') {
+        if ($task['status'] !== 'running' || ($claimedAt !== null && $task['claimed_at'] !== $claimedAt)) {
             return $task;
         }
 

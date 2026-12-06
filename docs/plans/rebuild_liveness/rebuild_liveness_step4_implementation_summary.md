@@ -32,3 +32,20 @@ Baseline: smoke set 504/504 and the touched tests (`--smoke` with TaskQueueStore
 - Estimate details: original scope as Step 3; the activity-evidence progress lines were planned ("a line before and after each blocking read") but turned out to need per-batch lines. New understanding, same scope.
 
 *— Claude · 2026-12-06 UTC · Model: Claude Opus 5.5 (claude-opus-5-5)*
+
+## Stage 2 - Restart a dead rebuild from a page request
+
+**Original estimate: 0.1**
+**Retrospective: 0.1**
+
+- Changes:
+  - `AutomaticReadModelRebuild::request()`: when its worker was started and the task is silent (running) or never picked up (queued), it releases the task (Stage 1) and starts one more worker by reusing the same launch record. A worker that can't be started still reports `maintenance` (Stage 5 turns that into the failed state). A lost race for the first start now reports `rebuilding` instead of `maintenance`.
+  - `SqliteTaskQueueStore::automaticRecoveryLaunch()` and `reuseAutomaticRecoveryLaunch(reason, taskId, previousStartedAt): ?int`; only one request wins a restart for a given previous start. No table or column change: the existing row's status and times are reused.
+  - `markCompleted()`/`markFailed()` take the caller's `claimed_at`; the worker passes it for rebuild tasks, so a replaced worker that finishes late can't close or fail the task the new worker holds.
+  - `AutomaticReadModelRebuild` takes an optional `DetachedTaskQueueLauncher` (for tests).
+- Verification:
+  - New `AutomaticReadModelRebuildTest`: one start for a live worker; a silent worker replaced once across two requests; a worker that never starts uses up 3 starts then the circuit opens; a replaced worker can't complete or fail the task.
+  - `./v3 test AutomaticReadModelRebuildTest TaskQueueStoreTest TaskQueueWorkerTest`: 34/34. `./v3 test TaskQueueCommandTest ReadModelRebuildTaskHandlerTest ReadModelRequestRebuildTest ReadModelBusyPageTest DeployPageTest DetachedTaskQueueLauncherTest`: 37/37. Full suite not run.
+- Notes: the launch's start time (`completed_at`, else `created_at`) is the token for winning a restart, so two requests in the same second can't both restart.
+
+*— Claude · 2026-12-06 UTC · Model: Claude Opus 5.5 (claude-opus-5-5)*
