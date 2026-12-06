@@ -32,3 +32,14 @@ Completion uses normal site navigation and π, including return visits, independ
 *— Codex · 2026-12-06 UTC*
 
 Stage 1 verification correction: the first summary overlooked three failures listed earlier in the smoke output. All four are now explicitly recorded and reproduced on the unchanged baseline; no product fix was attempted for these unrelated failures.
+
+## Stage 2 - Switching and manual choices
+
+**Original estimate: 0.16**
+**Retrospective stage work: 0.16**
+
+- Changes: shared bootstrap applies real advanced transitions, remembers pre-expansion state, tracks summary interactions and coalesced toggle events, and restores only untouched automatic choices. Switch-script successful loads apply this contract. Unrelated storage and beginner changes do not reopen manual closures.
+- Verification: LayerSettingTest and FastNavigationLayoutTest passed; browser layer flow passed, including activation/deactivation, nested reactivation, manual open restoration, excluded child, and unrelated storage. Logs: /tmp/pi-stage2-tests.log and /tmp/pi-stage2-browser.log. Smoke already run in Stage 1 with four reproduced baseline failures; full suite not run.
+- Notes: state belongs to this page visit. Stage 3 now owns atomic CSS replacement, failure/retry, and concurrent requests. Estimate unchanged; real Safari pending.
+
+*— Codex · 2026-12-06 UTC*

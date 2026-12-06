@@ -161,7 +161,25 @@ try {
     assert.equal(await page.locator('#secret').evaluate(n => n.open), false);
     await page.locator('#outer > summary').click();
     assert.equal(await page.locator('#outer').evaluate(n => n.open), false);
-    console.log('ok initial/nested/inserted expansion before deferred script; manual close; excluded child');
+    await page.locator('.layer-pi').click();
+    await page.waitForFunction(() => !window.forumLayer.advanced);
+    assert.equal(await page.locator('#outer').evaluate(n => n.open), false, 'manual close preserved off');
+    assert.equal(await page.locator('#inner').evaluate(n => n.open), false, 'automatic child opening reversed');
+    await page.locator('.layer-pi').click();
+    await page.waitForFunction(() => window.forumLayer.advanced && document.querySelector('#outer').open);
+    assert.equal(await page.locator('#inner').evaluate(n => n.open), true, 'reactivation reopens nested details');
+    await page.locator('#outer > summary').click();
+    await page.evaluate(() => window.dispatchEvent(new StorageEvent('storage', { key: 'unrelated' })));
+    assert.equal(await page.locator('#outer').evaluate(n => n.open), false, 'unrelated storage leaves manual choice');
+    await page.locator('.layer-pi').click();
+    await page.waitForFunction(() => !window.forumLayer.advanced);
+    await page.locator('#outer > summary').click();
+    await page.locator('.layer-pi').click();
+    await page.waitForFunction(() => window.forumLayer.advanced);
+    await page.locator('.layer-pi').click();
+    await page.waitForFunction(() => !window.forumLayer.advanced);
+    assert.equal(await page.locator('#outer').evaluate(n => n.open), true, 'manual opening before activation restored');
+    console.log('ok initial/nested/inserted expansion; manual close/open restoration; reactivation; exclusions');
     await context.close();
   }
 } finally {

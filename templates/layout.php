@@ -93,10 +93,42 @@
         Array.prototype.push.apply(nodes, root.querySelectorAll(selector));
         nodes.forEach(function (node) {
           if (states.has(node)) return;
-          states.set(node, { before: node.open });
+          var before = node.open;
           if (layer.advanced) node.open = true;
+          states.set(node, { before: before, expected: node.open, manual: false });
         });
       };
+      layer.setAdvanced = function (on) {
+        if (layer.advanced === on) return;
+        layer.advanced = on;
+        document.querySelectorAll(selector).forEach(function (node) {
+          var state = states.get(node);
+          if (!state) { layer.initialize(node); return; }
+          if (on) {
+            state.before = node.open;
+            state.manual = false;
+            node.open = true;
+          } else if (!state.manual) {
+            node.open = state.before;
+          }
+          state.expected = node.open;
+        });
+        document.dispatchEvent(new CustomEvent('forum:layer-change', { detail: { advanced: on } }));
+      };
+      // Record actual summary interactions even if native toggle events are coalesced.
+      document.addEventListener('click', function (event) {
+        var summary = event.target instanceof Element && event.target.closest('summary');
+        var node = summary && summary.parentElement;
+        if (event.defaultPrevented || !node || !node.matches(selector)) return;
+        var state = states.get(node);
+        if (state) state.manual = true;
+      });
+      document.addEventListener('toggle', function (event) {
+        var state = states.get(event.target);
+        if (!state) return;
+        if (event.target.open !== state.expected) state.manual = true;
+        state.expected = event.target.open;
+      }, true);
       new MutationObserver(function (records) {
         records.forEach(function (record) {
           record.addedNodes.forEach(function (node) { layer.initialize(node); });

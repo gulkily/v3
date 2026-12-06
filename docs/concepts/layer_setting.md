@@ -11,3 +11,5 @@ The setting lives in two places on purpose. The `layer-hint` cookie (`<beginner>
 Page HTML never varies by visitor, so static and high-traffic caches keep working. `/layer.css` is the only per-visitor response (`private, no-store`, `Vary: Cookie`). The flag is off by default on every site; the inventory's layer assignments are the default for all sites, and per-site assignments are proposed, not built.
 
 Designated public informational disclosures carry `data-layer-expand` only while the flag is enabled. The head bootstrap opens them during parsing when advanced mode is remembered, including nested and later-inserted disclosures. Other native disclosures keep their own behavior.
+
+Activation opens every designated disclosure. Deactivation restores automatic changes while preserving manual summary choices. Unrelated storage and beginner changes do not reopen sections. Individual state lasts for the current page visit; a new advanced visit opens designated sections again.

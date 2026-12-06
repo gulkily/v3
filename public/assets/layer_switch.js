@@ -25,7 +25,10 @@
     if (!current) return;
     var next = current.cloneNode();
     next.href = current.href.split("?")[0] + "?t=" + Date.now();
-    next.addEventListener("load", function () { current.remove(); }, { once: true });
+    next.addEventListener("load", function () {
+      current.remove();
+      if (window.forumLayer) window.forumLayer.setAdvanced(readCookie().advanced);
+    }, { once: true });
     next.addEventListener("error", function () { next.remove(); }, { once: true });
     current.removeAttribute("id");
     next.id = "layer-stylesheet";
