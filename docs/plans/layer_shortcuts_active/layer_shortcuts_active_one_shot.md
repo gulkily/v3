@@ -12,7 +12,7 @@ Storage changes: none.
 
 **Cycle estimate: 0.05**
 
-Status: plan written; next permitted action: implementation.
+Status: implemented and committed; next permitted action: maintainer review.
 
 Original request (the maintainer, 2026-12-05, https://zenmemes.com/threads/thread-20261205175120-c6392ece): "on rap club theme, these buttons should display selected state: What's new Most liked"
 
@@ -43,6 +43,24 @@ Study history:
 - 2026-12-06 UTC, intake and execution entry: **0.05**. Claude, single exposed rater. Scope v1. Reference R1, hashes not re-verified.
 
 Dated execution history:
-- 2026-12-06: claimed in the item's thread; plan written.
+- 2026-12-06: claimed in the item's thread; plan written and committed.
+- 2026-12-06: `layer_shortcuts.php` loops over the two shortcuts and marks the one whose view, sort and tag match the page with `is-active` and `aria-current="true"`; `board.php` and `board_list.php` pass `view`, `sort` and `tag` in. Labels stay unescaped fixed text so the markup of an unmarked link is unchanged.
+- 2026-12-06: `LayerSettingTest` checks both sorts on mitrapclub (card board) and zenmemes (list board), and that a tag filter marks neither on the list board (the card board ignores `?tag`).
+
+Reuse decisions confirmed: as planned.
+
+Enhancement requests: none.
+
+Verification:
+- `./v3 test --smoke LayerSettingTest`: 511 run, 511 passed. Full suite not run.
+- Browser (Playwright, local `php -S` with FORUM_SITE_ID=mitrapclub and the layered interface flag on, phone width): `?sort=newest` and `?sort=top` each fill the matching shortcut in the default Underground theme; the active and inactive shortcut backgrounds also differ in Mitrapclub, Underground Dark and Gloss.
+- Not checked: the maintainer's phone on production.
+
+Outcome: delivered. The board's What's new and Most liked shortcuts show which one you are on.
+
+Final review: diff touches the shortcuts partial, the two board templates' include line, one test, the feedback item, this record, its debug log, its ledger file and the plans index. No CSS, server logic, storage or dependency change.
+
+Study history, closeout:
+- 2026-12-06 UTC, closeout: retrospective scope assessment **0.05**; as estimated. Claude, single exposed rater. Maintainer judgment pending; measured time unknown.
 
 *Claude · 2026-12-06 UTC · Model: claude-opus-5-5*

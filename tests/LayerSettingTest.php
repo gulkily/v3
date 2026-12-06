@@ -161,6 +161,20 @@ final class LayerSettingTest
                 assertStringContains("href=\"/threads/?view=all&amp;sort=newest\">What's new</a>", $board, $siteId);
                 assertStringContains('href="/threads/?view=all&amp;sort=top">Most liked</a>', $board, $siteId);
                 assertStringContains('href="/layer?beginner=0&amp;return=%2Fthreads%2F" data-layer-beginner="0" aria-label="I already know this stuff"', $board, $siteId);
+                // The shortcut for the page being shown is marked like a board sort option.
+                foreach (['newest' => ["What's new", 'Most liked'], 'top' => ['Most liked', "What's new"]] as $sort => [$on, $off]) {
+                    $_GET = ['view' => 'all', 'sort' => $sort];
+                    $shown = $get('/threads/?view=all&sort=' . $sort);
+                    assertStringContains('<a class="nav-link is-active" aria-current="true" href="/threads/?view=all&amp;sort=' . $sort . '">' . $on . '</a>', $shown, $siteId);
+                    assertTrue(preg_match('#<a class="nav-link" href="[^"]*">' . preg_quote($off, '#') . '</a>#', $shown) === 1, $siteId . ': ' . $off . ' is not marked');
+                }
+                $_GET = ['view' => 'all', 'sort' => 'newest', 'tag' => 'meta'];
+                $tagged = $get('/threads/?view=all&sort=newest&tag=meta');
+                if (str_contains($tagged, 'class="stack board-list"')) {
+                    // Only the list board filters by tag; the card board ignores ?tag and shows What's new.
+                    assertStringNotContains('aria-current="true" href="/threads/?view=all&amp;sort=newest">', $tagged, $siteId . ': a tag filter is not What\'s new');
+                }
+                $_GET = [];
                 $_COOKIE = [LayerSetting::COOKIE => '1.1.1764860000000'];
                 assertStringContains('Beginner shortcuts off.', $get('/layer?beginner=0&return=%2Fthreads%2F'), $siteId);
                 $_COOKIE = [];
