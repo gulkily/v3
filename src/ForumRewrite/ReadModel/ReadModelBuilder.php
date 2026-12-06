@@ -52,6 +52,8 @@ final class ReadModelBuilder
     /** @var array<string, mixed> values corpus phases pass on (posts, profiles, approval state…) */
     private array $corpus = [];
     private string $currentPhase = '';
+    /** @var array<string, int> rows a loop's earlier attempt committed; its cursor never goes below */
+    private array $writtenFloor = [];
     private static int $batchSize = 200;
     private static ?\Closure $itemHookForTests = null;
 
@@ -137,6 +139,13 @@ final class ReadModelBuilder
                 $this->repositoryRoot,
                 $this->databasePath,
                 fn (int $done, int $total) => $this->reportProgress("Read model: activity evidence ({$done}/{$total})."),
+                // Rows still without evidence are the work left, so committing each batch is all
+                // a resumed attempt needs.
+                $this->resumable ? function (): void {
+                    self::$itemHookForTests?->__invoke('activity_evidence');
+                    $this->pdo->commit();
+                    $this->pdo->beginTransaction();
+                } : null,
             )));
             $this->phase('finish', function () use ($pdo): void {
                 \ForumRewrite\Security\KeyRetirement::apply($pdo, $this->repositoryRoot);
@@ -278,6 +287,7 @@ final class ReadModelBuilder
         $query = $this->pdo->prepare('SELECT value FROM metadata WHERE key = :key');
         $query->execute(['key' => $this->cursorKey($loop)]);
         $written = (int) ($query->fetchColumn() ?: 0);
+        $this->writtenFloor[$loop] = $written;
         if ($written > 0) {
             $this->reportProgress('Read model: ' . str_replace('_', ' ', $loop) . ": {$written} rows written in an earlier attempt.");
         }
@@ -289,7 +299,7 @@ final class ReadModelBuilder
     private function wroteRows(string $loop, int $count): void
     {
         self::$itemHookForTests?->__invoke($loop);
-        if (!$this->resumable || $count === 0 || $count % self::$batchSize !== 0) {
+        if (!$this->resumable || $count <= ($this->writtenFloor[$loop] ?? 0) || $count % self::$batchSize !== 0) {
             return;
         }
         $this->pdo->prepare('INSERT OR REPLACE INTO metadata (key, value) VALUES (:key, :value)')
@@ -605,7 +615,7 @@ final class ReadModelBuilder
                 'source_commit_sha' => $post['source_commit_sha'],
                 'sequence_number' => $post['sequence_number'],
             ];
-            $this->wroteRows('writing_post_records', $index + 1);
+            $write && $this->wroteRows('writing_post_records', $index + 1);
         }
         if ($summary !== null) {
             $insertThread->execute($summary);
@@ -1247,6 +1257,15 @@ final class ReadModelBuilder
                 :source_path, :source_commit_sha
              )'
         );
+        // One cursor across every loop below: they insert into activity in a fixed order.
+        $written = $this->writtenBefore('writing_activity');
+        $rows = 0;
+        $insertActivity = function (array $row) use ($stmt, $written, &$rows): void {
+            if ($rows++ >= $written) {
+                $stmt->execute($row);
+                $this->wroteRows('writing_activity', $rows);
+            }
+        };
         $postsById = [];
 
         foreach ($this->progressItems('writing_post_activity', $posts) as $post) {
@@ -1263,7 +1282,7 @@ final class ReadModelBuilder
             $label = $this->activityLabelForPost($post);
             $receipt = in_array($kind, ['approval', 'invitation'], true)
                 ? \ForumRewrite\Security\ApprovalAcceptance::read($this->repositoryRoot, $post['source_path']) : null;
-            $stmt->execute([
+            $insertActivity([
                 'created_at' => $receipt['accepted_at'] ?? $post['created_at'],
                 'kind' => $kind,
                 'record_family' => $recordFamily,
@@ -1289,7 +1308,7 @@ final class ReadModelBuilder
             }
 
             $author = $this->resolveActivityAuthor($pdo, $event['author_identity_id']);
-            $stmt->execute([
+            $insertActivity([
                 'created_at' => $event['created_at'],
                 'kind' => 'thread_label_add',
                 'record_family' => 'thread_label',
@@ -1310,7 +1329,7 @@ final class ReadModelBuilder
 
         foreach ($this->progressItems('writing_post_reaction_activity', $this->postReactionActivityEvents) as $event) {
             $author = $this->resolveActivityAuthor($pdo, $event['author_identity_id']);
-            $stmt->execute([
+            $insertActivity([
                 'created_at' => $event['created_at'],
                 'kind' => 'post_reaction_add',
                 'record_family' => 'post_reaction',
@@ -1331,7 +1350,7 @@ final class ReadModelBuilder
 
         foreach ($this->progressItems('writing_profile_name_activity', $this->profileNameActivityEvents) as $event) {
             $author = $this->resolveActivityAuthor($pdo, $event['identity_id']);
-            $stmt->execute([
+            $insertActivity([
                 'created_at' => $event['created_at'],
                 'kind' => 'profile_name_change',
                 'record_family' => 'profile_name',
@@ -1355,7 +1374,7 @@ final class ReadModelBuilder
         foreach ($this->progressItems('writing_signed_flag_activity', $signedFeatureFlagEvents) as $event) {
             $signedCommitShas[$event['source_commit_sha']] = true;
             $author = $this->resolveActivityAuthor($pdo, $event['operator_identity_id']);
-            $stmt->execute([
+            $insertActivity([
                 'created_at' => $event['created_at'],
                 'kind' => 'site_feature_flag',
                 'record_family' => 'instance_feature_flags',
@@ -1375,7 +1394,7 @@ final class ReadModelBuilder
         }
 
         foreach ($this->progressItems('writing_legacy_flag_activity', $this->measure('read_legacy_flag_activity', fn () => $this->featureFlagActivityEvents($signedCommitShas))) as $event) {
-            $stmt->execute([
+            $insertActivity([
                 'created_at' => $event['created_at'],
                 'kind' => 'site_feature_flag',
                 'record_family' => 'instance_feature_flags',
@@ -1413,8 +1432,13 @@ final class ReadModelBuilder
         );
         $this->measure('read_commit_history', function () use ($insert): void {
             $this->measure('processing_commit_history_lines', function () use ($insert): void {
+                $written = $this->writtenBefore('writing_commits');
+                $rows = 0;
                 foreach ((new CommitHistoryReader())->rows($this->repositoryRoot) as $row) {
-                    $insert->execute($row);
+                    if ($rows++ >= $written) {
+                        $insert->execute($row);
+                        $this->wroteRows('writing_commits', $rows);
+                    }
                 }
             });
         });

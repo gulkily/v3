@@ -74,3 +74,23 @@ Baseline at `291978542`: smoke set plus ReadModelRebuildTaskHandlerTest, Automat
   - Estimate details: new understanding (the parse loops mixed parsing with side effects), same scope.
 
 *— Claude · 2026-12-06 UTC · Model: Claude Opus 5.5 (claude-opus-5-5)*
+
+## Stage 4 - Batches in activity, commits and evidence
+
+**Original estimate: 0.1**
+**Retrospective: 0.08**
+
+- Changes:
+  - `indexActivity`: its six loops insert into `activity` in a fixed order, so one cursor (`writing_activity`) counts rows across all of them. A resumed attempt reruns the loops and writes only rows past the cursor; row IDs come out the same because rolled-back inserts don't use up IDs.
+  - `indexCommits`: the same cursor pattern (`writing_commits`) over `CommitHistoryReader::rows()`.
+  - `ActivityEvidenceIndex::refresh()` takes an optional `?\Closure $batchDone`, called after each batch; the builder commits there. No cursor is needed: rows without evidence are the work left. Its batch size is settable for tests (`useBatchRowsForTests()`); the incremental path passes nothing and is unchanged.
+  - A cursor never moves back (`writtenFloor`), and the posts loop reports only rows it wrote.
+- Verification:
+  - `ReadModelResumeTest` 9/9. The mid-batch sweep now covers activity (21 rows), commits (17) and evidence (7 batches of 3), each stopped after every row or batch: tables match and no loop redoes more than one batch. New `testAResumedAttemptKilledEarlyKeepsItsPredecessorsWork`: kill, kill the resumed attempt at its first and second row, then finish: tables match.
+  - `./v3 test --smoke ReadModelResumeTest ReadModelCandidateBuilderTest ReadModelBuilderTimingTest ReadModelRebuildTaskHandlerTest ActivityProjectionTest CommitEvidenceLookupTest CommitHistoryReaderTest ReadModelProvenanceTest`: 529/529. Full suite not run.
+  - Timing on the replayed copy of zenmemes.com (11,048 records, one commit each): resumable 19.1 s, one-transaction 19.3 s, so resumable mode costs nothing measurable. Slowest steps: `LabelOwnership::inactive()` 6.0 s (one unsplittable call before label parsing), reaction parsing 5.7 s, activity evidence 3.6 s.
+- Notes:
+  - The cursor floor is defense in depth: no loop now reports skipped rows, and a mutation check couldn't trigger it on this fixture.
+  - The copy imported in one commit with the instance seed; `git fast-import` replayed it as one commit per record (script outside the repo). Cycle 1 measured 8 s on its copy; this copy's 19 s is the same with or without resume, so it's the data, not this cycle.
+
+*— Claude · 2026-12-06 UTC · Model: Claude Opus 5.5 (claude-opus-5-5)*

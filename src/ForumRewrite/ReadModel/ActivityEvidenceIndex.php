@@ -10,6 +10,14 @@ use PDO;
 /** Called within the existing indexing transaction; readers never populate missing evidence. */
 final class ActivityEvidenceIndex
 {
+    private static int $batchRows = 200;
+
+    /** Rows per batch; small in tests so a rebuild's evidence phase commits more than once. */
+    public static function useBatchRowsForTests(int $rows): void
+    {
+        self::$batchRows = max(1, $rows);
+    }
+
     /** A newly available identity/key may change evidence on its earlier events. */
     public static function invalidateIdentity(PDO $pdo, string $root, string $identity): void
     {
@@ -24,8 +32,11 @@ final class ActivityEvidenceIndex
         $pdo->prepare("UPDATE activity SET evidence_json = NULL WHERE author_identity_id = ? AND COALESCE(source_path, '') != ''")->execute([$identity]);
     }
 
-    /** @param (\Closure(int, int):void)|null $progress called after each batch with rows done and rows total */
-    public static function refresh(PDO $pdo, string $root, string $database, ?\Closure $progress = null): void
+    /**
+     * @param (\Closure(int, int):void)|null $progress called after each batch with rows done and rows total
+     * @param (\Closure():void)|null $batchDone called after each batch, e.g. to commit it (resumable rebuilds)
+     */
+    public static function refresh(PDO $pdo, string $root, string $database, ?\Closure $progress = null, ?\Closure $batchDone = null): void
     {
         $update = $pdo->prepare('UPDATE activity SET evidence_json = ? WHERE id = ?');
         $total = $progress === null ? 0 : (int) $pdo->query('SELECT COUNT(*) FROM activity WHERE evidence_json IS NULL')->fetchColumn();
@@ -35,7 +46,7 @@ final class ActivityEvidenceIndex
         $lookup = new CommitEvidenceLookup($root);
         try {
             while (true) {
-                $query = $pdo->query('SELECT * FROM activity WHERE evidence_json IS NULL ORDER BY source_commit_sha, id LIMIT 200');
+                $query = $pdo->query('SELECT * FROM activity WHERE evidence_json IS NULL ORDER BY source_commit_sha, id LIMIT ' . self::$batchRows);
                 $rows = $query->fetchAll(PDO::FETCH_ASSOC);
                 $query->closeCursor();
                 if ($rows === []) return;
@@ -45,6 +56,7 @@ final class ActivityEvidenceIndex
                 // One of a rebuild's longest steps: report each batch so a slow host's worker
                 // still shows progress (a silent rebuild counts as dead after a while).
                 $progress?->__invoke(min($done, $total), $total);
+                $batchDone?->__invoke();
             }
         } finally { $lookup->close(); }
     }
