@@ -175,7 +175,9 @@
 }
 
 .account-group > button.account-row:hover {
-  background: color-mix(in srgb, var(--ink) 4%, transparent);
+  /* Neutral ink tint, so it reads on every theme's panel; a red mix turns
+     muddy on tinted panels. */
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
 }
 
 .account-row--danger {
@@ -183,9 +185,6 @@
   font-weight: 600;
 }
 
-.account-group > button.account-row--danger:hover {
-  background: color-mix(in srgb, var(--status-error) 8%, transparent);
-}
 
 .account-key-advanced summary .meta {
   margin-left: 0.35rem;
