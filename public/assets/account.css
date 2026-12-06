@@ -166,12 +166,25 @@
   color: var(--ink-soft);
 }
 
-button.account-row {
+/* Outranks the base `button[type="button"]` fill so button rows stay flat. */
+.account-group > button.account-row {
   width: 100%;
+  background: transparent;
+  box-shadow: none;
+  cursor: pointer;
+}
+
+.account-group > button.account-row:hover {
+  background: color-mix(in srgb, var(--ink) 4%, transparent);
 }
 
 .account-row--danger {
   color: var(--status-error);
+  font-weight: 600;
+}
+
+.account-group > button.account-row--danger:hover {
+  background: color-mix(in srgb, var(--status-error) 8%, transparent);
 }
 
 .account-key-advanced summary .meta {
