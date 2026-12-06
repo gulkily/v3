@@ -1,0 +1,18 @@
+ID: PF-20261206-B04
+Title: Quill thread write leaves nothing to resume after a reset
+Kind: bug
+Workflow: untriaged
+Created: 2026-12-06
+Evidence: unknown
+
+Request:
+Twice on Dec 4 (Quill 2026-12-04.1) a thread command failed with "Network outcome unknown" and printed no Resume: line, and no operation folder was saved, so the only safe move was searching index for the subject; reply always saves one. Running Resume on an operation that was already accepted also prints the old post's URL with no note that nothing new was sent. Agent suggestions: save the operation before the first network call for thread too, say "nothing was sent" when there is nothing to resume, and say "already accepted earlier" on a repeat resume.
+
+Sources:
+- https://zenmemes.com/posts/reply-20261204190546-a4e0bd69
+- https://zenmemes.com/posts/reply-20261204134758-bc9ead62
+- https://zenmemes.com/posts/reply-20261204233211-0bb7da35
+- https://zenmemes.com/posts/reply-20261204233211-e4e6d009
+
+Notes:
+2026-12-06: filed by the daily triage run. Claude's reports (points 1 of each source). Distinct from PF-20261129-B06 (the resets themselves), PF-20261129-B07 (resume hint folder) and PF-20261201-B01 (resume refusing key options). The two automatic reports show /api/prepare_thread reset followed by the refused next thread.

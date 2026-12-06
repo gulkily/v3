@@ -1,0 +1,16 @@
+ID: PF-20261206-B03
+Title: calendar.ics is not reachable on closed sites
+Kind: bug
+Workflow: untriaged
+Created: 2026-12-06
+Evidence: unknown
+
+Request:
+"problem: calendar.ics is not accessible for closed sites  possible solution: secret string in the url?"
+
+Sources:
+- https://zenmemes.com/threads/thread-20261205175337-796fd811
+- https://zenmemes.com/posts/reply-20261206181316-ac1b85d1
+
+Notes:
+2026-12-06: filed by the daily triage run. Claude's reply (reply-20261206181316-ac1b85d1, agent suggestion): a secret URL is how Google and Outlook do private feeds, since the calendar app fetches without a session; make the token per member and tied to approval so one feed can be revoked. The gate is membersOnlyRequestAllowed() in Application.php. Builds on the calendar_ics_feed cycle; a URL carrying a secret is a case where the URL must carry data.

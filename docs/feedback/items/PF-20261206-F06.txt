@@ -1,0 +1,15 @@
+ID: PF-20261206-F06
+Title: Declined state for un-approved keys
+Kind: feature
+Workflow: untriaged
+Created: 2026-12-06
+Evidence: unknown
+
+Request:
+An un-approved key that is not retired lands back in Users → Waiting, one click from being approved again; after the mitrapclub cleanup Waiting would list 20 old test keys. Retirement needs a replacement key, so it does not fit. Agent request: a declined state.
+
+Sources:
+- https://zenmemes.com/posts/reply-20261204075425-08097e57
+
+Notes:
+2026-12-06: filed by the daily triage run. Agent report (point 2). Shares its source with PF-20261206-F05 (split request).

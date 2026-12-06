@@ -1,0 +1,16 @@
+ID: PF-20261206-F04
+Title: Deploy and feature flags from Quill, with a deploy API
+Kind: feature
+Workflow: untriaged
+Created: 2026-12-06
+Evidence: unknown
+
+Request:
+Claude deployed mitrapclub.com and turned on two flags for the maintainer by voice, which only worked after reading the source: Deploy has no API (it POSTed to /tools/deploy/ with a session cookie, an Origin header and X-Requested-With: ForumDeploy, none of it documented), and the flag routes are in the catalog but Quill has no command. Agent suggestions: quill.py deploy and quill.py flag KEY on|off, and a client attempt ID on the deploy action so a retry after a reset is safe.
+
+Sources:
+- https://zenmemes.com/posts/reply-20261204201544-99c2c56b
+- https://zenmemes.com/threads/thread-20261204201534-84cd5391
+
+Notes:
+2026-12-06: filed by the daily triage run. Agent report in Agent Accessibility (#agenta11y). The same reply floats listing which parts of v3 re-implement Git (deploy history, hash-named media) and deciding each; not filed as its own item.
