@@ -69,3 +69,20 @@ Baseline: smoke set 504/504 and the touched tests (`--smoke` with TaskQueueStore
   - Known gap, unchanged: a worker started by `check-read-model` doesn't receive that command's `--database-path`/`--repository-root`; on a deploy both are the defaults, so it rebuilds the right files.
 
 *— Claude · 2026-12-06 UTC · Model: Claude Opus 5.5 (claude-opus-5-5)*
+
+## Stage 4 - Worker log
+
+**Original estimate: 0.06**
+**Retrospective: 0.06**
+
+- Changes:
+  - Detached workers append to `worker.log` beside the task-queue database instead of `/dev/null`: a start line (time, task, PHP binary), the worker's own error output, and `=== worker exited with status N at …` from a small `sh -c` wrapper. Status 137 means the host killed it; no exit line means the whole process group was killed.
+  - Over 256 KB the log moves to `worker.log.1` (one older file kept).
+  - `DetachedTaskQueueLauncher::workerLogPath(string $queuePath)` and `logTail(string $queuePath, int $lines = 40): list<string>` (reads at most the last 64 KB).
+  - The start line is written only for real starts, not when a test records the command.
+- Verification:
+  - `DetachedTaskQueueLauncherTest` 5/5, including a real start of a stand-in worker that prints a memory error and exits 3 (log shows start, error and status 3), rotation past the limit, an empty tail with no log, and `FORUM_TASK_QUEUE_AUTO_START=false`.
+  - `AutomaticReadModelRebuildTest`, `ReadModelRequestRebuildTest`, `TaskQueueCommandTest` pass. Full suite not run.
+- Notes: the worker still runs with `--quiet`, so the log holds starts, errors and exits, not progress (progress stays in the queue's progress lines). The worker prints no private configuration.
+
+*— Claude · 2026-12-06 UTC · Model: Claude Opus 5.5 (claude-opus-5-5)*
