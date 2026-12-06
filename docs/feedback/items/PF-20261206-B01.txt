@@ -1,0 +1,16 @@
+ID: PF-20261206-B01
+Title: Rap Club board: What's new and Most liked show no selected state
+Kind: bug
+Workflow: untriaged
+Created: 2026-12-06
+Evidence: unknown
+
+Request:
+"on rap club theme, these buttons should display selected state: What's new Most liked"
+
+Sources:
+- https://zenmemes.com/threads/thread-20261205175120-c6392ece
+- https://zenmemes.com/posts/reply-20261206181332-de4f21c7
+
+Notes:
+2026-12-06: filed by the daily triage run. Claude's reply (reply-20261206181332-de4f21c7, agent analysis): not a theme bug; templates/partials/layer_shortcuts.php prints both links as plain nav-link and is never told the current sort, so no theme can style it. Suggested fix: board.php and board_list.php pass the sort in, and the partial adds is-active and aria-current as board_sort.php does.
