@@ -382,6 +382,7 @@ final class TemplateRenderer
             'themeHintCookieName' => ThemeRegistry::THEME_HINT_COOKIE,
             // Layered interface: /layer.css carries the per-visitor hiding rules (see LayerSetting).
             'layerStylesheetPath' => LayerSetting::enabled($this->featureFlags) ? LayerSetting::STYLESHEET_PATH : null,
+            'layerReloadHref' => $this->layerReturnPath(),
             // The π's no-script link returns to this page.
             'layerSwitchHref' => LayerSetting::enabled($this->featureFlags)
                 ? LayerSetting::SWITCH_PATH . '?toggle=advanced&return=' . rawurlencode($this->layerReturnPath())

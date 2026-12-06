@@ -59,7 +59,32 @@
   <meta name="apple-mobile-web-app-title" content="<?= $e($appName) ?>">
   <link id="theme-stylesheet" rel="stylesheet" href="<?= $e($initialThemeStylesheetPath) ?>" fetchpriority="high">
 <?php if (($layerStylesheetPath ?? null) !== null): ?>
-  <link id="layer-stylesheet" rel="stylesheet" href="<?= $e($layerStylesheetPath) ?>" fetchpriority="high">
+  <script>
+    // Capture initial CSS failure even before deferred scripts or the body exist.
+    (function () {
+      var load = window.forumLayerLoad = { state: 'pending', started: Date.now() };
+      load.fail = function (name, message) {
+        if (load.state !== 'pending') return;
+        load.state = 'failed';
+        load.error = { name: name, message: message, waited: Date.now() - load.started };
+        clearTimeout(load.timer);
+        var fallback = document.createElement('style');
+        fallback.id = 'layer-fallback';
+        fallback.textContent = <?= json_encode(\ForumRewrite\View\LayerSetting::stylesheet(\ForumRewrite\View\LayerSetting::defaults()), JSON_HEX_TAG | JSON_THROW_ON_ERROR) ?>;
+        document.head.appendChild(fallback);
+        var link = document.getElementById('layer-stylesheet');
+        if (link) link.remove();
+        if (load.onFailure) load.onFailure(load.error);
+      };
+      load.start = function () {
+        clearTimeout(load.timer); load.state = 'pending'; load.started = Date.now();
+        load.timer = setTimeout(function () { load.fail('Timeout', 'No answer after 10 s'); }, 10000);
+      };
+      load.start();
+      load.loaded = function () { if (load.state === 'pending') { load.state = 'loaded'; clearTimeout(load.timer); } };
+    })();
+  </script>
+  <link id="layer-stylesheet" rel="stylesheet" href="<?= $e($layerStylesheetPath) ?>" fetchpriority="high" onload="window.forumLayerLoad.loaded()" onerror="window.forumLayerLoad.fail('StylesheetError', 'Stylesheet error event; HTTP status unavailable')">
   <script>
     // Layered interface: reconcile the cookie and localStorage copies before paint (see layer_switch.js).
     (function () {
@@ -73,7 +98,7 @@
           document.cookie = 'layer-hint=' + stored[0] + '; Path=/; Max-Age=63072000; SameSite=Lax' + (location.protocol === 'https:' ? '; Secure' : '');
           if (!cookie || cookie[1] !== stored[1]) {
             var link = document.getElementById('layer-stylesheet');
-            if (link) link.href = link.href.split('?')[0] + '?t=' + Date.now();
+            if (link) { window.forumLayerLoad.start(); link.href = link.href.split('?')[0] + '?t=' + Date.now(); }
           }
         } else if (cookie && (!stored || Number(cookie[2]) > Number(stored[2]))) {
           localStorage.setItem(key, cookie[0]);
@@ -83,7 +108,7 @@
     // Observe while the parser builds the page, before any advanced details can paint closed.
     (function () {
       var match = document.cookie.match(/(?:^|;\s*)layer-hint=([01])\.([01])\.\d{1,15}(?:;|$)/);
-      var layer = window.forumLayer = { advanced: !!(match && match[2] === '1') };
+      var layer = window.forumLayer = { advanced: window.forumLayerLoad.state !== 'failed' && !!(match && match[2] === '1') };
       var states = new WeakMap();
       var selector = 'details[data-layer-expand]';
       layer.initialize = function (root) {
@@ -559,6 +584,18 @@
     <main class="main">
 <?= $indent($content, 3) ?>
     </main>
+<?php if (($layerSwitchHref ?? null) !== null): ?>
+    <aside class="card layer-failure" data-layer-failure hidden role="alert">
+      <p>Couldn't change the view. Retry or reload the page.</p>
+      <button type="button" data-layer-retry>Retry</button>
+      <a href="<?= $e($layerReloadHref) ?>" data-layer-reload>Reload</a>
+      <details><summary>Details</summary>
+        <pre data-layer-error-text></pre>
+        <button type="button" data-layer-copy>Copy</button>
+        <p data-layer-copy-status hidden></p>
+      </details>
+    </aside>
+<?php endif; ?>
 <?php if (($footerLinks ?? []) !== []): ?>
     <footer class="site-footer">
 <?php foreach ($footerLinks as $footerLink): ?>

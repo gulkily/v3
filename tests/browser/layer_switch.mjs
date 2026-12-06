@@ -182,6 +182,70 @@ try {
     console.log('ok initial/nested/inserted expansion; manual close/open restoration; reactivation; exclusions');
     await context.close();
   }
+  // A failed replacement keeps the working sheet, allows retry, and reports the real step.
+  {
+    const context = await browser.newContext({ serviceWorkers: 'block' });
+    const page = await context.newPage();
+    await page.goto(`${base}/posts/${reply}`);
+    await page.route('**/layer.css?*', route => route.abort('failed'));
+    await page.locator('.layer-pi').click();
+    await page.locator('[data-layer-failure]').waitFor({ state: 'visible' });
+    assert.equal(await page.locator('#layer-stylesheet').count(), 1, 'working sheet retains its ID');
+    assert.equal(await page.evaluate(() => forumLayer.advanced), false, 'failed switch keeps basic applied');
+    assert.equal(await page.locator('[data-layer-failure] details').evaluate(n => n.open), false);
+    assert.match(await page.locator('[data-layer-error-text]').textContent(), /Step: layer stylesheet/);
+    assert.match(await page.locator('[data-layer-error-text]').textContent(), /StylesheetError/);
+    await page.locator('[data-layer-failure] summary').click();
+    await page.evaluate(() => Object.defineProperty(navigator, 'clipboard', { configurable: true,
+      value: { writeText: () => Promise.reject(new Error('Permission denied')) } }));
+    await page.locator('[data-layer-copy]').click();
+    await page.locator('[data-layer-copy-status]').waitFor({ state: 'visible' });
+    assert.match(await page.locator('[data-layer-copy-status]').textContent(), /Select the details and copy them/);
+
+    await page.unroute('**/layer.css?*');
+    await page.locator('[data-layer-retry]').click();
+    await page.waitForFunction(() => forumLayer.advanced);
+    assert.equal(await page.locator('[data-layer-failure]').isVisible(), false, 'retry recovers');
+    // A stalled request also ends with a named timeout, then can retry.
+    await page.route('**/layer.css?*', async route => {
+      await new Promise(r => setTimeout(r, 10500));
+      await route.abort().catch(() => {});
+    });
+    await page.locator('.layer-pi').click();
+    await page.locator('[data-layer-failure]').waitFor({ state: 'visible', timeout: 12000 });
+    assert.match(await page.locator('[data-layer-error-text]').textContent(), /Timeout: No answer after 10 s/);
+    assert.equal(await page.evaluate(() => forumLayer.advanced), true, 'timeout keeps working advanced view');
+    await page.unroute('**/layer.css?*');
+    await page.locator('[data-layer-retry]').click();
+    await page.waitForFunction(() => !forumLayer.advanced);
+    await page.locator('.layer-pi').click(); await page.locator('.layer-pi').click();
+    await page.waitForFunction(() => !forumLayer.advanced);
+    assert.equal(await page.locator('#layer-stylesheet').count(), 1);
+    await context.close();
+    const initialContext = await browser.newContext({ serviceWorkers: 'block' });
+    const initialPage = await initialContext.newPage();
+    await initialPage.route('**/layer.css', route => route.abort('failed'));
+    await initialPage.goto(`${base}/posts/${reply}`);
+    await initialPage.locator('[data-layer-failure]').waitFor({ state: 'visible' });
+    assert.equal(await initialPage.locator('#layer-fallback').count(), 1, 'initial error gets canonical basic rules');
+    await initialPage.locator('[data-layer-retry]').click();
+    await initialPage.locator('[data-layer-failure]').waitFor({ state: 'hidden' });
+    assert.equal(await initialPage.locator('#layer-stylesheet').count(), 1, 'initial failure recovered');
+    // A newer choice in another tab must survive a stale local request failure.
+    const owner = await initialContext.newPage();
+    await owner.goto(`${base}/posts/${reply}`);
+    await owner.route('**/layer.css?*', async route => {
+      await new Promise(r => setTimeout(r, 300)); await route.abort().catch(() => {});
+    });
+    await owner.locator('.layer-pi').click();
+    await initialPage.locator('.layer-pi').click();
+    await initialPage.waitForFunction(() => !forumLayer.advanced);
+    await owner.waitForTimeout(500);
+    assert.match((await initialContext.cookies(base)).find(c => c.name === 'layer-hint').value, /^1\.0\./,
+      'stale request must not roll back the other tab choice');
+    console.log('ok stylesheet error/timeout/initial failure/rapid switches, denied copy, competing tab and retry');
+    await initialContext.close();
+  }
 } finally {
   await browser?.close();
   server.kill();

@@ -43,3 +43,14 @@ Stage 1 verification correction: the first summary overlooked three failures lis
 - Notes: state belongs to this page visit. Stage 3 now owns atomic CSS replacement, failure/retry, and concurrent requests. Estimate unchanged; real Safari pending.
 
 *— Codex · 2026-12-06 UTC*
+
+## Stage 3 - Bounded switching and recovery
+
+**Original estimate: 0.18**
+**Retrospective stage work: 0.20**
+
+- Changes: atomic stylesheet replacement keeps the working sheet and identifier until success; pending requests cancel stale results. Loads time out after ten seconds. Owned failures restore applied settings without overwriting newer tabs. Initial failures install canonical basic CSS. Retry/Reload and closed copyable Details reuse the existing native disclosure pattern; denied copying offers selection. Clipboard work times out after five seconds. No new diagnostic framework.
+- Verification: LayerSettingTest and FastNavigationLayoutTest passed (8 tests). Browser flow passed CSS abort, ten-second timeout, initial failure/fallback/retry, rapid toggles, another tab superseding a failed request, denied clipboard, and earlier expansion/state checks. Logs: /tmp/pi-stage3-tests.log and /tmp/pi-stage3-browser.log. git diff --check passed; full suite not run.
+- Notes: CSS link errors do not expose HTTP status; Details state that limitation rather than inventing it. Initial reconciliation restarts load tracking. Applied disclosure state changes only after successful replacement. Retrospective 0.20 reflects initial fallback and competing-tab verification; cycle projection remains 0.95. Safari/production acceptance pending.
+
+*— Codex · 2026-12-06 UTC*

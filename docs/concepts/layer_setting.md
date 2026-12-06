@@ -13,3 +13,5 @@ Page HTML never varies by visitor, so static and high-traffic caches keep workin
 Designated public informational disclosures carry `data-layer-expand` only while the flag is enabled. The head bootstrap opens them during parsing when advanced mode is remembered, including nested and later-inserted disclosures. Other native disclosures keep their own behavior.
 
 Activation opens every designated disclosure. Deactivation restores automatic changes while preserving manual summary choices. Unrelated storage and beginner changes do not reopen sections. Individual state lasts for the current page visit; a new advanced visit opens designated sections again.
+
+Stylesheet replacement keeps the last working view until success. A load error or ten-second timeout offers Retry/Reload with closed, copyable Details. Initial failure uses the canonical basic stylesheet. Rollback is allowed only while the failed request still owns the shared choice; a newer tab wins.

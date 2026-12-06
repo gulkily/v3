@@ -3312,3 +3312,6 @@ section.music-page > a.music-listen .meta {
 /* Post location (post_location): the composer's "Add location" status line. */
 .post-location-status { margin: .35rem 0; }
 .post-location-status[data-error="true"] { color: var(--danger, #b00020); }
+
+.layer-failure { margin-block: 1rem; }
+.layer-failure pre { white-space: pre-wrap; overflow-wrap: anywhere; }
