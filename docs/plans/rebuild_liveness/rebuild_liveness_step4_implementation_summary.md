@@ -1,0 +1,34 @@
+> **Feature plan:** [Step 1](./rebuild_liveness_step1_solution_assessment.md) · [Step 2](./rebuild_liveness_step2_feature_description.md) · [Step 3](./rebuild_liveness_step3_development_plan.md) · [Step 4](./rebuild_liveness_step4_implementation_summary.md)
+
+Debug mode: enabled (project marker)
+
+Effort study: `railspike-effort` / `v3/rebuild_liveness`; host ledger [rebuild_liveness.md](../effort_ledger/rebuild_liveness.md). Standing P2 enrollment.
+Extended estimates: enabled
+
+**Cycle estimate: 0.6** (Step 3 projection reaffirmed at Step 4 entry, 2026-12-06)
+
+# Step 4: Implementation Summary — Rebuild liveness
+
+Planning commits: Step 1 `c885cb63a`, Step 2 `bfc759835`, Step 3 `340ea4d89` on `feat/rebuild-liveness` (branched from `plans/schema-rebuild`, which adds the epic checklist on top of `main` at `6c15b8a0d`). Stage originals copied from Step 3: 0.1, 0.1, 0.08, 0.06, 0.1, 0.12, 0.1, non-additive; copying is not a new rating.
+
+Baseline: smoke set 504/504 and the touched tests (`--smoke` with TaskQueueStoreTest, TaskQueueWorkerTest, DetachedTaskQueueLauncherTest, ReadModelBusyPageTest, ReadModelRequestRebuildTest, DeployPageTest, ReadModelRebuildTaskHandlerTest, TaskQueueCommandTest) 566/566 at `340ea4d89`. No pre-existing failures to fix.
+
+## Stage 1 - Heartbeat and stalled-task release
+
+**Original estimate: 0.1**
+**Retrospective: 0.12**
+
+- Changes:
+  - `SqliteTaskQueueStore::taskHeartbeatAt(int $taskId): ?string` and `releaseStalledTask(int $taskId, ?string $launchedAt = null, int $silentSeconds = 120, ?int $now = null): string` (`alive`, `requeued`, `failed`, `finished`). A queued task whose worker never wrote a line since its start spends one attempt, so a worker that dies before claiming can't restart forever.
+  - `recoverAbandonedRunning()` judges rebuilds by their last progress line, not their claim's age; other task types keep the 900 s claim rule. This also fixes a latent bug: a rebuild running longer than 15 minutes was requeued by cron while still working.
+  - `STALLED_TASK_SILENT_SECONDS = 120`.
+  - `ActivityEvidenceIndex::refresh()` takes an optional progress callback; the builder reports each 200-row batch.
+- Verification:
+  - Measurement on a copy of zenmemes.com's public records (`./v3 import-instance zenmemes.com`, 11,030 records) replayed as one commit per record (11,031 commits): full rebuild 8.0 s locally. Before: longest gap between progress lines 4.09 s, in `index activity evidence` (half the rebuild with no line). After: 0.61 s longest gap of 8.4 s (7%); 629 lines. Same `activity` evidence output before and after (6,548 rows, identical total length). Even at 100× slower on the host, the longest gap stays near 60 s, under the 120 s threshold.
+  - `./v3 test TaskQueueStoreTest TaskQueueWorkerTest ReadModelRebuildTaskHandlerTest ActivityProjectionTest CommitEvidenceLookupTest`: 45/45 passed, including 5 new store tests (alive despite old claim, requeue then fail with circuit open, never-started worker spends an attempt, handed-back task keeps attempts, heartbeat ignores lines from before the claim).
+  - Full suite not run.
+- Notes:
+  - The import of zenmemes.com needed retries (the agent proxy dropped connections to zenmemes.com mid-download) and a seeded `records/instance/public.txt`; the copy has no real Git history, so history was synthesized. Production timings remain unknown.
+- Estimate details: original scope as Step 3; the activity-evidence progress lines were planned ("a line before and after each blocking read") but turned out to need per-batch lines. New understanding, same scope.
+
+*— Claude · 2026-12-06 UTC · Model: Claude Opus 5.5 (claude-opus-5-5)*
