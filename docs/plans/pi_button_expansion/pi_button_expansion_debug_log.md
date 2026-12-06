@@ -77,3 +77,33 @@ The first-paint probe sampled Chromium animation frames on isolated markup; it d
 ### Checks and limitations
 
 Verified the approved planning commits, R1 hashes, local links, referenced files and named test classes, whitespace, and documentation-only scope. Runtime tests and full suite not run. Only Step 3 and navigation/ledger/debug bookkeeping remain uncommitted. The cycle projection changed from 0.90 to 0.95 for new recovery understanding, preserving earlier values.
+
+## 2026-12-06T20:20:48Z — Step 4 handoff
+
+*— Codex · 2026-12-06 UTC*
+
+### Necessary/useful instructions
+
+- Source: RAILSPIKE.md, approval commit gate; step4_implementation_before.md. Verified f335b7e04, 2db9de7fd, and 20a4a219c before implementation. Retain the distinct approved planning checkpoints.
+- Source: step4_implementation_do.md, Stage Boundary Protocol. All eight local stages have separate commits with summary updates, ending at 41de5a469. Corrections to premature verification records were preserved separately at 625a714bf and bd1e2439f, not amended away. Retain final-process-result checks before recording pass status; this execution initially failed that discipline twice and corrected the record.
+- Source: implementation_standards.md, component reuse and final review. Reused mode/storage, native disclosures, metadata rows, profile evidence links, Calendar controls, editorial slots, and diagnostics patterns. Inspection and screenshots prevented a duplicate Music URL and identified grid placement and theme specificity problems. Retain source-backed reuse and rendered verification together.
+- Source: step4_implementation_after.md, verification boundaries. Kept local browser evidence separate from real iPhone Safari and production acceptance. The 320-render matrix completed, but its process later exited 143 during the tail; a separate 80-render run and final core run completed successfully. Retain honest omissions and partial-run accounting.
+
+### Redundant/unnecessary instructions
+
+No supported findings.
+
+### Inapplicable instructions
+
+Schema migration, new dependency approval, and navigation-icon additions do not apply: storage/dependency/destination changes are zero. Full-suite execution is excluded by host policy. No production operation, external message, upload, push, merge, or deployment was performed.
+
+### Uncertain assessments
+
+Real Safari and external provider playback remain unverified. Maintainer comfortable-fit/study acceptance is pending. The 0.95 projection is preserved; the separate 1.05 retrospective reflects ordinary implementation and verification correction. Stage 8's late revision is explicitly dated rather than reconstructed as an earlier forecast. Reliable measured work and independent ratings are unavailable.
+
+### Final checks and handoff
+
+- Passed: final affected correction checks 32/32; browser core including recovery, no-script operation, blocked storage, and draft retention; twenty-theme phone/desktop geometry and supplemental populated Music/Calendar checks; generated/live About parity; syntax, scoped diff, local documentation links, and whitespace.
+- Failed on unchanged baseline as well: four posting/Unicode smoke tests, listed in the summary. Final smoke plus affected selection: 583 run, 579 passed, four baseline failures. Full suite was not run.
+- Pending: maintainer review, real iPhone Safari replay, production release/acceptance, and study acceptance. The summary supplies concrete replay and retry steps.
+- Verified stage commit contents and a clean worktree after 41de5a469. Removed only the disposable baseline worktree; diagnostic logs and screenshots remain under /tmp. This final report is a separate log-only commit, as required by Step 4 After.
