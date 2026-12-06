@@ -30,3 +30,31 @@ Suggestion: None.
 Source: Effort estimation, intake before detailed inspection.
 Observation: The handoff prompt asked for reading AGENTS.md, RAILSPIKE.md and the checklist first; the code had to be read to find what the checklist assumes (for example, that no commit-range updater exists). Intake was therefore not pristine.
 Suggestion: For later epic cycles, allow intake at the epic checklist's cycle section, with exposure disclosed.
+
+## 2026-12-06 UTC — Step 2
+
+*— Claude · 2026-12-06 UTC · Model: Claude Opus 5.5 (claude-opus-5-5)*
+
+### Necessary/useful instructions
+
+Source: step2_feature_description.md, Known user or environment ("Evidence from a different supported platform does not satisfy this condition").
+Observation: Made the plan say that if DreamHost can start a worker, the page-request slice won't be exercised there and is replayed only locally.
+Suggestion: Retain.
+
+Source: RAILSPIKE.md approval commit gate.
+Observation: The approved split also changed the epic checklist, which the gate's include list doesn't name; it went in a separate commit right after the approval commit.
+Suggestion: Name epic checklist updates that record an approved step's decision as allowed in, or right after, the approval commit.
+
+### Redundant/unnecessary instructions
+
+No supported findings.
+
+### Inapplicable instructions
+
+Source: step2_feature_description.md, documentation-only fields.
+Observation: Application change.
+Suggestion: None.
+
+### Uncertain assessments
+
+No supported findings.
