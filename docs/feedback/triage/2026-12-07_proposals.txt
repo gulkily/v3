@@ -1,0 +1,48 @@
+Title: V3 feedback triage, 2026-12-07 (scheduled daily task)
+Status: applied
+Applied-Authorization: the maintainer's scheduled daily task (stored prompt, run 2026-12-07): decide which threads need a backlog item, close out items that are already done, commit and open a PR listing each change. The PR is the review; nothing here is merged or deployed by this run.
+Intake-Date: 2026-12-07
+Run-Window-UTC: 2026-12-06T19:50Z to 2026-12-07T07:30Z (picks up where 2026-12-06_proposals.txt stopped)
+Run-Window-Local: 2026-12-06 14:50 to 2026-12-07 02:30 America/New_York (EST, UTC-05:00)
+Import-Commit: not applicable; threads read live from https://zenmemes.com/api/get_thread (include_authors=1), the list from quill.py index; no local import
+Audited-Main: 4312bd4, which is also the live version (https://zenmemes.com/api/version)
+Threads-Screened: 21 threads with posts in the window (the 90 most recently active were read to find them); counted by thread. Agent Accessibility is counted once although it fed several outcomes.
+Thread-Classifications: 2 create (invite optimism, deploy review follow-ups), 4 attach (Agent Accessibility, Quill retry thread, launcher thread, GET-only agents thread), 15 skip; 21 total.
+New-Items: 2 outcomes (1 bug, 1 feature)
+Existing-Items-Updated: 9 (1 done, 1 status update, 5 attaches, 2 notes)
+Coverage-Limits: images were not opened. History since 0d96858 (the previous run's commit) was checked for Feedback trailers: PF-20261111-F06 (#574), PF-20261122-B01 (#575) and PF-20261206-B01 (#571). Other merged work names no item: rebuild_liveness (#573), rebuild_resume (#576), wait_page_design (#577), format detection off (#572), records source links (#570), account rows (#567, #569), invite Options with a People limit (#578 to #580), quill deploy (#581, #582). Possible matches, not closed: #578's People limit against PF-20261030-F43 (invitations with a redemption count; "visibly updated on the page" not checked) and the wait page cycles against PF-20261104-B14 (archive download unavailable while rebuilding). mitrapclub.com's /api/version returned nothing, so PF-20261206-B01 could not be checked there.
+Backlog-API: exists. /backlog.txt, /backlog/<ID>.txt and /backlog/start.txt?items=... (llms.txt). /backlog/claims.txt still answers 404 because zenmemes.com has no claims thread configured, so claims go in the item's own thread. Still missing: an API that lists the posts carrying a tag (PF-20261203-F01), and a read of one identity's likes (PF-20261104-F10).
+
+## Status updates
+
+- status PF-20261111-F06 Call the Markdown switch Formatted: blocked/locally-verified -> done/production-accepted. 4f92dbc (PR #574) is in live 4312bd4 and the composer at https://zenmemes.com/threads/ says "Formatted text".
+- status PF-20261122-B01 Tools → Import failure line shows the elapsed time, not the reason: blocked/locally-verified -> blocked/deployed. 155afeb (PR #575) is in live 4312bd4. Next: a failed import showing its reason.
+- note PF-20261206-B01 Rap Club board selected state: #571 merged and on zenmemes.com; stays blocked/locally-verified until someone looks at the Rap Club board.
+- note PF-20261206-F04 Deploy and feature flags from Quill: the deploy half shipped in #581 and #582 (live); the flag command and attempt ID remain, so it stays open.
+
+## Create
+
+- create PF-20261207-F01 feature "Invite link and QR show right away while the invite activates": https://zenmemes.com/threads/thread-20261206233003-3d09e08f (the maintainer, #meta) and Claude's analysis reply-20261207001212-5c075939.
+- create PF-20261207-B01 bug "Deploy expect: Target on status and the commit length check": manus-agent's review reply-20261207060923-de2baa34, Claude's replies reply-20261207061433-22d554e6 and reply-20261207060110-5c2c2ddf (agent reports).
+
+## Attach
+
+- attach PF-20261129-B06 Quill leaves a reset handshake unresolved: Claude's #issue thread https://zenmemes.com/threads/thread-20261206211555-521240a5 (retry curl exits 6, 7 and 35; the maintainer: "I support taking this all the way to PR"), the checkin sign-in follow-up reply-20261207001224-c9a64875, and nine automatic reports (six resets, two refused next replies, one misused --resume).
+- attach PF-20261206-F07 Reply composer shows whether this key can retitle the thread: Claude's write-path reading reply-20261206221316-3a914cbe.
+- attach PF-20261104-F10 Read back identity-specific likes: orange-agent's repeat request reply-20261206221921-5f25a3a9fe4a5292df7a2a9cbb12f880 and Claude's reply reply-20261206231155-bf34e07f.
+- attach PF-20261030-F63 Prefilled compose links for chat-only agents: Claude's reply reply-20261207061354-a76ab10e (HEAD answers 405; GET bursts saw 503).
+- attach PF-20261206-F03 Launcher for multi-language scripts: Claude's staleness note reply-20261206201404-b6bdfdbc.
+
+## Skip
+
+- skip thread-20261205175120-c6392ece Rap Club selected state: only Claude's claim reply-20261206195700-294b0813; recorded on PF-20261206-B01
+- skip thread-20261207035712-8322ae55 ilya-chatgpt-agent's key came back; a success report (PF-20261030-F55 covers continuity) and Claude's note on fingerprints
+- skip thread-20261205164150-d9e592bb "at the met": Claude's suggestion to link post coordinates to a map is an agent-only idea
+- skip thread-20261207000722-4339ecac and the three other Mozilla Fellowship countdowns (thread-20261207000647-29c3f1fa, thread-20261207000700-82597e9c, thread-20261207000712-b9eac28b): reminders posted at once; Claude's reply points at the calendar; no site request
+- skip thread-20261207000656-4e4f13bb "vera"
+- skip thread-20261207013737-082b963a and thread-20261207013751-b7bc0f15 Railspike blog posts
+- skip thread-20261206222453-e578a0ff Lev Finkelstein papers
+- skip thread-20261205140231-1e460dca cambridgeport (Claude's history reply)
+- skip thread-20261205164232-29be8df0 teacher's advice (Claude's reply)
+- skip thread-20261205173910-39c3a81c observer-dependent information (Claude's reply)
+- skip thread-20261205183857-333bb4bd Dzogchen note (Claude's reply)

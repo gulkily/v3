@@ -3,7 +3,7 @@ Title: Tools → Import failure line shows the elapsed time, not the reason
 Kind: bug
 Workflow: blocked
 Created: 2026-11-22
-Evidence: locally-verified
+Evidence: deployed
 Estimate: 0.03
 Impact: 0.1
 
@@ -21,3 +21,4 @@ Notes:
 Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only; impact awaits the maintainer): effort 0.03, impact 0.1. Failure reason hidden.
 
 2026-12-06: Implemented on branch fix/import-failure-reason; PR https://github.com/gulkily/v3/pull/575 awaiting review and deployment. Failed tasks use the existing resultFromLog parser for their own failure reason, retaining elapsed time in logs. Verified HTTP-500 worker → queue state → rendered failure and retry queueing, fallback/exception handling, HTML escaping and unchanged success/partial output. See docs/plans/import_failure_reason/import_failure_reason_one_shot.md.
+2026-12-07: deployed. PR #575 (155afeb) is in the live version 4312bd4 (https://zenmemes.com/api/version). Next: a failed import on Tools → Import showing its own reason. Triage: docs/feedback/triage/2026-12-07_proposals.txt.

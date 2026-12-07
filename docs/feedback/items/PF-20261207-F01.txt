@@ -1,0 +1,16 @@
+ID: PF-20261207-F01
+Title: Invite link and QR show right away while the invite activates
+Kind: feature
+Workflow: untriaged
+Created: 2026-12-07
+Evidence: unknown
+
+Request:
+The maintainer: "the invite generation sometimes lags based on server time, can we make it client-side/optimistic?"
+
+Sources:
+- https://zenmemes.com/threads/thread-20261206233003-3d09e08f
+- https://zenmemes.com/posts/reply-20261207001212-5c075939
+
+Notes:
+2026-12-07: filed by the daily triage run. Claude's reply (reply-20261207001212-5c075939, agent analysis): the token is already made in the browser (randomToken() in public/assets/invite_issuance.js), so the link and QR are known before any request; the wait is up to four requests in a row (published key check, forced re-authentication, prepare_invitation, create_prepared_invitation). Agent suggestion: draw the QR at once, greyed out with "Activating..." until finalize returns ok, and have redemption retry inspect_invitation for a few seconds instead of failing on a token the server has not stored yet. Related: PF-20261104-F71 (optimistic posting UI) and PF-20261104-B03 (invite redemption appears unresponsive).
