@@ -38,7 +38,7 @@ final class TemplateRenderer
         'activity.php' => ['/assets/activity.css', '/assets/access-history.css'],
         'account_key.php' => ['/assets/identity.css', '/assets/account.css'],
         'bookmarklets.php' => ['/assets/tools.css'],
-        'invites.php' => ['/assets/invitations.css', '/assets/identity.css'],
+        'invites.php' => ['/assets/compose.css', '/assets/invitations.css', '/assets/identity.css'],
         'post.php' => ['/assets/identity.css', '/assets/content-interactions.css', '/assets/tool-details.css'],
         'profile.php' => ['/assets/identity.css'],
         'root_approval.php' => ['/assets/identity.css'],

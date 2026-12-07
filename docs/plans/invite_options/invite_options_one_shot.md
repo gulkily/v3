@@ -1,6 +1,6 @@
 # Invite form Options: one-shot record
 
-Cycle: `v3/invite_options`; Mode: one-shot; Record/index: [plans index](../README.md).
+Cycle: `v3/invite_options`; Mode: one-shot; Record/index: [plans index](../README.md). Debug: [log](invite_options_debug_log.md).
 
 Debug mode: enabled (project marker `.railspike_debug_on`)
 
@@ -12,7 +12,7 @@ Storage changes: none.
 
 **Cycle estimate: 0.12**
 
-Status: plan committed; next permitted action: implement and verify.
+Status: implemented and committed; next permitted action: maintainer review.
 
 Original request (the maintainer, 2026-12-07 UTC, chat): asked to make an existing zenmemes.com invite good for 15 people; told the limit is signed into the invite at issuance, he answered: "I need the invite form to have like an options thing, just like the compose form. An options thing can have the invite limit."
 
@@ -36,12 +36,34 @@ Verification and recovery plan: `./v3 test --smoke InvitationIssuanceTest` (runs
 
 Starting revisions and branch: `feat/invite-options` from `origin/main` `9053503`.
 
-Planning commit: pending.
+Planning commit: `5e29419`.
 
 Study history:
 - 2026-12-07 UTC, intake and execution entry: **0.12**. Claude, single exposed rater. Scope v1. Reference R1, hashes not re-verified.
+- 2026-12-07 UTC, closeout: retrospective **0.12**, as estimated; the pending-count correction offset a smaller template change than expected.
 
 Dated execution history:
-- 2026-12-07: plan written.
+- 2026-12-07: plan written and committed (`5e29419`).
+- 2026-12-07: `invites.php` gets an Options disclosure (the composer's markup and classes, `data-compose-disclosure="invite"`) with a People number field, value and summary from the site's `inviteMaxRedemptions`. Both intro sentences are rendered with the non-matching one `hidden`; the count and the QR caption's people part are in spans the script updates.
+- 2026-12-07: `invite_issuance.js` reads People at submit; a count outside 1–1000 (or not a whole number) shows "Enter a number of people from 1 to 1000 under Options.", opens Options and focuses the field, and signs nothing. Editing People switches the intro sentence. The issued count sets the QR caption.
+- 2026-12-07, correction found while writing tests: a lost response leaves a pending invite that was signed with the old count. The pending state now carries its count, the People field is disabled until the re-check ends, and the caption uses the signed count.
+- 2026-12-07: `compose_disclosure.js` summarises the `invite` kind as "Up to N people" (empty for one), matching the server. `compose.css` gains one rule sizing a number input in an Options row like the select; `TemplateRenderer` adds `compose.css` to the invites page.
+- 2026-12-07: [invitation lifecycle](../../concepts/invitation_lifecycle.md) compatibility note updated.
+
+Reuse decisions confirmed: as planned. The destination toggle stays where it was (out of scope).
+
+Enhancement requests: none.
+
+Verification:
+- `./v3 test --smoke InvitationIssuanceTest`: 520 run, 520 passed (includes `tests/browser/invitation_issuance.cjs`, which now covers 15 people sent as `max_redemptions=15` with the caption, 1 sending none, six invalid values signing nothing, and a lost response keeping its signed count). Full suite not run.
+- `node tests/browser/compose_disclosure.mjs`: ok.
+- Visual: the rendered template inside a zenmemes.com page shell with local assets, 375 px wide, in Gloss, Dark, Underground and Bubblegum, Options closed (1 person) and open (25): the row and number field follow each theme. Scripts were not run in that preview.
+- Not checked: issuing a real invite on a running instance, and the maintainer's phone on production.
+
+Outcome: delivered. Generate invite has Options → People; a 15-person link is set there before generating. Existing links keep the limit they were signed with.
+
+Final review: diff limited to the recorded files plus tests and the concept note; no new component; no storage change.
+
+Commit/merge/publication status: implementation commit pending at time of writing; pushed as `feat/invite-options` with a PR; not merged or deployed.
 
 *— Claude · 2026-12-07 UTC*

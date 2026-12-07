@@ -5,7 +5,7 @@ const assert = require('node:assert/strict');
 const { webcrypto } = require('node:crypto');
 const assets = path.resolve(__dirname, '../../public/assets');
 
-function invitationPage(settings = undefined) {
+function invitationPage(settings = undefined, options = {}) {
   const node = (extra = {}) => ({ hidden: false, value: '', dataset: {}, listeners: {},
     addEventListener(name, fn) { this.listeners[name] = fn; },
     setAttribute() {}, focus() {}, select() {}, ...extra });
@@ -18,12 +18,18 @@ function invitationPage(settings = undefined) {
   const rectangles = [];
   const context = { fillRect(...args) { rectangles.push([this.fillStyle, ...args]); } };
   const canvas = node({ getContext() { return context; } });
-  const form = node({ elements: { include_destination: node({ checked: false }), destination: node() },
+  // Options → People, when the test gives a value; without it the page falls back to the site setting.
+  const people = options.people === undefined ? null : node({ value: options.people, disabled: false, closest() { return peopleOptions; } });
+  const peopleOptions = { open: false };
+  const caption = node({ textContent: '' });
+  const introGroup = node({ hidden: true }), introSingle = node(), introCount = node({ textContent: '' });
+  const form = node({ elements: { include_destination: node({ checked: false }), destination: node(), ...(people ? { max_redemptions: people } : {}) },
     querySelector(selector) { return selector === 'button[type="submit"]' ? submit : null; } });
   const nodes = { '[data-invitation-issue-form]': form, '[data-role=invitation-feedback]': feedback,
     '[data-role=invitation-result]': result, '[data-role=invitation-link]': link,
     '[data-action=copy-invitation-link]': copy, '[data-role=invitation-qr]': qr,
-    '[data-role=invitation-qr-code]': canvas };
+    '[data-role=invitation-qr-code]': canvas, '[data-role=invite-people-caption]': caption,
+    '[data-invite-intro=group]': introGroup, '[data-invite-intro=single]': introSingle, '[data-role=invite-people-count]': introCount };
   const root = { querySelector(selector) { return nodes[selector] || null; }, ...(settings ? { dataset: settings } : {}) };
   const document = node({ querySelector() { return root; } });
   const calls = [], payloads = [];
@@ -72,7 +78,7 @@ function invitationPage(settings = undefined) {
   vm.runInContext(fs.readFileSync(path.join(assets, 'qr_canvas.js'), 'utf8'), sandbox);
   vm.runInContext(fs.readFileSync(path.join(assets, 'invite_issuance.js'), 'utf8'), sandbox);
   document.listeners.DOMContentLoaded();
-  return { state, window, form, submit, feedback, result, link, copy, qr, canvas, calls, payloads, rectangles,
+  return { state, window, form, submit, people, peopleOptions, caption, introGroup, introSingle, introCount, feedback, result, link, copy, qr, canvas, calls, payloads, rectangles,
     themeChanged: () => themeChanged(), stylesheetLoaded: () => document.listeners.load({target:{tagName:'LINK',rel:'stylesheet'}}),
     issue: () => form.listeners.submit({ preventDefault() {} }) };
 }
@@ -141,6 +147,39 @@ async function main() {
   const groupExpiry = Date.parse(groupPrepare.get('expires_at'));
   assert(groupExpiry >= groupIssuedAfter + groupLifetime - 1000 && groupExpiry <= Date.now() + groupLifetime);
   assert.equal(group.result.hidden, false);
+  // Options → People overrides the site setting for this link.
+  const fifteen = invitationPage(undefined, { people: '15' });
+  fifteen.people.listeners.input();
+  assert.equal(fifteen.introGroup.hidden, false);
+  assert.equal(fifteen.introSingle.hidden, true);
+  assert.equal(fifteen.introCount.textContent, '15');
+  await fifteen.issue();
+  assert.equal(fifteen.calls.find(call => call.endpoint === '/api/prepare_invitation').values.get('max_redemptions'), '15');
+  assert.equal(fifteen.caption.textContent, ' · up to 15 people');
+  assert.equal(fifteen.result.hidden, false);
+  const one = invitationPage({ inviteMaxRedemptions: '25' }, { people: '1' });
+  await one.issue();
+  assert.equal(one.calls.find(call => call.endpoint === '/api/prepare_invitation').values.has('max_redemptions'), false, 'one person sends no limit');
+  assert.equal(one.caption.textContent, '');
+  for (const bad of ['', '0', '1001', '2.5', '-3', 'ten']) {
+    const invalid = invitationPage(undefined, { people: bad });
+    invalid.people.listeners.input();
+    await invalid.issue();
+    assert.equal(invalid.calls.length, 0, 'nothing signed for ' + JSON.stringify(bad));
+    assert.match(invalid.feedback.textContent, /from 1 to 1000/);
+    assert.equal(invalid.peopleOptions.open, true);
+    assert.equal(invalid.submit.disabled, false);
+  }
+  // A lost response keeps the count it was signed with; the field is locked until the re-check ends.
+  const pendingGroup = invitationPage(undefined, { people: '15' }); pendingGroup.state.failure = 'lost';
+  await pendingGroup.issue();
+  assert.equal(pendingGroup.people.disabled, true);
+  pendingGroup.people.value = '3';
+  pendingGroup.state.failure = '';
+  await pendingGroup.issue();
+  assert.equal(pendingGroup.calls.filter(call => call.endpoint === '/api/prepare_invitation').length, 1);
+  assert.equal(pendingGroup.caption.textContent, ' · up to 15 people');
+  assert.equal(pendingGroup.people.disabled, false);
   assert.equal(page.result.hidden, false);
   assert.equal(page.qr.hidden, false);
   assert.equal(page.feedback.hidden, true);
