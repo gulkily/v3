@@ -8,14 +8,15 @@ use RuntimeException;
 use Throwable;
 
 /**
- * Body of the isolated render workers (scripts/high_traffic_render.php and
- * scripts/tour_render.php). The parent invokes a worker with an argument
+ * Body of the isolated render workers (scripts/high_traffic_render.php,
+ * scripts/tour_render.php and scripts/wait_page_render.php). The parent invokes a worker with an argument
  * array; visitor state is never inherited.
  */
 final class SharedRenderWorker
 {
     public const HIGH_TRAFFIC = 'high_traffic';
     public const TOUR = 'tour';
+    public const WAIT_PAGE = 'wait_page';
 
     /** @param list<string> $argv */
     public static function run(array $argv, string $kind): int
@@ -40,9 +41,11 @@ final class SharedRenderWorker
             $report('rendering HTML and copying referenced assets');
             $builder = new StaticArtifactBuilder($project, $repository, $database, $assets, $report);
             $stale = $context['state']['absent'] !== [];
-            $html = $kind === self::TOUR
-                ? $builder->renderTourRoute($route, allowStaleReadModel: $stale)
-                : $builder->renderHighTrafficRoute($route, allowStaleReadModel: $stale);
+            $html = match ($kind) {
+                self::TOUR => $builder->renderTourRoute($route, allowStaleReadModel: $stale),
+                self::WAIT_PAGE => $builder->renderWaitPage(allowStaleReadModel: $stale),
+                default => $builder->renderHighTrafficRoute($route, allowStaleReadModel: $stale),
+            };
             $report('validating rendered candidate');
             HighTrafficPublication::validate($context);
             fwrite(STDOUT, $html);

@@ -339,6 +339,20 @@ async function pageVersion(response) {
   return match ? match[1] : null;
 }
 
+// What this device keeps for an address when the network can't answer it: the compose pages,
+// offline health, the outbox, or the offline reader. Null when nothing fits.
+async function offlineFallback(request) {
+  const url = new URL(request.url);
+  if (request.method === "GET" && composePageFor(url)) return (await offlineComposePage(url)) || null;
+  const fallbackUrl = (url.pathname === "/offline" || url.pathname === OFFLINE_HEALTH_URL)
+    ? OFFLINE_HEALTH_URL
+    : url.pathname === OFFLINE_OUTBOX_URL || url.pathname === "/tools/outbox"
+      ? OFFLINE_OUTBOX_URL
+    : supportsOfflineNavigation(url) ? OFFLINE_READER_URL : null;
+  if (!fallbackUrl) return null;
+  return (await cachedResponse(await caches.open(CACHE_NAME), fallbackUrl)) || null;
+}
+
 async function networkFirstNavigation(event) {
   const request = event.request;
   // Settle the preload even when another response answers, so the browser does not cancel it noisily.
@@ -366,23 +380,15 @@ async function networkFirstNavigation(event) {
     if (target) navCopyRefreshes.delete(target.path);
     const network = (async () => (await earlyFetch) || (await preload) || (await fetch(request)))();
     const { response, reader } = await networkOrReader(event, target, network);
+    // The site is updating (its wait page): show what this device keeps, like offline; else the wait page.
+    if (!reader && response && response.status === 503 && response.headers.get("X-V3-Wait") === "1") {
+      return (await offlineFallback(request)) || response;
+    }
     if (target && !reader && keepable(response)) event.waitUntil(keepCopy(target, response.clone()).catch(() => {}));
     return response;
   } catch (error) {
-    const url = new URL(request.url);
-    if (request.method === "GET" && composePageFor(url)) {
-      const page = await offlineComposePage(url);
-      if (page) return page;
-      throw error;
-    }
-    const fallbackUrl = (url.pathname === "/offline" || url.pathname === OFFLINE_HEALTH_URL)
-      ? OFFLINE_HEALTH_URL
-      : url.pathname === OFFLINE_OUTBOX_URL || url.pathname === "/tools/outbox"
-        ? OFFLINE_OUTBOX_URL
-      : supportsOfflineNavigation(url) ? OFFLINE_READER_URL : null;
-    if (!fallbackUrl) throw error;
-    const shell = await cachedResponse(await caches.open(CACHE_NAME), fallbackUrl);
-    if (shell) return shell;
+    const page = await offlineFallback(request);
+    if (page) return page;
     throw error;
   }
 }

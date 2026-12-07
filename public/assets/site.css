@@ -2820,6 +2820,88 @@ section.music-page > a.music-listen .meta {
   }
 }
 
+/* The saved wait page sits in the site's own layout: one centred column. */
+.stack.wait-page {
+  width: 100%;
+  max-width: 36rem;
+  margin: clamp(1.5rem, 8vh, 5rem) auto;
+}
+
+.wait-page .wait-page__message {
+  color: var(--ink-soft);
+  font-size: 1.1rem;
+  line-height: 1.5;
+}
+
+/* The top Zen meme, while you wait. */
+.wait-page__meme {
+  margin: 1.5rem 0 0;
+}
+
+/* A saved page read during an update: says so, with the way back. */
+.saved-copy-banner {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  align-items: center;
+  justify-content: center;
+  padding: 0.6rem 1rem;
+  border-bottom: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--ink-soft);
+  font-size: 0.95rem;
+  text-align: center;
+}
+
+.saved-copy-banner p,
+.saved-copy-banner form {
+  margin: 0;
+}
+
+/* A known count: a plain bar that fills, no looping. */
+.wait-page__progress--known::after {
+  content: none;
+}
+
+.wait-page__progress--known > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--active-line);
+}
+
+.wait-page__facts {
+  margin: 0.75rem 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--ink-soft);
+  line-height: 1.5;
+}
+
+.wait-page__links {
+  margin-top: 2rem;
+  color: var(--ink-soft);
+}
+
+.wait-page__links p {
+  margin: 0 0 0.35rem;
+  font-size: 0.9rem;
+}
+
+.wait-page__links ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+  align-items: center;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.wait-page__links form {
+  margin: 0;
+}
+
 /* Replies still on this device (Outbox), listed above a thread's reply composer; dashed so they never read as published. */
 .outbox-unsent {
   display: grid;

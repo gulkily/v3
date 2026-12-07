@@ -46,6 +46,8 @@ final class AutomaticReadModelRebuild
          * @var (\Closure(\Closure(string):void):string)|null
          */
         private readonly ?\Closure $advanceRebuild = null,
+        /** Runs once a page-request slice finishes the rebuild (saves the wait page); its errors are ignored. */
+        private readonly ?\Closure $afterSliceRebuild = null,
     ) {
     }
 
@@ -259,6 +261,11 @@ final class AutomaticReadModelRebuild
         }
         if ($outcome === 'done') {
             $store->markCompleted($taskId, $claimedAt);
+            try {
+                $this->afterSliceRebuild?->__invoke();
+            } catch (Throwable) {
+                // Optional follow-up; the rebuild is done either way.
+            }
         } else {
             $store->requeueClaimed($taskId, $claimedAt);
         }

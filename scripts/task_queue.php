@@ -257,8 +257,11 @@ try {
                 new ReadModelRebuildTaskHandler(
                     $repositoryRoot,
                     $databasePath,
-                    static function () use ($store, $projectRoot, $usesInstancePaths): void {
+                    static function () use ($store, $projectRoot, $usesInstancePaths, $repositoryRoot, $databasePath): void {
                         $store->enqueue(SqliteTaskQueueStore::PUBLISH_OFFLINE_SNAPSHOT, 'offline-snapshot');
+                        // The wait page in the site's layout, for the next rebuild; never fails this one.
+                        \ForumRewrite\Host\SavedWaitPage::startRefresh($projectRoot, $repositoryRoot, $databasePath,
+                            \ForumRewrite\Support\DeploymentSettings::value('FORUM_PUBLIC_ARTIFACT_ROOT') ?: ($projectRoot . '/public'));
                         if ($usesInstancePaths) try {
                             (new \ForumRewrite\Tour\TourRefreshLauncher($projectRoot))->startIfDue(\ForumRewrite\Tour\TourSnapshots::forProject($projectRoot));
                         } catch (Throwable) {

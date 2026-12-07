@@ -210,6 +210,13 @@ final class Application
                 (new \ForumRewrite\Write\SignedPostTransaction($this->repositoryRoot))->recover();
             });
         }
+        // Images need no read model. On public boards they keep loading while it rebuilds, for the
+        // wait page's Zen meme and the saved copy; members-only boards keep their gate below.
+        if (str_starts_with($path, '/images/') && !$this->approvedMembersOnlyEnabled()) {
+            (new \ForumRewrite\Http\ImageController($this->routeServices(), $this->repositoryRoot, $this->featureFlags()))->serve($method, substr($path, strlen('/images/')));
+            return;
+        }
+
         $this->ensureReadModel();
 
         if ($path === '/local' && in_array($method, ['GET', 'HEAD'], true) && \ForumRewrite\Support\LocalDevelopmentImport::enabled($_SERVER)) {
@@ -890,6 +897,18 @@ final class Application
                 return;
             }
             $this->sendHtml((new \ForumRewrite\Http\AgentPageController($this->renderPageTemplate(...), $this->pdo()))->render($query['sort'] ?? null, $query['tag'] ?? null), 200);
+            return;
+        }
+
+        if ($path === \ForumRewrite\Host\SavedWaitPage::RENDER_ROUTE) {
+            // Only the CLI render worker renders the wait page to save it; visitors never see its slots.
+            if (PHP_SAPI !== 'cli' || $method !== 'GET') {
+                $this->sendText("Not found.\n", 404);
+                return;
+            }
+            // The top Zen meme, saved with the page; its image is copied beside it by SavedWaitPage::refresh().
+            $zen = \ForumRewrite\View\ZenStripModule::load($this->pdo(), $this->repositoryRoot, $this->featureFlags(), 1);
+            $this->sendHtml($this->renderPageTemplate('wait.php', ['meme' => $zen['threads'][0] ?? null], \ForumRewrite\Host\SavedWaitPage::TITLE_SLOT, ''), 200);
             return;
         }
 
@@ -1782,6 +1801,7 @@ final class Application
             $this->projectRoot,
             // With no worker, page requests finish a schema rebuild a few seconds at a time.
             advanceRebuild: fn (\Closure $report): string => (new \ForumRewrite\TaskQueue\ReadModelRebuildSlice($this->repositoryRoot, $this->databasePath))->advance($report),
+            afterSliceRebuild: fn (): bool => \ForumRewrite\Host\SavedWaitPage::startRefresh($this->projectRoot, $this->repositoryRoot, $this->databasePath, $this->artifactRoot ?? $this->projectRoot . '/public'),
         );
         // After a schema change no page works until the rebuild is done. Behind a hosting web
         // server, a rebuild inside a page request can be cut off by the host's time limit, after

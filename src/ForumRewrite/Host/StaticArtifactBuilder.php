@@ -146,6 +146,15 @@ final class StaticArtifactBuilder
         return $this->renderPublicRoute($route, $allowStaleReadModel);
     }
 
+    /** The wait page with its slots, for {@see SavedWaitPage}: the same logged-out render. */
+    public function renderWaitPage(bool $allowStaleReadModel = false): string
+    {
+        if ($_COOKIE !== []) {
+            throw new RuntimeException('Wait page rendering requires an isolated session context.');
+        }
+        return $this->renderPublicRoute(SavedWaitPage::RENDER_ROUTE, $allowStaleReadModel);
+    }
+
     private function renderPublicRoute(string $route, bool $allowStaleReadModel): string
     {
         if (FeatureFlagEvaluator::forApplication($this->repositoryRoot, $this->projectRoot)

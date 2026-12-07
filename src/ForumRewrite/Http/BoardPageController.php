@@ -217,32 +217,9 @@ final class BoardPageController
      */
     private function zenStrip(bool $homeFirstPage): ?array
     {
-        $tags = \ForumRewrite\SiteProfileRegistry::zenStripTags();
-        if (!$homeFirstPage || $tags === [] || !$this->routeServices->featureFlags()->isEnabled(FeatureFlagRegistry::ZEN_STRIP_ENABLED)) {
-            return null;
-        }
-        $pdo = $this->routeServices->pdo();
-        $threads = \ForumRewrite\ReadModel\ZenStrip::load($pdo, $tags);
-        if ($threads === []) {
-            return null;
-        }
-        $imagesEnabled = $this->routeServices->featureFlags()->isEnabled(FeatureFlagRegistry::LIST_THUMBNAILS_ENABLED);
-
-        $threads = \ForumRewrite\Images\ListThumbnails::attach($pdo, $this->repositoryRoot, $imagesEnabled, $threads, 'root_post_id', true);
-        // The featured meme's box shows a tiny blurred stand-in from the first paint, until the image arrives.
-        if (isset($threads[0]['thumbnail']['reference'])) {
-            try {
-                $store = new \ForumRewrite\Images\ThumbnailStore(new \ForumRewrite\Images\ImageStore($this->repositoryRoot));
-                $threads[0]['thumbnail']['placeholder'] = $store->inline($threads[0]['thumbnail']['reference']);
-            } catch (\RuntimeException) {
-                // No stand-in; the box keeps its plain background.
-            }
-        }
-
-        $allHref = $this->routeServices->featureFlags()->isEnabled(FeatureFlagRegistry::IMAGE_GALLERY_ENABLED)
-            ? '/gallery/?view=zen'
-            : '/tags/' . implode('+', $tags);
-        return ['threads' => $threads, 'allHref' => $allHref];
+        return $homeFirstPage
+            ? \ForumRewrite\View\ZenStripModule::load($this->routeServices->pdo(), $this->repositoryRoot, $this->routeServices->featureFlags())
+            : null;
     }
 
     /**

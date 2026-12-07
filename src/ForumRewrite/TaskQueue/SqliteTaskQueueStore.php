@@ -347,6 +347,29 @@ final class SqliteTaskQueueStore
         return $times;
     }
 
+    /**
+     * How long the last finished task of this type before $beforeId took, from queued to done
+     * (restarts included: what a visitor waited). Null when there is none or its times are missing.
+     */
+    public function previousCompletedDuration(string $type, int $beforeId): ?int
+    {
+        $this->assertAllowedType($type);
+        $stmt = $this->pdo->prepare(
+            "SELECT requested_at, completed_at FROM internal_tasks
+             WHERE type = :type AND status = 'completed' AND id < :before_id
+             ORDER BY id DESC LIMIT 1"
+        );
+        $stmt->execute(['type' => $type, 'before_id' => $beforeId]);
+        $row = $stmt->fetch();
+        if ($row === false) {
+            return null;
+        }
+        $requested = strtotime((string) ($row['requested_at'] ?? ''));
+        $completed = strtotime((string) ($row['completed_at'] ?? ''));
+
+        return $requested === false || $completed === false ? null : max(0, $completed - $requested);
+    }
+
     public function recentTaskProgress(int $limit = 25): array
     {
         $stmt = $this->pdo->prepare(

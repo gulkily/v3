@@ -9,7 +9,6 @@ use ForumRewrite\BrowserRuntimeProfile;
 use ForumRewrite\Docs\PlatformDocsCatalog;
 use ForumRewrite\Offline\OfflineSnapshotBootstrap;
 use ForumRewrite\Offline\OfflineSnapshotLocator;
-use ForumRewrite\ProfilePresentationContent;
 use ForumRewrite\ReadModel\ReadModelConnection;
 use ForumRewrite\SiteConfig;
 use ForumRewrite\SiteProfileRegistry;
@@ -28,6 +27,10 @@ final class FrontController
     /** Request-scoped memo for activeStaticReleaseRoot(); the controller lives one request. */
     private ?string $activeStaticReleaseRootMemo = null;
     private bool $activeStaticReleaseRootResolved = false;
+
+    /** This request's cookies and members-only setting, for the wait page's saved-copy choice. */
+    private array $requestCookies = [];
+    private ?bool $approvedMembersOnly = null;
 
     public function __construct(
         private readonly string $projectRoot,
@@ -69,6 +72,7 @@ final class FrontController
 
     private function handleRequest(string $method, string $requestUri, array $cookies = []): void
     {
+        $this->requestCookies = $cookies;
         if (\ForumRewrite\Http\ClientDownload::serve($method, $requestUri, $this->publicRoot)) return;
         if ((new \ForumRewrite\Docs\DocsResponder($this->projectRoot, $this->staticHtmlRoot))->serve($method, $requestUri)) {
             return;
@@ -76,6 +80,8 @@ final class FrontController
         // Operators preview the wait pages on a live site without breaking anything; nothing here touches the read model.
         $waitPreview = $method === 'GET' ? (self::WAIT_PREVIEWS[parse_url($requestUri, PHP_URL_PATH) ?: ''] ?? null) : null;
         if ($waitPreview !== null) {
+            // No saved page yet (say, right after the deploy that brought this): start one, never render it here.
+            (new SavedWaitPage($this->projectRoot, $this->repositoryRoot))->startRefreshIfMissing($this->repositoryRoot, $this->databasePath, $this->publicRoot);
             header('Cache-Control: no-store');
             header('X-Robots-Tag: noindex');
             $this->sendHtml(match ($waitPreview) {
@@ -85,8 +91,9 @@ final class FrontController
                     'next_try' => gmdate('Y-m-d\\TH:i:s\\Z', time() + 900),
                     'attempts' => '3 of 3',
                     'error' => 'worker_interrupted: No progress since 2026-12-06T21:00:00+00:00; the worker stopped.',
-                ]),
-                default => $this->renderReadModelRecovery($waitPreview),
+                ], preview: true),
+                'updating' => $this->renderReadModelRecovery('updating', [], new WaitProgress('index posts', 12400, 30000, 250, 170), true),
+                default => $this->renderReadModelRecovery($waitPreview, preview: true),
             }, 200);
             return;
         }
@@ -119,6 +126,7 @@ final class FrontController
             return;
         }
         $approvedMembersOnly = $featureFlags->isEnabled(FeatureFlagRegistry::APPROVED_MEMBERS_ONLY);
+        $this->approvedMembersOnly = $approvedMembersOnly;
 
         $highTraffic = new HighTrafficCache($this->projectRoot, $this->repositoryRoot, $this->databasePath, $this->publicRoot);
         if (!$localDevelopmentRequest && !$approvedMembersOnly && $requestUri !== '/internal/high-traffic/refresh' && HighTrafficAutomation::turnOnEnabled($highTraffic)) {
@@ -204,6 +212,25 @@ final class FrontController
             return;
         }
 
+        $requestPath = parse_url($requestUri, PHP_URL_PATH) ?: '/';
+        // "Read the saved copy" and "Back to the live site": a cookie naming the running rebuild, or none.
+        if ($method === 'POST' && in_array($requestPath, [SavedCopy::START_PATH, SavedCopy::STOP_PATH], true)) {
+            $taskId = $requestPath === SavedCopy::START_PATH && !$approvedMembersOnly && $this->activeStaticReleaseRoot() !== null
+                ? SavedCopy::openTaskId($this->projectRoot) : null;
+            header(SavedCopy::cookieHeader($taskId, !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off'));
+            header('Cache-Control: no-store');
+            header('Location: ' . SavedCopy::returnPath($_SERVER['HTTP_REFERER'] ?? null, $_SERVER['HTTP_HOST'] ?? null), true, 303);
+            return;
+        }
+        $readingSavedCopy = false;
+        if (SavedCopy::chosen($cookies)) {
+            $readingSavedCopy = !$localDevelopmentRequest && !$approvedMembersOnly && $method === 'GET' && SavedCopy::honored($cookies, $this->projectRoot);
+            if (!$readingSavedCopy && $method === 'GET' && SavedCopy::openTaskId($this->projectRoot) === null) {
+                // The rebuild is over: forget the choice.
+                header(SavedCopy::cookieHeader(null, !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off'));
+            }
+        }
+
         if (!$approvedMembersOnly && $cookies === [] && $this->sendStaticDocsResource($method, $requestUri)) {
             return;
         }
@@ -222,7 +249,7 @@ final class FrontController
 
         $runtimeProfile = preg_match('#^/profiles/[^/]+/?$#', parse_url($requestUri, PHP_URL_PATH) ?: '/') === 1
             && !$featureFlags->isEnabled(FeatureFlagRegistry::STATIC_PROFILE_PAGES_ENABLED);
-        $staticArtifact = ($localDevelopmentRequest || $approvedMembersOnly || $runtimeProfile) ? null : $this->resolveStaticArtifactPath($method, $requestUri, $cookies);
+        $staticArtifact = ($localDevelopmentRequest || $approvedMembersOnly || $runtimeProfile) ? null : $this->resolveStaticArtifactPath($method, $requestUri, $readingSavedCopy ? [] : $cookies);
         if ($staticArtifact !== null && is_file($staticArtifact)) {
             (new VisitorStatisticsObserver($this->projectRoot))->record($method, parse_url($requestUri, PHP_URL_PATH) ?: '/');
             $contents = file_get_contents($staticArtifact);
@@ -238,7 +265,7 @@ final class FrontController
                 && \ForumRewrite\Support\FeatureFlags\BackupAvailability::matchesHtml($contents, $featureFlags)
                 // Pages rendered before the on-site Railspike workflow was removed still load its script; re-render them.
                 && !str_contains($contents, '/assets/railspike_workflow.js')) {
-                $this->sendHtml($contents, 200, true);
+                $readingSavedCopy ? $this->sendHtml(SavedCopy::withBanner($contents), 200) : $this->sendHtml($contents, 200, true);
                 return;
             }
         }
@@ -344,6 +371,7 @@ final class FrontController
         $automatic = new AutomaticReadModelRebuild(
             $this->projectRoot,
             advanceRebuild: fn (\Closure $report): string => (new \ForumRewrite\TaskQueue\ReadModelRebuildSlice($this->repositoryRoot, $this->databasePath))->advance($report),
+            afterSliceRebuild: fn (): bool => SavedWaitPage::startRefresh($this->projectRoot, $this->repositoryRoot, $this->databasePath, $this->publicRoot),
         );
         $state = $automatic->request(AutomaticReadModelRebuild::SCHEMA_REASON);
 
@@ -722,17 +750,47 @@ final class FrontController
     }
 
     /** @param array<string, string> $details why a rebuild failed, shown under a closed Details */
-    private function renderReadModelRecovery(string $state, array $details = []): string
+    private function renderReadModelRecovery(string $state, array $details = [], ?WaitProgress $progress = null, bool $preview = false): string
     {
-        [$heading, $message] = match ($state) {
-            'updating', 'rebuilding' => ['Back in a moment', 'We’re updating site data. This page will reload on its own.'],
-            'failed' => ['This update didn’t finish', ($details['next_try'] ?? '') === 'none today'
-                ? 'The site’s data update stopped and won’t try again on its own today. The operator can run it again with ./v3 rebuild.'
-                : 'The site’s data update stopped. It will try again on its own; this page keeps checking.'],
-            default => ['Down for maintenance', 'This site needs maintenance. This page will keep checking.'],
-        };
+        $content = WaitPageContent::forState($state, $details,
+            $progress ?? (in_array($state, ['updating', 'rebuilding'], true) ? $this->currentWaitProgress() : null));
 
-        return $this->renderWaitPage($heading, $heading, $message, $details === [] ? [] : ['step' => 'read-model rebuild'] + $details);
+        return $this->renderWaitPage($content->withSavedCopy(in_array($content->state, ['updating', 'failed'], true) ? $this->savedCopyMode($preview) : null));
+    }
+
+    /** 'offer', 'reading' or null: whether the wait page offers the saved copy. Previews always show the offer when there is a copy. */
+    private function savedCopyMode(bool $preview): ?string
+    {
+        try {
+            $this->approvedMembersOnly ??= FeatureFlagEvaluator::forApplication($this->repositoryRoot, $this->projectRoot)
+                ->isEnabled(FeatureFlagRegistry::APPROVED_MEMBERS_ONLY);
+            if ($this->approvedMembersOnly || $this->activeStaticReleaseRoot() === null) {
+                return null;
+            }
+            if ($preview) {
+                return 'offer';
+            }
+            if (SavedCopy::openTaskId($this->projectRoot) === null) {
+                return null;
+            }
+            return SavedCopy::honored($this->requestCookies, $this->projectRoot) ? 'reading' : 'offer';
+        } catch (Throwable) {
+            return null;
+        }
+    }
+
+    /** The running rebuild's progress from the task queue, or null; never creates the queue file. */
+    private function currentWaitProgress(): ?WaitProgress
+    {
+        try {
+            $path = \ForumRewrite\TaskQueue\TaskQueueDatabaseConfig::path($this->projectRoot);
+            if (!is_file($path)) {
+                return null;
+            }
+            return WaitProgress::forCurrentRebuild(new \ForumRewrite\TaskQueue\SqliteTaskQueueStore(new \PDO('sqlite:' . $path)));
+        } catch (Throwable) {
+            return null;
+        }
     }
 
     private function renderUnexpectedError(): string
@@ -750,40 +808,35 @@ final class FrontController
 
     private function renderBusyError(): string
     {
-        $busyContent = ProfilePresentationContent::busy(SiteProfileRegistry::active());
-
-        return $this->renderWaitPage($busyContent['title'], $busyContent['heading'], $busyContent['message']);
+        return $this->renderWaitPage(WaitPageContent::forState('busy'));
     }
 
-    /**
-     * Shared 503 page that reloads itself: busy read model and site data updates.
-     *
-     * @param array<string, string> $details a failure's step, reason and conditions; shown closed, with Copy
-     */
-    private function renderWaitPage(string $title, string $heading, string $message, array $details = []): string
+    /** Shared 503 page that reloads itself: busy read model and site data updates. */
+    private function renderWaitPage(WaitPageContent $content): string
     {
-        $e = static fn (string $value): string => htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
-        $detailsHtml = '';
-        if ($details !== []) {
-            $lines = [];
-            foreach ($details as $key => $value) {
-                $lines[] = str_replace('_', ' ', (string) $key) . ': ' . $value;
+        // The site's own layout and theme, saved at the end of the last rebuild; else the plain page below.
+        try {
+            $saved = (new SavedWaitPage($this->projectRoot, $this->repositoryRoot))->load();
+            if ($saved !== null) {
+                return SavedWaitPage::fill($saved, $content, self::retryRefreshTag());
             }
-            $lines[] = 'time: ' . gmdate('Y-m-d\TH:i:s\Z');
-            $detailsHtml = '<details class="wait-page__details"><summary>Details</summary><pre>' . $e(implode("\n", $lines)) . '</pre>'
-                . '<button type="button" onclick="var t=this.previousElementSibling.textContent,b=this;navigator.clipboard&&navigator.clipboard.writeText(t).then(function(){b.textContent=\'Copied\';});">Copy</button></details>';
+        } catch (Throwable) {
         }
+        $e = static fn (string $value): string => htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 
         return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
             . '<meta name="format-detection" content="telephone=no, date=no, address=no, email=no">'
             . self::retryRefreshTag()
-            . '<title>' . $e($title) . '</title><link rel="stylesheet" href="/assets/site.css"></head><body class="wait-page">'
+            . '<title>' . $e($content->title) . '</title><link rel="stylesheet" href="/assets/site.css"></head><body class="wait-page">'
             . '<div class="shell"><header class="site-header"><p class="eyebrow">' . $e(SiteConfig::displayName()) . '</p></header>'
-            . '<main class="main"><section class="stack" role="status"><h1>' . $e($heading) . '</h1>'
-            . '<p>' . $e($message) . '</p>'
-            . ($details === [] ? '<div class="wait-page__progress" aria-hidden="true"></div>' : $detailsHtml)
+            . '<main class="main"><section class="stack" role="status"><h1>' . $e($content->heading) . '</h1>'
+            . '<p>' . $e($content->message) . '</p>'
+            . $content->progressHtml() . $content->detailsHtml() . $content->linksHtml()
             . '</section></main></div></body></html>';
     }
+
+    /** Marks a wait page answer, so the service worker can tell it from other errors. */
+    public const WAIT_HEADER = 'X-V3-Wait';
 
     /** Seconds the deploy script waits before polling again. */
     private const RETRY_SECONDS = 10;
@@ -821,6 +874,8 @@ final class FrontController
     private function sendRetryablePage(string $html): void
     {
         header('Retry-After: ' . self::PAGE_RETRY_NOSCRIPT_SECONDS);
+        // The installed app's service worker shows its kept copy instead of this page.
+        header(self::WAIT_HEADER . ': 1');
         $this->sendHtml($html, 503);
     }
 

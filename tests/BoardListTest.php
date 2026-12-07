@@ -612,6 +612,55 @@ final class BoardListTest
         }
     }
 
+    /** The saved wait page carries the top Zen meme; on a public board its image loads while the read model is unavailable. */
+    public function testTheSavedWaitPageCarriesTheTopZenMemeAndItsImageLoadsWithoutTheReadModel(): void
+    {
+        [$repositoryRoot, $databasePath] = $this->createTempEnvironment(0);
+        $imageRoot = $repositoryRoot . '-images';
+        $flag = \ForumRewrite\Support\FeatureFlags\FeatureFlagRegistry::IMAGE_CONTENT_ENABLED;
+        $old = getenv($flag);
+        $saved = new \ForumRewrite\Host\SavedWaitPage(dirname(__DIR__), $repositoryRoot);
+        try {
+            $source = $repositoryRoot . '-meme.png';
+            $canvas = imagecreatetruecolor(900, 600);
+            imagefill($canvas, 0, 0, imagecolorallocate($canvas, 240, 235, 225));
+            imagepng($canvas, $source);
+            $reference = \ForumRewrite\Images\ImageStore::inspect($source, 'A calm pond');
+            (new \ForumRewrite\Images\ImageStore($repositoryRoot))->put($source, $reference);
+            file_put_contents($repositoryRoot . '/records/posts/zen-image.txt', "Post-ID: zen-image\nCreated-At: 2026-07-01T00:00:00Z\nBoard-Tags: zen meme\nSubject: Pond\n\n" . \ForumRewrite\Images\ImageReference::line($reference) . "\n");
+            $this->runCommand($repositoryRoot, 'git add .');
+            $this->runCommand($repositoryRoot, 'git commit -m "Add a Zen meme"');
+            putenv($flag . '=true');
+            $this->render(new Application(dirname(__DIR__), $repositoryRoot, $databasePath), '/threads/?view=all&sort=newest');
+            $pdo = new PDO('sqlite:' . $databasePath);
+            $pdo->exec("INSERT INTO profiles (identity_id,profile_slug,username,username_token,fallback_label,signer_fingerprint,bootstrap_post_id,bootstrap_thread_id,public_key,is_approved,was_approved) VALUES ('id-zen','zen','zen','zen','zen','fp','b','b','k',1,1)");
+            $pdo->exec("UPDATE posts SET author_identity_id = 'id-zen', attribution_counted = 1 WHERE post_id = 'zen-image'");
+            $pdo = null;
+
+            $saved->refresh($repositoryRoot, $databasePath, dirname(__DIR__) . '/public');
+
+            $page = (string) $saved->load();
+            $wide = \ForumRewrite\Images\ThumbnailStore::filename($reference, 'wide');
+            assertStringContains('wait-page__meme', $page);
+            assertStringContains('href="/threads/zen-image"', $page);
+            assertStringContains('src="/images/thumbs/' . $wide . '"', $page);
+
+            // A locked read model (as in a rebuild): pages wait, the meme's image still answers.
+            $holder = new PDO('sqlite:' . $databasePath);
+            $holder->exec('BEGIN EXCLUSIVE');
+            try {
+                $image = $this->render(new Application(dirname(__DIR__), $repositoryRoot, $databasePath, readerWaitMilliseconds: 100), '/images/thumbs/' . $wide);
+            } finally {
+                $holder->exec('ROLLBACK');
+                $holder = null;
+            }
+            assertSame('RIFF', substr($image, 0, 4), 'the image answered without the read model');
+        } finally {
+            putenv($old === false ? $flag : $flag . '=' . $old);
+            exec('rm -rf ' . escapeshellarg($saved->directory) . ' ' . escapeshellarg($imageRoot) . ' ' . escapeshellarg($imageRoot . '-thumbs') . ' ' . escapeshellarg($repositoryRoot . '-meme.png'));
+        }
+    }
+
     private function section(string $html, string $class): string
     {
         preg_match('/<div class="thread-rows ' . $class . '">.*?<\/div>/s', $html, $match);

@@ -31,6 +31,7 @@ Run by: a `./v3` command, another script or class, or "you" (run it by hand).
 | `feedback.php` | `./v3 feedback` | Check and index feedback items ([feedback items](../docs/concepts/feedback_items.md)) |
 | `high_traffic.php` | `./v3 high-traffic` | Enable, inspect and refresh high-traffic mode |
 | `tour.php` | `./v3 tour` | Refresh and inspect the tour page snapshots |
+| `wait_page.php` | `./v3 wait-page` | Save the wait page in the site's layout, or check the saved one ([busy page](../docs/concepts/busy_page.md)) |
 | `restore_images.php` | `./v3 images` | Verify or restore an image backup |
 | `import_instance.php` | `./v3 import-instance` | Import content from another instance |
 | `import_repository_archive.php` | `./v3 import-repository` | Import a repository archive |
@@ -62,6 +63,7 @@ Run by: a `./v3` command, another script or class, or "you" (run it by hand).
 | `php_setup_guidance.sh` | `local_server_dependencies.sh` | Prints PHP install guidance when PHP is missing or too old |
 | `high_traffic_render.php` | `Host/HighTrafficCache` | Worker that renders one cached page in a separate process |
 | `tour_render.php` | `Tour/TourSnapshots` | Worker that renders one tour snapshot in a separate process |
+| `wait_page_render.php` | `Host/SavedWaitPage` | Worker that renders the wait page to save, in a separate process |
 | `terminal_operator_ui_lib.sh` | `terminal_operator_ui.sh` | Shared helpers for the terminal menu |
 | `terminal_dialog.php` | `terminal_operator_ui_lib.sh` | Dialog prompts for the terminal menu |
 | `terminal_llm_editor.php` | `terminal_operator_ui.sh` | LLM settings editor in the terminal menu |

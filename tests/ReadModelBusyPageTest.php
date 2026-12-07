@@ -27,11 +27,46 @@ final class ReadModelBusyPageTest
             assertTrue(in_array('Retry-After: 30', $headers, true), 'busy page sends Retry-After: 30');
             assertStringContains('<noscript><meta http-equiv="refresh" content="30"></noscript>', $body);
             assertStringContains('v3-wait-retry', $body);
+            assertTrue(in_array('X-V3-Wait: 1', $headers, true), 'a wait answer is marked for the service worker');
             assertTrue($elapsed < 4.0, sprintf('busy page took %.2fs; expected about the 2s wait limit', $elapsed));
             assertSame($before, hash_file('sha256', $db), 'a locked read model is not rebuilt by the request');
 
             [$headers] = self::get($server, '/');
             assertStringContains('200', $headers[0]);
+        } finally {
+            $server->close();
+        }
+    }
+
+    /** Each preview says its state in plain words; only updating shows progress, only failed shows Details. */
+    public function testPreviewsShowEachStatesWordsProgressAndLinks(): void
+    {
+        [$server] = SingleRequestHttpTest::server();
+        try {
+            [$headers, $body] = self::get($server, '/preview/site-update');
+            assertStringContains('200', $headers[0]);
+            assertTrue(!in_array('X-V3-Wait: 1', $headers, true), 'a preview is not a wait answer');
+            assertStringContains('Updating the site', $body);
+            assertStringContains('re-reading its history', $body);
+            assertStringContains('Index posts: 12,400 of 30,000', $body);
+            assertStringContains('Started 4 minutes ago', $body);
+            assertStringContains('About 3 minutes left', $body);
+            assertStringContains('wait-page__progress--known', $body);
+            assertStringContains('href="/docs/"', $body);
+            assertStringNotContains('<details', $body);
+
+            [, $body] = self::get($server, '/preview/rebuild-failed');
+            assertStringContains('This update didn’t finish', $body);
+            assertStringContains('It will try again on its own in about 15 minutes', $body);
+            assertStringContains('<details class="wait-page__details">', $body);
+            assertStringNotContains('wait-page__facts', $body);
+
+            [, $body] = self::get($server, '/preview/maintenance');
+            assertStringContains('Down for maintenance', $body);
+            assertStringNotContains('wait-page__facts', $body);
+
+            [, $body] = self::get($server, '/preview/busy');
+            assertStringNotContains('href="/docs/"', $body);
         } finally {
             $server->close();
         }
