@@ -114,3 +114,18 @@ Storage changes: none so far. No read-model table, column or index; task-queue t
 - Estimate details: original scope as Step 3; no revisions.
 
 *— Claude · 2026-12-07 UTC · Model: claude-opus-5-5 (configured; serving model unverified)*
+
+## Stage 6 - Installed app fallback
+
+**Original estimate: 0.1**
+**Retrospective: 0.1**
+
+- Changes:
+  - `public/service_worker.js`: a navigation answered with a marked wait page (503 with `X-V3-Wait: 1`) falls back like a network failure: the compose pages, offline health, the outbox or the offline reader, whichever this device keeps for the address; with none, the wait page itself. A page with a kept copy already showed the copy first (unchanged; a 503 is never kept). The offline fallback lookup moved into `offlineFallback(request)`, shared by both paths.
+- Verification:
+  - `./v3 test OfflineNavigationWorkerTest OwaInstantLaunchWorkerTest`: 33 passed. New `testAWaitAnswerFallsBackLikeOfflineAndOtherErrorsDoNot` (the existing node harness): a marked 503 on `/threads` gives the reader; on an address with no offline page, the wait page; an unmarked 503 stays as it is.
+  - `./v3 test --smoke OfflineNavigationWorkerTest`: 530 run, 530 passed.
+- Notes: Safari's installed-app behavior is pending (no iPhone here); recorded for the production check.
+- Estimate details: original scope as Step 3; no revisions. A node harness existed, so no Playwright run was needed.
+
+*— Claude · 2026-12-07 UTC · Model: claude-opus-5-5 (configured; serving model unverified)*

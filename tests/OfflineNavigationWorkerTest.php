@@ -83,6 +83,33 @@ NODE;
         assertSame(0, $code, implode("\n", $output));
     }
 
+    /** While the site updates, the installed app shows what it keeps (the reader) instead of the wait page. */
+    public function testAWaitAnswerFallsBackLikeOfflineAndOtherErrorsDoNot(): void
+    {
+        $script = <<<'NODE'
+const fs = require('fs'), vm = require('vm');
+global.self = { location: { href: 'https://forum.test/service_worker.js', origin: 'https://forum.test' }, navigator: { onLine: true }, addEventListener() {} };
+global.caches = {
+  has: async () => false,
+  open: async () => ({ match: async (key) => String(key.url || key).includes('/offline/reader/') ? new Response('Reader') : undefined }),
+};
+let marked = true;
+global.fetch = async () => new Response('Wait page', { status: 503, headers: marked ? { 'X-V3-Wait': '1' } : {} });
+vm.runInThisContext(fs.readFileSync(process.argv[1], 'utf8'));
+(async () => {
+  const answer = async (path) => (await networkFirstNavigation({ request: new Request('https://forum.test' + path), waitUntil() {} })).text();
+  const results = { reader: await answer('/threads'), noFallback: await answer('/profiles/alice') };
+  marked = false;
+  results.unmarked = await answer('/threads');
+  process.stdout.write(JSON.stringify(results));
+})().catch(error => { console.error(error); process.exitCode = 1; });
+NODE;
+        $output = [];
+        exec('node -e ' . escapeshellarg($script) . ' ' . escapeshellarg(__DIR__ . '/../public/service_worker.js') . ' 2>&1', $output, $code);
+        assertSame(0, $code, implode("\n", $output));
+        assertSame(['reader' => 'Reader', 'noFallback' => 'Wait page', 'unmarked' => 'Wait page'], json_decode(implode("\n", $output), true, 512, JSON_THROW_ON_ERROR));
+    }
+
     public function testRefreshMessageReportsSuccessAndFailureToRequester(): void
     {
         $script = <<<'NODE'
