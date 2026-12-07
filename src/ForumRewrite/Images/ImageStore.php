@@ -189,7 +189,8 @@ final class ImageStore
             if (!preg_match('/^([a-f0-9]{64})\.(png|jpg)$/D', $name, $m)) {
                 throw new RuntimeException('Unexpected entry in image store: ' . $name);
             }
-            $r = self::inspect($this->root . '/' . $name, 'Inventory');
+            try { $r = self::inspect($this->root . '/' . $name, 'Inventory'); }
+            catch (ImageProblem $problem) { throw $problem->about($name); }
             if ($r['sha256'] !== $m[1] || $r['type'] !== $m[2]) {
                 throw new RuntimeException('Image store checksum mismatch: ' . $name);
             }

@@ -85,6 +85,25 @@ final class InstancePageController
         $this->downloadImageBackup($method, $format, $revision);
     }
 
+    /** One log line an operator can act on: artifact, revision, error, and each unusable image with its posts. */
+    private static function exportFailureLog(\Throwable $error, string $kind, ?string $revision): string
+    {
+        $line = 'Archive export failed: artifact=' . $kind . ' revision=' . ($revision ?? 'current') . ' error=' . $error->getMessage();
+        for ($cause = $error; $cause !== null; $cause = $cause->getPrevious()) {
+            if ($cause instanceof \ForumRewrite\Images\ImageBackupIncomplete) {
+                foreach ($cause->problems as $problem) {
+                    $line .= ' | ' . $problem['kind'] . ' ' . $problem['object'] . ' posts=' . implode(',', $problem['posts']);
+                }
+                break;
+            }
+            if ($cause instanceof \ForumRewrite\Images\ImageProblem && $cause->object !== '') {
+                $line .= ' | ' . $cause->kind . ' ' . $cause->object;
+                break;
+            }
+        }
+        return $line;
+    }
+
     public function downloadImageBackup(string $method, string $kind = 'images', ?string $revision = null, string $imageFormat = 'zip'): void
     {
         if ($method !== 'GET') { $this->routeServices->sendText("Only GET is supported.\n", 405); return; }
@@ -98,7 +117,7 @@ final class InstancePageController
             $this->routeServices->sendText("Repository changed. Refresh Backup and download both artifacts again.\n", 409, ['Cache-Control: private, no-store']);
             return;
         } catch (RuntimeException $error) {
-            error_log('Archive export failed: ' . $error->getMessage());
+            error_log(self::exportFailureLog($error, $kind, $revision));
             $this->routeServices->sendText("Backup could not be prepared. Ask the site operator to check archive storage and source integrity, then retry.\n", 500, ['Cache-Control: private, no-store']);
             return;
         }

@@ -65,3 +65,21 @@ Tests: targeted tests plus the smoke set per stage; the full suite is left to th
 **Retrospective stage work: 0.15**
 
 *— Claude (Opus 5.5) · 2026-12-07 UTC*
+
+## Stage 4 - Image backup refuses clearly
+
+**Original estimate: 0.10**
+
+- Changes:
+  - Image builds run `problems()` before staging anything and throw `ImageBackupIncomplete`, whose message gives the count, the first three objects with their posts and a pointer to `./v3 images check`. The old first-failure `resolve` loop is gone.
+  - `ImageStore::inventory()` names the object when a stored file fails inspection.
+  - `InstancePageController` logs one line: artifact, revision, error, and every unusable object with its posts.
+- Verification:
+  - `MissingImageBackupTest::testImageBackupStillRefusesAndNamesTheObject`: both problems and both sharing posts named; no work directory left behind.
+  - `./v3 test MissingImageBackupTest ImageZipBackupTest RepositoryContentExportTest`: 10 passed.
+- Notes: the log line is asserted over HTTP in Stage 5. No separate "phase" field: the only failing phase for these errors is the build, and the error text names it.
+- Estimate details: unchanged.
+
+**Retrospective stage work: 0.10**
+
+*— Claude (Opus 5.5) · 2026-12-07 UTC*

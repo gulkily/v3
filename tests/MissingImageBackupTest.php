@@ -79,6 +79,23 @@ final class MissingImageBackupTest
         assertTrue($status !== 0);
     }
 
+    public function testImageBackupStillRefusesAndNamesTheObject(): void
+    {
+        [$w, $root] = $this->board();
+        try {
+            (new ImageBackup($root, $w->root . '/cache/index.sqlite3'))->export('images');
+        } catch (RuntimeException $error) {
+            $message = $error->getMessage();
+            assertStringContains('2 referenced image(s) cannot be backed up', $message);
+            assertStringContains('missing ' . str_repeat('a', 64) . '.jpg (records/posts/shared-a.txt, records/posts/shared-b.txt)', $message);
+            assertStringContains('unsupported ' . str_repeat('b', 64) . '.png', $message);
+            assertStringContains('./v3 images check', $message);
+            assertSame([], glob($w->root . '/cache/archive-exports/*/work') ?: []);
+            return;
+        }
+        throw new RuntimeException('Expected the image backup to refuse.');
+    }
+
     private function member(ImportTestWorkspace $w, string $archive, string $format, string $path): string
     {
         [$status, $output] = $w->command($format === 'zip' ? ['unzip', '-p', $archive, $path] : ['tar', '-xOzf', $archive, $path]);

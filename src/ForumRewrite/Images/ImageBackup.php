@@ -87,6 +87,11 @@ final class ImageBackup
                     throw new RuntimeException('Canonical records have uncommitted changes; repair before backup.');
                 }
                 $store = new ImageStore($this->repositoryRoot);
+                if (in_array($kind, ['images', 'images.zip'], true)) {
+                    // Every problem at once, before anything is staged; a partial image backup is never published.
+                    $problems = self::problems($this->repositoryRoot, $store);
+                    if ($problems !== []) throw new ImageBackupIncomplete($problems);
+                }
                 // Content archives carry no image bytes: identity needs only names and sizes, and a damaged
                 // object is reported in missing-images.txt instead of stopping the text backup.
                 $inventory = in_array($kind, ['images', 'images.zip'], true) ? $store->inventory() : $store->identityListing();
@@ -99,7 +104,6 @@ final class ImageBackup
                 $archive = $workspace . '/archive.' . $extension;
                 if (!mkdir($work, 0700)) throw new RuntimeException('Cannot prepare snapshot workspace.');
                 if (in_array($kind, ['images', 'images.zip'], true)) {
-                    foreach (self::references($this->repositoryRoot) as $ref) { $store->resolve($ref); }
                     mkdir($work . '/objects', 0700);
                     foreach ($inventory as $name => $ref) {
                         if (!copy($store->root . '/' . $name, $work . '/objects/' . $name)
