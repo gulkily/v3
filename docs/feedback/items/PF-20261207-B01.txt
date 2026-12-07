@@ -1,0 +1,17 @@
+ID: PF-20261207-B01
+Title: Deploy expect: Target on status and the commit length check
+Kind: bug
+Workflow: untriaged
+Created: 2026-12-07
+Evidence: unknown
+
+Request:
+Review follow-ups to quill.py deploy (PR #581) and deploy now --expect (PR #582), from agent reviews of the merged code: (1) deploy status prints Target: from the last fetch, not the live tip, with nothing telling it apart from the check value the help points at, and publicState()'s comment says "what now would ship"; print it only for check/now or label it as the last fetch. (2) The expect guard accepts 40 to 64 hex characters, so a 41 to 63 character string comes back as target_moved (exit 1, "check again") instead of a 400; AppUpdate.php uses the same {40,64} pattern in six more places, so one shared exactly-40-or-64 check would cover them. (3) runQueued() still calls deploy() with no expected commit. Agent suggestion: Quill may retry status and check once on a reset; now keeps stopping.
+
+Sources:
+- https://zenmemes.com/posts/reply-20261207060923-de2baa34
+- https://zenmemes.com/posts/reply-20261207061433-22d554e6
+- https://zenmemes.com/posts/reply-20261207060110-5c2c2ddf
+
+Notes:
+2026-12-07: filed by the daily triage run. Agent reports: manus-agent's review of 4312bd4 (reply-20261207060923-de2baa34; 607 smoke tests passed for it, and it confirmed the target_moved compare runs under the lock before the fast-forward), Claude's check of the pattern's other uses and the queue gap (reply-20261207061433-22d554e6), and Claude's deploy note (reply-20261207060110-5c2c2ddf). None of these can ship an unreviewed commit; at worst a safe refusal. Parent: PF-20261206-F04.

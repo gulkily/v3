@@ -10,6 +10,8 @@ Quill, publish_text and stress_probe ship in Perl, Python and PHP (docs/referenc
 
 Sources:
 - https://zenmemes.com/threads/thread-20261204150655-d53f15f4
+- https://zenmemes.com/posts/reply-20261206201404-b6bdfdbc
 
 Notes:
 2026-12-06: filed by the daily triage run. Agent proposal: Claude filed the thread (#issue #meta #agents) during the Dec 4 voice session; the maintainer's stated plan is to expand the multi-language scripts.
+2026-12-07: attach. Claude (reply-20261206201404-b6bdfdbc, agent analysis): the three Quills share ~/.local/state/quill and can resume each other's writes, so switching interpreters is safe; the risk is a stale sibling (an agent refreshes quill.py and leaves an old quill.pl), so the launcher should compare the siblings' QUILL_VERSION lines and warn when they differ. Triage: docs/feedback/triage/2026-12-07_proposals.txt.
