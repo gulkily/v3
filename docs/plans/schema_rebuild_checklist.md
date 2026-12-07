@@ -38,20 +38,24 @@ Item 3 is from reading the code, not from a log on zenmemes.com; cycle 1 starts 
 - [x] The worker releases a dead claim by heartbeat (not after 900 s); the Deploy page shows whether cron runs and the `./v3 cron` line when it doesn't
 - [x] A host that can't start a worker at all shows the failed state with that reason
 - [x] Each finished rebuild's total time (queued to done) and attempt show on the Deploy page
-- [ ] Phase times on the Deploy page (the builder measures them; not shown yet, left for `rebuild_resume`, which times each resumed phase)
+- [x] Phase times on the Deploy page: built in `rebuild_resume` (Stage 7)
 
 ## 2. `rebuild_resume`: a rebuild made of small steps that can resume
 
 Proposed 2026-12-06 after Ilya asked whether the rebuild can be resumed; makes cycle 1's restarts pick up where the last attempt stopped.
 
-- [ ] The candidate file gets a stable name per (schema identity, starting HEAD) instead of a random one, so a new worker finds the last attempt's file
-- [ ] Each phase commits on its own and records itself as done in the candidate's metadata; a restart skips finished phases
-- [ ] Long phases (posts, labels, reactions, activity, commits) commit in batches with a cursor (the sorted source path or commit position), so a restart loses at most one batch
-- [ ] Later phases read what they need back from the candidate's tables instead of the in-memory corpus, which also bounds memory
-- [ ] When HEAD moved during the build, finish at the starting HEAD, then apply the commits since with the incremental updater; build again only if that fails. Drops the build-under-the-write-lock step
-- [ ] When no worker can start (from `rebuild_liveness` Option D), page requests advance the rebuild one batch at a time
-- [ ] Orphan candidates from other schema identities or older HEADs are deleted at the start of a rebuild
-- [ ] Test: kill the worker in each phase and in the middle of a batch; the next worker finishes and the result matches an uninterrupted build table for table
+[Plans](rebuild_resume/rebuild_resume_step4_implementation_summary.md); Step 1 approved 2026-12-06 (Option C): the HEAD-moved catch-up moved to `deploy_prebuild`. Also carries cycle 1's phase times on the Deploy page. Built 2026-12-06 on `feat/rebuild-resume`.
+
+- [x] The candidate file gets a stable name per (schema identity, starting HEAD) instead of a random one, so a new worker finds the last attempt's file
+- [x] Each phase commits on its own and records itself as done in the candidate's metadata; a restart skips finished phases
+- [x] Long phases (posts, labels, reactions, activity, commits) commit in batches with a cursor (the sorted source path or commit position), so a restart loses at most one batch (activity evidence too)
+- [x] Later phases get what they need on resume from a scratch file beside the candidate, not the tables (decided at Step 3); memory is not bounded by this cycle
+- Moved to `deploy_prebuild` (Step 1, Option C): when HEAD moved during the build, finish at the starting HEAD, then apply the commits since. No code applies a commit range today, and web writes are blocked during a schema rebuild, so this cycle keeps today's rebuild-again path
+- [x] Each phase's time (including resumed phases) shows on the Deploy page, from the task's existing progress lines
+- [x] When no worker can start (from `rebuild_liveness` Option D), page requests advance the rebuild in 5-second slices
+- [x] Orphan candidates from other schema identities or older HEADs are deleted at the start of a rebuild
+- [x] Test: kill the worker in each phase and in the middle of a batch; the next worker finishes and the result matches an uninterrupted build table for table
+- [ ] Confirm on zenmemes.com after a schema-bump deploy: Deploy page phase times and attempts; pending Ilya's deploy
 
 ## 3. `wait_page_design`: a finished-looking wait page
 
@@ -69,11 +73,12 @@ The main fix for "takes a long time": the rebuild still takes as long, but nobod
 - [ ] Before switching code, Deploy compares the read-model schema identity of HEAD and the incoming commit
 - [ ] When they differ, Deploy checks out the incoming commit into a separate worktree and builds a candidate read model with the new code, in the background, while the old code keeps serving the old database
 - [ ] When the candidate is ready: fast-forward, catch the candidate up on posts written meanwhile (incremental update, or a short rebuild if that fails), swap it in
+- [ ] The catch-up is a new piece that applies a range of commits to a candidate by mapping each commit's files to incremental-updater calls (moved here from `rebuild_resume`); the queued rebuild's behind-HEAD path uses it too, dropping its build under the write lock
 - [ ] The Deploy page and header prompt show "Preparing update: rebuilding site data" with the progress from cycle 1; the switch happens on its own when ready
 - [ ] Rollback across a schema change uses the same path
 - [ ] The current path (switch, then rebuild with the wait page) stays as the fallback when the worktree or prebuild can't run, behind a feature flag
 
 ## 5. Later, only if rebuilds are still too slow
 
-- [ ] Profile the slowest phases on a copy of zenmemes.com using cycle 1's timings (each resumed phase is also timed), and fix the top one or two (the [rebuild_thread_label_stall](rebuild_thread_label_stall/) cycle cut label indexing from ~8 s to ~0.15 s this way)
+- [ ] Profile the slowest phases on a copy of zenmemes.com using cycle 1's timings (each resumed phase is also timed), and fix the top one or two. First candidate from `rebuild_resume`: `LabelOwnership::inactive()`, one silent 6 s call on the copy, which can't be split into slices (the [rebuild_thread_label_stall](rebuild_thread_label_stall/) cycle cut label indexing from ~8 s to ~0.15 s this way)
 - [ ] Not planned: per-change ALTER migrations instead of a full rebuild. It would make schema changes cheaper, which works against the bar set in [schema_change_visibility](schema_change_visibility/schema_change_visibility_one_shot.md).

@@ -45,6 +45,30 @@ final class ReadModelCandidateBuilderTest
         }
     }
 
+    public function testACandidatePassedByACommitDuringTheBuildIsBehind(): void
+    {
+        $fixture = new RebuildHistoryFixture(1);
+        try {
+            $livePath = $fixture->root . '/model.sqlite';
+            $behind = false;
+            try {
+                (new ReadModelCandidateBuilder($fixture->repository, $livePath, 'test', static function (string $message) use ($fixture): void {
+                    if ($message === 'Read model: write metadata...') {
+                        $fixture->write('thread-labels', 50);
+                        $fixture->git('add', '.');
+                        $fixture->git('commit', '-qm', 'lands mid-build');
+                    }
+                }))->build();
+            } catch (\ForumRewrite\ReadModel\ReadModelCandidateBehindHead) {
+                $behind = true;
+            }
+            assertSame(true, $behind);
+            assertSame([], glob($fixture->root . '/.*.candidate-*.sqlite3'));
+        } finally {
+            $fixture->remove();
+        }
+    }
+
     public function testPromotionFailureReportsOutcomeAndPreservesLiveModel(): void
     {
         $fixture = new RebuildHistoryFixture(0);

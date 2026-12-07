@@ -89,9 +89,13 @@ site-update page. With no fresh heartbeat, it starts one detached worker
 `FORUM_TASK_QUEUE_AUTO_START=false` to forbid it) and records the start in the
 private queue database. A worker that shows no progress for 120 seconds counts
 as dead: the next page request (or cron run) starts another, up to the task's
-3 attempts. The worker's errors and exit status are in `worker.log` beside the
-queue database (status 137: the host killed it), and the Deploy page shows its
-last lines once the site is back.
+3 attempts. The new worker continues the killed one's partly built file (a
+`.post_index.sqlite3.resume-*` file beside the read model, with `.resume` and
+`.lock` files), so each attempt makes progress. The worker's errors and exit
+status are in `worker.log` beside the queue database (status 137: the host
+killed it), and the Deploy page shows its last lines and each phase's time once
+the site is back. Don't delete the `resume-*` files during a rebuild; the next
+rebuild for a different schema or commit deletes stale ones itself.
 
 If the automatic rebuild exhausts its attempts, the recovery circuit is
 blocked and visitors see "This update didn’t finish" with Details. It opens
@@ -104,8 +108,10 @@ after fixing the root cause, reset it explicitly and inspect status:
 ```
 
 On a host that kills or forbids child processes, set
-`FORUM_TASK_QUEUE_AUTO_START=false` and keep the cron worker; the failed page
-then names `worker_unavailable` until cron or `./v3 rebuild` finishes the job.
+`FORUM_TASK_QUEUE_AUTO_START=false`. With cron, the cron worker does the
+rebuild. Without cron, each page request does about 5 seconds of it and the
+wait page's reloads finish it; one slice can run longer while a single
+blocking step finishes (about 6 seconds locally on a copy of zenmemes.com).
 
 ### Scratch verification of schema recovery
 

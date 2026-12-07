@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../autoload.php';
 require_once __DIR__ . '/Support/RebuildHistoryFixture.php';
+require_once __DIR__ . '/ReadModelResumeTest.php';
 
 use ForumRewrite\Application;
 use ForumRewrite\Canonical\CanonicalRecordRepository;
@@ -116,26 +117,76 @@ final class ReadModelRequestRebuildTest
         });
     }
 
-    public function testOldSchemaWhenNoWorkerCanStartDoesNotRebuildInTheRequest(): void
+    public function testOldSchemaWhenNoWorkerCanStartIsFinishedByPageRequestsInSlices(): void
     {
         $this->scenario(workerFresh: false, test: function (RebuildHistoryFixture $fixture, string $db, SqliteTaskQueueStore $store): void {
+            $clean = $fixture->root . '/clean/read.sqlite3';
+            mkdir(dirname($clean), 0777, true);
+            (new ReadModelBuilder($fixture->repository, $clean, new CanonicalRecordRepository($fixture->repository)))->rebuild();
             (new PDO('sqlite:' . $db))->exec("UPDATE metadata SET value = '1' WHERE key = 'schema_version'");
             $inode = $this->inode($db);
+            $starts = 0;
             \ForumRewrite\TaskQueue\AutomaticReadModelRebuild::useRequestsMayRebuildSchemaForTests(false);
-            \ForumRewrite\TaskQueue\DetachedTaskQueueLauncher::useStartProcessForTests(static fn (string $command): bool => false);
+            \ForumRewrite\TaskQueue\DetachedTaskQueueLauncher::useStartProcessForTests(static function (string $command) use (&$starts): bool {
+                $starts++;
+                return false;
+            });
+            \ForumRewrite\TaskQueue\ReadModelRebuildSlice::useBudgetForTests(0.0);
+            $requests = 0;
             try {
-                $this->get($fixture, $db);
-                throw new RuntimeException('Expected the read model to be unavailable.');
-            } catch (ReadModelUnavailable $unavailable) {
-                assertSame('failed', $unavailable->state);
-                assertSame('worker_unavailable', $unavailable->details['reason']);
-                assertSame('failed', $unavailable->details['worker_start']);
+                while (true) {
+                    $requests++;
+                    try {
+                        $this->get($fixture, $db);
+                        break;
+                    } catch (ReadModelUnavailable $unavailable) {
+                        assertSame('rebuilding', $unavailable->state, 'request ' . $requests . ': ' . json_encode($unavailable->details));
+                    }
+                    assertTrue($requests < 400, 'the rebuild finishes');
+                }
             } finally {
+                \ForumRewrite\TaskQueue\ReadModelRebuildSlice::useBudgetForTests(null);
                 \ForumRewrite\TaskQueue\DetachedTaskQueueLauncher::useStartProcessForTests(null);
                 \ForumRewrite\TaskQueue\AutomaticReadModelRebuild::useRequestsMayRebuildSchemaForTests(null);
             }
 
-            assertSame($inode, $this->inode($db));
+            assertTrue($requests > 10, 'the rebuild took many slices: ' . $requests);
+            assertSame(1, $starts, 'one worker start was tried; slices did the rest');
+            assertTrue($this->inode($db) !== $inode, 'a new file was swapped in');
+            $withoutReason = static fn (array $dump): array => ['metadata' => array_values(array_filter($dump['metadata'], static fn (string $row): bool => !str_contains($row, '"rebuild_reason"')))] + $dump;
+            assertSame([], ReadModelResumeTest::differences($withoutReason(ReadModelResumeTest::dump($clean)), $withoutReason(ReadModelResumeTest::dump($db))));
+            $task = $store->latestByType(SqliteTaskQueueStore::REBUILD_READ_MODEL);
+            assertSame('completed', $task['status']);
+            assertSame(1, (int) $task['attempts']);
+            assertSame([], glob(dirname($db) . '/.read.sqlite3.resume-*') ?: []);
+        });
+    }
+
+    public function testASliceThatKeepsFailingEndsInTheFailedPage(): void
+    {
+        $this->scenario(workerFresh: false, test: function (RebuildHistoryFixture $fixture, string $db, SqliteTaskQueueStore $store): void {
+            (new PDO('sqlite:' . $db))->exec("UPDATE metadata SET value = '1' WHERE key = 'schema_version'");
+            \ForumRewrite\TaskQueue\AutomaticReadModelRebuild::useRequestsMayRebuildSchemaForTests(false);
+            \ForumRewrite\TaskQueue\DetachedTaskQueueLauncher::useStartProcessForTests(static fn (string $command): bool => false);
+            ReadModelBuilder::useItemHookForTests(static function (): void { throw new RuntimeException('disk full'); });
+            $states = [];
+            try {
+                for ($i = 0; $i < 4; $i++) {
+                    try {
+                        $this->get($fixture, $db);
+                    } catch (ReadModelUnavailable $unavailable) {
+                        $states[] = $unavailable->state;
+                        $last = $unavailable;
+                    }
+                }
+            } finally {
+                ReadModelBuilder::useItemHookForTests(null);
+                \ForumRewrite\TaskQueue\DetachedTaskQueueLauncher::useStartProcessForTests(null);
+                \ForumRewrite\TaskQueue\AutomaticReadModelRebuild::useRequestsMayRebuildSchemaForTests(null);
+            }
+            assertSame(['rebuilding', 'rebuilding', 'failed', 'failed'], $states);
+            assertSame('attempts_used_up', $last->details['reason']);
+            assertTrue(str_contains($last->details['error'], 'disk full'), $last->details['error']);
         });
     }
 

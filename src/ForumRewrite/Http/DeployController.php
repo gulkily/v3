@@ -347,7 +347,7 @@ final class DeployController
      * The latest read-model rebuild task, with its newest progress line, so the page can follow
      * a rebuild a deploy queued.
      *
-     * @return array{status: string, progress: ?string, requested_at: ?string, attempts: string, duration_seconds: ?int, error: ?string, log: list<string>}|null
+     * @return array{status: string, progress: ?string, requested_at: ?string, attempts: string, duration_seconds: ?int, error: ?string, log: list<string>, phase_times: list<array{phase: string, seconds: float, attempt: int}>}|null
      */
     private function rebuildState(SqliteTaskQueueStore $store): ?array
     {
@@ -375,6 +375,7 @@ final class DeployController
             'duration_seconds' => $requestedAt !== false && $completedAt !== false ? max(0, $completedAt - $requestedAt) : null,
             'error' => $task['status'] === 'failed' ? trim(($task['failure_code'] ?? '') . ': ' . ($task['failure_message'] ?? ''), ': ') : null,
             'log' => DetachedTaskQueueLauncher::logTail($this->queueDatabasePath, 40),
+            'phase_times' => $task['status'] === 'completed' ? $store->phaseTimes((int) $task['id']) : [],
         ];
     }
 

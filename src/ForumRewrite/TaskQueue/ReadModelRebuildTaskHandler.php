@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace ForumRewrite\TaskQueue;
 
 use ForumRewrite\ReadModel\ReadModelCandidateBehindHead;
+use ForumRewrite\ReadModel\ReadModelCandidateBusy;
 use ForumRewrite\ReadModel\ReadModelCandidateBuilder;
 use ForumRewrite\ReadModel\ReadModelCandidatePromoter;
 use ForumRewrite\Support\ExecutionLock;
@@ -15,6 +16,9 @@ use ForumRewrite\Support\ExecutionLock;
  * lock. When writes landed during the build, the new file is behind and is not swapped in; it
  * builds again. After {@see self::UNLOCKED_ATTEMPTS} such misses it builds once under the lock,
  * which always finishes.
+ *
+ * The new file is resumable: a worker started after this one died continues it from its last
+ * committed batch instead of starting over.
  */
 final class ReadModelRebuildTaskHandler
 {
@@ -30,6 +34,7 @@ final class ReadModelRebuildTaskHandler
         private readonly string $databasePath,
         ?callable $enqueueOfflineSnapshotPublication = null,
         ?callable $progressReporter = null,
+        private readonly int $busyWaitSeconds = 60,
     ) {
         $this->enqueueOfflineSnapshotPublication = $enqueueOfflineSnapshotPublication;
         $this->progressReporter = $progressReporter;
@@ -53,7 +58,7 @@ final class ReadModelRebuildTaskHandler
         if (!$swapped) {
             $report('Read model: building under the write lock');
             $this->executionLock()->withExclusiveLock(function () use ($report): void {
-                $this->promote($this->candidates($report)->build(), $report);
+                $this->promote($this->buildCandidate($report), $report);
             });
         }
 
@@ -72,7 +77,7 @@ final class ReadModelRebuildTaskHandler
     private function buildThenSwap(\Closure $report): bool
     {
         try {
-            $candidatePath = $this->candidates($report)->build();
+            $candidatePath = $this->buildCandidate($report);
         } catch (ReadModelCandidateBehindHead) {
             return false;
         }
@@ -87,9 +92,7 @@ final class ReadModelRebuildTaskHandler
                 }
             });
         } finally {
-            if (is_file($candidatePath)) {
-                @unlink($candidatePath);
-            }
+            ReadModelCandidateBuilder::remove($candidatePath);
         }
     }
 
@@ -98,15 +101,29 @@ final class ReadModelRebuildTaskHandler
         try {
             (new ReadModelCandidatePromoter($this->repositoryRoot, $this->databasePath, $report))->promoteWhileLocked($candidatePath);
         } finally {
-            if (is_file($candidatePath)) {
-                @unlink($candidatePath);
-            }
+            ReadModelCandidateBuilder::remove($candidatePath);
         }
     }
 
-    private function candidates(\Closure $report): ReadModelCandidateBuilder
+    /**
+     * Builds a resumable candidate: a worker started after this one was killed continues its
+     * file. When a worker counted dead still holds the file, wait a little for it to stop.
+     */
+    private function buildCandidate(\Closure $report): string
     {
-        return new ReadModelCandidateBuilder($this->repositoryRoot, $this->databasePath, 'task_queue', $report);
+        $builder = new ReadModelCandidateBuilder($this->repositoryRoot, $this->databasePath, 'task_queue', $report, true);
+        $deadline = time() + $this->busyWaitSeconds;
+        while (true) {
+            try {
+                return $builder->build();
+            } catch (ReadModelCandidateBusy $busy) {
+                if (time() >= $deadline) {
+                    throw $busy;
+                }
+                $report('Read model: waiting for the previous attempt to stop');
+                sleep(min(5, max(1, $deadline - time())));
+            }
+        }
     }
 
     private function executionLock(): ExecutionLock

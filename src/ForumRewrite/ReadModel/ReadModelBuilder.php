@@ -43,6 +43,23 @@ final class ReadModelBuilder
     private ?string $attributionCutoff = null;
     private array $excludedPublicationPosts = [];
 
+    /** Metadata keys a resumable build uses for its own progress; deleted before it finishes. */
+    public const RESUME_KEY_PREFIX = 'resume_';
+    private bool $resumable = false;
+    /** @var array<string, true> */
+    private array $finishedPhases = [];
+    private ?PDO $pdo = null;
+    /** @var array<string, mixed> values corpus phases pass on (posts, profiles, approval state…) */
+    private array $corpus = [];
+    private string $currentPhase = '';
+    /** @var array<string, int> rows a loop's earlier attempt committed; its cursor never goes below */
+    private array $writtenFloor = [];
+    private static int $batchSize = 200;
+    private ?float $deadline = null;
+    private int $attempt = 1;
+    private string $startingHead = '';
+    private static ?\Closure $itemHookForTests = null;
+
     public function __construct(
         private readonly string $repositoryRoot,
         private readonly string $databasePath,
@@ -76,51 +93,405 @@ final class ReadModelBuilder
         $this->profileNameActivityEvents = [];
         $this->sourceCommitShaByPath = [];
         $this->excludedPublicationPosts = $this->publicationExclusions;
-        $pdo->beginTransaction();
+        $this->pdo = $pdo;
+        $this->corpus = [];
+        $this->finishedPhases = $this->resumable ? $this->loadFinishedPhases($pdo) : [];
+        $this->attempt = $this->resumable ? $this->previousAttempts($pdo) + 1 : 1;
+        $this->startingHead = ($this->finishedPhases !== [] ? $this->resumeValue($pdo, 'head') : null)
+            ?? ReadModelMetadata::repositoryHead($this->repositoryRoot);
+        if ($this->resumable && $this->finishedPhases === []) {
+            $this->scratch()->delete();
+        }
+        if ($this->finishedPhases !== []) {
+            $this->reportProgress('Read model: resuming; already built: ' . implode(', ', array_keys($this->finishedPhases)) . '.');
+            $this->restoreFromScratch();
+        }
+        if (!$this->resumable) {
+            $pdo->beginTransaction();
+        }
         try {
-            $this->measure('drop_schema', fn (): mixed => $this->dropSchema($pdo));
-            $this->measure('create_schema', fn (): mixed => $this->createSchema($pdo));
+            $this->phase('create_schema', function () use ($pdo): void {
+                $this->measure('drop_schema', fn (): mixed => $this->dropSchema($pdo));
+                $this->measure('create_schema', fn (): mixed => $this->createSchema($pdo));
+                if ($this->resumable) {
+                    $pdo->prepare('INSERT INTO metadata (key, value) VALUES (:key, :value)')
+                        ->execute(['key' => self::RESUME_KEY_PREFIX . 'head', 'value' => $this->startingHead]);
+                }
+            });
             $this->attributionCutoff = $this->measure('resolve_attribution_cutoff', fn (): ?string => VerifiedAttribution::resolveCutoff($this->repositoryRoot));
 
-            $posts = $this->measure('index_posts', fn (): array => $this->indexPosts($pdo));
-            $profiles = $this->measure('index_profiles', fn (): array => $this->indexProfiles($pdo));
-            $approvalState = $this->measure('derive_approval_state', fn (): array => $this->deriveApprovalState($profiles, $posts));
-            $this->measure('index_thread_labels', fn (): mixed => $this->indexThreadLabels($pdo, $approvalState));
-            $this->measure('index_thread_subjects', fn (): mixed => $this->indexThreadSubjects($pdo));
-            $this->measure('index_post_formats', fn (): mixed => $this->indexPostFormats($pdo));
-            $postAttribution = $this->measure('derive_post_attribution', fn (): array => $this->derivePostAttribution($posts));
-            $profileCounts = $this->measure('derive_profile_counts', fn (): array => $this->deriveProfileCounts($profiles, $posts, $postAttribution));
-            $this->measure('link_post_authors', fn (): mixed => $this->linkPostAuthors($pdo, $profiles, $approvalState, $profileCounts, $postAttribution));
-            $this->measure('index_post_reactions', fn (): mixed => $this->indexPostReactions($pdo, $approvalState));
-            $this->measure('index_instance', fn (): mixed => $this->indexInstance($pdo));
-            $this->measure('index_activity', fn (): mixed => $this->indexActivity($pdo, $posts));
+            // Corpus phases pass values to each other in memory; a resumable build also keeps
+            // each phase's values in the scratch file so a later attempt can skip it.
+            $this->corpusPhase('index_posts', fn (): array => ['posts' => $this->measure('index_posts', fn (): array => $this->indexPosts($pdo))]);
+            $this->corpusPhase('index_profiles', fn (): array => ['profiles' => $this->measure('index_profiles', fn (): array => $this->indexProfiles($pdo))]);
+            $this->corpusPhase('derive_approval_state', fn (): array => ['approvalState' => $this->measure('derive_approval_state', fn (): array => $this->deriveApprovalState($this->corpus['profiles'], $this->corpus['posts']))]);
+            $this->corpusPhase('index_thread_labels', fn (): array => $this->none($this->measure('index_thread_labels', fn (): mixed => $this->indexThreadLabels($pdo, $this->corpus['approvalState']))));
+            $this->corpusPhase('index_thread_subjects', fn (): array => $this->none($this->measure('index_thread_subjects', fn (): mixed => $this->indexThreadSubjects($pdo))));
+            $this->corpusPhase('index_post_formats', fn (): array => $this->none($this->measure('index_post_formats', fn (): mixed => $this->indexPostFormats($pdo))));
+            $this->corpusPhase('derive_post_attribution', fn (): array => ['postAttribution' => $this->measure('derive_post_attribution', fn (): array => $this->derivePostAttribution($this->corpus['posts']))]);
+            $this->corpusPhase('derive_profile_counts', fn (): array => ['profileCounts' => $this->measure('derive_profile_counts', fn (): array => $this->deriveProfileCounts($this->corpus['profiles'], $this->corpus['posts'], $this->corpus['postAttribution']))]);
+            $this->corpusPhase('link_post_authors', fn (): array => $this->none($this->measure('link_post_authors', fn (): mixed => $this->linkPostAuthors($pdo, $this->corpus['profiles'], $this->corpus['approvalState'], $this->corpus['profileCounts'], $this->corpus['postAttribution']))));
+            $this->corpusPhase('index_post_reactions', fn (): array => $this->none($this->measure('index_post_reactions', fn (): mixed => $this->indexPostReactions($pdo, $this->corpus['approvalState']))));
+            $this->corpusPhase('index_instance', fn (): array => $this->none($this->measure('index_instance', fn (): mixed => $this->indexInstance($pdo))));
+            $this->corpusPhase('index_activity', fn (): array => $this->none($this->measure('index_activity', fn (): mixed => $this->indexActivity($pdo, $this->corpus['posts']))));
             // These source projections have all been written; do not retain
             // the corpus while building commit and signature evidence.
-            unset($posts, $profiles, $approvalState, $postAttribution, $profileCounts);
+            $this->corpus = [];
             $this->threadLabelActivityEvents = [];
             $this->postReactionActivityEvents = [];
             $this->profileNameActivityEvents = [];
             $this->sourceCommitShaByPath = [];
-            $this->measure('mark_activity_attribution', fn (): mixed => VerifiedAttribution::markActivity($pdo, $this->repositoryRoot, $this->attributionCutoff, false));
-            $this->measure('index_commits', fn (): mixed => $this->indexCommits($pdo));
-            $this->measure('index_reaction_signatures', fn (): mixed => ReactionSignatureIndex::refresh($pdo, $this->repositoryRoot));
-            $this->measure('index_activity_evidence', fn (): mixed => ActivityEvidenceIndex::refresh(
+            $this->phase('mark_activity_attribution', fn (): mixed => $this->measure('mark_activity_attribution', fn (): mixed => VerifiedAttribution::markActivity($pdo, $this->repositoryRoot, $this->attributionCutoff, false)));
+            $this->phase('index_commits', fn (): mixed => $this->measure('index_commits', fn (): mixed => $this->indexCommits($pdo)));
+            $this->phase('index_reaction_signatures', fn (): mixed => $this->measure('index_reaction_signatures', fn (): mixed => ReactionSignatureIndex::refresh($pdo, $this->repositoryRoot)));
+            $this->phase('index_activity_evidence', fn (): mixed => $this->measure('index_activity_evidence', fn (): mixed => ActivityEvidenceIndex::refresh(
                 $pdo,
                 $this->repositoryRoot,
                 $this->databasePath,
                 fn (int $done, int $total) => $this->reportProgress("Read model: activity evidence ({$done}/{$total})."),
-            ));
-            \ForumRewrite\Security\KeyRetirement::apply($pdo, $this->repositoryRoot);
-            $this->measure('write_metadata', fn (): mixed => $this->writeMetadata($pdo));
-            $this->measure('apply_verified_attribution', fn (): mixed => VerifiedAttribution::sync($pdo, $this->repositoryRoot, $this->attributionCutoff));
-            $this->measure('commit_read_model', fn (): bool => $pdo->commit());
+                // Rows still without evidence are the work left, so committing each batch is all
+                // a resumed attempt needs.
+                $this->resumable ? function (): void {
+                    self::$itemHookForTests?->__invoke('activity_evidence');
+                    $this->pdo->commit();
+                    $this->pdo->beginTransaction();
+                    $this->stopIfOutOfTime();
+                } : null,
+            )));
+            $this->phase('finish', function () use ($pdo): void {
+                \ForumRewrite\Security\KeyRetirement::apply($pdo, $this->repositoryRoot);
+                if ($this->resumable) {
+                    $this->reportPhaseTimes($pdo);
+                    $pdo->exec("DELETE FROM metadata WHERE key LIKE '" . self::RESUME_KEY_PREFIX . "%'");
+                }
+                $this->measure('write_metadata', fn (): mixed => $this->writeMetadata($pdo));
+                $this->measure('apply_verified_attribution', fn (): mixed => VerifiedAttribution::sync($pdo, $this->repositoryRoot, $this->attributionCutoff));
+            }, final: true);
+            if ($this->resumable) {
+                $this->scratch()->delete();
+            }
+            if (!$this->resumable) {
+                $this->measure('commit_read_model', fn (): bool => $pdo->commit());
+            }
         } catch (\Throwable $throwable) {
             if ($pdo->inTransaction()) {
                 $pdo->rollBack();
             }
 
             throw $throwable;
+        } finally {
+            $this->pdo = null;
         }
+    }
+
+    /**
+     * Build in resumable steps: each phase commits on its own and records itself in `metadata`,
+     * so a build that was killed continues from its last finished phase. Only for a private
+     * candidate file; a live database must not be left half-built.
+     */
+    public function resumable(): self
+    {
+        $this->resumable = true;
+        return $this;
+    }
+
+    /**
+     * Stop a resumable build at the first committed batch or phase after this time (from
+     * microtime(true)), by throwing {@see ReadModelSliceEnded}. For page requests that advance a
+     * rebuild a few seconds at a time when no worker can run it.
+     */
+    public function stopAfter(?float $deadline): self
+    {
+        $this->deadline = $deadline;
+        return $this;
+    }
+
+    private function outOfTime(): bool
+    {
+        return $this->deadline !== null && microtime(true) >= $this->deadline;
+    }
+
+    private function stopIfOutOfTime(): void
+    {
+        if ($this->resumable && $this->outOfTime()) {
+            $this->reportProgress('Read model: slice ended; the next request continues.');
+            throw new ReadModelSliceEnded('The rebuild slice ended; call again to continue.');
+        }
+    }
+
+    /** Prefix of the progress lines that list a resumable build's phase times, for the Deploy page. */
+    public const PHASE_TIMES_PREFIX = 'Read model: phase times:';
+
+    private function resumeValue(PDO $pdo, string $name): ?string
+    {
+        $query = $pdo->prepare('SELECT value FROM metadata WHERE key = :key');
+        $query->execute(['key' => self::RESUME_KEY_PREFIX . $name]);
+        $value = $query->fetchColumn();
+
+        return is_string($value) && $value !== '' ? $value : null;
+    }
+
+    private function previousAttempts(PDO $pdo): int
+    {
+        if ($this->finishedPhases === []) {
+            return 0;
+        }
+        $query = $pdo->prepare('SELECT value FROM metadata WHERE key = :key');
+        $query->execute(['key' => self::RESUME_KEY_PREFIX . 'attempt']);
+
+        return (int) ($query->fetchColumn() ?: 0);
+    }
+
+    /**
+     * Reports how long each phase took, and which attempt finished it, in progress lines of at
+     * most 300 characters (the task queue's limit): "index_posts 1.2 s (attempt 2), …".
+     */
+    private function reportPhaseTimes(PDO $pdo): void
+    {
+        $query = $pdo->prepare('SELECT key, value FROM metadata WHERE key LIKE :prefix ORDER BY rowid');
+        $query->execute(['prefix' => self::RESUME_KEY_PREFIX . 'time:%']);
+        $parts = [];
+        foreach ($query->fetchAll(PDO::FETCH_KEY_PAIR) as $key => $value) {
+            [$milliseconds, $attempt] = array_pad(explode('|', (string) $value), 2, '1');
+            $parts[] = substr((string) $key, strlen(self::RESUME_KEY_PREFIX . 'time:')) . ' '
+                . number_format((int) $milliseconds / 1000, 1, '.', '') . ' s' . ($attempt === '1' ? '' : " (attempt {$attempt})");
+        }
+        $line = '';
+        foreach ($parts as $part) {
+            if ($line !== '' && strlen(self::PHASE_TIMES_PREFIX . ' ' . $line . ', ' . $part) > 290) {
+                $this->reportProgress(self::PHASE_TIMES_PREFIX . ' ' . $line);
+                $line = '';
+            }
+            $line .= ($line === '' ? '' : ', ') . $part;
+        }
+        if ($line !== '') {
+            $this->reportProgress(self::PHASE_TIMES_PREFIX . ' ' . $line);
+        }
+    }
+
+    /** @return array<string, true> phases a previous attempt finished, from the file's metadata */
+    private function loadFinishedPhases(PDO $pdo): array
+    {
+        $exists = $pdo->query("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'metadata'")->fetchColumn();
+        if ($exists === false) {
+            return [];
+        }
+        $query = $pdo->prepare('SELECT key FROM metadata WHERE key LIKE :prefix');
+        $query->execute(['prefix' => self::RESUME_KEY_PREFIX . 'phase:%']);
+        $phases = [];
+        foreach ($query->fetchAll(PDO::FETCH_COLUMN) as $key) {
+            $phases[substr((string) $key, strlen(self::RESUME_KEY_PREFIX . 'phase:'))] = true;
+        }
+
+        return $phases;
+    }
+
+    private function phase(string $name, \Closure $work, bool $final = false): void
+    {
+        $this->currentPhase = $name;
+        if (!$this->resumable) {
+            $work();
+            return;
+        }
+        if (isset($this->finishedPhases[$name])) {
+            $this->reportProgress("Read model: {$name} already built; skipped.");
+            return;
+        }
+        $this->pdo->beginTransaction();
+        $startedAt = hrtime(true);
+        $work();
+        if (!$final) {
+            $insert = $this->pdo->prepare('INSERT OR REPLACE INTO metadata (key, value) VALUES (:key, :value)');
+            $insert->execute(['key' => self::RESUME_KEY_PREFIX . 'phase:' . $name, 'value' => gmdate('c')]);
+            // This attempt's time for the phase; an earlier, killed attempt's share isn't counted.
+            $insert->execute(['key' => self::RESUME_KEY_PREFIX . 'time:' . $name, 'value' => round((hrtime(true) - $startedAt) / 1e6) . '|' . $this->attempt]);
+            $insert->execute(['key' => self::RESUME_KEY_PREFIX . 'attempt', 'value' => (string) $this->attempt]);
+        }
+        $this->pdo->commit();
+        $this->finishedPhases[$name] = true;
+        if (!$final) {
+            $this->stopIfOutOfTime();
+        }
+    }
+
+    /**
+     * A corpus phase: its returned values join the in-memory corpus for later phases, and a
+     * resumable build saves them with the builder's running state before committing.
+     *
+     * @param \Closure():array<string, mixed> $work
+     */
+    private function corpusPhase(string $name, \Closure $work): void
+    {
+        $this->phase($name, function () use ($name, $work): void {
+            $values = $work();
+            $this->corpus = array_merge($this->corpus, $values);
+            if ($this->resumable) {
+                $this->scratch()->append($name, $values, $this->runningState());
+            }
+        });
+    }
+
+    /**
+     * Parses each item through $parse, reusing results an earlier attempt at this phase saved.
+     * A resumable build saves results every batch, so a killed parse loses at most one batch.
+     * $parse must be a pure function of its item: results are replayed, not side effects.
+     *
+     * @param array<int|string, mixed> $items
+     * @param \Closure(mixed, int|string):mixed $parse
+     * @return array<int|string, mixed> results keyed like $items
+     */
+    private function parsedInBatches(string $loop, array $items, \Closure $parse): array
+    {
+        $key = 'parse:' . $this->currentPhase . ':' . $loop;
+        $saved = $this->resumable ? $this->scratch()->batches($key) : [];
+        if ($saved !== []) {
+            $this->reportProgress('Read model: ' . str_replace('_', ' ', $loop) . ': reusing ' . count($saved) . ' parsed in an earlier attempt.');
+        }
+        $results = [];
+        $pending = [];
+        foreach ($this->progressItems($loop, $items) as $itemKey => $item) {
+            if (array_key_exists($itemKey, $saved)) {
+                $results[$itemKey] = $saved[$itemKey];
+                continue;
+            }
+            $results[$itemKey] = $pending[$itemKey] = $parse($item, $itemKey);
+            self::$itemHookForTests?->__invoke($loop);
+            if ($this->resumable && (count($pending) >= self::$batchSize || $this->outOfTime())) {
+                $this->scratch()->appendBatch($key, $pending);
+                $pending = [];
+                $this->stopIfOutOfTime();
+            }
+        }
+        if ($this->resumable && $pending !== []) {
+            $this->scratch()->appendBatch($key, $pending);
+        }
+
+        return $results;
+    }
+
+    /**
+     * Rows an earlier attempt at this phase already committed in $loop: the loop still runs
+     * over them (later rows depend on running totals) but must not write them again.
+     */
+    private function writtenBefore(string $loop): int
+    {
+        if (!$this->resumable) {
+            return 0;
+        }
+        $query = $this->pdo->prepare('SELECT value FROM metadata WHERE key = :key');
+        $query->execute(['key' => $this->cursorKey($loop)]);
+        $written = (int) ($query->fetchColumn() ?: 0);
+        $this->writtenFloor[$loop] = $written;
+        if ($written > 0) {
+            $this->reportProgress('Read model: ' . str_replace('_', ' ', $loop) . ": {$written} rows written in an earlier attempt.");
+        }
+
+        return $written;
+    }
+
+    /** After row $count of $loop: commit every batch, with the count, so a kill loses one batch at most. */
+    private function wroteRows(string $loop, int $count): void
+    {
+        self::$itemHookForTests?->__invoke($loop);
+        if (!$this->resumable || $count <= ($this->writtenFloor[$loop] ?? 0) || ($count % self::$batchSize !== 0 && !$this->outOfTime())) {
+            return;
+        }
+        $this->pdo->prepare('INSERT OR REPLACE INTO metadata (key, value) VALUES (:key, :value)')
+            ->execute(['key' => $this->cursorKey($loop), 'value' => (string) $count]);
+        $this->pdo->commit();
+        $this->pdo->beginTransaction();
+        $this->stopIfOutOfTime();
+    }
+
+    private function cursorKey(string $loop): string
+    {
+        return self::RESUME_KEY_PREFIX . 'cursor:' . $this->currentPhase . ':' . $loop;
+    }
+
+    /** Called after each parsed item and written row, so tests can stop a build mid-batch. */
+    public static function useItemHookForTests(?\Closure $hook): void
+    {
+        self::$itemHookForTests = $hook;
+    }
+
+    /** Rows per committed batch in a resumable build; small in tests so batches are exercised. */
+    public static function useBatchSizeForTests(int $size): void
+    {
+        self::$batchSize = max(1, $size);
+    }
+
+    /**
+     * A value computed in one blocking call, kept in the scratch file so a later attempt at
+     * the same phase (or the next page-request slice) doesn't compute it again.
+     */
+    private function rememberedValue(string $name, \Closure $compute): mixed
+    {
+        if (!$this->resumable) {
+            return $compute();
+        }
+        $key = 'value:' . $this->currentPhase . ':' . $name;
+        $saved = $this->scratch()->batches($key);
+        if (array_key_exists('value', $saved)) {
+            return $saved['value'];
+        }
+        $value = $compute();
+        $this->scratch()->appendBatch($key, ['value' => $value]);
+        $this->stopIfOutOfTime();
+
+        return $value;
+    }
+
+    /** @return array<string, mixed> for a phase that leaves nothing but rows and running state */
+    private function none(mixed $result): array
+    {
+        return [];
+    }
+
+    private function scratch(): ReadModelResumeScratch
+    {
+        return new ReadModelResumeScratch($this->databasePath . '.resume');
+    }
+
+    /** Corpus phases, in order; each saves a scratch entry before its commit. */
+    private const CORPUS_PHASES = [
+        'index_posts', 'index_profiles', 'derive_approval_state', 'index_thread_labels', 'index_thread_subjects',
+        'index_post_formats', 'derive_post_attribution', 'derive_profile_counts', 'link_post_authors',
+        'index_post_reactions', 'index_instance', 'index_activity',
+    ];
+
+    /**
+     * Loads what finished corpus phases saved. When the scratch file lost an entry for one
+     * (deleted, or cut short), the file can't be continued, so the build starts over.
+     */
+    private function restoreFromScratch(): void
+    {
+        $saved = $this->scratch()->load($this->finishedPhases);
+        $missing = array_diff(array_keys(array_intersect_key($this->finishedPhases, array_flip(self::CORPUS_PHASES))), array_keys($saved['phases']));
+        if ($missing !== []) {
+            $this->reportProgress('Read model: saved values missing for ' . implode(', ', $missing) . '; starting this file over.');
+            $this->finishedPhases = [];
+            $this->attempt = 1;
+            $this->scratch()->delete();
+            return;
+        }
+        $this->corpus = isset($this->finishedPhases['index_activity']) ? [] : $saved['values'];
+        foreach ($saved['state'] ?? [] as $name => $value) {
+            $this->{$name} = $value;
+        }
+    }
+
+    /** Builder fields corpus phases add to and later phases read; saved after every corpus phase. */
+    private function runningState(): array
+    {
+        return [
+            'invalidThreadLabelRecordCount' => $this->invalidThreadLabelRecordCount,
+            'invalidPostReactionRecordCount' => $this->invalidPostReactionRecordCount,
+            'invalidThreadSubjectRecordCount' => $this->invalidThreadSubjectRecordCount,
+            'threadLabelActivityEvents' => $this->threadLabelActivityEvents,
+            'postReactionActivityEvents' => $this->postReactionActivityEvents,
+            'profileNameActivityEvents' => $this->profileNameActivityEvents,
+            'sourceCommitShaByPath' => $this->sourceCommitShaByPath,
+        ];
     }
 
     /**
@@ -208,14 +579,14 @@ final class ReadModelBuilder
         $this->measure('resolve_legacy_post_creation_times', fn () => $this->canonicalRepository->preloadLegacyPostCreatedAts($paths));
         $this->measure('resolve_post_source_commits', fn () => $this->preloadSourceCommitShas($paths, 'records/posts'));
 
-        foreach ($this->progressItems('parsing_post_records', $paths) as $index => $relativePath) {
+        $parsed = $this->parsedInBatches('parsing_post_records', $paths, function (string $relativePath, int $index) use ($removals, $retractions): ?array {
             $record = $this->canonicalRepository->loadPost($relativePath);
-            if (($removals[$record->postId]['operation'] ?? null) === 'delete') continue;
+            if (($removals[$record->postId]['operation'] ?? null) === 'delete') return null;
             $threadId = $record->threadId ?? $record->postId;
             // An author retraction suppresses prose at index time so no later ingest path can restore it.
             $retractedAt = $this->retractionTimestampFor($record, $retractions);
             $isRetracted = $retractedAt !== null;
-            $parsedPosts[] = [
+            return [
                 'post_id' => $record->postId,
                 'created_at' => RecordReceipt::effectiveCreatedAt($this->repositoryRoot, $relativePath, $record->createdAt),
                 'thread_id' => $threadId,
@@ -246,7 +617,9 @@ final class ReadModelBuilder
                 'source_commit_sha' => $this->sourceCommitShaForPath($relativePath),
                 'source_order' => $index + 1,
             ];
-        }
+        });
+        $parsedPosts = array_values(array_filter($parsed, static fn (?array $post): bool => $post !== null));
+        unset($parsed);
 
         foreach ($removals as $id => $removal) {
             if ($removal['operation'] !== 'delete') continue;
@@ -293,11 +666,13 @@ final class ReadModelBuilder
         // thread). qdb's tens of thousands of single-post threads exhausted 128 MB.
         $posts = [];
         $summary = null;
+        $written = $this->writtenBefore('writing_post_records');
         foreach ($this->progressItems('writing_post_records', array_keys($parsedPosts)) as $index) {
             $post = $parsedPosts[$index];
             unset($parsedPosts[$index]);
             $post['sequence_number'] = $index + 1;
-            $insertPost->execute([
+            $write = $index >= $written;
+            $write && $insertPost->execute([
                 'post_id' => $post['post_id'],
                 'created_at' => $post['created_at'],
                 'thread_id' => $post['thread_id'],
@@ -322,7 +697,7 @@ final class ReadModelBuilder
             ]);
 
             if ($summary !== null && $summary['root_post_id'] !== $post['thread_id']) {
-                $insertThread->execute($summary);
+                $write && $insertThread->execute($summary);
                 $summary = null;
             }
             if ($summary === null) {
@@ -375,6 +750,7 @@ final class ReadModelBuilder
                 'source_commit_sha' => $post['source_commit_sha'],
                 'sequence_number' => $post['sequence_number'],
             ];
+            $write && $this->wroteRows('writing_post_records', $index + 1);
         }
         if ($summary !== null) {
             $insertThread->execute($summary);
@@ -422,26 +798,34 @@ final class ReadModelBuilder
         $viewerTagRows = [];
         $labelFiles = [];
 
-        $inactive = \ForumRewrite\Canonical\LabelOwnership::inactive($this->repositoryRoot);
+        $inactive = $this->rememberedValue('inactive_labels', fn (): array => $this->measure('resolve_inactive_labels', fn (): array => \ForumRewrite\Canonical\LabelOwnership::inactive($this->repositoryRoot)));
         $paths = $this->findRelativePaths('records/thread-labels');
-        foreach ($this->progressItems('parsing_thread_label_records', $paths) as $index => $relativePath) {
+        $parsed = $this->parsedInBatches('parsing_thread_label_records', $paths, function (string $relativePath): ThreadLabelRecord|false {
             try {
-                $record = $this->canonicalRepository->loadThreadLabel($relativePath);
-                // Every parsed file, active or not: delete-record finds a thread's labels here.
-                $labelFiles[$relativePath] = $record->threadId;
-                // viewer_tags mirrors ViewerTagLookup::threadTags()'s file scan, which applies
-                // no inactive/publication exclusion: project every loaded record's labels.
-                if ($record->authorIdentityId !== null) {
-                    foreach ($record->labels as $label) {
-                        $viewerTagRows[] = ['thread-labels', $record->threadId, $record->authorIdentityId, $label];
-                    }
-                }
-                if (isset($this->excludedPublicationPosts[$record->sourcePostId ?? ''])) continue;
-                if (!isset($inactive[$record->recordId])) $records[] = $record;
+                return $this->canonicalRepository->loadThreadLabel($relativePath);
             } catch (CanonicalRecordParseException) {
-                $this->invalidThreadLabelRecordCount++;
+                return false;
             }
+        });
+        foreach ($parsed as $index => $record) {
+            $relativePath = $paths[$index];
+            if ($record === false) {
+                $this->invalidThreadLabelRecordCount++;
+                continue;
+            }
+            // Every parsed file, active or not: delete-record finds a thread's labels here.
+            $labelFiles[$relativePath] = $record->threadId;
+            // viewer_tags mirrors ViewerTagLookup::threadTags()'s file scan, which applies
+            // no inactive/publication exclusion: project every loaded record's labels.
+            if ($record->authorIdentityId !== null) {
+                foreach ($record->labels as $label) {
+                    $viewerTagRows[] = ['thread-labels', $record->threadId, $record->authorIdentityId, $label];
+                }
+            }
+            if (isset($this->excludedPublicationPosts[$record->sourcePostId ?? ''])) continue;
+            if (!isset($inactive[$record->recordId])) $records[] = $record;
         }
+        unset($parsed);
         $this->writeViewerTags($pdo, $viewerTagRows);
         \ForumRewrite\ReadModel\ThreadLabelFileIndex::write($pdo, $labelFiles);
 
@@ -543,7 +927,11 @@ final class ReadModelBuilder
              WHERE root_post_id = :root_post_id'
         );
 
+        $written = $this->writtenBefore('writing_thread_labels');
+        $count = 0;
         foreach ($this->progressItems('writing_thread_labels', $knownRootThreads) as $threadId => $_present) {
+            if ($count++ < $written) continue;
+            $this->wroteRows('writing_thread_labels', $count - 1);
             $labels = array_keys($labelsByThread[$threadId] ?? []);
             sort($labels);
             $updateThread->execute([
@@ -646,21 +1034,27 @@ final class ReadModelBuilder
         $records = [];
         $viewerTagRows = [];
         $paths = $this->findRelativePaths('records/post-reactions');
-        foreach ($this->progressItems('parsing_post_reaction_records', $paths) as $index => $relativePath) {
+        $parsed = $this->parsedInBatches('parsing_post_reaction_records', $paths, function (string $relativePath): PostReactionRecord|false {
             try {
-                $record = $this->canonicalRepository->loadPostReaction($relativePath);
-                $records[] = $record;
-                // viewer_tags mirrors ViewerTagLookup::postTags()'s file scan over every loaded record.
-                if ($record->authorIdentityId !== null) {
-                    foreach ($record->tags as $tag) {
-                        $viewerTagRows[] = ['post-reactions', $record->postId, $record->authorIdentityId, $tag];
-                    }
-                }
+                return $this->canonicalRepository->loadPostReaction($relativePath);
             } catch (CanonicalRecordParseException) {
+                return false;
+            }
+        });
+        foreach ($parsed as $record) {
+            if ($record === false) {
                 $this->invalidPostReactionRecordCount++;
                 continue;
             }
+            $records[] = $record;
+            // viewer_tags mirrors ViewerTagLookup::postTags()'s file scan over every loaded record.
+            if ($record->authorIdentityId !== null) {
+                foreach ($record->tags as $tag) {
+                    $viewerTagRows[] = ['post-reactions', $record->postId, $record->authorIdentityId, $tag];
+                }
+            }
         }
+        unset($parsed);
         $this->writeViewerTags($pdo, $viewerTagRows);
 
         $this->measure('sort_post_reactions', function () use (&$records): void {
@@ -767,7 +1161,11 @@ final class ReadModelBuilder
              WHERE post_id = :post_id'
         );
 
+        $written = $this->writtenBefore('writing_post_reactions');
+        $count = 0;
         foreach ($this->progressItems('writing_post_reactions', $knownPosts) as $postId => $post) {
+            if ($count++ < $written) continue;
+            $this->wroteRows('writing_post_reactions', $count - 1);
             $tags = array_keys($tagsByPost[$postId] ?? []);
             sort($tags);
             $approvedFlagCount = count($flaggersByPost[$postId] ?? []);
@@ -994,6 +1392,15 @@ final class ReadModelBuilder
                 :source_path, :source_commit_sha
              )'
         );
+        // One cursor across every loop below: they insert into activity in a fixed order.
+        $written = $this->writtenBefore('writing_activity');
+        $rows = 0;
+        $insertActivity = function (array $row) use ($stmt, $written, &$rows): void {
+            if ($rows++ >= $written) {
+                $stmt->execute($row);
+                $this->wroteRows('writing_activity', $rows);
+            }
+        };
         $postsById = [];
 
         foreach ($this->progressItems('writing_post_activity', $posts) as $post) {
@@ -1010,7 +1417,7 @@ final class ReadModelBuilder
             $label = $this->activityLabelForPost($post);
             $receipt = in_array($kind, ['approval', 'invitation'], true)
                 ? \ForumRewrite\Security\ApprovalAcceptance::read($this->repositoryRoot, $post['source_path']) : null;
-            $stmt->execute([
+            $insertActivity([
                 'created_at' => $receipt['accepted_at'] ?? $post['created_at'],
                 'kind' => $kind,
                 'record_family' => $recordFamily,
@@ -1036,7 +1443,7 @@ final class ReadModelBuilder
             }
 
             $author = $this->resolveActivityAuthor($pdo, $event['author_identity_id']);
-            $stmt->execute([
+            $insertActivity([
                 'created_at' => $event['created_at'],
                 'kind' => 'thread_label_add',
                 'record_family' => 'thread_label',
@@ -1057,7 +1464,7 @@ final class ReadModelBuilder
 
         foreach ($this->progressItems('writing_post_reaction_activity', $this->postReactionActivityEvents) as $event) {
             $author = $this->resolveActivityAuthor($pdo, $event['author_identity_id']);
-            $stmt->execute([
+            $insertActivity([
                 'created_at' => $event['created_at'],
                 'kind' => 'post_reaction_add',
                 'record_family' => 'post_reaction',
@@ -1078,7 +1485,7 @@ final class ReadModelBuilder
 
         foreach ($this->progressItems('writing_profile_name_activity', $this->profileNameActivityEvents) as $event) {
             $author = $this->resolveActivityAuthor($pdo, $event['identity_id']);
-            $stmt->execute([
+            $insertActivity([
                 'created_at' => $event['created_at'],
                 'kind' => 'profile_name_change',
                 'record_family' => 'profile_name',
@@ -1102,7 +1509,7 @@ final class ReadModelBuilder
         foreach ($this->progressItems('writing_signed_flag_activity', $signedFeatureFlagEvents) as $event) {
             $signedCommitShas[$event['source_commit_sha']] = true;
             $author = $this->resolveActivityAuthor($pdo, $event['operator_identity_id']);
-            $stmt->execute([
+            $insertActivity([
                 'created_at' => $event['created_at'],
                 'kind' => 'site_feature_flag',
                 'record_family' => 'instance_feature_flags',
@@ -1122,7 +1529,7 @@ final class ReadModelBuilder
         }
 
         foreach ($this->progressItems('writing_legacy_flag_activity', $this->measure('read_legacy_flag_activity', fn () => $this->featureFlagActivityEvents($signedCommitShas))) as $event) {
-            $stmt->execute([
+            $insertActivity([
                 'created_at' => $event['created_at'],
                 'kind' => 'site_feature_flag',
                 'record_family' => 'instance_feature_flags',
@@ -1160,8 +1567,13 @@ final class ReadModelBuilder
         );
         $this->measure('read_commit_history', function () use ($insert): void {
             $this->measure('processing_commit_history_lines', function () use ($insert): void {
+                $written = $this->writtenBefore('writing_commits');
+                $rows = 0;
                 foreach ((new CommitHistoryReader())->rows($this->repositoryRoot) as $row) {
-                    $insert->execute($row);
+                    if ($rows++ >= $written) {
+                        $insert->execute($row);
+                        $this->wroteRows('writing_commits', $rows);
+                    }
                 }
             });
         });
@@ -1251,7 +1663,9 @@ final class ReadModelBuilder
         $stmt = $pdo->prepare('INSERT INTO metadata (key, value) VALUES (:key, :value)');
         $metadata = array_merge(ReadModelMetadata::expectedSchemaIdentity(), [
             'repository_root' => $this->repositoryRoot,
-            'repository_head' => ReadModelMetadata::repositoryHead($this->repositoryRoot),
+            // The HEAD this build started from, not the HEAD now: a commit that landed during
+            // the build isn't in it, so validation must see it as behind and build again.
+            'repository_head' => $this->startingHead,
             'rebuilt_at' => gmdate('c'),
             'rebuild_reason' => $this->rebuildReason,
             'thread_label_invalid_count' => (string) $this->invalidThreadLabelRecordCount,
@@ -1360,6 +1774,16 @@ final class ReadModelBuilder
         if ($unresolvedPaths === []) {
             return;
         }
+        // One blocking Git read that can't be split into batches: a resumable build keeps its
+        // result so a later attempt (or page-request slice) doesn't read it again.
+        $savedKey = 'source_history:' . $this->currentPhase . ':' . $pathspec . ':' . hash('sha256', implode("\n", array_keys($unresolvedPaths)));
+        $saved = $this->resumable ? $this->scratch()->batches($savedKey) : [];
+        if ($saved !== []) {
+            unset($saved['']);
+            $this->sourceCommitShaByPath = array_merge($this->sourceCommitShaByPath, $saved);
+            return;
+        }
+        $before = $this->sourceCommitShaByPath;
 
         $command = sprintf(
             'git -C %s log %s --format=%%H --name-only -- %s 2>/dev/null',
@@ -1401,6 +1825,9 @@ final class ReadModelBuilder
 
         foreach (array_keys($unresolvedPaths) as $relativePath) {
             $this->sourceCommitShaByPath[$relativePath] = null;
+        }
+        if ($this->resumable) {
+            $this->scratch()->appendBatch($savedKey, array_diff_key($this->sourceCommitShaByPath, $before) ?: ['' => null]);
         }
     }
 
