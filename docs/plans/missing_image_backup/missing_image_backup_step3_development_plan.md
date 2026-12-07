@@ -2,7 +2,7 @@
 
 Effort study: railspike-effort / v3/missing_image_backup; [ledger](../effort_ledger/missing_image_backup.md); standing P2 enrollment
 Extended estimates: enabled
-Status: Proposed Step 3; Step 1 approved (commit 25e849127); Step 2 approved (commit 4489afbb2); implementation unapproved
+Status: Approved Step 3 (2026-12-07); Step 1 approved (commit 25e849127); Step 2 approved (commit 4489afbb2); implementation unapproved
 
 **Cycle estimate: 0.70**
 
