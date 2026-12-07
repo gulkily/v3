@@ -1,8 +1,8 @@
 > **Feature plan:** [Step 1](./missing_image_backup_step1_solution_assessment.md) · [Step 2](./missing_image_backup_step2_feature_description.md) · [Step 3](./missing_image_backup_step3_development_plan.md) · [Step 4](./missing_image_backup_step4_implementation_summary.md)
 
-Effort study: railspike-effort / v3/missing_image_backup; standing P2 enrollment
+Effort study: railspike-effort / v3/missing_image_backup; [ledger](../effort_ledger/missing_image_backup.md); standing P2 enrollment
 Extended estimates: enabled
-Status: Proposed Step 1; implementation unapproved
+Status: Approved Step 1 (2026-12-07, Option A); implementation unapproved
 
 **Cycle estimate: 0.60**
 
