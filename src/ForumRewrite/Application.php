@@ -893,6 +893,16 @@ final class Application
             return;
         }
 
+        if ($path === \ForumRewrite\Host\SavedWaitPage::RENDER_ROUTE) {
+            // Only the CLI render worker renders the wait page to save it; visitors never see its slots.
+            if (PHP_SAPI !== 'cli' || $method !== 'GET') {
+                $this->sendText("Not found.\n", 404);
+                return;
+            }
+            $this->sendHtml($this->renderPageTemplate('wait.php', [], \ForumRewrite\Host\SavedWaitPage::TITLE_SLOT, ''), 200);
+            return;
+        }
+
         if ($path === '/themes/' || $path === '/themes') {
             $this->sendHtml((new \ForumRewrite\Http\ThemeCatalogPageController($this->renderPageTemplate(...), $this->projectRoot, $this->featureFlags()))->render(), 200);
             return;
@@ -1782,6 +1792,7 @@ final class Application
             $this->projectRoot,
             // With no worker, page requests finish a schema rebuild a few seconds at a time.
             advanceRebuild: fn (\Closure $report): string => (new \ForumRewrite\TaskQueue\ReadModelRebuildSlice($this->repositoryRoot, $this->databasePath))->advance($report),
+            afterSliceRebuild: fn (): bool => \ForumRewrite\Host\SavedWaitPage::startRefresh($this->projectRoot, $this->repositoryRoot, $this->databasePath, $this->artifactRoot ?? $this->projectRoot . '/public'),
         );
         // After a schema change no page works until the rebuild is done. Behind a hosting web
         // server, a rebuild inside a page request can be cut off by the host's time limit, after

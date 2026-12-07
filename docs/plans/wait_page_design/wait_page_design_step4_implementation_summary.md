@@ -51,3 +51,27 @@ Storage changes: none so far. No read-model table, column or index; task-queue t
 - Estimate details: original scope as Step 3; no revisions.
 
 *— Claude · 2026-12-07 UTC · Model: claude-opus-5-5 (configured; serving model unverified)*
+
+## Stage 3 - Saved wait page in the site's layout
+
+**Original estimate: 0.3**
+**Retrospective: 0.35**
+
+- Changes:
+  - `templates/pages/wait.php`: the wait section with marked slots (heading, message, progress, details, links) and a format number.
+  - `src/ForumRewrite/Host/SavedWaitPage.php`: `load()`, `usable()`, `save()`, `fill(html, WaitPageContent, head)`, `refresh()` (the isolated render worker, as `TourSnapshots` uses it) and `startRefresh()` (detached `./v3 wait-page refresh` for explicit paths; `FORUM_WAIT_PAGE_AUTO_REFRESH=0` turns it off, as the test runner does). Saved under `state/wait_page/<repo hash>/page.html`.
+  - Render path: `Application` route `/internal/wait-page` (CLI only; 404 over the web), `StaticArtifactBuilder::renderWaitPage()`, `SharedRenderWorker::WAIT_PAGE`, `scripts/wait_page_render.php`.
+  - `./v3 wait-page refresh|status` (`scripts/wait_page.php`, README entries).
+  - Saved after each rebuild: the worker's post-rebuild hook in `scripts/task_queue.php`, and `AutomaticReadModelRebuild`'s new `afterSliceRebuild` when page-request slices finish it (from `FrontController` and `Application`). Errors never fail the rebuild.
+  - `FrontController::renderWaitPage()` fills the saved page when usable, else the Stage 2 page.
+  - `site.css`: one centred column for the saved page.
+- Verification:
+  - `./v3 test SavedWaitPageTest`: 3 passed. Covers: fill replaces every slot and adds the reload script; an older format or a page missing a slot is never used or saved; a refresh renders the real layout signed out (site header present); a locked read model then gets the filled page (503, header, reload script, no slot left); the render route is 404 over the web; a stale stylesheet address from an older saved page redirects to the current file (the "changed CSS" replay).
+  - `./v3 wait-page status` and an unknown command: expected output and exit codes.
+  - `./v3 test --smoke SavedWaitPageTest ReadModelBusyPageTest ReadModelRequestRebuildTest`: 522 run, 522 passed.
+- Notes:
+  - Members-only boards: the public render refuses private instances, so they keep the plain page. Recorded for the concept entry.
+  - The saved page is about 98 KB, the same as an ordinary page in this layout.
+- Estimate details: original scope as Step 3; no revisions. Retrospective higher: the render worker needed explicit paths for page-request rebuilds and a test-runner switch.
+
+*— Claude · 2026-12-07 UTC · Model: claude-opus-5-5 (configured; serving model unverified)*

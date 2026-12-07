@@ -344,6 +344,7 @@ final class FrontController
         $automatic = new AutomaticReadModelRebuild(
             $this->projectRoot,
             advanceRebuild: fn (\Closure $report): string => (new \ForumRewrite\TaskQueue\ReadModelRebuildSlice($this->repositoryRoot, $this->databasePath))->advance($report),
+            afterSliceRebuild: fn (): bool => SavedWaitPage::startRefresh($this->projectRoot, $this->repositoryRoot, $this->databasePath, $this->publicRoot),
         );
         $state = $automatic->request(AutomaticReadModelRebuild::SCHEMA_REASON);
 
@@ -763,6 +764,14 @@ final class FrontController
     /** Shared 503 page that reloads itself: busy read model and site data updates. */
     private function renderWaitPage(WaitPageContent $content): string
     {
+        // The site's own layout and theme, saved at the end of the last rebuild; else the plain page below.
+        try {
+            $saved = (new SavedWaitPage($this->projectRoot, $this->repositoryRoot))->load();
+            if ($saved !== null) {
+                return SavedWaitPage::fill($saved, $content, self::retryRefreshTag());
+            }
+        } catch (Throwable) {
+        }
         $e = static fn (string $value): string => htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 
         return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'

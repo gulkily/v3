@@ -15,6 +15,9 @@ file_put_contents($testGitConfig, "[user]\n\tname = Forum Rewrite Tests\n\temail
 putenv('GIT_CONFIG_GLOBAL=' . $testGitConfig);
 register_shutdown_function(static fn () => @unlink($testGitConfig));
 
+// A finished rebuild starts a detached wait-page refresh; tests check SavedWaitPage directly.
+putenv('FORUM_WAIT_PAGE_AUTO_REFRESH=0');
+
 // Tests must not see the checkout's own task queue: `./v3 start` keeps its worker heartbeat
 // fresh, which changes how pages recover the read model. Tests that need a queue set their own.
 if (getenv('FORUM_TASK_QUEUE_DATABASE_PATH') === false) {

@@ -2820,6 +2820,19 @@ section.music-page > a.music-listen .meta {
   }
 }
 
+/* The saved wait page sits in the site's own layout: one centred column. */
+.stack.wait-page {
+  width: 100%;
+  max-width: 36rem;
+  margin: clamp(1.5rem, 8vh, 5rem) auto;
+}
+
+.wait-page .wait-page__message {
+  color: var(--ink-soft);
+  font-size: 1.1rem;
+  line-height: 1.5;
+}
+
 /* A known count: a plain bar that fills, no looping. */
 .wait-page__progress--known::after {
   content: none;
