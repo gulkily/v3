@@ -2,7 +2,7 @@
 
 Effort study: railspike-effort / v3/missing_image_backup; [ledger](../effort_ledger/missing_image_backup.md); standing P2 enrollment
 Extended estimates: enabled
-Status: Step 4 in progress; planning commits 25e8491 (Step 1), 4489afb (Step 2), 44b95cb (Step 3) verified
+Status: Step 4 complete except Stage 7 (pending deploy); planning commits 25e8491 (Step 1), 4489afb (Step 2), 44b95cb (Step 3) verified
 
 **Cycle estimate: 0.70** (Step 4 entry: Step 3 projection reaffirmed)
 
@@ -117,5 +117,25 @@ Tests: targeted tests plus the smoke set per stage; the full suite is left to th
 - Estimate details: unchanged.
 
 **Retrospective stage work: 0.10**
+
+*— Claude (Opus 5.5) · 2026-12-07 UTC*
+
+## Stage 7 - mitrapclub.com replay
+
+**Original estimate: 0.05**
+
+- Status: pending. It needs the PR merged and deployed to mitrapclub.com, which is the maintainer's step.
+- Acceptance to record here: on the host, `./v3 images check` lists the five objects from the incident report with their posts and exits 1; Tools → Backup → Content (.tar.gz) and (.zip) download with five entries in `repository/missing-images.txt`; the HTTPS access log shows 200 for both; the Backup page shows the notice; Images (.zip) shows the failure page naming the images.
+- Estimate details: unchanged; no retrospective until evidence exists.
+
+## Closeout
+
+- Stages 1–6 complete, each with its own commit and summary entry; Stage 7 pending deployment.
+- Planning history: Step 1 draft a49b402 and approval 25e8491; Step 2 draft 7988488 and approval 4489afb; Step 3 draft ff0a9fd and approval 44b95cb. The draft commits were made because a session hook required every change to be committed; each is labeled "draft, not approved" and the approval commits carry the approved state.
+- Smoke set: `./v3 test` 507 run, 507 passed. Targeted tests per stage are listed above. The full suite was not run (left to the maintainer).
+- Browser: `tests/browser/archive_export_browser.mjs` passed locally with Playwright's Chromium (playwright-core linked into an ignored `node_modules/`).
+- Final diff review: 20 files outside plans; no dependency, schema, configuration or read-model change; one new file inside content archives and one small JSON notice beside the database.
+- Unverified: production behaviour on mitrapclub.com (Stage 7); physical phones and assistive technology.
+- Cycle retrospective: 0.70 reaffirmed for Stages 1–6; maintainer comfortable-fit judgment pending.
 
 *— Claude (Opus 5.5) · 2026-12-07 UTC*
