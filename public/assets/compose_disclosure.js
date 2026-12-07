@@ -20,6 +20,10 @@
       parts = [date !== '' && endDate !== '' ? date + ' \u2013 ' + endDate : date, time !== '' && endTime !== '' ? time + '\u2013' + endTime : time, value(form, 'event_location')];
     } else if (kind === 'photo') {
       parts = Array.prototype.map.call(form.querySelectorAll('[data-photo-detail]:checked'), function (box) { return box.getAttribute('data-label'); });
+    } else if (kind === 'invite') {
+      // Matches the server-rendered summary in templates/pages/invites.php.
+      var people = Number(value(form, 'max_redemptions'));
+      parts = [Number.isInteger(people) && people > 1 ? 'Up to ' + people + ' people' : ''];
     } else if (kind === 'options') {
       var markdown = form.querySelector('[data-role="markdown-toggle"]');
       var theme = form.querySelector('[data-role="thread-theme-choice"]');

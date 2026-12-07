@@ -8,11 +8,8 @@ $inviteValidity = $inviteDays % 360 === 0 ? (($inviteDays / 360) === 1 ? '1 year
   <article class="card">
     <div data-role="invitation-setup">
       <h1>Generate invite</h1>
-<?php if ($inviteMaxRedemptions > 1): ?>
-      <p>Anyone with this link can join, up to <?= $inviteMaxRedemptions ?> people. Share it with the people you want here. For an existing username, the new key can act as that account.</p>
-<?php else: ?>
-      <p>Anyone with this link can use the invite. Share it only with the intended recipient. For an existing username, the new key can act as that account.</p>
-<?php endif; ?>
+      <p data-invite-intro="group"<?= $inviteMaxRedemptions > 1 ? '' : ' hidden' ?>>Anyone with this link can join, up to <span data-role="invite-people-count"><?= $inviteMaxRedemptions ?></span> people. Share it with the people you want here. For an existing username, the new key can act as that account.</p>
+      <p data-invite-intro="single"<?= $inviteMaxRedemptions > 1 ? ' hidden' : '' ?>>Anyone with this link can use the invite. Share it only with the intended recipient. For an existing username, the new key can act as that account.</p>
       <form data-invitation-issue-form>
         <label class="invitation-destination-toggle">
           <input name="include_destination" type="checkbox" data-action="toggle-invitation-destination" aria-controls="invite-destination-fields" aria-expanded="false">
@@ -33,6 +30,15 @@ $inviteValidity = $inviteDays % 360 === 0 ? (($inviteDays / 360) === 1 ? '1 year
             </details>
           </div>
         </div>
+        <details class="compose-disclosure compose-options invitation-options" data-compose-disclosure="invite">
+          <summary>Options <span class="meta" data-role="compose-disclosure-summary"><?= $inviteMaxRedemptions > 1 ? 'Up to ' . $inviteMaxRedemptions . ' people' : '' ?></span></summary>
+          <div class="compose-options-list">
+            <label class="compose-options-row">
+              <span class="compose-options-name">People</span>
+              <input type="number" name="max_redemptions" min="1" max="1000" step="1" inputmode="numeric" value="<?= $inviteMaxRedemptions ?>" required data-role="invite-max-redemptions">
+            </label>
+          </div>
+        </details>
         <button type="submit">Generate invite link</button>
       </form>
     </div>
@@ -56,7 +62,7 @@ $inviteValidity = $inviteDays % 360 === 0 ? (($inviteDays / 360) === 1 ? '1 year
 <?php endif; ?>
         <figure class="invitation-qr-code">
           <canvas data-role="invitation-qr-code" role="img" aria-label="Invitation QR code. Scan with your phone, or use the invitation link below."></canvas>
-          <figcaption>Scan to join<?= $inviteMaxRedemptions > 1 ? ' · up to ' . $inviteMaxRedemptions . ' people' : '' ?> · valid <?= $e($inviteValidity) ?></figcaption>
+          <figcaption>Scan to join<span data-role="invite-people-caption"><?= $inviteMaxRedemptions > 1 ? ' · up to ' . $inviteMaxRedemptions . ' people' : '' ?></span> · valid <?= $e($inviteValidity) ?></figcaption>
         </figure>
       </div>
       <div class="button-row invitation-link-row">

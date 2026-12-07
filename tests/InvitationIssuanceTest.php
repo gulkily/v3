@@ -138,14 +138,21 @@ NODE);
 
         $single = $render([]);
         assertStringContains('data-invite-max-redemptions="1" data-invite-days="30" data-invite-validity="30 days"', $single);
-        assertStringContains('Share it only with the intended recipient.', $single);
-        assertStringContains('Scan to join · valid 30 days', $single);
+        assertStringContains('<p data-invite-intro="single">Anyone with this link can use the invite. Share it only with the intended recipient.', $single);
+        assertStringContains('<p data-invite-intro="group" hidden>', $single);
+        assertStringContains('Scan to join<span data-role="invite-people-caption"></span> · valid 30 days', $single);
+        // Options → People, the composer's Options disclosure (templates/partials/composer.php).
+        assertStringContains('<details class="compose-disclosure compose-options invitation-options" data-compose-disclosure="invite">', $single);
+        assertStringContains('<input type="number" name="max_redemptions" min="1" max="1000" step="1" inputmode="numeric" value="1" required', $single);
+        assertStringContains('<span class="meta" data-role="compose-disclosure-summary"></span>', $single);
 
         $group = $render(['inviteMaxRedemptions' => 25, 'inviteDays' => 360]);
         assertStringContains('data-invite-max-redemptions="25" data-invite-days="360" data-invite-validity="1 year"', $group);
-        assertStringContains('Anyone with this link can join, up to 25 people.', $group);
-        assertStringNotContains('intended recipient', $group);
-        assertStringContains('Scan to join · up to 25 people · valid 1 year', $group);
+        assertStringContains('<p data-invite-intro="group">Anyone with this link can join, up to <span data-role="invite-people-count">25</span> people.', $group);
+        assertStringContains('<p data-invite-intro="single" hidden>', $group);
+        assertStringContains('Scan to join<span data-role="invite-people-caption"> · up to 25 people</span> · valid 1 year', $group);
+        assertStringContains('value="25" required data-role="invite-max-redemptions"', $group);
+        assertStringContains('<span class="meta" data-role="compose-disclosure-summary">Up to 25 people</span>', $group);
     }
 
     public function testInviteQrShowsAPitchForThePersonScanning(): void

@@ -252,6 +252,26 @@
     const inviteSettings = root.dataset || {};
     const inviteDays = Number(inviteSettings.inviteDays) || 30;
     const inviteMaxRedemptions = Number(inviteSettings.inviteMaxRedemptions) || 1;
+    // Options → People: how many people this link admits (1–1000; the site setting by default).
+    const peopleField = form.elements.max_redemptions || null;
+    const peopleCount = function () {
+      if (!peopleField) return inviteMaxRedemptions;
+      const text = String(peopleField.value || "").trim();
+      const count = Number(text);
+      return /^[0-9]+$/.test(text) && count >= 1 && count <= 1000 ? count : null;
+    };
+    const introGroup = root.querySelector("[data-invite-intro=group]");
+    const introSingle = root.querySelector("[data-invite-intro=single]");
+    const introCount = root.querySelector("[data-role=invite-people-count]");
+    const peopleCaption = root.querySelector("[data-role=invite-people-caption]");
+    const syncPeople = function () {
+      const count = peopleCount();
+      if (count === null) return;
+      if (introGroup) introGroup.hidden = count <= 1;
+      if (introSingle) introSingle.hidden = count > 1;
+      if (introCount) introCount.textContent = String(count);
+    };
+    if (peopleField) peopleField.addEventListener("input", syncPeople);
     const qrUnavailable = "Invitation created. QR code unavailable; copy the invitation link instead. It expires in " + (inviteSettings.inviteValidity || inviteDays + " days") + ".";
     const issueButton = form.querySelector('button[type="submit"]');
     let issuing = false;
@@ -325,6 +345,17 @@
     form.addEventListener("submit", async function (event) {
       event.preventDefault();
       if (issuing) return;
+      // A pending invite was signed with its own count; a re-check keeps it.
+      const maxRedemptions = uncertainInvitation ? uncertainInvitation.maxRedemptions : peopleCount();
+      if (maxRedemptions === null) {
+        setFeedback(feedback, "Enter a number of people from 1 to 1000 under Options.", "error");
+        if (peopleField && peopleField.closest) {
+          const options = peopleField.closest("details");
+          if (options) options.open = true;
+        }
+        if (peopleField) peopleField.focus();
+        return;
+      }
       issuing = true;
       if (issueButton) issueButton.disabled = true;
       result.hidden = true;
@@ -337,8 +368,11 @@
           pending: uncertainInvitation,
           destination: includeDestination.checked ? String(destination.value || "") : "",
           days: inviteDays,
-          maxRedemptions: inviteMaxRedemptions,
+          maxRedemptions: maxRedemptions,
         });
+        if (peopleCaption) {
+          peopleCaption.textContent = maxRedemptions > 1 ? " · up to " + maxRedemptions + " people" : "";
+        }
         const selectedDestination = issued.destination;
         uncertainInvitation = null;
         rememberInvitationDestination(selectedDestination);
@@ -355,10 +389,11 @@
           setFeedback(feedback, qrUnavailable, "ok");
         }
       } catch (error) {
-        if (error && error.pending) uncertainInvitation = error.pending;
+        if (error && error.pending) uncertainInvitation = Object.assign({ maxRedemptions: maxRedemptions }, error.pending);
         setFeedback(feedback, invitationFailure(error), "error");
       } finally {
         issuing = false;
+        if (peopleField) peopleField.disabled = !!uncertainInvitation;
         if (issueButton) {
           issueButton.disabled = false;
           issueButton.textContent = uncertainInvitation ? "Check invitation" : issueLabel;

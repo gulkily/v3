@@ -886,3 +886,4 @@ and repair its navigation and affected references. See the
 - [`./v3 cron`](cli_cron_command/cli_cron_command_one_shot.md) — one-shot: `./v3 cron` prints the task-queue cron line and points at the high-traffic one; an unknown command that is a subcommand somewhere gets "Did you mean:".
 - [Layer shortcuts show the selected sort](layer_shortcuts_active/layer_shortcuts_active_one_shot.md) — one-shot: What's new and Most liked on the board mark the one you are on (PF-20261206-B01).
 - [No automatic phone/date/address/email links](format_detection_off/format_detection_off_one_shot.md) — one-shot: every page sets `format-detection` off for all four types so Safari stops linking random digit strings.
+- [Invite form Options](invite_options/invite_options_one_shot.md) — one-shot: the Generate invite form gets an Options disclosure like the composer's, with a People limit (1–1000) for the link.
