@@ -94,3 +94,41 @@ Suggestion: None.
 Source: step3_development_plan_do.md, about 200 words per stage.
 Observation: Stages 3 and 5 sit near the budget because they carry contracts (slot format, cookie rule). Not split: each is one vertical piece.
 Suggestion: None.
+
+## 2026-12-07 UTC — Step 4
+
+*— Claude · 2026-12-07 UTC · Model: claude-opus-5-5 (configured; serving model unverified)*
+
+### Necessary/useful instructions
+
+Source: implementation_standards.md, "Complete the recorded outcome through its ordinary entry".
+Observation: The end-to-end replay (signed in, schema bumped, Playwright at iPhone SE) found a defect no unit test had: the saved copy's pictures were broken because `/images/` waited for the read model. Fixing it at the root removed Stage 4's image copies.
+Suggestion: Retain.
+
+Source: step4_implementation_do.md, one stage-scoped commit per stage with its summary.
+Observation: Kept each stage reviewable; the Stage 7 commit records the Stage 4 removal with its reason instead of rewriting history.
+Suggestion: Retain.
+
+Source: AGENTS.md "Read-model schema changes are loud".
+Observation: Every stage kept "Storage changes: none"; the new state lives in plain files and one read-only queue query.
+Suggestion: Retain.
+
+### Redundant/unnecessary instructions
+
+No supported findings.
+
+### Inapplicable instructions
+
+Source: step4_implementation_after.md, documentation-only checks.
+Observation: Application change.
+Suggestion: None.
+
+### Uncertain assessments
+
+Source: step3_development_plan_do.md, "Resolve each material risk before dependent work begins".
+Observation: Stage 1's spike was resolved by reading code (images go through `ensureReadModel()`); the cheaper fix (serve images first on public boards) only became visible in the Stage 7 replay. A runtime spike in Stage 1 would have found it four stages earlier.
+Suggestion: Suggest that spikes about runtime behavior run the request, not only read the code.
+
+Source: Step 3 Stage 7, "previews render live through the same template".
+Observation: Conflicted with an existing tested promise (previews never touch the read model). Resolved by starting a throttled refresh instead; recorded as a deviation rather than asking, since it keeps an existing guarantee.
+Suggestion: Ask Step 3 plans to check new behavior against existing tests' promises for the same route.
