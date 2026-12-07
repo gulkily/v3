@@ -54,6 +54,7 @@ final class InstancePageController
                 'siteName' => SiteConfig::displayName(),
                 'admins' => ToolsPageSupport::fetchSeedApprovedUsers($this->routeServices->pdo()),
                 'backupSnapshot' => $this->fetchBackupSnapshot(),
+                'missingImages' => \ForumRewrite\Images\ImageBackup::lastOmissions($this->databasePath),
                 'toolNavOptions' => ToolsPageSupport::navOptions('backup'),
                 'downloads' => $this->backupEnabled(FeatureFlagRegistry::TEXT_BACKUP_ENABLED) ? [
                     [
@@ -85,6 +86,33 @@ final class InstancePageController
         $this->downloadImageBackup($method, $format, $revision);
     }
 
+    private static function cause(\Throwable $error, string $class): ?\Throwable
+    {
+        for ($cause = $error; $cause !== null; $cause = $cause->getPrevious()) {
+            if ($cause instanceof $class) return $cause;
+        }
+        return null;
+    }
+
+    /** One log line an operator can act on: artifact, revision, error, and each unusable image with its posts. */
+    private static function exportFailureLog(\Throwable $error, string $artifact, ?string $revision): string
+    {
+        $line = 'Archive export failed: artifact=' . $artifact . ' revision=' . ($revision ?? 'current') . ' error=' . $error->getMessage();
+        for ($cause = $error; $cause !== null; $cause = $cause->getPrevious()) {
+            if ($cause instanceof \ForumRewrite\Images\ImageBackupIncomplete) {
+                foreach ($cause->problems as $problem) {
+                    $line .= ' | ' . $problem['kind'] . ' ' . $problem['object'] . ' posts=' . implode(',', $problem['posts']);
+                }
+                break;
+            }
+            if ($cause instanceof \ForumRewrite\Images\ImageProblem && $cause->object !== '') {
+                $line .= ' | ' . $cause->kind . ' ' . $cause->object;
+                break;
+            }
+        }
+        return $line;
+    }
+
     public function downloadImageBackup(string $method, string $kind = 'images', ?string $revision = null, string $imageFormat = 'zip'): void
     {
         if ($method !== 'GET') { $this->routeServices->sendText("Only GET is supported.\n", 405); return; }
@@ -98,8 +126,18 @@ final class InstancePageController
             $this->routeServices->sendText("Repository changed. Refresh Backup and download both artifacts again.\n", 409, ['Cache-Control: private, no-store']);
             return;
         } catch (RuntimeException $error) {
-            error_log('Archive export failed: ' . $error->getMessage());
-            $this->routeServices->sendText("Backup could not be prepared. Ask the site operator to check archive storage and source integrity, then retry.\n", 500, ['Cache-Control: private, no-store']);
+            $artifact = $kind === 'images' ? 'images.' . $imageFormat : 'repository.' . $kind;
+            error_log(self::exportFailureLog($error, $artifact, $revision));
+            $incomplete = self::cause($error, \ForumRewrite\Images\ImageBackupIncomplete::class);
+            $message = $incomplete !== null
+                ? 'The image backup cannot be made because some images are missing or damaged. The content backup still works and lists them; the site operator can run ./v3 images check.'
+                : 'Backup could not be prepared. Ask the site operator to check archive storage and source integrity, then retry.';
+            if (str_contains((string) ($_SERVER['HTTP_ACCEPT'] ?? ''), 'text/html')) {
+                $details = "step: archive export\nartifact: " . $artifact . "\nrevision: " . ($revision ?? 'current') . "\nstatus: 500\nerror: " . $error->getMessage();
+                $this->routeServices->sendHtml($this->routeServices->renderMessagePage('Backup failed', 'Backup failed', $message, 'tools', '/tools/backup', 'Back to Backup', $details), 500, ['Cache-Control: private, no-store']);
+                return;
+            }
+            $this->routeServices->sendText($message . "\n", 500, ['Cache-Control: private, no-store']);
             return;
         }
         if (!headers_sent()) { header('Cache-Control: private, no-store'); }

@@ -37,12 +37,21 @@ final class ImageStore
     public static function inspect(string $path, string $description): array
     {
         clearstatcache(true, $path);
-        if (is_link($path) || !is_file($path) || filesize($path) > ImageReference::MAX_BYTES) {
-            throw new RuntimeException('Image must be a regular JPEG/PNG of at most 5 MiB.');
+        if (!is_link($path) && !file_exists($path)) {
+            throw new ImageProblem(ImageProblem::MISSING, 'Image file is missing.');
+        }
+        if (is_link($path) || !is_file($path)) {
+            throw new ImageProblem(ImageProblem::UNSAFE, 'Image is not a regular file.');
+        }
+        if (filesize($path) > ImageReference::MAX_BYTES) {
+            throw new ImageProblem(ImageProblem::OVERSIZED, 'Image must be a regular JPEG/PNG of at most 5 MiB.');
+        }
+        if (!is_readable($path)) {
+            throw new ImageProblem(ImageProblem::UNREADABLE, 'Image file cannot be read.');
         }
         $size = @getimagesize($path);
         if ($size === false || !in_array($size[2], [IMAGETYPE_JPEG, IMAGETYPE_PNG], true)) {
-            throw new RuntimeException('Image is not a supported JPEG/PNG.');
+            throw new ImageProblem(ImageProblem::UNSUPPORTED, 'Image is not a supported JPEG/PNG.');
         }
         return ImageReference::validate(['sha256' => hash_file('sha256', $path), 'type' => $size[2] === IMAGETYPE_PNG ? 'png' : 'jpg', 'bytes' => filesize($path), 'width' => $size[0], 'height' => $size[1], 'description' => $description]);
     }
@@ -125,9 +134,15 @@ final class ImageStore
 
     public function resolve(array $reference): string
     {
-        $path = $this->root . '/' . ImageReference::filename($reference);
-        if (self::inspect($path, $reference['description']) !== ImageReference::validate($reference)) {
-            throw new RuntimeException('Image unavailable or damaged; restore from a verified image backup.');
+        $name = ImageReference::filename($reference);
+        $path = $this->root . '/' . $name;
+        try {
+            $found = self::inspect($path, $reference['description']);
+        } catch (ImageProblem $problem) {
+            throw $problem->about($name);
+        }
+        if ($found !== ImageReference::validate($reference)) {
+            throw new ImageProblem(ImageProblem::MISMATCH, 'Image ' . $name . ': bytes or details do not match the post; restore from a verified image backup.', $name);
         }
         return $path;
     }
@@ -174,7 +189,8 @@ final class ImageStore
             if (!preg_match('/^([a-f0-9]{64})\.(png|jpg)$/D', $name, $m)) {
                 throw new RuntimeException('Unexpected entry in image store: ' . $name);
             }
-            $r = self::inspect($this->root . '/' . $name, 'Inventory');
+            try { $r = self::inspect($this->root . '/' . $name, 'Inventory'); }
+            catch (ImageProblem $problem) { throw $problem->about($name); }
             if ($r['sha256'] !== $m[1] || $r['type'] !== $m[2]) {
                 throw new RuntimeException('Image store checksum mismatch: ' . $name);
             }

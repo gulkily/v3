@@ -99,8 +99,13 @@ exit nonzero on failure. The old instance can remain intact until cutover.
 ## Failure recovery
 
 - Wrong pair: locate matching revision archives; do not edit the manifest or posts.
-- Missing/damaged image: restore the verified pair into a fresh image root and
-  switch configuration deliberately. Preserve the old store for diagnosis.
+- Missing/damaged image: run `./v3 images check` to list every affected image and
+  its posts. Content backups still download and list them in
+  `missing-images.txt`; the image backup refuses until they are fixed. Restore the
+  exact files (the filename is the SHA-256, so no substitute passes), or restore the
+  verified pair into a fresh image root and switch configuration deliberately, or
+  delete the posts with `./v3 delete-record` / `delete-thread`. Preserve the old
+  store for diagnosis.
 - Interrupted restore: the old store remains intact. Retry; normal failures remove
   staging automatically. After a killed process, an operator may remove its orphan
   `.image-restore-*` directory only after confirming no restore is running.

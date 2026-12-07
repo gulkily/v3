@@ -1166,6 +1166,15 @@ before they ship.
 
 Startup dependency failures list missing capabilities, group required Ubuntu extension installs into one command, and show optional recovery separately. Commands are highlighted on terminals unless `NO_COLOR` is set. `dependency-check` is an alias for `check-dependencies`.
 
+## Check referenced images
+
+`./v3 images check [repository_root] [--image-root=/private/images]` is read-only.
+It lists every image a post references that the store cannot serve, one line per
+image with its kind (`missing`, `unsafe`, `unreadable`, `oversized`, `unsupported`,
+`mismatch`), followed by the posts that reference it. Exit 0 means every referenced
+image is present and valid; exit 1 means at least one is not. The repository
+defaults to the configured one.
+
 ## Verify or restore image backups
 
 `./v3 images verify|restore <images.zip> <repository_root> <database_path>

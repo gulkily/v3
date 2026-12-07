@@ -11,7 +11,17 @@ Dependencies: Existing PHP, Git, tar and zip; no new daemon, package or configur
 
 - HTTP 503: Another backup is being prepared. Retry after the `Retry-After: 5` interval. The same direct URL or Backup link is safe to use again. Repeated requests do not force a second compatible build.
 - HTTP 409: Refresh Backup and download the repository and image artifacts for the current revision again. An old requested revision is never silently replaced or served from an obsolete cache entry.
-- HTTP 500: Ask the operator to check export logs, source integrity and archive storage, repair the cause, then retry. The browser receives no internal exception path; the server error log retains the cause under `Archive export failed:`. The instance importer reports this source error and can be rerun; a failed download is not a resumable import workspace.
+- HTTP 500: Ask the operator to check export logs, source integrity and archive storage, repair the cause, then retry. Browsers get a short page with a Back to Backup link and a closed Details section (step, artifact, revision, status, error); other clients get plain text. Neither shows an internal path; the server error log retains the cause under `Archive export failed: artifact=… revision=…`, followed by each unusable image and its posts when images are the cause. The instance importer reports this source error and can be rerun; a failed download is not a resumable import workspace.
+
+## Missing or damaged images
+
+A post whose image is missing or damaged no longer blocks the content archives. They download normally and include `repository/missing-images.txt`, listing each image's kind and filename with the posts that reference it; the Backup page notes the count from the latest content build. The image archive still refuses, because it would be incomplete, and its error names the images.
+
+1. Run `./v3 images check` on the host for the full list.
+2. Restore the exact files (named by SHA-256) from an older image backup or the original uploads, or delete the posts with `./v3 delete-record` / `delete-thread`.
+3. Run the check again until it exits 0, then download both archives. Restoring a missing file changes the export identity, so the next content archive is rebuilt without the list.
+
+Importers ignore `missing-images.txt` (it is reported as an excluded archive category) and import the records; `import-instance` reports images it could not obtain.
 
 Archives preserve their existing contents, revision-based filenames and pairing rules. They are public-content snapshots, not full machine backups. Already admitted transfers keep their snapshot; a later content change prevents new admission of the old archive. Copies already downloaded cannot be recalled.
 

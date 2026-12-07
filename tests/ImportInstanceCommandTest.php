@@ -187,8 +187,10 @@ final class ImportInstanceCommandTest
         $w->git($source);
         unlink($store->resolve($ref));
         [$code, $output] = $w->command([...$command, '--dry-run']);
-        assertSame(1, $code, $output);
-        if (!str_contains($output, 'Source archive returned HTTP 500')) { throw new RuntimeException($output); }
+        // A missing source image no longer blocks the text: the archive lists it and the import continues.
+        assertSame(0, $code, $output);
+        assertStringContains('Excluded archive category missing-images.txt: 1', $output);
+        assertStringContains('Preview result: complete', $output);
         assertSame($head, $w->command(['git', '-C', $target, 'rev-parse', 'HEAD'])[1]);
     }
 

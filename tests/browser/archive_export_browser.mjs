@@ -65,13 +65,23 @@ try {
   const retry=await Promise.all([page.waitForEvent('download'),page.locator('a[href^="/downloads/repository.zip"]').first().click()]);
   await retry[0].saveAs(join(root,'retry.zip'));assert.match(command('unzip',['-Z1',join(root,'retry.zip')]),/repository\/records\/posts/);
   await writeFile(join(root,'repository/records/posts/broken.txt'),'uncommitted');
-  const failed=await page.goto(base+'/downloads/repository.tar.gz');assert.equal(failed.status(),500);
-  assert.match(await page.locator('body').innerText(),/site operator/);await overflow();
+  for(const width of [390,1280]) {
+    await page.setViewportSize({width,height:900});
+    for(const theme of ['light','midnight']) {
+      await page.evaluate(t=>localStorage.setItem(window.forumBrowserRuntime.themeStorageKey,t),theme);
+      const failed=await page.goto(base+'/downloads/repository.tar.gz');assert.equal(failed.status(),500);
+      assert.match(await page.locator('body').innerText(),/site operator/);await overflow();
+      assert.ok(await page.locator('a[href="/tools/backup"]',{hasText:'Back to Backup'}).isVisible());
+      const details=page.locator('details.message-details');assert.equal(await details.getAttribute('open'),null);
+      await details.locator('summary').click();assert.match(await details.locator('pre').innerText(),/artifact: repository\.tar\.gz/);await overflow();
+      await page.screenshot({path:join(root,`failure-${width}-${theme}.png`),fullPage:true});
+    }
+  }
   await unlink(join(root,'repository/records/posts/broken.txt'));
   const repaired=await context.request.get(base+'/downloads/repository.tar.gz');assert.equal(repaired.status(),200);
   const sqlite=await context.request.get(base+'/downloads/read_model.sqlite3');assert.equal(sqlite.status(),200);
   assert.equal((await sqlite.body()).subarray(0,15).toString(),'SQLite format 3');
   await page.goto(base+'/tools/codebase');assert.ok(await page.locator('a[href="/downloads/repository.tar.gz"]').isVisible());
-  console.log(`PASS: archive links, four themes/two viewports, cold/warm reuse, busy headers, conflict, retry extraction, failure recovery text. Artifacts: ${root}`);
+  console.log(`PASS: archive links, four themes/two viewports, cold/warm reuse, busy headers, conflict, retry extraction, failure page with closed Details at two widths and two themes. Artifacts: ${root}`);
 } catch(error) {console.error(log);throw error;}
 finally {if(holder){holder.stdin.end('release\n');}await browser?.close();server.kill();}

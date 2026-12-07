@@ -64,7 +64,9 @@ final class ImageBackup
                 return $locks->withExclusiveLock('forum-rewrite.lock', function () use ($cache, $built, $kind, $expectedRevision): array {
                     $identity = $this->identity($expectedRevision, $kind);
                     if ($identity !== $built['identity']) throw new ArchiveConflictException('Repository changed during backup; refresh Backup and retry.');
-                    return $cache->publish($built, $identity, $kind);
+                    $published = $cache->publish($built, $identity, $kind);
+                    if ($built['omitted'] !== null) self::recordOmissions(dirname($this->databasePath), $built['revision'], $built['omitted']);
+                    return $published;
                 });
             } finally {
                 self::removeTree($built['workspace']);
@@ -74,11 +76,11 @@ final class ImageBackup
 
     private function build(string $kind, ?string $expectedRevision, ArchiveLocks $locks, ArchiveCache $cache): array
     {
-        $work = $workspace = $archive = null;
+        $work = $workspace = $archive = $omitted = null;
         $extension = $kind === 'images.zip' ? 'zip' : ($kind === 'images' ? 'tar' : $kind);
         try {
             $identity = null;
-            $revision = $locks->withExclusiveLock('forum-rewrite.lock', function () use ($kind, $expectedRevision, $cache, $extension, &$work, &$workspace, &$archive, &$identity): string {
+            $revision = $locks->withExclusiveLock('forum-rewrite.lock', function () use ($kind, $expectedRevision, $cache, $extension, &$work, &$workspace, &$archive, &$identity, &$omitted): string {
                 $revision = $this->revision();
                 if ($expectedRevision !== null && !hash_equals($revision, $expectedRevision)) {
                     throw new ArchiveConflictException('Repository changed. Refresh Backup and download both artifacts again.');
@@ -87,7 +89,14 @@ final class ImageBackup
                     throw new RuntimeException('Canonical records have uncommitted changes; repair before backup.');
                 }
                 $store = new ImageStore($this->repositoryRoot);
-                $inventory = $store->inventory();
+                if (in_array($kind, ['images', 'images.zip'], true)) {
+                    // Every problem at once, before anything is staged; a partial image backup is never published.
+                    $problems = self::problems($this->repositoryRoot, $store);
+                    if ($problems !== []) throw new ImageBackupIncomplete($problems);
+                }
+                // Content archives carry no image bytes: identity needs only names and sizes, and a damaged
+                // object is reported in missing-images.txt instead of stopping the text backup.
+                $inventory = in_array($kind, ['images', 'images.zip'], true) ? $store->inventory() : $store->identityListing();
                 $scores = $this->scores($kind);
                 $identity = $this->bindScores(ExportIdentity::capture($this->repositoryRoot, $revision, $inventory), $scores);
                 $source = in_array($kind, ['images', 'images.zip'], true) ? $store->root : $this->repositoryRoot;
@@ -97,7 +106,6 @@ final class ImageBackup
                 $archive = $workspace . '/archive.' . $extension;
                 if (!mkdir($work, 0700)) throw new RuntimeException('Cannot prepare snapshot workspace.');
                 if (in_array($kind, ['images', 'images.zip'], true)) {
-                    foreach (self::references($this->repositoryRoot) as $ref) { $store->resolve($ref); }
                     mkdir($work . '/objects', 0700);
                     foreach ($inventory as $name => $ref) {
                         if (!copy($store->root . '/' . $name, $work . '/objects/' . $name)
@@ -116,12 +124,19 @@ final class ImageBackup
                     // tree exactly as before.
                     mkdir($work . '/repository', 0700);
                     self::stageCommittedTree($this->repositoryRoot, $revision, $work . '/repository');
-                    foreach (self::references($source, $work . '/repository') as $ref) { $store->resolve($ref); }
+                    // The content archive holds no image bytes; an unusable image is listed, not fatal,
+                    // so the signed text is never held back by a missing file.
+                    $omitted = self::problems($source, $store, $work . '/repository');
                     RepositorySnapshot::write($work . '/repository', $revision);
                     RepositoryArchiveReadme::write($work . '/repository');
                     $scoreFile = $work . '/repository/' . \ForumRewrite\Scoring\FastmodScoreTransfer::PATH;
                     if (is_link($scoreFile) || is_dir($scoreFile)) throw new RuntimeException('Invalid reserved Fastmod supplement path.');
                     if (file_put_contents($scoreFile, $scores) === false) throw new RuntimeException('Cannot write Fastmod supplement.');
+                    if ($omitted !== []) {
+                        $listPath = $work . '/repository/' . self::MISSING_IMAGES_PATH;
+                        if (is_link($listPath) || file_exists($listPath)) throw new RuntimeException('Invalid reserved missing-images path.');
+                        if (file_put_contents($listPath, self::missingImagesText($omitted, $revision)) === false) throw new RuntimeException('Cannot write missing-images list.');
+                    }
                     self::treeBytes($work . '/repository');
                 }
                 if ($this->revision() !== $revision || $this->git(['status', '--porcelain', '--', 'records']) !== '') {
@@ -149,7 +164,7 @@ final class ImageBackup
                 if ($this->identity(null, $kind) !== $identity) throw new ArchiveConflictException('Repository changed during backup; refresh Backup and retry.');
             });
             chmod($archive, 0600);
-            return ['path' => $archive, 'revision' => $revision, 'extension' => $extension, 'identity' => $identity, 'workspace' => $workspace];
+            return ['path' => $archive, 'revision' => $revision, 'extension' => $extension, 'identity' => $identity, 'workspace' => $workspace, 'omitted' => $omitted];
         } catch (\Throwable $error) {
             if ($workspace !== null) self::removeTree($workspace);
             if ($error instanceof ArchiveBusyException || $error instanceof ArchiveConflictException) throw $error;
@@ -245,8 +260,73 @@ final class ImageBackup
         }
     }
 
-    public static function references(string $root, ?string $snapshotRoot = null): array
+    /** Beside the database: what the latest published content backup left out, for the Backup page. */
+    public const OMISSIONS_NOTICE = 'backup-missing-images.json';
+
+    /** @param list<array{object:string, kind:string, message:string, posts:list<string>}> $omitted */
+    private static function recordOmissions(string $directory, string $revision, array $omitted): void
     {
+        $path = $directory . '/' . self::OMISSIONS_NOTICE;
+        if (is_link($path)) return;
+        if ($omitted === []) { if (is_file($path)) @unlink($path); return; }
+        @file_put_contents($path, json_encode(['revision' => $revision, 'count' => count($omitted), 'recorded_at' => gmdate('c')], JSON_THROW_ON_ERROR) . "\n", LOCK_EX);
+    }
+
+    /** @return array{revision:string, count:int}|null the latest content backup's omissions, if any */
+    public static function lastOmissions(string $databasePath): ?array
+    {
+        $path = dirname($databasePath) . '/' . self::OMISSIONS_NOTICE;
+        if (is_link($path) || !is_file($path) || filesize($path) > 4096) return null;
+        $notice = json_decode((string) file_get_contents($path), true);
+        if (!is_array($notice) || !is_string($notice['revision'] ?? null) || !is_int($notice['count'] ?? null) || $notice['count'] < 1) return null;
+        return ['revision' => $notice['revision'], 'count' => $notice['count']];
+    }
+
+    /** Content archives list images their posts reference but the site could not provide. */
+    public const MISSING_IMAGES_PATH = 'missing-images.txt';
+
+    /** @param list<array{object:string, kind:string, message:string, posts:list<string>}> $problems */
+    public static function missingImagesText(array $problems, string $revision): string
+    {
+        $text = "# Images that posts in this snapshot reference but the site could not provide\n"
+            . "# when the backup was made (revision " . $revision . ").\n"
+            . "# The records are complete; these image files are not in the image backup either.\n"
+            . "# Each file is named by its SHA-256, so only the exact original bytes can restore it.\n"
+            . "# Format: <kind> <image file>, then the posts that reference it.\n\n";
+        foreach ($problems as $problem) {
+            $text .= $problem['kind'] . ' ' . $problem['object'] . "\n";
+            foreach ($problem['posts'] as $post) { $text .= '  ' . $post . "\n"; }
+        }
+        return $text;
+    }
+
+    /**
+     * Every referenced image that cannot be used, in one pass: object filename, kind,
+     * message and the posts that reference it (several posts can share one object).
+     *
+     * @return list<array{object:string, kind:string, message:string, posts:list<string>}>
+     */
+    public static function problems(string $root, ImageStore $store, ?string $snapshotRoot = null): array
+    {
+        $posts = [];
+        $problems = [];
+        foreach (self::references($root, $snapshotRoot, $posts) as $name => $reference) {
+            try {
+                $store->resolve($reference);
+            } catch (ImageProblem $problem) {
+                $referencing = $posts[$name] ?? [];
+                sort($referencing);
+                $problems[] = ['object' => $name, 'kind' => $problem->kind, 'message' => $problem->getMessage(), 'posts' => $referencing];
+            }
+        }
+        usort($problems, static fn (array $a, array $b): int => strcmp($a['object'], $b['object']));
+        return $problems;
+    }
+
+    /** @param array<string, list<string>>|null $posts filled with each object's referencing post paths */
+    public static function references(string $root, ?string $snapshotRoot = null, ?array &$posts = null): array
+    {
+        $posts = [];
         $refs = [];
         if (!is_dir($root . '/records/posts')) { return $refs; }
         $paths = []; $legacyPaths = [];
@@ -278,7 +358,7 @@ final class ImageBackup
                     }
                 }
                 $ref = ImageReference::fromBody($record->body);
-                if ($ref !== null) { $refs[ImageReference::filename($ref)] = $ref; }
+                if ($ref !== null) { $refs[ImageReference::filename($ref)] = $ref; $posts[ImageReference::filename($ref)][] = $path; }
             } catch (RuntimeException $error) {
                 throw new RuntimeException($path . ': ' . $error->getMessage(), 0, $error);
             }
