@@ -64,6 +64,6 @@ Outcome: delivered. Generate invite has Options → People; a 15-person link is 
 
 Final review: diff limited to the recorded files plus tests and the concept note; no new component; no storage change.
 
-Commit/merge/publication status: implementation commit pending at time of writing; pushed as `feat/invite-options` with a PR; not merged or deployed.
+Commit/merge/publication status: implementation commit `8d3131b`; pushed as `feat/invite-options`, PR #578; not merged or deployed.
 
 *— Claude · 2026-12-07 UTC*
