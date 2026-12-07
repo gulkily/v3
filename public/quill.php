@@ -3,7 +3,7 @@
 
 declare(strict_types=1);
 
-const QUILL_VERSION = '2026-12-07.1';
+const QUILL_VERSION = '2026-12-07.2';
 
 // quill.php: portable forum client. PHP 8.1+ CLI, curl and GPG; no extensions beyond core
 // (intl is used for Unicode normalization when present). One of three versions (quill.py,
@@ -1400,7 +1400,10 @@ function deployLines(array $payload): array
             if (array_key_exists($name, $result)) $lines[] = $label . ': ' . deployValue(shortCommit($result[$name]));
         }
     }
-    foreach (['commit' => 'Commit', 'behind' => 'Behind', 'last_checked_at' => 'Last-Checked', 'busy' => 'Busy',
+    $lines[] = 'Commit: ' . deployValue(shortCommit($state['commit'] ?? null));
+    // In full: it is what deploy now --expect takes.
+    $lines[] = 'Target: ' . deployValue($state['remote_commit'] ?? null);
+    foreach (['behind' => 'Behind', 'last_checked_at' => 'Last-Checked', 'busy' => 'Busy',
         'worker' => 'Worker', 'task_status' => 'Deploy-Task', 'rebuild_status' => 'Rebuild',
         'rebuild_progress' => 'Rebuild-Progress'] as $name => $label) {
         $lines[] = $label . ': ' . deployValue(shortCommit($state[$name] ?? null));
@@ -1428,6 +1431,8 @@ function deployLines(array $payload): array
  */
 function deploy(array &$args, string $site): int
 {
+    $expect = (string) ($args['expect'] ?? '');
+    if ($expect !== '' && $args['action'] !== 'now') fail('--expect goes with deploy now: give it the Target: commit that deploy check printed.');
     $key = savedKey($args, $site);
     $session = signIn($site, $key, $args['timeout']);
     $parts = parse_url($site);
@@ -1435,7 +1440,7 @@ function deploy(array &$args, string $site): int
     $timeout = $args['action'] === 'status' ? $args['timeout'] : max($args['timeout'], DEPLOY_TIMEOUT);
     try {
         [$status, $text] = request($site, '/tools/deploy/', ['timeout' => $timeout, 'cookie' => $session['cookie'],
-            'json' => ['action' => $args['action']],
+            'json' => ['action' => $args['action']] + ($expect !== '' ? ['expect' => $expect] : []),
             'headers' => ['X-Requested-With: ForumDeploy', 'Origin: ' . $origin, 'Sec-Fetch-Site: same-origin']]);
     } catch (ClientError $error) {
         if ($args['action'] === 'status') throw $error;
@@ -1680,6 +1685,7 @@ pending, approve, checkin, caught-up and deploy options:
   --gpg-home DIR       Keyring for --signing-key; otherwise GNUPGHOME/default GPG home
   --json               checkin: print the JSON form (?format=json)
   --section NAME       caught-up: Unread section to mark, replies or new (default: replies)
+  --expect COMMIT      deploy now: refuse unless origin/main is still this commit (the Target: line from deploy check)
 
 Generated keys are unencrypted in a private state directory; keep it for identity reuse and recovery.
 Existing keys use GPG/pinentry. No unsigned fallback for posts or member-session automation; trouble
@@ -1735,6 +1741,7 @@ function parseArguments(array $argv): array
         $valued = ['signing-key', 'gpg-home'];
         if ($command === 'checkin') $flags = ['json'];
         if ($command === 'caught-up') { $valued[] = 'section'; $args['section'] = 'replies'; }
+        if ($command === 'deploy') $valued[] = 'expect';
     }
     while ($argv) {
         $word = array_shift($argv);

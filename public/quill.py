@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Quill: portable forum client. Python 3 standard library, curl and GPG; no packages."""
-QUILL_VERSION = "2026-12-07.1"
+QUILL_VERSION = "2026-12-07.2"
 FRM_VERSION = QUILL_VERSION  # old name, kept for scripts that read it
 
 import argparse
@@ -1087,7 +1087,10 @@ def deploy_lines(payload):
         for name, label in (('old_commit', 'Old-Commit'), ('new_commit', 'New-Commit')):
             if name in result:
                 lines.append(label + ': ' + deploy_value(short_commit(result[name])))
-    for name, label in (('commit', 'Commit'), ('behind', 'Behind'), ('last_checked_at', 'Last-Checked'), ('busy', 'Busy'),
+    lines.append('Commit: ' + deploy_value(short_commit(state.get('commit'))))
+    # In full: it is what deploy now --expect takes.
+    lines.append('Target: ' + deploy_value(state.get('remote_commit')))
+    for name, label in (('behind', 'Behind'), ('last_checked_at', 'Last-Checked'), ('busy', 'Busy'),
                         ('worker', 'Worker'), ('task_status', 'Deploy-Task'), ('rebuild_status', 'Rebuild'),
                         ('rebuild_progress', 'Rebuild-Progress')):
         lines.append(label + ': ' + deploy_value(short_commit(state.get(name))))
@@ -1109,13 +1112,15 @@ def deploy(args, site):
     """Run a Deploy page action as this key: POST /tools/deploy/ the way the page's buttons do.
     Needs a root-approved key; signs in for this run only. Exits 1 when the server refused or the
     deploy failed, 2 when the request itself did not go through."""
+    if args.expect and args.action != 'now':
+        raise ClientError('--expect goes with deploy now: give it the Target: commit that deploy check printed.')
     key = saved_key(args, site)
     session = sign_in(site, key, args.timeout)
     parts = urlsplit(site)
     timeout = args.timeout if args.action == 'status' else max(args.timeout, DEPLOY_TIMEOUT)
     try:
         status, text, _ = request(site, '/tools/deploy/', timeout=timeout, cookie=session['cookie'],
-                                  json_body={'action': args.action},
+                                  json_body=dict({'action': args.action}, **({'expect': args.expect} if args.expect else {})),
                                   extra_headers=('X-Requested-With: ForumDeploy', 'Origin: %s://%s' % (parts.scheme, parts.netloc),
                                                  'Sec-Fetch-Site: same-origin'))
     except ClientError as error:
@@ -1350,6 +1355,7 @@ def parser():
             q.add_argument('post_ids', nargs='+', metavar='POST_ID')
         if name == 'deploy':
             q.add_argument('action', choices=DEPLOY_ACTIONS, metavar='ACTION', help='status, check or now')
+            q.add_argument('--expect', metavar='COMMIT', help='deploy now: refuse unless origin/main is still this commit (the Target: line from deploy check)')
         q.add_argument('--signing-key', help='Approve with one existing primary secret key instead of the one this state directory posts with')
         q.add_argument('--gpg-home', help='Keyring for --signing-key; otherwise GNUPGHOME/default GPG home')
     return p

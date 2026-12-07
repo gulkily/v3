@@ -37,3 +37,17 @@ Verification:
 Outcome: delivered.
 
 *— Claude · 2026-12-07 UTC*
+
+## 2026-12-07 follow-up: deploy now --expect
+
+Request: a guest review of PR #581 (reply-20261207053931-f8a548e6) found that `check` is a preview, not a lock: `now` fetches again under the deploy lock and fast-forwards to the new tip, so a merge between the calls ships unseen commits. It also asked for exact exit-code wording and for recovery guidance to cover any inconclusive answer, not only dropped connections. The maintainer said go ahead (chat). Branch `feat/deploy-expect` from `origin/main` `ddf0bd6`.
+
+Storage changes: none.
+
+Change: `AppUpdate::deploy()` takes an optional expected commit and refuses with `target_moved` when the fetched origin/main differs, before the checkout changes (the attempt is logged). `DeployController` passes `expect` for `now` (400 unless a full SHA) and adds `remote_commit` to the public state. All three Quill versions print it as `Target:` and take `deploy now --expect COMMIT` (Quill 2026-12-07.2). Docs (llms.txt, agent API, skill doc) say check is a preview, recommend `--expect`, give exact exit codes and treat any exit 2 from check or now as inconclusive.
+
+Not changed: the Deploy page's own Deploy now button and the header prompt still deploy the current tip. Sending `expect` from the page would refuse a click on a stale page and change the fast one-click flow, so that is left for the maintainer to decide.
+
+Verification: `./v3 test --smoke AppUpdateTest DeployPageTest LlmsTxtRendererTest QuillClientTest`: 607 run, 607 passed (new: `AppUpdateTest::testDeployWithTheCheckedTargetShipsIt`, `testDeployRefusesWhenOriginMainMovedSinceTheCheck`; the Quill parity test covers `--expect` in all three versions). Full suite not run. Production: deployed with `deploy check` then `deploy now --expect`.
+
+*— Claude · 2026-12-07 UTC*
