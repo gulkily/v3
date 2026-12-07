@@ -5,7 +5,10 @@ declare(strict_types=1);
 require_once __DIR__ . '/../autoload.php';
 require_once __DIR__ . '/Support/ImportTestWorkspace.php';
 
+use ForumRewrite\Application;
+use ForumRewrite\Canonical\CanonicalRecordRepository;
 use ForumRewrite\Images\ImageBackup;
+use ForumRewrite\ReadModel\ReadModelBuilder;
 use ForumRewrite\Images\ImageProblem;
 use ForumRewrite\Images\ImageReference;
 use ForumRewrite\Images\ImageStore;
@@ -96,6 +99,64 @@ final class MissingImageBackupTest
         throw new RuntimeException('Expected the image backup to refuse.');
     }
 
+    public function testBrowsersGetAPageWithDetailsAndTheBackupPageWarns(): void
+    {
+        [$w, $root, $imageRoot] = $this->board(true);
+        $db = $w->root . '/cache/index.sqlite3';
+        if (!is_dir(dirname($db))) mkdir(dirname($db), 0700, true);
+        (new ReadModelBuilder($root, $db, new CanonicalRecordRepository($root)))->rebuild();
+        $previous = [getenv('FORUM_APPROVED_MEMBERS_ONLY'), getenv('FORUM_IMAGE_ROOT'), $_SERVER['HTTP_ACCEPT'] ?? null, ini_get('error_log')];
+        $cookies = $_COOKIE; $_COOKIE = [];
+        putenv('FORUM_APPROVED_MEMBERS_ONLY=false');
+        putenv('FORUM_IMAGE_ROOT=' . $imageRoot);
+        $log = $w->root . '/php-error.log';
+        ini_set('error_log', $log);
+        try {
+            [$status] = $this->render($root, $db, '/downloads/repository.tar.gz');
+            assertSame(200, $status);
+            [, $page] = $this->render($root, $db, '/tools/backup/');
+            assertStringContains('lists 2 missing or damaged image(s) in <code>missing-images.txt</code>', $page);
+
+            $_SERVER['HTTP_ACCEPT'] = 'text/html,application/xhtml+xml';
+            [$status, $html] = $this->render($root, $db, '/downloads/images.zip');
+            assertSame(500, $status);
+            assertStringContains('The image backup cannot be made because some images are missing or damaged.', $html);
+            assertStringContains('href="/tools/backup">Back to Backup</a>', $html);
+            assertStringContains('<details class="message-details"><summary>Details</summary>', $html);
+            assertStringContains("\nartifact: images.zip\nrevision: current\n", $html);
+            assertStringContains('artifact: images.zip', $html);
+            assertStringContains('missing ' . str_repeat('a', 64) . '.jpg', $html);
+            assertSame(false, str_contains($html, '<details class="message-details" open'));
+
+            $_SERVER['HTTP_ACCEPT'] = '*/*';
+            [$status, $text] = $this->render($root, $db, '/downloads/images.zip');
+            assertSame(500, $status);
+            assertStringContains('./v3 images check', $text);
+            assertSame(false, str_contains($text, '<html'));
+
+            $logged = (string) file_get_contents($log);
+            assertStringContains('Archive export failed: artifact=images.zip revision=current', $logged);
+            assertStringContains('missing ' . str_repeat('a', 64) . '.jpg posts=records/posts/shared-a.txt,records/posts/shared-b.txt', $logged);
+            assertSame(false, str_contains($logged, $imageRoot));
+        } finally {
+            putenv($previous[0] === false ? 'FORUM_APPROVED_MEMBERS_ONLY' : 'FORUM_APPROVED_MEMBERS_ONLY=' . $previous[0]);
+            putenv($previous[1] === false ? 'FORUM_IMAGE_ROOT' : 'FORUM_IMAGE_ROOT=' . $previous[1]);
+            if ($previous[2] === null) unset($_SERVER['HTTP_ACCEPT']); else $_SERVER['HTTP_ACCEPT'] = $previous[2];
+            ini_set('error_log', (string) $previous[3]);
+            $_COOKIE = $cookies;
+        }
+    }
+
+    private function render(string $root, string $db, string $url): array
+    {
+        http_response_code(200);
+        ob_start();
+        try {
+            (new Application(dirname(__DIR__), $root, $db))->handle('GET', $url);
+            return [http_response_code(), (string) ob_get_contents()];
+        } finally { ob_end_clean(); }
+    }
+
     private function member(ImportTestWorkspace $w, string $archive, string $format, string $path): string
     {
         [$status, $output] = $w->command($format === 'zip' ? ['unzip', '-p', $archive, $path] : ['tar', '-xOzf', $archive, $path]);
@@ -104,10 +165,10 @@ final class MissingImageBackupTest
     }
 
     /** A repository whose posts reference one present, one missing (twice) and one damaged image. */
-    private function board(): array
+    private function board(bool $fixture = false): array
     {
         $w = new ImportTestWorkspace();
-        $root = $w->repository('source');
+        $root = $w->repository('source', $fixture);
         $imageRoot = $root . '-images'; mkdir($imageRoot);
         $w->put($w->root . '/pixel.png', base64_decode(self::PIXEL));
         $present = ImageStore::inspect($w->root . '/pixel.png', '');

@@ -64,7 +64,9 @@ final class ImageBackup
                 return $locks->withExclusiveLock('forum-rewrite.lock', function () use ($cache, $built, $kind, $expectedRevision): array {
                     $identity = $this->identity($expectedRevision, $kind);
                     if ($identity !== $built['identity']) throw new ArchiveConflictException('Repository changed during backup; refresh Backup and retry.');
-                    return $cache->publish($built, $identity, $kind);
+                    $published = $cache->publish($built, $identity, $kind);
+                    if ($built['omitted'] !== null) self::recordOmissions(dirname($this->databasePath), $built['revision'], $built['omitted']);
+                    return $published;
                 });
             } finally {
                 self::removeTree($built['workspace']);
@@ -74,11 +76,11 @@ final class ImageBackup
 
     private function build(string $kind, ?string $expectedRevision, ArchiveLocks $locks, ArchiveCache $cache): array
     {
-        $work = $workspace = $archive = null;
+        $work = $workspace = $archive = $omitted = null;
         $extension = $kind === 'images.zip' ? 'zip' : ($kind === 'images' ? 'tar' : $kind);
         try {
             $identity = null;
-            $revision = $locks->withExclusiveLock('forum-rewrite.lock', function () use ($kind, $expectedRevision, $cache, $extension, &$work, &$workspace, &$archive, &$identity): string {
+            $revision = $locks->withExclusiveLock('forum-rewrite.lock', function () use ($kind, $expectedRevision, $cache, $extension, &$work, &$workspace, &$archive, &$identity, &$omitted): string {
                 $revision = $this->revision();
                 if ($expectedRevision !== null && !hash_equals($revision, $expectedRevision)) {
                     throw new ArchiveConflictException('Repository changed. Refresh Backup and download both artifacts again.');
@@ -162,7 +164,7 @@ final class ImageBackup
                 if ($this->identity(null, $kind) !== $identity) throw new ArchiveConflictException('Repository changed during backup; refresh Backup and retry.');
             });
             chmod($archive, 0600);
-            return ['path' => $archive, 'revision' => $revision, 'extension' => $extension, 'identity' => $identity, 'workspace' => $workspace];
+            return ['path' => $archive, 'revision' => $revision, 'extension' => $extension, 'identity' => $identity, 'workspace' => $workspace, 'omitted' => $omitted];
         } catch (\Throwable $error) {
             if ($workspace !== null) self::removeTree($workspace);
             if ($error instanceof ArchiveBusyException || $error instanceof ArchiveConflictException) throw $error;
@@ -256,6 +258,28 @@ final class ImageBackup
         if (!$zip->close() || !is_file($archive)) {
             throw new RuntimeException('Unable to finish image ZIP. Check temporary storage and retry.');
         }
+    }
+
+    /** Beside the database: what the latest published content backup left out, for the Backup page. */
+    public const OMISSIONS_NOTICE = 'backup-missing-images.json';
+
+    /** @param list<array{object:string, kind:string, message:string, posts:list<string>}> $omitted */
+    private static function recordOmissions(string $directory, string $revision, array $omitted): void
+    {
+        $path = $directory . '/' . self::OMISSIONS_NOTICE;
+        if (is_link($path)) return;
+        if ($omitted === []) { if (is_file($path)) @unlink($path); return; }
+        @file_put_contents($path, json_encode(['revision' => $revision, 'count' => count($omitted), 'recorded_at' => gmdate('c')], JSON_THROW_ON_ERROR) . "\n", LOCK_EX);
+    }
+
+    /** @return array{revision:string, count:int}|null the latest content backup's omissions, if any */
+    public static function lastOmissions(string $databasePath): ?array
+    {
+        $path = dirname($databasePath) . '/' . self::OMISSIONS_NOTICE;
+        if (is_link($path) || !is_file($path) || filesize($path) > 4096) return null;
+        $notice = json_decode((string) file_get_contents($path), true);
+        if (!is_array($notice) || !is_string($notice['revision'] ?? null) || !is_int($notice['count'] ?? null) || $notice['count'] < 1) return null;
+        return ['revision' => $notice['revision'], 'count' => $notice['count']];
     }
 
     /** Content archives list images their posts reference but the site could not provide. */

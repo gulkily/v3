@@ -83,3 +83,23 @@ Tests: targeted tests plus the smoke set per stage; the full suite is left to th
 **Retrospective stage work: 0.10**
 
 *— Claude (Opus 5.5) · 2026-12-07 UTC*
+
+## Stage 5 - Browser error and Backup page notice
+
+**Original estimate: 0.15**
+
+- Changes:
+  - A failed download answers browsers (`Accept: text/html`) with a message page: a short sentence, a "Back to Backup" link and a closed Details disclosure (step, artifact, revision, status, error). Other clients keep the plain-text 500. 503 and 409 are unchanged.
+  - When the image backup is refused for missing images, the message says the content backup still works and points to `./v3 images check`.
+  - `RouteServices::renderMessagePage` and `templates/pages/message.php` take optional details; `.message-details pre` wraps on phones.
+  - After a content archive is published, `backup-missing-images.json` beside the database records its revision and count (removed when a later build has none). The Backup page shows one line from it; it never scans posts on page view.
+- Verification:
+  - `MissingImageBackupTest::testBrowsersGetAPageWithDetailsAndTheBackupPageWarns`: content download 200, Backup page notice, HTML 500 with closed Details and back link, plain text for `*/*`, log line with artifact, revision, objects and posts and no image-root path.
+  - `tests/browser/archive_export_browser.mjs` extended: failure page at 390 and 1280 px in light and Midnight, Details closed until tapped, no horizontal overflow. Passed; phone and desktop screenshots inspected. The first run showed the layout indenting lines inside the Details text; fixed by starting `<pre>` on its own line, which the layout's indenter leaves alone.
+  - `./v3 test BackupPageTest ImageZipBackupTest ArchiveExportTest BackupFeatureFlagTest`: all passed.
+- Notes: Details show only public information (object hashes, post paths, error text); absolute paths stay in the server log.
+- Estimate details: unchanged.
+
+**Retrospective stage work: 0.15**
+
+*— Claude (Opus 5.5) · 2026-12-07 UTC*

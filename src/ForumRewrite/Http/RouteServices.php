@@ -785,6 +785,7 @@ final class RouteServices
         string $activeSection,
         string $actionUrl = '',
         string $actionLabel = '',
+        string $details = '',
     ): string {
         // A message page is the final response for an error or other
         // server-decided state. In particular, resuming an identity from a
@@ -796,6 +797,7 @@ final class RouteServices
                 'message' => $message,
                 'actionUrl' => $actionUrl,
                 'actionLabel' => $actionLabel,
+                'details' => $details,
             ],
             $title,
             $activeSection,

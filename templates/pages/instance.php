@@ -16,6 +16,9 @@
   </article>
   <article class="card">
     <h2>Downloads</h2>
+<?php if (($missingImages ?? null) !== null): ?>
+    <p class="meta">The latest content backup (<?= $e(substr($missingImages['revision'], 0, 12)) ?>) lists <?= $e((string) $missingImages['count']) ?> missing or damaged image(s) in <code>missing-images.txt</code>. The image backup is unavailable until they are restored or their posts are deleted; the operator can run <code>./v3 images check</code>.</p>
+<?php endif; ?>
 <?php if ($downloads === [] && !($imageBackupAvailable ?? false)): ?>
     <p>Backups are unavailable.</p>
 <?php else: ?>
