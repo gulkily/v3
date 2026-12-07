@@ -34,3 +34,33 @@ Suggestion: Mention a shared-scope section as an accepted pattern when options d
 Source: Agent attribution, verified model metadata.
 Observation: The session states a configured model and says the serving model may differ; recorded as configured, not verified.
 Suggestion: Clarify whether a configured model counts as verified.
+
+## 2026-12-07 UTC — Step 2
+
+*— Claude · 2026-12-07 UTC · Model: claude-opus-5-5 (configured; serving model unverified)*
+
+### Necessary/useful instructions
+
+Source: step2_feature_description.md, Known user or environment.
+Observation: Forced the plan to name Ilya's iPhone SE and the installed app, and to say the app's fallback may only be replayed locally if no real deploy comes during the cycle.
+Suggestion: Retain.
+
+Source: implementation_standards.md, inspect existing surfaces before new markup.
+Observation: Found the existing render-after-rebuild hook and `SharedRenderWorker`, so the saved page reuses them instead of a new renderer.
+Suggestion: Retain.
+
+### Redundant/unnecessary instructions
+
+No supported findings.
+
+### Inapplicable instructions
+
+Source: step2_feature_description.md, documentation-only fields.
+Observation: Application change.
+Suggestion: None.
+
+### Uncertain assessments
+
+Source: RAILSPIKE.md approval commit gate.
+Observation: As in `rebuild_resume`, the epic checklist update went in a separate commit right after the Step 1 approval commit.
+Suggestion: Same as before: name epic checklist updates as allowed alongside an approval commit.
