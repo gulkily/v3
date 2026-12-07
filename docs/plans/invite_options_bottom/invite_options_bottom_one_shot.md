@@ -30,3 +30,11 @@ Verification:
 Outcome: delivered.
 
 *— Claude · 2026-12-07 UTC*
+
+## 2026-12-07 follow-up: spacing when open
+
+Request (the maintainer, after #579 merged, with a phone screenshot): "add a little more spacing when it's expanded"; and "Don't change anything about the include destination URL checkbox". Change: `public/assets/invitations.css` gives the open invite Options `margin-top: 0.75rem` (scoped to `.invitation-options`, so New post is unchanged; the closed state and the destination checkbox are untouched). Branch `feat/invite-options-spacing` from `origin/main` `cbe8579`.
+
+Verification: `./v3 test --smoke InvitationIssuanceTest` passed (full suite not run); rendered preview at 375 px in Gloss and Dark shows the gap under Generate invite link when Options is open.
+
+*— Claude · 2026-12-07 UTC*

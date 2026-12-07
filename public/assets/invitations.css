@@ -128,3 +128,8 @@
   flex: 0 0 auto;
   width: auto;
 }
+
+/* Open Options gets room from Generate invite link above it. */
+.invitation-options[open] {
+  margin-top: 0.75rem;
+}
