@@ -96,3 +96,21 @@ Storage changes: none so far. No read-model table, column or index; task-queue t
 - Estimate details: original scope as Step 3; no revisions. Retrospective slightly higher: the image copies needed generation for missing thumbnails and pruning.
 
 *— Claude · 2026-12-07 UTC · Model: claude-opus-5-5 (configured; serving model unverified)*
+
+## Stage 5 - Read the saved copy
+
+**Original estimate: 0.25**
+**Retrospective: 0.25**
+
+- Changes:
+  - `src/ForumRewrite/Host/SavedCopy.php`: the choice is a cookie (`v3_saved_copy`, one hour, HttpOnly, SameSite=Lax, Secure over HTTPS) naming the latest rebuild task; honored only while that task is the latest rebuild and not completed (a failed one counts: the site is still down). Banner: "You’re reading a saved copy while the site updates. Posting and signing in wait until it’s done." with "Back to the live site".
+  - `FrontController`: `POST /wait-page/saved-copy` sets the choice and returns to the page the reader was on (same site only); `POST /wait-page/live` clears it. A GET with an honored choice is answered from the static release despite other cookies, with the banner and `no-store`. A finished rebuild clears a leftover choice. Pages outside the release fall through to the wait page, which then links to the saved home page instead of offering again.
+  - The wait page offers "Read the saved copy" (a form, so no JavaScript needed) while updating or failed, when a release exists and the board isn't members-only. Previews show the offer whenever a release exists.
+  - `WaitPageContent::withSavedCopy('offer'|'reading'|null)`; `site.css` banner.
+- Verification:
+  - `./v3 test SavedCopyTest`: 4 passed. Covers: choose → 303 back to the referring page with the task's cookie; the saved home page with banner, `no-store`, alongside a session cookie; another task's choice gets the live page; after the rebuild completes the live page and the cookie is cleared; Back clears it; members-only never sets or honors it and its preview has no offer; offer/reading links; return path refuses other hosts and `/wait-page/`; previews offer only once a release exists.
+  - `./v3 test --smoke SavedCopyTest SavedWaitPageTest ReadModelBusyPageTest`: 518 run, 518 passed; the two touched `LocalAppSmokeTest` wait tests pass.
+- Notes: the saved copy is the signed-out release, so a signed-in reader sees signed-out pages; the banner says posting and signing in wait.
+- Estimate details: original scope as Step 3; no revisions.
+
+*— Claude · 2026-12-07 UTC · Model: claude-opus-5-5 (configured; serving model unverified)*

@@ -28,6 +28,10 @@ final class FrontController
     private ?string $activeStaticReleaseRootMemo = null;
     private bool $activeStaticReleaseRootResolved = false;
 
+    /** This request's cookies and members-only setting, for the wait page's saved-copy choice. */
+    private array $requestCookies = [];
+    private ?bool $approvedMembersOnly = null;
+
     public function __construct(
         private readonly string $projectRoot,
         private readonly string $repositoryRoot,
@@ -68,6 +72,7 @@ final class FrontController
 
     private function handleRequest(string $method, string $requestUri, array $cookies = []): void
     {
+        $this->requestCookies = $cookies;
         if (\ForumRewrite\Http\ClientDownload::serve($method, $requestUri, $this->publicRoot)) return;
         if ((new \ForumRewrite\Docs\DocsResponder($this->projectRoot, $this->staticHtmlRoot))->serve($method, $requestUri)) {
             return;
@@ -84,9 +89,9 @@ final class FrontController
                     'next_try' => gmdate('Y-m-d\\TH:i:s\\Z', time() + 900),
                     'attempts' => '3 of 3',
                     'error' => 'worker_interrupted: No progress since 2026-12-06T21:00:00+00:00; the worker stopped.',
-                ]),
-                'updating' => $this->renderReadModelRecovery('updating', [], new WaitProgress('index posts', 12400, 30000, 250, 170)),
-                default => $this->renderReadModelRecovery($waitPreview),
+                ], preview: true),
+                'updating' => $this->renderReadModelRecovery('updating', [], new WaitProgress('index posts', 12400, 30000, 250, 170), true),
+                default => $this->renderReadModelRecovery($waitPreview, preview: true),
             }, 200);
             return;
         }
@@ -119,6 +124,7 @@ final class FrontController
             return;
         }
         $approvedMembersOnly = $featureFlags->isEnabled(FeatureFlagRegistry::APPROVED_MEMBERS_ONLY);
+        $this->approvedMembersOnly = $approvedMembersOnly;
 
         $highTraffic = new HighTrafficCache($this->projectRoot, $this->repositoryRoot, $this->databasePath, $this->publicRoot);
         if (!$localDevelopmentRequest && !$approvedMembersOnly && $requestUri !== '/internal/high-traffic/refresh' && HighTrafficAutomation::turnOnEnabled($highTraffic)) {
@@ -214,6 +220,24 @@ final class FrontController
             }
         }
 
+        // "Read the saved copy" and "Back to the live site": a cookie naming the running rebuild, or none.
+        if ($method === 'POST' && in_array($requestPath, [SavedCopy::START_PATH, SavedCopy::STOP_PATH], true)) {
+            $taskId = $requestPath === SavedCopy::START_PATH && !$approvedMembersOnly && $this->activeStaticReleaseRoot() !== null
+                ? SavedCopy::openTaskId($this->projectRoot) : null;
+            header(SavedCopy::cookieHeader($taskId, !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off'));
+            header('Cache-Control: no-store');
+            header('Location: ' . SavedCopy::returnPath($_SERVER['HTTP_REFERER'] ?? null, $_SERVER['HTTP_HOST'] ?? null), true, 303);
+            return;
+        }
+        $readingSavedCopy = false;
+        if (SavedCopy::chosen($cookies)) {
+            $readingSavedCopy = !$localDevelopmentRequest && !$approvedMembersOnly && $method === 'GET' && SavedCopy::honored($cookies, $this->projectRoot);
+            if (!$readingSavedCopy && $method === 'GET' && SavedCopy::openTaskId($this->projectRoot) === null) {
+                // The rebuild is over: forget the choice.
+                header(SavedCopy::cookieHeader(null, !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off'));
+            }
+        }
+
         if (!$approvedMembersOnly && $cookies === [] && $this->sendStaticDocsResource($method, $requestUri)) {
             return;
         }
@@ -232,7 +256,7 @@ final class FrontController
 
         $runtimeProfile = preg_match('#^/profiles/[^/]+/?$#', parse_url($requestUri, PHP_URL_PATH) ?: '/') === 1
             && !$featureFlags->isEnabled(FeatureFlagRegistry::STATIC_PROFILE_PAGES_ENABLED);
-        $staticArtifact = ($localDevelopmentRequest || $approvedMembersOnly || $runtimeProfile) ? null : $this->resolveStaticArtifactPath($method, $requestUri, $cookies);
+        $staticArtifact = ($localDevelopmentRequest || $approvedMembersOnly || $runtimeProfile) ? null : $this->resolveStaticArtifactPath($method, $requestUri, $readingSavedCopy ? [] : $cookies);
         if ($staticArtifact !== null && is_file($staticArtifact)) {
             (new VisitorStatisticsObserver($this->projectRoot))->record($method, parse_url($requestUri, PHP_URL_PATH) ?: '/');
             $contents = file_get_contents($staticArtifact);
@@ -248,7 +272,7 @@ final class FrontController
                 && \ForumRewrite\Support\FeatureFlags\BackupAvailability::matchesHtml($contents, $featureFlags)
                 // Pages rendered before the on-site Railspike workflow was removed still load its script; re-render them.
                 && !str_contains($contents, '/assets/railspike_workflow.js')) {
-                $this->sendHtml($contents, 200, true);
+                $readingSavedCopy ? $this->sendHtml(SavedCopy::withBanner($contents), 200) : $this->sendHtml($contents, 200, true);
                 return;
             }
         }
@@ -733,10 +757,33 @@ final class FrontController
     }
 
     /** @param array<string, string> $details why a rebuild failed, shown under a closed Details */
-    private function renderReadModelRecovery(string $state, array $details = [], ?WaitProgress $progress = null): string
+    private function renderReadModelRecovery(string $state, array $details = [], ?WaitProgress $progress = null, bool $preview = false): string
     {
-        return $this->renderWaitPage(WaitPageContent::forState($state, $details,
-            $progress ?? (in_array($state, ['updating', 'rebuilding'], true) ? $this->currentWaitProgress() : null)));
+        $content = WaitPageContent::forState($state, $details,
+            $progress ?? (in_array($state, ['updating', 'rebuilding'], true) ? $this->currentWaitProgress() : null));
+
+        return $this->renderWaitPage($content->withSavedCopy(in_array($content->state, ['updating', 'failed'], true) ? $this->savedCopyMode($preview) : null));
+    }
+
+    /** 'offer', 'reading' or null: whether the wait page offers the saved copy. Previews always show the offer when there is a copy. */
+    private function savedCopyMode(bool $preview): ?string
+    {
+        try {
+            $this->approvedMembersOnly ??= FeatureFlagEvaluator::forApplication($this->repositoryRoot, $this->projectRoot)
+                ->isEnabled(FeatureFlagRegistry::APPROVED_MEMBERS_ONLY);
+            if ($this->approvedMembersOnly || $this->activeStaticReleaseRoot() === null) {
+                return null;
+            }
+            if ($preview) {
+                return 'offer';
+            }
+            if (SavedCopy::openTaskId($this->projectRoot) === null) {
+                return null;
+            }
+            return SavedCopy::honored($this->requestCookies, $this->projectRoot) ? 'reading' : 'offer';
+        } catch (Throwable) {
+            return null;
+        }
     }
 
     /** The running rebuild's progress from the task queue, or null; never creates the queue file. */

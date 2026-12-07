@@ -22,7 +22,15 @@ final class WaitPageContent
         public readonly string $message,
         private readonly array $details,
         private readonly ?WaitProgress $progress,
+        /** 'offer' shows "Read the saved copy"; 'reading' links back into it; null shows neither. */
+        private readonly ?string $savedCopy = null,
     ) {
+    }
+
+    /** The same content offering the saved copy ('offer'), linking into it ('reading'), or not (null). */
+    public function withSavedCopy(?string $mode): self
+    {
+        return new self($this->state, $this->title, $this->heading, $this->message, $this->details, $this->progress, $mode);
     }
 
     /** @param array<string, string> $details */
@@ -88,7 +96,13 @@ final class WaitPageContent
         if ($this->state === 'busy') {
             return '';
         }
-        $items = ['<li><a href="/docs/">Platform Docs</a></li>'];
+        $items = [];
+        if ($this->savedCopy === 'offer') {
+            $items[] = '<li><form method="post" action="' . SavedCopy::START_PATH . '"><button type="submit">Read the saved copy</button></form></li>';
+        } elseif ($this->savedCopy === 'reading') {
+            $items[] = '<li><a href="/">This page isn’t in the saved copy; open its home page</a></li>';
+        }
+        $items[] = '<li><a href="/docs/">Platform Docs</a></li>';
 
         return '<div class="wait-page__links"><p>While you wait</p><ul>' . implode('', $items) . '</ul></div>';
     }
