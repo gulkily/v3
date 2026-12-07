@@ -26,3 +26,21 @@ Tests: targeted tests plus the smoke set per stage; the full suite is left to th
 **Retrospective stage work: 0.10**
 
 *— Claude (Opus 5.5) · 2026-12-07 UTC*
+
+## Stage 2 - One-pass check
+
+**Original estimate: 0.10**
+
+- Changes:
+  - `ImageBackup::problems(root, store)` lists every unusable referenced image once, with kind, message and all referencing posts; `references()` can now report each object's posts.
+  - `./v3 images check [repository_root] [--image-root=…]`: read-only, one line per object and its posts, exits 1 when any exist. Repository defaults to the configured one.
+  - `v3` usage and `scripts/README.md` updated.
+- Verification:
+  - New `MissingImageBackupTest::testCheckListsEveryProblemOnceWithAllItsPosts`: two posts sharing a missing object, one damaged object, one present; library and CLI output and exit codes; clean board exits 0.
+  - `./v3 test MissingImageBackupTest ImageStoreInspectTest RepositoryContentExportTest ScriptsIndexTest`: all passed.
+- Notes: a malformed post still stops the check with that post's path, as it stops backups today.
+- Estimate details: unchanged.
+
+**Retrospective stage work: 0.10**
+
+*— Claude (Opus 5.5) · 2026-12-07 UTC*

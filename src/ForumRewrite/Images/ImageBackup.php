@@ -245,8 +245,30 @@ final class ImageBackup
         }
     }
 
-    public static function references(string $root, ?string $snapshotRoot = null): array
+    /**
+     * Every referenced image that cannot be used, in one pass: object filename, kind,
+     * message and the posts that reference it (several posts can share one object).
+     *
+     * @return list<array{object:string, kind:string, message:string, posts:list<string>}>
+     */
+    public static function problems(string $root, ImageStore $store, ?string $snapshotRoot = null): array
     {
+        $posts = [];
+        $problems = [];
+        foreach (self::references($root, $snapshotRoot, $posts) as $name => $reference) {
+            try {
+                $store->resolve($reference);
+            } catch (ImageProblem $problem) {
+                $problems[] = ['object' => $name, 'kind' => $problem->kind, 'message' => $problem->getMessage(), 'posts' => $posts[$name] ?? []];
+            }
+        }
+        return $problems;
+    }
+
+    /** @param array<string, list<string>>|null $posts filled with each object's referencing post paths */
+    public static function references(string $root, ?string $snapshotRoot = null, ?array &$posts = null): array
+    {
+        $posts = [];
         $refs = [];
         if (!is_dir($root . '/records/posts')) { return $refs; }
         $paths = []; $legacyPaths = [];
@@ -278,7 +300,7 @@ final class ImageBackup
                     }
                 }
                 $ref = ImageReference::fromBody($record->body);
-                if ($ref !== null) { $refs[ImageReference::filename($ref)] = $ref; }
+                if ($ref !== null) { $refs[ImageReference::filename($ref)] = $ref; $posts[ImageReference::filename($ref)][] = $path; }
             } catch (RuntimeException $error) {
                 throw new RuntimeException($path . ': ' . $error->getMessage(), 0, $error);
             }

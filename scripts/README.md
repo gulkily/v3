@@ -32,7 +32,7 @@ Run by: a `./v3` command, another script or class, or "you" (run it by hand).
 | `high_traffic.php` | `./v3 high-traffic` | Enable, inspect and refresh high-traffic mode |
 | `tour.php` | `./v3 tour` | Refresh and inspect the tour page snapshots |
 | `wait_page.php` | `./v3 wait-page` | Save the wait page in the site's layout, or check the saved one ([busy page](../docs/concepts/busy_page.md)) |
-| `restore_images.php` | `./v3 images` | Verify or restore an image backup |
+| `restore_images.php` | `./v3 images` | Check that every referenced image is present, or verify or restore an image backup |
 | `import_instance.php` | `./v3 import-instance` | Import content from another instance |
 | `import_repository_archive.php` | `./v3 import-repository` | Import a repository archive |
 | `local_server_dependencies.sh` | `./v3 check-dependencies`, `./v3 start` | Read-only local server dependency checks |
