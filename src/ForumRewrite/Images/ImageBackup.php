@@ -87,7 +87,9 @@ final class ImageBackup
                     throw new RuntimeException('Canonical records have uncommitted changes; repair before backup.');
                 }
                 $store = new ImageStore($this->repositoryRoot);
-                $inventory = $store->inventory();
+                // Content archives carry no image bytes: identity needs only names and sizes, and a damaged
+                // object is reported in missing-images.txt instead of stopping the text backup.
+                $inventory = in_array($kind, ['images', 'images.zip'], true) ? $store->inventory() : $store->identityListing();
                 $scores = $this->scores($kind);
                 $identity = $this->bindScores(ExportIdentity::capture($this->repositoryRoot, $revision, $inventory), $scores);
                 $source = in_array($kind, ['images', 'images.zip'], true) ? $store->root : $this->repositoryRoot;
@@ -116,12 +118,19 @@ final class ImageBackup
                     // tree exactly as before.
                     mkdir($work . '/repository', 0700);
                     self::stageCommittedTree($this->repositoryRoot, $revision, $work . '/repository');
-                    foreach (self::references($source, $work . '/repository') as $ref) { $store->resolve($ref); }
+                    // The content archive holds no image bytes; an unusable image is listed, not fatal,
+                    // so the signed text is never held back by a missing file.
+                    $omitted = self::problems($source, $store, $work . '/repository');
                     RepositorySnapshot::write($work . '/repository', $revision);
                     RepositoryArchiveReadme::write($work . '/repository');
                     $scoreFile = $work . '/repository/' . \ForumRewrite\Scoring\FastmodScoreTransfer::PATH;
                     if (is_link($scoreFile) || is_dir($scoreFile)) throw new RuntimeException('Invalid reserved Fastmod supplement path.');
                     if (file_put_contents($scoreFile, $scores) === false) throw new RuntimeException('Cannot write Fastmod supplement.');
+                    if ($omitted !== []) {
+                        $listPath = $work . '/repository/' . self::MISSING_IMAGES_PATH;
+                        if (is_link($listPath) || file_exists($listPath)) throw new RuntimeException('Invalid reserved missing-images path.');
+                        if (file_put_contents($listPath, self::missingImagesText($omitted, $revision)) === false) throw new RuntimeException('Cannot write missing-images list.');
+                    }
                     self::treeBytes($work . '/repository');
                 }
                 if ($this->revision() !== $revision || $this->git(['status', '--porcelain', '--', 'records']) !== '') {
@@ -245,6 +254,24 @@ final class ImageBackup
         }
     }
 
+    /** Content archives list images their posts reference but the site could not provide. */
+    public const MISSING_IMAGES_PATH = 'missing-images.txt';
+
+    /** @param list<array{object:string, kind:string, message:string, posts:list<string>}> $problems */
+    public static function missingImagesText(array $problems, string $revision): string
+    {
+        $text = "# Images that posts in this snapshot reference but the site could not provide\n"
+            . "# when the backup was made (revision " . $revision . ").\n"
+            . "# The records are complete; these image files are not in the image backup either.\n"
+            . "# Each file is named by its SHA-256, so only the exact original bytes can restore it.\n"
+            . "# Format: <kind> <image file>, then the posts that reference it.\n\n";
+        foreach ($problems as $problem) {
+            $text .= $problem['kind'] . ' ' . $problem['object'] . "\n";
+            foreach ($problem['posts'] as $post) { $text .= '  ' . $post . "\n"; }
+        }
+        return $text;
+    }
+
     /**
      * Every referenced image that cannot be used, in one pass: object filename, kind,
      * message and the posts that reference it (several posts can share one object).
@@ -259,9 +286,12 @@ final class ImageBackup
             try {
                 $store->resolve($reference);
             } catch (ImageProblem $problem) {
-                $problems[] = ['object' => $name, 'kind' => $problem->kind, 'message' => $problem->getMessage(), 'posts' => $posts[$name] ?? []];
+                $referencing = $posts[$name] ?? [];
+                sort($referencing);
+                $problems[] = ['object' => $name, 'kind' => $problem->kind, 'message' => $problem->getMessage(), 'posts' => $referencing];
             }
         }
+        usort($problems, static fn (array $a, array $b): int => strcmp($a['object'], $b['object']));
         return $problems;
     }
 

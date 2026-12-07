@@ -42,12 +42,56 @@ final class MissingImageBackupTest
         assertStringContains('All referenced images are present and valid.', $output);
     }
 
+    public function testContentBackupListsUnusableImagesInsteadOfFailing(): void
+    {
+        [$w, $root, , $refs] = $this->board();
+        $backup = new ImageBackup($root, $w->root . '/cache/index.sqlite3');
+        foreach (['tar.gz', 'zip'] as $format) {
+            $export = $backup->export($format);
+            $list = $this->member($w, $export['path'], $format, 'repository/' . ImageBackup::MISSING_IMAGES_PATH);
+            assertStringContains('missing ' . ImageReference::filename($refs['missing']) . "\n  records/posts/shared-a.txt\n  records/posts/shared-b.txt\n", $list);
+            assertStringContains('unsupported ' . ImageReference::filename($refs['damaged']), $list);
+            assertStringContains($export['revision'], $list);
+            assertSame(false, str_contains($list, ImageReference::filename($refs['present'])));
+            assertStringContains('missing-images.txt', $this->member($w, $export['path'], $format, 'repository/README.md'));
+            assertTrue(str_contains($this->member($w, $export['path'], $format, 'repository/records/posts/shared-a.txt'), 'Body shared-a'));
+        }
+    }
+
+    public function testRestoringTheImageGivesAFreshArchiveWithoutTheList(): void
+    {
+        [$w, $root, $imageRoot, $refs] = $this->board();
+        foreach (['shared-a', 'shared-b', 'damaged'] as $id) { unlink($root . '/records/posts/' . $id . '.txt'); }
+        unlink($imageRoot . '/' . ImageReference::filename($refs['damaged']));
+        $w->command(['git', '-C', $root, 'add', '-A']);
+        $w->command(['git', '-C', $root, '-c', 'user.name=t', '-c', 'user.email=t@example.com', 'commit', '-qm', 'drop']);
+        $name = ImageReference::filename($refs['present']);
+        rename($imageRoot . '/' . $name, $w->root . '/kept.png');
+        $backup = new ImageBackup($root, $w->root . '/cache/index.sqlite3');
+        $first = $backup->export('tar.gz');
+        assertStringContains('missing ' . $name, $this->member($w, $first['path'], 'tar.gz', 'repository/' . ImageBackup::MISSING_IMAGES_PATH));
+        $cached = $backup->export('tar.gz');
+        assertStringContains('missing ' . $name, $this->member($w, $cached['path'], 'tar.gz', 'repository/' . ImageBackup::MISSING_IMAGES_PATH));
+        rename($w->root . '/kept.png', $imageRoot . '/' . $name);
+        $fresh = $backup->export('tar.gz');
+        assertSame($first['revision'], $fresh['revision']);
+        [$status] = $w->command(['tar', '-xOzf', $fresh['path'], 'repository/' . ImageBackup::MISSING_IMAGES_PATH]);
+        assertTrue($status !== 0);
+    }
+
+    private function member(ImportTestWorkspace $w, string $archive, string $format, string $path): string
+    {
+        [$status, $output] = $w->command($format === 'zip' ? ['unzip', '-p', $archive, $path] : ['tar', '-xOzf', $archive, $path]);
+        assertSame(0, $status);
+        return $output;
+    }
+
     /** A repository whose posts reference one present, one missing (twice) and one damaged image. */
     private function board(): array
     {
         $w = new ImportTestWorkspace();
         $root = $w->repository('source');
-        $imageRoot = $w->root . '/images'; mkdir($imageRoot);
+        $imageRoot = $root . '-images'; mkdir($imageRoot);
         $w->put($w->root . '/pixel.png', base64_decode(self::PIXEL));
         $present = ImageStore::inspect($w->root . '/pixel.png', '');
         (new ImageStore($root, $imageRoot))->put($w->root . '/pixel.png', $present);

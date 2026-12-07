@@ -44,3 +44,24 @@ Tests: targeted tests plus the smoke set per stage; the full suite is left to th
 **Retrospective stage work: 0.10**
 
 *— Claude (Opus 5.5) · 2026-12-07 UTC*
+
+## Stage 3 - Content backup lists omissions
+
+**Original estimate: 0.15**
+
+- Changes:
+  - The content branch of `ImageBackup::build` calls `problems()` instead of stopping at the first `resolve` failure, and writes `repository/missing-images.txt` (kind, object, referencing posts, revision) when any exist.
+  - Content builds use `ImageStore::identityListing()` (names and sizes) rather than the hashing `inventory()`, so a damaged stored object is listed instead of failing the build. Image builds still use `inventory()`.
+  - `resources/repository-archive/README.md` gains one paragraph explaining `missing-images.txt`.
+- Verification:
+  - `MissingImageBackupTest::testContentBackupListsUnusableImagesInsteadOfFailing`: tar.gz and ZIP both download; the list names the missing (two posts) and damaged objects and the revision, not the present one; README mentions the file; records are intact.
+  - `MissingImageBackupTest::testRestoringTheImageGivesAFreshArchiveWithoutTheList`: cold build lists the image, warm cache hit still lists it, restoring the file gives a new archive at the same revision without the list.
+  - `./v3 test MissingImageBackupTest RepositoryContentExportTest ImageZipBackupTest ArchiveExportTest RepositoryArchiveImportCommandTest`: 22 passed.
+- Notes:
+  - Deviation from Step 3: the export identity does not include the problem list. It already includes each stored object's name and size, so restoring a missing file changes it (tested). A damaged object repaired with a same-size file would keep serving the cached list until the next content change; computing the list for identity would hash every image on every download, which the archive cache was built to avoid.
+  - Failed-build cleanup is unchanged and covered by `RepositoryContentExportTest::testGuidePreparationFailureReturns500AndCanBeRetried`.
+- Estimate details: unchanged.
+
+**Retrospective stage work: 0.15**
+
+*— Claude (Opus 5.5) · 2026-12-07 UTC*

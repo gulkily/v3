@@ -68,6 +68,11 @@ archives with matching revision filenames together. `repository-snapshot.json`
 identifies the source revision and checksums the records; do not edit or discard it.
 If the site changes between downloads, refresh Backup and download both again.
 
+If this snapshot contains `missing-images.txt`, the images it lists were missing
+or damaged on the site when the backup was made. The records are complete, but
+the image backup cannot include those files; restore them from an older image
+backup or the original uploads.
+
 Extract either content archive into an empty directory. With the application
 installed, verify the image archive against the extracted `repository/` directory:
 
