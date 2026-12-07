@@ -3,7 +3,7 @@
 
 declare(strict_types=1);
 
-const QUILL_VERSION = '2026-12-04.1';
+const QUILL_VERSION = '2026-12-07.1';
 
 // quill.php: portable forum client. PHP 8.1+ CLI, curl and GPG; no extensions beyond core
 // (intl is used for Unicode normalization when present). One of three versions (quill.py,
@@ -1366,6 +1366,91 @@ function caughtUp(array &$args, string $site): int
     return 0;
 }
 
+const DEPLOY_ACTIONS = ['status', 'check', 'now'];
+// check fetches from GitHub and now pulls the code; the server allows each 60 seconds, then wraps up.
+const DEPLOY_TIMEOUT = 180;
+
+/** A deploy field on one line: '-' when empty, yes/no for true/false, whitespace folded. */
+function deployValue(mixed $value): string
+{
+    if ($value === true) return 'yes';
+    if ($value === false) return 'no';
+    if ($value === null || is_array($value)) return '-';
+    $text = trim((string) preg_replace('/\s+/u', ' ', (string) $value));
+    return $text === '' ? '-' : $text;
+}
+
+function shortCommit(mixed $value): mixed
+{
+    return is_string($value) && preg_match('/\A[0-9a-f]{40,64}\z/', $value) ? substr($value, 0, 12) : $value;
+}
+
+/** Key: value lines for a /tools/deploy/ reply; the same in every Quill version. */
+function deployLines(array $payload): array
+{
+    $action = $payload['action'] ?? null;
+    $result = is_array($payload['result'] ?? null) ? $payload['result'] : [];
+    $state = is_array($payload['state'] ?? null) ? $payload['state'] : [];
+    $latest = is_array($state['latest'] ?? null) ? $state['latest'] : [];
+    $lines = ['Action: ' . deployValue($action)];
+    if ($action !== 'status') {
+        array_push($lines, 'Outcome: ' . deployValue($result['outcome'] ?? null), 'Reason: ' . deployValue($result['reason'] ?? null),
+            'Message: ' . deployValue($result['message'] ?? null));
+        foreach (['old_commit' => 'Old-Commit', 'new_commit' => 'New-Commit'] as $name => $label) {
+            if (array_key_exists($name, $result)) $lines[] = $label . ': ' . deployValue(shortCommit($result[$name]));
+        }
+    }
+    foreach (['commit' => 'Commit', 'behind' => 'Behind', 'last_checked_at' => 'Last-Checked', 'busy' => 'Busy',
+        'worker' => 'Worker', 'task_status' => 'Deploy-Task', 'rebuild_status' => 'Rebuild',
+        'rebuild_progress' => 'Rebuild-Progress'] as $name => $label) {
+        $lines[] = $label . ': ' . deployValue(shortCommit($state[$name] ?? null));
+    }
+    foreach (['Outcome', 'Actor', 'Finished-At', 'Message'] as $name) {
+        $lines[] = 'Latest-' . $name . ': ' . deployValue($latest[$name] ?? null);
+    }
+    $shipped = $payload['shipped'] ?? null;
+    if ($action === 'now' && is_array($shipped)) {
+        $commits = array_values(array_filter(is_array($shipped['commits'] ?? null) ? $shipped['commits'] : [], 'is_array'));
+        $total = count($commits) + (is_int($shipped['more'] ?? null) ? $shipped['more'] : 0);
+        $lines[] = "Shipped: $total commit" . ($total === 1 ? '' : 's');
+        foreach ($commits as $commit) {
+            $lines[] = '- ' . deployValue(shortCommit($commit['commit'] ?? null)) . ' ' . deployValue($commit['subject'] ?? null);
+        }
+        if (!empty($shipped['compare_url'])) $lines[] = 'Compare: ' . deployValue($shipped['compare_url']);
+    }
+    return $lines;
+}
+
+/**
+ * Run a Deploy page action as this key: POST /tools/deploy/ the way the page's buttons do.
+ * Needs a root-approved key; signs in for this run only. Exits 1 when the server refused or the
+ * deploy failed, 2 when the request itself did not go through.
+ */
+function deploy(array &$args, string $site): int
+{
+    $key = savedKey($args, $site);
+    $session = signIn($site, $key, $args['timeout']);
+    $parts = parse_url($site);
+    $origin = $parts['scheme'] . '://' . $parts['host'] . (isset($parts['port']) ? ':' . $parts['port'] : '');
+    $timeout = $args['action'] === 'status' ? $args['timeout'] : max($args['timeout'], DEPLOY_TIMEOUT);
+    try {
+        [$status, $text] = request($site, '/tools/deploy/', ['timeout' => $timeout, 'cookie' => $session['cookie'],
+            'json' => ['action' => $args['action']],
+            'headers' => ['X-Requested-With: ForumDeploy', 'Origin: ' . $origin, 'Sec-Fetch-Site: same-origin']]);
+    } catch (ClientError $error) {
+        if ($args['action'] === 'status') throw $error;
+        fail($error->getMessage() . ' The server may still finish it; run deploy status to see.');
+    }
+    if ($status !== 200) fail(responseError($status, $text));
+    try { $payload = jsonDecode($text); } catch (JsonException) { $payload = null; }
+    if (!is_array($payload) || array_is_list($payload) || ($payload['status'] ?? null) !== 'ok') {
+        fail('Unrecognized deploy response. Check the instance URL and /tools/deploy/.');
+    }
+    out(implode("\n", deployLines($payload)) . "\n");
+    $outcome = is_array($payload['result'] ?? null) ? ($payload['result']['outcome'] ?? null) : null;
+    return in_array($outcome, ['refused', 'failed'], true) ? 1 : 0;
+}
+
 function listPending(array &$args, string $site): int
 {
     $key = savedKey($args, $site);
@@ -1567,6 +1652,7 @@ Commands:
   checkin              Show what needs attention now: replies to you, open #issue items, newest threads. Signs in when this state directory has a key; never creates one
   caught-up POST_ID... Mark posts from the check-in caught up so the next check-in skips them. Needs a signed-in key
   join INVITE          Join with an invite link: register this key, redeem the invitation and sign in. Safe to rerun
+  deploy ACTION        Operators: deploy status (no fetch), deploy check (fetch from GitHub) or deploy now (update the site). Needs a root-approved key; signs in for this run only
 
 thread and reply options:
   --body-file FILE     Draft to publish
@@ -1589,7 +1675,7 @@ join options:
   --signing-key KEY    Join with one existing primary secret key instead of generating one
   --gpg-home DIR       Keyring for --signing-key; otherwise GNUPGHOME/default GPG home
 
-pending, approve, checkin and caught-up options:
+pending, approve, checkin, caught-up and deploy options:
   --signing-key KEY    Use one existing primary secret key instead of the one this state directory posts with
   --gpg-home DIR       Keyring for --signing-key; otherwise GNUPGHOME/default GPG home
   --json               checkin: print the JSON form (?format=json)
@@ -1614,7 +1700,7 @@ function parseArguments(array $argv): array
 {
     $args = ['timeout' => '60', 'retries' => '2'];
     $global = ['--site' => 'site', '--timeout' => 'timeout', '--retries' => 'retries', '--state-dir' => 'state_dir'];
-    $commands = ['index', 'read', 'check', 'thread', 'reply', 'pending', 'approve', 'checkin', 'caught-up', 'join'];
+    $commands = ['index', 'read', 'check', 'thread', 'reply', 'pending', 'approve', 'checkin', 'caught-up', 'deploy', 'join'];
     while ($argv) {
         $word = array_shift($argv);
         if ($word === '-h' || $word === '--help') { out(usage()); exit(0); }
@@ -1645,7 +1731,7 @@ function parseArguments(array $argv): array
         $args += ['subject' => '', 'tags' => 'general', 'image_description' => '', 'name' => 'frm-agent', 'report_thread' => setting('REPORT_THREAD')];
     } elseif ($command === 'join') {
         $valued = ['name', 'signing-key', 'gpg-home'];
-    } elseif (in_array($command, ['pending', 'approve', 'checkin', 'caught-up'], true)) {
+    } elseif (in_array($command, ['pending', 'approve', 'checkin', 'caught-up', 'deploy'], true)) {
         $valued = ['signing-key', 'gpg-home'];
         if ($command === 'checkin') $flags = ['json'];
         if ($command === 'caught-up') { $valued[] = 'section'; $args['section'] = 'replies'; }
@@ -1682,6 +1768,11 @@ function parseArguments(array $argv): array
         if (count($positional) < 1) usageError('the following arguments are required: INVITE');
         if (count($positional) > 1) usageError('unrecognized arguments: ' . implode(' ', array_slice($positional, 1)));
         $args['invite'] = $positional[0];
+    } elseif ($command === 'deploy') {
+        if (count($positional) < 1) usageError('the following arguments are required: ACTION');
+        if (!in_array($positional[0], DEPLOY_ACTIONS, true)) usageError("argument ACTION: invalid choice: '{$positional[0]}' (choose from 'status', 'check', 'now')");
+        if (count($positional) > 1) usageError('unrecognized arguments: ' . implode(' ', array_slice($positional, 1)));
+        $args['action'] = $positional[0];
     } elseif ($command === 'caught-up') {
         if (!$positional) usageError('the following arguments are required: POST_ID');
         $args['post_ids'] = $positional;
@@ -1730,6 +1821,7 @@ function main(array $argv): int
         if ($command === 'checkin') return checkin($args, $site);
         if ($command === 'caught-up') return caughtUp($args, $site);
         if ($command === 'approve') return approve($args, $site);
+        if ($command === 'deploy') return deploy($args, $site);
         if ($command === 'join') return joinWithInvite($args, $site);
         if ($command === 'index') {
             [$status, $text] = request($site, '/api/list_index', ['timeout' => $args['timeout']]);

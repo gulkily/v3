@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Quill: portable forum client. Python 3 standard library, curl and GPG; no packages."""
-QUILL_VERSION = "2026-12-04.1"
+QUILL_VERSION = "2026-12-07.1"
 FRM_VERSION = QUILL_VERSION  # old name, kept for scripts that read it
 
 import argparse
@@ -1054,6 +1054,87 @@ def caught_up(args, site):
     return 0
 
 
+DEPLOY_ACTIONS = ('status', 'check', 'now')
+# check fetches from GitHub and now pulls the code; the server allows each 60 seconds, then wraps up.
+DEPLOY_TIMEOUT = 180
+
+
+def deploy_value(value):
+    """A deploy field on one line: '-' when empty, yes/no for true/false, whitespace folded."""
+    if value is True:
+        return 'yes'
+    if value is False:
+        return 'no'
+    if value is None or isinstance(value, (dict, list)):
+        return '-'
+    return ' '.join(str(value).split()) or '-'
+
+
+def short_commit(value):
+    return value[:12] if isinstance(value, str) and re.fullmatch(r'[0-9a-f]{40,64}', value) else value
+
+
+def deploy_lines(payload):
+    """Key: value lines for a /tools/deploy/ reply; the same in every Quill version."""
+    action = payload.get('action')
+    result = payload.get('result') if isinstance(payload.get('result'), dict) else {}
+    state = payload.get('state') if isinstance(payload.get('state'), dict) else {}
+    latest = state.get('latest') if isinstance(state.get('latest'), dict) else {}
+    lines = ['Action: ' + deploy_value(action)]
+    if action != 'status':
+        lines += ['Outcome: ' + deploy_value(result.get('outcome')), 'Reason: ' + deploy_value(result.get('reason')),
+                  'Message: ' + deploy_value(result.get('message'))]
+        for name, label in (('old_commit', 'Old-Commit'), ('new_commit', 'New-Commit')):
+            if name in result:
+                lines.append(label + ': ' + deploy_value(short_commit(result[name])))
+    for name, label in (('commit', 'Commit'), ('behind', 'Behind'), ('last_checked_at', 'Last-Checked'), ('busy', 'Busy'),
+                        ('worker', 'Worker'), ('task_status', 'Deploy-Task'), ('rebuild_status', 'Rebuild'),
+                        ('rebuild_progress', 'Rebuild-Progress')):
+        lines.append(label + ': ' + deploy_value(short_commit(state.get(name))))
+    for name in ('Outcome', 'Actor', 'Finished-At', 'Message'):
+        lines.append('Latest-' + name + ': ' + deploy_value(latest.get(name)))
+    shipped = payload.get('shipped')
+    if action == 'now' and isinstance(shipped, dict):
+        commits = [c for c in shipped.get('commits') or [] if isinstance(c, dict)]
+        more = shipped.get('more')
+        total = len(commits) + (more if isinstance(more, int) and not isinstance(more, bool) else 0)
+        lines.append('Shipped: %d commit%s' % (total, '' if total == 1 else 's'))
+        lines += ['- ' + deploy_value(short_commit(c.get('commit'))) + ' ' + deploy_value(c.get('subject')) for c in commits]
+        if shipped.get('compare_url'):
+            lines.append('Compare: ' + deploy_value(shipped['compare_url']))
+    return lines
+
+
+def deploy(args, site):
+    """Run a Deploy page action as this key: POST /tools/deploy/ the way the page's buttons do.
+    Needs a root-approved key; signs in for this run only. Exits 1 when the server refused or the
+    deploy failed, 2 when the request itself did not go through."""
+    key = saved_key(args, site)
+    session = sign_in(site, key, args.timeout)
+    parts = urlsplit(site)
+    timeout = args.timeout if args.action == 'status' else max(args.timeout, DEPLOY_TIMEOUT)
+    try:
+        status, text, _ = request(site, '/tools/deploy/', timeout=timeout, cookie=session['cookie'],
+                                  json_body={'action': args.action},
+                                  extra_headers=('X-Requested-With: ForumDeploy', 'Origin: %s://%s' % (parts.scheme, parts.netloc),
+                                                 'Sec-Fetch-Site: same-origin'))
+    except ClientError as error:
+        if args.action == 'status':
+            raise
+        raise ClientError(str(error) + ' The server may still finish it; run deploy status to see.')
+    if status != 200:
+        raise response_error(status, text)
+    try:
+        payload = json.loads(text)
+    except ValueError:
+        payload = None
+    if not isinstance(payload, dict) or payload.get('status') != 'ok':
+        raise ClientError('Unrecognized deploy response. Check the instance URL and /tools/deploy/.')
+    print('\n'.join(deploy_lines(payload)))
+    outcome = payload['result'].get('outcome') if isinstance(payload.get('result'), dict) else None
+    return 1 if outcome in ('refused', 'failed') else 0
+
+
 def list_pending(args, site):
     key = saved_key(args, site)
     session = sign_in(site, key, args.timeout)
@@ -1252,8 +1333,9 @@ def parser():
     q.add_argument('--name', help='Username for a generated key (required when this state directory has no key). ' + NAME_ADVICE)
     q.add_argument('--signing-key', help='Join with one existing primary secret key instead of generating one')
     q.add_argument('--gpg-home', help='Keyring for --signing-key; otherwise GNUPGHOME/default GPG home')
-    for name in ('pending', 'approve', 'checkin', 'caught-up'):
+    for name in ('pending', 'approve', 'checkin', 'caught-up', 'deploy'):
         q = sub.add_parser(name, help={
+            'deploy': 'Operators: deploy status (no fetch), deploy check (fetch from GitHub) or deploy now (update the site). Needs a root-approved key; signs in for this run only',
             'pending': 'List keys waiting for approval (approved key; signs in for this run only)',
             'approve': 'Approve a waiting key, given its profile slug, identity ID or a signed post of its. Needs an approved key; safe to rerun',
             'checkin': 'Show what needs attention now: replies to you, open #issue items, newest threads. Signs in when this state directory has a key; never creates one',
@@ -1266,6 +1348,8 @@ def parser():
         if name == 'caught-up':
             q.add_argument('--section', choices=('replies', 'new'), default='replies', help='Unread section to mark (default: replies)')
             q.add_argument('post_ids', nargs='+', metavar='POST_ID')
+        if name == 'deploy':
+            q.add_argument('action', choices=DEPLOY_ACTIONS, metavar='ACTION', help='status, check or now')
         q.add_argument('--signing-key', help='Approve with one existing primary secret key instead of the one this state directory posts with')
         q.add_argument('--gpg-home', help='Keyring for --signing-key; otherwise GNUPGHOME/default GPG home')
     return p
@@ -1303,6 +1387,8 @@ def main():
             return caught_up(args, site)
         if args.command == 'approve':
             return approve(args, site)
+        if args.command == 'deploy':
+            return deploy(args, site)
         if args.command == 'join':
             return join(args, site)
         if args.command == 'index':
