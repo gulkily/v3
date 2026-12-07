@@ -3,7 +3,7 @@
 
 declare(strict_types=1);
 
-const QUILL_VERSION = '2026-12-07.2';
+const QUILL_VERSION = '2026-12-07.3';
 
 // quill.php: portable forum client. PHP 8.1+ CLI, curl and GPG; no extensions beyond core
 // (intl is used for Unicode normalization when present). One of three versions (quill.py,
@@ -302,6 +302,13 @@ function runCommand(array $command, ?string $inputPath = null): array
 }
 
 /**
+ * curl exits that happen before any request bytes are sent (could not resolve host, could not
+ * connect, TLS handshake failed), so the server never saw the request and trying again is safe.
+ */
+const CONNECT_FAILURES = [6, 7, 35];
+const CONNECT_RETRY_DELAYS = [1, 2];
+
+/**
  * One request. Never forward authored data via redirects. No curl config or cookie jar.
  *
  * Options: fields (form), files (field => [path, type], sends multipart), json (body), headers
@@ -341,8 +348,17 @@ function oneRequest(string $site, string $route, array $options = []): array
         array_push($command, '--data-binary', '@-', '--header', 'Content-Type: application/x-www-form-urlencoded');
     }
     $command[] = $site . $route;
-    [$code, $output, $errors] = runCommand($command, $input);
-    if ($code !== 0) fail('Network outcome unknown: ' . trim($errors));
+    $retries = count(CONNECT_RETRY_DELAYS);
+    for ($attempt = 0; ; $attempt++) {
+        [$code, $output, $errors] = runCommand($command, $input);
+        if (!in_array($code, CONNECT_FAILURES, true) || $attempt === $retries) break;
+        $delay = CONNECT_RETRY_DELAYS[$attempt];
+        err("Retry: connection failed before sending (curl exit $code); waiting $delay seconds (" . ($attempt + 1) . "/$retries)\n");
+        sleep($delay);
+    }
+    if ($code !== 0) {
+        fail('Network outcome unknown: ' . trim($errors) . (in_array($code, CONNECT_FAILURES, true) ? ' (' . ($retries + 1) . ' tries)' : ''));
+    }
     $text = is_file("$directory/response") ? (string) file_get_contents("$directory/response") : '';
     if (!preg_match('/\A\d+\z/', $output) || !preg_match('//u', $text)) {
         fail('Malformed response; keep any saved operation and check the instance URL.');
@@ -1641,7 +1657,7 @@ Same commands and saved state as quill.py and quill.pl.
 Options before the command:
   --site SITE          Explicit http(s) instance URL (required)
   --timeout N          Per-request timeout in seconds (default: 60)
-  --retries N          Busy write retries after first attempt, 0-5 (default: 2); never retries other failures automatically
+  --retries N          Busy write retries after first attempt, 0-5 (default: 2); a connection that fails before sending is tried twice more; never retries other failures automatically
   --state-dir DIR      Private persistent key and recovery directory (default: ~/.local/state/quill, or ~/.local/state/frm when only that one exists)
   --version            Print the version and exit
   -h, --help           Show this help

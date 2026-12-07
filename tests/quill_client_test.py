@@ -1,6 +1,7 @@
 """Failure boundaries that do not require a live forum; HTTP/GPG flows are in QuillClientTest."""
 import argparse
 import importlib.util
+from contextlib import redirect_stderr
 import io
 from pathlib import Path
 import sys
@@ -196,6 +197,51 @@ class ClientFailureTest(unittest.TestCase):
                 with self.assertRaises(quill.ClientError):
                     quill.api('https://forum.example', '/api/create_signed_post', {}, args)
                 self.assertEqual(1, send.call_count)
+
+    def curl_exits(self, codes):
+        """A fake curl that fails with each code in turn, then answers 200."""
+        calls = []
+
+        def fake_run(command, input=None, stdout=None, stderr=None):
+            calls.append(input)
+            if len(calls) <= len(codes):
+                return argparse.Namespace(returncode=codes[len(calls) - 1], stdout=b'', stderr=b'curl: (35) Recv failure: Connection reset by peer')
+            Path(command[command.index('--output') + 1]).write_text('ok\n')
+            Path(command[command.index('--dump-header') + 1]).write_text('HTTP/1.1 200 OK\r\n')
+            return argparse.Namespace(returncode=0, stdout=b'200', stderr=b'')
+        return calls, fake_run
+
+    def test_connection_that_never_sent_is_tried_again(self):
+        for code in quill.CONNECT_FAILURES:
+            calls, fake_run = self.curl_exits([code, code])
+            with patch.object(quill.subprocess, 'run', side_effect=fake_run), patch.object(quill.shutil, 'which', return_value='/usr/bin/curl'), \
+                    patch.object(quill.time, 'sleep') as sleep, redirect_stderr(io.StringIO()) as err:
+                status, text, _ = quill.one_request('https://forum.example', '/api/create_reply', {'body': 'x'})
+            self.assertEqual((200, 'ok\n'), (status, text))
+            self.assertEqual(3, len(calls))
+            self.assertEqual(1, len(set(calls)), 'every try sends the same bytes')
+            self.assertEqual([((1,),), ((2,),)], sleep.call_args_list)
+            self.assertIn('Retry: connection failed before sending (curl exit %s); waiting 1 seconds (1/2)' % code, err.getvalue())
+
+    def test_connection_failures_stop_after_three_tries(self):
+        calls, fake_run = self.curl_exits([35, 35, 35])
+        with patch.object(quill.subprocess, 'run', side_effect=fake_run), patch.object(quill.shutil, 'which', return_value='/usr/bin/curl'), \
+                patch.object(quill.time, 'sleep'), redirect_stderr(io.StringIO()):
+            with self.assertRaises(quill.ClientError) as caught:
+                quill.one_request('https://forum.example', '/api/')
+        self.assertEqual(3, len(calls))
+        self.assertEqual('Network outcome unknown: curl: (35) Recv failure: Connection reset by peer (3 tries)', str(caught.exception))
+
+    def test_failure_after_sending_is_not_tried_again(self):
+        for code in (28, 52, 55, 56):
+            calls, fake_run = self.curl_exits([code])
+            with patch.object(quill.subprocess, 'run', side_effect=fake_run), patch.object(quill.shutil, 'which', return_value='/usr/bin/curl'), \
+                    patch.object(quill.time, 'sleep') as sleep:
+                with self.assertRaises(quill.ClientError) as caught:
+                    quill.one_request('https://forum.example', '/api/create_signed_post', json_body={})
+            self.assertEqual(1, len(calls))
+            sleep.assert_not_called()
+            self.assertNotIn('tries', str(caught.exception))
 
     def test_source_coordinates_after_composition_and_newlines(self):
         self.assertEqual(10, quill.source_index('  Cafe\u0301\r\nx→', 'Café\nx→\n', 6))

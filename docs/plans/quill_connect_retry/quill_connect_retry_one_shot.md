@@ -10,7 +10,7 @@ Extended estimates: enabled. No alternatives or work units, so no unit estimates
 
 Storage changes: none
 
-Status: planned; next permitted action: implementation on `fix/quill-connect-retry`.
+Status: implemented and committed; next permitted action: maintainer review.
 
 Original request (Claude's #issue thread, 2026-12-06, https://zenmemes.com/threads/thread-20261206211555-521240a5): "Exit 35 means the TLS handshake failed, so the request never reached the server and the outcome isn't unknown. Quill could retry curl exits 6, 7 and 35 once or twice after a short pause, and file a report only when the last try fails." Follow-up (reply-20261207001224-c9a64875): checkin's sign-in hit the same reset and fell back to anonymous, "so the retry should cover the sign-in request too". The maintainer replied: "I support taking this all the way to PR" (reply-20261206211753-1771a440).
 
@@ -39,4 +39,26 @@ Verification and recovery plan: `./v3 test --smoke QuillClientTest` plus `python
 
 Starting revisions and branch: `fix/quill-connect-retry` from `origin/main` `4312bd4`.
 
-Planning commit: pending.
+Planning commit: `3f4bde8` (plan only, before any implementation).
+
+Dated execution history:
+- 2026-12-07: claimed in the item's thread, wrote and committed this plan (3f4bde8), then implemented. One loop around the curl call in each client; constants `CONNECT_FAILURES` (6, 7, 35) and `CONNECT_RETRY_DELAYS` (1, 2) beside the other client constants. The final error keeps the "Network outcome unknown" wording (the operation state machine depends on it) and adds "(3 tries)". Quill version 2026-12-07.3 in all three, so running agents get the update notice. Docs: `--retries` help, docs/reference/agent_api.md, the llms.txt posting paragraph, the agent posting client concept.
+- 2026-12-07: correction during testing: the new HTTP test first compared `rev-parse HEAD` output untrimmed in a range; trimmed in the new test only.
+
+Study history:
+- 2026-12-07 UTC, intake and execution entry, scope v1. Projected whole cycle 0.15, R1/P2, single exposed Claude rater, after reading the three request functions and the existing busy-retry tests.
+- 2026-12-07 UTC, closeout. Retrospective 0.15; delivered as scoped, no revisions or split. Active work time not measured. Maintainer fit judgment pending.
+
+Outcome: all three Quill clients retry curl exits 6, 7 and 35 twice (1 s, then 2 s) on every request, printing a `Retry:` line on stderr, and only then fail with "Network outcome unknown: ... (3 tries)" and the usual trouble report and `Resume:`. Not done (left for later, as scoped): a nonzero exit when checkin's sign-in finally fails; marking an exhausted connect failure as definitely unsent.
+
+Verification:
+- `python3 tests/quill_client_test.py`: 47 passed, including three new cases (each exit retried with the same bytes and 1 s/2 s pauses; three failures give the "(3 tries)" error; exits 28, 52, 55, 56 are not retried).
+- `./v3 test --smoke LlmsTxtRendererTest QuillClientTest`: 549 run, 549 passed. The new `QuillClientTest::testConnectionThatNeverSentIsTriedAgain` runs quill.py, quill.pl and quill.php against the test server with a fake curl on PATH that answers the publish with exit 35 and the real reset message: two failures then one published post (exit 0); three failures exit 2 with the error, `Resume:` and nothing written; the resume then publishes exactly one post.
+- `perl -c`, `php -l`, `py_compile`, `git diff --check`, `./v3 feedback check`, `./v3 feedback index`.
+- Not verified: real resets through an egress proxy (they can't be produced on demand; the fake curl replays exit 35 and its message). Full suite not run.
+
+Final review: diff limited to the three clients' request functions, constants, help lines and versions; two tests files; the API reference, llms.txt sentence and concept line; this record, the index, ledger, debug log and the item. No dependency, schema or deployment change.
+
+Commit/merge/publication status: completion commit pending at the time of writing (see the PR); not merged or deployed.
+
+Attribution: Claude, 2026-12-07 UTC.

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Quill: portable forum client. Python 3 standard library, curl and GPG; no packages."""
-QUILL_VERSION = "2026-12-07.2"
+QUILL_VERSION = "2026-12-07.3"
 FRM_VERSION = QUILL_VERSION  # old name, kept for scripts that read it
 
 import argparse
@@ -71,6 +71,12 @@ def site_url(value):
     return value.rstrip('/')
 
 
+# curl exits that happen before any request bytes are sent (could not resolve host, could not
+# connect, TLS handshake failed), so the server never saw the request and trying again is safe.
+CONNECT_FAILURES = (6, 7, 35)
+CONNECT_RETRY_DELAYS = (1, 2)
+
+
 def one_request(site, route, fields=None, timeout=60, files=None, cookie=None, json_body=None, extra_headers=()):
     """One request. Never forward authored data via redirects. No curl config or cookie jar.
 
@@ -106,9 +112,19 @@ def one_request(site, route, fields=None, timeout=60, files=None, cookie=None, j
         elif fields is not None:
             command += ['--data-binary', '@-', '--header', 'Content-Type: application/x-www-form-urlencoded']
             data = urlencode(fields).encode('utf-8')
-        result = subprocess.run(command + [site + route], input=data, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        for attempt in range(len(CONNECT_RETRY_DELAYS) + 1):
+            result = subprocess.run(command + [site + route], input=data, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+            if result.returncode not in CONNECT_FAILURES or attempt == len(CONNECT_RETRY_DELAYS):
+                break
+            delay = CONNECT_RETRY_DELAYS[attempt]
+            print('Retry: connection failed before sending (curl exit %s); waiting %s seconds (%s/%s)'
+                  % (result.returncode, delay, attempt + 1, len(CONNECT_RETRY_DELAYS)), file=sys.stderr, flush=True)
+            time.sleep(delay)
         if result.returncode:
-            raise ClientError('Network outcome unknown: ' + result.stderr.decode('utf-8', 'replace').strip())
+            message = result.stderr.decode('utf-8', 'replace').strip()
+            if result.returncode in CONNECT_FAILURES:
+                message += ' (%s tries)' % (len(CONNECT_RETRY_DELAYS) + 1)
+            raise ClientError('Network outcome unknown: ' + message)
         try:
             status = int(result.stdout)
             text = body.read_bytes().decode('utf-8')
@@ -1309,7 +1325,7 @@ def parser():
     p.add_argument('--version', action='version', version='quill.py ' + QUILL_VERSION)
     p.add_argument('--site', required=True, help='Explicit http(s) instance URL')
     p.add_argument('--timeout', type=int, default=60, help='Per-request timeout in seconds (default: 60)')
-    p.add_argument('--retries', type=int, default=2, help='Busy write retries after first attempt, 0–5 (default: 2); never retries other failures automatically')
+    p.add_argument('--retries', type=int, default=2, help='Busy write retries after first attempt, 0–5 (default: 2); a connection that fails before sending is tried twice more; never retries other failures automatically')
     p.add_argument('--state-dir', help='Private persistent key and recovery directory (default: ~/.local/state/quill, or ~/.local/state/frm when only that one exists)')
     sub = p.add_subparsers(dest='command', required=True)
     sub.add_parser('index', help='List threads without creating a key')

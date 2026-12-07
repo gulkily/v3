@@ -1,5 +1,5 @@
 #!/usr/bin/env perl
-our $QUILL_VERSION = '2026-12-07.2';
+our $QUILL_VERSION = '2026-12-07.3';
 
 # quill.pl: portable forum client. Core Perl 5.10+, curl and GPG; no CPAN modules.
 # One of three versions (quill.py, quill.php, quill.pl) with the same commands, output,
@@ -52,6 +52,10 @@ my $REPORT_ERROR_LIMIT = 300;
 my $STAGED_EXIT = 3; # exit status for a post the server kept but did not publish (0 published, 2 error)
 my $REJECTED_GUIDANCE = 'Rejected: the server refused this write, so nothing was published. Correct the original draft and start a new write; do not resume.';
 my @SESSION_COOKIES = ('__Host-v3_session', 'v3_session');
+# curl exits that happen before any request bytes are sent (could not resolve host, could not
+# connect, TLS handshake failed), so the server never saw the request and trying again is safe.
+my %CONNECT_FAILURES = map { $_ => 1 } (6, 7, 35);
+my @CONNECT_RETRY_DELAYS = (1, 2);
 
 my %IMAGE_TYPES = ('png' => 'image/png', 'jpg' => 'image/jpeg');
 # Same limits as the browser composer (public/assets/image_prepare.js) and the server's upload check.
@@ -366,10 +370,21 @@ sub OneRequest { # $site, $route, \%options ; one request; never forwards author
 		WriteBytes($input, UrlEncode($options->{'fields'}));
 		push @command, '--data-binary', '@-', '--header', 'Content-Type: application/x-www-form-urlencoded';
 	}
-	my ($code, $output, $errors) = RunCommand([@command, $site . $route], $input);
+	my ($code, $output, $errors);
+	for my $attempt (0 .. scalar(@CONNECT_RETRY_DELAYS)) {
+		($code, $output, $errors) = RunCommand([@command, $site . $route], $input);
+		last if !$CONNECT_FAILURES{$code} || $attempt == scalar(@CONNECT_RETRY_DELAYS);
+		my $delay = $CONNECT_RETRY_DELAYS[$attempt];
+		print STDERR "Retry: connection failed before sending (curl exit $code); waiting $delay seconds ("
+			. ($attempt + 1) . '/' . scalar(@CONNECT_RETRY_DELAYS) . ")\n";
+		sleep($delay);
+	}
 	if ($code) {
 		my $message = decode('UTF-8', $errors);
 		$message =~ s/\A\s+|\s+\z//g;
+		if ($CONNECT_FAILURES{$code}) {
+			$message .= ' (' . (scalar(@CONNECT_RETRY_DELAYS) + 1) . ' tries)';
+		}
 		Fail('Network outcome unknown: ' . $message);
 	}
 	my $text = eval { decode('UTF-8', ReadBytes("$directory/response"), FB_CROAK) };
@@ -1955,7 +1970,7 @@ Same commands and saved state as quill.py and quill.php.
 Options before the command:
   --site SITE          Explicit http(s) instance URL (required)
   --timeout N          Per-request timeout in seconds (default: 60)
-  --retries N          Busy write retries after first attempt, 0-5 (default: 2); never retries other failures automatically
+  --retries N          Busy write retries after first attempt, 0-5 (default: 2); a connection that fails before sending is tried twice more; never retries other failures automatically
   --state-dir DIR      Private persistent key and recovery directory (default: ~/.local/state/quill, or ~/.local/state/frm when only that one exists)
   --version            Print the version and exit
   -h, --help           Show this help

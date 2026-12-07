@@ -106,6 +106,50 @@ final class QuillClientTest
         } finally {$server->close();}
     }
 
+    public function testConnectionThatNeverSentIsTriedAgain(): void
+    {
+        self::each(fn () => $this->checkConnectionThatNeverSentIsTriedAgain());
+    }
+
+    /** A curl on PATH that fails the publish with exit 35 (a reset TLS handshake) a set number of times. */
+    private function checkConnectionThatNeverSentIsTriedAgain(): void
+    {
+        [$server,$repo,$db,$root]=SingleRequestHttpTest::server();
+        try {
+            $real=trim((string) shell_exec('command -v curl')); assertTrue($real!=='','curl is needed');
+            $bin=$root.'/bin'; mkdir($bin); $fails=$root.'/fails'; $tries=$root.'/tries';
+            file_put_contents($bin.'/curl',"#!/bin/sh\nfor last; do :; done\ncase \"\$last\" in *'/api/create_signed_post')\n  echo x >> ".escapeshellarg($tries)."\n  n=\$(cat ".escapeshellarg($fails).")\n  if [ \"\$n\" -gt 0 ]; then echo \$((n-1)) > ".escapeshellarg($fails)."; echo 'curl: (35) Recv failure: Connection reset by peer' >&2; exit 35; fi;;\nesac\nexec ".escapeshellarg($real)." \"\$@\"\n");
+            chmod($bin.'/curl',0755);
+            $interpreter='env PATH='.escapeshellarg($bin.':'.getenv('PATH')).' '.self::CLIENTS[self::$client];
+            $script=self::download($server,$root);
+            file_put_contents($root.'/body.txt',"Reset body.\n");
+            $base=['--site',$server->url,'--state-dir',self::stateDir($root,'client')];
+            $tx=new \ForumRewrite\Write\SignedPostTransaction($repo);
+
+            file_put_contents($fails,'2');
+            $head=trim($tx->git(['rev-parse','HEAD']));
+            [$code,$out]=self::run($script,array_merge($base,['thread','--subject','Reset','--body-file',$root.'/body.txt']),$interpreter);
+            assertSame(0,$code,$out); assertStringContains('Retry: connection failed before sending (curl exit 35); waiting 1 seconds (1/2)',$out);
+            assertSame(3,count(file($tries))); assertSame(1,(int) $tx->git(['rev-list','--count',$head.'..HEAD']),$out);
+
+            file_put_contents($fails,'3'); unlink($tries);
+            [$code,$out]=self::run($script,array_merge($base,['reply','--thread',self::threadIdFrom($out),'--body-file',$root.'/body.txt']),$interpreter);
+            assertSame(2,$code,$out); assertStringContains('Network outcome unknown: curl: (35) Recv failure: Connection reset by peer (3 tries)',$out);
+            assertStringContains('Resume:',$out); assertSame(3,count(file($tries)));
+            $head=trim($tx->git(['rev-parse','HEAD']));
+            $operation=trim((string) preg_replace('/^.*--resume /s','',strtok(substr($out,strpos($out,'Resume:')),"\n")));
+            [$code,$out]=self::run($script,array_merge($base,['reply','--resume',$operation]),$interpreter);
+            assertSame(0,$code,$out); assertSame(1,(int) $tx->git(['rev-list','--count',$head.'..HEAD']),$out);
+            foreach (glob(self::stateDir($root,'client').'/*/keyring') ?: [] as $home) \ForumRewrite\Security\GpgHomeCleaner::dispose($home);
+        } finally {$server->close();}
+    }
+
+    private static function threadIdFrom(string $out): string
+    {
+        assertTrue(preg_match('/^Post-ID: (thread-\S+)/m',$out,$m)===1,$out);
+        return $m[1];
+    }
+
     public function testCharacterCorrectionPreservesOriginalPositionsAndKey(): void
     {
         self::each(fn () => $this->checkCharacterCorrectionPreservesOriginalPositionsAndKey());
