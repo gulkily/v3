@@ -142,8 +142,12 @@ NODE);
         assertStringContains('<p data-invite-intro="group" hidden>', $single);
         assertStringContains('Scan to join<span data-role="invite-people-caption"></span> · valid 30 days', $single);
         // Options → People, the composer's Options disclosure (templates/partials/composer.php).
-        assertStringContains('<details class="compose-disclosure compose-options invitation-options" data-compose-disclosure="invite">', $single);
-        assertStringContains('<input type="number" name="max_redemptions" min="1" max="1000" step="1" inputmode="numeric" value="1" required', $single);
+        // Below Generate, in the composer's bottom tools row; the script validates People, so the form is novalidate.
+        assertStringContains('<form data-invitation-issue-form novalidate>', $single);
+        assertStringContains('<button type="submit">Generate invite link</button>
+        <div class="compose-tools">
+          <details class="compose-disclosure compose-tool compose-options invitation-options" data-compose-disclosure="invite">', $single);
+        assertStringContains('<input type="number" name="max_redemptions" min="1" max="1000" step="1" inputmode="numeric" value="1" data-role', $single);
         assertStringContains('<span class="meta" data-role="compose-disclosure-summary"></span>', $single);
 
         $group = $render(['inviteMaxRedemptions' => 25, 'inviteDays' => 360]);
@@ -151,7 +155,7 @@ NODE);
         assertStringContains('<p data-invite-intro="group">Anyone with this link can join, up to <span data-role="invite-people-count">25</span> people.', $group);
         assertStringContains('<p data-invite-intro="single" hidden>', $group);
         assertStringContains('Scan to join<span data-role="invite-people-caption"> · up to 25 people</span> · valid 1 year', $group);
-        assertStringContains('value="25" required data-role="invite-max-redemptions"', $group);
+        assertStringContains('value="25" data-role="invite-max-redemptions"', $group);
         assertStringContains('<span class="meta" data-role="compose-disclosure-summary">Up to 25 people</span>', $group);
     }
 

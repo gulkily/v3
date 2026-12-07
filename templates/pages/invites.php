@@ -10,7 +10,7 @@ $inviteValidity = $inviteDays % 360 === 0 ? (($inviteDays / 360) === 1 ? '1 year
       <h1>Generate invite</h1>
       <p data-invite-intro="group"<?= $inviteMaxRedemptions > 1 ? '' : ' hidden' ?>>Anyone with this link can join, up to <span data-role="invite-people-count"><?= $inviteMaxRedemptions ?></span> people. Share it with the people you want here. For an existing username, the new key can act as that account.</p>
       <p data-invite-intro="single"<?= $inviteMaxRedemptions > 1 ? ' hidden' : '' ?>>Anyone with this link can use the invite. Share it only with the intended recipient. For an existing username, the new key can act as that account.</p>
-      <form data-invitation-issue-form>
+      <form data-invitation-issue-form novalidate>
         <label class="invitation-destination-toggle">
           <input name="include_destination" type="checkbox" data-action="toggle-invitation-destination" aria-controls="invite-destination-fields" aria-expanded="false">
           Include destination URL
@@ -30,16 +30,18 @@ $inviteValidity = $inviteDays % 360 === 0 ? (($inviteDays / 360) === 1 ? '1 year
             </details>
           </div>
         </div>
-        <details class="compose-disclosure compose-options invitation-options" data-compose-disclosure="invite">
-          <summary>Options <span class="meta" data-role="compose-disclosure-summary"><?= $inviteMaxRedemptions > 1 ? 'Up to ' . $inviteMaxRedemptions . ' people' : '' ?></span></summary>
-          <div class="compose-options-list">
-            <label class="compose-options-row">
-              <span class="compose-options-name">People</span>
-              <input type="number" name="max_redemptions" min="1" max="1000" step="1" inputmode="numeric" value="<?= $inviteMaxRedemptions ?>" required data-role="invite-max-redemptions">
-            </label>
-          </div>
-        </details>
         <button type="submit">Generate invite link</button>
+        <div class="compose-tools">
+          <details class="compose-disclosure compose-tool compose-options invitation-options" data-compose-disclosure="invite">
+            <summary>Options <span class="meta" data-role="compose-disclosure-summary"><?= $inviteMaxRedemptions > 1 ? 'Up to ' . $inviteMaxRedemptions . ' people' : '' ?></span></summary>
+            <div class="compose-options-list">
+              <label class="compose-options-row">
+                <span class="compose-options-name">People</span>
+                <input type="number" name="max_redemptions" min="1" max="1000" step="1" inputmode="numeric" value="<?= $inviteMaxRedemptions ?>" data-role="invite-max-redemptions">
+              </label>
+            </div>
+          </details>
+        </div>
       </form>
     </div>
     <p class="meta" data-role="invitation-feedback" role="status" hidden></p>
