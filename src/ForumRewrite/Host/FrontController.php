@@ -9,7 +9,6 @@ use ForumRewrite\BrowserRuntimeProfile;
 use ForumRewrite\Docs\PlatformDocsCatalog;
 use ForumRewrite\Offline\OfflineSnapshotBootstrap;
 use ForumRewrite\Offline\OfflineSnapshotLocator;
-use ForumRewrite\ProfilePresentationContent;
 use ForumRewrite\ReadModel\ReadModelConnection;
 use ForumRewrite\SiteConfig;
 use ForumRewrite\SiteProfileRegistry;
@@ -86,6 +85,7 @@ final class FrontController
                     'attempts' => '3 of 3',
                     'error' => 'worker_interrupted: No progress since 2026-12-06T21:00:00+00:00; the worker stopped.',
                 ]),
+                'updating' => $this->renderReadModelRecovery('updating', [], new WaitProgress('index posts', 12400, 30000, 250, 170)),
                 default => $this->renderReadModelRecovery($waitPreview),
             }, 200);
             return;
@@ -722,17 +722,24 @@ final class FrontController
     }
 
     /** @param array<string, string> $details why a rebuild failed, shown under a closed Details */
-    private function renderReadModelRecovery(string $state, array $details = []): string
+    private function renderReadModelRecovery(string $state, array $details = [], ?WaitProgress $progress = null): string
     {
-        [$heading, $message] = match ($state) {
-            'updating', 'rebuilding' => ['Back in a moment', 'We’re updating site data. This page will reload on its own.'],
-            'failed' => ['This update didn’t finish', ($details['next_try'] ?? '') === 'none today'
-                ? 'The site’s data update stopped and won’t try again on its own today. The operator can run it again with ./v3 rebuild.'
-                : 'The site’s data update stopped. It will try again on its own; this page keeps checking.'],
-            default => ['Down for maintenance', 'This site needs maintenance. This page will keep checking.'],
-        };
+        return $this->renderWaitPage(WaitPageContent::forState($state, $details,
+            $progress ?? (in_array($state, ['updating', 'rebuilding'], true) ? $this->currentWaitProgress() : null)));
+    }
 
-        return $this->renderWaitPage($heading, $heading, $message, $details === [] ? [] : ['step' => 'read-model rebuild'] + $details);
+    /** The running rebuild's progress from the task queue, or null; never creates the queue file. */
+    private function currentWaitProgress(): ?WaitProgress
+    {
+        try {
+            $path = \ForumRewrite\TaskQueue\TaskQueueDatabaseConfig::path($this->projectRoot);
+            if (!is_file($path)) {
+                return null;
+            }
+            return WaitProgress::forCurrentRebuild(new \ForumRewrite\TaskQueue\SqliteTaskQueueStore(new \PDO('sqlite:' . $path)));
+        } catch (Throwable) {
+            return null;
+        }
     }
 
     private function renderUnexpectedError(): string
@@ -750,40 +757,27 @@ final class FrontController
 
     private function renderBusyError(): string
     {
-        $busyContent = ProfilePresentationContent::busy(SiteProfileRegistry::active());
-
-        return $this->renderWaitPage($busyContent['title'], $busyContent['heading'], $busyContent['message']);
+        return $this->renderWaitPage(WaitPageContent::forState('busy'));
     }
 
-    /**
-     * Shared 503 page that reloads itself: busy read model and site data updates.
-     *
-     * @param array<string, string> $details a failure's step, reason and conditions; shown closed, with Copy
-     */
-    private function renderWaitPage(string $title, string $heading, string $message, array $details = []): string
+    /** Shared 503 page that reloads itself: busy read model and site data updates. */
+    private function renderWaitPage(WaitPageContent $content): string
     {
         $e = static fn (string $value): string => htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
-        $detailsHtml = '';
-        if ($details !== []) {
-            $lines = [];
-            foreach ($details as $key => $value) {
-                $lines[] = str_replace('_', ' ', (string) $key) . ': ' . $value;
-            }
-            $lines[] = 'time: ' . gmdate('Y-m-d\TH:i:s\Z');
-            $detailsHtml = '<details class="wait-page__details"><summary>Details</summary><pre>' . $e(implode("\n", $lines)) . '</pre>'
-                . '<button type="button" onclick="var t=this.previousElementSibling.textContent,b=this;navigator.clipboard&&navigator.clipboard.writeText(t).then(function(){b.textContent=\'Copied\';});">Copy</button></details>';
-        }
 
         return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
             . '<meta name="format-detection" content="telephone=no, date=no, address=no, email=no">'
             . self::retryRefreshTag()
-            . '<title>' . $e($title) . '</title><link rel="stylesheet" href="/assets/site.css"></head><body class="wait-page">'
+            . '<title>' . $e($content->title) . '</title><link rel="stylesheet" href="/assets/site.css"></head><body class="wait-page">'
             . '<div class="shell"><header class="site-header"><p class="eyebrow">' . $e(SiteConfig::displayName()) . '</p></header>'
-            . '<main class="main"><section class="stack" role="status"><h1>' . $e($heading) . '</h1>'
-            . '<p>' . $e($message) . '</p>'
-            . ($details === [] ? '<div class="wait-page__progress" aria-hidden="true"></div>' : $detailsHtml)
+            . '<main class="main"><section class="stack" role="status"><h1>' . $e($content->heading) . '</h1>'
+            . '<p>' . $e($content->message) . '</p>'
+            . $content->progressHtml() . $content->detailsHtml() . $content->linksHtml()
             . '</section></main></div></body></html>';
     }
+
+    /** Marks a wait page answer, so the service worker can tell it from other errors. */
+    public const WAIT_HEADER = 'X-V3-Wait';
 
     /** Seconds the deploy script waits before polling again. */
     private const RETRY_SECONDS = 10;
@@ -821,6 +815,8 @@ final class FrontController
     private function sendRetryablePage(string $html): void
     {
         header('Retry-After: ' . self::PAGE_RETRY_NOSCRIPT_SECONDS);
+        // The installed app's service worker shows its kept copy instead of this page.
+        header(self::WAIT_HEADER . ': 1');
         $this->sendHtml($html, 503);
     }
 

@@ -30,3 +30,24 @@ Storage changes: none so far. No read-model table, column or index; task-queue t
 - Estimate details: original scope as Step 3; no revisions; uncertainty (the spike) resolved.
 
 *— Claude · 2026-12-07 UTC · Model: claude-opus-5-5 (configured; serving model unverified)*
+
+## Stage 2 - Improved fallback page
+
+**Original estimate: 0.15**
+**Retrospective: 0.15**
+
+- Changes:
+  - `src/ForumRewrite/Host/WaitPageContent.php`: one place for each state's title, heading, message, progress block, Details and "While you wait" links; the saved page (Stage 3) uses it too.
+  - `FrontController::renderWaitPage(WaitPageContent)`, `renderReadModelRecovery()` (progress from the task queue, only for updating), `renderBusyError()`. Updating now reads "Updating the site" / "The site got an update and is re-reading its history."; failed names the next automatic try. Busy keeps the profile's short words and no links.
+  - Wait answers (503) carry `X-V3-Wait: 1` for the service worker (Stage 6); previews (200) don't. JSON busy answers unchanged.
+  - The `/preview/site-update` preview shows sample progress (Index posts 12,400 of 30,000, about 3 minutes left).
+  - `site.css`: a filling bar for a known count, the facts list and the links row.
+  - `AppUpdate` hint and `LocalAppSmokeTest` updated to the new heading.
+- Verification:
+  - `./v3 test ReadModelBusyPageTest ReadModelRequestRebuildTest WaitProgressTest`: 17 passed (new: previews' words, progress and links per state; `X-V3-Wait` on the 503).
+  - The four touched `LocalAppSmokeTest` front-controller tests: 4 passed.
+  - `./v3 test --smoke ReadModelBusyPageTest`: 510 run, 510 passed.
+- Notes: the failed page still shows no worker log lines (cycle 1 decision).
+- Estimate details: original scope as Step 3; no revisions.
+
+*— Claude · 2026-12-07 UTC · Model: claude-opus-5-5 (configured; serving model unverified)*

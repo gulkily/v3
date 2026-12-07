@@ -4886,8 +4886,8 @@ PHP;
             $second = $this->renderFrontController($controller, 'GET', '/', []);
 
             assertSame(503, http_response_code());
-            assertStringContains('Back in a moment', $first);
-            assertStringContains('We’re updating site data. This page will reload on its own.', $first);
+            assertStringContains('Updating the site', $first);
+            assertStringContains('The site got an update and is re-reading its history. This page reloads on its own when it’s done.', $first);
             assertStringNotContains('SQLSTATE', $first);
             assertStringNotContains('threads.vote_count', $first);
             assertStringNotContains('Configuration Error', $first);
@@ -4923,8 +4923,8 @@ PHP;
 
             // No worker may start, so the first request rebuilt a slice itself; this small
             // repository fits in one, and the second request gets the site.
-            assertStringContains('Back in a moment', $first);
-            assertStringNotContains('Back in a moment', $second);
+            assertStringContains('Updating the site', $first);
+            assertStringNotContains('Updating the site', $second);
             assertStringNotContains('This update didn’t finish', $second);
             $task = $store->latestByType(SqliteTaskQueueStore::REBUILD_READ_MODEL);
             assertSame('completed', $task['status']);
@@ -4988,7 +4988,7 @@ PHP;
             assertStringContains('step: read-model rebuild', $failed);
             assertStringContains('>Copy</button>', $failed);
             assertStringContains('Math.min(10*Math.pow(2,n),120)', $failed);
-            assertStringContains('Back in a moment', $update);
+            assertStringContains('Updating the site', $update);
             assertStringContains('Down for maintenance', $maintenance);
             assertStringContains('wait-page__progress', $busy);
             assertStringContains('Math.min(10*Math.pow(2,n),120)', $update);

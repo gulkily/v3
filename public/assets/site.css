@@ -2820,6 +2820,50 @@ section.music-page > a.music-listen .meta {
   }
 }
 
+/* A known count: a plain bar that fills, no looping. */
+.wait-page__progress--known::after {
+  content: none;
+}
+
+.wait-page__progress--known > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--active-line);
+}
+
+.wait-page__facts {
+  margin: 0.75rem 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--ink-soft);
+  line-height: 1.5;
+}
+
+.wait-page__links {
+  margin-top: 2rem;
+  color: var(--ink-soft);
+}
+
+.wait-page__links p {
+  margin: 0 0 0.35rem;
+  font-size: 0.9rem;
+}
+
+.wait-page__links ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+  align-items: center;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.wait-page__links form {
+  margin: 0;
+}
+
 /* Replies still on this device (Outbox), listed above a thread's reply composer; dashed so they never read as published. */
 .outbox-unsent {
   display: grid;
