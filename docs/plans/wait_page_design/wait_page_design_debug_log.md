@@ -1,0 +1,36 @@
+Cycle: v3/wait_page_design
+Debug mode: enabled (project marker)
+
+## 2026-12-07 UTC — Step 1
+
+*— Claude · 2026-12-07 UTC · Model: claude-opus-5-5 (configured; serving model unverified)*
+
+### Necessary/useful instructions
+
+Source: AGENTS.md "Read-model schema changes are loud".
+Observation: The checklist asks for the top Zen meme without a database. The rule kept the plan on a plain file written at the end of a rebuild, and made the Storage changes line say so explicitly.
+Suggestion: Retain.
+
+Source: AGENTS.md "Implementation standards", reuse of canonical components.
+Observation: Separated Option A (a second, hand-built header) from B and C (the real `layout.php`), and is the main reason A is not recommended.
+Suggestion: Retain.
+
+### Redundant/unnecessary instructions
+
+No supported findings.
+
+### Inapplicable instructions
+
+Source: step1_solution_assessment.md "Next", /new reminder and Step 1 link.
+Observation: This chat opened with the Step 1 request; no earlier discussion, so both were omitted.
+Suggestion: None.
+
+### Uncertain assessments
+
+Source: RAILSPIKE.md "Plan length" and step1_solution_assessment.md (about 600 words, about 100 per option).
+Observation: Three options share most of the scope (progress, meme, saved-copy browsing, states). A "Shared by every option" section kept each option near 100 words; the artifact still runs past 600 words because of the code-reading section.
+Suggestion: Mention a shared-scope section as an accepted pattern when options differ in one dimension.
+
+Source: Agent attribution, verified model metadata.
+Observation: The session states a configured model and says the serving model may differ; recorded as configured, not verified.
+Suggestion: Clarify whether a configured model counts as verified.
