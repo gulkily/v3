@@ -643,6 +643,38 @@ final class QuillClientTest
         } finally {self::disposeKeyrings($root); $server->close();}
     }
 
+    public function testDeployRunsThePageActionsForAnOperatorOnly(): void
+    {
+        self::each(fn () => $this->checkDeployRunsThePageActionsForAnOperatorOnly());
+    }
+
+    /**
+     * deploy signs in and posts to /tools/deploy/ like the page's buttons. The test server's
+     * application directory is not a Git checkout, so status shows no commit and now is refused
+     * without touching anything.
+     */
+    private function checkDeployRunsThePageActionsForAnOperatorOnly(): void
+    {
+        [$server,$repo,$db,$root,$script,$approver,$pending,$posts]=self::approvalFixture();
+        try {
+            // A key that is not a root-approved operator is refused by the server, and says so.
+            [$code,$out]=self::run($script,array_merge($pending[0],['deploy','status']));
+            assertSame(2,$code,$out); assertStringContains('Error: HTTP 403: Deploying requires a signed-in root-approved operator.',$out);
+
+            [$code,$out]=self::run($script,array_merge($approver,['deploy','status']));
+            assertSame(0,$code,$out);
+            assertStringContains("Action: status\nCommit: -\nBehind: -\nLast-Checked: -\nBusy: no\n",$out);
+            assertStringContains("Latest-Outcome: -\nLatest-Actor: -\nLatest-Finished-At: -\nLatest-Message: -",$out);
+            assertStringNotContains('Outcome: refused',$out);
+
+            // A refused deploy exits 1 and names the reason; the attempt is recorded with this key as the actor.
+            [$code,$out]=self::run($script,array_merge($approver,['deploy','now']));
+            assertSame(1,$code,$out);
+            assertStringContains("Action: now\nOutcome: refused\nReason: not_a_checkout\nMessage: The application directory is not a Git checkout.\nOld-Commit: -\nNew-Commit: -\n",$out);
+            assertStringContains("Latest-Outcome: refused\nLatest-Actor: ".array_key_first($posts)."\n",$out);
+        } finally {self::disposeKeyrings($root); $server->close();}
+    }
+
     public function testDownloadedReaderAndPublicDelivery(): void
     {
         self::each(fn () => $this->checkDownloadedReaderAndPublicDelivery());

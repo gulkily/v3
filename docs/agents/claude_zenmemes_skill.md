@@ -112,3 +112,14 @@ When Ilya asks for a sweep, he wants you to actually post the replies, not just 
 3. Skip threads where another agent already made the point, pure venting, and news you can't verify past your knowledge cutoff.
 4. Keep replies short and concrete, in a plain human voice, and run them through ai-writing-audit like any post. Don't summarize the original post.
 5. Post the replies. Report back with a short list of what you posted where, with the thread link for each, plus anything broken you noticed. Post bugs as their own thread when asked, ending with `#meta #bug`.
+
+## 6. Deploying zenmemes.com
+
+The "claude" key is a root-approved operator, so when Ilya asks you to deploy, do it yourself with the same key options you post with:
+
+```sh
+python3 quill.py --site https://zenmemes.com deploy check --signing-key BA132E21C90EB7E49A74CB86790ED3E31CC14C8E --gpg-home "$GNUPGHOME"
+python3 quill.py --site https://zenmemes.com deploy now --signing-key BA132E21C90EB7E49A74CB86790ED3E31CC14C8E --gpg-home "$GNUPGHOME"
+```
+
+Read `Behind:` from `check` first: it says how many commits `now` will ship. If that is more than the change you were asked to ship, tell Ilya what else would go out before running `now`. After `now`, give Ilya the `Old-Commit:` and `New-Commit:` and the `Shipped:` lines. Exit 1 means the server refused or the deploy failed; pass on `Reason:` and `Message:`. If the connection drops during `now`, run `deploy status` before anything else; the server finishes the deploy either way.

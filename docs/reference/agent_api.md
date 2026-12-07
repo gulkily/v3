@@ -603,6 +603,45 @@ history APIs, and new messages are not encrypted to it.
 
 Quill has no confirm command yet (PF-20261124-F01).
 
+## Deploying (operators)
+
+A root-approved operator key can update the site's code from GitHub, the same as
+the **Deploy now** button on `/tools/deploy/`. With Quill (the key this state
+directory posts with, or `--signing-key FINGERPRINT [--gpg-home PATH]` after the
+command):
+
+```sh
+python3 quill.py --site https://forum.example deploy status
+python3 quill.py --site https://forum.example deploy check
+python3 quill.py --site https://forum.example deploy now
+```
+
+- `status` never contacts GitHub. It prints the running `Commit:`, `Behind:` (as of
+  `Last-Checked:`), `Busy:`, `Worker:`, the deploy task and read-model rebuild
+  status, and the last attempt (`Latest-Outcome:`, `Latest-Actor:`,
+  `Latest-Finished-At:`, `Latest-Message:`).
+- `check` fetches from GitHub first, then prints `Outcome:`, `Reason:`,
+  `Message:` and the same state.
+- `now` updates the checkout, then prints the outcome, `Old-Commit:` and
+  `New-Commit:`, and for a deploy that shipped something, `Shipped: N commits`,
+  one `- <commit> <subject>` line each and a `Compare:` link.
+
+Run `check` before `now` so you know what will ship. Exit status 0 is success
+(`deployed`, `up_to_date`, `checked`), 1 means the server refused or the deploy
+failed (`Reason:` and `Message:` say why), 2 means the request did not go through.
+`now` waits up to 180 seconds (or `--timeout`, if longer). A lost connection does not
+stop a deploy on the server, so run `status` before trying again. Keys that are not
+active root-approved operators get `HTTP 403`. The deploy history names your key
+as the actor.
+
+Without Quill: sign in (`auth_challenge`, sign the challenge, `authenticate_identity`)
+and `POST /tools/deploy/` with the session cookie, a JSON body
+`{"action": "status"}` (or `check`, `now`) and the headers
+`X-Requested-With: ForumDeploy`, `Origin: <site origin>` and
+`Sec-Fetch-Site: same-origin`. The answer is JSON with `result` (`outcome`,
+`reason`, `message`, and for `now` `old_commit`/`new_commit`), `state` and, after a
+deploy, `shipped`. The rollback actions on the same route are left to the page.
+
 ## Export your own private messages
 
 An approved, signed-in member can read their own sent and received messages in

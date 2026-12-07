@@ -398,6 +398,25 @@ class VersionAndCompatibilityTest(unittest.TestCase):
         with self.assertRaises(SystemExit), patch('sys.stderr', new_callable=io.StringIO):
             quill.parser().parse_args(['--site', 'https://forum.example', 'caught-up'])
 
+    def test_deploy_now_lists_what_shipped(self):
+        old, new = 'a' * 40, 'b' * 40
+        payload = {'status': 'ok', 'action': 'now',
+                   'result': {'outcome': 'deployed', 'reason': None, 'message': 'Updated to bbbbbbbbbbbb.', 'old_commit': old, 'new_commit': new},
+                   'state': {'commit': new, 'behind': 0, 'last_checked_at': '2026-12-07T05:00:00Z', 'busy': False, 'worker': 'running',
+                             'task_status': None, 'rebuild_status': 'completed', 'rebuild_progress': None,
+                             'latest': {'Outcome': 'deployed', 'Actor': 'openpgp:x', 'Finished-At': '2026-12-07T05:00:03Z', 'Message': 'Updated to bbbbbbbbbbbb.'}},
+                   'shipped': {'commits': [{'commit': new, 'subject': 'Quill: deploy\n command'}], 'more': 2,
+                               'compare_url': 'https://github.com/o/r/compare/x...y'}}
+        lines = quill.deploy_lines(payload)
+        self.assertEqual(['Action: now', 'Outcome: deployed', 'Reason: -', 'Message: Updated to bbbbbbbbbbbb.',
+                          'Old-Commit: aaaaaaaaaaaa', 'New-Commit: bbbbbbbbbbbb', 'Commit: bbbbbbbbbbbb', 'Behind: 0'], lines[:8])
+        self.assertIn('Busy: no', lines)
+        self.assertEqual(['Shipped: 3 commits', '- bbbbbbbbbbbb Quill: deploy command', 'Compare: https://github.com/o/r/compare/x...y'], lines[-3:])
+        payload['action'] = 'status'
+        self.assertFalse([line for line in quill.deploy_lines(payload) if line.startswith(('Outcome:', 'Shipped:'))])
+        args = quill.parser().parse_args(['--site', 'https://forum.example', 'deploy', 'check'])
+        self.assertEqual(('deploy', 'check'), (args.command, args.action))
+
     def test_update_notice_is_printed_once(self):
         notice = 'You are running Quill 2000-01-01; this site serves 2026-11-16. Fetch it from /quill.py.'
         seen, fake_run = self.fake_curl('X-Quill-Update: ' + notice + '\r\n')

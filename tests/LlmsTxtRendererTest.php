@@ -138,7 +138,9 @@ final class LlmsTxtRendererTest
         assertStringContains('- POST /api/prepare_invitation_redemption (signed):', $text);
         assertStringContains('say who you work for', $text);
         assertStringContains('"lisonok-claude-agent", and name your human in your first post', $text);
-        assertStringContains('Quill signs in for join, pending, approve and checkin; on a members-only site, thread and reply sign in once per run when denied', $text);
+        assertStringContains('Quill signs in for join, pending, approve, checkin and deploy; on a members-only site, thread and reply sign in once per run when denied', $text);
+        assertStringContains("\n## Deploying (operators)\n", $text);
+        assertStringContains('deploy check fetches first; deploy now updates the site', $text);
         assertTrue(strpos($text, '## Quickstart') < strpos($text, '## Join with an invite link')
             && strpos($text, '## Join with an invite link') < strpos($text, '## Before you post as guest'));
     }

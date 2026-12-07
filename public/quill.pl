@@ -1,5 +1,5 @@
 #!/usr/bin/env perl
-our $QUILL_VERSION = '2026-12-04.1';
+our $QUILL_VERSION = '2026-12-07.1';
 
 # quill.pl: portable forum client. Core Perl 5.10+, curl and GPG; no CPAN modules.
 # One of three versions (quill.py, quill.php, quill.pl) with the same commands, output,
@@ -1631,6 +1631,101 @@ sub CaughtUp { # $args, $site ; marks posts the check-in listed as caught up (PO
 	return 0;
 } # CaughtUp()
 
+our @DEPLOY_ACTIONS = ('status', 'check', 'now');
+# check fetches from GitHub and now pulls the code; the server allows each 60 seconds, then wraps up.
+my $DEPLOY_TIMEOUT = 180;
+
+sub DeployValue { # $value ; a deploy field on one line: '-' when empty, yes/no for true/false, whitespace folded
+	my $value = shift;
+	if (ref($value) eq 'JSON::PP::Boolean') {
+		return $value ? 'yes' : 'no';
+	}
+	if (!defined($value) || ref($value)) {
+		return '-';
+	}
+	my $text = "$value";
+	$text =~ s/\s+/ /g;
+	$text =~ s/\A | \z//g;
+	return $text eq '' ? '-' : $text;
+} # DeployValue()
+
+sub ShortCommit { # $value ; a full commit hash cut to 12 characters; anything else as given
+	my $value = shift;
+	return defined($value) && !ref($value) && $value =~ m/\A[0-9a-f]{40,64}\z/ ? substr($value, 0, 12) : $value;
+} # ShortCommit()
+
+sub DeployLines { # \%payload ; Key: value lines for a /tools/deploy/ reply; the same in every Quill version
+	my $payload = shift;
+	my $action = $payload->{'action'};
+	my $result = ref($payload->{'result'}) eq 'HASH' ? $payload->{'result'} : {};
+	my $state = ref($payload->{'state'}) eq 'HASH' ? $payload->{'state'} : {};
+	my $latest = ref($state->{'latest'}) eq 'HASH' ? $state->{'latest'} : {};
+	my $isStatus = defined($action) && !ref($action) && $action eq 'status';
+	my $isNow = defined($action) && !ref($action) && $action eq 'now';
+	my @lines = ('Action: ' . DeployValue($action));
+	if (!$isStatus) {
+		push @lines, 'Outcome: ' . DeployValue($result->{'outcome'}), 'Reason: ' . DeployValue($result->{'reason'}),
+			'Message: ' . DeployValue($result->{'message'});
+		for my $pair (['old_commit', 'Old-Commit'], ['new_commit', 'New-Commit']) {
+			if (exists($result->{$pair->[0]})) {
+				push @lines, $pair->[1] . ': ' . DeployValue(ShortCommit($result->{$pair->[0]}));
+			}
+		}
+	}
+	for my $pair (['commit', 'Commit'], ['behind', 'Behind'], ['last_checked_at', 'Last-Checked'], ['busy', 'Busy'],
+		['worker', 'Worker'], ['task_status', 'Deploy-Task'], ['rebuild_status', 'Rebuild'], ['rebuild_progress', 'Rebuild-Progress']) {
+		push @lines, $pair->[1] . ': ' . DeployValue(ShortCommit($state->{$pair->[0]}));
+	}
+	for my $name ('Outcome', 'Actor', 'Finished-At', 'Message') {
+		push @lines, 'Latest-' . $name . ': ' . DeployValue($latest->{$name});
+	}
+	my $shipped = $payload->{'shipped'};
+	if ($isNow && ref($shipped) eq 'HASH') {
+		my @commits = grep { ref($_) eq 'HASH' } (ref($shipped->{'commits'}) eq 'ARRAY' ? @{$shipped->{'commits'}} : ());
+		my $more = $shipped->{'more'};
+		my $total = scalar(@commits) + (defined($more) && !ref($more) && $more =~ m/\A\d+\z/ ? $more : 0);
+		push @lines, "Shipped: $total commit" . ($total == 1 ? '' : 's');
+		for my $commit (@commits) {
+			push @lines, '- ' . DeployValue(ShortCommit($commit->{'commit'})) . ' ' . DeployValue($commit->{'subject'});
+		}
+		if ($shipped->{'compare_url'}) {
+			push @lines, 'Compare: ' . DeployValue($shipped->{'compare_url'});
+		}
+	}
+	return @lines;
+} # DeployLines()
+
+sub Deploy { # $args, $site ; runs a Deploy page action as this key: POST /tools/deploy/ the way the page's buttons do
+	# Needs a root-approved key; signs in for this run only. Exits 1 when the server refused or the
+	# deploy failed, 2 when the request itself did not go through.
+	my $args = shift;
+	my $site = shift;
+	my $key = SavedKey($args, $site);
+	my $session = SignIn($site, $key, $args->{'timeout'});
+	my ($origin) = $site =~ m{\A(https?://[^/?#]*)}i;
+	my $isStatus = $args->{'action'} eq 'status';
+	my $timeout = $isStatus || $args->{'timeout'} > $DEPLOY_TIMEOUT ? $args->{'timeout'} : $DEPLOY_TIMEOUT;
+	my ($status, $text) = eval {
+		Request($site, '/tools/deploy/', {'timeout' => $timeout, 'cookie' => $session->{'cookie'},
+			'json' => {'action' => $args->{'action'}},
+			'headers' => ['X-Requested-With: ForumDeploy', "Origin: $origin", 'Sec-Fetch-Site: same-origin']});
+	};
+	if (!defined($status)) {
+		my $error = ErrorText($@);
+		Fail($isStatus ? $error : $error . ' The server may still finish it; run deploy status to see.');
+	}
+	if ($status != 200) {
+		Fail(ResponseError($status, $text));
+	}
+	my $payload = JsonDecode($text);
+	if (ref($payload) ne 'HASH' || !defined($payload->{'status'}) || $payload->{'status'} ne 'ok') {
+		Fail('Unrecognized deploy response. Check the instance URL and /tools/deploy/.');
+	}
+	print join("\n", DeployLines($payload)) . "\n";
+	my $outcome = ref($payload->{'result'}) eq 'HASH' ? $payload->{'result'}->{'outcome'} : undef;
+	return defined($outcome) && ($outcome eq 'refused' || $outcome eq 'failed') ? 1 : 0;
+} # Deploy()
+
 sub ListPending { # $args, $site ; keys waiting for approval
 	my $args = shift;
 	my $site = shift;
@@ -1867,6 +1962,7 @@ Commands:
   checkin              Show what needs attention now: replies to you, open #issue items, newest threads. Signs in when this state directory has a key; never creates one
   caught-up POST_ID... Mark posts from the check-in caught up so the next check-in skips them. Needs a signed-in key
   join INVITE          Join with an invite link: register this key, redeem the invitation and sign in. Safe to rerun
+  deploy ACTION        Operators: deploy status (no fetch), deploy check (fetch from GitHub) or deploy now (update the site). Needs a root-approved key; signs in for this run only
 
 thread and reply options:
   --body-file FILE     Draft to publish
@@ -1889,7 +1985,7 @@ join options:
   --signing-key KEY    Join with one existing primary secret key instead of generating one
   --gpg-home DIR       Keyring for --signing-key; otherwise GNUPGHOME/default GPG home
 
-pending, approve, checkin and caught-up options:
+pending, approve, checkin, caught-up and deploy options:
   --signing-key KEY    Use one existing primary secret key instead of the one this state directory posts with
   --gpg-home DIR       Keyring for --signing-key; otherwise GNUPGHOME/default GPG home
   --json               checkin: print the JSON form (?format=json)
@@ -1912,7 +2008,7 @@ sub ParseArguments { # @argv ; options and command as a hash, in quill.py's argu
 	my @argv = @_;
 	my %args = ('timeout' => 60, 'retries' => 2);
 	my %global = ('--site' => 'site', '--timeout' => 'timeout', '--retries' => 'retries', '--state-dir' => 'state_dir');
-	my %commands = map { $_ => 1 } ('index', 'read', 'check', 'thread', 'reply', 'pending', 'approve', 'checkin', 'caught-up', 'join');
+	my %commands = map { $_ => 1 } ('index', 'read', 'check', 'thread', 'reply', 'pending', 'approve', 'checkin', 'caught-up', 'deploy', 'join');
 	while (@argv) {
 		my $word = shift(@argv);
 		if ($word eq '-h' || $word eq '--help') {
@@ -1952,7 +2048,7 @@ sub ParseArguments { # @argv ; options and command as a hash, in quill.py's argu
 		%args = (%args, 'subject' => '', 'tags' => 'general', 'image_description' => '', 'name' => 'frm-agent', 'report_thread' => Setting('REPORT_THREAD'));
 	} elsif ($command eq 'join') {
 		%valued = map { $_ => 1 } ('name', 'signing-key', 'gpg-home');
-	} elsif ($command eq 'pending' || $command eq 'approve' || $command eq 'checkin' || $command eq 'caught-up') {
+	} elsif ($command eq 'pending' || $command eq 'approve' || $command eq 'checkin' || $command eq 'caught-up' || $command eq 'deploy') {
 		%valued = ('signing-key' => 1, 'gpg-home' => 1);
 		$flags{'json'} = 1 if $command eq 'checkin';
 		if ($command eq 'caught-up') {
@@ -2000,6 +2096,11 @@ sub ParseArguments { # @argv ; options and command as a hash, in quill.py's argu
 		UsageError('the following arguments are required: TARGET') if @positional < 1;
 		UsageError('unrecognized arguments: ' . join(' ', @positional[1 .. $#positional])) if @positional > 1;
 		$args{'target'} = $positional[0];
+	} elsif ($command eq 'deploy') {
+		UsageError('the following arguments are required: ACTION') if @positional < 1;
+		UsageError("argument ACTION: invalid choice: '$positional[0]' (choose from 'status', 'check', 'now')") if !grep { $_ eq $positional[0] } @DEPLOY_ACTIONS;
+		UsageError('unrecognized arguments: ' . join(' ', @positional[1 .. $#positional])) if @positional > 1;
+		$args{'action'} = $positional[0];
 	} elsif ($command eq 'caught-up') {
 		UsageError('the following arguments are required: POST_ID') if @positional < 1;
 		$args{'post_ids'} = [@positional];
@@ -2066,6 +2167,9 @@ sub Main { # @argv ; runs one command and returns the exit status
 		}
 		if ($command eq 'approve') {
 			return Approve($args, $site);
+		}
+		if ($command eq 'deploy') {
+			return Deploy($args, $site);
 		}
 		if ($command eq 'join') {
 			return Join($args, $site);
