@@ -1,5 +1,5 @@
 #!/usr/bin/env perl
-our $QUILL_VERSION = '2026-12-07.1';
+our $QUILL_VERSION = '2026-12-07.2';
 
 # quill.pl: portable forum client. Core Perl 5.10+, curl and GPG; no CPAN modules.
 # One of three versions (quill.py, quill.php, quill.pl) with the same commands, output,
@@ -1672,7 +1672,10 @@ sub DeployLines { # \%payload ; Key: value lines for a /tools/deploy/ reply; the
 			}
 		}
 	}
-	for my $pair (['commit', 'Commit'], ['behind', 'Behind'], ['last_checked_at', 'Last-Checked'], ['busy', 'Busy'],
+	push @lines, 'Commit: ' . DeployValue(ShortCommit($state->{'commit'}));
+	# In full: it is what deploy now --expect takes.
+	push @lines, 'Target: ' . DeployValue($state->{'remote_commit'});
+	for my $pair (['behind', 'Behind'], ['last_checked_at', 'Last-Checked'], ['busy', 'Busy'],
 		['worker', 'Worker'], ['task_status', 'Deploy-Task'], ['rebuild_status', 'Rebuild'], ['rebuild_progress', 'Rebuild-Progress']) {
 		push @lines, $pair->[1] . ': ' . DeployValue(ShortCommit($state->{$pair->[0]}));
 	}
@@ -1700,14 +1703,20 @@ sub Deploy { # $args, $site ; runs a Deploy page action as this key: POST /tools
 	# deploy failed, 2 when the request itself did not go through.
 	my $args = shift;
 	my $site = shift;
+	my $expect = defined($args->{'expect'}) ? $args->{'expect'} : '';
+	if ($expect ne '' && $args->{'action'} ne 'now') {
+		Fail('--expect goes with deploy now: give it the Target: commit that deploy check printed.');
+	}
 	my $key = SavedKey($args, $site);
 	my $session = SignIn($site, $key, $args->{'timeout'});
 	my ($origin) = $site =~ m{\A(https?://[^/?#]*)}i;
 	my $isStatus = $args->{'action'} eq 'status';
+	my %body = ('action' => $args->{'action'});
+	$body{'expect'} = $expect if $expect ne '';
 	my $timeout = $isStatus || $args->{'timeout'} > $DEPLOY_TIMEOUT ? $args->{'timeout'} : $DEPLOY_TIMEOUT;
 	my ($status, $text) = eval {
 		Request($site, '/tools/deploy/', {'timeout' => $timeout, 'cookie' => $session->{'cookie'},
-			'json' => {'action' => $args->{'action'}},
+			'json' => \%body,
 			'headers' => ['X-Requested-With: ForumDeploy', "Origin: $origin", 'Sec-Fetch-Site: same-origin']});
 	};
 	if (!defined($status)) {
@@ -1990,6 +1999,7 @@ pending, approve, checkin, caught-up and deploy options:
   --gpg-home DIR       Keyring for --signing-key; otherwise GNUPGHOME/default GPG home
   --json               checkin: print the JSON form (?format=json)
   --section NAME       caught-up: Unread section to mark, replies or new (default: replies)
+  --expect COMMIT      deploy now: refuse unless origin/main is still this commit (the Target: line from deploy check)
 
 Generated keys are unencrypted in a private state directory; keep it for identity reuse and recovery.
 Existing keys use GPG/pinentry. No unsigned fallback for posts or member-session automation; trouble
@@ -2051,6 +2061,7 @@ sub ParseArguments { # @argv ; options and command as a hash, in quill.py's argu
 	} elsif ($command eq 'pending' || $command eq 'approve' || $command eq 'checkin' || $command eq 'caught-up' || $command eq 'deploy') {
 		%valued = ('signing-key' => 1, 'gpg-home' => 1);
 		$flags{'json'} = 1 if $command eq 'checkin';
+		$valued{'expect'} = 1 if $command eq 'deploy';
 		if ($command eq 'caught-up') {
 			$valued{'section'} = 1;
 			$args{'section'} = 'replies';

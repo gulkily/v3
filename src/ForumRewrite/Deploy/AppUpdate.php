@@ -351,13 +351,17 @@ Requested-At: " . gmdate('Y-m-d\TH:i:s\Z') . "
      * Fetch and fast-forward. Every call, including refusals, appends one
      * attempt to the log.
      *
+     * $expectedCommit, when given, is the origin/main commit the operator checked: if the fetch
+     * under the deploy lock finds a different tip, the deploy is refused (`target_moved`) before
+     * the checkout changes, so a merge between check and deploy never ships unseen.
+     *
      * @return array{attempt_id: string, outcome: string, reason: ?string, message: string, old_commit: ?string, new_commit: ?string, mode: string, actor: string}
      */
-    public function deploy(string $actor, string $mode, int $timeoutSeconds = 60): array
+    public function deploy(string $actor, string $mode, int $timeoutSeconds = 60, ?string $expectedCommit = null): array
     {
         $startedAt = gmdate('Y-m-d\TH:i:s\Z');
 
-        return $this->record($this->runDeploy($timeoutSeconds), 'deployed', 'deploy', $actor, $mode, $startedAt);
+        return $this->record($this->runDeploy($timeoutSeconds, $expectedCommit), 'deployed', 'deploy', $actor, $mode, $startedAt);
     }
 
     /**
@@ -691,7 +695,7 @@ Requested-At: " . gmdate('Y-m-d\TH:i:s\Z') . "
     /**
      * @return array{outcome: string, reason: ?string, message: string, old_commit: ?string, new_commit: ?string}
      */
-    private function runDeploy(int $timeoutSeconds): array
+    private function runDeploy(int $timeoutSeconds, ?string $expectedCommit = null): array
     {
         $refuse = static fn (string $reason, string $message, ?string $old = null, string $outcome = 'refused'): array
             => ['outcome' => $outcome, 'reason' => $reason, 'message' => $message, 'old_commit' => $old, 'new_commit' => $old];
@@ -717,6 +721,10 @@ Requested-At: " . gmdate('Y-m-d\TH:i:s\Z') . "
             $remote = $this->gitValue(['rev-parse', '--verify', 'refs/remotes/' . self::REMOTE . '/' . self::BRANCH]);
             if ($remote === null) {
                 return $refuse('no_remote_branch', self::REMOTE . '/' . self::BRANCH . ' was not found after fetching.', $old, 'failed');
+            }
+            if ($expectedCommit !== null && $remote !== $expectedCommit) {
+                return $refuse('target_moved', self::REMOTE . '/' . self::BRANCH . ' is now ' . substr($remote, 0, 12) . ', not the '
+                    . substr($expectedCommit, 0, 12) . ' you checked. Nothing changed; check again to see what would ship.', $old);
             }
             $left = '';
             if ($branch !== self::BRANCH) {

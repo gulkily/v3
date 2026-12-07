@@ -663,7 +663,7 @@ final class QuillClientTest
 
             [$code,$out]=self::run($script,array_merge($approver,['deploy','status']));
             assertSame(0,$code,$out);
-            assertStringContains("Action: status\nCommit: -\nBehind: -\nLast-Checked: -\nBusy: no\n",$out);
+            assertStringContains("Action: status\nCommit: -\nTarget: -\nBehind: -\nLast-Checked: -\nBusy: no\n",$out);
             assertStringContains("Latest-Outcome: -\nLatest-Actor: -\nLatest-Finished-At: -\nLatest-Message: -",$out);
             assertStringNotContains('Outcome: refused',$out);
 
@@ -672,6 +672,14 @@ final class QuillClientTest
             assertSame(1,$code,$out);
             assertStringContains("Action: now\nOutcome: refused\nReason: not_a_checkout\nMessage: The application directory is not a Git checkout.\nOld-Commit: -\nNew-Commit: -\n",$out);
             assertStringContains("Latest-Outcome: refused\nLatest-Actor: ".array_key_first($posts)."\n",$out);
+
+            // --expect reaches the server with now; a value that is not a commit is refused there with exit 2.
+            [$code,$out]=self::run($script,array_merge($approver,['deploy','now','--expect',str_repeat('ab',20)]));
+            assertSame(1,$code,$out); assertStringContains('Reason: not_a_checkout',$out);
+            [$code,$out]=self::run($script,array_merge($approver,['deploy','now','--expect','main']));
+            assertSame(2,$code,$out); assertStringContains('Error: HTTP 400: expect must be a full commit SHA, as deploy check reports it.',$out);
+            [$code,$out]=self::run($script,array_merge($approver,['deploy','check','--expect',str_repeat('ab',20)]));
+            assertSame(2,$code,$out); assertStringContains('Error: --expect goes with deploy now',$out);
         } finally {self::disposeKeyrings($root); $server->close();}
     }
 

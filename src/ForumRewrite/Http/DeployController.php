@@ -62,6 +62,8 @@ final class DeployController
      * | return_preview | return_to_main (the rollback pair takes `commit`, a version from the
      * history; the return pair leaves a branch other than main for origin/main). `check` takes an optional
      * `max_age` in seconds: a fetch newer than that is reused instead of contacting GitHub.
+     * `now` takes an optional `expect`, the full origin/main commit a `check` reported (state
+     * `remote_commit`): the deploy is refused with `target_moved` if the tip has moved since.
      * The page script sends JSON with `X-Requested-With: ForumDeploy` and gets
      * JSON back; a plain form post (no script) gets the page with a notice.
      */
@@ -80,12 +82,17 @@ final class DeployController
         $input = $this->routeServices->requestData($query);
         $action = (string) ($input['action'] ?? '');
         $actor = $this->routeServices->viewerSessions()->identityId();
+        $expect = strtolower(trim((string) ($input['expect'] ?? '')));
+        if ($action === 'now' && $expect !== '' && preg_match('/^[0-9a-f]{40,64}$/', $expect) !== 1) {
+            $this->respond($wantsJson, 400, ['status' => 'error', 'error' => 'expect must be a full commit SHA, as deploy check reports it.'], $headers);
+            return;
+        }
 
         $result = match ($action) {
             'status' => ['outcome' => 'status', 'message' => ''],
             'check' => $this->update->check(self::INSTANT_TIMEOUT_SECONDS, self::maxAge($input['max_age'] ?? null)),
             'queue' => $this->queue($actor),
-            'now' => $this->deployNow($actor),
+            'now' => $this->deployNow($actor, $expect === '' ? null : $expect),
             'rollback_preview' => $this->update->rollbackPreview((string) ($input['commit'] ?? '')) + ['outcome' => 'preview'],
             'rollback' => $this->rollbackNow((string) ($input['commit'] ?? ''), $actor),
             'return_preview' => $this->update->returnToMainPreview() + ['outcome' => 'preview'],
@@ -221,7 +228,7 @@ final class DeployController
     /**
      * @return array<string, mixed>
      */
-    private function deployNow(string $actor): array
+    private function deployNow(string $actor, ?string $expect = null): array
     {
         // Finish the pull even if the phone drops the connection; the result
         // is in the attempt log either way.
@@ -230,7 +237,7 @@ final class DeployController
             @set_time_limit(self::INSTANT_TIMEOUT_SECONDS * 2 + 30);
         }
 
-        return $this->update->deploy($actor, AppUpdate::MODE_INSTANT, self::INSTANT_TIMEOUT_SECONDS);
+        return $this->update->deploy($actor, AppUpdate::MODE_INSTANT, self::INSTANT_TIMEOUT_SECONDS, $expect);
     }
 
     /**
@@ -270,6 +277,8 @@ final class DeployController
 
         return [
             'commit' => $state['commit'],
+            // The origin/main commit of the last fetch: what `now` would ship, for its `expect`.
+            'remote_commit' => $state['remote_commit'] ?? null,
             'behind' => $state['behind'],
             'last_checked_at' => $state['last_checked_at'],
             'busy' => $state['busy'],

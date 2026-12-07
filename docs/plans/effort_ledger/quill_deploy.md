@@ -7,3 +7,5 @@
 2026-12-07 — One-shot from the maintainer's chat request. Intake and entry **0.15** after reading DeployController, AppUpdate, SameOriginRequest, the three Quill versions and QuillClientTest. Single exposed Claude rater. Measured time unknown.
 
 2026-12-07 — closeout: retrospective **0.15**, as estimated.
+
+2026-12-07 — follow-up one-shot `v3/quill_deploy` (`--expect`, after a guest review of #581): **0.10**, retrospective 0.10.

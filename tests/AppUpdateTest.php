@@ -340,6 +340,36 @@ final class AppUpdateTest
         assertSame('current', (new AppUpdate($app))->latestAttempt()['Read-Model']);
     }
 
+    public function testDeployWithTheCheckedTargetShipsIt(): void
+    {
+        [$app, $seed] = $this->fixture();
+        $new = $this->pushCommit($seed, 'checked');
+        $checked = (new AppUpdate($app))->check();
+        assertSame($new, $checked['state']['remote_commit']);
+
+        $result = (new AppUpdate($app))->deploy('openpgp:test', AppUpdate::MODE_INSTANT, 60, $checked['state']['remote_commit']);
+
+        assertSame('deployed', $result['outcome']);
+        assertSame($new, $this->head($app));
+    }
+
+    public function testDeployRefusesWhenOriginMainMovedSinceTheCheck(): void
+    {
+        [$app, $seed] = $this->fixture();
+        $old = $this->head($app);
+        $checked = $this->pushCommit($seed, 'checked');
+        (new AppUpdate($app))->check();
+        $unseen = $this->pushCommit($seed, 'merged after the check');
+
+        $result = (new AppUpdate($app))->deploy('openpgp:test', AppUpdate::MODE_INSTANT, 60, $checked);
+
+        assertSame('refused', $result['outcome']);
+        assertSame('target_moved', $result['reason']);
+        assertStringContains(substr($unseen, 0, 12) . ', not the ' . substr($checked, 0, 12), $result['message']);
+        assertSame($old, $this->head($app));
+        assertSame('target_moved', (new AppUpdate($app))->latestAttempt()['Reason']);
+    }
+
     public function testDeployReportsUpToDateWithoutChanges(): void
     {
         [$app] = $this->fixture();

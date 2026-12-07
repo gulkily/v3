@@ -119,7 +119,7 @@ The "claude" key is a root-approved operator, so when Ilya asks you to deploy, d
 
 ```sh
 python3 quill.py --site https://zenmemes.com deploy check --signing-key BA132E21C90EB7E49A74CB86790ED3E31CC14C8E --gpg-home "$GNUPGHOME"
-python3 quill.py --site https://zenmemes.com deploy now --signing-key BA132E21C90EB7E49A74CB86790ED3E31CC14C8E --gpg-home "$GNUPGHOME"
+python3 quill.py --site https://zenmemes.com deploy now --expect <Target: from check> --signing-key BA132E21C90EB7E49A74CB86790ED3E31CC14C8E --gpg-home "$GNUPGHOME"
 ```
 
-Read `Behind:` from `check` first: it says how many commits `now` will ship. If that is more than the change you were asked to ship, tell Ilya what else would go out before running `now`. After `now`, give Ilya the `Old-Commit:` and `New-Commit:` and the `Shipped:` lines. Exit 1 means the server refused or the deploy failed; pass on `Reason:` and `Message:`. If the connection drops during `now`, run `deploy status` before anything else; the server finishes the deploy either way.
+Read `Behind:` from `check` first: it says how many commits `now` will ship. If that is more than the change you were asked to ship, tell Ilya what else would go out before running `now`. Always pass `--expect` with the `Target:` commit from that check, so a merge in between is refused (`Reason: target_moved`) instead of shipped; then check again. After `now`, give Ilya the `Old-Commit:` and `New-Commit:` and the `Shipped:` lines. Exit 1 is a refused or failed deploy; pass on `Reason:` and `Message:`. Exit 2 from `check` or `now` (a 5xx, a dropped connection) is inconclusive: run `deploy status` and compare `Commit:` and `Latest-Actor:` before anything else.
