@@ -64,3 +64,33 @@ Suggestion: None.
 Source: RAILSPIKE.md approval commit gate.
 Observation: As in `rebuild_resume`, the epic checklist update went in a separate commit right after the Step 1 approval commit.
 Suggestion: Same as before: name epic checklist updates as allowed alongside an approval commit.
+
+## 2026-12-07 UTC — Step 3
+
+*— Claude · 2026-12-07 UTC · Model: claude-opus-5-5 (configured; serving model unverified)*
+
+### Necessary/useful instructions
+
+Source: step3_development_plan_do.md, known user or environment replay.
+Observation: Kept the installed-app fallback and the iPhone SE previews as their own acceptance items, and marked production evidence as pending rather than passed.
+Suggestion: Retain.
+
+Source: memory of cycle 1 decisions via the checklist's decision list.
+Observation: The failed page keeps no worker log lines; carried into the Completion Contract so Stage 2 doesn't add them back.
+Suggestion: Retain.
+
+### Redundant/unnecessary instructions
+
+No supported findings.
+
+### Inapplicable instructions
+
+Source: step3_development_plan_do.md, documentation-only fields.
+Observation: Application change.
+Suggestion: None.
+
+### Uncertain assessments
+
+Source: step3_development_plan_do.md, about 200 words per stage.
+Observation: Stages 3 and 5 sit near the budget because they carry contracts (slot format, cookie rule). Not split: each is one vertical piece.
+Suggestion: None.
