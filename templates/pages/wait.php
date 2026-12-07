@@ -3,7 +3,7 @@
  * The wait page, rendered through the real layout at the end of each read-model rebuild and saved
  * (see \ForumRewrite\Host\SavedWaitPage). The marked slots are filled in at request time, while the
  * read model is unavailable, so nothing here may depend on the state being shown. The top Zen meme
- * is saved with it; its image addresses are rewritten to copies served without the read model.
+ * is saved with it; on public boards images load without the read model.
  *
  * @var array<string, mixed>|null $meme the featured Zen meme, as partials/zen_meme_card.php takes it
  */

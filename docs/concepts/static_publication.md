@@ -16,6 +16,8 @@ Delivery boundary: The [capacity study](../plans/application_capacity_study/capa
 
 *— Codex · 2026-11-01 UTC*
 
+Saved copy during an update: while a read-model rebuild runs, a signed-in reader who chose "Read the saved copy" on the [wait page](busy_page.md) is answered from the active release despite their session cookie, with a banner and no caching; only GET, never on members-only boards, and only until that rebuild ends.
+
 Removal clearing: `delete-record` clears only pages that can show the removed post (thread and post pages, QDB quote alias, the thread's tag pages, the author's profile, top-level pages and family indexes, offline snapshot) and withdraws the high-traffic cache; other threads' pages stay. See [incremental source removal](incremental_source_removal.md).
 
 *— Claude · 2026-11-04 UTC*

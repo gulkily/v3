@@ -210,6 +210,13 @@ final class Application
                 (new \ForumRewrite\Write\SignedPostTransaction($this->repositoryRoot))->recover();
             });
         }
+        // Images need no read model. On public boards they keep loading while it rebuilds, for the
+        // wait page's Zen meme and the saved copy; members-only boards keep their gate below.
+        if (str_starts_with($path, '/images/') && !$this->approvedMembersOnlyEnabled()) {
+            (new \ForumRewrite\Http\ImageController($this->routeServices(), $this->repositoryRoot, $this->featureFlags()))->serve($method, substr($path, strlen('/images/')));
+            return;
+        }
+
         $this->ensureReadModel();
 
         if ($path === '/local' && in_array($method, ['GET', 'HEAD'], true) && \ForumRewrite\Support\LocalDevelopmentImport::enabled($_SERVER)) {

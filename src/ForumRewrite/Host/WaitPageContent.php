@@ -44,7 +44,7 @@ final class WaitPageContent
             'updating', 'rebuilding' => ['updating', 'Updating the site', 'The site got an update and is re-reading its history. This page reloads on its own when it’s done.'],
             'failed' => ['failed', 'This update didn’t finish', ($details['next_try'] ?? '') === 'none today'
                 ? 'The site’s data update stopped and won’t try again on its own today. The operator can run it again with ./v3 rebuild.'
-                : 'The site’s data update stopped. It will try again on its own' . (isset($details['next_try']) ? ' at ' . $details['next_try'] : '') . '; this page keeps checking.'],
+                : 'The site’s data update stopped. It will try again on its own' . self::inAbout($details['next_try'] ?? null) . '; this page keeps checking.'],
             default => ['maintenance', 'Down for maintenance', 'This site needs maintenance. This page will keep checking.'],
         };
 
@@ -105,6 +105,18 @@ final class WaitPageContent
         $items[] = '<li><a href="/docs/">Platform Docs</a></li>';
 
         return '<div class="wait-page__links"><p>While you wait</p><ul>' . implode('', $items) . '</ul></div>';
+    }
+
+    /** " in about 15 minutes" from a next-try time (UTC), so no time zone is needed; empty when unknown. */
+    private static function inAbout(?string $when): string
+    {
+        $at = $when === null ? false : strtotime($when);
+        if ($at === false) {
+            return '';
+        }
+        $minutes = (int) ceil(($at - time()) / 60);
+
+        return $minutes <= 1 ? ' in a minute or so' : ' in about ' . $minutes . ' minutes';
     }
 
     private static function e(string $value): string

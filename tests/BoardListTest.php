@@ -612,8 +612,8 @@ final class BoardListTest
         }
     }
 
-    /** The saved wait page carries the top Zen meme, its image copied so it loads while the read model rebuilds. */
-    public function testTheSavedWaitPageCarriesTheTopZenMemeWithItsImageCopied(): void
+    /** The saved wait page carries the top Zen meme; on a public board its image loads while the read model is unavailable. */
+    public function testTheSavedWaitPageCarriesTheTopZenMemeAndItsImageLoadsWithoutTheReadModel(): void
     {
         [$repositoryRoot, $databasePath] = $this->createTempEnvironment(0);
         $imageRoot = $repositoryRoot . '-images';
@@ -643,11 +643,18 @@ final class BoardListTest
             $wide = \ForumRewrite\Images\ThumbnailStore::filename($reference, 'wide');
             assertStringContains('wait-page__meme', $page);
             assertStringContains('href="/threads/zen-image"', $page);
-            assertStringContains('src="' . \ForumRewrite\Host\SavedWaitPage::FILES_PATH . $wide . '"', $page);
-            $meme = substr($page, (int) strpos($page, '<!--v3-wait-meme-->'));
-            assertStringNotContains('/images/', substr($meme, 0, (int) strpos($meme, '<!--/v3-wait-meme-->')));
-            assertTrue($saved->file($wide) !== null, 'the image copy is kept beside the page');
-            assertSame(null, $saved->file('../page.html'));
+            assertStringContains('src="/images/thumbs/' . $wide . '"', $page);
+
+            // A locked read model (as in a rebuild): pages wait, the meme's image still answers.
+            $holder = new PDO('sqlite:' . $databasePath);
+            $holder->exec('BEGIN EXCLUSIVE');
+            try {
+                $image = $this->render(new Application(dirname(__DIR__), $repositoryRoot, $databasePath, readerWaitMilliseconds: 100), '/images/thumbs/' . $wide);
+            } finally {
+                $holder->exec('ROLLBACK');
+                $holder = null;
+            }
+            assertSame('RIFF', substr($image, 0, 4), 'the image answered without the read model');
         } finally {
             putenv($old === false ? $flag : $flag . '=' . $old);
             exec('rm -rf ' . escapeshellarg($saved->directory) . ' ' . escapeshellarg($imageRoot) . ' ' . escapeshellarg($imageRoot . '-thumbs') . ' ' . escapeshellarg($repositoryRoot . '-meme.png'));

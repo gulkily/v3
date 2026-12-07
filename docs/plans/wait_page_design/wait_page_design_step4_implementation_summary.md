@@ -129,3 +129,33 @@ Storage changes: none so far. No read-model table, column or index; task-queue t
 - Estimate details: original scope as Step 3; no revisions. A node harness existed, so no Playwright run was needed.
 
 *— Claude · 2026-12-07 UTC · Model: claude-opus-5-5 (configured; serving model unverified)*
+
+## Stage 7 - Acceptance replay, previews and docs
+
+**Original estimate: 0.2**
+**Retrospective: 0.3**
+
+- Changes:
+  - Previews: they use the saved page; with none yet (right after the deploy that brings this) they start one detached refresh, at most every ten minutes, and show the plain page until it lands. Deviation from Step 3 ("render live through the same template"): a live render would open the read model, which the previews promise never to do (`testFrontControllerPreviewsWaitPagesWithoutTouchingTheReadModel`).
+  - Defect found by the replay and fixed at the root: during a rebuild the saved copy showed broken pictures, because `/images/` waited for the read model. On public boards `Application` now serves `/images/` before opening the read model (ImageController never reads it); members-only boards keep their gate. That made Stage 4's image copies redundant, so they were removed (`/wait-page/files/`, copy and prune code); the saved meme now uses its ordinary image addresses.
+  - Failed page: "It will try again on its own in about 15 minutes" instead of an ISO timestamp in the sentence (the replay showed it wrapping badly on a phone).
+  - Concepts: [busy page](../../concepts/busy_page.md) (saved wait page, progress, saved copy, installed app, previews), [zen strip](../../concepts/zen_strip.md), [static publication](../../concepts/static_publication.md). Source paths checked.
+  - [Schema rebuild checklist](../schema_rebuild_checklist.md): cycle 3 items checked as locally proven; a separate unchecked production item.
+- Verification:
+  - Replay (local, `php -S` with a router that stands in for a hosting server, zenmemes profile, an image Zen meme approved, static release published): saved page via `./v3 wait-page refresh`; schema bumped; a signed-in request queued the rebuild and got the saved page (503, `X-V3-Wait: 1`, `Retry-After: 30`); progress lines added: "Index posts: 12,400 of 30,000", "Started 2 minutes ago", "About 4 minutes left"; the meme image answered 200 while pages answered 503. Playwright at iPhone SE (375 px): updating, failed, maintenance and busy pages and the no-JavaScript page show the real header in Gloss (the basic theme without JavaScript) with no horizontal scroll; the no-JavaScript page carries the 30 s meta refresh; "Read the saved copy" opened the saved board with its banner and picture; "Back to the live site" returned to the wait page; finishing the rebuild gave the live page (200) and cleared the leftover choice. With the worker heartbeat gone stale, page-request slices finished a rebuild on their own. Screenshots attached in the chat.
+  - `./v3 test BoardListTest::testTheSavedWaitPageCarriesTheTopZenMemeAndItsImageLoadsWithoutTheReadModel`: passes; the image answers while the read model is locked.
+  - `./v3 test --smoke SavedWaitPageTest SavedCopyTest WaitProgressTest ReadModelBusyPageTest ReadModelRequestRebuildTest OfflineNavigationWorkerTest`: 554 run, 554 passed.
+  - `./v3 test BoardListTest ZenStripTest GalleryPageTest ImageServingTest TaskQueueStoreTest` plus the four `LocalAppSmokeTest` wait tests: 63 run, 63 passed.
+  - Full suite: not run (Ilya runs it).
+  - Final diff review: no leftover copy code, no duplicate header markup (the saved page uses `layout.php`; the plain page is the old fallback), unrelated files untouched.
+- Notes:
+  - Pending: the production check on zenmemes.com (previews on an iPhone SE in Safari and the installed app, then a real schema-bump deploy). Safari's installed-app fallback is only proven in the node harness.
+  - Pending: the maintainer's fit judgment in the effort ledger.
+  - Members-only boards keep the plain wait page and no saved copy.
+- Estimate details: original scope as Step 3; scope grew by the image-route fix, which the replay required (new understanding, not new features). Retrospective 0.3.
+
+## Cycle retrospective
+
+**Retrospective cycle assessment: 0.9** (projected 0.85). Stage retrospectives: 0.2, 0.15, 0.35, 0.2, 0.25, 0.1, 0.3 (not additive). The extra came from the render worker's paths for page-request rebuilds and the image-route fix found in the replay. Maintainer comfortable-fit judgment: pending.
+
+*— Claude · 2026-12-07 UTC · Model: claude-opus-5-5 (configured; serving model unverified)*

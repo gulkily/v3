@@ -19,3 +19,5 @@ Each tag counts only from an approved member: the root's own board tag when its 
 *— Revised by Claude · 2026-11-22 UTC (compressed copies, stand-in) · Model: claude-fable-5-2*
 
 *— Revised by Jiro · 2026-11-23 UTC (Zen gallery)*
+
+Wait page: the featured meme is also saved with the [wait page](busy_page.md) at the end of each rebuild, so visitors waiting out an update see it; on public boards its image loads without the read model. It stays until the next rebuild finishes. Loading is shared through [`ZenStripModule`](../../src/ForumRewrite/View/ZenStripModule.php).

@@ -61,12 +61,14 @@ Proposed 2026-12-06 after Ilya asked whether the rebuild can be resumed; makes c
 
 [Plans](wait_page_design/wait_page_design_step1_solution_assessment.md); Step 1 approved 2026-12-07 (Option C): the wait page is rendered through the real layout at the end of each rebuild and saved with live slots (state, progress, time left); the hand-built page stays as the fallback. Also: signed-in readers can browse the saved static release during the update (members-only boards excluded).
 
-- [ ] Renders in the site's active default theme (Gloss on zenmemes.com), with the site header; plain `site.css` stays as the no-theme fallback
-- [ ] Says what is happening in plain words ("The site got an update and is re-reading its history"), with live progress from cycle 1 ("Posts: 12,400 of 30,000"), when it started, and a rough time left once there is a previous rebuild to compare with
-- [ ] Offers an option to use what still works: the offline web app keeps its cached copy, Platform Docs are served from the static release, and anything else that doesn't need the read model
-- [ ] The current top Zen meme, saved as a static file at the end of each rebuild so the wait page needs no database, shown with the time-left estimate
-- [ ] Distinct states: updating, failed (built in `rebuild_liveness`: reason, next automatic try), maintenance; simple message with expandable details (PR #450 principle)
-- [ ] Works without JavaScript (meta refresh stays) and on an iPhone SE; checked at `/preview/site-update`, `/preview/maintenance`, `/preview/busy`
+- [x] Renders in the site's active default theme (Gloss on zenmemes.com), with the site header; plain `site.css` stays as the no-theme fallback
+- [x] Says what is happening in plain words ("The site got an update and is re-reading its history"), with live progress from cycle 1 ("Posts: 12,400 of 30,000"), when it started, and a rough time left once there is a previous rebuild to compare with
+- [x] Offers an option to use what still works: the offline web app keeps its cached copy, Platform Docs are served from the static release, and anything else that doesn't need the read model
+- [x] The current top Zen meme, saved as a static file at the end of each rebuild so the wait page needs no database, shown with the time-left estimate
+- [x] Distinct states: updating, failed (built in `rebuild_liveness`: reason, next automatic try), maintenance; simple message with expandable details (PR #450 principle)
+- [x] Works without JavaScript (meta refresh stays) and on an iPhone SE; checked at `/preview/site-update`, `/preview/maintenance`, `/preview/busy`
+- [x] Built (Step 4, [summary](wait_page_design/wait_page_design_step4_implementation_summary.md)); the items above are proven locally (tests and an iPhone SE-width replay). Also: on public boards `/images/` no longer waits for the read model
+- [ ] Production check on zenmemes.com: the four previews on an iPhone SE in Safari and the installed app, then the next real schema-bump deploy (saved page in Gloss, progress advancing, meme, Read the saved copy, back to the live site)
 
 ## 4. `deploy_prebuild`: no dark site for a schema bump
 

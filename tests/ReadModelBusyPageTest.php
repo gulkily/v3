@@ -57,6 +57,7 @@ final class ReadModelBusyPageTest
 
             [, $body] = self::get($server, '/preview/rebuild-failed');
             assertStringContains('This update didn’t finish', $body);
+            assertStringContains('It will try again on its own in about 15 minutes', $body);
             assertStringContains('<details class="wait-page__details">', $body);
             assertStringNotContains('wait-page__facts', $body);
 

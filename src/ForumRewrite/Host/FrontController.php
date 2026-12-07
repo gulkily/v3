@@ -80,6 +80,8 @@ final class FrontController
         // Operators preview the wait pages on a live site without breaking anything; nothing here touches the read model.
         $waitPreview = $method === 'GET' ? (self::WAIT_PREVIEWS[parse_url($requestUri, PHP_URL_PATH) ?: ''] ?? null) : null;
         if ($waitPreview !== null) {
+            // No saved page yet (say, right after the deploy that brought this): start one, never render it here.
+            (new SavedWaitPage($this->projectRoot, $this->repositoryRoot))->startRefreshIfMissing($this->repositoryRoot, $this->databasePath, $this->publicRoot);
             header('Cache-Control: no-store');
             header('X-Robots-Tag: noindex');
             $this->sendHtml(match ($waitPreview) {
@@ -210,16 +212,7 @@ final class FrontController
             return;
         }
 
-        // The saved wait page's meme image: a file copy, so it loads while the read model rebuilds.
         $requestPath = parse_url($requestUri, PHP_URL_PATH) ?: '/';
-        if (!$approvedMembersOnly && in_array($method, ['GET', 'HEAD'], true) && str_starts_with($requestPath, SavedWaitPage::FILES_PATH)) {
-            $waitFile = (new SavedWaitPage($this->projectRoot, $this->repositoryRoot))->file(substr($requestPath, strlen(SavedWaitPage::FILES_PATH)));
-            if ($waitFile !== null) {
-                $this->sendAsset($waitFile, $method);
-                return;
-            }
-        }
-
         // "Read the saved copy" and "Back to the live site": a cookie naming the running rebuild, or none.
         if ($method === 'POST' && in_array($requestPath, [SavedCopy::START_PATH, SavedCopy::STOP_PATH], true)) {
             $taskId = $requestPath === SavedCopy::START_PATH && !$approvedMembersOnly && $this->activeStaticReleaseRoot() !== null
