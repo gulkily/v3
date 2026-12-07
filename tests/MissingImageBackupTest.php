@@ -12,6 +12,7 @@ use ForumRewrite\ReadModel\ReadModelBuilder;
 use ForumRewrite\Images\ImageProblem;
 use ForumRewrite\Images\ImageReference;
 use ForumRewrite\Images\ImageStore;
+use ForumRewrite\Import\RepositoryArchive;
 
 final class MissingImageBackupTest
 {
@@ -59,6 +60,18 @@ final class MissingImageBackupTest
             assertStringContains('missing-images.txt', $this->member($w, $export['path'], $format, 'repository/README.md'));
             assertTrue(str_contains($this->member($w, $export['path'], $format, 'repository/records/posts/shared-a.txt'), 'Body shared-a'));
         }
+    }
+
+    public function testAnArchiveWithTheListStillImports(): void
+    {
+        [$w, $root] = $this->board();
+        $export = (new ImageBackup($root, $w->root . '/cache/index.sqlite3'))->export('tar.gz');
+        $import = (new RepositoryArchive())->extract($export['path'], $w->root . '/import');
+        foreach (['present', 'shared-a', 'shared-b', 'damaged', 'plain'] as $id) {
+            assertSame(file_get_contents($root . '/records/posts/' . $id . '.txt'), file_get_contents($import['root'] . '/records/posts/' . $id . '.txt'));
+        }
+        assertSame(false, file_exists($import['root'] . '/' . ImageBackup::MISSING_IMAGES_PATH));
+        assertSame(1, $import['excluded_archive_categories'][ImageBackup::MISSING_IMAGES_PATH] ?? null);
     }
 
     public function testRestoringTheImageGivesAFreshArchiveWithoutTheList(): void

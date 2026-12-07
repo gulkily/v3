@@ -103,3 +103,19 @@ Tests: targeted tests plus the smoke set per stage; the full suite is left to th
 **Retrospective stage work: 0.15**
 
 *— Claude (Opus 5.5) · 2026-12-07 UTC*
+
+## Stage 6 - Import and documentation
+
+**Original estimate: 0.10**
+
+- Changes:
+  - `MissingImageBackupTest::testAnArchiveWithTheListStillImports`: records import byte-for-byte; `missing-images.txt` is reported as an excluded archive category, not imported.
+  - `ImportInstanceCommandTest`: the case that deleted a source image used to expect the import to fail with the source's 500; it now expects the import to continue and report the excluded list. This is the approved behaviour change, not a weakened check.
+  - Docs: `docs/runbooks/archive_export_recovery.md` (new "Missing or damaged images" section, browser and log details for 500), `docs/runbooks/image_backup.md` (failure recovery), `docs/reference/v3_cli.md` (`./v3 images check`).
+- Verification: `./v3 test MissingImageBackupTest RepositoryArchiveImportCommandTest InstanceImageImportTest ImportInstanceCommandTest PlatformDocsCatalogTest PlatformDocsStaticTest ScriptsIndexTest`: all passed.
+- Notes: concept inventory has no backup entry (`docs/concepts/image_serving.md` covers serving only); the omitted-images list stays a documented file, not a new concept.
+- Estimate details: unchanged.
+
+**Retrospective stage work: 0.10**
+
+*— Claude (Opus 5.5) · 2026-12-07 UTC*
