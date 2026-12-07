@@ -889,3 +889,4 @@ and repair its navigation and affected references. See the
 - [Invite form Options](invite_options/invite_options_one_shot.md) — one-shot: the Generate invite form gets an Options disclosure like the composer's, with a People limit (1–1000) for the link.
 - [Invite Options at the bottom](invite_options_bottom/invite_options_bottom_one_shot.md) — one-shot: the invite form's Options moves below Generate invite link into the composer's quiet tools row, like New post.
 - [Quill deploy command](quill_deploy/quill_deploy_one_shot.md) — one-shot: `quill.py deploy status|check|now` (and the Perl and PHP versions) run the Deploy page actions for a root-approved key, documented in llms.txt.
+- [Quill retries a connection that never sent](quill_connect_retry/quill_connect_retry_one_shot.md) — one-shot: curl exits 6, 7 and 35 are retried twice with a short pause in all three Quill clients before a trouble report (PF-20261129-B06).

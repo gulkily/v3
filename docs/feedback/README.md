@@ -299,6 +299,7 @@ Where items came from and what is not yet folded in: [history](HISTORY.md).
 | [PF-20261129-B02](items/PF-20261129-B02.txt) | Post "..." menu needs a second tap on iPhone | blocked | deployed | 0.1 | 0.25 | 1 |
 | [PF-20261129-B03](items/PF-20261129-B03.txt) | Header Deploy now button disappears between pages | blocked | deployed | 0.1 | 0.1 | 1 |
 | [PF-20261129-B05](items/PF-20261129-B05.txt) | Recent: replies look like copies of one post | blocked | deployed | 0.15 | 0.15 | 1 |
+| [PF-20261129-B06](items/PF-20261129-B06.txt) | Quill leaves a reset handshake unresolved | blocked | locally-verified | 0.2 | 0.3 | 30 |
 | [PF-20261130-B05](items/PF-20261130-B05.txt) | Posting skill doc says emoji are rejected | blocked | deployed | — | — | 1 |
 | [PF-20261202-B01](items/PF-20261202-B01.txt) | Board filter buttons misaligned in Ochre | blocked | deployed | — | — | 3 |
 | [PF-20261203-B03](items/PF-20261203-B03.txt) | Floating dialogs see-through in Ochre and other themes | blocked | deployed | 0.12 | — | 2 |
