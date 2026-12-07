@@ -899,7 +899,9 @@ final class Application
                 $this->sendText("Not found.\n", 404);
                 return;
             }
-            $this->sendHtml($this->renderPageTemplate('wait.php', [], \ForumRewrite\Host\SavedWaitPage::TITLE_SLOT, ''), 200);
+            // The top Zen meme, saved with the page; its image is copied beside it by SavedWaitPage::refresh().
+            $zen = \ForumRewrite\View\ZenStripModule::load($this->pdo(), $this->repositoryRoot, $this->featureFlags(), 1);
+            $this->sendHtml($this->renderPageTemplate('wait.php', ['meme' => $zen['threads'][0] ?? null], \ForumRewrite\Host\SavedWaitPage::TITLE_SLOT, ''), 200);
             return;
         }
 

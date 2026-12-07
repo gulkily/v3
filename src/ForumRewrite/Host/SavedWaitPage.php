@@ -112,9 +112,101 @@ final class SavedWaitPage
         $workspace = $this->projectRoot . '/state/wait_page/.render-' . bin2hex(random_bytes(8));
         try {
             $html = $cache->render(self::RENDER_ROUTE, $workspace . '/assets', HighTrafficPublication::captureForRender($repositoryRoot), 'wait_page_render.php');
+            $kept = [];
+            $html = $this->copyMemeImages($html, $repositoryRoot, $kept);
             $this->save($html);
+            $this->pruneFiles($kept);
         } finally {
             HighTrafficCache::removeTemporaryTree($workspace);
+        }
+    }
+
+    /** Where the saved meme's image copies are served, before the read model is touched. */
+    public const FILES_PATH = '/wait-page/files/';
+
+    /** A copy's name: an image or thumbnail file name, content-addressed, so it never changes. */
+    public const FILE_NAME_PATTERN = '/^[a-f0-9]{64}(?:-[a-z0-9]+)?\.(?:png|jpg)(?:\.webp)?$/D';
+
+    /** The copy to serve for /wait-page/files/NAME, or null. */
+    public function file(string $name): ?string
+    {
+        if (preg_match(self::FILE_NAME_PATTERN, $name) !== 1) {
+            return null;
+        }
+        $path = $this->directory . '/files/' . $name;
+
+        return is_file($path) && !is_link($path) ? $path : null;
+    }
+
+    /**
+     * Images answer 503 while the read model rebuilds, so the meme's image files are copied beside
+     * the page and its addresses rewritten to the copies. An image that can't be copied keeps its
+     * address (the box shows its blurred stand-in).
+     *
+     * @param array<string, true> $kept file names now in use
+     */
+    private function copyMemeImages(string $html, string $repositoryRoot, array &$kept): string
+    {
+        if (preg_match('#<!--v3-wait-meme-->.*?<!--/v3-wait-meme-->#s', $html, $block, PREG_OFFSET_CAPTURE) !== 1) {
+            return $html;
+        }
+        $files = $this->directory . '/files';
+        if (!is_dir($files) && !@mkdir($files, 0775, true) && !is_dir($files)) {
+            return $html;
+        }
+        $images = new \ForumRewrite\Images\ImageStore($repositoryRoot);
+        $thumbnails = new \ForumRewrite\Images\ThumbnailStore($images);
+        $meme = preg_replace_callback(
+            '#/images/(thumbs/)?(([a-f0-9]{64})(?:-([a-z0-9]+))?\.(png|jpg)(?:\.webp)?)#',
+            function (array $match) use ($images, $thumbnails, $files, &$kept): string {
+                $name = $match[2];
+                try {
+                    $source = $match[1] === '' ? $images->root . '/' . $name : $this->thumbnailFile($images, $thumbnails, $match);
+                    if ($source === null || !is_file($source) || is_link($source)) {
+                        return $match[0];
+                    }
+                    if (!is_file($files . '/' . $name) && !copy($source, $files . '/' . $name)) {
+                        return $match[0];
+                    }
+                } catch (Throwable) {
+                    return $match[0];
+                }
+                $kept[$name] = true;
+
+                return self::FILES_PATH . $name;
+            },
+            $block[0][0],
+        );
+
+        return substr_replace($html, (string) $meme, $block[0][1], strlen($block[0][0]));
+    }
+
+    /** @param array<int, string> $match */
+    private function thumbnailFile(\ForumRewrite\Images\ImageStore $images, \ForumRewrite\Images\ThumbnailStore $thumbnails, array $match): ?string
+    {
+        $cached = $thumbnails->root . '/' . $match[2];
+        if (is_file($cached) && !is_link($cached)) {
+            return $cached;
+        }
+        if ($match[4] === '') {
+            return null;
+        }
+        $original = $images->root . '/' . $match[3] . '.' . $match[5];
+        if (!is_file($original) || is_link($original)) {
+            return null;
+        }
+        $path = $thumbnails->path(\ForumRewrite\Images\ImageStore::inspect($original, 'Image'), \ForumRewrite\Images\ThumbnailStore::LEGACY[$match[4]] ?? $match[4]);
+
+        return basename($path) === $match[2] ? $path : null;
+    }
+
+    /** @param array<string, true> $kept */
+    private function pruneFiles(array $kept): void
+    {
+        foreach (glob($this->directory . '/files/*') ?: [] as $file) {
+            if (!isset($kept[basename($file)])) {
+                @unlink($file);
+            }
         }
     }
 

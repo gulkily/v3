@@ -2833,6 +2833,11 @@ section.music-page > a.music-listen .meta {
   line-height: 1.5;
 }
 
+/* The top Zen meme, while you wait. */
+.wait-page__meme {
+  margin: 1.5rem 0 0;
+}
+
 /* A known count: a plain bar that fills, no looping. */
 .wait-page__progress--known::after {
   content: none;

@@ -75,3 +75,24 @@ Storage changes: none so far. No read-model table, column or index; task-queue t
 - Estimate details: original scope as Step 3; no revisions. Retrospective higher: the render worker needed explicit paths for page-request rebuilds and a test-runner switch.
 
 *— Claude · 2026-12-07 UTC · Model: claude-opus-5-5 (configured; serving model unverified)*
+
+## Stage 4 - Top Zen meme
+
+**Original estimate: 0.15**
+**Retrospective: 0.2**
+
+- Changes:
+  - `src/ForumRewrite/View/ZenStripModule.php`: the strip's loading (tags, flag, thumbnails, blurred stand-in, All link), moved out of `BoardPageController::zenStrip()`, which now delegates. The wait render takes the first meme only.
+  - `templates/pages/wait.php`: the featured meme card (`partials/zen_meme_card.php`, no thumbnail row) between the progress and the links, inside markers.
+  - `SavedWaitPage::refresh()` copies every image the meme block names (thumbnails, generated if missing, or the original) to `files/` beside the page, rewrites their addresses to `/wait-page/files/NAME`, and prunes copies the new page no longer uses. An image it can't copy keeps its address (the blurred stand-in shows).
+  - `FrontController` serves `/wait-page/files/NAME` (content-addressed names only) before the read model, with the immutable asset headers; not on members-only boards.
+  - `site.css`: spacing for the meme.
+- Verification:
+  - `./v3 test BoardListTest ZenStripTest GalleryPageTest`: 32 passed. New `testTheSavedWaitPageCarriesTheTopZenMemeWithItsImageCopied`: a real refresh on a zenmemes-profile repo with an image meme saves the card, links its thread, points `src`/`srcset` at the copies only, and keeps the copy; a path-like name is refused.
+  - `./v3 test --smoke BoardListTest ZenStripTest GalleryPageTest SavedWaitPageTest`: 519 run, 519 passed.
+- Notes:
+  - Step 3's "saved meme file" became part of the saved page itself plus its image copies: one file to keep consistent instead of two.
+  - A meme retracted during the update stays on the wait page until the rebuild ends (accepted in Step 3).
+- Estimate details: original scope as Step 3; no revisions. Retrospective slightly higher: the image copies needed generation for missing thumbnails and pruning.
+
+*— Claude · 2026-12-07 UTC · Model: claude-opus-5-5 (configured; serving model unverified)*

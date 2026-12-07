@@ -204,6 +204,16 @@ final class FrontController
             return;
         }
 
+        // The saved wait page's meme image: a file copy, so it loads while the read model rebuilds.
+        $requestPath = parse_url($requestUri, PHP_URL_PATH) ?: '/';
+        if (!$approvedMembersOnly && in_array($method, ['GET', 'HEAD'], true) && str_starts_with($requestPath, SavedWaitPage::FILES_PATH)) {
+            $waitFile = (new SavedWaitPage($this->projectRoot, $this->repositoryRoot))->file(substr($requestPath, strlen(SavedWaitPage::FILES_PATH)));
+            if ($waitFile !== null) {
+                $this->sendAsset($waitFile, $method);
+                return;
+            }
+        }
+
         if (!$approvedMembersOnly && $cookies === [] && $this->sendStaticDocsResource($method, $requestUri)) {
             return;
         }
