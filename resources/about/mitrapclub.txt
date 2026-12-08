@@ -1,0 +1,25 @@
+Schema: about-v1
+
+# The About page at mitrapclub.com/about/. Edit this file to change it;
+# the change shows up after the next deploy.
+#
+# - "Find us" links: one Link line each, the label then the address.
+# - After the --- line, each paragraph is separated by a blank line.
+#   A paragraph can span several lines; they are joined.
+# - Bold: <strong>Like this:</strong>   Links: <a href="/threads/...">text</a>
+#   Email: <a href="mailto:someone@mit.edu">someone@mit.edu</a>
+# - Lines starting with # (above the --- line) are notes like this one.
+
+Link: YouTube https://www.youtube.com/@MITRAPCLUB
+Link: Instagram https://www.instagram.com/mitrapclub/
+Link: Facebook https://www.facebook.com/photo/?fbid=1560725412089676&set=a.290414092454154
+
+---
+
+We write, cypher and put on shows. Everyone is welcome, from MIT or not,
+whether you have never rapped or you have a full set.
+
+<strong>Cyphers:</strong> Fridays at 6 pm. Join our Facebook Messenger chat
+for the location.
+
+<strong>Contact:</strong> <a href="mailto:rap_club_exec@mit.edu">rap_club_exec@mit.edu</a>

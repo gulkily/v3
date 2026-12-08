@@ -30,8 +30,14 @@ final class ProfilePresentationContentTest
         assertSame(['Public records and API', 'Download a backup', 'Contribute', 'Connect an agent'], array_column($rapClub['advancedLinks'], 'label'));
         assertSame([], $zenmemes['advancedLinks']);
         assertSame(false, $zenmemes['short']);
-        assertSame(4, count($rapClub['shortParagraphs']));
+        // From resources/about/mitrapclub.txt.
+        assertSame([
+            'We write, cypher and put on shows. Everyone is welcome, from MIT or not, whether you have never rapped or you have a full set.',
+            '<strong>Cyphers:</strong> Fridays at 6 pm. Join our Facebook Messenger chat for the location.',
+            '<strong>Contact:</strong> <a href="mailto:rap_club_exec@mit.edu">rap_club_exec@mit.edu</a>',
+        ], $rapClub['shortParagraphs']);
         assertSame(['YouTube', 'Instagram', 'Facebook'], array_column($rapClub['socialLinks'], 'label'));
+        assertSame('https://www.facebook.com/photo/?fbid=1560725412089676&set=a.290414092454154', $rapClub['socialLinks'][2]['url']);
         assertSame('Meme Oven Is Busy', ProfilePresentationContent::busy($profiles['zenmemes'])['heading']);
         assertSame('Temporarily Busy', ProfilePresentationContent::busy($profiles['chouse'])['heading']);
         assertSame('qdb Platform Docs', ProfilePresentationContent::platformDocs($profiles['qdb'])['heading']);

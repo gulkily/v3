@@ -1,9 +1,9 @@
 ID: PF-20261206-B02
 Title: /account/ returns 404
 Kind: bug
-Workflow: untriaged
+Workflow: blocked
 Created: 2026-12-06
-Evidence: unknown
+Evidence: locally-verified
 
 Request:
 "bug: /account/ returns a 404 (there's /account/key, so /account/ should have something."
@@ -17,3 +17,4 @@ Sources:
 Notes:
 2026-12-06: filed by the daily triage run. Claude reproduced it (reply-20261206181303-b33c5f46): /account and /account/ return 404, /account/key returns 200; the path is in neither Application.php's routes nor the members-only allowlist. Options it named: a redirect to /account/key, or a small page linking key, sign-in and invites. Related: PF-20261104-F15 and PF-20261111-F17 (user, profile and account navigation).
 2026-12-08: attach. The maintainer: "please take this to PR" (reply-20261208000222-613f2510). Claude's sweep could not push and named the change: redirect /account and /account/ to /account/key/ next to that route in src/ForumRewrite/Application.php and add both paths to the two route lists that name /account/key (reply-20261208071548-f6f47fcc). Triage: docs/feedback/triage/2026-12-08_proposals.txt.
+2026-12-08: one-shot v3/account_redirect on branch fix/account-redirect (docs/plans/account_redirect/account_redirect_one_shot.md), claimed in the item's thread (reply-20261208074813-180bf16f). /account and /account/ now 302 to /account/key/, members-only sites included; checked by AccountPathTest and on a local php -S server. Blocked on review and deployment; done when https://zenmemes.com/account/ opens the Account page.
