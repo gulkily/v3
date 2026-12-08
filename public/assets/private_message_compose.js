@@ -40,6 +40,7 @@
   }
   function setFeedback(node, message, kind) {
     if (!node) return;
+    if (window.ForumFailureDetails) window.ForumFailureDetails.clear(node);
     node.textContent = message;
     node.className = "meta feedback feedback-" + kind;
     node.hidden = false;
@@ -205,8 +206,11 @@
         }
         if (inline) {
           report("private-message-send-failed", { messageId: messageId, plaintext: pending ? String(pending.plaintext || plaintext) : plaintext, unconfirmed: Boolean(pending) && !(error && error.refused),
-            reason: reason && reason !== "Unable to confirm the private message." ? reason : "", saved: saved });
-        } else setFeedback(feedback, details.join(" "), "error");
+            reason: reason && reason !== "Unable to confirm the private message." ? reason : "", saved: saved, error: error });
+        } else {
+          setFeedback(feedback, details.join(" "), "error");
+          if (error && error.details && window.ForumFailureDetails) window.ForumFailureDetails.show(feedback, error, { step: "send" });
+        }
       } finally {
         submitting = false;
         if (button) button.disabled = false;

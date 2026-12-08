@@ -62,7 +62,7 @@ final class PrivateMessagePageController
         $this->routeServices->sendHtml($this->routeServices->renderPageTemplate('private_message_list.php',
             ['page' => $page, 'viewerProfile' => $viewer, 'waitingKeys' => $waiting,
                 'accountName' => (string) ($viewer['username'] ?? $viewer['username_token'] ?? '')], 'Messages', 'messages', array_merge([
-                '/assets/openpgp_loader.js', '/assets/browser_signing.js', '/assets/private_messages.js', '/assets/key_backup_status.js',
+                '/assets/openpgp_loader.js', '/assets/browser_signing.js', '/assets/failure_details.js', '/assets/private_messages.js', '/assets/key_backup_status.js',
                 '/assets/private_message_cache.js', '/assets/private_message_reader.js', '/assets/message_time.js', '/assets/private_message_list.js',
             ], $waiting === [] ? [] : ['/assets/private_access_confirm.js'])), 200, $this->routeServices->noStoreHeaders());
     }
@@ -136,7 +136,7 @@ final class PrivateMessagePageController
         $connection = $this->connection();
         $localSend = $connection === null || $this->localRelayToken === null || $connection['identity_id'] !== strtolower((string) ($viewer['identity_id'] ?? '')) ? null
             : ['source' => $connection['source'], 'token' => ($this->localRelayToken)()];
-        $this->routeServices->sendHtml($this->routeServices->renderPageTemplate('private_message_conversation.php', ['counterpartUsernameToken' => strtolower($counterpartUsernameToken), 'messages' => $page['messages'], 'historyPage' => $page, 'viewerProfile' => $viewer, 'tabBarHidden' => true, 'localSend' => $localSend], strtolower($counterpartUsernameToken), 'messages', ['/assets/openpgp_loader.js', '/assets/browser_signing.js', '/assets/private_messages.js', '/assets/key_backup_status.js', '/assets/local_relay.js', '/assets/private_message_compose.js', '/assets/private_message_cache.js', '/assets/private_message_reader.js', '/assets/message_time.js', '/assets/private_message_conversation.js', '/assets/private_message_seen.js']), 200, $this->routeServices->noStoreHeaders());
+        $this->routeServices->sendHtml($this->routeServices->renderPageTemplate('private_message_conversation.php', ['counterpartUsernameToken' => strtolower($counterpartUsernameToken), 'messages' => $page['messages'], 'historyPage' => $page, 'viewerProfile' => $viewer, 'tabBarHidden' => true, 'localSend' => $localSend], strtolower($counterpartUsernameToken), 'messages', ['/assets/openpgp_loader.js', '/assets/browser_signing.js', '/assets/failure_details.js', '/assets/private_messages.js', '/assets/key_backup_status.js', '/assets/local_relay.js', '/assets/private_message_compose.js', '/assets/private_message_cache.js', '/assets/private_message_reader.js', '/assets/message_time.js', '/assets/private_message_conversation.js', '/assets/private_message_seen.js']), 200, $this->routeServices->noStoreHeaders());
     }
 
     /**

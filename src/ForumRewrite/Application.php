@@ -2182,7 +2182,7 @@ final class Application
             array_merge($accessManagement ? $this->identityScripts(['/assets/key_retirement.js', '/assets/operator_grant.js']) : ['/assets/public_key.js'], $accessManagement && $canApprove
                 ? $this->identityScripts(['/assets/pending_approvals.js'])
                 : ($canPrivateMessage
-                    ? $this->identityScripts(['/assets/private_messages.js', '/assets/private_message_compose.js'])
+                    ? $this->identityScripts(['/assets/failure_details.js', '/assets/private_messages.js', '/assets/private_message_compose.js'])
                     : [])),
         );
     }

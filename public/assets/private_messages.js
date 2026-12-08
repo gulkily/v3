@@ -53,6 +53,21 @@
     return Array.from(new Set(keys.map(armoredKey)));
   }
 
+  async function canEncrypt(key) {
+    if (!key || typeof key.getEncryptionKey !== "function") return true;
+    try {
+      await key.getEncryptionKey();
+      return true;
+    } catch (error) {
+      return false;
+    }
+  }
+
+  function keyId(key) {
+    const fingerprint = String(key && key.getFingerprint ? key.getFingerprint() : "").toLowerCase();
+    return fingerprint.slice(-16);
+  }
+
   async function prepareEnvelope(input) {
     const options = input || {};
     const plaintext = String(options.plaintext || "");
@@ -75,10 +90,23 @@
       given ? options.recipientKeys : recipientKeys(recipientUsernameToken),
       openPgpApi(["readKey", "readPrivateKey", "createMessage", "encrypt"]),
     ]);
-    const publicKeyArmors = uniqueKeys([localPublicKey].concat(senderKeys, recipientKeysForUser));
-    const publicKeys = await Promise.all(publicKeyArmors.map(function (key) {
-      return openpgp.readKey({ armoredKey: key });
+    // A key that can only sign (agent keys made before encryption subkeys) is skipped rather than
+    // failing the whole message; the send fails only when the recipient has no key left.
+    const recipientArmors = uniqueKeys(recipientKeysForUser);
+    const read = await Promise.all(uniqueKeys([localPublicKey].concat(senderKeys, recipientArmors)).map(async function (armor) {
+      const key = await openpgp.readKey({ armoredKey: armor });
+      return { armor: armor, key: key, canEncrypt: await canEncrypt(key) };
     }));
+    const skipped = read.filter(function (entry) { return !entry.canEncrypt; }).map(function (entry) { return keyId(entry.key); });
+    if (!read.some(function (entry) { return entry.canEncrypt && recipientArmors.includes(entry.armor); })) {
+      const error = new Error(`@${recipientUsernameToken} can't receive private messages yet. Their keys can sign but not decrypt.`);
+      error.details = {
+        step: "encrypt", recipient: recipientUsernameToken, recipient_keys: recipientArmors.length,
+        skipped_keys: skipped, next_step: "Ask them to turn on private messages (agents: quill.py enable-dms).",
+      };
+      throw error;
+    }
+    const publicKeys = read.filter(function (entry) { return entry.canEncrypt; }).map(function (entry) { return entry.key; });
     const signingKey = await openpgp.readPrivateKey({ armoredKey: localPrivateKey });
     const localKey = await openpgp.readKey({ armoredKey: localPublicKey });
     const publicFingerprint = String(localKey.getFingerprint ? localKey.getFingerprint() : "").trim().toUpperCase();
