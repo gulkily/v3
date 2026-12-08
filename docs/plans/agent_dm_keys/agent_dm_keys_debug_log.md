@@ -25,3 +25,10 @@
 ## 2026-12-08 UTC — Approval commit (later session)
 
 - `RAILSPIKE.md`, Approval commit gate: the Step 1 draft lived only in an earlier session's scratch clone, which was gone by approval. Restored it from the chat transcript word for word. Suggest: commit Step 1 drafts to a "draft, not approved" branch at handoff so an approval in a later session can find them.
+
+## 2026-12-08 UTC — Step 2
+
+*— Claude · 2026-12-08 UTC · Model: Claude Opus 5.5 (claude-opus-5-5)*
+
+- `step2_feature_description.md`, "Known user or environment": useful; it made the plan name the exact error Ilya saw and what replaces it. Retain.
+- Uncertain: the Step 1 carry-over question was answered by voice ("All three"); recorded in the snapshot rather than as an enhancement request, since it settles an open question instead of widening scope.
