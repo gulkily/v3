@@ -11,10 +11,13 @@ import { chromium } from 'playwright-core';
 const project = new URL('../..', import.meta.url).pathname;
 const fixture = name => fs.readFileSync(project + 'tests/fixtures/hn/' + name, 'utf8');
 
+// The one-line script packed from public/bookmarklets/hn-port.js, as the Bookmarklets page gets it.
+const packed = mode => execFileSync('php', ['-r', `require '${project}autoload.php'; echo ForumRewrite\\Tools\\Bookmarklets::script('hn-port', $argv[1]);`, mode]).toString();
+
 // Build the bookmarklet the way the Bookmarklets page does.
 function bookmarklet(mode) {
   const links = [];
-  const link = { getAttribute: n => ({ 'data-bookmarklet-kind': 'hn-port', 'data-bookmarklet-mode': mode })[n], setAttribute: (n, v) => { link.href = v; },
+  const link = { getAttribute: n => ({ 'data-bookmarklet-kind': 'hn-port', 'data-bookmarklet-mode': mode, 'data-bookmarklet-script': packed(mode) })[n], setAttribute: (n, v) => { link.href = v; },
     closest: () => ({ querySelector: () => ({ addEventListener() {}, focus() {} }) }) };
   links.push(link);
   vm.runInNewContext(fs.readFileSync(project + 'public/assets/tools_bookmarklets.js', 'utf8'), {

@@ -242,6 +242,22 @@ final class ThreadPortPageTest
             }
             threadPortPageAssertSame($expected, substr_count($html, 'data-bookmarklet-kind="hn-port"'));
             threadPortPageAssertSame($expected, substr_count($html, 'data-bookmarklet-kind="lobsters-port"'));
+
+            // The plain-text copy for this site, only while it is listed.
+            $server = $_SERVER;
+            $_SERVER['HTTP_HOST'] = 'forum.test:8080';
+            http_response_code(200);
+            ob_start();
+            try {
+                $application->handle('GET', '/tools/bookmarklets/hn-port-new-window.txt');
+            } finally {
+                $text = (string) ob_get_clean();
+                $_SERVER = $server;
+            }
+            threadPortPageAssertSame($enabled ? 200 : 404, http_response_code());
+            if ($enabled) {
+                threadPortPageAssertContains('javascript:/*forum.test:8080*/(function () { var ORIGIN = "http://forum.test:8080"; var MODE = "new-window";', $text);
+            }
         }
     }
 

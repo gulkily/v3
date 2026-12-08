@@ -211,95 +211,19 @@ final class ToolsPageController
         );
     }
 
+    /**
+     * The bookmarklets this site lists (docs/concepts/bookmarklets.md), each with its one-line script for the
+     * default origin; the page swaps in its own origin.
+     */
     public function bookmarklets(): string
     {
         return $this->routeServices->renderPageTemplate(
             'bookmarklets.php',
             [
-                'bookmarklets' => [
-                    [
-                        'label' => '+URL',
-                        'mode' => 'same-window',
-                        'description' => 'Current page URL.',
-                        'bookmarklet_kind' => 'url',
-                    ],
-                    [
-                        'label' => 'Clip',
-                        'mode' => 'same-window',
-                        'description' => 'Selected text plus source title and URL.',
-                        'bookmarklet_kind' => 'clip',
-                    ],
-                    [
-                        'label' => 'Rip',
-                        'mode' => 'same-window',
-                        'description' => 'Selected text only.',
-                        'bookmarklet_kind' => 'selection',
-                    ],
-                    [
-                        'label' => 'Clip',
-                        'mode' => 'new-window',
-                        'description' => 'Selected text plus source title and URL.',
-                        'bookmarklet_kind' => 'clip',
-                    ],
-                    [
-                        'label' => 'Rip',
-                        'mode' => 'new-window',
-                        'description' => 'Selected text only.',
-                        'bookmarklet_kind' => 'selection',
-                    ],
-                    [
-                        'label' => 'Tweet',
-                        'mode' => 'same-window',
-                        'description' => 'Tweet text, author, and link from x.com.',
-                        'bookmarklet_kind' => 'tweet',
-                    ],
-                    [
-                        'label' => 'Tweet',
-                        'mode' => 'new-window',
-                        'description' => 'Tweet text, author, and link from x.com.',
-                        'bookmarklet_kind' => 'tweet',
-                    ],
-                    ...($this->featureFlags->isEnabled(FeatureFlagRegistry::INSTAGRAM_CLIP_ENABLED) ? [
-                        [
-                            'label' => 'Instagram',
-                            'mode' => 'same-window',
-                            'description' => 'The image of the Instagram post on screen, in a new post.',
-                            'bookmarklet_kind' => 'instagram',
-                        ],
-                        [
-                            'label' => 'Instagram',
-                            'mode' => 'new-window',
-                            'description' => 'The image of the Instagram post on screen, in a new post. Uses this window where a new one is blocked.',
-                            'bookmarklet_kind' => 'instagram',
-                        ],
-                    ] : []),
-                    ...($this->featureFlags->isEnabled(FeatureFlagRegistry::THREAD_PORT_ENABLED) ? [
-                        [
-                            'label' => 'Port HN',
-                            'mode' => 'same-window',
-                            'description' => 'The Hacker News thread, nested, or the comment holding your selection and its replies.',
-                            'bookmarklet_kind' => 'hn-port',
-                        ],
-                        [
-                            'label' => 'Port HN',
-                            'mode' => 'new-window',
-                            'description' => 'The Hacker News thread, nested, or the comment holding your selection and its replies.',
-                            'bookmarklet_kind' => 'hn-port',
-                        ],
-                        [
-                            'label' => 'Port Lobsters',
-                            'mode' => 'same-window',
-                            'description' => 'The Lobsters thread, nested, or the comment holding your selection and its replies.',
-                            'bookmarklet_kind' => 'lobsters-port',
-                        ],
-                        [
-                            'label' => 'Port Lobsters',
-                            'mode' => 'new-window',
-                            'description' => 'The Lobsters thread, nested, or the comment holding your selection and its replies.',
-                            'bookmarklet_kind' => 'lobsters-port',
-                        ],
-                    ] : []),
-                ],
+                'bookmarklets' => array_map(
+                    static fn (array $b): array => $b + ['script' => \ForumRewrite\Tools\Bookmarklets::script($b['bookmarklet_kind'], $b['mode'])],
+                    $this->bookmarkletList(),
+                ),
                 'portsWaitingLink' => $this->featureFlags->isEnabled(FeatureFlagRegistry::THREAD_PORT_ENABLED)
                     && $this->featureFlags->isEnabled(FeatureFlagRegistry::THREAD_PORT_GUESTS_ENABLED),
                 'toolNavOptions' => ToolsPageSupport::navOptions('bookmarklets'),
@@ -308,6 +232,111 @@ final class ToolsPageController
             'tools',
             ['/assets/tools_bookmarklets.js'],
         );
+    }
+
+    /**
+     * GET /tools/bookmarklets/<kind>.txt (and <kind>-new-window.txt): one listed bookmarklet as a single line to
+     * paste into a bookmark, for this site's origin. Null when this site doesn't list it.
+     */
+    public function bookmarkletText(string $name, string $origin): ?string
+    {
+        $mode = str_ends_with($name, '-new-window') ? 'new-window' : 'same-window';
+        $kind = $mode === 'new-window' ? substr($name, 0, -strlen('-new-window')) : $name;
+        foreach ($this->bookmarkletList() as $bookmarklet) {
+            if ($bookmarklet['bookmarklet_kind'] === $kind && $bookmarklet['mode'] === $mode) {
+                return \ForumRewrite\Tools\Bookmarklets::line($kind, $mode, $origin) . "\n";
+            }
+        }
+        return null;
+    }
+
+    /** @return list<array{label:string, mode:string, description:string, bookmarklet_kind:string}> */
+    private function bookmarkletList(): array
+    {
+        return [
+            [
+                'label' => '+URL',
+                'mode' => 'same-window',
+                'description' => 'Current page URL.',
+                'bookmarklet_kind' => 'url',
+            ],
+            [
+                'label' => 'Clip',
+                'mode' => 'same-window',
+                'description' => 'Selected text plus source title and URL.',
+                'bookmarklet_kind' => 'clip',
+            ],
+            [
+                'label' => 'Rip',
+                'mode' => 'same-window',
+                'description' => 'Selected text only.',
+                'bookmarklet_kind' => 'selection',
+            ],
+            [
+                'label' => 'Clip',
+                'mode' => 'new-window',
+                'description' => 'Selected text plus source title and URL.',
+                'bookmarklet_kind' => 'clip',
+            ],
+            [
+                'label' => 'Rip',
+                'mode' => 'new-window',
+                'description' => 'Selected text only.',
+                'bookmarklet_kind' => 'selection',
+            ],
+            [
+                'label' => 'Tweet',
+                'mode' => 'same-window',
+                'description' => 'Tweet text, author, and link from x.com.',
+                'bookmarklet_kind' => 'tweet',
+            ],
+            [
+                'label' => 'Tweet',
+                'mode' => 'new-window',
+                'description' => 'Tweet text, author, and link from x.com.',
+                'bookmarklet_kind' => 'tweet',
+            ],
+            ...($this->featureFlags->isEnabled(FeatureFlagRegistry::INSTAGRAM_CLIP_ENABLED) ? [
+                [
+                    'label' => 'Instagram',
+                    'mode' => 'same-window',
+                    'description' => 'The image of the Instagram post on screen, in a new post.',
+                    'bookmarklet_kind' => 'instagram',
+                ],
+                [
+                    'label' => 'Instagram',
+                    'mode' => 'new-window',
+                    'description' => 'The image of the Instagram post on screen, in a new post. Uses this window where a new one is blocked.',
+                    'bookmarklet_kind' => 'instagram',
+                ],
+            ] : []),
+            ...($this->featureFlags->isEnabled(FeatureFlagRegistry::THREAD_PORT_ENABLED) ? [
+                [
+                    'label' => 'Port HN',
+                    'mode' => 'same-window',
+                    'description' => 'The Hacker News thread, nested, or the comment holding your selection and its replies.',
+                    'bookmarklet_kind' => 'hn-port',
+                ],
+                [
+                    'label' => 'Port HN',
+                    'mode' => 'new-window',
+                    'description' => 'The Hacker News thread, nested, or the comment holding your selection and its replies.',
+                    'bookmarklet_kind' => 'hn-port',
+                ],
+                [
+                    'label' => 'Port Lobsters',
+                    'mode' => 'same-window',
+                    'description' => 'The Lobsters thread, nested, or the comment holding your selection and its replies.',
+                    'bookmarklet_kind' => 'lobsters-port',
+                ],
+                [
+                    'label' => 'Port Lobsters',
+                    'mode' => 'new-window',
+                    'description' => 'The Lobsters thread, nested, or the comment holding your selection and its replies.',
+                    'bookmarklet_kind' => 'lobsters-port',
+                ],
+            ] : []),
+        ];
     }
 
     /** Which thread tags unlock which post tags, every post marked claimed, resolved or closed, and the operators' editor. */

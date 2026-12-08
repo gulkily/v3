@@ -1,14 +1,17 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
+const {execFileSync} = require('node:child_process');
 const source = fs.readFileSync('public/assets/tools_bookmarklets.js', 'utf8');
 const variants = [['url', 'same-window'], ...['clip', 'selection', 'tweet'].flatMap(k => ['same-window', 'new-window'].map(m => [k, m]))];
+// Each link's one-line script, packed from public/bookmarklets/ the way the Bookmarklets page gets it.
+const scripts = JSON.parse(execFileSync('php', ['-r', `require 'autoload.php'; echo json_encode(array_map(fn ($v) => ForumRewrite\\Tools\\Bookmarklets::script($v[0], $v[1]), json_decode($argv[1])));`, JSON.stringify(variants)]).toString());
 function setup(script = source, fail = false) {
   const copied = [];
   const links = variants.map(([kind, mode]) => {
     const feedback = {textContent: ''};
     const button = {disabled: true, addEventListener(_, cb) { this.click = cb; }, focus() { this.focused = true; }};
-    const attrs = {'data-bookmarklet-kind': kind, 'data-bookmarklet-mode': mode};
+    const attrs = {'data-bookmarklet-kind': kind, 'data-bookmarklet-mode': mode, 'data-bookmarklet-script': scripts[variants.findIndex(v => v[0] === kind && v[1] === mode)]};
     return {button, feedback, getAttribute: n => attrs[n], setAttribute: (n, v) => attrs[n] = v,
       closest: () => ({querySelector: s => s.includes('feedback') ? feedback : button})};
   });
@@ -54,7 +57,7 @@ function execute(script, kind, mode) {
     assert(!/%[0-9A-Fa-f]{2}/.test(copied[i]));
     assert(!copied[i].includes(';;'));
     const raw = copied[i].slice('javascript:'.length);
-    assert.equal(raw, decodeURIComponent(href.slice('javascript:'.length)).replace(/\s*[\r\n]+\s*/g, ' '));
+    assert.equal(raw, decodeURIComponent(href.slice('javascript:'.length)));
     execute(raw, ...variants[i]);
     new vm.Script('(function(){' + 'javascript:' + raw + '})');
     assert.equal(link.feedback.textContent, 'Copied');
@@ -65,10 +68,5 @@ function execute(script, kind, mode) {
   await failed.links[0].button.click();
   assert.equal(failed.links[0].feedback.textContent, 'Copy failed. Try again.');
   assert.equal(failed.links[0].button.disabled, false);
-  if (process.env.BOOKMARKLET_BASELINE) {
-    // Baseline source is already unencoded.
-    const baseline = setup(fs.readFileSync(process.env.BOOKMARKLET_BASELINE, 'utf8'));
-    baseline.links.forEach((link, i) => execute(link.getAttribute('href').slice(11), ...variants[i]));
-  }
   console.log('PASS seven bookmarklets: behavior, one-line copying, focus, and denied clipboard');
 })();
