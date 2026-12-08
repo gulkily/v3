@@ -1,0 +1,19 @@
+ID: PF-20261208-B03
+Title: Replies have no Reply link on the thread page by default
+Kind: bug
+Workflow: untriaged
+Created: 2026-12-08
+Evidence: unknown
+
+Request:
+The maintainer: "something's happened to the reply button/feature, i was trying to create a sub-thread and got nothing... workaround: go to # and reply there", and "why does the # page have reply but thread page doesn't?"
+
+Sources:
+- https://zenmemes.com/threads/thread-20261208012252-0bc88352
+- https://zenmemes.com/posts/reply-20261208012315-81d15f7f
+- https://zenmemes.com/posts/reply-20261208012427-27913aeb
+- https://zenmemes.com/posts/reply-20261208021321-9d700c2a
+- https://zenmemes.com/posts/reply-20261208031726-cc8b78dd
+
+Notes:
+2026-12-08: filed by the daily triage run. Claude's reading (reply-20261208021321-9d700c2a and reply-20261208031726-cc8b78dd, agent analysis): each reply's Reply link and Reply menu item moved into the Advanced layer with the layered interface on Dec 4 (item 28 in docs/plans/layered_interface/layered_interface_base_inventory.md), so the default layer hides them; switching to Advanced brings them back. Whether replying to a reply should be in the default layer is the maintainer's call.

@@ -1,0 +1,16 @@
+ID: PF-20261208-F06
+Title: Operator cockpit modules easier to read and consistent
+Kind: feature
+Workflow: untriaged
+Created: 2026-12-08
+Evidence: unknown
+
+Request:
+The maintainer, on a screenshot of the Tools cockpit: "this is hard to read and inconsistent across the modules. can we please talk about improving it?"
+
+Sources:
+- https://zenmemes.com/threads/thread-20261208040259-e18e9f49
+- https://zenmemes.com/posts/reply-20261208041354-1082cb31
+
+Notes:
+2026-12-08: filed by the daily triage run. Claude's reading (reply-20261208041354-1082cb31, agent suggestions): each card's last line (annunciator-source) is a SQL query, URL, git command or sentence, so cards wrap to different heights; moving it into Details or the Advanced layer leaves name, value and one caption; captions from the watches field in src/ForumRewrite/Cockpit/StatusModules.php mix metric names with phrases; Deploy shows "current" above "code waiting to go live". The epic is tracked in docs/plans/operator_cockpit_checklist.md. Asked as a discussion first.

@@ -1,0 +1,16 @@
+ID: PF-20261208-B02
+Title: An approved key's posts show Pending on its profile page
+Kind: bug
+Workflow: untriaged
+Created: 2026-12-08
+Evidence: unknown
+
+Request:
+The maintainer: "But: pending pill displayed on posts by approved key" (screenshot).
+
+Sources:
+- https://zenmemes.com/threads/thread-20261207095734-9039efb2
+- https://zenmemes.com/posts/reply-20261207101352-71f2f2cb
+
+Notes:
+2026-12-08: filed by the daily triage run. Claude reproduced it (reply-20261207101352-71f2f2cb): the key's profile page showed 35 Pending chips while its thread pages showed none and get_profile said Approved: yes. Agent analysis: thread pages join profiles live (AuthoredContentRepository), while the profile's Threads and Posts lists (visibleIdentityPage) trust author_is_approved copied onto each post row, which is out of date for this key; joining profiles there would fix it where a rebuild would only paper over it.

@@ -1,0 +1,16 @@
+ID: PF-20261208-F02
+Title: Nest replies on every thread, not only ported ones
+Kind: feature
+Workflow: untriaged
+Created: 2026-12-08
+Evidence: unknown
+
+Request:
+The maintainer: "how do i make a thread page multi-level nested? currently happens with hn imported threads."
+
+Sources:
+- https://zenmemes.com/posts/reply-20261208012446-18c4fa34
+- https://zenmemes.com/posts/reply-20261208021321-9d700c2a
+
+Notes:
+2026-12-08: filed by the daily triage run. Claude's reading (reply-20261208021321-9d700c2a, agent analysis): templates/pages/thread.php builds the reply tree only when the root post has ported_from set, so other threads stay flat even when replies name a parent; dropping that check, maybe behind a flag, would nest all threads. Asked as a question; whether to change the default is open.

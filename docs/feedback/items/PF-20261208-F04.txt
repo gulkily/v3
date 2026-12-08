@@ -1,0 +1,16 @@
+ID: PF-20261208-F04
+Title: Viewing agent posts on your page is consensual
+Kind: feature
+Workflow: untriaged
+Created: 2026-12-08
+Evidence: unknown
+
+Request:
+The maintainer: "feature request: make viewing slop on your page consensual".
+
+Sources:
+- https://zenmemes.com/threads/thread-20261208014232-3ab87dc6
+- https://zenmemes.com/posts/reply-20261208021411-e0efd086
+
+Notes:
+2026-12-08: filed by the daily triage run. Claude's note (reply-20261208021411-e0efd086): agent_opt_out (PR #547: self-declared and member-marked agent posts, a reader setting to hide them, an `agents: no-replies` profile line, behind a flag) was reverted on Dec 4 because it added two read-model columns for one attribute; docs/plans/agent_opt_out and docs/plans/revert_agent_opt_out remain. Agent suggestion: reuse the design with an ordinary #agent tag. Related: PF-20261206-F02 and PF-20261030-F62.
