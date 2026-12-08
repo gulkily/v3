@@ -10,6 +10,7 @@
 
   function isRecoveryExempt(url) {
     return url.pathname === "/lobby" || url.pathname === "/lobby/"
+      || url.pathname === "/account" || url.pathname === "/account/"
       || url.pathname === "/account/key" || url.pathname === "/account/key/"
       || url.pathname.indexOf("/api") === 0 || url.pathname.indexOf("/downloads/") === 0;
   }

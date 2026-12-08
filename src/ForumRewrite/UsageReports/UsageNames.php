@@ -20,6 +20,7 @@ final class UsageNames
     public const PAGES = [
         '/' => 'Board',
         '/about' => 'About',
+        '/account' => 'Account',
         '/account/key' => 'Account key',
         '/activity' => 'Activity',
         '/agent' => 'Agent Prompts',
