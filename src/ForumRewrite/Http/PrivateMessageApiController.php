@@ -193,6 +193,11 @@ final class PrivateMessageApiController
             $purpose = (string)($query['purpose'] ?? 'encryption');
             if (!in_array($purpose,['encryption','verification'],true)) throw new InvalidArgumentException('Invalid key purpose.');
             $keys = $this->service()->recipientKeys($viewer, (string) ($query['username_token'] ?? ''), $purpose==='verification');
+            if ($purpose === 'encryption') {
+                // Lets the composer say before typing that a recipient can't receive DMs (keys that only sign).
+                $inspector = new \ForumRewrite\Security\OpenPgpKeyInspector();
+                $keys = array_map(static fn (array $key): array => $key + ['can_encrypt' => $inspector->canEncrypt((string) ($key['public_key'] ?? ''))], $keys);
+            }
             $this->routeServices->sendJson(['status' => 'ok', 'keys' => $keys], 200, $this->routeServices->noStoreHeaders());
         } catch (InvalidArgumentException $exception) {
             $this->routeServices->sendJson($this->routeServices->errorPayload($exception), 400, $this->routeServices->noStoreHeaders());

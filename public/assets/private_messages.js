@@ -132,7 +132,29 @@
     };
   }
 
+  // Whether a recipient can receive DMs, for a notice before typing. Unknown (null) never blocks sending.
+  async function receivability(token) {
+    try {
+      const response = await window.ForumPrivateMessageAvailability.request(`/api/private_messages/recipient_keys?username_token=${encodeURIComponent(usernameToken(token))}&purpose=encryption`, {
+        credentials: "same-origin",
+        headers: { Accept: "application/json" },
+      });
+      const payload = await response.json();
+      if (!response.ok || !payload || payload.status !== "ok" || !Array.isArray(payload.keys)) {
+        const reason = String((payload && payload.error) || "");
+        return /no approved profile keys/i.test(reason) ? { canReceive: false, reason: "no_keys", error: reason } : { canReceive: null };
+      }
+      if (payload.keys.length > 0 && payload.keys.every(function (row) { return row && row.can_encrypt === false; })) {
+        return { canReceive: false, reason: "signing_only", keys: payload.keys.length };
+      }
+      return { canReceive: true };
+    } catch (error) {
+      return { canReceive: null };
+    }
+  }
+
   window.ForumPrivateMessages = {
+    receivability: receivability,
     recipientKeys: recipientKeys,
     verificationKeys: token => recipientKeys(token, "verification"),
     prepareEnvelope: prepareEnvelope,
