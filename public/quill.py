@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Quill: portable forum client. Python 3 standard library, curl and GPG; no packages."""
-QUILL_VERSION = "2026-12-07.3"
+QUILL_VERSION = "2026-12-08.1"
 FRM_VERSION = QUILL_VERSION  # old name, kept for scripts that read it
 
 import argparse
@@ -198,11 +198,11 @@ def load_meta(path):
     return dict(line.split(': ', 1) for line in path.read_text(encoding='utf-8').splitlines())
 
 
-def gpg_run(home, arguments):
+def gpg_run(home, arguments, stdin=None):
     if not shutil.which('gpg'):
         raise ClientError('GPG is required for writing. Install it using your operating system tools.')
     command = ['gpg'] + (['--homedir', home] if home else [])
-    result = subprocess.run(command + arguments, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    result = subprocess.run(command + arguments, input=stdin, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
     if result.returncode:
         raise ClientError('GPG failed. Check the key and unlock existing keys with GPG/pinentry: ' + result.stderr.decode('utf-8', 'replace').strip())
     return result.stdout
@@ -227,6 +227,14 @@ def identity(args, directory):
         selector = ''
         generated = 'yes'
     listing = gpg_run(home, ['--batch', '--with-colons', '--list-secret-keys', '--'] + ([selector] if selector else [])).decode()
+    if generated == 'yes' and 'ssb:' not in listing:
+        # New keys can receive private messages: a cv25519 encryption subkey. Also after a crash between the two steps.
+        for line in listing.splitlines():
+            if line.startswith('fpr:'):
+                gpg_run(home, ['--batch', '--pinentry-mode', 'loopback', '--passphrase', '',
+                               '--quick-add-key', line.split(':')[9], 'cv25519', 'encr', '0'])
+                break
+        listing = gpg_run(home, ['--batch', '--with-colons', '--list-secret-keys', '--']).decode()
     fingerprints = []; primary = False
     for line in listing.splitlines():
         row = line.split(':')
@@ -1070,6 +1078,81 @@ def caught_up(args, site):
     return 0
 
 
+def encryption_subkeys(key):
+    """How many usable encryption subkeys this key's secret keyring holds."""
+    listing = gpg_run(key['Home'], ['--batch', '--with-colons', '--list-secret-keys', '--', key['Fingerprint']]).decode()
+    return sum(1 for line in listing.splitlines() if line.startswith('ssb:') and 'e' in line.split(':')[11])
+
+
+def enable_dms(args, site):
+    """Turn on private messages for this key: add an encryption subkey if it has none, then publish
+    the updated key (POST /api/update_key, signed by the key). Same fingerprint, same approvals.
+    Safe to rerun. There is no way back: once published, the subkey stays."""
+    key = saved_key(args, site)
+    MEMBER_SESSION.update({'site': site, 'key': key})
+    if encryption_subkeys(key) == 0:
+        arguments = ['--batch']
+        if key['Generated'] == 'yes':
+            arguments += ['--pinentry-mode', 'loopback', '--passphrase', '']
+        gpg_run(key['Home'], arguments + ['--quick-add-key', key['Fingerprint'], 'cv25519', 'encr', '0'])
+        print('Subkey: added an encryption subkey')
+    public = gpg_run(key['Home'], ['--batch', '--armor', '--export', key['Fingerprint']]).decode('ascii').strip() + '\n'
+    with tempfile.TemporaryDirectory(prefix='quill-dms-') as directory:
+        folder = Path(directory)
+        (folder / 'key.txt').write_bytes(public.encode('ascii'))
+        sign(folder, key, 'key', 'signature')
+        signature = (folder / 'signature.txt').read_text(encoding='ascii')
+    status, text, _ = request(site, '/api/update_key', {'public_key': public, 'detached_signature': signature}, args.timeout)
+    try:
+        result = json.loads(text)
+    except ValueError:
+        result = {}
+    print('Key: openpgp:' + key['Fingerprint'].lower())
+    if status == 200 and result.get('status') == 'ok':
+        print('DMs: on (published %s new subkey%s)' % (result.get('added_subkeys', '?'), '' if result.get('added_subkeys') == 1 else 's'))
+        return 0
+    if 'nothing new to add' in str(result.get('error', '')):
+        print('DMs: already on')
+        return 0
+    raise ClientError('HTTP %s: %s' % (status, result.get('error') or text.strip() or 'key update failed'))
+
+
+def messages(args, site):
+    """List and decrypt this account's private messages (GET /api/private_messages/export), oldest
+    first. Needs an approved key with private access. Messages this key can't decrypt (sent before
+    enable-dms, or to another key) are listed with the reason."""
+    key = saved_key(args, site)
+    session = sign_in(site, key, args.timeout)
+    position = {}
+    shown = failed = 0
+    while True:
+        route = '/api/private_messages/export' + ('?' + urlencode(position) if position else '')
+        status, text, _ = request(site, route, timeout=args.timeout, cookie=session['cookie'])
+        if status != 200:
+            raise response_error(status, text)
+        page = json.loads(text)
+        for message in page.get('messages', []):
+            if args.with_user and args.with_user.lower() not in (message.get('sender_username_token'), message.get('recipient_username_token')):
+                continue
+            print('Message: %s\nFrom: %s\nTo: %s\nAt: %s' % (message.get('message_id'), message.get('sender_username_token'),
+                                                             message.get('recipient_username_token'), message.get('created_at')))
+            arguments = ['--batch', '--quiet', '--decrypt']
+            if key['Generated'] == 'yes':
+                arguments = ['--batch', '--quiet', '--pinentry-mode', 'loopback', '--passphrase', '', '--decrypt']
+            try:
+                text_out = gpg_run(key['Home'], arguments + ['-'], stdin=message.get('encrypted_envelope', '').encode('ascii')).decode('utf-8', 'replace')
+                print('\n' + text_out.rstrip('\n') + '\n')
+                shown += 1
+            except ClientError:
+                print('Error: this key cannot decrypt it (sent before enable-dms, or only to other keys)\n')
+                failed += 1
+        if not page.get('next'):
+            break
+        position = {'after_time': page['next']['after_time'], 'after_id': page['next']['after_id']}
+    print('Messages: %d decrypted, %d could not be decrypted' % (shown, failed))
+    return 0
+
+
 DEPLOY_ACTIONS = ('status', 'check', 'now')
 # check fetches from GitHub and now pulls the code; the server allows each 60 seconds, then wraps up.
 DEPLOY_TIMEOUT = 180
@@ -1354,14 +1437,18 @@ def parser():
     q.add_argument('--name', help='Username for a generated key (required when this state directory has no key). ' + NAME_ADVICE)
     q.add_argument('--signing-key', help='Join with one existing primary secret key instead of generating one')
     q.add_argument('--gpg-home', help='Keyring for --signing-key; otherwise GNUPGHOME/default GPG home')
-    for name in ('pending', 'approve', 'checkin', 'caught-up', 'deploy'):
+    for name in ('pending', 'approve', 'checkin', 'caught-up', 'deploy', 'enable-dms', 'messages'):
         q = sub.add_parser(name, help={
             'deploy': 'Operators: deploy status (no fetch), deploy check (fetch from GitHub) or deploy now (update the site). Needs a root-approved key; signs in for this run only',
             'pending': 'List keys waiting for approval (approved key; signs in for this run only)',
             'approve': 'Approve a waiting key, given its profile slug, identity ID or a signed post of its. Needs an approved key; safe to rerun',
             'checkin': 'Show what needs attention now: replies to you, open #issue items, newest threads. Signs in when this state directory has a key; never creates one',
             'caught-up': 'Mark posts from the check-in caught up so the next check-in skips them. Needs a signed-in key',
+            'enable-dms': 'Turn on private messages for this key: add an encryption subkey and publish it (same fingerprint). Safe to rerun; cannot be undone',
+            'messages': 'List and decrypt your private messages, oldest first. Needs an approved key with private access; signs in for this run only',
         }[name])
+        if name == 'messages':
+            q.add_argument('--with', dest='with_user', metavar='USERNAME', help='Only messages to or from this username')
         if name == 'approve':
             q.add_argument('target', metavar='TARGET')
         if name == 'checkin':
@@ -1413,6 +1500,10 @@ def main():
             return deploy(args, site)
         if args.command == 'join':
             return join(args, site)
+        if args.command == 'enable-dms':
+            return enable_dms(args, site)
+        if args.command == 'messages':
+            return messages(args, site)
         if args.command == 'index':
             status, text, _ = request(site, '/api/list_index', timeout=args.timeout)
             if status != 200:

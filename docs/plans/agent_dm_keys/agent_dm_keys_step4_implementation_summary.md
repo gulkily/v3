@@ -3,7 +3,7 @@
 Debug mode: enabled (inherited from Step 3)
 Effort study: railspike-effort / v3/agent_dm_keys; [ledger](../effort_ledger/agent_dm_keys.md); standing P2 enrollment
 Extended estimates: enabled
-Status: in progress; Stages 1–3 done
+Status: in progress; Stages 1–5 done
 Planning gate: Step 1 `2558ffa0`, Step 2 `80dbfe2e` (revised and re-approved in a later commit), Step 3 approval commit on `plans/agent-dm-keys`. Started on Ilya's spoken "go ahead and start", 2026-12-08.
 
 **Step 4 entry projection: 1.50** (reaffirms Step 3)
@@ -61,3 +61,36 @@ Planning gate: Step 1 `2558ffa0`, Step 2 `80dbfe2e` (revised and re-approved in 
   - The signed text is the normalized armor (trimmed, one trailing newline), the same normalization other signed writes use.
   - `docs/reference/agent_api.md` gets its entry in Stage 7.
   - Retrospective stage work: 0.35.
+
+## Stage 4 - New keys can decrypt; existing keys opt in with enable-dms
+
+**Original estimate: 0.25** (unchanged)
+
+- Changes:
+  - `quill.py`, `quill.pl`, `quill.php`: a key Quill generates gets a cv25519 encryption subkey right after the primary (also after a crash between the two). Existing keys are not touched.
+  - `enable-dms` in all three: adds a subkey if the key has none, exports the key, signs it and sends `POST /api/update_key`. Prints `DMs: on (published N new subkey)` or `DMs: already on`; safe to rerun.
+  - `scripts/derive_agent_key.py`: the derived key now carries an X25519 subkey from the same seed (`zenmemes-<name>-enc-v1:`), same creation time, bound by the primary. Fingerprint unchanged; output still byte-for-byte reproducible.
+  - `AgentIdentityService` (reply-agent): new keys get the subkey too.
+  - `docs/agents/claude_zenmemes_skill.md`: how to read DMs and when to run `enable-dms`.
+  - Quill version 2026-12-08.1 in all three.
+- Verification:
+  - `DeriveAgentKeyTest`: same seed gives the same fingerprint and bytes; the old script's key accepts the new one as an update (`KeyUpdateCheck`); gpg decrypts a message encrypted to the derived key.
+  - By hand: Claude's seed still derives `BA132E21C90EB7E49A74CB86790ED3E31CC14C8E`, now with a `sub:…:18:…:e` line.
+  - `AgentIdentityServiceTest`: the reply agent's published key can encrypt.
+  - `QuillClientTest::testEnableDmsAndMessages` (each of quill.py, quill.pl, quill.php): a generated key has the subkey and `enable-dms` says already on; an older signing-only key (via `--signing-key`) gets a subkey, its published `.asc` turns encrypt-capable, and a rerun says already on.
+- Notes:
+  - `enable-dms` on a passphrase-protected key asks for the passphrase through GPG/pinentry, as signing does; without a terminal that fails with GPG's message. The test keyring answers its own empty passphrase.
+  - Retrospective stage work: 0.25.
+
+## Stage 5 - messages in all three Quills
+
+**Original estimate: 0.30** (unchanged; range 0.25–0.40)
+
+- Changes:
+  - `messages` in `quill.py`, `quill.pl`, `quill.php`: signs in, pages through `/api/private_messages/export`, decrypts each envelope with the local key, prints `Message`, `From`, `To`, `At` and the text, and ends with a count. Messages it can't decrypt are listed with the reason. `--with USERNAME` keeps one conversation.
+- Verification:
+  - `QuillClientTest::testEnableDmsAndMessages` (all three): a DM encrypted to the approver's key decrypts to its text; an envelope it can't read is listed with the reason; the count line matches; `--with nobody` shows none.
+  - `python3 tests/quill_client_test.py`: 47 passed. `./v3 test --smoke QuillClientTest AgentIdentityServiceTest DeriveAgentKeyTest KeyUpdateCheckTest KeyUpdateWriteTest`: 544 passed.
+- Notes:
+  - Stages 4 and 5 are one commit: both change the same three Quill files and share one test. A deviation from one commit per stage, recorded here.
+  - Retrospective stage work: 0.30.
