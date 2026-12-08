@@ -59,12 +59,68 @@ final class ThreadPortPageTest
         threadPortPageAssertContains('/threads/thread-', $html);
         threadPortPageAssertSame(3, $this->portedCount());
 
-        // The held port is gone; sending it again shows the existing thread instead of Port.
+        // The held port is gone; sending it again with nothing new links the existing thread instead of Port.
         threadPortPageAssertSame(404, $this->call($member, 'preview', 'GET', [], [], $id)[0]);
         [, $html] = $this->call(null, 'receive', 'POST', ['port' => self::PORT]);
         preg_match('#/port/([a-f0-9]{12})#', $html, $m);
         [, $html] = $this->call($member, 'preview', 'GET', [], [], $m[1]);
-        threadPortPageAssertContains('Already ported.', $html);
+        threadPortPageAssertContains('no new comments', $html);
+        threadPortPageAssertContains('Open the thread', $html);
+        threadPortPageAssertSame(false, str_contains($html, '<form method="post"'));
+    }
+
+    public function testPortingAgainAddsOnlyTheNewCommentsUnderTheirParents(): void
+    {
+        $this->root = '';
+        $this->site(true, false);
+        $member = ['identity_id' => self::MEMBER, 'username_token' => 'ilyag', 'is_approved' => 1, '_authenticated_identity' => true];
+        $threadId = $this->port($member, self::PORT);
+        threadPortPageAssertSame(3, $this->portedCount());
+
+        // Later on HN: a reply under an old comment, a reply to that, and a new top-level comment.
+        $later = self::PORT
+            . "%%\nItem: 503\nParent: 501\nAuthor: three\nCreated-At: 2026-01-02T00:00:00Z\n\nLate reply\n"
+            . "%%\nItem: 504\nParent: 503\nAuthor: four\nCreated-At: 2026-01-02T00:01:00Z\n\nReply to the late one\n"
+            . "%%\nItem: 505\nParent: 500\nAuthor: five\nCreated-At: 2026-01-02T00:02:00Z\n\nNew top-level\n";
+        [, $html] = $this->call(null, 'receive', 'POST', ['port' => $later]);
+        preg_match('#/port/([a-f0-9]{12})#', $html, $m);
+        [, $html] = $this->call($member, 'preview', 'GET', [], [], $m[1]);
+        threadPortPageAssertContains('3 new comments to add', $html);
+        threadPortPageAssertContains('Add new comments</button>', $html);
+        [$status, $html] = $this->call($member, 'preview', 'POST', [], ['HTTP_SEC_FETCH_SITE' => 'same-origin'], $m[1]);
+        threadPortPageAssertSame(303, $status);
+        threadPortPageAssertContains('/threads/' . $threadId, $html);
+        threadPortPageAssertSame(6, $this->portedCount());
+
+        $pdo = new PDO('sqlite:' . $this->root . '.sqlite3');
+        $ids = [];
+        foreach ($pdo->query('SELECT ported_from, post_id, parent_id, thread_id FROM posts WHERE ported_from IS NOT NULL')->fetchAll(PDO::FETCH_ASSOC) as $row) {
+            $ids[substr((string) $row['ported_from'], -3)] = $row;
+        }
+        foreach (['503' => '501', '504' => '503', '505' => '500'] as $item => $parent) {
+            threadPortPageAssertSame($threadId, $ids[$item]['thread_id']);
+            threadPortPageAssertSame($ids[$parent]['post_id'], $ids[$item]['parent_id']);
+        }
+        // One #ported label, from the first port; the add is its own commit.
+        $labels = (string) shell_exec('cd ' . escapeshellarg($this->root) . ' && git grep -l "ported" -- records | grep -v /posts/');
+        threadPortPageAssertSame(1, count(array_filter(explode("\n", trim($labels)))));
+        threadPortPageAssertContains('Add 3 new ported comments to ' . $threadId, (string) shell_exec('cd ' . escapeshellarg($this->root) . ' && git log -1 --format=%s'));
+
+        // The same file again: nothing new.
+        [, $html] = $this->call(null, 'receive', 'POST', ['port' => $later]);
+        preg_match('#/port/([a-f0-9]{12})#', $html, $m);
+        threadPortPageAssertContains('no new comments', $this->call($member, 'preview', 'GET', [], [], $m[1])[1]);
+    }
+
+    /** @param array<string, mixed> $member */
+    private function port(array $member, string $port): string
+    {
+        [, $html] = $this->call(null, 'receive', 'POST', ['port' => $port]);
+        preg_match('#/port/([a-f0-9]{12})#', $html, $m);
+        [$status, $html] = $this->call($member, 'preview', 'POST', [], ['HTTP_SEC_FETCH_SITE' => 'same-origin'], $m[1]);
+        threadPortPageAssertSame(303, $status);
+        preg_match('#/threads/(thread-[^"\s<]+)#', $html, $t);
+        return $t[1];
     }
 
     public function testLobstersPortPreviewsAndPortsWithLobstersLinks(): void

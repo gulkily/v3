@@ -13,7 +13,7 @@ use ForumRewrite\Support\FeatureFlags\FeatureFlagRegistry;
  *
  * POST /port       the bookmarklet's form, from the other site: hold the file, 303 to the preview.
  * GET  /port/<id>  the preview: source details and Port for an approved member.
- * POST /port/<id>  Port, from the preview on this site: write the thread, 303 to it.
+ * POST /port/<id>  Port, from the preview on this site: write the thread (or add its new comments), 303 to it.
  *
  * The first POST carries no session cookie (SameSite=Lax), so it only holds the
  * file; the redirect's GET does carry it, so the preview knows who is looking.
@@ -80,7 +80,7 @@ final class PortPageController
             'viewerProfile' => $viewer,
             'heldId' => $id,
             'port' => $held['port'],
-            'existingThreadId' => $this->existingThreadId($held['port']),
+            ...$this->existingPort($held['port']),
             'canPort' => $canPort,
             'signedIn' => $viewer !== null && ($viewer['_authenticated_identity'] ?? false) === true,
             'guestsMayPort' => ($this->flagEnabled)(FeatureFlagRegistry::THREAD_PORT_GUESTS_ENABLED),
@@ -102,16 +102,17 @@ final class PortPageController
         ], 'Ports waiting', 'tools'), 200, $this->routeServices->noStoreHeaders());
     }
 
-    private function existingThreadId(PortFile $port): ?string
+    /** @return array{existingThreadId: ?string, newCount: int} the thread a port was ported into before, and how many of its items it lacks */
+    private function existingPort(PortFile $port): array
     {
         try {
-            $stmt = $this->routeServices->pdo()->prepare('SELECT post_id FROM posts WHERE ported_from = ? AND post_id = thread_id AND retracted_at IS NULL LIMIT 1');
-            $stmt->execute([$port->itemAddress($port->root()->id)]);
-            $id = $stmt->fetchColumn();
-            return is_string($id) && $id !== '' ? $id : null;
+            $existing = \ForumRewrite\Port\PortedThreadLookup::find($this->routeServices->pdo(), $port);
         } catch (\Throwable) {
-            return null;
+            $existing = null;
         }
+        return $existing === null
+            ? ['existingThreadId' => null, 'newCount' => $port->commentCount()]
+            : ['existingThreadId' => $existing['thread_id'], 'newCount' => \ForumRewrite\Port\PortedThreadLookup::newItemCount($port, $existing['known'])];
     }
 
     private function message(string $heading, string $message, int $status): void

@@ -5,6 +5,7 @@
  * @var string $heldId
  * @var \ForumRewrite\Port\PortFile $port
  * @var ?string $existingThreadId
+ * @var int $newCount items the existing thread doesn't hold yet
  * @var bool $canPort
  * @var bool $signedIn
  * @var bool $guestsMayPort
@@ -33,7 +34,11 @@ $site = $port->siteName();
       · <?= $e($port->sourceCommentCount . ($port->sourceCommentCount === 1 ? ' comment on ' : ' comments on ') . $site) ?>
 <?php endif; ?>
     </p>
+<?php if ($existingThreadId === null): ?>
     <p class="meta"><?= $e($count . ($count === 1 ? ' comment to port' : ' comments to port')) ?></p>
+<?php else: ?>
+    <p class="meta"><a href="/threads/<?= $e(rawurlencode($existingThreadId)) ?>">Ported before</a> · <?= $e($newCount === 0 ? 'no new comments' : $newCount . ($newCount === 1 ? ' new comment to add' : ' new comments to add')) ?></p>
+<?php endif; ?>
 <?php if ($root->link !== ''): ?>
     <p style="overflow-wrap: anywhere"><a href="<?= $e($root->link) ?>" rel="nofollow noopener"><?= $e($root->link) ?></a></p>
 <?php endif; ?>
@@ -43,11 +48,11 @@ $site = $port->siteName();
 <?php if ($error !== ''): ?>
     <p role="alert"><?= $e($error) ?></p>
 <?php endif; ?>
-<?php if ($existingThreadId !== null): ?>
-    <p>Already ported. <a href="/threads/<?= $e(rawurlencode($existingThreadId)) ?>">Open the thread</a></p>
+<?php if ($existingThreadId !== null && $newCount === 0): ?>
+    <p><a href="/threads/<?= $e(rawurlencode($existingThreadId)) ?>">Open the thread</a></p>
 <?php elseif ($canPort): ?>
     <form method="post" action="/port/<?= $e($heldId) ?>">
-      <button type="submit"><?= $error !== '' ? 'Try again' : 'Port' ?></button>
+      <button type="submit"><?= $error !== '' ? 'Try again' : ($existingThreadId !== null ? 'Add new comments' : 'Port') ?></button>
     </form>
 <?php elseif ($guestsMayPort): ?>
     <p>Waiting for a member to port it.</p>
