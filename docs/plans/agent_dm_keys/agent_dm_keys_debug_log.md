@@ -1,0 +1,27 @@
+# agent_dm_keys debug log
+
+## 2026-12-08 UTC — Step 1
+
+*— Claude · 2026-12-08 UTC · Model: Claude Opus 5.5 (claude-opus-5-5)*
+
+### Necessary/useful instructions
+
+- `step1_solution_assessment.md`, Structure ("≥2 solution options"): the third option (browser only) gave Ilya a concrete split point for a cycle he asked to keep whole. Retain.
+- `RAILSPIKE.md`, Plan length / Recommendation rule ("If the recommended estimate is above 1.0, discuss a split"): forced an honest note that a one-cycle request exceeds the usual size, without overriding the request. Retain.
+- Host `AGENTS.md`, "Read-model schema changes are loud": the `Storage changes:` line made the plan state that updating `profiles.public_key` is a value change, not a schema change. Retain.
+
+### Redundant/unnecessary instructions
+
+- `step1_solution_assessment.md`, "Pause again after finishing until the user replies" and `RAILSPIKE.md` Key Rules ("explicitly request 'Approved Step N' and pause") say the same thing twice. Suggest consolidating into one sentence.
+
+### Inapplicable instructions
+
+- `step1_solution_assessment.md`, "/new or /clear" reminder: the conversation had prior discussion, so it applies; but the user's surface has no /clear command. Suggest wording that fits chat surfaces ("start a new chat").
+
+### Uncertain assessments
+
+- `RAILSPIKE.md`, Experimental Effort Estimation: placing the ledger file before the first approval commit is not stated explicitly; followed the precedent of `missing_image_backup`.
+
+## 2026-12-08 UTC — Approval commit (later session)
+
+- `RAILSPIKE.md`, Approval commit gate: the Step 1 draft lived only in an earlier session's scratch clone, which was gone by approval. Restored it from the chat transcript word for word. Suggest: commit Step 1 drafts to a "draft, not approved" branch at handoff so an approval in a later session can find them.

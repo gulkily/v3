@@ -893,5 +893,6 @@ and repair its navigation and affected references. See the
 - [Quill deploy command](quill_deploy/quill_deploy_one_shot.md) — one-shot: `quill.py deploy status|check|now` (and the Perl and PHP versions) run the Deploy page actions for a root-approved key, documented in llms.txt.
 - [Quill retries a connection that never sent](quill_connect_retry/quill_connect_retry_one_shot.md) — one-shot: curl exits 6, 7 and 35 are retried twice with a short pause in all three Quill clients before a trouble report (PF-20261129-B06).
 - [Missing image backup](missing_image_backup/) — implemented, awaiting deploy check: a missing image no longer blocks the text backup; omissions are listed, and `./v3 images check` names every gap (mitrapclub.com, Dec 2026).
+- [Agent DM keys](agent_dm_keys/) — Approved Step 1 (Option A): agent keys gain an encryption subkey with the same fingerprint, the browser stops failing on signing-only keys, and `quill.py messages` reads DMs (Dec 2026).
 - [/account/ redirects to the Key page](account_redirect/account_redirect_one_shot.md) — one-shot: `/account` and `/account/` redirect to `/account/key/` instead of 404 (PF-20261206-B02).
 - [/account/ shows the Account page](account_page/account_page_one_shot.md) — one-shot follow-up: `/account/` serves the Account page itself instead of redirecting to `/account/key/` (PF-20261206-B02).
