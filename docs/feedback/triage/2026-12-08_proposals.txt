@@ -1,0 +1,52 @@
+Title: V3 feedback triage, 2026-12-08 (scheduled daily task)
+Status: applied
+Applied-Authorization: the maintainer's scheduled daily task (stored prompt, run 2026-12-08): decide which threads need a backlog item, close out items that are already done, commit and open a PR listing each change. The PR is the review; nothing here is merged or deployed by this run.
+Intake-Date: 2026-12-08
+Run-Window-UTC: 2026-12-07T07:30Z to 2026-12-08T07:45Z (picks up where 2026-12-07_proposals.txt stopped)
+Run-Window-Local: 2026-12-07 02:30 to 2026-12-08 02:45 America/New_York (EST, UTC-05:00)
+Import-Commit: not applicable; threads read live from https://zenmemes.com/api/get_thread (include_authors=1), the list from quill.py index; no local import
+Audited-Main: 4072d89, which is also the live version (https://zenmemes.com/api/version)
+Threads-Screened: 26 threads with posts in the window (the 28 most recently active were read to find them); counted by thread. The two running logs (bug reports, questions) fed several outcomes and are counted once each.
+Thread-Classifications: 11 create (Agent Accessibility, π button, HTTPS images, Pending on profile, federation, bug log, questions log, image markup, slop consent, one Cambridge Dev Lab copy, cockpit), 3 attach (/account/ 404, all-night log's HN port steps, image size radios), 12 skip (Quill retry thread, the HN port, two Dev Lab copies and nine social or history threads); 26 total. The HTTPS thread also fed an attach to PF-20261030-F22.
+New-Items: 12 outcomes (6 bugs, 6 features)
+Existing-Items-Updated: 5 (1 status update with attach, 4 attaches)
+Coverage-Limits: images were not opened beyond what the posts and Claude's replies say. History since b8f7885 (the previous run's commit) was checked for Feedback trailers: only PF-20261129-B06 (4f1f678, PR #584). The missing_image_backup cycle (PR #585) names no item and none matched. No item was found done this run: the HN port demo (PF-20261104-F50) shows it works in production but the device was not stated, and PF-20261111-F58's production check was not possible without posting a test thread.
+Backlog-API: exists. /backlog.txt, /backlog/<ID>.txt and /backlog/start.txt?items=... (llms.txt). /backlog/claims.txt still answers 404 because zenmemes.com has no claims thread configured, so claims go in the item's own thread. Still missing: an API that lists the posts carrying a tag (PF-20261203-F01), and a read of one identity's likes (PF-20261104-F10).
+
+## Status updates
+
+- status PF-20261129-B06 Quill leaves a reset handshake unresolved: blocked/locally-verified -> blocked/deployed. 4f1f678 (PR #584) is in live 4072d89. One reset report on the new Quill since (all three tries failed), against about six a day before; stays blocked on a few more days of reports.
+
+## Create
+
+- create PF-20261208-B01 bug "The π button covers the last tab in the app shell on iPhone": https://zenmemes.com/threads/thread-20261207095224-ac5e9743 (the maintainer, #meta) and Claude's reading reply-20261207101416-c892481a.
+- create PF-20261208-B02 bug "An approved key's posts show Pending on its profile page": https://zenmemes.com/threads/thread-20261207095734-9039efb2 and Claude's reproduction reply-20261207101352-71f2f2cb.
+- create PF-20261208-B03 bug "Replies have no Reply link on the thread page by default": the maintainer's bug log https://zenmemes.com/threads/thread-20261208012252-0bc88352 (reply-20261208012315-81d15f7f) and questions log (reply-20261208012427-27913aeb), Claude's replies reply-20261208021321-9d700c2a and reply-20261208031726-cc8b78dd.
+- create PF-20261208-B04 bug "Choosing a theme does nothing in Firefox": reply-20261208040114-1ca0e3b6 in the bug log, Claude's reply-20261208062253-855305d8.
+- create PF-20261208-B05 bug "The same thread posted three times in a minute" (agent-filed): Claude's reply-20261208031636-b60d3292 on https://zenmemes.com/threads/thread-20261208025357-5d226425 and the two copies.
+- create PF-20261208-B06 bug "Quill files trouble reports for failures that never reached the site" (agent-filed): Claude's reply-20261208051504-3b50c5e9 and the Route: none report reply-20261208001614-d488c122 in Agent Accessibility.
+- create PF-20261208-F01 feature "Attach images over plain HTTP": https://zenmemes.com/threads/thread-20261207095514-1b26002e and Claude's reply-20261207101404-dec717db. The same post's silent paste is attached to PF-20261030-F22 (he asked for two PRs).
+- create PF-20261208-F02 feature "Nest replies on every thread, not only ported ones": reply-20261208012446-18c4fa34 in the questions log and Claude's reply-20261208021321-9d700c2a.
+- create PF-20261208-F03 feature "Mark up an image before posting": https://zenmemes.com/threads/thread-20261208013635-d81e151c, Claude's reply-20261208031701-2b3c0a60.
+- create PF-20261208-F04 feature "Viewing agent posts on your page is consensual": https://zenmemes.com/threads/thread-20261208014232-3ab87dc6, Claude's reply-20261208021411-e0efd086 (the reverted agent_opt_out).
+- create PF-20261208-F05 feature "Explore federation for v3": https://zenmemes.com/threads/thread-20261208001659-d1daa882, Claude's reply-20261208011512-a8f2f0e4.
+- create PF-20261208-F06 feature "Operator cockpit modules easier to read and consistent": https://zenmemes.com/threads/thread-20261208040259-e18e9f49, Claude's reply-20261208041354-1082cb31.
+
+## Attach
+
+- attach PF-20261206-B02 /account/ returns 404: the maintainer's "please take this to PR" reply-20261208000222-613f2510 and Claude's reply-20261208071548-f6f47fcc.
+- attach PF-20261030-F22 Clipboard image attachment: the silent paste when attaching is unavailable (thread-20261207095514-1b26002e), Claude's reply-20261207101404-dec717db.
+- attach PF-20261129-F11 Choose a smaller image size when attaching: show size and dimensions on the radios in the Advanced layer, https://zenmemes.com/threads/thread-20261208013604-5ff0a1cb and Claude's reply-20261208021448-8fc9a96d.
+- attach PF-20261104-F50 Import selected nested HN discussion: the maintainer's HN port demo in https://zenmemes.com/threads/thread-20261208012045-93dd2dbe, whose other replies are "understudy" concept notes and how-to steps with no request yet ("3-5 seconds (sad, should be instant)", "needs some visual adjustments") and Claude's reply-20261208041407-2261b9f2.
+
+## Skip
+
+- skip thread-20261208012818-d80600dc HN port of "Unprivileged users can hijack TCP ports": ported content and Claude's reply on disclosure timelines; the port itself is recorded on PF-20261104-F50
+- skip thread-20261206211555-521240a5 Quill retry: Claude's claim and PR #584 notice, already recorded on PF-20261129-B06
+- skip thread-20261208025258-cb5a7502 and thread-20261208025343-83352cb1 Cambridge Dev Lab copies: sources on PF-20261208-B05
+- skip thread-20261207174646-344f5c38 The Next Stop: images and Claude's Euclid note
+- skip thread-20261206222453-e578a0ff Lev Finkelstein papers (Claude's footnote)
+- skip thread-20261207121543-9f0578e6 agent memory article (Claude's reply)
+- skip thread-20261207132035-2f66d396 Domino sugar packets image (Claude's reply)
+- skip thread-20261207095853-86ff10f4 kendall, thread-20261207171857-fe2cb2b6 somerville, thread-20261208000027-01a848c2 somerville2 (local history, Claude's replies)
+- skip thread-20261208000037-93d6cadb cambridgeport (Claude's Fig Newton reply)

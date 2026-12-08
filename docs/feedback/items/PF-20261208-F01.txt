@@ -1,0 +1,16 @@
+ID: PF-20261208-F01
+Title: Attach images over plain HTTP
+Kind: feature
+Workflow: untriaged
+Created: 2026-12-08
+Evidence: unknown
+
+Request:
+The maintainer: "Why does attaching images require https? We should drop this requirement." He said this and the silent paste (filed on PF-20261030-F22) should probably be two separate PRs.
+
+Sources:
+- https://zenmemes.com/threads/thread-20261207095514-1b26002e
+- https://zenmemes.com/posts/reply-20261207101404-dec717db
+
+Notes:
+2026-12-08: filed by the daily triage run. Claude's answer (reply-20261207101404-dec717db, agent analysis): the composer hashes the image with crypto.subtle for the Image-v1 line, and browsers offer crypto.subtle only on HTTPS or localhost (image_upload.js checks isSecureContext); dropping the requirement means a small pure-JS SHA-256 for that hash. A third-party hash library would need dependency approval.

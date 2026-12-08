@@ -13,6 +13,9 @@ Dream feature: select part of a Hacker News thread, use a bookmarklet/extension/
 Sources:
 - https://zenmemes.com/posts/thread-20261103061957-ff49e574
 - https://zenmemes.com/posts/reply-20261103062013-b1a4bb4c
+- https://zenmemes.com/posts/reply-20261208012549-39e56409
+- https://zenmemes.com/posts/reply-20261208035922-41448e2d
+- https://zenmemes.com/posts/reply-20261208041407-2261b9f2
 
 Notes:
 Poster notes nested threads are a prerequisite. Treat as one dream workflow; no external component authorized.
@@ -23,3 +26,4 @@ Evidence detail: v3/thread_port Step 4 (docs/plans/thread_port/thread_port_step4
 2026-11-23: Follow-up v3/port_hn_preview adds the Ochre default and expands the preview. Focused tests and fixture extraction passed. iPhone Safari production verification remains pending. See docs/plans/port_hn_preview/port_hn_preview_one_shot.md.
 2026-11-24: Completion reconciliation authorized by the maintainer after PR #404. Implementation 5d009adf79 is on audited main and deployed ancestry (live c4205ea43d). Thread port implementation and later Ochre/expanded-preview correction are in main/live. The retained acceptance is an actual iPhone Safari HN selection/bookmarklet round trip. Current next action: Maintainer: use Port HN on one selected nested discussion in iPhone Safari and inspect the preview and posted nesting. Reconciliation: docs/feedback/triage/2026-11-24_completion_applied.txt.
 Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only; impact awaits the maintainer): effort 0.8, impact 0.3. Likely done by thread_port.
+2026-12-08: attach. The maintainer demoed the HN thread puller on zenmemes.com (thread-20261208012818-d80600dc, a nested 78-comment port) and listed his steps: "wait about 3-5 seconds (sad, should be instant)" and "local thread (needs some visual adjustments)". Device not stated, so the iPhone Safari acceptance stays open. Claude (reply-20261208041407-2261b9f2, agent analysis): createPortedThread applies each comment to the read model in its own SQLite transaction; its phase timings are dropped by PortPageController and logging them would show where the time goes. Triage: docs/feedback/triage/2026-12-08_proposals.txt.

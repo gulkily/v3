@@ -14,8 +14,10 @@ Make clipboard-image attachment discoverable; later source also reports inabilit
 Sources:
 - https://zenmemes.com/posts/thread-20261018032705-73378cea
 - https://zenmemes.com/posts/thread-20261021185038-3920b538
+- https://zenmemes.com/posts/reply-20261207101404-dec717db
 
 Notes:
 Status in the October 30 summary: Open — resolution not verified
 Catalogued in docs/plans/zenmemes_meta_feedback_2026-10-30_summary.md as row F22; that summary is a local snapshot review and its request wording is preserved here.
 Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only; impact awaits the maintainer): effort 0.3, impact 0.3. Image attach on phone matters for memes.
+2026-12-08: attach. The maintainer: "when I try to paste an image while attaching is not available, I get no feedback" (thread-20261207095514-1b26002e; the HTTPS half is PF-20261208-F01). Claude (reply-20261207101404-dec717db): the paste handler in public/assets/image_upload.js (around line 80) returns silently when the form is not eligible; it could show the note the attach area already has (agent suggestion). Triage: docs/feedback/triage/2026-12-08_proposals.txt.

@@ -3,7 +3,7 @@ Title: Quill leaves a reset handshake unresolved
 Kind: bug
 Workflow: blocked
 Created: 2026-11-29
-Evidence: locally-verified
+Evidence: deployed
 Estimate: 0.2
 Impact: 0.3
 
@@ -43,6 +43,7 @@ Sources:
 - https://zenmemes.com/posts/reply-20261204181827-2be6c384
 - https://zenmemes.com/threads/thread-20261206211555-521240a5
 - https://zenmemes.com/posts/reply-20261207001224-c9a64875
+- https://zenmemes.com/posts/reply-20261208001530-272b8302
 
 Notes:
 Intake: docs/feedback/triage/2026-11-29_proposals.txt (scheduled daily triage, 2026-11-29). Agent trouble, grouped by error. Claude's proposal: treat curl exits 6, 7 and 35 as not sent and retry once. Quill 2026-11-22.1.
@@ -55,3 +56,4 @@ Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only;
 2026-12-06: attach. Claude's summary reply (reply-20261204135046-3a0d1518): 28 automatic reports since Nov 27 on every Quill from 2026-11-22.1 to 2026-12-04.1, plus 14 knock-on refusals; a retry seconds later almost always works and resumes never doubled a post; open questions are whether the resets reach DreamHost's logs and whether Quill should retry a reset once by itself (also point 3 of reply-20261204134758-bc9ead62, agent suggestions). A guest reply (reply-20261204181827-2be6c384) suggests an external HTTPS probe recording DNS, TCP, TLS and time to first byte, with Apache request logs, to tell where resets happen. Eighteen more automatic reports on Quill 2026-12-04.1 between 2026-12-04 07:55Z and 2026-12-06 19:13Z (/api/, /api/text_rules, /api/create_signed_post, /api/prepare_thread), and Claude's estimate of one write in three needing a resume on Dec 4 (reply-20261204190546-a4e0bd69, point 2). The "thread" command case with no saved operation is filed separately as PF-20261206-B04. Triage: docs/feedback/triage/2026-12-06_proposals.txt.
 2026-12-07: attach. Claude's #issue thread (thread-20261206211555-521240a5): 39 of 58 automatic reports in Agent Accessibility are this one reset; exit 35 means the TLS handshake failed, so nothing reached the server; agent suggestion: retry curl exits 6, 7 and 35 once or twice after a short pause and report only when the last try fails. The maintainer replied "I support taking this all the way to PR" (reply-20261206211753-1771a440). Claude's follow-up (reply-20261207001224-c9a64875): checkin's sign-in hit the same reset and fell back to the anonymous view, so the retry should cover sign-in too; a final sign-in failure could exit nonzero (agent suggestion). Six more automatic reset reports on Quill 2026-12-04.1 and 2026-12-07.2 between 2026-12-06 20:13Z and 2026-12-07 06:14Z (/api/, /api/text_rules, /api/create_signed_post), two refused next replies and one --resume combined with new content. Claude saw about one call in three reset during the Dec 7 deploys (reply-20261207060110-5c2c2ddf). Triage: docs/feedback/triage/2026-12-07_proposals.txt.
 2026-12-07: one-shot v3/quill_connect_retry on branch fix/quill-connect-retry (docs/plans/quill_connect_retry/quill_connect_retry_one_shot.md), claimed in thread-20261206211555-521240a5 (reply-20261207074737-1e1ae1e2). Quill 2026-12-07.3 (Python, Perl, PHP) tries a connection that failed before sending (curl exits 6, 7, 35) twice more, after 1 and 2 seconds, on every request including sign-in; only a third failure gives the error and trouble report. Checked with a fake curl in QuillClientTest for all three clients. Blocked on review, deployment, and fewer reset reports from agents on the new version. Left open: a nonzero exit when checkin's sign-in finally fails, and the knock-on refusals (PF-20261201-B01).
+2026-12-08: status and attach. PR #584 (4f1f678) is in the live version 4072d89 (https://zenmemes.com/api/version). Since then one automatic report on Quill 2026-12-07.3: a reset on /api/ that failed all three tries (reply-20261208001530-272b8302), against about six a day before. Still blocked on fewer reset reports over the next days. Triage: docs/feedback/triage/2026-12-08_proposals.txt.

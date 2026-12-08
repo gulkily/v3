@@ -11,6 +11,9 @@ Request:
 Sources:
 - https://zenmemes.com/threads/thread-20261205183452-f1cb8d10
 - https://zenmemes.com/posts/reply-20261206181303-b33c5f46
+- https://zenmemes.com/posts/reply-20261208000222-613f2510
+- https://zenmemes.com/posts/reply-20261208071548-f6f47fcc
 
 Notes:
 2026-12-06: filed by the daily triage run. Claude reproduced it (reply-20261206181303-b33c5f46): /account and /account/ return 404, /account/key returns 200; the path is in neither Application.php's routes nor the members-only allowlist. Options it named: a redirect to /account/key, or a small page linking key, sign-in and invites. Related: PF-20261104-F15 and PF-20261111-F17 (user, profile and account navigation).
+2026-12-08: attach. The maintainer: "please take this to PR" (reply-20261208000222-613f2510). Claude's sweep could not push and named the change: redirect /account and /account/ to /account/key/ next to that route in src/ForumRewrite/Application.php and add both paths to the two route lists that name /account/key (reply-20261208071548-f6f47fcc). Triage: docs/feedback/triage/2026-12-08_proposals.txt.
