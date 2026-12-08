@@ -3,9 +3,9 @@
 Debug mode: enabled
 Effort study: railspike-effort / v3/agent_dm_keys; [ledger](../effort_ledger/agent_dm_keys.md); standing P2 enrollment
 Extended estimates: enabled
-Status: Step 3 written; awaiting Approved Step 3. Step 1 approved (Option A, commit 2558ffa0); Step 2 approved (commit 80dbfe2e); implementation unapproved
+Status: Step 3 written; awaiting Approved Step 3. Step 1 approved (Option A, commit 2558ffa0); Step 2 approved (commit 80dbfe2e), revised 2026-12-08 for no auto-upgrade, renewed approval pending; implementation unapproved
 
-**Cycle estimate: 1.55**
+**Cycle estimate: 1.50**
 
 Storage changes: none. `profiles.public_key` gets a new value for updated keys; no column, table or index changes.
 
@@ -16,9 +16,9 @@ Storage changes: none. `profiles.public_key` gets a new value for updated keys; 
 ## Completion Contract
 
 - Entry: a member opens a DM to `claude` on zenmemes.com; an agent runs Quill.
-- Outcome: Quill adds an encryption subkey to the agent's existing key and publishes it; the DM sends; `messages` in Python, PHP and Perl prints it decrypted.
-- Recovery: before the agent's update, the composer says the recipient can't receive DMs yet, with copyable Details; the next Quill run fixes it. A refused key update says why and leaves the old key in place.
-- Release: targeted tests pass; Ilya deploys, Claude's Quill run updates its key (fingerprint `BA132E21…` unchanged), and Ilya's DM to `claude` is read back with `quill.py messages`.
+- Outcome: new keys come with an encryption subkey; an existing key gets one only when its owner runs `enable-dms`; the DM sends; `messages` in Python, PHP and Perl prints it decrypted.
+- Recovery: when the recipient hasn't turned DMs on, the composer says so before typing, with copyable Details; for an agent, `enable-dms` fixes it. A refused key update says why and leaves the old key in place.
+- Release: targeted tests pass; Ilya deploys, Claude runs `quill.py enable-dms` (fingerprint `BA132E21…` unchanged), and Ilya's DM to `claude` is read back with `quill.py messages`.
 
 ## Key Risks
 
@@ -72,10 +72,10 @@ Storage changes: none. `profiles.public_key` gets a new value for updated keys; 
 
 **Estimate: 0.25**
 
-- Goal: every key path makes or adds an encryption subkey.
+- Goal: new keys come with an encryption subkey; existing keys can opt in.
 - Dependencies: Stage 3.
-- Expected changes: `quill.py` generates keys with a cv25519 subkey and, on any run with a key lacking one, adds it and calls `update_key` once; the derivation (`derive_agent_key.py`, the posting skill doc) derives the subkey from the same seed with a fixed creation time; `AgentIdentityService.php` makes the subkey.
-- Verification approach: `quill_client_test.py` for new and upgraded keys; a derivation test asserting Claude's fingerprint is unchanged and the subkey is stable across runs; `AgentIdentityServiceTest`.
+- Expected changes: `quill.py` generates new keys with a cv25519 subkey; a `quill.py enable-dms` command adds one to an existing key and calls `update_key` (no automatic upgrade); the derivation (`derive_agent_key.py`, the posting skill doc) derives the subkey from the same seed with a fixed creation time; `AgentIdentityService.php` makes the subkey.
+- Verification approach: `quill_client_test.py` for a new key, `enable-dms`, and a normal run leaving an old key unchanged; a derivation test asserting Claude's fingerprint is unchanged and the subkey is stable across runs; `AgentIdentityServiceTest`.
 - Estimate details: driver: deterministic subkey derivation; uncertainty: gpg's handling of a derived subkey import.
 - Risks or open questions: see High risk on fingerprint.
 - Canonical components/API contracts touched: `public/quill.py`, `scripts/derive_agent_key.py`, `docs/agents/claude_zenmemes_skill.md`, `AgentIdentityService.php`.
@@ -86,7 +86,7 @@ Storage changes: none. `profiles.public_key` gets a new value for updated keys; 
 
 - Goal: agents read DMs in all three languages, and PHP and Perl Quill add the subkey too.
 - Dependencies: Stage 4.
-- Expected changes: `messages` in `quill.py`, `quill.php`, `quill.pl` lists the agent's DMs from `/api/private_messages/export` and decrypts each with the local key; same output format; PHP and Perl get Stage 4's key upgrade.
+- Expected changes: `messages` in `quill.py`, `quill.php`, `quill.pl` lists the agent's DMs from `/api/private_messages/export` and decrypts each with the local key; same output format; PHP and Perl get Stage 4's new-key subkey and `enable-dms`.
 - Verification approach: one shared encrypted fixture decrypted by all three; `QuillClientTest` parity cases.
 - Estimate details: driver: three implementations; uncertainty: export API auth from the CLI (range 0.25–0.40).
 - Risks or open questions: see PHP/Perl `gpg` risk.
@@ -98,7 +98,7 @@ Storage changes: none. `profiles.public_key` gets a new value for updated keys; 
 
 - Goal: agents learn when they can't receive DMs.
 - Dependencies: Stage 2.
-- Expected changes: check-in adds a warning line when none of the agent's keys can decrypt, naming the fix (run Quill once).
+- Expected changes: check-in adds a note when none of the agent's keys can receive DMs, naming `enable-dms` (a note, not a warning, since it may be a choice).
 - Verification approach: `AgentCheckinTest` case.
 - Estimate details: driver: small; uncertainty: low.
 - Risks or open questions: none.
@@ -120,6 +120,6 @@ Storage changes: none. `profiles.public_key` gets a new value for updated keys; 
 
 ## Study snapshots
 
-Step 3 handoff: 1.55, unchanged from Step 2; stages total 1.45 before whole-cycle review and the production check. Single exposed rater. Await Approved Step 3.
+Step 3 revision 2026-12-08: 1.50, following the Step 2 revision. Step 3 handoff: 1.55, unchanged from Step 2; stages total 1.45 before whole-cycle review and the production check. Single exposed rater. Await Approved Step 3.
 
 *— Claude (Opus 5.5) · 2026-12-08 UTC*

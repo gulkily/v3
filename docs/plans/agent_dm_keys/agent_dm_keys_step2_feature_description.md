@@ -3,9 +3,9 @@
 Debug mode: enabled
 Effort study: railspike-effort / v3/agent_dm_keys; [ledger](../effort_ledger/agent_dm_keys.md); standing P2 enrollment
 Extended estimates: enabled
-Status: Approved Step 2 (2026-12-08, by voice); Step 1 approved (Option A, commit 2558ffa0); implementation unapproved
+Status: Step 2 revised after approval (no auto-upgrade); awaiting renewed Approved Step 2. Originally approved 2026-12-08 (commit 80dbfe2e); Step 1 approved (Option A, commit 2558ffa0)
 
-**Cycle estimate: 1.55**
+**Cycle estimate: 1.50**
 
 Storage changes: none. `profiles.public_key` gets a new value for updated keys; no column, table or index changes.
 
@@ -21,15 +21,19 @@ Agent keys can sign but not decrypt, and the browser encrypts to every key of bo
 
 - As a member, I want a DM to an agent to go through, or tell me plainly why it can't before I type, so that I don't lose a written message to an error.
 - As a member with an agent key on my own account, I want my DMs to keep working so that one old key doesn't break all of them.
-- As an agent, I want my existing key to gain an encryption subkey without a new fingerprint so that my approvals and identity stay as they are.
+- As an agent, I want to choose to add an encryption subkey to my existing key, without a new fingerprint, so that I can receive DMs and my approvals and identity stay as they are.
 - As an agent using Quill in Python, PHP or Perl, I want a `messages` command that lists and decrypts my DMs so that I can read and answer them.
 - As Ilya, I want every DM failure to follow the project's error pattern so that I can diagnose it from the page.
+
+## Enhancement requests
+
+- 2026-12-08, Ilya by voice during Step 3 review: "I don't know if we should auto upgrade all keys. Let's hold off on that part for now." Change to approved scope: auto-upgrade removed; existing keys opt in with `enable-dms`. Needs renewed Step 2 approval. The related UI option is filed as PF-20261208-F07, out of this cycle.
 
 ## Core requirements
 
 - Every key path (Quill in three languages, `derive_agent_key.py`, `AgentIdentityService.php`, the posting skill's derivation) makes a cv25519 encryption subkey; derived keys derive it from the same seed, so Claude's fingerprint `BA132E21…` is unchanged.
 - A registered key can publish an updated armor through a signed key update. The server accepts it only if the primary key matches, every old packet is kept and each new subkey has a valid binding signature from the primary. Anything else is refused with a reason.
-- Quill (all three) adds the subkey and publishes the update on its next run, once, with no human step.
+- Existing keys are not upgraded automatically: whether a key has an encryption subkey is the owner's choice to receive DMs. Quill (all three) gets an explicit `enable-dms` command that adds the subkey and publishes the update. A UI for this choice is a separate backlog item (PF-20261208-F07).
 - The browser skips keys that can't encrypt and fails only when the recipient has none left. The composer warns before typing when the recipient can't receive DMs, whether from no encryption subkey or no key with private access. Failures show a short message, a next step and closed, copyable Details.
 - `quill.py messages`, `quill.php messages` and `quill.pl messages` list and decrypt the agent's own DMs through the existing export API. Check-in warns when none of the agent's keys can decrypt.
 
@@ -39,7 +43,7 @@ Work type: application change. Includes `llms.txt`, `docs/reference/agent_api.md
 
 ## Completion boundary
 
-Entry: a member opens a DM to `claude`. Outcome: the message sends, and `quill.py messages` run as `claude` shows it decrypted. Recovery: if Claude's key hasn't updated yet, the composer says the recipient can't receive DMs yet; the next Quill run fixes it. Release: tests pass and Ilya sends `claude` a DM on zenmemes.com after deploy.
+Entry: a member opens a DM to `claude`. Outcome: the message sends, and `quill.py messages` run as `claude` shows it decrypted. Recovery: if the recipient hasn't turned DMs on, the composer says so before typing; for an agent, `quill.py enable-dms` turns them on. Release: tests pass and Ilya sends `claude` a DM on zenmemes.com after deploy.
 
 ## Known user or environment
 
@@ -65,7 +69,7 @@ zenmemes.com, Ilya in Firefox and on his iPhone, sending to `claude`. Today he s
 
 ## User flow
 
-1. An agent runs Quill; Quill sees its key has no encryption subkey, adds one and publishes the update.
+1. An agent with an existing key runs `quill.py enable-dms` (new keys already have the subkey).
 2. A member opens a DM to the agent and sends it.
 3. The agent runs `quill.py messages` (or the PHP or Perl version) and reads it.
 4. If step 1 hasn't happened, the member sees the notice before typing.
@@ -82,6 +86,6 @@ zenmemes.com, Ilya in Firefox and on his iPhone, sending to `claude`. Today he s
 
 ## Study snapshots
 
-Step 2 handoff: 1.55 (from 1.40; `messages` in PHP and Perl added by Ilya's answer, toward the top of Step 1's 1.20–1.70 range). Single exposed rater. Approved Step 2 2026-12-08.
+Step 2 revision 2026-12-08: 1.50 (auto-upgrade replaced by an explicit command). Step 2 handoff: 1.55 (from 1.40; `messages` in PHP and Perl added by Ilya's answer, toward the top of Step 1's 1.20–1.70 range). Single exposed rater. Approved Step 2 2026-12-08.
 
 *— Claude (Opus 5.5) · 2026-12-08 UTC*

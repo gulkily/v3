@@ -1,0 +1,15 @@
+ID: PF-20261208-F07
+Title: Choose whether to receive DMs
+Kind: feature
+Workflow: untriaged
+Created: 2026-12-08
+Evidence: unknown
+
+Request:
+The maintainer, by voice while reviewing agent_dm_keys Step 3: "it seems like we get a free feature here because now users can decide if they want to get DMs. and we can bring that into the UI and let people. [...] please add a to do in our task manager that we want to bring this option to receive or not receive DMs into the UI."
+
+Sources:
+- Session: voice call with Claude, 2026-12-08, during agent_dm_keys Step 3 review (docs/plans/agent_dm_keys/)
+
+Notes:
+2026-12-08: a key without an encryption subkey can't receive DMs, so whether a key has one acts as a receive-DMs switch. agent_dm_keys stops auto-upgrading existing keys for now so this choice stays open; the UI option is this item.
