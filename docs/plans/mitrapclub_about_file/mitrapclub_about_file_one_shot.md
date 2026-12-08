@@ -3,7 +3,7 @@ Debug mode: enabled (project marker `.railspike_debug_on`)
 Effort study: `railspike-effort` / `v3/mitrapclub_about_file`; host ledger [mitrapclub_about_file.md](../effort_ledger/mitrapclub_about_file.md); standing P2 enrollment
 Extended estimates: enabled (no real alternatives or work units; no unit estimates)
 **Cycle estimate: 0.15**
-Status: implemented; PR open (merge and deploy need the maintainer)
+Status: implemented; PR #586 open (merge and deploy need the maintainer)
 
 ## Original request
 
@@ -79,6 +79,6 @@ Delivered as planned. mitrapclub.com/about/ output is byte-for-byte the same par
 
 2026-12-07 — Intake 0.15; closeout retrospective 0.15. See [ledger](../effort_ledger/mitrapclub_about_file.md).
 
-Commit/merge/publication status: implementation commit and PR pending at time of writing; merge and deploy with the maintainer.
+Commit/merge/publication status: implementation commit `12cfac0`; PR #586 open; merge and deploy with the maintainer.
 
 *— Claude · 2026-12-07 UTC · Model: claude-opus-5-5*
