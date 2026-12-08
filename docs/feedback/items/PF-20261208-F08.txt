@@ -12,4 +12,4 @@ Sources:
 - Session: voice call with Claude, 2026-12-08, after filing PF-20261208-F07 (receive DMs option)
 
 Notes:
-2026-12-08: first candidate "app": receiving DMs (PF-20261208-F07). Covers user-level choices; operator-wide flags stay with the operator.
+2026-12-08: first candidate "app": receiving DMs (PF-20261208-F07).
