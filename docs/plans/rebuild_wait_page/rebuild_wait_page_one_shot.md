@@ -3,7 +3,7 @@ Debug mode: enabled
 Effort study: `railspike-effort` / `v3/rebuild_wait_page`; host ledger [rebuild_wait_page.md](../effort_ledger/rebuild_wait_page.md). Standing P2 enrollment.
 Extended estimates: enabled
 **Cycle estimate: 0.10**
-Status: planned; implementation next.
+Status: implemented and committed; next: PR, then Ilya merges and runs `./v3 rebuild` or deploys.
 
 Original request (2026-12-07, schema rebuild wait page chat): Claude noted that `./v3 rebuild` doesn't save the new wait page (only task-queue rebuilds and page-triggered rebuilds do) and offered "I can make `./v3 rebuild` refresh the wait page too, as a small one-shot change." On 2026-12-08 by voice, Ilya asked "isn't that done already?" and, told it wasn't, asked Claude to find and do work while he drives.
 
@@ -24,3 +24,17 @@ Concepts touched: none in the inventory (saved wait page behavior already descri
 Verification and recovery plan: `./v3 test --smoke SavedWaitPageTest` plus a local `./v3 rebuild` followed by `./v3 wait-page status`. Recovery: `./v3 wait-page refresh` by hand, as before.
 
 Starting revision and branch: `226a728f` on `fix/rebuild-wait-page`.
+Planning commit: `e57d727f`.
+
+Dated execution history:
+- 2026-12-08: `scripts/rebuild_read_model.php` calls `SavedWaitPage::startRefresh()` after a successful rebuild and prints whether the refresh started; a failed rebuild skips it. `scripts/wait_page.php` usage now names `./v3 rebuild`.
+
+Outcome: `./v3 rebuild` saves the wait page like queued rebuilds.
+Verification:
+- Local install: `./v3 wait-page status` said "none yet"; `./v3 rebuild` printed "Wait page: refresh started in the background"; status 8 seconds later said "in use (saved 2026-12-08T19:15:01Z)".
+- `./v3 test --smoke SavedWaitPageTest`: 510 run, 510 passed. The full suite was not run.
+- No new test: the runner sets `FORUM_WAIT_PAGE_AUTO_REFRESH=0`, so a rebuild test would only see the off path; the on path was checked by hand above.
+
+Limitations: production not checked. On zenmemes.com the page is saved after the next `./v3 rebuild` or deploy-triggered rebuild; `./v3 wait-page refresh` still works by hand.
+
+Study: one-shot completion 0.10 as estimated.
