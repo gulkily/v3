@@ -203,8 +203,8 @@ class LocalWriteService
 
     /**
      * Writes a ported thread (docs/concepts/ported_thread.md): the root, every comment as a
-     * reply under its parent, and a #ported label, all in one commit. A source already ported
-     * returns its existing thread instead.
+     * reply under its parent, and a #ported label, all in one commit. Porting a source again adds
+     * only the comments its thread doesn't hold yet (matched by source address), under their parents.
      *
      * @return array{status:string, thread_id:string, existing:bool, post_count:int, commit_sha?:string, timings?:array<string, float>}
      */
@@ -215,15 +215,14 @@ class LocalWriteService
             $totalStartedAt = hrtime(true);
             $root = $port->root();
             $rootSource = $port->itemAddress($root->id);
-            $existing = $this->readModelPdo()->prepare('SELECT post_id FROM posts WHERE ported_from = :from AND post_id = thread_id AND retracted_at IS NULL LIMIT 1');
-            $existing->execute(['from' => $rootSource]);
-            $existingId = $existing->fetchColumn();
-            if (is_string($existingId) && $existingId !== '') {
-                return ['status' => 'ok', 'thread_id' => $existingId, 'existing' => true, 'post_count' => 0];
+            $existing = \ForumRewrite\Port\PortedThreadLookup::find($this->readModelPdo(), $port);
+            $known = $existing['known'] ?? [];
+            if ($existing !== null && \ForumRewrite\Port\PortedThreadLookup::newItemCount($port, $known) === 0) {
+                return ['status' => 'ok', 'thread_id' => $existing['thread_id'], 'existing' => true, 'post_count' => 0];
             }
 
             $createdAt = $this->canonicalTimestampNow();
-            $threadId = $this->generateRecordId('thread');
+            $threadId = $existing['thread_id'] ?? $this->generateRecordId('thread');
             // One random part and a counter keep the replies' file names in port order, so a rebuild keeps it.
             $stamp = gmdate('YmdHis');
             $run = bin2hex(random_bytes(2));
@@ -232,6 +231,10 @@ class LocalWriteService
             $records = [];
             foreach ($port->items as $index => $item) {
                 $isRoot = $index === 0;
+                if (isset($known[$port->itemAddress($item->id)])) {
+                    $postIds[$item->id] = $known[$port->itemAddress($item->id)];
+                    continue;
+                }
                 $postId = $isRoot ? $threadId : sprintf('reply-%s-%s%04x', $stamp, $run, $index);
                 $postIds[$item->id] = $postId;
                 $ported = 'Ported-From: ' . $port->itemAddress($item->id) . "\n"
@@ -253,17 +256,22 @@ class LocalWriteService
                 $records[] = (new PostRecordParser())->parse($contents);
                 $paths[$postId] = [CanonicalPathResolver::datedPost($postId, $createdAt), $contents];
             }
-            [$labelPath, $labelContents] = $this->buildReactionRecord(ReactionRecordParser::THREAD, $threadId, ['ported'], $porterIdentityId, $createdAt);
+            // A thread ported before already carries its #ported label.
+            $label = $existing === null ? $this->buildReactionRecord(ReactionRecordParser::THREAD, $threadId, ['ported'], $porterIdentityId, $createdAt) : null;
 
             $phaseStartedAt = hrtime(true);
-            $written = [...array_column(array_values($paths), 0), $labelPath];
+            $written = [...array_column(array_values($paths), 0), ...($label !== null ? [$label[0]] : [])];
             try {
                 foreach ($paths as [$path, $contents]) {
                     $this->writeFile($path, $contents);
                 }
-                $this->writeFile($labelPath, $labelContents);
+                if ($label !== null) {
+                    $this->writeFile($label[0], $label[1]);
+                }
                 $timings = ['write_file' => $this->elapsedMilliseconds($phaseStartedAt)];
-                $commitResult = $this->commitCanonicalWrite($written, 'Port thread ' . $threadId . ' from ' . $rootSource);
+                $commitResult = $this->commitCanonicalWrite($written, $existing === null
+                    ? 'Port thread ' . $threadId . ' from ' . $rootSource
+                    : 'Add ' . count($records) . ' new ported comments to ' . $threadId . ' from ' . $rootSource);
             } catch (\Throwable $throwable) {
                 // Hundreds of uncommitted files would reappear on the next rebuild: take them all back.
                 try {
@@ -280,7 +288,7 @@ class LocalWriteService
 
             $phaseStartedAt = hrtime(true);
             foreach ($records as $index => $record) {
-                $result = $this->synchronizePostDerivedState($record, $commitSha, $index === 0);
+                $result = $this->synchronizePostDerivedState($record, $commitSha, $index === 0 && $label !== null);
                 // A rebuild reads every committed record, so the remaining posts are already in it.
                 if (array_filter(array_keys($result), static fn (string $key): bool => str_contains($key, 'rebuild')) !== []) {
                     break;
@@ -288,9 +296,15 @@ class LocalWriteService
             }
             $timings['read_model'] = $this->elapsedMilliseconds($phaseStartedAt);
             $this->invalidator()->invalidateBoardThread($threadId);
+            if ($existing !== null) {
+                // New comments under already-ported ones change those posts' pages too.
+                foreach (array_unique(array_intersect(array_map(static fn (PostRecord $r): string => (string) $r->parentId, $records), $known)) as $parentId) {
+                    $this->invalidator()->invalidateReply($threadId, $parentId);
+                }
+            }
             $timings['total'] = $this->elapsedMilliseconds($totalStartedAt);
 
-            return ['status' => 'ok', 'thread_id' => $threadId, 'existing' => false, 'post_count' => count($records), 'commit_sha' => $commitSha, 'timings' => $timings];
+            return ['status' => 'ok', 'thread_id' => $threadId, 'existing' => $existing !== null, 'post_count' => count($records), 'commit_sha' => $commitSha, 'timings' => $timings];
         }, true);
     }
 
