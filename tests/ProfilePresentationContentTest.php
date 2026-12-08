@@ -30,11 +30,10 @@ final class ProfilePresentationContentTest
         assertSame(['Public records and API', 'Download a backup', 'Contribute', 'Connect an agent'], array_column($rapClub['advancedLinks'], 'label'));
         assertSame([], $zenmemes['advancedLinks']);
         assertSame(false, $zenmemes['short']);
-        // From resources/about/mitrapclub.txt: the same copy the PHP constant held.
+        // From resources/about/mitrapclub.txt.
         assertSame([
             'We write, cypher and put on shows. Everyone is welcome, from MIT or not, whether you have never rapped or you have a full set.',
             '<strong>Cyphers:</strong> Fridays at 6 pm. Join our Facebook Messenger chat for the location.',
-            '<strong>Next show:</strong> <a href="/threads/thread-20261117053927-61637885">The Underground Showcase</a>, Friday Dec 4, 6–9 pm, City Arena (W41-1306).',
             '<strong>Contact:</strong> <a href="mailto:rap_club_exec@mit.edu">rap_club_exec@mit.edu</a>',
         ], $rapClub['shortParagraphs']);
         assertSame(['YouTube', 'Instagram', 'Facebook'], array_column($rapClub['socialLinks'], 'label'));
