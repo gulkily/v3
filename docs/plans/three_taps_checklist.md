@@ -1,0 +1,35 @@
+# Three Taps checklist
+
+Coordination record for Three Taps: a newcomer answers three one-tap questions and lands, within a minute, in a live thread of people who answered the same way. It is not a Railspike artifact and approves no implementation. Each item is its own Railspike cycle. Requested by Ilya on 2026-12-08. Approver: Ilya.
+
+## Resume here
+
+Next: item 1 `three_taps` (staged), Step 1 revised; waiting on "Approved Step 1". Branch `three-taps` from `main`. Last session: 2026-12-08.
+
+## Items
+
+- [ ] **1. `three_taps`** (staged) — the flow: three taps, a real "finding your people" step, landing in the archetype thread, one archetype-chosen action. [Step 1](./three_taps_step1_solution_assessment.md)
+  - Status: Step 1 written and revised; not approved.
+- [ ] **2. `three_taps_starter_content`** (staged) — a starter content package shipped with the feature: the durable top-level post, the nine archetype descriptions and starter posts. Not site-specific, seeded as real posts before the first visitor, replaceable by a site later.
+  - Status: not started.
+- MVP line: items 1–2.
+- [ ] **3. `subthreads`** (staged) — a reply can become a top-level thread, as on peekaboo.ru. Then the nine archetype threads sit under one parent, which makes them easier to manage.
+  - Status: not started.
+- [ ] **4. `three_taps_guest_key`** (one-shot or staged) — Step 1 Option C: a browser key prepared on the first tap, so the visitor returns as the same person and replies reach them through Unread.
+  - Status: not started.
+
+## Decisions so far
+
+- Three questions: relationship to AI (love it, curious, avoid it); why you're here (build, talk, look around); what lights you up (music, code, ideas). (2026-12-08)
+- Nine main archetypes (AI relationship × why you're here); interest is the sub-archetype. (2026-12-08)
+- Visitors land in their archetype's thread first; one tailored offer follows; nothing posts without their tap. (2026-12-08)
+- Picking build or code counts as technical; only those visitors see the repo, PRs and keys. (2026-12-08)
+- Starter posts ship as a content package with the feature, become real posts, and can be replaced later. (2026-12-08)
+- The top-level post is durable, so it stays small: the feature's name, a short intro paragraph and a blessing. (2026-12-08)
+- Posting before having an account: whatever the server is set up for. (2026-12-08)
+
+## Open questions
+
+1. Until subthreads exist, how do the nine archetype threads hang together: one hub thread that links them, or nine separate threads? (items 2, 3)
+2. Does the top-level post use the name "Three Taps", or a name for the room the visitor lands in? (item 2)
+3. How does a site replace the starter package, and what happens to already-seeded posts when it does? (item 2)

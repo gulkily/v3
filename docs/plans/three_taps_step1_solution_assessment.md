@@ -2,7 +2,7 @@
 
 # Step 1: Solution Assessment — Three Taps
 
-Cycle: `v3/three_taps`. New cycle, planned by voice. Revised once.
+Cycle: `v3/three_taps`. New cycle, planned by voice. Revised twice. Epic: [Three Taps checklist](./three_taps_checklist.md).
 
 ## Original Query
 
@@ -22,6 +22,8 @@ Once they select these three choices, it drops them into a thread. The top of th
 
 We want to be as consensual as possible. If they're not expecting to make a new comment, we shouldn't make one for them. Instead, offer the appropriate choice for the archetype: connect with your agent, introduce yourself, lurk in the thread, and probably more ideas. If they are technical, we can tell them about the repo, making PRs, key pairs and all that.
 
+[Third voice conversation.] This is going to be an app or feature, and we'll need to package the starter posts with it: not too generic, not site-specific, but still engaging. Architect it so we can replace them in the future; a content package, I guess. They should become real posts, so by the time a person posts, the thread is ready to navigate to instantly. If we had subthread functionality, where a reply could become a top-level thread like on peekaboo.ru, it would be great if all of these were under one, which would make them easier to manage. Put that into an epic checklist. The top-level post will probably be very durable, so we need to think carefully and not put too much of anything into it: just call it whatever this thing is called, a short intro paragraph and a blessing.
+
 ## Understood Intent
 
 A newcomer should feel the site work within a minute, the way a buyer wants to snap a photo with a used camera and see it develop on the spot. Here the instant response is not a reply to a post. It is landing in a live room of people who answered the same way.
@@ -34,6 +36,8 @@ New visitors must clear several technical steps before anything they do shows up
 
 - Welcome / first visit page: changed in every option.
 - Archetype threads (nine standing threads, one per archetype): new in Option A.
+- Starter content package (starter posts shipped as files with the feature, seeded as real posts, replaceable per site): new in Options A and C.
+- Subthreads (a reply that becomes a top-level thread): not changed here; a later epic item.
 - Compose and posting identity: used unchanged; any post goes through what the server already allows.
 - Connect your agent: used unchanged as one archetype's action.
 - Thread search and topics: used unchanged for the "finding your people" step.
@@ -45,7 +49,7 @@ Three taps, then a short progress step that does real lookups: it finds the arch
 - Pro: the room full of people like them is the instant response; no agent or reply wait.
 - Pro: nothing posts without their tap.
 - Pro: nine threads are easy to seed and moderate.
-- Con: the threads need seed posts so no one lands in an empty room.
+- Con: the threads need starter posts so no one lands in an empty room. They ship as a content package with the feature: not site-specific, seeded as real posts before the first visitor, and replaceable by a site later.
 - Con: "build or code means technical" is a guess; some will get the wrong offer.
 
 ## Option B — One-tap post to the board (former recommendation)
@@ -65,7 +69,9 @@ Like A, but the first tap prepares a browser key, so the visitor returns as the 
 
 ## Recommendation
 
-Option A as the vertical slice: three taps, a real progress step, nine archetype threads with seed posts, and one archetype-chosen action. Interest sub-archetypes change only a line of the welcome and the draft. Option C can follow as its own cycle. The nine descriptions, the 27 welcome lines and the seed posts belong in Step 2.
+Option A as the vertical slice: three taps, a real progress step, nine archetype threads seeded from the starter content package, and one archetype-chosen action. Interest sub-archetypes change only a line of the welcome and the draft. The durable top-level post stays small: the feature's name, a short intro paragraph and a blessing.
+
+The whole outcome spans several cycles, so it is tracked in the [Three Taps epic checklist](./three_taps_checklist.md): the content package, subthreads to group the nine threads under one parent, and Option C. The nine descriptions, the 27 welcome lines and the starter posts belong in Step 2.
 
 *— Claude · 2026-12-08 UTC · Model: Claude Opus 5.5 (claude-opus-5-5)*
 *— Revised by Claude · 2026-12-08 UTC · Model: Claude Opus 5.5 (claude-opus-5-5)*
