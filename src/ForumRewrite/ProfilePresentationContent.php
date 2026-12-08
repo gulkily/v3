@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace ForumRewrite;
 
+use ForumRewrite\About\AboutFile;
+
 /**
  * Closed, profile-selected copy for the shared presentation surfaces.
  *
@@ -13,6 +15,9 @@ namespace ForumRewrite;
  */
 final class ProfilePresentationContent
 {
+    /** Where an editorial entry's `aboutFile` lives: plain-text About copy, see AboutFile. */
+    private const ABOUT_DIRECTORY = __DIR__ . '/../../resources/about';
+
     /**
      * The main prompt on /agent/start/ (Connect your agent), one per case, each pointing
      * at the setup guide (/agent/setup.txt), which carries the steps; %1$s is the
@@ -186,13 +191,8 @@ final class ProfilePresentationContent
             'busyTitle' => 'Cypher\'s Full',
             'busyHeading' => 'The Cypher\'s Full',
             'busyMessage' => 'The mic\'s getting passed around right now. This page will reload on its own.',
-            // The `short` About copy: trusted inline HTML, rendered raw.
-            'shortAboutParagraphs' => [
-                'We write, cypher and put on shows. Everyone is welcome, from MIT or not, whether you have never rapped or you have a full set.',
-                '<strong>Cyphers:</strong> Fridays at 6 pm. Join our Facebook Messenger chat for the location.',
-                '<strong>Next show:</strong> <a href="/threads/thread-20261117053927-61637885">The Underground Showcase</a>, Friday Dec 4, 6–9 pm, City Arena (W41-1306).',
-                '<strong>Contact:</strong> <a href="mailto:rap_club_exec@mit.edu">rap_club_exec@mit.edu</a>',
-            ],
+            // The `short` About copy and Find us links live in resources/about/mitrapclub.txt.
+            'aboutFile' => 'mitrapclub.txt',
             // Layered interface only (shown while its flag is on): the answer to "where did everything go".
             'layerHelpParagraph' => '<strong>Where is everything?</strong> Did you click the π?',
             'layerAboutLinks' => [
@@ -200,11 +200,6 @@ final class ProfilePresentationContent
                 ['label' => 'Download a backup', 'href' => '/tools/backup/', 'requires' => 'backup'],
                 ['label' => 'Contribute', 'href' => '/docs/contribute_with_an_agent.md'],
                 ['label' => 'Connect an agent', 'href' => '/agent/start/', 'requires' => 'agent'],
-            ],
-            'socialLinks' => [
-                ['label' => 'YouTube', 'url' => 'https://www.youtube.com/@MITRAPCLUB'],
-                ['label' => 'Instagram', 'url' => 'https://www.instagram.com/mitrapclub/'],
-                ['label' => 'Facebook', 'url' => 'https://www.facebook.com/photo/?fbid=1560725412089676&set=a.290414092454154'],
             ],
         ],
         'jetlag' => [
@@ -230,8 +225,8 @@ final class ProfilePresentationContent
     /**
      * @param array<string, mixed> $profile
      * The `short` About variant shows the profile's `shortAboutParagraphs`
-     * and social links only; its editorial entry need not carry the other
-     * About copy.
+     * and social links only, or the ones in its `aboutFile` when it names
+     * one; its editorial entry need not carry the other About copy.
      *
      * @return array{title:string, short:bool, shortParagraphs:list<string>, layerHelp:?string, advancedLinks:list<array{label:string, href:string, requires?:string}>, description:string, buildExample:?array{text:string, threadHref:string, changeHref:string}, introduction:string, communityHeading:string, communityParagraphs:list<string>, showHackableSection:bool, socialLinks:list<array{label:string, url:string}>, graphHeading:string, graphParagraphs:list<string>, participationHeading:string, participationParagraphs:list<string>, portableHeading:string, portableParagraphs:list<string>}
      */
@@ -242,10 +237,13 @@ final class ProfilePresentationContent
         $variant = PresentationSlotRegistry::resolve($profile, 'about');
 
         if ($variant === 'short') {
+            $file = isset($editorial['aboutFile'])
+                ? AboutFile::fromFile(self::ABOUT_DIRECTORY . '/' . $editorial['aboutFile'])
+                : null;
             return [
                 'title' => 'About ' . $displayName,
                 'short' => true,
-                'shortParagraphs' => $editorial['shortAboutParagraphs'] ?? [],
+                'shortParagraphs' => $file['paragraphs'] ?? $editorial['shortAboutParagraphs'] ?? [],
                 'layerHelp' => $editorial['layerHelpParagraph'] ?? null,
                 'advancedLinks' => $editorial['layerAboutLinks'] ?? [],
                 'description' => '',
@@ -254,7 +252,7 @@ final class ProfilePresentationContent
                 'communityHeading' => '',
                 'communityParagraphs' => [],
                 'showHackableSection' => false,
-                'socialLinks' => $editorial['socialLinks'],
+                'socialLinks' => $file['links'] ?? $editorial['socialLinks'],
                 'graphHeading' => '',
                 'graphParagraphs' => [],
                 'participationHeading' => '',
@@ -276,7 +274,7 @@ final class ProfilePresentationContent
             'communityHeading' => $editorial['communityHeading'],
             'communityParagraphs' => $editorial['communityParagraphs'],
             'showHackableSection' => $variant === 'chouse',
-            'socialLinks' => $editorial['socialLinks'],
+            'socialLinks' => $editorial['socialLinks'] ?? [],
             'graphHeading' => $editorial['graphHeading'],
             'graphParagraphs' => $editorial['graphParagraphs'],
             'participationHeading' => $editorial['participationHeading'],
