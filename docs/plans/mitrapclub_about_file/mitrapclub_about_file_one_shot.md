@@ -3,7 +3,7 @@ Debug mode: enabled (project marker `.railspike_debug_on`)
 Effort study: `railspike-effort` / `v3/mitrapclub_about_file`; host ledger [mitrapclub_about_file.md](../effort_ledger/mitrapclub_about_file.md); standing P2 enrollment
 Extended estimates: enabled (no real alternatives or work units; no unit estimates)
 **Cycle estimate: 0.15**
-Status: planned; next permitted action: implement
+Status: implemented; PR open (merge and deploy need the maintainer)
 
 ## Original request
 
@@ -49,6 +49,36 @@ Site profile presentation content: About copy source for mitrapclub becomes a re
 New `AboutFileTest` (parse, errors, shipped file); `ProfilePresentationContentTest` (mitrapclub About renders the same paragraphs and links). Run with the smoke set. Full suite not run (maintainer runs it).
 
 Starting revision and branch: `feat/mitrapclub_about_file` from `4072d89`.
-Planning commit: pending.
+Planning commit: `f6bd9ce`.
+
+*— Claude · 2026-12-07 UTC · Model: claude-opus-5-5*
+
+## Dated execution history
+
+- 2026-12-07: New `ForumRewrite\About\AboutFile` (shape of `TourFile`): `Schema: about-v1`, `#` comments, `Link: <label> <address>` (address must start with `https://`, `http://`, `mailto:` or `/`), `---`, blank-line paragraphs with wrapped lines joined. Every refusal names the file and line.
+- 2026-12-07: `resources/about/mitrapclub.txt` carries the four paragraphs and three Find us links, with a comment header on how to edit (bold, links, email). The `mitrapclub` editorial entry now has `'aboutFile' => 'mitrapclub.txt'` instead of `shortAboutParagraphs` and `socialLinks`; `about()` reads the file for the short variant and falls back to the PHP copy for sites without one (plain, jetlag unchanged). The full variant's `socialLinks` reads `?? []` so a file-backed entry can't trip it.
+- 2026-12-07: The template's trusted-markup comment now names `resources/about/` files too (same trust as the PHP: repository write access, no runtime write path).
+
+## Outcome
+
+Delivered as planned. mitrapclub.com/about/ output is byte-for-byte the same paragraphs and links (compared `about()` before and after). Copy changes still need a deploy, like any repository file. jetlag and plain could move to files the same way later; not done here.
+
+## Verification
+
+- `./v3 test --smoke AboutFileTest ProfilePresentationContentTest`: 513 run, 513 passed. Full suite not run.
+- New `AboutFileTest`: parsing, link and paragraph shapes, six refusals each naming file and line, every shipped `resources/about/*.txt` parses, a missing file names its path.
+- `ProfilePresentationContentTest` now asserts the exact four mitrapclub paragraphs and the Facebook URL (with its `&`), and its render test still finds `mailto:rap_club_exec@mit.edu` on `/about/`.
+- Before/after comparison of `ProfilePresentationContent::about()` for mitrapclub: identical.
+- Not checked in a browser: the page markup is unchanged and the data is identical.
+
+## Final review
+
+`git diff origin/main` reviewed: no copy changed; no new dependency; no schema change; `git diff --check` clean.
+
+## Study
+
+2026-12-07 — Intake 0.15; closeout retrospective 0.15. See [ledger](../effort_ledger/mitrapclub_about_file.md).
+
+Commit/merge/publication status: implementation commit and PR pending at time of writing; merge and deploy with the maintainer.
 
 *— Claude · 2026-12-07 UTC · Model: claude-opus-5-5*

@@ -2,7 +2,7 @@
   <h1 class="visually-hidden"><?= $e($aboutContent['title']) ?></h1>
   <article class="card about-sections">
 <?php if ($aboutContent['short']): ?>
-<?php // Trusted inline markup from ProfilePresentationContent::EDITORIAL; see the note below. ?>
+<?php // Trusted inline markup from ProfilePresentationContent::EDITORIAL or a resources/about/ file (repository only, no runtime write path); see the note below. ?>
     <section class="about-section" data-about-section="intro">
 <?php foreach ($aboutContent['shortParagraphs'] as $paragraph): ?>
       <p><?= $paragraph ?></p>
