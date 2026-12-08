@@ -3,7 +3,7 @@
 Debug mode: enabled
 Effort study: railspike-effort / v3/agent_dm_keys; [ledger](../effort_ledger/agent_dm_keys.md); standing P2 enrollment
 Extended estimates: enabled
-Status: Step 3 written; awaiting Approved Step 3. Step 1 approved (Option A, commit 2558ffa0); Step 2 approved (commit 80dbfe2e), revised for no auto-upgrade and re-approved 2026-12-08; implementation unapproved
+Status: Approved Step 3 (2026-12-08, by voice); Step 4 next. Step 1 approved (Option A, commit 2558ffa0); Step 2 approved (commit 80dbfe2e), revised for no auto-upgrade and re-approved 2026-12-08; implementation unapproved
 
 **Cycle estimate: 1.50**
 
@@ -120,6 +120,6 @@ Storage changes: none. `profiles.public_key` gets a new value for updated keys; 
 
 ## Study snapshots
 
-Step 3 revision 2026-12-08: 1.50, following the Step 2 revision. Step 3 handoff: 1.55, unchanged from Step 2; stages total 1.45 before whole-cycle review and the production check. Single exposed rater. Await Approved Step 3.
+Step 3 revision 2026-12-08: 1.50, following the Step 2 revision. Step 3 handoff: 1.55, unchanged from Step 2; stages total 1.45 before whole-cycle review and the production check. Single exposed rater. Approved Step 3 2026-12-08.
 
 *— Claude (Opus 5.5) · 2026-12-08 UTC*
