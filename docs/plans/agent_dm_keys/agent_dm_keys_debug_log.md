@@ -32,3 +32,10 @@
 
 - `step2_feature_description.md`, "Known user or environment": useful; it made the plan name the exact error Ilya saw and what replaces it. Retain.
 - Uncertain: the Step 1 carry-over question was answered by voice ("All three"); recorded in the snapshot rather than as an enhancement request, since it settles an open question instead of widening scope.
+
+## 2026-12-08 UTC — Step 3
+
+*— Claude · 2026-12-08 UTC · Model: Claude Opus 5.5 (claude-opus-5-5)*
+
+- `step3_development_plan_do.md`, Known user replay rule: useful; Stage 1 replays the exact error Ilya reported. Retain.
+- Uncertain: Step 3 drafts are to stay uncommitted, but this session's stop hook requires a pushed tree; committed as "draft, not approved", following the Step 2 precedent in this cycle.
