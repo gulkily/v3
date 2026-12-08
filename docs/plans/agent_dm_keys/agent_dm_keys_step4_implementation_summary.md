@@ -3,7 +3,7 @@
 Debug mode: enabled (inherited from Step 3)
 Effort study: railspike-effort / v3/agent_dm_keys; [ledger](../effort_ledger/agent_dm_keys.md); standing P2 enrollment
 Extended estimates: enabled
-Status: in progress; Stages 1–5 done
+Status: in progress; Stages 1–6 done
 Planning gate: Step 1 `2558ffa0`, Step 2 `80dbfe2e` (revised and re-approved in a later commit), Step 3 approval commit on `plans/agent-dm-keys`. Started on Ilya's spoken "go ahead and start", 2026-12-08.
 
 **Step 4 entry projection: 1.50** (reaffirms Step 3)
@@ -94,3 +94,16 @@ Planning gate: Step 1 `2558ffa0`, Step 2 `80dbfe2e` (revised and re-approved in 
 - Notes:
   - Stages 4 and 5 are one commit: both change the same three Quill files and share one test. A deviation from one commit per stage, recorded here.
   - Retrospective stage work: 0.30.
+
+## Stage 6 - Check-in notes when a key can't receive DMs
+
+**Original estimate: 0.10** (unchanged)
+
+- Changes:
+  - `AgentCheckinController`: when private messages are on and the signed-in, approved key can sign but not decrypt, the check-in adds "DMs: this key can sign but not decrypt… run: python3 quill.py --site … enable-dms". A note, not a warning, since it may be a choice. `Application` passes the private-messages flag.
+- Verification:
+  - `AgentCheckinTest::testNotesWhenTheSignedInKeyCannotReceiveDms`: note shown for a signing-only key with DMs on; not shown with DMs off; not shown once the key has an encryption subkey.
+  - `./v3 test --smoke AgentCheckinTest`: passed.
+- Notes:
+  - Looks at the signed-in key only, which is the key `enable-dms` fixes.
+  - Retrospective stage work: 0.10.
