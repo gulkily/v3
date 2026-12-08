@@ -3,7 +3,7 @@
 Debug mode: enabled
 Effort study: railspike-effort / v3/agent_dm_keys; [ledger](../effort_ledger/agent_dm_keys.md); standing P2 enrollment
 Extended estimates: enabled
-Status: Step 3 written; awaiting Approved Step 3. Step 1 approved (Option A, commit 2558ffa0); Step 2 approved (commit 80dbfe2e), revised 2026-12-08 for no auto-upgrade, renewed approval pending; implementation unapproved
+Status: Step 3 written; awaiting Approved Step 3. Step 1 approved (Option A, commit 2558ffa0); Step 2 approved (commit 80dbfe2e), revised for no auto-upgrade and re-approved 2026-12-08; implementation unapproved
 
 **Cycle estimate: 1.50**
 

@@ -3,7 +3,7 @@
 Debug mode: enabled
 Effort study: railspike-effort / v3/agent_dm_keys; [ledger](../effort_ledger/agent_dm_keys.md); standing P2 enrollment
 Extended estimates: enabled
-Status: Step 2 revised after approval (no auto-upgrade); awaiting renewed Approved Step 2. Originally approved 2026-12-08 (commit 80dbfe2e); Step 1 approved (Option A, commit 2558ffa0)
+Status: Approved Step 2, revised (2026-12-08, by voice; no auto-upgrade). First approval commit 80dbfe2e; Step 1 approved (Option A, commit 2558ffa0); implementation unapproved
 
 **Cycle estimate: 1.50**
 
@@ -27,7 +27,7 @@ Agent keys can sign but not decrypt, and the browser encrypts to every key of bo
 
 ## Enhancement requests
 
-- 2026-12-08, Ilya by voice during Step 3 review: "I don't know if we should auto upgrade all keys. Let's hold off on that part for now." Change to approved scope: auto-upgrade removed; existing keys opt in with `enable-dms`. Needs renewed Step 2 approval. The related UI option is filed as PF-20261208-F07, out of this cycle.
+- 2026-12-08, Ilya by voice during Step 3 review: "I don't know if we should auto upgrade all keys. Let's hold off on that part for now." Change to approved scope: auto-upgrade removed; existing keys opt in with `enable-dms`. Renewed Step 2 approval given 2026-12-08 by voice. The related UI option is filed as PF-20261208-F07, out of this cycle.
 
 ## Core requirements
 
