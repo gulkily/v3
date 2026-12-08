@@ -3670,8 +3670,11 @@ PHP;
         assertStringNotContains('class="nav-link" href="/tools/">Tools</a>', $bookmarklets);
         assertStringContains('data-bookmarklet-kind="clip"', $bookmarklets);
         assertStringContains('data-bookmarklet-kind="tweet"', $bookmarklets);
-        assertStringContains('window.getSelection().toString().trim()', $bookmarkletAsset);
-        assertStringContains('tweetComposeUrl', $bookmarkletAsset);
+        // Each bookmarklet's script, packed from public/bookmarklets/, rides on its link; the asset swaps in the origin.
+        assertStringContains('data-bookmarklet-script="(function () { var ORIGIN = &quot;https://zenmemes.com&quot;;', $bookmarklets);
+        assertStringContains('window.getSelection().toString().trim()', $bookmarklets);
+        assertStringContains('tweetComposeUrl', $bookmarklets);
+        assertStringContains('withOrigin', $bookmarkletAsset);
         assertSame(7, substr_count($bookmarklets, 'data-bookmarklet-copy'));
         assertStringContains('aria-label="Copy Tweet bookmarklet (new-window)"', $bookmarklets);
         assertStringContains('title="Copy one-line bookmarklet"', $bookmarklets);

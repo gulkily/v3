@@ -36,6 +36,7 @@ $bookmarkletSections = [
           data-bookmarklet="pending"
           data-bookmarklet-kind="<?= $e($bookmarklet['bookmarklet_kind']) ?>"
           data-bookmarklet-mode="<?= $e($bookmarklet['mode']) ?>"
+          data-bookmarklet-script="<?= $e($bookmarklet['script']) ?>"
         ><?= $e($bookmarklet['label']) ?></a>
         <button type="button" class="bookmarklet-copy" data-bookmarklet-copy disabled
           aria-label="<?= $e('Copy ' . $bookmarklet['label'] . ' bookmarklet (' . $bookmarklet['mode'] . ')') ?>"

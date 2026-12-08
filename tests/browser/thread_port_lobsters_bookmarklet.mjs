@@ -11,11 +11,14 @@ import { chromium } from 'playwright-core';
 const project = new URL('../..', import.meta.url).pathname;
 const fixture = name => fs.readFileSync(project + 'tests/fixtures/lobsters/' + name, 'utf8');
 
+// The one-line script packed from public/bookmarklets/lobsters-port.js, as the Bookmarklets page gets it.
+const packed = mode => execFileSync('php', ['-r', `require '${project}autoload.php'; echo ForumRewrite\\Tools\\Bookmarklets::script('lobsters-port', $argv[1]);`, mode]).toString();
+
 // Build the bookmarklet the way the Bookmarklets page does, and the copied form
 // (whitespace and line breaks collapsed) too, since that is what people paste.
 function bookmarklet(mode, copied = false) {
   const copyButton = { addEventListener(_, cb) { copyButton.click = cb; }, focus() {} };
-  const link = { getAttribute: n => ({ 'data-bookmarklet-kind': 'lobsters-port', 'data-bookmarklet-mode': mode })[n], setAttribute: (n, v) => { link.href = v; },
+  const link = { getAttribute: n => ({ 'data-bookmarklet-kind': 'lobsters-port', 'data-bookmarklet-mode': mode, 'data-bookmarklet-script': packed(mode) })[n], setAttribute: (n, v) => { link.href = v; },
     closest: () => ({ querySelector: () => copyButton }) };
   let clipboard = '';
   vm.runInNewContext(fs.readFileSync(project + 'public/assets/tools_bookmarklets.js', 'utf8'), {
