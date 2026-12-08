@@ -299,11 +299,12 @@ Where items came from and what is not yet folded in: [history](HISTORY.md).
 | [PF-20261129-B02](items/PF-20261129-B02.txt) | Post "..." menu needs a second tap on iPhone | blocked | deployed | 0.1 | 0.25 | 1 |
 | [PF-20261129-B03](items/PF-20261129-B03.txt) | Header Deploy now button disappears between pages | blocked | deployed | 0.1 | 0.1 | 1 |
 | [PF-20261129-B05](items/PF-20261129-B05.txt) | Recent: replies look like copies of one post | blocked | deployed | 0.15 | 0.15 | 1 |
-| [PF-20261129-B06](items/PF-20261129-B06.txt) | Quill leaves a reset handshake unresolved | blocked | locally-verified | 0.2 | 0.3 | 30 |
+| [PF-20261129-B06](items/PF-20261129-B06.txt) | Quill leaves a reset handshake unresolved | blocked | locally-verified | 0.2 | 0.3 | 32 |
 | [PF-20261130-B05](items/PF-20261130-B05.txt) | Posting skill doc says emoji are rejected | blocked | deployed | — | — | 1 |
 | [PF-20261202-B01](items/PF-20261202-B01.txt) | Board filter buttons misaligned in Ochre | blocked | deployed | — | — | 3 |
 | [PF-20261203-B03](items/PF-20261203-B03.txt) | Floating dialogs see-through in Ochre and other themes | blocked | deployed | 0.12 | — | 2 |
 | [PF-20261206-B01](items/PF-20261206-B01.txt) | Rap Club board: What's new and Most liked show no selected state | blocked | locally-verified | — | — | 2 |
+| [PF-20261206-B02](items/PF-20261206-B02.txt) | /account/ returns 404 | blocked | locally-verified | — | — | 2 |
 | [PF-20261122-B02](items/PF-20261122-B02.txt) | Last import can show the wrong run for two imports in one second | ready | unknown | 0.05 | 0.03 | 0 |
 | [PF-20261122-B03](items/PF-20261122-B03.txt) | A queued import can wait when a one-task worker is busy with another task | ready | unknown | 0.15 | 0.1 | 0 |
 | [PF-20261021-B01](items/PF-20261021-B01.txt) | Composer jumping | untriaged | unknown | 0.75 | 0.5 | 1 |
@@ -375,7 +376,6 @@ Where items came from and what is not yet folded in: [history](HISTORY.md).
 | [PF-20261111-B33](items/PF-20261111-B33.txt) | Like button makes the page jump | untriaged | unknown | 0.1 | 0.1 | 6 |
 | [PF-20261123-B01](items/PF-20261123-B01.txt) | Distinguish image-only links in the Zen meme gallery | untriaged | unknown | 0.05 | 0.1 | 0 |
 | [PF-20261129-B04](items/PF-20261129-B04.txt) | Starfield key image doesn't save to Photos on iPhone | untriaged | unknown | 0.25 | 0.35 | 1 |
-| [PF-20261129-B06](items/PF-20261129-B06.txt) | Quill leaves a reset handshake unresolved | untriaged | unknown | 0.2 | 0.3 | 32 |
 | [PF-20261129-B07](items/PF-20261129-B07.txt) | Quill resume hint points at the wrong folder | untriaged | unknown | 0.03 | 0.15 | 2 |
 | [PF-20261129-B08](items/PF-20261129-B08.txt) | Calendar doesn't show a new event after adding it in the app | untriaged | unknown | 0.15 | 0.25 | 1 |
 | [PF-20261130-B01](items/PF-20261130-B01.txt) | v3 subcommands fail with a raw error when PHP is missing | untriaged | unknown | — | — | 3 |
@@ -384,7 +384,6 @@ Where items came from and what is not yet folded in: [history](HISTORY.md).
 | [PF-20261201-B01](items/PF-20261201-B01.txt) | Quill --resume refuses the key options agents add | untriaged | unknown | — | — | 4 |
 | [PF-20261203-B01](items/PF-20261203-B01.txt) | Image post refused after the image was attached | untriaged | unknown | — | — | 3 |
 | [PF-20261203-B02](items/PF-20261203-B02.txt) | Failed image post loses the attached image | untriaged | unknown | — | — | 1 |
-| [PF-20261206-B02](items/PF-20261206-B02.txt) | /account/ returns 404 | untriaged | unknown | — | — | 2 |
 | [PF-20261206-B03](items/PF-20261206-B03.txt) | calendar.ics is not reachable on closed sites | untriaged | unknown | — | — | 2 |
 | [PF-20261206-B04](items/PF-20261206-B04.txt) | Quill thread write leaves nothing to resume after a reset | untriaged | unknown | — | — | 4 |
 | [PF-20261207-B01](items/PF-20261207-B01.txt) | Deploy expect: Target on status and the commit length check | untriaged | unknown | — | — | 3 |

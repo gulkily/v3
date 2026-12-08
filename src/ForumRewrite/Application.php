@@ -1378,6 +1378,12 @@ final class Application
             return;
         }
 
+        // The Key page is the Account page; 302 leaves room for a page here later.
+        if ($path === '/account/' || $path === '/account') {
+            $this->sendRedirect('/account/key/', 'Your account is on the Key page.', 302, [], 'account');
+            return;
+        }
+
         if ($path === '/account/key/' || $path === '/account/key') {
             $this->sendHtml($this->composeAndAccountKeyController()->accountKey(), 200);
             return;
@@ -3026,6 +3032,7 @@ final class Application
         }
 
         if ($path === '/lobby/' || $path === '/lobby'
+            || $path === '/account/' || $path === '/account'
             || $path === '/account/key/' || $path === '/account/key' || $path === '/account/key/share'
             || $path === '/api/auth_challenge' || $path === '/api/authenticate_identity' || $path === '/api/auth_status'
             || $path === '/account/sign-in/' || $path === '/account/sign-in' || $path === '/api/sign_in_readout'
@@ -3101,7 +3108,7 @@ final class Application
             '/compose/thread', '/compose/reply',
             '/unread', '/unread/', '/inbox', '/inbox/', '/api/inbox/unread', '/api/inbox/catch_up', '/staged', '/staged/',
             '/messages', '/messages/', '/messages/inbox', '/messages/sent', '/api/private_messages/conversation', '/api/private_messages/conversations', '/api/private_messages/unread', '/api/private_messages/read',
-            '/account/key', '/account/key/', '/account/key/share', '/account/sign-in', '/account/sign-in/', '/invites', '/invites/',
+            '/account', '/account/', '/account/key', '/account/key/', '/account/key/share', '/account/sign-in', '/account/sign-in/', '/invites', '/invites/',
             '/api', '/api/', '/api/version', '/api/list_index', '/api/checkin',
             '/api/get_thread', '/api/get_post', '/api/get_profile', '/api/get_username', '/api/get_username_claim_cta', '/api/pending_keys',
             '/api/read_model_status', '/api/set_identity_hint', '/api/clear_identity',
