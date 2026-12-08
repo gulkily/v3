@@ -10,7 +10,7 @@ Extended estimates: enabled. No alternatives or work units, so no unit estimates
 
 Storage changes: none
 
-Status: planned; next permitted action: implement.
+Status: implemented and committed; next permitted action: maintainer review.
 
 Original request (the maintainer, #meta #bug, 2026-12-05, https://zenmemes.com/threads/thread-20261205183452-f1cb8d10): "bug: /account/ returns a 404 (there's /account/key, so /account/ should have something." On 2026-12-08 he replied "please take this to PR" (reply-20261208000222-613f2510).
 
@@ -37,10 +37,26 @@ Verification and recovery plan: a new `AccountPathTest` plus the smoke set (`./v
 
 Starting revisions and branch: `fix/account-redirect` from `origin/main` `4072d89`.
 
-Planning commit: pending (plan only, before any implementation).
+Planning commit: `dbc5320` (plan only, before any implementation).
 
 Dated execution history:
-- 2026-12-08: claimed in the item's thread, wrote this plan.
+- 2026-12-08: claimed in the item's thread, wrote and committed this plan (dbc5320), then implemented: one route beside `/account/key` in `Application::handle`, and `/account`, `/account/` added to `membersOnlyRequestAllowed` and `isApplicationRoute` next to `/account/key`. New `tests/AccountPathTest.php`, listed in no smoke file (it runs by name). No corrections.
 
 Study history:
 - 2026-12-08 UTC, intake and execution entry, scope v1. Projected whole cycle 0.05, R1/P2, single exposed Claude rater, after reading the `/account/key` routes and the `/inbox` redirect.
+- 2026-12-08 UTC, closeout. Retrospective 0.05; delivered as scoped, no revisions or split. Active work time not measured. Maintainer fit judgment pending.
+
+Outcome: `/account` and `/account/` answer 302 to `/account/key/` (the Account page) on every site, members-only included, instead of 404. Other `/account/...` paths are unchanged.
+
+Verification:
+- `./v3 test AccountPathTest`: 2 passed; both fail with the route change stashed.
+- `./v3 test --smoke AccountPathTest SignInReadoutTest`: 519 run, 519 passed.
+- Reported condition replayed on a local `php -S` server with `public/router.php`: `/account` and `/account/` 302 to `/account/key/`, `/account/key/` 200, `/account/nothing` still 404. Before the change zenmemes.com answers 404 for both (reply-20261206181303-b33c5f46).
+- `php -l`, `git diff --check`, `./v3 feedback check`, `./v3 feedback index`.
+- Not verified: production, until it is merged and deployed. Full suite not run.
+
+Final review: diff limited to the route and its two allowlist entries in `Application.php`, the new test, this record, the index, ledger, debug log and the item. No dependency, schema, flag or deployment change.
+
+Commit/merge/publication status: completion commit pending at the time of writing (see the PR); not merged or deployed.
+
+Attribution: Claude, 2026-12-08 UTC.
