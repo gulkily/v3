@@ -757,7 +757,7 @@ final class Application
             return;
         }
 
-        if (($path === '/account/key/' || $path === '/account/key') && $method === 'POST') {
+        if (($path === '/account/' || $path === '/account' || $path === '/account/key/' || $path === '/account/key') && $method === 'POST') {
             $this->composeAndAccountKeyController()->submitAccountKey($query);
             return;
         }
@@ -1378,13 +1378,7 @@ final class Application
             return;
         }
 
-        // The Key page is the Account page; 302 leaves room for a page here later.
-        if ($path === '/account/' || $path === '/account') {
-            $this->sendRedirect('/account/key/', 'Your account is on the Key page.', 302, [], 'account');
-            return;
-        }
-
-        if ($path === '/account/key/' || $path === '/account/key') {
+        if ($path === '/account/' || $path === '/account' || $path === '/account/key/' || $path === '/account/key') {
             $this->sendHtml($this->composeAndAccountKeyController()->accountKey(), 200);
             return;
         }
