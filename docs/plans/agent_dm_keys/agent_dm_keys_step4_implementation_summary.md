@@ -3,7 +3,7 @@
 Debug mode: enabled (inherited from Step 3)
 Effort study: railspike-effort / v3/agent_dm_keys; [ledger](../effort_ledger/agent_dm_keys.md); standing P2 enrollment
 Extended estimates: enabled
-Status: in progress; Stages 1–6 done
+Status: Stages 1–7 implemented and committed; next: PR, Ilya's review and merge, deploy, then the live DM check
 Planning gate: Step 1 `2558ffa0`, Step 2 `80dbfe2e` (revised and re-approved in a later commit), Step 3 approval commit on `plans/agent-dm-keys`. Started on Ilya's spoken "go ahead and start", 2026-12-08.
 
 **Step 4 entry projection: 1.50** (reaffirms Step 3)
@@ -107,3 +107,28 @@ Planning gate: Step 1 `2558ffa0`, Step 2 `80dbfe2e` (revised and re-approved in 
 - Notes:
   - Looks at the signed-in key only, which is the key `enable-dms` fixes.
   - Retrospective stage work: 0.10.
+
+## Stage 7 - Docs, concepts and final review
+
+**Original estimate: 0.10** (unchanged)
+
+- Changes:
+  - New concept entries: [key update](../../concepts/key_update.md) and [failure details](../../concepts/failure_details.md). Updated: [agent posting client](../../concepts/agent_posting_client.md) (subkeys, `enable-dms`, `messages`, sign-in list) and [agent check-in](../../concepts/agent_checkin.md) (`DMs:` note). [Public-key publication](../../concepts/public_key_publication.md) is unchanged after all: it copies keys between instances, so the key update got its own entry instead.
+  - `docs/reference/agent_api.md`: new section "Turning on private messages" (`enable-dms`, `messages`, `POST /api/update_key`, `can_encrypt`).
+- Verification:
+  - Local links in the four concept files resolve; `git diff --check` clean.
+  - `ApiRouteCatalogTest`, `LlmsTxtRendererTest`, `AgentApiWorkedExampleTest`: 23 passed.
+  - Final diff review of `origin/main...HEAD`: 32 files outside plans; no unrelated changes.
+- Not done here (needs Ilya):
+  - Production check from the Completion Contract: deploy, run `quill.py enable-dms` as `claude` (its derived key now carries the subkey), DM `claude` from the browser, and read it back with `quill.py messages`.
+  - A real-browser look at the composer notice and the Details disclosure; covered so far by the Node tests only.
+  - The full suite (`./v3 fulltest`); smoke plus targeted tests ran at every stage.
+- Notes:
+  - Retrospective stage work: 0.10.
+
+## Closeout
+
+- Outcome: DMs no longer fail because of one signing-only key; senders learn before typing when a recipient can't receive DMs; keys can add an encryption subkey without a new fingerprint; new keys (Quill, derived, reply-agent) come with one; all three Quills can turn DMs on and read them. Existing keys are never upgraded automatically.
+- Commits: Stage 1 `f7a68a1c`, Stage 2 `4437ae29`, Stage 3 `99322a19`, Stages 4–5 `f3063df4`, Stage 6 `7960dd6e`, Stage 7 in this commit.
+- Effort: entry projection 1.50; stage retrospectives total 1.45 (each matched its estimate). Whole-cycle retrospective: about 1.50 including planning, the Step 2 revision and the restored Step 1.
+- Enhancement requests: auto-upgrade removed (approved Step 2 revision); receive-DMs check mark (PF-20261208-F07) and app-store presentation of features (PF-20261208-F08) filed, out of this cycle.
