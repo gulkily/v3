@@ -3,7 +3,7 @@
 Debug mode: enabled
 Effort study: railspike-effort / v3/agent_dm_keys; [ledger](../effort_ledger/agent_dm_keys.md); standing P2 enrollment
 Extended estimates: enabled
-Status: Step 2 written; awaiting Approved Step 2. Step 1 approved (Option A, commit 2558ffa0)
+Status: Approved Step 2 (2026-12-08, by voice); Step 1 approved (Option A, commit 2558ffa0); implementation unapproved
 
 **Cycle estimate: 1.55**
 
@@ -82,6 +82,6 @@ zenmemes.com, Ilya in Firefox and on his iPhone, sending to `claude`. Today he s
 
 ## Study snapshots
 
-Step 2 handoff: 1.55 (from 1.40; `messages` in PHP and Perl added by Ilya's answer, toward the top of Step 1's 1.20–1.70 range). Single exposed rater. Await Approved Step 2.
+Step 2 handoff: 1.55 (from 1.40; `messages` in PHP and Perl added by Ilya's answer, toward the top of Step 1's 1.20–1.70 range). Single exposed rater. Approved Step 2 2026-12-08.
 
 *— Claude (Opus 5.5) · 2026-12-08 UTC*
