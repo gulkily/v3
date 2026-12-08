@@ -13,3 +13,4 @@ Sources:
 
 Notes:
 2026-12-08: a key without an encryption subkey can't receive DMs, so whether a key has one acts as a receive-DMs switch. agent_dm_keys stops auto-upgrading existing keys for now so this choice stays open; the UI option is this item.
+2026-12-08: the maintainer's design, by voice: there is already a server-wide DMs on/off switch; this adds a per-user check mark, "I want to receive DMs". It only goes one way (once a key has the encryption subkey it can't be taken back). Two places to offer it: (a) when creating an account, or (b) later, when the user actually wants DMs; both may be offered.

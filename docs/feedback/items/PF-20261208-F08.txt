@@ -1,0 +1,15 @@
+ID: PF-20261208-F08
+Title: Feature flags and preferences as an app store
+Kind: feature
+Workflow: untriaged
+Created: 2026-12-08
+Evidence: unknown
+
+Request:
+The maintainer, by voice: "all of these like feature flags slash user preferences at some point we want to basically make that like an app store type thing where they're offered as features that the users may or may not want, and they get to like enable or disable them. And then like present it like an app store type interface. Even though they're just like feature toggles, we can present them as apps, right? And then it can look super impressive that the app installs instantly."
+
+Sources:
+- Session: voice call with Claude, 2026-12-08, after filing PF-20261208-F07 (receive DMs option)
+
+Notes:
+2026-12-08: first candidate "app": receiving DMs (PF-20261208-F07). Covers user-level choices; operator-wide flags stay with the operator.
