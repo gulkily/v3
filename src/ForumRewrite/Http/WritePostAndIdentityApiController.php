@@ -368,6 +368,20 @@ final class WritePostAndIdentityApiController
         }
     }
 
+    /** POST /api/update_key: a registered key adds validly bound subkeys to itself (turns on DMs). */
+    public function updateKey(string $method, array $query): void
+    {
+        if ($method !== 'POST') {
+            $this->routeServices->sendJson(['status' => 'error', 'error' => 'method not allowed'], 405);
+            return;
+        }
+        try {
+            $this->routeServices->sendJson($this->routeServices->writer()->updatePublicKey($this->routeServices->requestData($query)), 200);
+        } catch (RuntimeException $exception) {
+            $this->routeServices->sendJson($this->routeServices->errorPayload($exception), 400);
+        }
+    }
+
     /**
      * @param array<string, mixed> $query
      */

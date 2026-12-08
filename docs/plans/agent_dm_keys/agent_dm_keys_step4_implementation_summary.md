@@ -3,7 +3,7 @@
 Debug mode: enabled (inherited from Step 3)
 Effort study: railspike-effort / v3/agent_dm_keys; [ledger](../effort_ledger/agent_dm_keys.md); standing P2 enrollment
 Extended estimates: enabled
-Status: in progress; Stages 1–2 done
+Status: in progress; Stages 1–3 done
 Planning gate: Step 1 `2558ffa0`, Step 2 `80dbfe2e` (revised and re-approved in a later commit), Step 3 approval commit on `plans/agent-dm-keys`. Started on Ilya's spoken "go ahead and start", 2026-12-08.
 
 **Step 4 entry projection: 1.50** (reaffirms Step 3)
@@ -43,3 +43,21 @@ Planning gate: Step 1 `2558ffa0`, Step 2 `80dbfe2e` (revised and re-approved in 
   - The check runs gpg once per recipient key on each composer load. Fine at current key counts; worth caching if a user ever has many keys.
   - A connected local copy still checks against its own server, not the source.
   - Retrospective stage work: 0.15.
+
+## Stage 3 - A registered key can add its encryption subkey
+
+**Original estimate: 0.35** (unchanged; range 0.30–0.45)
+
+- Changes:
+  - `KeyUpdateCheck` (new, `src/ForumRewrite/Security/`): same primary key; every current packet kept in order (compared by tag and body); additions only subkeys and their signatures; gpg must keep every subkey on import, so a subkey not validly bound by this primary is refused. Each refusal has its own message.
+  - `OpenPgpKeyInspector::packets()` lists a key's packets for that comparison.
+  - `LocalWriteService::updatePublicKey()` and `POST /api/update_key` (`public_key` = updated armor, `detached_signature` over it made by the current key). Rewrites `records/public-keys/openpgp-<FPR>.asc` and the key inside the identity record, commits, and updates `profiles.public_key` (or rebuilds when the read model isn't current). Listed in the route catalog and `llms.txt`.
+- Verification:
+  - `KeyUpdateCheckTest` (written before the endpoint): a subkey bound by another key, a dropped packet, a different primary key, nothing new, an added non-subkey packet: all refused with their messages; the same key plus a cv25519 subkey accepted with the same fingerprint.
+  - `KeyUpdateWriteTest`: end to end on a temp repo: fingerprint unchanged, `.asc`, identity record and read model updated, Git keeps the old key; signed by another key refused and nothing changed; unregistered key refused.
+  - `./v3 test --smoke` plus the tests above, `ApiRouteCatalogTest`, `LlmsTxtRendererTest`, `AgentApiWorkedExampleTest`: 544 passed.
+- Notes:
+  - The identity record also holds the key, and incremental read-model updates read it from there while full rebuilds read the `.asc`, so both are rewritten to stay in step.
+  - The signed text is the normalized armor (trimmed, one trailing newline), the same normalization other signed writes use.
+  - `docs/reference/agent_api.md` gets its entry in Stage 7.
+  - Retrospective stage work: 0.35.
