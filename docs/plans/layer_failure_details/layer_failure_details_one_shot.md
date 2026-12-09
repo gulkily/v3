@@ -122,6 +122,6 @@ Diff limited to `public/assets/layer_switch.js`, `templates/layout.php`, `tests/
 
 ## Commit/merge/publication status
 
-Implementation commit pending at the time of writing; PR not yet opened.
+Planning commit `c05ed7b69`; implementation commit `e1daa017e` (confirmed with Git); branch `fix/layer-failure-details` pushed; PR #596 open, not merged.
 
 *— Claude · 2026-12-09 UTC · Model: claude-opus-5-5*
