@@ -19,6 +19,11 @@ const themes = (process.env.TAG_UNLOCKS_THEMES || 'light,console,gloss').split('
 const viewports = [{ width: 375, height: 740, label: 'phone' }, { width: 1280, height: 800, label: 'desktop' }];
 const shots = process.env.TAG_UNLOCKS_SHOTS || '';
 if (shots) await mkdir(shots, { recursive: true });
+// The sticky site header can cover a summary that folding just moved; click it from mid-screen.
+async function clickClear(locator) {
+  await locator.evaluate(node => node.scrollIntoView({ block: 'center' }));
+  await locator.click();
+}
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined, headless: true, args: ['--no-sandbox'] });
 const root = await mkdtemp(join(await realpath(tmpdir()), 'tag-unlocks-browser-'));
 let server;
@@ -48,7 +53,7 @@ try {
     assert.match(await summary.innerText(), /closed/i);
     assert.match(await summary.innerText(), /Thread pages have no text version/);
     assert.equal(await closed.locator('.body').isVisible(), false);
-    await summary.click();
+    await clickClear(summary);
     assert.equal(await closed.locator('.body').isVisible(), true);
     assert.equal(await card(page, first).locator('[data-role="post-resolution-summary"]').isVisible(), false);
     assert.equal(await card(page, first).locator('.body').isVisible(), true);
@@ -79,7 +84,7 @@ try {
     await page.waitForFunction(id => document.querySelector(`.post-card[data-post-id="${id}"]`)?.getAttribute('data-resolution') === 'resolved', first);
     assert.equal(await reply.locator('.body').isVisible(), false, 'resolved reply folds');
     assert.match(await reply.locator('[data-role="post-resolution-summary"]').innerText(), /resolved/i);
-    await reply.locator('[data-role="post-resolution-summary"]').click();
+    await clickClear(reply.locator('[data-role="post-resolution-summary"]'));
     assert.equal(await reply.locator('.body').isVisible(), true, 'folded reply expands');
     assert.equal(await reply.locator('[data-tag="resolved"]').isHidden(), true);
     assert.equal(await reply.locator('[data-tag="open"]').isHidden(), false);
@@ -91,7 +96,7 @@ try {
     await card(page, first).hover();
     const reopen = page.waitForResponse(response => /\/api\/apply_post_tag$/.test(response.url()));
     const summary = card(page, first).locator('[data-role="post-resolution-summary"]');
-    if (await summary.count()) await summary.click();
+    if (await summary.count()) await clickClear(summary);
     await card(page, first).locator('[data-tag="open"]').click();
     assert.match(await (await reopen).text(), /status=ok/);
     await page.waitForFunction(id => !document.querySelector(`.post-card[data-post-id="${id}"]`)?.hasAttribute('data-resolution'), first);

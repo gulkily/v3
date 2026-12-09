@@ -799,8 +799,9 @@
   }
 
   // Unified reaction record bytes; must match ReactionRecordParser::build() exactly.
-  function reactionRecord(kind, recordId, created, target, tag, author) {
-    return `Record-ID: ${recordId}\nCreated-At: ${created}\nTarget-Kind: ${kind}\nTarget-ID: ${target}\nOperation: add\nTags: ${tag}\nAuthor-Identity-ID: ${author}\n\n`;
+  function reactionRecord(kind, recordId, created, target, tag, author, actionAt) {
+    return `Record-ID: ${recordId}\nCreated-At: ${created}\nTarget-Kind: ${kind}\nTarget-ID: ${target}\nOperation: add\nTags: ${tag}\nAuthor-Identity-ID: ${author}\n`
+      + (actionAt ? `Action-At: ${actionAt}\n` : "") + "\n";
   }
 
   async function signedReactionFields(kind, target, tag) {
@@ -816,8 +817,10 @@
     window.crypto.getRandomValues(random);
     const suffix = Array.from(random, byte => byte.toString(16).padStart(2, "0")).join("");
     const prefix = kind === "thread" ? "thread-label" : "post-reaction";
-    const created = new Date().toISOString().replace(/\.\d{3}Z$/, "Z");
-    const record = reactionRecord(kind, `${prefix}-${suffix}`, created, target, tag, author);
+    const now = new Date().toISOString();
+    const created = now.replace(/\.\d{3}Z$/, "Z");
+    // A post mark keeps its millisecond so two taps in one second keep their order (PostResolution).
+    const record = reactionRecord(kind, `${prefix}-${suffix}`, created, target, tag, author, kind === "post" ? now : null);
     return { canonical_record: record, detached_signature: await signing.signCanonicalRecord(record) };
   }
 

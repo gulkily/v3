@@ -91,7 +91,7 @@ Storage changes: none.
   - `git diff --check origin/main...HEAD`: clean.
   - `./v3 test --smoke TagsetsTest TagUnlocksTest EditableTagsetsTest ReactionSendOrderTest`: 538 of 538.
   - `node tests/browser/editable_tagsets.mjs`: ok.
-  - `node tests/browser/tag_unlocks.mjs`: **flaky, pre-existing**. Fails about half the time on this branch and on `main` (`origin/main` worktree: 1 pass in 3). See below.
+  - `node tests/browser/tag_unlocks.mjs`: **flaky, pre-existing**. Fails about half the time on this branch and on `main` (`origin/main` worktree: 1 pass in 3). See below. Fixed in Stage 5.
   - Grep for #issue button words in `src`, `templates`, `public/assets`: none left (remaining hits are other features).
   - Full suite not run.
 - Notes:
@@ -101,7 +101,41 @@ Storage changes: none.
 
 ## Closeout (provisional)
 
+- Superseded by the final closeout below, after Stage 5.
 - Approved scope complete: Stages 1 to 4 committed. Contract: labels from the tagsets text, editor preview with labels and warnings, v1 records still load (tested), #issue words only in `resources/tagsets.txt`. Deployment check pending merge.
 - Retrospective scope assessment so far: **0.40**, held. Maintainer comfortable-fit judgment: pending.
+
+*— Claude · 2026-12-09 UTC*
+
+## Stage 5 - Same-second tap order
+
+**Original estimate: 0.12** (added 2026-12-09, approved by Ilya; plan commit `086d6a8`)
+
+**Retrospective: 0.12**
+
+- Changes:
+  - `thread_reactions.js` `signedReactionFields`: a post reaction signs `Action-At` with milliseconds, from the same clock reading as `Created-At`.
+  - `LocalWriteService::signedReactionInput`: accepts that `Action-At` only within `Created-At`'s second and rebuilds the expected bytes with it. Records without it are accepted as before.
+  - `PostResolution::derive`: compares times as instants (`…:07Z` as `…:07.000Z`); record ID only breaks exact ties.
+  - `docs/specs/reaction_record_v1.md`: says so.
+  - `tests/browser/tag_unlocks.mjs`: new `clickClear()` scrolls a folded summary to mid-screen before clicking.
+- Verification:
+  - New `PostResolutionTest` (2 cases; the whole-second against millisecond case fails on the old comparison) and `WriteApiSmokeTest::testSignedPostMarkKeepsItsMillisecondWithinCreatedAtSecond` (same second accepted, a minute earlier refused).
+  - `./v3 test --smoke WriteApiSmokeTest BrowserSigningNormalizationTest PostResolutionTest TagUnlocksTest TagsetsTest EditableTagsetsTest ReactionSendOrderTest`: 862 of 862.
+  - `node tests/browser/tag_unlocks.mjs`: 10 of 10 passes (it failed 3 of 8 with only the ordering fix in place). A kept run's records show claim and open in one second stamped `.040Z` and `.656Z`.
+  - `node tests/browser/editable_tagsets.mjs`: ok.
+  - Full suite not run.
+- Notes:
+  - The flaky test had two pre-existing causes. One was the product bug fixed here. The other was test-only: after a reply folds, its summary can sit under the sticky site header, whose New post button takes the click. `main` hits both.
+  - A page still running an older cached script signs without `Action-At`; the existing per-page `waitForNewSecond` guard still applies to it.
+- Estimate details: as planned; the second cause added test work but stayed within the estimate.
+
+*— Claude · 2026-12-09 UTC*
+
+## Closeout
+
+- Stages 1 to 5 committed. Contract: labels come from the tagsets text; Tag Unlocks previews labels and warnings; v1 records still load; #issue words live only in `resources/tagsets.txt`; state taps keep their order within a second. Deployment check pending merge and deploy.
+- Retrospective scope assessment: **0.50** (0.40 projected, plus Stage 5's approved scope). Maintainer comfortable-fit judgment: pending.
+- Full suite not run.
 
 *— Claude · 2026-12-09 UTC*
