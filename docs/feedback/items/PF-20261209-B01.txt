@@ -1,0 +1,15 @@
+ID: PF-20261209-B01
+Title: Toggle switches show which position is on
+Kind: bug
+Workflow: planned
+Created: 2026-12-09
+Evidence: unknown
+
+Request:
+In some themes it is not clear which position is on for toggle switches. The report attached two crops of the composer's "Formatted text" switch in LCD (amber palette): off is an outlined pill with a muted knob on the left, on is a filled pill with a knob on the right, and the two read alike at a glance because both are dark shapes.
+
+Sources:
+- https://zenmemes.com/threads/thread-20261209020957-a37a1e3c
+
+Notes:
+2026-12-09: filed from the thread while building it (one-shot cycle v3/toggle_switch_clarity, docs/plans/toggle_switch_clarity/toggle_switch_clarity_one_shot.md). The fix adds a check mark to the on state of both toggle switches (the composer's "Formatted text" checkbox and the feature-flag/operations button) and makes the button's on fill survive theme button rules, which had left it looking off in Bubblegum, Spearmint, Sticker, Word 97 and Midnight.
