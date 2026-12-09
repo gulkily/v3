@@ -121,3 +121,20 @@ Storage changes: none. No read-model table, column or index; no new metadata key
 - Estimate details: original scope as planned; no revision.
 
 *— Claude · 2026-12-09 UTC · Model: claude-opus-5-5 (configured; serving model unverified)*
+
+## Stage 6 - The queued rebuild catches up
+
+**Original estimate: 0.1**
+**Retrospective: 0.1**
+
+- Changes:
+  - `ReadModelRebuildTaskHandler` builds with the builder's `catchUp` option, so a build overtaken by posts catches up without the lock. Under the lock it catches up the last commits in the same process (`ReadModelCatchUp`), then swaps. Only a catch-up that can't map the changes builds again; after `UNLOCKED_ATTEMPTS` (2) such misses it builds under the lock, as before.
+  - Page-request slices (`ReadModelRebuildSlice`) are unchanged: they build without `catchUp`.
+- Verification:
+  - `ReadModelRebuildTaskHandlerTest`: the write-during-build test now expects one catch-up and no second build; the under-the-lock test commits an unmapped file each time, so it still reaches the last resort. The two "commit lands just before the metadata write" tests compare through `ReadModelSnapshot` (with `commits`) instead of a dump with row IDs, since a caught-up file numbers rows like a live write; their explicit check that the late commit is in `commits` stays. Passed.
+  - `./v3 test --smoke ReadModelRebuildTaskHandlerTest AutomaticReadModelRebuildTest ReadModelRequestRebuildTest TaskQueueCommandTest ReadModelCatchUpTest PrebuildSwitchTest`: 569 run, 569 passed. Full suite not run.
+- Notes:
+  - Three existing tests changed because their expected behavior changed (build again → catch up); none was weakened to pass: each still checks the write is present and the result equals a fresh build.
+- Estimate details: original scope as planned; no revision.
+
+*— Claude · 2026-12-09 UTC · Model: claude-opus-5-5 (configured; serving model unverified)*

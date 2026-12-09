@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../autoload.php';
 require_once __DIR__ . '/Support/RebuildHistoryFixture.php';
-require_once __DIR__ . '/ReadModelResumeTest.php';
+require_once __DIR__ . '/Support/ReadModelSnapshot.php';
 
 use ForumRewrite\Canonical\CanonicalRecordRepository;
 use ForumRewrite\ReadModel\ReadModelBuilder;
@@ -16,23 +16,25 @@ use ForumRewrite\TaskQueue\ReadModelRebuildTaskHandler;
 /** Queued rebuilds build beside the live file and never drop a write that lands mid-build. */
 final class ReadModelRebuildTaskHandlerTest
 {
-    public function testWriteDuringBuildIsPresentAfterTheSwap(): void
+    public function testWriteDuringBuildIsCaughtUpWithoutBuildingAgain(): void
     {
         $this->withFixture(function (RebuildHistoryFixture $fixture, string $db): void {
             $messages = $this->runHandler($fixture, $db, commitsDuringBuilds: 1);
 
-            assertSame(1, $this->count($messages, 'building again'));
+            assertSame(1, $this->count($messages, 'Read model: caught up 1 commit'));
+            assertSame(0, $this->count($messages, 'building again'));
             assertSame(0, $this->count($messages, 'building under the write lock'));
             $this->assertCurrent($fixture, $db);
         });
     }
 
-    public function testBuildsUnderTheLockAfterRepeatedMisses(): void
+    public function testBuildsUnderTheLockAfterRepeatedChangesItCannotCatchUp(): void
     {
         $this->withFixture(function (RebuildHistoryFixture $fixture, string $db): void {
-            $messages = $this->runHandler($fixture, $db, commitsDuringBuilds: ReadModelRebuildTaskHandler::UNLOCKED_ATTEMPTS);
+            $messages = $this->runHandler($fixture, $db, commitsDuringBuilds: ReadModelRebuildTaskHandler::UNLOCKED_ATTEMPTS, unmapped: true);
 
-            assertSame(ReadModelRebuildTaskHandler::UNLOCKED_ATTEMPTS, $this->count($messages, 'building again'));
+            assertSame(ReadModelRebuildTaskHandler::UNLOCKED_ATTEMPTS, $this->count($messages, 'landed during the build; building again'));
+            assertSame(ReadModelRebuildTaskHandler::UNLOCKED_ATTEMPTS, $this->count($messages, 'catch-up falls back to building again: no catch-up for records/unknown-'));
             assertSame(1, $this->count($messages, 'building under the write lock'));
             $this->assertCurrent($fixture, $db);
         });
@@ -109,8 +111,8 @@ final class ReadModelRebuildTaskHandlerTest
         assertSame(1, (int) $pdo->query("SELECT COUNT(*) FROM commits WHERE sha = '{$head}'")->fetchColumn(), 'the late commit is in the commits table');
         $clean = dirname($db) . '/clean.sqlite3';
         (new ReadModelBuilder($fixture->repository, $clean, new CanonicalRecordRepository($fixture->repository)))->rebuild();
-        $reasonless = static fn (array $d): array => ['metadata' => array_values(array_filter($d['metadata'], static fn (string $r): bool => !str_contains($r, '"rebuild_reason"')))] + $d;
-        assertSame([], ReadModelResumeTest::differences($reasonless(ReadModelResumeTest::dump($clean)), $reasonless(ReadModelResumeTest::dump($db))));
+        // The late commit is caught up, not built again, so row IDs differ as after a live write.
+        assertSame([], ReadModelSnapshot::differences(ReadModelSnapshot::take($clean, true), ReadModelSnapshot::take($db, true)));
     }
 
     public function testTheNextWorkerContinuesAKilledWorkersCandidate(): void
@@ -189,16 +191,20 @@ final class ReadModelRebuildTaskHandlerTest
     }
 
     /** @return list<string> */
-    private function runHandler(RebuildHistoryFixture $fixture, string $db, int $commitsDuringBuilds): array
+    /** @param bool $unmapped commit a file the catch-up can't map, so it falls back to building again */
+    private function runHandler(RebuildHistoryFixture $fixture, string $db, int $commitsDuringBuilds, bool $unmapped = false): array
     {
         $messages = [];
         $commits = 0;
         $handler = new ReadModelRebuildTaskHandler($fixture->repository, $db, null,
-            function (int $taskId, string $message) use ($fixture, &$messages, &$commits, $commitsDuringBuilds): void {
+            function (int $taskId, string $message) use ($fixture, &$messages, &$commits, $commitsDuringBuilds, $unmapped): void {
                 $messages[] = $message;
                 // Validation runs after the build reads every record: commit just before it.
                 if (str_starts_with($message, 'Read model: validating candidate...') && $commits < $commitsDuringBuilds) {
                     $fixture->write('thread-labels', 100 + $commits);
+                    if ($unmapped) {
+                        file_put_contents($fixture->repository . '/records/unknown-' . $commits . '.txt', "x\n");
+                    }
                     $fixture->git('add', '.');
                     $fixture->git('commit', '-qm', 'landed mid-build ' . $commits);
                     $commits++;
