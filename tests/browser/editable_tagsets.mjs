@@ -63,7 +63,7 @@ try {
     } finally { await ctx.close(); }
   }
 
-  // 2. Operator: an error blocks Save; dropping #issue lists the marked thread; adding #event saves and unlocks Attend.
+  // 2. Operator: an error blocks Save; dropping #issue lists the marked thread; adding #event saves and unlocks attend.
   const ctx = await signedIn(operator, viewports[1], 'light', identity);
   try {
     const page = await ctx.newPage();
@@ -100,8 +100,8 @@ try {
     await page.goto(`${base}/threads/${event}`);
     const card = page.locator(`.post-card[data-post-id="${reply}"]`);
     await card.hover();
-    assert.equal(await card.locator('[data-tag="attend"]').innerText(), 'Attend');
-    assert.equal(await card.locator('[data-tag="interested"]').innerText(), 'Interested');
+    assert.equal(await card.locator('[data-tag="attend"]').innerText(), 'attend');
+    assert.equal(await card.locator('[data-tag="interested"]').innerText(), 'interested');
     const tap = page.waitForResponse(response => /\/api\/apply_post_tag$/.test(response.url()));
     await card.locator('[data-tag="attend"]').click();
     assert.match(await (await tap).text(), /status=ok/);
