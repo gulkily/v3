@@ -1,0 +1,27 @@
+ID: PF-20261208-F09
+Title: Most-used tools drift to the top of Tools
+Kind: feature
+Workflow: untriaged
+Created: 2026-12-08
+Evidence: unknown
+Estimate: 0.35
+Impact: 0.3
+
+Request:
+The maintainer, in a Claude chat: "on the tools page, i want the commonly used links to gradually move to the top, making stuff easier to find gradually at the expense of stuff moving around. also, i want most themes to have colored icons. also, looking for other ideas to make things more findable in a sea of like 50 links. also, the site dashboard should be one line with indicator lights that expands to the current view. log as many tasks as you see necessary, please"
+
+This item is the first part: the tools a person opens most should gradually move up the Tools page, so what they use is quicker to find, accepting that buttons move around.
+
+Sources:
+- Session: Claude chat, 2026-12-08, "on the tools page, i want the commonly used links to gradually move to the top"
+
+Done when:
+After a week of normal use, the tools the maintainer opens most sit at or near the top of /tools/ on that device, and nothing jumps while the page is open.
+The order changes a little at a time (no tool climbs from the bottom to the top in one visit).
+With scripts off, or with no history, Tools shows the registry order.
+Preferences has a way to reset the learned order.
+
+Notes:
+2026-12-08: Claude's sketch, for the plan to settle: count opens per tool in this browser (the usage log in public/assets/usage_log.js already sees Tools clicks, but only while recording is on, so this likely needs its own small counter), score with decay so old habits fade, and reorder only on page load, moving each tool at most a step or two per visit. Open question: move tools within their group, or lift the top few into a "Frequent" row above the groups (keeps groups intact, which helps people who remember the layout). Whether the Tools bar inside each tool follows the same order is also open; the concept (docs/concepts/tools_launcher.md) says the page and the bar never drift apart.
+2026-12-08: related: PF-20261208-F12 (pinned tools never move) softens the cost of things moving around.
+Rated by Claude when filed (from the item text and the code; impact awaits the maintainer).

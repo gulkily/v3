@@ -1,0 +1,27 @@
+ID: PF-20261208-F10
+Title: Coloured tool and nav icons in most themes
+Kind: feature
+Workflow: untriaged
+Created: 2026-12-08
+Evidence: unknown
+Estimate: 0.5
+Impact: 0.25
+
+Request:
+The maintainer, in a Claude chat: "on the tools page, i want the commonly used links to gradually move to the top, making stuff easier to find gradually at the expense of stuff moving around. also, i want most themes to have colored icons. also, looking for other ideas to make things more findable in a sea of like 50 links. also, the site dashboard should be one line with indicator lights that expands to the current view. log as many tasks as you see necessary, please"
+
+This item is the icons part: most themes should have coloured icons.
+
+Sources:
+- Session: Claude chat, 2026-12-08, "on the tools page, i want the commonly used links to gradually move to the top"
+
+Done when:
+Most themes (not only the eight that have icon sets today) show a coloured icon on every Tools button, Tools bar link and Tools group heading.
+Each icon reads clearly in that theme's light and dark backgrounds.
+NavIconSetsTest still passes and covers the new set or sets.
+
+Notes:
+2026-12-08: today public/assets/theme-nav-icons.css has three sets covering eight themes: pixel art (word97, chicago, midnight), smooth lines (gloss, glossdark, engagify, spearmint) and cute pixel art (bubblegum). The rest (light, dark, arena, sticker, underground, zalgo, vapor, lcd, console, forge and others) show labels only.
+2026-12-08: Claude's suggestion: one default coloured set that every theme without its own set gets, perhaps tinted from each theme's colour tokens so it fits without a set per theme; themes that want their own look can still override it later. Some themes may want no icons (console, lcd); the plan should list which.
+2026-12-08: AGENTS.md requires every new destination to get an icon in every set, so a default set adds one more set to keep in step.
+Rated by Claude when filed (from the item text and the code; impact awaits the maintainer).

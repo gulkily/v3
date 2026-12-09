@@ -1,0 +1,26 @@
+ID: PF-20261208-F15
+Title: Status dashboard as one line of lights that expands
+Kind: feature
+Workflow: untriaged
+Created: 2026-12-08
+Evidence: unknown
+Estimate: 0.25
+Impact: 0.3
+
+Request:
+The maintainer, in a Claude chat: "on the tools page, i want the commonly used links to gradually move to the top, making stuff easier to find gradually at the expense of stuff moving around. also, i want most themes to have colored icons. also, looking for other ideas to make things more findable in a sea of like 50 links. also, the site dashboard should be one line with indicator lights that expands to the current view. log as many tasks as you see necessary, please"
+
+This item is the dashboard part: the site status dashboard (the cockpit annunciator on Tools) should be a single line of indicator lights that expands into the current full view.
+
+Sources:
+- Session: Claude chat, 2026-12-08, "on the tools page, i want the commonly used links to gradually move to the top"
+
+Done when:
+On /tools/ the annunciator shows as one line: a small light per module in its level colour, plus Site mode, taking about one line of height on desktop and phone.
+Clicking or tapping the line expands it to today's two-row view, and collapses it again.
+With scripts off it still expands (a details element or similar).
+
+Notes:
+2026-12-08: open questions for the plan: whether the expanded or collapsed state is remembered in this browser, and whether a warning-level light opens it on its own. The light row could reuse the header status pill's styling.
+2026-12-08: fits the operator cockpit epic (docs/plans/operator_cockpit_checklist.md); the annunciator is templates/partials/annunciator.php.
+Rated by Claude when filed (from the item text and the code; impact awaits the maintainer).
