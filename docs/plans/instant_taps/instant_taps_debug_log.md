@@ -40,3 +40,25 @@
 - `step3_development_plan_do.md`, Known user replay rule: useful; Stage 1 turns the recording's failures into failing tests, and Stage 8 replays them on Ilya's iPhone. Retain.
 - Finding while planning: `navCopyTarget` returns nothing when the worker sees the phone offline, so kept copies were never used offline. Added Stage 3.
 - Uncertain: Stage 6 replaces Step 2's risk mitigation (a second list in the page) with a swap from the kept copy. The requirement is unchanged, so no renewed Step 2 approval was requested; the change is named in Key Risks.
+
+## 2026-12-09 UTC — Step 4
+
+*— Claude · 2026-12-09 UTC · Model: Claude Opus 5.5 (claude-opus-5-5)*
+
+### Necessary/useful instructions
+
+- `step3_development_plan_do.md`, Known user replay rule, carried into Step 4 Stage 1: writing the failing check first exposed that kept copies were never used offline (the old check simulated offline by killing the server). Retain.
+- Ilya's preference, fix tests already failing on the base commit: surfaced and fixed `offline_compose.mjs` and `board_compose_focus.mjs`. Retain.
+- `step4_implementation_do.md`, Stage Boundary Protocol: one commit per stage kept the Stage 4 side effect (side pane) easy to trace to its stage. Retain.
+
+### Redundant/unnecessary instructions
+
+- None noted.
+
+### Inapplicable instructions
+
+- `step4_implementation_after.md`, PR handoff: no push access in this session, so no PR. Suggest the handoff name a fallback (a git bundle or patch file) when pushing is blocked.
+
+### Uncertain assessments
+
+- `./v3 test --smoke <Name>` with one name reported only the smoke count in Stages 2–3; it is unclear whether the named test ran. Recorded as a correction in the Step 4 summary rather than rewriting those stage records.
