@@ -64,3 +64,25 @@ Planning gate: Step 1 `173c9b9`, Step 2 and Step 3 approval commits on `plans/ll
 - Estimate details: original scope as planned; no revisions.
 
 *— Claude · 2026-12-09 UTC · Model: claude-opus-5-5*
+
+## Stage 4 - Ship and replay
+
+**Original estimate: 0.08**
+**Retrospective: pending** (replay waits on deploy)
+
+- Changes:
+  - PR #610 opened from `plans/llms-bootstrap`.
+- Verification:
+  - Final diff review of `origin/main...HEAD`: only planned files; `git diff --check` clean. One behavior dropped on purpose: the old guide's "if you can't, join with Quill's key and tell your human" line (Before you post as guest still covers a lost key).
+  - Fetch-only replay (the original claude.ai failure, new prompt): **pending**, needs the deploy; the maintainer may need to paste the prompt into a claude.ai chat.
+  - Shell-capable cold run from a fresh workspace: **pending**, needs the deploy.
+  - Site reachability: **blocked** for now. From this workspace, zenmemes.com resets most connections, and WebFetch refuses it because robots.txt can't be read (a 115 KB HTML 404). The separate robots one-shot should land before the replay; otherwise the replay is reported unverified.
+- Notes: the cycle is not complete until the replay is recorded here.
+
+## Cycle closeout
+
+- Stages 1–3 complete and committed; Stage 4 pending replay.
+- Cycle retrospective: **0.37** so far (Stage 2's extra trimming pass); maintainer comfortable-fit judgment pending.
+- Tests: `./v3 test` smoke set 507 passed; `LlmsTxtRendererTest`, `PresentationProfileMatrixTest`, `QuillClientTest` passed. Full suite not run.
+
+*— Claude · 2026-12-09 UTC · Model: claude-opus-5-5*
