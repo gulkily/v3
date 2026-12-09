@@ -1,0 +1,24 @@
+ID: PF-20261208-F12
+Title: Pin tools so they stay put
+Kind: feature
+Workflow: untriaged
+Created: 2026-12-08
+Evidence: unknown
+Estimate: 0.2
+Impact: 0.15
+
+Request:
+The maintainer, in a Claude chat: "on the tools page, i want the commonly used links to gradually move to the top, making stuff easier to find gradually at the expense of stuff moving around. also, i want most themes to have colored icons. also, looking for other ideas to make things more findable in a sea of like 50 links. also, the site dashboard should be one line with indicator lights that expands to the current view. log as many tasks as you see necessary, please"
+
+This item is one of Claude's ideas for the "more findable" part: let a person pin a few tools. Pinned tools sit at the top in the order chosen and never move, so the learned order in PF-20261208-F09 can shuffle the rest without moving what they rely on.
+
+Sources:
+- Session: Claude chat, 2026-12-08, "on the tools page, i want the commonly used links to gradually move to the top"
+
+Done when:
+Each tool on /tools/ can be pinned and unpinned in this browser; pinned tools show first, in a stable order, on Tools and in the Tools bar.
+Pins survive reloads and can be cleared from Preferences.
+
+Notes:
+2026-12-08: Claude's suggestion, not yet reviewed by the maintainer. Probably best planned together with PF-20261208-F09 (same storage, same reorder code).
+Rated by Claude when filed (from the item text and the code; impact awaits the maintainer).
