@@ -94,6 +94,47 @@ NODE);
         assertSame(2, $result['lookups']);
     }
 
+    public function testVerifiesOlderSha1EdDsaSignaturesThatOpenPgpJsRejects(): void
+    {
+        $result = $this->runScript(<<<'NODE'
+const fs = require('fs'), vm = require('vm'), path = require('path');
+global.crypto = require('crypto').webcrypto;
+vm.runInThisContext(fs.readFileSync(process.argv[2], 'utf8'));
+const fixtures = path.join(path.dirname(process.argv[1]), '../../tests/fixtures/openpgp_weak_hash_dm');
+const fixture = (name) => fs.readFileSync(path.join(fixtures, name), 'utf8');
+let flipLiteral = false;
+const api = Object.assign({}, openpgp, { async decrypt(options) {
+  const result = await openpgp.decrypt(options);
+  if (flipLiteral && options.format === 'binary') { const data = new Uint8Array(result.data); data[0] ^= 1; return Object.assign({}, result, { data }); }
+  return result;
+} });
+global.window = { crypto: global.crypto, localStorage: { getItem(key) { return key === 'forum_pki_private_key' ? fixture('secret-key.asc') : ''; } },
+  __forumBrowserIdentity: { async ensureOpenPgpApi() { return api; } } };
+global.document = { addEventListener() {}, querySelectorAll() { return []; } };
+vm.runInThisContext(fs.readFileSync(process.argv[1], 'utf8'));
+(async () => {
+  const read = (name, keys) => window.ForumPrivateMessageReader.decryptEnvelope({ encryptedEnvelope: fixture(name), senderPublicKeyArmors: keys });
+  const other = await openpgp.generateKey({ type: 'ecc', curve: 'ed25519', userIDs: [{ name: 'other' }], format: 'armored' });
+  const binary = await read('sha1-binary.asc', [fixture('public-key.asc')]);
+  const text = await read('sha1-text.asc', [fixture('public-key.asc')]);
+  const wrongKey = await read('sha1-binary.asc', [other.publicKey]);
+  flipLiteral = true;
+  const tampered = await read('sha1-binary.asc', [fixture('public-key.asc')]);
+  process.stdout.write(JSON.stringify({ binary, text, wrongKey, tampered }));
+})().catch((error) => { process.stderr.write(error.stack || String(error)); process.exit(1); });
+NODE);
+
+        foreach (['binary', 'text'] as $mode) {
+            assertSame('verified', $result[$mode]['kind'], $mode);
+            assertSame("Héllo from an older client.\nSecond line.\n", $result[$mode]['plaintext'], $mode);
+            assertStringContains('SHA-1', $result[$mode]['note'], $mode);
+        }
+        assertSame('bad-signature', $result['wrongKey']['kind']);
+        assertSame('unknown-key', $result['wrongKey']['reason']);
+        assertSame('bad-signature', $result['tampered']['kind']);
+        assertTrue(!isset($result['tampered']['plaintext']));
+    }
+
     /** @return array<string, mixed> */
     private function runScript(string $script): array
     {
