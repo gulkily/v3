@@ -89,6 +89,8 @@ The main fix for "takes a long time": the rebuild still takes as long, but nobod
 
 Split off from `deploy_prebuild` at its Step 1 (2026-12-09). Owns the HEAD-moved catch-up first moved out of `rebuild_resume` (Option C there).
 
+[Plans](deploy_prebuild_catchup/deploy_prebuild_catchup_step1_solution_assessment.md); Step 1 approved 2026-12-09 (Option B): one diff from the candidate's HEAD to HEAD; each touched post, thread and identity is refreshed once from the files on disk; feature-flag changes replay per commit; `commits` rows are added. Kinds that live writes rebuild for, and history rewrites, build again.
+
 - [ ] The catch-up is a new piece that applies a range of commits to a candidate by mapping each commit's files to incremental-updater calls; a file it can't map falls back to building again
 - [ ] The prebuild's switch uses it instead of building again, so writes are never held for a whole build
 - [ ] The queued rebuild's behind-HEAD path uses it too, dropping its build under the write lock
