@@ -175,7 +175,7 @@ final class TagUnlocksTest
             $root = $this->card($this->render($app, '/threads/root-001'), 'root-001');
             assertStringContains('data-resolution="resolved"', $root);
             assertSame(0, preg_match('/data-role="post-state-label"[^>]*hidden/', $root));
-            assertSame(1, preg_match('/post-resolution-state[^>]*>Resolved</', $root));
+            assertSame(1, preg_match('/post-resolution-state[^>]*>resolved</', $root));
 
             $writer->applyPostTag(['post_id' => 'reply-001', 'tag' => 'closed', 'author_identity_id' => self::APPROVED]);
             $reply = $this->card($this->render($app, '/threads/root-001'), 'reply-001');
@@ -193,23 +193,23 @@ final class TagUnlocksTest
             $app = new Application(dirname(__DIR__), $root, $database, dirname($database, 2) . '/public');
             $reply = $this->card($this->render($app, '/threads/root-001'), 'reply-001');
             assertSame(0, preg_match('/data-tag="claimed"[^>]*hidden/', $reply));
-            assertStringContains('>Claim</button>', $reply);
-            assertStringContains('>Resolve</button>', $reply);
-            assertStringContains('>Close</button>', $reply);
-            assertSame(1, preg_match('/data-tag="resolved"\s+data-applied-label="Resolved"/', $reply), 'the applied label stays past tense');
-            assertSame(1, preg_match('/data-tag="claimed"\s+data-applied-label="Claimed"/', $reply));
-            assertStringNotContains('>Resolved</button>', $reply);
+            assertStringContains('>claim</button>', $reply);
+            assertStringContains('>resolve</button>', $reply);
+            assertStringContains('>close</button>', $reply);
+            assertSame(1, preg_match('/data-tag="resolved"\s+data-applied-label="resolved"/', $reply), 'the applied label stays past tense');
+            assertSame(1, preg_match('/data-tag="claimed"\s+data-applied-label="claimed"/', $reply));
+            assertStringNotContains('>resolved</button>', $reply);
 
             $writer->applyPostTag(['post_id' => 'reply-001', 'tag' => 'claimed', 'author_identity_id' => self::APPROVED, 'action_at' => '2026-11-13T10:00:00Z']);
             $name = (string) (new PDO('sqlite:' . $database))->query("SELECT COALESCE(NULLIF(username, ''), fallback_label) FROM profiles WHERE identity_id = '" . self::APPROVED . "'")->fetchColumn();
             assertSame(true, $name !== '');
             $reply = $this->card($this->render($app, '/threads/root-001'), 'reply-001');
             assertStringContains('data-resolution="claimed"', $reply);
-            assertStringContains('>Claimed by ' . htmlspecialchars($name) . '</span>', $reply);
+            assertStringContains('>claimed by ' . htmlspecialchars($name) . '</span>', $reply);
             assertSame(1, preg_match('/<details class="post-resolution" data-role="post-resolution" open>/', $reply), 'claimed replies stay unfolded');
             assertSame(1, preg_match('/data-tag="claimed"[^>]*hidden/', $reply));
             assertSame(0, preg_match('/data-tag="resolved"[^>]*hidden/', $reply));
-            assertStringContains('>Unclaim</button>', $reply);
+            assertStringContains('>unclaim</button>', $reply);
 
             assertStringContains("Resolution: claimed\nClaimed-By: " . $name . "\n", $this->render($app, '/api/get_post?post_id=reply-001'));
             assertStringContains('[reply-001] (claimed by ' . $name . ') Reply body.', $this->render($app, '/api/get_thread?thread_id=root-001'));
@@ -219,8 +219,8 @@ final class TagUnlocksTest
             $writer->applyPostTag(['post_id' => 'reply-001', 'tag' => 'resolved', 'author_identity_id' => self::APPROVED, 'action_at' => '2026-11-13T10:05:00Z']);
             $reply = $this->card($this->render($app, '/threads/root-001'), 'reply-001');
             assertSame(1, preg_match('/<details class="post-resolution" data-role="post-resolution">/', $reply));
-            assertStringContains('>Reopen</button>', $reply);
-            assertSame(1, preg_match('/data-tag="open"\s+data-applied-label="Reopen"/', $reply), 'thread_reactions.js maps Reopen to "Reopened."');
+            assertStringContains('>reopen</button>', $reply);
+            assertSame(1, preg_match('/data-tag="open"\s+data-applied-label="reopen"/', $reply), 'thread_reactions.js maps reopen to "reopened."');
         });
     }
 
@@ -239,7 +239,7 @@ final class TagUnlocksTest
             file_put_contents($root . '/records/instance/tagsets.txt', "Parent: meta\nUnlocks: flag\n");
             \ForumRewrite\Support\Tagsets::forget();
             $app = new Application(dirname(__DIR__), $root, $database, dirname($database, 2) . '/public');
-            assertStringContains('>Claim</button>', $this->card($this->render($app, '/threads/root-001'), 'reply-001'));
+            assertStringContains('>claim</button>', $this->card($this->render($app, '/threads/root-001'), 'reply-001'));
         });
     }
 
