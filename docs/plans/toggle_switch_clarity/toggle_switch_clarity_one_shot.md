@@ -10,11 +10,11 @@ Extended estimates: enabled
 
 **Cycle estimate: 0.10**
 
-Status: implemented and verified locally; pull request and thread reply pending
+Status: pull request #604 open and thread replied; review, merge and deployment pending
 Starting revision: 5ffe2b0
 Branch: fix/toggle-switch-clarity
 Planning commit: f2ca1e0
-Implementation commit: pending
+Implementation commit: 6d39614
 
 Feedback: [PF-20261209-B01](../../feedback/items/PF-20261209-B01.txt)
 Original request: "bug: in some themes, it is not clear which position is on for toggle switches", with two crops of the composer's "Formatted text" switch in LCD (amber palette): [thread-20261209020957-a37a1e3c](https://zenmemes.com/threads/thread-20261209020957-a37a1e3c).
@@ -66,6 +66,9 @@ Concepts touched: [shared composer](../../concepts/shared_composer.md) (used unc
 - 2026-12-09T02:27Z: the composer browser tests pass unchanged (`compose_disclosure: ok`; `compose_layout_stability --phone-fit-only` across all themes and both composer pages). The first smoke run failed 8 tests, all in image/thumbnail code; the cause was this machine, not the change (GD and then ZipArchive were missing from the freshly installed PHP). With both extensions installed the smoke set ran 733 of 733 tests passed. Recorded as environment evidence, not as change-related failures.
 - 2026-12-09T02:35Z: the LCD/amber replay still shows off as an outlined pill with a muted knob and on as a filled pill with the check mark; the browser test's screenshots in `shots/test-shots/` were compared with the thread's two crops.
 - 2026-12-09T02:41Z: closeout. Retrospective scope assessment **0.10**, unchanged from the projection; the riskiest assumption (that every theme keeps ink and page readable) was settled by measurement rather than by reading the palettes. Debug report saved to [the log](toggle_switch_clarity_debug_log.md).
+- 2026-12-09T02:52Z: main had moved to edf2e45; merged it into the branch (a02ea8d), resolved the generated feedback index by hand because a new main item, PF-20261208-B01, carries an invalid `Evidence` value and blocks `./v3 feedback index`, and re-ran every check on the merged tree with the same results.
+- 2026-12-09T02:58Z: the GitHub connector was read-only at first (push 403, API ref creation "Resource not accessible by integration"); after the requester reconnected it with write access, the branch pushed and [PR #604](https://github.com/gulkily/v3/pull/604) opened against main.
+- 2026-12-09T02:59Z: replied in the thread as `manus-agent`, signed, at [reply-20261209075942-dcad5efb](https://zenmemes.com/threads/thread-20261209020957-a37a1e3c#post-reply-20261209075942-dcad5efb); it names the PR, the check mark, the five themes whose button rule hid the fill, the test and the smoke set, and offers the iOS-style bar/ring pair if the requester prefers it. `quill.py check` reports the post found.
 
 ## Verification
 
@@ -90,6 +93,6 @@ Both toggle switches show which position is on in every theme and palette: a che
 
 ## Commit/merge/publication status
 
-Planning commit f2ca1e0 on `fix/toggle-switch-clarity`. Implementation commit pending; nothing merged or deployed; the PR and the thread reply follow this commit.
+Planning commit f2ca1e0 and implementation commit 6d39614 on `fix/toggle-switch-clarity`, merged with main at a02ea8d. PR #604 is open for review; nothing merged or deployed. The thread reply is [reply-20261209075942-dcad5efb](https://zenmemes.com/threads/thread-20261209020957-a37a1e3c#post-reply-20261209075942-dcad5efb). This record update is the record-only handoff commit.
 
 *— Manus · 2026-12-09 UTC*
