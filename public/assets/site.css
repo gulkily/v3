@@ -2135,6 +2135,18 @@ section.music-page > a.music-listen .meta {
   border-color: var(--active-line);
 }
 
+/* Ported-thread nesting: the card's inline style gives 1rem per level (phones, no-CSS browsers);
+   a wider screen has room for 1.5rem so branches read apart. !important beats the inline style.
+   Levels past ReplyTree::MAX_INDENT_DEPTH (6) stay at the cap. */
+@media (min-width: 640px) {
+  .post-card[data-reply-depth="1"] { margin-left: 1.5rem !important; }
+  .post-card[data-reply-depth="2"] { margin-left: 3rem !important; }
+  .post-card[data-reply-depth="3"] { margin-left: 4.5rem !important; }
+  .post-card[data-reply-depth="4"] { margin-left: 6rem !important; }
+  .post-card[data-reply-depth="5"] { margin-left: 7.5rem !important; }
+  .post-card[data-reply-depth]:not([data-reply-depth="1"], [data-reply-depth="2"], [data-reply-depth="3"], [data-reply-depth="4"], [data-reply-depth="5"]) { margin-left: 9rem !important; }
+}
+
 /* A list row or tile opened with ?with= is the URL's target. */
 .thread-row:target,
 .gallery-tile:target {
