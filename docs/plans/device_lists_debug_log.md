@@ -21,3 +21,20 @@ No supported findings.
 ### Uncertain assessments
 
 - `RAILSPIKE.md`, Checkpoints, Intake: the intake estimate was inherited from a sibling cycle's option by the same exposed rater. The instructions cover disclosure but not whether an inherited option estimate counts as this cycle's intake. Clarify.
+
+## 2026-12-09 UTC — Step 1, revision 1
+
+*— Claude · 2026-12-09 UTC · Model: Claude Opus 5.5 (claude-opus-5-5)*
+
+### Necessary/useful instructions
+
+- `step1_solution_assessment.md`, Review and revision ("Preserve the Original Query; record the revised direction separately"): kept the query intact and gave Ilya's two follow-ups their own section. Retain.
+- `RAILSPIKE.md`, score semantics ("distinguish new understanding from changed scope"): the move from B to D is changed scope; A's rerating is new understanding. Retain.
+
+### Redundant/unnecessary instructions
+
+No supported findings.
+
+### Uncertain assessments
+
+- `RAILSPIKE.md`, Agent attribution: when the same agent revises its own whole artifact, a "Revised by" line under one footer is ambiguous about which options changed. Clarify whether per-option revision lines are expected.
