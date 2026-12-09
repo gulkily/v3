@@ -309,14 +309,15 @@
 .compose-options-row input[type="number"] { flex: 0 0 auto; width: 6rem; min-height: 36px; margin: 0; padding: .3rem .65rem; font: inherit; text-align: right; }
 .compose-options-row select { flex: 0 1 auto; width: auto; max-width: 60%; min-height: 36px; margin: 0; padding: .3rem 1.9rem .3rem .65rem; font: inherit; color: inherit; border: 1px solid var(--line); border-radius: .5rem; background: var(--input-bg, Canvas) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23888' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right .65rem center; appearance: none; -webkit-appearance: none; }
 /* The switch is the checkbox itself, so the form still posts without script. */
-/* Colors come from each theme's text and page colors, which always contrast:
-   off is an outline with a muted knob, on is filled with the text color and
-   its knob carries a check mark, so the state does not rest on colour alone.
-   :root raises it above themes' generic input rules. */
+/* Colors come from each theme's ok, text and page colors, which always
+   contrast: off is an outline with a muted knob, on is a pale wash of the ok
+   color and its knob carries a check mark, so the state reads light and green
+   and does not rest on colour alone. :root raises it above themes' generic
+   input rules. */
 :root .compose-options .compose-switch { appearance: none; -webkit-appearance: none; flex: 0 0 auto; position: relative; width: 2.6rem; height: 1.6rem; min-height: 0; margin: 0; padding: 0; border: 2px solid var(--ink-soft, currentColor); border-radius: 999px; background: transparent; box-shadow: none; cursor: pointer; transition: background-color .15s, border-color .15s; }
 :root .compose-options .compose-switch::after { content: ""; position: absolute; top: .15rem; left: .15rem; width: 1rem; height: 1rem; border-radius: 50%; background: var(--ink-soft, currentColor); transition: transform .15s, background-color .15s; }
-:root .compose-options .compose-switch:checked { background: var(--ink, currentColor); border-color: var(--ink, currentColor); }
-:root .compose-options .compose-switch:checked::after { background: var(--page-bg, Canvas); transform: translateX(1rem); content: "\2713"; display: grid; place-items: center; font: 700 .62rem/1 var(--ui-font, sans-serif); color: var(--ink, currentColor); }
+:root .compose-options .compose-switch:checked { background: color-mix(in srgb, var(--status-ok, currentColor) 24%, var(--page-bg, Canvas)); border-color: var(--status-ok, currentColor); }
+:root .compose-options .compose-switch:checked::after { background: var(--ink, currentColor); transform: translateX(1rem); content: "\2713"; display: grid; place-items: center; font: 700 .62rem/1 var(--ui-font, sans-serif); color: var(--page-bg, Canvas); }
 .compose-switch:focus-visible, .compose-options-row select:focus-visible { outline: 3px solid var(--accent-color, #356bd8); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { :root .compose-options .compose-switch, :root .compose-options .compose-switch::after, .compose-disclosure > summary::after { transition: none; } }
 
