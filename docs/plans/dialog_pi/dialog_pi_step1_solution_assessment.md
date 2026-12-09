@@ -47,7 +47,7 @@ Main dialogs on the pages the mitrapclub front page links to (nav from the [inve
 
 ## Option A: A π toggle inside each main dialog, CSS only (recommended)
 
-Each main dialog starts with a small π: a real checkbox styled as the π, labeled "Show more options", sitting in the dialog's top-right corner. A rule like `.pi-toggle:checked ~ * .layer-advanced { display: revert }` shows only that dialog's advanced parts. A tiny script also opens that dialog's `data-layer-expand` disclosures when its π is checked. `autocomplete="off"` keeps browsers from restoring the check on Back, so every load starts closed.
+Each main dialog starts with a small π: a real checkbox styled as the π, sitting in the dialog's top-right corner. It carries no title, tooltip or label text beyond the π glyph itself (Ilya, Dec 8), so a screen reader announces it as "pi, checkbox". A rule like `.pi-toggle:checked ~ * .layer-advanced { display: revert }` shows only that dialog's advanced parts. A tiny script also opens that dialog's `data-layer-expand` disclosures when its π is checked. `autocomplete="off"` keeps browsers from restoring the check on Back, so every load starts closed.
 
 The global π, `/layer?toggle=advanced` and the advanced bit's use in `/layer.css` and `layer_switch.js` go away; the cookie keeps its format so the beginner switch is untouched. Advanced parts outside any main dialog (see open question 1) get decided one by one.
 
