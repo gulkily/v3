@@ -4,7 +4,7 @@ Debug mode: enabled; inherited from Step 3.
 Effort study: railspike-effort / v3/dialog_pi; standing P2 enrollment; [ledger](../effort_ledger/dialog_pi.md).
 **Cycle estimate: 0.80**
 Storage changes: none.
-Status: Stages 1–5 built; PR open, merge, deploy and iPhone check pending. Step 3 approved and committed as 69221ec on plans/dialog-pi; main merged in as 1610c25 (layer failure details).
+Status: Stages 1–5 built; PR #600 open, merge, deploy and iPhone check pending. Step 3 approved and committed as 69221ec on plans/dialog-pi; main merged in as 1610c25 (layer failure details).
 
 # Per-dialog π: implementation summary
 
