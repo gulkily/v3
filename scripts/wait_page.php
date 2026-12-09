@@ -10,7 +10,7 @@ use ForumRewrite\Support\DeploymentSettings;
 use ForumRewrite\Support\LocalRepositoryBootstrap;
 
 $usage = "Usage: ./v3 wait-page refresh|status [--repository-root=PATH --database-path=PATH --public-root=PATH]\n"
-    . "refresh renders the wait page through the site's layout and saves it; each finished rebuild does this on its own.\n"
+    . "refresh renders the wait page through the site's layout and saves it; each finished rebuild, including ./v3 rebuild, does this on its own.\n"
     . "status shows whether a saved wait page is in use.\n";
 $arguments = [];
 $paths = [];
