@@ -63,3 +63,27 @@ Storage changes: none. No read-model table, column or index; task-queue database
 - Estimate details: original scope as planned; no revision.
 
 *— Claude · 2026-12-09 UTC · Model: claude-opus-5-5 (configured; serving model unverified)*
+
+## Stage 3 - Deploy starts a prebuild
+
+**Original estimate: 0.15**
+**Retrospective: 0.15**
+
+- Changes:
+  - New `src/ForumRewrite/Deploy/Prebuild.php`: the prebuild record (`state/prebuild.txt`, `Key: value`, written atomically), `decide()` (schema versions of both commits by `git show`, the site flag, and whether the target has `prebuild-candidate`), `start()` (export by `git archive` to `state/prebuild/<commit>/`, record, queue the build), `poke()`, `clear()` (record, export and prebuild candidates).
+  - The build is queued through `AutomaticReadModelRebuild::request()` under its own recovery reason, `deploy_prebuild`. So it gets cycle 1's worker start, dead-worker restart and attempt limit without a new task type. A new prebuild resets that reason's used-up attempts.
+  - `AppUpdate::deploy()` takes `$prepare` (default true). A schema change returns the outcome `preparing` and leaves HEAD; the attempt is logged, nothing enters the history. While a prebuild runs, a deploy is refused (`preparing`). Without preparing, the deploy stops it, then goes ahead and says so.
+  - Today's path runs when versions can't be read, match, the flag is off, the target can't build, or starting fails; the result message names the last three.
+  - Site flag `FORUM_DEPLOY_PREBUILD_ENABLED` ("Prepare schema updates"), on by default.
+  - `TaskQueueWorker`: a queued deploy that answers `preparing` completes its task instead of failing it.
+- Verification:
+  - New `DeployPrebuildTest` (8 tests): a bump prepares and leaves the code; same schema deploys as today; flag off and a target without the command switch first; a failed queue leaves no record or export; a second deploy is refused; Deploy without preparing stops it and ships the newest commit; a queued deploy that prepares completes its task. Passed.
+  - `FeatureFlagEvaluatorTest::testRegistryListsCurrentPublicFlags` expected the old list; added the flag there.
+  - `./v3 test --smoke DeployPrebuildTest AppUpdateTest FeatureFlagEvaluatorTest DeployPageTest TaskQueueCommandTest`: 590 run, 590 passed. Full suite not run.
+- Notes:
+  - Rollback still takes today's path; Stage 7 routes it through the same `startPrebuild()`.
+  - The export takes the deploy lock for about 0.3 s (Stage 1); no need to release it early.
+  - Deviation from Step 3 wording: the task keeps the shared `read-model` deduplication key and is told apart by the record, not by its key. A rebuild already queued by the serving code is absorbed into the prebuild, whose switch brings fresh data anyway.
+- Estimate details: original scope as planned; no revision.
+
+*— Claude · 2026-12-09 UTC · Model: claude-opus-5-5 (configured; serving model unverified)*

@@ -186,7 +186,7 @@ final class TaskQueueWorker
             $this->reportThrowable($id, $throwable);
             return $this->store->markFailed($id, 'app_update_failed', $throwable->getMessage(), false);
         }
-        if (in_array($attempt['outcome'] ?? null, ['deployed', 'up_to_date'], true)) {
+        if (in_array($attempt['outcome'] ?? null, ['deployed', 'up_to_date', 'preparing'], true)) {
             $task = $this->store->markCompleted($id);
         } else {
             $reason = (string) ($attempt['reason'] ?? 'app_update_failed');
