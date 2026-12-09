@@ -95,3 +95,10 @@ Open questions for Step 2:
 3. Is "π buttons on dialogs" the title you want?
 
 *— Claude · 2026-12-09 UTC*
+
+## Approval
+
+Approved Step 1 (Option A) on 2026-12-08 by Ilya, after reviewing mockups of the Gallery and Board with the π closed and open. Decisions from that review, carried into Step 2:
+- The π has no title, tooltip or text label, and no circle: a small, faint π glyph in the dialog's corner, findable if you look for it and otherwise unobtrusive. Its on-state is quiet: the glyph takes the link colour, with no fill or badge.
+- On the Board, the π also adds one more line of useful data to each thread row.
+- Open questions 1–3 above are still open; Step 2 proposes answers for review.
