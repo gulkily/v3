@@ -1,13 +1,12 @@
-// LayerSetting owns the two independent switches. The head bootstrap initializes public
-// disclosures before paint. Cookie and localStorage share a timestamp; newest wins on arrival.
+// LayerSetting owns the beginner switch ("I already know this stuff"). Advanced parts follow each
+// dialog's own π (dialog_pi.js) and are never remembered, so this script always writes advanced off.
+// Cookie and localStorage share a timestamp; newest wins on arrival.
 (function () {
   'use strict';
-  var pi = document.querySelector('[data-layer-switch]');
-  var key = pi && pi.getAttribute('data-layer-storage-key');
-  if (!pi || !key) return;
-  var layer = window.forumLayer;
-  var initial = window.forumLayerLoad;
   var failure = document.querySelector('[data-layer-failure]');
+  var key = failure && failure.getAttribute('data-layer-storage-key');
+  if (!failure || !key) return;
+  var initial = window.forumLayerLoad;
   var text = failure.querySelector('[data-layer-error-text]');
   var pending = null;
   var retry = null;
@@ -26,7 +25,7 @@
 
   function publish(setting) {
     var at = Math.max(Date.now(), Number(value().split('.')[2]) + 1);
-    var raw = (setting.beginner ? '1' : '0') + '.' + (setting.advanced ? '1' : '0') + '.' + at;
+    var raw = (setting.beginner ? '1' : '0') + '.0.' + at;
     document.cookie = 'layer-hint=' + raw + '; Path=/; Max-Age=63072000; SameSite=Lax'
       + (location.protocol === 'https:' ? '; Secure' : '');
     try { localStorage.setItem(key, raw); } catch (error) { /* cookie remains usable */ }
@@ -158,7 +157,6 @@
       if (fallback) fallback.remove();
       applied = wanted;
       appliedValue = raw;
-      layer.setAdvanced(wanted.advanced);
       failure.hidden = true;
       retry = null;
     }, { once: true });
@@ -179,13 +177,6 @@
   function plainClick(event) {
     return event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey;
   }
-  pi.addEventListener('click', function (event) {
-    if (!plainClick(event)) return;
-    event.preventDefault();
-    var setting = decode(value());
-    setting.advanced = !setting.advanced;
-    write(setting);
-  });
   document.addEventListener('click', function (event) {
     var target = event.target instanceof Element ? event.target.closest('[data-layer-beginner]') : null;
     if (!target || !plainClick(event)) return;
@@ -222,7 +213,6 @@
   });
   initial.onFailure = function (error) {
     applied = decode('1.0.0');
-    layer.setAdvanced(false);
     report(error, decode(value()));
   };
   if (initial.state === 'failed') initial.onFailure(initial.error);

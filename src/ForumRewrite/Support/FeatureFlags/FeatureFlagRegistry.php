@@ -672,8 +672,8 @@ final class FeatureFlagRegistry
             ),
             new FeatureFlagDefinition(
                 self::LAYERED_INTERFACE_ENABLED,
-                'Layered interface',
-                'Visitors start in a base view; a small pi in the corner switches on the advanced layer, and beginner parts hide once someone says they already know them. Each visitor\'s choice is kept in a cookie and in this browser.',
+                'π buttons on dialogs',
+                'Each page\'s main dialog starts simple; a small π in its corner shows that dialog\'s advanced parts. Nothing is remembered: every page load starts closed. Beginner parts hide once someone says they already know them.',
                 false,
                 self::LAYERED_INTERFACE_ENABLED,
                 siteMutable: true,

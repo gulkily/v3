@@ -8,12 +8,13 @@ use ForumRewrite\Support\FeatureFlags\FeatureFlagEvaluator;
 use ForumRewrite\Support\FeatureFlags\FeatureFlagRegistry;
 
 /**
- * The layered interface's per-visitor setting: two independent switches, beginner (on by
- * default) and advanced (off by default), as in Pollyanna.
+ * The layered interface's per-visitor setting: the beginner switch (on by default), as in
+ * Pollyanna. Advanced parts no longer have a site-wide switch: each page's main dialog carries
+ * its own π (templates/partials/dialog_pi.php), which is never remembered (dialog_pi cycle).
  *
  * Why the setting lives in two places:
  * - The `layer-hint` cookie lets the server answer /layer.css, so a page starts in the right
- *   layer before it paints, and lets the π work as a plain link without JavaScript.
+ *   layer before it paints, and lets the beginner switch work as a plain link without JavaScript.
  * - localStorage (BrowserRuntimeProfile layerStorageKey) lasts longer in some browsers and lets
  *   every other open tab switch within about a second through the `storage` event.
  * Both copies carry the time they were set; on load the newer one wins and the other is
@@ -27,7 +28,7 @@ final class LayerSetting
 {
     public const COOKIE = 'layer-hint';
     public const STYLESHEET_PATH = '/layer.css';
-    /** The π link and the no-script switch: GET /layer?toggle=advanced&return=/path */
+    /** The no-script beginner switch: GET /layer?beginner=0&return=/path */
     public const SWITCH_PATH = '/layer';
     private const COOKIE_MAX_AGE = 63072000; // two years
 
@@ -59,36 +60,18 @@ final class LayerSetting
     }
 
     /**
-     * The hiding rules for one setting. Content groups: base (no class, always shown),
-     * `layer-beginner`, `layer-advanced`, and `layer-advanced-beginner` (beginner tips for
-     * advanced parts, shown only when both switches are on).
+     * The beginner hiding rules for one setting. Advanced parts are not hidden here: each main
+     * dialog has its own π (templates/partials/dialog_pi.php) and site.css hides the advanced
+     * parts of a dialog while its π is off. The advanced digit of the cookie is ignored.
      *
      * @param array{beginner: bool, advanced: bool, at: int} $setting
      */
     public static function stylesheet(array $setting): string
     {
-        $hidden = [];
-        if (!$setting['beginner']) {
-            $hidden[] = '.layer-beginner';
-        }
-        if (!$setting['advanced']) {
-            $hidden[] = '.layer-advanced';
-        }
-        if (!$setting['beginner'] || !$setting['advanced']) {
-            $hidden[] = '.layer-advanced-beginner';
-        }
         $css = "/* Layered interface: beginner " . ($setting['beginner'] ? 'on' : 'off')
-            . ', advanced ' . ($setting['advanced'] ? 'on' : 'off') . " (from the layer-hint cookie). */\n"
-            . self::piStyles($setting['advanced']);
+            . " (from the layer-hint cookie). Advanced parts follow each dialog's own π. */\n";
 
-        if ($setting['advanced']) {
-            $css .= ".calendar[data-layer-calendar]:not(.calendar--titles) .calendar-day__entries { display: block !important; overflow-wrap: anywhere; }\n"
-                . ".calendar[data-layer-calendar]:not(.calendar--titles) .calendar-day__count { display: none !important; }\n"
-                . ".music-page[data-layer-information] .thread-row__meta { display: block !important; }\n"
-                . ":root[data-gallery-compact] .gallery-page[data-layer-information] .gallery-tile__caption { position: static !important; width: auto !important; height: auto !important; padding: 0.3em 0.5em 0.4em !important; overflow: visible !important; clip-path: none !important; white-space: normal !important; }\n";
-        }
-
-        return $hidden === [] ? $css : $css . implode(', ', $hidden) . " { display: none !important; }\n";
+        return $setting['beginner'] ? $css : $css . ".layer-beginner, .layer-advanced-beginner { display: none !important; }\n";
     }
 
     /**
@@ -96,7 +79,7 @@ final class LayerSetting
      * layered_interface_base_inventory.md). Sections not listed are base. Per-site
      * assignments may override these later.
      */
-    public const NAV_LAYERS = ['recent' => 'advanced', 'about' => 'beginner'];
+    public const NAV_LAYERS = ['about' => 'beginner'];
 
     private static bool $active = false;
 
@@ -116,6 +99,12 @@ final class LayerSetting
         return self::$active && in_array($layer, ['advanced', 'beginner', 'advanced-beginner'], true) ? ' layer-' . $layer : '';
     }
 
+    /** Whether templates add layer classes and dialog π controls on this request. */
+    public static function active(): bool
+    {
+        return self::$active;
+    }
+
     /** Opt in only public informational disclosures, never action menus or secret reveals. */
     public static function expandAttribute(): string
     {
@@ -130,27 +119,6 @@ final class LayerSetting
         return $layer === null ? '' : self::cls($layer);
     }
 
-    /**
-     * The π: an outlined 44px circle in the bottom-right corner, clear of the iPhone safe areas
-     * (a bare faint glyph vanished into textured themes). Filled like the active nav tab while
-     * advanced is on. Styled here so pages stay the same for every visitor.
-     */
-    private static function piStyles(bool $advanced): string
-    {
-        $css = ".layer-pi { position: fixed; right: calc(env(safe-area-inset-right, 0px) + 6px); bottom: calc(env(safe-area-inset-bottom, 0px) + 6px); z-index: 50;"
-            . " display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; width: 44px; height: 44px;"
-            . " border: 2px solid var(--link, currentColor); border-radius: 50%; background: var(--panel, Canvas);"
-            . " color: var(--link, currentColor); opacity: 0.85; font-size: 1.5rem; line-height: 1; text-decoration: none; }\n"
-            . ".layer-pi:hover, .layer-pi:focus-visible { opacity: 1; }\n"
-            . ".layer-pi:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }\n";
-        if ($advanced) {
-            // Lit: filled like the active nav tab. The extra weight outranks themes' link colours (Underground: `:root:is([data-theme=…]) a`) so the glyph keeps readable ink.
-            $css .= ":root a.layer-pi[data-layer-switch], :root a.layer-pi[data-layer-switch]:hover, :root a.layer-pi[data-layer-switch]:focus-visible { opacity: 1; border-color: var(--active-bg, var(--link, currentColor)); background: var(--active-bg, var(--link, currentColor)); color: var(--active-ink, Canvas); font-weight: 700; }\n";
-        }
-
-        return $css;
-    }
-
     /** A same-site path to return to, or '/' when the value is missing or points elsewhere. */
     public static function safeReturnPath(?string $value): string
     {
@@ -163,17 +131,16 @@ final class LayerSetting
     }
 
     /**
-     * The no-script switch: flip advanced (π) or turn beginner off/on, keeping the other switch.
+     * The no-script switch: turn beginner off/on.
      *
      * @param array{beginner: bool, advanced: bool, at: int} $current
      * @return array{beginner: bool, advanced: bool, at: int}
      */
     public static function applySwitch(array $current, string $toggle, ?string $beginner, int $nowMilliseconds): array
     {
+        // The global π is gone (per-dialog π instead): `toggle` is accepted for old links and ignored.
         $next = $current;
-        if ($toggle === 'advanced') {
-            $next['advanced'] = !$current['advanced'];
-        }
+        $next['advanced'] = false;
         if ($beginner === '0' || $beginner === '1') {
             $next['beginner'] = $beginner === '1';
         }

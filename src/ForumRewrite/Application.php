@@ -1690,7 +1690,8 @@ final class Application
             return;
         }
 
-        // Layered interface: the π's switch. Works without scripts: sets the cookie and returns to the page.
+        // Layered interface: the beginner switch. Works without scripts: sets the cookie and returns to the page.
+        // Old global-π links (?toggle=advanced) still land here; advanced stays off (each dialog has its own π).
         if ($path === \ForumRewrite\View\LayerSetting::SWITCH_PATH
             && \ForumRewrite\View\LayerSetting::enabled($this->featureFlags())) {
             $current = \ForumRewrite\View\LayerSetting::fromCookie(
@@ -1708,7 +1709,7 @@ final class Application
                 \ForumRewrite\View\LayerSetting::safeReturnPath(isset($query['return']) ? (string) $query['return'] : null),
                 isset($query['beginner']) && !isset($query['toggle'])
                     ? ($next['beginner'] ? 'Beginner shortcuts on.' : 'Beginner shortcuts off.')
-                    : ($next['advanced'] ? 'Advanced view on.' : 'Advanced view off.'),
+                    : 'Look for the π in the corner of each page\'s main box.',
                 303,
                 [\ForumRewrite\View\LayerSetting::setCookieHeader($next, $secure), 'Cache-Control: private, no-store'],
             );
