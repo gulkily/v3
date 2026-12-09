@@ -31,3 +31,22 @@ Step 4 entry projection: **0.6**, Step 3 reaffirmed (2026-12-09). Planning gate:
 - Estimate details: original scope as planned; uncertainty (a failed import's report) resolved; no revisions.
 
 *— Claude · 2026-12-09 UTC · Model: claude-opus-5-5 (configured; serving model unverified)*
+
+## Stage 2 - The welcome page
+
+**Original estimate: 0.15**
+**Retrospective stage work: 0.15**
+
+- Changes:
+  - `templates/pages/getting_started.php`: one line ("This v3 board is running. First steps:") and an ordered list: start a thread, import public content, pick a theme, read the documentation, go to the board. On the local server, the import step links to `/local/`. Elsewhere it links to the import card below, which keeps the `./v3 import-instance` lines. The last card is renamed "More to try".
+  - `renderGettingStarted()` passes `localServer` (`LocalDevelopmentImport::enabled()`).
+  - `templates/partials/getting_started_links.php`: an optional `compose` flag. The welcome leaves out the repeated "Start a thread" line; `/local/` is unchanged.
+- Verification:
+  - `php tests/run.php BoardListTest` plus the two local-page tests: passed (24). The deployed render has the steps, `#import` and the CLI lines, with no `/local/`. The local render has `/local/` and no CLI lines.
+  - Browser check with `./v3 start 127.0.0.1:8123 --no-worker` on a fresh checkout and the Stage 2 files: Chromium at 390 and 1280 px in light and dark (Gloss and Gloss Dark): no sideways scroll. With JavaScript off and stylesheets blocked: no hidden elements, and the page reads in order (heading, line, five steps, More to try). `/` is sent `Cache-Control: no-store, private`.
+- Notes:
+  - The first browser run showed "Start a thread" twice; fixed with the `compose` flag. The welcome's search link went with it; Search stays in the nav.
+  - No placeholder for item 2's operator button, as planned.
+- Estimate details: original scope as planned; no revisions.
+
+*— Claude · 2026-12-09 UTC · Model: claude-opus-5-5 (configured; serving model unverified)*

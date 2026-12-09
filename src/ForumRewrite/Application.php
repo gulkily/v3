@@ -2240,6 +2240,7 @@ final class Application
         return $this->renderPageTemplate('getting_started.php', [
             'knownInstances' => \ForumRewrite\Import\KnownInstances::others((string) ($_SERVER['HTTP_HOST'] ?? '')),
             'importPageEnabled' => $this->featureFlags()->isEnabled(FeatureFlagRegistry::INSTANCE_IMPORT_PAGE_ENABLED),
+            'localServer' => \ForumRewrite\Support\LocalDevelopmentImport::enabled($_SERVER),
         ], 'Getting started', 'board');
     }
 

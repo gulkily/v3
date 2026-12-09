@@ -53,6 +53,9 @@ final class LocalDevelopmentImportTest
         [$code, $html, $headers] = $this->request($server->url, '/');
         assertSame(200, $code, $html);
         assertStringContains('data-getting-started', $html);
+        // On the local server the import step opens the Local development page instead of listing commands.
+        assertStringContains('<li><a href="/local/">Import public content</a> from another instance</li>', $html);
+        assertStringNotContains('import-instance forum.example', $html);
         assertStringContains('no-store', implode("\n", $headers));
         assertStringNotContains('data-local-import', $html);
         assertStringNotContains('data-getting-started', $this->request($server->url, '/?view=all')[1]);

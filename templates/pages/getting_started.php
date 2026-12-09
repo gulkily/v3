@@ -1,9 +1,21 @@
 <section class="stack" data-getting-started>
   <article class="card stack">
     <h1>Getting started</h1>
-<?= $indent($partial('partials/getting_started_links.php', ['part' => 'browse']), 2) ?>
+    <p>This v3 board is running. First steps:</p>
+    <ol class="stack">
+      <li><a href="/compose/thread">Start a thread</a></li>
+<?php if ($localServer): ?>
+      <li><a href="/local/">Import public content</a> from another instance</li>
+<?php else: ?>
+      <li><a href="#import">Import public content</a> from another instance</li>
+<?php endif; ?>
+      <li><a href="/themes/">Pick a theme</a></li>
+      <li><a href="/docs/">Read the documentation</a></li>
+      <li><a href="/threads/">Go to the board</a></li>
+    </ol>
   </article>
-  <article class="card stack">
+<?php if (!$localServer): ?>
+  <article class="card stack" id="import">
     <h2>Import public content</h2>
     <p>Bring in threads from another instance. Local posts and settings stay; conflicts keep the local version.</p>
     <ul class="stack">
@@ -14,8 +26,9 @@
     </ul>
     <p class="meta">Run it again without <code>--dry-run</code> to import.<?php if ($importPageEnabled): ?> Operators can also use <a href="/tools/import/">Tools → Import</a>.<?php endif; ?></p>
   </article>
+<?php endif; ?>
   <article class="card stack">
-    <h2>Try the forum</h2>
-<?= $indent($partial('partials/getting_started_links.php', ['part' => 'try']), 2) ?>
+    <h2>More to try</h2>
+<?= $indent($partial('partials/getting_started_links.php', ['part' => 'try', 'compose' => false]), 2) ?>
   </article>
 </section>
