@@ -42,7 +42,7 @@ final class ToolsPageSupport
      * can't drift apart. `group` places the tool under one of groups();
      * `tone` is its stable theme hook (`data-tone`). `standalone` marks pages
      * that render as full-page views with no Tools bar of their own (Activity,
-     * Forte, Offline reading, Sign-in check, Platform docs, Backlog) - they still appear in the
+     * Forte, Offline reading, Sign-in check, Platform docs, Backlog, Local development) - they still appear in the
      * launcher and the bar, but never receive `toolNavOptions`.
      *
      * @return list<array{key:string,label:string,href:string,group:string,tone:string,standalone:bool}>
@@ -65,6 +65,7 @@ final class ToolsPageSupport
             ['key' => 'offline-reading', 'label' => 'Offline Reading', 'href' => '/offline/', 'group' => 'diagnostics', 'tone' => 'offline', 'standalone' => true],
             ['key' => 'docs', 'label' => 'Platform Docs', 'href' => '/docs/', 'group' => 'developer', 'tone' => 'docs', 'standalone' => true],
             ['key' => 'backlog', 'label' => 'Backlog', 'href' => '/backlog', 'group' => 'developer', 'tone' => 'backlog', 'standalone' => true],
+            ['key' => 'local', 'label' => 'Local development', 'href' => '/local/', 'group' => 'developer', 'tone' => 'local', 'standalone' => true],
             ['key' => 'feature-flags', 'label' => 'Feature Flags', 'href' => '/tools/feature-flags/', 'group' => 'operator', 'tone' => 'flags', 'standalone' => false],
             ['key' => 'codebase', 'label' => 'System status', 'href' => '/tools/codebase/', 'group' => 'operator', 'tone' => 'status', 'standalone' => false],
             ['key' => 'sqlite', 'label' => 'SQLite Viewer', 'href' => '/tools/sqlite/', 'group' => 'operator', 'tone' => 'database', 'standalone' => false],

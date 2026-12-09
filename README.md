@@ -311,7 +311,7 @@ Start the local PHP server:
 ./v3 start
 ```
 
-By default this binds to `127.0.0.1:8000`, trying successive ports through 8009 if occupied, and prints the actual URL. It also runs the internal task worker, so queued work such as imports from Tools → Import runs without cron (`--no-worker` turns it off). To make it reachable from other devices on allowed networks such as Tailscale, bind to all interfaces explicitly:
+By default this binds to `127.0.0.1:8000`, trying successive ports through 8009 if occupied, and prints the actual URL. On a new copy, `/` opens on a welcome page with first steps until you post a thread or import content; the Local development page (imports, message pull) is at `/local/`. It also runs the internal task worker, so queued work such as imports from Tools → Import runs without cron (`--no-worker` turns it off). To make it reachable from other devices on allowed networks such as Tailscale, bind to all interfaces explicitly:
 
 ```bash
 ./v3 start --listen-all

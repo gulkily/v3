@@ -50,3 +50,27 @@ Step 4 entry projection: **0.6**, Step 3 reaffirmed (2026-12-09). Planning gate:
 - Estimate details: original scope as planned; no revisions.
 
 *— Claude · 2026-12-09 UTC · Model: claude-opus-5-5 (configured; serving model unverified)*
+
+## Stage 3 - Ways to /local/, and the docs
+
+**Original estimate: 0.15**
+**Retrospective stage work: 0.2**
+
+- Changes:
+  - Tools: a "Local development" item (`/local/`, tone `local`) in the Developer group (`ToolsPageSupport::registry()`). `TemplateRenderer` hides it unless `LocalDevelopmentImport::enabled()`, the same way flag-gated tools are hidden.
+  - `scripts/dev_server.php`: the terminal header reads `<url>  |  dev /local/  |  <checkout>  |  req …`. Without the header, a second startup line prints `Local development page: <url>local/`.
+  - `tests/browser/local_development.py` opens `/local/`.
+  - User-facing messages and code comments now say "Local development page" instead of "local start page" (three "Press Connect …" errors, comments in seven PHP files, `import_control.js` and `import_run.php`).
+  - Docs: new concept `fresh_install_welcome.md`. Corrected `local_development_import.md`, `local_development_server.md`, `zen_strip.md`, `instance_content_import.md` and `internal_task_queue.md`. Updated the README `./v3 start` paragraph and `docs/reference/v3_cli.md`.
+- Verification:
+  - `php tests/run.php LocalDevelopmentImportTest InstanceImportTaskTest ToolsRegistryTest DevServerStartTest BoardListTest::testStartPageOffersBrowsingAndImportChoices FreshLocalCopyTest`: passed (25). The fresh test now also asserts the Tools link on the local server and its absence on a normal server. `DevServerStartTest` asserts the startup line.
+  - `php tests/run.php LocalAppSmokeTest::testApplicationRendersCoreRoutes ImportPageTest`: passed (8).
+  - Link check on every changed concept entry: no missing targets. Search for "local start page" in src, tests, public, templates, concepts, reference and README: none left. Other browser tests (`local_message_pull.mjs`) already open `/local/`.
+  - Header width: at 80 columns, `http://127.0.0.1:8000/  |  dev /local/  |  v3  |  req 0  5xx 0` is 62 characters. A long checkout name trims the request counts first, as before. A real-terminal check is in Stage 4.
+  - `tests/browser/local_development.py`: syntax checked only. It is run in Stage 4 if `/usr/bin/google-chrome` is available.
+- Notes:
+  - The startup line used `dev /local/` in the header (short) and the full address in the line without the header.
+  - The retrospective is above the original estimate because the "local start page" naming was spread across messages and comments.
+- Estimate details: original scope as planned plus the naming sweep (same documentation goal); no scope change.
+
+*— Claude · 2026-12-09 UTC · Model: claude-opus-5-5 (configured; serving model unverified)*

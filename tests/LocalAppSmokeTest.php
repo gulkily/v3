@@ -2262,8 +2262,9 @@ PHP;
         assertStringNotContains('class="nav tools-nav"', $tools);
         assertStringNotContains('tool-launcher-description', $tools);
         foreach (\ForumRewrite\Tools\ToolsPageSupport::registry() as $tool) {
-            // The usage tools, History, Import and Backlog appear only while their flags are on (off by default).
-            if (in_array($tool['key'], ['usage-log', 'usage-reports', 'history', 'import', 'backlog'], true)) {
+            // The usage tools, History, Import and Backlog appear only while their flags are on (off by default);
+            // Local development only on the loopback dev server.
+            if (in_array($tool['key'], ['usage-log', 'usage-reports', 'history', 'import', 'backlog', 'local'], true)) {
                 assertSame(0, substr_count($tools, 'href="' . $tool['href'] . '"'), $tool['href']);
                 continue;
             }

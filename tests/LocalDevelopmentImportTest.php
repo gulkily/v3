@@ -60,9 +60,12 @@ final class LocalDevelopmentImportTest
         assertStringNotContains('data-local-import', $html);
         assertStringNotContains('data-getting-started', $this->request($server->url, '/?view=all')[1]);
         assertStringContains('data-local-import', $this->request($server->url, '/local/')[1]);
+        // Tools → Developer leads there on the local server only.
+        assertStringContains('href="/local/"', $this->request($server->url, '/tools/')[1]);
         // Only the loopback dev server shows it; a normal server keeps the board.
         $normal = new ImportHttpServer(realpath(__DIR__ . '/../public/router.php'), $w->root . '/normal.log', array_merge($environment, ['V3_DEV_LOG' => '0']));
         assertStringNotContains('data-getting-started', $this->request($normal->url, '/')[1]);
+        assertStringNotContains('href="/local/"', $this->request($normal->url, '/tools/')[1]);
         // A profile without the Getting started page opens on the board.
         $noStart = new ImportHttpServer(realpath(__DIR__ . '/../public/router.php'), $w->root . '/mitrapclub.log', array_merge($environment, ['FORUM_SITE_ID' => 'mitrapclub']));
         [$noStartCode, $noStartHtml] = $this->request($noStart->url, '/');

@@ -2044,7 +2044,7 @@ final class Application
         );
     }
 
-    /** The local start page's import requests; the page applies its own local guard first. */
+    /** The Local development page's import requests; the page applies its own local guard first. */
     private function localImportRequests(): \ForumRewrite\Import\InstanceImportRequests
     {
         return new \ForumRewrite\Import\InstanceImportRequests(

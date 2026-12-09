@@ -7,7 +7,7 @@ namespace ForumRewrite\Support;
 use RuntimeException;
 
 /**
- * The local start page's request guard and token. Local development convenience; never an
+ * The Local development page's request guard and token. Local development convenience; never an
  * operator endpoint on deployed sites. The import itself is queued by InstanceImportRequests.
  */
 final class LocalDevelopmentImport
