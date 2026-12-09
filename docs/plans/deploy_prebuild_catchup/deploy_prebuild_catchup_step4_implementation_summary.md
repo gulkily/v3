@@ -61,3 +61,25 @@ Storage changes: none. No read-model table, column or index; no new metadata key
 - Estimate details: original scope as planned; no revision.
 
 *— Claude · 2026-12-09 UTC · Model: claude-opus-5-5 (configured; serving model unverified)*
+
+## Stage 3 - The other kinds, flags and `commits` rows
+
+**Original estimate: 0.15**
+**Retrospective: 0.2**
+
+- Changes:
+  - `ReadModelCatchUp` maps identity links (with their new public key), approval posts (a new post with a new approval receipt goes to `applyApprovalWrite()`), approval seeds, thread labels and subjects (once per thread), post formats and reactions (once per post, with the reaction files written), site tagsets and feature flags. A deleted label or reaction is read from the starting HEAD to find its thread or post, and its signature row goes (`ReactionSignatureIndex::refreshPaths()`).
+  - Order: identities, posts, removals, seeds, labels, subjects, formats, reactions, tagsets, flags, then `commits` rows and `repository_head`.
+  - Fall back: profile names, attribution cutoffs, key retirements, invitations, any other `records/` family or instance file, a changed identity or public key, and a change of the verified-attribution flag.
+  - New `src/ForumRewrite/ReadModel/FeatureFlagActivity.php`: the builder's flag activity rules (snapshot commits, signed change rows), moved out of `ReadModelBuilder` without change. The builder and the new `IncrementalReadModelUpdater::applyFeatureFlagActivity()` both use it; the updater skips rows already present.
+  - `CommitHistoryReader::rows()` takes an optional range; the catch-up adds the range's rows, ignoring shas already present.
+  - `tests/Support/ReadModelSnapshot.php`: `take($database, true)` also compares `commits` (without `id`) and its activity count.
+- Verification:
+  - `ReadModelCatchUpTest` gains 6 tests, all compared with a fresh build, `commits` included: labels, subjects, formats and reactions over six commits; a deleted label and like; a seed, three flag commits (snapshot only, signed record, snapshot only) and site tagsets; real `LocalWriteService` writes (thread, reply, identity link with a new key, approval); kinds that live writes rebuild for fall back with their path; turning on verified attribution falls back. Passed.
+  - `./v3 test --smoke ReadModelCatchUpTest WriteApiSmokeTest DeleteRecordCommandTest ActivityItemLinkTest ReadModelResumeTest`: 776 run, 776 passed. Full suite not run.
+- Notes:
+  - Found by the tests: a public key is an `.asc` file but not a signature, so the lone-signature rule skips `records/public-keys/`; a deleted like kept its signature row until the catch-up refreshed it.
+  - Deviation, as recorded at Stage 1: the flag helper is shared with the builder, not with `LocalWriteService`; the live write path is unchanged.
+- Estimate details: original 0.15; retrospective 0.2 for the two defects the tests found and the real-write test, which Stage 7 would otherwise have carried.
+
+*— Claude · 2026-12-09 UTC · Model: claude-opus-5-5 (configured; serving model unverified)*
