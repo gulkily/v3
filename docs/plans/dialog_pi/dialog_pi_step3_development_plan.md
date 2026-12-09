@@ -3,7 +3,7 @@
 Debug mode: enabled; inherited from Step 2.
 **Cycle estimate: 0.80** (up from 0.65: View query on every query-built list, added at Step 2 approval)
 Storage changes: none.
-Status: Step 3 draft; Step 2 approved and committed as d725010 on plans/dialog-pi. Implementation remains unapproved.
+Status: Step 3 approved; Step 2 approved and committed as d725010 on plans/dialog-pi.
 
 # Per-dialog π: development plan
 
@@ -84,3 +84,7 @@ Browsers without `:checked` (IE6) show the advanced parts, matching the basic-fi
 ## Test plan
 
 Smoke set plus `LayerSettingTest`, the new and changed browser tests, and the per-page listing-query tests. Full suite not run (Ilya runs it).
+
+## Approval
+
+Approved Step 3 on 2026-12-08 by Ilya.
