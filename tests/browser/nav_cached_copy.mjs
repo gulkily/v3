@@ -165,8 +165,9 @@ try {
   await go(page, '/users/');
   assert.ok(await page.locator('.site-header .nav-link.is-active[href="/users/"]').count() > 0, 'Users from its copy');
   assert.equal(await page.locator('[data-offline-reader]').count(), 0, 'not the offline reader');
-  const about = await page.goto(on.base + '/about/').catch((error) => error);
-  assert.ok(about instanceof Error, 'About is not a navbar page and has no copy');
+  // About is not a navbar page and has no copy: the network fails, so the not-on-device page answers.
+  await page.goto(on.base + '/about/');
+  assert.ok(await page.locator('[data-offline-missing]').count() > 0, 'About has no copy');
 
   assert.deepEqual(errors, []);
   await context.close();

@@ -55,3 +55,26 @@ Stage estimates below are copied from the approved Step 3; copying is not a new 
   - `./v3 test --smoke OfflineNavigationWorkerTest`: 530 run, 530 passed. Full suite not run.
 - Notes: this was the main reason Ilya's saved Tools page never showed offline.
 - Retrospective stage-work assessment: 0.05.
+
+## Stage 4 - The not-on-device page
+
+**Original estimate: 0.15** (unchanged)
+
+- Changes:
+  - New page `/offline/missing/` (`OfflineReaderController::missing`, `templates/pages/offline_missing.php`, `public/assets/offline_missing.js`): the normal layout and nav, "Not on this device yet", the address that was asked for, links to the Board and the Offline Reading page, and Try again. It reloads the asked-for address on the `online` event.
+  - `Application.php`: the route, listed with the other application routes.
+  - `public/service_worker.js`: `refreshOfflineReader` caches the page (optional: a server without it leaves the old behavior). New `notOnDevicePage`: when a navigation's network request fails and `offlineFallback` has nothing, the worker answers with the page at the asked-for address. A wait page or a server error still shows as before.
+  - Bug caught by `OfflineNavigationWorkerTest`: the stored reader revision included the new page while `currentRevision` did not, so every check found a change and refetched. The revision now covers the same five pages as before.
+  - `OfflineNavigationWorkerTest`: the uncached Activity/Recent case now expects the not-on-device page (never the reader shell); renamed to `testUncachedActivityPositionGetsTheNotOnDevicePageNotTheReaderShell`.
+  - `nav_cached_copy.mjs`: About offline with the server gone now expects the not-on-device page instead of a browser error.
+  - Pre-existing failure fixed: `offline_compose.mjs` failed on `main` (5ffe2b0) because Reply now sits in the post's ⋯ menu. The check opens the menu before clicking Reply.
+- Verification:
+  - `instant_taps.mjs`: all 6 cases pass, including the new "back online, the page opens the address again".
+  - `offline_compose.mjs`: fails on 5ffe2b0, passes here. `owa_instant_launch.mjs`, `visit_history_offline.mjs`: ok.
+  - `nav_cached_copy.mjs`: ok in 3 of 4 runs; one run failed and its output was lost. Watch for a flake.
+  - `./v3 test --smoke OfflineNavigationWorkerTest OwaInstantLaunchWorkerTest BoardListTest WriteApiSmokeTest`: 766 run, 766 passed. Full suite not run.
+  - Screenshot of the page at 375 px: card, links and bottom nav read correctly.
+- Notes:
+  - Correction to Stages 2 and 3: `./v3 test --smoke OfflineNavigationWorkerTest` there reported 530 tests, so the named test probably did not run. Run alone at the Stage 3 commit (8d2ccad), `./v3 test OfflineNavigationWorkerTest` gives 23 of 23 passed.
+  - The page is fetched cookie-free like the other offline pages, so its nav is the signed-out one.
+- Retrospective stage-work assessment: 0.22 (the revision bug and the pre-existing compose failure).

@@ -97,7 +97,6 @@ try {
     await until(async () => (await keys(page)).includes(VIEW_ALL), `kept: ${(await keys(page)).join(', ')}`, 8000);
   });
 
-  console.log('  kept:', (await keys(page)).join(' '));
   // The server stalls: the port accepts and never answers.
   on.server.kill('SIGKILL'); await once(on.server, 'exit');
   const stalled = [];
@@ -126,8 +125,16 @@ try {
       const response = await offlinePage.goto(on.base + href, { timeout: 4000 });
       assert.ok(response, 'a response from the worker');
       assert.ok(await offlinePage.locator('.site-header').count() > 0, 'the site nav is shown');
+      assert.ok(await offlinePage.locator('[data-offline-missing]').count() > 0, 'the not-on-device page');
+      assert.equal(await offlinePage.textContent('[data-role="offline-missing-address"]'), href, 'names the address asked for');
     });
   }
+  await check('back online, the not-on-device page opens the address again', async () => {
+    await offlinePage.evaluate(() => { window.__beforeOnline = true; });
+    await context.setOffline(false);
+    await until(() => offlinePage.evaluate(() => window.__beforeOnline !== true).catch(() => false), 'page reloaded', 8000);
+    assert.equal(new URL(offlinePage.url()).pathname, '/recent/');
+  });
 
   await context.close();
   if (failures.length) {

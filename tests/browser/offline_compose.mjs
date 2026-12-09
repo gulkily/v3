@@ -92,7 +92,11 @@ try {
     await page.goto(base + '/threads/root-001');
     const onlineReply = await controls(page);
     await context.setOffline(true);
-    await page.locator('a[href*="/compose/reply"][href*="parent_id=reply-001"]').first().click();
+    // Reply sits in the post's ⋯ menu: open it, then click Reply.
+    const replyLink = page.locator('a[href*="/compose/reply"][href*="parent_id=reply-001"]').first();
+    const postMenu = page.locator('details', { has: replyLink }).first();
+    if (await postMenu.count()) await postMenu.locator('summary').first().click();
+    await replyLink.click();
     await page.waitForURL(/\/compose\/reply\?thread_id=root-001&parent_id=reply-001/);
     await until(() => page.locator('.reply-context').count().then((n) => n > 0), 'quoted post offline');
     assert.match(await page.locator('.reply-context-card').innerText(), /Reply to guest[\s\S]*Reply body\./, `${width}: quoted post`);
