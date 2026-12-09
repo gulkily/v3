@@ -74,7 +74,7 @@ Proposed 2026-12-06 after Ilya asked whether the rebuild can be resumed; makes c
 
 The main fix for "takes a long time": the rebuild still takes as long, but nobody waits on it.
 
-[Plans](deploy_prebuild/deploy_prebuild_step1_solution_assessment.md); Step 1 approved 2026-12-09 (Option A): this cycle is 4a. When posts land during the build, the candidate builds again as today; the commit-range catch-up moved to 4b. Option B in one cycle rated 1.4, so it was split rather than squeezed. Built 2026-12-09 on `feat/deploy-prebuild` ([summary](deploy_prebuild/deploy_prebuild_step4_implementation_summary.md)); the separate checkout is a `git archive` export, not a worktree.
+[Plans](deploy_prebuild/deploy_prebuild_step1_solution_assessment.md); Step 1 approved 2026-12-09 (Option A): this cycle is 4a. When posts land during the build, the candidate builds again as today; the commit-range catch-up moved to 4b. Option B in one cycle rated 1.4, so it was split rather than squeezed. Built 2026-12-09 on `feat/deploy-prebuild` ([summary](deploy_prebuild/deploy_prebuild_step4_implementation_summary.md)); the separate checkout is a `git archive` export, not a worktree. The local replay found that OPcache runs old and new files side by side for a few seconds after a switch; requests now get the busy page until it catches up.
 
 - [x] Before switching code, Deploy compares the read-model schema identity of HEAD and the incoming commit
 - [x] When they differ, Deploy checks out the incoming commit into a separate checkout under `state/` and builds a candidate read model with the new code, in the background, while the old code keeps serving the old database. It runs as a task with cycle 1's liveness and cycle 2's resume

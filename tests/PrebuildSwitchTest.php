@@ -42,6 +42,26 @@ final class PrebuildSwitchTest
         });
     }
 
+    public function testRequestsWaitOutOpcacheAfterTheSwitch(): void
+    {
+        $this->scenario(function (array $s): void {
+            $this->switch($s)->run($this->candidate($s), static function (): void {
+            }, static fn (): ?string => null);
+            $switchedAt = (int) file_get_contents($s['prebuild']->settlePath());
+
+            $busy = false;
+            try {
+                PrebuildSwitch::guard($s['app'], $switchedAt + PrebuildSwitch::settleSeconds());
+            } catch (PrebuildSwitching) {
+                $busy = true;
+            }
+            assertSame(true, $busy, 'old and new files may still mix: the busy page');
+
+            PrebuildSwitch::guard($s['app'], $switchedAt + PrebuildSwitch::settleSeconds() + 1);
+            assertSame(false, is_file($s['prebuild']->settlePath()));
+        });
+    }
+
     public function testAPostWrittenDuringTheBuildIsThereAfterTheSwitch(): void
     {
         $this->scenario(function (array $s): void {

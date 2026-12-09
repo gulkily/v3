@@ -55,6 +55,12 @@ final class Prebuild
         return $this->stateRoot . '/prebuild.txt';
     }
 
+    /** Written when a switch finishes; page requests wait out OPcache's recheck after it. */
+    public function settlePath(): string
+    {
+        return $this->stateRoot . '/prebuild.settle';
+    }
+
     public function exportPath(string $commit): string
     {
         return $this->stateRoot . '/prebuild/' . $commit;

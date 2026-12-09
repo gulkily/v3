@@ -170,3 +170,50 @@ Storage changes: none. No read-model table, column or index; task-queue database
 - Estimate details: original scope as planned; no revision.
 
 *— Claude · 2026-12-09 UTC · Model: claude-opus-5-5 (configured; serving model unverified)*
+
+## Stage 8 - End-to-end replay (Ilya's deploy, locally)
+
+**Original estimate: 0.15**
+**Retrospective: 0.25** (a defect found and fixed in scope; see Notes)
+
+- Setup: a bare "origin" of this branch, a live clone with 34,004 posts (a plain rebuild takes 9 s), a commit bumping the schema to 60 with one extra index, and the local server with its task worker. A loop requested `/threads/` every 0.2 s (with a cookie, so never the static release) and recorded each answer.
+- Changes (fix found by the replay):
+  - **Defect:** right after a switch, the next page requests ran a mix of old and new PHP files. PHP's OPcache rechecks a file only every `opcache.revalidate_freq` seconds (2 by default, also on the local server). The mix computed a schema identity matching neither version, queued a full schema rebuild and showed the wait page for its whole length. That's exactly what prebuild exists to avoid. Production FastCGI with default OPcache has the same window.
+  - **Fix:** the switch writes `state/prebuild.settle`. `PrebuildSwitch::guard()` answers with the busy page until `revalidate_freq` + 2 s have passed (at most 30), then deletes the mark. Without OPcache it waits 1 s. With timestamp checks off it waits 2 s, and the runbook's existing "reload PHP after a deploy" applies.
+  - New test `PrebuildSwitchTest::testRequestsWaitOutOpcacheAfterTheSwitch`. Busy page entry and runbook updated.
+- Verification (replay results):
+  - **Deploy:** `./v3 deploy` answered `Outcome: preparing` in 1.9 s; the code stayed put.
+  - **A post during the build** (a direct commit to the content repository 3 s in) was in the site data after the switch. The switch logged a `deploy` with its history entry.
+  - **Pages across the whole prebuild, first run (before the fix):** 68 × 200, then 2 × 503 busy at the switch. A later run showed the defect: about 9 s after the switch, a mixed-code request queued a full rebuild (7 × 503 "Updating the site", then a 9 s rebuild).
+  - **After the fix:** 123 × 200 during the build, 21 × 503 busy (about 4.4 s) at the switch, no extra rebuild task.
+  - **Rollback across the bump:** prepared ("Preparing the rollback to …"), switched, logged a `rollback`, schema back to 59.
+  - **Worker killed mid-build** (`kill -9` of the worker and its build): the next run counted the claim dead after the 120 s heartbeat, attempt 2 of 3 built and switched, 132 s after the kill. Pages: 502 × 200, then 21 × 503 busy at the switch. No wait page at any point.
+  - **Crash after the code moved** (switch state set by hand: code fast-forwarded, record at `code_moved`, `Switch-At` 5 minutes old): the next page request finished it in 0.54 s (new code promoted, deploy logged, record cleared), then 3 × 503 busy while OPcache settled, then 200.
+  - **`--no-prepare` while preparing a rollback:** "Rolled back to … Stopped preparing …"; record, export and candidate gone; today's path took over (wait page, then `./v3 rebuild`).
+  - **Deploy page at iPhone SE size** (Playwright `iPhone SE`, preparing and failed states rendered for an operator): legible, no horizontal scroll.
+  - **Tests:** `./v3 test --smoke` plus every touched test class (`PrebuildCommandTest PrebuildTaskHandlerTest PrebuildSwitchTest DeployPrebuildTest AppUpdateTest DeployPageTest TaskQueueCommandTest ReadModelCandidateBuilderTest ReadModelRebuildTaskHandlerTest ReadModelRequestRebuildTest AutomaticReadModelRebuildTest FeatureFlagEvaluatorTest ReadModelBusyPageTest`): 639 run, 639 passed. `tests/browser/deploy_prompt.mjs`: ok. **Full suite not run** (`./v3 fulltest` is the maintainer's).
+- Not replayed, with reasons:
+  - A post landing during the build that the switch then catches up under the write lock. In both runs the build started after or finished before the commit. The unit test covers it with a real content repository (`testAPostWrittenDuringTheBuildIsThereAfterTheSwitch`). The replay's direct commits also skip the write lock that real web writes take.
+  - Posting through the web UI (needs a signed post); the replay committed content records directly.
+  - Flag off: `DeployPrebuildTest` covers it; `--no-prepare` exercised the same usual path.
+  - **zenmemes.com (DreamHost, FastCGI): pending.** The deploy that ships this code takes the usual path. The first production prebuild is the next schema bump after it.
+- Estimate details: original 0.15; retrospective 0.25 for the defect, its fix and the second replay.
+
+*— Claude · 2026-12-09 UTC · Model: claude-opus-5-5 (configured; serving model unverified)*
+
+## Completion Contract status
+
+- Normal entry and end-to-end outcome: **passed locally** (CLI deploy on the local server; Deploy page and header prompt by tests and screenshots).
+- Recovery: killed worker **passed**; crash after the code moved **passed**; crash before the move, failed move **passed** (tests); Deploy without preparing **passed**.
+- Deployment check on zenmemes.com: **pending** (next schema bump after this ships).
+- Release: PR open; merge and deploy are the maintainer's.
+
+## Cycle retrospective
+
+**Retrospective cycle assessment: 1.1** (Step 3 projection 1.0). Delivered scope matches Step 3. The extra came from the OPcache defect the replay found, its fix and the second replay. No scope was added. Single exposed Claude rater; maintainer comfortable-fit judgment pending.
+
+- Planned stages: 8; completed: 8, each with its own commit.
+- Deviations: the switch marker is the record's `Step`, not a second file (Stage 5); the prebuild shares the `read-model` task key and is told apart by the record (Stage 3); the Stage 1 fixture moved to Stage 3; the settle wait (Stage 8).
+- Follow-ups for the checklist: cycle 4b (`deploy_prebuild_catchup`) as planned. The rollback preview could say the rollback will prepare (left as is).
+
+*— Claude · 2026-12-09 UTC · Model: claude-opus-5-5 (configured; serving model unverified)*

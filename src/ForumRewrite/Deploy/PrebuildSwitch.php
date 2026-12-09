@@ -23,6 +23,9 @@ final class PrebuildSwitch
 {
     public const STALE_SECONDS = 120;
 
+    /** Upper bound on the settle wait after a switch, whatever the PHP settings say. */
+    public const MAX_SETTLE_SECONDS = 30;
+
     /** Classes this process needs after the code on disk changes, loaded while it is still its own. */
     private const PRELOAD = [
         PrebuildFailed::class,
@@ -95,6 +98,7 @@ final class PrebuildSwitch
     public static function guard(string $projectRoot, ?int $now = null, ?\Closure $makeSwitch = null): void
     {
         $prebuild = new Prebuild($projectRoot);
+        self::guardSettling($prebuild, $now ?? time());
         if (!is_file($prebuild->recordPath())) {
             return;
         }
@@ -109,6 +113,40 @@ final class PrebuildSwitch
         }
         $switch = $makeSwitch !== null ? $makeSwitch($prebuild) : new self($prebuild, new AppUpdate($projectRoot), null, 1);
         $switch->recover();
+    }
+
+    /**
+     * Just after a switch, a PHP process with OPcache may still run some old files beside new
+     * ones until it rechecks their timestamps (`opcache.revalidate_freq`, 2 s by default). Such a
+     * mix computes a schema identity that matches neither the old nor the new site data and
+     * would queue a full rebuild. So requests keep getting the busy page until that recheck has
+     * happened everywhere.
+     */
+    private static function guardSettling(Prebuild $prebuild, int $now): void
+    {
+        $mark = $prebuild->settlePath();
+        if (!is_file($mark)) {
+            return;
+        }
+        $switchedAt = (int) trim((string) @file_get_contents($mark));
+        if ($now - $switchedAt <= self::settleSeconds()) {
+            throw new PrebuildSwitching('The site is switching to its update.');
+        }
+        @unlink($mark);
+    }
+
+    /** Seconds after a switch during which this process may still run a mix of old and new code. */
+    public static function settleSeconds(): int
+    {
+        $enabled = filter_var(ini_get(PHP_SAPI === 'cli' ? 'opcache.enable_cli' : 'opcache.enable'), FILTER_VALIDATE_BOOLEAN);
+        if (!$enabled || !function_exists('opcache_get_status')) {
+            return 1;
+        }
+        $revalidates = filter_var(ini_get('opcache.validate_timestamps'), FILTER_VALIDATE_BOOLEAN);
+
+        // Without timestamp checks old files stay until PHP reloads (the runbook says to reload);
+        // waiting can't help, so only the switch itself is covered.
+        return $revalidates ? min(self::MAX_SETTLE_SECONDS, max(0, (int) ini_get('opcache.revalidate_freq')) + 2) : 2;
     }
 
     /**
@@ -161,6 +199,7 @@ final class PrebuildSwitch
             throw new PrebuildFailed('Swapping in the new site data failed after the code moved (exit ' . $result['code'] . '): '
                 . implode(' | ', array_slice($result['lines'], -3)));
         }
+        @file_put_contents($this->prebuild->settlePath(), (string) time());
         $this->update->recordPrebuildSwitch($record, $record['Moved-From'] ?? $record['Old-Commit'] ?? '', $note);
         $this->prebuild->clear();
         $report('Preparing update: switched; new code and site data in use');
