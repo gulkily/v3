@@ -33,3 +33,33 @@ Suggestion: None.
 Source: RAILSPIKE.md "Recommend ... combine compatible options"; epic checklist ownership.
 Observation: The handoff prompt says this cycle owns the catch-up, but the split recommendation moves it to a new cycle. It is surfaced as an epic change for the maintainer rather than decided.
 Suggestion: Ask epic checklists to say whether an item's ownership may move on a split, or needs the maintainer.
+
+## 2026-12-09T05:10Z — Step 2 (feature description)
+
+*— Claude · 2026-12-09 UTC · Model: claude-opus-5-5 (configured; serving model unverified)*
+
+### Necessary/useful instructions
+
+Source: step2_feature_description.md, "Known user or environment".
+Observation: Made explicit that the deploy carrying this code still takes today's path, so the first production prebuild is the schema bump after it.
+Suggestion: Retain.
+
+Source: shared implementation standards, "required failure/retry recovery".
+Observation: Produced the "Deploy without preparing" recovery and the mid-switch crash case, which Step 1 left implicit.
+Suggestion: Retain.
+
+### Redundant/unnecessary instructions
+
+No supported findings.
+
+### Inapplicable instructions
+
+Source: step2_feature_description.md, documentation-only scope fields.
+Observation: Application change.
+Suggestion: None.
+
+### Uncertain assessments
+
+Source: RAILSPIKE.md, Approval commit gate, "Exclude ... unrelated work".
+Observation: The maintainer's request to expand the epic checklist came with Approved Step 1; it was committed separately right after the approval commit rather than inside it. The gate doesn't say which is preferred.
+Suggestion: Say whether epic checklist edits requested at approval belong in the approval commit.
