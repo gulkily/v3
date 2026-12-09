@@ -40,7 +40,6 @@ Status: Stages 1–5 built; PR #600 open, merge, deploy and iPhone check pending
 - `src/ForumRewrite/Tools/ListingQuery.php`: `context()` builds the View query data for any list; `inline()` writes the list's parameters into its SQL as SQLite literals (named and `?`, quoted strings left alone; a missing value throws), because the browser's SQLite viewer runs the SQL as shown.
 - One source of SQL per list, used by both the page and View query: `RecentPostRepository::listSql()` (Recent, Gallery), `ThreadKeysetPage::listSql()` + `TagPage::listSql()` (Music, tag pages), `CalendarQuery::eventsBetweenSql()` (Calendar, the months shown), `ProfileRepository::APPROVED_DIRECTORY_USERS_SQL` (Crew; the page then orders members by the chosen sort). The Board keeps `BoardListingQuery`.
 - `templates/partials/listing_query_footer.php` renders the footer inside each list's π dialog; Recent and tag pages gained a π dialog for it. Shown only while the layered interface is on and the site allows View query (`listingQuery: false` on JetLAG keeps it off), so sites without π dialogs don't gain footers.
-- Zen memes view of the Gallery (`?view=zen`) has no View query yet: its list is built in PHP, not one query.
 - Tests: new `ListingQueryTest` (inlining; each list's shown SQL returns the rows its page shows, on the layer fixture); `dialog_pi.mjs` checks View query is hidden off, shown on, written-in, on Gallery, Board, Music, Calendar, Crew, Recent and a tag page.
 - Pre-existing failure fixed (it also failed on `origin/main`): `ProfileThemePresentationTest` expected a theme menu on every profile; JetLAG has `themeMenu: false`. The test now expects no menu (and no branded theme button) for such profiles.
 - Feedback: PF-20261208-B01 (π covering the iPhone tab bar) addressed: the fixed corner π is gone and the new π has no circle and a transparent background. Workflow `blocked` until deployed and checked on an iPhone.
@@ -54,5 +53,10 @@ Status: Stages 1–5 built; PR #600 open, merge, deploy and iPhone check pending
 
 - Ran: smoke set plus every test for the touched areas (About, Board, Calendar, FeatureFlag, Gallery, Layer, ListingQuery, Music, Post, Profile, Recent, Tag, Thread, Users): 737/737. `tests/browser/dialog_pi.mjs` (with the theme matrix) and `tests/browser/layer_switch.mjs` pass in headless Chrome. Full suite not run.
 - Not checked: a real iPhone (Safari's Back/Forward cache and tap feel), and View query actually running in the browser's SQLite viewer (`ListingQueryTest` runs the same SQL on the server's SQLite).
-- Crew's View query shows the members query; the page then orders members by the chosen sort in PHP.
-- Gallery's Zen memes view has no View query (its list isn't one query).
+
+## Stage 6: Crew in one query; Zen memes View query (follow-up, Dec 8)
+
+Asked for by Ilya after review, on the same open PR.
+- Crew: `ProfileRepository::directoryUsersSql($sort)` lists and orders the members in one query (approved members left-joined to their latest visible post), replacing two queries plus a PHP sort. `active` keeps members with no activity last, by name. The page and its View query use the same SQL, now per sort. The Forte directory keeps its own query; both share the member and activity SQL.
+- Zen memes view: `ZenStrip::listSql()` is the query `load()` pages through, and the view gets View query in its π layer (it was always one query; the earlier note saying otherwise was wrong).
+- Tests: `ListingQueryTest` checks that the one-query Crew list matches the old two-query result in all three sorts and matches its View query, and that the Zen memes View query lists what `load()` shows. Smoke plus Crew, Zen, Forte, Profile, Gallery and Layer tests: 546/546; `dialog_pi.mjs` passes.

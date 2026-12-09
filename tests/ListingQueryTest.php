@@ -60,10 +60,33 @@ final class ListingQueryTest
                 assertTrue($shown !== [], 'fixture has an event');
             }
 
-            assertSame(
-                array_column(ProfileRepository::approvedDirectoryUsers($pdo), 'username_token'),
-                array_column($rows(ListingQuery::context('k', 'l', ProfileRepository::APPROVED_DIRECTORY_USERS_SQL)), 'username_token'),
-            );
+            // Crew: one query lists and orders the members in every sort, as the old two queries plus PHP sorting did.
+            $pdo->exec("UPDATE profiles SET thread_count = 2 WHERE profile_slug LIKE 'openpgp-b%'");
+            $members = ProfileRepository::approvedDirectoryUsers($pdo);
+            $bounds = ProfileRepository::activityBoundsByUsernameToken($pdo);
+            foreach ($members as &$member) {
+                $member['active_at'] = $bounds[(string) $member['username_token']]['latest'] ?? '';
+            }
+            unset($member);
+            $byName = $members;
+            usort($byName, static fn (array $a, array $b): int => strcmp((string) $a['username_token'], (string) $b['username_token']));
+            $byActive = $members;
+            usort($byActive, static fn (array $a, array $b): int => strcmp((string) $b['active_at'], (string) $a['active_at'])
+                ?: strcmp((string) $a['username_token'], (string) $b['username_token']));
+            foreach (['activity' => $members, 'name' => $byName, 'active' => $byActive] as $sort => $expected) {
+                $actual = ProfileRepository::directoryUsers($pdo, $sort);
+                $pick = static fn (array $list): array => array_map(static fn (array $row): array => [(string) $row['username_token'], (string) $row['active_at'], (int) $row['thread_count']], $list);
+                assertSame($pick($expected), $pick($actual), 'members by ' . $sort);
+                assertSame($pick($actual), $pick($rows(ListingQuery::context('k', 'l', ProfileRepository::directoryUsersSql($sort)))), 'members View query by ' . $sort);
+            }
+            assertTrue(count($members) > 1, 'fixture has several members');
+
+            // Zen memes view: its View query lists what ZenStrip::load() pages through.
+            $pdo->exec("UPDATE threads SET board_tags_json = '[\"zen\",\"meme\"]' WHERE root_post_id = 'gallery-layer-01'");
+            $pdo->exec("UPDATE posts SET author_identity_id = 'openpgp:one', attribution_counted = 1 WHERE post_id = 'gallery-layer-01'");
+            $shown = array_column(\ForumRewrite\ReadModel\ZenStrip::load($pdo, ['zen', 'meme'], 12), 'root_post_id');
+            assertSame(['gallery-layer-01'], $shown, 'fixture has a Zen meme');
+            assertSame($shown, array_column($rows(ListingQuery::context('k', 'l', ...\ForumRewrite\ReadModel\ZenStrip::listSql(['Zen', 'meme']))), 'root_post_id'), 'zen memes');
         } finally {
             exec('rm -rf ' . escapeshellarg($root));
         }

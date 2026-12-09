@@ -71,15 +71,55 @@ final class ProfileRepository
      *
      * @return array<int, array<string, mixed>>
      */
-    /** The members directory's query (approvedDirectoryUsers); the Crew page's View query shows it. */
-    public const APPROVED_DIRECTORY_USERS_SQL = 'SELECT username_token, MIN(username) AS username,
+    /** Approved members rolled up by username, unordered: shared by the directories below. */
+    private const APPROVED_MEMBERS_SQL = 'SELECT username_token, MIN(username) AS username,
                     COUNT(*) AS approved_profile_count,
                     SUM(thread_count) AS thread_count,
                     SUM(post_count) AS post_count
              FROM profiles
              WHERE is_approved = 1
-             GROUP BY username_token
+             GROUP BY username_token';
+
+    /** First and latest visible post per approved username (see activityBoundsByUsernameToken). */
+    private const ACTIVITY_BOUNDS_SQL = 'SELECT profiles.username_token,
+                    MIN(posts.created_at) AS earliest_activity_at,
+                    MAX(posts.created_at) AS latest_activity_at
+             FROM posts
+             JOIN profiles ON profiles.identity_id = posts.author_identity_id
+             WHERE profiles.is_approved = 1 AND posts.is_hidden = 0
+             GROUP BY profiles.username_token';
+
+    /** The Forte directory's members, most threads first. */
+    public const APPROVED_DIRECTORY_USERS_SQL = self::APPROVED_MEMBERS_SQL . '
              ORDER BY SUM(thread_count) DESC, SUM(post_count) DESC, username_token ASC';
+
+    /**
+     * The members directory (/users/) in one query, in the chosen sort: what the page lists and
+     * what its View query shows. `active_at` is the member's latest visible post ('' when none).
+     * Sorts: `active` (latest first, members with none last, then by name), `name`, `activity`
+     * (most threads, then posts, then name).
+     */
+    public static function directoryUsersSql(string $sort): string
+    {
+        $order = match ($sort) {
+            'name' => 'members.username_token ASC',
+            'active' => "COALESCE(activity.latest_activity_at, '') DESC, members.username_token ASC",
+            default => 'members.thread_count DESC, members.post_count DESC, members.username_token ASC',
+        };
+
+        return 'SELECT members.username_token, members.username, members.approved_profile_count,
+                    members.thread_count, members.post_count,
+                    COALESCE(activity.latest_activity_at, \'\') AS active_at
+             FROM (' . self::APPROVED_MEMBERS_SQL . ') AS members
+             LEFT JOIN (' . self::ACTIVITY_BOUNDS_SQL . ') AS activity ON activity.username_token = members.username_token
+             ORDER BY ' . $order;
+    }
+
+    /** @return list<array<string, mixed>> */
+    public static function directoryUsers(PDO $pdo, string $sort): array
+    {
+        return $pdo->query(self::directoryUsersSql($sort))->fetchAll(PDO::FETCH_ASSOC);
+    }
 
     public static function approvedDirectoryUsers(PDO $pdo): array
     {
@@ -111,15 +151,7 @@ final class ProfileRepository
      */
     public static function activityBoundsByUsernameToken(PDO $pdo): array
     {
-        $stmt = $pdo->query(
-            'SELECT profiles.username_token,
-                    MIN(posts.created_at) AS earliest_activity_at,
-                    MAX(posts.created_at) AS latest_activity_at
-             FROM posts
-             JOIN profiles ON profiles.identity_id = posts.author_identity_id
-             WHERE profiles.is_approved = 1 AND posts.is_hidden = 0
-             GROUP BY profiles.username_token'
-        );
+        $stmt = $pdo->query(self::ACTIVITY_BOUNDS_SQL);
 
         $boundsByToken = [];
         foreach ($stmt->fetchAll() as $row) {

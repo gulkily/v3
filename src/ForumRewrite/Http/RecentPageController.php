@@ -76,7 +76,10 @@ final class RecentPageController
 
         return $this->routeServices->renderPageTemplate(
             'gallery.php',
-            ['zenThreads' => $threads, 'pagination' => $pagination, 'paginationError' => null],
+            ['zenThreads' => $threads, 'pagination' => $pagination, 'paginationError' => null,
+                'listingQuery' => $tags !== [] && \ForumRewrite\View\LayerSetting::enabled($this->routeServices->featureFlags()) && \ForumRewrite\SiteProfileRegistry::listingQuery()
+                    ? \ForumRewrite\Tools\ListingQuery::context('zen-memes', 'Zen memes', ...\ForumRewrite\ReadModel\ZenStrip::listSql($tags))
+                    : null],
             'Zen memes',
             'gallery',
         );

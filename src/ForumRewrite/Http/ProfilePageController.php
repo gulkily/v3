@@ -190,20 +190,9 @@ final class ProfilePageController
     {
         $pdo = $this->routeServices->pdo();
         $sort = self::normalizeDirectorySort((string) ($query['sort'] ?? ''));
-        $users = ProfileRepository::approvedDirectoryUsers($pdo);
-        $bounds = ProfileRepository::activityBoundsByUsernameToken($pdo);
-        foreach ($users as &$user) {
-            $user['active_at'] = $bounds[(string) $user['username_token']]['latest'] ?? '';
-        }
-        unset($user);
-        if ($sort === 'name') {
-            usort($users, static fn (array $a, array $b): int => strcmp((string) $a['username_token'], (string) $b['username_token']));
-        } elseif ($sort === 'active') {
-            // Latest account activity first (the bootstrap anchor counts, so a newly approved
-            // member is near the top); members with none come last, by name.
-            usort($users, static fn (array $a, array $b): int => strcmp((string) $b['active_at'], (string) $a['active_at'])
-                ?: strcmp((string) $a['username_token'], (string) $b['username_token']));
-        }
+        // One query lists and orders the members (the bootstrap anchor counts as activity, so a
+        // newly approved member is near the top of Last active); View query shows the same SQL.
+        $users = ProfileRepository::directoryUsers($pdo, $sort);
         $sortOptions = self::directorySortOptions($sort);
         // Every viewer gets the same page, so shared copies match live ones. The
         // Members / Waiting tabs are shown before paint only for a browser
@@ -216,9 +205,8 @@ final class ProfilePageController
             'pendingCount' => count(ProfileRepository::pendingDirectoryProfiles($pdo, $this->routeServices->featureFlags()->isEnabled(\ForumRewrite\Support\FeatureFlags\FeatureFlagRegistry::USERNAME_CHANGES_ENABLED))),
             'sortOptions' => $sortOptions,
             'sortLabel' => BoardViewOptions::activeLabel($sortOptions, $sort),
-            // The members query; the page then orders them by the chosen sort.
             'listingQuery' => \ForumRewrite\View\LayerSetting::enabled($this->routeServices->featureFlags()) && \ForumRewrite\SiteProfileRegistry::listingQuery()
-                ? \ForumRewrite\Tools\ListingQuery::context('members', 'Members', ProfileRepository::APPROVED_DIRECTORY_USERS_SQL)
+                ? \ForumRewrite\Tools\ListingQuery::context('members-' . $sort, 'Members / ' . $sort, ProfileRepository::directoryUsersSql($sort))
                 : null,
         ], 'Users', 'profiles');
     }
