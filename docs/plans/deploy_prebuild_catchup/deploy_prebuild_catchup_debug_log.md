@@ -63,3 +63,26 @@ No supported findings.
 ### Uncertain assessments
 
 - The eight-stage limit is met exactly; whether a spike stage should count toward it is unclear.
+
+## 2026-12-09T08:16Z — Step 4
+*— Claude · 2026-12-09 UTC · Model: claude-opus-5-5 (configured; serving model unverified)*
+
+### Necessary/useful instructions
+
+- `step3_development_plan_do.md` "Resolve each material risk before dependent work" (Stage 1 spike): the spike caught that a behind candidate is deleted and that posts can't be inserted twice, before any catch-up code. Retain.
+- `implementation_standards.md` "Complete the recorded outcome through its ordinary entry": the end-to-end test through the real switch with real write-service writes found the partial-read defect (a build seeing an identity but not its bootstrap post), which unit tests on a still repository could not. Retain; this is the strongest finding of the cycle.
+- `RAILSPIKE.md` Step 4 commit cadence (one commit per stage with the summary): kept each defect, fix and test together and reviewable. Retain.
+- `AGENTS.md` "If implementation needs storage the approved plan didn't name, stop and ask": shaped two choices (sidecar markers and a "caught up from" key were rejected; repeatability came from skipping and relinking instead). Retain.
+
+### Redundant/unnecessary instructions
+
+No supported findings.
+
+### Inapplicable instructions
+
+- Documentation-only verification: application change.
+- Known-user replay of a reported failure: no failure was reported; production needs two schema bumps, recorded as pending.
+
+### Uncertain assessments
+
+- Extended estimates for a stage that a later stage's test retroactively enlarges (Stage 3's identity handling was finished in Stage 7): it is unclear whether the revision belongs to Stage 3 or Stage 7. It was recorded on Stage 7, where the work happened.
