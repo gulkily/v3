@@ -7,6 +7,8 @@ Extended estimates: enabled
 
 **Cycle estimate: 0.6**
 
+Approved Step 3 (Ilya, 2026-12-09): "approved step 3", as written.
+
 Epic: item 1 of the [fresh install checklist](../fresh_install_checklist.md). Feedback: PF-20261130-F10. Approved: Step 1 Option B (`82d5bdc`), Step 2 (`82c4c30d`). Branch `feat/fresh-install-first-page` from `main` at `edf2e45`; `main` is now at `bafb0b6` (66 commits, none in the files below). Stage 1 merges current `origin/main` into the branch first, so no force-push is needed.
 
 # Step 3: Development Plan — Fresh install first page
