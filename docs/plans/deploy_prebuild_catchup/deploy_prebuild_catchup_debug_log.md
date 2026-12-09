@@ -21,3 +21,23 @@ No supported findings.
 ### Uncertain assessments
 
 - The Step 1 length goal (about 600 words) is tight once "what the code does now" and a shared-by-every-option section are included; this artifact runs over. Unclear whether that section should count toward the goal.
+
+## 2026-12-09T07:29Z — Step 2
+*— Claude · 2026-12-09 UTC · Model: claude-opus-5-5 (configured; serving model unverified)*
+
+### Necessary/useful instructions
+
+- `implementation_standards.md` "Inspect existing implementations": reading `applyPostWrite` before writing risks showed it appends rows with the next sequence number. That became the first risk and a Step 3 spike. Retain.
+- `step2_feature_description.md` "Known user or environment": forced the note that production proof needs two schema bumps after #602, since the catch-up must be in the incoming code. Retain.
+
+### Redundant/unnecessary instructions
+
+No supported findings.
+
+### Inapplicable instructions
+
+- `step2_feature_description.md` documentation-only scope fields: application change.
+
+### Uncertain assessments
+
+- "Shared component inventory" overlaps heavily with Step 1's "What the code does now" when Step 1 already read the code; unclear whether Step 2 should reference rather than restate.
