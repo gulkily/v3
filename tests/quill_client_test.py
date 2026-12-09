@@ -608,5 +608,30 @@ class SignInTest(unittest.TestCase):
                 quill.saved_key(args, 'https://forum.example')
 
 
+@unittest.skipUnless(quill.shutil.which('gpg'), 'gpg is required')
+class DmSignatureHashTest(unittest.TestCase):
+    def test_dm_signature_uses_sha256_even_for_keys_without_hash_preferences(self):
+        """Derived agent keys list no hash preferences, so gpg would pick SHA-1, which OpenPGP.js rejects for EdDSA."""
+        import subprocess
+        repo = Path(__file__).resolve().parents[1]
+        with tempfile.TemporaryDirectory() as base:
+            base = Path(base)
+            (base / 'seed.txt').write_text('ab' * 32)
+            home = Path(tempfile.mkdtemp(prefix='qdm', dir='/tmp'))
+            try:
+                out = subprocess.run([sys.executable, '-I', str(repo / 'scripts/derive_agent_key.py'), '--name', 'probe',
+                                      '--seed-file', str(base / 'seed.txt'), '--created', '1793923200', '--out-dir', str(base / 'key')],
+                                     check=True, capture_output=True, text=True).stdout
+                fingerprint = out.strip().splitlines()[-1]
+                quill.gpg_run(str(home), ['--batch', '--import', str(base / 'key' / 'probe-secret.asc')])
+                own = quill.gpg_run(str(home), ['--batch', '--armor', '--export', fingerprint]).decode('ascii')
+                envelope = quill.encrypt_dm({'Fingerprint': fingerprint, 'Home': str(home)}, [own], 'Hi')
+                packets = quill.gpg_run(str(home), ['--batch', '--list-packets'], stdin=envelope.encode('ascii')).decode('utf-8', 'replace')
+                self.assertIn('digest algo 8,', packets)
+                self.assertNotIn('digest algo 2,', packets)
+            finally:
+                quill.shutil.rmtree(home, ignore_errors=True)
+
+
 if __name__ == '__main__':
     unittest.main()
