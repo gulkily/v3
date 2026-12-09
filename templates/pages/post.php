@@ -4,7 +4,8 @@ $authorPublicKeyPath = trim((string) ($post['author_public_key_path'] ?? ''));
 $authorPublicKeyHref = trim((string) ($post['author_public_key_href'] ?? ''));
 ?>
 <?= $partial('partials/agent_response_mode_catalog.php') ?>
-<section class="stack">
+<section class="stack"<?= \ForumRewrite\View\LayerSetting::active() ? ' data-pi-scope' : '' ?>>
+  <?= $partial('partials/dialog_pi.php', ['piId' => 'post-' . $post['post_id']]) ?>
 <?php if (!empty($layeredInterfaceEnabled)): ?>
   <p class="post-back-link"><a href="/threads/<?= $e($post['thread_id']) ?>#post-<?= $e($post['post_id']) ?>">Back to thread</a></p>
 <?php endif; ?>

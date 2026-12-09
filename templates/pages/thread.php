@@ -1,5 +1,6 @@
 <?= $partial('partials/agent_response_mode_catalog.php') ?>
-<section class="stack"<?= $createdPostId !== '' ? ' data-created-post-id="' . $e($createdPostId) . '"' : '' ?>>
+<section class="stack"<?= $createdPostId !== '' ? ' data-created-post-id="' . $e($createdPostId) . '"' : '' ?><?= \ForumRewrite\View\LayerSetting::active() ? ' data-pi-scope' : '' ?>>
+  <?= $partial('partials/dialog_pi.php', ['piId' => 'thread-' . $thread['root_post_id']]) ?>
 <?php
 // Continuations: same-author quick replies within this window merge visually with the previous post.
 $continuationWindowSeconds = 15 * 60;

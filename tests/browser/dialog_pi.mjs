@@ -16,7 +16,7 @@ const root = await mkdtemp(join(tmpdir(), 'dialog-pi-'));
 const env = { ...process.env, LAYER_SWITCH_BROWSER_ROOT: root, FORUM_INSTANCE_CONFIG_FILE: join(root, 'unused.php') };
 const fixture = spawnSync('php', [join(project, 'tests/Support/layer_switch_browser_fixture.php'), root], { cwd: project, env, encoding: 'utf8' });
 assert.equal(fixture.status, 0, fixture.stderr);
-const { reply } = JSON.parse(fixture.stdout);
+const { thread, reply } = JSON.parse(fixture.stdout);
 const socket = createServer().listen(0, '127.0.0.1'); await once(socket, 'listening'); const port = socket.address().port; await new Promise(r => socket.close(r));
 const base = `http://127.0.0.1:${port}`;
 const server = spawn('php', ['-d', `session.save_path=${root}/sessions`, '-S', `127.0.0.1:${port}`, join(project, 'tests/Support/layer_switch_browser_router.php')], { cwd: project, env });
@@ -89,6 +89,7 @@ try {
     }).map(node => node.outerHTML.slice(0, 120)));
   }
   const frontPages = ['/gallery/', '/threads/', '/tracks/', '/calendar', '/users/', '/about/'];
+  const allPages = [...frontPages, `/threads/${thread}`, `/posts/${reply}`];
 
   // Each front-page dialog, with and without scripts: off on load, its π shows its parts, one π per page.
   for (const javaScriptEnabled of [false, true]) {
@@ -174,11 +175,56 @@ try {
     await context.close();
   }
 
+  // Thread and item pages: their main dialog has a π; Reply, Activity, Records and the source section follow it.
+  for (const javaScriptEnabled of [false, true]) {
+    const label = javaScriptEnabled ? 'with scripts' : 'without scripts';
+    const context = await browser.newContext({ serviceWorkers: 'block', javaScriptEnabled, viewport: { width: 375, height: 667 } });
+    const page = await context.newPage();
+    for (const path of [`/threads/${thread}`, `/posts/${reply}`]) {
+      await page.goto(base + path);
+      assert.equal(await page.locator('.dialog-pi').count(), 1, `${label} ${path}: one π`);
+      assert.deepEqual(await outsideScope(page), [], `${label} ${path}: advanced parts outside a π dialog`);
+      const shown = () => page.locator('[data-pi-scope] .layer-advanced').evaluateAll(nodes => nodes.filter(n => n.getClientRects().length > 0).length);
+      assert.equal(await shown(), 0, `${label} ${path}: nothing advanced on load`);
+      await page.locator('.dialog-pi').click();
+      assert.ok(await shown() > 0, `${label} ${path}: π shows advanced parts`);
+    }
+    // Item page: Back to thread is base, the top source section is behind the π.
+    await page.goto(`${base}/posts/${reply}`);
+    assert.equal(await page.getByText('Back to thread').isVisible(), true);
+    const top = page.locator('article.card.layer-advanced').first();
+    assert.equal(await top.isVisible(), false);
+    await page.locator('.dialog-pi').click();
+    assert.equal(await top.isVisible(), true);
+    if (javaScriptEnabled) {
+      assert.equal(await page.locator('#records').evaluate(n => n.open), true, 'Records opens with the π');
+    } else {
+      assert.equal(await page.locator('#records').evaluate(n => n.open), false, 'without scripts Records stays a native disclosure');
+      await page.locator('#records > summary').click();
+      assert.equal(await page.locator('#records').evaluate(n => n.open), true);
+    }
+    console.log(`ok thread and item pages ${label}`);
+    await context.close();
+  }
+  // A draft in the reply box survives the π.
+  {
+    const context = await browser.newContext({ serviceWorkers: 'block' });
+    const page = await context.newPage();
+    await page.goto(`${base}/threads/${thread}`);
+    const draft = page.locator('textarea[name=body]').first();
+    await draft.fill('Keep this draft');
+    await page.locator('.dialog-pi').click();
+    await page.locator('.dialog-pi').click();
+    assert.equal(await draft.inputValue(), 'Keep this draft');
+    console.log('ok draft kept');
+    await context.close();
+  }
+
   // Flag off: no π, no scope.
   {
     const off = await browser.newContext({ extraHTTPHeaders: { 'X-Layer-Test-Off': '1' }, serviceWorkers: 'block' });
     const page = await off.newPage();
-    for (const path of frontPages) {
+    for (const path of allPages) {
       await page.goto(base + path);
       assert.equal(await page.locator('.dialog-pi, [data-pi-scope]').count(), 0, `flag off ${path}`);
     }

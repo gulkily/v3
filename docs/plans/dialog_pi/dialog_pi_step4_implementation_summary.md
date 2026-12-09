@@ -27,3 +27,10 @@ Status: Step 4 in progress. Step 3 approved and committed as 69221ec on plans/di
 - The advanced-only rules that lived in `/layer.css` (calendar titles in month cells, Music row meta, Gallery compact captions) moved to `site.css`, keyed on the dialog's checked π. The Calendar's titles script follows its π through `forum:pi-change` and still never writes the remembered titles preference.
 - Placement: the π sits in its dialog's top-right corner; where the first row already has right-hand controls (Gallery zoom, Board shortcuts and ✕, Crew toolbar, Music share box) that row leaves 44 px for it. Checked by screenshot at 390 px on Underground.
 - Tests: `tests/browser/dialog_pi.mjs` now walks the six pages with and without scripts (one π each, nothing advanced on load, π shows parts, no sideways scroll, no advanced part outside a π dialog), checks what each page's π reveals, Calendar Subscribe/titles and the preference, never-remembered (reload, next page, Back), and flag off. Smoke plus the About, Board, Calendar, Gallery, Music, Users and LayerSetting tests: 578/578. Full suite not run.
+
+## Stage 3: Thread and item pages
+
+- Thread page: its main section is the scope (`thread-<root id>` π): per-post Reply and the Activity drawer follow it; Activity opens with the π.
+- Item page: its main section is the scope (`post-<id>` π): the top source section and the Records drawer follow it; "Back to thread" stays base. Without scripts, Records stays a native disclosure.
+- π ids include the thread or post ID, so a second pane showing another thread doesn't collide.
+- Tests: `dialog_pi.mjs` covers both pages with and without scripts (one π, nothing outside a π dialog, nothing advanced on load, parts shown on), Records opening, and a reply draft surviving the π; flag-off now also covers both pages. Checked by screenshot at 390 px.
