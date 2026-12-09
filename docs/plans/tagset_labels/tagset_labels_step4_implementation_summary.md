@@ -57,3 +57,22 @@ Storage changes: none.
 - Estimate details: original scope as in Step 3; no revisions.
 
 *— Claude · 2026-12-09 UTC*
+
+## Stage 3 - Tag Unlocks shows labels and warnings
+
+**Original estimate: 0.10**
+
+**Retrospective: 0.08**
+
+- Changes:
+  - `ToolsPageController::previewTagsetsApi` adds `warnings` to its reply; `rules` already carries each block's `labels` from `Tagsets::all()`.
+  - `tag_unlocks_edit.js` lists warnings under the preview (they don't block Save) and shows each labelled tag as `claimed → claim`.
+  - `templates/pages/tag_unlocks.php` shows the same on the "What unlocks what" list. `tools.css`: `.tag-unlocks-label` in the soft ink colour, and the warnings list spaced like the errors list.
+- Verification:
+  - `./v3 test --smoke EditableTagsetsTest`: 511 of 511. New checks: a labelled preview with a v2 unknown-key warning, and a label for a tag the block doesn't unlock.
+  - `node tests/browser/editable_tagsets.mjs`: ok. It now saves `Labels: attend=going`, sees "attend → going" in the preview and the rules list, sees "going" on a thread button before and after a tap, and sees a bad label keep Save off.
+  - Screenshots of Tag Unlocks with the shipped labels in light (phone) and midnight (desktop): the chips wrap and stay inside the column. The browser test's own fit check passed for light, dark, gloss, word97, midnight and bubblegum at phone and desktop widths.
+- Notes: none.
+- Estimate details: original scope as in Step 3; no revisions.
+
+*— Claude · 2026-12-09 UTC*

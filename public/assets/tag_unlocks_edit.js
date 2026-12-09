@@ -56,6 +56,11 @@
       result.appendChild(errors);
       return;
     }
+    if (data.warnings && data.warnings.length) {
+      var warnings = element("ul", "tag-unlocks-warnings");
+      data.warnings.forEach(function (line) { warnings.appendChild(element("li", "tag-unlocks-warning", line)); });
+      result.appendChild(warnings);
+    }
     var rules = element("ul", "tag-unlocks-sets");
     if (!data.rules.length) rules.appendChild(element("li", "meta", "No tagsets: nothing is unlocked."));
     data.rules.forEach(function (set) {
@@ -63,7 +68,11 @@
       var rule = element("p", "tag-unlocks-rule");
       rule.appendChild(element("span", "tag-unlocks-parent", "#" + set.parent));
       rule.appendChild(element("span", "tag-unlocks-arrow", "unlocks"));
-      set.unlocks.forEach(function (tag) { rule.appendChild(element("span", "tag-unlocks-tag", tag)); });
+      set.unlocks.forEach(function (tag) {
+        var chip = element("span", "tag-unlocks-tag", tag);
+        if (set.labels && set.labels[tag]) chip.appendChild(element("span", "tag-unlocks-label", " → " + set.labels[tag]));
+        rule.appendChild(chip);
+      });
       item.appendChild(rule);
       item.appendChild(element("p", "meta", "On " + set.targets.map(function (target) {
         return target === "root" ? "the opening post" : "replies";

@@ -333,7 +333,11 @@
   width: auto;
   margin: 0;
 }
-.tag-unlocks-page .tag-unlocks-errors {
+.tag-unlocks-page .tag-unlocks-label {
+  color: var(--ink-soft);
+}
+.tag-unlocks-page .tag-unlocks-errors,
+.tag-unlocks-page .tag-unlocks-warnings {
   margin: 0.5rem 0 0;
   padding-left: 1.25rem;
 }
