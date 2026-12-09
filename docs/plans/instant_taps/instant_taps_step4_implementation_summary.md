@@ -40,3 +40,18 @@ Stage estimates below are copied from the approved Step 3; copying is not a new 
   - `./v3 test --smoke OfflineNavigationWorkerTest`: 530 run, 530 passed. Full suite not run.
 - Notes: the 150-copy limit is unchanged; more keys now compete for it, oldest dropped first.
 - Retrospective stage-work assessment: 0.06 (smaller than planned: no toolbar selector needed).
+
+## Stage 3 - Serve kept copies offline
+
+**Original estimate: 0.06** (unchanged)
+
+- Changes:
+  - `public/service_worker.js` (`navCopyTarget`): no longer gives up when the worker sees `navigator.onLine === false`. Offline, a kept copy answers; its background refresh fails quietly. With no copy, `offlineFallback` runs as before.
+  - `instant_taps.mjs`: waits for the navbar list before the first visits (the first visit after a reload could race the list write and leave Users unkept), and prints the kept addresses.
+- Verification:
+  - `instant_taps.mjs`: 4 of 5 pass; the offline `/tools/` and `/recent/` cases wait for Stage 4.
+  - With this stage's worker change stashed, the offline kept-page case fails (`net::ERR_FAILED`); with it, it passes.
+  - `nav_cached_copy.mjs`, `owa_instant_launch.mjs`, `visit_history_offline.mjs`: ok.
+  - `./v3 test --smoke OfflineNavigationWorkerTest`: 530 run, 530 passed. Full suite not run.
+- Notes: this was the main reason Ilya's saved Tools page never showed offline.
+- Retrospective stage-work assessment: 0.05.

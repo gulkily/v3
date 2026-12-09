@@ -285,7 +285,8 @@ const INSTANT_FALLBACK_MS = 3000;
 const INSTANT_KEPT_LIMIT = 150;
 
 async function navCopyTarget(request) {
-  if (request.method !== "GET" || self.navigator.onLine === false) return null;
+  // Offline too: a kept copy answers, and its background refresh simply fails.
+  if (request.method !== "GET") return null;
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return null;
   // A copy is kept under its full address, so view, sort and page links get their own.

@@ -85,6 +85,7 @@ try {
   await until(() => page.evaluate(() => !!(navigator.serviceWorker && navigator.serviceWorker.controller)).catch(() => false), 'worker in control', 45000);
   await until(() => page.evaluate(async () => !!(await caches.match(location.origin + '/offline/reader/'))), 'reader shell cached', 45000);
   await page.reload(); await page.waitForLoadState('load');
+  await until(async () => (await keys(page)).includes('/__nav_copy_paths__'), 'navbar paths listed');
 
   // Visit while the server answers, so the device has had every chance to keep these pages.
   for (const href of ['/users/', VIEW_ALL, VIEW_LIKED, '/threads/']) {
@@ -96,6 +97,7 @@ try {
     await until(async () => (await keys(page)).includes(VIEW_ALL), `kept: ${(await keys(page)).join(', ')}`, 8000);
   });
 
+  console.log('  kept:', (await keys(page)).join(' '));
   // The server stalls: the port accepts and never answers.
   on.server.kill('SIGKILL'); await once(on.server, 'exit');
   const stalled = [];
