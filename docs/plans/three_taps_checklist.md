@@ -20,7 +20,10 @@ Next: item 1 `three_taps` (staged), Step 1 revised; waiting on "Approved Step 1"
 
 ## Decisions so far
 
-- Three questions: relationship to AI (love it, curious, avoid it); why you're here (build, talk, look around); what lights you up (music, code, ideas). (2026-12-08)
+- Three questions: relationship to AI; why you're here (build, talk, look around); what lights you up (music, code, ideas). (2026-12-08)
+- AI answers must be balanced, not two positives and a negative; mockups use "Into it / Mixed feelings / Not for me" until the wording is picked. (2026-12-08)
+- "Mixed feelings" can be picked with "Into it" or "Not for me"; why you're here and what lights you up are multiple choice. (2026-12-08)
+- No starter posts in the rooms for people not into AI. (2026-12-08)
 - Nine main archetypes (AI relationship × why you're here); interest is the sub-archetype. (2026-12-08)
 - Visitors land in their archetype's thread first; one tailored offer follows; nothing posts without their tap. (2026-12-08)
 - Picking build or code counts as technical; only those visitors see the repo, PRs and keys. (2026-12-08)
@@ -33,3 +36,6 @@ Next: item 1 `three_taps` (staged), Step 1 revised; waiting on "Approved Step 1"
 1. Until subthreads exist, how do the nine archetype threads hang together: one hub thread that links them, or nine separate threads? (items 2, 3)
 2. Does the top-level post use the name "Three Taps", or a name for the room the visitor lands in? (item 2)
 3. How does a site replace the starter package, and what happens to already-seeded posts when it does? (item 2)
+4. With multiple answers, which room does a visitor land in? Proposed: the stronger AI answer wins over "mixed", and build beats talk beats look around; the room links the others they fit. (item 1)
+5. Do "Mixed feelings" rooms get starter posts? (item 2)
+6. Final wording of the AI answers. (item 1)

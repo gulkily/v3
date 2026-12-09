@@ -2,7 +2,7 @@
 
 # Step 1: Solution Assessment — Three Taps
 
-Cycle: `v3/three_taps`. New cycle, planned by voice. Revised twice. Epic: [Three Taps checklist](./three_taps_checklist.md).
+Cycle: `v3/three_taps`. New cycle, planned by voice. Revised three times. Epic: [Three Taps checklist](./three_taps_checklist.md).
 
 ## Original Query
 
@@ -24,6 +24,8 @@ We want to be as consensual as possible. If they're not expecting to make a new 
 
 [Third voice conversation.] This is going to be an app or feature, and we'll need to package the starter posts with it: not too generic, not site-specific, but still engaging. Architect it so we can replace them in the future; a content package, I guess. They should become real posts, so by the time a person posts, the thread is ready to navigate to instantly. If we had subthread functionality, where a reply could become a top-level thread like on peekaboo.ru, it would be great if all of these were under one, which would make them easier to manage. Put that into an epic checklist. The top-level post will probably be very durable, so we need to think carefully and not put too much of anything into it: just call it whatever this thing is called, a short intro paragraph and a blessing.
 
+[Typed, after the mockups.] It looks like most of our choices are not mutually exclusive. What do we do about that? On the thread pages, we should avoid making starter posts on threads for people not into AI. I think mixed feelings can overlap with both into it and not for me; let's allow that. Make it multiple choice for what brings you here. Lights you up: also multiple choice.
+
 ## Understood Intent
 
 A newcomer should feel the site work within a minute, the way a buyer wants to snap a photo with a used camera and see it develop on the spot. Here the instant response is not a reply to a post. It is landing in a live room of people who answered the same way.
@@ -44,11 +46,15 @@ New visitors must clear several technical steps before anything they do shows up
 
 ## Option A — Land in an archetype thread, then one tailored action (recommended)
 
-Three taps, then a short progress step that does real lookups: it finds the archetype thread and counts and loads recent posts from people with the same answers. The visitor lands in their archetype's thread. Its top post describes the archetype; replies below are people like them. One offer appears, chosen by archetype: "Connect your agent" for AI lovers who build, "Introduce yourself" (with a draft from their answers) for talkers, "Follow this thread" for lookers. Lurking needs no button. Picking build or code counts as technical, and only those visitors see the repo, PRs and keys.
+Questions allow more than one answer. AI relationship: "Mixed feelings" can be picked together with "Into it" or "Not for me", but those two exclude each other. Why you're here and what lights you up are fully multiple choice, so each screen gets a Next button. The room still needs one answer per axis, so a fixed order picks it: on AI, the stronger answer wins and "mixed" only softens the welcome; on purpose, build, then talk, then look around. The room page links the other rooms the visitor also fits. Interests only shape the welcome line, the draft and which threads float up.
+
+Then a short progress step that does real lookups: it finds the archetype thread and counts and loads recent posts from people with the same answers. The visitor lands in their archetype's thread. Its top post describes the archetype; replies below are people like them. One offer appears, chosen by archetype: "Connect your agent" for AI lovers who build, "Introduce yourself" (with a draft from their answers) for talkers, "Follow this thread" for lookers. Lurking needs no button. Picking build or code (among any other answers) counts as technical, and only those visitors see the repo, PRs and keys. The three "Not for me" rooms get no starter posts: they open with the human-written top post only, plus real posts as they arrive.
 
 - Pro: the room full of people like them is the instant response; no agent or reply wait.
 - Pro: nothing posts without their tap.
 - Pro: nine threads are easy to seed and moderate.
+- Con: the "Not for me" rooms start with no starter posts, so early visitors there may find them quiet.
+- Con: multiple answers make the room a choice by rule, not by the visitor; the "also fits you" links soften that.
 - Con: the threads need starter posts so no one lands in an empty room. They ship as a content package with the feature: not site-specific, seeded as real posts before the first visitor, and replaceable by a site later.
 - Con: "build or code means technical" is a guess; some will get the wrong offer.
 
