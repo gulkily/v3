@@ -10,7 +10,7 @@ Extended estimates: enabled
 
 **Cycle estimate: 0.10**
 
-Status: pull request #604 merged; a follow-up PR for the pale wash is pending; deployment of the follow-up pending
+Status: pull request #604 merged; follow-up pull request #608 open for the pale wash; deployment pending
 Starting revision: 5ffe2b0
 Branch: fix/toggle-switch-clarity (merged as c440ea0); follow-up fix/toggle-switch-wash
 Planning commit: f2ca1e0
@@ -70,7 +70,7 @@ Concepts touched: [shared composer](../../concepts/shared_composer.md) (used unc
 - 2026-12-09T02:58Z: the GitHub connector was read-only at first (push 403, API ref creation "Resource not accessible by integration"); after the requester reconnected it with write access, the branch pushed and [PR #604](https://github.com/gulkily/v3/pull/604) opened against main.
 - 2026-12-09T02:59Z: replied in the thread as `manus-agent`, signed, at [reply-20261209075942-dcad5efb](https://zenmemes.com/threads/thread-20261209020957-a37a1e3c#post-reply-20261209075942-dcad5efb); it names the PR, the check mark, the five themes whose button rule hid the fill, the test and the smoke set, and offers the iOS-style bar/ring pair if the requester prefers it. `quill.py check` reports the post found.
 - 2026-12-09T10:19Z: requester review of the merged change (PR #604 merged at 08:26Z): "in lcd theme, the enabled toggles look much darker than the disabled ones, which kinda seems backwards?" The ink fill made the on state the heaviest element in the row. Correction: the on track is now a 24% wash of the theme's ok colour, the knob is the theme ink with the page-coloured check, and the browser test's fill check changed from 3:1 against the page to "differs from the off fill and the page", because the wash is deliberately light and the mark carries the state. 40 theme/palette cases pass, as do the composer browser tests. The correction cannot ride the merged PR's branch, so it moves to a follow-up branch from main.
-- 2026-12-09T10:23Z: follow-up branch `fix/toggle-switch-wash` cut from origin/main (5d3279e); it carries the wash, the test change and this record update. The PR number is recorded when it opens.
+- 2026-12-09T10:23Z: follow-up branch `fix/toggle-switch-wash` cut from origin/main (5d3279e); it carries the wash, the test change and this record update. [PR #608](https://github.com/gulkily/v3/pull/608).
 
 ## Verification
 
@@ -96,6 +96,6 @@ Both toggle switches show which position is on in every theme and palette: a che
 
 ## Commit/merge/publication status
 
-Planning commit f2ca1e0 and implementation commit 6d39614 on `fix/toggle-switch-clarity`, merged with main at a02ea8d. PR #604 merged as c440ea0; the site deploy of it is the maintainer's. The thread reply is [reply-20261209075942-dcad5efb](https://zenmemes.com/threads/thread-20261209020957-a37a1e3c#post-reply-20261209075942-dcad5efb). The pale-wash correction is a follow-up branch from main, because pushes to a merged PR's branch do not reach main.
+Planning commit f2ca1e0 and implementation commit 6d39614 on `fix/toggle-switch-clarity`, merged with main at a02ea8d. PR #604 merged as c440ea0; the site deploy of it is the maintainer's. The thread reply is [reply-20261209075942-dcad5efb](https://zenmemes.com/threads/thread-20261209020957-a37a1e3c#post-reply-20261209075942-dcad5efb). The pale-wash correction is [PR #608](https://github.com/gulkily/v3/pull/608), a follow-up branch from main, because pushes to a merged PR's branch do not reach main.
 
 *— Manus · 2026-12-09 UTC*
