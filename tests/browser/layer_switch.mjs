@@ -204,6 +204,20 @@ try {
     assert.match(await page.locator('[data-layer-error-text]').textContent(), /Version:/);
     assert.doesNotMatch(await page.locator('[data-layer-error-text]').textContent(), /layer-hint=|forum_pki_private_key/);
     assert.match(await page.locator('[data-layer-error-text]').textContent(), /StylesheetError/);
+    // The details name what the error event hides: URL, page, time, version, trigger and a probe.
+    await page.waitForFunction(() => !/Probe: checking/.test(document.querySelector('[data-layer-error-text]').textContent));
+    const details = await page.locator('[data-layer-error-text]').textContent();
+    assert.match(details, /^Stylesheet: http:\/\/127\.0\.0\.1:\d+\/layer\.css\?t=\d+$/m);
+    assert.match(details, new RegExp(`^Page: /posts/${reply}$`, 'm'));
+    assert.match(details, /^Time: \d{4}-\d\d-\d\dT\d\d:\d\d:\d\d[+-]\d\d:\d\d$/m);
+    assert.match(details, /^Version: (?!unavailable).+$/m, 'version filled without the notification flag');
+    assert.match(details, /^Trigger: this tab's switch$/m);
+    assert.match(details, /^Previous view: beginner on, advanced off$/m);
+    assert.match(details, /^Requested view: beginner on, advanced on$/m);
+    assert.match(details, /^Timing: /m);
+    assert.match(details, /^Probe: TypeError: /m, 'probe reports the network failure');
+    assert.match(details, /^Service worker: none$/m);
+    assert.match(details, /^Online \(browser says\): true$/m);
     await page.locator('[data-layer-failure] summary').click();
     await page.evaluate(() => Object.defineProperty(navigator, 'clipboard', { configurable: true,
       value: { writeText: () => Promise.reject(new Error('Permission denied')) } }));
@@ -215,6 +229,18 @@ try {
     await page.locator('[data-layer-retry]').click();
     await page.waitForFunction(() => forumLayer.advanced);
     assert.equal(await page.locator('[data-layer-failure]').isVisible(), false, 'retry recovers');
+    // A server answering with an HTML 404: the probe surfaces the status and type.
+    await page.route('**/layer.css?*', route => route.fulfill({ status: 404, contentType: 'text/html', body: '<p>Not here</p>' }));
+    await page.locator('.layer-pi').click();
+    await page.locator('[data-layer-failure]').waitFor({ state: 'visible' });
+    await page.waitForFunction(() => /Probe: HTTP/.test(document.querySelector('[data-layer-error-text]').textContent));
+    assert.match(await page.locator('[data-layer-error-text]').textContent(), /^Probe: HTTP 404\b.*Content-Type text\/html$/m);
+    await page.unroute('**/layer.css?*');
+    await page.locator('[data-layer-retry]').click();
+    await page.waitForFunction(() => !forumLayer.advanced);
+    assert.equal(await page.locator('[data-layer-failure]').isVisible(), false, 'retry after 404 recovers');
+    await page.locator('.layer-pi').click();
+    await page.waitForFunction(() => forumLayer.advanced);
     // A stalled request also ends with a named timeout, then can retry.
     await page.route('**/layer.css?*', async route => {
       await new Promise(r => setTimeout(r, 10500));
@@ -237,6 +263,10 @@ try {
     await initialPage.goto(`${base}/posts/${reply}`);
     await initialPage.locator('[data-layer-failure]').waitFor({ state: 'visible' });
     assert.equal(await initialPage.locator('#layer-fallback').count(), 1, 'initial error gets canonical basic rules');
+    const initialDetails = await initialPage.locator('[data-layer-error-text]').textContent();
+    assert.match(initialDetails, /^Trigger: page load$/m);
+    assert.match(initialDetails, /^Previous view: none$/m);
+    assert.match(initialDetails, /^Stylesheet: http:\/\/127\.0\.0\.1:\d+\/layer\.css$/m);
     await initialPage.locator('[data-layer-retry]').click();
     await initialPage.locator('[data-layer-failure]').waitFor({ state: 'hidden' });
     assert.equal(await initialPage.locator('#layer-stylesheet').count(), 1, 'initial failure recovered');

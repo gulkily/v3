@@ -67,13 +67,13 @@
       load.fail = function (name, message) {
         if (load.state !== 'pending') return;
         load.state = 'failed';
-        load.error = { name: name, message: message, waited: Date.now() - load.started };
+        var link = document.getElementById('layer-stylesheet');
+        load.error = { name: name, message: message, waited: Date.now() - load.started, at: new Date(), href: link ? link.href : '', trigger: 'page load' };
         clearTimeout(load.timer);
         var fallback = document.createElement('style');
         fallback.id = 'layer-fallback';
         fallback.textContent = <?= json_encode(\ForumRewrite\View\LayerSetting::stylesheet(\ForumRewrite\View\LayerSetting::defaults()), JSON_HEX_TAG | JSON_THROW_ON_ERROR) ?>;
         document.head.appendChild(fallback);
-        var link = document.getElementById('layer-stylesheet');
         if (link) link.remove();
         if (load.onFailure) load.onFailure(load.error);
       };
@@ -591,7 +591,7 @@
 <?= $indent($content, 3) ?>
     </main>
 <?php if (($layerSwitchHref ?? null) !== null): ?>
-    <aside class="card layer-failure" data-layer-failure hidden role="alert">
+    <aside class="card layer-failure" data-layer-failure data-app-version="<?= $e($appVersion) ?>" hidden role="alert">
       <p>Couldn't change the view. Retry or reload the page.</p>
       <button type="button" data-layer-retry>Retry</button>
       <a href="<?= $e($layerReloadHref) ?>" data-layer-reload>Reload</a>

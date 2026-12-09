@@ -2,7 +2,7 @@ Cycle: `v3/layer_failure_details`; Mode: one-shot; Record: this file; Index: [pl
 Debug mode: enabled (project marker `.railspike_debug_on`)
 Effort study: `railspike-effort` / `v3/layer_failure_details`; host ledger [layer_failure_details.md](../effort_ledger/layer_failure_details.md); standing P2 enrollment
 **Cycle estimate: 0.1**
-Status: planned; next permitted action: implement
+Status: implemented; PR pending
 
 Storage changes: none.
 
@@ -76,16 +76,52 @@ Layered interface (used unchanged; failure diagnostics only). No inventory chang
 
 Branch `fix/layer-failure-details` from `origin/main` at `5ffe2b0b6`.
 
-Planning commit: pending.
+Planning commit: `c05ed7b69` (confirmed with Git before implementation).
 
 *— Claude · 2026-12-09 UTC · Model: claude-opus-5-5*
 
 ## Dated execution history
 
+- 2026-12-09: Implemented as planned. The head bootstrap now records the failed link's URL, the time and `Trigger: page load`; `refresh()` records the URL, trigger (this tab's switch or another tab's change) and the view that was applied. The failure card carries `data-app-version`.
+- 2026-12-09: The probe runs whenever the report has a stylesheet URL (not only for `StylesheetError`/`Timeout`), which is the same set in practice: `CookieError` has no URL.
+- 2026-12-09: Report lines added: Time, Page, Stylesheet, Trigger, Previous view, Timing, Probe, Service worker; `Online` relabelled `Online (browser says)`. A sequence number keeps a late probe from writing into a newer report.
+
 ## Outcome (closeout)
+
+Delivered as scoped. A failure report now looks like (404 case, abridged):
+
+```text
+Step: layer stylesheet
+Error: StylesheetError: Stylesheet error event; HTTP status unavailable
+Waited: 12 ms
+Time: 2026-12-09T03:10:41+00:00
+Page: /posts/<id>
+Stylesheet: http://127.0.0.1:<port>/layer.css?t=<ms>
+Trigger: this tab's switch
+Previous view: beginner on, advanced on
+Requested view: beginner on, advanced off
+Timing: status 404, transfer … bytes, … ms
+Probe: HTTP 404 Not Found, Content-Type text/html
+Service worker: none
+Online (browser says): true
+Version: <commit>
+...
+```
+
+Limitations: the reporter's original failure (Chrome 158, Windows, 214 ms) was not replayed and its cause is still unknown; the next report from that browser should name it. No report ID or server-side log (excluded).
 
 ## Verification
 
+- `CHROMIUM_PATH=/usr/bin/google-chrome node tests/browser/layer_switch.mjs`: all sections pass, including the new assertions (network failure probe, HTML 404 probe, page-load trigger, version filled with the notification flag off).
+- `./v3 test --smoke LayerSettingTest`: 514 run, 514 passed. Full suite not run.
+- Not tried on a real phone or on zenmemes.com.
+
 ## Final review
 
+Diff limited to `public/assets/layer_switch.js`, `templates/layout.php`, `tests/browser/layer_switch.mjs` and this cycle's docs. No duplicated component; no secrets in the details (path only, no cookies). No storage change.
+
 ## Commit/merge/publication status
+
+Implementation commit pending at the time of writing; PR not yet opened.
+
+*— Claude · 2026-12-09 UTC · Model: claude-opus-5-5*
