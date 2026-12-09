@@ -10,9 +10,9 @@ Extended estimates: enabled
 
 **Cycle estimate: 0.10**
 
-Status: pull request #604 open and thread replied; review, merge and deployment pending
+Status: pull request #604 merged; a follow-up PR for the pale wash is pending; deployment of the follow-up pending
 Starting revision: 5ffe2b0
-Branch: fix/toggle-switch-clarity
+Branch: fix/toggle-switch-clarity (merged as c440ea0); follow-up fix/toggle-switch-wash
 Planning commit: f2ca1e0
 Implementation commit: 6d39614
 
@@ -22,7 +22,7 @@ Authorization: "please take a look at this thread and see if you can take it all
 
 ## Outcome and work type
 
-Application change: the two toggle switches — the composer's "Formatted text" checkbox (`compose-switch`) and the feature-flag/operations button (`switch`) — show which position is on in every theme. Off stays an outlined pill with a muted knob; on is a filled pill whose knob carries a check mark. The button's on fill moves from the status green to a layer of the theme's text colour, so theme button rules can no longer hide it.
+Application change: the two toggle switches — the composer's "Formatted text" checkbox (`compose-switch`) and the feature-flag/operations button (`switch`) — show which position is on in every theme. Off stays an outlined pill with a muted knob; on is a pale wash of the theme's ok colour whose knob carries a check mark. The button's wash is a layer rather than its background, so theme button rules can no longer hide it.
 
 Excluded: behaviour, markup, labels, sizes and hit areas; the other checkbox-like controls (the usage log's plain checkbox, text toggles such as "Show titles"); new components or dependencies.
 
@@ -30,9 +30,9 @@ Excluded: behaviour, markup, labels, sizes and hit areas; the other checkbox-lik
 
 The composer switch already filled its track with the theme's text colour when on, but the LCD crops show why that is not enough: off (dark outline, dark knob) and on (dark fill) are both dark shapes, and the only cue is the knob's side. The feature-flag button had a worse problem: in Bubblegum, Spearmint, Sticker, Word 97 and Midnight the theme's button rule outranked `.switch[aria-checked="true"]`, so the "on" track kept the off colour and the state rested on the knob's side alone.
 
-The fix gives both switches the same language, and a cue that does not rest on colour: a check mark in the knob when on, drawn in the theme's text colour on the page's background colour — the pair every theme keeps readable. The button's fill becomes an `::before` layer (not `background`) so theme button selectors cannot outrank it, the technique the Beside toggle already uses ([open-beside.css](../../../public/assets/open-beside.css)).
+The fix gives both switches the same language, and a cue that does not rest on colour: a check mark in the knob when on, drawn in the page colour on the text colour — the pair every theme keeps readable. The track takes a pale 24% wash of the theme's ok colour, light enough not to read as a pressed block; after review the first ink fill was dropped for this wash. The button's wash becomes an `::before` layer (not `background`) so theme button selectors cannot outrank it, the technique the Beside toggle already uses ([open-beside.css](../../../public/assets/open-beside.css)).
 
-- Risk: a theme whose ink and page colours are close would make the mark or fill faint. Checked, not assumed: the browser test computes the contrast of the fill against the page and of the mark against the knob in every theme and palette and requires 3:1.
+- Risk: a theme whose ink and page colours are close would make the mark faint. Checked, not assumed: the browser test computes the contrast of the mark against the knob and of the knob against the wash in every theme and palette and requires 3:1; the wash itself only has to differ from the off fill and the page.
 - Risk: the button's shape in themes that restyle buttons (Bubblegum's square corners, Sticker's shadow) differs from the pill. Pre-existing and left as the theme draws it; the fill and mark still read.
 
 ## Reuse decisions
@@ -46,8 +46,8 @@ Concepts touched: [shared composer](../../concepts/shared_composer.md) (used unc
 
 ## Completion and recovery plan
 
-- Normal entry: open Options in a composer and the Feature Flags page; off is an outline, on is a filled pill with a check mark, in every theme.
-- `node tests/browser/toggle_switches.mjs`: every theme and palette, both switches, fill, mark and contrast.
+- Normal entry: open Options in a composer and the Feature Flags page; off is an outline, on is a pale green pill with a check mark, in every theme.
+- `node tests/browser/toggle_switches.mjs`: every theme and palette, both switches, wash, mark and contrast.
 - Replay of the reported case: the composer switch in LCD/amber, off and on crops compared with the thread's.
 - Smoke set plus the composer browser tests; the full suite is left to the maintainer.
 - Recovery: a style-only change; the implementation commit reverts it.
@@ -69,10 +69,13 @@ Concepts touched: [shared composer](../../concepts/shared_composer.md) (used unc
 - 2026-12-09T02:52Z: main had moved to edf2e45; merged it into the branch (a02ea8d), resolved the generated feedback index by hand because a new main item, PF-20261208-B01, carries an invalid `Evidence` value and blocks `./v3 feedback index`, and re-ran every check on the merged tree with the same results.
 - 2026-12-09T02:58Z: the GitHub connector was read-only at first (push 403, API ref creation "Resource not accessible by integration"); after the requester reconnected it with write access, the branch pushed and [PR #604](https://github.com/gulkily/v3/pull/604) opened against main.
 - 2026-12-09T02:59Z: replied in the thread as `manus-agent`, signed, at [reply-20261209075942-dcad5efb](https://zenmemes.com/threads/thread-20261209020957-a37a1e3c#post-reply-20261209075942-dcad5efb); it names the PR, the check mark, the five themes whose button rule hid the fill, the test and the smoke set, and offers the iOS-style bar/ring pair if the requester prefers it. `quill.py check` reports the post found.
+- 2026-12-09T10:19Z: requester review of the merged change (PR #604 merged at 08:26Z): "in lcd theme, the enabled toggles look much darker than the disabled ones, which kinda seems backwards?" The ink fill made the on state the heaviest element in the row. Correction: the on track is now a 24% wash of the theme's ok colour, the knob is the theme ink with the page-coloured check, and the browser test's fill check changed from 3:1 against the page to "differs from the off fill and the page", because the wash is deliberately light and the mark carries the state. 40 theme/palette cases pass, as do the composer browser tests. The correction cannot ride the merged PR's branch, so it moves to a follow-up branch from main.
+- 2026-12-09T10:23Z: follow-up branch `fix/toggle-switch-wash` cut from origin/main (5d3279e); it carries the wash, the test change and this record update. The PR number is recorded when it opens.
 
 ## Verification
 
 - `CHROMIUM_PATH=/usr/bin/chromium node tests/browser/toggle_switches.mjs`: 40 theme/palette cases pass; the same test fails on the unmodified styles at the first check ("light: compose on shows a check mark"), so it exercises the change rather than the fixtures.
+- Requester review replay: the Operations row in LCD/amber, enabled (pale green pill with the check) against disabled (light pill); the enabled is no longer a dark block.
 - `CHROMIUM_PATH=/usr/bin/chromium node tests/browser/compose_disclosure.mjs`: pass.
 - `CHROMIUM_PATH=/usr/bin/chromium node tests/browser/compose_layout_stability.mjs --phone-fit-only`: pass, every theme, both composer pages, spacing and phone fit.
 - `./v3 test --smoke WriteApiSmokeTest`: 733 run, 733 passed, 0 failed.
@@ -88,11 +91,11 @@ Both toggle switches show which position is on in every theme and palette: a che
 - Diff: two stylesheets and one new browser test; no markup, behaviour, dependency or generated-file changes.
 - Scope: every changed file is in the record's bounded outcome; the record, index, item and ledger are this cycle's only documentation changes.
 - Duplication: the check-mark rule is repeated in two stylesheets rather than shared, because the two switches already live in separate files with separate sizing and a shared component would be a new abstraction for four lines; noted as a possible follow-up only if a third toggle appears.
-- Corrections during the cycle: the feature-flag on fill moved from the status green to the theme ink after rendering showed Arena's grey status colour would not read as "on"; the draft was corrected before the planning commit, so the record shows the final choice.
+- Corrections during the cycle: the feature-flag on fill moved from the status green to the theme ink before the planning commit, because Arena's grey status colour would not read as "on"; after the requester's review the ink fill moved again, to a pale wash of the ok colour, because in LCD the ink block read as pressed rather than on. Both corrections are dated in the history; the record shows the final choice.
 - Documentation: links in this record and the plans index resolve; concepts touched are used unchanged and need no inventory edit.
 
 ## Commit/merge/publication status
 
-Planning commit f2ca1e0 and implementation commit 6d39614 on `fix/toggle-switch-clarity`, merged with main at a02ea8d. PR #604 is open for review; nothing merged or deployed. The thread reply is [reply-20261209075942-dcad5efb](https://zenmemes.com/threads/thread-20261209020957-a37a1e3c#post-reply-20261209075942-dcad5efb). This record update is the record-only handoff commit.
+Planning commit f2ca1e0 and implementation commit 6d39614 on `fix/toggle-switch-clarity`, merged with main at a02ea8d. PR #604 merged as c440ea0; the site deploy of it is the maintainer's. The thread reply is [reply-20261209075942-dcad5efb](https://zenmemes.com/threads/thread-20261209020957-a37a1e3c#post-reply-20261209075942-dcad5efb). The pale-wash correction is a follow-up branch from main, because pushes to a merged PR's branch do not reach main.
 
 *— Manus · 2026-12-09 UTC*

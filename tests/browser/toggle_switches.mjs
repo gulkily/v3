@@ -1,9 +1,9 @@
 // The two toggle switches — the composer's "Formatted text" checkbox and the
 // feature-flag/operations button — show which position is on in every theme:
-// off is an outlined pill, on is a filled pill whose knob carries a check mark.
-// The fill and the mark use only each theme's ink and page colours, which the
-// theme keeps readable together; theme button and input rules cannot remove
-// them (they did in Bubblegum, Spearmint, Sticker, Word 97 and Midnight).
+// off is an outlined pill, on is a pale wash of the theme's ok colour whose
+// knob carries a check mark. The wash and the mark use only colours the theme
+// keeps readable together; theme button and input rules cannot remove them
+// (they did in Bubblegum, Spearmint, Sticker, Word 97 and Midnight).
 //
 // Usage: node tests/browser/toggle_switches.mjs [screenshot directory]
 // Needs the repository's playwright-core dependency and Chromium at
@@ -93,10 +93,19 @@ const read = async selector => page.locator(selector).evaluate(node => {
 });
 
 const parse = value => {
-  const match = /rgba?\(([^)]+)\)/.exec(value);
-  if (!match) throw new Error(`Not a colour: ${value}`);
-  const [r, g, b, a = '1'] = match[1].split(/[\s,\/]+/).filter(Boolean).map(Number);
-  return { r, g, b, a };
+  // color-mix resolves to color(srgb r g b / a) with 0–1 channels; older
+  // declarations resolve to rgb()/rgba() with 0–255 channels.
+  const rgb = /rgba?\(([^)]+)\)/.exec(value);
+  if (rgb) {
+    const [r, g, b, a = '1'] = rgb[1].split(/[\s,\/]+/).filter(Boolean).map(Number);
+    return { r, g, b, a };
+  }
+  const srgb = /color\(srgb ([^)]+)\)/.exec(value);
+  if (srgb) {
+    const [r, g, b, a = '1'] = srgb[1].split(/[\s,\/]+/).filter(Boolean).map(Number);
+    return { r: r * 255, g: g * 255, b: b * 255, a };
+  }
+  throw new Error(`Not a colour: ${value}`);
 };
 const over = (top, bottom) => ({
   r: top.r * top.a + bottom.r * (1 - top.a),
@@ -137,7 +146,7 @@ for (const { theme, palette } of cases) {
     const onMark = over(parse(on.knobColor), onKnob);
 
     assert.equal(sameColour(offFill, onFill), false, `${label}: ${name} on and off are filled differently`);
-    assert.ok(contrast(onFill, behind) >= 3, `${label}: ${name} on fill is visible on the page (${contrast(onFill, behind).toFixed(2)}:1)`);
+    assert.equal(sameColour(onFill, behind), false, `${label}: ${name} on wash is not the page colour`);
     assert.match(on.knobContent, /\u2713/, `${label}: ${name} on shows a check mark`);
     assert.ok(contrast(onMark, onKnob) >= 3, `${label}: ${name} check mark is readable on its knob (${contrast(onMark, onKnob).toFixed(2)}:1)`);
     assert.ok(contrast(onKnob, onFill) >= 3, `${label}: ${name} knob is visible on the fill (${contrast(onKnob, onFill).toFixed(2)}:1)`);
