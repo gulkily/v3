@@ -245,6 +245,12 @@ final class Application
             ))->handle($method);
             return;
         }
+        if (($method === 'GET' || $method === 'HEAD') && \ForumRewrite\Support\LocalDevelopmentImport::isHome($requestUri)
+            && \ForumRewrite\SiteProfileRegistry::gettingStarted() && \ForumRewrite\Support\LocalDevelopmentImport::enabled($_SERVER)
+            && (new \ForumRewrite\Support\FreshLocalCopy(new \ForumRewrite\Import\LastImportSummary($this->repositoryRoot), fn (): \PDO => $this->routeServices()->pdo()))->isFresh()) {
+            $this->sendHtml($this->renderGettingStarted(), 200, ['Cache-Control: no-store, private']);
+            return;
+        }
 
         if ($securityReviewRequest) {
             if (!$this->routeServices()->securityReviewAllowed()) {

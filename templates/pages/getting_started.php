@@ -1,4 +1,4 @@
-<section class="stack">
+<section class="stack" data-getting-started>
   <article class="card stack">
     <h1>Getting started</h1>
 <?= $indent($partial('partials/getting_started_links.php', ['part' => 'browse']), 2) ?>

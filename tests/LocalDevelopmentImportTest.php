@@ -15,16 +15,19 @@ final class LocalDevelopmentImportTest
         $w->git($target);
         $environment = $this->environment($w, $target);
         $server = new ImportHttpServer(realpath(__DIR__ . '/../public/router.php'), $w->root . '/dev.log', $environment);
-        [$code, $html, $headers] = $this->request($server->url, '/');
+        [$code, $html, $headers] = $this->request($server->url, '/local/');
         assertSame(200, $code, $html);
         assertStringContains('Import public content', $html);
         assertStringContains('https://zenmemes.com', $html);
         assertStringContains('no-store', implode("\n", $headers));
+        // The fixture has a thread besides the seed, so `/` is the board, not the welcome.
+        assertStringNotContains('data-local-import', $this->request($server->url, '/')[1]);
+        assertStringNotContains('data-getting-started', $this->request($server->url, '/')[1]);
         assertSame(200, $this->request($server->url, '/threads/')[0]);
         assertStringNotContains('data-local-import', $this->request($server->url, '/?view=all')[1]);
         assertStringContains('<rss', $this->request($server->url, '/?format=rss')[1]);
         foreach ([['Host: evil.example'], ['X-Forwarded-For: 127.0.0.1'], ['Forwarded: for=127.0.0.1'], ['X-Forwarded-Host: localhost'], ['X-Forwarded-Proto: https']] as $extra) {
-            [, $body] = $this->request($server->url, '/', null, $extra);
+            [, $body] = $this->request($server->url, '/local/', null, $extra);
             assertStringNotContains('data-local-import', $body);
         }
         $normal = new ImportHttpServer(realpath(__DIR__ . '/../public/router.php'), $w->root . '/normal.log', array_merge($environment, ['V3_DEV_LOG' => '0']));
@@ -39,6 +42,37 @@ final class LocalDevelopmentImportTest
         }
     }
 
+    public function testFreshCopyOpensOnTheWelcomeUntilAnImport(): void
+    {
+        $w = new ImportTestWorkspace();
+        $target = $w->repository('target', true);
+        unlink($target . '/records/posts/thread-zenmemes-rules.txt');
+        $w->git($target);
+        $environment = $this->environment($w, $target);
+        $server = new ImportHttpServer(realpath(__DIR__ . '/../public/router.php'), $w->root . '/dev.log', $environment);
+        [$code, $html, $headers] = $this->request($server->url, '/');
+        assertSame(200, $code, $html);
+        assertStringContains('data-getting-started', $html);
+        assertStringContains('no-store', implode("\n", $headers));
+        assertStringNotContains('data-local-import', $html);
+        assertStringNotContains('data-getting-started', $this->request($server->url, '/?view=all')[1]);
+        assertStringContains('data-local-import', $this->request($server->url, '/local/')[1]);
+        // Only the loopback dev server shows it; a normal server keeps the board.
+        $normal = new ImportHttpServer(realpath(__DIR__ . '/../public/router.php'), $w->root . '/normal.log', array_merge($environment, ['V3_DEV_LOG' => '0']));
+        assertStringNotContains('data-getting-started', $this->request($normal->url, '/')[1]);
+        // A profile without the Getting started page opens on the board.
+        $noStart = new ImportHttpServer(realpath(__DIR__ . '/../public/router.php'), $w->root . '/mitrapclub.log', array_merge($environment, ['FORUM_SITE_ID' => 'mitrapclub']));
+        [$noStartCode, $noStartHtml] = $this->request($noStart->url, '/');
+        assertSame(200, $noStartCode, $noStartHtml);
+        assertStringNotContains('data-getting-started', $noStartHtml);
+        // A preview plans an import without installing anything: still fresh.
+        $w->put($target . '/.git/instance-import/run-preview/report.json', json_encode(['preview' => true, 'source' => 'https://zenmemes.com']));
+        assertStringContains('data-getting-started', $this->request($server->url, '/')[1]);
+        // A finished import ends it.
+        $w->put($target . '/.git/instance-import/run-done/report.json', json_encode(['source' => 'https://zenmemes.com', 'counts' => []]));
+        assertStringNotContains('data-getting-started', $this->request($server->url, '/')[1]);
+    }
+
     public function testBrowserImportFailureRetryRepeatAndPublicationResume(): void
     {
         $w = new ImportTestWorkspace();
@@ -51,7 +85,7 @@ final class LocalDevelopmentImportTest
         $remote = new ImportHttpServer($w->root . '/source-router.php', $w->root . '/source.log');
         $environment = $this->environment($w, $target);
         $server = new ImportHttpServer(realpath(__DIR__ . '/../public/router.php'), $w->root . '/dev.log', $environment);
-        $token = $this->token($this->request($server->url, '/')[1]);
+        $token = $this->token($this->request($server->url, '/local/')[1]);
         $data = ['token' => $token, 'source' => 'http://127.0.0.1:1', 'action' => 'import'];
 
         // Import answers at once with a redirect; the page then shows the queued steps.
@@ -156,7 +190,7 @@ final class LocalDevelopmentImportTest
         // The worker the page starts cannot run here, so the import stays queued.
         $environment = array_merge($this->environment($w, $target), ['FORUM_PHP_CLI' => '/bin/false']);
         $server = new ImportHttpServer(realpath(__DIR__ . '/../public/router.php'), $w->root . '/dev.log', $environment);
-        $token = $this->token($this->request($server->url, '/')[1]);
+        $token = $this->token($this->request($server->url, '/local/')[1]);
         [$code, $body] = $this->request($server->url, '/local/', ['token' => $token, 'source' => 'http://127.0.0.1:1', 'action' => 'import']);
         assertSame(200, $code, $body);
         assertStringContains('data-import-busy="1"', $body);
@@ -237,7 +271,7 @@ final class LocalDevelopmentImportTest
         $source = new ImportHttpServer($w->root . '/relay-source.php', $w->root . '/relay-source-server.log');
         $environment = $this->environment($w, $target);
         $server = new ImportHttpServer(realpath(__DIR__ . '/../public/router.php'), $w->root . '/dev.log', $environment);
-        $token = $this->token($this->request($server->url, '/')[1]);
+        $token = $this->token($this->request($server->url, '/local/')[1]);
         $base = ['token' => $token, 'source' => $source->url];
 
         [$code, $body] = $this->request($server->url, '/local/remote', ['token' => 'wrong'] + $base + ['action' => 'key_status', 'public_key' => 'k']);
@@ -374,7 +408,7 @@ final class LocalDevelopmentImportTest
         $w->git($target);
         $environment = $this->environment($w, $target);
         $server = new ImportHttpServer(realpath(__DIR__ . '/../public/router.php'), $w->root . '/dev.log', $environment);
-        $base = ['token' => $this->token($this->request($server->url, '/')[1]), 'source' => 'https://source.example'];
+        $base = ['token' => $this->token($this->request($server->url, '/local/')[1]), 'source' => 'https://source.example'];
 
         [$code, $body] = $this->request($server->url, '/local/remote', $base + ['action' => 'saved_copies']);
         assertSame(200, $code, $body);
@@ -392,7 +426,7 @@ final class LocalDevelopmentImportTest
         $w2->git($target2);
         $pinned = new ImportHttpServer(realpath(__DIR__ . '/../public/router.php'), $w2->root . '/dev.log',
             $this->environment($w2, $target2) + ['FORUM_PRIVATE_MESSAGE_CACHE_ENABLED' => 'false']);
-        $pinnedBase = ['token' => $this->token($this->request($pinned->url, '/')[1]), 'source' => 'https://source.example'];
+        $pinnedBase = ['token' => $this->token($this->request($pinned->url, '/local/')[1]), 'source' => 'https://source.example'];
         [$code, $body] = $this->request($pinned->url, '/local/remote', $pinnedBase + ['action' => 'saved_copies']);
         assertSame(200, $code, $body);
         assertSame(['saved_copies' => false, 'changed' => false, 'overridden_by' => 'environment'],
