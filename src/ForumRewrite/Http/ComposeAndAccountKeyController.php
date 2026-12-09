@@ -426,6 +426,8 @@ final class ComposeAndAccountKeyController
             'viewerProfile' => $viewerProfile,
             // A testing control for session key bootstrap; useless, so absent, without it.
             'keyLossTestEnabled' => $this->routeServices->featureFlags()->isEnabled(\ForumRewrite\Support\FeatureFlags\FeatureFlagRegistry::SESSION_KEY_BOOTSTRAP_ENABLED),
+            // On a closed site a waiting key cannot post at all, so its line says so.
+            'approvedMembersOnly' => $this->routeServices->featureFlags()->isEnabled(\ForumRewrite\Support\FeatureFlags\FeatureFlagRegistry::APPROVED_MEMBERS_ONLY),
             'notice' => $notice,
             'error' => $error,
         // The page signs in itself (data-auth-in-place) instead of the reloading public resume.

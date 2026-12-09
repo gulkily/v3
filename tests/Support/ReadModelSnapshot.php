@@ -8,21 +8,22 @@ final class ReadModelSnapshot
     /**
      * Read-model rows a rebuild and a targeted update must agree on. Left out: per-build
      * values (metadata, random revisions, autoincrement IDs, global sequence numbers) and
-     * the commits table and its count, which incremental writes never maintain.
+     * the commits table and its count, which incremental writes never maintain. With
+     * $withCommits (a catch-up adds commits), they are compared too, without their IDs.
      *
      * @return array<string, list<string>>
      */
-    public static function take(string $database): array
+    public static function take(string $database, bool $withCommits = false): array
     {
         $pdo = new PDO('sqlite:' . $database);
-        $skipTables = ['metadata', 'commits', 'history_keys_revision', 'activity_local_state'];
-        $skipColumns = ['posts' => ['sequence_number'], 'activity' => ['id']];
+        $skipTables = ['metadata', 'history_keys_revision', 'activity_local_state', ...($withCommits ? [] : ['commits'])];
+        $skipColumns = ['posts' => ['sequence_number'], 'activity' => ['id'], 'commits' => ['id']];
         $snapshot = [];
         foreach ($pdo->query("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' ORDER BY name")->fetchAll(PDO::FETCH_COLUMN) as $table) {
             if (in_array($table, $skipTables, true)) continue;
             $rows = [];
             foreach ($pdo->query('SELECT * FROM "' . $table . '"')->fetchAll(PDO::FETCH_ASSOC) as $row) {
-                if ($table === 'activity_counts' && $row['view'] === 'commits') continue;
+                if ($table === 'activity_counts' && $row['view'] === 'commits' && !$withCommits) continue;
                 foreach ($skipColumns[$table] ?? [] as $column) unset($row[$column]);
                 $rows[] = json_encode($row);
             }

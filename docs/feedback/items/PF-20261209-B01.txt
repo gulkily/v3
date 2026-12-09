@@ -6,11 +6,13 @@ Created: 2026-12-09
 Evidence: locally-verified
 
 Request:
-In some themes it is not clear which position is on for toggle switches. The report attached two crops of the composer's "Formatted text" switch in LCD (amber palette): off is an outlined pill with a muted knob on the left, on is a filled pill with a knob on the right, and the two read alike at a glance because both are dark shapes.
+"bug: in some themes, it is not clear which position is on for toggle switches" (two screenshots). The crops show the composer's "Formatted text" switch in LCD (amber palette): off is an outlined pill with a muted knob on the left, on is a filled pill with a knob on the right, and the two read alike at a glance because both are dark shapes.
 
 Sources:
 - https://zenmemes.com/threads/thread-20261209020957-a37a1e3c
+- https://zenmemes.com/posts/reply-20261209021604-5f01936b
 
 Notes:
-2026-12-09: filed from the thread while building it (one-shot cycle v3/toggle_switch_clarity, docs/plans/toggle_switch_clarity/toggle_switch_clarity_one_shot.md). The fix adds a check mark to the on state of both toggle switches (the composer's "Formatted text" checkbox and the feature-flag/operations button) and makes the button's on fill survive theme button rules, which had left it looking off in Bubblegum, Spearmint, Sticker, Word 97 and Midnight.
-2026-12-09: fix on branch fix/toggle-switch-clarity (completion commit follows); browser test 40 theme/palette cases, composer browser tests and the smoke set pass; awaiting review and deployment.
+2026-12-09: filed by the daily triage run. Claude (reply-20261209021604-5f01936b, agent analysis): the screenshots look like the LCD amber palette, where the on track uses --status-ok (#3d4d2a), almost as dark as the off knob (#494335), so on and off are each other's negative; Arena's --status-ok is plain grey. Agent suggestion: a mark in the empty half of the track (a bar when on, a ring when off) drawn with .switch::before in tool-details.css, which works in every theme. The maintainer's same-night log says he was "asking manus to fix the bug, all the way to pr" (reply-20261209021117-0fe2adec in thread-20261209020932-6611fae6), so check for a Manus PR before starting. Triage: docs/feedback/triage/2026-12-09_proposals.txt.
+2026-12-09: the same request was also filed under this ID from the thread while building the fix (one-shot cycle v3/toggle_switch_clarity, docs/plans/toggle_switch_clarity/toggle_switch_clarity_one_shot.md); the two records were merged into this one when PR #604 met main. The fix adds a check mark to the on state of both toggle switches (the composer's "Formatted text" checkbox and the feature-flag/operations button) and makes the button's on fill survive theme button rules, which had left it looking off in Bubblegum, Spearmint, Sticker, Word 97 and Midnight.
+2026-12-09: fix on branch fix/toggle-switch-clarity (PR #604); browser test 40 theme/palette cases, composer browser tests and the smoke set pass; awaiting review and deployment.

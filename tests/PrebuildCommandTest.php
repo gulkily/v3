@@ -82,6 +82,84 @@ final class PrebuildCommandTest
         }
     }
 
+    public function testABuildFindsAnEarlierFinishedCandidateAndCatchesItUp(): void
+    {
+        $fixture = new RebuildHistoryFixture(1);
+        try {
+            $live = $fixture->root . '/model.sqlite';
+            $this->oldSchemaModel($fixture, $live);
+            [, $first] = $this->run('prebuild-candidate', $fixture, $live);
+            $fixture->write('thread-labels', 40);
+            $fixture->git('add', '.');
+            $fixture->git('commit', '-qm', 'written after the build');
+
+            [$code, $second] = $this->run('prebuild-candidate', $fixture, $live);
+
+            assertSame(0, $code, $second);
+            assertStringContains('found a finished file from an earlier HEAD; catching it up', $second);
+            assertStringContains('Read model: caught up 1 commit', $second);
+            assertSame($this->candidateFrom($first), $this->candidateFrom($second));
+            assertSame(ReadModelMetadata::repositoryHead($fixture->repository), $this->metadata($this->candidateFrom($second))['repository_head']);
+            assertSame(1, count(ReadModelCandidateBuilder::prebuildCandidates($live)));
+        } finally {
+            $fixture->remove();
+        }
+    }
+
+    public function testABuildOvertakenByPostsCatchesUpInsteadOfBuildingAgain(): void
+    {
+        $fixture = new RebuildHistoryFixture(1);
+        $committed = false;
+        try {
+            $live = $fixture->root . '/model.sqlite';
+            ReadModelBuilder::useItemHookForTests(static function () use ($fixture, &$committed): void {
+                if ($committed) return;
+                $committed = true;
+                $fixture->write('thread-labels', 41);
+                $fixture->git('add', '.');
+                $fixture->git('commit', '-qm', 'written during the build');
+            });
+            $lines = [];
+            $candidate = (new ReadModelCandidateBuilder($fixture->repository, $live, 'prebuild',
+                static function (string $line) use (&$lines): void { $lines[] = $line; }, true, true, true))->build();
+            ReadModelBuilder::useItemHookForTests(null);
+
+            assertSame(true, $committed);
+            assertSame(true, in_array('Read model: caught up 1 commit', $lines, true), implode(' | ', $lines));
+            ReadModelCandidateBuilder::assertValid($fixture->repository, $candidate);
+        } finally {
+            ReadModelBuilder::useItemHookForTests(null);
+            $fixture->remove();
+        }
+    }
+
+    public function testTheCatchUpCommandCatchesUpOrNamesWhyNot(): void
+    {
+        $fixture = new RebuildHistoryFixture(1);
+        try {
+            $live = $fixture->root . '/model.sqlite';
+            $this->oldSchemaModel($fixture, $live);
+            [, $out] = $this->run('prebuild-candidate', $fixture, $live);
+            $candidate = $this->candidateFrom($out);
+            $fixture->write('thread-labels', 40);
+            $fixture->git('add', '.');
+            $fixture->git('commit', '-qm', 'a label');
+
+            [$code, $caught] = $this->run('prebuild-catchup', $fixture, $live, ['--candidate=' . $candidate]);
+            assertSame(0, $code, $caught);
+            assertStringContains('Caught-Up: 1 commit', $caught);
+
+            file_put_contents($fixture->repository . '/records/unknown-family.txt', "x\n");
+            $fixture->git('add', '.');
+            $fixture->git('commit', '-qm', 'unknown');
+            [$code, $fallback] = $this->run('prebuild-catchup', $fixture, $live, ['--candidate=' . $candidate]);
+            assertSame(4, $code, $fallback);
+            assertStringContains('Fallback: no catch-up for records/unknown-family.txt', $fallback);
+        } finally {
+            $fixture->remove();
+        }
+    }
+
     public function testCleanupByTheServingCodeKeepsAPrebuildCandidate(): void
     {
         $fixture = new RebuildHistoryFixture(0);

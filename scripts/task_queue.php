@@ -46,7 +46,7 @@ try {
         exit(0);
     }
 
-    if (!in_array($command, ['enqueue-retraction-sweep', 'retry-agent-reply', 'enqueue-rebuild', 'check-read-model', 'enqueue-fast-score', 'enqueue-offline-snapshot', 'reset-recovery', 'run', 'status', 'cron', 'prebuild-candidate', 'prebuild-promote'], true)) {
+    if (!in_array($command, ['enqueue-retraction-sweep', 'retry-agent-reply', 'enqueue-rebuild', 'check-read-model', 'enqueue-fast-score', 'enqueue-offline-snapshot', 'reset-recovery', 'run', 'status', 'cron', 'prebuild-candidate', 'prebuild-promote', 'prebuild-catchup'], true)) {
         throw new InvalidArgumentException('Unknown task-queue command: ' . ($command === '' ? '(none)' : $command));
     }
 
@@ -62,14 +62,34 @@ try {
         if (!isset($options['repository-root'], $options['database-path'])) {
             throw new InvalidArgumentException('prebuild-candidate needs --repository-root and --database-path.');
         }
+        // A build overtaken by posts catches up (several passes) instead of building again; when
+        // posts keep coming it names the kept file, for the switch to catch up under the lock.
         try {
             $candidate = (new \ForumRewrite\ReadModel\ReadModelCandidateBuilder($repositoryRoot, $databasePath, 'prebuild',
-                static function (string $message): void { fwrite(STDOUT, $message . "\n"); }, true, true))->build();
+                static function (string $message): void { fwrite(STDOUT, $message . "\n"); }, true, true, true))->build();
         } catch (\ForumRewrite\ReadModel\ReadModelCandidateBehindHead $behind) {
-            fwrite(STDOUT, 'Behind: new commits landed during the build' . "\n");
+            fwrite(STDOUT, 'Behind: ' . ($behind->candidatePath ?? 'new commits landed during the build') . "\n");
             exit(3);
         }
         fwrite(STDOUT, 'Candidate: ' . $candidate . "\n");
+        exit(0);
+    }
+
+    if ($command === 'prebuild-catchup') {
+        // Run by the serving code, with the incoming commit's code (an exported copy), usually
+        // under the write lock just before the switch: brings the candidate to HEAD from the
+        // files the new commits touched. Exit 4 with the reason when it can't; then build again.
+        $candidate = (string) ($options['candidate'] ?? '');
+        if ($candidate === '' || !isset($options['repository-root'], $options['database-path'])) {
+            throw new InvalidArgumentException('prebuild-catchup needs --candidate, --repository-root and --database-path.');
+        }
+        $result = (new \ForumRewrite\ReadModel\ReadModelCatchUp($repositoryRoot,
+            static function (string $message): void { fwrite(STDOUT, $message . "\n"); }))->catchUp($candidate);
+        if (!$result->caughtUp) {
+            fwrite(STDOUT, 'Fallback: ' . $result->reason . "\n");
+            exit(4);
+        }
+        fwrite(STDOUT, 'Caught-Up: ' . $result->commits . ' commit' . ($result->commits === 1 ? '' : 's') . "\n");
         exit(0);
     }
 
@@ -757,6 +777,7 @@ Usage:
   php scripts/task_queue.php enqueue-rebuild [--queue-database-path=/private/path/tasks.sqlite3]
   php scripts/task_queue.php check-read-model [--database-path=/path/read-model.sqlite3] [--queue-database-path=/private/path/tasks.sqlite3]
   php scripts/task_queue.php prebuild-candidate --repository-root=/path/repository --database-path=/path/read-model.sqlite3
+  php scripts/task_queue.php prebuild-catchup --candidate=/path/candidate.sqlite3 --repository-root=/path/repository --database-path=/path/read-model.sqlite3
   php scripts/task_queue.php prebuild-promote --candidate=/path/candidate.sqlite3 --repository-root=/path/repository --database-path=/path/read-model.sqlite3 [--caller-holds-lock]
   php scripts/task_queue.php enqueue-fast-score [--queue-database-path=/private/path/tasks.sqlite3]
   php scripts/task_queue.php enqueue-offline-snapshot [--queue-database-path=/private/path/tasks.sqlite3]
