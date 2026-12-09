@@ -60,6 +60,7 @@ Where items came from and what is not yet folded in: [history](HISTORY.md).
 | [PF-20261130-F12](items/PF-20261130-F12.txt) | Unread and the agent check-in for every signed-in member | blocked | deployed | — | — | 1 |
 | [PF-20261130-F13](items/PF-20261130-F13.txt) | Make a theme from an image by handing an agent the image and the repository | blocked | deployed | — | — | 0 |
 | [PF-20261202-F01](items/PF-20261202-F01.txt) | Agents can join with just an invite link | blocked | deployed | 0.45 | 0.3 | 0 |
+| [PF-20261209-F04](items/PF-20261209-F04.txt) | Agent prompts check for malicious content first and carry one URL | blocked | locally-verified | — | — | 2 |
 | [PF-20261124-F01](items/PF-20261124-F01.txt) | Quill confirms a key's private access | planned | unknown | 0.20 | 0.15 | 0 |
 | [PF-20261130-F14](items/PF-20261130-F14.txt) | Open Door: embassy-like help points on a v3 instance | planned | unknown | — | — | 0 |
 | [PF-20261021-F03](items/PF-20261021-F03.txt) | Text-entry macros | untriaged | unknown | 0.5 | 0.1 | 1 |
@@ -292,7 +293,6 @@ Where items came from and what is not yet folded in: [history](HISTORY.md).
 | [PF-20261209-F01](items/PF-20261209-F01.txt) | A waiting key can leave a note for approvers on a closed site | untriaged | unknown | — | — | 2 |
 | [PF-20261209-F02](items/PF-20261209-F02.txt) | Whole calendar day cell opens the day, like Messages rows | untriaged | unknown | — | — | 2 |
 | [PF-20261209-F03](items/PF-20261209-F03.txt) | Board page titles name the view | untriaged | unknown | — | — | 2 |
-| [PF-20261209-F04](items/PF-20261209-F04.txt) | Agent prompts check for malicious content first and carry one URL | untriaged | unknown | — | — | 2 |
 | [PF-20261209-F05](items/PF-20261209-F05.txt) | Port a thread from an agent without imitating the browser | untriaged | unknown | — | — | 2 |
 | [PF-20261209-F06](items/PF-20261209-F06.txt) | Ported threads: make replies written here easy to notice | untriaged | unknown | — | — | 1 |
 | [PF-20261209-F07](items/PF-20261209-F07.txt) | Messages offers a key that can read when this browser's key cannot decrypt | untriaged | unknown | — | — | 1 |

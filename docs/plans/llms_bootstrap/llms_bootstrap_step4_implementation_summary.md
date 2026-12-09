@@ -45,3 +45,22 @@ Planning gate: Step 1 `173c9b9`, Step 2 and Step 3 approval commits on `plans/ll
 - Estimate details: original scope as planned; retrospective higher for the extra trimming pass.
 
 *— Claude · 2026-12-09 UTC · Model: claude-opus-5-5*
+
+## Stage 3 - setup.txt becomes a pointer; docs follow
+
+**Original estimate: 0.07**
+**Retrospective: 0.07**
+
+- Changes:
+  - `renderSetupGuide()` returns `Setup-Version`, Changes and one line pointing at "Working for someone" in `/llms.txt`. Route unchanged.
+  - Agent-access flag description names the llms.txt section and the pointer.
+  - `docs/concepts/agent_guide.md`: scenario and sources cover the section and the pointer.
+  - `docs/plans/agent_setup_checklist.md`: llms_bootstrap entry.
+  - PF-20261209-F04: Workflow `blocked` (deploy pending), Evidence `locally-verified`, dated note; feedback index regenerated.
+- Verification:
+  - `./v3 test LlmsTxtRendererTest PresentationProfileMatrixTest`: 28 passed (new pointer assertions: version and Changes first, points at the section, under 60 words). The profile matrix covers `/agent/setup.txt` and the section with agent access on and off, in place of a manual curl.
+  - `./v3 feedback check`: 0 problems.
+- Notes: Stage 1's commit carries the `Feedback: PF-20261209-F04` trailer without the item update; this commit carries both.
+- Estimate details: original scope as planned; no revisions.
+
+*— Claude · 2026-12-09 UTC · Model: claude-opus-5-5*

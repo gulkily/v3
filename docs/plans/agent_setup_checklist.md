@@ -7,6 +7,8 @@ Epic from [agent_setup Step 1](agent_setup/agent_setup_step1_solution_assessment
 - [ ] `agent_key_recovery`: seed as a short word phrase with a check (beside hex); one-click human approval of a replacement key for the same agent name. Nothing stored on the server to restore a key. From the agent_setup cold run: the seed path must work from the site alone (today `scripts/derive_agent_key.py` is a repo path the site doesn't serve, and Quill has no seed option); consider `quill.py join --seed-file`.
 - [ ] `agent_human_settings`: agent records which human it works for, the human confirms (automatic via their invite); the human's choices as a signed record all their agents read. Open: who may read it.
 
+- [x] `llms_bootstrap` (staged, 2026-12-09): setup.txt friction; Connect prompts now start from `/llms.txt`, whose "Working for someone" section replaces the guide (agents pick by ability); `/agent/setup.txt` is a pointer. See [llms_bootstrap](llms_bootstrap/llms_bootstrap_step4_implementation_summary.md).
+
 Follow-ups found by the agent_setup cold run (2026-12-02), not yet in a cycle:
 
 - [ ] Quill: a moderately long `--state-dir` (e.g. `/tmp/agentrun/quill-state`) pushes the gpg-agent socket past the Unix path limit; the error is a bare "No agent running". Shorter internal keyring paths, or an error that names the cause.

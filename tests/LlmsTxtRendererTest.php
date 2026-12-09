@@ -169,6 +169,11 @@ final class LlmsTxtRendererTest
             assertStringContains('"' . $named . '"', $section[1]);
             assertStringContains("\n## " . $named . "\n", $llms);
         }
+        // setup.txt is a pointer that keeps the version and Changes first.
+        $pointer = $renderer->renderSetupGuide('https://jetlag.example/');
+        assertTrue(str_starts_with($pointer, 'Setup-Version: ' . LlmsTxtRenderer::SETUP_VERSION . "\nChanges:\n- 2 (2026-12-09)"));
+        assertStringContains('"Working for someone" at https://jetlag.example/llms.txt', $pointer);
+        assertTrue(str_word_count($pointer) < 60, 'pointer stays short');
         // Members-only: a read-only agent says what it can't do; off where agent access is off.
         $membersOnly = (new LlmsTxtRenderer(new FeatureFlagEvaluator(siteValues: [Registry::APPROVED_MEMBERS_ONLY => true]), null, 'X', 'A board.', true))->render();
         assertStringContains('- Read pages only: this site is members-only and joining needs commands', $membersOnly);
