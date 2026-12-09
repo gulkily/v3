@@ -1,6 +1,8 @@
 Cycle: `v3/pending_empty_on_reload`; Mode: one-shot; Record/index: [plans index](../README.md).
 
-Status: plan written, awaiting maintainer approval; next permitted action: implementation after approval.
+Status: implemented; next permitted action: maintainer review (PR).
+
+Authorization: maintainer approved the plan on 2026-12-09 with "go ahead to pr, please."
 
 Original request: "on the /users/pending page, if i'm approving from the list and all are approved, this dialog is displayed at the top of the page, which shifts the page downwards ... i think the best thing would be for this to not show up on an existing page unless it's reloaded" (ilyag, 2026-12-09).
 
@@ -21,5 +23,20 @@ Completion conditions: approving every waiting row leaves the page layout unchan
 Verification and recovery plan: update `tests/browser/approval_review.mjs` (currently asserts the empty card becomes visible at 0, around lines 144–146) to assert it stays hidden after the last approval and the table is still shown; confirm the new assertion fails on the old script. Run `node tests/browser/approval_review.mjs` plus `./v3 test --smoke` (not the full suite). Deploy with Deploy now. Recovery: revert the script.
 
 Starting revisions and branch: `fix/pending-empty-on-reload` from `origin/main` `17da672ca`.
+
+Planning commit: `a96d37c10` (plan only, before any implementation).
+
+Dated execution history:
+- 2026-12-09: `pending_approvals.js` no longer un-hides the empty-state card in `updateWaitingCount()`; the unused `emptyState` lookup is removed. Template unchanged.
+- 2026-12-09: `tests/browser/approval_review.mjs` now asserts, after the last approval, Waiting (0), the empty card still hidden, the table visible and row positions unchanged. Confirmed it fails against the old script.
+
+Outcome: delivered as planned.
+
+Verification:
+- `node tests/browser/approval_review.mjs` (Playwright Chromium, desktop and 390px): PASS. Fails on the old script.
+- `./v3 test --smoke`: 507 run, 507 passed. The full suite was not run.
+- Not checked: the live page with a signed-in approver end to end (signing is mocked in the browser test).
+
+Final review: the diff touches `pending_approvals.js`, `approval_review.mjs` and this record. No new component, CSS, dependency or schema change. Deploy now is enough.
 
 *Claude · 2026-12-09 UTC · Model: claude-opus-5-5*
