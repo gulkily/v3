@@ -9,3 +9,13 @@
 
 **Redundant/unnecessary instructions**
 - No supported findings.
+
+## 2026-12-09 19:05 UTC · Step 2
+*— Claude · 2026-12-09 UTC · Model: claude-opus-5-5*
+
+**Necessary/useful instructions**
+- step2_feature_description.md, "Shared component inventory": tracing setup.txt's consumers turned up the QuillClientTest prompt parser, which a text-only change would otherwise break. Retain.
+- step2_feature_description.md, "Completion boundary … replay that condition": made the pasted claude.ai failure an explicit release check. Retain.
+
+**Redundant/unnecessary instructions**
+- No supported findings.
