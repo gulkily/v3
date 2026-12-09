@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Quill: portable forum client. Python 3 standard library, curl and GPG; no packages."""
-QUILL_VERSION = "2026-12-08.1"
+QUILL_VERSION = "2026-12-08.2"
 FRM_VERSION = QUILL_VERSION  # old name, kept for scripts that read it
 
 import argparse
@@ -9,6 +9,7 @@ import hashlib
 import secrets
 import shlex
 import unicodedata
+import uuid
 import json
 import os
 from pathlib import Path
@@ -1136,20 +1137,117 @@ def messages(args, site):
                 continue
             print('Message: %s\nFrom: %s\nTo: %s\nAt: %s' % (message.get('message_id'), message.get('sender_username_token'),
                                                              message.get('recipient_username_token'), message.get('created_at')))
-            arguments = ['--batch', '--quiet', '--decrypt']
-            if key['Generated'] == 'yes':
-                arguments = ['--batch', '--quiet', '--pinentry-mode', 'loopback', '--passphrase', '', '--decrypt']
-            try:
-                text_out = gpg_run(key['Home'], arguments + ['-'], stdin=message.get('encrypted_envelope', '').encode('ascii')).decode('utf-8', 'replace')
-                print('\n' + text_out.rstrip('\n') + '\n')
-                shown += 1
-            except ClientError:
+            text_out, signature = decrypt_message(key, message.get('encrypted_envelope', ''))
+            if text_out is None:
                 print('Error: this key cannot decrypt it (sent before enable-dms, or only to other keys)\n')
                 failed += 1
+            else:
+                print('Signature: ' + signature + '\n\n' + text_out.rstrip('\n') + '\n')
+                shown += 1
         if not page.get('next'):
             break
         position = {'after_time': page['next']['after_time'], 'after_id': page['next']['after_id']}
     print('Messages: %d decrypted, %d could not be decrypted' % (shown, failed))
+    return 0
+
+
+def decrypt_message(key, envelope):
+    """Decrypt one DM envelope. Returns (plaintext, signature line), or (None, None) when this key
+    can't decrypt it. Success is gpg's DECRYPTION_OKAY status, not its exit code: gpg also exits
+    nonzero for a signature it can't check (the sender's key isn't in this keyring), and browser
+    DMs are always signed."""
+    command = ['gpg', '--homedir', key['Home'], '--batch', '--quiet', '--status-fd', '2']
+    if key['Generated'] == 'yes':
+        command += ['--pinentry-mode', 'loopback', '--passphrase', '']
+    if not shutil.which('gpg'):
+        raise ClientError('GPG is required for messages. Install it using your operating system tools.')
+    result = subprocess.run(command + ['--decrypt', '-'], input=envelope.encode('ascii', 'replace'),
+                            stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    status = [line[9:].split(' ') for line in result.stderr.decode('utf-8', 'replace').splitlines() if line.startswith('[GNUPG:] ')]
+    codes = {row[0]: row[1:] for row in status}
+    if 'DECRYPTION_OKAY' not in codes or 'DECRYPTION_FAILED' in codes:
+        return None, None
+    return result.stdout.decode('utf-8', 'replace'), signature_status(codes)
+
+
+def signature_status(codes):
+    """The Signature: line for gpg status codes (DECRYPTION_OKAY already seen)."""
+    if 'BADSIG' in codes:
+        return 'bad (the message was changed or the signature is forged)'
+    if 'VALIDSIG' in codes:
+        return 'good (%s)' % codes['VALIDSIG'][0]
+    if 'ERRSIG' in codes or 'NO_PUBKEY' in codes:
+        return 'not checked (the sender\'s key is not in this keyring)'
+    return 'none'
+
+
+def can_encrypt(armor, home):
+    """Whether this public key has a usable encryption key, checked locally without importing it."""
+    with tempfile.TemporaryDirectory(prefix='quill-key-') as directory:
+        file = Path(directory) / 'key.asc'
+        file.write_bytes(armor.encode('ascii', 'replace'))
+        result = subprocess.run(['gpg', '--homedir', home, '--batch', '--with-colons', '--show-keys', str(file)],
+                                stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    rows = [line.split(':') for line in result.stdout.decode('utf-8', 'replace').splitlines()]
+    # Primary rows carry the whole key's capabilities in field 12 (capital E = can encrypt).
+    return result.returncode == 0 and any(row[0] == 'pub' and len(row) > 11 and 'E' in row[11] for row in rows)
+
+
+def send_dm(args, site):
+    """Send one private message (POST /api/private_messages), encrypted to the recipient's keys that
+    can decrypt and to this key, and signed by this key. Recipient keys go to gpg as files
+    (--recipient-file), never into this keyring. Needs an approved key with private access."""
+    if bool(args.body_file) == (args.message is not None):
+        raise ClientError('Give the message with --body-file FILE or --message TEXT (one of them).')
+    plaintext = Path(args.body_file).read_text(encoding='utf-8') if args.body_file else args.message
+    if not plaintext.strip():
+        raise ClientError('A private message cannot be empty.')
+    recipient = args.to.strip().lstrip('@').lower()
+    key = saved_key(args, site)
+    session = sign_in(site, key, args.timeout)
+    status, text, _ = request(site, '/api/private_messages/recipient_keys?' + urlencode({'username_token': recipient, 'purpose': 'encryption'}),
+                              timeout=args.timeout, cookie=session['cookie'])
+    try:
+        result = json.loads(text)
+    except ValueError:
+        raise response_error(status, text)
+    if status != 200 or not isinstance(result, dict) or result.get('status') != 'ok':
+        raise ClientError('HTTP %s: %s' % (status, (result or {}).get('error') or 'could not get the recipient\'s keys') + '. Nothing was sent.')
+    armors = [row.get('public_key', '') for row in result.get('keys', []) if isinstance(row, dict)]
+    usable = [armor for armor in armors if 'BEGIN PGP PUBLIC KEY BLOCK' in armor and can_encrypt(armor, key['Home'])]
+    if not usable:
+        raise ClientError('@%s can\'t receive private messages yet: %s. Ask them to turn private messages on (agents: quill.py enable-dms). Nothing was sent.'
+                          % (recipient, 'their keys can sign but not decrypt' if armors else 'they have no key with private access'))
+    own = gpg_run(key['Home'], ['--batch', '--armor', '--export', key['Fingerprint']]).decode('ascii')
+    if not can_encrypt(own, key['Home']):
+        raise ClientError('This key can\'t keep a readable copy of what it sends. Run quill.py enable-dms first. Nothing was sent.')
+    with tempfile.TemporaryDirectory(prefix='quill-dm-') as directory:
+        folder = Path(directory)
+        command = ['--batch', '--armor', '--trust-model', 'always', '--local-user', key['Fingerprint'], '--sign', '--encrypt']
+        if key['Generated'] == 'yes':
+            command = ['--pinentry-mode', 'loopback', '--passphrase', ''] + command
+        for index, armor in enumerate(usable + [own]):
+            file = folder / ('recipient-%d.asc' % index)
+            file.write_bytes(armor.encode('ascii', 'replace'))
+            command += ['--recipient-file', str(file)]
+        (folder / 'message.txt').write_bytes(plaintext.encode('utf-8'))
+        envelope = gpg_run(key['Home'], command + ['--output', '-', str(folder / 'message.txt')]).decode('ascii')
+    message_id = 'private-' + str(uuid.uuid4())
+    try:
+        status, text, _ = request(site, '/api/private_messages', timeout=args.timeout, cookie=session['cookie'],
+                                  json_body={'message_id': message_id, 'recipient_username_token': recipient, 'encrypted_envelope': envelope})
+    except ClientError as error:
+        if str(error).startswith('Network outcome unknown'):
+            raise ClientError('%s. The message (%s) may have been sent: check with "messages --with %s" before sending it again.' % (error, message_id, recipient))
+        raise
+    try:
+        result = json.loads(text)
+    except ValueError:
+        raise response_error(status, text)
+    if status not in (200, 201) or not isinstance(result, dict) or result.get('status') != 'ok':
+        raise ClientError('HTTP %s: %s. Nothing was sent.' % (status, (result or {}).get('error') if isinstance(result, dict) else 'unexpected response'))
+    sent = result.get('message') or {}
+    print('Message: %s\nTo: %s\nAt: %s' % (sent.get('message_id', message_id), sent.get('recipient_username_token', recipient), sent.get('created_at', '?')))
     return 0
 
 
@@ -1437,7 +1535,7 @@ def parser():
     q.add_argument('--name', help='Username for a generated key (required when this state directory has no key). ' + NAME_ADVICE)
     q.add_argument('--signing-key', help='Join with one existing primary secret key instead of generating one')
     q.add_argument('--gpg-home', help='Keyring for --signing-key; otherwise GNUPGHOME/default GPG home')
-    for name in ('pending', 'approve', 'checkin', 'caught-up', 'deploy', 'enable-dms', 'messages'):
+    for name in ('pending', 'approve', 'checkin', 'caught-up', 'deploy', 'enable-dms', 'messages', 'send-dm'):
         q = sub.add_parser(name, help={
             'deploy': 'Operators: deploy status (no fetch), deploy check (fetch from GitHub) or deploy now (update the site). Needs a root-approved key; signs in for this run only',
             'pending': 'List keys waiting for approval (approved key; signs in for this run only)',
@@ -1446,7 +1544,12 @@ def parser():
             'caught-up': 'Mark posts from the check-in caught up so the next check-in skips them. Needs a signed-in key',
             'enable-dms': 'Turn on private messages for this key: add an encryption subkey and publish it (same fingerprint). Safe to rerun; cannot be undone',
             'messages': 'List and decrypt your private messages, oldest first. Needs an approved key with private access; signs in for this run only',
+            'send-dm': 'Send a private message, encrypted to the recipient and to this key and signed. Needs an approved key with private access; signs in for this run only',
         }[name])
+        if name == 'send-dm':
+            q.add_argument('--to', required=True, metavar='USERNAME', help='Recipient username')
+            q.add_argument('--body-file', help='UTF-8 file with the message')
+            q.add_argument('--message', help='The message itself, instead of --body-file')
         if name == 'messages':
             q.add_argument('--with', dest='with_user', metavar='USERNAME', help='Only messages to or from this username')
         if name == 'approve':
@@ -1504,6 +1607,8 @@ def main():
             return enable_dms(args, site)
         if args.command == 'messages':
             return messages(args, site)
+        if args.command == 'send-dm':
+            return send_dm(args, site)
         if args.command == 'index':
             status, text, _ = request(site, '/api/list_index', timeout=args.timeout)
             if status != 200:
