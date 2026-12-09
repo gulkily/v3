@@ -160,6 +160,16 @@ final class AgentIdentityService
                 $home,
                 'Unable to generate reply-agent OpenPGP keypair'
             );
+            // An encryption subkey, so the reply agent can receive private messages (agent_dm_keys).
+            $listing = $this->runShell('gpg --batch --no-tty --homedir ' . $homedir . ' --with-colons --list-secret-keys', $home, 'Unable to read reply-agent key');
+            if (preg_match('/^fpr:(?:[^:]*:){8}([0-9A-F]{40}):/m', $listing, $match) === 1) {
+                $this->runShell(
+                    'gpg --batch --no-tty --pinentry-mode loopback --passphrase "" --homedir ' . $homedir
+                    . ' --quick-add-key ' . escapeshellarg($match[1]) . ' cv25519 encr 0',
+                    $home,
+                    'Unable to add reply-agent encryption subkey'
+                );
+            }
             $publicKey = $this->runShell(
                 'gpg --batch --no-tty --homedir ' . $homedir . ' --armor --export',
                 $home,

@@ -1,5 +1,5 @@
 #!/usr/bin/env perl
-our $QUILL_VERSION = '2026-12-07.3';
+our $QUILL_VERSION = '2026-12-08.1';
 
 # quill.pl: portable forum client. Core Perl 5.10+, curl and GPG; no CPAN modules.
 # One of three versions (quill.py, quill.php, quill.pl) with the same commands, output,
@@ -588,6 +588,14 @@ sub Identity { # $args, $directory ; the key this state directory posts with, ge
 		$generated = 'yes';
 	}
 	my $listing = decode('UTF-8', GpgRun($home, ['--batch', '--with-colons', '--list-secret-keys', '--', ($selector ne '' ? ($selector) : ())]));
+	if ($generated eq 'yes' && index($listing, 'ssb:') < 0) {
+		# New keys can receive private messages: a cv25519 encryption subkey. Also after a crash between the two steps.
+		my ($fpr) = $listing =~ m/^fpr:(?:[^:]*:){8}([0-9A-F]+):/m;
+		if ($fpr) {
+			GpgRun($home, ['--batch', '--pinentry-mode', 'loopback', '--passphrase', '', '--quick-add-key', $fpr, 'cv25519', 'encr', '0']);
+			$listing = decode('UTF-8', GpgRun($home, ['--batch', '--with-colons', '--list-secret-keys', '--']));
+		}
+	}
 	my @fingerprints;
 	my $primary = 0;
 	for my $line (split(/\n/, $listing)) {
@@ -1646,6 +1654,86 @@ sub CaughtUp { # $args, $site ; marks posts the check-in listed as caught up (PO
 	return 0;
 } # CaughtUp()
 
+sub EncryptionSubkeys { # \%key ; how many usable encryption subkeys this key's secret keyring holds
+	my $key = shift;
+	my $listing = decode('UTF-8', GpgRun($key->{'Home'}, ['--batch', '--with-colons', '--list-secret-keys', '--', $key->{'Fingerprint'}]));
+	return scalar(grep { my @row = split(/:/, $_, -1); $row[0] eq 'ssb' && ($row[11] // '') =~ m/e/ } split(/\n/, $listing));
+} # EncryptionSubkeys()
+
+sub EnableDms { # $args, $site ; turns on private messages: adds an encryption subkey if needed and publishes the key (POST /api/update_key)
+	# Same fingerprint, same approvals. Safe to rerun. There is no way back: once published, the subkey stays.
+	my $args = shift;
+	my $site = shift;
+	my $key = SavedKey($args, $site);
+	%MEMBER_SESSION = (%MEMBER_SESSION, 'site' => $site, 'key' => $key);
+	if (EncryptionSubkeys($key) == 0) {
+		my @arguments = ('--batch');
+		push @arguments, '--pinentry-mode', 'loopback', '--passphrase', '' if $key->{'Generated'} eq 'yes';
+		GpgRun($key->{'Home'}, [@arguments, '--quick-add-key', $key->{'Fingerprint'}, 'cv25519', 'encr', '0']);
+		print "Subkey: added an encryption subkey\n";
+	}
+	my $public = GpgRun($key->{'Home'}, ['--batch', '--armor', '--export', $key->{'Fingerprint'}]);
+	$public =~ s/\A\s+|\s+\z//g;
+	$public .= "\n";
+	my $folder = tempdir('quill-dms-XXXXXX', TMPDIR => 1, CLEANUP => 1);
+	WriteBytes("$folder/key.txt", $public);
+	Sign($folder, $key, 'key', 'signature');
+	my $signature = ReadBytes("$folder/signature.txt");
+	my ($status, $text) = Request($site, '/api/update_key', {'timeout' => $args->{'timeout'}, 'fields' => {'public_key' => $public, 'detached_signature' => $signature}});
+	my $result = eval { JsonDecode($text) };
+	$result = {} if ref($result) ne 'HASH';
+	print 'Key: openpgp:' . lc($key->{'Fingerprint'}) . "\n";
+	if ($status == 200 && ($result->{'status'} // '') eq 'ok') {
+		my $added = $result->{'added_subkeys'} // '?';
+		print "DMs: on (published $added new subkey" . ($added eq '1' ? '' : 's') . ")\n";
+		return 0;
+	}
+	if (($result->{'error'} // '') =~ m/nothing new to add/) {
+		print "DMs: already on\n";
+		return 0;
+	}
+	Fail("HTTP $status: " . ($result->{'error'} || StripDraft($text) || 'key update failed'));
+} # EnableDms()
+
+sub Messages { # $args, $site ; lists and decrypts this account's private messages (GET /api/private_messages/export), oldest first
+	my $args = shift;
+	my $site = shift;
+	my $key = SavedKey($args, $site);
+	my $session = SignIn($site, $key, $args->{'timeout'});
+	my %position;
+	my ($shown, $failed) = (0, 0);
+	my $folder = tempdir('quill-messages-XXXXXX', TMPDIR => 1, CLEANUP => 1);
+	while (1) {
+		my $route = '/api/private_messages/export' . (%position ? '?' . UrlEncode(\%position) : '');
+		my ($status, $text) = Request($site, $route, {'timeout' => $args->{'timeout'}, 'cookie' => $session->{'cookie'}});
+		if ($status != 200) {
+			Fail(ResponseError($status, $text));
+		}
+		my $page = JsonDecode($text);
+		for my $message (@{$page->{'messages'} || []}) {
+			my $with = lc($args->{'with_user'} // '');
+			next if $with ne '' && $with ne ($message->{'sender_username_token'} // '') && $with ne ($message->{'recipient_username_token'} // '');
+			print "Message: $message->{'message_id'}\nFrom: $message->{'sender_username_token'}\nTo: $message->{'recipient_username_token'}\nAt: $message->{'created_at'}\n";
+			WriteBytes("$folder/envelope.asc", $message->{'encrypted_envelope'} // '');
+			my @arguments = ('--batch', '--quiet');
+			push @arguments, '--pinentry-mode', 'loopback', '--passphrase', '' if $key->{'Generated'} eq 'yes';
+			my $plain = eval { decode('UTF-8', GpgRun($key->{'Home'}, [@arguments, '--decrypt', "$folder/envelope.asc"])) };
+			if (defined($plain)) {
+				$plain =~ s/\n+\z//;
+				print "\n$plain\n\n";
+				$shown++;
+			} else {
+				print "Error: this key cannot decrypt it (sent before enable-dms, or only to other keys)\n\n";
+				$failed++;
+			}
+		}
+		last if !$page->{'next'};
+		%position = ('after_time' => $page->{'next'}{'after_time'}, 'after_id' => $page->{'next'}{'after_id'});
+	}
+	print "Messages: $shown decrypted, $failed could not be decrypted\n";
+	return 0;
+} # Messages()
+
 our @DEPLOY_ACTIONS = ('status', 'check', 'now');
 # check fetches from GitHub and now pulls the code; the server allows each 60 seconds, then wraps up.
 my $DEPLOY_TIMEOUT = 180;
@@ -1987,6 +2075,8 @@ Commands:
   caught-up POST_ID... Mark posts from the check-in caught up so the next check-in skips them. Needs a signed-in key
   join INVITE          Join with an invite link: register this key, redeem the invitation and sign in. Safe to rerun
   deploy ACTION        Operators: deploy status (no fetch), deploy check (fetch from GitHub) or deploy now (update the site). Needs a root-approved key; signs in for this run only
+  enable-dms           Turn on private messages for this key: add an encryption subkey and publish it (same fingerprint). Safe to rerun; cannot be undone
+  messages             List and decrypt your private messages, oldest first. Needs an approved key with private access; signs in for this run only
 
 thread and reply options:
   --body-file FILE     Draft to publish
@@ -2009,12 +2099,13 @@ join options:
   --signing-key KEY    Join with one existing primary secret key instead of generating one
   --gpg-home DIR       Keyring for --signing-key; otherwise GNUPGHOME/default GPG home
 
-pending, approve, checkin, caught-up and deploy options:
+pending, approve, checkin, caught-up, deploy, enable-dms and messages options:
   --signing-key KEY    Use one existing primary secret key instead of the one this state directory posts with
   --gpg-home DIR       Keyring for --signing-key; otherwise GNUPGHOME/default GPG home
   --json               checkin: print the JSON form (?format=json)
   --section NAME       caught-up: Unread section to mark, replies or new (default: replies)
   --expect COMMIT      deploy now: refuse unless origin/main is still this commit (the Target: line from deploy check)
+  --with USERNAME      messages: only messages to or from this username
 
 Generated keys are unencrypted in a private state directory; keep it for identity reuse and recovery.
 Existing keys use GPG/pinentry. No unsigned fallback for posts or member-session automation; trouble
@@ -2033,7 +2124,7 @@ sub ParseArguments { # @argv ; options and command as a hash, in quill.py's argu
 	my @argv = @_;
 	my %args = ('timeout' => 60, 'retries' => 2);
 	my %global = ('--site' => 'site', '--timeout' => 'timeout', '--retries' => 'retries', '--state-dir' => 'state_dir');
-	my %commands = map { $_ => 1 } ('index', 'read', 'check', 'thread', 'reply', 'pending', 'approve', 'checkin', 'caught-up', 'deploy', 'join');
+	my %commands = map { $_ => 1 } ('index', 'read', 'check', 'thread', 'reply', 'pending', 'approve', 'checkin', 'caught-up', 'deploy', 'join', 'enable-dms', 'messages');
 	while (@argv) {
 		my $word = shift(@argv);
 		if ($word eq '-h' || $word eq '--help') {
@@ -2073,8 +2164,9 @@ sub ParseArguments { # @argv ; options and command as a hash, in quill.py's argu
 		%args = (%args, 'subject' => '', 'tags' => 'general', 'image_description' => '', 'name' => 'frm-agent', 'report_thread' => Setting('REPORT_THREAD'));
 	} elsif ($command eq 'join') {
 		%valued = map { $_ => 1 } ('name', 'signing-key', 'gpg-home');
-	} elsif ($command eq 'pending' || $command eq 'approve' || $command eq 'checkin' || $command eq 'caught-up' || $command eq 'deploy') {
+	} elsif ($command eq 'pending' || $command eq 'approve' || $command eq 'checkin' || $command eq 'caught-up' || $command eq 'deploy' || $command eq 'enable-dms' || $command eq 'messages') {
 		%valued = ('signing-key' => 1, 'gpg-home' => 1);
+		$valued{'with'} = 1 if $command eq 'messages';
 		$flags{'json'} = 1 if $command eq 'checkin';
 		$valued{'expect'} = 1 if $command eq 'deploy';
 		if ($command eq 'caught-up') {
@@ -2141,6 +2233,7 @@ sub ParseArguments { # @argv ; options and command as a hash, in quill.py's argu
 		UsageError('argument --tags: tags must be lowercase words (a-z, 0-9, -) separated by spaces, not identity') if !defined($tags);
 		$args{'tags'} = $tags;
 	}
+	$args{'with_user'} = delete($args{'with'}) if exists($args{'with'});
 	# Text options are decoded; paths stay bytes so files with any name open as given.
 	for my $key ('site', 'subject', 'thread', 'parent', 'tags', 'replace', 'image_description', 'name', 'signing_key', 'report_thread', 'post_id', 'target', 'section', 'invite') {
 		$args{$key} = decode('UTF-8', $args{$key}) if defined($args{$key});
@@ -2199,6 +2292,12 @@ sub Main { # @argv ; runs one command and returns the exit status
 		}
 		if ($command eq 'join') {
 			return Join($args, $site);
+		}
+		if ($command eq 'enable-dms') {
+			return EnableDms($args, $site);
+		}
+		if ($command eq 'messages') {
+			return Messages($args, $site);
 		}
 		if ($command eq 'index') {
 			my ($code, $text) = Request($site, '/api/list_index', {'timeout' => $args->{'timeout'}});

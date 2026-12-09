@@ -3,7 +3,7 @@
 
 declare(strict_types=1);
 
-const QUILL_VERSION = '2026-12-07.3';
+const QUILL_VERSION = '2026-12-08.1';
 
 // quill.php: portable forum client. PHP 8.1+ CLI, curl and GPG; no extensions beyond core
 // (intl is used for Unicode normalization when present). One of three versions (quill.py,
@@ -539,6 +539,11 @@ function identity(array $args, string $directory): array
         $generated = 'yes';
     }
     $listing = gpgRun($home, array_merge(['--batch', '--with-colons', '--list-secret-keys', '--'], $selector !== '' ? [$selector] : []));
+    if ($generated === 'yes' && !str_contains($listing, 'ssb:') && preg_match('/^fpr:(?:[^:]*:){8}([0-9A-F]+):/m', $listing, $match)) {
+        // New keys can receive private messages: a cv25519 encryption subkey. Also after a crash between the two steps.
+        gpgRun($home, ['--batch', '--pinentry-mode', 'loopback', '--passphrase', '', '--quick-add-key', $match[1], 'cv25519', 'encr', '0']);
+        $listing = gpgRun($home, ['--batch', '--with-colons', '--list-secret-keys', '--']);
+    }
     $fingerprints = [];
     $primary = false;
     foreach (explode("\n", $listing) as $line) {
@@ -1382,6 +1387,93 @@ function caughtUp(array &$args, string $site): int
     return 0;
 }
 
+/** How many usable encryption subkeys this key's secret keyring holds. */
+function encryptionSubkeys(array $key): int
+{
+    $listing = gpgRun($key['Home'], ['--batch', '--with-colons', '--list-secret-keys', '--', $key['Fingerprint']]);
+    $count = 0;
+    foreach (explode("\n", $listing) as $line) {
+        $row = explode(':', $line);
+        if ($row[0] === 'ssb' && str_contains($row[11] ?? '', 'e')) $count++;
+    }
+    return $count;
+}
+
+/**
+ * Turn on private messages for this key: add an encryption subkey if it has none, then publish the
+ * updated key (POST /api/update_key, signed by the key). Same fingerprint, same approvals. Safe to
+ * rerun. There is no way back: once published, the subkey stays.
+ */
+function enableDms(array &$args, string $site): int
+{
+    $key = savedKey($args, $site);
+    Quill::$memberSession = ['site' => $site, 'key' => $key];
+    if (encryptionSubkeys($key) === 0) {
+        $arguments = ['--batch'];
+        if ($key['Generated'] === 'yes') $arguments = array_merge($arguments, ['--pinentry-mode', 'loopback', '--passphrase', '']);
+        gpgRun($key['Home'], array_merge($arguments, ['--quick-add-key', $key['Fingerprint'], 'cv25519', 'encr', '0']));
+        out("Subkey: added an encryption subkey\n");
+    }
+    $public = trim(gpgRun($key['Home'], ['--batch', '--armor', '--export', $key['Fingerprint']])) . "\n";
+    $scratch = new TempDir('quill-dms-');
+    writeBytes($scratch->path . '/key.txt', $public);
+    sign($scratch->path, $key, 'key', 'signature');
+    $signature = readText($scratch->path . '/signature.txt');
+    [$status, $text] = request($site, '/api/update_key', ['timeout' => $args['timeout'], 'fields' => ['public_key' => $public, 'detached_signature' => $signature]]);
+    try { $result = jsonDecode($text); } catch (JsonException) { $result = null; }
+    if (!is_array($result)) $result = [];
+    out('Key: openpgp:' . strtolower($key['Fingerprint']) . "\n");
+    if ($status === 200 && ($result['status'] ?? '') === 'ok') {
+        $added = (string) ($result['added_subkeys'] ?? '?');
+        out("DMs: on (published $added new subkey" . ($added === '1' ? '' : 's') . ")\n");
+        return 0;
+    }
+    if (str_contains((string) ($result['error'] ?? ''), 'nothing new to add')) {
+        out("DMs: already on\n");
+        return 0;
+    }
+    fail("HTTP $status: " . (($result['error'] ?? '') !== '' ? $result['error'] : (trim($text) ?: 'key update failed')));
+}
+
+/**
+ * List and decrypt this account's private messages (GET /api/private_messages/export), oldest first.
+ * Needs an approved key with private access. Messages this key can't decrypt are listed with the reason.
+ */
+function messages(array &$args, string $site): int
+{
+    $key = savedKey($args, $site);
+    $session = signIn($site, $key, $args['timeout']);
+    $position = [];
+    $shown = $failed = 0;
+    $scratch = new TempDir('quill-messages-');
+    $with = strtolower((string) ($args['with_user'] ?? ''));
+    while (true) {
+        $route = '/api/private_messages/export' . ($position ? '?' . http_build_query($position) : '');
+        [$status, $text] = request($site, $route, ['timeout' => $args['timeout'], 'cookie' => $session['cookie']]);
+        if ($status !== 200) fail(responseError($status, $text));
+        $page = jsonDecode($text);
+        foreach ($page['messages'] ?? [] as $message) {
+            if ($with !== '' && $with !== ($message['sender_username_token'] ?? '') && $with !== ($message['recipient_username_token'] ?? '')) continue;
+            out('Message: ' . $message['message_id'] . "\nFrom: " . $message['sender_username_token'] . "\nTo: " . $message['recipient_username_token'] . "\nAt: " . $message['created_at'] . "\n");
+            writeBytes($scratch->path . '/envelope.asc', (string) ($message['encrypted_envelope'] ?? ''));
+            $arguments = ['--batch', '--quiet'];
+            if ($key['Generated'] === 'yes') $arguments = array_merge($arguments, ['--pinentry-mode', 'loopback', '--passphrase', '']);
+            try {
+                $plain = gpgRun($key['Home'], array_merge($arguments, ['--decrypt', $scratch->path . '/envelope.asc']));
+                out("\n" . rtrim($plain, "\n") . "\n\n");
+                $shown++;
+            } catch (ClientError) {
+                out("Error: this key cannot decrypt it (sent before enable-dms, or only to other keys)\n\n");
+                $failed++;
+            }
+        }
+        if (empty($page['next'])) break;
+        $position = ['after_time' => $page['next']['after_time'], 'after_id' => $page['next']['after_id']];
+    }
+    out("Messages: $shown decrypted, $failed could not be decrypted\n");
+    return 0;
+}
+
 const DEPLOY_ACTIONS = ['status', 'check', 'now'];
 // check fetches from GitHub and now pulls the code; the server allows each 60 seconds, then wraps up.
 const DEPLOY_TIMEOUT = 180;
@@ -1674,6 +1766,8 @@ Commands:
   caught-up POST_ID... Mark posts from the check-in caught up so the next check-in skips them. Needs a signed-in key
   join INVITE          Join with an invite link: register this key, redeem the invitation and sign in. Safe to rerun
   deploy ACTION        Operators: deploy status (no fetch), deploy check (fetch from GitHub) or deploy now (update the site). Needs a root-approved key; signs in for this run only
+  enable-dms           Turn on private messages for this key: add an encryption subkey and publish it (same fingerprint). Safe to rerun; cannot be undone
+  messages             List and decrypt your private messages, oldest first. Needs an approved key with private access; signs in for this run only
 
 thread and reply options:
   --body-file FILE     Draft to publish
@@ -1696,12 +1790,13 @@ join options:
   --signing-key KEY    Join with one existing primary secret key instead of generating one
   --gpg-home DIR       Keyring for --signing-key; otherwise GNUPGHOME/default GPG home
 
-pending, approve, checkin, caught-up and deploy options:
+pending, approve, checkin, caught-up, deploy, enable-dms and messages options:
   --signing-key KEY    Use one existing primary secret key instead of the one this state directory posts with
   --gpg-home DIR       Keyring for --signing-key; otherwise GNUPGHOME/default GPG home
   --json               checkin: print the JSON form (?format=json)
   --section NAME       caught-up: Unread section to mark, replies or new (default: replies)
   --expect COMMIT      deploy now: refuse unless origin/main is still this commit (the Target: line from deploy check)
+  --with USERNAME      messages: only messages to or from this username
 
 Generated keys are unencrypted in a private state directory; keep it for identity reuse and recovery.
 Existing keys use GPG/pinentry. No unsigned fallback for posts or member-session automation; trouble
@@ -1722,7 +1817,7 @@ function parseArguments(array $argv): array
 {
     $args = ['timeout' => '60', 'retries' => '2'];
     $global = ['--site' => 'site', '--timeout' => 'timeout', '--retries' => 'retries', '--state-dir' => 'state_dir'];
-    $commands = ['index', 'read', 'check', 'thread', 'reply', 'pending', 'approve', 'checkin', 'caught-up', 'deploy', 'join'];
+    $commands = ['index', 'read', 'check', 'thread', 'reply', 'pending', 'approve', 'checkin', 'caught-up', 'deploy', 'join', 'enable-dms', 'messages'];
     while ($argv) {
         $word = array_shift($argv);
         if ($word === '-h' || $word === '--help') { out(usage()); exit(0); }
@@ -1753,11 +1848,12 @@ function parseArguments(array $argv): array
         $args += ['subject' => '', 'tags' => 'general', 'image_description' => '', 'name' => 'frm-agent', 'report_thread' => setting('REPORT_THREAD')];
     } elseif ($command === 'join') {
         $valued = ['name', 'signing-key', 'gpg-home'];
-    } elseif (in_array($command, ['pending', 'approve', 'checkin', 'caught-up', 'deploy'], true)) {
+    } elseif (in_array($command, ['pending', 'approve', 'checkin', 'caught-up', 'deploy', 'enable-dms', 'messages'], true)) {
         $valued = ['signing-key', 'gpg-home'];
         if ($command === 'checkin') $flags = ['json'];
         if ($command === 'caught-up') { $valued[] = 'section'; $args['section'] = 'replies'; }
         if ($command === 'deploy') $valued[] = 'expect';
+        if ($command === 'messages') $valued[] = 'with';
     }
     while ($argv) {
         $word = array_shift($argv);
@@ -1846,6 +1942,8 @@ function main(array $argv): int
         if ($command === 'approve') return approve($args, $site);
         if ($command === 'deploy') return deploy($args, $site);
         if ($command === 'join') return joinWithInvite($args, $site);
+        if ($command === 'enable-dms') return enableDms($args, $site);
+        if ($command === 'messages') { $args['with_user'] = $args['with'] ?? null; return messages($args, $site); }
         if ($command === 'index') {
             [$status, $text] = request($site, '/api/list_index', ['timeout' => $args['timeout']]);
             if ($status !== 200) fail(responseError($status, $text));

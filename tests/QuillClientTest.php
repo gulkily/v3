@@ -687,6 +687,75 @@ final class QuillClientTest
         } finally {self::disposeKeyrings($root); $server->close();}
     }
 
+    public function testEnableDmsAndMessages(): void
+    {
+        self::each(fn () => $this->checkEnableDmsAndMessages());
+    }
+
+    /** agent_dm_keys Stages 4-5: new keys can decrypt; an old signing-only key opts in with enable-dms; messages decrypts. */
+    private function checkEnableDmsAndMessages(): void
+    {
+        [$server,$repo,$db,$root,$script,$approver,$pending,$posts]=self::approvalFixture(['FORUM_PRIVATE_MESSAGES_ENABLED'=>'true','FORUM_PRIVATE_KEY_ACCESS_ENFORCED'=>'false']);
+        $old=sys_get_temp_dir().'/q'.bin2hex(random_bytes(3));
+        try {
+            [$approverId]=array_keys($posts);
+            $approverHome=glob(self::stateDir($root,'approver').'/*/keyring')[0];
+            // A key Quill generates comes with an encryption subkey, already published at registration.
+            exec('gpg --homedir '.escapeshellarg($approverHome).' --batch --with-colons --list-secret-keys 2>/dev/null',$lines);
+            assertTrue((bool) preg_grep('/^ssb:[^:]*:[^:]*:18:/',$lines),implode("\n",$lines));
+            [$code,$out]=self::run($script,array_merge($approver,['enable-dms']));
+            self::succeeded($code,$out); assertStringContains('DMs: already on',$out);
+
+            // An older signing-only key (here: one of the user's own, via --signing-key) opts in, keeping its fingerprint.
+            mkdir($old,0700);
+            $gpg='gpg --batch --no-tty --homedir '.escapeshellarg($old).' --passphrase "" --pinentry-mode loopback';
+            exec($gpg.' --quick-generate-key older-agent ed25519 sign 0 2>&1');
+            // No terminal here: this keyring answers its (empty) passphrase prompt itself, as an agent's keyring might.
+            file_put_contents($old.'/gpg.conf',"pinentry-mode loopback\npassphrase \"\"\n");
+            exec($gpg.' --list-keys --with-colons older-agent 2>/dev/null',$listing);
+            $fpr=explode(':',(string) array_values(preg_grep('/^fpr:/',$listing))[0])[9];
+            $oldBase=['--site',$server->url,'--state-dir',self::stateDir($root,'older'),'--retries','0'];
+            $keyArgs=['--signing-key',$fpr,'--gpg-home',$old];
+            [$code,$out]=self::run($script,array_merge($oldBase,['thread','--subject','Old key','--body-file',$root.'/body.txt','--no-report'],$keyArgs));
+            self::succeeded($code,$out);
+            $published=$repo.'/records/public-keys/openpgp-'.$fpr.'.asc';
+            assertSame(false,(new \ForumRewrite\Security\OpenPgpKeyInspector())->canEncrypt((string) file_get_contents($published)));
+            [$code,$out]=self::run($script,array_merge($oldBase,['enable-dms'],$keyArgs));
+            self::succeeded($code,$out); assertStringContains('Subkey: added an encryption subkey',$out); assertStringContains('DMs: on (published 1 new subkey)',$out);
+            assertSame(true,(new \ForumRewrite\Security\OpenPgpKeyInspector())->canEncrypt((string) file_get_contents($published)));
+            [$code,$out]=self::run($script,array_merge($oldBase,['enable-dms'],$keyArgs));
+            self::succeeded($code,$out); assertStringContains('DMs: already on',$out);
+
+            // messages: one DM encrypted to the approver's key decrypts; one it can't read is listed with the reason.
+            $armor=(string) shell_exec('gpg --homedir '.escapeshellarg($approverHome).' --batch --armor --export 2>/dev/null');
+            $tmp=$root.'/dm'; mkdir($tmp,0700); file_put_contents($tmp.'/key.asc',$armor); file_put_contents($tmp.'/m.txt',"Hello from a DM.\n");
+            exec('gpg --homedir '.escapeshellarg($tmp).' --batch --import '.escapeshellarg($tmp.'/key.asc').' 2>&1');
+            $cipher=(string) shell_exec('gpg --homedir '.escapeshellarg($tmp).' --batch --trust-model always --armor --encrypt --recipient '.escapeshellarg(substr($approverId,8)).' --output - '.escapeshellarg($tmp.'/m.txt').' 2>/dev/null');
+            \ForumRewrite\Security\GpgHomeCleaner::dispose($tmp);
+            assertStringContains('BEGIN PGP MESSAGE',$cipher);
+            @mkdir($root.'/state/private',0700,true);
+            $store=new \ForumRewrite\Messaging\PrivateMessageStore(new PDO('sqlite:'.$root.'/state/private/messages.sqlite3'));
+            $store->storeEnvelope('dm-1','2026-12-08T20:00:00Z','shared-agent','approver-agent','openpgp:'.str_repeat('0',40),$cipher);
+            $store->storeEnvelope('dm-2','2026-12-08T20:01:00Z','shared-agent','approver-agent','openpgp:'.str_repeat('0',40),"-----BEGIN PGP MESSAGE-----\n\nnot really\n-----END PGP MESSAGE-----\n");
+            [$code,$out]=self::run($script,array_merge($approver,['messages']));
+            self::succeeded($code,$out);
+            assertStringContains("Message: dm-1\nFrom: shared-agent\nTo: approver-agent\nAt: 2026-12-08T20:00:00Z\n\nHello from a DM.",$out);
+            assertStringContains("Message: dm-2",$out); assertStringContains('cannot decrypt',$out);
+            assertStringContains('Messages: 1 decrypted, 1 could not be decrypted',$out);
+            [$code,$out]=self::run($script,array_merge($approver,['messages','--with','nobody']));
+            self::succeeded($code,$out); assertStringContains('Messages: 0 decrypted, 0 could not be decrypted',$out);
+        } finally {
+            \ForumRewrite\Security\GpgHomeCleaner::dispose($old);
+            foreach (glob(self::stateDir($root,'older').'/*/keyring') ?: [] as $home) \ForumRewrite\Security\GpgHomeCleaner::dispose($home);
+            self::disposeKeyrings($root); $server->close();
+        }
+    }
+
+    private static function succeeded(int $code, string $out): void
+    {
+        if ($code!==0) throw new RuntimeException('exit '.$code.': '.$out);
+    }
+
     public function testDeployRunsThePageActionsForAnOperatorOnly(): void
     {
         self::each(fn () => $this->checkDeployRunsThePageActionsForAnOperatorOnly());

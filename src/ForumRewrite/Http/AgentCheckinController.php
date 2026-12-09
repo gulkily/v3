@@ -31,6 +31,7 @@ final class AgentCheckinController
         private readonly bool $tagUnlocksEnabled,
         private readonly \Closure $authenticatedViewerProfile,
         private readonly ?\Closure $inbox,
+        private readonly bool $privateMessagesEnabled = false,
     ) {
     }
 
@@ -149,6 +150,11 @@ final class AgentCheckinController
         $notices = $this->inbox === null ? ['Unread: disabled on this server, so replies to you are not shown.'] : [];
         if (!$approved && $this->inbox !== null) {
             $notices[] = 'Approval: messages need an approved key. Ask an approved member to approve ' . $identity . '; see /llms.txt, "Approving keys".';
+        }
+        // A note, not a warning: a key without an encryption subkey may be a choice not to receive DMs.
+        if ($this->privateMessagesEnabled && $approved && trim((string) ($profile['public_key'] ?? '')) !== ''
+            && (new \ForumRewrite\Security\OpenPgpKeyInspector())->canEncrypt((string) $profile['public_key']) === false) {
+            $notices[] = 'DMs: this key can sign but not decrypt, so people cannot send you private messages. To turn them on, run: python3 quill.py --site ' . $origin . ' enable-dms';
         }
         return [
             'profile' => $this->inbox === null ? null : $profile,

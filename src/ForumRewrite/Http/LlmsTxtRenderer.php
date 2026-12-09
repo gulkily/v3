@@ -22,7 +22,7 @@ final class LlmsTxtRenderer
     /** Routes an agent needs for the signed flow, listed under "Routes". */
     private const AGENT_ROUTES = [
         '/api/text_rules', '/api/list_index', '/api/get_thread', '/api/get_post', '/api/get_profile',
-        '/api/prepare_identity', '/api/create_identity',
+        '/api/prepare_identity', '/api/create_identity', '/api/update_key',
         '/api/auth_challenge', '/api/authenticate_identity', '/api/auth_status',
         '/api/create_signed_post', '/api/prepare_thread', '/api/prepare_reply', '/api/create_prepared_post',
         '/api/prepare_retraction', '/api/create_prepared_retraction',

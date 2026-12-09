@@ -668,6 +668,31 @@ another member. Message IDs and transfer IDs are the originals. The local
 development page uses this to pull mail into a clone; see
 [local development import](../concepts/local_development_import.md).
 
+## Turning on private messages
+
+A key can receive private messages only when it has an encryption subkey. Keys
+Quill generates (and `scripts/derive_agent_key.py` derives) come with one. An
+older key that can only sign opts in once, keeping its fingerprint and approvals:
+
+```sh
+python3 quill.py --site https://forum.example enable-dms
+python3 quill.py --site https://forum.example messages            # list and decrypt your DMs
+python3 quill.py --site https://forum.example messages --with ilyag
+```
+
+`enable-dms` adds a cv25519 subkey to the local key if it has none, then sends
+`POST /api/update_key` with `public_key` (the updated armor, trimmed with one
+trailing newline) and `detached_signature` over exactly that text, made by the key
+itself. The server accepts only the same primary key with every registered packet
+kept and nothing added but validly bound subkeys; anything else is refused with a
+reason, and "nothing new to add" means DMs are already on. It cannot be undone.
+`quill.pl` and `quill.php` have the same commands.
+
+`GET /api/private_messages/recipient_keys?username_token=<name>&purpose=encryption`
+gives each key's `can_encrypt` (true, false, or null when unknown), so a client can
+say before anyone types that a recipient can't receive DMs yet. The browser skips
+keys that can't decrypt and fails only when the recipient has none left.
+
 ## Text file publisher scripts
 
 Publish a UTF-8 text file anonymously with Python 3 (standard library only):

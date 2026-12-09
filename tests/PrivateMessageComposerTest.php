@@ -18,6 +18,12 @@ final class PrivateMessageComposerTest
         assertSame(0, $code, implode("\n", $output));
     }
 
+    public function testNoticeBeforeTypingWhenRecipientCannotReceive(): void
+    {
+        exec('node ' . escapeshellarg(__DIR__ . '/browser/private_message_receivability.cjs') . ' ' . escapeshellarg(__DIR__ . '/../public/assets/private_message_compose.js') . ' 2>&1', $output, $code);
+        assertSame(0, $code, implode("\n", $output));
+    }
+
     /** @return array<string, mixed> */
     private function runScript(string $script): array
     {
