@@ -95,3 +95,22 @@ Stage estimates below are copied from the approved Step 3; copying is not a new 
 - Notes:
   - Launch load: on the fixture the navbar lists about 20 paths, so a cold launch makes up to about 20 requests, one at a time. Later launches within 5 minutes make none.
 - Retrospective stage-work assessment: 0.10.
+
+## Stage 6 - All/Liked and sort switch in the page
+
+**Original estimate: 0.14** (unchanged)
+
+- Changes:
+  - New `public/assets/board_view_switch.js`, loaded on both board layouts (`BoardPageController.php`). In the installed app (`data-nav-cached-copy="1"`), a click on an All, Liked, Newest, Oldest or Top link for the same page reads that address's kept copy from Cache Storage and swaps the list section. The composer on screen stays, with its draft. The address is pushed, and Back swaps again from the copy. No copy, a different layout, or any error: the link navigates as usual. Without JavaScript, or in a browser tab, the links are plain links.
+  - After a swap the script fires `forum:board-view-swapped`. No script needed it: scripts on the board bind at the document or query live.
+  - `public/assets/open_beside.js`: the side pane treats the not-on-device page like the browser's error page and shows its own "could not be loaded" note. Stage 4 had broken `open_beside_offline.mjs`; this restores it.
+  - `instant_taps.mjs`: a new case. Click Liked, then check that the address changed, the list was swapped, no page loaded and no document request was made; then Back.
+  - Pre-existing failure fixed: `board_compose_focus.mjs` failed on `main` (5ffe2b0). It waited for network idle, which this page never reaches, and it counted one summary in the composer, but the shared composer now also has an Options row (`docs/concepts/shared_composer.md`). It now waits for load plus two frames, and expects exactly the action menu and Options.
+- Verification:
+  - `instant_taps.mjs`: all 9 cases pass; the switch took 118 ms as measured by the test (including its 200 ms polling), with no document request.
+  - `offline_board_toolbar.cjs`, `board_toolbar_align.mjs`, `open_beside_offline.mjs`, `board_compose_focus.mjs`: ok. The last two fail on 5ffe2b0 for `board_compose_focus.mjs` only.
+  - `./v3 test BoardListTest FastNavigationLayoutTest`: 23 run, 23 passed. Full suite not run.
+- Notes:
+  - Plan change, recorded in Step 3 Key Risks: the switch swaps from the kept copy instead of carrying a second list in the page, so no page grows.
+  - The swap works only between addresses on the same page with the same list section; Tags pages link to `/threads/` and keep normal navigation.
+- Retrospective stage-work assessment: 0.20 (the pre-existing compose check and the side-pane follow-up).

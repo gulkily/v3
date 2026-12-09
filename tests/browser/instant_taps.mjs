@@ -114,6 +114,27 @@ try {
     await until(async () => (await keys(page)).includes(VIEW_ALL), `kept: ${(await keys(page)).join(', ')}`, 8000);
   });
 
+  await check('All/Liked switches in the page with no network request, and Back works', async () => {
+    await page.goto(on.base + VIEW_ALL); await page.waitForLoadState('load');
+    await until(async () => (await keys(page)).includes(VIEW_LIKED), 'Liked kept', 15000);
+    await page.evaluate(() => { window.__samePage = true; document.querySelector('section.board-list, section.thread-list').setAttribute('data-old-list', '1'); });
+    const requests = [];
+    const listen = (request) => { if (request.isNavigationRequest() || request.resourceType() === 'document') requests.push(request.url()); };
+    page.on('request', listen);
+    const started = Date.now();
+    await page.locator('[data-nav-key="liked"]').filter({ visible: true }).first().click();
+    await until(() => page.evaluate(() => location.search.includes('view=liked')), 'address updated', 3000);
+    const took = Date.now() - started;
+    assert.equal(await page.evaluate(() => window.__samePage), true, 'no page load');
+    assert.equal(await page.locator('[data-old-list]').count(), 0, 'list swapped');
+    assert.deepEqual(requests, [], 'no network request');
+    console.log(`       switch took ${took} ms`);
+    await page.goBack();
+    await until(() => page.evaluate(() => location.search.includes('view=all')), 'Back restores All', 3000);
+    assert.equal(await page.evaluate(() => window.__samePage), true, 'Back without a page load');
+    page.off('request', listen);
+  });
+
   // The server stalls: the port accepts and never answers.
   on.server.kill('SIGKILL'); await once(on.server, 'exit');
   const stalled = [];
