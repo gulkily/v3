@@ -42,3 +42,22 @@ Storage changes: none. No read-model table, column or index; no new metadata key
 - Estimate details: original scope as planned; uncertainty low; no revision.
 
 *— Claude · 2026-12-09 UTC · Model: claude-opus-5-5 (configured; serving model unverified)*
+
+## Stage 2 - The catch-up: diff, posts and fallback
+
+**Original estimate: 0.15**
+**Retrospective: 0.15**
+
+- Changes:
+  - New `src/ForumRewrite/ReadModel/ReadModelCatchUp.php` and `ReadModelCatchUpResult.php`. `catchUp($databasePath)` reads the file's `repository_head`, checks it is an ancestor of HEAD, lists the changed files in one `git diff`, and plans the refresh. New posts apply in the order their commits added them, each with the last commit that touched its file (the builder's rule). Post removals (local or signed receipts) go to `applyPostRemovals()`, which also owns the deleted post, its labels and the request files.
+  - Any other file, an existing post file that changed, a lone signature, or a removed like or label returns `fallback` with the path or reason. Later stages add kinds.
+  - Last, `writeMetadata()` moves `repository_head` to HEAD; the build's own `rebuilt_at` and `rebuild_reason` are kept, since the Deploy page reports the build.
+  - Deviation (in-scope refinement): posts already present are skipped in the catch-up, not inside `applyPostWrite()`. The live write path stays unchanged.
+- Verification:
+  - New `ReadModelCatchUpTest` (7 tests): threads and replies over three commits match a fresh build; a catch-up killed before the HEAD moved runs again without duplicates; a removal made by `SourceLabelRemoval::run()` matches; nothing to do when current; rewritten history, an unknown file and an edited post file fall back with the path, leaving `repository_head` unchanged. Passed.
+  - `./v3 test --smoke ReadModelCatchUpTest DeleteRecordCommandTest`: 527 run, 527 passed. Full suite not run.
+- Notes:
+  - The first test run also replied on the fixture's old thread, whose posts have undated paths; that order differs from a fresh build exactly as a live write does (Stage 1). The test now replies on a new thread and says why.
+- Estimate details: original scope as planned; no revision.
+
+*— Claude · 2026-12-09 UTC · Model: claude-opus-5-5 (configured; serving model unverified)*
