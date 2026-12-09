@@ -44,3 +44,22 @@ Storage changes: none. No read-model table, column or index; task-queue database
 - Estimate details: original scope as planned; uncertainty low; no revision.
 
 *— Claude · 2026-12-09 UTC · Model: claude-opus-5-5 (configured; serving model unverified)*
+
+## Stage 2 - The incoming code's build and promote commands
+
+**Original estimate: 0.15**
+**Retrospective: 0.15**
+
+- Changes:
+  - `ReadModelCandidateBuilder`: a `prebuild` constructor option builds a resumable candidate named `.prebuild-<key>` (same key as a resumable one). `prebuildPath()` and `prebuildCandidates()` find it. `removeOrphans()` skips prebuild candidates unless asked; a prebuild build asks, so it clears its own leftovers from earlier HEADs.
+  - `scripts/task_queue.php prebuild-candidate`: builds with the code it lives in, against the paths given (both required, since an exported copy has no settings). Prints progress, then `Candidate: <path>`. Exit 3 with `Behind:` when content moved during the build. Never touches the task queue.
+  - `scripts/task_queue.php prebuild-promote`: validates and swaps the candidate in, removes its leftovers, then runs `afterReadModelRebuild()`. `--caller-holds-lock` skips taking the write lock, for a deploy that holds it through the switch. Exit 3 with `Behind:` when content moved since the build.
+  - `afterReadModelRebuild()`: the queued rebuild's after-rebuild closure, moved into one function both paths call (offline snapshot, saved wait page, tour).
+- Verification:
+  - New `PrebuildCommandTest` (5 tests): build then promote replaces an old-schema model and queues the offline snapshot; a second build finds the finished candidate; promote refuses a candidate passed by a commit (exit 3, live unchanged); the serving code's cleanup keeps a prebuild candidate; the build refuses missing paths. Passed.
+  - `./v3 test --smoke PrebuildCommandTest ReadModelCandidateBuilderTest TaskQueueCommandTest ReadModelRebuildTaskHandlerTest AutomaticReadModelRebuildTest`: 542 run, 542 passed. Full suite not run.
+- Notes:
+  - Resume within a prebuild works while content HEAD holds still; a commit in between starts a new candidate (the key includes HEAD). Cycle 4b's catch-up is what makes a busy site cheap.
+- Estimate details: original scope as planned; no revision.
+
+*— Claude · 2026-12-09 UTC · Model: claude-opus-5-5 (configured; serving model unverified)*
