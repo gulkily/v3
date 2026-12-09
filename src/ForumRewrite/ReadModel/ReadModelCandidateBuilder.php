@@ -27,8 +27,12 @@ final class ReadModelCandidateBuilder
         private readonly ?\Closure $progressReporter = null,
         private readonly bool $resumable = false,
         private readonly bool $prebuild = false,
+        private readonly bool $catchUp = false,
     ) {
     }
+
+    /** Catch-up passes without the lock before a candidate still behind is handed back. */
+    public const CATCH_UP_PASSES = 3;
 
     public function build(): string
     {
@@ -48,6 +52,13 @@ final class ReadModelCandidateBuilder
         if ($candidatePath === null) {
             return $this->buildOnce($directory . '/.' . basename($this->liveDatabasePath)
                 . '.candidate-' . bin2hex(random_bytes(8)) . '.sqlite3');
+        }
+
+        if ($this->catchUp) {
+            $earlier = $this->catchUpEarlierCandidate($candidatePath);
+            if ($earlier !== null) {
+                return $earlier;
+            }
         }
 
         $lock = self::lock($candidatePath);
@@ -213,12 +224,90 @@ final class ReadModelCandidateBuilder
                 'Read model: validating candidate',
                 fn () => self::assertValid($this->repositoryRoot, $candidatePath),
             );
+        } catch (ReadModelCandidateBehindHead $behind) {
+            if (!$this->catchUp) {
+                self::remove($candidatePath);
+                throw $behind;
+            }
+            return $this->caughtUp($candidatePath);
         } catch (\Throwable $throwable) {
             self::remove($candidatePath);
             throw $throwable;
         }
 
         return $candidatePath;
+    }
+
+    /**
+     * Brings a finished candidate that is behind HEAD up to it, in up to
+     * {@see self::CATCH_UP_PASSES} passes (posts may keep landing). Returns it once current.
+     * Throws {@see ReadModelCandidateBehindHead} carrying the kept file when posts kept coming,
+     * so the caller can finish under the write lock; a catch-up that can't map the changes
+     * deletes the file and throws a plain behind, so the caller builds again.
+     */
+    private function caughtUp(string $candidatePath): string
+    {
+        $catchUp = new ReadModelCatchUp($this->repositoryRoot, $this->progressReporter);
+        for ($pass = 1; $pass <= self::CATCH_UP_PASSES; $pass++) {
+            $result = $catchUp->catchUp($candidatePath);
+            if (!$result->caughtUp) {
+                self::remove($candidatePath);
+                throw new ReadModelCandidateBehindHead('Read-model candidate could not catch up: ' . $result->reason);
+            }
+            if (self::isValid($this->repositoryRoot, $candidatePath)) {
+                return $candidatePath;
+            }
+        }
+
+        throw ReadModelCandidateBehindHead::kept($candidatePath, 'New commits kept landing while the read-model candidate caught up.');
+    }
+
+    /**
+     * A finished candidate of this kind and schema from an earlier HEAD (a worker died after
+     * building it, or posts landed since): caught up and returned instead of building again.
+     * Null when there is none, it is in use, or it can't catch up (then it is deleted).
+     */
+    private function catchUpEarlierCandidate(string $currentPath): ?string
+    {
+        $prefix = dirname($this->liveDatabasePath) . '/.' . basename($this->liveDatabasePath);
+        $kind = $this->prebuild ? 'prebuild' : 'resume';
+        $files = preg_grep('/\.' . $kind . '-[0-9a-f]{16}\.sqlite3$/', glob($prefix . '.' . $kind . '-*.sqlite3') ?: []) ?: [];
+        usort($files, static fn (string $a, string $b): int => (int) @filemtime($b) <=> (int) @filemtime($a));
+        foreach ($files as $file) {
+            if ($file === $currentPath || !self::isFinished($this->repositoryRoot, $file)) {
+                continue;
+            }
+            try {
+                $lock = self::lock($file);
+            } catch (ReadModelCandidateBusy) {
+                continue;
+            }
+            try {
+                $this->report('Read model: found a finished file from an earlier HEAD; catching it up');
+                return $this->caughtUp($file);
+            } catch (ReadModelCandidateBehindHead $behind) {
+                if ($behind->candidatePath !== null) {
+                    throw $behind;
+                }
+                return null; // couldn't map the changes: deleted; build as usual
+            } finally {
+                flock($lock, LOCK_UN);
+                fclose($lock);
+            }
+        }
+
+        return null;
+    }
+
+    /** Finished for this schema and repository, at whatever HEAD. */
+    private static function isFinished(string $repositoryRoot, string $candidatePath): bool
+    {
+        try {
+            self::assertValid($repositoryRoot, $candidatePath, false);
+            return ReadModelCatchUp::headOf($candidatePath) !== null;
+        } catch (\Throwable) {
+            return false;
+        }
     }
 
     private function buildOnce(string $candidatePath): string

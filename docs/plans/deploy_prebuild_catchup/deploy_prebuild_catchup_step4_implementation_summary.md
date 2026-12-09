@@ -83,3 +83,20 @@ Storage changes: none. No read-model table, column or index; no new metadata key
 - Estimate details: original 0.15; retrospective 0.2 for the two defects the tests found and the real-write test, which Stage 7 would otherwise have carried.
 
 *— Claude · 2026-12-09 UTC · Model: claude-opus-5-5 (configured; serving model unverified)*
+
+## Stage 4 - Commands: catch-up and a build that catches up
+
+**Original estimate: 0.1**
+**Retrospective: 0.1**
+
+- Changes:
+  - `ReadModelCandidateBuilder` takes a `catchUp` option (off by default, so page-request slices and other callers are unchanged). With it, a finished resumable or prebuild candidate that ends behind HEAD is kept and caught up, in up to three passes (`CATCH_UP_PASSES`). When posts keep coming, it throws `ReadModelCandidateBehindHead` carrying the kept file (`ReadModelCandidateBehindHead::kept()`). When the catch-up can't map the changes, it deletes the file and throws a plain behind, so the caller builds again.
+  - Before building, the same option looks for a finished file of this kind and schema from an earlier HEAD (a worker that died after building, or posts since) and catches it up instead of building again. This answers the Step 3 Stage 4 risk: the file keeps its old name, and a later build finds it by its contents, not its name.
+  - `scripts/task_queue.php prebuild-candidate` builds with `catchUp`; `Behind:` now names the kept file. New `prebuild-catchup --candidate --repository-root --database-path`: `Caught-Up: <n> commits` (exit 0) or `Fallback: <reason>` (exit 4). The plan's `--caller-holds-lock` is not needed: the catch-up never touches the live file or its lock.
+- Verification:
+  - `PrebuildCommandTest` gains 3 tests: a second build finds the earlier finished candidate and catches it up (same file, current HEAD, one candidate left); a post committed during an in-process build is caught up, not built again; `prebuild-catchup` exits 0 with the count, then 4 with the unmapped path. Passed.
+  - `./v3 test --smoke PrebuildCommandTest ReadModelCandidateBuilderTest ReadModelResumeTest PrebuildTaskHandlerTest ReadModelCatchUpTest TaskQueueCommandTest`: 564 run, 564 passed. Full suite not run.
+- Notes: none beyond the dropped flag.
+- Estimate details: original scope as planned; no revision.
+
+*— Claude · 2026-12-09 UTC · Model: claude-opus-5-5 (configured; serving model unverified)*
