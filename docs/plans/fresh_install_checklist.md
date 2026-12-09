@@ -6,7 +6,7 @@ Started from [plain_default_site](plain_default_site/plain_default_site_step4_im
 
 ## Resume here
 
-Next: item 1 `fresh_install_first_page`, Step 3, then wait for "Approved Step 3". Steps 1 and 2 were approved on 2026-12-09: a welcome page (the reworked `/start/`) at `/` while the copy is fresh; the Local development page moves to `/local/` only; "Go to the board" stores nothing. Branch `feat/fresh-install-first-page` from `edf2e45`. Last session: 2026-12-09.
+Next: item 1 `fresh_install_first_page` waits for "Approved Step 3". Steps 1 and 2 were approved on 2026-12-09: a welcome page (the reworked `/start/`) at `/` while the copy is fresh; the Local development page moves to `/local/` only. The [Step 3 draft](fresh_install_first_page/fresh_install_first_page_step3_development_plan.md) has four stages and is pushed on branch `feat/fresh-install-first-page` as a draft commit. Stage 1 merges current `origin/main` first. Last session: 2026-12-09.
 
 ## Reuse inventory
 
@@ -26,7 +26,7 @@ Estimates are whole-cycle projections and are never summed. Mode leans are plans
 
 - [ ] **1. `fresh_install_first_page`** (staged) — a fresh `./v3 start` opens on a page chosen for someone who just installed v3; the local development page stays reachable for development work. PF-20261130-F10.
   - Why staged: which page, and how it relates to basic-first's signal page, is the maintainer's choice.
-  - Status: Step 1 approved 2026-12-09 (Option B, estimate 0.6); Step 2 approved 2026-12-09; Step 3 next.
+  - Status: Step 1 approved 2026-12-09 (Option B, estimate 0.6); Step 2 approved 2026-12-09; Step 3 written, approval pending.
 - [ ] **2. `first_root_bootstrap`** (staged) — on a fresh local install, the first person makes their browser key a root key from the page in a click or two, without importing content first. PF-20261130-F09.
   - Why staged: what proves "first person" on a local install, and how it differs from a public server, needs a decision. Likely lives on item 1's page.
   - Status: not started.

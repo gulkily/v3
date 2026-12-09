@@ -11,3 +11,5 @@
 2026-12-09 — Step 2 handoff; projected total **0.6** reaffirmed. [Step 2](../fresh_install_first_page/fresh_install_first_page_step2_feature_description.md#study-checkpoint).
 
 2026-12-09 — Approved Step 2 as written; projected total 0.6 reaffirmed. `main` moved to `bafb0b6` (66 commits), none in the files this cycle touches.
+
+2026-12-09 — Step 3 handoff; projected total **0.6** reaffirmed; stage work 0.2, 0.15, 0.15, 0.15. [Step 3](../fresh_install_first_page/fresh_install_first_page_step3_development_plan.md#study-checkpoint).

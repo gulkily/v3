@@ -42,3 +42,25 @@ No supported findings.
 ### Uncertain assessments
 
 - AGENTS.md feedback trailer rule: the approval commit `82d5bdc` carried a `Feedback: PF-20261130-F10` trailer without updating the item file, which the rule asks for when a commit addresses an item. A planning commit does not address the item; the item file is updated when implementation lands. Clarify whether planning commits should carry the trailer.
+
+## 2026-12-09 UTC — Step 3
+
+*— Claude · 2026-12-09 UTC · Model: claude-opus-5-5 (configured; serving model unverified)*
+
+### Necessary/useful instructions
+
+- `step3_development_plan_do.md`, known-user replay stage: Stage 4 replays Ilya opening `/` for the development page and keeps the laptop check pending, since the cloud Chromium run is a different environment. Retain.
+- `step3_development_plan_do.md`, "Prefix usability, data, or rollback risks": marked the fresh-rule and saved-copy risks as high. Retain.
+
+### Redundant/unnecessary instructions
+
+No supported findings.
+
+### Inapplicable instructions
+
+- Documentation-only fields: this is an application change.
+- Database changes conceptually: no storage change.
+
+### Uncertain assessments
+
+- Approval commit gate on resumption after a long pause: `main` moved 66 commits during the pause. The instructions don't say whether the plan should rebase planning commits or merge. The plan merges `origin/main` at Stage 1 to avoid a force-push; confirm that's the preferred practice.
