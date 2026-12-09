@@ -18,6 +18,53 @@
     try { window.localStorage.removeItem(diagnosticKey); } catch (ignored) {}
   }
 
+  // instant_taps diagnostics, shown on the Offline Reading page (/offline/). Both stay on this device.
+  var namespace = runtime.namespace || "forum";
+  var TAP_TIMES_KEY = namespace + "-tap-times";
+  var WORKER_SEEN_KEY = namespace + "-offline-worker-seen";
+  var WORKER_MISSING_KEY = namespace + "-offline-worker-missing";
+
+  function readList(key) {
+    try { var list = JSON.parse(window.localStorage.getItem(key) || "[]"); return Array.isArray(list) ? list : []; } catch (ignored) { return []; }
+  }
+  function pushList(key, item, limit) {
+    try { window.localStorage.setItem(key, JSON.stringify(readList(key).concat([item]).slice(-limit))); } catch (ignored) {}
+  }
+
+  // Tap-to-page: from the start of this page's navigation to its first contentful paint, or to
+  // DOMContentLoaded where the browser has no paint timing. "device" when the worker answered
+  // without a download (a kept copy), else "network".
+  function recordTapTime() {
+    if (!window.performance || typeof performance.getEntriesByType !== "function") return;
+    var entry = performance.getEntriesByType("navigation")[0];
+    if (!entry) return;
+    var paint = performance.getEntriesByType("paint").filter(function (item) { return item.name === "first-contentful-paint"; })[0];
+    var ms = paint ? paint.startTime : entry.domContentLoadedEventEnd;
+    if (!(ms > 0)) return;
+    pushList(TAP_TIMES_KEY, {
+      at: new Date().toISOString(),
+      path: location.pathname + location.search,
+      ms: Math.round(ms),
+      measure: paint ? "first paint" : "page ready",
+      from: entry.workerStart > 0 && entry.transferSize === 0 ? "device" : "network"
+    }, 10);
+  }
+  window.addEventListener("load", function () { window.setTimeout(recordTapTime, 0); });
+
+  // A launch with no controlling worker after one had controlled a page here: Safari may have
+  // removed the worker. The first load after installing is uncontrolled by design and is not counted.
+  function recordWorkerPresence() {
+    if (!navigator.serviceWorker) return;
+    var seen = false;
+    try { seen = window.localStorage.getItem(WORKER_SEEN_KEY) === "1"; } catch (ignored) {}
+    if (navigator.serviceWorker.controller) {
+      try { window.localStorage.setItem(WORKER_SEEN_KEY, "1"); } catch (ignored) {}
+    } else if (seen) {
+      pushList(WORKER_MISSING_KEY, { at: new Date().toISOString(), path: location.pathname + location.search, online: navigator.onLine }, 5);
+    }
+  }
+  recordWorkerPresence();
+
   // Sign-out on a private site (browser_signing.js): the members' offline copies leave this
   // device with the session. A public site keeps its public copy.
   window.forumDropPrivateOfflineCopies = function () {

@@ -135,6 +135,12 @@ try {
     page.off('request', listen);
   });
 
+  await check('the Offline Reading page lists recent tap times', async () => {
+    await page.goto(on.base + '/offline/'); await page.waitForLoadState('load');
+    await until(() => page.locator('[data-role="offline-tap-times"] tr').count().then((n) => n > 0), 'tap rows', 15000);
+    const rows = await page.locator('[data-role="offline-tap-times"] tr').allInnerTexts();
+    assert.ok(rows.some((row) => /\d+ ms to (first paint|page ready), from (device|network)/.test(row)), rows.join(' | '));
+  });
   // The server stalls: the port accepts and never answers.
   on.server.kill('SIGKILL'); await once(on.server, 'exit');
   const stalled = [];
@@ -175,6 +181,30 @@ try {
   });
 
   await context.close();
+
+  // A fresh site: a launch after the worker is gone (Safari can remove it) is recorded and reported.
+  {
+    const again = await site(); servers.push(again.server);
+    const fresh = await browser.newContext({ viewport: { width: 375, height: 667 } });
+    await fresh.addInitScript(standalone);
+    const tab = await fresh.newPage();
+    await tab.goto(again.base + '/');
+    await until(() => tab.evaluate(() => !!(navigator.serviceWorker && navigator.serviceWorker.controller)).catch(() => false), 'worker in control', 45000);
+    await tab.reload(); await tab.waitForLoadState('load');
+    await check('a launch without the worker is reported on the Offline Reading page', async () => {
+      await tab.evaluate(async () => { for (const registration of await navigator.serviceWorker.getRegistrations()) await registration.unregister(); });
+      await tab.goto(again.base + '/users/'); await tab.waitForLoadState('load');
+      await tab.goto(again.base + '/offline/'); await tab.waitForLoadState('load');
+      const row = tab.locator('[data-role="offline-worker-checks"] tr', { hasText: 'Launches without a worker' });
+      const recorded = await tab.evaluate(() => JSON.parse(localStorage.getItem('zenmemes-offline-worker-missing') || '[]').map((item) => item.path));
+      assert.ok(recorded.includes('/users/'), `recorded: ${recorded.join(', ')}`);
+      // The page redraws its checks as it goes; wait for the row's final text.
+      await until(() => row.first().textContent({ timeout: 1000 }).then((text) => /\d+ recently; last .* \((online|offline)\)/.test(text || ''), () => false),
+        'missing-worker row', 20000);
+    });
+    await fresh.close();
+  }
+
   if (failures.length) {
     console.log(`instant_taps: ${failures.length} failing`);
     process.exitCode = 1;

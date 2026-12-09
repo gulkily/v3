@@ -108,9 +108,26 @@ Stage estimates below are copied from the approved Step 3; copying is not a new 
   - Pre-existing failure fixed: `board_compose_focus.mjs` failed on `main` (5ffe2b0). It waited for network idle, which this page never reaches, and it counted one summary in the composer, but the shared composer now also has an Options row (`docs/concepts/shared_composer.md`). It now waits for load plus two frames, and expects exactly the action menu and Options.
 - Verification:
   - `instant_taps.mjs`: all 9 cases pass; the switch took 118 ms as measured by the test (including its 200 ms polling), with no document request.
-  - `offline_board_toolbar.cjs`, `board_toolbar_align.mjs`, `open_beside_offline.mjs`, `board_compose_focus.mjs`: ok. The last two fail on 5ffe2b0 for `board_compose_focus.mjs` only.
+  - `offline_board_toolbar.cjs`, `board_toolbar_align.mjs`, `open_beside_offline.mjs`, `board_compose_focus.mjs`: ok. On 5ffe2b0, `board_compose_focus.mjs` fails and `open_beside_offline.mjs` passes.
   - `./v3 test BoardListTest FastNavigationLayoutTest`: 23 run, 23 passed. Full suite not run.
 - Notes:
   - Plan change, recorded in Step 3 Key Risks: the switch swaps from the kept copy instead of carrying a second list in the page, so no page grows.
   - The swap works only between addresses on the same page with the same list section; Tags pages link to `/threads/` and keep normal navigation.
 - Retrospective stage-work assessment: 0.20 (the pre-existing compose check and the side-pane follow-up).
+
+## Stage 7 - Report a missing worker and recent tap times
+
+**Original estimate: 0.10** (unchanged)
+
+- Changes:
+  - `public/assets/pwa_registration.js`: after each page loads, saves its tap-to-page time to a list of the last 10 (`<namespace>-tap-times`). The time runs from navigation start to first contentful paint, or to DOMContentLoaded where there is no paint timing. Each entry says whether the device (a kept copy) or the network answered. A load with no controlling worker, after one had controlled a page on this device, is saved to `<namespace>-offline-worker-missing` (last 5).
+  - `templates/pages/offline_health.php`, `public/assets/offline_health.js`: a "Recent taps" card (newest first; 300 ms or less shows as ready), and a "Launches without a worker" row under Service worker with the count, the last time and page, and a plain sentence.
+  - `instant_taps.mjs`: two cases. Tap rows appear on `/offline/`. On a fresh site, unregistering the worker and loading `/users/` records the launch, and the row reports it.
+- Verification:
+  - `instant_taps.mjs`: all 11 cases pass.
+  - `./v3 test OfflineNavigationWorkerTest LocalAppSmokeTest`: 193 run, 193 passed. `push_preferences.mjs`: ok. Full suite not run.
+  - A combined smoke run was killed by the machine (exit 137) with leftover browser and PHP processes; rerun as the separate commands above.
+- Notes:
+  - Limit: if Safari clears the site's storage along with the worker (its 7-day rule), the "seen" mark goes too, and that launch is not counted.
+  - Nothing here leaves the device; the logged telemetry task in `todo.txt` covers sending times with opt-in telemetry.
+- Retrospective stage-work assessment: 0.12.
