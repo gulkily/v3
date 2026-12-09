@@ -3486,3 +3486,13 @@ section.music-page > a.music-listen .meta {
 @media (forced-colors: active) {
   :root .dialog-pi { opacity: 1; color: LinkText; }
 }
+/* What a dialog's π reveals beyond .layer-advanced parts (were the advanced rules in /layer.css). */
+.calendar[data-layer-calendar] > .dialog-pi__box:checked ~ * .calendar-day__entries { display: block !important; overflow-wrap: anywhere; }
+.calendar[data-layer-calendar] > .dialog-pi__box:checked ~ * .calendar-day__count { display: none !important; }
+.music-page[data-layer-information] > .dialog-pi__box:checked ~ * .thread-row__meta { display: block !important; }
+:root[data-gallery-compact] .gallery-page[data-layer-information] > .dialog-pi__box:checked ~ * .gallery-tile__caption { position: static !important; width: auto !important; height: auto !important; padding: 0.3em 0.5em 0.4em !important; overflow: visible !important; clip-path: none !important; white-space: normal !important; }
+/* A dialog whose first row has its own right-hand controls leaves room for the π beside them. */
+[data-pi-scope] > .gallery-zoom,
+[data-pi-scope] > .layer-shortcuts,
+.users-page[data-pi-scope] > .board-toolbar { padding-right: 44px; }
+.music-page[data-pi-scope] > .music-share { margin-right: 44px; }

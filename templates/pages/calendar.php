@@ -8,7 +8,8 @@
  */
 $weekdays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 ?>
-<section class="stack calendar"<?= !empty($layerPublicInformationEnabled) ? ' data-layer-calendar' : '' ?>>
+<section class="stack calendar"<?= !empty($layerPublicInformationEnabled) ? ' data-layer-calendar' : '' ?><?= \ForumRewrite\View\LayerSetting::active() ? ' data-pi-scope' : '' ?>>
+  <?= $partial('partials/dialog_pi.php', ['piId' => 'calendar']) ?>
 <?php if ($calendarTag === null): ?>
   <h1 class="visually-hidden">Calendar</h1>
 <?php endif; ?>
@@ -99,16 +100,18 @@ $weekdays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
       button.setAttribute('aria-pressed', on ? 'true' : 'false');
       button.textContent = on ? 'Hide titles' : 'Show titles';
     };
-    var managed = section.hasAttribute('data-layer-calendar') && window.forumLayer;
+    // With the layered interface, the calendar's own π shows titles too (dialog_pi.js), without
+    // touching the remembered preference.
+    var pi = section.hasAttribute('data-layer-calendar') ? section.querySelector(':scope > [data-dialog-pi]') : null;
     var update = function () {
       var preferred = false;
       try { preferred = localStorage.getItem(key) === 'on'; } catch (e) {}
-      var advanced = managed && window.forumLayer.advanced;
+      var advanced = !!(pi && pi.checked);
       show(advanced || preferred);
-      button.hidden = !!advanced;
+      button.hidden = advanced;
     };
     update();
-    if (managed) document.addEventListener('forum:layer-change', update);
+    if (pi) section.addEventListener('forum:pi-change', update);
     button.addEventListener('click', function (event) {
       event.preventDefault();
       var on = !section.classList.contains('calendar--titles');

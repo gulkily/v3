@@ -19,3 +19,11 @@ Status: Step 4 in progress. Step 3 approved and committed as 69221ec on plans/di
 - Calendar titles no longer follow a global switch; Stage 2 ties them to the Calendar's π.
 - Tests: `LayerSettingTest` (beginner-only stylesheet, old advanced links, header extras base, no corner π); `tests/browser/layer_switch.mjs` rewritten for the beginner switch (✕ with and without scripts, other tab, newer copy wins, old advanced cookie ignored, stylesheet error / 404 / timeout / initial failure, copy fallback, blocked storage); new `tests/browser/dialog_pi.mjs` mechanism check.
 - Checks: `./v3 test --smoke LayerSettingTest` 513/513; both browser tests pass. Full suite not run.
+
+## Stage 2: Main dialogs on the front-page lists
+
+- Scopes and π: Board (both the card board `board.php` and the list board `board_list.php`; the View query footer moved inside the scope), Gallery, Music, Calendar, Crew (`users.php`), About (the About card). Account, Messages and Invite have no advanced parts and no π.
+- Board rows: new `templates/partials/thread_more_line.php`, used by `thread_row.php` and `thread_card.php` on the board only (`rowMoreLine`): tags, last active date and score, as `layer-advanced`. Only fields the board row already has (`board_tags`, `thread_labels`, `last_activity_at`, `score_total`).
+- The advanced-only rules that lived in `/layer.css` (calendar titles in month cells, Music row meta, Gallery compact captions) moved to `site.css`, keyed on the dialog's checked π. The Calendar's titles script follows its π through `forum:pi-change` and still never writes the remembered titles preference.
+- Placement: the π sits in its dialog's top-right corner; where the first row already has right-hand controls (Gallery zoom, Board shortcuts and ✕, Crew toolbar, Music share box) that row leaves 44 px for it. Checked by screenshot at 390 px on Underground.
+- Tests: `tests/browser/dialog_pi.mjs` now walks the six pages with and without scripts (one π each, nothing advanced on load, π shows parts, no sideways scroll, no advanced part outside a π dialog), checks what each page's π reveals, Calendar Subscribe/titles and the preference, never-remembered (reload, next page, Back), and flag off. Smoke plus the About, Board, Calendar, Gallery, Music, Users and LayerSetting tests: 578/578. Full suite not run.

@@ -29,4 +29,7 @@ $bareMediaEmbedWarmBeacon = $partial('partials/media_embed_warm_beacon.php', ['t
 <?php if ((int) $thread['reply_count'] > 0): ?>
   <p class="meta"><?= (int) $thread['reply_count'] ?> <?= (int) $thread['reply_count'] === 1 ? 'reply' : 'replies' ?></p>
 <?php endif; ?>
+<?php if ($rowMoreLine ?? false): ?>
+<?= $partial('partials/thread_more_line.php', ['thread' => $thread]) ?>
+<?php endif; ?>
 </article>

@@ -79,6 +79,112 @@ try {
     console.log('ok mechanism: own dialog only, display kept, disclosures, quiet glyph, keyboard');
     await context.close();
   }
+
+  // Every .layer-advanced part on a page sits inside a π dialog, after its π: nothing is unreachable.
+  async function outsideScope(page) {
+    return page.evaluate(() => [...document.querySelectorAll('.layer-advanced, .layer-advanced-beginner')].filter(node => {
+      const scope = node.closest('[data-pi-scope]');
+      const box = scope && scope.querySelector(':scope > [data-dialog-pi]');
+      return !box || !(box.compareDocumentPosition(node) & Node.DOCUMENT_POSITION_FOLLOWING);
+    }).map(node => node.outerHTML.slice(0, 120)));
+  }
+  const frontPages = ['/gallery/', '/threads/', '/tracks/', '/calendar', '/users/', '/about/'];
+
+  // Each front-page dialog, with and without scripts: off on load, its π shows its parts, one π per page.
+  for (const javaScriptEnabled of [false, true]) {
+    const label = javaScriptEnabled ? 'with scripts' : 'without scripts';
+    const context = await browser.newContext({ serviceWorkers: 'block', javaScriptEnabled, viewport: { width: 375, height: 667 } });
+    const page = await context.newPage();
+    for (const path of frontPages) {
+      await page.goto(base + path);
+      assert.equal(await page.locator('.dialog-pi').count(), 1, `${label} ${path}: one π`);
+      assert.deepEqual(await outsideScope(page), [], `${label} ${path}: advanced parts outside a π dialog`);
+      const shown = () => page.locator('[data-pi-scope] .layer-advanced').evaluateAll(nodes => nodes.filter(n => n.getClientRects().length > 0).length);
+      assert.equal(await shown(), 0, `${label} ${path}: nothing advanced shown on load`);
+      await page.locator('.dialog-pi').click();
+      if (await page.locator('[data-pi-scope] .layer-advanced').count() > 0) assert.ok(await shown() > 0, `${label} ${path}: π shows advanced parts`);
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), `${label} ${path}: no sideways scroll with π on`);
+    }
+    for (const path of ['/account/', '/messages/']) {
+      const response = await page.goto(base + path);
+      if (response && response.ok()) assert.equal(await page.locator('.dialog-pi').count(), 0, `${label} ${path}: no π without advanced parts`);
+    }
+    console.log(`ok front-page dialogs ${label}`);
+    await context.close();
+  }
+
+  // What each page's π reveals.
+  {
+    const context = await browser.newContext({ serviceWorkers: 'block', viewport: { width: 375, height: 667 } });
+    const page = await context.newPage();
+    await page.goto(`${base}/gallery/`);
+    const info = page.locator('.gallery-tile__meta').first();
+    assert.equal(await info.isVisible(), false);
+    await page.locator('.dialog-pi').click();
+    await info.waitFor({ state: 'visible' });
+    assert.match(await info.textContent(), /960 × 480/);
+
+    await page.goto(`${base}/threads/`);
+    const more = page.locator('.thread-row__more').first();
+    assert.equal(await more.isVisible(), false);
+    await page.locator('.dialog-pi').click();
+    assert.match(await more.textContent(), /last active .+ · score -?\d+/, 'board row gets one more line');
+    assert.equal(await page.locator('.board-toolbar, .board-controls-nav').first().isVisible(), true, 'board controls shown');
+
+    await page.goto(`${base}/tracks/`);
+    assert.equal(await page.locator('.music-source').first().isVisible(), false);
+    await page.locator('.dialog-pi').click();
+    assert.equal(await page.locator('.music-source').first().isVisible(), true);
+
+    await page.goto(`${base}/calendar`);
+    await page.locator('.dialog-pi').click();
+    await page.waitForFunction(() => document.querySelector('.calendar').classList.contains('calendar--titles'));
+    assert.equal(await page.locator('[data-calendar-subscribe]').evaluate(n => n.open), true, 'Subscribe opens with the π');
+    assert.equal(await page.locator('[data-calendar-titles]').isVisible(), false, 'no conflicting title control');
+    assert.equal(await page.evaluate(() => localStorage.getItem('calendar-titles')), null, 'π does not write the title preference');
+    await page.locator('.dialog-pi').click();
+    await page.waitForFunction(() => !document.querySelector('.calendar').classList.contains('calendar--titles'));
+    assert.equal(await page.locator('[data-calendar-subscribe]').evaluate(n => n.open), false);
+
+    await page.goto(`${base}/users/`);
+    assert.equal(await page.locator('.crew-identities').first().isVisible(), false);
+    await page.locator('.dialog-pi').click();
+    await page.locator('.crew-identities').first().waitFor({ state: 'visible' });
+
+    await page.goto(`${base}/about/`);
+    const extra = page.locator('[data-about-section=advanced]');
+    assert.equal(await extra.isVisible(), false);
+    await page.locator('.dialog-pi').click();
+    await extra.waitFor({ state: 'visible' });
+    console.log('ok Gallery/Board/Music/Calendar/Crew/About reveal their own parts');
+
+    // Never remembered: reload, another page and Back all start off.
+    await page.goto(`${base}/gallery/`);
+    await page.locator('.dialog-pi').click();
+    await page.reload();
+    assert.equal(await page.locator('[data-dialog-pi]').isChecked(), false, 'off after reload');
+    await page.locator('.dialog-pi').click();
+    await page.goto(`${base}/threads/`);
+    assert.equal(await page.locator('[data-dialog-pi]').isChecked(), false, 'other page starts off');
+    await page.goBack();
+    await page.waitForURL(`${base}/gallery/`);
+    assert.equal(await page.locator('[data-dialog-pi]').isChecked(), false, 'off after Back');
+    assert.equal(await page.locator('.gallery-tile__meta').first().isVisible(), false);
+    console.log('ok never remembered: reload, next page, Back');
+    await context.close();
+  }
+
+  // Flag off: no π, no scope.
+  {
+    const off = await browser.newContext({ extraHTTPHeaders: { 'X-Layer-Test-Off': '1' }, serviceWorkers: 'block' });
+    const page = await off.newPage();
+    for (const path of frontPages) {
+      await page.goto(base + path);
+      assert.equal(await page.locator('.dialog-pi, [data-pi-scope]').count(), 0, `flag off ${path}`);
+    }
+    console.log('ok flag off');
+    await off.close();
+  }
 } catch (error) {
   process.stderr.write(serverOutput);
   throw error;
