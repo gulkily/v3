@@ -350,6 +350,7 @@ final class TemplateRenderer
             'criticalCss' => $this->criticalCss(),
             'themeToggleScriptPath' => $this->assetPath('/assets/theme_toggle.js'),
             'layerSwitchScriptPath' => LayerSetting::enabled($this->featureFlags) ? $this->assetPath('/assets/layer_switch.js') : null,
+            'dialogPiScriptPath' => $this->assetPath('/assets/dialog_pi.js'),
             'layerStorageKey' => $browserRuntime['layerStorageKey'],
             'memberApprovalScriptPath' => $this->assetPath('/assets/member_approval.js'),
             'pendingUserSummaryScriptPath' => $this->featureFlags->isEnabled(FeatureFlagRegistry::PENDING_CHIP_APPROVAL_ENABLED)
@@ -384,9 +385,9 @@ final class TemplateRenderer
             // Layered interface: /layer.css carries the per-visitor hiding rules (see LayerSetting).
             'layerStylesheetPath' => LayerSetting::enabled($this->featureFlags) ? LayerSetting::STYLESHEET_PATH : null,
             'layerReloadHref' => $this->layerReturnPath(),
-            // The π's no-script link returns to this page.
+            // Set while the layered interface is on: gates the layer failure panel.
             'layerSwitchHref' => LayerSetting::enabled($this->featureFlags)
-                ? LayerSetting::SWITCH_PATH . '?toggle=advanced&return=' . rawurlencode($this->layerReturnPath())
+                ? LayerSetting::SWITCH_PATH . '?return=' . rawurlencode($this->layerReturnPath())
                 : null,
             'themeLegacyAliases' => ThemeRegistry::LEGACY_ALIASES,
             'approvedMembersOnlyEnabled' => $this->featureFlags->isEnabled(FeatureFlagRegistry::APPROVED_MEMBERS_ONLY),

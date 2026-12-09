@@ -4,9 +4,9 @@ Ilya assigns each item a layer: base (no class, always shown), beginner (shown u
 
 | # | Where | Item | Layer | Explanation bubble |
 |---|---|---|---|---|
-| 1 | Header | Reload button | advanced | no |
+| 1 | Header | Reload button | base (dialog_pi, Dec 8: header extras are base while there is no global π) | no |
 | 2 | Nav | Board | base (moved from advanced Dec 4: without it a phone visitor could not reach the composer; [layer_board_base](../layer_board_base/layer_board_base_one_shot.md)) | |
-| 3 | Nav | Recent | advanced | |
+| 3 | Nav | Recent | base (dialog_pi, Dec 8) | |
 | 4 | Nav | Calendar | base | |
 | 5 | Nav | Gallery (the home page) | base | |
 | 6 | Nav | Music (tracks queue) | base | |
@@ -15,8 +15,8 @@ Ilya assigns each item a layer: base (no class, always shown), beginner (shown u
 | 9 | Nav | Account | base | |
 | 10 | Nav | Messages | base | |
 | 11 | Nav | Invite | base | |
-| 12 | Header | Palette colour buttons (Green, Amber, Cyan, White, Purple, Gray) | advanced | |
-| 13 | Header | Theme menu (▾ and the theme list) | advanced (mark the whole theme widget, with item 12) | |
+| 12 | Header | Palette colour buttons (Green, Amber, Cyan, White, Purple, Gray) | base (dialog_pi, Dec 8) | |
+| 13 | Header | Theme menu (▾ and the theme list) | base (dialog_pi, Dec 8) | |
 | 14 | Board | Tags link | advanced (one mark for the whole board control cluster, 14–16) | |
 | 15 | Board | View: All / Liked | advanced (cluster) | |
 | 16 | Board | Sort: Newest / Oldest / Top | advanced (cluster) | |
@@ -38,7 +38,7 @@ Ilya assigns each item a layer: base (no class, always shown), beginner (shown u
 | 31 | Thread | Activity drawer (records) | advanced | |
 | 32 | Thread | Reply composer (same parts as the board composer) | base | |
 | 33 | Footer | Status bar (Page 1, Sec 1, REC TRK EXT OVR) | base (part of the theme; hidden by default, shown only by Word 97 and Midnight) | |
-| 34 | Footer | π (new; always shown) | base (a toggle; lit while advanced is on, as planned; nothing else added: no hover hint) | |
+| 34 | Footer | π (new; always shown) | removed (dialog_pi, Dec 8): each main dialog has its own π instead | |
 | 35 | Item page | Heading "Post <id>" | advanced (whole top section 35–37 is one mark; stays at the top of the page) | |
 | 36 | Item page | Link back to the thread | advanced (top section) | |
 | 37 | Item page | Source details: record file, commit, signature and public key links | advanced (top section) | |
@@ -63,3 +63,7 @@ Item page (/posts/<id>) also repeats items 25–30 (tags, byline, Like, Reply, F
 The [approved expansion plan](../pi_button_expansion/pi_button_expansion_step3_development_plan.md) adds automatic opening for Activity, Records, bootstrap public-key details, completed Post analysis, and Rap Club Subscribe. Only explicit public-information disclosures participate. Menus, editors, secret reveals, media, folded replies, and diagnostic Details retain their deliberate behavior. Beginner remains independent.
 
 Rap Club advanced additions: Gallery dimensions/author/date/source context; Music author/source link with existing date; Calendar titles/state and subscription; Crew approved profile identifiers/evidence links; About available record/backup/contribution/agent destinations. No new information is added to Account, Messages, or Tools. Without scripts, π reveals the advanced layer and native disclosures open manually.
+
+## Per-dialog π — 2026-12-08
+
+[dialog_pi](../dialog_pi/dialog_pi_step3_development_plan.md) replaces the corner π with a π on each page's main dialog (Board, Gallery, Music, Calendar, Crew, About, Recent, tag pages, thread and item pages). Each shows only its own dialog's advanced parts and starts off on every page load. Header extras (items 1, 3, 12, 13) are base. Board rows gain one more line (tags, last activity, score), and every query-built list has View query in its π layer.

@@ -30,6 +30,29 @@ final class ZenStrip
         if ($tags === [] || $limit < 1) {
             return [];
         }
+        [$sql, $params] = self::listSql($tags);
+        $statement = $pdo->prepare($sql . ' LIMIT ' . $limit . ' OFFSET ' . $offset);
+        $statement->execute($params);
+
+        return array_map(static fn (array $row): array => [
+            'root_post_id' => (string) $row['root_post_id'],
+            'root_post_created_at' => (string) $row['root_post_created_at'],
+            'subject' => (string) $row['subject'],
+            'body_preview' => (string) $row['body_preview'],
+            'score_total' => (int) $row['score_total'],
+        ], $statement->fetchAll(PDO::FETCH_ASSOC));
+    }
+
+    /**
+     * The whole ordered list load() pages through, with its parameters: what the Zen memes
+     * view's View query shows.
+     *
+     * @param list<string> $tags non-empty
+     * @return array{0: string, 1: array<string, string>}
+     */
+    public static function listSql(array $tags): array
+    {
+        $tags = array_values(array_unique(array_map(static fn (string $tag): string => strtolower($tag), $tags)));
         $board = ThreadKeysetPage::listJson('threads.board_tags_json');
         $labels = ThreadKeysetPage::listJson('threads.thread_labels_json');
         $authorIsApproved = '(SELECT CASE WHEN profiles.retired_at IS NOT NULL THEN profiles.was_approved ELSE profiles.is_approved END FROM profiles WHERE profiles.identity_id = posts.author_identity_id)';
@@ -46,18 +69,11 @@ final class ZenStrip
                         WHERE viewer_tags.record_family = 'thread-labels' AND viewer_tags.target_id = threads.root_post_id
                           AND viewer_tags.tag = :$param AND labelers.is_approved = 1 AND labelers.retired_at IS NULL)))";
         }
-        $statement = $pdo->prepare('SELECT threads.root_post_id, threads.root_post_created_at, threads.subject, threads.body_preview, threads.score_total'
+        $sql = 'SELECT threads.root_post_id, threads.root_post_created_at, threads.subject, threads.body_preview, threads.score_total'
             . ThreadKeysetPage::listedRootsSql()
             . ' AND ' . implode(' AND ', $conditions)
-            . ' ORDER BY threads.score_total DESC, threads.root_post_created_at DESC, threads.root_post_id DESC LIMIT ' . $limit . ' OFFSET ' . $offset);
-        $statement->execute($params);
+            . ' ORDER BY threads.score_total DESC, threads.root_post_created_at DESC, threads.root_post_id DESC';
 
-        return array_map(static fn (array $row): array => [
-            'root_post_id' => (string) $row['root_post_id'],
-            'root_post_created_at' => (string) $row['root_post_created_at'],
-            'subject' => (string) $row['subject'],
-            'body_preview' => (string) $row['body_preview'],
-            'score_total' => (int) $row['score_total'],
-        ], $statement->fetchAll(PDO::FETCH_ASSOC));
+        return [$sql, $params];
     }
 }

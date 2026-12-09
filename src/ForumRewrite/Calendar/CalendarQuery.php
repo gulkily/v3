@@ -29,6 +29,20 @@ final class CalendarQuery
     /** @return list<array<string, mixed>> ordered by first day, then creation */
     public static function eventsBetween(PDO $pdo, string $from, string $to, ?string $tag = null): array
     {
+        [$sql, $parameters] = self::eventsBetweenSql($from, $to, $tag);
+        $stmt = $pdo->prepare($sql);
+        $stmt->execute($parameters);
+
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    /**
+     * The query eventsBetween() runs, with its parameters: what the calendar's View query shows.
+     *
+     * @return array{0: string, 1: array<string, string>}
+     */
+    public static function eventsBetweenSql(string $from, string $to, ?string $tag = null): array
+    {
         $sql = self::selectSql()
             . ThreadKeysetPage::listedRootsSql()
             . ' AND ((posts.attribution_counted = 1 AND ' . self::AUTHOR_IS_APPROVED_SQL . ' = 1)
@@ -46,10 +60,7 @@ final class CalendarQuery
         }
         $sql .= ' ORDER BY threads.event_date ASC, threads.root_post_created_at ASC, threads.root_post_id ASC';
 
-        $stmt = $pdo->prepare($sql);
-        $stmt->execute($parameters);
-
-        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+        return [$sql, $parameters];
     }
 
     /**

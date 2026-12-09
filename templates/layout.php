@@ -106,66 +106,6 @@
         }
       } catch (error) { /* storage blocked: the cookie alone still works */ }
     })();
-    // Observe while the parser builds the page, before any advanced details can paint closed.
-    (function () {
-      var match = document.cookie.match(/(?:^|;\s*)layer-hint=([01])\.([01])\.\d{1,15}(?:;|$)/);
-      var layer = window.forumLayer = { advanced: window.forumLayerLoad.state !== 'failed' && !!(match && match[2] === '1') };
-      var states = new WeakMap();
-      var selector = 'details[data-layer-expand]';
-      layer.initialize = function (root) {
-        var nodes = [];
-        if (root.nodeType !== 1) return;
-        if (root.matches('[data-layer-calendar]')) {
-          var titles = false;
-          try { titles = localStorage.getItem('calendar-titles') === 'on'; } catch (error) {}
-          root.classList.toggle('calendar--titles', layer.advanced || titles);
-        }
-        if (root.matches(selector)) nodes.push(root);
-        Array.prototype.push.apply(nodes, root.querySelectorAll(selector));
-        nodes.forEach(function (node) {
-          if (states.has(node)) return;
-          var before = node.open;
-          if (layer.advanced) node.open = true;
-          states.set(node, { before: before, expected: node.open, manual: false });
-        });
-      };
-      layer.setAdvanced = function (on) {
-        if (layer.advanced === on) return;
-        layer.advanced = on;
-        document.querySelectorAll(selector).forEach(function (node) {
-          var state = states.get(node);
-          if (!state) { layer.initialize(node); return; }
-          if (on) {
-            state.before = node.open;
-            state.manual = false;
-            node.open = true;
-          } else if (!state.manual) {
-            node.open = state.before;
-          }
-          state.expected = node.open;
-        });
-        document.dispatchEvent(new CustomEvent('forum:layer-change', { detail: { advanced: on } }));
-      };
-      // Record actual summary interactions even if native toggle events are coalesced.
-      document.addEventListener('click', function (event) {
-        var summary = event.target instanceof Element && event.target.closest('summary');
-        var node = summary && summary.parentElement;
-        if (event.defaultPrevented || !node || !node.matches(selector)) return;
-        var state = states.get(node);
-        if (state) state.manual = true;
-      });
-      document.addEventListener('toggle', function (event) {
-        var state = states.get(event.target);
-        if (!state) return;
-        if (event.target.open !== state.expected) state.manual = true;
-        state.expected = event.target.open;
-      }, true);
-      new MutationObserver(function (records) {
-        records.forEach(function (record) {
-          record.addedNodes.forEach(function (node) { layer.initialize(node); });
-        });
-      }).observe(document.documentElement, { childList: true, subtree: true });
-    })();
   </script>
 <?php endif; ?>
   <script>
@@ -485,6 +425,7 @@
   <script src="<?= $e($themeToggleScriptPath) ?>" defer></script>
 <?php if (($layerSwitchScriptPath ?? null) !== null): ?>
   <script src="<?= $e($layerSwitchScriptPath) ?>" defer></script>
+  <script src="<?= $e($dialogPiScriptPath) ?>" defer></script>
 <?php endif; ?>
   <script src="<?= $e($memberApprovalScriptPath) ?>" defer></script>
 <?php if ($pendingUserSummaryScriptPath !== null): ?>
@@ -558,7 +499,7 @@
 </head>
 <body data-backup-state="<?= ($textBackupEnabled ?? true) ? '1' : '0' ?><?= ($imageBackupEnabled ?? true) ? '1' : '0' ?>" data-image-content-state="<?= ($imageContentEnabled ?? false) ? '1' : '0' ?>" data-audio-content-state="<?= ($audioContentEnabled ?? false) ? '1' : '0' ?>"<?= $publicAuthenticationResume ? ' data-private-site-auth-state data-public-auth-resume="true" data-authenticated-identity-id=""' : '' ?>>
 <?php if ($appVersionNotificationEnabled): ?>
-  <div class="app-version-banner<?= \ForumRewrite\View\LayerSetting::cls('advanced') ?>" data-role="app-version-banner" hidden>
+  <div class="app-version-banner" data-role="app-version-banner" hidden>
     <div class="app-version-banner__inner">
       <span class="app-version-banner__text">A new version is available.</span>
       <button type="button" class="app-version-banner__reload" data-action="reload-for-new-version">Reload</button>
@@ -591,7 +532,7 @@
 <?= $indent($content, 3) ?>
     </main>
 <?php if (($layerSwitchHref ?? null) !== null): ?>
-    <aside class="card layer-failure" data-layer-failure data-app-version="<?= $e($appVersion) ?>" hidden role="alert">
+    <aside class="card layer-failure" data-layer-failure data-layer-storage-key="<?= $e($layerStorageKey) ?>" data-app-version="<?= $e($appVersion) ?>" hidden role="alert">
       <p>Couldn't change the view. Retry or reload the page.</p>
       <button type="button" data-layer-retry>Retry</button>
       <a href="<?= $e($layerReloadHref) ?>" data-layer-reload>Reload</a>
@@ -608,9 +549,6 @@
       <a class="nav-link<?= $footerLink['section'] === $activeSection ? ' is-active' : '' ?>" href="<?= $e($footerLink['href']) ?>"<?= $footerLink['section'] === $activeSection ? ' aria-current="page"' : '' ?>><?= $e($footerLink['label']) ?></a>
 <?php endforeach; ?>
     </footer>
-<?php endif; ?>
-<?php if (($layerSwitchHref ?? null) !== null): ?>
-    <a class="layer-pi" href="<?= $e($layerSwitchHref) ?>" aria-label="Switch advanced view" data-layer-switch data-layer-storage-key="<?= $e($layerStorageKey) ?>">π</a>
 <?php endif; ?>
     <footer class="site-status-bar" aria-hidden="true">
       <span class="site-status-bar__panel">Page 1</span>

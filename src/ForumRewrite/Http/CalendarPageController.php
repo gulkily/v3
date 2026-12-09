@@ -66,6 +66,9 @@ final class CalendarPageController
             'calendarPrevious' => $base . '?month=' . $first->modify('-1 month')->format('Y-m'),
             'calendarNext' => $base . '?month=' . $first->modify('+1 month')->format('Y-m'),
             'calendarEntriesPerCell' => self::ENTRIES_PER_CELL,
+            'listingQuery' => \ForumRewrite\View\LayerSetting::enabled($this->routeServices->featureFlags()) && \ForumRewrite\SiteProfileRegistry::listingQuery()
+                ? \ForumRewrite\Tools\ListingQuery::context('calendar-' . $from, 'Calendar' . ($tag === null ? '' : ' #' . $tag) . ', ' . $from . ' to ' . $to, ...CalendarQuery::eventsBetweenSql($from, $to, $tag))
+                : null,
         ], $tag);
     }
 

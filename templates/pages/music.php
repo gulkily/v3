@@ -9,7 +9,8 @@
  * @var ?array{href:string, count:int} $listen the Play all link (Music slides), when on and a track is playable
  */
 ?>
-<section class="stack board-list music-page"<?= !empty($layerPublicInformationEnabled) ? ' data-layer-information' : '' ?>>
+<section class="stack board-list music-page"<?= !empty($layerPublicInformationEnabled) ? ' data-layer-information' : '' ?><?= \ForumRewrite\View\LayerSetting::active() ? ' data-pi-scope' : '' ?>>
+  <?= $partial('partials/dialog_pi.php', ['piId' => 'music']) ?>
   <article class="card inline-reply-composer compact-thread-compose music-share" data-compose-root data-pending-thread-position="after" data-unicode-authored-text="<?= $unicodeAuthoredTextEnabled ? '1' : '0' ?>" data-emoji-authored-text="<?= $emojiAuthoredTextEnabled ? '1' : '0' ?>">
     <div class="inline-reply-expanded" data-inline-thread-compose data-inline-thread-expanded="0">
         <p class="meta inline-reply-identity-status" data-role="compose-identity-status" hidden></p>
@@ -64,4 +65,5 @@ if (!empty($layerPublicInformationEnabled) && !$mediaEmbedsEnabled && $thread['m
   </div>
 <?php endif; ?>
 <?= $indent($partial('partials/page_navigation.php', ['pagination' => $pagination, 'paginationLabel' => 'Music pages', 'previousLabel' => 'Newer tracks', 'nextLabel' => 'Older tracks']), 1) ?>
+<?= $partial('partials/listing_query_footer.php', ['listingQuery' => $listingQuery ?? null]) ?>
 </section>
