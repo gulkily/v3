@@ -23,8 +23,8 @@ No other headers are allowed.
 
 ## Body
 
-- `set`: the full tagsets text, in the `resources/tagsets.txt` format. It must
-  pass `Tagsets::check()`. Line endings are LF, lines have no trailing spaces,
+- `set`: the full tagsets text, in the `resources/tagsets.txt` format: schema
+  `tagsets-v1`, or `tagsets-v2` (see below). It must pass `Tagsets::check()`. Line endings are LF, lines have no trailing spaces,
   and the text ends in one LF (empty text is allowed and unlocks nothing).
 - `reset`: empty.
 
@@ -36,6 +36,19 @@ The signature covers the whole record, so it covers the rules themselves.
 byte. When it exists and passes `Tagsets::check()`, it replaces the shipped file
 entirely. When it is missing, the shipped file applies. When it fails the check, the
 shipped file applies and the Tag Unlocks page shows the first error.
+
+## Tagsets Text Versions
+
+- `tagsets-v1` (or no `Schema:` line): blocks of `Parent`, `Target`, `Unlocks`
+  and `Exclusive`. Any other key is an error.
+- `tagsets-v2`: adds an optional `Labels: tag=word, ...` line per block, the word
+  each tag's button shows. Each tag must be one the block unlocks; the word is 1 to
+  40 characters without `,`, `=` or control characters, kept as written. An unknown
+  key is a warning and is skipped, so a later version's keys don't break the text.
+- This change record stays V1: its headers are unchanged, and the body carries
+  whichever text version the operator saved. An install that reads only
+  `tagsets-v1` rejects a `tagsets-v2` site file (unsupported schema), falls back to
+  its shipped rules, and names the error on Tag Unlocks.
 
 ## Canonical Path Rule
 

@@ -47,3 +47,20 @@
 
 **Uncertain assessments**
 - Stage size "<=50 lines of change": Stage 1 may exceed 50 lines because `check()` and `parse()` both change; splitting it would separate rules that must agree, so it stays one stage.
+
+## 2026-12-09T20:45Z — Step 4
+*— Claude · 2026-12-09 UTC*
+
+**Necessary/useful instructions**
+- `step4_implementation_do.md` Stage Boundary Protocol: committing each stage with its summary kept the history easy to audit. Retain.
+- User preference and AGENTS.md on pre-existing failures: running the flaky browser test on an `origin/main` worktree separated "our regression" from "pre-existing" in minutes. Retain.
+
+**Redundant/unnecessary instructions**
+- No supported findings.
+
+**Inapplicable instructions**
+- AGENTS.md Navigation icons and Read-model schema: no navigation or storage change.
+
+**Uncertain assessments**
+- Stage verification "for that stage": Stage 3 ran only `EditableTagsetsTest`, and a `TagUnlocksTest` page assertion broke unseen until Stage 4. Railspike could say to run every test that renders a changed template, not just the stage's named tests.
+- The rule to fix pre-existing failures meets the rule not to widen Step 4 scope; this cycle stopped and asked. Railspike doesn't say which wins.

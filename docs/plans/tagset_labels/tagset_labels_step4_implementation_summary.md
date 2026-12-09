@@ -76,3 +76,32 @@ Storage changes: none.
 - Estimate details: original scope as in Step 3; no revisions.
 
 *— Claude · 2026-12-09 UTC*
+
+## Stage 4 - Docs and final checks
+
+**Original estimate: 0.05**
+
+**Retrospective: 0.08**
+
+- Changes:
+  - `docs/specs/tagsets_change_record_v1.md`: new "Tagsets Text Versions" section (v1, v2 with `Labels:` and warnings; the record stays V1; how a v1-only install reacts).
+  - `docs/concepts/tagset.md` and `site_tagsets_record.md`: labels, warnings, "open" wording, sources.
+  - `tests/TagUnlocksTest.php` (`testToolsPageListsTagsetsAndMarkedPosts`): expects labelled chips. Stage 3 missed this because only `EditableTagsetsTest` ran then.
+- Verification:
+  - `git diff --check origin/main...HEAD`: clean.
+  - `./v3 test --smoke TagsetsTest TagUnlocksTest EditableTagsetsTest ReactionSendOrderTest`: 538 of 538.
+  - `node tests/browser/editable_tagsets.mjs`: ok.
+  - `node tests/browser/tag_unlocks.mjs`: **flaky, pre-existing**. Fails about half the time on this branch and on `main` (`origin/main` worktree: 1 pass in 3). See below.
+  - Grep for #issue button words in `src`, `templates`, `public/assets`: none left (remaining hits are other features).
+  - Full suite not run.
+- Notes:
+  - **Pre-existing bug found:** `PostResolution::derive` orders marks by Action-At, then Created-At, then record ID. Taps from the thread page carry no Action-At, and Created-At has whole seconds. Two marks on one post in the same second (the test's open then claim) tie, and the random record ID decides. A real member tapping quickly can get the wrong state. Separately, a millisecond Action-At (`…:07.500Z`) sorts before a whole-second one (`…:07Z`) as a string.
+  - The fix touches how taps are stamped and compared, outside the approved Step 3. Held for the maintainer's decision; the PR is not opened yet.
+- Estimate details: original scope as in Step 3; over by the investigation of the flaky test.
+
+## Closeout (provisional)
+
+- Approved scope complete: Stages 1 to 4 committed. Contract: labels from the tagsets text, editor preview with labels and warnings, v1 records still load (tested), #issue words only in `resources/tagsets.txt`. Deployment check pending merge.
+- Retrospective scope assessment so far: **0.40**, held. Maintainer comfortable-fit judgment: pending.
+
+*— Claude · 2026-12-09 UTC*
