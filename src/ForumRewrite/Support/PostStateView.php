@@ -32,28 +32,13 @@ final class PostStateView
         return $state;
     }
 
-    /** A state button names the action: claim, resolve, close, unclaim, reopen; other tags as written. */
-    public static function buttonLabel(string $tag, ?string $state): string
+    /** A button's word: the tagset's label for the tag (Labels: claimed=claim), else the tag as written. */
+    public static function buttonLabel(string $tag, Tagsets $tagsets): string
     {
-        return match ($tag) {
-            'claimed' => 'claim',
-            'resolved' => 'resolve',
-            'closed' => 'close',
-            'open' => $state === 'claimed' ? 'unclaim' : 'reopen',
-            default => $tag,
-        };
+        return $tagsets->labelFor($tag) ?? $tag;
     }
 
-    /**
-     * Shown while a tap saves and used for the confirmation ("resolved."): the tag as written.
-     * The open button keeps its verb: thread_reactions.js turns it into "unclaimed." or "reopened.".
-     */
-    public static function appliedLabel(string $tag, ?string $state): string
-    {
-        return $tag === 'open' ? self::buttonLabel($tag, $state) : $tag;
-    }
-
-    /** An open post offers every state; a claimed one offers Resolve, Close, Unclaim; a folded one offers Reopen. */
+    /** An open post offers every state; a claimed one offers resolved, closed, open; a folded one offers open. */
     public static function buttonHidden(string $tag, ?string $state): bool
     {
         if ($state === null || $state === '') {

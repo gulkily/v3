@@ -196,8 +196,8 @@ final class TagUnlocksTest
             assertStringContains('>claim</button>', $reply);
             assertStringContains('>resolve</button>', $reply);
             assertStringContains('>close</button>', $reply);
-            assertSame(1, preg_match('/data-tag="resolved"\s+data-applied-label="resolved"/', $reply), 'the applied label stays past tense');
-            assertSame(1, preg_match('/data-tag="claimed"\s+data-applied-label="claimed"/', $reply));
+            assertSame(1, preg_match('/data-tag="resolved"\s+data-applied-label="resolve"\s+data-applied-message="resolved"/', $reply), 'the button keeps its label; the confirmation names the tag');
+            assertSame(1, preg_match('/data-tag="claimed"\s+data-applied-label="claim"/', $reply));
             assertStringNotContains('>resolved</button>', $reply);
 
             $writer->applyPostTag(['post_id' => 'reply-001', 'tag' => 'claimed', 'author_identity_id' => self::APPROVED, 'action_at' => '2026-11-13T10:00:00Z']);
@@ -209,7 +209,7 @@ final class TagUnlocksTest
             assertSame(1, preg_match('/<details class="post-resolution" data-role="post-resolution" open>/', $reply), 'claimed replies stay unfolded');
             assertSame(1, preg_match('/data-tag="claimed"[^>]*hidden/', $reply));
             assertSame(0, preg_match('/data-tag="resolved"[^>]*hidden/', $reply));
-            assertStringContains('>unclaim</button>', $reply);
+            assertStringContains('>open</button>', $reply);
 
             assertStringContains("Resolution: claimed\nClaimed-By: " . $name . "\n", $this->render($app, '/api/get_post?post_id=reply-001'));
             assertStringContains('[reply-001] (claimed by ' . $name . ') Reply body.', $this->render($app, '/api/get_thread?thread_id=root-001'));
@@ -219,8 +219,8 @@ final class TagUnlocksTest
             $writer->applyPostTag(['post_id' => 'reply-001', 'tag' => 'resolved', 'author_identity_id' => self::APPROVED, 'action_at' => '2026-11-13T10:05:00Z']);
             $reply = $this->card($this->render($app, '/threads/root-001'), 'reply-001');
             assertSame(1, preg_match('/<details class="post-resolution" data-role="post-resolution">/', $reply));
-            assertStringContains('>reopen</button>', $reply);
-            assertSame(1, preg_match('/data-tag="open"\s+data-applied-label="reopen"/', $reply), 'thread_reactions.js maps reopen to "reopened."');
+            assertStringContains('>open</button>', $reply);
+            assertSame(1, preg_match('/data-tag="open"\s+data-applied-label="open"/', $reply), 'open has no label in the shipped file, so it shows as written');
         });
     }
 

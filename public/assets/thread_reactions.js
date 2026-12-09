@@ -1238,7 +1238,8 @@
   }
 
   // Show a reply's new state: "open" clears it. State buttons swap so an open reply
-  // offers the states and a marked one offers Reopen; the fold follows data-resolution.
+  // offers the states and a marked one offers open; the fold follows data-resolution.
+  // Button words come from the page (tagset labels); this never rewrites them.
   function isStateButton(button) {
     return button.getAttribute("data-state-tag") === "1";
   }
@@ -1258,11 +1259,6 @@
     Array.from(root.querySelectorAll("[data-state-tag]")).forEach(function (stateButton) {
       const buttonTag = stateButton.getAttribute("data-tag");
       stateButton.hidden = state === "" ? buttonTag === "open" : (folds ? buttonTag !== "open" : buttonTag === state);
-      if (buttonTag === "open") {
-        const openLabel = state === "claimed" ? "unclaim" : "reopen";
-        stateButton.textContent = openLabel;
-        stateButton.setAttribute("data-applied-label", openLabel);
-      }
     });
     const fold = root.querySelector('[data-role="post-resolution"]');
     if (fold) {
@@ -1282,10 +1278,9 @@
     }
   }
 
-  function stateMarkMessage(tag, appliedLabel, approved) {
+  function stateMarkMessage(tag, approved) {
     if (!approved) return "Saved. Only approved members' marks change a reply's state.";
-    if (tag === "open") return `${appliedLabel === "unclaim" ? "unclaimed" : "reopened"}.`;
-    return tag === "claimed" ? "claimed. Others will see you're on it." : `${appliedLabel}.`;
+    return tag === "claimed" ? "claimed. Others will see you're on it." : `${tag}.`;
   }
 
   function outboxRefusal(item) {
@@ -1359,7 +1354,7 @@
           if (approved) {
             applyPostResolution(root, tag);
           }
-          setFeedback(feedbackNode, stateMarkMessage(tag, appliedLabel, approved), "ok");
+          setFeedback(feedbackNode, stateMarkMessage(tag, approved), "ok");
           notifyReactionApplied();
           markActionTiming(timing, "forum_reconcile_complete");
           completeActionTiming(timing, "ok");
@@ -1419,7 +1414,7 @@
               setFeedback(feedbackNode, postReactionMessage(appliedLabel, true, button.getAttribute("data-applied-message")), "ok");
             } else if (result) {
               if (result.viewerIsApproved) applyPostResolution(root, tag);
-              setFeedback(feedbackNode, stateMarkMessage(tag, appliedLabel, result.viewerIsApproved), "ok");
+              setFeedback(feedbackNode, stateMarkMessage(tag, result.viewerIsApproved), "ok");
             } else {
               setFeedback(feedbackNode, "Sent from your Outbox. Reload to see the change.", "ok");
             }

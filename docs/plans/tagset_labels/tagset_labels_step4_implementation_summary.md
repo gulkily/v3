@@ -35,3 +35,25 @@ Storage changes: none.
 - Estimate details: original scope as in Step 3; no revisions; retrospective a little under, since the shared walker made the warning path small.
 
 *— Claude · 2026-12-09 UTC*
+
+## Stage 2 - Buttons use labels
+
+**Original estimate: 0.12**
+
+**Retrospective: 0.10**
+
+- Changes:
+  - `PostStateView::buttonLabel(string $tag, Tagsets $tagsets)` returns the label or the tag. The verb map, the state argument and `appliedLabel()` are gone.
+  - `post_unlocked_tags.php`: every unlocked button (state or not) shows its label, keeps it as `data-applied-label`, and carries the tag as `data-applied-message`, which the script already uses for confirmations.
+  - `thread_reactions.js`: no longer rewrites the `open` button; `stateMarkMessage(tag, approved)` shows the tag plus a period, and claimed keeps its extra sentence.
+  - `resources/tagsets.txt`: `Schema: tagsets-v2`, `Labels: claimed=claim, resolved=resolve, closed=close`, and a note on `Labels:` with an example.
+- Verification:
+  - `./v3 test --smoke TagUnlocksTest TagsetsTest EditableTagsetsTest ReactionSendOrderTest`: 536 of 538 on the first run; the two failures were `ReactionSendOrderTest` expecting "Resolved." and "Closed. …", the old confirmation words. Updated its fixture and expectations to the approved behaviour; rerun 523 of 523 (with `TagUnlocksTest`).
+  - `node tests/browser/tag_unlocks.mjs`: ok. It now checks that the open button reads "open" on a resolved reply and a claimed one.
+  - `node tests/browser/editable_tagsets.mjs`: ok.
+- Notes:
+  - Visible change on zenmemes.com, as approved: the button that clears a state reads "open" instead of "unclaim" or "reopen".
+  - Still tied to tag names in code, by design: folding (`resolved`, `closed`), "claimed by NAME", and `open` meaning no state.
+- Estimate details: original scope as in Step 3; no revisions.
+
+*— Claude · 2026-12-09 UTC*

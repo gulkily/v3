@@ -1,4 +1,4 @@
-// Resolve/Close/Reopen on replies in an #issue thread (resources/tagsets.txt).
+// resolve/close/open on replies in an #issue thread (resources/tagsets.txt labels).
 // Run: node tests/browser/tag_unlocks.mjs  (set TAG_UNLOCKS_SHOTS=<dir> to save screenshots)
 import assert from 'node:assert/strict';
 import { mkdtemp, realpath, rm, mkdir } from 'node:fs/promises';
@@ -54,7 +54,7 @@ try {
     assert.equal(await card(page, first).locator('.body').isVisible(), true);
   } finally { await noScript.close(); }
 
-  // 1. Signed-in approved viewer: Resolve folds state in place, survives a reload, Reopen clears it.
+  // 1. Signed-in approved viewer: resolve folds state in place, survives a reload, open clears it.
   const context = await browser.newContext({ serviceWorkers: 'block', viewport: viewports[1] });
   try {
     await context.addCookies([{ name: 'identity_hint', value: identity, url: base }]);
@@ -85,6 +85,7 @@ try {
     assert.equal(await reply.locator('[data-tag="open"]').isHidden(), false);
     // The button names the action; the saving text ("resolved") does not stick once the state changes.
     assert.equal(await reply.locator('[data-tag="resolved"]').evaluate(node => node.textContent.trim()), 'resolve');
+    assert.equal((await reply.locator('[data-tag="open"]').innerText()).trim(), 'open', 'the open button reads its tag on a resolved reply too');
     await page.reload({ waitUntil: 'load' });
     assert.equal(await card(page, first).getAttribute('data-resolution'), 'resolved');
     await card(page, first).hover();
@@ -99,7 +100,7 @@ try {
     await page.reload({ waitUntil: 'load' });
     assert.equal(await card(page, first).getAttribute('data-resolution'), null);
 
-    // Claim: the reply stays unfolded, shows who has it after the byline, and offers Unclaim.
+    // Claim: the reply stays unfolded, shows who has it after the byline, and offers open.
     await card(page, first).hover();
     const claim = page.waitForResponse(response => /\/api\/apply_post_tag$/.test(response.url()));
     await card(page, first).locator('[data-tag="claimed"]').click();
@@ -107,7 +108,7 @@ try {
     await page.waitForFunction(id => document.querySelector(`.post-card[data-post-id="${id}"]`)?.getAttribute('data-resolution') === 'claimed', first);
     assert.equal(await card(page, first).locator('.body').isVisible(), true, 'claimed reply stays unfolded');
     assert.match(await card(page, first).locator('[data-post-byline] [data-role="post-state-label"]').innerText(), /claimed by unlocks-viewer/i);
-    assert.match(await card(page, first).locator('[data-tag="open"]').innerText(), /unclaim/i);
+    assert.equal((await card(page, first).locator('[data-tag="open"]').innerText()).trim(), 'open');
     await page.reload({ waitUntil: 'load' });
     assert.match(await card(page, first).locator('[data-post-byline] [data-role="post-state-label"]').innerText(), /claimed by unlocks-viewer/i);
     await card(page, first).hover();
