@@ -15,6 +15,7 @@ use ForumRewrite\ReadModel\ReadModelMetadata;
 
 require_once __DIR__ . '/../autoload.php';
 require_once __DIR__ . '/Support/RebuildHistoryFixture.php';
+require_once __DIR__ . '/Support/ReadModelSnapshot.php';
 
 /**
  * The switch moves code and site data together under the write lock, and a crash anywhere in it
@@ -22,6 +23,8 @@ require_once __DIR__ . '/Support/RebuildHistoryFixture.php';
  */
 final class PrebuildSwitchTest
 {
+    private const AUTHOR = 'openpgp:0168ff20eb09c3ea6193bd3c92a73aa7d20a0954';
+
     public function testTheSwitchMovesCodeAndDataTogether(): void
     {
         $this->scenario(function (array $s): void {
@@ -146,6 +149,153 @@ final class PrebuildSwitchTest
             assertSame($s['fixture']->git('rev-parse', 'HEAD'), $this->metadata($s['db'])['repository_head']);
             assertSame($s['target'], $this->head($s['app']));
         });
+    }
+
+    /**
+     * The checklist's test: every kind written during a real prebuild is there after the switch,
+     * and the switched site data equals a fresh build. Writes go through the write service, as
+     * on the live site; its own read-model refresh goes to a scratch file.
+     */
+    public function testEveryKindWrittenDuringThePrebuildIsThereAfterTheSwitch(): void
+    {
+        // The writes land at different points of the build, so it reads a different mix of files.
+        foreach (['parsing_post_records', 'writing_thread_labels', 'writing_post_reactions', 'writing_activity', 'writing_commits'] as $loop) {
+            $this->everyKindDuringTheBuild($loop);
+        }
+    }
+
+    private function everyKindDuringTheBuild(string $writeAt): void
+    {
+        $this->scenario(function (array $s) use ($writeAt): void {
+            $repo = $s['fixture']->repository;
+            $service = $this->writer($s);
+            $threadId = '';
+            $writes = function () use ($s, $service, $repo, &$threadId): void {
+                $thread = $service->createThread(['board_tags' => 'general', 'subject' => 'During the prebuild', 'body' => 'A thread.']);
+                $threadId = $thread['thread_id'];
+                $service->createReply(['thread_id' => $thread['thread_id'], 'parent_id' => $thread['thread_id'], 'body' => 'A reply.']);
+                $service->applyThreadTag(['thread_id' => 'root-001', 'tag' => 'upvote', 'author_identity_id' => self::AUTHOR]);
+                $service->applyPostTag(['post_id' => 'reply-001', 'tag' => 'like', 'author_identity_id' => self::AUTHOR]);
+                $service->setFeatureFlag(['key' => 'FORUM_HASHTAG_SELF_TAGS_ENABLED', 'value' => 'false']);
+                $linked = $service->linkIdentity(['public_key' => $this->publicKey('prebuild-member')]);
+                $service->approveUser(['approver_identity_id' => self::AUTHOR, 'target_identity_id' => $linked['identity_id'],
+                    'target_profile_slug' => $linked['profile_slug'], 'thread_id' => $linked['bootstrap_thread_id'], 'parent_id' => $linked['bootstrap_post_id']]);
+                $this->commitFile($s, 'records/thread-subjects/thread-subject-20260602000012-bbbb0012.txt',
+                    "Record-ID: thread-subject-20260602000012-bbbb0012\nCreated-At: 2026-06-02T00:00:12Z\nThread-ID: root-001\nOperation: set\nSubject: Renamed during the prebuild\n\n");
+                $this->commitFile($s, 'records/post-formats/post-format-reply-001-20260602000013-bbbb0013.txt',
+                    "Record-ID: post-format-reply-001-20260602000013-bbbb0013\nCreated-At: 2026-06-02T00:00:13Z\nPost-ID: reply-001\nBody-Format: markdown\nActor-Identity-ID: " . self::AUTHOR . "\n\n");
+            };
+            // A reply that sorts last by path: a fresh build orders a thread's posts by path, and
+            // two replies written in the same second get random suffixes. Live writes and the
+            // catch-up go by commit order (see ReadModelCatchUpTest).
+            $afterBuild = function () use ($s, &$threadId): void {
+                $this->commitFile($s, 'records/posts/2030/01/01/reply-20300101000000-ffffffff.txt',
+                    "Post-ID: reply-20300101000000-ffffffff\nCreated-At: 2030-01-01T00:00:00Z\nBoard-Tags: general\nThread-ID: {$threadId}\nParent-ID: {$threadId}\n\nJust before the switch.\n");
+            };
+            $progress = $this->prebuildWithWrites($s, $writes, $afterBuild, $writeAt);
+
+            assertSame([$writeAt, $s['target']], [$writeAt, $this->head($s['app'])]);
+            assertSame($s['fixture']->git('rev-parse', 'HEAD'), $this->metadata($s['db'])['repository_head']);
+            assertSame(true, in_array('Preparing update: catching up the posts written during the build', $progress, true), implode(' | ', $progress));
+            assertSame(false, in_array('Preparing update: new posts landed; building once more while posting waits', $progress, true));
+            $fresh = $s['fixture']->root . '/fresh.sqlite3';
+            (new ReadModelBuilder($repo, $fresh, new CanonicalRecordRepository($repo)))->rebuild();
+            assertSame([$writeAt], [$writeAt, ...ReadModelSnapshot::differences(ReadModelSnapshot::take($fresh, true), ReadModelSnapshot::take($s['db'], true))]);
+        });
+    }
+
+    public function testAProfileNameChangedDuringThePrebuildFallsBackAndStillLands(): void
+    {
+        $this->scenario(function (array $s): void {
+            $writes = fn () => $this->commitFile($s, 'records/profile-names/profile-name-0123456789abcdef0123456789abcdef.txt',
+                "Record-ID: profile-name-0123456789abcdef0123456789abcdef\nCreated-At: 2026-06-02T00:00:30Z\nOperation: set-name\nAuthor-Identity-ID: " . self::AUTHOR . "\nUsername: renamed\n");
+            $progress = $this->prebuildWithWrites($s, $writes, null);
+
+            assertSame($s['target'], $this->head($s['app']));
+            assertSame(true, (bool) preg_grep('/catch-up falls back to building again: no catch-up for records\/profile-names\//', $progress), implode(' | ', $progress));
+            $repo = $s['fixture']->repository;
+            $fresh = $s['fixture']->root . '/fresh.sqlite3';
+            (new ReadModelBuilder($repo, $fresh, new CanonicalRecordRepository($repo)))->rebuild();
+            assertSame([], ReadModelSnapshot::differences(ReadModelSnapshot::take($fresh, true), ReadModelSnapshot::take($s['db'], true)));
+        });
+    }
+
+    /**
+     * Runs the prebuild task with the real switch: $writes runs once inside the build (posts land
+     * mid-build), $afterBuild once after it (posts land before the switch).
+     *
+     * @return list<string> progress lines
+     */
+    private function prebuildWithWrites(array $s, \Closure $writes, ?\Closure $afterBuild, ?string $writeAt = null): array
+    {
+        $repo = $s['fixture']->repository;
+        $export = $s['prebuild']->exportPath($s['target']);
+        mkdir($export . '/scripts', 0777, true);
+        touch($export . '/scripts/task_queue.php');
+        $wrote = false;
+        $builds = 0;
+        ReadModelBuilder::useItemHookForTests(static function (string $loop) use (&$wrote, $writes, $writeAt): void {
+            if (!$wrote && ($writeAt === null || $loop === $writeAt)) {
+                $wrote = true;
+                $writes();
+            }
+        });
+        $runBuild = static function (array $command, \Closure $report) use ($s, $repo, $afterBuild, &$builds): array {
+            $builds++;
+            try {
+                $built = (new ReadModelCandidateBuilder($repo, $s['db'], 'prebuild', $report, true, true, true))->build();
+                $result = ['code' => 0, 'lines' => ['Candidate: ' . $built]];
+            } catch (\ForumRewrite\ReadModel\ReadModelCandidateBehindHead $behind) {
+                $result = ['code' => 3, 'lines' => ['Behind: ' . ($behind->candidatePath ?? 'new commits')]];
+            }
+            if ($builds === 1 && $afterBuild !== null) {
+                $afterBuild();
+            }
+            return $result;
+        };
+        $progress = [];
+        $report = static function (string $line) use (&$progress): void {
+            $progress[] = $line;
+        };
+        try {
+            (new \ForumRewrite\Deploy\PrebuildTaskHandler($s['prebuild'], $report, $runBuild, $this->switch($s, null, $this->catchUp($s))))->run();
+        } finally {
+            ReadModelBuilder::useItemHookForTests(null);
+        }
+        assertSame(true, $wrote, 'the writes ran during the build: ' . implode(' | ', $progress));
+
+        return $progress;
+    }
+
+    private function writer(array $s): \ForumRewrite\Write\LocalWriteService
+    {
+        $scratch = $s['fixture']->root . '/writer/model.sqlite';
+        @mkdir(dirname($scratch), 0777, true);
+        $repo = $s['fixture']->repository;
+
+        return new \ForumRewrite\Write\LocalWriteService($repo, $scratch, $s['fixture']->root . '/public', new CanonicalRecordRepository($repo),
+            featureFlags: \ForumRewrite\Support\FeatureFlags\FeatureFlagEvaluator::forRepository($repo));
+    }
+
+    private function commitFile(array $s, string $path, string $text): void
+    {
+        $file = $s['fixture']->repository . '/' . $path;
+        @mkdir(dirname($file), 0777, true);
+        file_put_contents($file, $text);
+        $s['fixture']->git('add', '.');
+        $s['fixture']->git('commit', '-qm', 'Add ' . basename($path));
+    }
+
+    private function publicKey(string $username): string
+    {
+        $home = sys_get_temp_dir() . '/forum-rewrite-prebuild-gpg-' . bin2hex(random_bytes(6));
+        mkdir($home, 0700, true);
+        $gpg = 'gpg --batch --no-tty --homedir ' . escapeshellarg($home);
+        exec($gpg . ' --pinentry-mode loopback --passphrase "" --quick-generate-key ' . escapeshellarg($username) . ' ed25519 sign 0 2>&1');
+        exec($gpg . ' --armor --export 2>/dev/null', $lines);
+        \ForumRewrite\Security\GpgHomeCleaner::dispose($home);
+
+        return trim(implode("\n", $lines)) . "\n";
     }
 
     public function testACrashAfterTheCodeMovedIsFinishedByTheNextRequest(): void

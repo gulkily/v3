@@ -290,8 +290,15 @@ final class ReadModelCatchUp
         $present = $pdo->prepare('SELECT 1 FROM posts WHERE post_id = :id');
         $build = $pdo->query("SELECT key, value FROM metadata WHERE key IN ('rebuilt_at', 'rebuild_reason')")->fetchAll(PDO::FETCH_KEY_PAIR);
 
+        // A build reads files from disk while commits land, so it may already hold rows from a
+        // file in the range, and only partly: a build can see a new identity in its profile pass
+        // but miss its bootstrap post in the earlier post pass. So an identity is linked again
+        // from scratch; posts already present were read whole by the post pass and are skipped.
+        $forget = $pdo->prepare('DELETE FROM profiles WHERE identity_id = :id');
         foreach ($plan['identities'] as $path) {
-            $updater->applyIdentityLink($repository->loadIdentity($path), $this->lastCommitFor($path) ?? $to);
+            $identity = $repository->loadIdentity($path);
+            $forget->execute(['id' => $identity->identityId]);
+            $updater->applyIdentityLink($identity, $this->lastCommitFor($path) ?? $to);
         }
         foreach ($plan['posts'] as $path) {
             try {
@@ -303,7 +310,7 @@ final class ReadModelCatchUp
             $exists = $present->fetchColumn() !== false;
             $present->closeCursor();
             if ($exists) {
-                continue; // an earlier, interrupted catch-up already added it
+                continue; // the build read it from disk, or an interrupted catch-up added it
             }
             $commit = $this->lastCommitFor($path) ?? $to;
             isset($plan['approvals'][$record->postId]) ? $updater->applyApprovalWrite($record, $commit) : $updater->applyPostWrite($record, $commit);
@@ -311,7 +318,9 @@ final class ReadModelCatchUp
         if ($plan['removals'] !== []) {
             $updater->applyPostRemovals(array_values($plan['removals']), $to);
         }
-        if ($plan['seeds']) {
+        if ($plan['seeds'] || $plan['approvals'] !== [] || $plan['identities'] !== []) {
+            // Approval state spans identities, approval posts and seeds, and a build may have
+            // seen only part of them: recompute it whenever any of them changed.
             $updater->applyApprovalSeedWrite($to);
         }
         foreach (array_keys($plan['labels']) as $threadId) {

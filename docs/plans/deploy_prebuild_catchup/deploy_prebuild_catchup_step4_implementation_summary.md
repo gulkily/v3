@@ -138,3 +138,23 @@ Storage changes: none. No read-model table, column or index; no new metadata key
 - Estimate details: original scope as planned; no revision.
 
 *— Claude · 2026-12-09 UTC · Model: claude-opus-5-5 (configured; serving model unverified)*
+
+## Stage 7 - Every kind during a real build
+
+**Original estimate: 0.1**
+**Revised estimate: 0.15** (2026-12-09, Claude, exposed: new understanding, not changed scope; the test found that a build reads a moving set of files)
+**Retrospective: 0.15**
+
+- Changes:
+  - `PrebuildSwitchTest::testEveryKindWrittenDuringThePrebuildIsThereAfterTheSwitch` runs the prebuild task with the real switch. A build hook makes real `LocalWriteService` writes partway through the build: thread, reply, upvote, like, feature flag, identity link with a new key, approval, plus subject and format records. Another reply lands after the build, so the switch catches up under the lock too. It repeats with the writes landing in five different build loops (post parsing, labels, reactions, activity, commits). The writer refreshes its own scratch read model, so the live file stays the old one.
+  - `testAProfileNameChangedDuringThePrebuildFallsBackAndStillLands`: the catch-up falls back with the path, the task builds again, and the switch still lands with data equal to a fresh build.
+  - **Defect found and fixed in `ReadModelCatchUp`:** a build reads files from disk while commits land, so it can hold part of a commit. Here it saw a new identity in its profile pass but missed its bootstrap post in the earlier post pass, and the catch-up skipped the identity as present. An identity in the range is now forgotten and linked again from scratch. Approval state (identities, approval posts and seeds together) is recomputed whenever any of them changed. Posts already present stay skipped: the post pass reads each post whole and feeds every later pass.
+- Verification:
+  - Both tests compare with a fresh build, `commits` included, and check the code moved and `repository_head` is current. The every-kind test also checks that posting never waited for a build. Passed three runs in a row.
+  - `./v3 test --smoke PrebuildSwitchTest PrebuildTaskHandlerTest PrebuildCommandTest ReadModelCatchUpTest ReadModelRebuildTaskHandlerTest ReadModelResumeTest WriteApiSmokeTest DeleteRecordCommandTest ActivityItemLinkTest DeployPrebuildTest AppUpdateTest DeployPageTest`: 882 run, 882 passed. Full suite not run.
+- Notes:
+  - **Risk that remains:** the five write points cover each pass but not every interleaving. A build that half-sees some other cross-file state could leave a row differing from a fresh build until the next rebuild. The partial-read issue is not new (the queued rebuild swapped such files before when HEAD had not moved), but the catch-up makes it routine. The mitigations: every kind except posts recomputes from files, identities relink from scratch, approvals recompute, and the comparison runs at five points.
+  - The late reply in the test uses a path that sorts last: two replies in the same second get random suffixes, and a fresh build orders by path while live writes and the catch-up go by commit.
+- Estimate details: revised for the partial-read defect, its fix and the five-point loop.
+
+*— Claude · 2026-12-09 UTC · Model: claude-opus-5-5 (configured; serving model unverified)*
