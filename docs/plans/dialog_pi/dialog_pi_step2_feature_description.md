@@ -3,7 +3,7 @@
 Debug mode: enabled; inherited from Step 1.
 **Cycle estimate: 0.65**
 Storage changes: none.
-Status: Step 2 draft; Step 1 approved and committed as 7734335 on plans/dialog-pi. Implementation remains unapproved.
+Status: Step 2 approved; Step 1 approved and committed as 7734335 on plans/dialog-pi. Implementation remains unapproved.
 
 # Per-dialog π: feature description
 
@@ -22,6 +22,7 @@ The one π in the page corner switches advanced parts on across the whole site a
 - **Also thread and item pages** (proposed answer to Step 1 question 2): their main card gets a π in this cycle. Without the global π, their advanced parts (per-post Reply, Activity, Records, the item page's source section) would otherwise have no way to be shown.
 - **What it shows:** only the advanced parts inside its own dialog. Designated public-information disclosures in that dialog (`data-layer-expand`: Activity, Records, Calendar Subscribe and the like) open with it and close again when it is turned off, as the global π does today.
 - **Board rows get one more line** while the Board's π is on: the thread's tags, when it was last active, and its like score. Only data the board already has; no new stored fields.
+- **View query on every query-built list** (added by Ilya at approval): any list built from a database query (Gallery, Board, Music, Calendar, Crew, and the thread lists on tag and Recent pages) shows a View query link in its dialog's π layer, using the existing View query dialog. Today only the Board has one. Sites that turn View query off (`listingQuery: false`, JetLAG) keep it off.
 - **Look:** a small π glyph in the dialog's top-right corner, no circle, border, title, tooltip or text label, in a faint muted ink so it is findable but not inviting. On: the glyph takes the theme's link colour, nothing else. Tap area stays at least 44 × 44 px. It must stay findable on every theme, including textured ones (the old faint glyph vanished on Underground).
 - **Never remembered:** every page load starts with every π off, including Back/Forward from the browser's cache. Nothing is written to cookies, localStorage or the server.
 - **Works without JavaScript:** the π is a real checkbox and CSS does the showing; a small script adds the disclosure opening and the Back/Forward reset.
@@ -53,4 +54,9 @@ The one π in the page corner switches advanced parts on across the whole site a
 - The global corner π no longer appears; the beginner switch still works.
 - Header Reload, theme menu, Recent and the version banner are visible without any π.
 - The π is visible on all themes at phone and desktop widths and has a 44 px tap area.
+- With its π on, each query-built list shows View query, and the SQL shown is the query that produced that list.
 - The flag shows its new title; sites with it on stay on.
+
+## Approval
+
+Approved Step 2 on 2026-12-08 by Ilya, accepting the proposed answers to Step 1's three questions (thread and item pages included, header extras become base, title "π buttons on dialogs"), with one addition: every list built from a database query gets a View query link in its π layer.
