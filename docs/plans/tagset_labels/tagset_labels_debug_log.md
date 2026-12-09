@@ -31,3 +31,19 @@
 
 **Uncertain assessments**
 - Approval commit gate step 2 says to exclude "concept edits" from the approval commit; repairing relative concept links after moving Step 1 into its folder seemed to fall under "necessary link repairs", but the boundary is not explicit.
+
+## 2026-12-09T19:45Z — Step 3
+*— Claude · 2026-12-09 UTC*
+
+**Necessary/useful instructions**
+- `step3_development_plan_do.md` "Canonical components/API contracts as an explicit bullet": surfaced that `thread_reactions.js` already has `data-applied-message`, so the confirmation can show the tag without a new attribute. Retain.
+- `step3_development_plan_do.md` Key Risks with "High risk" prefix: kept the older-clone fallback visible and gave it an early check in Stage 1. Retain.
+
+**Redundant/unnecessary instructions**
+- No supported findings.
+
+**Inapplicable instructions**
+- `step3_development_plan_do.md` known user/environment replay stage: Step 2 named no user or environment.
+
+**Uncertain assessments**
+- Stage size "<=50 lines of change": Stage 1 may exceed 50 lines because `check()` and `parse()` both change; splitting it would separate rules that must agree, so it stays one stage.
