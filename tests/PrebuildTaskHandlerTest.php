@@ -74,6 +74,24 @@ final class PrebuildTaskHandlerTest
         assertSame($candidate, $prebuild->record()['Candidate']);
     }
 
+    public function testABuildStillBehindAfterCatchingUpHandsItsFileOn(): void
+    {
+        [$root, $prebuild] = $this->preparing();
+        $kept = $root . '/kept.sqlite3';
+        touch($kept);
+        $runs = 0;
+        $handler = new PrebuildTaskHandler($prebuild, static function (): void {
+        }, static function () use (&$runs, $kept): array {
+            $runs++;
+            return ['code' => 3, 'lines' => ['Read model: caught up 2 commits', 'Behind: ' . $kept]];
+        });
+
+        $handler->run();
+
+        assertSame(1, $runs, 'no second build: the switch catches up the rest');
+        assertSame($kept, $prebuild->record()['Candidate']);
+    }
+
     public function testContentThatKeepsMovingFailsAfterTheAllowedTries(): void
     {
         [, $prebuild] = $this->preparing();

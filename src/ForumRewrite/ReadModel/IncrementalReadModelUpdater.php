@@ -520,6 +520,51 @@ class IncrementalReadModelUpdater
         }
     }
 
+    /**
+     * Adds the activity rows a full build writes for feature-flag changes (see
+     * {@see FeatureFlagActivity}), skipping rows already present, so a repeated catch-up adds
+     * nothing twice.
+     *
+     * @param list<array{created_at:string,flag_key:string,value:bool,operator_identity_id:string,source_path:string,source_commit_sha:string}> $signed
+     * @param list<array{created_at:string,label:string,source_commit_sha:string}> $snapshots
+     * @return array<string, float>
+     */
+    public function applyFeatureFlagActivity(array $signed, array $snapshots, string $commitSha): array
+    {
+        $timings = [];
+        $pdo = (new ReadModelConnection($this->databasePath))->open();
+        $pdo->beginTransaction();
+        try {
+            $rows = [];
+            foreach ($signed as $event) {
+                $rows[] = FeatureFlagActivity::signedRow($event, $this->resolveActivityAuthor($pdo, $event['operator_identity_id']));
+            }
+            foreach ($snapshots as $event) {
+                $rows[] = FeatureFlagActivity::snapshotRow($event);
+            }
+            $exists = $pdo->prepare('SELECT 1 FROM activity WHERE action_key = :key AND kind = \'site_feature_flag\'');
+            foreach ($rows as $row) {
+                $exists->execute(['key' => $row['action_key']]);
+                $present = $exists->fetchColumn() !== false;
+                $exists->closeCursor();
+                if ($present) {
+                    continue;
+                }
+                $columns = array_keys($row);
+                $pdo->prepare('INSERT INTO activity (' . implode(', ', $columns) . ') VALUES (:' . implode(', :', $columns) . ')')->execute($row);
+            }
+            $this->writeMetadata($pdo, $commitSha);
+            $pdo->commit();
+
+            return $timings;
+        } catch (\Throwable $error) {
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+            throw $error;
+        }
+    }
+
     /** @return array{timings:array<string,float>,changed_identity_ids:list<string>} */
     public function applyApprovalSeedWrite(string $commitSha): array
     {
