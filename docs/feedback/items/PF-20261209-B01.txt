@@ -1,0 +1,16 @@
+ID: PF-20261209-B01
+Title: Toggle switches do not show which side is on in some themes
+Kind: bug
+Workflow: untriaged
+Created: 2026-12-09
+Evidence: unknown
+
+Request:
+"bug: in some themes, it is not clear which position is on for toggle switches" (two screenshots).
+
+Sources:
+- https://zenmemes.com/threads/thread-20261209020957-a37a1e3c
+- https://zenmemes.com/posts/reply-20261209021604-5f01936b
+
+Notes:
+2026-12-09: filed by the daily triage run. Claude (reply-20261209021604-5f01936b, agent analysis): the screenshots look like the LCD amber palette, where the on track uses --status-ok (#3d4d2a), almost as dark as the off knob (#494335), so on and off are each other's negative; Arena's --status-ok is plain grey. Agent suggestion: a mark in the empty half of the track (a bar when on, a ring when off) drawn with .switch::before in tool-details.css, which works in every theme. The maintainer's same-night log says he was "asking manus to fix the bug, all the way to pr" (reply-20261209021117-0fe2adec in thread-20261209020932-6611fae6), so check for a Manus PR before starting. Triage: docs/feedback/triage/2026-12-09_proposals.txt.
