@@ -29,30 +29,45 @@ final class PrebuildTaskHandler
         private readonly Prebuild $prebuild,
         private readonly \Closure $report,
         private readonly ?\Closure $runBuild = null,
+        private readonly ?PrebuildSwitch $switch = null,
     ) {
     }
 
     /**
-     * The task's work: build the candidate. Content that moves during the build makes it build
-     * again, up to {@see self::BUILD_ATTEMPTS} times.
+     * The task's work: build the candidate, then switch. Content that moves during the build
+     * makes it build again, up to {@see self::BUILD_ATTEMPTS} times; after that the switch builds
+     * once more while holding the write lock (reads go on, posting waits).
      *
      * @throws PrebuildFailed
      */
     public function run(): void
     {
-        for ($attempt = 1; $attempt <= self::BUILD_ATTEMPTS; $attempt++) {
-            $candidate = $this->build();
-            if ($candidate === null) {
+        $candidate = '';
+        for ($attempt = 1; $attempt <= self::BUILD_ATTEMPTS && $candidate === ''; $attempt++) {
+            $built = $this->build();
+            if ($built === null) {
                 ($this->report)('Preparing update: stopped');
                 return;
             }
-            if ($candidate !== '') {
-                ($this->report)('Preparing update: site data built');
-                return;
+            $candidate = $built;
+            if ($candidate === '') {
+                ($this->report)('Preparing update: new posts landed during the build; building again');
             }
-            ($this->report)('Preparing update: new posts landed during the build; building again');
         }
-        throw new PrebuildFailed('New posts kept landing during the build (' . self::BUILD_ATTEMPTS . ' tries).');
+        if ($candidate !== '') {
+            ($this->report)('Preparing update: site data built');
+        }
+        if ($this->switch === null) {
+            if ($candidate === '') {
+                throw new PrebuildFailed('New posts kept landing during the build (' . self::BUILD_ATTEMPTS . ' tries).');
+            }
+            return;
+        }
+        // A candidate still behind is built once more under the write lock, inside the switch.
+        $this->switch->run($candidate, $this->report, function (): ?string {
+            $built = $this->build();
+            return $built === '' ? throw new PrebuildFailed('Posts landed during a build that held the write lock.') : $built;
+        });
     }
 
     /**

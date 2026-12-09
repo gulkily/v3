@@ -640,7 +640,9 @@ function rebuildOrPrebuild(ReadModelRebuildTaskHandler $rebuild, ?\ForumRewrite\
 {
     return static function (int $taskId) use ($rebuild, $prebuild, $report): void {
         $runPrebuild = static function () use ($prebuild, $report, $taskId): void {
-            (new \ForumRewrite\Deploy\PrebuildTaskHandler($prebuild, static fn (string $m) => $report($taskId, $m)))->run();
+            $projectRoot = dirname(__DIR__);
+            (new \ForumRewrite\Deploy\PrebuildTaskHandler($prebuild, static fn (string $m) => $report($taskId, $m), null,
+                new \ForumRewrite\Deploy\PrebuildSwitch($prebuild, new \ForumRewrite\Deploy\AppUpdate($projectRoot))))->run();
         };
         if ($prebuild !== null && $prebuild->record() !== null) {
             $runPrebuild();

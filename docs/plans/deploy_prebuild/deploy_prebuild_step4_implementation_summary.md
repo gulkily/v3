@@ -107,3 +107,26 @@ Storage changes: none. No read-model table, column or index; task-queue database
 - Estimate details: original scope as planned; no revision.
 
 *— Claude · 2026-12-09 UTC · Model: claude-opus-5-5 (configured; serving model unverified)*
+
+## Stage 5 - The switch, and recovery from a crash in it
+
+**Original estimate: 0.2**
+**Retrospective: 0.2**
+
+- Changes:
+  - New `src/ForumRewrite/Deploy/PrebuildSwitch.php` (and `PrebuildSwitching`). `run()` takes the read-model write lock. If posts landed since the build, it builds once more while holding it (reads go on, posting waits). Then it marks the record `switching`, moves the code (`AppUpdate::moveForPrebuild()`), marks `code_moved` and runs the new code's `prebuild-promote --caller-holds-lock`. Last, it logs the deploy (`AppUpdate::recordPrebuildSwitch()`: attempt plus history, as the deploy or rollback it was) and clears the record.
+  - The record is the switch marker; there is no second file. `Step` and `Switch-At` say how far the switch got and when.
+  - `PrebuildSwitch::guard()` runs first in `Application::ensureReadModel()`. Within 120 s of `Switch-At`, it throws `PrebuildSwitching`, which `FrontController` answers with the busy page (or busy JSON for the API and Deploy page script). Older: the request recovers under the write lock. Code moved means the new code swaps the file in and the deploy is logged. Code never moved means the record goes back to `building`, and the task's next attempt switches.
+  - A failed code move (say the checkout moved over SSH) leaves old code and data, and hands the record back to `building` with the failure.
+  - `PrebuildTaskHandler::run()` now ends in the switch; two builds overtaken by posts no longer fail the task but go to the build under the lock.
+  - The switching process loads every class it needs after the move before moving, so it never mixes old and new code on disk.
+  - `AppUpdate`: `moveForPrebuild()`, `recordPrebuildSwitch()`, `appRoot()`, `currentCommit()`.
+- Verification:
+  - New `PrebuildSwitchTest` (6 tests, real content repository, real candidate, real promoter): code and data move together and the history records the deploy; a post written during the build is in the data after the switch (one build under the lock); a crash after the code moved gives the busy page, then the next request after 120 s finishes it; a crash before the move hands it back; a failed move leaves old code and data and doesn't block requests; no record or a building record doesn't block requests. Passed.
+  - `./v3 test --smoke PrebuildSwitchTest PrebuildTaskHandlerTest PrebuildCommandTest DeployPrebuildTest AppUpdateTest ReadModelRequestRebuildTest DeployPageTest`: 601 run, 601 passed. Full suite not run.
+- Notes:
+  - Not unit-tested: a page loop across a real switch. Stage 8 replays it with the local server and a worker.
+  - Deviation: the plan's separate switch marker is the record's `Step` field instead; same behavior, one file.
+- Estimate details: original scope as planned; no revision. It is the largest stage (about 200 lines with tests), as raised at Step 3.
+
+*— Claude · 2026-12-09 UTC · Model: claude-opus-5-5 (configured; serving model unverified)*

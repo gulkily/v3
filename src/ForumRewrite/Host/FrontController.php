@@ -53,7 +53,7 @@ final class FrontController
             if (!\ForumRewrite\Http\ApiErrors::isApi($requestUri)) throw $error;
             error_log('API host failure: ' . $error->getMessage());
             $this->requestReadModelSchemaRecovery($error);
-            $busy = str_contains($error->getMessage(),'Timed out waiting for execution lock:');
+            $busy = str_contains($error->getMessage(),'Timed out waiting for execution lock:') || $error instanceof \ForumRewrite\Deploy\PrebuildSwitching;
             header('Content-Type: application/json; charset=utf-8');
             header('Cache-Control: no-store');
             http_response_code(503);
@@ -290,6 +290,7 @@ final class FrontController
             // The Deploy page script reads only JSON; an HTML page here shows as "Unexpected response (503)".
             $deployScript = \ForumRewrite\Http\DeployController::isScriptRequest($method, $requestUri);
             if (str_starts_with($throwable->getMessage(), 'Timed out waiting for execution lock: ')
+                || $throwable instanceof \ForumRewrite\Deploy\PrebuildSwitching
                 || ReadModelConnection::isLocked($throwable)) {
                 $deployScript
                     ? $this->sendRetryableJson(['status' => 'busy', 'code' => 'busy', 'error' => 'The site is busy.'])

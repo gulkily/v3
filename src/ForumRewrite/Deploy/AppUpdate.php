@@ -367,6 +367,16 @@ Requested-At: " . gmdate('Y-m-d\TH:i:s\Z') . "
         return $this->record($this->runDeploy($timeoutSeconds, $expectedCommit, $actor, $mode, $prepare), 'deployed', 'deploy', $actor, $mode, $startedAt);
     }
 
+    public function appRoot(): string
+    {
+        return $this->appRoot;
+    }
+
+    public function currentCommit(): ?string
+    {
+        return $this->gitValue(['rev-parse', '--verify', 'HEAD']);
+    }
+
     /** The prebuild this checkout runs, for the Deploy page and the switch. */
     public function prebuild(): Prebuild
     {
@@ -779,6 +789,80 @@ Requested-At: " . gmdate('Y-m-d\TH:i:s\Z') . "
         } finally {
             $this->releaseLock($lock);
         }
+    }
+
+    /**
+     * The prebuild's code move, under the deploy lock: fast-forward (deploy) or reset (rollback)
+     * to the prebuilt commit, keeping local edits as any deploy does. The caller holds the
+     * read-model write lock, so no post lands between this and the swap.
+     *
+     * @return array{outcome: string, reason: ?string, message: string, old_commit: ?string, new_commit: ?string} outcome `moved` on success
+     */
+    public function moveForPrebuild(string $target, string $action, int $timeoutSeconds = 60): array
+    {
+        $fail = static fn (string $reason, string $message, ?string $old): array
+            => ['outcome' => 'failed', 'reason' => $reason, 'message' => $message, 'old_commit' => $old, 'new_commit' => $old];
+        $lock = $this->acquireLock();
+        if ($lock === null) {
+            return $fail('busy', 'Another deploy is running.', $this->gitValue(['rev-parse', '--verify', 'HEAD']));
+        }
+        try {
+            $old = $this->gitValue(['rev-parse', '--verify', 'HEAD']);
+            if ($old === $target) {
+                return ['outcome' => 'moved', 'reason' => null, 'message' => '', 'old_commit' => $old, 'new_commit' => $target];
+            }
+            $branch = $this->gitValue(['symbolic-ref', '--quiet', '--short', 'HEAD']);
+            if ($old === null || $branch !== self::BRANCH) {
+                return $fail('wrong_branch', 'The checkout is on ' . ($branch ?? 'a detached HEAD') . ', not ' . self::BRANCH . '.', $old);
+            }
+            if ($action === 'deploy' && $this->git(['merge-base', '--is-ancestor', 'HEAD', $target], 30)['code'] !== 0) {
+                return $fail('diverged', 'The checkout moved since the update started preparing; ' . substr($target, 0, 12) . ' no longer follows it.', $old);
+            }
+            $changed = $this->trackedChangedFiles();
+            if ($changed === null) {
+                return $fail('git_failed', 'Could not read the working tree status.', $old);
+            }
+            $failure = $this->moveKeepingLocalChanges($old, $changed, function () use ($target, $action, $timeoutSeconds): ?array {
+                $move = $action === 'deploy'
+                    ? $this->git(['merge', '--ff-only', '--quiet', $target], $timeoutSeconds)
+                    : $this->git(['reset', '--hard', '--quiet', $target], $timeoutSeconds);
+                if ($move['code'] !== 0 || $this->gitValue(['rev-parse', '--verify', 'HEAD']) !== $target) {
+                    return ['reason' => 'move_failed', 'message' => 'Moving the code to ' . substr($target, 0, 12) . ' did not complete: ' . $this->summarize($move['err'])];
+                }
+
+                return null;
+            }, $action === 'deploy' ? 'update' : 'older version', 'move it over SSH');
+            if ($failure !== null) {
+                return $failure;
+            }
+            $kept = $changed === [] ? '' : ' Kept local changes to ' . implode(', ', $changed) . '.';
+
+            return ['outcome' => 'moved', 'reason' => null, 'message' => $kept, 'old_commit' => $old, 'new_commit' => $target];
+        } finally {
+            $this->releaseLock($lock);
+        }
+    }
+
+    /**
+     * Logs a finished prebuild switch as the deploy or rollback it was, with its history entry.
+     *
+     * @param array<string, string> $prebuild the prebuild record
+     * @return array<string, mixed> the attempt
+     */
+    public function recordPrebuildSwitch(array $prebuild, string $oldCommit, string $note = ''): array
+    {
+        $rollback = ($prebuild['Action'] ?? 'deploy') === 'rollback';
+        $target = $prebuild['Target-Commit'];
+        $result = [
+            'outcome' => $rollback ? 'rolled_back' : 'deployed',
+            'reason' => null,
+            'message' => ($rollback ? 'Rolled back to ' : 'Updated to ') . substr($target, 0, 12) . ' after preparing its site data.' . $note,
+            'old_commit' => $oldCommit,
+            'new_commit' => $target,
+        ];
+
+        return $this->record($result, $result['outcome'], $rollback ? 'rollback' : 'deploy',
+            $prebuild['Actor'] ?? 'queued', $prebuild['Mode'] ?? self::MODE_QUEUED, $prebuild['Started-At'] ?? gmdate('Y-m-d\TH:i:s\Z'));
     }
 
     /**
