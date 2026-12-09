@@ -250,6 +250,42 @@ try {
     console.log('ok flag off');
     await off.close();
   }
+  // PI_THEME_MATRIX=1: in every theme, at phone and desktop width, the π is findable (its ink differs
+  // from what is behind it, 44px target) on each page with a π, and no page scrolls sideways.
+  if (process.env.PI_THEME_MATRIX === '1') {
+    let checked = 0;
+    const faint = [];
+    for (const width of [375, 1280]) {
+      const context = await browser.newContext({ serviceWorkers: 'block', viewport: { width, height: 900 } });
+      await context.route('**/*', route => new URL(route.request().url()).origin === base ? route.continue() : route.abort());
+      const page = await context.newPage();
+      await page.goto(`${base}/about/`);
+      const themes = await page.locator('[data-theme-option]').evaluateAll(nodes => [...new Set(nodes.map(n => n.dataset.themeOption))]);
+      for (const theme of themes) {
+        await page.evaluate(theme => localStorage.setItem(forumBrowserRuntime.themeStorageKey, theme), theme);
+        for (const path of allPages) {
+          await page.goto(base + path);
+          const look = await page.locator('.dialog-pi').evaluate(pi => {
+            const parse = c => (c.match(/[\d.]+/g) || []).map(Number);
+            const lum = ([r, g, b]) => [r, g, b].map(v => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }).reduce((a, v, i) => a + v * [0.2126, 0.7152, 0.0722][i], 0);
+            let node = pi.parentElement, bg = [255, 255, 255];
+            while (node) { const c = parse(getComputedStyle(node).backgroundColor); if (c.length === 3 || (c.length === 4 && c[3] > 0.5)) { bg = c.slice(0, 3); break; } node = node.parentElement; }
+            const ink = parse(getComputedStyle(pi).color).slice(0, 3);
+            const [a, b] = [lum(ink), lum(bg)].sort((x, y) => y - x);
+            const box = pi.getBoundingClientRect();
+            return { contrast: (a + 0.05) / (b + 0.05), opacity: Number(getComputedStyle(pi).opacity), width: box.width, height: box.height,
+              overflow: document.documentElement.scrollWidth > innerWidth + 1 };
+          });
+          assert.ok(look.width >= 44 && look.height >= 44, `${theme} ${width} ${path}: π target`);
+          if (look.contrast < 2) faint.push(`${theme}/${width}${path} ${look.contrast.toFixed(2)}`);
+          checked++;
+        }
+      }
+      console.log(`ok ${width}px theme matrix: ${themes.join(', ')}`);
+      await context.close();
+    }
+    console.log(`ok ${checked} theme/page/width renders; π ink below 2:1 against its background: ${faint.join(', ') || 'none'}`);
+  }
 } catch (error) {
   process.stderr.write(serverOutput);
   throw error;

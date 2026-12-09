@@ -75,3 +75,29 @@ Stage estimates are separate stage-work annotations, not summed. The calendar an
 ### Checks and limitations
 
 Read layout.php's layer head script, LayerSetting, query_action.php, BoardListingQuery and existing layer tests. No tests run.
+
+## 2026-12-09T05:30:00Z — Step 4 handoff
+
+*— Claude · 2026-12-09 UTC*
+
+### Necessary/useful instructions
+
+- Source: AGENTS.md / user preference, fix pre-existing failing tests. `ProfileThemePresentationTest` failed on `origin/main`; fixing it in Stage 4 kept the run at 0 failures instead of an excused failure. Retain.
+- Source: implementation_standards.md, reuse. One SQL source per list (shared `listSql`-style methods) made the View query test a direct comparison. Retain.
+- Source: AGENTS.md, feedback items. Searching `docs/feedback/items/` found PF-20261208-B01, which this cycle resolves. Retain.
+
+### Redundant/unnecessary instructions
+
+No supported findings.
+
+### Inapplicable instructions
+
+Read-model schema callouts: none needed (no storage changes).
+
+### Uncertain assessments
+
+The plan put the π "in the dialog's top-right corner"; screenshots showed it colliding with first-row controls on four pages, fixed with a 44 px allowance per page. A plan check of each page's first row would have caught it earlier.
+
+### Checks and limitations
+
+See the Step 4 summary's Checks and limitations.

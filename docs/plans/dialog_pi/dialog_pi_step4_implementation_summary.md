@@ -4,7 +4,7 @@ Debug mode: enabled; inherited from Step 3.
 Effort study: railspike-effort / v3/dialog_pi; standing P2 enrollment; [ledger](../effort_ledger/dialog_pi.md).
 **Cycle estimate: 0.80**
 Storage changes: none.
-Status: Step 4 in progress. Step 3 approved and committed as 69221ec on plans/dialog-pi; main merged in as 1610c25 (layer failure details).
+Status: Stages 1–5 built; PR open, merge, deploy and iPhone check pending. Step 3 approved and committed as 69221ec on plans/dialog-pi; main merged in as 1610c25 (layer failure details).
 
 # Per-dialog π: implementation summary
 
@@ -44,3 +44,15 @@ Status: Step 4 in progress. Step 3 approved and committed as 69221ec on plans/di
 - Tests: new `ListingQueryTest` (inlining; each list's shown SQL returns the rows its page shows, on the layer fixture); `dialog_pi.mjs` checks View query is hidden off, shown on, written-in, on Gallery, Board, Music, Calendar, Crew, Recent and a tag page.
 - Pre-existing failure fixed (it also failed on `origin/main`): `ProfileThemePresentationTest` expected a theme menu on every profile; JetLAG has `themeMenu: false`. The test now expects no menu (and no branded theme button) for such profiles.
 - Feedback: PF-20261208-B01 (π covering the iPhone tab bar) addressed: the fixed corner π is gone and the new π has no circle and a transparent background. Workflow `blocked` until deployed and checked on an iPhone.
+
+## Stage 5: Docs and theme check
+
+- `docs/concepts/layer_setting.md` rewritten for per-dialog π, the remembered beginner setting, and View query; the layered-interface inventory marks header extras base and the corner π removed.
+- Theme check (`PI_THEME_MATRIX=1 node tests/browser/dialog_pi.mjs`): 18 themes × 8 pages × 375 and 1280 px = 288 renders; every π has a 44 px target and its ink is at least 2:1 against the background behind it before its deliberate 0.55 opacity (it is meant to be faint while off).
+
+## Checks and limitations
+
+- Ran: smoke set plus every test for the touched areas (About, Board, Calendar, FeatureFlag, Gallery, Layer, ListingQuery, Music, Post, Profile, Recent, Tag, Thread, Users): 737/737. `tests/browser/dialog_pi.mjs` (with the theme matrix) and `tests/browser/layer_switch.mjs` pass in headless Chrome. Full suite not run.
+- Not checked: a real iPhone (Safari's Back/Forward cache and tap feel), and View query actually running in the browser's SQLite viewer (`ListingQueryTest` runs the same SQL on the server's SQLite).
+- Crew's View query shows the members query; the page then orders members by the chosen sort in PHP.
+- Gallery's Zen memes view has no View query (its list isn't one query).
