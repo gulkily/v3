@@ -25,3 +25,10 @@
 ## 2026-12-09 UTC — Approval commit
 
 - `RAILSPIKE.md`, Approval commit gate: the draft was still in this session's clone, so it committed as written plus the approval record. Ilya's "log a future task for c" went to `todo.txt` and the epic checklist; no instruction says where a declined option logged for later belongs. Suggest naming the host's backlog inbox in the Step 1 instructions.
+
+## 2026-12-09 UTC — Step 2
+
+*— Claude · 2026-12-09 UTC · Model: Claude Opus 5.5 (claude-opus-5-5)*
+
+- `step2_feature_description.md`, Known user or environment: useful; it tied the outcome to Ilya's recording and named the evidence (a new recording plus tap times). Retain.
+- `RAILSPIKE.md`, Approval commit gate: Step 1 is committed (41279a9) but not pushed; this session cannot push to gulkily/v3. Proceeded to Step 2 on the local commit and recorded it in the status line.
