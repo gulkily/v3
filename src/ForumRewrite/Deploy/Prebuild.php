@@ -167,6 +167,35 @@ final class Prebuild
         return ['ok' => true, 'message' => ''];
     }
 
+    /** Seconds between pokes from page requests. */
+    public const POKE_EVERY_SECONDS = 60;
+
+    /**
+     * Called after each page response: while a prebuild runs, at most once a minute ask for its
+     * build again, so a dead worker is restarted even though no page waits on it. One stat when
+     * no prebuild runs.
+     */
+    public static function pokeIfDue(string $projectRoot, ?int $now = null): bool
+    {
+        $prebuild = new self($projectRoot);
+        if (!is_file($prebuild->recordPath())) {
+            return false;
+        }
+        $mark = $prebuild->stateRoot . '/prebuild.poke';
+        $now ??= time();
+        if (is_file($mark) && (int) @filemtime($mark) > $now - self::POKE_EVERY_SECONDS) {
+            return false;
+        }
+        @touch($mark, $now);
+        try {
+            $prebuild->poke();
+        } catch (\Throwable $error) {
+            error_log('Prebuild poke failed: ' . $error->getMessage());
+        }
+
+        return true;
+    }
+
     /** Asks for the build again: restarts a dead worker within its attempts (cycle 1's liveness). */
     public function poke(): string
     {
@@ -178,6 +207,7 @@ final class Prebuild
     {
         $record = $this->record();
         @unlink($this->recordPath());
+        @unlink($this->stateRoot . '/prebuild.poke');
         if ($record !== null) {
             self::removeTree($this->exportPath($record['Target-Commit']));
         }

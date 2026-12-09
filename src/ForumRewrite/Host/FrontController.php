@@ -61,6 +61,11 @@ final class FrontController
             if($busy) { header('Retry-After: 10'); $payload['retry_after']=10; }
             echo json_encode($payload, JSON_THROW_ON_ERROR);
         }
+        try {
+            \ForumRewrite\Deploy\Prebuild::pokeIfDue($this->projectRoot);
+        } catch (Throwable $error) {
+            error_log('Prebuild poke failed: ' . $error->getMessage());
+        }
         if (\ForumRewrite\Push\PushAfterResponse::requested()) {
             try {
                 \ForumRewrite\Push\PushAfterResponse::run($this->projectRoot, $this->databasePath);

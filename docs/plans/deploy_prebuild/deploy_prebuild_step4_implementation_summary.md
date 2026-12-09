@@ -87,3 +87,23 @@ Storage changes: none. No read-model table, column or index; task-queue database
 - Estimate details: original scope as planned; no revision.
 
 *— Claude · 2026-12-09 UTC · Model: claude-opus-5-5 (configured; serving model unverified)*
+
+## Stage 4 - The worker builds the candidate
+
+**Original estimate: 0.15**
+**Retrospective: 0.15**
+
+- Changes:
+  - New `src/ForumRewrite/Deploy/PrebuildTaskHandler.php` (and `PrebuildFailed`). `build()` runs the exported copy's `prebuild-candidate` with the instance's paths and relays every line through the task's progress, which is also its heartbeat. It records `Candidate` and `Built-At`. A failure throws with the exit code and the last three lines, so the task fails and cycle 1's attempts apply. A record removed or replaced meanwhile ends the run quietly. `run()` builds again when content moved (exit 3), up to two builds; Stage 5 replaces the give-up with a build under the write lock.
+  - `stream()` stops a child silent for 110 s, just under the 120 s at which the rebuild heartbeat counts a task dead.
+  - `scripts/task_queue.php`: the read-model task goes through `rebuildOrPrebuild()`. With a prebuild record (instance paths only), it runs the prebuild; otherwise the ordinary rebuild, followed by the prebuild if one started meanwhile.
+  - `Prebuild::pokeIfDue()`, called after each page response in `FrontController::handle()`: while a record exists, at most once a minute it asks for the build again. A dead worker is restarted though no page waits on it; with no prebuild it costs one stat.
+- Verification:
+  - New `PrebuildTaskHandlerTest` (7 tests): lines become progress and the candidate is recorded; a failed build fails with its last lines; content moving once builds again; moving twice fails; a stopped prebuild ends quietly; `stream()` keeps order and exit code across stdout and stderr; the poke runs at most once a minute and not without a record. Passed.
+  - `./v3 test --smoke PrebuildTaskHandlerTest PrebuildCommandTest DeployPrebuildTest TaskQueueCommandTest ReadModelRebuildTaskHandlerTest`: 551 run, 551 passed. Full suite not run.
+  - The real worker path (`./v3 task-queue run` with a record and an export) is replayed in Stage 8.
+- Notes:
+  - Silence detection at 110 s can't be unit-tested without a long sleep; Stage 8 kills the worker instead.
+- Estimate details: original scope as planned; no revision.
+
+*— Claude · 2026-12-09 UTC · Model: claude-opus-5-5 (configured; serving model unverified)*

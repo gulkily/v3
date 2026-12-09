@@ -296,12 +296,19 @@ try {
             ));
             $worker = new TaskQueueWorker(
                 $store,
-                new ReadModelRebuildTaskHandler(
-                    $repositoryRoot,
-                    $databasePath,
-                    static function () use ($store, $projectRoot, $usesInstancePaths, $repositoryRoot, $databasePath): void {
-                        afterReadModelRebuild($store, $projectRoot, $usesInstancePaths, $repositoryRoot, $databasePath);
-                    },
+                rebuildOrPrebuild(
+                    new ReadModelRebuildTaskHandler(
+                        $repositoryRoot,
+                        $databasePath,
+                        static function () use ($store, $projectRoot, $usesInstancePaths, $repositoryRoot, $databasePath): void {
+                            afterReadModelRebuild($store, $projectRoot, $usesInstancePaths, $repositoryRoot, $databasePath);
+                        },
+                        static function (int $taskId, string $message) use ($store, $quiet): void {
+                            $store->recordTaskProgress($taskId, $message);
+                            emitTaskQueue($quiet, "  {$message}\n");
+                        },
+                    ),
+                    $usesInstancePaths ? new \ForumRewrite\Deploy\Prebuild($projectRoot) : null,
                     static function (int $taskId, string $message) use ($store, $quiet): void {
                         $store->recordTaskProgress($taskId, $message);
                         emitTaskQueue($quiet, "  {$message}\n");
@@ -620,6 +627,30 @@ function parseTaskQueueOptions(array $arguments): array
     }
 
     return $options;
+}
+
+/**
+ * The read-model task: a deploy's prebuild when one is under way (the shared `read-model` task
+ * is how it gets cycle 1's worker starts and retries), otherwise the ordinary rebuild. A prebuild
+ * started while an ordinary rebuild ran follows it in the same task.
+ *
+ * @param \Closure(int, string): void $report
+ */
+function rebuildOrPrebuild(ReadModelRebuildTaskHandler $rebuild, ?\ForumRewrite\Deploy\Prebuild $prebuild, \Closure $report): \Closure
+{
+    return static function (int $taskId) use ($rebuild, $prebuild, $report): void {
+        $runPrebuild = static function () use ($prebuild, $report, $taskId): void {
+            (new \ForumRewrite\Deploy\PrebuildTaskHandler($prebuild, static fn (string $m) => $report($taskId, $m)))->run();
+        };
+        if ($prebuild !== null && $prebuild->record() !== null) {
+            $runPrebuild();
+            return;
+        }
+        $rebuild($taskId);
+        if ($prebuild !== null && $prebuild->record() !== null) {
+            $runPrebuild();
+        }
+    };
 }
 
 /**
