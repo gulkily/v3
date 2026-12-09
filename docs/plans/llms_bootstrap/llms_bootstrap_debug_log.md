@@ -19,3 +19,13 @@
 
 **Redundant/unnecessary instructions**
 - No supported findings.
+
+## 2026-12-09 19:12 UTC · Step 3
+*— Claude · 2026-12-09 UTC · Model: claude-opus-5-5*
+
+**Necessary/useful instructions**
+- step3_development_plan_do.md, "include a stage that replays each reported failure": made Stage 4 own the claude.ai replay instead of leaving it to the PR. Retain.
+- step3_development_plan_after.md, "Keep the Step 3 draft … uncommitted": conflicts with this environment's stop hook, which asks for untracked files to be committed; drafts were committed to the feature branch labeled as drafts. Clarify how a host hook interacts with the gate.
+
+**Redundant/unnecessary instructions**
+- No supported findings.
