@@ -32,3 +32,11 @@
 
 - `step2_feature_description.md`, Known user or environment: useful; it tied the outcome to Ilya's recording and named the evidence (a new recording plus tap times). Retain.
 - `RAILSPIKE.md`, Approval commit gate: Step 1 is committed (41279a9) but not pushed; this session cannot push to gulkily/v3. Proceeded to Step 2 on the local commit and recorded it in the status line.
+
+## 2026-12-09 UTC — Step 3
+
+*— Claude · 2026-12-09 UTC · Model: Claude Opus 5.5 (claude-opus-5-5)*
+
+- `step3_development_plan_do.md`, Known user replay rule: useful; Stage 1 turns the recording's failures into failing tests, and Stage 8 replays them on Ilya's iPhone. Retain.
+- Finding while planning: `navCopyTarget` returns nothing when the worker sees the phone offline, so kept copies were never used offline. Added Stage 3.
+- Uncertain: Stage 6 replaces Step 2's risk mitigation (a second list in the page) with a swap from the kept copy. The requirement is unchanged, so no renewed Step 2 approval was requested; the change is named in Key Risks.
