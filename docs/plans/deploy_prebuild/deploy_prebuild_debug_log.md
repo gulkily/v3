@@ -93,3 +93,41 @@ Suggestion: None.
 Source: step3_development_plan_do.md, "Stages should be about <=1 hour or <=50 lines of change".
 Observation: Stage 5 (switch plus crash recovery) is likely over 50 lines; splitting it would separate the sequence from its recovery, which must be tested together. Kept whole and raised in the handoff.
 Suggestion: Allow a stage to exceed the size guide when splitting would separate behavior from its recovery, with the reason recorded.
+
+## 2026-12-09T05:55Z — Step 4 (implementation)
+
+*— Claude · 2026-12-09 UTC · Model: claude-opus-5-5 (configured; serving model unverified)*
+
+### Necessary/useful instructions
+
+Source: step3_development_plan_do.md, "include a stage that replays each reported failure as acceptance evidence", and the shared standards' "a pass elsewhere does not establish recovery".
+Observation: The Stage 8 replay found a defect no unit test could: OPcache runs old and new files side by side for a few seconds after the switch, which queued the very rebuild prebuild exists to avoid. 639 focused tests had passed before it.
+Suggestion: Retain; consider naming "run it under the real server process" for any change that swaps code while requests run.
+
+Source: step4_implementation_do.md, Stage Boundary Protocol (one verified commit per stage).
+Observation: Eight stage commits made the Stage 8 fix a small, reviewable change on top of a known-good Stage 7.
+Suggestion: Retain.
+
+Source: wait_page_design debug log suggestion carried into Step 3 ("spikes run the request").
+Observation: Stage 1's runtime spike confirmed three risks (old promoter refuses, the switch window, orphan cleanup) before any code; none needed replanning.
+Suggestion: Retain.
+
+### Redundant/unnecessary instructions
+
+No supported findings.
+
+### Inapplicable instructions
+
+Source: step4_implementation_after.md, documentation-only checks.
+Observation: Application change.
+Suggestion: None.
+
+### Uncertain assessments
+
+Source: step4_implementation_do.md, "Commit the stage artifact plus the Step 4 summary update for that stage in the same commit before beginning the next stage".
+Observation: The Stage 8 replay needed the fix in an "origin" before it was committed; it was replayed from a throwaway clone of the working tree and committed once verified. The workflow is silent on replaying uncommitted work.
+Suggestion: Say that a replay may run from a throwaway commit outside the branch, with the branch commit after verification.
+
+Source: step3 "Stages should be about <=1 hour or <=50 lines".
+Observation: Stages 3 and 5 each ran about 200 lines with tests; splitting would have separated a behavior from its recovery tests.
+Suggestion: As in the Step 3 entry: allow the size guide to bend when a split would separate behavior from its recovery, with the reason recorded.
