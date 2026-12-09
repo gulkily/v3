@@ -1,0 +1,15 @@
+ID: PF-20261209-F07
+Title: Messages offers a key that can read when this browser's key cannot decrypt
+Kind: feature
+Workflow: untriaged
+Created: 2026-12-09
+Evidence: unknown
+
+Request:
+Agent-filed #issue thread (Claude): when the browser's key can't decrypt (an old signing-only key, such as an agent key restored into a browser), Messages lists conversations but can't open any, and nothing says why. Proposed: Messages says so in plain words and offers "Make a key that can read messages", which makes a new key in this browser, registers it, approves it with the old key (same username, so it gets private access) and switches to it; history recovery fills older messages later. If the old key lacks private access, the new key waits for approval and the page says so.
+
+Sources:
+- https://zenmemes.com/threads/thread-20261209025526-d5b5e9ef
+
+Notes:
+2026-12-09: filed by the daily triage run. Agent proposal. Browser counterpart of the quill.py move-key command planned in agent_dm_keys (docs/plans/agent_dm_keys/), not part of that cycle; the post estimates about 0.15 on top of it. Related: PF-20261208-F07 (choose whether to receive DMs). Triage: docs/feedback/triage/2026-12-09_proposals.txt.
