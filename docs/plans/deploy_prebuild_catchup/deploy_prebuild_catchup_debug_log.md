@@ -41,3 +41,25 @@ No supported findings.
 ### Uncertain assessments
 
 - "Shared component inventory" overlaps heavily with Step 1's "What the code does now" when Step 1 already read the code; unclear whether Step 2 should reference rather than restate.
+
+## 2026-12-09T07:36Z — Step 3
+*— Claude · 2026-12-09 UTC · Model: claude-opus-5-5 (configured; serving model unverified)*
+
+### Necessary/useful instructions
+
+- `step3_development_plan_do.md` "Resolve each material risk before dependent work begins": made Stage 1 a spike over every kind before any mapping code. Retain.
+- `implementation_standards.md` "Inspect existing implementations": finding `tests/Support/ReadModelSnapshot.php` showed sequence numbers and `commits` are already left out of equivalence checks, which turned a feared risk into a known rule and a small extension. Retain.
+- `AGENTS.md` "Storage changes:" line: forced the choice between a "catch-up in progress" metadata key and making each call safe to repeat; the plan chose the latter so storage stays unchanged. Retain.
+
+### Redundant/unnecessary instructions
+
+No supported findings.
+
+### Inapplicable instructions
+
+- Documentation-only verification rules: application change.
+- Known-user replay of a reported failure: no failure was reported; Stage 8's local replay stands in until production, which needs two schema bumps.
+
+### Uncertain assessments
+
+- The eight-stage limit is met exactly; whether a spike stage should count toward it is unclear.
