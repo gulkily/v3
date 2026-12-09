@@ -68,8 +68,31 @@
     worker.postMessage({ type: "nav-copy-status", path: location.pathname + location.search }, [channel.port2]);
   }
 
-  writePaths();
+  // The current page's All/Liked and sort links, so a switch finds its copy (instant_taps).
+  var VIEW_LINKS = '[data-nav-key="all"][href], [data-nav-key="liked"][href], [data-nav-key="newest"][href], [data-nav-key="oldest"][href], [data-nav-key="top"][href]';
+  function viewLinks() {
+    var found = [];
+    document.querySelectorAll(VIEW_LINKS).forEach(function (link) {
+      var url;
+      try { url = new URL(link.href, location.href); } catch (error) { return; }
+      if (url.origin !== location.origin) return;
+      var address = url.pathname + url.search;
+      if (found.indexOf(address) === -1 && address !== location.pathname + location.search) found.push(address);
+    });
+    return found.slice(0, 8);
+  }
+
+  // After launch, while the phone is idle, ask the worker to fetch copies this device lacks.
+  function warmCopies() {
+    var worker = navigator.serviceWorker && navigator.serviceWorker.controller;
+    if (!worker || navigator.onLine === false) return;
+    worker.postMessage({ type: "warm-nav-copies", extra: viewLinks() });
+  }
+
+  var listed = writePaths();
   if (!navCopies) return;
   askForFreshVersion();
+  var idle = window.requestIdleCallback || function (callback) { return window.setTimeout(callback, 1500); };
+  Promise.resolve(listed).then(function () { idle(warmCopies, { timeout: 5000 }); });
   window.addEventListener("pageshow", function (event) { if (event.persisted) askForFreshVersion(); });
 })();

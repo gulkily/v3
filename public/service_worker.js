@@ -309,6 +309,40 @@ async function navCopyTarget(request) {
   return { cache, key: url.href, path: url.pathname + url.search, reader };
 }
 
+// Idle fetches (instant_taps): copies of listed pages this device lacks, one at a time, so
+// a first tap on them is answered at once. A copy younger than NAV_COPY_FRESH_MS is left alone.
+const NAV_COPY_FRESH_MS = 5 * 60 * 1000;
+const NAV_COPY_WARM_LIMIT = 24;
+let navCopyWarming = null;
+// Addresses the server marks no-store (or answers with an error) are not fetched again while this worker lives.
+const navCopyUnkeepable = new Set();
+
+async function warmNavCopies(extra) {
+  if (!(await caches.has(NAV_COPY_CACHE))) return 0;
+  const cache = await caches.open(NAV_COPY_CACHE);
+  const listed = await cache.match(cacheKey(NAV_COPY_PATHS_KEY));
+  const paths = listed ? (await listed.text()).split("\n").filter(Boolean) : [];
+  const addresses = [...new Set([...paths, ...extra.filter((address) => paths.includes(new URL(address, self.location.origin).pathname))])];
+  let fetched = 0;
+  for (const address of addresses.slice(0, NAV_COPY_WARM_LIMIT)) {
+    if (self.navigator.onLine === false) break;
+    const url = new URL(address, self.location.origin);
+    if (url.origin !== self.location.origin || navCopyUnkeepable.has(url.href)) continue;
+    const kept = await cache.match(url.href);
+    const at = kept ? Date.parse(kept.headers.get("Date") || "") : NaN;
+    if (kept && Number.isFinite(at) && Date.now() - at < NAV_COPY_FRESH_MS) continue;
+    try {
+      const response = await fetch(url.href, { credentials: "same-origin", headers: { Accept: "text/html" } });
+      if (!keepable(response)) { navCopyUnkeepable.add(url.href); continue; }
+      await keepCopy({ cache, key: url.href, path: url.pathname + url.search }, response);
+      fetched += 1;
+    } catch (error) {
+      break; // the connection dropped; try again on the next launch
+    }
+  }
+  return fetched;
+}
+
 function isCopyControlKey(url) {
   const path = new URL(url).pathname;
   return path === NAV_COPY_PATHS_KEY || path === INSTANT_LAUNCH_KEY;
@@ -416,6 +450,14 @@ self.addEventListener("message", (event) => {
     const refresh = navCopyRefreshes.get(event.data.path);
     if (!refresh) { port.postMessage({ type: "nav-copy-status", version: null }); return; }
     event.waitUntil(refresh.then((version) => port.postMessage({ type: "nav-copy-status", version: version || null })));
+    return;
+  }
+  if (event.data && event.data.type === "warm-nav-copies") {
+    const extra = Array.isArray(event.data.extra) ? event.data.extra.filter((address) => typeof address === "string") : [];
+    if (!navCopyWarming) {
+      navCopyWarming = warmNavCopies(extra).catch(() => 0).finally(() => { navCopyWarming = null; });
+    }
+    event.waitUntil(navCopyWarming);
     return;
   }
   if (event.data && event.data.type === "early-fetch" && typeof event.data.url === "string") {

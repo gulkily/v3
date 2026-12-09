@@ -78,3 +78,20 @@ Stage estimates below are copied from the approved Step 3; copying is not a new 
   - Correction to Stages 2 and 3: `./v3 test --smoke OfflineNavigationWorkerTest` there reported 530 tests, so the named test probably did not run. Run alone at the Stage 3 commit (8d2ccad), `./v3 test OfflineNavigationWorkerTest` gives 23 of 23 passed.
   - The page is fetched cookie-free like the other offline pages, so its nav is the signed-out one.
 - Retrospective stage-work assessment: 0.22 (the revision bug and the pre-existing compose failure).
+
+## Stage 5 - Fetch copies while idle
+
+**Original estimate: 0.12** (unchanged)
+
+- Changes:
+  - `public/assets/nav_cached_copy.js`: after the navbar list is written, when the browser is idle (`requestIdleCallback`, else 1.5 s), the page posts `warm-nav-copies` to the worker with up to 8 of its own All/Liked and sort links.
+  - `public/service_worker.js` (`warmNavCopies`): fetches each listed path, plus those view links on listed paths, one at a time, up to 24. It skips a copy whose `Date` is under 5 minutes old, stops when the phone goes offline or a fetch fails, and runs one warm-up at a time. Pages the server marks no-store are not fetched again while the worker lives.
+  - `nav_cached_copy.mjs`: copy lists are checked as "includes", since idle fetches add the other navbar pages.
+  - `instant_taps.mjs`: two new cases; the offline never-visited cases moved to `/themes/` and `/docs/`, which are not in the navbar and so never fetched ahead.
+- Verification:
+  - `instant_taps.mjs`: all 8 cases pass. With this stage's two files stashed, "listed pages never visited get copies while idle" fails.
+  - `nav_cached_copy.mjs`: ok twice. `owa_instant_launch.mjs`, `fast_navigation.mjs`: ok.
+  - `./v3 test OfflineNavigationWorkerTest OwaInstantLaunchWorkerTest`: 33 run, 33 passed. Full suite not run.
+- Notes:
+  - Launch load: on the fixture the navbar lists about 20 paths, so a cold launch makes up to about 20 requests, one at a time. Later launches within 5 minutes make none.
+- Retrospective stage-work assessment: 0.10.

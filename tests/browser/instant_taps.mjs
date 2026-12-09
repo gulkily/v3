@@ -93,6 +93,23 @@ try {
   }
   await page.waitForTimeout(1500);
 
+  const keptDate = (address) => page.evaluate(async (key) => {
+    const cache = await caches.open(window.forumBrowserRuntime.offlineCachePrefix + 'nav-copy');
+    const kept = await cache.match(location.origin + key);
+    return kept ? kept.headers.get('Date') : null;
+  }, address);
+  await check('after launch, listed pages never visited get copies while idle', async () => {
+    await until(async () => { const list = await keys(page); return list.includes('/tools/') && list.includes('/recent/'); },
+      `kept: ${(await keys(page)).join(', ')}`, 15000);
+  });
+  await check('a second launch within 5 minutes fetches no fresh copies', async () => {
+    const before = await keptDate('/tools/');
+    await new Promise((done) => setTimeout(done, 1500)); // a later Date if it were fetched again
+    await page.reload(); await page.waitForLoadState('load');
+    await page.waitForTimeout(4000);
+    assert.equal(await keptDate('/tools/'), before);
+  });
+
   await check('a query-string address is kept under its full address', async () => {
     await until(async () => (await keys(page)).includes(VIEW_ALL), `kept: ${(await keys(page)).join(', ')}`, 8000);
   });
@@ -120,7 +137,7 @@ try {
     await offlinePage.goto(on.base + '/users/', { timeout: 4000 });
     assert.ok(await activeNav(offlinePage, '/users/'), 'Users page shown');
   });
-  for (const href of ['/tools/', '/recent/']) {
+  for (const href of ['/themes/', '/docs/']) {
     await check(`offline, ${href} never visited lands in the site, not a browser error`, async () => {
       const response = await offlinePage.goto(on.base + href, { timeout: 4000 });
       assert.ok(response, 'a response from the worker');
@@ -133,7 +150,7 @@ try {
     await offlinePage.evaluate(() => { window.__beforeOnline = true; });
     await context.setOffline(false);
     await until(() => offlinePage.evaluate(() => window.__beforeOnline !== true).catch(() => false), 'page reloaded', 8000);
-    assert.equal(new URL(offlinePage.url()).pathname, '/recent/');
+    assert.equal(new URL(offlinePage.url()).pathname, '/docs/');
   });
 
   await context.close();

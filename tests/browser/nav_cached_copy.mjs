@@ -111,7 +111,9 @@ try {
   assert.equal(await page.getAttribute('html', 'data-nav-cached-copy'), '1');
   await go(page, '/users/');
   await go(page, '/threads/');
-  await until(async () => JSON.stringify(await kept(page)) === JSON.stringify(['/threads/', '/users/']), 'copies of /threads/ and /users/');
+  // Idle fetches (instant_taps) may add the other navbar pages too.
+  const has = async (...paths) => { const list = (await kept(page)) || []; return paths.every((path) => list.includes(path)); };
+  await until(() => has('/threads/', '/users/'), 'copies of /threads/ and /users/');
   const before = await version(page);
   const codeVersion = await appVersion(page);
 
@@ -158,7 +160,7 @@ try {
   await page.evaluate(() => window.dispatchEvent(new Event('forum:identity-changed')));
   await until(async () => JSON.stringify(await kept(page)) === '[]', 'copies dropped');
   await go(page, '/users/'); await go(page, '/threads/');
-  await until(async () => JSON.stringify(await kept(page)) === JSON.stringify(['/threads/', '/users/']), 'copies made again');
+  await until(() => has('/threads/', '/users/'), 'copies made again');
 
   // Copies answer with the server gone; pages outside the navbar never come from a copy.
   on.server.kill('SIGKILL'); await once(on.server, 'exit');
