@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Quill: portable forum client. Python 3 standard library, curl and GPG; no packages."""
-QUILL_VERSION = "2026-12-08.2"
+QUILL_VERSION = "2026-12-09.1"
 FRM_VERSION = QUILL_VERSION  # old name, kept for scripts that read it
 
 import argparse
@@ -441,6 +441,16 @@ def submit(operation, meta, args):
     return 0
 
 
+# quill_events: option name, prepare_thread field and saved operation header for each event detail.
+EVENT_OPTIONS = [(name, 'event_' + name, 'Event-' + '-'.join(part.title() for part in name.split('_')))
+                 for name in ('date', 'end_date', 'time', 'end_time', 'location', 'link')]
+
+
+def event_details(args):
+    """The event options given on the command line, as operation headers ({} when none)."""
+    return {saved: header(getattr(args, field) or '') for _, field, saved in EVENT_OPTIONS if getattr(args, field, None)}
+
+
 def location_line(value):
     """'LAT LON' (or 'LAT,LON') in decimal degrees as a Post-Location line; None when invalid."""
     value = re.sub(r'[\s,]+', ' ', value or '').strip()
@@ -474,6 +484,10 @@ def new_post(args, site, directory, operation=None, saved_meta=None, saved_key=N
         print('Image: %d x %d %s, %d KiB, %s' % (size[0], size[1], kind.upper(), -(-len(prepared) // 1024), note))
         # Only the prepared publish accepts the image file.
         protocol = 'prepared'
+    events = {} if saved_meta else event_details(args)
+    if events:
+        # Client-built signed records cannot carry event headers; prepare_thread takes them.
+        protocol = 'prepared'
     key = saved_key or (load_meta(args.replaces / 'key.txt') if getattr(args, 'replaces', None) else identity(args, directory))
     fingerprint = key['Fingerprint']
     author = 'openpgp:' + fingerprint.lower()
@@ -494,6 +508,7 @@ def new_post(args, site, directory, operation=None, saved_meta=None, saved_key=N
             # The operation keeps its own copy, so a resume sends the bytes that were signed.
             (operation / ('image.' + image[0])).write_bytes(image[2])
             meta.update({'Image': 'image.' + image[0], 'Image-Line': image[1]})
+        meta.update(events)
         save_meta(operation / 'operation.txt', meta)
     else:
         meta = saved_meta
@@ -774,6 +789,8 @@ def prepared_post(operation, meta, args, key, public, body):
     if args.command == 'thread':
         fields['subject'] = args.subject
         fields['board_tags'] = args.tags
+        # Read from the saved operation so a resume sends the same event.
+        fields.update({field: meta[saved] for _, field, saved in EVENT_OPTIONS if meta.get(saved)})
     else:
         fields.update(thread_id=args.thread, parent_id=args.parent or args.thread)
     prepared = api(site, '/api/prepare_' + args.command, fields, args, operation)
@@ -1525,6 +1542,14 @@ def parser():
         q.add_argument('--image', help='Attach one image. With Pillow installed it is prepared like the browser composer (upright, at most 2048 pixels per side, re-encoded under 5 MiB); without Pillow it must already be a PNG or JPEG within those limits. Needs an approved key on an instance with images enabled')
         q.add_argument('--image-description', default='', help='Short description of the image (alt text, at most 500 bytes)')
         q.add_argument('--location', help='Add this post\'s location: latitude and longitude in decimal degrees, for example "41.80296 -72.54595". Shown under the post where the site has Post location on')
+        if name == 'thread':
+            events = q.add_argument_group('calendar event', 'Make the thread an event on the site calendar (needs event support on the site; the server checks the values)')
+            events.add_argument('--event-date', help='Start date, YYYY-MM-DD')
+            events.add_argument('--event-end-date', help='Last day of a multi-day event, YYYY-MM-DD')
+            events.add_argument('--event-time', help='Start time, HH:MM (24-hour)')
+            events.add_argument('--event-end-time', help='End time, HH:MM (24-hour; needs --event-time)')
+            events.add_argument('--event-location', help='Where it happens')
+            events.add_argument('--event-link', help='Tickets, RSVP or details page')
         q.add_argument('--name', default='frm-agent', help='User ID for generated unencrypted local key (default: frm-agent)')
         q.add_argument('--signing-key', help='Reuse one existing primary secret key; GPG/pinentry handles its passphrase')
         q.add_argument('--gpg-home', help='Keyring for --signing-key; otherwise GNUPGHOME/default GPG home')
@@ -1588,6 +1613,8 @@ def main():
                 raise ClientError('Use subject for threads, thread/parent for replies.')
             if args.image_description and not args.image:
                 raise ClientError('--image-description needs --image.')
+            if args.command == 'thread' and (args.resume or args.replace) and event_details(args):
+                raise ClientError('--resume and --replace keep the saved event; give event options only for a new thread.')
             result = write_post(args, site)
             report_trouble(args, site)
             return result

@@ -3,7 +3,7 @@
 
 declare(strict_types=1);
 
-const QUILL_VERSION = '2026-12-08.2';
+const QUILL_VERSION = '2026-12-09.1';
 
 // quill.php: portable forum client. PHP 8.1+ CLI, curl and GPG; no extensions beyond core
 // (intl is used for Unicode normalization when present). One of three versions (quill.py,
@@ -747,6 +747,20 @@ function submit(string $operation, array &$meta, array $args): int
     return 0;
 }
 
+// quill_events: prepare_thread field => saved operation header for each event detail.
+const EVENT_OPTIONS = ['event_date' => 'Event-Date', 'event_end_date' => 'Event-End-Date', 'event_time' => 'Event-Time',
+    'event_end_time' => 'Event-End-Time', 'event_location' => 'Event-Location', 'event_link' => 'Event-Link'];
+
+/** The event options given on the command line, as operation headers ([] when none). */
+function eventDetails(array $args): array
+{
+    $details = [];
+    foreach (EVENT_OPTIONS as $field => $saved) {
+        if (($args[$field] ?? '') !== '') $details[$saved] = headerValue((string) $args[$field]);
+    }
+    return $details;
+}
+
 function newPost(array &$args, string $site, string $directory, ?string $operation = null, ?array $savedMeta = null, ?array $savedKey = null): int
 {
     $original = readText($args['body_file']);
@@ -763,6 +777,11 @@ function newPost(array &$args, string $site, string $directory, ?string $operati
         $image = [$kind, imageReference($prepared, $kind, $width, $height, $description), $prepared];
         out(sprintf("Image: %d x %d %s, %d KiB, %s\n", $width, $height, strtoupper($kind), intdiv(strlen($prepared) + 1023, 1024), $note));
         // Only the prepared publish accepts the image file.
+        $protocol = 'prepared';
+    }
+    $events = $savedMeta ? [] : eventDetails($args);
+    if ($events) {
+        // Client-built signed records cannot carry event headers; prepare_thread takes them.
         $protocol = 'prepared';
     }
     if (!$savedMeta && $protocol === 'signed' && !class_exists('Normalizer') && (preg_match('/[^\x00-\x7f]/', $original . ($args['subject'] ?? '')))) {
@@ -795,6 +814,7 @@ function newPost(array &$args, string $site, string $directory, ?string $operati
             $meta['Image'] = 'image.' . $image[0];
             $meta['Image-Line'] = $image[1];
         }
+        $meta += $events;
         saveMeta("$operation/operation.txt", $meta);
     } else {
         $meta = $savedMeta;
@@ -1051,6 +1071,10 @@ function preparedPost(string $operation, array &$meta, array $args, array $key, 
     if ($args['command'] === 'thread') {
         $fields['subject'] = $args['subject'] ?? '';
         $fields['board_tags'] = $args['tags'];
+        // Read from the saved operation so a resume sends the same event.
+        foreach (EVENT_OPTIONS as $field => $saved) {
+            if (($meta[$saved] ?? '') !== '') $fields[$field] = $meta[$saved];
+        }
     } else {
         $fields['thread_id'] = $args['thread'];
         $fields['parent_id'] = ($args['parent'] ?? '') !== '' ? $args['parent'] : $args['thread'];
@@ -1878,6 +1902,12 @@ thread and reply options:
   --tags TAGS          Space-separated lowercase board tags (default: general)
   --image FILE         Attach one already-prepared PNG or JPEG (at most 2048 pixels per side and 5 MiB); metadata is removed. Needs an approved key on an instance with images enabled
   --image-description TEXT  Short description of the image (alt text, at most 500 bytes)
+  --event-date DATE    thread only: make it a calendar event starting YYYY-MM-DD (needs event support on the site; the server checks the values)
+  --event-end-date DATE  Last day of a multi-day event, YYYY-MM-DD
+  --event-time HH:MM   Start time (24-hour)
+  --event-end-time HH:MM  End time (24-hour; needs --event-time)
+  --event-location TEXT  Where it happens
+  --event-link URL     Tickets, RSVP or details page
   --name NAME          User ID for generated unencrypted local key (default: frm-agent)
   --signing-key KEY    Reuse one existing primary secret key; GPG/pinentry handles its passphrase
   --gpg-home DIR       Keyring for --signing-key; otherwise GNUPGHOME/default GPG home
@@ -1946,6 +1976,7 @@ function parseArguments(array $argv): array
     $positional = [];
     if ($command === 'thread' || $command === 'reply') {
         $valued = ['body-file', 'resume', 'replace', 'subject', 'thread', 'parent', 'tags', 'image', 'image-description', 'name', 'signing-key', 'gpg-home', 'report-thread'];
+        if ($command === 'thread') array_push($valued, 'event-date', 'event-end-date', 'event-time', 'event-end-time', 'event-location', 'event-link');
         $flags = ['no-report'];
         $args += ['subject' => '', 'tags' => 'general', 'image_description' => '', 'name' => 'frm-agent', 'report_thread' => setting('REPORT_THREAD')];
     } elseif ($command === 'join') {
@@ -2038,6 +2069,9 @@ function main(array $argv): int
                 fail('Use subject for threads, thread/parent for replies.');
             }
             if (!empty($args['image_description']) && empty($args['image'])) fail('--image-description needs --image.');
+            if ($command === 'thread' && (!empty($args['resume']) || !empty($args['replace'])) && eventDetails($args)) {
+                fail('--resume and --replace keep the saved event; give event options only for a new thread.');
+            }
             $result = writePost($args, $site);
             reportTrouble($args, $site);
             return $result;

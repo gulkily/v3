@@ -1,5 +1,5 @@
 #!/usr/bin/env perl
-our $QUILL_VERSION = '2026-12-08.2';
+our $QUILL_VERSION = '2026-12-09.1';
 
 # quill.pl: portable forum client. Core Perl 5.10+, curl and GPG; no CPAN modules.
 # One of three versions (quill.py, quill.php, quill.pl) with the same commands, output,
@@ -497,6 +497,19 @@ sub ReadPost { # $site, $postId, $timeout ; post text, or undef when the site sa
 	return $text;
 } # ReadPost()
 
+# quill_events: option name, prepare_thread field and saved operation header for each event detail.
+my @EVENT_OPTIONS = (['date', 'Event-Date'], ['end_date', 'Event-End-Date'], ['time', 'Event-Time'], ['end_time', 'Event-End-Time'], ['location', 'Event-Location'], ['link', 'Event-Link']);
+
+sub EventDetails { # \%args ; the event options given on the command line, as operation headers
+	my $args = shift;
+	my %details;
+	for my $option (@EVENT_OPTIONS) {
+		my $value = $args->{'event_' . $option->[0]};
+		$details{$option->[1]} = HeaderValue($value) if defined($value) && $value ne '';
+	}
+	return \%details;
+} # EventDetails()
+
 sub Discover { # $site, $timeout ; 'signed' or 'prepared', from the site's route list
 	my $site = shift;
 	my $timeout = shift;
@@ -900,6 +913,11 @@ sub NewPost { # $args, $site, $directory, $operation, \%savedMeta, \%savedKey ; 
 		# Only the prepared publish accepts the image file.
 		$protocol = 'prepared';
 	}
+	my $events = $savedMeta ? {} : EventDetails($args);
+	if (%$events) {
+		# Client-built signed records cannot carry event headers; prepare_thread takes them.
+		$protocol = 'prepared';
+	}
 	my $key = $savedKey || ($args->{'replaces'} ? LoadMeta("$args->{'replaces'}/key.txt") : Identity($args, $directory));
 	%MEMBER_SESSION = ('site' => $site, 'key' => $key);
 	my $fingerprint = $key->{'Fingerprint'};
@@ -926,6 +944,7 @@ sub NewPost { # $args, $site, $directory, $operation, \%savedMeta, \%savedKey ; 
 			$meta->{'Image'} = 'image.' . $image->[0];
 			$meta->{'Image-Line'} = $image->[1];
 		}
+		%$meta = (%$meta, %$events);
 		SaveMeta("$operation/operation.txt", $meta);
 	} else {
 		$meta = $savedMeta;
@@ -1257,6 +1276,10 @@ sub PreparedPost { # $operation, \%meta, $args, \%key, $public, $body ; register
 	if ($args->{'command'} eq 'thread') {
 		$fields{'subject'} = $args->{'subject'};
 		$fields{'board_tags'} = $args->{'tags'};
+		# Read from the saved operation so a resume sends the same event.
+		for my $option (@EVENT_OPTIONS) {
+			$fields{'event_' . $option->[0]} = $meta->{$option->[1]} if defined($meta->{$option->[1]}) && $meta->{$option->[1]} ne '';
+		}
 	} else {
 		$fields{'thread_id'} = $args->{'thread'};
 		$fields{'parent_id'} = $args->{'parent'} || $args->{'thread'};
@@ -2185,6 +2208,12 @@ thread and reply options:
   --tags TAGS          Space-separated lowercase board tags (default: general)
   --image FILE         Attach one already-prepared PNG or JPEG (at most 2048 pixels per side and 5 MiB); metadata is removed. Needs an approved key on an instance with images enabled
   --image-description TEXT  Short description of the image (alt text, at most 500 bytes)
+  --event-date DATE    thread only: make it a calendar event starting YYYY-MM-DD (needs event support on the site; the server checks the values)
+  --event-end-date DATE  Last day of a multi-day event, YYYY-MM-DD
+  --event-time HH:MM   Start time (24-hour)
+  --event-end-time HH:MM  End time (24-hour; needs --event-time)
+  --event-location TEXT  Where it happens
+  --event-link URL     Tickets, RSVP or details page
   --name NAME          User ID for generated unencrypted local key (default: frm-agent)
   --signing-key KEY    Reuse one existing primary secret key; GPG/pinentry handles its passphrase
   --gpg-home DIR       Keyring for --signing-key; otherwise GNUPGHOME/default GPG home
@@ -2260,6 +2289,7 @@ sub ParseArguments { # @argv ; options and command as a hash, in quill.py's argu
 	my @positional;
 	if ($command eq 'thread' || $command eq 'reply') {
 		%valued = map { $_ => 1 } ('body-file', 'resume', 'replace', 'subject', 'thread', 'parent', 'tags', 'image', 'image-description', 'name', 'signing-key', 'gpg-home', 'report-thread');
+		@valued{map { 'event-' . $_ } ('date', 'end-date', 'time', 'end-time', 'location', 'link')} = (1) x 6 if $command eq 'thread';
 		%flags = ('no-report' => 1);
 		%args = (%args, 'subject' => '', 'tags' => 'general', 'image_description' => '', 'name' => 'frm-agent', 'report_thread' => Setting('REPORT_THREAD'));
 	} elsif ($command eq 'join') {
@@ -2372,6 +2402,9 @@ sub Main { # @argv ; runs one command and returns the exit status
 			}
 			if ($args->{'image_description'} && !$args->{'image'}) {
 				Fail('--image-description needs --image.');
+			}
+			if ($command eq 'thread' && ($args->{'resume'} || $args->{'replace'}) && %{EventDetails($args)}) {
+				Fail('--resume and --replace keep the saved event; give event options only for a new thread.');
 			}
 			my $result = WritePost($args, $site);
 			ReportTrouble($args, $site);

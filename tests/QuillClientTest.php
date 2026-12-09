@@ -368,6 +368,41 @@ final class QuillClientTest
         }
     }
 
+    /** quill_events: event options publish the thread as a calendar event through the prepared flow. */
+    public function testThreadEventOptionsPublishAnEvent(): void
+    {
+        self::each(fn () => $this->checkThreadEventOptionsPublishAnEvent());
+    }
+
+    private function checkThreadEventOptionsPublishAnEvent(): void
+    {
+        [$server,$repo,$db,$root]=SingleRequestHttpTest::server(['FORUM_EVENT_SUPPORT_ENABLED'=>'true']);
+        try {
+            $script=self::download($server,$root);
+            file_put_contents($root.'/body.txt', "Open mic. Come play or listen.\n");
+            $base=['--site',$server->url,'--state-dir',self::stateDir($root,'client')];
+            $event=['--event-date','2026-12-11','--event-time','19:00','--event-end-time','21:00',
+                '--event-location','Walnut Street Coffee Cafe, Lynn, MA','--event-link','https://example.com/open-mic'];
+            [$code,$out]=self::run($script,array_merge($base,['reply','--thread','thread-x','--body-file',$root.'/body.txt','--event-date','2026-12-11']));
+            assertSame(2,$code,$out);
+            [$code,$out]=self::run($script,array_merge($base,['thread','--subject','Open mic','--body-file',$root.'/body.txt'],$event));
+            assertSame(0,$code,$out);
+            assertStringContains('Status: accepted',$out);
+            preg_match('/Post-ID: (\S+)/',$out,$match);
+            $record=file_get_contents(glob($repo.'/records/posts/*/*/*/'.$match[1].'.txt')[0]);
+            foreach (['Event-Date: 2026-12-11','Event-Time: 19:00','Event-End-Time: 21:00','Event-Location: Walnut Street Coffee Cafe, Lynn, MA','Event-Link: https://example.com/open-mic'] as $line) {
+                assertStringContains("\n".$line."\n",$record);
+            }
+            $operation=file_get_contents(glob(self::stateDir($root,'client').'/*/operation-*/operation.txt')[0]);
+            assertStringContains('Protocol: prepared',$operation);
+            assertStringContains('Event-Date: 2026-12-11',$operation);
+            [$code,$out]=self::run($script,array_merge($base,['thread','--subject','Bad date','--body-file',$root.'/body.txt','--event-date','2026-13-40']));
+            assertSame(2,$code,$out);
+            assertStringContains('event_date',$out);
+            foreach (glob(self::stateDir($root,'client').'/*/keyring') ?: [] as $home) \ForumRewrite\Security\GpgHomeCleaner::dispose($home);
+        } finally {$server->close();}
+    }
+
     public function testFailedWritePostsOneRedactedTroubleReport(): void
     {
         self::each(fn () => $this->checkFailedWritePostsOneRedactedTroubleReport());
