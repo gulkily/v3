@@ -8,7 +8,7 @@ Effort study: `railspike-effort`, protocol P2, reference R1; [cycle ledger](../e
 
 **Cycle estimate: 0.03 (intake; scored after locating the `ucfirst` calls, so not fully prospective)**
 
-Status: planned; next permitted action: implement.
+Status: implemented and verified locally; PR pending; next action: maintainer review, merge, deploy.
 
 ## Original request
 
@@ -55,6 +55,34 @@ None in the inventory.
 
 Starting revision and branch: `41e9f5994` on `main`; branch `fix/tagset-tag-case`.
 
-Planning commit: pending.
+Planning commit: `3dda7f0`.
 
 *Claude Opus 5.5, 2026-12-09 UTC*
+
+## Execution history
+
+- 2026-12-09: Implemented as planned. `PostStateView::appliedLabel` keeps "Claimed" for the claim button's confirmation (it was `ucfirst('claimed')` before), so the #issue flow reads the same. No CSS `text-transform` applies to these buttons.
+- 2026-12-09: `tests/browser/editable_tagsets.mjs` now expects `attend` / `interested`.
+
+## Outcome
+
+Delivered as planned: tagset-unlocked buttons, custom exclusive states' buttons, confirmations and state line show the tag as written. #issue wording unchanged. Not changed: the Outbox notice/summary text for a queued reaction (reads the button text, or capitalizes when there is none), which is out of scope.
+
+## Verification
+
+- `./v3 test --smoke TagUnlocksTest TagsetsTest EditableTagsetsTest`: 532 of 532.
+- `node tests/browser/editable_tagsets.mjs`: ok (asserts lowercase `attend` / `interested`).
+- `node tests/browser/tag_unlocks.mjs`: ok (#issue Claim/Resolve/Close flow).
+- Full suite not run.
+
+## Final review
+
+Diff holds the partial, `PostStateView`, the JS mirror, one browser test and this cycle's records. No new components, dependencies or storage.
+
+Commit/merge/publication status: completion commit pending at time of writing; PR to follow; not merged or deployed.
+
+## Study closeout
+
+Retrospective scope assessment: 0.03 held. Maintainer comfortable-fit judgment: pending.
+
+Attribution: Claude Opus 5.5, 2026-12-09 UTC.
