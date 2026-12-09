@@ -59,7 +59,7 @@ final class TagsetsTest
     public function testCheckNamesTheLineOfEachProblem(): void
     {
         $errors = Tagsets::check(implode("\n", [
-            'Schema: tagsets-v2',          // 1
+            'Schema: tagsets-v9',          // 1
             '',
             'Parent: issue',               // 3
             'Unlocks: claimed, like',      // 4
@@ -88,7 +88,7 @@ final class TagsetsTest
             'Parent: lonely',              // 27
         ]));
         assertSame([
-            'Line 1: unsupported schema "tagsets-v2" (expected tagsets-v1).',
+            'Line 1: unsupported schema "tagsets-v9" (expected tagsets-v1 or tagsets-v2).',
             'Line 4: like is a built-in tag and cannot be unlocked.',
             'Line 5: Exclusive must be yes or no.',
             'Line 7: "bad tag!" is not a tag name (letters, digits, - and _).',
@@ -101,6 +101,45 @@ final class TagsetsTest
         ], $errors, 'an invalid block (line 13) claims no tags, so line 19 is not a conflict');
         assertSame(['Line 5: tag done is also unlocked by #work (line 1); a state tag can belong to only one tagset.'],
             Tagsets::check("Parent: work\nUnlocks: done\nExclusive: yes\n\nParent: todo\nUnlocks: done, later\n"));
+    }
+
+    public function testV2LabelsNameTheButtonWord(): void
+    {
+        $text = "Schema: tagsets-v2\n\nParent: event\nUnlocks: attend, interested\nLabels: attend=going, interested = Maybe!\n\nParent: chore\nUnlocks: done\n";
+        assertSame([], Tagsets::check($text));
+        assertSame([], Tagsets::warnings($text));
+        $sets = Tagsets::parse($text);
+        assertSame('going', $sets->labelFor('attend'));
+        assertSame('Maybe!', $sets->labelFor('INTERESTED'), 'the word is kept as written');
+        assertSame(null, $sets->labelFor('done'));
+        assertSame(null, $sets->labelFor('unknown'));
+        assertSame(['attend' => 'going', 'interested' => 'Maybe!'], $sets->all()[0]['labels']);
+        assertSame([], $sets->all()[1]['labels']);
+    }
+
+    public function testLabelMistakesAreErrors(): void
+    {
+        assertSame(['Line 3: Labels needs "Schema: tagsets-v2" at the top.'],
+            Tagsets::check("Parent: event\nUnlocks: attend\nLabels: attend=going\n"), 'a v1 text cannot carry labels');
+        assertSame(['Line 5: Labels names maybe, which this block does not unlock.'],
+            Tagsets::check("Schema: tagsets-v2\n\nParent: event\nUnlocks: attend\nLabels: attend=going, maybe=perhaps\n"));
+        assertSame([
+            'Line 5: "attend" is not tag=word (a word of up to 40 characters, without , or =).',
+            'Line 5: "x=a=b" is not tag=word (a word of up to 40 characters, without , or =).',
+            'Line 5: "bad tag=word" is not tag=word (a word of up to 40 characters, without , or =).',
+            'Line 5: "attend=' . str_repeat('w', 41) . '" is not tag=word (a word of up to 40 characters, without , or =).',
+        ], Tagsets::check("Schema: tagsets-v2\n\nParent: event\nUnlocks: attend\nLabels: attend, x=a=b, bad tag=word, attend=" . str_repeat('w', 41) . "\n"));
+    }
+
+    public function testV2SkipsUnknownKeysWithAWarning(): void
+    {
+        $text = "Schema: tagsets-v2\n\nParent: event\nUnlocks: attend\nColour: red\n";
+        assertSame([], Tagsets::check($text));
+        assertSame(['Line 5: unknown key "Colour" is skipped.'], Tagsets::warnings($text));
+        assertSame(['attend'], Tagsets::parse($text)->unlockedFor(['event']));
+        assertSame(['Line 3: unknown key "Colour" (use Parent, Target, Unlocks or Exclusive).'],
+            Tagsets::check("Parent: event\nUnlocks: attend\nColour: red\n"), 'v1 keeps unknown keys as errors');
+        assertSame([], Tagsets::warnings("Parent: event\nUnlocks: attend\nColour: red\n"));
     }
 
     public function testValidSiteRecordReplacesTheShippedFileAndABadOneFallsBack(): void
