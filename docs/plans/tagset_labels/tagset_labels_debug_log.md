@@ -64,3 +64,18 @@
 **Uncertain assessments**
 - Stage verification "for that stage": Stage 3 ran only `EditableTagsetsTest`, and a `TagUnlocksTest` page assertion broke unseen until Stage 4. Railspike could say to run every test that renders a changed template, not just the stage's named tests.
 - The rule to fix pre-existing failures meets the rule not to widen Step 4 scope; this cycle stopped and asked. Railspike doesn't say which wins.
+
+## 2026-12-09T21:15Z — Step 4 (final, after Stage 5)
+*— Claude · 2026-12-09 UTC*
+
+**Necessary/useful instructions**
+- `step4_implementation_after.md` item 7 ("identify reproduced baseline failures"): reproducing on an `origin/main` worktree, then keeping a failing run's records, turned "flaky test" into two named causes. Retain.
+
+**Redundant/unnecessary instructions**
+- No supported findings.
+
+**Inapplicable instructions**
+- None new.
+
+**Uncertain assessments**
+- A mid-Step 4 scope addition (Stage 5) was recorded as an appended, approved Step 3 stage with its own plan commit. Railspike's "return to the appropriate earlier step" doesn't say whether this needs a full Step 3 revision handoff; a short approval in chat was used.
