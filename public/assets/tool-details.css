@@ -481,9 +481,9 @@ form.feature-flag-control,
   cursor: pointer;
 }
 
-/* Off: an empty track with the knob in muted ink. On: the track fills
-   solid green and the knob turns page-coloured, so the two states differ
-   in fill, not just in a small knob's colour. */
+/* Off: an empty track with the knob in muted ink. On: the track fills with
+   the text colour and the knob turns page-coloured with a check mark, so the
+   two states differ in fill and mark, not just in a small knob's colour. */
 .switch::after {
   content: "";
   position: absolute;
@@ -496,14 +496,32 @@ form.feature-flag-control,
   transition: transform 0.15s ease;
 }
 
+/* The fill is a layer, not the button's background: themes set button
+   backgrounds with selectors that outrank this one (Bubblegum, Spearmint,
+   Sticker, Word 97 and Midnight left the track looking off while it was on). */
 .switch[aria-checked="true"] {
-  background: var(--status-ok);
-  border-color: var(--status-ok);
+  isolation: isolate;
+  overflow: hidden;
+  border-color: var(--ink);
+  background: var(--input-bg);
+}
+
+.switch[aria-checked="true"]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--ink);
 }
 
 .switch[aria-checked="true"]::after {
   background: var(--page-bg);
   transform: translateX(1.2rem);
+  content: "\2713";
+  display: grid;
+  place-items: center;
+  font: 700 0.7rem/1 var(--ui-font, sans-serif);
+  color: var(--ink);
 }
 
 @media (prefers-reduced-motion: reduce) {

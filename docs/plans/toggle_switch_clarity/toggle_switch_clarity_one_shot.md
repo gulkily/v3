@@ -10,10 +10,11 @@ Extended estimates: enabled
 
 **Cycle estimate: 0.10**
 
-Status: implemented locally, awaiting review and deployment
+Status: implemented and verified locally; pull request and thread reply pending
 Starting revision: 5ffe2b0
 Branch: fix/toggle-switch-clarity
-Planning commit: pending
+Planning commit: f2ca1e0
+Implementation commit: pending
 
 Feedback: [PF-20261209-B01](../../feedback/items/PF-20261209-B01.txt)
 Original request: "bug: in some themes, it is not clear which position is on for toggle switches", with two crops of the composer's "Formatted text" switch in LCD (amber palette): [thread-20261209020957-a37a1e3c](https://zenmemes.com/threads/thread-20261209020957-a37a1e3c).
@@ -54,6 +55,7 @@ Concepts touched: [shared composer](../../concepts/shared_composer.md) (used unc
 ## Study history
 
 - 2026-12-09T02:23Z, intake and execution entry, scope v1. Projected whole cycle **0.10**, R1/P2, one exposed rater (this agent). Not pristine: the rating follows reading both CSS components and rendering them across the themes, before the plan was written. No scope revisions.
+- 2026-12-09T02:41Z, one-shot closeout. Retrospective scope assessment **0.10**, single exposed rater (this agent); the projection held. Verification passed for the browser test (40/40 theme cases), the composer browser tests and the smoke set (733/733); the full suite was omitted per the procedure. Maintainer comfortable-fit judgment and acceptance pending; measured time unknown.
 
 ## Dated execution history
 
@@ -61,5 +63,33 @@ Concepts touched: [shared composer](../../concepts/shared_composer.md) (used unc
 - 2026-12-09T02:15Z: all themes rendered with both switches; the composer switch filled in every theme, but the feature-flag button's on fill matched its off fill in Bubblegum, Spearmint, Sticker, Word 97 and Midnight.
 - 2026-12-09T02:20Z: check-mark and layer approach prototyped across the themes, then written into `compose.css` and `tool-details.css`. Correction to the draft: the button's fill was first planned as the status green; it is the theme's text colour instead, so both switches read the same and no theme's status colour (Arena's is grey) decides clarity.
 - 2026-12-09T02:21Z: the browser test failed on the unchanged styles (no mark) and passes on the change across 40 theme/palette cases. The CSS edits existed before this plan's commit; the planning commit contains only the plan, item and ledger.
+- 2026-12-09T02:27Z: the composer browser tests pass unchanged (`compose_disclosure: ok`; `compose_layout_stability --phone-fit-only` across all themes and both composer pages). The first smoke run failed 8 tests, all in image/thumbnail code; the cause was this machine, not the change (GD and then ZipArchive were missing from the freshly installed PHP). With both extensions installed the smoke set ran 733 of 733 tests passed. Recorded as environment evidence, not as change-related failures.
+- 2026-12-09T02:35Z: the LCD/amber replay still shows off as an outlined pill with a muted knob and on as a filled pill with the check mark; the browser test's screenshots in `shots/test-shots/` were compared with the thread's two crops.
+- 2026-12-09T02:41Z: closeout. Retrospective scope assessment **0.10**, unchanged from the projection; the riskiest assumption (that every theme keeps ink and page readable) was settled by measurement rather than by reading the palettes. Debug report saved to [the log](toggle_switch_clarity_debug_log.md).
+
+## Verification
+
+- `CHROMIUM_PATH=/usr/bin/chromium node tests/browser/toggle_switches.mjs`: 40 theme/palette cases pass; the same test fails on the unmodified styles at the first check ("light: compose on shows a check mark"), so it exercises the change rather than the fixtures.
+- `CHROMIUM_PATH=/usr/bin/chromium node tests/browser/compose_disclosure.mjs`: pass.
+- `CHROMIUM_PATH=/usr/bin/chromium node tests/browser/compose_layout_stability.mjs --phone-fit-only`: pass, every theme, both composer pages, spacing and phone fit.
+- `./v3 test --smoke WriteApiSmokeTest`: 733 run, 733 passed, 0 failed.
+- Replay of the reported case: LCD/amber composer switch, off (outline, muted knob on the left) and on (filled pill, check mark on the knob on the right), as the two crops show.
+- Not checked: the real site (no deployment); a browser other than headless Chromium; the full suite, which the procedure leaves to the maintainer.
+
+## Outcome
+
+Both toggle switches show which position is on in every theme and palette: a check mark in the knob when on, a filled track whose colour survives each theme's button rules, and an off state that stays an outlined pill. The composer switch keeps its existing markup; the feature-flag and operations button keeps its `aria-checked` state and gained only the layer and the mark. Nothing is live until the PR is merged and deployed.
+
+## Final review
+
+- Diff: two stylesheets and one new browser test; no markup, behaviour, dependency or generated-file changes.
+- Scope: every changed file is in the record's bounded outcome; the record, index, item and ledger are this cycle's only documentation changes.
+- Duplication: the check-mark rule is repeated in two stylesheets rather than shared, because the two switches already live in separate files with separate sizing and a shared component would be a new abstraction for four lines; noted as a possible follow-up only if a third toggle appears.
+- Corrections during the cycle: the feature-flag on fill moved from the status green to the theme ink after rendering showed Arena's grey status colour would not read as "on"; the draft was corrected before the planning commit, so the record shows the final choice.
+- Documentation: links in this record and the plans index resolve; concepts touched are used unchanged and need no inventory edit.
+
+## Commit/merge/publication status
+
+Planning commit f2ca1e0 on `fix/toggle-switch-clarity`. Implementation commit pending; nothing merged or deployed; the PR and the thread reply follow this commit.
 
 *— Manus · 2026-12-09 UTC*

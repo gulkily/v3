@@ -313,7 +313,7 @@ Where items came from and what is not yet folded in: [history](HISTORY.md).
 | [PF-20261203-B03](items/PF-20261203-B03.txt) | Floating dialogs see-through in Ochre and other themes | blocked | deployed | 0.12 | — | 2 |
 | [PF-20261206-B01](items/PF-20261206-B01.txt) | Rap Club board: What's new and Most liked show no selected state | blocked | locally-verified | — | — | 2 |
 | [PF-20261206-B02](items/PF-20261206-B02.txt) | /account/ returns 404 | blocked | locally-verified | — | — | 4 |
-| [PF-20261209-B01](items/PF-20261209-B01.txt) | Toggle switches show which position is on | planned | unknown | — | — | 1 |
+| [PF-20261209-B01](items/PF-20261209-B01.txt) | Toggle switches show which position is on | blocked | locally-verified | — | — | 1 |
 | [PF-20261122-B02](items/PF-20261122-B02.txt) | Last import can show the wrong run for two imports in one second | ready | unknown | 0.05 | 0.03 | 0 |
 | [PF-20261122-B03](items/PF-20261122-B03.txt) | A queued import can wait when a one-task worker is busy with another task | ready | unknown | 0.15 | 0.1 | 0 |
 | [PF-20261021-B01](items/PF-20261021-B01.txt) | Composer jumping | untriaged | unknown | 0.75 | 0.5 | 1 |
