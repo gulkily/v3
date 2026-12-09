@@ -1253,13 +1253,13 @@
     // Mirrors ForumRewrite\Support\PostStateView.
     const folds = state === "resolved" || state === "closed";
     const words = state === "claimed"
-      ? (viewerSignalName() ? `Claimed by ${viewerSignalName()}` : "Claimed by you")
-      : ({ resolved: "Resolved", closed: "Closed" }[state] || state);
+      ? (viewerSignalName() ? `claimed by ${viewerSignalName()}` : "claimed by you")
+      : state;
     Array.from(root.querySelectorAll("[data-state-tag]")).forEach(function (stateButton) {
       const buttonTag = stateButton.getAttribute("data-tag");
       stateButton.hidden = state === "" ? buttonTag === "open" : (folds ? buttonTag !== "open" : buttonTag === state);
       if (buttonTag === "open") {
-        const openLabel = state === "claimed" ? "Unclaim" : "Reopen";
+        const openLabel = state === "claimed" ? "unclaim" : "reopen";
         stateButton.textContent = openLabel;
         stateButton.setAttribute("data-applied-label", openLabel);
       }
@@ -1284,8 +1284,8 @@
 
   function stateMarkMessage(tag, appliedLabel, approved) {
     if (!approved) return "Saved. Only approved members' marks change a reply's state.";
-    if (tag === "open") return `${appliedLabel === "Unclaim" ? "Unclaimed" : "Reopened"}.`;
-    return tag === "claimed" ? "Claimed. Others will see you're on it." : `${appliedLabel}.`;
+    if (tag === "open") return `${appliedLabel === "unclaim" ? "unclaimed" : "reopened"}.`;
+    return tag === "claimed" ? "claimed. Others will see you're on it." : `${appliedLabel}.`;
   }
 
   function outboxRefusal(item) {

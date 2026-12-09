@@ -83,8 +83,8 @@ try {
     assert.equal(await reply.locator('.body').isVisible(), true, 'folded reply expands');
     assert.equal(await reply.locator('[data-tag="resolved"]').isHidden(), true);
     assert.equal(await reply.locator('[data-tag="open"]').isHidden(), false);
-    // The button names the action; the saving text ("Resolved") does not stick once the state changes.
-    assert.equal(await reply.locator('[data-tag="resolved"]').evaluate(node => node.textContent.trim()), 'Resolve');
+    // The button names the action; the saving text ("resolved") does not stick once the state changes.
+    assert.equal(await reply.locator('[data-tag="resolved"]').evaluate(node => node.textContent.trim()), 'resolve');
     await page.reload({ waitUntil: 'load' });
     assert.equal(await card(page, first).getAttribute('data-resolution'), 'resolved');
     await card(page, first).hover();
