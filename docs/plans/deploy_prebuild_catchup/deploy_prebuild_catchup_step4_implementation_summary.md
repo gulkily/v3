@@ -100,3 +100,24 @@ Storage changes: none. No read-model table, column or index; no new metadata key
 - Estimate details: original scope as planned; no revision.
 
 *— Claude · 2026-12-09 UTC · Model: claude-opus-5-5 (configured; serving model unverified)*
+
+## Stage 5 - The switch catches up under the lock
+
+**Original estimate: 0.15**
+**Retrospective: 0.15**
+
+- Changes:
+  - `PrebuildSwitch::run()`: under the write lock, a behind candidate runs the export's `prebuild-catchup` (only the commits since the build), then switches as before (`switchLocked()`, the 4a sequence moved unchanged). When the catch-up can't map the changes, the switch releases the lock and builds again with posting going on, then tries again. After `CATCH_UP_ROUNDS` (3) rounds, it builds once under the lock as the last resort.
+  - The catch-up runs only when the export's `scripts/task_queue.php` has `prebuild-catchup`. A target from before this cycle takes 4a's path: build once under the lock.
+  - `PrebuildTaskHandler::build()`: exit 3 with `Behind: <file>` hands the kept file on (recorded as the candidate) for the switch to catch up; exit 3 without a file builds again as before. The switch's rebuild closure now returns the build as it is.
+  - Deviation (in-scope refinement): `Prebuild::decide()` is unchanged. Whether to prebuild still depends only on `prebuild-candidate`; whether to catch up is decided at the switch, from the export.
+  - Deviation: `PrebuildTaskHandler`'s build-again loop stays for a build whose catch-up fell back; a kept file goes straight to the switch.
+- Verification:
+  - `PrebuildSwitchTest` gains 3 tests: two posts during the build are caught up under the lock with no build; an unmapped file builds again once, with the lock free; when posts keep outrunning the builds, two builds run without the lock and the last one holds it. The 4a test of a post during the build now stands for an older target. Passed.
+  - `PrebuildTaskHandlerTest` gains: a build still behind after catching up hands its file on with no second build. Passed.
+  - `./v3 test --smoke PrebuildSwitchTest PrebuildTaskHandlerTest PrebuildCommandTest DeployPrebuildTest AppUpdateTest DeployPageTest ReadModelCatchUpTest`: 616 run, 616 passed. Full suite not run.
+- Notes:
+  - The Deploy page needed no change: the new lines ("catching up the posts written during the build", "Read model: caught up 3 commits", "building again while posting goes on") reach it as progress lines.
+- Estimate details: original scope as planned; no revision.
+
+*— Claude · 2026-12-09 UTC · Model: claude-opus-5-5 (configured; serving model unverified)*

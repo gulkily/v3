@@ -62,6 +62,7 @@ final class PrebuildSwitchTest
         });
     }
 
+    /** A target from before cycle 4b has no catch-up: the switch builds once under the lock, as in 4a. */
     public function testAPostWrittenDuringTheBuildIsThereAfterTheSwitch(): void
     {
         $this->scenario(function (array $s): void {
@@ -78,6 +79,70 @@ final class PrebuildSwitchTest
             });
 
             assertSame(1, $builds);
+            assertSame($s['fixture']->git('rev-parse', 'HEAD'), $this->metadata($s['db'])['repository_head']);
+            assertSame($s['target'], $this->head($s['app']));
+        });
+    }
+
+    public function testPostsWrittenDuringTheBuildAreCaughtUpUnderTheLockWithoutABuild(): void
+    {
+        $this->scenario(function (array $s): void {
+            $behind = $this->candidate($s);
+            $this->commitLabel($s, 70);
+            $this->commitLabel($s, 71);
+            $progress = [];
+
+            $this->switch($s, null, $this->catchUp($s))->run($behind, static function (string $line) use (&$progress): void {
+                $progress[] = $line;
+            }, static fn (): ?string => throw new RuntimeException('no build expected'));
+
+            assertSame($s['fixture']->git('rev-parse', 'HEAD'), $this->metadata($s['db'])['repository_head']);
+            assertSame($s['target'], $this->head($s['app']));
+            assertSame(true, in_array('Preparing update: catching up the posts written during the build', $progress, true));
+        });
+    }
+
+    public function testACatchUpThatCannotMapTheChangesBuildsAgainWithoutTheLock(): void
+    {
+        $this->scenario(function (array $s): void {
+            $behind = $this->candidate($s);
+            file_put_contents($s['fixture']->repository . '/records/unknown-family.txt', "x\n");
+            $s['fixture']->git('add', '.');
+            $s['fixture']->git('commit', '-qm', 'an unmapped file');
+            $builds = [];
+
+            $this->switch($s, null, $this->catchUp($s))->run($behind, static function (): void {
+            }, function () use ($s, &$builds): ?string {
+                $builds[] = $this->lockIsFree($s);
+                return $this->candidate($s);
+            });
+
+            assertSame([true], $builds, 'one build, with posting going on');
+            assertSame($s['fixture']->git('rev-parse', 'HEAD'), $this->metadata($s['db'])['repository_head']);
+            assertSame($s['target'], $this->head($s['app']));
+        });
+    }
+
+    public function testWhenPostsKeepOutrunningTheBuildsTheLastOneHoldsTheLock(): void
+    {
+        $this->scenario(function (array $s): void {
+            $behind = $this->candidate($s);
+            $this->commitLabel($s, 70);
+            $builds = [];
+            $failingCatchUp = static fn (array $command): array => ['code' => 4, 'lines' => ['Fallback: test']];
+
+            $this->switch($s, null, $failingCatchUp)->run($behind, static function (): void {
+            }, function () use ($s, &$builds): ?string {
+                $free = $this->lockIsFree($s);
+                $builds[] = $free;
+                $built = $this->candidate($s);
+                if ($free) {
+                    $this->commitLabel($s, 80 + count($builds)); // a post lands as it finishes
+                }
+                return $built;
+            });
+
+            assertSame([true, true, false], $builds);
             assertSame($s['fixture']->git('rev-parse', 'HEAD'), $this->metadata($s['db'])['repository_head']);
             assertSame($s['target'], $this->head($s['app']));
         });
@@ -162,7 +227,7 @@ final class PrebuildSwitchTest
         });
     }
 
-    private function switch(array $s, ?\Closure $promote = null): PrebuildSwitch
+    private function switch(array $s, ?\Closure $promote = null, ?\Closure $catchUp = null): PrebuildSwitch
     {
         $promote ??= static function (array $command) use ($s): array {
             $candidate = '';
@@ -176,7 +241,42 @@ final class PrebuildSwitchTest
         };
         $update = new AppUpdate($s['app'], null, static fn (): array => ['status' => 'current', 'message' => ''], $s['prebuild']);
 
-        return new PrebuildSwitch($s['prebuild'], $update, $promote, 5);
+        return new PrebuildSwitch($s['prebuild'], $update, $promote, 5, $catchUp);
+    }
+
+    /** Stands in for the incoming code's `prebuild-catchup`, in this process. */
+    private function catchUp(array $s): \Closure
+    {
+        return static function (array $command) use ($s): array {
+            $candidate = '';
+            foreach ($command as $argument) {
+                if (str_starts_with($argument, '--candidate=')) {
+                    $candidate = substr($argument, strlen('--candidate='));
+                }
+            }
+            $result = (new \ForumRewrite\ReadModel\ReadModelCatchUp($s['fixture']->repository))->catchUp($candidate);
+            return $result->caughtUp ? ['code' => 0, 'lines' => ['Caught-Up: ' . $result->commits]] : ['code' => 4, 'lines' => ['Fallback: ' . $result->reason]];
+        };
+    }
+
+    /** Whether the write lock is free right now (posting could go on). */
+    private function lockIsFree(array $s): bool
+    {
+        $handle = fopen(dirname($s['db']) . '/forum-rewrite.lock', 'c');
+        $free = flock($handle, LOCK_EX | LOCK_NB);
+        if ($free) {
+            flock($handle, LOCK_UN);
+        }
+        fclose($handle);
+
+        return $free;
+    }
+
+    private function commitLabel(array $s, int $i): void
+    {
+        $s['fixture']->write('thread-labels', $i);
+        $s['fixture']->git('add', '.');
+        $s['fixture']->git('commit', '-qm', 'a post during the build ' . $i);
     }
 
     private function candidate(array $s): string

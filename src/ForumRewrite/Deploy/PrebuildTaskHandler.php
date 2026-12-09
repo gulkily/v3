@@ -34,9 +34,9 @@ final class PrebuildTaskHandler
     }
 
     /**
-     * The task's work: build the candidate, then switch. Content that moves during the build
-     * makes it build again, up to {@see self::BUILD_ATTEMPTS} times; after that the switch builds
-     * once more while holding the write lock (reads go on, posting waits).
+     * The task's work: build the candidate, then switch. Content that moves during the build is
+     * caught up by the build itself (cycle 4b); a build that can't catch up builds again, up to
+     * {@see self::BUILD_ATTEMPTS} times, and the switch takes it from there.
      *
      * @throws PrebuildFailed
      */
@@ -63,11 +63,9 @@ final class PrebuildTaskHandler
             }
             return;
         }
-        // A candidate still behind is built once more under the write lock, inside the switch.
-        $this->switch->run($candidate, $this->report, function (): ?string {
-            $built = $this->build();
-            return $built === '' ? throw new PrebuildFailed('Posts landed during a build that held the write lock.') : $built;
-        });
+        // A candidate still behind is caught up under the write lock, inside the switch; when it
+        // can't be, the switch builds again outside the lock, and as a last resort inside it.
+        $this->switch->run($candidate, $this->report, fn (): ?string => $this->build());
     }
 
     /**
@@ -97,7 +95,18 @@ final class PrebuildTaskHandler
             return null; // stopped or replaced while building
         }
         if ($result['code'] === 3) {
-            return ''; // content moved during the build; the caller builds again
+            // Posts kept landing while it caught up: the kept file goes to the switch, which
+            // catches up the rest under the write lock. No file: it couldn't catch up; build again.
+            $kept = '';
+            foreach ($result['lines'] as $line) {
+                if (str_starts_with($line, 'Behind: ') && is_file(substr($line, strlen('Behind: ')))) {
+                    $kept = substr($line, strlen('Behind: '));
+                }
+            }
+            if ($kept !== '') {
+                $this->prebuild->update(['Candidate' => $kept, 'Built-At' => gmdate('Y-m-d\TH:i:s\Z')]);
+            }
+            return $kept;
         }
         $candidate = '';
         foreach ($result['lines'] as $line) {
