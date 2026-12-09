@@ -18,7 +18,10 @@ final class PostStateView
         return in_array($state, self::FOLDING, true);
     }
 
-    /** "Claimed by ilyag", "Resolved", "Closed"; empty when open. */
+    /** Built-in states with their own wording; any other tagset tag is shown as written. */
+    private const STATE_WORDS = ['resolved' => 'Resolved', 'closed' => 'Closed'];
+
+    /** "Claimed by ilyag", "Resolved", "Closed"; empty when open; other tagset states as written. */
     public static function label(?string $state, ?string $claimer = null): string
     {
         if ($state === null || $state === '' || $state === 'open') {
@@ -29,10 +32,10 @@ final class PostStateView
             return $claimer !== '' ? 'Claimed by ' . $claimer : 'Claimed';
         }
 
-        return ucfirst($state);
+        return self::STATE_WORDS[$state] ?? $state;
     }
 
-    /** A state button names the action: Claim, Resolve, Close, Unclaim, Reopen. */
+    /** A state button names the action: Claim, Resolve, Close, Unclaim, Reopen; other tags as written. */
     public static function buttonLabel(string $tag, ?string $state): string
     {
         return match ($tag) {
@@ -40,7 +43,7 @@ final class PostStateView
             'resolved' => 'Resolve',
             'closed' => 'Close',
             'open' => $state === 'claimed' ? 'Unclaim' : 'Reopen',
-            default => ucfirst($tag),
+            default => $tag,
         };
     }
 
@@ -50,7 +53,11 @@ final class PostStateView
      */
     public static function appliedLabel(string $tag, ?string $state): string
     {
-        return $tag === 'open' ? self::buttonLabel($tag, $state) : ucfirst($tag);
+        if ($tag === 'open') {
+            return self::buttonLabel($tag, $state);
+        }
+
+        return $tag === 'claimed' ? 'Claimed' : (self::STATE_WORDS[$tag] ?? $tag);
     }
 
     /** An open post offers every state; a claimed one offers Resolve, Close, Unclaim; a folded one offers Reopen. */

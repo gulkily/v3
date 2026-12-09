@@ -72,6 +72,9 @@ final class TagsPageController
                 'group' => $group,
                 'pagination' => $pagination,
                 'paginationError' => null,
+                'listingQuery' => \ForumRewrite\View\LayerSetting::enabled($this->routeServices->featureFlags()) && \ForumRewrite\SiteProfileRegistry::listingQuery()
+                    ? \ForumRewrite\Tools\ListingQuery::context('tag-' . implode('+', $tags), '#' . $group['tag'], ...TagPage::listSql($tags))
+                    : null,
             ],
             '#' . $group['tag'] . ' - Tag',
             'board',

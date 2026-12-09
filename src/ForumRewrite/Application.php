@@ -1005,6 +1005,11 @@ final class Application
             return;
         }
 
+        if ($path === '/offline/missing/' || $path === '/offline/missing') {
+            $this->sendHtml($this->offlineReaderController()->missing(), 200);
+            return;
+        }
+
         if ($path === '/offline/' || $path === '/offline') {
             $this->sendHtml($this->offlineReaderController()->health(), 200);
             return;
@@ -1690,7 +1695,8 @@ final class Application
             return;
         }
 
-        // Layered interface: the π's switch. Works without scripts: sets the cookie and returns to the page.
+        // Layered interface: the beginner switch. Works without scripts: sets the cookie and returns to the page.
+        // Old global-π links (?toggle=advanced) still land here; advanced stays off (each dialog has its own π).
         if ($path === \ForumRewrite\View\LayerSetting::SWITCH_PATH
             && \ForumRewrite\View\LayerSetting::enabled($this->featureFlags())) {
             $current = \ForumRewrite\View\LayerSetting::fromCookie(
@@ -1708,7 +1714,7 @@ final class Application
                 \ForumRewrite\View\LayerSetting::safeReturnPath(isset($query['return']) ? (string) $query['return'] : null),
                 isset($query['beginner']) && !isset($query['toggle'])
                     ? ($next['beginner'] ? 'Beginner shortcuts on.' : 'Beginner shortcuts off.')
-                    : ($next['advanced'] ? 'Advanced view on.' : 'Advanced view off.'),
+                    : 'Look for the π in the corner of each page\'s main box.',
                 303,
                 [\ForumRewrite\View\LayerSetting::setCookieHeader($next, $secure), 'Cache-Control: private, no-store'],
             );
@@ -1770,6 +1776,8 @@ final class Application
      */
     private function ensureReadModel(): void
     {
+        // A deploy's prebuild switching code and data: the busy page, never the wrong-schema path.
+        \ForumRewrite\Deploy\PrebuildSwitch::guard($this->projectRoot);
         if (!is_file($this->databasePath)) {
             $this->rebuildReadModelInRequest('missing_database');
             return;
@@ -3097,7 +3105,7 @@ final class Application
             '/lobby', '/lobby/',
             '/instance', '/instance/', '/backup', '/backup/', '/tools/backup', '/tools/backup/',
             '/tools/sqlite', '/tools/sqlite/',
-            '/offline', '/offline/', '/offline/reader', '/offline/reader/',
+            '/offline', '/offline/', '/offline/reader', '/offline/reader/', '/offline/missing', '/offline/missing/',
             '/tools/llm-exchanges', '/tools/llm-exchanges/',
             '/downloads/images.zip', '/downloads/images.tar', '/downloads/repository.tar.gz', '/downloads/repository.zip',
             '/downloads/read_model.sqlite3', '/downloads/sqlite_query_catalog.sql',

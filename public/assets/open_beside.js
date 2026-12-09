@@ -217,6 +217,8 @@
       if (at.href === "about:blank") return;
       address = at.pathname + at.search + at.hash;
       name = frame.contentDocument.title || "";
+      // The worker's not-on-device page (instant_taps) is the same failure as the browser's error page.
+      if (frame.contentDocument.querySelector("[data-offline-missing]")) readable = false;
     } catch (error) {
       // The browser's own error page: the load failed. Offline, that is a page
       // with no offline copy.

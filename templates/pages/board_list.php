@@ -1,5 +1,6 @@
 <?php $composerAtBottom = ($composerPosition ?? 'top') === 'bottom'; ?>
-<section class="stack board-list">
+<section class="stack board-list"<?= \ForumRewrite\View\LayerSetting::active() ? ' data-pi-scope' : '' ?>>
+  <?= $partial('partials/dialog_pi.php', ['piId' => 'board']) ?>
 <?php if (($zenStrip ?? null) !== null): ?>
 <?= $indent($partial('partials/zen_strip.php', $zenStrip), 1) ?>
 <?php endif; ?>
@@ -47,7 +48,7 @@
   <h2 class="section-label section-label--pinned">Pinned</h2>
   <div class="thread-rows pinned-list">
 <?php foreach ($pinnedThreads as $thread): ?>
-<?= $indent($partial('partials/thread_row.php', ['thread' => $thread]), 2) ?>
+<?= $indent($partial('partials/thread_row.php', ['thread' => $thread, 'rowMoreLine' => true]), 2) ?>
 <?php endforeach; ?>
   </div>
 <?php endif; ?>
@@ -57,7 +58,7 @@
 <?php endif; ?>
   <div class="thread-rows">
 <?php foreach ($threads as $thread): ?>
-<?= $indent($partial('partials/thread_row.php', ['thread' => $thread]), 2) ?>
+<?= $indent($partial('partials/thread_row.php', ['thread' => $thread, 'rowMoreLine' => true]), 2) ?>
 <?php endforeach; ?>
   </div>
 <?php endif; ?>
@@ -65,9 +66,9 @@
 <?php if ($composerAtBottom): ?>
 <?= $composer ?>
 <?php endif; ?>
-</section>
 <?php if (!empty($listingQuery)): ?>
-<footer class="listing-query-footer<?= \ForumRewrite\View\LayerSetting::cls('advanced') ?>">
+  <footer class="listing-query-footer<?= \ForumRewrite\View\LayerSetting::cls('advanced') ?>">
 <?= $partial('partials/query_action.php', $listingQuery) ?>
-</footer>
+  </footer>
 <?php endif; ?>
+</section>

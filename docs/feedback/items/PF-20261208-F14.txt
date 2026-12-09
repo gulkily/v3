@@ -1,0 +1,24 @@
+ID: PF-20261208-F14
+Title: Collapse Tools groups you do not use
+Kind: feature
+Workflow: untriaged
+Created: 2026-12-08
+Evidence: unknown
+Estimate: 0.15
+Impact: 0.15
+
+Request:
+The maintainer, in a Claude chat: "on the tools page, i want the commonly used links to gradually move to the top, making stuff easier to find gradually at the expense of stuff moving around. also, i want most themes to have colored icons. also, looking for other ideas to make things more findable in a sea of like 50 links. also, the site dashboard should be one line with indicator lights that expands to the current view. log as many tasks as you see necessary, please"
+
+This item is one of Claude's ideas for the "more findable" part: each Tools group heading folds its group away, remembered in this browser, so a person who never uses, say, Developer or Operator sees fewer buttons.
+
+Sources:
+- Session: Claude chat, 2026-12-08, "on the tools page, i want the commonly used links to gradually move to the top"
+
+Done when:
+Clicking a group heading on /tools/ folds and unfolds that group; the choice is remembered in this browser.
+With scripts off every group is open, as now.
+
+Notes:
+2026-12-08: Claude's suggestion, not yet reviewed by the maintainer. The server HTML stays the same for every viewer (docs/concepts/tools_launcher.md); folding is per browser. A possible default, for the maintainer to decide: Operator folded for visitors who are not operators.
+Rated by Claude when filed (from the item text and the code; impact awaits the maintainer).

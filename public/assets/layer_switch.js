@@ -1,13 +1,12 @@
-// LayerSetting owns the two independent switches. The head bootstrap initializes public
-// disclosures before paint. Cookie and localStorage share a timestamp; newest wins on arrival.
+// LayerSetting owns the beginner switch ("I already know this stuff"). Advanced parts follow each
+// dialog's own π (dialog_pi.js) and are never remembered, so this script always writes advanced off.
+// Cookie and localStorage share a timestamp; newest wins on arrival.
 (function () {
   'use strict';
-  var pi = document.querySelector('[data-layer-switch]');
-  var key = pi && pi.getAttribute('data-layer-storage-key');
-  if (!pi || !key) return;
-  var layer = window.forumLayer;
-  var initial = window.forumLayerLoad;
   var failure = document.querySelector('[data-layer-failure]');
+  var key = failure && failure.getAttribute('data-layer-storage-key');
+  if (!failure || !key) return;
+  var initial = window.forumLayerLoad;
   var text = failure.querySelector('[data-layer-error-text]');
   var pending = null;
   var retry = null;
@@ -26,28 +25,100 @@
 
   function publish(setting) {
     var at = Math.max(Date.now(), Number(value().split('.')[2]) + 1);
-    var raw = (setting.beginner ? '1' : '0') + '.' + (setting.advanced ? '1' : '0') + '.' + at;
+    var raw = (setting.beginner ? '1' : '0') + '.0.' + at;
     document.cookie = 'layer-hint=' + raw + '; Path=/; Max-Age=63072000; SameSite=Lax'
       + (location.protocol === 'https:' ? '; Secure' : '');
     try { localStorage.setItem(key, raw); } catch (error) { /* cookie remains usable */ }
     return raw;
   }
+  var reports = 0;
+  function view(setting) {
+    return 'beginner ' + (setting.beginner ? 'on' : 'off') + ', advanced ' + (setting.advanced ? 'on' : 'off');
+  }
+  function localTime(at) {
+    function pad(n) { return (n < 10 ? '0' : '') + n; }
+    var offset = -at.getTimezoneOffset();
+    var sign = offset < 0 ? '-' : '+';
+    offset = Math.abs(offset);
+    return at.getFullYear() + '-' + pad(at.getMonth() + 1) + '-' + pad(at.getDate())
+      + 'T' + pad(at.getHours()) + ':' + pad(at.getMinutes()) + ':' + pad(at.getSeconds())
+      + sign + pad(Math.floor(offset / 60)) + ':' + pad(offset % 60);
+  }
+  // Resource Timing keeps what the error event hides: the status (where supported) and the size.
+  function timing(href) {
+    try {
+      var entries = performance.getEntriesByName(href, 'resource');
+      var entry = entries[entries.length - 1];
+      if (!entry) return 'no entry';
+      return 'status ' + (entry.responseStatus || 'not reported') + ', transfer ' + entry.transferSize
+        + ' bytes, ' + Math.round(entry.duration) + ' ms';
+    } catch (error) {
+      return 'unavailable (' + error.name + ')';
+    }
+  }
+  // A <link> error never says why; ask the same URL again to learn the HTTP status and type.
+  function probe(href, done) {
+    var finished = false;
+    var controller = window.AbortController ? new AbortController() : null;
+    var timer = setTimeout(function () {
+      if (controller) controller.abort();
+      finish('no answer after 5 s');
+    }, 5000);
+    function finish(result) {
+      if (finished) return;
+      finished = true;
+      clearTimeout(timer);
+      done(result);
+    }
+    if (!window.fetch) { finish('fetch unavailable'); return; }
+    fetch(href, { cache: 'no-store', credentials: 'same-origin', signal: controller ? controller.signal : undefined })
+      .then(function (response) {
+        finish('HTTP ' + response.status + (response.statusText ? ' ' + response.statusText : '')
+          + ', Content-Type ' + (response.headers.get('Content-Type') || 'none'));
+      }, function (error) {
+        finish(error.name + ': ' + error.message);
+      });
+  }
   function report(error, wanted) {
+    var id = ++reports;
     retry = wanted;
     failure.hidden = false;
     failure.querySelector('details').open = false;
-    var version = document.querySelector('meta[name="app-version"]');
-    text.textContent = [
+    var meta = document.querySelector('meta[name="app-version"]');
+    var version = failure.getAttribute('data-app-version') || (meta && meta.content) || 'unavailable';
+    var worker = navigator.serviceWorker && navigator.serviceWorker.controller ? 'controls this page' : 'none';
+    var lines = [
       'Step: layer stylesheet',
       'Error: ' + error.name + ': ' + error.message,
       'Waited: ' + error.waited + ' ms',
-      'Requested view: beginner ' + (wanted.beginner ? 'on' : 'off') + ', advanced ' + (wanted.advanced ? 'on' : 'off'),
-      'Online: ' + navigator.onLine,
-      'Version: ' + (version ? version.content : 'unavailable'),
+      'Time: ' + localTime(error.at || new Date()),
+      'Page: ' + location.pathname,
+      'Stylesheet: ' + (error.href || 'not requested'),
+      'Trigger: ' + (error.trigger || 'unknown'),
+      'Previous view: ' + (error.previous ? view(error.previous) : 'none'),
+      'Requested view: ' + view(wanted)
+    ];
+    var probeLine = -1;
+    if (error.href) {
+      lines.push('Timing: ' + timing(error.href));
+      probeLine = lines.length;
+      lines.push('Probe: checking…');
+    }
+    lines.push(
+      'Service worker: ' + worker,
+      'Online (browser says): ' + navigator.onLine,
+      'Version: ' + version,
       'Authentication: not required for this public view preference',
       'Display: ' + (navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches ? 'installed app' : 'browser tab'),
       'Browser: ' + navigator.userAgent
-    ].join('\n');
+    );
+    text.textContent = lines.join('\n');
+    if (probeLine < 0) return;
+    probe(error.href, function (result) {
+      if (id !== reports) return; // A newer failure replaced this report.
+      lines[probeLine] = 'Probe: ' + result;
+      text.textContent = lines.join('\n');
+    });
   }
   function refresh(raw, local) {
     if (pending) pending.cancel();
@@ -69,7 +140,10 @@
       request.cancel();
       if (value() !== raw) { refresh(value(), false); return; }
       if (local) appliedValue = publish(applied); // Only the owner may roll back its own failed request.
-      report({ name: name, message: message, waited: Date.now() - begun }, wanted);
+      report({
+        name: name, message: message, waited: Date.now() - begun, at: new Date(), href: next.href,
+        trigger: local ? "this tab's switch" : "another tab's change", previous: applied
+      }, wanted);
     }
     next.addEventListener('load', function () {
       if (pending !== request) return;
@@ -83,7 +157,6 @@
       if (fallback) fallback.remove();
       applied = wanted;
       appliedValue = raw;
-      layer.setAdvanced(wanted.advanced);
       failure.hidden = true;
       retry = null;
     }, { once: true });
@@ -96,7 +169,7 @@
   function write(setting) {
     var raw = publish(setting);
     if (value() !== raw) {
-      report({ name: 'CookieError', message: 'Browser did not retain the view cookie', waited: 0 }, setting);
+      report({ name: 'CookieError', message: 'Browser did not retain the view cookie', waited: 0, trigger: "this tab's switch", previous: applied }, setting);
       return;
     }
     refresh(raw, true);
@@ -104,13 +177,6 @@
   function plainClick(event) {
     return event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey;
   }
-  pi.addEventListener('click', function (event) {
-    if (!plainClick(event)) return;
-    event.preventDefault();
-    var setting = decode(value());
-    setting.advanced = !setting.advanced;
-    write(setting);
-  });
   document.addEventListener('click', function (event) {
     var target = event.target instanceof Element ? event.target.closest('[data-layer-beginner]') : null;
     if (!target || !plainClick(event)) return;
@@ -147,7 +213,6 @@
   });
   initial.onFailure = function (error) {
     applied = decode('1.0.0');
-    layer.setAdvanced(false);
     report(error, decode(value()));
   };
   if (initial.state === 'failed') initial.onFailure(initial.error);

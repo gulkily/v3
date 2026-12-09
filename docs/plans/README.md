@@ -9,6 +9,7 @@ workflow meaning. Missing steps are not reconstructed. Standalone assessments,
 checklists, and proposals remain at the top level or in the collections below.
 
 ## Awaiting review before merge
+- [Layer failure details](layer_failure_details/layer_failure_details_one_shot.md) — one-shot: a failed π switch names the stylesheet URL, page, time, version, trigger, and probes the URL for the HTTP status the error event hides.
 - [Import failure reason](import_failure_reason/import_failure_reason_one_shot.md) — PF-20261122-B01: keep the actual reason instead of elapsed time.
 - [Composer formatting label](compose_formatted_text/compose_formatted_text_one_shot.md) — call the formatting switch “Formatted text”.
 - [Rap Club poster typography](rap_club_poster_type/rap_club_poster_type_one_shot.md) — heavier display lettering for both Underground themes.
@@ -19,6 +20,7 @@ checklists, and proposals remain at the top level or in the collections below.
 - [Rebuild resume review handoff](rebuild_resume_review/rebuild_resume_review_one_shot.md) — three locally reproduced recovery and promotion issues for the coding agent on PR #576.
 - [Rebuild resume fixes](rebuild_resume_fixes/rebuild_resume_fixes_one_shot.md) — one-shot fixing the review handoff's three findings on PR #576: stamp the starting HEAD, start over when the scratch file is lost, guard the slice's requeue by claim.
 - [Wait page design](wait_page_design/wait_page_design_step4_implementation_summary.md) — cycle 3 of the [schema rebuild checklist](schema_rebuild_checklist.md): the wait page in the site's own layout and theme (saved after each rebuild, filled in without the read model), with live progress and time left, the top Zen meme, "Read the saved copy" for signed-in readers, and the installed app's kept pages. Built (Steps 1–4); production check pending.
+- [Deploy prebuild](deploy_prebuild/deploy_prebuild_step4_implementation_summary.md) — cycle 4 (4a) of the [schema rebuild checklist](schema_rebuild_checklist.md): a schema-bump deploy returns at once, the old code keeps serving while the new code builds its read model in a second checkout, and the switch happens on its own; today's switch-then-rebuild stays behind a flag. Built (Steps 1–4); the commit-range catch-up is cycle 4b; production check pending.
 - [Schema change visibility](schema_change_visibility/schema_change_visibility_one_shot.md) — one-shot: plans, PRs and commits call out read-model schema changes up front, a test fails when the schema changes without a spec entry, and new columns must justify why existing data can't serve.
 - [Revert agent opt-out](revert_agent_opt_out/revert_agent_opt_out_one_shot.md) — one-shot: undoes the agent opt-out feature (#547) with a revert commit; **read-model schema change** (drops two `posts` columns, schema 59).
 - [ZenMemes ensō icon](zenmemes_enso_icon/zenmemes_enso_icon_one_shot.md) — one-shot: the ZenMemes favicon, app icons and launch images become an ensō brush circle instead of the letter Z.
@@ -243,7 +245,7 @@ checklists, and proposals remain at the top level or in the collections below.
 
 [Read-model rebuild checklist](read_model_rebuild_checklist.md) — three cycles so full rebuilds stop stalling pages: `rebuild_availability` (busy page instead of hangs; deploy queues its rebuild), `retraction_speed`, `background_rebuild`.
 
-[Schema rebuild checklist](schema_rebuild_checklist.md) — five cycles so a schema bump's rebuild always finishes, can resume, shows a finished-looking wait page and, with prebuild, never takes the site down: `rebuild_liveness`, `rebuild_resume`, `wait_page_design`, `deploy_prebuild`, then profiling if still slow.
+[Schema rebuild checklist](schema_rebuild_checklist.md) — six cycles so a schema bump's rebuild always finishes, can resume, shows a finished-looking wait page and, with prebuild, never takes the site down: `rebuild_liveness`, `rebuild_resume`, `wait_page_design`, `deploy_prebuild`, `deploy_prebuild_catchup` (a switch in seconds however busy the site is), then profiling if still slow.
 
 [Rebuild triggers checklist](rebuild_triggers_checklist.md) — every remaining write or command that still runs a full read-model rebuild, most frequent first, to remove one at a time.
 
@@ -264,6 +266,7 @@ checklists, and proposals remain at the top level or in the collections below.
 [Request register](production_feedback_register.md) — current tracking for migrated requests; [intake and update guide](../reference/production_feedback_management.md). Older inventories are linked from the register and await reconciliation.
 
 ## Feature folders
+- [Per-dialog π](dialog_pi/dialog_pi_step3_development_plan.md) — Steps 1–3 approved, Step 4 built (PR #600; deploy and iPhone check pending): each page's main dialog gets its own quiet π that shows only that dialog's advanced parts and resets on every load; the global π is removed and the flag retitled.
 - [Pi button expansion](pi_button_expansion/pi_button_expansion_step4_implementation_summary.md) — main integration of automatic public disclosure expansion and advanced Rap Club page context; deployment and real Safari acceptance pending.
 
 - [Layered interface](layered_interface/layered_interface_step3_development_plan.md) — Steps 1–3 approved; Stages 1–6 built, iPhone check pending after deploy: mitrapclub starts in a basic view (tracks queue, share box, next meeting); a small π in the bottom-right corner switches to the full board. Pages stay cached and one small `/layer.css` varies by a cookie, mirrored in localStorage so other tabs switch at once; works without scripts.
@@ -898,3 +901,5 @@ and repair its navigation and affected references. See the
 - [Rebuild saves the wait page](rebuild_wait_page/rebuild_wait_page_one_shot.md) — one-shot: `./v3 rebuild` refreshes the saved wait page like queued rebuilds do (Dec 2026).
 - [/account/ redirects to the Key page](account_redirect/account_redirect_one_shot.md) — one-shot: `/account` and `/account/` redirect to `/account/key/` instead of 404 (PF-20261206-B02).
 - [/account/ shows the Account page](account_page/account_page_one_shot.md) — one-shot follow-up: `/account/` serves the Account page itself instead of redirecting to `/account/key/` (PF-20261206-B02).
+- [Quill reads signed DMs and sends DMs](quill_dm_send/quill_dm_send_one_shot.md) — one-shot: `messages` no longer drops signed DMs whose sender key is unknown, and `send-dm` sends one, in all three Quill clients (Dec 2026).
+- [Tagset tags keep their case](tagset_tag_case/tagset_tag_case_one_shot.md) — one-shot: buttons unlocked by tagsets show the tag as written instead of capitalizing it (Dec 2026).

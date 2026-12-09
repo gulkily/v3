@@ -10,6 +10,8 @@ const UPDATE_URL = "/offline/update.sqlite3";
 const OFFLINE_HEALTH_URL = "/offline/";
 const OFFLINE_READER_URL = "/offline/reader/";
 const OFFLINE_OUTBOX_URL = "/tools/outbox/";
+// Shown offline, at the address asked for, when this device holds nothing for it.
+const OFFLINE_MISSING_URL = "/offline/missing/";
 // The compose pages are cached as they render with no target, and served offline at their usual addresses.
 const COMPOSE_THREAD_URL = "/compose/thread";
 const COMPOSE_REPLY_URL = "/compose/reply";
@@ -130,7 +132,9 @@ async function refreshOfflineReader(extraUrls) {
   const outbox = await fetchOfflineResource(OFFLINE_OUTBOX_URL, "offline outbox page");
   const composeThread = await fetchOfflineResource(COMPOSE_THREAD_URL, "offline new post page");
   const composeReply = await fetchOfflineResource(COMPOSE_REPLY_URL, "offline reply page");
-  const pages = [shell, health, outbox, composeThread, composeReply];
+  // Not required for the reader: a server without the page leaves the browser's error as before.
+  const missing = await fetchOfflineResource(OFFLINE_MISSING_URL, "offline not-on-device page").catch(() => null);
+  const pages = [shell, health, outbox, composeThread, composeReply, ...(missing ? [missing] : [])];
   const shellBodies = await Promise.all(pages.map((response) => response.clone().text()));
   const assetUrls = await Promise.all(pages.map(async (response) => {
     const html = await response.clone().text();
@@ -151,9 +155,11 @@ async function refreshOfflineReader(extraUrls) {
     [OFFLINE_OUTBOX_URL, outbox],
     [COMPOSE_THREAD_URL, composeThread],
     [COMPOSE_REPLY_URL, composeReply],
+    ...(missing ? [[OFFLINE_MISSING_URL, missing]] : []),
   ]);
   await refreshSnapshot();
-  await storeRevision(await revisionFromBodies(shellBodies));
+  // The revision covers the pages currentRevision() checks; the not-on-device page is optional.
+  await storeRevision(await revisionFromBodies(shellBodies.slice(0, 5)));
 }
 
 async function refreshSnapshot() {
@@ -285,9 +291,13 @@ const INSTANT_FALLBACK_MS = 3000;
 const INSTANT_KEPT_LIMIT = 150;
 
 async function navCopyTarget(request) {
-  if (request.method !== "GET" || self.navigator.onLine === false) return null;
+  // Offline too: a kept copy answers, and its background refresh simply fails.
+  if (request.method !== "GET") return null;
   const url = new URL(request.url);
-  if (url.origin !== self.location.origin || url.search) return null;
+  if (url.origin !== self.location.origin) return null;
+  // A copy is kept under its full address, so view, sort and page links get their own.
+  // A reload for a new version, or a bootstrap, always asks the network.
+  if (url.searchParams.has("__v") || url.searchParams.has(BOOTSTRAP_QUERY_PARAMETER)) return null;
   if (!(await caches.has(NAV_COPY_CACHE))) return null;
   const cache = await caches.open(NAV_COPY_CACHE);
   const instant = Boolean(await cache.match(cacheKey(INSTANT_LAUNCH_KEY)));
@@ -296,7 +306,41 @@ async function navCopyTarget(request) {
   const reader = instant && supportsOfflineNavigation(url);
   if (!paths.includes(url.pathname) && !reader) return null;
   url.hash = "";
-  return { cache, key: url.href, path: url.pathname, reader };
+  return { cache, key: url.href, path: url.pathname + url.search, reader };
+}
+
+// Idle fetches (instant_taps): copies of listed pages this device lacks, one at a time, so
+// a first tap on them is answered at once. A copy younger than NAV_COPY_FRESH_MS is left alone.
+const NAV_COPY_FRESH_MS = 5 * 60 * 1000;
+const NAV_COPY_WARM_LIMIT = 24;
+let navCopyWarming = null;
+// Addresses the server marks no-store (or answers with an error) are not fetched again while this worker lives.
+const navCopyUnkeepable = new Set();
+
+async function warmNavCopies(extra) {
+  if (!(await caches.has(NAV_COPY_CACHE))) return 0;
+  const cache = await caches.open(NAV_COPY_CACHE);
+  const listed = await cache.match(cacheKey(NAV_COPY_PATHS_KEY));
+  const paths = listed ? (await listed.text()).split("\n").filter(Boolean) : [];
+  const addresses = [...new Set([...paths, ...extra.filter((address) => paths.includes(new URL(address, self.location.origin).pathname))])];
+  let fetched = 0;
+  for (const address of addresses.slice(0, NAV_COPY_WARM_LIMIT)) {
+    if (self.navigator.onLine === false) break;
+    const url = new URL(address, self.location.origin);
+    if (url.origin !== self.location.origin || navCopyUnkeepable.has(url.href)) continue;
+    const kept = await cache.match(url.href);
+    const at = kept ? Date.parse(kept.headers.get("Date") || "") : NaN;
+    if (kept && Number.isFinite(at) && Date.now() - at < NAV_COPY_FRESH_MS) continue;
+    try {
+      const response = await fetch(url.href, { credentials: "same-origin", headers: { Accept: "text/html" } });
+      if (!keepable(response)) { navCopyUnkeepable.add(url.href); continue; }
+      await keepCopy({ cache, key: url.href, path: url.pathname + url.search }, response);
+      fetched += 1;
+    } catch (error) {
+      break; // the connection dropped; try again on the next launch
+    }
+  }
+  return fetched;
 }
 
 function isCopyControlKey(url) {
@@ -353,6 +397,13 @@ async function offlineFallback(request) {
   return (await cachedResponse(await caches.open(CACHE_NAME), fallbackUrl)) || null;
 }
 
+// Offline with nothing kept for a same-origin page: the in-app not-on-device page, never the
+// browser's error. Only when the network failed; a wait page or an error page from the server stays.
+async function notOnDevicePage(request) {
+  if (request.method !== "GET" || new URL(request.url).origin !== self.location.origin) return null;
+  return (await cachedResponse(await caches.open(CACHE_NAME), OFFLINE_MISSING_URL)) || null;
+}
+
 async function networkFirstNavigation(event) {
   const request = event.request;
   // Settle the preload even when another response answers, so the browser does not cancel it noisily.
@@ -387,7 +438,7 @@ async function networkFirstNavigation(event) {
     if (target && !reader && keepable(response)) event.waitUntil(keepCopy(target, response.clone()).catch(() => {}));
     return response;
   } catch (error) {
-    const page = await offlineFallback(request);
+    const page = (await offlineFallback(request)) || (await notOnDevicePage(request));
     if (page) return page;
     throw error;
   }
@@ -399,6 +450,14 @@ self.addEventListener("message", (event) => {
     const refresh = navCopyRefreshes.get(event.data.path);
     if (!refresh) { port.postMessage({ type: "nav-copy-status", version: null }); return; }
     event.waitUntil(refresh.then((version) => port.postMessage({ type: "nav-copy-status", version: version || null })));
+    return;
+  }
+  if (event.data && event.data.type === "warm-nav-copies") {
+    const extra = Array.isArray(event.data.extra) ? event.data.extra.filter((address) => typeof address === "string") : [];
+    if (!navCopyWarming) {
+      navCopyWarming = warmNavCopies(extra).catch(() => 0).finally(() => { navCopyWarming = null; });
+    }
+    event.waitUntil(navCopyWarming);
     return;
   }
   if (event.data && event.data.type === "early-fetch" && typeof event.data.url === "string") {

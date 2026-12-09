@@ -29,7 +29,7 @@ final class RecentPageController
             'post_id',
         );
         $pagination = PageNavigation::numbered('/recent/', [], $number, $page['has_next'], $page['items'] === []);
-        return $this->routeServices->renderPageTemplate('recent.php', ['items'=>$page['items'], 'pagination'=>$pagination, 'paginationError'=>null], 'Recent', 'recent');
+        return $this->routeServices->renderPageTemplate('recent.php', ['items'=>$page['items'], 'pagination'=>$pagination, 'paginationError'=>null, 'listingQuery' => $this->listingQuery(false)], 'Recent', 'recent');
     }
 
     /**
@@ -57,7 +57,7 @@ final class RecentPageController
             $tiles[] = $item + ['image' => $image, 'caption' => $untitled ? '' : (string) $item['context_title']];
         }
         $pagination = PageNavigation::numbered('/gallery/', [], $number, $page['has_next'], $page['items'] === []);
-        return $this->routeServices->renderPageTemplate('gallery.php', ['tiles'=>$tiles, 'pagination'=>$pagination, 'paginationError'=>null], 'Gallery', 'gallery', $tiles === [] ? [] : ['/assets/gallery_zoom.js']);
+        return $this->routeServices->renderPageTemplate('gallery.php', ['tiles'=>$tiles, 'pagination'=>$pagination, 'paginationError'=>null, 'listingQuery' => $this->listingQuery(true)], 'Gallery', 'gallery', $tiles === [] ? [] : ['/assets/gallery_zoom.js']);
     }
 
     /** @param list<string> $tags */
@@ -76,10 +76,21 @@ final class RecentPageController
 
         return $this->routeServices->renderPageTemplate(
             'gallery.php',
-            ['zenThreads' => $threads, 'pagination' => $pagination, 'paginationError' => null],
+            ['zenThreads' => $threads, 'pagination' => $pagination, 'paginationError' => null,
+                'listingQuery' => $tags !== [] && \ForumRewrite\View\LayerSetting::enabled($this->routeServices->featureFlags()) && \ForumRewrite\SiteProfileRegistry::listingQuery()
+                    ? \ForumRewrite\Tools\ListingQuery::context('zen-memes', 'Zen memes', ...\ForumRewrite\ReadModel\ZenStrip::listSql($tags))
+                    : null],
             'Zen memes',
             'gallery',
         );
+    }
+
+    /** View query in the list's π layer (dialog_pi): the query page() runs. */
+    private function listingQuery(bool $imagesOnly): ?array
+    {
+        return \ForumRewrite\View\LayerSetting::enabled($this->routeServices->featureFlags()) && \ForumRewrite\SiteProfileRegistry::listingQuery()
+            ? \ForumRewrite\Tools\ListingQuery::context($imagesOnly ? 'gallery' : 'recent', $imagesOnly ? 'Gallery' : 'Recent', RecentPostRepository::listSql($imagesOnly))
+            : null;
     }
 
     /** The page holding a `with` post on Recent or Gallery; null shows the list normally. */

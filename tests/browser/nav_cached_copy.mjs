@@ -111,7 +111,9 @@ try {
   assert.equal(await page.getAttribute('html', 'data-nav-cached-copy'), '1');
   await go(page, '/users/');
   await go(page, '/threads/');
-  await until(async () => JSON.stringify(await kept(page)) === JSON.stringify(['/threads/', '/users/']), 'copies of /threads/ and /users/');
+  // Idle fetches (instant_taps) may add the other navbar pages too.
+  const has = async (...paths) => { const list = (await kept(page)) || []; return paths.every((path) => list.includes(path)); };
+  await until(() => has('/threads/', '/users/'), 'copies of /threads/ and /users/');
   const before = await version(page);
   const codeVersion = await appVersion(page);
 
@@ -158,15 +160,16 @@ try {
   await page.evaluate(() => window.dispatchEvent(new Event('forum:identity-changed')));
   await until(async () => JSON.stringify(await kept(page)) === '[]', 'copies dropped');
   await go(page, '/users/'); await go(page, '/threads/');
-  await until(async () => JSON.stringify(await kept(page)) === JSON.stringify(['/threads/', '/users/']), 'copies made again');
+  await until(() => has('/threads/', '/users/'), 'copies made again');
 
   // Copies answer with the server gone; pages outside the navbar never come from a copy.
   on.server.kill('SIGKILL'); await once(on.server, 'exit');
   await go(page, '/users/');
   assert.ok(await page.locator('.site-header .nav-link.is-active[href="/users/"]').count() > 0, 'Users from its copy');
   assert.equal(await page.locator('[data-offline-reader]').count(), 0, 'not the offline reader');
-  const about = await page.goto(on.base + '/about/').catch((error) => error);
-  assert.ok(about instanceof Error, 'About is not a navbar page and has no copy');
+  // About is not a navbar page and has no copy: the network fails, so the not-on-device page answers.
+  await page.goto(on.base + '/about/');
+  assert.ok(await page.locator('[data-offline-missing]').count() > 0, 'About has no copy');
 
   assert.deepEqual(errors, []);
   await context.close();

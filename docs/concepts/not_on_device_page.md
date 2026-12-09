@@ -1,0 +1,8 @@
+# Not-on-device page
+
+Purpose: Keep an offline tap inside the site, with its nav, when the device holds nothing for that address, instead of the browser's "can't open the page" error.
+Scenario: In airplane mode Ilya taps a link to `/docs/`, which the app has never saved. The worker's network request fails and no [kept copy](kept_page_copies.md), compose page, outbox, health page or offline reader fits, so it answers at `/docs/` with this page: the site's layout and nav, "Not on this device yet", the address asked for, links to the Board and "What's on this device" (`/offline/`), and Try again. When the connection returns, the page reloads the address by itself.
+Rules: shown only when the network request failed; a wait page or a server error still shows as itself. The page is `/offline/missing/`, rendered signed out and saved with the offline reader's pages; a server without it leaves the browser's error as before. The side pane ([open beside](open_beside.md)) treats it like the browser's error and shows its own "could not be loaded" note.
+Sources: [controller](../../src/ForumRewrite/Http/OfflineReaderController.php) (`missing`), [template](../../templates/pages/offline_missing.php), [script](../../public/assets/offline_missing.js), [worker](../../public/service_worker.js) (`notOnDevicePage`, `refreshOfflineReader`), [side pane](../../public/assets/open_beside.js), [browser check](../../tests/browser/instant_taps.mjs), [worker test](../../tests/OfflineNavigationWorkerTest.php), [plans](../plans/instant_taps/instant_taps_step4_implementation_summary.md).
+
+*— Claude · 2026-12-09 UTC · Model: Claude Opus 5.5 (claude-opus-5-5)*

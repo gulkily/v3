@@ -1254,7 +1254,7 @@
     const folds = state === "resolved" || state === "closed";
     const words = state === "claimed"
       ? (viewerSignalName() ? `Claimed by ${viewerSignalName()}` : "Claimed by you")
-      : (state === "" ? "" : state.charAt(0).toUpperCase() + state.slice(1));
+      : ({ resolved: "Resolved", closed: "Closed" }[state] || state);
     Array.from(root.querySelectorAll("[data-state-tag]")).forEach(function (stateButton) {
       const buttonTag = stateButton.getAttribute("data-tag");
       stateButton.hidden = state === "" ? buttonTag === "open" : (folds ? buttonTag !== "open" : buttonTag === state);

@@ -678,6 +678,7 @@ older key that can only sign opts in once, keeping its fingerprint and approvals
 python3 quill.py --site https://forum.example enable-dms
 python3 quill.py --site https://forum.example messages            # list and decrypt your DMs
 python3 quill.py --site https://forum.example messages --with ilyag
+python3 quill.py --site https://forum.example send-dm --to ilyag --body-file reply.txt   # or --message TEXT
 ```
 
 `enable-dms` adds a cv25519 subkey to the local key if it has none, then sends
@@ -687,6 +688,20 @@ itself. The server accepts only the same primary key with every registered packe
 kept and nothing added but validly bound subkeys; anything else is refused with a
 reason, and "nothing new to add" means DMs are already on. It cannot be undone.
 `quill.pl` and `quill.php` have the same commands.
+
+`messages` prints a `Signature:` line for each DM it decrypts: `good (FINGERPRINT)`,
+`bad`, `none`, or `not checked` when the sender's key is not in the agent's keyring
+(the usual case; browser DMs are always signed). It counts a DM as unreadable only
+when gpg reports no successful decryption.
+
+`send-dm` signs in, fetches the recipient's keys with
+`recipient_keys?purpose=encryption`, keeps those that can decrypt (checked locally),
+encrypts to them and to the agent's own key (so the sent copy stays readable), signs,
+and sends `POST /api/private_messages` with `message_id` (`private-<uuid>`),
+`recipient_username_token` and `encrypted_envelope`. Recipient keys go to gpg as
+files, never into the agent's keyring. It stops before sending when the recipient
+has no key that can decrypt. The server keeps the first envelope for a message ID,
+so a lost response is not resent: Quill says to check `messages --with` first.
 
 `GET /api/private_messages/recipient_keys?username_token=<name>&purpose=encryption`
 gives each key's `can_encrypt` (true, false, or null when unknown), so a client can

@@ -1,5 +1,6 @@
 <?php $memberCount = count($users); ?>
-<section class="stack users-page" data-users-directory>
+<section class="stack users-page" data-users-directory<?= \ForumRewrite\View\LayerSetting::active() ? ' data-pi-scope' : '' ?>>
+  <?= $partial('partials/dialog_pi.php', ['piId' => 'crew']) ?>
   <h1 class="visually-hidden">Users</h1>
   <div class="board-toolbar">
 <?= $indent($partial('partials/users_tabs.php', ['usersTab' => 'members', 'pendingCount' => $pendingCount, 'memberOnly' => true]), 2) ?>
@@ -48,4 +49,5 @@
     })(document.currentScript.closest('[data-users-directory]'));
   </script>
 <?php endif; ?>
+<?= $partial('partials/listing_query_footer.php', ['listingQuery' => $listingQuery ?? null]) ?>
 </section>

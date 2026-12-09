@@ -5,7 +5,7 @@
 $tagsets = \ForumRewrite\Support\Tagsets::forApplication();
 foreach ($unlockedPostTags as $unlockedTag):
     $isState = $tagsets->exclusiveGroupOf($unlockedTag) !== null;
-    $label = $isState ? \ForumRewrite\Support\PostStateView::buttonLabel($unlockedTag, $postResolution) : ucfirst($unlockedTag);
+    $label = $isState ? \ForumRewrite\Support\PostStateView::buttonLabel($unlockedTag, $postResolution) : $unlockedTag;
     $appliedLabel = $isState ? \ForumRewrite\Support\PostStateView::appliedLabel($unlockedTag, $postResolution) : $label;
     $hidden = $isState && \ForumRewrite\Support\PostStateView::buttonHidden($unlockedTag, $postResolution);
 ?>

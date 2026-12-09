@@ -25,36 +25,34 @@ final class LayerSettingTest
         assertSame(['beginner' => true, 'advanced' => false, 'at' => 0], LayerSetting::defaults());
     }
 
-    public function testStylesheetHidesEachGroupByTheTwoSwitches(): void
+    public function testStylesheetHidesOnlyBeginnerPartsAndIgnoresTheAdvancedDigit(): void
     {
         $css = static fn (bool $beginner, bool $advanced): string
             => LayerSetting::stylesheet(['beginner' => $beginner, 'advanced' => $advanced, 'at' => 1]);
 
-        // Default: beginner tips show; advanced parts and their tips are hidden.
-        $default = $css(true, false);
-        assertStringContains('.layer-advanced, .layer-advanced-beginner { display: none !important; }', $default);
-        assertStringNotContains('.layer-beginner,', $default);
-
-        // Both on: no layer group is hidden (other view rules can hide redundant controls).
-        foreach (['beginner', 'advanced', 'advanced-beginner'] as $group) {
-            assertStringNotContains('.layer-' . $group . ' { display: none', $css(true, true));
+        // Advanced parts are never hidden here: each dialog's π does that in site.css.
+        foreach ([[true, false], [true, true], [false, false], [false, true]] as [$beginner, $advanced]) {
+            assertStringNotContains('.layer-advanced,', $css($beginner, $advanced));
+            assertStringNotContains('.layer-advanced {', $css($beginner, $advanced));
+            assertStringNotContains('layer-pi', $css($beginner, $advanced));
         }
+        assertStringNotContains('display: none', $css(true, false));
+        assertSame($css(true, false), $css(true, true), 'the advanced digit changes nothing');
 
-        // "I already know this stuff" with advanced on: only the tips go.
-        assertStringContains('.layer-beginner, .layer-advanced-beginner { display: none !important; }', $css(false, true));
-
-        // Both off: everything but base.
-        assertStringContains('.layer-beginner, .layer-advanced, .layer-advanced-beginner { display: none !important; }', $css(false, false));
+        // "I already know this stuff": the tips go.
+        assertStringContains('.layer-beginner, .layer-advanced-beginner { display: none !important; }', $css(false, false));
+        assertSame($css(false, false), $css(false, true));
     }
 
-    public function testSwitchFlipsAdvancedKeepsBeginnerAndStampsTheTime(): void
+    public function testSwitchTurnsBeginnerOffAndOnAndNeverTurnsAdvancedOn(): void
     {
         $start = ['beginner' => true, 'advanced' => false, 'at' => 5];
-        assertSame(['beginner' => true, 'advanced' => true, 'at' => 9], LayerSetting::applySwitch($start, 'advanced', null, 9));
+        // Old global-π links are accepted and leave advanced off.
+        assertSame(['beginner' => true, 'advanced' => false, 'at' => 9], LayerSetting::applySwitch($start, 'advanced', null, 9));
         assertSame(['beginner' => true, 'advanced' => false, 'at' => 10], LayerSetting::applySwitch(
-            LayerSetting::applySwitch($start, 'advanced', null, 9), 'advanced', null, 10,
+            ['beginner' => true, 'advanced' => true, 'at' => 5], 'advanced', null, 10,
         ));
-        // "I already know this stuff" turns beginner off and leaves advanced alone.
+        // "I already know this stuff" turns beginner off.
         assertSame(['beginner' => false, 'advanced' => false, 'at' => 11], LayerSetting::applySwitch($start, '', '0', 11));
         assertSame(['beginner' => true, 'advanced' => false, 'at' => 12], LayerSetting::applySwitch($start, 'nonsense', 'x', 12));
 
@@ -70,18 +68,6 @@ final class LayerSettingTest
         foreach ([null, '', 'https://evil.example/', '//evil.example/', '/\\evil.example', "/a\nb", 'threads'] as $bad) {
             assertSame('/', LayerSetting::safeReturnPath($bad), var_export($bad, true));
         }
-    }
-
-    public function testPiIsLitOnlyWhileAdvancedIsOn(): void
-    {
-        $off = LayerSetting::stylesheet(['beginner' => true, 'advanced' => false, 'at' => 1]);
-        $on = LayerSetting::stylesheet(['beginner' => true, 'advanced' => true, 'at' => 1]);
-        assertStringContains('.layer-pi { position: fixed; right: calc(env(safe-area-inset-right, 0px) + 6px); bottom: calc(env(safe-area-inset-bottom, 0px) + 6px);', $off);
-        assertStringContains('width: 44px; height: 44px; border: 2px solid var(--link, currentColor); border-radius: 50%;', $off);
-        assertStringContains('opacity: 0.85; font-size: 1.5rem;', $off);
-        assertStringNotContains('--active-bg', $off);
-        assertStringContains('background: var(--active-bg, var(--link, currentColor)); color: var(--active-ink, Canvas)', $on);
-        assertStringContains(':root a.layer-pi[data-layer-switch], :root a.layer-pi[data-layer-switch]:hover, :root a.layer-pi[data-layer-switch]:focus-visible { opacity: 1;', $on);
     }
 
     public function testStorageKeyIsPerSite(): void
@@ -127,11 +113,11 @@ final class LayerSettingTest
 
                 // Turned on: the stylesheet follows the cookie.
                 $flags(true);
-                assertStringContains('beginner on, advanced off', $get('/layer.css'), $siteId);
-                $_COOKIE = [LayerSetting::COOKIE => '1.1.1764860000000'];
-                assertStringContains('beginner on, advanced on', $get('/layer.css'), $siteId);
+                assertStringContains('beginner on (from the layer-hint cookie)', $get('/layer.css'), $siteId);
+                $_COOKIE = [LayerSetting::COOKIE => '0.1.1764860000000'];
+                assertStringContains('beginner off (from the layer-hint cookie)', $get('/layer.css'), $siteId);
                 $_COOKIE = [LayerSetting::COOKIE => 'nonsense'];
-                assertStringContains('beginner on, advanced off', $get('/layer.css'), $siteId);
+                assertStringContains('beginner on (from the layer-hint cookie)', $get('/layer.css'), $siteId);
 
                 // The page links the stylesheet but does not change with the cookie: caches stay shared.
                 $_COOKIE = [];
@@ -152,16 +138,19 @@ final class LayerSettingTest
                 assertTrue(str_contains($board, 'class="nav board-controls-nav layer-advanced"') || str_contains($board, 'class="board-toolbar layer-advanced"'), $siteId . ': board controls are advanced');
                 assertTrue(preg_match('#class="nav-link( is-active)?" href="/threads/"#', $board) === 1, $siteId . ': Board nav item is base, so the composer is reachable without the π');
                 assertTrue(preg_match('#class="nav-link( is-active)? layer-beginner" href="/about/"#', $board) === 1, $siteId . ': About nav item is beginner');
-                assertStringContains('class="theme-menu layer-advanced"', $board, $siteId);
+                // Header extras are base now that there is no global π.
+                assertStringContains('<div class="theme-menu" data-role="theme-menu">', $board, $siteId);
+                assertStringNotContains('app-version-banner layer-advanced', $board, $siteId);
+                assertTrue(preg_match('#class="nav-link( is-active)? layer-advanced" href="/recent/"#', $board) !== 1, $siteId . ': Recent is base');
                 $item = $get('/posts/reply-001');
                 assertStringContains('<p class="post-back-link"><a href="/threads/root-001#post-reply-001">Back to thread</a></p>', $item, $siteId);
                 assertStringContains('<article class="card layer-advanced">', $item, $siteId);
-                // Stage 3: the π, a plain link that works without scripts.
-                assertStringContains('<a class="layer-pi" href="/layer?toggle=advanced&amp;return=%2Fposts%2Freply-001" aria-label="Switch advanced view" data-layer-switch data-layer-storage-key="forum-' . $siteId . '-layer">π</a>', $item, $siteId);
+                // dialog_pi: no global corner π; old links still land and leave advanced off.
+                assertStringNotContains('layer-pi', $item, $siteId);
+                assertStringNotContains('data-layer-switch', $item, $siteId);
+                assertStringContains('data-layer-storage-key="forum-' . $siteId . '-layer"', $item, $siteId);
                 $_SERVER['REQUEST_URI'] = '/layer?toggle=advanced&return=%2Fposts%2Freply-001';
-                assertStringContains('Advanced view on.', $get('/layer?toggle=advanced&return=%2Fposts%2Freply-001'), $siteId);
-                $_COOKIE = [LayerSetting::COOKIE => '1.1.1764860000000'];
-                assertStringContains('Advanced view off.', $get('/layer?toggle=advanced&return=%2F'), $siteId);
+                assertStringContains('Look for the π', $get('/layer?toggle=advanced&return=%2Fposts%2Freply-001'), $siteId);
                 $_COOKIE = [];
                 // Stage 5: beginner shortcuts on the board, with a ✕ that turns beginner off only.
                 $board = $get('/threads/');

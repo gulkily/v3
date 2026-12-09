@@ -1,5 +1,6 @@
 <?php $composerAtBottom = ($composerPosition ?? 'top') === 'bottom'; ?>
-<section class="stack thread-list">
+<section class="stack thread-list"<?= \ForumRewrite\View\LayerSetting::active() ? ' data-pi-scope' : '' ?>>
+  <?= $partial('partials/dialog_pi.php', ['piId' => 'board']) ?>
 <?php if (($zenStrip ?? null) !== null): ?>
 <?= $indent($partial('partials/zen_strip.php', $zenStrip), 1) ?>
 <?php endif; ?>
@@ -34,7 +35,7 @@
 <?php endif; ?>
 <?= $partial('partials/qdb_moderation_access.php', ['qdbModerationActors' => $boardCardData['qdbModerationActors'] ?? []]) ?>
 <?php foreach ($threads as $thread): ?>
-<?= $indent($partial($boardCardPartial, ['thread' => $thread] + $boardCardData), 1) ?>
+<?= $indent($partial($boardCardPartial, ['thread' => $thread, 'rowMoreLine' => true] + $boardCardData), 1) ?>
 <?php endforeach; ?>
 <?php if (!empty($pagination)): ?>
 <?= $indent($partial('partials/board_pagination_nav.php', ['pagination' => $pagination]), 0) ?>
@@ -42,12 +43,12 @@
 <?php if ($composerAtBottom): ?>
 <?= $composer ?>
 <?php endif; ?>
+<?php if (!empty($listingQuery)): ?>
+  <footer class="listing-query-footer<?= \ForumRewrite\View\LayerSetting::cls('advanced') ?>">
+<?= $partial('partials/query_action.php', $listingQuery) ?>
+  </footer>
+<?php endif; ?>
 </section>
 <?php if ($boardFooterPartial !== null): ?>
 <?= $partial($boardFooterPartial, ['qdbQuoteCount' => $qdbQuoteCount, 'qdbPendingCount' => $qdbPendingCount ?? null]) ?>
-<?php endif; ?>
-<?php if (!empty($listingQuery)): ?>
-<footer class="listing-query-footer<?= \ForumRewrite\View\LayerSetting::cls('advanced') ?>">
-<?= $partial('partials/query_action.php', $listingQuery) ?>
-</footer>
 <?php endif; ?>
