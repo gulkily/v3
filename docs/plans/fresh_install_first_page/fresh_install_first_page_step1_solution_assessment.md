@@ -2,12 +2,14 @@
 
 Debug mode: enabled (project marker). [Debug log](./fresh_install_first_page_debug_log.md)
 
-Effort study: `railspike-effort` / `v3/fresh_install_first_page`; host ledger [fresh_install_first_page.md](./effort_ledger/fresh_install_first_page.md). Standing P2 enrollment. New cycle.
+Effort study: `railspike-effort` / `v3/fresh_install_first_page`; host ledger [fresh_install_first_page.md](../effort_ledger/fresh_install_first_page.md). Standing P2 enrollment. New cycle.
 Extended estimates: enabled
 
 **Cycle estimate: 0.6**
 
-Epic: item 1 of the [fresh install checklist](./fresh_install_checklist.md). Feedback: PF-20261130-F10. Base: `main` at `edf2e45`.
+Approved Step 1 (Ilya, 2026-12-09): "approved step 1", the recommendation as written. Option B; the open question was not answered, so "Go to the board" does not end fresh mode and nothing is stored.
+
+Epic: item 1 of the [fresh install checklist](../fresh_install_checklist.md). Feedback: PF-20261130-F10. Base: `main` at `edf2e45`.
 
 # Step 1: Solution Assessment — Fresh install first page
 
@@ -40,10 +42,10 @@ Item 8 is about every first visit on any instance: a bare page that says the sit
 
 ## Concepts touched
 
-- [Local development import](../concepts/local_development_import.md): its entry moves off `/`; every option.
-- [Local development server](../concepts/local_development_server.md): the terminal header names the development page; every option.
-- [Site profile](../concepts/site_profile.md): the `gettingStarted` page; B and C.
-- [Visitor intro](../concepts/visitor_intro.md): the greeting on the board; A.
+- [Local development import](../../concepts/local_development_import.md): its entry moves off `/`; every option.
+- [Local development server](../../concepts/local_development_server.md): the terminal header names the development page; every option.
+- [Site profile](../../concepts/site_profile.md): the `gettingStarted` page; B and C.
+- [Visitor intro](../../concepts/visitor_intro.md): the greeting on the board; A.
 
 ## Option A — The board, as on a deployed server
 
