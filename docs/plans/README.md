@@ -906,5 +906,6 @@ and repair its navigation and affected references. See the
 - [Quill reads signed DMs and sends DMs](quill_dm_send/quill_dm_send_one_shot.md) — one-shot: `messages` no longer drops signed DMs whose sender key is unknown, and `send-dm` sends one, in all three Quill clients (Dec 2026).
 - [Tagset tags keep their case](tagset_tag_case/tagset_tag_case_one_shot.md) — one-shot: buttons unlocked by tagsets show the tag as written instead of capitalizing it (Dec 2026).
 - [#issue state words lowercase](issue_state_lowercase/issue_state_lowercase_one_shot.md) — one-shot: claim/resolve/close and the state line show lowercase; state labels are the stored tag (Dec 2026).
+- [Tagset labels](tagset_labels/tagset_labels_step1_solution_assessment.md) — staged: tagsets.txt v2 gives unlocked tags their button words (`Labels:`), so #issue words leave the code (Dec 2026).
 - [Closed sites: Account page stops saying "You can post now"](closed_site_waiting_copy/closed_site_waiting_copy_one_shot.md) — one-shot: on a members-only site the waiting key line says a member must approve the key first (PF-20261209-B02).
 - [Quill posts calendar events](quill_events/quill_events_one_shot.md) — one-shot: `thread` takes `--event-date`, `--event-time` and the other event options in all three Quill clients (Dec 2026).

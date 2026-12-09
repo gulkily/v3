@@ -1,0 +1,17 @@
+# tagset_labels debug log
+
+## 2026-12-09T19:25Z — Step 1
+*— Claude · 2026-12-09 UTC*
+
+**Necessary/useful instructions**
+- `step1_solution_assessment.md` Structure, "Original Query first … do not summarize or omit anything": the request was answers to quoted points, so preserving each quote with its answer kept the decisions traceable. Retain.
+- RAILSPIKE.md Key Rules, "Prefer solutions that avoid database migrations": confirmed early that labels need no storage change. Retain.
+
+**Redundant/unnecessary instructions**
+- RAILSPIKE.md Experimental Effort Estimation, intake checkpoint: an intake score "before detailed inspection" was impossible because the preceding chat had already inspected the code; the disclosure line is the only honest record. Clarify that a cycle born from an implementation chat records intake as not applicable.
+
+**Inapplicable instructions**
+- `step1_solution_assessment.md` Next, the /new or /clear reminder: shown once as required, though the user is mid-flow.
+
+**Uncertain assessments**
+- Plan length (about 600 words): the Original Query block alone is long because it carries five quoted points; it doesn't count toward the goal by the rules, but the artifact still reads long.
