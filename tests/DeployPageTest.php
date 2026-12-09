@@ -505,6 +505,78 @@ PHP;
         $this->runScript($script, [$base, $target]);
     }
 
+    public function testPageFollowsAnUpdateThatPrepares(): void
+    {
+        // A project of its own (links to this checkout, read only) so its state/prebuild.txt is private to the test.
+        $project = sys_get_temp_dir() . '/deploy-prebuild-page-' . bin2hex(random_bytes(6));
+        mkdir($project . '/state', 0777, true);
+        foreach (scandir(dirname(__DIR__)) ?: [] as $entry) {
+            if (!in_array($entry, ['.', '..', 'state'], true)) {
+                symlink(dirname(__DIR__) . '/' . $entry, $project . '/' . $entry);
+            }
+        }
+        $script = <<<'PHP'
+require $argv[1] . '/autoload.php';
+require $argv[1] . '/tests/Support/TestViewerSession.php';
+
+use ForumRewrite\Application;
+use ForumRewrite\Deploy\Prebuild;
+use ForumRewrite\TaskQueue\SqliteTaskQueueStore;
+
+$project = $argv[4];
+$databasePath = $project . '/state/index.sqlite3';
+$queuePath = $project . '/state/tasks.sqlite3';
+putenv('FORUM_TASK_QUEUE_DATABASE_PATH=' . $queuePath);
+$render = static function (Application $app, string $path): string {
+    ob_start();
+    $app->handle('GET', $path);
+    return (string) ob_get_clean();
+};
+$_COOKIE = [];
+TestViewerSession::signIn($argv[3]);
+$app = new Application($project, $argv[2], $databasePath);
+$render($app, '/threads/');
+$page = $render($app, '/tools/deploy/');
+if (str_contains($page, 'Deploy without preparing')) throw new RuntimeException('No prebuild: no button.');
+
+$target = str_repeat('c', 40);
+(new Prebuild($project))->update(['Target-Commit' => $target, 'Old-Commit' => str_repeat('a', 40), 'Action' => 'deploy', 'Step' => 'building', 'Started-At' => '2026-12-09T05:00:00Z']);
+$store = new SqliteTaskQueueStore(new PDO('sqlite:' . $queuePath));
+$task = $store->requestAutomaticRebuild(Prebuild::REASON)['task'];
+$store->claimNext();
+$store->recordTaskProgress((int) $task['id'], 'Read model: posts (12400/30000)');
+$page = $render($app, '/tools/deploy/');
+foreach (['preparing <code>cccccccccccc</code>: rebuilding site data', 'Read model: posts (12400/30000)', 'switches on its own', 'Deploy without preparing', 'name="prepare" value="0"', 'data-deploy-pending="1"'] as $needle) {
+    if (!str_contains($page, $needle)) throw new RuntimeException('Preparing page missing: ' . $needle);
+}
+if (str_contains($page, '<th scope="row">Site data</th>')) throw new RuntimeException('The prebuild task shows as a rebuild too.');
+
+$store->markFailed((int) $task['id'], 'read_model_rebuild_failed', 'Building the site data for cccccccccccc failed (exit 255)', false);
+$page = $render($app, '/tools/deploy/');
+foreach (['preparing <code>cccccccccccc</code> failed', 'failed (exit 255)', 'Deploy without preparing ships it now'] as $needle) {
+    if (!str_contains($page, $needle)) throw new RuntimeException('Failed prebuild page missing: ' . $needle);
+}
+
+(new Prebuild($project))->update(['Step' => 'switching', 'Switch-At' => gmdate('Y-m-d\TH:i:s\Z')]);
+$_SERVER = array_merge($_SERVER, ['HTTP_X_REQUESTED_WITH' => 'ForumDeploy', 'HTTP_HOST' => 'forum.test', 'HTTP_SEC_FETCH_SITE' => 'same-origin']);
+$_POST = ['action' => 'status'];
+ob_start();
+try {
+    $app->handle('POST', '/tools/deploy/');
+    throw new RuntimeException('A request during the switch went on: ' . ob_get_contents());
+} catch (ForumRewrite\Deploy\PrebuildSwitching) {
+    // The front controller answers this with busy JSON, which the page script retries.
+} finally {
+    ob_end_clean();
+}
+PHP;
+        try {
+            $this->runScript($script, [$project]);
+        } finally {
+            exec('rm -rf ' . escapeshellarg($project));
+        }
+    }
+
     private function runScript(string $script, array $extra = []): void
     {
         $command = sprintf(

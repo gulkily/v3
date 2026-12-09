@@ -1776,6 +1776,8 @@ final class Application
      */
     private function ensureReadModel(): void
     {
+        // A deploy's prebuild switching code and data: the busy page, never the wrong-schema path.
+        \ForumRewrite\Deploy\PrebuildSwitch::guard($this->projectRoot);
         if (!is_file($this->databasePath)) {
             $this->rebuildReadModelInRequest('missing_database');
             return;

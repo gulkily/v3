@@ -17,6 +17,8 @@ final class ReadModelCandidateBuilder
     /**
      * @param bool $resumable build into a file named by schema and starting HEAD that a killed
      *                        attempt leaves behind, so the next attempt continues it (queued rebuilds)
+     * @param bool $prebuild  resumable, but named for a deploy's prebuild: the incoming code builds it
+     *                        for the running copy, and that copy's orphan cleanup must leave it alone
      */
     public function __construct(
         private readonly string $repositoryRoot,
@@ -24,6 +26,7 @@ final class ReadModelCandidateBuilder
         private readonly string $rebuildReason = 'manual',
         private readonly ?\Closure $progressReporter = null,
         private readonly bool $resumable = false,
+        private readonly bool $prebuild = false,
     ) {
     }
 
@@ -34,7 +37,14 @@ final class ReadModelCandidateBuilder
             throw new RuntimeException('Unable to create read-model candidate directory: ' . $directory);
         }
 
-        $candidatePath = $this->resumable ? self::resumablePath($this->repositoryRoot, $this->liveDatabasePath) : null;
+        if ($this->prebuild) {
+            $candidatePath = self::prebuildPath($this->repositoryRoot, $this->liveDatabasePath);
+            if ($candidatePath === null) {
+                throw new RuntimeException('A prebuild needs a Git HEAD in the repository: ' . $this->repositoryRoot);
+            }
+        } else {
+            $candidatePath = $this->resumable ? self::resumablePath($this->repositoryRoot, $this->liveDatabasePath) : null;
+        }
         if ($candidatePath === null) {
             return $this->buildOnce($directory . '/.' . basename($this->liveDatabasePath)
                 . '.candidate-' . bin2hex(random_bytes(8)) . '.sqlite3');
@@ -42,7 +52,7 @@ final class ReadModelCandidateBuilder
 
         $lock = self::lock($candidatePath);
         try {
-            $removed = self::removeOrphans($this->liveDatabasePath, $candidatePath);
+            $removed = self::removeOrphans($this->liveDatabasePath, $candidatePath, null, $this->prebuild);
             if ($removed > 0) {
                 $this->report("Read model: removed {$removed} leftover candidate file(s) from older attempts.");
             }
@@ -72,6 +82,29 @@ final class ReadModelCandidateBuilder
      */
     public static function resumablePath(string $repositoryRoot, string $liveDatabasePath): ?string
     {
+        return self::namedPath($repositoryRoot, $liveDatabasePath, 'resume');
+    }
+
+    /**
+     * The prebuild candidate for the current (incoming) schema and HEAD. Its own prefix keeps it
+     * out of {@see self::removeOrphans()} as run by the code still serving, which would otherwise
+     * delete it as a candidate of another schema.
+     */
+    public static function prebuildPath(string $repositoryRoot, string $liveDatabasePath): ?string
+    {
+        return self::namedPath($repositoryRoot, $liveDatabasePath, 'prebuild');
+    }
+
+    /** @return list<string> prebuild candidates beside the live database, of any schema or HEAD */
+    public static function prebuildCandidates(string $liveDatabasePath): array
+    {
+        $prefix = dirname($liveDatabasePath) . '/.' . basename($liveDatabasePath);
+
+        return array_values(preg_grep('/\.prebuild-[0-9a-f]{16}\.sqlite3$/', glob($prefix . '.prebuild-*.sqlite3') ?: []) ?: []);
+    }
+
+    private static function namedPath(string $repositoryRoot, string $liveDatabasePath, string $kind): ?string
+    {
         $head = ReadModelMetadata::repositoryHead($repositoryRoot);
         if (!preg_match('/^[0-9a-f]{40,64}$/', $head)) {
             return null;
@@ -79,7 +112,7 @@ final class ReadModelCandidateBuilder
         $identity = ReadModelMetadata::expectedSchemaIdentity();
         $key = substr(hash('sha256', implode("\n", [$identity['schema_version'], $identity['schema_fingerprint'], $head, $repositoryRoot])), 0, 16);
 
-        return dirname($liveDatabasePath) . '/.' . basename($liveDatabasePath) . '.resume-' . $key . '.sqlite3';
+        return dirname($liveDatabasePath) . '/.' . basename($liveDatabasePath) . '.' . $kind . '-' . $key . '.sqlite3';
     }
 
     /** @return resource an exclusive lock on the candidate, held while one process builds it */
@@ -109,17 +142,23 @@ final class ReadModelCandidateBuilder
 
     /**
      * Deletes candidates nothing will finish: resumable ones for another schema or HEAD, and
-     * one-off ones older than a day. A candidate whose lock is held is in use and kept.
+     * one-off ones older than a day. A candidate whose lock is held is in use and kept. Prebuild
+     * candidates are left alone unless $prebuilds is set: only a prebuild cleans up after one.
      *
      * @return int candidates removed
      */
-    public static function removeOrphans(string $liveDatabasePath, ?string $keep = null, ?int $now = null): int
+    public static function removeOrphans(string $liveDatabasePath, ?string $keep = null, ?int $now = null, bool $prebuilds = false): int
     {
         $prefix = dirname($liveDatabasePath) . '/.' . basename($liveDatabasePath);
         $candidates = [];
         foreach (glob($prefix . '.resume-*.sqlite3*') ?: [] as $file) {
             if (preg_match('/^(.*\.resume-[0-9a-f]{16}\.sqlite3)/', $file, $match)) {
                 $candidates[$match[1]] = true;
+            }
+        }
+        if ($prebuilds) {
+            foreach (self::prebuildCandidates($liveDatabasePath) as $file) {
+                $candidates[$file] = true;
             }
         }
         foreach (glob($prefix . '.candidate-*.sqlite3') ?: [] as $file) {

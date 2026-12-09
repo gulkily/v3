@@ -38,6 +38,7 @@ final class FeatureFlagRegistry
     public const TAG_UNLOCKS_ENABLED = 'FORUM_TAG_UNLOCKS_ENABLED';
     public const QDB_QUEUE_ENABLED = 'FORUM_QDB_QUEUE_ENABLED';
     public const DEPLOY_HEADER_PROMPT_ENABLED = 'FORUM_DEPLOY_HEADER_PROMPT_ENABLED';
+    public const DEPLOY_PREBUILD_ENABLED = 'FORUM_DEPLOY_PREBUILD_ENABLED';
     public const OPERATOR_COCKPIT_ENABLED = 'FORUM_OPERATOR_COCKPIT_ENABLED';
     public const INSTANCE_IMPORT_PAGE_ENABLED = 'FORUM_INSTANCE_IMPORT_PAGE_ENABLED';
     public const AGENT_PROMPT_ENABLED = 'FORUM_AGENT_PROMPT_ENABLED';
@@ -506,6 +507,16 @@ final class FeatureFlagRegistry
                 siteMutable: true,
                 group: 'EXPERIENCE',
                 releasedOn: '2026-11-10',
+            ),
+            new FeatureFlagDefinition(
+                self::DEPLOY_PREBUILD_ENABLED,
+                'Prepare schema updates',
+                'When a deploy changes how site data is stored, build the new site data in the background while the site keeps running, then switch on its own. Off: switch first and show the wait page while the site data rebuilds.',
+                true,
+                self::DEPLOY_PREBUILD_ENABLED,
+                siteMutable: true,
+                group: 'EXPERIENCE',
+                releasedOn: '2026-12-09',
             ),
             new FeatureFlagDefinition(
                 self::OPERATOR_COCKPIT_ENABLED,

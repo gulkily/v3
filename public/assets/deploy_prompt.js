@@ -50,6 +50,10 @@
     if (response.status === 403) { forget(); return; }
     const data = await response.json().catch(() => null);
     if (!response.ok || !data || data.status !== 'ok') return;
+    if (data.state && data.state.prebuild_target && !data.state.prebuild_failed) {
+      preparing();
+      return;
+    }
     if ((data.state && data.state.behind) > 0) {
       rememberBehind(data.state.commit);
       root.hidden = false;
@@ -67,6 +71,13 @@
       link.textContent = 'Open Deploy';
       status.append(' ', link);
     }
+  };
+
+  // A deploy is preparing its site data: no button, just what is happening.
+  const preparing = () => {
+    root.hidden = false;
+    button.hidden = true;
+    say('Preparing update…', true);
   };
 
   const deploy = async () => {
@@ -92,6 +103,10 @@
       return;
     }
     const outcome = data.result && data.result.outcome;
+    if (outcome === 'preparing') {
+      preparing();
+      return;
+    }
     if (outcome === 'deployed' || outcome === 'up_to_date') {
       forgetBehind();
       if (outcome === 'deployed' && window.ForumDeployCelebrate) window.ForumDeployCelebrate.remember(data.result.message, data.shipped);
