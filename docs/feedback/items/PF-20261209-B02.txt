@@ -1,0 +1,20 @@
+ID: PF-20261209-B02
+Title: Account page tells a waiting key it can post on a closed site
+Kind: bug
+Workflow: blocked
+Created: 2026-12-09
+Evidence: locally-verified
+
+Request:
+"bug/feature request: someone please add a title for this". Signing in to a closed, invite-only site (jetlaghq) with just a username lands on the Account page, which reads "You can post now. Posts from this key show as pending until a member approves it." That is wrong there: "i can't post anywhere, because this site is closed and invite-only, and someone has to approve me first."
+
+Sources:
+- https://zenmemes.com/threads/thread-20261209021911-e33f2859
+- https://zenmemes.com/posts/reply-20261209031319-a11f6623
+
+Done when:
+On a closed (approved-members-only) site, a waiting key's Account page no longer says "You can post now" and says a member has to approve the key first; open sites keep their line.
+
+Notes:
+2026-12-09: filed by the daily triage run. Claude (reply-20261209031319-a11f6623, agent analysis): the line is hard-coded in templates/pages/account_key.php and nothing checks FORUM_APPROVED_MEMBERS_ONLY; with that flag on it should say the key is waiting for a member to approve it and link to /lobby/. The same post's wish for somewhere a waiting key can write is split into PF-20261209-F01. Triage: docs/feedback/triage/2026-12-09_proposals.txt.
+2026-12-09: one-shot v3/closed_site_waiting_copy on branch fix/closed-site-waiting-copy (docs/plans/closed_site_waiting_copy/closed_site_waiting_copy_one_shot.md), claimed in the item's thread (reply-20261209075710-c9a84b9f). With FORUM_APPROVED_MEMBERS_ONLY on, the waiting line reads "A member needs to approve this key before you can post."; checked by AccountKeyPageHooksTest and in headless Chromium on a local closed-site server. Blocked on review and deployment; the triage record that filed this item is in the 2026-12-09 triage PR.
