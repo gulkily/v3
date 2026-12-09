@@ -8,14 +8,16 @@ use ForumRewrite\ReadModel\ReadModelCandidateBehindHead;
 use ForumRewrite\ReadModel\ReadModelCandidateBusy;
 use ForumRewrite\ReadModel\ReadModelCandidateBuilder;
 use ForumRewrite\ReadModel\ReadModelCandidatePromoter;
+use ForumRewrite\ReadModel\ReadModelCatchUp;
 use ForumRewrite\Support\ExecutionLock;
 
 /**
  * Rebuilds the read model in the background without blocking readers or writers: it builds a
  * new file while the site keeps serving and accepting writes, then swaps it in under the write
- * lock. When writes landed during the build, the new file is behind and is not swapped in; it
- * builds again. After {@see self::UNLOCKED_ATTEMPTS} such misses it builds once under the lock,
- * which always finishes.
+ * lock. When writes landed during the build, the new file catches up from the files those commits
+ * touched (without the lock, then the last commits under it) instead of building again. Only
+ * when the catch-up can't map the changes does it build again; after
+ * {@see self::UNLOCKED_ATTEMPTS} such misses it builds once under the lock, which always finishes.
  *
  * The new file is resumable: a worker started after this one died continues it from its last
  * committed batch instead of starting over.
@@ -73,17 +75,26 @@ final class ReadModelRebuildTaskHandler
         }
     }
 
-    /** Builds without the lock, then swaps under it. False when the new file is behind HEAD. */
+    /**
+     * Builds without the lock, then swaps under it, catching up first when posts landed. False
+     * when the catch-up couldn't map the changes, so the caller builds again.
+     */
     private function buildThenSwap(\Closure $report): bool
     {
         try {
             $candidatePath = $this->buildCandidate($report);
-        } catch (ReadModelCandidateBehindHead) {
-            return false;
+        } catch (ReadModelCandidateBehindHead $behind) {
+            if ($behind->candidatePath === null) {
+                return false;
+            }
+            $candidatePath = $behind->candidatePath; // still behind: the rest is caught up under the lock
         }
 
         try {
             return $this->executionLock()->withExclusiveLock(function () use ($candidatePath, $report): bool {
+                if (!(new ReadModelCatchUp($this->repositoryRoot, $report))->catchUp($candidatePath)->caughtUp) {
+                    return false;
+                }
                 try {
                     $this->promote($candidatePath, $report);
                     return true;
@@ -111,7 +122,7 @@ final class ReadModelRebuildTaskHandler
      */
     private function buildCandidate(\Closure $report): string
     {
-        $builder = new ReadModelCandidateBuilder($this->repositoryRoot, $this->databasePath, 'task_queue', $report, true);
+        $builder = new ReadModelCandidateBuilder($this->repositoryRoot, $this->databasePath, 'task_queue', $report, true, false, true);
         $deadline = time() + $this->busyWaitSeconds;
         while (true) {
             try {

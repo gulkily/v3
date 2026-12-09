@@ -107,6 +107,19 @@ final class AccountKeyPageHooksTest
         assertStringContains("    syncSimpleUI();\n    document.addEventListener('DOMContentLoaded'", $script);
     }
 
+    /** On a closed (approved-members-only) site a waiting key cannot post, so the waiting line must not say it can. */
+    public function testWaitingLineFollowsTheMembersOnlyFlag(): void
+    {
+        $render = static fn (?bool $closed): string => (new TemplateRenderer(dirname(__DIR__) . '/templates'))
+            ->renderPageTemplate('account_key.php', ['notice' => null, 'error' => null] + ($closed === null ? [] : ['approvedMembersOnly' => $closed]), 'Account', 'account');
+        foreach ([null, false] as $open) {
+            assertStringContains('<p class="meta" data-account-when="waiting">You can post now.', $render($open));
+        }
+        $closed = $render(true);
+        assertStringContains('<p class="meta" data-account-when="waiting">A member needs to approve this key before you can post.</p>', $closed);
+        assertSame(false, str_contains($closed, 'You can post now'));
+    }
+
     /** "Test lost-key recovery" exists only while session key bootstrap is on; key_bootstrap.js binds it. */
     public function testKeyLossTestButtonFollowsTheBootstrapFlag(): void
     {

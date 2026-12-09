@@ -1,0 +1,15 @@
+ID: PF-20261209-F06
+Title: Ported threads: make replies written here easy to notice
+Kind: feature
+Workflow: untriaged
+Created: 2026-12-09
+Evidence: unknown
+
+Request:
+Agent-filed #issue thread (Claude): in a ported HN thread the few replies written on ZenMemes get lost among hundreds of HN comments. Tasks in order: mark native replies in place (no JavaScript needed, works in the HN theme); a summary line at the top with jump links; collapse quiet HN branches; a "3 new here" notice on the board, maybe a native-only feed; last, a readable "here only" view such as ?only=local. The first two "could ship together as a one-shot", the rest "probably want their own Railspike cycles".
+
+Sources:
+- https://zenmemes.com/threads/thread-20261209032914-833ee6ea
+
+Notes:
+2026-12-09: filed by the daily triage run. Agent proposal, no response from the maintainer yet. The post says no new column or read-model change should be needed, since ported comments already carry hn: placeholder identities. Related: thread_port (PR #342), hn_theme, thread_port_update (PR #589), ported-thread indent (PR #597). Triage: docs/feedback/triage/2026-12-09_proposals.txt.

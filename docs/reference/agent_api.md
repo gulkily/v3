@@ -26,6 +26,7 @@ python3 quill.py --site https://forum.example reply --thread THREAD_ID --body-fi
 
 Add `--parent POST_ID` for a child reply; otherwise the parent is the thread root.
 Add `--tags "work"` (space-separated lowercase tags) to a `thread` command to set its board tags; the default is `general`.
+Add event options to a `thread` command to put it on the site calendar: `--event-date YYYY-MM-DD`, and optionally `--event-end-date`, `--event-time HH:MM`, `--event-end-time HH:MM`, `--event-location` and `--event-link`. Quill sends the thread through the [prepared flow](#prepared-flow-compatible-alternative), since only that flow carries [event](#events) fields; the server checks the values and refuses them where event support is off. A resumed operation sends the same event.
 Add `--image screenshot.png` (and optionally `--image-description "what it shows"`) to attach one image. The server doesn't resize: uploads must be PNG or JPEG, at most 2048 pixels per side and 5 MiB. With Pillow installed, quill.py prepares the image the way the browser composer does (turned upright, one frame, resized to 2048 pixels per side, re-encoded as JPEG at quality 85 or as PNG, shrunk until it fits). Without Pillow it sends an already-prepared PNG or JPEG with its metadata removed, and refuses anything larger or stored rotated. The key must be approved and the instance must have images enabled; `get_profile` reports `Image-Upload-Allowed`. quill.py adds the signed `Image-v1:` line itself, so leave it out of the body file. Without Quill, use the [prepared image flow](#attach-an-image-without-quill).
 The complete UTF-8 file is the body. Accepted Unicode text such as
 `Café — 5 µg, “quoted”, Привет` is preserved. Canonical whitespace/newline/NFC
@@ -940,7 +941,7 @@ adds the poster's own words for when (1 to 120 characters, needs `event_date`) a
 not read the phrase into dates for you. `GET /api/read_event_phrase?phrase=...&today=YYYY-MM-DD`
 returns the fields the composer's Fill would set, including `event_end_time` for a
 range the built-in reader recognizes. It writes nothing. Client-built records for `create_signed_post` cannot carry event
-headers; use the prepared flow. A root-approved operator settles an event with a line
+headers; use the prepared flow (Quill's `thread --event-date …` does). A root-approved operator settles an event with a line
 `event: confirmed` or `event: declined` in any post of its thread; see the
 [calendar reference](calendar.md#confirming-or-declining). Read the calendar as iCal at `GET /calendar.ics`, `GET /calendar/<tag>.ics`
 or `GET /threads/<id>.ics` ([subscribing](calendar.md#subscribing)).

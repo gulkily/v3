@@ -1508,44 +1508,11 @@ final class ReadModelBuilder
         $signedCommitShas = [];
         foreach ($this->progressItems('writing_signed_flag_activity', $signedFeatureFlagEvents) as $event) {
             $signedCommitShas[$event['source_commit_sha']] = true;
-            $author = $this->resolveActivityAuthor($pdo, $event['operator_identity_id']);
-            $insertActivity([
-                'created_at' => $event['created_at'],
-                'kind' => 'site_feature_flag',
-                'record_family' => 'instance_feature_flags',
-                'action_key' => $event['source_path'] . '@' . $event['source_commit_sha'],
-                'post_id' => null,
-                'thread_id' => null,
-                'label' => 'Set feature flag ' . $event['flag_key'] . '=' . ($event['value'] ? 'true' : 'false'),
-                'board_tags_json' => '["site"]',
-                'author_identity_id' => $event['operator_identity_id'],
-                'author_profile_slug' => $author['author_profile_slug'],
-                'author_username_token' => $author['author_username_token'],
-                'author_label' => $author['author_label'],
-                'author_is_approved' => $author['author_is_approved'],
-                'source_path' => $event['source_path'],
-                'source_commit_sha' => $event['source_commit_sha'],
-            ]);
+            $insertActivity(FeatureFlagActivity::signedRow($event, $this->resolveActivityAuthor($pdo, $event['operator_identity_id'])));
         }
 
-        foreach ($this->progressItems('writing_legacy_flag_activity', $this->measure('read_legacy_flag_activity', fn () => $this->featureFlagActivityEvents($signedCommitShas))) as $event) {
-            $insertActivity([
-                'created_at' => $event['created_at'],
-                'kind' => 'site_feature_flag',
-                'record_family' => 'instance_feature_flags',
-                'action_key' => CanonicalPathResolver::featureFlags() . '@' . $event['source_commit_sha'],
-                'post_id' => null,
-                'thread_id' => null,
-                'label' => $event['label'],
-                'board_tags_json' => '["site"]',
-                'author_identity_id' => null,
-                'author_profile_slug' => null,
-                'author_username_token' => null,
-                'author_label' => 'site configuration',
-                'author_is_approved' => 1,
-                'source_path' => CanonicalPathResolver::featureFlags(),
-                'source_commit_sha' => $event['source_commit_sha'],
-            ]);
+        foreach ($this->progressItems('writing_legacy_flag_activity', $this->measure('read_legacy_flag_activity', fn () => FeatureFlagActivity::snapshotEvents($this->repositoryRoot, $signedCommitShas))) as $event) {
+            $insertActivity(FeatureFlagActivity::snapshotRow($event));
         }
     }
 
@@ -1829,54 +1796,6 @@ final class ReadModelBuilder
         if ($this->resumable) {
             $this->scratch()->appendBatch($savedKey, array_diff_key($this->sourceCommitShaByPath, $before) ?: ['' => null]);
         }
-    }
-
-    /**
-     * @param array<string, true> $excludedCommitShas
-     * @return list<array{created_at:string,label:string,source_commit_sha:string}>
-     */
-    private function featureFlagActivityEvents(array $excludedCommitShas = []): array
-    {
-        $path = CanonicalPathResolver::featureFlags();
-        if (!is_file($this->repositoryRoot . '/' . $path) || !is_dir($this->repositoryRoot . '/.git')) {
-            return [];
-        }
-
-        $command = [
-            'git',
-            '-C',
-            $this->repositoryRoot,
-            'log',
-            '--format=%cI%x00%H%x00%s',
-            '--',
-            $path,
-        ];
-        $output = [];
-        $exitCode = 0;
-        exec(implode(' ', array_map('escapeshellarg', $command)) . ' 2>/dev/null', $output, $exitCode);
-        if ($exitCode !== 0) {
-            return [];
-        }
-
-        $events = [];
-        foreach ($output as $line) {
-            $parts = explode("\0", $line, 3);
-            if (count($parts) !== 3 || $parts[0] === '' || $parts[1] === '') {
-                continue;
-            }
-            if (isset($excludedCommitShas[$parts[1]])) {
-                continue;
-            }
-
-            $subject = trim($parts[2]);
-            $events[] = [
-                'created_at' => $parts[0],
-                'label' => $subject !== '' ? $subject : 'Updated site feature flags',
-                'source_commit_sha' => $parts[1],
-            ];
-        }
-
-        return $events;
     }
 
     /**

@@ -89,6 +89,47 @@
     };
   }
 
+  // Older signers (gpg with a key that lists no hash preferences) made EdDSA signatures over SHA-1.
+  // OpenPGP.js refuses to check those ("Hash algorithm too weak for EdDSA"), so check them here with
+  // the browser's own Ed25519, against the same approved keys. Returns true only for a valid signature.
+  async function verifyWeakEdDsaSignature(signature, verificationKeys, literalBytes) {
+    const subtle = window.crypto && window.crypto.subtle;
+    if (!subtle) return false;
+    const packet = (await signature.signature).packets[0];
+    if (!packet || packet.version !== 4 || packet.hashAlgorithm !== 2 || packet.publicKeyAlgorithm !== 22) return false;
+    if (packet.signatureType !== 0 && packet.signatureType !== 1) return false;
+    let signingKey = null;
+    for (const key of verificationKeys) {
+      try { signingKey = await key.getSigningKey(signature.keyID, packet.created); break; } catch (_) { /* next key */ }
+    }
+    const params = signingKey && signingKey.keyPacket && signingKey.keyPacket.publicParams;
+    if (!params || !(params.Q instanceof Uint8Array) || params.Q.length !== 33 || params.Q[0] !== 0x40) return false;
+    if (!(packet.params && packet.params.r instanceof Uint8Array && packet.params.s instanceof Uint8Array)) return false;
+    if (packet.params.r.length > 32 || packet.params.s.length > 32) return false;
+
+    let data = literalBytes;
+    if (packet.signatureType === 1) {
+      const text = new TextDecoder().decode(literalBytes).replace(/\r?\n/g, "\r\n");
+      data = new TextEncoder().encode(text);
+    }
+    const hashed = packet.signatureData;
+    const trailer = new Uint8Array([4, 0xff, (hashed.length >>> 24) & 0xff, (hashed.length >>> 16) & 0xff, (hashed.length >>> 8) & 0xff, hashed.length & 0xff]);
+    const input = new Uint8Array(data.length + hashed.length + trailer.length);
+    input.set(data, 0); input.set(hashed, data.length); input.set(trailer, data.length + hashed.length);
+    const digest = new Uint8Array(await subtle.digest("SHA-1", input));
+    if (!packet.signedHashValue || digest[0] !== packet.signedHashValue[0] || digest[1] !== packet.signedHashValue[1]) return false;
+
+    const raw = new Uint8Array(64);
+    raw.set(packet.params.r, 32 - packet.params.r.length);
+    raw.set(packet.params.s, 64 - packet.params.s.length);
+    try {
+      const key = await subtle.importKey("raw", params.Q.subarray(1), { name: "Ed25519" }, false, ["verify"]);
+      return await subtle.verify({ name: "Ed25519" }, key, raw, digest);
+    } catch (_) {
+      return false; // this browser has no Ed25519 in Web Crypto
+    }
+  }
+
   async function decryptEnvelope(input) {
     const options = input || {};
     const privateKeyArmor = armoredPrivateKey();
@@ -101,7 +142,7 @@
       return { kind: "bad-signature", message: "The sender's approved public keys are unavailable, so this message cannot be verified." };
     }
 
-    let openpgp, verificationKeys, decryptionKey, message, decrypted, restoredTransfer = '';
+    let openpgp, verificationKeys, decryptionKey, message, decrypted, decryptAgain = null, restoredTransfer = '';
     const history = window.ForumPrivateMessageHistorySync;
     try {
       openpgp = await openPgpApi();
@@ -128,13 +169,16 @@
         verificationKeys: verificationKeys,
         format: "utf8",
       });
+      decryptAgain = async function () {
+        return openpgp.decrypt({ message: await openpgp.readMessage({ armoredMessage: String(options.encryptedEnvelope || "") }), decryptionKeys: decryptionKey, format: "binary" });
+      };
     } catch (error) {
       if (history && options.messageId) {
         try {
           const attempt=async candidate=>{
             try {
               decrypted=await openpgp.decrypt({message:await openpgp.readMessage({armoredMessage:String(options.encryptedEnvelope||'')}),sessionKeys:candidate.keys,verificationKeys,format:'utf8'});
-              restoredTransfer=candidate.transfer_id;return true;
+              restoredTransfer=candidate.transfer_id;decryptAgain=async()=>openpgp.decrypt({message:await openpgp.readMessage({armoredMessage:String(options.encryptedEnvelope||'')}),sessionKeys:candidate.keys,format:'binary'});return true;
             } catch (_) {return false;}
           };
           const shared=options.historyCandidate;
@@ -155,14 +199,32 @@
     const checks = await Promise.allSettled(decrypted.signatures.map(function (signature) {
       return signature.verified;
     }));
-    const failed = checks.findIndex(function (check) { return check.status === "rejected"; });
+    let note = "";
+    let failed = checks.findIndex(function (check) { return check.status === "rejected"; });
+    if (failed !== -1 && decryptAgain) {
+      let weakVerified = false;
+      // Every signature must pass: normally, or (only when OpenPGP.js called its hash too weak) here.
+      const weak = function (check) { return /too weak for EdDSA/i.test(String(check.reason && check.reason.message || "")); };
+      try {
+        if (checks.every(function (check) { return check.status === "fulfilled" || weak(check); })) {
+          const binary = await decryptAgain();
+          weakVerified = (await Promise.all(decrypted.signatures.map(function (signature, index) {
+            return checks[index].status === "fulfilled" || verifyWeakEdDsaSignature(signature, verificationKeys, binary.data);
+          }))).every(Boolean);
+        }
+      } catch (_) { weakVerified = false; }
+      if (weakVerified) {
+        failed = -1;
+        note = "Signature verified. The sender signed with the older SHA-1 hash.";
+      }
+    }
     if (failed !== -1) {
       return await signatureProblem(decrypted.signatures[failed], checks[failed].reason, verificationKeys);
     }
 
     if (privateKeyArmor !== armoredPrivateKey()) return {kind:'read-failed',message:'Browser identity changed. Reload Messages.'};
     if (history && options.messageId) history.confirm(options.messageId, String(options.encryptedEnvelope || ''), restoredTransfer);
-    return { kind: "verified", plaintext: String(decrypted.data || "") };
+    return note ? { kind: "verified", plaintext: String(decrypted.data || ""), note: note } : { kind: "verified", plaintext: String(decrypted.data || "") };
   }
 
   function requestKey(mailbox, counterpartUsernameToken, cursor) {
@@ -234,6 +296,10 @@
 
     verificationNode.textContent = "✓";
     verificationNode.hidden = false;
+    if (result.note) {
+      verificationNode.title = result.note;
+      if (verificationNode.setAttribute) verificationNode.setAttribute("aria-label", result.note);
+    }
     plaintextNode.textContent = result.plaintext;
     plaintextNode.hidden = false;
   }

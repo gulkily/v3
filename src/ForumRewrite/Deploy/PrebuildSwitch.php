@@ -10,7 +10,8 @@ use ForumRewrite\Support\PhpCli;
 
 /**
  * Moves code and site data together once a prebuild's candidate is ready. Under the read-model
- * write lock (no post lands meanwhile) it catches the candidate up, marks the record
+ * write lock (no post lands meanwhile) it catches the candidate up with the incoming code's
+ * `prebuild-catchup` (seconds: only the commits since the build), marks the record
  * `switching`, moves the code, marks it `code_moved`, has the new code swap the file in, logs the
  * deploy and clears the record.
  *
@@ -22,6 +23,12 @@ use ForumRewrite\Support\PhpCli;
 final class PrebuildSwitch
 {
     public const STALE_SECONDS = 120;
+
+    /**
+     * Rounds of "catch up under the lock; when it can't, build again outside it" before the
+     * switch builds once while holding the lock (reads go on, posting waits).
+     */
+    public const CATCH_UP_ROUNDS = 3;
 
     /** Upper bound on the settle wait after a switch, whatever the PHP settings say. */
     public const MAX_SETTLE_SECONDS = 30;
@@ -39,54 +46,118 @@ final class PrebuildSwitch
     /**
      * @param (\Closure(list<string>): array{code: int, lines: list<string>})|null $runPromote runs
      *        the new code's `prebuild-promote`; tests stand in for the child process
+     * @param (\Closure(list<string>): array{code: int, lines: list<string>})|null $runCatchUp runs
+     *        the new code's `prebuild-catchup`; tests stand in for the child process
      */
     public function __construct(
         private readonly Prebuild $prebuild,
         private readonly AppUpdate $update,
         private readonly ?\Closure $runPromote = null,
         private readonly ?int $lockTimeoutSeconds = null,
+        private readonly ?\Closure $runCatchUp = null,
     ) {
     }
 
     /**
      * @param \Closure(string): void $report
-     * @param \Closure(): ?string $buildAgain builds a current candidate; null when the prebuild stopped
+     * @param \Closure(): ?string $buildAgain builds a candidate; '' when posts overtook it and it
+     *        couldn't catch up, null when the prebuild stopped
      */
     public function run(string $candidate, \Closure $report, \Closure $buildAgain): void
     {
         foreach (self::PRELOAD as $class) {
             class_exists($class);
         }
-        $report('Preparing update: waiting for the write lock to switch');
-        $this->writeLock()->withExclusiveLock(function () use ($candidate, $report, $buildAgain): void {
-            $record = $this->prebuild->record();
-            if ($record === null) {
+        for ($round = 1; ; $round++) {
+            $lastRound = $round >= self::CATCH_UP_ROUNDS;
+            $report('Preparing update: waiting for the write lock to switch');
+            $next = $this->writeLock()->withExclusiveLock(function () use ($candidate, $report, $buildAgain, $lastRound): string {
+                if ($this->prebuild->record() === null) {
+                    $report('Preparing update: stopped');
+                    return 'done';
+                }
+                if (!$this->isCurrent($candidate)) {
+                    $caughtUp = $this->catchUpUnderLock($candidate, $report);
+                    if (!$caughtUp && !$lastRound && $this->canCatchUp()) {
+                        return 'build'; // release the lock, so posting goes on while it builds
+                    }
+                    if (!$caughtUp) {
+                        $report('Preparing update: new posts landed; building once more while posting waits');
+                        $candidate = (string) $buildAgain();
+                        if ($candidate === '' && $this->prebuild->record() === null) {
+                            $report('Preparing update: stopped');
+                            return 'done';
+                        }
+                        if (!$this->isCurrent($candidate)) {
+                            throw new PrebuildFailed('The site data built under the write lock is still behind the posts.');
+                        }
+                    }
+                }
+                $this->switchLocked($candidate, $report);
+                return 'done';
+            });
+            if ($next === 'done') {
+                return;
+            }
+            $report('Preparing update: building again while posting goes on');
+            $built = $buildAgain();
+            if ($built === null) {
                 $report('Preparing update: stopped');
                 return;
             }
-            if (!$this->isCurrent($candidate)) {
-                $report('Preparing update: new posts landed; building once more while posting waits');
-                $candidate = $buildAgain();
-                if ($candidate === null) {
-                    $report('Preparing update: stopped');
-                    return;
-                }
-                if (!$this->isCurrent($candidate)) {
-                    throw new PrebuildFailed('The site data built under the write lock is still behind the posts.');
-                }
+            if ($built !== '') {
+                $candidate = $built;
             }
-            $record = (array) $this->prebuild->record();
-            $this->prebuild->update(['Candidate' => $candidate, 'Step' => Prebuild::STEP_SWITCHING, 'Switch-At' => gmdate('Y-m-d\TH:i:s\Z')]);
-            $report('Preparing update: switching to ' . substr($record['Target-Commit'], 0, 12));
-            $moved = $this->update->moveForPrebuild($record['Target-Commit'], $record['Action'] ?? 'deploy');
-            if ($moved['outcome'] !== 'moved') {
-                // Nothing switched: hand the record back to the build, keeping the candidate.
-                $this->prebuild->update(['Step' => Prebuild::STEP_BUILDING, 'Switch-At' => '', 'Failure' => $moved['message']]);
-                throw new PrebuildFailed('Switching the code failed: ' . $moved['message']);
-            }
-            $this->prebuild->update(['Step' => Prebuild::STEP_CODE_MOVED, 'Moved-From' => (string) $moved['old_commit']]);
-            $this->promoteAndFinish($report, $moved['message']);
-        });
+        }
+    }
+
+    /** Caller holds the write lock and the candidate is current. */
+    private function switchLocked(string $candidate, \Closure $report): void
+    {
+        $record = (array) $this->prebuild->record();
+        $this->prebuild->update(['Candidate' => $candidate, 'Step' => Prebuild::STEP_SWITCHING, 'Switch-At' => gmdate('Y-m-d\TH:i:s\Z')]);
+        $report('Preparing update: switching to ' . substr($record['Target-Commit'], 0, 12));
+        $moved = $this->update->moveForPrebuild($record['Target-Commit'], $record['Action'] ?? 'deploy');
+        if ($moved['outcome'] !== 'moved') {
+            // Nothing switched: hand the record back to the build, keeping the candidate.
+            $this->prebuild->update(['Step' => Prebuild::STEP_BUILDING, 'Switch-At' => '', 'Failure' => $moved['message']]);
+            throw new PrebuildFailed('Switching the code failed: ' . $moved['message']);
+        }
+        $this->prebuild->update(['Step' => Prebuild::STEP_CODE_MOVED, 'Moved-From' => (string) $moved['old_commit']]);
+        $this->promoteAndFinish($report, $moved['message']);
+    }
+
+    /**
+     * Caller holds the write lock: the incoming code brings the candidate up to the posts that
+     * landed since its build. False when it can't (an older target without the command, or
+     * changes it can't map); the reason is in the progress lines.
+     */
+    private function catchUpUnderLock(string $candidate, \Closure $report): bool
+    {
+        if ($candidate === '' || !is_file($candidate) || !$this->canCatchUp()) {
+            return false;
+        }
+        $report('Preparing update: catching up the posts written during the build');
+        $record = (array) $this->prebuild->record();
+        $command = [PhpCli::binary(), $this->prebuild->exportPath((string) $record['Target-Commit']) . '/scripts/task_queue.php', 'prebuild-catchup',
+            '--candidate=' . $candidate,
+            '--repository-root=' . $this->prebuild->repositoryRoot(),
+            '--database-path=' . $this->prebuild->databasePath()];
+        $result = $this->runCatchUp !== null ? ($this->runCatchUp)($command) : PrebuildTaskHandler::stream($command, $report);
+
+        return $result['code'] === 0 && $this->isCurrent($candidate);
+    }
+
+    /** Whether the incoming code has `prebuild-catchup` (code from before cycle 4b does not). */
+    private function canCatchUp(): bool
+    {
+        if ($this->runCatchUp !== null) {
+            return true;
+        }
+        $record = $this->prebuild->record();
+        $script = $record === null ? '' : $this->prebuild->exportPath((string) $record['Target-Commit']) . '/scripts/task_queue.php';
+
+        return $script !== '' && is_file($script) && str_contains((string) file_get_contents($script), "'prebuild-catchup'");
     }
 
     /**

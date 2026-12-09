@@ -918,6 +918,38 @@ CODE;
         }
     }
 
+    public function testSignedPostMarkKeepsItsMillisecondWithinCreatedAtSecond(): void
+    {
+        [$root, $database, $artifacts] = $this->createTempEnvironment();
+        $key = $this->createSigningKey('post-mark-millisecond-signer');
+        $cookies = $_COOKIE;
+        $post = $_POST;
+        try {
+            $writer = new LocalWriteService($root, $database, $artifacts, new CanonicalRecordRepository($root));
+            $identity = $writer->linkIdentity(['public_key' => $key['public_key']])['identity_id'];
+            $this->seedApprovedIdentity($root, $identity);
+            $app = new Application(dirname(__DIR__), $root, $database, $artifacts);
+            $_COOKIE = ['identity_hint' => $identity];
+            $created = gmdate('Y-m-d\TH:i:s\Z');
+            $record = ReactionRecordParser::build('post', 'post-reaction-ms-ok', $created, 'reply-001', ['like'], $identity, substr($created, 0, 19) . '.250Z');
+            $_POST = ['post_id' => 'reply-001', 'tag' => 'like', 'canonical_record' => $record,
+                'detached_signature' => $this->signCanonicalRecord($key['home'], $record)];
+            assertStringContains('wrote_record=yes', $this->renderMethod($app, 'POST', '/api/apply_post_tag'));
+            assertSame($record, file_get_contents($root . '/records/post-reactions/post-reaction-ms-ok.txt'));
+
+            $moved = ReactionRecordParser::build('post', 'post-reaction-ms-moved', $created, 'reply-001', ['flag'], $identity, gmdate('Y-m-d\TH:i:s', strtotime($created) - 60) . '.250Z');
+            $_POST = ['post_id' => 'reply-001', 'tag' => 'flag', 'canonical_record' => $moved,
+                'detached_signature' => $this->signCanonicalRecord($key['home'], $moved)];
+            assertStringContains('same second as Created-At', $this->renderMethod($app, 'POST', '/api/apply_post_tag'));
+            assertFalse(file_exists($root . '/records/post-reactions/post-reaction-ms-moved.txt'));
+        } finally {
+            $_COOKIE = $cookies;
+            $_POST = $post;
+            $this->deleteTree($key['home']);
+            $this->deleteTree($root);
+        }
+    }
+
     public function testSignedReactionsWithSkewedClockAreAcceptedWithReceipt(): void
     {
         [$root, $database, $artifacts] = $this->createTempEnvironment();

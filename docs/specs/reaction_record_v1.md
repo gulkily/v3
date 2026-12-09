@@ -28,7 +28,7 @@ empty) body. New records use this header order:
 - `Operation` (required): `add`
 - `Tags` (required): space-separated tokens using lowercase `a-z`, `0-9` and single internal `-`; duplicates collapse to one
 - `Author-Identity-ID` (optional): `openpgp:` and 40 lowercase hex digits
-- `Action-At` (optional): RFC 3339 UTC, milliseconds allowed
+- `Action-At` (optional): RFC 3339 UTC, milliseconds allowed. A browser-signed post reaction sends it with milliseconds, in the same second as `Created-At` (the server refuses another second), so two marks in one second keep their order. Times compare as instants: `…:07Z` equals `…:07.000Z`.
 - `Intent-ID` (optional): offline signed intent that produced the record
 - `Source-Post-ID` and `Source-Post-SHA256` (optional, together, thread scope only): the post whose hashtags produced the label
 - `Reason` (optional): short ASCII explanation

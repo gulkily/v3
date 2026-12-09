@@ -119,12 +119,13 @@ final class ToolsPageController
         }
         $text = \ForumRewrite\Write\LocalWriteService::normalizeTagsetsText((string) ($this->routeServices->requestData($query)['text'] ?? ''));
         $errors = \ForumRewrite\Support\Tagsets::check($text);
+        $warnings = \ForumRewrite\Support\Tagsets::warnings($text);
         $next = \ForumRewrite\Support\Tagsets::parse($text);
         $affected = $errors === []
             ? \ForumRewrite\Tools\MarkedPostsQuery::losingButtons($this->routeServices->pdo(), \ForumRewrite\Support\Tagsets::forApplication(), $next)
             : [];
         $this->routeServices->sendJson([
-            'status' => 'ok', 'errors' => $errors, 'rules' => $errors === [] ? $next->all() : [], 'affected_threads' => $affected,
+            'status' => 'ok', 'errors' => $errors, 'warnings' => $warnings, 'rules' => $errors === [] ? $next->all() : [], 'affected_threads' => $affected,
         ], 200, $this->routeServices->noStoreHeaders());
     }
 

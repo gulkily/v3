@@ -9,6 +9,9 @@ namespace ForumRewrite\Support;
  * exclusive groups). The shipped rules are `resources/tagsets.txt`; an operator's site
  * record (`records/instance/tagsets.txt` in the content repository) replaces them when it
  * passes check(). A missing or unreadable file, or a malformed block, unlocks nothing.
+ *
+ * Schema tagsets-v2 adds an optional `Labels: tag=word, ...` line per block (the word a
+ * tag's button shows) and turns unknown keys into warnings, so a later key doesn't break it.
  */
 final class Tagsets
 {
@@ -17,13 +20,15 @@ final class Tagsets
     public const SOURCE_DEFAULT = 'default';
     public const SOURCE_SITE = 'site';
     public const SITE_RECORD_PATH = 'records/instance/tagsets.txt';
-    private const KEYS = ['schema', 'parent', 'target', 'unlocks', 'exclusive'];
+    public const SCHEMA_V1 = 'tagsets-v1';
+    public const SCHEMA_V2 = 'tagsets-v2';
+    private const KEYS = ['schema', 'parent', 'target', 'unlocks', 'exclusive', 'labels'];
 
     private static ?string $repositoryRoot = null;
     /** @var array<string, array{key:string,state:array{tagsets:self,source:string,error:?string,text:string}}> */
     private static array $states = [];
 
-    /** @param list<array{parent:string,targets:list<string>,unlocks:list<string>,exclusive:bool}> $sets */
+    /** @param list<array{parent:string,targets:list<string>,unlocks:list<string>,exclusive:bool,labels:array<string,string>}> $sets */
     private function __construct(private readonly array $sets)
     {
     }
@@ -111,7 +116,25 @@ final class Tagsets
      */
     public static function check(string $text): array
     {
+        return self::inspect($text)['errors'];
+    }
+
+    /**
+     * Lines a tagsets-v2 text has that this version doesn't understand and skips, each
+     * starting "Line N:". They don't stop a save.
+     * @return list<string>
+     */
+    public static function warnings(string $text): array
+    {
+        return self::inspect($text)['warnings'];
+    }
+
+    /** @return array{errors:list<string>,warnings:list<string>} */
+    private static function inspect(string $text): array
+    {
         $errors = [];
+        $warnings = [];
+        $v2 = self::schemaOf($text) === self::SCHEMA_V2;
         $groups = [];
         $lines = explode("\n", str_replace(["\r\n", "\r"], "\n", $text));
         $block = null;
@@ -132,6 +155,11 @@ final class Tagsets
             }
             if (!$block['valid']) {
                 return;
+            }
+            foreach ($block['labels'] as $tag => $labelLine) {
+                if (!in_array($tag, $block['unlocks'], true)) {
+                    $errors[] = 'Line ' . $labelLine . ': Labels names ' . $tag . ', which this block does not unlock.';
+                }
             }
             $exclusive = strtolower($block['fields']['exclusive'] ?? 'no') === 'yes';
             foreach ($block['unlocks'] as $tag) {
@@ -154,7 +182,7 @@ final class Tagsets
             if (str_starts_with($line, '#')) {
                 continue;
             }
-            $block ??= ['line' => $number, 'fields' => [], 'valid' => true, 'parent' => null, 'unlocks' => []];
+            $block ??= ['line' => $number, 'fields' => [], 'valid' => true, 'parent' => null, 'unlocks' => [], 'labels' => []];
             $pos = strpos($line, ':');
             if ($pos === false) {
                 $errors[] = 'Line ' . $number . ': expected "Key: value".';
@@ -164,6 +192,10 @@ final class Tagsets
             $key = strtolower(trim(substr($line, 0, $pos)));
             $value = trim(substr($line, $pos + 1));
             if (!in_array($key, self::KEYS, true)) {
+                if ($v2) {
+                    $warnings[] = 'Line ' . $number . ': unknown key "' . trim(substr($line, 0, $pos)) . '" is skipped.';
+                    continue;
+                }
                 $errors[] = 'Line ' . $number . ': unknown key "' . trim(substr($line, 0, $pos)) . '" (use Parent, Target, Unlocks or Exclusive).';
                 $block['valid'] = false;
                 continue;
@@ -174,8 +206,26 @@ final class Tagsets
                 continue;
             }
             $block['fields'][$key] = $value;
-            if ($key === 'schema' && $value !== 'tagsets-v1') {
-                $errors[] = 'Line ' . $number . ': unsupported schema "' . $value . '" (expected tagsets-v1).';
+            if ($key === 'schema' && !in_array($value, [self::SCHEMA_V1, self::SCHEMA_V2], true)) {
+                $errors[] = 'Line ' . $number . ': unsupported schema "' . $value . '" (expected tagsets-v1 or tagsets-v2).';
+            } elseif ($key === 'labels') {
+                if (!$v2) {
+                    $errors[] = 'Line ' . $number . ': Labels needs "Schema: tagsets-v2" at the top.';
+                    $block['valid'] = false;
+                    continue;
+                }
+                foreach (explode(',', $value) as $pair) {
+                    if (trim($pair) === '') {
+                        continue;
+                    }
+                    $label = self::labelPair($pair);
+                    if ($label === null) {
+                        $errors[] = 'Line ' . $number . ': "' . trim($pair) . '" is not tag=word (a word of up to 40 characters, without , or =).';
+                        $block['valid'] = false;
+                    } else {
+                        $block['labels'][$label[0]] = $number;
+                    }
+                }
             } elseif ($key === 'parent') {
                 $block['parent'] = self::tag($value);
                 if ($block['parent'] === null) {
@@ -213,7 +263,7 @@ final class Tagsets
         }
         $finish($block);
 
-        return $errors;
+        return ['errors' => $errors, 'warnings' => $warnings];
     }
 
     public static function parse(string $text): self
@@ -255,11 +305,19 @@ final class Tagsets
             if ($parent === null || $targets === [] || $unlocks === []) {
                 continue;
             }
+            $labels = [];
+            foreach (explode(',', $fields['labels'] ?? '') as $pair) {
+                $label = trim($pair) === '' ? null : self::labelPair($pair);
+                if ($label !== null && in_array($label[0], $unlocks, true)) {
+                    $labels[$label[0]] = $label[1];
+                }
+            }
             $sets[] = [
                 'parent' => $parent,
                 'targets' => $targets,
                 'unlocks' => $unlocks,
                 'exclusive' => strtolower($fields['exclusive'] ?? 'no') === 'yes',
+                'labels' => $labels,
             ];
         }
 
@@ -288,10 +346,22 @@ final class Tagsets
         return $out;
     }
 
-    /** @return list<array{parent:string,targets:list<string>,unlocks:list<string>,exclusive:bool}> every tagset, in file order */
+    /** @return list<array{parent:string,targets:list<string>,unlocks:list<string>,exclusive:bool,labels:array<string,string>}> every tagset, in file order */
     public function all(): array
     {
         return $this->sets;
+    }
+
+    /** The word $tag's button shows, from the first tagset that labels it; null means the tag as written. */
+    public function labelFor(string $tag): ?string
+    {
+        foreach ($this->setsContaining($tag) as $set) {
+            if (isset($set['labels'][strtolower(trim($tag))])) {
+                return $set['labels'][strtolower(trim($tag))];
+            }
+        }
+
+        return null;
     }
 
     /** True when some tagset can unlock $tag. */
@@ -336,7 +406,7 @@ final class Tagsets
         return array_values(array_unique($out));
     }
 
-    /** @return list<array{parent:string,targets:list<string>,unlocks:list<string>,exclusive:bool}> */
+    /** @return list<array{parent:string,targets:list<string>,unlocks:list<string>,exclusive:bool,labels:array<string,string>}> */
     private function setsContaining(string $tag): array
     {
         $tag = strtolower(trim($tag));
@@ -347,6 +417,34 @@ final class Tagsets
     {
         $tag = strtolower(ltrim(trim($raw), '#'));
         return preg_match('/^[a-z0-9][a-z0-9_-]{0,39}$/', $tag) === 1 ? $tag : null;
+    }
+
+    /** The text's Schema value; no Schema line means tagsets-v1. */
+    private static function schemaOf(string $text): string
+    {
+        foreach (explode("\n", str_replace(["\r\n", "\r"], "\n", $text)) as $line) {
+            if (preg_match('/^\s*schema\s*:\s*(.*?)\s*$/i', $line, $match) === 1) {
+                return $match[1];
+            }
+        }
+
+        return self::SCHEMA_V1;
+    }
+
+    /** @return array{0:string,1:string}|null [tag, word] for "tag=word", or null when malformed */
+    private static function labelPair(string $pair): ?array
+    {
+        $parts = explode('=', $pair);
+        if (count($parts) !== 2) {
+            return null;
+        }
+        $tag = self::tag($parts[0]);
+        $word = trim($parts[1]);
+        if ($tag === null || $word === '' || mb_strlen($word) > 40 || preg_match('/[\x00-\x1f\x7f]/', $word) === 1) {
+            return null;
+        }
+
+        return [$tag, $word];
     }
 
     private static function readText(string $path): string
