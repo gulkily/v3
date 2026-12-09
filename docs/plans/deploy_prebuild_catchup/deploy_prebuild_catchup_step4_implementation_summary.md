@@ -158,3 +158,39 @@ Storage changes: none. No read-model table, column or index; no new metadata key
 - Estimate details: revised for the partial-read defect, its fix and the five-point loop.
 
 *— Claude · 2026-12-09 UTC · Model: claude-opus-5-5 (configured; serving model unverified)*
+
+## Stage 8 - Local replay, docs and diff review
+
+**Original estimate: 0.1**
+**Retrospective: 0.1**
+
+- Setup: a bare "origin" of this branch, an app clone at its HEAD, and a commit on top bumping the schema to 60. The content repository had 32,003 posts in 8,002 threads (a plain rebuild takes 6.5 s). A loop posted a reply every 0.2 s, each in a fresh PHP process through `LocalWriteService` (which takes the same write lock as the switch), checking `PrebuildSwitch::guard()` first as a page request does, and logged each write's time. Then `./v3 deploy` and one worker run (`scripts/task_queue.php run --limit=1`).
+- Verification (replay results):
+  - **Deploy:** `Outcome: preparing` in 0.8 s; the code stayed put.
+  - **Catch-up:** the build ended 18 commits behind and caught them up without the lock; a second pass caught 1 more, and `Candidate:` was current. At the switch, `prebuild-catchup` caught up 1 commit under the lock, then the code moved and the new code swapped the file in. No build ran twice; the worker took 10.1 s end to end.
+  - **Posting:** 40 writes, none failed, none rebuilt. Writes took 184–264 ms throughout, with no wait for the lock. The switch and OPcache settle answered "busy" for 1.2 s (6 writes); counting the gaps on either side, posting paused for under 2 s. Target: under 5 s. Met.
+  - **Data:** schema 60, `repository_head` equal to the content HEAD. Compared with a fresh build through `ReadModelSnapshot` with `commits`: the only differences are the 7 `commits` rows (and their count) made by live writes after the switch. Live writes never add `commits` rows; that is the existing limitation in [incremental source removal](../../concepts/incremental_source_removal.md), not this cycle's.
+  - **History:** `./v3 deploy --history` shows the deploy of the bump commit.
+  - Docs: concept entries [read-model rebuild](../../concepts/read_model_rebuild.md) (new Catch-up paragraph, Availability note), [application update](../../concepts/application_update.md), [incremental source removal](../../concepts/incremental_source_removal.md); the runbook's prebuild section in `docs/runbooks/production_deploy.md`; the checklist's 4b items (all but the production check); the plans index.
+  - Diff review (`git diff main`): no duplicated logic. The flag activity code moved rather than copied; the switch's 4a sequence moved unchanged into `switchLocked()`. No storage change; no new dependency. `git diff --check`: clean.
+- Not done, with reasons:
+  - Deploy page screenshot at iPhone SE width during "catching up": no template or script changed. The new text arrives as progress lines in the 4a Update row, which 4a screenshotted at that width.
+  - Posting through the web UI over HTTP: the replay called the write service directly, one process per write, as a request would.
+  - **zenmemes.com: pending.** The deploy that ships this code takes 4a's path, since the code it replaces has no catch-up. The first production catch-up is the schema bump after that.
+- Estimate details: original scope as planned; no revision.
+
+*— Claude · 2026-12-09 UTC · Model: claude-opus-5-5 (configured; serving model unverified)*
+
+## Completion Contract status
+
+- Normal entry and end-to-end outcome: **passed locally** (CLI deploy and worker on a 32,000-post copy with posting in a loop; posting paused under 2 s).
+- Recovery: a fallback builds again and says why (**passed**, tests); a killed catch-up repeats safely (**passed**, test); a finished file from an earlier HEAD is caught up (**passed**, test); a target without the catch-up takes 4a's path (**passed**, test); 4a's switch recovery unchanged (**passed**, its tests).
+- Deployment check on zenmemes.com: **pending** (needs two schema bumps after #602: one to ship this, one to use it).
+- Release: PR open; merge and deploy are the maintainer's.
+- Full suite: **not run** (`./v3 fulltest` is the maintainer's). Every stage ran the smoke set plus its touched tests.
+
+## Cycle retrospective
+
+**Retrospective cycle assessment: 1.0** (Step 3 projection 0.9). Delivered scope matches Step 3. The extra came from two defects the tests found and fixed in scope: a build reads files while commits land, so it can hold part of a commit (identities now relink, approval state recomputes); and a public key looked like a lone signature. Deviations, each recorded at its stage: the flag helper is shared with the builder, not the live write; posts already present are skipped in the catch-up, not in the updater; `prebuild-catchup` has no `--caller-holds-lock`; `Prebuild::decide()` is unchanged. Single exposed Claude rater; maintainer comfortable-fit judgment pending.
+
+*— Claude · 2026-12-09 UTC · Model: claude-opus-5-5 (configured; serving model unverified)*
