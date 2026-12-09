@@ -3,7 +3,7 @@
 
 declare(strict_types=1);
 
-const QUILL_VERSION = '2026-12-09.1';
+const QUILL_VERSION = '2026-12-09.2';
 
 // quill.php: portable forum client. PHP 8.1+ CLI, curl and GPG; no extensions beyond core
 // (intl is used for Unicode normalization when present). One of three versions (quill.py,
@@ -1568,7 +1568,9 @@ function sendDm(array &$args, string $site): int
     $own = gpgRun($key['Home'], ['--batch', '--armor', '--export', $key['Fingerprint']]);
     if (!canEncrypt($own, $key['Home'])) fail("This key can't keep a readable copy of what it sends. Run quill.php enable-dms first. Nothing was sent.");
     $scratch = new TempDir('quill-dm-');
-    $command = ['--batch', '--armor', '--trust-model', 'always', '--local-user', $key['Fingerprint'], '--sign', '--encrypt'];
+    // Pin the signature hash: gpg follows recipient preferences and falls back to SHA-1 for keys that
+    // list none (derived agent keys); OpenPGP.js rejects SHA-1 EdDSA signatures as too weak.
+    $command = ['--batch', '--armor', '--trust-model', 'always', '--digest-algo', 'SHA256', '--local-user', $key['Fingerprint'], '--sign', '--encrypt'];
     if ($key['Generated'] === 'yes') $command = array_merge(['--pinentry-mode', 'loopback', '--passphrase', ''], $command);
     foreach (array_merge($usable, [$own]) as $index => $armor) {
         writeBytes($scratch->path . "/recipient-$index.asc", $armor);

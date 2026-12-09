@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Quill: portable forum client. Python 3 standard library, curl and GPG; no packages."""
-QUILL_VERSION = "2026-12-09.1"
+QUILL_VERSION = "2026-12-09.2"
 FRM_VERSION = QUILL_VERSION  # old name, kept for scripts that read it
 
 import argparse
@@ -197,6 +197,24 @@ def save_meta(path, values):
 
 def load_meta(path):
     return dict(line.split(': ', 1) for line in path.read_text(encoding='utf-8').splitlines())
+
+
+def encrypt_dm(key, recipient_armors, plaintext):
+    """Sign and encrypt a DM. The signature hash is pinned to SHA-256: gpg otherwise follows the
+    recipients' preferences, falls back to SHA-1 for keys that list none (derived agent keys), and
+    OpenPGP.js rejects SHA-1 EdDSA signatures ("Hash algorithm too weak for EdDSA")."""
+    with tempfile.TemporaryDirectory(prefix='quill-dm-') as directory:
+        folder = Path(directory)
+        command = ['--batch', '--armor', '--trust-model', 'always', '--digest-algo', 'SHA256',
+                   '--local-user', key['Fingerprint'], '--sign', '--encrypt']
+        if key.get('Generated') == 'yes':
+            command = ['--pinentry-mode', 'loopback', '--passphrase', ''] + command
+        for index, armor in enumerate(recipient_armors):
+            file = folder / ('recipient-%d.asc' % index)
+            file.write_bytes(armor.encode('ascii', 'replace'))
+            command += ['--recipient-file', str(file)]
+        (folder / 'message.txt').write_bytes(plaintext.encode('utf-8'))
+        return gpg_run(key['Home'], command + ['--output', '-', str(folder / 'message.txt')]).decode('ascii')
 
 
 def gpg_run(home, arguments, stdin=None):
@@ -1238,17 +1256,7 @@ def send_dm(args, site):
     own = gpg_run(key['Home'], ['--batch', '--armor', '--export', key['Fingerprint']]).decode('ascii')
     if not can_encrypt(own, key['Home']):
         raise ClientError('This key can\'t keep a readable copy of what it sends. Run quill.py enable-dms first. Nothing was sent.')
-    with tempfile.TemporaryDirectory(prefix='quill-dm-') as directory:
-        folder = Path(directory)
-        command = ['--batch', '--armor', '--trust-model', 'always', '--local-user', key['Fingerprint'], '--sign', '--encrypt']
-        if key['Generated'] == 'yes':
-            command = ['--pinentry-mode', 'loopback', '--passphrase', ''] + command
-        for index, armor in enumerate(usable + [own]):
-            file = folder / ('recipient-%d.asc' % index)
-            file.write_bytes(armor.encode('ascii', 'replace'))
-            command += ['--recipient-file', str(file)]
-        (folder / 'message.txt').write_bytes(plaintext.encode('utf-8'))
-        envelope = gpg_run(key['Home'], command + ['--output', '-', str(folder / 'message.txt')]).decode('ascii')
+    envelope = encrypt_dm(key, usable + [own], plaintext)
     message_id = 'private-' + str(uuid.uuid4())
     try:
         status, text, _ = request(site, '/api/private_messages', timeout=args.timeout, cookie=session['cookie'],
