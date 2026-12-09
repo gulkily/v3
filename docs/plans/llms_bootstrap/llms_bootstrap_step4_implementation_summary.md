@@ -26,3 +26,22 @@ Planning gate: Step 1 `173c9b9`, Step 2 and Step 3 approval commits on `plans/ll
 - Estimate details: original scope as planned; no revisions.
 
 *— Claude · 2026-12-09 UTC · Model: claude-opus-5-5*
+
+## Stage 2 - llms.txt carries the setup guidance
+
+**Original estimate: 0.12**
+**Retrospective: 0.14**
+
+- Changes:
+  - `LlmsTxtRenderer::workingForSomeoneLines()`: a "Working for someone" section right after the intro, before Quickstart, where agent access is on. It carries `Setup-Version` and Changes, the three choices with defaults in one message to the human, and what an agent usually does if it can only read pages, can run commands, or can schedule tasks. Members-only and check-in-off variants follow the flags. `/skill.md` gets it too.
+  - `SETUP_VERSION` is 2, with the Changes line "moved here from /agent/setup.txt; nothing new to choose."
+  - Removed the "Working for a person? Start with /agent/setup.txt" line.
+  - Tests: the setup-guide test became `testWorkingForSomeoneIsShortVersionedAndOffersThreeDefaultedChoices` (under 250 words, before Quickstart, in skill.md, three defaulted choices, no numbered steps or "You work for", named sections exist, members-only variant, absent when agent access is off). The members-only instance test and the profile matrix check the section and the setup.txt version.
+- Verification:
+  - `./v3 test LlmsTxtRendererTest PresentationProfileMatrixTest`: 28 passed.
+  - `./v3 test` (smoke set): 507 passed. Full suite not run.
+  - llms.txt size: 21,495 bytes on the first draft, 21,063 after trimming; the section is 246 words.
+- Notes: the first draft was 334 words; trimmed to stay short. Step 2 aimed for about 200 words; the Changes lines and three choices put it at 246, which the test caps at 250.
+- Estimate details: original scope as planned; retrospective higher for the extra trimming pass.
+
+*— Claude · 2026-12-09 UTC · Model: claude-opus-5-5*

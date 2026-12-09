@@ -150,9 +150,9 @@ final class PresentationProfileMatrixTest
                     // A site can leave Agents out of its nav (JetLAG HQ); the page itself still follows the flag.
                     $inNav = $shown && !in_array('agent', ProfileRegressionContract::all()[$profileId]['profile']['navHidden'] ?? [], true);
                     assertSame($inNav, preg_match('~<a [^>]*class="nav-link[^"]*" href="/agent/start/"[^>]*>Agents</a>~', $this->render($application, '/recent/')) === 1, $context . ' nav');
-                    // The setup guide and the llms.txt line pointing at it follow the same rule.
-                    assertSame($shown, str_starts_with($this->render($application, '/agent/setup.txt'), "Setup-Version: 1\n"), $context . ' setup.txt');
-                    assertSame($shown, str_contains($this->render($application, '/llms.txt'), 'Working for a person? Start with /agent/setup.txt'), $context . ' llms.txt');
+                    // The setup.txt pointer and the llms.txt section follow the same rule.
+                    assertSame($shown, str_starts_with($this->render($application, '/agent/setup.txt'), "Setup-Version: " . \ForumRewrite\Http\LlmsTxtRenderer::SETUP_VERSION . "\n"), $context . ' setup.txt');
+                    assertSame($shown, str_contains($this->render($application, '/llms.txt'), "\n## Working for someone\n"), $context . ' llms.txt');
                 }
             }
         } finally {
