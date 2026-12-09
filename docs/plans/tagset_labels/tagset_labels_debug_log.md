@@ -15,3 +15,19 @@
 
 **Uncertain assessments**
 - Plan length (about 600 words): the Original Query block alone is long because it carries five quoted points; it doesn't count toward the goal by the rules, but the artifact still reads long.
+
+## 2026-12-09T19:35Z — Step 2
+*— Claude · 2026-12-09 UTC*
+
+**Necessary/useful instructions**
+- `step2_feature_description.md` Shared component inventory: listing the existing save, preview and signing paths showed the editor needs only warnings and label display, keeping scope near Step 1's estimate. Retain.
+- `step2_feature_description.md` Risks with earliest validation: forced naming the older-clone import case concretely. Retain.
+
+**Redundant/unnecessary instructions**
+- No supported findings.
+
+**Inapplicable instructions**
+- `step2_feature_description.md` Known user or environment: no named user or machine.
+
+**Uncertain assessments**
+- Approval commit gate step 2 says to exclude "concept edits" from the approval commit; repairing relative concept links after moving Step 1 into its folder seemed to fall under "necessary link repairs", but the boundary is not explicit.
