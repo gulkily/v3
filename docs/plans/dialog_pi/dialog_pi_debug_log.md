@@ -50,3 +50,28 @@ Step 1's three open questions were not answered at approval; Step 2 proposes ans
 ### Checks and limitations
 
 Checked board row data for the extra line (tags via thread labels, last activity, score total exist; no schema change). No tests run.
+
+## 2026-12-09T03:50:00Z — Step 3 handoff
+
+*— Claude · 2026-12-09 UTC*
+
+### Necessary/useful instructions
+
+- Source: RAILSPIKE.md, approval commit gate. Saved approved Step 2 (with the approver's added View query requirement recorded in its Approval section) as d725010 before drafting Step 3. Retain.
+- Source: implementation_standards.md, reuse. Following `BoardListingQuery`/`boardRowsSql()` gave one source for shown and executed SQL instead of a second copy. Retain.
+
+### Redundant/unnecessary instructions
+
+No supported findings.
+
+### Inapplicable instructions
+
+Stage commits and the Step 4 summary: Step 3 not yet approved.
+
+### Uncertain assessments
+
+Stage estimates are separate stage-work annotations, not summed. The calendar and Crew queries were not inspected line by line; Stage 4 may find one built in PHP rather than SQL.
+
+### Checks and limitations
+
+Read layout.php's layer head script, LayerSetting, query_action.php, BoardListingQuery and existing layer tests. No tests run.
