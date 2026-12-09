@@ -63,3 +63,33 @@ Suggestion: None.
 Source: RAILSPIKE.md, Approval commit gate, "Exclude ... unrelated work".
 Observation: The maintainer's request to expand the epic checklist came with Approved Step 1; it was committed separately right after the approval commit rather than inside it. The gate doesn't say which is preferred.
 Suggestion: Say whether epic checklist edits requested at approval belong in the approval commit.
+
+## 2026-12-09T05:25Z — Step 3 (development plan)
+
+*— Claude · 2026-12-09 UTC · Model: claude-opus-5-5 (configured; serving model unverified)*
+
+### Necessary/useful instructions
+
+Source: step3_development_plan_do.md, "Resolve each material risk before dependent work begins".
+Observation: Planning the switch surfaced that the old code's promoter would refuse a new-schema candidate; the plan moves promotion into the new code and puts a runtime spike first (following the wait_page_design log's suggestion that spikes run the request).
+Suggestion: Retain.
+
+Source: step3_development_plan_do.md, "Prefix usability, data, or rollback risks High risk".
+Observation: Three risks qualified; the label kept them ahead of the operational ones.
+Suggestion: Retain.
+
+### Redundant/unnecessary instructions
+
+No supported findings.
+
+### Inapplicable instructions
+
+Source: step3_development_plan_do.md, documentation-only fields.
+Observation: Application change.
+Suggestion: None.
+
+### Uncertain assessments
+
+Source: step3_development_plan_do.md, "Stages should be about <=1 hour or <=50 lines of change".
+Observation: Stage 5 (switch plus crash recovery) is likely over 50 lines; splitting it would separate the sequence from its recovery, which must be tested together. Kept whole and raised in the handoff.
+Suggestion: Allow a stage to exceed the size guide when splitting would separate behavior from its recovery, with the reason recorded.

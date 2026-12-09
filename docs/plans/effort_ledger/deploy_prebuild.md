@@ -2,7 +2,7 @@
 
 | Stable cycle ID | Status | Scope / reference / protocol | Projected total | Canonical checkpoints | Parent / acceptance |
 | --- | --- | --- | --- | --- | --- |
-| `v3/deploy_prebuild` | Step 2 approved; Step 3 next | v1 / R1 / P2 | 0.9 | [Step 1](../deploy_prebuild/deploy_prebuild_step1_solution_assessment.md#study-checkpoint) | Cycle 4 of the schema rebuild checklist; follows `v3/wait_page_design`; maintainer judgment pending |
+| `v3/deploy_prebuild` | Step 3 approved; Step 4 in progress | v1 / R1 / P2 | 1.0 (v1: 0.9) | [Step 1](../deploy_prebuild/deploy_prebuild_step1_solution_assessment.md#study-checkpoint) | Cycle 4 of the schema rebuild checklist; follows `v3/wait_page_design`; maintainer judgment pending |
 
 2026-12-09 — Step 1 handoff. Intake and projected total **0.9** for the recommended scope (Option A as cycle 4a; A 0.9, B 1.4, C 1.2, non-additive), single exposed Claude rater, no pristine intake. Baseline `387c7e456`.
 
@@ -11,3 +11,7 @@
 2026-12-09 — Step 2 handoff; projected total **0.9** reaffirmed.
 
 2026-12-09 — Approved Step 2; projected total 0.9 reaffirmed.
+
+2026-12-09 — Step 3 handoff; projected total **1.0** (from 0.9): promotion runs in the new code, and a crash mid-switch needs its own recovery. [Step 3](../deploy_prebuild/deploy_prebuild_step3_development_plan.md#study-checkpoint).
+
+2026-12-09 — Approved Step 3; projected total 1.0.
