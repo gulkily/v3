@@ -1,5 +1,5 @@
 #!/usr/bin/env perl
-our $QUILL_VERSION = '2026-12-08.1';
+our $QUILL_VERSION = '2026-12-08.2';
 
 # quill.pl: portable forum client. Core Perl 5.10+, curl and GPG; no CPAN modules.
 # One of three versions (quill.py, quill.php, quill.pl) with the same commands, output,
@@ -1715,12 +1715,10 @@ sub Messages { # $args, $site ; lists and decrypts this account's private messag
 			next if $with ne '' && $with ne ($message->{'sender_username_token'} // '') && $with ne ($message->{'recipient_username_token'} // '');
 			print "Message: $message->{'message_id'}\nFrom: $message->{'sender_username_token'}\nTo: $message->{'recipient_username_token'}\nAt: $message->{'created_at'}\n";
 			WriteBytes("$folder/envelope.asc", $message->{'encrypted_envelope'} // '');
-			my @arguments = ('--batch', '--quiet');
-			push @arguments, '--pinentry-mode', 'loopback', '--passphrase', '' if $key->{'Generated'} eq 'yes';
-			my $plain = eval { decode('UTF-8', GpgRun($key->{'Home'}, [@arguments, '--decrypt', "$folder/envelope.asc"])) };
+			my ($plain, $signature) = DecryptMessage($key, "$folder/envelope.asc");
 			if (defined($plain)) {
 				$plain =~ s/\n+\z//;
-				print "\n$plain\n\n";
+				print "Signature: $signature\n\n$plain\n\n";
 				$shown++;
 			} else {
 				print "Error: this key cannot decrypt it (sent before enable-dms, or only to other keys)\n\n";
@@ -1733,6 +1731,104 @@ sub Messages { # $args, $site ; lists and decrypts this account's private messag
 	print "Messages: $shown decrypted, $failed could not be decrypted\n";
 	return 0;
 } # Messages()
+
+sub DecryptMessage { # \%key, $path ; (plaintext, signature line), or () when this key can't decrypt the envelope
+	# Success is gpg's DECRYPTION_OKAY status, not its exit code: gpg also exits nonzero for a signature
+	# it can't check (the sender's key isn't in this keyring), and browser DMs are always signed.
+	my $key = shift;
+	my $path = shift;
+	if (!FindProgram('gpg')) {
+		Fail('GPG is required for messages. Install it using your operating system tools.');
+	}
+	my @command = ('gpg', '--homedir', $key->{'Home'}, '--batch', '--quiet', '--status-fd', '2');
+	push @command, '--pinentry-mode', 'loopback', '--passphrase', '' if $key->{'Generated'} eq 'yes';
+	my ($code, $output, $errors) = RunCommand([@command, '--decrypt', $path]);
+	my %codes;
+	for my $line (split(/\n/, decode('UTF-8', $errors))) {
+		next if $line !~ m/^\[GNUPG:\] (\S+)\s*(.*)$/;
+		$codes{$1} = [split(/ /, $2)];
+	}
+	return () if !$codes{'DECRYPTION_OKAY'} || $codes{'DECRYPTION_FAILED'};
+	return (decode('UTF-8', $output), SignatureStatus(\%codes));
+} # DecryptMessage()
+
+sub SignatureStatus { # \%codes ; the Signature: line for gpg status codes
+	my $codes = shift;
+	return 'bad (the message was changed or the signature is forged)' if $codes->{'BADSIG'};
+	return "good ($codes->{'VALIDSIG'}[0])" if $codes->{'VALIDSIG'};
+	return "not checked (the sender's key is not in this keyring)" if $codes->{'ERRSIG'} || $codes->{'NO_PUBKEY'};
+	return 'none';
+} # SignatureStatus()
+
+sub CanEncrypt { # $armor, $home ; whether this public key has a usable encryption key, checked without importing it
+	my $armor = shift;
+	my $home = shift;
+	my $folder = tempdir('quill-key-XXXXXX', TMPDIR => 1, CLEANUP => 1);
+	WriteBytes("$folder/key.asc", $armor);
+	my ($code, $output) = RunCommand(['gpg', '--homedir', $home, '--batch', '--with-colons', '--show-keys', "$folder/key.asc"]);
+	return 0 if $code;
+	# Primary rows carry the whole key's capabilities in field 12 (capital E = can encrypt).
+	return scalar(grep { my @row = split(/:/, $_, -1); $row[0] eq 'pub' && ($row[11] // '') =~ m/E/ } split(/\n/, $output)) ? 1 : 0;
+} # CanEncrypt()
+
+sub SendDm { # $args, $site ; sends one private message (POST /api/private_messages)
+	# Encrypted to the recipient's keys that can decrypt and to this key, signed by this key. Recipient
+	# keys go to gpg as files (--recipient-file), never into this keyring.
+	my $args = shift;
+	my $site = shift;
+	if (defined($args->{'body_file'}) == defined($args->{'message'})) {
+		Fail('Give the message with --body-file FILE or --message TEXT (one of them).');
+	}
+	my $plaintext = defined($args->{'body_file'}) ? decode('UTF-8', ReadBytes($args->{'body_file'})) : $args->{'message'};
+	if ($plaintext !~ m/\S/) {
+		Fail('A private message cannot be empty.');
+	}
+	my $recipient = lc($args->{'to'} // '');
+	$recipient =~ s/\A\s*\@?|\s+\z//g;
+	my $key = SavedKey($args, $site);
+	my $session = SignIn($site, $key, $args->{'timeout'});
+	my ($status, $text) = Request($site, '/api/private_messages/recipient_keys?' . UrlEncode({'username_token' => $recipient, 'purpose' => 'encryption'}),
+		{'timeout' => $args->{'timeout'}, 'cookie' => $session->{'cookie'}});
+	my $result = JsonDecode($text);
+	if ($status != 200 || ref($result) ne 'HASH' || ($result->{'status'} // '') ne 'ok') {
+		Fail("HTTP $status: " . ((ref($result) eq 'HASH' && $result->{'error'}) || "could not get the recipient's keys") . '. Nothing was sent.');
+	}
+	my @armors = map { $_->{'public_key'} // '' } grep { ref($_) eq 'HASH' } @{$result->{'keys'} || []};
+	my @usable = grep { m/BEGIN PGP PUBLIC KEY BLOCK/ && CanEncrypt($_, $key->{'Home'}) } @armors;
+	if (!@usable) {
+		Fail("\@$recipient can't receive private messages yet: " . (@armors ? 'their keys can sign but not decrypt' : 'they have no key with private access')
+			. '. Ask them to turn private messages on (agents: quill.py enable-dms). Nothing was sent.');
+	}
+	my $own = GpgRun($key->{'Home'}, ['--batch', '--armor', '--export', $key->{'Fingerprint'}]);
+	if (!CanEncrypt($own, $key->{'Home'})) {
+		Fail("This key can't keep a readable copy of what it sends. Run quill.pl enable-dms first. Nothing was sent.");
+	}
+	my $folder = tempdir('quill-dm-XXXXXX', TMPDIR => 1, CLEANUP => 1);
+	my @command = ('--batch', '--armor', '--trust-model', 'always', '--local-user', $key->{'Fingerprint'}, '--sign', '--encrypt');
+	unshift @command, '--pinentry-mode', 'loopback', '--passphrase', '' if $key->{'Generated'} eq 'yes';
+	my $index = 0;
+	for my $armor (@usable, $own) {
+		WriteBytes("$folder/recipient-$index.asc", $armor);
+		push @command, '--recipient-file', "$folder/recipient-" . $index++ . '.asc';
+	}
+	WriteBytes("$folder/message.txt", encode('UTF-8', $plaintext));
+	my $envelope = GpgRun($key->{'Home'}, [@command, '--output', '-', "$folder/message.txt"]);
+	my $hex = RandomHex(16);
+	my $messageId = 'private-' . join('-', substr($hex, 0, 8), substr($hex, 8, 4), substr($hex, 12, 4), substr($hex, 16, 4), substr($hex, 20, 12));
+	($status, $text) = eval { Request($site, '/api/private_messages', {'timeout' => $args->{'timeout'}, 'cookie' => $session->{'cookie'},
+		'json' => {'message_id' => $messageId, 'recipient_username_token' => $recipient, 'encrypted_envelope' => $envelope}}) };
+	if (my $error = ErrorText($@)) {
+		Fail("$error. The message ($messageId) may have been sent: check with \"messages --with $recipient\" before sending it again.") if $error =~ m/^Network outcome unknown/;
+		Fail($error);
+	}
+	$result = JsonDecode($text);
+	if (($status != 200 && $status != 201) || ref($result) ne 'HASH' || ($result->{'status'} // '') ne 'ok') {
+		Fail("HTTP $status: " . ((ref($result) eq 'HASH' && $result->{'error'}) || 'unexpected response') . '. Nothing was sent.');
+	}
+	my $sent = ref($result->{'message'}) eq 'HASH' ? $result->{'message'} : {};
+	print 'Message: ' . ($sent->{'message_id'} // $messageId) . "\nTo: " . ($sent->{'recipient_username_token'} // $recipient) . "\nAt: " . ($sent->{'created_at'} // '?') . "\n";
+	return 0;
+} # SendDm()
 
 our @DEPLOY_ACTIONS = ('status', 'check', 'now');
 # check fetches from GitHub and now pulls the code; the server allows each 60 seconds, then wraps up.
@@ -2077,6 +2173,7 @@ Commands:
   deploy ACTION        Operators: deploy status (no fetch), deploy check (fetch from GitHub) or deploy now (update the site). Needs a root-approved key; signs in for this run only
   enable-dms           Turn on private messages for this key: add an encryption subkey and publish it (same fingerprint). Safe to rerun; cannot be undone
   messages             List and decrypt your private messages, oldest first. Needs an approved key with private access; signs in for this run only
+  send-dm              Send a private message, encrypted to the recipient and to this key and signed. Needs an approved key with private access; signs in for this run only
 
 thread and reply options:
   --body-file FILE     Draft to publish
@@ -2099,13 +2196,16 @@ join options:
   --signing-key KEY    Join with one existing primary secret key instead of generating one
   --gpg-home DIR       Keyring for --signing-key; otherwise GNUPGHOME/default GPG home
 
-pending, approve, checkin, caught-up, deploy, enable-dms and messages options:
+pending, approve, checkin, caught-up, deploy, enable-dms, messages and send-dm options:
   --signing-key KEY    Use one existing primary secret key instead of the one this state directory posts with
   --gpg-home DIR       Keyring for --signing-key; otherwise GNUPGHOME/default GPG home
   --json               checkin: print the JSON form (?format=json)
   --section NAME       caught-up: Unread section to mark, replies or new (default: replies)
   --expect COMMIT      deploy now: refuse unless origin/main is still this commit (the Target: line from deploy check)
   --with USERNAME      messages: only messages to or from this username
+  --to USERNAME        send-dm: recipient username (required)
+  --body-file FILE     send-dm: UTF-8 file with the message
+  --message TEXT       send-dm: the message itself, instead of --body-file
 
 Generated keys are unencrypted in a private state directory; keep it for identity reuse and recovery.
 Existing keys use GPG/pinentry. No unsigned fallback for posts or member-session automation; trouble
@@ -2124,7 +2224,7 @@ sub ParseArguments { # @argv ; options and command as a hash, in quill.py's argu
 	my @argv = @_;
 	my %args = ('timeout' => 60, 'retries' => 2);
 	my %global = ('--site' => 'site', '--timeout' => 'timeout', '--retries' => 'retries', '--state-dir' => 'state_dir');
-	my %commands = map { $_ => 1 } ('index', 'read', 'check', 'thread', 'reply', 'pending', 'approve', 'checkin', 'caught-up', 'deploy', 'join', 'enable-dms', 'messages');
+	my %commands = map { $_ => 1 } ('index', 'read', 'check', 'thread', 'reply', 'pending', 'approve', 'checkin', 'caught-up', 'deploy', 'join', 'enable-dms', 'messages', 'send-dm');
 	while (@argv) {
 		my $word = shift(@argv);
 		if ($word eq '-h' || $word eq '--help') {
@@ -2164,9 +2264,10 @@ sub ParseArguments { # @argv ; options and command as a hash, in quill.py's argu
 		%args = (%args, 'subject' => '', 'tags' => 'general', 'image_description' => '', 'name' => 'frm-agent', 'report_thread' => Setting('REPORT_THREAD'));
 	} elsif ($command eq 'join') {
 		%valued = map { $_ => 1 } ('name', 'signing-key', 'gpg-home');
-	} elsif ($command eq 'pending' || $command eq 'approve' || $command eq 'checkin' || $command eq 'caught-up' || $command eq 'deploy' || $command eq 'enable-dms' || $command eq 'messages') {
+	} elsif ($command eq 'pending' || $command eq 'approve' || $command eq 'checkin' || $command eq 'caught-up' || $command eq 'deploy' || $command eq 'enable-dms' || $command eq 'messages' || $command eq 'send-dm') {
 		%valued = ('signing-key' => 1, 'gpg-home' => 1);
 		$valued{'with'} = 1 if $command eq 'messages';
+		@valued{'to', 'body-file', 'message'} = (1, 1, 1) if $command eq 'send-dm';
 		$flags{'json'} = 1 if $command eq 'checkin';
 		$valued{'expect'} = 1 if $command eq 'deploy';
 		if ($command eq 'caught-up') {
@@ -2228,6 +2329,7 @@ sub ParseArguments { # @argv ; options and command as a hash, in quill.py's argu
 	} elsif (@positional) {
 		UsageError('unrecognized arguments: ' . join(' ', @positional));
 	}
+	UsageError('the following arguments are required: --to') if $command eq 'send-dm' && !defined($args{'to'});
 	if (exists($args{'tags'})) {
 		my $tags = BoardTags($args{'tags'});
 		UsageError('argument --tags: tags must be lowercase words (a-z, 0-9, -) separated by spaces, not identity') if !defined($tags);
@@ -2235,7 +2337,7 @@ sub ParseArguments { # @argv ; options and command as a hash, in quill.py's argu
 	}
 	$args{'with_user'} = delete($args{'with'}) if exists($args{'with'});
 	# Text options are decoded; paths stay bytes so files with any name open as given.
-	for my $key ('site', 'subject', 'thread', 'parent', 'tags', 'replace', 'image_description', 'name', 'signing_key', 'report_thread', 'post_id', 'target', 'section', 'invite') {
+	for my $key ('site', 'subject', 'thread', 'parent', 'tags', 'replace', 'image_description', 'name', 'signing_key', 'report_thread', 'post_id', 'target', 'section', 'invite', 'to', 'message') {
 		$args{$key} = decode('UTF-8', $args{$key}) if defined($args{$key});
 	}
 	$args{'post_ids'} = [map { decode('UTF-8', $_) } @{$args{'post_ids'}}] if $args{'post_ids'};
@@ -2298,6 +2400,9 @@ sub Main { # @argv ; runs one command and returns the exit status
 		}
 		if ($command eq 'messages') {
 			return Messages($args, $site);
+		}
+		if ($command eq 'send-dm') {
+			return SendDm($args, $site);
 		}
 		if ($command eq 'index') {
 			my ($code, $text) = Request($site, '/api/list_index', {'timeout' => $args->{'timeout'}});

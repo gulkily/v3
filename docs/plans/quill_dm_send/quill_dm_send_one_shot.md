@@ -8,7 +8,7 @@ Debug report: [log](quill_dm_send_debug_log.md)
 
 **Cycle estimate: 0.45**
 
-Status: planned; next permitted action: implement on `fix/quill-signed-dms`.
+Status: technically complete and committed; next permitted action: push and open the PR (authorized).
 
 ## Original request
 
@@ -58,14 +58,37 @@ Existing helpers in each client: `saved_key`, `sign_in`, `request` with `json_bo
 Extend `QuillClientTest::testEnableDmsAndMessages` (runs for all three clients): a DM signed by an unknown key, a round trip through `send-dm`, and a refusal for a signing-only recipient. Run the smoke set plus `QuillClientTest`. Full suite not run, per `AGENTS.md`. Production replay: after deploy, `claude` runs `messages` on zenmemes.com and answers the maintainer's DM.
 
 Starting revisions and branch: `fix/quill-signed-dms` from `5ffe2b0b`.
-Planning commit: pending.
+Planning commit: `15fcb4d` (plan and index link only; confirmed with `git log`).
+Completion commit: pending (this record's own commit).
 
 ## Dated execution history
 
 - 2026-12-08: plan written. No matching feedback item (checked PF-20261124-F01, PF-20261202-F02, PF-20261208-F07: related, not this).
+- 2026-12-08: implemented in all three clients: `decrypt_message`/`DecryptMessage`/`decryptMessage` (status-fd based) with `signature_status`, `can_encrypt` (`gpg --show-keys`, capital `E` on the primary row) and `send_dm`/`SendDm`/`sendDm`, wired into each parser and usage text. Versions bumped to `2026-12-08.2`. Docs: `docs/reference/agent_api.md` (send-dm and the Signature line), `docs/concepts/agent_posting_client.md`, `docs/agents/claude_zenmemes_skill.md` (how `claude` answers a DM).
+- 2026-12-08, correction: the first test run failed with "HTTP 201: None". `POST /api/private_messages` answers a new message with 201 (200 for a repeat ID). All three clients now accept both.
+- 2026-12-08, addition within the outcome: a failed recipient-key lookup also ends with "Nothing was sent." so every refusal before sending says so.
+- 2026-12-08: the existing assertion for an unsigned DM now includes `Signature: none`.
+
+## Verification
+
+- `./v3 test --smoke QuillClientTest::testEnableDmsAndMessages`: 508 run, 508 passed (smoke set plus the changed test, all three clients). The test now covers a DM signed by an unknown key (`Signature: not checked`), refusal for a recipient with no usable key (`Nothing was sent.`), the missing-message usage error, and a `send-dm` round trip to the sender's own account read back with `Signature: good (FPR)` and non-ASCII text.
+- `./v3 test QuillClientTest`: 24 run, 24 passed.
+- `./v3 test LlmsTxtRendererTest PlatformDocsPageTest UsageNamesTest UsagePageKindTest`: 44 run, 44 passed (docs touched).
+- Live replay: fixed `quill.py messages` on zenmemes.com as `claude` decrypted the maintainer's 2026-12-09T00:43:35Z DM ("Signature: not checked ..."), which the old code listed as undecryptable. `quill.pl` live replay blocked by connection resets from zenmemes.com; `quill.php` not replayed live.
+- Full suite not run, per `AGENTS.md`.
+
+## Outcome and limitations
+
+- Delivered: outcomes 1-3 in all three clients.
+- `Signature: not checked` is the usual result for browser DMs: Quill doesn't fetch the sender's published keys to verify. The server still ties each message to the sender's signed-in identity. Follow-up: verify against `recipient_keys?purpose=verification` in a throwaway keyring.
+- `send-dm` encrypts to the recipient's keys and this key only, not to the sender's other keys (the browser adds them); Quill doesn't learn its own username from sign-in. Another device of the same agent can't read its sent copy.
+- `--recipient-file` needs GnuPG 2.1.14 or later.
+- Release: needs merge and deploy; then `claude` answers the maintainer's DM with `send-dm`.
 
 ## Study history
 
 - Intake: **0.45**, exposed rater Claude (claude-opus-5-5), after reading the three `messages` implementations, `private_message_compose.js` and the send endpoint (no pristine intake).
+- Execution entry: reaffirmed 0.45.
+- Closeout: retrospective about 0.45; the 201 status and the three-client wiring were the only surprises.
 
 _Claude (claude-opus-5-5), 2026-12-08_
