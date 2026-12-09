@@ -87,6 +87,29 @@ Approved Step 2 commit: `66cbd62`. Branch: `feat/tagset-labels`.
 
 Approved Step 3, 2026-12-09 (Ilya).
 
+## Stage 5
+
+**Estimate: 0.12**
+
+Added 2026-12-09 after Stage 4 found a pre-existing bug behind the flaky `tests/browser/tag_unlocks.mjs`. Approved by Ilya the same day ("please go ahead").
+
+Storage changes: none. Reaction records already carry an optional `Action-At`, and the read model already reads it.
+
+- Goal: the later of two state taps on a post always wins, even within one second.
+- Dependencies: Stage 2.
+- Expected changes:
+  - `thread_reactions.js` `signedReactionFields`: a post reaction signs an `Action-At` with milliseconds, from the same clock reading as `Created-At`.
+  - `LocalWriteService::signedReactionInput`: accepts that `Action-At` when it falls in the same second as `Created-At`; any other value is refused. Records without it are accepted as today.
+  - `PostResolution::derive`: compares times as instants, so `…:07Z` counts as `…:07.000Z`. The record ID still breaks exact ties.
+- Verification approach: unit cases for `PostResolution` (millisecond against whole-second, same-second order) and for a signed tap with a good and a bad `Action-At`. Run `tag_unlocks.mjs` repeatedly on the branch.
+- Estimate details: driver: the signed-record check is shared by likes and state taps; uncertainty: low.
+- Risks or open questions:
+  - Impact: a tap signed by an older cached script has no `Action-At` and still ties within a second. Mitigation: the existing per-page `waitForNewSecond` guard stays.
+  - Impact: a signer could backdate a mark through `Action-At`. Mitigation: it must share `Created-At`'s second.
+- Canonical components/API contracts touched: `public/assets/thread_reactions.js`, `src/ForumRewrite/Write/LocalWriteService.php`, `src/ForumRewrite/ReadModel/PostResolution.php`, `src/ForumRewrite/Canonical/ReactionRecordParser.php` (reused `build()` with its `actionAt` argument).
+
+*— Claude · 2026-12-09 UTC*
+
 ## Concepts touched
 
 - [Tagset](../../concepts/tagset.md): changed (Stage 4).
