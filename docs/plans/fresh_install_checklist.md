@@ -6,7 +6,7 @@ Started from [plain_default_site](plain_default_site/plain_default_site_step4_im
 
 ## Resume here
 
-Next: item 1 `fresh_install_first_page`, Step 2, then wait for "Approved Step 2". [Step 1](fresh_install_first_page/fresh_install_first_page_step1_solution_assessment.md) was approved on 2026-12-09: Option B, a welcome page at `/` while the copy is fresh; the Local development page moves to `/local/` only; "Go to the board" stores nothing. Branch `feat/fresh-install-first-page` from `edf2e45`. Its "Fit with basic-first item 8" section records how the two stay consistent. Last session: 2026-12-09.
+Next: item 1 `fresh_install_first_page` waits for "Approved Step 2". [Step 1](fresh_install_first_page/fresh_install_first_page_step1_solution_assessment.md) was approved on 2026-12-09: Option B, a welcome page at `/` while the copy is fresh; the Local development page moves to `/local/` only; "Go to the board" stores nothing. The [Step 2 draft](fresh_install_first_page/fresh_install_first_page_step2_feature_description.md) is pushed on branch `feat/fresh-install-first-page` (from `edf2e45`) as a draft commit. Its "Fit with basic-first item 8" requirement keeps the welcome readable before styling. Last session: 2026-12-09.
 
 ## Reuse inventory
 
@@ -26,7 +26,7 @@ Estimates are whole-cycle projections and are never summed. Mode leans are plans
 
 - [ ] **1. `fresh_install_first_page`** (staged) — a fresh `./v3 start` opens on a page chosen for someone who just installed v3; the local development page stays reachable for development work. PF-20261130-F10.
   - Why staged: which page, and how it relates to basic-first's signal page, is the maintainer's choice.
-  - Status: Step 1 approved 2026-12-09 (Option B, estimate 0.6); Step 2 next.
+  - Status: Step 1 approved 2026-12-09 (Option B, estimate 0.6); Step 2 written, approval pending.
 - [ ] **2. `first_root_bootstrap`** (staged) — on a fresh local install, the first person makes their browser key a root key from the page in a click or two, without importing content first. PF-20261130-F09.
   - Why staged: what proves "first person" on a local install, and how it differs from a public server, needs a decision. Likely lives on item 1's page.
   - Status: not started.

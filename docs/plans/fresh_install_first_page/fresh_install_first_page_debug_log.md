@@ -21,3 +21,24 @@ No supported findings.
 ### Uncertain assessments
 
 - `RAILSPIKE.md`, Planning Artifacts: drafts belong in `docs/plans/` and move to the feature folder at the first approval, while recent v3 cycles sometimes drafted inside the folder. This draft follows the written rule; clarify which the project prefers.
+
+## 2026-12-09 UTC — Step 2
+
+*— Claude · 2026-12-09 UTC · Model: claude-opus-5-5 (configured; serving model unverified)*
+
+### Necessary/useful instructions
+
+- `step2_feature_description.md`, Known user or environment: naming Ilya's habit of opening `/` for the development page produced a concrete mismatch and an unaided next action (`/local/` in the terminal and Tools). Retain.
+- `implementation_standards.md`, "Identify all existing UI/API surfaces": the search for local `/` found the Zen strip concept's `/?home=1` note, which would otherwise go stale. Retain.
+
+### Redundant/unnecessary instructions
+
+No supported findings.
+
+### Inapplicable instructions
+
+- Documentation-only scope fields: this is an application change.
+
+### Uncertain assessments
+
+- AGENTS.md feedback trailer rule: the approval commit `82d5bdc` carried a `Feedback: PF-20261130-F10` trailer without updating the item file, which the rule asks for when a commit addresses an item. A planning commit does not address the item; the item file is updated when implementation lands. Clarify whether planning commits should carry the trailer.

@@ -7,3 +7,5 @@
 2026-12-09 — Step 1 handoff. Intake and projected total **0.6** for the recommended scope (Option B; A 0.3, B 0.6, C 0.9, non-additive), single exposed Claude rater, no pristine intake. Baseline `edf2e45`.
 
 2026-12-09 — Approved Step 1 (Option B as written); projected total 0.6 reaffirmed.
+
+2026-12-09 — Step 2 handoff; projected total **0.6** reaffirmed. [Step 2](../fresh_install_first_page/fresh_install_first_page_step2_feature_description.md#study-checkpoint).
