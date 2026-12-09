@@ -92,7 +92,7 @@ final class DeployController
             'status' => ['outcome' => 'status', 'message' => ''],
             'check' => $this->update->check(self::INSTANT_TIMEOUT_SECONDS, self::maxAge($input['max_age'] ?? null)),
             'queue' => $this->queue($actor),
-            'now' => $this->deployNow($actor, $expect === '' ? null : $expect),
+            'now' => $this->deployNow($actor, $expect === '' ? null : $expect, ($input['prepare'] ?? '1') !== '0'),
             'rollback_preview' => $this->update->rollbackPreview((string) ($input['commit'] ?? '')) + ['outcome' => 'preview'],
             'rollback' => $this->rollbackNow((string) ($input['commit'] ?? ''), $actor),
             'return_preview' => $this->update->returnToMainPreview() + ['outcome' => 'preview'],
@@ -228,7 +228,7 @@ final class DeployController
     /**
      * @return array<string, mixed>
      */
-    private function deployNow(string $actor, ?string $expect = null): array
+    private function deployNow(string $actor, ?string $expect = null, bool $prepare = true): array
     {
         // Finish the pull even if the phone drops the connection; the result
         // is in the attempt log either way.
@@ -237,7 +237,7 @@ final class DeployController
             @set_time_limit(self::INSTANT_TIMEOUT_SECONDS * 2 + 30);
         }
 
-        return $this->update->deploy($actor, AppUpdate::MODE_INSTANT, self::INSTANT_TIMEOUT_SECONDS, $expect);
+        return $this->update->deploy($actor, AppUpdate::MODE_INSTANT, self::INSTANT_TIMEOUT_SECONDS, $expect, $prepare);
     }
 
     /**
@@ -286,6 +286,10 @@ final class DeployController
             'task_status' => $state['task']['status'] ?? null,
             'rebuild_status' => $state['rebuild']['status'] ?? null,
             'rebuild_progress' => $state['rebuild']['progress'] ?? null,
+            // A deploy preparing its site data: target, step (building, switching, code_moved) and whether it failed.
+            'prebuild_target' => $state['prebuild']['target'] ?? null,
+            'prebuild_step' => $state['prebuild']['step'] ?? null,
+            'prebuild_failed' => $state['prebuild']['failed'] ?? false,
             'latest' => $state['latest'],
         ];
     }
@@ -321,6 +325,14 @@ final class DeployController
         $state['worker_last_completed_at'] = null;
         $state['task'] = null;
         $state['rebuild'] = null;
+        $record = $this->update->prebuild()->record();
+        $state['prebuild'] = $record === null ? null : [
+            'target' => $record['Target-Commit'],
+            'action' => $record['Action'] ?? 'deploy',
+            'step' => $record['Step'] ?? 'building',
+            'started_at' => $record['Started-At'] ?? null,
+            'failed' => false,
+        ];
         $store = $this->existingStore();
         if ($store !== null) {
             try {
@@ -329,6 +341,11 @@ final class DeployController
                 $state['worker_last_completed_at'] = $heartbeat['last_completed_at'];
                 $state['task'] = $store->latestByType(SqliteTaskQueueStore::APP_UPDATE);
                 $state['rebuild'] = $this->rebuildState($store);
+                if ($state['prebuild'] !== null) {
+                    // The prebuild runs as the read-model task, under its own recovery reason.
+                    $recovery = $store->automaticRecoveryStatus(\ForumRewrite\Deploy\Prebuild::REASON);
+                    $state['prebuild']['failed'] = ($recovery['status'] ?? null) === 'blocked' || ($state['rebuild']['status'] ?? null) === 'failed';
+                }
             } catch (\Throwable) {
                 $state['worker'] = 'unavailable';
             }

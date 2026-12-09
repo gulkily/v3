@@ -130,3 +130,24 @@ Storage changes: none. No read-model table, column or index; task-queue database
 - Estimate details: original scope as planned; no revision. It is the largest stage (about 200 lines with tests), as raised at Step 3.
 
 *— Claude · 2026-12-09 UTC · Model: claude-opus-5-5 (configured; serving model unverified)*
+
+## Stage 6 - Deploy page, header prompt and CLI
+
+**Original estimate: 0.1**
+**Retrospective: 0.1**
+
+- Changes:
+  - `DeployController`: state carries the prebuild (target, action, step, started, failed). Failed means the prebuild's recovery reason is blocked or its task failed. The JSON state adds `prebuild_target`, `prebuild_step` and `prebuild_failed`. `now` takes `prepare=0`.
+  - `templates/pages/deploy.php`: an Update row shows "preparing <commit>: rebuilding site data" with the task's progress line, "switching to <commit> now", or "preparing <commit> failed" with the error and the automatic retry rule. A "Deploy without preparing" form (`now`, `prepare=0`) shows while a prebuild exists. The read-model row stays hidden then, since its task is the prebuild's. The status line says "Preparing the update; it switches on its own."
+  - `deploy_control.js`: a `preparing` reply polls; the poll says "Preparing the update: rebuilding site data… <progress>" or "Switching to the update…". It reloads when the prebuild is gone, with the deploy celebration when the switch logged a deploy.
+  - `deploy_prompt.js`: a check that finds a prebuild, or a Deploy now answered `preparing`, shows "Preparing update… Open Deploy" without the button.
+  - `./v3 deploy --no-prepare`; `--status` prints a `Preparing:` line; `preparing` exits 0.
+- Verification:
+  - New `DeployPageTest::testPageFollowsAnUpdateThatPrepares` (its own project directory, linked to this checkout, so its state stays private): no prebuild, no button; building with progress; failed with its error; a request during the switch is refused with `PrebuildSwitching`. Passed.
+  - `tests/browser/deploy_prompt.mjs` with two new cases (preparing from a check; Deploy now that prepares): `deploy_prompt: ok`. Ran with `playwright-core` linked into an ignored `node_modules/`.
+  - `./v3 test --smoke DeployPageTest DeployPrebuildTest AppUpdateTest`: 575 run, 575 passed. Full suite not run.
+- Notes:
+  - The Deploy page at iPhone SE width is screenshotted in Stage 8 with a real prebuild.
+- Estimate details: original scope as planned; no revision.
+
+*— Claude · 2026-12-09 UTC · Model: claude-opus-5-5 (configured; serving model unverified)*
