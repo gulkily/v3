@@ -244,7 +244,7 @@ checklists, and proposals remain at the top level or in the collections below.
 
 [Read-model rebuild checklist](read_model_rebuild_checklist.md) — three cycles so full rebuilds stop stalling pages: `rebuild_availability` (busy page instead of hangs; deploy queues its rebuild), `retraction_speed`, `background_rebuild`.
 
-[Schema rebuild checklist](schema_rebuild_checklist.md) — five cycles so a schema bump's rebuild always finishes, can resume, shows a finished-looking wait page and, with prebuild, never takes the site down: `rebuild_liveness`, `rebuild_resume`, `wait_page_design`, `deploy_prebuild`, then profiling if still slow.
+[Schema rebuild checklist](schema_rebuild_checklist.md) — six cycles so a schema bump's rebuild always finishes, can resume, shows a finished-looking wait page and, with prebuild, never takes the site down: `rebuild_liveness`, `rebuild_resume`, `wait_page_design`, `deploy_prebuild`, `deploy_prebuild_catchup` (a switch in seconds however busy the site is), then profiling if still slow.
 
 [Rebuild triggers checklist](rebuild_triggers_checklist.md) — every remaining write or command that still runs a full read-model rebuild, most frequent first, to remove one at a time.
 
