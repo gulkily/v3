@@ -15,3 +15,5 @@
 2026-12-09 — Step 3 handoff; projected total **1.0** (from 0.9): promotion runs in the new code, and a crash mid-switch needs its own recovery. [Step 3](../deploy_prebuild/deploy_prebuild_step3_development_plan.md#study-checkpoint).
 
 2026-12-09 — Approved Step 3; projected total 1.0.
+
+2026-12-09 — Step 4 entry; projected total 1.0 reaffirmed. [Summary](../deploy_prebuild/deploy_prebuild_step4_implementation_summary.md#study-entry).
