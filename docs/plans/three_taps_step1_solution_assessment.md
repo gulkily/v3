@@ -2,7 +2,7 @@
 
 # Step 1: Solution Assessment — Three Taps
 
-Cycle: `v3/three_taps`. New cycle, planned by voice. Revised three times. Epic: [Three Taps checklist](./three_taps_checklist.md).
+Cycle: `v3/three_taps`. New cycle, planned by voice. Revised four times. Epic: [Three Taps checklist](./three_taps_checklist.md).
 
 ## Original Query
 
@@ -24,7 +24,7 @@ We want to be as consensual as possible. If they're not expecting to make a new 
 
 [Third voice conversation.] This is going to be an app or feature, and we'll need to package the starter posts with it: not too generic, not site-specific, but still engaging. Architect it so we can replace them in the future; a content package, I guess. They should become real posts, so by the time a person posts, the thread is ready to navigate to instantly. If we had subthread functionality, where a reply could become a top-level thread like on peekaboo.ru, it would be great if all of these were under one, which would make them easier to manage. Put that into an epic checklist. The top-level post will probably be very durable, so we need to think carefully and not put too much of anything into it: just call it whatever this thing is called, a short intro paragraph and a blessing.
 
-[Typed, after the mockups.] It looks like most of our choices are not mutually exclusive. What do we do about that? On the thread pages, we should avoid making starter posts on threads for people not into AI. I think mixed feelings can overlap with both into it and not for me; let's allow that. Make it multiple choice for what brings you here. Lights you up: also multiple choice.
+[Typed, after the mockups.] It looks like most of our choices are not mutually exclusive. What do we do about that? On the thread pages, we should avoid making starter posts on threads for people not into AI. I think mixed feelings can overlap with both into it and not for me; let's allow that. Make it multiple choice for what brings you here. Lights you up: also multiple choice. [After Claude re-clustered all 245 answer sets into 12 or 9 rooms:] 12 sounds great.
 
 ## Understood Intent
 
@@ -37,7 +37,7 @@ New visitors must clear several technical steps before anything they do shows up
 ## Concepts touched
 
 - Welcome / first visit page: changed in every option.
-- Archetype threads (nine standing threads, one per archetype): new in Option A.
+- Archetype threads (twelve standing threads, one per archetype): new in Option A.
 - Starter content package (starter posts shipped as files with the feature, seeded as real posts, replaceable per site): new in Options A and C.
 - Subthreads (a reply that becomes a top-level thread): not changed here; a later epic item.
 - Compose and posting identity: used unchanged; any post goes through what the server already allows.
@@ -46,19 +46,34 @@ New visitors must clear several technical steps before anything they do shows up
 
 ## Option A — Land in an archetype thread, then one tailored action (recommended)
 
-Questions allow more than one answer. AI relationship: "Mixed feelings" can be picked together with "Into it" or "Not for me", but those two exclude each other. Why you're here and what lights you up are fully multiple choice, so each screen gets a Next button. The room still needs one answer per axis, so a fixed order picks it: on AI, the stronger answer wins and "mixed" only softens the welcome; on purpose, build, then talk, then look around. The room page links the other rooms the visitor also fits. Interests only shape the welcome line, the draft and which threads float up.
+Storage changes: none. Rooms are ordinary threads, starter posts are ordinary posts, and the answers pick a room in the browser without being stored.
 
-Then a short progress step that does real lookups: it finds the archetype thread and counts and loads recent posts from people with the same answers. The visitor lands in their archetype's thread. Its top post describes the archetype; replies below are people like them. One offer appears, chosen by archetype: "Connect your agent" for AI lovers who build, "Introduce yourself" (with a draft from their answers) for talkers, "Follow this thread" for lookers. Lurking needs no button. Picking build or code (among any other answers) counts as technical, and only those visitors see the repo, PRs and keys. The three "Not for me" rooms get no starter posts: they open with the human-written top post only, plus real posts as they arrive.
+Questions allow more than one answer. AI relationship: "Mixed feelings" can be picked together with "Into it" or "Not for me", but those two exclude each other. Why you're here and what lights you up are fully multiple choice, so each screen gets a Next button. That gives 5 × 7 × 7 = 245 answer sets. Interests only shape the welcome line, the draft and which threads float up, so the room comes from the first two answers (35 combinations), clustered into twelve rooms:
+
+- AI, three groups: Into it (alone or with mixed), Mixed (alone), Not for me (alone or with mixed). "Mixed" beside a firm answer only softens the welcome.
+- Purpose, four groups: Builders (build, or build + look), Collaborators (build + talk, or all three), Talkers (talk, or talk + look), Lookers (look only).
+
+| | Builders | Collaborators | Talkers | Lookers |
+|---|---|---|---|---|
+| Into it | Agent Builders (28) | AI Workshop (28) | AI Talkers (28) | AI Watchers (14) |
+| Mixed | Careful Builders (14) | Tinkerers' Table (14) | Curious Talkers (14) | Curious Lookers (7) |
+| Not for me | Handmade Builders (28) | Human Workshop (28) | Human-first Talkers (28) | Quiet Readers (14) |
+
+Counts are answer sets per room; they total 245. Names are placeholders. Sub-types: whether "mixed" was added, and the interests picked (one, two, or all three). The room page links the neighboring rooms the visitor also fits.
+
+Then a short progress step that does real lookups: it finds the archetype thread and counts and loads recent posts from people with the same answers. The visitor lands in their archetype's thread. Its top post describes the archetype; replies below are people like them. One offer appears, chosen by column: Builders get "Connect your agent" (Into it), "See what's being built" (Mixed) or building by hand with agent posts hidden (Not for me); Collaborators get "Introduce yourself and what you're working on"; Talkers get "Introduce yourself" (with a draft from their answers); Lookers get "Follow this room". Lurking needs no button. Picking build or code (among any other answers) counts as technical, and only those visitors see the repo, PRs and keys. The four "Not for me" rooms get no starter posts: they open with the human-written top post only, plus real posts as they arrive.
 
 - Pro: the room full of people like them is the instant response; no agent or reply wait.
 - Pro: nothing posts without their tap.
-- Pro: nine threads are easy to seed and moderate.
+- Pro: twelve threads are still few enough to seed and moderate by hand.
 - Con: the "Not for me" rooms start with no starter posts, so early visitors there may find them quiet.
 - Con: multiple answers make the room a choice by rule, not by the visitor; the "also fits you" links soften that.
 - Con: the threads need starter posts so no one lands in an empty room. They ship as a content package with the feature: not site-specific, seeded as real posts before the first visitor, and replaceable by a site later.
 - Con: "build or code means technical" is a guess; some will get the wrong offer.
 
 ## Option B — One-tap post to the board (former recommendation)
+
+Storage changes: none.
 
 Same taps and progress step, then a draft post built from the answers; one tap publishes it to the board, with matching threads under it.
 
@@ -68,6 +83,8 @@ Same taps and progress step, then a draft post built from the answers; one tap p
 
 ## Option C — Option A plus a guest key on the first tap
 
+Storage changes: none; it uses the existing guest keypair feature.
+
 Like A, but the first tap prepares a browser key, so the visitor returns as the same person.
 
 - Pro: replies to their introduction can reach them through Unread later.
@@ -75,9 +92,9 @@ Like A, but the first tap prepares a browser key, so the visitor returns as the 
 
 ## Recommendation
 
-Option A as the vertical slice: three taps, a real progress step, nine archetype threads seeded from the starter content package, and one archetype-chosen action. Interest sub-archetypes change only a line of the welcome and the draft. The durable top-level post stays small: the feature's name, a short intro paragraph and a blessing.
+Option A as the vertical slice: three taps, a real progress step, twelve archetype threads seeded from the starter content package, and one archetype-chosen action. Interest sub-archetypes change only a line of the welcome and the draft. The durable top-level post stays small: the feature's name, a short intro paragraph and a blessing.
 
-The whole outcome spans several cycles, so it is tracked in the [Three Taps epic checklist](./three_taps_checklist.md): the content package, subthreads to group the nine threads under one parent, and Option C. The nine descriptions, the 27 welcome lines and the starter posts belong in Step 2.
+The whole outcome spans several cycles, so it is tracked in the [Three Taps epic checklist](./three_taps_checklist.md): the content package, subthreads to group the twelve threads under one parent, and Option C. The twelve descriptions, the welcome lines and the starter posts belong in Step 2.
 
 *— Claude · 2026-12-08 UTC · Model: Claude Opus 5.5 (claude-opus-5-5)*
 *— Revised by Claude · 2026-12-08 UTC · Model: Claude Opus 5.5 (claude-opus-5-5)*
