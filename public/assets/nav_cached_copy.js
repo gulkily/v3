@@ -26,7 +26,8 @@
       if (link.hasAttribute("data-invite-navigation")) return;
       var url;
       try { url = new URL(link.href, location.href); } catch (error) { return; }
-      if (url.origin !== location.origin || url.search || found.indexOf(url.pathname) !== -1) return;
+      // A listed path is kept under every query it is opened with (All/Liked, sort, page).
+      if (url.origin !== location.origin || found.indexOf(url.pathname) !== -1) return;
       found.push(url.pathname);
     });
     return found;
@@ -64,7 +65,7 @@
       var version = event.data && event.data.version;
       if (version && window.ForumAppVersion && window.ForumAppVersion.showPage) window.ForumAppVersion.showPage(version);
     };
-    worker.postMessage({ type: "nav-copy-status", path: location.pathname }, [channel.port2]);
+    worker.postMessage({ type: "nav-copy-status", path: location.pathname + location.search }, [channel.port2]);
   }
 
   writePaths();

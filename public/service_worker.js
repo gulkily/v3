@@ -287,7 +287,10 @@ const INSTANT_KEPT_LIMIT = 150;
 async function navCopyTarget(request) {
   if (request.method !== "GET" || self.navigator.onLine === false) return null;
   const url = new URL(request.url);
-  if (url.origin !== self.location.origin || url.search) return null;
+  if (url.origin !== self.location.origin) return null;
+  // A copy is kept under its full address, so view, sort and page links get their own.
+  // A reload for a new version, or a bootstrap, always asks the network.
+  if (url.searchParams.has("__v") || url.searchParams.has(BOOTSTRAP_QUERY_PARAMETER)) return null;
   if (!(await caches.has(NAV_COPY_CACHE))) return null;
   const cache = await caches.open(NAV_COPY_CACHE);
   const instant = Boolean(await cache.match(cacheKey(INSTANT_LAUNCH_KEY)));
@@ -296,7 +299,7 @@ async function navCopyTarget(request) {
   const reader = instant && supportsOfflineNavigation(url);
   if (!paths.includes(url.pathname) && !reader) return null;
   url.hash = "";
-  return { cache, key: url.href, path: url.pathname, reader };
+  return { cache, key: url.href, path: url.pathname + url.search, reader };
 }
 
 function isCopyControlKey(url) {

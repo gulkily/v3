@@ -93,8 +93,7 @@ try {
   await page.waitForTimeout(1500);
 
   await check('a query-string address is kept under its full address', async () => {
-    const list = await keys(page);
-    assert.ok(list.includes(VIEW_ALL), `kept: ${list.join(', ')}`);
+    await until(async () => (await keys(page)).includes(VIEW_ALL), `kept: ${(await keys(page)).join(', ')}`, 8000);
   });
 
   // The server stalls: the port accepts and never answers.

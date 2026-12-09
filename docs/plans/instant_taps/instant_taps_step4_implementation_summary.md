@@ -25,3 +25,18 @@ Stage estimates below are copied from the approved Step 3; copying is not a new 
   - A stalled navigation left the tab unusable; offline cases run in a fresh tab.
   - `nav_cached_copy.mjs` simulates offline by killing the server, so the phone still counts as online. That is why it never caught the offline bug; this check uses `setOffline(true)`.
 - Retrospective stage-work assessment: 0.10 (the stalled-tab problem cost one extra round).
+
+## Stage 2 - Keep copies under the full address
+
+**Original estimate: 0.12** (unchanged)
+
+- Changes:
+  - `public/service_worker.js` (`navCopyTarget`): a query string no longer disqualifies an address. The copy key is the full address without its hash; `path` (used for the refresh-status lookup) includes the query. Addresses carrying `__v` (Reload for a new version) or the offline bootstrap parameter always go to the network.
+  - `public/assets/nav_cached_copy.js`: navbar links with a query string list their path too; the refresh-status message sends path plus query.
+  - The board's view, sort and tag links all point at `/threads/` with a query, so no new link selector was needed.
+- Verification:
+  - `instant_taps.mjs`: the two online cases pass; the three offline cases still fail (Stages 3–4).
+  - `nav_cached_copy.mjs`: ok. `owa_instant_launch.mjs`: ok.
+  - `./v3 test --smoke OfflineNavigationWorkerTest`: 530 run, 530 passed. Full suite not run.
+- Notes: the 150-copy limit is unchanged; more keys now compete for it, oldest dropped first.
+- Retrospective stage-work assessment: 0.06 (smaller than planned: no toolbar selector needed).
