@@ -15,3 +15,5 @@
 2026-12-09 — Step 3 handoff; projected total **0.9** (from 0.8): a killed catch-up must repeat safely, the builder must keep a behind candidate, and the flag activity row moves to a shared helper. [Step 3](../deploy_prebuild_catchup/deploy_prebuild_catchup_step3_development_plan.md#study-checkpoint).
 
 2026-12-09 — Approved Step 3; projected total 0.9.
+
+2026-12-09 — Step 4 entry; projected total 0.9 reaffirmed. [Summary](../deploy_prebuild_catchup/deploy_prebuild_catchup_step4_implementation_summary.md#study-entry).
