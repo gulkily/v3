@@ -7,6 +7,8 @@ Extended estimates: enabled
 
 **Cycle estimate: 0.6**
 
+Approved Step 2 (Ilya, 2026-12-09): "approved step 2", as written.
+
 Epic: item 1 of the [fresh install checklist](../fresh_install_checklist.md). Feedback: PF-20261130-F10. Approved direction: Step 1 Option B (`82d5bdc`). Branch `feat/fresh-install-first-page` from `main` at `edf2e45`.
 
 # Step 2: Feature Description — Fresh install first page
