@@ -151,3 +151,22 @@ Storage changes: none. No read-model table, column or index; task-queue database
 - Estimate details: original scope as planned; no revision.
 
 *— Claude · 2026-12-09 UTC · Model: claude-opus-5-5 (configured; serving model unverified)*
+
+## Stage 7 - Rollback across a bump, and documents
+
+**Original estimate: 0.1**
+**Retrospective: 0.1**
+
+- Changes:
+  - `AppUpdate::rollback()` takes `$prepare` and goes through the same `startPrebuild()`: across a schema change it answers `preparing` ("Preparing the rollback to …"). The record says `Action: rollback`, and the switch resets instead of fast-forwarding and logs a rollback. A target from before this cycle has no `prebuild-candidate`, so it rolls back the usual way and says so. While a prebuild runs, rollback is refused, and Return to main too.
+  - `DeployController` passes `prepare` for rollback; `./v3 deploy --rollback=… --no-prepare` works.
+  - Documents: `docs/runbooks/production_deploy.md` (how preparing works, Deploy without preparing, failure and crash recovery, the flag, disk use; rollback note), `docs/reference/v3_cli.md` (usage line), concepts [application update](../../concepts/application_update.md), [read-model rebuild](../../concepts/read_model_rebuild.md) and [busy page](../../concepts/busy_page.md), and the checklist's section 4 boxes (all but the production check).
+- Verification:
+  - `DeployPrebuildTest`: rollback across a bump prepares and a second rollback is refused; rollback to a version from before preparing rolls back the usual way. Passed (10 tests in the class).
+  - Links in the touched documents resolve; `git diff --check` clean.
+  - `./v3 test --smoke DeployPrebuildTest AppUpdateTest DeployPageTest`: 577 run, 577 passed. Full suite not run.
+- Notes:
+  - The rollback preview still warns about a format change in general words; it doesn't say the rollback will prepare. Left as is (UI copy: the result message says it).
+- Estimate details: original scope as planned; no revision.
+
+*— Claude · 2026-12-09 UTC · Model: claude-opus-5-5 (configured; serving model unverified)*

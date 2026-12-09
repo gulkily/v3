@@ -94,7 +94,7 @@ final class DeployController
             'queue' => $this->queue($actor),
             'now' => $this->deployNow($actor, $expect === '' ? null : $expect, ($input['prepare'] ?? '1') !== '0'),
             'rollback_preview' => $this->update->rollbackPreview((string) ($input['commit'] ?? '')) + ['outcome' => 'preview'],
-            'rollback' => $this->rollbackNow((string) ($input['commit'] ?? ''), $actor),
+            'rollback' => $this->rollbackNow((string) ($input['commit'] ?? ''), $actor, ($input['prepare'] ?? '1') !== '0'),
             'return_preview' => $this->update->returnToMainPreview() + ['outcome' => 'preview'],
             'return_to_main' => $this->returnToMainNow($actor),
             default => null,
@@ -243,7 +243,7 @@ final class DeployController
     /**
      * @return array<string, mixed>
      */
-    private function rollbackNow(string $commit, string $actor): array
+    private function rollbackNow(string $commit, string $actor, bool $prepare = true): array
     {
         // As with Deploy now: finish even if the phone drops the connection.
         ignore_user_abort(true);
@@ -251,7 +251,7 @@ final class DeployController
             @set_time_limit(self::INSTANT_TIMEOUT_SECONDS * 2 + 30);
         }
 
-        return $this->update->rollback($commit, $actor, AppUpdate::MODE_INSTANT, self::INSTANT_TIMEOUT_SECONDS);
+        return $this->update->rollback($commit, $actor, AppUpdate::MODE_INSTANT, self::INSTANT_TIMEOUT_SECONDS, $prepare);
     }
 
     /**

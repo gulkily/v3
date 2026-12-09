@@ -413,7 +413,7 @@ the recorded target applies to this host, not arbitrary OS scheduling delays.
 ## Update the application checkout
 
 ```
-./v3 deploy [--check|--status|--history|--rollback=COMMIT] [--timeout=SECONDS]
+./v3 deploy [--check|--status|--history|--rollback=COMMIT|--return-to-main] [--no-prepare] [--timeout=SECONDS]
 ```
 
 Fetches `origin/main` and fast-forwards this application checkout, the same routine as **Tools → Deploy**. `--check` only fetches and reports how far behind the checkout is; `--status` reports local state and the latest attempt without contacting GitHub. `--history` lists the versions this checkout has run, newest first. `--rollback=COMMIT` returns to one of them (7 or more hex digits): it prints the commits it undoes and any format warnings, never contacts GitHub, and leaves the checkout on `main` so the next deploy moves forward again; see [deploy history and rollback](../runbooks/production_deploy.md#deploy-history-and-rollback). The default timeout is 120 seconds.

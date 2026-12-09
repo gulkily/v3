@@ -18,6 +18,8 @@ Usage: ./v3 deploy [--check|--status|--history|--rollback=COMMIT|--return-to-mai
   --status    Report local state and the latest attempt without contacting GitHub.
   --history   List the versions this checkout has run, newest first.
   --rollback=COMMIT  Return to a version from --history. Deploy again to move forward.
+              Across a schema change it prepares first, as a deploy does; a version
+              from before preparing existed rolls back the usual way.
   --no-prepare  Switch first and rebuild the site data afterwards, with the wait
               page; also stops an update that is preparing.
   --return-to-main  Leave a branch other than main for origin/main. Its commits stop
@@ -145,7 +147,7 @@ if ($mode === 'return') {
     }
 }
 $result = match ($mode) {
-    'rollback' => $update->rollback($rollbackTo, $actor, AppUpdate::MODE_CLI, $timeout),
+    'rollback' => $update->rollback($rollbackTo, $actor, AppUpdate::MODE_CLI, $timeout, $prepare),
     'return' => $update->returnToMain($actor, AppUpdate::MODE_CLI, $timeout),
     default => $update->deploy($actor, AppUpdate::MODE_CLI, $timeout, null, $prepare),
 };

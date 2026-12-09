@@ -142,6 +142,41 @@ final class DeployPrebuildTest
         assertSame('openpgp:op', (new Prebuild($app))->record()['Actor']);
     }
 
+    public function testARollbackAcrossASchemaChangePrepares(): void
+    {
+        [$app, $seed] = $this->fixture();
+        $first = $this->head($app);
+        $bumped = $this->pushSchema($seed, '60');
+        $this->update($app, enabled: false)->deploy('cli', AppUpdate::MODE_CLI);
+        assertSame($bumped, $this->head($app));
+
+        $result = $this->update($app)->rollback($first, 'openpgp:op', AppUpdate::MODE_INSTANT);
+
+        assertSame('preparing', $result['outcome']);
+        assertStringContains('Preparing the rollback to ' . substr($first, 0, 12), $result['message']);
+        assertSame($bumped, $this->head($app));
+        $record = (new Prebuild($app))->record();
+        assertSame('rollback', $record['Action']);
+        assertSame($first, $record['Target-Commit']);
+        $again = $this->update($app)->rollback($first, 'openpgp:op', AppUpdate::MODE_INSTANT);
+        assertSame('preparing', $again['reason']);
+    }
+
+    public function testARollbackToAVersionFromBeforePreparingRollsBackTheUsualWay(): void
+    {
+        [$app, $seed] = $this->fixture(false);
+        $first = $this->head($app);
+        $this->pushSchema($seed, '60');
+        $this->update($app, enabled: false)->deploy('cli', AppUpdate::MODE_CLI);
+
+        $result = $this->update($app)->rollback($first, 'cli', AppUpdate::MODE_CLI);
+
+        assertSame('rolled_back', $result['outcome']);
+        assertSame($first, $this->head($app));
+        assertStringContains('that version cannot prepare', $result['message']);
+        assertSame(null, (new Prebuild($app))->record());
+    }
+
     private function update(string $app, bool $enabled = true, int &$requests = 0): AppUpdate
     {
         $prebuild = new Prebuild($app, null, static fn (): bool => $enabled, static function () use (&$requests): string {
@@ -158,7 +193,7 @@ final class DeployPrebuildTest
     }
 
     /** @return array{0: string, 1: string} the app checkout and a seed that pushes to its origin */
-    private function fixture(): array
+    private function fixture(bool $canPrebuild = true): array
     {
         $base = sys_get_temp_dir() . '/deploy-prebuild-test-' . bin2hex(random_bytes(6));
         mkdir($base, 0777, true);
@@ -169,7 +204,7 @@ final class DeployPrebuildTest
         $this->run(['git', 'init', '-q', '-b', 'main', $seed]);
         file_put_contents($seed . '/.gitignore', "state/\n");
         $this->git($seed, ['remote', 'add', 'origin', $remote]);
-        $this->pushSchema($seed, '59');
+        $this->pushSchema($seed, '59', $canPrebuild);
         $this->run(['git', 'clone', '-q', $remote, $app]);
         mkdir($app . '/state', 0775, true);
 

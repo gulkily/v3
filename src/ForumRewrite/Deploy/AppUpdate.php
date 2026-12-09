@@ -390,11 +390,11 @@ Requested-At: " . gmdate('Y-m-d\TH:i:s\Z') . "
      *
      * @return array{attempt_id: string, outcome: string, reason: ?string, message: string, old_commit: ?string, new_commit: ?string, mode: string, actor: string}
      */
-    public function rollback(string $commit, string $actor, string $mode, int $timeoutSeconds = 60): array
+    public function rollback(string $commit, string $actor, string $mode, int $timeoutSeconds = 60, bool $prepare = true): array
     {
         $startedAt = gmdate('Y-m-d\TH:i:s\Z');
 
-        return $this->record($this->runRollback($commit, $timeoutSeconds), 'rolled_back', 'rollback', $actor, $mode, $startedAt);
+        return $this->record($this->runRollback($commit, $timeoutSeconds, $actor, $mode, $prepare), 'rolled_back', 'rollback', $actor, $mode, $startedAt);
     }
 
     /**
@@ -937,7 +937,7 @@ Requested-At: " . gmdate('Y-m-d\TH:i:s\Z') . "
     /**
      * @return array{outcome: string, reason: ?string, message: string, old_commit: ?string, new_commit: ?string}
      */
-    private function runRollback(string $commit, int $timeoutSeconds): array
+    private function runRollback(string $commit, int $timeoutSeconds, string $actor = 'cli', string $mode = self::MODE_CLI, bool $prepare = true): array
     {
         $refuse = static fn (string $reason, string $message, ?string $old = null, string $outcome = 'refused'): array
             => ['outcome' => $outcome, 'reason' => $reason, 'message' => $message, 'old_commit' => $old, 'new_commit' => $old];
@@ -951,6 +951,10 @@ Requested-At: " . gmdate('Y-m-d\TH:i:s\Z') . "
         }
         try {
             $old = $this->gitValue(['rev-parse', '--verify', 'HEAD']);
+            $stopped = $this->prebuildInTheWay($prepare);
+            if (is_array($stopped)) {
+                return $refuse('preparing', $stopped['message'], $old);
+            }
             $branch = $this->gitValue(['symbolic-ref', '--quiet', '--short', 'HEAD']);
             if ($branch !== self::BRANCH || $old === null) {
                 return $refuse('wrong_branch', 'The checkout is on ' . ($branch ?? 'a detached HEAD') . ', not ' . self::BRANCH . '.', $old);
@@ -958,6 +962,17 @@ Requested-At: " . gmdate('Y-m-d\TH:i:s\Z') . "
             $target = $this->rollbackRefusal($commit, $old);
             if (is_array($target)) {
                 return $refuse($target[0], $target[1], $old);
+            }
+            $notes = (string) $stopped;
+            if ($prepare) {
+                // Across a schema change the older code prepares its site data first; a version
+                // from before prebuild existed can't, and rolls back the usual way.
+                $preparing = $this->startPrebuild($old, $target, 'rollback', $mode, $actor);
+                if (isset($preparing['outcome'])) {
+                    $preparing['message'] = str_replace('Preparing ', 'Preparing the rollback to ', $preparing['message']);
+                    return $preparing;
+                }
+                $notes .= $preparing['note'];
             }
             $changed = $this->trackedChangedFiles();
             if ($changed === null) {
@@ -976,7 +991,7 @@ Requested-At: " . gmdate('Y-m-d\TH:i:s\Z') . "
             }
             $kept = $changed === [] ? '' : ' Kept local changes to ' . implode(', ', $changed) . '.';
 
-            return ['outcome' => 'rolled_back', 'reason' => null, 'message' => 'Rolled back to ' . substr($target, 0, 12) . '.' . $kept, 'old_commit' => $old, 'new_commit' => $target];
+            return ['outcome' => 'rolled_back', 'reason' => null, 'message' => 'Rolled back to ' . substr($target, 0, 12) . '.' . $kept . $notes, 'old_commit' => $old, 'new_commit' => $target];
         } finally {
             $this->releaseLock($lock);
         }
@@ -999,6 +1014,10 @@ Requested-At: " . gmdate('Y-m-d\TH:i:s\Z') . "
         }
         try {
             $old = $this->gitValue(['rev-parse', '--verify', 'HEAD']);
+            $preparing = $this->prebuildInTheWay(true);
+            if (is_array($preparing)) {
+                return $refuse('preparing', $preparing['message'], $old);
+            }
             $branch = $this->gitValue(['symbolic-ref', '--quiet', '--short', 'HEAD']);
             if ($old === null) {
                 return $refuse('git_failed', 'Could not read the current commit.', null, 'failed');

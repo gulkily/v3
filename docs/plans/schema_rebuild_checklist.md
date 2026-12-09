@@ -74,15 +74,15 @@ Proposed 2026-12-06 after Ilya asked whether the rebuild can be resumed; makes c
 
 The main fix for "takes a long time": the rebuild still takes as long, but nobody waits on it.
 
-[Plans](deploy_prebuild/deploy_prebuild_step1_solution_assessment.md); Step 1 approved 2026-12-09 (Option A): this cycle is 4a. When posts land during the build, the candidate builds again as today; the commit-range catch-up moved to 4b. Option B in one cycle rated 1.4, so it was split rather than squeezed.
+[Plans](deploy_prebuild/deploy_prebuild_step1_solution_assessment.md); Step 1 approved 2026-12-09 (Option A): this cycle is 4a. When posts land during the build, the candidate builds again as today; the commit-range catch-up moved to 4b. Option B in one cycle rated 1.4, so it was split rather than squeezed. Built 2026-12-09 on `feat/deploy-prebuild` ([summary](deploy_prebuild/deploy_prebuild_step4_implementation_summary.md)); the separate checkout is a `git archive` export, not a worktree.
 
-- [ ] Before switching code, Deploy compares the read-model schema identity of HEAD and the incoming commit
-- [ ] When they differ, Deploy checks out the incoming commit into a separate checkout under `state/` and builds a candidate read model with the new code, in the background, while the old code keeps serving the old database. It runs as a task with cycle 1's liveness and cycle 2's resume
-- [ ] When the candidate is ready: under the write lock and a switch marker, catch it up (build again when HEAD moved; after two misses, build once under the lock while reads stay up), fast-forward, swap it in. Requests during the marker get the busy page
-- [ ] The old code's orphan cleanup no longer deletes a prebuild candidate left by a dead worker
-- [ ] The Deploy page and header prompt show "Preparing update: rebuilding site data" with the progress from cycle 1; the switch happens on its own when ready
-- [ ] Rollback across a schema change uses the same path; a target older than this cycle (no build command) takes the fallback
-- [ ] The current path (switch, then rebuild with the wait page) stays as the fallback when the checkout or prebuild can't run, behind a feature flag
+- [x] Before switching code, Deploy compares the read-model schema identity of HEAD and the incoming commit
+- [x] When they differ, Deploy checks out the incoming commit into a separate checkout under `state/` and builds a candidate read model with the new code, in the background, while the old code keeps serving the old database. It runs as a task with cycle 1's liveness and cycle 2's resume
+- [x] When the candidate is ready: under the write lock and a switch marker, catch it up (build again when HEAD moved; after two misses, build once under the lock while reads stay up), fast-forward, swap it in. Requests during the marker get the busy page
+- [x] The old code's orphan cleanup no longer deletes a prebuild candidate left by a dead worker
+- [x] The Deploy page and header prompt show "Preparing update: rebuilding site data" with the progress from cycle 1; the switch happens on its own when ready
+- [x] Rollback across a schema change uses the same path; a target older than this cycle (no build command) takes the fallback
+- [x] The current path (switch, then rebuild with the wait page) stays as the fallback when the checkout or prebuild can't run, behind a feature flag
 - [ ] Confirm on zenmemes.com: a schema-bump deploy keeps the site up, and a post written during the build appears after the switch
 
 ## 4b. `deploy_prebuild_catchup`: the switch takes seconds, however busy the site is
