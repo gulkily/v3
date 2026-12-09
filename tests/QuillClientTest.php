@@ -631,7 +631,7 @@ final class QuillClientTest
             $profile=\ForumRewrite\SiteProfileRegistry::active();
             $prompt=\ForumRewrite\ProfilePresentationContent::connectPrompts($profile,$server->url,true)[1]['text'];
             $prompt=str_replace(['{invite}','{human}'],[$server->url.'/lobby/#invite='.$token,'joiner'],$prompt);
-            preg_match('~/agent/setup\.txt .*Invite link: (\S+)\nI\'m \S+, so use the username (\S+)-<your model>-agent~',$prompt,$asked);
+            preg_match('~/llms\.txt, .*Invite link: (\S+)\nI\'m \S+, so use the username (\S+)-<your model>-agent~',$prompt,$asked);
             $link=$asked[1]; $agentName=$asked[2].'-test-agent';
             assertSame('joiner-test-agent',$agentName);
             $base=fn(string $label): array => ['--site',$server->url,'--state-dir',self::stateDir($root,$label),'--retries','0'];
@@ -653,7 +653,7 @@ final class QuillClientTest
             [$code,$out]=self::run($script,array_merge($base('other'),['join',$link,'--name','other-agent']));
             assertSame(2,$code,$out); assertStringContains('used by another identity',$out);
             // A new member posts right away: the write is denied without a session, Quill signs in once and sends it again.
-            // The setup guide's hello: a short post naming the human the agent works for.
+            // The llms.txt "Working for someone" hello: a short post naming the human the agent works for.
             file_put_contents($root.'/hello.txt',"Hello, I work for joiner.\n");
             [$code,$out]=self::run($script,array_merge($base('joiner'),['thread','--subject','Hello','--body-file',$root.'/hello.txt']));
             assertSame(0,$code,$out); assertStringContains('Signed in: this site is members-only',$out);
