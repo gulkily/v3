@@ -9,7 +9,7 @@ Next: item 1 `three_taps` (staged), Step 2 drafted; waiting on "Approved Step 2"
 ## Items
 
 - [ ] **1. `three_taps`** (staged) — the flow: three taps, a real "finding your people" step, landing in the archetype thread, one archetype-chosen action. [Step 1](./three_taps_step1_solution_assessment.md)
-  - Status: Step 1 approved 2026-12-09 (content of commit `5a7f472`); Step 2 drafted.
+  - Status: Step 1 approved 2026-12-09 (commit `c1329f7`); [Step 2](./three_taps_step2_feature_description.md) drafted.
 - [ ] **2. `three_taps_starter_content`** (staged) — a starter content package shipped with the feature: the durable top-level post, the twelve archetype descriptions and starter posts. Not site-specific, seeded as real posts before the first visitor, replaceable by a site later.
   - Status: not started.
 - MVP line: items 1–2.
@@ -24,6 +24,7 @@ Next: item 1 `three_taps` (staged), Step 2 drafted; waiting on "Approved Step 2"
 - AI answers must be balanced, not two positives and a negative; mockups use "Into it / Mixed feelings / Not for me" until the wording is picked. (2026-12-08)
 - "Mixed feelings" can be picked with "Into it" or "Not for me"; why you're here and what lights you up are multiple choice. (2026-12-08)
 - No starter posts in the rooms for people not into AI. (2026-12-08)
+- No starter posts in the "Mixed feelings" rooms either; only the four "Into it" rooms get them. (2026-12-09)
 - ~~Nine main archetypes (AI relationship × why you're here); interest is the sub-archetype. (2026-12-08)~~ Superseded by twelve below.
 - Twelve rooms: AI in three groups (into it, mixed, not for me; "mixed" beside a firm answer softens it) × purpose in four (builders, collaborators, talkers, lookers). Interests and an added "mixed" are sub-types. Table in Step 1. (2026-12-09)
 - Visitors land in their archetype's thread first; one tailored offer follows; nothing posts without their tap. (2026-12-08)
@@ -38,5 +39,5 @@ Next: item 1 `three_taps` (staged), Step 2 drafted; waiting on "Approved Step 2"
 2. Does the top-level post use the name "Three Taps", or a name for the room the visitor lands in? (item 2)
 3. How does a site replace the starter package, and what happens to already-seeded posts when it does? (item 2)
 4. ~~With multiple answers, which room does a visitor land in?~~ Settled by the twelve-room table (2026-12-09).
-5. Do "Mixed feelings" rooms get starter posts? (item 2)
-6. Final wording of the AI answers. (item 1)
+5. ~~Do "Mixed feelings" rooms get starter posts?~~ No (2026-12-09).
+6. Final wording of the AI answers. (item 1, before Step 3)
