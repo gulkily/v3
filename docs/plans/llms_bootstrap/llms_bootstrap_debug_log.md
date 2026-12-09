@@ -29,3 +29,16 @@
 
 **Redundant/unnecessary instructions**
 - No supported findings.
+
+## 2026-12-09 19:40 UTC · Step 4
+*— Claude · 2026-12-09 UTC · Model: claude-opus-5-5*
+
+**Necessary/useful instructions**
+- step4_implementation_do.md, Stage Boundary Protocol: one commit per stage kept the setup.txt retirement (Stage 3) separable from the llms.txt section (Stage 2).
+- AGENTS.md, Feedback trailer and item update in the same commit: caught that Stage 1 carried the trailer alone; Stage 3 fixed it. Clarify that a trailer belongs only on the commit that updates the item.
+
+**Redundant/unnecessary instructions**
+- No supported findings.
+
+**Uncertain assessments**
+- step4_implementation_after.md treats a cycle as complete only after its replay; when the replay depends on a deploy only the maintainer does, it's unclear whether the cycle should close with the replay pending or stay open.
