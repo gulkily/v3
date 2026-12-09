@@ -737,13 +737,39 @@ final class QuillClientTest
             $store=new \ForumRewrite\Messaging\PrivateMessageStore(new PDO('sqlite:'.$root.'/state/private/messages.sqlite3'));
             $store->storeEnvelope('dm-1','2026-12-08T20:00:00Z','shared-agent','approver-agent','openpgp:'.str_repeat('0',40),$cipher);
             $store->storeEnvelope('dm-2','2026-12-08T20:01:00Z','shared-agent','approver-agent','openpgp:'.str_repeat('0',40),"-----BEGIN PGP MESSAGE-----\n\nnot really\n-----END PGP MESSAGE-----\n");
+            // quill_dm_send: a DM signed by a key this keyring doesn't hold (every browser DM is signed) still decrypts.
+            $signer=$root.'/signer'; mkdir($signer,0700);
+            $signerGpg='gpg --homedir '.escapeshellarg($signer).' --batch --no-tty --passphrase "" --pinentry-mode loopback';
+            exec($signerGpg.' --quick-generate-key browser-person ed25519 sign 0 2>&1');
+            file_put_contents($signer.'/key.asc',$armor); file_put_contents($signer.'/m.txt',"Signed hello from the browser.\n");
+            exec($signerGpg.' --import '.escapeshellarg($signer.'/key.asc').' 2>&1');
+            $signed=(string) shell_exec($signerGpg.' --trust-model always --armor --sign --encrypt --local-user browser-person --recipient '.escapeshellarg(substr($approverId,8)).' --output - '.escapeshellarg($signer.'/m.txt').' 2>/dev/null');
+            \ForumRewrite\Security\GpgHomeCleaner::dispose($signer);
+            assertStringContains('BEGIN PGP MESSAGE',$signed);
+            $store->storeEnvelope('dm-3','2026-12-08T20:02:00Z','shared-agent','approver-agent','openpgp:'.str_repeat('0',40),$signed);
             [$code,$out]=self::run($script,array_merge($approver,['messages']));
             self::succeeded($code,$out);
-            assertStringContains("Message: dm-1\nFrom: shared-agent\nTo: approver-agent\nAt: 2026-12-08T20:00:00Z\n\nHello from a DM.",$out);
+            assertStringContains("Message: dm-1\nFrom: shared-agent\nTo: approver-agent\nAt: 2026-12-08T20:00:00Z\nSignature: none\n\nHello from a DM.",$out);
             assertStringContains("Message: dm-2",$out); assertStringContains('cannot decrypt',$out);
-            assertStringContains('Messages: 1 decrypted, 1 could not be decrypted',$out);
+            assertStringContains("Message: dm-3\nFrom: shared-agent\nTo: approver-agent\nAt: 2026-12-08T20:02:00Z\nSignature: not checked (the sender's key is not in this keyring)\n\nSigned hello from the browser.",$out);
+            assertStringContains('Messages: 2 decrypted, 1 could not be decrypted',$out);
             [$code,$out]=self::run($script,array_merge($approver,['messages','--with','nobody']));
             self::succeeded($code,$out); assertStringContains('Messages: 0 decrypted, 0 could not be decrypted',$out);
+
+            // send-dm: refused before sending when the recipient can't decrypt; otherwise sent, signed, and readable by this key.
+            [$code,$out]=self::run($script,array_merge($approver,['send-dm','--to','shared-agent','--message','Hi']));
+            assertSame(2,$code,$out); assertStringContains('Nothing was sent.',$out);
+            [$code,$out]=self::run($script,array_merge($approver,['send-dm','--to','approver-agent']));
+            assertSame(2,$code,$out); assertStringContains('--body-file FILE or --message TEXT',$out);
+            file_put_contents($root.'/dm.txt',"Héllo from send-dm.\n");
+            [$code,$out]=self::run($script,array_merge($approver,['send-dm','--to','@Approver-Agent','--body-file',$root.'/dm.txt']));
+            self::succeeded($code,$out);
+            assertTrue(preg_match('/^Message: (private-[0-9a-f-]{36})\nTo: approver-agent\nAt: \S+Z$/m',$out,$sent)===1,$out);
+            [$code,$out]=self::run($script,array_merge($approver,['messages','--with','approver-agent']));
+            self::succeeded($code,$out);
+            assertStringContains("Message: {$sent[1]}\nFrom: approver-agent\nTo: approver-agent\n",$out);
+            assertStringContains("Signature: good (".strtoupper(substr($approverId,8)).")\n\nHéllo from send-dm.",$out);
+            assertStringContains('Messages: 3 decrypted, 1 could not be decrypted',$out);
         } finally {
             \ForumRewrite\Security\GpgHomeCleaner::dispose($old);
             foreach (glob(self::stateDir($root,'older').'/*/keyring') ?: [] as $home) \ForumRewrite\Security\GpgHomeCleaner::dispose($home);
