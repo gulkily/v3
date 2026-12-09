@@ -897,3 +897,4 @@ and repair its navigation and affected references. See the
 - [Rebuild saves the wait page](rebuild_wait_page/rebuild_wait_page_one_shot.md) — one-shot: `./v3 rebuild` refreshes the saved wait page like queued rebuilds do (Dec 2026).
 - [/account/ redirects to the Key page](account_redirect/account_redirect_one_shot.md) — one-shot: `/account` and `/account/` redirect to `/account/key/` instead of 404 (PF-20261206-B02).
 - [/account/ shows the Account page](account_page/account_page_one_shot.md) — one-shot follow-up: `/account/` serves the Account page itself instead of redirecting to `/account/key/` (PF-20261206-B02).
+- [Quill reads signed DMs and sends DMs](quill_dm_send/quill_dm_send_one_shot.md) — one-shot: `messages` no longer drops signed DMs whose sender key is unknown, and `send-dm` sends one, in all three Quill clients (Dec 2026).
