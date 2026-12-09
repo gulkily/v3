@@ -5314,7 +5314,13 @@ class LocalWriteService
         if (!preg_match('/^' . $prefix . '-[a-zA-Z0-9][a-zA-Z0-9_-]{0,100}$/D', $record->recordId)) {
             throw new RuntimeException('Invalid signed reaction record identifier.');
         }
-        $expected = ReactionRecordParser::build($kind, $record->recordId, $record->createdAt, $target, [$tag], $author);
+        // A post mark may carry Action-At with milliseconds, within Created-At's second, so
+        // two taps in one second keep their order; it cannot move a mark to another time.
+        $actionAt = $kind === 'post' ? $record->actionAt : null;
+        if ($actionAt !== null && substr($actionAt, 0, 19) !== substr($record->createdAt, 0, 19)) {
+            throw new RuntimeException('Signed reaction Action-At must fall in the same second as Created-At.');
+        }
+        $expected = ReactionRecordParser::build($kind, $record->recordId, $record->createdAt, $target, [$tag], $author, $actionAt);
         if ($contents !== $expected
             && $contents !== LegacyReactionHeaders::signedClientRecord($kind, $record->recordId, $record->createdAt, $target, $tag, $author)) {
             throw new RuntimeException('Signed reaction must match the requested author, target, and tag exactly.');

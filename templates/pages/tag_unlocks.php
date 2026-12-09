@@ -71,7 +71,7 @@ $formatWhen = static function (?string $at): string {
         <li class="tag-unlocks-set">
           <p class="tag-unlocks-rule"><a class="tag-unlocks-parent" href="/tags/<?= $e(rawurlencode($set['parent'])) ?>">#<?= $e($set['parent']) ?></a> <span class="tag-unlocks-arrow" aria-label="unlocks">unlocks</span>
 <?php foreach ($set['unlocks'] as $tag): ?>
-            <span class="tag-unlocks-tag"><?= $e($tag) ?></span>
+            <span class="tag-unlocks-tag"><?= $e($tag) ?><?php if (isset($set['labels'][$tag])): ?><span class="tag-unlocks-label"> → <?= $e($set['labels'][$tag]) ?></span><?php endif; ?></span>
 <?php endforeach; ?>
           </p>
           <p class="meta">On <?= $e(implode(' and ', array_map(static fn (string $target): string => $targetWords[$target] ?? $target, $set['targets']))) ?>. <?= $set['exclusive'] ? 'One state at a time: the latest mark from an approved key wins, and <em>open</em> clears it.' : 'Independent tags, counted like Like and Flag.' ?></p>

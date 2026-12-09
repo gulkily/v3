@@ -36,7 +36,7 @@ final class PostResolution
                     continue;
                 }
                 $at = $record->actionAt ?? $record->createdAt;
-                $key = [$at, $record->createdAt, $record->recordId];
+                $key = [self::instant($at), self::instant($record->createdAt), $record->recordId];
                 if ($bestKey === null || $key > $bestKey) {
                     $bestKey = $key;
                     $best = ['state' => $tag, 'set_at' => $at, 'set_by' => $record->authorIdentityId];
@@ -48,5 +48,11 @@ final class PostResolution
         }
 
         return $best;
+    }
+
+    /** "…:07Z" and "…:07.000Z" are the same instant; compare both at millisecond precision. */
+    private static function instant(string $timestamp): string
+    {
+        return preg_match('/^(.*:\d{2})Z$/', $timestamp, $match) === 1 ? $match[1] . '.000Z' : $timestamp;
     }
 }

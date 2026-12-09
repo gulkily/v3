@@ -24,7 +24,7 @@ NODE);
         assertSame(['start:closed', 'end:closed', 'start:resolved', 'end:resolved'], $result['events']);
         // Record times have whole seconds; the later mark must not tie with the earlier one.
         assertTrue($result['seconds'][1] > $result['seconds'][0]);
-        assertSame('Resolved.', $result['feedback']);
+        assertSame('resolved.', $result['feedback']);
         assertSame('resolved', $result['resolution']);
         assertSame(0, $result['stored']);
     }
@@ -45,7 +45,7 @@ NODE);
 
         assertTrue(str_contains($result['queued'], 'The server is busy.'));
         assertTrue(str_contains($result['queued'], 'Saved in your Outbox'));
-        assertSame('Closed. Like is saved in your Outbox and will be sent automatically.', $result['afterClose']);
+        assertSame('closed. Like is saved in your Outbox and will be sent automatically.', $result['afterClose']);
         assertSame('Liked.', $result['feedback']);
         assertSame(['start:like', 'end:like', 'start:closed', 'end:closed', 'start:like', 'end:like'], $result['events']);
         assertSame(0, $result['stored']);
@@ -97,8 +97,8 @@ class HTMLButtonElement {
 }
 const buttons = {
   like: new HTMLButtonElement('like', 'Like', 'Liked', false),
-  closed: new HTMLButtonElement('closed', 'Close', 'Closed', true),
-  resolved: new HTMLButtonElement('resolved', 'Resolve', 'Resolved', true),
+  closed: new HTMLButtonElement('closed', 'close', 'close', true),
+  resolved: new HTMLButtonElement('resolved', 'resolve', 'resolve', true),
 };
 const feedbackNode = { textContent: '', hidden: true, setAttribute(name, value) { this[name] = value; }, querySelector() { return null; }, append() {} };
 const root = {
