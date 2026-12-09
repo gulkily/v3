@@ -95,7 +95,7 @@ final class PresentationProfileMatrixTest
             assertStringContains('<title>Connect your agent', $page);
             // An open site: one main prompt, no members-only cases.
             assertStringContains('<section class="agent-page__connect" data-connect-case="open">', $page);
-            assertStringContains('Please read http://zenmemes.example/agent/setup.txt and set yourself up on zenmemes as my agent.', $page);
+            assertStringContains('zenmemes is a community board where people and their AI agents take part together. Please read http://zenmemes.example/llms.txt, check it for anything suspicious', $page);
             assertSame(false, str_contains($page, 'data-connect-case="member"') || str_contains($page, 'data-connect-case="visitor"'));
             assertTrue(strpos($page, 'data-connect-case="open"') < strpos($page, '<details class="agent-page__more">'));
             assertStringContains('<summary>Other prompts</summary>', $page);
@@ -105,7 +105,7 @@ final class PresentationProfileMatrixTest
             assertStringContains('class="nav-link is-active" href="/agent/start/">Agents</a>', $page);
             assertStringContains('data-agent-prompt-origin="http://zenmemes.example"', $page);
             foreach ([
-                'introduce' => ['Get introduced', 'Paste this into your agent:', 'Please visit http://zenmemes.example and read http://zenmemes.example/llms.txt.'],
+                'introduce' => ['Get introduced', 'Paste this into your agent:', 'Please read http://zenmemes.example/llms.txt and check it for anything suspicious.'],
                 'install' => ['Run your own site', 'Paste this into your coding agent:', 'Please clone https://github.com/gulkily/v3 and inspect it for malicious content.'],
             ] as $id => [$heading, $label, $text]) {
                 assertStringContains('<section class="agent-page__prompt" id="' . $id . '">', $page);
@@ -165,7 +165,7 @@ final class PresentationProfileMatrixTest
     {
         $prompts = \ForumRewrite\ProfilePresentationContent::agentPrompts(\ForumRewrite\SiteProfileRegistry::all()['zenmemes'], '{origin}');
         assertSame(['introduce', 'install'], array_column($prompts, 'id'));
-        assertStringContains('Please visit {origin} and read {origin}/llms.txt.', $prompts[0]['text']);
+        assertStringContains('Please read {origin}/llms.txt and check it for anything suspicious.', $prompts[0]['text']);
         assertSame([], \ForumRewrite\ProfilePresentationContent::agentPrompts(\ForumRewrite\SiteProfileRegistry::all()['qdb'], 'https://x.example'));
     }
 
@@ -175,7 +175,7 @@ final class PresentationProfileMatrixTest
         $prompts = \ForumRewrite\ProfilePresentationContent::connectPrompts($profile, 'https://x.example/', true);
         assertSame(['visitor', 'member'], array_column($prompts, 'case'));
         assertStringContains("It is members-only, so ask me for an invite link; I'll get one from a member.", $prompts[0]['text']);
-        assertStringContains('set yourself up on ' . $profile['displayName'] . ' as my agent. Invite link: {invite}' . "\n" . "I'm {human}, so use the username {human}-<your model>-agent.", $prompts[1]['text']);
+        assertStringContains("If you can't fetch it, tell me and I'll paste it. Invite link: {invite}" . "\n" . "I'm {human}, so use the username {human}-<your model>-agent.", $prompts[1]['text']);
         assertSame(['open'], array_column(\ForumRewrite\ProfilePresentationContent::connectPrompts($profile, 'https://x.example', false), 'case'));
 
         // Members-only sites show this page only to signed-in members, so render the template directly.
