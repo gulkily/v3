@@ -5,7 +5,7 @@ Extended estimates: enabled
 **Cycle estimate: 0.20**
 Storage changes: none
 Feedback: PF-20261208-F06
-Status: plan written; next permitted action: planning commit, then implementation.
+Status: implemented and committed; next permitted action: push and PR, then the maintainer's review in production.
 
 Original request (2026-12-08, the maintainer, on a screenshot of the Tools cockpit, [thread](https://zenmemes.com/threads/thread-20261208040259-e18e9f49)): "this is hard to read and inconsistent across the modules. can we please talk about improving it?" Discussed across two Claude chats on 2026-12-08 and 2026-12-09, merged on 2026-12-09 into six items. Claude proposed items 1–3 (wording and layout) as a one-shot and items 4–6 (how checks report) as a staged cycle. The maintainer replied "please begin epic".
 
@@ -39,3 +39,18 @@ Starting revision and branch: `bafb0b6` on `fix/cockpit_plain_cards`.
 
 Dated execution history:
 - 2026-12-09: Plan written.
+- 2026-12-09: Planning commit `b2703b3`. Implemented the three items.
+- 2026-12-09: Item 3 found nothing to change: every module name already links except Tests, and no page shows test results. Handed to `cockpit_readable_status` with item 4's "Run tests" step.
+- 2026-12-09: The π test first rendered both cases from one `Application`; the layered interface is decided once per application, so each case now gets a fresh install (as `GalleryPageTest` does).
+
+Outcome: modules read as name, question and answer; sources behind the card's π (still shown when the layered interface is off); Deploy reads "up to date"; Tests unlinked, handed on.
+Verification:
+- `./v3 test --smoke OperatorCockpitTest`: 521 run, 519 passed on the first run; the 2 failures were this change's own expectations (Deploy's old word "current", the shared-application π test), fixed. Then `./v3 test OperatorCockpitTest`: 14 run, 14 passed. New: questions render in their modules and `annunciator-watches` is gone; the π scope, box and `layer-advanced` sources with the layered interface on, and none of it with it off.
+- Browser (Chromium, Gloss, fixture with one failing test, layered interface on), `/tools/` at 1280×900 and 375×667: π off, 0 of 8 sources visible and both rows' modules one height at 1280 (166 px and 125 px); π on, all 8 visible; the π overlaps no module; no sideways scroll; no page errors. Screenshots checked by eye.
+- Not replayed: other themes (only `tools.css` rules the existing classes already used changed), an iPhone in Safari.
+- Full suite not run.
+Final review: diff within the boundary; reuses `dialog_pi`; no new component, no storage change.
+Commit/merge/publication status: completion commit on `fix/cockpit_plain_cards`; push and PR next.
+Debug: [debug log](cockpit_plain_cards_debug_log.md).
+
+*— Claude · 2026-12-09 UTC · Model: Claude Opus 5.5*

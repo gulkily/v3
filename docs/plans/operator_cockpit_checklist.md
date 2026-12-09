@@ -6,10 +6,10 @@ Approver: the maintainer approves every step. No delegation.
 
 ## Resume here
 
-- Next: the maintainer merges `cockpit_header_refresh` and rechecks the phone panel, then checks `state/logs/status_history.txt` and accepts item 1; then item 2 starts at Step 1.
-- Waits on: the maintainer (merge, iPhone recheck, history file, acceptance).
-- Branch: `fix/cockpit_header_refresh` (PR open). Each new item starts from a freshly fetched `origin/main`.
-- Last session: 2026-12-01.
+- Next: the maintainer reviews `cockpit_plain_cards` (PR) and approves Step 1 of `cockpit_readable_status` (item 1a). Item 1's acceptance (history file, iPhone recheck) is still open.
+- Waits on: the maintainer (PR review, Step 1 approval, item 1 acceptance).
+- Branch: `fix/cockpit_plain_cards` (PR open); Step 1 on `plans/cockpit-readable-status`. Each new item starts from a freshly fetched `origin/main`.
+- Last session: 2026-12-09.
 
 ## Items
 
@@ -29,6 +29,12 @@ Status checks, the two-row annunciator, `/tools/status.txt`, the header status a
 
 - Follow-up one-shot `cockpit_prod_feedback` ([record](./cockpit_prod_feedback/cockpit_prod_feedback_one_shot.md)), from his prod check: header status for operators only, "Advisory" instead of "To do", module names link to where to act (Keys drops "In User Access."), the phone panel stays on screen, Traffic lights while high-traffic mode is on, Deploy's limit 1000 ms. PR #510 merged 2026-12-01.
 - Follow-up one-shot `cockpit_header_refresh` ([record](./cockpit_header_refresh/cockpit_header_refresh_one_shot.md)): after a deploy the header still said the site was behind until a second reload (it reused the last check for a minute); it now checks fresh on every Tools page. The panel was see-through in themes with a translucent `--panel` (Arena: transparent), so the nav showed through; it now sits on the page colour. PR open.
+
+- Follow-up one-shot `cockpit_plain_cards` ([record](./cockpit_plain_cards/cockpit_plain_cards_one_shot.md), PF-20261208-F06 items 1–3), from his "hard to read and inconsistent" thread (thread-20261208040259-e18e9f49): each module reads as name, plain question and answer; sources behind the card's π; Deploy says "up to date". PR open.
+
+### 1a. `cockpit_readable_status` (staged; estimate unrated)
+
+PF-20261208-F06 items 4–6 plus PF-20261208-F15: lit modules look different from quiet ones and carry one next step; stale results read as stale with a way to run again; a one-line strip of lights across the top that expands to the full board. Tests needs somewhere to link (no page shows test results yet). Step 1 written 2026-12-09, awaiting approval.
 
 ### 1b. Header audience — settled 2026-12-01
 
