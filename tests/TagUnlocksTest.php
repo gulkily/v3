@@ -250,9 +250,10 @@ final class TagUnlocksTest
             $html = $this->render($app, '/tools/tag-unlocks/');
             assertStringContains('<h1>Tag Unlocks</h1>', $html);
             assertStringContains('href="/tags/issue">#issue</a>', $html);
-            foreach (['claimed', 'resolved', 'closed', 'open'] as $tag) {
-                assertStringContains('<span class="tag-unlocks-tag">' . $tag . '</span>', $html);
+            foreach (['claimed' => 'claim', 'resolved' => 'resolve', 'closed' => 'close'] as $tag => $label) {
+                assertStringContains('<span class="tag-unlocks-tag">' . $tag . '<span class="tag-unlocks-label"> → ' . $label . '</span></span>', $html);
             }
+            assertStringContains('<span class="tag-unlocks-tag">open</span>', $html, 'open has no label');
             assertStringContains('On replies and the opening post.', $html);
             assertStringContains('Nobody has claimed anything.', $html);
             assertStringContains('href="/tools/tag-unlocks/"', $html, 'listed in the Tools bar');
