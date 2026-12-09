@@ -21,7 +21,7 @@ Backlog-API: exists. /backlog.txt, /backlog/<ID>.txt and /backlog/start.txt?item
 ## Create
 
 - create PF-20261209-B01 bug "Toggle switches do not show which side is on in some themes": https://zenmemes.com/threads/thread-20261209020957-a37a1e3c (the maintainer, #meta #bug, screenshots) and Claude's reading reply-20261209021604-5f01936b. The maintainer's log says Manus was asked to take it to a PR.
-- create PF-20261209-B02 bug "Account page tells a waiting key it can post on a closed site": https://zenmemes.com/threads/thread-20261209021911-e33f2859, Claude's reply-20261209031319-a11f6623.
+- create PF-20261209-B02 bug "Account page tells a waiting key it can post on a closed site": https://zenmemes.com/threads/thread-20261209021911-e33f2859, Claude's reply-20261209031319-a11f6623. The item file is written in the same run's one-shot PR #605 (branch fix/closed-site-waiting-copy), which builds it, so the two PRs do not both add it.
 - create PF-20261209-B03 bug "The view-switch failure card has no Close button": https://zenmemes.com/threads/thread-20261209033859-cad4b968, Claude's reply-20261209051936-9c7a903d.
 - create PF-20261209-F01 feature "A waiting key can leave a note for approvers on a closed site": split from the same post as B02.
 - create PF-20261209-F02 feature "Whole calendar day cell opens the day, like Messages rows": https://zenmemes.com/threads/thread-20261209022247-70940586, Claude's reply-20261209031356-ba6e2dd8.
