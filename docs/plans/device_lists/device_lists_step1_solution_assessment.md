@@ -3,8 +3,8 @@
 Debug mode: enabled
 Effort study: railspike-effort / v3/device_lists; ledger `docs/plans/effort_ledger/device_lists.md` (written at approval); standing P2 enrollment
 Extended estimates: enabled
-Epic: [device-first reading](./device_first_checklist.md), cycle 2
-Status: Step 1 draft, revision 1, not approved
+Epic: [device-first reading](../device_first_checklist.md), cycle 2
+Status: Step 1 approved 2026-12-09 (revision 1, Option D, split into D1/D2/D3)
 
 **Cycle estimate: 2.30** (recommended Option D, unsplit; see the split under Recommendation)
 
@@ -40,7 +40,7 @@ Read at `main` `ec7747b` (PR #601 merged).
 
 ## Concepts touched
 
-[Kept page copies](../concepts/kept_page_copies.md) (changed, every option); [not-on-device page](../concepts/not_on_device_page.md) (used unchanged); [music section](../concepts/music_section.md) (changed in A, B and D); [presentation slots](../concepts/presentation_slots.md) (used unchanged); *device lists* (proposed, every option); *render definitions* (proposed, D).
+[Kept page copies](../../concepts/kept_page_copies.md) (changed, every option); [not-on-device page](../../concepts/not_on_device_page.md) (used unchanged); [music section](../../concepts/music_section.md) (changed in A, B and D); [presentation slots](../../concepts/presentation_slots.md) (used unchanged); *device lists* (proposed, every option); *render definitions* (proposed, D).
 
 ## Option A — Two renderers, kept in step by a parity test
 
@@ -105,6 +105,10 @@ Questions for Step 2:
 
 *— Claude · 2026-12-09 UTC · Model: Claude Opus 5.5 (claude-opus-5-5)*
 *— Revised by Claude · 2026-12-09 UTC · Model: Claude Opus 5.5 (claude-opus-5-5)*
+
+## Approval
+
+Ilya, 2026-12-09: "split as above", then "approved step 1". Option D is chosen, split into three cycles of the epic: D1 `render_definitions`, D2 `device_lists`, D3 `device_lists_more`. D1 starts next at Step 2, with this assessment as its Step 1. Step 2 questions 2–4 stay open for the cycles they belong to.
 
 ## Study snapshots
 
