@@ -34,3 +34,13 @@ Status: Step 4 in progress. Step 3 approved and committed as 69221ec on plans/di
 - Item page: its main section is the scope (`post-<id>` π): the top source section and the Records drawer follow it; "Back to thread" stays base. Without scripts, Records stays a native disclosure.
 - π ids include the thread or post ID, so a second pane showing another thread doesn't collide.
 - Tests: `dialog_pi.mjs` covers both pages with and without scripts (one π, nothing outside a π dialog, nothing advanced on load, parts shown on), Records opening, and a reply draft surviving the π; flag-off now also covers both pages. Checked by screenshot at 390 px.
+
+## Stage 4: View query on every query-built list
+
+- `src/ForumRewrite/Tools/ListingQuery.php`: `context()` builds the View query data for any list; `inline()` writes the list's parameters into its SQL as SQLite literals (named and `?`, quoted strings left alone; a missing value throws), because the browser's SQLite viewer runs the SQL as shown.
+- One source of SQL per list, used by both the page and View query: `RecentPostRepository::listSql()` (Recent, Gallery), `ThreadKeysetPage::listSql()` + `TagPage::listSql()` (Music, tag pages), `CalendarQuery::eventsBetweenSql()` (Calendar, the months shown), `ProfileRepository::APPROVED_DIRECTORY_USERS_SQL` (Crew; the page then orders members by the chosen sort). The Board keeps `BoardListingQuery`.
+- `templates/partials/listing_query_footer.php` renders the footer inside each list's π dialog; Recent and tag pages gained a π dialog for it. Shown only while the layered interface is on and the site allows View query (`listingQuery: false` on JetLAG keeps it off), so sites without π dialogs don't gain footers.
+- Zen memes view of the Gallery (`?view=zen`) has no View query yet: its list is built in PHP, not one query.
+- Tests: new `ListingQueryTest` (inlining; each list's shown SQL returns the rows its page shows, on the layer fixture); `dialog_pi.mjs` checks View query is hidden off, shown on, written-in, on Gallery, Board, Music, Calendar, Crew, Recent and a tag page.
+- Pre-existing failure fixed (it also failed on `origin/main`): `ProfileThemePresentationTest` expected a theme menu on every profile; JetLAG has `themeMenu: false`. The test now expects no menu (and no branded theme button) for such profiles.
+- Feedback: PF-20261208-B01 (π covering the iPhone tab bar) addressed: the fixed corner π is gone and the new π has no circle and a transparent background. Workflow `blocked` until deployed and checked on an iPhone.

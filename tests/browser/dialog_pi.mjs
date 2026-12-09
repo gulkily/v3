@@ -175,6 +175,25 @@ try {
     await context.close();
   }
 
+  // Every list built from a query has View query in its π layer.
+  {
+    const context = await browser.newContext({ serviceWorkers: 'block', viewport: { width: 375, height: 667 } });
+    const page = await context.newPage();
+    for (const path of ['/gallery/', '/threads/', '/tracks/', '/calendar', '/users/', '/recent/', '/tags/general']) {
+      await page.goto(base + path);
+      const view = page.locator('[data-pi-scope] .listing-query-footer [data-view-query]');
+      assert.equal(await view.count(), 1, `${path}: one View query`);
+      assert.equal(await view.isVisible(), false, `${path}: View query hidden while π is off`);
+      await page.locator('.dialog-pi').click();
+      assert.equal(await view.isVisible(), true, `${path}: View query shown with π`);
+      assert.match(await view.getAttribute('data-query-sql'), /^SELECT /, `${path}: query`);
+      assert.doesNotMatch(await view.getAttribute('data-query-sql'), /[?]|:(tag|from|to)\b/, `${path}: parameters written in`);
+      assert.deepEqual(await outsideScope(page), [], `${path}: advanced parts outside a π dialog`);
+    }
+    console.log('ok View query on every query-built list');
+    await context.close();
+  }
+
   // Thread and item pages: their main dialog has a π; Reply, Activity, Records and the source section follow it.
   for (const javaScriptEnabled of [false, true]) {
     const label = javaScriptEnabled ? 'with scripts' : 'without scripts';

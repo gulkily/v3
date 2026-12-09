@@ -65,4 +65,5 @@ if (!empty($layerPublicInformationEnabled) && !$mediaEmbedsEnabled && $thread['m
   </div>
 <?php endif; ?>
 <?= $indent($partial('partials/page_navigation.php', ['pagination' => $pagination, 'paginationLabel' => 'Music pages', 'previousLabel' => 'Newer tracks', 'nextLabel' => 'Older tracks']), 1) ?>
+<?= $partial('partials/listing_query_footer.php', ['listingQuery' => $listingQuery ?? null]) ?>
 </section>

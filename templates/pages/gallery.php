@@ -45,4 +45,5 @@
   </div>
 <?php endif; ?>
 <?= $indent($partial('partials/page_navigation.php', ['pagination' => $pagination]), 1) ?>
+<?= $partial('partials/listing_query_footer.php', ['listingQuery' => $listingQuery ?? null]) ?>
 </section>

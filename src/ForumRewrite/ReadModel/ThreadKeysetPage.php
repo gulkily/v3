@@ -39,11 +39,16 @@ final class ThreadKeysetPage
      * @param array<string, string> $params Named parameters used by $base.
      * @return array{items:array,has_next:bool}
      */
+    /** The whole ordered list select() pages through: the query it runs and View query shows. */
+    public static function listSql(string $base): string
+    {
+        return 'SELECT threads.root_post_id' . $base . ' ORDER BY threads.last_activity_at DESC, threads.root_post_id DESC';
+    }
+
     public static function select(PDO $pdo, string $base, array $params, int $page = 1): array
     {
         $offset = (max(1, $page) - 1) * self::SIZE;
-        $statement = $pdo->prepare('SELECT threads.root_post_id' . $base
-            . ' ORDER BY threads.last_activity_at DESC, threads.root_post_id DESC LIMIT ' . (self::SIZE + 1) . ' OFFSET ' . $offset);
+        $statement = $pdo->prepare(self::listSql($base) . ' LIMIT ' . (self::SIZE + 1) . ' OFFSET ' . $offset);
         $statement->execute($params);
         $rows = $statement->fetchAll(PDO::FETCH_ASSOC);
         $statement->closeCursor();

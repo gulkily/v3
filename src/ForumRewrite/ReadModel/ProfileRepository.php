@@ -71,18 +71,19 @@ final class ProfileRepository
      *
      * @return array<int, array<string, mixed>>
      */
-    public static function approvedDirectoryUsers(PDO $pdo): array
-    {
-        $stmt = $pdo->query(
-            'SELECT username_token, MIN(username) AS username,
+    /** The members directory's query (approvedDirectoryUsers); the Crew page's View query shows it. */
+    public const APPROVED_DIRECTORY_USERS_SQL = 'SELECT username_token, MIN(username) AS username,
                     COUNT(*) AS approved_profile_count,
                     SUM(thread_count) AS thread_count,
                     SUM(post_count) AS post_count
              FROM profiles
              WHERE is_approved = 1
              GROUP BY username_token
-             ORDER BY SUM(thread_count) DESC, SUM(post_count) DESC, username_token ASC'
-        );
+             ORDER BY SUM(thread_count) DESC, SUM(post_count) DESC, username_token ASC';
+
+    public static function approvedDirectoryUsers(PDO $pdo): array
+    {
+        $stmt = $pdo->query(self::APPROVED_DIRECTORY_USERS_SQL);
 
         return $stmt->fetchAll();
     }

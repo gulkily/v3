@@ -87,6 +87,7 @@ $weekdays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
   </article>
 <?php endforeach; ?>
 <?php endif; ?>
+<?= $partial('partials/listing_query_footer.php', ['listingQuery' => $listingQuery ?? null]) ?>
 </section>
 <?php if ($calendarEnabled): ?>
 <script>

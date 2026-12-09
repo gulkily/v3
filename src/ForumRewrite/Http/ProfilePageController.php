@@ -216,6 +216,10 @@ final class ProfilePageController
             'pendingCount' => count(ProfileRepository::pendingDirectoryProfiles($pdo, $this->routeServices->featureFlags()->isEnabled(\ForumRewrite\Support\FeatureFlags\FeatureFlagRegistry::USERNAME_CHANGES_ENABLED))),
             'sortOptions' => $sortOptions,
             'sortLabel' => BoardViewOptions::activeLabel($sortOptions, $sort),
+            // The members query; the page then orders them by the chosen sort.
+            'listingQuery' => \ForumRewrite\View\LayerSetting::enabled($this->routeServices->featureFlags()) && \ForumRewrite\SiteProfileRegistry::listingQuery()
+                ? \ForumRewrite\Tools\ListingQuery::context('members', 'Members', ProfileRepository::APPROVED_DIRECTORY_USERS_SQL)
+                : null,
         ], 'Users', 'profiles');
     }
 

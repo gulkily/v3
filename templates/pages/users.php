@@ -49,4 +49,5 @@
     })(document.currentScript.closest('[data-users-directory]'));
   </script>
 <?php endif; ?>
+<?= $partial('partials/listing_query_footer.php', ['listingQuery' => $listingQuery ?? null]) ?>
 </section>

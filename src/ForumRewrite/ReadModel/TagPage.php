@@ -26,6 +26,18 @@ final class TagPage
         return ThreadKeysetPage::select($pdo, $base, $params, $page) + ['exists' => $known];
     }
 
+    /**
+     * The whole list page() pages through, with its parameters: what View query shows.
+     *
+     * @param string|list<string> $tag
+     * @return array{0: string, 1: array<string, string>}
+     */
+    public static function listSql(string|array $tag): array
+    {
+        [$base, $params] = self::base($tag);
+        return [ThreadKeysetPage::listSql($base), $params];
+    }
+
     /** @param string|list<string> $tag */
     public static function pageOf(PDO $pdo, string|array $tag, string $threadId): ?int
     {
