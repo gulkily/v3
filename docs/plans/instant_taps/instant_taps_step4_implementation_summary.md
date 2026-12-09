@@ -131,3 +131,25 @@ Stage estimates below are copied from the approved Step 3; copying is not a new 
   - Limit: if Safari clears the site's storage along with the worker (its 7-day rule), the "seen" mark goes too, and that launch is not counted.
   - Nothing here leaves the device; the logged telemetry task in `todo.txt` covers sending times with opt-in telemetry.
 - Retrospective stage-work assessment: 0.12.
+
+## Stage 8 - Concepts, epic, final checks
+
+**Original estimate: 0.08** (unchanged)
+
+- Changes:
+  - New concept entries `docs/concepts/kept_page_copies.md` and `docs/concepts/not_on_device_page.md`. Checked unchanged: `navigation_slots.md` (no copy behavior in it) and `busy_page.md` (its "the installed app shows what it keeps" still holds: the not-on-device page is used only when the network fails, never for a wait page).
+  - `docs/plans/device_first_checklist.md`: item 1 status, Resume here, open question 2.
+- Verification:
+  - `./v3 test` (smoke set): 507 run, 507 passed. Full suite not run.
+  - `git diff --check 5ffe2b0 HEAD`: clean.
+  - Final diff review of `service_worker.js`, `nav_cached_copy.js`, `board_view_switch.js`, `pwa_registration.js`, `offline_health.js`, `open_beside.js`. Checked that idle fetches cannot change state: they fetch only navbar section links (invite links are excluded), Unread marks items read only on POST, and message pages are no-store, so they are never kept and not fetched again while the worker lives.
+  - **Pending, not verified:** Ilya's replay on his iPhone SE on zenmemes.com and the Rap Club site, online and offline, after deploy. Chromium checks do not stand in for Safari.
+- Notes: no PR yet. This session could not push to gulkily/v3 (the git proxy refused, and the request for push access was blocked).
+- Retrospective stage-work assessment: 0.08.
+
+## Cycle closeout
+
+- Retrospective scope assessment: 1.10 against the 0.85 projection. The overrun came from two failures already on `main` (`offline_compose.mjs`, `board_compose_focus.mjs`), a revision bug caught by the worker test, and the side-pane follow-up. Scope did not change.
+- Maintainer comfortable-fit judgment: pending.
+- Pre-existing failures fixed: `offline_compose.mjs`, `board_compose_focus.mjs` (both fail on 5ffe2b0).
+- Known flake to watch: `nav_cached_copy.mjs` failed once in 6 runs with its output lost.

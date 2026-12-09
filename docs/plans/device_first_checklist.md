@@ -4,7 +4,7 @@ Coordination record for taps answered from the device: read pages come from what
 
 ## Resume here
 
-Next: item 1 `instant_taps` (staged), Step 2; Step 1 approved (Option B). Branch `plans/instant-taps` from `main` at `5ffe2b0`. Last session: 2026-12-08 (Eastern).
+Next: item 1 `instant_taps` (staged), built through Stage 8; waiting on a push (this session could not push to gulkily/v3), deploy, and Ilya's replay on his iPhone. Branch `plans/instant-taps` from `main` at `5ffe2b0`. Last session: 2026-12-08 (Eastern).
 
 ## Reuse inventory
 
@@ -18,7 +18,8 @@ Read at `5ffe2b0`. Each item re-checks its own part before planning.
 
 ## Items
 
-- [ ] **1. `instant_taps`** (staged; estimate 0.80) — kept copies for every nav, π-menu and query-string address; an in-app page instead of Safari's error offline; in-page All/Liked switch. [Step 1](./instant_taps/instant_taps_step1_solution_assessment.md)
+- [ ] **1. `instant_taps`** (staged; estimate 0.85) — kept copies for every nav, π-menu and query-string address; an in-app page instead of Safari's error offline; in-page All/Liked switch. [Step 1](./instant_taps/instant_taps_step1_solution_assessment.md) · [Step 4](./instant_taps/instant_taps_step4_implementation_summary.md)
+  - Status: built 2026-12-09 · PR not opened (no push access in that session) · merged — · deployed — · checked — · accepted —
 - [ ] **2. `device_lists`** (staged; estimate 1.60 from `instant_taps` Step 1 Option C, logged as a future task 2026-12-08) — board, tag, Recent and Music lists render in the browser from the on-device database; server HTML stays the basic level.
 - [ ] **3. `background_sync`** (staged) — download the snapshot on a first visit and apply updates in the background; new posts arrive as a notice, never a swap.
 - [ ] **4. `device_pages`** (staged) — Calendar, Gallery, Users and thread pages from the device.
@@ -35,4 +36,4 @@ Read at `5ffe2b0`. Each item re-checks its own part before planning.
 ## Open questions
 
 1. ~~Which Rap Club page carries the All/Liked switch?~~ In code it is the Board and tag pages (`BoardViewOptions.php`); `/tracks/` has none. Ilya to confirm which page he meant (item 1).
-2. Why the installed app opened offline to Safari's error: missing worker or something else? (item 1)
+2. Why the installed app opened offline to Safari's error: missing worker or something else? `instant_taps` Stage 7 now reports launches without a worker on `/offline/`; Ilya's next recording decides (item 1).
