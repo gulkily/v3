@@ -902,3 +902,4 @@ and repair its navigation and affected references. See the
 - [/account/ shows the Account page](account_page/account_page_one_shot.md) — one-shot follow-up: `/account/` serves the Account page itself instead of redirecting to `/account/key/` (PF-20261206-B02).
 - [Quill reads signed DMs and sends DMs](quill_dm_send/quill_dm_send_one_shot.md) — one-shot: `messages` no longer drops signed DMs whose sender key is unknown, and `send-dm` sends one, in all three Quill clients (Dec 2026).
 - [Tagset tags keep their case](tagset_tag_case/tagset_tag_case_one_shot.md) — one-shot: buttons unlocked by tagsets show the tag as written instead of capitalizing it (Dec 2026).
+- [Closed sites: Account page stops saying "You can post now"](closed_site_waiting_copy/closed_site_waiting_copy_one_shot.md) — one-shot: on a members-only site the waiting key line says a member must approve the key first (PF-20261209-B02).
