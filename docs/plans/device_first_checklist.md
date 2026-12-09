@@ -4,7 +4,7 @@ Coordination record for taps answered from the device: read pages come from what
 
 ## Resume here
 
-Next: item 1 `instant_taps` (staged), built through Stage 8; waiting on a push (this session could not push to gulkily/v3), deploy, and Ilya's replay on his iPhone. Branch `plans/instant-taps` from `main` at `5ffe2b0`. Last session: 2026-12-08 (Eastern).
+Next: item 2a `render_definitions`, Step 2, on branch `plans/device-lists` (Step 1 for item 2 approved 2026-12-09 at `781516b`). Item 1 is merged (PR #601) and waits on deploy and Ilya's iPhone replay. Last session: 2026-12-09 (Eastern).
 
 ## Reuse inventory
 
@@ -19,16 +19,20 @@ Read at `5ffe2b0`. Each item re-checks its own part before planning.
 ## Items
 
 - [ ] **1. `instant_taps`** (staged; estimate 0.85) — kept copies for every nav, π-menu and query-string address; an in-app page instead of Safari's error offline; in-page All/Liked switch. [Step 1](./instant_taps/instant_taps_step1_solution_assessment.md) · [Step 4](./instant_taps/instant_taps_step4_implementation_summary.md)
-  - Status: built 2026-12-09 · PR not opened (no push access in that session) · merged — · deployed — · checked — · accepted —
-- [ ] **2. `device_lists`** (staged; estimate 1.60 from `instant_taps` Step 1 Option C, logged as a future task 2026-12-08) — board, tag, Recent and Music lists render in the browser from the on-device database; server HTML stays the basic level.
+  - Status: built 2026-12-09 · PR #601 · merged 2026-12-09 · deployed — · checked — · accepted —
+- **2. Lists from the device** — board, tag, Recent and Music lists render in the browser from the on-device database; server HTML stays the basic level. [Step 1](./device_lists/device_lists_step1_solution_assessment.md), approved 2026-12-09: Option D, one render definition compiled into the PHP and JavaScript renderers (estimate 2.30), split into:
+  - [ ] **2a. `render_definitions`** (staged; estimate 0.90) — the compiler, shared helpers with parity tests, the two board rows converted; pages look unchanged.
+  - [ ] **2b. `device_lists`** (staged; estimate 0.85) — the service worker composes Board and tag pages with the compiled JavaScript.
+  - [ ] **2c. `device_lists_more`** (staged; estimate 0.60) — Recent and Music rows.
 - [ ] **3. `background_sync`** (staged) — download the snapshot on a first visit and apply updates in the background; new posts arrive as a notice, never a swap.
 - [ ] **4. `device_pages`** (staged) — Calendar, Gallery, Users and thread pages from the device.
 - [ ] **5. `tap_budget`** (one-shot) — a check that fails when a tap on a page the device holds takes over 100 ms, or when any page lands on a browser error page offline.
-- MVP line: items 1–2.
+- MVP line: items 1–2c.
 
 ## Decisions so far
 
 - `instant_taps`: Option B now; Option C (lists from the device) logged as a future task, item 2 (2026-12-08).
+- Item 2: render definitions compiled into both renderers (Option D), split into 2a–2c (2026-12-09).
 
 - Reuse a kept copy and fetch a fresh one in the background; never swap the page on screen (2026-11-16, nav speed checklist).
 - Basic-first stays: server-rendered HTML is the basic level, and reading from the device is the upgrade (2026-12-08).
