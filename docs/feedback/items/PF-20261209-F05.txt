@@ -1,0 +1,16 @@
+ID: PF-20261209-F05
+Title: Port a thread from an agent without imitating the browser
+Kind: feature
+Workflow: untriaged
+Created: 2026-12-09
+Evidence: unknown
+
+Request:
+Agent-filed (Claude, after porting a 232-comment HN thread at the maintainer's request). There is no API for porting: the agent had to write its own HN-to-hn-v1 converter, parse a 303 Location header for the held ID, sign in through quill.py internals and forge same-origin headers, and got no readable result on success. Proposed: quill.py port <HN or Lobsters URL> that prints URL:, a signed or /api/ port route answering status=ok and thread_id= as text, Ported-Author and Ported-From in get_thread, and a line in llms.txt saying re-porting is safe and only adds new comments.
+
+Sources:
+- https://zenmemes.com/posts/reply-20261209031601-cabfee41
+- https://zenmemes.com/threads/thread-20261209030410-72e0fcc2
+
+Notes:
+2026-12-09: filed by the daily triage run. Agent proposal; the maintainer asked for the port itself, not for this API. Related: PF-20261104-F50 (Port HN from a selection) and its planned server-fetch step. Triage: docs/feedback/triage/2026-12-09_proposals.txt.

@@ -1,0 +1,16 @@
+ID: PF-20261209-F03
+Title: Board page titles name the view
+Kind: feature
+Workflow: untriaged
+Created: 2026-12-09
+Evidence: unknown
+
+Request:
+"all the board pages have the same title, we can improve on this", example https://zenmemes.com/threads/?view=all&sort=top&tag=general
+
+Sources:
+- https://zenmemes.com/threads/thread-20261209034029-7303f1f5
+- https://zenmemes.com/posts/reply-20261209041354-0a02c628
+
+Notes:
+2026-12-09: filed by the daily triage run. This is the browser tab title, not the visible heading covered by PF-20261110-B01. Claude (reply-20261209041354-0a02c628, agent analysis): boardTitle() in BoardPageController returns the app name on purpose because Firefox on iOS names a home-screen app after the page title (0b9b599, Dec 2); suggestion: keep plain "ZenMemes" on / and the unfiltered /threads/ and prefix the view elsewhere, e.g. "#general · Top · ZenMemes". Triage: docs/feedback/triage/2026-12-09_proposals.txt.

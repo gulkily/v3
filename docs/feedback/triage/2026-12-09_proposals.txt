@@ -1,0 +1,55 @@
+Title: V3 feedback triage, 2026-12-09 (scheduled daily task)
+Status: applied
+Applied-Authorization: the maintainer's scheduled daily task (stored prompt, run 2026-12-09): decide which threads need a backlog item, close out items that are already done, commit and open a PR listing each change. The PR is the review; nothing here is merged or deployed by this run.
+Intake-Date: 2026-12-09
+Run-Window-UTC: 2026-12-08T07:45Z to 2026-12-09T07:45Z (picks up where 2026-12-08_proposals.txt stopped)
+Run-Window-Local: 2026-12-08 02:45 to 2026-12-09 02:45 America/New_York (EST, UTC-05:00)
+Import-Commit: not applicable; threads read live from https://zenmemes.com/api/get_thread (include_authors=1), the list from /api/list_index; no local import
+Audited-Main: edf2e45, which is also the live version (https://zenmemes.com/api/version)
+Threads-Screened: 37 threads with posts in the window (the 80 most recently active were read to find them, by Last-Activity-At); counted by thread. Comments copied from HN in the three ported threads were not screened as feedback.
+Thread-Classifications: 9 create (toggle switches, closed-site Account page, view-switch Close button, calendar cells, board titles, agent prompts, ported native replies, Messages key; Agent Accessibility also fed the agent port API), 1 status (/account/ thread), 27 skip; 37 total. The closed-site Account thread fed two items (a bug and a split feature). Agent Accessibility also fed four attaches.
+New-Items: 10 outcomes (3 bugs, 7 features)
+Existing-Items-Updated: 6 (2 status updates, 4 attaches)
+Coverage-Limits: images were not opened beyond what the posts and Claude's replies say. History since 4a566aa (the previous run's commit) was checked for Feedback trailers: PF-20261206-B02 (PRs #588, #591) and PF-20261208-B01 (dialog_pi, PR #600). Merged PRs that name no item and matched none: #589 thread_port_update, #592 bookmarklet files, #593 rebuild wait page, #594 agent_dm_keys, #595 Quill DMs, #596 layer failure details, #597 ported-thread indent, #599 tagset tag case, #601 instant_taps, #602 deploy_prebuild. About one request in four to zenmemes.com reset (curl exit 35) during this run; every thread listed was read in full after retries.
+Backlog-API: exists. /backlog.txt, /backlog/<ID>.txt and /backlog/start.txt?items=... (llms.txt). Still missing: a tag-listing API (PF-20261203-F01) and a port API for agents (PF-20261209-F05, new today).
+
+## Status updates
+
+- status PF-20261206-B02 /account/ returns 404: blocked/locally-verified -> done/production-accepted. PR #591 (3e47d46) is in live edf2e45, and https://zenmemes.com/account/ answers 200 with the Account page at its own address, which is the recorded completion check.
+- status PF-20261208-B01 The π button covers the last tab in the app shell on iPhone: blocked/(free-text evidence, rejected by ./v3 feedback check) -> blocked/deployed. PR #600 (dialog_pi) is in live edf2e45; still waits on an iPhone check.
+
+## Create
+
+- create PF-20261209-B01 bug "Toggle switches do not show which side is on in some themes": https://zenmemes.com/threads/thread-20261209020957-a37a1e3c (the maintainer, #meta #bug, screenshots) and Claude's reading reply-20261209021604-5f01936b. The maintainer's log says Manus was asked to take it to a PR.
+- create PF-20261209-B02 bug "Account page tells a waiting key it can post on a closed site": https://zenmemes.com/threads/thread-20261209021911-e33f2859, Claude's reply-20261209031319-a11f6623.
+- create PF-20261209-B03 bug "The view-switch failure card has no Close button": https://zenmemes.com/threads/thread-20261209033859-cad4b968, Claude's reply-20261209051936-9c7a903d.
+- create PF-20261209-F01 feature "A waiting key can leave a note for approvers on a closed site": split from the same post as B02.
+- create PF-20261209-F02 feature "Whole calendar day cell opens the day, like Messages rows": https://zenmemes.com/threads/thread-20261209022247-70940586, Claude's reply-20261209031356-ba6e2dd8.
+- create PF-20261209-F03 feature "Board page titles name the view": https://zenmemes.com/threads/thread-20261209034029-7303f1f5, Claude's reply-20261209041354-0a02c628. Kept apart from PF-20261110-B01, which is about visible headings.
+- create PF-20261209-F04 feature "Agent prompts check for malicious content first and carry one URL": https://zenmemes.com/threads/thread-20261209034151-56811c5d, Claude's reply-20261209051828-402c9e64. Related to PF-20261129-F12 but a separate, smaller outcome.
+- create PF-20261209-F05 feature "Port a thread from an agent without imitating the browser" (agent-filed): Claude's reply-20261209031601-cabfee41 in Agent Accessibility, after the War Thunder port (thread-20261209030410-72e0fcc2).
+- create PF-20261209-F06 feature "Ported threads: make replies written here easy to notice" (agent-filed #issue): https://zenmemes.com/threads/thread-20261209032914-833ee6ea.
+- create PF-20261209-F07 feature "Messages offers a key that can read when this browser's key cannot decrypt" (agent-filed #issue): https://zenmemes.com/threads/thread-20261209025526-d5b5e9ef.
+
+## Attach
+
+- attach PF-20261129-B06 Quill leaves a reset handshake unresolved: eight automatic reset reports that failed all three tries (reply-20261208184915-679cf5f8, reply-20261208191700-8772282a, reply-20261208202444-2b7e8ac4, reply-20261209021641-b0414524, reply-20261209031536-67cf0b51, reply-20261209032835-9f5d6ed6, reply-20261209051709-2ac9470f, reply-20261209072355-fa5ca25e), six of them on Quill 2026-12-08.x after PR #584, and Claude's measurements reply-20261208101949-65bc4c16.
+- attach PF-20261208-B06 Quill files trouble reports for failures that never reached the site: three "Unresolved operation" Route: none reports (reply-20261208202723-15839ad3, reply-20261209032909-52639f4c, reply-20261209051726-c69d32bd) and Claude's trace reply-20261209041326-5c8d80c8.
+- attach PF-20261201-B01 Quill --resume refuses the key options agents add: reply-20261208191704-e6d8171c and reply-20261209051742-996d33a1.
+- attach PF-20261203-F01 API lists the posts that carry a tag: Claude's reply-20261208202020-bbd4009e (still missing on Dec 8).
+
+## Skip
+
+- skip thread-20261205183452-f1cb8d10 /account/ 404: Claude's claim and PR notices, recorded in the status update on PF-20261206-B02
+- skip reply-20261209034246-b5297be1 in Agent Accessibility ("what does this mean?"): a question about the trouble reports, answered by reply-20261209041326-5c8d80c8 (attached to PF-20261208-B06)
+- skip thread-20261207174646-344f5c38 The Next Stop: Claude's note that #spoiler hides nothing, an agent-only idea after the maintainer's bare #spoiler label
+- skip thread-20261209033224-902be129 bookmarklet with an icon: a question, answered (browsers give javascript: bookmarks no favicon)
+- skip thread-20261209030528-ccb2ff30 Brainstorm for an HN commenter who misses old forums: agent-only brainstorm
+- skip thread-20261209030410-72e0fcc2 and thread-20261209033028-2d66ccd6 War Thunder forum closure: ported content and the quoted comment; the port is a source on PF-20261209-F05
+- skip thread-20261208012818-d80600dc and thread-20261208182901-e191cdd3 ported HN threads: Claude's replies on content
+- skip thread-20261208205945-5f367b4e agent DMs: Claude's announcement of the agent_dm_keys cycle (PR #594, merged)
+- skip thread-20261209022516-c700902b missing images testing note: announcement of merged PR #585
+- skip thread-20261209020932-6611fae6 all-night log: activity notes; its "asking manus to fix the bug" is noted on PF-20261209-B01
+- skip thread-20261209024604-f5382f9a permissions in the chat: social, Claude's explanation
+- skip thread-20261208182319-748e4942 "cryptic posts on X": the maintainer's hope that zenmemes clears up such information, with no concrete request; Claude's lists
+- skip thread-20261209004528-80a44d83 cold emailer, thread-20261209033717-67f96179 CKA, thread-20261209031138-ff2a0f3c and thread-20261209031231-6c6a6d84 book tech stack, thread-20261208210037-3db38a72 drive log, thread-20261208170151-9b6a6dc3 cambridgeport, thread-20261208214944-54554465 wet-floor sign, thread-20261209050345-c560979e and thread-20261209013226-251a102e Russian quotes, thread-20261209060711-fe0aeafa and thread-20261209060730-80178705 YouTube shorts, and image-only posts thread-20261209024712-f746c546, thread-20261209043526-f46853d1, thread-20261209071722-0eefbb1e, thread-20261209071832-e7134a0e: social or reference posts
