@@ -32,6 +32,16 @@ x	request only a 0-1 probability in response
 html pages should be marked up with the templates used to build them
 	also include pointers to where in the code the template was included
 
+device-first reading: render lists from the on-device database (logged 2026-12-08)
+	Option C from docs/plans/instant_taps/instant_taps_step1_solution_assessment.md (estimate 1.60)
+	board, tag, Recent and Music lists render in the browser from snapshot.sqlite3; server HTML stays the basic level
+	tracked as item 2 (device_lists) in docs/plans/device_first_checklist.md; starts after instant_taps
+
+local telemetry: log page load times when the member has telemetry on (asked 2026-12-08)
+	add tap-to-page and page load times to the opt-in local_telemetry reports, only when the member turned telemetry on
+	reuse the timing that instant_taps Stage 7 records for the Offline Reading page; no timing leaves the device otherwise
+	related: docs/plans/instant_taps/instant_taps_step3_development_plan.md (Stage 7), local_telemetry cycle
+
 offline support feature stub
 Tracked in `docs/plans/backlog/offline_support_roadmap.md`.
 	alert the operator when offline snapshot publication stops working

@@ -23,6 +23,13 @@
     </table>
   </article>
   <article class="card offline-health-card">
+    <h2>Recent taps</h2>
+    <p class="meta">How long each of the last 10 pages took from tap to first paint, and whether this device or the network answered.</p>
+    <table class="codebase-facts">
+      <tbody data-role="offline-tap-times" aria-live="polite"></tbody>
+    </table>
+  </article>
+  <article class="card offline-health-card">
     <h2>Saved archive</h2>
     <table class="codebase-facts">
       <tbody data-role="offline-archive-checks" aria-live="polite"></tbody>

@@ -1005,6 +1005,11 @@ final class Application
             return;
         }
 
+        if ($path === '/offline/missing/' || $path === '/offline/missing') {
+            $this->sendHtml($this->offlineReaderController()->missing(), 200);
+            return;
+        }
+
         if ($path === '/offline/' || $path === '/offline') {
             $this->sendHtml($this->offlineReaderController()->health(), 200);
             return;
@@ -3098,7 +3103,7 @@ final class Application
             '/lobby', '/lobby/',
             '/instance', '/instance/', '/backup', '/backup/', '/tools/backup', '/tools/backup/',
             '/tools/sqlite', '/tools/sqlite/',
-            '/offline', '/offline/', '/offline/reader', '/offline/reader/',
+            '/offline', '/offline/', '/offline/reader', '/offline/reader/', '/offline/missing', '/offline/missing/',
             '/tools/llm-exchanges', '/tools/llm-exchanges/',
             '/downloads/images.zip', '/downloads/images.tar', '/downloads/repository.tar.gz', '/downloads/repository.zip',
             '/downloads/read_model.sqlite3', '/downloads/sqlite_query_catalog.sql',
