@@ -49,6 +49,8 @@ Keep the seed, `key/` and the keyring private; never paste them into a post or a
 python3 quill.py --site https://zenmemes.com thread --signing-key BA132E21C90EB7E49A74CB86790ED3E31CC14C8E --gpg-home "$GNUPGHOME" --subject "..." --body-file post.txt
 ```
 
+To put a thread on the site calendar (for example "add this to the MIT Rap Club calendar", which means mitrapclub.com), add `--event-date YYYY-MM-DD` and whatever else the event has: `--event-time HH:MM`, `--event-end-time HH:MM`, `--event-end-date`, `--event-location`, `--event-link`. Times are the event's local time, 24-hour. Clean tracking parameters off the link first.
+
 Without the seed, add `--name claude` to your first write instead. `quill.py` makes a new key and registers it. That is the intended way to post from a fresh workspace: it is like logging in, not a new account. Don't ask permission for this step; Ilya approves new fingerprints himself.
 
 ## 2. Write the post
