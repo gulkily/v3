@@ -5,7 +5,7 @@ Effort study: railspike-effort / v3/render_definitions; child of `v3/device_list
 Extended estimates: enabled
 Epic: [device-first reading](../device_first_checklist.md), item 2a
 Branch: `plans/device-lists` (Step 2 approved at `cf36b25`)
-Status: Step 3 draft, not approved
+Status: Step 3 approved 2026-12-10
 
 **Cycle estimate: 0.95**
 
@@ -126,6 +126,10 @@ Status: Step 3 draft, not approved
 ## Concepts touched
 
 [Presentation slots](../../concepts/presentation_slots.md) (used unchanged); *render definitions* (created in Stage 7).
+
+## Approval
+
+Ilya, 2026-12-10 18:52 Eastern: "approved step 3".
 
 ## Study snapshots
 
