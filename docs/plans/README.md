@@ -9,6 +9,7 @@ workflow meaning. Missing steps are not reconstructed. Standalone assessments,
 checklists, and proposals remain at the top level or in the collections below.
 
 ## Awaiting review before merge
+- [Empty reply box swallows the next click](reply_blur_drawer_click/reply_blur_drawer_click_one_shot.md) — one-shot: collapsing the empty reply box waits for the click to finish, so the activity drawer opens on the first click and the page doesn't jump.
 - [Layer failure details](layer_failure_details/layer_failure_details_one_shot.md) — one-shot: a failed π switch names the stylesheet URL, page, time, version, trigger, and probes the URL for the HTTP status the error event hides.
 - [Import failure reason](import_failure_reason/import_failure_reason_one_shot.md) — PF-20261122-B01: keep the actual reason instead of elapsed time.
 - [Composer formatting label](compose_formatted_text/compose_formatted_text_one_shot.md) — call the formatting switch “Formatted text”.
@@ -806,6 +807,7 @@ and repair its navigation and affected references. See the
 - [Cockpit copy trim](cockpit_copy_trim/cockpit_copy_trim_one_shot.md) — one-shot: shorter annunciator text, stale test history stays unlit, even module heights.
 - [Cockpit prod feedback](cockpit_prod_feedback/cockpit_prod_feedback_one_shot.md) — one-shot: header status for operators only, Advisory, linked modules, phone panel on screen, Traffic lit in high-traffic mode.
 - [Cockpit header refresh](cockpit_header_refresh/cockpit_header_refresh_one_shot.md) — one-shot: the header status checks fresh on Tools pages (stale after a deploy) and its panel is opaque in every theme.
+- [Cockpit plain cards](cockpit_plain_cards/cockpit_plain_cards_one_shot.md) — one-shot: annunciator modules read as name, question and answer; sources move behind the π.
 
 - [Port HN theme and preview](port_hn_preview/port_hn_preview_one_shot.md)
 - [Backlog view](backlog_view/backlog_view_step1_solution_assessment.md) — staged: a `/backlog` page under Tools lists open feedback items with five sorts and filters, and Start gives a short agent prompt for one item or several.
