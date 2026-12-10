@@ -58,3 +58,25 @@ Planning commits: Step 1 `e27a51d`, Step 2 `5b6f575`, Step 3 `e509993`. Branch: 
 - Notes:
   - A `<?php … ?>` line followed by a newline prints nothing, so removing the comment lines leaves the output unchanged.
   - Retrospective stage work: 0.06, matching the original estimate.
+
+## Stage 3 - One partial per variant
+
+- Changes:
+  - `templates/pages/about.php` is now 7 lines. It keeps the outer section, the hidden heading, the card and `dialog_pi.php`, then includes `partials/about_short.php` or `partials/about_full.php`.
+  - `partials/about_short.php` holds the intro with the π help line, then "Explore the site", then the social links.
+  - `partials/about_full.php` holds these sections in page order:
+    - the intro, with the description, the build example and the agent and guestbook links
+    - community
+    - Hackable
+    - the social links
+    - graph, participation and portable, printed by one loop
+  - `partials/about_social_links.php` serves both variants.
+  - Each partial opens with a one-line comment that names its variant.
+- Verification:
+  - Passed: the render comparison found zero differences in 384 of 384 files, with the app version masked.
+  - Passed: `./v3 test --smoke ProfilePresentationContentTest PresentationProfileMatrixTest LayerSettingTest AboutFileTest PlainSiteTest` ran 530 tests, all passing. The full suite was not run.
+  - Passed: `node tests/browser/dialog_pi.mjs`, with the workspace Chromium and a local `playwright-core` link that Git ignores. All eight checks pass, including "Gallery/Board/Music/Calendar/Crew/About reveal their own parts".
+  - Not covered: the "Sign the guestbook" line. No profile sets a guestbook thread, so it never renders. The line moved into `about_full.php` unchanged.
+- Notes:
+  - The `$partial` helper kept the indentation as written, so the `$indent` fallback was not needed.
+  - Retrospective stage work: 0.06, under the original 0.08, because the whitespace risk did not appear.
