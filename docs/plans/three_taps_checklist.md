@@ -4,12 +4,12 @@ Coordination record for Three Taps: a newcomer answers three one-tap questions a
 
 ## Resume here
 
-Next: item 1 `three_taps` (staged), Step 4 implementation, Stage 1. Branch `three-taps` from `main`. Last session: 2026-12-09.
+Next: item 1 `three_taps` (staged), Step 4 Stage 7: merge, deploy, flag on, iPhone check. Branch `three-taps` from `main`. Last session: 2026-12-09.
 
 ## Items
 
 - [ ] **1. `three_taps`** (staged) — the flow: three taps, a real "finding your people" step, landing in the archetype thread, one archetype-chosen action. [Step 1](./three_taps/three_taps_step1_solution_assessment.md)
-  - Status: Step 1 approved 2026-12-09 (commit `c1329f7`); [Step 2](./three_taps/three_taps_step2_feature_description.md) approved 2026-12-09; [Step 3](./three_taps/three_taps_step3_development_plan.md) approved 2026-12-09 with its default answers to the open questions; Step 4 in progress.
+  - Status: Step 1 approved 2026-12-09 (commit `c1329f7`); [Step 2](./three_taps/three_taps_step2_feature_description.md) approved 2026-12-09; [Step 3](./three_taps/three_taps_step3_development_plan.md) approved 2026-12-09 with its default answers to the open questions; Step 4: Stages 1–6 built; Stage 7 (production check) pending.
 - [ ] **2. `three_taps_starter_content`** (staged) — a starter content package shipped with the feature: the durable top-level post, the twelve archetype descriptions and starter posts. Not site-specific, seeded as real posts before the first visitor, replaceable by a site later.
   - Status: not started.
 - MVP line: items 1–2.

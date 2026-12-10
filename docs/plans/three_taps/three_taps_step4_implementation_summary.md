@@ -91,3 +91,14 @@ Storage changes: none.
   - `node tests/browser/three_taps.mjs` now starts on the board and taps the card's link. PASS.
 - Notes:
   - Reuse: the existing card and its pre-paint check; no second welcome card.
+
+## Stage 7 - Production check
+
+- Status: pending. Needs the PR merged and deployed, `FORUM_THREE_TAPS_ENABLED` turned on in Tools → Feature Flags, and a minute for the cron worker to create the twelve rooms (or `./v3 three-taps seed`).
+- Then, on Ilya's iPhone in a private tab: an Into-it builder, a Mixed talker and a Not-for-me looker each land in the right room with the right offer in under a minute, and one introduction posts and shows at once (noting whether it carries the "Pending" pill).
+
+## Completion
+
+- Stages 1–6 built and committed; Stage 7 (production) pending, so the cycle is not complete.
+- Feedback items searched (`docs/feedback/items/` for onboarding, first visit, newcomer): none describe this flow; PF-20261201-F01 (guided tour) is nearest and stays separate.
+- Full test suite not run (smoke set plus the changed areas only).
