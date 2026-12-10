@@ -8,7 +8,7 @@ Effort study: `railspike-effort`, protocol P2, reference R1; [cycle ledger](../e
 
 **Cycle estimate: 0.05 (intake; scored after reading `key_backup.js` and `key_backup_ui.js`, so not fully prospective)**
 
-Status: plan written; next action: planning commit, then implementation.
+Status: implemented and verified locally; PR pending; next action: maintainer review, merge and deploy.
 
 ## Original request
 
@@ -46,10 +46,40 @@ From the backup dialog: 10 rapid empty presses on Download copy download a worki
 ## Verification and recovery plan
 
 - `node tests/browser/key_backup.cjs` and `node tests/browser/key_backup.cjs openpgp.v5.11.3.min.js` with new empty-passphrase cases.
-- `./v3 test --smoke AccountKeyPageHooksTest` plus whatever runs the backup browser test.
-- Browser check of the dialog with Playwright on a local instance if one starts here; otherwise reported unverified in a live browser.
+- `./v3 test --smoke AccountKeyPageHooksTest`.
+- New `tests/browser/key_backup_mash.mjs` (Chromium) drives the real dialog; existing `tests/browser/key_backup_ui.mjs` for the passphrase path.
 - Full suite not run.
 
 Starting revision and branch: `0d5b5c828` on `main`; branch `feat/key-backup-mash-no-passphrase`.
 
-Planning commit: pending.
+Planning commit: `47b2d1701`.
+
+## Execution history
+
+- 2026-12-09: `ForumKeyBackup.createBackup`/`readBackup` take `{ allowEmptyPassphrase }`; only an exactly empty passphrase is let through (a blank one like three spaces is still refused).
+- 2026-12-09: `key_backup_ui.js` counts presses per button (`MASH_PRESSES = 10`, `MASH_GAP_MS = 1500`); the download and restore bodies moved into named functions so the click handler can count before `run()`. Download status says "download started, with no passphrase." when it was empty.
+- 2026-12-09: First browser run read `localStorage` while the restore reloaded the guest page; the test now waits for the signed-in state like `key_backup_ui.mjs` does.
+
+## Outcome
+
+Delivered as planned. Ten quick presses (each within 1.5 s) with the passphrase empty save or restore a copy with no passphrase; fewer or slower presses still show "Enter a backup passphrase."; the count restarts after each bypass. Backups made with a passphrase are unchanged. Storage changes: none.
+
+## Verification
+
+- `node tests/browser/key_backup.cjs` and `node tests/browser/key_backup.cjs openpgp.v5.11.3.min.js`: passed, including new empty-passphrase opt-in cases.
+- `node tests/browser/key_backup_mash.mjs` (new, Chromium): 1 press, 3 slow presses and 9 quick presses all refused; the 10th downloads; next press refused again; 9 quick restore presses refused and the 10th restores the key in a fresh browser.
+- `node tests/browser/key_backup_ui.mjs`: the passphrase download half passed in Chromium; the cross-browser restore half could not run here (Firefox isn't installed in this workspace).
+- `./v3 test --smoke AccountKeyPageHooksTest`: 515 of 515.
+- Full suite not run. Not checked on a real phone.
+
+## Final review
+
+Diff: two client scripts, one extended library test, one new browser test, this cycle's records. No new components, dependencies, markup or server code.
+
+Commit/merge/publication status: completion commit pending at time of writing; PR to follow; not merged or deployed.
+
+## Study closeout
+
+Retrospective scope assessment: 0.05 held. Maintainer comfortable-fit judgment: pending.
+
+Attribution: Claude Opus 5.5, 2026-12-10 UTC.
