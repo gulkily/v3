@@ -6,8 +6,11 @@
     const loader = window.__forumOpenPgpLoader;
     return loader ? loader.load() : window.openpgp;
   }
-  function password(value) {
-    if (typeof value !== 'string' || !value.trim()) throw new Error('Enter a backup passphrase.');
+  // An empty passphrase is refused unless the caller opts in (the dialog does after a mash, for testing).
+  function password(value, options) {
+    if (typeof value !== 'string') throw new Error('Enter a backup passphrase.');
+    if (value === '' && options && options.allowEmptyPassphrase) return;
+    if (!value.trim()) throw new Error('Enter a backup passphrase.');
   }
   async function inspect(privateKeyText) {
     if (typeof privateKeyText !== 'string' || utf8.encode(privateKeyText).length > 32768) {
@@ -18,8 +21,8 @@
     if (!key.isDecrypted()) throw new Error('Unlock the browser private key before backing it up.');
     return key.getFingerprint().toLowerCase();
   }
-  async function readBackup(text, passphrase) {
-    password(passphrase);
+  async function readBackup(text, passphrase, options) {
+    password(passphrase, options);
     if (typeof text !== 'string' || utf8.encode(text).length > MAX_BYTES || !text.startsWith('-----BEGIN PGP MESSAGE-----')) {
       throw new Error('Choose an original encrypted key backup text file or Starfield PNG.');
     }
@@ -56,8 +59,8 @@
     if (fingerprint !== envelope.fingerprint) throw new Error('Backup fingerprint does not match its private key.');
     return { privateKeyText: envelope.privateKeyText, fingerprint };
   }
-  async function createBackup(privateKeyText, passphrase) {
-    password(passphrase);
+  async function createBackup(privateKeyText, passphrase, options) {
+    password(passphrase, options);
     const fingerprint = await inspect(privateKeyText);
     const pgp = await api();
     const data = utf8.encode(JSON.stringify({ type: 'forum-key-backup', version: 1, fingerprint, privateKeyText }));
@@ -65,7 +68,7 @@
       message: await pgp.createMessage({ binary: data }), passwords: [passphrase], format: 'armored',
       config: { preferredCompressionAlgorithm: pgp.enums.compression.uncompressed },
     });
-    const verified = await readBackup(text, passphrase);
+    const verified = await readBackup(text, passphrase, options);
     if (verified.privateKeyText !== privateKeyText || verified.fingerprint !== fingerprint) {
       throw new Error('Backup verification failed. Your browser key has not changed.');
     }

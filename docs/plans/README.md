@@ -914,6 +914,7 @@ and repair its navigation and affected references. See the
 - [Tagset labels](tagset_labels/tagset_labels_step1_solution_assessment.md) — staged: tagsets.txt v2 gives unlocked tags their button words (`Labels:`), so #issue words leave the code (Dec 2026).
 - [Closed sites: Account page stops saying "You can post now"](closed_site_waiting_copy/closed_site_waiting_copy_one_shot.md) — one-shot: on a members-only site the waiting key line says a member must approve the key first (PF-20261209-B02).
 - [Quill posts calendar events](quill_events/quill_events_one_shot.md) — one-shot: `thread` takes `--event-date`, `--event-time` and the other event options in all three Quill clients (Dec 2026).
+- [Key backup: mash to skip the passphrase](key_backup_mash_bypass/key_backup_mash_bypass_one_shot.md) — one-shot: 10 rapid presses on Download copy or Use this key with an empty passphrase go through, for testing (Dec 2026).
 - [About page template readability](about_template_readability/about_template_readability_step1_solution_assessment.md) — staged: split `about.php` into one partial per About variant, with byte-identical output (Dec 2026).
 - [Backup page details](backup_page_details/backup_page_details_one_shot.md) — one-shot: Backup drops "(may be out of date)" and says what each download holds (Dec 2026).
 - [Code complexity scan findings](code_complexity_scan/code_complexity_scan_one_shot.md) — one-shot, documentation only: ranked lists of the most tangled PHP files and templates, with the scanner (Dec 2026).
