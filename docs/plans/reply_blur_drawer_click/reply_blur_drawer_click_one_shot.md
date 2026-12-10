@@ -87,7 +87,7 @@ Diff limited to `inline_reply_form.js`, three browser tests, this record, the in
 
 ## Commit/merge/publication status
 
-Planning commit `79122d9`; completion commit pending; not pushed; PR not yet opened.
+Planning commit `79122d9`; completion commit `24d470c`; pushed to `fix/reply_blur_drawer_click`; PR https://github.com/gulkily/v3/pull/617 open; thread reply reply-20261210033813-f7836f93 posted. Not merged or deployed.
 
 ## Attribution
 
