@@ -50,7 +50,7 @@ final class ToolsPageController
     public function fastmod(?string $notice = null): string
     {
         $viewer = ($this->resolveViewerProfileFromIdentityHint)();
-        $data = ['rubrics' => [], 'enabledRubrics' => [], 'settingsError' => null];
+        $data = ['rubrics' => [], 'enabledRubrics' => [], 'rubricSources' => [], 'settingsError' => null];
         try {
             $data = $this->routeServices->fastmodSettingsView() + ['settingsError' => null];
         } catch (\Throwable $error) {

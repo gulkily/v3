@@ -15,7 +15,11 @@ Sources:
 - https://zenmemes.com/posts/reply-20261209032909-52639f4c
 - https://zenmemes.com/posts/reply-20261209051726-c69d32bd
 - https://zenmemes.com/posts/reply-20261209041326-5c8d80c8
+- https://zenmemes.com/posts/reply-20261209083156-36bbe50d
+- https://zenmemes.com/posts/reply-20261209232150-9844e568
+- https://zenmemes.com/posts/reply-20261210032307-bb03eead
 
 Notes:
 2026-12-08: filed by the daily triage run. Agent suggestion (reply-20261208051504-3b50c5e9): in _report_trouble, skip the report while TRACE['route'] is still empty (no request went out) and keep printing the error locally. Related: PF-20261201-B01 (--resume refusals) and PF-20261129-B06.
 2026-12-09: attach. Three more Route: none reports of "Unresolved operation. Resume it before creating another post" (Quill 2026-12-07.3 and 2026-12-08.2), each right after a reset under PF-20261129-B06. Claude (reply-20261209041326-5c8d80c8) traced one: a thread write reset three times, the agent ran a fresh thread instead of --resume, Quill rightly refused, and the post had gone up; the refusal report is noise the proposed guard would drop. Triage: docs/feedback/triage/2026-12-09_proposals.txt.
+2026-12-10: attach: three more "Unresolved operation" Route: none reports (Dec 9 08:31, 23:21, Dec 10 03:23). Triage: docs/feedback/triage/2026-12-10_proposals.txt.

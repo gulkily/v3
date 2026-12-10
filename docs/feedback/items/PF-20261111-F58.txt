@@ -1,7 +1,7 @@
 ID: PF-20261111-F58
 Title: Mentioning a hashtag labels the post
 Kind: feature
-Workflow: blocked
+Workflow: done
 Created: 2026-11-11
 Evidence: deployed
 Estimate: 0.3
@@ -20,3 +20,4 @@ Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only;
 2026-11-20: Implemented on branch hashtag-self-tags (Railspike cycle docs/plans/hashtag_self_tags/). A hashtag labels its thread only on a line of hashtags or at the end of the last line; others stay links. Flag FORUM_HASHTAG_SELF_TAGS_ENABLED, on by default. Locally verified through the API, the browser composer and flag off, and against 801 labelled posts imported from zenmemes.com. Blocked on merge, Deploy now and production acceptance.
 Next action: on production, post a thread whose prose mentions #zen and #meme and ends with #issue #meta; confirm only issue and meta label it and it stays out of the Zen strip.
 2026-12-04: deployed. 41be1d8 (PR #541, branch hashtag-self-tags) is in live 40e4b4a. The production check in the Next action above is still to do. Triage: docs/feedback/triage/2026-12-04_proposals.txt.
+2026-12-09: closed by the maintainer's rule: built work that is merged, deployed and quiet for more than a day is done. Evidence stays deployed; no production look was recorded. Reopen if it misbehaves. Record: docs/feedback/triage/2026-12-09_completion_applied.txt.

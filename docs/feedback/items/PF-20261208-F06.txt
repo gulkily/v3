@@ -1,9 +1,9 @@
 ID: PF-20261208-F06
 Title: Operator cockpit modules easier to read and consistent
 Kind: feature
-Workflow: untriaged
+Workflow: blocked
 Created: 2026-12-08
-Evidence: unknown
+Evidence: deployed
 
 Request:
 The maintainer, on a screenshot of the Tools cockpit: "this is hard to read and inconsistent across the modules. can we please talk about improving it?"
@@ -11,6 +11,9 @@ The maintainer, on a screenshot of the Tools cockpit: "this is hard to read and 
 Sources:
 - https://zenmemes.com/threads/thread-20261208040259-e18e9f49
 - https://zenmemes.com/posts/reply-20261208041354-1082cb31
+- https://zenmemes.com/posts/reply-20261209235943-9db3506c
 
 Notes:
 2026-12-08: filed by the daily triage run. Claude's reading (reply-20261208041354-1082cb31, agent suggestions): each card's last line (annunciator-source) is a SQL query, URL, git command or sentence, so cards wrap to different heights; moving it into Details or the Advanced layer leaves name, value and one caption; captions from the watches field in src/ForumRewrite/Cockpit/StatusModules.php mix metric names with phrases; Deploy shows "current" above "code waiting to go live". The epic is tracked in docs/plans/operator_cockpit_checklist.md. Asked as a discussion first.
+2026-12-09: the maintainer said "please begin epic" on a merged six-item plan. One-shot cockpit_plain_cards (docs/plans/cockpit_plain_cards/cockpit_plain_cards_one_shot.md) does items 1-3: each module reads as name, plain question and answer; sources sit behind the card's π; Deploy reads "up to date". Tests still has no link (no page shows test results). Items 4-6 (lit modules look different with a next step, stale results, the one-line strip of PF-20261208-F15) go to the staged cycle cockpit_readable_status. Blocked on the maintainer's production check.
+2026-12-10: daily triage: PR #615 (cockpit_plain_cards, 690460e) is in live e99985c, Evidence deployed. Claude posted the merged six-item plan in the thread (reply-20261209235943-9db3506c); items 4-6 remain for cockpit_readable_status. Triage: docs/feedback/triage/2026-12-10_proposals.txt.

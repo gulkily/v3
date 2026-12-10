@@ -15,7 +15,7 @@ final class FastmodMetaRead
             $private = \ForumRewrite\Support\PrivateConfig::load($root);
             $config = FastScoringConfig::fromPrivateConfig($private);
             return self::decorate($read, FastScoreDatabaseConfig::path($root, $private),
-                FastScoringRubricRevision::fromConfig($config, $root), FastmodDerivedTags::mappings($private));
+                FastScoringRubricRevision::fromConfig($config, $root), FastmodDerivedTags::mappings($private, $root));
         } catch (\RuntimeException | \InvalidArgumentException $error) {
             error_log('Fastmod derived tags unavailable; check private scores/configuration: ' . $error->getMessage());
             return $read;

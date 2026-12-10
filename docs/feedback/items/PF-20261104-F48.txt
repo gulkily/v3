@@ -1,7 +1,7 @@
 ID: PF-20261104-F48
 Title: Word97 Like and Flag bevel spacing
 Kind: feature
-Workflow: blocked
+Workflow: done
 Created: 2026-11-04
 Evidence: deployed
 Estimate: 0.05
@@ -20,3 +20,4 @@ Agent reports PR #9 and a swapped-stylesheet headless check. Do not infer deploy
 Intake: docs/feedback/triage/2026-11-04_proposals.txt (approved by maintainer 2026-11-04). Local snapshot review only; reported runtime/device conditions were not replayed.
 2026-11-24: Completion reconciliation authorized by the maintainer after PR #404. Implementation f24b38f3ee is on audited main and deployed ancestry (live c4205ea43d). Word97 padding/bevel commit is on main/live; later 7289d86c97 extends typography without undoing the bevel. Current PostActionThemeTest passes. Current next action: Maintainer: include Word97 Like/Flag spacing and pressed bevel in the same phone action-style session as B12. Reconciliation: docs/feedback/triage/2026-11-24_completion_applied.txt.
 Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only; impact awaits the maintainer): effort 0.05, impact 0.03. Theme nit.
+2026-12-09: closed by the maintainer's rule: built work that is merged, deployed and quiet for more than a day is done. Evidence stays deployed; no production look was recorded. Reopen if it misbehaves. Record: docs/feedback/triage/2026-12-09_completion_applied.txt.

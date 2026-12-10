@@ -103,6 +103,18 @@ try {
   await page.getByLabel('Meta', { exact: true }).check();
   await Promise.all([page.waitForNavigation(), page.getByRole('button', { name: 'Save', exact: true }).click()]);
   assert.deepEqual(JSON.parse(await readFile(join(root, 'state/private/fastmod_rubrics.json'), 'utf8')), ['meta']);
+  // Meta tags from the local model, then back: the choice is signed with the rubrics and saved beside them.
+  for (const [label, source] of [['Local model', 'local'], ['LLM scores', 'llm']]) {
+    await page.getByLabel(label, { exact: true }).check();
+    await Promise.all([page.waitForNavigation(), page.getByRole('button', { name: 'Save', exact: true }).click()]);
+    assert.equal(await readFile(join(root, 'state/private/fastmod_rubric_sources.txt'), 'utf8'), `Meta: ${source}\n`);
+    assert.equal(await page.getByLabel(label, { exact: true }).isChecked(), true);
+  }
+  for (const width of [390, 1280]) {
+    await page.setViewportSize({ width, height: 900 });
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true, 'Fastmod page overflows at ' + width);
+    await page.screenshot({ path: `/tmp/fastmod-sources-${width}.png`, fullPage: true });
+  }
   assert.equal(calls.length, 0, 'Saving must not trigger scoring');
   const published = await context.request.post(base + '/api/create_thread', { form: { board_tags: 'general', subject: 'Support', body: 'Please help with the application interface.' } });
   const text = await published.text();

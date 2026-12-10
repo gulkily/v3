@@ -19,6 +19,8 @@
   var recheck = root.querySelector('[data-action="recheck-offline-health"]');
   var refreshReader = root.querySelector('[data-action="refresh-offline-reader"]');
   var openSavedArchive = root.querySelector('[data-role="open-saved-archive"]');
+  var reportNode = root.querySelector('[data-role="offline-health-report"]');
+  var copyReport = root.querySelector('[data-action="copy-offline-health-report"]');
   var readerUrl = root.getAttribute("data-reader-url") || "/offline/reader/";
   var snapshotUrl = root.getAttribute("data-snapshot-url") || "/offline/snapshot.sqlite3";
   var runtimeUrl = root.getAttribute("data-runtime-url") || "/assets/sql-wasm.wasm";
@@ -171,12 +173,16 @@
   async function readerAssetUrls(response) {
     var html = await response.text();
     var documentFragment = new DOMParser().parseFromString(html, "text/html");
+    // Match the service worker's rule (refreshOfflineReader in service_worker.js): it saves
+    // only same-origin /assets/ files from the shell. Checking every link made /llms.txt
+    // (rel="alternate") and /manifest.webmanifest?v=… count as missing forever.
     var urls = Array.from(documentFragment.querySelectorAll("link[href], script[src]"))
       .map(function (node) { return node.getAttribute(node.tagName === "LINK" ? "href" : "src"); })
       .filter(Boolean)
       .map(function (url) { return new URL(url, window.location.origin); })
       .filter(function (url) { return url.origin === window.location.origin; })
-      .map(function (url) { return url.href; });
+      .filter(function (url) { return url.pathname.indexOf("/assets/") === 0; })
+      .map(function (url) { return url.origin + url.pathname; });
     var reader = documentFragment.querySelector("[data-offline-reader]");
     var readerRuntimeUrl = reader ? reader.getAttribute("data-runtime-url") : null;
     urls.push(absoluteUrl(readerRuntimeUrl || "/assets/sql-wasm.wasm"));
@@ -205,13 +211,16 @@
       ]);
       var assets = assetAndRevision[0];
       var responses = await Promise.all(assets.map(function (url) { return cachedResponse(cacheInfo.cache, url); }));
-      var assetsReady = responses.every(Boolean);
+      var missingAssets = assets.filter(function (url, index) { return !responses[index]; });
+      var assetsReady = missingAssets.length === 0;
       return {
         available: true,
         ready: Boolean(snapshot) && assetsReady,
         reader: true,
         snapshot: Boolean(snapshot),
         assetsReady: assetsReady,
+        assetCount: assets.length,
+        missingAssets: missingAssets,
         readerRevision: assetAndRevision[1],
         cacheName: cacheInfo.name,
         cache: cacheInfo.cache,
@@ -385,7 +394,13 @@
       setCheck(archiveChecks, "Offline reader cache", artifacts.cacheName ? "ready" : "missing", diagnosticValue(artifacts.cacheName), "caches.keys(); caches.open(cacheName)");
       setCheck(archiveChecks, "Saved reader shell", artifacts.reader ? "ready" : "missing", artifacts.reader ? "Available" : "Missing", "cache.match(\"" + readerUrl + "\", { ignoreVary: true })");
       setCheck(archiveChecks, "Saved reader revision", artifacts.readerRevision ? "ready" : "missing", artifacts.readerRevision || "Unknown", "data-reader-revision from cached reader shell");
-      setCheck(archiveChecks, "Saved reader assets", artifacts.assetsReady ? "ready" : "missing", artifacts.assetsReady ? "Available" : "Missing", "DOMParser(reader shell); cache.match(assetUrl, { ignoreVary: true })");
+      setCheck(archiveChecks, "Saved reader assets", artifacts.assetsReady ? "ready" : "missing",
+        artifacts.assetsReady
+          ? "Available (" + artifacts.assetCount + " files)"
+          : artifacts.missingAssets
+            ? artifacts.missingAssets.length + " of " + artifacts.assetCount + " missing: " + artifacts.missingAssets.map(function (url) { return new URL(url).pathname; }).join(", ")
+            : "Missing",
+        "DOMParser(reader shell); cache.match(assetUrl, { ignoreVary: true })");
       setCheck(archiveChecks, "Saved public snapshot", artifacts.snapshot ? "ready" : "missing", artifacts.snapshot ? "Available" : "Missing", "cache.match(\"" + snapshotUrl + "\", { ignoreVary: true })");
       var archive = await savedArchiveStats(artifacts.cache);
       setCheck(archiveChecks, "Saved archive size", archive.available ? "ready" : "missing", archive.available ? formatBytes(archive.sizeBytes) : "Missing", "cached /offline/snapshot.sqlite3 byte length");
@@ -415,9 +430,20 @@
       }
 
       setHealthStatus(serviceWorker.ready || artifacts.snapshot ? "partial" : "not-ready", serviceWorker.ready || artifacts.snapshot ? "PARTIAL" : "NOT READY");
+      // Say which READY condition failed, so PARTIAL is never a mystery.
+      var reasons = [];
+      if (!serviceWorker.ready) reasons.push("no active service worker");
+      if (!artifacts.reader) reasons.push("saved reader shell missing");
+      else if (!artifacts.assetsReady) reasons.push((artifacts.missingAssets ? artifacts.missingAssets.length : "some") + " saved reader asset(s) missing");
+      if (!artifacts.snapshot) reasons.push("saved public snapshot missing");
+      if (reasons.length) {
+        summary.textContent = "Not ready because: " + reasons.join("; ") + ".";
+        summary.hidden = false;
+      }
       setGuidance(online, serviceWorker, artifacts, published);
     } finally {
       checking = false;
+      updateReport();
       if (pendingCheck) {
         pendingCheck = false;
         checkHealth();
@@ -468,8 +494,44 @@
     } finally {
       refreshing = false;
       refreshReader.disabled = false;
+      updateReport();
     }
   }
+
+  // Plain-text copy of everything shown, for pasting into a thread or an agent
+  // (same idea as the Report box on /account/sign-in/).
+  function buildReport() {
+    var lines = ["Offline reading check, " + new Date().toISOString(), ""];
+    lines.push("Status: " + status.textContent);
+    if (!summary.hidden && summary.textContent) lines.push("Summary: " + summary.textContent);
+    if (!guidance.hidden && guidance.textContent) lines.push("Guidance: " + guidance.textContent);
+    lines.push("User-Agent: " + navigator.userAgent);
+    Array.from(root.querySelectorAll("article")).forEach(function (card) {
+      var heading = card.querySelector("h2");
+      var rows = card.querySelectorAll("tbody tr");
+      if (!heading || !rows.length) return;
+      lines.push("", heading.textContent + ":");
+      Array.from(rows).forEach(function (row) {
+        var name = row.querySelector("th");
+        var cell = row.querySelector("td");
+        var source = cell && cell.querySelector(".codebase-source");
+        var value = cell ? Array.from(cell.childNodes).filter(function (node) { return node !== source; }).map(function (node) { return node.textContent; }).join("") : "";
+        lines.push("[" + (row.getAttribute("data-state") || "?") + "] " + (name ? name.textContent : "") + ": " + value + (source ? "  (" + source.textContent + ")" : ""));
+      });
+    });
+    return lines.join("\n");
+  }
+
+  function updateReport() {
+    if (reportNode) reportNode.value = buildReport();
+  }
+
+  if (copyReport) copyReport.addEventListener("click", function () {
+    var done = function () { copyReport.textContent = "Copied"; window.setTimeout(function () { copyReport.textContent = "Copy"; }, 2000); };
+    var fallback = function () { reportNode.focus(); reportNode.select(); try { document.execCommand("copy"); done(); } catch (error) {} };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(reportNode.value).then(done, fallback);
+    else fallback();
+  });
 
   recheck.addEventListener("click", checkHealth);
   refreshReader.addEventListener("click", refreshSavedReader);

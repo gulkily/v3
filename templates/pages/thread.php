@@ -94,6 +94,11 @@ $rootMetaVisible = $rootRunTailIndex === -1;
   <p class="meta support-thread-link"><a href="/support/">Open the wall</a></p>
 <?php endif; ?>
 <?= $indent($partial('partials/thread_root_card.php', ['post' => $rootPost, 'trueReplyCount' => $trueReplyCount, 'metaVisible' => $rootMetaVisible, 'voteCaptionPair' => $voteCaptionPair ?? null]), 1) ?>
+<?php if (($threeTapsEnabled ?? false) === true): foreach ($thread['board_tags'] ?? [] as $threeTapsTag): ?>
+<?php if (str_starts_with((string) $threeTapsTag, \ForumRewrite\Support\ThreeTapsRooms::TAG_PREFIX) && ($threeTapsRoom = \ForumRewrite\Support\ThreeTapsRooms::shipped()->room(substr((string) $threeTapsTag, strlen(\ForumRewrite\Support\ThreeTapsRooms::TAG_PREFIX)))) !== null): ?>
+<?= $indent($partial('partials/three_taps_room.php', ['room' => $threeTapsRoom]), 1) ?>
+<?php break; endif; ?>
+<?php endforeach; endif; ?>
 <?php else: ?>
   <article class="card" data-thread-reactions-root data-thread-id="<?= $e($thread['root_post_id']) ?>">
     <h1><?= $e($title) ?></h1>

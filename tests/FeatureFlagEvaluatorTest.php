@@ -299,6 +299,7 @@ final class FeatureFlagEvaluatorTest
             FeatureFlagRegistry::PUSH_ENABLED,
             FeatureFlagRegistry::OWA_RESUME_ENABLED,
             FeatureFlagRegistry::OWA_INSTANT_LAUNCH_ENABLED,
+            FeatureFlagRegistry::THREE_TAPS_ENABLED,
             FeatureFlagRegistry::PLEDGES_ENABLED,
             FeatureFlagRegistry::THREAD_PORT_ENABLED,
             FeatureFlagRegistry::THREAD_PORT_GUESTS_ENABLED,

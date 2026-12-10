@@ -70,7 +70,7 @@ try {
   await writer.page.goto(base + '/compose/thread');
   await settled(writer.page);
   await writer.page.locator('.compose-action-menu-toggle').click();
-  assert.deepEqual(await writer.page.locator('.compose-action-menu-list > button').allTextContents(), ['Post anonymously', 'Save to Outbox', 'Discard draft']);
+  assert.deepEqual(await writer.page.locator('.compose-action-menu-list > button').allTextContents(), ['Add location', 'Post anonymously', 'Save to Outbox', 'Discard draft']);
 
   // The reply page: parent context, then a reply.
   await writer.page.goto(base + `/compose/reply?thread_id=${threadId}&parent_id=${threadId}`);

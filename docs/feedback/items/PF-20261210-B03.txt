@@ -1,0 +1,16 @@
+ID: PF-20261210-B03
+Title: Usage log upload fails with 418
+Kind: bug
+Workflow: untriaged
+Created: 2026-12-10
+Evidence: unknown
+
+Request:
+"bug: http teapot on usage log submission https://zenmemes.com/tools/usage-log/ (click upload steps) The upload did not go through (418). Your log is still here."
+
+Sources:
+- https://zenmemes.com/threads/thread-20261210035706-b7b73d64
+- https://zenmemes.com/posts/reply-20261210041803-834cc03b
+
+Notes:
+2026-12-10: filed by the daily triage run. Claude (reply-20261210041803-834cc03b, agent analysis, unconfirmed): nothing in v3 sends 418; DreamHost documents 418 as mod_security blocking the request, likely on the JSON body full of page paths. Ways out named there: turn off the firewall for zenmemes.com, or encode the log before sending. The error also shows only the number because the firewall's reply isn't JSON (see the error-message guidance in CONTRIBUTING.md). Triage: docs/feedback/triage/2026-12-10_proposals.txt.

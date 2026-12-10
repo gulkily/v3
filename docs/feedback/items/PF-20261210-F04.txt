@@ -1,0 +1,16 @@
+ID: PF-20261210-F04
+Title: Replace one post with another, transparently
+Kind: feature
+Workflow: untriaged
+Created: 2026-12-10
+Evidence: unknown
+
+Request:
+"data structure request: replacing one post with another, transparently. use cases: typo correction. factual correction. rewriting. formatting improvements. i imagine it could be something like "hash 1 replaces hash 2, provided they both exist and other sanity checks", but open to better ideas."
+
+Sources:
+- https://zenmemes.com/threads/thread-20261210033550-52c20a55
+- https://zenmemes.com/posts/reply-20261210042227-d5bcb3d6
+
+Notes:
+2026-12-10: filed by the daily triage run. Claude (reply-20261210042227-d5bcb3d6): the shelved Railspike cycle post_revision (Step 1 written Nov 7, branch plan/post_revision, docs/plans/backlog/post_revision_step1_solution_assessment.md) covers this; "hash 1 replaces hash 2" is its Option B. Needs the maintainer's choice of option; not one-shot. Triage: docs/feedback/triage/2026-12-10_proposals.txt.

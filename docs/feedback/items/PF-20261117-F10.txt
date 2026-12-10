@@ -1,7 +1,7 @@
 ID: PF-20261117-F10
 Title: Second pane: open a link beside the current page on wide screens
 Kind: feature
-Workflow: blocked
+Workflow: done
 Created: 2026-11-17
 Evidence: deployed
 Estimate: 0.6
@@ -21,3 +21,4 @@ Notes:
 2026-11-18: built as one extra pane on feat/open_beside (Railspike cycle open_beside, summary docs/plans/open_beside/open_beside_step4_implementation_summary.md), behind FORUM_OPEN_BESIDE_ENABLED. Verified locally in Chrome and Firefox (tests/browser/open_beside.mjs), including the reported case at 2048px in Gloss Dark. Blocked on push, review, merge and deployment with the flag on.
 2026-11-24: Completion reconciliation authorized by the maintainer after PR #404. Implementation 1c878b7612 is on audited main and deployed ancestry (live c4205ea43d). Open beside implementation is on main/live; later toggle-state and offline corrections are also deployed. Flag availability and retained wide-screen browser matrix are distinguished from physical acceptance. Fresh live Gallery at 2048px exposes neither the Beside root attribute nor toggle, and a thread click navigates normally. Deployed code is not proof that its feature flag is enabled. Current next action: Operator: enable/configure Open beside if wanted; then an agent can run the wide-screen/toggle/offline acceptance appropriate to this item. No new build is required. Reconciliation: docs/feedback/triage/2026-11-24_completion_applied.txt.
 Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only; impact awaits the maintainer): effort 0.6, impact 0.15. Probably done (open_beside, PR #329).
+2026-12-09: closed by the maintainer's rule: built work that is merged, deployed and quiet for more than a day is done. Evidence stays deployed; no production look was recorded. Reopen if it misbehaves. Record: docs/feedback/triage/2026-12-09_completion_applied.txt.

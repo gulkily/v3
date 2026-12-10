@@ -1,7 +1,7 @@
 ID: PF-20261129-B05
 Title: Recent: replies look like copies of one post
 Kind: bug
-Workflow: blocked
+Workflow: done
 Created: 2026-11-29
 Evidence: deployed
 Estimate: 0.15
@@ -18,3 +18,4 @@ Intake: docs/feedback/triage/2026-11-29_proposals.txt (scheduled daily triage, 2
 Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only; impact awaits the maintainer): effort 0.15, impact 0.15. Recent readability.
 2026-12-02: Built on feat/recent-readable-rows (cycle recent_readable_rows, mockup approved by the maintainer). A reply row now leads with the reply's own text under "<author> replied in <thread> · <date>", a run of replies in one thread names the thread once, and an untitled thread's text line starts where its title stops. Next: maintainer merge, deploy and a look at Recent on phone.
 2026-12-03: status. PR #530 (5112ea9) is in live 3564eaf (https://zenmemes.com/api/version). Next: the maintainer's look at Recent on his phone. Triage: docs/feedback/triage/2026-12-03_proposals.txt.
+2026-12-09: closed by the maintainer's rule: built work that is merged, deployed and quiet for more than a day is done. Evidence stays deployed; no production look was recorded. Reopen if it misbehaves. Record: docs/feedback/triage/2026-12-09_completion_applied.txt.

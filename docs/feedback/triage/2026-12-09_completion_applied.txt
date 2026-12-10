@@ -1,0 +1,103 @@
+Title: Applied feedback completion reconciliation
+Status: applied
+Intake-Date: 2026-12-09
+Authorization: Maintainer (by voice, 2026-12-09): an item whose work is merged and has been quiet for more than a day is probably done, so close the blocked items that meet that.
+Base-Commit: 4da8ad7a854299666bf99ba38690fb560e035057
+History: item files and Feedback trailers on origin/main.
+Import-Window: not applicable; history-only
+Import-Commit: not applicable
+Posts-Screened: not applicable; no new feedback intake
+Current-Workflow-Counts: 9 blocked, 3 declined, 131 done, 3 duplicate, 2 in-progress, 2 planned, 2 ready, 329 untriaged
+Updated-Items: 69
+Closed-Items: 69
+New-Items: 0
+Deleted-Items: 0
+Review-Required: no; reopen any item that misbehaves
+Predecessor: docs/feedback/triage/2026-11-24_completion_applied.txt
+
+Rule:
+Closed: Workflow blocked, Evidence deployed, item file last changed before 2026-12-08.
+Kept open: Evidence locally-verified (not confirmed live), any item changed on 2026-12-08 or 2026-12-09, and PF-20261111-B17, whose 2026-11-29 live recheck recorded its Done when as unmet (the trailing-slash form answers 200 instead of redirecting).
+Evidence stays deployed on closed items; none is marked production-accepted, because no production look was recorded. Items whose last note named a remaining maintainer look are closed under this rule.
+
+Closed:
+PF-20261021-B03
+PF-20261021-F01
+PF-20261021-F05
+PF-20261021-F06
+PF-20261030-B03
+PF-20261030-B26
+PF-20261030-F31
+PF-20261030-F57
+PF-20261104-B12
+PF-20261104-B21
+PF-20261104-F05
+PF-20261104-F06
+PF-20261104-F19
+PF-20261104-F22
+PF-20261104-F25
+PF-20261104-F48
+PF-20261104-F60
+PF-20261104-F66
+PF-20261104-F69
+PF-20261104-F78
+PF-20261108-B01
+PF-20261108-F02
+PF-20261110-B01
+PF-20261111-B02
+PF-20261111-B11
+PF-20261111-B16
+PF-20261111-B24
+PF-20261111-F01
+PF-20261111-F03
+PF-20261111-F19
+PF-20261111-F32
+PF-20261111-F52
+PF-20261111-F58
+PF-20261114-F01
+PF-20261114-F02
+PF-20261114-F03
+PF-20261114-F04
+PF-20261116-F04
+PF-20261117-F01
+PF-20261117-F10
+PF-20261118-F02
+PF-20261118-F03
+PF-20261118-F04
+PF-20261118-F05
+PF-20261118-F07
+PF-20261121-B01
+PF-20261122-B01
+PF-20261122-B04
+PF-20261122-F01
+PF-20261122-F02
+PF-20261123-F02
+PF-20261125-B01
+PF-20261129-B01
+PF-20261129-B02
+PF-20261129-B03
+PF-20261129-B05
+PF-20261129-F07
+PF-20261129-F12
+PF-20261129-F16
+PF-20261130-B05
+PF-20261130-F01
+PF-20261130-F02
+PF-20261130-F03
+PF-20261130-F07
+PF-20261130-F12
+PF-20261130-F13
+PF-20261202-B01
+PF-20261202-F01
+PF-20261203-B03
+
+Kept open:
+PF-20261104-F50
+PF-20261111-B17
+PF-20261129-B06
+PF-20261129-F10
+PF-20261206-B01
+PF-20261208-B01
+PF-20261209-B01
+PF-20261209-B02
+PF-20261209-F04

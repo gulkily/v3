@@ -47,12 +47,15 @@ try {
         $config=FastScoringConfig::fromPrivateConfig($privateConfig);
         $status=[
             'enabled'=>\ForumRewrite\Scoring\FastmodTaggingPolicy::enabled($projectRoot,$repositoryRoot),
+            'meta_source'=>(new \ForumRewrite\Scoring\FastmodRubricSources($projectRoot))->source('meta'),
             'threshold'=>\ForumRewrite\Scoring\FastmodMetaConfig::threshold($privateConfig),
             'score_database'=>$scorePath,
             'score_state'=>is_file($scorePath) ? 'available' : 'missing',
             'matching_score_candidates'=>count(\ForumRewrite\Scoring\FastmodDerivedTags::candidates($scorePath,
-                FastScoringRubricRevision::fromConfig($config,$projectRoot),\ForumRewrite\Scoring\FastmodDerivedTags::mappings($privateConfig))),
+                FastScoringRubricRevision::fromConfig($config,$projectRoot),\ForumRewrite\Scoring\FastmodDerivedTags::mappings($privateConfig,$projectRoot))),
         ];
+        // The LLM threshold doesn't apply when meta tags follow the local model, which has its own.
+        if ($status['meta_source']==='local') unset($status['threshold']);
         try {
             $localModel=(new \ForumRewrite\Scoring\LocalMetaFiles($projectRoot))->loadModel();
             $status['local_model']=$localModel===null ? 'none' : $localModel->buildId().' ('.$localModel->builtAt().')';

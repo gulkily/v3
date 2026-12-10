@@ -225,7 +225,22 @@
   width: fit-content;
 }
 
+.fastmod-source {
+  margin: 0 0 0.75rem;
+  padding: 0;
+  border: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+}
+
+.fastmod-source legend {
+  padding: 0;
+  margin-bottom: 0.25rem;
+}
+
 .fastmod-rubric-label input[type="checkbox"],
+.fastmod-rubric-label input[type="radio"],
 .usage-log-switch input[type="checkbox"] {
   flex: 0 0 auto;
   width: auto;
@@ -756,9 +771,9 @@
   background: var(--active-bg);
 }
 
+.annunciator-question,
 .annunciator-value,
-.annunciator-reason,
-.annunciator-watches {
+.annunciator-reason {
   margin: 0;
   overflow-wrap: anywhere;
 }
@@ -775,8 +790,14 @@
   overflow: hidden;
 }
 
-.annunciator-watches {
+.annunciator-question {
   color: var(--ink-soft);
+}
+
+/* Keep the first row's last module clear of the card's π (top-right corner). */
+.annunciator[data-pi-scope] > .annunciator-row:first-of-type > .annunciator-area {
+  min-height: 2rem;
+  padding-right: 44px;
 }
 
 .annunciator-source {
