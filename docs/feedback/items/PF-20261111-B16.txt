@@ -1,7 +1,7 @@
 ID: PF-20261111-B16
 Title: Like needs two taps on iOS
 Kind: bug
-Workflow: blocked
+Workflow: done
 Created: 2026-11-11
 Evidence: deployed
 Estimate: 0.15
@@ -23,3 +23,4 @@ Intake: docs/feedback/triage/2026-11-11_proposals.txt (approved by maintainer 20
 Claude traced it to the hover-revealed action row on continuation posts and opened a fix; the maintainer replied "It works!" Merge and deployment not checked here.
 2026-11-24: Completion reconciliation authorized by the maintainer after PR #404. Implementation 1e8b2498d3 is on audited main and deployed ancestry (live c4205ea43d). Later touch rule deliberately restores permalink tap reveal while keeping Like immediately tappable; do not close from the earlier broad hover-only change alone. Retained item notes record a successful maintainer trial. Current next action: Maintainer: include a one-tap Like on a continuation reply in the phone session; this confirms the current later touch rule. Reconciliation: docs/feedback/triage/2026-11-24_completion_applied.txt.
 Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only; impact awaits the maintainer): effort 0.15, impact 0.25. IOS likes.
+2026-12-09: closed by the maintainer's rule: built work that is merged, deployed and quiet for more than a day is done. Evidence stays deployed; no production look was recorded. Reopen if it misbehaves. Record: docs/feedback/triage/2026-12-09_completion_applied.txt.

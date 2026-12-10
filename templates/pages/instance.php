@@ -24,13 +24,13 @@
 <?php else: ?>
     <ul>
 <?php foreach ($downloads as $download): ?>
-      <li><a href="<?= $e($download['href']) ?>"><?= $e($download['label']) ?></a><?php if ($download['href'] === '/downloads/read_model.sqlite3'): ?> <span class="meta">(may be out of date)</span><?php endif; ?></li>
+      <li><a href="<?= $e($download['href']) ?>"><?= $e($download['label']) ?></a><?php if (($download['note'] ?? '') !== ''): ?> <span class="meta"><?= $e($download['note']) ?></span><?php endif; ?></li>
 <?php endforeach; ?>
 <?php if ($imageBackupAvailable ?? false): ?>
       <li><a href="<?= $e($imageBackupHref) ?>">Images (.zip)</a> <span class="meta"><?php if ($textBackupEnabled ?? true): ?>Match the content revision.<?php else: ?>Restoring images requires a matching content backup. Text downloads are disabled here.<?php endif; ?></span></li>
 <?php endif; ?>
     </ul>
-    <p class="meta">Public content only; not a full site backup.</p>
+    <p class="meta">Public content only; not a full site backup. Git history, application code and private settings are not included.</p>
 <?php endif; ?>
   </article>
   <article class="card">

@@ -1,7 +1,7 @@
 ID: PF-20261021-F06
 Title: LCD color choices
 Kind: feature
-Workflow: blocked
+Workflow: done
 Created: 2026-10-21
 Evidence: deployed
 Estimate: 0.4
@@ -27,3 +27,4 @@ History: docs/plans/production_feedback_register.md#pf-20261021-f06
 October 30 summary row F39: Offer several LCD theme colors. Status there: Locally verified in existing record; see PF-20261021-F06 (docs/plans/production_feedback_register.md#pf-20261021-f06), no new production check (docs/plans/zenmemes_meta_feedback_2026-10-30_summary.md)
 2026-11-24: Completion reconciliation authorized by the maintainer after PR #404. Implementation f0816f71cb is on audited main and deployed ancestry (live c4205ea43d). Persistent LCD palettes and later rotation/recovery fixes remain in the current theme selector. Existing contrast/browser record covers local readability; no fresh physical-phone palette acceptance is recorded. Current next action: Maintainer: cycle the LCD palettes on the phone, reload, and judge readability of the retained choice. Reconciliation: docs/feedback/triage/2026-11-24_completion_applied.txt.
 Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only; impact awaits the maintainer): impact 0.05. Theme variety, nice to have.
+2026-12-09: closed by the maintainer's rule: built work that is merged, deployed and quiet for more than a day is done. Evidence stays deployed; no production look was recorded. Reopen if it misbehaves. Record: docs/feedback/triage/2026-12-09_completion_applied.txt.

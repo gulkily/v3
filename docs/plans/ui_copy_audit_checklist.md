@@ -1009,3 +1009,8 @@ Scope: [pi_button_expansion](pi_button_expansion/pi_button_expansion_step4_imple
 Verification: focused server tests and Chromium page flows are recorded by stage in the linked summary. Stage 8 completed geometry checks across all twenty permitted themes at 375px/1280px, plus screenshot review in Light, Underground, and Underground Dark. Rendered review corrected squeezed Crew/Music rows, duplicate Music source text, and recovery positioning on long pages. A populated Calendar and final source rendering were checked across all themes; no-script/native details, blocked storage, drafts, and failure/retry passed. Real iPhone Safari and production acceptance remain unverified. Full suite not run.
 
 *— Codex · 2026-12-06 UTC*
+
+## Backup download notes — December 10, 2026
+
+- [x] Removed "(may be out of date)" from the SQLite row. Each download now has one short note on what it holds; the limits line names Git history, application code and private settings as excluded. Requested by the maintainer; partly reverses the Oct 25 reduction's removal of download descriptions.
+- Verification: smoke set plus BackupPageTest and LocalAppSmokeTest portability check; Chromium Light/Dark/Word97/Midnight at 390px/1280px, no overflow; inspected Word97 phone. See [record](backup_page_details/backup_page_details_one_shot.md).

@@ -57,7 +57,8 @@
         spacer = document.createElement('div');
         spacer.setAttribute('aria-hidden', 'true');
         spacer.style.height = lost + 'px';
-        composer.after(spacer);
+        // After the composer's card, not inside it, so the space reads as page background.
+        (composer.closest('[data-compose-root]') || composer).after(spacer);
       }
       if (anchor) {
         const moved = anchor.getBoundingClientRect().top - before;

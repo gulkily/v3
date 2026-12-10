@@ -1,7 +1,7 @@
 ID: PF-20261114-F02
 Title: Gallery zoom
 Kind: feature
-Workflow: blocked
+Workflow: done
 Created: 2026-11-14
 Evidence: deployed
 Estimate: 0.12
@@ -24,3 +24,4 @@ Related: PF-20261105-F01 (the Gallery page itself); PF-20261030-F20 (browser zoo
 2026-11-14: follow-up one-shot feat/gallery_caption_zoom (docs/plans/gallery_caption_zoom/gallery_caption_zoom_one_shot.md): caption text scales with the zoom. Verified locally; blocked on review, merge and deployment.
 2026-11-24: Completion reconciliation authorized by the maintainer after PR #404. Implementation babec93bb8 is on audited main and deployed ancestry (live c4205ea43d). Gallery zoom and all three later caption/scroll corrections are on main/live. The pinch requirement needs actual touch acceptance, not just the existence of Smaller/Larger. Current next action: Maintainer: pinch Gallery tiles on the phone, reload, then reset Gallery size in Preferences. Reconciliation: docs/feedback/triage/2026-11-24_completion_applied.txt.
 Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only; impact awaits the maintainer): impact 0.1. Probably done.
+2026-12-09: closed by the maintainer's rule: built work that is merged, deployed and quiet for more than a day is done. Evidence stays deployed; no production look was recorded. Reopen if it misbehaves. Record: docs/feedback/triage/2026-12-09_completion_applied.txt.

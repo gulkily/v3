@@ -1,7 +1,7 @@
 ID: PF-20261125-B01
 Title: New key registration fails the first time with "Couldn't publish your key."
 Kind: bug
-Workflow: blocked
+Workflow: done
 Created: 2026-11-25
 Evidence: deployed
 Estimate: 0.2
@@ -21,3 +21,4 @@ Notes:
 2026-11-25: one-shot v3/key_publish_first_try on fix/key_publish_first_try (docs/plans/key_publish_first_try/key_publish_first_try_one_shot.md). Awaiting review and deployment.
 2026-11-29: Triage 2026-11-29 (docs/feedback/triage/2026-11-29_proposals.txt): PR #417 (fix/key_publish_first_try) merged 2026-11-25; it is an ancestor of the live version dcfb654. Still blocked on production acceptance: a fresh key registration on zenmemes.com succeeding on the first Continue.
 Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only; impact awaits the maintainer): effort 0.2, impact 0.5. New users fail at the first step.
+2026-12-09: closed by the maintainer's rule: built work that is merged, deployed and quiet for more than a day is done. Evidence stays deployed; no production look was recorded. Reopen if it misbehaves. Record: docs/feedback/triage/2026-12-09_completion_applied.txt.

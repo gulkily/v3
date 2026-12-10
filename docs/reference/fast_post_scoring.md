@@ -209,6 +209,10 @@ and existing legacy suppressions are preserved. Use read-only
 `./v3 fast-score meta-status [--json]`; old meta-remove/rollback/retry commands
 return retirement guidance. Generated/offline output updates on ordinary refresh.
 
+Meta tags can instead follow the local meta model (Tools → Fastmod → Meta tags
+from → Local model), at the model's own threshold and with no fallback to LLM
+scores; see the runbook.
+
 The shared flag overrides the legacy `FASTMOD_META_TAGGING_ENABLED` fallback;
 a saved shared false beats legacy true. See the [runbook](../runbooks/fastmod_meta_tagging.md)
 for activation, correction, upgrade recovery and snapshot behavior.

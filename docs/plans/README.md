@@ -9,6 +9,7 @@ workflow meaning. Missing steps are not reconstructed. Standalone assessments,
 checklists, and proposals remain at the top level or in the collections below.
 
 ## Awaiting review before merge
+- [End-of-page spacer after the reply card](reply_spacer_outside_card/reply_spacer_outside_card_one_shot.md) — one-shot: the blank space that keeps the page from jumping sits below the reply card instead of inside its border.
 - [Empty reply box swallows the next click](reply_blur_drawer_click/reply_blur_drawer_click_one_shot.md) — one-shot: collapsing the empty reply box waits for the click to finish, so the activity drawer opens on the first click and the page doesn't jump.
 - [Layer failure details](layer_failure_details/layer_failure_details_one_shot.md) — one-shot: a failed π switch names the stylesheet URL, page, time, version, trigger, and probes the URL for the HTTP status the error event hides.
 - [Import failure reason](import_failure_reason/import_failure_reason_one_shot.md) — PF-20261122-B01: keep the actual reason instead of elapsed time.
@@ -38,6 +39,7 @@ checklists, and proposals remain at the top level or in the collections below.
 - [Calendar tests pass the month in the request](calendar_test_month_query/calendar_test_month_query_one_shot.md) — one-shot: calendar tests send `?month=` in the request URI, so they no longer pass only in November 2026.
 - [Fresh install checklist](fresh_install_checklist.md) — epic for a good out-of-the-box install: first page, first root user, first post, then per-site folders. [Record](fresh_install_epic/fresh_install_epic_one_shot.md).
 - [Open Door checklist](open_door_checklist.md) — epic for doors (embassy-like help points): eight cycles, decisions so far, open questions. [Record](open_door_epic/open_door_epic_one_shot.md).
+- [Close quiet deployed items](close_quiet_deployed_items/close_quiet_deployed_items_one_shot.md) — one-shot: 69 deployed backlog items quiet for over a day move from blocked to done.
 - [Local tour link](local_tour_link/local_tour_link_one_shot.md) — no tour page on a local server for a site without a tour.
 - [Basic-first signal page direction](basic_first_signal_direction/basic_first_signal_direction_one_shot.md) — records a signal test page first, a smart upgrade and no browser-specific hacks in the [basic-first checklist](basic_first_checklist.md).
 - [Image to theme recipe](image_theme_recipe/image_theme_recipe_one_shot.md) — an agent procedure for turning an image into a new theme.
@@ -268,6 +270,7 @@ checklists, and proposals remain at the top level or in the collections below.
 [Request register](production_feedback_register.md) — current tracking for migrated requests; [intake and update guide](../reference/production_feedback_management.md). Older inventories are linked from the register and await reconciliation.
 
 ## Feature folders
+- [Three Taps](three_taps/three_taps_step4_implementation_summary.md) — item 1 of the [Three Taps checklist](three_taps_checklist.md); Stages 1–6 built (PR #618; production check pending): a new visitor answers three quick questions and lands in one of twelve room threads with one offer; behind `FORUM_THREE_TAPS_ENABLED`.
 - [Per-dialog π](dialog_pi/dialog_pi_step3_development_plan.md) — Steps 1–3 approved, Step 4 built (PR #600; deploy and iPhone check pending): each page's main dialog gets its own quiet π that shows only that dialog's advanced parts and resets on every load; the global π is removed and the flag retitled.
 - [Pi button expansion](pi_button_expansion/pi_button_expansion_step4_implementation_summary.md) — main integration of automatic public disclosure expansion and advanced Rap Club page context; deployment and real Safari acceptance pending.
 
@@ -806,6 +809,7 @@ and repair its navigation and affected references. See the
 - [Cockpit copy trim](cockpit_copy_trim/cockpit_copy_trim_one_shot.md) — one-shot: shorter annunciator text, stale test history stays unlit, even module heights.
 - [Cockpit prod feedback](cockpit_prod_feedback/cockpit_prod_feedback_one_shot.md) — one-shot: header status for operators only, Advisory, linked modules, phone panel on screen, Traffic lit in high-traffic mode.
 - [Cockpit header refresh](cockpit_header_refresh/cockpit_header_refresh_one_shot.md) — one-shot: the header status checks fresh on Tools pages (stale after a deploy) and its panel is opaque in every theme.
+- [Cockpit plain cards](cockpit_plain_cards/cockpit_plain_cards_one_shot.md) — one-shot: annunciator modules read as name, question and answer; sources move behind the π.
 
 - [Port HN theme and preview](port_hn_preview/port_hn_preview_one_shot.md)
 - [Backlog view](backlog_view/backlog_view_step1_solution_assessment.md) — staged: a `/backlog` page under Tools lists open feedback items with five sorts and filters, and Start gives a short agent prompt for one item or several.
@@ -911,3 +915,6 @@ and repair its navigation and affected references. See the
 - [Closed sites: Account page stops saying "You can post now"](closed_site_waiting_copy/closed_site_waiting_copy_one_shot.md) — one-shot: on a members-only site the waiting key line says a member must approve the key first (PF-20261209-B02).
 - [Quill posts calendar events](quill_events/quill_events_one_shot.md) — one-shot: `thread` takes `--event-date`, `--event-time` and the other event options in all three Quill clients (Dec 2026).
 - [Key backup: mash to skip the passphrase](key_backup_mash_bypass/key_backup_mash_bypass_one_shot.md) — one-shot: 10 rapid presses on Download copy or Use this key with an empty passphrase go through, for testing (Dec 2026).
+- [About page template readability](about_template_readability/about_template_readability_step1_solution_assessment.md) — staged: split `about.php` into one partial per About variant, with byte-identical output (Dec 2026).
+- [Backup page details](backup_page_details/backup_page_details_one_shot.md) — one-shot: Backup drops "(may be out of date)" and says what each download holds (Dec 2026).
+- [Code complexity scan findings](code_complexity_scan/code_complexity_scan_one_shot.md) — one-shot, documentation only: ranked lists of the most tangled PHP files and templates, with the scanner (Dec 2026).

@@ -1,7 +1,7 @@
 ID: PF-20261108-F02
 Title: Only approved members put events on the calendar
 Kind: feature
-Workflow: blocked
+Workflow: done
 Created: 2026-11-08
 Evidence: deployed
 Estimate: 0.45
@@ -21,3 +21,4 @@ Notes:
 2026-11-14: Triage 2026-11-11 (docs/feedback/triage/2026-11-11_proposals.txt): PR #79 (2c468492) merged 2026-11-08; deployment and acceptance not checked.
 2026-11-24: Completion reconciliation authorized by the maintainer after PR #404. Implementation 028c9989e2 is on audited main and deployed ancestry (live c4205ea43d). Original author-approval calendar gate exists and CalendarPageTest passes, but later 28ec471844 intentionally admits guest events labeled #approved by a member. The literal author-only Done when was superseded by PF-20261118-F01. Current next action: Maintainer: approve reconciling the older Done when with the later approved-label exception before closure. Reconciliation: docs/feedback/triage/2026-11-24_completion_applied.txt.
 Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only; impact awaits the maintainer): effort 0.45, impact 0.2. Probably done by approval-gated calendar.
+2026-12-09: closed by the maintainer's rule: built work that is merged, deployed and quiet for more than a day is done. Evidence stays deployed; no production look was recorded. Reopen if it misbehaves. Record: docs/feedback/triage/2026-12-09_completion_applied.txt.

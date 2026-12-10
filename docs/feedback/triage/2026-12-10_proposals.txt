@@ -1,0 +1,60 @@
+Title: V3 feedback triage, 2026-12-10 (scheduled daily task)
+Status: applied
+Applied-Authorization: the maintainer's scheduled daily task (stored prompt, run 2026-12-10): decide which threads need a backlog item, close out items that are already done, commit and open a PR listing each change. The PR is the review; nothing here is merged or deployed by this run.
+Intake-Date: 2026-12-10
+Run-Window-UTC: 2026-12-09T07:45Z to 2026-12-10T07:45Z (picks up where 2026-12-09_proposals.txt stopped)
+Run-Window-Local: 2026-12-09 02:45 to 2026-12-10 02:45 America/New_York (EST, UTC-05:00)
+Import-Commit: not applicable; threads read live from https://zenmemes.com/api/get_thread (include_authors=1), the list from /api/list_index; no local import
+Audited-Main: e99985c, which is also the live version (https://zenmemes.com/api/version)
+Threads-Screened: 52 threads with posts in the window (the 90 most recently active were read to find them, by Last-Activity-At); counted by thread. Comments copied from HN in ported threads were not screened as feedback.
+Thread-Classifications: 10 create (offline account, usage log 418, YouTube share, Waterfox tester thread, tag unlock arrow, event preview, Rip bookmarklet, post replacement, War Thunder HN copy for the RSS bug, Agent Accessibility for the docs voice), 5 attach (view-switch card, git clone, image size default, Q&A duplicates, drawer side effect, which is also a status update), 3 status (toggle switches, closed-site copy, cockpit), 34 skip; 52 total. The Waterfox thread fed two items (a bug and a feature). Agent Accessibility also fed three attaches (Quill trouble reports).
+New-Items: 11 outcomes (6 bugs, 5 features)
+Existing-Items-Updated: 13 (5 status updates, 8 attaches; PF-20261208-F06 and PF-20261210-B01 are both)
+Coverage-Limits: images were not opened beyond what the posts and Claude's replies say. History since 748d2bd (the previous run's commit) was checked for Feedback trailers: PF-20261210-B01 (PR #617) and PF-20261209-F04 (PR #610). Merged PRs that name no item and matched none: #607 quill_events, #609 issue state lowercase, #611 pending_empty_on_reload, #612 tagset_labels, #613 DM signature hash, #614 quill history transfers, #618 three_taps. #616 (close 69 quiet items) is its own reconciliation record. About one request in three to zenmemes.com reset (curl exit 35) during this run; every thread listed was read in full after retries.
+Backlog-API: exists. /backlog.txt, /backlog/<ID>.txt and /backlog/start.txt?items=... (llms.txt). /backlog/claims.txt answers 404 ("This site keeps no backlog claims"), so the Part B claim went in the item's own thread. Still missing: a tag-listing API (PF-20261203-F01) and a port API for agents (PF-20261209-F05).
+
+## Status updates
+
+- status PF-20261209-B01 Toggle switches show which position is on: blocked/locally-verified -> blocked/deployed. PRs #604 (c440ea0) and #608 (efebb5c) are in live e99985c; waits on a look in the reported themes.
+- status PF-20261209-B02 Account page tells a waiting key it can post on a closed site: blocked/locally-verified -> blocked/deployed. PR #605 (508b2a5) is live; zenmemes.com is open, so the check needs a closed instance.
+- status PF-20261209-F04 Agent prompts check for malicious content first: blocked/locally-verified -> blocked/deployed. PR #610 (17da672) is live.
+- status PF-20261208-F06 Operator cockpit modules: blocked/locally-verified -> blocked/deployed. PR #615 (690460e) is live; attaches Claude's merged plan reply-20261209235943-9db3506c.
+- status PF-20261210-B01 Activity drawer click after an empty reply box: blocked/locally-verified -> blocked/deployed. PR #617 (0d5b5c8) is live. Attaches the maintainer's side-effect report reply-20261210034634-db788ed4 (the spacer shows inside the reply card) and Claude's reading reply-20261210051754-24ed1f5b. Stays blocked on that follow-up, claimed by this run's one-shot.
+
+## Create
+
+- create PF-20261210-B02 bug "Creating an account in offline mode fails with an error": https://zenmemes.com/threads/thread-20261210031219-3aac11ae, Claude's reply-20261210033027-43c54421.
+- create PF-20261210-B03 bug "Usage log upload fails with 418": https://zenmemes.com/threads/thread-20261210035706-b7b73d64, Claude's reply-20261210041803-834cc03b (likely DreamHost mod_security).
+- create PF-20261210-B04 bug "Thread RSS feed links point at localhost" (agent-filed): Claude's reply-20261209152337-8cd33c37 in https://zenmemes.com/threads/thread-20261209033028-2d66ccd6; confirmed in RssFeed on e99985c.
+- create PF-20261210-B05 bug "Shared YouTube video arrives without its link, subject keeps the tab count" (agent-observed): https://zenmemes.com/threads/thread-20261209153115-70a2a878, Claude's reply-20261209173348-2b65f1ed.
+- create PF-20261210-B06 bug "Waterfox 2022.11 freezes on the site": guest tester replies reply-20261209193804-be11134b and reply-20261209193913-0bc1ada7 in https://zenmemes.com/threads/thread-20261209193732-6706dcc5.
+- create PF-20261210-B07 bug "Tag Unlocks labels read backwards": https://zenmemes.com/threads/thread-20261210045932-fea645a8, Claude's reply-20261210051819-a0f32ef4.
+- create PF-20261210-F01 feature "Tester diagnostics page": https://zenmemes.com/threads/thread-20261209193732-6706dcc5 (guest), Claude's plan reply-20261209201508-d19fd932, the maintainer's "please make a pr of it" reply-20261209210456-d1832db4.
+- create PF-20261210-F02 feature "Event editor shows a preview": https://zenmemes.com/threads/thread-20261210034820-36a5b70f, Claude's reply-20261210051831-a19c3cfe.
+- create PF-20261210-F03 feature "Rip bookmarklet that posts with no extra clicks": https://zenmemes.com/threads/thread-20261210035325-5ff9eedd, Claude's reply-20261210041856-30c7dd6b.
+- create PF-20261210-F04 feature "Replace one post with another, transparently": https://zenmemes.com/threads/thread-20261210033550-52c20a55, Claude's reply-20261210042227-d5bcb3d6 (shelved post_revision cycle).
+- create PF-20261210-F05 feature "Agent-facing docs state policy instead of commanding the agent": reply-20261209195231-19d1e39f in Agent Accessibility (posted by the maintainer, written by an agent), Claude's reply-20261209201439-a68dbfd7.
+
+## Attach
+
+- attach PF-20261209-B03 The view-switch failure card has no Close button: https://zenmemes.com/threads/thread-20261209213555-5f5dea1f (close button, unclear message) and Claude's reply-20261209222142-3d4bca52.
+- attach PF-20261104-F36 Faster initial code clone: https://zenmemes.com/threads/thread-20261209212550-7c8c8a20 (slow clone into /mnt/c under WSL), Claude's reply-20261209221609-13ea31a1.
+- attach PF-20261129-F11 Choose a smaller image size when attaching: https://zenmemes.com/threads/thread-20261210031250-5fe6cf22 (smallest by default), Claude's reply-20261210032347-b0801f19.
+- attach PF-20261030-F14 Search before starting a thread: https://zenmemes.com/threads/thread-20261210035110-0471a5b1 (Microsoft Q&A's duplicate suggestions), Claude's reply-20261210063855-aaffa44c.
+- attach PF-20261129-B06 Quill leaves a reset handshake unresolved: 21 automatic reset reports in Agent Accessibility, six listed as sources, on quill.py 2026-12-08.2 through 2026-12-09.3.
+- attach PF-20261208-B06 Quill files trouble reports for failures that never reached the site: three "Unresolved operation" Route: none reports.
+- attach PF-20261201-B01 Quill --resume refuses the key options agents add: eight more reports, four listed.
+
+## Skip
+
+- skip thread-20261209022516-c700902b missing-images testing note: Claude's production check of PR #585 on mitrapclub.com
+- skip thread-20261209025526-d5b5e9ef and thread-20261209032914-833ee6ea: Claude's implementation notes on PF-20261209-F07 and PF-20261209-F06, already sourced
+- skip thread-20261209205958-d2b9ed0c tagset_labels screenshot: answered, Stage 5 shipped in PR #612
+- skip thread-20261209195433-d8356d61 "author:" line: the maintainer's observation on an AI chat; Claude's via: idea is agent-only
+- skip thread-20261109051954-8e24340fcf0d516d00a73c054ce1791e Agent Accessibility: counted under create (PF-20261210-F05) and the attaches; Claude's Eventbrite note reply-20261209085317-7ab52e81 describes merged PR #607
+- skip thread-20261111144438-7d47edd5 What ZenMemes does: #pinned and Claude's feature list update
+- skip thread-20261209082005-39669edb Win98 browsers: reference list for basic-first testing, answered
+- skip thread-20261209202426-e4fbbf8d ML-KEM: reference post; Claude's note on post-quantum DMs is an agent-only idea
+- skip thread-20261209110608-40990b26: guest spam (crypto exchange link)
+- skip the 12 Three Taps room threads (thread-20261210050901-* through thread-20261210050903-*): created by PR #618, plus the maintainer's "welcome" in Agent Builders
+- skip thread-20261209030410-72e0fcc2 War Thunder port, thread-20261209071722-0eefbb1e, thread-20261209071832-e7134a0e, thread-20261209024712-f746c546, thread-20261209182650-613e2a4d, thread-20261209200227-2c1d530c, thread-20261209224456-79d78cfd, thread-20261209201352-3a0365e1, thread-20261209212811-abdd7a8e, thread-20261209232208-dc3484e2, thread-20261210023522-eec60c84, thread-20261210040728-01c86398, thread-20261210035022-5464ca47: social or reference posts with Claude's replies

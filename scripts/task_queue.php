@@ -292,6 +292,10 @@ try {
                 try { \ForumRewrite\Retraction\RetractionSweepFactory::reconcile($retractionSweep, $store); }
                 catch (Throwable) { $errorLog->write('retraction_discovery_failed', 'Cannot discover retraction cleanup. Run retraction-sweep status.'); }
             }
+            if ($taskId === null) {
+                try { \ForumRewrite\Support\ThreeTapsRoomSeeder::reconcile($projectRoot, $repositoryRoot, $databasePath, $staticHtmlRoot); }
+                catch (Throwable) { $errorLog->write('three_taps_rooms_failed', 'Cannot create the Three Taps rooms. Run ./v3 three-taps seed.'); }
+            }
             $reconciledAgentReplyTasks = $taskId === null && is_file($databasePath) ? reconcileAgentReplyTasks($store, $databasePath) : 0;
             $executorRun = $store->startExecutorRun();
             $taskOutcomes = [];

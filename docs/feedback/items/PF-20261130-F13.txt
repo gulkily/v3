@@ -1,7 +1,7 @@
 ID: PF-20261130-F13
 Title: Make a theme from an image by handing an agent the image and the repository
 Kind: feature
-Workflow: blocked
+Workflow: done
 Created: 2026-11-30
 Evidence: deployed
 
@@ -17,3 +17,4 @@ docs/agents/image_to_theme.md is merged and linked, and one theme has been made 
 Notes:
 2026-11-30: documentation-only one-shot on docs/image_theme_recipe (docs/plans/image_theme_recipe/). Blocked on review, then on a first theme built from it.
 2026-12-01: PR #501 (9a7d700) merged; docs/agents/image_to_theme.md is on main and live at 41f2a77. Still blocked on the first theme made from an image by following it. Triage: docs/feedback/triage/2026-12-01_proposals.txt.
+2026-12-09: closed by the maintainer's rule: built work that is merged, deployed and quiet for more than a day is done. Evidence stays deployed; no production look was recorded. Reopen if it misbehaves. Record: docs/feedback/triage/2026-12-09_completion_applied.txt.

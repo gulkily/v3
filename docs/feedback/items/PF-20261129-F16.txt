@@ -1,7 +1,7 @@
 ID: PF-20261129-F16
 Title: Deploy message as a dialog
 Kind: feature
-Workflow: blocked
+Workflow: done
 Created: 2026-11-29
 Evidence: deployed
 Estimate: 0.18
@@ -21,3 +21,4 @@ Intake: docs/feedback/triage/2026-11-29_proposals.txt (scheduled daily triage, 2
 Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only; impact awaits the maintainer): effort 0.05, impact 0.03. Deploy dialog.
 2026-12-03: built in one-shot v3/deploy_dialog on branch feat/deploy_dialog (docs/plans/deploy_dialog/deploy_dialog_one_shot.md), authorized by the maintainer in a Claude chat: the banner becomes a dialog that stays until closed (no countdown) and says what shipped (old and new commit, commit count and list, See what changed, Deploy history). Supersedes the uncommitted deploy_banner Steps 1-2 and the lost 2026-11-28 attempt. Verified locally; blocked on review and deployment. Estimate raised to 0.18 for the wider scope.
 2026-12-04: deployed. 6c67fd8 (PR #546) is in live 40e4b4a. The deploy that shipped it ran the old code, so the dialog first appears on a later deploy; its Ochre transparency is PF-20261203-B03 (PR #548, also live). Next: the maintainer sees the dialog after his next Deploy now. Triage: docs/feedback/triage/2026-12-04_proposals.txt.
+2026-12-09: closed by the maintainer's rule: built work that is merged, deployed and quiet for more than a day is done. Evidence stays deployed; no production look was recorded. Reopen if it misbehaves. Record: docs/feedback/triage/2026-12-09_completion_applied.txt.

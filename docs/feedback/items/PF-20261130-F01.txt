@@ -1,7 +1,7 @@
 ID: PF-20261130-F01
 Title: Copy button in post file windows
 Kind: feature
-Workflow: blocked
+Workflow: done
 Created: 2026-11-30
 Evidence: deployed
 Estimate: 0.15
@@ -19,3 +19,4 @@ On a post's details page, each file window (Source, Commit, Signature, Public ke
 Notes:
 2026-11-30: mockups posted in the thread (A icon, B text); maintainer chose B, the text link, "for now", to revisit later. One-shot on feat/file_window_copy (record docs/plans/file_window_copy/file_window_copy_one_shot.md); verified locally in headless Chrome; awaiting review and deployment.
 2026-11-30: PR #492 (53e9366) merged and live in dda786e. A look at a post's file windows on the maintainer's phone remains. Triage: docs/feedback/triage/2026-11-30_proposals.txt.
+2026-12-09: closed by the maintainer's rule: built work that is merged, deployed and quiet for more than a day is done. Evidence stays deployed; no production look was recorded. Reopen if it misbehaves. Record: docs/feedback/triage/2026-12-09_completion_applied.txt.

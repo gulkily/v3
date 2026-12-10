@@ -60,14 +60,17 @@ final class InstancePageController
                     [
                         'href' => '/downloads/repository.tar.gz' . $revisionQuery,
                         'label' => 'Content (.tar.gz)',
+                        'note' => 'Every post and reply as plain-text records, with identities, public keys, labels, Fastmod scores and a README on reading and importing them. Current revision only.',
                     ],
                     [
                         'href' => '/downloads/repository.zip' . $revisionQuery,
                         'label' => 'Content (.zip)',
+                        'note' => 'Same files as .tar.gz.',
                     ],
                     [
                         'href' => '/downloads/read_model.sqlite3',
                         'label' => 'SQLite index (.sqlite3)',
+                        'note' => 'The index the site reads from, built from the content. Handy for queries; not needed to restore.',
                     ],
                 ] : [],
             ],
