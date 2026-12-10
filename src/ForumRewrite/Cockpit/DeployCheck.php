@@ -40,6 +40,6 @@ final class DeployCheck implements StatusCheck
             return $base->withLevel(StatusResult::TODO, $behind . ($behind === 1 ? ' commit ready' : ' commits ready'), 'Newest: ' . (string) ($state['incoming_commits'][0]['subject'] ?? 'unknown') . '.');
         }
 
-        return $base->withLevel(StatusResult::NONE, 'current', $checked);
+        return $base->withLevel(StatusResult::NONE, 'up to date', $checked);
     }
 }

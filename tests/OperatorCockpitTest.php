@@ -129,7 +129,32 @@ final class OperatorCockpitTest
         assertStringContains('no source yet', $html);
         assertStringContains('<a class="annunciator-name" href="/users/pending">Keys</a>', $html);
         assertStringContains('<span class="annunciator-name">Tests</span>', $html);
+        assertStringContains('<p class="annunciator-question">Is the live site up to date?</p>', $html);
+        assertTrue(strpos($html, 'Do the tests pass?') < strpos($html, 'data-module="worker"'), 'each question sits in its own module');
+        assertStringNotContains('annunciator-watches', $html);
         assertStringNotContains(dirname(__DIR__), $html);
+    }
+
+    public function testAnnunciatorSourcesSitBehindItsPiOnlyWithTheLayeredInterface(): void
+    {
+        $oldLayer = getenv('FORUM_LAYERED_INTERFACE_ENABLED');
+        putenv('FORUM_OPERATOR_COCKPIT_ENABLED=1');
+        try {
+            putenv('FORUM_LAYERED_INTERFACE_ENABLED=true');
+            $layered = $this->render($this->freshInstall(), '/tools/');
+            putenv('FORUM_LAYERED_INTERFACE_ENABLED=false');
+            $plain = $this->render($this->freshInstall(), '/tools/');
+        } finally {
+            putenv('FORUM_OPERATOR_COCKPIT_ENABLED');
+            putenv($oldLayer === false ? 'FORUM_LAYERED_INTERFACE_ENABLED' : 'FORUM_LAYERED_INTERFACE_ENABLED=' . $oldLayer);
+        }
+
+        assertStringContains('class="card annunciator" aria-labelledby="annunciator-heading" data-pi-scope>', $layered);
+        assertStringContains('id="dialog-pi-annunciator"', $layered);
+        assertTrue(strpos($layered, 'id="dialog-pi-annunciator"') < strpos($layered, 'annunciator-row'), 'the π comes before the rows it controls');
+        assertStringContains('<code class="annunciator-source layer-advanced">', $layered);
+        assertStringNotContains('id="dialog-pi-annunciator"', $plain);
+        assertStringContains('class="card annunciator" aria-labelledby="annunciator-heading">', $plain);
     }
 
     public function testDeployIsToDoWhenTheLastFetchFoundTheCheckoutBehindAndNeverFetches(): void
@@ -144,10 +169,10 @@ final class OperatorCockpitTest
         $git($root . '/origin', '-c', 'user.email=t@t', '-c', 'user.name=t', 'commit', '-q', '--allow-empty', '-m', 'first');
         exec('git clone -q ' . escapeshellarg($root . '/origin') . ' ' . escapeshellarg($root . '/app'));
 
-        assertSame('current', (new DeployCheck(new AppUpdate($root . '/app')))->run()->value);
+        assertSame('up to date', (new DeployCheck(new AppUpdate($root . '/app')))->run()->value);
 
         $git($root . '/origin', '-c', 'user.email=t@t', '-c', 'user.name=t', 'commit', '-q', '--allow-empty', '-m', 'second');
-        assertSame('current', (new DeployCheck(new AppUpdate($root . '/app')))->run()->value, 'the check must not fetch');
+        assertSame('up to date', (new DeployCheck(new AppUpdate($root . '/app')))->run()->value, 'the check must not fetch');
 
         $git($root . '/app', 'fetch', '-q', 'origin');
         $behind = (new DeployCheck(new AppUpdate($root . '/app')))->run();
