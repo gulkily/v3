@@ -8,7 +8,7 @@ Extended estimates: enabled
 
 **Cycle estimate: 0.10**
 
-Status: planning committed; next permitted action: write the findings and the scanner.
+Status: locally complete; next permitted action: maintainer review of the PR.
 
 # Code complexity scan findings
 
@@ -44,5 +44,29 @@ None.
 ## Study history
 
 - 2026-12-10 intake: **0.10** whole cycle, scope v1, R1, P2. Prior exposure: Claude ran the scan and wrote both lists in this conversation. Claude is the single exposed rater. No measured labor.
+
+## Execution and verification
+
+- 2026-12-10: planning commit `1965e1e`, before any findings were written.
+- Delivered `code_complexity_scan_findings.md`:
+  - the 20 most tangled PHP files
+  - the worst partials and the 10 worst pages
+  - false positives, and a suggested order for cleanup
+- Delivered `complexity_scan.php`. It is a tidied single script that replaces the two throwaway scripts used in conversation.
+  - Template scores match the earlier scripts exactly on `e99985c`.
+  - Code scores match on 870 of 876 files. The other 6 differ by 0.1, because PHP and Python round halves differently.
+- One decision: `pages/about.php` changed on the `about-template-readability` branch. The findings link PR #623 instead of that branch's plan files, which do not exist on `main` yet.
+- Passed: `git diff --check`.
+- Passed: every local link in both documents resolves.
+- Passed: changed files stay within the allowed documentation scope.
+- Passed: both scanner modes run from the repository root.
+- Passed: the smoke set, with `./v3 test` running 507 tests, all passing. This checks that a PHP file under `docs/` breaks no repository-wide test. The full suite was not run.
+- Inapplicable: runtime, UI, deployment and migration checks, because no application code changed.
+
+## Closeout
+
+- Outcome: the findings and the scanner are in `docs/plans/code_complexity_scan/`.
+- Commit status: the completion commit is pending as this record is written, and its hash is reported in the handoff.
+- Study: retrospective scope 0.10, matching intake. Maintainer acceptance is pending.
 
 *— Claude · 2026-12-10 UTC · Model: claude-opus-5-5 (configured)*
