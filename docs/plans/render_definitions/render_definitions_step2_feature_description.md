@@ -4,7 +4,7 @@ Debug mode: enabled
 Effort study: railspike-effort / v3/render_definitions; child of `v3/device_lists` (D1 of its split); ledger `docs/plans/effort_ledger/render_definitions.md` (written at approval); standing P2 enrollment
 Extended estimates: enabled
 Epic: [device-first reading](../device_first_checklist.md), item 2a
-Status: Step 2 draft, not approved
+Status: Step 2 approved 2026-12-09
 
 **Cycle estimate: 0.95**
 
@@ -79,6 +79,10 @@ zenmemes.com and the Rap Club site. A mismatch would be any visible change in a 
 - `AGENTS.md` says to edit the definition, not the compiled files.
 
 *— Claude · 2026-12-09 UTC · Model: Claude Opus 5.5 (claude-opus-5-5)*
+
+## Approval
+
+Ilya, 2026-12-09 21:39 Eastern: "approved step 2". Branch: `plans/device-lists`, as proposed in the handoff (no objection raised); one PR after Step 4.
 
 ## Study snapshots
 
