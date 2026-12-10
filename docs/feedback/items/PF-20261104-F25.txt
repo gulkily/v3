@@ -1,7 +1,7 @@
 ID: PF-20261104-F25
 Title: Explain unavailable image attachment
 Kind: feature
-Workflow: blocked
+Workflow: done
 Created: 2026-11-04
 Evidence: deployed
 Estimate: 0.10
@@ -27,3 +27,4 @@ Intake: docs/feedback/triage/2026-11-04_proposals.txt (approved by maintainer 20
 2026-11-29: one-shot v3/attach_image_reason on feat/attach_image_reason (docs/plans/attach_image_reason/attach_image_reason_one_shot.md). Verified locally in headless Chrome; awaiting review, deployment and a look on the maintainer's iPhone.
 2026-11-29: PR #471 merged and live in 8272a89 per https://zenmemes.com/api/version. Production acceptance pending: the maintainer's iPhone with a pending key.
 Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only; impact awaits the maintainer): effort 0.10, impact 0.2. Explains why image attach is missing.
+2026-12-09: closed by the maintainer's rule: built work that is merged, deployed and quiet for more than a day is done. Evidence stays deployed; no production look was recorded. Reopen if it misbehaves. Record: docs/feedback/triage/2026-12-09_completion_applied.txt.

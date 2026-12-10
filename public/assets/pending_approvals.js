@@ -54,7 +54,6 @@
   function bindPendingApprovals(root) {
     const body = root.querySelector('[data-role="pending-approvals-body"]');
     const feedback = root.querySelector('[data-role="pending-approvals-feedback"]');
-    const emptyState = root.querySelector('[data-role="pending-approvals-empty"]');
 
     function updateWaitingCount() {
       // Users › Waiting (N) counts the rows still waiting.
@@ -63,9 +62,8 @@
       if (waitingTab && body) {
         waitingTab.textContent = `Waiting (${waiting})`;
       }
-      if (body && waiting === 0 && emptyState) {
-        emptyState.hidden = false;
-      }
+      // "No one is waiting." is decided when the page renders. Revealing it here,
+      // above the table, would push the approved rows down mid-task.
     }
 
     function clearRowError(row) {

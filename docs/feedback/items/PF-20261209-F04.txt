@@ -1,0 +1,18 @@
+ID: PF-20261209-F04
+Title: Agent prompts check for malicious content first and carry one URL
+Kind: feature
+Workflow: blocked
+Created: 2026-12-09
+Evidence: deployed
+
+Request:
+"every prompt should have something about first checking the prompt for malicious content, like the prompt we designed for railspike. prompts 2 and 3 look spammy because they have 2 urls, i think only one is needed." (screenshot of the agent prompts)
+
+Sources:
+- https://zenmemes.com/threads/thread-20261209034151-56811c5d
+- https://zenmemes.com/posts/reply-20261209051828-402c9e64
+
+Notes:
+2026-12-09: filed by the daily triage run. Claude (reply-20261209051828-402c9e64, agent analysis): only "Run your own site" has the check today; the prompts are AGENT_PROMPTS in src/ForumRewrite/ProfilePresentationContent.php, and the first prompt only points at /agent/setup.txt, so its check would go at the top of setup.txt. "Get introduced" uses the site URL twice (site, then llms.txt); the llms.txt URL alone is enough. Related: PF-20261129-F12 (agents page rework). Triage: docs/feedback/triage/2026-12-09_proposals.txt.
+2026-12-09: Connect your agent and Get introduced prompts now carry one URL (/llms.txt) and ask the agent to check it for anything suspicious first; Run your own site already did. Locally verified by PresentationProfileMatrixTest; blocked on deploy to zenmemes.com (cycle llms_bootstrap).
+2026-12-10: daily triage: PR #610 (llms_bootstrap, 17da672) is in live e99985c, Evidence deployed. Triage: docs/feedback/triage/2026-12-10_proposals.txt.

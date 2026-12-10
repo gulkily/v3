@@ -9,12 +9,19 @@ require dirname(__DIR__) . '/autoload.php';
 use ForumRewrite\Deploy\AppUpdate;
 
 const DEPLOY_HELP = <<<'HELP'
-Usage: ./v3 deploy [--check|--status|--history|--rollback=COMMIT|--return-to-main] [--timeout=SECONDS]
-  (default)   Fetch origin/main and fast-forward this application checkout.
+Usage: ./v3 deploy [--check|--status|--history|--rollback=COMMIT|--return-to-main] [--no-prepare] [--timeout=SECONDS]
+  (default)   Fetch origin/main and fast-forward this application checkout. When the
+              update changes how site data is stored, it prepares first: the new
+              site data is built in the background, then code and data switch
+              together on their own (Outcome: preparing).
   --check     Fetch and report how far behind origin/main the checkout is.
   --status    Report local state and the latest attempt without contacting GitHub.
   --history   List the versions this checkout has run, newest first.
   --rollback=COMMIT  Return to a version from --history. Deploy again to move forward.
+              Across a schema change it prepares first, as a deploy does; a version
+              from before preparing existed rolls back the usual way.
+  --no-prepare  Switch first and rebuild the site data afterwards, with the wait
+              page; also stops an update that is preparing.
   --return-to-main  Leave a branch other than main for origin/main. Its commits stop
               running but stay on the server; a server main with its own commits
               is kept as a main-before-return-* branch.
@@ -24,12 +31,13 @@ leaving the checkout unchanged, when the update conflicts with a local edit,
 the branch has commits not on origin/main (see --return-to-main), history has
 diverged, or another deploy is running.
 Pull only: run docs publish or build-static yourself if the release needs them.
-Exit: 0 deployed, rolled back, returned, up to date or checked; 1 refused or failed; 2 usage error.
+Exit: 0 deployed, preparing, rolled back, returned, up to date or checked; 1 refused or failed; 2 usage error.
 HELP;
 
 $mode = 'deploy';
 $timeout = 120;
 $rollbackTo = '';
+$prepare = true;
 foreach (array_slice($argv, 1) as $arg) {
     if ($arg === '--help' || $arg === '-h') {
         echo DEPLOY_HELP . "\n";
@@ -40,6 +48,8 @@ foreach (array_slice($argv, 1) as $arg) {
         $mode = 'status';
     } elseif ($arg === '--history') {
         $mode = 'history';
+    } elseif ($arg === '--no-prepare') {
+        $prepare = false;
     } elseif ($arg === '--return-to-main') {
         $mode = 'return';
     } elseif (preg_match('/^--rollback=([0-9a-f]{7,64})$/', $arg, $m) === 1) {
@@ -76,6 +86,11 @@ $printState = static function (array $state): void {
     }
     echo 'Last-Checked-At: ' . ($state['last_checked_at'] ?? 'never') . "\n";
     echo 'Busy: ' . ($state['busy'] ? 'yes' : 'no') . "\n";
+    $prebuild = (new \ForumRewrite\Deploy\Prebuild(dirname(__DIR__)))->record();
+    if ($prebuild !== null) {
+        echo 'Preparing: ' . substr($prebuild['Target-Commit'], 0, 12) . ' ' . ($prebuild['Action'] ?? 'deploy') . ' ' . ($prebuild['Step'] ?? 'building')
+            . ' since ' . ($prebuild['Started-At'] ?? '?') . "\n";
+    }
 };
 
 if ($mode === 'status') {
@@ -132,9 +147,9 @@ if ($mode === 'return') {
     }
 }
 $result = match ($mode) {
-    'rollback' => $update->rollback($rollbackTo, $actor, AppUpdate::MODE_CLI, $timeout),
+    'rollback' => $update->rollback($rollbackTo, $actor, AppUpdate::MODE_CLI, $timeout, $prepare),
     'return' => $update->returnToMain($actor, AppUpdate::MODE_CLI, $timeout),
-    default => $update->deploy($actor, AppUpdate::MODE_CLI, $timeout),
+    default => $update->deploy($actor, AppUpdate::MODE_CLI, $timeout, null, $prepare),
 };
 echo 'Outcome: ' . $result['outcome'] . "\n";
 if ($result['reason'] !== null) {
@@ -143,4 +158,4 @@ if ($result['reason'] !== null) {
 echo 'Old-Commit: ' . ($result['old_commit'] ?? '-') . "\n";
 echo 'New-Commit: ' . ($result['new_commit'] ?? '-') . "\n";
 echo 'Message: ' . $result['message'] . "\n";
-exit(in_array($result['outcome'], ['deployed', 'rolled_back', 'returned', 'up_to_date'], true) ? 0 : 1);
+exit(in_array($result['outcome'], ['deployed', 'preparing', 'rolled_back', 'returned', 'up_to_date'], true) ? 0 : 1);

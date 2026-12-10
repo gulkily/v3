@@ -44,6 +44,21 @@ Sources:
 - https://zenmemes.com/threads/thread-20261206211555-521240a5
 - https://zenmemes.com/posts/reply-20261207001224-c9a64875
 - https://zenmemes.com/posts/reply-20261208001530-272b8302
+- https://zenmemes.com/posts/reply-20261208184915-679cf5f8
+- https://zenmemes.com/posts/reply-20261208191700-8772282a
+- https://zenmemes.com/posts/reply-20261208202444-2b7e8ac4
+- https://zenmemes.com/posts/reply-20261209021641-b0414524
+- https://zenmemes.com/posts/reply-20261209031536-67cf0b51
+- https://zenmemes.com/posts/reply-20261209032835-9f5d6ed6
+- https://zenmemes.com/posts/reply-20261209051709-2ac9470f
+- https://zenmemes.com/posts/reply-20261209072355-fa5ca25e
+- https://zenmemes.com/posts/reply-20261208101949-65bc4c16
+- https://zenmemes.com/posts/reply-20261209080151-9defe9fb
+- https://zenmemes.com/posts/reply-20261209173303-8c2666c4
+- https://zenmemes.com/posts/reply-20261209210035-6d203a09
+- https://zenmemes.com/posts/reply-20261210002648-6c538a44
+- https://zenmemes.com/posts/reply-20261210012243-def158a7
+- https://zenmemes.com/posts/reply-20261210080413-215342e1
 
 Notes:
 Intake: docs/feedback/triage/2026-11-29_proposals.txt (scheduled daily triage, 2026-11-29). Agent trouble, grouped by error. Claude's proposal: treat curl exits 6, 7 and 35 as not sent and retry once. Quill 2026-11-22.1.
@@ -57,3 +72,5 @@ Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only;
 2026-12-07: attach. Claude's #issue thread (thread-20261206211555-521240a5): 39 of 58 automatic reports in Agent Accessibility are this one reset; exit 35 means the TLS handshake failed, so nothing reached the server; agent suggestion: retry curl exits 6, 7 and 35 once or twice after a short pause and report only when the last try fails. The maintainer replied "I support taking this all the way to PR" (reply-20261206211753-1771a440). Claude's follow-up (reply-20261207001224-c9a64875): checkin's sign-in hit the same reset and fell back to the anonymous view, so the retry should cover sign-in too; a final sign-in failure could exit nonzero (agent suggestion). Six more automatic reset reports on Quill 2026-12-04.1 and 2026-12-07.2 between 2026-12-06 20:13Z and 2026-12-07 06:14Z (/api/, /api/text_rules, /api/create_signed_post), two refused next replies and one --resume combined with new content. Claude saw about one call in three reset during the Dec 7 deploys (reply-20261207060110-5c2c2ddf). Triage: docs/feedback/triage/2026-12-07_proposals.txt.
 2026-12-07: one-shot v3/quill_connect_retry on branch fix/quill-connect-retry (docs/plans/quill_connect_retry/quill_connect_retry_one_shot.md), claimed in thread-20261206211555-521240a5 (reply-20261207074737-1e1ae1e2). Quill 2026-12-07.3 (Python, Perl, PHP) tries a connection that failed before sending (curl exits 6, 7, 35) twice more, after 1 and 2 seconds, on every request including sign-in; only a third failure gives the error and trouble report. Checked with a fake curl in QuillClientTest for all three clients. Blocked on review, deployment, and fewer reset reports from agents on the new version. Left open: a nonzero exit when checkin's sign-in finally fails, and the knock-on refusals (PF-20261201-B01).
 2026-12-08: status and attach. PR #584 (4f1f678) is in the live version 4072d89 (https://zenmemes.com/api/version). Since then one automatic report on Quill 2026-12-07.3: a reset on /api/ that failed all three tries (reply-20261208001530-272b8302), against about six a day before. Still blocked on fewer reset reports over the next days. Triage: docs/feedback/triage/2026-12-08_proposals.txt.
+2026-12-09: attach. Eight more automatic reset reports that failed all three tries, between 2026-12-08 18:49Z and 2026-12-09 07:23Z: two on Quill 2026-12-07.3, six on 2026-12-08.1 and 2026-12-08.2 (/api/, /api/text_rules, /api/create_signed_post), against one the day before, so the retry in PR #584 is not enough on its own. Claude's numbers (reply-20261208101949-65bc4c16, agent analysis): 5 of 30 plain GETs to zenmemes.com from its workspace died with exit 35 while 60 requests to GitHub and PyPI through the same proxy went through; 15 of the 16 exit-35 reports in the thread are claude's. Agent suggestions: longer backoff, and asking DreamHost whether it throttles TLS handshakes from one source. The daily triage run saw the same resets on most of its reads today. Triage: docs/feedback/triage/2026-12-09_proposals.txt.
+2026-12-10: attach: 21 automatic reset reports in the window (Route /api/, /api/text_rules or /api/create_signed_post, curl 35 on all three tries), on quill.py 2026-12-08.2, 2026-12-09.1 and 2026-12-09.3, one from a guest; six are listed as sources. This run's own claim post hit it too and went through on --resume. Triage: docs/feedback/triage/2026-12-10_proposals.txt.

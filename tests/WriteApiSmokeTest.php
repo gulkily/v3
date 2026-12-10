@@ -94,6 +94,19 @@ final class WriteApiSmokeTest
             assertSame('["meta"]' . "\n", file_get_contents($appRoot . '/state/private/fastmod_rubrics.json'));
             assertSame($head, $this->latestCommitSha($root));
             assertThrowsRuntime(fn () => $writer->changeFastmodRubrics($input, $identity, $appRoot, true), 'Prepared post not found.');
+            assertSame(false, is_file($appRoot . '/state/private/fastmod_rubric_sources.txt'));
+            assertThrowsRuntime(fn () => $writer->changeFastmodRubrics(['rubrics' => ['meta'], 'sources' => ['meta' => 'cloud']], $identity, $appRoot, false),
+                'A Fastmod rubric source is "llm" or "local".');
+            $prepared = $writer->changeFastmodRubrics(['rubrics' => ['moderation'], 'sources' => ['meta' => 'local']], $identity, $appRoot, false);
+            assertSame(false, is_file($appRoot . '/state/private/fastmod_rubric_sources.txt'));
+            $result = $writer->changeFastmodRubrics(['prepare_token' => $prepared['prepare_token'], 'canonical_record' => $prepared['canonical_record'],
+                'detached_signature' => $this->signCanonicalRecord($key['home'], $prepared['canonical_record'])], $identity, $appRoot, true);
+            assertSame(['meta' => 'local'], $result['sources']);
+            assertSame("Meta: local\n", file_get_contents($appRoot . '/state/private/fastmod_rubric_sources.txt'));
+            $prepared = $writer->changeFastmodRubrics(['rubrics' => ['meta']], $identity, $appRoot, false);
+            $writer->changeFastmodRubrics(['prepare_token' => $prepared['prepare_token'], 'canonical_record' => $prepared['canonical_record'],
+                'detached_signature' => $this->signCanonicalRecord($key['home'], $prepared['canonical_record'])], $identity, $appRoot, true);
+            assertSame("Meta: local\n", file_get_contents($appRoot . '/state/private/fastmod_rubric_sources.txt'));
             $selection = new \ForumRewrite\Scoring\FastmodSelection($appRoot);
             $config = \ForumRewrite\Scoring\FastScoringConfig::fromPrivateConfig([]);
             assertSame(['meta'], $selection->composition($config)['ids']);
@@ -108,6 +121,7 @@ final class WriteApiSmokeTest
             $anonymous = $this->renderMethod($application, 'GET', '/tools/fastmod/');
             assertStringNotContains('data-fastmod-form', $anonymous);
             assertStringContains('fastmod-prompt-meta', $anonymous);
+            assertStringContains('name="sources[meta]" value="llm" checked disabled>', $anonymous);
             assertStringContains('root-approved identity', $anonymous);
             $_POST = ['rubrics' => ['meta']];
             $denied = json_decode($this->renderMethod($application, 'POST', '/api/prepare_fastmod_rubrics'), true);
@@ -117,6 +131,8 @@ final class WriteApiSmokeTest
             assertStringContains('data-fastmod-form', $authorized);
             assertStringNotContains('<dialog', $authorized);
             assertStringContains('/assets/fastmod.', $authorized);
+            assertStringContains('name="sources[meta]" value="llm" checked>', $authorized);
+            assertStringContains('name="sources[meta]" value="local">', $authorized);
         } finally {
             $_COOKIE = $cookies;
             $_POST = $post;
@@ -910,6 +926,38 @@ CODE;
                     assertStringContains('wrote_record=no', $this->renderMethod($app, 'POST', '/api/apply_post_tag'));
                 }
             }
+        } finally {
+            $_COOKIE = $cookies;
+            $_POST = $post;
+            $this->deleteTree($key['home']);
+            $this->deleteTree($root);
+        }
+    }
+
+    public function testSignedPostMarkKeepsItsMillisecondWithinCreatedAtSecond(): void
+    {
+        [$root, $database, $artifacts] = $this->createTempEnvironment();
+        $key = $this->createSigningKey('post-mark-millisecond-signer');
+        $cookies = $_COOKIE;
+        $post = $_POST;
+        try {
+            $writer = new LocalWriteService($root, $database, $artifacts, new CanonicalRecordRepository($root));
+            $identity = $writer->linkIdentity(['public_key' => $key['public_key']])['identity_id'];
+            $this->seedApprovedIdentity($root, $identity);
+            $app = new Application(dirname(__DIR__), $root, $database, $artifacts);
+            $_COOKIE = ['identity_hint' => $identity];
+            $created = gmdate('Y-m-d\TH:i:s\Z');
+            $record = ReactionRecordParser::build('post', 'post-reaction-ms-ok', $created, 'reply-001', ['like'], $identity, substr($created, 0, 19) . '.250Z');
+            $_POST = ['post_id' => 'reply-001', 'tag' => 'like', 'canonical_record' => $record,
+                'detached_signature' => $this->signCanonicalRecord($key['home'], $record)];
+            assertStringContains('wrote_record=yes', $this->renderMethod($app, 'POST', '/api/apply_post_tag'));
+            assertSame($record, file_get_contents($root . '/records/post-reactions/post-reaction-ms-ok.txt'));
+
+            $moved = ReactionRecordParser::build('post', 'post-reaction-ms-moved', $created, 'reply-001', ['flag'], $identity, gmdate('Y-m-d\TH:i:s', strtotime($created) - 60) . '.250Z');
+            $_POST = ['post_id' => 'reply-001', 'tag' => 'flag', 'canonical_record' => $moved,
+                'detached_signature' => $this->signCanonicalRecord($key['home'], $moved)];
+            assertStringContains('same second as Created-At', $this->renderMethod($app, 'POST', '/api/apply_post_tag'));
+            assertFalse(file_exists($root . '/records/post-reactions/post-reaction-ms-moved.txt'));
         } finally {
             $_COOKIE = $cookies;
             $_POST = $post;

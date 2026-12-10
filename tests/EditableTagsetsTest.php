@@ -120,6 +120,15 @@ final class EditableTagsetsTest
                 $_POST = ['text' => self::EVENT_TEXT];
                 assertSame([], $this->post($app, '/api/preview_tagsets')['affected_threads'], 'keeping #issue keeps its buttons');
 
+                $_POST = ['text' => "Schema: tagsets-v2\n\nParent: event\nUnlocks: attend\nLabels: attend=going\nColour: red\n"];
+                $labelled = $this->post($app, '/api/preview_tagsets');
+                assertSame([], $labelled['errors']);
+                assertSame(['Line 6: unknown key "Colour" is skipped.'], $labelled['warnings']);
+                assertSame(['attend' => 'going'], $labelled['rules'][0]['labels']);
+
+                $_POST = ['text' => "Schema: tagsets-v2\n\nParent: event\nUnlocks: attend\nLabels: maybe=perhaps\n"];
+                assertSame(['Line 5: Labels names maybe, which this block does not unlock.'], $this->post($app, '/api/preview_tagsets')['errors']);
+
                 $_POST = ['text' => "Parent: event\nUnlocks: like\n"];
                 $invalid = $this->post($app, '/api/preview_tagsets');
                 assertSame(['Line 2: like is a built-in tag and cannot be unlocked.'], $invalid['errors']);

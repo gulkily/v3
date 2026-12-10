@@ -57,7 +57,11 @@ window.forumAccountInitialNameHint();
       </div>
     </div>
     <p data-account-when="retired">This key is retired. Restore another approved key, or ask an operator to approve a replacement.</p>
+<?php if (!empty($approvedMembersOnly)): ?>
+    <p class="meta" data-account-when="waiting">A member needs to approve this key before you can post.</p>
+<?php else: ?>
     <p class="meta" data-account-when="waiting">You can post now. Posts from this key show as pending until a member approves it.</p>
+<?php endif; ?>
     <p class="meta" data-role="join-hint" hidden>Approved members already use <span data-role="join-hint-name"></span>. Posts from this key join <span data-role="join-hint-name"></span> once a member approves it.</p>
     <p class="account-user-link" data-account-when="approved"><a data-role="user-link" href="/users/">All of <span data-role="user-link-name">your</span> posts</a></p>
 <?php if (($testingSelfApprovalToken ?? null) !== null): ?>

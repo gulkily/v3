@@ -12,3 +12,8 @@ Schema: known-instances-v1
 Name: zenmemes
 Title: ZenMemes
 URL: https://zenmemes.com
+
+Name: mitrapclub
+Title: MIT Rap Club
+URL: https://mitrapclub.com/
+

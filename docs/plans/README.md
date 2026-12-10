@@ -11,6 +11,8 @@ checklists, and proposals remain at the top level or in the collections below.
 ## Awaiting review before merge
 - [Lists from the device](device_lists/device_lists_step1_solution_assessment.md) — item 2 of the [device-first checklist](device_first_checklist.md): Step 1 approved (Option D, one render definition compiled into PHP and JavaScript), split into `render_definitions`, `device_lists` and `device_lists_more`.
 - [Render definitions](render_definitions/render_definitions_step2_feature_description.md) — item 2a: one definition per board row, compiled into PHP and JavaScript; pages unchanged. Step 2 approved.
+- [End-of-page spacer after the reply card](reply_spacer_outside_card/reply_spacer_outside_card_one_shot.md) — one-shot: the blank space that keeps the page from jumping sits below the reply card instead of inside its border.
+- [Empty reply box swallows the next click](reply_blur_drawer_click/reply_blur_drawer_click_one_shot.md) — one-shot: collapsing the empty reply box waits for the click to finish, so the activity drawer opens on the first click and the page doesn't jump.
 - [Layer failure details](layer_failure_details/layer_failure_details_one_shot.md) — one-shot: a failed π switch names the stylesheet URL, page, time, version, trigger, and probes the URL for the HTTP status the error event hides.
 - [Import failure reason](import_failure_reason/import_failure_reason_one_shot.md) — PF-20261122-B01: keep the actual reason instead of elapsed time.
 - [Composer formatting label](compose_formatted_text/compose_formatted_text_one_shot.md) — call the formatting switch “Formatted text”.
@@ -22,6 +24,8 @@ checklists, and proposals remain at the top level or in the collections below.
 - [Rebuild resume review handoff](rebuild_resume_review/rebuild_resume_review_one_shot.md) — three locally reproduced recovery and promotion issues for the coding agent on PR #576.
 - [Rebuild resume fixes](rebuild_resume_fixes/rebuild_resume_fixes_one_shot.md) — one-shot fixing the review handoff's three findings on PR #576: stamp the starting HEAD, start over when the scratch file is lost, guard the slice's requeue by claim.
 - [Wait page design](wait_page_design/wait_page_design_step4_implementation_summary.md) — cycle 3 of the [schema rebuild checklist](schema_rebuild_checklist.md): the wait page in the site's own layout and theme (saved after each rebuild, filled in without the read model), with live progress and time left, the top Zen meme, "Read the saved copy" for signed-in readers, and the installed app's kept pages. Built (Steps 1–4); production check pending.
+- [Deploy prebuild](deploy_prebuild/deploy_prebuild_step4_implementation_summary.md) — cycle 4 (4a) of the [schema rebuild checklist](schema_rebuild_checklist.md): a schema-bump deploy returns at once, the old code keeps serving while the new code builds its read model in a second checkout, and the switch happens on its own; today's switch-then-rebuild stays behind a flag. Built (Steps 1–4); the commit-range catch-up is cycle 4b; production check pending.
+- [Deploy prebuild catch-up](deploy_prebuild_catchup/deploy_prebuild_catchup_step1_solution_assessment.md) — cycle 4b of the [schema rebuild checklist](schema_rebuild_checklist.md): when posts land during a build, the candidate catches up from the files the commits touched instead of building again, so the switch takes seconds. Built (Steps 1–4); the queued rebuild catches up too; production check pending.
 - [Schema change visibility](schema_change_visibility/schema_change_visibility_one_shot.md) — one-shot: plans, PRs and commits call out read-model schema changes up front, a test fails when the schema changes without a spec entry, and new columns must justify why existing data can't serve.
 - [Revert agent opt-out](revert_agent_opt_out/revert_agent_opt_out_one_shot.md) — one-shot: undoes the agent opt-out feature (#547) with a revert commit; **read-model schema change** (drops two `posts` columns, schema 59).
 - [ZenMemes ensō icon](zenmemes_enso_icon/zenmemes_enso_icon_one_shot.md) — one-shot: the ZenMemes favicon, app icons and launch images become an ensō brush circle instead of the letter Z.
@@ -37,6 +41,7 @@ checklists, and proposals remain at the top level or in the collections below.
 - [Calendar tests pass the month in the request](calendar_test_month_query/calendar_test_month_query_one_shot.md) — one-shot: calendar tests send `?month=` in the request URI, so they no longer pass only in November 2026.
 - [Fresh install checklist](fresh_install_checklist.md) — epic for a good out-of-the-box install: first page, first root user, first post, then per-site folders. [Record](fresh_install_epic/fresh_install_epic_one_shot.md).
 - [Open Door checklist](open_door_checklist.md) — epic for doors (embassy-like help points): eight cycles, decisions so far, open questions. [Record](open_door_epic/open_door_epic_one_shot.md).
+- [Close quiet deployed items](close_quiet_deployed_items/close_quiet_deployed_items_one_shot.md) — one-shot: 69 deployed backlog items quiet for over a day move from blocked to done.
 - [Local tour link](local_tour_link/local_tour_link_one_shot.md) — no tour page on a local server for a site without a tour.
 - [Basic-first signal page direction](basic_first_signal_direction/basic_first_signal_direction_one_shot.md) — records a signal test page first, a smart upgrade and no browser-specific hacks in the [basic-first checklist](basic_first_checklist.md).
 - [Image to theme recipe](image_theme_recipe/image_theme_recipe_one_shot.md) — an agent procedure for turning an image into a new theme.
@@ -61,6 +66,7 @@ checklists, and proposals remain at the top level or in the collections below.
 - [Direct key publication](publish_keys_direct/publish_keys_direct_one_shot.md) — publish by default, preview with --dry-run; remove mandatory review files and fingerprint copying.
 - [Publisher PR handoff](publisher_pr_handoff/publisher_pr_handoff_one_shot.md) — epic checklist, main integration and public-key publisher PR.
 - [Raw agent image attachments](raw_agent_images/raw_agent_images_one_shot.md) — document prepared image requests without Quill.
+- [Toggle switch clarity](toggle_switch_clarity/toggle_switch_clarity_one_shot.md) — both toggle switches show a filled track with a check mark when on, in every theme.
 - [Post format defaults](post_format_default_docs/post_format_default_docs_one_shot.md) — clarify prepared, unsigned and direct-signed posting defaults.
 - [Zen gallery accessibility intake](zen_gallery_accessibility_intake/zen_gallery_accessibility_intake_one_shot.md) — record the generic names on two image-only links.
 - [Zen meme gallery](zen_meme_gallery/zen_meme_gallery_one_shot.md) — the homepage thumbnail row opens a gallery of the same collection.
@@ -245,7 +251,7 @@ checklists, and proposals remain at the top level or in the collections below.
 
 [Read-model rebuild checklist](read_model_rebuild_checklist.md) — three cycles so full rebuilds stop stalling pages: `rebuild_availability` (busy page instead of hangs; deploy queues its rebuild), `retraction_speed`, `background_rebuild`.
 
-[Schema rebuild checklist](schema_rebuild_checklist.md) — five cycles so a schema bump's rebuild always finishes, can resume, shows a finished-looking wait page and, with prebuild, never takes the site down: `rebuild_liveness`, `rebuild_resume`, `wait_page_design`, `deploy_prebuild`, then profiling if still slow.
+[Schema rebuild checklist](schema_rebuild_checklist.md) — six cycles so a schema bump's rebuild always finishes, can resume, shows a finished-looking wait page and, with prebuild, never takes the site down: `rebuild_liveness`, `rebuild_resume`, `wait_page_design`, `deploy_prebuild`, `deploy_prebuild_catchup` (a switch in seconds however busy the site is), then profiling if still slow.
 
 [Rebuild triggers checklist](rebuild_triggers_checklist.md) — every remaining write or command that still runs a full read-model rebuild, most frequent first, to remove one at a time.
 
@@ -266,6 +272,7 @@ checklists, and proposals remain at the top level or in the collections below.
 [Request register](production_feedback_register.md) — current tracking for migrated requests; [intake and update guide](../reference/production_feedback_management.md). Older inventories are linked from the register and await reconciliation.
 
 ## Feature folders
+- [Three Taps](three_taps/three_taps_step4_implementation_summary.md) — item 1 of the [Three Taps checklist](three_taps_checklist.md); Stages 1–6 built (PR #618; production check pending): a new visitor answers three quick questions and lands in one of twelve room threads with one offer; behind `FORUM_THREE_TAPS_ENABLED`.
 - [Per-dialog π](dialog_pi/dialog_pi_step3_development_plan.md) — Steps 1–3 approved, Step 4 built (PR #600; deploy and iPhone check pending): each page's main dialog gets its own quiet π that shows only that dialog's advanced parts and resets on every load; the global π is removed and the flag retitled.
 - [Pi button expansion](pi_button_expansion/pi_button_expansion_step4_implementation_summary.md) — main integration of automatic public disclosure expansion and advanced Rap Club page context; deployment and real Safari acceptance pending.
 
@@ -804,6 +811,7 @@ and repair its navigation and affected references. See the
 - [Cockpit copy trim](cockpit_copy_trim/cockpit_copy_trim_one_shot.md) — one-shot: shorter annunciator text, stale test history stays unlit, even module heights.
 - [Cockpit prod feedback](cockpit_prod_feedback/cockpit_prod_feedback_one_shot.md) — one-shot: header status for operators only, Advisory, linked modules, phone panel on screen, Traffic lit in high-traffic mode.
 - [Cockpit header refresh](cockpit_header_refresh/cockpit_header_refresh_one_shot.md) — one-shot: the header status checks fresh on Tools pages (stale after a deploy) and its panel is opaque in every theme.
+- [Cockpit plain cards](cockpit_plain_cards/cockpit_plain_cards_one_shot.md) — one-shot: annunciator modules read as name, question and answer; sources move behind the π.
 
 - [Port HN theme and preview](port_hn_preview/port_hn_preview_one_shot.md)
 - [Backlog view](backlog_view/backlog_view_step1_solution_assessment.md) — staged: a `/backlog` page under Tools lists open feedback items with five sorts and filters, and Start gives a short agent prompt for one item or several.
@@ -867,6 +875,7 @@ and repair its navigation and affected references. See the
 - [Connect your agent](connect_agent/connect_agent_step4_implementation_summary.md) — staged: `/agent/start/` becomes "Connect your agent" with one prompt, a one-click invite for members and a suggested username naming the human; Quill posts on members-only sites (split cycle `quill_member_posting`).
 - [Agent setup checklist](agent_setup_checklist.md) — epic: one prompt sets an agent up (guide, choices, daily sweep, key recovery, shared settings).
 - [Agent setup](agent_setup/agent_setup_step4_implementation_summary.md) — staged: `/agent/setup.txt` guide the Connect your agent prompt points at; ability levels, one message of choices for the human, versioned.
+- [llms.txt bootstrap](llms_bootstrap/llms_bootstrap_step1_solution_assessment.md) — staged: Connect your agent prompts start from `/llms.txt`; agents pick what to do by what they can do; `/agent/setup.txt` becomes a pointer.
 - [Pledging needs a username](pledge_requires_name/pledge_requires_name_step3_development_plan.md) — staged: pledge forms ask a browser without a username for one and claim it before posting; nothing is refused at the server.
 - [Recent readable rows](recent_readable_rows/recent_readable_rows_one_shot.md) — one-shot: Recent rows lead with the post's own text under "X replied in Thread", group runs of replies in one thread, and stop repeating a new thread's opening (PF-20261129-B05, PF-20261104-F69).
 - [Support thread by tag](support_thread_tag/support_thread_tag_one_shot.md) — one-shot: an operator tags a thread `#support-wall` to make it the `/support/` campaign; newest operator tag wins.
@@ -903,3 +912,11 @@ and repair its navigation and affected references. See the
 - [/account/ shows the Account page](account_page/account_page_one_shot.md) — one-shot follow-up: `/account/` serves the Account page itself instead of redirecting to `/account/key/` (PF-20261206-B02).
 - [Quill reads signed DMs and sends DMs](quill_dm_send/quill_dm_send_one_shot.md) — one-shot: `messages` no longer drops signed DMs whose sender key is unknown, and `send-dm` sends one, in all three Quill clients (Dec 2026).
 - [Tagset tags keep their case](tagset_tag_case/tagset_tag_case_one_shot.md) — one-shot: buttons unlocked by tagsets show the tag as written instead of capitalizing it (Dec 2026).
+- [#issue state words lowercase](issue_state_lowercase/issue_state_lowercase_one_shot.md) — one-shot: claim/resolve/close and the state line show lowercase; state labels are the stored tag (Dec 2026).
+- [Tagset labels](tagset_labels/tagset_labels_step1_solution_assessment.md) — staged: tagsets.txt v2 gives unlocked tags their button words (`Labels:`), so #issue words leave the code (Dec 2026).
+- [Closed sites: Account page stops saying "You can post now"](closed_site_waiting_copy/closed_site_waiting_copy_one_shot.md) — one-shot: on a members-only site the waiting key line says a member must approve the key first (PF-20261209-B02).
+- [Quill posts calendar events](quill_events/quill_events_one_shot.md) — one-shot: `thread` takes `--event-date`, `--event-time` and the other event options in all three Quill clients (Dec 2026).
+- [Key backup: mash to skip the passphrase](key_backup_mash_bypass/key_backup_mash_bypass_one_shot.md) — one-shot: 10 rapid presses on Download copy or Use this key with an empty passphrase go through, for testing (Dec 2026).
+- [About page template readability](about_template_readability/about_template_readability_step1_solution_assessment.md) — staged: split `about.php` into one partial per About variant, with byte-identical output (Dec 2026).
+- [Backup page details](backup_page_details/backup_page_details_one_shot.md) — one-shot: Backup drops "(may be out of date)" and says what each download holds (Dec 2026).
+- [Code complexity scan findings](code_complexity_scan/code_complexity_scan_one_shot.md) — one-shot, documentation only: ranked lists of the most tangled PHP files and templates, with the scanner (Dec 2026).

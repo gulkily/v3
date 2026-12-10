@@ -38,6 +38,7 @@ final class FeatureFlagRegistry
     public const TAG_UNLOCKS_ENABLED = 'FORUM_TAG_UNLOCKS_ENABLED';
     public const QDB_QUEUE_ENABLED = 'FORUM_QDB_QUEUE_ENABLED';
     public const DEPLOY_HEADER_PROMPT_ENABLED = 'FORUM_DEPLOY_HEADER_PROMPT_ENABLED';
+    public const DEPLOY_PREBUILD_ENABLED = 'FORUM_DEPLOY_PREBUILD_ENABLED';
     public const OPERATOR_COCKPIT_ENABLED = 'FORUM_OPERATOR_COCKPIT_ENABLED';
     public const INSTANCE_IMPORT_PAGE_ENABLED = 'FORUM_INSTANCE_IMPORT_PAGE_ENABLED';
     public const AGENT_PROMPT_ENABLED = 'FORUM_AGENT_PROMPT_ENABLED';
@@ -86,6 +87,7 @@ final class FeatureFlagRegistry
     public const FAST_NAVIGATION_ENABLED = 'FORUM_FAST_NAVIGATION_ENABLED';
     public const NAV_CACHED_COPY_ENABLED = 'FORUM_NAV_CACHED_COPY_ENABLED';
     public const OWA_INSTANT_LAUNCH_ENABLED = 'FORUM_OWA_INSTANT_LAUNCH_ENABLED';
+    public const THREE_TAPS_ENABLED = 'FORUM_THREE_TAPS_ENABLED';
 
     /** Stable UI order, independent of definition insertion order. See CONTRIBUTING.md. */
     public const PRESENTATION_ORDER = [
@@ -102,7 +104,7 @@ final class FeatureFlagRegistry
             self::TAG_UNLOCKS_ENABLED, self::AGENT_PROMPT_ENABLED, self::AGENT_CHECKIN_ENABLED,
             self::READING_MARGINS_ENABLED, self::DRAGGABLE_WINDOWS_ENABLED, self::OPEN_BESIDE_ENABLED, self::GUESTBOOK_ENABLED, self::ZEN_STRIP_ENABLED, self::POST_RECORDS_ENABLED,
             self::PENDING_CHIP_APPROVAL_ENABLED, self::USAGE_REPORTS_ENABLED, self::VISIT_HISTORY_ENABLED, self::PLEDGES_ENABLED, self::THREAD_PORT_ENABLED, self::THREAD_PORT_GUESTS_ENABLED,
-            self::FAST_NAVIGATION_ENABLED, self::NAV_CACHED_COPY_ENABLED, self::QDB_QUEUE_ENABLED, self::BACKLOG_ENABLED, self::PUSH_ENABLED, self::OWA_RESUME_ENABLED, self::OWA_INSTANT_LAUNCH_ENABLED],
+            self::FAST_NAVIGATION_ENABLED, self::NAV_CACHED_COPY_ENABLED, self::QDB_QUEUE_ENABLED, self::BACKLOG_ENABLED, self::PUSH_ENABLED, self::OWA_RESUME_ENABLED, self::OWA_INSTANT_LAUNCH_ENABLED, self::THREE_TAPS_ENABLED],
         'RENDERING' => [self::COLLAPSE_SAME_AUTHOR_POSTS_ENABLED, self::STATIC_DETAIL_PAGES_ENABLED, self::STATIC_PROFILE_PAGES_ENABLED,
             self::MEDIA_EMBEDS_ENABLED, self::MEDIA_EMBEDS_FIRST_LINE_TITLES_ENABLED, self::MEDIA_EMBEDS_INLINE_PLAYER_ENABLED, self::MEDIA_EMBEDS_POSTERS_ENABLED, self::MUSIC_SLIDES_ENABLED, self::MUSIC_QUEUE_ENABLED, self::POST_LOCATION_ENABLED, self::POST_MARKDOWN_ENABLED, self::TAG_LINKS_ENABLED,
             self::THREAD_ACTIVITY_DRAWER_ENABLED],
@@ -480,7 +482,7 @@ final class FeatureFlagRegistry
             new FeatureFlagDefinition(
                 self::AGENT_PROMPT_ENABLED,
                 'Agent prompt',
-                'Agent access: the community prompt library at /agent/, Connect your agent at /agent/start/ and the setup guide at /agent/setup.txt. Off turns off all three. The QDB profile has none of these for now.',
+                'Agent access: the community prompt library at /agent/, Connect your agent at /agent/start/, the "Working for someone" section of /llms.txt and the /agent/setup.txt pointer to it. Off turns off all of them. The QDB profile has none of these for now.',
                 true,
                 self::AGENT_PROMPT_ENABLED,
                 siteMutable: true,
@@ -506,6 +508,16 @@ final class FeatureFlagRegistry
                 siteMutable: true,
                 group: 'EXPERIENCE',
                 releasedOn: '2026-11-10',
+            ),
+            new FeatureFlagDefinition(
+                self::DEPLOY_PREBUILD_ENABLED,
+                'Prepare schema updates',
+                'When a deploy changes how site data is stored, build the new site data in the background while the site keeps running, then switch on its own. Off: switch first and show the wait page while the site data rebuilds.',
+                true,
+                self::DEPLOY_PREBUILD_ENABLED,
+                siteMutable: true,
+                group: 'EXPERIENCE',
+                releasedOn: '2026-12-09',
             ),
             new FeatureFlagDefinition(
                 self::OPERATOR_COCKPIT_ENABLED,
@@ -790,6 +802,16 @@ final class FeatureFlagRegistry
                 siteMutable: true,
                 group: 'EXPERIENCE',
                 releasedOn: '2026-11-27',
+            ),
+            new FeatureFlagDefinition(
+                self::THREE_TAPS_ENABLED,
+                'Three Taps',
+                'New visitors answer three quick questions at /find-your-people/ and land in one of twelve room threads with one suggested next step. Turning it on creates any missing room threads on the next deploy. Off hides the page and the first-visit link.',
+                false,
+                self::THREE_TAPS_ENABLED,
+                siteMutable: true,
+                group: 'EXPERIENCE',
+                releasedOn: '2026-12-10',
             ),
             new FeatureFlagDefinition(
                 self::PLEDGES_ENABLED,

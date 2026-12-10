@@ -1,7 +1,7 @@
 ID: PF-20261104-F22
 Title: Optional sign-in debug display
 Kind: feature
-Workflow: blocked
+Workflow: done
 Created: 2026-11-04
 Evidence: deployed
 Estimate: 0.1
@@ -22,3 +22,4 @@ Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only;
 2026-12-03: Built as the Sign-in check page (/account/sign-in/), opened on purpose rather than always shown, so nothing is on screen by default. Blocked until the maintainer opens it on his phone in production.
 2026-12-03: Evidence held the record path (docs/plans/sign_in_readout/sign_in_readout_one_shot.md), which ./v3 feedback check rejects; set to locally-verified by the 2026-12-03 triage merge, record path kept here.
 2026-12-04: deployed. 427c6d9 (PR #537) is in live 40e4b4a. Next: the maintainer opens /account/sign-in/ on his phone. Triage: docs/feedback/triage/2026-12-04_proposals.txt.
+2026-12-09: closed by the maintainer's rule: built work that is merged, deployed and quiet for more than a day is done. Evidence stays deployed; no production look was recorded. Reopen if it misbehaves. Record: docs/feedback/triage/2026-12-09_completion_applied.txt.

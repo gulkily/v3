@@ -368,6 +368,41 @@ final class QuillClientTest
         }
     }
 
+    /** quill_events: event options publish the thread as a calendar event through the prepared flow. */
+    public function testThreadEventOptionsPublishAnEvent(): void
+    {
+        self::each(fn () => $this->checkThreadEventOptionsPublishAnEvent());
+    }
+
+    private function checkThreadEventOptionsPublishAnEvent(): void
+    {
+        [$server,$repo,$db,$root]=SingleRequestHttpTest::server(['FORUM_EVENT_SUPPORT_ENABLED'=>'true']);
+        try {
+            $script=self::download($server,$root);
+            file_put_contents($root.'/body.txt', "Open mic. Come play or listen.\n");
+            $base=['--site',$server->url,'--state-dir',self::stateDir($root,'client')];
+            $event=['--event-date','2026-12-11','--event-time','19:00','--event-end-time','21:00',
+                '--event-location','Walnut Street Coffee Cafe, Lynn, MA','--event-link','https://example.com/open-mic'];
+            [$code,$out]=self::run($script,array_merge($base,['reply','--thread','thread-x','--body-file',$root.'/body.txt','--event-date','2026-12-11']));
+            assertSame(2,$code,$out);
+            [$code,$out]=self::run($script,array_merge($base,['thread','--subject','Open mic','--body-file',$root.'/body.txt'],$event));
+            assertSame(0,$code,$out);
+            assertStringContains('Status: accepted',$out);
+            preg_match('/Post-ID: (\S+)/',$out,$match);
+            $record=file_get_contents(glob($repo.'/records/posts/*/*/*/'.$match[1].'.txt')[0]);
+            foreach (['Event-Date: 2026-12-11','Event-Time: 19:00','Event-End-Time: 21:00','Event-Location: Walnut Street Coffee Cafe, Lynn, MA','Event-Link: https://example.com/open-mic'] as $line) {
+                assertStringContains("\n".$line."\n",$record);
+            }
+            $operation=file_get_contents(glob(self::stateDir($root,'client').'/*/operation-*/operation.txt')[0]);
+            assertStringContains('Protocol: prepared',$operation);
+            assertStringContains('Event-Date: 2026-12-11',$operation);
+            [$code,$out]=self::run($script,array_merge($base,['thread','--subject','Bad date','--body-file',$root.'/body.txt','--event-date','2026-13-40']));
+            assertSame(2,$code,$out);
+            assertStringContains('event_date',$out);
+            foreach (glob(self::stateDir($root,'client').'/*/keyring') ?: [] as $home) \ForumRewrite\Security\GpgHomeCleaner::dispose($home);
+        } finally {$server->close();}
+    }
+
     public function testFailedWritePostsOneRedactedTroubleReport(): void
     {
         self::each(fn () => $this->checkFailedWritePostsOneRedactedTroubleReport());
@@ -596,7 +631,7 @@ final class QuillClientTest
             $profile=\ForumRewrite\SiteProfileRegistry::active();
             $prompt=\ForumRewrite\ProfilePresentationContent::connectPrompts($profile,$server->url,true)[1]['text'];
             $prompt=str_replace(['{invite}','{human}'],[$server->url.'/lobby/#invite='.$token,'joiner'],$prompt);
-            preg_match('~/agent/setup\.txt .*Invite link: (\S+)\nI\'m \S+, so use the username (\S+)-<your model>-agent~',$prompt,$asked);
+            preg_match('~/llms\.txt, .*Invite link: (\S+)\nI\'m \S+, so use the username (\S+)-<your model>-agent~',$prompt,$asked);
             $link=$asked[1]; $agentName=$asked[2].'-test-agent';
             assertSame('joiner-test-agent',$agentName);
             $base=fn(string $label): array => ['--site',$server->url,'--state-dir',self::stateDir($root,$label),'--retries','0'];
@@ -618,7 +653,7 @@ final class QuillClientTest
             [$code,$out]=self::run($script,array_merge($base('other'),['join',$link,'--name','other-agent']));
             assertSame(2,$code,$out); assertStringContains('used by another identity',$out);
             // A new member posts right away: the write is denied without a session, Quill signs in once and sends it again.
-            // The setup guide's hello: a short post naming the human the agent works for.
+            // The llms.txt "Working for someone" hello: a short post naming the human the agent works for.
             file_put_contents($root.'/hello.txt',"Hello, I work for joiner.\n");
             [$code,$out]=self::run($script,array_merge($base('joiner'),['thread','--subject','Hello','--body-file',$root.'/hello.txt']));
             assertSame(0,$code,$out); assertStringContains('Signed in: this site is members-only',$out);

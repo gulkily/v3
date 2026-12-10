@@ -141,11 +141,14 @@ try {
     assert.equal(await approveIn('frank').textContent(), 'Signing…');
     await page.evaluate(() => { window.holdCreate = false; window.gates.shift()(); });
     await page.waitForFunction(() => document.querySelectorAll('.chip--approved').length === 5);
-    // With no one left, the empty-state card appears above the table; nothing is left to click.
+    // With no one left, the count reads 0 but the empty-state card stays hidden until a reload,
+    // so nothing above the table appears and the approved rows do not move.
     assert.equal(await page.locator('nav.board-filter a').textContent(), 'Waiting (0)');
-    assert.equal(await page.locator('[data-role="pending-approvals-empty"]').isVisible(), true);
+    assert.equal(await page.locator('[data-role="pending-approvals-empty"]').isHidden(), true);
+    assert.equal(await page.locator('[data-role="pending-approvals-table"]').isVisible(), true);
+    assert.deepEqual(await tops(), before);
     assert.equal(dialogCount, 2);
     await context.close();
   }
-  console.log('PASS approval review: desktop/mobile profile confirmation, cancel, retry, missing review, step time limit; pending page: progress, success and failure (with Details) stay in the row, no row moves, the Approved chip keeps the button box, concurrent approvals finishing out of order, same-username approvals queued one after another, waiting count and empty state');
+  console.log('PASS approval review: desktop/mobile profile confirmation, cancel, retry, missing review, step time limit; pending page: progress, success and failure (with Details) stay in the row, no row moves, the Approved chip keeps the button box, concurrent approvals finishing out of order, same-username approvals queued one after another, waiting count, and the empty state not revealed in place');
 } finally { await browser.close(); }

@@ -1,4 +1,4 @@
-Schema: tagsets-v1
+Schema: tagsets-v2
 
 # Tagsets add extra buttons to posts in tagged threads.
 #
@@ -14,11 +14,15 @@ Schema: tagsets-v1
 #              post is in only one at a time (the newest mark from an
 #              approved member counts). Leave it out, or write no, if the
 #              tags are independent.
+#   Labels:    optional. The word a tag's button shows, as tag=word pairs
+#              separated by commas. A tag without one shows as written.
 #
-# Example: offer Attend and Interested on replies in #event threads.
+# Example: offer attend and interested on replies in #event threads,
+# with attend's button reading "going".
 #
 #   Parent: event
 #   Unlocks: attend, interested
+#   Labels: attend=going
 #
 # Put a blank line between rules. Lines starting with # are notes.
 # Operators can change these rules on the site (Tools > Tag Unlocks);
@@ -28,3 +32,4 @@ Parent: issue
 Target: reply, root
 Unlocks: claimed, resolved, closed, open
 Exclusive: yes
+Labels: claimed=claim, resolved=resolve, closed=close

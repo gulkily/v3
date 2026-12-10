@@ -1,7 +1,7 @@
 ID: PF-20261122-F01
 Title: Local start page import shows what it is doing
 Kind: feature
-Workflow: blocked
+Workflow: done
 Created: 2026-11-22
 Evidence: deployed
 Estimate: 0.4
@@ -22,3 +22,4 @@ Notes:
 2026-11-22: PR #357 merged. The status card and re-import action are tracked as PF-20261122-F02.
 2026-11-24: Completion reconciliation authorized by the maintainer after PR #404. Implementation a8bef8ea13 is on audited main and deployed ancestry (live c4205ea43d). Local import uses queued worker jobs with steps/counts/timing and recovery. ImportProgressViewTest passes. No real site import was run in this history-only sweep. Current next action: Maintainer: perform the retained real zenmemes.com import on your own machine and check progress, responsive other pages and final result. Reconciliation: docs/feedback/triage/2026-11-24_completion_applied.txt.
 Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only; impact awaits the maintainer): effort 0.4, impact 0.15. Probably done (PR #357).
+2026-12-09: closed by the maintainer's rule: built work that is merged, deployed and quiet for more than a day is done. Evidence stays deployed; no production look was recorded. Reopen if it misbehaves. Record: docs/feedback/triage/2026-12-09_completion_applied.txt.

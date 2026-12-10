@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Quill: portable forum client. Python 3 standard library, curl and GPG; no packages."""
-QUILL_VERSION = "2026-12-08.2"
+QUILL_VERSION = "2026-12-09.3"
 FRM_VERSION = QUILL_VERSION  # old name, kept for scripts that read it
 
 import argparse
+import base64
 import datetime
 import hashlib
 import secrets
@@ -197,6 +198,24 @@ def save_meta(path, values):
 
 def load_meta(path):
     return dict(line.split(': ', 1) for line in path.read_text(encoding='utf-8').splitlines())
+
+
+def encrypt_dm(key, recipient_armors, plaintext):
+    """Sign and encrypt a DM. The signature hash is pinned to SHA-256: gpg otherwise follows the
+    recipients' preferences, falls back to SHA-1 for keys that list none (derived agent keys), and
+    OpenPGP.js rejects SHA-1 EdDSA signatures ("Hash algorithm too weak for EdDSA")."""
+    with tempfile.TemporaryDirectory(prefix='quill-dm-') as directory:
+        folder = Path(directory)
+        command = ['--batch', '--armor', '--trust-model', 'always', '--digest-algo', 'SHA256',
+                   '--local-user', key['Fingerprint'], '--sign', '--encrypt']
+        if key.get('Generated') == 'yes':
+            command = ['--pinentry-mode', 'loopback', '--passphrase', ''] + command
+        for index, armor in enumerate(recipient_armors):
+            file = folder / ('recipient-%d.asc' % index)
+            file.write_bytes(armor.encode('ascii', 'replace'))
+            command += ['--recipient-file', str(file)]
+        (folder / 'message.txt').write_bytes(plaintext.encode('utf-8'))
+        return gpg_run(key['Home'], command + ['--output', '-', str(folder / 'message.txt')]).decode('ascii')
 
 
 def gpg_run(home, arguments, stdin=None):
@@ -441,6 +460,16 @@ def submit(operation, meta, args):
     return 0
 
 
+# quill_events: option name, prepare_thread field and saved operation header for each event detail.
+EVENT_OPTIONS = [(name, 'event_' + name, 'Event-' + '-'.join(part.title() for part in name.split('_')))
+                 for name in ('date', 'end_date', 'time', 'end_time', 'location', 'link')]
+
+
+def event_details(args):
+    """The event options given on the command line, as operation headers ({} when none)."""
+    return {saved: header(getattr(args, field) or '') for _, field, saved in EVENT_OPTIONS if getattr(args, field, None)}
+
+
 def location_line(value):
     """'LAT LON' (or 'LAT,LON') in decimal degrees as a Post-Location line; None when invalid."""
     value = re.sub(r'[\s,]+', ' ', value or '').strip()
@@ -474,6 +503,10 @@ def new_post(args, site, directory, operation=None, saved_meta=None, saved_key=N
         print('Image: %d x %d %s, %d KiB, %s' % (size[0], size[1], kind.upper(), -(-len(prepared) // 1024), note))
         # Only the prepared publish accepts the image file.
         protocol = 'prepared'
+    events = {} if saved_meta else event_details(args)
+    if events:
+        # Client-built signed records cannot carry event headers; prepare_thread takes them.
+        protocol = 'prepared'
     key = saved_key or (load_meta(args.replaces / 'key.txt') if getattr(args, 'replaces', None) else identity(args, directory))
     fingerprint = key['Fingerprint']
     author = 'openpgp:' + fingerprint.lower()
@@ -494,6 +527,7 @@ def new_post(args, site, directory, operation=None, saved_meta=None, saved_key=N
             # The operation keeps its own copy, so a resume sends the bytes that were signed.
             (operation / ('image.' + image[0])).write_bytes(image[2])
             meta.update({'Image': 'image.' + image[0], 'Image-Line': image[1]})
+        meta.update(events)
         save_meta(operation / 'operation.txt', meta)
     else:
         meta = saved_meta
@@ -774,6 +808,8 @@ def prepared_post(operation, meta, args, key, public, body):
     if args.command == 'thread':
         fields['subject'] = args.subject
         fields['board_tags'] = args.tags
+        # Read from the saved operation so a resume sends the same event.
+        fields.update({field: meta[saved] for _, field, saved in EVENT_OPTIONS if meta.get(saved)})
     else:
         fields.update(thread_id=args.thread, parent_id=args.parent or args.thread)
     prepared = api(site, '/api/prepare_' + args.command, fields, args, operation)
@@ -1138,10 +1174,17 @@ def messages(args, site):
             print('Message: %s\nFrom: %s\nTo: %s\nAt: %s' % (message.get('message_id'), message.get('sender_username_token'),
                                                              message.get('recipient_username_token'), message.get('created_at')))
             text_out, signature = decrypt_message(key, message.get('encrypted_envelope', ''))
+            restored = None
             if text_out is None:
-                print('Error: this key cannot decrypt it (sent before enable-dms, or only to other keys)\n')
+                restored = restore_from_history(site, session, key, message, args.timeout)
+                if restored:
+                    text_out, signature, restored = restored
+            if text_out is None:
+                print('Error: this key cannot decrypt it (sent before enable-dms, or only to other keys), and no device has shared access to it yet\n')
                 failed += 1
             else:
+                if restored:
+                    print('Restored: from history sync (transfer %s)' % restored)
                 print('Signature: ' + signature + '\n\n' + text_out.rstrip('\n') + '\n')
                 shown += 1
         if not page.get('next'):
@@ -1151,13 +1194,112 @@ def messages(args, site):
     return 0
 
 
-def decrypt_message(key, envelope):
+HISTORY_CIPHERS = {'aes128': 7, 'aes192': 8, 'aes256': 9, 'cast5': 3, 'tripledes': 2, 'blowfish': 4, 'twofish': 10}
+
+
+def restore_from_history(site, session, key, message, timeout):
+    """Read a DM this key can't decrypt through history sync: another device of this account (or the
+    original sender) may have shared the message's session key with this key. Read-only: this never
+    contributes transfers or acknowledges them. Returns (plaintext, signature line, transfer id) or None."""
+    message_id = str(message.get('message_id', ''))
+    envelope = message.get('encrypted_envelope', '')
+    after = ''
+    for _ in range(5):
+        query = {'message_id': message_id}
+        if after:
+            query['after'] = after
+        try:
+            status, text, _ = request(site, '/api/private_messages/history_sync/transfers?' + urlencode(query), timeout=timeout, cookie=session['cookie'])
+            page = json.loads(text) if status == 200 else None
+        except (ClientError, ValueError):
+            return None
+        if not isinstance(page, dict) or page.get('status') != 'ok':
+            return None
+        for candidate in page.get('transfers') or []:
+            keys = history_keys(key, page, candidate, message_id, envelope)
+            for session_key in keys or []:
+                text_out, signature = decrypt_message(key, envelope, session_key)
+                if text_out is not None:
+                    return text_out, signature, candidate.get('transfer_id', '')
+        after = page.get('next') or ''
+        if not after:
+            return None
+    return None
+
+
+def history_keys(key, page, candidate, message_id, envelope):
+    """Session keys ('ALGO:HEX') for one message from one transfer, or None. The transfer must decrypt
+    with this key, carry a good signature by its stated source key, and be bound (as the browser
+    checks it) to this account, its source and this key as target."""
+    if not isinstance(candidate, dict):
+        return None
+    source = str(candidate.get('source', '')).lower()
+    target = str(page.get('target', '')).lower()
+    if not source or target != key['Fingerprint'].lower() or len(str(candidate.get('ciphertext', ''))) > 65536:
+        return None
+    command = ['--batch', '--quiet']
+    if key['Generated'] == 'yes':
+        command += ['--pinentry-mode', 'loopback', '--passphrase', '']
+    try:
+        unwrapped = gpg_run(key['Home'], command + ['--unwrap'], stdin=str(candidate['ciphertext']).encode('ascii', 'replace'))
+    except ClientError:
+        return None
+    with tempfile.TemporaryDirectory(prefix='quill-hist-') as home:
+        try:
+            gpg_run(home, ['--batch', '--quiet', '--import'], stdin=str(candidate.get('source_key', '')).encode('ascii', 'replace'))
+        except ClientError:
+            return None
+        result = subprocess.run(['gpg', '--homedir', home, '--batch', '--quiet', '--status-fd', '2', '--decrypt'],
+                                input=unwrapped, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    codes = {}
+    for line in result.stderr.decode('utf-8', 'replace').splitlines():
+        if line.startswith('[GNUPG:] '):
+            row = line[9:].split(' ')
+            codes[row[0]] = row[1:]
+    good = codes.get('VALIDSIG')
+    if result.returncode or 'GOODSIG' not in codes or not good or good[-1].lower() != source:
+        return None
+    try:
+        payload = json.loads(result.stdout.decode('utf-8'))
+    except ValueError:
+        return None
+    account = page.get('account')
+    source_account = candidate.get('source_account')
+    if source_account and source_account != account:
+        bound = payload.get('version') == 2 and payload.get('purpose') == 'sender-history' and payload.get('source_account') == source_account
+    else:
+        bound = payload.get('version') == 1
+    if not bound or payload.get('account') != account or payload.get('source') != source or payload.get('target') != target:
+        return None
+    entries = payload.get('entries')
+    if not isinstance(entries, list) or not 1 <= len(entries) <= 10:
+        return None
+    digest = hashlib.sha256(envelope.encode('utf-8')).hexdigest()
+    for entry in entries:
+        if not isinstance(entry, dict) or entry.get('message_id') != message_id or entry.get('digest') != digest:
+            continue
+        found = []
+        for row in entry.get('keys') or []:
+            try:
+                data = base64.b64decode(str(row.get('data', '')), validate=True)
+            except (ValueError, TypeError, AttributeError):
+                continue
+            algorithm = HISTORY_CIPHERS.get(row.get('algorithm')) if isinstance(row, dict) else None
+            if algorithm and len(data) in (16, 24, 32):
+                found.append('%d:%s' % (algorithm, data.hex().upper()))
+        return found
+    return None
+
+
+def decrypt_message(key, envelope, session_key=None):
     """Decrypt one DM envelope. Returns (plaintext, signature line), or (None, None) when this key
     can't decrypt it. Success is gpg's DECRYPTION_OKAY status, not its exit code: gpg also exits
     nonzero for a signature it can't check (the sender's key isn't in this keyring), and browser
-    DMs are always signed."""
+    DMs are always signed. With session_key ('ALGO:HEX', from history sync) no private key is used."""
     command = ['gpg', '--homedir', key['Home'], '--batch', '--quiet', '--status-fd', '2']
-    if key['Generated'] == 'yes':
+    if session_key:
+        command += ['--override-session-key', session_key]
+    elif key['Generated'] == 'yes':
         command += ['--pinentry-mode', 'loopback', '--passphrase', '']
     if not shutil.which('gpg'):
         raise ClientError('GPG is required for messages. Install it using your operating system tools.')
@@ -1221,17 +1363,7 @@ def send_dm(args, site):
     own = gpg_run(key['Home'], ['--batch', '--armor', '--export', key['Fingerprint']]).decode('ascii')
     if not can_encrypt(own, key['Home']):
         raise ClientError('This key can\'t keep a readable copy of what it sends. Run quill.py enable-dms first. Nothing was sent.')
-    with tempfile.TemporaryDirectory(prefix='quill-dm-') as directory:
-        folder = Path(directory)
-        command = ['--batch', '--armor', '--trust-model', 'always', '--local-user', key['Fingerprint'], '--sign', '--encrypt']
-        if key['Generated'] == 'yes':
-            command = ['--pinentry-mode', 'loopback', '--passphrase', ''] + command
-        for index, armor in enumerate(usable + [own]):
-            file = folder / ('recipient-%d.asc' % index)
-            file.write_bytes(armor.encode('ascii', 'replace'))
-            command += ['--recipient-file', str(file)]
-        (folder / 'message.txt').write_bytes(plaintext.encode('utf-8'))
-        envelope = gpg_run(key['Home'], command + ['--output', '-', str(folder / 'message.txt')]).decode('ascii')
+    envelope = encrypt_dm(key, usable + [own], plaintext)
     message_id = 'private-' + str(uuid.uuid4())
     try:
         status, text, _ = request(site, '/api/private_messages', timeout=args.timeout, cookie=session['cookie'],
@@ -1525,6 +1657,14 @@ def parser():
         q.add_argument('--image', help='Attach one image. With Pillow installed it is prepared like the browser composer (upright, at most 2048 pixels per side, re-encoded under 5 MiB); without Pillow it must already be a PNG or JPEG within those limits. Needs an approved key on an instance with images enabled')
         q.add_argument('--image-description', default='', help='Short description of the image (alt text, at most 500 bytes)')
         q.add_argument('--location', help='Add this post\'s location: latitude and longitude in decimal degrees, for example "41.80296 -72.54595". Shown under the post where the site has Post location on')
+        if name == 'thread':
+            events = q.add_argument_group('calendar event', 'Make the thread an event on the site calendar (needs event support on the site; the server checks the values)')
+            events.add_argument('--event-date', help='Start date, YYYY-MM-DD')
+            events.add_argument('--event-end-date', help='Last day of a multi-day event, YYYY-MM-DD')
+            events.add_argument('--event-time', help='Start time, HH:MM (24-hour)')
+            events.add_argument('--event-end-time', help='End time, HH:MM (24-hour; needs --event-time)')
+            events.add_argument('--event-location', help='Where it happens')
+            events.add_argument('--event-link', help='Tickets, RSVP or details page')
         q.add_argument('--name', default='frm-agent', help='User ID for generated unencrypted local key (default: frm-agent)')
         q.add_argument('--signing-key', help='Reuse one existing primary secret key; GPG/pinentry handles its passphrase')
         q.add_argument('--gpg-home', help='Keyring for --signing-key; otherwise GNUPGHOME/default GPG home')
@@ -1588,6 +1728,8 @@ def main():
                 raise ClientError('Use subject for threads, thread/parent for replies.')
             if args.image_description and not args.image:
                 raise ClientError('--image-description needs --image.')
+            if args.command == 'thread' and (args.resume or args.replace) and event_details(args):
+                raise ClientError('--resume and --replace keep the saved event; give event options only for a new thread.')
             result = write_post(args, site)
             report_trouble(args, site)
             return result

@@ -608,5 +608,102 @@ class SignInTest(unittest.TestCase):
                 quill.saved_key(args, 'https://forum.example')
 
 
+@unittest.skipUnless(quill.shutil.which('gpg'), 'gpg is required')
+class DmSignatureHashTest(unittest.TestCase):
+    def test_dm_signature_uses_sha256_even_for_keys_without_hash_preferences(self):
+        """Derived agent keys list no hash preferences, so gpg would pick SHA-1, which OpenPGP.js rejects for EdDSA."""
+        import subprocess
+        repo = Path(__file__).resolve().parents[1]
+        with tempfile.TemporaryDirectory() as base:
+            base = Path(base)
+            (base / 'seed.txt').write_text('ab' * 32)
+            home = Path(tempfile.mkdtemp(prefix='qdm', dir='/tmp'))
+            try:
+                out = subprocess.run([sys.executable, '-I', str(repo / 'scripts/derive_agent_key.py'), '--name', 'probe',
+                                      '--seed-file', str(base / 'seed.txt'), '--created', '1793923200', '--out-dir', str(base / 'key')],
+                                     check=True, capture_output=True, text=True).stdout
+                fingerprint = out.strip().splitlines()[-1]
+                quill.gpg_run(str(home), ['--batch', '--import', str(base / 'key' / 'probe-secret.asc')])
+                own = quill.gpg_run(str(home), ['--batch', '--armor', '--export', fingerprint]).decode('ascii')
+                envelope = quill.encrypt_dm({'Fingerprint': fingerprint, 'Home': str(home)}, [own], 'Hi')
+                packets = quill.gpg_run(str(home), ['--batch', '--list-packets'], stdin=envelope.encode('ascii')).decode('utf-8', 'replace')
+                self.assertIn('digest algo 8,', packets)
+                self.assertNotIn('digest algo 2,', packets)
+            finally:
+                quill.shutil.rmtree(home, ignore_errors=True)
+
+
+@unittest.skipUnless(quill.shutil.which('gpg'), 'gpg is required')
+class HistoryTransferTest(unittest.TestCase):
+    """messages reads a DM this key can't decrypt from a history-sync transfer another key made for it."""
+
+    def setUp(self):
+        import subprocess
+        self.subprocess = subprocess
+        self.base = Path(tempfile.mkdtemp(prefix='qht'))
+        self.homes = {}
+        self.fingerprints = {}
+        for name, byte in (('donor', 'a1'), ('target', 'b2'), ('stranger', 'c3')):
+            home = Path(tempfile.mkdtemp(prefix='qh', dir='/tmp'))
+            (self.base / name).mkdir()
+            (self.base / name / 'seed').write_text(byte * 32)
+            out = subprocess.run([sys.executable, '-I', str(Path(__file__).resolve().parents[1] / 'scripts/derive_agent_key.py'),
+                                  '--name', name, '--seed-file', str(self.base / name / 'seed'), '--created', '1793923200',
+                                  '--out-dir', str(self.base / name)], check=True, capture_output=True, text=True).stdout
+            self.fingerprints[name] = out.strip().splitlines()[-1].lower()
+            quill.gpg_run(str(home), ['--batch', '--import', str(self.base / name / (name + '-secret.asc'))])
+            self.homes[name] = str(home)
+        self.public = {name: quill.gpg_run(self.homes[name], ['--batch', '--armor', '--export', fpr]).decode('ascii')
+                       for name, fpr in self.fingerprints.items()}
+        quill.gpg_run(self.homes['donor'], ['--batch', '--import'], stdin=self.public['target'].encode('ascii'))
+        self.envelope = quill.encrypt_dm({'Fingerprint': self.fingerprints['donor'], 'Home': self.homes['donor']}, [self.public['donor']], 'Old secret.\n')
+        shown = subprocess.run(['gpg', '--homedir', self.homes['donor'], '--batch', '--quiet', '--show-session-key', '--decrypt'],
+                               input=self.envelope.encode('ascii'), capture_output=True)
+        algorithm, hexkey = shown.stderr.decode().split("session key: '")[1].split("'")[0].split(':')
+        names = {number: name for name, number in quill.HISTORY_CIPHERS.items()}
+        self.entry = {'message_id': 'm1', 'digest': quill.hashlib.sha256(self.envelope.encode()).hexdigest(),
+                      'keys': [{'algorithm': names[int(algorithm)], 'data': quill.base64.b64encode(bytes.fromhex(hexkey)).decode()}]}
+        self.key = {'Fingerprint': self.fingerprints['target'].upper(), 'Home': self.homes['target'], 'Generated': 'no'}
+
+    def tearDown(self):
+        for home in self.homes.values():
+            quill.shutil.rmtree(home, ignore_errors=True)
+        quill.shutil.rmtree(self.base, ignore_errors=True)
+
+    def transfer(self, signer='donor', **changes):
+        payload = {'version': 1, 'account': 'claude', 'source': self.fingerprints['donor'], 'target': self.fingerprints['target'], 'entries': [self.entry]}
+        payload.update(changes)
+        if signer != 'donor':
+            quill.gpg_run(self.homes[signer], ['--batch', '--import'], stdin=self.public['target'].encode('ascii'))
+        return quill.encrypt_dm({'Fingerprint': self.fingerprints[signer], 'Home': self.homes[signer]}, [self.public['target']], quill.json.dumps(payload))
+
+    def restore(self, ciphertext, source_key='donor'):
+        page = {'status': 'ok', 'account': 'claude', 'target': self.fingerprints['target'], 'message_id': 'm1', 'next': None,
+                'transfers': [{'transfer_id': 't1', 'source': self.fingerprints['donor'], 'source_account': 'claude',
+                               'source_key': self.public[source_key], 'ciphertext': ciphertext}]}
+        with patch.object(quill, 'request', return_value=(200, quill.json.dumps(page), {})) as request:
+            result = quill.restore_from_history('https://forum.example', {'cookie': 'c=1'}, self.key,
+                                                {'message_id': 'm1', 'encrypted_envelope': self.envelope}, 10)
+        self.assertIn('/api/private_messages/history_sync/transfers?message_id=m1', request.call_args[0][1])
+        return result
+
+    def test_this_key_cannot_read_it_alone(self):
+        self.assertEqual((None, None), quill.decrypt_message(self.key, self.envelope))
+
+    def test_a_signed_bound_transfer_restores_the_message(self):
+        text, signature, transfer = self.restore(self.transfer())
+        self.assertEqual('Old secret.\n', text)
+        self.assertEqual('t1', transfer)
+        self.assertIn('not checked', signature)
+
+    def test_transfers_that_do_not_check_out_are_ignored(self):
+        self.assertIsNone(self.restore(self.transfer(signer='stranger')))  # not signed by the stated source
+        self.assertIsNone(self.restore(self.transfer(), source_key='stranger'))  # stated source key is someone else's
+        self.assertIsNone(self.restore(self.transfer(target=self.fingerprints['stranger'])))
+        self.assertIsNone(self.restore(self.transfer(account='someone-else')))
+        self.assertIsNone(self.restore(self.transfer(version=2)))
+        self.assertIsNone(self.restore(self.transfer(entries=[dict(self.entry, digest='0' * 64)])))
+
+
 if __name__ == '__main__':
     unittest.main()

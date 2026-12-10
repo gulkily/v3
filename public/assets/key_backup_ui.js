@@ -14,6 +14,17 @@
     const find = selector => area.querySelector(selector);
     const status = find('[data-backup-status]');
     let busy = false;
+    // For testing: 10 quick presses of the same button with an empty passphrase let it go through without one.
+    const MASH_PRESSES = 10, MASH_GAP_MS = 1500;
+    let mash = { button: null, count: 0, at: 0 };
+    function mashed(button, passphrase) {
+      const now = Date.now();
+      mash = mash.button === button && now - mash.at <= MASH_GAP_MS
+        ? { button, count: mash.count + 1, at: now } : { button, count: 1, at: now };
+      if (passphrase !== '' || mash.count < MASH_PRESSES) return false;
+      mash = { button: null, count: 0, at: 0 };
+      return true;
+    }
     // One dialog in two modes: save a copy of this key, or use a copy from another device.
     function show(mode) {
       if (busy) return;
@@ -96,18 +107,24 @@
         busy = false;
       }
     }
-    find('[data-backup-download]').addEventListener('click', () => run(async () => {
+    find('[data-backup-download]').addEventListener('click', event => {
+      if (busy) return;
+      const unprotected = mashed(event.currentTarget, find('[data-backup-password]').value + find('[data-backup-confirm]').value);
+      run(() => download(unprotected));
+    });
+    async function download(unprotected) {
+      const options = { allowEmptyPassphrase: unprotected };
       const before = identity.snapshot();
       const original = before.forum_pki_private_key;
       if (!original) throw new Error('Set up this browser before making a backup.');
       const passphrase = find('[data-backup-password]').value;
       if (passphrase !== find('[data-backup-confirm]').value) throw new Error('The passphrases do not match.');
-      const backup = await window.ForumKeyBackup.createBackup(original, passphrase);
+      const backup = await window.ForumKeyBackup.createBackup(original, passphrase, options);
       if (backup.fingerprint !== String(before.forum_pki_fingerprint || '').toLowerCase()) throw new Error('The browser key and account fingerprint do not match.');
       const isPng = selectedFormat() === 'png';
       const content = isPng ? window.ForumStarfield.encodeStarfield(new TextEncoder().encode(backup.text)) : backup.text;
       const blob = new Blob([content], { type: isPng ? 'image/png' : 'text/plain;charset=utf-8' });
-      const check = await window.ForumKeyBackup.readBackup(await backupText(new Uint8Array(await blob.arrayBuffer())), passphrase);
+      const check = await window.ForumKeyBackup.readBackup(await backupText(new Uint8Array(await blob.arrayBuffer())), passphrase, options);
       if (check.privateKeyText !== original || check.fingerprint !== backup.fingerprint) throw new Error('Backup verification failed.');
       if (JSON.stringify(before) !== JSON.stringify(identity.snapshot())) throw new Error('The browser identity changed. Try backing up again.');
       const url = URL.createObjectURL(blob);
@@ -119,22 +136,27 @@
       anchor.remove();
       const recorded = window.ForumKeyBackupStatus.record(backup.fingerprint);
       setTimeout(() => URL.revokeObjectURL(url), 30000);
-      status.textContent = (isPng ? 'Starfield image' : 'Text file') + ' download started.';
+      status.textContent = (isPng ? 'Starfield image' : 'Text file') + ' download started' + (passphrase === '' ? ', with no passphrase.' : '.');
       if (!recorded) {
         status.append(document.createElement('br'), document.createTextNode('Backup reminder could not be saved.'));
       }
-    }));
-    find('[data-backup-restore]').addEventListener('click', () => run(async () => {
+    }
+    find('[data-backup-restore]').addEventListener('click', event => {
+      if (busy) return;
+      const unprotected = mashed(event.currentTarget, find('[data-restore-password]').value);
+      run(() => restore(unprotected));
+    });
+    async function restore(unprotected) {
       const file = find('[data-backup-file]').files[0];
       if (!file) throw new Error('Choose a backup file first.');
       if (file.size > window.ForumStarfield.MAX_FILE_BYTES) throw new Error('This backup file is too large.');
       const before = JSON.stringify(identity.snapshot());
-      const backup = await window.ForumKeyBackup.readBackup(await backupText(new Uint8Array(await file.arrayBuffer())), find('[data-restore-password]').value);
+      const backup = await window.ForumKeyBackup.readBackup(await backupText(new Uint8Array(await file.arrayBuffer())), find('[data-restore-password]').value, { allowEmptyPassphrase: unprotected });
       if (before !== JSON.stringify(identity.snapshot())) throw new Error('The browser identity changed. Try restoring again.');
       await identity.restore(backup.privateKeyText, backup.fingerprint);
       find('[data-backup-file]').value = '';
       status.textContent = 'Backup restored. Your public key is linked and this browser is ready.';
-    }));
+    }
   }
   window.ForumKeyBackupUI = { bind };
 })();

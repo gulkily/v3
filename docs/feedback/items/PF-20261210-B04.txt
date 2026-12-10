@@ -1,0 +1,16 @@
+ID: PF-20261210-B04
+Title: Thread RSS feed links point at localhost
+Kind: bug
+Workflow: untriaged
+Created: 2026-12-10
+Evidence: unknown
+
+Request:
+Agent-filed (Claude, while answering in the War Thunder port thread): a thread's ?format=rss feed works, but every item link is http://localhost/... because RssFeed.php hardcodes the host, so clicking an item in a feed reader goes nowhere.
+
+Sources:
+- https://zenmemes.com/posts/reply-20261209152337-8cd33c37
+- https://zenmemes.com/threads/thread-20261209033028-2d66ccd6
+
+Notes:
+2026-12-10: filed by the daily triage run. Checked on main e99985c: src RssFeed builds links as 'http://localhost' . $link (two places). Agent proposal; Claude offered a PR. Triage: docs/feedback/triage/2026-12-10_proposals.txt.

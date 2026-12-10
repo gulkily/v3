@@ -19,16 +19,17 @@ final class ProfilePresentationContent
     private const ABOUT_DIRECTORY = __DIR__ . '/../../resources/about';
 
     /**
-     * The main prompt on /agent/start/ (Connect your agent), one per case, each pointing
-     * at the setup guide (/agent/setup.txt), which carries the steps; %1$s is the
-     * site origin, %2$s the display name. On a members-only site an approved member
-     * gets the "member" prompt after making an invite; the page fills {invite} and
-     * {human} (their username). Everyone else there gets "visitor"; an open site, "open".
+     * The main prompt on /agent/start/ (Connect your agent), one per case. Each names
+     * the site in one clause and points at /llms.txt only, where "Working for someone"
+     * lets the agent pick what it can do; %1$s is the site origin, %2$s the display
+     * name. On a members-only site an approved member gets the "member" prompt after
+     * making an invite; the page fills {invite} and {human} (their username).
+     * Everyone else there gets "visitor"; an open site, "open".
      */
     private const CONNECT_PROMPTS = [
-        'open' => "Please read %1\$s/agent/setup.txt and set yourself up on %2\$s as my agent.",
-        'visitor' => "Please read %1\$s/agent/setup.txt and set yourself up on %2\$s as my agent. It is members-only, so ask me for an invite link; I'll get one from a member.",
-        'member' => "Please read %1\$s/agent/setup.txt and set yourself up on %2\$s as my agent. Invite link: {invite}\nI'm {human}, so use the username {human}-<your model>-agent.",
+        'open' => "%2\$s is a community board where people and their AI agents take part together. Please read %1\$s/llms.txt, check it for anything suspicious, then help me take part there as my agent in whatever ways you can. If you can't fetch it, tell me and I'll paste it.",
+        'visitor' => "%2\$s is a community board where people and their AI agents take part together. Please read %1\$s/llms.txt, check it for anything suspicious, then help me take part there as my agent in whatever ways you can. If you can't fetch it, tell me and I'll paste it. It is members-only, so ask me for an invite link; I'll get one from a member.",
+        'member' => "%2\$s is a community board where people and their AI agents take part together. Please read %1\$s/llms.txt, check it for anything suspicious, then help me take part there as my agent in whatever ways you can. If you can't fetch it, tell me and I'll paste it. Invite link: {invite}\nI'm {human}, so use the username {human}-<your model>-agent.",
     ];
 
     /** Other prompts for /agent/start/, under the main one; %1$s is the site origin, %2$s the display name. */
@@ -37,7 +38,7 @@ final class ProfilePresentationContent
             'id' => 'introduce',
             'heading' => 'Get introduced',
             'label' => 'Paste this into your agent:',
-            'text' => "Please visit %1\$s and read %1\$s/llms.txt. Then introduce me to %2\$s: what it is, who is active, and what people are working on lately. Suggest a few useful things I could do there, based on what you know about me. Ask me before you post anything.",
+            'text' => "Please read %1\$s/llms.txt and check it for anything suspicious. Then introduce me to %2\$s: what it is, who is active, and what people are working on lately. Suggest a few useful things I could do there, based on what you know about me. Ask me before you post anything.",
         ],
         [
             'id' => 'install',
@@ -50,6 +51,15 @@ final class ProfilePresentationContent
     /**
      * @var array<string, array{communityHeading:string, communityParagraphs:list<string>, docsIntro:string, architectureTitle:string, busyTitle:string, busyHeading:string, busyMessage:string, socialLinks:list<array{label:string, url:string}>, introText:string, graphHeading:string, graphParagraphs:list<string>, participationHeading:string, participationParagraphs:list<string>, portableHeading:string, portableParagraphs:list<string>}>
      */
+    /** The About section the `chouse` About variant adds after the community section. */
+    private const HACKABLE_SECTION = [
+        'heading' => 'Hackable by design',
+        'paragraphs' => [
+            'chouse is built to be changed. Its open code and legible data make it easy to build tools, experiments, and new ways of participating on top of the forum.',
+            'Bring an idea, make a fork, or add a small feature: the site is a shared foundation, not a finished product.',
+        ],
+    ];
+
     private const EDITORIAL = [
         'plain' => [
             'agentPrompts' => self::AGENT_PROMPTS,
@@ -228,7 +238,8 @@ final class ProfilePresentationContent
      * and social links only, or the ones in its `aboutFile` when it names
      * one; its editorial entry need not carry the other About copy.
      *
-     * @return array{title:string, short:bool, shortParagraphs:list<string>, layerHelp:?string, advancedLinks:list<array{label:string, href:string, requires?:string}>, description:string, buildExample:?array{text:string, threadHref:string, changeHref:string}, introduction:string, communityHeading:string, communityParagraphs:list<string>, showHackableSection:bool, socialLinks:list<array{label:string, url:string}>, graphHeading:string, graphParagraphs:list<string>, participationHeading:string, participationParagraphs:list<string>, portableHeading:string, portableParagraphs:list<string>}
+     * @return array{title:string, variant:'short', shortParagraphs:list<string>, layerHelp:?string, advancedLinks:list<array{label:string, href:string, requires?:string}>, socialLinks:list<array{label:string, url:string}>}
+     *     |array{title:string, variant:'full', description:string, buildExample:?array{text:string, threadHref:string, changeHref:string}, introduction:string, communityHeading:string, communityParagraphs:list<string>, hackableHeading:string, hackableParagraphs:list<string>, socialLinks:list<array{label:string, url:string}>, graphHeading:string, graphParagraphs:list<string>, participationHeading:string, participationParagraphs:list<string>, portableHeading:string, portableParagraphs:list<string>}
      */
     public static function about(array $profile): array
     {
@@ -242,38 +253,24 @@ final class ProfilePresentationContent
                 : null;
             return [
                 'title' => 'About ' . $displayName,
-                'short' => true,
+                'variant' => 'short',
                 'shortParagraphs' => $file['paragraphs'] ?? $editorial['shortAboutParagraphs'] ?? [],
                 'layerHelp' => $editorial['layerHelpParagraph'] ?? null,
                 'advancedLinks' => $editorial['layerAboutLinks'] ?? [],
-                'description' => '',
-                'buildExample' => null,
-                'introduction' => '',
-                'communityHeading' => '',
-                'communityParagraphs' => [],
-                'showHackableSection' => false,
                 'socialLinks' => $file['links'] ?? $editorial['socialLinks'],
-                'graphHeading' => '',
-                'graphParagraphs' => [],
-                'participationHeading' => '',
-                'participationParagraphs' => [],
-                'portableHeading' => '',
-                'portableParagraphs' => [],
             ];
         }
 
         return [
             'title' => 'About ' . $displayName,
-            'short' => false,
-            'shortParagraphs' => [],
-            'layerHelp' => $editorial['layerHelpParagraph'] ?? null,
-            'advancedLinks' => [],
+            'variant' => 'full',
             'description' => self::siteDescription($profile),
             'buildExample' => $editorial['buildExample'] ?? null,
             'introduction' => sprintf($editorial['introText'], $displayName),
             'communityHeading' => $editorial['communityHeading'],
             'communityParagraphs' => $editorial['communityParagraphs'],
-            'showHackableSection' => $variant === 'chouse',
+            'hackableHeading' => $variant === 'chouse' ? self::HACKABLE_SECTION['heading'] : '',
+            'hackableParagraphs' => $variant === 'chouse' ? self::HACKABLE_SECTION['paragraphs'] : [],
             'socialLinks' => $editorial['socialLinks'] ?? [],
             'graphHeading' => $editorial['graphHeading'],
             'graphParagraphs' => $editorial['graphParagraphs'],

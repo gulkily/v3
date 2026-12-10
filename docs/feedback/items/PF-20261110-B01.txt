@@ -1,7 +1,7 @@
 ID: PF-20261110-B01
 Title: Page titles are inconsistent across pages
 Kind: bug
-Workflow: blocked
+Workflow: done
 Created: 2026-11-10
 Evidence: deployed
 Estimate: 0.25
@@ -27,3 +27,4 @@ Notes:
 2026-11-14: Triage 2026-11-11 (docs/feedback/triage/2026-11-11_proposals.txt): PR #142 (39ce6389) merged 2026-11-10; deployment and acceptance not checked.
 2026-11-29: Triage 2026-11-29 (docs/feedback/triage/2026-11-29_proposals.txt): PR #142 is long deployed (the live version dcfb654 contains 39ce6389). Still blocked on production acceptance of the page-title rule and the follow-ups in Notes.
 Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only; impact awaits the maintainer): effort 0.25, impact 0.1. Probably done by PR #142.
+2026-12-09: closed by the maintainer's rule: built work that is merged, deployed and quiet for more than a day is done. Evidence stays deployed; no production look was recorded. Reopen if it misbehaves. Record: docs/feedback/triage/2026-12-09_completion_applied.txt.

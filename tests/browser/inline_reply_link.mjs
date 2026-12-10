@@ -5,14 +5,17 @@ import { createServer } from 'node:http';
 import { chromium } from 'playwright-core';
 
 const html = execFileSync('php', ['-r', `
+require 'autoload.php';
 $e = fn($v) => htmlspecialchars((string)$v, ENT_QUOTES);
-$post = ['thread_id' => 'test', 'post_id' => 'test'];
-$template = file_get_contents('templates/partials/thread_root_card.php');
-preg_match('/<a [^\\n]+data-inline-reply-link>Reply<\\/a>/', $template, $matches);
-eval('?>' . $matches[0]);
 $partial = function($name, $vars = []) {
   extract($vars); ob_start(); include 'templates/'.$name; return ob_get_clean();
 };
+// The Reply link moved into the post menu; render that partial's inline Reply link.
+$menuReplyHref = '/compose/reply?thread_id=test&parent_id=test'; $menuReplyInline = true;
+$post = ['thread_id' => 'test', 'post_id' => 'test'];
+preg_match('/<a [^\\n]+>Reply<\\/a>/', $partial('partials/post_menu_items.php', get_defined_vars()), $matches);
+echo $matches[0] ?? '';
+$themeFlags = new \\ForumRewrite\\Support\\FeatureFlags\\FeatureFlagEvaluator();
 echo '<div style="height:1800px"></div><article data-compose-root><div data-inline-reply-compose data-inline-reply-expanded="0">';
 $body = ''; $threadId = 'test'; $parentId = 'test'; $boardTags = 'general';
 include 'templates/partials/reply_form.php';

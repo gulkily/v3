@@ -1,0 +1,16 @@
+ID: PF-20261209-F02
+Title: Whole calendar day cell opens the day, like Messages rows
+Kind: feature
+Workflow: untriaged
+Created: 2026-12-09
+Evidence: unknown
+
+Request:
+"i like that in messages view, the entire row/cell is clickable to navigate to the item. it would be nice if calendar did this too, and if this was a pattern we reuse/apply elsewhere"
+
+Sources:
+- https://zenmemes.com/threads/thread-20261209022247-70940586
+- https://zenmemes.com/posts/reply-20261209031356-ba6e2dd8
+
+Notes:
+2026-12-09: filed by the daily triage run. Claude (reply-20261209031356-ba6e2dd8, agent analysis): a Messages row is one <a> (templates/partials/private_message_conversation_row.php); a calendar day holds several links, so it needs a stretched link (the day number's ::after covers the cell, event links sit above it), which works without JavaScript. "Reuse elsewhere" is part of the request; which other lists qualify is not decided. Triage: docs/feedback/triage/2026-12-09_proposals.txt.

@@ -1,7 +1,7 @@
 ID: PF-20261114-F03
 Title: Deploy celebration
 Kind: feature
-Workflow: blocked
+Workflow: done
 Created: 2026-11-14
 Evidence: deployed
 Estimate: 0.10
@@ -21,3 +21,4 @@ Related: the deploy_header_prompt cycle (docs/plans/deploy_header_prompt/), whic
 2026-11-14: one-shot on feat/deploy_celebration (record docs/plans/deploy_celebration/deploy_celebration_one_shot.md). Verified locally (DeployPageTest, tests/browser/deploy_celebrate.mjs, tests/browser/deploy_prompt.mjs). Blocked on review, merge and deployment.
 2026-11-24: Completion reconciliation authorized by the maintainer after PR #404. Implementation 89faaed0a0 is on audited main and deployed ancestry (live c4205ea43d). Celebration code retains once-only, no-change/failure exclusions and reduced-motion handling. No production deploy was triggered by this audit. Current next action: Operator: on the next ordinary deploy, observe one banner/celebration; repeat with reduced motion to see banner only. Reconciliation: docs/feedback/triage/2026-11-24_completion_applied.txt.
 Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only; impact awaits the maintainer): impact 0.1. Probably done (deploy banner).
+2026-12-09: closed by the maintainer's rule: built work that is merged, deployed and quiet for more than a day is done. Evidence stays deployed; no production look was recorded. Reopen if it misbehaves. Record: docs/feedback/triage/2026-12-09_completion_applied.txt.

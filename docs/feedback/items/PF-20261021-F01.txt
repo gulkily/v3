@@ -1,7 +1,7 @@
 ID: PF-20261021-F01
 Title: Reply focus
 Kind: feature
-Workflow: blocked
+Workflow: done
 Created: 2026-10-21
 Evidence: deployed
 Estimate: 0.15
@@ -34,3 +34,4 @@ Related: PF-20261104-F71 asks for optimistic UI across all posting; kept separat
 2026-11-14: Triage 2026-11-11 attached 1 source(s): Contrary report (Nov 10): the reply form no longer focuses after writing a reply; "regression? or is it because of image uploads?"
 2026-11-24: Completion reconciliation authorized by the maintainer after PR #404. Implementation b438fe9d91 is on audited main and deployed ancestry (live c4205ea43d). Reply continuation exists, but the item retains a Nov 10 contrary report. Later reply_bare_card fixes card hydration; reply_composer_focus_layout explicitly excludes changing post-send navigation. No fresh physical Safari/Firefox failure/retry replay establishes recovery. Current next action: Agent: reconcile the contrary focus report against the current continuation path in an isolated write replay; then use the retained physical-phone checklist. Do not rebuild the entire feature. Reconciliation: docs/feedback/triage/2026-11-24_completion_applied.txt.
 Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only; impact awaits the maintainer): impact 0.2. Nicer back-and-forth replying.
+2026-12-09: closed by the maintainer's rule: built work that is merged, deployed and quiet for more than a day is done. Evidence stays deployed; no production look was recorded. Reopen if it misbehaves. Record: docs/feedback/triage/2026-12-09_completion_applied.txt.

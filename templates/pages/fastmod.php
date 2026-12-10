@@ -14,6 +14,14 @@
       <div class="stack">
         <label class="fastmod-rubric-label"><input type="checkbox" name="rubrics[]" value="<?= $e($id) ?>" aria-describedby="fastmod-prompt-<?= $e($id) ?>"<?= in_array($id, $enabledRubrics, true) ? ' checked' : '' ?><?= $canManageFastmod ? '' : ' disabled' ?>> <?= $e(ucfirst(str_replace('_', ' ', $id))) ?></label>
         <p id="fastmod-prompt-<?= $e($id) ?>"><?= nl2br($e($prompt)) ?></p>
+<?php if (isset($rubricSources[$id])): ?>
+        <fieldset class="fastmod-source">
+          <legend><?= $e(ucfirst(str_replace('_', ' ', $id))) ?> tags from</legend>
+<?php foreach (['llm' => 'LLM scores', 'local' => 'Local model'] as $source => $label): ?>
+          <label class="fastmod-rubric-label"><input type="radio" name="sources[<?= $e($id) ?>]" value="<?= $e($source) ?>"<?= $rubricSources[$id] === $source ? ' checked' : '' ?><?= $canManageFastmod ? '' : ' disabled' ?>> <?= $e($label) ?></label>
+<?php endforeach; ?>
+        </fieldset>
+<?php endif; ?>
       </div>
 <?php endforeach; ?>
 <?php if ($canManageFastmod): ?>

@@ -1,7 +1,7 @@
 ID: PF-20261104-F69
 Title: Scannable Recent summaries
 Kind: feature
-Workflow: blocked
+Workflow: done
 Created: 2026-11-04
 Evidence: deployed
 Estimate: 0.15
@@ -19,3 +19,4 @@ Intake: docs/feedback/triage/2026-11-04_proposals.txt (approved by maintainer 20
 Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only; impact awaits the maintainer): effort 0.15, impact 0.15. Recent scannability.
 2026-12-02: Built with PF-20261129-B05 on feat/recent-readable-rows (cycle recent_readable_rows): Recent shows up to three lines of a reply and two lines of a new thread's body instead of one cut-off line. Next: maintainer merge, deploy and a look at Recent on phone.
 2026-12-03: status. PR #530 (5112ea9) is in live 3564eaf (https://zenmemes.com/api/version). Next: the maintainer's look at Recent on his phone. Triage: docs/feedback/triage/2026-12-03_proposals.txt.
+2026-12-09: closed by the maintainer's rule: built work that is merged, deployed and quiet for more than a day is done. Evidence stays deployed; no production look was recorded. Reopen if it misbehaves. Record: docs/feedback/triage/2026-12-09_completion_applied.txt.

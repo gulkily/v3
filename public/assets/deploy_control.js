@@ -55,7 +55,9 @@
       const rebuild = data.state.rebuild_status;
       const deploying = task === 'queued' || task === 'running' || data.state.busy;
       const rebuilding = rebuild === 'queued' || rebuild === 'running';
-      if (!deploying && !rebuilding) {
+      // A deploy preparing its site data: follow it until it switches (or fails, which the page shows).
+      const preparing = Boolean(data.state.prebuild_target) && !data.state.prebuild_failed;
+      if (!deploying && !rebuilding && !preparing) {
         if (startedHere && data.state.latest && data.state.latest.Outcome === 'deployed') {
           remember();
           celebrate(data.state.latest.Message || '', data.shipped);
@@ -65,6 +67,10 @@
       }
       if (deploying) {
         say(task === 'running' || data.state.busy ? 'Deploying…' : `Queued; waiting for the task worker…${waited()}`);
+      } else if (preparing) {
+        say(data.state.prebuild_step === 'building'
+          ? `Preparing the update: rebuilding site data… ${data.state.rebuild_progress || ''}`.trim()
+          : 'Switching to the update…');
       } else {
         say(rebuild === 'running' ? `Rebuilding site data… ${data.state.rebuild_progress || ''}`.trim() : 'Site data rebuild waiting for the task worker…');
       }
@@ -92,6 +98,12 @@
     if (data.transient && action !== 'check') { followStatus(); return; }
     if (data.status !== 'ok') { say(data.error || 'Request refused.'); return; }
     const result = data.result;
+    if (result.outcome === 'preparing') {
+      remember();
+      say(result.message);
+      poll();
+      return;
+    }
     if (result.outcome === 'queued') {
       if (Number.isNaN(queuedAt)) queuedAt = Date.now();
       say(`${result.message} It usually starts within a minute.`);

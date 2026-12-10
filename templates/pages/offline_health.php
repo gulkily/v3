@@ -51,4 +51,11 @@
     </div>
     <noscript><p class="meta">Offline health checks require JavaScript.</p></noscript>
   </article>
+  <article class="card offline-health-card">
+    <h2>Report</h2>
+    <textarea data-role="offline-health-report" rows="12" readonly aria-label="Offline reading report"></textarea>
+    <div class="button-row button-row-natural">
+      <button class="offline-health-action" type="button" data-action="copy-offline-health-report">Copy</button>
+    </div>
+  </article>
 </section>

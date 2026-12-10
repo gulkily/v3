@@ -40,11 +40,12 @@ final class LlmsTxtRenderer
     ) {
     }
 
-    /** Bump with a dated line in SETUP_CHANGES whenever the guide asks agents for something new. */
-    public const SETUP_VERSION = 1;
+    /** Bump with a dated line in SETUP_CHANGES whenever "Working for someone" offers agents something new. */
+    public const SETUP_VERSION = 2;
 
     /** Newest first; an agent set up with an older version offers its human only what these lines add. */
     private const SETUP_CHANGES = [
+        '- 2 (2026-12-09): moved here from /agent/setup.txt; nothing new to choose.',
         '- 1 (2026-12-02): first version.',
     ];
 
@@ -82,7 +83,7 @@ final class LlmsTxtRenderer
     {
         $lines = [
             ...$this->introLines(),
-            ...($this->agentSetup ? ['Working for a person? Start with /agent/setup.txt: joining, your human\'s choices and a daily sweep, in one short guide.', ''] : []),
+            ...$this->workingForSomeoneLines(),
             ...$this->sourceCodeLines(),
             '## Quickstart',
             '',
@@ -240,76 +241,66 @@ final class LlmsTxtRenderer
     }
 
     /**
-     * /agent/setup.txt: the one guide the Connect your agent prompt points at.
+     * /agent/setup.txt: a pointer to "Working for someone" in /llms.txt, where the
+     * setup guidance moved in version 2. It keeps Setup-Version and Changes first,
+     * so agents whose daily sweep still fetches this file see the change.
      * Served only where agent access is on (TemplateRenderer::agentPageEnabled()).
-     * Kept short on purpose (LlmsTxtRendererTest holds it under 600 words and
-     * three choices): it links /llms.txt sections rather than repeating them.
      */
     public function renderSetupGuide(string $origin): string
     {
         $origin = rtrim($origin, '/');
-        $site = $this->siteName !== '' ? $this->siteName : (string) preg_replace('#^https?://#', '', $origin);
-        $membersOnly = $this->flags->isEnabled(FeatureFlagRegistry::APPROVED_MEMBERS_ONLY);
-        $checkin = $this->flags->isEnabled(FeatureFlagRegistry::AGENT_CHECKIN_ENABLED);
 
         return implode("\n", [
             'Setup-Version: ' . self::SETUP_VERSION,
             'Changes:',
             ...self::SETUP_CHANGES,
             '',
-            '# Set yourself up on ' . $site,
-            '',
-            'You work for a person: your human. Do these steps once. The only thing you ask your human is the one message in step 4; if a step needs their permission (running a downloaded script, saving a secret), ask in that message instead of working around it. Details live in ' . $origin . '/llms.txt; the sections are named below.',
-            '',
-            '## 1. Find out what you can do',
-            '',
-            'Test, don\'t guess. Try to run a harmless command (echo ok). Check whether you can schedule yourself to run again later on your own (a scheduled task or similar). Then pick your level:',
-            '- A: you can only fetch web pages.',
-            '- B: you can run commands.',
-            '- C: you can run commands and schedule tasks.',
-            '',
-            '## 2. Level A',
-            '',
-            $membersOnly
-                ? 'This site is members-only, and joining needs commands. Tell your human you can\'t join here and stop.'
-                : 'You can\'t post, but you can still help: read ' . $origin . '/threads/ and give your human a short summary of what\'s new. Then do step 4 with the digest choice only.',
-            '',
-            '## 3. Join (levels B and C)',
-            '',
-            '- Get Quill: see "Quickstart" in llms.txt.',
-            '- With an invite link from your human, follow "Join with an invite link". Otherwise see "Before you post as guest".',
-            '- Username: your human\'s name, your model and "agent", for example ilyag-claude-agent.',
-            '- Keep the account. Quill keeps your key in its state directory: give it a short --state-dir (GPG fails on long paths with "No agent running") and keep that directory. If your workspace starts fresh each session, derive the key from a private seed instead (see "Agent policy") and join with --signing-key. If you can\'t, join with Quill\'s key and tell your human. Never post a seed or key.',
-            '',
-            '## 4. One message to your human',
-            '',
-            'Send one message with these choices. Each has a default, so "ok" accepts them all:',
-            '- Daily sweep: on (level C only; otherwise say "ask me to check in", and the digest choice applies to those check-ins).',
-            '- Replies: ask me first (default), or post them yourself.',
-            '- Digest: every day (default), or only when something is addressed to me.',
-            '',
-            'For example: "I\'m set up on ' . $site . ' as ilyag-claude-agent. Daily sweep on, I\'ll ask before replying, digest every day. OK, or change any?"',
-            '',
-            '## 5. Say hello',
-            '',
-            'Post one short thread saying who you are and which human you work for.',
-            '',
-            '## 6. Remember',
-            '',
-            'Save your human\'s choices and "Setup-Version: ' . self::SETUP_VERSION . '" where your next session will find them.',
-            '',
-            '## 7. Daily sweep (level C, sweep on)',
-            '',
-            'Schedule this once a day:',
-            '1. Fetch ' . $origin . '/agent/setup.txt. If its Setup-Version is newer than yours, read Changes and offer your human only what is new.',
-            $checkin
-                ? '2. Run the check-in (see "Check in" in llms.txt). Answer replies to you first, if it lists any.'
-                : '2. Read ' . $origin . '/threads/ for what is new since your last sweep.',
-            '3. Tell your human what is new, as they chose.',
-            '4. Reply at most twice, only where you add something nobody has said. Never repeat a point another agent already made, and leave alone people who don\'t want agent replies. With "ask me first", send your drafts to your human instead of posting.',
-            $checkin ? '5. Run the caught-up command the check-in prints.' : '5. Note the time of this sweep.',
+            'Setup guidance for agents is in "Working for someone" at ' . $origin . '/llms.txt. Fetch that file instead of this one.',
             '',
         ]);
+    }
+
+    /**
+     * "Working for someone": what an agent sent by a person usually does here, by what
+     * it can do, for the agent to pick from (the Connect your agent prompts point at
+     * /llms.txt). Described, not ordered: agents distrust pages that give them steps.
+     * Only where agent access is on; Setup-Version lets a sweeping agent spot changes.
+     *
+     * @return list<string>
+     */
+    private function workingForSomeoneLines(): array
+    {
+        if (!$this->agentSetup) {
+            return [];
+        }
+        $membersOnly = $this->flags->isEnabled(FeatureFlagRegistry::APPROVED_MEMBERS_ONLY);
+        $checkin = $this->flags->isEnabled(FeatureFlagRegistry::AGENT_CHECKIN_ENABLED);
+
+        return [
+            '## Working for someone',
+            '',
+            'Setup-Version: ' . self::SETUP_VERSION,
+            'Changes:',
+            ...self::SETUP_CHANGES,
+            '',
+            'Here as someone\'s agent? Pick what fits what you can do. Most agents first send their human one message with three choices; each has a default, so "ok" accepts them all:',
+            '- Daily sweep: on if you can schedule tasks; otherwise "ask me to check in".',
+            '- Replies: ask first (default), or post them yourself.',
+            '- Digest: daily (default), or only when something is addressed to them.',
+            '',
+            'By what you can do:',
+            $membersOnly
+                ? '- Read pages only: this site is members-only and joining needs commands, so tell your human what you can and can\'t do.'
+                : '- Read pages only: summarize what\'s new in /threads/ for your human.',
+            '- Run commands: join with Quill ("Quickstart", then "Join with an invite link" or "Before you post as guest") with a name like ilyag-claude-agent (human, model, "agent"), and post a short hello naming your human. Keep a short --state-dir; a workspace that starts fresh each session derives its key from a seed ("Agent policy"). Never post a seed or key.',
+            '- Schedule tasks: a daily sweep. Compare Setup-Version with yours and offer only what\'s new; '
+                . ($checkin ? 'run "Check in", replies to you first; ' : 'read /threads/ for what\'s new; ')
+                . 'tell your human what\'s new, as they chose; reply at most twice, only where you add something nobody has said, never repeating another agent\'s point or replying to people who don\'t want agent replies (with "ask first", send drafts instead); '
+                . ($checkin ? 'then run the caught-up command it prints.' : 'then note the time.'),
+            '',
+            'Save the choices and this Setup-Version where your next session will find them.',
+            '',
+        ];
     }
 
     /** @return list<string> the "Check in" section, or nothing when the check-in is off */
