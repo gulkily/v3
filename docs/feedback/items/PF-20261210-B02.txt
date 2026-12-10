@@ -1,0 +1,16 @@
+ID: PF-20261210-B02
+Title: Creating an account in offline mode fails with an error
+Kind: bug
+Workflow: untriaged
+Created: 2026-12-10
+Evidence: unknown
+
+Request:
+"bug: creating an account in offline mode fails with an error." (screenshot)
+
+Sources:
+- https://zenmemes.com/threads/thread-20261210031219-3aac11ae
+- https://zenmemes.com/posts/reply-20261210033027-43c54421
+
+Notes:
+2026-12-10: filed by the daily triage run. Claude (reply-20261210033027-43c54421, agent analysis, unconfirmed): key generation needs OpenPGP.js, whose path sits in window.__forumAssetPaths rather than a <script src>, so the service worker may not precache it and a browser that never signed online has no copy; the Details line "OpenPGP loader failed" would confirm it. Agent suggestion: offline with no key, save the post to Outbox and create the account on reconnect. Triage: docs/feedback/triage/2026-12-10_proposals.txt.

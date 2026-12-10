@@ -1920,7 +1920,7 @@ PHP;
             $backupPage = $this->render($application, $path);
             assertStringContains('Public content only; not a full site backup.', $backupPage);
             assertStringContains('Index generated:', $backupPage);
-            assertStringContains('(may be out of date)', $backupPage);
+            assertStringNotContains('(may be out of date)', $backupPage);
             assertStringNotContains('complete snapshots of the forum data', $backupPage);
             assertStringNotContains('save everything', $backupPage);
             assertStringNotContains("board's full state", $backupPage);

@@ -13,8 +13,11 @@ The gulkily/v3 clone should be much faster than about three seconds. Poster prop
 Sources:
 - https://zenmemes.com/posts/reply-20261103050843-b41f9092
 - https://zenmemes.com/posts/reply-20261103050925-12aebced
+- https://zenmemes.com/threads/thread-20261209212550-7c8c8a20
+- https://zenmemes.com/posts/reply-20261209221609-13ea31a1
 
 Notes:
 Keep suggested approach as a proposal; no benchmark or implementation choice made.
 Intake: docs/feedback/triage/2026-11-04_proposals.txt (approved by maintainer 2026-11-04). Local snapshot review only; reported runtime/device conditions were not replayed.
 Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only; impact awaits the maintainer): effort 0.3, impact 0.05. 3 s clone is fine.
+2026-12-10: attach: the maintainer, "bug: git clone takes way too long" from WSL into /mnt/c. Claude (reply-20261209221609-13ea31a1): the 35 MB download was quick; the stall was writing about 6,265 files to a Windows drive, which WSL is slow at, so cloning into the Linux home is the workaround; --depth 1 does not change the checkout. Triage: docs/feedback/triage/2026-12-10_proposals.txt.

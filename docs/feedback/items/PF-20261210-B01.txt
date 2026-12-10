@@ -3,7 +3,7 @@ Title: Clicking the activity drawer after focusing an empty reply box misses and
 Kind: bug
 Workflow: blocked
 Created: 2026-12-10
-Evidence: locally-verified
+Evidence: deployed
 
 Request:
 "click inside the reply textarea so that it expands, don't enter any text (must be empty) then click the activity drawer expando ... actual: the page jumps around because the reply form is at the bottom of the page the activity drawer does not expand, because the click misses it (?)"
@@ -11,7 +11,9 @@ Request:
 Sources:
 - https://zenmemes.com/threads/thread-20261210032359-cc30178d
 - https://zenmemes.com/posts/reply-20261210034634-db788ed4
+- https://zenmemes.com/posts/reply-20261210051754-24ed1f5b
 
 Notes:
 2026-12-10: Claude, branch fix/reply_blur_drawer_click (one-shot docs/plans/reply_blur_drawer_click/). Cause: public/assets/inline_reply_form.js collapsed the empty box on focusout, which fires on pointer down, so the page shrank under the held pointer and the release missed the drawer. Fix waits for the click, then collapses and keeps the clicked control in place. Replayed on the live thread page with the patched script: drawer opens, 0px movement (273px and no open before). Blocked on review and deployment.
+2026-12-10: daily triage: PR #617 (0d5b5c8) is in live e99985c, Evidence deployed. The maintainer: "it is definitely better than before, and there's a strange side effect" (screenshot): the end-of-page spacer is added with composer.after(), inside the reply card, so it looks like a tall empty reply form (Claude, reply-20261210051754-24ed1f5b). Stays blocked on that follow-up; claimed for a one-shot (reply-20261210080336-967f6b2b). Triage: docs/feedback/triage/2026-12-10_proposals.txt.
 2026-12-10: Claude, one-shot reply_spacer_outside_card (docs/plans/reply_spacer_outside_card/), branch fix/reply-spacer-outside-card, claimed in reply-20261210080336-967f6b2b. The spacer now goes after the compose root card (data-compose-root), so it shows as page background. Replayed on the live thread page: as served the spacer sits inside the card; with the branch script it follows the card and the drawer still opens. Blocked on review and deployment.

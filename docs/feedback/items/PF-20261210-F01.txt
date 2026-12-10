@@ -1,0 +1,17 @@
+ID: PF-20261210-F01
+Title: Tester diagnostics page
+Kind: feature
+Workflow: untriaged
+Created: 2026-12-10
+Evidence: unknown
+
+Request:
+"as a tester, i want an easy diagnostics page to attach what browser im usig to everything else i do on the site for diagnostics help. please use pollyanna browser test page for reference http://ilyagulko.com/jstest1.html". The maintainer on Claude's reply: "i like your plan, please make a pr of it".
+
+Sources:
+- https://zenmemes.com/threads/thread-20261209193732-6706dcc5
+- https://zenmemes.com/posts/reply-20261209201508-d19fd932
+- https://zenmemes.com/posts/reply-20261209210456-d1832db4
+
+Notes:
+2026-12-10: filed by the daily triage run. The thread starter is a guest tester; the maintainer asked for a PR on Claude's reply (reply-20261209201508-d19fd932): reuse the key: value Details format from failure_details.js for one block to paste into a thread, and keep the page basic-first (no service worker, no wasm) so it loads when the rest of the site won't. /offline/ already has a connection/service worker/cache check panel. Not yet built; no plan exists. The freeze in the same thread is PF-20261210-B06. Triage: docs/feedback/triage/2026-12-10_proposals.txt.
