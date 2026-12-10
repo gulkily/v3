@@ -32,6 +32,27 @@ score matches, not a count of visible, content-matching tagged roots. Visit
 restore the private score backup or use existing authorized scoring work, then
 refresh generated output. A missing score database produces no derived labels.
 
+## Tags from the local model
+
+Tools → Fastmod has a **Meta tags from** choice beside the meta rubric: LLM scores
+(the default) or Local model. It is signed and saved with the rubric selection, in
+`state/private/fastmod_rubric_sources.txt` (`Meta: local`); the rubric revision
+doesn't change. With Local model, meta tags come only from local scores of the
+current model build, at that model's own threshold (`FASTMOD_META_THRESHOLD` is
+not used). There is no fallback to LLM scores: with no current model, or a model
+without a threshold, there are no derived meta tags and the reason is logged.
+To stop LLM meta scoring as well, untick the Meta rubric; local tags don't need it.
+
+```bash
+cp docs/plans/fastmod_bayes_meta/zenmemes_local_meta_labels.txt state/private/fastmod_local_meta_labels.txt
+./v3 fast-score local-train
+./v3 fast-score local-score
+./v3 fast-score meta-status   # Meta source: local, local model, local scores
+```
+
+New roots are scored locally by the next local score sweep (`local-score`, or the
+sweep queued after Retrain); scoring at publish comes later.
+
 ## Disable and correct
 
 Disabling **Automatic Fastmod tagging** hides derived labels on live reads;

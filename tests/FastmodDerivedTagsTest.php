@@ -34,6 +34,74 @@ final class FastmodDerivedTagsTest
         } finally { unlink($path); }
     }
 
+    public function testLocalSourceReadsOnlyCurrentModelScoresAtItsThresholdWithoutLlmFallback(): void
+    {
+        $root = sys_get_temp_dir() . '/derived-local-' . bin2hex(random_bytes(6));
+        mkdir($root . '/state/private', 0700, true);
+        $path = $root . '/state/private/fast_scores.sqlite3';
+        try {
+            $files = new \ForumRewrite\Scoring\LocalMetaFiles($root);
+            $model = \ForumRewrite\Scoring\LocalMetaModel::train([
+                ['subject' => 'site bug', 'body' => 'the board page', 'meta' => true],
+                ['subject' => 'site idea', 'body' => 'the board page', 'meta' => true],
+                ['subject' => 'rap verse', 'body' => 'a new track', 'meta' => false],
+                ['subject' => 'rap verse', 'body' => 'a new track', 'meta' => false],
+            ], 0.6);
+            $files->saveModel($model);
+            $pdo = new PDO('sqlite:' . $path);
+            $store = new SqliteFastScoreStore($pdo);
+            $pdo->exec('CREATE TABLE fastmod_meta(post_id TEXT, suppressed INTEGER, active INTEGER)');
+            $pdo->exec("INSERT INTO fastmod_meta (post_id, suppressed, active) VALUES('suppressed',1,0)");
+            $store->save('llm-only', 'hash', 'r', ['status'=>'scored','source'=>'llm','scores'=>['meta'=>1]]);
+            $local = new \ForumRewrite\Scoring\LocalMetaScores($pdo);
+            $score = static fn (float $p): array => ['probability'=>$p, 'top_words'=>[], 'signals'=>[]];
+            $local->save('above', 'hash', $model->buildId(), $score(0.7));
+            $local->save('equal', 'hash', $model->buildId(), $score(0.6));
+            $local->save('below', 'hash', $model->buildId(), $score(0.5));
+            $local->save('old-build', 'hash', 'older-build', $score(0.99));
+            $local->save('suppressed', 'hash', $model->buildId(), $score(0.99));
+
+            assertSame(['llm-only'=>['hash'=>['meta']]], FastmodDerivedTags::candidates($path, 'r', FastmodDerivedTags::mappings([], $root)));
+            (new \ForumRewrite\Scoring\FastmodRubricSources($root))->save(['meta' => 'local']);
+            $mappings = FastmodDerivedTags::mappings(['FASTMOD_META_THRESHOLD' => 0.95], $root);
+            assertSame(0.6, $mappings['meta']['threshold']);
+            assertSame(['above'=>['hash'=>['meta']], 'equal'=>['hash'=>['meta']]], FastmodDerivedTags::candidates($path, 'r', $mappings));
+
+            unlink($files->modelPath());
+            assertSame([], FastmodDerivedTags::mappings([], $root));
+            $files->saveModel(\ForumRewrite\Scoring\LocalMetaModel::train([['subject'=>'a','body'=>'b','meta'=>true]]));
+            assertSame([], FastmodDerivedTags::mappings([], $root));
+        } finally {
+            foreach (glob($root . '/state/private/{,.}*', GLOB_BRACE) ?: [] as $file) if (is_file($file)) unlink($file);
+            rmdir($root . '/state/private'); rmdir($root . '/state'); rmdir($root);
+        }
+    }
+
+    public function testRubricSourcesDefaultToLlmAndRejectUnknownValues(): void
+    {
+        $root = sys_get_temp_dir() . '/rubric-sources-' . bin2hex(random_bytes(6));
+        $sources = new \ForumRewrite\Scoring\FastmodRubricSources($root);
+        try {
+            assertSame(['meta' => 'llm'], $sources->sources());
+            assertSame(['meta' => 'local'], $sources->save(['meta' => 'local']));
+            assertSame("Meta: local\n", file_get_contents($sources->path()));
+            assertSame('local', $sources->source('meta'));
+            foreach ([['moderation' => 'local'], ['meta' => 'cloud'], ['meta' => ['local']], 'meta'] as $bad) {
+                $threw = false;
+                try { \ForumRewrite\Scoring\FastmodRubricSources::normalize($bad); } catch (\RuntimeException) { $threw = true; }
+                assertSame(true, $threw);
+            }
+            assertSame('local', $sources->source('meta'));
+            file_put_contents($sources->path(), "Meta local\n");
+            $threw = false;
+            try { $sources->sources(); } catch (\RuntimeException) { $threw = true; }
+            assertSame(true, $threw);
+        } finally {
+            if (is_file($sources->path())) unlink($sources->path());
+            if (is_dir($root)) { rmdir($root . '/state/private'); rmdir($root . '/state'); rmdir($root); }
+        }
+    }
+
     public function testMissingAndOldStoresNeedNoInitialization(): void
     {
         $path = sys_get_temp_dir() . '/derived-missing-' . bin2hex(random_bytes(6));

@@ -94,6 +94,19 @@ final class WriteApiSmokeTest
             assertSame('["meta"]' . "\n", file_get_contents($appRoot . '/state/private/fastmod_rubrics.json'));
             assertSame($head, $this->latestCommitSha($root));
             assertThrowsRuntime(fn () => $writer->changeFastmodRubrics($input, $identity, $appRoot, true), 'Prepared post not found.');
+            assertSame(false, is_file($appRoot . '/state/private/fastmod_rubric_sources.txt'));
+            assertThrowsRuntime(fn () => $writer->changeFastmodRubrics(['rubrics' => ['meta'], 'sources' => ['meta' => 'cloud']], $identity, $appRoot, false),
+                'A Fastmod rubric source is "llm" or "local".');
+            $prepared = $writer->changeFastmodRubrics(['rubrics' => ['moderation'], 'sources' => ['meta' => 'local']], $identity, $appRoot, false);
+            assertSame(false, is_file($appRoot . '/state/private/fastmod_rubric_sources.txt'));
+            $result = $writer->changeFastmodRubrics(['prepare_token' => $prepared['prepare_token'], 'canonical_record' => $prepared['canonical_record'],
+                'detached_signature' => $this->signCanonicalRecord($key['home'], $prepared['canonical_record'])], $identity, $appRoot, true);
+            assertSame(['meta' => 'local'], $result['sources']);
+            assertSame("Meta: local\n", file_get_contents($appRoot . '/state/private/fastmod_rubric_sources.txt'));
+            $prepared = $writer->changeFastmodRubrics(['rubrics' => ['meta']], $identity, $appRoot, false);
+            $writer->changeFastmodRubrics(['prepare_token' => $prepared['prepare_token'], 'canonical_record' => $prepared['canonical_record'],
+                'detached_signature' => $this->signCanonicalRecord($key['home'], $prepared['canonical_record'])], $identity, $appRoot, true);
+            assertSame("Meta: local\n", file_get_contents($appRoot . '/state/private/fastmod_rubric_sources.txt'));
             $selection = new \ForumRewrite\Scoring\FastmodSelection($appRoot);
             $config = \ForumRewrite\Scoring\FastScoringConfig::fromPrivateConfig([]);
             assertSame(['meta'], $selection->composition($config)['ids']);
@@ -108,6 +121,7 @@ final class WriteApiSmokeTest
             $anonymous = $this->renderMethod($application, 'GET', '/tools/fastmod/');
             assertStringNotContains('data-fastmod-form', $anonymous);
             assertStringContains('fastmod-prompt-meta', $anonymous);
+            assertStringContains('name="sources[meta]" value="llm" checked disabled>', $anonymous);
             assertStringContains('root-approved identity', $anonymous);
             $_POST = ['rubrics' => ['meta']];
             $denied = json_decode($this->renderMethod($application, 'POST', '/api/prepare_fastmod_rubrics'), true);
@@ -117,6 +131,8 @@ final class WriteApiSmokeTest
             assertStringContains('data-fastmod-form', $authorized);
             assertStringNotContains('<dialog', $authorized);
             assertStringContains('/assets/fastmod.', $authorized);
+            assertStringContains('name="sources[meta]" value="llm" checked>', $authorized);
+            assertStringContains('name="sources[meta]" value="local">', $authorized);
         } finally {
             $_COOKIE = $cookies;
             $_POST = $post;

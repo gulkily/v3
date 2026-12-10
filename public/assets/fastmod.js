@@ -15,7 +15,8 @@
     event.preventDefault();
     if (pending) return;
     status.hidden = false;
-    var selected = Array.from(form.querySelectorAll('input:checked')).map(function (input) { return input.value; });
+    var selected = Array.from(form.querySelectorAll('input[name="rubrics[]"]:checked')).map(function (input) { return input.value; });
+    var sources = Array.from(form.querySelectorAll('input[type="radio"]:checked')).map(function (input) { return [input.name, input.value]; });
     if (!selected.length) { status.textContent = 'Enable at least one rubric.'; return; }
     pending = true;
     form.querySelectorAll('button, input').forEach(function (control) { control.disabled = true; });
@@ -23,7 +24,7 @@
     try {
       if (!window.ForumBrowserSigning) throw new Error('Browser signing is unavailable. Reload and try again.');
       await window.ForumBrowserSigning.ensureActionIdentity(null, null);
-      var fields = selected.map(function (id) { return ['rubrics[]', id]; });
+      var fields = selected.map(function (id) { return ['rubrics[]', id]; }).concat(sources);
       var prepared = await request('/api/prepare_fastmod_rubrics', fields);
       var signature = await window.ForumBrowserSigning.signCanonicalRecord(prepared.canonical_record);
       await request('/api/finalize_fastmod_rubrics', { prepare_token: prepared.prepare_token,

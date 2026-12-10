@@ -147,3 +147,27 @@ Extended estimates: enabled
 - Estimate details: model change and folds small; labeling and replay most of it; uncertainty medium until the production run.
 
 *— Claude · 2026-11-22 UTC · Model: claude-opus-5-5*
+
+## Stage 6 - Meta source setting
+
+**Original estimate: 0.10**
+**Retrospective: 0.09**
+
+- Entry (2026-12-10): the maintainer started Stage 6 without a production report from Stage 5 Revision 2; production `meta-status` showed no local model yet. He wants meta tags from the local model only, never from the LLM, and approved one change to the plan: **no fallback to LLM scores** when the model is missing. Storage changes: none in the read model; one new private settings file.
+- Changes:
+  - New `FastmodRubricSources`: `state/private/fastmod_rubric_sources.txt`, `Key: value` (`Meta: local`), mode 0600, written atomically. CONTRIBUTING's format rule replaced the plan's `fastmod_rubric_sources.json`. A missing file or line means `llm`; only `meta` can be `local`.
+  - The signed `prepare_fastmod_rubrics` record carries `sources`; finalize saves them beside the rubric selection, so the rubric revision doesn't change. A record with no sources (including one signed before this change) leaves the saved sources alone.
+  - `FastmodDerivedTags::mappings($private, $projectRoot)`: with Local, the meta mapping takes the current model's build and threshold (`FASTMOD_META_THRESHOLD` doesn't apply). No model, or a model without a threshold, gives no meta mapping and logs why. `candidates()` reads `local_rubric_scores` for that build; legacy suppressions still exclude. Local tags don't need the Meta rubric selected, so unticking it stops LLM meta scoring without losing tags. Without a project root, mappings stay LLM (existing callers and tests).
+  - `FastmodMetaRead::forApplication()` passes the project root, so live pages, static and offline builds all follow the source.
+  - Tools → Fastmod: "Meta tags from" radio pair (LLM scores / Local model) under the meta rubric, disabled for viewers who can't manage Fastmod; `fastmod.js` sends it with the rubrics.
+  - `meta-status` gains `Meta source`; with Local it drops the LLM `Threshold` line and counts local candidates.
+  - Runbook and reference: local source section, setup commands, no-fallback rule.
+- Verification:
+  - `./v3 test --smoke FastmodDerivedTagsTest FastmodTaggingFlagTest FastmodRubricsTest FastmodMetaTest LocalMetaPageTest LocalMetaSweepTest LocalMetaTrainingTest LocalMetaModelTest FastmodScoreTransferTest WriteApiSmokeTest::testFastmodPanelAndSignedSelectionPersistWithoutContentWrites`: 554 run, 554 passed.
+  - New tests: local source reads only the current build at the model's threshold, ignores LLM scores, honours suppression, and gives no tags with no model or no threshold; sources file default, save, parse errors and rejected values; signed save with sources, invalid source refused at prepare, sourceless record keeps the saved source; page radios for operators and disabled for anonymous viewers.
+  - `node tests/browser/fastmod.mjs`: passed, including Local then LLM through the signed form and no horizontal overflow at 390 and 1280 px (Gloss; screenshot checked at 390 px). Other themes not checked for the new radios.
+  - Full suite not run.
+- Notes: new roots get local scores from the next sweep, not at publish; that's Stage 7. Stage 5's production gate is still open: the maintainer runs `local-train` on production and reads the report.
+- Estimate details: scope as Step 3 Stage 6 minus the fallback; uncertainty low.
+
+*— Claude · 2026-12-10 UTC · Model: claude-opus-5-5*
