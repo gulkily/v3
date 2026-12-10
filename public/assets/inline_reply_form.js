@@ -29,8 +29,64 @@
         });
       });
     }
-    composer.addEventListener('focusin', sync);
-    composer.addEventListener('focusout', function () { window.setTimeout(sync, 0); });
+    // Focus leaves the editor when a pointer is pressed elsewhere. Collapsing then would
+    // move the page under the held pointer, so the release lands on something else and
+    // the click is lost. Wait for the click, then collapse without moving what was clicked.
+    let pressed = null;
+    let collapseAfterPress = false;
+    let spacer = null;
+    function dropSpacer() {
+      if (spacer) { spacer.remove(); spacer = null; }
+    }
+    function settle() {
+      const anchor = pressed && pressed.isConnected ? pressed : null;
+      pressed = null;
+      if (!collapseAfterPress) return;
+      collapseAfterPress = false;
+      const before = anchor ? anchor.getBoundingClientRect().top : 0;
+      const height = composer.getBoundingClientRect().height;
+      const root = document.documentElement;
+      const nearBottom = window.scrollY + window.innerHeight >= root.scrollHeight - height;
+      sync();
+      const lost = height - composer.getBoundingClientRect().height;
+      if (lost < 1) return;
+      // At the end of the page the shorter document would pull the scroll position up;
+      // hold its height until the space scrolls out of view or the editor is used again.
+      if (nearBottom) {
+        dropSpacer();
+        spacer = document.createElement('div');
+        spacer.setAttribute('aria-hidden', 'true');
+        spacer.style.height = lost + 'px';
+        composer.after(spacer);
+      }
+      if (anchor) {
+        const moved = anchor.getBoundingClientRect().top - before;
+        if (Math.abs(moved) >= 1) window.scrollBy(0, moved);
+      }
+    }
+    document.addEventListener('pointerdown', function (event) {
+      pressed = composer.contains(event.target) ? null : event.target;
+    }, true);
+    function release() {
+      if (pressed) window.setTimeout(settle, 0);
+    }
+    window.addEventListener('pointerup', release, true);
+    window.addEventListener('pointercancel', release, true);
+    window.addEventListener('blur', release);
+    window.addEventListener('scroll', function () {
+      if (spacer && spacer.getBoundingClientRect().top >= window.innerHeight) dropSpacer();
+    }, {passive: true});
+    composer.addEventListener('focusin', function () {
+      collapseAfterPress = false;
+      dropSpacer();
+      sync();
+    });
+    composer.addEventListener('focusout', function () {
+      window.setTimeout(function () {
+        if (pressed) collapseAfterPress = true;
+        else sync();
+      }, 0);
+    });
     composer.addEventListener('input', sync);
     composer.addEventListener('change', sync);
     new MutationObserver(sync).observe(composer, {subtree: true, attributes: true, attributeFilter: ['hidden', 'data-kind']});

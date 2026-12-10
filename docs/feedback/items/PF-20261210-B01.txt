@@ -1,0 +1,15 @@
+ID: PF-20261210-B01
+Title: Clicking the activity drawer after focusing an empty reply box misses and the page jumps
+Kind: bug
+Workflow: blocked
+Created: 2026-12-10
+Evidence: locally-verified
+
+Request:
+"click inside the reply textarea so that it expands, don't enter any text (must be empty) then click the activity drawer expando ... actual: the page jumps around because the reply form is at the bottom of the page the activity drawer does not expand, because the click misses it (?)"
+
+Sources:
+- https://zenmemes.com/threads/thread-20261210032359-cc30178d
+
+Notes:
+2026-12-10: Claude, branch fix/reply_blur_drawer_click (one-shot docs/plans/reply_blur_drawer_click/). Cause: public/assets/inline_reply_form.js collapsed the empty box on focusout, which fires on pointer down, so the page shrank under the held pointer and the release missed the drawer. Fix waits for the click, then collapses and keeps the clicked control in place. Replayed on the live thread page with the patched script: drawer opens, 0px movement (273px and no open before). Blocked on review and deployment.
