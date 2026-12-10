@@ -3948,6 +3948,9 @@ PHP;
         assertStringContains('data-role="offline-health-status"', $health);
         assertStringContains('data-role="open-saved-archive"', $health);
         assertStringContains('data-action="refresh-offline-reader"', $health);
+        assertStringContains('<h2>Report</h2>', $health);
+        assertStringContains('data-role="offline-health-report"', $health);
+        assertStringContains('data-action="copy-offline-health-report"', $health);
         assertStringContains('/assets/tool-details.', $health);
         assertStringContains('/assets/offline_health.', $health);
         assertStringMatches('#data-runtime-url="/assets/sql-wasm\.[a-f0-9]{12}\.wasm"#', $health);
@@ -3981,6 +3984,10 @@ PHP;
         assertStringContains('setHealthStatus("ready", "READY")', $healthScript);
         assertStringContains('navigator.serviceWorker.getRegistrations()', $healthScript);
         assertStringContains('cache.match(absoluteUrl(url), { ignoreVary: true })', $healthScript);
+        // Same asset rule as the service worker, or PARTIAL never clears (/llms.txt, manifest?v=).
+        assertStringContains('url.pathname.indexOf("/assets/") === 0', $healthScript);
+        assertStringContains('Not ready because: ', $healthScript);
+        assertStringContains('Offline reading check, ', $healthScript);
     }
 
     public function testOutboxRouteIsAvailableFromToolsWithLocalStorageAssets(): void
