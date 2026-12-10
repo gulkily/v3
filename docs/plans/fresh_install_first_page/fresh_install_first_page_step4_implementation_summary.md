@@ -74,3 +74,37 @@ Step 4 entry projection: **0.6**, Step 3 reaffirmed (2026-12-09). Planning gate:
 - Estimate details: original scope as planned plus the naming sweep (same documentation goal); no scope change.
 
 *— Claude · 2026-12-09 UTC · Model: claude-opus-5-5 (configured; serving model unverified)*
+
+## Stage 4 - Replay and close-out
+
+**Original estimate: 0.15**
+**Retrospective stage work: 0.1**
+
+- Changes:
+  - `tests/FreshLocalCopyTest.php`: the inserts name their column (`SqlInsertColumnsTest` caught the bare `INSERT INTO threads VALUES`).
+  - Feedback item PF-20261130-F10: `Workflow: blocked`, `Evidence: locally-verified`, and a dated note. It stays blocked until merge and the maintainer's check.
+  - The fresh install checklist (Resume here, item 1 status, reuse inventory), a cross-reference line in basic-first item 8, and the ledger closeout.
+- Verification:
+  - Passed: a fresh checkout of `4cc335f0` with `./v3 start 127.0.0.1:8124` in an 80-column terminal (`script`). The header reads `http://127.0.0.1:8124/  |  dev /local/  |  fresh2  |  req 0  5xx 0` (66 characters).
+  - Passed: the Chromium replay (`replay.js`, scratch).
+    - `/` shows the welcome, again once the service worker is ready.
+    - The known-user habit: from `/`, Tools shows "Local development", which opens `/local/` with its import card.
+    - A first thread posted through the ordinary form with JavaScript off lands on its thread page, and `/` is then the board with that thread.
+    - With the service worker, `/` online is the board. Offline it is the Offline Reader, as before this cycle, never the welcome.
+  - Passed: `python3 tests/browser/local_development.py`, a fresh checkout opening `/local/`. It covers every offered theme at 390/1280, JS on and off, failure, retry, the live steps, re-import and the imported thread.
+  - Passed: `./v3 test` (smoke set), 508 passed. The first run failed `SqlInsertColumnsTest` on this cycle's own test; fixed and rerun. This was not a baseline failure.
+  - Passed: final diff review against `origin/main` (33 files, +233/−55, outside plans). No duplication: the fresh rule is in one class, the Tools item reuses the hidden-tools path, and the welcome reuses the shared link partial. Scope matches Steps 2–3 plus the naming sweep.
+  - Inapplicable: deployment. Deployed servers are unchanged except for the `/start/` text, which `BoardListTest` checks.
+  - Not run: a real network import into a fresh checkout in this workspace. A finished import ending fresh mode is covered by `LocalDevelopmentImportTest`: a report file in the HTTP test, and a real local import in `local_development.py`.
+  - **Pending:** Ilya's check on his laptop (fresh clone and his existing clone), the known-user acceptance condition.
+- Notes:
+  - Full suite not run, per the maintainer's standing preference (smoke set plus changed tests).
+- Estimate details: original scope as planned; no revisions.
+
+*— Claude · 2026-12-09 UTC · Model: claude-opus-5-5 (configured; serving model unverified)*
+
+## Cycle retrospective
+
+**Retrospective cycle assessment: 0.65** (projected 0.6 at Steps 1–4). The naming sweep in Stage 3 and the insert fix in Stage 4 added a little; nothing changed scope. Measured time: unknown. Maintainer comfortable-fit judgment: pending.
+
+*— Claude · 2026-12-09 UTC · Model: claude-opus-5-5 (configured; serving model unverified)*

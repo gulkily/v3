@@ -18,12 +18,12 @@ final class FreshLocalCopyTest
         $fresh = static fn (): bool => (new FreshLocalCopy(new LastImportSummary($root), static fn (): PDO => $pdo))->isFresh();
 
         assertTrue($fresh(), 'An empty copy (the seed thread deleted) is fresh.');
-        $pdo->exec("INSERT INTO threads VALUES ('root-001')");
+        $pdo->exec("INSERT INTO threads (root_post_id) VALUES ('root-001')");
         assertTrue($fresh(), 'The seed thread alone is fresh.');
         mkdir($root . '/.git/instance-import/preview');
         file_put_contents($root . '/.git/instance-import/preview/report.json', json_encode(['preview' => true, 'source' => 'https://zenmemes.com']));
         assertTrue($fresh(), 'A preview installs nothing.');
-        $pdo->exec("INSERT INTO threads VALUES ('thread-new')");
+        $pdo->exec("INSERT INTO threads (root_post_id) VALUES ('thread-new')");
         assertTrue(!$fresh(), 'A new thread ends it.');
         $pdo->exec("DELETE FROM threads WHERE root_post_id = 'thread-new'");
         mkdir($root . '/.git/instance-import/done');

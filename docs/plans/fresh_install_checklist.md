@@ -6,13 +6,14 @@ Started from [plain_default_site](plain_default_site/plain_default_site_step4_im
 
 ## Resume here
 
-Next: item 1 `fresh_install_first_page`, Step 4 (implementation). Steps 1–3 approved on 2026-12-09; the [Step 3 plan](fresh_install_first_page/fresh_install_first_page_step3_development_plan.md) has four stages. Branch `feat/fresh-install-first-page`. Last session: 2026-12-09.
+Next: the maintainer reviews item 1 `fresh_install_first_page` (all four stages done 2026-12-09 on branch `feat/fresh-install-first-page`, no PR yet; [Step 4 summary](fresh_install_first_page/fresh_install_first_page_step4_implementation_summary.md)) and checks `/` on a fresh clone and on his existing clone. Then item 2 `first_root_bootstrap`, Step 1: its button belongs on the welcome (`templates/pages/getting_started.php`, as a first step), which has no placeholder for it yet. Last session: 2026-12-09.
 
 ## Reuse inventory
 
 Read at `71ff272`; re-checked for item 1 at `edf2e45` (no entries changed; `getting_started_links.php` is now shared by `/start/` and `/local/`, and Tools has a Developer group). Each item re-checks its own part before planning.
 
-- `src/ForumRewrite/Http/LocalDevelopmentPageController.php` with `LocalDevelopmentImport` and `LocalDevelopmentRemote`: the local development page that replaces `/` on a local server, including "Import public content" and its status card.
+- `src/ForumRewrite/Http/LocalDevelopmentPageController.php` with `LocalDevelopmentImport` and `LocalDevelopmentRemote`: the Local development page at `/local/` on a local server (since item 1; it used to replace `/`), including "Import public content" and its status card.
+- `FreshLocalCopy` and `templates/pages/getting_started.php` (item 1): `/` on a fresh local copy is the Getting started welcome; the fresh rule is no import and no thread besides `root-001`.
 - `src/ForumRewrite/SiteProfileRegistry.php`: the `plain` default profile; `gettingStarted` (the `/start/` page) and `tour` flags as the pattern for per-profile pages.
 - `resources/local_seed/` and `LocalRepositoryBootstrap`: what a new install's repository starts with (one demo thread "Hello world", a reply, a demo operator key).
 - `resources/known_instances.txt`: import sources offered locally (zenmemes.com for now; meant to grow into a list of common providers).
@@ -26,7 +27,7 @@ Estimates are whole-cycle projections and are never summed. Mode leans are plans
 
 - [ ] **1. `fresh_install_first_page`** (staged) — a fresh `./v3 start` opens on a page chosen for someone who just installed v3; the local development page stays reachable for development work. PF-20261130-F10.
   - Why staged: which page, and how it relates to basic-first's signal page, is the maintainer's choice.
-  - Status: Step 1 approved 2026-12-09 (Option B, estimate 0.6); Step 2 approved 2026-12-09; Step 3 approved 2026-12-09; Step 4 in progress.
+  - Status: Steps 1–3 approved 2026-12-09 (Option B, estimate 0.6); Step 4 done 2026-12-09, awaiting the maintainer's review and merge.
 - [ ] **2. `first_root_bootstrap`** (staged) — on a fresh local install, the first person makes their browser key a root key from the page in a click or two, without importing content first. PF-20261130-F09.
   - Why staged: what proves "first person" on a local install, and how it differs from a public server, needs a decision. Likely lives on item 1's page.
   - Status: not started.
