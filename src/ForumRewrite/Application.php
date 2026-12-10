@@ -2265,7 +2265,13 @@ final class Application
 
     private function renderAbout(): string
     {
-        return (new AboutPageController($this->renderPageTemplate(...)))->render();
+        $flags = $this->featureFlags();
+
+        return (new AboutPageController($this->renderPageTemplate(...), [
+            'backup' => $flags->isEnabled(\ForumRewrite\Support\FeatureFlags\FeatureFlagRegistry::TEXT_BACKUP_ENABLED)
+                || $flags->isEnabled(\ForumRewrite\Support\FeatureFlags\FeatureFlagRegistry::IMAGE_BACKUP_ENABLED),
+            'agent' => $this->renderer()->agentPageEnabled(),
+        ]))->render();
     }
 
     private function activityPageController(): ActivityPageController

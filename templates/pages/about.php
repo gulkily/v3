@@ -3,13 +3,12 @@
   <article class="card about-sections"<?= \ForumRewrite\View\LayerSetting::active() ? ' data-pi-scope' : '' ?>>
     <?= $partial('partials/dialog_pi.php', ['piId' => 'about']) ?>
 <?php if ($aboutContent['short']): ?>
-<?php // Trusted inline markup from ProfilePresentationContent::EDITORIAL or a resources/about/ file (repository only, no runtime write path); see the note below. ?>
     <section class="about-section" data-about-section="intro">
 <?php foreach ($aboutContent['shortParagraphs'] as $paragraph): ?>
-      <p><?= $paragraph ?></p>
+      <p><?= $paragraph /* trusted markup: EDITORIAL or resources/about/, no runtime write path */ ?></p>
 <?php endforeach; ?>
 <?php if (!empty($layeredInterfaceEnabled) && ($aboutContent['layerHelp'] ?? null) !== null): ?>
-      <p data-layer-help><?= $aboutContent['layerHelp'] ?></p>
+      <p data-layer-help><?= $aboutContent['layerHelp'] /* trusted markup: EDITORIAL */ ?></p>
 <?php endif; ?>
     </section>
 <?php else: ?>
@@ -34,11 +33,12 @@
       <p><?= $e($paragraph) ?></p>
 <?php endforeach; ?>
     </section>
-<?php if ($aboutContent['showHackableSection']): ?>
+<?php if ($aboutContent['hackableParagraphs'] !== []): ?>
     <section class="about-section" data-about-section="hackable">
-      <h2>Hackable by design</h2>
-      <p>chouse is built to be changed. Its open code and legible data make it easy to build tools, experiments, and new ways of participating on top of the forum.</p>
-      <p>Bring an idea, make a fork, or add a small feature: the site is a shared foundation, not a finished product.</p>
+      <h2><?= $e($aboutContent['hackableHeading']) ?></h2>
+<?php foreach ($aboutContent['hackableParagraphs'] as $paragraph): ?>
+      <p><?= $e($paragraph) ?></p>
+<?php endforeach; ?>
     </section>
 <?php endif; ?>
 <?php endif; ?>
@@ -47,8 +47,6 @@
       <h2>Explore the site</h2>
       <ul>
 <?php foreach ($aboutContent['advancedLinks'] as $link): ?>
-<?php if (($link['requires'] ?? '') === 'backup' && !$textBackupEnabled && !$imageBackupEnabled) continue; ?>
-<?php if (($link['requires'] ?? '') === 'agent' && !$agentPageEnabled) continue; ?>
         <li><a href="<?= $e($link['href']) ?>"><?= $e($link['label']) ?></a></li>
 <?php endforeach; ?>
       </ul>
@@ -65,30 +63,22 @@
     </section>
 <?php endif; ?>
 <?php if (!$aboutContent['short']): ?>
-<?php
-// graph/participation/portable paragraphs below are rendered without $e()
-// because they carry trusted inline <a> markup (links to /users/,
-// /activity/, /tools/backup/, /api/, /llms.txt). This is safe only
-// because ProfilePresentationContent::EDITORIAL is a private PHP const
-// with no runtime/user write path - never feed user input through these
-// fields.
-?>
     <section class="about-section" data-about-section="graph">
       <h2><?= $e($aboutContent['graphHeading']) ?></h2>
 <?php foreach ($aboutContent['graphParagraphs'] as $paragraph): ?>
-      <p><?= $paragraph ?></p>
+      <p><?= $paragraph /* trusted markup: EDITORIAL, no runtime write path */ ?></p>
 <?php endforeach; ?>
     </section>
     <section class="about-section" data-about-section="participation">
       <h2><?= $e($aboutContent['participationHeading']) ?></h2>
 <?php foreach ($aboutContent['participationParagraphs'] as $paragraph): ?>
-      <p><?= $paragraph ?></p>
+      <p><?= $paragraph /* trusted markup: EDITORIAL, no runtime write path */ ?></p>
 <?php endforeach; ?>
     </section>
     <section class="about-section" data-about-section="portable">
       <h2><?= $e($aboutContent['portableHeading']) ?></h2>
 <?php foreach ($aboutContent['portableParagraphs'] as $paragraph): ?>
-      <p><?= $paragraph ?></p>
+      <p><?= $paragraph /* trusted markup: EDITORIAL, no runtime write path */ ?></p>
 <?php endforeach; ?>
     </section>
 <?php endif; ?>

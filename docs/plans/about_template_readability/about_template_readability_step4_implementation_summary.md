@@ -40,3 +40,21 @@ Planning commits: Step 1 `e27a51d`, Step 2 `5b6f575`, Step 3 `e509993`. Branch: 
   - Each run takes about 25 seconds.
 
 *— Claude · 2026-12-10 UTC · Model: claude-opus-5-5 (configured)*
+
+## Stage 2 - Move decisions out of the template
+
+- Changes:
+  - `AboutPageController.php` takes a map of the features a link can require, which are `backup` and `agent`. It drops "Explore the site" links whose feature is off.
+  - `Application::renderAbout()` builds that map:
+    - `backup` is on when text or image backups are on.
+    - `agent` matches `agentPageEnabled()`.
+  - `about.php` lost its two `continue` lines.
+  - The Hackable heading and paragraphs moved into a `HACKABLE_SECTION` constant in `ProfilePresentationContent.php`. `about()` fills new `hackableHeading` and `hackableParagraphs` fields only for the `chouse` variant. `showHackableSection` stays until Stage 4.
+  - The two trust comments became a short note inside each raw print.
+- Verification:
+  - Passed: the render comparison found zero differences in 384 of 384 files.
+  - The comparison masks one value: the app version, which is the code root's Git `HEAD` hash. It appears in the `app-version` and `page-version` meta tags and in `data-app-version`. `compare.sh` replaces each side's `HEAD` hash before the diff. No other value differs.
+  - Passed: `./v3 test --smoke ProfilePresentationContentTest PresentationProfileMatrixTest LayerSettingTest` ran 525 tests, all passing. The full suite was not run.
+- Notes:
+  - A `<?php … ?>` line followed by a newline prints nothing, so removing the comment lines leaves the output unchanged.
+  - Retrospective stage work: 0.06, matching the original estimate.

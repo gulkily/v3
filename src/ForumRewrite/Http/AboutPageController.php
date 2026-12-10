@@ -22,19 +22,39 @@ final class AboutPageController
 {
     /**
      * @param \Closure(string, array<string, mixed>, string, string, string[]): string $renderPageTemplate
+     * @param array<string, bool> $features Whether each feature an About link can require is on, by `requires` value
      */
-    public function __construct(private readonly \Closure $renderPageTemplate)
-    {
+    public function __construct(
+        private readonly \Closure $renderPageTemplate,
+        private readonly array $features = [],
+    ) {
     }
 
     public function render(): string
     {
+        $aboutContent = ProfilePresentationContent::about(SiteProfileRegistry::active());
+        $aboutContent['advancedLinks'] = $this->availableLinks($aboutContent['advancedLinks']);
+
         return ($this->renderPageTemplate)(
             'about.php',
-            ['aboutContent' => ProfilePresentationContent::about(SiteProfileRegistry::active())],
+            ['aboutContent' => $aboutContent],
             'About',
             'about',
             [],
         );
+    }
+
+    /**
+     * Drops links whose `requires` feature is off, so the template prints every link it gets.
+     *
+     * @param list<array{label:string, href:string, requires?:string}> $links
+     * @return list<array{label:string, href:string, requires?:string}>
+     */
+    private function availableLinks(array $links): array
+    {
+        return array_values(array_filter(
+            $links,
+            fn (array $link): bool => !isset($link['requires']) || ($this->features[$link['requires']] ?? false),
+        ));
     }
 }

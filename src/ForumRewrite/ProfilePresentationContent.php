@@ -51,6 +51,15 @@ final class ProfilePresentationContent
     /**
      * @var array<string, array{communityHeading:string, communityParagraphs:list<string>, docsIntro:string, architectureTitle:string, busyTitle:string, busyHeading:string, busyMessage:string, socialLinks:list<array{label:string, url:string}>, introText:string, graphHeading:string, graphParagraphs:list<string>, participationHeading:string, participationParagraphs:list<string>, portableHeading:string, portableParagraphs:list<string>}>
      */
+    /** The About section the `chouse` About variant adds after the community section. */
+    private const HACKABLE_SECTION = [
+        'heading' => 'Hackable by design',
+        'paragraphs' => [
+            'chouse is built to be changed. Its open code and legible data make it easy to build tools, experiments, and new ways of participating on top of the forum.',
+            'Bring an idea, make a fork, or add a small feature: the site is a shared foundation, not a finished product.',
+        ],
+    ];
+
     private const EDITORIAL = [
         'plain' => [
             'agentPrompts' => self::AGENT_PROMPTS,
@@ -229,7 +238,7 @@ final class ProfilePresentationContent
      * and social links only, or the ones in its `aboutFile` when it names
      * one; its editorial entry need not carry the other About copy.
      *
-     * @return array{title:string, short:bool, shortParagraphs:list<string>, layerHelp:?string, advancedLinks:list<array{label:string, href:string, requires?:string}>, description:string, buildExample:?array{text:string, threadHref:string, changeHref:string}, introduction:string, communityHeading:string, communityParagraphs:list<string>, showHackableSection:bool, socialLinks:list<array{label:string, url:string}>, graphHeading:string, graphParagraphs:list<string>, participationHeading:string, participationParagraphs:list<string>, portableHeading:string, portableParagraphs:list<string>}
+     * @return array{title:string, short:bool, shortParagraphs:list<string>, layerHelp:?string, advancedLinks:list<array{label:string, href:string, requires?:string}>, description:string, buildExample:?array{text:string, threadHref:string, changeHref:string}, introduction:string, communityHeading:string, communityParagraphs:list<string>, showHackableSection:bool, hackableHeading:string, hackableParagraphs:list<string>, socialLinks:list<array{label:string, url:string}>, graphHeading:string, graphParagraphs:list<string>, participationHeading:string, participationParagraphs:list<string>, portableHeading:string, portableParagraphs:list<string>}
      */
     public static function about(array $profile): array
     {
@@ -253,6 +262,8 @@ final class ProfilePresentationContent
                 'communityHeading' => '',
                 'communityParagraphs' => [],
                 'showHackableSection' => false,
+                'hackableHeading' => '',
+                'hackableParagraphs' => [],
                 'socialLinks' => $file['links'] ?? $editorial['socialLinks'],
                 'graphHeading' => '',
                 'graphParagraphs' => [],
@@ -275,6 +286,8 @@ final class ProfilePresentationContent
             'communityHeading' => $editorial['communityHeading'],
             'communityParagraphs' => $editorial['communityParagraphs'],
             'showHackableSection' => $variant === 'chouse',
+            'hackableHeading' => $variant === 'chouse' ? self::HACKABLE_SECTION['heading'] : '',
+            'hackableParagraphs' => $variant === 'chouse' ? self::HACKABLE_SECTION['paragraphs'] : [],
             'socialLinks' => $editorial['socialLinks'] ?? [],
             'graphHeading' => $editorial['graphHeading'],
             'graphParagraphs' => $editorial['graphParagraphs'],
