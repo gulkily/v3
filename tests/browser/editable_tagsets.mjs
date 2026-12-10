@@ -97,10 +97,10 @@ try {
     await page.locator('[data-tagsets-preview]').click();
     await page.waitForFunction(() => !document.querySelector('[data-tagsets-save]').disabled);
     assert.equal(await page.getByText('would lose their buttons').count(), 0);
-    assert.match(await page.locator('[data-tagsets-result]').innerText(), /attend → going/);
+    assert.match(await page.locator('[data-tagsets-result]').innerText(), /going → #attend/);
     await Promise.all([page.waitForEvent('load', { timeout: 30000 }), save.click()]);
     assert.match(await page.locator('.tag-unlocks-page').innerText(), /set on this site/);
-    assert.match(await page.locator('.tag-unlocks-sets').first().innerText(), /#event[\s\S]*attend → going[\s\S]*interested/);
+    assert.match(await page.locator('.tag-unlocks-sets').first().innerText(), /#event[\s\S]*going → #attend[\s\S]*interested/);
     assert.ok(existsSync(join(root, 'repository/records/instance/tagsets.txt')));
 
     await page.goto(`${base}/threads/${event}`);

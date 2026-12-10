@@ -69,8 +69,10 @@
       rule.appendChild(element("span", "tag-unlocks-parent", "#" + set.parent));
       rule.appendChild(element("span", "tag-unlocks-arrow", "unlocks"));
       set.unlocks.forEach(function (tag) {
-        var chip = element("span", "tag-unlocks-tag", tag);
-        if (set.labels && set.labels[tag]) chip.appendChild(element("span", "tag-unlocks-label", " → " + set.labels[tag]));
+        // A labelled tag reads the way a press goes: the button word, then the tag it adds.
+        var labelled = set.labels && set.labels[tag];
+        var chip = element("span", "tag-unlocks-tag", labelled ? "#" + tag : tag);
+        if (labelled) chip.insertBefore(element("span", "tag-unlocks-label", set.labels[tag] + " → "), chip.firstChild);
         rule.appendChild(chip);
       });
       item.appendChild(rule);

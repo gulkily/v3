@@ -10,7 +10,7 @@ Extended estimates: enabled. No alternatives or work units, so no unit estimates
 
 Storage changes: none
 
-Status: planned; next permitted action: implement on `fix/tag-unlock-labels`.
+Status: implemented and committed; next permitted action: push and PR (another session), then maintainer review.
 
 Original request: feedback item [PF-20261210-B07](../../feedback/items/PF-20261210-B07.txt), "Tag Unlocks labels read backwards": "i still think this looks backwards" (screenshot of a tagset label shown as `claimed -> claim`). Claude's analysis (reply-20261210051819-a0f32ef4): the page prints each label as `tag → word`, which reads as if the tag is renamed; a press goes the other way (press claim, the post gets #claimed). Suggested: `Claim -> #claimed`; the `Labels:` line in `resources/tagsets.txt` stays. Sources: https://zenmemes.com/threads/thread-20261210045932-fea645a8, https://zenmemes.com/posts/reply-20261210051819-a0f32ef4.
 
@@ -36,20 +36,26 @@ Verification and recovery plan: `./v3 test --smoke TagUnlocksTest EditableTagset
 
 Starting revisions and branch: `fix/tag-unlock-labels` from `origin/main` `756ed5a`.
 
-Planning commit: pending.
+Planning commit: `95d7235` (plan only, before any implementation).
 
 Dated execution history:
-- 2026-12-10: intake; record written before implementation.
+- 2026-12-10: intake; record written and committed before implementation (95d7235).
+- 2026-12-10: implemented as planned. The template prints `<span class="tag-unlocks-label">claim → </span>#claimed` inside the same `tag-unlocks-tag` chip; the editor script builds the same order (label span inserted before the `#tag` text). `TagUnlocksTest` asserts the new markup for all three shipped labels; `tests/browser/editable_tagsets.mjs` now expects `going → #attend` in the preview and the saved list.
+- 2026-12-10: searched for other places that print a label with its tag (templates, assets, docs): only these two. The thread buttons print the word alone and are unchanged.
 
 Study history:
 - 2026-12-10 UTC, intake and execution entry, scope v1. Projected whole cycle 0.08, R1/P2, single exposed Claude rater, after reading both printing places, the tests that assert them and the tagset_labels Step 4 summary (inspection preceded the score).
+- 2026-12-10 UTC, closeout. Retrospective 0.08; delivered as scoped, no revisions or split. Active work time not measured. Maintainer fit judgment pending.
 
-Outcome: pending.
+Outcome: Tag Unlocks' "What unlocks what" list and the editor's preview show `claim → #claimed`, `resolve → #resolved`, `close → #closed` (and `going → #attend` for a custom label); unlabelled tags such as `open` are unchanged. The `Labels:` format, parsing and thread buttons are unchanged.
 
-Verification: pending.
+Verification:
+- `./v3 test --smoke TagUnlocksTest EditableTagsetsTest`: 524 run, 524 passed, including the updated `TagUnlocksTest::testToolsPageListsTagsetsAndMarkedPosts`.
+- `php -l templates/pages/tag_unlocks.php`, `node --check` on `tag_unlocks_edit.js` and `editable_tagsets.mjs`, `git diff --check`, `./v3 feedback check`, `./v3 feedback index`.
+- Not verified: `node tests/browser/editable_tagsets.mjs` (the preview text and its theme and phone/desktop fit checks) did not run: this session has `playwright-core` but no Chromium, and installing one was out of scope. The preview's new order is covered only by the script change and `node --check`; the rendered page by the PHP test. No screenshots. Full suite not run.
 
-Final review: pending.
+Final review: diff limited to the two printing places, the two tests that assert the text, this record, the index, ledger, debug log and the item. No CSS, dependency, schema or deployment change.
 
-Commit/merge/publication status: not committed beyond the planning commit; not pushed, merged or deployed.
+Commit/merge/publication status: planning commit 95d7235; completion commit pending at the time of writing (see the PR); not pushed, merged or deployed.
 
 Attribution: Claude, 2026-12-10 UTC.
