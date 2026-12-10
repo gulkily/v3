@@ -2,7 +2,7 @@
 
 # Step 1: Solution Assessment — Three Taps
 
-Cycle: `v3/three_taps`. New cycle, planned by voice. Revised four times. Approved 2026-12-09. Epic: [Three Taps checklist](./three_taps_checklist.md).
+Cycle: `v3/three_taps`. New cycle, planned by voice. Revised four times. Approved 2026-12-09. Epic: [Three Taps checklist](../three_taps_checklist.md).
 
 ## Original Query
 
@@ -94,7 +94,7 @@ Like A, but the first tap prepares a browser key, so the visitor returns as the 
 
 Option A as the vertical slice: three taps, a real progress step, twelve archetype threads seeded from the starter content package, and one archetype-chosen action. Interest sub-archetypes change only a line of the welcome and the draft. The durable top-level post stays small: the feature's name, a short intro paragraph and a blessing.
 
-The whole outcome spans several cycles, so it is tracked in the [Three Taps epic checklist](./three_taps_checklist.md): the content package, subthreads to group the twelve threads under one parent, and Option C. The twelve descriptions, the welcome lines and the starter posts belong in Step 2.
+The whole outcome spans several cycles, so it is tracked in the [Three Taps epic checklist](../three_taps_checklist.md): the content package, subthreads to group the twelve threads under one parent, and Option C. The twelve descriptions, the welcome lines and the starter posts belong in Step 2.
 
 *— Claude · 2026-12-08 UTC · Model: Claude Opus 5.5 (claude-opus-5-5)*
 *— Revised by Claude · 2026-12-08 UTC · Model: Claude Opus 5.5 (claude-opus-5-5)*

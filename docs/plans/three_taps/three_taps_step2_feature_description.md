@@ -2,7 +2,7 @@
 
 # Step 2: Feature Description — Three Taps
 
-Cycle: `v3/three_taps`, item 1 of the [Three Taps checklist](./three_taps_checklist.md). Step 1 approved 2026-12-09 (Option A, twelve rooms; commit `c1329f7`). Approved 2026-12-09.
+Cycle: `v3/three_taps`, item 1 of the [Three Taps checklist](../three_taps_checklist.md). Step 1 approved 2026-12-09 (Option A, twelve rooms; commit `c1329f7`). Approved 2026-12-09.
 
 Storage changes: none. Rooms are ordinary threads, introductions are ordinary posts, and the answers pick a room in the browser without being stored.
 

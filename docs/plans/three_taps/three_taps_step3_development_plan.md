@@ -2,7 +2,7 @@
 
 # Step 3: Development Plan — Three Taps
 
-Cycle: `v3/three_taps`, item 1 of the [Three Taps checklist](./three_taps_checklist.md). Step 2 approved 2026-12-09 (commit `ff176be`). Draft, not approved.
+Cycle: `v3/three_taps`, item 1 of the [Three Taps checklist](../three_taps_checklist.md). Step 2 approved 2026-12-09 (commit `ff176be`). Approved 2026-12-09.
 
 Storage changes: none. Rooms are ordinary threads found by a `room-<key>` tag; introductions are ordinary replies; answers live only in the page address.
 

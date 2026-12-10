@@ -4,12 +4,12 @@ Coordination record for Three Taps: a newcomer answers three one-tap questions a
 
 ## Resume here
 
-Next: item 1 `three_taps` (staged), Step 3 drafted; waiting on "Approved Step 3" and open questions 1–3 in it. Branch `three-taps` from `main`. Last session: 2026-12-09.
+Next: item 1 `three_taps` (staged), Step 4 implementation, Stage 1. Branch `three-taps` from `main`. Last session: 2026-12-09.
 
 ## Items
 
-- [ ] **1. `three_taps`** (staged) — the flow: three taps, a real "finding your people" step, landing in the archetype thread, one archetype-chosen action. [Step 1](./three_taps_step1_solution_assessment.md)
-  - Status: Step 1 approved 2026-12-09 (commit `c1329f7`); [Step 2](./three_taps_step2_feature_description.md) approved 2026-12-09; [Step 3](./three_taps_step3_development_plan.md) drafted.
+- [ ] **1. `three_taps`** (staged) — the flow: three taps, a real "finding your people" step, landing in the archetype thread, one archetype-chosen action. [Step 1](./three_taps/three_taps_step1_solution_assessment.md)
+  - Status: Step 1 approved 2026-12-09 (commit `c1329f7`); [Step 2](./three_taps/three_taps_step2_feature_description.md) approved 2026-12-09; [Step 3](./three_taps/three_taps_step3_development_plan.md) approved 2026-12-09 with its default answers to the open questions; Step 4 in progress.
 - [ ] **2. `three_taps_starter_content`** (staged) — a starter content package shipped with the feature: the durable top-level post, the twelve archetype descriptions and starter posts. Not site-specific, seeded as real posts before the first visitor, replaceable by a site later.
   - Status: not started.
 - MVP line: items 1–2.
@@ -31,6 +31,7 @@ Next: item 1 `three_taps` (staged), Step 3 drafted; waiting on "Approved Step 3"
 - Picking build or code counts as technical; only those visitors see the repo, PRs and keys. (2026-12-08)
 - Starter posts ship as a content package with the feature, become real posts, and can be replaced later. (2026-12-08)
 - The top-level post is durable, so it stays small: the feature's name, a short intro paragraph and a blessing. (2026-12-08)
+- Lookers get no offer (no follow feature exists); room threads are posted by the site's anonymous author. (Step 3 defaults, approved 2026-12-09)
 - Posting before having an account: whatever the server is set up for. (2026-12-08)
 
 ## Open questions
@@ -40,4 +41,4 @@ Next: item 1 `three_taps` (staged), Step 3 drafted; waiting on "Approved Step 3"
 3. How does a site replace the starter package, and what happens to already-seeded posts when it does? (item 2)
 4. ~~With multiple answers, which room does a visitor land in?~~ Settled by the twelve-room table (2026-12-09).
 5. ~~Do "Mixed feelings" rooms get starter posts?~~ No (2026-12-09).
-6. Final wording of the AI answers. (item 1, before Step 3)
+6. ~~Final wording of the AI answers.~~ Step 3 approved with the default "Into it / Mixed feelings / Not for me" (2026-12-09).
