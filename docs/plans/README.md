@@ -9,6 +9,7 @@ workflow meaning. Missing steps are not reconstructed. Standalone assessments,
 checklists, and proposals remain at the top level or in the collections below.
 
 ## Awaiting review before merge
+- [End-of-page spacer after the reply card](reply_spacer_outside_card/reply_spacer_outside_card_one_shot.md) — one-shot: the blank space that keeps the page from jumping sits below the reply card instead of inside its border.
 - [Empty reply box swallows the next click](reply_blur_drawer_click/reply_blur_drawer_click_one_shot.md) — one-shot: collapsing the empty reply box waits for the click to finish, so the activity drawer opens on the first click and the page doesn't jump.
 - [Layer failure details](layer_failure_details/layer_failure_details_one_shot.md) — one-shot: a failed π switch names the stylesheet URL, page, time, version, trigger, and probes the URL for the HTTP status the error event hides.
 - [Import failure reason](import_failure_reason/import_failure_reason_one_shot.md) — PF-20261122-B01: keep the actual reason instead of elapsed time.

@@ -65,6 +65,14 @@ try {
     assert.equal(await composer.getAttribute('data-inline-reply-expanded'), '0', 'empty composer collapses after the click');
     const after = await summary.boundingBox();
     assert.ok(Math.abs(after.y - before.y) <= 2, `clicked control stays in place after the collapse (${before.y} -> ${after.y})`);
+    // The end-of-page spacer sits after the composer's card, not inside its border.
+    const spacerPlace = await page.evaluate(() => {
+      const root = document.querySelector('[data-compose-root]');
+      const next = root.nextElementSibling;
+      return { inside: root.querySelectorAll('[aria-hidden="true"][style*="height"]').length, after: !!(next && next.getAttribute('aria-hidden') === 'true') };
+    });
+    assert.equal(spacerPlace.inside, 0, 'no spacer inside the composer card');
+    assert.equal(spacerPlace.after, true, 'spacer follows the composer card');
 
     // Keyboard focus changes still collapse right away.
     await page.locator('textarea[name="body"]').focus();
