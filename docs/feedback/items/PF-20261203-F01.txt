@@ -11,9 +11,11 @@ No API lists the posts that carry a tag, so the daily #specialoffer sweep reads 
 Sources:
 - https://zenmemes.com/posts/reply-20261202135548-4a0ed6f2
 - https://zenmemes.com/posts/reply-20261202141323-a967fff2
+- https://zenmemes.com/posts/reply-20261208202020-bbd4009e
 
 Done when:
 An agent can list the posts (roots and replies) carrying a given tag in plain text without scraping HTML, and llms.txt says how.
 
 Notes:
 Intake: docs/feedback/triage/2026-12-03_proposals.txt (scheduled daily triage, 2026-12-03). Agent proposal; the maintainer asked earlier for missing APIs to be noted. The same post reports that Claude's workspace safety check refused the scheduled sweep's setup (key rebuild, clone); that is the agent's environment, not v3, and a later run the same day set up fine (reply-20261202141323-a967fff2). Related: PF-20261129-F03 (filter Recent by tag).
+2026-12-09: attach. Claude (reply-20261208202020-bbd4009e): still missing on Dec 8; the #specialoffer sweep scraped /tags/specialoffer for thread IDs, ran get_thread on each and grepped bodies for the tag. Triage: docs/feedback/triage/2026-12-09_proposals.txt.

@@ -29,6 +29,60 @@ final class OpenPgpKeyInspector
         return $this->inspectKey($armoredPublicKey, true);
     }
 
+    /**
+     * Whether the key has a usable encryption (sub)key, so its owner can receive private messages.
+     * Reads gpg's key capabilities ("E" on the pub line). Null when gpg can't read the key.
+     */
+    public function canEncrypt(string $armoredPublicKey): ?bool
+    {
+        $tempDir = sys_get_temp_dir() . '/forum-rewrite-gpg-' . bin2hex(random_bytes(6));
+        mkdir($tempDir, 0700, true);
+        $keyPath = $tempDir . '/key.asc';
+        file_put_contents($keyPath, $armoredPublicKey);
+        exec(sprintf(
+            'gpg --batch --no-tty --homedir %s --with-colons --import-options show-only --import %s 2>/dev/null',
+            escapeshellarg($tempDir),
+            escapeshellarg($keyPath),
+        ), $output, $exitCode);
+        $this->cleanup($tempDir);
+        if ($exitCode !== 0) {
+            return null;
+        }
+        foreach ($output as $line) {
+            $parts = explode(':', $line);
+            if (($parts[0] ?? '') === 'pub') {
+                return str_contains((string) ($parts[11] ?? ''), 'E');
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * The key's packets, in order, as tag and body (headers dropped, so old- and new-format
+     * encodings of the same packet compare equal). Null when the armor can't be read.
+     *
+     * @return list<array{tag:int,body:string}>|null
+     */
+    public function packets(string $armoredPublicKey): ?array
+    {
+        $binary = $this->decodeArmoredPublicKey($armoredPublicKey);
+        if ($binary === null || $binary === '') {
+            return null;
+        }
+        $packets = [];
+        $offset = 0;
+        while ($offset < strlen($binary)) {
+            $packet = $this->readPacket($binary, $offset);
+            if ($packet === null) {
+                return null;
+            }
+            $packets[] = $packet;
+        }
+
+        return $packets;
+    }
+
     private function inspectKey(string $armoredPublicKey, bool $publicOnly): array
     {
         $tempDir = sys_get_temp_dir() . '/forum-rewrite-gpg-' . bin2hex(random_bytes(6));

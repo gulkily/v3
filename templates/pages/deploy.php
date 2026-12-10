@@ -6,9 +6,11 @@ $task = $s['task'];
 $workerQuiet = in_array($s['worker'], ['stale', 'not_observed', 'failed', 'unavailable'], true);
 $rebuild = $s['rebuild'] ?? null;
 $rebuilding = in_array($rebuild['status'] ?? null, ['queued', 'running'], true);
-$pending = $s['busy'] || $rebuilding || in_array($task['status'] ?? null, ['queued', 'running'], true);
-// Show the read model only while a rebuild is pending or after the last deploy queued one.
-$showRebuild = $rebuilding || ($rebuild['status'] ?? null) === 'failed' || (($latest['Read-Model'] ?? '') === 'queued' && $rebuild !== null);
+$prebuild = $s['prebuild'] ?? null;
+$pending = $s['busy'] || $rebuilding || in_array($task['status'] ?? null, ['queued', 'running'], true) || ($prebuild !== null && !$prebuild['failed']);
+// Show the read model only while a rebuild is pending or after the last deploy queued one. While a
+// deploy prepares, the read-model task is the prebuild's, shown in its own row instead.
+$showRebuild = $prebuild === null && ($rebuilding || ($rebuild['status'] ?? null) === 'failed' || (($latest['Read-Model'] ?? '') === 'queued' && $rebuild !== null));
 $duration = static function (?int $seconds): string {
     if ($seconds === null) {
         return '';
@@ -152,6 +154,25 @@ $summary = implode(' · ', $parts);
           <td><?= $e($workerLabels[$s['worker']] ?? $s['worker']) ?><?php if ($workerQuiet && $canDeploy && ($cronLine ?? null) !== null): ?>
             <?= $copyDetails('Run it every minute with cron', "crontab -e\n" . $cronLine) ?><?php endif; ?></td>
         </tr>
+<?php if ($prebuild !== null): ?>
+        <tr>
+          <th scope="row">Update</th>
+          <td data-deploy-field="prebuild">
+<?php if ($prebuild['failed']): ?>
+            preparing <code><?= $e($short($prebuild['target'])) ?></code> failed<?php if (($rebuild['error'] ?? null) !== null): ?><br><span class="meta"><?= $e($rebuild['error']) ?></span><?php endif; ?>
+            <br><span class="meta">It tries again on its own 15 minutes after failing, up to 3 times a day. Deploy without preparing ships it now and rebuilds the site data afterwards, with the wait page.</span>
+<?php elseif (in_array($prebuild['step'], ['switching', 'code_moved'], true)): ?>
+            switching to <code><?= $e($short($prebuild['target'])) ?></code> now
+<?php else: ?>
+            preparing <code><?= $e($short($prebuild['target'])) ?></code>: rebuilding site data<?php if (($rebuild['progress'] ?? null) !== null): ?> <span class="meta"><?= $e($rebuild['progress']) ?></span><?php endif; ?>
+            <br><span class="meta">The site keeps running and switches on its own when the data is ready.</span>
+<?php endif; ?>
+<?php if ($canDeploy && ($rebuild['log'] ?? []) !== []): ?>
+            <?= $copyDetails('Worker log', implode("\n", $rebuild['log'])) ?>
+<?php endif; ?>
+          </td>
+        </tr>
+<?php endif; ?>
 <?php if ($showRebuild): ?>
         <tr>
           <th scope="row">Site data</th>
@@ -198,10 +219,16 @@ $summary = implode(' · ', $parts);
       <button type="submit" name="action" value="queue" class="deploy-actions__secondary">Queue deploy</button>
       <button type="submit" name="action" value="check" class="deploy-actions__secondary">Check for updates</button>
     </form>
+<?php if ($prebuild !== null): ?>
+    <form method="post" action="/tools/deploy/" class="deploy-actions">
+      <input type="hidden" name="prepare" value="0">
+      <button type="submit" name="action" value="now" class="deploy-actions__secondary">Deploy without preparing</button>
+    </form>
+<?php endif; ?>
 <?php endif; ?>
 <?php endif; ?>
 <?php if ($canDeploy): ?>
-<?php $statusText = ($deployNotice ?? '') !== '' ? $deployNotice : ($queuedAt !== '' ? 'Queued; waiting for the task worker.' : ($pending ? 'A deploy is running.' : '')); ?>
+<?php $statusText = ($deployNotice ?? '') !== '' ? $deployNotice : ($queuedAt !== '' ? 'Queued; waiting for the task worker.' : ($prebuild !== null && !$prebuild['failed'] ? 'Preparing the update; it switches on its own.' : ($pending ? 'A deploy is running.' : ''))); ?>
     <p class="meta" role="status" aria-live="polite" data-deploy-status<?= $statusText === '' ? ' hidden' : '' ?>><?= $e($statusText) ?></p>
 <?php elseif (($deployNotice ?? '') !== ''): ?>
     <p class="meta" role="status"><?= $e($deployNotice) ?></p>

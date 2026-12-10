@@ -1,0 +1,24 @@
+ID: PF-20261208-F13
+Title: Tool buttons light up when they need you
+Kind: feature
+Workflow: untriaged
+Created: 2026-12-08
+Evidence: unknown
+Estimate: 0.25
+Impact: 0.2
+
+Request:
+The maintainer, in a Claude chat: "on the tools page, i want the commonly used links to gradually move to the top, making stuff easier to find gradually at the expense of stuff moving around. also, i want most themes to have colored icons. also, looking for other ideas to make things more findable in a sea of like 50 links. also, the site dashboard should be one line with indicator lights that expands to the current view. log as many tasks as you see necessary, please"
+
+This item is one of Claude's ideas for the "more findable" part: when a cockpit module is lit, the Tools button it links to carries the same small light (for example Deploy when an update is waiting, User Access when keys are pending), so the tool that needs attention stands out among the rest.
+
+Sources:
+- Session: Claude chat, 2026-12-08, "on the tools page, i want the commonly used links to gradually move to the top"
+
+Done when:
+With the operator cockpit on, each Tools button whose module is lit shows a small light in that module's level colour, with the module's short text as its title.
+Unlit modules add nothing; with the cockpit off, Tools is unchanged.
+
+Notes:
+2026-12-08: Claude's suggestion, not yet reviewed by the maintainer. The annunciator already links each lit module to where to act (templates/partials/annunciator.php, StatusModules); this reuses those links to find the matching button. Fits the operator cockpit epic (docs/plans/operator_cockpit_checklist.md).
+Rated by Claude when filed (from the item text and the code; impact awaits the maintainer).

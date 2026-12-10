@@ -13,6 +13,12 @@ Derivation, v1 (do not change; it would change every derived fingerprint):
   private key = SHA256("zenmemes-<name>-v1:" + seed)  (Ed25519 seed)
   key         = OpenPGP v4, EdDSA (algorithm 22, Ed25519), user ID <name>
   created     = 2026-11-06T00:00:00Z unless --created is given
+Encryption subkey (added Dec 2026, agent_dm_keys; the primary key and so the
+fingerprint are unchanged):
+  subkey      = SHA256("zenmemes-<name>-enc-v1:" + seed), X25519 (cv25519, ECDH
+                algorithm 18, SHA-256/AES-128), same creation time, bound by the
+                primary key. It lets the account receive private messages once
+                the key update is published (quill.py enable-dms).
 The fingerprint covers the public key and creation time, so the same inputs
 always give the same fingerprint. Ed25519 signing is deterministic, so the whole
 output file is reproducible too. Standard library only (pure-Python Ed25519,
@@ -22,6 +28,7 @@ import argparse, base64, hashlib, os, struct, sys
 
 DEFAULT_CREATED = 1793923200  # 2026-11-06T00:00:00Z
 OID_ED25519 = bytes.fromhex("2B06010401DA470F01")
+OID_CV25519 = bytes.fromhex("2B060104019755010501")
 
 # --- Ed25519 (RFC 8032 section 5.1) ------------------------------------------
 P = 2**255 - 19
@@ -79,6 +86,26 @@ def ed25519_sign(seed, msg):
     k = int.from_bytes(hashlib.sha512(R + pub + msg).digest(), "little") % L
     return R + ((r + k * a) % L).to_bytes(32, "little")
 
+# --- X25519 (RFC 7748) for the encryption subkey --------------------------------
+def x25519_clamp(k):
+    k = bytearray(k); k[0] &= 248; k[31] &= 127; k[31] |= 64
+    return bytes(k)
+
+def x25519_public(k):
+    scalar = int.from_bytes(x25519_clamp(k), "little")
+    x1, x2, z2, x3, z3, swap = 9, 1, 0, 9, 1, 0
+    for t in reversed(range(255)):
+        bit = (scalar >> t) & 1
+        swap ^= bit
+        if swap: x2, x3, z2, z3 = x3, x2, z3, z2
+        swap = bit
+        A = (x2 + z2) % P; AA = A * A % P; B = (x2 - z2) % P; BB = B * B % P; E = (AA - BB) % P
+        C = (x3 + z3) % P; Dd = (x3 - z3) % P; DA = Dd * A % P; CB = C * B % P
+        x3 = (DA + CB) ** 2 % P; z3 = x1 * (DA - CB) ** 2 % P
+        x2 = AA * BB % P; z2 = E * (AA + 121665 * E) % P
+    if swap: x2, z2 = x3, z3
+    return (x2 * pow(z2, P - 2, P) % P).to_bytes(32, "little")
+
 # --- OpenPGP packets (RFC 4880 + RFC 4880bis legacy EdDSA) ----------------------
 def mpi(b):
     b = b.lstrip(b"\x00") or b"\x00"
@@ -132,9 +159,24 @@ def derive(name, seed, created=DEFAULT_CREATED):
     sig_pkt = packet(2, head + struct.pack(">H", len(unhashed)) + unhashed + digest[:2] +
                      mpi(sig[:32]) + mpi(sig[32:]))
     uid_pkt = packet(13, uid)
+
+    # Encryption subkey: cv25519 ECDH, KDF SHA-256 / AES-128, bound by the primary (0x18, flags 0x0C).
+    ek = x25519_clamp(hashlib.sha256(("zenmemes-%s-enc-v1:" % name).encode() + seed.encode()).digest())
+    sub_body = (b"\x04" + struct.pack(">I", created) + b"\x12" + bytes([len(OID_CV25519)]) +
+                OID_CV25519 + mpi(b"\x40" + x25519_public(ek)) + b"\x03\x01\x08\x07")
+    ssmpi = mpi(ek[::-1])  # OpenPGP stores the X25519 secret big-endian
+    sub_sec_body = sub_body + b"\x00" + ssmpi + struct.pack(">H", sum(ssmpi) & 0xFFFF)
+    bhashed = (subpacket(2, struct.pack(">I", created)) + subpacket(27, b"\x0c") +
+               subpacket(33, b"\x04" + fpr))
+    bhead = b"\x04\x18\x16\x08" + struct.pack(">H", len(bhashed)) + bhashed
+    bdigest = hashlib.sha256(framed + b"\x99" + struct.pack(">H", len(sub_body)) + sub_body +
+                             bhead + b"\x04\xff" + struct.pack(">I", len(bhead))).digest()
+    bsig = ed25519_sign(sk, bdigest)
+    bind_pkt = packet(2, bhead + struct.pack(">H", len(unhashed)) + unhashed + bdigest[:2] +
+                      mpi(bsig[:32]) + mpi(bsig[32:]))
     return (fpr.hex().upper(),
-            armor(packet(5, sec_body) + uid_pkt + sig_pkt, "PRIVATE KEY BLOCK"),
-            armor(packet(6, pub_body) + uid_pkt + sig_pkt, "PUBLIC KEY BLOCK"))
+            armor(packet(5, sec_body) + uid_pkt + sig_pkt + packet(7, sub_sec_body) + bind_pkt, "PRIVATE KEY BLOCK"),
+            armor(packet(6, pub_body) + uid_pkt + sig_pkt + packet(14, sub_body) + bind_pkt, "PUBLIC KEY BLOCK"))
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])

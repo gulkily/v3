@@ -8,6 +8,7 @@
  * @var ?string $rowPlayerLink optional: the link that player plays, left out of the excerpt
  * @var bool $rowBare optional: leave out the reply count and the poster's name (the Music page)
  * @var string $rowAction optional: rendered controls under the player (the Music page's Play next)
+ * @var bool $rowMoreLine optional: one more line for the board's π (tags, last activity, score)
  */
 $subject = $threadTitle($thread);
 $replyCount = (int) $thread['reply_count'];
@@ -51,6 +52,9 @@ $pledgeStatusLabel = match ($pledgeStatus) {
   <p class="thread-row__excerpt"><?= $e($excerpt) ?></p>
 <?php endif; ?>
   <p class="meta thread-row__meta"><?= $rowMeta($thread, 'root_post_created_at', !$rowBare) ?></p>
+<?php if ($rowMoreLine ?? false): ?>
+<?= $partial('partials/thread_more_line.php', ['thread' => $thread]) ?>
+<?php endif; ?>
 <?php if (($rowAdvancedSource ?? null) !== null): ?>
   <p class="meta music-source layer-advanced"><?= $e((string) ($thread['author_label'] ?? '')) ?><?php if ($rowAdvancedSource !== ''): ?> · <a href="<?= $e($rowAdvancedSource) ?>" rel="noopener noreferrer"><?= $e($rowAdvancedSource) ?></a><?php endif; ?></p>
 <?php endif; ?>

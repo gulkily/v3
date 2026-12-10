@@ -2419,6 +2419,66 @@ class LocalWriteService
         }
     }
 
+    /**
+     * A registered key publishes an updated copy of itself (agent_dm_keys): same primary key, every
+     * old packet kept, only validly bound subkeys added. Used to add an encryption subkey, which is
+     * how a key turns on private messages. The request is signed by the key itself, over the
+     * updated armor. Rewrites records/public-keys/openpgp-<FPR>.asc and the key in the identity
+     * record; Git keeps the old bytes.
+     *
+     * @param array<string, mixed> $input
+     * @return array<string, mixed>
+     */
+    public function updatePublicKey(array $input): array
+    {
+        return $this->withTimedWriteLock(function () use ($input): array {
+            $this->assertWritableRepository();
+            $updated = $this->normalizeAsciiBody((string) ($input['public_key'] ?? ''), 'public_key');
+            $signature = $this->normalizeAsciiBody((string) ($input['detached_signature'] ?? ''), 'detached_signature');
+            $fingerprintUpper = $this->keyInspector->inspectPublicOnly($updated)['fingerprint'];
+            $fingerprintLower = strtolower($fingerprintUpper);
+            $identityId = 'openpgp:' . $fingerprintLower;
+            $identityPath = 'records/identity/identity-openpgp-' . $fingerprintLower . '.txt';
+            $publicKeyPath = 'records/public-keys/openpgp-' . $fingerprintUpper . '.asc';
+            if (!is_file($this->repositoryRoot . '/' . $identityPath) || !is_file($this->repositoryRoot . '/' . $publicKeyPath)) {
+                throw new RuntimeException('Key update refused: this key is not registered here. Register it first (prepare_identity).');
+            }
+            KeyRetirement::assertActive($this->repositoryRoot, $identityId);
+            $current = (string) file_get_contents($this->repositoryRoot . '/' . $publicKeyPath);
+            $check = (new \ForumRewrite\Security\KeyUpdateCheck($this->keyInspector))->check($current, $updated);
+            $verification = $this->signatureVerifier->verifyDetached($current, $updated, $signature, $fingerprintUpper);
+            if (!$verification['ok']) {
+                throw new RuntimeException('Key update refused: the signature over the updated key does not verify with the current key (' . $verification['status'] . ').');
+            }
+
+            $identityContents = (string) file_get_contents($this->repositoryRoot . '/' . $identityPath);
+            $separator = strpos($identityContents, "\n\n");
+            if ($separator === false) {
+                throw new RuntimeException('Key update refused: the identity record could not be read.');
+            }
+            $identityContents = substr($identityContents, 0, $separator + 2) . $updated;
+            (new IdentityBootstrapRecordParser())->parse($identityContents);
+            $this->writeFile($publicKeyPath, $updated);
+            $this->writeFile($identityPath, $identityContents);
+            $commitResult = $this->commitCanonicalWrite([$publicKeyPath, $identityPath], 'Update public key ' . $fingerprintUpper . ' (added ' . $check['added_subkeys'] . ' subkey)');
+            if ($this->canIncrementallyUpdateReadModel()) {
+                $statement = $this->readModelPdo()->prepare('UPDATE profiles SET public_key = :public_key WHERE identity_id = :identity_id');
+                $statement->execute([':public_key' => $updated, ':identity_id' => $identityId]);
+            } else {
+                $this->refreshDerivedStateAfterCommit($commitResult['commit_sha']);
+            }
+
+            return [
+                'status' => 'ok',
+                'identity_id' => $identityId,
+                'fingerprint' => $fingerprintUpper,
+                'added_subkeys' => $check['added_subkeys'],
+                'can_encrypt' => $this->keyInspector->canEncrypt($updated),
+                'commit_sha' => $commitResult['commit_sha'],
+            ];
+        });
+    }
+
     /** @return array<string,mixed> */
     public function seedApprovedIdentity(string $identityId, string $seedReason): array
     {
@@ -5254,7 +5314,13 @@ class LocalWriteService
         if (!preg_match('/^' . $prefix . '-[a-zA-Z0-9][a-zA-Z0-9_-]{0,100}$/D', $record->recordId)) {
             throw new RuntimeException('Invalid signed reaction record identifier.');
         }
-        $expected = ReactionRecordParser::build($kind, $record->recordId, $record->createdAt, $target, [$tag], $author);
+        // A post mark may carry Action-At with milliseconds, within Created-At's second, so
+        // two taps in one second keep their order; it cannot move a mark to another time.
+        $actionAt = $kind === 'post' ? $record->actionAt : null;
+        if ($actionAt !== null && substr($actionAt, 0, 19) !== substr($record->createdAt, 0, 19)) {
+            throw new RuntimeException('Signed reaction Action-At must fall in the same second as Created-At.');
+        }
+        $expected = ReactionRecordParser::build($kind, $record->recordId, $record->createdAt, $target, [$tag], $author, $actionAt);
         if ($contents !== $expected
             && $contents !== LegacyReactionHeaders::signedClientRecord($kind, $record->recordId, $record->createdAt, $target, $tag, $author)) {
             throw new RuntimeException('Signed reaction must match the requested author, target, and tag exactly.');

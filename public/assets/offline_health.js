@@ -7,6 +7,11 @@
   var summary = root.querySelector('[data-role="offline-health-summary"]');
   var status = root.querySelector('[data-role="offline-health-status"]');
   var deviceChecks = root.querySelector('[data-role="offline-health-checks"]');
+  var tapTimes = root.querySelector('[data-role="offline-tap-times"]');
+  var storagePrefix = (window.forumBrowserRuntime && window.forumBrowserRuntime.namespace) || "forum";
+  function storedList(key) {
+    try { var list = JSON.parse(window.localStorage.getItem(storagePrefix + key) || "[]"); return Array.isArray(list) ? list : []; } catch (ignored) { return []; }
+  }
   var workerChecks = root.querySelector('[data-role="offline-worker-checks"]');
   var archiveChecks = root.querySelector('[data-role="offline-archive-checks"]');
   var publicationChecks = root.querySelector('[data-role="offline-publication-checks"]');
@@ -52,8 +57,8 @@
   }
 
   function clearChecks() {
-    [deviceChecks, workerChecks, archiveChecks, publicationChecks].forEach(function (section) {
-      section.textContent = "";
+    [deviceChecks, workerChecks, archiveChecks, publicationChecks, tapTimes].forEach(function (section) {
+      if (section) section.textContent = "";
     });
   }
 
@@ -349,6 +354,20 @@
       setCheck(workerChecks, "Installing worker state", serviceWorker.registration && serviceWorker.registration.installing ? "missing" : "ready", serviceWorker.registration && serviceWorker.registration.installing ? serviceWorker.registration.installing.state : "none", "registration.installing.state");
       setCheck(workerChecks, "Page controller", serviceWorker.controller ? "ready" : "missing", serviceWorker.controller ? serviceWorker.controller.scriptURL : "none", "navigator.serviceWorker.controller.scriptURL");
       if (serviceWorker.error) setCheck(workerChecks, "Registration inspection error", "missing", serviceWorker.error, "navigator.serviceWorker.getRegistrations()");
+      var missingLaunches = storedList("-offline-worker-missing");
+      var lastMissing = missingLaunches[missingLaunches.length - 1];
+      setCheck(workerChecks, "Launches without a worker", missingLaunches.length ? "missing" : "ready",
+        missingLaunches.length
+          ? missingLaunches.length + " recently; last " + lastMissing.at + " on " + lastMissing.path + (lastMissing.online ? " (online)" : " (offline)") + ". The browser may have removed the offline helper."
+          : "None recorded",
+        "localStorage \"" + storagePrefix + "-offline-worker-missing\"");
+      if (tapTimes) {
+        var taps = storedList("-tap-times").slice().reverse();
+        if (!taps.length) setCheck(tapTimes, "No taps yet", "ready", "Open a few pages, then come back.", null);
+        taps.forEach(function (tap) {
+          setCheck(tapTimes, tap.path, tap.ms <= 300 ? "ready" : "missing", tap.ms + " ms to " + tap.measure + ", from " + tap.from + " · " + tap.at, null);
+        });
+      }
       if (serviceWorker.savedError) setCheck(workerChecks, "Last registration error", "missing", serviceWorker.savedError.at + " | " + serviceWorker.savedError.name + ": " + serviceWorker.savedError.message, "localStorage.getItem(\"forum-offline-registration-error\")");
 
       if (!serviceWorker.secure) {

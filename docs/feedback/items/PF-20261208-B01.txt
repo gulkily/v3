@@ -1,9 +1,9 @@
 ID: PF-20261208-B01
 Title: The π button covers the last tab in the app shell on iPhone
 Kind: bug
-Workflow: untriaged
+Workflow: blocked
 Created: 2026-12-08
-Evidence: unknown
+Evidence: deployed
 
 Request:
 The maintainer: "The pi button overlaps the nav bar on iPhone, please also actually remove the circle around the pi and make it transparent, then bring it above the nav bar." (screenshot)
@@ -14,3 +14,5 @@ Sources:
 
 Notes:
 2026-12-08: filed by the daily triage run. Claude's reading (reply-20261207101416-c892481a, agent analysis): the app shell's tab bar is fixed to the bottom at z-index 25 (site.css, around line 936) and the π is fixed 6px from the bottom at z-index 50 (LayerSetting::piStyles), so it lands on the Users tab; in the app shell its bottom offset needs var(--app-tabbar-height) added, as the theme popover does; dropping the circle means no border and a transparent background in the same rule; LayerSettingTest pins the CSS string.
+2026-12-09: addressed by the dialog_pi cycle (plans/dialog-pi): the fixed corner π is gone; each main dialog has its own π inside the dialog, a bare glyph with no circle and a transparent background, so nothing sits over the app shell's tab bar. Blocked until deployed and checked on an iPhone.
+2026-12-09: status. PR #600 (dialog_pi) is in the live version edf2e45. Evidence was free text, which ./v3 feedback check rejects; the tests it named were tests/browser/dialog_pi.mjs and tests/browser/layer_switch.mjs. Still blocked on an iPhone check by the maintainer. Triage: docs/feedback/triage/2026-12-09_proposals.txt.

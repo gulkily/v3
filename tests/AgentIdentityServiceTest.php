@@ -37,6 +37,8 @@ final class AgentIdentityServiceTest
         assertTrue(is_file($repositoryRoot . '/records/approval-seeds/' . str_replace('openpgp:', 'openpgp-', (string) $result['identity_id']) . '.txt'));
         assertTrue(is_file($privateKeyPath));
         assertStringContains('-----BEGIN PGP PRIVATE KEY BLOCK-----', (string) file_get_contents($privateKeyPath));
+        $fingerprint = strtoupper(substr((string) $result['identity_id'], 8));
+        assertSame(true, (new \ForumRewrite\Security\OpenPgpKeyInspector())->canEncrypt((string) file_get_contents($repositoryRoot . '/records/public-keys/openpgp-' . $fingerprint . '.asc')), 'The reply agent can receive private messages.');
         assertFalse(str_starts_with(realpath($privateKeyPath) ?: $privateKeyPath, realpath($artifactRoot) ?: $artifactRoot));
         assertSame([], glob($artifactRoot . '/**/*PRIVATE*') ?: []);
         assertStringContains('Visible username:</strong> reply-agent', $profile);

@@ -1,4 +1,4 @@
-<div class="theme-menu<?= \ForumRewrite\View\LayerSetting::cls('advanced') ?>" data-role="theme-menu">
+<div class="theme-menu" data-role="theme-menu">
 <?php foreach ($themePalettes as $paletteTheme => $paletteEntry): ?>
 <?php $paletteLabel = $paletteEntry['label']; ?>
   <div class="lcd-palette" data-role="<?= $e($paletteTheme) ?>-palette" data-palette-label="<?= $e($paletteLabel) ?>">

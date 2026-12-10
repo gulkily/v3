@@ -18,7 +18,7 @@ final class PostStateView
         return in_array($state, self::FOLDING, true);
     }
 
-    /** "Claimed by ilyag", "Resolved", "Closed"; empty when open. */
+    /** "claimed by ilyag"; empty when open; any other state is its tag as written. */
     public static function label(?string $state, ?string $claimer = null): string
     {
         if ($state === null || $state === '' || $state === 'open') {
@@ -26,34 +26,19 @@ final class PostStateView
         }
         if ($state === 'claimed') {
             $claimer = trim((string) $claimer);
-            return $claimer !== '' ? 'Claimed by ' . $claimer : 'Claimed';
+            return $claimer !== '' ? 'claimed by ' . $claimer : 'claimed';
         }
 
-        return ucfirst($state);
+        return $state;
     }
 
-    /** A state button names the action: Claim, Resolve, Close, Unclaim, Reopen. */
-    public static function buttonLabel(string $tag, ?string $state): string
+    /** A button's word: the tagset's label for the tag (Labels: claimed=claim), else the tag as written. */
+    public static function buttonLabel(string $tag, Tagsets $tagsets): string
     {
-        return match ($tag) {
-            'claimed' => 'Claim',
-            'resolved' => 'Resolve',
-            'closed' => 'Close',
-            'open' => $state === 'claimed' ? 'Unclaim' : 'Reopen',
-            default => ucfirst($tag),
-        };
+        return $tagsets->labelFor($tag) ?? $tag;
     }
 
-    /**
-     * Shown while a tap saves and used for the confirmation ("Resolved."), like Like/Liked.
-     * The open button keeps its verb: thread_reactions.js turns it into "Unclaimed." or "Reopened.".
-     */
-    public static function appliedLabel(string $tag, ?string $state): string
-    {
-        return $tag === 'open' ? self::buttonLabel($tag, $state) : ucfirst($tag);
-    }
-
-    /** An open post offers every state; a claimed one offers Resolve, Close, Unclaim; a folded one offers Reopen. */
+    /** An open post offers every state; a claimed one offers resolved, closed, open; a folded one offers open. */
     public static function buttonHidden(string $tag, ?string $state): bool
     {
         if ($state === null || $state === '') {

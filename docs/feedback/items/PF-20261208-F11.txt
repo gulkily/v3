@@ -1,0 +1,26 @@
+ID: PF-20261208-F11
+Title: Type to filter tools
+Kind: feature
+Workflow: untriaged
+Created: 2026-12-08
+Evidence: unknown
+Estimate: 0.25
+Impact: 0.25
+
+Request:
+The maintainer, in a Claude chat: "on the tools page, i want the commonly used links to gradually move to the top, making stuff easier to find gradually at the expense of stuff moving around. also, i want most themes to have colored icons. also, looking for other ideas to make things more findable in a sea of like 50 links. also, the site dashboard should be one line with indicator lights that expands to the current view. log as many tasks as you see necessary, please"
+
+This item is one of Claude's ideas for the "more findable" part: a filter box at the top of Tools that narrows the buttons as you type, matching labels and a few keywords per tool (for example "db" or "sql" finds SQLite Viewer, "keys" finds User Access, "ship" finds Deploy).
+
+Sources:
+- Session: Claude chat, 2026-12-08, "on the tools page, i want the commonly used links to gradually move to the top"
+
+Done when:
+Typing in a box at the top of /tools/ hides tools that do not match and empty groups; Enter opens the only or first match.
+Keywords match as well as labels.
+With scripts off the box is not shown and the page is unchanged.
+
+Notes:
+2026-12-08: Claude's suggestion, not yet reviewed by the maintainer. The registry (src/ForumRewrite/Tools/ToolsPageSupport.php) has no description or keywords per tool; adding a short keywords field is the main data change, and the same text could serve as a hover title on each button.
+2026-12-08: a site-wide command palette is already listed as part of cockpit item 3 (docs/plans/operator_cockpit_checklist.md, cockpit_facts_log); this filter could later become that palette's first source.
+Rated by Claude when filed (from the item text and the code; impact awaits the maintainer).

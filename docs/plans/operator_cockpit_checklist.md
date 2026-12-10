@@ -58,6 +58,10 @@ A checklist behind each lit module, read from `docs/runbooks/` (`tests_failing_o
 
 A diagnosis written before the operator opens a lit module, with the command that found it, and a hand-off prompt plus a claim, built like the backlog Start prompts and the work claim. Needs decisions on where the copilot runs and what it may read.
 
+### Logged candidates (2026-12-08)
+
+From the maintainer's Tools findability request: the annunciator as one line of lights that expands to today's view (PF-20261208-F15, his ask), and Tools buttons carrying their lit module's light (PF-20261208-F13, Claude's idea). Other items from the same request: PF-20261208-F09 to F12 and F14.
+
 ## Wording
 
 No "master" anywhere: the header is the status, the mode row is Site mode. The `todo` level reads "Advisory".

@@ -58,7 +58,9 @@ try {
   await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
   const before=await editor.boundingBox();
   assert.equal(await page.locator('[data-inline-thread-compose] .compose-form-actions').isVisible(),false,'Post is collapsed before deferred scripts execute');
-  releaseScripts();await page.waitForLoadState('networkidle');
+  releaseScripts();
+  // Not networkidle: this page never reaches network idle in this check (it timed out at 60 s on 5ffe2b0).
+  await page.waitForLoadState('load');await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));await page.waitForTimeout(500);
   assert.deepEqual(await editor.boundingBox(),before,'initialization must not move or resize the collapsed editor');
   assert.equal(await page.locator('[data-inline-thread-compose] .compose-form-actions').isVisible(),false);
   console.log('PASS collapsed first paint and unchanged editor geometry after initialization');
@@ -83,7 +85,8 @@ try {
    });
    await page.waitForFunction(()=>document.querySelector('[data-inline-thread-compose]').dataset.inlineThreadExpanded==='0');
    assert.equal(await composer.locator('textarea').count(),1);
-   assert.equal(await composer.locator('summary').count(),1,'only the secondary-action menu summary remains');
+   // The secondary-action menu and the shared composer's Options row (docs/concepts/shared_composer.md); nothing else.
+   assert.deepEqual(await composer.locator('summary').evaluateAll(els=>els.map(e=>e.classList.contains('compose-action-menu-toggle')?'menu':e.closest('[data-compose-disclosure]')?.dataset.composeDisclosure||'other')),['menu','options'],'only the action menu and Options summaries remain');
    assert.equal(await page.locator('[data-inline-reply-trigger]').count(),0);
    await page.evaluate(()=>{
     window.editor=document.querySelector('[data-inline-thread-compose] textarea');window.focusEvents=[];window.scrollCalls=0;window.focusCalls=0;

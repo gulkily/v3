@@ -85,6 +85,29 @@ final class AgentCheckinTest
         });
     }
 
+    public function testNotesWhenTheSignedInKeyCannotReceiveDms(): void
+    {
+        // agent_dm_keys Stage 6: a note, naming enable-dms, only when DMs are on and the key can sign but not decrypt.
+        $home = sys_get_temp_dir() . '/checkin-dm-' . bin2hex(random_bytes(4));
+        mkdir($home, 0700);
+        $gpg = 'gpg --batch --no-tty --homedir ' . escapeshellarg($home) . ' --passphrase "" --pinentry-mode loopback';
+        exec($gpg . ' --quick-generate-key signer ed25519 sign 0 2>&1');
+        $signingOnly = (string) shell_exec($gpg . ' --armor --export signer 2>/dev/null');
+        exec($gpg . ' --list-keys --with-colons signer 2>/dev/null', $lines);
+        exec($gpg . ' --quick-add-key ' . explode(':', (string) array_values(preg_grep('/^fpr:/', $lines))[0])[9] . ' cv25519 encr 0 2>&1');
+        $withSubkey = (string) shell_exec($gpg . ' --armor --export signer 2>/dev/null');
+        \ForumRewrite\Security\GpgHomeCleaner::dispose($home);
+        $this->withProfiles(function (\PDO $pdo, string $database) use ($signingOnly, $withSubkey): void {
+            $note = 'DMs: this key can sign but not decrypt, so people cannot send you private messages. To turn them on, run: python3 quill.py --site http://forum.example enable-dms';
+            $pdo->prepare('UPDATE profiles SET public_key = ? WHERE identity_id = ?')->execute([$signingOnly, 'openpgp:alice']);
+            $alice = $this->profile($pdo, 'openpgp:alice');
+            assertStringContains($note, $this->checkin($database, $alice, [], true, true));
+            assertStringNotContains('DMs:', $this->checkin($database, $alice, [], true, false));
+            $pdo->prepare('UPDATE profiles SET public_key = ? WHERE identity_id = ?')->execute([$withSubkey, 'openpgp:alice']);
+            assertStringNotContains('DMs:', $this->checkin($database, $this->profile($pdo, 'openpgp:alice'), [], true, true));
+        });
+    }
+
     public function testRepliesAreCappedButCounted(): void
     {
         $this->withProfiles(function (\PDO $pdo, string $database): void {
@@ -291,7 +314,7 @@ final class AgentCheckinTest
     }
 
     /** @param array<string, mixed>|null $viewer @param array<string, string> $query */
-    private function checkin(string $database, ?array $viewer, array $query = [], bool $inbox = true): string
+    private function checkin(string $database, ?array $viewer, array $query = [], bool $inbox = true, bool $privateMessages = false): string
     {
         $viewerFn = static fn (): ?array => $viewer;
         $services = new RouteServices(
@@ -310,7 +333,7 @@ final class AgentCheckinTest
         $inboxFn = $inbox ? fn (): InboxPageController => new InboxPageController($services, $viewerFn, null, fn (): InboxMarkStore => $this->marks) : null;
         $_SERVER['HTTP_HOST'] = 'forum.example';
         ob_start();
-        (new AgentCheckinController($services, static fn (array $thread): string => (string) $thread['subject'], 'test-version', true, $viewerFn, $inboxFn))->show('GET', $query);
+        (new AgentCheckinController($services, static fn (array $thread): string => (string) $thread['subject'], 'test-version', true, $viewerFn, $inboxFn, $privateMessages))->show('GET', $query);
         unset($_SERVER['HTTP_HOST']);
         return (string) ob_get_clean();
     }

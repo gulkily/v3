@@ -163,4 +163,36 @@ final class OpenPgpKeyInspectorTest
 
         return count($pids);
     }
+
+    /** Generates a throwaway public key: signing-only, or with a cv25519 encryption subkey. */
+    private function generatedPublicKey(bool $withEncryptionSubkey): string
+    {
+        $home = sys_get_temp_dir() . '/inspector-test-' . bin2hex(random_bytes(4));
+        mkdir($home, 0700, true);
+        $gpg = 'gpg --batch --no-tty --homedir ' . escapeshellarg($home) . ' --passphrase "" --pinentry-mode loopback';
+        exec($gpg . ' --quick-generate-key tester ed25519 sign 0 2>&1', $out, $code);
+        assertSame(0, $code, implode("\n", $out));
+        if ($withEncryptionSubkey) {
+            exec($gpg . ' --list-keys --with-colons tester 2>/dev/null', $lines);
+            $fingerprint = '';
+            foreach ($lines as $line) {
+                if (str_starts_with($line, 'fpr:')) { $fingerprint = explode(':', $line)[9]; break; }
+            }
+            exec($gpg . ' --quick-add-key ' . escapeshellarg($fingerprint) . ' cv25519 encr 0 2>&1', $out, $code);
+            assertSame(0, $code, implode("\n", $out));
+        }
+        $armor = (string) shell_exec($gpg . ' --armor --export tester 2>/dev/null');
+        exec('rm -rf ' . escapeshellarg($home));
+
+        return $armor;
+    }
+
+    public function testCanEncryptTellsSigningOnlyKeysFromKeysWithAnEncryptionSubkey(): void
+    {
+        $inspector = new OpenPgpKeyInspector();
+
+        assertSame(false, $inspector->canEncrypt($this->generatedPublicKey(false)));
+        assertSame(true, $inspector->canEncrypt($this->generatedPublicKey(true)));
+        assertSame(null, $inspector->canEncrypt('not a key'));
+    }
 }

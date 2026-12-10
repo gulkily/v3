@@ -156,6 +156,17 @@ fwrite(STDOUT, sprintf("Source records: %d posts, %d identities, %d approval see
 fwrite(STDOUT, sprintf("Read model: %d posts, %d threads, %d profiles, %d activity rows\n", $readModelCounts['posts'], $readModelCounts['threads'], $readModelCounts['profiles'], $readModelCounts['activity']));
 fwrite(STDOUT, sprintf("Elapsed: %.3f seconds\n", $elapsedSeconds));
 
+// The wait page in the site's layout, for the next rebuild, as queued rebuilds do; never fails this one.
+$waitPageStarted = \ForumRewrite\Host\SavedWaitPage::startRefresh(
+    $projectRoot,
+    $repositoryRoot,
+    $databasePath,
+    \ForumRewrite\Support\DeploymentSettings::value('FORUM_PUBLIC_ARTIFACT_ROOT') ?: ($projectRoot . '/public'),
+);
+fwrite(STDOUT, $waitPageStarted
+    ? "Wait page: refresh started in the background; check with ./v3 wait-page status.\n"
+    : "Wait page: not refreshed; run ./v3 wait-page refresh to save it.\n");
+
 function countPostRecords(string $repositoryRoot): int
 {
     $postsRoot = $repositoryRoot . '/records/posts';

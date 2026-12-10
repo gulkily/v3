@@ -539,6 +539,11 @@ final class Application
             return;
         }
 
+        if ($path === '/api/update_key') {
+            $this->writePostAndIdentityApiController()->updateKey($method, $query);
+            return;
+        }
+
         if ($path === '/api/create_reply') {
             $this->writePostAndIdentityApiController()->createReply($method, $query);
             return;
@@ -997,6 +1002,11 @@ final class Application
 
         if ($path === '/offline/reader/' || $path === '/offline/reader') {
             $this->sendHtml($this->offlineReaderController()->reader(), 200);
+            return;
+        }
+
+        if ($path === '/offline/missing/' || $path === '/offline/missing') {
+            $this->sendHtml($this->offlineReaderController()->missing(), 200);
             return;
         }
 
@@ -1685,7 +1695,8 @@ final class Application
             return;
         }
 
-        // Layered interface: the π's switch. Works without scripts: sets the cookie and returns to the page.
+        // Layered interface: the beginner switch. Works without scripts: sets the cookie and returns to the page.
+        // Old global-π links (?toggle=advanced) still land here; advanced stays off (each dialog has its own π).
         if ($path === \ForumRewrite\View\LayerSetting::SWITCH_PATH
             && \ForumRewrite\View\LayerSetting::enabled($this->featureFlags())) {
             $current = \ForumRewrite\View\LayerSetting::fromCookie(
@@ -1703,7 +1714,7 @@ final class Application
                 \ForumRewrite\View\LayerSetting::safeReturnPath(isset($query['return']) ? (string) $query['return'] : null),
                 isset($query['beginner']) && !isset($query['toggle'])
                     ? ($next['beginner'] ? 'Beginner shortcuts on.' : 'Beginner shortcuts off.')
-                    : ($next['advanced'] ? 'Advanced view on.' : 'Advanced view off.'),
+                    : 'Look for the π in the corner of each page\'s main box.',
                 303,
                 [\ForumRewrite\View\LayerSetting::setCookieHeader($next, $secure), 'Cache-Control: private, no-store'],
             );
@@ -1765,6 +1776,8 @@ final class Application
      */
     private function ensureReadModel(): void
     {
+        // A deploy's prebuild switching code and data: the busy page, never the wrong-schema path.
+        \ForumRewrite\Deploy\PrebuildSwitch::guard($this->projectRoot);
         if (!is_file($this->databasePath)) {
             $this->rebuildReadModelInRequest('missing_database');
             return;
@@ -2182,7 +2195,7 @@ final class Application
             array_merge($accessManagement ? $this->identityScripts(['/assets/key_retirement.js', '/assets/operator_grant.js']) : ['/assets/public_key.js'], $accessManagement && $canApprove
                 ? $this->identityScripts(['/assets/pending_approvals.js'])
                 : ($canPrivateMessage
-                    ? $this->identityScripts(['/assets/private_messages.js', '/assets/private_message_compose.js'])
+                    ? $this->identityScripts(['/assets/failure_details.js', '/assets/private_messages.js', '/assets/private_message_compose.js'])
                     : [])),
         );
     }
@@ -3044,7 +3057,7 @@ final class Application
             || in_array($path,['/api/prepare_key_retirement','/api/finalize_key_retirement','/api/key_retirement_status'],true)
             || in_array($path,['/api/prepare_private_access_confirmation','/api/confirm_private_access','/api/private_access_status'],true)
             || $path === '/api/link_identity'
-            || $path === '/api/prepare_identity' || $path === '/api/create_identity'
+            || $path === '/api/prepare_identity' || $path === '/api/create_identity' || $path === '/api/update_key'
             || $path === '/api/prepare_profile_name' || $path === '/api/finalize_profile_name'
             || $path === '/api/inspect_invitation' || $path === '/api/prepare_invitation_redemption'
             || $path === '/api/create_prepared_invitation'
@@ -3092,7 +3105,7 @@ final class Application
             '/lobby', '/lobby/',
             '/instance', '/instance/', '/backup', '/backup/', '/tools/backup', '/tools/backup/',
             '/tools/sqlite', '/tools/sqlite/',
-            '/offline', '/offline/', '/offline/reader', '/offline/reader/',
+            '/offline', '/offline/', '/offline/reader', '/offline/reader/', '/offline/missing', '/offline/missing/',
             '/tools/llm-exchanges', '/tools/llm-exchanges/',
             '/downloads/images.zip', '/downloads/images.tar', '/downloads/repository.tar.gz', '/downloads/repository.zip',
             '/downloads/read_model.sqlite3', '/downloads/sqlite_query_catalog.sql',
@@ -3119,7 +3132,7 @@ final class Application
             '/api/auth_challenge', '/api/authenticate_identity', '/api/auth_status', '/api/sign_in_readout', '/api/create_thread', '/api/create_quote',
             '/api/key_bootstrap_status', '/api/prepare_key_bootstrap', '/api/finalize_key_bootstrap',
             '/api/prepare_thread', '/api/prepare_quote', '/api/prepare_identity', '/api/create_reply',
-            '/api/prepare_reply', '/api/create_prepared_post', '/api/create_signed_post', '/api/prepare_retraction', '/api/create_prepared_retraction', '/api/prepare_post_format', '/api/create_prepared_post_format', '/api/create_identity',
+            '/api/prepare_reply', '/api/create_prepared_post', '/api/create_signed_post', '/api/prepare_retraction', '/api/create_prepared_retraction', '/api/prepare_post_format', '/api/create_prepared_post_format', '/api/create_identity', '/api/update_key',
             '/api/analyze_post', '/api/score_post', '/api/generate_agent_reply', '/api/scripture_reply_status', '/api/expand_agent_reply', '/api/agent_expansion_status',
             '/api/apply_thread_tag', '/api/apply_post_tag', '/api/apply_signed_reaction',
             '/api/prepare_profile_name', '/api/finalize_profile_name',
@@ -3393,6 +3406,7 @@ final class Application
             $this->featureFlags()->isEnabled(FeatureFlagRegistry::TAG_UNLOCKS_ENABLED),
             $this->authenticatedViewerProfile(...),
             $this->featureFlags()->isEnabled(FeatureFlagRegistry::INBOX_ENABLED) ? $this->inboxPageController(...) : null,
+            $this->featureFlags()->isEnabled(FeatureFlagRegistry::PRIVATE_MESSAGES_ENABLED),
         );
     }
 

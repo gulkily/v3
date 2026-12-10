@@ -40,6 +40,7 @@
   }
   function setFeedback(node, message, kind) {
     if (!node) return;
+    if (window.ForumFailureDetails) window.ForumFailureDetails.clear(node);
     node.textContent = message;
     node.className = "meta feedback feedback-" + kind;
     node.hidden = false;
@@ -153,6 +154,21 @@
     if (state.legacy) setFeedback(feedback, "An older draft was restored. Check the conversation before sending: its previous delivery cannot be confirmed automatically.", "error");
     if (pending && !inline) setFeedback(feedback, "A previous send is unconfirmed. Check it before sending again.", "error");
     recovery();
+    // Say before typing when the recipient can't receive DMs: no key with private access, or keys that only sign.
+    if (!pending && !state.legacy && window.ForumPrivateMessages && window.ForumPrivateMessages.receivability) {
+      let recipient = "";
+      try { recipient = token(root, "recipientUsernameToken"); } catch (error) { recipient = ""; }
+      if (recipient) window.ForumPrivateMessages.receivability(recipient).then(function (result) {
+        if (!result || result.canReceive !== false || submitting) return;
+        const message = result.reason === "signing_only"
+          ? "@" + recipient + " can't receive private messages yet: their keys can sign but not decrypt. Ask them to turn private messages on."
+          : "@" + recipient + " can't receive private messages yet: none of their keys has private access.";
+        const error = new Error(message);
+        error.details = { step: "recipient check", recipient: recipient, cause: result.reason, recipient_keys: result.keys, server_said: result.error };
+        setFeedback(feedback, message, "error");
+        if (window.ForumFailureDetails && feedback) window.ForumFailureDetails.show(feedback, error, {});
+      });
+    }
     async function send(event, retryOnly) {
       event.preventDefault();
       if (submitting || window.ForumPrivateMessageAvailability.isDisabled()) return;
@@ -205,8 +221,11 @@
         }
         if (inline) {
           report("private-message-send-failed", { messageId: messageId, plaintext: pending ? String(pending.plaintext || plaintext) : plaintext, unconfirmed: Boolean(pending) && !(error && error.refused),
-            reason: reason && reason !== "Unable to confirm the private message." ? reason : "", saved: saved });
-        } else setFeedback(feedback, details.join(" "), "error");
+            reason: reason && reason !== "Unable to confirm the private message." ? reason : "", saved: saved, error: error });
+        } else {
+          setFeedback(feedback, details.join(" "), "error");
+          if (error && error.details && window.ForumFailureDetails) window.ForumFailureDetails.show(feedback, error, { step: "send" });
+        }
       } finally {
         submitting = false;
         if (button) button.disabled = false;

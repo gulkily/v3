@@ -517,6 +517,12 @@
           card.remove();
           controls.resend();
         }, reason);
+      // A failure that carries details (e.g. a recipient whose keys can't decrypt) gets the Details disclosure.
+      if (detail.error && detail.error.details && window.ForumFailureDetails) {
+        const anchors = card.querySelectorAll('[data-role="send-status"]');
+        const node = window.ForumFailureDetails.show(anchors[anchors.length - 1], detail.error, { step: 'send' });
+        if (node) node.dataset.role = 'send-status';
+      }
       if (focused && button) button.focus({ preventScroll: true });
       root.dispatchEvent(new CustomEvent('private-message-appended', { detail: { card: card } }));
     }

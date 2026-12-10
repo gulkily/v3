@@ -98,7 +98,7 @@ if ($isRunTail) {
   <summary class="post-resolution-summary pledge-row-summary" data-role="pledge-row-summary"><?= $partial('partials/pledge_amount.php', ['post' => $post, 'pledgePart' => 'row']) ?></summary>
 <?php elseif ($postFoldable): ?>
 <details class="post-resolution" data-role="post-resolution"<?= \ForumRewrite\Support\PostStateView::folds($postResolution) ? '' : ' open' ?>>
-  <summary class="post-resolution-summary" data-role="post-resolution-summary"><span class="post-resolution-header"><?= $e((string) ($post['author_label'] ?? '')) ?><?= $postFoldDate !== '' ? ' · ' . $e($postFoldDate) : '' ?></span> <span class="post-resolution-state" data-role="post-resolution-label"><?= $e(\ForumRewrite\Support\PostStateView::folds($postResolution) ? $postStateLabel : 'Resolved') ?></span><?php if ($postFoldExcerpt !== ''): ?> <span class="post-resolution-line"><?= $e($postFoldExcerpt) ?></span><?php endif; ?></summary>
+  <summary class="post-resolution-summary" data-role="post-resolution-summary"><span class="post-resolution-header"><?= $e((string) ($post['author_label'] ?? '')) ?><?= $postFoldDate !== '' ? ' · ' . $e($postFoldDate) : '' ?></span> <span class="post-resolution-state" data-role="post-resolution-label"><?= $e(\ForumRewrite\Support\PostStateView::folds($postResolution) ? $postStateLabel : 'resolved') ?></span><?php if ($postFoldExcerpt !== ''): ?> <span class="post-resolution-line"><?= $e($postFoldExcerpt) ?></span><?php endif; ?></summary>
 <?php if ($metaLine === ''): ?>
   <p class="meta post-resolution-root"><span class="post-resolution-state" data-role="post-state-label"<?= $postStateLabel === '' ? ' hidden' : '' ?>><?= $e($postStateLabel) ?></span></p>
 <?php endif; ?>

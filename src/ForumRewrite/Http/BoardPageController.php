@@ -142,6 +142,7 @@ final class BoardPageController
             } : self::boardTitle(),
             $activeSection,
             array_merge([
+                '/assets/board_view_switch.js',
                 '/assets/inline_reply_form.js',
                 '/assets/lazy_compose_signing.js',
                 '/assets/outbox_store.js',
@@ -203,7 +204,7 @@ final class BoardPageController
             ],
             self::boardTitle(),
             'board',
-            ['/assets/inline_reply_form.js', '/assets/lazy_compose_signing.js', '/assets/outbox_store.js', '/assets/outbox_storage.js', '/assets/outbox_compose.js', '/assets/outbox_sender.js'],
+            ['/assets/board_view_switch.js', '/assets/inline_reply_form.js', '/assets/lazy_compose_signing.js', '/assets/outbox_store.js', '/assets/outbox_storage.js', '/assets/outbox_compose.js', '/assets/outbox_sender.js'],
         );
     }
 

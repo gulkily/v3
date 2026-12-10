@@ -25,7 +25,7 @@ const shots = process.env.EDITABLE_TAGSETS_SHOTS || '';
 if (shots) await mkdir(shots, { recursive: true });
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined, headless: true, args: ['--no-sandbox'] });
 const root = await mkdtemp(join(await realpath(tmpdir()), 'editable-tagsets-browser-'));
-const eventBlock = '\n\nParent: event\nUnlocks: attend, interested\n';
+const eventBlock = '\n\nParent: event\nUnlocks: attend, interested\nLabels: attend=going\n';
 let server;
 let serverLog = '';
 try {
@@ -63,7 +63,7 @@ try {
     } finally { await ctx.close(); }
   }
 
-  // 2. Operator: an error blocks Save; dropping #issue lists the marked thread; adding #event saves and unlocks Attend.
+  // 2. Operator: an error blocks Save; dropping #issue lists the marked thread; adding #event saves and unlocks attend.
   const ctx = await signedIn(operator, viewports[1], 'light', identity);
   try {
     const page = await ctx.newPage();
@@ -83,6 +83,11 @@ try {
     assert.match(await page.locator('[data-tagsets-result]').innerText(), /like is a built-in tag/);
     assert.equal(await save.isDisabled(), true, 'an error keeps Save off');
 
+    await text.fill(shipped.trimEnd() + '\n\nParent: event\nUnlocks: attend\nLabels: maybe=perhaps\n');
+    await page.locator('[data-tagsets-preview]').click();
+    await page.getByText('Labels names maybe').waitFor();
+    assert.equal(await save.isDisabled(), true, 'a label for a tag the block does not unlock keeps Save off');
+
     await text.fill('Parent: event\nUnlocks: attend\n');
     await page.locator('[data-tagsets-preview]').click();
     await page.getByText('These threads have marks that would lose their buttons:').waitFor();
@@ -92,19 +97,22 @@ try {
     await page.locator('[data-tagsets-preview]').click();
     await page.waitForFunction(() => !document.querySelector('[data-tagsets-save]').disabled);
     assert.equal(await page.getByText('would lose their buttons').count(), 0);
+    assert.match(await page.locator('[data-tagsets-result]').innerText(), /attend → going/);
     await Promise.all([page.waitForEvent('load', { timeout: 30000 }), save.click()]);
     assert.match(await page.locator('.tag-unlocks-page').innerText(), /set on this site/);
-    assert.match(await page.locator('.tag-unlocks-sets').innerText(), /#event[\s\S]*attend[\s\S]*interested/);
+    assert.match(await page.locator('.tag-unlocks-sets').first().innerText(), /#event[\s\S]*attend → going[\s\S]*interested/);
     assert.ok(existsSync(join(root, 'repository/records/instance/tagsets.txt')));
 
     await page.goto(`${base}/threads/${event}`);
     const card = page.locator(`.post-card[data-post-id="${reply}"]`);
     await card.hover();
-    assert.equal(await card.locator('[data-tag="attend"]').innerText(), 'Attend');
-    assert.equal(await card.locator('[data-tag="interested"]').innerText(), 'Interested');
+    assert.equal(await card.locator('[data-tag="attend"]').innerText(), 'going', 'the button shows its label');
+    assert.equal(await card.locator('[data-tag="interested"]').innerText(), 'interested');
     const tap = page.waitForResponse(response => /\/api\/apply_post_tag$/.test(response.url()));
     await card.locator('[data-tag="attend"]').click();
     assert.match(await (await tap).text(), /status=ok/);
+    await page.waitForFunction(id => document.querySelector(`.post-card[data-post-id="${id}"] [data-tag="attend"]`)?.getAttribute('aria-pressed') === 'true', reply);
+    assert.equal((await card.locator('[data-tag="attend"]').innerText()).trim(), 'going', 'the label holds after a tap');
 
     // Reset to default: preview of the shipped text, then save removes the site record.
     await page.goto(`${base}/tools/tag-unlocks/`);

@@ -61,6 +61,9 @@ final class MusicPageController
                 'threads' => $threads,
                 'pagination' => $pagination,
                 'paginationError' => null,
+                'listingQuery' => \ForumRewrite\View\LayerSetting::enabled($this->routeServices->featureFlags()) && \ForumRewrite\SiteProfileRegistry::listingQuery()
+                    ? \ForumRewrite\Tools\ListingQuery::context('music', 'Music', ...TagPage::listSql(self::TAG))
+                    : null,
                 // The share box: the Board's compact composer with the tag preset; Post returns here.
                 'boardTags' => self::TAG,
                 'subject' => '',

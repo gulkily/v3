@@ -2135,6 +2135,18 @@ section.music-page > a.music-listen .meta {
   border-color: var(--active-line);
 }
 
+/* Ported-thread nesting: the card's inline style gives 1rem per level (phones, no-CSS browsers);
+   a wider screen has room for 1.5rem so branches read apart. !important beats the inline style.
+   Levels past ReplyTree::MAX_INDENT_DEPTH (6) stay at the cap. */
+@media (min-width: 640px) {
+  .post-card[data-reply-depth="1"] { margin-left: 1.5rem !important; }
+  .post-card[data-reply-depth="2"] { margin-left: 3rem !important; }
+  .post-card[data-reply-depth="3"] { margin-left: 4.5rem !important; }
+  .post-card[data-reply-depth="4"] { margin-left: 6rem !important; }
+  .post-card[data-reply-depth="5"] { margin-left: 7.5rem !important; }
+  .post-card[data-reply-depth]:not([data-reply-depth="1"], [data-reply-depth="2"], [data-reply-depth="3"], [data-reply-depth="4"], [data-reply-depth="5"]) { margin-left: 9rem !important; }
+}
+
 /* A list row or tile opened with ?with= is the URL's target. */
 .thread-row:target,
 .gallery-tile:target {
@@ -3445,3 +3457,42 @@ section.music-page > a.music-listen .meta {
 
 /* Message page Details disclosure (error diagnosis one tap away). */
 .message-details pre { margin: .4rem 0 0; white-space: pre-wrap; overflow-wrap: anywhere; font-size: .85em; }
+
+/* Per-dialog π (templates/partials/dialog_pi.php, dialog_pi cycle). The π is the first child of
+   its dialog ([data-pi-scope]); while its box is off, that dialog's advanced parts are hidden.
+   Hiding only in the off state lets a shown part keep its own display (flex, grid). Quiet by
+   design: a bare faint glyph, findable if you look, the link colour when on. No label text. */
+[data-pi-scope] { position: relative; }
+[data-pi-scope] > .dialog-pi__box:not(:checked) ~ .layer-advanced,
+[data-pi-scope] > .dialog-pi__box:not(:checked) ~ * .layer-advanced,
+[data-pi-scope] > .dialog-pi__box:not(:checked) ~ .layer-advanced-beginner,
+[data-pi-scope] > .dialog-pi__box:not(:checked) ~ * .layer-advanced-beginner { display: none !important; }
+.dialog-pi__box {
+  position: absolute; top: 0; right: 0; width: 1px; height: 1px; margin: 0;
+  opacity: 0; overflow: hidden; clip-path: inset(50%); pointer-events: none;
+}
+:root .dialog-pi {
+  position: absolute; top: .15rem; right: .15rem; z-index: 2;
+  display: inline-flex; align-items: center; justify-content: center;
+  box-sizing: border-box; min-width: 44px; min-height: 44px; margin: 0; padding: 0;
+  border: 0; background: none; box-shadow: none;
+  color: var(--ink-soft, currentColor); opacity: .55;
+  font: 600 1.05rem/1 var(--ui-font, inherit); text-decoration: none;
+  cursor: pointer; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent;
+}
+:root .dialog-pi:hover { opacity: .85; }
+:root .dialog-pi__box:checked + .dialog-pi { color: var(--link, currentColor); opacity: 1; font-weight: 800; }
+:root .dialog-pi__box:focus-visible + .dialog-pi { opacity: 1; outline: 2px solid currentColor; outline-offset: -8px; border-radius: 8px; }
+@media (forced-colors: active) {
+  :root .dialog-pi { opacity: 1; color: LinkText; }
+}
+/* What a dialog's π reveals beyond .layer-advanced parts (were the advanced rules in /layer.css). */
+.calendar[data-layer-calendar] > .dialog-pi__box:checked ~ * .calendar-day__entries { display: block !important; overflow-wrap: anywhere; }
+.calendar[data-layer-calendar] > .dialog-pi__box:checked ~ * .calendar-day__count { display: none !important; }
+.music-page[data-layer-information] > .dialog-pi__box:checked ~ * .thread-row__meta { display: block !important; }
+:root[data-gallery-compact] .gallery-page[data-layer-information] > .dialog-pi__box:checked ~ * .gallery-tile__caption { position: static !important; width: auto !important; height: auto !important; padding: 0.3em 0.5em 0.4em !important; overflow: visible !important; clip-path: none !important; white-space: normal !important; }
+/* A dialog whose first row has its own right-hand controls leaves room for the π beside them. */
+[data-pi-scope] > .gallery-zoom,
+[data-pi-scope] > .layer-shortcuts,
+.users-page[data-pi-scope] > .board-toolbar { padding-right: 44px; }
+.music-page[data-pi-scope] > .music-share { margin-right: 44px; }

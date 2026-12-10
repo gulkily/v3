@@ -45,6 +45,7 @@ final class ApiRouteCatalog
             // Identity
             ['POST', '/api/prepare_identity', 'signed', 'json', 'Step 1 of identity creation: send public_key, receive the bytes to sign.'],
             ['POST', '/api/create_identity', 'signed', 'json', 'Step 2 of identity creation: send prepare_token and signature.'],
+            ['POST', '/api/update_key', 'signed', 'json', 'A registered key adds an encryption subkey to itself (turns on DMs): send public_key (updated armor) and detached_signature over it, made by the key.'],
             ['POST', '/api/link_identity', 'public', 'text', 'Browser key bootstrap from public_key.'],
             ['GET|POST', '/api/set_identity_hint', 'public', 'text', 'Set or read the identity hint cookie.'],
             ['POST', '/api/clear_identity', 'public', 'text', 'Clear the identity hint cookie.'],

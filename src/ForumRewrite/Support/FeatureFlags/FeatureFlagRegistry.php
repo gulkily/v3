@@ -38,6 +38,7 @@ final class FeatureFlagRegistry
     public const TAG_UNLOCKS_ENABLED = 'FORUM_TAG_UNLOCKS_ENABLED';
     public const QDB_QUEUE_ENABLED = 'FORUM_QDB_QUEUE_ENABLED';
     public const DEPLOY_HEADER_PROMPT_ENABLED = 'FORUM_DEPLOY_HEADER_PROMPT_ENABLED';
+    public const DEPLOY_PREBUILD_ENABLED = 'FORUM_DEPLOY_PREBUILD_ENABLED';
     public const OPERATOR_COCKPIT_ENABLED = 'FORUM_OPERATOR_COCKPIT_ENABLED';
     public const INSTANCE_IMPORT_PAGE_ENABLED = 'FORUM_INSTANCE_IMPORT_PAGE_ENABLED';
     public const AGENT_PROMPT_ENABLED = 'FORUM_AGENT_PROMPT_ENABLED';
@@ -480,7 +481,7 @@ final class FeatureFlagRegistry
             new FeatureFlagDefinition(
                 self::AGENT_PROMPT_ENABLED,
                 'Agent prompt',
-                'Agent access: the community prompt library at /agent/, Connect your agent at /agent/start/ and the setup guide at /agent/setup.txt. Off turns off all three. The QDB profile has none of these for now.',
+                'Agent access: the community prompt library at /agent/, Connect your agent at /agent/start/, the "Working for someone" section of /llms.txt and the /agent/setup.txt pointer to it. Off turns off all of them. The QDB profile has none of these for now.',
                 true,
                 self::AGENT_PROMPT_ENABLED,
                 siteMutable: true,
@@ -506,6 +507,16 @@ final class FeatureFlagRegistry
                 siteMutable: true,
                 group: 'EXPERIENCE',
                 releasedOn: '2026-11-10',
+            ),
+            new FeatureFlagDefinition(
+                self::DEPLOY_PREBUILD_ENABLED,
+                'Prepare schema updates',
+                'When a deploy changes how site data is stored, build the new site data in the background while the site keeps running, then switch on its own. Off: switch first and show the wait page while the site data rebuilds.',
+                true,
+                self::DEPLOY_PREBUILD_ENABLED,
+                siteMutable: true,
+                group: 'EXPERIENCE',
+                releasedOn: '2026-12-09',
             ),
             new FeatureFlagDefinition(
                 self::OPERATOR_COCKPIT_ENABLED,
@@ -672,8 +683,8 @@ final class FeatureFlagRegistry
             ),
             new FeatureFlagDefinition(
                 self::LAYERED_INTERFACE_ENABLED,
-                'Layered interface',
-                'Visitors start in a base view; a small pi in the corner switches on the advanced layer, and beginner parts hide once someone says they already know them. Each visitor\'s choice is kept in a cookie and in this browser.',
+                'π buttons on dialogs',
+                'Each page\'s main dialog starts simple; a small π in its corner shows that dialog\'s advanced parts. Nothing is remembered: every page load starts closed. Beginner parts hide once someone says they already know them.',
                 false,
                 self::LAYERED_INTERFACE_ENABLED,
                 siteMutable: true,

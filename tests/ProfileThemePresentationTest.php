@@ -29,10 +29,12 @@ final class ProfileThemePresentationTest
                 preg_match_all('/<button\\b[^>]*\\bdata-theme-option="([^"]+)"[^>]*\\bdata-theme-order="(\\d+)"/', $html, $matches);
                 $menuOrder = array_combine($matches[2], $matches[1]);
                 ksort($menuOrder);
-                assertSame($themes, array_values($menuOrder));
+                // A profile with `themeMenu: false` (JetLAG follows the device) shows no menu at all.
+                $menuShown = ($contract['profile']['themeMenu'] ?? true) !== false;
+                assertSame($menuShown ? $themes : [], array_values($menuOrder), $profileId);
                 assertSame(array_values(array_filter($themes, static fn (string $theme): bool => $theme !== 'auto')), $this->allowedThemes($html));
                 $brandedTheme = $contract['presentation']['brandedTheme'];
-                assertSame($brandedTheme !== null, str_contains($html, 'data-theme-option="' . ($brandedTheme ?? 'no-branded-theme') . '"'));
+                assertSame($menuShown && $brandedTheme !== null, str_contains($html, 'data-theme-option="' . ($brandedTheme ?? 'no-branded-theme') . '"'), $profileId);
             }
         } finally {
             $_COOKIE = $previousCookie;

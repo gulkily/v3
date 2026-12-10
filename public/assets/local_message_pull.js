@@ -23,38 +23,17 @@
 
   // Failures: a short message, then a closed Details disclosure with a Copy button (CONTRIBUTING:
   // "Error messages and diagnostics"). Details hold public facts only: never keys, cookies or message text.
-  var detailsNode = null;
+  // The Details disclosure itself is shared: failure_details.js.
   function setStatus(message, kind, error) {
     statusNode.textContent = message;
     statusNode.dataset.kind = kind || 'info';
     statusNode.setAttribute('role', kind === 'error' ? 'alert' : 'status');
-    if (detailsNode) { detailsNode.remove(); detailsNode = null; }
+    window.ForumFailureDetails.clear(statusNode);
     if (kind !== 'error' && !(kind === 'warning' && error)) return;
-    var fields = Object.assign({ step: 'local pull' }, (error && error.details) || {}, {
-      page: location.pathname, source: source(), key: (currentState && currentState.identity_id) || (error && error.details && error.details.key) || '',
-      online: navigator.onLine, browser: navigator.userAgent, at: new Date().toISOString()
-    });
-    if (error && !(error.details && error.details.error)) fields.error = (error.name || 'Error') + ': ' + error.message;
-    var text = Object.keys(fields).filter(function (key) { return fields[key] !== null && fields[key] !== ''; })
-      .map(function (key) { return key + ': ' + fields[key]; }).join('\n');
-    detailsNode = document.createElement('details');
-    detailsNode.className = 'local-pull-details';
-    detailsNode.dataset.localPullDetails = '';
-    var summary = document.createElement('summary');
-    summary.textContent = 'Details';
-    var pre = document.createElement('pre');
-    pre.textContent = text;
-    var copy = document.createElement('button');
-    copy.type = 'button';
-    copy.textContent = 'Copy';
-    copy.addEventListener('click', function () {
-      (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject(new Error('Clipboard unavailable'))).then(function () {
-        copy.textContent = 'Copied';
-        window.setTimeout(function () { copy.textContent = 'Copy'; }, 1500);
-      }, function () { copy.textContent = 'Select the text to copy'; });
-    });
-    detailsNode.append(summary, pre, copy);
-    statusNode.after(detailsNode);
+    var node = window.ForumFailureDetails.show(statusNode, error, {
+      step: 'local pull', source: source(), key: (currentState && currentState.identity_id) || ''
+    }, 'local-pull-details');
+    node.dataset.localPullDetails = '';
   }
 
   // Every relayed step has a time limit and names itself when it fails.

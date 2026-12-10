@@ -34,11 +34,17 @@ final class RecentPostRepository
      *
      * @return array{items:array,has_next:bool}
      */
+    /** The whole list Recent (or Gallery, images only) pages through: the query page() runs and View query shows. */
+    public static function listSql(bool $imagesOnly): string
+    {
+        return self::SELECT . "WHERE " . self::eligible($imagesOnly) . " ORDER BY posts.created_at DESC, posts.post_id DESC";
+    }
+
     public static function page(PDO $pdo, int $page = 1, int $limit = 50, bool $imagesOnly = false): array
     {
         $limit = max(1, min(50, $limit));
         $offset = (max(1, $page) - 1) * $limit;
-        $query = $pdo->prepare(self::SELECT . "WHERE " . self::eligible($imagesOnly) . " ORDER BY posts.created_at DESC, posts.post_id DESC LIMIT " . ($limit + 1) . " OFFSET $offset");
+        $query = $pdo->prepare(self::listSql($imagesOnly) . " LIMIT " . ($limit + 1) . " OFFSET $offset");
         $query->execute();
         $items = $query->fetchAll(PDO::FETCH_ASSOC);
         $hasNext = count($items) > $limit;

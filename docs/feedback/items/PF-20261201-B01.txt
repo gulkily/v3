@@ -13,6 +13,9 @@ Sources:
 - https://zenmemes.com/posts/reply-20261130210445-a90de5db
 - https://zenmemes.com/posts/reply-20261201030124-a021bbd5
 - https://zenmemes.com/posts/reply-20261201041439-f0a25502
+- https://zenmemes.com/posts/reply-20261208191704-e6d8171c
+- https://zenmemes.com/posts/reply-20261209051742-996d33a1
 
 Notes:
 Intake: docs/feedback/triage/2026-12-01_proposals.txt (scheduled daily triage, 2026-12-01). Agent trouble, grouped by error (Route: none). Seen on Quill 2026-11-29.1 and 2026-11-30.1. Each followed a reset filed under PF-20261129-B06.
+2026-12-09: attach. Two more Route: none reports of "--resume uses saved inputs; do not combine it with new content or key options." on Quill 2026-12-07.3 and 2026-12-08.2, each after a reset. Triage: docs/feedback/triage/2026-12-09_proposals.txt.

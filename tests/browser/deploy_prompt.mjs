@@ -202,6 +202,22 @@ for (const [name, [nowReply, expected]] of Object.entries(deployReplies)) {
   if (nowReply !== 'abort') assert.deepEqual(calls.map(c => c.action), expected === null ? ['check', 'now', 'check'].slice(0, calls.length) : ['check', 'now'], `${name}: one deploy request`);
   await page.close();
 }
+// An update preparing its site data: no button, just what is happening, from a check or from Deploy now.
+{
+  const { page } = await open({ html: htmlOn, remembered: true, reply: () => [200, { status: 'ok', action: 'check', result: { outcome: 'checked' }, state: { behind: 2, commit: 'abc123', prebuild_target: 'cccc', prebuild_step: 'building', prebuild_failed: false } }] });
+  await page.waitForFunction(() => !document.querySelector('[data-deploy-prompt]').hidden, null, { timeout: 6000 });
+  assert.equal(await page.isVisible('[data-deploy-prompt-button]'), false, 'preparing: no Deploy now');
+  assert.equal(await page.textContent('[data-deploy-prompt-status]'), 'Preparing update… Open Deploy');
+  await page.close();
+}
+{
+  const { page } = await open({ html: htmlOn, remembered: true, reply: (body) => body.action === 'check' ? behind(2)() : [200, { status: 'ok', action: 'now', result: { outcome: 'preparing', message: 'Preparing cccc.' }, state: { behind: 2 } }] });
+  await page.waitForFunction(() => !document.querySelector('[data-deploy-prompt]').hidden, null, { timeout: 6000 });
+  await page.click('[data-deploy-prompt-button]');
+  await page.waitForFunction(() => document.querySelector('[data-deploy-prompt-status]').textContent.startsWith('Preparing update'), null, { timeout: 6000 });
+  assert.equal(await page.isVisible('[data-deploy-prompt-button]'), false, 'Deploy now that prepares hides the button');
+  await page.close();
+}
 // Every theme, phone and desktop: the button fits beside the site name.
 for (const theme of ['word97', 'chicago', 'midnight', 'gloss', 'glossdark', 'engagify']) {
   for (const width of [390, 1100]) {

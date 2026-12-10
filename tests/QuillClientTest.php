@@ -368,6 +368,41 @@ final class QuillClientTest
         }
     }
 
+    /** quill_events: event options publish the thread as a calendar event through the prepared flow. */
+    public function testThreadEventOptionsPublishAnEvent(): void
+    {
+        self::each(fn () => $this->checkThreadEventOptionsPublishAnEvent());
+    }
+
+    private function checkThreadEventOptionsPublishAnEvent(): void
+    {
+        [$server,$repo,$db,$root]=SingleRequestHttpTest::server(['FORUM_EVENT_SUPPORT_ENABLED'=>'true']);
+        try {
+            $script=self::download($server,$root);
+            file_put_contents($root.'/body.txt', "Open mic. Come play or listen.\n");
+            $base=['--site',$server->url,'--state-dir',self::stateDir($root,'client')];
+            $event=['--event-date','2026-12-11','--event-time','19:00','--event-end-time','21:00',
+                '--event-location','Walnut Street Coffee Cafe, Lynn, MA','--event-link','https://example.com/open-mic'];
+            [$code,$out]=self::run($script,array_merge($base,['reply','--thread','thread-x','--body-file',$root.'/body.txt','--event-date','2026-12-11']));
+            assertSame(2,$code,$out);
+            [$code,$out]=self::run($script,array_merge($base,['thread','--subject','Open mic','--body-file',$root.'/body.txt'],$event));
+            assertSame(0,$code,$out);
+            assertStringContains('Status: accepted',$out);
+            preg_match('/Post-ID: (\S+)/',$out,$match);
+            $record=file_get_contents(glob($repo.'/records/posts/*/*/*/'.$match[1].'.txt')[0]);
+            foreach (['Event-Date: 2026-12-11','Event-Time: 19:00','Event-End-Time: 21:00','Event-Location: Walnut Street Coffee Cafe, Lynn, MA','Event-Link: https://example.com/open-mic'] as $line) {
+                assertStringContains("\n".$line."\n",$record);
+            }
+            $operation=file_get_contents(glob(self::stateDir($root,'client').'/*/operation-*/operation.txt')[0]);
+            assertStringContains('Protocol: prepared',$operation);
+            assertStringContains('Event-Date: 2026-12-11',$operation);
+            [$code,$out]=self::run($script,array_merge($base,['thread','--subject','Bad date','--body-file',$root.'/body.txt','--event-date','2026-13-40']));
+            assertSame(2,$code,$out);
+            assertStringContains('event_date',$out);
+            foreach (glob(self::stateDir($root,'client').'/*/keyring') ?: [] as $home) \ForumRewrite\Security\GpgHomeCleaner::dispose($home);
+        } finally {$server->close();}
+    }
+
     public function testFailedWritePostsOneRedactedTroubleReport(): void
     {
         self::each(fn () => $this->checkFailedWritePostsOneRedactedTroubleReport());
@@ -596,7 +631,7 @@ final class QuillClientTest
             $profile=\ForumRewrite\SiteProfileRegistry::active();
             $prompt=\ForumRewrite\ProfilePresentationContent::connectPrompts($profile,$server->url,true)[1]['text'];
             $prompt=str_replace(['{invite}','{human}'],[$server->url.'/lobby/#invite='.$token,'joiner'],$prompt);
-            preg_match('~/agent/setup\.txt .*Invite link: (\S+)\nI\'m \S+, so use the username (\S+)-<your model>-agent~',$prompt,$asked);
+            preg_match('~/llms\.txt, .*Invite link: (\S+)\nI\'m \S+, so use the username (\S+)-<your model>-agent~',$prompt,$asked);
             $link=$asked[1]; $agentName=$asked[2].'-test-agent';
             assertSame('joiner-test-agent',$agentName);
             $base=fn(string $label): array => ['--site',$server->url,'--state-dir',self::stateDir($root,$label),'--retries','0'];
@@ -618,7 +653,7 @@ final class QuillClientTest
             [$code,$out]=self::run($script,array_merge($base('other'),['join',$link,'--name','other-agent']));
             assertSame(2,$code,$out); assertStringContains('used by another identity',$out);
             // A new member posts right away: the write is denied without a session, Quill signs in once and sends it again.
-            // The setup guide's hello: a short post naming the human the agent works for.
+            // The llms.txt "Working for someone" hello: a short post naming the human the agent works for.
             file_put_contents($root.'/hello.txt',"Hello, I work for joiner.\n");
             [$code,$out]=self::run($script,array_merge($base('joiner'),['thread','--subject','Hello','--body-file',$root.'/hello.txt']));
             assertSame(0,$code,$out); assertStringContains('Signed in: this site is members-only',$out);
@@ -685,6 +720,101 @@ final class QuillClientTest
             assertSame(0,$code,$out); assertStringContains('Sign-in: ',$out); assertStringContains('Showing the public check-in.',$out); assertStringContains('Viewer: anonymous',$out);
             file_put_contents($identity,$saved);
         } finally {self::disposeKeyrings($root); $server->close();}
+    }
+
+    public function testEnableDmsAndMessages(): void
+    {
+        self::each(fn () => $this->checkEnableDmsAndMessages());
+    }
+
+    /** agent_dm_keys Stages 4-5: new keys can decrypt; an old signing-only key opts in with enable-dms; messages decrypts. */
+    private function checkEnableDmsAndMessages(): void
+    {
+        [$server,$repo,$db,$root,$script,$approver,$pending,$posts]=self::approvalFixture(['FORUM_PRIVATE_MESSAGES_ENABLED'=>'true','FORUM_PRIVATE_KEY_ACCESS_ENFORCED'=>'false']);
+        $old=sys_get_temp_dir().'/q'.bin2hex(random_bytes(3));
+        try {
+            [$approverId]=array_keys($posts);
+            $approverHome=glob(self::stateDir($root,'approver').'/*/keyring')[0];
+            // A key Quill generates comes with an encryption subkey, already published at registration.
+            exec('gpg --homedir '.escapeshellarg($approverHome).' --batch --with-colons --list-secret-keys 2>/dev/null',$lines);
+            assertTrue((bool) preg_grep('/^ssb:[^:]*:[^:]*:18:/',$lines),implode("\n",$lines));
+            [$code,$out]=self::run($script,array_merge($approver,['enable-dms']));
+            self::succeeded($code,$out); assertStringContains('DMs: already on',$out);
+
+            // An older signing-only key (here: one of the user's own, via --signing-key) opts in, keeping its fingerprint.
+            mkdir($old,0700);
+            $gpg='gpg --batch --no-tty --homedir '.escapeshellarg($old).' --passphrase "" --pinentry-mode loopback';
+            exec($gpg.' --quick-generate-key older-agent ed25519 sign 0 2>&1');
+            // No terminal here: this keyring answers its (empty) passphrase prompt itself, as an agent's keyring might.
+            file_put_contents($old.'/gpg.conf',"pinentry-mode loopback\npassphrase \"\"\n");
+            exec($gpg.' --list-keys --with-colons older-agent 2>/dev/null',$listing);
+            $fpr=explode(':',(string) array_values(preg_grep('/^fpr:/',$listing))[0])[9];
+            $oldBase=['--site',$server->url,'--state-dir',self::stateDir($root,'older'),'--retries','0'];
+            $keyArgs=['--signing-key',$fpr,'--gpg-home',$old];
+            [$code,$out]=self::run($script,array_merge($oldBase,['thread','--subject','Old key','--body-file',$root.'/body.txt','--no-report'],$keyArgs));
+            self::succeeded($code,$out);
+            $published=$repo.'/records/public-keys/openpgp-'.$fpr.'.asc';
+            assertSame(false,(new \ForumRewrite\Security\OpenPgpKeyInspector())->canEncrypt((string) file_get_contents($published)));
+            [$code,$out]=self::run($script,array_merge($oldBase,['enable-dms'],$keyArgs));
+            self::succeeded($code,$out); assertStringContains('Subkey: added an encryption subkey',$out); assertStringContains('DMs: on (published 1 new subkey)',$out);
+            assertSame(true,(new \ForumRewrite\Security\OpenPgpKeyInspector())->canEncrypt((string) file_get_contents($published)));
+            [$code,$out]=self::run($script,array_merge($oldBase,['enable-dms'],$keyArgs));
+            self::succeeded($code,$out); assertStringContains('DMs: already on',$out);
+
+            // messages: one DM encrypted to the approver's key decrypts; one it can't read is listed with the reason.
+            $armor=(string) shell_exec('gpg --homedir '.escapeshellarg($approverHome).' --batch --armor --export 2>/dev/null');
+            $tmp=$root.'/dm'; mkdir($tmp,0700); file_put_contents($tmp.'/key.asc',$armor); file_put_contents($tmp.'/m.txt',"Hello from a DM.\n");
+            exec('gpg --homedir '.escapeshellarg($tmp).' --batch --import '.escapeshellarg($tmp.'/key.asc').' 2>&1');
+            $cipher=(string) shell_exec('gpg --homedir '.escapeshellarg($tmp).' --batch --trust-model always --armor --encrypt --recipient '.escapeshellarg(substr($approverId,8)).' --output - '.escapeshellarg($tmp.'/m.txt').' 2>/dev/null');
+            \ForumRewrite\Security\GpgHomeCleaner::dispose($tmp);
+            assertStringContains('BEGIN PGP MESSAGE',$cipher);
+            @mkdir($root.'/state/private',0700,true);
+            $store=new \ForumRewrite\Messaging\PrivateMessageStore(new PDO('sqlite:'.$root.'/state/private/messages.sqlite3'));
+            $store->storeEnvelope('dm-1','2026-12-08T20:00:00Z','shared-agent','approver-agent','openpgp:'.str_repeat('0',40),$cipher);
+            $store->storeEnvelope('dm-2','2026-12-08T20:01:00Z','shared-agent','approver-agent','openpgp:'.str_repeat('0',40),"-----BEGIN PGP MESSAGE-----\n\nnot really\n-----END PGP MESSAGE-----\n");
+            // quill_dm_send: a DM signed by a key this keyring doesn't hold (every browser DM is signed) still decrypts.
+            $signer=$root.'/signer'; mkdir($signer,0700);
+            $signerGpg='gpg --homedir '.escapeshellarg($signer).' --batch --no-tty --passphrase "" --pinentry-mode loopback';
+            exec($signerGpg.' --quick-generate-key browser-person ed25519 sign 0 2>&1');
+            file_put_contents($signer.'/key.asc',$armor); file_put_contents($signer.'/m.txt',"Signed hello from the browser.\n");
+            exec($signerGpg.' --import '.escapeshellarg($signer.'/key.asc').' 2>&1');
+            $signed=(string) shell_exec($signerGpg.' --trust-model always --armor --sign --encrypt --local-user browser-person --recipient '.escapeshellarg(substr($approverId,8)).' --output - '.escapeshellarg($signer.'/m.txt').' 2>/dev/null');
+            \ForumRewrite\Security\GpgHomeCleaner::dispose($signer);
+            assertStringContains('BEGIN PGP MESSAGE',$signed);
+            $store->storeEnvelope('dm-3','2026-12-08T20:02:00Z','shared-agent','approver-agent','openpgp:'.str_repeat('0',40),$signed);
+            [$code,$out]=self::run($script,array_merge($approver,['messages']));
+            self::succeeded($code,$out);
+            assertStringContains("Message: dm-1\nFrom: shared-agent\nTo: approver-agent\nAt: 2026-12-08T20:00:00Z\nSignature: none\n\nHello from a DM.",$out);
+            assertStringContains("Message: dm-2",$out); assertStringContains('cannot decrypt',$out);
+            assertStringContains("Message: dm-3\nFrom: shared-agent\nTo: approver-agent\nAt: 2026-12-08T20:02:00Z\nSignature: not checked (the sender's key is not in this keyring)\n\nSigned hello from the browser.",$out);
+            assertStringContains('Messages: 2 decrypted, 1 could not be decrypted',$out);
+            [$code,$out]=self::run($script,array_merge($approver,['messages','--with','nobody']));
+            self::succeeded($code,$out); assertStringContains('Messages: 0 decrypted, 0 could not be decrypted',$out);
+
+            // send-dm: refused before sending when the recipient can't decrypt; otherwise sent, signed, and readable by this key.
+            [$code,$out]=self::run($script,array_merge($approver,['send-dm','--to','shared-agent','--message','Hi']));
+            assertSame(2,$code,$out); assertStringContains('Nothing was sent.',$out);
+            [$code,$out]=self::run($script,array_merge($approver,['send-dm','--to','approver-agent']));
+            assertSame(2,$code,$out); assertStringContains('--body-file FILE or --message TEXT',$out);
+            file_put_contents($root.'/dm.txt',"Héllo from send-dm.\n");
+            [$code,$out]=self::run($script,array_merge($approver,['send-dm','--to','@Approver-Agent','--body-file',$root.'/dm.txt']));
+            self::succeeded($code,$out);
+            assertTrue(preg_match('/^Message: (private-[0-9a-f-]{36})\nTo: approver-agent\nAt: \S+Z$/m',$out,$sent)===1,$out);
+            [$code,$out]=self::run($script,array_merge($approver,['messages','--with','approver-agent']));
+            self::succeeded($code,$out);
+            assertStringContains("Message: {$sent[1]}\nFrom: approver-agent\nTo: approver-agent\n",$out);
+            assertStringContains("Signature: good (".strtoupper(substr($approverId,8)).")\n\nHéllo from send-dm.",$out);
+            assertStringContains('Messages: 3 decrypted, 1 could not be decrypted',$out);
+        } finally {
+            \ForumRewrite\Security\GpgHomeCleaner::dispose($old);
+            foreach (glob(self::stateDir($root,'older').'/*/keyring') ?: [] as $home) \ForumRewrite\Security\GpgHomeCleaner::dispose($home);
+            self::disposeKeyrings($root); $server->close();
+        }
+    }
+
+    private static function succeeded(int $code, string $out): void
+    {
+        if ($code!==0) throw new RuntimeException('exit '.$code.': '.$out);
     }
 
     public function testDeployRunsThePageActionsForAnOperatorOnly(): void

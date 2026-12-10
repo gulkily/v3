@@ -44,6 +44,18 @@ final class OfflineReaderController
         );
     }
 
+    /** The not-on-device page the installed app shows offline for an address it holds no copy of. */
+    public function missing(): string
+    {
+        return $this->routeServices->renderPageTemplate(
+            'offline_missing.php',
+            [],
+            'Not on this device yet',
+            '',
+            ['/assets/offline_missing.js'],
+        );
+    }
+
     public function health(): string
     {
         return $this->routeServices->renderPageTemplate(

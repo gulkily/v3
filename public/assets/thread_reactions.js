@@ -799,8 +799,9 @@
   }
 
   // Unified reaction record bytes; must match ReactionRecordParser::build() exactly.
-  function reactionRecord(kind, recordId, created, target, tag, author) {
-    return `Record-ID: ${recordId}\nCreated-At: ${created}\nTarget-Kind: ${kind}\nTarget-ID: ${target}\nOperation: add\nTags: ${tag}\nAuthor-Identity-ID: ${author}\n\n`;
+  function reactionRecord(kind, recordId, created, target, tag, author, actionAt) {
+    return `Record-ID: ${recordId}\nCreated-At: ${created}\nTarget-Kind: ${kind}\nTarget-ID: ${target}\nOperation: add\nTags: ${tag}\nAuthor-Identity-ID: ${author}\n`
+      + (actionAt ? `Action-At: ${actionAt}\n` : "") + "\n";
   }
 
   async function signedReactionFields(kind, target, tag) {
@@ -816,8 +817,10 @@
     window.crypto.getRandomValues(random);
     const suffix = Array.from(random, byte => byte.toString(16).padStart(2, "0")).join("");
     const prefix = kind === "thread" ? "thread-label" : "post-reaction";
-    const created = new Date().toISOString().replace(/\.\d{3}Z$/, "Z");
-    const record = reactionRecord(kind, `${prefix}-${suffix}`, created, target, tag, author);
+    const now = new Date().toISOString();
+    const created = now.replace(/\.\d{3}Z$/, "Z");
+    // A post mark keeps its millisecond so two taps in one second keep their order (PostResolution).
+    const record = reactionRecord(kind, `${prefix}-${suffix}`, created, target, tag, author, kind === "post" ? now : null);
     return { canonical_record: record, detached_signature: await signing.signCanonicalRecord(record) };
   }
 
@@ -1238,7 +1241,8 @@
   }
 
   // Show a reply's new state: "open" clears it. State buttons swap so an open reply
-  // offers the states and a marked one offers Reopen; the fold follows data-resolution.
+  // offers the states and a marked one offers open; the fold follows data-resolution.
+  // Button words come from the page (tagset labels); this never rewrites them.
   function isStateButton(button) {
     return button.getAttribute("data-state-tag") === "1";
   }
@@ -1253,16 +1257,11 @@
     // Mirrors ForumRewrite\Support\PostStateView.
     const folds = state === "resolved" || state === "closed";
     const words = state === "claimed"
-      ? (viewerSignalName() ? `Claimed by ${viewerSignalName()}` : "Claimed by you")
-      : (state === "" ? "" : state.charAt(0).toUpperCase() + state.slice(1));
+      ? (viewerSignalName() ? `claimed by ${viewerSignalName()}` : "claimed by you")
+      : state;
     Array.from(root.querySelectorAll("[data-state-tag]")).forEach(function (stateButton) {
       const buttonTag = stateButton.getAttribute("data-tag");
       stateButton.hidden = state === "" ? buttonTag === "open" : (folds ? buttonTag !== "open" : buttonTag === state);
-      if (buttonTag === "open") {
-        const openLabel = state === "claimed" ? "Unclaim" : "Reopen";
-        stateButton.textContent = openLabel;
-        stateButton.setAttribute("data-applied-label", openLabel);
-      }
     });
     const fold = root.querySelector('[data-role="post-resolution"]');
     if (fold) {
@@ -1282,10 +1281,9 @@
     }
   }
 
-  function stateMarkMessage(tag, appliedLabel, approved) {
+  function stateMarkMessage(tag, approved) {
     if (!approved) return "Saved. Only approved members' marks change a reply's state.";
-    if (tag === "open") return `${appliedLabel === "Unclaim" ? "Unclaimed" : "Reopened"}.`;
-    return tag === "claimed" ? "Claimed. Others will see you're on it." : `${appliedLabel}.`;
+    return tag === "claimed" ? "claimed. Others will see you're on it." : `${tag}.`;
   }
 
   function outboxRefusal(item) {
@@ -1359,7 +1357,7 @@
           if (approved) {
             applyPostResolution(root, tag);
           }
-          setFeedback(feedbackNode, stateMarkMessage(tag, appliedLabel, approved), "ok");
+          setFeedback(feedbackNode, stateMarkMessage(tag, approved), "ok");
           notifyReactionApplied();
           markActionTiming(timing, "forum_reconcile_complete");
           completeActionTiming(timing, "ok");
@@ -1419,7 +1417,7 @@
               setFeedback(feedbackNode, postReactionMessage(appliedLabel, true, button.getAttribute("data-applied-message")), "ok");
             } else if (result) {
               if (result.viewerIsApproved) applyPostResolution(root, tag);
-              setFeedback(feedbackNode, stateMarkMessage(tag, appliedLabel, result.viewerIsApproved), "ok");
+              setFeedback(feedbackNode, stateMarkMessage(tag, result.viewerIsApproved), "ok");
             } else {
               setFeedback(feedbackNode, "Sent from your Outbox. Reload to see the change.", "ok");
             }

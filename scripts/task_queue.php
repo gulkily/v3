@@ -46,7 +46,7 @@ try {
         exit(0);
     }
 
-    if (!in_array($command, ['enqueue-retraction-sweep', 'retry-agent-reply', 'enqueue-rebuild', 'check-read-model', 'enqueue-fast-score', 'enqueue-offline-snapshot', 'reset-recovery', 'run', 'status', 'cron'], true)) {
+    if (!in_array($command, ['enqueue-retraction-sweep', 'retry-agent-reply', 'enqueue-rebuild', 'check-read-model', 'enqueue-fast-score', 'enqueue-offline-snapshot', 'reset-recovery', 'run', 'status', 'cron', 'prebuild-candidate', 'prebuild-promote', 'prebuild-catchup'], true)) {
         throw new InvalidArgumentException('Unknown task-queue command: ' . ($command === '' ? '(none)' : $command));
     }
 
@@ -55,6 +55,44 @@ try {
     $usesInstancePaths = !isset($options['repository-root']) && !isset($options['database-path']);
     $profile = SiteProfileRegistry::active();
     $staticHtmlRoot = (string) ($options['static-html-root'] ?? (\ForumRewrite\Support\DeploymentSettings::value('FORUM_STATIC_HTML_ROOT') ?: PresentationPathResolver::staticHtmlRoot($projectRoot, $profile)));
+    if ($command === 'prebuild-candidate') {
+        // Run by the code still serving, with the incoming commit's code (an exported copy): builds
+        // that code's read model beside the live one and never promotes it. The copy has no
+        // settings of its own, so both paths are required. Exit 3: content moved during the build.
+        if (!isset($options['repository-root'], $options['database-path'])) {
+            throw new InvalidArgumentException('prebuild-candidate needs --repository-root and --database-path.');
+        }
+        // A build overtaken by posts catches up (several passes) instead of building again; when
+        // posts keep coming it names the kept file, for the switch to catch up under the lock.
+        try {
+            $candidate = (new \ForumRewrite\ReadModel\ReadModelCandidateBuilder($repositoryRoot, $databasePath, 'prebuild',
+                static function (string $message): void { fwrite(STDOUT, $message . "\n"); }, true, true, true))->build();
+        } catch (\ForumRewrite\ReadModel\ReadModelCandidateBehindHead $behind) {
+            fwrite(STDOUT, 'Behind: ' . ($behind->candidatePath ?? 'new commits landed during the build') . "\n");
+            exit(3);
+        }
+        fwrite(STDOUT, 'Candidate: ' . $candidate . "\n");
+        exit(0);
+    }
+
+    if ($command === 'prebuild-catchup') {
+        // Run by the serving code, with the incoming commit's code (an exported copy), usually
+        // under the write lock just before the switch: brings the candidate to HEAD from the
+        // files the new commits touched. Exit 4 with the reason when it can't; then build again.
+        $candidate = (string) ($options['candidate'] ?? '');
+        if ($candidate === '' || !isset($options['repository-root'], $options['database-path'])) {
+            throw new InvalidArgumentException('prebuild-catchup needs --candidate, --repository-root and --database-path.');
+        }
+        $result = (new \ForumRewrite\ReadModel\ReadModelCatchUp($repositoryRoot,
+            static function (string $message): void { fwrite(STDOUT, $message . "\n"); }))->catchUp($candidate);
+        if (!$result->caughtUp) {
+            fwrite(STDOUT, 'Fallback: ' . $result->reason . "\n");
+            exit(4);
+        }
+        fwrite(STDOUT, 'Caught-Up: ' . $result->commits . ' commit' . ($result->commits === 1 ? '' : 's') . "\n");
+        exit(0);
+    }
+
     $queuePath = TaskQueueDatabaseConfig::path($projectRoot, isset($options['queue-database-path']) ? (string) $options['queue-database-path'] : null);
     $queueDirectory = dirname($queuePath);
     if (!is_dir($queueDirectory) && !mkdir($queueDirectory, 0777, true) && !is_dir($queueDirectory)) {
@@ -63,6 +101,30 @@ try {
 
     $pdo = new PDO('sqlite:' . $queuePath);
     $store = new SqliteTaskQueueStore($pdo);
+
+    if ($command === 'prebuild-promote') {
+        // Run by the incoming code once it is in place: swaps in the candidate its prebuild built,
+        // then does what a finished rebuild does. --caller-holds-lock: the deploy holds the write
+        // lock for the whole switch. Exit 3: content moved since the build.
+        $candidate = (string) ($options['candidate'] ?? '');
+        if ($candidate === '' || !isset($options['repository-root'], $options['database-path'])) {
+            throw new InvalidArgumentException('prebuild-promote needs --candidate, --repository-root and --database-path.');
+        }
+        $promoter = new \ForumRewrite\ReadModel\ReadModelCandidatePromoter($repositoryRoot, $databasePath,
+            static function (string $message): void { fwrite(STDOUT, $message . "\n"); });
+        try {
+            ($options['caller-holds-lock'] ?? false) === true ? $promoter->promoteWhileLocked($candidate) : $promoter->promote($candidate);
+        } catch (\ForumRewrite\ReadModel\ReadModelCandidateBehindHead $behind) {
+            fwrite(STDOUT, 'Behind: new commits landed since the build' . "\n");
+            exit(3);
+        }
+        \ForumRewrite\ReadModel\ReadModelCandidateBuilder::remove($candidate);
+        $instance = $repositoryRoot === (\ForumRewrite\Support\DeploymentSettings::value('FORUM_REPOSITORY_ROOT') ?: ($projectRoot . '/state/local_repository'))
+            && $databasePath === (\ForumRewrite\Support\DeploymentSettings::value('FORUM_DATABASE_PATH') ?: ($projectRoot . '/state/cache/post_index.sqlite3'));
+        afterReadModelRebuild($store, $projectRoot, $instance, $repositoryRoot, $databasePath);
+        fwrite(STDOUT, 'Promoted: ' . $candidate . "\n");
+        exit(0);
+    }
 
     if ($command === 'retry-agent-reply') {
         $postId = trim((string) ($options['post-id'] ?? ''));
@@ -254,20 +316,19 @@ try {
             ));
             $worker = new TaskQueueWorker(
                 $store,
-                new ReadModelRebuildTaskHandler(
-                    $repositoryRoot,
-                    $databasePath,
-                    static function () use ($store, $projectRoot, $usesInstancePaths, $repositoryRoot, $databasePath): void {
-                        $store->enqueue(SqliteTaskQueueStore::PUBLISH_OFFLINE_SNAPSHOT, 'offline-snapshot');
-                        // The wait page in the site's layout, for the next rebuild; never fails this one.
-                        \ForumRewrite\Host\SavedWaitPage::startRefresh($projectRoot, $repositoryRoot, $databasePath,
-                            \ForumRewrite\Support\DeploymentSettings::value('FORUM_PUBLIC_ARTIFACT_ROOT') ?: ($projectRoot . '/public'));
-                        if ($usesInstancePaths) try {
-                            (new \ForumRewrite\Tour\TourRefreshLauncher($projectRoot))->startIfDue(\ForumRewrite\Tour\TourSnapshots::forProject($projectRoot));
-                        } catch (Throwable) {
-                            // The tour is optional; a rebuild never fails because of it.
-                        }
-                    },
+                rebuildOrPrebuild(
+                    new ReadModelRebuildTaskHandler(
+                        $repositoryRoot,
+                        $databasePath,
+                        static function () use ($store, $projectRoot, $usesInstancePaths, $repositoryRoot, $databasePath): void {
+                            afterReadModelRebuild($store, $projectRoot, $usesInstancePaths, $repositoryRoot, $databasePath);
+                        },
+                        static function (int $taskId, string $message) use ($store, $quiet): void {
+                            $store->recordTaskProgress($taskId, $message);
+                            emitTaskQueue($quiet, "  {$message}\n");
+                        },
+                    ),
+                    $usesInstancePaths ? new \ForumRewrite\Deploy\Prebuild($projectRoot) : null,
                     static function (int $taskId, string $message) use ($store, $quiet): void {
                         $store->recordTaskProgress($taskId, $message);
                         emitTaskQueue($quiet, "  {$message}\n");
@@ -564,11 +625,11 @@ function parseTaskQueueOptions(array $arguments): array
             $options['help'] = true;
             continue;
         }
-        if (in_array($argument, ['--dry-run', '--quiet', '--verbose'], true)) {
+        if (in_array($argument, ['--dry-run', '--quiet', '--verbose', '--caller-holds-lock'], true)) {
             $options[substr($argument, 2)] = true;
             continue;
         }
-        foreach (['task-id', 'post-id', 'content-hash', 'limit', 'score-limit', 'work-limit', 'repository-root', 'database-path', 'static-html-root', 'queue-database-path', 'log', 'error-log', 'lock-wait-seconds'] as $key) {
+        foreach (['task-id', 'post-id', 'content-hash', 'limit', 'score-limit', 'work-limit', 'repository-root', 'database-path', 'static-html-root', 'queue-database-path', 'log', 'error-log', 'lock-wait-seconds', 'candidate'] as $key) {
             $prefix = '--' . $key . '=';
             if (str_starts_with($argument, $prefix)) {
                 $value = substr($argument, strlen($prefix));
@@ -586,6 +647,49 @@ function parseTaskQueueOptions(array $arguments): array
     }
 
     return $options;
+}
+
+/**
+ * The read-model task: a deploy's prebuild when one is under way (the shared `read-model` task
+ * is how it gets cycle 1's worker starts and retries), otherwise the ordinary rebuild. A prebuild
+ * started while an ordinary rebuild ran follows it in the same task.
+ *
+ * @param \Closure(int, string): void $report
+ */
+function rebuildOrPrebuild(ReadModelRebuildTaskHandler $rebuild, ?\ForumRewrite\Deploy\Prebuild $prebuild, \Closure $report): \Closure
+{
+    return static function (int $taskId) use ($rebuild, $prebuild, $report): void {
+        $runPrebuild = static function () use ($prebuild, $report, $taskId): void {
+            $projectRoot = dirname(__DIR__);
+            (new \ForumRewrite\Deploy\PrebuildTaskHandler($prebuild, static fn (string $m) => $report($taskId, $m), null,
+                new \ForumRewrite\Deploy\PrebuildSwitch($prebuild, new \ForumRewrite\Deploy\AppUpdate($projectRoot))))->run();
+        };
+        if ($prebuild !== null && $prebuild->record() !== null) {
+            $runPrebuild();
+            return;
+        }
+        $rebuild($taskId);
+        if ($prebuild !== null && $prebuild->record() !== null) {
+            $runPrebuild();
+        }
+    };
+}
+
+/**
+ * What every finished rebuild does next: publish the offline snapshot, save the wait page for the
+ * next rebuild and refresh the tour when due. Neither of the last two ever fails the rebuild.
+ */
+function afterReadModelRebuild(SqliteTaskQueueStore $store, string $projectRoot, bool $usesInstancePaths, string $repositoryRoot, string $databasePath): void
+{
+    $store->enqueue(SqliteTaskQueueStore::PUBLISH_OFFLINE_SNAPSHOT, 'offline-snapshot');
+    // The wait page in the site's layout, for the next rebuild; never fails this one.
+    \ForumRewrite\Host\SavedWaitPage::startRefresh($projectRoot, $repositoryRoot, $databasePath,
+        \ForumRewrite\Support\DeploymentSettings::value('FORUM_PUBLIC_ARTIFACT_ROOT') ?: ($projectRoot . '/public'));
+    if ($usesInstancePaths) try {
+        (new \ForumRewrite\Tour\TourRefreshLauncher($projectRoot))->startIfDue(\ForumRewrite\Tour\TourSnapshots::forProject($projectRoot));
+    } catch (Throwable) {
+        // The tour is optional; a rebuild never fails because of it.
+    }
 }
 
 function emitTaskQueue(bool $quiet, string $message): void
@@ -672,6 +776,9 @@ function printTaskQueueUsage($stream): void
 Usage:
   php scripts/task_queue.php enqueue-rebuild [--queue-database-path=/private/path/tasks.sqlite3]
   php scripts/task_queue.php check-read-model [--database-path=/path/read-model.sqlite3] [--queue-database-path=/private/path/tasks.sqlite3]
+  php scripts/task_queue.php prebuild-candidate --repository-root=/path/repository --database-path=/path/read-model.sqlite3
+  php scripts/task_queue.php prebuild-catchup --candidate=/path/candidate.sqlite3 --repository-root=/path/repository --database-path=/path/read-model.sqlite3
+  php scripts/task_queue.php prebuild-promote --candidate=/path/candidate.sqlite3 --repository-root=/path/repository --database-path=/path/read-model.sqlite3 [--caller-holds-lock]
   php scripts/task_queue.php enqueue-fast-score [--queue-database-path=/private/path/tasks.sqlite3]
   php scripts/task_queue.php enqueue-offline-snapshot [--queue-database-path=/private/path/tasks.sqlite3]
   php scripts/task_queue.php reset-recovery [--queue-database-path=/private/path/tasks.sqlite3]

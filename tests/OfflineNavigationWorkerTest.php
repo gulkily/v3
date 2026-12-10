@@ -59,21 +59,25 @@ NODE;
         }
     }
 
-    public function testUncachedActivityPositionFailsOnlineRecoveryRatherThanUsingReaderShell(): void
+    public function testUncachedActivityPositionGetsTheNotOnDevicePageNotTheReaderShell(): void
     {
         $script = <<<'NODE'
 const fs = require('fs'), vm = require('vm');
 global.self = { location: { href: 'https://forum.test/service_worker.js', origin: 'https://forum.test' }, addEventListener() {} };
 let cacheLookups = 0;
-global.caches = { open: async () => ({ match: async () => { cacheLookups++; return new Response('Wrong first page'); } }) };
+// Only the not-on-device page may answer (instant_taps); the reader shell or another page must not.
+global.caches = { open: async () => ({ match: async (key) => {
+  if (String(key.url || key).includes('/offline/missing/')) return new Response('Not on this device yet');
+  cacheLookups++; return new Response('Wrong first page');
+} }) };
 global.fetch = async () => { throw new Error('offline'); };
 vm.runInThisContext(fs.readFileSync(process.argv[1], 'utf8'));
 (async () => {
   for (const path of ['/activity/?view=all&page=2', '/recent/', '/recent/?page=2']) {
   const request = new Request('https://forum.test' + path);
   if (cacheableRequest(request)) throw new Error('A later page was cacheable');
-  try { await networkFirstNavigation({ request, waitUntil() {} }); throw new Error('Wrong fallback supplied'); }
-  catch (error) { if (error.message !== 'offline') throw error; }
+  const response = await networkFirstNavigation({ request, waitUntil() {} });
+  if ((await response.text()) !== 'Not on this device yet') throw new Error('Wrong fallback supplied');
   if (cacheLookups !== 0) throw new Error('An unrelated shell was read');
   }
 })().catch(error => { console.error(error); process.exitCode = 1; });

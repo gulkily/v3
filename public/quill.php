@@ -3,7 +3,7 @@
 
 declare(strict_types=1);
 
-const QUILL_VERSION = '2026-12-07.3';
+const QUILL_VERSION = '2026-12-09.2';
 
 // quill.php: portable forum client. PHP 8.1+ CLI, curl and GPG; no extensions beyond core
 // (intl is used for Unicode normalization when present). One of three versions (quill.py,
@@ -539,6 +539,11 @@ function identity(array $args, string $directory): array
         $generated = 'yes';
     }
     $listing = gpgRun($home, array_merge(['--batch', '--with-colons', '--list-secret-keys', '--'], $selector !== '' ? [$selector] : []));
+    if ($generated === 'yes' && !str_contains($listing, 'ssb:') && preg_match('/^fpr:(?:[^:]*:){8}([0-9A-F]+):/m', $listing, $match)) {
+        // New keys can receive private messages: a cv25519 encryption subkey. Also after a crash between the two steps.
+        gpgRun($home, ['--batch', '--pinentry-mode', 'loopback', '--passphrase', '', '--quick-add-key', $match[1], 'cv25519', 'encr', '0']);
+        $listing = gpgRun($home, ['--batch', '--with-colons', '--list-secret-keys', '--']);
+    }
     $fingerprints = [];
     $primary = false;
     foreach (explode("\n", $listing) as $line) {
@@ -742,6 +747,20 @@ function submit(string $operation, array &$meta, array $args): int
     return 0;
 }
 
+// quill_events: prepare_thread field => saved operation header for each event detail.
+const EVENT_OPTIONS = ['event_date' => 'Event-Date', 'event_end_date' => 'Event-End-Date', 'event_time' => 'Event-Time',
+    'event_end_time' => 'Event-End-Time', 'event_location' => 'Event-Location', 'event_link' => 'Event-Link'];
+
+/** The event options given on the command line, as operation headers ([] when none). */
+function eventDetails(array $args): array
+{
+    $details = [];
+    foreach (EVENT_OPTIONS as $field => $saved) {
+        if (($args[$field] ?? '') !== '') $details[$saved] = headerValue((string) $args[$field]);
+    }
+    return $details;
+}
+
 function newPost(array &$args, string $site, string $directory, ?string $operation = null, ?array $savedMeta = null, ?array $savedKey = null): int
 {
     $original = readText($args['body_file']);
@@ -758,6 +777,11 @@ function newPost(array &$args, string $site, string $directory, ?string $operati
         $image = [$kind, imageReference($prepared, $kind, $width, $height, $description), $prepared];
         out(sprintf("Image: %d x %d %s, %d KiB, %s\n", $width, $height, strtoupper($kind), intdiv(strlen($prepared) + 1023, 1024), $note));
         // Only the prepared publish accepts the image file.
+        $protocol = 'prepared';
+    }
+    $events = $savedMeta ? [] : eventDetails($args);
+    if ($events) {
+        // Client-built signed records cannot carry event headers; prepare_thread takes them.
         $protocol = 'prepared';
     }
     if (!$savedMeta && $protocol === 'signed' && !class_exists('Normalizer') && (preg_match('/[^\x00-\x7f]/', $original . ($args['subject'] ?? '')))) {
@@ -790,6 +814,7 @@ function newPost(array &$args, string $site, string $directory, ?string $operati
             $meta['Image'] = 'image.' . $image[0];
             $meta['Image-Line'] = $image[1];
         }
+        $meta += $events;
         saveMeta("$operation/operation.txt", $meta);
     } else {
         $meta = $savedMeta;
@@ -1046,6 +1071,10 @@ function preparedPost(string $operation, array &$meta, array $args, array $key, 
     if ($args['command'] === 'thread') {
         $fields['subject'] = $args['subject'] ?? '';
         $fields['board_tags'] = $args['tags'];
+        // Read from the saved operation so a resume sends the same event.
+        foreach (EVENT_OPTIONS as $field => $saved) {
+            if (($meta[$saved] ?? '') !== '') $fields[$field] = $meta[$saved];
+        }
     } else {
         $fields['thread_id'] = $args['thread'];
         $fields['parent_id'] = ($args['parent'] ?? '') !== '' ? $args['parent'] : $args['thread'];
@@ -1382,6 +1411,193 @@ function caughtUp(array &$args, string $site): int
     return 0;
 }
 
+/** How many usable encryption subkeys this key's secret keyring holds. */
+function encryptionSubkeys(array $key): int
+{
+    $listing = gpgRun($key['Home'], ['--batch', '--with-colons', '--list-secret-keys', '--', $key['Fingerprint']]);
+    $count = 0;
+    foreach (explode("\n", $listing) as $line) {
+        $row = explode(':', $line);
+        if ($row[0] === 'ssb' && str_contains($row[11] ?? '', 'e')) $count++;
+    }
+    return $count;
+}
+
+/**
+ * Turn on private messages for this key: add an encryption subkey if it has none, then publish the
+ * updated key (POST /api/update_key, signed by the key). Same fingerprint, same approvals. Safe to
+ * rerun. There is no way back: once published, the subkey stays.
+ */
+function enableDms(array &$args, string $site): int
+{
+    $key = savedKey($args, $site);
+    Quill::$memberSession = ['site' => $site, 'key' => $key];
+    if (encryptionSubkeys($key) === 0) {
+        $arguments = ['--batch'];
+        if ($key['Generated'] === 'yes') $arguments = array_merge($arguments, ['--pinentry-mode', 'loopback', '--passphrase', '']);
+        gpgRun($key['Home'], array_merge($arguments, ['--quick-add-key', $key['Fingerprint'], 'cv25519', 'encr', '0']));
+        out("Subkey: added an encryption subkey\n");
+    }
+    $public = trim(gpgRun($key['Home'], ['--batch', '--armor', '--export', $key['Fingerprint']])) . "\n";
+    $scratch = new TempDir('quill-dms-');
+    writeBytes($scratch->path . '/key.txt', $public);
+    sign($scratch->path, $key, 'key', 'signature');
+    $signature = readText($scratch->path . '/signature.txt');
+    [$status, $text] = request($site, '/api/update_key', ['timeout' => $args['timeout'], 'fields' => ['public_key' => $public, 'detached_signature' => $signature]]);
+    try { $result = jsonDecode($text); } catch (JsonException) { $result = null; }
+    if (!is_array($result)) $result = [];
+    out('Key: openpgp:' . strtolower($key['Fingerprint']) . "\n");
+    if ($status === 200 && ($result['status'] ?? '') === 'ok') {
+        $added = (string) ($result['added_subkeys'] ?? '?');
+        out("DMs: on (published $added new subkey" . ($added === '1' ? '' : 's') . ")\n");
+        return 0;
+    }
+    if (str_contains((string) ($result['error'] ?? ''), 'nothing new to add')) {
+        out("DMs: already on\n");
+        return 0;
+    }
+    fail("HTTP $status: " . (($result['error'] ?? '') !== '' ? $result['error'] : (trim($text) ?: 'key update failed')));
+}
+
+/**
+ * List and decrypt this account's private messages (GET /api/private_messages/export), oldest first.
+ * Needs an approved key with private access. Messages this key can't decrypt are listed with the reason.
+ */
+function messages(array &$args, string $site): int
+{
+    $key = savedKey($args, $site);
+    $session = signIn($site, $key, $args['timeout']);
+    $position = [];
+    $shown = $failed = 0;
+    $scratch = new TempDir('quill-messages-');
+    $with = strtolower((string) ($args['with_user'] ?? ''));
+    while (true) {
+        $route = '/api/private_messages/export' . ($position ? '?' . http_build_query($position) : '');
+        [$status, $text] = request($site, $route, ['timeout' => $args['timeout'], 'cookie' => $session['cookie']]);
+        if ($status !== 200) fail(responseError($status, $text));
+        $page = jsonDecode($text);
+        foreach ($page['messages'] ?? [] as $message) {
+            if ($with !== '' && $with !== ($message['sender_username_token'] ?? '') && $with !== ($message['recipient_username_token'] ?? '')) continue;
+            out('Message: ' . $message['message_id'] . "\nFrom: " . $message['sender_username_token'] . "\nTo: " . $message['recipient_username_token'] . "\nAt: " . $message['created_at'] . "\n");
+            writeBytes($scratch->path . '/envelope.asc', (string) ($message['encrypted_envelope'] ?? ''));
+            $decrypted = decryptMessage($key, $scratch->path . '/envelope.asc');
+            if ($decrypted === null) {
+                out("Error: this key cannot decrypt it (sent before enable-dms, or only to other keys)\n\n");
+                $failed++;
+            } else {
+                out('Signature: ' . $decrypted[1] . "\n\n" . rtrim($decrypted[0], "\n") . "\n\n");
+                $shown++;
+            }
+        }
+        if (empty($page['next'])) break;
+        $position = ['after_time' => $page['next']['after_time'], 'after_id' => $page['next']['after_id']];
+    }
+    out("Messages: $shown decrypted, $failed could not be decrypted\n");
+    return 0;
+}
+
+/**
+ * Decrypt one DM envelope: [plaintext, signature line], or null when this key can't decrypt it.
+ * Success is gpg's DECRYPTION_OKAY status, not its exit code: gpg also exits nonzero for a signature
+ * it can't check (the sender's key isn't in this keyring), and browser DMs are always signed.
+ */
+function decryptMessage(array $key, string $path): ?array
+{
+    if (!findProgram('gpg')) fail('GPG is required for messages. Install it using your operating system tools.');
+    $command = ['gpg', '--homedir', $key['Home'], '--batch', '--quiet', '--status-fd', '2'];
+    if ($key['Generated'] === 'yes') $command = array_merge($command, ['--pinentry-mode', 'loopback', '--passphrase', '']);
+    [, $output, $errors] = runCommand(array_merge($command, ['--decrypt', $path]));
+    $codes = [];
+    foreach (explode("\n", $errors) as $line) {
+        if (preg_match('/^\[GNUPG:\] (\S+)\s*(.*)$/', $line, $m)) $codes[$m[1]] = explode(' ', $m[2]);
+    }
+    if (!isset($codes['DECRYPTION_OKAY']) || isset($codes['DECRYPTION_FAILED'])) return null;
+    return [$output, signatureStatus($codes)];
+}
+
+/** The Signature: line for gpg status codes. */
+function signatureStatus(array $codes): string
+{
+    if (isset($codes['BADSIG'])) return 'bad (the message was changed or the signature is forged)';
+    if (isset($codes['VALIDSIG'])) return 'good (' . $codes['VALIDSIG'][0] . ')';
+    if (isset($codes['ERRSIG']) || isset($codes['NO_PUBKEY'])) return "not checked (the sender's key is not in this keyring)";
+    return 'none';
+}
+
+/** Whether this public key has a usable encryption key, checked without importing it. */
+function canEncrypt(string $armor, string $home): bool
+{
+    $scratch = new TempDir('quill-key-');
+    writeBytes($scratch->path . '/key.asc', $armor);
+    [$code, $output] = runCommand(['gpg', '--homedir', $home, '--batch', '--with-colons', '--show-keys', $scratch->path . '/key.asc']);
+    if ($code !== 0) return false;
+    // Primary rows carry the whole key's capabilities in field 12 (capital E = can encrypt).
+    foreach (explode("\n", $output) as $line) {
+        $row = explode(':', $line);
+        if ($row[0] === 'pub' && str_contains($row[11] ?? '', 'E')) return true;
+    }
+    return false;
+}
+
+/**
+ * Send one private message (POST /api/private_messages), encrypted to the recipient's keys that can
+ * decrypt and to this key, and signed by this key. Recipient keys go to gpg as files
+ * (--recipient-file), never into this keyring. Needs an approved key with private access.
+ */
+function sendDm(array &$args, string $site): int
+{
+    if (isset($args['body_file']) === isset($args['message'])) fail('Give the message with --body-file FILE or --message TEXT (one of them).');
+    $plaintext = isset($args['body_file']) ? readBytes($args['body_file']) : (string) $args['message'];
+    if (trim($plaintext) === '') fail('A private message cannot be empty.');
+    $recipient = strtolower(ltrim(trim((string) $args['to']), '@'));
+    $key = savedKey($args, $site);
+    $session = signIn($site, $key, $args['timeout']);
+    [$status, $text] = request($site, '/api/private_messages/recipient_keys?' . http_build_query(['username_token' => $recipient, 'purpose' => 'encryption']),
+        ['timeout' => $args['timeout'], 'cookie' => $session['cookie']]);
+    try { $result = jsonDecode($text); } catch (JsonException) { fail(responseError($status, $text)); }
+    if ($status !== 200 || !is_array($result) || ($result['status'] ?? '') !== 'ok') {
+        fail("HTTP $status: " . ((is_array($result) ? ($result['error'] ?? '') : '') ?: "could not get the recipient's keys") . '. Nothing was sent.');
+    }
+    $armors = [];
+    foreach ($result['keys'] ?? [] as $row) if (is_array($row)) $armors[] = (string) ($row['public_key'] ?? '');
+    $usable = array_values(array_filter($armors, fn (string $armor): bool => str_contains($armor, 'BEGIN PGP PUBLIC KEY BLOCK') && canEncrypt($armor, $key['Home'])));
+    if (!$usable) {
+        fail("@$recipient can't receive private messages yet: " . ($armors ? 'their keys can sign but not decrypt' : 'they have no key with private access')
+            . '. Ask them to turn private messages on (agents: quill.py enable-dms). Nothing was sent.');
+    }
+    $own = gpgRun($key['Home'], ['--batch', '--armor', '--export', $key['Fingerprint']]);
+    if (!canEncrypt($own, $key['Home'])) fail("This key can't keep a readable copy of what it sends. Run quill.php enable-dms first. Nothing was sent.");
+    $scratch = new TempDir('quill-dm-');
+    // Pin the signature hash: gpg follows recipient preferences and falls back to SHA-1 for keys that
+    // list none (derived agent keys); OpenPGP.js rejects SHA-1 EdDSA signatures as too weak.
+    $command = ['--batch', '--armor', '--trust-model', 'always', '--digest-algo', 'SHA256', '--local-user', $key['Fingerprint'], '--sign', '--encrypt'];
+    if ($key['Generated'] === 'yes') $command = array_merge(['--pinentry-mode', 'loopback', '--passphrase', ''], $command);
+    foreach (array_merge($usable, [$own]) as $index => $armor) {
+        writeBytes($scratch->path . "/recipient-$index.asc", $armor);
+        array_push($command, '--recipient-file', $scratch->path . "/recipient-$index.asc");
+    }
+    writeBytes($scratch->path . '/message.txt', $plaintext);
+    $envelope = gpgRun($key['Home'], array_merge($command, ['--output', '-', $scratch->path . '/message.txt']));
+    $hex = randomHex(16);
+    $messageId = 'private-' . implode('-', [substr($hex, 0, 8), substr($hex, 8, 4), substr($hex, 12, 4), substr($hex, 16, 4), substr($hex, 20, 12)]);
+    try {
+        [$status, $text] = request($site, '/api/private_messages', ['timeout' => $args['timeout'], 'cookie' => $session['cookie'],
+            'json' => ['message_id' => $messageId, 'recipient_username_token' => $recipient, 'encrypted_envelope' => $envelope]]);
+    } catch (ClientError $error) {
+        if (str_starts_with($error->getMessage(), 'Network outcome unknown')) {
+            fail($error->getMessage() . ". The message ($messageId) may have been sent: check with \"messages --with $recipient\" before sending it again.");
+        }
+        throw $error;
+    }
+    try { $result = jsonDecode($text); } catch (JsonException) { $result = null; }
+    if (!in_array($status, [200, 201], true) || !is_array($result) || ($result['status'] ?? '') !== 'ok') {
+        fail("HTTP $status: " . ((is_array($result) ? ($result['error'] ?? '') : '') ?: 'unexpected response') . '. Nothing was sent.');
+    }
+    $sent = is_array($result['message'] ?? null) ? $result['message'] : [];
+    out('Message: ' . ($sent['message_id'] ?? $messageId) . "\nTo: " . ($sent['recipient_username_token'] ?? $recipient) . "\nAt: " . ($sent['created_at'] ?? '?') . "\n");
+    return 0;
+}
+
 const DEPLOY_ACTIONS = ['status', 'check', 'now'];
 // check fetches from GitHub and now pulls the code; the server allows each 60 seconds, then wraps up.
 const DEPLOY_TIMEOUT = 180;
@@ -1674,6 +1890,9 @@ Commands:
   caught-up POST_ID... Mark posts from the check-in caught up so the next check-in skips them. Needs a signed-in key
   join INVITE          Join with an invite link: register this key, redeem the invitation and sign in. Safe to rerun
   deploy ACTION        Operators: deploy status (no fetch), deploy check (fetch from GitHub) or deploy now (update the site). Needs a root-approved key; signs in for this run only
+  enable-dms           Turn on private messages for this key: add an encryption subkey and publish it (same fingerprint). Safe to rerun; cannot be undone
+  messages             List and decrypt your private messages, oldest first. Needs an approved key with private access; signs in for this run only
+  send-dm              Send a private message, encrypted to the recipient and to this key and signed. Needs an approved key with private access; signs in for this run only
 
 thread and reply options:
   --body-file FILE     Draft to publish
@@ -1685,6 +1904,12 @@ thread and reply options:
   --tags TAGS          Space-separated lowercase board tags (default: general)
   --image FILE         Attach one already-prepared PNG or JPEG (at most 2048 pixels per side and 5 MiB); metadata is removed. Needs an approved key on an instance with images enabled
   --image-description TEXT  Short description of the image (alt text, at most 500 bytes)
+  --event-date DATE    thread only: make it a calendar event starting YYYY-MM-DD (needs event support on the site; the server checks the values)
+  --event-end-date DATE  Last day of a multi-day event, YYYY-MM-DD
+  --event-time HH:MM   Start time (24-hour)
+  --event-end-time HH:MM  End time (24-hour; needs --event-time)
+  --event-location TEXT  Where it happens
+  --event-link URL     Tickets, RSVP or details page
   --name NAME          User ID for generated unencrypted local key (default: frm-agent)
   --signing-key KEY    Reuse one existing primary secret key; GPG/pinentry handles its passphrase
   --gpg-home DIR       Keyring for --signing-key; otherwise GNUPGHOME/default GPG home
@@ -1696,12 +1921,16 @@ join options:
   --signing-key KEY    Join with one existing primary secret key instead of generating one
   --gpg-home DIR       Keyring for --signing-key; otherwise GNUPGHOME/default GPG home
 
-pending, approve, checkin, caught-up and deploy options:
+pending, approve, checkin, caught-up, deploy, enable-dms, messages and send-dm options:
   --signing-key KEY    Use one existing primary secret key instead of the one this state directory posts with
   --gpg-home DIR       Keyring for --signing-key; otherwise GNUPGHOME/default GPG home
   --json               checkin: print the JSON form (?format=json)
   --section NAME       caught-up: Unread section to mark, replies or new (default: replies)
   --expect COMMIT      deploy now: refuse unless origin/main is still this commit (the Target: line from deploy check)
+  --with USERNAME      messages: only messages to or from this username
+  --to USERNAME        send-dm: recipient username (required)
+  --body-file FILE     send-dm: UTF-8 file with the message
+  --message TEXT       send-dm: the message itself, instead of --body-file
 
 Generated keys are unencrypted in a private state directory; keep it for identity reuse and recovery.
 Existing keys use GPG/pinentry. No unsigned fallback for posts or member-session automation; trouble
@@ -1722,7 +1951,7 @@ function parseArguments(array $argv): array
 {
     $args = ['timeout' => '60', 'retries' => '2'];
     $global = ['--site' => 'site', '--timeout' => 'timeout', '--retries' => 'retries', '--state-dir' => 'state_dir'];
-    $commands = ['index', 'read', 'check', 'thread', 'reply', 'pending', 'approve', 'checkin', 'caught-up', 'deploy', 'join'];
+    $commands = ['index', 'read', 'check', 'thread', 'reply', 'pending', 'approve', 'checkin', 'caught-up', 'deploy', 'join', 'enable-dms', 'messages', 'send-dm'];
     while ($argv) {
         $word = array_shift($argv);
         if ($word === '-h' || $word === '--help') { out(usage()); exit(0); }
@@ -1749,15 +1978,18 @@ function parseArguments(array $argv): array
     $positional = [];
     if ($command === 'thread' || $command === 'reply') {
         $valued = ['body-file', 'resume', 'replace', 'subject', 'thread', 'parent', 'tags', 'image', 'image-description', 'name', 'signing-key', 'gpg-home', 'report-thread'];
+        if ($command === 'thread') array_push($valued, 'event-date', 'event-end-date', 'event-time', 'event-end-time', 'event-location', 'event-link');
         $flags = ['no-report'];
         $args += ['subject' => '', 'tags' => 'general', 'image_description' => '', 'name' => 'frm-agent', 'report_thread' => setting('REPORT_THREAD')];
     } elseif ($command === 'join') {
         $valued = ['name', 'signing-key', 'gpg-home'];
-    } elseif (in_array($command, ['pending', 'approve', 'checkin', 'caught-up', 'deploy'], true)) {
+    } elseif (in_array($command, ['pending', 'approve', 'checkin', 'caught-up', 'deploy', 'enable-dms', 'messages', 'send-dm'], true)) {
         $valued = ['signing-key', 'gpg-home'];
         if ($command === 'checkin') $flags = ['json'];
         if ($command === 'caught-up') { $valued[] = 'section'; $args['section'] = 'replies'; }
         if ($command === 'deploy') $valued[] = 'expect';
+        if ($command === 'messages') $valued[] = 'with';
+        if ($command === 'send-dm') array_push($valued, 'to', 'body-file', 'message');
     }
     while ($argv) {
         $word = array_shift($argv);
@@ -1803,6 +2035,9 @@ function parseArguments(array $argv): array
     } elseif ($positional) {
         usageError('unrecognized arguments: ' . implode(' ', $positional));
     }
+    if ($command === 'send-dm' && !isset($args['to'])) {
+        usageError('the following arguments are required: --to');
+    }
     if (isset($args['tags'])) {
         $tags = boardTags((string) $args['tags']);
         if ($tags === null) usageError('argument --tags: tags must be lowercase words (a-z, 0-9, -) separated by spaces, not identity');
@@ -1836,6 +2071,9 @@ function main(array $argv): int
                 fail('Use subject for threads, thread/parent for replies.');
             }
             if (!empty($args['image_description']) && empty($args['image'])) fail('--image-description needs --image.');
+            if ($command === 'thread' && (!empty($args['resume']) || !empty($args['replace'])) && eventDetails($args)) {
+                fail('--resume and --replace keep the saved event; give event options only for a new thread.');
+            }
             $result = writePost($args, $site);
             reportTrouble($args, $site);
             return $result;
@@ -1846,6 +2084,9 @@ function main(array $argv): int
         if ($command === 'approve') return approve($args, $site);
         if ($command === 'deploy') return deploy($args, $site);
         if ($command === 'join') return joinWithInvite($args, $site);
+        if ($command === 'enable-dms') return enableDms($args, $site);
+        if ($command === 'messages') { $args['with_user'] = $args['with'] ?? null; return messages($args, $site); }
+        if ($command === 'send-dm') return sendDm($args, $site);
         if ($command === 'index') {
             [$status, $text] = request($site, '/api/list_index', ['timeout' => $args['timeout']]);
             if ($status !== 200) fail(responseError($status, $text));

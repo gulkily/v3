@@ -1,0 +1,21 @@
+ID: PF-20261208-F08
+Title: Feature flags and preferences as an app store
+Kind: feature
+Workflow: untriaged
+Created: 2026-12-08
+Evidence: unknown
+
+Request:
+The maintainer, by voice: "all of these like feature flags slash user preferences at some point we want to basically make that like an app store type thing where they're offered as features that the users may or may not want, and they get to like enable or disable them. And then like present it like an app store type interface. Even though they're just like feature toggles, we can present them as apps, right? And then it can look super impressive that the app installs instantly."
+
+Sources:
+- Session: voice call with Claude, 2026-12-08, after filing PF-20261208-F07 (receive DMs option)
+
+Notes:
+2026-12-08: first candidate "app": receiving DMs (PF-20261208-F07).
+2026-12-08, the maintainer by voice, going through a list one item at a time. Apps (yes): receive DMs; post location; pledges; the site tour; the layered interface (the pi button); themes; the operator cockpit; Understudy; invites; image support; audio support; embeds; Fastmod. Not an app: "no agent replies on my posts" is a preference, not a feature.
+2026-12-08: themes. Light, dark and a couple of accessibility themes stay built in (agreed in the call: light, dark, high contrast, large text); fancier looks, such as the mitrapclub Underground look, go in the store.
+2026-12-08: Understudy as an app installs more than the prompt (agreed): a place to copy the onboarding prompt, a linked agent key so the agent posts as the member's teammate, the agent on the member's teams with a badge, and a setting for how often it checks in.
+2026-12-08: the maintainer's rule: most feature flags that add functionality should be apps, and several flags that belong together can be one app. Apps ride on top of feature flags: no new flags per app; an app is a named bundle that turns its flags on and off together. The App Store itself sits behind a feature flag.
+2026-12-08: size. The maintainer expects it to be over 1.0. Claude's rough split, three cycles: (1) the store page and bundling flags into apps; (2) the first apps: DMs, location, media, embeds; (3) the rest of the flags and the instant-install polish. Logged as a future to-do, not posted on ZenMemes.
+2026-12-08: more candidates Claude found in FeatureFlagRegistry, not yet reviewed by the maintainer: events and calendar (EVENT_SUPPORT, EVENT_WHEN, CALENDAR_FEED); music (MUSIC_SLIDES, MUSIC_QUEUE); guestbook; Zen strip; backlog; thread port (THREAD_PORT, THREAD_PORT_GUESTS) and Instagram clip; push notifications; Unread (INBOX); issue states (TAG_UNLOCKS); draggable windows; open beside; reading margins; image gallery and list thumbnails (with images); visit history; usage reports; agent prompts page; Markdown posts; QDB queue. Probably not apps (infrastructure, access or security): backups, static pages, members-only, private key access, guest keypairs, www redirect, caching and fast navigation, version notices.
