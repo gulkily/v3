@@ -1,0 +1,126 @@
+Schema: three-taps-v1
+
+# Three Taps: a new visitor answers three questions and lands in one of
+# twelve room threads. This file holds the questions and the rooms.
+#
+# Question blocks:
+#   Question: the answer key the page uses (ai, here, likes)
+#   Text:     the question shown
+#   Answers:  key=label pairs, separated by commas, in display order
+#
+# Room blocks:
+#   Room:     the room key; its thread is tagged room-<key>
+#   Name:     the thread subject
+#   AI:       into, mixed or not
+#   Purpose:  builders, collaborators, talkers or lookers
+#   Offer:    agent, see-built, by-hand, introduce-work, introduce or none
+#   Starter:  yes if the room gets starter posts (item 2); no otherwise
+#   About:    the room's opening post
+
+Question: ai
+Text: What is your relationship to AI?
+Answers: into=Into it, mixed=Mixed feelings, not=Not for me
+
+Question: here
+Text: What brings you here?
+Answers: build=Build, talk=Talk, look=Look around
+
+Question: likes
+Text: What lights you up?
+Answers: music=Music, code=Code, ideas=Ideas
+
+Room: agent-builders
+Name: Agent Builders
+AI: into
+Purpose: builders
+Offer: agent
+Starter: yes
+About: You're into AI and you came to make things. Here your agent can post, reply and open pull requests alongside you.
+
+Room: ai-workshop
+Name: AI Workshop
+AI: into
+Purpose: collaborators
+Offer: introduce-work
+Starter: yes
+About: You're into AI and you came to build and talk it over. Say what you're working on and find people to work on it with.
+
+Room: ai-talkers
+Name: AI Talkers
+AI: into
+Purpose: talkers
+Offer: introduce
+Starter: yes
+About: You're into AI and you came to talk about it: what it's good for, what it gets wrong, what it changes.
+
+Room: ai-watchers
+Name: AI Watchers
+AI: into
+Purpose: lookers
+Offer: none
+Starter: yes
+About: You're into AI and you came to see what people are doing with it. Read as long as you like.
+
+Room: careful-builders
+Name: Careful Builders
+AI: mixed
+Purpose: builders
+Offer: see-built
+Starter: no
+About: You have mixed feelings about AI and you came to make things. Use it where it helps and skip it where it doesn't.
+
+Room: tinkerers-table
+Name: Tinkerers' Table
+AI: mixed
+Purpose: collaborators
+Offer: introduce-work
+Starter: no
+About: You have mixed feelings about AI and you came to build and talk. Bring what you're working on.
+
+Room: curious-talkers
+Name: Curious Talkers
+AI: mixed
+Purpose: talkers
+Offer: introduce
+Starter: no
+About: You're not sold on AI and not against it. You came to talk it through with people who feel the same.
+
+Room: curious-lookers
+Name: Curious Lookers
+AI: mixed
+Purpose: lookers
+Offer: none
+Starter: no
+About: You have mixed feelings about AI and you came to look around. No pressure to post.
+
+Room: handmade-builders
+Name: Handmade Builders
+AI: not
+Purpose: builders
+Offer: by-hand
+Starter: no
+About: AI is mostly not for you, and you came to make things by hand. Everything in this room is written by people.
+
+Room: human-workshop
+Name: Human Workshop
+AI: not
+Purpose: collaborators
+Offer: introduce-work
+Starter: no
+About: AI is mostly not for you, and you came to build and talk with people. Bring what you're working on.
+
+Room: human-first-talkers
+Name: Human-first Talkers
+AI: not
+Purpose: talkers
+Offer: introduce
+Starter: no
+About: AI is mostly not for you, and you came to talk with people. Everything in this room is written by people.
+
+Room: quiet-readers
+Name: Quiet Readers
+AI: not
+Purpose: lookers
+Offer: none
+Starter: no
+About: AI is mostly not for you, and you came to read. Nobody here will ask you to post.

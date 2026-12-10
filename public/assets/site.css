@@ -3496,3 +3496,13 @@ section.music-page > a.music-listen .meta {
 [data-pi-scope] > .layer-shortcuts,
 .users-page[data-pi-scope] > .board-toolbar { padding-right: 44px; }
 .music-page[data-pi-scope] > .music-share { margin-right: 44px; }
+
+/* Three Taps room card (templates/partials/three_taps_room.php): its inline script decides before paint. */
+[data-three-taps-room][hidden],
+[data-three-taps-room] [hidden] {
+  display: none !important;
+}
+
+[data-three-taps-neighbours] a {
+  margin-right: 0.6em;
+}

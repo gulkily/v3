@@ -886,6 +886,32 @@ final class Application
             return;
         }
 
+        if ($path === '/find-your-people/' || $path === '/find-your-people' || str_starts_with($path, '/find-your-people/rooms/')) {
+            if (!$this->featureFlags()->isEnabled(FeatureFlagRegistry::THREE_TAPS_ENABLED)) {
+                $this->routeServices()->notFound();
+                return;
+            }
+            if (str_starts_with($path, '/find-your-people/rooms/')) {
+                $roomKey = trim(substr($path, strlen('/find-your-people/rooms/')), '/');
+                $threadId = (new \ForumRewrite\Support\ThreeTapsRoomSeeder(\ForumRewrite\Support\ThreeTapsRooms::shipped()))->existing($this->pdo())[$roomKey] ?? null;
+                if ($threadId === null) {
+                    $this->routeServices()->notFound();
+                    return;
+                }
+                $this->sendRedirect('/threads/' . rawurlencode($threadId), 'Opening that room.', 303, activeSection: 'board');
+                return;
+            }
+            $controller = new \ForumRewrite\Http\ThreeTapsPageController($this->renderPageTemplate(...), $this->pdo(), \ForumRewrite\Support\ThreeTapsRooms::shipped());
+            $given = \ForumRewrite\Http\ThreeTapsPageController::answersFromQuery($query);
+            $outcome = $given === null ? [] : $controller->resolve($given);
+            if (isset($outcome['location'])) {
+                $this->sendRedirect($outcome['location'], 'Opening your room.', 303, activeSection: 'board');
+                return;
+            }
+            $this->sendHtml($controller->render($outcome['error'] ?? null), 200);
+            return;
+        }
+
         if ($path === '/about/' || $path === '/about') {
             $this->sendHtml($this->renderAbout(), 200);
             return;

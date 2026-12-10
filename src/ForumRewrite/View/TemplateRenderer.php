@@ -35,6 +35,7 @@ final class TemplateRenderer
         'themes.php' => ['/assets/themes.css'],
         'agent.php' => ['/assets/agent.css'],
         'agent_start.php' => ['/assets/agent.css'],
+        'three_taps.php' => ['/assets/three_taps.css'],
         'activity.php' => ['/assets/activity.css', '/assets/access-history.css'],
         'account_key.php' => ['/assets/identity.css', '/assets/account.css'],
         'bookmarklets.php' => ['/assets/tools.css'],
@@ -873,6 +874,7 @@ final class TemplateRenderer
             'composerPrompt' => SiteProfileRegistry::active()['composerPrompt'],
             'siteDescription' => \ForumRewrite\ProfilePresentationContent::siteDescription(SiteProfileRegistry::active()),
             'agentPageEnabled' => $this->agentPageEnabled(),
+            'threeTapsEnabled' => $this->featureFlags->isEnabled(FeatureFlagRegistry::THREE_TAPS_ENABLED),
             // The guestbook thread while /guestbook/ is on; the thread and About pages link to the book.
             // The support campaign while pledges are on; its thread page links to /support/.
             'siteSupportThreadId' => $this->featureFlags->isEnabled(FeatureFlagRegistry::PLEDGES_ENABLED) ? ($this->supportThreadId !== null ? ($this->supportThreadId)() : SiteProfileRegistry::supportThread()) : null,
