@@ -245,6 +245,12 @@ final class Application
             ))->handle($method);
             return;
         }
+        if (($method === 'GET' || $method === 'HEAD') && \ForumRewrite\Support\LocalDevelopmentImport::isHome($requestUri)
+            && \ForumRewrite\SiteProfileRegistry::gettingStarted() && \ForumRewrite\Support\LocalDevelopmentImport::enabled($_SERVER)
+            && (new \ForumRewrite\Support\FreshLocalCopy(new \ForumRewrite\Import\LastImportSummary($this->repositoryRoot), fn (): \PDO => $this->routeServices()->pdo()))->isFresh()) {
+            $this->sendHtml($this->renderGettingStarted(), 200, ['Cache-Control: no-store, private']);
+            return;
+        }
 
         if ($securityReviewRequest) {
             if (!$this->routeServices()->securityReviewAllowed()) {
@@ -2064,7 +2070,7 @@ final class Application
         );
     }
 
-    /** The local start page's import requests; the page applies its own local guard first. */
+    /** The Local development page's import requests; the page applies its own local guard first. */
     private function localImportRequests(): \ForumRewrite\Import\InstanceImportRequests
     {
         return new \ForumRewrite\Import\InstanceImportRequests(
@@ -2260,6 +2266,7 @@ final class Application
         return $this->renderPageTemplate('getting_started.php', [
             'knownInstances' => \ForumRewrite\Import\KnownInstances::others((string) ($_SERVER['HTTP_HOST'] ?? '')),
             'importPageEnabled' => $this->featureFlags()->isEnabled(FeatureFlagRegistry::INSTANCE_IMPORT_PAGE_ENABLED),
+            'localServer' => \ForumRewrite\Support\LocalDevelopmentImport::enabled($_SERVER),
         ], 'Getting started', 'board');
     }
 

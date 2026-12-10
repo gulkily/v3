@@ -17,6 +17,7 @@ ReadModelThreadLabelsTest
 # Routing and pages
 WebServerRoutingTest
 LocalDevelopmentImportTest::testOnlyLocalDevelopmentRequestsReceiveImportControls
+LocalDevelopmentImportTest::testFreshCopyOpensOnTheWelcomeUntilAnImport
 ContactsImportTest::testConfirmPersistsAcrossRestartAndCancelDoesNotWrite
 ApiRouteCatalogTest
 AuthNavigationTest
