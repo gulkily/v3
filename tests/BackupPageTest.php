@@ -21,7 +21,10 @@ final class BackupPageTest
                 }
                 assertStringContains('Match the content revision.', $html);
                 assertStringContains('Public content only; not a full site backup.', $html);
-                assertStringContains('(may be out of date)', $html);
+                assertStringNotContains('(may be out of date)', $html);
+                assertStringContains('Every post and reply as plain-text records', $html);
+                assertStringContains('not needed to restore', $html);
+                assertStringContains('Git history, application code and private settings are not included.', $html);
                 assertStringContains('<strong>Instance:</strong> ' . \ForumRewrite\SiteConfig::displayName(), $html);
                 assertStringContains('<strong>Admins:</strong>', $html);
                 assertStringContains('/user/guest', $html);
