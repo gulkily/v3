@@ -51,3 +51,16 @@ Storage changes: none.
 - Notes:
   - Deviation: the page is `/find-your-people/`, not `/start/`, because `/start/` is already the Getting started page on sites that have one. The address matches the button text.
   - Reuse: page template layout, `card`/`stack`/`button-row`, the site's color variables; the pre-paint pattern follows `visitor_intro.php`.
+
+## Stage 4 - Finding your people
+
+- Changes:
+  - `public/assets/three_taps.js`: after the last Next, "Finding your people…" lists three lines: the room the answers match (worked out on the page), "Opening <room>" (a real request for the room thread, which also warms the cache), and the room's reply count read from that response. Then the browser goes to the room. A request that fails or passes its 8-second timeout turns its line into "Your room didn't load." with Retry, "Look around the board" and a closed Details naming the step, error, address and timeout.
+  - `templates/pages/three_taps.php`, `public/assets/three_taps.css`: the progress area; choice rows laid out left to right; Next rows hidden without the script (the theme's `.button-row` overrode `hidden`).
+  - `tests/browser/three_taps.mjs` with `tests/Support/three_taps_browser_fixture.php` (a site with the twelve rooms).
+- Verification:
+  - `node tests/browser/three_taps.mjs` at 375 × 667 with Chromium: one question at a time, Next disabled until answered, "Not for me" unchecks "Into it", no sideways scroll, the full flow lands on the Human-first Talkers thread with `?ai=mixed,not&here=talk,look&likes=music,ideas`, no page errors; with the room request blocked, the failure line, Retry, board link and closed Details naming "Opening Agent Builders"; without a script, all three questions, no Next buttons, and the submit lands on Quiet Readers. PASS.
+  - Screenshots of the AI question and the failure line checked by eye.
+- Notes:
+  - The browser check needs `playwright-core` (the repo's existing dev dependency); run locally with `node_modules/playwright-core` linked to the installed copy.
+  - Production timing of the room request is measured in Stage 7.

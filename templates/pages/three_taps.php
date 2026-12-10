@@ -15,7 +15,7 @@
     </fieldset>
 <?php endforeach; ?>
     <div class="button-row" data-three-taps-submit-row><button type="submit">Find your people</button></div>
-    <ol class="three-taps-progress stack" data-three-taps-progress hidden aria-live="polite"></ol>
+    <div class="three-taps-progress stack" data-three-taps-progress hidden aria-live="polite"></div>
   </form>
   <ul hidden data-three-taps-routes>
 <?php foreach ($routes as $route): ?>

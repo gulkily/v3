@@ -28,6 +28,14 @@
   border-radius: 0.6rem;
   background: var(--input-bg);
   cursor: pointer;
+  justify-content: flex-start;
+  text-align: left;
+}
+
+.three-taps-choice input {
+  flex: none;
+  width: auto;
+  margin: 0;
 }
 
 .three-taps-choice:has(input:checked) {
@@ -41,9 +49,13 @@
   color: var(--status-error);
 }
 
-.three-taps-progress {
+.three-taps-progress ul {
   margin: 0;
   padding-left: 1.4rem;
+}
+
+.three-taps-progress h2 {
+  margin: 0;
 }
 
 .three-taps-progress [data-state="done"]::marker {
@@ -52,6 +64,11 @@
 
 .three-taps-progress [data-state="failed"] {
   color: var(--status-error);
+}
+
+/* Without the script, the one submit button sends all three answers. */
+.three-taps [data-three-taps-next-row] {
+  display: none;
 }
 
 /* With the script: one question at a time, each with its own Next. */

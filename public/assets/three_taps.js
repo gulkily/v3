@@ -47,9 +47,79 @@
     return { route: route, href: route.href + '?' + query.join('&') };
   }
 
-  // Overridden by the progress step once it is loaded; until then, go straight there.
-  window.ThreeTaps = window.ThreeTaps || {};
-  window.ThreeTaps.finish = window.ThreeTaps.finish || function (target) { window.location.href = target.href; };
+  // "Finding your people": each line is ticked when its own work is done. The room thread
+  // is really fetched (which also warms the cache for the visit), and its posts are counted.
+  var TIMEOUT_MS = 8000;
+  var progress = root.querySelector('[data-three-taps-progress]');
+
+  var lines = null;
+
+  function line(text) {
+    var item = document.createElement('li');
+    item.textContent = text;
+    item.setAttribute('data-state', 'working');
+    lines.appendChild(item);
+    return item;
+  }
+
+  function fail(item, step, error, target) {
+    item.setAttribute('data-state', 'failed');
+    item.textContent = 'Your room didn’t load. ';
+    var retry = document.createElement('button');
+    retry.type = 'button';
+    retry.textContent = 'Retry';
+    retry.addEventListener('click', function () { finish(target); });
+    var board = document.createElement('a');
+    board.href = '/';
+    board.textContent = 'Look around the board';
+    var details = document.createElement('details');
+    var summary = document.createElement('summary');
+    summary.textContent = 'Details';
+    var text = document.createElement('pre');
+    text.textContent = 'Step: ' + step + '\nError: ' + error + '\nAddress: ' + target.href + '\nTimeout: ' + (TIMEOUT_MS / 1000) + ' s';
+    details.appendChild(summary);
+    details.appendChild(text);
+    item.appendChild(retry);
+    item.appendChild(document.createTextNode(' '));
+    item.appendChild(board);
+    item.appendChild(details);
+  }
+
+  function finish(target) {
+    form.querySelectorAll('[data-three-taps-step]').forEach(function (step) { step.classList.remove('is-current'); });
+    progress.hidden = false;
+    progress.textContent = '';
+    var heading = document.createElement('h2');
+    heading.textContent = 'Finding your people…';
+    lines = document.createElement('ul');
+    progress.appendChild(heading);
+    progress.appendChild(lines);
+    line('Your answers match a room: ' + target.route.name).setAttribute('data-state', 'done');
+    var opening = line('Opening ' + target.route.name);
+    var controller = typeof AbortController === 'function' ? new AbortController() : null;
+    var timer = window.setTimeout(function () { if (controller) controller.abort(); }, TIMEOUT_MS);
+    fetch(target.href, { credentials: 'same-origin', signal: controller ? controller.signal : undefined })
+      .then(function (response) {
+        if (!response.ok) throw new Error('HTTP ' + response.status);
+        return response.text();
+      })
+      .then(function (html) {
+        window.clearTimeout(timer);
+        opening.setAttribute('data-state', 'done');
+        var counting = line('Counting posts there');
+        var page = new DOMParser().parseFromString(html, 'text/html');
+        var replies = Math.max(0, page.querySelectorAll('article.post-card[data-post-id]').length - 1);
+        counting.textContent = replies === 0 ? 'No replies yet. You could be first.' : replies + (replies === 1 ? ' reply so far' : ' replies so far');
+        counting.setAttribute('data-state', 'done');
+        window.location.href = target.href;
+      })
+      .catch(function (error) {
+        window.clearTimeout(timer);
+        fail(opening, 'Opening ' + target.route.name, error && error.name === 'AbortError' ? 'Timed out' : String(error && error.message || error), target);
+      });
+  }
+
+  window.ThreeTaps = { finish: finish };
 
   steps.forEach(function (step, i) {
     refresh(step);
@@ -60,7 +130,7 @@
       }
       var target = roomAddress(answers());
       if (target) {
-        window.ThreeTaps.finish(target, root);
+        finish(target);
       } else {
         form.submit();
       }
