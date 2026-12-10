@@ -76,6 +76,25 @@ final class ThreeTapsPageTest
         assertFalse(str_contains($off, 'data-three-taps-room'), 'no room card while the flag is off');
     }
 
+    public function testFirstVisitCardLinksTheFlowOnlyWhileTheFlagIsOn(): void
+    {
+        [$application] = self::site(false);
+        putenv('FORUM_SITE_ID=zenmemes');
+        putenv('FORUM_THREE_TAPS_ENABLED=1');
+        try {
+            $on = self::get(self::reopen($application), '/');
+            putenv('FORUM_THREE_TAPS_ENABLED');
+            $off = self::get(self::reopen($application), '/');
+        } finally {
+            putenv('FORUM_THREE_TAPS_ENABLED');
+            putenv('FORUM_SITE_ID');
+        }
+        assertStringContains('data-visitor-intro', $on);
+        assertStringContains('<a href="/find-your-people/">Find your people</a>', $on);
+        assertStringContains('data-visitor-intro', $off);
+        assertFalse(str_contains($off, '/find-your-people/'));
+    }
+
     public function testAnswersFromQueryAcceptsBothShapes(): void
     {
         assertSame(null, ThreeTapsPageController::answersFromQuery(['view' => 'x']));

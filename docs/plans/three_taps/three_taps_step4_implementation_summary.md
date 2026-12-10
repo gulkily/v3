@@ -79,3 +79,15 @@ Storage changes: none.
 - Notes:
   - Locally a guest's introduction shows at once with the "Pending" pill an unapproved author gets. Whether zenmemes.com shows the same pill is checked in Stage 7.
   - Reuse: the thread page and its reply composer unchanged (the draft goes into its `textarea[name="body"]`); Connect your agent; no follow feature, so Lookers get no offer (Step 3 default).
+
+## Stage 6 - Entry link
+
+- Changes:
+  - `templates/partials/visitor_intro.php`: "Find your people" before About while the flag is on. The card's before-paint hiding for known visitors is unchanged.
+  - Concepts: new `docs/concepts/three_taps.md`; `visitor_intro.md` and `internal_task_queue.md` updated for the link and the per-minute room check.
+- Verification:
+  - `ThreeTapsPageTest::testFirstVisitCardLinksTheFlowOnlyWhileTheFlagIsOn`.
+  - `./v3 test --smoke BoardListTest PresentationProfileMatrixTest ThreeTapsPageTest` (every test that checks the card): 522 run, 522 passed. Full suite not run.
+  - `node tests/browser/three_taps.mjs` now starts on the board and taps the card's link. PASS.
+- Notes:
+  - Reuse: the existing card and its pre-paint check; no second welcome card.

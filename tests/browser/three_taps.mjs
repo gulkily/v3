@@ -41,7 +41,9 @@ try {
   for (let i = 0; i < 60; i++) { try { await fetch(base + '/api/version'); break; } catch { await new Promise(r => setTimeout(r, 100)); } }
 
   const { context, page, errors } = await open();
-  await page.goto(base + '/find-your-people/');
+  await page.goto(base + '/');
+  await page.locator('[data-visitor-intro] a', { hasText: 'Find your people' }).click();
+  await page.waitForURL('**/find-your-people/');
   assert.equal(await page.locator('.three-taps-step:visible').count(), 1, 'one question at a time');
   assert.equal(await page.locator('[data-three-taps-submit-row]').isVisible(), false);
   const nextButton = page.locator('.three-taps-step.is-current [data-three-taps-next]');
