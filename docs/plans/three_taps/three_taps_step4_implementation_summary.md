@@ -94,7 +94,7 @@ Storage changes: none.
 
 ## Stage 7 - Production check
 
-- Status: pending. Needs the PR merged and deployed, `FORUM_THREE_TAPS_ENABLED` turned on in Tools → Feature Flags, and a minute for the cron worker to create the twelve rooms (or `./v3 three-taps seed`).
+- Status: pending. Needs PR #618 merged and deployed, `FORUM_THREE_TAPS_ENABLED` turned on in Tools → Feature Flags, and a minute for the cron worker to create the twelve rooms (or `./v3 three-taps seed`).
 - Then, on Ilya's iPhone in a private tab: an Into-it builder, a Mixed talker and a Not-for-me looker each land in the right room with the right offer in under a minute, and one introduction posts and shows at once (noting whether it carries the "Pending" pill).
 
 ## Completion
