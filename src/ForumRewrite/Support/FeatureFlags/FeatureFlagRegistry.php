@@ -806,7 +806,7 @@ final class FeatureFlagRegistry
             new FeatureFlagDefinition(
                 self::THREE_TAPS_ENABLED,
                 'Three Taps',
-                'New visitors answer three quick questions at /start/ and land in one of twelve room threads with one suggested next step. Turning it on creates any missing room threads on the next deploy. Off hides the page and the first-visit link.',
+                'New visitors answer three quick questions at /find-your-people/ and land in one of twelve room threads with one suggested next step. Turning it on creates any missing room threads on the next deploy. Off hides the page and the first-visit link.',
                 false,
                 self::THREE_TAPS_ENABLED,
                 siteMutable: true,

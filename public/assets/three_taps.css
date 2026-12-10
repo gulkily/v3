@@ -1,0 +1,65 @@
+/* /find-your-people/ (Three Taps). Without the script the form shows all three questions at once. */
+.three-taps fieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+
+.three-taps legend {
+  padding: 0;
+  font-size: 1.4rem;
+  font-weight: 700;
+}
+
+.three-taps legend .meta {
+  display: block;
+  font-size: 0.9rem;
+  font-weight: 400;
+}
+
+.three-taps-choice {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 44px;
+  padding: 0.5rem 0.9rem;
+  border: 1px solid var(--line);
+  border-radius: 0.6rem;
+  background: var(--input-bg);
+  cursor: pointer;
+}
+
+.three-taps-choice:has(input:checked) {
+  border-color: var(--active-line);
+  background: var(--active-bg);
+  color: var(--active-ink);
+}
+
+.three-taps-error {
+  background: var(--feedback-error-bg);
+  color: var(--status-error);
+}
+
+.three-taps-progress {
+  margin: 0;
+  padding-left: 1.4rem;
+}
+
+.three-taps-progress [data-state="done"]::marker {
+  color: var(--status-ok);
+}
+
+.three-taps-progress [data-state="failed"] {
+  color: var(--status-error);
+}
+
+/* With the script: one question at a time, each with its own Next. */
+.three-taps[data-three-taps-js] .three-taps-step:not(.is-current),
+.three-taps[data-three-taps-js] [data-three-taps-submit-row] {
+  display: none;
+}
+
+.three-taps[data-three-taps-js] .three-taps-step.is-current [data-three-taps-next-row] {
+  display: flex;
+}

@@ -886,6 +886,22 @@ final class Application
             return;
         }
 
+        if ($path === '/find-your-people/' || $path === '/find-your-people') {
+            if (!$this->featureFlags()->isEnabled(FeatureFlagRegistry::THREE_TAPS_ENABLED)) {
+                $this->routeServices()->notFound();
+                return;
+            }
+            $controller = new \ForumRewrite\Http\ThreeTapsPageController($this->renderPageTemplate(...), $this->pdo(), \ForumRewrite\Support\ThreeTapsRooms::shipped());
+            $given = \ForumRewrite\Http\ThreeTapsPageController::answersFromQuery($query);
+            $outcome = $given === null ? [] : $controller->resolve($given);
+            if (isset($outcome['location'])) {
+                $this->sendRedirect($outcome['location'], 'Opening your room.', 303, activeSection: 'board');
+                return;
+            }
+            $this->sendHtml($controller->render($outcome['error'] ?? null), 200);
+            return;
+        }
+
         if ($path === '/about/' || $path === '/about') {
             $this->sendHtml($this->renderAbout(), 200);
             return;

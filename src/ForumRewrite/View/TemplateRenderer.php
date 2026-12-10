@@ -35,6 +35,7 @@ final class TemplateRenderer
         'themes.php' => ['/assets/themes.css'],
         'agent.php' => ['/assets/agent.css'],
         'agent_start.php' => ['/assets/agent.css'],
+        'three_taps.php' => ['/assets/three_taps.css'],
         'activity.php' => ['/assets/activity.css', '/assets/access-history.css'],
         'account_key.php' => ['/assets/identity.css', '/assets/account.css'],
         'bookmarklets.php' => ['/assets/tools.css'],

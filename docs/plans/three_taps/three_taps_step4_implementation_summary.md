@@ -33,3 +33,21 @@ Storage changes: none.
 - Notes:
   - Deviation from Step 3 wording, same outcome: Step 3 said "deploy runs it". Deploy only pulls code (`scripts/deploy.php`: "Pull only"), so the rooms are created by the cron worker within a minute of the flag being on, after any deploy. No SSH needed; `./v3 three-taps seed` remains for a site without the cron.
   - Reuse: `LocalWriteService::createThread` (anonymous thread path, write lock, commit, read-model sync); tag matching copies `ReadModel/TagPage.php`'s `json_each` test.
+
+## Stage 3 - The question page
+
+- Changes:
+  - Route `/find-your-people/` in `Application.php`, 404 while `FORUM_THREE_TAPS_ENABLED` is off.
+  - `src/ForumRewrite/Http/ThreeTapsPageController.php`: `answersFromQuery()` reads both `ai[]=x&ai[]=y` (the plain form) and `ai=x,y` (the readable address); `resolve()` sends valid answers to the room thread (`/threads/<id>?ai=..&here=..&likes=..`) or returns a short error; `render()` lists the questions and all 35 answer routes (AI set × purpose set → room key, name, thread address) for the script.
+  - `templates/pages/three_taps.php`: one plain form with the three questions as checkbox fieldsets and a submit button; an inline script marks the section before paint.
+  - `public/assets/three_taps.css` (registered in `TemplateRenderer::PAGE_STYLESHEET_PATHS`): 44 px choices, the picked state, and, with the script, one question at a time.
+  - `public/assets/three_taps.js`: Next per question (disabled until the first two have an answer), "Into it" and "Not for me" uncheck each other, and the last Next goes to the room address. `ThreeTaps.finish()` is the hook Stage 4 replaces.
+  - `tests/ThreeTapsPageTest.php`.
+- Verification:
+  - `ThreeTapsPageTest`: hidden with the flag off; the plain form, all 35 routes and the page assets are present; a form submission redirects to the right room with a readable address; "into" + "not" shows the error; both query shapes parse.
+  - `./v3 test --smoke ThreeTapsPageTest ThreeTapsRoomsTest ThreeTapsRoomSeederTest FeatureFlagEvaluatorTest PresentationProfileMatrixTest`: 526 run, 526 passed. Full suite not run.
+  - `node --check public/assets/three_taps.js`.
+  - Phone-width and no-shift checks are done in a browser with Stage 5, when the whole flow runs.
+- Notes:
+  - Deviation: the page is `/find-your-people/`, not `/start/`, because `/start/` is already the Getting started page on sites that have one. The address matches the button text.
+  - Reuse: page template layout, `card`/`stack`/`button-row`, the site's color variables; the pre-paint pattern follows `visitor_intro.php`.
