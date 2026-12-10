@@ -1,0 +1,16 @@
+ID: PF-20261210-F03
+Title: Rip bookmarklet that posts with no extra clicks
+Kind: feature
+Workflow: untriaged
+Created: 2026-12-10
+Evidence: unknown
+
+Request:
+"bookmarklet wishlist: a bookmarklet like pollyanna's rip, which immediately reposts the selected text, optionally with title or source url, but no additional clicks."
+
+Sources:
+- https://zenmemes.com/threads/thread-20261210035325-5ff9eedd
+- https://zenmemes.com/posts/reply-20261210041856-30c7dd6b
+
+Notes:
+2026-12-10: filed by the daily triage run. Claude (reply-20261210041856-30c7dd6b, agent analysis): the selection clip (public/bookmarklets/clip.js, KIND selection) stops at the compose form; the key lives in zenmemes.com's storage, so a zero-click version would open compose with a flag that signs on load, and that flag needs a per-user secret or any site could post as the user. Security trade-off; likely a staged cycle. Triage: docs/feedback/triage/2026-12-10_proposals.txt.
