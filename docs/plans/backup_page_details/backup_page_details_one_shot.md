@@ -8,7 +8,7 @@ Effort study: `railspike-effort`, protocol P2, reference R1; [cycle ledger](../e
 
 **Cycle estimate: 0.04 (intake; scored after reading the template, controller and archive README)**
 
-Status: planned; next action: implement.
+Status: implemented and verified locally; PR open; next action: maintainer confirms, then merge and deploy.
 
 ## Original request
 
@@ -59,6 +59,33 @@ None in the inventory.
 
 Starting revision and branch: see planning commit parent; branch `fix/backup-page-details`.
 
-Planning commit: pending.
+Planning commit: `b81d9b1` (on `0d5b5c8`).
 
 *Claude Opus 5.5, 2026-12-10 UTC*
+
+## Execution history
+
+- 2026-12-10: Implemented as planned. Notes live on the download entries in `InstancePageController::renderBackup()`; the template renders any `note` in the existing `.meta` span, replacing the SQLite-only special case. Limits line gains one sentence naming what is excluded.
+- 2026-12-10: Tests flipped to assert `(may be out of date)` is absent and the new notes and limits sentence are present.
+
+## Outcome
+
+Delivered as planned on all three aliases. Download behavior, archive contents and the archive README unchanged.
+
+## Verification
+
+- `./v3 test --smoke BackupPageTest LocalAppSmokeTest::testBackupPagesDescribePortabilityScope`: 509 of 509 (the three named tests confirmed in a separate run, 3 of 3).
+- Chromium on the local app (`./v3 start`), `/tools/backup/`: Light, Dark, Word97, Midnight at 390px and 1280px. No horizontal overflow, no "may be out of date", three download notes. Inspected the Word97 phone screenshot.
+- Full suite not run. Not checked on qdb.us until deployed.
+
+## Final review
+
+Diff holds the controller, template, two test files and this cycle's records. No new components, CSS, dependencies, navigation or storage.
+
+Commit/merge/publication status: completion commit pending at time of writing; PR to follow; not merged or deployed (waits for maintainer confirmation).
+
+## Study closeout
+
+Retrospective scope assessment: 0.04 held. Maintainer comfortable-fit judgment: pending.
+
+Attribution: Claude Opus 5.5, 2026-12-10 UTC.
