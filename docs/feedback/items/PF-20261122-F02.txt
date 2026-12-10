@@ -1,7 +1,7 @@
 ID: PF-20261122-F02
 Title: Local start page reports the last import and offers one re-import
 Kind: feature
-Workflow: blocked
+Workflow: done
 Created: 2026-11-22
 Evidence: deployed
 Estimate: 0.35
@@ -21,3 +21,4 @@ Notes:
 2026-11-22: PR https://github.com/gulkily/v3/pull/370 opened.
 2026-11-24: Completion reconciliation authorized by the maintainer after PR #404. Implementation 3d8aa7a770 is on audited main and deployed ancestry (live c4205ea43d). PR #370 and current local status/re-import card are on main/live. Earlier progress work alone was not taken as proof of this follow-up. Current next action: Maintainer: on your existing local copy, check source/age/counts and run its one re-import action. Reconciliation: docs/feedback/triage/2026-11-24_completion_applied.txt.
 Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only; impact awaits the maintainer): effort 0.35, impact 0.1. Probably done (PR #370).
+2026-12-09: closed by the maintainer's rule: built work that is merged, deployed and quiet for more than a day is done. Evidence stays deployed; no production look was recorded. Reopen if it misbehaves. Record: docs/feedback/triage/2026-12-09_completion_applied.txt.

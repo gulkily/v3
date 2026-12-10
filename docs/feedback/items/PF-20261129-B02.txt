@@ -1,7 +1,7 @@
 ID: PF-20261129-B02
 Title: Post "..." menu needs a second tap on iPhone
 Kind: bug
-Workflow: blocked
+Workflow: done
 Created: 2026-11-29
 Evidence: deployed
 Estimate: 0.1
@@ -18,3 +18,4 @@ Intake: docs/feedback/triage/2026-11-29_proposals.txt (scheduled daily triage, 2
 2026-11-29: triaged in the backlog run: a real bug, not done, not covered by PF-20261111-B16 (which fixed Like the same way but left out summary). One-shot v3/post_menu_second_tap on fix/post_menu_second_tap (docs/plans/post_menu_second_tap/post_menu_second_tap_one_shot.md). The touch permalink reveal in site.css now also skips hovers from summary and label, so "…" (and More, resolution rows) open on one tap. Verified in headless Chrome touch emulation; not on an iPhone. Awaiting review, deployment and one tap on "…" on the maintainer's phone.
 Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only; impact awaits the maintainer): effort 0.1, impact 0.25. IPhone double tap.
 2026-11-29: PR #481 (0f7f765) merged and live in 1e67d1b (https://zenmemes.com/api/version). Awaiting one tap on "…" on the maintainer's iPhone. Triage: docs/feedback/triage/2026-11-29_run3_proposals.txt.
+2026-12-09: closed by the maintainer's rule: built work that is merged, deployed and quiet for more than a day is done. Evidence stays deployed; no production look was recorded. Reopen if it misbehaves. Record: docs/feedback/triage/2026-12-09_completion_applied.txt.

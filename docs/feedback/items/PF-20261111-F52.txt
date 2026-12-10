@@ -1,7 +1,7 @@
 ID: PF-20261111-F52
 Title: PHP and Perl versions of frm.py
 Kind: feature
-Workflow: blocked
+Workflow: done
 Created: 2026-11-11
 Evidence: deployed
 Estimate: 0.6
@@ -18,3 +18,4 @@ Intake: docs/feedback/triage/2026-11-11_proposals.txt (approved by maintainer 20
 Agent-filed (Claude).
 2026-11-24: Completion reconciliation authorized by the maintainer after PR #404. Implementation 5bd11a2351 is on audited main and deployed ancestry (live c4205ea43d). PHP and Perl ports are downloadable under Quill names, with legacy frm aliases retained. Same production-post acceptance as PF-20261116-F04; no need to build two more clients under the old name. Current next action: Agent: diagnose the two failing Quill staging/redirect-replay checks on this environment before the retained PHP/Perl live-post acceptance. No new ports are needed. Reconciliation: docs/feedback/triage/2026-11-24_completion_applied.txt.
 Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only; impact awaits the maintainer): effort 0.6, impact 0.05. Superseded by F04 (Quill PHP/Perl).
+2026-12-09: closed by the maintainer's rule: built work that is merged, deployed and quiet for more than a day is done. Evidence stays deployed; no production look was recorded. Reopen if it misbehaves. Record: docs/feedback/triage/2026-12-09_completion_applied.txt.

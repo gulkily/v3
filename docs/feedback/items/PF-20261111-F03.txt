@@ -1,7 +1,7 @@
 ID: PF-20261111-F03
 Title: Gloss and Gloss Dark are the ZenMemes defaults
 Kind: feature
-Workflow: blocked
+Workflow: done
 Created: 2026-11-11
 Evidence: deployed
 Estimate: 0.10
@@ -23,3 +23,4 @@ Notes:
 2026-11-14: The request came from a Claude session with no site post; Claude recorded it as thread-20261114191546-399777af so Sources has a site URL.
 2026-11-24: Completion reconciliation authorized by the maintainer after PR #404. Implementation 0ab50e508d is on audited main and deployed ancestry (live c4205ea43d). Current profile and inline first-paint code map Auto to Gloss/Gloss Dark. Live fresh Chrome starts Gloss. A CDP scheme toggle changed matchMedia.matches but emitted no change event, even to an independent listener; retaining Gloss in that harness is not evidence of an application regression. Full live-system-change acceptance remains unverified. Current next action: Maintainer: with Auto/System selected, change the actual device light/dark setting while the page is open and confirm Gloss follows it; retain an explicit choice to check it stays put. Reconciliation: docs/feedback/triage/2026-11-24_completion_applied.txt.
 Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only; impact awaits the maintainer): impact 0.2. Probably done (PR #174).
+2026-12-09: closed by the maintainer's rule: built work that is merged, deployed and quiet for more than a day is done. Evidence stays deployed; no production look was recorded. Reopen if it misbehaves. Record: docs/feedback/triage/2026-12-09_completion_applied.txt.

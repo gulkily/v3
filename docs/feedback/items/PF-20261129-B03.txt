@@ -1,7 +1,7 @@
 ID: PF-20261129-B03
 Title: Header Deploy now button disappears between pages
 Kind: bug
-Workflow: blocked
+Workflow: done
 Created: 2026-11-29
 Evidence: deployed
 Estimate: 0.1
@@ -18,3 +18,4 @@ Intake: docs/feedback/triage/2026-11-29_proposals.txt (scheduled daily triage, 2
 2026-11-29: one-shot v3/deploy_prompt_sticky on fix/deploy_prompt_sticky (docs/plans/deploy_prompt_sticky/deploy_prompt_sticky_one_shot.md). A browser remembers a "behind" answer and shows Deploy now from first paint on later pages with no request, until a header deploy reports deployed or up to date, or the server refuses. Verified locally in headless Chrome; awaiting review, deployment and a look on the maintainer's phone. Claim: https://zenmemes.com/threads/thread-20261129004446-f6d39d32#reply-20261129191635-b484cb94b2310afa055bab2681a50654
 Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only; impact awaits the maintainer): effort 0.1, impact 0.1. Deploy prompt flicker.
 2026-11-29: PR #478 (b7b0b00) merged and live in 1e67d1b (https://zenmemes.com/api/version). Awaiting a look on the maintainer's phone. Triage: docs/feedback/triage/2026-11-29_run3_proposals.txt.
+2026-12-09: closed by the maintainer's rule: built work that is merged, deployed and quiet for more than a day is done. Evidence stays deployed; no production look was recorded. Reopen if it misbehaves. Record: docs/feedback/triage/2026-12-09_completion_applied.txt.
