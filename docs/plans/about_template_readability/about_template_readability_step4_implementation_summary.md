@@ -80,3 +80,39 @@ Planning commits: Step 1 `e27a51d`, Step 2 `5b6f575`, Step 3 `e509993`. Branch: 
 - Notes:
   - The `$partial` helper kept the indentation as written, so the `$indent` fallback was not needed.
   - Retrospective stage work: 0.06, under the original 0.08, because the whitespace risk did not appear.
+
+## Stage 4 - Variant-specific data shape and closeout
+
+- Changes:
+  - `about()` returns a `variant` field, either `short` or `full`, in place of `short`. Each variant returns only the fields it shows.
+    - The short variant dropped 14 empty fields.
+    - The full variant dropped `shortParagraphs`, `layerHelp` and `advancedLinks`, which its template never reads.
+    - `showHackableSection` is gone.
+  - The PHPDoc return type is now a union of the two shapes.
+  - `about.php` includes `partials/about_<variant>.php`, with no branch.
+  - `AboutPageController.php` filters links only for the short variant, which is the only variant that carries them.
+  - `ProfilePresentationContentTest` checks `variant` and the Hackable fields in place of `short` and `showHackableSection`.
+  - Concept source links now point to the new partials. `presentation_slots.md` links both variants. `site_description.md` links `about_full.php`, which prints the description.
+- Verification:
+  - Passed: the render comparison found zero differences in 384 of 384 files, with the app version masked.
+  - Passed: the same focused test command ran 530 tests, all passing. The full suite was not run.
+  - Passed: `node tests/browser/dialog_pi.mjs`, all eight checks.
+  - Passed: `git diff --check`.
+  - Final diff review against `e99985c`: 10 files changed, 126 lines added and 121 removed. The review found no duplication. All changes are in scope. The only reader of `about()` outside its class is the controller.
+  - Inapplicable: database and read-model changes, because there are none. Migration checks, for the same reason.
+  - Pending: checking `/about/` on zenmemes.com and mitrapclub.com after Ilya merges and deploys.
+- Notes:
+  - Retrospective stage work: 0.05, under the original 0.06.
+
+## Closeout
+
+- Outcome: `templates/pages/about.php` went from 96 lines with two interleaved variants to 7 lines with no branch. Each variant reads top to bottom in its own partial. `/about/` output is byte-identical on all six profiles under 64 switch combinations.
+- Not verified:
+  - The "Sign the guestbook" line, because no profile sets a guestbook thread.
+  - The pages after deploy.
+  - The full test suite.
+- Commits: planning `e27a51d`, `5b6f575` and `e509993`. Stages `ee2230d`, `5df1d7f` and `7149fca`. This closeout commit's hash is reported in the handoff.
+- Retrospective cycle scope assessment: 0.25, matching the projection. Maintainer comfortable fit and acceptance are pending.
+- Enhancement request: the scan findings go to the docs in the separate one-shot cycle `v3/code_complexity_scan`.
+
+*— Claude · 2026-12-10 UTC · Model: claude-opus-5-5 (configured)*

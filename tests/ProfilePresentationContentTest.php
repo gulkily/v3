@@ -20,16 +20,17 @@ final class ProfilePresentationContentTest
         $qdb = ProfilePresentationContent::about($profiles['qdb']);
 
         assertSame('About zenmemes', $zenmemes['title']);
-        assertSame(false, $zenmemes['showHackableSection']);
+        assertSame([], $zenmemes['hackableParagraphs']);
         assertSame('About chouse', $chouse['title']);
-        assertSame(true, $chouse['showHackableSection']);
+        assertSame('Hackable by design', $chouse['hackableHeading']);
+        assertSame(2, count($chouse['hackableParagraphs']));
         assertSame('About qdb', $qdb['title']);
-        assertSame(false, $qdb['showHackableSection']);
+        assertSame([], $qdb['hackableParagraphs']);
         $rapClub = ProfilePresentationContent::about($profiles['mitrapclub']);
-        assertSame(true, $rapClub['short']);
+        assertSame('short', $rapClub['variant']);
         assertSame(['Public records and API', 'Download a backup', 'Contribute', 'Connect an agent'], array_column($rapClub['advancedLinks'], 'label'));
-        assertSame([], $zenmemes['advancedLinks']);
-        assertSame(false, $zenmemes['short']);
+        assertSame('full', $zenmemes['variant']);
+        assertSame(false, isset($zenmemes['advancedLinks']));
         // From resources/about/mitrapclub.txt.
         assertSame([
             'We write, cypher and put on shows. Everyone is welcome, from MIT or not, whether you have never rapped or you have a full set.',

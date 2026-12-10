@@ -33,7 +33,9 @@ final class AboutPageController
     public function render(): string
     {
         $aboutContent = ProfilePresentationContent::about(SiteProfileRegistry::active());
-        $aboutContent['advancedLinks'] = $this->availableLinks($aboutContent['advancedLinks']);
+        if ($aboutContent['variant'] === 'short') {
+            $aboutContent['advancedLinks'] = $this->availableLinks($aboutContent['advancedLinks']);
+        }
 
         return ($this->renderPageTemplate)(
             'about.php',

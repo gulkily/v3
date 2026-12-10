@@ -238,7 +238,8 @@ final class ProfilePresentationContent
      * and social links only, or the ones in its `aboutFile` when it names
      * one; its editorial entry need not carry the other About copy.
      *
-     * @return array{title:string, short:bool, shortParagraphs:list<string>, layerHelp:?string, advancedLinks:list<array{label:string, href:string, requires?:string}>, description:string, buildExample:?array{text:string, threadHref:string, changeHref:string}, introduction:string, communityHeading:string, communityParagraphs:list<string>, showHackableSection:bool, hackableHeading:string, hackableParagraphs:list<string>, socialLinks:list<array{label:string, url:string}>, graphHeading:string, graphParagraphs:list<string>, participationHeading:string, participationParagraphs:list<string>, portableHeading:string, portableParagraphs:list<string>}
+     * @return array{title:string, variant:'short', shortParagraphs:list<string>, layerHelp:?string, advancedLinks:list<array{label:string, href:string, requires?:string}>, socialLinks:list<array{label:string, url:string}>}
+     *     |array{title:string, variant:'full', description:string, buildExample:?array{text:string, threadHref:string, changeHref:string}, introduction:string, communityHeading:string, communityParagraphs:list<string>, hackableHeading:string, hackableParagraphs:list<string>, socialLinks:list<array{label:string, url:string}>, graphHeading:string, graphParagraphs:list<string>, participationHeading:string, participationParagraphs:list<string>, portableHeading:string, portableParagraphs:list<string>}
      */
     public static function about(array $profile): array
     {
@@ -252,40 +253,22 @@ final class ProfilePresentationContent
                 : null;
             return [
                 'title' => 'About ' . $displayName,
-                'short' => true,
+                'variant' => 'short',
                 'shortParagraphs' => $file['paragraphs'] ?? $editorial['shortAboutParagraphs'] ?? [],
                 'layerHelp' => $editorial['layerHelpParagraph'] ?? null,
                 'advancedLinks' => $editorial['layerAboutLinks'] ?? [],
-                'description' => '',
-                'buildExample' => null,
-                'introduction' => '',
-                'communityHeading' => '',
-                'communityParagraphs' => [],
-                'showHackableSection' => false,
-                'hackableHeading' => '',
-                'hackableParagraphs' => [],
                 'socialLinks' => $file['links'] ?? $editorial['socialLinks'],
-                'graphHeading' => '',
-                'graphParagraphs' => [],
-                'participationHeading' => '',
-                'participationParagraphs' => [],
-                'portableHeading' => '',
-                'portableParagraphs' => [],
             ];
         }
 
         return [
             'title' => 'About ' . $displayName,
-            'short' => false,
-            'shortParagraphs' => [],
-            'layerHelp' => $editorial['layerHelpParagraph'] ?? null,
-            'advancedLinks' => [],
+            'variant' => 'full',
             'description' => self::siteDescription($profile),
             'buildExample' => $editorial['buildExample'] ?? null,
             'introduction' => sprintf($editorial['introText'], $displayName),
             'communityHeading' => $editorial['communityHeading'],
             'communityParagraphs' => $editorial['communityParagraphs'],
-            'showHackableSection' => $variant === 'chouse',
             'hackableHeading' => $variant === 'chouse' ? self::HACKABLE_SECTION['heading'] : '',
             'hackableParagraphs' => $variant === 'chouse' ? self::HACKABLE_SECTION['paragraphs'] : [],
             'socialLinks' => $editorial['socialLinks'] ?? [],
