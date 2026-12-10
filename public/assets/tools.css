@@ -225,7 +225,22 @@
   width: fit-content;
 }
 
+.fastmod-source {
+  margin: 0 0 0.75rem;
+  padding: 0;
+  border: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+}
+
+.fastmod-source legend {
+  padding: 0;
+  margin-bottom: 0.25rem;
+}
+
 .fastmod-rubric-label input[type="checkbox"],
+.fastmod-rubric-label input[type="radio"],
 .usage-log-switch input[type="checkbox"] {
   flex: 0 0 auto;
   width: auto;

@@ -3474,8 +3474,9 @@ class LocalWriteService
                     throw new RuntimeException('Select at least one Fastmod rubric.');
                 }
                 $composition = (new \ForumRewrite\Scoring\FastmodRubrics($projectRoot, $config->promptPath))->compose($ids);
+                $sources = \ForumRewrite\Scoring\FastmodRubricSources::normalize($input['sources'] ?? []);
                 $record = json_encode(['action' => 'fastmod-rubrics', 'operator' => $operatorIdentityId,
-                    'rubrics' => $composition['ids'], 'revision' => $composition['revision'],
+                    'rubrics' => $composition['ids'], 'sources' => $sources, 'revision' => $composition['revision'],
                     'nonce' => bin2hex(random_bytes(16))], JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES);
                 $prepared = $this->storePreparedPost('private/fastmod-rubrics', $record, [
                     'kind' => 'fastmod-rubrics', 'operator_identity_id' => $operatorIdentityId]);
@@ -3502,8 +3503,12 @@ class LocalWriteService
                 throw new RuntimeException('Rubric templates changed; reopen the dialog and try again.');
             }
             $settings->save($action['rubrics'], $config);
+            // A record with no sources (including ones signed before sources existed) leaves the saved sources as they are.
+            $sources = is_array($action['sources'] ?? null) && $action['sources'] !== []
+                ? (new \ForumRewrite\Scoring\FastmodRubricSources($projectRoot))->save($action['sources'])
+                : (new \ForumRewrite\Scoring\FastmodRubricSources($projectRoot))->sources();
             $this->deletePreparedPost($token);
-            return ['status' => 'ok', 'rubrics' => $composition['ids'], 'revision' => $composition['revision']];
+            return ['status' => 'ok', 'rubrics' => $composition['ids'], 'sources' => $sources, 'revision' => $composition['revision']];
         });
     }
 

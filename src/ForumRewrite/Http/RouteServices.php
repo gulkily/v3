@@ -421,7 +421,8 @@ final class RouteServices
         $config = FastScoringConfig::fromPrivateConfig(PrivateConfig::load($this->projectRoot));
         $rubrics = new \ForumRewrite\Scoring\FastmodRubrics($this->projectRoot, $config->promptPath);
         return ['rubrics' => $rubrics->templates(), 'introduction' => $rubrics->introduction(),
-            'enabledRubrics' => (new \ForumRewrite\Scoring\FastmodSelection($this->projectRoot))->enabled($config)];
+            'enabledRubrics' => (new \ForumRewrite\Scoring\FastmodSelection($this->projectRoot))->enabled($config),
+            'rubricSources' => (new \ForumRewrite\Scoring\FastmodRubricSources($this->projectRoot))->sources()];
     }
 
     public function changeFastmodRubrics(array $input, string $operator, bool $finalize): array
