@@ -10,7 +10,7 @@ Extended estimates: disabled (single small fix; no alternatives worth estimating
 
 **Cycle estimate: 0.05 (intake; scored after reading `public/assets/inline_reply_form.js` and the reported steps, so not fully prospective)**
 
-Status: planned; next permitted action: implementation on `fix/reply_blur_drawer_click`.
+Status: implemented and verified locally and against the live page; PR pending; next action: maintainer review, merge and deploy.
 
 ## Original request
 
@@ -60,27 +60,34 @@ Concepts touched: none.
 - Not checkable here: real iPhone Safari, production thread pages with all themes. Recovery: revert the single script change.
 
 Starting revision and branch: `4da8ad7` on `main`; branch `fix/reply_blur_drawer_click`.
-Planning commit: pending.
+Planning commit: `79122d9`.
 
 ## Dated execution history
 
-- 2026-12-10: cause identified from the code and the report; plan written.
+- 2026-12-10: cause identified from the code and the report; plan written and committed (`79122d9`).
+- 2026-12-10: new test replays the report on unchanged code: the drawer summary moved 141px while the button was held (fixture) and the drawer did not open.
+- 2026-12-10: implemented in `inline_reply_form.js`. Addition beyond the plan's wording, same outcome: at the end of the page the scroll position cannot be moved to compensate (the document is too short), so a spacer the size of the collapsed height stays after the composer until it scrolls out of view or the editor is focused again. Without it the drawer still opened but the page still jumped.
+- 2026-12-10: pre-existing failures found on `main`: `inline_reply_link.mjs` (fixture rendered the Reply link from `thread_root_card.php`, which moved to `post_menu_items.php`; composer now needs `$themeFlags` and the autoloader) and `composers.mjs` (menu gained "Add location"). Both test fixtures fixed here. Also failing on `main`, unrelated to this change and not fixed here: `reply_compose_focus.mjs` (expects one `<summary>` in the inline composer; the composer now has Options, Tags and Event disclosures), `reply_continuation.mjs` and `reply_viewport_flow.mjs` (failed-reply card `[data-reply-operation]` / `[data-reply-state="failed"]` never appears). Proposed as a separate follow-up cycle for the stale reply-flow browser tests.
 
 ## Outcome
 
-Pending.
+Delivered: after focusing an empty inline reply (or inline thread) composer, a pointer click elsewhere completes on the element that was pressed, then the composer collapses without moving that element. Keyboard focus changes collapse immediately as before; drafts keep the composer open as before. Limitation: the spacer leaves blank space under the collapsed composer at the end of the page until the reader scrolls up.
 
 ## Verification
 
-Pending.
+- `node tests/browser/reply_blur_drawer_click.mjs`: fails on `main` (replay), passes on the branch at 390px and 1280px.
+- `node tests/browser/inline_reply_link.mjs` (repaired), `composers.mjs` (repaired), `board_compose_focus.mjs`, `compose_layout_stability.mjs`: pass.
+- Live replay: headless Chromium on https://zenmemes.com/threads/thread-20261210032359-cc30178d, logged out, 1280x800. As served: drawer not open, summary moved 273px. With the branch's `inline_reply_form.js` substituted: drawer open, 0px.
+- `./v3 test` (smoke set): 507 run, 507 passed. Full suite not run.
+- Not verified: iPhone Safari, Firefox, signed-in pages, themes other than the live default.
 
 ## Final review
 
-Pending.
+Diff limited to `inline_reply_form.js`, three browser tests, this record, the index, the feedback item and the ledger. No CSS, template, dependency or storage change. `reply_viewport.js` (phone keyboard docking) left unchanged; its panel is a different element.
 
 ## Commit/merge/publication status
 
-Planning commit pending; not pushed.
+Planning commit `79122d9`; completion commit pending; not pushed; PR not yet opened.
 
 ## Attribution
 
