@@ -38,6 +38,7 @@ checklists, and proposals remain at the top level or in the collections below.
 - [Calendar tests pass the month in the request](calendar_test_month_query/calendar_test_month_query_one_shot.md) — one-shot: calendar tests send `?month=` in the request URI, so they no longer pass only in November 2026.
 - [Fresh install checklist](fresh_install_checklist.md) — epic for a good out-of-the-box install: first page, first root user, first post, then per-site folders. [Record](fresh_install_epic/fresh_install_epic_one_shot.md).
 - [Open Door checklist](open_door_checklist.md) — epic for doors (embassy-like help points): eight cycles, decisions so far, open questions. [Record](open_door_epic/open_door_epic_one_shot.md).
+- [Close quiet deployed items](close_quiet_deployed_items/close_quiet_deployed_items_one_shot.md) — one-shot: 69 deployed backlog items quiet for over a day move from blocked to done.
 - [Local tour link](local_tour_link/local_tour_link_one_shot.md) — no tour page on a local server for a site without a tour.
 - [Basic-first signal page direction](basic_first_signal_direction/basic_first_signal_direction_one_shot.md) — records a signal test page first, a smart upgrade and no browser-specific hacks in the [basic-first checklist](basic_first_checklist.md).
 - [Image to theme recipe](image_theme_recipe/image_theme_recipe_one_shot.md) — an agent procedure for turning an image into a new theme.

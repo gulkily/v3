@@ -1,7 +1,7 @@
 ID: PF-20261104-F06
 Title: Tweet bookmarklet captures images
 Kind: feature
-Workflow: blocked
+Workflow: done
 Created: 2026-11-04
 Evidence: deployed
 Estimate: 0.3
@@ -17,3 +17,4 @@ Notes:
 Intake: docs/feedback/triage/2026-11-04_proposals.txt (approved by maintainer 2026-11-04). Local snapshot review only; reported runtime/device conditions were not replayed.
 2026-11-24: Completion reconciliation authorized by the maintainer after PR #404. Implementation 1086764be4 is on audited main and deployed ancestry (live c4205ea43d). Tweet clipping and later image-transfer/attachment work are deployed; original bookmarklet image request still needs its real target-browser round trip. Current next action: Maintainer: clip a tweet with an image in the phone browser and inspect the resulting draft image before sending. Reconciliation: docs/feedback/triage/2026-11-24_completion_applied.txt.
 Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only; impact awaits the maintainer): effort 0.3, impact 0.15. Tweet images.
+2026-12-09: closed by the maintainer's rule: built work that is merged, deployed and quiet for more than a day is done. Evidence stays deployed; no production look was recorded. Reopen if it misbehaves. Record: docs/feedback/triage/2026-12-09_completion_applied.txt.

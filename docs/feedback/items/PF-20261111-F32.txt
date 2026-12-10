@@ -1,7 +1,7 @@
 ID: PF-20261111-F32
 Title: Close the ... menu on outside click
 Kind: feature
-Workflow: blocked
+Workflow: done
 Created: 2026-11-11
 Evidence: deployed
 Estimate: 0.05
@@ -19,3 +19,4 @@ Asked as a question.
 2026-11-22: Yes. The post "…" (More actions) menu now closes when you click or tap anywhere else, including another post's "…". The composer's "…" already did. Record: docs/plans/post_menu_outside_close/post_menu_outside_close_one_shot.md. Blocked until deployed and checked on a phone in production.
 2026-11-24: Completion reconciliation authorized by the maintainer after PR #404. Implementation ed723babfe is on audited main and deployed ancestry (live c4205ea43d). Current post_retraction.js closes post More actions on outside activation, including another post menu; composer behavior stays separate. Production phone check is the retained next action. Current next action: Maintainer: open a post … menu, tap outside it, then open another post menu; the old one should close. Reconciliation: docs/feedback/triage/2026-11-24_completion_applied.txt.
 Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only; impact awaits the maintainer): effort 0.05, impact 0.1. Menu close.
+2026-12-09: closed by the maintainer's rule: built work that is merged, deployed and quiet for more than a day is done. Evidence stays deployed; no production look was recorded. Reopen if it misbehaves. Record: docs/feedback/triage/2026-12-09_completion_applied.txt.

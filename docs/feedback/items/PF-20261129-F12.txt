@@ -1,7 +1,7 @@
 ID: PF-20261129-F12
 Title: Agents page rework
 Kind: feature
-Workflow: blocked
+Workflow: done
 Created: 2026-11-29
 Evidence: deployed
 Estimate: 0.4
@@ -19,3 +19,4 @@ Intake: docs/feedback/triage/2026-11-29_proposals.txt (scheduled daily triage, 2
 Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only; impact awaits the maintainer): effort 0.4, impact 0.35. Agent onboarding page.
 2026-12-02: staged cycle connect_agent (docs/plans/connect_agent/) covers (c) one prompt with the others under an expand, (d) a short readable prompt, (e) join, keep the key and post an intro naming the human, and "Run your own site" behind the expand; adds a one-click invite for members on members-only sites. Locally verified; blocked on merge of PR #519 and this cycle's PR, then deploy. Still open: (a) looks, (b) why use it, (f) Run your own site visuals, (g) copy buttons, (h) screenshot, (i) prefilled chat link.
 2026-12-03: status. PRs #519 and #520 (connect_agent) are in live 3564eaf. Items (a), (b), (f), (g), (h) and (i) stay open. Triage: docs/feedback/triage/2026-12-03_proposals.txt.
+2026-12-09: closed by the maintainer's rule: built work that is merged, deployed and quiet for more than a day is done. Evidence stays deployed; no production look was recorded. Reopen if it misbehaves. Record: docs/feedback/triage/2026-12-09_completion_applied.txt.

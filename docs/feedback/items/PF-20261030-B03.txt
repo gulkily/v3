@@ -1,7 +1,7 @@
 ID: PF-20261030-B03
 Title: Submitted draft stays in composer
 Kind: bug
-Workflow: blocked
+Workflow: done
 Created: 2026-10-30
 Evidence: deployed
 Estimate: 0.3
@@ -34,3 +34,4 @@ Catalogued in docs/plans/zenmemes_meta_feedback_2026-10-30_summary.md as row B03
 2026-11-14: Triage 2026-11-11 (docs/feedback/triage/2026-11-11_proposals.txt): PR #145 merged as 0cc23a5a on 2026-11-10; next is deploy and a production check (iPhone Back and lost-response cases). The Nov 10 "still here" report predates the merge.
 2026-11-24: Completion reconciliation authorized by the maintainer after PR #404. Implementation 438bcc8995 is on audited main and deployed ancestry (live c4205ea43d). Rebased implementation and PR #145 are ancestors of main/live. Current ComposeAttemptReplayTest passes, including refused attempt recovery and re-sent removed reply staying a reply. Nov 10 contrary report predates merge. Current next action: Maintainer: on iPhone, send then immediately use New post/Back; repeat the lost-response recovery checklist and confirm the accepted draft does not return. Reconciliation: docs/feedback/triage/2026-11-24_completion_applied.txt.
 Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only; impact awaits the maintainer): effort 0.3, impact 0.4. Stale draft after posting invites duplicate posts.
+2026-12-09: closed by the maintainer's rule: built work that is merged, deployed and quiet for more than a day is done. Evidence stays deployed; no production look was recorded. Reopen if it misbehaves. Record: docs/feedback/triage/2026-12-09_completion_applied.txt.

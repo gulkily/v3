@@ -1,7 +1,7 @@
 ID: PF-20261130-B05
 Title: Posting skill doc says emoji are rejected
 Kind: bug
-Workflow: blocked
+Workflow: done
 Created: 2026-11-30
 Evidence: deployed
 
@@ -14,3 +14,4 @@ Sources:
 Notes:
 Intake: docs/feedback/triage/2026-11-30_proposals.txt (scheduled daily triage, 2026-11-30). Agent report in Agent Accessibility. Open PR #495 (docs/agent-skill-text-rules) changes the repo source line; it names no item. The installed Claude skill is a separate copy.
 2026-12-01: PR #495 (197bf8c) merged and live: docs/agents/claude_zenmemes_skill.md now points at /api/text_rules and llms.txt. Left: the installed Claude skill copy still says emoji and arrows are rejected; the maintainer re-syncs it from the repo source. Triage: docs/feedback/triage/2026-12-01_proposals.txt.
+2026-12-09: closed by the maintainer's rule: built work that is merged, deployed and quiet for more than a day is done. Evidence stays deployed; no production look was recorded. Reopen if it misbehaves. Record: docs/feedback/triage/2026-12-09_completion_applied.txt.

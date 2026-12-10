@@ -1,7 +1,7 @@
 ID: PF-20261118-F04
 Title: Beside button does not show clearly when it is on
 Kind: feature
-Workflow: blocked
+Workflow: done
 Created: 2026-11-18
 Evidence: deployed
 Estimate: 0.05
@@ -20,3 +20,4 @@ Notes:
 2026-11-18: one-shot on feat/beside_toggle_state (record docs/plans/beside_toggle_state/beside_toggle_state_one_shot.md). On is now a filled pill with a check mark and a bold label; off stays outlined. Verified locally in Chrome and Firefox in all 18 themes (tests/browser/open_beside.mjs). Blocked on review, merge and deployment.
 2026-11-24: Completion reconciliation authorized by the maintainer after PR #404. Implementation 7124875fe4 is on audited main and deployed ancestry (live c4205ea43d). The actual Beside indicator commit is 7124875fe4. f033c6bb56 used the colliding historical ID for Recently released and is not this fix. Current indicator adds filled checked on-state. Fresh live Gallery at 2048px exposes neither the Beside root attribute nor toggle, and a thread click navigates normally. Deployed code is not proof that its feature flag is enabled. Current next action: Operator: enable/configure Open beside if wanted; then an agent can run the wide-screen/toggle/offline acceptance appropriate to this item. No new build is required. Reconciliation: docs/feedback/triage/2026-11-24_completion_applied.txt.
 Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only; impact awaits the maintainer): effort 0.05, impact 0.1. On-state indicator.
+2026-12-09: closed by the maintainer's rule: built work that is merged, deployed and quiet for more than a day is done. Evidence stays deployed; no production look was recorded. Reopen if it misbehaves. Record: docs/feedback/triage/2026-12-09_completion_applied.txt.

@@ -1,7 +1,7 @@
 ID: PF-20261129-F07
 Title: Visitor statistics: bars for authenticated users
 Kind: feature
-Workflow: blocked
+Workflow: done
 Created: 2026-11-29
 Evidence: deployed
 Estimate: 0.05
@@ -21,3 +21,4 @@ Intake: docs/feedback/triage/2026-11-29_proposals.txt (scheduled daily triage, 2
 2026-11-29: Implemented on feat/visitor_statistics_authenticated_bars. Focused tests passed. Awaiting browser verification, review and deployment.
 Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only; impact awaits the maintainer): effort 0.05, impact 0.05. Stats chart swap.
 2026-11-29: PR #480 (9b38f7a) merged and live in 1e67d1b. The page is operator-only (403 to a guest), so the maintainer's look at Tools → Visitor Statistics is the remaining check. Triage: docs/feedback/triage/2026-11-29_run3_proposals.txt.
+2026-12-09: closed by the maintainer's rule: built work that is merged, deployed and quiet for more than a day is done. Evidence stays deployed; no production look was recorded. Reopen if it misbehaves. Record: docs/feedback/triage/2026-12-09_completion_applied.txt.

@@ -1,7 +1,7 @@
 ID: PF-20261118-F02
 Title: Reading margins on the gallery
 Kind: feature
-Workflow: blocked
+Workflow: done
 Created: 2026-11-18
 Evidence: deployed
 Estimate: 0.1
@@ -20,3 +20,4 @@ Notes:
 2026-11-18: one-shot on feat/gallery_reading_margins (record docs/plans/gallery_reading_margins/gallery_reading_margins_one_shot.md); verified locally; awaiting review and deployment.
 2026-11-24: Completion reconciliation authorized by the maintainer after PR #404. Implementation ed6714a318 is on audited main and deployed ancestry (live c4205ea43d). Gallery uses the shared reading-margins ruler and constrained tile styles. Main/live include the Word97/Midnight display correction. Current next action: Maintainer: change the Gallery reading column on the phone and desktop; confirm the ruler works and tiles stay inside it. Reconciliation: docs/feedback/triage/2026-11-24_completion_applied.txt.
 Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only; impact awaits the maintainer): effort 0.1, impact 0.05. Gallery margins.
+2026-12-09: closed by the maintainer's rule: built work that is merged, deployed and quiet for more than a day is done. Evidence stays deployed; no production look was recorded. Reopen if it misbehaves. Record: docs/feedback/triage/2026-12-09_completion_applied.txt.

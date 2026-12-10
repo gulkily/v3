@@ -1,7 +1,7 @@
 ID: PF-20261111-F01
 Title: Describe an event's date in words
 Kind: feature
-Workflow: blocked
+Workflow: done
 Created: 2026-11-11
 Evidence: deployed
 Estimate: 0.90
@@ -21,3 +21,4 @@ Notes:
 2026-11-14: Triage 2026-11-11 (docs/feedback/triage/2026-11-11_proposals.txt): PR #157 (6d0f9da1) merged 2026-11-10; deployment and acceptance not checked.
 2026-11-24: Completion reconciliation authorized by the maintainer after PR #404. Implementation 8bd5473533 is on audited main and deployed ancestry (live c4205ea43d). Event phrases shipped, but bb89f48bf0 records maintainer review: feature needs refinement, flag should stay off. Later merge does not erase that explicit nonacceptance. Current next action: Maintainer: provide one phrase/interaction that needs refinement, or accept the current Event phrases behavior. Reconciliation: docs/feedback/triage/2026-11-24_completion_applied.txt.
 Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only; impact awaits the maintainer): impact 0.15. Freeform dates; blocked.
+2026-12-09: closed by the maintainer's rule: built work that is merged, deployed and quiet for more than a day is done. Evidence stays deployed; no production look was recorded. Reopen if it misbehaves. Record: docs/feedback/triage/2026-12-09_completion_applied.txt.

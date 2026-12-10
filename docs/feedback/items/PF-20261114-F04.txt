@@ -1,7 +1,7 @@
 ID: PF-20261114-F04
 Title: Deploy page buttons: one row, clearer main action
 Kind: feature
-Workflow: blocked
+Workflow: done
 Created: 2026-11-14
 Evidence: deployed
 Estimate: 0.05
@@ -21,3 +21,4 @@ Notes:
 2026-11-17: Renumbered from PF-20261114-F01 after a collision with the preferences page item on main.
 2026-11-24: Completion reconciliation authorized by the maintainer after PR #404. Implementation a5a9d6c74e is on audited main and deployed ancestry (live c4205ea43d). Deploy button row/main-action styles are on main/live. Renumbering from F01 is an ID collision correction, not evidence that Preferences implements this item. Current next action: Maintainer: inspect Deploy actions on desktop and phone, including Bubblegum, for one clear main action and sensible wrapping. Reconciliation: docs/feedback/triage/2026-11-24_completion_applied.txt.
 Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only; impact awaits the maintainer): effort 0.05, impact 0.05. Button row.
+2026-12-09: closed by the maintainer's rule: built work that is merged, deployed and quiet for more than a day is done. Evidence stays deployed; no production look was recorded. Reopen if it misbehaves. Record: docs/feedback/triage/2026-12-09_completion_applied.txt.
