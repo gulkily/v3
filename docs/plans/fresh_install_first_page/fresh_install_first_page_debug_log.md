@@ -64,3 +64,27 @@ No supported findings.
 ### Uncertain assessments
 
 - Approval commit gate on resumption after a long pause: `main` moved 66 commits during the pause. The instructions don't say whether the plan should rebase planning commits or merge. The plan merges `origin/main` at Stage 1 to avoid a force-push; confirm that's the preferred practice.
+
+## 2026-12-09 UTC — Step 4
+
+*— Claude · 2026-12-09 UTC · Model: claude-opus-5-5 (configured; serving model unverified)*
+
+### Necessary/useful instructions
+
+- `step4_implementation_do.md`, Stage Boundary Protocol: one commit per stage kept each stage's summary next to its code (`9b25e5af`, `b3a5a815`, `4cc335f0`, `c10f698b`). Retain.
+- `implementation_standards.md`, "Replay each reported failure in the relevant user/environment": led to the Tools → `/local/` replay and to keeping the laptop check pending instead of calling the cloud run acceptance. Retain.
+- `implementation_standards.md`, final diff review, plus the project's `SqlInsertColumnsTest` in the smoke set: caught a bare `INSERT ... VALUES` in this cycle's own test. Retain.
+
+### Redundant/unnecessary instructions
+
+No supported findings.
+
+### Inapplicable instructions
+
+- Documentation-only verification: this is an application change.
+- Deployment checks: deployed servers are unchanged apart from `/start/` text.
+
+### Uncertain assessments
+
+- `step4_implementation_do.md` asks the summary to belong in the first stage commit; the merge of `origin/main` (`7795c885`) came before it as Stage 1's prerequisite from the plan. Treated as setup, not a stage; clarify whether such a merge should be named in the plan as its own step.
+- AGENTS.md feedback rule: `Workflow: blocked` was used for "awaiting merge and the maintainer's local check". The rule names deployment or production acceptance; a local-only feature has neither. Clarify which workflow state fits local acceptance.
