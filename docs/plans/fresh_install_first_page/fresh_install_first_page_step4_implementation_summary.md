@@ -108,3 +108,9 @@ Step 4 entry projection: **0.6**, Step 3 reaffirmed (2026-12-09). Planning gate:
 **Retrospective cycle assessment: 0.65** (projected 0.6 at Steps 1–4). The naming sweep in Stage 3 and the insert fix in Stage 4 added a little; nothing changed scope. Measured time: unknown. Maintainer comfortable-fit judgment: pending.
 
 *— Claude · 2026-12-09 UTC · Model: claude-opus-5-5 (configured; serving model unverified)*
+
+## Handoff
+
+2026-12-10: merged `origin/main` at `756ed5a` (61 commits; no conflicts, four shared files auto-merged) in `1d094fa4a`. Passed afterwards: the 26 changed tests and `./v3 test` (508). Opened [PR #627](https://github.com/gulkily/v3/pull/627). Pending: the maintainer's review, his laptop check, and the comfortable-fit judgment.
+
+*— Claude · 2026-12-10 UTC · Model: claude-opus-5-5 (configured; serving model unverified)*
