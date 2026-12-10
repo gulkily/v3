@@ -10,7 +10,7 @@ Extended estimates: enabled. No alternatives or work units, so no unit estimates
 
 Storage changes: none
 
-Status: planned; next permitted action: implement on `fix/rss-site-links`.
+Status: implemented and committed; next permitted action: push and PR (another session), then maintainer review.
 
 Original request: feedback item [PF-20261210-B04](../../feedback/items/PF-20261210-B04.txt), "Thread RSS feed links point at localhost": a thread's `?format=rss` feed works, but every item link is `http://localhost/...` because `RssFeed.php` hardcodes the host, so clicking an item in a feed reader goes nowhere. Sources: https://zenmemes.com/posts/reply-20261209152337-8cd33c37, https://zenmemes.com/threads/thread-20261209033028-2d66ccd6.
 
@@ -37,20 +37,26 @@ Verification and recovery plan: `./v3 test --smoke LocalAppSmokeTest CalendarPag
 
 Starting revisions and branch: `fix/rss-site-links` from `origin/main` `756ed5a`.
 
-Planning commit: pending.
+Planning commit: `54389f7` (plan only, before any implementation).
 
 Dated execution history:
-- 2026-12-10: intake; record written before implementation.
+- 2026-12-10: intake; record written and committed before implementation (54389f7).
+- 2026-12-10: implemented as planned. `TemplateRenderer::absoluteOrigin()` is the calendar's old `origin()` body (request origin, `http://localhost` for the `{origin}` placeholder); `CalendarPageController::origin()` now returns `$siteUrl ?? TemplateRenderer::absoluteOrigin()`, and `RssFeed` prefixes both its channel and item links with it. The class comment no longer says "pure".
+- 2026-12-10: the item names the thread feed; the same builder serves the board, activity, tag and QDB feeds, so all of them get the fix. No separate change.
 
 Study history:
 - 2026-12-10 UTC, intake and execution entry, scope v1. Projected whole cycle 0.1, R1/P2, single exposed Claude rater, after reading `RssFeed.php`, its callers and the existing origin helpers (inspection preceded the score).
+- 2026-12-10 UTC, closeout. Retrospective 0.1; delivered as scoped, no revisions or split. Active work time not measured. Maintainer fit judgment pending.
 
-Outcome: pending.
+Outcome: the board, thread, activity, tag and QDB RSS feeds link to the site's own address (`https://<host>/posts/<id>` and so on) instead of `http://localhost`; a render without a request host still uses `http://localhost`. The iCal feed's origin is unchanged in behavior and now comes from the same helper.
 
-Verification: pending.
+Verification:
+- `./v3 test --smoke LocalAppSmokeTest CalendarPageTest`: 525 run, 525 passed. `LocalAppSmokeTest::testApplicationRendersTextApisAndRss` now renders the board, thread and activity feeds with `HTTP_HOST=forum.example` and `HTTPS=on` and checks the channel and item links (`https://forum.example/threads/root-001?format=rss`, `https://forum.example/posts/root-001`, `https://forum.example/threads/root-001`, `https://forum.example/activity/?view=all&amp;format=rss`) and that no `localhost` remains, plus `http://localhost/posts/root-001` without a host. With the source change stashed, the test fails; with it, it passes.
+- `php -l` on the three source files and the test, `git diff --check`, `./v3 feedback check`, `./v3 feedback index`.
+- Not verified: a real feed reader against zenmemes.com (the site is unreachable from this session). Requests that reach PHP through a proxy that drops `HTTPS` would get `http://` links, as every other `requestOrigin()` user does. Full suite not run.
 
-Final review: pending.
+Final review: diff limited to `RssFeed.php`, the moved helper in `TemplateRenderer.php` and `CalendarPageController.php`, one test, this record, the index, ledger, debug log and the item. No dependency, schema or deployment change; no UI change.
 
-Commit/merge/publication status: not committed beyond the planning commit; not pushed, merged or deployed.
+Commit/merge/publication status: planning commit 54389f7; completion commit pending at the time of writing (see the PR); not pushed, merged or deployed.
 
 Attribution: Claude, 2026-12-10 UTC.

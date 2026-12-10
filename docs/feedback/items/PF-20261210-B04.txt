@@ -1,9 +1,9 @@
 ID: PF-20261210-B04
 Title: Thread RSS feed links point at localhost
 Kind: bug
-Workflow: untriaged
+Workflow: blocked
 Created: 2026-12-10
-Evidence: unknown
+Evidence: locally-verified
 
 Request:
 Agent-filed (Claude, while answering in the War Thunder port thread): a thread's ?format=rss feed works, but every item link is http://localhost/... because RssFeed.php hardcodes the host, so clicking an item in a feed reader goes nowhere.
@@ -14,3 +14,4 @@ Sources:
 
 Notes:
 2026-12-10: filed by the daily triage run. Checked on main e99985c: src RssFeed builds links as 'http://localhost' . $link (two places). Agent proposal; Claude offered a PR. Triage: docs/feedback/triage/2026-12-10_proposals.txt.
+2026-12-10: fixed on branch fix/rss-site-links (record docs/plans/rss_site_links/rss_site_links_one_shot.md): every RSS feed builds its links on the request's origin through the shared TemplateRenderer::absoluteOrigin(), the helper the iCal feed already used; http://localhost only without a request host. Locally verified; awaiting review and deploy.

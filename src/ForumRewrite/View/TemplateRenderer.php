@@ -850,6 +850,18 @@ final class TemplateRenderer
     }
 
     /**
+     * This request's origin for documents with absolute links and no script to
+     * fill the placeholder, such as the RSS and iCal feeds. Without a request
+     * host (a CLI render) it is http://localhost.
+     */
+    public static function absoluteOrigin(): string
+    {
+        $origin = self::requestOrigin();
+
+        return $origin === '{origin}' ? 'http://localhost' : $origin;
+    }
+
+    /**
      * @param array<string, mixed> $data
      */
     private function renderFile(string $relativePath, array $data): string

@@ -3283,9 +3283,22 @@ PHP;
         $profile = $this->render($application, '/api/get_profile?profile_slug=openpgp-0168ff20eb09c3ea6193bd3c92a73aa7d20a0954');
         $version = $this->render($application, '/api/version');
         $readModelStatus = $this->render($application, '/api/read_model_status');
+        $oldServer = array_intersect_key($_SERVER, ['HTTP_HOST' => true, 'HTTPS' => true]);
+        unset($_SERVER['HTTP_HOST'], $_SERVER['HTTPS']);
         $boardRss = $this->render($application, '/?format=rss');
         $threadRss = $this->render($application, '/threads/root-001?format=rss');
         $activityRss = $this->render($application, '/activity/?view=all&format=rss');
+        try {
+            // Feed readers follow these links, so they carry the site's own address.
+            $_SERVER['HTTP_HOST'] = 'forum.example';
+            $_SERVER['HTTPS'] = 'on';
+            $siteBoardRss = $this->render($application, '/?format=rss');
+            $siteThreadRss = $this->render($application, '/threads/root-001?format=rss');
+            $siteActivityRss = $this->render($application, '/activity/?view=all&format=rss');
+        } finally {
+            unset($_SERVER['HTTP_HOST'], $_SERVER['HTTPS']);
+            $_SERVER = $oldServer + $_SERVER;
+        }
 
         assertStringContains('GET /api/version', $apiIndex);
         assertStringContains('GET /api/get_thread?thread_id=<id>', $apiIndex);
@@ -3310,6 +3323,12 @@ PHP;
         assertStringContains('<title>Hello world</title>', $threadRss);
         assertStringContains('<pubDate>Fri, 10 Apr 2026 12:05:00 +0000</pubDate>', $threadRss);
         assertStringContains('<title>Activity all</title>', $activityRss);
+        assertStringContains('<link>http://localhost/posts/root-001</link>', $threadRss);
+        assertStringContains('<link>https://forum.example/threads/root-001?format=rss</link>', $siteThreadRss);
+        assertStringContains('<link>https://forum.example/posts/root-001</link>', $siteThreadRss);
+        assertStringContains('<link>https://forum.example/threads/root-001</link>', $siteBoardRss);
+        assertStringContains('<link>https://forum.example/activity/?view=all&amp;format=rss</link>', $siteActivityRss);
+        assertStringNotContains('localhost', $siteBoardRss . $siteThreadRss . $siteActivityRss);
     }
 
     public function testActivityShowsGitSourceCommitForCanonicalRecords(): void

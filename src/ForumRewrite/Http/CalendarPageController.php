@@ -130,9 +130,7 @@ final class CalendarPageController
 
     private static function origin(?string $siteUrl): string
     {
-        $origin = $siteUrl ?? TemplateRenderer::requestOrigin();
-
-        return $origin === '{origin}' ? 'http://localhost' : $origin;
+        return $siteUrl ?? TemplateRenderer::absoluteOrigin();
     }
 
     /** /calendar/<date> and /calendar/<tag>/<date>; null for a date that does not exist. */
