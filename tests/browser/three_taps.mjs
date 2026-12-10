@@ -62,6 +62,21 @@ try {
   await Promise.all([page.waitForURL(`**/threads/${rooms['human-first-talkers']}?**`), next(page)]);
   assert.equal(new URL(page.url()).search, '?ai=mixed,not&here=talk,look&likes=music,ideas');
   assert.match(await page.title(), /Human-first Talkers/);
+  // The room: the offer and the rooms these answers also fit, shown before paint.
+  const card = page.locator('[data-three-taps-room="human-first-talkers"]');
+  assert.equal(await card.isVisible(), true);
+  assert.deepEqual(await card.locator('[data-three-taps-neighbours] a:visible').allTextContents(), ['Curious Talkers', 'Curious Lookers', 'Quiet Readers']);
+  assert.equal(await card.locator('[data-three-taps-technical]').isVisible(), false, 'no code links without build or code');
+  if (shots) await page.screenshot({ path: join(shots, '6-room.png') });
+  await card.locator('[data-three-taps-introduce]').click();
+  const body = page.locator('[data-compose-root] textarea[name="body"]');
+  assert.equal(await body.inputValue(), 'Hi! AI is mostly not for me. I came to talk and look around. Music and ideas light me up.');
+  assert.equal(await page.locator('article.post-card').count(), 1, 'nothing posted before the tap');
+  await page.locator('[data-compose-root] button[type="submit"]:visible', { hasText: 'Post reply' }).click();
+  await page.waitForURL('**created_post_id=**', { timeout: 20000 });
+  assert.match(await page.locator('main').textContent(), /AI is mostly not for me\. I came to talk and look around\./, 'the introduction is in the room');
+  assert.equal(await page.locator('[data-three-taps-room]').isVisible(), false, 'no offer without answers in the address');
+  if (shots) await page.screenshot({ path: join(shots, '7-posted.png'), fullPage: true });
   assert.deepEqual(errors, []);
   await context.close();
 

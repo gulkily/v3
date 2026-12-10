@@ -874,6 +874,7 @@ final class TemplateRenderer
             'composerPrompt' => SiteProfileRegistry::active()['composerPrompt'],
             'siteDescription' => \ForumRewrite\ProfilePresentationContent::siteDescription(SiteProfileRegistry::active()),
             'agentPageEnabled' => $this->agentPageEnabled(),
+            'threeTapsEnabled' => $this->featureFlags->isEnabled(FeatureFlagRegistry::THREE_TAPS_ENABLED),
             // The guestbook thread while /guestbook/ is on; the thread and About pages link to the book.
             // The support campaign while pledges are on; its thread page links to /support/.
             'siteSupportThreadId' => $this->featureFlags->isEnabled(FeatureFlagRegistry::PLEDGES_ENABLED) ? ($this->supportThreadId !== null ? ($this->supportThreadId)() : SiteProfileRegistry::supportThread()) : null,

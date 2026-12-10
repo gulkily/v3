@@ -64,3 +64,18 @@ Storage changes: none.
 - Notes:
   - The browser check needs `playwright-core` (the repo's existing dev dependency); run locally with `node_modules/playwright-core` linked to the installed copy.
   - Production timing of the room request is measured in Stage 7.
+
+## Stage 5 - Landing in the room
+
+- Changes:
+  - `templates/partials/three_taps_room.php`, included by `templates/pages/thread.php` after the opening post when the flag is on and the thread has a `room-<key>` tag. The card is in the static HTML, hidden; its inline script shows it before paint only when the address carries answers. It shows the room's one offer, the rooms these answers also fit (each AI answer × each purpose an answer points to, as in `ThreeTapsRooms::alsoFits()`), and, for build or code, "How to contribute code" and "Your key".
+  - Offers by room: "Connect your agent" (`/agent/start/`) for Agent Builders; links to Agent Builders and AI Workshop for Careful Builders; "Everything in this room is written by people." for Handmade Builders; "Write it" for Talkers and Collaborators, which fills the thread's existing reply box with a draft from the answers (Collaborators' draft ends "Right now I'm working on "); none for Lookers.
+  - `/find-your-people/rooms/<key>` in `Application.php` sends a room link to its thread (404 for an unknown room or with the flag off).
+  - `threeTapsEnabled` in `TemplateRenderer`'s shared page data; two `[data-three-taps-room]` rules in `site.css` (the card's `hidden` and link spacing), since the card shows on thread pages that don't load `three_taps.css`.
+- Verification:
+  - `ThreeTapsPageTest::testRoomThreadCarriesItsOfferOnlyWhileTheFlagIsOn`: the hidden card with its offer and eleven room links, Connect your agent on Agent Builders, the room link redirect, an unknown room, no card with the flag off.
+  - `node tests/browser/three_taps.mjs`: after landing, the card shows with Curious Talkers, Curious Lookers and Quiet Readers and no code links; "Write it" fills the reply box with "Hi! AI is mostly not for me. I came to talk and look around. Music and ideas light me up."; nothing is posted before the tap; "Post reply" posts it and the reply shows in the room at once; the same thread without answers shows no card. PASS.
+  - `./v3 test --smoke ThreeTapsPageTest ThreeTapsRoomsTest ThreeTapsRoomSeederTest FeatureFlagEvaluatorTest`: 518 run, 518 passed. Full suite not run.
+- Notes:
+  - Locally a guest's introduction shows at once with the "Pending" pill an unapproved author gets. Whether zenmemes.com shows the same pill is checked in Stage 7.
+  - Reuse: the thread page and its reply composer unchanged (the draft goes into its `textarea[name="body"]`); Connect your agent; no follow feature, so Lookers get no offer (Step 3 default).

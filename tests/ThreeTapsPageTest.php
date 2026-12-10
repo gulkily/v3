@@ -54,6 +54,28 @@ final class ThreeTapsPageTest
         assertStringContains('can&#039;t both be picked', $bad);
     }
 
+    public function testRoomThreadCarriesItsOfferOnlyWhileTheFlagIsOn(): void
+    {
+        [$application, $threads] = self::site(true);
+        putenv('FORUM_THREE_TAPS_ENABLED=1');
+        try {
+            $talkers = self::get($application, '/threads/' . $threads['curious-talkers'] . '?ai=mixed&here=talk');
+            $builders = self::get($application, '/threads/' . $threads['agent-builders']);
+            $room = self::get($application, '/find-your-people/rooms/quiet-readers');
+            $unknown = self::get($application, '/find-your-people/rooms/nowhere');
+        } finally {
+            putenv('FORUM_THREE_TAPS_ENABLED');
+        }
+        $off = self::get(self::reopen($application), '/threads/' . $threads['curious-talkers']);
+        assertStringContains('data-three-taps-room="curious-talkers" data-offer="introduce" hidden', $talkers);
+        assertStringContains('data-three-taps-introduce', $talkers);
+        assertSame(11, substr_count($talkers, 'href="/find-your-people/rooms/'));
+        assertStringContains('href="/agent/start/">Connect your agent</a>', $builders);
+        assertStringContains('/threads/' . $threads['quiet-readers'], $room);
+        assertFalse(str_contains($unknown, 'Opening that room'), 'an unknown room is not found');
+        assertFalse(str_contains($off, 'data-three-taps-room'), 'no room card while the flag is off');
+    }
+
     public function testAnswersFromQueryAcceptsBothShapes(): void
     {
         assertSame(null, ThreeTapsPageController::answersFromQuery(['view' => 'x']));
@@ -81,6 +103,13 @@ final class ThreeTapsPageTest
             $application = new Application(dirname(__DIR__), $repositoryRoot, $databasePath, $artifactRoot);
         }
         return [$application, $threads];
+    }
+
+    /** A fresh Application on the same site, so flags are read again. */
+    private static function reopen(Application $application): Application
+    {
+        $property = static fn (string $name): string => (string) (new ReflectionProperty(Application::class, $name))->getValue($application);
+        return new Application(dirname(__DIR__), $property('repositoryRoot'), $property('databasePath'), $property('artifactRoot'));
     }
 
     private static function get(Application $application, string $path): string

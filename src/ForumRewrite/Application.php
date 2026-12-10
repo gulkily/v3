@@ -886,9 +886,19 @@ final class Application
             return;
         }
 
-        if ($path === '/find-your-people/' || $path === '/find-your-people') {
+        if ($path === '/find-your-people/' || $path === '/find-your-people' || str_starts_with($path, '/find-your-people/rooms/')) {
             if (!$this->featureFlags()->isEnabled(FeatureFlagRegistry::THREE_TAPS_ENABLED)) {
                 $this->routeServices()->notFound();
+                return;
+            }
+            if (str_starts_with($path, '/find-your-people/rooms/')) {
+                $roomKey = trim(substr($path, strlen('/find-your-people/rooms/')), '/');
+                $threadId = (new \ForumRewrite\Support\ThreeTapsRoomSeeder(\ForumRewrite\Support\ThreeTapsRooms::shipped()))->existing($this->pdo())[$roomKey] ?? null;
+                if ($threadId === null) {
+                    $this->routeServices()->notFound();
+                    return;
+                }
+                $this->sendRedirect('/threads/' . rawurlencode($threadId), 'Opening that room.', 303, activeSection: 'board');
                 return;
             }
             $controller = new \ForumRewrite\Http\ThreeTapsPageController($this->renderPageTemplate(...), $this->pdo(), \ForumRewrite\Support\ThreeTapsRooms::shipped());
