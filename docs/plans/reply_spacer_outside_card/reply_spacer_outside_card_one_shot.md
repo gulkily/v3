@@ -58,7 +58,7 @@ Diff limited to `inline_reply_form.js`, one browser test, this record, its debug
 
 ## Commit/merge/publication status
 
-Branch `fix/reply-spacer-outside-card` from `e99985c`; PR pending at the time of writing.
+Branch `fix/reply-spacer-outside-card` from `e99985c`; PR https://github.com/gulkily/v3/pull/621 open. Not merged or deployed.
 
 ## Attribution
 
