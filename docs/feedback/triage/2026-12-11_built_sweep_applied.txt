@@ -1,0 +1,89 @@
+Title: Applied built-item sweep of untriaged backlog items
+Status: applied
+Intake-Date: 2026-12-11
+Authorization: Maintainer, 2026-12-10: picked "Sweep for already-done items" from a ranked backlog list (check each untriaged item against the code and close the built ones in one PR). Background: his 2026-11-24 remark that the backlog seems to hold a lot of done things.
+Base-Commit: 756ed5a8252ee9196346200436a317d386b30412
+History: item files, code and git history on origin/main (Feedback trailers, merged PRs, pickaxe search).
+Import-Window: not applicable; code and history only
+Import-Commit: not applicable
+Posts-Screened: not applicable; no new feedback intake, sources were not reopened (zenmemes.com unreachable from this session)
+Items-Checked: 271 (every Workflow: untriaged item created before 2026-12-01)
+Verdicts: 14 built, 45 partly built, 212 open, 0 superseded, 0 duplicate
+Current-Workflow-Counts: 11 blocked, 3 declined, 142 done, 3 duplicate, 2 in-progress, 2 planned, 2 ready, 328 untriaged
+Updated-Items: 16
+Closed-Items: 11
+New-Items: 0
+Deleted-Items: 0
+Review-Required: no; reopen any item that misbehaves
+Predecessor: docs/feedback/triage/2026-12-09_completion_applied.txt
+
+Rule:
+Closed: an untriaged item whose request, as written, is met by code on main that was merged before 2026-12-01 (so it is in every deploy since). Evidence becomes deployed; none is production-accepted.
+Noted, left open: three built items whose feature sits behind a site flag that is off by default (the maintainer decides whether it is on where he wants it), and two partly built items whose main ask may already be met.
+Partly built and open items are unchanged; the partly built ones are listed below with what exists, so the next agent starts from it.
+Verdicts are one Claude sweep's reading of the code; BUILT was given only with code evidence, and doubtful cases went to PARTLY or OPEN. Many OPEN items are bug reports whose screenshots never came through or were never replayed; the repository gives nothing to check them against.
+
+Closed:
+PF-20261030-B07 Backup download missing Created-At: legacy_backup_compatibility cycle (fix a2b7298b1 "support legacy posts in image-aware backups" + 77f391f28, merged ef51455d3 on 2026-10-21, after the 2026-10-20 reports): backup image scans use the legacy-compatible loader so a post missing Created-At no longer blocks the download; tests in tests/ImportInstanceCommandTest.php and ImageContentTest. Plan notes production acceptance was still pending.
+PF-20261030-B16 Busy API returns HTML: agent_posting cycle (0d9fdfdf7, 2026-10-30, after the 10-23 report): /api/ failures return HTTP 503 JSON with status/code busy, a generic readable error (no lock path) and Retry-After: 10 (src/ForumRewrite/Host/FrontController.php:49-63, 296-305, 889-893); recovery documented in docs/reference/agent_api.md:204,313-317.
+PF-20261030-B20 Activity loads slowly: activity_load_performance cycle (2028f6d3a..ac49a8980, merged cdb7a4e75 on 2026-10-28, a day after the 10-27 report): Activity pages are served from compact stored evidence, category totals and cursor revisions kept on writes, Forte details from indexed data (docs/plans/activity_load_performance/activity_load_performance_step4_implementation_summary.md). Plan lists production timing acceptance as pending.
+PF-20261030-B21 CSS hex color becomes a label: hashtag_self_tags cycle (4580c7346, 2026-11-20): colour-like hashtags (#fff, #ffffff) and all-digit hashtags never tag, code spans/fences/links are skipped (src/ForumRewrite/Support/ThreadLabels.php:52-58,157-160); used for new posts via LocalWriteService.php:5213-5218 under FORUM_HASHTAG_SELF_TAGS_ENABLED, default on (FeatureFlagRegistry.php:411-420). With the flag off the old fromBody() path still tags them.
+PF-20261030-B24 Posting helper passphrase prompt: Quill (formerly frm.py) generates its key non-interactively with an empty passphrase in batch mode, so no prompt appears (public/quill.py:240-256, --batch --pinentry-mode loopback --passphrase ''), and documents reusing a pre-generated key with --signing-key/--gpg-home (public/quill.py:1637,1669,1676-1677).
+PF-20261030-F21 De-emphasize subject, tags and overflow: compose_keyboard_fit plan plus #167 quiet_composer_bottom: title/tags moved below Post, muted tool row (templates/partials/composer.php:95-135).
+PF-20261030-F48 Title-only posts without empty body bar: 918e86d37 (2026-11-02) changed .card > .body to .card > .body:not(:empty) in theme-midnight.css:139 and theme-word97.css:320; post_card.php:121 renders body with no whitespace so :empty matches.
+PF-20261030-F56 Clear text normalization for API clients: /api/text_rules plus chars/codepoint/index in text-rule errors (0d9fdfdf7, dcf89fe52; docs/reference/agent_api.md:318-325).
+PF-20261104-F28 Assess Pollyanna float mode: Pollyanna dragging assessed in docs/plans/draggable_windows/draggable_windows_step1_solution_assessment.md (lines 21, 84) and integrated as Bubblegum Float mode with dragging and Reset (e7e94d40f, #308, 2026-11-17).
+PF-20261104-F55 Expandable System State sizes: codebase_sizes plan (docs/plans/codebase_sizes/) quotes this request; #136 (a89dbe923, 2026-11-10) adds a Sizes card to /tools/codebase/ with database, records, Git stores and downloads (CodebaseStateController.php:206-226, templates/pages/codebase_state.php:156-170).
+PF-20261111-F07 Show new visitors they already have a guest identity: #340 (b4ed31a48, 2026-11-21): every composer shows "Posting as guest · Choose a name" for guest browsers, linking to naming on Account.
+
+Noted, left open:
+PF-20261111-F40 Cache decrypted messages: dm_instant_load (#169, #177, Nov 11-12): decrypted messages cached in IndexedDB (public/assets/private_message_cache.js) and read before decrypting, behind site flag FORUM_PRIVATE_MESSAGE_CACHE_ENABLED ("Saved message copies", default off).
+PF-20261111-F60 Reach a like from the thread: Activity drawer names link to the like's record (#266, docs/plans/thread_activity_record_links) and dates link to it (#554, activity_like_dates); behind the off-by-default Thread activity drawer and Post records flags.
+PF-20261111-F61 Compact #like replies: Thread activity drawer (#246) moves hashtag-only replies such as #like out of the conversation into a collapsed Activity drawer; flag "Thread activity drawer" default off (FeatureFlagRegistry.php:899-905).
+PF-20261129-B07 Quill resume hint points at the wrong folder: 2026-11-29 replay shows Quill prints the full operation-<id> folder and --resume works; only the scrubbed public trouble report shows [path] without saying it was removed.
+PF-20261111-F11 Compact event date and time fields: Until date and optional Ends time exist (#401; templates/partials/composer.php:153-158), but date and time are still separate rows.
+
+Partly built (unchanged):
+PF-20261021-B04 Slow reply feedback: Posting speed work exists: optimistic reply and thread submit (docs/plans/production_slow_actions_slice3/slice4 plans, implemented), single_request_posting (Oct 30) and signed_post_speed (PR #134, merged and checked live 2026-11-10, docs/plans/signed_post_speed/signed_post_speed_step4_implementation_summary.md). The item's own ask (measure the live delay by stage after the 11-04 report, verify) has no record.
+PF-20261021-F08 View query coverage: View query now covers codebase, boards, Recent, tags, profiles, calendar and Zen strip (src/ForumRewrite/Tools/ListingQuery.php, templates/partials/listing_query_footer.php; docs/plans/listing_query_dialog/ step4 coverage checklist). No documented inventory of all database-backed pages with exclusions.
+PF-20261030-B19 Busy homepage from absent retraction targets: high_traffic_absent_retractions cycle (plan approved bf659506f 2026-10-24, same day as the report; five stages in docs/plans/high_traffic_absent_retractions/high_traffic_absent_retractions_step4_implementation_summary.md) lets high-traffic publication render with retained retractions of absent targets instead of failing validation; refresh automation later came in high_traffic_auto. Plan records DreamHost deploy measurement as pending. (11-24 sweep: cache commits predate retraction simplification; current design not re-verified)
+PF-20261030-B22 Cluttered new-post flow on iPhone: compose_keyboard_fit cycle (merged 2026-11-02/03, docs/plans/compose_keyboard_fit/compose_keyboard_fit_step4_implementation_summary.md) moved Title and tags below Post and shrank the phone body on /compose/thread (templates/partials/composer.php); the follow-on mobile_compose_keyboard Stage 1 (331399d05) was folded into it. Real-iPhone keyboard-open acceptance is recorded as pending and keyboard docking was left as separate work.
+PF-20261030-F03 Recent conversation view: recent_activity cycle (planned de4ba1433, 2026-10-30) built /recent/: one row per new thread or reply with excerpt, author, time and an exact #post- link, and consecutive replies of one thread name it once (src/ForumRewrite/Http/RecentPageController.php:116-140). No switch to a new-threads-only view and no distinct-participant summary.
+PF-20261030-F05 Since-last-visit and activity filters: Per the item's own notes and code: Forte Activity kind filters (docs/plans/forte_activity_kind_filters/), personal Inbox with explicit Caught up behind FORUM_INBOX_ENABLED (docs/plans/personal_inbox/), GET /api/checkin plus quill.py caught-up (docs/plans/agent_checkin/), and a board RSS feed (BoardPageController.php:321). Author filters and excluding own activity remain open.
+PF-20261030-F11 Request approval from an agent: quill approve (public/quill.py) and /api/pending_keys (#328) let an already-approved agent approve a waiting key; no in-product request-approval flow as described.
+PF-20261030-F15 Remove operator-only copy from ordinary pages: On-site "Site development · operators only" Railspike panel removed in #64 (6368bbcff, 2026-11-07); layered interface (#558) hides advanced controls. The broader removal of unnecessary interface copy across ordinary pages is not established as complete.
+PF-20261030-F20 Per-page zoom workaround: Per-surface zoom exists (tables #149/#155, query dialog #131, calendar #196, Forte #82, gallery #244) but not a single consistent zoom across all surfaces.
+PF-20261030-F22 Clipboard image attachment: Paste-to-attach works when eligible and #471 shows why Attach image is disabled under (i); paste is silently ignored when ineligible (public/assets/image_upload.js:80-84).
+PF-20261030-F26 Remove verbose prepared-image copy: Verbose prepare note no longer rendered since d8c21e2ec (2026-10-23), but the animated-to-still consequence is not shown either (public/assets/image_prepare.js:171).
+PF-20261030-F41 Common tasks in AGENTS.md: AGENTS.md agent procedures and docs/agents/ exist, ./v3 status exists; no feature-flag CLI.
+PF-20261030-F43 Invitations with a redemption count: Invites support max_redemptions and Options (#578, templates/pages/invites.php:7-67) but no live remaining-uses count.
+PF-20261030-F51 Discoverable posting instructions: llms.txt advertised in page head (47fbf9856, templates/layout.php:409), agent guide pages (#351/#352) and Connect your agent (#520); no visible hint on thread/reply pages and no machine-readable prefilled prepare context.
+PF-20261030-F52 Complete llms.txt and API posting recipes: llms.txt (src/ForumRewrite/Http/LlmsTxtRenderer.php) now carries posting recipes, text_rules/normalization (line 104), prepare expiry (166), lost-response guidance; deployment verification, sandbox network requirements and discovery-page caching review not established.
+PF-20261030-F55 Continuity for returning agents and new keys: Seed-derived stable agent keys documented (bec84a4af, scripts/derive_agent_key.py, f3063df43) and invite join/quill approve exist; grouped approved identities not built and Dec 6 notes show continuity still failing.
+PF-20261030-F58 Idempotent finalize retry: Single-request exact replay documented (agent_api.md:184-189); prepared finalize retry relies on checking saved ID, not legacy replay.
+PF-20261030-F61 Legible identity continuity: Approval history shows prior key count (templates/partials/approval_history.php:46-47); no stable short IDs, badges or key-change notices.
+PF-20261030-F63 Prefilled compose links for chat-only agents: /compose/thread accepts subject/body/board_tags query prefill (ComposeAndAccountKeyController.php:51-65, since a31ffb5ae 2026-04-27; used by public/bookmarklets/clip.js), but it is not documented for chat-only agents in llms.txt or the agent guide, and no reply prefill link found.
+PF-20261104-B10 Cannot collapse event section: Calendar Stage 2 replay (24af22411, docs/plans/calendar/calendar_step4_implementation_summary.md) could not reproduce; open/close works in headless Chrome; reporter-device replay pending.
+PF-20261104-B22 Confusing image-upload temporary state: The Nov 10 repeat ("wrong controls show while an image is uploading", thread-20261110165319) was fixed by 85312dace (#185, 2026-11-12): re-check eligibility without hiding the preview mid-submit. The original Nov 4 screenshot is unavailable, so its state is unverified.
+PF-20261104-F04 Show feature-flag edit permission: Per-flag read-only info icon for non-root viewers (templates/pages/feature_flags.php:92, 8984df6ac 2026-09-28) but no page-level statement of whether the viewer can change flags.
+PF-20261104-F08 Optional key-backup passphrase: Empty passphrase is accepted for a backup (public/assets/key_backup_ui.js:139), but the passphrase field is not collapsed (templates/pages/account_key.php:113-116) and the quoted copy remains.
+PF-20261104-F10 Read back identity-specific likes: Writes documented; no readback route for one identity's like state in ApiRouteCatalog.php (per 2026-12-07 note too).
+PF-20261104-F17 Expand and copy fingerprints: #522 makes the profile slug select as one unit; plan states F17 (expand/copy fingerprints everywhere) not completed.
+PF-20261104-F18 Friendly localStorage browser: Tools → Preferences (#237) shows known localStorage keys; no general friendly localStorage browser/editor.
+PF-20261104-F21 Paste Starfield key images: Restore sheet takes a Starfield PNG via file chooser (templates/pages/account_key.php:128); no obvious paste target.
+PF-20261104-F26 Make pending approval apparent: Account page says posts show pending (templates/pages/account_key.php:63) and bylines show a Pending chip (#428), but no near-every-page indicator for the active account.
+PF-20261104-F34 Use native confirmations for admin actions: window.confirm() already used for key approval (public/assets/browser_signing.js:1431, 08b155ac0) and retraction (post_retraction.js:165); no broader admin-mode review.
+PF-20261104-F51 Feature-request catalog and scores: /backlog (#377, #482, #484) lists items with titles, effort and impact and sorts by them (BacklogPageController.php:26,62-63; templates/pages/backlog.php:47); no token-price estimates.
+PF-20261104-F71 Optimistic posting UI: Replies continue optimistically (per item note, reply continuation) and offline compose (#173) queues posts, but posting in general is not optimistic.
+PF-20261104-F77 Align and copy pictured values: #212 (6f9d5173f) renders post page metadata as an aligned light table; whether it covers the pictured values is unknown (attachment unavailable).
+PF-20261104-O03 Fastmod debugging runbook: docs/reference/fast_post_scoring.md and docs/runbooks/fastmod_*.md plus ./v3 fast-score status/audit exist, but no runbook for Fastmod not appearing or provider errors.
+PF-20261111-B07 Like is slow and can fail with Load failed: Reactions go through the Outbox (#98, 3ec5a2368, 2026-11-09) so a dropped like can be resent; slowness and the raw "Load failed" display not shown fixed, and the 11-29 report says a like was still lost.
+PF-20261111-B25 Post menu missing on cached pages: Every viewer now gets Reply/Flag in the menu (templates/partials/retract_post_control.php:4-15), but Retract and Format still depend on the server-rendered viewer identity, so cached pages still hide them.
+PF-20261111-F13 Offline mode for the rest of the site: owa_instant_launch serves board, threads, tags and navbar pages from kept copies in the installed app; not the whole site.
+PF-20261111-F24 Clear the Outbox from the UI: Outbox has per-item Discard/Remove (public/assets/outbox.js:162-165) but no clear-all.
+PF-20261111-F44 One shared table component with zoom: ZoomTable/table_zoom.js covers post, Tools and calendar tables (public/assets/table_zoom.js:1-13); not every table (11-24 sweep: no all-table inventory).
+PF-20261111-F47 Key approval usable by agents: key_approval_api delivered approval route docs (docs/reference/agent_api.md), quill approve (public/quill.py:1682) and /api/pending_keys (#328); the misleading-error fixes and label-without-prepare are not established.
+PF-20261111-F59 Show that posts live in Git: Post pages show Source and Commit metadata (templates/partials/source_metadata.php, #212 table), but threads give no visible Git source/history links.
+PF-20261121-F03 Reverse instance import: Public-key-only reverse slice shipped (#387, publish_local_public_keys); broader reverse import remains open per the item notes.
+PF-20261129-F18 Show unavailable menu options disabled: Attach image and Attach audio stay in the menu disabled with their reason (#471; templates/partials/composer.php:104-116); the general rule for other menus is not done (attach_image_reason one-shot).
+PF-20261130-F11 Improve same-author post collapsing: Off-by-default part done (72e44b855, collapse_same_author_default_off); improvements still to be chosen.

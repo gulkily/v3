@@ -16,3 +16,4 @@ Sources:
 Notes:
 Intake: docs/feedback/triage/2026-11-11_proposals.txt (approved by maintainer 2026-11-14). Local snapshot review only; reported runtime/device conditions were not replayed.
 Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only; impact awaits the maintainer): effort 0.1, impact 0.1. Event form.
+2026-12-11: built-item sweep: partly built, and the main ask may already be met. Until date and optional Ends time exist (#401; templates/partials/composer.php:153-158), but date and time are still separate rows. Left open for a look. Record: docs/feedback/triage/2026-12-11_built_sweep_applied.txt.

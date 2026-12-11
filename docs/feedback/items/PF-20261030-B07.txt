@@ -1,9 +1,9 @@
 ID: PF-20261030-B07
 Title: Backup download missing Created-At
 Kind: bug
-Workflow: untriaged
+Workflow: done
 Created: 2026-10-30
-Evidence: unknown
+Evidence: deployed
 Estimate: 0.25
 Impact: 0.5
 Aliases: 2026-10-30/B07
@@ -19,3 +19,4 @@ Notes:
 Status in the October 30 summary: Open — resolution not verified
 Catalogued in docs/plans/zenmemes_meta_feedback_2026-10-30_summary.md as row B07; that summary is a local snapshot review and its request wording is preserved here.
 Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only; impact awaits the maintainer): effort 0.25, impact 0.5. Backups failing undermines data ownership and the rebuild-a-frontend test.
+2026-12-11: closed by the built-item sweep: already built on main. legacy_backup_compatibility cycle (fix a2b7298b1 "support legacy posts in image-aware backups" + 77f391f28, merged ef51455d3 on 2026-10-21, after the 2026-10-20 reports): backup image scans use the legacy-compatible loader so a post missing Created-At no longer blocks the download; tests in tests/ImportInstanceCommandTest.php and ImageContentTest. Plan notes production acceptance was still pending. Merged before 2026-12-01 and in every deploy since; no production look recorded. Reopen if it misbehaves. Record: docs/feedback/triage/2026-12-11_built_sweep_applied.txt.

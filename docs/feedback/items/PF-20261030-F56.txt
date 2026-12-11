@@ -1,9 +1,9 @@
 ID: PF-20261030-F56
 Title: Clear text normalization for API clients
 Kind: feature
-Workflow: untriaged
+Workflow: done
 Created: 2026-10-30
-Evidence: unknown
+Evidence: deployed
 Estimate: 0.25
 Impact: 0.3
 Aliases: 2026-10-30/F56
@@ -20,3 +20,4 @@ Notes:
 Status in the October 30 summary: Open — resolution not verified
 Catalogued in docs/plans/zenmemes_meta_feedback_2026-10-30_summary.md as row F56; that summary is a local snapshot review and its request wording is preserved here.
 Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only; impact awaits the maintainer): effort 0.25, impact 0.3. Agents hit character rejects often.
+2026-12-11: closed by the built-item sweep: already built on main. /api/text_rules plus chars/codepoint/index in text-rule errors (0d9fdfdf7, dcf89fe52; docs/reference/agent_api.md:318-325). Merged before 2026-12-01 and in every deploy since; no production look recorded. Reopen if it misbehaves. Record: docs/feedback/triage/2026-12-11_built_sweep_applied.txt.
