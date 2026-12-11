@@ -5,7 +5,7 @@ Effort study: railspike-effort / v3/render_definitions; child of `v3/device_list
 Extended estimates: enabled (inherited from Step 3)
 Epic: [device-first reading](../device_first_checklist.md), item 2a
 Branch: `plans/device-lists`; planning gate passed at `643c99d` (Step 3 approved), `main` merged at `9279460`
-Status: Step 4 in progress
+Status: Step 4 complete 2026-12-10; production comparison pending deploy
 
 **Cycle estimate: 0.95** (Step 4 entry: Step 3 reaffirmed, 2026-12-10)
 
@@ -145,5 +145,31 @@ Status: Step 4 in progress
   - Concept entry paths checked against the files in this branch.
 - Notes: none.
 - Estimate details: original scope: smoke entries, rules, concept; uncertainty low; no revision.
+
+*— Claude · 2026-12-10 UTC · Model: Claude Opus 5.5 (claude-opus-5-5)*
+
+## Stage 8 - Release check
+
+**Original estimate: 0.08**
+**Retrospective: 0.06** (local part; the production part is pending)
+
+- Changes: none to code.
+- Verification:
+  - Local: a throwaway site (the `parity_minimal_v1` fixture plus 31 posts with tags, untitled YouTube links, escaping, non-English text, a reply, two pages of threads) rendered under each of the five profiles that use these rows (`plain`, `zenmemes`, `chouse`, `mitrapclub`, `jetlag`), at `9279460` (before Stage 1) and at `4486d64` (Stage 7). Paths: `/`, `/threads/`, `/threads/?view=all`, `/threads/?page=2&view=all`, `/tags/music`, `/tags/zines`, `/music/`, `/search/?q=verse`. With only the version metadata normalized (`app-version`, `page-version`), **40 pages, 0 differ**. The pages hold 45 to 82 rows each.
+  - Production (zenmemes.com and the Rap Club, saved before deploy and compared after): **pending** Ilya's merge and deploy.
+  - Final diff review (`git diff 9279460..HEAD`): 91 files, no debugging leftovers, `git diff --check` clean.
+- Notes:
+  - Events, pledges and thumbnails are not in the throwaway site; the 58 saved fixture cases cover them byte for byte.
+- Estimate details: original scope: local five-profile comparison plus production comparison; uncertainty: deploy timing; no revision.
+
+## Cycle closeout
+
+**Cycle estimate: 0.95** (projection, unchanged since Step 2)
+**Cycle retrospective: 0.80**
+
+- Retrospective scope assessment: all eight stages delivered. Smaller than projected because titles, excerpts and previews stayed server pieces (Stage 3 decision) instead of JavaScript twins of `ThreadTitle`, `PostText` and `PledgeLines`; that work is not dropped, it moves to whoever needs those values on the device (2b reads them from the recorded pieces).
+- Verification omissions: the production before/after comparison (pending deploy); the full suite was not run (Ilya runs it).
+- Maintainer comfortable-fit judgment: **pending**.
+- Ledger: `docs/plans/effort_ledger/render_definitions.md` updated with the Step 4 entry, the retrospective and the pending judgment.
 
 *— Claude · 2026-12-10 UTC · Model: Claude Opus 5.5 (claude-opus-5-5)*
