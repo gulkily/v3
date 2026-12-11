@@ -117,6 +117,25 @@ final class TestRunnerBehaviorTest
         assertStringContains('Summary: 2 run, 2 passed, 0 failed', $stdout);
     }
 
+    public function testParallelWorkersEachGetTheirOwnTemporaryFolderAndTaskQueue(): void
+    {
+        // Shared between workers, a lock beside a read model or queue in the temporary folder
+        // makes one worker's test wait for or fail on another's, and one test's executor
+        // heartbeat sends other workers' page rebuilds to the queue (PF-20261111-B30).
+        $fixture = $this->phpCommand() . ' tests/fixtures/test_runner_isolation.php';
+        [$exitCode, $stdout, $stderr] = $this->runCommand(dirname(__DIR__), $fixture . ' --jobs=2 RunnerIsolationFixtureFirstTest RunnerIsolationFixtureSecondTest');
+
+        assertSame(0, $exitCode, $stdout . $stderr);
+        foreach (['temp' => sys_get_temp_dir(), 'queue' => getenv('FORUM_TASK_QUEUE_DATABASE_PATH')] as $label => $ours) {
+            assertSame(2, preg_match_all('/^' . $label . ': (\S+)$/m', $stdout, $matches), $stdout);
+            [$first, $second] = $matches[1];
+            assertTrue($first !== $second, $stdout);
+            assertTrue(!in_array($ours, [$first, $second], true), $stdout);
+            // Each worker's folder and queue are gone once the run ends.
+            assertTrue(!file_exists($first) && !file_exists($second), $stdout);
+        }
+    }
+
     public function testFilteredFastResultHasTimingWithoutSlowReport(): void
     {
         [$exitCode, $stdout, $stderr] = $this->runCommand(
