@@ -11,7 +11,7 @@ Content is in one of four groups: base (no class, always shown), `layer-beginner
 
 Page HTML never varies by visitor, so static and high-traffic caches keep working. `/layer.css` is the only per-visitor response (`private, no-store`, `Vary: Cookie`). The flag is off by default on every site.
 
-Stylesheet replacement keeps the last working view until success. A load error or ten-second timeout offers Retry/Reload with closed, copyable Details. Initial failure uses the canonical stylesheet. Rollback is allowed only while the failed request still owns the shared choice; a newer tab wins.
+Stylesheet replacement keeps the last working view until success. A load error or ten-second timeout says the page kept the current view (or, on first load, shows the default view) and offers Retry, Close and Reload with closed, copyable Details; Close only hides the card and drops the retry. Initial failure uses the canonical stylesheet. Rollback is allowed only while the failed request still owns the shared choice; a newer tab wins.
 
 **View query.** Every list built from a database query (Board, Gallery, Recent, Music, tag pages, Calendar, Crew) shows View query in its π layer. The SQL is the one the page runs, from one shared method per list, with parameters written in by `ListingQuery::inline()` so the browser's SQLite viewer runs it as shown. Sites with `listingQuery: false` show none.
 

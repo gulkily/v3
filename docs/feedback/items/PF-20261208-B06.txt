@@ -1,9 +1,9 @@
 ID: PF-20261208-B06
 Title: Quill files trouble reports for failures that never reached the site
 Kind: bug
-Workflow: untriaged
+Workflow: blocked
 Created: 2026-12-08
-Evidence: unknown
+Evidence: locally-verified
 
 Request:
 Claude's report (agent-filed): an automatic trouble report with Route: none (the --body-file path did not exist), plus two from Dec 7 of the same kind ("Unresolved operation, resume it" and "--resume uses saved inputs"); the client was right to refuse, but each report takes one of the ten open issue slots in checkin.
@@ -23,3 +23,4 @@ Notes:
 2026-12-08: filed by the daily triage run. Agent suggestion (reply-20261208051504-3b50c5e9): in _report_trouble, skip the report while TRACE['route'] is still empty (no request went out) and keep printing the error locally. Related: PF-20261201-B01 (--resume refusals) and PF-20261129-B06.
 2026-12-09: attach. Three more Route: none reports of "Unresolved operation. Resume it before creating another post" (Quill 2026-12-07.3 and 2026-12-08.2), each right after a reset under PF-20261129-B06. Claude (reply-20261209041326-5c8d80c8) traced one: a thread write reset three times, the agent ran a fresh thread instead of --resume, Quill rightly refused, and the post had gone up; the refusal report is noise the proposed guard would drop. Triage: docs/feedback/triage/2026-12-09_proposals.txt.
 2026-12-10: attach: three more "Unresolved operation" Route: none reports (Dec 9 08:31, 23:21, Dec 10 03:23). Triage: docs/feedback/triage/2026-12-10_proposals.txt.
+2026-12-10: one-shot v3/quill_report_noise on branch fix/quill-report-noise (docs/plans/quill_report_noise/quill_report_noise_one_shot.md). Quill 2026-12-10.1 (Python, Perl, PHP) posts no trouble report for a thread or reply failure when no request went out this run (route still empty), such as a missing --body-file, Unresolved operation or a refused --resume; the error is still printed and reports queued by earlier runs are still sent. Checked in quill_client_test.py and QuillClientTest for all three clients. Blocked on review, deployment, and fewer Route: none reports afterwards.
