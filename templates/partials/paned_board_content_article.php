@@ -13,10 +13,13 @@ $rootSignalPosts = is_array($signalActors) ? ($signalActors['posts'][(string) $t
   <article class="paned-content-post" data-paned-board-content-post-id="<?= $e($thread['root_post_id']) ?>" data-thread-reactions-root data-thread-id="<?= $e($thread['root_post_id']) ?>"<?= $isSelectedThread ? '' : ' hidden' ?>>
     <div class="paned-content-head">
       <div class="paned-content-subject"><?= $e($threadTitle($thread)) ?></div>
+<?php // A retracted root's placeholder shows no author or time (PF-20261104-B28). ?>
+<?php if (($thread['retracted_at'] ?? null) === null): ?>
       <div class="paned-content-meta">
         <span>From: <?= $forteAuthor($thread) ?></span>
         <span><?= $timestamp((string) ($thread['root_post_created_at'] ?? '')) ?></span>
       </div>
+<?php endif; ?>
     </div>
     <div class="post-card paned-post-card" data-post-id="<?= $e($thread['root_post_id']) ?>">
 <?php if (($thread['retracted_at'] ?? null) !== null): ?>

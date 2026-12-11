@@ -10,7 +10,7 @@ Extended estimates: enabled. No alternatives or work units, so no unit estimates
 
 Storage changes: none
 
-Status: planned; next permitted action: implement as recorded below.
+Status: implemented and committed; next permitted action: push and PR (the lead session), then maintainer review.
 
 Original request: feedback item [PF-20261104-B28](../../feedback/items/PF-20261104-B28.txt), "Retracted placeholder leaks author and time": "The deleted-post placeholder's timestamp and username are leaks. Remove the reported metadata exposure from that display." Its notes: preserve the content-free retraction-record requirement; do not erase durable evidence arbitrarily. Source: https://zenmemes.com/posts/thread-20261103171555-df9abb66 (not read: zenmemes.com is unreachable from this container).
 
@@ -36,20 +36,32 @@ Verification and recovery plan: `./v3 test --smoke RetractedPlaceholderMetadataT
 
 Starting revisions and branch: `fix/retracted-byline` from `origin/main` `0229a6c`.
 
-Planning commit: pending (this file, the index link).
+Planning commit: `f9369866f` (this record and its index link, before any implementation).
 
 Dated execution history:
-- 2026-12-11: intake from the item; record written before implementation.
+- 2026-12-11: intake from the item; record written and committed before implementation (f9369866f).
+- 2026-12-11: implemented as planned. `post_card.php` and `thread_root_card.php` decide `$isRetracted` first; a retracted card has no byline, no `data-author`, `data-time` or `data-heat`, and `$isAgentPost` is false, so no agent class, attribute or label. `thread.php`'s run test returns false when either post is retracted. The paned reply tree skips its author · time line and AGENT badge, the paned root skips "From:" and its time, and the reply composer titles itself "Reply" and shows `RetractedPostNotice::text()` for a retracted parent.
+- 2026-12-11: discovery: same-author runs merge only with `FORUM_COLLAPSE_SAME_AUTHOR_POSTS_ENABLED` (off by default), so the end-to-end test switches it on around its body.
+- 2026-12-11: discovery (correction of method, not scope): checking that the tests fail without the change via `git stash` collided with another worker's worktree, because worktrees share one stash stack. This branch's change came back from a read-only diff; the other worktree's uncommitted work, taken by the pop, was saved to `/home/user/wt/stash-collision-llmstxt-prefilled-links.patch` (outside the repository) and reported to the lead. The other worktree was not touched. Later checks used `git diff > patch` and `git checkout`.
+- 2026-12-11: checked and left alone: thread lists, Recent, profiles and search already exclude retracted threads and posts; the offline snapshot excludes them; `title_author` is cleared on retraction; bubblegum's collapsed-window title falls back to a heading when `data-author` is missing, and thermal's heat colours fall back to the neutral rule when `data-heat` is missing.
 
 Study history:
 - 2026-12-11 UTC, intake 0.1 (the item's batch rating, read before inspection). Entry and scope v1 **0.15** after reading the six display places, the thread page's run logic and the retraction tests: more places than the item names (paned views, composer, runs). Single exposed Claude rater.
 
-Outcome: pending.
+Study closeout: 2026-12-11 UTC, retrospective **0.2**; delivered as scoped v1, no split. Above entry for the flag-gated run test and the stash recovery. Active work time not measured. Maintainer fit judgment pending.
 
-Verification: pending.
+Outcome: a retracted post's placeholder, on the thread page (reply and root cards), the post page, both paned views and the reply composer opened from its Reply, shows no author name, date or time, and its card carries no `data-author`, `data-time`, `data-heat` or agent marks. A retracted post never joins or extends a same-author run, so no neighbouring byline speaks for it. The `post-…` anchor, `data-post-id` and `#` permalink stay. The retraction record, receipt and read model are unchanged.
 
-Final review: pending.
+Follow-ups (not built, outside the reported display): `/api/get_post` still lists `Author:` and `Created-At:` for a retracted post; the post page's advanced facts table still links the author's public key; the downloadable read-model file still stores the author and time (a read-model change, for the maintainer).
 
-Commit/merge/publication status: pending.
+Verification:
+- `./v3 test --smoke RetractedPlaceholderMetadataTest ThreadRootCardRepeatedTitleTest RetractedLeafFilterTest PostSignalsTemplateTest PostActionThemeTest LocalAppSmokeTest::testThreadMergesSameAuthorQuickRepliesIntoContinuations PledgeCampaignTest::testEachPledgeIsOneClosedRowAndRowsNeverJoinARun PledgeCampaignTest::testCampaignRepliesShowAShortBylineAndKeepTheirButtonsInMore` plus `WriteApiSmokeTest::` `testRetractedRootShowsPlaceholderOnPermalinkKeepsRepliesAndLeavesBoard`, `testOperatorRetractionCapturesAccountEvidenceAtAcceptance`, `testSameAccountQuoteAndReplyNoticesShareAcceptedAttribution`, `testRetractedPostProseIsAbsentFromEveryServedSurface`, `testRetractControlAppearsOnlyForTheAuthorOfAnUnretractedPost`, `testRetractionEndToEndKeepsRepliesRejectsOthersAndSurvivesReimportOfTheOriginalArchive`, `testOperatorRetractsGuestPostAndOthersCannot`, `testAuthorRetractionSuppressesThreadAndRejectsNonAuthorAndBadSignature`: 536 run, 536 passed.
+- The new tests fail on the unmodified templates: `RetractedPlaceholderMetadataTest` 4 of 5 (the unretracted control passes), and the extended `WriteApiSmokeTest` case fails without the template changes, without `thread.php`'s run change, without the composer change and without the paned root change, each checked separately.
+- `php -l` on the six touched templates, `git diff --check`, `./v3 feedback index`, `./v3 feedback check` (0 problems).
+- The reported condition (author and time beside the placeholder) is replayed by rendering the pages after a real signed retraction in the test. Not verified: a real browser, phone and desktop, themes (no headless browser here); the source thread could not be read or answered (zenmemes.com unreachable). Full suite not run.
+
+Final review: diff limited to the six templates, the two tests and `tests/run.php`, this record, its debug log, the index, ledger, the concept line and the item. No CSS, script, dependency, schema or deployment change. Storage changes: none.
+
+Commit/merge/publication status: planning commit f9369866f; completion commit pending at the time of writing (see the PR); not pushed, merged or deployed.
 
 Attribution: Claude, 2026-12-11 UTC.
