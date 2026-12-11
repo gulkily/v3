@@ -27,7 +27,8 @@
       window.location.reload();
     } catch (error) {
       status.hidden = false;
-      status.textContent = error.message;
+      status.textContent = window.ForumFailureDetails.message(error, "Approval failed. Try again.");
+      window.ForumFailureDetails.networkDetails(status, error, { step: "test self-approval" });
       button.disabled = false;
     }
   });

@@ -14,3 +14,4 @@ Sources:
 
 Notes:
 2026-12-09: filed by the daily triage run. Claude (reply-20261209031356-ba6e2dd8, agent analysis): a Messages row is one <a> (templates/partials/private_message_conversation_row.php); a calendar day holds several links, so it needs a stretched link (the day number's ::after covers the cell, event links sit above it), which works without JavaScript. "Reuse elsewhere" is part of the request; which other lists qualify is not decided. Triage: docs/feedback/triage/2026-12-09_proposals.txt.
+2026-12-11: December built-item sweep: partly built, and the main ask may already be met. The month grid's day square is already a stretched link (public/assets/calendar.css:69-74 and 85-89, templates/pages/calendar.php:68), there since at least 2026-11-14, before this request; the reporter's view was not replayed, and reuse on other lists is undecided. Left open for a look. Record: docs/feedback/triage/2026-12-11_december_sweep_applied.txt.

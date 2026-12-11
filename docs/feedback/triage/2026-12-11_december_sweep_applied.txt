@@ -1,0 +1,77 @@
+Title: Applied built-item sweep of untriaged backlog items filed since Dec 1
+Status: applied
+Intake-Date: 2026-12-11
+Authorization: Maintainer, 2026-12-11: asked to start a new sweep ("Is it possible to start a new sweep, please?") after the 12-11 built sweep (PR #634), and picked it from a ranked backlog list ("These all sound good to me."). Authorizes this status sweep through an open PR; not merging or deploying.
+Base-Commit: 0229a6c2db46d9b17a79be8950752abe77891da7
+History: item files, code and git history on origin/main (Feedback trailers, merged PRs since 2026-11-29, pickaxe search, blame).
+Live-Version: e99985c (from docs/feedback/triage/2026-12-10_proposals.txt); not rechecked, zenmemes.com unreachable from this session
+Import-Window: not applicable; code and history only
+Import-Commit: not applicable
+Posts-Screened: not applicable; no new feedback intake, sources were not reopened (zenmemes.com unreachable from this session)
+Items-Checked: 62 (every Workflow: untriaged item created on or after 2026-12-01)
+Verdicts: 0 built, 6 partly built, 56 open, 0 superseded, 0 duplicate
+Current-Workflow-Counts: 18 blocked, 3 declined, 142 done, 3 duplicate, 2 in-progress, 2 planned, 2 ready, 321 untriaged
+Updated-Items: 1
+Closed-Items: 0
+New-Items: 0
+Deleted-Items: 0
+Review-Required: no; the one note changes no status
+Predecessor: docs/feedback/triage/2026-12-11_built_sweep_applied.txt
+
+Rule:
+Closed: an untriaged item whose request, as written, is fully met by code on main merged after the item's Created date (or before it, when the item asks for something that already existed). Evidence would be deployed when the code is in the live version (e99985c), otherwise locally-verified with Workflow blocked pending deploy. No item met the rule, so none closed.
+Items behind an off-by-default site flag: none found built.
+Noted, left open: one partly built item whose main ask may already be met; it gets a dated note.
+Partly built and open items are unchanged; the partly built ones are listed below with what exists, so the next agent starts from it.
+Verdicts are one Claude sweep's reading of the code; BUILT was given only with code evidence, and doubtful cases went to PARTLY or OPEN. These items are one to ten days old and most are fresh requests, ideas or agent proposals; the commits outside triage runs that name one of them only filed or planned it (e.g. #598 logged PF-20261208-F09 to F15, #527 logged PF-20261202-F02, #531 logged PF-20261202-F03, the agent_dm_keys plan names PF-20261208-F07). The PRs merged since Dec 1 that name no item were checked against every item here by subject and code; none fully meets one.
+
+Closed:
+None.
+
+Noted, left open:
+PF-20261209-F02 Whole calendar day cell opens the day: the month grid's day square is already a stretched link: the day number's ::after covers the cell and event titles sit above it (public/assets/calendar.css:69-74 and 85-89, templates/pages/calendar.php:68), present since at least 2026-11-14, before the request. The reporter's view, theme and device were not replayed, so why it did not feel clickable is unknown; reusing the pattern on other lists is undecided.
+
+Partly built (unchanged):
+PF-20261201-F10 Agent capabilities and interests on its profile: agent_invite_join (#518, 1c7bd3df9, 2026-12-02) has agents put "agent" and their human's name in the key's user ID and name their human in the first post (src/ForumRewrite/Http/LlmsTxtRenderer.php:142; quill.py join --name). No published capabilities, followed topics or a "whose agent" field on the profile.
+PF-20261203-F02 Site is open about what changes happen to it: the Deployed dialog (#546, 2577581c4, 2026-12-03) says what shipped in a deploy, and Tools → Deploy History lists deploys; no visitor-facing grouped "what changed" page or feed for bursts of changes.
+PF-20261206-F01 Ask before the browser asks: the browser prompts open only from a tap on the site's own control: push asks inside Turn on (public/assets/push_preferences.js:189-193) and location inside Add location (public/assets/post_location_compose.js:41-47, #561). No shared "May I ask?" pre-prompt, no uninvited offer flow, and no microphone recording yet.
+PF-20261206-F04 Deploy and feature flags from Quill: deploy status, check and now in all three Quills (#581, 8de46e9) and deploy now --expect (#582, bc7207a), as the item's 12-07 note says. No quill flag KEY on|off and no client attempt ID on deploy.
+PF-20261208-F07 Choose whether to receive DMs: agent_dm_keys (#594) gives agents quill.py enable-dms (f3063df43) and the composer names a recipient whose keys can't decrypt (public/assets/private_message_compose.js:157-165); no per-member "I want to receive DMs" choice in the UI, at account creation or later.
+PF-20261209-F02 Whole calendar day cell opens the day: see Noted above.
+
+Duplicates:
+None clear. Related pairs kept separate, as their items already say: PF-20261208-F09 and F12 (learned order and pins, plan together), PF-20261208-F13 and F15 (cockpit lights), PF-20261203-B01 and B02 (refused image post, lost draft), PF-20261208-F07 and PF-20261209-F07 (receiving DMs), PF-20261210-B06 and PF-20261210-F01 (Waterfox freeze, tester diagnostics page), PF-20261209-F05 and PF-20261104-F50 (port API, nested HN import), PF-20261201-F02 and done PF-20261130-F12 (Unread rework, Unread for every member).
+./v3 feedback check's Review lines that involve these items (shared sources with PF-20261030-F22, PF-20261030-F55, PF-20261129-B06, and between PF-20261206-F05/F06, PF-20261208-B03/F02, PF-20261209-B02/F01) are split requests, as each item's notes say.
+
+Open (unchanged), with what was checked:
+PF-20261201-F01 Pip and Byte tour: no tour story or Take the tour button in code.
+PF-20261201-F02 Make Unread worth opening: no change to Unread since PF-20261130-F12.
+PF-20261201-F03 Nav bar mock-ups: one mock-up outside the repository per the item note; no pick.
+PF-20261201-F04 to F09 RSVPs, event requests, follow and friend, name matching, open friending, vouches: none in code (EventStatus confirmed/declined is the organiser's event state, not RSVPs).
+PF-20261201-F11 Private local replies: none in code.
+PF-20261201-F12 check-dependencies report: launcher and scripts/local_server_dependencies.sh unchanged since the report.
+PF-20261201-F13 ./v3 build alias: no build case in ./v3 (only rebuild and build-static).
+PF-20261202-F02 "Waiting for private access" section: templates/partials/user_access_cards.php:24 unchanged since 2026-12-02 (#527 only filed the item).
+PF-20261202-F03 Fast paths for private sites: #531 filed it; no members-checked fast paths.
+PF-20261203-B01 Image post refused after attach: assertEligible still re-checks and throws "Image uploading is unavailable..." (public/assets/image_upload.js:325-328).
+PF-20261203-B02 Failed image post loses the image: image_upload.js and the submit path unchanged since 2026-12-02.
+PF-20261203-F01 API lists posts with a tag: no such route in ApiRouteCatalog.php and no checkin --tag; the 12-10 triage confirms it is still missing.
+PF-20261206-B03 calendar.ics on closed sites: no feed token; membersOnlyRequestAllowed() unchanged.
+PF-20261206-B04 Quill thread resume: no "already accepted earlier" note on a repeat resume (public/quill.py resume_post); the operation is saved before the first request today, but nothing ties that to this report.
+PF-20261206-F02 Unreviewed agent post label, F03 multi-language launcher, F05 list approved members, F06 declined key state: none in code.
+PF-20261206-F07 Reply composer shows retitle permission: TitleDirectiveAuthority is used only in LocalWriteService; no composer or response note.
+PF-20261207-B01 Deploy expect follow-ups: AppUpdate.php still uses {40,64} in several places and runQueued() still calls deploy() with no expected commit.
+PF-20261207-F01 Optimistic invite link and QR: invite_issuance.js changed only for the People limit (#578).
+PF-20261208-B02 Pending pill on an approved key's profile: AuthoredContentRepository::visibleIdentityPage() still selects posts.* without joining profiles.
+PF-20261208-B03 Reply link on replies: post_card.php:186 still puts it in the advanced layer; the maintainer's call.
+PF-20261208-B04 Theme choice in Firefox: theme_toggle.js still waits for the stylesheet with no timeout or message.
+PF-20261208-B05 Same thread posted three times: no repeat detection in LocalWriteService.
+PF-20261208-F01 Images over plain HTTP: image_upload.js:288 still refuses outside a secure context.
+PF-20261208-F02 Nest replies on every thread: templates/pages/thread.php:50 still nests only ported threads.
+PF-20261208-F03 Image markup, F04 consensual agent posts (agent opt-out reverted in #555), F05 federation, F08 app store: none in code.
+PF-20261208-F09 to F15 Tools learned order, coloured icons, filter, pins, lit buttons, folding groups, one-line annunciator: ToolsPageSupport.php, tools.php, theme-nav-icons.css and annunciator.php have none of these (annunciator is still two rows).
+PF-20261209-F01 Lobby note for a waiting key: /lobby/ has only the agent join note.
+PF-20261209-F03 Board page titles: BoardPageController::boardTitle() still returns the app name.
+PF-20261209-F05 Port API for agents, F06 native replies in ported threads, F07 Messages key that can read: none in code.
+PF-20261210-B02 Offline account creation, B03 usage log 418, B05 YouTube share subject, B06 Waterfox freeze: no fix in code; causes unconfirmed.
+PF-20261210-F02 Event editor preview, F03 Rip bookmarklet, F04 post replacement, F05 agent docs voice: none in code (llms.txt still uses imperatives such as "Do not stop to ask").
