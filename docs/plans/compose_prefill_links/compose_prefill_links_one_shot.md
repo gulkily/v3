@@ -10,7 +10,7 @@ Extended estimates: enabled. No alternatives or work units, so no unit estimates
 
 Storage changes: none
 
-Status: planned; next permitted action: implement (documentation and the llms.txt renderer text, with its test).
+Status: implemented and committed; next permitted action: push and PR (the lead session), then maintainer review. The item stays in-progress: reply prefill is not built.
 
 Original request: feedback item [PF-20261030-F63](../../feedback/items/PF-20261030-F63.txt), "Prefilled compose links for chat-only agents": "Agent proposal: prefilled compose links for chat-only agents, with the person reviewing and signing. The alternative custodial token conflicts with private-key custody principles and is not adopted." Sources: https://zenmemes.com/posts/reply-20261029215531-96ec908a, https://zenmemes.com/posts/reply-20261129211430-80051ad6, https://zenmemes.com/posts/reply-20261207061354-a76ab10e (not read: zenmemes.com is unreachable from this session; worked from the item file and code). The 2026-12-11 sweep note from the lead session: `/compose/thread` already takes `subject`, `body` and `board_tags` from the query (since `a31ffb5ae`, used by `public/bookmarklets/clip.js`), but neither `/llms.txt` nor the agent guide docs say so, and no reply prefill exists.
 
@@ -38,10 +38,29 @@ Verification and recovery plan: `./v3 test --smoke LlmsTxtRendererTest LocalAppS
 
 Starting revisions and branch: `docs/compose-prefill-links` from `origin/main` `0229a6c`.
 
-Planning commit: pending (plan only, before any implementation).
+Planning commit: `4265d3fc0` (plan only, before any implementation).
 
 Dated execution history:
-- 2026-12-11: intake; read the item, the controller, the composer draft restore, `clip.js`, the renderer and its tests, the agent docs and PF-20261030-B15. Record written before implementation.
+- 2026-12-11: intake; read the item, the controller, the composer draft restore, `clip.js`, the renderer and its tests, the agent docs and PF-20261030-B15. Record written and committed before implementation (`4265d3fc0`).
+- 2026-12-11: implemented as planned. `LlmsTxtRenderer::prefilledLinkLines()` adds "Prefilled post links" after "Tags and the Prompts page": an example link, the fields (the event fields only with `FORUM_EVENT_SUPPORT_ENABLED`), percent-encoding (`%20`, `%0A`, `%26`, `%23`, `%2B`; the query goes through `parse_str`, so a bare `+` is a space), a 2,000-character bound with the fallback of giving the body as text, and that `/compose/reply` opens the form but fills no text. "Read pages only" in "Working for someone" points to it on open and members-only sites.
+- 2026-12-11: discovery, correction. The first pointer wording pushed "Working for someone" to 255 words, over the test's 250 cap; shortened (dropped "for your human" from the open-site line) to 249.
+- 2026-12-11: docs. `docs/post_with_an_agent.md` gains "Without a shell" (the For people line on a text-only chat points to it); `docs/reference/agent_api.md` gains "Prefilled post links" (form-data parsing, the B15 length failure, that link values win over a saved draft, reply has no text prefill); the concept entry for the agent guide names the section and the renderer method.
+- 2026-12-11: incident. A `git stash` / `git stash pop` (to count words on `main`) collided with another worker's stash in the shared repository: this worktree received fix/retracted-byline's `templates/pages/compose_reply.php` change and lost its own. Own changes restored from their dangling stash commit (`bb86e186`); the foreign file reset here. The other worktree's lost change is in dangling commit `ff0df1d2`; left for the lead to restore, since this cycle may not touch other worktrees.
+- 2026-12-11: follow-up, not built: reply text prefill (`/compose/reply?...&body=`), pending the maintainer's answer on GET actions (PR #486 closed). Recorded on the item, which stays in-progress.
 
 Study history:
 - 2026-12-11 UTC, intake and execution entry, scope v1. Projected whole cycle 0.12, R1/P2, single exposed Claude rater, after reading the controller, renderer and docs (inspection preceded the score).
+- 2026-12-11 UTC, closeout. Retrospective 0.12; delivered as scoped, one wording correction for the word cap, no split. Active work time not measured. Maintainer fit judgment pending.
+
+Outcome: `/llms.txt` and `/skill.md` document the prefilled new-post link an agent without a shell can hand its human, with an example, the fields, encoding, a length bound and the reply limitation; the agent guide docs say the same. No route, template or behaviour change. Not done: a reply text prefill (follow-up on PF-20261030-F63).
+
+Verification:
+- `./v3 test --smoke LlmsTxtRendererTest PlatformDocsPageTest LocalAppSmokeTest::testToolsPageRendersBookmarkletsAndComposeThreadAcceptsPrefills`: 546 run, 546 passed. The new `LlmsTxtRendererTest::testPrefilledPostLinkIsDocumentedAndFillsTheComposer` renders the documented example link through `Application` and checks the subject, body (with its line breaks) and tags in the composer. An earlier run of the same command (before the word-cap fix) also showed `LocalAppSmokeTest::testApplicationRendersTextApisAndRss` failing once; it passed alone and in the next full smoke run, so it reads as a collision with the other workers running tests at the same time.
+- `php -l` on the renderer and the test, `git diff --check`, `./v3 feedback index`, `./v3 feedback check` (0 problems).
+- Not verified: a real browser opening the link (the draft-restore order was read in `browser_signing.js`, not run; no headless browser here); the real server's URL length limit (none is configured in this repository; the 2,000 figure is a conservative bound, not a measurement); the source threads (zenmemes.com unreachable). Full suite not run.
+
+Final review: diff limited to the renderer, its test, the two agent docs, the concept entry, this record, its debug log, the index, the ledger and the item. No dependency, schema, route or template change.
+
+Commit/merge/publication status: planning commit `4265d3fc0`; completion commit pending at the time of writing; not pushed, merged or deployed.
+
+Attribution: Claude, 2026-12-11 UTC.
