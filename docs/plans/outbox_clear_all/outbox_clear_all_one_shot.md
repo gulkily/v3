@@ -10,7 +10,7 @@ Extended estimates: enabled. No alternatives or work units, so no unit estimates
 
 Storage changes: none
 
-Status: planned; next permitted action: implement the bounded outcome below.
+Status: implemented and committed; next permitted action: push and PR (another session), then maintainer review.
 
 Original request: feedback item [PF-20261111-F24](../../feedback/items/PF-20261111-F24.txt), "Clear the Outbox from the UI": "There's no way to clear the Outbox through the interface." Sources (not read; zenmemes.com unreachable from this session): https://zenmemes.com/posts/thread-20261108230824-39d176c6, https://zenmemes.com/posts/reply-20261108230930-510bd857. The 2026-12-11 backlog sweep noted it as partly built: the Outbox has per-item Discard and Remove (`public/assets/outbox.js`) but no way to clear everything at once. The runbook says the same: "This MVP does not yet provide ... bulk clear confirmation" (`docs/runbooks/offline_reading.md`).
 
@@ -37,12 +37,29 @@ Verification and recovery plan: `./v3 test --smoke LocalAppSmokeTest OfflineOutb
 
 Starting revisions and branch: `feat/outbox-clear-all` from `origin/main` `0229a6c`.
 
-Planning commit: pending at the time of writing.
+Planning commit: `fa7eef866` (plan only, before any implementation).
 
 Dated execution history:
-- 2026-12-11: intake; record written before implementation.
+- 2026-12-11: intake; record written and committed before implementation (fa7eef866).
+- 2026-12-11: implemented as planned. `forumOutbox.canDiscard` in `outbox_store.js`; `forumOutboxStorage.discardAll(timeoutMs)` in `outbox_storage.js` (own cursor transaction; refuses to run if `canDiscard` is missing, so a stale cached `outbox_store.js` can never delete a send in progress; a record too damaged to validate is discarded unless it says `sending`; 10 s default limit). The template gets `<p data-role="outbox-clear-row" hidden>` with the button; a plain `<p>` because `.compose-form-actions` sets `display: flex`, which would override `hidden`. `outbox.js` counts discardable items on each render, shows or hides the row, confirms "Discard N Outbox item(s)?", calls `discardAll`, reloads; on failure it re-enables the button, sets the status line and shows `ForumFailureDetails` under it (cleared on the next render). `failure_details.js` added to the Outbox page's scripts. Per-item actions unchanged.
+- 2026-12-11: docs: the runbook's "does not yet provide ... bulk clear confirmation" line now names Clear all; the Outbox concept's Limits says Discard, Remove and Clear all never delete an item being sent.
 
 Study history:
 - 2026-12-11 UTC, intake and execution entry, scope v1. Projected whole cycle 0.1, R1/P2, single exposed Claude rater, after reading the Outbox page, its scripts and tests and the item's 0.1 estimate (inspection preceded the score).
+
+- 2026-12-11 UTC, closeout. Retrospective 0.12; delivered as scoped, no revisions or split. The storage transaction with its time limit and Details, and a fake-DOM page test, took a little more than the button alone. Active work time not measured. Maintainer fit judgment pending.
+
+Outcome: Tools → Outbox shows **Clear all** under the list whenever it holds an item that is not being sent. Pressing it asks "Discard 3 Outbox items?" (or "1 Outbox item"); OK removes them in one transaction and the page shows the remaining items or the empty status; Cancel removes nothing. Items being sent stay, decided inside the transaction. A failure or a stall past 10 s shows a short message with the next step and a copyable Details naming `outbox clear all`. Limitation, shared with per-item Discard: a send that has read a queued item but not yet saved it as `sending` can save it back after the clear.
+
+Verification:
+- `./v3 test --smoke LocalAppSmokeTest OfflineOutboxStateTest OfflineOutboxStorageTest OfflineOutboxPresentationTest OfflineNavigationWorkerTest`: 540 run, 540 passed. New: `OfflineOutboxStateTest::testEveryStateButSendingCanBeDiscarded`; `OfflineOutboxStorageTest::testDiscardAllKeepsItemsBeingSentAndCountsTheRest` (in-memory IndexedDB stand-in: keeps the `sending` item, counts 4 removed including a damaged record, aborted transaction rejects with the storage message and `step: outbox clear all`, a stalled open times out naming the step); `OfflineOutboxPresentationTest::testClearAllConfirmsTheCountAndIsHiddenWhenNothingCanGo` (fake DOM: hidden when empty and when only a send is in progress, Cancel discards nothing, OK discards and hides the row, singular prompt). `LocalAppSmokeTest::testOutboxRouteIsAvailableFromToolsWithLocalStorageAssets` asserts the hidden control and the `failure_details.js` asset. The page test was checked to fail with the confirm removed.
+- `php -l` on the template and controller, `node --check` on the three scripts, `git diff --check`, `./v3 feedback index`, `./v3 feedback check` (0 problems).
+- Not verified: a real browser (no Chromium here): the rendered button in each theme and on a phone, the native confirm dialog, real IndexedDB, the failure Details on the page. No screenshots. Full suite not run.
+
+Final review: diff limited to the Outbox page template, its controller's script list, the three Outbox scripts, their four test classes, the runbook paragraph, the Outbox concept entry, this record, the index, ledger, debug log and the item. No new CSS, dependency, schema, navigation destination or deployment change. The unused `forumOutboxStorage.clear()` is left as it was.
+
+Commit/merge/publication status: planning commit fa7eef866; completion commit pending at the time of writing (see the PR); not pushed, merged or deployed.
+
+Attribution: Claude, 2026-12-11 UTC.
 
 *Claude · 2026-12-11 UTC*

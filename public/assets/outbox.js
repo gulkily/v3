@@ -42,11 +42,18 @@
     return { prefix: "", text: text };
   }
 
+  function clearPrompt(count) {
+    return "Discard " + count + " Outbox item" + (count === 1 ? "" : "s") + "?";
+  }
+
   document.addEventListener("DOMContentLoaded", function () {
     var root = document.querySelector("[data-outbox]");
     if (!root || !window.forumOutbox || !window.forumOutboxStorage) return;
     var status = root.querySelector('[data-role="outbox-status"]');
     var itemsRoot = root.querySelector('[data-role="outbox-items"]');
+    var clearRow = root.querySelector('[data-role="outbox-clear-row"]');
+    var clearButton = root.querySelector('[data-role="outbox-clear"]');
+    var discardable = 0;
 
     function setStatus(message, kind) {
       status.textContent = message;
@@ -56,6 +63,9 @@
 
     function render(items) {
       clear(itemsRoot);
+      if (window.ForumFailureDetails) window.ForumFailureDetails.clear(status);
+      discardable = items.filter(window.forumOutbox.canDiscard).length;
+      if (clearRow) clearRow.hidden = discardable === 0;
       if (!items.length) {
         setStatus("No local drafts or queued actions on this device.", "empty");
         return;
@@ -180,6 +190,20 @@
         if (items.length) reload();
       }).catch(function () {
         reload();
+      });
+    }
+
+    if (clearButton) {
+      clearButton.addEventListener("click", function () {
+        if (!discardable || !window.confirm(clearPrompt(discardable))) return;
+        clearButton.disabled = true;
+        window.forumOutboxStorage.discardAll().then(reload).then(function () {
+          clearButton.disabled = false;
+        }).catch(function (error) {
+          clearButton.disabled = false;
+          setStatus(error && error.message ? error.message : "The Outbox was not cleared. Reload this page and try again.", "error");
+          if (window.ForumFailureDetails) window.ForumFailureDetails.show(status, error, { step: "outbox clear all", items: discardable });
+        });
       });
     }
 
