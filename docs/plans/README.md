@@ -920,3 +920,4 @@ and repair its navigation and affected references. See the
 - [Backup page details](backup_page_details/backup_page_details_one_shot.md) — one-shot: Backup drops "(may be out of date)" and says what each download holds (Dec 2026).
 - [Code complexity scan findings](code_complexity_scan/code_complexity_scan_one_shot.md) — one-shot, documentation only: ranked lists of the most tangled PHP files and templates, with the scanner (Dec 2026).
 - [RSS links use the site's address](rss_site_links/rss_site_links_one_shot.md) — one-shot: RSS channel and item links use the request's origin instead of `http://localhost` (PF-20261210-B04, Dec 2026).
+- [View-switch failure card: Close and a plain message](view_switch_card_close/view_switch_card_close_one_shot.md) — one-shot: the card shown when a view's styles fail to load gets Close beside Retry and says the page kept the current view (PF-20261209-B03, Dec 2026).
