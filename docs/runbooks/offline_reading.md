@@ -172,8 +172,10 @@ stays in the composer. If a request fails while the browser reports a
 connection, the server may already have received it. The composer reports
 the failure and keeps the text; it does not automatically queue another send.
 
-This MVP does not yet provide draft editing, export or bulk clear confirmation;
-use **Discard** or **Remove** in the Outbox to remove individual local records.
+This MVP does not yet provide draft editing or export. Use **Discard** or
+**Remove** in the Outbox to remove one local record, or **Clear all** to remove
+every record after a confirmation that names how many will go. Items being sent
+stay until their send finishes.
 
 `Offline reading is ready on this device` means the browser has the worker and
 all saved artifacts necessary to read the bounded snapshot. A connected browser

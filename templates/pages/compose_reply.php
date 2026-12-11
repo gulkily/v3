@@ -1,6 +1,8 @@
 <?php
 $replyThreadTitle = (string) ($replyThreadTitle ?? '');
-$parentAuthorName = is_array($parentPost)
+// A retracted parent shows its placeholder, with no author or time (PF-20261104-B28).
+$parentIsRetracted = is_array($parentPost) && ($parentPost['retracted_at'] ?? null) !== null;
+$parentAuthorName = is_array($parentPost) && !$parentIsRetracted
     ? trim(strip_tags($authorWithoutChip($parentPost)))
     : '';
 $parentBody = is_array($parentPost) ? $plainText($parentPost, (string) ($parentPost['body'] ?? '')) : '';
@@ -10,7 +12,11 @@ $parentIsLong = mb_strlen($parentBody) > 280 || substr_count($parentBody, "\n") 
 <section class="stack compose-page" data-compose-root data-unicode-authored-text="<?= $unicodeAuthoredTextEnabled ? '1' : '0' ?>" data-emoji-authored-text="<?= $emojiAuthoredTextEnabled ? '1' : '0' ?>"<?= $notice !== null ? ' data-compose-submitted="1"' : '' ?><?= isset($retiredComposeAttempt) ? ' data-compose-attempt-retired="' . $e($retiredComposeAttempt) . '"' : '' ?>>
   <article class="card reply-context-card">
     <h1 class="compose-page-title"><?= $e($parentAuthorName !== '' ? 'Reply to ' . $parentAuthorName : 'Reply') ?></h1>
-<?php if (is_array($parentPost)): ?>
+<?php if ($parentIsRetracted): ?>
+    <blockquote class="reply-context">
+      <p class="meta"><?= $e(\ForumRewrite\Support\RetractedPostNotice::text($parentPost)) ?><?php if ($replyThreadTitle !== ''): ?> · in <a href="/threads/<?= $e($threadId) ?>"><?= $e($replyThreadTitle) ?></a><?php endif; ?></p>
+    </blockquote>
+<?php elseif (is_array($parentPost)): ?>
     <blockquote class="reply-context">
       <p class="meta"><?= $rowMeta($parentPost) ?><?php if ($replyThreadTitle !== ''): ?> · in <a href="/threads/<?= $e($threadId) ?>"><?= $e($replyThreadTitle) ?></a><?php endif; ?></p>
       <div class="body reply-context-body<?= $parentIsLong ? ' reply-context-body--clamped' : '' ?>"><?= $br($parentBody) ?></div>

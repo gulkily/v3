@@ -1,9 +1,9 @@
 ID: PF-20261111-B30
 Title: Test fails only in parallel runs
 Kind: bug
-Workflow: untriaged
+Workflow: blocked
 Created: 2026-11-11
-Evidence: unknown
+Evidence: locally-verified
 Estimate: 0.2
 Impact: 0.2
 
@@ -23,3 +23,4 @@ Agent-filed (Claude); test name not recorded.
 Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only; impact awaits the maintainer): effort 0.2, impact 0.2. Flaky test; test_suite_health.
 2026-12-01: attach. Claude reports it has grown: --jobs=4 on unchanged main fails 20 to 36 tests that pass one at a time, and ./v3 fulltest runs on every core; Ilya asked to file it and come back later. Same outcome as PF-20261130-B06 (filed from the plain_default_site session); left both open because open PR #503 also touches a PF-20261130-B06 file. One should become a duplicate of the other. Triage: docs/feedback/triage/2026-12-01_proposals.txt.
 2026-12-02: PF-20261130-B06 marked a duplicate of this item; its Done when and its notes (seen on dda786e and aa95b4cf with --jobs=4 over 69 files: "Read model unavailable (schema_identity_mismatch / metadata_unreadable)" plus signing errors) now count here. Triage: docs/feedback/triage/2026-12-02_proposals.txt.
+2026-12-11: fixed on branch fix/parallel-test-runs (one-shot record docs/plans/parallel_test_runs/parallel_test_runs_one_shot.md). Cause: every --jobs=N worker inherited the coordinator's task queue and shared the system temp folder, so one worker's executor heartbeat sent other workers' page rebuilds to the queue (the "Read model unavailable" and approval/signing errors), and locks beside temp-folder databases and queues were shared. tests/run.php now gives each worker its own TMPDIR and queue. Smoke set plus 81 profile and branding files: --jobs=4 went from 37 failed to 0 of 1380; serial 0 failed (KnownInstancesTest also failed serially on main and is fixed). Blocked on review and merge.

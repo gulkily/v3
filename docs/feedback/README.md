@@ -10,9 +10,12 @@ Where items came from and what is not yet folded in: [history](HISTORY.md).
 
 | Item | Title | Workflow | Evidence | Estimate | Impact | Sources |
 | --- | --- | --- | --- | --- | --- | --- |
+| [PF-20261030-F63](items/PF-20261030-F63.txt) | Prefilled compose links for chat-only agents | in-progress | locally-verified | 0.4 | 0.3 | 3 |
 | [PF-20261129-F11](items/PF-20261129-F11.txt) | Choose a smaller image size when attaching | in-progress | deployed | 0.2 | 0.15 | 13 |
 | [PF-20261104-F50](items/PF-20261104-F50.txt) | Import selected nested HN discussion | blocked | deployed | 0.8 | 0.3 | 5 |
 | [PF-20261111-F50](items/PF-20261111-F50.txt) | Look up a profile by identity ID | blocked | locally-verified | 0.05 | 0.1 | 1 |
+| [PF-20261104-F64](items/PF-20261104-F64.txt) | Actionable network-error message | blocked | locally-verified | 0.1 | 0.2 | 1 |
+| [PF-20261111-F24](items/PF-20261111-F24.txt) | Clear the Outbox from the UI | blocked | locally-verified | 0.1 | 0.1 | 2 |
 | [PF-20261129-F10](items/PF-20261129-F10.txt) | Approve button reacts in its row | blocked | locally-verified | 0.05 | 0.1 | 2 |
 | [PF-20261130-F10](items/PF-20261130-F10.txt) | Better first page for a fresh install | blocked | locally-verified | — | — | 0 |
 | [PF-20261208-F06](items/PF-20261208-F06.txt) | Operator cockpit modules easier to read and consistent | blocked | deployed | — | — | 3 |
@@ -65,7 +68,6 @@ Where items came from and what is not yet folded in: [history](HISTORY.md).
 | [PF-20261030-F60](items/PF-20261030-F60.txt) | Audience and export scope before posting | untriaged | unknown | 0.4 | 0.15 | 7 |
 | [PF-20261030-F61](items/PF-20261030-F61.txt) | Legible identity continuity | untriaged | unknown | 0.4 | 0.2 | 1 |
 | [PF-20261030-F62](items/PF-20261030-F62.txt) | Signed AI-assistance declarations | untriaged | unknown | 0.4 | 0.15 | 2 |
-| [PF-20261030-F63](items/PF-20261030-F63.txt) | Prefilled compose links for chat-only agents | untriaged | unknown | 0.4 | 0.3 | 3 |
 | [PF-20261030-F64](items/PF-20261030-F64.txt) | Tiki theme | untriaged | unknown | 0.3 | 0.03 | 1 |
 | [PF-20261104-F01](items/PF-20261104-F01.txt) | Reload shows new content | untriaged | unknown | 0.2 | 0.15 | 2 |
 | [PF-20261104-F02](items/PF-20261104-F02.txt) | Hide posts with expandable placeholders | untriaged | unknown | 0.4 | 0.25 | 2 |
@@ -113,7 +115,6 @@ Where items came from and what is not yet folded in: [history](HISTORY.md).
 | [PF-20261104-F61](items/PF-20261104-F61.txt) | Tags in title field workflow | untriaged | unknown | 0.2 | 0.1 | 1 |
 | [PF-20261104-F62](items/PF-20261104-F62.txt) | Claimable clipped-author identities | untriaged | unknown | 0.4 | 0.05 | 1 |
 | [PF-20261104-F63](items/PF-20261104-F63.txt) | Global full-text search flag | untriaged | unknown | 0.3 | 0.1 | 1 |
-| [PF-20261104-F64](items/PF-20261104-F64.txt) | Actionable network-error message | untriaged | unknown | 0.1 | 0.2 | 1 |
 | [PF-20261104-F65](items/PF-20261104-F65.txt) | Prioritize document title matches | untriaged | unknown | 0.1 | 0.05 | 1 |
 | [PF-20261104-F67](items/PF-20261104-F67.txt) | Readable retraction placeholders | untriaged | unknown | 0.05 | 0.1 | 1 |
 | [PF-20261104-F70](items/PF-20261104-F70.txt) | Promote items from Recent | untriaged | unknown | 0.15 | 0.1 | 1 |
@@ -138,7 +139,6 @@ Where items came from and what is not yet folded in: [history](HISTORY.md).
 | [PF-20261111-F21](items/PF-20261111-F21.txt) | Serve a robots.txt | untriaged | unknown | 0.03 | 0.1 | 2 |
 | [PF-20261111-F22](items/PF-20261111-F22.txt) | Highlight up to date on Deploy | untriaged | unknown | 0.03 | 0.05 | 2 |
 | [PF-20261111-F23](items/PF-20261111-F23.txt) | Liking your own post as self-approval | untriaged | unknown | 0.15 | 0.1 | 1 |
-| [PF-20261111-F24](items/PF-20261111-F24.txt) | Clear the Outbox from the UI | untriaged | unknown | 0.1 | 0.1 | 2 |
 | [PF-20261111-F26](items/PF-20261111-F26.txt) | Other display formats besides Markdown | untriaged | unknown | 0.2 | 0.03 | 1 |
 | [PF-20261111-F27](items/PF-20261111-F27.txt) | Large type for short posts | untriaged | unknown | 0.15 | 0.1 | 1 |
 | [PF-20261111-F28](items/PF-20261111-F28.txt) | Sticky table header row | untriaged | unknown | 0.1 | 0.03 | 1 |
@@ -253,7 +253,9 @@ Where items came from and what is not yet folded in: [history](HISTORY.md).
 
 | Item | Title | Workflow | Evidence | Estimate | Impact | Sources |
 | --- | --- | --- | --- | --- | --- | --- |
+| [PF-20261104-B28](items/PF-20261104-B28.txt) | Retracted placeholder leaks author and time | blocked | locally-verified | 0.1 | 0.3 | 1 |
 | [PF-20261111-B17](items/PF-20261111-B17.txt) | Thread links redirect to a trailing slash | blocked | deployed | 0.1 | 0.05 | 2 |
+| [PF-20261111-B30](items/PF-20261111-B30.txt) | Test fails only in parallel runs | blocked | locally-verified | 0.2 | 0.2 | 2 |
 | [PF-20261129-B06](items/PF-20261129-B06.txt) | Quill leaves a reset handshake unresolved | blocked | locally-verified | 0.2 | 0.3 | 48 |
 | [PF-20261201-B01](items/PF-20261201-B01.txt) | Quill --resume refuses the key options agents add | blocked | locally-verified | — | — | 10 |
 | [PF-20261206-B01](items/PF-20261206-B01.txt) | Rap Club board: What's new and Most liked show no selected state | blocked | locally-verified | — | — | 2 |
@@ -302,7 +304,6 @@ Where items came from and what is not yet folded in: [history](HISTORY.md).
 | [PF-20261104-B25](items/PF-20261104-B25.txt) | Retweet clipping looks suboptimal | untriaged | unknown | 0.2 | 0.1 | 4 |
 | [PF-20261104-B26](items/PF-20261104-B26.txt) | Discard draft resets default tags | untriaged | unknown | 0.05 | 0.05 | 1 |
 | [PF-20261104-B27](items/PF-20261104-B27.txt) | Doc search pending feedback and speed | untriaged | unknown | 0.2 | 0.1 | 1 |
-| [PF-20261104-B28](items/PF-20261104-B28.txt) | Retracted placeholder leaks author and time | untriaged | unknown | 0.1 | 0.3 | 1 |
 | [PF-20261104-B29](items/PF-20261104-B29.txt) | Temporary unavailability after deploy | untriaged | unknown | 0.3 | 0.3 | 2 |
 | [PF-20261104-B30](items/PF-20261104-B30.txt) | GPG helper previously working now fails | untriaged | unknown | 0.1 | 0.05 | 2 |
 | [PF-20261104-B31](items/PF-20261104-B31.txt) | Deduplicate like attribution by user | untriaged | unknown | 0.05 | 0.15 | 3 |
@@ -325,7 +326,6 @@ Where items came from and what is not yet folded in: [history](HISTORY.md).
 | [PF-20261111-B27](items/PF-20261111-B27.txt) | Calendar scrolls sideways on phones | untriaged | unknown | 0.15 | 0.2 | 1 |
 | [PF-20261111-B28](items/PF-20261111-B28.txt) | Friendly time display missing | untriaged | unknown | 0.1 | 0.1 | 1 |
 | [PF-20261111-B29](items/PF-20261111-B29.txt) | Emoji check fails on older PCRE | untriaged | unknown | 0.1 | 0.1 | 1 |
-| [PF-20261111-B30](items/PF-20261111-B30.txt) | Test fails only in parallel runs | untriaged | unknown | 0.2 | 0.2 | 2 |
 | [PF-20261111-B31](items/PF-20261111-B31.txt) | Deploy behind count exceeds incoming commits | untriaged | unknown | 0.05 | 0.03 | 3 |
 | [PF-20261111-B32](items/PF-20261111-B32.txt) | Posting with an image is too slow | untriaged | unknown | 0.3 | 0.35 | 1 |
 | [PF-20261111-B33](items/PF-20261111-B33.txt) | Like button makes the page jump | untriaged | unknown | 0.1 | 0.1 | 6 |

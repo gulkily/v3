@@ -5365,9 +5365,22 @@ NODE;
 
     public function testRetractedRootShowsPlaceholderOnPermalinkKeepsRepliesAndLeavesBoard(): void
     {
+        $previousCollapse = getenv('FORUM_COLLAPSE_SAME_AUTHOR_POSTS_ENABLED');
+        putenv('FORUM_COLLAPSE_SAME_AUTHOR_POSTS_ENABLED=1');
+        try {
+            $this->assertRetractedRootPlaceholder();
+        } finally {
+            putenv($previousCollapse === false ? 'FORUM_COLLAPSE_SAME_AUTHOR_POSTS_ENABLED' : 'FORUM_COLLAPSE_SAME_AUTHOR_POSTS_ENABLED=' . $previousCollapse);
+        }
+    }
+
+    private function assertRetractedRootPlaceholder(): void
+    {
         [$repositoryRoot, $databasePath, $artifactRoot] = $this->createTempEnvironment();
         $application = new Application(dirname(__DIR__), $repositoryRoot, $databasePath, $artifactRoot);
         $author = $this->createAuthoredThread($application, 'retract-render', 'zzrenderprose body words');
+        // A quick same-author reply would merge into the root's run; once the root is retracted it must stand alone.
+        $authorReplyId = $this->createAuthoredReply($application, $author, $author['thread_id'], 'Same author, right after.');
         $reply = $this->renderMethod(
             $application,
             'POST',
@@ -5409,6 +5422,31 @@ NODE;
         assertSame(false, str_contains($forte, 'zzrenderprose'));
         assertStringContains($notice, $forte);
         assertTrue($replyId !== '');
+
+        // The placeholder shows no author or time, in text or attributes, and keeps its anchor (PF-20261104-B28).
+        $assertNoByline = static function (string $html, string $where) use ($notice): void {
+            assertStringContains($notice, $html);
+            foreach (['retract-render', '<time', 'data-author', 'data-time', 'data-heat', 'data-post-byline', 'From:'] as $leak) {
+                assertSame(false, str_contains($html, $leak), 'Retracted placeholder shows ' . $leak . ' at ' . $where);
+            }
+        };
+        $card = static function (string $page, string $postId): string {
+            preg_match('/<article id="post-' . preg_quote($postId, '/') . '".*?<\/article>/s', $page, $match);
+            assertTrue(($match[0] ?? '') !== '', 'No card for ' . $postId);
+            return $match[0];
+        };
+        $assertNoByline($card($thread, $author['thread_id']), 'thread page');
+        $assertNoByline($card($post, $author['thread_id']), 'post page');
+        $authorReplyCard = $card($thread, $authorReplyId);
+        assertSame(false, str_contains($authorReplyCard, ' continuation'), 'Same-author reply merged into the retracted root');
+        assertStringContains('data-post-byline', $authorReplyCard);
+        $panedStart = strpos($forte, 'data-paned-board-content-post-id="' . $author['thread_id'] . '"');
+        assertTrue($panedStart !== false);
+        $assertNoByline(substr($forte, $panedStart, (int) strpos($forte, 'paned-reply-tree', $panedStart) - $panedStart), 'paned view');
+        $compose = $this->renderMethod($application, 'GET', '/compose/reply?thread_id=' . rawurlencode($author['thread_id'])
+            . '&parent_id=' . rawurlencode($author['thread_id']));
+        $context = substr($compose, (int) strpos($compose, 'reply-context-card'), 2000);
+        $assertNoByline(substr($context, 0, (int) strpos($context, '</article>')), 'reply composer');
     }
 
     public function testRetractControlAppearsOnlyForTheAuthorOfAnUnretractedPost(): void
