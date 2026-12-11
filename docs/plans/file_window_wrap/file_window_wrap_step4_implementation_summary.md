@@ -66,3 +66,30 @@ None.
 - Estimate details: original scope unchanged; no revision.
 
 *— Claude · 2026-12-11 UTC · Model: Claude Opus 5.5 (claude-opus-5-5)*
+
+## Stage 3 - Handoff for the iPhone check
+
+**Original estimate: 0.05**
+
+**Retrospective stage work: 0.05**
+
+- Changes:
+  - This summary, the plans index entry and the ledger closeout.
+  - A PR to `main` with a checkout snippet and the iPhone check steps.
+- Verification:
+  - Passed: `git diff --check` over the cycle.
+  - Passed: final diff review. Changes stay within `file_windows.js`, `.file-window` rules in `site.css`, the new browser test and this cycle's plans. No duplicated component, no theme or template edits, no storage change.
+  - Passed: planning history has three approval commits (`9733da692`, `ed178dda0`, `97bbb5012`) and one commit per stage.
+  - Pending: **iPhone acceptance.** On the post from the report (`thread-20261211092024-50d25124`), Ilya opens Signature and Public key after deploy. Expected: each line whole in an even block; a tap on the text gives full size with sideways scrolling; a tap outside shrinks it back. If the tap doesn't switch, the approved fallback ("Fit / Full" link beside Copy) follows on a new branch.
+  - Inapplicable: storage, migrations, deployment steps beyond Deploy now (static assets only).
+- Notes:
+  - The fix applies to any v3 instance, since it ships in shared assets.
+- Estimate details: original scope unchanged; no revision.
+
+## Closeout
+
+- Technical status: Stages 1–3 complete; iPhone acceptance pending; not merged.
+- Retrospective scope assessment: **0.25**, as projected. Delivered scope matched Option E; no corrective work beyond two test-ordering fixes inside Stage 2.
+- Maintainer comfortable-fit judgment: pending.
+
+*— Claude · 2026-12-11 UTC · Model: Claude Opus 5.5 (claude-opus-5-5)*
