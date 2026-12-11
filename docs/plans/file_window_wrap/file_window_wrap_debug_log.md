@@ -17,3 +17,20 @@ No supported findings.
 
 ### Uncertain assessments
 - Intake checkpoint: the instructions ask for intake before detailed inspection, but writing even a short Step 1 needs a look at the code first; the intake was disclosed as post-inspection. A "glance allowed" note may reduce friction.
+
+## 2026-12-11T11:25Z — Step 2
+*— Claude · 2026-12-11 UTC · Model: Claude Opus 5.5 (claude-opus-5-5)*
+
+### Necessary/useful instructions
+- `step2_feature_description.md` › Known user or environment: forced naming the iPhone as acceptance evidence and Chromium at 390 px as supporting only. Retain.
+- `implementation_standards.md` › inspect existing implementations: confirmed no theme overrides `.file-window__text`, which removed a whole class of theme work from scope. Retain.
+- `RAILSPIKE.md` › Approval commit gate: clear sequence for branch, folder move, link repair and index entry. Retain.
+
+### Redundant/unnecessary instructions
+- `step2_feature_description.md` › Concepts touched with proposed inventory additions: for a one-file display rule this produced only "no entry proposed". Consider allowing a one-line "none" for UI-only tweaks.
+
+### Inapplicable instructions
+- Documentation-only scope fields: application change.
+
+### Uncertain assessments
+- Open questions carried from Step 1 into Step 2 have no named slot in the Step 2 structure; added an `## Open questions` section. A sanctioned slot might help.

@@ -2,7 +2,8 @@
 
 | Stable cycle ID | Status | Scope / reference / protocol | Projected total | Canonical checkpoints | Parent / acceptance |
 | --- | --- | --- | --- | --- | --- |
-| `v3/file_window_wrap` | Step 1 awaiting approval | v1 / R1 / P2 | 0.25 (Step 1, revised; intake 0.30) | [Step 1](../file_window_wrap/file_window_wrap_step1_solution_assessment.md) | — |
+| `v3/file_window_wrap` | Step 2 approved; Step 3 in progress | v1 / R1 / P2 | 0.25 (Step 1, revised; intake 0.30) | [Step 1](../file_window_wrap/file_window_wrap_step1_solution_assessment.md) | — |
 
 2026-12-11 — Staged. Intake **0.30**, recorded after a short look at the file window script and CSS (not a clean intake). Step 1 handoff **0.30** for Option A (A 0.30, B 0.35, C 0.15, D 0.15; alternatives, not summed). Single exposed Claude rater.
 2026-12-11 — Step 1 revised to Option E (C + D, user direction). Projected total **0.25** (A 0.30, B 0.35, C 0.15, D 0.15, E 0.25). Changed scope from the user's choice, not new understanding. Single exposed Claude rater.
+2026-12-11 — Step 2 handoff. Projected total **0.25**, reaffirmed: Step 2 adds no scope beyond Option E. Single exposed Claude rater.
