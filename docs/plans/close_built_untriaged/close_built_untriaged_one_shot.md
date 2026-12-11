@@ -20,6 +20,10 @@ Starting revision and branch: `756ed5a8252ee9196346200436a317d386b30412`, `chore
 
 ## Verification and closeout
 
-Filled in by the completion commit.
+- Sweep: 271 untriaged items created before 2026-12-01 checked; 14 built, 45 partly built, 212 open. Full list in [the completion record](../../feedback/triage/2026-12-11_built_sweep_applied.txt).
+- 11 items moved to `done` (Evidence deployed) with a dated note naming the evidence; 5 got a note and stay open (3 built behind off-by-default flags, 2 partly built whose main ask may be met).
+- `./v3 feedback check`: 493 items, 0 problems (45 pre-existing review notices). `./v3 feedback index` regenerated `docs/feedback/README.md`.
+- `./v3 test --smoke FeedbackItemCheckTest FeedbackBacklogTest`: 529 of 529 passed. The full suite was not run.
+- Counts after: 11 blocked, 142 done, 328 untriaged.
 
 *— Claude · 2026-12-11 UTC*

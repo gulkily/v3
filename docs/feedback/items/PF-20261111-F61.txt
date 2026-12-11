@@ -17,3 +17,4 @@ Notes:
 Intake: docs/feedback/triage/2026-11-11_proposals.txt (approved by maintainer 2026-11-14). Local snapshot review only; reported runtime/device conditions were not replayed.
 Point 7 of the like-button post.
 Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only; impact awaits the maintainer): effort 0.15, impact 0.15. Thread_activity_drawer may cover it.
+2026-12-11: built-item sweep: the request is built but sits behind the site flag "Thread activity drawer", off by default. Thread activity drawer (#246) moves hashtag-only replies such as #like out of the conversation into a collapsed Activity drawer; flag "Thread activity drawer" default off (FeatureFlagRegistry.php:899-905). Left open: close it once the maintainer turns the flag on where he wants it, or decides it stays optional. Record: docs/feedback/triage/2026-12-11_built_sweep_applied.txt.

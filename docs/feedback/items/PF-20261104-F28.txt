@@ -1,9 +1,9 @@
 ID: PF-20261104-F28
 Title: Assess Pollyanna float mode
 Kind: feature
-Workflow: untriaged
+Workflow: done
 Created: 2026-11-04
-Evidence: unknown
+Evidence: deployed
 Estimate: 0.15
 Impact: 0.1
 
@@ -17,3 +17,4 @@ Notes:
 Assessment/checklist request, not implementation approval. Agent source identifies the related repo as gulkily/pollyanna.
 Intake: docs/feedback/triage/2026-11-04_proposals.txt (approved by maintainer 2026-11-04). Local snapshot review only; reported runtime/device conditions were not replayed.
 Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only; impact awaits the maintainer): effort 0.15, impact 0.1. Draggable_windows may cover it.
+2026-12-11: closed by the built-item sweep: already built on main. Pollyanna dragging assessed in docs/plans/draggable_windows/draggable_windows_step1_solution_assessment.md (lines 21, 84) and integrated as Bubblegum Float mode with dragging and Reset (e7e94d40f, #308, 2026-11-17). Merged before 2026-12-01 and in every deploy since; no production look recorded. Reopen if it misbehaves. Record: docs/feedback/triage/2026-12-11_built_sweep_applied.txt.

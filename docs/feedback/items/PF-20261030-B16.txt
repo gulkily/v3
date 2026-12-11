@@ -1,9 +1,9 @@
 ID: PF-20261030-B16
 Title: Busy API returns HTML
 Kind: bug
-Workflow: untriaged
+Workflow: done
 Created: 2026-10-30
-Evidence: unknown
+Evidence: deployed
 Estimate: 0.25
 Impact: 0.35
 Aliases: 2026-10-30/B16
@@ -18,3 +18,4 @@ Notes:
 Status in the October 30 summary: Open — resolution not verified
 Catalogued in docs/plans/zenmemes_meta_feedback_2026-10-30_summary.md as row B16; that summary is a local snapshot review and its request wording is preserved here.
 Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only; impact awaits the maintainer): effort 0.25, impact 0.35. Agents need retryable errors; also leaks a path.
+2026-12-11: closed by the built-item sweep: already built on main. agent_posting cycle (0d9fdfdf7, 2026-10-30, after the 10-23 report): /api/ failures return HTTP 503 JSON with status/code busy, a generic readable error (no lock path) and Retry-After: 10 (src/ForumRewrite/Host/FrontController.php:49-63, 296-305, 889-893); recovery documented in docs/reference/agent_api.md:204,313-317. Merged before 2026-12-01 and in every deploy since; no production look recorded. Reopen if it misbehaves. Record: docs/feedback/triage/2026-12-11_built_sweep_applied.txt.

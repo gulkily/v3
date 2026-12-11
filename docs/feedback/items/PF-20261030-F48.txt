@@ -1,9 +1,9 @@
 ID: PF-20261030-F48
 Title: Title-only posts without empty body bar
 Kind: feature
-Workflow: untriaged
+Workflow: done
 Created: 2026-10-30
-Evidence: unknown
+Evidence: deployed
 Estimate: 0.1
 Impact: 0.05
 Aliases: 2026-10-30/F48
@@ -18,3 +18,4 @@ Notes:
 Status in the October 30 summary: Open — resolution not verified
 Catalogued in docs/plans/zenmemes_meta_feedback_2026-10-30_summary.md as row F48; that summary is a local snapshot review and its request wording is preserved here.
 Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only; impact awaits the maintainer): effort 0.1, impact 0.05. Theme nit.
+2026-12-11: closed by the built-item sweep: already built on main. 918e86d37 (2026-11-02) changed .card > .body to .card > .body:not(:empty) in theme-midnight.css:139 and theme-word97.css:320; post_card.php:121 renders body with no whitespace so :empty matches. Merged before 2026-12-01 and in every deploy since; no production look recorded. Reopen if it misbehaves. Record: docs/feedback/triage/2026-12-11_built_sweep_applied.txt.

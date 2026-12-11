@@ -16,3 +16,4 @@ Sources:
 Notes:
 Intake: docs/feedback/triage/2026-11-11_proposals.txt (approved by maintainer 2026-11-14). Local snapshot review only; reported runtime/device conditions were not replayed.
 Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only; impact awaits the maintainer): effort 0.3, impact 0.3. DMs load slowly; already approved direction.
+2026-12-11: built-item sweep: the request is built but sits behind the site flag "Saved message copies", off by default. dm_instant_load (#169, #177, Nov 11-12): decrypted messages cached in IndexedDB (public/assets/private_message_cache.js) and read before decrypting, behind site flag FORUM_PRIVATE_MESSAGE_CACHE_ENABLED ("Saved message copies", default off). Left open: close it once the maintainer turns the flag on where he wants it, or decides it stays optional. Record: docs/feedback/triage/2026-12-11_built_sweep_applied.txt.

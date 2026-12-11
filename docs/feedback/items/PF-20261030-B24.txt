@@ -1,9 +1,9 @@
 ID: PF-20261030-B24
 Title: Posting helper passphrase prompt
 Kind: bug
-Workflow: untriaged
+Workflow: done
 Created: 2026-10-30
-Evidence: unknown
+Evidence: deployed
 Estimate: 0.1
 Impact: 0.15
 Aliases: 2026-10-30/B24
@@ -18,3 +18,4 @@ Notes:
 Status in the October 30 summary: Open — resolution not verified
 Catalogued in docs/plans/zenmemes_meta_feedback_2026-10-30_summary.md as row B24; that summary is a local snapshot review and its request wording is preserved here.
 Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only; impact awaits the maintainer): effort 0.1, impact 0.15. Quill.py probably covers this now.
+2026-12-11: closed by the built-item sweep: already built on main. Quill (formerly frm.py) generates its key non-interactively with an empty passphrase in batch mode, so no prompt appears (public/quill.py:240-256, --batch --pinentry-mode loopback --passphrase ''), and documents reusing a pre-generated key with --signing-key/--gpg-home (public/quill.py:1637,1669,1676-1677). Merged before 2026-12-01 and in every deploy since; no production look recorded. Reopen if it misbehaves. Record: docs/feedback/triage/2026-12-11_built_sweep_applied.txt.

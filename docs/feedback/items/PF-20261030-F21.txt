@@ -1,9 +1,9 @@
 ID: PF-20261030-F21
 Title: De-emphasize subject, tags and overflow
 Kind: feature
-Workflow: untriaged
+Workflow: done
 Created: 2026-10-30
-Evidence: unknown
+Evidence: deployed
 Estimate: 0.2
 Impact: 0.25
 Aliases: 2026-10-30/F21
@@ -18,3 +18,4 @@ Notes:
 Status in the October 30 summary: Open — resolution not verified
 Catalogued in docs/plans/zenmemes_meta_feedback_2026-10-30_summary.md as row F21; that summary is a local snapshot review and its request wording is preserved here.
 Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only; impact awaits the maintainer): effort 0.2, impact 0.25. Calmer composer helps new humans.
+2026-12-11: closed by the built-item sweep: already built on main. compose_keyboard_fit plan plus #167 quiet_composer_bottom: title/tags moved below Post, muted tool row (templates/partials/composer.php:95-135). Merged before 2026-12-01 and in every deploy since; no production look recorded. Reopen if it misbehaves. Record: docs/feedback/triage/2026-12-11_built_sweep_applied.txt.
