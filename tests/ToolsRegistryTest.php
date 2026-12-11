@@ -11,7 +11,7 @@ final class ToolsRegistryTest
     {
         $groups = array_keys(ToolsPageSupport::groups());
         $tools = ToolsPageSupport::registry();
-        assertSame(26, count($tools));
+        assertSame(27, count($tools));
         assertSame(count($tools), count(array_unique(array_column($tools, 'key'))));
         assertSame(count($tools), count(array_unique(array_column($tools, 'href'))));
         assertSame(count($tools), count(array_unique(array_column($tools, 'tone'))));
@@ -25,7 +25,7 @@ final class ToolsRegistryTest
         }
         assertSame(['device', 'reading', 'community', 'diagnostics', 'developer', 'operator'], $groups);
         $in = static fn (string $group): array => array_column(array_values(array_filter($tools, static fn (array $tool): bool => $tool['group'] === $group)), 'key');
-        assertSame(['sign-in-check', 'offline-reading'], $in('diagnostics'));
+        assertSame(['sign-in-check', 'offline-reading', 'browser-check'], $in('diagnostics'));
         assertSame(['activity', 'forte', 'history'], $in('reading'));
         // Platform Docs first: it has no flag, so the bar's divider for the group never lands on a hidden tool.
         assertSame(['docs', 'backlog', 'local'], $in('developer'));
