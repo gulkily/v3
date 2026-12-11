@@ -295,6 +295,11 @@
         });
         return seen;
       },
+      /** Runtime::pledgeStatusLabel */
+      pledgeStatusLabel: function (status) {
+        status = rd.s(status);
+        return status === "complete" ? "Complete" : status === "goal_reached" ? "Goal reached" : "";
+      },
       /** LayerSetting::active() */
       layerActive: function () {
         return context.layerActive === true;

@@ -109,4 +109,111 @@
     }
     return out;
   };
+
+  defs.thread_row = function (v, h) {
+    var rd = root.forumRender.rd;
+    var out = "";
+    var l_subject = rd.get(v, "subject");
+    var l_replyCount = rd.get(v, "replyCount");
+    var l_excerpt = rd.get(v, "excerpt");
+    var l_showExcerpt = rd.get(v, "showExcerpt");
+    var l_thumbnail = rd.get(v, "thumbnail");
+    var l_pledgeCampaign = rd.get(v, "pledgeCampaign");
+    var l_statusLabel = rd.get(v, "statusLabel");
+    l_subject = rd.piece(v, "title");
+    l_replyCount = rd.int(rd.get(v, "thread", "reply_count"));
+    l_excerpt = rd.piece(v, "excerpt");
+    l_showExcerpt = (((l_excerpt !== "") && (l_excerpt !== rd.trim(l_subject))) && (rd.get(v, "thread", "retracted_at") === null));
+    l_thumbnail = rd.get(v, "thread", "thumbnail");
+    out += "<article id=\"post-";
+    out += rd.e(rd.get(v, "thread", "root_post_id"));
+    out += "\" class=\"thread-row";
+    if ((l_thumbnail !== null)) {
+      out += " thread-row--thumb";
+    }
+    out += "\" data-heat=\"";
+    out += rd.s(h.heat(rd.get(v, "thread", "last_activity_at"), l_replyCount));
+    out += "\">\n";
+    if ((l_thumbnail !== null)) {
+      out += "  ";
+      out += defs.row_thumbnail(rd.merge(v, {"thumbnail": l_thumbnail, "href": (rd.s("/threads/") + rd.s(rd.get(v, "thread", "root_post_id")))}), h);
+    }
+    out += "  <h3 class=\"thread-row__title\"><a href=\"/threads/";
+    out += rd.e(rd.get(v, "thread", "root_post_id"));
+    out += "\">";
+    out += rd.e(l_subject);
+    out += "</a></h3>\n";
+    l_pledgeCampaign = rd.get(v, "thread", "pledge_campaign");
+    if (rd.truthy(rd.isArray(l_pledgeCampaign))) {
+      l_statusLabel = h.pledgeStatusLabel(rd.get(l_pledgeCampaign, "status"));
+      out += "  <p class=\"meta thread-row__pledge\" data-pledge-row data-pledge-status=\"";
+      out += rd.e(rd.s(rd.get(l_pledgeCampaign, "status")));
+      out += "\"><strong>";
+      out += rd.e(rd.get(l_pledgeCampaign, "pledged"));
+      out += "</strong> / ";
+      out += rd.e(rd.get(l_pledgeCampaign, "goal"));
+      if ((rd.get(l_pledgeCampaign, "unit") !== "")) {
+        out += " ";
+        out += rd.e(rd.get(l_pledgeCampaign, "unit"));
+      }
+      if ((l_statusLabel !== "")) {
+        out += " <span class=\"pledge-status\">";
+        out += rd.e(l_statusLabel);
+        out += "</span>";
+      }
+      out += "</p>\n";
+    }
+    if (!rd.truthy(rd.get(v, "rowBare"))) {
+      out += "  <p class=\"thread-row__count\">";
+      if ((l_replyCount > 0)) {
+        out += "<span class=\"thread-row__count-number\">";
+        out += rd.s(l_replyCount);
+        out += "</span> <span class=\"thread-row__count-label\">";
+        if ((l_replyCount === 1)) {
+          out += "reply";
+        } else {
+          out += "replies";
+        }
+        out += "</span>";
+      }
+      out += "</p>\n";
+    }
+    if (rd.truthy(l_showExcerpt)) {
+      out += "  <p class=\"thread-row__excerpt\">";
+      out += rd.e(l_excerpt);
+      out += "</p>\n";
+    }
+    out += "  <p class=\"meta thread-row__meta\">";
+    out += rd.s(h.rowMeta(rd.get(v, "thread"), "root_post_created_at", !rd.truthy(rd.get(v, "rowBare"))));
+    out += "</p>\n";
+    if (rd.truthy(rd.get(v, "rowMoreLine"))) {
+      out += defs.thread_more_line(rd.merge(v, {"thread": rd.get(v, "thread")}), h);
+    }
+    if ((rd.get(v, "rowAdvancedSource") !== null)) {
+      out += "  <p class=\"meta music-source layer-advanced\">";
+      out += rd.e(rd.s(rd.get(v, "thread", "author_label")));
+      if ((rd.get(v, "rowAdvancedSource") !== "")) {
+        out += " · <a href=\"";
+        out += rd.e(rd.get(v, "rowAdvancedSource"));
+        out += "\" rel=\"noopener noreferrer\">";
+        out += rd.e(rd.get(v, "rowAdvancedSource"));
+        out += "</a>";
+      }
+      out += "</p>\n";
+    }
+    if ((rd.s(rd.get(v, "rowPlayer")) !== "")) {
+      out += "  <div class=\"thread-row__player\">";
+      out += rd.s(rd.get(v, "rowPlayer"));
+      out += rd.s(rd.piece(v, "warm_beacon"));
+      out += "</div>\n";
+    }
+    if ((rd.s(rd.get(v, "rowAction")) !== "")) {
+      out += "  <div class=\"thread-row__action\">";
+      out += rd.s(rd.get(v, "rowAction"));
+      out += "</div>\n";
+    }
+    out += defs.event_block(rd.merge(v, {}), h);
+    out += "</article>\n";
+    return out;
+  };
 })(typeof window !== "undefined" ? window : globalThis);

@@ -89,3 +89,22 @@ Status: Step 4 in progress
 - Estimate details: original scope: two pieces and the thread page's reuse; uncertainty low; no revision.
 
 *— Claude · 2026-12-10 UTC · Model: Claude Opus 5.5 (claude-opus-5-5)*
+
+## Stage 5 - The list row
+
+**Original estimate: 0.15**
+**Retrospective: 0.10**
+
+- Changes:
+  - `templates/definitions/thread_row.html`; `templates/partials/thread_row.php` is now compiled output (board list, search, profile, Music).
+  - Server pieces: `title`, `excerpt` (`Runtime::rowExcerpt`, moved unchanged from the template: image reference and photo details stripped, pledge goal line hidden, played link removed) and `warm_beacon` (the media embed warm beacon partial).
+  - Twinned helper: `pledgeStatusLabel`.
+- Verification:
+  - `./v3 test RenderDefinitionsParityTest RenderDefinitionsGoldenTest RenderDefinitionCompilerTest`: 12 run, 12 passed (every `row_*` case, including Music bare/player/action/source, pledge in three states, π line, image excerpt and pending chips, identical in PHP and JavaScript).
+  - `./v3 test BoardSearchTest MusicPageTest MusicQueueTest MusicMediaEmbedTest PledgeCampaignTest BoardListTest`: 79 run, 79 passed.
+- Notes:
+  - `rowPlayer` and `rowAction` are compared through `str()`, matching the template's `(string) ($x ?? '')`; a bare `!= ''` would treat a missing value as present.
+  - The `PledgeLines::hide` twin planned for this stage is not needed: the excerpt is a server piece (Stage 3 decision).
+- Estimate details: original scope: definition, excerpt rules, slots; smaller than estimated because the excerpt stayed on the server; no revision recorded before the work.
+
+*— Claude · 2026-12-10 UTC · Model: Claude Opus 5.5 (claude-opus-5-5)*

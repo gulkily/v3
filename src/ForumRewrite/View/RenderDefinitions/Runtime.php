@@ -88,4 +88,37 @@ final class Runtime
             static fn ($tag): bool => is_string($tag) && $tag !== '' && !in_array($tag, ['general', 'identity'], true),
         )));
     }
+
+    /** PledgeCampaign's status word on a board row: '' while the campaign is open. */
+    public static function pledgeStatusLabel(mixed $status): string
+    {
+        return match (self::s($status)) {
+            \ForumRewrite\View\PledgeCampaign::STATUS_COMPLETE => 'Complete',
+            \ForumRewrite\View\PledgeCampaign::STATUS_GOAL_REACHED => 'Goal reached',
+            default => '',
+        };
+    }
+
+    /**
+     * Server-only: a board row's one-line excerpt. Image references and their photo details are data,
+     * not text; a campaign row leaves out its goal line, as the thread page does; a row with a player
+     * (Music) leaves out the link it plays.
+     */
+    public static function rowExcerpt(mixed $thread, mixed $rowPlayer, mixed $rowPlayerLink): string
+    {
+        $thread = is_array($thread) ? $thread : [];
+        $excerpt = trim((string) preg_replace(
+            '/^' . preg_quote(\ForumRewrite\Images\ImageReference::PREFIX, '/') . '.*(?:\nPhoto-(?:' . implode('|', \ForumRewrite\Images\ImageReference::PHOTO_DETAIL_LABELS) . '): .*)*$/m',
+            '',
+            (string) ($thread['body_preview'] ?? ''),
+        ));
+        if (is_array($thread['pledge_campaign'] ?? null)) {
+            $excerpt = trim(\ForumRewrite\Support\PledgeLines::hide($excerpt, \ForumRewrite\Support\PledgeLines::GOAL));
+        }
+        if (self::s($rowPlayer) !== '' && $rowPlayerLink !== null) {
+            $excerpt = trim(str_replace(self::s($rowPlayerLink), '', $excerpt));
+        }
+
+        return $excerpt;
+    }
 }
