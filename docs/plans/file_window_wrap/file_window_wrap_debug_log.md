@@ -50,3 +50,20 @@ No supported findings.
 
 ### Uncertain assessments
 - A mockup made between Step 2 and its approval has no named place in the artifacts; it is referenced by name in Step 3. A "supporting materials" line might help.
+
+## 2026-12-11T21:50Z — Step 4
+*— Claude · 2026-12-11 UTC · Model: Claude Opus 5.5 (claude-opus-5-5)*
+
+### Necessary/useful instructions
+- `implementation_standards.md` › replay the reported failure in the named environment: kept the iPhone check pending instead of letting Chromium at 390 px close the cycle. Retain.
+- `step4_implementation_do.md` › Stage Boundary Protocol: the per-stage test, summary and commit sequence caught that the Stage 2 test needed rework before committing. Retain.
+- `AGENTS.md` › Tests (smoke set plus changed tests): kept runs to about a minute each. Retain.
+
+### Redundant/unnecessary instructions
+- `step4_implementation_after.md` › separate log-only handoff commit: for a three-stage UI cycle this adds one commit with no reviewer value over including the log in the final stage commit. Consider allowing either.
+
+### Inapplicable instructions
+- Documentation-only checks; concept inventory updates (no entry for file windows).
+
+### Uncertain assessments
+- Showing that a new test fails on the base commit is not asked for anywhere, but it was the cheapest proof that the test checks the reported bug. It may deserve a line in the implementation standards.
