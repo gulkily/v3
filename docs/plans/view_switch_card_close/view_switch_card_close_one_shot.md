@@ -10,7 +10,7 @@ Extended estimates: enabled. No alternatives or work units, so no unit estimates
 
 Storage changes: none
 
-Status: planned; next permitted action: implement on `fix/view-switch-card-close`.
+Status: implemented and committed; next permitted action: push and PR (another session), then maintainer review.
 
 Original request: feedback item [PF-20261209-B03](../../feedback/items/PF-20261209-B03.txt), "The view-switch failure card has no Close button": "this dialog needs a close button also" (screenshot of the card with Retry and Details). Attached 2026-12-10, the maintainer on another screenshot: "We already discussed additional data, where is it? Needs a close button. Still don't understand what this is about, site seems to work fine otherwise." Claude's analysis (reply-20261209051936-9c7a903d, reply-20261209222142-3d4bca52): Close is safe because `failed()` in `public/assets/layer_switch.js` restores the previous view cookie before `report()`; the card means `/layer.css` failed to load and the old view was kept, which the message could say plainly instead of "Couldn't change the view"; the screenshots' Details lacked the Dec 8 Page, Stylesheet and Probe lines, so those tabs ran the older script. Sources: https://zenmemes.com/threads/thread-20261209033859-cad4b968, https://zenmemes.com/posts/reply-20261209051936-9c7a903d, https://zenmemes.com/threads/thread-20261209213555-5f5dea1f, https://zenmemes.com/posts/reply-20261209222142-3d4bca52.
 
@@ -41,20 +41,28 @@ Verification and recovery plan: `./v3 test --smoke LayerSettingTest`, `php -l te
 
 Starting revisions and branch: `fix/view-switch-card-close` from `origin/main` `756ed5a`.
 
-Planning commit: pending.
+Planning commit: `4a0ec90` (plan only, before any implementation).
 
 Dated execution history:
-- 2026-12-10: intake; record written before implementation.
+- 2026-12-10: intake; record written and committed before implementation (4a0ec90).
+- 2026-12-10: implemented as planned, with one change to the markup plan: Retry and Close sit in the shared `button-row button-row-natural` row (as on post cards), because the site's base `button` rule is full width and two stacked full-width buttons made the card taller for no gain. This makes Retry natural width too. Still no new CSS; themes that style `.button-row` apply.
+- 2026-12-10: `report()` sets `[data-layer-message]` from a new `summary(error)` (page load, `CookieError`, otherwise a switch) before it unhides the card. The Close handler sets `failure.hidden = true` and `retry = null`; nothing else, since the saved choice is already back (or never changed).
+- 2026-12-10: concept [Layer setting](../../concepts/layer_setting.md) updated: the card says what happened and offers Close.
 
 Study history:
 - 2026-12-10 UTC, intake and execution entry, scope v1. Projected whole cycle 0.12, R1/P2, single exposed Claude rater, after reading `layer_switch.js`, the card markup, its CSS and its browser test (inspection preceded the score).
+- 2026-12-10 UTC, closeout. Retrospective 0.12; delivered as scoped (the shared button row is a reuse choice, not new scope), no split. Active work time not measured. Maintainer fit judgment pending.
 
-Outcome: pending.
+Outcome: the view-switch failure card has Close beside Retry; Close hides the card, keeps the working view and leaves no retry armed, and a later failure shows the card again. The message says plainly what happened in each of the three cases; Details, Copy and Reload are unchanged.
 
-Verification: pending.
+Verification:
+- `./v3 test --smoke LayerSettingTest`: 513 run, 513 passed. `LayerSettingTest::testLayerStylesheetRouteAndPageLinkFollowTheFlagOnAnySite` now checks, on mitrapclub and zenmemes, the card's message, the Retry and Close row and the closed Details, and still checks that the page and its static copy match byte for byte.
+- A throwaway Node harness (outside the repository, a stub DOM around the real `layer_switch.js`): a failed switch shows the switch message and puts the cookie back to the working view; Close hides the card; Retry after Close starts no request; the next failed switch shows the card again with Retry armed; a first-load failure shows the default-view message.
+- `php -l` on the template and the test, `node --check` on the script and `tests/browser/layer_switch.mjs`, `git diff --check`, `./v3 feedback check`, `./v3 feedback index`. Themes: only `public/assets/site.css` styles `.layer-failure` (grep across `public/assets`, theme CSS and theme scripts included).
+- Not verified: `node tests/browser/layer_switch.mjs`, updated with the message checks and a Close step, did not run: this session has `playwright-core` but no Chromium. So the rendered card (phone and desktop widths, themes, the row's wrap, focus after Close) was not looked at, and the reported condition (a real `/layer.css` failure on the reporter's device) was not replayed. Full suite not run.
 
-Final review: pending.
+Final review: diff limited to the card's markup, `layer_switch.js`, one PHP test, the browser test, the concept line, this record, the index, ledger, debug log and the item. No new CSS, dependency, schema or deployment change.
 
-Commit/merge/publication status: not committed beyond the planning commit; not pushed, merged or deployed.
+Commit/merge/publication status: planning commit 4a0ec90; completion commit pending at the time of writing (see the PR); not pushed, merged or deployed.
 
 Attribution: Claude, 2026-12-10 UTC.

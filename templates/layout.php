@@ -533,8 +533,11 @@
     </main>
 <?php if (($layerSwitchHref ?? null) !== null): ?>
     <aside class="card layer-failure" data-layer-failure data-layer-storage-key="<?= $e($layerStorageKey) ?>" data-app-version="<?= $e($appVersion) ?>" hidden role="alert">
-      <p>Couldn't change the view. Retry or reload the page.</p>
-      <button type="button" data-layer-retry>Retry</button>
+      <p data-layer-message>The new view's styles didn't load, so the page kept the current view. Retry or reload the page.</p>
+      <div class="button-row button-row-natural">
+        <button type="button" data-layer-retry>Retry</button>
+        <button type="button" data-layer-close>Close</button>
+      </div>
       <a href="<?= $e($layerReloadHref) ?>" data-layer-reload>Reload</a>
       <details><summary>Details</summary>
         <pre data-layer-error-text></pre>
