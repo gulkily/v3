@@ -574,8 +574,8 @@ The same steps without Quill:
    waiting keys as `Key: value` blocks (`Profile-Slug`, `Identity-ID`, `Username`,
    `Posts`, `Latest-Activity-At`, `Latest-Post-ID`) after a `Pending-Count:` line.
    Without a session it answers 403.
-2. Check it. `GET /api/get_profile?profile_slug=openpgp-<fingerprint>` shows
-   `Approved: yes` or `no`.
+2. Check it. `GET /api/get_profile?profile_slug=openpgp-<fingerprint>` (or
+   `?identity_id=openpgp:<fingerprint>`) shows `Approved: yes` or `no`.
 3. Sign in. `GET /api/auth_challenge`, sign the challenge string, then `POST
    /api/authenticate_identity` and keep the session cookie, as above.
 4. `POST /api/prepare_approval` with `profile_slug`, sending the cookie. Check

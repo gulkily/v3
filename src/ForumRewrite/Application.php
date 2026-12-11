@@ -1478,7 +1478,10 @@ final class Application
         }
 
         if ($path === '/api/get_profile') {
-            $this->apiTextController()->getProfile((string) ($query['profile_slug'] ?? ''));
+            $this->apiTextController()->getProfile(
+                trim((string) ($query['profile_slug'] ?? '')),
+                trim((string) ($query['identity_id'] ?? '')),
+            );
             return;
         }
 
@@ -3348,6 +3351,7 @@ final class Application
             $this->displayThreadTitle(...),
             \ForumRewrite\Support\SourceRepository::fromProjectRoot($this->projectRoot),
             $this->authenticatedViewerProfile(...),
+            $this->fetchProfileByIdentityId(...),
         );
     }
 
