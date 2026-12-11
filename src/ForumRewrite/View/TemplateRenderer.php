@@ -850,6 +850,18 @@ final class TemplateRenderer
     }
 
     /**
+     * This request's origin for documents with absolute links and no script to
+     * fill the placeholder, such as the RSS and iCal feeds. Without a request
+     * host (a CLI render) it is http://localhost.
+     */
+    public static function absoluteOrigin(): string
+    {
+        $origin = self::requestOrigin();
+
+        return $origin === '{origin}' ? 'http://localhost' : $origin;
+    }
+
+    /**
      * @param array<string, mixed> $data
      */
     private function renderFile(string $relativePath, array $data): string
@@ -889,8 +901,9 @@ final class TemplateRenderer
         ], $data);
         // Drop tools whose pages are off: Agent Prompts opens /agent/, the
         // usage tools exist only while the "Usage reports" flag is on,
-        // Import only while the "Import page" flag is on, and History only
-        // while the "Visit history" flag is on.
+        // Import only while the "Import page" flag is on, History only
+        // while the "Visit history" flag is on, and Local development only
+        // on the loopback dev server (`./v3 start`).
         $hiddenTools = [];
         if (!$data['agentPageEnabled']) {
             $hiddenTools[] = 'agent-prompts';
@@ -906,6 +919,9 @@ final class TemplateRenderer
         }
         if (!$this->featureFlags->isEnabled(FeatureFlagRegistry::VISIT_HISTORY_ENABLED)) {
             $hiddenTools[] = 'history';
+        }
+        if (!\ForumRewrite\Support\LocalDevelopmentImport::enabled($_SERVER)) {
+            $hiddenTools[] = 'local';
         }
         if ($hiddenTools !== []) {
             foreach (['toolPages', 'toolNavOptions'] as $toolListKey) {

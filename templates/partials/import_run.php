@@ -1,5 +1,5 @@
 <?php
-// The running import as both import pages show it: Tools → Import and the local start page.
+// The running import as both import pages show it: Tools → Import and the Local development page.
 // $s is InstanceImportRequests::state(); $part is "run" (steps, timing, log, and the failure
 // line unless $failureLine is false), "not_started" (the worker notice, posting Try again to
 // $action with an optional $token) or "counts" (one line from a report's $counts).

@@ -198,8 +198,8 @@ final class LocalDevelopmentRemoteController
     {
         $identityId = strtolower($this->field('identity_id', 128));
         $note = $this->connection?->read();
-        if ($note === null) throw new InvalidArgumentException('This copy is not connected. Press Connect on the local start page.');
-        if ($note['identity_id'] !== $identityId) throw new InvalidArgumentException('This copy is connected for another key. Press Connect on the local start page.');
+        if ($note === null) throw new InvalidArgumentException('This copy is not connected. Press Connect on the Local development page.');
+        if ($note['identity_id'] !== $identityId) throw new InvalidArgumentException('This copy is connected for another key. Press Connect on the Local development page.');
         $local = ProfileRepository::byIdentityId($this->routes->pdo(), $identityId);
         if ($local === null) throw new InvalidArgumentException('This clone does not know this key yet. Press Connect again.');
         return ['identity_id' => $identityId, 'username_token' => strtolower((string) $local['username_token'])];
@@ -209,7 +209,7 @@ final class LocalDevelopmentRemoteController
     private function signedIn(LocalDevelopmentRemote $remote): LocalDevelopmentRemote
     {
         $signedIn = $remote->signIn(strtolower($this->field('identity_id', 128)), $this->field('challenge', 256), $this->field('signature', 65536));
-        if (!$signedIn['approved']) throw new InvalidArgumentException('This key is not approved on ' . $remote->source() . '. Press Connect on the local start page.');
+        if (!$signedIn['approved']) throw new InvalidArgumentException('This key is not approved on ' . $remote->source() . '. Press Connect on the Local development page.');
         return $remote;
     }
 

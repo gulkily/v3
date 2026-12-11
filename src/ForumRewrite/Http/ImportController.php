@@ -13,7 +13,7 @@ use ForumRewrite\Tools\ToolsPageSupport;
  * Modeled on Tools → Deploy. The page and its state render only for a session-authenticated
  * root-approved operator, decided on the server. Imports run in the task worker through
  * InstanceImportTask; the page starts them and shows their progress and the last result.
- * Queueing and state reading are in InstanceImportRequests, shared with the local start page.
+ * Queueing and state reading are in InstanceImportRequests, shared with the Local development page.
  */
 final class ImportController
 {

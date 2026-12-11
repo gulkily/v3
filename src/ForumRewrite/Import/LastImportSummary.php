@@ -7,7 +7,7 @@ namespace ForumRewrite\Import;
 /**
  * The newest finished import into this repository, whichever way it was started. Every import
  * that reaches the merge saves `.git/instance-import/<run>/report.json` (ContentImportRunner),
- * from Tools → Import, the local start page or `./v3 import-instance` alike, so the saved
+ * from Tools → Import, the Local development page or `./v3 import-instance` alike, so the saved
  * reports are the one record all three share. This reads them and never writes.
  *
  * Runs are ordered by when they finished (the report's completed_at, to the microsecond; older
