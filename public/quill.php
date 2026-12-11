@@ -3,7 +3,7 @@
 
 declare(strict_types=1);
 
-const QUILL_VERSION = '2026-12-09.2';
+const QUILL_VERSION = '2026-12-10.1';
 
 // quill.php: portable forum client. PHP 8.1+ CLI, curl and GPG; no extensions beyond core
 // (intl is used for Unicode normalization when present). One of three versions (quill.py,
@@ -304,9 +304,16 @@ function runCommand(array $command, ?string $inputPath = null): array
 /**
  * curl exits that happen before any request bytes are sent (could not resolve host, could not
  * connect, TLS handshake failed), so the server never saw the request and trying again is safe.
+ * Resets come in bursts, so the pauses grow: five tries, 15 seconds of waiting at most.
  */
 const CONNECT_FAILURES = [6, 7, 35];
-const CONNECT_RETRY_DELAYS = [1, 2];
+const CONNECT_RETRY_DELAYS = [1, 2, 4, 8];
+
+/**
+ * Options that change what a write says; a resume sends the saved draft, so it takes none of them.
+ * Key options are allowed when they name the saved key (resumeKey).
+ */
+const RESUME_CONTENT_OPTIONS = ['body-file', 'subject', 'thread', 'parent', 'image', 'image-description', 'replace'];
 
 /**
  * One request. Never forward authored data via redirects. No curl config or cookie jar.
@@ -544,6 +551,16 @@ function identity(array $args, string $directory): array
         gpgRun($home, ['--batch', '--pinentry-mode', 'loopback', '--passphrase', '', '--quick-add-key', $match[1], 'cv25519', 'encr', '0']);
         $listing = gpgRun($home, ['--batch', '--with-colons', '--list-secret-keys', '--']);
     }
+    $fingerprints = primaryFingerprints($listing);
+    if (count($fingerprints) !== 1) fail('Select exactly one primary secret key with --signing-key FINGERPRINT.');
+    $result = ['Fingerprint' => $fingerprints[0], 'Home' => $home, 'Generated' => $generated];
+    saveMeta($file, $result);
+    return $result;
+}
+
+/** Fingerprints of the primary keys in a gpg --with-colons secret key listing. */
+function primaryFingerprints(string $listing): array
+{
     $fingerprints = [];
     $primary = false;
     foreach (explode("\n", $listing) as $line) {
@@ -555,10 +572,23 @@ function identity(array $args, string $directory): array
             $primary = false;
         }
     }
-    if (count($fingerprints) !== 1) fail('Select exactly one primary secret key with --signing-key FINGERPRINT.');
-    $result = ['Fingerprint' => $fingerprints[0], 'Home' => $home, 'Generated' => $generated];
-    saveMeta($file, $result);
-    return $result;
+    return $fingerprints;
+}
+
+/**
+ * The key the operation saved. --signing-key and --gpg-home on a resume may only name that
+ * same key; the resume then signs from the given keyring, so a moved keyring still works.
+ */
+function resumeKey(string $operation, array $args): array
+{
+    $key = loadMeta("$operation/key.txt");
+    if (empty($args['signing_key']) && empty($args['gpg_home'])) return $key;
+    $home = !empty($args['gpg_home']) ? resolvePath($args['gpg_home']) : $key['Home'];
+    $selector = headerValue(!empty($args['signing_key']) ? $args['signing_key'] : $key['Fingerprint']);
+    if (primaryFingerprints(gpgRun($home, ['--batch', '--with-colons', '--list-secret-keys', '--', $selector])) !== [$key['Fingerprint']]) {
+        fail("This operation signs with key {$key['Fingerprint']}; --signing-key and --gpg-home name another key. Run the printed Resume: line without them.");
+    }
+    return ['Home' => $home] + $key;
 }
 
 /** Detached armored signature of <source>.txt into <target>.txt. */
@@ -1148,7 +1178,7 @@ function resumePost(string $operation, array $meta, array &$args): int
     if (isset($meta['Route']) && !in_array($meta['Route'], ['/api/create_signed_post', '/api/create_prepared_post', '/api/create_identity'], true)) {
         fail('Unknown saved route; no request sent.');
     }
-    $key = loadMeta("$operation/key.txt");
+    $key = resumeKey($operation, $args);
     Quill::$memberSession = ['site' => $meta['Site'], 'key' => $key];
     $state = $meta['State'];
     $protocol = $meta['Protocol'];
@@ -1288,6 +1318,7 @@ function reportTroubleNow(array &$args, string $site, ?string $error): void
     elseif ($meta && ($meta['State'] ?? null) !== 'accepted') $outcome = 'unresolved';
     else $outcome = 'failed';
     if ($outcome !== null && ($meta['Trouble-Reported'] ?? null) === 'yes') $outcome = null;
+    if ($error !== null && Quill::$trace['route'] === '') $outcome = null; // nothing reached the site: the printed error is the whole story
     $threadId = $args['report_thread'] ?? '';
     if ($threadId === '') {
         if ($outcome !== null) err("Trouble-report: not sent; no --report-thread or QUILL_REPORT_THREAD set.\n");
@@ -1865,7 +1896,7 @@ function usage(): string
 {
     $program = program();
     return <<<USAGE
-usage: php $program --site SITE [--timeout N] [--retries N] [--state-dir DIR] COMMAND ...
+usage: php $program --site SITE [--timeout N] [--retries N] [--state-dir DIR] [--no-report] COMMAND ...
 
 Quill: portable forum client. PHP 8.1+ CLI, curl and GPG; no extensions beyond core.
 Same commands and saved state as quill.py and quill.pl.
@@ -1873,8 +1904,9 @@ Same commands and saved state as quill.py and quill.pl.
 Options before the command:
   --site SITE          Explicit http(s) instance URL (required)
   --timeout N          Per-request timeout in seconds (default: 60)
-  --retries N          Busy write retries after first attempt, 0-5 (default: 2); a connection that fails before sending is tried twice more; never retries other failures automatically
+  --retries N          Busy write retries after first attempt, 0-5 (default: 2); a connection that fails before sending is tried up to four more times, after 1, 2, 4 and 8 seconds; never retries other failures automatically
   --state-dir DIR      Private persistent key and recovery directory (default: ~/.local/state/quill, or ~/.local/state/frm when only that one exists)
+  --no-report          Never post trouble reports (also accepted after thread and reply)
   --version            Print the version and exit
   -h, --help           Show this help
 
@@ -1957,6 +1989,7 @@ function parseArguments(array $argv): array
         if ($word === '-h' || $word === '--help') { out(usage()); exit(0); }
         if ($word === '--version') { out('quill.php ' . QUILL_VERSION . "\n"); exit(0); }
         [$name, $value] = preg_match('/\A(--[a-z-]+)=(.*)\z/s', $word, $m) ? [$m[1], $m[2]] : [$word, null];
+        if ($word === '--no-report') { $args['no_report'] = true; continue; }
         if (isset($global[$name])) {
             $value ??= array_shift($argv);
             if ($value === null) usageError("argument $name: expected one argument");
@@ -2058,8 +2091,9 @@ function main(array $argv): int
         $command = $args['command'];
         if ($command === 'thread' || $command === 'reply') {
             $given = static fn (string $name): bool => !empty($args[$name]);
-            if (!empty($args['resume']) && array_filter(['body_file', 'subject', 'thread', 'parent', 'signing_key', 'gpg_home', 'image', 'image_description', 'replace'], $given)) {
-                fail('--resume uses saved inputs; do not combine it with new content or key options.');
+            $content = array_values(array_filter(RESUME_CONTENT_OPTIONS, static fn (string $option): bool => $given(str_replace('-', '_', $option))));
+            if (!empty($args['resume']) && $content) {
+                fail('--resume sends the saved draft; drop ' . implode(', ', array_map(static fn (string $option): string => "--$option", $content)) . ' and run the printed Resume: line.');
             }
             if (!empty($args['replace']) && array_filter(['thread', 'parent', 'image', 'signing_key', 'gpg_home'], $given)) {
                 fail("--replace keeps the staged post's thread and key; give only the fixed --body-file (and --subject for threads).");

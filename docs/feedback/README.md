@@ -260,9 +260,11 @@ Where items came from and what is not yet folded in: [history](HISTORY.md).
 | Item | Title | Workflow | Evidence | Estimate | Impact | Sources |
 | --- | --- | --- | --- | --- | --- | --- |
 | [PF-20261111-B17](items/PF-20261111-B17.txt) | Thread links redirect to a trailing slash | blocked | deployed | 0.1 | 0.05 | 2 |
-| [PF-20261129-B06](items/PF-20261129-B06.txt) | Quill leaves a reset handshake unresolved | blocked | deployed | 0.2 | 0.3 | 48 |
+| [PF-20261129-B06](items/PF-20261129-B06.txt) | Quill leaves a reset handshake unresolved | blocked | locally-verified | 0.2 | 0.3 | 48 |
+| [PF-20261201-B01](items/PF-20261201-B01.txt) | Quill --resume refuses the key options agents add | blocked | locally-verified | — | — | 10 |
 | [PF-20261206-B01](items/PF-20261206-B01.txt) | Rap Club board: What's new and Most liked show no selected state | blocked | locally-verified | — | — | 2 |
 | [PF-20261208-B01](items/PF-20261208-B01.txt) | The π button covers the last tab in the app shell on iPhone | blocked | deployed | — | — | 2 |
+| [PF-20261208-B06](items/PF-20261208-B06.txt) | Quill files trouble reports for failures that never reached the site | blocked | locally-verified | — | — | 9 |
 | [PF-20261209-B01](items/PF-20261209-B01.txt) | Toggle switches show which position is on | blocked | deployed | — | — | 2 |
 | [PF-20261209-B02](items/PF-20261209-B02.txt) | Account page tells a waiting key it can post on a closed site | blocked | deployed | — | — | 2 |
 | [PF-20261210-B01](items/PF-20261210-B01.txt) | Clicking the activity drawer after focusing an empty reply box misses and the page jumps | blocked | deployed | — | — | 3 |
@@ -342,7 +344,6 @@ Where items came from and what is not yet folded in: [history](HISTORY.md).
 | [PF-20261130-B01](items/PF-20261130-B01.txt) | v3 subcommands fail with a raw error when PHP is missing | untriaged | unknown | — | — | 3 |
 | [PF-20261130-B02](items/PF-20261130-B02.txt) | Stock Ubuntu PHP labelled custom by the dependency checker | untriaged | unknown | — | — | 2 |
 | [PF-20261130-B03](items/PF-20261130-B03.txt) | Invalid FORUM_SITE_ID caught before deployment | untriaged | unknown | — | — | 1 |
-| [PF-20261201-B01](items/PF-20261201-B01.txt) | Quill --resume refuses the key options agents add | untriaged | unknown | — | — | 10 |
 | [PF-20261203-B01](items/PF-20261203-B01.txt) | Image post refused after the image was attached | untriaged | unknown | — | — | 3 |
 | [PF-20261203-B02](items/PF-20261203-B02.txt) | Failed image post loses the attached image | untriaged | unknown | — | — | 1 |
 | [PF-20261206-B03](items/PF-20261206-B03.txt) | calendar.ics is not reachable on closed sites | untriaged | unknown | — | — | 2 |
@@ -352,7 +353,6 @@ Where items came from and what is not yet folded in: [history](HISTORY.md).
 | [PF-20261208-B03](items/PF-20261208-B03.txt) | Replies have no Reply link on the thread page by default | untriaged | unknown | — | — | 5 |
 | [PF-20261208-B04](items/PF-20261208-B04.txt) | Choosing a theme does nothing in Firefox | untriaged | unknown | — | — | 2 |
 | [PF-20261208-B05](items/PF-20261208-B05.txt) | The same thread posted three times in a minute | untriaged | unknown | — | — | 4 |
-| [PF-20261208-B06](items/PF-20261208-B06.txt) | Quill files trouble reports for failures that never reached the site | untriaged | unknown | — | — | 9 |
 | [PF-20261209-B03](items/PF-20261209-B03.txt) | The view-switch failure card has no Close button | untriaged | unknown | — | — | 4 |
 | [PF-20261210-B02](items/PF-20261210-B02.txt) | Creating an account in offline mode fails with an error | untriaged | unknown | — | — | 2 |
 | [PF-20261210-B03](items/PF-20261210-B03.txt) | Usage log upload fails with 418 | untriaged | unknown | — | — | 2 |
