@@ -29,3 +29,24 @@ Status: Step 4 in progress
 - Estimate details: original scope: fixtures plus saved HTML; uncertainty low; no revision.
 
 *— Claude · 2026-12-10 UTC · Model: Claude Opus 5.5 (claude-opus-5-5)*
+
+## Stage 2 - Language and PHP output, on the thumbnail
+
+**Original estimate: 0.20**
+**Retrospective: 0.20**
+
+- Changes:
+  - `src/ForumRewrite/View/RenderDefinitions/`: `DefinitionParser` (tags `{{ }}`, `{{{ }}}`, `{% if/elseif/else/endif %}`, `{% for %}`, `{% set %}`, `{% include name with { } %}`, `{# #}`), `ExpressionParser` (paths, literals, helper calls, `not`/`and`/`or`, comparisons, `~`, maps), `PhpEmitter`, `HelperRegistry`, `Locals`, `Runtime`, `RenderDefinitionCompiler`, `DefinitionError`.
+  - `./v3 render-definitions [--check]` (`scripts/render_definitions.php`).
+  - `templates/definitions/row_thumbnail.html`; `templates/partials/row_thumbnail.php` is now its compiled output, with a "generated from" header.
+  - `tests/RenderDefinitionCompilerTest.php`: newline rule, escaping and PHP's string cast, PHP truthiness, loops and paths, include data, errors that name the line, and a stale-file check.
+- Verification:
+  - `./v3 test RenderDefinitionCompilerTest RenderDefinitionsGoldenTest`: 9 run, 9 passed (thumbnail cases and every row with a thumbnail unchanged byte for byte).
+  - `./v3 render-definitions --check`: exit 0.
+- Notes:
+  - Newline rule: the PHP output keeps each tag's following newline and lets PHP drop it; text nodes carry `afterTag` for the JavaScript output. The first draft dropped it in the parser too, which lost a second newline; the compiler test caught it.
+  - Comparisons are strict (`===`) in both languages, and `if` uses PHP's truthiness (`'0'` and `[]` are false), which the JavaScript twin must copy.
+  - Helpers are either twinned or server-only. Server-only helpers (title, excerpt, media embeds, Markdown, partials the definitions do not cover) are read through `server('key', ...)`: PHP evaluates the expression, the browser reads the row's piece. This decision is recorded under Stage 3.
+- Estimate details: original scope: smallest working compiler on the thumbnail; uncertainty medium (whitespace); no revision.
+
+*— Claude · 2026-12-10 UTC · Model: Claude Opus 5.5 (claude-opus-5-5)*

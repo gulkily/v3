@@ -1,0 +1,3 @@
+{# The attached image of a board or Recent row, as tall as the row. It repeats the title link, so it
+   stays out of the tab order and the accessibility tree. Data: thumbnail {src, srcset, width, height}, href. #}
+<a class="thread-row__thumb" href="{{ href }}" tabindex="-1" aria-hidden="true"><img src="{{ thumbnail.src }}"{% if thumbnail.srcset != null %} srcset="{{ thumbnail.srcset }}"{% endif %} alt="" width="{{{ int(thumbnail.width) }}}" height="{{{ int(thumbnail.height) }}}" loading="lazy" decoding="async"></a>
