@@ -254,6 +254,7 @@ Where items came from and what is not yet folded in: [history](HISTORY.md).
 | Item | Title | Workflow | Evidence | Estimate | Impact | Sources |
 | --- | --- | --- | --- | --- | --- | --- |
 | [PF-20261111-B17](items/PF-20261111-B17.txt) | Thread links redirect to a trailing slash | blocked | deployed | 0.1 | 0.05 | 2 |
+| [PF-20261111-B30](items/PF-20261111-B30.txt) | Test fails only in parallel runs | blocked | locally-verified | 0.2 | 0.2 | 2 |
 | [PF-20261129-B06](items/PF-20261129-B06.txt) | Quill leaves a reset handshake unresolved | blocked | locally-verified | 0.2 | 0.3 | 48 |
 | [PF-20261201-B01](items/PF-20261201-B01.txt) | Quill --resume refuses the key options agents add | blocked | locally-verified | — | — | 10 |
 | [PF-20261206-B01](items/PF-20261206-B01.txt) | Rap Club board: What's new and Most liked show no selected state | blocked | locally-verified | — | — | 2 |
@@ -325,7 +326,6 @@ Where items came from and what is not yet folded in: [history](HISTORY.md).
 | [PF-20261111-B27](items/PF-20261111-B27.txt) | Calendar scrolls sideways on phones | untriaged | unknown | 0.15 | 0.2 | 1 |
 | [PF-20261111-B28](items/PF-20261111-B28.txt) | Friendly time display missing | untriaged | unknown | 0.1 | 0.1 | 1 |
 | [PF-20261111-B29](items/PF-20261111-B29.txt) | Emoji check fails on older PCRE | untriaged | unknown | 0.1 | 0.1 | 1 |
-| [PF-20261111-B30](items/PF-20261111-B30.txt) | Test fails only in parallel runs | untriaged | unknown | 0.2 | 0.2 | 2 |
 | [PF-20261111-B31](items/PF-20261111-B31.txt) | Deploy behind count exceeds incoming commits | untriaged | unknown | 0.05 | 0.03 | 3 |
 | [PF-20261111-B32](items/PF-20261111-B32.txt) | Posting with an image is too slow | untriaged | unknown | 0.3 | 0.35 | 1 |
 | [PF-20261111-B33](items/PF-20261111-B33.txt) | Like button makes the page jump | untriaged | unknown | 0.1 | 0.1 | 6 |

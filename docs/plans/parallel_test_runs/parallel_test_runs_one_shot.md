@@ -10,7 +10,7 @@ Extended estimates: enabled. No alternatives or work units, so no unit estimates
 
 Storage changes: none
 
-Status: planned; next permitted action: implement in the test harness.
+Status: implemented and committed; next permitted action: push and PR (another session), then maintainer review.
 
 Original request: feedback item [PF-20261111-B30](../../feedback/items/PF-20261111-B30.txt), "Test fails only in parallel runs", with its duplicate [PF-20261130-B06](../../feedback/items/PF-20261130-B06.txt). Done when: "A parallel run of the same tests (for example the 69 profile and branding test files) passes whenever the serial run passes, and ./v3 fulltest is not affected." Notes: `--jobs=4` on unchanged main fails 20 to 36 tests that pass alone, with "Read model unavailable (schema_identity_mismatch / metadata_unreadable)" plus signing errors (`plain_default_site` Step 4 summary, Stage 2 notes).
 
@@ -36,20 +36,39 @@ Verification and recovery plan: the subset serially and with `--jobs=4` before a
 
 Starting revisions and branch: `fix/parallel-test-runs` from `origin/main` `0229a6c`.
 
-Planning commit: pending.
+Planning commit: `d03f19886` (plan only, before any implementation).
 
 Dated execution history:
 - 2026-12-11: intake; reproduced on unchanged main (37 of 1379 failed with `--jobs=4`); read `tests/run.php`'s worker launch and `Application::ensureReadModel()`; record written before implementation.
+- 2026-12-11: serial baseline on main: 1378 of 1379; the one failure, `KnownInstancesTest::testShippedListOffersZenMemes`, is not about parallel runs: it expects the shipped list to hold ZenMemes alone, and MIT Rap Club was added to `resources/known_instances.txt` later (5d3279e4a). Fixed in the test (ZenMemes stays first), per the rule to fix a test that fails on the base commit.
+- 2026-12-11: queue fix: a worker (`FORUM_TEST_WORKER_RESULTS` set) always makes its own `v3-test-queue-<pid>` queue instead of inheriting the coordinator's. 36 of the 37 parallel failures went away; the remaining one was the `KnownInstancesTest` above.
+- 2026-12-11: discovery on the second rerun: `WriteApiSmokeTest::testOperatorRetryRepairsHistoricalCompletionAndRunsOnlySelectedTask` failed with "Timed out waiting for execution lock: /tmp/forum-rewrite-task-queue.lock". `scripts/task_queue.php` takes that lock without waiting, beside the queue file, and about 25 tests keep queue files directly in the system temp folder (read models via `tempnam(sys_get_temp_dir())` likewise share `/tmp/forum-rewrite.lock`). Rather than move every such path into its own directory, the coordinator now starts each worker with its own `TMPDIR`, which PHP's `sys_get_temp_dir()`, `tempnam()` and the subprocesses tests start all follow; it removes the folder when the worker exits. The worker's queue lives inside it. Kept short (`/tmp/v3w-<pid>-<n>`) because GnuPG homes go in it and gpg-agent's socket path has a length limit (the socket sits in the home here: no `/run/user`). Addition within scope (same harness, same cause class).
+- 2026-12-11: regression check: `tests/fixtures/test_runner_isolation.php` (two classes that each report and write to their worker's temp folder and queue) and `TestRunnerBehaviorTest::testParallelWorkersEachGetTheirOwnTemporaryFolderAndTaskQueue`, which checks the two workers' folders and queues differ from each other and from the calling runner's, and are gone after the run. `CONTRIBUTING.md` Tests notes the per-worker folder and queue.
 
 Study history:
 - 2026-12-11 UTC, intake and execution entry, scope v1. Projected whole cycle 0.3, R1/P2, single exposed Claude rater, after reproducing the failures and reading the runner's worker launch (inspection preceded the score).
+- 2026-12-11 UTC, closeout. Retrospective 0.3; delivered as scoped (the second shared path was found and fixed in the same place, no revision or split). Active work time not measured. Maintainer fit judgment pending.
 
-Outcome: pending.
+Outcome: `./v3 test --jobs=N` gives each worker process its own temporary folder (`TMPDIR=<system temp>/v3w-<coordinator pid>-<worker id>`, removed when the worker exits) and its own task queue inside it. The subset that failed 37 of 1379 with `--jobs=4` on main now passes 1380 of 1380 in parallel, as it does serially. Serial runs, the command lines of `./v3 test` and `./v3 fulltest`, and every test's own assertions are unchanged, except `KnownInstancesTest`, which failed on main in serial runs too and is fixed. No test is marked serial, skipped or disabled.
 
-Verification: pending.
+Verification (subset: the smoke set plus the 81 files in `tests/` that mention zenmemes, Gloss, the Zen strip, `FORUM_SITE_ID` or `SiteProfileRegistry`; `TestRunnerBehaviorTest` is in the smoke set):
 
-Final review: pending.
+| Run | Revision | Run | Passed | Failed |
+| --- | --- | --- | --- | --- |
+| serial | main `0229a6c` | 1379 | 1378 | 1 (`KnownInstancesTest::testShippedListOffersZenMemes`, also in parallel) |
+| `--jobs=4` | main `0229a6c` | 1379 | 1342 | 37 |
+| `--jobs=4` | queue fix only | 1379 | 1378 | 1 (the same `KnownInstancesTest`) |
+| `--jobs=4` ×2 | queue fix and test fix | 1380 | 1380 / 1379 | 0 / 1 (a task-queue lock timeout, see history) |
+| `--jobs=4` ×2 | final | 1380 | 1380, 1380 | 0, 0 |
+| serial | final | 1380 | 1380 | 0 |
 
-Commit/merge/publication status: planning commit pending; not pushed, merged or deployed.
+- `./v3 test TestRunnerBehaviorTest KnownInstancesTest`: 15 of 15. The new `TestRunnerBehaviorTest::testParallelWorkersEachGetTheirOwnTemporaryFolderAndTaskQueue` fails with `tests/run.php` from main and passes with this change.
+- No `v3w-*` folders left in the system temp folder after the runs.
+- `php -l` on the changed PHP files, `git diff --check`, `./v3 feedback check` (0 problems), `./v3 feedback index`.
+- Not run: `./v3 fulltest` and `./v3 test --all` (brief). `fulltest` is `--all --jobs=<cores>` through the same `runParallelUnits()`, so its workers get the same isolation; whether the whole suite now passes in parallel is the maintainer's next `fulltest`. Other worktrees in this container ran tests at the same time, so the parallel runs above were under shared load; the per-worker folder also keeps those runs from colliding with these.
+
+Final review: diff limited to `tests/run.php`, a new runner fixture, `TestRunnerBehaviorTest`, `KnownInstancesTest`, the Tests paragraph in `CONTRIBUTING.md`, this record, the index, ledger, debug log, the item and the feedback index. No production code, dependency, schema or deployment change. `removeTestTree()` does not follow links out of the worker's folder.
+
+Commit/merge/publication status: planning commit `d03f19886`; completion commit pending at the time of writing (see the PR); not pushed, merged or deployed.
 
 Attribution: Claude, 2026-12-11 UTC.
