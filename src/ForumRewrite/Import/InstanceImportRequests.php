@@ -9,7 +9,7 @@ use PDO;
 
 /**
  * Queues `instance_import` tasks and reads their state for the pages that start imports from
- * a browser: Tools → Import (ImportController) and the local start page
+ * a browser: Tools → Import (ImportController) and the Local development page
  * (LocalDevelopmentPageController). Each page enforces its own guard before calling this;
  * nothing here decides who may import.
  */

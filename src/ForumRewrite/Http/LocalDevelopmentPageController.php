@@ -9,7 +9,7 @@ use ForumRewrite\Import\LastImportSummary;
 use ForumRewrite\Support\LocalDevelopmentImport;
 
 /**
- * The local start page (`/` and `/local/` under `./v3 start`). Its import card queues the same
+ * The Local development page (`/local/` under `./v3 start`). Its import card queues the same
  * `instance_import` task as Tools → Import and shows the same progress; the guard here is the
  * local one (LocalDevelopmentImport::authorize), not an operator session.
  */
