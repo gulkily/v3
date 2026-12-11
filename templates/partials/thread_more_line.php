@@ -1,16 +1,5 @@
-<?php
-/**
- * One more line under a board thread while the board's π is on (dialog_pi cycle): its tags, when it
- * was last active and its score. Only data the board row already has.
- *
- * @var array<string, mixed> $thread
- */
-if (!\ForumRewrite\View\LayerSetting::active()) {
-    return;
-}
-$moreTags = array_values(array_unique(array_filter(
-    array_merge((array) ($thread['board_tags'] ?? []), (array) ($thread['thread_labels'] ?? [])),
-    static fn ($tag): bool => is_string($tag) && $tag !== '' && !in_array($tag, ['general', 'identity'], true),
-)));
-?>
-  <p class="meta thread-row__more layer-advanced"><?php foreach ($moreTags as $moreTag): ?><a href="/tags/<?= $e(rawurlencode($moreTag)) ?>">#<?= $e($moreTag) ?></a> <?php endforeach; ?><?= $moreTags !== [] ? '· ' : '' ?>last active <?= $shortDate((string) ($thread['last_activity_at'] ?? $thread['root_post_created_at'] ?? '')) ?> · score <?= (int) ($thread['score_total'] ?? 0) ?></p>
+<?php /* Generated from templates/definitions/thread_more_line.html by ./v3 render-definitions. Edit the definition, not this file. */ use ForumRewrite\View\RenderDefinitions\Runtime as RD; ?>
+<?php if (RD::truthy(\ForumRewrite\View\LayerSetting::active())): ?>
+<?php $tags = RD::moreTags(($thread ?? null)); ?>
+  <p class="meta thread-row__more layer-advanced"><?php foreach ((array) $tags as $tag): ?><a href="/tags/<?= $e(rawurlencode(RD::s($tag))) ?>">#<?= $e($tag) ?></a> <?php endforeach; ?><?php if (RD::truthy($tags)): ?>· <?php endif; ?>last active <?= $shortDate(RD::s((($thread['last_activity_at'] ?? null) ?? ($thread['root_post_created_at'] ?? null)))) ?> · score <?= ((int) ($thread['score_total'] ?? null)) ?></p>
+<?php endif; ?>

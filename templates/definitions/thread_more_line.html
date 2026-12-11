@@ -1,0 +1,6 @@
+{# One more line under a board thread while the board's π is on (dialog_pi cycle): its tags, when it
+   was last active and its score. Only data the board row already has. Data: thread. #}
+{% if layerActive() %}
+{% set tags = moreTags(thread) %}
+  <p class="meta thread-row__more layer-advanced">{% for tag in tags %}<a href="/tags/{{ urlencode(tag) }}">#{{ tag }}</a> {% endfor %}{% if tags %}· {% endif %}last active {{{ shortDate(str(coalesce(thread.last_activity_at, thread.root_post_created_at))) }}} · score {{{ int(thread.score_total) }}}</p>
+{% endif %}

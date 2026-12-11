@@ -172,7 +172,7 @@
         const timedOut = error && error.name === "TimeoutError";
         const message = timedOut
           ? "Approval took too long. It may still go through: reload the page to check before trying again."
-          : (error instanceof Error && error.message ? error.message : "Unable to approve user. Try again.");
+          : window.ForumFailureDetails.message(error, "Unable to approve user. Try again.");
         const details = failureDetails({
           step: (error && error.step) || step,
           error: error instanceof Error ? `${error.name}: ${error.message}` : String(error),
@@ -228,8 +228,9 @@
         window.location.assign(`${profileBase}${encodeURIComponent(profileSlug)}?approval=success&post_id=${postId}&commit=${commitSha}`);
       } catch (error) {
         if (feedback) {
-          feedback.textContent = error instanceof Error ? error.message : "Unable to approve user.";
+          feedback.textContent = window.ForumFailureDetails.message(error, "Unable to approve user.");
           feedback.hidden = false;
+          window.ForumFailureDetails.networkDetails(feedback, error, { step: "approve " + profileSlug });
         }
         if (button) {
           button.disabled = false;

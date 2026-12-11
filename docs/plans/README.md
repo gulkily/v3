@@ -9,6 +9,8 @@ workflow meaning. Missing steps are not reconstructed. Standalone assessments,
 checklists, and proposals remain at the top level or in the collections below.
 
 ## Awaiting review before merge
+- [Lists from the device](device_lists/device_lists_step1_solution_assessment.md) — item 2 of the [device-first checklist](device_first_checklist.md): Step 1 approved (Option D, one render definition compiled into PHP and JavaScript), split into `render_definitions`, `device_lists` and `device_lists_more`.
+- [Render definitions](render_definitions/render_definitions_step2_feature_description.md) — item 2a: one definition per board row, compiled into PHP and JavaScript; pages unchanged. Step 2 approved.
 - [End-of-page spacer after the reply card](reply_spacer_outside_card/reply_spacer_outside_card_one_shot.md) — one-shot: the blank space that keeps the page from jumping sits below the reply card instead of inside its border.
 - [Empty reply box swallows the next click](reply_blur_drawer_click/reply_blur_drawer_click_one_shot.md) — one-shot: collapsing the empty reply box waits for the click to finish, so the activity drawer opens on the first click and the page doesn't jump.
 - [Layer failure details](layer_failure_details/layer_failure_details_one_shot.md) — one-shot: a failed π switch names the stylesheet URL, page, time, version, trigger, and probes the URL for the HTTP status the error event hides.
@@ -926,3 +928,4 @@ and repair its navigation and affected references. See the
 - [Close untriaged items that are already built](close_built_untriaged/close_built_untriaged_one_shot.md) — one-shot: a sweep of the 271 untriaged items from before Dec 1 closes 11 that are built and notes 5 more (Dec 2026).
 - [Tag Unlocks labels read in the press's direction](tag_unlock_labels/tag_unlock_labels_one_shot.md) — one-shot: a labelled tag reads `claim → #claimed` on Tag Unlocks and in its preview, not `claimed → claim` (PF-20261210-B07, Dec 2026).
 - [Retracted placeholder shows no author or time](retracted_byline/retracted_byline_one_shot.md) — one-shot: a deleted post's placeholder card, on thread, post, paned and reply pages, carries no byline, author or time attributes, and never joins its author's run (PF-20261104-B28, Dec 2026).
+- [Plain words when a request gets no answer](network_error_message/network_error_message_one_shot.md) — one-shot: "Load failed", "Failed to fetch" and "NetworkError when attempting to fetch resource." become "Couldn't reach the server. Check your connection and try again." with the browser's words in Details, through one helper loaded on every page (PF-20261104-F64, Dec 2026).
