@@ -253,6 +253,7 @@ Where items came from and what is not yet folded in: [history](HISTORY.md).
 
 | Item | Title | Workflow | Evidence | Estimate | Impact | Sources |
 | --- | --- | --- | --- | --- | --- | --- |
+| [PF-20261104-B28](items/PF-20261104-B28.txt) | Retracted placeholder leaks author and time | blocked | locally-verified | 0.1 | 0.3 | 1 |
 | [PF-20261111-B17](items/PF-20261111-B17.txt) | Thread links redirect to a trailing slash | blocked | deployed | 0.1 | 0.05 | 2 |
 | [PF-20261129-B06](items/PF-20261129-B06.txt) | Quill leaves a reset handshake unresolved | blocked | locally-verified | 0.2 | 0.3 | 48 |
 | [PF-20261201-B01](items/PF-20261201-B01.txt) | Quill --resume refuses the key options agents add | blocked | locally-verified | — | — | 10 |
@@ -302,7 +303,6 @@ Where items came from and what is not yet folded in: [history](HISTORY.md).
 | [PF-20261104-B25](items/PF-20261104-B25.txt) | Retweet clipping looks suboptimal | untriaged | unknown | 0.2 | 0.1 | 4 |
 | [PF-20261104-B26](items/PF-20261104-B26.txt) | Discard draft resets default tags | untriaged | unknown | 0.05 | 0.05 | 1 |
 | [PF-20261104-B27](items/PF-20261104-B27.txt) | Doc search pending feedback and speed | untriaged | unknown | 0.2 | 0.1 | 1 |
-| [PF-20261104-B28](items/PF-20261104-B28.txt) | Retracted placeholder leaks author and time | untriaged | unknown | 0.1 | 0.3 | 1 |
 | [PF-20261104-B29](items/PF-20261104-B29.txt) | Temporary unavailability after deploy | untriaged | unknown | 0.3 | 0.3 | 2 |
 | [PF-20261104-B30](items/PF-20261104-B30.txt) | GPG helper previously working now fails | untriaged | unknown | 0.1 | 0.05 | 2 |
 | [PF-20261104-B31](items/PF-20261104-B31.txt) | Deduplicate like attribution by user | untriaged | unknown | 0.05 | 0.15 | 3 |

@@ -13,6 +13,10 @@ $isThreadPostContinuation = function (array $previousPost, array $post, int $win
     if ($previousAuthor === 'reply-agent' || $author === 'reply-agent') {
         return false;
     }
+    // A retracted post stands alone: merged into a run, it would say who wrote it.
+    if (($previousPost['retracted_at'] ?? null) !== null || ($post['retracted_at'] ?? null) !== null) {
+        return false;
+    }
     try {
         $previousTime = new DateTimeImmutable((string) ($previousPost['created_at'] ?? ''));
         $time = new DateTimeImmutable((string) ($post['created_at'] ?? ''));
