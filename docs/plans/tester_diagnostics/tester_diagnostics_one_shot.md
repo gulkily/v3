@@ -76,6 +76,6 @@ Verification:
 
 Final review: diff limited to the new page class, template, script and test; the front controller's route; one Tools registry entry and its test count; three icon rules and one sizing selector; concepts, this record, the index, ledger, debug log, the basic-first pointer and the item. No dependency (delta zero), schema, storage, service worker or deployment change.
 
-Commit/merge/publication status: planning `b2d73931b`; completion commit pending at the time of writing; not pushed, merged or deployed.
+Commit/merge/publication status: planning `b2d73931b`; implementation and completion `b4bfdf365`; this hash is recorded in a later record-only commit. Not pushed, merged or deployed.
 
 Attribution: Claude, 2026-12-10 UTC.
