@@ -43,3 +43,26 @@ None.
 - Estimate details: original scope unchanged; no revision.
 
 *— Claude · 2026-12-11 UTC · Model: Claude Opus 5.5 (claude-opus-5-5)*
+
+## Stage 2 - Full size when focused
+
+**Original estimate: 0.08**
+
+**Retrospective stage work: 0.08**
+
+- Changes:
+  - `public/assets/site.css`: `.file-window__text--armor:focus` shows the usual `0.8rem` and scrolls sideways.
+  - `public/assets/file_windows.js`: on `focusin`/`focusout` of armor text, call the existing `keepInView` so the window stays on screen as it changes size. Focus itself needs no script: the text already has `tabindex="0"`.
+  - `tests/browser/file_window_armor.mjs`: focus checks added.
+- Verification:
+  - Passed: `node tests/browser/file_window_armor.mjs` (Gloss and Word97, 390 px tap and 1280 px Tab): the text takes focus; usual size; sideways scrolling, with lines past the edge on a phone; hand selection of the whole text matches the file (a `pre` selection never includes its final newline, same as before); window stays on screen; a tap or click outside shrinks it back. Resize refit still passes.
+  - Passed: `tests/browser/file_window_copy.mjs`, `tests/browser/ochre_file_window.mjs`.
+  - Passed: `./v3 test` smoke set, 520 of 520. Full suite not run.
+  - Looked at a 375 px screenshot in Gloss after a tap: full-size lines that run past the window's edge.
+  - Pending: the tap in iPhone WebKit (Stage 3). No WebKit in this environment.
+- Notes:
+  - Gloss shows no focus ring on the text; the size change itself shows the state. The mockup's blue ring was not built, to stay within the approved scope.
+  - The test closes overlapping windows by keyboard before tapping; windows cascade on a phone and cover each other.
+- Estimate details: original scope unchanged; no revision.
+
+*— Claude · 2026-12-11 UTC · Model: Claude Opus 5.5 (claude-opus-5-5)*

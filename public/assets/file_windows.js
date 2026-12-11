@@ -28,7 +28,8 @@
   // OpenPGP armor (keys, signatures) keeps its real lines instead of wrapping
   // into a zigzag on a phone: the text shrinks just enough for its widest line
   // to fit, never past its usual size. Measured in the theme's own font, again
-  // whenever the browser window resizes.
+  // whenever the browser window resizes. While the text has focus (a tap or
+  // Tab), site.css shows it at the usual size, scrolling sideways.
   function fitArmor(text) {
     text.style.removeProperty('--file-window-fit');
     const need = text.scrollWidth;
@@ -44,6 +45,15 @@
     const armor = /^\s*-----BEGIN PGP /.test(value);
     text.classList.toggle('file-window__text--armor', armor);
     if (armor) fitArmor(text);
+  }
+
+  // The window grows or shrinks as the text switches size; keep it on screen.
+  document.addEventListener('focusin', settle);
+  document.addEventListener('focusout', settle);
+  function settle(event) {
+    const dialog = event.target.classList && event.target.classList.contains('file-window__text--armor')
+      ? event.target.closest('dialog.file-window') : null;
+    if (dialog) keepInView(dialog);
   }
 
   window.addEventListener('resize', function () {

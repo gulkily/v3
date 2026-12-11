@@ -3131,6 +3131,12 @@ section.music-page > a.music-listen .meta {
   overflow-wrap: normal;
 }
 
+/* Focused: the usual size, scrolling sideways along the lines. */
+.file-window__text--armor:focus {
+  overflow-x: auto;
+  font-size: 0.8rem;
+}
+
 /* Photo details the poster chose to attach, under the post's image (ImageReference::photoDetails).
    Two or more fold behind a closed "Photo details" row; one stays visible. */
 .post-photo-details-disclosure { display: block; }

@@ -87,9 +87,45 @@ try {
         else assert.equal(got.size, usual, `${name} at usual size on a wide screen (${where})`);
       }
 
+      // Focus (a tap, or Tab from the close button) shows the usual size,
+      // scrolling sideways; leaving the text shrinks it again.
+      for (const name of ['key.asc', 'post.txt']) {
+        await page.locator(`dialog.file-window[open]:has(h2:text-is("${name}")) .file-window__close`).press("Enter");
+      }
+      const sig = page.locator('dialog.file-window[open]:has(h2:text-is("post.txt.asc")) .file-window__text');
+      const fitted = (await measure(sig)).size;
+      if (mobile) await sig.tap();
+      else {
+        await page.locator('dialog.file-window[open]:has(h2:text-is("post.txt.asc")) .file-window__close').focus();
+        await page.keyboard.press('Tab');
+      }
+      assert.equal(await sig.evaluate(el => document.activeElement === el), true, `text takes focus (${where})`);
+      const focused = await sig.evaluate(el => ({
+        size: parseFloat(getComputedStyle(el).fontSize),
+        scroll: getComputedStyle(el).overflowX,
+        wider: el.scrollWidth > el.clientWidth,
+      }));
+      assert.equal(focused.size, usual, `focused text at usual size (${where})`);
+      assert.equal(focused.scroll, 'auto', `focused text scrolls sideways (${where})`);
+      if (mobile) assert.equal(focused.wider, true, `focused lines run past the edge on a phone (${where})`);
+      // A selection of a <pre> never carries its final newline (as before).
+      const selected = await sig.evaluate(el => {
+        const range = document.createRange();
+        range.selectNodeContents(el);
+        getSelection().removeAllRanges();
+        getSelection().addRange(range);
+        return String(getSelection());
+      });
+      assert.equal(selected, signature.trimEnd(), `hand selection exact while focused (${where})`);
+      const box = await sig.evaluate(el => el.closest('dialog').getBoundingClientRect().toJSON());
+      assert.ok(box.right <= width && box.bottom <= 800, `window stays on screen when focused (${where})`);
+      if (mobile) await page.touchscreen.tap(5, 790); else await page.mouse.click(5, 790);
+      assert.equal(await sig.evaluate(el => document.activeElement === el), false, `tap outside leaves the text (${where})`);
+      assert.equal((await measure(sig)).size, fitted, `text shrinks back after focus leaves (${where})`);
+
       if (mobile) {
         // Rotation: a wider window refits, and the lines grow but still fit.
-        const text = page.locator('dialog.file-window[open]:has(h2:text-is("key.asc")) .file-window__text');
+        const text = sig;
         const before = (await measure(text)).size;
         await page.setViewportSize({ width: 700, height: 390 });
         await page.waitForFunction(() => true);
