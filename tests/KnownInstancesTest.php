@@ -11,7 +11,8 @@ final class KnownInstancesTest
 {
     public function testShippedListOffersZenMemes(): void
     {
-        assertSame([['name' => 'zenmemes', 'title' => 'ZenMemes', 'url' => 'https://zenmemes.com']], KnownInstances::all());
+        // The list grows (MIT Rap Club was added later); ZenMemes stays first.
+        assertSame(['name' => 'zenmemes', 'title' => 'ZenMemes', 'url' => 'https://zenmemes.com'], KnownInstances::all()[0]);
         assertSame('https://zenmemes.com', (new InstanceSourceResolver())->resolve('zenmemes'));
         assertSame('https://zenmemes.com', (new InstanceSourceResolver())->resolve('ZenMemes'));
     }

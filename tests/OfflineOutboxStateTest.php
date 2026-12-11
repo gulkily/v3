@@ -62,6 +62,23 @@ NODE);
         assertStringContains('outbox-reaction-', $result['intentId']);
     }
 
+    public function testEveryStateButSendingCanBeDiscarded(): void
+    {
+        $result = $this->runStateScript(<<<'NODE'
+const api = window.forumOutbox;
+const discardable = {};
+for (const state of api.states) {
+  discardable[state] = api.canDiscard(api.createItem({ id: 'intent-' + state, action: 'reply', state }));
+}
+process.stdout.write(JSON.stringify({ discardable }));
+NODE);
+
+        foreach ($result['discardable'] as $state => $canDiscard) {
+            assertSame($state !== 'sending', $canDiscard);
+        }
+        assertSame(9, count($result['discardable']));
+    }
+
     public function testInvalidActionAndStateAreRejected(): void
     {
         $result = $this->runStateScript(<<<'NODE'

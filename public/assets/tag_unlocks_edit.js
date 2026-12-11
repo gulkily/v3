@@ -109,7 +109,8 @@
       saveButton.disabled = previewed === null;
       setStatus("");
     }).catch(function (error) {
-      setStatus(error.message, true);
+      setStatus(window.ForumFailureDetails.message(error), true);
+      window.ForumFailureDetails.networkDetails(status, error, { step: "preview tag sets" });
     }).finally(function () {
       busy = false;
     });
@@ -144,7 +145,8 @@
       setStatus(saved.wrote_record === "no" ? "No change." : "Saved.");
       window.location.reload();
     }).catch(function (error) {
-      setStatus(error.message, true);
+      setStatus(window.ForumFailureDetails.message(error), true);
+      window.ForumFailureDetails.networkDetails(status, error, { step: "save tag sets" });
       saveButton.disabled = false;
     }).finally(function () {
       busy = false;

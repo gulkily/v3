@@ -1,9 +1,9 @@
 ID: PF-20261111-F24
 Title: Clear the Outbox from the UI
 Kind: feature
-Workflow: untriaged
+Workflow: blocked
 Created: 2026-11-11
-Evidence: unknown
+Evidence: locally-verified
 Estimate: 0.1
 Impact: 0.1
 
@@ -17,3 +17,4 @@ Sources:
 Notes:
 Intake: docs/feedback/triage/2026-11-11_proposals.txt (approved by maintainer 2026-11-14). Local snapshot review only; reported runtime/device conditions were not replayed.
 Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only; impact awaits the maintainer): effort 0.1, impact 0.1. Outbox.
+2026-12-11: built on branch feat/outbox-clear-all (one-shot, docs/plans/outbox_clear_all/outbox_clear_all_one_shot.md): Tools → Outbox gets Clear all, hidden when nothing can go, which asks "Discard N Outbox items?" and removes every item not being sent. Blocked until merged, deployed and tried in production. Verified with node tests only; no browser run.

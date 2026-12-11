@@ -390,6 +390,7 @@ final class ToolsPageController
                 '/assets/outbox_store.js',
                 '/assets/outbox_storage.js',
                 '/assets/outbox_sender.js',
+                '/assets/failure_details.js',
                 '/assets/outbox.js',
             ],
         );

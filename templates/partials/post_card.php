@@ -5,7 +5,10 @@ $agentReplyStatus = is_array($agentReply) ? (string) ($agentReply['status'] ?? '
 $agentReplyModeLabel = is_array($agentReply) ? (string) ($agentReply['response_mode_label'] ?? '') : '';
 $agentReplyFeedbackSubject = $agentReplyModeLabel !== '' ? $agentReplyModeLabel : 'Agent reply';
 $agentReplyWork = (string) ($agentReplyWorkByPostId[$post['post_id']] ?? '');
-$isAgentPost = (string) ($post['author_label'] ?? '') === 'reply-agent';
+// A retracted post's placeholder shows no author or time: no byline, no author, time or age attributes,
+// and no agent marks (PF-20261104-B28). Its anchor and post id stay, so links and reply trees still work.
+$isRetracted = ($post['retracted_at'] ?? null) !== null;
+$isAgentPost = !$isRetracted && (string) ($post['author_label'] ?? '') === 'reply-agent';
 $viewerCanRequestAgentReply = (bool) ($viewerCanRequestAgentReply ?? $viewerCanSeePostAnalysis ?? false);
 $showAgentReplyRequestButton = $viewerCanRequestAgentReply && !$isAgentPost && !is_array($agentReply);
 $agentReplyFeedbackText = '';
@@ -25,7 +28,6 @@ if ($agentReplyPostedId !== '') {
 }
 $agentReplyIsUnfinished = $agentReplyPostedId === ''
     && in_array($agentReplyStatus, ['requested', 'pending', 'complete', 'posting'], true);
-$isRetracted = ($post['retracted_at'] ?? null) !== null;
 // Tags this reply's thread unlocks (resources/tagsets.txt), e.g. resolved/closed on #issue replies.
 $unlockedPostTags = (($tagUnlocksEnabled ?? false) && isset($thread) && is_array($thread) && !$isRetracted
     && ($post['thread_id'] ?? '') !== '' && (string) $post['post_id'] !== (string) ($thread['root_post_id'] ?? ''))
@@ -71,14 +73,14 @@ try {
 } catch (\Exception) {
     $postTimeLabel = '';
 }
-$hoverTimeLabel = $isRunTail ? '' : $postTimeLabel;
+$hoverTimeLabel = $isRunTail || $isRetracted ? '' : $postTimeLabel;
 ?>
 <?php
 // A continuation's meta (when shown, i.e. it's the run's tail) reads as a trailing caption for the
 // whole merged run, so it renders after the body. A standalone reply's meta keeps the ordinary
 // byline-above-body order.
 $metaLine = '';
-if ($isRunTail) {
+if ($isRunTail && !$isRetracted) {
     $metaLine = '<p class="meta" data-post-byline>' . $rowMeta($post, 'created_at', !$isPledgeRow);
     if ($postFoldable) {
         $metaLine .= ' <span class="post-resolution-state" data-role="post-state-label"' . ($postStateLabel === '' ? ' hidden' : '') . '>' . $e($postStateLabel) . '</span>';
@@ -92,7 +94,7 @@ if ($isRunTail) {
     $metaLine .= '</p>';
 }
 ?>
-<article id="<?= $e($postAnchorId) ?>" class="card post-card<?= $isPledgeRow ? ' pledge-row' : '' ?><?= $isAgentPost ? ' agent-authored-post' : '' ?><?= $isContinuation ? ' continuation' : '' ?><?= $isRunTail ? '' : ' meta-deferred' ?>" data-heat="<?= $heat($post['created_at'] ?? null) ?>" data-post-id="<?= $e($post['post_id']) ?>"<?= isset($replyDepth) && $replyDepth > 0 ? ' data-reply-depth="' . (int) $replyDepth . '" style="margin-left:' . min((int) $replyDepth, \ForumRewrite\View\ReplyTree::MAX_INDENT_DEPTH) . 'rem"' : '' ?><?= $postResolution !== null ? ' data-resolution="' . $e($postResolution) . '"' : '' ?> data-author="<?= $e((string) ($post['author_label'] ?? '')) ?>"<?= $hoverTimeLabel !== '' ? ' data-time="' . $e($hoverTimeLabel) . '"' : '' ?><?= $isAgentPost ? ' data-agent-authored="reply-agent"' : '' ?><?= $agentReplyPostedId !== '' ? ' data-agent-reply-posted-id="' . $e($agentReplyPostedId) . '"' : '' ?><?= $agentReplyWork !== '' ? ' data-agent-reply-work="' . $e($agentReplyWork) . '"' : '' ?><?= ($agentReply['response_mode'] ?? '') === 'scripture_oriented_analysis' && in_array($agentReplyStatus, ['requested', 'pending', 'complete', 'posting'], true) ? ' data-scripture-pending="1"' : '' ?>>
+<article id="<?= $e($postAnchorId) ?>" class="card post-card<?= $isPledgeRow ? ' pledge-row' : '' ?><?= $isAgentPost ? ' agent-authored-post' : '' ?><?= $isContinuation ? ' continuation' : '' ?><?= $isRunTail ? '' : ' meta-deferred' ?>"<?= $isRetracted ? '' : ' data-heat="' . $heat($post['created_at'] ?? null) . '"' ?> data-post-id="<?= $e($post['post_id']) ?>"<?= isset($replyDepth) && $replyDepth > 0 ? ' data-reply-depth="' . (int) $replyDepth . '" style="margin-left:' . min((int) $replyDepth, \ForumRewrite\View\ReplyTree::MAX_INDENT_DEPTH) . 'rem"' : '' ?><?= $postResolution !== null ? ' data-resolution="' . $e($postResolution) . '"' : '' ?><?= $isRetracted ? '' : ' data-author="' . $e((string) ($post['author_label'] ?? '')) . '"' ?><?= $hoverTimeLabel !== '' ? ' data-time="' . $e($hoverTimeLabel) . '"' : '' ?><?= $isAgentPost ? ' data-agent-authored="reply-agent"' : '' ?><?= $agentReplyPostedId !== '' ? ' data-agent-reply-posted-id="' . $e($agentReplyPostedId) . '"' : '' ?><?= $agentReplyWork !== '' ? ' data-agent-reply-work="' . $e($agentReplyWork) . '"' : '' ?><?= ($agentReply['response_mode'] ?? '') === 'scripture_oriented_analysis' && in_array($agentReplyStatus, ['requested', 'pending', 'complete', 'posting'], true) ? ' data-scripture-pending="1"' : '' ?>>
 <?php if ($isPledgeRow): ?>
 <details class="post-resolution pledge-row-fold" data-role="pledge-row">
   <summary class="post-resolution-summary pledge-row-summary" data-role="pledge-row-summary"><?= $partial('partials/pledge_amount.php', ['post' => $post, 'pledgePart' => 'row']) ?></summary>

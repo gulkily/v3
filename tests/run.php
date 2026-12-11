@@ -20,7 +20,10 @@ putenv('FORUM_WAIT_PAGE_AUTO_REFRESH=0');
 
 // Tests must not see the checkout's own task queue: `./v3 start` keeps its worker heartbeat
 // fresh, which changes how pages recover the read model. Tests that need a queue set their own.
-if (getenv('FORUM_TASK_QUEUE_DATABASE_PATH') === false) {
+// Each parallel worker (FORUM_TEST_WORKER_RESULTS, below) gets its own too, rather than the
+// coordinator's: a test that runs the queue executor makes the heartbeat fresh, and pages in
+// other workers would then hand their rebuild to a worker that never comes.
+if (getenv('FORUM_TASK_QUEUE_DATABASE_PATH') === false || (string) getenv('FORUM_TEST_WORKER_RESULTS') !== '') {
     $testQueueDirectory = sys_get_temp_dir() . '/v3-test-queue-' . getmypid();
     putenv('FORUM_TASK_QUEUE_DATABASE_PATH=' . $testQueueDirectory . '/internal_tasks.sqlite3');
     register_shutdown_function(static function () use ($testQueueDirectory): void {
@@ -213,6 +216,7 @@ $testFiles = [
     __DIR__ . '/YoutubeOembedTitleFetcherTest.php',
     __DIR__ . '/MediaEmbedBeaconTemplatesTest.php',
     __DIR__ . '/ThreadRootCardRepeatedTitleTest.php',
+    __DIR__ . '/RetractedPlaceholderMetadataTest.php',
     __DIR__ . '/MediaEmbedPreviewControllerTest.php',
     __DIR__ . '/MediaEmbedInlinePlayerScriptTest.php',
     __DIR__ . '/PostRetractionScriptTest.php',
@@ -796,6 +800,13 @@ function runParallelUnits(array $units, int $jobs): array
             $files = ['out' => "{$scratch}/{$id}.out", 'err' => "{$scratch}/{$id}.err", 'results' => "{$scratch}/{$id}.results"];
             $environment = getenv() + [];
             $environment['FORUM_TEST_WORKER_RESULTS'] = $files['results'];
+            // Each worker gets its own temporary folder. Many tests keep read models and queues
+            // directly in the temporary folder, and the locks beside them (forum-rewrite.lock,
+            // forum-rewrite-task-queue.lock) would otherwise be shared with every other worker. Kept short: GnuPG homes go in it,
+            // and an agent socket path has a length limit.
+            $temp = sys_get_temp_dir() . '/v3w-' . getmypid() . '-' . $id;
+            @mkdir($temp, 0700, true);
+            $environment['TMPDIR'] = $temp;
             $process = proc_open(
                 [PHP_BINARY, $script, ...$unit['args']],
                 [0 => ['file', '/dev/null', 'r'], 1 => ['file', $files['out'], 'w'], 2 => ['file', $files['err'], 'w']],
@@ -805,9 +816,10 @@ function runParallelUnits(array $units, int $jobs): array
             );
             if (!is_resource($process)) {
                 $failures[] = "{$unit['label']} - could not start a test worker";
+                removeTestTree($temp);
                 continue;
             }
-            $GLOBALS['testWorkers'][$id] = ['process' => $process, 'unit' => $unit, 'files' => $files];
+            $GLOBALS['testWorkers'][$id] = ['process' => $process, 'unit' => $unit, 'files' => $files, 'temp' => $temp];
         }
         foreach ($GLOBALS['testWorkers'] as $id => $worker) {
             $status = proc_get_status($worker['process']);
@@ -835,6 +847,7 @@ function runParallelUnits(array $units, int $jobs): array
             foreach ($worker['files'] as $file) {
                 @unlink($file);
             }
+            removeTestTree($worker['temp']);
         }
         if ($GLOBALS['testWorkers'] !== []) {
             usleep(20000);
@@ -842,6 +855,22 @@ function runParallelUnits(array $units, int $jobs): array
     }
     @rmdir($scratch);
     return [$runCount, $results, $durations, $failures];
+}
+
+/** Removes a worker's temporary folder and whatever its tests left there; never follows a link out. */
+function removeTestTree(string $path): void
+{
+    if (is_link($path) || !is_dir($path)) {
+        @unlink($path);
+        return;
+    }
+    @chmod($path, 0700);
+    foreach (scandir($path) ?: [] as $name) {
+        if ($name !== '.' && $name !== '..') {
+            removeTestTree($path . '/' . $name);
+        }
+    }
+    @rmdir($path);
 }
 
 function smokeListPath(): string

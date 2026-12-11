@@ -1429,6 +1429,18 @@ PHP;
         assertStringContains('Seeded approval for openpgp:0168ff20eb09c3ea6193bd3c92a73aa7d20a0954', implode("\n", $output));
         assertTrue(is_file($repositoryRoot . '/records/approval-seeds/openpgp-0168ff20eb09c3ea6193bd3c92a73aa7d20a0954.txt'));
         assertStringContains('Approved: yes', $profile);
+
+        // An identity ID names the same profile as its slug (PF-20261111-F50).
+        $byIdentity = $this->render($application, '/api/get_profile?identity_id=openpgp%3A0168FF20EB09C3EA6193BD3C92A73AA7D20A0954');
+        assertSame(200, http_response_code());
+        assertSame($profile, $byIdentity);
+        assertStringContains('Profile-Slug: openpgp-0168ff20eb09c3ea6193bd3c92a73aa7d20a0954', $byIdentity);
+        $unknown = $this->render($application, '/api/get_profile?identity_id=openpgp%3A' . str_repeat('ab', 20));
+        assertSame(404, http_response_code());
+        assertSame("profile not found\n", $unknown);
+        $unnamed = $this->render($application, '/api/get_profile');
+        assertSame(400, http_response_code());
+        assertStringContains('profile_slug=openpgp-<fingerprint> or identity_id=openpgp:<fingerprint>', $unnamed);
     }
 
     public function testApproveShortcutSeedsIdentity(): void
@@ -4025,10 +4037,13 @@ PHP;
         assertStringContains('data-outbox', $outbox);
         assertStringContains('data-role="outbox-status"', $outbox);
         assertStringContains('data-role="outbox-items"', $outbox);
+        // Clear all is in the static HTML, hidden until outbox.js finds items it may discard.
+        assertStringContains('<p data-role="outbox-clear-row" hidden><button type="button" data-role="outbox-clear">Clear all</button></p>', $outbox);
         assertStringContains('class="nav-link is-active" href="/tools/outbox/"', $outbox);
         assertFingerprintedAsset($outbox, 'outbox_store.js');
         assertFingerprintedAsset($outbox, 'outbox_storage.js');
         assertFingerprintedAsset($outbox, 'outbox_sender.js');
+        assertFingerprintedAsset($outbox, 'failure_details.js');
         assertFingerprintedAsset($outbox, 'outbox.js');
         assertStringContains('href="/tools/outbox/"', $tools);
         assertStringContains('Outbox', $tools);
