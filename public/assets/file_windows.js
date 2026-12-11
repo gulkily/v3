@@ -25,6 +25,34 @@
     dialog.style.top = Math.round(Math.max(EDGE, Math.min(box.top, height - EDGE - box.height))) + 'px';
   }
 
+  // OpenPGP armor (keys, signatures) keeps its real lines instead of wrapping
+  // into a zigzag on a phone: the text shrinks just enough for its widest line
+  // to fit, never past its usual size. Measured in the theme's own font, again
+  // whenever the browser window resizes.
+  function fitArmor(text) {
+    text.style.removeProperty('--file-window-fit');
+    const need = text.scrollWidth;
+    const room = text.clientWidth;
+    if (!need || !room || need <= room) return;
+    const usual = parseFloat(getComputedStyle(text).fontSize);
+    text.style.setProperty('--file-window-fit', (Math.floor(usual * room / need * 100) / 100) + 'px');
+  }
+
+  function showText(dialog, value) {
+    const text = dialog.querySelector('.file-window__text');
+    text.textContent = value;
+    const armor = /^\s*-----BEGIN PGP /.test(value);
+    text.classList.toggle('file-window__text--armor', armor);
+    if (armor) fitArmor(text);
+  }
+
+  window.addEventListener('resize', function () {
+    open.forEach(function (dialog) {
+      const text = dialog.querySelector('.file-window__text--armor');
+      if (text) { fitArmor(text); keepInView(dialog); }
+    });
+  });
+
   // Copies through a hidden read-only field (selected with setSelectionRange,
   // which iPhone Safari needs; 16px so it doesn't zoom), as the Prompts page
   // does. Used without the Clipboard API (plain HTTP, older browsers).
@@ -150,7 +178,7 @@
       const response = await fetch(link.href, { credentials: 'same-origin', headers: { Accept: 'text/plain' } });
       const type = response.headers.get('Content-Type') || '';
       if (!response.ok || !type.startsWith('text/plain')) throw new Error('not a text file');
-      dialog.querySelector('.file-window__text').textContent = await response.text();
+      showText(dialog, await response.text());
       dialog.querySelector('.file-window__copy').hidden = false;
       keepInView(dialog);
     } catch (error) {
