@@ -53,6 +53,9 @@ final class RenderDefinitionFixtures
         ], 'layer' => false];
         $cases['row_pending_chip_flag_off'] = ['partial' => 'partials/thread_row.php', 'data' => $page + ['thread' => self::threads()['pending']], 'layer' => false, 'flags' => ['FORUM_PENDING_CHIP_APPROVAL_ENABLED' => '0']];
         $cases['card_pending_chip_flag_off'] = ['partial' => 'partials/thread_card.php', 'data' => $page + ['thread' => self::threads()['pending']], 'layer' => false, 'flags' => ['FORUM_PENDING_CHIP_APPROVAL_ENABLED' => '0']];
+        $media = ['thread' => self::threads()['media_preview'], 'mediaEmbedsEnabled' => true] + $page;
+        $cases['card_media_embeds_on'] = ['partial' => 'partials/thread_card.php', 'data' => $media, 'layer' => false, 'flags' => ['FORUM_MEDIA_EMBEDS_ENABLED' => '1']];
+        $cases['row_media_embeds_on'] = ['partial' => 'partials/thread_row.php', 'data' => $media + ['rowPlayer' => '<div class="media-embed">player</div>', 'rowPlayerLink' => 'https://www.youtube.com/watch?v=dQw4w9WgXcQ', 'rowBare' => true], 'layer' => false, 'flags' => ['FORUM_MEDIA_EMBEDS_ENABLED' => '1']];
         $cases['thumbnail_srcset'] = ['partial' => 'partials/row_thumbnail.php', 'data' => [
             'thumbnail' => ['src' => '/images/a.jpg', 'srcset' => '/images/a.jpg 1x, /images/a@2x.jpg 2x', 'width' => 120, 'height' => 90], 'href' => '/threads/t-1',
         ], 'layer' => false];

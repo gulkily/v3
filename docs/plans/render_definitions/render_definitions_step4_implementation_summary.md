@@ -108,3 +108,23 @@ Status: Step 4 in progress
 - Estimate details: original scope: definition, excerpt rules, slots; smaller than estimated because the excerpt stayed on the server; no revision recorded before the work.
 
 *— Claude · 2026-12-10 UTC · Model: Claude Opus 5.5 (claude-opus-5-5)*
+
+## Stage 6 - The card row
+
+**Original estimate: 0.15**
+**Retrospective: 0.12**
+
+- Changes:
+  - `templates/definitions/thread_card.html`; `templates/partials/thread_card.php` is now compiled output (card boards and tag pages).
+  - Server pieces: `title`, `preview_has_embed`, `warm_beacon`, `preview` (`$br($plainText(...))`), `full_text`, `full_text_markdown`. Callers are unchanged: the preview stays inside the definition as a piece, so no caller passes it.
+  - Two more saved cases with media embeds on (`card_media_embeds_on`, `row_media_embeds_on`), generated from the templates as of Stage 1 (`e81d6cc`), covering the `<div>` preview branch and the warm beacon.
+- Verification:
+  - `./v3 test RenderDefinitionsParityTest RenderDefinitionsGoldenTest`: 5 run, 5 passed (58 saved cases).
+  - Old templates (Stage 1) against compiled ones, 12 extra renders with media embeds on and off: 0 differ.
+  - `./v3 test PresentationProfileMatrixTest BoardListTest TagOnlyLeafFilterTest TagPaginationTest TagScoreTest TagUnlocksTest TagsIndexMemoryTest TagsetsTest`: 74 run, 74 passed.
+- Notes:
+  - The data flag `fullText` and the local `showFullText` have different names: a local that shares a data name compiles to a bare `$name` in PHP and would warn when the caller leaves it out.
+  - Step 3 expected callers to pass the preview; keeping it a piece needed no caller change.
+- Estimate details: original scope: definition with slots, labels and pinned marker, three call sites; uncertainty low; no revision.
+
+*— Claude · 2026-12-10 UTC · Model: Claude Opus 5.5 (claude-opus-5-5)*

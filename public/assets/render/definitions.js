@@ -81,6 +81,79 @@
     return out;
   };
 
+  defs.thread_card = function (v, h) {
+    var rd = root.forumRender.rd;
+    var out = "";
+    var l_subject = rd.get(v, "subject");
+    var l_showFullText = rd.get(v, "showFullText");
+    var l_isPinned = rd.get(v, "isPinned");
+    var l_previewHasEmbed = rd.get(v, "previewHasEmbed");
+    var l_previewDuplicatesTitle = rd.get(v, "previewDuplicatesTitle");
+    l_subject = rd.piece(v, "title");
+    l_showFullText = (rd.truthy(rd.get(v, "fullText")) && (rd.get(v, "thread", "root_post_body") !== null));
+    l_isPinned = (rd.truthy(rd.get(v, "showPinnedMarker")) && rd.truthy(rd.contains(rd.get(v, "thread", "thread_labels"), "pinned")));
+    l_previewHasEmbed = rd.piece(v, "preview_has_embed");
+    l_previewDuplicatesTitle = ((rd.trim(rd.get(v, "thread", "body_preview")) === rd.trim(l_subject)) && !rd.truthy(l_previewHasEmbed));
+    out += "<article id=\"post-";
+    out += rd.e(rd.get(v, "thread", "root_post_id"));
+    out += "\" class=\"card thread-card\" data-heat=\"";
+    out += rd.s(h.heat(rd.get(v, "thread", "last_activity_at"), rd.int(rd.get(v, "thread", "reply_count"))));
+    out += "\">\n  <h2><a href=\"/threads/";
+    out += rd.e(rd.get(v, "thread", "root_post_id"));
+    out += "\">";
+    out += rd.e(l_subject);
+    out += "</a>";
+    if (rd.truthy(l_isPinned)) {
+      out += " <span class=\"pinned-thread-marker\">Pinned</span>";
+    }
+    out += "</h2>\n";
+    out += rd.s(rd.piece(v, "warm_beacon"));
+    out += "  <p class=\"meta\">";
+    out += rd.s(h.contentMeta(rd.get(v, "thread"), "root_post_created_at", ""));
+    out += "</p>\n";
+    out += defs.event_block(rd.merge(v, {}), h);
+    if ((rd.truthy(rd.get(v, "showLabels")) && rd.truthy(rd.get(v, "thread", "thread_labels")))) {
+      out += "  <p class=\"meta\">Labels: ";
+      out += rd.s(h.renderLabels(rd.get(v, "thread", "thread_labels")));
+      out += "</p>\n";
+    }
+    if ((rd.truthy(l_showFullText) && (rd.get(v, "thread", "retracted_at") === null))) {
+      out += "  <div class=\"body thread-card__body";
+      if (rd.truthy(rd.piece(v, "full_text_markdown"))) {
+        out += " post-markdown";
+      }
+      out += "\">";
+      out += rd.s(rd.piece(v, "full_text"));
+      out += "</div>\n";
+    } else if ((!rd.truthy(l_previewDuplicatesTitle) && (rd.get(v, "thread", "retracted_at") === null))) {
+      if (rd.truthy(l_previewHasEmbed)) {
+        out += "  <div class=\"thread-card__preview\">";
+        out += rd.s(rd.piece(v, "preview"));
+        out += "</div>\n";
+      } else {
+        out += "  <p class=\"thread-card__preview\">";
+        out += rd.s(rd.piece(v, "preview"));
+        out += "</p>\n";
+      }
+    }
+    if ((rd.int(rd.get(v, "thread", "reply_count")) > 0)) {
+      out += "  <p class=\"meta\">";
+      out += rd.s(rd.int(rd.get(v, "thread", "reply_count")));
+      out += " ";
+      if ((rd.int(rd.get(v, "thread", "reply_count")) === 1)) {
+        out += "reply";
+      } else {
+        out += "replies";
+      }
+      out += "</p>\n";
+    }
+    if (rd.truthy(rd.get(v, "rowMoreLine"))) {
+      out += defs.thread_more_line(rd.merge(v, {"thread": rd.get(v, "thread")}), h);
+    }
+    out += "</article>\n";
+    return out;
+  };
+
   defs.thread_more_line = function (v, h) {
     var rd = root.forumRender.rd;
     var out = "";
