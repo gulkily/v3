@@ -993,8 +993,7 @@
         text = await response.text();
       } catch (error) {
         // Safari reports every network-level failure as "Load failed"; say what happened instead.
-        throw retryableReactionError(
-          error && error.name === "AbortError" ? "The server took too long to answer." : "Couldn't reach the server.",
+        throw retryableReactionError(window.ForumFailureDetails.network(error, true),
           error && error.message ? `${error.name || "Error"}: ${error.message}` : "");
       } finally {
         if (timer) clearTimeout(timer);

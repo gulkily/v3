@@ -34,6 +34,14 @@ final class ReactionOutboxTest
         assertFalse(str_contains($result['feedback'], 'Load failed'));
     }
 
+    public function testTimedOutLikeSaysTheServerWasSlow(): void
+    {
+        $result = $this->clickLike("const error = new Error('This operation was aborted'); error.name = 'AbortError'; throw error;");
+
+        assertSame('waiting_for_connection', $result['items'][0]['state']);
+        assertTrue(str_contains($result['feedback'], 'The server took too long to answer.'));
+    }
+
     public function testBusyServerKeepsTheLikeQueued(): void
     {
         $result = $this->clickLike("return { status: 503, headers: { get() { return ''; } }, async text() { return '{\"status\":\"busy\"}'; } };");
@@ -142,8 +150,7 @@ global.document = {
   querySelectorAll() { return []; },
   createElement() { return { addEventListener() {} }; }
 };
-vm.runInThisContext(fs.readFileSync(process.argv[1], 'utf8'));
-vm.runInThisContext(fs.readFileSync(process.argv[2], 'utf8'));
+process.argv.slice(1).forEach((asset) => vm.runInThisContext(fs.readFileSync(asset, 'utf8')));
 window.ForumThreadReactions.bindWithin(root);
 clickHandler({ target: button, preventDefault() {} }).then(() => {
   process.stdout.write(JSON.stringify({
@@ -152,7 +159,7 @@ clickHandler({ target: button, preventDefault() {} }).then(() => {
 });
 NODE;
 
-        return $this->runNode(str_replace('FETCH_BODY', $fetchBody, $script), ['outbox_store.js', 'thread_reactions.js']);
+        return $this->runNode(str_replace('FETCH_BODY', $fetchBody, $script), ['failure_details.js', 'outbox_store.js', 'thread_reactions.js']);
     }
 
     /**

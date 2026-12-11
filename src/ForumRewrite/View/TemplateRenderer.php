@@ -20,6 +20,8 @@ use RuntimeException;
 final class TemplateRenderer
 {
     private const THREAD_DENSITY_TOGGLE_PAGE_TEMPLATES = ['board.php', 'tag.php'];
+    // Loaded on every page, first among page scripts: their failure messages use it.
+    private const FAILURE_DETAILS_SCRIPT_PATH = '/assets/failure_details.js';
     // Reading margins show on every page rendered with layout.php except these:
     // the gallery lays its rows out for the normal column width, and a redirect
     // page is gone before anyone reads it.
@@ -246,6 +248,7 @@ final class TemplateRenderer
         if (in_array('/assets/browser_signing.js', $scriptPaths, true)) {
             $scriptPaths[] = '/assets/reply_continuation.js';
         }
+        array_unshift($scriptPaths, self::FAILURE_DETAILS_SCRIPT_PATH);
         $scriptPaths = array_values(array_unique($scriptPaths));
         if ($this->featureFlags->isEnabled(FeatureFlagRegistry::AUDIO_CONTENT_ENABLED)) {
             array_unshift($scriptPaths, '/assets/audio_upload.js');
@@ -759,6 +762,7 @@ final class TemplateRenderer
         array $additionalCssPaths = [],
     ): string {
         $content = $this->renderFile('pages/' . $pageTemplate, $pageData);
+        array_unshift($scriptPaths, self::FAILURE_DETAILS_SCRIPT_PATH);
         // Visit history first, so it sees the Forte readers' address changes.
         if ($this->featureFlags->isEnabled(FeatureFlagRegistry::VISIT_HISTORY_ENABLED)) {
             array_unshift($scriptPaths, '/assets/visit_history.js');

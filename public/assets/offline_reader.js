@@ -1038,7 +1038,8 @@
           detail: { database: database, generatedAt: generatedAt }
         }));
       } catch (error) {
-        setStatus(error && error.message ? error.message : "The offline reading snapshot could not be loaded.", "error");
+        setStatus(window.ForumFailureDetails.message(error, "The offline reading snapshot could not be loaded."), "error");
+        window.ForumFailureDetails.networkDetails(status, error, { step: "load offline snapshot" });
       }
     }
 

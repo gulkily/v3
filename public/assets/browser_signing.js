@@ -3480,7 +3480,8 @@
       try {
         await saveProfileName(chosen);
       } catch (error) {
-        setStatus(statusNode, error.message || "Unable to save username.", "error");
+        setStatus(statusNode, window.ForumFailureDetails.message(error, "Unable to save username."), "error",
+          { technicalDetails: window.ForumFailureDetails.network(error) ? `save username: ${error.name}: ${error.message}` : "" });
         offerRetry(function () { return renameTo(chosen, button); });
       } finally {
         if (button) button.disabled = false;

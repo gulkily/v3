@@ -1,0 +1,43 @@
+{# One thread in the `list` board: title, reply count, a one-line excerpt when the body adds something
+   beyond the title, and compact metadata.
+   Data: thread; optional: rowPlayer (a rendered media embed, Music page) and rowPlayerLink (the link it
+   plays, left out of the excerpt), rowBare (no reply count or poster name: Music), rowAction (controls
+   under the player: Play next), rowMoreLine (the board's π line), rowAdvancedSource (Music's π source).
+   Server pieces: title, excerpt, warm_beacon. #}
+{% set subject = server('title', threadTitle(thread)) %}
+{% set replyCount = int(thread.reply_count) %}
+{% set excerpt = server('excerpt', rowExcerpt(thread, rowPlayer, rowPlayerLink)) %}
+{% set showExcerpt = excerpt != '' and excerpt != trim(subject) and thread.retracted_at == null %}
+{% set thumbnail = thread.thumbnail %}
+<article id="post-{{ thread.root_post_id }}" class="thread-row{% if thumbnail != null %} thread-row--thumb{% endif %}" data-heat="{{{ heat(thread.last_activity_at, replyCount) }}}">
+{% if thumbnail != null %}
+  {% include row_thumbnail with { thumbnail: thumbnail, href: '/threads/' ~ thread.root_post_id } %}
+{% endif %}
+  <h3 class="thread-row__title"><a href="/threads/{{ thread.root_post_id }}">{{ subject }}</a></h3>
+{# A campaign's progress, as its thread page counts it: pledged against the goal, then the status word. #}
+{% set pledgeCampaign = thread.pledge_campaign %}
+{% if isArray(pledgeCampaign) %}
+{% set statusLabel = pledgeStatusLabel(pledgeCampaign.status) %}
+  <p class="meta thread-row__pledge" data-pledge-row data-pledge-status="{{ str(pledgeCampaign.status) }}"><strong>{{ pledgeCampaign.pledged }}</strong> / {{ pledgeCampaign.goal }}{% if pledgeCampaign.unit != '' %} {{ pledgeCampaign.unit }}{% endif %}{% if statusLabel != '' %} <span class="pledge-status">{{ statusLabel }}</span>{% endif %}</p>
+{% endif %}
+{% if not rowBare %}
+  <p class="thread-row__count">{% if replyCount > 0 %}<span class="thread-row__count-number">{{{ replyCount }}}</span> <span class="thread-row__count-label">{% if replyCount == 1 %}reply{% else %}replies{% endif %}</span>{% endif %}</p>
+{% endif %}
+{% if showExcerpt %}
+  <p class="thread-row__excerpt">{{ excerpt }}</p>
+{% endif %}
+  <p class="meta thread-row__meta">{{{ rowMeta(thread, 'root_post_created_at', not rowBare) }}}</p>
+{% if rowMoreLine %}
+{% include thread_more_line with { thread: thread } %}
+{% endif %}
+{% if rowAdvancedSource != null %}
+  <p class="meta music-source layer-advanced">{{ str(thread.author_label) }}{% if rowAdvancedSource != '' %} · <a href="{{ rowAdvancedSource }}" rel="noopener noreferrer">{{ rowAdvancedSource }}</a>{% endif %}</p>
+{% endif %}
+{% if str(rowPlayer) != '' %}
+  <div class="thread-row__player">{{{ rowPlayer }}}{{{ server('warm_beacon', partial('media_embed_warm_beacon', { thread: thread, beaconBody: str(thread.body_preview) })) }}}</div>
+{% endif %}
+{% if str(rowAction) != '' %}
+  <div class="thread-row__action">{{{ rowAction }}}</div>
+{% endif %}
+{% include event_block %}
+</article>
