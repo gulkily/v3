@@ -46,7 +46,8 @@
         status.textContent = ''; status.hidden = true;
         update(result);
       } catch (error) {
-        status.textContent = (error.message || 'Unable to switch mode.') + (setting(row) === 'mode' ? ' Reload, or CLI recovery: ./v3 high-traffic restore' : '');
+        status.textContent = window.ForumFailureDetails.message(error, 'Unable to switch mode.') + (setting(row) === 'mode' ? ' Reload, or CLI recovery: ./v3 high-traffic restore' : '');
+        window.ForumFailureDetails.networkDetails(status, error, { step: 'switch ' + setting(row) });
         button.disabled = false;
       }
     });
