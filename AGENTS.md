@@ -20,6 +20,10 @@ Use the project's `Key: value` plain-text format for canonical records and human
 
 Favor removing UI text over rewriting or relocating it. Rely on an intuitive, explorable interface; avoid repeating controls or explaining internals. Keep contextual help or Explain only where users need information the interface cannot communicate. Keep essential warnings and recovery actions visible. Pages must look final on first paint: decide viewer-specific UI in the client before paint so server HTML stays static, and allow post-paint updates only for real state changes (see `CONTRIBUTING.md`). Follow the UI verification guidance in `CONTRIBUTING.md`. Track cleanup and verification in `docs/plans/ui_copy_audit_checklist.md`.
 
+## Render definitions
+
+Board rows (`thread_row`, `thread_card`, `row_thumbnail`, `event_block`, `thread_more_line`) are compiled from `templates/definitions/*.html`. Edit the definition, then run `./v3 render-definitions`; never edit the generated partial or `public/assets/render/definitions.js` by hand. A helper twin changes in PHP and `public/assets/render/helpers.js` together. See [Render definitions in CONTRIBUTING.md](CONTRIBUTING.md#render-definitions).
+
 ## Error messages
 
 A failure shows a short, plain message with a next step, plus a closed, copyable Details disclosure naming the step that failed, the error and the conditions. Every step that can stall has a timeout that names it. Don't swallow or genericize errors. See [Error messages and diagnostics in CONTRIBUTING.md](CONTRIBUTING.md#error-messages-and-diagnostics).

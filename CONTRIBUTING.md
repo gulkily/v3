@@ -123,6 +123,15 @@ A new `tests/FooTest.php` runs without being added anywhere; the list in `tests/
 
 The smoke set is curated, not derived from timings: each entry is a fast class (or method) covering a main path. Keep the whole set near one minute on a 2-core workspace. When you add a main path, add one fast test for it; when a smoke test gets slow, replace it with a faster one rather than growing the set. The runner fails if an entry no longer exists. Only a full `--all` run prunes test history.
 
+## Render definitions
+
+Some templates are written once and compiled for both the server and the browser, so the device can draw the same rows from its own data ([concept](docs/concepts/render_definitions.md)). Each `templates/definitions/NAME.html` compiles to `templates/partials/NAME.php` and to `forumRender.definitions.NAME` in `public/assets/render/definitions.js`.
+
+- Edit the definition and run `./v3 render-definitions`; commit the definition with both compiled files. `./v3 render-definitions --check` and `RenderDefinitionCompilerTest` fail on a stale or hand-edited compiled file.
+- A row's HTML is deliberate: `RenderDefinitionsGoldenTest` compares rows with `tests/fixtures/render_definitions/`. For an intended change, rerun it with `V3_UPDATE_RENDER_GOLDEN=1` and review the diff. Add a fixture case for a new branch.
+- Helpers are listed in `HelperRegistry`. A twinned helper exists in PHP (`Runtime` or a `TemplateRenderer` closure) and in `public/assets/render/helpers.js`; change both and keep `RenderDefinitionsParityTest` passing. Logic that leans on large server code (titles, Markdown, media embeds) stays server-only and is read with `server('key', ...)`.
+- Keep the language small: add a feature only when a definition needs it.
+
 ## Feature flag presentation order
 
 `FeatureFlagRegistry::PRESENTATION_ORDER` is the canonical UI order: Access and

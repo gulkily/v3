@@ -128,3 +128,22 @@ Status: Step 4 in progress
 - Estimate details: original scope: definition with slots, labels and pinned marker, three call sites; uncertainty low; no revision.
 
 *— Claude · 2026-12-10 UTC · Model: Claude Opus 5.5 (claude-opus-5-5)*
+
+## Stage 7 - Guard, rule and concept
+
+**Original estimate: 0.07**
+**Retrospective: 0.05**
+
+- Changes:
+  - `tests/smoke.txt`: `RenderDefinitionCompilerTest`, `RenderDefinitionsGoldenTest`, `RenderDefinitionsParityTest` (under 1 s together).
+  - `AGENTS.md` and `CONTRIBUTING.md` (new "Render definitions" sections): edit the definition, run `./v3 render-definitions`, commit all three files; deliberate HTML changes go through `V3_UPDATE_RENDER_GOLDEN=1`; helper twins change together.
+  - `docs/concepts/render_definitions.md` (created; the concept Step 2 proposed).
+  - Compiled files already carry a "generated from" header (Stages 2–3).
+- Verification:
+  - `./v3 test` (smoke set): 519 run, 519 passed, 72 s wall time (76 s before; the set stays near one minute on this workspace).
+  - Appending a comment to `templates/partials/thread_card.php` made `./v3 render-definitions --check` exit 1 with `stale: templates/partials/thread_card.php`; reverting made it exit 0.
+  - Concept entry paths checked against the files in this branch.
+- Notes: none.
+- Estimate details: original scope: smoke entries, rules, concept; uncertainty low; no revision.
+
+*— Claude · 2026-12-10 UTC · Model: Claude Opus 5.5 (claude-opus-5-5)*
