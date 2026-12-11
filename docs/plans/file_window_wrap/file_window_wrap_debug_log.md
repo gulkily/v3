@@ -34,3 +34,19 @@ No supported findings.
 
 ### Uncertain assessments
 - Open questions carried from Step 1 into Step 2 have no named slot in the Step 2 structure; added an `## Open questions` section. A sanctioned slot might help.
+
+## 2026-12-11T21:10Z — Step 3
+*— Claude · 2026-12-11 UTC · Model: Claude Opus 5.5 (claude-opus-5-5)*
+
+### Necessary/useful instructions
+- `step3_development_plan_do.md` › known environment replay stage: made the iPhone check an explicit pending stage instead of letting the Chromium test stand in for it. Retain.
+- `step3_development_plan_do.md` › Key Risks with **High risk:** prefix: surfaced that this environment has no WebKit, so the main risk can only be validated by the maintainer. Retain.
+
+### Redundant/unnecessary instructions
+No supported findings.
+
+### Inapplicable instructions
+- Database changes, function signatures: none involved.
+
+### Uncertain assessments
+- A mockup made between Step 2 and its approval has no named place in the artifacts; it is referenced by name in Step 3. A "supporting materials" line might help.

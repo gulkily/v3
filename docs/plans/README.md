@@ -9,7 +9,7 @@ workflow meaning. Missing steps are not reconstructed. Standalone assessments,
 checklists, and proposals remain at the top level or in the collections below.
 
 ## Awaiting review before merge
-- [Keys and signatures in file windows on a phone](file_window_wrap/file_window_wrap_step2_feature_description.md) — armored files open shrunk to fit their 64-character lines, and switch to full size with sideways scrolling when focused. Steps 1 and 2 approved (Option E).
+- [Keys and signatures in file windows on a phone](file_window_wrap/file_window_wrap_step3_development_plan.md) — armored files open shrunk to fit their 64-character lines, and switch to full size with sideways scrolling when focused. Steps 1–3 approved (Option E).
 - [Lists from the device](device_lists/device_lists_step1_solution_assessment.md) — item 2 of the [device-first checklist](device_first_checklist.md): Step 1 approved (Option D, one render definition compiled into PHP and JavaScript), split into `render_definitions`, `device_lists` and `device_lists_more`.
 - [Render definitions](render_definitions/render_definitions_step2_feature_description.md) — item 2a: one definition per board row, compiled into PHP and JavaScript; pages unchanged. Step 2 approved.
 - [End-of-page spacer after the reply card](reply_spacer_outside_card/reply_spacer_outside_card_one_shot.md) — one-shot: the blank space that keeps the page from jumping sits below the reply card instead of inside its border.
