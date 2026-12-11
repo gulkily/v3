@@ -1,0 +1,33 @@
+{# One thread as a card: the board on card sites (the Rap Club, JetLAG, chouse) and tag pages.
+   Data: thread; optional: showPinnedMarker, showLabels, fullText (a site's boardFullText: the whole
+   first post, rendered as on the thread page), rowMoreLine (the board's π line).
+   Server pieces: title, preview_has_embed, warm_beacon, full_text_markdown, full_text, preview. #}
+{% set subject = server('title', threadTitle(thread)) %}
+{% set showFullText = fullText and thread.root_post_body != null %}
+{% set isPinned = showPinnedMarker and contains(thread.thread_labels, 'pinned') %}
+{% set previewHasEmbed = server('preview_has_embed', hasMediaEmbed(thread.body_preview)) %}
+{% set previewDuplicatesTitle = trim(thread.body_preview) == trim(subject) and not previewHasEmbed %}
+<article id="post-{{ thread.root_post_id }}" class="card thread-card" data-heat="{{{ heat(thread.last_activity_at, int(thread.reply_count)) }}}">
+  <h2><a href="/threads/{{ thread.root_post_id }}">{{ subject }}</a>{% if isPinned %} <span class="pinned-thread-marker">Pinned</span>{% endif %}</h2>
+{{{ server('warm_beacon', partial('media_embed_warm_beacon', { thread: thread, beaconBody: str(coalesce(thread.body_preview, thread.body)) })) }}}
+  <p class="meta">{{{ contentMeta(thread, 'root_post_created_at', '') }}}</p>
+{% include event_block %}
+{% if showLabels and thread.thread_labels %}
+  <p class="meta">Labels: {{{ renderLabels(thread.thread_labels) }}}</p>
+{% endif %}
+{% if showFullText and thread.retracted_at == null %}
+  <div class="body thread-card__body{% if server('full_text_markdown', isMarkdownPost(thread, 'root_post_body_format')) %} post-markdown{% endif %}">{{{ server('full_text', renderPostBody(thread, str(thread.root_post_body), 'root_post_body_format')) }}}</div>
+{% elseif not previewDuplicatesTitle and thread.retracted_at == null %}
+{% if previewHasEmbed %}
+  <div class="thread-card__preview">{{{ server('preview', br(plainText(thread, str(thread.body_preview)))) }}}</div>
+{% else %}
+  <p class="thread-card__preview">{{{ server('preview', br(plainText(thread, str(thread.body_preview)))) }}}</p>
+{% endif %}
+{% endif %}
+{% if int(thread.reply_count) > 0 %}
+  <p class="meta">{{{ int(thread.reply_count) }}} {% if int(thread.reply_count) == 1 %}reply{% else %}replies{% endif %}</p>
+{% endif %}
+{% if rowMoreLine %}
+{% include thread_more_line with { thread: thread } %}
+{% endif %}
+</article>
