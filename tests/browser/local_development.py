@@ -81,12 +81,14 @@ with tempfile.TemporaryDirectory(prefix='local-start-browser-') as tmp:
     environment.update(FORUM_SECRETS_PATH=str(secrets), FAST_SCORING_ENABLED='false', FORUM_APPROVED_MEMBERS_ONLY='false', FORUM_SITE_ID='zenmemes')
     address = '127.0.0.1:' + str(port())
     url = 'http://' + address
+    # The Local development page lives at /local/; `/` on a fresh copy is the welcome.
+    local = url + '/local/'
     log = open(root / 'server.log', 'w+')
     server = subprocess.Popen(['./v3', 'start', address, '--quiet'], cwd=checkout, env=environment, stdout=log, stderr=log, start_new_session=True)
     try:
         for attempt in range(150):
             try:
-                with urllib.request.urlopen(url, timeout=1) as response:
+                with urllib.request.urlopen(local, timeout=1) as response:
                     assert b'Import public content' in response.read()
                     break
             except (OSError, AssertionError):
@@ -103,7 +105,7 @@ with tempfile.TemporaryDirectory(prefix='local-start-browser-') as tmp:
             for scripting in [True, False]:
                 context = browser.new_context(java_script_enabled=scripting, service_workers='block')
                 page = context.new_page()
-                page.goto(url)
+                page.goto(local)
                 if scripting:
                     themes = page.locator('[data-theme-option]').evaluate_all('(nodes) => nodes.map(n => n.dataset.themeOption)')
                 else:
@@ -113,7 +115,7 @@ with tempfile.TemporaryDirectory(prefix='local-start-browser-') as tmp:
                     for theme in themes:
                         if scripting:
                             page.evaluate('(theme) => localStorage.setItem(window.forumBrowserRuntime.themeStorageKey, theme)', theme)
-                        page.goto(url)
+                        page.goto(local)
                         # The card keeps the last import's result, so after one the button reads Import again.
                         assert page.locator('[data-import-form] button[type=submit]').is_visible()
                         if not imported_once:
@@ -126,7 +128,7 @@ with tempfile.TemporaryDirectory(prefix='local-start-browser-') as tmp:
                     assert 'view=all' in page.url
                     # Wait for the board: is_visible() right after a click races the navigation.
                     page.get_by_text('Hello world', exact=True).first.wait_for(timeout=10000)
-                    page.goto(url)
+                    page.goto(local)
                     state['fail'] = True
                     if imported_once:
                         # A copy that has imported: one action, a stated cost, and the source folded away.
@@ -208,7 +210,7 @@ with tempfile.TemporaryDirectory(prefix='local-start-browser-') as tmp:
                     page.get_by_role('link', name='Browse imported threads').click()
                     page.get_by_text('A thread from another instance', exact=True).first.click()
                     assert page.get_by_text('Portable public content.', exact=True).is_visible()
-                    page.goto(url)
+                    page.goto(local)
                 context.close()
             browser.close()
         print('PASS fresh checkout + ./v3 start; local bootstrap; all offered themes at 390/1280; JS on/off; download failure, retry with live steps, ticking timer, usable site mid-import, reload, self-reload without scripts, last-import status, one-click re-import, Change source, imported thread; no overflow')

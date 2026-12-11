@@ -206,7 +206,8 @@ if ($canTerminal) {
         $columns = terminalColumns();
         // OSC 8 makes the URL clickable in terminals that support it; others show the text.
         $link = "\e]8;;{$url}\e\\{$url}\e]8;;\e\\";
-        $stats = "  |  {$checkout}  |  req {$requests}  5xx {$errors}";
+        // The Local development page lives at /local/; `/` is the welcome or the board.
+        $stats = "  |  dev /local/  |  {$checkout}  |  req {$requests}  5xx {$errors}";
         $stats = substr($stats, 0, max(0, $columns - strlen($url)));
         $rule = str_repeat('-', $columns);
 
@@ -244,6 +245,7 @@ if ($headerOn) {
     fwrite(STDOUT, "\e[" . terminalRows() . ";1H");
 } else {
     $emit("v3 {$port} listening on {$url}  ({$checkout})");
+    $emit("Local development page: {$url}local/");
 }
 foreach (explode("\n", trim($startup)) as $line) {
     if ($line !== '' && !DevServerLog::isBuiltInNoise($line)) { $emit($line); }

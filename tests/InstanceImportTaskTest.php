@@ -125,7 +125,7 @@ final class InstanceImportTaskTest
     /** @return array{0: SqliteTaskQueueStore, 1: InstanceImportTask} */
     public function testRequestsQueueForANamedRequesterAndReportTheQueuedSteps(): void
     {
-        // The local start page has no signed-in identity; it queues under a fixed name.
+        // The Local development page has no signed-in identity; it queues under a fixed name.
         $w = new ImportTestWorkspace();
         $target = $w->repository('target', true);
         $w->git($target);

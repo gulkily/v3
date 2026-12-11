@@ -1,4 +1,4 @@
-// Import page actions, for Tools → Import and the local start page. Without
+// Import page actions, for Tools → Import and the Local development page. Without
 // this script the form posts normally and the server answers with the page and a notice; with it, requests go as JSON,
 // the step list and timer follow the task worker, and the page reloads when
 // the import finishes so the result shows.
@@ -15,7 +15,7 @@
   if (!form || !status || !progress) return;
   const controls = Array.from(form.querySelectorAll('button, input'));
   const say = (text) => { status.textContent = text; status.hidden = text === ''; };
-  // The last import's result, where the page shows one beside the form (the local start page).
+  // The last import's result, where the page shows one beside the form (the Local development page).
   const results = Array.from(document.querySelectorAll('[data-import-result]'));
   // While an import runs the step list replaces the form and the last result.
   const setBusy = (on) => {
@@ -93,7 +93,7 @@
   }
   setInterval(drawTiming, 1000);
 
-  // Tools → Import posts to its own address; the local start page posts to /local/ with its token.
+  // Tools → Import posts to its own address; the Local development page posts to /local/ with its token.
   const endpoint = form.getAttribute('action') || '/tools/import/';
   const token = form.elements.token ? form.elements.token.value : null;
   const post = async (body) => {

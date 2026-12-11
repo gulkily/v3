@@ -22,6 +22,7 @@ final class DevServerStartTest
                 $actual = $port + 3;
                 assertStringContains('http://127.0.0.1:' . $actual . '/', $server->output);
                 assertSame(1, substr_count($server->output, 'listening on'));
+                assertStringContains('Local development page: http://127.0.0.1:' . $actual . '/local/', $server->output);
                 $response = file_get_contents('http://127.0.0.1:' . $actual . '/assets/site.css');
                 assertTrue(is_string($response) && strlen($response) > 100, 'fallback listener serves this checkout');
                 $this->awaitOutput($server, '/assets/site.css');
