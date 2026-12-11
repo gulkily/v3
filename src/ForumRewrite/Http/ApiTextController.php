@@ -32,6 +32,7 @@ final class ApiTextController
      * @param \Closure(string): (array<string, mixed>|null) $fetchProfileBySlug
      * @param \Closure(array<string, mixed>): string $displayThreadTitle
      * @param (\Closure(): (array<string, mixed>|null))|null $authenticatedViewerProfile signed-in viewer, for pending_keys
+     * @param (\Closure(string): (array<string, mixed>|null))|null $fetchProfileByIdentityId for get_profile?identity_id=
      */
     public function __construct(
         private readonly RouteServices $routeServices,
@@ -42,6 +43,7 @@ final class ApiTextController
         private readonly \Closure $displayThreadTitle,
         private readonly ?string $sourceRepositoryUrl = null,
         private readonly ?\Closure $authenticatedViewerProfile = null,
+        private readonly ?\Closure $fetchProfileByIdentityId = null,
     ) {
     }
 
@@ -252,9 +254,24 @@ final class ApiTextController
         return ($row['retracted_at'] ?? null) !== null ? 'yes' : 'no';
     }
 
-    public function getProfile(string $slug): void
+    /**
+     * `/api/get_profile`: a profile named by `profile_slug` (openpgp-<fingerprint>) or by
+     * `identity_id` (openpgp:<fingerprint>); the slug wins when both are given.
+     */
+    public function getProfile(string $slug, string $identityId = ''): void
     {
-        $profile = ($this->fetchProfileBySlug)($slug);
+        if ($slug === '' && $identityId === '') {
+            $this->routeServices->sendText(
+                "Name the profile with profile_slug=openpgp-<fingerprint> or identity_id=openpgp:<fingerprint>.\n",
+                400,
+                ['Cache-Control: no-store']
+            );
+            return;
+        }
+
+        $profile = $slug !== ''
+            ? ($this->fetchProfileBySlug)($slug)
+            : ($this->fetchProfileByIdentityId !== null ? ($this->fetchProfileByIdentityId)(strtolower($identityId)) : null);
         if ($profile === null) {
             $this->routeServices->sendText("profile not found\n", 404);
             return;

@@ -10,7 +10,7 @@ Extended estimates: enabled. No alternatives or work units, so no unit estimates
 
 Storage changes: none
 
-Status: planned; next permitted action: implement on `fix/profile-by-identity-id`.
+Status: implemented and committed; next permitted action: maintainer review of the PR.
 
 Original request: feedback item [PF-20261111-F50](../../feedback/items/PF-20261111-F50.txt), "Look up a profile by identity ID": `get_profile?identity_id=...` says "profile not found"; let it accept `identity_id`, or say which parameter it expects. Source: Claude's trouble report https://zenmemes.com/posts/reply-20261110171439-09cdc063 (point 3) in Agent Accessibility, https://zenmemes.com/threads/thread-20261109051954-8e24340fcf0d516d00a73c054ce1791e.
 
@@ -36,12 +36,26 @@ Verification and recovery plan: `./v3 test --smoke LocalAppSmokeTest` (plus any 
 
 Starting revisions and branch: `fix/profile-by-identity-id` from `origin/main` `51a6c81`.
 
-Planning commit: pending
+Planning commit: `54aea36` (plan only, before any implementation).
 
 Dated execution history:
-- 2026-12-11: intake from the scheduled daily run; claimed in Agent Accessibility; record written before implementation.
+- 2026-12-11: intake from the scheduled daily run; claimed in Agent Accessibility; record written and committed before implementation (54aea36).
+- 2026-12-11: implemented as planned. The route trims both parameters and passes them to `ApiTextController::getProfile()`; the controller gets `fetchProfileByIdentityId` as a new optional closure and lowercases the identity ID (fingerprints are stored lowercase). The route catalog line (shown on /api/ and in llms.txt) and step 2 of the agent API's approval recipe mention `identity_id`.
 
 Study history:
 - 2026-12-11 UTC, intake and execution entry, scope v1. Projected whole cycle 0.05, R1/P2, single exposed Claude rater, after reading the route, `ApiTextController::getProfile()` and `fetchProfileByIdentityId()` (inspection preceded the score).
+
+- 2026-12-11 UTC, closeout. Retrospective 0.05; delivered as scoped, no revisions or split. Active work time not measured. Maintainer fit judgment pending.
+
+Outcome: `GET /api/get_profile?identity_id=openpgp:<fingerprint>` answers the same text as the slug request; no parameter answers 400 "Name the profile with profile_slug=openpgp-<fingerprint> or identity_id=openpgp:<fingerprint>."; an unknown slug or identity ID still answers 404 "profile not found".
+
+Verification:
+- `./v3 test --smoke LocalAppSmokeTest::testInjectApprovalScriptUsesInstanceOverridesAcrossSiteProfiles ApiRouteCatalogTest LlmsTxtRendererTest`: 539 run, 539 passed. The extended test checks the identity-ID response equals the slug response (with an uppercase fingerprint and an encoded colon), the 404 for an unknown identity and the 400 with no parameter. With the source change stashed, it fails (404 for the identity ID).
+- `php -l` on the touched PHP files, `git diff --check`, `./v3 feedback check`, `./v3 feedback index`.
+- Not verified: production (zenmemes.com runs the old code until deploy). Full suite not run.
+
+Final review: diff limited to the route in `Application.php`, `ApiTextController::getProfile()`, one catalog line, one agent API sentence, one test, this record, the index, ledger, debug log and the item. No dependency, schema, deployment or UI change.
+
+Commit/merge/publication status: planning commit 54aea36; completion commit pending at the time of writing (see the PR); not merged or deployed.
 
 Attribution: Claude, 2026-12-11 UTC.

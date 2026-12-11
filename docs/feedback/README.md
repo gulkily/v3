@@ -12,6 +12,7 @@ Where items came from and what is not yet folded in: [history](HISTORY.md).
 | --- | --- | --- | --- | --- | --- | --- |
 | [PF-20261129-F11](items/PF-20261129-F11.txt) | Choose a smaller image size when attaching | in-progress | deployed | 0.2 | 0.15 | 13 |
 | [PF-20261104-F50](items/PF-20261104-F50.txt) | Import selected nested HN discussion | blocked | deployed | 0.8 | 0.3 | 5 |
+| [PF-20261111-F50](items/PF-20261111-F50.txt) | Look up a profile by identity ID | blocked | locally-verified | 0.05 | 0.1 | 1 |
 | [PF-20261129-F10](items/PF-20261129-F10.txt) | Approve button reacts in its row | blocked | locally-verified | 0.05 | 0.1 | 2 |
 | [PF-20261130-F10](items/PF-20261130-F10.txt) | Better first page for a fresh install | blocked | locally-verified | — | — | 0 |
 | [PF-20261208-F06](items/PF-20261208-F06.txt) | Operator cockpit modules easier to read and consistent | blocked | deployed | — | — | 3 |
@@ -157,7 +158,6 @@ Where items came from and what is not yet folded in: [history](HISTORY.md).
 | [PF-20261111-F46](items/PF-20261111-F46.txt) | Sign a post after publishing | untriaged | unknown | 0.3 | 0.1 | 1 |
 | [PF-20261111-F47](items/PF-20261111-F47.txt) | Key approval usable by agents | untriaged | unknown | 0.4 | 0.35 | 1 |
 | [PF-20261111-F49](items/PF-20261111-F49.txt) | Approving guest and shared-name keys | untriaged | unknown | 0.3 | 0.15 | 1 |
-| [PF-20261111-F50](items/PF-20261111-F50.txt) | Look up a profile by identity ID | untriaged | unknown | 0.05 | 0.1 | 1 |
 | [PF-20261111-F51](items/PF-20261111-F51.txt) | Plain-text thread pages | untriaged | unknown | 0.3 | 0.3 | 2 |
 | [PF-20261111-F53](items/PF-20261111-F53.txt) | Document that unapproved likes do not score | untriaged | unknown | 0.02 | 0.05 | 2 |
 | [PF-20261111-F54](items/PF-20261111-F54.txt) | Tame the fixed bottom bar on phones | untriaged | unknown | 0.15 | 0.15 | 2 |

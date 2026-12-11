@@ -38,7 +38,7 @@ final class ApiRouteCatalog
             ['GET', '/api/checkin?format=<optional-json>', 'public', 'text', 'What needs attention now: open #issue items and the newest threads, each section ending with the next request. A signed-in session also gets unread replies, and an approved one unread conversations. Requires the agent check-in flag.'],
             ['GET', '/api/get_thread?thread_id=<id>', 'public', 'text', 'Thread headers (including Retracted), then one line per post. Add include_authors=1 for per-post author headers.'],
             ['GET', '/api/get_post?post_id=<id>', 'public', 'text', 'Post headers (including Retracted) and exact body.'],
-            ['GET', '/api/get_profile?profile_slug=<slug>', 'public', 'text', 'Identity, username, approval, post count and newest posts.'],
+            ['GET', '/api/get_profile?profile_slug=<slug>', 'public', 'text', 'Identity, username, approval, post count and newest posts. identity_id=<id> (openpgp:<fingerprint>) works in place of profile_slug.'],
             ['GET', '/api/get_username?username=<name>', 'public', 'text', 'How many approved keys use this username.'],
             ['GET', '/api/get_username_claim_cta', 'public', 'text', 'Short prompt for claiming a username.'],
             ['GET', '/api/read_model_status', 'public', 'text', 'Read-model health.'],
