@@ -5,7 +5,9 @@ $agentReplyStatus = is_array($agentReply) ? (string) ($agentReply['status'] ?? '
 $agentReplyModeLabel = is_array($agentReply) ? (string) ($agentReply['response_mode_label'] ?? '') : '';
 $agentReplyFeedbackSubject = $agentReplyModeLabel !== '' ? $agentReplyModeLabel : 'Agent reply';
 $agentReplyWork = (string) ($agentReplyWorkByPostId[$post['post_id']] ?? '');
-$isAgentPost = (string) ($post['author_label'] ?? '') === 'reply-agent';
+// A retracted root's placeholder shows no author or time, as in post_card.php (PF-20261104-B28).
+$isRetracted = ($post['retracted_at'] ?? null) !== null;
+$isAgentPost = !$isRetracted && (string) ($post['author_label'] ?? '') === 'reply-agent';
 $viewerCanRequestAgentReply = (bool) ($viewerCanRequestAgentReply ?? $viewerCanSeePostAnalysis ?? false);
 $showAgentReplyRequestButton = $viewerCanRequestAgentReply && !$isAgentPost && !is_array($agentReply);
 $agentReplyFeedbackText = '';
@@ -28,7 +30,6 @@ $agentReplyIsUnfinished = $agentReplyPostedId === ''
 $viewerHasFlaggedPost = isset($viewerPostFlags[(string) $post['post_id']]);
 $postPermalinkLabel = 'Post ' . (string) $post['post_id'];
 $postAnchorId = 'post-' . (string) $post['post_id'];
-$isRetracted = ($post['retracted_at'] ?? null) !== null;
 $unlockedPostTags = (($tagUnlocksEnabled ?? false) && !$isRetracted)
     ? \ForumRewrite\Support\Tagsets::forApplication()->unlockedFor(array_merge($thread['board_tags'] ?? [], $thread['thread_labels'] ?? []), \ForumRewrite\Support\Tagsets::TARGET_ROOT)
     : [];
@@ -69,7 +70,7 @@ $upvote = is_array($voteCaptionPair['positive'] ?? null) ? $voteCaptionPair['pos
 $downvote = is_array($voteCaptionPair['negative'] ?? null) ? $voteCaptionPair['negative'] : ['tag' => 'downvote', 'label' => '-'];
 $metaVisible = (bool) ($metaVisible ?? true);
 $rootTimeLabel = '';
-if (!$metaVisible) {
+if (!$metaVisible && !$isRetracted) {
     try {
         $rootTimeLabel = (new DateTimeImmutable((string) ($post['created_at'] ?? '')))->format('H:i');
     } catch (\Exception) {
@@ -77,7 +78,7 @@ if (!$metaVisible) {
     }
 }
 ?>
-<article id="<?= $e($postAnchorId) ?>" class="card post-card thread-root-card<?= $isAgentPost ? ' agent-authored-post' : '' ?><?= $metaVisible ? '' : ' meta-deferred' ?>" data-heat="<?= $heat($thread['last_activity_at'] ?? ($post['created_at'] ?? null), (int) ($thread['reply_count'] ?? 0)) ?>" data-thread-reactions-root data-thread-id="<?= $e($thread['root_post_id']) ?>" data-post-id="<?= $e($post['post_id']) ?>"<?= $postResolution !== null ? ' data-resolution="' . $e($postResolution) . '"' : '' ?> data-author="<?= $e((string) ($post['author_label'] ?? '')) ?>"<?= $rootTimeLabel !== '' ? ' data-time="' . $e($rootTimeLabel) . '"' : '' ?><?= $isAgentPost ? ' data-agent-authored="reply-agent"' : '' ?><?= $agentReplyPostedId !== '' ? ' data-agent-reply-posted-id="' . $e($agentReplyPostedId) . '"' : '' ?><?= $agentReplyWork !== '' ? ' data-agent-reply-work="' . $e($agentReplyWork) . '"' : '' ?><?= ($agentReply['response_mode'] ?? '') === 'scripture_oriented_analysis' && in_array($agentReplyStatus, ['requested', 'pending', 'complete', 'posting'], true) ? ' data-scripture-pending="1"' : '' ?>>
+<article id="<?= $e($postAnchorId) ?>" class="card post-card thread-root-card<?= $isAgentPost ? ' agent-authored-post' : '' ?><?= $metaVisible ? '' : ' meta-deferred' ?>"<?= $isRetracted ? '' : ' data-heat="' . $heat($thread['last_activity_at'] ?? ($post['created_at'] ?? null), (int) ($thread['reply_count'] ?? 0)) . '"' ?> data-thread-reactions-root data-thread-id="<?= $e($thread['root_post_id']) ?>" data-post-id="<?= $e($post['post_id']) ?>"<?= $postResolution !== null ? ' data-resolution="' . $e($postResolution) . '"' : '' ?><?= $isRetracted ? '' : ' data-author="' . $e((string) ($post['author_label'] ?? '')) . '"' ?><?= $rootTimeLabel !== '' ? ' data-time="' . $e($rootTimeLabel) . '"' : '' ?><?= $isAgentPost ? ' data-agent-authored="reply-agent"' : '' ?><?= $agentReplyPostedId !== '' ? ' data-agent-reply-posted-id="' . $e($agentReplyPostedId) . '"' : '' ?><?= $agentReplyWork !== '' ? ' data-agent-reply-work="' . $e($agentReplyWork) . '"' : '' ?><?= ($agentReply['response_mode'] ?? '') === 'scripture_oriented_analysis' && in_array($agentReplyStatus, ['requested', 'pending', 'complete', 'posting'], true) ? ' data-scripture-pending="1"' : '' ?>>
 <?php if ($isQdbQuoteRoot): ?>
   <p class="quote-card-header">
     <a class="quote-card-permalink" href="<?= $e($quoteRootPermalinkHref) ?>">#<?= $e($quoteRootDisplayNumber) ?></a>
@@ -123,7 +124,7 @@ if (isset($pledgeCampaign['used_lines'][(string) $post['post_id']])) {
 <?php endif; ?>
 <?php // The pledge form follows the pitch, so a reader has read it before pledging. ?>
 <?= $partial('partials/pledge_totals.php', ['pledgePart' => 'form']) ?>
-<?php if ($metaVisible && !$isQdbQuoteRoot): ?>
+<?php if ($metaVisible && !$isQdbQuoteRoot && !$isRetracted): ?>
 <?php $bylineLabels = \ForumRewrite\Support\ThreadLabels::withoutReactions($thread['thread_labels']); ?>
   <p class="meta" data-post-byline><?= $rowMeta($post, 'created_at') ?><?php if ($rootTakesState): ?> <span class="post-resolution-state" data-role="post-state-label"<?= $postStateLabel === '' ? ' hidden' : '' ?>><?= $e($postStateLabel) ?></span><?php endif; ?><?php if ($bylineLabels !== []): ?> · Labels: <?= $renderLabels($bylineLabels) ?><?php endif; ?><?php if ($isAgentPost): ?> · <span class="agent-label">Agent-authored reply</span><?php endif; ?></p>
 <?php endif; ?>

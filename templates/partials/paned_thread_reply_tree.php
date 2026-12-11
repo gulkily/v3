@@ -12,7 +12,9 @@ $signalActors ??= null;
 $renderNode = null;
 $renderNode = function (array $node, int $depth) use (&$renderNode, $e, $forteAuthor, $timestamp, $br, $isMarkdownPost, $renderPostBody, $partial, $signalActors, $viewerLikedPostIds, $viewerFlaggedPostIds, $highlightedPostId): string {
     $post = $node['post'];
-    $isAgentPost = (string) ($post['author_label'] ?? '') === 'reply-agent';
+    // A retracted reply's placeholder shows no author, time or agent badge (PF-20261104-B28).
+    $isRetractedReply = ($post['retracted_at'] ?? null) !== null;
+    $isAgentPost = !$isRetractedReply && (string) ($post['author_label'] ?? '') === 'reply-agent';
 
     $postId = (string) $post['post_id'];
     $threadId = (string) ($post['thread_id'] ?? '');
@@ -21,13 +23,14 @@ $renderNode = function (array $node, int $depth) use (&$renderNode, $e, $forteAu
     $isHighlighted = $highlightedPostId !== '' && $postId === $highlightedPostId;
     $permalinkHref = '/forte?selected=' . $e($threadId) . '&amp;created_post_id=' . $e($postId) . '#post-' . $e($postId);
     $html = '<div class="paned-reply-node post-card paned-post-card' . ($isHighlighted ? ' paned-highlight-new' : '') . '" data-paned-reply-post-id="' . $e($postId) . '" data-post-id="' . $e($postId) . '" style="margin-left:' . ($depth * 1.25) . 'rem">';
-    $html .= '<div class="paned-reply-meta">';
-    if ($isAgentPost) {
-        $html .= '<span class="paned-agent-badge">AGENT</span> ';
+    if (!$isRetractedReply) {
+        $html .= '<div class="paned-reply-meta">';
+        if ($isAgentPost) {
+            $html .= '<span class="paned-agent-badge">AGENT</span> ';
+        }
+        $html .= $forteAuthor($post) . ' &middot; ' . $timestamp((string) ($post['created_at'] ?? ''));
+        $html .= '</div>';
     }
-    $html .= $forteAuthor($post) . ' &middot; ' . $timestamp((string) ($post['created_at'] ?? ''));
-    $html .= '</div>';
-    $isRetractedReply = ($post['retracted_at'] ?? null) !== null;
     $html .= $isRetractedReply
         ? '<div class="paned-reply-body retracted-post" data-retracted="true"><span class="meta">' . $e(\ForumRewrite\Support\RetractedPostNotice::text($post)) . '</span></div>'
         : '<div class="paned-reply-body' . ($isMarkdownPost($post) ? ' post-markdown' : '') . '">' . $renderPostBody($post) . '</div>';
