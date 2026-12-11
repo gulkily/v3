@@ -15,6 +15,7 @@ Where items came from and what is not yet folded in: [history](HISTORY.md).
 | [PF-20261129-F10](items/PF-20261129-F10.txt) | Approve button reacts in its row | blocked | locally-verified | 0.05 | 0.1 | 2 |
 | [PF-20261208-F06](items/PF-20261208-F06.txt) | Operator cockpit modules easier to read and consistent | blocked | deployed | — | — | 3 |
 | [PF-20261209-F04](items/PF-20261209-F04.txt) | Agent prompts check for malicious content first and carry one URL | blocked | deployed | — | — | 2 |
+| [PF-20261210-F01](items/PF-20261210-F01.txt) | Tester diagnostics page | blocked | locally-verified | — | — | 3 |
 | [PF-20261124-F01](items/PF-20261124-F01.txt) | Quill confirms a key's private access | planned | unknown | 0.20 | 0.15 | 0 |
 | [PF-20261130-F14](items/PF-20261130-F14.txt) | Open Door: embassy-like help points on a v3 instance | planned | unknown | — | — | 0 |
 | [PF-20261021-F03](items/PF-20261021-F03.txt) | Text-entry macros | untriaged | unknown | 0.5 | 0.1 | 1 |
@@ -249,7 +250,6 @@ Where items came from and what is not yet folded in: [history](HISTORY.md).
 | [PF-20261209-F05](items/PF-20261209-F05.txt) | Port a thread from an agent without imitating the browser | untriaged | unknown | — | — | 2 |
 | [PF-20261209-F06](items/PF-20261209-F06.txt) | Ported threads: make replies written here easy to notice | untriaged | unknown | — | — | 1 |
 | [PF-20261209-F07](items/PF-20261209-F07.txt) | Messages offers a key that can read when this browser's key cannot decrypt | untriaged | unknown | — | — | 1 |
-| [PF-20261210-F01](items/PF-20261210-F01.txt) | Tester diagnostics page | untriaged | unknown | — | — | 3 |
 | [PF-20261210-F02](items/PF-20261210-F02.txt) | Event editor shows a preview | untriaged | unknown | — | — | 2 |
 | [PF-20261210-F03](items/PF-20261210-F03.txt) | Rip bookmarklet that posts with no extra clicks | untriaged | unknown | — | — | 2 |
 | [PF-20261210-F04](items/PF-20261210-F04.txt) | Replace one post with another, transparently | untriaged | unknown | — | — | 2 |

@@ -42,7 +42,7 @@ final class ToolsPageSupport
      * can't drift apart. `group` places the tool under one of groups();
      * `tone` is its stable theme hook (`data-tone`). `standalone` marks pages
      * that render as full-page views with no Tools bar of their own (Activity,
-     * Forte, Offline reading, Sign-in check, Platform docs, Backlog) - they still appear in the
+     * Forte, Offline reading, Sign-in check, Browser check, Platform docs, Backlog) - they still appear in the
      * launcher and the bar, but never receive `toolNavOptions`.
      *
      * @return list<array{key:string,label:string,href:string,group:string,tone:string,standalone:bool}>
@@ -63,6 +63,7 @@ final class ToolsPageSupport
             ['key' => 'tag-unlocks', 'label' => 'Tag Unlocks', 'href' => '/tools/tag-unlocks/', 'group' => 'community', 'tone' => 'unlocks', 'standalone' => false],
             ['key' => 'sign-in-check', 'label' => 'Sign-in check', 'href' => '/account/sign-in/', 'group' => 'diagnostics', 'tone' => 'sign-in', 'standalone' => true],
             ['key' => 'offline-reading', 'label' => 'Offline Reading', 'href' => '/offline/', 'group' => 'diagnostics', 'tone' => 'offline', 'standalone' => true],
+            ['key' => 'browser-check', 'label' => 'Browser check', 'href' => '/diagnostics/', 'group' => 'diagnostics', 'tone' => 'browser', 'standalone' => true],
             ['key' => 'docs', 'label' => 'Platform Docs', 'href' => '/docs/', 'group' => 'developer', 'tone' => 'docs', 'standalone' => true],
             ['key' => 'backlog', 'label' => 'Backlog', 'href' => '/backlog', 'group' => 'developer', 'tone' => 'backlog', 'standalone' => true],
             ['key' => 'feature-flags', 'label' => 'Feature Flags', 'href' => '/tools/feature-flags/', 'group' => 'operator', 'tone' => 'flags', 'standalone' => false],

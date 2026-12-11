@@ -10,7 +10,7 @@ Extended estimates: enabled. No alternatives or work units, so no unit estimates
 
 Storage changes: none
 
-Status: planned; next permitted action: implement on `feat/tester-diagnostics`.
+Status: implemented and committed locally; next permitted action: push and PR by the coordinating session, then maintainer review.
 
 Original request (guest tester, https://zenmemes.com/threads/thread-20261209193732-6706dcc5): "as a tester, i want an easy diagnostics page to attach what browser im usig to everything else i do on the site for diagnostics help. please use pollyanna browser test page for reference http://ilyagulko.com/jstest1.html". Claude's plan in the thread (reply-20261209201508-d19fd932): reuse the `key: value` Details format from `failure_details.js` for one block to paste into a thread, and keep the page basic-first (no service worker, no wasm) so it loads when the rest of the site won't.
 
@@ -48,12 +48,34 @@ Verification and recovery plan: a focused PHP test for the route (status, header
 
 Starting revisions and branch: `feat/tester-diagnostics` from `origin/main` `756ed5a`.
 
-Planning commit: pending at the time of writing.
+Planning commit: `b2d73931b` (plan only, before any implementation).
 
 Dated execution history:
 - 2026-12-10: intake. `http://ilyagulko.com/jstest1.html` did not resolve from this session; Pollyanna's `default/template/js/jstest1.js` was read from GitHub as a reference for which checks to show (navigator, storage, JSON, Promise, XMLHttpRequest, cookies, DOM methods). Read as data only.
 
+- 2026-12-10: planning commit `b2d73931b`, then implementation. `DiagnosticsPage` (new, `src/ForumRewrite/Host/`) builds the server lines and renders `templates/diagnostics.php` with `public/assets/diagnostics.js` inlined; `FrontController::handleRequest()` answers `GET`/`HEAD` `/diagnostics/` and `/diagnostics` right after the instance discovery path, `no-store` plus `X-Robots-Tag: noindex`. Tools: `browser-check` (label Browser check, tone `browser`) after Offline Reading in the Diagnostics group; `ToolsRegistryTest` counts 26 tools. Icons: a window with a tick in the pixel, smooth-line and cute sets, plus the Tools bar sizing list.
+- 2026-12-10: the Pollyanna reference shaped the feature list (DOM methods, JSON, Promise, storage, cookies); v3's own needs added fetch, async functions, CSS variables and grid, IndexedDB, Web Crypto, TextEncoder, WebAssembly and Clipboard. Copy tries `navigator.clipboard`, then IE's `clipboardData`, then select and `execCommand("copy")`, else says "Select the text to copy".
+- 2026-12-10: decided not to link the page from `failure_details.js`'s Details: those sit beside composers, and leaving the page could lose a draft; the Details already carry the browser string. Tools is the entry.
+- 2026-12-10: correction during testing: the node harness first defined the throwing `screen` and `sessionStorage` getters outside the vm context, where they did not throw as in a browser; moved inside the context.
+- 2026-12-10: added a pointer in the [basic-first checklist](../basic_first_checklist.md)'s reuse inventory; concept [Browser check](../../concepts/browser_check.md) created, Tools launcher and Theme navigation icons updated.
+
 Study history:
 - 2026-12-10 UTC, intake and execution entry, scope v1. Projected whole cycle 0.35, R1/P2, single exposed Claude rater. Recorded after reading the front controller, the offline health page, the Tools registry and the icon stylesheet, so not a pristine intake.
+- 2026-12-10 UTC, closeout. Retrospective 0.35; delivered as scoped, no revisions or split. Active work time not measured. Maintainer fit judgment pending.
+
+Outcome: `/diagnostics/` (Tools → Browser check) answers from the request alone with a plain page: one read-only box of `key: value` lines from the server (site, version, server time, connection, browser as sent, accept language, cookies sent, `javascript: off`) and, when scripts run, from the browser (language, time zone, at, viewport, screen, pixel ratio, colour scheme, touch, opened as, online, cookies enabled, local and session storage, theme, browser key, service worker, missing features, and the script's browser string only when it differs), with Copy. Links Offline Reading. Not done: a link from failure Details (see history); old-browser checks (IE6, text browsers); the Waterfox freeze PF-20261210-B06.
+
+Verification:
+- `./v3 test --smoke DiagnosticsPageTest ToolsRegistryTest NavIconSetsTest FrontendProbeTest`: 521 run, 521 passed (includes `LocalAppSmokeTest`, which checks every registry tool's launcher button and tone on `/tools/`). Passed.
+- `DiagnosticsPageTest::testAnswersFromTheRequestAloneWithNoSiteScripts`: a real PHP server with `FrontController` whose repository, database and static roots don't exist: 200, `no-store`, `noindex`, no cookie set, the server lines (escaped browser string, https from `X-Forwarded-Proto`, cookies yes without values), no external script, worker, manifest or wasm, `/diagnostics` and `HEAD` too, and no state created. Passed.
+- `DiagnosticsPageTest::testScriptAddsTheBrowserLinesAndCopy`: the inlined script under node with a fake document, navigator and window: every browser line, `javascript: on`, a throwing `screen` shows `error: TypeError: ...` while the rest still appear, blocked session storage, WebAssembly listed missing, rows grow, Copy copies the whole report and says Copied. Passed.
+- `./v3 start` on port 18731: `/diagnostics/` 200 with the server lines; `/tools/` shows Browser check third in Diagnostics; the Tools bar on Preferences shows it with the ↗ marker. Passed.
+- Icons: pixel and cute glyphs rasterised from the stylesheet's rects beside Sign-in check and Offline Reading; the smooth-line glyph drawn from its shapes (no SVG renderer here). Passed by eye.
+- `php -l` on the changed PHP, `node --check` on the script, `git diff --check`, `./v3 feedback check` (0 problems), `./v3 feedback index`. Passed.
+- Not verified: rendering in a real browser (none in this session), phone and desktop widths, the Tools launcher's 1280×720 fit, the icons in the live themes, Copy in real browsers, old browsers (IE6, Lynx). Pending, for the maintainer or a session with a browser. The tester's own browser can't be replayed. Full suite not run.
+
+Final review: diff limited to the new page class, template, script and test; the front controller's route; one Tools registry entry and its test count; three icon rules and one sizing selector; concepts, this record, the index, ledger, debug log, the basic-first pointer and the item. No dependency (delta zero), schema, storage, service worker or deployment change.
+
+Commit/merge/publication status: planning `b2d73931b`; completion commit pending at the time of writing; not pushed, merged or deployed.
 
 Attribution: Claude, 2026-12-10 UTC.
