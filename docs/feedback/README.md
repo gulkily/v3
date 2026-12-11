@@ -13,6 +13,7 @@ Where items came from and what is not yet folded in: [history](HISTORY.md).
 | [PF-20261129-F11](items/PF-20261129-F11.txt) | Choose a smaller image size when attaching | in-progress | deployed | 0.2 | 0.15 | 13 |
 | [PF-20261104-F50](items/PF-20261104-F50.txt) | Import selected nested HN discussion | blocked | deployed | 0.8 | 0.3 | 5 |
 | [PF-20261129-F10](items/PF-20261129-F10.txt) | Approve button reacts in its row | blocked | locally-verified | 0.05 | 0.1 | 2 |
+| [PF-20261130-F10](items/PF-20261130-F10.txt) | Better first page for a fresh install | blocked | locally-verified | — | — | 0 |
 | [PF-20261208-F06](items/PF-20261208-F06.txt) | Operator cockpit modules easier to read and consistent | blocked | deployed | — | — | 3 |
 | [PF-20261209-F04](items/PF-20261209-F04.txt) | Agent prompts check for malicious content first and carry one URL | blocked | deployed | — | — | 2 |
 | [PF-20261124-F01](items/PF-20261124-F01.txt) | Quill confirms a key's private access | planned | unknown | 0.20 | 0.15 | 0 |
@@ -202,7 +203,6 @@ Where items came from and what is not yet folded in: [history](HISTORY.md).
 | [PF-20261130-F06](items/PF-20261130-F06.txt) | Clip bookmarklet writes clean Markdown | untriaged | unknown | — | — | 1 |
 | [PF-20261130-F08](items/PF-20261130-F08.txt) | Fresh install's first post says more than hello world | untriaged | unknown | — | — | 0 |
 | [PF-20261130-F09](items/PF-20261130-F09.txt) | Local start page bootstraps the first root user | untriaged | unknown | — | — | 0 |
-| [PF-20261130-F10](items/PF-20261130-F10.txt) | Better first page for a fresh install | untriaged | unknown | — | — | 0 |
 | [PF-20261130-F11](items/PF-20261130-F11.txt) | Improve same-author post collapsing | untriaged | unknown | — | — | 0 |
 | [PF-20261201-F01](items/PF-20261201-F01.txt) | Guided tour on the live site with Pip and Byte | untriaged | unknown | — | — | 4 |
 | [PF-20261201-F02](items/PF-20261201-F02.txt) | Make Unread worth opening | untriaged | unknown | — | — | 2 |
@@ -266,6 +266,7 @@ Where items came from and what is not yet folded in: [history](HISTORY.md).
 | [PF-20261209-B01](items/PF-20261209-B01.txt) | Toggle switches show which position is on | blocked | deployed | — | — | 2 |
 | [PF-20261209-B02](items/PF-20261209-B02.txt) | Account page tells a waiting key it can post on a closed site | blocked | deployed | — | — | 2 |
 | [PF-20261210-B01](items/PF-20261210-B01.txt) | Clicking the activity drawer after focusing an empty reply box misses and the page jumps | blocked | deployed | — | — | 3 |
+| [PF-20261210-B04](items/PF-20261210-B04.txt) | Thread RSS feed links point at localhost | blocked | locally-verified | — | — | 2 |
 | [PF-20261210-B07](items/PF-20261210-B07.txt) | Tag Unlocks labels read backwards | blocked | locally-verified | — | — | 2 |
 | [PF-20261122-B02](items/PF-20261122-B02.txt) | Last import can show the wrong run for two imports in one second | ready | unknown | 0.05 | 0.03 | 0 |
 | [PF-20261122-B03](items/PF-20261122-B03.txt) | A queued import can wait when a one-task worker is busy with another task | ready | unknown | 0.15 | 0.1 | 0 |
@@ -357,7 +358,6 @@ Where items came from and what is not yet folded in: [history](HISTORY.md).
 | [PF-20261209-B03](items/PF-20261209-B03.txt) | The view-switch failure card has no Close button | untriaged | unknown | — | — | 4 |
 | [PF-20261210-B02](items/PF-20261210-B02.txt) | Creating an account in offline mode fails with an error | untriaged | unknown | — | — | 2 |
 | [PF-20261210-B03](items/PF-20261210-B03.txt) | Usage log upload fails with 418 | untriaged | unknown | — | — | 2 |
-| [PF-20261210-B04](items/PF-20261210-B04.txt) | Thread RSS feed links point at localhost | untriaged | unknown | — | — | 2 |
 | [PF-20261210-B05](items/PF-20261210-B05.txt) | Shared YouTube video arrives without its link, subject keeps the tab count | untriaged | unknown | — | — | 2 |
 | [PF-20261210-B06](items/PF-20261210-B06.txt) | Waterfox 2022.11 freezes on the site | untriaged | unknown | — | — | 2 |
 

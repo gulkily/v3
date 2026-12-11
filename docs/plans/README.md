@@ -37,6 +37,7 @@ checklists, and proposals remain at the top level or in the collections below.
 - [Guestbook test runs on the ZenMemes profile](guestbook_test_site_profile/guestbook_test_site_profile_one_shot.md) — one-shot: the guestbook test class pins the ZenMemes profile, whose About page links to the guestbook.
 - [Calendar time zone tests run on the ZenMemes profile](calendar_test_zenmemes_zone/calendar_test_zenmemes_zone_one_shot.md) — one-shot: the two calendar time zone tests set the ZenMemes profile they depend on.
 - [Calendar tests pass the month in the request](calendar_test_month_query/calendar_test_month_query_one_shot.md) — one-shot: calendar tests send `?month=` in the request URI, so they no longer pass only in November 2026.
+- [Fresh install first page](fresh_install_first_page/fresh_install_first_page_step1_solution_assessment.md) — staged: a welcome page at `/` while a local copy is fresh; the Local development page moves to `/local/`. Item 1 of the fresh install checklist.
 - [Fresh install checklist](fresh_install_checklist.md) — epic for a good out-of-the-box install: first page, first root user, first post, then per-site folders. [Record](fresh_install_epic/fresh_install_epic_one_shot.md).
 - [Open Door checklist](open_door_checklist.md) — epic for doors (embassy-like help points): eight cycles, decisions so far, open questions. [Record](open_door_epic/open_door_epic_one_shot.md).
 - [Close quiet deployed items](close_quiet_deployed_items/close_quiet_deployed_items_one_shot.md) — one-shot: 69 deployed backlog items quiet for over a day move from blocked to done.
@@ -918,4 +919,5 @@ and repair its navigation and affected references. See the
 - [About page template readability](about_template_readability/about_template_readability_step1_solution_assessment.md) — staged: split `about.php` into one partial per About variant, with byte-identical output (Dec 2026).
 - [Backup page details](backup_page_details/backup_page_details_one_shot.md) — one-shot: Backup drops "(may be out of date)" and says what each download holds (Dec 2026).
 - [Code complexity scan findings](code_complexity_scan/code_complexity_scan_one_shot.md) — one-shot, documentation only: ranked lists of the most tangled PHP files and templates, with the scanner (Dec 2026).
+- [RSS links use the site's address](rss_site_links/rss_site_links_one_shot.md) — one-shot: RSS channel and item links use the request's origin instead of `http://localhost` (PF-20261210-B04, Dec 2026).
 - [Tag Unlocks labels read in the press's direction](tag_unlock_labels/tag_unlock_labels_one_shot.md) — one-shot: a labelled tag reads `claim → #claimed` on Tag Unlocks and in its preview, not `claimed → claim` (PF-20261210-B07, Dec 2026).
