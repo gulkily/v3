@@ -1,9 +1,9 @@
 ID: PF-20261104-B28
 Title: Retracted placeholder leaks author and time
 Kind: bug
-Workflow: untriaged
+Workflow: blocked
 Created: 2026-11-04
-Evidence: unknown
+Evidence: locally-verified
 Estimate: 0.1
 Impact: 0.3
 
@@ -17,3 +17,4 @@ Notes:
 Separate observable privacy outcome from placeholder wording. Preserve content-free retraction-record requirement; do not erase durable evidence arbitrarily.
 Intake: docs/feedback/triage/2026-11-04_proposals.txt (approved by maintainer 2026-11-04). Local snapshot review only; reported runtime/device conditions were not replayed.
 Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only; impact awaits the maintainer): effort 0.1, impact 0.3. Privacy leak on retracted posts.
+2026-12-11: Built on branch fix/retracted-byline (one-shot, docs/plans/retracted_byline/retracted_byline_one_shot.md): a retracted post's placeholder card on thread, post, paned (Forte) and reply-composer pages shows no author, date, data-author, data-time or data-heat, drops agent marks, and never joins its author's same-author run; anchors and the retraction record are unchanged. Checked by RetractedPlaceholderMetadataTest and WriteApiSmokeTest::testRetractedRootShowsPlaceholderOnPermalinkKeepsRepliesAndLeavesBoard. Not changed: /api/get_post still lists Author and Created-At, the post page's advanced Public key row, and the read model keeps author and time. Blocked on review and deployment.
