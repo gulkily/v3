@@ -8,6 +8,7 @@
   if (!failure || !key) return;
   var initial = window.forumLayerLoad;
   var text = failure.querySelector('[data-layer-error-text]');
+  var message = failure.querySelector('[data-layer-message]');
   var pending = null;
   var retry = null;
   var pattern = /^([01])\.([01])\.(\d{1,15})$/;
@@ -79,9 +80,16 @@
         finish(error.name + ': ' + error.message);
       });
   }
+  // What happened, in plain words; the step and error are in Details.
+  function summary(error) {
+    if (error.trigger === 'page load') return "This view's styles didn't load, so the page shows the default view.";
+    if (error.name === 'CookieError') return "This browser didn't save the new view, so the page kept the current one.";
+    return "The new view's styles didn't load, so the page kept the current view.";
+  }
   function report(error, wanted) {
     var id = ++reports;
     retry = wanted;
+    message.textContent = summary(error) + ' Retry or reload the page.';
     failure.hidden = false;
     failure.querySelector('details').open = false;
     var meta = document.querySelector('meta[name="app-version"]');
@@ -190,6 +198,11 @@
   });
   failure.querySelector('[data-layer-retry]').addEventListener('click', function () {
     if (retry) write(retry);
+  });
+  // Nothing to undo: failed() already put the saved choice back, and the other failures never changed it.
+  failure.querySelector('[data-layer-close]').addEventListener('click', function () {
+    failure.hidden = true;
+    retry = null;
   });
   failure.querySelector('[data-layer-reload]').addEventListener('click', function (event) {
     event.preventDefault(); location.reload();

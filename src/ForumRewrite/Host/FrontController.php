@@ -110,6 +110,13 @@ final class FrontController
             http_response_code(204);
             return;
         }
+        // The browser check needs only the request, so it answers when sessions, the read model or caches can't.
+        if (DiagnosticsPage::matches($method, parse_url($requestUri, PHP_URL_PATH) ?: '')) {
+            header('X-Robots-Tag: noindex');
+            $html = DiagnosticsPage::render($this->projectRoot, $_SERVER, $cookies);
+            $this->sendHtml($method === 'HEAD' ? '' : $html, 200);
+            return;
+        }
 
         $configurationError = $this->configurationError();
         if ($configurationError !== null) {

@@ -117,6 +117,7 @@ try {
     assert.ok(failureBox.y >= 0 && failureBox.y + failureBox.height <= page.viewportSize().height, 'recovery stays in view on a long page');
     assert.equal(await shortcuts(page).isVisible(), true, 'failed switch keeps the working view');
     assert.equal(await page.locator('[data-layer-failure] details').evaluate(n => n.open), false);
+    assert.equal(await page.locator('[data-layer-message]').textContent(), "The new view's styles didn't load, so the page kept the current view. Retry or reload the page.");
     await page.waitForFunction(() => !/Probe: checking/.test(document.querySelector('[data-layer-error-text]').textContent));
     const details = await page.locator('[data-layer-error-text]').textContent();
     assert.match(details, /Step: layer stylesheet/);
@@ -149,6 +150,19 @@ try {
     await page.unroute('**/layer.css?*');
     await page.locator('[data-layer-retry]').click();
     await shortcuts(page).waitFor({ state: 'visible', timeout: 2000 });
+    // Close hides the card, keeps the working view and drops the retry; the next failure shows it again.
+    await page.route('**/layer.css?*', route => route.abort('failed'));
+    await setBeginner(page, false);
+    await page.locator('[data-layer-failure]').waitFor({ state: 'visible' });
+    await page.locator('[data-layer-close]').click();
+    assert.equal(await page.locator('[data-layer-failure]').isVisible(), false, 'close hides the card');
+    assert.equal(await shortcuts(page).isVisible(), true, 'close keeps the working view');
+    assert.equal(await page.evaluate(() => /(?:^|;\s*)layer-hint=1\./.test(document.cookie)), true, 'the saved choice stays the working view');
+    await page.unroute('**/layer.css?*');
+    await page.locator('[data-layer-retry]').evaluate(n => n.click());
+    await page.waitForTimeout(300);
+    assert.equal(await shortcuts(page).isVisible(), true, 'a closed card leaves no retry armed');
+    assert.equal(await page.locator('[data-layer-failure]').isVisible(), false);
     // A stalled request ends with a named timeout.
     await page.route('**/layer.css?*', async route => { await new Promise(r => setTimeout(r, 10500)); await route.abort().catch(() => {}); });
     await setBeginner(page, false);
@@ -169,6 +183,7 @@ try {
     assert.equal(await initialPage.locator('#layer-fallback').count(), 1, 'initial error gets canonical rules');
     const initialDetails = await initialPage.locator('[data-layer-error-text]').textContent();
     assert.match(initialDetails, /^Trigger: page load$/m);
+    assert.equal(await initialPage.locator('[data-layer-message]').textContent(), "This view's styles didn't load, so the page shows the default view. Retry or reload the page.");
     assert.match(initialDetails, /^Stylesheet: http:\/\/127\.0\.0\.1:\d+\/layer\.css$/m);
     await initialPage.locator('[data-layer-retry]').click();
     await initialPage.locator('[data-layer-failure]').waitFor({ state: 'hidden' });

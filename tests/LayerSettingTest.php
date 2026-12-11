@@ -123,6 +123,10 @@ final class LayerSettingTest
                 $_COOKIE = [];
                 $plain = $get('/about/');
                 assertStringContains('<link id="layer-stylesheet" rel="stylesheet" href="/layer.css"', $plain, $siteId);
+                // The failure card: what happened in plain words, Retry and Close side by side, closed Details.
+                assertStringContains("<p data-layer-message>The new view's styles didn't load, so the page kept the current view. Retry or reload the page.</p>", $plain, $siteId);
+                assertStringContains("<div class=\"button-row button-row-natural\">\n        <button type=\"button\" data-layer-retry>Retry</button>\n        <button type=\"button\" data-layer-close>Close</button>\n      </div>", $plain, $siteId);
+                assertStringContains('<details><summary>Details</summary>', $plain, $siteId);
                 $_COOKIE = [LayerSetting::COOKIE => '0.1.1764860000000'];
                 assertSame($plain, $get('/about/'), $siteId . ': page HTML must not vary by the layer cookie');
                 $_COOKIE = [];

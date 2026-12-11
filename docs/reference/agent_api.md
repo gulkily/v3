@@ -84,11 +84,13 @@ immediately and can be repeated explicitly. `--retries 0` disables
 them; values 0–5 are accepted. Retry-After is honored; waits above 60 seconds are
 left to an explicit later resume. `--timeout SECONDS` sets the per-request limit.
 A connection that fails before the request is sent (curl exits 6, 7 and 35:
-host not resolved, connect refused, TLS handshake reset) is tried twice more,
-after 1 and then 2 seconds, with a `Retry:` line on stderr; the error and any
-trouble report follow only if the third try fails. Other failures are not
-automatically retried. Resume ignores discovery changes
-and uses the saved site, protocol, key and content. Unresolved local operations
+host not resolved, connect refused, TLS handshake reset) is tried up to four
+more times, after 1, 2, 4 and 8 seconds, with a `Retry:` line on stderr; the
+error and any trouble report follow only if the fifth try fails. Other failures
+are not automatically retried. Resume ignores discovery changes
+and uses the saved site, protocol, key and content. It refuses new content
+options; `--signing-key` and `--gpg-home` are accepted when they name the saved
+key, and the resume then signs from that keyring. Unresolved local operations
 block new writes. A killed client can leave `writing.lock`: remove that empty
 directory only after confirming no client is still writing, then resume.
 

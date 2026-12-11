@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Quill: portable forum client. Python 3 standard library, curl and GPG; no packages."""
-QUILL_VERSION = "2026-12-09.3"
+QUILL_VERSION = "2026-12-10.1"
 FRM_VERSION = QUILL_VERSION  # old name, kept for scripts that read it
 
 import argparse
@@ -75,8 +75,9 @@ def site_url(value):
 
 # curl exits that happen before any request bytes are sent (could not resolve host, could not
 # connect, TLS handshake failed), so the server never saw the request and trying again is safe.
+# Resets come in bursts, so the pauses grow: five tries, 15 seconds of waiting at most.
 CONNECT_FAILURES = (6, 7, 35)
-CONNECT_RETRY_DELAYS = (1, 2)
+CONNECT_RETRY_DELAYS = (1, 2, 4, 8)
 
 
 def one_request(site, route, fields=None, timeout=60, files=None, cookie=None, json_body=None, extra_headers=()):
@@ -255,6 +256,16 @@ def identity(args, directory):
                                '--quick-add-key', line.split(':')[9], 'cv25519', 'encr', '0'])
                 break
         listing = gpg_run(home, ['--batch', '--with-colons', '--list-secret-keys', '--']).decode()
+    fingerprints = primary_fingerprints(listing)
+    if len(fingerprints) != 1:
+        raise ClientError('Select exactly one primary secret key with --signing-key FINGERPRINT.')
+    result = {'Fingerprint': fingerprints[0], 'Home': home, 'Generated': generated}
+    save_meta(file, result)
+    return result
+
+
+def primary_fingerprints(listing):
+    """Fingerprints of the primary keys in a gpg --with-colons secret key listing."""
     fingerprints = []; primary = False
     for line in listing.splitlines():
         row = line.split(':')
@@ -262,11 +273,22 @@ def identity(args, directory):
             primary = row[0] == 'sec'
         elif row[0] == 'fpr' and primary:
             fingerprints.append(row[9]); primary = False
-    if len(fingerprints) != 1:
-        raise ClientError('Select exactly one primary secret key with --signing-key FINGERPRINT.')
-    result = {'Fingerprint': fingerprints[0], 'Home': home, 'Generated': generated}
-    save_meta(file, result)
-    return result
+    return fingerprints
+
+
+def resume_key(operation, args):
+    """The key the operation saved. --signing-key and --gpg-home on a resume may only name that
+    same key; the resume then signs from the given keyring, so a moved keyring still works."""
+    key = load_meta(operation / 'key.txt')
+    selector = getattr(args, 'signing_key', None)
+    home = getattr(args, 'gpg_home', None)
+    if not selector and not home:
+        return key
+    home = str(Path(home).expanduser().resolve()) if home else key['Home']
+    listing = gpg_run(home, ['--batch', '--with-colons', '--list-secret-keys', '--', header(selector or key['Fingerprint'])]).decode()
+    if primary_fingerprints(listing) != [key['Fingerprint']]:
+        raise ClientError('This operation signs with key %s; --signing-key and --gpg-home name another key. Run the printed Resume: line without them.' % key['Fingerprint'])
+    return dict(key, Home=home)
 
 
 def sign(operation, key, source, target):
@@ -876,7 +898,7 @@ def resume_post(operation, meta, args):
         raise ClientError('Unknown saved protocol; no request sent.')
     if meta.get('Route') not in (None, '/api/create_signed_post', '/api/create_prepared_post', '/api/create_identity'):
         raise ClientError('Unknown saved route; no request sent.')
-    key = load_meta(operation / 'key.txt')
+    key = resume_key(operation, args)
     MEMBER_SESSION.update({'site': meta['Site'], 'key': key})
     state = meta['State']
     if state in ('staged', 'replaced'):
@@ -1007,6 +1029,8 @@ def _report_trouble(args, site, error):
         outcome = 'failed'
     if outcome and meta.get('Trouble-Reported') == 'yes':
         outcome = None
+    if error is not None and not TRACE['route']:
+        outcome = None  # nothing reached the site: the printed error is the whole story
     thread_id = args.report_thread
     if not thread_id:
         if outcome:
@@ -1638,7 +1662,8 @@ def parser():
     p.add_argument('--version', action='version', version='quill.py ' + QUILL_VERSION)
     p.add_argument('--site', required=True, help='Explicit http(s) instance URL')
     p.add_argument('--timeout', type=int, default=60, help='Per-request timeout in seconds (default: 60)')
-    p.add_argument('--retries', type=int, default=2, help='Busy write retries after first attempt, 0–5 (default: 2); a connection that fails before sending is tried twice more; never retries other failures automatically')
+    p.add_argument('--retries', type=int, default=2, help='Busy write retries after first attempt, 0–5 (default: 2); a connection that fails before sending is tried up to four more times, after 1, 2, 4 and 8 seconds; never retries other failures automatically')
+    p.add_argument('--no-report', dest='no_report_first', action='store_true', help='Never post trouble reports (also accepted after thread and reply)')
     p.add_argument('--state-dir', help='Private persistent key and recovery directory (default: ~/.local/state/quill, or ~/.local/state/frm when only that one exists)')
     sub = p.add_subparsers(dest='command', required=True)
     sub.add_parser('index', help='List threads without creating a key')
@@ -1707,9 +1732,15 @@ def parser():
     return p
 
 
+# Options that change what a write says; a resume sends the saved draft, so it takes none of them.
+# Key options are allowed when they name the saved key (resume_key).
+RESUME_CONTENT_OPTIONS = ('--body-file', '--subject', '--thread', '--parent', '--image', '--image-description', '--replace', '--location')
+
+
 def main():
     os.umask(0o077)
     args = parser().parse_args()
+    args.no_report = getattr(args, 'no_report', False) or args.no_report_first
     site = None
     try:
         site = site_url(args.site)
@@ -1718,8 +1749,9 @@ def main():
         if args.timeout <= 0:
             raise ClientError('--timeout must be positive.')
         if args.command in ('thread', 'reply'):
-            if args.resume and any((args.body_file, args.subject, args.thread, args.parent, args.signing_key, args.gpg_home, args.image, args.image_description, args.replace, args.location)):
-                raise ClientError('--resume uses saved inputs; do not combine it with new content or key options.')
+            given = [option for option in RESUME_CONTENT_OPTIONS if getattr(args, option[2:].replace('-', '_'))]
+            if args.resume and given:
+                raise ClientError('--resume sends the saved draft; drop ' + ', '.join(given) + ' and run the printed Resume: line.')
             if args.replace and (args.thread or args.parent or args.image or args.signing_key or args.gpg_home):
                 raise ClientError('--replace keeps the staged post\'s thread and key; give only the fixed --body-file (and --subject for threads).')
             if not args.resume and (not args.body_file or (args.command == 'reply' and not args.thread and not args.replace)):

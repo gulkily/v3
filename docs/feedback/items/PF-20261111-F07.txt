@@ -1,9 +1,9 @@
 ID: PF-20261111-F07
 Title: Show new visitors they already have a guest identity
 Kind: feature
-Workflow: untriaged
+Workflow: done
 Created: 2026-11-11
-Evidence: unknown
+Evidence: deployed
 Estimate: 0.15
 Impact: 0.35
 
@@ -19,3 +19,4 @@ Notes:
 Intake: docs/feedback/triage/2026-11-11_proposals.txt (approved by maintainer 2026-11-14). Local snapshot review only; reported runtime/device conditions were not replayed.
 Opposite direction from PF-20261021-F02 (remove the identity-ready notice); the maintainer may want to reconcile them.
 Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only; impact awaits the maintainer): effort 0.15, impact 0.35. New visitors don't know they can post.
+2026-12-11: closed by the built-item sweep: already built on main. #340 (b4ed31a48, 2026-11-21): every composer shows "Posting as guest · Choose a name" for guest browsers, linking to naming on Account. Merged before 2026-12-01 and in every deploy since; no production look recorded. Reopen if it misbehaves. Record: docs/feedback/triage/2026-12-11_built_sweep_applied.txt.
