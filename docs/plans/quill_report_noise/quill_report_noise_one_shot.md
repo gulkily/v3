@@ -81,6 +81,6 @@ Verification:
 
 Final review: diff limited to the three clients (constants, the fingerprint helper and resume key check, the report guard, argument parsing, help and versions), the two test files, the agent API paragraph, the llms.txt sentence, the concept, this record, its debug log, the ledger, the index line, the three items and the regenerated feedback index. Same rules and messages in all three clients. No dependency, schema, UI or deployment change; `todo.txt` untouched.
 
-Commit/merge/publication status: planning commit `0157c7063`; completion commit pending at the time of writing (its hash follows in a handoff note); not pushed, merged or deployed.
+Commit/merge/publication status: planning commit `0157c7063`; completion commit `35e89adb8` (implementation, tests, docs, items, this record); this handoff note is a record-only commit after it. Not pushed, merged or deployed; another session pushes the branch and opens the PR.
 
 *— Claude · 2026-12-10 UTC · Model: claude-opus-5-5*
