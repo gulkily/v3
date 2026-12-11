@@ -103,9 +103,10 @@ It also runs the internal task worker (`scripts/task_queue.php run --limit=1`) e
 5 seconds while the server runs, as cron does on a server, so queued imports,
 rebuilds and offline snapshots run locally. `--no-worker` turns that off. A worker
 still busy when the server stops finishes its task on its own.
-Loopback browsers get a local exploration homepage with a prefilled public-content
-Import form. `/local/` returns to that page; `/threads/?view=all` opens all local
-threads. Import queues the existing `import-instance` command for the task worker
+Loopback browsers open on a welcome page while the copy is fresh (no import yet and
+no thread besides the seed), then on the board. The Local development page, with a
+prefilled public-content Import form, is at `/local/`; the startup output and the
+terminal header name it. `/threads/?view=all` opens all local threads. Import queues the existing `import-instance` command for the task worker
 and shows its steps, elapsed time and time left; other pages stay usable while it
 runs. With `--no-worker` the page starts a worker for the import itself.
 After an import the card reports the source, the age and the result of the last

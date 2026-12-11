@@ -1,7 +1,8 @@
 ID: PF-20261130-F10
 Title: Better first page for a fresh install
 Kind: feature
-Workflow: untriaged
+Workflow: blocked
+Evidence: locally-verified
 Created: 2026-11-30
 
 Request:
@@ -15,3 +16,4 @@ A fresh `./v3 start` opens on a page chosen for someone who just installed v3, a
 
 Notes:
 2026-11-30: today the local development page replaces / on the local server. Related: PF-20261130-F09 (first root user), PF-20261130-F08 (seed content).
+2026-12-09: Railspike cycle fresh_install_first_page (branch feat/fresh-install-first-page). / on the loopback dev server shows the Getting started welcome while the copy is fresh (no import, no thread besides the seed), then the board; the Local development page is at /local/ (Tools → Developer, terminal header). Verified in this workspace with Chromium on a fresh checkout; blocked on merge and the maintainer's check on his laptop.

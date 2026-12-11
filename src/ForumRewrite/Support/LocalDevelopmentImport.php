@@ -7,7 +7,7 @@ namespace ForumRewrite\Support;
 use RuntimeException;
 
 /**
- * The local start page's request guard and token. Local development convenience; never an
+ * The Local development page's request guard and token. Local development convenience; never an
  * operator endpoint on deployed sites. The import itself is queued by InstanceImportRequests.
  */
 final class LocalDevelopmentImport
@@ -23,8 +23,13 @@ final class LocalDevelopmentImport
 
     public static function isEntry(string $uri): bool
     {
-        $path = parse_url($uri, PHP_URL_PATH);
-        return $path === '/local/' || ($path === '/' && (string) parse_url($uri, PHP_URL_QUERY) === '');
+        return parse_url($uri, PHP_URL_PATH) === '/local/';
+    }
+
+    /** `/` with no query: on the local server it shows the welcome while the copy is fresh (FreshLocalCopy). */
+    public static function isHome(string $uri): bool
+    {
+        return parse_url($uri, PHP_URL_PATH) === '/' && (string) parse_url($uri, PHP_URL_QUERY) === '';
     }
 
     public function __construct(private readonly string $repositoryRoot) {}

@@ -268,7 +268,11 @@ final class BoardListTest
             $_SERVER['HTTP_HOST'] = '127.0.0.1:8000';
             $page = $this->render(new Application(dirname(__DIR__), $repositoryRoot, $databasePath), '/start/');
             assertStringContains('<h1>Getting started</h1>', $page);
-            assertStringContains('<a href="/threads/?view=all">Browse threads</a>', $page);
+            assertStringContains('<p>This v3 board is running. First steps:</p>', $page);
+            assertStringContains('<li><a href="/threads/">Go to the board</a></li>', $page);
+            // Off the local server, the import step points at the terminal commands below.
+            assertStringContains('<li><a href="#import">Import public content</a> from another instance</li>', $page);
+            assertStringNotContains('href="/local/"', $page);
             assertStringContains('<code>./v3 import-instance zenmemes --dry-run</code>', $page);
             assertStringContains('<code>./v3 import-instance forum.example --dry-run</code>', $page);
             assertStringContains('<a href="/compose/thread">Start a thread</a>', $page);

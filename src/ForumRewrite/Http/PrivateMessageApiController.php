@@ -73,7 +73,7 @@ final class PrivateMessageApiController
         $connection = $this->connection();
         if ($connection === null) throw new InvalidArgumentException('This copy is not connected to a source, so it keeps messages here only.');
         if ($connection['identity_id'] !== strtolower((string) ($viewer['identity_id'] ?? ''))) {
-            throw new InvalidArgumentException('This copy is connected for another key. Press Connect on the local start page.');
+            throw new InvalidArgumentException('This copy is connected for another key. Press Connect on the Local development page.');
         }
         $store = ($this->privateMessageStore)();
         $deliveries = $store->deliveries();
