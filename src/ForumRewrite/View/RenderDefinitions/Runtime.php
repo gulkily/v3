@@ -17,9 +17,46 @@ final class Runtime
         return (bool) $value;
     }
 
+    /** @var ?array<string, mixed> */
+    private static ?array $pieces = null;
+
+    /**
+     * Starts keeping the server pieces that rendered rows read (server('key', ...)), so the same row
+     * can be drawn in the browser: the snapshot (device_lists) and RenderDefinitionsParityTest use it.
+     */
+    public static function recordPieces(): void
+    {
+        self::$pieces = [];
+    }
+
+    /** @return array<string, mixed> the pieces kept since recordPieces(); stops keeping them */
+    public static function takePieces(): array
+    {
+        $pieces = self::$pieces ?? [];
+        self::$pieces = null;
+
+        return $pieces;
+    }
+
+    /** Server-only: the value of server('key', ...), kept while recording. */
+    public static function piece(string $key, mixed $value): mixed
+    {
+        if (self::$pieces !== null) {
+            self::$pieces[$key] = $value;
+        }
+
+        return $value;
+    }
+
     /** PHP's string cast for output: null and false are '', true is '1'. */
     public static function s(mixed $value): string
     {
         return is_array($value) ? '' : (string) $value;
+    }
+
+    /** in_array($value, (array) $list, true) */
+    public static function contains(mixed $list, mixed $value): bool
+    {
+        return in_array($value, (array) $list, true);
     }
 }

@@ -6,8 +6,8 @@ namespace ForumRewrite\View\RenderDefinitions;
 
 /**
  * Compiles templates/definitions/*.html into the PHP partials the server renders
- * (templates/partials/NAME.php) and, from Stage 3, the JavaScript the browser renders with
- * (render_definitions cycle). `./v3 render-definitions` writes them; `--check` reports stale ones.
+ * (templates/partials/NAME.php) and the JavaScript the browser renders with
+ * (public/assets/render/definitions.js) (render_definitions cycle). `./v3 render-definitions` writes them; `--check` reports stale ones.
  */
 final class RenderDefinitionCompiler
 {
@@ -15,19 +15,23 @@ final class RenderDefinitionCompiler
     {
     }
 
-    /** @return array{php: string, pieces: list<string>} */
+    public const JS_PATH = 'public/assets/render/definitions.js';
+
+    /** @return array{php: string, js: string, nodes: list<array<string, mixed>>, pieces: list<string>} */
     public function compile(string $name, string $source): array
     {
         try {
             $nodes = (new DefinitionParser())->parse($source);
+
+            return [
+                'php' => (new PhpEmitter())->emit($name, $nodes),
+                'js' => (new JsEmitter())->emitFunction($nodes),
+                'nodes' => $nodes,
+                'pieces' => Locals::pieces($nodes),
+            ];
         } catch (DefinitionError $error) {
             throw new DefinitionError($name . '.html: ' . $error->getMessage(), 0, $error);
         }
-
-        return [
-            'php' => (new PhpEmitter())->emit($name, $nodes),
-            'pieces' => Locals::pieces($nodes),
-        ];
     }
 
     /** @return list<string> definition names, sorted */
@@ -47,10 +51,13 @@ final class RenderDefinitionCompiler
     public function outputs(): array
     {
         $outputs = [];
+        $definitions = [];
         foreach ($this->names() as $name) {
             $compiled = $this->compile($name, (string) file_get_contents($this->root . '/templates/definitions/' . $name . '.html'));
             $outputs['templates/partials/' . $name . '.php'] = $compiled['php'];
+            $definitions[$name] = $compiled['nodes'];
         }
+        $outputs[self::JS_PATH] = (new JsEmitter())->emitFile($definitions);
 
         return $outputs;
     }

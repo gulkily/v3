@@ -123,9 +123,10 @@ final class RenderDefinitionFixtures
             $old[$flag] = getenv($flag);
             putenv($flag . '=' . $value);
         }
-        \ForumRewrite\View\LayerSetting::activate($case['layer']);
         try {
             $renderer = new \ForumRewrite\View\TemplateRenderer($templateRoot);
+            // The renderer sets the layer from its flag, so the case's layer goes on after it.
+            \ForumRewrite\View\LayerSetting::activate($case['layer']);
 
             return $renderer->renderFragment($case['partial'], $case['data']);
         } finally {

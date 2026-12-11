@@ -50,3 +50,25 @@ Status: Step 4 in progress
 - Estimate details: original scope: smallest working compiler on the thumbnail; uncertainty medium (whitespace); no revision.
 
 *— Claude · 2026-12-10 UTC · Model: Claude Opus 5.5 (claude-opus-5-5)*
+
+## Stage 3 - JavaScript output and helper twins
+
+**Original estimate: 0.15**
+**Revised: 0.15** (scope changed within the stage, same size; see Notes)
+**Retrospective: 0.15**
+
+- Changes:
+  - `JsEmitter`: each definition becomes an ES5 `function (v, h)`; `./v3 render-definitions` also writes `public/assets/render/definitions.js` with every definition.
+  - `public/assets/render/helpers.js`: the runtime `rd` (PHP truthiness and string cast, escaping, `(int)`, `trim`, `rawurlencode`, null-safe paths, `(array)`, include merge, server pieces) and twins bound to a context (`now`, `layerActive`, `pendingChipApproval`): `heat`, `shortDate`, `rowMeta`, `contentMeta` (author line, ported author, unsigned, Pending chip), `renderLabels`, `layerActive`.
+  - `server('key', expr)` compiles to `RD::piece('key', ...)` in PHP, which keeps the value while `Runtime::recordPieces()` is on, and to `rd.piece(v, 'key')` in JavaScript. A server-only helper outside `server()` fails to compile; `server()` inside a loop fails too.
+  - `tests/RenderDefinitionsParityTest.php` with `tests/browser/render_definitions_parity.cjs`: fixture rows through both outputs; helper probes (heat across every bucket and reply step, dates this year and other years, offsets, bad input, every fixture author, labels with non-ASCII and escaping, truthiness, casts, `rawurlencode`, `contains`, the π layer).
+  - Fix to Stage 1's fixtures: `TemplateRenderer`'s constructor sets the π layer from its flag, so the cases' layer now goes on after it. The two π-on saved files gained their π line; they were regenerated from the unchanged original templates (`git diff` of `thread_row.php`, `thread_card.php`, `thread_more_line.php` empty).
+- Verification:
+  - `./v3 test RenderDefinitionsParityTest RenderDefinitionsGoldenTest RenderDefinitionCompilerTest`: 12 run, 12 passed.
+  - The parity test found the π layer mismatch before any row used it.
+- Notes:
+  - **New understanding, recorded before dependent work:** titles, row excerpts, card previews and full text stay server pieces rather than twins. `ThreadTitle::displayTitle` depends on the media-embed detector, image, audio and location parsers, and the excerpt on the pledge directive parsers; twinning them would roughly double this cycle. The `offline_reader.js` title twin is not reused, since it is not exact. Consequence for 2b `device_lists`: the snapshot carries each row's recorded pieces, which `Runtime::recordPieces()` already produces.
+  - Dates: the twin reads the ISO 8601 times the read model stores. PHP's parser accepts more (such as "now"); the twin treats those as unreadable. Fixtures and the read model only hold ISO times.
+- Estimate details: original scope: emitter, helper twins incl. title, parity harness; revised scope: title and excerpt as server pieces, piece recording added; uncertainty was medium, resolved.
+
+*— Claude · 2026-12-10 UTC · Model: Claude Opus 5.5 (claude-opus-5-5)*

@@ -15,6 +15,7 @@ final class PhpEmitter
 {
     /** @var array<string, true> */
     private array $locals = [];
+    private int $loopDepth = 0;
 
     /** @param list<array<string, mixed>> $nodes */
     public function emit(string $name, array $nodes): string
@@ -35,7 +36,7 @@ final class PhpEmitter
                 'text' => $node['text'],
                 'out' => '<?= ' . ($node['raw'] ? $this->expr($node['expr']) : '$e(' . $this->expr($node['expr']) . ')') . ' ?>',
                 'set' => '<?php $' . $node['var'] . ' = ' . $this->expr($node['expr']) . '; ?>',
-                'for' => '<?php foreach ((array) ' . $this->expr($node['expr']) . ' as $' . $node['var'] . '): ?>' . $this->nodes($node['body']) . '<?php endforeach; ?>',
+                'for' => $this->forNode($node),
                 'include' => '<?= $partial(\'partials/' . $node['name'] . '.php\'' . ($node['with'] !== null ? ', ' . $this->expr($node['with']) : '') . ') ?>',
                 'if' => $this->ifNode($node),
                 default => throw new DefinitionError('unknown node ' . $node['type']),
@@ -43,6 +44,17 @@ final class PhpEmitter
         }
 
         return $php;
+    }
+
+    /** @param array<string, mixed> $node */
+    private function forNode(array $node): string
+    {
+        $head = '<?php foreach ((array) ' . $this->expr($node['expr']) . ' as $' . $node['var'] . '): ?>';
+        $this->loopDepth++;
+        $body = $this->nodes($node['body']);
+        $this->loopDepth--;
+
+        return $head . $body . '<?php endforeach; ?>';
     }
 
     /** @param array<string, mixed> $node */
@@ -113,8 +125,12 @@ final class PhpEmitter
             if (count($expr['args']) !== 2 || $expr['args'][0]['type'] !== 'lit' || !is_string($expr['args'][0]['value'])) {
                 throw new DefinitionError('server() takes a key and an expression: server(\'key\', ...)');
             }
+            if ($this->loopDepth > 0) {
+                throw new DefinitionError('server() cannot sit inside a loop: each key holds one value per row');
+            }
 
-            return $this->expr($expr['args'][1]);
+            // RD::piece returns the value and, while recording, keeps it for the browser (Runtime::recordPieces).
+            return 'RD::piece(' . var_export($expr['args'][0]['value'], true) . ', ' . $this->expr($expr['args'][1]) . ')';
         }
 
         return HelperRegistry::php($expr['name'], array_map(fn (array $argument): string => $this->expr($argument), $expr['args']), $expr['line'] ?? 0);
