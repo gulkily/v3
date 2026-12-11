@@ -129,19 +129,67 @@ final class QuillClientTest
             file_put_contents($fails,'2');
             $head=trim($tx->git(['rev-parse','HEAD']));
             [$code,$out]=self::run($script,array_merge($base,['thread','--subject','Reset','--body-file',$root.'/body.txt']),$interpreter);
-            assertSame(0,$code,$out); assertStringContains('Retry: connection failed before sending (curl exit 35); waiting 1 seconds (1/2)',$out);
+            assertSame(0,$code,$out); assertStringContains('Retry: connection failed before sending (curl exit 35); waiting 1 seconds (1/4)',$out);
             assertSame(3,count(file($tries))); assertSame(1,(int) $tx->git(['rev-list','--count',$head.'..HEAD']),$out);
 
-            file_put_contents($fails,'3'); unlink($tries);
+            file_put_contents($fails,'5'); unlink($tries);
             [$code,$out]=self::run($script,array_merge($base,['reply','--thread',self::threadIdFrom($out),'--body-file',$root.'/body.txt']),$interpreter);
-            assertSame(2,$code,$out); assertStringContains('Network outcome unknown: curl: (35) Recv failure: Connection reset by peer (3 tries)',$out);
-            assertStringContains('Resume:',$out); assertSame(3,count(file($tries)));
+            assertSame(2,$code,$out); assertStringContains('Network outcome unknown: curl: (35) Recv failure: Connection reset by peer (5 tries)',$out);
+            assertStringContains('waiting 8 seconds (4/4)',$out);
+            assertStringContains('Resume:',$out); assertSame(5,count(file($tries)));
             $head=trim($tx->git(['rev-parse','HEAD']));
             $operation=trim((string) preg_replace('/^.*--resume /s','',strtok(substr($out,strpos($out,'Resume:')),"\n")));
             [$code,$out]=self::run($script,array_merge($base,['reply','--resume',$operation]),$interpreter);
             assertSame(0,$code,$out); assertSame(1,(int) $tx->git(['rev-list','--count',$head.'..HEAD']),$out);
             foreach (glob(self::stateDir($root,'client').'/*/keyring') ?: [] as $home) \ForumRewrite\Security\GpgHomeCleaner::dispose($home);
         } finally {$server->close();}
+    }
+
+    public function testResumeTakesKeyOptionsThatNameTheSavedKey(): void
+    {
+        self::each(fn () => $this->checkResumeTakesKeyOptionsThatNameTheSavedKey());
+    }
+
+    /**
+     * Agents add their usual key options to the printed Resume: line. The saved key's own options
+     * resume; another key, or new content, is refused before any request, and neither that refusal
+     * nor "Unresolved operation" files a trouble report, since nothing reached the site.
+     */
+    private function checkResumeTakesKeyOptionsThatNameTheSavedKey(): void
+    {
+        [$server,$repo,$db,$root]=SingleRequestHttpTest::server();
+        $other=self::stateDir($root,'other').'/keyring';
+        try {
+            $marker=$root.'/lose-response'; file_put_contents($marker,'yes');
+            $hook='if ($_SERVER["REQUEST_URI"] === "/api/create_signed_post") ob_start(function($body) { if (is_file('.var_export($marker,true).')) { unlink('.var_export($marker,true).'); http_response_code(502); return "response lost"; } return $body; });';
+            $router=$server->directory.'/public/router.php';file_put_contents($router,str_replace('<?php','<?php '.$hook,file_get_contents($router)));
+            $script=self::download($server,$root);
+            file_put_contents($root.'/body.txt',"Resume with key options.\n");
+            $state=self::stateDir($root,'client');
+            $base=['--site',$server->url,'--state-dir',$state,'--retries','0'];
+            $tx=new \ForumRewrite\Write\SignedPostTransaction($repo); $head=trim($tx->git(['rev-parse','HEAD']));
+            [$code,$out]=self::run($script,array_merge($base,['thread','--subject','Keys','--body-file',$root.'/body.txt'])); assertSame(2,$code,$out);
+            $operation=glob($state.'/*/operation-*')[0]; $published=trim($tx->git(['rev-parse','HEAD']));
+            $key=[]; foreach (file($operation.'/key.txt',FILE_IGNORE_NEW_LINES) as $line) { [$name,$value]=explode(': ',$line,2); $key[$name]=$value; }
+
+            [$code,$out]=self::run($script,array_merge($base,['thread','--subject','Again','--body-file',$root.'/body.txt','--report-thread','thread-reports']));
+            assertSame(2,$code,$out); assertStringContains('Unresolved operation',$out); assertStringNotContains('Trouble-report',$out);
+
+            [$code,$out]=self::run($script,array_merge($base,['thread','--resume',$operation,'--body-file',$root.'/body.txt']));
+            assertSame(2,$code,$out); assertStringContains('--resume sends the saved draft; drop --body-file and run the printed Resume: line.',$out);
+
+            mkdir($other,0700,true);
+            exec('gpg --homedir '.escapeshellarg($other).' --batch --pinentry-mode loopback --passphrase "" --quick-generate-key other-agent ed25519 sign 0 2>&1',$lines,$made); assertSame(0,$made,implode("\n",$lines));
+            [$code,$out]=self::run($script,array_merge($base,['thread','--resume',$operation,'--signing-key','other-agent','--gpg-home',$other,'--report-thread','thread-reports']));
+            assertSame(2,$code,$out); assertStringContains('This operation signs with key '.$key['Fingerprint'].'; --signing-key and --gpg-home name another key.',$out);
+            assertStringContains('Resume:',$out); assertStringNotContains('Trouble-report',$out);
+            assertSame($published,trim($tx->git(['rev-parse','HEAD'])),'the refused resume sent nothing new');
+
+            [$code,$out]=self::run($script,['--site',$server->url,'--state-dir',$state,'--no-report','thread','--resume',$operation,'--signing-key',$key['Fingerprint'],'--gpg-home',$key['Home']]);
+            assertSame(0,$code,$out); assertStringContains('Post-ID: thread-',$out);
+            assertSame(1,(int) $tx->git(['rev-list','--count',$head.'..HEAD']),$out);
+            \ForumRewrite\Security\GpgHomeCleaner::dispose($key['Home']);
+        } finally {\ForumRewrite\Security\GpgHomeCleaner::dispose($other); $server->close();}
     }
 
     private static function threadIdFrom(string $out): string

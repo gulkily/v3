@@ -22,6 +22,7 @@ Read at `50b8821`. Each item re-checks its own part before planning.
 - `templates/partials/composer.php` and `templates/partials/image_compose_fields.php`: most hidden compose controls.
 - Scale on `50b8821`: 165 `hidden` attributes in 70 templates, 399 script uses of `.hidden`, 59 `<details>` elements, 54 stylesheets with about 18,900 lines, 24 themes.
 - Pollyanna: hides with inline `display:none`; its light mode lives in `default/template/php/route.php`.
+- `/diagnostics/` (Browser check, [v3/tester_diagnostics](tester_diagnostics/tester_diagnostics_one_shot.md), 2026-12-10): already a basic page outside any gate, answered by the front controller from the request alone: the plain fallback markup, `site.css` only, one inline script written for old engines. Item 8's signal page may borrow its checks.
 - Abandoned one-shot `v3/ie6_hidden_fallback` (PR #465, branch `ie6-hidden-fallback`): a conditional-comment script. Its test change shows which header checks name shell classes.
 
 ## Items

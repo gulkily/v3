@@ -1,0 +1,95 @@
+<?php
+
+declare(strict_types=1);
+
+namespace ForumRewrite\Host;
+
+use ForumRewrite\BrowserRuntimeProfile;
+use ForumRewrite\ReadModel\ReadModelMetadata;
+use ForumRewrite\SiteConfig;
+use ForumRewrite\SiteProfileRegistry;
+
+/**
+ * Browser check (/diagnostics/): one copyable "key: value" block of what the server saw of this
+ * request and, when scripts run, what the browser reports, for a tester to paste into a thread.
+ * Basic-first: answered by the front controller from the request alone (no session, read model,
+ * cache, theme or site scripts) so it loads when the rest of the site won't. The plain markup of
+ * the front controller's fallback pages; the browser's lines come from public/assets/diagnostics.js,
+ * inlined. Public facts only: never cookie values, keys or anything stored.
+ */
+final class DiagnosticsPage
+{
+    public const PATH = '/diagnostics/';
+
+    public static function matches(string $method, string $path): bool
+    {
+        return in_array($method, ['GET', 'HEAD'], true) && ($path === self::PATH || $path === '/diagnostics');
+    }
+
+    /**
+     * What the server saw, in report order.
+     *
+     * @param array<string, mixed> $server $_SERVER
+     * @param array<string, mixed> $cookies $_COOKIE
+     * @return array<string, string>
+     */
+    public static function serverLines(array $server, array $cookies, string $version, int $now): array
+    {
+        $https = (($server['HTTPS'] ?? '') !== '' && ($server['HTTPS'] ?? '') !== 'off')
+            || strtolower((string) ($server['HTTP_X_FORWARDED_PROTO'] ?? '')) === 'https';
+
+        return array_filter([
+            'site' => self::clean((string) ($server['HTTP_HOST'] ?? '')),
+            'version' => $version,
+            'server time' => gmdate('Y-m-d\TH:i:s\Z', $now),
+            'connection' => $https ? 'https' : 'http',
+            'browser' => self::clean((string) ($server['HTTP_USER_AGENT'] ?? '')) ?: 'none sent',
+            'accept language' => self::clean((string) ($server['HTTP_ACCEPT_LANGUAGE'] ?? '')),
+            'cookies sent' => $cookies === [] ? 'no' : 'yes',
+            // The inline script replaces this with "on".
+            'javascript' => 'off',
+        ], static fn (string $value): bool => $value !== '');
+    }
+
+    /**
+     * @param array<string, mixed> $server
+     * @param array<string, mixed> $cookies
+     */
+    public static function render(string $projectRoot, array $server, array $cookies, ?int $now = null): string
+    {
+        $lines = [];
+        foreach (self::serverLines($server, $cookies, ReadModelMetadata::repositoryHead($projectRoot), $now ?? time()) as $key => $value) {
+            $lines[] = $key . ': ' . $value;
+        }
+        $script = file_get_contents($projectRoot . '/public/assets/diagnostics.js');
+        if ($script === false) {
+            $script = '';
+        }
+
+        return self::template($projectRoot . '/templates/diagnostics.php', [
+            'siteName' => SiteConfig::displayName(),
+            'report' => implode("\n", $lines),
+            'rows' => count($lines) + 1,
+            'themeStorageKey' => BrowserRuntimeProfile::fromProfile(SiteProfileRegistry::active())['themeStorageKey'],
+            // Inline; "</" cannot end the script early.
+            'script' => str_replace('</', '<\/', $script),
+        ]);
+    }
+
+    /** Request headers are one line already; this keeps a stray control character out of the report. */
+    private static function clean(string $value): string
+    {
+        return trim((string) preg_replace('/[\x00-\x1F\x7F]+/', ' ', substr($value, 0, 1000)));
+    }
+
+    /** @param array<string, mixed> $data */
+    private static function template(string $path, array $data): string
+    {
+        $e = static fn (string $value): string => htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+        extract($data);
+        ob_start();
+        require $path;
+
+        return (string) ob_get_clean();
+    }
+}

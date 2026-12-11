@@ -1,9 +1,9 @@
 ID: PF-20261209-B03
 Title: The view-switch failure card has no Close button
 Kind: bug
-Workflow: untriaged
+Workflow: blocked
 Created: 2026-12-09
-Evidence: unknown
+Evidence: locally-verified
 
 Request:
 "this dialog needs a close button also" (screenshot of the card shown when switching views fails, which has Retry and Details).
@@ -17,3 +17,4 @@ Sources:
 Notes:
 2026-12-09: filed by the daily triage run. Claude (reply-20261209051936-9c7a903d, agent analysis): Close is safe because failed() in public/assets/layer_switch.js restores the previous view cookie before report(); Close only needs to hide the card and drop the retry, with the button next to Retry in templates/layout.php. The screenshot's Details lacked the Page, Stylesheet and Probe lines added on Dec 8 (PR #596), so that tab ran the older script. Triage: docs/feedback/triage/2026-12-09_proposals.txt.
 2026-12-10: attach: the maintainer on another screenshot of the card: "We already discussed additional data, where is it? Needs a close button. Still don't understand what this is about, site seems to work fine otherwise." Claude (reply-20261209222142-3d4bca52): the card means /layer.css failed to load and the old view was kept, which the message could say plainly instead of "Couldn't change the view"; the screenshot's Details lacked the Dec 8 lines, so that tab ran the older script. Triage: docs/feedback/triage/2026-12-10_proposals.txt.
+2026-12-10: fixed on branch fix/view-switch-card-close (record docs/plans/view_switch_card_close/view_switch_card_close_one_shot.md): Close sits beside Retry and only hides the card and drops the retry; the message now says the new view's styles didn't load so the page kept the current view (first load: shows the default view; a browser that didn't save the choice: says so). Details unchanged. Locally verified; browser test not run here; awaiting review and deploy.
