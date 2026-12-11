@@ -193,6 +193,13 @@ final class PrivateMessageMailboxService
         return $keys;
     }
 
+    /** Where an account that used to be called $usernameToken went, so a stale conversation can say so. */
+    public function renamedTo(array $viewer, string $usernameToken): ?array
+    {
+        $this->approvedViewer($viewer);
+        return \ForumRewrite\ReadModel\ProfileRepository::renamedAwayFrom($this->readPdo, $usernameToken);
+    }
+
     /** @param array<string, mixed> $viewer @return array<string, mixed> */
     private function approvedViewer(array $viewer): array
     {

@@ -160,12 +160,24 @@
       try { recipient = token(root, "recipientUsernameToken"); } catch (error) { recipient = ""; }
       if (recipient) window.ForumPrivateMessages.receivability(recipient).then(function (result) {
         if (!result || result.canReceive !== false || submitting) return;
-        const message = result.reason === "signing_only"
+        const moved = result.renamedTo && result.renamedTo.username_token ? result.renamedTo : null;
+        const message = moved
+          ? "@" + recipient + " is now @" + moved.username_token + "."
+          : result.reason === "signing_only"
           ? "@" + recipient + " can't receive private messages yet: their keys can sign but not decrypt. Ask them to turn private messages on."
           : "@" + recipient + " can't receive private messages yet: none of their keys has private access.";
         const error = new Error(message);
-        error.details = { step: "recipient check", recipient: recipient, cause: result.reason, recipient_keys: result.keys, server_said: result.error };
+        error.details = { step: "recipient check", recipient: recipient, cause: result.reason, recipient_keys: result.keys, server_said: result.error, renamed_to: moved ? moved.username_token : undefined };
         setFeedback(feedback, message, "error");
+        // The new name links to that conversation.
+        if (moved && feedback && typeof document !== "undefined" && document.createElement && feedback.appendChild) {
+          const link = document.createElement("a");
+          link.href = "/messages/conversation/" + encodeURIComponent(moved.username_token);
+          link.textContent = "@" + moved.username_token;
+          feedback.textContent = "@" + recipient + " is now ";
+          feedback.appendChild(link);
+          feedback.appendChild(document.createTextNode("."));
+        }
         if (window.ForumFailureDetails && feedback) window.ForumFailureDetails.show(feedback, error, {});
       });
     }

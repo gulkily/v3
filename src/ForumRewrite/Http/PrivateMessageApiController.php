@@ -198,12 +198,27 @@ final class PrivateMessageApiController
                 $inspector = new \ForumRewrite\Security\OpenPgpKeyInspector();
                 $keys = array_map(static fn (array $key): array => $key + ['can_encrypt' => $inspector->canEncrypt((string) ($key['public_key'] ?? ''))], $keys);
             }
-            $this->routeServices->sendJson(['status' => 'ok', 'keys' => $keys], 200, $this->routeServices->noStoreHeaders());
+            $payload = ['status' => 'ok', 'keys' => $keys];
+            if ($purpose === 'encryption' && !in_array(true, array_column($keys, 'can_encrypt'), true)) {
+                $payload += $this->renamedTo($viewer, $query);
+            }
+            $this->routeServices->sendJson($payload, 200, $this->routeServices->noStoreHeaders());
         } catch (InvalidArgumentException $exception) {
-            $this->routeServices->sendJson($this->routeServices->errorPayload($exception), 400, $this->routeServices->noStoreHeaders());
+            $this->routeServices->sendJson($this->routeServices->errorPayload($exception) + $this->renamedTo($viewer, $query), 400, $this->routeServices->noStoreHeaders());
         } catch (RuntimeException $exception) {
             $this->routeServices->sendJson($this->routeServices->errorPayload($exception), 403, $this->routeServices->noStoreHeaders());
         }
+    }
+
+    /** `renamed_to` when an account left this name, so the composer can say where it went; never fails the request. */
+    private function renamedTo(array $viewer, array $query): array
+    {
+        try {
+            $moved = $this->service()->renamedTo($viewer, (string) ($query['username_token'] ?? ''));
+        } catch (\Throwable) {
+            return [];
+        }
+        return $moved === null ? [] : ['renamed_to' => $moved];
     }
 
     /** @param array<string, mixed> $query */

@@ -140,12 +140,14 @@
         headers: { Accept: "application/json" },
       });
       const payload = await response.json();
+      // An account that left this name (renamed): the composer says where it went.
+      const moved = payload && payload.renamed_to && payload.renamed_to.username_token ? { renamedTo: payload.renamed_to } : {};
       if (!response.ok || !payload || payload.status !== "ok" || !Array.isArray(payload.keys)) {
         const reason = String((payload && payload.error) || "");
-        return /no approved profile keys/i.test(reason) ? { canReceive: false, reason: "no_keys", error: reason } : { canReceive: null };
+        return /no approved profile keys/i.test(reason) ? Object.assign({ canReceive: false, reason: "no_keys", error: reason }, moved) : { canReceive: null };
       }
       if (payload.keys.length > 0 && payload.keys.every(function (row) { return row && row.can_encrypt === false; })) {
-        return { canReceive: false, reason: "signing_only", keys: payload.keys.length };
+        return Object.assign({ canReceive: false, reason: "signing_only", keys: payload.keys.length }, moved);
       }
       return { canReceive: true };
     } catch (error) {

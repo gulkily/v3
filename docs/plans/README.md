@@ -912,6 +912,7 @@ and repair its navigation and affected references. See the
 - [/account/ redirects to the Key page](account_redirect/account_redirect_one_shot.md) — one-shot: `/account` and `/account/` redirect to `/account/key/` instead of 404 (PF-20261206-B02).
 - [/account/ shows the Account page](account_page/account_page_one_shot.md) — one-shot follow-up: `/account/` serves the Account page itself instead of redirecting to `/account/key/` (PF-20261206-B02).
 - [Quill reads signed DMs and sends DMs](quill_dm_send/quill_dm_send_one_shot.md) — one-shot: `messages` no longer drops signed DMs whose sender key is unknown, and `send-dm` sends one, in all three Quill clients (Dec 2026).
+- [A conversation with an old username says where the account went](dm_renamed_account/dm_renamed_account_one_shot.md) — one-shot: the DM composer says "@old is now @new" with a link when an account was renamed away from the name (Dec 2026).
 - [Tagset tags keep their case](tagset_tag_case/tagset_tag_case_one_shot.md) — one-shot: buttons unlocked by tagsets show the tag as written instead of capitalizing it (Dec 2026).
 - [#issue state words lowercase](issue_state_lowercase/issue_state_lowercase_one_shot.md) — one-shot: claim/resolve/close and the state line show lowercase; state labels are the stored tag (Dec 2026).
 - [Tagset labels](tagset_labels/tagset_labels_step1_solution_assessment.md) — staged: tagsets.txt v2 gives unlocked tags their button words (`Labels:`), so #issue words leave the code (Dec 2026).

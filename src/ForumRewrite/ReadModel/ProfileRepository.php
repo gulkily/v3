@@ -66,6 +66,34 @@ final class ProfileRepository
     }
 
     /**
+     * Where an account that was called $usernameToken went: the newest approved profile whose verified
+     * rename history leaves that name and that no longer uses it. Read from the profile_name_change
+     * activity rows, so intermediate names count too. Null when no account left that name.
+     *
+     * @return array{username:string,username_token:string,profile_slug:string}|null
+     */
+    public static function renamedAwayFrom(PDO $pdo, string $usernameToken): ?array
+    {
+        $usernameToken = strtolower(trim($usernameToken));
+        if ($usernameToken === '') return null;
+        $stmt = $pdo->prepare(
+            "SELECT a.label, p.username, p.username_token, p.profile_slug FROM activity a
+             JOIN profiles p ON p.identity_id = a.author_identity_id
+             WHERE a.kind = 'profile_name_change' AND p.is_approved = 1 AND p.username_token != :username_token
+             ORDER BY a.created_at DESC, a.id DESC"
+        );
+        $stmt->execute(['username_token' => $usernameToken]);
+        foreach ($stmt->fetchAll(\PDO::FETCH_ASSOC) as $row) {
+            // Label written by ReadModelBuilder: "Changed username from <old> to <new>".
+            if (preg_match('/^Changed username from (\S+) to \S+$/', (string) $row['label'], $match) === 1
+                && strtolower($match[1]) === $usernameToken) {
+                return ['username' => (string) $row['username'], 'username_token' => (string) $row['username_token'], 'profile_slug' => (string) $row['profile_slug']];
+            }
+        }
+        return null;
+    }
+
+    /**
      * Approved profiles rolled up by username_token, for the user directory
      * (both the classic /users/ page and Forte's own).
      *
