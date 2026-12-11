@@ -4025,10 +4025,13 @@ PHP;
         assertStringContains('data-outbox', $outbox);
         assertStringContains('data-role="outbox-status"', $outbox);
         assertStringContains('data-role="outbox-items"', $outbox);
+        // Clear all is in the static HTML, hidden until outbox.js finds items it may discard.
+        assertStringContains('<p data-role="outbox-clear-row" hidden><button type="button" data-role="outbox-clear">Clear all</button></p>', $outbox);
         assertStringContains('class="nav-link is-active" href="/tools/outbox/"', $outbox);
         assertFingerprintedAsset($outbox, 'outbox_store.js');
         assertFingerprintedAsset($outbox, 'outbox_storage.js');
         assertFingerprintedAsset($outbox, 'outbox_sender.js');
+        assertFingerprintedAsset($outbox, 'failure_details.js');
         assertFingerprintedAsset($outbox, 'outbox.js');
         assertStringContains('href="/tools/outbox/"', $tools);
         assertStringContains('Outbox', $tools);

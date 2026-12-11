@@ -81,6 +81,13 @@
     }).length;
   }
 
+  // Discard, Remove and Clear all leave an item alone while it is being sent:
+  // the delivery would save its result over a deleted record.
+  function canDiscard(item) {
+    requireItem(item);
+    return item.state !== "sending";
+  }
+
   function safeSummary(item) {
     requireItem(item);
     return {
@@ -103,6 +110,7 @@
     canTransition: canTransition,
     transition: transition,
     pendingCount: pendingCount,
+    canDiscard: canDiscard,
     safeSummary: safeSummary
   };
 })();
