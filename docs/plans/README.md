@@ -918,3 +918,4 @@ and repair its navigation and affected references. See the
 - [About page template readability](about_template_readability/about_template_readability_step1_solution_assessment.md) — staged: split `about.php` into one partial per About variant, with byte-identical output (Dec 2026).
 - [Backup page details](backup_page_details/backup_page_details_one_shot.md) — one-shot: Backup drops "(may be out of date)" and says what each download holds (Dec 2026).
 - [Code complexity scan findings](code_complexity_scan/code_complexity_scan_one_shot.md) — one-shot, documentation only: ranked lists of the most tangled PHP files and templates, with the scanner (Dec 2026).
+- [View-switch failure card: Close and a plain message](view_switch_card_close/view_switch_card_close_one_shot.md) — one-shot: the card shown when a view's styles fail to load gets Close beside Retry and says the page kept the current view (PF-20261209-B03, Dec 2026).
