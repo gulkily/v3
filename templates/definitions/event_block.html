@@ -1,0 +1,29 @@
+{# An event's date, time, place and link, under a board row, a card or a thread's first post.
+   Data: thread, eventSupportEnabled, eventWhenEnabled (the poster's own words beside the dates),
+   showEventTimeRange (the start–end range, on the thread page). A non-http(s) event_link is author
+   text with no scheme check at write time, so it shows as plain text, never as a link. #}
+{% set eventDate = str(thread.event_date) %}
+{% set eventEndDate = str(thread.event_end_date) %}
+{% set eventTime = eventTime(thread, showEventTimeRange) %}
+{% set eventLocation = str(thread.event_location) %}
+{% set eventLink = str(thread.event_link) %}
+{% set eventWhen = '' %}
+{% if eventWhenEnabled %}
+{% set eventWhen = str(thread.event_when) %}
+{% endif %}
+{% if eventSupportEnabled and eventDate != '' %}
+<p class="event-block" data-event-block>
+  <span class="event-block__date">📅 {{ eventDate }}{% if eventEndDate != '' %} – {{ eventEndDate }}{% endif %}{% if eventTime != '' %} at {{ eventTime }}{% endif %}</span>
+{% if eventWhen != '' %}
+  <span class="event-block__when"> · “{{ eventWhen }}”</span>
+{% endif %}
+{% if eventLocation != '' %}
+  <span class="event-block__location"> · {{ eventLocation }}</span>
+{% endif %}
+{% if isHttp(eventLink) %}
+  <span class="event-block__link"> · <a href="{{ eventLink }}">{{ eventLink }}</a></span>
+{% elseif eventLink != '' %}
+  <span class="event-block__link"> · {{ eventLink }}</span>
+{% endif %}
+</p>
+{% endif %}

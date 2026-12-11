@@ -12,6 +12,7 @@ Where items came from and what is not yet folded in: [history](HISTORY.md).
 | --- | --- | --- | --- | --- | --- | --- |
 | [PF-20261129-F11](items/PF-20261129-F11.txt) | Choose a smaller image size when attaching | in-progress | deployed | 0.2 | 0.15 | 13 |
 | [PF-20261104-F50](items/PF-20261104-F50.txt) | Import selected nested HN discussion | blocked | deployed | 0.8 | 0.3 | 5 |
+| [PF-20261104-F64](items/PF-20261104-F64.txt) | Actionable network-error message | blocked | locally-verified | 0.1 | 0.2 | 1 |
 | [PF-20261111-F24](items/PF-20261111-F24.txt) | Clear the Outbox from the UI | blocked | locally-verified | 0.1 | 0.1 | 2 |
 | [PF-20261129-F10](items/PF-20261129-F10.txt) | Approve button reacts in its row | blocked | locally-verified | 0.05 | 0.1 | 2 |
 | [PF-20261130-F10](items/PF-20261130-F10.txt) | Better first page for a fresh install | blocked | locally-verified | — | — | 0 |
@@ -113,7 +114,6 @@ Where items came from and what is not yet folded in: [history](HISTORY.md).
 | [PF-20261104-F61](items/PF-20261104-F61.txt) | Tags in title field workflow | untriaged | unknown | 0.2 | 0.1 | 1 |
 | [PF-20261104-F62](items/PF-20261104-F62.txt) | Claimable clipped-author identities | untriaged | unknown | 0.4 | 0.05 | 1 |
 | [PF-20261104-F63](items/PF-20261104-F63.txt) | Global full-text search flag | untriaged | unknown | 0.3 | 0.1 | 1 |
-| [PF-20261104-F64](items/PF-20261104-F64.txt) | Actionable network-error message | untriaged | unknown | 0.1 | 0.2 | 1 |
 | [PF-20261104-F65](items/PF-20261104-F65.txt) | Prioritize document title matches | untriaged | unknown | 0.1 | 0.05 | 1 |
 | [PF-20261104-F67](items/PF-20261104-F67.txt) | Readable retraction placeholders | untriaged | unknown | 0.05 | 0.1 | 1 |
 | [PF-20261104-F70](items/PF-20261104-F70.txt) | Promote items from Recent | untriaged | unknown | 0.15 | 0.1 | 1 |

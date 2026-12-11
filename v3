@@ -225,6 +225,10 @@ case "${COMMAND}" in
     source "${ROOT}/scripts/local_server_dependencies.sh"
     local_server_dependencies_check report
     ;;
+  render-definitions)
+    shift
+    exec php "${ROOT}/scripts/render_definitions.php" "$@"
+    ;;
   test)
     shift
     php "${ROOT}/tests/run.php" "$@"

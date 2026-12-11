@@ -31,7 +31,8 @@
         canonical_record: prepared.canonical_record, detached_signature: signature });
       window.location.reload();
     } catch (error) {
-      status.textContent = error.message || 'Unable to save rubrics.';
+      status.textContent = window.ForumFailureDetails.message(error, 'Unable to save rubrics.');
+      window.ForumFailureDetails.networkDetails(status, error, { step: 'save rubrics' });
     } finally {
       pending = false;
       form.querySelectorAll('button, input').forEach(function (control) { control.disabled = false; });
