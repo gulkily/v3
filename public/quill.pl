@@ -1,5 +1,5 @@
 #!/usr/bin/env perl
-our $QUILL_VERSION = '2026-12-09.1';
+our $QUILL_VERSION = '2026-12-10.1';
 
 # quill.pl: portable forum client. Core Perl 5.10+, curl and GPG; no CPAN modules.
 # One of three versions (quill.py, quill.php, quill.pl) with the same commands, output,
@@ -54,8 +54,12 @@ my $REJECTED_GUIDANCE = 'Rejected: the server refused this write, so nothing was
 my @SESSION_COOKIES = ('__Host-v3_session', 'v3_session');
 # curl exits that happen before any request bytes are sent (could not resolve host, could not
 # connect, TLS handshake failed), so the server never saw the request and trying again is safe.
+# Resets come in bursts, so the pauses grow: five tries, 15 seconds of waiting at most.
 my %CONNECT_FAILURES = map { $_ => 1 } (6, 7, 35);
-my @CONNECT_RETRY_DELAYS = (1, 2);
+my @CONNECT_RETRY_DELAYS = (1, 2, 4, 8);
+# Options that change what a write says; a resume sends the saved draft, so it takes none of them.
+# Key options are allowed when they name the saved key (ResumeKey).
+my @RESUME_CONTENT_OPTIONS = ('body-file', 'subject', 'thread', 'parent', 'image', 'image-description', 'replace');
 
 my %IMAGE_TYPES = ('png' => 'image/png', 'jpg' => 'image/jpeg');
 # Same limits as the browser composer (public/assets/image_prepare.js) and the server's upload check.
@@ -609,6 +613,17 @@ sub Identity { # $args, $directory ; the key this state directory posts with, ge
 			$listing = decode('UTF-8', GpgRun($home, ['--batch', '--with-colons', '--list-secret-keys', '--']));
 		}
 	}
+	my @fingerprints = PrimaryFingerprints($listing);
+	if (@fingerprints != 1) {
+		Fail('Select exactly one primary secret key with --signing-key FINGERPRINT.');
+	}
+	my %result = ('Fingerprint' => $fingerprints[0], 'Home' => $home, 'Generated' => $generated);
+	SaveMeta($file, \%result);
+	return \%result;
+} # Identity()
+
+sub PrimaryFingerprints { # $listing ; fingerprints of the primary keys in a gpg --with-colons secret key listing
+	my $listing = shift;
 	my @fingerprints;
 	my $primary = 0;
 	for my $line (split(/\n/, $listing)) {
@@ -621,13 +636,25 @@ sub Identity { # $args, $directory ; the key this state directory posts with, ge
 			$primary = 0;
 		}
 	}
-	if (@fingerprints != 1) {
-		Fail('Select exactly one primary secret key with --signing-key FINGERPRINT.');
+	return @fingerprints;
+} # PrimaryFingerprints()
+
+sub ResumeKey { # $operation, $args ; the key the operation saved; --signing-key and --gpg-home may only name that same key
+	# The resume then signs from the given keyring, so a moved keyring still works.
+	my $operation = shift;
+	my $args = shift;
+	my $key = LoadMeta("$operation/key.txt");
+	if (!$args->{'signing_key'} && !$args->{'gpg_home'}) {
+		return $key;
 	}
-	my %result = ('Fingerprint' => $fingerprints[0], 'Home' => $home, 'Generated' => $generated);
-	SaveMeta($file, \%result);
-	return \%result;
-} # Identity()
+	my $home = $args->{'gpg_home'} ? ResolvePath($args->{'gpg_home'}) : $key->{'Home'};
+	my $selector = HeaderValue($args->{'signing_key'} || $key->{'Fingerprint'});
+	my @fingerprints = PrimaryFingerprints(decode('UTF-8', GpgRun($home, ['--batch', '--with-colons', '--list-secret-keys', '--', $selector])));
+	if (@fingerprints != 1 || $fingerprints[0] ne $key->{'Fingerprint'}) {
+		Fail("This operation signs with key $key->{'Fingerprint'}; --signing-key and --gpg-home name another key. Run the printed Resume: line without them.");
+	}
+	return {%$key, 'Home' => $home};
+} # ResumeKey()
 
 sub Sign { # $folder, \%key, $source, $target ; detached armored signature of <source>.txt into <target>.txt
 	my $folder = shift;
@@ -1364,7 +1391,7 @@ sub ResumePost { # $operation, \%meta, $args ; continues a saved operation from 
 	if (defined($route) && !grep { $_ eq $route } ('/api/create_signed_post', '/api/create_prepared_post', '/api/create_identity')) {
 		Fail('Unknown saved route; no request sent.');
 	}
-	my $key = LoadMeta("$operation/key.txt");
+	my $key = ResumeKey($operation, $args);
 	%MEMBER_SESSION = ('site' => $meta->{'Site'}, 'key' => $key);
 	my $state = $meta->{'State'};
 	my $protocol = $meta->{'Protocol'};
@@ -1541,6 +1568,9 @@ sub ReportTroubleNow { # $args, $site, $error ; the body of ReportTrouble()
 	}
 	if ($outcome && ($meta->{'Trouble-Reported'} || '') eq 'yes') {
 		$outcome = undef;
+	}
+	if (defined($error) && $TRACE{'route'} eq '') {
+		$outcome = undef; # nothing reached the site: the printed error is the whole story
 	}
 	my $threadId = $args->{'report_thread'};
 	if (!$threadId) {
@@ -2169,7 +2199,7 @@ sub WritePost { # $args, $site ; thread and reply: one write at a time per state
 sub Usage { # ; help text for --help
 	my $program = Program();
 	return <<"END_USAGE";
-usage: perl $program --site SITE [--timeout N] [--retries N] [--state-dir DIR] COMMAND ...
+usage: perl $program --site SITE [--timeout N] [--retries N] [--state-dir DIR] [--no-report] COMMAND ...
 
 Quill: portable forum client. Core Perl, curl and GPG; no CPAN modules.
 Same commands and saved state as quill.py and quill.php.
@@ -2177,8 +2207,9 @@ Same commands and saved state as quill.py and quill.php.
 Options before the command:
   --site SITE          Explicit http(s) instance URL (required)
   --timeout N          Per-request timeout in seconds (default: 60)
-  --retries N          Busy write retries after first attempt, 0-5 (default: 2); a connection that fails before sending is tried twice more; never retries other failures automatically
+  --retries N          Busy write retries after first attempt, 0-5 (default: 2); a connection that fails before sending is tried up to four more times, after 1, 2, 4 and 8 seconds; never retries other failures automatically
   --state-dir DIR      Private persistent key and recovery directory (default: ~/.local/state/quill, or ~/.local/state/frm when only that one exists)
+  --no-report          Never post trouble reports (also accepted after thread and reply)
   --version            Print the version and exit
   -h, --help           Show this help
 
@@ -2265,6 +2296,10 @@ sub ParseArguments { # @argv ; options and command as a hash, in quill.py's argu
 			exit(0);
 		}
 		my ($name, $value) = $word =~ m/\A(--[a-z-]+)=(.*)\z/s ? ($1, $2) : ($word, undef);
+		if ($word eq '--no-report') {
+			$args{'no_report'} = 1;
+			next;
+		}
 		if ($global{$name}) {
 			$value = shift(@argv) if !defined($value);
 			UsageError("argument $name: expected one argument") if !defined($value);
@@ -2388,8 +2423,9 @@ sub Main { # @argv ; runs one command and returns the exit status
 		}
 		my $command = $args->{'command'};
 		if ($command eq 'thread' || $command eq 'reply') {
-			if ($args->{'resume'} && grep { $_ } map { $args->{$_} } ('body_file', 'subject', 'thread', 'parent', 'signing_key', 'gpg_home', 'image', 'image_description', 'replace')) {
-				Fail('--resume uses saved inputs; do not combine it with new content or key options.');
+			my @given = map { "--$_" } grep { (my $key = $_) =~ tr/-/_/; $args->{$key} } @RESUME_CONTENT_OPTIONS;
+			if ($args->{'resume'} && @given) {
+				Fail('--resume sends the saved draft; drop ' . join(', ', @given) . ' and run the printed Resume: line.');
 			}
 			if ($args->{'replace'} && grep { $_ } map { $args->{$_} } ('thread', 'parent', 'image', 'signing_key', 'gpg_home')) {
 				Fail("--replace keeps the staged post's thread and key; give only the fixed --body-file (and --subject for threads).");

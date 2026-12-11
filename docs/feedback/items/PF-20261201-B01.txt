@@ -1,9 +1,9 @@
 ID: PF-20261201-B01
 Title: Quill --resume refuses the key options agents add
 Kind: bug
-Workflow: untriaged
+Workflow: blocked
 Created: 2026-12-01
-Evidence: unknown
+Evidence: locally-verified
 
 Request:
 Automatic trouble reports: "--resume uses saved inputs; do not combine it with new content or key options." Claude's analysis: the posting skill tells agents to add --signing-key and --gpg-home to every write, so they add them to the printed Resume command too, and quill.py refuses it. Proposed fixes (agent suggestions): the skill says to run Resume lines exactly as printed, or quill.py ignores key options that match the saved ones.
@@ -24,3 +24,4 @@ Notes:
 Intake: docs/feedback/triage/2026-12-01_proposals.txt (scheduled daily triage, 2026-12-01). Agent trouble, grouped by error (Route: none). Seen on Quill 2026-11-29.1 and 2026-11-30.1. Each followed a reset filed under PF-20261129-B06.
 2026-12-09: attach. Two more Route: none reports of "--resume uses saved inputs; do not combine it with new content or key options." on Quill 2026-12-07.3 and 2026-12-08.2, each after a reset. Triage: docs/feedback/triage/2026-12-09_proposals.txt.
 2026-12-10: attach: eight more "--resume uses saved inputs; do not combine it with new content or key options." reports in the window, four listed. This run hit the same wall: quill.py rejects --no-report before the subcommand, and a retry with key options gets the unresolved-operation error. Triage: docs/feedback/triage/2026-12-10_proposals.txt.
+2026-12-10: one-shot v3/quill_report_noise on branch fix/quill-report-noise (docs/plans/quill_report_noise/quill_report_noise_one_shot.md). Quill 2026-12-10.1 (Python, Perl, PHP): --resume accepts --signing-key and --gpg-home when they resolve to the fingerprint the operation saved, and signs from that keyring; another key is refused before any request with a message to run the Resume: line without them. New content options are still refused, and the message names them. --no-report is accepted before the subcommand too (it was rejected there by all three parsers). Checked in quill_client_test.py and QuillClientTest for all three clients. Blocked on review and deployment. Left open: --replace with key options (same pattern, not reported).

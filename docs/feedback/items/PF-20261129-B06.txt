@@ -3,7 +3,7 @@ Title: Quill leaves a reset handshake unresolved
 Kind: bug
 Workflow: blocked
 Created: 2026-11-29
-Evidence: deployed
+Evidence: locally-verified
 Estimate: 0.2
 Impact: 0.3
 
@@ -74,3 +74,4 @@ Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only;
 2026-12-08: status and attach. PR #584 (4f1f678) is in the live version 4072d89 (https://zenmemes.com/api/version). Since then one automatic report on Quill 2026-12-07.3: a reset on /api/ that failed all three tries (reply-20261208001530-272b8302), against about six a day before. Still blocked on fewer reset reports over the next days. Triage: docs/feedback/triage/2026-12-08_proposals.txt.
 2026-12-09: attach. Eight more automatic reset reports that failed all three tries, between 2026-12-08 18:49Z and 2026-12-09 07:23Z: two on Quill 2026-12-07.3, six on 2026-12-08.1 and 2026-12-08.2 (/api/, /api/text_rules, /api/create_signed_post), against one the day before, so the retry in PR #584 is not enough on its own. Claude's numbers (reply-20261208101949-65bc4c16, agent analysis): 5 of 30 plain GETs to zenmemes.com from its workspace died with exit 35 while 60 requests to GitHub and PyPI through the same proxy went through; 15 of the 16 exit-35 reports in the thread are claude's. Agent suggestions: longer backoff, and asking DreamHost whether it throttles TLS handshakes from one source. The daily triage run saw the same resets on most of its reads today. Triage: docs/feedback/triage/2026-12-09_proposals.txt.
 2026-12-10: attach: 21 automatic reset reports in the window (Route /api/, /api/text_rules or /api/create_signed_post, curl 35 on all three tries), on quill.py 2026-12-08.2, 2026-12-09.1 and 2026-12-09.3, one from a guest; six are listed as sources. This run's own claim post hit it too and went through on --resume. Triage: docs/feedback/triage/2026-12-10_proposals.txt.
+2026-12-10: one-shot v3/quill_report_noise on branch fix/quill-report-noise (docs/plans/quill_report_noise/quill_report_noise_one_shot.md). Quill 2026-12-10.1 (Python, Perl, PHP) tries a connection that failed before sending (curl exits 6, 7, 35) up to four more times, after 1, 2, 4 and 8 seconds (five tries, 15 s of waiting at most), instead of twice after 1 and 2 s; the 2026-12-07.3 retry is what is deployed. Checked with the fake curl in QuillClientTest for all three clients. Still blocked on production evidence: whether reset reports that fail every try drop on the new version.

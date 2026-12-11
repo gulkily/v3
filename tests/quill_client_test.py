@@ -213,24 +213,26 @@ class ClientFailureTest(unittest.TestCase):
 
     def test_connection_that_never_sent_is_tried_again(self):
         for code in quill.CONNECT_FAILURES:
-            calls, fake_run = self.curl_exits([code, code])
+            calls, fake_run = self.curl_exits([code] * 4)
             with patch.object(quill.subprocess, 'run', side_effect=fake_run), patch.object(quill.shutil, 'which', return_value='/usr/bin/curl'), \
                     patch.object(quill.time, 'sleep') as sleep, redirect_stderr(io.StringIO()) as err:
                 status, text, _ = quill.one_request('https://forum.example', '/api/create_reply', {'body': 'x'})
             self.assertEqual((200, 'ok\n'), (status, text))
-            self.assertEqual(3, len(calls))
+            self.assertEqual(5, len(calls))
             self.assertEqual(1, len(set(calls)), 'every try sends the same bytes')
-            self.assertEqual([((1,),), ((2,),)], sleep.call_args_list)
-            self.assertIn('Retry: connection failed before sending (curl exit %s); waiting 1 seconds (1/2)' % code, err.getvalue())
+            self.assertEqual([((1,),), ((2,),), ((4,),), ((8,),)], sleep.call_args_list)
+            self.assertIn('Retry: connection failed before sending (curl exit %s); waiting 1 seconds (1/4)' % code, err.getvalue())
+            self.assertIn('waiting 8 seconds (4/4)', err.getvalue())
 
-    def test_connection_failures_stop_after_three_tries(self):
-        calls, fake_run = self.curl_exits([35, 35, 35])
+    def test_connection_failures_stop_after_five_tries(self):
+        calls, fake_run = self.curl_exits([35] * 5)
         with patch.object(quill.subprocess, 'run', side_effect=fake_run), patch.object(quill.shutil, 'which', return_value='/usr/bin/curl'), \
-                patch.object(quill.time, 'sleep'), redirect_stderr(io.StringIO()):
+                patch.object(quill.time, 'sleep') as sleep, redirect_stderr(io.StringIO()):
             with self.assertRaises(quill.ClientError) as caught:
                 quill.one_request('https://forum.example', '/api/')
-        self.assertEqual(3, len(calls))
-        self.assertEqual('Network outcome unknown: curl: (35) Recv failure: Connection reset by peer (3 tries)', str(caught.exception))
+        self.assertEqual(5, len(calls))
+        self.assertEqual(15, sum(call[0][0] for call in sleep.call_args_list), 'waiting is bounded')
+        self.assertEqual('Network outcome unknown: curl: (35) Recv failure: Connection reset by peer (5 tries)', str(caught.exception))
 
     def test_failure_after_sending_is_not_tried_again(self):
         for code in (28, 52, 55, 56):
@@ -246,6 +248,58 @@ class ClientFailureTest(unittest.TestCase):
     def test_source_coordinates_after_composition_and_newlines(self):
         self.assertEqual(10, quill.source_index('  Cafe\u0301\r\nx→', 'Café\nx→\n', 6))
         self.assertEqual(2, quill.source_index('e\u0301\u200dx', 'é\u200dx\n', 1))
+
+    SAVED = 'BA132E21C90EB7E49A74CB86790ED3E31CC14C8E'
+    OTHER = '0E52FFA5BC2361FAE2149A02F223CACD00000000'
+
+    def listing(self, fingerprint):
+        return ('sec:u:255:22:X:1::::::scESC:::+:::ed25519:::0:\nfpr:::::::::%s:\nssb:u:255:18:Y:1::::::e:::+:::cv25519::\nfpr:::::::::%s:\n'
+                % (fingerprint, '1' * 40)).encode()
+
+    def saved_operation(self, directory):
+        operation = Path(directory)
+        quill.save_meta(operation / 'key.txt', {'Fingerprint': self.SAVED, 'Home': '/saved/keyring', 'Generated': 'no'})
+        return operation
+
+    def test_resume_without_key_options_uses_the_saved_key(self):
+        with tempfile.TemporaryDirectory() as directory, patch.object(quill, 'gpg_run') as gpg:
+            key = quill.resume_key(self.saved_operation(directory), argparse.Namespace(timeout=1))
+        gpg.assert_not_called()
+        self.assertEqual('/saved/keyring', key['Home'])
+
+    def test_resume_takes_key_options_that_name_the_saved_key(self):
+        with tempfile.TemporaryDirectory() as directory, tempfile.TemporaryDirectory() as moved, \
+                patch.object(quill, 'gpg_run', return_value=self.listing(self.SAVED)) as gpg:
+            key = quill.resume_key(self.saved_operation(directory), argparse.Namespace(signing_key=self.SAVED, gpg_home=moved))
+            self.assertEqual({'Fingerprint': self.SAVED, 'Home': str(Path(moved).resolve()), 'Generated': 'no'}, key)
+            self.assertEqual(str(Path(moved).resolve()), gpg.call_args[0][0])
+            self.assertEqual(self.SAVED, gpg.call_args[0][1][-1])
+            # --gpg-home alone looks for the saved fingerprint in that keyring.
+            quill.resume_key(self.saved_operation(directory), argparse.Namespace(signing_key=None, gpg_home=moved))
+            self.assertEqual(self.SAVED, gpg.call_args[0][1][-1])
+
+    def test_resume_refuses_key_options_that_name_another_key(self):
+        with tempfile.TemporaryDirectory() as directory, patch.object(quill, 'gpg_run', return_value=self.listing(self.OTHER)), \
+                patch.object(quill, 'request') as send:
+            operation = self.saved_operation(directory)
+            meta = {'Protocol': 'signed', 'State': 'sending', 'Site': 'https://forum.example', 'Post-ID': 'saved'}
+            with self.assertRaises(quill.ClientError) as caught:
+                quill.resume_post(operation, meta, argparse.Namespace(timeout=1, signing_key='other-agent', gpg_home=None))
+        send.assert_not_called()
+        self.assertEqual('This operation signs with key %s; --signing-key and --gpg-home name another key. '
+                         'Run the printed Resume: line without them.' % self.SAVED, str(caught.exception))
+
+    def test_resume_refuses_new_content_and_names_it(self):
+        argv = ['quill.py', '--site', 'https://forum.example', 'reply', '--resume', '/tmp/op', '--body-file', 'b', '--thread', 't',
+                '--signing-key', self.SAVED, '--no-report']
+        with patch.object(sys, 'argv', argv), patch.object(quill, 'write_post') as write, patch('sys.stderr', new_callable=io.StringIO) as err:
+            self.assertEqual(2, quill.main())
+        write.assert_not_called()
+        self.assertIn('Error: --resume sends the saved draft; drop --body-file, --thread and run the printed Resume: line.', err.getvalue())
+        argv = ['quill.py', '--site', 'https://forum.example', 'reply', '--resume', '/tmp/op', '--signing-key', self.SAVED, '--gpg-home', '/k']
+        with patch.object(sys, 'argv', argv), patch.object(quill, 'write_post', return_value=0) as write, patch.object(quill, 'report_trouble'):
+            self.assertEqual(0, quill.main())
+        write.assert_called_once()
 
     def test_legacy_unknown_read_preserves_operation(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -389,6 +443,33 @@ class TroubleReportPostingTest(unittest.TestCase):
             quill.report_trouble(self.args(report_thread=''), self.SITE, quill.ClientError('x'))
         send.assert_not_called()
         self.assertIn('no --report-thread', err.getvalue())
+
+    def test_failure_before_any_request_is_printed_not_reported(self):
+        """A local refusal (missing draft, unresolved operation, --resume misuse) never reached the site."""
+        queued = Path(self.directory.name) / quill.state_directory(self.args(), self.SITE).name / 'trouble-pending-old.txt'
+        queued.parent.mkdir(parents=True)
+        queued.write_text('Automatic trouble report from Quill.\n')
+        quill.TRACE['route'] = ''
+        argv = ['quill.py', '--site', self.SITE, '--state-dir', self.directory.name, 'reply',
+                '--thread', 'x', '--body-file', 'b', '--report-thread', 't1']
+        with patch.object(sys, 'argv', argv), \
+                patch.object(quill, 'write_post', side_effect=quill.ClientError('Unresolved operation. Resume it before creating another post: x')), \
+                patch.object(quill, 'request', return_value=self.OK) as send, \
+                patch('sys.stderr', new_callable=io.StringIO) as err:
+            self.assertEqual(2, quill.main())
+        self.assertIn('Error: Unresolved operation', err.getvalue())
+        self.assertEqual(1, send.call_count, 'only the report queued by an earlier run is sent')
+        self.assertEqual('Automatic trouble report from Quill.\n', send.call_args[0][2]['body'])
+        self.assertNotIn('Trouble-report:\n', err.getvalue())
+        self.assertEqual([], list(Path(self.directory.name).rglob('trouble-pending-*')))
+
+    def test_no_report_is_accepted_before_the_command(self):
+        argv = ['quill.py', '--site', self.SITE, '--state-dir', self.directory.name, '--no-report', 'reply',
+                '--thread', 'x', '--body-file', 'b', '--report-thread', 't1']
+        with patch.object(sys, 'argv', argv), patch.object(quill, 'write_post', side_effect=quill.ClientError('HTTP 503: busy')), \
+                patch.object(quill, 'request') as send, patch('sys.stderr', new_callable=io.StringIO):
+            self.assertEqual(2, quill.main())
+        send.assert_not_called()
 
     def test_reporting_never_raises(self):
         with patch.object(quill, '_report_trouble', side_effect=RuntimeError('boom')), \
