@@ -251,7 +251,7 @@ final class TagUnlocksTest
             assertStringContains('<h1>Tag Unlocks</h1>', $html);
             assertStringContains('href="/tags/issue">#issue</a>', $html);
             foreach (['claimed' => 'claim', 'resolved' => 'resolve', 'closed' => 'close'] as $tag => $label) {
-                assertStringContains('<span class="tag-unlocks-tag">' . $tag . '<span class="tag-unlocks-label"> → ' . $label . '</span></span>', $html);
+                assertStringContains('<span class="tag-unlocks-tag"><span class="tag-unlocks-label">' . $label . ' → </span>#' . $tag . '</span>', $html);
             }
             assertStringContains('<span class="tag-unlocks-tag">open</span>', $html, 'open has no label');
             assertStringContains('On replies and the opening post.', $html);
