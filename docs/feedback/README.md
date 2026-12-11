@@ -266,6 +266,7 @@ Where items came from and what is not yet folded in: [history](HISTORY.md).
 | [PF-20261209-B01](items/PF-20261209-B01.txt) | Toggle switches show which position is on | blocked | deployed | — | — | 2 |
 | [PF-20261209-B02](items/PF-20261209-B02.txt) | Account page tells a waiting key it can post on a closed site | blocked | deployed | — | — | 2 |
 | [PF-20261210-B01](items/PF-20261210-B01.txt) | Clicking the activity drawer after focusing an empty reply box misses and the page jumps | blocked | deployed | — | — | 3 |
+| [PF-20261210-B04](items/PF-20261210-B04.txt) | Thread RSS feed links point at localhost | blocked | locally-verified | — | — | 2 |
 | [PF-20261122-B02](items/PF-20261122-B02.txt) | Last import can show the wrong run for two imports in one second | ready | unknown | 0.05 | 0.03 | 0 |
 | [PF-20261122-B03](items/PF-20261122-B03.txt) | A queued import can wait when a one-task worker is busy with another task | ready | unknown | 0.15 | 0.1 | 0 |
 | [PF-20261021-B01](items/PF-20261021-B01.txt) | Composer jumping | untriaged | unknown | 0.75 | 0.5 | 1 |
@@ -356,7 +357,6 @@ Where items came from and what is not yet folded in: [history](HISTORY.md).
 | [PF-20261209-B03](items/PF-20261209-B03.txt) | The view-switch failure card has no Close button | untriaged | unknown | — | — | 4 |
 | [PF-20261210-B02](items/PF-20261210-B02.txt) | Creating an account in offline mode fails with an error | untriaged | unknown | — | — | 2 |
 | [PF-20261210-B03](items/PF-20261210-B03.txt) | Usage log upload fails with 418 | untriaged | unknown | — | — | 2 |
-| [PF-20261210-B04](items/PF-20261210-B04.txt) | Thread RSS feed links point at localhost | untriaged | unknown | — | — | 2 |
 | [PF-20261210-B05](items/PF-20261210-B05.txt) | Shared YouTube video arrives without its link, subject keeps the tab count | untriaged | unknown | — | — | 2 |
 | [PF-20261210-B06](items/PF-20261210-B06.txt) | Waterfox 2022.11 freezes on the site | untriaged | unknown | — | — | 2 |
 | [PF-20261210-B07](items/PF-20261210-B07.txt) | Tag Unlocks labels read backwards | untriaged | unknown | — | — | 2 |

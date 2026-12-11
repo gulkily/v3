@@ -5,8 +5,9 @@ declare(strict_types=1);
 namespace ForumRewrite\Http;
 
 /**
- * Minimal RSS 2.0 XML building - pure string formatting, no Application
- * state. Shared by the board, thread, activity, and tag RSS feeds. See
+ * Minimal RSS 2.0 XML building - string formatting, no Application state.
+ * Links are absolute on the request's origin (TemplateRenderer::absoluteOrigin()).
+ * Shared by the board, thread, activity, and tag RSS feeds. See
  * docs/plans/codebase_cleanup_audit_findings_v1.md, Phase 2.
  */
 final class RssFeed
@@ -18,7 +19,7 @@ final class RssFeed
     {
         return '<?xml version="1.0" encoding="UTF-8"?>'
             . '<rss version="2.0"><channel><title>' . self::escape($title) . '</title>'
-            . '<link>' . self::escape('http://localhost' . $link) . '</link>'
+            . '<link>' . self::escape(self::absolute($link)) . '</link>'
             . '<description>' . self::escape($title . ' feed') . '</description>'
             . implode('', $items)
             . '</channel></rss>';
@@ -28,7 +29,7 @@ final class RssFeed
     {
         if (str_contains($description, \ForumRewrite\Images\ImageReference::PREFIX)) { $description .= "\nImage files are not included in this feed; view the post online."; }
         $item = '<item><title>' . self::escape($title) . '</title>'
-            . '<link>' . self::escape('http://localhost' . $link) . '</link>'
+            . '<link>' . self::escape(self::absolute($link)) . '</link>'
             . '<description>' . self::escape($description) . '</description>';
 
         if ($publishedAt !== null && $publishedAt !== '') {
@@ -39,6 +40,11 @@ final class RssFeed
         }
 
         return $item . '</item>';
+    }
+
+    private static function absolute(string $link): string
+    {
+        return \ForumRewrite\View\TemplateRenderer::absoluteOrigin() . $link;
     }
 
     public static function escape(string $value): string
