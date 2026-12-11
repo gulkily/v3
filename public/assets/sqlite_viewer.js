@@ -669,7 +669,8 @@
         return true;
       } catch (error) {
         if (queryStatus && queryStatus.dataset.state === "loading") { setQueryStatus("", "ok"); }
-        setStatus(error && error.message ? error.message : "The database could not be loaded.", "error");
+        setStatus(window.ForumFailureDetails.message(error, "The database could not be loaded."), "error");
+        window.ForumFailureDetails.networkDetails(status, error, { step: "load database" });
       } finally {
         if (loadButton) {
           loadButton.disabled = false;

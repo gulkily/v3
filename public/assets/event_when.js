@@ -36,13 +36,14 @@
     node.dispatchEvent(new Event('change', { bubbles: true }));
   }
 
-  function showStatus(box, message) {
+  function showStatus(box, message, error) {
     var status = box.parentNode ? box.parentNode.querySelector('[data-role="event-when-status"]') : null;
     if (!status) {
       return;
     }
     status.textContent = message;
     status.hidden = message === '';
+    if (error) window.ForumFailureDetails.networkDetails(status, error, { step: 'read the date and time' });
   }
 
   function fill(box) {
@@ -82,7 +83,7 @@
         showStatus(box, payload.message || '');
       })
       .catch(function (error) {
-        showStatus(box, error && error.message ? error.message : 'Could not read that right now.');
+        showStatus(box, window.ForumFailureDetails.message(error, 'Could not read that right now.'), error);
       })
       .then(function () {
         button.disabled = false;

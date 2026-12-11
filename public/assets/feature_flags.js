@@ -334,7 +334,8 @@
       }).catch(function (error) {
         if (status) {
           status.hidden = false;
-          status.textContent = error.message;
+          status.textContent = window.ForumFailureDetails.message(error);
+          window.ForumFailureDetails.networkDetails(status, error, { step: 'save ' + fields.key });
         }
       }).finally(function () {
         document.removeEventListener('focusin', abandonFocus);
@@ -393,7 +394,8 @@
         showAttributionCutoff(result.attribution_cutoff_at, true);
         status.textContent = 'Saved.';
       }).catch(function (error) {
-        status.textContent = error.message;
+        status.textContent = window.ForumFailureDetails.message(error);
+        window.ForumFailureDetails.networkDetails(status, error, { step: 'save attribution cutoff' });
       }).finally(function () {
         button.disabled = false;
       });

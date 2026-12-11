@@ -52,5 +52,52 @@
     return node;
   }
 
-  window.ForumFailureDetails = { show: show, clear: clear, text: text };
+  // What browsers (Safari, Chrome, Firefox, older Safari, the fetch polyfill) say when a fetch got
+  // no answer. Matched whole, so a server's own message is never rewritten.
+  const unreachable = /^(Load failed|Failed to fetch|NetworkError when attempting to fetch resource\.?|Network error attempting to fetch resource\.?|The network connection was lost\.?|The Internet connection appears to be offline\.?|Network request failed)$/i;
+
+  const tooSlow = "The server took too long to answer.";
+
+  // Plain words for a request that got no answer ("" for any other error). Pass fromFetch when
+  // the error can only have come from fetch itself, so an unfamiliar browser message still counts.
+  function network(error, fromFetch) {
+    for (let current = error, depth = 0; current && depth < 5; current = current.cause, depth += 1) {
+      if (current.name === "AbortError" || current.name === "TimeoutError") return tooSlow;
+      if (unreachable.test(String(current.message || "").trim())) return "Couldn't reach the server.";
+    }
+    return error && fromFetch ? "Couldn't reach the server." : "";
+  }
+
+  // The status-line message: plain words and a next step for a network failure, otherwise the
+  // error's own message (or the fallback).
+  function message(error, fallback) {
+    const problem = network(error);
+    if (problem) return problem + (problem === tooSlow ? " Try again." : " Check your connection and try again.");
+    return (error && error.message) || fallback || "Something went wrong. Try again.";
+  }
+
+  const watching = new WeakMap();
+
+  // After a status line set from message(): for a network failure, the browser's own words go in
+  // Details after `node`, and go away once the node's text changes or it is hidden.
+  function networkDetails(node, error, fields) {
+    if (!node) return null;
+    if (watching.has(node)) watching.get(node).disconnect();
+    watching.delete(node);
+    clear(node);
+    if (!network(error)) return null;
+    const details = show(node, error, fields);
+    if (typeof MutationObserver === "function") {
+      const observer = new MutationObserver(function () {
+        observer.disconnect();
+        watching.delete(node);
+        clear(node);
+      });
+      observer.observe(node, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ["hidden"] });
+      watching.set(node, observer);
+    }
+    return details;
+  }
+
+  window.ForumFailureDetails = { show: show, clear: clear, text: text, network: network, message: message, networkDetails: networkDetails };
 })();
