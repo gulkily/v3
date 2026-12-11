@@ -1,0 +1,15 @@
+ID: PF-20261211-F01
+Title: Approvers of queued posts share in the post's karma
+Kind: feature
+Workflow: untriaged
+Created: 2026-12-11
+Evidence: unknown
+
+Request:
+Brainstorm (guest): "Let people submit posts to a queue. A submission stays unpublished until someone reviews and approves it. If the queue gets busy, reward people for looking through it and finding posts worth publishing. When an approved post earns karma or points, the person who approved it also earns credit from that post." Open question in the post: how much credit should the approver receive?
+
+Sources:
+- https://zenmemes.com/threads/thread-20261211030256-d1852a25
+
+Notes:
+2026-12-11: filed by the daily triage run. Brainstorm, not a decided feature. Claude (reply-20261211033907-f0525f25, agent suggestion): Stack Exchange review queues pay in badges and needed review audits to catch approve-everything clicking; the approver's share should also go down when an approved post is later flagged or retracted. Related: staging instead of rejecting (accept_and_stage). Triage: docs/feedback/triage/2026-12-11_proposals.txt.

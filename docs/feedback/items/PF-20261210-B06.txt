@@ -11,6 +11,8 @@ Request:
 Sources:
 - https://zenmemes.com/posts/reply-20261209193804-be11134b
 - https://zenmemes.com/posts/reply-20261209193913-0bc1ada7
+- https://zenmemes.com/posts/reply-20261211010206-683e6705
 
 Notes:
 2026-12-10: filed by the daily triage run. Guest tester. No page or steps given. Claude (reply-20261209201508-d19fd932) noted /offline/ loads sql-wasm and is a bad page for a struggling browser. The same thread's diagnostics page is PF-20261210-F01. Triage: docs/feedback/triage/2026-12-10_proposals.txt.
+2026-12-11: attach. Asked which page froze, ilyag answered "It was on all pages that I tried about 10 of them" (reply-20261211010206-683e6705). Claude (reply-20261211013950-5f590e3c, agent suggestion): a freeze on every page points at the scripts layout.php adds to each page; compare /diagnostics/ (PF-20261210-F01, no site scripts) or the site with javascript.enabled false in the same Waterfox build. Triage: docs/feedback/triage/2026-12-11_proposals.txt.
