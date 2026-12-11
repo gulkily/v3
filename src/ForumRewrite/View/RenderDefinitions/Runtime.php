@@ -59,4 +59,33 @@ final class Runtime
     {
         return in_array($value, (array) $list, true);
     }
+
+    /** \ForumRewrite\Calendar\EventTimes::display on the thread page (start–end), else the start time. */
+    public static function eventTime(mixed $thread, mixed $range): string
+    {
+        $thread = is_array($thread) ? $thread : [];
+
+        return $range ? \ForumRewrite\Calendar\EventTimes::display($thread) : (string) ($thread['event_time'] ?? '');
+    }
+
+    /** Whether an author-written link may be a clickable link: http(s) only. */
+    public static function isHttp(mixed $link): bool
+    {
+        return preg_match('#^https?://#i', self::s($link)) === 1;
+    }
+
+    /**
+     * The π line's tags: the thread's board tags and labels, once each, without general and identity.
+     *
+     * @return list<string>
+     */
+    public static function moreTags(mixed $thread): array
+    {
+        $thread = is_array($thread) ? $thread : [];
+
+        return array_values(array_unique(array_filter(
+            array_merge((array) ($thread['board_tags'] ?? []), (array) ($thread['thread_labels'] ?? [])),
+            static fn ($tag): bool => is_string($tag) && $tag !== '' && !in_array($tag, ['general', 'identity'], true),
+        )));
+    }
 }

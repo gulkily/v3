@@ -72,3 +72,20 @@ Status: Step 4 in progress
 - Estimate details: original scope: emitter, helper twins incl. title, parity harness; revised scope: title and excerpt as server pieces, piece recording added; uncertainty was medium, resolved.
 
 *— Claude · 2026-12-10 UTC · Model: Claude Opus 5.5 (claude-opus-5-5)*
+
+## Stage 4 - Event block and the π line
+
+**Original estimate: 0.10**
+**Retrospective: 0.08**
+
+- Changes:
+  - `templates/definitions/event_block.html` and `thread_more_line.html`; their partials are now compiled output. The thread page's event block (`thread_root_card.php`, with `showEventTimeRange`) uses the same compiled partial.
+  - New helpers, twinned: `str` (PHP's string cast), `coalesce` (`??`), `eventTime` (`EventTimes::display` on the thread page), `isHttp`, `moreTags`. The π line reads `layerActive()` instead of calling `LayerSetting::active()` inside the template.
+- Verification:
+  - `./v3 test RenderDefinitionsParityTest RenderDefinitionsGoldenTest RenderDefinitionCompilerTest`: 12 run, 12 passed (the two event cases now run through both outputs; every row with an event or a π line is unchanged).
+  - `./v3 test CalendarPageTest EventWhenRecordTest BoardListTest`: 50 run, 50 passed.
+- Notes:
+  - The compiled event block reads `eventSupportEnabled` as `?? null`, so a caller that leaves it out now gets no block silently instead of a PHP warning and no block. Output is the same.
+- Estimate details: original scope: two pieces and the thread page's reuse; uncertainty low; no revision.
+
+*— Claude · 2026-12-10 UTC · Model: Claude Opus 5.5 (claude-opus-5-5)*

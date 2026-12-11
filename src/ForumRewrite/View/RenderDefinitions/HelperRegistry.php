@@ -18,6 +18,8 @@ final class HelperRegistry
     private const HELPERS = [
         // Twinned in public/assets/render/helpers.js and checked by RenderDefinitionsParityTest.
         'int' => ['php' => '((int) {0})', 'js' => 'rd.int'],
+        'str' => ['php' => 'RD::s({0})', 'js' => 'rd.s'],
+        'coalesce' => ['php' => '({0} ?? {1})', 'js' => 'rd.coalesce'],
         'trim' => ['php' => 'trim(RD::s({0}))', 'js' => 'rd.trim'],
         'isArray' => ['php' => 'is_array({0})', 'js' => 'rd.isArray'],
         'contains' => ['php' => 'RD::contains({*})', 'js' => 'rd.contains'],

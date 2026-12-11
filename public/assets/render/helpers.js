@@ -97,6 +97,10 @@
       var pieces = data && data.pieces;
       return isObject(pieces) && Object.prototype.hasOwnProperty.call(pieces, key) ? pieces[key] : null;
     },
+    /** $a ?? $b */
+    coalesce: function (first, second) {
+      return first === null || first === undefined ? (second === undefined ? null : second) : first;
+    },
     /** strtolower(): ASCII letters only, as PHP 8 does. */
     lower: function (value) {
       return rd.s(value).replace(/[A-Z]/g, function (letter) { return letter.toLowerCase(); });
@@ -270,6 +274,26 @@
         return rd.list(labels).map(function (label) {
           return '<a href="/tags/' + rd.rawurlencode(rd.lower(label)) + '">' + rd.e(label) + "</a>";
         }).join(", ");
+      },
+      /** Runtime::eventTime: EventTimes::display (start–end) on the thread page, else the start time. */
+      eventTime: function (thread, range) {
+        thread = thread || {};
+        var start = rd.s(rd.get(thread, "event_time"));
+        if (!rd.truthy(range)) return start;
+        var end = rd.s(rd.get(thread, "event_end_time"));
+        return start !== "" && end !== "" ? start + "–" + end : start;
+      },
+      /** Runtime::isHttp */
+      isHttp: function (link) {
+        return /^https?:\/\//i.test(rd.s(link));
+      },
+      /** Runtime::moreTags */
+      moreTags: function (thread) {
+        var seen = [];
+        rd.list(rd.get(thread, "board_tags")).concat(rd.list(rd.get(thread, "thread_labels"))).forEach(function (tag) {
+          if (typeof tag === "string" && tag !== "" && tag !== "general" && tag !== "identity" && seen.indexOf(tag) === -1) seen.push(tag);
+        });
+        return seen;
       },
       /** LayerSetting::active() */
       layerActive: function () {
