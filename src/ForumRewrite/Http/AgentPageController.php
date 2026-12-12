@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace ForumRewrite\Http;
 
 use ForumRewrite\ProfilePresentationContent;
+use ForumRewrite\ReadModel\ProfileRepository;
 use ForumRewrite\ReadModel\PromptLibrary;
 use ForumRewrite\SiteProfileRegistry;
 use ForumRewrite\View\TemplateRenderer;
@@ -21,18 +22,24 @@ final class AgentPageController
     ) {
     }
 
-    public function renderStart(bool $membersOnly = false): string
+    /** The Agents page: the site's agent accounts (ReadModel\AgentAccount) in the Users row style, then Connect your agent. */
+    public function renderStart(bool $membersOnly = false, mixed $sort = null): string
     {
         $profile = SiteProfileRegistry::active();
         $origin = TemplateRenderer::requestOrigin();
+        $sort = ProfilePageController::normalizeDirectorySort(is_string($sort) ? $sort : '');
+        $sortOptions = ProfilePageController::directorySortOptions($sort, '/agent/start/');
 
         return ($this->renderPageTemplate)(
             'agent_start.php',
             [
+                'agents' => $this->pdo === null ? [] : ProfileRepository::directoryUsers($this->pdo, $sort, true),
+                'sortOptions' => $sortOptions,
+                'sortLabel' => BoardViewOptions::activeLabel($sortOptions, $sort),
                 'connectPrompts' => ProfilePresentationContent::connectPrompts($profile, $origin, $membersOnly),
                 'agentPrompts' => ProfilePresentationContent::agentPrompts($profile, $origin),
             ],
-            'Connect your agent',
+            'Agents',
             'agent',
             // A members-only site's member prompt makes an invite with the browser's key.
             $membersOnly ? ['/assets/openpgp_loader.js', '/assets/browser_signing.js', '/assets/private_site_auth.js', '/assets/private_message_history_crypto.js', '/assets/invite_issuance.js', '/assets/connect_agent.js'] : [],

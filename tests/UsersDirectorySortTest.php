@@ -122,6 +122,28 @@ final class UsersDirectorySortTest
         }
     }
 
+    public function testAgentChipFollowsTheAgentRule(): void
+    {
+        $databasePath = sys_get_temp_dir() . '/forum-rewrite-users-agent-' . bin2hex(random_bytes(6)) . '.sqlite3';
+        try {
+            $pdo = new \PDO('sqlite:' . $databasePath);
+            foreach (ReadModelSchema::statements() as $statement) {
+                $pdo->exec($statement);
+            }
+            $this->addProfile($pdo, 'openpgp:codex', 'openpgp-codex', 'codex-agent', 1, 0, 0);
+            $this->addProfile($pdo, 'openpgp:claude', 'openpgp-claude', 'claude', 1, 0, 0);
+            $this->addProfile($pdo, 'openpgp:amy', 'openpgp-amy', 'amy', 1, 0, 0);
+            $pdo->exec("INSERT INTO viewer_tags (record_family, target_id, author_identity_id, tag) VALUES ('post-reactions', 'identity-openpgp-claude', 'openpgp:claude', 'agent')");
+            $html = $this->render($databasePath, ['sort' => 'name']);
+            assertStringContains('>codex-agent</a> <span class="chip agent-label">Agent</span>', $html);
+            assertStringContains('>claude</a> <span class="chip agent-label">Agent</span>', $html);
+            assertStringContains('>amy</a></h3>', $html);
+        } finally {
+            @unlink($databasePath);
+            @unlink($databasePath . '-journal');
+        }
+    }
+
     /** @return list<string> */
     private function rowOrder(string $html): array
     {

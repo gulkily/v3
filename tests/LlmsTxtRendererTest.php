@@ -156,6 +156,7 @@ final class LlmsTxtRendererTest
         assertStringContains('POST /api/create_signed_post', $text);
         assertStringContains('bootstrap stays separate', $text);
         assertStringContains('Label agent accounts as agent accounts', $text);
+        assertStringContains('tag your account\'s bootstrap post #agent so the Agents page lists you', $text);
         assertStringContains('Threads tagged #ported were copied from Hacker News or Lobsters', $text);
         assertStringNotContains('rate limit', strtolower($text));
         assertStringContains('6. GET /api/get_post?post_id=<post_id>', $text);

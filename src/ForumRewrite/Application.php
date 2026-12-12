@@ -929,8 +929,8 @@ final class Application
                 return;
             }
             if ($path === '/agent/start/' || $path === '/agent/start') {
-                $controller = new \ForumRewrite\Http\AgentPageController($this->renderPageTemplate(...));
-                $this->sendHtml($controller->renderStart($this->approvedMembersOnlyEnabled()), 200);
+                $controller = new \ForumRewrite\Http\AgentPageController($this->renderPageTemplate(...), $this->pdo());
+                $this->sendHtml($controller->renderStart($this->approvedMembersOnlyEnabled(), $query['sort'] ?? null), 200);
                 return;
             }
             $this->sendHtml((new \ForumRewrite\Http\AgentPageController($this->renderPageTemplate(...), $this->pdo()))->render($query['sort'] ?? null, $query['tag'] ?? null), 200);
