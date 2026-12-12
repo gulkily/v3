@@ -38,6 +38,62 @@ final class AtomFeedTest
         assertSame('12:26 AM: on Memorial Drive.', AtomFeed::excerpt($body));
     }
 
+    public function testRepeatPollsAreAnsweredFromTheEtagOrTheDate(): void
+    {
+        $xml = AtomFeed::feed('T', '/x?format=atom', '/x', [], ['2026-12-12T05:31:21Z']);
+        assertSame(strtotime('2026-12-12T05:31:21Z'), AtomFeed::lastModified($xml));
+        $saved = array_intersect_key($_SERVER, ['HTTP_IF_NONE_MATCH' => true, 'HTTP_IF_MODIFIED_SINCE' => true]);
+        try {
+            unset($_SERVER['HTTP_IF_NONE_MATCH'], $_SERVER['HTTP_IF_MODIFIED_SINCE']);
+            assertSame(false, AtomFeed::unchangedFor($xml, '"abc"'));
+            $_SERVER['HTTP_IF_NONE_MATCH'] = '"zzz", "abc"';
+            assertSame(true, AtomFeed::unchangedFor($xml, '"abc"'));
+            $_SERVER['HTTP_IF_NONE_MATCH'] = '"old"';
+            $_SERVER['HTTP_IF_MODIFIED_SINCE'] = 'Sat, 12 Dec 2026 06:00:00 GMT';
+            assertSame(false, AtomFeed::unchangedFor($xml, '"abc"'), 'a stale ETag wins over the date');
+            unset($_SERVER['HTTP_IF_NONE_MATCH']);
+            assertSame(true, AtomFeed::unchangedFor($xml, '"abc"'));
+            $_SERVER['HTTP_IF_MODIFIED_SINCE'] = 'Sat, 12 Dec 2026 05:00:00 GMT';
+            assertSame(false, AtomFeed::unchangedFor($xml, '"abc"'));
+        } finally {
+            unset($_SERVER['HTTP_IF_NONE_MATCH'], $_SERVER['HTTP_IF_MODIFIED_SINCE']);
+            $_SERVER = $saved + $_SERVER;
+        }
+    }
+
+    public function testFeedsCarryTheirNewestHundredEntriesNewestFirst(): void
+    {
+        $root = sys_get_temp_dir() . '/atom-feed-limit-' . bin2hex(random_bytes(6));
+        mkdir($root, 0700);
+        exec('cp -r ' . escapeshellarg(__DIR__ . '/fixtures/parity_minimal_v1') . ' ' . escapeshellarg($root . '/repo'));
+        $posts = $root . '/repo/records/posts/';
+        for ($i = 1; $i <= 105; $i++) {
+            $n = sprintf('%03d', $i);
+            $time = gmdate('Y-m-d\TH:i:s\Z', strtotime('2026-06-01T00:00:00Z') + $i * 60);
+            file_put_contents($posts . "reply-many-{$n}.txt", "Post-ID: reply-many-{$n}\nCreated-At: {$time}\nBoard-Tags: general\nThread-ID: root-001\nParent-ID: root-001\n\nReply number {$n}.\n");
+            file_put_contents($posts . "root-many-{$n}.txt", "Post-ID: root-many-{$n}\nCreated-At: {$time}\nBoard-Tags: general\nSubject: Thread {$n}\n\nThread number {$n}.\n");
+        }
+        try {
+            (new \ForumRewrite\ReadModel\ReadModelBuilder($root . '/repo', $root . '/read.sqlite3', new \ForumRewrite\Canonical\CanonicalRecordRepository($root . '/repo')))->rebuild();
+            $render = static function (string $path) use ($root): \SimpleXMLElement {
+                ob_start();
+                (new \ForumRewrite\Application(dirname(__DIR__), $root . '/repo', $root . '/read.sqlite3'))->handle('GET', $path);
+                $xml = simplexml_load_string((string) ob_get_clean());
+                assertSame(true, $xml !== false, $path);
+                return $xml;
+            };
+            $thread = $render('/threads/root-001?format=atom');
+            assertSame(AtomFeed::ENTRY_LIMIT, count($thread->entry));
+            assertSame('guest: Reply number 105.', (string) $thread->entry[0]->title);
+            assertSame('guest: Reply number 006.', (string) $thread->entry[99]->title);
+            $board = $render('/?format=atom');
+            assertSame(AtomFeed::ENTRY_LIMIT, count($board->entry));
+            assertSame('Thread 105', (string) $board->entry[0]->title);
+        } finally {
+            exec('rm -rf ' . escapeshellarg($root));
+        }
+    }
+
     public function testEntriesEscapeTextAndCarryTagUriIds(): void
     {
         $entry = AtomFeed::entry('a < b & "c"', '/threads/t-1#post-r-1', 'post/r-1', "x <y>\n", '2026-12-12T05:31:21Z', 'claude-ilya-agent');

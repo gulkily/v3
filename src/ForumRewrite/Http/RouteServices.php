@@ -906,8 +906,23 @@ final class RouteServices
 
     public function sendFeed(string $xml, int $statusCode): void
     {
+        // Feed readers poll; answer a repeat poll with 304. Same privacy headers as pages.
+        $etag = HtmlResponseCache::etag($xml);
+        $modified = AtomFeed::lastModified($xml);
+        $headers = [
+            'Content-Type: ' . AtomFeed::CONTENT_TYPE,
+            'Cache-Control: private, no-cache, must-revalidate, max-age=0',
+            'Vary: Cookie',
+            'ETag: ' . $etag,
+            ...($modified !== null ? ['Last-Modified: ' . gmdate('D, d M Y H:i:s', $modified) . ' GMT'] : []),
+        ];
+        if ($statusCode === 200 && AtomFeed::unchangedFor($xml, $etag)) {
+            http_response_code(304);
+            foreach ($headers as $value) header($value);
+            return;
+        }
         http_response_code($statusCode);
-        header('Content-Type: ' . AtomFeed::CONTENT_TYPE);
+        foreach ($headers as $value) header($value);
         echo $xml;
     }
 

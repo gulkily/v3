@@ -221,7 +221,9 @@ final class ThreadAndPostPageController
         $locationShown = $this->routeServices->featureFlags()->isEnabled(\ForumRewrite\Support\FeatureFlags\FeatureFlagRegistry::POST_LOCATION_ENABLED);
         $entries = [];
         $times = [];
-        foreach (($this->fetchThreadPosts)($threadId) as $post) {
+        // Newest first, at most ENTRY_LIMIT posts; the thread page has the rest.
+        foreach (array_reverse(($this->fetchThreadPosts)($threadId)) as $post) {
+            if (count($entries) >= AtomFeed::ENTRY_LIMIT) { break; }
             if (self::isScriptureExpansion($post) || ($post['retracted_at'] ?? null) !== null) { continue; }
             $postId = (string) $post['post_id'];
             $isRoot = $postId === $threadId;

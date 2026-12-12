@@ -320,7 +320,8 @@ final class BoardPageController
         if ($qdbPolicy !== null) {
             $threads = $qdbPolicy->eligibleQuotes($threads);
         }
-        foreach ($threads as $thread) {
+        // Rows come newest activity first; the feed keeps the newest ENTRY_LIMIT.
+        foreach (array_slice($threads, 0, AtomFeed::ENTRY_LIMIT) as $thread) {
             $title = $this->displayThreadTitle($thread);
             $entries[] = AtomFeed::entry(
                 $title,

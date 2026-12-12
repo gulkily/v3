@@ -87,12 +87,12 @@ final class PostLocationTest
         try {
             putenv('FORUM_POST_LOCATION_ENABLED=true');
             $xml = simplexml_load_string($feed());
-            $content = (string) $xml->entry[1]->content;
+            $content = (string) $xml->entry[0]->content;
             assertStringContains("\n\nLocation: 42.3675° N, 71.1140° W", $content);
             assertSame(false, str_contains($content, 'Post-Location:'));
-            assertSame(false, str_contains((string) $xml->entry[1]->title, 'Location'));
+            assertSame(false, str_contains((string) $xml->entry[0]->title, 'Location'));
             putenv('FORUM_POST_LOCATION_ENABLED=false');
-            $content = (string) simplexml_load_string($feed())->entry[1]->content;
+            $content = (string) simplexml_load_string($feed())->entry[0]->content;
             assertStringContains('Post-Location: 42.3675 -71.1140', $content);
         } finally {
             putenv($old === false ? 'FORUM_POST_LOCATION_ENABLED' : 'FORUM_POST_LOCATION_ENABLED=' . $old);

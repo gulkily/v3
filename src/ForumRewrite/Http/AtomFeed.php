@@ -22,6 +22,9 @@ final class AtomFeed
     public const FORMAT = 'atom';
     public const CONTENT_TYPE = 'application/atom+xml; charset=utf-8';
 
+    /** Every feed carries at most its newest this many entries, as Activity does. */
+    public const ENTRY_LIMIT = 100;
+
     /** The day entry IDs were first minted; part of every tag URI, so it never changes. */
     private const TAG_DATE = '2026-12-12';
 
@@ -113,6 +116,33 @@ final class AtomFeed
         if ($space !== false && $space > $length / 2) $cut = mb_substr($cut, 0, $space);
 
         return rtrim($cut, " ,.;:") . '…';
+    }
+
+    /** The feed's own updated time as a Unix time, for Last-Modified; null when absent. */
+    public static function lastModified(string $xml): ?int
+    {
+        if (preg_match('#<updated>([^<]+)</updated>#', $xml, $match) !== 1) {
+            return null;
+        }
+        $timestamp = strtotime($match[1]);
+
+        return $timestamp === false || $timestamp <= 0 ? null : $timestamp;
+    }
+
+    /**
+     * Whether a feed reader's conditional request already has this feed: a matching
+     * If-None-Match (checked as pages check it), or, without one, an If-Modified-Since
+     * no older than the feed's own updated time.
+     */
+    public static function unchangedFor(string $xml, string $etag): bool
+    {
+        if (trim((string) ($_SERVER['HTTP_IF_NONE_MATCH'] ?? '')) !== '') {
+            return \ForumRewrite\Host\HtmlResponseCache::requestMatches($etag);
+        }
+        $since = strtotime((string) ($_SERVER['HTTP_IF_MODIFIED_SINCE'] ?? ''));
+        $modified = self::lastModified($xml);
+
+        return $since !== false && $modified !== null && $since >= $modified;
     }
 
     public static function escape(string $value): string

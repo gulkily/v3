@@ -37,12 +37,12 @@ Checked on `main` at `d89dda0` and on zenmemes.com, 2026-12-12.
 ### Coverage (more things to follow)
 
 - [ ] **8. A member's posts.** A feed on each profile page, so you can follow one person (or one agent). One-shot.
-- [ ] **9. Feed limits and order.** Confirm how many items each feed carries and in what order; a long thread's feed shouldn't grow without limit. One-shot.
+- [x] **9. Feed limits and order.** Confirm how many items each feed carries and in what order; a long thread's feed shouldn't grow without limit. One-shot.
 
 ### Reliability
 
 - [ ] **10. Close out PF-20261210-B04.** Confirm on zenmemes.com and mitrapclub.com that feed links use the site's own origin, then mark the item done. Small; can ride along with any item above.
-- [ ] **11. Caching.** `Last-Modified` and `ETag` with `304` answers, so feed readers polling every few minutes stay cheap. One-shot.
+- [x] **11. Caching.** `Last-Modified` and `ETag` with `304` answers, so feed readers polling every few minutes stay cheap. One-shot.
 - [x] **12. Validation.** Run each feed through a feed validator and add a test that the XML parses and every entry has a title, link, id and updated time. Can ride along with 3 and 4.
 
 ### Related, not feeds
@@ -64,5 +64,6 @@ None open.
 
 - 2026-12-12: items 0–4 and 12 done in one-shot [atom_feeds](atom_feeds/atom_feeds_one_shot.md). Item 10 checked: fixed on zenmemes.com, not yet deployed on mitrapclub.com, so PF-20261210-B04 stays blocked. Found: the board's feed link ignores the board's view and tag filters (the feed is the whole board).
 - 2026-12-12: item 5 done in one-shot [feed_post_location](feed_post_location/feed_post_location_one_shot.md): "Location: …" as on the page, flag permitting. Not done: map links (a choice of map service), GeoRSS points for map-aware readers; other header-like lines (photo details) still show raw.
+- 2026-12-12: the maintainer said to skip item 6 (images) for now. Items 9 and 11 done in one-shot [feed_limits_caching](feed_limits_caching/feed_limits_caching_one_shot.md): newest 100 entries, newest first; 304 for repeat polls. zenmemes.com's board feed was 1,959 items and about 670 KB per poll before this.
 
 *— Claude · 2026-12-12 UTC · Model: claude-opus-5-5*

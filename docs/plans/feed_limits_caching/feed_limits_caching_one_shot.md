@@ -10,7 +10,7 @@ Extended estimates: enabled. No alternatives or work units, so no unit estimates
 
 Storage changes: none.
 
-Status: planned; next permitted action: implementation after the planning commit.
+Status: implemented and committed; next permitted action: maintainer review of PR #651, then deploy.
 
 Original request (Ilya, by voice, 2026-12-12): do the feeds checklist's one-shots; then "skip images for now" (item 6, staged), so the remaining one-shots go ahead. This cycle takes item 9 (feed limits and order) and item 11 (caching) together, since both change how a feed is sent rather than what an entry says.
 
@@ -36,12 +36,29 @@ Verification and recovery plan: a `LocalAppSmokeTest` or `AtomFeedTest` case for
 
 Starting revisions and branch: `feat/atom-feeds` at `d8fd1ef`.
 
-Planning commit: pending.
+Planning commit: `f851cfb` (plan only, before any implementation).
 
 Dated execution history:
 - 2026-12-12: intake. Read `ThreadRepository::fetchThreads()`'s order (newest activity first, confirmed on zenmemes.com's live feed), `ActivityService`'s limit, `HtmlResponseCache` and `sendHtml()`; measured the live board feed (1,959 items, 671,631 bytes).
 
+- 2026-12-12: implemented as planned. `AtomFeed::ENTRY_LIMIT = 100`; the board feed slices the first 100 rows; the thread feed walks posts newest first and stops at 100 entries. `RouteServices::sendFeed()` sends `sendHtml()`'s cache headers plus `Last-Modified` from the feed's `<updated>`, and answers 304 through `AtomFeed::unchangedFor()`, which uses `HtmlResponseCache::requestMatches()` for `If-None-Match` and compares `If-Modified-Since` only when no ETag was sent.
+- 2026-12-12: correction during the work: the first draft parsed `If-None-Match` itself; replaced with the existing `HtmlResponseCache::requestMatches()` before committing.
+- 2026-12-12: the thread feed is now newest first, so `PostLocationTest`'s located reply moved from `entry[1]` to `entry[0]`.
+
 Study history:
 - 2026-12-12 UTC, intake and execution entry, scope v1. Projected whole cycle 0.15, R1/P2, single exposed Claude rater; inspection preceded the score.
+- 2026-12-12 UTC, closeout. Retrospective 0.15; delivered as scoped. Active work time not measured. Maintainer fit judgment pending.
+
+Outcome: board and thread feeds carry at most their newest 100 entries, newest first (Activity already did); a feed reader's repeat poll gets `304 Not Modified` and no body when nothing changed. Not done: a SQL limit for the board feed (the server still reads every thread before taking 100).
+
+Verification:
+- `./v3 test --smoke AtomFeedTest LocalAppSmokeTest PostLocationTest StandardActivityPaginationTest`: 547 run, 546 passed, then `PostLocationTest` updated for the new order and rerun with the two feed tests in `LocalAppSmokeTest`: 8 passed.
+- New `AtomFeedTest::testFeedsCarryTheirNewestHundredEntriesNewestFirst` (105 replies and 105 threads in a temp copy of the minimal fixture: 100 entries each, newest first) and `testRepeatPollsAreAnsweredFromTheEtagOrTheDate`.
+- Local server (`./v3 start`, `curl` on `/threads/root-001?format=rss`): `200` with `Cache-Control`, `ETag` and `Last-Modified`; the same ETag back gives `304` with 0 bytes; `If-Modified-Since` at the feed's time gives `304`; an older date gives `200`.
+- `php -l`, `git diff --check`. Full suite not run. Not verified: a real feed reader against a deployed site.
+
+Final review: diff limited to `AtomFeed.php`, `RouteServices::sendFeed()`, the two feed builders, two tests and these records. No dependency or schema change.
+
+Commit/merge/publication status: planning commit `f851cfb`; completion commit pending at the time of writing; pushed to PR #651; not merged or deployed.
 
 *— Claude · 2026-12-12 UTC · Model: claude-opus-5-5*
