@@ -3357,7 +3357,7 @@ PHP;
         @unlink($this->databasePath);
         $application = new Application(dirname(__DIR__), $this->repositoryRoot, $this->databasePath);
 
-        foreach (['/?format=atom', '/threads/?format=rss', '/threads/root-001?format=atom', '/activity/?view=all&format=atom'] as $path) {
+        foreach (['/?format=atom', '/threads/?format=rss', '/threads/root-001?format=atom', '/activity/?view=all&format=atom', '/user/guest?format=atom'] as $path) {
             $xml = simplexml_load_string($this->render($application, $path));
             assertSame(true, $xml !== false, $path . ' parses as XML');
             assertSame('feed', $xml->getName(), $path);
@@ -3388,6 +3388,16 @@ PHP;
         assertStringContains('class="nav-link board-feed-link" href="/?format=atom">RSS</a>', $board);
         assertStringContains('<link rel="alternate" type="application/atom+xml" href="/activity/?view=all&amp;format=atom"', $this->render($application, '/activity/?view=all'));
         assertStringNotContains('application/atom+xml', $this->render($application, '/tags/'));
+        // A person page's feed lists the posts the page lists, newest first.
+        $person = simplexml_load_string($this->render($application, '/user/guest?format=atom'));
+        assertSame('guest', (string) $person->title);
+        assertSame('Hello world', (string) $person->entry[0]->title);
+        assertSame('http://localhost/threads/root-001', (string) $person->entry[0]->link['href']);
+        assertSame('<link rel="self" type="application/atom+xml" href="http://localhost/user/guest?format=atom"/>', $person->link[0]->asXML());
+        $personPage = $this->render($application, '/user/guest');
+        assertStringContains('<link rel="alternate" type="application/atom+xml" href="/user/guest?format=atom"', $personPage);
+        assertStringContains('<a href="/user/guest?format=atom">RSS</a>', $personPage);
+        assertStringContains('There is no page at this address', $this->render($application, '/user/nobody-here?format=atom'));
     }
 
     public function testActivityShowsGitSourceCommitForCanonicalRecords(): void

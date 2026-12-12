@@ -1727,6 +1727,15 @@ final class Application
         }
 
         if (preg_match('#^/user/([^/]+)/?$#', $path, $matches) === 1) {
+            if (\ForumRewrite\Http\AtomFeed::requested($query)) {
+                $xml = $this->profilePageController()->usernameFeed($matches[1]);
+                if ($xml === null) {
+                    $this->notFound();
+                    return;
+                }
+                $this->sendFeed($xml, 200);
+                return;
+            }
             $html = $this->profilePageController()->username($matches[1], $query);
             if ($html === null) {
                 $this->notFound();

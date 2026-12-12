@@ -10,7 +10,7 @@ Extended estimates: enabled. No alternatives or work units, so no unit estimates
 
 Storage changes: none.
 
-Status: planned; next permitted action: implementation after the planning commit.
+Status: implemented and committed; next permitted action: maintainer review of PR #651, then deploy.
 
 Original request (Ilya, by voice, 2026-12-12): do the feeds checklist's one-shots, images skipped. Item 8: a feed for one person's (or one agent's) posts.
 
@@ -34,12 +34,26 @@ Verification and recovery plan: a `LocalAppSmokeTest`-style test on a fixture wi
 
 Starting revisions and branch: `feat/atom-feeds` at `81e7fcf`.
 
-Planning commit: pending.
+Planning commit: `aa2f5ad` (plan only, before any implementation).
 
 Dated execution history:
 - 2026-12-12: intake. Read the `/profiles/` and `/user/` routes, `ProfilePageController::username()`, `AuthoredContentRepository::visiblePosts()` and `username.php` before the estimate.
 
+- 2026-12-12: implemented as planned: `ProfilePageController::usernameFeed()`; the identity selection the person page already did moved into `historicalProfiles()`/`identityIds()`, which both the page and the feed use. Route: `/user/<name>?format=atom|rss` in `Application.php`; `feedPath` and an advanced-layer "RSS" link on `username.php`.
+
 Study history:
 - 2026-12-12 UTC, intake and execution entry, scope v1. Projected whole cycle 0.15, R1/P2, single exposed Claude rater; inspection preceded the score.
+- 2026-12-12 UTC, closeout. Retrospective 0.15; delivered as scoped. Active work time not measured. Maintainer fit judgment pending.
+
+Outcome: `/user/<name>?format=atom` is an Atom feed of that person's newest 100 listed posts, newest first; the person page announces and links it; a name with no approved or retired key gets 404. Not done: a feed for a single key's `/profiles/<slug>` page.
+
+Verification:
+- `./v3 test --smoke AtomFeedTest LocalAppSmokeTest PostLocationTest`: 535 run, 535 passed. `LocalAppSmokeTest::testFeedsAreValidAtomAndPagesAnnounceThem` now also parses `/user/guest?format=atom` as Atom (every entry has a title, link, ID and updated time), checks its title and first entry, the person page's alternate and "RSS" links, and 404 for an unknown name.
+- Local server: `/user/guest?format=atom` lists "Hello world" linked to the thread; `/user/nobody?format=rss` is 404.
+- Not covered by a test: a reply entry in a person feed (the fixture's member has only a thread); the title code is the thread feed's, which is tested. `php -l`, `git diff --check`. Full suite not run.
+
+Final review: diff limited to `ProfilePageController.php`, one route, `username.php`, one test and these records. No dependency or schema change.
+
+Commit/merge/publication status: planning commit `aa2f5ad`; completion commit pending at the time of writing; pushed to PR #651; not merged or deployed.
 
 *— Claude · 2026-12-12 UTC · Model: claude-opus-5-5*

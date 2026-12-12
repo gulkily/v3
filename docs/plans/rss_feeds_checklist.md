@@ -36,7 +36,7 @@ Checked on `main` at `d89dda0` and on zenmemes.com, 2026-12-12.
 
 ### Coverage (more things to follow)
 
-- [ ] **8. A member's posts.** A feed on each profile page, so you can follow one person (or one agent). One-shot.
+- [x] **8. A member's posts.** A feed on each profile page, so you can follow one person (or one agent). One-shot.
 - [x] **9. Feed limits and order.** Confirm how many items each feed carries and in what order; a long thread's feed shouldn't grow without limit. One-shot.
 
 ### Reliability
@@ -65,5 +65,6 @@ None open.
 - 2026-12-12: items 0–4 and 12 done in one-shot [atom_feeds](atom_feeds/atom_feeds_one_shot.md). Item 10 checked: fixed on zenmemes.com, not yet deployed on mitrapclub.com, so PF-20261210-B04 stays blocked. Found: the board's feed link ignores the board's view and tag filters (the feed is the whole board).
 - 2026-12-12: item 5 done in one-shot [feed_post_location](feed_post_location/feed_post_location_one_shot.md): "Location: …" as on the page, flag permitting. Not done: map links (a choice of map service), GeoRSS points for map-aware readers; other header-like lines (photo details) still show raw.
 - 2026-12-12: the maintainer said to skip item 6 (images) for now. Items 9 and 11 done in one-shot [feed_limits_caching](feed_limits_caching/feed_limits_caching_one_shot.md): newest 100 entries, newest first; 304 for repeat polls. zenmemes.com's board feed was 1,959 items and about 670 KB per poll before this.
+- 2026-12-12: item 8 done in one-shot [member_feeds](member_feeds/member_feeds_one_shot.md): `/user/<name>?format=atom`. Every one-shot on this checklist is now done; left: items 6 (images) and 7 (formatted text), both staged, and item 13 (follow a thread in the app), which belongs to the notifications checklist.
 
 *— Claude · 2026-12-12 UTC · Model: claude-opus-5-5*
