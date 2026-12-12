@@ -1,0 +1,15 @@
+ID: PF-20261211-B03
+Title: Users › Waiting (/users/pending) lists every waiting key on one page
+Kind: bug
+Workflow: in-progress
+Created: 2026-12-11
+Evidence: unknown
+
+Request:
+The page /users/pending is not paginated; on qdb.us it's very long (5000+ waiting keys).
+
+Sources:
+- Session: Claude chat with the maintainer, 2026-12-11
+
+Notes:
+2026-12-11: filed by Claude from the maintainer's report. Cause: UserAccessController::waiting renders every row of ProfileRepository::pendingDirectoryProfiles, which also runs a latest-activity subquery per waiting key; the Users tab count and the Keys annunciator load the same full list just to count it.
