@@ -54,6 +54,23 @@ final class ReportThreadTest
         });
     }
 
+    public function testApiAndLlmsTxtNameTheThreadOrSayNone(): void
+    {
+        [$root, $database, $service] = $this->environment();
+        $app = fn (): \ForumRewrite\Application => new \ForumRewrite\Application(dirname(__DIR__), $root, $database);
+        $this->withProfile(null, function () use ($app): void {
+            reportThreadAssertSame("Report-Thread: none\n", $this->render($app(), '/api/report_thread'));
+            reportThreadAssertContains('This instance names no report thread', $this->render($app(), '/llms.txt'));
+        });
+        $thread = $this->thread($service, 'Agent trouble', 'Reports go here.');
+        $this->reply($service, $thread, '#agent-reports');
+        $this->withProfile(null, function () use ($app, $thread): void {
+            reportThreadAssertSame('Report-Thread: ' . $thread . "\n", $this->render($app(), '/api/report_thread'));
+            reportThreadAssertContains("Reply in this instance's report thread, /threads/" . $thread, $this->render($app(), '/llms.txt'));
+            reportThreadAssertContains('GET /api/report_thread [public, text]', $this->render($app(), '/api/'));
+        });
+    }
+
     public function testZenmemesProfileNamesTheAgentAccessibilityThread(): void
     {
         $profiles = SiteProfileRegistry::all();
@@ -116,11 +133,26 @@ final class ReportThreadTest
         return (string) $service->createReply(['thread_id' => $threadId, 'parent_id' => $threadId, 'body' => $body, 'author_identity_id' => self::OPERATOR])['post_id'];
     }
 
+    private function render(\ForumRewrite\Application $application, string $path): string
+    {
+        ob_start();
+        $application->handle('GET', $path);
+
+        return (string) ob_get_clean();
+    }
+
     private function run(string $directory, string $command): void
     {
         exec('cd ' . escapeshellarg($directory) . ' && ' . $command . ' 2>&1', $output, $status);
         if ($status !== 0) {
             throw new RuntimeException('Command failed: ' . $command . "\n" . implode("\n", $output));
+        }
+        }
+
+    function reportThreadAssertContains(string $needle, string $haystack): void
+    {
+        if (!str_contains($haystack, $needle)) {
+            throw new RuntimeException('Failed asserting that output contains: ' . $needle);
         }
     }
 }
@@ -130,6 +162,13 @@ if (!function_exists('reportThreadAssertSame')) {
     {
         if ($expected !== $actual) {
             throw new RuntimeException('Failed asserting identical values. Expected ' . var_export($expected, true) . ', got ' . var_export($actual, true));
+        }
+    }
+
+    function reportThreadAssertContains(string $needle, string $haystack): void
+    {
+        if (!str_contains($haystack, $needle)) {
+            throw new RuntimeException('Failed asserting that output contains: ' . $needle);
         }
     }
 }

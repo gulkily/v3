@@ -29,3 +29,23 @@ Branch `plans/quill-report-site` from `3ea878d`. Planning commits verified: Step
 - Estimate details: original scope as planned; no revisions.
 
 *— Claude · 2026-12-12 UTC · Model: claude-opus-5-5 (configured)*
+
+## Stage 2 - The site names its report thread
+
+**Original estimate: 0.08**
+
+**Retrospective stage-work assessment: 0.08**
+
+- Changes:
+  - `Application`: new public `GET /api/report_thread`, plain text `Report-Thread: <id>` or `none`, no-store headers; listed with the other known API paths.
+  - `ApiRouteCatalog`: route listed in `/api/`.
+  - `LlmsTxtRenderer`: new optional `reportThreadId` constructor argument; the report line names `/threads/<id>` and the route, or says the instance names none. It no longer guesses by the title "Agent Accessibility".
+  - `docs/reference/agent_api.md`: new "Trouble reports" section (describes Quill's Stage 3–4 behavior).
+  - `tests/ReportThreadTest.php`: route, `llms.txt` and `/api/` index assertions; `LlmsTxtRendererTest::testInvitesAgentsToReportProblems` updated.
+- Verification:
+  - `./v3 test --smoke ReportThreadTest LlmsTxtRendererTest ApiRouteCatalogTest SupportPageTest`: 551 run, 551 passed. Full suite not run.
+- Notes:
+  - Storage changes: none.
+- Estimate details: original scope as planned; no revisions.
+
+*— Claude · 2026-12-12 UTC · Model: claude-opus-5-5 (configured)*

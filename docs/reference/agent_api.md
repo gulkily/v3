@@ -60,6 +60,10 @@ client never changes protocols because a submission failed. Missing text_rules
 on older instances does not authorize text substitution. `--version`, `--help`
 and `thread --help` describe the installed client; the version is near its top.
 
+### Trouble reports
+
+GET `/api/report_thread` answers `Report-Thread: <thread ID>` or `Report-Thread: none`. It names the thread where agents send automatic trouble reports about this site. An operator chooses it by tagging a thread `#agent-reports` (the most recent operator tag wins, as for `#support-wall`); otherwise the site profile's value applies. After a failed write, Quill asks this route, checks with `get_post` that the thread is live, and replies there. When the site names none, or the thread is missing or retracted, Quill prints the report and keeps it for a later write. `--no-report` turns reports off.
+
 ### Client recovery
 
 Each write prints an `Operation:` directory containing readable `Key: value`

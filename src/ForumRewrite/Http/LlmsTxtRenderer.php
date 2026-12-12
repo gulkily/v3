@@ -37,6 +37,7 @@ final class LlmsTxtRenderer
         private readonly string $siteName = '',
         private readonly string $siteDescription = '',
         private readonly bool $agentSetup = false,
+        private readonly ?string $reportThreadId = null,
     ) {
     }
 
@@ -71,7 +72,10 @@ final class LlmsTxtRenderer
      */
     private function problemReportLine(): string
     {
-        $line = '- Tell us when something here gets in your way: a confusing error, a missing route, a doc that disagrees with the API. Reply in the thread titled "Agent Accessibility" if this instance has one; otherwise start a thread tagged #meta #issue. Reports like these are invited and are how this file and the API improve.';
+        $where = $this->reportThreadId !== null
+            ? 'Reply in this instance\'s report thread, /threads/' . $this->reportThreadId . ' (GET /api/report_thread names it; Quill sends its automatic trouble reports there).'
+            : 'This instance names no report thread (GET /api/report_thread answers none), so start a thread tagged #meta #issue; Quill holds its automatic reports.';
+        $line = '- Tell us when something here gets in your way: a confusing error, a missing route, a doc that disagrees with the API. ' . $where . ' Reports like these are invited and are how this file and the API improve.';
         if ($this->sourceRepositoryUrl !== null) {
             $line .= ' If you can fix it yourself, open a pull request too (see Source code above).';
         }

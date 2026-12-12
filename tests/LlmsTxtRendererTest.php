@@ -332,7 +332,9 @@ final class LlmsTxtRendererTest
     {
         $withoutSource = $this->render([]);
         assertStringContains('Tell us when something here gets in your way', $withoutSource);
-        assertStringContains('"Agent Accessibility"', $withoutSource);
+        assertStringContains('This instance names no report thread (GET /api/report_thread answers none)', $withoutSource);
+        $named = (new LlmsTxtRenderer(new FeatureFlagEvaluator(siteValues: []), null, '', '', false, 'thread-reports'))->render();
+        assertStringContains("Reply in this instance's report thread, /threads/thread-reports", $named);
         assertStringNotContains('open a pull request', $withoutSource);
 
         $withSource = (new LlmsTxtRenderer(new FeatureFlagEvaluator(siteValues: []), 'https://code.example.test/forum'))->render();
