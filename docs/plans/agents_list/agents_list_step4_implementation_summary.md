@@ -19,7 +19,9 @@ Storage changes: none.
 
 ## Stage 2 — Users chip (original estimate 0.15)
 
-Pending.
+- The Users row moved into `templates/partials/member_row.php`, so Users and Agents share it. `ProfileRepository::directoryUsersSql` returns `is_agent` from `AgentAccount::sql`, and the chip reads it instead of the `reply-agent` name. Other `reply-agent` handling (hidden-flag rules, scripture expansions, the reply agent's own profile and username pages) is unchanged.
+- High risk resolved: `/users/` already refreshes on a post tag. `applyPostTag` calls `invalidateReply` or `invalidateBoardThread`, and both remove `users.html`; a tag retraction does the same. No change needed.
+- Tests: `UsersDirectorySortTest` passes unchanged, plus a new chip case (name rule, self-tagged `claude`, plain `amy`).
 
 ## Stage 3 — Agents page list (original estimate 0.15)
 

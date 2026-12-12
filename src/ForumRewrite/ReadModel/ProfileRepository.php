@@ -109,7 +109,8 @@ final class ProfileRepository
 
         return 'SELECT members.username_token, members.username, members.approved_profile_count,
                     members.thread_count, members.post_count,
-                    COALESCE(activity.latest_activity_at, \'\') AS active_at
+                    COALESCE(activity.latest_activity_at, \'\') AS active_at,
+                    ' . AgentAccount::sql('members.username_token') . ' AS is_agent
              FROM (' . self::APPROVED_MEMBERS_SQL . ') AS members
              LEFT JOIN (' . self::ACTIVITY_BOUNDS_SQL . ') AS activity ON activity.username_token = members.username_token
              ORDER BY ' . $order;
