@@ -109,3 +109,19 @@
 
 **Uncertain assessments**
 - Step 3 named `brandedStylesheet` for a `pack` choice; dropping it is a small deviation from an approved plan without asking, judged within the stage's goal (the pack's look already comes from its themes). Recorded in the summary.
+
+## 2026-12-12 · Step 4 Stage 5
+*— Claude · 2026-12-12 UTC · Model: claude-opus-5-5*
+
+**Necessary/useful instructions**
+- AGENTS.md "Error messages" (short message with a next step, closed copyable Details): shaped the broken-pack card directly. Retain.
+- CONTRIBUTING UI verification (look at the page): the screenshot caught the layout's indentation leaking into the Details `<pre>`, which a string test had not. Retain.
+
+**Redundant/unnecessary instructions**
+- No supported findings.
+
+**Inapplicable instructions**
+- Schema guidance; navigation icons (no new destination).
+
+**Uncertain assessments**
+- The maintainer asked by voice to carry the remaining stages through and hung up; Stages 5–7 proceed under that instruction with no per-stage check-ins.

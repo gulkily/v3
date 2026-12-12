@@ -169,6 +169,38 @@ final class SitePackTest
         }
     }
 
+    public function testToolsSaysWhichPackIsLiveOrWhyItIsNot(): void
+    {
+        $root = sys_get_temp_dir() . '/site-pack-tools-' . bin2hex(random_bytes(6));
+        mkdir($root, 0700);
+        exec('cp -r ' . escapeshellarg(__DIR__ . '/fixtures/parity_minimal_v1') . ' ' . escapeshellarg($root . '/repo'));
+        (new \ForumRewrite\ReadModel\ReadModelBuilder($root . '/repo', $root . '/read.sqlite3', new \ForumRewrite\Canonical\CanonicalRecordRepository($root . '/repo')))->rebuild();
+        $old = ['FORUM_SITE_PACK' => getenv('FORUM_SITE_PACK'), 'FORUM_SITE_ID' => getenv('FORUM_SITE_ID')];
+        $page = static function (string $pack, ?string $siteId = null) use ($root): string {
+            putenv('FORUM_SITE_PACK=' . $pack);
+            putenv($siteId === null ? 'FORUM_SITE_ID' : 'FORUM_SITE_ID=' . $siteId);
+            \ForumRewrite\ActiveSitePack::reset();
+            ob_start();
+            (new \ForumRewrite\Application(dirname(__DIR__), $root . '/repo', $root . '/read.sqlite3'))->handle('GET', '/tools/codebase/');
+            return (string) ob_get_clean();
+        };
+        try {
+            $html = $page(self::GOOD, 'zenmemes');
+            assertStringContains('<strong>Site pack:</strong> Test Garden (<code>testgarden</code>); <code>FORUM_SITE_ID</code> is ignored while it is set', $html);
+            assertStringNotContains('site-pack-details', $html);
+
+            $html = $page(self::BROKEN);
+            assertStringContains("didn't load, so the site shows plain. Run <code>./v3 pack check</code>", $html);
+            assertStringContains('<details class="site-pack-details"><summary>Details</summary><pre>step: site pack load&#10;problem: pack.txt line 12:', $html);
+            assertStringContains('pack.txt line 3: Site-ID &#039;plain&#039; is a built-in v3 site', $html);
+            assertStringNotContains(self::BROKEN, $html, 'the pack folder path stays off the web page');
+        } finally {
+            foreach ($old as $key => $value) putenv($value === false ? $key : $key . '=' . $value);
+            \ForumRewrite\ActiveSitePack::reset();
+            exec('rm -rf ' . escapeshellarg($root));
+        }
+    }
+
     public function testCommitIsReadFromAPackThatIsItsOwnRepository(): void
     {
         $root = sys_get_temp_dir() . '/site-pack-git-' . bin2hex(random_bytes(6));

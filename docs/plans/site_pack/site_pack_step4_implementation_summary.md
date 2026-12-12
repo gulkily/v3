@@ -105,3 +105,22 @@ Chronology note: a work-in-progress commit with the `SitePack` class alone (`a85
 - Estimate details: original scope as Step 3 Stage 4, less the branded stylesheet; uncertainty low; no revisions. **Retrospective stage-work assessment: 0.15.**
 
 *— Claude · 2026-12-12 UTC · Model: claude-opus-5-5*
+
+## Stage 5 - Tools status
+
+**Original estimate: 0.10**
+
+- Changes:
+  - Tools → System status (`/tools/codebase/`), Instance card: `Site pack: Test Garden (testgarden) at <commit>`, with "`FORUM_SITE_ID` is ignored while it is set" when both are set. When the pack doesn't load: "didn't load, so the site shows plain. Run `./v3 pack check` on the server, fix what it names, and deploy again", then a closed, copyable Details block (`step: site pack load`, one `problem:` line per mistake with file and line, `check: ./v3 pack check`). A separate message and Details for files that couldn't be copied (`step: site pack files`).
+  - `CodebaseStateController::sitePackState()`; `ActiveSitePack::problems()` keeps the list for one-per-line Details.
+  - The Details text writes line breaks as `&#10;`: the layout indents page content, and that indentation was leaking into the `<pre>` (seen in the first screenshot).
+- Verification:
+  - `SitePackTest::testToolsSaysWhichPackIsLiveOrWhyItIsNot`: the live line with the `FORUM_SITE_ID` note and no Details; the broken pack's message, Details opening `step: site pack load&#10;problem: pack.txt line 12:`, an escaped problem line, and the pack folder path absent from the page.
+  - Screenshot at 390px of the Instance card with the broken fixture, Details open: one problem per line, Copy button below (default look only).
+  - `./v3 test --smoke` with `SitePackTest SiteProfileRegistryTest`: passed (8 + 17). `php -l`, `git diff --check`. Full suite not run.
+- Notes:
+  - Plan deviation: Step 3 put this in `OperatorStatusCollector`/`HealthIndicators`, which only `./v3 status` uses (Stage 2 already added the pack there). The Tools page that shows instance facts is System status, so the lines went to its Instance card.
+  - Privacy choice: the pack's folder path is left off the web page, because a folder name can name a private site (the first pack is a fan site whose permission is not to be stated); `./v3 status` shows the path to the operator.
+- Estimate details: original scope as Step 3 Stage 5; uncertainty low; no revisions. **Retrospective stage-work assessment: 0.10.**
+
+*— Claude · 2026-12-12 UTC · Model: claude-opus-5-5*

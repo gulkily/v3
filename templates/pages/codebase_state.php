@@ -76,6 +76,24 @@ if ($textBackupEnabled ?? true) {
 <?php endforeach; ?>
 <?php endif; ?>
     </p>
+<?php if (($sitePack ?? null) !== null): ?>
+<?php
+// A closed, copyable block for diagnostics (CONTRIBUTING: error messages and diagnostics), as on Deploy.
+// Line breaks go in as &#10; so the layout's indentation can't leak into the <pre>.
+$packDetails = static fn (string $text): string => '<details class="site-pack-details"><summary>Details</summary><pre>' . str_replace("\n", '&#10;', $e($text)) . '</pre>'
+    . '<button type="button" onclick="var t=this.previousElementSibling.textContent,b=this;navigator.clipboard&&navigator.clipboard.writeText(t).then(function(){b.textContent=\'Copied\';});">Copy</button></details>';
+?>
+<?php if ($sitePack['error'] === null): ?>
+    <p data-role="site-pack"><strong>Site pack:</strong> <?= $e((string) $sitePack['name']) ?> (<code><?= $e((string) $sitePack['siteId']) ?></code>)<?= $sitePack['commit'] !== null ? ' at <code>' . $e(substr($sitePack['commit'], 0, 12)) . '</code>' : '' ?><?= $sitePack['siteIdIgnored'] ? '; <code>FORUM_SITE_ID</code> is ignored while it is set' : '' ?></p>
+<?php else: ?>
+    <p data-role="site-pack"><strong>Site pack:</strong> didn't load, so the site shows plain. Run <code>./v3 pack check</code> on the server, fix what it names, and deploy again.</p>
+    <?= $packDetails($sitePack['details']) ?>
+<?php endif; ?>
+<?php if ($sitePack['assetError'] !== null): ?>
+    <p data-role="site-pack-files">The site pack's stylesheets or icon couldn't be copied, so its themes may look unstyled. Make <code>public/assets</code> writable, then reload.</p>
+    <?= $packDetails("step: site pack files\nerror: " . $sitePack['assetError']) ?>
+<?php endif; ?>
+<?php endif; ?>
 <?= $partial('partials/query_action.php', ['queryCompact' => true, 'queryKey' => 'codebase-admins', 'queryLabel' => 'Instance admins', 'querySql' => "SELECT username_token, MIN(username) AS username FROM profiles WHERE approved_by_label = 'root' GROUP BY username_token ORDER BY username_token ASC;"]) ?>
   </article>
   <article class="card" data-role="codebase-state">

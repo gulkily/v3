@@ -18,6 +18,8 @@ final class ActiveSitePack
     private static ?string $path = null;
     private static ?string $error = null;
     private static ?string $assetError = null;
+    /** @var list<string> */
+    private static array $problems = [];
 
     /** The usable pack, or null when none is configured or it failed to load. */
     public static function pack(): ?SitePack
@@ -41,6 +43,14 @@ final class ActiveSitePack
         self::load();
 
         return self::$error;
+    }
+
+    /** @return list<string> The configured pack's problems, each naming its file and line (empty when it loads). */
+    public static function problems(): array
+    {
+        self::load();
+
+        return self::$problems;
     }
 
     /** Why the pack's stylesheets or icon couldn't be copied into public/assets, or null. */
@@ -82,6 +92,7 @@ final class ActiveSitePack
         self::$path = null;
         self::$error = null;
         self::$assetError = null;
+        self::$problems = [];
     }
 
     private static function load(): void
@@ -103,6 +114,7 @@ final class ActiveSitePack
         self::$path = str_starts_with($configured, '/') ? $configured : dirname(__DIR__, 2) . '/' . $configured;
         $pack = SitePack::fromDirectory(self::$path);
         if (!$pack->isUsable()) {
+            self::$problems = $pack->problems();
             self::$error = 'Site pack ' . self::$path . ' has ' . count($pack->problems()) . ' problem(s): '
                 . implode(' ', $pack->problems()) . ' Run ./v3 pack check ' . self::$path . ' to see them.';
             return;
