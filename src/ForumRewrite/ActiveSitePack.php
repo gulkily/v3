@@ -17,6 +17,7 @@ final class ActiveSitePack
     private static ?SitePack $pack = null;
     private static ?string $path = null;
     private static ?string $error = null;
+    private static ?string $assetError = null;
 
     /** The usable pack, or null when none is configured or it failed to load. */
     public static function pack(): ?SitePack
@@ -42,6 +43,37 @@ final class ActiveSitePack
         return self::$error;
     }
 
+    /** Why the pack's stylesheets or icon couldn't be copied into public/assets, or null. */
+    public static function assetError(): ?string
+    {
+        self::load();
+
+        return self::$assetError;
+    }
+
+    /**
+     * Copies the pack's listed stylesheets and icon into $publicRoot/assets as pack-<file>,
+     * where the site serves and fingerprints them; rewrites only a file whose content changed.
+     * Returns null on success, else what failed. Called on every load, so a pulled pack shows on the next request.
+     */
+    public static function publishAssets(SitePack $pack, string $publicRoot): ?string
+    {
+        foreach ($pack->assets() as $asset) {
+            $source = $pack->path() . '/' . $asset;
+            $target = $publicRoot . '/assets/' . SitePack::publishedName($asset);
+            if (is_file($target) && !is_link($target) && hash_file('sha256', $source) === hash_file('sha256', $target)) {
+                continue;
+            }
+            $temporary = @tempnam($publicRoot . '/assets', '.pack-');
+            if ($temporary === false || !@copy($source, $temporary) || !@chmod($temporary, 0644) || !@rename($temporary, $target)) {
+                if (is_string($temporary) && is_file($temporary)) @unlink($temporary);
+                return 'Could not copy ' . $source . ' to ' . $target . '; check that public/assets is writable.';
+            }
+        }
+
+        return null;
+    }
+
     /** @internal Tests and long-running processes: read FORUM_SITE_PACK again on next use. */
     public static function reset(): void
     {
@@ -49,6 +81,7 @@ final class ActiveSitePack
         self::$pack = null;
         self::$path = null;
         self::$error = null;
+        self::$assetError = null;
     }
 
     private static function load(): void
@@ -75,5 +108,6 @@ final class ActiveSitePack
             return;
         }
         self::$pack = $pack;
+        self::$assetError = self::publishAssets($pack, dirname(__DIR__, 2) . '/public');
     }
 }

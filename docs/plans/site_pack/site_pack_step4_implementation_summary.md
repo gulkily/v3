@@ -62,3 +62,25 @@ Chronology note: a work-in-progress commit with the `SitePack` class alone (`a85
 - Estimate details: original scope as Step 3 Stage 2; revised once (above, changed scope with approval). **Retrospective stage-work assessment: 0.20.**
 
 *— Claude · 2026-12-12 UTC · Model: claude-opus-5-5*
+
+## Stage 3 - Pack themes everywhere
+
+**Original estimate: 0.20**
+
+**Revised estimate (2026-12-12): 0.15** — the theme-list part moved to Stage 2 (see there); this stage kept stylesheet paths, counterparts and the file copy. Same rater; reason: changed scope, approved with Stage 2.
+
+- Changes:
+  - `ThemeRegistry::stylesheetPaths()` points a pack theme at `/assets/pack-<file>.css`; pack themes carry their `stylesheet` (their own file or their counterpart's). `counterpart()` adds the pack's pairs after the built-in ones.
+  - `SitePack::publishedName()` (`themes/garden.css` → `pack-garden.css`, `favicon.png` → `pack-favicon.png`).
+  - `ActiveSitePack::publishAssets()` copies the pack's listed stylesheets and icon into `public/assets/` (atomic rename; a file is rewritten only when its content changed), called each time the pack loads; `assetError()` keeps a copy failure, and `./v3 status` prints it as `WARN  Site pack files not served. …`.
+  - `.gitignore`: `public/assets/pack-*`.
+- Verification:
+  - `SitePackTest::testPackThemesAreServedPairedAndOnBakedPages`: files copied byte for byte; paths and the shared Garden Night file; counterparts, built-in pairs unchanged; a rendered thread page carries the fingerprinted `/assets/pack-garden.<hash>.css` and the Garden Night theme.
+  - `./v3 build-static` on a temp copy of the minimal fixture with `FORUM_SITE_PACK=tests/fixtures/site_pack`: the release's `assets/` holds `pack-garden.2954a0961842.css`, baked pages reference it, and `scripts/check_static_artifacts.php` on the release reports every fingerprinted reference resolved. (The fixture's threads aren't baked as thread pages; the baked pages checked are Activity, About and Instance, which carry the same theme map.)
+  - `./v3 test --smoke SitePackTest ThemeRegistryTest SiteProfileRegistryTest StatusCommandTest`: 546 run, 546 passed. `php -l`, `git diff --check`. Full suite not run.
+- Notes:
+  - Plan deviation, recorded as planned for: Step 3 put the copy in the static build under `public/assets/pack/`. Fingerprinting a subfolder works, but `AssetFingerprint::copyAssets()` skips any path with a folder in it, so baked releases would miss the files; the stage's named fallback (flat `pack-<file>` names) was taken. The copy also runs on load rather than only in the static build, so `./v3 start` and a deploy without `build-static` serve the files too.
+  - Discovery: because the pack is read on each load, a `git pull` in the pack shows on the next request for live pages; baked pages still change at the next build. Step 2 said "at the next deploy"; this is sooner, not later. To be stated in the Stage 6 docs.
+- Estimate details: original 0.20, revised 0.15 (scope moved to Stage 2). **Retrospective stage-work assessment: 0.15.**
+
+*— Claude · 2026-12-12 UTC · Model: claude-opus-5-5*

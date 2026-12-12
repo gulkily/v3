@@ -337,6 +337,12 @@ final class SitePack
         return array_values(array_unique($assets));
     }
 
+    /** Where a pack file is served from under /assets/: `themes/garden.css` is `pack-garden.css`. */
+    public static function publishedName(string $asset): string
+    {
+        return 'pack-' . basename($asset);
+    }
+
     /** The pack's Git commit, or null when the folder isn't the top of a Git checkout. */
     public function commit(): ?string
     {

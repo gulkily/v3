@@ -233,6 +233,9 @@ function printDeploymentSettings(string $projectRoot, string $repositoryRoot, st
                 $pack = \ForumRewrite\ActiveSitePack::pack();
                 fwrite(STDOUT, "{$key}: " . \ForumRewrite\ActiveSitePack::path() . " ({$source})\n");
                 fwrite(STDOUT, 'Site pack commit: ' . ($pack?->commit() ?? 'none (not a Git checkout)') . "\n");
+                if (($assetError = \ForumRewrite\ActiveSitePack::assetError()) !== null) {
+                    fwrite(STDOUT, "WARN  Site pack files not served. {$assetError}\n");
+                }
                 $packError = \ForumRewrite\SiteProfileRegistry::packError();
                 if ($packError !== null) {
                     fwrite(STDOUT, "WARN  Site pack not in use; the site shows plain. {$packError}\n");

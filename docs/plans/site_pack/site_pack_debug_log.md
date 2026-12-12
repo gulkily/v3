@@ -79,3 +79,18 @@
 
 **Uncertain assessments**
 - Recording a voice "Yes, please" as the scope-change approval: it answered a question that named the change, but it was spoken while driving.
+
+## 2026-12-12 · Step 4 Stage 3
+*— Claude · 2026-12-12 UTC · Model: claude-opus-5-5*
+
+**Necessary/useful instructions**
+- `step3_development_plan_do.md` per-stage "Risks or open questions" with a named fallback: Stage 3's "copy flat" fallback was ready when the copier turned out to skip subfolders, so the change needed no new decision. Retain.
+
+**Redundant/unnecessary instructions**
+- No supported findings.
+
+**Inapplicable instructions**
+- Schema and migration guidance; navigation icons (no new nav destination).
+
+**Uncertain assessments**
+- Copying the pack's files on every load writes into `public/assets/` from a web request when the files change; on a server where the web user can't write there, `./v3 status` reports it, but the page itself shows no sign. Tools (Stage 5) should show it too.

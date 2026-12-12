@@ -99,6 +99,40 @@ final class SitePackTest
         assertSame(2, $status);
     }
 
+    public function testPackThemesAreServedPairedAndOnBakedPages(): void
+    {
+        $root = sys_get_temp_dir() . '/site-pack-site-' . bin2hex(random_bytes(6));
+        mkdir($root, 0700);
+        exec('cp -r ' . escapeshellarg(__DIR__ . '/fixtures/parity_minimal_v1') . ' ' . escapeshellarg($root . '/repo'));
+        $old = getenv('FORUM_SITE_PACK');
+        putenv('FORUM_SITE_PACK=' . self::GOOD);
+        \ForumRewrite\ActiveSitePack::reset();
+        try {
+            assertSame(null, \ForumRewrite\ActiveSitePack::assetError());
+            $public = dirname(__DIR__) . '/public/assets/';
+            assertSame(hash_file('sha256', self::GOOD . '/themes/garden.css'), hash_file('sha256', $public . 'pack-garden.css'));
+            assertSame(hash_file('sha256', self::GOOD . '/favicon.png'), hash_file('sha256', $public . 'pack-favicon.png'));
+            $paths = \ForumRewrite\View\ThemeRegistry::stylesheetPaths();
+            assertSame('/assets/pack-garden.css', $paths['garden']);
+            assertSame('/assets/pack-garden.css', $paths['gardennight'], 'Garden Night shares Garden\'s file');
+            assertSame('gardennight', \ForumRewrite\View\ThemeRegistry::counterpart('garden'));
+            assertSame('gloss', \ForumRewrite\View\ThemeRegistry::counterpart('glossdark'), 'built-in pairs unchanged');
+
+            (new \ForumRewrite\ReadModel\ReadModelBuilder($root . '/repo', $root . '/read.sqlite3', new \ForumRewrite\Canonical\CanonicalRecordRepository($root . '/repo')))->rebuild();
+            ob_start();
+            (new \ForumRewrite\Application(dirname(__DIR__), $root . '/repo', $root . '/read.sqlite3'))->handle('GET', '/threads/root-001');
+            $html = (string) ob_get_clean();
+            // The page (and so its baked copy) carries the pack's themes in its theme map, fingerprinted.
+            assertSame(1, preg_match('#/assets/pack-garden\.[0-9a-f]{12}\.css#', $html));
+            assertStringContains('gardennight', $html);
+            assertStringContains('Garden Night', $html);
+        } finally {
+            putenv($old === false ? 'FORUM_SITE_PACK' : 'FORUM_SITE_PACK=' . $old);
+            \ForumRewrite\ActiveSitePack::reset();
+            exec('rm -rf ' . escapeshellarg($root));
+        }
+    }
+
     public function testCommitIsReadFromAPackThatIsItsOwnRepository(): void
     {
         $root = sys_get_temp_dir() . '/site-pack-git-' . bin2hex(random_bytes(6));
