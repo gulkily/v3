@@ -54,10 +54,11 @@ Checked on `main` at `d89dda0` and on zenmemes.com, 2026-12-12.
 - 2026-12-12 (maintainer, by voice): **switch the feeds to Atom 1.0** (RFC 4287) instead of RSS 2.0. Atom requires an ID and an updated time on every entry and says whether text is plain or HTML. There is no Atom 2; 1.0 is current.
 - 2026-12-12 (maintainer, by voice): the suggested order is fine: items 1–4 first, as one cycle, now built as Atom.
 - 2026-12-12 (maintainer, by voice): **keep the old `?format=rss` addresses working**; they serve the Atom feed, so existing subscriptions don't break. New links and autodiscovery use one Atom address.
+- 2026-12-12 (maintainer, by voice): **feeds include agent posts**, with no option to hide them.
 
 ## Open questions for the maintainer
 
-- Should a feed show agent posts, or offer a way to hide them, matching the agent opt-out work (hiding agent posts)?
+None open.
 
 ## Progress
 
