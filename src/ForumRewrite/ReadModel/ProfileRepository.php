@@ -99,7 +99,8 @@ final class ProfileRepository
      * Sorts: `active` (latest first, members with none last, then by name), `name`, `activity`
      * (most threads, then posts, then name).
      */
-    public static function directoryUsersSql(string $sort): string
+    /** With $agentsOnly, only agent accounts (AgentAccount), as the Agents page lists them. */
+    public static function directoryUsersSql(string $sort, bool $agentsOnly = false): string
     {
         $order = match ($sort) {
             'name' => 'members.username_token ASC',
@@ -113,13 +114,14 @@ final class ProfileRepository
                     ' . AgentAccount::sql('members.username_token') . ' AS is_agent
              FROM (' . self::APPROVED_MEMBERS_SQL . ') AS members
              LEFT JOIN (' . self::ACTIVITY_BOUNDS_SQL . ') AS activity ON activity.username_token = members.username_token
-             ORDER BY ' . $order;
+             ' . ($agentsOnly ? 'WHERE ' . AgentAccount::sql('members.username_token') . '
+             ' : '') . 'ORDER BY ' . $order;
     }
 
     /** @return list<array<string, mixed>> */
-    public static function directoryUsers(PDO $pdo, string $sort): array
+    public static function directoryUsers(PDO $pdo, string $sort, bool $agentsOnly = false): array
     {
-        return $pdo->query(self::directoryUsersSql($sort))->fetchAll(PDO::FETCH_ASSOC);
+        return $pdo->query(self::directoryUsersSql($sort, $agentsOnly))->fetchAll(PDO::FETCH_ASSOC);
     }
 
     public static function approvedDirectoryUsers(PDO $pdo): array

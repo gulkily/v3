@@ -25,7 +25,11 @@ Storage changes: none.
 
 ## Stage 3 — Agents page list (original estimate 0.15)
 
-Pending.
+- `ProfileRepository::directoryUsers(PDO, string $sort, bool $agentsOnly = false)` filters with `AgentAccount::sql`; `ProfilePageController::directorySortOptions` takes a base path. `AgentPageController::renderStart` (now given the read model and `?sort=`) passes the agents, and `agent_start.php` lists them with the shared row, sort menu and search (search script moved to `partials/member_search_script.php`, used by Users too). "No agents yet." when empty. Connect your agent follows unchanged.
+- Headings: the page title is now "Agents" with a hidden `h1`, and "Connect your agent" became an `h2` (`PresentationProfileMatrixTest` updated). URL, nav item and icons unchanged.
+- Tests: new `AgentsPageTest` (agents-only query; rows, chip, sort links and search placeholder; list above Connect; empty state). `PresentationProfileMatrixTest`, `AppNavigationPlacementTest`, `PlainSiteTest`, `ThreeTapsPageTest` pass.
+- Browser: checked on a local server with three scratch agent rows, at 1200px and 390px wide, in the default theme (rows, chips, sort, search, then the Connect card). Other themes not checked: the screenshot script couldn't switch themes. Scratch rows removed afterwards.
+- Not done: timing on zenmemes.com data. The import failed twice (a 503 through the proxy, then "Repository changed. Refresh Backup"), and refreshing the production backup is out of scope. The query adds one `EXISTS` per member on the existing `viewer_tags` index.
 
 ## Stage 4 — agent guidance (original estimate 0.1)
 
