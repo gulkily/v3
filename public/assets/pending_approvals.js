@@ -56,8 +56,12 @@
     const feedback = root.querySelector('[data-role="pending-approvals-feedback"]');
 
     function updateWaitingCount() {
-      // Users › Waiting (N) counts the rows still waiting.
-      const waiting = body ? body.querySelectorAll("tr[data-username]:not([data-approved])").length : 0;
+      // Users › Waiting (N): every waiting key, less those approved on this page.
+      const total = Number.parseInt(root.getAttribute("data-pending-total") || "", 10);
+      const approved = body ? body.querySelectorAll("tr[data-username][data-approved]").length : 0;
+      const waiting = Number.isFinite(total)
+        ? Math.max(0, total - approved)
+        : (body ? body.querySelectorAll("tr[data-username]:not([data-approved])").length : 0);
       const waitingTab = document.querySelector('nav.board-filter[aria-label="Users"] a[aria-current="page"][href="/users/pending"]');
       if (waitingTab && body) {
         waitingTab.textContent = `Waiting (${waiting})`;

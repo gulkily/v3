@@ -202,7 +202,7 @@ final class ProfilePageController
             'users' => $users,
             'directoryIdentities' => \ForumRewrite\View\LayerSetting::publicInformationEnabled($this->routeServices->featureFlags())
                 ? ProfileRepository::approvedDirectoryIdentities($pdo) : [],
-            'pendingCount' => count(ProfileRepository::pendingDirectoryProfiles($pdo, $this->routeServices->featureFlags()->isEnabled(\ForumRewrite\Support\FeatureFlags\FeatureFlagRegistry::USERNAME_CHANGES_ENABLED))),
+            'pendingCount' => ProfileRepository::pendingDirectoryCount($pdo),
             'sortOptions' => $sortOptions,
             'sortLabel' => BoardViewOptions::activeLabel($sortOptions, $sort),
             'listingQuery' => \ForumRewrite\View\LayerSetting::enabled($this->routeServices->featureFlags()) && \ForumRewrite\SiteProfileRegistry::listingQuery()
@@ -223,14 +223,14 @@ final class ProfilePageController
      *
      * @return array<int, array{label:string,href:string,is_active:bool,key:string}>
      */
-    public static function directorySortOptions(string $activeSort): array
+    public static function directorySortOptions(string $activeSort, string $basePath = '/users/'): array
     {
         return [
             // Every option carries its sort, as on the board; a bare /users/ href would also take the
             // Users destination icon in icon themes (theme-nav-icons.css), which a sort option should not.
-            ['key' => 'active', 'label' => 'Last active', 'href' => '/users/?sort=active', 'is_active' => $activeSort === 'active'],
-            ['key' => 'activity', 'label' => 'Activity', 'href' => '/users/?sort=activity', 'is_active' => $activeSort === 'activity'],
-            ['key' => 'name', 'label' => 'Name', 'href' => '/users/?sort=name', 'is_active' => $activeSort === 'name'],
+            ['key' => 'active', 'label' => 'Last active', 'href' => $basePath . '?sort=active', 'is_active' => $activeSort === 'active'],
+            ['key' => 'activity', 'label' => 'Activity', 'href' => $basePath . '?sort=activity', 'is_active' => $activeSort === 'activity'],
+            ['key' => 'name', 'label' => 'Name', 'href' => $basePath . '?sort=name', 'is_active' => $activeSort === 'name'],
         ];
     }
 

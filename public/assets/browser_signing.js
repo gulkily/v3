@@ -1935,6 +1935,8 @@
       wasActive: fingerprint === active,
       publishedFingerprint: fingerprint === active ? localStorage.getItem(storageKeys.publishedFingerprint) || "" : "",
       composePromptCancelled: fingerprint === active ? localStorage.getItem(storageKeys.composePromptCancelled) || "" : "",
+      // The key in use once the removal is done; a different one later means the removal is old news.
+      activeAfter: fingerprint === active ? "" : active,
       removedAt: Date.now(),
     };
     const text = JSON.stringify(record);
@@ -1943,6 +1945,19 @@
       throw new Error("The removed key could not be kept for Undo.");
     }
     return record;
+  }
+
+  // The removal Account still mentions (message and Undo): only while the key in use is the one
+  // that was in use right after it. A key made in the background by a first post, an import or a
+  // switch ends the notice; Undo's record itself still expires on its own.
+  function pendingRemovalNotice() {
+    const record = loadClearedKeypairBackup();
+    if (!record) {
+      return null;
+    }
+    const expected = typeof record.activeAfter === "string" ? record.activeAfter : (record.wasActive ? "" : null);
+    const active = keychainFingerprint(localStorage.getItem(storageKeys.fingerprint));
+    return expected === null || keychainFingerprint(expected) === active ? record : null;
   }
 
   function clearClearedKeypairBackup() {
@@ -1985,7 +2000,7 @@
       return;
     }
 
-    const record = loadClearedKeypairBackup();
+    const record = pendingRemovalNotice();
     undoLink.hidden = !record;
     // Hide Undo when its window ends, even if nothing else redraws the page.
     if (undoExpiryTimer && typeof window.clearTimeout === "function") window.clearTimeout(undoExpiryTimer);
@@ -3674,7 +3689,7 @@
     }
 
     // After a reload inside the Undo window, say what was removed so Undo isn't shown alone.
-    const pendingRemoval = loadClearedKeypairBackup();
+    const pendingRemoval = pendingRemovalNotice();
     if (pendingRemoval) {
       setStatus(statusNode, pendingRemoval.wasActive
         ? "Cleared the saved browser keypair from local storage."

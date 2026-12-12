@@ -936,8 +936,8 @@ final class Application
                 return;
             }
             if ($path === '/agent/start/' || $path === '/agent/start') {
-                $controller = new \ForumRewrite\Http\AgentPageController($this->renderPageTemplate(...));
-                $this->sendHtml($controller->renderStart($this->approvedMembersOnlyEnabled()), 200);
+                $controller = new \ForumRewrite\Http\AgentPageController($this->renderPageTemplate(...), $this->pdo());
+                $this->sendHtml($controller->renderStart($this->approvedMembersOnlyEnabled(), $query['sort'] ?? null), 200);
                 return;
             }
             $this->sendHtml((new \ForumRewrite\Http\AgentPageController($this->renderPageTemplate(...), $this->pdo()))->render($query['sort'] ?? null, $query['tag'] ?? null), 200);
@@ -1309,7 +1309,7 @@ final class Application
         }
 
         if ($path === '/users/pending/' || $path === '/users/pending') {
-            $this->userAccessController()->waiting($method);
+            $this->userAccessController()->waiting($method, $query);
             return;
         }
 
@@ -2025,7 +2025,7 @@ final class Application
         $privateConfig = fn (): array => PrivateConfig::load($this->projectRoot);
 
         return [
-            'keys' => $check('keys', 'SELECT COUNT(*) FROM profiles WHERE is_approved = 0 AND retired_at IS NULL;', fn ($base) => $rules::keys($base, count(\ForumRewrite\ReadModel\ProfileRepository::pendingDirectoryProfiles($this->routeServices()->pdo(), $this->featureFlags()->isEnabled(FeatureFlagRegistry::USERNAME_CHANGES_ENABLED))))),
+            'keys' => $check('keys', 'SELECT COUNT(*) FROM profiles WHERE is_approved = 0 AND retired_at IS NULL;', fn ($base) => $rules::keys($base, \ForumRewrite\ReadModel\ProfileRepository::pendingDirectoryCount($this->routeServices()->pdo()))),
             'reports' => $check('reports', 'SELECT COUNT(*) FROM usage_reports WHERE received_at > unixepoch() - 86400;', function ($base) use ($rules, $privateConfig) {
                 $path = \ForumRewrite\UsageReports\UsageReportDatabaseConfig::path($this->projectRoot, $privateConfig());
                 $enabled = $this->featureFlags()->isEnabled(FeatureFlagRegistry::USAGE_REPORTS_ENABLED);

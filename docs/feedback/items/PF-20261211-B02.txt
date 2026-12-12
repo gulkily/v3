@@ -1,0 +1,16 @@
+ID: PF-20261211-B02
+Title: "Removed this key" stays on Account after a new key takes its place
+Kind: bug
+Workflow: blocked
+Created: 2026-12-11
+Evidence: locally-verified
+
+Request:
+After removing the key in use, Account says "Removed this key from this browser." (correct). Then writing something on another page makes a new key in the background, and coming back to Account still shows "Removed this key from this browser." It should no longer appear once the new key is in use.
+
+Sources:
+- Session: Claude chat with the maintainer, 2026-12-11
+
+Notes:
+2026-12-11: filed by Claude from the maintainer's report. Cause: the Undo record for a removed key (forum_pki_removed, kept five minutes) is all Account checks on load; it shows the removal message and Undo whenever that record exists, even when another key has since become the one in use.
+2026-12-11: fixed on branch fix/removed-key-notice (record docs/plans/removed_key_notice/removed_key_notice_one_shot.md): Account shows the removal message and Undo only while the key in use is the one in use right after the removal. Reproduced and verified with tests/browser/browser_keychain.mjs; awaiting review and deploy.

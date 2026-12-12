@@ -99,7 +99,8 @@ final class ProfileRepository
      * Sorts: `active` (latest first, members with none last, then by name), `name`, `activity`
      * (most threads, then posts, then name).
      */
-    public static function directoryUsersSql(string $sort): string
+    /** With $agentsOnly, only agent accounts (AgentAccount), as the Agents page lists them. */
+    public static function directoryUsersSql(string $sort, bool $agentsOnly = false): string
     {
         $order = match ($sort) {
             'name' => 'members.username_token ASC',
@@ -109,16 +110,18 @@ final class ProfileRepository
 
         return 'SELECT members.username_token, members.username, members.approved_profile_count,
                     members.thread_count, members.post_count,
-                    COALESCE(activity.latest_activity_at, \'\') AS active_at
+                    COALESCE(activity.latest_activity_at, \'\') AS active_at,
+                    ' . AgentAccount::sql('members.username_token') . ' AS is_agent
              FROM (' . self::APPROVED_MEMBERS_SQL . ') AS members
              LEFT JOIN (' . self::ACTIVITY_BOUNDS_SQL . ') AS activity ON activity.username_token = members.username_token
-             ORDER BY ' . $order;
+             ' . ($agentsOnly ? 'WHERE ' . AgentAccount::sql('members.username_token') . '
+             ' : '') . 'ORDER BY ' . $order;
     }
 
     /** @return list<array<string, mixed>> */
-    public static function directoryUsers(PDO $pdo, string $sort): array
+    public static function directoryUsers(PDO $pdo, string $sort, bool $agentsOnly = false): array
     {
-        return $pdo->query(self::directoryUsersSql($sort))->fetchAll(PDO::FETCH_ASSOC);
+        return $pdo->query(self::directoryUsersSql($sort, $agentsOnly))->fetchAll(PDO::FETCH_ASSOC);
     }
 
     public static function approvedDirectoryUsers(PDO $pdo): array
@@ -196,7 +199,14 @@ final class ProfileRepository
     /**
      * @return array<int, array<string, mixed>>
      */
-    public static function pendingDirectoryProfiles(PDO $pdo, bool $includeProfileNameChanges = false): array
+    /** Keys waiting for approval, the same rows pendingDirectoryProfiles lists, without loading them. */
+    public static function pendingDirectoryCount(PDO $pdo): int
+    {
+        return (int) $pdo->query('SELECT COUNT(*) FROM profiles WHERE is_approved = 0 AND retired_at IS NULL')->fetchColumn();
+    }
+
+    /** @param int|null $limit null lists every waiting key */
+    public static function pendingDirectoryProfiles(PDO $pdo, bool $includeProfileNameChanges = false, ?int $limit = null, int $offset = 0): array
     {
         $stmt = $pdo->prepare(
             'SELECT profiles.profile_slug, profiles.identity_id, profiles.username, profiles.username_token, profiles.fallback_label,
@@ -221,9 +231,14 @@ final class ProfileRepository
                       latest_activity.id DESC,
                       profiles.username_token ASC,
                       profiles.profile_slug ASC'
+            . ($limit === null ? '' : ' LIMIT :limit OFFSET :offset')
         );
 
         $stmt->bindValue('include_profile_name_changes', $includeProfileNameChanges ? 1 : 0, PDO::PARAM_INT);
+        if ($limit !== null) {
+            $stmt->bindValue('limit', max(0, $limit), PDO::PARAM_INT);
+            $stmt->bindValue('offset', max(0, $offset), PDO::PARAM_INT);
+        }
         $stmt->execute();
 
         return $stmt->fetchAll();
