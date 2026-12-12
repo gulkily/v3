@@ -466,7 +466,7 @@ final class QuillClientTest
             $script=self::download($server,$root);
             file_put_contents($root.'/body.txt',"Secret draft text.\n");
             $state=self::stateDir($root,'report');
-            $write=['--site',$server->url,'--state-dir',$state,'reply','--thread','thread-missing','--body-file',$root.'/body.txt','--report-thread',$thread];
+            $write=['--site',$server->url,'--state-dir',$state,'reply','--thread','thread-missing','--body-file',$root.'/body.txt','--report-thread',(string) parse_url($server->url,PHP_URL_HOST).'='.$thread];
             [$code,$out]=self::run($script,$write); assertSame(2,$code,$out);
             assertTrue(str_contains($out,'Trouble-report: sent '.$server->url.'/threads/'.$thread),$out);
             assertTrue(strpos($out,'Error: ')<strpos($out,'Trouble-report:'),$out);
@@ -475,9 +475,45 @@ final class QuillClientTest
             assertStringContains('Command: reply',$report); assertStringContains('Outcome: ',$report);
             foreach (['Secret draft text',$root,$state,'BEGIN PGP'] as $secret) assertStringNotContains($secret,$report);
             $operation=glob($state.'/*/operation-*')[0];
-            [$code,$out]=self::run($script,['--site',$server->url,'--state-dir',$state,'reply','--resume',$operation,'--report-thread',$thread]);
+            [$code,$out]=self::run($script,['--site',$server->url,'--state-dir',$state,'reply','--resume',$operation,'--report-thread',(string) parse_url($server->url,PHP_URL_HOST).'='.$thread]);
             assertStringNotContains('Trouble-report: sent',$out);
             \ForumRewrite\Security\GpgHomeCleaner::dispose(dirname($operation).'/keyring');
+        } finally {$server->close();}
+    }
+
+    public function testReportsStayOnTheirOwnSite(): void
+    {
+        self::each(fn () => $this->checkReportsStayOnTheirOwnSite());
+    }
+
+    /**
+     * The Dec 10 case: a report thread ID meant for another site was set for every site. A bare ID
+     * is ignored, a site that names no report thread gets nothing, and a pair naming a thread that
+     * is not on this site is not used either. Each failed write is still printed and kept.
+     */
+    private function checkReportsStayOnTheirOwnSite(): void
+    {
+        [$server,$repo,$db,$root]=SingleRequestHttpTest::server();
+        try {
+            $context=stream_context_create(['http'=>['method'=>'POST','ignore_errors'=>true,'header'=>"Content-Type: application/x-www-form-urlencoded\r\n",'content'=>http_build_query(['subject'=>'Agent Accessibility','body'=>"Another site's report thread, copied here.\n"]),'timeout'=>40]]);
+            preg_match('/^thread_id=(\S+)$/m',(string) file_get_contents($server->url.'/api/create_thread',false,$context),$match); $thread=$match[1]??''; assertTrue($thread!=='');
+            assertSame("Report-Thread: none\n",(string) file_get_contents($server->url.'/api/report_thread'));
+            $script=self::download($server,$root);
+            file_put_contents($root.'/body.txt',"Draft.\n");
+            $state=self::stateDir($root,'own-site');
+            $tx=new \ForumRewrite\Write\SignedPostTransaction($repo);
+            $write=fn (string $setting): array => self::run($script,['--site',$server->url,'--state-dir',$state,'reply','--thread','thread-missing','--body-file',$root.'/body.txt','--report-thread',$setting]);
+            $head=trim($tx->git(['rev-parse','HEAD']));
+            [$code,$out]=$write($thread);
+            assertSame(2,$code,$out);
+            assertStringContains('ignoring a report thread ID with no site; write it as 127.0.0.1=THREAD_ID.',$out);
+            assertStringContains('Trouble-report: not sent; this site names no report thread. Saved for a later write to this site.',$out);
+            [$code,$out]=$write('127.0.0.1=thread-gone');
+            assertSame(2,$code,$out);
+            assertStringContains('Trouble-report: not sent; report thread thread-gone is not on this site.',$out);
+            assertStringNotContains('Trouble-report: sent',$out);
+            assertSame($head,trim($tx->git(['rev-parse','HEAD'])),'no report was posted anywhere');
+            assertSame(2,count(glob($state.'/*/trouble-pending-*.txt')),'both reports are kept for later');
         } finally {$server->close();}
     }
 

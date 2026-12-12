@@ -54,6 +54,8 @@ final class SiteProfileRegistry
                 'guestbookThread' => null,
                 // The pledge campaign /support/ draws as a wall of squares; null until it exists.
                 'supportThread' => null,
+                // Agent trouble reports (ReportThread); an operator's #agent-reports tag overrides it.
+                'reportThread' => 'thread-20261109051954-8e24340fcf0d516d00a73c054ce1791e',
                 // The thread whose replies carry backlog claims (`claim:` lines); null until it exists, and then the backlog shows no holders.
                 'backlogClaimsThread' => null,
                 // Threads an approved member tagged with every one of these open the board as Zen memes.
@@ -305,6 +307,14 @@ final class SiteProfileRegistry
     public static function supportThread(): ?string
     {
         $threadId = self::active()['supportThread'] ?? null;
+
+        return is_string($threadId) && $threadId !== '' ? $threadId : null;
+    }
+
+    /** The active site's agent trouble-report thread ID, or null when the site has none. */
+    public static function reportThread(): ?string
+    {
+        $threadId = self::active()['reportThread'] ?? null;
 
         return is_string($threadId) && $threadId !== '' ? $threadId : null;
     }
