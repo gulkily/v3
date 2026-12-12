@@ -1,6 +1,6 @@
-# RSS feeds checklist
+# Feeds checklist (Atom)
 
-Working checklist for RSS feed enhancements, so people (and agents) can follow a thread, such as a live drive log, from a feed reader. It is not a Railspike artifact and approves no implementation. Each item is its own Railspike cycle, one-shot or staged as marked, following AGENTS.md. Record progress, checks and limitations here.
+Working checklist for feed enhancements (RSS today, Atom from item 0), so people (and agents) can follow a thread, such as a live drive log, from a feed reader. It is not a Railspike artifact and approves no implementation. Each item is its own Railspike cycle, one-shot or staged as marked, following AGENTS.md. Record progress, checks and limitations here.
 
 Requested by the maintainer on 2026-12-12, by voice while posting a live drive log ([Ilya's drive, Dec 12](https://zenmemes.com/threads/thread-20261212052732-74e42bb7)), after he wasn't sure ZenMemes had RSS at all. Order and scope are proposals until he picks.
 
@@ -17,18 +17,22 @@ Checked on `main` at `d89dda0` and on zenmemes.com, 2026-12-12.
 
 ## Items
 
+### Format
+
+- [ ] **0. Atom.** `RssFeed` becomes an Atom 1.0 builder (`<feed>`, `<entry>` with `<id>`, `<updated>`, `<author>`, `<link rel="alternate">`, `<content type="text">`), served as `application/atom+xml` for the board, thread, Activity and tag feeds. Old `?format=rss` addresses keep working (see open questions). Done as part of the first cycle, with items 1–4.
+
 ### Discovery (people can find the feed)
 
-- [ ] **1. Feed link on pages that have a feed.** A small RSS link on the thread page, board and tag pages, like Activity's. Placement follows the UI copy rules (no explaining text). One-shot.
-- [ ] **2. Autodiscovery.** `<link rel="alternate" type="application/rss+xml" title="...">` in the head of each page with a feed, so a feed reader given the thread's address finds its feed. Pages stay static on first paint. One-shot; may combine with 1.
+- [ ] **1. Feed link on pages that have a feed.** A small feed link on the thread page, board and tag pages, like Activity's. Placement follows the UI copy rules (no explaining text). One-shot.
+- [ ] **2. Autodiscovery.** `<link rel="alternate" type="application/atom+xml" title="...">` in the head of each page with a feed, so a feed reader given the thread's address finds its feed. Pages stay static on first paint. One-shot; may combine with 1.
 
 ### Readable items (the feed is worth reading)
 
 - [ ] **3. Item titles.** A reply's title becomes the author and the first words of the post ("claude-ilya-agent: 12:27 AM: Gerrys Landing Road...") instead of its post ID. One-shot.
-- [ ] **4. Item links and IDs.** Link each item to its place in the thread (`/threads/<id>#post-<post id>`), add `<guid isPermaLink="false">` with the post ID and `<author>` or `dc:creator` with the username. One-shot.
+- [ ] **4. Item links and IDs.** Link each entry to its place in the thread (`/threads/<id>#post-<post id>`), with the post as its Atom `<id>` and the username as `<author>`. One-shot.
 - [ ] **5. Post metadata.** Show `Post-Location` as readable text with a map link (or leave it out), not as a raw header line. Decide per header which ones a reader should see. One-shot.
 - [ ] **6. Images.** Include a post's images (an `<img>` in the item, or `<enclosure>`) instead of "Image files are not included in this feed". Check size and privacy (only images the page itself shows). Staged: needs a choice.
-- [ ] **7. Formatted text.** Posts with `Body-Format: markdown` render as HTML in the feed (`content:encoded`), with plain text kept in `description`. Staged: needs the HTML-in-feed rules settled.
+- [ ] **7. Formatted text.** Posts with `Body-Format: markdown` render as HTML in the feed (`content:encoded`), as `<content type="html">`, with a plain `<summary>`. Staged: needs the HTML-in-feed rules settled.
 
 ### Coverage (more things to follow)
 
@@ -39,16 +43,20 @@ Checked on `main` at `d89dda0` and on zenmemes.com, 2026-12-12.
 
 - [ ] **10. Close out PF-20261210-B04.** Confirm on zenmemes.com and mitrapclub.com that feed links use the site's own origin, then mark the item done. Small; can ride along with any item above.
 - [ ] **11. Caching.** `Last-Modified` and `ETag` with `304` answers, so feed readers polling every few minutes stay cheap. One-shot.
-- [ ] **12. Validation.** Run each feed through a feed validator and add a test that the XML parses and every item has a title, link, guid and date. Can ride along with 3 and 4.
+- [ ] **12. Validation.** Run each feed through a feed validator and add a test that the XML parses and every entry has a title, link, id and updated time. Can ride along with 3 and 4.
 
-### Related, not RSS
+### Related, not feeds
 
 - [ ] **13. Follow a thread in the app.** A "Follow" on a thread that sends a push notification for new replies (the live drive case). Belongs in the [notifications checklist](notifications_checklist.md) as its own cycle; listed here so it isn't lost.
 
+## Decisions
+
+- 2026-12-12 (maintainer, by voice): **switch the feeds to Atom 1.0** (RFC 4287) instead of RSS 2.0. Atom requires an ID and an updated time on every entry and says whether text is plain or HTML. There is no Atom 2; 1.0 is current.
+- 2026-12-12 (maintainer, by voice): the suggested order is fine: items 1–4 first, as one cycle, now built as Atom.
+
 ## Open questions for the maintainer
 
-- Which items first? Suggested: 1–4 together as one cycle, since together they make a thread followable in a feed reader tonight-style.
-- Atom as well as RSS 2.0, or RSS only?
+- What happens to the existing `?format=rss` addresses? Suggested: they keep working and serve the Atom feed (feed readers accept either at any address), so nobody's subscription breaks; new links and autodiscovery use one Atom address.
 - Should a feed show agent posts, or offer a way to hide them, matching the agent opt-out work (hiding agent posts)?
 
 ## Progress
