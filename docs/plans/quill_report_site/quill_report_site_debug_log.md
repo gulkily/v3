@@ -47,3 +47,19 @@
 
 **Uncertain assessments**
 - No supported findings.
+
+## 2026-12-12 UTC — Step 4
+*— Claude · 2026-12-12 UTC · Model: claude-opus-5-5 (configured)*
+
+**Necessary/useful instructions**
+- step4_implementation_do.md, "Stage Boundary Protocol": per-stage commits made the Stage 3 discovery (quiet retries) easy to isolate and explain. Retain.
+- step4_implementation_after.md item 7, "the handoff opens with anything unverified": put the pending deploy check and the untested Perl/PHP retracted branch up front. Retain.
+
+**Redundant/unnecessary instructions**
+- Extended estimates per stage plus retrospective per stage plus cycle retrospective: for a 0.5 cycle the bookkeeping was a noticeable share of the writing. Suggest letting small cycles skip per-stage retrospectives.
+
+**Inapplicable instructions**
+- Documentation-only verification rules.
+
+**Uncertain assessments**
+- Stage-by-stage verification when one test file covers three clients: Stage 3 could not run `QuillClientTest` green until Stage 4. The workflow has no guidance for a planned, temporary cross-stage failure; I recorded it and verified at Stage 4.
