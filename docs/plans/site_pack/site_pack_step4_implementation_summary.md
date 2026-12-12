@@ -124,3 +124,21 @@ Chronology note: a work-in-progress commit with the `SitePack` class alone (`a85
 - Estimate details: original scope as Step 3 Stage 5; uncertainty low; no revisions. **Retrospective stage-work assessment: 0.10.**
 
 *— Claude · 2026-12-12 UTC · Model: claude-opus-5-5*
+
+## Stage 6 - Docs
+
+**Original estimate: 0.05**
+
+- Changes:
+  - New `docs/reference/site_pack.md`: the folder layout, every `pack.txt` key in a table with an example, theme stylesheets, `about.txt`, `./v3 pack check`, using a pack on a server, changing it later, what happens when it doesn't load, privacy, and this version's limits.
+  - New concept page `docs/concepts/site_pack.md`.
+  - Pointers: a "Check a site pack" section in `docs/reference/v3_cli.md`; a note at the top of the theme guide's architecture section; `FORUM_SITE_PACK` in `docs/runbooks/production_deploy.md`'s deployment settings.
+  - The reference states the Stage 3 discovery: live pages show a pulled pack on the next request; baked pages at the next deploy or build.
+- Verification:
+  - Built a second pack (`study-hall`, two themes sharing one file, a built-in theme, an About) outside the repository from the reference page alone; `./v3 pack check` on it: `Status: ok`, exit 0.
+  - Every relative link in the touched docs resolves (scripted check); `git diff --check`.
+  - Runtime checks inapplicable to this documentation-only stage.
+- Notes: none.
+- Estimate details: original scope as Step 3 Stage 6; no revisions. **Retrospective stage-work assessment: 0.05.**
+
+*— Claude · 2026-12-12 UTC · Model: claude-opus-5-5*

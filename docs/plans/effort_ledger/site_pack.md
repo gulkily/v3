@@ -2,7 +2,7 @@
 
 | Stable cycle ID | Status | Scope / reference / protocol | Projected total | Canonical checkpoints | Parent / acceptance |
 | --- | --- | --- | --- | --- | --- |
-| `v3/site_pack` | Step 4 in progress (Stages 1–5 done) | v1 / R1 / P2 | 0.95 (Step 1 0.90; Step 2 0.95; Step 3 0.95) | [Step 1](../site_pack/site_pack_step1_solution_assessment.md#study-checkpoint) · [Step 2](../site_pack/site_pack_step2_feature_description.md#study-checkpoint) · [Step 3](../site_pack/site_pack_step3_development_plan.md#study-checkpoint) | First piece of `plain_default_site` Option B; maintainer judgment pending |
+| `v3/site_pack` | Step 4 in progress (Stages 1–6 done) | v1 / R1 / P2 | 0.95 (Step 1 0.90; Step 2 0.95; Step 3 0.95) | [Step 1](../site_pack/site_pack_step1_solution_assessment.md#study-checkpoint) · [Step 2](../site_pack/site_pack_step2_feature_description.md#study-checkpoint) · [Step 3](../site_pack/site_pack_step3_development_plan.md#study-checkpoint) | First piece of `plain_default_site` Option B; maintainer judgment pending |
 
 2026-12-11: staged, standing P2 enrollment. Intake 0.90 written after inspection, so not pristine. Starting revision `228f1b756`. Single exposed rater Claude (claude-opus-5-5); R1 not re-verified.
 
@@ -19,3 +19,5 @@
 2026-12-12: Stage 4 original 0.15, retrospective 0.15. Same rater and exposure.
 
 2026-12-12: Stage 5 original 0.10, retrospective 0.10. Same rater and exposure.
+
+2026-12-12: Stage 6 original 0.05, retrospective 0.05. Same rater and exposure.
