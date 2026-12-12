@@ -30,6 +30,8 @@ final class FrontController
 
     /** This request's cookies and members-only setting, for the wait page's saved-copy choice. */
     private array $requestCookies = [];
+    /** The path asked for; the saved wait page's links lead back to it. */
+    private string $requestPath = '/';
     private ?bool $approvedMembersOnly = null;
 
     public function __construct(
@@ -78,6 +80,7 @@ final class FrontController
     private function handleRequest(string $method, string $requestUri, array $cookies = []): void
     {
         $this->requestCookies = $cookies;
+        $this->requestPath = (string) (parse_url($requestUri, PHP_URL_PATH) ?: '/');
         if (\ForumRewrite\Http\ClientDownload::serve($method, $requestUri, $this->publicRoot)) return;
         if ((new \ForumRewrite\Docs\DocsResponder($this->projectRoot, $this->staticHtmlRoot))->serve($method, $requestUri)) {
             return;
@@ -831,7 +834,7 @@ final class FrontController
         try {
             $saved = (new SavedWaitPage($this->projectRoot, $this->repositoryRoot))->load();
             if ($saved !== null) {
-                return SavedWaitPage::fill($saved, $content, self::retryRefreshTag());
+                return SavedWaitPage::fill($saved, $content, self::retryRefreshTag(), $this->requestPath);
             }
         } catch (Throwable) {
         }

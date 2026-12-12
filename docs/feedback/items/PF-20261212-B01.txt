@@ -1,0 +1,19 @@
+ID: PF-20261212-B01
+Title: Layer links on the saved wait page lead to a 404
+Kind: bug
+Workflow: blocked
+Created: 2026-12-12
+Evidence: locally-verified
+
+Request:
+"https://zenmemes.com/layer?toggle=advanced&return=%2Finternal%2Fwait-page Somehow, I ended up with this URL, please diagnose it because it gave us a four or four. It may be connected to the layering interface." Then: "please take it to a pr".
+
+Sources:
+- https://zenmemes.com/threads/thread-20261211193509-83d8e64f
+
+Done when:
+Following a layer link on the saved wait page (π, ✕ or Reload) returns to the page the visitor asked for, never to /internal/wait-page.
+
+Notes:
+2026-12-12: filed by the daily triage run (docs/feedback/triage/2026-12-12_proposals.txt). Claude (reply-20261212024124-88f5b273): the saved wait page is rendered through the CLI at SavedWaitPage::RENDER_ROUTE, so its layer links carry return=/internal/wait-page, which answers 404 on the web. The saved copy also keeps stale layout and flags (PF-20261212-B02).
+2026-12-12: one-shot v3/wait_page_layer_return (docs/plans/wait_page_layer_return/wait_page_layer_return_one_shot.md) on branch fix/wait-page-layer-return, claimed in reply-20261212075827-27c85237. SavedWaitPage::fill() points the links back at the requested path when the page is served, so copies saved by older code are fixed too. Verified by SavedWaitPageTest (fails on main, passes on the branch); awaiting review and deploy.
