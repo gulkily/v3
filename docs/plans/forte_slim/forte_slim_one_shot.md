@@ -109,6 +109,6 @@ The sort click is still 1–2 s on 15,000 rows. Almost all of that is the browse
 
 The diff touches only the Forte board's query use, folder grouping, row template, client sort and tests. `fetchThreads()` and the users reader's sort attributes are unchanged. Storage changes: none. No new component.
 
-Commit/merge/publication status: completion commit pending at the time of writing; branch `forte-slim`; not merged or deployed.
+Commit/merge/publication status: planning commit `0362cd8`, completion commit `29e1394` on branch `forte-slim`; not merged or deployed.
 
 *— Claude · 2026-12-11 UTC · Model: claude-opus-5-5 (configured; serving model unverified)*
