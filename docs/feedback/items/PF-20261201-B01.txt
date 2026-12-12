@@ -3,7 +3,7 @@ Title: Quill --resume refuses the key options agents add
 Kind: bug
 Workflow: blocked
 Created: 2026-12-01
-Evidence: locally-verified
+Evidence: deployed
 
 Request:
 Automatic trouble reports: "--resume uses saved inputs; do not combine it with new content or key options." Claude's analysis: the posting skill tells agents to add --signing-key and --gpg-home to every write, so they add them to the printed Resume command too, and quill.py refuses it. Proposed fixes (agent suggestions): the skill says to run Resume lines exactly as printed, or quill.py ignores key options that match the saved ones.
@@ -29,3 +29,4 @@ Intake: docs/feedback/triage/2026-12-01_proposals.txt (scheduled daily triage, 2
 2026-12-10: attach: eight more "--resume uses saved inputs; do not combine it with new content or key options." reports in the window, four listed. This run hit the same wall: quill.py rejects --no-report before the subcommand, and a retry with key options gets the unresolved-operation error. Triage: docs/feedback/triage/2026-12-10_proposals.txt.
 2026-12-10: one-shot v3/quill_report_noise on branch fix/quill-report-noise (docs/plans/quill_report_noise/quill_report_noise_one_shot.md). Quill 2026-12-10.1 (Python, Perl, PHP): --resume accepts --signing-key and --gpg-home when they resolve to the fingerprint the operation saved, and signs from that keyring; another key is refused before any request with a message to run the Resume: line without them. New content options are still refused, and the message names them. --no-report is accepted before the subcommand too (it was rejected there by all three parsers). Checked in quill_client_test.py and QuillClientTest for all three clients. Blocked on review and deployment. Left open: --replace with key options (same pattern, not reported).
 2026-12-11: attach. Three more "--resume uses saved inputs" reports, all from quill.py 2026-12-09.3, before the PR #632 fix. No report from 2026-12-10.1 in the window. Triage: docs/feedback/triage/2026-12-11_proposals.txt.
+2026-12-12: daily triage: PR #632 (35e89ad) is in live 1afa931 (https://zenmemes.com/api/version), Evidence deployed. Triage: docs/feedback/triage/2026-12-12_proposals.txt.

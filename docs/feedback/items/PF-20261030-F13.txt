@@ -14,8 +14,10 @@ Provide a timer utility for operating systems where one is not readily available
 Sources:
 - https://zenmemes.com/posts/thread-20261018030037-1f7af1c0
 - https://zenmemes.com/posts/reply-20261018030058-c68f888f
+- https://zenmemes.com/threads/thread-20261211093327-783c58c1
 
 Notes:
 Status in the October 30 summary: Open — resolution not verified
 Catalogued in docs/plans/zenmemes_meta_feedback_2026-10-30_summary.md as row F13; that summary is a local snapshot review and its request wording is preserved here.
 Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only; impact awaits the maintainer): effort 0.2, impact 0.02. Off-mission.
+2026-12-12: attach. "pomodoro timer basic: repeat timer that starts flashing but also starts re-counting every x minutes" (from "features i would try using today"). Triage: docs/feedback/triage/2026-12-12_proposals.txt.

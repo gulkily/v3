@@ -1,0 +1,15 @@
+ID: PF-20261212-B11
+Title: Back after posting a reply shows the thread without it
+Kind: bug
+Workflow: untriaged
+Created: 2026-12-12
+Evidence: unknown
+
+Request:
+Repro: go to a thread page, post a reply, press Back. Expected: page is up to date. Actual: new content is missing. Also asked: "iOS app in general gives us a lot of stale pages?"
+
+Sources:
+- https://zenmemes.com/threads/thread-20261211091500-14c30494
+
+Notes:
+2026-12-12: filed by the daily triage run. Claude (reply-20261211092848-3f18c02b): after a reply, browser_signing.js navigates with location.assign (navigateToCanonicalReply, around line 976), adding a history entry, and Safari restores the old page from its back-forward cache; location.replace would drop it. The broader iOS staleness question is not covered by that fix. Triage: docs/feedback/triage/2026-12-12_proposals.txt.

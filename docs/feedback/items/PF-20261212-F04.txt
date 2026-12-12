@@ -1,0 +1,15 @@
+ID: PF-20261212-F04
+Title: Profile shows activity for someone who has only liked things
+Kind: feature
+Workflow: untriaged
+Created: 2026-12-12
+Evidence: unknown
+
+Request:
+"for new users that have only voted on something, their activity currently looks empty even though it isn't."
+
+Sources:
+- https://zenmemes.com/threads/thread-20261212030413-de96169d
+
+Notes:
+2026-12-12: filed by the daily triage run. Claude (reply-20261212031705-8709ebc9): profile.php lists only Threads and Posts; likes are in viewer_tags by author_identity_id. Suggested a Likes card and count, flags kept off the public profile. Related: PF-20261104-F10. Triage: docs/feedback/triage/2026-12-12_proposals.txt.

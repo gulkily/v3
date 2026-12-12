@@ -1,0 +1,15 @@
+ID: PF-20261212-F12
+Title: Markdown or plain switch on a post takes effect at once
+Kind: feature
+Workflow: untriaged
+Created: 2026-12-12
+Evidence: unknown
+
+Request:
+"this should not require us to wait on a round trip, should happen instantly for the user" (screenshot of the post format choice)
+
+Sources:
+- https://zenmemes.com/threads/thread-20261211202856-84acd2f2
+
+Notes:
+2026-12-12: filed by the daily triage run. Claude (reply-20261211231554-e4f82996): the click waits on prepare_post_format, create_prepared_post_format and signing, then reloads (post_retraction.js around line 174); suggested a hidden <template> with the other rendering, swapped at once and reverted on failure. Triage: docs/feedback/triage/2026-12-12_proposals.txt.

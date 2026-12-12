@@ -1,0 +1,15 @@
+ID: PF-20261212-F11
+Title: Account key page: identities on separate lines
+Kind: feature
+Workflow: untriaged
+Created: 2026-12-12
+Evidence: unknown
+
+Request:
+"please put these on separate lines" (screenshot of the cookie and browser identity line)
+
+Sources:
+- https://zenmemes.com/threads/thread-20261211204936-86899c9f
+
+Notes:
+2026-12-12: filed by the daily triage run. Claude (reply-20261211231714-615e83c3): both values sit in one <p> joined by " · " in templates/pages/account_key.php around line 194; suggested two lines, or one line when the identities match. Triage: docs/feedback/triage/2026-12-12_proposals.txt.

@@ -1,0 +1,15 @@
+ID: PF-20261212-F01
+Title: A feature flag named in a post links to its switch
+Kind: feature
+Workflow: untriaged
+Created: 2026-12-12
+Evidence: unknown
+
+Request:
+"side note: it would be nice to be able to go from FORUM_ZEN_STRIP_ENABLED to the switch" (workaround: Tools > Feature flags)
+
+Sources:
+- https://zenmemes.com/threads/thread-20261211201210-7630ff95
+
+Notes:
+2026-12-12: filed by the daily triage run. Claude (reply-20261212053056-16cec285): /tools/feature-flags/#flag-<KEY> already lands on the switch; the renderer could link words that match a registered flag key, as it links hashtags. Triage: docs/feedback/triage/2026-12-12_proposals.txt.

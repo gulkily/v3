@@ -1,0 +1,15 @@
+ID: PF-20261212-B10
+Title: Forte: the # link reloads the whole page
+Kind: bug
+Workflow: untriaged
+Created: 2026-12-12
+Evidence: unknown
+
+Request:
+"in forte the, "#" link should go somewhere other than fully reloading the current page"
+
+Sources:
+- https://zenmemes.com/threads/thread-20261211094908-064bb86d
+
+Notes:
+2026-12-12: filed by the daily triage run. Claude (reply-20261211102215-5fb58b0a): the link is a plain /forte?selected=...#post-... link (paned_thread_reply_tree.php, paned_board_content_article.php) and paned_board_reader.js does not catch it; suggested replaceState, scroll and copy. Triage: docs/feedback/triage/2026-12-12_proposals.txt.

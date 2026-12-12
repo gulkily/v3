@@ -1,0 +1,15 @@
+ID: PF-20261212-F13
+Title: An invite can carry a label for the accounts that redeem it
+Kind: feature
+Workflow: untriaged
+Created: 2026-12-12
+Evidence: unknown
+
+Request:
+"it would be nice if an invite link could have either a comment or a label that gets applied to those accounts?"
+
+Sources:
+- https://zenmemes.com/threads/thread-20261211204042-143c0c8b
+
+Notes:
+2026-12-12: filed by the daily triage run. Claude (reply-20261211221740-b7fe7981): redeem records already name the Invitation-ID, so a label header on the issue record could apply at read time; issue records are public in the export, so a private comment would need to live elsewhere. Triage: docs/feedback/triage/2026-12-12_proposals.txt.

@@ -1,0 +1,15 @@
+ID: PF-20261212-B08
+Title: Forte: the page stops responding after Post on a new thread
+Kind: bug
+Workflow: untriaged
+Created: 2026-12-12
+Evidence: unknown
+
+Request:
+"when i'm writing a new thread in forte, after i click the post button, the interface does not respond for a second or two (unless you count browser controls)"
+
+Sources:
+- https://zenmemes.com/threads/thread-20261211094826-9c375b14
+
+Notes:
+2026-12-12: filed by the daily triage run. Claude (reply-20261211112210-52979c12): browser_signing.js waits for the key check, prepare, signing and finalize before anything visible changes, skips the pending shell for dialogs, then reloads /forte. Suggested: close the dialog at once, show a pending row in the list, select the thread when finalize returns. Related: PF-20261104-F71 (optimistic posting). Triage: docs/feedback/triage/2026-12-12_proposals.txt.

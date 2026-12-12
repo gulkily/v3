@@ -1,0 +1,15 @@
+ID: PF-20261212-F06
+Title: Beside toggle as a graphic that sets up two panes
+Kind: feature
+Workflow: untriaged
+Created: 2026-12-12
+Evidence: unknown
+
+Request:
+"todo: make the beside button graphical idea: make it set up for basic "two pane" view (move the margins so that we are currently in left pane and the next click opens something in the right pane"
+
+Sources:
+- https://zenmemes.com/threads/thread-20261211093520-6a360602
+
+Notes:
+2026-12-12: filed by the daily triage run. Claude (reply-20261211142432-237c589b): on laptop widths Beside does nothing visible because open_beside.js needs 20rem beside the column; suggested sliding the column left when the mode turns on, and a split-rectangle icon. Link routing between the panes is PF-20261212-F07. Triage: docs/feedback/triage/2026-12-12_proposals.txt.

@@ -10,6 +10,7 @@ Make the "Waiting for private access" section on Users › Waiting clearer and b
 
 Sources:
 - Session: Claude session, 2026-12-02, after user_access_merge (PR #526) moved the section from Tools › User Access to Users › Waiting; maintainer asked "what is 'Waiting for private access'?" and then for this task
+- https://zenmemes.com/threads/thread-20261211194535-050d3368
 
 Done when:
 - A first-time operator can tell from the section what a listed key can and can't do, and what Confirm and Not me do, without reading docs.
@@ -18,3 +19,4 @@ Done when:
 
 Notes:
 2026-12-02: logged at the maintainer's request. Concept: docs/concepts/private_key_access.md. Card: templates/partials/private_access_waiting.php, rendered by templates/partials/user_access_cards.php (PR #526).
+2026-12-12: attach. The maintainer: "Waiting for private access: This module looks half finished and also a lot of things I don't plan to approve so it needs a clear button." Claude (reply-20261212001645-8214b561): rows offer only Confirm; a Dismiss that writes a signed "not confirming" record, with dismissed keys under a collapsed line, would clear rows and keep the trail. Triage: docs/feedback/triage/2026-12-12_proposals.txt.
