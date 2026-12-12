@@ -49,3 +49,24 @@ Branch `plans/quill-report-site` from `3ea878d`. Planning commits verified: Step
 - Estimate details: original scope as planned; no revisions.
 
 *— Claude · 2026-12-12 UTC · Model: claude-opus-5-5 (configured)*
+
+## Stage 3 - quill.py reports only to the site's own live thread
+
+**Original estimate: 0.12**
+
+**Retrospective stage-work assessment: 0.15**
+
+- Changes:
+  - `public/quill.py`: new `report_thread_for(site, setting, timeout, quiet=False)`. A `host=thread_id` pair for this site wins; otherwise `GET /api/report_thread`. A bare ID prints one notice and is ignored. The chosen thread must answer `get_post` without `Retracted: yes`.
+  - `_report_trouble`: reports by default; a clean write with nothing queued makes no request. With no usable thread, the report is printed and kept in the site's state directory. Retries of only-queued reports stay silent while the site still names none, so later local refusals print no report noise.
+  - `QUILL_VERSION` 2026-12-12; `--report-thread` help describes the pair form.
+  - `tests/quill_client_test.py`: new `ReportThreadChoiceTest` (site names thread, none, older site without the route, pair for this host, pair for another host, bare ID, missing and retracted thread); posting tests stub the choice; quiet-retry and clean-write tests.
+  - `tests/QuillClientTest.php`: the redacted-report test passes `host=thread` instead of a bare ID.
+- Verification:
+  - `python3 -m pytest -q tests/quill_client_test.py`: 66 passed.
+  - `QuillClientTest` loops all three clients, so its run is recorded in Stage 4, after the Perl and PHP clients match. Before the quiet-retry fix it showed two Python-side failures (`testResumeTakesKeyOptionsThatNameTheSavedKey`, `testFailedWritePostsOneRedactedTroubleReport`); both drove the fixes above.
+- Notes:
+  - Revision (new understanding, not new scope): default-on reporting meant an unsent report was queued on sites with no thread, and every later run printed about it. Added the quiet rule. Hence the 0.15 retrospective.
+- Estimate details: original scope as planned.
+
+*— Claude · 2026-12-12 UTC · Model: claude-opus-5-5 (configured)*

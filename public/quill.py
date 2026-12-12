@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Quill: portable forum client. Python 3 standard library, curl and GPG; no packages."""
-QUILL_VERSION = "2026-12-10.1"
+QUILL_VERSION = "2026-12-12"
 FRM_VERSION = QUILL_VERSION  # old name, kept for scripts that read it
 
 import argparse
@@ -1001,6 +1001,43 @@ def post_trouble_report(site, thread_id, body, identity_id, timeout):
         raise ClientError('HTTP %s: %s' % (status, values.get('error') or 'unexpected reply response'))
 
 
+def report_thread_for(site, setting, timeout, quiet=False):
+    """(thread ID, '') for this site's live report thread, or (None, reason).
+
+    A host=thread_id pair naming this site wins; otherwise the site names its own thread at
+    /api/report_thread. A bare ID is ignored: it named one site's thread but was sent to every site.
+    """
+    host = (urlsplit(site).hostname or '').lower()
+    pairs, bare = {}, False
+    for part in (setting or '').replace(',', ' ').split():
+        if '=' in part:
+            name, value = part.split('=', 1)
+            pairs[name.strip().lower()] = value.strip()
+        else:
+            bare = True
+    if bare and not quiet:
+        print('Trouble-report: ignoring a report thread ID with no site; write it as ' + (host or 'host') + '=THREAD_ID.', file=sys.stderr)
+    thread_id = pairs.get(host)
+    if not thread_id:
+        try:
+            status, text, _ = request(site, '/api/report_thread', timeout=timeout)
+        except ClientError as problem:
+            return None, 'could not ask this site for its report thread (' + str(problem) + ')'
+        found = re.search(r'^Report-Thread: (\S+)$', text, re.M) if status == 200 else None
+        if not found or found.group(1) == 'none':
+            return None, 'this site names no report thread'
+        thread_id = found.group(1)
+    try:
+        post = read_post(site, thread_id, timeout)
+    except ClientError as problem:
+        return None, 'could not check report thread ' + thread_id + ' (' + str(problem) + ')'
+    if post is None:
+        return None, 'report thread ' + thread_id + ' is not on this site'
+    if 'Retracted: yes' in post.split('\n\n', 1)[0].splitlines():
+        return None, 'report thread ' + thread_id + ' is retracted on this site'
+    return thread_id, ''
+
+
 def report_trouble(args, site, error=None):
     """After a write: post queued reports, then this run's report. Never raises."""
     try:
@@ -1031,24 +1068,24 @@ def _report_trouble(args, site, error):
         outcome = None
     if error is not None and not TRACE['route']:
         outcome = None  # nothing reached the site: the printed error is the whole story
-    thread_id = args.report_thread
-    if not thread_id:
-        if outcome:
-            print('Trouble-report: not sent; no --report-thread or QUILL_REPORT_THREAD set.', file=sys.stderr)
-        return
     try:
         state = state_directory(args, site)
         state.mkdir(mode=0o700, parents=True, exist_ok=True)
     except OSError as problem:
-        print('Trouble-report: not sent; state directory unavailable: ' + str(problem), file=sys.stderr)
+        if outcome:
+            print('Trouble-report: not sent; state directory unavailable: ' + str(problem), file=sys.stderr)
         return
+    queued = sorted(state.glob('trouble-pending-*.txt'))
+    if not outcome and not queued:
+        return
+    # With only earlier reports waiting, a site that still names no thread stays quiet.
+    thread_id, reason = report_thread_for(site, getattr(args, 'report_thread', ''), args.timeout, quiet=not outcome)
     identity_id = TRACE['identity']
     if not identity_id and (state / 'identity.txt').exists():
         try:
             identity_id = 'openpgp:' + load_meta(state / 'identity.txt')['Fingerprint'].lower()
         except (OSError, ValueError, KeyError):
             identity_id = ''
-    queued = sorted(state.glob('trouble-pending-*.txt'))
     if outcome:
         report = trouble_report(args.command, TRACE['route'], str(error or ''), outcome, TRACE['busy'])
         print('Trouble-report:\n' + ''.join('  ' + line + '\n' for line in report.splitlines()), end='', file=sys.stderr)
@@ -1061,6 +1098,10 @@ def _report_trouble(args, site, error):
         pending = state / ('trouble-pending-' + secrets.token_hex(8) + '.txt')
         pending.write_bytes(report.encode('utf-8'))
         queued.append(pending)
+    if not thread_id:
+        if outcome:
+            print('Trouble-report: not sent; ' + reason + '. Saved for a later write to this site.', file=sys.stderr)
+        return
     for file in queued:
         try:
             post_id = post_trouble_report(site, thread_id, file.read_text(encoding='utf-8'), identity_id, args.timeout)
@@ -1693,7 +1734,7 @@ def parser():
         q.add_argument('--name', default='frm-agent', help='User ID for generated unencrypted local key (default: frm-agent)')
         q.add_argument('--signing-key', help='Reuse one existing primary secret key; GPG/pinentry handles its passphrase')
         q.add_argument('--gpg-home', help='Keyring for --signing-key; otherwise GNUPGHOME/default GPG home')
-        q.add_argument('--report-thread', default=setting('REPORT_THREAD'), help='Thread for automatic trouble reports (default: QUILL_REPORT_THREAD, then FRM_REPORT_THREAD); reports are printed and carry no draft, key or path')
+        q.add_argument('--report-thread', default=setting('REPORT_THREAD'), help='Report thread override as host=THREAD_ID (default: QUILL_REPORT_THREAD, then FRM_REPORT_THREAD); otherwise the site names its own at /api/report_thread. Reports are printed and carry no draft, key or path')
         q.add_argument('--no-report', action='store_true', help='Never post trouble reports')
     q = sub.add_parser('join', help='Join with an invite link: register this key, redeem the invitation and sign in. Safe to rerun')
     q.add_argument('invite', metavar='INVITE', help='The invite link (https://site/lobby/#invite=TOKEN) or the part after "#invite="')

@@ -466,7 +466,7 @@ final class QuillClientTest
             $script=self::download($server,$root);
             file_put_contents($root.'/body.txt',"Secret draft text.\n");
             $state=self::stateDir($root,'report');
-            $write=['--site',$server->url,'--state-dir',$state,'reply','--thread','thread-missing','--body-file',$root.'/body.txt','--report-thread',$thread];
+            $write=['--site',$server->url,'--state-dir',$state,'reply','--thread','thread-missing','--body-file',$root.'/body.txt','--report-thread',(string) parse_url($server->url,PHP_URL_HOST).'='.$thread];
             [$code,$out]=self::run($script,$write); assertSame(2,$code,$out);
             assertTrue(str_contains($out,'Trouble-report: sent '.$server->url.'/threads/'.$thread),$out);
             assertTrue(strpos($out,'Error: ')<strpos($out,'Trouble-report:'),$out);
@@ -475,7 +475,7 @@ final class QuillClientTest
             assertStringContains('Command: reply',$report); assertStringContains('Outcome: ',$report);
             foreach (['Secret draft text',$root,$state,'BEGIN PGP'] as $secret) assertStringNotContains($secret,$report);
             $operation=glob($state.'/*/operation-*')[0];
-            [$code,$out]=self::run($script,['--site',$server->url,'--state-dir',$state,'reply','--resume',$operation,'--report-thread',$thread]);
+            [$code,$out]=self::run($script,['--site',$server->url,'--state-dir',$state,'reply','--resume',$operation,'--report-thread',(string) parse_url($server->url,PHP_URL_HOST).'='.$thread]);
             assertStringNotContains('Trouble-report: sent',$out);
             \ForumRewrite\Security\GpgHomeCleaner::dispose(dirname($operation).'/keyring');
         } finally {$server->close();}
