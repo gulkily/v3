@@ -181,6 +181,7 @@ final class TemplateRenderer
             is_string($pageData['threadTheme'] ?? null) ? $pageData['threadTheme'] : null,
             $showReadingMargins,
             !empty($pageData['tabBarHidden']),
+            is_string($pageData['feedPath'] ?? null) ? $pageData['feedPath'] : null,
         );
     }
 
@@ -200,6 +201,7 @@ final class TemplateRenderer
         ?string $threadTheme = null,
         bool $showReadingMargins = false,
         bool $tabBarHidden = false,
+        ?string $feedPath = null,
     ): string {
         if ($this->featureFlags->isEnabled(FeatureFlagRegistry::AUTOMATIC_GUEST_KEYPAIR_ENABLED)) {
             $scriptPaths = array_merge($scriptPaths, [
@@ -408,6 +410,8 @@ final class TemplateRenderer
             'navigationSlot' => PresentationSlotRegistry::resolve($profile, 'navigation'),
             // A page can drop the phone tab bar (a single conversation, whose back arrow is the way out).
             'tabBarHidden' => $tabBarHidden,
+            // A page with a feed names it for feed readers (autodiscovery); the same for every viewer.
+            'feedPath' => $feedPath,
             'accountMenuScriptPath' => $this->assetPath('/assets/account_menu.js'),
             'eventWhenScriptPath' => $this->featureFlags->isEnabled(FeatureFlagRegistry::EVENT_WHEN_ENABLED) ? $this->assetPath('/assets/event_when.js') : null,
             'inboxUnreadScriptPath' => in_array('inbox', array_column($navItems, 'section'), true) ? $this->assetPath('/assets/inbox_unread.js') : null,

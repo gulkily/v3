@@ -69,6 +69,37 @@ final class PostLocationTest
         assertSame(['Post-Location: 41.80296 -72.54595', 'None'], $output);
     }
 
+    public function testFeedsShowTheLocationAsThePageDoes(): void
+    {
+        $root = sys_get_temp_dir() . '/post-location-feed-' . bin2hex(random_bytes(6));
+        mkdir($root, 0700);
+        exec('cp -r ' . escapeshellarg(__DIR__ . '/fixtures/parity_minimal_v1') . ' ' . escapeshellarg($root . '/repo'));
+        $reply = $root . '/repo/records/posts/reply-001.txt';
+        file_put_contents($reply, rtrim((string) file_get_contents($reply)) . "\nPost-Location: 42.3675 -71.1140\n");
+        $old = getenv('FORUM_POST_LOCATION_ENABLED');
+        $feed = static function () use ($root): string {
+            @unlink($root . '/read.sqlite3');
+            (new \ForumRewrite\ReadModel\ReadModelBuilder($root . '/repo', $root . '/read.sqlite3', new \ForumRewrite\Canonical\CanonicalRecordRepository($root . '/repo')))->rebuild();
+            ob_start();
+            (new \ForumRewrite\Application(dirname(__DIR__), $root . '/repo', $root . '/read.sqlite3'))->handle('GET', '/threads/root-001?format=atom');
+            return (string) ob_get_clean();
+        };
+        try {
+            putenv('FORUM_POST_LOCATION_ENABLED=true');
+            $xml = simplexml_load_string($feed());
+            $content = (string) $xml->entry[0]->content;
+            assertStringContains("\n\nLocation: 42.3675° N, 71.1140° W", $content);
+            assertSame(false, str_contains($content, 'Post-Location:'));
+            assertSame(false, str_contains((string) $xml->entry[0]->title, 'Location'));
+            putenv('FORUM_POST_LOCATION_ENABLED=false');
+            $content = (string) simplexml_load_string($feed())->entry[0]->content;
+            assertStringContains('Post-Location: 42.3675 -71.1140', $content);
+        } finally {
+            putenv($old === false ? 'FORUM_POST_LOCATION_ENABLED' : 'FORUM_POST_LOCATION_ENABLED=' . $old);
+            exec('rm -rf ' . escapeshellarg($root));
+        }
+    }
+
     public function testComposerOffersAddLocationWhileTheFlagIsOn(): void
     {
         $root = sys_get_temp_dir() . '/post-location-' . bin2hex(random_bytes(6));

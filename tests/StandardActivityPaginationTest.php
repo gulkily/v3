@@ -117,7 +117,7 @@ final class StandardActivityPaginationTest
         assertSame(['items', 'has_more'], array_keys($service->fetchActivity('all')));
         assertSame(['items', 'has_more'], array_keys($service->fetchActivityRows('all', 'date', 'desc')));
         $rss = $this->render($app, '/activity/?view=all&format=rss');
-        assertSame(100, substr_count($rss, '<item>'));
+        assertSame(100, substr_count($rss, '<entry>'));
         assertStringContains('Load more', $this->render($app, '/forte/activity/'));
     }
 

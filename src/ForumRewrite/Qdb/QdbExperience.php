@@ -100,7 +100,7 @@ final class QdbExperience
             }
         }
 
-        if (($path === '/' || $path === '') && ($query['format'] ?? null) !== 'rss') {
+        if (($path === '/' || $path === '') && !\ForumRewrite\Http\AtomFeed::requested($query)) {
             return QdbExperienceRouteResult::page($this->welcome());
         }
 

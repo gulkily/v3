@@ -10,6 +10,8 @@ To make a theme from a picture someone likes, follow
 
 ## Architecture: where a theme lives
 
+(A theme for one site that shouldn't be in v3 can live in that site's [site pack](../reference/site_pack.md#themes) instead: a stylesheet and a `Theme:` line, no registry entry.)
+
 A theme is one registry entry plus one CSS file. No JS or template changes
 are needed for a basic theme. (This changed from the original single-`site.css`
 layout described in earlier revisions of this guide — themes were later split
