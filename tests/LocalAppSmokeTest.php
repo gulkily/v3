@@ -1429,6 +1429,7 @@ PHP;
         assertStringContains('Seeded approval for openpgp:0168ff20eb09c3ea6193bd3c92a73aa7d20a0954', implode("\n", $output));
         assertTrue(is_file($repositoryRoot . '/records/approval-seeds/openpgp-0168ff20eb09c3ea6193bd3c92a73aa7d20a0954.txt'));
         assertStringContains('Approved: yes', $profile);
+        assertStringContains('Bootstrap-Post-ID: root-001', $profile);
     }
 
     public function testApproveShortcutSeedsIdentity(): void

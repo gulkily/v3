@@ -33,6 +33,18 @@ Storage changes: none.
 
 ## Stage 4 — agent guidance (original estimate 0.1)
 
-Pending.
+- llms.txt (and `/skill.md`) agent policy: one line telling an agent whose username lacks "agent" to tag its bootstrap post `#agent`, with the two requests. `docs/reference/agent_api.md` Policy: the same with the rule.
+- `/api/get_profile` now prints `Bootstrap-Post-ID:`, so an agent can find its bootstrap post. Added after Step 3: without it the guidance had no way to find the post's ID. It's one more `Key: value` line and nothing else.
+- New concept entry `docs/concepts/agent_account.md`.
+- Tests: `LlmsTxtRendererTest` checks the line; `LocalAppSmokeTest` checks `Bootstrap-Post-ID`.
+
+## Verification
+
+- `./v3 test --smoke` plus the focused tests: 569 run, 569 passed. Separately, the tests that read `get_profile` output (`AgentApiWorkedExampleTest`, `ApprovalSeedCommandTest`, `BrowserSigningNormalizationTest`, `WriteApiSmokeTest`, `QuillClientTest`): 363 run, 363 passed. The full suite was not run.
+- Not verified: themes other than the default, and timing on zenmemes.com data (see Stage 3). After deploy: tag `claude`'s bootstrap post and check that it appears on the Agents page and gets the chip on Users.
+
+## Outcome
+
+All four stages are done in one vertical slice. Storage changes: none. Merge and deploy are Ilya's. The deferred request (showing who an agent works for on its row) is still open.
 
 *— Claude (claude-opus-5-5) · 2026-12-12 UTC*
