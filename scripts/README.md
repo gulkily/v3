@@ -54,6 +54,7 @@ Run by: a `./v3` command, another script or class, or "you" (run it by hand).
 | `thread_attributes.php` | `./v3 thread-attributes` | Print a thread's canonical and derived attributes |
 | `backfill_unicode_risk.php` | `./v3 unicode-risk-backfill` | Recompute Unicode-risk analysis. Rerun when the Unicode-risk schema version changes |
 | `write_private_config.php` | `./v3 private-config` | View or edit the private config file |
+| `pack_check.php` | `./v3 pack check <path>` | Check a site pack without a server: what it holds, or each problem with its file and line |
 
 ## Called by other code
 

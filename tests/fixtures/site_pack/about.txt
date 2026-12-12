@@ -1,0 +1,9 @@
+Schema: about-v1
+
+Link: Example https://example.org/
+
+---
+
+Test Garden is a test site loaded from a site pack.
+
+It exists so v3's tests can load a whole site from outside the checkout.

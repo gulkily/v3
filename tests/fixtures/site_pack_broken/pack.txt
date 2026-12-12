@@ -1,0 +1,12 @@
+# A broken site pack: each line below is a different mistake SitePackTest expects.
+Schema: site-pack-v1
+Site-ID: plain
+Theme: light | My Light | light
+Theme: moss | Moss | sideways
+Theme: fern | Fern | light | bracken
+Permitted-Theme: notatheme
+Default-Theme: fern
+Favicon: missing.ico
+Calendar-Time-Zone: Mars/Olympus
+Colour: green
+this line has no key

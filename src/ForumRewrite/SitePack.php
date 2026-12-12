@@ -335,20 +335,17 @@ final class SitePack
         return array_values(array_unique($assets));
     }
 
-    /** The pack's Git commit, or null when it isn't a Git checkout. */
+    /** The pack's Git commit, or null when the folder isn't the top of a Git checkout. */
     public function commit(): ?string
     {
-        $head = @file_get_contents($this->path . '/.git/HEAD');
-        if (!is_string($head)) return null;
-        $head = trim($head);
-        if (preg_match('/^[0-9a-f]{40}$/', $head) === 1) return $head;
-        if (preg_match('#^ref: (refs/\S+)$#', $head, $match) !== 1) return null;
-        $ref = @file_get_contents($this->path . '/.git/' . $match[1]);
-        if (is_string($ref) && preg_match('/^[0-9a-f]{40}/', trim($ref), $hash) === 1) return $hash[0];
-        $packed = @file_get_contents($this->path . '/.git/packed-refs');
-        if (is_string($packed) && preg_match('/^([0-9a-f]{40}) ' . preg_quote($match[1], '/') . '$/m', $packed, $hash) === 1) return $hash[1];
+        if (!file_exists($this->path . '/.git')) {
+            return null;
+        }
+        $output = [];
+        exec('git -C ' . escapeshellarg($this->path) . ' rev-parse HEAD 2>/dev/null', $output, $status);
+        $hash = trim($output[0] ?? '');
 
-        return null;
+        return $status === 0 && preg_match('/^[0-9a-f]{40}$/', $hash) === 1 ? $hash : null;
     }
 
     /** @return list<string> */

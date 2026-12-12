@@ -48,3 +48,18 @@
 **Uncertain assessments**
 - Stage 3's fingerprinting of a subfolder is unverified until built; the fallback is named in the stage.
 - The Step 3 draft was left uncommitted in an earlier session's workspace; on approval (2026-12-12) it was restored word for word from that session's transcript before this commit.
+
+## 2026-12-12 · Step 4 Stage 1
+*— Claude · 2026-12-12 UTC · Model: claude-opus-5-5*
+
+**Necessary/useful instructions**
+- `step4_implementation_before.md` "Planning Docs Commit Gate": checking the approval commits first caught that the Step 3 draft had never been committed in its session; it was restored from that session's transcript and committed before any implementation. Retain.
+
+**Redundant/unnecessary instructions**
+- No supported findings.
+
+**Inapplicable instructions**
+- Schema and migration guidance (no storage change); UI checks (Stage 1 has no page).
+
+**Uncertain assessments**
+- A repository stop hook asked for untracked files to be committed and pushed mid-stage; following it produced a work-in-progress commit (`a8503d6`) before the summary existed, which the stage cadence doesn't expect. Disclosed in the summary rather than rewritten.

@@ -1,0 +1,114 @@
+<?php
+
+declare(strict_types=1);
+
+use ForumRewrite\SitePack;
+
+require __DIR__ . '/../autoload.php';
+
+final class SitePackTest
+{
+    private const GOOD = __DIR__ . '/fixtures/site_pack';
+    private const BROKEN = __DIR__ . '/fixtures/site_pack_broken';
+
+    public function testGoodPackReadsAsASiteProfile(): void
+    {
+        $pack = SitePack::fromDirectory(self::GOOD);
+        assertSame([], $pack->problems());
+        assertSame([], $pack->warnings());
+        $profile = $pack->profile();
+        assertSame('testgarden', $profile['name']);
+        assertSame('Test Garden', $profile['displayName']);
+        assertSame('Test Garden', $profile['appName']);
+        assertSame('auto', $profile['defaultTheme']);
+        assertSame(['auto', 'garden', 'gardennight', 'light', 'dark'], $profile['permittedThemes']);
+        assertSame(['light' => 'garden', 'dark' => 'gardennight'], $profile['autoThemes']);
+        assertSame('America/New_York', $profile['calendarTimeZone']);
+        assertSame('testgarden', $profile['browserNamespace']);
+        // The profile passes the same checks as a built-in one, once its themes are known (Stage 3).
+        assertSame(['name', 'label', 'mode', 'counterpart', 'stylesheet'], array_keys($pack->themes()[0]));
+        assertSame('garden', $pack->themes()[1]['stylesheet'], 'Garden Night shares its counterpart\'s file');
+        assertSame(['themes/garden.css', 'favicon.png'], $pack->assets());
+        assertSame(2, count($pack->about()['paragraphs'] ?? []));
+        assertSame('Come back in a minute.', $pack->value('Busy-Text'));
+        assertSame(null, $pack->value('Nope'));
+    }
+
+    public function testEveryMistakeNamesItsFileAndLine(): void
+    {
+        $pack = SitePack::fromDirectory(self::BROKEN);
+        assertSame(false, $pack->isUsable());
+        $problems = implode("\n", $pack->problems());
+        foreach ([
+            "pack.txt line 12: expected 'Key: value'",
+            'pack.txt: missing Display-Name.',
+            "pack.txt line 3: Site-ID 'plain' is a built-in v3 site",
+            "pack.txt line 4: 'light' is a built-in theme",
+            "pack.txt line 5: theme 'moss' mode must be light or dark",
+            "pack.txt line 6: theme 'fern' names counterpart 'bracken'",
+            "pack.txt line 7: Permitted-Theme 'notatheme' is not a built-in theme",
+            "pack.txt line 9: Favicon file 'missing.ico' is not in the pack",
+            "pack.txt line 10: Calendar-Time-Zone 'Mars/Olympus'",
+        ] as $expected) {
+            assertStringContains($expected, $problems);
+        }
+        assertSame(["pack.txt line 11: unknown key 'Colour' ignored."], $pack->warnings());
+        try {
+            $pack->profile();
+            throw new RuntimeException('A broken pack must not give a profile.');
+        } catch (RuntimeException $error) {
+            assertStringContains('has problems', $error->getMessage());
+        }
+    }
+
+    public function testMissingFolderOrFilesAreProblemsNotCrashes(): void
+    {
+        $root = sys_get_temp_dir() . '/site-pack-' . bin2hex(random_bytes(6));
+        try {
+            assertStringContains('not a folder', SitePack::fromDirectory($root)->problems()[0]);
+            mkdir($root . '/themes', 0700, true);
+            assertStringContains('pack.txt: missing or unreadable', SitePack::fromDirectory($root)->problems()[0]);
+            file_put_contents($root . '/pack.txt', "Schema: site-pack-v2\nSite-ID: x\nDisplay-Name: X\nTheme: bark | Bark | dark\nAuto-Light: bark\n");
+            $problems = implode("\n", SitePack::fromDirectory($root)->problems());
+            assertStringContains('Schema must be site-pack-v1', $problems);
+            assertStringContains("theme 'bark' has no stylesheet; add themes/bark.css", $problems);
+            assertStringContains('Auto-Light and Auto-Dark go together', $problems);
+            file_put_contents($root . '/about.txt', "Hello\n");
+            assertStringContains("about.txt line 1: expected 'Schema: about-v1'", implode("\n", SitePack::fromDirectory($root)->problems()));
+        } finally {
+            exec('rm -rf ' . escapeshellarg($root));
+        }
+    }
+
+    public function testPackCheckCommandReportsAndSetsItsExitStatus(): void
+    {
+        $run = static function (string $arguments): array {
+            exec(escapeshellarg(dirname(__DIR__) . '/v3') . ' pack ' . $arguments . ' 2>&1', $output, $status);
+            return [$status, implode("\n", $output)];
+        };
+        [$status, $output] = $run('check ' . escapeshellarg(self::GOOD));
+        assertSame(0, $status);
+        assertStringContains('Status: ok', $output);
+        assertStringContains('Site-ID: testgarden', $output);
+        assertStringContains('Theme: gardennight | Garden Night | dark | garden (themes/garden.css)', $output);
+        [$status, $output] = $run('check ' . escapeshellarg(self::BROKEN));
+        assertSame(1, $status);
+        assertStringContains('Problem: pack.txt line 3:', $output);
+        assertStringContains('Warning: pack.txt line 11:', $output);
+        [$status] = $run('');
+        assertSame(2, $status);
+    }
+
+    public function testCommitIsReadFromAPackThatIsItsOwnRepository(): void
+    {
+        $root = sys_get_temp_dir() . '/site-pack-git-' . bin2hex(random_bytes(6));
+        try {
+            exec('cp -r ' . escapeshellarg(self::GOOD) . ' ' . escapeshellarg($root));
+            assertSame(null, SitePack::fromDirectory($root)->commit());
+            exec('cd ' . escapeshellarg($root) . ' && git init -q && git -c user.name=t -c user.email=t@example.org add -A && git -c user.name=t -c user.email=t@example.org commit -qm pack 2>&1');
+            assertSame(1, preg_match('/^[0-9a-f]{40}$/', (string) SitePack::fromDirectory($root)->commit()));
+        } finally {
+            exec('rm -rf ' . escapeshellarg($root));
+        }
+    }
+}
