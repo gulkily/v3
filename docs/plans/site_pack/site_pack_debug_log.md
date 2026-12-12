@@ -125,3 +125,19 @@
 
 **Uncertain assessments**
 - The maintainer asked by voice to carry the remaining stages through and hung up; Stages 5–7 proceed under that instruction with no per-stage check-ins.
+
+## 2026-12-12 · Step 4 Stages 6–7 and closeout
+*— Claude · 2026-12-12 UTC · Model: claude-opus-5-5*
+
+**Necessary/useful instructions**
+- Step 3 Stage 7 "Chrome screenshots … in both pack themes": the dark screenshot was the only check that showed the test pack's stylesheet set variables v3 doesn't read; string and HTML tests all passed with it. Retain.
+- Stage 6 "build a second scratch pack outside the repo from the doc only": confirmed the format table was complete enough to write a pack, though it couldn't catch the stylesheet issue (the pack check doesn't look inside CSS). Retain.
+
+**Redundant/unnecessary instructions**
+- No supported findings.
+
+**Inapplicable instructions**
+- Schema and migration guidance; deployment checks (no server chosen).
+
+**Uncertain assessments**
+- The reference page's stylesheet example shipped wrong in Stage 6's commit and was corrected in Stage 7's; the stage boundary let a documentation defect through that only a runtime look found.
