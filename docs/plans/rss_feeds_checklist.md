@@ -19,7 +19,7 @@ Checked on `main` at `d89dda0` and on zenmemes.com, 2026-12-12.
 
 ### Format
 
-- [ ] **0. Atom.** `RssFeed` becomes an Atom 1.0 builder (`<feed>`, `<entry>` with `<id>`, `<updated>`, `<author>`, `<link rel="alternate">`, `<content type="text">`), served as `application/atom+xml` for the board, thread, Activity and tag feeds. Old `?format=rss` addresses keep working (see open questions). Done as part of the first cycle, with items 1–4.
+- [ ] **0. Atom.** `RssFeed` becomes an Atom 1.0 builder (`<feed>`, `<entry>` with `<id>`, `<updated>`, `<author>`, `<link rel="alternate">`, `<content type="text">`), served as `application/atom+xml` for the board, thread, Activity and tag feeds. Old `?format=rss` addresses keep working and serve Atom (decided 2026-12-12). Done as part of the first cycle, with items 1–4.
 
 ### Discovery (people can find the feed)
 
@@ -53,10 +53,10 @@ Checked on `main` at `d89dda0` and on zenmemes.com, 2026-12-12.
 
 - 2026-12-12 (maintainer, by voice): **switch the feeds to Atom 1.0** (RFC 4287) instead of RSS 2.0. Atom requires an ID and an updated time on every entry and says whether text is plain or HTML. There is no Atom 2; 1.0 is current.
 - 2026-12-12 (maintainer, by voice): the suggested order is fine: items 1–4 first, as one cycle, now built as Atom.
+- 2026-12-12 (maintainer, by voice): **keep the old `?format=rss` addresses working**; they serve the Atom feed, so existing subscriptions don't break. New links and autodiscovery use one Atom address.
 
 ## Open questions for the maintainer
 
-- What happens to the existing `?format=rss` addresses? Suggested: they keep working and serve the Atom feed (feed readers accept either at any address), so nobody's subscription breaks; new links and autodiscovery use one Atom address.
 - Should a feed show agent posts, or offer a way to hide them, matching the agent opt-out work (hiding agent posts)?
 
 ## Progress
