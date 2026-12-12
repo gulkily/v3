@@ -84,3 +84,24 @@ Chronology note: a work-in-progress commit with the `SitePack` class alone (`a85
 - Estimate details: original 0.20, revised 0.15 (scope moved to Stage 2). **Retrospective stage-work assessment: 0.15.**
 
 *— Claude · 2026-12-12 UTC · Model: claude-opus-5-5*
+
+## Stage 4 - About, favicon and copy
+
+**Original estimate: 0.15**
+
+- Changes:
+  - `PresentationSlotRegistry`: `pack` added to the `editorial` and `favicon` choices.
+  - `ProfilePresentationContent`: the `pack` editorial entry is plain's with the pack's `Site-Description`, `Busy-Title`/`Busy-Text` and About (`about.txt` paragraphs and links) over it; pack text is kept literal (`%` escaped), not used as a template.
+  - `FaviconRegistry`: `pack` resolves to `/assets/pack-<Favicon>`; the manifest's first icon gets `image/png` when the icon is a PNG.
+  - `SitePack::profile()`: slots `editorial` `pack`, `about` `short`, and `favicon` `pack` when the pack names an icon, over plain's layout.
+  - Concept page `presentation_slots.md`: the `pack` choices.
+- Verification:
+  - `SitePackTest::testPackAboutIconAndCopyShowOnTheSite`: slot choice, favicon path and manifest type, site description, busy copy, About paragraphs and links; the rendered `/about/` shows "About Test Garden", the pack's paragraph and link, and `<link rel="icon" href="/assets/pack-favicon.png">`.
+  - `./v3 test --smoke SitePackTest PlainSiteTest`: 532 run, 532 passed; `PresentationSlotRegistryTest ProfilePresentationContentTest`: 8 passed. `php -l`, `git diff --check`. Full suite not run.
+- Notes:
+  - Plan deviation: Step 3 listed `brandedStylesheet` among the slots to get a `pack` choice. A pack has no branded stylesheet in its format (its themes carry its look), so the slot keeps plain's `site`; recorded in the concept page.
+  - Icons aren't fingerprinted, like the built-in favicons; a changed pack icon may stay cached in browsers.
+  - The fixture's busy copy is checked through `busy()`; the busy page itself (shown during rebuilds) wasn't rendered.
+- Estimate details: original scope as Step 3 Stage 4, less the branded stylesheet; uncertainty low; no revisions. **Retrospective stage-work assessment: 0.15.**
+
+*— Claude · 2026-12-12 UTC · Model: claude-opus-5-5*

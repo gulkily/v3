@@ -133,6 +133,42 @@ final class SitePackTest
         }
     }
 
+    public function testPackAboutIconAndCopyShowOnTheSite(): void
+    {
+        $root = sys_get_temp_dir() . '/site-pack-about-' . bin2hex(random_bytes(6));
+        mkdir($root, 0700);
+        exec('cp -r ' . escapeshellarg(__DIR__ . '/fixtures/parity_minimal_v1') . ' ' . escapeshellarg($root . '/repo'));
+        $old = getenv('FORUM_SITE_PACK');
+        putenv('FORUM_SITE_PACK=' . self::GOOD);
+        \ForumRewrite\ActiveSitePack::reset();
+        try {
+            $profile = \ForumRewrite\SiteProfileRegistry::active();
+            assertSame('pack', \ForumRewrite\PresentationSlotRegistry::resolve($profile, 'editorial'));
+            assertSame('/assets/pack-favicon.png', \ForumRewrite\View\FaviconRegistry::resolve($profile));
+            assertSame('image/png', \ForumRewrite\View\FaviconRegistry::manifestIcons($profile)[0]['type']);
+            assertSame('A small test site loaded from a site pack.', \ForumRewrite\ProfilePresentationContent::siteDescription($profile));
+            assertSame(['title' => 'Test Garden is resting', 'heading' => 'Test Garden is resting', 'message' => 'Come back in a minute.'], \ForumRewrite\ProfilePresentationContent::busy($profile));
+            $about = \ForumRewrite\ProfilePresentationContent::about($profile);
+            assertSame('short', $about['variant']);
+            assertSame('Test Garden is a test site loaded from a site pack.', $about['shortParagraphs'][0]);
+            assertSame([['label' => 'Example', 'url' => 'https://example.org/']], $about['socialLinks']);
+
+            (new \ForumRewrite\ReadModel\ReadModelBuilder($root . '/repo', $root . '/read.sqlite3', new \ForumRewrite\Canonical\CanonicalRecordRepository($root . '/repo')))->rebuild();
+            ob_start();
+            (new \ForumRewrite\Application(dirname(__DIR__), $root . '/repo', $root . '/read.sqlite3'))->handle('GET', '/about/');
+            $html = (string) ob_get_clean();
+            assertStringContains('About Test Garden', $html);
+            assertStringContains('It exists so v3', $html);
+            assertStringContains('href="https://example.org/"', $html);
+            // Icons aren't fingerprinted (as with the built-in favicons).
+            assertStringContains('<link rel="icon" href="/assets/pack-favicon.png"', $html);
+        } finally {
+            putenv($old === false ? 'FORUM_SITE_PACK' : 'FORUM_SITE_PACK=' . $old);
+            \ForumRewrite\ActiveSitePack::reset();
+            exec('rm -rf ' . escapeshellarg($root));
+        }
+    }
+
     public function testCommitIsReadFromAPackThatIsItsOwnRepository(): void
     {
         $root = sys_get_temp_dir() . '/site-pack-git-' . bin2hex(random_bytes(6));

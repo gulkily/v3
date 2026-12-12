@@ -12,10 +12,10 @@ final class PresentationSlotRegistry
         'boardCard' => ['fallback' => 'thread', 'choices' => ['thread', 'quote', 'list']],
         'compose' => ['fallback' => 'thread', 'choices' => ['thread', 'qdb']],
         'about' => ['fallback' => 'default', 'choices' => ['default', 'chouse', 'short']],
-        'editorial' => ['fallback' => 'plain', 'choices' => ['plain', 'zenmemes', 'boston', 'qdb', 'mitrapclub', 'jetlag']],
+        'editorial' => ['fallback' => 'plain', 'choices' => ['plain', 'zenmemes', 'boston', 'qdb', 'mitrapclub', 'jetlag', 'pack']],
         'brandedStylesheet' => ['fallback' => 'site', 'choices' => ['site', 'chouse', 'qdb', 'mitrapclub', 'underground', 'jetlag']],
         'toolsNav' => ['fallback' => 'visible', 'choices' => ['visible', 'hidden']],
-        'favicon' => ['fallback' => 'default', 'choices' => ['default', 'zenmemes', 'chouse', 'qdb', 'mitrapclub', 'jetlag']],
+        'favicon' => ['fallback' => 'default', 'choices' => ['default', 'zenmemes', 'chouse', 'qdb', 'mitrapclub', 'jetlag', 'pack']],
     ];
 
     /** @return array<string, array{fallback:string, choices:list<string>}> */

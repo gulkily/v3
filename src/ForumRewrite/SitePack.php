@@ -290,8 +290,11 @@ final class SitePack
             'editorialContentKey' => 'pack',
             'enabledExperienceKeys' => ['forum'],
             'composerPrompt' => 'Start a thread...',
-            // The plain site's page layout; the pack's own About, icon and copy come in a later stage.
-            'presentationSlots' => SiteProfileRegistry::builtIn()['plain']['presentationSlots'] ?? [],
+            // The plain site's page layout, with the pack's own About and copy (editorial `pack`)
+            // and its icon when it has one (favicon `pack`); see ProfilePresentationContent.
+            'presentationSlots' => ['editorial' => 'pack', 'about' => 'short']
+                + (isset($this->values['Favicon']) ? ['favicon' => 'pack'] : [])
+                + (SiteProfileRegistry::builtIn()['plain']['presentationSlots'] ?? []),
         ];
         if (isset($this->values['App-Name'])) $profile['appName'] = $this->values['App-Name'];
         if (isset($this->values['Calendar-Time-Zone'])) $profile['calendarTimeZone'] = $this->values['Calendar-Time-Zone'];

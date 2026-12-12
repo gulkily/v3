@@ -94,3 +94,18 @@
 
 **Uncertain assessments**
 - Copying the pack's files on every load writes into `public/assets/` from a web request when the files change; on a server where the web user can't write there, `./v3 status` reports it, but the page itself shows no sign. Tools (Stage 5) should show it too.
+
+## 2026-12-12 · Step 4 Stage 4
+*— Claude · 2026-12-12 UTC · Model: claude-opus-5-5*
+
+**Necessary/useful instructions**
+- Implementation standards "Inspect existing implementations": `ProfilePresentationContent::about()` already handles a short About from a file, so the pack fills the same fields instead of adding a new About path. Retain.
+
+**Redundant/unnecessary instructions**
+- No supported findings.
+
+**Inapplicable instructions**
+- Schema and migration guidance; navigation icons.
+
+**Uncertain assessments**
+- Step 3 named `brandedStylesheet` for a `pack` choice; dropping it is a small deviation from an approved plan without asking, judged within the stage's goal (the pack's look already comes from its themes). Recorded in the summary.
