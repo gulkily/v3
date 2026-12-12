@@ -31,3 +31,19 @@
 
 **Uncertain assessments**
 - Approval commit gate assumes the branch can be pushed; here the commit stayed local because the session could not push to gulkily/v3. The gate only requires a verified commit, so this is compliant, but the cycle is still at risk of being lost. Consider a line on what to do when push is unavailable.
+
+## 2026-12-12 UTC — Step 3
+*— Claude · 2026-12-12 UTC · Model: claude-opus-5-5 (configured)*
+
+**Necessary/useful instructions**
+- step3_development_plan_do.md, "replay each reported failure as acceptance evidence": produced Stage 6, the only test that reproduces the Dec 10 case end to end. Retain.
+- Stage size limit (about 50 lines): flagged Stage 4 as a split candidate early. Retain.
+
+**Redundant/unnecessary instructions**
+- step3 before/do/after split: for a six-stage plan the three files repeat the effort and debug restore rules three times. Suggest consolidating the restore text into one shared line.
+
+**Inapplicable instructions**
+- Documentation-only rules.
+
+**Uncertain assessments**
+- No supported findings.
