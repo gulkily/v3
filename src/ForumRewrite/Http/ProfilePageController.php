@@ -55,6 +55,54 @@ final class ProfilePageController
         return $profile === null ? null : ProfileHistoryView::withLocation($this->routeServices->pdo(), $profile, $query);
     }
 
+    /**
+     * The person page's feed: the posts the page lists (approved and retired keys), newest
+     * first, at most AtomFeed::ENTRY_LIMIT. Null when the name has no such key.
+     */
+    public function usernameFeed(string $username): ?string
+    {
+        $usernameToken = strtolower($username);
+        $pdo = $this->routeServices->pdo();
+        $historicalProfiles = self::historicalProfiles(ProfileRepository::byUsernameToken($pdo, $usernameToken));
+        if ($historicalProfiles === []) {
+            return null;
+        }
+        $name = (string) ($historicalProfiles[0]['username'] ?? '') ?: $usernameToken;
+        $locationShown = $this->routeServices->featureFlags()->isEnabled(\ForumRewrite\Support\FeatureFlags\FeatureFlagRegistry::POST_LOCATION_ENABLED);
+        $entries = [];
+        $times = [];
+        foreach (array_slice(AuthoredContentRepository::visiblePosts($pdo, self::identityIds($historicalProfiles)), 0, AtomFeed::ENTRY_LIMIT) as $post) {
+            $postId = (string) $post['post_id'];
+            $threadId = (string) $post['thread_id'];
+            $isRoot = $postId === $threadId;
+            $author = trim((string) ($post['author_label'] ?? '')) ?: $name;
+            $entries[] = AtomFeed::entry(
+                $isRoot ? \ForumRewrite\Support\ThreadTitle::displayTitle((string) ($post['subject'] ?? ''), (string) $post['body'], $postId) : $author . ': ' . AtomFeed::excerpt((string) $post['body']),
+                '/threads/' . $threadId . ($isRoot ? '' : '#post-' . $postId),
+                'post/' . $postId,
+                AtomFeed::postText((string) $post['body'], $locationShown),
+                (string) $post['created_at'],
+                $author,
+            );
+            $times[] = (string) $post['created_at'];
+        }
+        $page = '/user/' . rawurlencode($usernameToken);
+
+        return AtomFeed::feed($name, AtomFeed::address($page), $page, $entries, $times);
+    }
+
+    /** @param list<array<string, mixed>> $profiles The keys whose posts a person page lists: approved now, or retired. */
+    private static function historicalProfiles(array $profiles): array
+    {
+        return array_values(array_filter($profiles, static fn (array $profile): bool => (int) $profile['is_approved'] === 1 || !empty($profile['retired_at'])));
+    }
+
+    /** @param list<array<string, mixed>> $profiles @return list<string> */
+    private static function identityIds(array $profiles): array
+    {
+        return array_values(array_map(static fn (array $profile): string => (string) $profile['identity_id'], $profiles));
+    }
+
     public function username(string $username, array $query = []): ?string
     {
         $usernameToken = strtolower($username);
@@ -68,11 +116,8 @@ final class ProfilePageController
             $profiles,
             static fn (array $profile): bool => ((int) $profile['is_approved']) === 1
         ));
-        $historicalProfiles = array_values(array_filter($profiles, static fn (array $profile): bool => (int)$profile['is_approved']===1 || !empty($profile['retired_at'])));
-        $approvedIdentityIds = array_values(array_map(
-            static fn (array $profile): string => (string) $profile['identity_id'],
-            $historicalProfiles
-        ));
+        $historicalProfiles = self::historicalProfiles($profiles);
+        $approvedIdentityIds = self::identityIds($historicalProfiles);
         $ownIdentityIds = array_values(array_map(
             static fn (array $profile): string => (string) $profile['identity_id'],
             $profiles
@@ -91,6 +136,7 @@ final class ProfilePageController
         return $this->routeServices->renderPageTemplate(
             'username.php',
             [
+                'feedPath' => $historicalProfiles === [] ? null : AtomFeed::address('/user/' . rawurlencode($usernameToken)),
                 'usernameToken' => $usernameToken,
                 'historyOffset' => max(0, (int) ($query['key_offset'] ?? 0)),
                 'approvedProfiles' => $approvedProfiles,
