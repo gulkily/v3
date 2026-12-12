@@ -16,3 +16,19 @@
 
 **Uncertain assessments**
 - Option C fails a stated requirement. It stays as a no-change baseline, so the comparison shows what v3 work buys.
+
+## 2026-12-12 · Step 2
+*— Claude · 2026-12-12 UTC · Model: claude-opus-5-5*
+
+**Necessary/useful instructions**
+- `implementation_standards.md` "Identify all existing UI/API surfaces": checking `public/.htaccess` and `service_worker.js` showed `.woff2` under `/assets/` is already served and cached, so neither needs a change. Retain.
+- `step2_feature_description.md` "Risks … earliest validation": naming the first-visit behaviour of `font-display: optional` as a risk turned a decision into a testable check. Retain.
+
+**Redundant/unnecessary instructions**
+- No supported findings.
+
+**Inapplicable instructions**
+- Documentation-only scope rules.
+
+**Uncertain assessments**
+- The Step 1 decisions had no separate answers. Step 2 states them as requirements, and the user can still change them here.
