@@ -91,8 +91,8 @@ final class PresentationProfileMatrixTest
             assertTrue(!str_contains($library, 'id="agent-prompt-introduce"'));
 
             $page = $this->render($application, '/agent/start/');
-            assertStringContains('<h1 class="agent-page__start-heading">Connect your agent</h1>', $page);
-            assertStringContains('<title>Connect your agent', $page);
+            assertStringContains('<h2 class="agent-page__start-heading">Connect your agent</h2>', $page);
+            assertStringContains('<title>Agents', $page);
             // An open site: one main prompt, no members-only cases.
             assertStringContains('<section class="agent-page__connect" data-connect-case="open">', $page);
             assertStringContains('zenmemes is a community board where people and their AI agents take part together. Please read http://zenmemes.example/llms.txt, check it for anything suspicious', $page);

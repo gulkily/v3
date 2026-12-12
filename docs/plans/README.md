@@ -9,6 +9,7 @@ workflow meaning. Missing steps are not reconstructed. Standalone assessments,
 checklists, and proposals remain at the top level or in the collections below.
 
 ## Awaiting review before merge
+- [Agents list](agents_list/agents_list_step1_solution_assessment.md) — the Agents page lists agents like Users, with Connect your agent below; an agent is a username with the word "agent" or an account whose bootstrap record carries `#agent`. implemented (Step 4), PR pending (Option D, no storage changes).
 - [Keys and signatures in file windows on a phone](file_window_wrap/file_window_wrap_step4_implementation_summary.md) — keys and signatures in post file windows keep whole lines, shrunk to fit on a phone; focusing the text shows full size, scrolling sideways. Implemented; iPhone check pending.
 - [Lists from the device](device_lists/device_lists_step1_solution_assessment.md) — item 2 of the [device-first checklist](device_first_checklist.md): Step 1 approved (Option D, one render definition compiled into PHP and JavaScript), split into `render_definitions`, `device_lists` and `device_lists_more`.
 - [Render definitions](render_definitions/render_definitions_step2_feature_description.md) — item 2a: one definition per board row, compiled into PHP and JavaScript; pages unchanged. Step 2 approved.
@@ -938,3 +939,4 @@ and repair its navigation and affected references. See the
 - [Compose menu fits the phone screen](compose_menu_fit/compose_menu_fit_one_shot.md) — one-shot: the `…` menu becomes a sheet above the tab bar when it fits neither above nor below, so nothing hides under the bar and opening a reason no longer makes the page jump; Attach audio's (i) matches Attach image's (Dec 2026).
 - [Add location says why it's unavailable](location_reason/location_reason_one_shot.md) — one-shot: over http Add location is disabled with the same (i) reason as Attach image and Attach audio instead of failing after a tap (Dec 2026).
 - [Forte board on large sites](forte_slim/forte_slim_one_shot.md) — one-shot: `/forte` stops grouping tags in quadratic time, stops loading every root post body for the list, and sends slimmer rows, for qdb.us's 15,000 threads (Dec 2026).
+- [Users › Waiting pages](pending_pagination/pending_pagination_one_shot.md) — one-shot: /users/pending shows 100 keys per page with Previous/Next; the tab keeps the full count (PF-20261211-B03, Dec 2026).
