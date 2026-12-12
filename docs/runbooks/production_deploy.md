@@ -116,6 +116,7 @@ combined release until independent publication succeeds.
 
 Six settings tell a deployment which site it is and where its data lives:
 
+- `FORUM_SITE_PACK`: optional; a [site pack](../reference/site_pack.md) folder (absolute path) whose site this server shows. While it loads it wins over `FORUM_SITE_ID`; check it first with `./v3 pack check`
 - `FORUM_SITE_ID`: the [site profile](../concepts/site_profile.md) (`plain`, `zenmemes`, `chouse`, `qdb`, `mitrapclub` or `jetlag`); selects branding, default theme and composer copy, not content. Unset is `plain`, the unbranded default, so a branded site must name its profile
 - `FORUM_REPOSITORY_ROOT`: the canonical repository checkout
 - `FORUM_DATABASE_PATH`: the read-model SQLite database

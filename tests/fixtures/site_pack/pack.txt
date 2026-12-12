@@ -1,0 +1,23 @@
+# A test site pack: tests/SitePackTest.php and docs/reference/site_pack.md use it.
+Schema: site-pack-v1
+
+Site-ID: testgarden
+Display-Name: Test Garden
+App-Name: Test Garden
+Default-Theme: auto
+Auto-Light: garden
+Auto-Dark: gardennight
+
+# A pack's own themes: name | label | light or dark | counterpart.
+Theme: garden | Garden | light | gardennight
+Theme: gardennight | Garden Night | dark | garden
+
+# Built-in themes this site also offers.
+Permitted-Theme: light
+Permitted-Theme: dark
+
+Favicon: favicon.png
+Calendar-Time-Zone: America/New_York
+Site-Description: A small test site loaded from a site pack.
+Busy-Title: Test Garden is resting
+Busy-Text: Come back in a minute.

@@ -62,6 +62,37 @@ final class ThemeRegistry
      */
     public static function all(): array
     {
+        $pack = \ForumRewrite\ActiveSitePack::pack();
+        if ($pack === null) {
+            return self::builtIn();
+        }
+        $themes = self::builtIn();
+        foreach ($pack->themes() as $theme) {
+            $themes[] = ['name' => $theme['name'], 'label' => $theme['label'], 'mode' => $theme['mode'], 'stylesheet' => $theme['stylesheet'], 'pack' => true];
+        }
+
+        return $themes;
+    }
+
+    /** True for a theme v3 ships; a site pack's themes can't reuse these names. */
+    public static function isBuiltInName(string $name): bool
+    {
+        foreach (self::builtIn() as $theme) {
+            if ($theme['name'] === $name) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * The themes v3 ships, without the active site pack's.
+     *
+     * @return list<array{name: string, label: string, mode: string, script?: bool, stylesheet?: string, cycle?: bool, palettes?: array<string, string>, flag?: string}>
+     */
+    public static function builtIn(): array
+    {
         return [
             ['name' => 'auto', 'label' => 'Auto/System', 'mode' => 'auto'],
             ['name' => 'light', 'label' => 'Light', 'mode' => 'light'],
@@ -114,7 +145,16 @@ final class ThemeRegistry
     /** The theme's counterpart in the other mode, or null when it has none. */
     public static function counterpart(string $name): ?string
     {
-        return self::COUNTERPARTS[$name] ?? null;
+        if (isset(self::COUNTERPARTS[$name])) {
+            return self::COUNTERPARTS[$name];
+        }
+        foreach (\ForumRewrite\ActiveSitePack::pack()?->themes() ?? [] as $theme) {
+            if ($theme['name'] === $name) {
+                return $theme['counterpart'];
+            }
+        }
+
+        return null;
     }
 
     /**
@@ -224,7 +264,10 @@ final class ThemeRegistry
             if ($theme['name'] === 'auto') {
                 continue;
             }
-            $paths[$theme['name']] = '/assets/theme-' . ($theme['stylesheet'] ?? $theme['name']) . '.css';
+            // A site pack's stylesheets are copied into public/assets as pack-<file> (ActiveSitePack).
+            $paths[$theme['name']] = !empty($theme['pack'])
+                ? '/assets/' . \ForumRewrite\SitePack::publishedName('themes/' . $theme['stylesheet'] . '.css')
+                : '/assets/theme-' . ($theme['stylesheet'] ?? $theme['name']) . '.css';
         }
 
         return $paths;

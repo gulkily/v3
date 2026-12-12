@@ -380,6 +380,41 @@ final class ProfilePresentationContent
      */
     private static function editorial(array $profile): array
     {
-        return self::EDITORIAL[PresentationSlotRegistry::resolve($profile, 'editorial')];
+        $slot = PresentationSlotRegistry::resolve($profile, 'editorial');
+
+        return $slot === 'pack' ? self::packEditorial() : self::EDITORIAL[$slot];
+    }
+
+    /**
+     * The `pack` entry: the active site pack's About, description and busy copy over
+     * plain's (a pack sets only what it has). Plain's when no pack is loaded.
+     *
+     * @return array<string, mixed>
+     */
+    private static function packEditorial(): array
+    {
+        $editorial = self::EDITORIAL['plain'];
+        $pack = ActiveSitePack::pack();
+        if ($pack === null) {
+            return $editorial;
+        }
+        // Pack copy is text, not a sprintf template: keep its % signs literal.
+        $literal = static fn (string $text): string => str_replace('%', '%%', $text);
+        if (($description = $pack->value('Site-Description')) !== null) {
+            $editorial['siteDescription'] = $literal($description);
+        }
+        if (($busyTitle = $pack->value('Busy-Title')) !== null) {
+            $editorial['busyTitle'] = $busyTitle;
+            $editorial['busyHeading'] = $busyTitle;
+        }
+        if (($busyText = $pack->value('Busy-Text')) !== null) {
+            $editorial['busyMessage'] = $busyText;
+        }
+        if (($about = $pack->about()) !== null) {
+            $editorial['shortAboutParagraphs'] = $about['paragraphs'];
+            $editorial['socialLinks'] = $about['links'];
+        }
+
+        return $editorial;
     }
 }

@@ -46,6 +46,26 @@ final class StatusCommandTest
         }
     }
 
+    public function testStatusNamesTheSitePackAndWhyItIsNotInUse(): void
+    {
+        $directory = $this->directory();
+        try {
+            $line = $this->statusCommandLine($directory . '/missing.sqlite3', $directory . '/missing-queue.sqlite3');
+            [, $stdout] = $this->runCommand(dirname(__DIR__), 'FORUM_SITE_PACK=tests/fixtures/site_pack FORUM_SITE_ID=zenmemes ' . $line);
+            assertStringContains('FORUM_SITE_ID: testgarden (from FORUM_SITE_PACK; environment value "zenmemes" is ignored while it is set)', $stdout);
+            assertStringContains('FORUM_SITE_PACK: ' . dirname(__DIR__) . '/tests/fixtures/site_pack (environment)', $stdout);
+            assertStringContains('Site pack commit: none (not a Git checkout)', $stdout);
+            assertStringNotContains('Site pack not in use', $stdout);
+            [, $stdout] = $this->runCommand(dirname(__DIR__), 'FORUM_SITE_PACK=tests/fixtures/site_pack_broken ' . $line);
+            assertStringContains('FORUM_SITE_ID: plain (from FORUM_SITE_PACK)', $stdout);
+            assertStringContains('WARN  Site pack not in use; the site shows plain. Site pack ' . dirname(__DIR__) . '/tests/fixtures/site_pack_broken has 9 problem(s): pack.txt line 12:', $stdout);
+            [, $stdout] = $this->runCommand(dirname(__DIR__), 'env -u FORUM_SITE_PACK ' . $line);
+            assertStringContains('FORUM_SITE_PACK: none (default)', $stdout);
+        } finally {
+            $this->clean($directory);
+        }
+    }
+
     public function testStatusReportsQueuedAndRunningWorkerRebuilds(): void
     {
         $directory = $this->directory();
