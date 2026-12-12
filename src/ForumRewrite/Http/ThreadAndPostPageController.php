@@ -218,6 +218,7 @@ final class ThreadAndPostPageController
         }
 
         $threadTitle = ($this->displayThreadTitle)($thread);
+        $locationShown = $this->routeServices->featureFlags()->isEnabled(\ForumRewrite\Support\FeatureFlags\FeatureFlagRegistry::POST_LOCATION_ENABLED);
         $entries = [];
         $times = [];
         foreach (($this->fetchThreadPosts)($threadId) as $post) {
@@ -229,7 +230,7 @@ final class ThreadAndPostPageController
                 $isRoot ? $threadTitle : $author . ': ' . AtomFeed::excerpt((string) $post['body']),
                 '/threads/' . $threadId . ($isRoot ? '' : '#post-' . $postId),
                 'post/' . $postId,
-                trim((string) $post['body']),
+                AtomFeed::postText((string) $post['body'], $locationShown),
                 (string) $post['created_at'],
                 $author,
             );

@@ -315,6 +315,7 @@ final class BoardPageController
     {
         $entries = [];
         $times = [];
+        $locationShown = $this->routeServices->featureFlags()->isEnabled(FeatureFlagRegistry::POST_LOCATION_ENABLED);
         $threads = ThreadRepository::fetchThreads($this->routeServices->pdo());
         if ($qdbPolicy !== null) {
             $threads = $qdbPolicy->eligibleQuotes($threads);
@@ -325,7 +326,7 @@ final class BoardPageController
                 $title,
                 '/threads/' . $thread['root_post_id'],
                 'thread/' . $thread['root_post_id'],
-                (string) $thread['body_preview'],
+                AtomFeed::postText((string) $thread['body_preview'], $locationShown),
                 (string) $thread['last_activity_at'],
                 isset($thread['author_label']) ? (string) $thread['author_label'] : null,
             );

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace ForumRewrite\Http;
 
 use ForumRewrite\SiteProfileRegistry;
+use ForumRewrite\Support\PostLocation;
 use ForumRewrite\View\TemplateRenderer;
 
 /**
@@ -83,11 +84,25 @@ final class AtomFeed
             . '</entry>';
     }
 
+    /**
+     * A post's text for an entry: with $locationShown (the site's post location flag), a
+     * `Post-Location:` line becomes a closing "Location: ..." line, as the page shows it.
+     */
+    public static function postText(string $body, bool $locationShown): string
+    {
+        $location = $locationShown ? PostLocation::fromBody($body) : null;
+        if ($location === null) {
+            return trim($body);
+        }
+
+        return trim(PostLocation::withoutLine($body)) . "\n\nLocation: " . $location['display'];
+    }
+
     /** The first words of a post, on one line, for an entry title. */
     public static function excerpt(string $body, int $length = 60): string
     {
         $lines = array_filter(
-            preg_split('/\R/u', $body) ?: [],
+            preg_split('/\R/u', PostLocation::withoutLine($body)) ?: [],
             // Skip blank lines and lines that are only hashtags.
             static fn (string $line): bool => preg_match('/^\s*(#[\p{L}\p{N}_-]+\s*)*$/u', $line) !== 1,
         );

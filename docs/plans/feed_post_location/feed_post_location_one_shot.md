@@ -10,7 +10,7 @@ Extended estimates: enabled. No alternatives or work units, so no unit estimates
 
 Storage changes: none.
 
-Status: planned; next permitted action: implementation after the planning commit.
+Status: implemented and committed; next permitted action: PR (with atom_feeds), then maintainer review and deploy.
 
 Original request (Ilya, by voice, 2026-12-12): "please do all the one shots until you get to one that isn't" for the feeds checklist. Item 5: show `Post-Location` as readable text in feeds, not as a raw header line.
 
@@ -34,12 +34,26 @@ Verification and recovery plan: `AtomFeedTest` cases for `postText()` and `excer
 
 Starting revisions and branch: `feat/atom-feeds` at `b2e9c47` (atom_feeds completion commit).
 
-Planning commit: pending.
+Planning commit: `4a37fb7` (plan only, before any implementation). Predecessor atom_feeds completion commit: `b2e9c47`.
 
 Dated execution history:
 - 2026-12-12: intake. Read `PostLocation.php`, `MediaEmbedRenderer::render()`/`renderLocation()` and the flag's registry entry before the estimate.
 
+- 2026-12-12: implemented as planned: `AtomFeed::postText()`; `excerpt()` drops the location line; the thread and board feeds read the flag from `RouteServices::featureFlags()`.
+
 Study history:
 - 2026-12-12 UTC, intake and execution entry, scope v1. Projected whole cycle 0.1, R1/P2, single exposed Claude rater; inspection preceded the score.
+- 2026-12-12 UTC, closeout. Retrospective 0.1; delivered as scoped. Active work time not measured. Maintainer fit judgment pending.
+
+Outcome: with the location flag on, a located post's feed entry ends "Location: 42.3675° N, 71.1140° W" instead of the raw `Post-Location:` line; titles leave the location out; with the flag off, the raw line stays, as on the page. Not done: map links, GeoRSS.
+
+Verification:
+- `./v3 test --smoke AtomFeedTest PostLocationTest LocalAppSmokeTest`: 533 run, 533 passed.
+- New `PostLocationTest::testFeedsShowTheLocationAsThePageDoes` renders a thread feed from the minimal fixture with a located reply, flag on and off; it fails with the thread feed change stashed and passes with it. New `AtomFeedTest::testPostTextShowsALocationLineAsThePageDoes`.
+- `php -l`, `git diff --check`. Full suite not run.
+
+Final review: diff limited to `AtomFeed.php`, the two feed builders, two tests and these records. No dependency, schema or UI change.
+
+Commit/merge/publication status: planning commit `4a37fb7`; completion commit pending at the time of writing; pushed with the PR; not merged or deployed.
 
 *— Claude · 2026-12-12 UTC · Model: claude-opus-5-5*

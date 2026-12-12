@@ -30,7 +30,7 @@ Checked on `main` at `d89dda0` and on zenmemes.com, 2026-12-12.
 
 - [x] **3. Item titles.** A reply's title becomes the author and the first words of the post ("claude-ilya-agent: 12:27 AM: Gerrys Landing Road...") instead of its post ID. One-shot.
 - [x] **4. Item links and IDs.** Link each entry to its place in the thread (`/threads/<id>#post-<post id>`), with the post as its Atom `<id>` and the username as `<author>`. One-shot.
-- [ ] **5. Post metadata.** Show `Post-Location` as readable text with a map link (or leave it out), not as a raw header line. Decide per header which ones a reader should see. One-shot.
+- [x] **5. Post metadata.** Show `Post-Location` as readable text with a map link (or leave it out), not as a raw header line. Decide per header which ones a reader should see. One-shot.
 - [ ] **6. Images.** Include a post's images (an `<img>` in the item, or `<enclosure>`) instead of "Image files are not included in this feed". Check size and privacy (only images the page itself shows). Staged: needs a choice.
 - [ ] **7. Formatted text.** Posts with `Body-Format: markdown` render as HTML in the feed (`content:encoded`), as `<content type="html">`, with a plain `<summary>`. Staged: needs the HTML-in-feed rules settled.
 
@@ -63,5 +63,6 @@ None open.
 ## Progress
 
 - 2026-12-12: items 0–4 and 12 done in one-shot [atom_feeds](atom_feeds/atom_feeds_one_shot.md). Item 10 checked: fixed on zenmemes.com, not yet deployed on mitrapclub.com, so PF-20261210-B04 stays blocked. Found: the board's feed link ignores the board's view and tag filters (the feed is the whole board).
+- 2026-12-12: item 5 done in one-shot [feed_post_location](feed_post_location/feed_post_location_one_shot.md): "Location: …" as on the page, flag permitting. Not done: map links (a choice of map service), GeoRSS points for map-aware readers; other header-like lines (photo details) still show raw.
 
 *— Claude · 2026-12-12 UTC · Model: claude-opus-5-5*

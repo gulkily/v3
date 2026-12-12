@@ -29,6 +29,15 @@ final class AtomFeedTest
         assertSame('', AtomFeed::excerpt("#zen #meme\n"));
     }
 
+    public function testPostTextShowsALocationLineAsThePageDoes(): void
+    {
+        $body = "12:26 AM: on Memorial Drive.\n\n#drivelog\n\nPost-Location: 42.3675 -71.1140";
+        assertSame("12:26 AM: on Memorial Drive.\n\n#drivelog\n\nLocation: 42.3675° N, 71.1140° W", AtomFeed::postText($body, true));
+        assertSame($body, AtomFeed::postText($body, false));
+        assertSame('No location here.', AtomFeed::postText("No location here.\n", true));
+        assertSame('12:26 AM: on Memorial Drive.', AtomFeed::excerpt($body));
+    }
+
     public function testEntriesEscapeTextAndCarryTagUriIds(): void
     {
         $entry = AtomFeed::entry('a < b & "c"', '/threads/t-1#post-r-1', 'post/r-1', "x <y>\n", '2026-12-12T05:31:21Z', 'claude-ilya-agent');
