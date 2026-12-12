@@ -5,7 +5,7 @@ Extended estimates: enabled
 
 **Cycle estimate: 0.02**
 
-Status: planning; starting revision `6e48e95cd`.
+Status: complete; starting revision `6e48e95cd`; planning commit `785e5ea33`.
 
 Storage changes: none.
 
@@ -29,8 +29,14 @@ Documentation only. Allowed file scope: `docs/plans/fresh_install_checklist.md`,
 - Verification: links resolve; diff limited to the allowed files.
 - Concepts touched: none.
 
+## Changes and verification
+
+- Item 4's status line now names `site_pack` (PR #652), links its Step 4 summary and the format reference, and says what remains.
+- Links checked: `site_pack/site_pack_step4_implementation_summary.md` and `../reference/site_pack.md` exist relative to the checklist. Diff limited to the allowed files. No runtime checks apply; no tests run (documentation only).
+
 ## Study Checkpoint
 
 2026-12-12; scope v1; R1; Claude (claude-opus-5-5), single exposed rater. Intake 0.02 written after reading item 4. Not hours.
+- Closeout: retrospective 0.02, as projected. Maintainer judgment pending.
 
 *— Claude · 2026-12-12 UTC · Model: claude-opus-5-5*

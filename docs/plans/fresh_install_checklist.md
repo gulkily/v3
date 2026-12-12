@@ -35,7 +35,7 @@ Estimates are whole-cycle projections and are never summed. Mode leans are plans
   - Status: not started.
 - MVP line: items 1–3.
 - [ ] **4. `site_packs`** (staged; estimate 1.60 at plain_default_site Step 1, Option B) — per-site folders, so a default checkout carries only `plain` and ZenMemes material (including `/favicon.ico`'s ensō) lives in its own pack.
-  - Status: saved for a later round on 2026-11-30.
+  - Status: saved for a later round on 2026-11-30. First piece done: [`site_pack`](site_pack/site_pack_step4_implementation_summary.md), merged in PR #652 on 2026-12-12, lets a server take its whole site identity from one external pack named by `FORUM_SITE_PACK` ([format](../reference/site_pack.md)). Remaining: moving the built-in sites (ZenMemes and the others) into packs so a default checkout carries only `plain`.
 
 ## Decisions so far
 
