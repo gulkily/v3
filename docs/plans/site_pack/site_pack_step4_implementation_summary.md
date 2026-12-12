@@ -35,3 +35,30 @@ Chronology note: a work-in-progress commit with the `SitePack` class alone (`a85
 - Estimate details: original scope as Step 3 Stage 1; uncertainty low; no revisions. **Retrospective stage-work assessment: 0.15**, as planned.
 
 *— Claude · 2026-12-12 UTC · Model: claude-opus-5-5*
+
+## Stage 2 - Pack becomes the site
+
+**Original estimate: 0.15**
+
+**Revised estimate (2026-12-12): 0.20** — scope change approved by the maintainer by voice ("Yes, please", answering whether to go on with the pack's themes registered early): the part of Stage 3 that adds pack themes to `ThemeRegistry::all()` moved into this stage, because `SiteProfileRegistry::validate()` refuses a profile whose permitted themes the theme list doesn't know. Stage 3 keeps stylesheet paths, counterparts and the asset copy. Same rater; driver: the extra registry change and its recursion guard.
+
+- Changes:
+  - `FORUM_SITE_PACK` in `DeploymentSettings::KEYS` and `PrivateConfigSchema` (with a template example). In the private file it must be absolute, like the other paths; an environment value may be relative to the checkout.
+  - New `src/ForumRewrite/ActiveSitePack.php`: reads the setting once per process; `pack()` (usable pack or null), `path()`, `error()`, `reset()` for tests.
+  - `SiteProfileRegistry`: the shipped list is now `builtIn()`; `all()` adds the pack's profile after validating it beside `plain`; `active()` returns the pack's profile whenever `FORUM_SITE_PACK` is set and loads, ignoring `FORUM_SITE_ID` (and its unknown-ID error), else `plain`; `packError()` gives the loader's or the validation's reason. Test replacement profiles (`setProfilesForTesting`) leave the pack out.
+  - `ThemeRegistry`: the shipped list is now `builtIn()`; `all()` adds the pack's themes (marked `'pack' => true`); new `isBuiltInName()`, which `SitePack` uses so reading a pack never asks for the pack.
+  - `SitePack::profile()` carries the plain site's `presentationSlots` (profiles require them; caught by the new fallback path during this stage: status showed "requires presentation slots" instead of loading).
+  - `./v3 status`: `FORUM_SITE_PACK` line with the resolved path, `Site pack commit:`, and a `WARN  Site pack not in use; the site shows plain. …` line with the reason; `FORUM_SITE_ID` says when it comes from the pack or is ignored. `./v3 pack check` with no path checks the configured pack.
+  - Concept pages: `site_profile.md` (site packs) and `deployment_configuration.md` (`FORUM_SITE_PACK`).
+- Verification:
+  - `SiteProfileRegistryTest::testASitePackIsTheSiteAndFallsBackToPlainWithItsError`: pack active and beating `FORUM_SITE_ID=zenmemes`, built-ins still listed, pack themes known but not built-in; broken pack and missing folder fall back to `plain` with the reason; unset is unchanged.
+  - `StatusCommandTest::testStatusNamesTheSitePackAndWhyItIsNotInUse`: the status lines for a good pack, a broken pack and none.
+  - `./v3 test --smoke StatusCommandTest SiteProfileRegistryTest SitePackTest ThemeRegistryTest PrivateConfigSchemaTest`: 550 run, 550 passed. `BackupFeatureFlagTest DeploymentSettingsTest LlmsTxtRendererTest PrivateConfigCommandTest PrivateConfigSchemaTest`: 51 passed.
+  - Local server with `FORUM_SITE_PACK=tests/fixtures/site_pack`: the board shows "Test Garden". With the broken pack: 200, plain site, no "Test Garden".
+  - `php -l`, `git diff --check`. Full suite not run.
+- Notes:
+  - Between Stage 2 and Stage 3, a pack theme is listed but its stylesheet isn't served yet (Stage 3 copies and links it). The branch isn't released until Stage 7.
+  - Tools does not show the pack yet (Stage 5).
+- Estimate details: original scope as Step 3 Stage 2; revised once (above, changed scope with approval). **Retrospective stage-work assessment: 0.20.**
+
+*— Claude · 2026-12-12 UTC · Model: claude-opus-5-5*

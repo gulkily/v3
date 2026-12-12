@@ -63,3 +63,19 @@
 
 **Uncertain assessments**
 - A repository stop hook asked for untracked files to be committed and pushed mid-stage; following it produced a work-in-progress commit (`a8503d6`) before the summary existed, which the stage cadence doesn't expect. Disclosed in the summary rather than rewritten.
+
+## 2026-12-12 · Step 4 Stage 2
+*— Claude · 2026-12-12 UTC · Model: claude-opus-5-5*
+
+**Necessary/useful instructions**
+- Step 3 Key Risk "Fallback hides a broken pack" (error kept and shown, never swallowed): when the first run left out `presentationSlots`, `./v3 status` named the missing field instead of the site silently showing plain. Retain.
+- `step4_implementation_do.md` "Append a material revision before dependent work … changed scope still needs renewed normal approval": the theme-registration move was raised before Stage 2 and approved by voice, then recorded as a revision. Retain.
+
+**Redundant/unnecessary instructions**
+- No supported findings.
+
+**Inapplicable instructions**
+- Schema and migration guidance (no storage change); UI theme checks (no page markup changed).
+
+**Uncertain assessments**
+- Recording a voice "Yes, please" as the scope-change approval: it answered a question that named the change, but it was spoken while driving.

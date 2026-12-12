@@ -221,12 +221,25 @@ function printDeploymentSettings(string $projectRoot, string $repositoryRoot, st
             }
             if ($key === 'FORUM_SITE_ID') {
                 $active = \ForumRewrite\SiteProfileRegistry::active()['name'];
-                if ($value !== null && $value !== $active) {
+                if (\ForumRewrite\ActiveSitePack::path() !== null) {
+                $source = 'from FORUM_SITE_PACK' . ($value !== null ? '; ' . $source . ' value "' . $value . '" is ignored while it is set' : '');
+                } elseif ($value !== null && $value !== $active) {
                     $source .= ' value "' . $value . '" is not a known profile; using the default';
                 }
                 $value = $active;
             }
-            $value ??= $effective[$key] ?? 'built-in';
+            if ($key === 'FORUM_SITE_PACK' && $value !== null) {
+                // The pack is the site while it loads; otherwise the site is plain and this says why.
+                $pack = \ForumRewrite\ActiveSitePack::pack();
+                fwrite(STDOUT, "{$key}: " . \ForumRewrite\ActiveSitePack::path() . " ({$source})\n");
+                fwrite(STDOUT, 'Site pack commit: ' . ($pack?->commit() ?? 'none (not a Git checkout)') . "\n");
+                $packError = \ForumRewrite\SiteProfileRegistry::packError();
+                if ($packError !== null) {
+                    fwrite(STDOUT, "WARN  Site pack not in use; the site shows plain. {$packError}\n");
+                }
+                continue;
+            }
+            $value ??= $effective[$key] ?? ($key === 'FORUM_SITE_PACK' ? 'none' : 'built-in');
             fwrite(STDOUT, "{$key}: {$value} ({$source})\n");
         } catch (Throwable $exception) {
             fwrite(STDOUT, "{$key}: ERROR " . $exception->getMessage() . "\n");

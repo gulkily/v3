@@ -13,10 +13,55 @@ final class SiteProfileRegistry
     /** @var null|array<string, array<string, mixed>> */
     private static ?array $profilesForTesting = null;
 
+    /** Why the configured site pack's profile was refused after the pack itself loaded. */
+    private static ?string $packProfileError = null;
+
     /**
-     * @return array<string, array{name: string, displayName: string, defaultTheme: string, permittedThemes: list<string>, browserNamespace: string, editorialContentKey: string, enabledExperienceKeys: list<string>, composerPrompt: string, appName?: string, calendarTimeZone?: string}>
+     * Every profile: the built-in ones plus the active site pack's (FORUM_SITE_PACK),
+     * when one is configured and loads. A test's replacement profiles leave the pack out.
+     *
+     * @return array<string, array<string, mixed>>
      */
     public static function all(): array
+    {
+        $profiles = self::builtIn();
+        $pack = self::$profilesForTesting === null ? ActiveSitePack::pack() : null;
+        if ($pack === null) {
+            return $profiles;
+        }
+        $packProfile = $pack->profile();
+        try {
+            self::validate([self::DEFAULT_SITE_ID => $profiles[self::DEFAULT_SITE_ID], $packProfile['name'] => $packProfile]);
+        } catch (\RuntimeException $error) {
+            self::$packProfileError = 'Site pack ' . $pack->path() . ': ' . $error->getMessage();
+            return $profiles;
+        }
+        self::$packProfileError = null;
+        $profiles[$packProfile['name']] = $packProfile;
+
+        return $profiles;
+    }
+
+    /**
+     * Why FORUM_SITE_PACK is set but the site shows plain, or null when the pack is in
+     * use or none is set. Kept for ./v3 status and Tools; never swallowed.
+     */
+    public static function packError(): ?string
+    {
+        if (self::$profilesForTesting !== null || ActiveSitePack::path() === null) {
+            return null;
+        }
+        self::all();
+
+        return ActiveSitePack::error() ?? self::$packProfileError;
+    }
+
+    /**
+     * The profiles v3 ships (or a test's replacements), without a site pack's.
+     *
+     * @return array<string, array{name: string, displayName: string, defaultTheme: string, permittedThemes: list<string>, browserNamespace: string, editorialContentKey: string, enabledExperienceKeys: list<string>, composerPrompt: string, appName?: string, calendarTimeZone?: string}>
+     */
+    public static function builtIn(): array
     {
         $profiles = self::$profilesForTesting ?? [
             // The default: an unbranded v3 board, used when FORUM_SITE_ID names no profile.
@@ -164,6 +209,13 @@ final class SiteProfileRegistry
     public static function active(): array
     {
         $profiles = self::all();
+        // A configured site pack is the site; if it doesn't load, the site is plain and packError() says why.
+        if (self::$profilesForTesting === null && ActiveSitePack::path() !== null) {
+            $pack = ActiveSitePack::pack();
+            $packId = $pack !== null ? (string) $pack->profile()['name'] : null;
+
+            return $packId !== null && isset($profiles[$packId]) ? $profiles[$packId] : $profiles[self::DEFAULT_SITE_ID];
+        }
         $siteId = \ForumRewrite\Support\DeploymentSettings::value('FORUM_SITE_ID');
         if ($siteId !== null && !isset($profiles[$siteId])
             && str_starts_with(\ForumRewrite\Support\DeploymentSettings::source('FORUM_SITE_ID'), 'private file')) {

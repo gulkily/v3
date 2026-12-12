@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-// Run with ./v3 pack check <path>; all scripts: scripts/README.md.
+// Run with ./v3 pack check [path]; all scripts: scripts/README.md.
 // Reads a site pack without a server and says what it found, or each problem with its
 // file and line. Exit status: 0 usable, 1 problems, 2 usage. Format: docs/reference/site_pack.md.
 
@@ -13,9 +13,14 @@ use ForumRewrite\SitePack;
 $args = array_slice($argv, 1);
 $command = array_shift($args) ?? '';
 $path = array_shift($args);
+if ($command === 'check' && $path === null) {
+    // No path: the pack this checkout is set to use.
+    $path = \ForumRewrite\Support\DeploymentSettings::value('FORUM_SITE_PACK');
+    if ($path !== null && !str_starts_with($path, '/')) $path = dirname(__DIR__) . '/' . $path;
+}
 
 if ($command !== 'check' || $path === null || $path === '' || $args !== []) {
-    fwrite(STDERR, "Usage:\n  ./v3 pack check <path to the pack folder>\n\nFormat: docs/reference/site_pack.md\n");
+    fwrite(STDERR, "Usage:\n  ./v3 pack check [path to the pack folder]   (default: FORUM_SITE_PACK)\n\nFormat: docs/reference/site_pack.md\n");
     exit(2);
 }
 

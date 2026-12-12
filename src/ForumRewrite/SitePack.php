@@ -146,7 +146,7 @@ final class SitePack
                 $problems[] = "pack.txt line {$number}: theme name '{$name}' must be lowercase letters and digits, starting with a letter.";
                 continue;
             }
-            if (ThemeRegistry::isKnownName($name)) {
+            if (ThemeRegistry::isBuiltInName($name)) {
                 $problems[] = "pack.txt line {$number}: '{$name}' is a built-in theme; a pack theme needs its own name.";
                 continue;
             }
@@ -192,7 +192,7 @@ final class SitePack
                 $warnings[] = "pack.txt line {$number}: '{$name}' is a pack theme; pack themes are always offered, so Permitted-Theme is only for built-in ones.";
                 continue;
             }
-            if (!ThemeRegistry::isKnownName($name)) {
+            if (!ThemeRegistry::isBuiltInName($name)) {
                 $problems[] = "pack.txt line {$number}: Permitted-Theme '{$name}' is not a built-in theme.";
                 continue;
             }
@@ -290,6 +290,8 @@ final class SitePack
             'editorialContentKey' => 'pack',
             'enabledExperienceKeys' => ['forum'],
             'composerPrompt' => 'Start a thread...',
+            // The plain site's page layout; the pack's own About, icon and copy come in a later stage.
+            'presentationSlots' => SiteProfileRegistry::builtIn()['plain']['presentationSlots'] ?? [],
         ];
         if (isset($this->values['App-Name'])) $profile['appName'] = $this->values['App-Name'];
         if (isset($this->values['Calendar-Time-Zone'])) $profile['calendarTimeZone'] = $this->values['Calendar-Time-Zone'];
@@ -351,7 +353,7 @@ final class SitePack
     /** @return list<string> */
     private static function builtInSiteIds(): array
     {
-        return array_keys(SiteProfileRegistry::all());
+        return array_keys(SiteProfileRegistry::builtIn());
     }
 
     private function assertUsable(): void

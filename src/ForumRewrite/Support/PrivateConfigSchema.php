@@ -71,6 +71,8 @@ final class PrivateConfigSchema
             'FORUM_EXECUTION_LOCK_TIMEOUT_SECONDS' => self::definition(5, 'integer'),
             // Deployment identity and instance paths (DeploymentSettings); absent means the built-in default.
             'FORUM_SITE_ID' => self::definition(null, 'string'),
+            // A site pack folder (docs/reference/site_pack.md); while it loads, it is the site and FORUM_SITE_ID is ignored.
+            'FORUM_SITE_PACK' => self::definition(null, 'string'),
             'FORUM_REPOSITORY_ROOT' => self::definition(null, 'string'),
             'FORUM_DATABASE_PATH' => self::definition(null, 'string'),
             'FORUM_STATIC_HTML_ROOT' => self::definition(null, 'string'),
@@ -107,6 +109,7 @@ final class PrivateConfigSchema
                 'comment' => 'Deployment identity and instance paths. Omit for the built-in defaults; an environment variable still overrides.',
                 'examples' => [
                     'FORUM_SITE_ID' => 'qdb',
+                    'FORUM_SITE_PACK' => '/home/forum/my-site-pack',
                     'FORUM_REPOSITORY_ROOT' => '/home/forum/repository',
                     'FORUM_DATABASE_PATH' => '/home/forum/state/read_model.sqlite3',
                     'FORUM_STATIC_HTML_ROOT' => '/home/forum/state/static_html',
