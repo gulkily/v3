@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace ForumRewrite\Host;
 
+use ForumRewrite\View\LayerSetting;
 use RuntimeException;
 use Throwable;
 
@@ -81,8 +82,12 @@ final class SavedWaitPage
         }
     }
 
-    /** Fills the slots for one state; $head goes before </head> (the reload script). */
-    public static function fill(string $html, WaitPageContent $content, string $head): string
+    /**
+     * Fills the slots for one state; $head goes before </head> (the reload script). Links the layout
+     * made back to the page being rendered (the layer switch's return, its Reload) point at the render
+     * route, which answers 404 on the web; they are pointed at $requestPath, the page asked for.
+     */
+    public static function fill(string $html, WaitPageContent $content, string $head, string $requestPath = '/'): string
     {
         $e = static fn (string $value): string => htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
         $values = [
@@ -96,6 +101,15 @@ final class SavedWaitPage
             $html = str_replace('<!--v3-wait:' . $slot . '-->', $value, $html);
         }
         $html = str_replace(self::TITLE_SLOT, $e($content->title), $html);
+        $path = LayerSetting::safeReturnPath($requestPath);
+        if ($path === self::RENDER_ROUTE) {
+            $path = '/';
+        }
+        $html = str_replace(
+            ['return=' . rawurlencode(self::RENDER_ROUTE), 'href="' . self::RENDER_ROUTE . '"'],
+            ['return=' . rawurlencode($path), 'href="' . $e($path) . '"'],
+            $html,
+        );
         $position = strpos($html, '</head>');
 
         return $position === false ? $html : substr($html, 0, $position) . $head . substr($html, $position);
