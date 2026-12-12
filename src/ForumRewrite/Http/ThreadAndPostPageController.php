@@ -12,7 +12,7 @@ use ForumRewrite\Support\ThreadTitle;
 
 /**
  * Twenty-eighth Phase 2 slice (see docs/plans/codebase_cleanup_audit_plan_v1.md):
- * the single-thread view - /threads/{id} (+ /threads/{id}?format=rss) and
+ * the single-thread view - /threads/{id} (+ its Atom feed, /threads/{id}?format=atom) and
  * /posts/{id}. Earlier passes flagged this as harder tier (13+
  * collaborators spanning agent-reply, LLM-exchange, and
  * post-analysis subsystems), but by the time this slice landed, every one
@@ -150,6 +150,7 @@ final class ThreadAndPostPageController
         return $this->routeServices->renderPageTemplate(
             'thread.php',
             [
+                'feedPath' => AtomFeed::address('/threads/' . $threadId),
                 'threadReactionRecordIds' => $threadReactionRecordIds,
                 'collapseSameAuthorPostsEnabled' => $this->routeServices->featureFlags()->isEnabled(
                     \ForumRewrite\Support\FeatureFlags\FeatureFlagRegistry::COLLAPSE_SAME_AUTHOR_POSTS_ENABLED
@@ -209,25 +210,33 @@ final class ThreadAndPostPageController
         );
     }
 
-    public function threadRss(string $threadId): ?string
+    public function threadFeed(string $threadId): ?string
     {
         $thread = ($this->fetchThread)($threadId);
         if ($thread === null) {
             return null;
         }
 
-        $items = [];
+        $threadTitle = ($this->displayThreadTitle)($thread);
+        $entries = [];
+        $times = [];
         foreach (($this->fetchThreadPosts)($threadId) as $post) {
-            if (self::isScriptureExpansion($post)) { continue; }
-            $items[] = RssFeed::item(
-                $post['post_id'],
-                '/posts/' . $post['post_id'],
-                trim($post['body']),
-                (string) $post['created_at']
+            if (self::isScriptureExpansion($post) || ($post['retracted_at'] ?? null) !== null) { continue; }
+            $postId = (string) $post['post_id'];
+            $isRoot = $postId === $threadId;
+            $author = trim((string) ($post['author_label'] ?? '')) ?: 'guest';
+            $entries[] = AtomFeed::entry(
+                $isRoot ? $threadTitle : $author . ': ' . AtomFeed::excerpt((string) $post['body']),
+                '/threads/' . $threadId . ($isRoot ? '' : '#post-' . $postId),
+                'post/' . $postId,
+                trim((string) $post['body']),
+                (string) $post['created_at'],
+                $author,
             );
+            $times[] = (string) $post['created_at'];
         }
 
-        return RssFeed::feed(($this->displayThreadTitle)($thread), '/threads/' . $threadId . '?format=rss', $items);
+        return AtomFeed::feed($threadTitle, AtomFeed::address('/threads/' . $threadId), '/threads/' . $threadId, $entries, $times);
     }
 
     private static function isScriptureExpansion(array $post): bool

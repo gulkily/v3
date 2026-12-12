@@ -9,6 +9,9 @@
   <article class="card<?= \ForumRewrite\View\LayerSetting::cls('advanced') ?>">
     <div class="nav board-controls-nav<?= \ForumRewrite\View\LayerSetting::cls('advanced') ?>">
       <a class="nav-link" href="/tags/">Tags</a>
+<?php if (($feedPath ?? null) !== null): ?>
+      <a class="nav-link board-feed-link" href="<?= $e($feedPath) ?>">RSS</a>
+<?php endif; ?>
 <?php foreach ($viewOptions as $option): ?>
 <?php $class = $option['is_active'] ? 'nav-link is-active' : 'nav-link'; ?>
       <a class="<?= $e($class) ?>" href="<?= $e($option['href']) ?>" data-nav-key="<?= $e($option['key']) ?>"><?= $e($option['label']) ?></a>

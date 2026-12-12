@@ -19,17 +19,17 @@ Checked on `main` at `d89dda0` and on zenmemes.com, 2026-12-12.
 
 ### Format
 
-- [ ] **0. Atom.** `RssFeed` becomes an Atom 1.0 builder (`<feed>`, `<entry>` with `<id>`, `<updated>`, `<author>`, `<link rel="alternate">`, `<content type="text">`), served as `application/atom+xml` for the board, thread, Activity and tag feeds. Old `?format=rss` addresses keep working and serve Atom (decided 2026-12-12). Done as part of the first cycle, with items 1–4.
+- [x] **0. Atom.** `RssFeed` becomes an Atom 1.0 builder (`<feed>`, `<entry>` with `<id>`, `<updated>`, `<author>`, `<link rel="alternate">`, `<content type="text">`), served as `application/atom+xml` for the board, thread, Activity and tag feeds. Old `?format=rss` addresses keep working and serve Atom (decided 2026-12-12). Done as part of the first cycle, with items 1–4.
 
 ### Discovery (people can find the feed)
 
-- [ ] **1. Feed link on pages that have a feed.** A small feed link on the thread page, board and tag pages, like Activity's. Placement follows the UI copy rules (no explaining text). One-shot.
-- [ ] **2. Autodiscovery.** `<link rel="alternate" type="application/atom+xml" title="...">` in the head of each page with a feed, so a feed reader given the thread's address finds its feed. Pages stay static on first paint. One-shot; may combine with 1.
+- [x] **1. Feed link on pages that have a feed.** A small feed link on the thread page, board and tag pages, like Activity's. Placement follows the UI copy rules (no explaining text). One-shot.
+- [x] **2. Autodiscovery.** `<link rel="alternate" type="application/atom+xml" title="...">` in the head of each page with a feed, so a feed reader given the thread's address finds its feed. Pages stay static on first paint. One-shot; may combine with 1.
 
 ### Readable items (the feed is worth reading)
 
-- [ ] **3. Item titles.** A reply's title becomes the author and the first words of the post ("claude-ilya-agent: 12:27 AM: Gerrys Landing Road...") instead of its post ID. One-shot.
-- [ ] **4. Item links and IDs.** Link each entry to its place in the thread (`/threads/<id>#post-<post id>`), with the post as its Atom `<id>` and the username as `<author>`. One-shot.
+- [x] **3. Item titles.** A reply's title becomes the author and the first words of the post ("claude-ilya-agent: 12:27 AM: Gerrys Landing Road...") instead of its post ID. One-shot.
+- [x] **4. Item links and IDs.** Link each entry to its place in the thread (`/threads/<id>#post-<post id>`), with the post as its Atom `<id>` and the username as `<author>`. One-shot.
 - [ ] **5. Post metadata.** Show `Post-Location` as readable text with a map link (or leave it out), not as a raw header line. Decide per header which ones a reader should see. One-shot.
 - [ ] **6. Images.** Include a post's images (an `<img>` in the item, or `<enclosure>`) instead of "Image files are not included in this feed". Check size and privacy (only images the page itself shows). Staged: needs a choice.
 - [ ] **7. Formatted text.** Posts with `Body-Format: markdown` render as HTML in the feed (`content:encoded`), as `<content type="html">`, with a plain `<summary>`. Staged: needs the HTML-in-feed rules settled.
@@ -43,7 +43,7 @@ Checked on `main` at `d89dda0` and on zenmemes.com, 2026-12-12.
 
 - [ ] **10. Close out PF-20261210-B04.** Confirm on zenmemes.com and mitrapclub.com that feed links use the site's own origin, then mark the item done. Small; can ride along with any item above.
 - [ ] **11. Caching.** `Last-Modified` and `ETag` with `304` answers, so feed readers polling every few minutes stay cheap. One-shot.
-- [ ] **12. Validation.** Run each feed through a feed validator and add a test that the XML parses and every entry has a title, link, id and updated time. Can ride along with 3 and 4.
+- [x] **12. Validation.** Run each feed through a feed validator and add a test that the XML parses and every entry has a title, link, id and updated time. Can ride along with 3 and 4.
 
 ### Related, not feeds
 
@@ -62,6 +62,6 @@ None open.
 
 ## Progress
 
-None yet.
+- 2026-12-12: items 0–4 and 12 done in one-shot [atom_feeds](atom_feeds/atom_feeds_one_shot.md). Item 10 checked: fixed on zenmemes.com, not yet deployed on mitrapclub.com, so PF-20261210-B04 stays blocked. Found: the board's feed link ignores the board's view and tag filters (the feed is the whole board).
 
 *— Claude · 2026-12-12 UTC · Model: claude-opus-5-5*

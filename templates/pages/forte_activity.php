@@ -42,7 +42,7 @@ foreach ($viewCounts as $viewCount) {
       <header class="paned-activity-context">
         <div class="paned-activity-heading">
           <h1><?= $selectedView === 'security' ? 'Access history' : 'Activity' ?></h1>
-          <a data-paned-activity-rss href="/activity/?view=<?= $e($selectedView) ?>&amp;format=rss"<?= in_array($selectedView, ['security', 'commits'], true) ? ' hidden' : '' ?>>RSS</a>
+          <a data-paned-activity-rss href="/activity/?view=<?= $e($selectedView) ?>&amp;format=atom"<?= in_array($selectedView, ['security', 'commits'], true) ? ' hidden' : '' ?>>RSS</a>
         </div>
 <?php if ($selectedView === 'security'): ?>
 <p><a href="/users/pending#access-history">User Access</a></p>

@@ -2,6 +2,7 @@
 // The board's filter, sort ▾ and Tags controls, shared by the list board and /tags/.
 // The list board supplies tag options. On /tags/, Tags is the current page.
 // $gettingStarted adds a Getting started link (a board that fell back to All on a new instance).
+// $feedPath adds the board's feed link (the list board; not /tags/).
 $tagsCurrent = (bool) ($tagsCurrent ?? false);
 $isCurrent = static fn (array $option): bool => !$tagsCurrent && $option['is_active'];
 ?>
@@ -25,6 +26,9 @@ $isCurrent = static fn (array $option): bool => !$tagsCurrent && $option['is_act
 ]), 1) ?>
 <?php if (!empty($gettingStarted)): ?>
   <a class="nav-link" href="/start/">Getting started</a>
+<?php endif; ?>
+<?php if (($feedPath ?? null) !== null): ?>
+  <a class="nav-link board-feed-link" href="<?= $e($feedPath) ?>">RSS</a>
 <?php endif; ?>
 <?php if (!isset($tagOptions)): ?>
   <a class="nav-link board-tags-link<?= $tagsCurrent ? ' is-active' : '' ?>" href="/tags/"<?= $tagsCurrent ? ' aria-current="page"' : '' ?>>Tags</a>

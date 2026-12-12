@@ -13,6 +13,7 @@
     'tag' => $tag,
     'tagOptions' => $tagOptions,
     'gettingStarted' => $showGettingStarted ?? false,
+    'feedPath' => $feedPath ?? null,
 ]), 1) ?>
 <?php endif; ?>
 <?php if (!empty($layeredInterfaceEnabled) && !($isQdbInstance ?? false) && ($boardControls ?? true)): ?>

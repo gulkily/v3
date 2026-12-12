@@ -10,7 +10,7 @@ Extended estimates: enabled. No alternatives or work units, so no unit estimates
 
 Storage changes: none. No read-model table, column or index changes; feeds are built from existing rows (`posts.author_label`, `posts.retracted_at`, `activity.action_key`).
 
-Status: planned; next permitted action: implementation after the planning commit.
+Status: implemented and committed; next permitted action: push and PR, then maintainer review and deploy.
 
 Original request (Ilya, by voice, 2026-12-12, while driving and posting a live drive log): "it sounds like we need to talk through RSS feeds and make like a checklist of enhancements", then "let's switch to Atom", "keep the old addresses working", feeds "include" agent posts, and "please do all the one shots until you get to one that isn't."
 
@@ -42,12 +42,37 @@ Verification and recovery plan: `./v3 test --smoke` plus every test that renders
 
 Starting revisions and branch: `feat/atom-feeds` from `plans/rss-feeds` `4ba36a0` (checklist), itself from `origin/main` `d89dda0`.
 
-Planning commit: pending.
+Planning commit: `37a9e32` (plan only, before any implementation).
 
 Dated execution history:
 - 2026-12-12: intake. Read `RssFeed.php`, its five callers, `RouteServices::sendXml()`, the feed checks in `Application.php` and `QdbExperience.php`, `layout.php`'s head, `TemplateRenderer::renderLayout()`, `thread.php`, `board.php`, `post_card.php` and the tests that render feeds, before the estimate.
 
+- 2026-12-12: planning commit `37a9e32`; implemented as planned.
+  - `AtomFeed` replaces `RssFeed` (deleted): `requested()`, `address()`, `feed()`, `entry()`, `excerpt()`. Feed `updated` is the newest entry's time (epoch when empty), feed author the site's app or display name.
+  - Five `=== 'rss'` checks in `Application.php` and one in `QdbExperience.php` now call `AtomFeed::requested()`. `sendXml()` is `sendFeed()` in `Application` and `RouteServices`, with the Atom content type; `threadRss()` is `threadFeed()`.
+  - Thread feed: retracted posts left out; first post titled by the thread; replies "author: first words" (`author_label`, `guest` when empty), linked to `/threads/<id>#post-<id>`, IDs `tag:<host>,2026-12-12:post/<id>`. Board entries `thread/<id>` with the thread's author; Activity entries `activity/<action key>`.
+  - Visible links (all labelled "RSS", matching Activity's existing link): board controls row (`board.php`) and board toolbar (`board_toolbar.php`, list board only, not `/tags/`), and a `meta` line after the posts on the thread page, in the advanced layer. Activity's link and `paned_activity_reader.js` now point at `?format=atom`.
+  - Autodiscovery: `renderLayout()` takes `feedPath` from page data; `layout.php` prints the Atom alternate link beside `llms.txt`'s. Set for the thread page, both board templates and Activity (not for access history or commits, which have no feed).
+- 2026-12-12: discovery: the board's RSS link ignores the board's view and tag filters (the board feed is the whole board, as before). Not changed here; a filtered feed would be a new item.
+- 2026-12-12: item 10 checked live: zenmemes.com's feeds already link to `https://zenmemes.com/...`; mitrapclub.com's still link to `http://localhost/...` (not yet deployed there). PF-20261210-B04 stays `blocked` with a dated note.
+
 Study history:
 - 2026-12-12 UTC, intake and execution entry, scope v1. Projected whole cycle 0.35, R1/P2, single exposed Claude rater; inspection preceded the score.
+- 2026-12-12 UTC, closeout. Retrospective 0.35; delivered as scoped, no revisions or split. Active work time not measured. Maintainer fit judgment pending.
+
+Outcome: every feed (board, thread, Activity, QDB board) is Atom 1.0 at `?format=atom`, and the old `?format=rss` addresses serve the same feed. Thread pages and the board link their feed and announce it to feed readers. Thread entries read "Hello world" / "guest: Reply body. Second line for context.", link to the post in the thread, and carry stable tag-URI IDs and authors. Limitations: entry content is still the raw post text (a `Post-Location:` line shows as text; images replaced by a note), items 5–7; feed readers that already follow a feed may show its entries again once because the IDs changed.
+
+Verification:
+- `./v3 test --smoke AtomFeedTest LocalAppSmokeTest StandardActivityPaginationTest FeatureFlagChangePageTest QuoteCardDisplayNumberTest ThreadTitleWithdrawalAndConsumersTest CalendarPageTest LocalDevelopmentImportTest`: 590 run, 590 passed. Before the test updates, the four tests that pinned RSS markup failed as expected (`LocalAppSmokeTest` ×2, `StandardActivityPaginationTest`, `LocalDevelopmentImportTest`), and passed after.
+- `WriteApiSmokeTest`, the six methods that render feeds: 6 passed (one board-title assertion updated to `<title type="text">`).
+- New `AtomFeedTest` (addresses, excerpt, escaping, tag-URI IDs) and `LocalAppSmokeTest::testFeedsAreValidAtomAndPagesAnnounceThem` (item 12): each of `/?format=atom`, `/threads/?format=rss`, a thread feed and Activity parses with SimpleXML as an Atom `feed`, and every entry has a title, link, ID and parseable `updated`, with unique IDs; the thread page, board and Activity carry the alternate link; `/tags/` doesn't.
+- Local server (`./v3 start`, fixture data): `?format=rss` and `?format=atom` both return `200 application/atom+xml`; the thread page head carries the alternate link. Screenshots of the thread page and board at 1280px and 390px: the thread's "RSS" sits under the last post above the reply box; the board's sits after Newest ▾ (wraps to a second row at 390px). Only the default (plain) look was captured; setting another theme in the screenshot script didn't take, so other themes are unverified.
+- Browser tests under `tests/browser/` that read the Activity link or the feed body were updated (`account_key_approval`, `forte_activity_parity`, `standard_activity_pagination`), `node --check` only; the Playwright suite was not run.
+- `php -l` on every touched PHP file, `git diff --check`, `./v3 feedback check`. Full suite not run.
+- Not verified: a real feed reader against a deployed site.
+
+Final review: diff limited to the feed builder, its callers and routes, the layout head, three templates and one partial, one script, tests, this record, the index, ledger, debug log, checklist and PF-20261210-B04. No dependency, schema or deployment change.
+
+Commit/merge/publication status: planning commit `37a9e32`; completion commit pending at the time of writing (see the PR); pushed with the PR; not merged or deployed.
 
 *— Claude · 2026-12-12 UTC · Model: claude-opus-5-5*

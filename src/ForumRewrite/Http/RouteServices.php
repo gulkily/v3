@@ -904,10 +904,10 @@ final class RouteServices
         echo json_encode($payload, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | ($pretty ? JSON_PRETTY_PRINT : 0)) . "\n";
     }
 
-    public function sendXml(string $xml, int $statusCode): void
+    public function sendFeed(string $xml, int $statusCode): void
     {
         http_response_code($statusCode);
-        header('Content-Type: application/rss+xml; charset=utf-8');
+        header('Content-Type: ' . AtomFeed::CONTENT_TYPE);
         echo $xml;
     }
 

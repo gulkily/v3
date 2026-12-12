@@ -3281,7 +3281,7 @@ PHP;
         @unlink($databasePath);
     }
 
-    public function testApplicationRendersTextApisAndRss(): void
+    public function testApplicationRendersTextApisAndFeeds(): void
     {
         @unlink($this->databasePath);
         $application = new Application(
@@ -3333,16 +3333,61 @@ PHP;
         assertStringContains('stale_marker=absent', $readModelStatus);
         assertStringContains('schema_version=' . ReadModelMetadata::SCHEMA_VERSION, $readModelStatus);
         assertStringContains('schema_fingerprint=' . ReadModelMetadata::expectedSchemaIdentity()['schema_fingerprint'], $readModelStatus);
-        assertStringContains('<rss version="2.0">', $boardRss);
+        // Every feed is Atom; the old ?format=rss address serves the same feed as ?format=atom.
+        assertStringContains('<feed xmlns="http://www.w3.org/2005/Atom">', $boardRss);
+        assertSame($threadRss, $this->render($application, '/threads/root-001?format=atom'));
         assertStringContains('<title>Hello world</title>', $threadRss);
-        assertStringContains('<pubDate>Fri, 10 Apr 2026 12:05:00 +0000</pubDate>', $threadRss);
+        assertStringContains('<updated>2026-04-10T12:05:00+00:00</updated>', $threadRss);
         assertStringContains('<title>Activity all</title>', $activityRss);
-        assertStringContains('<link>http://localhost/posts/root-001</link>', $threadRss);
-        assertStringContains('<link>https://forum.example/threads/root-001?format=rss</link>', $siteThreadRss);
-        assertStringContains('<link>https://forum.example/posts/root-001</link>', $siteThreadRss);
-        assertStringContains('<link>https://forum.example/threads/root-001</link>', $siteBoardRss);
-        assertStringContains('<link>https://forum.example/activity/?view=all&amp;format=rss</link>', $siteActivityRss);
+        assertStringContains('<link rel="alternate" type="text/html" href="http://localhost/threads/root-001"/>', $threadRss);
+        // A thread's first post is titled by the thread; a reply by its author and first words, linked to its place in the thread.
+        assertStringContains('<title type="text">Hello world</title>', $siteThreadRss);
+        assertStringContains('<title type="text">guest: Reply body. Second line for context.</title>', $siteThreadRss);
+        assertStringContains('<link rel="alternate" type="text/html" href="https://forum.example/threads/root-001#post-reply-001"/>', $siteThreadRss);
+        assertStringContains('<id>tag:forum.example,2026-12-12:post/reply-001</id>', $siteThreadRss);
+        assertStringContains('<author><name>guest</name></author>', $siteThreadRss);
+        assertStringContains('<link rel="self" type="application/atom+xml" href="https://forum.example/threads/root-001?format=atom"/>', $siteThreadRss);
+        assertStringContains('<link rel="alternate" type="text/html" href="https://forum.example/threads/root-001"/>', $siteBoardRss);
+        assertStringContains('<link rel="self" type="application/atom+xml" href="https://forum.example/activity/?view=all&amp;format=atom"/>', $siteActivityRss);
         assertStringNotContains('localhost', $siteBoardRss . $siteThreadRss . $siteActivityRss);
+    }
+
+    public function testFeedsAreValidAtomAndPagesAnnounceThem(): void
+    {
+        @unlink($this->databasePath);
+        $application = new Application(dirname(__DIR__), $this->repositoryRoot, $this->databasePath);
+
+        foreach (['/?format=atom', '/threads/?format=rss', '/threads/root-001?format=atom', '/activity/?view=all&format=atom'] as $path) {
+            $xml = simplexml_load_string($this->render($application, $path));
+            assertSame(true, $xml !== false, $path . ' parses as XML');
+            assertSame('feed', $xml->getName(), $path);
+            assertSame(['http://www.w3.org/2005/Atom'], array_values($xml->getNamespaces()), $path);
+            foreach (['title', 'id', 'updated'] as $field) {
+                assertSame(true, trim((string) $xml->{$field}) !== '', $path . ' feed ' . $field);
+            }
+            $ids = [];
+            foreach ($xml->entry as $entry) {
+                foreach (['title', 'id', 'updated'] as $field) {
+                    assertSame(true, trim((string) $entry->{$field}) !== '', $path . ' entry ' . $field);
+                }
+                assertSame(true, (string) $entry->link['href'] !== '', $path . ' entry link');
+                assertSame(true, strtotime((string) $entry->updated) !== false, $path . ' entry updated');
+                $ids[] = (string) $entry->id;
+            }
+            assertSame(true, $ids !== [], $path . ' has entries');
+            assertSame(count($ids), count(array_unique($ids)), $path . ' entry IDs are unique');
+        }
+
+        // Pages with a feed name it for feed readers and link it; pages without one don't.
+        $thread = $this->render($application, '/threads/root-001');
+        assertStringContains('<link rel="alternate" type="application/atom+xml" href="/threads/root-001?format=atom"', $thread);
+        assertStringContains('<p class="meta thread-feed-link', $thread);
+        assertStringContains('<a href="/threads/root-001?format=atom">RSS</a>', $thread);
+        $board = $this->render($application, '/threads/?view=all');
+        assertStringContains('<link rel="alternate" type="application/atom+xml" href="/?format=atom"', $board);
+        assertStringContains('class="nav-link board-feed-link" href="/?format=atom">RSS</a>', $board);
+        assertStringContains('<link rel="alternate" type="application/atom+xml" href="/activity/?view=all&amp;format=atom"', $this->render($application, '/activity/?view=all'));
+        assertStringNotContains('application/atom+xml', $this->render($application, '/tags/'));
     }
 
     public function testActivityShowsGitSourceCommitForCanonicalRecords(): void
@@ -3447,12 +3492,12 @@ PHP;
             $forte = $this->render($application, '/forte/activity/?view=' . $view);
             assertStringContains('>' . $label . '</a>', $classic);
             assertStringContains('<span>' . $label . '</span>', $forte);
-            assertStringContains('data-paned-activity-rss href="/activity/?view=' . $view . '&amp;format=rss">RSS</a>', $forte);
+            assertStringContains('data-paned-activity-rss href="/activity/?view=' . $view . '&amp;format=atom">RSS</a>', $forte);
             assertStringContains('data-paned-activity-view="commits"', $forte);
             assertStringNotContains('Current cross-account policy:', $forte);
         }
         $commits = $this->render($application, '/forte/activity/?view=commits');
-        assertStringContains('data-paned-activity-rss href="/activity/?view=commits&amp;format=rss" hidden', $commits);
+        assertStringContains('data-paned-activity-rss href="/activity/?view=commits&amp;format=atom" hidden', $commits);
     }
 
     public function testClassicAndForteActivityRenderSignatureKeyOutsideCommit(): void

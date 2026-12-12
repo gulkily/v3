@@ -15,7 +15,7 @@ use ForumRewrite\Support\ThreadTitle;
  * Fifth Phase 2 slice of the Application.php decomposition (see
  * docs/plans/codebase_cleanup_audit_plan_v1.md and
  * docs/plans/codebase_cleanup_audit_findings_v1.md): the board itself
- * (/ and /threads/, both the HTML and RSS forms). Built on
+ * (/ and /threads/, both the HTML and Atom feed forms). Built on
  * ThreadRepository and BoardViewOptions, extracted earlier in this slice.
  *
  * The view-matching and sort-comparator methods (matchesView, compare*)
@@ -104,6 +104,7 @@ final class BoardPageController
         return $this->routeServices->renderPageTemplate(
             'board.php',
             [
+                'feedPath' => AtomFeed::address('/'),
                 'listingQuery' => $qdbPolicy === null && \ForumRewrite\SiteProfileRegistry::listingQuery() ? \ForumRewrite\Tools\BoardListingQuery::context($view, $sort) : null,
                 'boardControls' => \ForumRewrite\SiteProfileRegistry::boardControls(),
                 'composerPosition' => \ForumRewrite\SiteProfileRegistry::composerPosition(),
@@ -182,6 +183,7 @@ final class BoardPageController
         return $this->routeServices->renderPageTemplate(
             'board_list.php',
             [
+                'feedPath' => AtomFeed::address('/'),
                 'listingQuery' => \ForumRewrite\SiteProfileRegistry::listingQuery() ? \ForumRewrite\Tools\BoardListingQuery::context($view, $sort, $tag) : null,
                 'boardControls' => \ForumRewrite\SiteProfileRegistry::boardControls(),
                 'composerPosition' => \ForumRewrite\SiteProfileRegistry::composerPosition(),
@@ -311,17 +313,26 @@ final class BoardPageController
 
     public function rss(?QdbBoardPolicy $qdbPolicy = null): string
     {
-        $items = [];
+        $entries = [];
+        $times = [];
         $threads = ThreadRepository::fetchThreads($this->routeServices->pdo());
         if ($qdbPolicy !== null) {
             $threads = $qdbPolicy->eligibleQuotes($threads);
         }
         foreach ($threads as $thread) {
             $title = $this->displayThreadTitle($thread);
-            $items[] = RssFeed::item($title, '/threads/' . $thread['root_post_id'], $thread['body_preview'], (string) $thread['last_activity_at']);
+            $entries[] = AtomFeed::entry(
+                $title,
+                '/threads/' . $thread['root_post_id'],
+                'thread/' . $thread['root_post_id'],
+                (string) $thread['body_preview'],
+                (string) $thread['last_activity_at'],
+                isset($thread['author_label']) ? (string) $thread['author_label'] : null,
+            );
+            $times[] = (string) $thread['last_activity_at'];
         }
 
-        return RssFeed::feed('Board', '/?format=rss', $items);
+        return AtomFeed::feed('Board', AtomFeed::address('/'), '/', $entries, $times);
     }
 
     /**

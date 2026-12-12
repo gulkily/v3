@@ -14,7 +14,7 @@ namespace ForumRewrite\Http;
  * itself; re-reading the actual current code found that prediction stale -
  * renderActivity()/renderActivityRss() only ever touched
  * normalizeActivityView()/fetchActivity() (now on ActivityService) and
- * renderPageTemplate()/sendXml() (already on RouteServices) plus RssFeed,
+ * renderPageTemplate()/sendFeed() (already on RouteServices) plus AtomFeed,
  * an already-standalone static class in this same namespace. Needed zero
  * closures - the cheapest of the four activity page-shell slices, not the
  * most expensive.
@@ -38,6 +38,8 @@ final class ActivityPageController
         return $this->routeServices->renderPageTemplate(
             'activity.php',
             [
+                // Access history and commits have no feed (their RSS link is hidden too).
+                'feedPath' => in_array($view, ['security', 'commits'], true) ? null : AtomFeed::address('/activity/?view=' . rawurlencode($view)),
                 'view' => $view,
                 'pagination' => $pagination,
                 'paginationError' => null,
@@ -70,7 +72,7 @@ final class ActivityPageController
                     ],
                     [
                         'label' => 'RSS',
-                        'href' => '/activity/?view=' . rawurlencode($view) . '&format=rss',
+                        'href' => AtomFeed::address('/activity/?view=' . rawurlencode($view)),
                         'is_active' => false,
                     ],
                 ],
@@ -89,12 +91,16 @@ final class ActivityPageController
     {
         $activityService = $this->routeServices->activityService();
         $view = $activityService->normalizeActivityView($view);
-        $items = [];
+        $entries = [];
+        $times = [];
         foreach ($activityService->fetchActivity($view, 'date', 'desc')['items'] as $item) {
             $link = $activityService->activityItemLink($item)['href'];
-            $items[] = RssFeed::item($item['label'], $link, $item['kind'], (string) $item['created_at']);
+            $key = (string) ($item['action_key'] ?? '') !== '' ? (string) $item['action_key'] : $item['kind'] . '/' . ($item['post_id'] ?? '') . '/' . $item['created_at'];
+            $entries[] = AtomFeed::entry($item['label'], $link, 'activity/' . $key, $item['kind'], (string) $item['created_at']);
+            $times[] = (string) $item['created_at'];
         }
+        $page = '/activity/?view=' . rawurlencode($view);
 
-        return RssFeed::feed('Activity ' . $view, '/activity/?view=' . rawurlencode($view) . '&format=rss', $items);
+        return AtomFeed::feed('Activity ' . $view, AtomFeed::address($page), $page, $entries, $times);
     }
 }
