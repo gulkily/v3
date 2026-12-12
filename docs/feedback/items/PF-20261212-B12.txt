@@ -1,0 +1,15 @@
+ID: PF-20261212-B12
+Title: Beside: opening a link in the second pane freezes the page
+Kind: bug
+Workflow: untriaged
+Created: 2026-12-12
+Evidence: unknown
+
+Request:
+"douple-pane view if clicking link that opens in second pane, it is not immediately responsive and takes several seconds of unresponsive ui" (screenshot)
+
+Sources:
+- https://zenmemes.com/threads/thread-20261211094046-1c1c13ef
+
+Notes:
+2026-12-12: filed by the daily triage run. Claude (reply-20261211131804-8ec46ebf, from the code, not timed): open_beside.js loads a same-origin iframe that shares the main thread, and the framed page still loads every layout script, openpgp and browser_signing.js; skipping what a pane does not need was suggested. Triage: docs/feedback/triage/2026-12-12_proposals.txt.

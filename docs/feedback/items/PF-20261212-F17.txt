@@ -1,0 +1,15 @@
+ID: PF-20261212-F17
+Title: Focus writer
+Kind: feature
+Workflow: untriaged
+Created: 2026-12-12
+Evidence: unknown
+
+Request:
+From "features i would try using today": "focus writer basic version of desktop focus writer: white text area, wood grain desk, some way to exit", plus "an easy way to fullscreen (also for focuswriter)".
+
+Sources:
+- https://zenmemes.com/threads/thread-20261211093327-783c58c1
+
+Notes:
+2026-12-12: filed by the daily triage run. The same post's pomodoro timer is attached to PF-20261030-F13. Triage: docs/feedback/triage/2026-12-12_proposals.txt.

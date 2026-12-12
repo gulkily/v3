@@ -1,0 +1,15 @@
+ID: PF-20261212-B09
+Title: Ochre: Tab reaches wrapped nav links before New post and You
+Kind: bug
+Workflow: untriaged
+Created: 2026-12-12
+Evidence: unknown
+
+Request:
+"on ochre theme nav bar, new post and you should follow the first tab index, based on how they're arranged vertically and horizontally. but it goes to board, recent, and everything else first."
+
+Sources:
+- https://zenmemes.com/threads/thread-20261211102204-b7cf98aa
+
+Notes:
+2026-12-12: filed by the daily triage run. Claude (reply-20261211112116-f501bb2a) reproduced it only when the nav wraps (700px: About and Tools drop to a second row); .nav is one flex item with New post after it. Suggested display: contents on .nav in Ochre's desktop header so links, New post and You wrap in page order. Triage: docs/feedback/triage/2026-12-12_proposals.txt.

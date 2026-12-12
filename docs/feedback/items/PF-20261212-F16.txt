@@ -1,0 +1,15 @@
+ID: PF-20261212-F16
+Title: Forte Activity opens items without a Loading flash
+Kind: feature
+Workflow: untriaged
+Created: 2026-12-12
+Evidence: unknown
+
+Request:
+"review all the different views in forte and ensure that when i click something in the list (this definitely happens in activity) there's no brief flash of a screen that reads 'Loading...' Yes to instant responsiveness, needs improvement the current implementation."
+
+Sources:
+- https://zenmemes.com/threads/thread-20261211094647-1967b41f
+
+Notes:
+2026-12-12: filed by the daily triage run. Claude (reply-20261211102123-b69ae44e): the Board preloads threads in idle time, Activity only preloads list pages; item and commit details are fetched on first click. Porting the idle preload queue was suggested. Triage: docs/feedback/triage/2026-12-12_proposals.txt.

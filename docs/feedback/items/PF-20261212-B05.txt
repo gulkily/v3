@@ -1,0 +1,15 @@
+ID: PF-20261212-B05
+Title: SQLite viewer's Next button moves as page numbers grow
+Kind: bug
+Workflow: untriaged
+Created: 2026-12-12
+Evidence: unknown
+
+Request:
+"as the numbers increase, the next button shifts position due to expanding text label, probably one-shot, but needs mockup approval before dev"
+
+Sources:
+- https://zenmemes.com/threads/thread-20261211210824-6551edb3
+
+Notes:
+2026-12-12: filed by the daily triage run. Needs the maintainer's mockup approval before building. Claude (reply-20261211221534-dbfceba4): the pager is in public/assets/sqlite_viewer.js (around line 251), a flex row with no fixed width; options are both buttons first, or a full-width row with the text on flex: 1 so Next stays right, matching the board's pagination-nav. Triage: docs/feedback/triage/2026-12-12_proposals.txt.

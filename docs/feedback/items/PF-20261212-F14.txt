@@ -1,0 +1,15 @@
+ID: PF-20261212-F14
+Title: See every tag name at once
+Kind: feature
+Workflow: untriaged
+Created: 2026-12-12
+Evidence: unknown
+
+Request:
+"for tag browsing, i need to see a list of all/most of the tags, currently there's no way to see them all at once" (workaround: ask Claude)
+
+Sources:
+- https://zenmemes.com/threads/thread-20261211202425-71b91dbd
+
+Notes:
+2026-12-12: filed by the daily triage run. Claude (reply-20261211211805-7e294d13): /tags/ lists about 370 tags but each with up to five thread previews (about 430 KB); a names-and-counts block or a compact view would fit on one screen (TAG_GROUP_PREVIEW_LIMIT in TagsPageController). Related: PF-20261203-F01 (API). Triage: docs/feedback/triage/2026-12-12_proposals.txt.

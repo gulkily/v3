@@ -1,0 +1,110 @@
+Title: V3 feedback triage, 2026-12-12 (scheduled daily task)
+Status: applied
+Applied-Authorization: the maintainer's scheduled daily task (stored prompt, run 2026-12-12): decide which threads need a backlog item, close out items that are already done, commit and open a PR listing each change. The PR is the review; nothing here is merged or deployed by this run.
+Intake-Date: 2026-12-12
+Run-Window-UTC: 2026-12-11T07:45Z to 2026-12-12T07:45Z (picks up where 2026-12-11_proposals.txt stopped; the stored prompt's two-day window overlaps that run)
+Run-Window-Local: 2026-12-11 02:45 to 2026-12-12 02:45 America/New_York (EST, UTC-05:00)
+Import-Commit: not applicable; threads read live from https://zenmemes.com/api/get_thread (include_authors=1), the list from /api/list_index; no local import
+Audited-Main: d89dda0. The live version is 1afa931 (https://zenmemes.com/api/version, PR #649); PR #650 is merged but not deployed.
+Threads-Screened: 65 threads with posts in the window (Last-Activity-At on or after the window start), counted by thread.
+Thread-Classifications: 26 create (one of them, the wait-page 404, is created by Part B), 8 attach, 1 status-only (Recent rows, accepted), 30 skip; 65 threads. Item creates and attaches are outcomes and do not add up to threads: a thread that both creates and attaches (features i would try) is counted once under create.
+New-Items: 31 outcomes (11 bugs, 20 features). PF-20261212-B01 is created by this run's Part B PR, not here (see below).
+Existing-Items-Updated: 28 (7 attaches, 16 status updates to deployed, 6 closed; PF-20261129-B06 is both attached and updated)
+Closed-Items: 6. PF-20261129-B05 by the maintainer's acceptance on its thread; PF-20261208-B01, PF-20261209-B01, PF-20261209-B02, PF-20261209-F04 and PF-20261210-B01 by the maintainer's 2026-12-09 rule (merged, deployed and quiet for more than a day; docs/feedback/triage/2026-12-09_completion_applied.txt). Kept open under that rule: PF-20261104-F50 (the maintainer's last note says the port "should be instant"), PF-20261208-F06 (items 4-6 of its plan remain) and PF-20261111-B17 (Done when recorded as unmet).
+Coverage-Limits: images were not opened, so three image-only threads by the maintainer (thread-20261212000455-05f71b32, thread-20261211221158-eecb5482, thread-20261211092024-50d25124) are skipped unread; /images/<hash>.jpg did not answer from this workspace. History since 141e53f (the previous run's commit) was checked for Feedback trailers; every item named there had been updated by its own commit. Merged PRs that name no item: #643 file window wrap, #645 compose menu fit, #646 location reason, #648 agents list, #649 Forte slim, #650 quill report site.
+Backlog-API: exists. /backlog.txt, /backlog/<ID>.txt and /backlog/start.txt?items=... (llms.txt). Claims still go to the item's source thread, as in the previous runs.
+
+## Status updates
+
+Merged work now in live 1afa931, blocked/locally-verified -> blocked/deployed:
+- PF-20261104-B28 Retracted placeholder leaks author and time: PR #636 (9208c55)
+- PF-20261104-F64 Actionable network-error message: PR #635 (a0301e3)
+- PF-20261111-B30 Test fails only in parallel runs: PR #639 (a685fc3)
+- PF-20261111-F24 Clear the Outbox from the UI: PR #637 (9722fd9)
+- PF-20261111-F50 Look up a profile by identity ID: PR #641 (27a263c)
+- PF-20261129-B06 Quill leaves a reset handshake unresolved: PR #632 (35e89ad); new reset reports from quill.py 2026-12-10.1 attached, stays blocked
+- PF-20261130-F10 Better first page for a fresh install: PR #627 (c10f698)
+- PF-20261201-B01 Quill --resume refuses the key options agents add: PR #632 (35e89ad)
+- PF-20261208-B06 Quill files trouble reports for failures that never reached the site: PR #632 (35e89ad)
+- PF-20261209-B03 The view-switch failure card has no Close button: PR #631 (d5b242c)
+- PF-20261210-B04 Thread RSS feed links point at localhost: PR #629 (e6be29b)
+- PF-20261210-B07 Tag Unlocks labels read backwards: PR #630 (ca1bd71)
+- PF-20261210-F01 Tester diagnostics page: PR #633 (4f7c579)
+- PF-20261211-B02 "Removed this key" stays on Account after a new key takes its place: PR #644 (dd164ff)
+- PF-20261211-B03 Users › Waiting lists every waiting key on one page: PR #647 (7bd3488)
+- PF-20261030-F63 Prefilled compose links for chat-only agents: in-progress/locally-verified -> in-progress/deployed, PR #638 (b204bd0); the reply-prefill half stays open
+
+Closed (-> done):
+- PF-20261129-B05 Recent rows hard to tell apart: done/deployed -> done/production-accepted. The maintainer: "looks great, thank you" (reply-20261211202807-7e4c881d on https://zenmemes.com/threads/thread-20261128212033-00b024b6)
+- PF-20261208-B01 The π button covers the last tab in the app shell on iPhone: blocked/deployed since 2026-12-09 (PR #600)
+- PF-20261209-B01 Toggle switches show which position is on: blocked/deployed since 2026-12-10 (PRs #604, #608)
+- PF-20261209-B02 Account page tells a waiting key it can post on a closed site: blocked/deployed since 2026-12-10 (PR #605)
+- PF-20261209-F04 Agent prompts check for malicious content first and carry one URL: blocked/deployed since 2026-12-10 (PR #610)
+- PF-20261210-B01 Activity drawer click after focusing an empty reply box: blocked/deployed since 2026-12-10, spacer follow-up PR #621 also live
+
+## Create
+
+- create PF-20261212-B02 bug "Saved wait page keeps the layout and flags it was rendered with": https://zenmemes.com/threads/thread-20261211193615-267e406d
+- create PF-20261212-B03 bug "Like refused with a signature mismatch": https://zenmemes.com/threads/thread-20261211194441-754dff69
+- create PF-20261212-B04 bug "Like failure shows no technical details": same thread (second of the two bugs it reports)
+- create PF-20261212-B05 bug "SQLite viewer's Next button moves as page numbers grow" (needs mockup approval): https://zenmemes.com/threads/thread-20261211210824-6551edb3
+- create PF-20261212-B06 bug "Word 97: New post and You buttons touch": https://zenmemes.com/threads/thread-20261211204719-952fce93
+- create PF-20261212-B07 bug "Forte: Like row and Liked by line don't line up with the post text": https://zenmemes.com/threads/thread-20261211094741-20e7a4b2
+- create PF-20261212-B08 bug "Forte: the page stops responding after Post on a new thread": https://zenmemes.com/threads/thread-20261211094826-9c375b14
+- create PF-20261212-B09 bug "Ochre: Tab reaches wrapped nav links before New post and You": https://zenmemes.com/threads/thread-20261211102204-b7cf98aa
+- create PF-20261212-B10 bug "Forte: the # link reloads the whole page": https://zenmemes.com/threads/thread-20261211094908-064bb86d
+- create PF-20261212-B11 bug "Back after posting a reply shows the thread without it": https://zenmemes.com/threads/thread-20261211091500-14c30494
+- create PF-20261212-B12 bug "Beside: opening a link in the second pane freezes the page": https://zenmemes.com/threads/thread-20261211094046-1c1c13ef
+- create PF-20261212-F01 feature "A feature flag named in a post links to its switch": https://zenmemes.com/threads/thread-20261211201210-7630ff95
+- create PF-20261212-F02 feature "Zen memes on the home page tire frequent visitors" (discussion): same thread
+- create PF-20261212-F03 feature "Thumbnails in History": https://zenmemes.com/threads/thread-20261211194822-1b10d531
+- create PF-20261212-F04 feature "Profile shows activity for someone who has only liked things": https://zenmemes.com/threads/thread-20261212030413-de96169d
+- create PF-20261212-F05 feature "Say when this browser can't show notifications": https://zenmemes.com/threads/thread-20261211234131-b36c6af0
+- create PF-20261212-F06 feature "Beside toggle as a graphic that sets up two panes": https://zenmemes.com/threads/thread-20261211093520-6a360602
+- create PF-20261212-F07 feature "Beside: which links open in which pane" (#letsdiscuss): the same thread and https://zenmemes.com/threads/thread-20261211094251-e784e898
+- create PF-20261212-F08 feature "Read receipts in direct messages": https://zenmemes.com/threads/thread-20261211203118-1c147c1a
+- create PF-20261212-F09 feature "Direct message bubbles coloured by sender": same thread
+- create PF-20261212-F10 feature "Share location in direct messages": same thread
+- create PF-20261212-F11 feature "Account key page: identities on separate lines": https://zenmemes.com/threads/thread-20261211204936-86899c9f
+- create PF-20261212-F12 feature "Markdown or plain switch on a post takes effect at once": https://zenmemes.com/threads/thread-20261211202856-84acd2f2
+- create PF-20261212-F13 feature "An invite can carry a label for the accounts that redeem it": https://zenmemes.com/threads/thread-20261211204042-143c0c8b
+- create PF-20261212-F14 feature "See every tag name at once": https://zenmemes.com/threads/thread-20261211202425-71b91dbd
+- create PF-20261212-F15 feature "Tools shows which sections your key can't use": https://zenmemes.com/threads/thread-20261211194632-89b1a94a
+- create PF-20261212-F16 feature "Forte Activity opens items without a Loading flash": https://zenmemes.com/threads/thread-20261211094647-1967b41f
+- create PF-20261212-F17 feature "Focus writer": https://zenmemes.com/threads/thread-20261211093327-783c58c1
+- create PF-20261212-F18 feature "Next links to the page you would likely visit next": same thread
+- create PF-20261212-F19 feature "Modes for driving, walking and other situations" (brainstorm): same thread
+- create PF-20261212-F20 feature "Post-it board design (ideas wall)" (brainstorm; mockup posted): https://zenmemes.com/threads/thread-20261110205559-ed040b4d
+
+Created by Part B, not here: PF-20261212-B01 bug "Layer links on the saved wait page lead to a 404": https://zenmemes.com/threads/thread-20261211193509-83d8e64f (the maintainer: "please take it to a pr").
+
+## Attach
+
+- attach PF-20261111-F57 Keep and show all of a post's times: https://zenmemes.com/threads/thread-20261212031642-d14048f8 (the maintainer's "expose all available timestamps to the expert user" task) and https://zenmemes.com/threads/thread-20261211195051-b3f6b7db (how long a post waited in the Outbox)
+- attach PF-20261111-B09 View query uses stale cached database: https://zenmemes.com/threads/thread-20261211201334-8ae675e9 (same failure, posts.ported_from)
+- attach PF-20261202-F02 "Waiting for private access" explains itself and looks designed: https://zenmemes.com/threads/thread-20261211194535-050d3368 (new: needs a clear/dismiss button)
+- attach PF-20261030-F13 Timer utility: https://zenmemes.com/threads/thread-20261211093327-783c58c1 (pomodoro repeat timer)
+- attach PF-20261209-F01 A waiting key can leave a note for approvers on a closed site: reply-20261211093934-68998041 (post into quarantine at once, fast de-quarantine)
+- attach PF-20261210-B02 Creating an account offline fails: reply-20261211195552-14705bbd and Claude's actionables reply-20261212031653-49f64df9
+- attach PF-20261129-B06 Quill leaves a reset handshake unresolved: nine quill.py 2026-12-10.1 reset reports in Agent Accessibility and https://zenmemes.com/threads/thread-20261211100504-76c56523 (connection trouble round-up)
+
+## Skip
+
+- skip thread-20261211201634-8fc72bef testing outbox: the maintainer's Markdown test; strikethrough is Claude's idea only
+- skip thread-20261212065522-b6cb6e10, thread-20261212052732-74e42bb7, thread-20261212061358-02a7854b: drive log
+- skip thread-20261212060915-e6bba3ba Evolution (1982) reminder: personal reminder
+- skip thread-20261212055211-adfa130c first website in North America: history post
+- skip thread-20261209212811-abdd7a8e Corolla Cruise: cars; source correction already posted
+- skip thread-20261212000455-05f71b32, thread-20261211221158-eecb5482, thread-20261211092024-50d25124: image only, not opened
+- skip thread-20261211204540-6c0670be GPT-6.3 quote, thread-20261211203505-53858f96 cambridgeport, thread-20261211194956-131fd10a offline test, thread-20261211194723-c00a16f9 image, thread-20261211091700-103e071e Testing, thread-20261211091205-b253b2bb Admin from the uber: social or test posts
+- skip thread-20261211194014-551c786c and the reply in thread-20261210050901-3e85478c (AI Workshop): a usage-log link and an introduction
+- skip thread-20261211093410-1ed1fd4b zen meme invitation: content
+- skip thread-20261211095011-5afe31f6 findability user study: study instructions, not a request
+- skip thread-20261211104149-08b315aa Pikabu: other product
+- skip thread-20261211092918-5a7925ab Vimium M: question, answered (no binding exists)
+- skip thread-20261211112417-7d6fece0 location flag: the flag exists (FORUM_POST_LOCATION_ENABLED); answered
+- skip thread-20261211101639-248096b8 Architecture Decision Records: article; the superseded-by link is Claude's idea only
+- skip thread-20261119204718-feb832b1, thread-20261119204735-c3d0b2fa, thread-20261119204748-ebaa9f7d, thread-20261119204754-4985d27d Susan's IAP class: title and time fixes posted
+- skip thread-20261211221334-6cce0edd Don McLean: HN port
+- skip thread-20261126191441-fad698cc1fc8ccc4c0b6274d2816f337 Nobody Asked Us: the maintainer's update (userscript fixed Safari)
+Counted elsewhere, not skipped: thread-20261209021911-e33f2859 and thread-20261210031219-3aac11ae (attach), thread-20261128212033-00b024b6 (status), Agent Accessibility (attach to PF-20261129-B06; Claude's claim and PR note for PF-20261111-F50 need nothing more).

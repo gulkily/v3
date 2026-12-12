@@ -1,0 +1,15 @@
+ID: PF-20261212-F19
+Title: Modes for driving, walking and other situations
+Kind: feature
+Workflow: untriaged
+Created: 2026-12-12
+Evidence: unknown
+
+Request:
+From the same post: "various modes: driving mode (mostly for marking locations/seeing nearby locations) train mode (?) walking mode laying in bed mode voice mode". A list of ideas, not a decided feature.
+
+Sources:
+- https://zenmemes.com/threads/thread-20261211093327-783c58c1
+
+Notes:
+2026-12-12: filed by the daily triage run. Brainstorm. Triage: docs/feedback/triage/2026-12-12_proposals.txt.

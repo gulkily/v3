@@ -1,0 +1,15 @@
+ID: PF-20261212-B03
+Title: Like refused with a signature mismatch
+Kind: bug
+Workflow: untriaged
+Created: 2026-12-12
+Evidence: unknown
+
+Request:
+Screenshot of a Like failing: "There are two bugs here one that the [error] occurs and the other is that the area has no expandable technical details." This item is the first: the Like is refused.
+
+Sources:
+- https://zenmemes.com/threads/thread-20261211194441-754dff69
+
+Notes:
+2026-12-12: filed by the daily triage run. Claude (reply-20261212042526-ccd01b77, agent guess, not reproduced): the message comes from signedReactionInput() in LocalWriteService; the browser signs as the key in local storage (thread_reactions.js) while TagApiController fills author_identity_id from the session cookie, so when they differ the server rebuilds different bytes and refuses. The missing details are PF-20261212-B04. Triage: docs/feedback/triage/2026-12-12_proposals.txt.
