@@ -1,0 +1,15 @@
+ID: PF-20261212-F15
+Title: Tools shows which sections your key can't use
+Kind: feature
+Workflow: untriaged
+Created: 2026-12-12
+Evidence: unknown
+
+Request:
+"If I don't have full access, then it would be helpful [if] the tools pa[ge] indicated which sections I'm not going to have access to."
+
+Sources:
+- https://zenmemes.com/threads/thread-20261211194632-89b1a94a
+
+Notes:
+2026-12-12: filed by the daily triage run. Claude (reply-20261211201740-368bc37a): ToolsPageSupport::registry() is one list for everyone; suggested a needs value per entry (member, private access, operator, root) with dimmed entries and one line why. Triage: docs/feedback/triage/2026-12-12_proposals.txt.

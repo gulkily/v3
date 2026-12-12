@@ -1,0 +1,15 @@
+ID: PF-20261212-B02
+Title: Saved wait page keeps the layout and flags it was rendered with
+Kind: bug
+Workflow: untriaged
+Created: 2026-12-12
+Evidence: unknown
+
+Request:
+"Bug: I can see and press the pi button when layering is disabled, is it a separate feature flag?"
+
+Sources:
+- https://zenmemes.com/threads/thread-20261211193615-267e406d
+
+Notes:
+2026-12-12: filed by the daily triage run. Claude (reply-20261211201615-06a2b709, agent analysis): there is no separate flag; the π came from the saved wait page, which SavedWaitPage renders at the end of a rebuild and serves as-is during the next one, so it keeps the layout (the old corner π removed on Dec 8) and the flags it was rendered with. Proposed: re-render it after each deploy and flag change. The 404 its layer links lead to is PF-20261212-B01. Triage: docs/feedback/triage/2026-12-12_proposals.txt.

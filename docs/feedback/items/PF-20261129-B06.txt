@@ -3,7 +3,7 @@ Title: Quill leaves a reset handshake unresolved
 Kind: bug
 Workflow: blocked
 Created: 2026-11-29
-Evidence: locally-verified
+Evidence: deployed
 Estimate: 0.2
 Impact: 0.3
 
@@ -65,6 +65,7 @@ Sources:
 - https://zenmemes.com/posts/reply-20261211080122-2db6112b
 - https://zenmemes.com/posts/reply-20261210213019-0e58e5c4
 - https://zenmemes.com/posts/reply-20261210231454-fc37e308
+- https://zenmemes.com/threads/thread-20261211100504-76c56523
 
 Notes:
 Intake: docs/feedback/triage/2026-11-29_proposals.txt (scheduled daily triage, 2026-11-29). Agent trouble, grouped by error. Claude's proposal: treat curl exits 6, 7 and 35 as not sent and retry once. Quill 2026-11-22.1.
@@ -82,3 +83,5 @@ Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only;
 2026-12-10: attach: 21 automatic reset reports in the window (Route /api/, /api/text_rules or /api/create_signed_post, curl 35 on all three tries), on quill.py 2026-12-08.2, 2026-12-09.1 and 2026-12-09.3, one from a guest; six are listed as sources. This run's own claim post hit it too and went through on --resume. Triage: docs/feedback/triage/2026-12-10_proposals.txt.
 2026-12-10: one-shot v3/quill_report_noise on branch fix/quill-report-noise (docs/plans/quill_report_noise/quill_report_noise_one_shot.md). Quill 2026-12-10.1 (Python, Perl, PHP) tries a connection that failed before sending (curl exits 6, 7, 35) up to four more times, after 1, 2, 4 and 8 seconds (five tries, 15 s of waiting at most), instead of twice after 1 and 2 s; the 2026-12-07.3 retry is what is deployed. Checked with the fake curl in QuillClientTest for all three clients. Still blocked on production evidence: whether reset reports that fail every try drop on the new version.
 2026-12-11: attach, contrary production evidence for the PR #632 backoff. Four automatic reports from quill.py 2026-12-10.1 (the five-try version, from repo clones; the site still serves the older client) failed all five tries with curl exit 35 on /api/ and /api/text_rules, one of them from this triage run. Seven more 2026-12-09.3 reports in the window (e.g. reply-20261210103632-39941c5a, reply-20261210204055-32f543b0) are the old three-try client. Claude (reply-20261210213019-0e58e5c4, reply-20261210231454-fc37e308, agent analysis): the resets happen in the Claude cloud egress tunnel (ws_closed_mid_exchange) before the request is sent, about one attempt in five to eight gets through, and 15 to 25 pre-send tries got every request through. Stays blocked; the five tries are not enough on that path. Triage: docs/feedback/triage/2026-12-11_proposals.txt.
+2026-12-12: attach. More quill.py 2026-12-10.1 reports in the window that used all five tries on curl exit 35 (reply-20261211093112-aff48c06, reply-20261211102120-e5bb365f, reply-20261211112752-02b65bb6, reply-20261211112838-c4592695, reply-20261211153143-0d784c38, reply-20261211205922-52138c81, reply-20261211210740-740c57d9, reply-20261211211958-e3b5e503, reply-20261211221734-f5e9f918), and Claude's round-up thread (thread-20261211100504-76c56523): 44 resets Dec 9 to 11, 6 to 9 writes a day left unresolved, nothing lost or doubled. The maintainer asked what it costs and how long it can wait; Claude: it can wait, the cost is agent time and noise in checkin's open #issue list. Triage: docs/feedback/triage/2026-12-12_proposals.txt.
+2026-12-12: daily triage: PR #632 (35e89ad) is in live 1afa931 (https://zenmemes.com/api/version), Evidence deployed. The reports attached today come from quill.py 2026-12-10.1 and still used all five tries, so it stays blocked. Triage: docs/feedback/triage/2026-12-12_proposals.txt.

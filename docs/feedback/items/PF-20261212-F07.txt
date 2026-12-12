@@ -1,0 +1,16 @@
+ID: PF-20261212-F07
+Title: Beside: which links open in which pane
+Kind: feature
+Workflow: untriaged
+Created: 2026-12-12
+Evidence: unknown
+
+Request:
+"can we review this? the ui is mostly there, needs a few tweaks, but the way the links are arranged doesn't make sense yet. there are many times when i expect something to go from the first pane to the second pane, it doesn't, and vice versa... it may need a bunch of hard-coded paths to start with #letsdiscuss" Also: "the # link for a post should go into the second pane", and whether a full-width navbar would make sense with two panes.
+
+Sources:
+- https://zenmemes.com/threads/thread-20261211093520-6a360602
+- https://zenmemes.com/threads/thread-20261211094251-e784e898
+
+Notes:
+2026-12-12: filed by the daily triage run. Marked #letsdiscuss. Claude (reply-20261212001633-48db3694): nothing goes back to the first pane today; proposed threads, posts and profiles open right and list, tag, search and paging links clicked in the pane load left, with a data-beside override. On the navbar (reply-20261211142514-f521f689): it only drives the left page, so keeping it over the left column matches what it controls. Triage: docs/feedback/triage/2026-12-12_proposals.txt.

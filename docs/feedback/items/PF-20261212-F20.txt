@@ -1,0 +1,15 @@
+ID: PF-20261212-F20
+Title: Post-it board design (ideas wall)
+Kind: feature
+Workflow: untriaged
+Created: 2026-12-12
+Evidence: unknown
+
+Request:
+Brainstorm thread on where a post-it board design could live (ideas wall, welcome board, thank-you wall). On Dec 11 the maintainer asked: "could someone make a mockup of this, please?"
+
+Sources:
+- https://zenmemes.com/threads/thread-20261110205559-ed040b4d
+
+Notes:
+2026-12-12: filed by the daily triage run. Nothing decided. Claude posted a mockup (reply-20261211212018-b49ad9ca): a Wall nav item with Ideas / Welcome / Thank you tabs and tilted notes; suggested trying it as a theme on a tag page first. Triage: docs/feedback/triage/2026-12-12_proposals.txt.

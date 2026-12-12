@@ -1,7 +1,7 @@
 ID: PF-20261209-B02
 Title: Account page tells a waiting key it can post on a closed site
 Kind: bug
-Workflow: blocked
+Workflow: done
 Created: 2026-12-09
 Evidence: deployed
 
@@ -19,3 +19,4 @@ Notes:
 2026-12-09: filed by the daily triage run. Claude (reply-20261209031319-a11f6623, agent analysis): the line is hard-coded in templates/pages/account_key.php and nothing checks FORUM_APPROVED_MEMBERS_ONLY; with that flag on it should say the key is waiting for a member to approve it and link to /lobby/. The same post's wish for somewhere a waiting key can write is split into PF-20261209-F01. Triage: docs/feedback/triage/2026-12-09_proposals.txt.
 2026-12-09: one-shot v3/closed_site_waiting_copy on branch fix/closed-site-waiting-copy (docs/plans/closed_site_waiting_copy/closed_site_waiting_copy_one_shot.md), claimed in the item's thread (reply-20261209075710-c9a84b9f). With FORUM_APPROVED_MEMBERS_ONLY on, the waiting line reads "A member needs to approve this key before you can post."; checked by AccountKeyPageHooksTest and in headless Chromium on a local closed-site server. Blocked on review and deployment; the triage record that filed this item is in the 2026-12-09 triage PR.
 2026-12-10: daily triage: PR #605 (508b2a5) is in live e99985c, Evidence deployed. zenmemes.com is an open site, so the closed-site line needs a check on a closed instance. Triage: docs/feedback/triage/2026-12-10_proposals.txt.
+2026-12-12: closed by the maintainer's rule (docs/feedback/triage/2026-12-09_completion_applied.txt): merged, deployed and quiet for more than a day. Evidence stays deployed; reopen if it misbehaves. The maintainer's new reply on the thread (quarantined posting) is attached to PF-20261209-F01. Triage: docs/feedback/triage/2026-12-12_proposals.txt.

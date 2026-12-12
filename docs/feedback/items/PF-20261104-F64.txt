@@ -3,7 +3,7 @@ Title: Actionable network-error message
 Kind: feature
 Workflow: blocked
 Created: 2026-11-04
-Evidence: locally-verified
+Evidence: deployed
 Estimate: 0.1
 Impact: 0.2
 
@@ -18,3 +18,4 @@ Source does not identify the operation; do not invent a cause.
 Intake: docs/feedback/triage/2026-11-04_proposals.txt (approved by maintainer 2026-11-04). Local snapshot review only; reported runtime/device conditions were not replayed.
 Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only; impact awaits the maintainer): effort 0.1, impact 0.2. Error copy everyone sees.
 2026-12-11: Built on branch fix/network-error-message (record docs/plans/network_error_message/network_error_message_one_shot.md). failure_details.js now loads on every page and recognizes the browsers' no-answer wording ("Load failed", "Failed to fetch", "NetworkError when attempting to fetch resource.") and timeouts: the status line says "Couldn't reach the server. Check your connection and try again." (or "The server took too long to answer. Try again.") with the browser's words in Details. Used on Like and the Tools status lines named in the record; server messages unchanged. Blocked pending deploy and a look on a real device; the operation in the original report is still unknown, so check it is among the covered ones.
+2026-12-12: daily triage: PR #635 (a0301e3) is in live 1afa931 (https://zenmemes.com/api/version), Evidence deployed. Triage: docs/feedback/triage/2026-12-12_proposals.txt.
