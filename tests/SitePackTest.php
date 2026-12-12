@@ -28,7 +28,8 @@ final class SitePackTest
         // The profile passes the same checks as a built-in one, once its themes are known (Stage 3).
         assertSame(['name', 'label', 'mode', 'counterpart', 'stylesheet'], array_keys($pack->themes()[0]));
         assertSame('garden', $pack->themes()[1]['stylesheet'], 'Garden Night shares its counterpart\'s file');
-        assertSame(['themes/garden.css', 'favicon.png'], $pack->assets());
+        assertSame(['themes/garden.css', 'favicon.png', 'fonts/testsans.woff2'], $pack->assets(), 'font files are served; licences are not');
+        assertSame([['family' => 'Test Sans', 'file' => 'testsans.woff2', 'weight' => '100 900', 'style' => 'normal', 'licence' => 'fonts/OFL.txt']], $pack->fonts());
         assertSame(2, count($pack->about()['paragraphs'] ?? []));
         assertSame('Come back in a minute.', $pack->value('Busy-Text'));
         assertSame(null, $pack->value('Nope'));
@@ -80,6 +81,49 @@ final class SitePackTest
         }
     }
 
+    public function testFontLinesAreCheckedWithTheirLine(): void
+    {
+        $root = sys_get_temp_dir() . '/site-pack-fonts-' . bin2hex(random_bytes(6));
+        try {
+            exec('cp -r ' . escapeshellarg(self::GOOD) . ' ' . escapeshellarg($root));
+            file_put_contents($root . '/fonts/notwoff.woff2', 'OTTO' . str_repeat("\0", 60));
+            file_put_contents($root . '/fonts/huge.woff2', 'wOF2' . str_repeat("\0", SitePack::FONT_MAX_BYTES));
+            file_put_contents($root . '/pack.txt', implode("\n", [
+                'Font: Missing | gone.woff2 | 400 | normal | fonts/OFL.txt',
+                'Font: Fake | notwoff.woff2 | 400 | normal | fonts/OFL.txt',
+                'Font: Huge | huge.woff2 | 400 | normal | fonts/OFL.txt',
+                'Font: Unlicensed | testsans.woff2 | 400 | normal | LICENCE.txt',
+                'Font: Bad"Name | testsans.woff2 | 400 | normal | fonts/OFL.txt',
+                'Font: Heavy | testsans.woff2 | 900 100 | normal | fonts/OFL.txt',
+                'Font: Slanted | testsans.woff2 | 400 | oblique | fonts/OFL.txt',
+                'Font: Short | testsans.woff2 | 400',
+                'Font: Otf | test.otf | 400 | normal | fonts/OFL.txt',
+                'Font: Again | testsans.woff2 | 400 | normal | fonts/OFL.txt',
+                '',
+            ]) . file_get_contents(self::GOOD . '/pack.txt'));
+            $pack = SitePack::fromDirectory($root);
+            $problems = implode("\n", $pack->problems());
+            foreach ([
+                "pack.txt line 1: font file 'fonts/gone.woff2' is not in the pack.",
+                "pack.txt line 2: 'fonts/notwoff.woff2' is not a WOFF2 font",
+                "pack.txt line 3: 'fonts/huge.woff2' is 513 KB; a pack font may be at most 512 KB.",
+                "pack.txt line 4: licence file 'LICENCE.txt' is not in the pack",
+                "pack.txt line 5: font family 'Bad\"Name' must be letters, digits, spaces and hyphens.",
+                "pack.txt line 6: font weight '900 100' must be one number",
+                "pack.txt line 7: font style must be normal or italic, not 'oblique'.",
+                "pack.txt line 8: a Font line is",
+                "pack.txt line 9: font file 'test.otf' must be a .woff2 file name",
+                // Line 10 is good; the fixture's own Font line for the same file comes later.
+                "font file 'testsans.woff2' is listed twice; keep one Font line for it.",
+            ] as $expected) {
+                assertStringContains($expected, $problems);
+            }
+            assertSame(false, $pack->isUsable(), 'a bad Font line stops the pack, so the site shows plain with the problem in Tools');
+        } finally {
+            exec('rm -rf ' . escapeshellarg($root));
+        }
+    }
+
     public function testPackCheckCommandReportsAndSetsItsExitStatus(): void
     {
         $run = static function (string $arguments): array {
@@ -91,6 +135,7 @@ final class SitePackTest
         assertStringContains('Status: ok', $output);
         assertStringContains('Site-ID: testgarden', $output);
         assertStringContains('Theme: gardennight | Garden Night | dark | garden (themes/garden.css)', $output);
+        assertStringContains('Font: Test Sans | fonts/testsans.woff2 | 100 900 | normal (licence fonts/OFL.txt)', $output);
         [$status, $output] = $run('check ' . escapeshellarg(self::BROKEN));
         assertSame(1, $status);
         assertStringContains('Problem: pack.txt line 3:', $output);

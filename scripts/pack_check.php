@@ -44,6 +44,11 @@ if ($pack->isUsable()) {
     $about = $pack->about();
     $lines[] = 'About: ' . ($about === null ? 'none (about.txt absent)' : count($about['paragraphs']) . ' paragraph(s), ' . count($about['links']) . ' link(s)');
     $lines[] = 'Favicon: ' . ($pack->value('Favicon') ?? 'none');
+    foreach ($pack->fonts() as $font) {
+        $lines[] = 'Font: ' . $font['family'] . ' | fonts/' . $font['file'] . ' | ' . $font['weight'] . ' | ' . $font['style']
+            . ' (licence ' . $font['licence'] . ')';
+    }
+    if ($pack->fonts() === []) $lines[] = 'Fonts: none (the site uses the system font stack)';
     $lines[] = 'Assets: ' . implode(', ', $pack->assets());
 } else {
     $lines[] = 'Status: ' . count($pack->problems()) . ' problem(s); the site would show plain until they are fixed';
