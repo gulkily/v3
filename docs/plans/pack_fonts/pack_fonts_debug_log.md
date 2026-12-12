@@ -32,3 +32,19 @@
 
 **Uncertain assessments**
 - The Step 1 decisions had no separate answers. Step 2 states them as requirements, and the user can still change them here.
+
+## 2026-12-12 · Step 3
+*— Claude · 2026-12-12 UTC · Model: claude-opus-5-5*
+
+**Necessary/useful instructions**
+- `step3_development_plan_do.md` "include a stage that replays each reported failure": Stage 4 replays the four `pack check` faults through the ordinary command, not only unit tests. Retain.
+- `CONTRIBUTING.md` "Feature flag presentation order": it puts the new flag at the end of the Forum experience list, not beside the theme flags as Step 1 suggested. Retain; the handoff says so.
+
+**Redundant/unnecessary instructions**
+- No supported findings.
+
+**Inapplicable instructions**
+- Documentation-only scope rules.
+
+**Uncertain assessments**
+- Stage 4's browser check proves the font request, not the rendered glyphs, because the fixture is not a real font. Real glyphs are checked in the Study Hall pack, outside this cycle.
