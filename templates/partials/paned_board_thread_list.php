@@ -53,6 +53,10 @@ $tabStopAssigned = false;
     <span class="paned-list-score-head" aria-sort="<?= $ariaSort('score') ?>"><button type="button" class="paned-sort-button" data-paned-sort-column="score">Score</button></span>
   </div>
   <div class="paned-list-body" data-paned-board-list-body role="listbox" aria-label="Threads">
+<?php
+// One line per row and no sort attributes: paned_board_reader.js sorts from
+// the cells themselves. A site like qdb.us sends 15,000 of these rows.
+?>
 <?php foreach ($threads as $thread): ?>
 <?php
 $tags = $threadTags($thread);
@@ -63,26 +67,7 @@ if ($isTabStop) {
     $tabStopAssigned = true;
 }
 ?>
-    <div
-      class="paned-list-row<?= $isSelected ? ' paned-list-row--selected' : '' ?>"
-      data-paned-thread-id="<?= $e($thread['root_post_id']) ?>"
-      data-paned-thread-tags="<?= $e(implode(',', $tags)) ?>"
-      data-paned-sort-subject="<?= $e(mb_strtolower($threadTitle($thread))) ?>"
-      data-paned-sort-from="<?= $e(mb_strtolower($authorText($thread))) ?>"
-      data-paned-sort-date="<?= $e((string) ($thread['root_post_created_at'] ?? '')) ?>"
-      data-paned-sort-replies="<?= (int) ($thread['reply_count'] ?? 0) ?>"
-      data-paned-sort-score="<?= (int) ($thread['score_total'] ?? 0) ?>"
-      role="option"
-      aria-selected="<?= $isSelected ? 'true' : 'false' ?>"
-      tabindex="<?= $isTabStop ? '0' : '-1' ?>"
-      <?= $visible ? '' : 'hidden' ?>
-    >
-      <span class="paned-list-subject"><?= $e($threadTitle($thread)) ?></span>
-      <span class="paned-list-from"><?= $e($authorText($thread)) ?></span>
-      <span class="paned-list-date"><?= $relativeTimestamp((string) ($thread['root_post_created_at'] ?? '')) ?></span>
-      <span class="paned-list-replies"><?= (int) $thread['reply_count'] ?></span>
-      <span class="paned-list-score"><?= (int) ($thread['score_total'] ?? 0) ?></span>
-    </div>
+    <div class="paned-list-row<?= $isSelected ? ' paned-list-row--selected' : '' ?>" data-paned-thread-id="<?= $e($thread['root_post_id']) ?>" data-paned-thread-tags="<?= $e(implode(',', $tags)) ?>" role="option" aria-selected="<?= $isSelected ? 'true' : 'false' ?>" tabindex="<?= $isTabStop ? '0' : '-1' ?>"<?= $visible ? '' : ' hidden' ?>><span class="paned-list-subject"><?= $e($threadTitle($thread)) ?></span><span class="paned-list-from"><?= $e($authorText($thread)) ?></span><span class="paned-list-date"><?= $relativeTimestamp((string) ($thread['root_post_created_at'] ?? '')) ?></span><span class="paned-list-replies"><?= (int) $thread['reply_count'] ?></span><span class="paned-list-score"><?= (int) ($thread['score_total'] ?? 0) ?></span></div>
 <?php endforeach; ?>
   </div>
 </div>

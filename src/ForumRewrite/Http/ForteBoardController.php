@@ -49,7 +49,10 @@ final class ForteBoardController
         string $requestedCreatedPostId = '',
     ): string {
         $pdo = $this->routeServices->pdo();
-        $threads = ThreadRepository::fetchThreads($pdo);
+        // List rows carry no root post body; the selected thread's full row
+        // comes from byId() below. On qdb.us's 15,000 threads the bodies
+        // were most of the board query's memory and time.
+        $threads = ThreadRepository::fetchListThreads($pdo);
         $tagGroups = TagGrouping::byTag($threads);
         $selection = $this->resolveSelection($threads, $tagGroups, $requestedTag, $requestedSelected);
         $selectedTag = $selection['tag'];
@@ -72,12 +75,7 @@ final class ForteBoardController
         $viewerProfile = ($this->resolveViewerProfile)();
         $selectedThread = $extraThread;
         if ($selectedThread === null && $selectedThreadId !== '') {
-            foreach ($threads as $thread) {
-                if ((string) $thread['root_post_id'] === $selectedThreadId) {
-                    $selectedThread = $thread;
-                    break;
-                }
-            }
+            $selectedThread = ThreadRepository::byId($pdo, $selectedThreadId);
         }
         $selectedThreadData = $selectedThread !== null
             ? $this->threadArticleData($selectedThread, $requestedCreatedPostId, $viewerProfile)
