@@ -70,3 +70,22 @@ Branch `plans/quill-report-site` from `3ea878d`. Planning commits verified: Step
 - Estimate details: original scope as planned.
 
 *— Claude · 2026-12-12 UTC · Model: claude-opus-5-5 (configured)*
+
+## Stage 4 - Same behavior in quill.pl and quill.php
+
+**Original estimate: 0.12**
+
+**Retrospective stage-work assessment: 0.12**
+
+- Changes:
+  - `public/quill.pl`: new `ReportThreadFor`; `ReportTroubleNow` follows Stage 3's rules (default on, quiet retries, no request after a clean write). Version 2026-12-12; help text.
+  - `public/quill.php`: new `reportThreadFor`; `reportTroubleNow` the same. Version 2026-12-12; help text.
+  - `tests/QuillClientTest.php`: new `testReportsStayOnTheirOwnSite` for all three clients: a bare ID of a thread that exists on the site is ignored with the notice; the site answers `Report-Thread: none`; a pair naming a thread not on the site is refused; no commit is made; both reports are kept.
+- Verification:
+  - `./v3 test --smoke QuillClientTest`: 548 run, 548 passed (all three clients). Full suite not run.
+  - `perl -c public/quill.pl`, `php -l public/quill.php`: OK.
+- Notes:
+  - Under the 50-line split threshold per client, so one commit.
+- Estimate details: original scope as planned; no revisions.
+
+*— Claude · 2026-12-12 UTC · Model: claude-opus-5-5 (configured)*
