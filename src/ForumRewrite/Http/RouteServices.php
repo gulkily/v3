@@ -904,10 +904,25 @@ final class RouteServices
         echo json_encode($payload, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | ($pretty ? JSON_PRETTY_PRINT : 0)) . "\n";
     }
 
-    public function sendXml(string $xml, int $statusCode): void
+    public function sendFeed(string $xml, int $statusCode): void
     {
+        // Feed readers poll; answer a repeat poll with 304. Same privacy headers as pages.
+        $etag = HtmlResponseCache::etag($xml);
+        $modified = AtomFeed::lastModified($xml);
+        $headers = [
+            'Content-Type: ' . AtomFeed::CONTENT_TYPE,
+            'Cache-Control: private, no-cache, must-revalidate, max-age=0',
+            'Vary: Cookie',
+            'ETag: ' . $etag,
+            ...($modified !== null ? ['Last-Modified: ' . gmdate('D, d M Y H:i:s', $modified) . ' GMT'] : []),
+        ];
+        if ($statusCode === 200 && AtomFeed::unchangedFor($xml, $etag)) {
+            http_response_code(304);
+            foreach ($headers as $value) header($value);
+            return;
+        }
         http_response_code($statusCode);
-        header('Content-Type: application/rss+xml; charset=utf-8');
+        foreach ($headers as $value) header($value);
         echo $xml;
     }
 

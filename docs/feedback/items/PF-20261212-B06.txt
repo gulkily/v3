@@ -1,0 +1,15 @@
+ID: PF-20261212-B06
+Title: Word 97: New post and You buttons touch
+Kind: bug
+Workflow: untriaged
+Created: 2026-12-12
+Evidence: unknown
+
+Request:
+"i think the new post/you buttons need more padding on word 97 theme, they're touching adjacent buttons, which is different from most other things on this theme"
+
+Sources:
+- https://zenmemes.com/threads/thread-20261211204719-952fce93
+
+Notes:
+2026-12-12: filed by the daily triage run. Claude (reply-20261211221520-ffa4a64c): below 62rem reading-margins.css sets .site-header-actions to display: contents, and Word 97 gives .site-header--app gap: 0 (theme-word97.css around line 130), so the two bevels touch; a column gap on that header would fix it. Triage: docs/feedback/triage/2026-12-12_proposals.txt.

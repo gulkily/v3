@@ -12,8 +12,11 @@ Keep when an offline post was written, and show a post's several times (Created-
 
 Sources:
 - https://zenmemes.com/posts/thread-20261111143240-ef27f061
+- https://zenmemes.com/threads/thread-20261212031642-d14048f8
+- https://zenmemes.com/threads/thread-20261211195051-b3f6b7db
 
 Notes:
 Intake: docs/feedback/triage/2026-11-11_proposals.txt (approved by maintainer 2026-11-14). Local snapshot review only; reported runtime/device conditions were not replayed.
 Written up by Claude.
 Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only; impact awaits the maintainer): effort 0.3, impact 0.05. Metadata display.
+2026-12-12: attach. The maintainer asked for a task "to expose all available timestamps to the expert user ... anytime something has more than one timestamp, expose it"; Claude filed it as thread-20261212031642-d14048f8 (show each time in the advanced layer, labeled; offline posts sent from Outbox show only their arrival via effectivePostCreatedAt(); keys and edited posts next). Also: "It would be nice to see if a message was queued in the outbox for a while and what's the time difference" (thread-20261211195051-b3f6b7db; Claude, reply-20261211201927-17b0a745: the Outbox card shows Created and Last updated as raw ISO strings; print the wait in words). Triage: docs/feedback/triage/2026-12-12_proposals.txt.

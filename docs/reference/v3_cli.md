@@ -988,6 +988,14 @@ and rebuilds affected artifacts.
 - `artifact_root` — static HTML output directory to rebuild after archiving
 - `archive_path` — output path for the `.tar.gz`; defaults to a generated path under the project's archive directory
 
+## Check a site pack
+
+```
+./v3 pack check [path]
+```
+
+Reads a [site pack](site_pack.md) without a server and prints what it holds (site, themes and their stylesheets, About, icon, the files it serves) or each mistake with its file and line, plus the pack's Git commit. Exit status 0 when usable, 1 when it has problems, 2 for a usage error. With no path it checks the pack `FORUM_SITE_PACK` names.
+
 ## Manage the private LLM config
 
 ```

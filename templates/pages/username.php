@@ -112,6 +112,9 @@ $firstLine = static function (string $body): string {
   })();
 </script>
 <?php endif; ?>
+<?php if (($feedPath ?? null) !== null): ?>
+  <p class="meta person-feed-link<?= \ForumRewrite\View\LayerSetting::cls('advanced') ?>"><a href="<?= $e($feedPath) ?>">RSS</a></p>
+<?php endif; ?>
 <?php if ($viewerIsOperator): ?>
   <p class="meta"><a href="/tools/user-access/accounts/<?= $e($usernameToken) ?><?= $historyOffset > 0 ? '?key_offset=' . $historyOffset : '' ?>#account-keys">Manage access</a></p>
 <?php endif; ?>

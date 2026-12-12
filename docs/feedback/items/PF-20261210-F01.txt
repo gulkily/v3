@@ -3,7 +3,7 @@ Title: Tester diagnostics page
 Kind: feature
 Workflow: blocked
 Created: 2026-12-10
-Evidence: locally-verified
+Evidence: deployed
 
 Request:
 "as a tester, i want an easy diagnostics page to attach what browser im usig to everything else i do on the site for diagnostics help. please use pollyanna browser test page for reference http://ilyagulko.com/jstest1.html". The maintainer on Claude's reply: "i like your plan, please make a pr of it".
@@ -16,3 +16,4 @@ Sources:
 Notes:
 2026-12-10: filed by the daily triage run. The thread starter is a guest tester; the maintainer asked for a PR on Claude's reply (reply-20261209201508-d19fd932): reuse the key: value Details format from failure_details.js for one block to paste into a thread, and keep the page basic-first (no service worker, no wasm) so it loads when the rest of the site won't. /offline/ already has a connection/service worker/cache check panel. Not yet built; no plan exists. The freeze in the same thread is PF-20261210-B06. Triage: docs/feedback/triage/2026-12-10_proposals.txt.
 2026-12-10: built as one-shot v3/tester_diagnostics on branch feat/tester-diagnostics (record docs/plans/tester_diagnostics/tester_diagnostics_one_shot.md): /diagnostics/, Tools > Browser check, a basic-first page with one copyable key: value block of what the server and the browser report, linked to /offline/. Focused tests and the smoke set pass; not checked in a real browser. Awaiting review and deployment.
+2026-12-12: daily triage: PR #633 (4f7c579) is in live 1afa931 (https://zenmemes.com/api/version), Evidence deployed. Triage: docs/feedback/triage/2026-12-12_proposals.txt.

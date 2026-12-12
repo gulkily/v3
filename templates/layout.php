@@ -407,6 +407,9 @@
   <link rel="apple-touch-startup-image" media="<?= $e($launchImage['media']) ?>" href="<?= $e($launchImage['href']) ?>">
 <?php endforeach; ?>
   <link rel="alternate" type="text/plain" href="/llms.txt" title="Agent guide">
+<?php if (($feedPath ?? null) !== null): ?>
+  <link rel="alternate" type="application/atom+xml" href="<?= $e($feedPath) ?>" title="<?= $e($title) ?>">
+<?php endif; ?>
   <script>
     window.__forumAssetPaths = <?= json_encode($browserRuntimeAssetPaths, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR) ?>;
     window.forumBrowserIdentityOptions = {

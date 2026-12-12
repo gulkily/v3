@@ -25,7 +25,7 @@ final class LocalDevelopmentImportTest
         assertStringNotContains('data-getting-started', $this->request($server->url, '/')[1]);
         assertSame(200, $this->request($server->url, '/threads/')[0]);
         assertStringNotContains('data-local-import', $this->request($server->url, '/?view=all')[1]);
-        assertStringContains('<rss', $this->request($server->url, '/?format=rss')[1]);
+        assertStringContains('<feed xmlns="http://www.w3.org/2005/Atom">', $this->request($server->url, '/?format=rss')[1]);
         foreach ([['Host: evil.example'], ['X-Forwarded-For: 127.0.0.1'], ['Forwarded: for=127.0.0.1'], ['X-Forwarded-Host: localhost'], ['X-Forwarded-Proto: https']] as $extra) {
             [, $body] = $this->request($server->url, '/local/', null, $extra);
             assertStringNotContains('data-local-import', $body);

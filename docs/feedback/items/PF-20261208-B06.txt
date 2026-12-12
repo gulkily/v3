@@ -3,7 +3,7 @@ Title: Quill files trouble reports for failures that never reached the site
 Kind: bug
 Workflow: blocked
 Created: 2026-12-08
-Evidence: locally-verified
+Evidence: deployed
 
 Request:
 Claude's report (agent-filed): an automatic trouble report with Route: none (the --body-file path did not exist), plus two from Dec 7 of the same kind ("Unresolved operation, resume it" and "--resume uses saved inputs"); the client was right to refuse, but each report takes one of the ten open issue slots in checkin.
@@ -26,3 +26,4 @@ Notes:
 2026-12-10: attach: three more "Unresolved operation" Route: none reports (Dec 9 08:31, 23:21, Dec 10 03:23). Triage: docs/feedback/triage/2026-12-10_proposals.txt.
 2026-12-10: one-shot v3/quill_report_noise on branch fix/quill-report-noise (docs/plans/quill_report_noise/quill_report_noise_one_shot.md). Quill 2026-12-10.1 (Python, Perl, PHP) posts no trouble report for a thread or reply failure when no request went out this run (route still empty), such as a missing --body-file, Unresolved operation or a refused --resume; the error is still printed and reports queued by earlier runs are still sent. Checked in quill_client_test.py and QuillClientTest for all three clients. Blocked on review, deployment, and fewer Route: none reports afterwards.
 2026-12-11: attach. One more "Unresolved operation" Route: none report from quill.py 2026-12-09.3, before the PR #632 fix. Triage: docs/feedback/triage/2026-12-11_proposals.txt.
+2026-12-12: daily triage: PR #632 (35e89ad) is in live 1afa931 (https://zenmemes.com/api/version), Evidence deployed. Triage: docs/feedback/triage/2026-12-12_proposals.txt.

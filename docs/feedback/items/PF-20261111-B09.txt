@@ -13,8 +13,10 @@ View query on the front page fails with "no such column: posts.body_format" beca
 Sources:
 - https://zenmemes.com/posts/thread-20261105203031-f45eb3a4
 - https://zenmemes.com/posts/reply-20261105225922-8d52151c
+- https://zenmemes.com/threads/thread-20261211201334-8ae675e9
 
 Notes:
 Intake: docs/feedback/triage/2026-11-11_proposals.txt (approved by maintainer 2026-11-14). Local snapshot review only; reported runtime/device conditions were not replayed.
 Written up by ChatGPT; the maintainer identified the cause. The maintainer noted the report's GitHub issue link is a mistake (GitHub issues are not used).
 Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only; impact awaits the maintainer): effort 0.3, impact 0.1. Operator tool.
+2026-12-12: attach. Same failure on the query viewer (screenshot, #bug #regression). Claude (reply-20261212012206-8c0514f9): the live download is schema 59 with posts.ported_from; sqlite_viewer.js keeps the first download in Cache Storage and its compatibility check looks only for tables, not columns; "Refresh saved database" fixes it on that device, and the saved copy's schema version could be compared instead. Triage: docs/feedback/triage/2026-12-12_proposals.txt.

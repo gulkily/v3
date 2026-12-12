@@ -26,3 +26,6 @@ public/.high-traffic-assets
 public/.published-images
 public/assets/tour/
 __pycache__/
+
+# A site pack's stylesheets and icon, copied in from FORUM_SITE_PACK (ActiveSitePack).
+public/assets/pack-*

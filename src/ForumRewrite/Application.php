@@ -261,7 +261,7 @@ final class Application
 
         if ($securityReviewRequest) {
             if (!$this->routeServices()->securityReviewAllowed()) {
-                if (!str_starts_with($path, '/api/') && ($query['format'] ?? '') !== 'rss') {
+                if (!str_starts_with($path, '/api/') && !\ForumRewrite\Http\AtomFeed::requested($query)) {
                     $this->sendHtml($this->routeServices()->renderPageTemplate(
                         'access_history_auth.php',
                         ['canSignIn' => $this->viewerSessions()->identityId() === '', 'authReturnTo' => $path . '?view=security', 'viewerProfile' => null],
@@ -274,7 +274,7 @@ final class Application
                 }
                 return;
             }
-            if (($query['format'] ?? '') === 'rss') {
+            if (\ForumRewrite\Http\AtomFeed::requested($query)) {
                 $this->sendText("Operator security review is available as an authenticated page, not an RSS feed.\n", 406, $this->routeServices()->noStoreHeaders());
                 return;
             }
@@ -855,8 +855,8 @@ final class Application
         }
 
         if ($path === '/' || $path === '' || $path === '/threads/' || $path === '/threads') {
-            if (($query['format'] ?? null) === 'rss') {
-                $this->sendXml(
+            if (\ForumRewrite\Http\AtomFeed::requested($query)) {
+                $this->sendFeed(
                     $this->qdbExperience()->isEnabled()
                         ? $this->qdbExperience()->rss()
                         : $this->boardPageController()->rss(),
@@ -1258,8 +1258,8 @@ final class Application
         }
 
         if ($path === '/activity/' || $path === '/activity') {
-            if (($query['format'] ?? null) === 'rss') {
-                $this->sendXml($this->activityPageController()->rss((string) ($query['view'] ?? 'all')), 200);
+            if (\ForumRewrite\Http\AtomFeed::requested($query)) {
+                $this->sendFeed($this->activityPageController()->rss((string) ($query['view'] ?? 'all')), 200);
                 return;
             }
 
@@ -1556,14 +1556,14 @@ final class Application
         }
 
         if (preg_match('#^/threads/([^/]+)/?$#', $path, $matches) === 1) {
-            if (($query['format'] ?? null) === 'rss') {
-                $xml = $this->threadAndPostPageController()->threadRss($matches[1]);
+            if (\ForumRewrite\Http\AtomFeed::requested($query)) {
+                $xml = $this->threadAndPostPageController()->threadFeed($matches[1]);
                 if ($xml === null) {
                     $this->notFound();
                     return;
                 }
 
-                $this->sendXml($xml, 200);
+                $this->sendFeed($xml, 200);
                 return;
             }
 
@@ -1727,6 +1727,15 @@ final class Application
         }
 
         if (preg_match('#^/user/([^/]+)/?$#', $path, $matches) === 1) {
+            if (\ForumRewrite\Http\AtomFeed::requested($query)) {
+                $xml = $this->profilePageController()->usernameFeed($matches[1]);
+                if ($xml === null) {
+                    $this->notFound();
+                    return;
+                }
+                $this->sendFeed($xml, 200);
+                return;
+            }
             $html = $this->profilePageController()->username($matches[1], $query);
             if ($html === null) {
                 $this->notFound();
@@ -3249,7 +3258,7 @@ final class Application
             || $this->authenticatedViewerProfile() !== null
             || str_starts_with($path, '/api')
             || str_starts_with($path, '/downloads/')
-            || (($query['format'] ?? null) === 'rss')
+            || (\ForumRewrite\Http\AtomFeed::requested($query))
         ) {
             return false;
         }
@@ -3789,9 +3798,9 @@ final class Application
         $this->routeServices()->sendJson($payload, $statusCode, $headers);
     }
 
-    private function sendXml(string $xml, int $statusCode): void
+    private function sendFeed(string $xml, int $statusCode): void
     {
-        $this->routeServices()->sendXml($xml, $statusCode);
+        $this->routeServices()->sendFeed($xml, $statusCode);
     }
 
     private function sendRedirect(string $location, string $message, int $statusCode = 303, array $headers = [], string $activeSection = 'compose'): void

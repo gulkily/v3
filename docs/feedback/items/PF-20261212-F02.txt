@@ -1,0 +1,15 @@
+ID: PF-20261212-F02
+Title: Zen memes on the home page tire frequent visitors
+Kind: feature
+Workflow: untriaged
+Created: 2026-12-12
+Evidence: unknown
+
+Request:
+A guest asked an operator to turn FORUM_ZEN_STRIP_ENABLED off. The maintainer: "i'll take care of this, though we should talk about it in the future. i agree that the feature is annoying for a frequent tester and/or someone who is visiting the site repeatedly by typing in the home url"
+
+Sources:
+- https://zenmemes.com/threads/thread-20261211201210-7630ff95
+
+Notes:
+2026-12-12: filed by the daily triage run. A discussion to have, not a decided change. Triage: docs/feedback/triage/2026-12-12_proposals.txt.

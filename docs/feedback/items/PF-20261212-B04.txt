@@ -1,0 +1,15 @@
+ID: PF-20261212-B04
+Title: Like failure shows no technical details
+Kind: bug
+Workflow: untriaged
+Created: 2026-12-12
+Evidence: unknown
+
+Request:
+Same report: "the area has no expandable technical details" under the Like error.
+
+Sources:
+- https://zenmemes.com/threads/thread-20261211194441-754dff69
+
+Notes:
+2026-12-12: filed by the daily triage run. AGENTS.md error-message rule applies (closed, copyable Details naming the step, error and conditions). Claude suggested the check name the field that differs and put both identity IDs in the details. Related: PF-20261212-B03. Triage: docs/feedback/triage/2026-12-12_proposals.txt.

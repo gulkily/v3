@@ -1,7 +1,7 @@
 ID: PF-20261209-B01
 Title: Toggle switches show which position is on
 Kind: bug
-Workflow: blocked
+Workflow: done
 Created: 2026-12-09
 Evidence: deployed
 
@@ -18,3 +18,4 @@ Notes:
 2026-12-09: fix on branch fix/toggle-switch-clarity (PR #604); browser test 40 theme/palette cases, composer browser tests and the smoke set pass; awaiting review and deployment.
 2026-12-09: after the merge, review found the ink fill reads as pressed in LCD; follow-up PR #608 changes the on fill to a pale ok wash.
 2026-12-10: daily triage: PRs #604 (c440ea0) and #608 (efebb5c) are in live e99985c (https://zenmemes.com/api/version), Evidence deployed. Still waits on a look at the switches in the reported themes. Triage: docs/feedback/triage/2026-12-10_proposals.txt.
+2026-12-12: closed by the maintainer's rule (docs/feedback/triage/2026-12-09_completion_applied.txt): merged, deployed and quiet for more than a day. Evidence stays deployed; reopen if it misbehaves. Triage: docs/feedback/triage/2026-12-12_proposals.txt.

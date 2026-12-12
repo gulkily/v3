@@ -1,0 +1,15 @@
+ID: PF-20261212-F05
+Title: Say when this browser can't show notifications
+Kind: feature
+Workflow: untriaged
+Created: 2026-12-12
+Evidence: unknown
+
+Request:
+"Loving the fallback notifications on lichess.org" (screenshot)
+
+Sources:
+- https://zenmemes.com/threads/thread-20261211234131-b36c6af0
+
+Notes:
+2026-12-12: filed by the daily triage run. Claude (reply-20261212012225-af82de76): Preferences hides the whole Notifications row when there is no PushManager, so an iPhone Safari tab gets no hint; a line pointing to Add to Home Screen would fix it. Triage: docs/feedback/triage/2026-12-12_proposals.txt.
