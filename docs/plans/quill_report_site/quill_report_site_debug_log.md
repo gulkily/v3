@@ -15,3 +15,19 @@
 
 **Uncertain assessments**
 - No supported findings.
+
+## 2026-12-11 UTC — Step 2
+*— Claude · 2026-12-11 UTC · Model: claude-opus-5-5 (configured)*
+
+**Necessary/useful instructions**
+- step2_feature_description.md, "Shared component inventory": led straight to `SupportThread`, which already solves "operator picks a thread by tag". Retain.
+- step2, "Known user or environment": forced a concrete mitrapclub check instead of a generic one. Retain.
+
+**Redundant/unnecessary instructions**
+- No supported findings.
+
+**Inapplicable instructions**
+- Documentation-only scope rules: this is application work.
+
+**Uncertain assessments**
+- Approval commit gate assumes the branch can be pushed; here the commit stayed local because the session could not push to gulkily/v3. The gate only requires a verified commit, so this is compliant, but the cycle is still at risk of being lost. Consider a line on what to do when push is unavailable.
