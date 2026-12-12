@@ -62,14 +62,23 @@ An unknown key is a warning, not a mistake, so a pack written for a later versio
 
 ### Themes
 
-Each `Theme` needs `themes/<name>.css`, or its counterpart's file. Scope every rule to the theme's name so it only applies when that theme is chosen:
+Each `Theme` needs `themes/<name>.css`, or its counterpart's file. Scope every rule to the theme's name so it only applies when that theme is chosen, and set the same colour variables the built-in themes set (`public/assets/theme-dark.css` is a short example):
 
 ```css
-html[data-theme="garden"] { --bg: #f4f8ef; --text: #1f2a1a; --accent: #3f7a2c; }
-html[data-theme="gardennight"] { --bg: #121a10; --text: #e3ecd9; --accent: #8fc46f; }
+:root[data-theme="garden"],
+.theme-menu__option[data-theme-option="garden"] {
+  color-scheme: light;
+  --body-background: var(--page-bg);
+  --page-bg: #f4f8ef;
+  --ink: #1f2a1a;
+  --ink-soft: #4d6340;
+  --line: #b9cfa8;
+  --panel: #fbfdf8;
+  /* …and --input-bg, --button-bg, --button-alt-bg, --active-bg, --active-ink, --active-line, --active-ring */
+}
 ```
 
-The [theme development guide](../runbooks/theme_development_guide.md) explains the variables and selectors the built-in themes use; a pack theme works the same way.
+The second selector colours the theme's own entry in the theme menu. The test pack's `themes/garden.css` sets both of its themes in full. The [theme development guide](../runbooks/theme_development_guide.md) explains the variables and selectors further; a pack theme works the same way as a built-in one.
 
 ### about.txt
 

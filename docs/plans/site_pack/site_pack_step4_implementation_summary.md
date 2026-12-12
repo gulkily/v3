@@ -142,3 +142,32 @@ Chronology note: a work-in-progress commit with the `SitePack` class alone (`a85
 - Estimate details: original scope as Step 3 Stage 6; no revisions. **Retrospective stage-work assessment: 0.05.**
 
 *— Claude · 2026-12-12 UTC · Model: claude-opus-5-5*
+
+## Stage 7 - End-to-end check
+
+**Original estimate: 0.10**
+
+- Changes:
+  - Fix found by the check: the test pack's stylesheet and the reference page's example used colour variables v3 doesn't read (`--bg`, `--text`), so a dark device still saw a light page. Both now set the variables the built-in themes set (`--page-bg`, `--ink`, `--panel`, … as in `theme-dark.css`) plus the theme menu's own selector; the reference explains them.
+- Verification (Completion Contract, replayed on a local server, `FORUM_SITE_PACK=tests/fixtures/site_pack ./v3 start`):
+  - Normal entry and end-to-end: board, thread and About at 1280px and 390px, with a light and a dark device: every page had `data-theme` `garden` (light) or `gardennight` (dark) at first load, loaded `pack-garden.2954a0961842.css`, titled "Test Garden" on the board, linked `/assets/pack-favicon.png`, and no request failed. Screenshots checked: green Garden by day, dark green Garden Night by night, About with the pack's paragraphs and Find us link. The theme menu offers Garden and Garden Night. `/assets/pack-garden.css` and `/assets/pack-favicon.png` answer 200.
+  - Baked pages: Stage 3's `./v3 build-static` run (release assets and references resolved).
+  - `./v3 pack check` passes on the fixture (Stage 1) and on a pack written from the docs alone (Stage 6).
+  - Recovery: with the broken pack the board is "Plain" (200, no Garden options); `./v3 status` shows the reason (Stage 2 test), and Tools shows the message and Details (Stage 5 test and screenshot). Unsetting the key: "Plain" with no pack; `FORUM_SITE_ID=zenmemes` gives `zenmemes` again.
+  - Tests: `./v3 test --smoke` plus `SitePackTest SiteProfileRegistryTest StatusCommandTest ThemeRegistryTest PresentationSlotRegistryTest ProfilePresentationContentTest PlainSiteTest DeploymentSettingsTest PrivateConfigSchemaTest PrivateConfigCommandTest LlmsTxtRendererTest BackupFeatureFlagTest AboutFileTest LocalAppSmokeTest`: 612 run, 612 passed. Full suite not run.
+  - Not verified: the known environment (the first real server, not chosen yet) and a real pack in its own repository; other themes than the pack's own in screenshots; the busy page itself.
+- Estimate details: original scope as Step 3 Stage 7; no revisions. **Retrospective stage-work assessment: 0.10.**
+
+*— Claude · 2026-12-12 UTC · Model: claude-opus-5-5*
+
+## Closeout
+
+- Stages 1–7 each have a stage-scoped commit with its summary update. History: Step 1 `4267226` (plus the ledger in `fd8551d`), Step 2 `12fd95b`, Step 3 `e30db8a`; a work-in-progress commit `a8503d6` before Stage 1's (disclosed above); stages `f738866`, `54ae897`, `85833aa`, `fbedadb`, `edca71f`, `abb97a8`, and Stage 7's commit with this closeout.
+- Completion Contract: normal entry, end-to-end and recovery passed locally; deployment/external: none in this cycle; the first real server is unverified. Release: open PR, merged by the maintainer.
+- Touched concept entries (`site_pack`, `site_profile`, `deployment_configuration`, `presentation_slots`) match the delivered behavior; their source links resolve.
+- Final diff review: no read-model, dependency or deployment-script change; only listed pack files reach `public/assets/` (`pack-*`, gitignored).
+- Deviations from Step 3, each recorded in its stage: theme registration moved into Stage 2 (approved); flat `pack-<file>` names and copying on load (Stage 3's named fallback); no `brandedStylesheet` choice (Stage 4); Tools lines on System status rather than `HealthIndicators` (Stage 5).
+- Cycle retrospective scope assessment: **0.95**, as projected (Stage 2's growth offset by Stage 3's shrinkage). Measured time unknown. Maintainer comfortable-fit judgment: pending.
+- Next: the Study Hall pack in its own repository, then the first real server; Step 1's Option C (every built-in site as a pack) remains a later round.
+
+*— Claude · 2026-12-12 UTC · Model: claude-opus-5-5*

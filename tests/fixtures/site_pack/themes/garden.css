@@ -1,3 +1,38 @@
-/* Test pack theme: Garden by day, Garden Night in dark mode (one file for both). */
-html[data-theme="garden"] { --bg: #f4f8ef; --text: #1f2a1a; --accent: #3f7a2c; }
-html[data-theme="gardennight"] { --bg: #121a10; --text: #e3ecd9; --accent: #8fc46f; }
+/* Test pack themes: Garden by day, Garden Night in dark mode (one file for both).
+   The same variables the built-in themes set (see public/assets/theme-dark.css). */
+:root[data-theme="garden"],
+.theme-menu__option[data-theme-option="garden"] {
+  color-scheme: light;
+  --body-background: var(--page-bg);
+  --page-bg: #f4f8ef;
+  --ink: #1f2a1a;
+  --ink-soft: #4d6340;
+  --line: #b9cfa8;
+  --panel: #fbfdf8;
+  --input-bg: #ffffff;
+  --button-bg: #eef5e6;
+  --button-alt-bg: #e2eed6;
+  --active-bg: #d5e8c4;
+  --active-ink: #17320c;
+  --active-line: #3f7a2c;
+  --active-ring: rgba(63, 122, 44, 0.18);
+}
+
+:root[data-theme="gardennight"],
+.theme-menu__option[data-theme-option="gardennight"] {
+  color-scheme: dark;
+  --media-dim: 0.85;
+  --body-background: var(--page-bg);
+  --page-bg: #121a10;
+  --ink: #e3ecd9;
+  --ink-soft: #a9c096;
+  --line: #3a5230;
+  --panel: #18231a;
+  --input-bg: #141e12;
+  --button-bg: #1c2a19;
+  --button-alt-bg: #22331e;
+  --active-bg: #2c4426;
+  --active-ink: #f1f8ea;
+  --active-line: #8fc46f;
+  --active-ring: rgba(143, 196, 111, 0.18);
+}
