@@ -15,3 +15,19 @@
 
 **Uncertain assessments**
 - This Step 1 replaced an earlier unapproved Step 1 for a narrower cycle (`studyhall_site`, a built-in profile). That draft was never committed; this record starts at `site_pack`.
+
+## 2026-12-11 · Step 2
+*— Claude · 2026-12-11 UTC · Model: claude-opus-5-5*
+
+**Necessary/useful instructions**
+- `AGENTS.md` "Read-model schema changes are loud": Step 1 lacked the `Storage changes:` line; Step 2 states `none` and notes the omission instead of editing the approved Step 1. Retain.
+- `step2_feature_description.md` "Known user or environment": naming the first pack's operator and his recovery (`pack check` over SSH) made requirement 3 concrete. Retain.
+
+**Redundant/unnecessary instructions**
+- No supported findings.
+
+**Inapplicable instructions**
+- Documentation-only scope rules.
+
+**Uncertain assessments**
+- The effort ledger file was meant to land with the Step 1 approval commit and came one commit later (`Plan site_pack: effort ledger…`).
