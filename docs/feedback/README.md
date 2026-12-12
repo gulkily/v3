@@ -255,7 +255,6 @@ Where items came from and what is not yet folded in: [history](HISTORY.md).
 
 | Item | Title | Workflow | Evidence | Estimate | Impact | Sources |
 | --- | --- | --- | --- | --- | --- | --- |
-| [PF-20261211-B03](items/PF-20261211-B03.txt) | Users › Waiting (/users/pending) lists every waiting key on one page | in-progress | unknown | — | — | 0 |
 | [PF-20261104-B28](items/PF-20261104-B28.txt) | Retracted placeholder leaks author and time | blocked | locally-verified | 0.1 | 0.3 | 1 |
 | [PF-20261111-B17](items/PF-20261111-B17.txt) | Thread links redirect to a trailing slash | blocked | deployed | 0.1 | 0.05 | 2 |
 | [PF-20261111-B30](items/PF-20261111-B30.txt) | Test fails only in parallel runs | blocked | locally-verified | 0.2 | 0.2 | 2 |
@@ -271,6 +270,7 @@ Where items came from and what is not yet folded in: [history](HISTORY.md).
 | [PF-20261210-B04](items/PF-20261210-B04.txt) | Thread RSS feed links point at localhost | blocked | locally-verified | — | — | 2 |
 | [PF-20261210-B07](items/PF-20261210-B07.txt) | Tag Unlocks labels read backwards | blocked | locally-verified | — | — | 2 |
 | [PF-20261211-B02](items/PF-20261211-B02.txt) | "Removed this key" stays on Account after a new key takes its place | blocked | locally-verified | — | — | 0 |
+| [PF-20261211-B03](items/PF-20261211-B03.txt) | Users › Waiting (/users/pending) lists every waiting key on one page | blocked | locally-verified | — | — | 0 |
 | [PF-20261122-B02](items/PF-20261122-B02.txt) | Last import can show the wrong run for two imports in one second | ready | unknown | 0.05 | 0.03 | 0 |
 | [PF-20261122-B03](items/PF-20261122-B03.txt) | A queued import can wait when a one-task worker is busy with another task | ready | unknown | 0.15 | 0.1 | 0 |
 | [PF-20261021-B01](items/PF-20261021-B01.txt) | Composer jumping | untriaged | unknown | 0.75 | 0.5 | 1 |
