@@ -24,7 +24,10 @@ final class UserAccessController
      * Users › Waiting: the approval queue, then replaced keys, keys waiting for private
      * access and recent access history. Approved viewers only.
      */
-    public function waiting(string $method): void
+    /** Waiting keys per page of Users › Waiting. */
+    public const WAITING_PAGE_SIZE = 100;
+
+    public function waiting(string $method, array $query = []): void
     {
         if ($method !== 'GET') {
             $this->services->sendHtml($this->services->renderMessagePage('Method Not Allowed', 'Method Not Allowed', 'Only GET is supported.', 'profiles'), 405, $this->services->noStoreHeaders());
@@ -36,8 +39,14 @@ final class UserAccessController
             return;
         }
         $cards = $this->accessCards();
+        $number = \ForumRewrite\Pagination\PageNavigation::pageNumber($query['page'] ?? null);
+        $rows = $this->pendingProfiles(self::WAITING_PAGE_SIZE + 1, ($number - 1) * self::WAITING_PAGE_SIZE);
+        $hasNext = count($rows) > self::WAITING_PAGE_SIZE;
+        $profiles = array_slice($rows, 0, self::WAITING_PAGE_SIZE);
         $this->services->sendHtml($this->services->renderPageTemplate('users_pending.php', [
-            'profiles' => $this->pendingProfiles(),
+            'profiles' => $profiles,
+            'pendingTotal' => ProfileRepository::pendingDirectoryCount($this->services->pdo()),
+            'pagination' => \ForumRewrite\Pagination\PageNavigation::numbered('/users/pending', [], $number, $hasNext, $profiles === []),
         ] + $cards['data'], 'Users', 'profiles', array_values(array_unique(array_merge(['/assets/openpgp_loader.js', '/assets/browser_signing.js', '/assets/pending_approvals.js'], $cards['scripts']))), !$cards['data']['canResumeHistory']), 200, $this->services->noStoreHeaders());
     }
 
@@ -78,9 +87,9 @@ final class UserAccessController
     }
 
     /** @return list<array<string, mixed>> */
-    private function pendingProfiles(): array
+    private function pendingProfiles(int $limit, int $offset): array
     {
-        return ProfileRepository::pendingDirectoryProfiles($this->services->pdo(), $this->services->featureFlags()->isEnabled(\ForumRewrite\Support\FeatureFlags\FeatureFlagRegistry::USERNAME_CHANGES_ENABLED));
+        return ProfileRepository::pendingDirectoryProfiles($this->services->pdo(), $this->services->featureFlags()->isEnabled(\ForumRewrite\Support\FeatureFlags\FeatureFlagRegistry::USERNAME_CHANGES_ENABLED), $limit, $offset);
     }
 
     /**

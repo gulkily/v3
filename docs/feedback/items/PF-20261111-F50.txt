@@ -1,9 +1,9 @@
 ID: PF-20261111-F50
 Title: Look up a profile by identity ID
 Kind: feature
-Workflow: untriaged
+Workflow: blocked
 Created: 2026-11-11
-Evidence: unknown
+Evidence: locally-verified
 Estimate: 0.05
 Impact: 0.1
 
@@ -17,3 +17,4 @@ Notes:
 Intake: docs/feedback/triage/2026-11-11_proposals.txt (approved by maintainer 2026-11-14). Local snapshot review only; reported runtime/device conditions were not replayed.
 Agent trouble report (Claude), point 3.
 Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only; impact awaits the maintainer): effort 0.05, impact 0.1. API param.
+2026-12-11: one-shot v3/profile_by_identity_id on branch fix/profile-by-identity-id (record docs/plans/profile_by_identity_id/profile_by_identity_id_one_shot.md), claimed in reply-20261211080156-3de23edc. /api/get_profile accepts identity_id=openpgp:<fingerprint> (any case) as well as profile_slug; with neither it answers 400 naming both; an unknown one still answers 404 profile not found. Locally verified; awaiting review and deploy.

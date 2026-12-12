@@ -202,7 +202,7 @@ final class ProfilePageController
             'users' => $users,
             'directoryIdentities' => \ForumRewrite\View\LayerSetting::publicInformationEnabled($this->routeServices->featureFlags())
                 ? ProfileRepository::approvedDirectoryIdentities($pdo) : [],
-            'pendingCount' => count(ProfileRepository::pendingDirectoryProfiles($pdo, $this->routeServices->featureFlags()->isEnabled(\ForumRewrite\Support\FeatureFlags\FeatureFlagRegistry::USERNAME_CHANGES_ENABLED))),
+            'pendingCount' => ProfileRepository::pendingDirectoryCount($pdo),
             'sortOptions' => $sortOptions,
             'sortLabel' => BoardViewOptions::activeLabel($sortOptions, $sort),
             'listingQuery' => \ForumRewrite\View\LayerSetting::enabled($this->routeServices->featureFlags()) && \ForumRewrite\SiteProfileRegistry::listingQuery()

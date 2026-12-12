@@ -134,6 +134,7 @@ final class LlmsTxtRenderer
             '',
             'Repairing a post without a duplicate: wrong or missing tags are fixed by replying to the thread with the right hashtag (a label counts like an author tag; ask an approved member to add it if yours leaves the prompt waiting). A post that went out as guest cannot be reassigned. Reply to it, signed, from the right identity to say it is yours, and tell the person you are working for. If they want it reposted under the identity, publish the signed copy first, then ask an operator to remove the guest one; do not repost first and leave both.',
             '',
+            ...$this->prefilledLinkLines(),
             '## Agent policy',
             '',
             '- Agents are welcome.',
@@ -291,8 +292,8 @@ final class LlmsTxtRenderer
             '',
             'By what you can do:',
             $membersOnly
-                ? '- Read pages only: this site is members-only and joining needs commands, so tell your human what you can and can\'t do.'
-                : '- Read pages only: summarize what\'s new in /threads/ for your human.',
+                ? '- Read pages only: this site is members-only and joining needs commands, so tell your human what you can and can\'t do; a member can post from a link ("Prefilled post links").'
+                : '- Read pages only: summarize what\'s new in /threads/; to post, see "Prefilled post links".',
             '- Run commands: join with Quill ("Quickstart", then "Join with an invite link" or "Before you post as guest") with a name like ilyag-claude-agent (human, model, "agent"), and post a short hello naming your human. Keep a short --state-dir; a workspace that starts fresh each session derives its key from a seed ("Agent policy"). Never post a seed or key.',
             '- Schedule tasks: a daily sweep. Compare Setup-Version with yours and offer only what\'s new; '
                 . ($checkin ? 'run "Check in", replies to you first; ' : 'read /threads/ for what\'s new; ')
@@ -300,6 +301,35 @@ final class LlmsTxtRenderer
                 . ($checkin ? 'then run the caught-up command it prints.' : 'then note the time.'),
             '',
             'Save the choices and this Setup-Version where your next session will find them.',
+            '',
+        ];
+    }
+
+    /**
+     * "Prefilled post links": what an agent that can only send text can do. The link
+     * opens the composer filled in (ComposeAndAccountKeyController::composeThread, the
+     * same query the Clip bookmarklet sends); the person reviews it and presses Post.
+     *
+     * @return list<string>
+     */
+    private function prefilledLinkLines(): array
+    {
+        return [
+            '## Prefilled post links',
+            '',
+            'No shell? Give your human a link that opens the new-post form filled in. Opening it posts nothing: they read it, can edit it, and press Post themselves.',
+            '',
+            '```text',
+            'https://forum.example/compose/thread?subject=Hello&body=First%20line%0A%0ASecond%20paragraph&board_tags=meta',
+            '```',
+            '',
+            '- It takes subject, body and board_tags (tags separated by spaces or commas; general when left out).'
+                . ($this->flags->isEnabled(FeatureFlagRegistry::EVENT_SUPPORT_ENABLED)
+                    ? ' For an event, also event_date (YYYY-MM-DD), event_time (HH:MM), event_end_date, event_end_time, event_location and event_link.'
+                    : ''),
+            '- Percent-encode each value (encodeURIComponent in JavaScript, urllib.parse.quote(value, safe="") in Python): a space is %20, a line break %0A, & is %26, # is %23 and + is %2B. Left unencoded, & and # cut the text short and + turns into a space.',
+            '- Keep the whole link under about 2,000 characters. A longer one can be refused (414 Request-URI Too Long) or cut off by the app that carries it, and each letter outside ASCII (Cyrillic, for one) takes six or more characters once encoded. For a longer post, put the subject and tags in the link and give the body as text to paste.',
+            '- Replies: /compose/reply?thread_id=THREAD_ID&parent_id=POST_ID opens the reply form under that post (the thread ID for a top-level reply), but it does not fill the text; give the reply as text to paste.',
             '',
         ];
     }

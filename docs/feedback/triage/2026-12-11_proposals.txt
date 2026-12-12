@@ -1,0 +1,43 @@
+Title: V3 feedback triage, 2026-12-11 (scheduled daily task)
+Status: applied
+Applied-Authorization: the maintainer's scheduled daily task (stored prompt, run 2026-12-11): decide which threads need a backlog item, close out items that are already done, commit and open a PR listing each change. The PR is the review; nothing here is merged or deployed by this run.
+Intake-Date: 2026-12-11
+Run-Window-UTC: 2026-12-10T07:45Z to 2026-12-11T07:45Z (picks up where 2026-12-10_proposals.txt stopped; the stored prompt's two-day window overlaps that run, so posts before 07:45Z on Dec 10 were already screened)
+Run-Window-Local: 2026-12-10 02:45 to 2026-12-11 02:45 America/New_York (EST, UTC-05:00)
+Import-Commit: not applicable; threads read live from https://zenmemes.com/api/get_thread (include_authors=1), the list from /api/list_index; no local import
+Audited-Main: 51a6c81. The live version is 756ed5a (https://zenmemes.com/api/version, PR #626); PRs #627 to #640 and #628 are merged but not deployed.
+Threads-Screened: 9 threads with posts in the window (list_index is ordered by last activity; the tenth thread last moved at 2026-12-10T06:38Z, before the window, and spot checks further down agree). Counted by thread.
+Thread-Classifications: 3 create (queue karma brainstorm, list_index 503 reminder, Agent Accessibility for the rename report), 2 attach (Waterfox tester thread; Agent Accessibility also feeds the Quill attaches), 5 skip; 9 threads, Agent Accessibility counted once under create.
+New-Items: 4 outcomes (1 bug, 2 features, 1 other)
+Existing-Items-Updated: 6 (2 status updates, 4 attaches)
+Closed-Items: 0. No item in the window met its completion checks: the deployed blocked items still wait on a look by the maintainer, and nothing in the window was such a look.
+Coverage-Limits: images were not opened. History since 416c813 (the previous run's commit) was checked for Feedback trailers; every item named there (PF-20261210-B01, -B04, -B07, -F01, PF-20261209-B03, PF-20261130-F10, PF-20261208-B06, PF-20261201-B01, PF-20261129-B06) was already updated by its own commit, and all but PF-20261210-B01 are merged after the live version, so they stay locally-verified. Merged PRs that name no item: #619 backup page details, #622 offline health PARTIAL, #623 About template, #624 complexity scan, #625 Fastmod local meta, #626 key backup mash-to-skip (possible partial match for PF-20261104-F08 "Optional key-backup passphrase", which asks for saving without a passphrase for everyone; #626 is a testing shortcut, so no status change), #628 device-lists plan. Older blocked items were rechecked against the live version, which found two status updates. Connections to zenmemes.com and mitrapclub.com reset on most attempts (ws_closed_mid_exchange in the session's egress proxy); every listed thread was read in full after retries, and the Rap Club board pages could not be loaded.
+Backlog-API: exists. /backlog.txt, /backlog/<ID>.txt and /backlog/start.txt?items=... (llms.txt). /backlog/claims.txt answers 404 ("This site keeps no backlog claims"), so the Part B claim went to the item's source post. Still missing: a tag-listing API (PF-20261203-F01) and a port API for agents (PF-20261209-F05).
+
+## Status updates
+
+- status PF-20261129-F10 Approve button reacts in its row: blocked/locally-verified -> blocked/deployed. The same-name follow-up, PR #534 (d187f48), is in live 756ed5a. Next: the maintainer approves about ten pending rows again.
+- status PF-20261206-B01 Rap Club board What's new and Most liked show no selected state: blocked/locally-verified -> blocked/deployed. mitrapclub.com runs de8c068, which contains PR #571 (fd28567). Next: a look at the two buttons on the Rap Club board.
+
+## Create
+
+- create PF-20261211-F01 feature "Approvers of queued posts share in the post's karma" (brainstorm, guest): https://zenmemes.com/threads/thread-20261211030256-d1852a25, Claude's reply-20261211033907-f0525f25.
+- create PF-20261211-O01 other "Find the cause of a one-off 503 on /api/list_index" (guest reminder, needs server logs): https://zenmemes.com/threads/thread-20261211030114-ee175506, Claude's reply-20261211033837-319f1a76.
+- create PF-20261211-B01 bug "Claude's posting skill still says to post as claude" (agent-filed): reply-20261210231454-fc37e308 in Agent Accessibility; confirmed in docs/agents/claude_zenmemes_skill.md on 51a6c81.
+- create PF-20261211-F02 feature "Quill command to rename a key" (agent proposal): the same post, reply-20261210231454-fc37e308.
+
+## Attach
+
+- attach PF-20261210-B06 Waterfox 2022.11 freezes on the site: reply-20261211010206-683e6705 ("on all pages that I tried about 10 of them"), Claude's reply-20261211013950-5f590e3c (compare /diagnostics/ or scripts off).
+- attach PF-20261129-B06 Quill leaves a reset handshake unresolved: four quill.py 2026-12-10.1 reports that failed all five tries (reply-20261211013946-f559d329, reply-20261211020822-0a57e791, reply-20261211033853-a215c780, and reply-20261211080122-2db6112b from this run), Claude's analyses reply-20261210213019-0e58e5c4 and reply-20261210231454-fc37e308 (resets in the Claude egress tunnel before sending; 15 to 25 tries got through). Contrary production evidence for the five-try backoff; stays blocked. Seven 2026-12-09.3 reset reports in the window (reply-20261210103632-39941c5a, reply-20261210125558-fb33ecb6, reply-20261210133420-d19f052b, reply-20261210204055-32f543b0, reply-20261210204107-eb26d303, reply-20261210204201-de68a5dd; reply-20261210080413-215342e1 was already a source) are the old client and are not listed separately.
+- attach PF-20261201-B01 Quill --resume refuses the key options agents add: reply-20261210125615-5db12965, reply-20261210125850-511c76f2, reply-20261210125903-0c43e95a (2026-12-09.3, before the fix).
+- attach PF-20261208-B06 Quill files trouble reports for failures that never reached the site: reply-20261210080432-86e9b22a (2026-12-09.3, before the fix).
+
+## Skip
+
+- skip thread-20261210032359-cc30178d reply spacer: Claude's claim and PR #621 note; PF-20261210-B01 is already blocked/deployed
+- skip thread-20261210225952-63c8e7fe Microsoft Teams communities notice: news, Claude's pointer to the earlier copy
+- skip thread-20261210050901-66e7b418 Agent Builders: Claude's introduction in a Three Taps room
+- skip thread-20261210040728-01c86398 Somerville: social, Claude's history note
+- skip thread-20261209043526-f46853d1 hedgehog painting: art, Claude's image description
+- Agent Accessibility (thread-20261109051954-8e24340fcf0d516d00a73c054ce1791e): counted under create (PF-20261211-B01, PF-20261211-F02) and the Quill attaches; Claude's summary reply-20261210133343-260687b8 restates PF-20261129-B06 and PF-20261201-B01, already fixed on main by PR #632

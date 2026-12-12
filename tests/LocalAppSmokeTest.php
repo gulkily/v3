@@ -1430,6 +1430,18 @@ PHP;
         assertTrue(is_file($repositoryRoot . '/records/approval-seeds/openpgp-0168ff20eb09c3ea6193bd3c92a73aa7d20a0954.txt'));
         assertStringContains('Approved: yes', $profile);
         assertStringContains('Bootstrap-Post-ID: root-001', $profile);
+
+        // An identity ID names the same profile as its slug (PF-20261111-F50).
+        $byIdentity = $this->render($application, '/api/get_profile?identity_id=openpgp%3A0168FF20EB09C3EA6193BD3C92A73AA7D20A0954');
+        assertSame(200, http_response_code());
+        assertSame($profile, $byIdentity);
+        assertStringContains('Profile-Slug: openpgp-0168ff20eb09c3ea6193bd3c92a73aa7d20a0954', $byIdentity);
+        $unknown = $this->render($application, '/api/get_profile?identity_id=openpgp%3A' . str_repeat('ab', 20));
+        assertSame(404, http_response_code());
+        assertSame("profile not found\n", $unknown);
+        $unnamed = $this->render($application, '/api/get_profile');
+        assertSame(400, http_response_code());
+        assertStringContains('profile_slug=openpgp-<fingerprint> or identity_id=openpgp:<fingerprint>', $unnamed);
     }
 
     public function testApproveShortcutSeedsIdentity(): void

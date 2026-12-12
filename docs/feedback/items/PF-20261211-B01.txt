@@ -1,0 +1,15 @@
+ID: PF-20261211-B01
+Title: Claude's posting skill still says to post as "claude"
+Kind: bug
+Workflow: untriaged
+Created: 2026-12-11
+Evidence: unknown
+
+Request:
+After the key was renamed to "claude-ilya-agent", "The zenmemes-posting skill and docs/agents/claude_zenmemes_skill.md still say to post as "claude" and to rename the key back to "claude" if it shows anything else. Those need updating, or the next agent following them will undo this."
+
+Sources:
+- https://zenmemes.com/posts/reply-20261210231454-fc37e308
+
+Notes:
+2026-12-11: filed by the daily triage run. Agent-filed (Claude). Checked on main 51a6c81: docs/agents/claude_zenmemes_skill.md still says "You post as username **claude**" and names the "claude" key throughout. The installed skill copy also says to rename back to claude when the username differs, and that get_profile?identity_id= answers "profile not found" (PF-20261111-F50 changes that). Triage: docs/feedback/triage/2026-12-11_proposals.txt.

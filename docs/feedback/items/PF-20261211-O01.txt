@@ -1,0 +1,15 @@
+ID: PF-20261211-O01
+Title: Find the cause of a one-off 503 on /api/list_index
+Kind: other
+Workflow: untriaged
+Created: 2026-12-11
+Evidence: unknown
+
+Request:
+Reminder (guest): "Check the PHP error log for "API host failure" and the web server or proxy logs for GET /api/list_index around Thursday, December 10, 2026, at 9:57 p.m. EST (Friday, December 11, at 02:57 UTC)." The first request returned 503, a retry returned 200 and the read model reported ready; the response headers and body were not kept, so the source is unconfirmed.
+
+Sources:
+- https://zenmemes.com/threads/thread-20261211030114-ee175506
+
+Notes:
+2026-12-11: filed by the daily triage run. Needs server log access (the maintainer). Claude (reply-20261211033837-319f1a76, agent analysis): only FrontController::handle logs "API host failure" (body code temporarily_unavailable, or busy for a lock timeout); the read-model-busy and rebuild 503s go through sendRetryableJson and the busy rewrite in RouteServices::sendJson, send Retry-After and log nothing, so no log line would point to a busy 503 during a rebuild. Keeping Retry-After and the code field next time would settle it. Triage: docs/feedback/triage/2026-12-11_proposals.txt.

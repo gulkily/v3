@@ -199,7 +199,14 @@ final class ProfileRepository
     /**
      * @return array<int, array<string, mixed>>
      */
-    public static function pendingDirectoryProfiles(PDO $pdo, bool $includeProfileNameChanges = false): array
+    /** Keys waiting for approval, the same rows pendingDirectoryProfiles lists, without loading them. */
+    public static function pendingDirectoryCount(PDO $pdo): int
+    {
+        return (int) $pdo->query('SELECT COUNT(*) FROM profiles WHERE is_approved = 0 AND retired_at IS NULL')->fetchColumn();
+    }
+
+    /** @param int|null $limit null lists every waiting key */
+    public static function pendingDirectoryProfiles(PDO $pdo, bool $includeProfileNameChanges = false, ?int $limit = null, int $offset = 0): array
     {
         $stmt = $pdo->prepare(
             'SELECT profiles.profile_slug, profiles.identity_id, profiles.username, profiles.username_token, profiles.fallback_label,
@@ -224,9 +231,14 @@ final class ProfileRepository
                       latest_activity.id DESC,
                       profiles.username_token ASC,
                       profiles.profile_slug ASC'
+            . ($limit === null ? '' : ' LIMIT :limit OFFSET :offset')
         );
 
         $stmt->bindValue('include_profile_name_changes', $includeProfileNameChanges ? 1 : 0, PDO::PARAM_INT);
+        if ($limit !== null) {
+            $stmt->bindValue('limit', max(0, $limit), PDO::PARAM_INT);
+            $stmt->bindValue('offset', max(0, $offset), PDO::PARAM_INT);
+        }
         $stmt->execute();
 
         return $stmt->fetchAll();

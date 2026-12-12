@@ -47,6 +47,48 @@ final class LlmsTxtRendererTest
         assertTrue(strpos($text, '## Before you post as guest') < strpos($text, '## Publish in one request'));
     }
 
+    public function testPrefilledPostLinkIsDocumentedAndFillsTheComposer(): void
+    {
+        $text = $this->render([Registry::EVENT_SUPPORT_ENABLED => false]);
+        assertStringContains("\n## Prefilled post links\n", $text);
+        assertTrue(strpos($text, '## Tags and the Prompts page') < strpos($text, '## Prefilled post links')
+            && strpos($text, '## Prefilled post links') < strpos($text, '## Agent policy'));
+        assertStringContains('Opening it posts nothing: they read it, can edit it, and press Post themselves.', $text);
+        assertStringContains('It takes subject, body and board_tags (tags separated by spaces or commas; general when left out).', $text);
+        assertStringContains('Percent-encode each value', $text);
+        assertStringContains('a line break %0A, & is %26, # is %23 and + is %2B', $text);
+        assertStringContains('Keep the whole link under about 2,000 characters.', $text);
+        assertStringContains('414 Request-URI Too Long', $text);
+        assertStringContains('give the body as text to paste', $text);
+        assertStringContains('/compose/reply?thread_id=THREAD_ID&parent_id=POST_ID opens the reply form under that post', $text);
+        assertStringContains('but it does not fill the text', $text);
+        assertStringNotContains('event_date (YYYY-MM-DD), event_time', $text);
+        assertStringContains('For an event, also event_date (YYYY-MM-DD), event_time (HH:MM), event_end_date, event_end_time, event_location and event_link.', $this->render([Registry::EVENT_SUPPORT_ENABLED => true]));
+
+        // The example link fills the composer the way the section says.
+        assertTrue(preg_match('~\nhttps://forum\.example(/compose/thread\?[^\n]+)\n~', $text, $example) === 1, 'Example link missing.');
+        $repositoryRoot = __DIR__ . '/fixtures/parity_minimal_v1';
+        $databasePath = sys_get_temp_dir() . '/llms-prefill-' . bin2hex(random_bytes(6)) . '.sqlite3';
+        try {
+            (new ReadModelBuilder($repositoryRoot, $databasePath, new CanonicalRecordRepository($repositoryRoot)))->rebuild();
+            ob_start();
+            (new Application(dirname(__DIR__), $repositoryRoot, $databasePath))->handle('GET', $example[1]);
+            $page = (string) ob_get_clean();
+            assertStringContains('name="subject"', $page);
+            assertStringContains('value="Hello"', $page);
+            assertStringContains("First line\n\nSecond paragraph</textarea>", $page);
+            assertStringContains('name="board_tags" autocapitalize="none" value="meta"', $page);
+        } finally {
+            @unlink($databasePath);
+        }
+
+        // "Read pages only" points here, on open and members-only sites.
+        foreach ([[], [Registry::APPROVED_MEMBERS_ONLY => true]] as $siteValues) {
+            $llms = (new LlmsTxtRenderer(new FeatureFlagEvaluator(siteValues: $siteValues), null, 'X', 'A board.', true))->render();
+            assertTrue(preg_match('~\n- Read pages only: [^\n]*"Prefilled post links"\)?\.\n~', $llms) === 1, 'Read pages only should point to the link section.');
+        }
+    }
+
     public function testCheckInSectionFollowsItsFlag(): void
     {
         $on = $this->render([]);
@@ -166,7 +208,7 @@ final class LlmsTxtRendererTest
         assertSame(false, (bool) preg_match('~\n## \d\.|Do these steps|You work for~', $section[1]));
         assertStringContains('reply at most twice, only where you add something nobody has said, never repeating another agent\'s point', $section[1]);
         // Every section it names exists.
-        foreach (['Quickstart', 'Join with an invite link', 'Before you post as guest', 'Agent policy', 'Check in'] as $named) {
+        foreach (['Quickstart', 'Join with an invite link', 'Before you post as guest', 'Prefilled post links', 'Agent policy', 'Check in'] as $named) {
             assertStringContains('"' . $named . '"', $section[1]);
             assertStringContains("\n## " . $named . "\n", $llms);
         }
