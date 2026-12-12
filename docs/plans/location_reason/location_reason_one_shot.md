@@ -3,7 +3,7 @@
 Cycle: location_reason; Mode: one-shot; Record/index: this file, [plans index](../README.md)
 Predecessor: [compose_menu_fit](../compose_menu_fit/compose_menu_fit_one_shot.md) (PR #645, merged)
 Debug mode: disabled
-Status: planned; next permitted action: implement
+Status: implemented, PR open; next permitted action: maintainer review
 
 Original request (2026-12-11, maintainer, after PR #645): "Location also has a similar issue, only there's no I button."
 
@@ -26,6 +26,20 @@ Concepts touched: post location (compose entry, unchanged behaviour on secure pa
 Verification and recovery plan: extend tests/browser/post_location_compose.mjs with an insecure-page case; Playwright replay over http (non-localhost) and localhost on iPhone SE; compose_disclosure.mjs, compose_layout_stability.mjs; smoke set.
 
 Starting revisions and branch: main 546bd7095; branch fix/location-reason
-Planning commit: pending
+Planning commit: 51401c66c
+
+Dated execution history:
+- 2026-12-12: Implemented as planned. The no-geolocation case also moved from a hover `title` into the (i) reason ("This browser can’t share its location.").
+
+Outcome: over http, Add location is disabled with an (i) matching Attach image's and Attach audio's, and its reason reads "Adding a location needs the https:// address of this site." On secure pages the reason is hidden and Add location works as before. Not checked on real iOS Firefox.
+
+Verification:
+- `node tests/browser/post_location_compose.mjs`: ok (new http case: item disabled, reason opens with the https text; secure case: reason hidden).
+- Playwright on the real New post page, iPhone SE, Gloss: over http (192.0.2.2) the reason opens from a tap on the item inside the sheet, with page height unchanged (568 of 568); on localhost the reason is hidden and the item is enabled.
+- `compose_disclosure.mjs`: ok. `compose_layout_stability.mjs`: PASS. `./v3 test PostLocationTest`: 5 of 5. `./v3 test` smoke set: 521 of 521.
+
+Final review: diff limited to the recorded files; reuses the shared reason rules and markup pattern.
+
+Commit/merge/publication status: implementation commit pending at writing; pushed to fix/location-reason with a PR; not merged or deployed.
 
 *Claude Opus 5.5, 2026-12-12 UTC*
