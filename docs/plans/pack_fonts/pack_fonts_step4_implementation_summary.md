@@ -42,3 +42,21 @@ Baseline before any change: `./v3 test --smoke SitePackTest FeatureFlagsBehavior
 - Estimate details: original scope as planned; no revisions.
 
 *— Claude · 2026-12-12 UTC · Model: claude-opus-5-5*
+
+## Stage 2 - Fonts served with their @font-face stylesheet
+
+**Original estimate: 0.10**
+**Retrospective stage work: 0.10**
+
+- Changes:
+  - `src/ForumRewrite/ActiveSitePack.php`: `publishAssets` already copies everything `assets()` lists, so font files arrive as `pack-<file>.woff2` with no new copy code. It then writes `pack-fonts.css` (`FONT_STYLESHEET`) with the same temporary-file-and-rename pattern, only when the text changed. New `fontFaceStylesheet()` writes one rule per font, with `font-display: optional` and the font's fingerprinted URL. New `fontStylesheet()` and `fontFiles()` give Stage 3 the paths, or null and an empty list without fonts.
+  - `src/ForumRewrite/Host/FrontController.php`: `contentTypeForAsset` answers `.woff2` with `font/woff2` instead of `application/octet-stream`. Found while checking how the fingerprinted URL is served: on a local server and on Apache's PHP fallback, the fingerprinted path goes through this method. In scope: Stage 2's goal is that fonts are served.
+  - `tests/SitePackTest.php`: new `testPackFontsAreServedWithTheirFontFaceStylesheet`.
+- Verification:
+  - Passed: `./v3 test SitePackTest`, 10 run, 10 passed. The new test checks the copy, that no licence is copied, the rule's family, weight, `optional` and hashed URL, that an unchanged stylesheet keeps its file time, and that the hashed URL answers with the font through `FrontController`.
+  - Passed: `php -l` on changed files; `git diff --check`.
+- Notes:
+  - Static and high-traffic builds copy only assets named in HTML. The Stage 3 preload link names the same hashed font URL as the stylesheet, so builds ship the font file. Stage 3 checks this on a baked thread page.
+- Estimate details: original scope as planned, plus the one-line content type; no revision.
+
+*— Claude · 2026-12-12 UTC · Model: claude-opus-5-5*

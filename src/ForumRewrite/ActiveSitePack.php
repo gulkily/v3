@@ -13,6 +13,9 @@ use ForumRewrite\Support\DeploymentSettings;
  */
 final class ActiveSitePack
 {
+    /** The @font-face stylesheet written into public/assets for a pack with Font lines. */
+    public const FONT_STYLESHEET = 'pack-fonts.css';
+
     private static bool $loaded = false;
     private static ?SitePack $pack = null;
     private static ?string $path = null;
@@ -53,6 +56,25 @@ final class ActiveSitePack
         return self::$problems;
     }
 
+    /** Where pages link the pack's @font-face stylesheet, or null when the active pack has no fonts. */
+    public static function fontStylesheet(): ?string
+    {
+        self::load();
+
+        return self::$pack !== null && self::$pack->fonts() !== [] ? '/assets/' . self::FONT_STYLESHEET : null;
+    }
+
+    /** @return list<string> The pack's published font files, for preload links (empty without fonts). */
+    public static function fontFiles(): array
+    {
+        self::load();
+
+        return self::$pack === null ? [] : array_map(
+            static fn (array $font): string => '/assets/' . SitePack::publishedName('fonts/' . $font['file']),
+            self::$pack->fonts(),
+        );
+    }
+
     /** Why the pack's stylesheets or icon couldn't be copied into public/assets, or null. */
     public static function assetError(): ?string
     {
@@ -62,8 +84,9 @@ final class ActiveSitePack
     }
 
     /**
-     * Copies the pack's listed stylesheets and icon into $publicRoot/assets as pack-<file>,
-     * where the site serves and fingerprints them; rewrites only a file whose content changed.
+     * Copies the pack's listed stylesheets, icon and fonts into $publicRoot/assets as pack-<file>,
+     * where the site serves and fingerprints them, then writes the fonts' @font-face stylesheet.
+     * Rewrites only a file whose content changed.
      * Returns null on success, else what failed. Called on every load, so a pulled pack shows on the next request.
      */
     public static function publishAssets(SitePack $pack, string $publicRoot): ?string
@@ -80,8 +103,46 @@ final class ActiveSitePack
                 return 'Could not copy ' . $source . ' to ' . $target . '; check that public/assets is writable.';
             }
         }
+        if ($pack->fonts() === []) {
+            return null;
+        }
+        $target = $publicRoot . '/assets/' . self::FONT_STYLESHEET;
+        $css = self::fontFaceStylesheet($pack, $publicRoot);
+        if (is_file($target) && !is_link($target) && @file_get_contents($target) === $css) {
+            return null;
+        }
+        $temporary = @tempnam($publicRoot . '/assets', '.pack-');
+        if ($temporary === false || @file_put_contents($temporary, $css) === false || !@chmod($temporary, 0644) || !@rename($temporary, $target)) {
+            if (is_string($temporary) && is_file($temporary)) @unlink($temporary);
+            return 'Could not write ' . $target . '; check that public/assets is writable.';
+        }
 
         return null;
+    }
+
+    /**
+     * One @font-face rule per Font line. `font-display: optional` keeps text in one typeface
+     * from first paint: a font that isn't ready in time is used from the next page on.
+     * SitePack limits family names to letters, digits, spaces and hyphens, so they need no escaping.
+     */
+    public static function fontFaceStylesheet(SitePack $pack, string $publicRoot): string
+    {
+        $rules = ["/* Written by v3 from the site pack's Font lines (pack.txt); do not edit. */"];
+        foreach ($pack->fonts() as $font) {
+            $url = \ForumRewrite\Host\AssetFingerprint::fingerprintedPath(
+                $publicRoot,
+                '/assets/' . SitePack::publishedName('fonts/' . $font['file']),
+            );
+            $rules[] = "@font-face {\n"
+                . "  font-family: \"{$font['family']}\";\n"
+                . "  src: url(\"{$url}\") format(\"woff2\");\n"
+                . "  font-weight: {$font['weight']};\n"
+                . "  font-style: {$font['style']};\n"
+                . "  font-display: optional;\n"
+                . '}';
+        }
+
+        return implode("\n", $rules) . "\n";
     }
 
     /** @internal Tests and long-running processes: read FORUM_SITE_PACK again on next use. */

@@ -1001,6 +1001,7 @@ final class FrontController
             'jpg', 'jpeg' => 'image/jpeg',
             'svg' => 'image/svg+xml',
             'webp' => 'image/webp',
+            'woff2' => 'font/woff2',
             default => 'application/octet-stream',
         };
     }

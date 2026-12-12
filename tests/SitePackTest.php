@@ -178,6 +178,51 @@ final class SitePackTest
         }
     }
 
+    public function testPackFontsAreServedWithTheirFontFaceStylesheet(): void
+    {
+        $old = getenv('FORUM_SITE_PACK');
+        putenv('FORUM_SITE_PACK=' . self::GOOD);
+        \ForumRewrite\ActiveSitePack::reset();
+        try {
+            assertSame(null, \ForumRewrite\ActiveSitePack::assetError());
+            $public = dirname(__DIR__) . '/public/assets/';
+            assertSame(hash_file('sha256', self::GOOD . '/fonts/testsans.woff2'), hash_file('sha256', $public . 'pack-testsans.woff2'));
+            assertSame(false, is_file($public . 'pack-OFL.txt'), 'licences stay in the pack');
+            assertSame('/assets/pack-fonts.css', \ForumRewrite\ActiveSitePack::fontStylesheet());
+            assertSame(['/assets/pack-testsans.woff2'], \ForumRewrite\ActiveSitePack::fontFiles());
+            $css = (string) file_get_contents($public . 'pack-fonts.css');
+            assertStringContains('font-family: "Test Sans";', $css);
+            assertStringContains('font-weight: 100 900;', $css);
+            assertStringContains('font-display: optional;', $css);
+            // The font's URL carries its content hash, so a changed font is never served from an old cache entry.
+            assertSame(1, preg_match('#url\("/assets/pack-testsans\.[0-9a-f]{12}\.woff2"\) format\("woff2"\)#', $css));
+            $written = filemtime($public . 'pack-fonts.css');
+            touch($public . 'pack-fonts.css', $written - 60);
+            \ForumRewrite\ActiveSitePack::reset();
+            \ForumRewrite\ActiveSitePack::pack();
+            clearstatcache();
+            assertSame($written - 60, filemtime($public . 'pack-fonts.css'), 'an unchanged stylesheet is not rewritten');
+
+            // The fingerprinted font is served as a font.
+            $root = sys_get_temp_dir() . '/site-pack-font-serve-' . bin2hex(random_bytes(6));
+            mkdir($root, 0700);
+            exec('cp -r ' . escapeshellarg(__DIR__ . '/fixtures/parity_minimal_v1') . ' ' . escapeshellarg($root . '/repo'));
+            try {
+                preg_match('#/assets/pack-testsans\.[0-9a-f]{12}\.woff2#', $css, $match);
+                $front = new \ForumRewrite\Host\FrontController(dirname(__DIR__), $root . '/repo', $root . '/read.sqlite3', $root . '/static', dirname(__DIR__) . '/public');
+                ob_start();
+                $front->handle('GET', $match[0]);
+                $body = (string) ob_get_clean();
+                assertSame('wOF2', substr($body, 0, 4));
+            } finally {
+                exec('rm -rf ' . escapeshellarg($root));
+            }
+        } finally {
+            putenv($old === false ? 'FORUM_SITE_PACK' : 'FORUM_SITE_PACK=' . $old);
+            \ForumRewrite\ActiveSitePack::reset();
+        }
+    }
+
     public function testPackAboutIconAndCopyShowOnTheSite(): void
     {
         $root = sys_get_temp_dir() . '/site-pack-about-' . bin2hex(random_bytes(6));
