@@ -89,3 +89,25 @@ Branch `plans/quill-report-site` from `3ea878d`. Planning commits verified: Step
 - Estimate details: original scope as planned; no revisions.
 
 *— Claude · 2026-12-12 UTC · Model: claude-opus-5-5 (configured)*
+
+## Stage 5 - Docs and skill stop exporting one thread ID for every site
+
+**Original estimate: 0.06**
+
+**Retrospective stage-work assessment: 0.06**
+
+- Changes:
+  - `docs/agents/claude_zenmemes_skill.md`: no `QUILL_REPORT_THREAD` export; section 4 explains that each site names its thread and that mitrapclub.com names none for now.
+  - `docs/agents/thread_to_pr.md`: the reply command drops `--report-thread`; the bullet describes the site's own thread.
+  - `docs/concepts/agent_posting_client.md`: trouble-report Scenario, Sources and Boundary rewritten.
+  - New `docs/concepts/site_chosen_thread.md`; `docs/concepts/support_wall.md` links to it.
+  - The matching change to the zenmemes-posting skill in Ilya's account goes to him as a skill proposal.
+- Verification:
+  - Local link check over every changed doc and this cycle's plans: no new broken links (one pre-existing site-absolute `/skill.md` link in `agent_api.md`).
+  - `git diff --check`: clean.
+  - Read-through against Stages 3–4 behavior.
+- Notes:
+  - Until the new Quill is deployed, an agent following the new skill text with the old client sends no reports (it prints "not sent; no --report-thread"), which is safe.
+- Estimate details: original scope as planned; no revisions.
+
+*— Claude · 2026-12-12 UTC · Model: claude-opus-5-5 (configured)*
