@@ -31,3 +31,20 @@
 
 **Uncertain assessments**
 - The effort ledger file was meant to land with the Step 1 approval commit and came one commit later (`Plan site_pack: effort ledger…`).
+
+## 2026-12-11 · Step 3
+*— Claude · 2026-12-11 UTC · Model: claude-opus-5-5*
+
+**Necessary/useful instructions**
+- `step3_development_plan_do.md` "Known user or environment": the first real server isn't chosen, so Stage 7 reports it unverified instead of claiming it. Retain.
+- `AGENTS.md` "Error messages": made Stage 5's Details disclosure a requirement, not a nicety. Retain.
+
+**Redundant/unnecessary instructions**
+- No supported findings.
+
+**Inapplicable instructions**
+- Documentation-only scope rules; migration guidance (no schema change).
+
+**Uncertain assessments**
+- Stage 3's fingerprinting of a subfolder is unverified until built; the fallback is named in the stage.
+- The Step 3 draft was left uncommitted in an earlier session's workspace; on approval (2026-12-12) it was restored word for word from that session's transcript before this commit.
