@@ -15,7 +15,7 @@ use RuntimeException;
  * already pure "requestData() -> writer()->x() -> mergeResultTimings() ->
  * send*()" with every dependency already on RouteServices from the
  * write-flow slice, except sendJson() - moved onto RouteServices here
- * (mirroring sendText()/sendHtml()/sendXml() already there) since it's a
+ * (mirroring sendText()/sendHtml()/sendFeed() already there) since it's a
  * pure response sender with 69 call sites, not route-specific logic.
  * Needed zero closures.
  */

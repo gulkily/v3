@@ -126,6 +126,9 @@ $showRootMetaExtras = $index === $rootRunTailIndex;
 <?php if ($threadActivityEntries !== []): ?>
 <?= $indent($partial('partials/thread_activity_drawer.php', ['entries' => $threadActivityEntries]), 1) ?>
 <?php endif; ?>
+<?php if (($feedPath ?? null) !== null): ?>
+  <p class="meta thread-feed-link<?= \ForumRewrite\View\LayerSetting::cls('advanced') ?>"><a href="<?= $e($feedPath) ?>">RSS</a></p>
+<?php endif; ?>
   <article class="card inline-reply-composer" data-compose-root data-unicode-authored-text="<?= $unicodeAuthoredTextEnabled ? '1' : '0' ?>" data-emoji-authored-text="<?= $emojiAuthoredTextEnabled ? '1' : '0' ?>">
     <div class="inline-reply-expanded" data-inline-reply-compose data-inline-reply-expanded="0" data-reply-panel>
         <p class="meta inline-reply-identity-status" data-role="compose-identity-status" hidden></p>
