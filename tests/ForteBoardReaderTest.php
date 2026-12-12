@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../autoload.php';
 
+use ForumRewrite\ReadModel\TagGrouping;
+use ForumRewrite\ReadModel\ThreadRepository;
 use ForumRewrite\View\TemplateRenderer;
 
 final class ForteBoardReaderTest
@@ -285,5 +287,140 @@ NODE);
         assertSame(false, $result['oversized']);
         assertSame(2, $result['snapshot']['count']);
         assertSame(12, $result['snapshot']['bytes']);
+    }
+
+    public function testFolderCountsStayLinearOnLargeBoards(): void
+    {
+        $threads = [];
+        for ($i = 0; $i < 20000; $i++) {
+            $threads[] = [
+                'root_post_id' => 'thread-' . $i,
+                'board_tags' => $i % 2 === 0 ? ['General', 'general', 'upvote'] : ['general'],
+                'thread_labels' => $i % 4 === 0 ? ['Upvote'] : [],
+            ];
+        }
+
+        $started = microtime(true);
+        $groups = TagGrouping::byTag($threads);
+        $elapsed = microtime(true) - $started;
+
+        // Each thread counts once per tag, whatever the case or field it came from.
+        assertSame(['general' => 20000, 'upvote' => 10000], array_combine(array_column($groups, 'tag'), array_column($groups, 'count')));
+        assertSame(10000, count(TagGrouping::find($groups, 'upvote')['threads']));
+        // The quadratic version took several seconds here; the linear one takes milliseconds.
+        assertTrue($elapsed < 1.5, sprintf('byTag took %.2fs on 20,000 threads', $elapsed));
+    }
+
+    public function testListRowsLeaveOutRootPostBodies(): void
+    {
+        $pdo = (new BoardListingQueryTest())->fixture();
+        $full = ThreadRepository::fetchThreads($pdo);
+        $list = ThreadRepository::fetchListThreads($pdo);
+
+        assertTrue($full !== [] && array_key_exists('root_post_body', $full[0]));
+        assertSame(array_column($full, 'root_post_id'), array_column($list, 'root_post_id'));
+        foreach ($list as $index => $row) {
+            assertSame(false, array_key_exists('root_post_body', $row));
+            $expected = $full[$index];
+            unset($expected['root_post_body']);
+            assertSame($expected, $row);
+        }
+    }
+
+    public function testListSortReadsValuesFromRowCells(): void
+    {
+        $result = $this->runScript('paned_board_reader.js', <<<'NODE'
+const fs = require("fs");
+const vm = require("vm");
+const source = fs.readFileSync(process.argv[1], "utf8");
+const documentListeners = {};
+
+function element(extra) {
+  const listeners = {};
+  const values = {};
+  return Object.assign({
+    hidden: false,
+    listeners,
+    classList: { values: {}, contains(n) { return !!this.values[n]; }, toggle(n, on) { this.values[n] = !!on; }, remove(n) { delete this.values[n]; } },
+    getAttribute(name) { return Object.prototype.hasOwnProperty.call(values, name) ? values[name] : null; },
+    setAttribute(name, value) { values[name] = String(value); },
+    addEventListener(name, listener) { listeners[name] = listener; },
+    querySelector() { return null; },
+    querySelectorAll() { return []; },
+    appendChild() {},
+    scrollIntoView() {},
+    insertAdjacentHTML() {}
+  }, extra || {});
+}
+
+// Rows as the template renders them: no sort attributes, values in the cells.
+function row(id, subject, from, datetime, replies, score) {
+  const cells = {
+    ".paned-list-subject": { textContent: subject },
+    ".paned-list-from": { textContent: from },
+    ".paned-list-date": { textContent: "Dec 6", querySelector: () => ({ getAttribute: () => datetime }) },
+    ".paned-list-replies": { textContent: String(replies) },
+    ".paned-list-score": { textContent: String(score) }
+  };
+  const r = element({ querySelector: (selector) => cells[selector] || null });
+  r.setAttribute("data-paned-thread-id", id);
+  r.setAttribute("data-paned-thread-tags", "general");
+  return r;
+}
+
+const rows = [
+  row("a", "banana split", "Zed", "2007-01-01T00:00:00Z", 3, 10),
+  row("b", "Apple pie", "amy", "2009-01-01T00:00:00Z", 12, 2),
+  row("c", "cherry", "Bob", "2003-01-01T00:00:00Z", 0, 500)
+];
+let appended = [];
+const listBody = element({
+  querySelectorAll: (selector) => selector === ".paned-list-row" ? rows.slice() : [],
+  appendChild(node) { appended.push(node.getAttribute("data-paned-thread-id")); }
+});
+const sortButtons = ["subject", "from", "date", "replies", "score"].map(function (column) {
+  const holder = element();
+  const button = element({ parentElement: holder });
+  button.setAttribute("data-paned-sort-column", column);
+  holder.setAttribute("aria-sort", "none");
+  button.closest = () => button;
+  return button;
+});
+const sortHead = element({ querySelectorAll: () => sortButtons });
+
+global.window = { location: { pathname: "/forte", search: "" }, addEventListener() {}, ForumThreadReactions: { bindWithin() {} } };
+global.location = window.location;
+global.history = { pushState() {}, replaceState() {} };
+global.document = {
+  addEventListener(name, listener) { documentListeners[name] = listener; },
+  querySelector(selector) {
+    if (selector === "[data-paned-folder-tree]") return element();
+    if (selector === "[data-paned-board-list-body]") return listBody;
+    if (selector === "[data-paned-board-content-pane]") return element();
+    if (selector === "[data-paned-sort-head]") return sortHead;
+    return null;
+  }
+};
+global.fetch = () => new Promise(function () {});
+
+vm.runInThisContext(source);
+documentListeners.DOMContentLoaded();
+const results = {};
+sortButtons.forEach(function (button) {
+  appended = [];
+  sortHead.listeners.click({ target: button });
+  results[button.getAttribute("data-paned-sort-column")] = appended.join("");
+});
+process.stdout.write(JSON.stringify(results));
+NODE);
+
+        // Subject and From ignore case and sort ascending; Date, Replies and Score sort descending.
+        assertSame([
+            'subject' => 'bac',
+            'from' => 'bca',
+            'date' => 'bac',
+            'replies' => 'bac',
+            'score' => 'cab',
+        ], $result);
     }
 }

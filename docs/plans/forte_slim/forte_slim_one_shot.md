@@ -10,7 +10,7 @@ Extended estimates: enabled (no real alternatives or work units here, so no unit
 
 **Cycle estimate: 0.30 (intake; scored after inspecting the Forte board code and timing qdb.us, so not fully prospective)**
 
-Status: plan written; next permitted action: planning commit, then implementation.
+Status: implemented and verified locally; PR pending; next action: maintainer review, merge, deploy to qdb.us, and re-timing qdb.us `/forte`.
 
 ## Original request
 
@@ -74,10 +74,41 @@ Risks:
 
 Starting revision and branch: `c3e9a0b` on `main`; branch `forte-slim`.
 
-Planning commit: pending.
+Planning commit: `0362cd8`.
 
 ## Execution history
 
 - 2026-12-11: Plan written after the diagnosis and the baseline benchmark; no implementation edits yet.
+- 2026-12-11: `TagGrouping::byTag()` tracks seen thread IDs per tag. Output is unchanged; `TagsIndexMemoryTest`, which compares against it, still passes.
+- 2026-12-11: Added `ThreadRepository::fetchListThreads()`; `iterateThreads()` and `boardRowsSql()` take a without-body option. `fetchThreads()` and its other callers are unchanged. Forte loads the selected thread with `byId()`.
+- 2026-12-11: List rows are one line each without `data-paned-sort-*`. `paned_board_reader.js` reads sort values from the cells, once per sort rather than per comparison.
+- 2026-12-11: Discovery. Which change did the work, measured on the local 15,000-thread benchmark: with only `byTag()` fixed, a render took 0.72 s (from 8.5 s). In place, with full thread rows, `byTag()` was about 7 s of the 8.5 s, far more than the 1.65 s it took on bare rows. Slimmer rows took it to 0.54 s and 13.1 MB to 7.95 MB. Leaving out bodies changed little here, because the synthetic quotes are short; it matters for memory on real data.
+- 2026-12-11: Correction. A first version moved sorted rows through a `DocumentFragment`. In Chromium that made each sort click 2.5–5 s against 1–2 s before. Profiling showed the fragment move took about 3.5 s for 15,000 rows, against 0.4 s for moving rows in place. Reverted to moving rows in place; sort timing is back to the old level.
+
+## Outcome
+
+Delivered as planned. Measured locally with the test fixture plus 15,000 synthetic threads:
+
+| | Before | After |
+| --- | --- | --- |
+| `/forte` server response | 4.7 s, 13.7 MB | 0.49 s, 8.3 MB |
+| Benchmark render (`Application`, best of 2) | 6.2–8.5 s, 13.1 MB | 0.54–0.59 s, 7.95 MB |
+| Chromium page load, desktop / phone | 6.2 s / 10.2 s | 1.9 s / 2.3 s |
+| Sort click, desktop | 1.0–2.2 s | 1.0–2.2 s |
+
+The sort click is still 1–2 s on 15,000 rows. Almost all of that is the browser laying out the moved rows, which only a device-side list with virtual scrolling fixes (the next cycle). qdb.us's home page (4 s) uses `fetchThreads()` and was out of scope.
+
+## Verification
+
+- Passed: `./v3 test --smoke ForteBoardReaderTest` (smoke set plus Forte board tests, 529 passed), including three new tests: folder counts stay linear on 20,000 threads, list rows leave out bodies but otherwise match, and the sort reads values from cells.
+- Passed: `./v3 test --smoke` with the Forte `LocalAppSmokeTest` cases (tag browsing, initial page omits unselected content, memory limit with a large thread, detail API, reply likes, private routes), `TagsIndexMemoryTest` and `BoardListingQueryTest` (534 passed), before the final sort change. The final change touches only browser code, so those PHP tests do not cover it; the browser checks below do.
+- Passed: Chromium, desktop 1280×800 and phone 390×844, 15,000 threads. Each column sorts in the right order, selecting a row loads its body, no page errors, and screenshots match the old code.
+- Not run: the full suite. Pending: re-timing qdb.us `/forte` after deployment.
+
+## Final review
+
+The diff touches only the Forte board's query use, folder grouping, row template, client sort and tests. `fetchThreads()` and the users reader's sort attributes are unchanged. Storage changes: none. No new component.
+
+Commit/merge/publication status: completion commit pending at the time of writing; branch `forte-slim`; not merged or deployed.
 
 *— Claude · 2026-12-11 UTC · Model: claude-opus-5-5 (configured; serving model unverified)*
