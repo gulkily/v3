@@ -86,16 +86,55 @@
     });
   }
 
-  // The menu opens upward; when that would run past the top of the page (the
-  // New post page on a phone) it opens downward.
+  // Fixed bars (the phone tab bar, a fixed status bar) cover the bottom of the
+  // screen; the menu must stay above them. The tab bar slides away while
+  // scrolling (tab_bar_scroll.js) and comes back, so its full height is kept
+  // clear whether or not it is showing right now.
+  function visibleBottom() {
+    var bottom = window.innerHeight;
+    Array.prototype.forEach.call(document.querySelectorAll('.site-header-actions, .site-status-bar'), function (bar) {
+      var style = getComputedStyle(bar);
+      if (style.position !== 'fixed' || style.display === 'none' || style.bottom !== '0px') return;
+      bottom = Math.min(bottom, window.innerHeight - bar.offsetHeight);
+    });
+    return bottom;
+  }
+
+  // The menu opens upward, or downward when there is no room above (the New post
+  // page on a phone). When it fits on screen neither way it becomes a sheet
+  // pinned above the tab bar, so it never runs under the bar or grows the page,
+  // and a reason opened inside it can't make the page jump. Once a sheet, it
+  // stays one until closed.
   function placeMenu(menu) {
     var list = menu.querySelector('.compose-action-menu-list');
-    menu.classList.remove('compose-action-menu--below');
-    if (!menu.open || !list || menu.closest('.reply-panel-active')) {
+    if (!list) return;
+    var sheet = menu.classList.contains('compose-action-menu--sheet');
+    if (!menu.open || menu.closest('.reply-panel-active')) {
+      menu.classList.remove('compose-action-menu--below', 'compose-action-menu--sheet');
+      menu.style.removeProperty('--compose-menu-sheet-bottom');
       return;
     }
-    if (list.getBoundingClientRect().top + window.scrollY < 0) {
-      menu.classList.add('compose-action-menu--below');
+    var bottom = visibleBottom();
+    if (!sheet) {
+      var toggle = menu.querySelector('summary').getBoundingClientRect();
+      var height = list.getBoundingClientRect().height;
+      var gap = 8;
+      var fitsAbove = toggle.top - height - gap >= 0 && toggle.top - height + window.scrollY >= 0;
+      var fitsBelow = toggle.bottom + height + gap <= bottom;
+      menu.classList.toggle('compose-action-menu--below', !fitsAbove && fitsBelow);
+      sheet = !fitsAbove && !fitsBelow;
+    }
+    if (sheet) {
+      menu.classList.remove('compose-action-menu--below');
+      menu.classList.add('compose-action-menu--sheet');
+      menu.style.setProperty('--compose-menu-sheet-bottom', (window.innerHeight - bottom + 8) + 'px');
+      // A transformed ancestor would pin the sheet to it rather than the screen;
+      // then fall back to opening downward.
+      var rect = list.getBoundingClientRect();
+      if (rect.bottom > bottom + 1 || rect.top < -1) {
+        menu.classList.remove('compose-action-menu--sheet');
+        menu.classList.add('compose-action-menu--below');
+      }
     }
   }
 
@@ -107,6 +146,9 @@
         placeMenu(menu);
       }
     }, true);
+    window.addEventListener('resize', function () {
+      Array.prototype.forEach.call(document.querySelectorAll(menuSelector + '[open]'), placeMenu);
+    });
     document.addEventListener('click', function (event) {
       var target = event.target;
       var menu = target && target.closest ? target.closest(menuSelector) : null;
