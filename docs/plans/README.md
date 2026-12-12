@@ -275,6 +275,7 @@ checklists, and proposals remain at the top level or in the collections below.
 [Request register](production_feedback_register.md) — current tracking for migrated requests; [intake and update guide](../reference/production_feedback_management.md). Older inventories are linked from the register and await reconciliation.
 
 ## Feature folders
+- [Site pack](site_pack/site_pack_step4_implementation_summary.md) — implemented (Option A); review pending: a server takes its site identity (profile, About, themes, favicon, copy) from a plain-text pack in its own repository, named by `FORUM_SITE_PACK`; the first piece of `plain_default_site`'s per-site folders.
 - [Three Taps](three_taps/three_taps_step4_implementation_summary.md) — item 1 of the [Three Taps checklist](three_taps_checklist.md); Stages 1–6 built (PR #618; production check pending): a new visitor answers three quick questions and lands in one of twelve room threads with one offer; behind `FORUM_THREE_TAPS_ENABLED`.
 - [Per-dialog π](dialog_pi/dialog_pi_step3_development_plan.md) — Steps 1–3 approved, Step 4 built (PR #600; deploy and iPhone check pending): each page's main dialog gets its own quiet π that shows only that dialog's advanced parts and resets on every load; the global π is removed and the flag retitled.
 - [Pi button expansion](pi_button_expansion/pi_button_expansion_step4_implementation_summary.md) — main integration of automatic public disclosure expansion and advanced Rap Club page context; deployment and real Safari acceptance pending.

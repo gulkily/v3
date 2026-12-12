@@ -51,6 +51,12 @@ final class FaviconRegistry
     public static function resolve(array $profile): string
     {
         $slotValue = PresentationSlotRegistry::resolve($profile, 'favicon');
+        if ($slotValue === 'pack') {
+            // The active site pack's icon, copied into /assets as pack-<file> (ActiveSitePack).
+            $icon = \ForumRewrite\ActiveSitePack::pack()?->value('Favicon');
+
+            return $icon !== null ? '/assets/' . \ForumRewrite\SitePack::publishedName($icon) : self::PATHS['default'];
+        }
 
         return self::PATHS[$slotValue];
     }
@@ -102,7 +108,8 @@ final class FaviconRegistry
      */
     public static function manifestIcons(array $profile): array
     {
-        $icons = [['src' => self::resolve($profile), 'sizes' => '32x32', 'type' => 'image/x-icon']];
+        $favicon = self::resolve($profile);
+        $icons = [['src' => $favicon, 'sizes' => '32x32', 'type' => str_ends_with($favicon, '.png') ? 'image/png' : 'image/x-icon']];
         $sizes = self::APP_ICONS[PresentationSlotRegistry::resolve($profile, 'favicon')]['sizes'] ?? [];
         foreach ($sizes as $size => $path) {
             $icons[] = ['src' => $path, 'sizes' => $size . 'x' . $size, 'type' => 'image/png'];

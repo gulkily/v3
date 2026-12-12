@@ -58,6 +58,7 @@ final class CodebaseStateController
                 'toolNavOptions' => ToolsPageSupport::navOptions('codebase'),
                 'siteName' => SiteConfig::displayName(),
                 'admins' => ToolsPageSupport::fetchSeedApprovedUsers($this->routeServices->pdo()),
+                'sitePack' => self::sitePackState(),
             ],
             'System status',
             'tools',
@@ -245,6 +246,39 @@ final class CodebaseStateController
         $value = trim(implode("\n", $output));
 
         return $value === '' ? $empty : ($status ? 'modified' : $value);
+    }
+
+    /**
+     * The Instance card's site pack lines: null when FORUM_SITE_PACK is unset. The folder
+     * path stays out (a pack's folder name can name a private site); ./v3 status shows it.
+     *
+     * @return null|array{name:?string, siteId:?string, commit:?string, error:?string, details:string, assetError:?string, siteIdIgnored:bool}
+     */
+    public static function sitePackState(): ?array
+    {
+        $path = \ForumRewrite\ActiveSitePack::path();
+        if ($path === null) {
+            return null;
+        }
+        $pack = \ForumRewrite\ActiveSitePack::pack();
+        $hide = static fn (?string $text): ?string => $text === null ? null : str_replace($path, '<pack folder>', $text);
+        $profile = $pack?->profile();
+
+        return [
+            'name' => $profile['displayName'] ?? null,
+            'siteId' => $profile['name'] ?? null,
+            'commit' => $pack?->commit(),
+            'error' => $error = $hide(\ForumRewrite\SiteProfileRegistry::packError()),
+            // One fact per line for the Details block: the pack's problems, or the error itself.
+            'details' => implode("\n", array_merge(
+                ['step: site pack load'],
+                array_map(static fn (string $problem): string => 'problem: ' . $hide($problem), \ForumRewrite\ActiveSitePack::problems())
+                    ?: ($error !== null ? ['error: ' . $error] : []),
+                ['check: ./v3 pack check'],
+            )),
+            'assetError' => $hide(\ForumRewrite\ActiveSitePack::assetError()),
+            'siteIdIgnored' => \ForumRewrite\Support\DeploymentSettings::value('FORUM_SITE_ID') !== null,
+        ];
     }
 
     private function operatorStatus(): OperatorStatusCollector

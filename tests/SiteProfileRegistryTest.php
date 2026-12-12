@@ -20,6 +20,48 @@ final class SiteProfileRegistryTest
         assertSame('plain', array_key_first(SiteProfileRegistry::all()));
     }
 
+    public function testASitePackIsTheSiteAndFallsBackToPlainWithItsError(): void
+    {
+        $old = ['FORUM_SITE_PACK' => getenv('FORUM_SITE_PACK'), 'FORUM_SITE_ID' => getenv('FORUM_SITE_ID')];
+        $use = static function (?string $pack, ?string $siteId = null): void {
+            putenv($pack === null ? 'FORUM_SITE_PACK' : 'FORUM_SITE_PACK=' . $pack);
+            putenv($siteId === null ? 'FORUM_SITE_ID' : 'FORUM_SITE_ID=' . $siteId);
+            \ForumRewrite\ActiveSitePack::reset();
+        };
+        try {
+            // A pack that loads is the site, and wins over FORUM_SITE_ID.
+            $use(__DIR__ . '/fixtures/site_pack', 'zenmemes');
+            $active = SiteProfileRegistry::active();
+            assertSame('testgarden', $active['name']);
+            assertSame('Test Garden', $active['displayName']);
+            assertSame(['auto', 'garden', 'gardennight', 'light', 'dark'], $active['permittedThemes']);
+            assertSame(true, isset(SiteProfileRegistry::all()['zenmemes']), 'built-in profiles stay listed');
+            assertSame(null, SiteProfileRegistry::packError());
+            assertSame(true, \ForumRewrite\View\ThemeRegistry::isKnownName('gardennight'));
+            assertSame(false, \ForumRewrite\View\ThemeRegistry::isBuiltInName('gardennight'));
+
+            // A broken pack: the site is plain, and the reason is kept.
+            $use(__DIR__ . '/fixtures/site_pack_broken', 'zenmemes');
+            assertSame('plain', SiteProfileRegistry::active()['name']);
+            assertStringContains('pack.txt line 3:', (string) SiteProfileRegistry::packError());
+            assertStringContains('./v3 pack check', (string) SiteProfileRegistry::packError());
+
+            // A path that isn't there: plain, with the reason.
+            $use('/nonexistent/site-pack');
+            assertSame('plain', SiteProfileRegistry::active()['name']);
+            assertStringContains('not a folder', (string) SiteProfileRegistry::packError());
+
+            // Unset: exactly as before.
+            $use(null, 'zenmemes');
+            assertSame('zenmemes', SiteProfileRegistry::active()['name']);
+            assertSame(null, SiteProfileRegistry::packError());
+            assertSame(false, \ForumRewrite\View\ThemeRegistry::isKnownName('gardennight'));
+        } finally {
+            foreach ($old as $key => $value) putenv($value === false ? $key : $key . '=' . $value);
+            \ForumRewrite\ActiveSitePack::reset();
+        }
+    }
+
     public function testPlainIsUnbranded(): void
     {
         $plain = SiteProfileRegistry::all()['plain'];
