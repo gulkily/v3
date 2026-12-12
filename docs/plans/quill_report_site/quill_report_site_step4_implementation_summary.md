@@ -111,3 +111,30 @@ Branch `plans/quill-report-site` from `3ea878d`. Planning commits verified: Step
 - Estimate details: original scope as planned; no revisions.
 
 *— Claude · 2026-12-12 UTC · Model: claude-opus-5-5 (configured)*
+
+## Stage 6 - Replay the Dec 10 failure
+
+**Original estimate: 0.05**
+
+**Retrospective stage-work assessment: 0.04**
+
+- Changes:
+  - None beyond tests already committed. The replay is `QuillClientTest::testReportsStayOnTheirOwnSite` (Stage 4): a thread copied from another site exists on the test site, the old bare variable names it, the write is rejected; for all three clients nothing is posted and Quill prints why.
+- Verification:
+  - Final set: `./v3 test --smoke ReportThreadTest QuillClientTest LlmsTxtRendererTest ApiRouteCatalogTest SupportPageTest SupportWallTest WriteApiSmokeTest::testRetractedPostProseIsAbsentFromEveryServedSurface`: 579 run, 579 passed. `python3 -m pytest -q tests/quill_client_test.py`: 66 passed. Full suite not run.
+  - Deleted-root case: the server side is covered by `WriteApiSmokeTest::testRetractedPostProseIsAbsentFromEveryServedSurface` (a retracted root's `get_post` says `Retracted: yes`); the client side by `ReportThreadChoiceTest::test_missing_or_retracted_thread_is_not_used` (Python). The Perl and PHP retracted-header branch has no end-to-end test; signing a retraction in the HTTP test server was out of proportion.
+  - **Pending, needs deploy:** `GET /api/report_thread` on zenmemes.com should answer the Agent Accessibility thread, and on mitrapclub.com `none`.
+- Notes:
+  - Plan said a delete-record fixture; replaced by the bare-ID replay plus the two tests above (new understanding: the bare ID is the cause, the deleted root only let it land).
+- Estimate details: original scope as planned, fixture dropped as above.
+
+## Final review
+
+- Diff against the branch base `546bd70`: 27 files; no debugging leftovers; storage changes: none.
+- Concept entries touched: `agent_posting_client.md`, `support_wall.md`, new `site_chosen_thread.md`; their source paths resolve.
+- Planning history: Step 1 `23a4d86`, Step 2 `2b60293`, Step 3 `eb5e215`; stages `549b2f9`, `3e85e0e`, `d2783ad`, `2702edd`, `df79ea2`, and this closeout commit.
+- Not pushed: this session has no push access to gulkily/v3.
+
+**Cycle retrospective scope assessment: 0.5.** Delivered scope matches Step 3 except the dropped fixture; the quiet-retry rule was the one discovery. Maintainer comfortable-fit judgment: pending.
+
+*— Claude · 2026-12-12 UTC · Model: claude-opus-5-5 (configured)*
