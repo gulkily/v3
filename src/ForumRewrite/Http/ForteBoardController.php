@@ -30,6 +30,9 @@ use ForumRewrite\Support\FeatureFlags\FeatureFlagRegistry;
  */
 final class ForteBoardController
 {
+    /** Rows the page itself carries; the rest come from the list endpoint. */
+    public const WINDOW_ROWS = 100;
+
     /**
      * @param \Closure(): (array<string, mixed>|null) $resolveViewerProfile
      */
@@ -71,6 +74,15 @@ final class ForteBoardController
                 $selectedThreadId = $requestedSelected;
             }
         }
+        // The page carries a window of the current folder's rows; the browser
+        // loads the whole list from /api/forte_thread_list.
+        $folderThreads = $selectedTag === '' ? $threads : array_values(array_filter(
+            $threads,
+            static fn (array $thread): bool => in_array($selectedTag, ForteThreadList::tags($thread), true),
+        ));
+        $windowStart = $this->windowStart($folderThreads, $selectedThreadId);
+        $windowThreads = array_slice($folderThreads, $windowStart, self::WINDOW_ROWS);
+
         $viewerProfile = ($this->resolveViewerProfile)();
         $selectedThread = $extraThread;
         if ($selectedThread === null && $selectedThreadId !== '') {
@@ -83,7 +95,10 @@ final class ForteBoardController
         return $this->routeServices->renderStandalonePage(
             'forte_board.php',
             [
-                'threads' => $threads,
+                'threads' => $windowThreads,
+                'totalThreadCount' => count($threads),
+                'folderThreadCount' => count($folderThreads),
+                'windowStart' => $windowStart,
                 'contentThreads' => $selectedThread !== null ? [$selectedThread] : [],
                 'tagGroups' => $tagGroups,
                 'selectedTag' => $selectedTag,
@@ -214,6 +229,27 @@ final class ForteBoardController
         }
 
         return ['tag' => $resolvedTag, 'selectedThreadId' => $selectedThreadId];
+    }
+
+    /**
+     * The first row of the page's window: the top of the folder, or the
+     * selected thread near the middle so a deep link shows it.
+     *
+     * @param array<int, array<string, mixed>> $folderThreads
+     */
+    private function windowStart(array $folderThreads, string $selectedThreadId): int
+    {
+        if ($selectedThreadId === '') {
+            return 0;
+        }
+
+        foreach ($folderThreads as $position => $thread) {
+            if ((string) $thread['root_post_id'] === $selectedThreadId) {
+                return max(0, min($position - intdiv(self::WINDOW_ROWS, 2), count($folderThreads) - self::WINDOW_ROWS));
+            }
+        }
+
+        return 0;
     }
 
     private function resolveTag(string $requestedTag, array $tagGroups): string

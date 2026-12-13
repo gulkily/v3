@@ -102,6 +102,81 @@ final class ForteThreadListTest
         }
     }
 
+    public function testBoardPageCarriesAWindowAroundTheSelectionAndCountsEveryThread(): void
+    {
+        $repositoryRoot = sys_get_temp_dir() . '/forte-window-' . bin2hex(random_bytes(6));
+        $databasePath = $repositoryRoot . '.sqlite3';
+        $this->copyTree(__DIR__ . '/fixtures/parity_minimal_v1', $repositoryRoot);
+        // 250 threads, a minute apart; every third is #quotes.
+        for ($i = 1; $i <= 250; $i++) {
+            $id = sprintf('win-%03d', $i);
+            file_put_contents($repositoryRoot . '/records/posts/' . $id . '.txt', sprintf(
+                "Post-ID: %s\nCreated-At: 2026-05-01T%02d:%02d:00Z\nBoard-Tags: general%s\nSubject: Window thread %03d\n\nBody %d.\n",
+                $id, intdiv($i, 60), $i % 60, $i % 3 === 0 ? ' quotes' : '', $i, $i,
+            ));
+        }
+
+        try {
+            $application = new Application(dirname(__DIR__), $repositoryRoot, $databasePath);
+            $listed = json_decode($this->render($application, '/api/forte_thread_list'), true, 512, JSON_THROW_ON_ERROR);
+            $total = $listed['count'];
+            assertTrue($total > 250, 'fixture threads plus 250');
+
+            $page = $this->render($application, '/forte');
+            preg_match_all('/data-paned-thread-id="([^"]+)"/', $page, $matches);
+            assertSame(array_slice($listed['ids'], 0, 100), $matches[1]);
+            assertStringContains('data-paned-list-size="' . $total . '" data-paned-list-start="0"', $page);
+            assertStringContains('data-paned-board-total-count="' . $total . '"', $page);
+            assertStringContains('>' . $total . ' threads · ', $page);
+
+            // A deep link far down the date sort puts the thread mid-window, selected.
+            $byDate = array_column(ForteThreadList::sort(ForteThreadList::rows(
+                array_map(static fn (string $id, string $date): array => ['root_post_id' => $id, 'root_post_created_at' => $date], $listed['ids'], $listed['dates']),
+                false,
+            ), 'date', 'asc'), 'id');
+            $target = $byDate[200];
+            $deep = $this->render($application, '/forte?sort=date&dir=asc&selected=' . $target);
+            preg_match_all('/data-paned-thread-id="([^"]+)"/', $deep, $matches);
+            assertSame(100, count($matches[1]));
+            assertSame(array_slice($byDate, 150, 100), $matches[1]);
+            assertStringContains('data-paned-list-start="150"', $deep);
+            assertStringContains('paned-list-row paned-list-row--selected" data-paned-thread-id="' . $target . '"', $deep);
+
+            // A folder's window holds only its threads; its count stays whole.
+            $folder = $this->render($application, '/forte?tag=quotes');
+            preg_match_all('/data-paned-thread-tags="([^"]*)"/', $folder, $matches);
+            assertSame(83, count($matches[1]));
+            foreach ($matches[1] as $tags) {
+                assertTrue(in_array('quotes', explode(',', $tags), true), 'row in #quotes');
+            }
+            assertStringContains('data-paned-list-size="83"', $folder);
+            assertStringContains('Showing 83 of ' . $total . ' threads (#quotes)', $folder);
+        } finally {
+            $this->deleteTree($repositoryRoot);
+            @unlink($databasePath);
+        }
+    }
+
+    private function copyTree(string $source, string $target): void
+    {
+        mkdir($target, 0777, true);
+        foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($source, FilesystemIterator::SKIP_DOTS), RecursiveIteratorIterator::SELF_FIRST) as $item) {
+            $destination = $target . '/' . substr($item->getPathname(), strlen($source) + 1);
+            $item->isDir() ? mkdir($destination, 0777, true) : copy($item->getPathname(), $destination);
+        }
+    }
+
+    private function deleteTree(string $path): void
+    {
+        if (!is_dir($path)) {
+            return;
+        }
+        foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($path, FilesystemIterator::SKIP_DOTS), RecursiveIteratorIterator::CHILD_FIRST) as $item) {
+            $item->isDir() ? rmdir($item->getPathname()) : unlink($item->getPathname());
+        }
+        rmdir($path);
+    }
+
     private function render(Application $application, string $path): string
     {
         ob_start();

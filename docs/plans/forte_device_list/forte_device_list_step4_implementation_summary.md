@@ -5,7 +5,7 @@ Effort study: railspike-effort / v3/forte_device_list; ledger [`docs/plans/effor
 Extended estimates: enabled
 Branch: `forte-device-list`, fast-forwarded from `e6fe7de` to `34059bc` (Approved Step 3)
 Planning history: Step 1 approved `e6fe7de`; Step 2 approved `230c863`; Step 3 approved `34059bc`. Contents checked.
-Status: Stages 1–2 done; Stage 3 next
+Status: Stages 1–3 done; Stage 4 next
 
 **Cycle estimate: 1.10** (Step 4 entry: Step 3 projection reaffirmed, unchanged)
 
@@ -60,5 +60,27 @@ Stage estimates below are copied from Step 3 (rater Claude, 2026-12-13, R1, expo
 - Estimate details: original scope as Step 3; no revision.
 
 **Retrospective stage work: 0.15**
+
+*— Claude · 2026-12-13 UTC · Model: claude-opus-5-5 (configured; serving model unverified)*
+
+## Stage 3 - Server window and pane order
+
+**Original estimate: 0.15**
+
+- Changes:
+  - `ForteBoardController::board()` passes a window of `WINDOW_ROWS` (100) rows of the current folder, in the current sort. A deep-linked `?selected=` thread sits mid-window (`windowStart()`).
+  - Folder counts and the status line still count every thread: `forte_board.php` takes `totalThreadCount` and `folderThreadCount` instead of counting the rows it renders.
+  - `paned_board_thread_list.php`: the list body records `data-paned-list-size` (rows in the folder) and `data-paned-list-start`.
+  - `paned_board_reader.js`: while the page holds only a window, folder, sort and Back changes load the page for the new state (`listIsPartial()`). This interim step goes away in Stage 6. Boards of 100 threads or fewer behave as before.
+  - Pane order: not changed (see Notes).
+- Verification:
+  - `./v3 test --smoke ForteThreadListTest ForteBoardReaderTest`: 538 run, 538 passed (smoke set included). Full suite not run.
+  - New `ForteThreadListTest::testBoardPageCarriesAWindowAroundTheSelectionAndCountsEveryThread` (250 extra threads): first 100 rows in list order; total counts; a date-sorted deep link to row 201 gives rows 151–250 with it selected; the `#quotes` folder gives its 83 rows and "Showing 83 of N".
+  - Screenshots: not taken; the layout is unchanged. Stage 6 checks first paint in the browser.
+- Notes:
+  - **In-scope refinement, recorded:** Step 3 planned to put the content pane ahead of the list in the HTML. With 100 rows, the list is now about 15 KB, so the content pane already arrives with it, and the two-pane wait came from 15,000 rows ahead of it. Keeping the HTML order keeps Tab and screen-reader order (folders, list, content). The outcome, three panes at once, is unchanged; Stage 6 verifies it.
+- Estimate details: original scope as Step 3; no revision.
+
+**Retrospective stage work: 0.10** (smaller: no pane reordering or theme screenshots)
 
 *— Claude · 2026-12-13 UTC · Model: claude-opus-5-5 (configured; serving model unverified)*

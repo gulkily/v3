@@ -547,7 +547,19 @@
       }
     }
 
+    // The page carries a window of the folder's rows. Until the browser holds
+    // the whole list, folder and sort changes load the page for the new state.
+    function listIsPartial() {
+      var size = parseInt(listBody.getAttribute("data-paned-list-size") || "", 10);
+      return !isNaN(size) && size > rows.length;
+    }
+
     function applyFolderSelection(tag) {
+      if (listIsPartial()) {
+        var partialSort = currentSortState();
+        location.assign(urlForState(tag, partialSort.column, partialSort.dir, ""));
+        return;
+      }
       selectFolder(tag);
       var sort = currentSortState();
       pushStateIfChanged(urlForState(tag, sort.column, sort.dir, currentSelectedThreadId()));
@@ -593,6 +605,10 @@
     }
 
     window.addEventListener("popstate", function () {
+      if (listIsPartial()) {
+        location.reload();
+        return;
+      }
       selectFolder(currentTagFromUrl());
       restoreSelectionFromUrl(true);
 
@@ -770,6 +786,10 @@
           ? (current.dir === "desc" ? "asc" : "desc")
           : (sortDefaultDir[column] || "asc");
 
+        if (listIsPartial()) {
+          location.assign(urlForState(currentTagFromUrl(), column, dir, currentSelectedThreadId()));
+          return;
+        }
         applySort(column, dir);
         pushStateIfChanged(urlForState(currentTagFromUrl(), column, dir, currentSelectedThreadId()));
       });

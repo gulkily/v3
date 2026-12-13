@@ -5,11 +5,15 @@
  * @var string $selectedThreadId
  * @var string $sortColumn
  * @var string $sortDir
+ * @var int $listSize rows in the current folder; $threads may be a window of them
+ * @var int $windowStart the window's first row within the folder
  */
 $selectedTag ??= '';
 $selectedThreadId ??= '';
 $sortColumn ??= '';
 $sortDir ??= '';
+$listSize ??= count($threads);
+$windowStart ??= 0;
 $ariaSort = static function (string $column) use ($sortColumn, $sortDir): string {
     if ($column !== $sortColumn) {
         return 'none';
@@ -52,10 +56,10 @@ $tabStopAssigned = false;
     <span class="paned-list-replies-head" aria-sort="<?= $ariaSort('replies') ?>"><button type="button" class="paned-sort-button" data-paned-sort-column="replies">Replies</button></span>
     <span class="paned-list-score-head" aria-sort="<?= $ariaSort('score') ?>"><button type="button" class="paned-sort-button" data-paned-sort-column="score">Score</button></span>
   </div>
-  <div class="paned-list-body" data-paned-board-list-body role="listbox" aria-label="Threads">
+  <div class="paned-list-body" data-paned-board-list-body data-paned-list-size="<?= (int) $listSize ?>" data-paned-list-start="<?= (int) $windowStart ?>" role="listbox" aria-label="Threads">
 <?php
-// One line per row and no sort attributes: paned_board_reader.js sorts from
-// the cells themselves. A site like qdb.us sends 15,000 of these rows.
+// One line per row. The page carries at most ForteBoardController::WINDOW_ROWS
+// rows of the current folder; the browser loads the whole list separately.
 ?>
 <?php foreach ($threads as $thread): ?>
 <?php
