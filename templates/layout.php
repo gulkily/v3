@@ -59,6 +59,12 @@
 <?php endif; ?>
   <meta name="apple-mobile-web-app-title" content="<?= $e($appName) ?>">
   <link id="theme-stylesheet" rel="stylesheet" href="<?= $e($initialThemeStylesheetPath) ?>" fetchpriority="high">
+<?php foreach ($packFontPreloadPaths ?? [] as $packFontPreloadPath): ?>
+  <link rel="preload" href="<?= $e($packFontPreloadPath) ?>" as="font" type="font/woff2" crossorigin>
+<?php endforeach; ?>
+<?php if (($packFontStylesheetPath ?? null) !== null): ?>
+  <link id="pack-fonts" rel="stylesheet" href="<?= $e($packFontStylesheetPath) ?>">
+<?php endif; ?>
 <?php if (($layerStylesheetPath ?? null) !== null): ?>
   <script>
     // Capture initial CSS failure even before deferred scripts or the body exist.

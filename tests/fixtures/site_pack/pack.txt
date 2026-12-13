@@ -17,6 +17,10 @@ Permitted-Theme: light
 Permitted-Theme: dark
 
 Favicon: favicon.png
+
+# Fonts: family | file in fonts/ | weight | style | licence. Loaded only while the Pack fonts flag is on.
+Font: Test Sans | testsans.woff2 | 100 900 | normal | fonts/OFL.txt
+
 Calendar-Time-Zone: America/New_York
 Site-Description: A small test site loaded from a site pack.
 Busy-Title: Test Garden is resting
