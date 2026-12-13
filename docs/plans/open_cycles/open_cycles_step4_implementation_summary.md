@@ -51,4 +51,22 @@ Release notes draft for `v2`:
   - Run ahead of Stage 3 as the plan allowed (it has no dependency on the sync).
 - Retrospective stage work: 0.12.
 
+## Stage 5 - Rescue branch-only plans
+
+**Original estimate: 0.06**
+
+- Changes:
+  - Brought to `main` (through this branch): `stale_name_keys`, `cockpit_readable_status` (with debug log and ledger), `history_sync_active_keys` (with ledger), `nostr_bridge` (moved from flat files into its folder, with debug log, ledger and `nostr_strengths_checklist.md`), `session_replacement` and `session_signed_cookie` (moved into folders, with debug logs), and the sign-in state epic (`sign_in_state_checklist.md`, its one-shot record, ledger, debug log, and the one-line epic link in `sign_in_readout`).
+  - Five Step 1s had no `Status:` line, so each got one, dated from its branch commit: "awaiting approval (brought to main from branch … on 2026-12-13)".
+  - `docs/plans/README.md` has one grouped entry for the rescued plans.
+  - The three 2026-11-09 branches (`rebuild_availability`, `retraction_speed`, `signed_post_speed`) and their `nojs_basic_access` Step 3 hold older drafts. `main` already has all four cycles through Step 4, so nothing was taken from them; they are superseded.
+- Verification:
+  - `./v3 plans open --branches` lists no branch-only cycle (was 6).
+  - Relative links in the moved files resolve, except one: `stale_name_keys` links to `dm_renamed_account`'s one-shot, which isn't on `main` yet (it belongs to that one-shot's own PR).
+  - `git diff --check` is clean.
+- Notes:
+  - Left untouched: `effort_estimation_trial.md` edits from the 2026-11 branches. That file is frozen for appends, so two `session_*` links to its anchors don't resolve.
+  - Deleting the old `plans/*` branches is the maintainer's call; all 28 still exist.
+  - Retrospective stage work: 0.06.
+
 *— Claude · 2026-12-13 UTC · Model: Claude Opus 5.5 (claude-opus-5-5)*
