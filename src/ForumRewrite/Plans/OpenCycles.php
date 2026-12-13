@@ -31,6 +31,9 @@ final class OpenCycles
                 continue;
             }
             $status = self::statusLine((string) @file_get_contents($repoRoot . '/' . $info['path']));
+            if (self::isClosed($status)) {
+                continue;
+            }
             $folder = substr_count($info['path'], '/') === 3 ? dirname($info['path']) : $info['path'];
             $cycles[$cycle] = self::entry($cycle, $info, $status, self::updated($repoRoot, $folder, 'HEAD'), '');
         }
@@ -49,6 +52,9 @@ final class OpenCycles
                         continue;
                     }
                     $status = self::statusLine(implode("\n", self::git($repoRoot, ['show', $branch . ':' . $info['path']])));
+                    if (self::isClosed($status)) {
+                        continue;
+                    }
                     $cycles[$cycle] = self::entry($cycle, $info, $status, self::updated($repoRoot, $info['path'], $branch), $branch);
                 }
             }
@@ -64,14 +70,26 @@ final class OpenCycles
      * flat files with the same name are one cycle.
      *
      * @param list<string> $paths
-     * @return array<string,array{step:int,path:string,closed:bool}>
+     * Files in docs/plans/backlog/ are shelved proposals (shown as parked); docs/plans/archive/ is skipped.
+     *
+     * @return array<string,array{step:int,path:string,closed:bool,shelved:bool}>
      */
     public static function group(array $paths, bool $flat): array
     {
         $out = [];
         foreach ($paths as $path) {
             $parts = explode('/', $path);
-            if (count($parts) === 4 && $parts[0] === 'docs' && $parts[1] === 'plans') {
+            $shelved = false;
+            if (count($parts) === 4 && $parts[0] === 'docs' && $parts[1] === 'plans' && $parts[2] === 'archive') {
+                continue; // finished or retired plans
+            } elseif (count($parts) === 4 && $parts[0] === 'docs' && $parts[1] === 'plans' && $parts[2] === 'backlog') {
+                // Shelved proposals grouped by topic: the file name names the cycle.
+                if (preg_match('/^(.+)_step[1-4]_[a-z_]+\.md$/', $parts[3], $m) !== 1) {
+                    continue;
+                }
+                $cycle = $m[1];
+                $shelved = true;
+            } elseif (count($parts) === 4 && $parts[0] === 'docs' && $parts[1] === 'plans') {
                 $cycle = $parts[2];
             } elseif ($flat && count($parts) === 3 && preg_match('/^(.+)_step[1-4]_[a-z_]+\.md$/', $parts[2], $m) === 1) {
                 $cycle = $m[1];
@@ -79,7 +97,8 @@ final class OpenCycles
                 continue;
             }
             $name = end($parts);
-            $out[$cycle] ??= ['step' => 0, 'path' => '', 'closed' => false];
+            $out[$cycle] ??= ['step' => 0, 'path' => '', 'closed' => false, 'shelved' => false];
+            $out[$cycle]['shelved'] = $out[$cycle]['shelved'] || $shelved;
             if (preg_match('/_one_shot\.md$|_step4_implementation_summary\.md$/', $name) === 1) {
                 $out[$cycle]['closed'] = true;
             } elseif (preg_match('/_step([1-3])_[a-z_]+\.md$/', $name, $m) === 1 && (int) $m[1] > $out[$cycle]['step']) {
@@ -98,6 +117,12 @@ final class OpenCycles
             }
         }
         return '';
+    }
+
+    /** A `closed: <reason>` Status (done without a Step 4 record, or superseded) ends the cycle. */
+    public static function isClosed(string $status): bool
+    {
+        return preg_match('/(^|[;.]\s*)closed:/i', $status) === 1;
     }
 
     /** Decides the group from the Status: text for the given latest step. */
@@ -140,13 +165,17 @@ final class OpenCycles
         return false;
     }
 
-    /** @param array{step:int,path:string,closed:bool} $info */
+    /** @param array{step:int,path:string,closed:bool,shelved:bool} $info */
     private static function entry(string $cycle, array $info, string $status, string $updated, string $branch): array
     {
+        // A step written earlier than its last commit (moved, rescued) sorts by when it was written.
+        if (preg_match('/\bwritten (\d{4}-\d{2}-\d{2})/', $status, $m) === 1 && ($updated === '' || $m[1] < $updated)) {
+            $updated = $m[1];
+        }
         return [
             'cycle' => $cycle,
             'step' => $info['step'],
-            'state' => self::state($status, $info['step']),
+            'state' => $info['shelved'] ? self::PARKED : self::state($status, $info['step']),
             'status' => $status,
             'path' => $info['path'],
             'updated' => $updated,
@@ -169,7 +198,10 @@ final class OpenCycles
     /** @return list<string> */
     private static function branches(string $repoRoot): array
     {
-        return self::git($repoRoot, ['for-each-ref', '--format=%(refname:short)', 'refs/remotes/origin/plans/', 'refs/heads/plans/']);
+        $current = self::git($repoRoot, ['symbolic-ref', '--quiet', '--short', 'HEAD'])[0] ?? '';
+        $refs = self::git($repoRoot, ['for-each-ref', '--format=%(refname:short)', 'refs/remotes/origin/', 'refs/heads/']);
+        return array_values(array_filter($refs, static fn (string $r): bool => $r !== $current && $r !== 'origin/HEAD' && $r !== 'origin'
+            && $r !== 'origin/' . $current));
     }
 
     /** @param list<string> $args @return list<string> */

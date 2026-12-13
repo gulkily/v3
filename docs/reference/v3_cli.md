@@ -75,7 +75,7 @@ and existing-plan policy.
 ./v3 plans open [--text] [--branches]
 ```
 
-Lists every Railspike cycle under `docs/plans/` with a Step 1, 2 or 3 and no Step 4 summary or one-shot record, oldest first. Groups come from the latest step's `Status:` line: waiting on approval, approved but not built, no Status line, and parked (`parked:` in the line). `--text` prints `Key: value` blocks for agents; `--branches` adds plans that exist only on fetched `plans/*` branches. Source: [OpenCycles](../../src/ForumRewrite/Plans/OpenCycles.php).
+Lists every Railspike cycle under `docs/plans/` with a Step 1, 2 or 3 and no Step 4 summary or one-shot record, oldest first. Groups come from the latest step's `Status:` line: waiting on approval, approved but not built, no Status line, and parked (`parked:` in the line). `--text` prints `Key: value` blocks for agents; `--branches` adds plans that exist only on other fetched branches (or are further along there). Plans in `docs/plans/backlog/` show as parked; `docs/plans/archive/` is skipped; a `closed: <reason>` Status (done without a Step 4 record, or superseded) ends a cycle. Dates come from Git history, so a shallow clone shows its fetch date for older plans. Source: [OpenCycles](../../src/ForumRewrite/Plans/OpenCycles.php).
 
 ## Testing account approval
 

@@ -51,6 +51,8 @@ Release notes draft for `v2`:
   - Run ahead of Stage 3 as the plan allowed (it has no dependency on the sync).
 - Retrospective stage work: 0.12.
 
+*— Claude · 2026-12-13 UTC · Model: Claude Opus 5.5 (claude-opus-5-5)*
+
 ## Stage 5 - Rescue branch-only plans
 
 **Original estimate: 0.06**

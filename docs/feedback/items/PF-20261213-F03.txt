@@ -1,0 +1,15 @@
+ID: PF-20261213-F03
+Title: LinkedIn data archive as an instant local CRM
+Kind: feature
+Workflow: untriaged
+Created: 2026-12-13
+Evidence: unknown
+
+Request:
+Local v3 instances offer a drop-in for a person's LinkedIn data archive, turning it into an instant CRM (prompted by LinkedIn dropping contact data from exports). Railspike Step 1 was asked for as cycle linkedin_import on 2026-11-23.
+
+Sources:
+- Session: Claude chat with the maintainer, 2026-11-23
+
+Notes:
+2026-12-13: filed by open_cycles Stage 6. No Step 1 for linkedin_import exists in the repository or on any branch, so it would be written fresh.
