@@ -18,6 +18,7 @@ use RuntimeException;
  * - `themes/<name>.css` for each `Theme:` line. A theme with no file of its
  *   own uses its counterpart's, the way Gloss Dark uses Gloss's.
  * - the icon named by `Favicon:`, optional.
+ * - `fonts/<file>.woff2` for each `Font:` line, with the licence file it names.
  *
  * Reading never throws: every mistake becomes a problem naming the file and
  * line, and a pack with problems must not be used. Unknown keys are only
@@ -34,11 +35,17 @@ final class SitePack
     ];
 
     /** Keys that may repeat, one value per line. */
-    private const LIST_KEYS = ['Permitted-Theme', 'Theme'];
+    private const LIST_KEYS = ['Permitted-Theme', 'Theme', 'Font'];
 
     private const REQUIRED_KEYS = ['Site-ID', 'Display-Name'];
 
     private const ICON_EXTENSIONS = ['ico', 'png'];
+
+    /** A pack font file may be at most this many bytes (512 KB). */
+    public const FONT_MAX_BYTES = 524288;
+
+    /** The first four bytes of every WOFF2 file. */
+    private const WOFF2_SIGNATURE = 'wOF2';
 
     /**
      * @param list<string> $problems
@@ -47,6 +54,7 @@ final class SitePack
      * @param list<string> $permittedBuiltIns
      * @param list<array{name: string, label: string, mode: string, counterpart: ?string, stylesheet: string}> $themes
      * @param null|array{paragraphs: list<string>, links: list<array{label: string, url: string}>} $about
+     * @param list<array{family: string, file: string, weight: string, style: string, licence: string}> $fonts
      */
     private function __construct(
         private readonly string $path,
@@ -56,6 +64,7 @@ final class SitePack
         private readonly array $permittedBuiltIns,
         private readonly array $themes,
         private readonly ?array $about,
+        private readonly array $fonts = [],
     ) {
     }
 
@@ -77,6 +86,7 @@ final class SitePack
         $values = [];
         $permitted = [];
         $themeLines = [];
+        $fontLines = [];
         $schemaSeen = false;
         foreach (preg_split('/\r?\n/', $text) ?: [] as $index => $line) {
             $number = $index + 1;
@@ -106,6 +116,8 @@ final class SitePack
                 $permitted[] = [$value, $number];
             } elseif ($key === 'Theme') {
                 $themeLines[] = [$value, $number];
+            } elseif ($key === 'Font') {
+                $fontLines[] = [$value, $number];
             } elseif (isset($values[$key])) {
                 $problems[] = "pack.txt line {$number}: {$key} appears twice; keep one.";
             } else {
@@ -232,6 +244,8 @@ final class SitePack
             }
         }
 
+        $fonts = self::readFonts($path, $fontLines, $problems);
+
         $about = null;
         if (is_file("{$path}/about.txt")) {
             try {
@@ -246,7 +260,81 @@ final class SitePack
             return $theme;
         }, $themes));
 
-        return new self($path, $problems, $warnings, $values, $permittedBuiltIns, $themes, $about);
+        return new self($path, $problems, $warnings, $values, $permittedBuiltIns, $themes, $about, $fonts);
+    }
+
+    /**
+     * `Font: <family> | <file> | <weight> | <style> | <licence>`: the file is a .woff2 in
+     * fonts/, the weight one number or a low and high separated by a space, the style
+     * normal or italic, and the licence a file in the pack's top folder or fonts/.
+     *
+     * @param list<array{0: string, 1: int}> $lines
+     * @param list<string> $problems
+     * @return list<array{family: string, file: string, weight: string, style: string, licence: string}>
+     */
+    private static function readFonts(string $path, array $lines, array &$problems): array
+    {
+        $fonts = [];
+        $files = [];
+        foreach ($lines as [$value, $number]) {
+            $at = "pack.txt line {$number}";
+            $parts = array_map('trim', explode('|', $value));
+            if (count($parts) !== 5) {
+                $problems[] = "{$at}: a Font line is '<family> | <file>.woff2 | <weight> | normal or italic | <licence file>'.";
+                continue;
+            }
+            [$family, $file, $weight, $style, $licence] = $parts;
+            if (preg_match('/^[A-Za-z0-9][A-Za-z0-9 -]*$/', $family) !== 1) {
+                $problems[] = "{$at}: font family '{$family}' must be letters, digits, spaces and hyphens.";
+                continue;
+            }
+            if (preg_match('/^[A-Za-z0-9][A-Za-z0-9._-]*\.woff2$/', $file) !== 1) {
+                $problems[] = "{$at}: font file '{$file}' must be a .woff2 file name in the pack's fonts/ folder.";
+                continue;
+            }
+            $weights = explode(' ', preg_replace('/\s+/', ' ', $weight) ?? '');
+            $weightsOk = count($weights) <= 2 && array_filter($weights, static fn (string $w): bool => preg_match('/^\d{1,4}$/', $w) !== 1 || (int) $w < 1 || (int) $w > 1000) === [];
+            if (!$weightsOk || (count($weights) === 2 && (int) $weights[0] > (int) $weights[1])) {
+                $problems[] = "{$at}: font weight '{$weight}' must be one number from 1 to 1000, or a low and a high one like '200 800'.";
+                continue;
+            }
+            if (!in_array($style, ['normal', 'italic'], true)) {
+                $problems[] = "{$at}: font style must be normal or italic, not '{$style}'.";
+                continue;
+            }
+            $fontPath = "{$path}/fonts/{$file}";
+            if (!is_file($fontPath)) {
+                $problems[] = "{$at}: font file 'fonts/{$file}' is not in the pack.";
+                continue;
+            }
+            $size = (int) filesize($fontPath);
+            $head = (string) @file_get_contents($fontPath, false, null, 0, 4);
+            if ($head !== self::WOFF2_SIGNATURE) {
+                $problems[] = "{$at}: 'fonts/{$file}' is not a WOFF2 font (it doesn't start with 'wOF2'); convert it to .woff2.";
+                continue;
+            }
+            if ($size > self::FONT_MAX_BYTES) {
+                $problems[] = "{$at}: 'fonts/{$file}' is " . (int) ceil($size / 1024) . ' KB; a pack font may be at most '
+                    . (self::FONT_MAX_BYTES / 1024) . ' KB. Subset it to the characters the site uses.';
+                continue;
+            }
+            if (preg_match('#^(fonts/)?[A-Za-z0-9][A-Za-z0-9._-]*$#', $licence) !== 1) {
+                $problems[] = "{$at}: licence '{$licence}' must be a file name in the pack's top folder or fonts/.";
+                continue;
+            }
+            if (!is_file("{$path}/{$licence}")) {
+                $problems[] = "{$at}: licence file '{$licence}' is not in the pack; add the font's licence (for example OFL.txt).";
+                continue;
+            }
+            if (isset($files[$file])) {
+                $problems[] = "{$at}: font file '{$file}' is listed twice; keep one Font line for it.";
+                continue;
+            }
+            $files[$file] = true;
+            $fonts[] = ['family' => $family, 'file' => $file, 'weight' => implode(' ', $weights), 'style' => $style, 'licence' => $licence];
+        }
+
+        return $fonts;
     }
 
     public function path(): string
@@ -317,6 +405,16 @@ final class SitePack
         return $this->about;
     }
 
+    /**
+     * The pack's fonts, one per `Font:` line.
+     *
+     * @return list<array{family: string, file: string, weight: string, style: string, licence: string}>
+     */
+    public function fonts(): array
+    {
+        return $this->fonts;
+    }
+
     /** A pack.txt value such as Site-Description or Busy-Title, or null when unset. */
     public function value(string $key): ?string
     {
@@ -325,7 +423,7 @@ final class SitePack
 
     /**
      * Files the asset build copies into the web root, relative to the pack:
-     * one stylesheet per theme file and the favicon.
+     * one stylesheet per theme file, the favicon and each font file. Licence files stay in the pack.
      *
      * @return list<string>
      */
@@ -336,6 +434,9 @@ final class SitePack
             $assets[] = 'themes/' . $theme['stylesheet'] . '.css';
         }
         if (isset($this->values['Favicon'])) $assets[] = $this->values['Favicon'];
+        foreach ($this->fonts as $font) {
+            $assets[] = 'fonts/' . $font['file'];
+        }
 
         return array_values(array_unique($assets));
     }

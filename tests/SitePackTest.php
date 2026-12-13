@@ -28,7 +28,8 @@ final class SitePackTest
         // The profile passes the same checks as a built-in one, once its themes are known (Stage 3).
         assertSame(['name', 'label', 'mode', 'counterpart', 'stylesheet'], array_keys($pack->themes()[0]));
         assertSame('garden', $pack->themes()[1]['stylesheet'], 'Garden Night shares its counterpart\'s file');
-        assertSame(['themes/garden.css', 'favicon.png'], $pack->assets());
+        assertSame(['themes/garden.css', 'favicon.png', 'fonts/testsans.woff2'], $pack->assets(), 'font files are served; licences are not');
+        assertSame([['family' => 'Test Sans', 'file' => 'testsans.woff2', 'weight' => '100 900', 'style' => 'normal', 'licence' => 'fonts/OFL.txt']], $pack->fonts());
         assertSame(2, count($pack->about()['paragraphs'] ?? []));
         assertSame('Come back in a minute.', $pack->value('Busy-Text'));
         assertSame(null, $pack->value('Nope'));
@@ -80,6 +81,49 @@ final class SitePackTest
         }
     }
 
+    public function testFontLinesAreCheckedWithTheirLine(): void
+    {
+        $root = sys_get_temp_dir() . '/site-pack-fonts-' . bin2hex(random_bytes(6));
+        try {
+            exec('cp -r ' . escapeshellarg(self::GOOD) . ' ' . escapeshellarg($root));
+            file_put_contents($root . '/fonts/notwoff.woff2', 'OTTO' . str_repeat("\0", 60));
+            file_put_contents($root . '/fonts/huge.woff2', 'wOF2' . str_repeat("\0", SitePack::FONT_MAX_BYTES));
+            file_put_contents($root . '/pack.txt', implode("\n", [
+                'Font: Missing | gone.woff2 | 400 | normal | fonts/OFL.txt',
+                'Font: Fake | notwoff.woff2 | 400 | normal | fonts/OFL.txt',
+                'Font: Huge | huge.woff2 | 400 | normal | fonts/OFL.txt',
+                'Font: Unlicensed | testsans.woff2 | 400 | normal | LICENCE.txt',
+                'Font: Bad"Name | testsans.woff2 | 400 | normal | fonts/OFL.txt',
+                'Font: Heavy | testsans.woff2 | 900 100 | normal | fonts/OFL.txt',
+                'Font: Slanted | testsans.woff2 | 400 | oblique | fonts/OFL.txt',
+                'Font: Short | testsans.woff2 | 400',
+                'Font: Otf | test.otf | 400 | normal | fonts/OFL.txt',
+                'Font: Again | testsans.woff2 | 400 | normal | fonts/OFL.txt',
+                '',
+            ]) . file_get_contents(self::GOOD . '/pack.txt'));
+            $pack = SitePack::fromDirectory($root);
+            $problems = implode("\n", $pack->problems());
+            foreach ([
+                "pack.txt line 1: font file 'fonts/gone.woff2' is not in the pack.",
+                "pack.txt line 2: 'fonts/notwoff.woff2' is not a WOFF2 font",
+                "pack.txt line 3: 'fonts/huge.woff2' is 513 KB; a pack font may be at most 512 KB.",
+                "pack.txt line 4: licence file 'LICENCE.txt' is not in the pack",
+                "pack.txt line 5: font family 'Bad\"Name' must be letters, digits, spaces and hyphens.",
+                "pack.txt line 6: font weight '900 100' must be one number",
+                "pack.txt line 7: font style must be normal or italic, not 'oblique'.",
+                "pack.txt line 8: a Font line is",
+                "pack.txt line 9: font file 'test.otf' must be a .woff2 file name",
+                // Line 10 is good; the fixture's own Font line for the same file comes later.
+                "font file 'testsans.woff2' is listed twice; keep one Font line for it.",
+            ] as $expected) {
+                assertStringContains($expected, $problems);
+            }
+            assertSame(false, $pack->isUsable(), 'a bad Font line stops the pack, so the site shows plain with the problem in Tools');
+        } finally {
+            exec('rm -rf ' . escapeshellarg($root));
+        }
+    }
+
     public function testPackCheckCommandReportsAndSetsItsExitStatus(): void
     {
         $run = static function (string $arguments): array {
@@ -91,6 +135,7 @@ final class SitePackTest
         assertStringContains('Status: ok', $output);
         assertStringContains('Site-ID: testgarden', $output);
         assertStringContains('Theme: gardennight | Garden Night | dark | garden (themes/garden.css)', $output);
+        assertStringContains('Font: Test Sans | fonts/testsans.woff2 | 100 900 | normal (licence fonts/OFL.txt)', $output);
         [$status, $output] = $run('check ' . escapeshellarg(self::BROKEN));
         assertSame(1, $status);
         assertStringContains('Problem: pack.txt line 3:', $output);
@@ -128,6 +173,99 @@ final class SitePackTest
             assertStringContains('Garden Night', $html);
         } finally {
             putenv($old === false ? 'FORUM_SITE_PACK' : 'FORUM_SITE_PACK=' . $old);
+            \ForumRewrite\ActiveSitePack::reset();
+            exec('rm -rf ' . escapeshellarg($root));
+        }
+    }
+
+    public function testPackFontsAreServedWithTheirFontFaceStylesheet(): void
+    {
+        $old = getenv('FORUM_SITE_PACK');
+        putenv('FORUM_SITE_PACK=' . self::GOOD);
+        \ForumRewrite\ActiveSitePack::reset();
+        try {
+            assertSame(null, \ForumRewrite\ActiveSitePack::assetError());
+            $public = dirname(__DIR__) . '/public/assets/';
+            assertSame(hash_file('sha256', self::GOOD . '/fonts/testsans.woff2'), hash_file('sha256', $public . 'pack-testsans.woff2'));
+            assertSame(false, is_file($public . 'pack-OFL.txt'), 'licences stay in the pack');
+            assertSame('/assets/pack-fonts.css', \ForumRewrite\ActiveSitePack::fontStylesheet());
+            assertSame(['/assets/pack-testsans.woff2'], \ForumRewrite\ActiveSitePack::fontFiles());
+            $css = (string) file_get_contents($public . 'pack-fonts.css');
+            assertStringContains('font-family: "Test Sans";', $css);
+            assertStringContains('font-weight: 100 900;', $css);
+            assertStringContains('font-display: optional;', $css);
+            // The font's URL carries its content hash, so a changed font is never served from an old cache entry.
+            assertSame(1, preg_match('#url\("/assets/pack-testsans\.[0-9a-f]{12}\.woff2"\) format\("woff2"\)#', $css));
+            $written = filemtime($public . 'pack-fonts.css');
+            touch($public . 'pack-fonts.css', $written - 60);
+            \ForumRewrite\ActiveSitePack::reset();
+            \ForumRewrite\ActiveSitePack::pack();
+            clearstatcache();
+            assertSame($written - 60, filemtime($public . 'pack-fonts.css'), 'an unchanged stylesheet is not rewritten');
+
+            // The fingerprinted font is served as a font.
+            $root = sys_get_temp_dir() . '/site-pack-font-serve-' . bin2hex(random_bytes(6));
+            mkdir($root, 0700);
+            exec('cp -r ' . escapeshellarg(__DIR__ . '/fixtures/parity_minimal_v1') . ' ' . escapeshellarg($root . '/repo'));
+            try {
+                preg_match('#/assets/pack-testsans\.[0-9a-f]{12}\.woff2#', $css, $match);
+                $front = new \ForumRewrite\Host\FrontController(dirname(__DIR__), $root . '/repo', $root . '/read.sqlite3', $root . '/static', dirname(__DIR__) . '/public');
+                ob_start();
+                $front->handle('GET', $match[0]);
+                $body = (string) ob_get_clean();
+                assertSame('wOF2', substr($body, 0, 4));
+            } finally {
+                exec('rm -rf ' . escapeshellarg($root));
+            }
+        } finally {
+            putenv($old === false ? 'FORUM_SITE_PACK' : 'FORUM_SITE_PACK=' . $old);
+            \ForumRewrite\ActiveSitePack::reset();
+        }
+    }
+
+    public function testPackFontsLoadOnlyWhileTheFlagIsOn(): void
+    {
+        $root = sys_get_temp_dir() . '/site-pack-font-flag-' . bin2hex(random_bytes(6));
+        mkdir($root, 0700);
+        exec('cp -r ' . escapeshellarg(__DIR__ . '/fixtures/parity_minimal_v1') . ' ' . escapeshellarg($root . '/repo'));
+        $oldPack = getenv('FORUM_SITE_PACK');
+        $oldFlag = getenv('FORUM_PACK_FONTS_ENABLED');
+        $render = static function (string $path) use ($root): string {
+            ob_start();
+            (new \ForumRewrite\Application(dirname(__DIR__), $root . '/repo', $root . '/read.sqlite3'))->handle('GET', $path);
+            return (string) ob_get_clean();
+        };
+        try {
+            (new \ForumRewrite\ReadModel\ReadModelBuilder($root . '/repo', $root . '/read.sqlite3', new \ForumRewrite\Canonical\CanonicalRecordRepository($root . '/repo')))->rebuild();
+
+            putenv('FORUM_SITE_PACK=' . self::GOOD);
+            putenv('FORUM_PACK_FONTS_ENABLED=1');
+            \ForumRewrite\ActiveSitePack::reset();
+            // The thread page is the source of its baked copy, so baked pages carry the same links.
+            foreach (['/', '/threads/root-001', '/about/'] as $path) {
+                $html = $render($path);
+                assertSame(1, preg_match_all('#<link id="pack-fonts" rel="stylesheet" href="/assets/pack-fonts\.[0-9a-f]{12}\.css">#', $html), $path . ': one font stylesheet');
+                assertSame(1, preg_match_all('#<link rel="preload" href="/assets/pack-testsans\.[0-9a-f]{12}\.woff2" as="font" type="font/woff2" crossorigin>#', $html), $path . ': one font preload');
+            }
+            // The preload names the same hashed file as the stylesheet, so a build that ships the page ships the font.
+            preg_match('#/assets/pack-testsans\.[0-9a-f]{12}\.woff2#', $render('/threads/root-001'), $preloaded);
+            assertStringContains($preloaded[0], (string) file_get_contents(dirname(__DIR__) . '/public/assets/pack-fonts.css'));
+
+            putenv('FORUM_PACK_FONTS_ENABLED=0');
+            foreach (['/', '/threads/root-001', '/about/'] as $path) {
+                $html = $render($path);
+                assertSame(false, str_contains($html, 'pack-fonts'), $path . ': flag off, no font stylesheet');
+                assertSame(false, str_contains($html, '.woff2'), $path . ': flag off, no font file named');
+            }
+
+            putenv('FORUM_SITE_PACK');
+            putenv('FORUM_PACK_FONTS_ENABLED=1');
+            \ForumRewrite\ActiveSitePack::reset();
+            $html = $render('/threads/root-001');
+            assertSame(false, str_contains($html, 'pack-fonts') || str_contains($html, '.woff2'), 'no pack: the flag does nothing');
+        } finally {
+            putenv($oldPack === false ? 'FORUM_SITE_PACK' : 'FORUM_SITE_PACK=' . $oldPack);
+            putenv($oldFlag === false ? 'FORUM_PACK_FONTS_ENABLED' : 'FORUM_PACK_FONTS_ENABLED=' . $oldFlag);
             \ForumRewrite\ActiveSitePack::reset();
             exec('rm -rf ' . escapeshellarg($root));
         }

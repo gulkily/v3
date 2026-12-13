@@ -1,7 +1,7 @@
 ID: PF-20261206-B01
 Title: Rap Club board: What's new and Most liked show no selected state
 Kind: bug
-Workflow: blocked
+Workflow: done
 Created: 2026-12-06
 Evidence: deployed
 
@@ -17,3 +17,4 @@ Notes:
 2026-12-06: one-shot v3/layer_shortcuts_active on branch fix/layer-shortcuts-active (docs/plans/layer_shortcuts_active/layer_shortcuts_active_one_shot.md), claimed in this item's thread (reply-20261206195700-294b0813). The shortcut matching the board's view, sort and tag gets is-active and aria-current; checked in LayerSettingTest and in a local browser on mitrapclub. Blocked on review, deployment and a look on the Rap Club site.
 2026-12-07: PR #571 (fd28567) is merged and zenmemes.com runs it (4312bd4). mitrapclub.com's version was not confirmed (its /api/version returned nothing to the triage run), so Evidence stays locally-verified. Next: a look at What's new and Most liked on the Rap Club board. Triage: docs/feedback/triage/2026-12-07_proposals.txt.
 2026-12-11: status blocked/locally-verified -> blocked/deployed. mitrapclub.com/api/version answers de8c068, which contains PR #571 (fd28567). Next: a look at What's new and Most liked on the Rap Club board (the triage run could not load the board pages; the connection kept resetting). Triage: docs/feedback/triage/2026-12-11_proposals.txt.
+2026-12-13: closed by the maintainer's rule (docs/feedback/triage/2026-12-09_completion_applied.txt): merged, deployed since 2026-12-11 and quiet for more than a day. Evidence stays deployed; reopen if it misbehaves. Triage: docs/feedback/triage/2026-12-13_proposals.txt.

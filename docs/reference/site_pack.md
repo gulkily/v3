@@ -13,6 +13,9 @@ my-pack/
   themes/
     garden.css      one stylesheet per theme (a dark theme may share its light one's)
   favicon.png       optional: the icon named by Favicon:
+  fonts/
+    inter.woff2     optional: one file per Font line
+    OFL.txt         the licence each Font line names
 ```
 
 A complete working example is `tests/fixtures/site_pack/` in the v3 repository.
@@ -37,6 +40,7 @@ Permitted-Theme: light
 Permitted-Theme: dark
 
 Favicon: favicon.png
+Font: Test Sans | testsans.woff2 | 100 900 | normal | fonts/OFL.txt
 Calendar-Time-Zone: America/New_York
 Site-Description: A small test site loaded from a site pack.
 Busy-Title: Test Garden is resting
@@ -54,6 +58,7 @@ Busy-Text: Come back in a minute.
 | `Default-Theme` | no | `auto` (follow the device) or one of the site's themes. Defaults to `auto`. |
 | `Auto-Light`, `Auto-Dark` | no, as a pair | What `auto` shows on a light or dark device. Without them, `auto` uses Light and Dark. |
 | `Favicon` | no | A `.ico` or `.png` file in the pack's top folder. Without it the site uses the plain icon. |
+| `Font` | no, one per font file | `family \| file \| weight \| style \| licence`. See [Fonts](#fonts). |
 | `Calendar-Time-Zone` | no | The calendar's time zone, as a name like `America/New_York`. |
 | `Site-Description` | no | One sentence saying what the site is: on About, the first-visit intro and `/llms.txt`. |
 | `Busy-Title`, `Busy-Text` | no | The heading and message of the page shown while the site is rebuilding. |
@@ -80,6 +85,32 @@ Each `Theme` needs `themes/<name>.css`, or its counterpart's file. Scope every r
 
 The second selector colours the theme's own entry in the theme menu. The test pack's `themes/garden.css` sets both of its themes in full. The [theme development guide](../runbooks/theme_development_guide.md) explains the variables and selectors further; a pack theme works the same way as a built-in one.
 
+### Fonts
+
+A pack can ship its own web fonts. Each `Font` line names one file:
+
+```
+Font: Inter | inter.woff2 | 100 900 | normal | fonts/OFL.txt
+```
+
+- **family**: the name themes use in `font-family`; letters, digits, spaces and hyphens.
+- **file**: a `.woff2` file in `fonts/`, at most 512 KB. Subset a large font to the characters the site needs.
+- **weight**: one number from 1 to 1000, or a low and a high one (`100 900`) for a variable font.
+- **style**: `normal` or `italic`. An italic face is its own file and its own line.
+- **licence**: the font's licence file, in the pack's top folder or `fonts/`. It stays in the pack and is never served.
+
+v3 copies the font files into `public/assets/` and writes their @font-face rules into `pack-fonts.css`. Name the families in your theme, followed by a system stack:
+
+```css
+:root[data-theme="garden"] {
+  font-family: "Test Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+```
+
+**The Pack fonts flag decides whether pages load them.** Turn it on in Tools → Feature flags (`FORUM_PACK_FONTS_ENABLED`). It is off by default. Off, pages link no font stylesheet and download no font, so themes fall back to the system stack. Live pages follow a change at once; pages baked into static files follow at the next deploy.
+
+**Text never changes typeface after it appears.** The rules use `font-display: optional`, and each page preloads the fonts. On a slow first visit the browser may keep the system font for that page; the pack's font shows from the next page on, once it is cached.
+
 ### about.txt
 
 The About page, in the same format as the MIT Rap Club's (`resources/about/mitrapclub.txt`): `Schema: about-v1`, optional `Link: <label> <address>` lines, a `---` line, then paragraphs separated by blank lines. Paragraphs may use `<strong>` and `<a href="…">`; they're shown as written, so keep the file in a repository only trusted people can change.
@@ -90,7 +121,7 @@ The About page, in the same format as the MIT Rap Club's (`resources/about/mitra
 ./v3 pack check path/to/my-pack
 ```
 
-Prints what the pack holds (site, themes and their stylesheets, About, icon, the files it serves), or each mistake with its file and line, and the pack's Git commit. Exit status 0 means usable, 1 means it has problems. With no path it checks the pack `FORUM_SITE_PACK` names.
+Prints what the pack holds (site, themes and their stylesheets, About, icon, fonts and their licences, the files it serves), or each mistake with its file and line, and the pack's Git commit. Exit status 0 means usable, 1 means it has problems. With no path it checks the pack `FORUM_SITE_PACK` names.
 
 ## Use it on a server
 
@@ -109,6 +140,6 @@ While the pack loads, it is the site and `FORUM_SITE_ID` is ignored. `./v3 statu
 
 ## Limits of this version
 
-- A pack sets one site's identity: name, themes, About, icon, description and busy copy. Other per-site settings (board layout, nav, invite limits, page themes) keep the plain site's values.
+- A pack sets one site's identity: name, themes, fonts, About, icon, description and busy copy. Other per-site settings (board layout, nav, invite limits, page themes) keep the plain site's values.
 - One pack per server.
 - Pack icons aren't fingerprinted (like the built-in favicons), so browsers may keep an old icon for a while.
