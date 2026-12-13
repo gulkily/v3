@@ -5,7 +5,7 @@ Effort study: railspike-effort / v3/forte_device_list; ledger [`docs/plans/effor
 Extended estimates: enabled
 Branch: `forte-device-list`, fast-forwarded from `e6fe7de` to `34059bc` (Approved Step 3)
 Planning history: Step 1 approved `e6fe7de`; Step 2 approved `230c863`; Step 3 approved `34059bc`. Contents checked.
-Status: Stages 1–4 done; Stage 5 next
+Status: Stages 1–5 done; Stage 6 next
 
 **Cycle estimate: 1.10** (Step 4 entry: Step 3 projection reaffirmed, unchanged)
 
@@ -111,5 +111,28 @@ Stage estimates below are copied from Step 3 (rater Claude, 2026-12-13, R1, expo
 - Estimate details: original scope as Step 3; no revision.
 
 **Retrospective stage work: 0.20** (two pre-existing no-JS failures found and fixed)
+
+*— Claude · 2026-12-13 UTC · Model: claude-opus-5-5 (configured; serving model unverified)*
+
+## Stage 5 - Forte row render definition
+
+**Original estimate: 0.15**
+
+- Changes:
+  - New `templates/definitions/forte_row.html`, compiled by `./v3 render-definitions` into `templates/partials/forte_row.php` and `forumRender.definitions.forte_row`. It draws from a compact row (`ForteThreadList::rows`) plus `href`, `tagList`, `selected` and `tabStop`, so no value is a server piece.
+  - New twinned helper `relativeTime`: `$relativeTimestamp` in PHP (`renderRelativeTimestampHtml`), `relativeTimestamp` in `public/assets/render/helpers.js`. Registered in `HelperRegistry`.
+  - `paned_board_thread_list.php` renders each row through the definition. `ForteBoardController` passes the window as compact rows (`listRows`); the template's own title, author and tag closures are gone.
+  - `AGENTS.md`: `forte_row` added to the list of compiled rows.
+- Verification:
+  - `./v3 render-definitions --check`: passed.
+  - `V3_UPDATE_RENDER_GOLDEN=1 ./v3 test --smoke RenderDefinitionsGoldenTest`, then `./v3 test --smoke RenderDefinitionsParityTest RenderDefinitionsGoldenTest RenderDefinitionCompilerTest`: 524 run, 524 passed (smoke set included). Full suite not run.
+  - Four new saved rows reviewed by eye: plain, selected tab stop, escaping (title, author, id, tags, an unreadable date), no tags and no date.
+  - Parity probes for `relativeTime` at 18 ages and inputs, from 0 seconds to 400 days, across each unit boundary, plus empty and unreadable dates: PHP and browser output identical.
+  - `./v3 test --smoke ForteThreadListTest ForteBoardReaderTest`: 538 run, 538 passed; the page's rows are unchanged.
+- Notes:
+  - Dates in saved rows are older than a week, so the saved HTML doesn't change with the clock.
+- Estimate details: original scope as Step 3; no revision.
+
+**Retrospective stage work: 0.15**
 
 *— Claude · 2026-12-13 UTC · Model: claude-opus-5-5 (configured; serving model unverified)*

@@ -62,6 +62,18 @@ final class RenderDefinitionFixtures
         $cases['thumbnail_plain'] = ['partial' => 'partials/row_thumbnail.php', 'data' => [
             'thumbnail' => ['src' => '/images/"b".jpg', 'srcset' => null, 'width' => 64, 'height' => 64], 'href' => '/threads/t-2',
         ], 'layer' => false];
+        // Forte's board row draws from compact list data (ForteThreadList::rows), not board rows.
+        $forteRow = ['id' => 'thread-1', 'title' => 'A plain title', 'author' => 'ilya', 'date' => '2024-03-03T12:00:00Z', 'replies' => 3, 'score' => -2, 'tags' => ['general', 'meta']];
+        $forte = static fn (array $row, bool $selected, bool $tabStop): array => [
+            'row' => $row, 'href' => '/forte?sort=date&dir=desc&selected=' . $row['id'],
+            'tagList' => implode(',', $row['tags']), 'selected' => $selected, 'tabStop' => $tabStop,
+        ];
+        $cases['forte_row_plain'] = ['partial' => 'partials/forte_row.php', 'data' => $forte($forteRow, false, false), 'layer' => false];
+        $cases['forte_row_selected'] = ['partial' => 'partials/forte_row.php', 'data' => $forte($forteRow, true, true), 'layer' => false];
+        $cases['forte_row_escaping'] = ['partial' => 'partials/forte_row.php', 'data' => $forte([
+            'id' => 'thread-"2"', 'title' => 'Tom & "Jerry" <b>', 'author' => "O'Brien <i>", 'date' => 'not a date', 'replies' => 0, 'score' => 0, 'tags' => ['a&b'],
+        ], false, true), 'layer' => false];
+        $cases['forte_row_no_tags'] = ['partial' => 'partials/forte_row.php', 'data' => $forte(['tags' => [], 'date' => ''] + $forteRow, false, false), 'layer' => false];
         $cases['event_time_range'] = ['partial' => 'partials/event_block.php', 'data' => [
             'eventSupportEnabled' => true, 'eventWhenEnabled' => true, 'showEventTimeRange' => true,
             'thread' => self::threads()['event'] + ['event_end_time' => '21:30'],

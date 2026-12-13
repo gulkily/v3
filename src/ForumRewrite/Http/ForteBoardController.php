@@ -96,6 +96,7 @@ final class ForteBoardController
             'forte_board.php',
             [
                 'threads' => $windowThreads,
+                'listRows' => ForteThreadList::rows($windowThreads, $this->mediaEmbedsEnabled()),
                 'totalThreadCount' => count($threads),
                 'folderThreadCount' => count($folderThreads),
                 'windowStart' => $windowStart,

@@ -58,6 +58,12 @@ final class RenderDefinitionsParityTest
         foreach (['', 'not a date', '2024-03-03', '2024-03-03T12:00:00+02:00', '2024-12-31T23:30:00-05:00', $thisYear, ' 2023-07-04T09:05:00Z '] as $time) {
             $probes[] = ['{{{ shortDate(ts) }}}|{{{ heat(ts, 0) }}}', ['ts' => $time]];
         }
+        foreach ([0, 59, 60, 61, 3599, 3600, 7200, 86399, 86400, 2 * 86400, 7 * 86400 - 1, 7 * 86400, 400 * 86400] as $age) {
+            $probes[] = ['{{{ relativeTime(ts) }}}', ['ts' => $ago($age)]];
+        }
+        foreach (['', 'not a date', '2024-03-03', '2024-03-03T12:00:00+02:00', ' 2023-07-04T09:05:00Z '] as $time) {
+            $probes[] = ['{{{ relativeTime(ts) }}}', ['ts' => $time]];
+        }
         foreach ($records as $record) {
             $probes[] = [
                 "{{{ rowMeta(r, 'root_post_created_at') }}}|{{{ rowMeta(r, 'root_post_created_at', false) }}}|{{{ contentMeta(r, 'root_post_created_at', '') }}}|{{{ contentMeta(r) }}}",

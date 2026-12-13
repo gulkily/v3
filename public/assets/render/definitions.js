@@ -60,6 +60,45 @@
     return out;
   };
 
+  defs.forte_row = function (v, h) {
+    var rd = root.forumRender.rd;
+    var out = "";
+    out += "<a class=\"paned-list-row";
+    if (rd.truthy(rd.get(v, "selected"))) {
+      out += " paned-list-row--selected";
+    }
+    out += "\" href=\"";
+    out += rd.e(rd.get(v, "href"));
+    out += "\" data-paned-thread-id=\"";
+    out += rd.e(rd.get(v, "row", "id"));
+    out += "\" data-paned-thread-tags=\"";
+    out += rd.e(rd.get(v, "tagList"));
+    out += "\" role=\"option\" aria-selected=\"";
+    if (rd.truthy(rd.get(v, "selected"))) {
+      out += "true";
+    } else {
+      out += "false";
+    }
+    out += "\" tabindex=\"";
+    if (rd.truthy(rd.get(v, "tabStop"))) {
+      out += "0";
+    } else {
+      out += "-1";
+    }
+    out += "\"><span class=\"paned-list-subject\">";
+    out += rd.e(rd.get(v, "row", "title"));
+    out += "</span><span class=\"paned-list-from\">";
+    out += rd.e(rd.get(v, "row", "author"));
+    out += "</span><span class=\"paned-list-date\">";
+    out += rd.s(h.relativeTimestamp(rd.get(v, "row", "date")));
+    out += "</span><span class=\"paned-list-replies\">";
+    out += rd.s(rd.int(rd.get(v, "row", "replies")));
+    out += "</span><span class=\"paned-list-score\">";
+    out += rd.s(rd.int(rd.get(v, "row", "score")));
+    out += "</span></a>\n";
+    return out;
+  };
+
   defs.row_thumbnail = function (v, h) {
     var rd = root.forumRender.rd;
     var out = "";

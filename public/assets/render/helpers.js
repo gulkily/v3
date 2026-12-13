@@ -251,6 +251,30 @@
         return Math.min(8, level);
       },
       shortDate: shortDate,
+      /** TemplateRenderer::renderRelativeTimestampHtml: "3 hours ago", or the date past a week, with the full time as its title. */
+      relativeTimestamp: function (timestamp) {
+        var value = rd.trim(timestamp);
+        if (value === "") return "";
+        var date = parseTime(value);
+        var text = value;
+        if (date) {
+          var age = Math.max(0, now - Math.floor(date.getTime() / 1000));
+          var units = [[7 * 86400, 0, ""], [86400, 86400, "day"], [3600, 3600, "hour"], [60, 60, "minute"]];
+          text = "just now";
+          if (age >= units[0][0]) {
+            text = MONTHS[date.getUTCMonth()] + " " + date.getUTCDate() + ", " + date.getUTCFullYear();
+          } else {
+            for (var i = 1; i < units.length; i++) {
+              if (age >= units[i][0]) {
+                var count = Math.floor(age / units[i][1]);
+                text = count + " " + units[i][2] + (count === 1 ? "" : "s") + " ago";
+                break;
+              }
+            }
+          }
+        }
+        return '<time datetime="' + rd.e(value) + '" title="' + rd.e(friendlyTimestamp(value)) + '">' + rd.e(text) + "</time>";
+      },
       /** TemplateRenderer::renderRowMeta */
       rowMeta: function (record, field, withAuthor) {
         if (field === undefined) field = "created_at";

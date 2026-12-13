@@ -1,18 +1,19 @@
 <?php
 /**
- * @var array<int, array<string, mixed>> $threads
+ * @var array<int, array{id: string, title: string, author: string, date: string, replies: int, score: int, tags: list<string>}> $rows
+ *      compact rows (ForteThreadList::rows); may be a window of the folder
  * @var string $selectedTag
  * @var string $selectedThreadId
  * @var string $sortColumn
  * @var string $sortDir
- * @var int $listSize rows in the current folder; $threads may be a window of them
+ * @var int $listSize rows in the current folder
  * @var int $windowStart the window's first row within the folder
  */
 $selectedTag ??= '';
 $selectedThreadId ??= '';
 $sortColumn ??= '';
 $sortDir ??= '';
-$listSize ??= count($threads);
+$listSize ??= count($rows);
 $windowStart ??= 0;
 $ariaSort = static function (string $column) use ($sortColumn, $sortDir): string {
     if ($column !== $sortColumn) {
@@ -20,31 +21,6 @@ $ariaSort = static function (string $column) use ($sortColumn, $sortDir): string
     }
 
     return $sortDir === 'desc' ? 'descending' : 'ascending';
-};
-$threadTags = static function (array $thread): array {
-    $tags = [];
-    foreach (['board_tags', 'thread_labels'] as $field) {
-        $values = $thread[$field] ?? [];
-        if (!is_array($values)) {
-            continue;
-        }
-
-        foreach ($values as $value) {
-            if (is_string($value) && $value !== '') {
-                $tag = strtolower($value);
-                if (!in_array($tag, $tags, true)) {
-                    $tags[] = $tag;
-                }
-            }
-        }
-    }
-
-    return $tags;
-};
-$authorText = static function (array $thread): string {
-    $label = trim((string) ($thread['author_label'] ?? ''));
-
-    return $label === '' ? 'guest' : $label;
 };
 $tabStopAssigned = false;
 // Rows, sort headers and the closing line are links, so the list works
@@ -74,20 +50,23 @@ $tagPagePath = preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)*$/', $selectedTag) === 1 ? 
 // One line per row. The page carries at most ForteBoardController::WINDOW_ROWS
 // rows of the current folder; the browser loads the whole list separately.
 ?>
-<?php foreach ($threads as $thread): ?>
+<?php foreach ($rows as $row): ?>
 <?php
-$tags = $threadTags($thread);
-$visible = $selectedTag === '' || in_array($selectedTag, $tags, true);
-$isSelected = $selectedThreadId !== '' && (string) $thread['root_post_id'] === $selectedThreadId;
-$isTabStop = $selectedThreadId !== '' ? $isSelected : ($visible && !$tabStopAssigned);
-if ($isTabStop) {
-    $tabStopAssigned = true;
-}
+$isSelected = $selectedThreadId !== '' && $row['id'] === $selectedThreadId;
+$isTabStop = $selectedThreadId !== '' ? $isSelected : !$tabStopAssigned;
+$tabStopAssigned = $tabStopAssigned || $isTabStop;
 ?>
-    <a class="paned-list-row<?= $isSelected ? ' paned-list-row--selected' : '' ?>" href="<?= $e(\ForumRewrite\Http\ForteThreadList::boardUrl($selectedTag, $sortColumn, $sortDir, (string) $thread['root_post_id'])) ?>" data-paned-thread-id="<?= $e($thread['root_post_id']) ?>" data-paned-thread-tags="<?= $e(implode(',', $tags)) ?>" role="option" aria-selected="<?= $isSelected ? 'true' : 'false' ?>" tabindex="<?= $isTabStop ? '0' : '-1' ?>"<?= $visible ? '' : ' hidden' ?>><span class="paned-list-subject"><?= $e($threadTitle($thread)) ?></span><span class="paned-list-from"><?= $e($authorText($thread)) ?></span><span class="paned-list-date"><?= $relativeTimestamp((string) ($thread['root_post_created_at'] ?? '')) ?></span><span class="paned-list-replies"><?= (int) $thread['reply_count'] ?></span><span class="paned-list-score"><?= (int) ($thread['score_total'] ?? 0) ?></span></a>
+    <?= $partial('partials/forte_row.php', [
+        'row' => $row,
+        'href' => \ForumRewrite\Http\ForteThreadList::boardUrl($selectedTag, $sortColumn, $sortDir, $row['id']),
+        'tagList' => implode(',', $row['tags']),
+        'selected' => $isSelected,
+        'tabStop' => $isTabStop,
+    ]) ?>
+
 <?php endforeach; ?>
   </div>
-<?php if ($listSize > count($threads)): ?>
-  <p class="paned-list-more" data-paned-list-more>Showing <?= number_format($windowStart + 1) ?>–<?= number_format($windowStart + count($threads)) ?> of <?= number_format($listSize) ?> · <a href="<?= $e($tagPagePath) ?>"><?= $selectedTag === '' ? 'All threads' : 'All #' . $e($selectedTag) . ' threads' ?></a></p>
+<?php if ($listSize > count($rows)): ?>
+  <p class="paned-list-more" data-paned-list-more>Showing <?= number_format($windowStart + 1) ?>–<?= number_format($windowStart + count($rows)) ?> of <?= number_format($listSize) ?> · <a href="<?= $e($tagPagePath) ?>"><?= $selectedTag === '' ? 'All threads' : 'All #' . $e($selectedTag) . ' threads' ?></a></p>
 <?php endif; ?>
 </div>
