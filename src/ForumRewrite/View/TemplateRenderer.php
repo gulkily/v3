@@ -284,6 +284,14 @@ final class TemplateRenderer
                 $themeStylesheetPaths[$name] = $this->assetPath($path);
             }
         }
+        // A site pack's fonts load only while Pack fonts is on; off, pages name no font file at all.
+        $packFontStylesheetPath = null;
+        $packFontPreloadPaths = [];
+        $packFontStylesheet = \ForumRewrite\ActiveSitePack::fontStylesheet();
+        if ($packFontStylesheet !== null && $this->featureFlags->isEnabled(FeatureFlagRegistry::PACK_FONTS_ENABLED)) {
+            $packFontStylesheetPath = $this->assetPath($packFontStylesheet);
+            $packFontPreloadPaths = array_map(fn (string $path): string => $this->assetPath($path), \ForumRewrite\ActiveSitePack::fontFiles());
+        }
         $themeScriptPaths = [];
         // Bubblegum's script is its window controls; with their flag off it isn't loaded.
         $draggableWindowsEnabled = $this->featureFlags->isEnabled(FeatureFlagRegistry::DRAGGABLE_WINDOWS_ENABLED);
@@ -320,6 +328,8 @@ final class TemplateRenderer
                 [['href' => '/about/', 'label' => 'About ' . ($profile['appName'] ?? $profile['displayName']), 'section' => 'about']],
                 static fn (array $link): bool => in_array($link['section'], SiteProfileRegistry::navFooter(), true),
             )),
+            'packFontStylesheetPath' => $packFontStylesheetPath,
+            'packFontPreloadPaths' => $packFontPreloadPaths,
             'showReadingMargins' => $showReadingMargins,
             'draggableWindowsEnabled' => $draggableWindowsEnabled,
             'openBesideEnabled' => $this->featureFlags->isEnabled(FeatureFlagRegistry::OPEN_BESIDE_ENABLED),

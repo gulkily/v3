@@ -60,3 +60,23 @@ Baseline before any change: `./v3 test --smoke SitePackTest FeatureFlagsBehavior
 - Estimate details: original scope as planned, plus the one-line content type; no revision.
 
 *— Claude · 2026-12-12 UTC · Model: claude-opus-5-5*
+
+## Stage 3 - Pack fonts flag
+
+**Original estimate: 0.15**
+**Retrospective stage work: 0.15**
+
+- Changes:
+  - `FeatureFlagRegistry`: `PACK_FONTS_ENABLED` (`FORUM_PACK_FONTS_ENABLED`), "Pack fonts", off, site-mutable, group `EXPERIENCE`, `releasedOn: 2026-12-12`. Appended to the end of the Forum experience list, as CONTRIBUTING asks, and defined after Three Taps. The description says live pages follow at once and baked pages at the next deploy.
+  - `TemplateRenderer`: when the flag is on and `ActiveSitePack::fontStylesheet()` isn't null, passes the fingerprinted stylesheet path and preload paths to the layout. Otherwise it passes null and an empty list.
+  - `templates/layout.php`: right after `theme-stylesheet`, one preload per font (`as="font" type="font/woff2" crossorigin`) and the `pack-fonts` stylesheet link. The server decides from the flag, so every viewer gets the same HTML. `layout.php` is the only page shell that links themes.
+  - `tests/SitePackTest.php`: new `testPackFontsLoadOnlyWhileTheFlagIsOn`. `tests/FeatureFlagEvaluatorTest.php`: the new flag joins the expected registry list.
+- Verification:
+  - Passed: the new test renders the board, `/threads/root-001` (the source of its baked copy) and About. Flag on: exactly one stylesheet link and one preload, both hashed, and the preload names the same file as the stylesheet. Flag off: no `pack-fonts` and no `.woff2` anywhere on the page. No pack, flag on: neither.
+  - Failed, then fixed: `FeatureFlagEvaluatorTest::testRegistryListsCurrentPublicFlags` failed because its expected list lacked the new flag. Caused by this stage; the list was updated.
+  - Passed: `./v3 test --smoke SitePackTest FeatureFlagsBehaviorTest FeatureFlagEvaluatorTest FeatureFlagChangePageTest ThemeRegistryTest ProfileThemePresentationTest`, 547 run, 546 passed before the fix. Then `./v3 test FeatureFlagEvaluatorTest FeatureFlagsBehaviorTest FeatureFlagChangePageTest`, 32 run, 32 passed. A PHP warning printed during a passing smoke test (`file_get_contents … 404`) is existing output, not a failure.
+- Notes:
+  - Stage 4 runs `./v3 build-static` to check baked thread pages ship the font file.
+- Estimate details: original scope as planned; no revision.
+
+*— Claude · 2026-12-12 UTC · Model: claude-opus-5-5*

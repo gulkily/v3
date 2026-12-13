@@ -223,6 +223,54 @@ final class SitePackTest
         }
     }
 
+    public function testPackFontsLoadOnlyWhileTheFlagIsOn(): void
+    {
+        $root = sys_get_temp_dir() . '/site-pack-font-flag-' . bin2hex(random_bytes(6));
+        mkdir($root, 0700);
+        exec('cp -r ' . escapeshellarg(__DIR__ . '/fixtures/parity_minimal_v1') . ' ' . escapeshellarg($root . '/repo'));
+        $oldPack = getenv('FORUM_SITE_PACK');
+        $oldFlag = getenv('FORUM_PACK_FONTS_ENABLED');
+        $render = static function (string $path) use ($root): string {
+            ob_start();
+            (new \ForumRewrite\Application(dirname(__DIR__), $root . '/repo', $root . '/read.sqlite3'))->handle('GET', $path);
+            return (string) ob_get_clean();
+        };
+        try {
+            (new \ForumRewrite\ReadModel\ReadModelBuilder($root . '/repo', $root . '/read.sqlite3', new \ForumRewrite\Canonical\CanonicalRecordRepository($root . '/repo')))->rebuild();
+
+            putenv('FORUM_SITE_PACK=' . self::GOOD);
+            putenv('FORUM_PACK_FONTS_ENABLED=1');
+            \ForumRewrite\ActiveSitePack::reset();
+            // The thread page is the source of its baked copy, so baked pages carry the same links.
+            foreach (['/', '/threads/root-001', '/about/'] as $path) {
+                $html = $render($path);
+                assertSame(1, preg_match_all('#<link id="pack-fonts" rel="stylesheet" href="/assets/pack-fonts\.[0-9a-f]{12}\.css">#', $html), $path . ': one font stylesheet');
+                assertSame(1, preg_match_all('#<link rel="preload" href="/assets/pack-testsans\.[0-9a-f]{12}\.woff2" as="font" type="font/woff2" crossorigin>#', $html), $path . ': one font preload');
+            }
+            // The preload names the same hashed file as the stylesheet, so a build that ships the page ships the font.
+            preg_match('#/assets/pack-testsans\.[0-9a-f]{12}\.woff2#', $render('/threads/root-001'), $preloaded);
+            assertStringContains($preloaded[0], (string) file_get_contents(dirname(__DIR__) . '/public/assets/pack-fonts.css'));
+
+            putenv('FORUM_PACK_FONTS_ENABLED=0');
+            foreach (['/', '/threads/root-001', '/about/'] as $path) {
+                $html = $render($path);
+                assertSame(false, str_contains($html, 'pack-fonts'), $path . ': flag off, no font stylesheet');
+                assertSame(false, str_contains($html, '.woff2'), $path . ': flag off, no font file named');
+            }
+
+            putenv('FORUM_SITE_PACK');
+            putenv('FORUM_PACK_FONTS_ENABLED=1');
+            \ForumRewrite\ActiveSitePack::reset();
+            $html = $render('/threads/root-001');
+            assertSame(false, str_contains($html, 'pack-fonts') || str_contains($html, '.woff2'), 'no pack: the flag does nothing');
+        } finally {
+            putenv($oldPack === false ? 'FORUM_SITE_PACK' : 'FORUM_SITE_PACK=' . $oldPack);
+            putenv($oldFlag === false ? 'FORUM_PACK_FONTS_ENABLED' : 'FORUM_PACK_FONTS_ENABLED=' . $oldFlag);
+            \ForumRewrite\ActiveSitePack::reset();
+            exec('rm -rf ' . escapeshellarg($root));
+        }
+    }
+
     public function testPackAboutIconAndCopyShowOnTheSite(): void
     {
         $root = sys_get_temp_dir() . '/site-pack-about-' . bin2hex(random_bytes(6));
