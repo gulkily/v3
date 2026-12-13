@@ -5,7 +5,7 @@ Effort study: railspike-effort / v3/forte_device_list; ledger [`docs/plans/effor
 Extended estimates: enabled
 Branch: `forte-device-list`, fast-forwarded from `e6fe7de` to `34059bc` (Approved Step 3)
 Planning history: Step 1 approved `e6fe7de`; Step 2 approved `230c863`; Step 3 approved `34059bc`. Contents checked.
-Status: Stages 1–7 done; Stage 8 (deploy and replay) next
+Status: Stages 1–7 done; Stage 8 in progress: in-repo part done, PR opened, deploy and replay pending
 
 **Cycle estimate: 1.10** (Step 4 entry: Step 3 projection reaffirmed, unchanged)
 
@@ -196,5 +196,25 @@ Stage estimates below are copied from Step 3 (rater Claude, 2026-12-13, R1, expo
 - Estimate details: original scope as Step 3; no revision.
 
 **Retrospective stage work: 0.20**
+
+*— Claude · 2026-12-13 UTC · Model: claude-opus-5-5 (configured; serving model unverified)*
+
+## Stage 8 - Deploy and replay on Ilya's devices
+
+**Original estimate: 0.10**
+
+- Changes (in-repo part):
+  - `docs/concepts/render_definitions.md`: Forte's `forte_row` drawn from compact list data.
+  - `docs/concepts/no_script_presentation.md`: Forte's links, and the `!important` rule.
+  - `docs/plans/device_first_checklist.md`: a related-work line. Forte reads `/api/forte_thread_list`, not the snapshot, and can switch once `background_sync` keeps whole lists.
+- Verification:
+  - Local links in the three changed docs resolve: passed.
+  - Pending, after Ilya merges and deploys:
+    - On qdb.us: `/forte` HTML under 300 KB; list data under 0.75 MB gzipped; a repeat visit transfers under 5 KB for the list; three panes paint together; first-byte time recorded separately.
+    - Ilya's desktop Firefox: open Forte from the navbar, sort twice, open a folder, scroll to the end.
+    - Ilya's iPhone: the same, with no reload.
+- Notes:
+  - Stage 8 and the cycle stay open until those checks come back. Local Chromium and Firefox results do not stand in for them.
+- Estimate details: original scope as Step 3; no revision. Retrospective: pending.
 
 *— Claude · 2026-12-13 UTC · Model: claude-opus-5-5 (configured; serving model unverified)*
