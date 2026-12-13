@@ -80,3 +80,42 @@ Baseline before any change: `./v3 test --smoke SitePackTest FeatureFlagsBehavior
 - Estimate details: original scope as planned; no revision.
 
 *— Claude · 2026-12-12 UTC · Model: claude-opus-5-5*
+
+## Stage 4 - Docs and end-to-end check
+
+**Original estimate: 0.10**
+**Retrospective stage work: 0.10**
+
+- Changes:
+  - `docs/reference/site_pack.md`: the `fonts/` folder, the `Font` key in the example and table, and a new Fonts section. It covers the line format, the four checks, how a theme names a family, the flag, and the first-visit note for `font-display: optional`.
+  - `docs/concepts/site_pack.md`: purpose, sources (`TemplateRenderer`, `PACK_FONTS_ENABLED`) and boundary name fonts, the written stylesheet and the flag.
+  - `docs/plans/README.md` and `docs/plans/effort_ledger/pack_fonts.md`: closeout.
+- Verification:
+  - Passed, known-user faults replayed through the ordinary command: copies of the fixture pack with the font missing, a non-WOFF2 file, a 586 KB file, and the licence missing. `./v3 pack check` named `pack.txt line 22` with the right fault each time and exited 1.
+  - Passed, local server, flag on (`FORUM_SITE_PACK=tests/fixtures/site_pack FORUM_PACK_FONTS_ENABLED=1 ./v3 start 8411 --no-worker`), headless Chromium. The board, the thread list and About each had one preload and one `pack-fonts` link. Each loaded `pack-fonts.*.css` (200, `text/css`) and `pack-testsans.*.woff2` (200, `font/woff2`) once. An empty-cache first visit and its reload each fetched the font once, so the preload doesn't cause a second download.
+  - Passed, local server, flag off (`FORUM_PACK_FONTS_ENABLED=0`, port 8412): no font link and no font request on the same pages, first visit and reload included.
+  - Passed, `./v3 build-static` on a copy of `tests/fixtures/parity_minimal_v1` with the fixture pack: flag on, all 25 baked pages name the font and the release ships both `pack-fonts.*.css` and `pack-testsans.*.woff2`; flag off, 0 of 25 name it and neither file ships.
+  - Passed: `./v3 test --smoke SitePackTest FeatureFlagsBehaviorTest FeatureFlagEvaluatorTest FeatureFlagChangePageTest ThemeRegistryTest ProfileThemePresentationTest`, 547 run, 547 passed. Full suite not run; the maintainer runs it.
+  - Passed: `git diff --check`; the whole diff against `origin/main` was reviewed for scope and duplication. It holds no personal names, in files or commit messages.
+- Notes:
+  - The local data held no threads, so the browser check used the thread list. The unit test covers `/threads/root-001`, and the static build covers 25 baked post pages.
+  - The fixture is not a real font, so the browser rejects it after downloading it. These checks prove the requests and responses, not rendered glyphs. Rendered type gets checked with the real fonts in the pack that first uses this.
+- Estimate details: original scope as planned; no revision.
+
+*— Claude · 2026-12-12 UTC · Model: claude-opus-5-5*
+
+## Closeout
+
+- Outcome: technically complete on branch `pack_fonts`. Not merged; release is the maintainer's merge of the PR.
+- Unverified: the first real server (none chosen yet), and rendered glyphs with a real font. Both belong to the first pack that uses fonts.
+- Commits: planning `ec5bb6475`, `580e8ecee`, `069e1c17a`; stages `427864dbd`, `dfabbb2a5`, `6393d46d5`, and this Stage 4 commit. A separate log-only commit adds the Step 4 debug report.
+- Dependency delta: none. Storage changes: none.
+- Enhancement requests: none.
+
+### Study closeout
+
+2026-12-12; scope v1; R1 (hashes not re-verified); Claude, single exposed rater.
+
+- Cycle retrospective scope assessment: **0.50**, as projected. Delivered scope matched Step 3, plus the one-line `font/woff2` content type found in Stage 2. Stage retrospectives S1 0.15, S2 0.10, S3 0.15, S4 0.10 equal their originals. Measured time unknown. Maintainer comfortable-fit judgment pending.
+
+*— Claude · 2026-12-12 UTC · Model: claude-opus-5-5*
