@@ -1,6 +1,6 @@
 > **Feature plan:** [Step 1](./open_cycles_step1_solution_assessment.md) · [Step 2](./open_cycles_step2_feature_description.md) · [Step 3](./open_cycles_step3_development_plan.md)
 
-Status: Step 3 written 2026-12-13; awaiting approval
+Status: Step 3 written 2026-12-13; approved 2026-12-13 ("approved step 3")
 
 Effort study: `railspike-effort` / `v3/open_cycles`; [host ledger](../effort_ledger/open_cycles.md). Standing P2 enrollment; extended estimates enabled.
 
