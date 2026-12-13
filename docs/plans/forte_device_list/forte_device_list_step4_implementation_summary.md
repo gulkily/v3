@@ -5,7 +5,7 @@ Effort study: railspike-effort / v3/forte_device_list; ledger [`docs/plans/effor
 Extended estimates: enabled
 Branch: `forte-device-list`, fast-forwarded from `e6fe7de` to `34059bc` (Approved Step 3)
 Planning history: Step 1 approved `e6fe7de`; Step 2 approved `230c863`; Step 3 approved `34059bc`. Contents checked.
-Status: Stage 1 done; Stage 2 next
+Status: Stages 1–2 done; Stage 3 next
 
 **Cycle estimate: 1.10** (Step 4 entry: Step 3 projection reaffirmed, unchanged)
 
@@ -35,5 +35,30 @@ Stage estimates below are copied from Step 3 (rater Claude, 2026-12-13, R1, expo
 - Estimate details: original scope as Step 3; no revision.
 
 **Retrospective stage work: 0.10** (three probe fixes, offset by no repository changes)
+
+*— Claude · 2026-12-13 UTC · Model: claude-opus-5-5 (configured; serving model unverified)*
+
+## Stage 2 - List data endpoint
+
+**Original estimate: 0.15**
+
+- Changes:
+  - New `src/ForumRewrite/Http/ForteThreadList.php`: compact rows (id, title, author, date, replies, score, tags), the one list sort, and the endpoint body. Titles use the same expression as `TemplateRenderer`'s `threadTitle`; tags follow the row template's rule.
+  - The sort compares strings byte by byte after lower-casing and numbers by value. Ties keep list order, and a descending sort reverses the ascending one, as `applySort` did. Strings no longer compare as numbers ("9" now sorts after "10"), which the browser can't copy.
+  - `score` is now a server sort column too; before, only the browser sorted by score.
+  - `ForteBoardController`: `board()` sorts through `ForteThreadList`; new `threadList()`; the old private `resolveSort`/`sortValue` are gone.
+  - `RouteServices::sendRevalidatedJson()`: ETag over the body, `Cache-Control: private, no-cache`, `Vary: Cookie`, 304 on a match. It mirrors `sendFeed`.
+  - `/api/forte_thread_list` routed in `Application.php` and listed in `ApiRouteCatalog.php`.
+- Verification:
+  - `./v3 test --smoke ForteThreadListTest ForteBoardReaderTest ApiRouteCatalogTest LocalAppSmokeTest::testForteThreadDetailApiRendersOneRequestedThread LocalAppSmokeTest::testForteInitialPageOmitsUnselectedThreadContent`: 529 run, 529 passed (smoke set included). Full suite not run.
+  - New `ForteThreadListTest`: sort ties and direction, text comparison, sort resolution, shared tag sets, endpoint order equal to the `/forte` page, and 304 on a matching ETag.
+  - Size at qdb.us scale (14,903 synthetic rows): 2.22 MB JSON, 0.46 MB gzipped; subject sort 27 ms in PHP. Real titles measured 0.66 MB gzipped in Step 1.
+  - Members-only access: inspected, not tested. `membersOnlyRequestAllowed` denies every path not on its list to unapproved viewers, and the endpoint isn't on it, the same as `/api/forte_thread_detail`. Step 3 planned a guest test; it was dropped as duplicating that gate's own tests.
+- Notes:
+  - The payload is JSON, like the other Forte APIs. It is a wire format, not a record, so the `Key: value` rule doesn't apply.
+  - The browser sort (Stage 6) compares UTF-16 strings; it differs from PHP's byte order only for characters beyond U+FFFF against U+E000–U+FFFF. Accepted.
+- Estimate details: original scope as Step 3; no revision.
+
+**Retrospective stage work: 0.15**
 
 *— Claude · 2026-12-13 UTC · Model: claude-opus-5-5 (configured; serving model unverified)*

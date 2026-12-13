@@ -8,7 +8,6 @@ use ForumRewrite\ReadModel\TagGrouping;
 use ForumRewrite\ReadModel\ThreadRepository;
 use ForumRewrite\ReadModel\ViewerTagLookup;
 use ForumRewrite\Support\FeatureFlags\FeatureFlagRegistry;
-use ForumRewrite\Support\ThreadTitle;
 
 /**
  * Tenth Phase 2 slice (see docs/plans/codebase_cleanup_audit_plan_v1.md and
@@ -57,7 +56,7 @@ final class ForteBoardController
         $selection = $this->resolveSelection($threads, $tagGroups, $requestedTag, $requestedSelected);
         $selectedTag = $selection['tag'];
         $selectedThreadId = $selection['selectedThreadId'];
-        $sort = $this->resolveSort($requestedSortColumn, $requestedSortDir);
+        $sort = ForteThreadList::resolveSort($requestedSortColumn, $requestedSortDir);
         $threads = $this->applySort($threads, $sort['column'], $sort['dir']);
 
         // A thread excluded from the board's own listing (identity/
@@ -223,22 +222,9 @@ final class ForteBoardController
     }
 
     /**
-     * @return array{column: string, dir: string}
-     */
-    private function resolveSort(string $requestedColumn, string $requestedDir): array
-    {
-        $validColumns = ['subject', 'from', 'date', 'replies'];
-        if (!in_array($requestedColumn, $validColumns, true)) {
-            return ['column' => '', 'dir' => ''];
-        }
-
-        $defaultDir = in_array($requestedColumn, ['date', 'replies'], true) ? 'desc' : 'asc';
-        $dir = in_array($requestedDir, ['asc', 'desc'], true) ? $requestedDir : $defaultDir;
-
-        return ['column' => $requestedColumn, 'dir' => $dir];
-    }
-
-    /**
+     * Sorts full board rows with Forte's one list sort (ForteThreadList), so
+     * the page and the list endpoint order threads alike.
+     *
      * @param array<int, array<string, mixed>> $threads
      * @return array<int, array<string, mixed>>
      */
@@ -248,28 +234,28 @@ final class ForteBoardController
             return $threads;
         }
 
-        $sorted = $threads;
-        usort($sorted, function (array $left, array $right) use ($column): int {
-            return $this->sortValue($left, $column) <=> $this->sortValue($right, $column);
-        });
+        $rows = ForteThreadList::rows($threads, $this->mediaEmbedsEnabled());
+        foreach ($rows as $index => $row) {
+            $rows[$index]['thread'] = $threads[$index];
+        }
 
-        return $dir === 'desc' ? array_reverse($sorted) : $sorted;
+        return array_map(static fn (array $row): array => $row['thread'], ForteThreadList::sort($rows, $column, $dir));
     }
 
-    private function sortValue(array $thread, string $column): string|int
+    private function mediaEmbedsEnabled(): bool
     {
-        return match ($column) {
-            'subject' => mb_strtolower(ThreadTitle::displayTitle(
-                (string) ($thread['subject'] ?? ''),
-                (string) ($thread['body_preview'] ?? ''),
-                (string) $thread['root_post_id'],
-                80,
-                $this->routeServices->featureFlags()->isEnabled(FeatureFlagRegistry::MEDIA_EMBEDS_ENABLED)
-            )),
-            'from' => mb_strtolower(trim((string) ($thread['author_label'] ?? '')) ?: 'guest'),
-            'date' => (string) ($thread['root_post_created_at'] ?? ''),
-            'replies' => (int) ($thread['reply_count'] ?? 0),
-            default => '',
-        };
+        return $this->routeServices->featureFlags()->isEnabled(FeatureFlagRegistry::MEDIA_EMBEDS_ENABLED);
+    }
+
+    /**
+     * Every listed thread as compact column data for Forte's device-side list.
+     * The browser keeps it in HTTP cache and revalidates on each visit; an
+     * unchanged list answers 304.
+     */
+    public function threadList(): void
+    {
+        $threads = ThreadRepository::fetchListThreads($this->routeServices->pdo());
+        $payload = ForteThreadList::payload(ForteThreadList::rows($threads, $this->mediaEmbedsEnabled()));
+        $this->routeServices->sendRevalidatedJson(json_encode($payload, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) . "\n");
     }
 }

@@ -904,6 +904,27 @@ final class RouteServices
         echo json_encode($payload, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | ($pretty ? JSON_PRETTY_PRINT : 0)) . "\n";
     }
 
+    /**
+     * JSON a browser keeps in HTTP cache and checks on every use: an ETag over
+     * the body, and 304 when the request already holds it. Same privacy
+     * headers as pages.
+     */
+    public function sendRevalidatedJson(string $json): void
+    {
+        $etag = HtmlResponseCache::etag($json);
+        $headers = [
+            'Content-Type: application/json; charset=utf-8',
+            'Cache-Control: private, no-cache, must-revalidate, max-age=0',
+            'Vary: Cookie',
+            'ETag: ' . $etag,
+        ];
+        http_response_code(HtmlResponseCache::requestMatches($etag) ? 304 : 200);
+        foreach ($headers as $value) header($value);
+        if (http_response_code() === 200) {
+            echo $json;
+        }
+    }
+
     public function sendFeed(string $xml, int $statusCode): void
     {
         // Feed readers poll; answer a repeat poll with 304. Same privacy headers as pages.

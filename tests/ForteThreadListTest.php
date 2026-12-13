@@ -1,0 +1,112 @@
+<?php
+
+declare(strict_types=1);
+
+require_once __DIR__ . '/../autoload.php';
+
+use ForumRewrite\Application;
+use ForumRewrite\Http\ForteThreadList;
+
+/** Forte's compact board list: the shared sort and the list endpoint (forte_device_list). */
+final class ForteThreadListTest
+{
+    /** @return array<int, array<string, mixed>> */
+    private function rows(): array
+    {
+        $row = static fn (string $id, string $title, string $author, string $date, int $replies, int $score, array $tags): array
+            => ['id' => $id, 'title' => $title, 'author' => $author, 'date' => $date, 'replies' => $replies, 'score' => $score, 'tags' => $tags];
+
+        return [
+            $row('a', 'beta', 'zed', '2026-01-03T00:00:00Z', 2, 5, ['irc']),
+            $row('b', 'Alpha', 'amy', '2026-01-01T00:00:00Z', 2, -1, []),
+            $row('c', '10', 'amy', '2026-01-02T00:00:00Z', 7, 5, ['irc', 'funny']),
+            $row('d', '9', 'Bob', '2026-01-04T00:00:00Z', 0, 0, ['irc']),
+        ];
+    }
+
+    /** @param array<int, array<string, mixed>> $rows */
+    private function ids(array $rows): string
+    {
+        return implode('', array_column($rows, 'id'));
+    }
+
+    public function testSortKeepsListOrderForTiesAndReversesWholeForDescending(): void
+    {
+        $rows = $this->rows();
+        assertSame('abcd', $this->ids(ForteThreadList::sort($rows, '', '')));
+        assertSame('dabc', $this->ids(ForteThreadList::sort($rows, 'replies', 'asc')));
+        assertSame('cbad', $this->ids(ForteThreadList::sort($rows, 'replies', 'desc')));
+        assertSame('bdac', $this->ids(ForteThreadList::sort($rows, 'score', 'asc')));
+        assertSame('cadb', $this->ids(ForteThreadList::sort($rows, 'score', 'desc')));
+        assertSame('bcda', $this->ids(ForteThreadList::sort($rows, 'from', 'asc')));
+        assertSame('bcad', $this->ids(ForteThreadList::sort($rows, 'date', 'asc')));
+    }
+
+    public function testSubjectSortComparesTextNotNumbers(): void
+    {
+        // PHP's <=> would put "9" before "10"; the browser compares strings, so the server must too.
+        assertSame('cdba', $this->ids(ForteThreadList::sort($this->rows(), 'subject', 'asc')));
+    }
+
+    public function testResolveSortAcceptsScoreAndDefaultsDirection(): void
+    {
+        assertSame(['column' => 'score', 'dir' => 'desc'], ForteThreadList::resolveSort('score', ''));
+        assertSame(['column' => 'subject', 'dir' => 'asc'], ForteThreadList::resolveSort('subject', 'sideways'));
+        assertSame(['column' => '', 'dir' => ''], ForteThreadList::resolveSort('body', 'asc'));
+    }
+
+    public function testPayloadSharesTagSets(): void
+    {
+        $payload = ForteThreadList::payload($this->rows());
+        assertSame(4, $payload['count']);
+        assertSame(['a', 'b', 'c', 'd'], $payload['ids']);
+        assertSame([['irc'], [], ['irc', 'funny']], $payload['tag_sets']);
+        assertSame([0, 1, 2, 0], $payload['tag_set']);
+        assertSame([5, -1, 5, 0], $payload['scores']);
+    }
+
+    public function testEndpointListsEveryBoardThreadInBoardOrderAndRevalidates(): void
+    {
+        $databasePath = sys_get_temp_dir() . '/forte-thread-list-' . bin2hex(random_bytes(6)) . '.sqlite3';
+        $application = new Application(dirname(__DIR__), __DIR__ . '/fixtures/parity_minimal_v1', $databasePath);
+        $previous = $_SERVER['HTTP_IF_NONE_MATCH'] ?? null;
+        try {
+            unset($_SERVER['HTTP_IF_NONE_MATCH']);
+            $body = $this->render($application, '/api/forte_thread_list');
+            $payload = json_decode($body, true, 512, JSON_THROW_ON_ERROR);
+            assertSame('ok', $payload['status']);
+            assertSame(1, $payload['format']);
+            assertSame($payload['count'], count($payload['ids']));
+            assertTrue(in_array('root-001', $payload['ids'], true), 'root-001 listed');
+            foreach (['titles', 'authors', 'dates', 'replies', 'scores', 'tag_set'] as $column) {
+                assertSame($payload['count'], count($payload[$column]), $column . ' length');
+            }
+
+            // The board page and the endpoint show the same rows in the same order.
+            $page = $this->render($application, '/forte');
+            preg_match_all('/data-paned-thread-id="([^"]+)"/', $page, $matches);
+            assertSame($matches[1], $payload['ids']);
+
+            $_SERVER['HTTP_IF_NONE_MATCH'] = '"' . hash('sha256', $body) . '"';
+            http_response_code(200);
+            assertSame('', $this->render($application, '/api/forte_thread_list'));
+            assertSame(304, http_response_code());
+        } finally {
+            if ($previous === null) {
+                unset($_SERVER['HTTP_IF_NONE_MATCH']);
+            } else {
+                $_SERVER['HTTP_IF_NONE_MATCH'] = $previous;
+            }
+            http_response_code(200);
+            @unlink($databasePath);
+        }
+    }
+
+    private function render(Application $application, string $path): string
+    {
+        ob_start();
+        $application->handle('GET', $path);
+
+        return (string) ob_get_clean();
+    }
+}

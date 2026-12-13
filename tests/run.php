@@ -229,6 +229,7 @@ $testFiles = [
     __DIR__ . '/FastScoreWorkflowServiceTest.php',
     __DIR__ . '/ForteActivityReadModelRecoveryTest.php',
     __DIR__ . '/ForteBoardReaderTest.php',
+    __DIR__ . '/ForteThreadListTest.php',
     __DIR__ . '/SourceViewerTest.php',
     __DIR__ . '/IdentityBootstrapDiagnosticsTest.php',
     __DIR__ . '/ImportedQuoteSeedScoringTest.php',
