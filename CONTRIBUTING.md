@@ -123,6 +123,19 @@ A new `tests/FooTest.php` runs without being added anywhere; the list in `tests/
 
 The smoke set is curated, not derived from timings: each entry is a fast class (or method) covering a main path. Keep the whole set near one minute on a 2-core workspace. When you add a main path, add one fast test for it; when a smoke test gets slow, replace it with a faster one rather than growing the set. The runner fails if an entry no longer exists. Only a full `--all` run prunes test history.
 
+### Browser tests
+
+`tests/browser/` holds Playwright scripts (`.mjs` and `.cjs`) that `./v3 test` does not run. Run the ones covering a UI change by hand:
+
+```bash
+npm install                              # once per clone: installs playwright-core from package.json
+node tests/browser/forte_activity_parity.mjs
+```
+
+- `playwright-core` brings no browser. Most scripts launch `/opt/google/chrome/chrome` and a few `/usr/bin/google-chrome`; set `CHROMIUM_PATH` to use another Chromium, for example the one a global Playwright install downloaded: `CHROMIUM_PATH=$(node -e "console.log(require('playwright').chromium.executablePath())")`.
+- The scripts import `playwright-core` from the repository's own `node_modules`, so a global install alone is not enough (ES modules ignore `NODE_PATH`). Without `npm install`, a symlink `node_modules -> <global node_modules>` works; remove it afterwards.
+- Most scripts build their own page (`page.route()`, `page.setContent()`) or start a PHP server themselves. A few, such as `docs_landing.mjs`, expect a running instance at an address read from an environment variable; the first lines of the script name it.
+
 ## Render definitions
 
 Some templates are written once and compiled for both the server and the browser, so the device can draw the same rows from its own data ([concept](docs/concepts/render_definitions.md)). Each `templates/definitions/NAME.html` compiles to `templates/partials/NAME.php` and to `forumRender.definitions.NAME` in `public/assets/render/definitions.js`.

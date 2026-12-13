@@ -3503,6 +3503,9 @@ PHP;
             assertStringContains('>' . $label . '</a>', $classic);
             assertStringContains('<span>' . $label . '</span>', $forte);
             assertStringContains('data-paned-activity-rss href="/activity/?view=' . $view . '&amp;format=atom">RSS</a>', $forte);
+            // No header bar above the list: RSS sits in the status bar instead.
+            assertStringNotContains('class="paned-activity-context"', $forte);
+            assertTrue(strpos($forte, 'data-paned-activity-rss') > strpos($forte, 'data-paned-activity-status-count'));
             assertStringContains('data-paned-activity-view="commits"', $forte);
             assertStringNotContains('Current cross-account policy:', $forte);
         }
