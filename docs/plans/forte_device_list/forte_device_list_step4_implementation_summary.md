@@ -5,7 +5,7 @@ Effort study: railspike-effort / v3/forte_device_list; ledger [`docs/plans/effor
 Extended estimates: enabled
 Branch: `forte-device-list`, fast-forwarded from `e6fe7de` to `34059bc` (Approved Step 3)
 Planning history: Step 1 approved `e6fe7de`; Step 2 approved `230c863`; Step 3 approved `34059bc`. Contents checked.
-Status: Stages 1–5 done; Stage 6 next
+Status: Stages 1–6 done; Stage 7 next
 
 **Cycle estimate: 1.10** (Step 4 entry: Step 3 projection reaffirmed, unchanged)
 
@@ -134,5 +134,37 @@ Stage estimates below are copied from Step 3 (rater Claude, 2026-12-13, R1, expo
 - Estimate details: original scope as Step 3; no revision.
 
 **Retrospective stage work: 0.15**
+
+*— Claude · 2026-12-13 UTC · Model: claude-opus-5-5 (configured; serving model unverified)*
+
+## Stage 6 - Windowed list from the data
+
+**Original estimate: 0.25**
+
+- Changes:
+  - `paned_board_reader.js`, new "whole list on the device" section. When the page holds only a window, the reader fetches `/api/forte_thread_list` with `cache: "no-cache"`, so the browser revalidates. The fetch has a 20-second timeout. The reader checks the format, then keeps the list as columns.
+  - Drawing: rows go in a `paned-list-rows` holder (`role="none"`) inside the list body. The holder's padding stands for the rows not drawn. Padding on the list body itself stretched the pane, because padding can't shrink. Only the rows near the screen plus 20 above and below are drawn, through `forumRender.definitions.forte_row`, with current folder and sort in each row's link.
+  - The visible part is measured against the viewport, so the same code works when the list scrolls in its pane (desktop) and with the page (phone). Any scroll redraws once per frame. A `ResizeObserver` re-measures the row height after zoom or resize.
+  - Sorting (`deviceSort`) follows `ForteThreadList::sort`: lower-cased text or numbers, ties in list order, descending as the reverse. Folders (`deviceSelectFolder`) filter by the shared tag sets; the status line counts from the data.
+  - Takeover: the first row on screen keeps its exact position, and the closing line hides. Relative dates use the list response's `Date` header as the clock, so they match the server's.
+  - Failure: the closing line says the list didn't load (or "Couldn't reach the server" for a network failure) and that the rows above still work. It offers Retry, with a closed Details disclosure from `ForumFailureDetails` (step, status, error, time waited).
+  - `ForteBoardController`: the page loads `render/helpers.js` and `render/definitions.js` before the reader.
+  - Boards that fit in the page keep today's in-page code path.
+  - New `tests/Support/forte_list_fixture.php`: writes N thread records and rebuilds (15,000 in under 3 s). New `tests/browser/forte_device_list.mjs`.
+- Verification:
+  - `node tests/browser/forte_device_list.mjs` (15,000 threads, Chromium 1243): passed.
+    - The page carries 100 rows in 81 KB.
+    - At 1280 and 390 px, with the list held back and then released, the first ten rows keep their exact positions.
+    - Subject sort: 5–7 ms at 1280 px, 8–12 ms at 390 px, from click to the next frame. 60 and 38 rows drawn.
+    - The `#best` folder gives 300 rows and "Showing 300 of 15001 threads". Scrolling to the end draws the last row of the sort.
+    - A 500 on the list leaves the page rows working: a row opens its thread. The closing line shows Retry and Details naming `forte thread list` and status 500; Retry then takes over.
+    - A second visit sends `If-None-Match` and transfers no list body (304).
+  - `./v3 test --smoke ForteThreadListTest ForteBoardReaderTest`: 538 run, 538 passed. Full suite not run.
+- Notes:
+  - Under Playwright routing the browser cache is off, so the 304 check runs in a context without routes. Chromium reports the revalidated response as 200; the check counts transferred body bytes instead.
+  - Keyboard, Previous/Next, deep links and screen-reader positions on the windowed list are Stage 7.
+- Estimate details: original scope as Step 3; no revision.
+
+**Retrospective stage work: 0.30** (the padding/pane interaction and phone page scrolling took a second design pass)
 
 *— Claude · 2026-12-13 UTC · Model: claude-opus-5-5 (configured; serving model unverified)*
