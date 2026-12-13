@@ -69,6 +69,14 @@ For conflicts, resolve and commit or use `git merge --abort` in the target.
 See the [project workflow guide](railspike_workflow.md) for review, recovery,
 and existing-plan policy.
 
+## List open Railspike cycles
+
+```bash
+./v3 plans open [--text] [--branches]
+```
+
+Lists every Railspike cycle under `docs/plans/` with a Step 1, 2 or 3 and no Step 4 summary or one-shot record, oldest first. Groups come from the latest step's `Status:` line: waiting on approval, approved but not built, no Status line, and parked (`parked:` in the line). `--text` prints `Key: value` blocks for agents; `--branches` adds plans that exist only on fetched `plans/*` branches. Source: [OpenCycles](../../src/ForumRewrite/Plans/OpenCycles.php).
+
 ## Testing account approval
 
 Create an ignored `.test-self-approval` file in the project root once per testing
