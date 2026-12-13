@@ -4,7 +4,7 @@ Debug mode: enabled
 Effort study: railspike-effort / v3/forte_device_list; ledger `docs/plans/effort_ledger/forte_device_list.md` (written at approval); standing P2 enrollment
 Extended estimates: enabled
 Follows: [forte_slim](../forte_slim/forte_slim_one_shot.md); related epic: [device-first reading](../device_first_checklist.md)
-Status: Step 1 written 2026-12-13; awaiting approval
+Status: Step 1 written 2026-12-13; approved 2026-12-13 ("approved step 1"), Option A
 
 **Cycle estimate: 1.00** (recommended Option A)
 
