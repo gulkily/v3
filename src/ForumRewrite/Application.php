@@ -1792,6 +1792,12 @@ final class Application
             return;
         }
 
+        // Allow-all, which crawlers already assumed from the old 404; agents get a pointer to /llms.txt.
+        if ($path === '/robots.txt') {
+            $this->sendText("User-agent: *\nAllow: /\n\n# Agents start at /llms.txt\n", 200);
+            return;
+        }
+
         // The setup guide the Connect your agent prompt points at; only where agent access is on.
         if ($path === '/agent/setup.txt' && $this->renderer()->agentPageEnabled()) {
             $this->sendText($this->llmsTxtRenderer()->renderSetupGuide(\ForumRewrite\View\TemplateRenderer::requestOrigin()), 200);
@@ -3103,7 +3109,7 @@ final class Application
         }
 
         // Agent onboarding text: protocol and instance flags only, no content.
-        if ($method === 'GET' && ($path === '/llms.txt' || $path === '/skill.md' || $path === '/agent/setup.txt' || $path === '/api/' || $path === '/api')) {
+        if ($method === 'GET' && ($path === '/llms.txt' || $path === '/robots.txt' || $path === '/skill.md' || $path === '/agent/setup.txt' || $path === '/api/' || $path === '/api')) {
             return true;
         }
 
@@ -3199,7 +3205,7 @@ final class Application
             '/api/inspect_invitation', '/api/prepare_invitation', '/api/create_prepared_invitation', '/api/prepare_invitation_redemption',
             '/api/preview_tagsets', '/api/prepare_tagsets_change', '/api/finalize_tagsets_change',
             '/api/prepare_fastmod_rubrics', '/api/finalize_fastmod_rubrics', '/api/feature_flags/navigation', '/api/read_event_phrase', '/api/set_feature_flag', '/api/prepare_feature_flag_change', '/api/finalize_feature_flag_change', '/api/prepare_attribution_cutoff', '/api/finalize_attribution_cutoff', '/api/prepare_operator_grant', '/api/finalize_operator_grant', '/api/link_identity', '/api/approve_user',
-            '/forte', '/forte/', '/llms.txt', '/skill.md', '/agent/setup.txt',
+            '/forte', '/forte/', '/llms.txt', '/robots.txt', '/skill.md', '/agent/setup.txt',
             '/latest', '/top', '/leetness', '/queue', '/add', '/random', '/search',
         ], true)) {
             return true;
