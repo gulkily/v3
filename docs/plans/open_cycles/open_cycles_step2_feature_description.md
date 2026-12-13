@@ -1,4 +1,4 @@
-> **Feature plan:** [Step 1](./open_cycles_step1_solution_assessment.md) · [Step 2](./open_cycles_step2_feature_description.md)
+> **Feature plan:** [Step 1](./open_cycles_step1_solution_assessment.md) · [Step 2](./open_cycles_step2_feature_description.md) · [Step 3](./open_cycles_step3_development_plan.md)
 
 Status: Step 2 written 2026-12-13; approved 2026-12-13 ("approved step 2")
 
