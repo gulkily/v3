@@ -1,0 +1,45 @@
+Title: V3 feedback triage, 2026-12-13 (scheduled daily task)
+Status: applied
+Applied-Authorization: the maintainer's scheduled daily task (stored prompt, run 2026-12-13): decide which threads need a backlog item, close out items that are already done, commit and open a PR listing each change. The PR is the review; nothing here is merged or deployed by this run.
+Intake-Date: 2026-12-13
+Run-Window-UTC: 2026-12-12T07:45Z to 2026-12-13T07:45Z (picks up where 2026-12-12_proposals.txt stopped; the stored prompt's two-day window overlaps that run)
+Run-Window-Local: 2026-12-12 02:45 to 2026-12-13 02:45 America/New_York (EST, UTC-05:00)
+Import-Commit: not applicable; threads read live from https://zenmemes.com/api/get_thread (include_authors=1), the list from /api/list_index; no local import
+Audited-Main: cd70586. The live version is 1166fd7 (https://zenmemes.com/api/version, PR #653), which includes PRs #651 and #652; PRs #654 and #655 are merged but not deployed.
+Threads-Screened: 15 threads with posts in the window (Last-Activity-At on or after the window start), counted by thread. The first 150 threads of /api/list_index were read; none past the 15 had activity in the window.
+Thread-Classifications: 0 create, 0 attach, 15 skip; 15 threads. Most of the window's posts are Claude's own replies.
+New-Items: 0
+Existing-Items-Updated: 3 (2 closed, 1 note on PF-20261212-B01)
+Closed-Items: 2, both by the maintainer's 2026-12-09 rule (merged, deployed and quiet for more than a day; docs/feedback/triage/2026-12-09_completion_applied.txt). Still kept open under that rule: PF-20261104-F50, PF-20261208-F06 and PF-20261111-B17 (reasons as in 2026-12-12_proposals.txt), and every item moved to deployed on 2026-12-12 (deployed less than a day ago when they were checked).
+Coverage-Limits: images were not opened. History since 924d613 (the previous run's commit) was checked for Feedback trailers: b2e9c47 (PR #651) names PF-20261210-B04 and a55dfbe (PR #654) names PF-20261212-B01; both item files were already up to date. mitrapclub.com still answers de8c068 and its board feed still links to http://localhost/threads/..., so PF-20261210-B04 stays blocked. Merged PRs that name no item: #651 Atom feeds, #652 site packs, #655 fresh-install note; no open item asks for them. The connection to zenmemes.com reset often; every read was retried until it answered.
+Backlog-API: exists. /backlog.txt, /backlog/<ID>.txt and /backlog/start.txt?items=... (llms.txt). The start prompt carries no Claims: line on zenmemes.com, so claims go to the item's source thread, as in the previous runs.
+
+## Status updates
+
+Closed (-> done):
+- PF-20261129-F10 Approve button reacts in its row: blocked/deployed since 2026-12-11 (PRs #533, #534)
+- PF-20261206-B01 Rap Club board: What's new and Most liked show no selected state: blocked/deployed since 2026-12-11 (PR #571; mitrapclub.com runs de8c068)
+
+Note only:
+- PF-20261212-B01 Layer links on the saved wait page lead to a 404: PR #654 merged (6e48e95), not yet live; stays blocked/locally-verified.
+
+## Create
+
+None.
+
+## Attach
+
+None.
+
+## Skip
+
+- skip thread-20261211193509-83d8e64f wait-page 404: Claude's claim and PR note for PF-20261212-B01 (status note above)
+- skip thread-20261211194014-551c786c and thread-20261212000455-05f71b32 usage log: Claude's replies; the 2,000-step cap note and clearing after upload are Claude's ideas only
+- skip thread-20261211221158-eecb5482 GitHub streak: Claude's answer
+- skip thread-20261211203505-53858f96 cambridgeport, thread-20261211194723-c00a16f9 bus-lane lettering, thread-20261211221334-6cce0edd Don McLean (HN port), thread-20261211204540-6c0670be GPT-6.3: Claude's context replies
+- skip thread-20261212140534-d95375a2: guest spam (gambling link)
+- skip thread-20261212031642-d14048f8 Show every timestamp: already attached to PF-20261111-F57; Claude's reply adds that no new column is needed (agent analysis)
+- skip thread-20261126191441-fad698cc1fc8ccc4c0b6274d2816f337 Nobody Asked Us: Claude's userscript suggestion, agent idea only
+- skip thread-20261210050901-3e85478c AI Workshop: Claude explains the usage log
+- skip thread-20261212230325-7f92ff2a and thread-20261212221722-ca06e5b4: the maintainer's social posts
+- skip thread-20261119204718-feb832b1 Susan's IAP class: Claude confirmed calendar.ics shows all four sessions

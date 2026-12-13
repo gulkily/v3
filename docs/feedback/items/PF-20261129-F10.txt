@@ -1,7 +1,7 @@
 ID: PF-20261129-F10
 Title: Approve button reacts in its row
 Kind: feature
-Workflow: blocked
+Workflow: done
 Created: 2026-11-29
 Evidence: deployed
 Estimate: 0.05
@@ -21,3 +21,4 @@ Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only;
 2026-12-02: PR #533 (completion commit d8f256b).
 2026-12-02: follow-up one-shot v3/pending_approve_queue_same_name (branch fix/pending-approve-queue-same-name): after PR #533 the maintainer hit "Approval context changed" clicking about 10 rows; approvals for one username raced on its approved-key count. Same-name approvals now queue; a count-only collision says another approval finished first. Verified locally; blocked on review and deployment.
 2026-12-11: status blocked/locally-verified -> blocked/deployed. The same-name queue follow-up, PR #534 (d187f48, merge f291472), is in the live version 756ed5a. Next: the maintainer approves about ten pending rows again and sees no "Approval context changed". Triage: docs/feedback/triage/2026-12-11_proposals.txt.
+2026-12-13: closed by the maintainer's rule (docs/feedback/triage/2026-12-09_completion_applied.txt): merged, deployed since 2026-12-11 and quiet for more than a day. Evidence stays deployed; reopen if it misbehaves. Triage: docs/feedback/triage/2026-12-13_proposals.txt.
