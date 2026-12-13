@@ -47,14 +47,27 @@ $authorText = static function (array $thread): string {
     return $label === '' ? 'guest' : $label;
 };
 $tabStopAssigned = false;
+// Rows, sort headers and the closing line are links, so the list works
+// without scripts; paned_board_reader.js handles plain clicks in place.
+$sortHeader = static function (string $column, string $label) use ($ariaSort, $selectedTag, $sortColumn, $sortDir, $selectedThreadId, $e): string {
+    $href = \ForumRewrite\Http\ForteThreadList::sortHeaderUrl($column, $selectedTag, $sortColumn, $sortDir, $selectedThreadId);
+
+    return '<span class="paned-list-' . $column . '-head" aria-sort="' . $ariaSort($column) . '"><a class="paned-sort-button" href="' . $e($href) . '" data-paned-sort-column="' . $column . '">' . $label . '</a></span>';
+};
+$tagPagePath = preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)*$/', $selectedTag) === 1 ? '/tags/' . $selectedTag . '/' : '/threads/';
 ?>
 <div class="paned-list-pane" data-paned-board-list-pane>
   <div class="paned-list-head" data-paned-sort-head>
-    <span class="paned-list-subject-head" aria-sort="<?= $ariaSort('subject') ?>"><button type="button" class="paned-sort-button" data-paned-sort-column="subject">Subject</button></span>
-    <span class="paned-list-from-head" aria-sort="<?= $ariaSort('from') ?>"><button type="button" class="paned-sort-button" data-paned-sort-column="from">From</button></span>
-    <span class="paned-list-date-head" aria-sort="<?= $ariaSort('date') ?>"><button type="button" class="paned-sort-button" data-paned-sort-column="date">Date</button></span>
-    <span class="paned-list-replies-head" aria-sort="<?= $ariaSort('replies') ?>"><button type="button" class="paned-sort-button" data-paned-sort-column="replies">Replies</button></span>
-    <span class="paned-list-score-head" aria-sort="<?= $ariaSort('score') ?>"><button type="button" class="paned-sort-button" data-paned-sort-column="score">Score</button></span>
+    <?= $sortHeader('subject', 'Subject') ?>
+
+    <?= $sortHeader('from', 'From') ?>
+
+    <?= $sortHeader('date', 'Date') ?>
+
+    <?= $sortHeader('replies', 'Replies') ?>
+
+    <?= $sortHeader('score', 'Score') ?>
+
   </div>
   <div class="paned-list-body" data-paned-board-list-body data-paned-list-size="<?= (int) $listSize ?>" data-paned-list-start="<?= (int) $windowStart ?>" role="listbox" aria-label="Threads">
 <?php
@@ -71,7 +84,10 @@ if ($isTabStop) {
     $tabStopAssigned = true;
 }
 ?>
-    <div class="paned-list-row<?= $isSelected ? ' paned-list-row--selected' : '' ?>" data-paned-thread-id="<?= $e($thread['root_post_id']) ?>" data-paned-thread-tags="<?= $e(implode(',', $tags)) ?>" role="option" aria-selected="<?= $isSelected ? 'true' : 'false' ?>" tabindex="<?= $isTabStop ? '0' : '-1' ?>"<?= $visible ? '' : ' hidden' ?>><span class="paned-list-subject"><?= $e($threadTitle($thread)) ?></span><span class="paned-list-from"><?= $e($authorText($thread)) ?></span><span class="paned-list-date"><?= $relativeTimestamp((string) ($thread['root_post_created_at'] ?? '')) ?></span><span class="paned-list-replies"><?= (int) $thread['reply_count'] ?></span><span class="paned-list-score"><?= (int) ($thread['score_total'] ?? 0) ?></span></div>
+    <a class="paned-list-row<?= $isSelected ? ' paned-list-row--selected' : '' ?>" href="<?= $e(\ForumRewrite\Http\ForteThreadList::boardUrl($selectedTag, $sortColumn, $sortDir, (string) $thread['root_post_id'])) ?>" data-paned-thread-id="<?= $e($thread['root_post_id']) ?>" data-paned-thread-tags="<?= $e(implode(',', $tags)) ?>" role="option" aria-selected="<?= $isSelected ? 'true' : 'false' ?>" tabindex="<?= $isTabStop ? '0' : '-1' ?>"<?= $visible ? '' : ' hidden' ?>><span class="paned-list-subject"><?= $e($threadTitle($thread)) ?></span><span class="paned-list-from"><?= $e($authorText($thread)) ?></span><span class="paned-list-date"><?= $relativeTimestamp((string) ($thread['root_post_created_at'] ?? '')) ?></span><span class="paned-list-replies"><?= (int) $thread['reply_count'] ?></span><span class="paned-list-score"><?= (int) ($thread['score_total'] ?? 0) ?></span></a>
 <?php endforeach; ?>
   </div>
+<?php if ($listSize > count($threads)): ?>
+  <p class="paned-list-more" data-paned-list-more>Showing <?= number_format($windowStart + 1) ?>–<?= number_format($windowStart + count($threads)) ?> of <?= number_format($listSize) ?> · <a href="<?= $e($tagPagePath) ?>"><?= $selectedTag === '' ? 'All threads' : 'All #' . $e($selectedTag) . ' threads' ?></a></p>
+<?php endif; ?>
 </div>

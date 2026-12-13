@@ -140,7 +140,7 @@ final class ForteThreadListTest
             assertSame(100, count($matches[1]));
             assertSame(array_slice($byDate, 150, 100), $matches[1]);
             assertStringContains('data-paned-list-start="150"', $deep);
-            assertStringContains('paned-list-row paned-list-row--selected" data-paned-thread-id="' . $target . '"', $deep);
+            assertTrue(preg_match('/<a class="paned-list-row paned-list-row--selected" href="[^"]*selected=' . $target . '" data-paned-thread-id="' . $target . '"/', $deep) === 1, 'selected row links to itself');
 
             // A folder's window holds only its threads; its count stays whole.
             $folder = $this->render($application, '/forte?tag=quotes');
@@ -150,6 +150,14 @@ final class ForteThreadListTest
                 assertTrue(in_array('quotes', explode(',', $tags), true), 'row in #quotes');
             }
             assertStringContains('data-paned-list-size="83"', $folder);
+            assertStringNotContains('data-paned-list-more', $folder);
+
+            // Links for visitors without scripts: sort headers keep folder and
+            // selection, folders keep the sort, and a windowed list says where the rest is.
+            assertStringContains('href="/forte?sort=date&amp;dir=desc&amp;selected=' . $target . '" data-paned-sort-column="date"', $deep);
+            assertStringContains('href="/forte?sort=subject&amp;dir=asc&amp;selected=' . $target . '" data-paned-sort-column="subject"', $deep);
+            assertStringContains('href="/forte?tag=quotes&amp;sort=date&amp;dir=asc"', $deep);
+            assertStringContains('Showing 151–250 of ' . number_format($total) . ' · <a href="/threads/">All threads</a>', $deep);
             assertStringContains('Showing 83 of ' . $total . ' threads (#quotes)', $folder);
         } finally {
             $this->deleteTree($repositoryRoot);

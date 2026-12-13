@@ -5,7 +5,7 @@ Effort study: railspike-effort / v3/forte_device_list; ledger [`docs/plans/effor
 Extended estimates: enabled
 Branch: `forte-device-list`, fast-forwarded from `e6fe7de` to `34059bc` (Approved Step 3)
 Planning history: Step 1 approved `e6fe7de`; Step 2 approved `230c863`; Step 3 approved `34059bc`. Contents checked.
-Status: Stages 1–3 done; Stage 4 next
+Status: Stages 1–4 done; Stage 5 next
 
 **Cycle estimate: 1.10** (Step 4 entry: Step 3 projection reaffirmed, unchanged)
 
@@ -82,5 +82,34 @@ Stage estimates below are copied from Step 3 (rater Claude, 2026-12-13, R1, expo
 - Estimate details: original scope as Step 3; no revision.
 
 **Retrospective stage work: 0.10** (smaller: no pane reordering or theme screenshots)
+
+*— Claude · 2026-12-13 UTC · Model: claude-opus-5-5 (configured; serving model unverified)*
+
+## Stage 4 - Links without scripts
+
+**Original estimate: 0.15**
+
+- Changes:
+  - `paned_board_thread_list.php`: each row is a link to its `?selected=` address, keeping folder and sort. Sort headers are links to the other direction, or to the column's first direction. A windowed list ends with "Showing 1–100 of N · All threads", linking to `/threads/` or the folder's `/tags/<tag>/` page.
+  - `paned_folder_tree.php`: folders are links that keep the sort.
+  - `ForteThreadList::boardUrl()` and `sortHeaderUrl()` build these addresses in the reader's own parameter order (`urlForState`).
+  - `paned_board_reader.js`: a plain click on a row, folder or sort header is handled in place, as before. A modified or middle click follows the link. While the list is windowed, folder and sort clicks follow their links.
+  - `paned_toolbar.php`: New, Reply, Prev, Next, Refresh and the zoom buttons are `requires-script`.
+  - `forte.css`: link rows and folders read as list items. Selected rows keep their colours despite `.paned-window a { color: inherit }`. The sort-button rule now matches links too.
+  - `site.css`: the `scripting: none` rule uses `!important`. Without it, Forte's toolbar buttons and the like button (`.reaction-like`) stayed visible.
+- Verification:
+  - `node tests/browser/nojs_basic_access.mjs` (Chromium 1243, scripts off): passed, with a new Forte journey. Sort by Subject, open `#general`, open a thread through its row; content pane shows the body; no visible script-only buttons.
+  - Scripted check, 151 threads, scripts on, 1280 and 390 px wide: a row click selects in place and loads the content pane; the selected row is white on navy; the closing line reads "Showing 1–100 of 151"; a sort click on the windowed list loads the sorted page. No script errors. Screenshot reviewed.
+  - `./v3 test --smoke ForteThreadListTest ForteBoardReaderTest` plus the eight Forte `LocalAppSmokeTest` methods: 538 run, 538 passed. The window test now checks sort, folder and closing-line links. Full suite not run.
+- Notes:
+  - **Pre-existing failures fixed** (both failed at `f4cf867` before this stage's changes, so fixed as part of the work):
+    - `nojs_basic_access.mjs` clicked the post menu's Reply link, which the basic layer hides (`LayerSetting` advanced). The step now opens the link's address.
+    - The thread page's Like button showed without scripts; `.reaction-like` set `display: inline-flex` over the `scripting: none` rule. Fixed by the `!important` above.
+  - Row links keep the folder and sort the page loaded with. Stage 6 draws rows from data and gives them current addresses.
+  - `tests/ForteBoardReaderTest.php`: mock click events gained `preventDefault`.
+  - Local setup only: `node_modules/playwright-core` linked to the workspace's global copy (ignored by Git).
+- Estimate details: original scope as Step 3; no revision.
+
+**Retrospective stage work: 0.20** (two pre-existing no-JS failures found and fixed)
 
 *— Claude · 2026-12-13 UTC · Model: claude-opus-5-5 (configured; serving model unverified)*

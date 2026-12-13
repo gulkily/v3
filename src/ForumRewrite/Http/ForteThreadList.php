@@ -99,6 +99,34 @@ final class ForteThreadList
         return ['column' => $column, 'dir' => in_array($dir, ['asc', 'desc'], true) ? $dir : self::SORT_COLUMNS[$column]];
     }
 
+    /** A /forte address in the reader's own parameter order (paned_board_reader.js urlForState). */
+    public static function boardUrl(string $tag, string $sortColumn, string $sortDir, string $selectedThreadId = ''): string
+    {
+        $params = [];
+        if ($tag !== '') {
+            $params['tag'] = $tag;
+        }
+        if ($sortColumn !== '') {
+            $params['sort'] = $sortColumn;
+            $params['dir'] = $sortDir;
+        }
+        if ($selectedThreadId !== '') {
+            $params['selected'] = $selectedThreadId;
+        }
+
+        return '/forte' . ($params === [] ? '' : '?' . http_build_query($params, '', '&', PHP_QUERY_RFC3986));
+    }
+
+    /** The address a sort header opens: the other direction for the current column, else the column's own first direction. */
+    public static function sortHeaderUrl(string $column, string $tag, string $sortColumn, string $sortDir, string $selectedThreadId): string
+    {
+        $dir = $column === $sortColumn
+            ? ($sortDir === 'desc' ? 'asc' : 'desc')
+            : (self::SORT_COLUMNS[$column] ?? 'asc');
+
+        return self::boardUrl($tag, $column, $dir, $selectedThreadId);
+    }
+
     /**
      * @template T of array
      * @param array<int, T> $rows compact rows from rows()

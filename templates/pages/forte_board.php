@@ -25,7 +25,7 @@ $visibleThreadCount = $folderThreadCount;
     'replyEnabled' => $selectedThreadId !== '',
   ]), 1) ?>
   <div class="paned-board-layout">
-<?= $indent($partial('partials/paned_folder_tree.php', ['tagGroups' => $tagGroups, 'totalThreadCount' => $totalThreadCount, 'selectedTag' => $selectedTag]), 2) ?>
+<?= $indent($partial('partials/paned_folder_tree.php', ['tagGroups' => $tagGroups, 'totalThreadCount' => $totalThreadCount, 'selectedTag' => $selectedTag, 'sortColumn' => $sortColumn, 'sortDir' => $sortDir]), 2) ?>
     <div class="paned-board-main paned-panes-stack">
 <?= $indent($partial('partials/paned_board_thread_list.php', ['threads' => $threads, 'selectedTag' => $selectedTag, 'sortColumn' => $sortColumn, 'sortDir' => $sortDir, 'listSize' => $folderThreadCount, 'windowStart' => $windowStart]), 3) ?>
 <?= $indent($partial('partials/paned_board_content_pane.php', ['threads' => $contentThreads]), 3) ?>

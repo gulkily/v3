@@ -549,6 +549,12 @@
 
     // The page carries a window of the folder's rows. Until the browser holds
     // the whole list, folder and sort changes load the page for the new state.
+    // Rows, folders and sort headers are links. A plain click is handled in
+    // place; a modified or middle click opens the link as the browser would.
+    function plainClick(event) {
+      return !event.button && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey;
+    }
+
     function listIsPartial() {
       var size = parseInt(listBody.getAttribute("data-paned-list-size") || "", 10);
       return !isNaN(size) && size > rows.length;
@@ -568,7 +574,8 @@
 
     folderTree.addEventListener("click", function (event) {
       var item = event.target.closest ? event.target.closest("[data-paned-folder]") : null;
-      if (item) {
+      if (item && plainClick(event) && !listIsPartial()) {
+        event.preventDefault();
         applyFolderSelection(item.getAttribute("data-paned-folder"));
       }
     });
@@ -628,7 +635,8 @@
 
     listBody.addEventListener("click", function (event) {
       var row = event.target.closest ? event.target.closest(".paned-list-row") : null;
-      if (row) {
+      if (row && plainClick(event)) {
+        event.preventDefault();
         var threadId = row.getAttribute("data-paned-thread-id");
         selectThread(threadId);
         syncSelectionUrlForClick(threadId);
@@ -776,9 +784,10 @@
     if (sortHead) {
       sortHead.addEventListener("click", function (event) {
         var button = event.target.closest ? event.target.closest("[data-paned-sort-column]") : null;
-        if (!button) {
+        if (!button || !plainClick(event)) {
           return;
         }
+        event.preventDefault();
 
         var column = button.getAttribute("data-paned-sort-column");
         var current = currentSortState();

@@ -181,14 +181,14 @@ vm.runInThisContext(source);
 documentListeners.DOMContentLoaded();
 windowListeners.popstate();
 const mixedCaseVisible = !row.hidden;
-folderTree.listeners.click({ target: otherFolder });
+folderTree.listeners.click({ target: otherFolder, preventDefault() {} });
 const otherHidden = row.hidden;
-folderTree.listeners.click({ target: generalFolder });
+folderTree.listeners.click({ target: generalFolder, preventDefault() {} });
 const switchedVisible = !row.hidden;
 location.search = "?tag=GENERAL";
 windowListeners.popstate();
 const historyVisible = !row.hidden && generalFolder.classList.contains("paned-folder-item--selected");
-listBody.listeners.click({ target: row });
+listBody.listeners.click({ target: row, preventDefault() {} });
 process.stdout.write(JSON.stringify({ mixedCaseVisible, otherHidden, switchedVisible, historyVisible, fetches, selected: row.classList.contains("paned-list-row--selected"), placeholderHidden: placeholder.hidden }));
 NODE);
 
@@ -408,7 +408,7 @@ documentListeners.DOMContentLoaded();
 const results = {};
 sortButtons.forEach(function (button) {
   appended = [];
-  sortHead.listeners.click({ target: button });
+  sortHead.listeners.click({ target: button, preventDefault() {} });
   results[button.getAttribute("data-paned-sort-column")] = appended.join("");
 });
 process.stdout.write(JSON.stringify(results));

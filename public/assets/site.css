@@ -1719,13 +1719,16 @@ section.music-page > a.music-listen .meta {
   width: auto;
   margin: 0;
 }
+/* !important: a script-only control stays hidden however a page or theme
+   styles it (the like button's .reaction-like and Forte's toolbar buttons
+   set their own display). */
 @media (scripting: none) {
   .board-toolbar__search[data-users-search],
   [data-view-query],
   [data-visitor-intro-hide],
   .thread-reaction-button,
   .requires-script {
-    display: none;
+    display: none !important;
   }
 }
 /* Copy that is true only when scripts cannot run (e.g. "Members only" instead of "Reconnecting"). */
