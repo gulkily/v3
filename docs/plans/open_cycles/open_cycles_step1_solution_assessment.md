@@ -1,8 +1,8 @@
 > **Feature plan:** [Step 1](./open_cycles_step1_solution_assessment.md)
 
-Status: Step 1 written 2026-12-12; awaiting approval
+Status: Step 1 written 2026-12-12; revised 2026-12-13 with the maintainer's answers (see [Revision 1](#revision-1--maintainer-answers-2026-12-13)); awaiting approval
 
-**Cycle estimate: 0.45**
+**Cycle estimate: 0.50** (was 0.45; see Revision 1)
 
 # Step 1: Solution Assessment — Railspike cycles that stall and get lost
 
@@ -95,5 +95,15 @@ Questions for Step 2:
 3. Is "no Step 4 and no one-shot record" the right meaning of "open", or should an approved Step 3 with no implementation also count as open (it does in this scan)?
 
 No new dependencies.
+
+## Revision 1 — maintainer answers (2026-12-13)
+
+The three questions above were answered before approval, which settles them for Step 2:
+
+1. **Unapproved step docs go straight to `main`: yes.** "now that we are logging approvals in the doc, and it's clear when it has not been approved yet." The `Status:` line is the approval record. A doc without an approval in its `Status:` is a draft, wherever it lives.
+2. **The commit-on-write rule goes into Railspike itself, not a v3-only rule first:** "let's just put it into railspike, no sense delaying". Option A changes `rlspk/railspike`: the approval commit gate, the Step 1–3 instructions, and the rule that excludes unapproved drafts from commits. It ships as a Railspike release that v3 then takes with `./v3 railspike sync`. A v3-only rule in `AGENTS.md` isn't needed.
+3. **An approved Step 3 with no implementation counts as open: yes,** "if it is approved". That matches B's rule: a cycle is open until it has a Step 4 summary or a one-shot record. Unapproved steps are open too, waiting on approval. The list shows which kind each one is.
+
+Effect on scope: A goes from 0.10 to about 0.15. The extra is the upstream release and sync, though the rule text stays the same size. The cycle estimate goes from 0.45 to 0.50, and the recommendation is unchanged: A + B + D plus the cleanup, then `backlog_parked`.
 
 *— Claude · 2026-12-12 UTC · Model: Claude Opus 5.5 (claude-opus-5-5)*
