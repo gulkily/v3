@@ -5,7 +5,7 @@ Effort study: railspike-effort / v3/forte_device_list; ledger [`docs/plans/effor
 Extended estimates: enabled
 Branch: `forte-device-list`, fast-forwarded from `e6fe7de` to `34059bc` (Approved Step 3)
 Planning history: Step 1 approved `e6fe7de`; Step 2 approved `230c863`; Step 3 approved `34059bc`. Contents checked.
-Status: Stages 1–6 done; Stage 7 next
+Status: Stages 1–7 done; Stage 8 (deploy and replay) next
 
 **Cycle estimate: 1.10** (Step 4 entry: Step 3 projection reaffirmed, unchanged)
 
@@ -166,5 +166,35 @@ Stage estimates below are copied from Step 3 (rater Claude, 2026-12-13, R1, expo
 - Estimate details: original scope as Step 3; no revision.
 
 **Retrospective stage work: 0.30** (the padding/pane interaction and phone page scrolling took a second design pass)
+
+*— Claude · 2026-12-13 UTC · Model: claude-opus-5-5 (configured; serving model unverified)*
+
+## Stage 7 - Keyboard, selection and history parity
+
+**Original estimate: 0.20**
+
+- Changes:
+  - `paned_board_reader.js`, on the device list:
+    - Up and Down move through the whole folder and draw ahead of focus.
+    - Previous/Next follow the whole folder.
+    - A `?selected=` deep link, or Back, brings the thread's row on screen and selects it.
+    - Preloading picks the four nearest neighbours either side, drawn or not.
+  - `forte_row.html`: optional `position` and `setSize` give `aria-posinset`/`aria-setsize`, so screen readers hear "9,001 of 15,001". The browser and the server window both send them. New saved row `forte_row_positioned`.
+  - New thread and reply: after posting, the page loads again, which revalidates the list; no extra request is needed. PF-20261212-B08 (the stall before that load) is unchanged.
+- Verification:
+  - `node tests/browser/forte_device_list.mjs`, parity part (15,000 threads), passed in Chromium 1243 and Firefox (Playwright 1543, `FORTE_BROWSER=firefox`):
+    - Deep link to row 9,001: selected, on screen, position 9001 of 15001, content loaded.
+    - 80 ArrowDown presses past the drawn window: focus, selection, address and position follow. Five ArrowUp: focus and content follow.
+    - Next, Next, Prev move along the whole list.
+    - Sort by Score, open `#irc`, Back twice: sort, folder and selection restored at each step.
+  - The rest of the check (takeover, sort timing, folders, failure, 304) passed again in Chromium. It runs only in Chromium.
+  - `forte_activity_parity.mjs`, `forte_activity_load_more_position.mjs`, `nojs_basic_access.mjs`, `board_compose_focus.mjs`: passed.
+  - `V3_UPDATE_RENDER_GOLDEN=1 ./v3 test --smoke RenderDefinitionsGoldenTest RenderDefinitionsParityTest ForteThreadListTest ForteBoardReaderTest`: 538 run, 538 passed; only the new saved row was written. `./v3 render-definitions --check` passed. Full suite not run.
+- Notes:
+  - **Pre-existing failure fixed:** `board_compose_focus.mjs` failed at the cycle's base (`34059bc`, checked in a separate worktree). Add location's "why unavailable" help (`.post-location-why`) added a third summary to the composer. The check now leaves that control's help out of its count.
+  - Firefox came from a Playwright download into the session scratch area, not the repository.
+- Estimate details: original scope as Step 3; no revision.
+
+**Retrospective stage work: 0.20**
 
 *— Claude · 2026-12-13 UTC · Model: claude-opus-5-5 (configured; serving model unverified)*

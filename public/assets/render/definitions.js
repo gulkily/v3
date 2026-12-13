@@ -85,7 +85,15 @@
     } else {
       out += "-1";
     }
-    out += "\"><span class=\"paned-list-subject\">";
+    out += "\"";
+    if (rd.truthy(rd.get(v, "setSize"))) {
+      out += " aria-posinset=\"";
+      out += rd.s(rd.int(rd.get(v, "position")));
+      out += "\" aria-setsize=\"";
+      out += rd.s(rd.int(rd.get(v, "setSize")));
+      out += "\"";
+    }
+    out += "><span class=\"paned-list-subject\">";
     out += rd.e(rd.get(v, "row", "title"));
     out += "</span><span class=\"paned-list-from\">";
     out += rd.e(rd.get(v, "row", "author"));

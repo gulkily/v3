@@ -2,7 +2,9 @@
 // Forte on a qdb.us-sized board (docs/plans/forte_device_list/): the page carries 100
 // rows, the reader takes over the whole list without moving anything, draws only rows
 // near the screen, sorts and switches folders from the data, revalidates the list on
-// the next visit, and recovers from a failed list request. FORTE_THREADS sets the size.
+// the next visit, recovers from a failed list request, and keeps keyboard, Previous/Next,
+// deep links, Back and screen-reader positions working across the drawn window.
+// FORTE_THREADS sets the size; FORTE_BROWSER=firefox runs the parity part in Firefox.
 import assert from 'node:assert/strict';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -10,7 +12,7 @@ import { join, resolve } from 'node:path';
 import { spawn, spawnSync } from 'node:child_process';
 import { createServer } from 'node:net';
 import { once } from 'node:events';
-import { chromium } from 'playwright-core';
+import { chromium, firefox } from 'playwright-core';
 
 const project = resolve(new URL('../..', import.meta.url).pathname);
 const threads = Number(process.env.FORTE_THREADS || 15000);
@@ -102,6 +104,62 @@ try {
 
     assert.deepEqual(errors, []);
     await context.close();
+  }
+
+  // Parity on the windowed list: a deep link far down, arrows past the drawn
+  // rows, Previous/Next, Back after sort and folder, and row positions.
+  {
+    const engine = process.env.FORTE_BROWSER === 'firefox'
+      ? await firefox.launch({ headless: true })
+      : browser;
+    const context = await engine.newContext({ viewport: { width: 1280, height: 800 }, serviceWorkers: 'block' });
+    const page = await context.newPage(); page.setDefaultTimeout(20000);
+    const errors = []; page.on('pageerror', e => errors.push(e.message));
+    const ids = (await (await fetch(base + '/api/forte_thread_list')).json()).ids;
+    const target = 9000;
+    await page.goto(base + '/forte?selected=' + ids[target]);
+    await page.waitForSelector('[data-paned-device-list]', { state: 'attached' });
+    const selected = page.locator('.paned-list-row--selected');
+    assert.equal(await selected.getAttribute('data-paned-thread-id'), ids[target]);
+    assert.equal(await selected.getAttribute('aria-posinset'), String(target + 1));
+    assert.equal(await selected.getAttribute('aria-setsize'), String(total));
+    assert.ok(await selected.isVisible(), 'deep-linked row on screen');
+    await page.locator(`[data-paned-board-content-post-id="${ids[target]}"] .paned-content-subject`).waitFor();
+    console.log(`PASS deep link to row ${target + 1} of ${total}`);
+
+    await selected.focus();
+    const presses = 80;
+    for (let i = 0; i < presses; i++) await page.keyboard.press('ArrowDown');
+    const focused = await page.evaluate(() => [document.activeElement.dataset.panedThreadId, document.activeElement.getAttribute('aria-posinset'), document.activeElement.classList.contains('paned-list-row--selected')]);
+    assert.deepEqual(focused, [ids[target + presses], String(target + presses + 1), true]);
+    assert.ok(page.url().includes('selected=' + ids[target + presses]));
+    for (let i = 0; i < 5; i++) await page.keyboard.press('ArrowUp');
+    assert.equal(await page.evaluate(() => document.activeElement.dataset.panedThreadId), ids[target + presses - 5]);
+    await page.locator(`[data-paned-board-content-post-id="${ids[target + presses - 5]}"] .paned-content-subject`).waitFor();
+    console.log(`PASS arrows move focus and selection ${presses} rows past the drawn window`);
+
+    await page.locator('[data-paned-board-next]').click();
+    await page.locator('[data-paned-board-next]').click();
+    await page.locator('[data-paned-board-prev]').click();
+    assert.equal(await page.locator('.paned-list-row--selected').getAttribute('data-paned-thread-id'), ids[target + presses - 4]);
+    assert.ok(await page.locator('.paned-list-row--selected').isVisible());
+    console.log('PASS Previous and Next follow the whole list');
+
+    const plain = page.url();
+    await page.locator('[data-paned-sort-column="score"]').click(); await page.waitForURL(/sort=score&dir=desc/);
+    await page.locator('[data-paned-folder="irc"]').click(); await page.waitForURL(/tag=irc/);
+    await page.goBack(); await page.waitForURL(u => !u.toString().includes('tag=irc'));
+    assert.match(page.url(), /sort=score&dir=desc/);
+    assert.equal(await page.locator('[data-paned-folder=""]').getAttribute('aria-selected'), 'true');
+    assert.equal(await page.locator('.paned-list-score-head').getAttribute('aria-sort'), 'descending');
+    await page.goBack(); await page.waitForURL(u => !u.toString().includes('sort='));
+    assert.equal(page.url(), plain);
+    assert.equal(await page.locator('.paned-list-score-head').getAttribute('aria-sort'), 'none');
+    assert.equal(await page.locator('.paned-list-row--selected').getAttribute('aria-posinset'), String(target + presses - 4 + 1));
+    console.log('PASS Back restores sort and folder');
+    assert.deepEqual(errors, []);
+    await context.close();
+    if (engine !== browser) await engine.close();
   }
 
   // Next visit: the list comes from HTTP cache after a 304. (Routing turns

@@ -134,6 +134,20 @@
 
     function preloadCandidates() {
       var selectedThreadId = currentSelectedThreadId();
+      if (deviceList) {
+        // The neighbours in the folder, nearest first, whether drawn or not.
+        var at = devicePosition(deviceList, selectedThreadId);
+        var near = [];
+        for (var step = 1; at !== -1 && step <= 4; step++) {
+          [at + step, at - step].forEach(function (position) {
+            var id = position >= 0 && position < deviceList.view.length ? deviceList.ids[deviceList.view[position]] : "";
+            if (id && !cachedPane(id)) {
+              near.push(id);
+            }
+          });
+        }
+        return near;
+      }
       var visible = rows.filter(function (row) { return !row.hidden; });
       var index = visible.findIndex(function (row) {
         return row.getAttribute("data-paned-thread-id") === selectedThreadId;
@@ -401,9 +415,15 @@
       if (!/^[A-Za-z0-9._:-]+$/.test(createdPostId)) {
         createdPostId = "";
       }
-      var selectedRow = selected === "" ? null : rows.filter(function (row) {
-        return row.getAttribute("data-paned-thread-id") === selected && !row.hidden;
-      })[0];
+      var selectedRow = null;
+      if (selected !== "" && deviceList) {
+        var selectedPosition = devicePosition(deviceList, selected);
+        selectedRow = selectedPosition === -1 ? null : showDevicePosition(selectedPosition);
+      } else if (selected !== "") {
+        selectedRow = rows.filter(function (row) {
+          return row.getAttribute("data-paned-thread-id") === selected && !row.hidden;
+        })[0];
+      }
 
       // A thread excluded from the board's own listing (identity/
       // bootstrap/approval-only) has no row here at all, even though the
@@ -671,6 +691,26 @@
         return;
       }
 
+      if (deviceList) {
+        var focusedId = document.activeElement && document.activeElement.getAttribute
+          ? document.activeElement.getAttribute("data-paned-thread-id")
+          : null;
+        var from = focusedId ? devicePosition(deviceList, focusedId) : -1;
+        var to = from + (event.key === "ArrowDown" ? 1 : -1);
+        if (from === -1 || to < 0 || to >= deviceList.view.length) {
+          return;
+        }
+        event.preventDefault();
+        var toId = deviceList.ids[deviceList.view[to]];
+        selectThread(toId);
+        syncSelectionUrlForStepping(toId);
+        var toRow = showDevicePosition(to);
+        if (toRow) {
+          toRow.focus({ preventScroll: true });
+        }
+        return;
+      }
+
       var visible = rows.filter(function (row) {
         return !row.hidden;
       });
@@ -693,6 +733,19 @@
     });
 
     function stepSelection(delta) {
+      if (deviceList) {
+        var at = activeThreadId ? devicePosition(deviceList, activeThreadId) : -1;
+        var next = at === -1 ? 0 : at + delta;
+        if (deviceList.view.length === 0 || next < 0 || next >= deviceList.view.length) {
+          return;
+        }
+        var nextId = deviceList.ids[deviceList.view[next]];
+        selectThread(nextId);
+        syncSelectionUrlForStepping(nextId);
+        showDevicePosition(next);
+        return;
+      }
+
       var visible = rows.filter(function (row) {
         return !row.hidden;
       });
@@ -1156,7 +1209,9 @@
         href: urlForState(L.tag, sort.column, sort.dir, id),
         tagList: L.tagSets[L.tagSet[index]].join(","),
         selected: id === activeThreadId,
-        tabStop: id === tabStopId
+        tabStop: id === tabStopId,
+        position: position + 1,
+        setSize: L.view.length
       }, helpers);
     }
 

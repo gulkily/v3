@@ -73,6 +73,7 @@ final class RenderDefinitionFixtures
         $cases['forte_row_escaping'] = ['partial' => 'partials/forte_row.php', 'data' => $forte([
             'id' => 'thread-"2"', 'title' => 'Tom & "Jerry" <b>', 'author' => "O'Brien <i>", 'date' => 'not a date', 'replies' => 0, 'score' => 0, 'tags' => ['a&b'],
         ], false, true), 'layer' => false];
+        $cases['forte_row_positioned'] = ['partial' => 'partials/forte_row.php', 'data' => $forte($forteRow, false, false) + ['position' => 9001, 'setSize' => 14903], 'layer' => false];
         $cases['forte_row_no_tags'] = ['partial' => 'partials/forte_row.php', 'data' => $forte(['tags' => [], 'date' => ''] + $forteRow, false, false), 'layer' => false];
         $cases['event_time_range'] = ['partial' => 'partials/event_block.php', 'data' => [
             'eventSupportEnabled' => true, 'eventWhenEnabled' => true, 'showEventTimeRange' => true,

@@ -50,7 +50,7 @@ $tagPagePath = preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)*$/', $selectedTag) === 1 ? 
 // One line per row. The page carries at most ForteBoardController::WINDOW_ROWS
 // rows of the current folder; the browser loads the whole list separately.
 ?>
-<?php foreach ($rows as $row): ?>
+<?php foreach ($rows as $rowIndex => $row): ?>
 <?php
 $isSelected = $selectedThreadId !== '' && $row['id'] === $selectedThreadId;
 $isTabStop = $selectedThreadId !== '' ? $isSelected : !$tabStopAssigned;
@@ -62,6 +62,8 @@ $tabStopAssigned = $tabStopAssigned || $isTabStop;
         'tagList' => implode(',', $row['tags']),
         'selected' => $isSelected,
         'tabStop' => $isTabStop,
+        'position' => $windowStart + $rowIndex + 1,
+        'setSize' => $listSize,
     ]) ?>
 
 <?php endforeach; ?>
