@@ -1,0 +1,15 @@
+ID: PF-20261213-F01
+Title: Operator picks which themes are selectable
+Kind: feature
+Workflow: untriaged
+Created: 2026-12-13
+Evidence: unknown
+
+Request:
+A Tools control panel where the operator picks which themes are selectable on that server. Railspike cycle operator_theme_choice: Step 1 was written in chat in Nov 2026, then the panel was shelved and Zalgo shipped behind a simple on/off flag instead.
+
+Sources:
+- Session: Claude chat with the maintainer, 2026-11 (Zalgo theme)
+
+Notes:
+2026-12-13: filed by open_cycles Stage 6. The Step 1 never reached the repository, so it would be rewritten if this is picked up. See docs/plans/zalgo_theme/zalgo_theme_step1_solution_assessment.md for the context.
