@@ -103,12 +103,17 @@ The sort click is still 1–2 s on 15,000 rows. Almost all of that is the browse
 - Passed: `./v3 test --smoke ForteBoardReaderTest` (smoke set plus Forte board tests, 529 passed), including three new tests: folder counts stay linear on 20,000 threads, list rows leave out bodies but otherwise match, and the sort reads values from cells.
 - Passed: `./v3 test --smoke` with the Forte `LocalAppSmokeTest` cases (tag browsing, initial page omits unselected content, memory limit with a large thread, detail API, reply likes, private routes), `TagsIndexMemoryTest` and `BoardListingQueryTest` (534 passed), before the final sort change. The final change touches only browser code, so those PHP tests do not cover it; the browser checks below do.
 - Passed: Chromium, desktop 1280×800 and phone 390×844, 15,000 threads. Each column sorts in the right order, selecting a row loads its body, no page errors, and screenshots match the old code.
-- Not run: the full suite. Pending: re-timing qdb.us `/forte` after deployment.
+- Not run: the full suite.
+- After deployment (maintainer, 2026-12-13): qdb.us `/forte` answered in 2.37 s to first byte with 7.9 MB (7,924,359 bytes), down from 23–42 s and 12.9 MB.
 
 ## Final review
 
 The diff touches only the Forte board's query use, folder grouping, row template, client sort and tests. `fetchThreads()` and the users reader's sort attributes are unchanged. Storage changes: none. No new component.
 
-Commit/merge/publication status: planning commit `0362cd8`, completion commit `29e1394` on branch `forte-slim`; not merged or deployed.
+Commit/merge/publication status: planning commit `0362cd8`, completion commit `29e1394` on branch `forte-slim`; merged as PR #649 and deployed to qdb.us.
+
+## After deployment
+
+2026-12-13, maintainer on qdb.us: `/forte` now answers in 2.37 s and sends 7.9 MB. In the browser the board still takes a few seconds, and the third pane (the selected thread) shows only once the whole page has loaded, so it sits at two panes for a while. The content pane comes after the 15,000 list rows in the HTML, so the browser can't draw it until the list has arrived. Both go to the next cycle, which moves the Forte board onto device-side lists (cycle `forte_device_list`).
 
 *— Claude · 2026-12-11 UTC · Model: claude-opus-5-5 (configured; serving model unverified)*
