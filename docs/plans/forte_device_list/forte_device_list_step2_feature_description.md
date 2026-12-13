@@ -5,7 +5,7 @@ Effort study: railspike-effort / v3/forte_device_list; ledger [`docs/plans/effor
 Extended estimates: enabled
 Follows: [forte_slim](../forte_slim/forte_slim_one_shot.md); related epic: [device-first reading](../device_first_checklist.md)
 Branch: `forte-device-list`, from `e6fe7de` (Approved Step 1, Option A)
-Status: Step 2 written 2026-12-13; awaiting approval
+Status: Step 2 written 2026-12-13; approved 2026-12-13 ("approved step 2"); open question 1 left at its default (link to `/threads/`)
 
 **Cycle estimate: 1.05**
 
