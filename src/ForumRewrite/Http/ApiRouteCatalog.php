@@ -143,6 +143,7 @@ final class ApiRouteCatalog
             ['GET', '/api/forte_activity_detail?id=<id>', 'public', 'json', 'Forte activity detail fragment.'],
             ['GET', '/api/forte_commit_detail?sha=<sha>', 'public', 'json', 'Forte commit detail fragment.'],
             ['GET', '/api/forte_thread_detail?thread_id=<id>', 'public', 'json', 'Forte thread detail fragment.'],
+            ['GET', '/api/forte_thread_list', 'public', 'json', 'Every listed thread as compact columns for Forte\'s board list; ETag revalidation.'],
             ['GET', '/api/forte_user_detail?username_token=<username>', 'public', 'json', 'Forte user detail fragment.'],
             ['GET', '/api/get_forte_content_summary?post_id=<id>', 'public', 'json', 'Forte content summary fragment.'],
         ];

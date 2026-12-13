@@ -1520,6 +1520,11 @@ final class Application
             return;
         }
 
+        if ($path === '/api/forte_thread_list') {
+            $this->forteBoardController()->threadList();
+            return;
+        }
+
         if ($path === '/api/forte_user_detail') {
             $this->forteContentAndUserDetailApiController()->userDetail($query);
             return;

@@ -85,8 +85,10 @@ try {
    });
    await page.waitForFunction(()=>document.querySelector('[data-inline-thread-compose]').dataset.inlineThreadExpanded==='0');
    assert.equal(await composer.locator('textarea').count(),1);
-   // The secondary-action menu and the shared composer's Options row (docs/concepts/shared_composer.md); nothing else.
-   assert.deepEqual(await composer.locator('summary').evaluateAll(els=>els.map(e=>e.classList.contains('compose-action-menu-toggle')?'menu':e.closest('[data-compose-disclosure]')?.dataset.composeDisclosure||'other')),['menu','options'],'only the action menu and Options summaries remain');
+   // The secondary-action menu and the shared composer's Options row (docs/concepts/shared_composer.md); nothing else
+   // in the form. Add location's "why unavailable" help (.post-location-why) belongs to that control and shows
+   // only where location can't be used, so it doesn't count.
+   assert.deepEqual(await composer.locator('summary').evaluateAll(els=>els.filter(e=>!e.closest('.post-location-why')).map(e=>e.classList.contains('compose-action-menu-toggle')?'menu':e.closest('[data-compose-disclosure]')?.dataset.composeDisclosure||'other')),['menu','options'],'only the action menu and Options summaries remain');
    assert.equal(await page.locator('[data-inline-reply-trigger]').count(),0);
    await page.evaluate(()=>{
     window.editor=document.querySelector('[data-inline-thread-compose] textarea');window.focusEvents=[];window.scrollCalls=0;window.focusCalls=0;

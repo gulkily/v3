@@ -8,7 +8,6 @@ use ForumRewrite\ReadModel\TagGrouping;
 use ForumRewrite\ReadModel\ThreadRepository;
 use ForumRewrite\ReadModel\ViewerTagLookup;
 use ForumRewrite\Support\FeatureFlags\FeatureFlagRegistry;
-use ForumRewrite\Support\ThreadTitle;
 
 /**
  * Tenth Phase 2 slice (see docs/plans/codebase_cleanup_audit_plan_v1.md and
@@ -31,6 +30,9 @@ use ForumRewrite\Support\ThreadTitle;
  */
 final class ForteBoardController
 {
+    /** Rows the page itself carries; the rest come from the list endpoint. */
+    public const WINDOW_ROWS = 100;
+
     /**
      * @param \Closure(): (array<string, mixed>|null) $resolveViewerProfile
      */
@@ -57,7 +59,7 @@ final class ForteBoardController
         $selection = $this->resolveSelection($threads, $tagGroups, $requestedTag, $requestedSelected);
         $selectedTag = $selection['tag'];
         $selectedThreadId = $selection['selectedThreadId'];
-        $sort = $this->resolveSort($requestedSortColumn, $requestedSortDir);
+        $sort = ForteThreadList::resolveSort($requestedSortColumn, $requestedSortDir);
         $threads = $this->applySort($threads, $sort['column'], $sort['dir']);
 
         // A thread excluded from the board's own listing (identity/
@@ -72,6 +74,15 @@ final class ForteBoardController
                 $selectedThreadId = $requestedSelected;
             }
         }
+        // The page carries a window of the current folder's rows; the browser
+        // loads the whole list from /api/forte_thread_list.
+        $folderThreads = $selectedTag === '' ? $threads : array_values(array_filter(
+            $threads,
+            static fn (array $thread): bool => in_array($selectedTag, ForteThreadList::tags($thread), true),
+        ));
+        $windowStart = $this->windowStart($folderThreads, $selectedThreadId);
+        $windowThreads = array_slice($folderThreads, $windowStart, self::WINDOW_ROWS);
+
         $viewerProfile = ($this->resolveViewerProfile)();
         $selectedThread = $extraThread;
         if ($selectedThread === null && $selectedThreadId !== '') {
@@ -84,7 +95,11 @@ final class ForteBoardController
         return $this->routeServices->renderStandalonePage(
             'forte_board.php',
             [
-                'threads' => $threads,
+                'threads' => $windowThreads,
+                'listRows' => ForteThreadList::rows($windowThreads, $this->mediaEmbedsEnabled()),
+                'totalThreadCount' => count($threads),
+                'folderThreadCount' => count($folderThreads),
+                'windowStart' => $windowStart,
                 'contentThreads' => $selectedThread !== null ? [$selectedThread] : [],
                 'tagGroups' => $tagGroups,
                 'selectedTag' => $selectedTag,
@@ -103,7 +118,7 @@ final class ForteBoardController
             ],
             'Forte',
             'paned-reader-body',
-            ['/assets/toolbar_identity_status.js', '/assets/paned_board_reader.js', '/assets/lazy_compose_signing.js', '/assets/outbox_store.js', '/assets/outbox_storage.js', '/assets/outbox_compose.js', '/assets/outbox_sender.js', '/assets/thread_reactions.js', '/assets/source_viewer.js'],
+            ['/assets/toolbar_identity_status.js', '/assets/render/helpers.js', '/assets/render/definitions.js', '/assets/paned_board_reader.js', '/assets/lazy_compose_signing.js', '/assets/outbox_store.js', '/assets/outbox_storage.js', '/assets/outbox_compose.js', '/assets/outbox_sender.js', '/assets/thread_reactions.js', '/assets/source_viewer.js'],
             ['/assets/compose.css', '/assets/forte.css'],
         );
     }
@@ -217,28 +232,36 @@ final class ForteBoardController
         return ['tag' => $resolvedTag, 'selectedThreadId' => $selectedThreadId];
     }
 
+    /**
+     * The first row of the page's window: the top of the folder, or the
+     * selected thread near the middle so a deep link shows it.
+     *
+     * @param array<int, array<string, mixed>> $folderThreads
+     */
+    private function windowStart(array $folderThreads, string $selectedThreadId): int
+    {
+        if ($selectedThreadId === '') {
+            return 0;
+        }
+
+        foreach ($folderThreads as $position => $thread) {
+            if ((string) $thread['root_post_id'] === $selectedThreadId) {
+                return max(0, min($position - intdiv(self::WINDOW_ROWS, 2), count($folderThreads) - self::WINDOW_ROWS));
+            }
+        }
+
+        return 0;
+    }
+
     private function resolveTag(string $requestedTag, array $tagGroups): string
     {
         return TagGrouping::find($tagGroups, $requestedTag)['tag'] ?? '';
     }
 
     /**
-     * @return array{column: string, dir: string}
-     */
-    private function resolveSort(string $requestedColumn, string $requestedDir): array
-    {
-        $validColumns = ['subject', 'from', 'date', 'replies'];
-        if (!in_array($requestedColumn, $validColumns, true)) {
-            return ['column' => '', 'dir' => ''];
-        }
-
-        $defaultDir = in_array($requestedColumn, ['date', 'replies'], true) ? 'desc' : 'asc';
-        $dir = in_array($requestedDir, ['asc', 'desc'], true) ? $requestedDir : $defaultDir;
-
-        return ['column' => $requestedColumn, 'dir' => $dir];
-    }
-
-    /**
+     * Sorts full board rows with Forte's one list sort (ForteThreadList), so
+     * the page and the list endpoint order threads alike.
+     *
      * @param array<int, array<string, mixed>> $threads
      * @return array<int, array<string, mixed>>
      */
@@ -248,28 +271,28 @@ final class ForteBoardController
             return $threads;
         }
 
-        $sorted = $threads;
-        usort($sorted, function (array $left, array $right) use ($column): int {
-            return $this->sortValue($left, $column) <=> $this->sortValue($right, $column);
-        });
+        $rows = ForteThreadList::rows($threads, $this->mediaEmbedsEnabled());
+        foreach ($rows as $index => $row) {
+            $rows[$index]['thread'] = $threads[$index];
+        }
 
-        return $dir === 'desc' ? array_reverse($sorted) : $sorted;
+        return array_map(static fn (array $row): array => $row['thread'], ForteThreadList::sort($rows, $column, $dir));
     }
 
-    private function sortValue(array $thread, string $column): string|int
+    private function mediaEmbedsEnabled(): bool
     {
-        return match ($column) {
-            'subject' => mb_strtolower(ThreadTitle::displayTitle(
-                (string) ($thread['subject'] ?? ''),
-                (string) ($thread['body_preview'] ?? ''),
-                (string) $thread['root_post_id'],
-                80,
-                $this->routeServices->featureFlags()->isEnabled(FeatureFlagRegistry::MEDIA_EMBEDS_ENABLED)
-            )),
-            'from' => mb_strtolower(trim((string) ($thread['author_label'] ?? '')) ?: 'guest'),
-            'date' => (string) ($thread['root_post_created_at'] ?? ''),
-            'replies' => (int) ($thread['reply_count'] ?? 0),
-            default => '',
-        };
+        return $this->routeServices->featureFlags()->isEnabled(FeatureFlagRegistry::MEDIA_EMBEDS_ENABLED);
+    }
+
+    /**
+     * Every listed thread as compact column data for Forte's device-side list.
+     * The browser keeps it in HTTP cache and revalidates on each visit; an
+     * unchanged list answers 304.
+     */
+    public function threadList(): void
+    {
+        $threads = ThreadRepository::fetchListThreads($this->routeServices->pdo());
+        $payload = ForteThreadList::payload(ForteThreadList::rows($threads, $this->mediaEmbedsEnabled()));
+        $this->routeServices->sendRevalidatedJson(json_encode($payload, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) . "\n");
     }
 }

@@ -134,6 +134,20 @@
 
     function preloadCandidates() {
       var selectedThreadId = currentSelectedThreadId();
+      if (deviceList) {
+        // The neighbours in the folder, nearest first, whether drawn or not.
+        var at = devicePosition(deviceList, selectedThreadId);
+        var near = [];
+        for (var step = 1; at !== -1 && step <= 4; step++) {
+          [at + step, at - step].forEach(function (position) {
+            var id = position >= 0 && position < deviceList.view.length ? deviceList.ids[deviceList.view[position]] : "";
+            if (id && !cachedPane(id)) {
+              near.push(id);
+            }
+          });
+        }
+        return near;
+      }
       var visible = rows.filter(function (row) { return !row.hidden; });
       var index = visible.findIndex(function (row) {
         return row.getAttribute("data-paned-thread-id") === selectedThreadId;
@@ -401,9 +415,15 @@
       if (!/^[A-Za-z0-9._:-]+$/.test(createdPostId)) {
         createdPostId = "";
       }
-      var selectedRow = selected === "" ? null : rows.filter(function (row) {
-        return row.getAttribute("data-paned-thread-id") === selected && !row.hidden;
-      })[0];
+      var selectedRow = null;
+      if (selected !== "" && deviceList) {
+        var selectedPosition = devicePosition(deviceList, selected);
+        selectedRow = selectedPosition === -1 ? null : showDevicePosition(selectedPosition);
+      } else if (selected !== "") {
+        selectedRow = rows.filter(function (row) {
+          return row.getAttribute("data-paned-thread-id") === selected && !row.hidden;
+        })[0];
+      }
 
       // A thread excluded from the board's own listing (identity/
       // bootstrap/approval-only) has no row here at all, even though the
@@ -440,6 +460,11 @@
         item.setAttribute("aria-selected", isSelected ? "true" : "false");
         item.setAttribute("tabindex", isSelected ? "0" : "-1");
       });
+
+      if (deviceList) {
+        deviceSelectFolder(tag);
+        return;
+      }
 
       var selectedRowNowHidden = false;
       var currentTabRow = rows.filter(function (row) {
@@ -547,7 +572,28 @@
       }
     }
 
+    // The page carries a window of the folder's rows. Until the browser holds
+    // the whole list, folder and sort changes load the page for the new state.
+    // Rows, folders and sort headers are links. A plain click is handled in
+    // place; a modified or middle click opens the link as the browser would.
+    function plainClick(event) {
+      return !event.button && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey;
+    }
+
+    function listIsPartial() {
+      if (deviceList) {
+        return false;
+      }
+      var size = parseInt(listBody.getAttribute("data-paned-list-size") || "", 10);
+      return !isNaN(size) && size > rows.length;
+    }
+
     function applyFolderSelection(tag) {
+      if (listIsPartial()) {
+        var partialSort = currentSortState();
+        location.assign(urlForState(tag, partialSort.column, partialSort.dir, ""));
+        return;
+      }
       selectFolder(tag);
       var sort = currentSortState();
       pushStateIfChanged(urlForState(tag, sort.column, sort.dir, currentSelectedThreadId()));
@@ -556,7 +602,8 @@
 
     folderTree.addEventListener("click", function (event) {
       var item = event.target.closest ? event.target.closest("[data-paned-folder]") : null;
-      if (item) {
+      if (item && plainClick(event) && !listIsPartial()) {
+        event.preventDefault();
         applyFolderSelection(item.getAttribute("data-paned-folder"));
       }
     });
@@ -583,6 +630,10 @@
     });
 
     function restoreOriginalOrder() {
+      if (deviceList) {
+        applySort("", "");
+        return;
+      }
       rows = originalRowOrder.slice();
       rows.forEach(function (row) {
         listBody.appendChild(row);
@@ -593,6 +644,10 @@
     }
 
     window.addEventListener("popstate", function () {
+      if (listIsPartial()) {
+        location.reload();
+        return;
+      }
       selectFolder(currentTagFromUrl());
       restoreSelectionFromUrl(true);
 
@@ -612,7 +667,8 @@
 
     listBody.addEventListener("click", function (event) {
       var row = event.target.closest ? event.target.closest(".paned-list-row") : null;
-      if (row) {
+      if (row && plainClick(event)) {
+        event.preventDefault();
         var threadId = row.getAttribute("data-paned-thread-id");
         selectThread(threadId);
         syncSelectionUrlForClick(threadId);
@@ -632,6 +688,26 @@
 
     listBody.addEventListener("keydown", function (event) {
       if (event.key !== "ArrowUp" && event.key !== "ArrowDown") {
+        return;
+      }
+
+      if (deviceList) {
+        var focusedId = document.activeElement && document.activeElement.getAttribute
+          ? document.activeElement.getAttribute("data-paned-thread-id")
+          : null;
+        var from = focusedId ? devicePosition(deviceList, focusedId) : -1;
+        var to = from + (event.key === "ArrowDown" ? 1 : -1);
+        if (from === -1 || to < 0 || to >= deviceList.view.length) {
+          return;
+        }
+        event.preventDefault();
+        var toId = deviceList.ids[deviceList.view[to]];
+        selectThread(toId);
+        syncSelectionUrlForStepping(toId);
+        var toRow = showDevicePosition(to);
+        if (toRow) {
+          toRow.focus({ preventScroll: true });
+        }
         return;
       }
 
@@ -657,6 +733,19 @@
     });
 
     function stepSelection(delta) {
+      if (deviceList) {
+        var at = activeThreadId ? devicePosition(deviceList, activeThreadId) : -1;
+        var next = at === -1 ? 0 : at + delta;
+        if (deviceList.view.length === 0 || next < 0 || next >= deviceList.view.length) {
+          return;
+        }
+        var nextId = deviceList.ids[deviceList.view[next]];
+        selectThread(nextId);
+        syncSelectionUrlForStepping(nextId);
+        showDevicePosition(next);
+        return;
+      }
+
       var visible = rows.filter(function (row) {
         return !row.hidden;
       });
@@ -725,7 +814,19 @@
       return cell.textContent.toLowerCase();
     }
 
+    function markSortHeaders(column, dir) {
+      sortButtons.forEach(function (button) {
+        var isActive = button.getAttribute("data-paned-sort-column") === column;
+        button.parentElement.setAttribute("aria-sort", isActive ? (dir === "desc" ? "descending" : "ascending") : "none");
+      });
+    }
+
     function applySort(column, dir) {
+      if (deviceList) {
+        deviceSort(column, dir);
+        markSortHeaders(column, dir);
+        return;
+      }
       // Read each row's value once, not once per comparison.
       var keyed = rows.map(function (row, index) {
         return { row: row, value: sortValueFor(row, column), index: index };
@@ -751,18 +852,16 @@
         listBody.appendChild(row);
       });
 
-      sortButtons.forEach(function (button) {
-        var isActive = button.getAttribute("data-paned-sort-column") === column;
-        button.parentElement.setAttribute("aria-sort", isActive ? (dir === "desc" ? "descending" : "ascending") : "none");
-      });
+      markSortHeaders(column, dir);
     }
 
     if (sortHead) {
       sortHead.addEventListener("click", function (event) {
         var button = event.target.closest ? event.target.closest("[data-paned-sort-column]") : null;
-        if (!button) {
+        if (!button || !plainClick(event)) {
           return;
         }
+        event.preventDefault();
 
         var column = button.getAttribute("data-paned-sort-column");
         var current = currentSortState();
@@ -770,6 +869,10 @@
           ? (current.dir === "desc" ? "asc" : "desc")
           : (sortDefaultDir[column] || "asc");
 
+        if (listIsPartial()) {
+          location.assign(urlForState(currentTagFromUrl(), column, dir, currentSelectedThreadId()));
+          return;
+        }
         applySort(column, dir);
         pushStateIfChanged(urlForState(currentTagFromUrl(), column, dir, currentSelectedThreadId()));
       });
@@ -942,6 +1045,399 @@
       });
     }
 
+    // ---- The whole list on the device (forte_device_list) ----
+    // A large board's page carries a window of rows. The reader loads every
+    // thread as compact columns from /api/forte_thread_list (kept in HTTP
+    // cache and revalidated), then draws only the rows in view with the
+    // forte_row render definition. Sorting, folders and counts work from the
+    // columns. Boards that fit in the page keep the rows the server sent.
+    var deviceList = null;
+    var listMore = document.querySelector("[data-paned-list-more]");
+    var listLoadTimeoutMs = 20000;
+    var overscanRows = 20;
+
+    function deviceListError(message, details) {
+      var error = new Error(message);
+      error.details = details;
+      return error;
+    }
+
+    function loadDeviceList() {
+      var started = Date.now();
+      var controller = typeof AbortController === "function" ? new AbortController() : null;
+      var timer = window.setTimeout(function () {
+        if (controller) {
+          controller.abort();
+        }
+      }, listLoadTimeoutMs);
+      var step = "forte thread list";
+      return fetch("/api/forte_thread_list", { cache: "no-cache", credentials: "same-origin", signal: controller ? controller.signal : undefined })
+        .then(function (response) {
+          if (!response.ok) {
+            return response.text().then(function (body) {
+              throw deviceListError("The thread list didn't load.", { step: step, status: response.status, error: body.slice(0, 300) });
+            });
+          }
+          var serverDate = Date.parse(response.headers.get("Date") || "");
+          return response.json().then(function (data) {
+            return { data: data, serverDate: serverDate };
+          });
+        })
+        .then(function (result) {
+          var data = result.data;
+          var columns = ["ids", "titles", "authors", "dates", "replies", "scores", "tag_set"];
+          var ok = data && data.status === "ok" && data.format === 1 && Array.isArray(data.tag_sets) && columns.every(function (name) {
+            return Array.isArray(data[name]) && data[name].length === data.count;
+          });
+          if (!ok) {
+            throw deviceListError("The thread list didn't load.", { step: step, error: "unexpected list format" });
+          }
+          return result;
+        })
+        .catch(function (error) {
+          if (!error.details) {
+            error.details = { step: step };
+          }
+          error.details.waited_ms = Date.now() - started;
+          throw error;
+        })
+        .then(function (result) {
+          window.clearTimeout(timer);
+          return result;
+        }, function (error) {
+          window.clearTimeout(timer);
+          throw error;
+        });
+    }
+
+    function showDeviceListFailure(error) {
+      if (!listMore) {
+        return;
+      }
+      // A server answer (status or format) keeps its own words; anything else came from fetch itself.
+      var answered = error.details && (error.details.status || error.details.error);
+      var problem = !answered && window.ForumFailureDetails ? window.ForumFailureDetails.network(error, true) : "";
+      listMore.textContent = (problem || error.message || "The thread list didn't load.") + " The rows above still work. ";
+      var retry = document.createElement("button");
+      retry.type = "button";
+      retry.textContent = "Retry";
+      retry.setAttribute("data-paned-list-retry", "");
+      retry.addEventListener("click", function () {
+        listMore.textContent = "Loading the thread list…";
+        startDeviceList();
+      });
+      listMore.appendChild(retry);
+      if (window.ForumFailureDetails) {
+        window.ForumFailureDetails.show(listMore, error, error.details || {});
+      }
+    }
+
+    function startDeviceList() {
+      if (!listIsPartial() || !window.forumRender || !window.forumRender.definitions || !window.forumRender.definitions.forte_row) {
+        return;
+      }
+      loadDeviceList().then(takeOverList, showDeviceListFailure);
+    }
+
+    function currentFolderTag() {
+      for (var i = 0; i < folderItems.length; i++) {
+        if (folderItems[i].getAttribute("aria-selected") === "true") {
+          return folderItems[i].getAttribute("data-paned-folder") || "";
+        }
+      }
+      return "";
+    }
+
+    function lowerColumn(L, name) {
+      var key = "lower_" + name;
+      if (!L[key]) {
+        L[key] = L[name].map(function (value) {
+          return String(value).toLowerCase();
+        });
+      }
+      return L[key];
+    }
+
+    // ForteThreadList::sort: ties keep list order; descending reverses the whole ascending order.
+    function deviceOrder(L, column, dir) {
+      var order = new Array(L.count);
+      for (var i = 0; i < L.count; i++) {
+        order[i] = i;
+      }
+      var keys = column === "subject" ? lowerColumn(L, "titles")
+        : column === "from" ? lowerColumn(L, "authors")
+        : column === "date" ? L.dates
+        : column === "replies" ? L.replies
+        : column === "score" ? L.scores
+        : null;
+      if (!keys) {
+        return order;
+      }
+      order.sort(function (a, b) {
+        var x = keys[a];
+        var y = keys[b];
+        return x < y ? -1 : x > y ? 1 : a - b;
+      });
+      if (dir === "desc") {
+        order.reverse();
+      }
+      return order;
+    }
+
+    function deviceView(L) {
+      if (L.tag === "") {
+        return L.order;
+      }
+      var inFolder = L.tagSets.map(function (tags) {
+        return tags.indexOf(L.tag) !== -1;
+      });
+      return L.order.filter(function (index) {
+        return inFolder[L.tagSet[index]];
+      });
+    }
+
+    function devicePosition(L, threadId) {
+      var index = L.indexById[threadId];
+      return index === undefined ? -1 : L.view.indexOf(index);
+    }
+
+    function deviceRowHtml(L, position, helpers, tabStopId, sort) {
+      var index = L.view[position];
+      var id = L.ids[index];
+      return window.forumRender.definitions.forte_row({
+        row: { id: id, title: L.titles[index], author: L.authors[index], date: L.dates[index], replies: L.replies[index], score: L.scores[index] },
+        href: urlForState(L.tag, sort.column, sort.dir, id),
+        tagList: L.tagSets[L.tagSet[index]].join(","),
+        selected: id === activeThreadId,
+        tabStop: id === tabStopId,
+        position: position + 1,
+        setSize: L.view.length
+      }, helpers);
+    }
+
+    function measureRowHeight(L) {
+      var row = rows[0];
+      var height = row ? row.getBoundingClientRect().height : 0;
+      if (height > 0) {
+        L.rowHeight = height;
+      }
+    }
+
+    // The part of the list body on screen, as an offset into its content and a
+    // height. The list scrolls inside its pane on a desktop and with the page
+    // on a phone; measuring against the viewport covers both.
+    function visibleSpan() {
+      var rect = listBody.getBoundingClientRect();
+      var top = Math.max(rect.top + listBody.clientTop, 0);
+      var bottom = Math.min(rect.bottom, window.innerHeight || rect.bottom);
+      return {
+        // Row slots start at the top of the rows holder, whose padding stands for the rows not drawn.
+        start: Math.max(0, top - deviceList.holder.getBoundingClientRect().top),
+        height: Math.max(bottom - top, deviceList.rowHeight * 10)
+      };
+    }
+
+    // Draws the rows on screen, or the rows around `position` when given,
+    // padding the list body so its height stays that of the whole folder.
+    function drawDeviceRows(force, position) {
+      var L = deviceList;
+      var total = L.view.length;
+      var rowHeight = L.rowHeight;
+      var span = visibleSpan();
+      var visibleRows = Math.ceil(span.height / rowHeight);
+      var first = typeof position === "number"
+        ? position - visibleRows
+        : Math.floor(span.start / rowHeight);
+      first = Math.max(0, Math.min(total, first - overscanRows));
+      var last = Math.max(first, Math.min(total, first + visibleRows * (typeof position === "number" ? 2 : 1) + 2 * overscanRows));
+      if (!force && first === L.first && last === L.last) {
+        return;
+      }
+
+      var focused = document.activeElement && document.activeElement.parentNode === L.holder
+        ? document.activeElement.getAttribute("data-paned-thread-id")
+        : null;
+      var selectedPosition = activeThreadId ? devicePosition(L, activeThreadId) : -1;
+      var tabStopPosition = selectedPosition >= first && selectedPosition < last ? selectedPosition : first;
+      var tabStopId = tabStopPosition < last ? L.ids[L.view[tabStopPosition]] : "";
+      var helpers = window.forumRender.helpers({ now: Math.floor(Date.now() / 1000 + L.clockOffset) });
+      var sort = currentSortState();
+      var html = "";
+      for (var index = first; index < last; index++) {
+        html += deviceRowHtml(L, index, helpers, tabStopId, sort);
+      }
+      L.holder.style.paddingTop = first * rowHeight + "px";
+      L.holder.style.paddingBottom = (total - last) * rowHeight + "px";
+      L.holder.innerHTML = html;
+      rows = Array.prototype.slice.call(L.holder.children);
+      L.first = first;
+      L.last = last;
+      if (focused) {
+        var again = deviceRowElement(focused);
+        if (again) {
+          again.focus({ preventScroll: true });
+        }
+      }
+    }
+
+    function deviceRowElement(threadId) {
+      return rows.filter(function (row) {
+        return row.getAttribute("data-paned-thread-id") === threadId;
+      })[0] || null;
+    }
+
+    // Brings the row at `position` on screen, scrolling as little as possible.
+    function showDevicePosition(position) {
+      var L = deviceList;
+      if (position < L.first || position >= L.last) {
+        drawDeviceRows(true, position);
+      }
+      var row = rows[position - L.first];
+      if (row) {
+        row.scrollIntoView({ block: "nearest" });
+      }
+      return row || null;
+    }
+
+    // Scrolls whatever holds the list by `delta` pixels: the list body first, then the page.
+    function scrollListBy(delta) {
+      var before = listBody.scrollTop;
+      listBody.scrollTop = before + delta;
+      var remaining = delta - (listBody.scrollTop - before);
+      if (Math.abs(remaining) > 0.5) {
+        window.scrollBy(0, remaining);
+      }
+    }
+
+    function showDeviceTop() {
+      listBody.scrollTop = 0;
+      if (listBody.getBoundingClientRect().top < 0) {
+        listBody.scrollIntoView({ block: "start" });
+      }
+      drawDeviceRows(true, 0);
+    }
+
+    function updateStatusCount(tag, visibleCount) {
+      if (statusCount) {
+        statusCount.textContent = tag === ""
+          ? totalThreadCount + " thread" + (totalThreadCount === 1 ? "" : "s") + " · " + totalTagCount + " tags"
+          : "Showing " + visibleCount + " of " + totalThreadCount + " threads (#" + tag + ")";
+      }
+    }
+
+    function deviceSelectFolder(tag) {
+      var L = deviceList;
+      L.tag = tag;
+      L.view = deviceView(L);
+      listBody.setAttribute("data-paned-list-size", String(L.view.length));
+      listBody.setAttribute("data-paned-list-start", "0");
+      if (activeThreadId && devicePosition(L, activeThreadId) === -1) {
+        resetContentPane();
+      }
+      showDeviceTop();
+      updateStatusCount(tag, L.view.length);
+    }
+
+    function deviceSort(column, dir) {
+      var L = deviceList;
+      L.order = deviceOrder(L, column, dir);
+      L.view = deviceView(L);
+      var position = activeThreadId ? devicePosition(L, activeThreadId) : -1;
+      if (position !== -1) {
+        drawDeviceRows(true, position);
+        showDevicePosition(position);
+      } else {
+        showDeviceTop();
+      }
+    }
+
+    function takeOverList(result) {
+      var data = result.data;
+      var L = {
+        count: data.count,
+        ids: data.ids,
+        titles: data.titles,
+        authors: data.authors,
+        dates: data.dates,
+        replies: data.replies,
+        scores: data.scores,
+        tagSet: data.tag_set,
+        tagSets: data.tag_sets,
+        indexById: {},
+        tag: currentFolderTag(),
+        rowHeight: 20,
+        first: -1,
+        last: -1,
+        clockOffset: isNaN(result.serverDate) ? 0 : (result.serverDate - Date.now()) / 1000
+      };
+      for (var i = 0; i < L.count; i++) {
+        L.indexById[L.ids[i]] = i;
+      }
+      var sort = currentSortState();
+      L.order = deviceOrder(L, sort.column, sort.dir);
+      L.view = deviceView(L);
+      measureRowHeight(L);
+
+      // Keep the first row on screen exactly where it is, so nothing moves.
+      var listTop = listBody.getBoundingClientRect().top;
+      var anchor = rows.filter(function (row) {
+        return row.getBoundingClientRect().bottom > Math.max(listTop, 0);
+      })[0] || rows[0];
+      var anchorId = anchor ? anchor.getAttribute("data-paned-thread-id") : "";
+      var anchorTop = anchor ? anchor.getBoundingClientRect().top : 0;
+      var anchorPosition = anchorId && L.indexById[anchorId] !== undefined ? L.view.indexOf(L.indexById[anchorId]) : -1;
+
+      // The rows go in a holder whose padding stands for the rows not drawn;
+      // padding on the list body itself would stretch the pane.
+      L.holder = document.createElement("div");
+      L.holder.className = "paned-list-rows";
+      L.holder.setAttribute("role", "none");
+      listBody.appendChild(L.holder);
+      rows.forEach(function (row) {
+        L.holder.appendChild(row);
+      });
+      deviceList = L;
+      listBody.setAttribute("data-paned-list-size", String(L.view.length));
+      listBody.setAttribute("data-paned-list-start", "0");
+      if (listMore) {
+        if (window.ForumFailureDetails) {
+          window.ForumFailureDetails.clear(listMore);
+        }
+        listMore.hidden = true;
+      }
+      drawDeviceRows(true, Math.max(anchorPosition, 0));
+      var moved = anchorPosition !== -1 ? deviceRowElement(anchorId) : null;
+      if (moved) {
+        scrollListBy(moved.getBoundingClientRect().top - anchorTop);
+      }
+      drawDeviceRows(false);
+      updateStatusCount(L.tag, L.view.length);
+
+      // Any scroll that moves the list (its pane or the page) redraws once per frame.
+      document.addEventListener("scroll", function () {
+        if (!L.frame) {
+          L.frame = window.requestAnimationFrame(function () {
+            L.frame = 0;
+            drawDeviceRows(false);
+          });
+        }
+      }, { passive: true, capture: true });
+      // Zoom, theme or window changes move the row height: measure again and keep the top row.
+      if (typeof ResizeObserver === "function") {
+        new ResizeObserver(function () {
+          var before = L.rowHeight;
+          measureRowHeight(L);
+          if (Math.abs(before - L.rowHeight) > 0.25) {
+            drawDeviceRows(true);
+          } else {
+            drawDeviceRows(false);
+          }
+        }).observe(listBody);
+      }
+      listBody.setAttribute("data-paned-device-list", "");
+    }
+
     restoreSelectionFromUrl(true);
+    startDeviceList();
   });
 })();

@@ -2,7 +2,8 @@
 // Basic reading and posting with JavaScript disabled from the first request
 // (docs/plans/nojs_basic_access/): entry, board page 2, a thread, inline and
 // standalone threads and replies, a failed submission keeping the draft,
-// reload persistence, no dead script-only controls, and honest members-only denial.
+// reload persistence, Forte's links, no dead script-only controls, and honest
+// members-only denial.
 import assert from 'node:assert/strict';
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -85,8 +86,9 @@ try {
   await page.locator('[data-inline-reply-compose] textarea[name="body"]').first().fill('Inline reply without JavaScript');
   await submit('reply').click(); await page.waitForLoadState('load');
   await page.goto(inlineThreadUrl); await page.getByText('Inline reply without JavaScript').first().waitFor();
-  // In a merged same-author run only the last post's actions show (earlier ones reveal on hover/focus).
-  await page.locator('a[href*="/compose/reply?"]').last().click();
+  // The post menu's Reply link belongs to the advanced layer, so the basic
+  // layer hides it; open its address as that layer's link would.
+  await page.goto(base + await page.locator('a[href*="/compose/reply?"]').last().getAttribute('href'));
   await submit('reply').click(); await page.waitForLoadState('load');
   await page.getByText(/body is required/i).first().waitFor();
   check(await page.locator('.reply-context').count() > 0, 'reply error page lost the thread context');
@@ -94,6 +96,18 @@ try {
   await submit('reply').click(); await page.waitForLoadState('load');
   await page.goto(inlineThreadUrl); await page.getByText('Standalone reply without JavaScript').first().waitFor();
   console.log('PASS inline and standalone replies kept after reload');
+
+  // Forte through ordinary links (forte_device_list): sort header, folder, row.
+  await page.goto(base + '/forte');
+  await deadControls('forte');
+  await page.locator('[data-paned-sort-column="subject"]').click(); await page.waitForURL(/sort=subject&dir=asc/);
+  const subjects = await page.locator('[data-paned-board-list-body] .paned-list-subject').allInnerTexts();
+  assert.deepEqual(subjects, [...subjects].sort((a, b) => a.toLowerCase() < b.toLowerCase() ? -1 : a.toLowerCase() > b.toLowerCase() ? 1 : 0), 'Forte subject sort without JavaScript');
+  await page.locator('[data-paned-folder="general"]').click(); await page.waitForURL(/tag=general/);
+  check(await page.locator('[data-paned-folder="general"]').getAttribute('aria-selected') === 'true', 'Forte folder link did not select #general');
+  await page.locator('.paned-list-row', { hasText: 'Seeded thread 30' }).click(); await page.waitForURL(/tag=general&sort=subject&dir=asc&selected=/);
+  await page.locator('[data-paned-board-content-pane]').getByText('Seeded body 30').waitFor();
+  console.log('PASS Forte sort, folder and thread through links');
   await context.close();
 
   // Members-only: protected pages are denied honestly, with working ways forward.

@@ -27,31 +27,31 @@ $viewerLoggedIn = $viewerDisplayName !== '';
 $viewerStatusLabel = $viewerLoggedIn ? $viewerDisplayName : 'Guest';
 ?>
 <div class="paned-toolbar">
-  <button type="button" class="paned-toolbar-btn" data-paned-board-new<?= $boardControlsEnabled ? '' : ' disabled' ?>>
+  <button type="button" class="paned-toolbar-btn requires-script" data-paned-board-new<?= $boardControlsEnabled ? '' : ' disabled' ?>>
     <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="2" width="12" height="12" fill="none" stroke="currentColor"/><line x1="8" y1="5" x2="8" y2="11" stroke="currentColor"/><line x1="5" y1="8" x2="11" y2="8" stroke="currentColor"/></svg>
     <span>New</span>
   </button>
-  <button type="button" class="paned-toolbar-btn" data-paned-board-reply<?= ($boardControlsEnabled && $replyEnabled) ? '' : ' disabled' ?>>
+  <button type="button" class="paned-toolbar-btn requires-script" data-paned-board-reply<?= ($boardControlsEnabled && $replyEnabled) ? '' : ' disabled' ?>>
     <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M9 3 L3 8 L9 13" fill="none" stroke="currentColor"/><path d="M3 8 H13" fill="none" stroke="currentColor"/></svg>
     <span>Reply</span>
   </button>
   <span class="paned-toolbar-sep"></span>
-  <button type="button" class="paned-toolbar-btn" data-paned-board-prev<?= $prevNextEnabled ? '' : ' disabled' ?>>
+  <button type="button" class="paned-toolbar-btn requires-script" data-paned-board-prev<?= $prevNextEnabled ? '' : ' disabled' ?>>
     <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M11 3 L5 8 L11 13" fill="none" stroke="currentColor"/></svg>
     <span>Prev</span>
   </button>
-  <button type="button" class="paned-toolbar-btn" data-paned-board-next<?= $prevNextEnabled ? '' : ' disabled' ?>>
+  <button type="button" class="paned-toolbar-btn requires-script" data-paned-board-next<?= $prevNextEnabled ? '' : ' disabled' ?>>
     <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3 L11 8 L5 13" fill="none" stroke="currentColor"/></svg>
     <span>Next</span>
   </button>
   <span class="paned-toolbar-sep"></span>
-  <button type="button" class="paned-toolbar-btn paned-toolbar-refresh" disabled>
+  <button type="button" class="paned-toolbar-btn paned-toolbar-refresh requires-script" disabled>
     <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8 a5 5 0 1 1 1.6 3.6" fill="none" stroke="currentColor"/><path d="M3 11 v-3 h3" fill="none" stroke="currentColor"/></svg>
     <span>Refresh</span>
   </button>
   <span class="paned-toolbar-sep paned-toolbar-zoom"></span>
-  <?= \ForumRewrite\View\ZoomButtons::button('smaller', 'data-paned-zoom', '-1', 'paned-toolbar-btn paned-toolbar-zoom') ?>
-  <?= \ForumRewrite\View\ZoomButtons::button('larger', 'data-paned-zoom', '1', 'paned-toolbar-btn paned-toolbar-zoom') ?>
+  <?= \ForumRewrite\View\ZoomButtons::button('smaller', 'data-paned-zoom', '-1', 'paned-toolbar-btn paned-toolbar-zoom requires-script') ?>
+  <?= \ForumRewrite\View\ZoomButtons::button('larger', 'data-paned-zoom', '1', 'paned-toolbar-btn paned-toolbar-zoom requires-script') ?>
   <script>
     // Phone text zoom (forte.css scales the phone layout by --forte-zoom; the
     // standalone layout restores the saved value before first paint).
