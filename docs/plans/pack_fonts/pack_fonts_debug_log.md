@@ -48,3 +48,20 @@
 
 **Uncertain assessments**
 - Stage 4's browser check proves the font request, not the rendered glyphs, because the fixture is not a real font. Real glyphs are checked in the Study Hall pack, outside this cycle.
+
+## 2026-12-12 · Step 4
+*— Claude · 2026-12-12 UTC · Model: claude-opus-5-5*
+
+**Necessary/useful instructions**
+- `implementation_standards.md` "Identify all existing UI/API surfaces": following the fingerprinted font URL to `FrontController::contentTypeForAsset` found that `.woff2` was served as `application/octet-stream`; Stage 2 fixed it. Retain.
+- `step4_implementation_do.md` "Stage Boundary Protocol": a test and commit at each stage caught the registry-order test in Stage 3, not at closeout. Retain.
+- `step3_development_plan_do.md` "replays each reported failure": Stage 4 ran the four faults through `./v3 pack check` on pack copies, the same path an operator takes over SSH. Retain.
+
+**Redundant/unnecessary instructions**
+- No supported findings.
+
+**Inapplicable instructions**
+- Documentation-only scope rules.
+
+**Uncertain assessments**
+- The flag's spot in Feature flags followed CONTRIBUTING (end of the group), not Step 1's "next to the theme flags". Nobody reviewed that difference before Step 4; the handoff names it.
