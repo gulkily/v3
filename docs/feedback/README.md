@@ -14,6 +14,7 @@ Where items came from and what is not yet folded in: [history](HISTORY.md).
 | [PF-20261129-F11](items/PF-20261129-F11.txt) | Choose a smaller image size when attaching | in-progress | deployed | 0.2 | 0.15 | 13 |
 | [PF-20261104-F50](items/PF-20261104-F50.txt) | Import selected nested HN discussion | blocked | deployed | 0.8 | 0.3 | 5 |
 | [PF-20261104-F64](items/PF-20261104-F64.txt) | Actionable network-error message | blocked | deployed | 0.1 | 0.2 | 1 |
+| [PF-20261111-F21](items/PF-20261111-F21.txt) | Serve a robots.txt | blocked | locally-verified | 0.03 | 0.1 | 2 |
 | [PF-20261111-F24](items/PF-20261111-F24.txt) | Clear the Outbox from the UI | blocked | deployed | 0.1 | 0.1 | 2 |
 | [PF-20261111-F50](items/PF-20261111-F50.txt) | Look up a profile by identity ID | blocked | deployed | 0.05 | 0.1 | 1 |
 | [PF-20261130-F10](items/PF-20261130-F10.txt) | Better first page for a fresh install | blocked | deployed | — | — | 0 |
@@ -134,7 +135,6 @@ Where items came from and what is not yet folded in: [history](HISTORY.md).
 | [PF-20261111-F16](items/PF-20261111-F16.txt) | Key and proof of work to browse | untriaged | unknown | 0.4 | 0.05 | 1 |
 | [PF-20261111-F17](items/PF-20261111-F17.txt) | Clear user, profile and account navigation | untriaged | unknown | 0.3 | 0.3 | 1 |
 | [PF-20261111-F20](items/PF-20261111-F20.txt) | Mass-approve keys | untriaged | unknown | 0.2 | 0.1 | 1 |
-| [PF-20261111-F21](items/PF-20261111-F21.txt) | Serve a robots.txt | untriaged | unknown | 0.03 | 0.1 | 2 |
 | [PF-20261111-F22](items/PF-20261111-F22.txt) | Highlight up to date on Deploy | untriaged | unknown | 0.03 | 0.05 | 2 |
 | [PF-20261111-F23](items/PF-20261111-F23.txt) | Liking your own post as self-approval | untriaged | unknown | 0.15 | 0.1 | 1 |
 | [PF-20261111-F26](items/PF-20261111-F26.txt) | Other display formats besides Markdown | untriaged | unknown | 0.2 | 0.03 | 1 |

@@ -296,6 +296,8 @@ final class LlmsTxtRendererTest
             };
             assertStringContains('Posting: members only.', $get('/llms.txt'));
             assertStringContains("Posting: members only.", $get('/skill.md'));
+            // robots.txt carries no content, so a closed site answers it too.
+            assertSame("User-agent: *\nAllow: /\n\n# Agents start at /llms.txt\n", $get('/robots.txt'));
             // "Working for someone" is readable before joining and tells a fetch-only agent it can't join here; the setup.txt pointer is readable too.
             assertStringContains("- Read pages only: this site is members-only and joining needs commands", $get('/llms.txt'));
             assertTrue(str_starts_with($get('/agent/setup.txt'), 'Setup-Version: ' . LlmsTxtRenderer::SETUP_VERSION . "\n"), 'setup.txt on a members-only site');
