@@ -114,18 +114,24 @@
   width: 100%;
   border-collapse: collapse;
   font-variant-numeric: tabular-nums;
+  letter-spacing: normal;
 }
 
 .visitor-statistics-table th,
 .visitor-statistics-table td {
-  padding: 0.45rem 0.55rem;
+  padding: 0.45rem 0.25em;
   text-align: right;
   vertical-align: top;
 }
 
 .visitor-statistics-table th:first-child {
+  padding-left: 0;
   text-align: left;
   white-space: nowrap;
+}
+
+.visitor-statistics-table :is(th, td):last-child {
+  padding-right: 0;
 }
 
 .visitor-statistics-table tr + tr th,
@@ -152,6 +158,18 @@
 @media (max-width: 639px) {
   .visitor-statistics-table th,
   .visitor-statistics-table td {
-    padding: 0.35em 0.5em;
+    padding: 0.35em 0.25em;
+  }
+}
+
+/* The card can still be narrow above the phone breakpoint. Use ZoomTable's
+   column estimate here too, leaving phone zoom and Actual size to site.css. */
+@media (min-width: 640px) {
+  .zoom-table-scroll:has(> .visitor-statistics-table) {
+    container-type: inline-size;
+  }
+
+  .visitor-statistics-table {
+    font-size: min(1em, 100cqw / var(--table-min));
   }
 }
