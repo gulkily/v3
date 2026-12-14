@@ -191,3 +191,7 @@ label.backlog-row__title {
 .backlog-plans-parked[open] > summary {
   margin-bottom: 0.5rem;
 }
+
+.backlog-plans__help {
+  margin: 0;
+}
