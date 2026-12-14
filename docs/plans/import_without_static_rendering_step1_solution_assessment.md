@@ -1,5 +1,7 @@
 > **Feature plan:** [Step 1](./import_without_static_rendering_step1_solution_assessment.md)
 
+Status: closed: built (commit "Stop static page rendering during instance imports") (triage 2026-12-14).
+
 Debug mode: enabled
 
 Effort study: `railspike-effort / v3/import_without_static_rendering`, standing enrollment P2; [host ledger](./effort_estimation_trial.md#enrollment-index-after-p2).

@@ -1,5 +1,7 @@
 > **Feature plan:** [Step 1](chouse_production_readiness_step1_solution_assessment.md)
 
+Status: parked: chouse.club move not scheduled (triage 2026-12-14).
+
 # Chouse Production Release — Step 1: Solution Assessment
 
 ## Problem

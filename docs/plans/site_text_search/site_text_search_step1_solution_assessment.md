@@ -1,5 +1,7 @@
 > **Feature plan:** [Step 1](site_text_search_step1_solution_assessment.md)
 
+Status: closed: built: `/search?q=` does full-text search (triage 2026-12-14).
+
 # Site Text Search Step 1 Solution Assessment
 
 ## Problem Statement

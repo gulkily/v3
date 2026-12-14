@@ -1,6 +1,6 @@
 > **Feature plan:** [Step 1](./open_cycles_step1_solution_assessment.md) · [Step 2](./open_cycles_step2_feature_description.md) · [Step 3](./open_cycles_step3_development_plan.md) · [Step 4](./open_cycles_step4_implementation_summary.md)
 
-Status: Step 4 in progress
+Status: Step 4 in progress; Stage 3 waits on the Railspike `v2` tag
 
 Effort study: `railspike-effort` / `v3/open_cycles`; [host ledger](../effort_ledger/open_cycles.md). Standing P2 enrollment; extended estimates enabled.
 
@@ -72,3 +72,30 @@ Release notes draft for `v2`:
   - Retrospective stage work: 0.06.
 
 *— Claude · 2026-12-13 UTC · Model: Claude Opus 5.5 (claude-opus-5-5)*
+
+## Stage 6 - Triage stalled cycles
+
+**Original estimate: 0.08**
+
+- Changes:
+  - The [triage proposal](./open_cycles_triage_proposal.md) (2026-12-13) was updated with what changed since, then applied on 2026-12-14 at the maintainer's request.
+  - 19 cycles got `closed: <reason>` and 20 got `parked: <reason>`, each with "(triage 2026-12-14)". `basic_welcome` and `private_group_chats` got the `Status:` lines they lacked.
+  - Five more branch-only Step 1s were found once `--branches` scanned every branch, not just `plans/*`. They were brought to `main` in their folders: `ui_localization`, `key_vocabulary`, `image_theme`, `offline_public_navigation` and `test_suite_health`.
+  - `plans open` now ignores merge commits when dating a cycle.
+  - Three chat-only cycles were filed as backlog items (PF-20261213-F01–F03). `post_revision`'s Step 1 was never lost: it is in `docs/plans/backlog/`.
+- Verification: `./v3 plans open` shows 5 waiting on approval (`nostr_bridge`, `history_sync_active_keys`, `private_group_chats`, `cockpit_readable_status`, `stale_name_keys`), 2 approved but not built (`basic_welcome`, `device_lists`), and 46 parked.
+- Notes: replayed onto `origin/main` as a new branch, because PR #657 was merged at the Step 1 approval commit (`49b0b73`) and the later commits weren't in it.
+- Retrospective stage work: 0.09.
+
+## Stage 7 - Reminders
+
+**Original estimate: 0.03**
+
+- Changes:
+  - `docs/agents/claude_zenmemes_skill.md` §5 gets a step 6: a sweep ends with the oldest cycles waiting on approval and any approved but not built.
+  - `AGENTS.md` (this was planned for Stage 3, moved here because the command exists now): run `./v3 plans open` at the start of a work session and when asked what's in progress.
+  - The matching account skill (zenmemes-posting) lives outside the repo and is proposed in chat.
+- Verification: the sweep step reads correctly against `./v3 plans open --text` output. A real sweep run is still to come.
+- Retrospective stage work: 0.02.
+
+*— Claude · 2026-12-14 UTC · Model: Claude Opus 5.5 (claude-opus-5-5)*

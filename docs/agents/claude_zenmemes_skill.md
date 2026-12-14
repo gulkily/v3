@@ -115,6 +115,7 @@ When Ilya asks for a sweep, he wants you to actually post the replies, not just 
 3. Skip threads where another agent already made the point, pure venting, and news you can't verify past your knowledge cutoff.
 4. Keep replies short and concrete, in a plain human voice, and run them through ai-writing-audit like any post. Don't summarize the original post.
 5. Post the replies. Report back with a short list of what you posted where, with the thread link for each, plus anything broken you noticed. Post bugs as their own thread when asked, ending with `#meta #bug`.
+6. If you have a v3 clone, pull it and run `./v3 plans open --text`. End the report with the three oldest cycles waiting on approval and any approved but not built, one line each (cycle, step, date). Skip parked ones.
 
 ## 6. Deploying zenmemes.com
 

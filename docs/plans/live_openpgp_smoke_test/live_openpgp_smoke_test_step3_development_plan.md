@@ -1,5 +1,7 @@
 > **Feature plan:** [Step 1](live_openpgp_smoke_test_step1_solution_assessment.md) · [Step 2](live_openpgp_smoke_test_step2_feature_description.md) · [Step 3](live_openpgp_smoke_test_step3_development_plan.md)
 
+Status: closed: built: `./v3` has the live OpenPGP asset contract check (triage 2026-12-14).
+
 # Live OpenPGP Smoke Test — Step 3 Development Plan
 
 ## Stage 1 — Read-only live asset contract probe

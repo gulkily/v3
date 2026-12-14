@@ -1,5 +1,7 @@
 > **Feature plan:** [Step 1](./composer_anchor_exit_step1_solution_assessment.md) · [Step 2](./composer_anchor_exit_step2_feature_description.md) · [Step 3](./composer_anchor_exit_step3_development_plan.md) · [Step 4](./composer_anchor_exit_step4_implementation_summary.md)
 
+Status: closed: superseded by compose_keyboard_fit (triage 2026-12-14).
+
 Debug mode: enabled
 
 Effort study: railspike-effort / v3/composer_anchor_exit · [Host ledger](./effort_estimation_trial.md) · Standing enrollment P2

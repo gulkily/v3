@@ -1,5 +1,7 @@
 > **Feature plan:** [Step 1](./railspike_workflow_reading_step1_solution_assessment.md) · [Step 2](./railspike_workflow_reading_step2_feature_description.md) · [Step 3](./railspike_workflow_reading_step3_development_plan.md) · [Step 4](./railspike_workflow_reading_step4_implementation_summary.md)
 
+Status: closed: superseded: the on-site Railspike workflow was removed (triage 2026-12-14).
+
 Debug mode: enabled
 
 Effort study: `railspike-effort / v3/railspike_workflow_reading`, standing [P2 enrollment](./effort_estimation_trial.md#continuing-enrollment--2026-10-21-protocol-p2); split follow-up to `v3/railspike_workflow_visibility`.

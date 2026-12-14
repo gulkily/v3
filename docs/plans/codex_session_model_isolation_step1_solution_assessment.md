@@ -1,5 +1,7 @@
 > **Feature plan:** [Step 1](./codex_session_model_isolation_step1_solution_assessment.md) · [Step 2](./codex_session_model_isolation_step2_feature_description.md) · [Step 3](./codex_session_model_isolation_step3_development_plan.md) · [Step 4](./codex_session_model_isolation_step4_implementation_summary.md)
 
+Status: closed: superseded: the Codex runner was removed (triage 2026-12-14).
+
 Debug mode: enabled
 
 ## Original Query

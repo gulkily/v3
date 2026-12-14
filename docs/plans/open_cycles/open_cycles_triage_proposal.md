@@ -1,6 +1,17 @@
 > **Feature plan:** [Step 1](./open_cycles_step1_solution_assessment.md) · [Step 2](./open_cycles_step2_feature_description.md) · [Step 3](./open_cycles_step3_development_plan.md) · [Step 4](./open_cycles_step4_implementation_summary.md)
 
-Status: proposal for Stage 6, 2026-12-13; awaiting the maintainer's answer
+Status: proposal for Stage 6, 2026-12-13; applied 2026-12-14 ("please update it with what's happened since then and then apply"), with the updates below
+
+## Updates before applying (2026-12-14)
+
+- `forte_device_list` finished (Step 4 on `main`), so it leaves Keep.
+- `invite_theme` moves from Keep to Park: the maintainer parked it on 2026-11-14 (commit "Park invite_theme Step 1 (unapproved) for later").
+- `project_naming` moves from Park to Close: decided on 2026-10-19 (commit "Keep v3 project name and close naming exploration").
+- `import_without_static_rendering` moves from Park to Close: built (commit "Stop static page rendering during instance imports").
+- `basic_welcome` had no `Status:` line, but its Step 1 was approved on 2026-11-29 (commit "basic_welcome Step 1 approved"), so it now reads as approved, not built.
+- No cycle started on 2026-12-13 or 2026-12-14 is stalled; all of them have a Step 4 or one-shot record.
+
+Result: 5 waiting on approval, 2 approved but not built, 19 closed, 20 parked by this triage (46 parked including `docs/plans/backlog/`).
 
 # Open cycles triage proposal
 

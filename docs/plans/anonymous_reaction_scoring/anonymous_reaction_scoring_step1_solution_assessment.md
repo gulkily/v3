@@ -1,5 +1,7 @@
 > **Feature plan:** [Step 1](anonymous_reaction_scoring_step1_solution_assessment.md)
 
+Status: parked: October Fastmod-era idea; nothing waiting on it (triage 2026-12-14).
+
 # Anonymous Reaction Scoring — Step 1: Solution Assessment
 
 ## Problem

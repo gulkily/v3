@@ -185,7 +185,7 @@ final class OpenCycles
 
     private static function updated(string $repoRoot, string $path, string $rev): string
     {
-        $line = self::git($repoRoot, ['log', '-1', '--format=%cs', $rev, '--', $path]);
+        $line = self::git($repoRoot, ['log', '-1', '--no-merges', '--format=%cs', $rev, '--', $path]);
         return $line[0] ?? '';
     }
 

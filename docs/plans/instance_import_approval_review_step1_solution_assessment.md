@@ -1,5 +1,7 @@
 > **Feature plan:** [Step 1](./instance_import_approval_review_step1_solution_assessment.md) · [Step 2](./instance_import_approval_review_step2_feature_description.md) · [Step 3](./instance_import_approval_review_step3_development_plan.md) · [Step 4](./instance_import_approval_review_step4_implementation_summary.md)
 
+Status: closed: superseded by approval_suggest_roots (triage 2026-12-14).
+
 Debug mode: disabled
 
 ## Original Query

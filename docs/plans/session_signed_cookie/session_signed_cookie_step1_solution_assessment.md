@@ -1,6 +1,6 @@
 > **Feature plan:** [Step 1](./session_signed_cookie_step1_solution_assessment.md) · [Step 2](./session_signed_cookie_step2_feature_description.md) · [Step 3](./session_signed_cookie_step3_development_plan.md) · [Step 4](./session_signed_cookie_step4_implementation_summary.md)
 
-Status: Step 1 written 2026-11-03; awaiting approval (brought to main from branch `plans/session-replacement` on 2026-12-13)
+Status: Step 1 written 2026-11-03; awaiting approval (brought to main from branch `plans/session-replacement` on 2026-12-13); parked: depends on session_replacement (triage 2026-12-14).
 
 Debug mode: enabled (project marker `.railspike_debug_on`)
 Effort study: `railspike-effort` / `v3/session_signed_cookie` — standing enrollment, protocol P2 ([ledger](../effort_estimation_trial.md#cycle-v3session_signed_cookie))

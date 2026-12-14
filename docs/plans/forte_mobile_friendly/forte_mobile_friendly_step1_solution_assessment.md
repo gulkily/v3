@@ -1,5 +1,7 @@
 > **Feature plan:** [Step 1](forte_mobile_friendly_step1_solution_assessment.md)
 
+Status: parked: not current (triage 2026-12-14).
+
 # Step 1: Solution Assessment — Forte Mobile-Friendliness
 
 ## Problem statement

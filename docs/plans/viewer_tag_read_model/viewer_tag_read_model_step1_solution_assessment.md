@@ -1,5 +1,7 @@
 > **Feature plan:** [Step 1](./viewer_tag_read_model_step1_solution_assessment.md) · [Step 2](./viewer_tag_read_model_step2_feature_description.md) · [Step 3](./viewer_tag_read_model_step3_development_plan.md) · [Step 4](./viewer_tag_read_model_step4_implementation_summary.md)
 
+Status: closed: built as archive/viewer_tag_read_model_and_memoization (triage 2026-12-14).
+
 Debug mode: enabled
 
 Effort study: `railspike-effort` / `v3/viewer_tag_read_model`; [ledger](../effort_estimation_trial.md), standing enrollment P2.

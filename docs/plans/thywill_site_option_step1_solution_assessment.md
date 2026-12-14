@@ -1,5 +1,7 @@
 > **Feature plan:** [Step 1](./thywill_site_option_step1_solution_assessment.md) · [Step 2](./thywill_site_option_step2_feature_description.md) · [Step 3](./thywill_site_option_step3_development_plan.md) · [Step 4](./thywill_site_option_step4_implementation_summary.md)
 
+Status: parked: the prayer site is a separate concept for now (triage 2026-12-14).
+
 Debug mode: enabled
 
 ## Original Query

@@ -1,5 +1,7 @@
 > **Feature plan:** [Step 1](./basic_welcome_step1_solution_assessment.md) · [Step 2](./basic_welcome_step2_feature_description.md) · [Step 3](./basic_welcome_step3_development_plan.md) · [Step 4](./basic_welcome_step4_implementation_summary.md)
 
+Status: Step 1 approved 2026-11-29 (commit "basic_welcome Step 1 approved"); not built.
+
 Cycle: `v3/basic_welcome`. New cycle. Follows the abandoned one-shot `v3/ie6_hidden_fallback` (PR #465, closed unmerged; record on branch `ie6-hidden-fallback`).
 
 Debug mode: enabled ([debug log](./basic_welcome_debug_log.md))
