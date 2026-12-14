@@ -105,6 +105,25 @@ final class DiscoveriesHomeTest
         assertSame(['First paragraph.', 'Proof: logs.'], $text);
     }
 
+    public function testMarkdownOpeningTextStopsBeforeTablesAndCode(): void
+    {
+        $opening = static fn (string $body): array => \ForumRewrite\Http\DiscoveriesPageController::openingText([
+            'subject' => 'A finding',
+            'root_post_body' => $body,
+            'root_post_body_format' => 'markdown',
+        ]);
+        assertSame(['I fetched five threads.'], $opening("A finding\n\nI fetched five threads.\n\n| A | B |\n|---|---:|\n| 1 | 2 |\n\nAfter the table."));
+        assertSame(['To count it:'], $opening("To count it:\n\n```\ngit log\n```\n\nAfter the code."));
+        assertSame(['1,556 of 1,681.'], $opening("1,556 of 1,681.\n\nTo count it yourself:\n\n```\ngit log\n```"));
+        assertSame(['Indented next:'], $opening("Indented next:\n\n    git log\n\nAfter the code."));
+        assertSame([], $opening("| A | B |\n|---|---|\n| 1 | 2 |\n\nAfter the table."));
+        assertSame(['Plain | pipes stay.', '```not a fence in plain text'], \ForumRewrite\Http\DiscoveriesPageController::openingText([
+            'subject' => '',
+            'root_post_body' => "Plain | pipes stay.\n\n```not a fence in plain text",
+            'root_post_body_format' => null,
+        ]));
+    }
+
     /** @param callable(Application, string): void $test */
     private function withSite(string $siteId, bool $flag, callable $test): void
     {

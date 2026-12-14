@@ -120,11 +120,24 @@ final class DiscoveriesPageController
      */
     public static function openingText(array $thread): array
     {
-        $body = \ForumRewrite\Support\PostText::plainPreview((string) ($thread['root_post_body'] ?? $thread['body_preview'] ?? ''), $thread['root_post_body_format'] ?? null);
-        $paragraphs = array_values(array_filter(
-            array_map('trim', preg_split('/\n\s*\n/', str_replace("\r\n", "\n", $body)) ?: []),
-            static fn (string $paragraph): bool => $paragraph !== '',
-        ));
+        $format = $thread['root_post_body_format'] ?? null;
+        $blocks = preg_split('/\n\s*\n/', str_replace("\r\n", "\n", (string) ($thread['root_post_body'] ?? $thread['body_preview'] ?? ''))) ?: [];
+        $paragraphs = [];
+        foreach ($blocks as $block) {
+            // A Markdown table or code block reads as run-together words once flattened,
+            // so the excerpt ends before the first one; the thread shows it whole.
+            if ($format === 'markdown' && preg_match('/^(?:\s*\||\s*(?:`{3,}|~{3,})|(?: {4}|\t)\S)/', ltrim($block, "\n")) === 1) {
+                // A line that only introduces the block ("To check it:") goes with it.
+                if (count($paragraphs) > 1 && str_ends_with((string) end($paragraphs), ':')) {
+                    array_pop($paragraphs);
+                }
+                break;
+            }
+            $paragraph = trim(\ForumRewrite\Support\PostText::plainPreview($block, $format));
+            if ($paragraph !== '') {
+                $paragraphs[] = $paragraph;
+            }
+        }
         $subject = trim((string) ($thread['subject'] ?? ''));
         if ($paragraphs !== [] && $subject !== '' && trim($paragraphs[0]) === $subject) {
             array_shift($paragraphs);
