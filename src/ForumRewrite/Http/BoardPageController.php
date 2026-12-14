@@ -461,7 +461,7 @@ final class BoardPageController
      * The board's page title is the site's app name: iOS browsers that skip the
      * apple-mobile-web-app-title meta (Firefox) name a home-screen app from the title.
      */
-    private static function boardTitle(): string
+    public static function boardTitle(): string
     {
         return \ForumRewrite\BrowserRuntimeProfile::fromProfile(\ForumRewrite\SiteProfileRegistry::active())['manifestName'];
     }

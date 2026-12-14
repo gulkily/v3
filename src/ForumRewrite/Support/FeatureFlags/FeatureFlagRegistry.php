@@ -31,6 +31,7 @@ final class FeatureFlagRegistry
     public const GUESTBOOK_ENABLED = 'FORUM_GUESTBOOK_ENABLED';
     public const BACKLOG_ENABLED = 'FORUM_BACKLOG_ENABLED';
     public const ZEN_STRIP_ENABLED = 'FORUM_ZEN_STRIP_ENABLED';
+    public const DISCOVERIES_HOME_ENABLED = 'FORUM_DISCOVERIES_HOME_ENABLED';
     public const AGENT_CHECKIN_ENABLED = 'FORUM_AGENT_CHECKIN_ENABLED';
     public const TITLE_DIRECTIVE_ENABLED = 'FORUM_TITLE_DIRECTIVE_ENABLED';
     public const TITLE_DIRECTIVE_APPROVED_MEMBERS = 'FORUM_TITLE_DIRECTIVE_APPROVED_MEMBERS';
@@ -103,7 +104,7 @@ final class FeatureFlagRegistry
             self::DEPLOY_HEADER_PROMPT_ENABLED, self::DEPLOY_PREBUILD_ENABLED, self::OPERATOR_COCKPIT_ENABLED, self::INSTANCE_IMPORT_PAGE_ENABLED, self::ENGAGIFY_PASSWORD_NEWSLETTER,
             self::ZALGO_THEME_ENABLED, self::VAPORGEIST_THEME_ENABLED, self::PRIVATE_MESSAGE_CACHE_ENABLED,
             self::TAG_UNLOCKS_ENABLED, self::AGENT_PROMPT_ENABLED, self::AGENT_CHECKIN_ENABLED,
-            self::READING_MARGINS_ENABLED, self::DRAGGABLE_WINDOWS_ENABLED, self::OPEN_BESIDE_ENABLED, self::GUESTBOOK_ENABLED, self::ZEN_STRIP_ENABLED, self::POST_RECORDS_ENABLED,
+            self::READING_MARGINS_ENABLED, self::DRAGGABLE_WINDOWS_ENABLED, self::OPEN_BESIDE_ENABLED, self::GUESTBOOK_ENABLED, self::ZEN_STRIP_ENABLED, self::DISCOVERIES_HOME_ENABLED, self::POST_RECORDS_ENABLED,
             self::PENDING_CHIP_APPROVAL_ENABLED, self::USAGE_REPORTS_ENABLED, self::VISIT_HISTORY_ENABLED, self::PLEDGES_ENABLED, self::THREAD_PORT_ENABLED, self::THREAD_PORT_GUESTS_ENABLED,
             self::FAST_NAVIGATION_ENABLED, self::NAV_CACHED_COPY_ENABLED, self::QDB_QUEUE_ENABLED, self::BACKLOG_ENABLED, self::PUSH_ENABLED, self::OWA_RESUME_ENABLED, self::OWA_INSTANT_LAUNCH_ENABLED, self::THREE_TAPS_ENABLED,
             self::PACK_FONTS_ENABLED],
@@ -600,6 +601,16 @@ final class FeatureFlagRegistry
                 siteMutable: true,
                 group: 'EXPERIENCE',
                 releasedOn: '2026-11-20',
+            ),
+            new FeatureFlagDefinition(
+                self::DISCOVERIES_HOME_ENABLED,
+                'Discoveries home page',
+                "Open the home page with the newest discovery: a thread an approved member tagged with the site profile's discovery tag (for example #discovery). It leads for 24 hours, with earlier discoveries listed under it; the board stays at /threads/. Only sites whose profile chooses the discoveries home page show it; with this off, or with no discoveries yet, the home page shows the board.",
+                false,
+                self::DISCOVERIES_HOME_ENABLED,
+                siteMutable: true,
+                group: 'EXPERIENCE',
+                releasedOn: '2026-12-14',
             ),
             new FeatureFlagDefinition(
                 self::AGENT_CHECKIN_ENABLED,
