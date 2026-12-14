@@ -55,7 +55,6 @@ foreach ($viewCounts as $viewCount) {
   </div>
   <div class="paned-statusbar">
     <span data-paned-activity-status-count><?= $selectedViewLoadedCount ?> item<?= $selectedViewLoadedCount === 1 ? '' : 's' ?></span>
-    <a class="paned-statusbar-link" data-paned-activity-rss href="/activity/?view=<?= $e($selectedView) ?>&amp;format=atom"<?= in_array($selectedView, ['security', 'commits'], true) ? ' hidden' : '' ?>>RSS</a>
   </div>
 <?= $indent($partial('partials/paned_content_summary_dialog.php'), 1) ?>
 </div>

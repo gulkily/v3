@@ -265,6 +265,7 @@ final class ForteActivityController
                 'viewPagination' => $viewPagination,
                 'sortHeaderLinks' => $sortHeaderLinks,
                 'recoveryNotice' => $commitsAvailable ? '' : 'Commit history is temporarily unavailable while site data updates.',
+                'feedPath' => in_array($selectedView, ['security', 'commits'], true) ? null : AtomFeed::address('/activity/?view=' . rawurlencode($selectedView)),
             ],
             'Activity - Forte',
             'paned-reader-body',

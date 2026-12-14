@@ -663,15 +663,6 @@ a.paned-folder-item {
   font-size: 0.75rem;
 }
 
-/* A quiet link at the right end of the status bar (Activity's RSS feed). */
-.paned-statusbar-link {
-  color: inherit;
-}
-
-.paned-statusbar-link[hidden] {
-  display: none;
-}
-
 /* Forte board view: three-pane layout (folder tree + thread list + content). */
 .paned-board-layout {
   flex: 1;
