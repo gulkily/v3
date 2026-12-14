@@ -16,3 +16,17 @@ Attribution: Claude Opus 5.5 (claude-opus-5-5; configured, serving model unverif
 
 **Uncertain assessments**
 - The cause rests on known Firefox behaviour plus the code; it was not reproduced in Firefox here (only Chromium is installed). The Step 1 asks for one console capture to confirm before Step 3.
+
+## 2026-12-14T02:55Z — Step 2 handoff
+Attribution: Claude Opus 5.5 (claude-opus-5-5; configured, serving model unverified)
+
+**Necessary/useful instructions**
+- Step 1 review and revision ("record the revised direction separately"): Ilya's combined B-plus-C answer went into an Approved direction section with its own estimate. Retain.
+- Step 2 "Known user or environment" (another platform's evidence doesn't count): made Ilya's Firefox replay the release check, since Chromium doesn't cancel early. Retain.
+- Shared component inventory: found every Messages request already goes through `ForumPrivateMessageAvailability.request`, so one change point covers them. Retain.
+
+**Redundant/unnecessary instructions**
+- No supported findings.
+
+**Inapplicable instructions**
+- Documentation-only scope fields: application change.
