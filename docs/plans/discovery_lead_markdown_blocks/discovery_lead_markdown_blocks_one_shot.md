@@ -5,7 +5,7 @@ Debug mode: enabled (project marker `.railspike_debug_on`)
 Effort study: `railspike-effort`, R1, P2
 Extended estimates: disabled
 **Cycle estimate: 0.05**
-Status: planned; next permitted action: implement and verify within the outcome below
+Status: locally complete; next permitted action: Ilya merges and deploys, then checks `/` on zenmemes.com
 
 Storage changes: none
 
@@ -26,12 +26,35 @@ Concepts touched: `docs/concepts/discoveries_page.md` (used unchanged; "opening 
 Verification and recovery plan: unit tests in `DiscoveriesHomeTest` for a Markdown lead (stops before a table, before a fence, a table first) and the existing plain-text test; smoke set plus `DiscoveriesHomeTest DiscoveriesTest`. Render `/` locally with a Markdown discovery to check the HTML. The full suite is not run (Ilya runs it). Not applicable: read-model schema, render definitions, navigation icons, themes (no markup or CSS change).
 
 Starting revisions and branch: `origin/main` `e8a345e`; branch `fix/discovery-lead-markdown-blocks`.
-Planning commit: pending.
+Planning commit: `fc7166c` (plan and index only; confirmed before any code edit).
 
 Feedback: none matches; PF-20261214-F03 is related but separate.
 
 Study history:
 - 2026-12-14 intake **0.05**, after reading the controller, template and `plainPreview()` (prior exposure: built the parent cycle `v3/front_page_discoveries`). Single exposed Claude rater.
 - 2026-12-14 execution entry: **0.05** reaffirmed.
+- 2026-12-14 closeout: retrospective scope assessment **0.05**. Comfortable-fit judgment: pending.
+
+## Execution history
+
+- 2026-12-14: `openingText()` now splits the raw body into blocks first. For a Markdown body it stops before the first block that starts with a table row (`|`), a code fence (```` ``` ```` or `~~~`) or an indented code line; each kept block still goes through `plainPreview()`. Plain-text bodies take the same path with no stop, so they come out as before.
+- 2026-12-14, addition found while checking real data: the commits discovery's excerpt ended on "To count it yourself, in a clone:" with nothing after it. When the excerpt stops at a table or code block and more than one paragraph is kept, a last paragraph ending in ":" is dropped with the block. Within the authorized outcome (how the lead reads), so no new authority was needed.
+
+## Outcome
+
+On `/`, a Markdown discovery's lead now shows only the prose before its first table or code block, and "Read the thread" goes to the post that renders them. Not changed: the template, CSS, earlier-discovery rows (their one-line excerpt is the shared board row) and PF-20261214-F03.
+
+## Verification
+
+- `./v3 test --smoke DiscoveriesHomeTest DiscoveriesTest`: 536 run, 531 passed, 5 failed. The 5 failures are the runner's listed long-standing ones (AgentPostingApiTest x2, SingleRequestHttpTest, SignedPostBundleValidatorTest, RenderDefinitionsParityTest; PCRE Unicode property errors on this machine), unrelated to this change. Every DiscoveriesHomeTest and DiscoveriesTest test passed, including the new `testMarkdownOpeningTextStopsBeforeTablesAndCode` (table, fence, indented code, a table first, a dangling intro line, and plain text with pipes and backticks left alone).
+- Real data: `openingText()` run on the live bodies of both discoveries (`get_post`, 2026-12-14). The bytes thread gives its first paragraph only; the commits thread gives its two prose paragraphs, without the "To count it yourself" line.
+- Not run: the full suite (Ilya runs it); a rendered `/` with a Markdown discovery (the existing page tests render `/` through the same `openingText()` and template, which is unchanged); the production check, pending deployment.
+- Not applicable: read-model schema, migrations, render definitions, navigation icons, themes (no markup or CSS change).
+
+## Final review
+
+The diff is 2 files outside `docs/plans/`: `src/ForumRewrite/Http/DiscoveriesPageController.php` and `tests/DiscoveriesHomeTest.php`. It adds no duplicated component (`plainPreview()` is reused for inline cleanup) and nothing outside the authorized scope. The concept entry `docs/concepts/discoveries_page.md` is still accurate.
+
+Commit/merge/publication status: planning `fc7166c`; completion commit is this one (hash in the handoff); not pushed, no PR.
 
 *— Claude · 2026-12-14 UTC · Model: Claude Opus 5.5 (claude-opus-5-5)*
