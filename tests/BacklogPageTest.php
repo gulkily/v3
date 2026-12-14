@@ -65,6 +65,13 @@ final class BacklogPageTest
             if ($first !== null) {
                 assertStringContains('href="' . \ForumRewrite\Docs\PlatformDocsCatalog::routeForPath($first['path']) . '"', $html, 'A cycle links to its latest step.');
             }
+            $repository = \ForumRewrite\Support\SourceRepository::fromProjectRoot(dirname(__DIR__));
+            if ($first !== null && $repository !== null && str_starts_with($repository, 'https://github.com/')) {
+                $blob = \ForumRewrite\Feedback\BacklogItemText::githubHref($repository, $first['path']);
+                assertStringContains('href="' . $blob . '">GitHub</a>', $html, 'A cycle links to its file on GitHub.');
+                assertStringContains('href="' . str_replace('/blob/main/', '/edit/main/', $blob) . '">Edit</a>', $html, 'And to GitHub\'s editor for it.');
+                assertStringContains('<code>closed: &lt;reason&gt;</code>', $html, 'One line says how to close a plan.');
+            }
             $text = $this->raw($application, '/backlog/plans.txt');
             assertStringContains(count($cycles) . ' open cycles, oldest first', $text);
             assertStringContains('/backlog/plans.txt', $this->raw($application, '/llms.txt'));
