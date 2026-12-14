@@ -106,3 +106,22 @@ Baseline: `./v3 test --smoke ZenStripTest` before any change: 529 run, 529 passe
 - Estimate details: original scope unchanged; no revisions.
 
 *— Claude · 2026-12-14 UTC · Model: Claude Opus 5.5 (claude-opus-5-5)*
+
+## Stage 6 - Theme pass
+
+**Original estimate: 0.07**
+**Retrospective stage work: 0.05**
+
+- Changes:
+  - None needed: the lead card and both text lines read correctly in every theme, using theme variables only.
+- Verification:
+  - Local copy: `tests/fixtures/parity_minimal_v1` plus four sample `#discovery` posts (sample text, not real findings), author marked approved in the read model, `FORUM_SITE_ID=zenmemes`, flag on, `php -S` on `127.0.0.1:8123`, page opened at `/?home=1` (the local dev server's `/` is the fresh-install welcome).
+  - Playwright (Chromium), 375 × 667, every zenmemes theme selected through `forumSelectTheme`: no page errors and no sideways scroll in any theme. Zalgo and Vaporgeist fell back to Gloss because their flags are off locally.
+  - Where the lead sits on the first screen, under the welcome card (top of title / bottom of "Read the thread", in px; the fold is 667, and the tab bar covers about the last 55): Gloss and Gloss Dark 232/618; Light and Dark 208/570; Ochre 214/531; LCD 244/629; Chicago 250/636; Vapor and Forge 232/618; Sticker 262/646; Underground and Underground Dark 264/650; Spearmint 283/671; Bubblegum 301/689; Arena 262/698; Thermal and Whitehot 256/710; Console 256/717; Word 97 381/742; Midnight 386/747; Engagify 410/795.
+  - Quiet state checked once (lead moved back two days): "No new discovery yet today." under the welcome card, then the earlier list. The empty fallback is covered by `DiscoveriesHomeTest`.
+- Notes:
+  - Report, as Step 2 asked: in every theme the lead's title and the start of its text sit above the fold. "Read the thread" is visible above the tab bar in Gloss, Gloss Dark, Light, Dark and Ochre; in the other themes it falls just below, mostly because of the welcome card above the lead. The title itself is a link to the thread. Moving the card was not done, as approved.
+  - The sample lead's opening text is about 310 characters; shorter real discoveries bring the link up.
+- Estimate details: original scope unchanged; uncertainty medium resolved without fixes; no revisions.
+
+*— Claude · 2026-12-14 UTC · Model: Claude Opus 5.5 (claude-opus-5-5)*
