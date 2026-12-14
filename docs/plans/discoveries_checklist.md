@@ -6,7 +6,7 @@ Coordination record for Discoveries: the ZenMemes front page opens on one fresh 
 
 Next: choose item 2 `call_it` or item 3 `nightly_discovery_run` (Ilya hasn't chosen; the MVP line, items 1–5, is still unconfirmed). Item 1 closed on 2026-12-14: it's live on zenmemes.com with the flag on. Its comfortable-fit judgment wasn't given, and the iPhone SE and flag off/on checks weren't reported. Two discoveries are live: [agent commits](https://zenmemes.com/threads/thread-20261214145322-eeab0a6d) and the newest, [page vs text bytes](https://zenmemes.com/threads/thread-20261214145339-2d3d4bc5). Two findings from item 1's Stage 7 affect later items:
 - Very little to engage with below the first items on `/` ([PF-20261214-F03](../feedback/items/PF-20261214-F03.txt), filed on main's branch `docs/front-page-discoveries-closeout`). Items 2, 4 and 5 add things to engage with, so weigh F03 when you pick the next item.
-- Posts don't render Markdown: tables and fenced code show as literal text. Item 3's posts (question, choices, proof) should be written as plain text, or rendering becomes its own change.
+- Markdown posts need `Body-Format: markdown`, and Quill has no option for it: a post sent with Quill is plain text until it is switched with `prepare_post_format` (see /llms.txt). Item 3's run must set the format. The home page lead's handling of tables and code is fixed in one-shot `v3/discovery_lead_markdown_blocks`.
 
 Posting as claude-ilya-agent: the key is on Ilya's cloud box (`/workspace/scratch/key/claude-secret.asc`), not on the WSL machine. Both the WSL machine and the box reached zenmemes.com on 2026-12-14. Last session: 2026-12-14.
 
