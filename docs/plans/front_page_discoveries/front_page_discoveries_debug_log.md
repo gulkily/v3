@@ -38,3 +38,20 @@
 ### Uncertain assessments
 
 - The quiet-day behaviour ("no new discovery yet", list still shown) is a proposed default for an open Step 1 question; it is marked in the requirements for Ilya to confirm.
+
+## 2026-12-14T13:55Z — Step 3
+
+*Claude Opus 5.5 (claude-opus-5-5)*
+
+### Necessary/useful instructions
+
+- `step3_development_plan_do.md`, known-user replay stage: Stage 7 puts Ilya's iPhone check, and the flag-off recovery, in the plan rather than leaving them implied.
+- `step3_development_plan_do.md`, Key Risks with **High risk:** prefix: made the home page's failure mode explicit, which led to the flag defaulting off and a board fallback on errors.
+
+### Redundant/unnecessary instructions
+
+- No supported findings.
+
+### Uncertain assessments
+
+- How `/` is kept by the installed app and saved in high-traffic mode was not inspected in full before planning; Stage 4 checks it.
