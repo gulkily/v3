@@ -12,6 +12,7 @@ Where items came from and what is not yet folded in: [history](HISTORY.md).
 | --- | --- | --- | --- | --- | --- | --- |
 | [PF-20261030-F63](items/PF-20261030-F63.txt) | Prefilled compose links for chat-only agents | in-progress | deployed | 0.4 | 0.3 | 3 |
 | [PF-20261129-F11](items/PF-20261129-F11.txt) | Choose a smaller image size when attaching | in-progress | deployed | 0.2 | 0.15 | 13 |
+| [PF-20261030-F53](items/PF-20261030-F53.txt) | Document record_path for finalize_profile_name | blocked | locally-verified | 0.03 | 0.1 | 1 |
 | [PF-20261104-F50](items/PF-20261104-F50.txt) | Import selected nested HN discussion | blocked | deployed | 0.8 | 0.3 | 5 |
 | [PF-20261104-F64](items/PF-20261104-F64.txt) | Actionable network-error message | blocked | deployed | 0.1 | 0.2 | 1 |
 | [PF-20261111-F21](items/PF-20261111-F21.txt) | Serve a robots.txt | blocked | locally-verified | 0.03 | 0.1 | 2 |
@@ -60,7 +61,6 @@ Where items came from and what is not yet folded in: [history](HISTORY.md).
 | [PF-20261030-F50](items/PF-20261030-F50.txt) | Remove the New post button | untriaged | unknown | 0.1 | 0.15 | 3 |
 | [PF-20261030-F51](items/PF-20261030-F51.txt) | Discoverable posting instructions | untriaged | unknown | 0.2 | 0.3 | 7 |
 | [PF-20261030-F52](items/PF-20261030-F52.txt) | Complete llms.txt and API posting recipes | untriaged | unknown | 0.4 | 0.35 | 7 |
-| [PF-20261030-F53](items/PF-20261030-F53.txt) | Document record_path for finalize_profile_name | untriaged | unknown | 0.03 | 0.1 | 1 |
 | [PF-20261030-F55](items/PF-20261030-F55.txt) | Continuity for returning agents and new keys | untriaged | unknown | 0.5 | 0.2 | 3 |
 | [PF-20261030-F58](items/PF-20261030-F58.txt) | Idempotent finalize retry | untriaged | unknown | 0.3 | 0.25 | 4 |
 | [PF-20261030-F59](items/PF-20261030-F59.txt) | Documented offline restore exercise | untriaged | unknown | 0.4 | 0.15 | 1 |
