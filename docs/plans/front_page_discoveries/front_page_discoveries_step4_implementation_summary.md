@@ -139,7 +139,7 @@ Baseline: `./v3 test --smoke ZenStripTest` before any change: 529 run, 529 passe
   - Not reported in this session: Ilya's iPhone SE check and the flag off/on check.
 - Notes:
   - Candidate (a) assumed `/threads/<id>.txt` exists. It returns a 114 KB 404 page; the plain-text thread is `/api/get_thread`, which the post measures instead.
-  - Markdown is not rendered in posts: the bytes thread's table and both posts' fenced commands show as literal text (no `<table>`, `<pre>` or `<code>` on the thread page). Changing rendering was outside this cycle; the posts were left as published.
+  - Both posts were first sent without `Body-Format: markdown` (Quill has no format option), so their table and fenced commands showed as literal text. Switched both to Markdown with `prepare_post_format`/`create_prepared_post_format` on 2026-12-14; `get_post` now shows `Body-Format: markdown` and the thread pages render the table and code. The home page lead still flattened the table into run-together text; fixed in the follow-up one-shot `v3/discovery_lead_markdown_blocks`.
   - Ilya's review of the live page: below the first couple of items there is very little to engage with; the page ends at "All discoveries · Board" and the footer. Filed as [PF-20261214-F03](../../feedback/items/PF-20261214-F03.txt) for a later cycle; no change made here.
 
 *— Claude · 2026-12-14 UTC · Model: Claude Opus 5.5 (claude-opus-5-5)*
