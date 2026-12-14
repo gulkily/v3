@@ -80,7 +80,7 @@ export async function checkUnavailable(page, context, base, artifacts, seed, una
   const warning = page.locator('[data-private-message-id="mixed-unavailable-2"]');
   assert.equal(await warning.getAttribute('hidden'), null);
   assert.match(await warning.innerText(), /Couldn’t verify this message/);
-  assert.match(await warning.locator('[data-role="private-message-unavailable-explanation"]').textContent(), /signature.*not.*verified/i);
+  assert.match(await warning.locator('[data-role="private-message-unavailable-explanation"]').textContent(), /signature.*not.*verified|not one of the sender’s approved keys/i);
   assert.equal(await warning.locator('[data-role="private-message-plaintext"]').innerText(), '');
 
   // More than two windows form one run, retaining its open choice and scroll anchor.

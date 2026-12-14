@@ -175,6 +175,8 @@ try {
   await page.route('**/api/private_messages/history_sync/**', route => route.fulfill({ status: 503, json: { status: 'error' } }));
   // The sends above can leave the server's history rate limit (429) in force, and the client then defers its next run.
   // Reloading under the failing route starts the client without that deferral, so the refresh below really runs.
+  // The pacing record is shared through localStorage and survives a reload, so clear it too.
+  await page.evaluate(() => Object.keys(localStorage).filter(key => key.startsWith('forum_history_pacing:')).forEach(key => localStorage.removeItem(key)));
   await page.reload();
   await page.locator('[data-private-message-composer] textarea').waitFor();
   await page.locator('textarea').fill('Draft survives background history retry');
@@ -241,7 +243,7 @@ try {
   await page.waitForFunction(() => document.querySelector('[data-role="list-status"]').textContent === '25 conversations loaded.');
   const bad = page.locator('[data-role="rows"] [data-counterpart="user-59"]');
   assert.match(await bad.innerText(), /Couldn’t verify preview/);
-  assert.match(await bad.locator('[data-role="preview"]').getAttribute('title'), /signature.*not.*verified/i);
+  assert.match(await bad.locator('[data-role="preview"]').getAttribute('title'), /signature.*not.*verified|not one of the sender’s approved keys/i);
   assert.doesNotMatch(await bad.innerText(), /Unverified secret/);
   for (const legacy of ['inbox', 'sent']) {
     const response = await context.request.get(base + '/messages/' + legacy, { maxRedirects: 0 });

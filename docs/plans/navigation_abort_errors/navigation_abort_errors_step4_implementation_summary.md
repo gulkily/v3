@@ -5,7 +5,7 @@ Effort study: railspike-effort / v3/navigation_abort_errors; ledger [`docs/plans
 Extended estimates: enabled
 Branch: `navigation-abort-errors`, from `da2e83b` (Approved Step 3)
 Planning commits: Step 1 `ef3d0cd`, Step 2 `6305ba2`, Step 3 `da2e83b` (verified on `main`)
-Status: Stages 1–2 done
+Status: Stages 1–3 done
 
 **Cycle estimate: 0.65** (Step 4 entry: Step 3 projection reaffirmed, 2026-12-14, Claude, exposed)
 
@@ -49,5 +49,26 @@ Storage changes: none
 - Estimate details: original scope as planned, fewer caller edits; no revision.
 
 **Retrospective stage work: 0.15** — as planned.
+
+*— Claude · 2026-12-14 UTC · Model: claude-opus-5-5 (configured; serving model unverified)*
+
+## Stage 3 - Unread nav and existing checks
+
+**Original estimate: 0.10**
+
+- Changes:
+  - `inbox_unread.js`: the Unread nav count is a background request through `ForumRequest`, skips starting while leaving, and shows nothing for a quiet failure.
+  - `private_message_seen_recovery.mjs`: loses the quiet retry too, asserts it happened (two requests, same receipt), then the explicit Retry as before.
+  - Pre-existing failures found on `main` (`da2e83b`) and fixed:
+    - `private_message_list_browser.mjs`: the history-sync 503 check reloaded but kept the shared pacing record in `localStorage`, so the client stayed `waiting`; it now clears `forum_history_pacing:*` before the reload.
+    - `private_message_chat_recovery.mjs`, `private_message_list_browser.mjs`, `private_message_unavailable.mjs`: a signature by a key the sender hasn't approved now names the key (`private_message_reader.js`); the checks accept that wording.
+- Verification:
+  - `node tests/browser/private_message_list_browser.mjs` (Chromium 1243 via `CHROMIUM_PATH` default path): every check through `checkSeenRecovery` passes, including `checkUnreadApi`, `checkUnreadIndicators`, `checkSeenWindows`.
+  - `node tests/browser/inbox_unread.mjs`, `node tests/browser/nav_unread_outline.mjs`: pass.
+- Notes:
+  - **Not fixed, pre-existing:** `checkUnavailable` and `checkUnavailableRecovery` fail on `main` too, by a varying count (2 groups on `main`, 3–4 here). Cause found: each unreadable message looks up history recovery, the client paces those at 14 per 10 s, and `findCandidate` waits for its turn only once, so some of 20 or 50 unreadable messages show "History synchronization could not be loaded" instead of joining the group. Letting the lookup wait up to 30 s fixed `checkUnavailable` but made the 50-message history load take over 30 s, so it was reverted: how history recovery should pace many unreadable messages is a product choice for its own cycle. Logged in the follow-up checklist. The checks after it in the same script (`checkUnavailableSeen`, `checkUnavailableBoundaries`, the feature-flag checks) did not run.
+- Estimate details: revised understanding, not scope: the pre-existing failures took most of the stage.
+
+**Retrospective stage work: 0.25** — over the 0.10 estimate because of the pre-existing failures.
 
 *— Claude · 2026-12-14 UTC · Model: claude-opus-5-5 (configured; serving model unverified)*
