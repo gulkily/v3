@@ -954,3 +954,5 @@ and repair its navigation and affected references. See the
 - [Activity "Load more" keeps the list position](activity_load_more_position/activity_load_more_position_quickfix.md) — quickfix: Forte Activity's Load more no longer jumps the list to the end of the new rows (browser scroll anchoring on the button); the top row stays put (Dec 2026).
 - [Forte Activity header and browser-test docs](forte_activity_tidy/forte_activity_tidy_quickfix.md) — quickfix: Forte Activity drops the Activity/RSS header bar (RSS moves to the status bar; Access history keeps its header), and CONTRIBUTING explains running `tests/browser/` scripts (Dec 2026).
 - [Forte board list on the device](forte_device_list/forte_device_list_step1_solution_assessment.md) — staged: Forte draws its board list from list data kept on the device, with three panes on first paint (Step 1 approved, Option A; Dec 2026).
+
+- [Visitor statistics table fit](visitor_table_fit/visitor_table_fit_one_shot.md)
