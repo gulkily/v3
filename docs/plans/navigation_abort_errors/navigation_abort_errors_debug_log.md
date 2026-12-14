@@ -30,3 +30,19 @@ Attribution: Claude Opus 5.5 (claude-opus-5-5; configured, serving model unverif
 
 **Inapplicable instructions**
 - Documentation-only scope fields: application change.
+
+## 2026-12-14T03:05Z — Step 3 handoff
+Attribution: Claude Opus 5.5 (claude-opus-5-5; configured, serving model unverified)
+
+**Necessary/useful instructions**
+- Step 3 "replay each reported failure as acceptance evidence": Stage 4 replays both clicks, with Firefox's early abort simulated, and keeps Ilya's Firefox replay as the release check. Retain.
+- Key Risks "prefix usability risks High risk": the wrongly-marked-leaving case is the one that could hide real errors. Retain.
+
+**Redundant/unnecessary instructions**
+- No supported findings.
+
+**Inapplicable instructions**
+- Documentation-only contract fields: application change.
+
+**Uncertain assessments**
+- Reading the existing seen-recovery check showed it depends on the first lost request erroring; that changed the estimate. Step 3 doesn't ask to read existing tests, but it caught this.
