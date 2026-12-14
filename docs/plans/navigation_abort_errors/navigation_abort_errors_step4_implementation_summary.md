@@ -5,7 +5,7 @@ Effort study: railspike-effort / v3/navigation_abort_errors; ledger [`docs/plans
 Extended estimates: enabled
 Branch: `navigation-abort-errors`, from `da2e83b` (Approved Step 3)
 Planning commits: Step 1 `ef3d0cd`, Step 2 `6305ba2`, Step 3 `da2e83b` (verified on `main`)
-Status: Stages 1–3 done
+Status: Stages 1–4 done
 
 **Cycle estimate: 0.65** (Step 4 entry: Step 3 projection reaffirmed, 2026-12-14, Claude, exposed)
 
@@ -70,5 +70,27 @@ Storage changes: none
 - Estimate details: revised understanding, not scope: the pre-existing failures took most of the stage.
 
 **Retrospective stage work: 0.25** — over the 0.10 estimate because of the pre-existing failures.
+
+*— Claude · 2026-12-14 UTC · Model: claude-opus-5-5 (configured; serving model unverified)*
+
+## Stage 4 - Leaving-page browser check (replay)
+
+**Original estimate: 0.10**
+
+- Changes:
+  - New `tests/browser/private_message_leaving.mjs`, a self-contained page with the real scripts (failure details, the helper, Messages availability, Messages unread, Unread nav):
+    1. Holds both unread checks, clicks a conversation link, aborts the held requests at the click (what Firefox does), and reads the old page while the next load is pending: no Retry line, no unavailable state, no "Unread status unavailable", and no retries. The next page answers 204, so the load is abandoned and the page stays; after the leaving mark expires, a focus runs the checks normally.
+    2. Control: every request fails; after one quiet retry each (4 requests) both errors show as today; a `target="_blank"` click doesn't count as leaving.
+    3. One lost answer is retried quietly and the counts show.
+- Verification:
+  - `node tests/browser/private_message_leaving.mjs`: passes.
+  - Same check with `background_request.js` emptied (today's behaviour): fails at "No error for a request the click cut off", so it reproduces the bug.
+- Notes:
+  - Covers the unread checks (Ilya's first screenshot) end to end. The seen mark (second screenshot) shares the same path through `ForumPrivateMessageAvailability.request` and `ForumRequest.quiet`, covered by `BackgroundRequestTest` and the updated `checkSeenRecovery`, not by this replay; the conversation page needs the full server fixture.
+  - Chromium only. Release still waits on Ilya's replay in Firefox.
+  - The plan named `private_message_live_navigation.mjs` as well; it wasn't run (needs a running instance).
+- Estimate details: as planned.
+
+**Retrospective stage work: 0.15** — the abandoned-load (204) approach took a second try.
 
 *— Claude · 2026-12-14 UTC · Model: claude-opus-5-5 (configured; serving model unverified)*
