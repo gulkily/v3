@@ -2,7 +2,7 @@
 
 # Step 3: Development Plan — Front page discoveries
 
-Cycle: `v3/front_page_discoveries`. Step 1 approved (`84c3419`), Step 2 approved (`3a93a07`). Epic: [Discoveries checklist](../discoveries_checklist.md), item 1. Branch `plans/front-page-discoveries`; implementation moves to a feature branch at Step 4.
+Cycle: `v3/front_page_discoveries`. Step 1 approved (`84c3419`), Step 2 approved (`3a93a07`). Step 3 approved 2026-12-14 ("approved step 3"); the draft commit `482d44e`, made at the repository hook's request, does not count as approval. Epic: [Discoveries checklist](../discoveries_checklist.md), item 1. Branch `plans/front-page-discoveries`; implementation moves to a feature branch at Step 4.
 
 Debug mode: enabled
 
