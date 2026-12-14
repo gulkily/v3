@@ -2,7 +2,7 @@
 
 # Step 1: Solution Assessment — Front page discoveries
 
-Cycle: `v3/front_page_discoveries`. New cycle, planned by voice. Epic: [Discoveries checklist](../discoveries_checklist.md), item 1. Related: [zen_hero](../zen_hero/zen_hero_step1_solution_assessment.md), [site_purpose](../site_purpose/site_purpose_step1_solution_assessment.md), [Three Taps](../three_taps_checklist.md); feedback [PF-20261212-F02](../../feedback/items/PF-20261212-F02.txt) (Zen memes on the home page tire frequent visitors).
+Cycle: `v3/front_page_discoveries`. New cycle, planned by voice. Approved 2026-12-14 (Option B). Epic: [Discoveries checklist](../discoveries_checklist.md), item 1. Related: [zen_hero](../zen_hero/zen_hero_step1_solution_assessment.md), [site_purpose](../site_purpose/site_purpose_step1_solution_assessment.md), [Three Taps](../three_taps_checklist.md); feedback [PF-20261212-F02](../../feedback/items/PF-20261212-F02.txt) (Zen memes on the home page tire frequent visitors).
 
 Debug mode: enabled
 
@@ -62,6 +62,7 @@ Storage changes: none; discoveries are threads with a tag, which the read model 
 - Pro: frequent visitors stop getting the same Zen meme (PF-20261212-F02).
 - Con: a new page to keep looking final on first paint.
 - Revised: each discovery leads for 24 hours, then moves to the archive; the page's layout leaves room for Call it (item 2) and tonight's vote (item 4).
+- Revised: the discoveries page is a third value of a site profile's `homePage` setting in `SiteProfileRegistry.php`, beside `board` and `gallery`. ZenMemes sets it first; other sites keep their home page unless they opt in. A site with no discoveries yet falls back to its board.
 
 ## Option C — Hide the extras for visitors
 
@@ -78,12 +79,19 @@ Keep today's home page. For visitors, controls, the composer and the welcome car
 
 Option B. It is the only option where the first screen is entirely the thing that makes someone come back, and it settles the Zen meme complaint. The slice is viable on its own: the page, the tag rule, and an empty-state fallback to the board when no discovery exists yet.
 
-Open for Step 2: the tag's name; whether only approved members' tags count; and what leads the page after 24 hours with no new discovery. Whether Call it folds into this cycle or stays item 2 is open in the epic. Writing discoveries regularly is item 3, not this cycle.
+Open for Step 2: the tag's name; whether only approved members' tags count; and what leads the page after 24 hours with no new discovery. Whether Call it folds into this cycle or stays item 2 is open in the epic. Changing a site's home page from Tools, rather than in code, is a separate question for later ("this is fine for now"). Writing discoveries regularly is item 3, not this cycle.
 
 ### Study snapshots
 
 - 2026-12-14, intake and Step 1 handoff: **0.45** projected for Option B (new page, tag rule, empty state, board link changes, theme checks). Single exposed Claude rater, after source inspection; no pristine intake.
+- 2026-12-14, revision 2 (site profile setting, board fallback): **0.45** reaffirmed; it follows the gallery home page's pattern. Same rater.
 - 2026-12-14, revision: **0.45** reaffirmed. The 24-hour rule replaces the stale-discovery question rather than adding work; Call it and the rest moved to later epic items. Same rater.
 
 *— Claude · 2026-12-14 UTC · Model: Claude Opus 5.5 (claude-opus-5-5)*
 *— Revised by Claude · 2026-12-14 UTC · Model: Claude Opus 5.5 (claude-opus-5-5)*
+
+### Approval
+
+[2026-12-14, after asking where the home page setting lives; Ilya's words.] "this is fine for now, approved step 1". Option B as revised.
+
+Commit history disclosure: the repository's stop hook asked for untracked files to be committed and pushed, so two drafts were committed before approval, each labeled "Draft (not approved)" (`4678bc0`, then the revision). They do not count as approval; the approval commit follows them.

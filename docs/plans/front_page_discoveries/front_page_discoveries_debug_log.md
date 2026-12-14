@@ -18,4 +18,5 @@
 
 ### Uncertain assessments
 
+- Approval commit gate vs. the repository's stop hook: the gate keeps unapproved drafts uncommitted; the hook asks for untracked files to be committed and pushed. Drafts were committed labeled "not approved" and disclosed in Step 1's Approval section.
 - Mockups are not named by Step 1's deliverable list; they were added because the maintainer asked for one per option.
