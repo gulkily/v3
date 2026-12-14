@@ -67,3 +67,25 @@ Baseline: `./v3 test --smoke ZenStripTest` before any change: 529 run, 529 passe
 - Estimate details: original scope unchanged; uncertainty low; no revisions.
 
 *— Claude · 2026-12-14 UTC · Model: Claude Opus 5.5 (claude-opus-5-5)*
+
+## Stage 4 - The page
+
+**Original estimate: 0.12**
+**Retrospective stage work: 0.13**
+
+- Changes:
+  - New `src/ForumRewrite/Http/DiscoveriesPageController.php`: `applies()` (profile chooses discoveries, tags named, flag on) and `render(): ?string`, which returns null for no discoveries or any error (logged), so `/` shows the board. The lead's opening text comes from the root body: the title line is dropped if repeated, and paragraphs stop near 600 characters (`openingText()`).
+  - `src/ForumRewrite/Application.php`: a bare `/` with no view, sort, `with`, page or format goes to the controller after the gallery branch; otherwise the board as before.
+  - New `templates/pages/discoveries.php`: welcome card (`partials/visitor_intro.php`), the lead card or "No new discovery yet today.", earlier discoveries as board rows (`partials/thread_row.php`), then "All discoveries · Zen memes · Board". The Zen memes link shows only where the strip is on.
+  - `public/assets/site.css`: five rules for the lead and the two text lines, in theme variables only.
+  - `src/ForumRewrite/Http/BoardPageController.php`: `boardTitle()` made public so both pages share the title.
+  - New `tests/DiscoveriesHomeTest.php`: the lead, earlier rows, links and no composer; `/threads/`, `/?sort=` and `/?view=` stay the board; flag off and the `plain` site keep the board; a quiet day shows no lead; no approved discoveries shows the board; an error picking discoveries returns no page; opening text.
+- Verification:
+  - `./v3 test --smoke DiscoveriesHomeTest DiscoveriesTest BoardListTest GalleryPageTest ZenStripTest SiteProfileRegistryTest`: 563 run, 563 passed.
+- Notes:
+  - Caching (Key Risks): high-traffic mode saves `/` and treats a copy as fresh for 60 seconds (`HighTrafficCache`, `fresh_seconds`); the installed app's kept copy shows first and the network copy loads behind it. A stale lead lasts about a minute at most. Accepted, as planned.
+  - The mockup's Reply button was left out: the thread page has no reply anchor to link to, and the Read link already shows the reply count. Fewer controls, per the UI copy rules.
+  - First test version dropped `viewer_tags` to force an error, but the board needs that table too; replaced with a failing clock injected into the controller.
+- Estimate details: original scope unchanged; uncertainty medium (caching) resolved; no revisions.
+
+*— Claude · 2026-12-14 UTC · Model: Claude Opus 5.5 (claude-opus-5-5)*
