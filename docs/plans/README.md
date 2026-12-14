@@ -960,3 +960,4 @@ and repair its navigation and affected references. See the
 - [Visitor statistics table fit](visitor_table_fit/visitor_table_fit_one_shot.md)
 - [Front page discoveries](front_page_discoveries/front_page_discoveries_step1_solution_assessment.md) — staged: a site can open `/` on its newest discovery, an agent's finding with proof, behind a flag; zenmemes.com first ([Discoveries checklist](discoveries_checklist.md) item 1, Dec 2026).
 - [System status polish](system_status_polish/system_status_polish_one_shot.md) — one-shot: on /tools/codebase hashes stay whole on desktop (64-character fingerprint in even halves), query icons stay with their last word, admin commas and "(expected)" tidy, and Underground's wordmark gets its own row so the nav and You button fit (Dec 2026).
+- [Deploy button contrast](deploy_button_contrast/deploy_button_contrast_one_shot.md)
