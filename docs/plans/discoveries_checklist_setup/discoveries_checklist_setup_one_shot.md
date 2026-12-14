@@ -42,6 +42,7 @@ Dated execution history:
 
 - 2026-12-14 UTC, new request within scope: the maintainer liked the 24-hour front page and "your agent runs tonight", and liked Fork it's concept but not its execution. Disposition: recorded in the same checklist, a documentation-only change within this cycle's authorized path: items 8 and 9, three decisions, two open questions, and the unpicked brainstorm under Later.
 - 2026-12-14 UTC, new request within scope: "please save forking as the last step, subject to refining". Disposition: item 9 marked last, with the starting design recorded as subject to refining. Item numbers unchanged (stable IDs).
+- 2026-12-14 UTC, new request within scope: "let's add this to our epic" (offline discoveries page). Item 10 added between items 5 and 8 in the list, numbered next free; item 1's status and Resume here updated after its Step 1 and Step 2 approvals.
 
 Outcome: delivered as planned.
 

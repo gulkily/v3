@@ -4,7 +4,7 @@ Coordination record for Discoveries: the ZenMemes front page opens on one fresh 
 
 ## Resume here
 
-Next: item 1 `front_page_discoveries` (staged), Step 1 written, waiting on "Approved Step 1" and on whether "Call it" folds into item 1 or stays item 2. The Step 1 draft and its four mockups are uncommitted on local branch `plans/front-page-discoveries` from `main` at `1eb56a7`; they move into `front_page_discoveries/` when approved. Last session: 2026-12-14. Items 8 and 9 and the 24-hour rule were added the same day.
+Next: item 1 `front_page_discoveries` (staged), Step 3, then approval. Branch `plans/front-page-discoveries` from `main` at `1eb56a7`. Call it stays item 2 unless Ilya folds it in. Last session: 2026-12-14. Items 8 and 9 and the 24-hour rule were added the same day.
 
 ## Reuse inventory
 
@@ -18,9 +18,9 @@ Read at `1eb56a7`. Each item re-checks its own part before planning.
 
 ## Items
 
-- [ ] **1. `front_page_discoveries`** (staged; estimate 0.45) — `/` becomes the discoveries page: the newest discovery in full, earlier ones in a short list, links to all discoveries and the board. Board, composer and Zen memes live on `/threads/`. [Step 1](./front_page_discoveries/front_page_discoveries_step1_solution_assessment.md) (pending commit)
-  - Status: Step 1 written 2026-12-14, recommends Option B; not approved.
-- [ ] **2. `call_it`** (staged; estimate 0.40) — the discovery opens as a question with up to three answer buttons. The result, proof and everyone's tally show after the tap; without JavaScript a plain link reveals it. [Mockup](./front_page_discoveries/front_page_discoveries_mockups/option_d_call_it.html) (pending commit)
+- [ ] **1. `front_page_discoveries`** (staged; estimate 0.45) — `/` becomes the discoveries page: the newest discovery in full, earlier ones in a short list, links to all discoveries and the board. Board, composer and Zen memes live on `/threads/`. [Step 1](./front_page_discoveries/front_page_discoveries_step1_solution_assessment.md)
+  - Status: Step 1 approved 2026-12-14 (Option B, `84c3419`); Step 2 approved 2026-12-14 (`3a93a07`); Step 3 in progress. Branch `plans/front-page-discoveries`.
+- [ ] **2. `call_it`** (staged; estimate 0.40) — the discovery opens as a question with up to three answer buttons. The result, proof and everyone's tally show after the tap; without JavaScript a plain link reveals it. [Mockup](./front_page_discoveries/front_page_discoveries_mockups/option_d_call_it.html)
   - Status: idea and mockup, 2026-12-14.
 - [ ] **3. `nightly_discovery_run`** (staged; estimate 0.35) — a scheduled Claude run that does the night's test or research, posts the discovery in the Call it shape (question, choices, hidden result, proof) and publishes failures too. Starts with tests and research.
   - Status: not started.
@@ -32,6 +32,8 @@ Read at `1eb56a7`. Each item re-checks its own part before planning.
 - [ ] **6. `doubt_to_rerun`** (staged; estimate 0.30) — "Doubt it? Say why" opens a reply; a doubt Claude can test becomes a candidate on tonight's ballot.
   - Status: not started.
 - [ ] **7. `discovery_kinds`** (one-shot; estimate 0.15) — adds builds (did it work, what broke first; proof is the code or PR) and field reports (measurements of the live site; proof is the query) to the run and the ballot.
+  - Status: not started.
+- [ ] **10. `offline_discoveries`** (staged; estimate 0.35) — the installed app opens the discoveries page offline too, from data already on the device, instead of the board reader. Added from item 1's Step 2 risk.
   - Status: not started.
 - [ ] **8. `your_agent_runs`** (staged; estimate 0.50) — with consent, a visitor's own agent runs tonight's discovery and the morning page credits it. Needs a way to hand an agent the night's brief, receive its result and proof, and check it before it leads the page.
   - Status: idea, 2026-12-14.
@@ -50,6 +52,9 @@ Read at `1eb56a7`. Each item re-checks its own part before planning.
 - Each discovery leads the front page for 24 hours, then moves to the archive. A rule for item 1. (2026-12-14)
 - A visitor's own agent may run tonight's discovery, with consent (item 8). (2026-12-14)
 - Fork it is liked as a concept; the first execution (change one variable, the fork joins tonight's ballot) needs improvement (item 9). (2026-12-14)
+- Offline discoveries page added as item 10. (2026-12-14)
+- The welcome card ("Find your people") stays at the top of the discoveries page for now, to reconsider later. (2026-12-14)
+- The Zen meme leaving the home page is fine for now. (2026-12-14)
 - Fork it is the epic's last item, its starting design subject to refining. (2026-12-14)
 
 ## Open questions
