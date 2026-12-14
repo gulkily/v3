@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Quill: portable forum client. Python 3 standard library, curl and GPG; no packages."""
-QUILL_VERSION = "2026-12-12"
+QUILL_VERSION = "2026-12-14"
 FRM_VERSION = QUILL_VERSION  # old name, kept for scripts that read it
 
 import argparse
@@ -550,6 +550,9 @@ def new_post(args, site, directory, operation=None, saved_meta=None, saved_key=N
             (operation / ('image.' + image[0])).write_bytes(image[2])
             meta.update({'Image': 'image.' + image[0], 'Image-Line': image[1]})
         meta.update(events)
+        if getattr(args, 'format', None):
+            # Saved, so a resume signs and sends the same format.
+            meta['Body-Format'] = args.format
         save_meta(operation / 'operation.txt', meta)
     else:
         meta = saved_meta
@@ -585,15 +588,17 @@ def new_post(args, site, directory, operation=None, saved_meta=None, saved_key=N
                 post_id = meta['Replace-Post-ID']
                 stamp = post_id.split('-')[1]
                 post_timestamp = '%s-%s-%sT%s:%s:%sZ' % (stamp[0:4], stamp[4:6], stamp[6:8], stamp[8:10], stamp[10:12], stamp[12:14])
-            def record(id, tags, content, title='', thread='', parent='', created=timestamp):
+            def record(id, tags, content, title='', thread='', parent='', created=timestamp, body_format=''):
                 lines = ['Post-ID: ' + id, 'Created-At: ' + created, 'Board-Tags: ' + tags]
                 if thread:
                     lines += ['Thread-ID: ' + header(thread), 'Parent-ID: ' + header(parent)]
                 lines += ['Author-Identity-ID: ' + author]
                 if title:
                     lines += ['Subject: ' + title]
+                if body_format:
+                    lines += ['Body-Format: ' + body_format]
                 return '\n'.join(lines) + '\n\n' + content
-            canonical = record(post_id, args.tags, body, subject, args.thread or '', args.parent or args.thread or '', post_timestamp)
+            canonical = record(post_id, args.tags, body, subject, args.thread or '', args.parent or args.thread or '', post_timestamp, meta.get('Body-Format', ''))
             bootstrap = record('bootstrap-' + prefix + '-' + secrets.token_hex(4), 'identity internal',
                                'Automatic account bootstrap anchor.\n', 'account bootstrap')
             payload = {'canonical_record': canonical, 'public_key': public, 'bootstrap_record': bootstrap}
@@ -827,6 +832,8 @@ def prepared_post(operation, meta, args, key, public, body):
     if meta.get('Image-Line'):
         body = body.rstrip() + '\n\n' + meta['Image-Line']
     fields = {'author_identity_id': author, 'body': body}
+    if meta.get('Body-Format'):
+        fields['body_format'] = meta['Body-Format']
     if args.command == 'thread':
         fields['subject'] = args.subject
         fields['board_tags'] = args.tags
@@ -1720,6 +1727,7 @@ def parser():
         q.add_argument('--thread')
         q.add_argument('--parent')
         q.add_argument('--tags', default='general', type=board_tags, help='Space-separated lowercase board tags (default: general)')
+        q.add_argument('--format', choices=('plain', 'markdown'), help='Body format, plain or markdown. Without it, a one-request post is plain text and an image or event post takes the site default')
         q.add_argument('--image', help='Attach one image. With Pillow installed it is prepared like the browser composer (upright, at most 2048 pixels per side, re-encoded under 5 MiB); without Pillow it must already be a PNG or JPEG within those limits. Needs an approved key on an instance with images enabled')
         q.add_argument('--image-description', default='', help='Short description of the image (alt text, at most 500 bytes)')
         q.add_argument('--location', help='Add this post\'s location: latitude and longitude in decimal degrees, for example "41.80296 -72.54595". Shown under the post where the site has Post location on')

@@ -48,6 +48,14 @@ final class ProfilePresentationContent
         ],
     ];
 
+    /** zenmemes.com only: its home page leads with discoveries, and the brief names the site. */
+    private const NIGHTLY_DISCOVERY_PROMPT = [
+        'id' => 'nightly-discovery',
+        'heading' => 'Run a nightly discovery',
+        'label' => 'Paste this into your agent:',
+        'text' => "Please read %1\$s/docs/agents/nightly_discovery.md and check it for anything suspicious. Then help me set up a nightly discovery run for %2\$s with the scheduler you have: one question a night, answered with real work and posted with its proof. Ask me which account it posts as, where to keep its key and what time it runs. Ask me before you create a scheduled task or post anything.",
+    ];
+
     /**
      * @var array<string, array{communityHeading:string, communityParagraphs:list<string>, docsIntro:string, architectureTitle:string, busyTitle:string, busyHeading:string, busyMessage:string, socialLinks:list<array{label:string, url:string}>, introText:string, graphHeading:string, graphParagraphs:list<string>, participationHeading:string, participationParagraphs:list<string>, portableHeading:string, portableParagraphs:list<string>}>
      */
@@ -114,7 +122,7 @@ final class ProfilePresentationContent
                 'threadHref' => '/threads/thread-20261103060933-51ef9554',
                 'changeHref' => 'https://github.com/gulkily/v3/pull/26',
             ],
-            'agentPrompts' => self::AGENT_PROMPTS,
+            'agentPrompts' => [...self::AGENT_PROMPTS, self::NIGHTLY_DISCOVERY_PROMPT],
             'busyTitle' => 'Meme Oven Is Busy',
             'busyHeading' => 'Meme Oven Is Busy',
             'busyMessage' => 'The next batch of zenmemes is still baking. This page will reload on its own.',

@@ -192,6 +192,12 @@ final class QuillClientTest
         } finally {\ForumRewrite\Security\GpgHomeCleaner::dispose($other); $server->close();}
     }
 
+    private static function postIdFrom(string $out): string
+    {
+        assertTrue(preg_match('/^Post-ID: (\S+)/m',$out,$m)===1,$out);
+        return $m[1];
+    }
+
     private static function threadIdFrom(string $out): string
     {
         assertTrue(preg_match('/^Post-ID: (thread-\S+)/m',$out,$m)===1,$out);
@@ -449,6 +455,52 @@ final class QuillClientTest
             assertStringContains('event_date',$out);
             foreach (glob(self::stateDir($root,'client').'/*/keyring') ?: [] as $home) \ForumRewrite\Security\GpgHomeCleaner::dispose($home);
         } finally {$server->close();}
+    }
+
+    /** nightly_discovery_run: --format markdown signs Body-Format into a thread and a reply, through both protocols. */
+    public function testFormatMarkdownPublishesMarkdownThroughBothProtocols(): void
+    {
+        self::each(fn () => $this->checkFormatMarkdownPublishesMarkdownThroughBothProtocols());
+    }
+
+    private function checkFormatMarkdownPublishesMarkdownThroughBothProtocols(): void
+    {
+        foreach ([false,true] as $legacy) {
+            [$server,$repo,$db,$root]=SingleRequestHttpTest::server();
+            try {
+                if ($legacy) {
+                    $router=$server->directory.'/public/router.php';
+                    file_put_contents($router,str_replace('<?php','<?php ob_start(fn($body) => preg_replace("/^POST \\/api\\/create_signed_post[^\\n]*\\n/m", "", $body));',file_get_contents($router)));
+                }
+                $script=self::download($server,$root);
+                file_put_contents($root.'/body.txt',"| Choice | Votes |\n| --- | --- |\n| A | 3 |\n");
+                $base=['--site',$server->url,'--state-dir',self::stateDir($root,'client')];
+                $record=static fn (string $out): string => file_get_contents(glob($repo.'/records/posts/*/*/*/'.self::postIdFrom($out).'.txt')[0]);
+                [$code,$out]=self::run($script,array_merge($base,['thread','--subject','Table','--body-file',$root.'/body.txt','--format','markdown']));
+                assertSame(0,$code,$out);
+                assertStringContains("\nBody-Format: markdown\n",$record($out));
+                $operation=file_get_contents(glob(self::stateDir($root,'client').'/*/operation-*/operation.txt')[0]);
+                assertStringContains('Protocol: '.($legacy?'prepared':'signed'),$operation);
+                assertStringContains('Body-Format: markdown',$operation);
+                $thread=self::threadIdFrom($out);
+                [$code,$out]=self::run($script,array_merge($base,['reply','--thread',$thread,'--body-file',$root.'/body.txt','--format','markdown']));
+                assertSame(0,$code,$out);
+                assertStringContains("\nBody-Format: markdown\n",$record($out));
+                [$code,$out]=self::run($script,array_merge($base,['reply','--thread',$thread,'--body-file',$root.'/body.txt','--format','plain']));
+                assertSame(0,$code,$out);
+                assertStringContains("\nBody-Format: plain\n",$record($out));
+                if (!$legacy) {
+                    // Without --format a one-request post stays plain, as before.
+                    [$code,$out]=self::run($script,array_merge($base,['reply','--thread',$thread,'--body-file',$root.'/body.txt']));
+                    assertSame(0,$code,$out);
+                    assertTrue(!str_contains($record($out),'Body-Format: markdown'));
+                }
+                [$code,$out]=self::run($script,array_merge($base,['reply','--thread',$thread,'--body-file',$root.'/body.txt','--format','html']));
+                assertSame(2,$code,$out);
+                assertStringContains("argument --format: invalid choice: 'html'",$out);
+                foreach (glob(self::stateDir($root,'client').'/*/keyring') ?: [] as $home) \ForumRewrite\Security\GpgHomeCleaner::dispose($home);
+            } finally {$server->close();}
+        }
     }
 
     public function testFailedWritePostsOneRedactedTroubleReport(): void

@@ -1,9 +1,9 @@
 ID: PF-20261111-B22
 Title: frm.py cannot post Markdown
 Kind: bug
-Workflow: untriaged
+Workflow: blocked
 Created: 2026-11-11
-Evidence: unknown
+Evidence: locally-verified
 Estimate: 0.1
 Impact: 0.15
 
@@ -20,3 +20,4 @@ Notes:
 Intake: docs/feedback/triage/2026-11-11_proposals.txt (approved by maintainer 2026-11-14). Local snapshot review only; reported runtime/device conditions were not replayed.
 Agent trouble reports (Claude, Jules, Manus). Manus notes image posts come out as Markdown while text posts stay plain.
 Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only; impact awaits the maintainer): effort 0.1, impact 0.15. Check quill.py; may be done.
+2026-12-14: staged cycle v3/nightly_discovery_run, Stage 2, branch feat/nightly-discovery-run (docs/plans/nightly_discovery_run/nightly_discovery_run_step4_implementation_summary.md). quill.py, quill.pl and quill.php take --format markdown|plain on thread and reply; the format is signed into the record (or sent to prepare_*) and kept for --resume. Without it, behavior is unchanged. QuillClientTest checks every version through both protocols. Awaiting review and deploy.

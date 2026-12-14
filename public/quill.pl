@@ -1,5 +1,5 @@
 #!/usr/bin/env perl
-our $QUILL_VERSION = '2026-12-12';
+our $QUILL_VERSION = '2026-12-14';
 
 # quill.pl: portable forum client. Core Perl 5.10+, curl and GPG; no CPAN modules.
 # One of three versions (quill.py, quill.php, quill.pl) with the same commands, output,
@@ -972,6 +972,10 @@ sub NewPost { # $args, $site, $directory, $operation, \%savedMeta, \%savedKey ; 
 			$meta->{'Image-Line'} = $image->[1];
 		}
 		%$meta = (%$meta, %$events);
+		if ($args->{'format'}) {
+			# Saved, so a resume signs and sends the same format.
+			$meta->{'Body-Format'} = $args->{'format'};
+		}
 		SaveMeta("$operation/operation.txt", $meta);
 	} else {
 		$meta = $savedMeta;
@@ -1051,9 +1055,9 @@ sub SignedPost { # $args, $site, $operation, \%meta, \%key, $author, $public, $o
 			substr($stamp, 8, 2), substr($stamp, 10, 2), substr($stamp, 12, 2));
 	}
 	my $thread = $args->{'thread'} || '';
-	my $canonical = Record($postId, $args->{'tags'}, $body, $subject, $thread, $args->{'parent'} || $thread, $postTimestamp, $author);
+	my $canonical = Record($postId, $args->{'tags'}, $body, $subject, $thread, $args->{'parent'} || $thread, $postTimestamp, $author, $meta->{'Body-Format'} || '');
 	my $bootstrap = Record('bootstrap-' . $prefix . '-' . RandomHex(4), 'identity internal',
-		"Automatic account bootstrap anchor.\n", 'account bootstrap', '', '', $timestamp, $author);
+		"Automatic account bootstrap anchor.\n", 'account bootstrap', '', '', $timestamp, $author, '');
 	my %payload = ('canonical_record' => $canonical, 'public_key' => decode('UTF-8', $public), 'bootstrap_record' => $bootstrap);
 	for my $name (sort keys %payload) {
 		WriteText("$operation/$name.txt", $payload{$name});
@@ -1066,7 +1070,7 @@ sub SignedPost { # $args, $site, $operation, \%meta, \%key, $author, $public, $o
 	SavePayload($operation, $meta, '/api/create_signed_post', \%payload, 'ready');
 } # SignedPost()
 
-sub Record { # $id, $tags, $content, $title, $thread, $parent, $created, $author ; a canonical post record
+sub Record { # $id, $tags, $content, $title, $thread, $parent, $created, $author, $bodyFormat ; a canonical post record
 	my $id = shift;
 	my $tags = shift;
 	my $content = shift;
@@ -1075,6 +1079,7 @@ sub Record { # $id, $tags, $content, $title, $thread, $parent, $created, $author
 	my $parent = shift;
 	my $created = shift;
 	my $author = shift;
+	my $bodyFormat = shift;
 	my @lines = ('Post-ID: ' . $id, 'Created-At: ' . $created, 'Board-Tags: ' . $tags);
 	if ($thread ne '') {
 		push @lines, 'Thread-ID: ' . HeaderValue($thread), 'Parent-ID: ' . HeaderValue($parent);
@@ -1082,6 +1087,9 @@ sub Record { # $id, $tags, $content, $title, $thread, $parent, $created, $author
 	push @lines, 'Author-Identity-ID: ' . $author;
 	if ($title ne '') {
 		push @lines, 'Subject: ' . $title;
+	}
+	if ($bodyFormat ne '') {
+		push @lines, 'Body-Format: ' . $bodyFormat;
 	}
 	return join("\n", @lines) . "\n\n" . $content;
 } # Record()
@@ -1300,6 +1308,7 @@ sub PreparedPost { # $operation, \%meta, $args, \%key, $public, $body ; register
 		$body .= "\n\n" . $meta->{'Image-Line'};
 	}
 	my %fields = ('author_identity_id' => $author, 'body' => $body);
+	$fields{'body_format'} = $meta->{'Body-Format'} if $meta->{'Body-Format'};
 	if ($args->{'command'} eq 'thread') {
 		$fields{'subject'} = $args->{'subject'};
 		$fields{'board_tags'} = $args->{'tags'};
@@ -2287,6 +2296,7 @@ thread and reply options:
   --thread ID          Thread to reply to
   --parent ID          Post to reply under (default: the thread)
   --tags TAGS          Space-separated lowercase board tags (default: general)
+  --format FORMAT      Body format, plain or markdown. Without it, a one-request post is plain text and an image or event post takes the site default
   --image FILE         Attach one already-prepared PNG or JPEG (at most 2048 pixels per side and 5 MiB); metadata is removed. Needs an approved key on an instance with images enabled
   --image-description TEXT  Short description of the image (alt text, at most 500 bytes)
   --event-date DATE    thread only: make it a calendar event starting YYYY-MM-DD (needs event support on the site; the server checks the values)
@@ -2373,7 +2383,7 @@ sub ParseArguments { # @argv ; options and command as a hash, in quill.py's argu
 	my %valued;
 	my @positional;
 	if ($command eq 'thread' || $command eq 'reply') {
-		%valued = map { $_ => 1 } ('body-file', 'resume', 'replace', 'subject', 'thread', 'parent', 'tags', 'image', 'image-description', 'name', 'signing-key', 'gpg-home', 'report-thread');
+		%valued = map { $_ => 1 } ('body-file', 'resume', 'replace', 'subject', 'thread', 'parent', 'tags', 'format', 'image', 'image-description', 'name', 'signing-key', 'gpg-home', 'report-thread');
 		@valued{map { 'event-' . $_ } ('date', 'end-date', 'time', 'end-time', 'location', 'link')} = (1) x 6 if $command eq 'thread';
 		%flags = ('no-report' => 1);
 		%args = (%args, 'subject' => '', 'tags' => 'general', 'image_description' => '', 'name' => 'frm-agent', 'report_thread' => Setting('REPORT_THREAD'));
@@ -2449,6 +2459,9 @@ sub ParseArguments { # @argv ; options and command as a hash, in quill.py's argu
 		my $tags = BoardTags($args{'tags'});
 		UsageError('argument --tags: tags must be lowercase words (a-z, 0-9, -) separated by spaces, not identity') if !defined($tags);
 		$args{'tags'} = $tags;
+	}
+	if (exists($args{'format'}) && $args{'format'} ne 'plain' && $args{'format'} ne 'markdown') {
+		UsageError("argument --format: invalid choice: '$args{'format'}' (choose from 'plain', 'markdown')");
 	}
 	$args{'with_user'} = delete($args{'with'}) if exists($args{'with'});
 	# Text options are decoded; paths stay bytes so files with any name open as given.
