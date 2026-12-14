@@ -59,3 +59,24 @@ Original stage estimates (Step 3): S1 0.05, S2 0.12, S3 0.10, S4 0.05, S5 0.08, 
   - `--location` exists only in `quill.py`. That is an existing gap, not this stage's.
 
 *— Claude · 2026-12-14 UTC · Model: claude-opus-5-5*
+
+## Stage 3 - Run brief and candidate list
+
+**Original estimate: 0.10**
+**Retrospective: 0.10**
+
+- Changes:
+  - New [run brief](../../agents/nightly_discovery.md): set up, pick a question, do the work, write the two posts, post, report a failure, and a Claude Code section built on Stage 1's observations. Written for any agent.
+  - New [candidate list](../../discoveries/candidates.txt): ten `Key: value` blocks of mixed topics (sorting, SQLite, compression, ID collisions, gpg speed, code age, pi, hashing, reply times, the feedback backlog), each answerable from the sandbox, this repository or zenmemes.com. **Ilya reviews these in the PR.**
+  - New concept entry [nightly discovery run](../../concepts/nightly_discovery_run.md); the brief is linked from `docs/agents/README.md`.
+- Verification:
+  - Dry run in this session, without posting: `/api/list_index` read (1,974 lines); the duplicate check picked c001 as tonight's question; `/api/report_thread` named the report thread; `quill.py read` shows `Body-Format`. Passed.
+  - The brief's key commands, with a throwaway seed: derivation in 0.03 s, `secret keys imported: 1`; seed, key and keyring deleted. Passed.
+  - Links in the three new or changed documents resolve; `git diff --check` clean. Passed.
+- Notes:
+  - Two corrections during the stage. c003 first assumed post records in this repository; they live in each site's content repository, so it now fetches posts from zenmemes.com. c004's choices didn't bracket the true answer (about 1 in 8,600), so they were widened.
+  - The brief uses the `#discovery` line, not `--tags`: the live discoveries have board tag `general` plus that line, and they lead `/`.
+  - Not yet known: whether the cloud sandbox has `bzip2`, `xz` and `sha256sum` (c003, c008). Stage 5's first run will show it.
+  - Step 1 of the brief downloads Quill from zenmemes.com, which has `--format` only after this branch is deployed. Stage 5 depends on that deploy.
+
+*— Claude · 2026-12-14 UTC · Model: claude-opus-5-5*
