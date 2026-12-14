@@ -17,6 +17,7 @@ $backlogLinks = static function (array $options) use ($e): string {
 ?>
 <section class="stack backlog-page">
   <h1 class="visually-hidden">Backlog</h1>
+  <nav class="board-filter backlog-filter" aria-label="Backlog view"><a class="nav-link is-active" href="/backlog" aria-current="true">Items</a><a class="nav-link" href="/backlog/plans">Plans</a></nav>
 <?php if ($backlogUnknownWords !== []): ?>
   <p class="feedback" role="status">Not understood, so the default is shown: <?= $e(implode(', ', $backlogUnknownWords)) ?></p>
 <?php endif; ?>

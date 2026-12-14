@@ -70,9 +70,9 @@ Start claims the items, so the page and other agents see who holds them. Plans: 
 
 The plans in `docs/plans/backlog/` as their own list.
 
-- [ ] "Parked plans" tab on `/backlog`, listing each plan with its last step
+- [x] "Parked plans" tab on `/backlog`, listing each plan with its last step: built as the Plans view (`/backlog/plans`, every unfinished cycle with parked ones grouped), [one-shot](backlog_parked/backlog_parked_one_shot.md), 2026-12-14
 - [ ] "Continue this cycle" prompt for a plan
-- [ ] The same list in `/backlog.txt` and `./v3 feedback list`
+- [ ] The same list in `/backlog.txt` and `./v3 feedback list` (it is in `/backlog/plans.txt` and `./v3 plans open`)
 - [ ] Decide whether parked plans can be claimed like items
 - [ ] PR opened, merged, deployed
 - [ ] Maintainer accepts
