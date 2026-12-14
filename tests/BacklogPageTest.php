@@ -25,6 +25,7 @@ final class BacklogPageTest
         $this->withSite(false, function (Application $application): void {
             assertStringContains('Not Found', $this->render($application, '/backlog'));
             assertStringNotContains('href="/backlog"', $this->render($application, '/tools/'));
+            assertStringContains('Not Found', $this->render($application, '/backlog/plans'));
         });
     }
 
@@ -47,6 +48,29 @@ final class BacklogPageTest
         });
     }
 
+    public function testPlansViewListsUnfinishedCyclesFromThisCheckout(): void
+    {
+        $this->withSite(true, function (Application $application): void {
+            assertStringContains('href="/backlog/plans">Plans</a>', $this->render($application, '/backlog'), 'The item list links to the plans view.');
+            $cycles = \ForumRewrite\Plans\OpenCycles::scan(dirname(__DIR__));
+            $html = $this->render($application, '/backlog/plans');
+            assertStringContains('aria-current="true">Plans</a>', $html);
+            assertStringContains('/assets/backlog.', $html);
+            assertSame(count($cycles), substr_count($html, 'class="backlog-row"'), 'One row per open cycle.');
+            $parked = array_values(array_filter($cycles, static fn (array $c): bool => $c['state'] === 'parked'));
+            if ($parked !== []) {
+                assertStringContains('<summary>Parked (' . count($parked) . ')</summary>', $html, 'Parked cycles sit in a closed group.');
+            }
+            $first = $cycles[0] ?? null;
+            if ($first !== null) {
+                assertStringContains('href="' . \ForumRewrite\Docs\PlatformDocsCatalog::routeForPath($first['path']) . '"', $html, 'A cycle links to its latest step.');
+            }
+            $text = $this->raw($application, '/backlog/plans.txt');
+            assertStringContains(count($cycles) . ' open cycles, oldest first', $text);
+            assertStringContains('/backlog/plans.txt', $this->raw($application, '/llms.txt'));
+        });
+    }
+
     public function testSortAndFilterLinksUseReadableWords(): void
     {
         $this->withSite(true, function (Application $application): void {
@@ -66,7 +90,7 @@ final class BacklogPageTest
             assertStringNotContains('data-workflow="untriaged"', $bugs);
             preg_match_all('/href="(\/backlog[^"]*)"/', $bugs, $links);
             foreach ($links[1] as $link) {
-                assertSame(1, preg_match('/^\/backlog(\.txt|\/PF-\d{8}-[FBO]\d{2,})?(\?[a-z=&;-]+)?$/', $link), 'Readable words or an item page only: ' . $link);
+                assertSame(1, preg_match('/^\/backlog(\.txt|\/plans|\/PF-\d{8}-[FBO]\d{2,})?(\?[a-z=&;-]+)?$/', $link), 'Readable words, the plans view or an item page only: ' . $link);
             }
         });
     }

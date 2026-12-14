@@ -11,6 +11,8 @@ use ForumRewrite\Feedback\BacklogText;
 use ForumRewrite\Feedback\FeedbackBacklog;
 use ForumRewrite\Feedback\FeedbackItem;
 use ForumRewrite\Feedback\FeedbackItemCheck;
+use ForumRewrite\Docs\PlatformDocsCatalog;
+use ForumRewrite\Plans\OpenCycles;
 use ForumRewrite\ReadModel\ReadModelMetadata;
 use ForumRewrite\ReadModel\ThreadRepository;
 use ForumRewrite\SiteProfileRegistry;
@@ -86,6 +88,51 @@ final class BacklogPageController
             'backlogClaimsThread' => $claims === null ? null : SiteProfileRegistry::backlogClaimsThread(),
         // The signing scripts are only needed where a Release button is drawn.
         ], 'Backlog', 'tools', array_filter(array_column($rows, 'release_post')) === [] ? [] : self::CLAIM_SCRIPTS);
+    }
+
+    /**
+     * /backlog/plans: Railspike cycles in this checkout's docs/plans with no Step 4
+     * summary or one-shot record, as ./v3 plans open lists them, grouped by their
+     * Status: line. Parked ones sit closed under the open groups.
+     */
+    public function plans(): string
+    {
+        $groups = [];
+        foreach (OpenCycles::GROUPS as $state => $title) {
+            $rows = [];
+            foreach ($this->openCycles() as $cycle) {
+                if ($cycle['state'] !== $state) {
+                    continue;
+                }
+                $rows[] = [
+                    'cycle' => $cycle['cycle'],
+                    'step' => $cycle['step'],
+                    'updated' => $cycle['updated'],
+                    'status' => $cycle['status'],
+                    'href' => PlatformDocsCatalog::routeForPath($cycle['path']),
+                ];
+            }
+            if ($rows !== []) {
+                $groups[] = ['state' => $state, 'title' => $title, 'rows' => $rows];
+            }
+        }
+
+        return $this->routeServices->renderPageTemplate('backlog_plans.php', [
+            'planGroups' => $groups,
+            'backlogVersion' => substr(ReadModelMetadata::repositoryHead($this->projectRoot), 0, 12),
+        ], 'Plans in progress', 'tools');
+    }
+
+    /** /backlog/plans.txt: the same list as ./v3 plans open --text. */
+    public function plansText(): string
+    {
+        return OpenCycles::render($this->openCycles(), true);
+    }
+
+    /** @return list<array{cycle:string,step:int,state:string,status:string,path:string,updated:string,branch:string}> */
+    private function openCycles(): array
+    {
+        return OpenCycles::cached($this->projectRoot, ReadModelMetadata::repositoryHead($this->projectRoot));
     }
 
     /** An item's own page. */
