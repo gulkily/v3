@@ -14,3 +14,9 @@ Study: P2 R1 v1, single exposed Codex rater, pristine intake missing. **Cycle es
 Resumed after workspace loss. Recreate the tested Sticker active pair and Arena hover exclusion from the original cycle on 835c31a.
 
 *Codex · 2026-12-14 UTC*
+
+## Closeout
+
+Planning commit cc3c77e. Extended Sticker's existing active color pair and Arena's hover exclusion to the shared primary action, including rollback and return confirmations. Secondary buttons and header unchanged.
+
+[Browser evidence](deploy_button_contrast_debug_log.md) covers all 28 concrete built-ins. On the original checkout ./v3 test DeployPageTest passed 9/9. ./v3 test --smoke DeployPageTest passed 525/533 with six GPG failures, one HTTP retry assertion and unavailable SimpleXML. Full suite omitted per project policy. Compared CSS and template changes since 1eb56a7. New rules concern discoveries, the Underground header and codebase details. Tests were not rerun on the refreshed checkout. Live operator verification pending release. P2 R1 retrospective 0.08.
