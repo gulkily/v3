@@ -5,7 +5,7 @@ Effort study: railspike-effort / v3/navigation_abort_errors; ledger [`docs/plans
 Extended estimates: enabled
 Branch: `navigation-abort-errors`, from `da2e83b` (Approved Step 3)
 Planning commits: Step 1 `ef3d0cd`, Step 2 `6305ba2`, Step 3 `da2e83b` (verified on `main`)
-Status: Stage 1 done
+Status: Stages 1–2 done
 
 **Cycle estimate: 0.65** (Step 4 entry: Step 3 projection reaffirmed, 2026-12-14, Claude, exposed)
 
@@ -29,5 +29,25 @@ Storage changes: none
 - Estimate details: original scope as planned; uncertainty low; no revision.
 
 **Retrospective stage work: 0.20** — as planned.
+
+*— Claude · 2026-12-14 UTC · Model: claude-opus-5-5 (configured; serving model unverified)*
+
+## Stage 2 - Messages on the helper
+
+**Original estimate: 0.15**
+
+- Changes:
+  - `ForumPrivateMessageAvailability.request(url, options, kind)` calls `ForumRequest.fetch` (plain `fetch` if the helper is missing); messaging-disabled handling unchanged. Reads (GET) default to background, writes to action.
+  - Seen mark passes `'background'` (repeating a seen mark is safe) and skips starting while leaving.
+  - Quiet failures return early in: unread check (`private_message_unread.js`, which also skips starting while leaving), seen mark, list load and list previews (`private_message_list.js`), history load (`private_message_conversation.js`), history sync status (`private_message_history_sync.js`).
+- Verification:
+  - `./v3 test PrivateMessageComposerTest PrivateMessageListTest PrivateMessageFeatureFlagTest BackgroundRequestTest`: 16 passed, then `BackgroundRequestTest` with the new Send case: 5 passed.
+  - New `testMessagesSendIsNeverRetriedAndReadsAre`: through the Messages entry point, Send (POST) is requested once on a network failure; the unread read and the seen mark twice.
+- Notes:
+  - Plan deviation: callers don't each pass a kind; the entry point derives it from the method and only the seen mark says so explicitly. Fewer edits, and a new write can't become retried by forgetting the argument.
+  - Compose's catch is unchanged: Send already saves its pending state before the request, and a Send failure while leaving should keep its "Delivery is unconfirmed" recovery. `private_message_reader.js` and `private_messages.js` get retries through the entry point; their errors surface through the list and conversation catches above.
+- Estimate details: original scope as planned, fewer caller edits; no revision.
+
+**Retrospective stage work: 0.15** — as planned.
 
 *— Claude · 2026-12-14 UTC · Model: claude-opus-5-5 (configured; serving model unverified)*

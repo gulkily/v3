@@ -39,6 +39,7 @@
   }
   async function refresh() {
     if (!nav || !nav.isConnected || window.ForumPrivateMessageAvailability.isDisabled()) return;
+    if (window.ForumRequest && window.ForumRequest.leaving()) return;
     const current = ++generation;
     if (!sameIdentity()) { unavailable('Identity changed. Reload Messages before checking unread status.'); return; }
     const names = Array.from(new Set(rows().map(row => row.dataset.counterpart).filter(Boolean)));
@@ -88,6 +89,7 @@
       });
       document.querySelectorAll('[data-role="unread-retry"]').forEach(button => { button.hidden = true; });
     } catch (error) {
+      if (window.ForumRequest && window.ForumRequest.quiet(error)) return;
       if (current === generation) unavailable(error.message || 'Unread status unavailable. Retry on Messages.');
     }
   }

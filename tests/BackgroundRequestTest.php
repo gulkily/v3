@@ -100,6 +100,26 @@ JS);
         ], $result);
     }
 
+    public function testMessagesSendIsNeverRetriedAndReadsAre(): void
+    {
+        $result = $this->run(<<<'JS'
+(async () => {
+  global.document = { querySelectorAll: () => [], querySelector: () => null, dispatchEvent() {} };
+  global.CustomEvent = class { constructor(type) { this.type = type; } };
+  vm.runInThisContext(fs.readFileSync(process.argv[3], 'utf8'));
+  const m = window.ForumPrivateMessageAvailability;
+  const counts = {};
+  global.fetch = async (url) => { counts[url] = (counts[url] || 0) + 1; throw new TypeError('Load failed'); };
+  const attempt = (url, options, kind) => m.request(url, options, kind).catch(() => null);
+  await attempt('/api/private_messages', { method: 'POST' });
+  await attempt('/api/private_messages/unread', {});
+  await attempt('/api/private_messages/read', { method: 'POST' }, 'background');
+  out(counts);
+})();
+JS, [__DIR__ . '/../public/assets/private_message_availability.js']);
+        assertSame(['/api/private_messages' => 1, '/api/private_messages/unread' => 2, '/api/private_messages/read' => 2], $result);
+    }
+
     public function testEveryLayoutLoadsItAfterFailureDetails(): void
     {
         $renderer = new TemplateRenderer(dirname(__DIR__) . '/templates');
@@ -116,7 +136,7 @@ JS);
         }
     }
 
-    private function run(string $js): mixed
+    private function run(string $js, array $extra = []): mixed
     {
         $script = <<<'JS'
 const fs = require('fs'); const vm = require('vm');
@@ -137,7 +157,8 @@ vm.runInThisContext(fs.readFileSync(process.argv[2], 'utf8'));
 JS;
         exec(sprintf('node -e %s %s %s 2>&1', escapeshellarg($script . $js),
             escapeshellarg(__DIR__ . '/../public/assets/failure_details.js'),
-            escapeshellarg(__DIR__ . '/../public/assets/background_request.js')), $output, $code);
+            escapeshellarg(__DIR__ . '/../public/assets/background_request.js'))
+            . ($extra ? ' ' . implode(' ', array_map('escapeshellarg', $extra)) : ''), $output, $code);
         if ($code !== 0) {
             throw new RuntimeException('background_request.js failed: ' . implode("\n", $output));
         }
