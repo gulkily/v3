@@ -5,7 +5,7 @@ Effort study: railspike-effort / v3/navigation_abort_errors; ledger [`docs/plans
 Extended estimates: enabled
 Branch: `navigation-abort-errors`, from `da2e83b` (Approved Step 3)
 Planning commits: Step 1 `ef3d0cd`, Step 2 `6305ba2`, Step 3 `da2e83b` (verified on `main`)
-Status: Stages 1–4 done
+Status: Stages 1–5 done; PR open; waiting on Ilya's Firefox replay after deploy
 
 **Cycle estimate: 0.65** (Step 4 entry: Step 3 projection reaffirmed, 2026-12-14, Claude, exposed)
 
@@ -88,9 +88,49 @@ Storage changes: none
 - Notes:
   - Covers the unread checks (Ilya's first screenshot) end to end. The seen mark (second screenshot) shares the same path through `ForumPrivateMessageAvailability.request` and `ForumRequest.quiet`, covered by `BackgroundRequestTest` and the updated `checkSeenRecovery`, not by this replay; the conversation page needs the full server fixture.
   - Chromium only. Release still waits on Ilya's replay in Firefox.
-  - The plan named `private_message_live_navigation.mjs` as well; it wasn't run (needs a running instance).
+  - `node tests/browser/private_message_live_navigation.mjs` (named in the plan): passes, run after this stage's commit; recorded here with Stage 5.
 - Estimate details: as planned.
 
 **Retrospective stage work: 0.15** — the abandoned-load (204) approach took a second try.
+
+*— Claude · 2026-12-14 UTC · Model: claude-opus-5-5 (configured; serving model unverified)*
+
+## Stage 5 - Follow-up checklist, handoff, PR
+
+**Original estimate: 0.05**
+
+- Changes:
+  - New `docs/plans/background_request_checklist.md`: how a script moves, and all 45 other `fetch` callers grouped as background checks, in-page readers, user actions, and leave-alone (service worker, offline, local relay). Also logs the pre-existing history recovery pacing failure.
+  - Handoff prompt for `background_request_sitewide`, below.
+- Verification:
+  - Checklist coverage: every file from `grep -P "(?<![A-Za-z_.])fetch\("` over `public/assets/*.js` and `public/service_worker.js`, minus Messages and the helper (45 files), is named in it.
+  - `./v3 test --smoke BackgroundRequestTest FailureDetailsTest PrivateMessageComposerTest PrivateMessageListTest PrivateMessageFeatureFlagTest`: 545 passed. The full suite was not run.
+  - Final diff review against `da2e83b`: 18 files; no storage, flag or config change; no `beforeunload`; Send stays an action.
+- Notes: none.
+- Estimate details: as planned.
+
+**Retrospective stage work: 0.05**
+
+## Completion Contract
+
+| Check | Result |
+| --- | --- |
+| Clicking away mid-request shows no error (unread checks, Chromium replay) | passed |
+| Same for the seen mark | passed in unit and `checkSeenRecovery`, not in the replay |
+| Real failures still show, after one quiet retry | passed |
+| Send never retried | passed |
+| A cancelled load recovers | passed |
+| Ilya's Firefox replay on zenmemes.com | **pending** (after merge and deploy) |
+| Storage, flags, config | none |
+
+## Handoff prompt (next cycle)
+
+```text
+In the v3 repo (github.com/gulkily/v3), start Railspike cycle background_request_sitewide (staged; write Step 1). Read AGENTS.md, docs/concepts/background_request.md and docs/plans/background_request_checklist.md. navigation_abort_errors added public/assets/background_request.js (ForumRequest.fetch with kind background/action, leaving(), quiet()) and moved Messages and the Unread nav onto it. Step 1 should compare moving the checklist's groups in one cycle versus group by group, and decide the "leave alone" group. Clone the repo, commit the Step 1 to main per the open_cycles rule, and push.
+```
+
+## Cycle retrospective
+
+**Retrospective cycle assessment: 0.75** — above the 0.65 projection because of the pre-existing Messages browser-check failures in Stage 3 (new understanding, not new scope). Maintainer comfortable-fit judgment: pending. Measured time unknown.
 
 *— Claude · 2026-12-14 UTC · Model: claude-opus-5-5 (configured; serving model unverified)*
