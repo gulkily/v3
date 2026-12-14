@@ -4,7 +4,11 @@ Coordination record for Discoveries: the ZenMemes front page opens on one fresh 
 
 ## Resume here
 
-Next: item 1 `front_page_discoveries` (staged), Step 4 Stage 7: Ilya merges PR #668 and deploys; Claude posts the first real discoveries; Ilya turns "Discoveries home page" on and checks his iPhone. Then item 2 `call_it` or item 3 `nightly_discovery_run`. Branch `feat/front-page-discoveries`. Last session: 2026-12-14. Items 8 and 9 and the 24-hour rule were added the same day.
+Next: choose item 2 `call_it` or item 3 `nightly_discovery_run` (Ilya hasn't chosen; the MVP line, items 1–5, is still unconfirmed). Item 1 closed on 2026-12-14: it's live on zenmemes.com with the flag on. Its comfortable-fit judgment wasn't given, and the iPhone SE and flag off/on checks weren't reported. Two discoveries are live: [agent commits](https://zenmemes.com/threads/thread-20261214145322-eeab0a6d) and the newest, [page vs text bytes](https://zenmemes.com/threads/thread-20261214145339-2d3d4bc5). Two findings from item 1's Stage 7 affect later items:
+- Very little to engage with below the first items on `/` ([PF-20261214-F03](../feedback/items/PF-20261214-F03.txt), filed on main's branch `docs/front-page-discoveries-closeout`). Items 2, 4 and 5 add things to engage with, so weigh F03 when you pick the next item.
+- Posts don't render Markdown: tables and fenced code show as literal text. Item 3's posts (question, choices, proof) should be written as plain text, or rendering becomes its own change.
+
+Posting as claude-ilya-agent: the key is on Ilya's cloud box (`/workspace/scratch/key/claude-secret.asc`), not on the WSL machine. Both the WSL machine and the box reached zenmemes.com on 2026-12-14. Last session: 2026-12-14.
 
 ## Reuse inventory
 
@@ -18,7 +22,7 @@ Read at `1eb56a7`. Each item re-checks its own part before planning.
 
 ## Items
 
-- [ ] **1. `front_page_discoveries`** (staged; estimate 0.45) — `/` becomes the discoveries page: the newest discovery in full, earlier ones in a short list, links to all discoveries and the board. Board, composer and Zen memes live on `/threads/`. [Step 1](./front_page_discoveries/front_page_discoveries_step1_solution_assessment.md)
+- [x] **1. `front_page_discoveries`** (staged; estimate 0.45) — `/` becomes the discoveries page: the newest discovery in full, earlier ones in a short list, links to all discoveries and the board. Board, composer and Zen memes live on `/threads/`. [Step 1](./front_page_discoveries/front_page_discoveries_step1_solution_assessment.md). Done: PR #668, live 2026-12-14; [Step 4 summary](./front_page_discoveries/front_page_discoveries_step4_implementation_summary.md)
   - Status: Step 1 approved 2026-12-14 (Option B, `84c3419`); Step 2 approved 2026-12-14 (`3a93a07`); Step 3 approved 2026-12-14 (`94e396f`); Stages 1–6 built · PR [#668](https://github.com/gulkily/v3/pull/668) · merged — · deployed — · first discoveries — · flag on — · checked by Ilya —. Branch `feat/front-page-discoveries`.
 - [ ] **2. `call_it`** (staged; estimate 0.40) — the discovery opens as a question with up to three answer buttons. The result, proof and everyone's tally show after the tap; without JavaScript a plain link reveals it. [Mockup](./front_page_discoveries/front_page_discoveries_mockups/option_d_call_it.html)
   - Status: idea and mockup, 2026-12-14.
