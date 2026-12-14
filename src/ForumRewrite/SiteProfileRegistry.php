@@ -105,6 +105,10 @@ final class SiteProfileRegistry
                 'backlogClaimsThread' => null,
                 // Threads an approved member tagged with every one of these open the board as Zen memes.
                 'zenStripTags' => ['zen', 'meme'],
+                // The home page (/) shows the newest discovery when the discoveries flag is on; the board stays at /threads/.
+                'homePage' => 'discoveries',
+                // Threads an approved member tagged with every one of these are discoveries.
+                'discoveryTags' => ['discovery'],
                 // The feature tour at /assets/tour/ (resources/tour.txt); off when absent.
                 'tour' => true,
                 'presentationSlots' => ['navigation' => 'app', 'boardCard' => 'list', 'compose' => 'thread', 'about' => 'default', 'editorial' => 'zenmemes', 'brandedStylesheet' => 'site', 'favicon' => 'zenmemes'],
@@ -384,6 +388,18 @@ final class SiteProfileRegistry
         return is_array($tags) ? array_values($tags) : [];
     }
 
+    /**
+     * The tags a thread needs, all of them, to be a discovery; empty when the active site has none.
+     *
+     * @return list<string>
+     */
+    public static function discoveryTags(): array
+    {
+        $tags = self::active()['discoveryTags'] ?? [];
+
+        return is_array($tags) ? array_values($tags) : [];
+    }
+
     /** The page theme for a request path on the active site, or null. */
     public static function pageThemeFor(string $path): ?string
     {
@@ -468,8 +484,11 @@ final class SiteProfileRegistry
                 }
             }
 
-            if (array_key_exists('homePage', $profile) && !in_array($profile['homePage'], ['board', 'gallery'], true)) {
-                throw new \RuntimeException("Site profile {$siteId} homePage must be board or gallery.");
+            if (array_key_exists('homePage', $profile) && !in_array($profile['homePage'], ['board', 'gallery', 'discoveries'], true)) {
+                throw new \RuntimeException("Site profile {$siteId} homePage must be board, gallery or discoveries.");
+            }
+            if (($profile['homePage'] ?? null) === 'discoveries' && ($profile['discoveryTags'] ?? []) === []) {
+                throw new \RuntimeException("Site profile {$siteId} has homePage discoveries but no discoveryTags.");
             }
 
             if (array_key_exists('musicSection', $profile) && !is_bool($profile['musicSection'])) {

@@ -46,3 +46,20 @@ Attribution: Claude Opus 5.5 (claude-opus-5-5; configured, serving model unverif
 
 **Uncertain assessments**
 - Reading the existing seen-recovery check showed it depends on the first lost request erroring; that changed the estimate. Step 3 doesn't ask to read existing tests, but it caught this.
+
+## 2026-12-14T14:30Z — Step 4 handoff
+Attribution: Claude Opus 5.5 (claude-opus-5-5; configured, serving model unverified)
+
+**Necessary/useful instructions**
+- Ilya's preference and Step 4 "fix pre-existing failures": found three stale Messages browser checks on `main` and fixed two kinds (pacing record, key wording). Retain.
+- Step 4 Do "retrospective stage work": made the Stage 3 overrun visible (0.10 planned, 0.25 done). Retain.
+- Step 4 After "the handoff opens with anything unverified": the Firefox replay and the unfixed history-pacing failure lead the handoff. Retain.
+
+**Redundant/unnecessary instructions**
+- No supported findings.
+
+**Inapplicable instructions**
+- Documentation-only checks: application change.
+
+**Uncertain assessments**
+- The rule to fix pre-existing failures met one (history recovery pacing) whose fix is a product decision with a trade-off (correctness vs. a 30 s load). Stopping at diagnosis and logging it seemed right; the rule doesn't say where that line is.

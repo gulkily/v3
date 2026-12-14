@@ -66,5 +66,6 @@ None open.
 - 2026-12-12: item 5 done in one-shot [feed_post_location](feed_post_location/feed_post_location_one_shot.md): "Location: …" as on the page, flag permitting. Not done: map links (a choice of map service), GeoRSS points for map-aware readers; other header-like lines (photo details) still show raw.
 - 2026-12-12: the maintainer said to skip item 6 (images) for now. Items 9 and 11 done in one-shot [feed_limits_caching](feed_limits_caching/feed_limits_caching_one_shot.md): newest 100 entries, newest first; 304 for repeat polls. zenmemes.com's board feed was 1,959 items and about 670 KB per poll before this.
 - 2026-12-12: item 8 done in one-shot [member_feeds](member_feeds/member_feeds_one_shot.md): `/user/<name>?format=atom`. Every one-shot on this checklist is now done; left: items 6 (images) and 7 (formatted text), both staged, and item 13 (follow a thread in the app), which belongs to the notifications checklist.
+- 2026-12-14: the maintainer asked for the visible RSS links to go ("rss should just be disclosed in the markup"). One-shot [feed_links_markup_only](feed_links_markup_only/feed_links_markup_only_one_shot.md): feeds are announced only by the head's alternate link, now on Forte Activity too.
 
 *— Claude · 2026-12-12 UTC · Model: claude-opus-5-5*

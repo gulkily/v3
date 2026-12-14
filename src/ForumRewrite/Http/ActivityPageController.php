@@ -70,11 +70,6 @@ final class ActivityPageController
                         'href' => '/activity/?view=approval',
                         'is_active' => $view === 'approval',
                     ],
-                    [
-                        'label' => 'RSS',
-                        'href' => AtomFeed::address('/activity/?view=' . rawurlencode($view)),
-                        'is_active' => false,
-                    ],
                 ],
                 'items' => array_map(
                     static fn (array $item): array => $item + ['link' => $activityService->activityItemLink($item)],

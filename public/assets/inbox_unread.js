@@ -19,14 +19,19 @@
   }
   async function refresh() {
     if (!hasKey() || !targets().length) return;
+    if (window.ForumRequest && window.ForumRequest.leaving()) return;
     const current = ++generation;
     try {
-      const response = await fetch('/api/inbox/unread', { credentials: 'same-origin', cache: 'no-store', headers: { Accept: 'application/json' } });
+      const options = { credentials: 'same-origin', cache: 'no-store', headers: { Accept: 'application/json' } };
+      const response = window.ForumRequest
+        ? await window.ForumRequest.fetch('/api/inbox/unread', options, { kind: 'background' })
+        : await fetch('/api/inbox/unread', options);
       const state = await response.json();
       if (current !== generation) return;
       if (!response.ok || state.status !== 'ok' || !Number.isSafeInteger(state.unread_count) || state.unread_count < 0) throw new Error();
       show(state.unread_count, state.unread_count === 0 ? 'Nothing new' : state.unread_count + ' unread');
     } catch (error) {
+      if (window.ForumRequest && window.ForumRequest.quiet(error)) return;
       if (current === generation) show(null, 'Unread status unavailable');
     }
   }

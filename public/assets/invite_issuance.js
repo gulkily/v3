@@ -260,16 +260,12 @@
       const count = Number(text);
       return /^[0-9]+$/.test(text) && count >= 1 && count <= 1000 ? count : null;
     };
-    const introGroup = root.querySelector("[data-invite-intro=group]");
     const introSingle = root.querySelector("[data-invite-intro=single]");
-    const introCount = root.querySelector("[data-role=invite-people-count]");
     const peopleCaption = root.querySelector("[data-role=invite-people-caption]");
     const syncPeople = function () {
       const count = peopleCount();
       if (count === null) return;
-      if (introGroup) introGroup.hidden = count <= 1;
       if (introSingle) introSingle.hidden = count > 1;
-      if (introCount) introCount.textContent = String(count);
     };
     if (peopleField) peopleField.addEventListener("input", syncPeople);
     const qrUnavailable = "Invitation created. QR code unavailable; copy the invitation link instead. It expires in " + (inviteSettings.inviteValidity || inviteDays + " days") + ".";

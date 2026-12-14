@@ -224,6 +224,26 @@
   filter: drop-shadow(0.6px 0.4px 0 var(--ug-bleed)) drop-shadow(-0.4px 0 0.8px var(--ug-bleed-soft));
 }
 
+/* Desktop: the wordmark is too wide to share a row with the nav or to fit
+   the page margin, so it heads the page like a flyer's masthead and the nav,
+   New post and You get the full row beneath it. */
+@media (min-width: 640px) {
+  :root:is([data-theme="underground"], [data-theme="undergrounddark"]) [data-shell="app"] .site-header--app {
+    flex-wrap: wrap;
+    row-gap: 0;
+  }
+
+  :root:is([data-theme="underground"], [data-theme="undergrounddark"]) [data-shell="app"] .site-header.site-header--app .eyebrow {
+    position: static;
+    flex: 0 0 100%;
+    margin-top: 0;
+  }
+
+  :root:is([data-theme="underground"], [data-theme="undergrounddark"]) [data-shell="app"] .site-header--app .site-header-actions {
+    flex-basis: 100%;
+  }
+}
+
 :root:is([data-theme="underground"], [data-theme="undergrounddark"]) .eyebrow {
   font-family: var(--ug-display-font);
   font-weight: 800;

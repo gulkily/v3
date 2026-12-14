@@ -3,7 +3,6 @@
     <h1><?= $view === 'security' ? 'Access history' : 'Activity' ?></h1>
     <div class="nav">
 <?php foreach ($viewOptions as $option): ?>
-<?php if ($view === 'security' && $option['label'] === 'RSS') continue; ?>
 <?php $class = $option['is_active'] ? 'nav-link is-active' : 'nav-link'; ?>
       <a class="<?= $e($class) ?>" href="<?= $e($option['href']) ?>"><?= $e($option['label']) ?></a>
 <?php endforeach; ?>

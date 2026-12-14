@@ -1,7 +1,7 @@
 ID: PF-20261209-B03
 Title: The view-switch failure card has no Close button
 Kind: bug
-Workflow: blocked
+Workflow: done
 Created: 2026-12-09
 Evidence: deployed
 
@@ -19,3 +19,4 @@ Notes:
 2026-12-10: attach: the maintainer on another screenshot of the card: "We already discussed additional data, where is it? Needs a close button. Still don't understand what this is about, site seems to work fine otherwise." Claude (reply-20261209222142-3d4bca52): the card means /layer.css failed to load and the old view was kept, which the message could say plainly instead of "Couldn't change the view"; the screenshot's Details lacked the Dec 8 lines, so that tab ran the older script. Triage: docs/feedback/triage/2026-12-10_proposals.txt.
 2026-12-10: fixed on branch fix/view-switch-card-close (record docs/plans/view_switch_card_close/view_switch_card_close_one_shot.md): Close sits beside Retry and only hides the card and drops the retry; the message now says the new view's styles didn't load so the page kept the current view (first load: shows the default view; a browser that didn't save the choice: says so). Details unchanged. Locally verified; browser test not run here; awaiting review and deploy.
 2026-12-12: daily triage: PR #631 (d5b242c) is in live 1afa931 (https://zenmemes.com/api/version), Evidence deployed. Triage: docs/feedback/triage/2026-12-12_proposals.txt.
+2026-12-14: closed by the maintainer's rule (docs/feedback/triage/2026-12-09_completion_applied.txt): merged (PR #631), deployed since 2026-12-12 and quiet for more than a day. Evidence stays deployed; reopen if it misbehaves. Triage: docs/feedback/triage/2026-12-14_proposals.txt.

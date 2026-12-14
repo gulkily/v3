@@ -139,7 +139,7 @@ NODE);
         $single = $render([]);
         assertStringContains('data-invite-max-redemptions="1" data-invite-days="30" data-invite-validity="30 days"', $single);
         assertStringContains('<p data-invite-intro="single">Anyone with this link can use the invite. Share it only with the intended recipient.', $single);
-        assertStringContains('<p data-invite-intro="group" hidden>', $single);
+        assertStringNotContains('data-invite-intro="group"', $single);
         assertStringContains('Scan to join<span data-role="invite-people-caption"></span> · valid 30 days', $single);
         // Options → People, the composer's Options disclosure (templates/partials/composer.php).
         // Below Generate, in the composer's bottom tools row; the script validates People, so the form is novalidate.
@@ -152,7 +152,7 @@ NODE);
 
         $group = $render(['inviteMaxRedemptions' => 25, 'inviteDays' => 360]);
         assertStringContains('data-invite-max-redemptions="25" data-invite-days="360" data-invite-validity="1 year"', $group);
-        assertStringContains('<p data-invite-intro="group">Anyone with this link can join, up to <span data-role="invite-people-count">25</span> people.', $group);
+        assertStringNotContains('Anyone with this link can join', $group);
         assertStringContains('<p data-invite-intro="single" hidden>', $group);
         assertStringContains('Scan to join<span data-role="invite-people-caption"> · up to 25 people</span> · valid 1 year', $group);
         assertStringContains('value="25" data-role="invite-max-redemptions"', $group);

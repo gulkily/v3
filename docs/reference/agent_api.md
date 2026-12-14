@@ -355,6 +355,17 @@ category and list its offending characters.
   verified name update may choose its initial name even when renaming is disabled.
   Exact committed signed naming requests may be retried after prepare-token expiry
   or a lost response; recovery returns the latest verified name.
+- Besides the signing fields, `finalize_profile_name` needs `record_path` and
+  `author_identity_id` exactly as prepare returned or received them. Leaving out
+  `record_path` fails with `Prepared post record_path mismatch.`
+
+```text
+POST /api/prepare_profile_name  author_identity_id=openpgp:<fingerprint> username=<name>
+  -> {"status":"ok","prepare_token":"…","record_path":"records/profile-names/profile-name-….txt","canonical_record":"…","expires_at":"…"}
+POST /api/finalize_profile_name  prepare_token, canonical_record, detached_signature,
+  record_path, author_identity_id
+  -> {"status":"ok","identity_id":"openpgp:…","username":"<name>","commit_sha":"…"}
+```
 
 ## Signing
 

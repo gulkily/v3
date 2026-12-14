@@ -100,6 +100,7 @@
           senderPublicKeyArmors: await senderKeys.get(message.sender_username_token), historyCandidate: historyCandidate,
         });
       } catch (error) {
+        if (window.ForumRequest && window.ForumRequest.quiet(error)) return;
         result = { kind: 'load-failed', message: 'Preview unavailable. Sender keys could not be loaded. Try again.' };
       }
       if (row.dataset.messageId !== message.message_id) return;
@@ -169,6 +170,7 @@
           ? (rendered.size ? 'All conversations loaded.' : '')
           : rendered.size + ' conversations loaded.';
       } catch (error) {
+        if (window.ForumRequest && window.ForumRequest.quiet(error)) return;
         status.textContent = 'Couldn’t load messages.';
         status.title = error instanceof Error ? error.message : '';
         status.className = 'message-list-alert';

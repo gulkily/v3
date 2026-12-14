@@ -13,3 +13,4 @@ Sources:
 
 Notes:
 2026-12-12: filed by the daily triage run. A discussion to have, not a decided change. Triage: docs/feedback/triage/2026-12-12_proposals.txt.
+2026-12-14: front_page_discoveries (Discoveries epic item 1) takes the Zen meme off a discoveries site's `/` while the page shows; the page links to the Zen memes. Still a discussion, not closed. Plans: docs/plans/front_page_discoveries/.

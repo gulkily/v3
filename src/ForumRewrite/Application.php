@@ -854,6 +854,18 @@ final class Application
             return;
         }
 
+        // A site whose home page is discoveries shows its newest discovery at a bare /; the board
+        // stays at /threads/. With the flag off, no discoveries or any error, / falls through to the board.
+        if (($path === '/' || $path === '') && SiteProfileRegistry::homePage() === 'discoveries'
+            && array_intersect(['view', 'sort', 'with', 'page', 'format'], array_keys($query)) === []
+            && !$this->qdbExperience()->isEnabled()) {
+            $html = (new \ForumRewrite\Http\DiscoveriesPageController($this->routeServices()))->render();
+            if ($html !== null) {
+                $this->sendHtml($html, 200);
+                return;
+            }
+        }
+
         if ($path === '/' || $path === '' || $path === '/threads/' || $path === '/threads') {
             if (\ForumRewrite\Http\AtomFeed::requested($query)) {
                 $this->sendFeed(

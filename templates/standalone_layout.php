@@ -12,6 +12,9 @@
   <link rel="apple-touch-icon" href="<?= $e($touchIconPath) ?>">
 <?php endif; ?>
   <link rel="alternate" type="text/plain" href="/llms.txt" title="Agent guide">
+<?php if (($feedPath ?? null) !== null): ?>
+  <link rel="alternate" type="application/atom+xml" href="<?= $e($feedPath) ?>" title="<?= $e($title) ?>">
+<?php endif; ?>
   <script>
     (function () {
       var modes = <?= json_encode($themeModes, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_FORCE_OBJECT | JSON_THROW_ON_ERROR) ?>;

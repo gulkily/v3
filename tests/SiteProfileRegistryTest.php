@@ -84,6 +84,38 @@ final class SiteProfileRegistryTest
         );
     }
 
+    public function testOnlyZenmemesChoosesTheDiscoveriesHomePage(): void
+    {
+        $homePages = [];
+        foreach (SiteProfileRegistry::all() as $siteId => $profile) {
+            $homePages[$siteId] = $profile['homePage'] ?? 'board';
+        }
+
+        assertSame('discoveries', $homePages['zenmemes']);
+        assertSame(['discovery'], SiteProfileRegistry::all()['zenmemes']['discoveryTags']);
+        assertSame('gallery', $homePages['mitrapclub']);
+        foreach (['plain', 'chouse', 'qdb', 'jetlag'] as $siteId) {
+            assertSame('board', $homePages[$siteId], $siteId);
+        }
+    }
+
+    public function testValidationNamesTheHomePageChoices(): void
+    {
+        $profiles = SiteProfileRegistry::all();
+        $profiles['plain']['homePage'] = 'landing';
+        assertThrowsRuntime(
+            static fn (): mixed => SiteProfileRegistry::validate($profiles),
+            'Site profile plain homePage must be board, gallery or discoveries.',
+        );
+
+        $profiles = SiteProfileRegistry::all();
+        $profiles['plain']['homePage'] = 'discoveries';
+        assertThrowsRuntime(
+            static fn (): mixed => SiteProfileRegistry::validate($profiles),
+            'Site profile plain has homePage discoveries but no discoveryTags.',
+        );
+    }
+
     public function testActiveHonorsRegisteredOverrides(): void
     {
         foreach (SiteProfileRegistry::all() as $profileId => $expected) {

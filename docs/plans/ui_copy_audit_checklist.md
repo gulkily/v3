@@ -1014,3 +1014,8 @@ Verification: focused server tests and Chromium page flows are recorded by stage
 
 - [x] Removed "(may be out of date)" from the SQLite row. Each download now has one short note on what it holds; the limits line names Git history, application code and private settings as excluded. Requested by the maintainer; partly reverses the Oct 25 reduction's removal of download descriptions.
 - Verification: smoke set plus BackupPageTest and LocalAppSmokeTest portability check; Chromium Light/Dark/Word97/Midnight at 390px/1280px, no overflow; inspected Word97 phone. See [record](backup_page_details/backup_page_details_one_shot.md).
+
+## System status polish — December 11, 2026
+
+- [x] Schema version and fingerprint print "59 (expected)" instead of "59 / expected 59"; a mismatch still names the expected value. Admin list loses the space before each comma.
+- Verification: 21 themes at 1280px and four at 1024px with an automated hash/icon/comma check, phone at 390px; mismatch wording not rendered in a browser. See [record](system_status_polish/system_status_polish_one_shot.md).
