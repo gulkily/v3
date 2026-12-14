@@ -8,7 +8,7 @@ Extended estimates: enabled. No alternatives or work units, so no unit estimates
 
 **Cycle estimate: 0.05**
 
-Status: planned; next permitted action: write the checklist.
+Status: complete; committed locally on `discoveries-checklist`, not pushed.
 
 Original request: "let's make an epic, please" (2026-12-14), after the front_page_discoveries Step 1, the "Call it" mockup (predict, reveal, steer) and the question of which discovery kinds to run.
 
@@ -31,9 +31,21 @@ Verification and recovery plan: check file scope with `git diff --stat`; resolve
 
 Starting revisions and branch: `discoveries-checklist` from `origin/main` at `1eb56a7`.
 
-Planning commit: pending.
+Planning commit: `420361d` (record only, before the checklist was written).
 
 Study history:
 - 2026-12-14 UTC, intake and execution entry: **0.05**, before writing. Claude, single exposed rater (wrote item 1's Step 1). Scope v1. Reference R1, hashes not re-verified.
+
+Dated execution history:
+- 2026-12-14 UTC: wrote `docs/plans/discoveries_checklist.md` from the template: Resume here, reuse inventory, seven items with mode leans and estimates, a proposed MVP line (items 1–5), the maintainer's decisions from the conversation, six open questions and three later candidates.
+- 2026-12-14 UTC: added a back-link to the checklist in item 1's uncommitted Step 1 draft (outside this commit).
+
+Outcome: delivered as planned.
+
+Verification: `git diff --stat` shows only authorized paths. A link check resolves every local link in the working tree; the Step 1 and mockup links resolve in this commit only after item 1's Step 1 is approved and committed, as Resume here says. Every reuse-inventory path exists at `1eb56a7`. Runtime and test checks are inapplicable to documentation-only work.
+
+Final review: the checklist follows each rule in `docs/railspike/docs/workflow/epic_checklist.md`. No application, test or CI files changed.
+
+Commit/merge/publication status: completion commit on local branch `discoveries-checklist`; not pushed, no PR.
 
 *Claude Opus 5.5 (claude-opus-5-5), 2026-12-14 UTC*

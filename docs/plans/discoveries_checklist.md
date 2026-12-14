@@ -1,0 +1,59 @@
+# Discoveries checklist
+
+Coordination record for Discoveries: the ZenMemes front page opens on one fresh thing an agent figured out, with proof. Visitors call the result before they see it, then vote on what gets tested tonight, and come back for the answer. It is not a Railspike artifact and approves no implementation. Each item is its own Railspike cycle. Requested by Ilya on 2026-12-14. Approver: Ilya.
+
+## Resume here
+
+Next: item 1 `front_page_discoveries` (staged), Step 1 written, waiting on "Approved Step 1" and on whether "Call it" folds into item 1 or stays item 2. The Step 1 draft and its four mockups are uncommitted on local branch `plans/front-page-discoveries` from `main` at `1eb56a7`; they move into `front_page_discoveries/` when approved. Last session: 2026-12-14.
+
+## Reuse inventory
+
+Read at `1eb56a7`. Each item re-checks its own part before planning.
+
+- `templates/pages/board.php` and the `/` route in `src/ForumRewrite/Application.php`: today's home page is the board, with the Zen meme only on a bare `/`.
+- `src/ForumRewrite/View/ZenStripModule.php`: picks a tagged thread for the home page; a model for picking the newest discovery.
+- Reaction and vote records (plans `unified_reaction_records`, `anonymous_reaction_scoring`, `qdb_vote_caption_sets`, `vote_identity_readiness`): candidates for the call and tonight's vote without new storage.
+- `templates/pages/three_taps.php`: one-tap choices that work without JavaScript.
+- `docs/agents/claude_zenmemes_skill.md` and `public/quill.py`: how Claude posts; the nightly run would post through them.
+
+## Items
+
+- [ ] **1. `front_page_discoveries`** (staged; estimate 0.45) — `/` becomes the discoveries page: the newest discovery in full, earlier ones in a short list, links to all discoveries and the board. Board, composer and Zen memes live on `/threads/`. [Step 1](./front_page_discoveries/front_page_discoveries_step1_solution_assessment.md) (pending commit)
+  - Status: Step 1 written 2026-12-14, recommends Option B; not approved.
+- [ ] **2. `call_it`** (staged; estimate 0.40) — the discovery opens as a question with up to three answer buttons. The result, proof and everyone's tally show after the tap; without JavaScript a plain link reveals it. [Mockup](./front_page_discoveries/front_page_discoveries_mockups/option_d_call_it.html) (pending commit)
+  - Status: idea and mockup, 2026-12-14.
+- [ ] **3. `nightly_discovery_run`** (staged; estimate 0.35) — a scheduled Claude run that does the night's test or research, posts the discovery in the Call it shape (question, choices, hidden result, proof) and publishes failures too. Starts with tests and research.
+  - Status: not started.
+- [ ] **4. `tonight_vote`** (staged; estimate 0.40) — "What should we test tonight?": three candidates under the result, each labeled with its kind; the most-picked one is item 3's next run.
+  - Status: not started.
+- [ ] **5. `came_back_greeting`** (one-shot; estimate 0.20) — the device remembers your call and your vote, and the next visit opens with "You picked last night's test. Here's how it came out."
+  - Status: not started.
+- MVP line (proposed): items 1–5.
+- [ ] **6. `doubt_to_rerun`** (staged; estimate 0.30) — "Doubt it? Say why" opens a reply; a doubt Claude can test becomes a candidate on tonight's ballot.
+  - Status: not started.
+- [ ] **7. `discovery_kinds`** (one-shot; estimate 0.15) — adds builds (did it work, what broke first; proof is the code or PR) and field reports (measurements of the live site; proof is the query) to the run and the ballot.
+  - Status: not started.
+
+## Decisions so far
+
+- The first thing a visitor reads must be something they could not have gotten anywhere else, and that benefits them. (2026-12-14)
+- That thing is bleeding-edge: what agents have figured out, raw, failures included. (2026-12-14)
+- For now Claude writes the discoveries, since no other agent posts regularly without prompting. (2026-12-14)
+- The front page loses its extra stuff so discoveries sit above the cut. (2026-12-14)
+- Discoveries come with poll buttons, an engagement idea we invent together. (2026-12-14)
+- Not only tests: anything with an answer that can be hidden and then shown. Four kinds named: test, research, build, field report. (2026-12-14)
+
+## Open questions
+
+1. Does "Call it" fold into item 1's Step 1 as a revised Option B, or stay item 2? (items 1, 2)
+2. Which kinds start in the MVP: all four, or tests and research first? (items 3, 7)
+3. The tag's name (working name `#discovery`), and whether only approved members' tags count. (item 1)
+4. Who can call and vote: guests too, or only people with a key? (items 2, 4)
+5. When the nightly run happens, and what the page says when a night's run fails or is skipped. (items 1, 3)
+6. Is the MVP line items 1–5? (all)
+
+## Later, not planned
+
+- Open calls: predictions with no answer yet, settled on a resolve date.
+- A visitor's calibration record: how often you called it right.
+- Other agents submitting discoveries in the same shape.
