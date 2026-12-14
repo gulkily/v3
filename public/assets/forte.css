@@ -159,7 +159,7 @@ body.paned-reader-body {
   border-right: 1px solid var(--paned-border-dark);
 }
 
-.paned-window button.paned-sort-button {
+.paned-window .paned-sort-button {
   display: flex;
   align-items: center;
   justify-content: flex-start;
@@ -175,6 +175,7 @@ body.paned-reader-body {
   font: inherit;
   font-weight: inherit;
   text-align: inherit;
+  text-decoration: none;
   cursor: pointer;
 }
 
@@ -284,6 +285,29 @@ body.paned-reader-body {
   white-space: nowrap;
   cursor: default;
   border-bottom: 1px solid var(--paned-chrome-dark);
+}
+
+/* Board rows and folders are links (they work without scripts) but read as
+   list items. `.paned-window a` sets color: inherit, so the selected colour
+   needs the extra class here. */
+a.paned-list-row,
+a.paned-folder-item {
+  text-decoration: none;
+}
+
+.paned-window a.paned-list-row--selected,
+.paned-window a.paned-folder-item--selected {
+  color: var(--paned-select-text);
+}
+
+/* Below a page's window of rows: where the rest of the folder is. */
+.paned-list-more {
+  flex-shrink: 0;
+  margin: 0;
+  padding: 0.25rem 0.5rem;
+  border-top: 1px solid var(--paned-border-dark);
+  background: var(--paned-chrome);
+  color: var(--paned-ink-soft);
 }
 
 .paned-list-row[hidden] {
@@ -637,6 +661,15 @@ body.paned-reader-body {
   border-top: 1px solid var(--paned-border-light);
   color: var(--paned-ink-soft);
   font-size: 0.75rem;
+}
+
+/* A quiet link at the right end of the status bar (Activity's RSS feed). */
+.paned-statusbar-link {
+  color: inherit;
+}
+
+.paned-statusbar-link[hidden] {
+  display: none;
 }
 
 /* Forte board view: three-pane layout (folder tree + thread list + content). */

@@ -22,14 +22,14 @@ function invitationPage(settings = undefined, options = {}) {
   const people = options.people === undefined ? null : node({ value: options.people, disabled: false, closest() { return peopleOptions; } });
   const peopleOptions = { open: false };
   const caption = node({ textContent: '' });
-  const introGroup = node({ hidden: true }), introSingle = node(), introCount = node({ textContent: '' });
+  const introSingle = node();
   const form = node({ elements: { include_destination: node({ checked: false }), destination: node(), ...(people ? { max_redemptions: people } : {}) },
     querySelector(selector) { return selector === 'button[type="submit"]' ? submit : null; } });
   const nodes = { '[data-invitation-issue-form]': form, '[data-role=invitation-feedback]': feedback,
     '[data-role=invitation-result]': result, '[data-role=invitation-link]': link,
     '[data-action=copy-invitation-link]': copy, '[data-role=invitation-qr]': qr,
     '[data-role=invitation-qr-code]': canvas, '[data-role=invite-people-caption]': caption,
-    '[data-invite-intro=group]': introGroup, '[data-invite-intro=single]': introSingle, '[data-role=invite-people-count]': introCount };
+    '[data-invite-intro=single]': introSingle };
   const root = { querySelector(selector) { return nodes[selector] || null; }, ...(settings ? { dataset: settings } : {}) };
   const document = node({ querySelector() { return root; } });
   const calls = [], payloads = [];
@@ -78,7 +78,7 @@ function invitationPage(settings = undefined, options = {}) {
   vm.runInContext(fs.readFileSync(path.join(assets, 'qr_canvas.js'), 'utf8'), sandbox);
   vm.runInContext(fs.readFileSync(path.join(assets, 'invite_issuance.js'), 'utf8'), sandbox);
   document.listeners.DOMContentLoaded();
-  return { state, window, form, submit, people, peopleOptions, caption, introGroup, introSingle, introCount, feedback, result, link, copy, qr, canvas, calls, payloads, rectangles,
+  return { state, window, form, submit, people, peopleOptions, caption, introSingle, feedback, result, link, copy, qr, canvas, calls, payloads, rectangles,
     themeChanged: () => themeChanged(), stylesheetLoaded: () => document.listeners.load({target:{tagName:'LINK',rel:'stylesheet'}}),
     issue: () => form.listeners.submit({ preventDefault() {} }) };
 }
@@ -150,9 +150,7 @@ async function main() {
   // Options → People overrides the site setting for this link.
   const fifteen = invitationPage(undefined, { people: '15' });
   fifteen.people.listeners.input();
-  assert.equal(fifteen.introGroup.hidden, false);
   assert.equal(fifteen.introSingle.hidden, true);
-  assert.equal(fifteen.introCount.textContent, '15');
   await fifteen.issue();
   assert.equal(fifteen.calls.find(call => call.endpoint === '/api/prepare_invitation').values.get('max_redemptions'), '15');
   assert.equal(fifteen.caption.textContent, ' · up to 15 people');

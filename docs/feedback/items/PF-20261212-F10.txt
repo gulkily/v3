@@ -1,0 +1,15 @@
+ID: PF-20261212-F10
+Title: Share location in direct messages
+Kind: feature
+Workflow: untriaged
+Created: 2026-12-12
+Evidence: unknown
+
+Request:
+Same post: "share location".
+
+Sources:
+- https://zenmemes.com/threads/thread-20261211203118-1c147c1a
+
+Notes:
+2026-12-12: filed by the daily triage run. Posts can already carry Post-Location (FORUM_POST_LOCATION_ENABLED). Triage: docs/feedback/triage/2026-12-12_proposals.txt.

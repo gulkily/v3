@@ -328,7 +328,7 @@
       publish(stats.unavailable?'waiting':'ready');
     } catch (error) {
       pending=error.budget || error.status===429;
-      if(valid(current))publish(pending?'waiting':'error');
+      if(valid(current) && !(window.ForumRequest && window.ForumRequest.quiet(error)))publish(pending?'waiting':'error');
     } finally {
       clearTimeout(timer);clearRecovery();clearShares();if(turn===currentTurn)turn=null;
       stats.pending=pending && !stalled && valid(current);

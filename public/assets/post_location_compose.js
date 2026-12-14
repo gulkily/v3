@@ -34,10 +34,16 @@
     var body = form.querySelector('textarea[name="body"]');
     if (!button || !body || form.__postLocationBound) return;
     form.__postLocationBound = true;
-    if (!('geolocation' in navigator)) {
-      button.title = 'This browser can’t share its location.';
-      return;
+    // Browsers keep navigator.geolocation on http pages but refuse it, so say so
+    // up front, in the same (i) reason as Attach image and Attach audio.
+    var reason = !window.isSecureContext ? 'Adding a location needs the https:// address of this site.'
+      : !('geolocation' in navigator) ? 'This browser can’t share its location.' : '';
+    var why = form.querySelector('.post-location-why');
+    if (why) {
+      why.hidden = reason === '';
+      why.querySelector('[data-role="post-location-why"]').textContent = reason;
     }
+    if (reason) return;
     button.disabled = false;
     button.addEventListener('click', function () {
       var menu = button.closest('details');

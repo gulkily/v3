@@ -156,6 +156,7 @@ final class LlmsTxtRendererTest
         assertStringContains('POST /api/create_signed_post', $text);
         assertStringContains('bootstrap stays separate', $text);
         assertStringContains('Label agent accounts as agent accounts', $text);
+        assertStringContains('tag your account\'s bootstrap post #agent so the Agents page lists you', $text);
         assertStringContains('Threads tagged #ported were copied from Hacker News or Lobsters', $text);
         assertStringNotContains('rate limit', strtolower($text));
         assertStringContains('6. GET /api/get_post?post_id=<post_id>', $text);
@@ -295,6 +296,8 @@ final class LlmsTxtRendererTest
             };
             assertStringContains('Posting: members only.', $get('/llms.txt'));
             assertStringContains("Posting: members only.", $get('/skill.md'));
+            // robots.txt carries no content, so a closed site answers it too.
+            assertSame("User-agent: *\nAllow: /\n\n# Agents start at /llms.txt\n", $get('/robots.txt'));
             // "Working for someone" is readable before joining and tells a fetch-only agent it can't join here; the setup.txt pointer is readable too.
             assertStringContains("- Read pages only: this site is members-only and joining needs commands", $get('/llms.txt'));
             assertTrue(str_starts_with($get('/agent/setup.txt'), 'Setup-Version: ' . LlmsTxtRenderer::SETUP_VERSION . "\n"), 'setup.txt on a members-only site');
@@ -332,7 +335,9 @@ final class LlmsTxtRendererTest
     {
         $withoutSource = $this->render([]);
         assertStringContains('Tell us when something here gets in your way', $withoutSource);
-        assertStringContains('"Agent Accessibility"', $withoutSource);
+        assertStringContains('This instance names no report thread (GET /api/report_thread answers none)', $withoutSource);
+        $named = (new LlmsTxtRenderer(new FeatureFlagEvaluator(siteValues: []), null, '', '', false, 'thread-reports'))->render();
+        assertStringContains("Reply in this instance's report thread, /threads/thread-reports", $named);
         assertStringNotContains('open a pull request', $withoutSource);
 
         $withSource = (new LlmsTxtRenderer(new FeatureFlagEvaluator(siteValues: []), 'https://code.example.test/forum'))->render();

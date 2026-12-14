@@ -1,0 +1,15 @@
+ID: PF-20261212-F03
+Title: Thumbnails in History
+Kind: feature
+Workflow: untriaged
+Created: 2026-12-12
+Evidence: unknown
+
+Request:
+"If performance allows, it would be amazing if these had little thumbnails" (screenshot of the visit list)
+
+Sources:
+- https://zenmemes.com/threads/thread-20261211194822-1b10d531
+
+Notes:
+2026-12-12: filed by the daily triage run. Claude (reply-20261212053030-ac6721d7): visits live in localStorage (visit_history.js, up to 2,000), so store the URL of the page's first image's existing 72px sq thumbnail rather than a screenshot; pages with no image could get an icon per page type. Triage: docs/feedback/triage/2026-12-12_proposals.txt.

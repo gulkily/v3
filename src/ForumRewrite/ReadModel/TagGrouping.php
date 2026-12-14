@@ -69,6 +69,10 @@ final class TagGrouping
     public static function byTag(array $threads): array
     {
         $groups = [];
+        // Thread IDs already counted per tag. A lookup here keeps grouping
+        // linear; scanning each group's thread list made it quadratic, which
+        // took seconds on qdb.us's 15,000 threads.
+        $seen = [];
 
         foreach ($threads as $thread) {
             $tags = [];
@@ -96,7 +100,9 @@ final class TagGrouping
                     'count' => 0,
                     'threads' => [],
                 ];
-                if (!in_array($thread['root_post_id'], array_column($groups[$tag]['threads'], 'root_post_id'), true)) {
+                $threadId = (string) $thread['root_post_id'];
+                if (!isset($seen[$tag][$threadId])) {
+                    $seen[$tag][$threadId] = true;
                     $groups[$tag]['count']++;
                     $groups[$tag]['threads'][] = $thread;
                 }

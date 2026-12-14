@@ -164,6 +164,37 @@ final class UserAccessTest
         }
     }
 
+    public function testWaitingListPagesAHundredKeysAtATime(): void
+    {
+        $this->fixture(function ($workspace, $root, $db): void {
+            $pdo = new PDO('sqlite:' . $db);
+            $actor = (string) $pdo->query('SELECT identity_id FROM profiles WHERE is_approved = 1 LIMIT 1')->fetchColumn();
+            $before = (int) $pdo->query('SELECT COUNT(*) FROM profiles WHERE is_approved = 0 AND retired_at IS NULL')->fetchColumn();
+            $add = $pdo->prepare('INSERT INTO profiles (identity_id, profile_slug, username, username_token, fallback_label, signer_fingerprint, bootstrap_post_id, bootstrap_thread_id, public_key, is_approved) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 0)');
+            for ($i = 0; $i < 150; $i++) $add->execute(['openpgp:' . str_pad(dechex($i + 4096), 40, '0', STR_PAD_LEFT), 'waiting-key-' . $i, 'waiter' . $i, 'waiter' . $i, 'waiter', 'waiting-' . $i, 'waiting-' . $i, 'waiting-' . $i, '']);
+            $total = $before + 150;
+            assertSame($total, \ForumRewrite\ReadModel\ProfileRepository::pendingDirectoryCount($pdo));
+            TestViewerSession::signIn($actor);
+            $first = $this->render($root, $db, '/users/pending');
+            assertSame(200, http_response_code());
+            assertSame(100, substr_count($first, 'data-role="pending-approval-row"'));
+            assertStringContains('Waiting (' . $total . ')', $first);
+            assertStringContains('data-pending-total="' . $total . '"', $first);
+            assertStringContains('href="/users/pending?page=2"', $first);
+            assertStringNotContains('rel="prev" href="/users/pending', $first);
+            $second = $this->render($root, $db, '/users/pending?page=2');
+            assertSame($total - 100, substr_count($second, 'data-role="pending-approval-row"'));
+            assertStringContains('Waiting (' . $total . ')', $second);
+            assertStringContains('rel="prev" href="/users/pending"', $second);
+            assertStringNotContains('rel="next" href="/users/pending', $second);
+            $past = $this->render($root, $db, '/users/pending?page=9');
+            assertSame(0, substr_count($past, 'data-role="pending-approval-row"'));
+            assertStringContains('data-role="pending-approvals-empty" hidden', $past);
+            assertStringContains('First page', $past);
+            assertStringContains('Waiting (' . $total . ')', $this->render($root, $db, '/users/'));
+        });
+    }
+
     private function fixture(callable $test): void
     {
         $workspace = new ImportTestWorkspace();

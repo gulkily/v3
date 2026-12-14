@@ -1,8 +1,8 @@
-<section class="stack users-page" data-pending-approvals-root>
+<section class="stack users-page" data-pending-approvals-root data-pending-total="<?= $e((string) $pendingTotal) ?>">
   <h1 class="visually-hidden">Users</h1>
-<?= $indent($partial('partials/users_tabs.php', ['usersTab' => 'waiting', 'pendingCount' => count($profiles)]), 1) ?>
+<?= $indent($partial('partials/users_tabs.php', ['usersTab' => 'waiting', 'pendingCount' => $pendingTotal]), 1) ?>
   <article class="card" data-role="pending-approvals-feedback" hidden></article>
-  <article class="card" data-role="pending-approvals-empty"<?= $profiles === [] ? '' : ' hidden' ?>>
+  <article class="card" data-role="pending-approvals-empty"<?= $pendingTotal === 0 ? '' : ' hidden' ?>>
     <h2>No one is waiting.</h2>
     <p class="meta">New members appear here until someone approves them.</p>
   </article>
@@ -54,5 +54,6 @@ $latestActivityPostId = trim((string) ($profile['latest_activity_post_id'] ?? ''
       </tbody>
     </table>
   </article>
+<?= $indent($partial('partials/page_navigation.php', ['pagination' => $pagination, 'paginationLabel' => 'Waiting pages']), 1) ?>
 <?= $partial('partials/user_access_cards.php') ?>
 </section>

@@ -168,12 +168,12 @@ try {
     await visibleRows.first().click();
     const selectedDetail = page.locator('[data-paned-activity-content-item-id]:visible');
     await selectedDetail.locator('.paned-content-meta').filter({ hasText: 'browser-inviter' }).waitFor();
-    assert.equal(await page.getByRole('link', { name: 'RSS', exact: true }).getAttribute('href'), '/activity/?view=all&format=rss');
+    assert.equal(await page.getByRole('link', { name: 'RSS', exact: true }).getAttribute('href'), '/activity/?view=all&format=atom');
     const pageErrors = [];
     page.on('pageerror', error => pageErrors.push(error.message));
     await page.locator('[data-paned-activity-filter-tree] [data-paned-activity-view="approval"]').click();
     await page.waitForFunction(() => document.querySelectorAll('[data-paned-activity-list-body] .paned-list-row:not([hidden])').length === 3);
-    assert.equal(await page.getByRole('link', { name: 'RSS', exact: true }).getAttribute('href'), '/activity/?view=approval&format=rss');
+    assert.equal(await page.getByRole('link', { name: 'RSS', exact: true }).getAttribute('href'), '/activity/?view=approval&format=atom');
     await page.locator('[data-paned-sort-column="kind"]').click();
     await page.waitForURL(/sort=kind/);
     // Access history is not in the filter tree (it is reached from User Access), so open it by address.

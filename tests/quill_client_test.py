@@ -352,9 +352,13 @@ class TroubleReportPostingTest(unittest.TestCase):
         self.directory = tempfile.TemporaryDirectory()
         self.addCleanup(self.directory.cleanup)
         quill.TRACE.update(route='/api/create_signed_post', busy=0, operation=None, identity='')
+        # The site's own report thread; ReportThreadChoiceTest covers how it is found.
+        finder = patch.object(quill, 'report_thread_for', return_value=('t1', ''))
+        self.find_thread = finder.start()
+        self.addCleanup(finder.stop)
 
     def args(self, **values):
-        base = dict(command='reply', resume=None, state_dir=self.directory.name, report_thread='t1',
+        base = dict(command='reply', resume=None, state_dir=self.directory.name, report_thread='',
                     no_report=False, timeout=1)
         base.update(values)
         return argparse.Namespace(**base)
@@ -438,11 +442,30 @@ class TroubleReportPostingTest(unittest.TestCase):
         self.assertIn('Outcome: accepted after busy retries', send.call_args[0][2]['body'])
 
     def test_no_report_and_missing_thread_send_nothing(self):
+        self.find_thread.return_value = (None, 'this site names no report thread')
         with patch.object(quill, 'request') as send, patch('sys.stderr', new_callable=io.StringIO) as err:
             quill.report_trouble(self.args(no_report=True), self.SITE, quill.ClientError('x'))
-            quill.report_trouble(self.args(report_thread=''), self.SITE, quill.ClientError('x'))
+            quill.report_trouble(self.args(), self.SITE, quill.ClientError('x'))
         send.assert_not_called()
-        self.assertIn('no --report-thread', err.getvalue())
+        self.assertIn('not sent; this site names no report thread. Saved for a later write to this site.', err.getvalue())
+        self.assertEqual(1, len(list(Path(self.directory.name).rglob('trouble-pending-*'))))
+
+    def test_waiting_reports_stay_quiet_while_the_site_names_none(self):
+        self.find_thread.return_value = (None, 'this site names no report thread')
+        with patch('sys.stderr', new_callable=io.StringIO) as err:
+            quill.report_trouble(self.args(), self.SITE, quill.ClientError('x'))
+        quill.TRACE.update(operation=None, busy=0)
+        with patch('sys.stderr', new_callable=io.StringIO) as err:
+            quill.report_trouble(self.args(), self.SITE)
+        self.assertEqual('', err.getvalue())
+        self.assertEqual(True, self.find_thread.call_args[1]['quiet'])
+
+    def test_a_clean_write_asks_nothing(self):
+        with patch.object(quill, 'request') as send:
+            quill.report_trouble(self.args(), self.SITE)
+        send.assert_not_called()
+        self.find_thread.assert_not_called()
+
 
     def test_failure_before_any_request_is_printed_not_reported(self):
         """A local refusal (missing draft, unresolved operation, --resume misuse) never reached the site."""
@@ -476,6 +499,55 @@ class TroubleReportPostingTest(unittest.TestCase):
                 patch('sys.stderr', new_callable=io.StringIO) as err:
             quill.report_trouble(self.args(), self.SITE, quill.ClientError('x'))
         self.assertIn('Trouble-report: not sent (RuntimeError)', err.getvalue())
+
+
+class ReportThreadChoiceTest(unittest.TestCase):
+    SITE = 'https://forum.example'
+    LIVE = (200, 'Post-ID: t9\nThread-ID: t9\nRetracted: no\n\nReports go here.', {})
+
+    def choose(self, setting, *answers):
+        with patch.object(quill, 'request', side_effect=list(answers)) as send, \
+                patch('sys.stderr', new_callable=io.StringIO) as err:
+            result = quill.report_thread_for(self.SITE, setting, 1)
+        return result, [call[0][1] for call in send.call_args_list], err.getvalue()
+
+    def test_site_names_its_live_thread(self):
+        result, routes, _ = self.choose('', (200, 'Report-Thread: t9\n', {}), self.LIVE)
+        self.assertEqual(('t9', ''), result)
+        self.assertEqual(['/api/report_thread', '/api/get_post?post_id=t9'], routes)
+
+    def test_site_names_none(self):
+        result, routes, _ = self.choose('', (200, 'Report-Thread: none\n', {}))
+        self.assertEqual((None, 'this site names no report thread'), result)
+        self.assertEqual(['/api/report_thread'], routes)
+
+    def test_older_site_without_the_route_gets_nothing(self):
+        result, _, _ = self.choose('', (404, 'Not found.\n', {}))
+        self.assertEqual((None, 'this site names no report thread'), result)
+
+    def test_pair_for_this_host_wins_and_is_still_checked(self):
+        result, routes, _ = self.choose('other.example=t1, forum.example=t9', self.LIVE)
+        self.assertEqual(('t9', ''), result)
+        self.assertEqual(['/api/get_post?post_id=t9'], routes)
+
+    def test_pair_for_another_host_is_not_used(self):
+        result, routes, _ = self.choose('zenmemes.com=t1', (200, 'Report-Thread: none\n', {}))
+        self.assertIsNone(result[0])
+        self.assertEqual(['/api/report_thread'], routes)
+
+    def test_bare_id_is_ignored_with_a_notice(self):
+        """The Dec 10 case: a zenmemes.com thread ID set for every site."""
+        result, routes, err = self.choose('thread-20261109051954-8e24', (200, 'Report-Thread: none\n', {}))
+        self.assertIsNone(result[0])
+        self.assertNotIn('/api/get_post?post_id=thread-20261109051954-8e24', routes)
+        self.assertIn('ignoring a report thread ID with no site; write it as forum.example=THREAD_ID', err)
+
+    def test_missing_or_retracted_thread_is_not_used(self):
+        result, _, _ = self.choose('', (200, 'Report-Thread: t9\n', {}), (404, 'post not found', {}))
+        self.assertEqual((None, 'report thread t9 is not on this site'), result)
+        retracted = (200, 'Post-ID: t9\nThread-ID: t9\nRetracted: yes\n\n', {})
+        result, _, _ = self.choose('', (200, 'Report-Thread: t9\n', {}), retracted)
+        self.assertEqual((None, 'report thread t9 is retracted on this site'), result)
 
 
 class VersionAndCompatibilityTest(unittest.TestCase):

@@ -3,7 +3,7 @@
 
 declare(strict_types=1);
 
-const QUILL_VERSION = '2026-12-10.1';
+const QUILL_VERSION = '2026-12-12';
 
 // quill.php: portable forum client. PHP 8.1+ CLI, curl and GPG; no extensions beyond core
 // (intl is used for Unicode normalization when present). One of three versions (quill.py,
@@ -1294,6 +1294,49 @@ function postTroubleReport(string $site, string $threadId, string $body, string 
 }
 
 /** After a write: post queued reports, then this run's report. Never throws. */
+/**
+ * [thread ID, ''] for this site's live report thread, or [null, reason]. A host=thread_id pair
+ * naming this site wins; otherwise the site names its own thread at /api/report_thread. A bare ID
+ * is ignored: it named one site's thread but was sent to every site.
+ */
+function reportThreadFor(string $site, string $setting, int $timeout, bool $quiet = false): array
+{
+    $host = strtolower((string) parse_url($site, PHP_URL_HOST));
+    $pairs = [];
+    $bare = false;
+    foreach (preg_split('/[\s,]+/', $setting, -1, PREG_SPLIT_NO_EMPTY) ?: [] as $part) {
+        if (str_contains($part, '=')) {
+            [$name, $value] = explode('=', $part, 2);
+            $pairs[strtolower(trim($name))] = trim($value);
+        } else {
+            $bare = true;
+        }
+    }
+    if ($bare && !$quiet) err('Trouble-report: ignoring a report thread ID with no site; write it as ' . ($host !== '' ? $host : 'host') . "=THREAD_ID.\n");
+    $threadId = $pairs[$host] ?? '';
+    if ($threadId === '') {
+        try {
+            [$status, $text] = request($site, '/api/report_thread', ['timeout' => $timeout]);
+        } catch (ClientError $problem) {
+            return [null, 'could not ask this site for its report thread (' . $problem->getMessage() . ')'];
+        }
+        if ($status !== 200 || preg_match('/^Report-Thread: (\S+)$/m', $text, $found) !== 1 || $found[1] === 'none') {
+            return [null, 'this site names no report thread'];
+        }
+        $threadId = $found[1];
+    }
+    try {
+        $post = readPost($site, $threadId, $timeout);
+    } catch (ClientError $problem) {
+        return [null, "could not check report thread $threadId (" . $problem->getMessage() . ')'];
+    }
+    if ($post === null) return [null, "report thread $threadId is not on this site"];
+    if (in_array('Retracted: yes', explode("\n", explode("\n\n", $post, 2)[0]), true)) {
+        return [null, "report thread $threadId is retracted on this site"];
+    }
+    return [$threadId, ''];
+}
+
 function reportTrouble(array &$args, string $site, ?string $error = null): void
 {
     try {
@@ -1319,16 +1362,11 @@ function reportTroubleNow(array &$args, string $site, ?string $error): void
     else $outcome = 'failed';
     if ($outcome !== null && ($meta['Trouble-Reported'] ?? null) === 'yes') $outcome = null;
     if ($error !== null && Quill::$trace['route'] === '') $outcome = null; // nothing reached the site: the printed error is the whole story
-    $threadId = $args['report_thread'] ?? '';
-    if ($threadId === '') {
-        if ($outcome !== null) err("Trouble-report: not sent; no --report-thread or QUILL_REPORT_THREAD set.\n");
-        return;
-    }
     try {
         $state = stateDirectory($args, $site);
         makePath($state);
     } catch (ClientError $problem) {
-        err('Trouble-report: not sent; state directory unavailable: ' . $problem->getMessage() . "\n");
+        if ($outcome !== null) err('Trouble-report: not sent; state directory unavailable: ' . $problem->getMessage() . "\n");
         return;
     }
     $identityId = Quill::$trace['identity'];
@@ -1337,6 +1375,9 @@ function reportTroubleNow(array &$args, string $site, ?string $error): void
     }
     $queued = glob("$state/trouble-pending-*.txt") ?: [];
     sort($queued, SORT_STRING);
+    if ($outcome === null && $queued === []) return;
+    // With only earlier reports waiting, a site that still names no thread stays quiet.
+    [$threadId, $reason] = reportThreadFor($site, (string) ($args['report_thread'] ?? ''), (int) $args['timeout'], $outcome === null);
     if ($outcome !== null) {
         $report = troubleReport($args['command'], Quill::$trace['route'], $error ?? '', $outcome, Quill::$trace['busy']);
         err("Trouble-report:\n" . implode('', array_map(static fn ($line) => "  $line\n", explode("\n", rtrim($report, "\n")))));
@@ -1347,6 +1388,10 @@ function reportTroubleNow(array &$args, string $site, ?string $error): void
         $pending = "$state/trouble-pending-" . randomHex(8) . '.txt';
         writeBytes($pending, $report);
         $queued[] = $pending;
+    }
+    if ($threadId === null) {
+        if ($outcome !== null) err("Trouble-report: not sent; $reason. Saved for a later write to this site.\n");
+        return;
     }
     foreach ($queued as $file) {
         try {
@@ -1945,7 +1990,7 @@ thread and reply options:
   --name NAME          User ID for generated unencrypted local key (default: frm-agent)
   --signing-key KEY    Reuse one existing primary secret key; GPG/pinentry handles its passphrase
   --gpg-home DIR       Keyring for --signing-key; otherwise GNUPGHOME/default GPG home
-  --report-thread ID   Thread for automatic trouble reports (default: QUILL_REPORT_THREAD, then FRM_REPORT_THREAD); reports are printed and carry no draft, key or path
+  --report-thread HOST=ID  Report thread override for one site (default: QUILL_REPORT_THREAD, then FRM_REPORT_THREAD); otherwise the site names its own at /api/report_thread. Reports are printed and carry no draft, key or path
   --no-report          Never post trouble reports
 
 join options:

@@ -1,9 +1,9 @@
 ID: PF-20261111-F21
 Title: Serve a robots.txt
 Kind: feature
-Workflow: untriaged
+Workflow: blocked
 Created: 2026-11-11
-Evidence: unknown
+Evidence: deployed
 Estimate: 0.03
 Impact: 0.1
 
@@ -18,3 +18,5 @@ Notes:
 Intake: docs/feedback/triage/2026-11-11_proposals.txt (approved by maintainer 2026-11-14). Local snapshot review only; reported runtime/device conditions were not replayed.
 Prompted by an agent noting /robots.txt returns the HTML 404 page.
 Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only; impact awaits the maintainer): effort 0.03, impact 0.1. Robots.txt; check if exists.
+2026-12-13: one-shot v3/robots_txt on branch feat/robots-txt (docs/plans/robots_txt/robots_txt_one_shot.md), claimed in reply-20261213080528-7b26a59f. /robots.txt answers 200 text/plain "User-agent: * / Allow: /" with a comment pointing agents at /llms.txt, on open and members-only sites. Allow-all keeps what crawlers already did with the 404; any Disallow rules are the maintainer's call. Verified by LlmsTxtRendererTest and a local php -S request; awaiting review and deploy.
+2026-12-14: daily triage: PR #660 (c84a568) is in live 1eb56a7 (https://zenmemes.com/api/version); https://zenmemes.com/robots.txt answers 200 with the allow-all body. Evidence deployed; stays blocked until it has been live and quiet for a day. Triage: docs/feedback/triage/2026-12-14_proposals.txt.

@@ -194,6 +194,34 @@ try {
   assert.deepEqual(await member.evaluate(line => Object.keys(localStorage).filter(k => (localStorage.getItem(k) || '').includes(line)), bob.privateKey.split('\n')[3]), []);
   assert.deepEqual(flowErrors, []);
   await flow.close();
+
+  // PF-20261211-B02: the removal notice is over once a different key is in use, such as the key a
+  // first post makes in the background. Taking that key away again brings the notice back.
+  const later = await browser.newContext({ serviceWorkers: 'block' });
+  const writer = await later.newPage(); writer.setDefaultTimeout(15000);
+  const laterErrors = []; writer.on('pageerror', e => laterErrors.push(e.message));
+  const dave = await makeKey('dave');
+  await writer.goto(base + '/account/key/');
+  await install(writer, alice);
+  await writer.reload();
+  await writer.waitForFunction(() => Boolean(window.__forumBrowserIdentity));
+  await writer.locator('[data-action="remove-key"]').click();
+  await writer.locator('[data-action="clear-browser-identity"]').click();
+  await writer.waitForFunction(() => localStorage.getItem('forum_pki_private_key') === null);
+  await writer.reload();
+  await writer.locator('#simple-status').filter({ hasText: 'Removed this key from this browser.' }).waitFor();
+  await writer.locator('[data-action="undo-remove"]').waitFor();
+  await install(writer, dave);
+  await writer.reload();
+  await writer.waitForFunction(() => Boolean(window.__forumBrowserIdentity));
+  await writer.waitForTimeout(500);
+  assert.equal(await writer.locator('#simple-status').filter({ hasText: 'Removed this key' }).count(), 0, 'No removal message once a new key is in use');
+  assert.equal(await writer.locator('[data-action="undo-remove"]').isVisible(), false, 'No Undo once a new key is in use');
+  await writer.evaluate(() => ['username', 'private_key', 'public_key', 'fingerprint', 'published_fingerprint'].forEach(n => localStorage.removeItem('forum_pki_' + n)));
+  await writer.reload();
+  await writer.locator('[data-action="undo-remove"]').waitFor();
+  assert.deepEqual(laterErrors, []);
+  await later.close();
   console.log('browser_keychain: ok');
 } finally {
   await browser?.close();

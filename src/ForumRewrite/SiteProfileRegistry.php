@@ -13,10 +13,55 @@ final class SiteProfileRegistry
     /** @var null|array<string, array<string, mixed>> */
     private static ?array $profilesForTesting = null;
 
+    /** Why the configured site pack's profile was refused after the pack itself loaded. */
+    private static ?string $packProfileError = null;
+
     /**
-     * @return array<string, array{name: string, displayName: string, defaultTheme: string, permittedThemes: list<string>, browserNamespace: string, editorialContentKey: string, enabledExperienceKeys: list<string>, composerPrompt: string, appName?: string, calendarTimeZone?: string}>
+     * Every profile: the built-in ones plus the active site pack's (FORUM_SITE_PACK),
+     * when one is configured and loads. A test's replacement profiles leave the pack out.
+     *
+     * @return array<string, array<string, mixed>>
      */
     public static function all(): array
+    {
+        $profiles = self::builtIn();
+        $pack = self::$profilesForTesting === null ? ActiveSitePack::pack() : null;
+        if ($pack === null) {
+            return $profiles;
+        }
+        $packProfile = $pack->profile();
+        try {
+            self::validate([self::DEFAULT_SITE_ID => $profiles[self::DEFAULT_SITE_ID], $packProfile['name'] => $packProfile]);
+        } catch (\RuntimeException $error) {
+            self::$packProfileError = 'Site pack ' . $pack->path() . ': ' . $error->getMessage();
+            return $profiles;
+        }
+        self::$packProfileError = null;
+        $profiles[$packProfile['name']] = $packProfile;
+
+        return $profiles;
+    }
+
+    /**
+     * Why FORUM_SITE_PACK is set but the site shows plain, or null when the pack is in
+     * use or none is set. Kept for ./v3 status and Tools; never swallowed.
+     */
+    public static function packError(): ?string
+    {
+        if (self::$profilesForTesting !== null || ActiveSitePack::path() === null) {
+            return null;
+        }
+        self::all();
+
+        return ActiveSitePack::error() ?? self::$packProfileError;
+    }
+
+    /**
+     * The profiles v3 ships (or a test's replacements), without a site pack's.
+     *
+     * @return array<string, array{name: string, displayName: string, defaultTheme: string, permittedThemes: list<string>, browserNamespace: string, editorialContentKey: string, enabledExperienceKeys: list<string>, composerPrompt: string, appName?: string, calendarTimeZone?: string}>
+     */
+    public static function builtIn(): array
     {
         $profiles = self::$profilesForTesting ?? [
             // The default: an unbranded v3 board, used when FORUM_SITE_ID names no profile.
@@ -54,10 +99,16 @@ final class SiteProfileRegistry
                 'guestbookThread' => null,
                 // The pledge campaign /support/ draws as a wall of squares; null until it exists.
                 'supportThread' => null,
+                // Agent trouble reports (ReportThread); an operator's #agent-reports tag overrides it.
+                'reportThread' => 'thread-20261109051954-8e24340fcf0d516d00a73c054ce1791e',
                 // The thread whose replies carry backlog claims (`claim:` lines); null until it exists, and then the backlog shows no holders.
                 'backlogClaimsThread' => null,
                 // Threads an approved member tagged with every one of these open the board as Zen memes.
                 'zenStripTags' => ['zen', 'meme'],
+                // The home page (/) shows the newest discovery when the discoveries flag is on; the board stays at /threads/.
+                'homePage' => 'discoveries',
+                // Threads an approved member tagged with every one of these are discoveries.
+                'discoveryTags' => ['discovery'],
                 // The feature tour at /assets/tour/ (resources/tour.txt); off when absent.
                 'tour' => true,
                 'presentationSlots' => ['navigation' => 'app', 'boardCard' => 'list', 'compose' => 'thread', 'about' => 'default', 'editorial' => 'zenmemes', 'brandedStylesheet' => 'site', 'favicon' => 'zenmemes'],
@@ -164,6 +215,13 @@ final class SiteProfileRegistry
     public static function active(): array
     {
         $profiles = self::all();
+        // A configured site pack is the site; if it doesn't load, the site is plain and packError() says why.
+        if (self::$profilesForTesting === null && ActiveSitePack::path() !== null) {
+            $pack = ActiveSitePack::pack();
+            $packId = $pack !== null ? (string) $pack->profile()['name'] : null;
+
+            return $packId !== null && isset($profiles[$packId]) ? $profiles[$packId] : $profiles[self::DEFAULT_SITE_ID];
+        }
         $siteId = \ForumRewrite\Support\DeploymentSettings::value('FORUM_SITE_ID');
         if ($siteId !== null && !isset($profiles[$siteId])
             && str_starts_with(\ForumRewrite\Support\DeploymentSettings::source('FORUM_SITE_ID'), 'private file')) {
@@ -309,6 +367,14 @@ final class SiteProfileRegistry
         return is_string($threadId) && $threadId !== '' ? $threadId : null;
     }
 
+    /** The active site's agent trouble-report thread ID, or null when the site has none. */
+    public static function reportThread(): ?string
+    {
+        $threadId = self::active()['reportThread'] ?? null;
+
+        return is_string($threadId) && $threadId !== '' ? $threadId : null;
+    }
+
     /**
      * The tags a thread needs, all of them, to open the board in the Zen strip; empty when the
      * active site has no strip.
@@ -318,6 +384,18 @@ final class SiteProfileRegistry
     public static function zenStripTags(): array
     {
         $tags = self::active()['zenStripTags'] ?? [];
+
+        return is_array($tags) ? array_values($tags) : [];
+    }
+
+    /**
+     * The tags a thread needs, all of them, to be a discovery; empty when the active site has none.
+     *
+     * @return list<string>
+     */
+    public static function discoveryTags(): array
+    {
+        $tags = self::active()['discoveryTags'] ?? [];
 
         return is_array($tags) ? array_values($tags) : [];
     }
@@ -406,8 +484,11 @@ final class SiteProfileRegistry
                 }
             }
 
-            if (array_key_exists('homePage', $profile) && !in_array($profile['homePage'], ['board', 'gallery'], true)) {
-                throw new \RuntimeException("Site profile {$siteId} homePage must be board or gallery.");
+            if (array_key_exists('homePage', $profile) && !in_array($profile['homePage'], ['board', 'gallery', 'discoveries'], true)) {
+                throw new \RuntimeException("Site profile {$siteId} homePage must be board, gallery or discoveries.");
+            }
+            if (($profile['homePage'] ?? null) === 'discoveries' && ($profile['discoveryTags'] ?? []) === []) {
+                throw new \RuntimeException("Site profile {$siteId} has homePage discoveries but no discoveryTags.");
             }
 
             if (array_key_exists('musicSection', $profile) && !is_bool($profile['musicSection'])) {

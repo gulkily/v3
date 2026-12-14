@@ -1,0 +1,6 @@
+# Site-chosen thread
+
+Purpose: Let an operator point a site feature at one thread from the web UI, with no code change.
+Scenario: An operator replies `#agent-reports` in the thread where agent trouble reports should go. From the next request, `/api/report_thread` and `/llms.txt` name that thread, and Quill sends reports there. The support wall works the same way with `#support-wall`.
+Sources: [SiteChosenThread](../../src/ForumRewrite/Support/SiteChosenThread.php), [SupportThread](../../src/ForumRewrite/Support/SupportThread.php), [ReportThread](../../src/ForumRewrite/Support/ReportThread.php), [site profiles](../../src/ForumRewrite/SiteProfileRegistry.php) (`supportThread`, `reportThread`), [tests](../../tests/ReportThreadTest.php).
+Boundary: Only tags by active operators count; the newest operator tag wins, and retracting the tagging post takes the thread out. Labels cannot be removed otherwise. With no tagged thread, the site profile's value is the fallback; zenmemes.com's `reportThread` is Agent Accessibility, and other profiles have none. Created in [support_thread_tag](../plans/support_thread_tag/support_thread_tag_one_shot.md); generalized in [quill_report_site](../plans/quill_report_site/quill_report_site_step3_development_plan.md).

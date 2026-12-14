@@ -30,6 +30,7 @@ Read at `5ffe2b0`. Each item re-checks its own part before planning.
 - [ ] **4. `device_pages`** (staged) — Calendar, Gallery, Users and thread pages from the device.
 - [ ] **5. `tap_budget`** (one-shot) — a check that fails when a tap on a page the device holds takes over 100 ms, or when any page lands on a browser error page offline.
 - MVP line: items 1–2c.
+- Related, outside the item list: [`forte_device_list`](./forte_device_list/forte_device_list_step4_implementation_summary.md) draws Forte's whole board list from `/api/forte_thread_list` (HTTP cache, not the snapshot) with the `forte_row` render definition. When `background_sync` keeps whole lists in the snapshot, Forte can read from it instead (its Step 1 Option B).
 
 ## Decisions so far
 

@@ -181,6 +181,13 @@ final class Application
             return;
         }
 
+        if ($path === '/api/report_thread') {
+            // Where agents send automatic trouble reports about this site; Quill asks before each report.
+            $threadId = \ForumRewrite\Support\ReportThread::resolve($this->repositoryRoot, $this->databasePath);
+            $this->sendText('Report-Thread: ' . ($threadId ?? 'none') . "\n", 200, $this->routeServices()->noStoreHeaders());
+            return;
+        }
+
         if ($path === '/internal/media-embeds/bandcamp-player') {
             (new \ForumRewrite\Http\BandcampPlayerController($this->routeServices(), new \ForumRewrite\View\BandcampPlayerResolver($this->projectRoot)))->resolve($method, $query);
             return;
@@ -254,7 +261,7 @@ final class Application
 
         if ($securityReviewRequest) {
             if (!$this->routeServices()->securityReviewAllowed()) {
-                if (!str_starts_with($path, '/api/') && ($query['format'] ?? '') !== 'rss') {
+                if (!str_starts_with($path, '/api/') && !\ForumRewrite\Http\AtomFeed::requested($query)) {
                     $this->sendHtml($this->routeServices()->renderPageTemplate(
                         'access_history_auth.php',
                         ['canSignIn' => $this->viewerSessions()->identityId() === '', 'authReturnTo' => $path . '?view=security', 'viewerProfile' => null],
@@ -267,7 +274,7 @@ final class Application
                 }
                 return;
             }
-            if (($query['format'] ?? '') === 'rss') {
+            if (\ForumRewrite\Http\AtomFeed::requested($query)) {
                 $this->sendText("Operator security review is available as an authenticated page, not an RSS feed.\n", 406, $this->routeServices()->noStoreHeaders());
                 return;
             }
@@ -847,9 +854,21 @@ final class Application
             return;
         }
 
+        // A site whose home page is discoveries shows its newest discovery at a bare /; the board
+        // stays at /threads/. With the flag off, no discoveries or any error, / falls through to the board.
+        if (($path === '/' || $path === '') && SiteProfileRegistry::homePage() === 'discoveries'
+            && array_intersect(['view', 'sort', 'with', 'page', 'format'], array_keys($query)) === []
+            && !$this->qdbExperience()->isEnabled()) {
+            $html = (new \ForumRewrite\Http\DiscoveriesPageController($this->routeServices()))->render();
+            if ($html !== null) {
+                $this->sendHtml($html, 200);
+                return;
+            }
+        }
+
         if ($path === '/' || $path === '' || $path === '/threads/' || $path === '/threads') {
-            if (($query['format'] ?? null) === 'rss') {
-                $this->sendXml(
+            if (\ForumRewrite\Http\AtomFeed::requested($query)) {
+                $this->sendFeed(
                     $this->qdbExperience()->isEnabled()
                         ? $this->qdbExperience()->rss()
                         : $this->boardPageController()->rss(),
@@ -929,8 +948,8 @@ final class Application
                 return;
             }
             if ($path === '/agent/start/' || $path === '/agent/start') {
-                $controller = new \ForumRewrite\Http\AgentPageController($this->renderPageTemplate(...));
-                $this->sendHtml($controller->renderStart($this->approvedMembersOnlyEnabled()), 200);
+                $controller = new \ForumRewrite\Http\AgentPageController($this->renderPageTemplate(...), $this->pdo());
+                $this->sendHtml($controller->renderStart($this->approvedMembersOnlyEnabled(), $query['sort'] ?? null), 200);
                 return;
             }
             $this->sendHtml((new \ForumRewrite\Http\AgentPageController($this->renderPageTemplate(...), $this->pdo()))->render($query['sort'] ?? null, $query['tag'] ?? null), 200);
@@ -1251,8 +1270,8 @@ final class Application
         }
 
         if ($path === '/activity/' || $path === '/activity') {
-            if (($query['format'] ?? null) === 'rss') {
-                $this->sendXml($this->activityPageController()->rss((string) ($query['view'] ?? 'all')), 200);
+            if (\ForumRewrite\Http\AtomFeed::requested($query)) {
+                $this->sendFeed($this->activityPageController()->rss((string) ($query['view'] ?? 'all')), 200);
                 return;
             }
 
@@ -1302,7 +1321,7 @@ final class Application
         }
 
         if ($path === '/users/pending/' || $path === '/users/pending') {
-            $this->userAccessController()->waiting($method);
+            $this->userAccessController()->waiting($method, $query);
             return;
         }
 
@@ -1513,6 +1532,11 @@ final class Application
             return;
         }
 
+        if ($path === '/api/forte_thread_list') {
+            $this->forteBoardController()->threadList();
+            return;
+        }
+
         if ($path === '/api/forte_user_detail') {
             $this->forteContentAndUserDetailApiController()->userDetail($query);
             return;
@@ -1549,14 +1573,14 @@ final class Application
         }
 
         if (preg_match('#^/threads/([^/]+)/?$#', $path, $matches) === 1) {
-            if (($query['format'] ?? null) === 'rss') {
-                $xml = $this->threadAndPostPageController()->threadRss($matches[1]);
+            if (\ForumRewrite\Http\AtomFeed::requested($query)) {
+                $xml = $this->threadAndPostPageController()->threadFeed($matches[1]);
                 if ($xml === null) {
                     $this->notFound();
                     return;
                 }
 
-                $this->sendXml($xml, 200);
+                $this->sendFeed($xml, 200);
                 return;
             }
 
@@ -1720,6 +1744,15 @@ final class Application
         }
 
         if (preg_match('#^/user/([^/]+)/?$#', $path, $matches) === 1) {
+            if (\ForumRewrite\Http\AtomFeed::requested($query)) {
+                $xml = $this->profilePageController()->usernameFeed($matches[1]);
+                if ($xml === null) {
+                    $this->notFound();
+                    return;
+                }
+                $this->sendFeed($xml, 200);
+                return;
+            }
             $html = $this->profilePageController()->username($matches[1], $query);
             if ($html === null) {
                 $this->notFound();
@@ -1773,6 +1806,12 @@ final class Application
 
         if ($path === '/llms.txt') {
             $this->sendText($this->renderLlmsTxt(), 200);
+            return;
+        }
+
+        // Allow-all, which crawlers already assumed from the old 404; agents get a pointer to /llms.txt.
+        if ($path === '/robots.txt') {
+            $this->sendText("User-agent: *\nAllow: /\n\n# Agents start at /llms.txt\n", 200);
             return;
         }
 
@@ -2018,7 +2057,7 @@ final class Application
         $privateConfig = fn (): array => PrivateConfig::load($this->projectRoot);
 
         return [
-            'keys' => $check('keys', 'SELECT COUNT(*) FROM profiles WHERE is_approved = 0 AND retired_at IS NULL;', fn ($base) => $rules::keys($base, count(\ForumRewrite\ReadModel\ProfileRepository::pendingDirectoryProfiles($this->routeServices()->pdo(), $this->featureFlags()->isEnabled(FeatureFlagRegistry::USERNAME_CHANGES_ENABLED))))),
+            'keys' => $check('keys', 'SELECT COUNT(*) FROM profiles WHERE is_approved = 0 AND retired_at IS NULL;', fn ($base) => $rules::keys($base, \ForumRewrite\ReadModel\ProfileRepository::pendingDirectoryCount($this->routeServices()->pdo()))),
             'reports' => $check('reports', 'SELECT COUNT(*) FROM usage_reports WHERE received_at > unixepoch() - 86400;', function ($base) use ($rules, $privateConfig) {
                 $path = \ForumRewrite\UsageReports\UsageReportDatabaseConfig::path($this->projectRoot, $privateConfig());
                 $enabled = $this->featureFlags()->isEnabled(FeatureFlagRegistry::USAGE_REPORTS_ENABLED);
@@ -2458,6 +2497,7 @@ final class Application
             (string) \ForumRewrite\SiteProfileRegistry::active()['displayName'],
             \ForumRewrite\ProfilePresentationContent::siteDescription(\ForumRewrite\SiteProfileRegistry::active()),
             $this->renderer()->agentPageEnabled(),
+            \ForumRewrite\Support\ReportThread::resolve($this->repositoryRoot, $this->databasePath),
         );
     }
 
@@ -3086,7 +3126,7 @@ final class Application
         }
 
         // Agent onboarding text: protocol and instance flags only, no content.
-        if ($method === 'GET' && ($path === '/llms.txt' || $path === '/skill.md' || $path === '/agent/setup.txt' || $path === '/api/' || $path === '/api')) {
+        if ($method === 'GET' && ($path === '/llms.txt' || $path === '/robots.txt' || $path === '/skill.md' || $path === '/agent/setup.txt' || $path === '/api/' || $path === '/api')) {
             return true;
         }
 
@@ -3168,7 +3208,7 @@ final class Application
             '/unread', '/unread/', '/inbox', '/inbox/', '/api/inbox/unread', '/api/inbox/catch_up', '/staged', '/staged/',
             '/messages', '/messages/', '/messages/inbox', '/messages/sent', '/api/private_messages/conversation', '/api/private_messages/conversations', '/api/private_messages/unread', '/api/private_messages/read',
             '/account', '/account/', '/account/key', '/account/key/', '/account/key/share', '/account/sign-in', '/account/sign-in/', '/invites', '/invites/',
-            '/api', '/api/', '/api/version', '/api/list_index', '/api/checkin',
+            '/api', '/api/', '/api/version', '/api/report_thread', '/api/list_index', '/api/checkin',
             '/api/get_thread', '/api/get_post', '/api/get_profile', '/api/get_username', '/api/get_username_claim_cta', '/api/pending_keys',
             '/api/read_model_status', '/api/set_identity_hint', '/api/clear_identity',
             '/api/auth_challenge', '/api/authenticate_identity', '/api/auth_status', '/api/sign_in_readout', '/api/create_thread', '/api/create_quote',
@@ -3182,7 +3222,7 @@ final class Application
             '/api/inspect_invitation', '/api/prepare_invitation', '/api/create_prepared_invitation', '/api/prepare_invitation_redemption',
             '/api/preview_tagsets', '/api/prepare_tagsets_change', '/api/finalize_tagsets_change',
             '/api/prepare_fastmod_rubrics', '/api/finalize_fastmod_rubrics', '/api/feature_flags/navigation', '/api/read_event_phrase', '/api/set_feature_flag', '/api/prepare_feature_flag_change', '/api/finalize_feature_flag_change', '/api/prepare_attribution_cutoff', '/api/finalize_attribution_cutoff', '/api/prepare_operator_grant', '/api/finalize_operator_grant', '/api/link_identity', '/api/approve_user',
-            '/forte', '/forte/', '/llms.txt', '/skill.md', '/agent/setup.txt',
+            '/forte', '/forte/', '/llms.txt', '/robots.txt', '/skill.md', '/agent/setup.txt',
             '/latest', '/top', '/leetness', '/queue', '/add', '/random', '/search',
         ], true)) {
             return true;
@@ -3241,7 +3281,7 @@ final class Application
             || $this->authenticatedViewerProfile() !== null
             || str_starts_with($path, '/api')
             || str_starts_with($path, '/downloads/')
-            || (($query['format'] ?? null) === 'rss')
+            || (\ForumRewrite\Http\AtomFeed::requested($query))
         ) {
             return false;
         }
@@ -3781,9 +3821,9 @@ final class Application
         $this->routeServices()->sendJson($payload, $statusCode, $headers);
     }
 
-    private function sendXml(string $xml, int $statusCode): void
+    private function sendFeed(string $xml, int $statusCode): void
     {
-        $this->routeServices()->sendXml($xml, $statusCode);
+        $this->routeServices()->sendFeed($xml, $statusCode);
     }
 
     private function sendRedirect(string $location, string $message, int $statusCode = 303, array $headers = [], string $activeSection = 'compose'): void

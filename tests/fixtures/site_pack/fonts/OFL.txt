@@ -1,0 +1,2 @@
+Stand-in licence for the test font fonts/testsans.woff2, which is 64 bytes written for v3's tests: the WOFF2 signature and padding, not a real typeface.
+A real pack keeps each font's own licence here, for example the SIL Open Font License text (OFL.txt).

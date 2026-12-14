@@ -22,7 +22,7 @@ Favor removing UI text over rewriting or relocating it. Rely on an intuitive, ex
 
 ## Render definitions
 
-Board rows (`thread_row`, `thread_card`, `row_thumbnail`, `event_block`, `thread_more_line`) are compiled from `templates/definitions/*.html`. Edit the definition, then run `./v3 render-definitions`; never edit the generated partial or `public/assets/render/definitions.js` by hand. A helper twin changes in PHP and `public/assets/render/helpers.js` together. See [Render definitions in CONTRIBUTING.md](CONTRIBUTING.md#render-definitions).
+Board rows (`thread_row`, `thread_card`, `row_thumbnail`, `event_block`, `thread_more_line`, `forte_row`) are compiled from `templates/definitions/*.html`. Edit the definition, then run `./v3 render-definitions`; never edit the generated partial or `public/assets/render/definitions.js` by hand. A helper twin changes in PHP and `public/assets/render/helpers.js` together. See [Render definitions in CONTRIBUTING.md](CONTRIBUTING.md#render-definitions).
 
 ## Error messages
 

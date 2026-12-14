@@ -1,5 +1,5 @@
 #!/usr/bin/env perl
-our $QUILL_VERSION = '2026-12-10.1';
+our $QUILL_VERSION = '2026-12-12';
 
 # quill.pl: portable forum client. Core Perl 5.10+, curl and GPG; no CPAN modules.
 # One of three versions (quill.py, quill.php, quill.pl) with the same commands, output,
@@ -1531,6 +1531,54 @@ sub PostTroubleReport { # $site, $threadId, $body, $identityId, $timeout ; unsig
 	}
 } # PostTroubleReport()
 
+sub ReportThreadFor { # $site, $setting, $timeout, $quiet ; (thread ID, '') for this site's live report thread, or (undef, reason)
+	# A host=thread_id pair naming this site wins; otherwise the site names its own thread at
+	# /api/report_thread. A bare ID is ignored: it named one site's thread but was sent to every site.
+	my $site = shift;
+	my $setting = shift // '';
+	my $timeout = shift;
+	my $quiet = shift;
+	my ($host) = $site =~ m{\A[a-z][a-z0-9+.-]*://([^/:?#]+)}i;
+	$host = lc($host // '');
+	my %pairs;
+	my $bare = 0;
+	for my $part (split(/[\s,]+/, $setting)) {
+		next if $part eq '';
+		if ($part =~ m/\A([^=]*)=(.*)\z/) {
+			$pairs{lc($1)} = $2;
+		} else {
+			$bare = 1;
+		}
+	}
+	if ($bare && !$quiet) {
+		print STDERR 'Trouble-report: ignoring a report thread ID with no site; write it as ' . ($host || 'host') . "=THREAD_ID.\n";
+	}
+	my $threadId = $pairs{$host};
+	if (!$threadId) {
+		my ($status, $text) = eval { Request($site, '/api/report_thread', {'timeout' => $timeout}) };
+		if (!defined($status)) {
+			return (undef, 'could not ask this site for its report thread (' . ErrorText($@) . ')');
+		}
+		my ($found) = $status == 200 ? ($text =~ m/^Report-Thread: (\S+)$/m) : ();
+		if (!defined($found) || $found eq 'none') {
+			return (undef, 'this site names no report thread');
+		}
+		$threadId = $found;
+	}
+	my $post = eval { ReadPost($site, $threadId, $timeout) };
+	if ($@) {
+		return (undef, "could not check report thread $threadId (" . ErrorText($@) . ')');
+	}
+	if (!defined($post)) {
+		return (undef, "report thread $threadId is not on this site");
+	}
+	my ($head) = split(/\n\n/, $post, 2);
+	if (grep { $_ eq 'Retracted: yes' } split(/\n/, $head)) {
+		return (undef, "report thread $threadId is retracted on this site");
+	}
+	return ($threadId, '');
+} # ReportThreadFor()
+
 sub ReportTrouble { # $args, $site, $error ; after a write: posts queued reports, then this run's report. Never dies
 	my $args = shift;
 	my $site = shift;
@@ -1572,16 +1620,9 @@ sub ReportTroubleNow { # $args, $site, $error ; the body of ReportTrouble()
 	if (defined($error) && $TRACE{'route'} eq '') {
 		$outcome = undef; # nothing reached the site: the printed error is the whole story
 	}
-	my $threadId = $args->{'report_thread'};
-	if (!$threadId) {
-		if ($outcome) {
-			print STDERR "Trouble-report: not sent; no --report-thread or QUILL_REPORT_THREAD set.\n";
-		}
-		return;
-	}
 	my $state = eval { my $path = StateDirectory($args, $site); MakePath($path); $path };
 	if (!defined($state)) {
-		print STDERR 'Trouble-report: not sent; state directory unavailable: ' . ErrorText($@) . "\n";
+		print STDERR 'Trouble-report: not sent; state directory unavailable: ' . ErrorText($@) . "\n" if $outcome;
 		return;
 	}
 	my $identityId = $TRACE{'identity'};
@@ -1593,6 +1634,11 @@ sub ReportTroubleNow { # $args, $site, $error ; the body of ReportTrouble()
 		@queued = map { "$state/$_" } sort grep { m/\Atrouble-pending-.*\.txt\z/ } readdir($dir);
 		closedir($dir);
 	}
+	if (!$outcome && !@queued) {
+		return;
+	}
+	# With only earlier reports waiting, a site that still names no thread stays quiet.
+	my ($threadId, $reason) = ReportThreadFor($site, $args->{'report_thread'}, $args->{'timeout'}, !$outcome);
 	if ($outcome) {
 		my $report = TroubleReport($args->{'command'}, $TRACE{'route'}, defined($error) ? ErrorText($error) : '', $outcome, $TRACE{'busy'});
 		print STDERR "Trouble-report:\n" . join('', map { "  $_\n" } split(/\n/, $report));
@@ -1603,6 +1649,10 @@ sub ReportTroubleNow { # $args, $site, $error ; the body of ReportTrouble()
 		my $pending = "$state/trouble-pending-" . RandomHex(8) . '.txt';
 		WriteText($pending, $report);
 		push @queued, $pending;
+	}
+	if (!$threadId) {
+		print STDERR "Trouble-report: not sent; $reason. Saved for a later write to this site.\n" if $outcome;
+		return;
 	}
 	for my $file (@queued) {
 		my $postId = eval { PostTroubleReport($site, $threadId, ReadText($file), $identityId, $args->{'timeout'}) };
@@ -2248,7 +2298,7 @@ thread and reply options:
   --name NAME          User ID for generated unencrypted local key (default: frm-agent)
   --signing-key KEY    Reuse one existing primary secret key; GPG/pinentry handles its passphrase
   --gpg-home DIR       Keyring for --signing-key; otherwise GNUPGHOME/default GPG home
-  --report-thread ID   Thread for automatic trouble reports (default: QUILL_REPORT_THREAD, then FRM_REPORT_THREAD); reports are printed and carry no draft, key or path
+  --report-thread HOST=ID  Report thread override for one site (default: QUILL_REPORT_THREAD, then FRM_REPORT_THREAD); otherwise the site names its own at /api/report_thread. Reports are printed and carry no draft, key or path
   --no-report          Never post trouble reports
 
 join options:

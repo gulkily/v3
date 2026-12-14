@@ -347,7 +347,7 @@
     var rss = document.querySelector("[data-paned-activity-rss]");
     if (rss) {
       rss.hidden = view === "security" || view === "commits";
-      if (!rss.hidden) rss.href = "/activity/?view=" + encodeURIComponent(view) + "&format=rss";
+      if (!rss.hidden) rss.href = "/activity/?view=" + encodeURIComponent(view) + "&format=atom";
     }
     // A shared event can occupy different positions in independently fetched
     // categories. Keep each category's server order when reusing DOM rows.
@@ -490,6 +490,37 @@
         listBody.insertBefore(node, loadMoreGroup);
       }
     });
+  }
+
+  // The first row showing at the top of the list, and where it sits on
+  // screen. Either the list pane or the page may be the one scrolling (the
+  // phone layout scrolls the page), so positions are read on screen.
+  function rememberListPlace() {
+    var listTop = Math.max(listBody.getBoundingClientRect().top, 0);
+    var visibleRows = Array.prototype.slice.call(listBody.querySelectorAll(".paned-list-row:not([hidden])"));
+    for (var i = 0; i < visibleRows.length; i++) {
+      var box = visibleRows[i].getBoundingClientRect();
+      if (box.bottom > listTop) {
+        return { row: visibleRows[i], top: box.top };
+      }
+    }
+    return null;
+  }
+
+  function restoreListPlace(place) {
+    if (!place || !place.row.isConnected || place.row.hidden) {
+      return;
+    }
+    var shift = place.row.getBoundingClientRect().top - place.top;
+    if (Math.abs(shift) < 1) {
+      return;
+    }
+    var before = listBody.scrollTop;
+    listBody.scrollTop = before + shift;
+    shift -= listBody.scrollTop - before;
+    if (Math.abs(shift) >= 1 && typeof window.scrollBy === "function") {
+      window.scrollBy(0, shift);
+    }
   }
 
   function paginationButton(view) {
@@ -785,6 +816,10 @@
               throw new Error("activity page fetch failed");
             }
 
+            // New rows go in above the button, and the browser's scroll
+            // anchoring kept the button in place, which jumped the list to
+            // the end of the new rows. Hold the reader's place instead.
+            var place = rememberListPlace();
             mergeAppendedRows(data.html, view);
             rows = Array.prototype.slice.call(listBody.querySelectorAll(".paned-list-row"));
 
@@ -799,6 +834,7 @@
             button.textContent = originalLabel;
 
             selectFilter(currentViewFromUrl());
+            restoreListPlace(place);
           })
           .catch(function () {
             if (token !== preloadToken) return;

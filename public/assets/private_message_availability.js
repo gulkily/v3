@@ -45,10 +45,16 @@
     document.querySelectorAll('[data-private-message-unread]').forEach(nav => { nav.hidden = false; });
     document.querySelectorAll('[data-messaging-disabled-notice]').forEach(notice => notice.remove());
   }
-  async function request(url, options) {
+  // kind: 'background' (retried once with no answer) or 'action' (never retried). Reads (GET)
+  // default to background; writes default to action unless the caller says they are safe to repeat.
+  async function request(url, options, kind) {
     if (disabled) throw unavailable();
     const current = generation;
-    const response = await fetch(url, options);
+    const method = String(options && options.method || 'GET').toUpperCase();
+    const requestKind = kind || (method === 'GET' ? 'background' : 'action');
+    const response = window.ForumRequest
+      ? await window.ForumRequest.fetch(url, options, { kind: requestKind })
+      : await fetch(url, options);
     if (response.status === 403) {
       const payload = await response.clone().json().catch(() => null);
       if (payload && payload.code === 'messaging_disabled') {

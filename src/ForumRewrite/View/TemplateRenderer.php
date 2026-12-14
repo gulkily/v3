@@ -22,6 +22,7 @@ final class TemplateRenderer
     private const THREAD_DENSITY_TOGGLE_PAGE_TEMPLATES = ['board.php', 'tag.php'];
     // Loaded on every page, first among page scripts: their failure messages use it.
     private const FAILURE_DETAILS_SCRIPT_PATH = '/assets/failure_details.js';
+    private const BACKGROUND_REQUEST_SCRIPT_PATH = '/assets/background_request.js';
     // Reading margins show on every page rendered with layout.php except these:
     // the gallery lays its rows out for the normal column width, and a redirect
     // page is gone before anyone reads it.
@@ -181,6 +182,7 @@ final class TemplateRenderer
             is_string($pageData['threadTheme'] ?? null) ? $pageData['threadTheme'] : null,
             $showReadingMargins,
             !empty($pageData['tabBarHidden']),
+            is_string($pageData['feedPath'] ?? null) ? $pageData['feedPath'] : null,
         );
     }
 
@@ -200,6 +202,7 @@ final class TemplateRenderer
         ?string $threadTheme = null,
         bool $showReadingMargins = false,
         bool $tabBarHidden = false,
+        ?string $feedPath = null,
     ): string {
         if ($this->featureFlags->isEnabled(FeatureFlagRegistry::AUTOMATIC_GUEST_KEYPAIR_ENABLED)) {
             $scriptPaths = array_merge($scriptPaths, [
@@ -248,7 +251,7 @@ final class TemplateRenderer
         if (in_array('/assets/browser_signing.js', $scriptPaths, true)) {
             $scriptPaths[] = '/assets/reply_continuation.js';
         }
-        array_unshift($scriptPaths, self::FAILURE_DETAILS_SCRIPT_PATH);
+        array_unshift($scriptPaths, self::FAILURE_DETAILS_SCRIPT_PATH, self::BACKGROUND_REQUEST_SCRIPT_PATH);
         $scriptPaths = array_values(array_unique($scriptPaths));
         if ($this->featureFlags->isEnabled(FeatureFlagRegistry::AUDIO_CONTENT_ENABLED)) {
             array_unshift($scriptPaths, '/assets/audio_upload.js');
@@ -281,6 +284,14 @@ final class TemplateRenderer
             if (in_array($name, $explicitThemeNames, true)) {
                 $themeStylesheetPaths[$name] = $this->assetPath($path);
             }
+        }
+        // A site pack's fonts load only while Pack fonts is on; off, pages name no font file at all.
+        $packFontStylesheetPath = null;
+        $packFontPreloadPaths = [];
+        $packFontStylesheet = \ForumRewrite\ActiveSitePack::fontStylesheet();
+        if ($packFontStylesheet !== null && $this->featureFlags->isEnabled(FeatureFlagRegistry::PACK_FONTS_ENABLED)) {
+            $packFontStylesheetPath = $this->assetPath($packFontStylesheet);
+            $packFontPreloadPaths = array_map(fn (string $path): string => $this->assetPath($path), \ForumRewrite\ActiveSitePack::fontFiles());
         }
         $themeScriptPaths = [];
         // Bubblegum's script is its window controls; with their flag off it isn't loaded.
@@ -318,6 +329,8 @@ final class TemplateRenderer
                 [['href' => '/about/', 'label' => 'About ' . ($profile['appName'] ?? $profile['displayName']), 'section' => 'about']],
                 static fn (array $link): bool => in_array($link['section'], SiteProfileRegistry::navFooter(), true),
             )),
+            'packFontStylesheetPath' => $packFontStylesheetPath,
+            'packFontPreloadPaths' => $packFontPreloadPaths,
             'showReadingMargins' => $showReadingMargins,
             'draggableWindowsEnabled' => $draggableWindowsEnabled,
             'openBesideEnabled' => $this->featureFlags->isEnabled(FeatureFlagRegistry::OPEN_BESIDE_ENABLED),
@@ -408,6 +421,8 @@ final class TemplateRenderer
             'navigationSlot' => PresentationSlotRegistry::resolve($profile, 'navigation'),
             // A page can drop the phone tab bar (a single conversation, whose back arrow is the way out).
             'tabBarHidden' => $tabBarHidden,
+            // A page with a feed names it for feed readers (autodiscovery); the same for every viewer.
+            'feedPath' => $feedPath,
             'accountMenuScriptPath' => $this->assetPath('/assets/account_menu.js'),
             'eventWhenScriptPath' => $this->featureFlags->isEnabled(FeatureFlagRegistry::EVENT_WHEN_ENABLED) ? $this->assetPath('/assets/event_when.js') : null,
             'inboxUnreadScriptPath' => in_array('inbox', array_column($navItems, 'section'), true) ? $this->assetPath('/assets/inbox_unread.js') : null,
@@ -762,7 +777,7 @@ final class TemplateRenderer
         array $additionalCssPaths = [],
     ): string {
         $content = $this->renderFile('pages/' . $pageTemplate, $pageData);
-        array_unshift($scriptPaths, self::FAILURE_DETAILS_SCRIPT_PATH);
+        array_unshift($scriptPaths, self::FAILURE_DETAILS_SCRIPT_PATH, self::BACKGROUND_REQUEST_SCRIPT_PATH);
         // Visit history first, so it sees the Forte readers' address changes.
         if ($this->featureFlags->isEnabled(FeatureFlagRegistry::VISIT_HISTORY_ENABLED)) {
             array_unshift($scriptPaths, '/assets/visit_history.js');

@@ -116,7 +116,11 @@ if (!($composerShowOptions ?? true)) {
         </details>
 <?php endif; ?>
 <?php if ($postLocationEnabled ?? false): ?>
-        <button type="button" class="post-location-add" disabled title="Adding a location needs JavaScript.">Add location</button>
+        <button type="button" class="post-location-add" disabled>Add location</button>
+        <details class="post-location-why">
+          <summary aria-label="Why Add location is unavailable" title="Why Add location is unavailable"><span class="compose-options-help" aria-hidden="true">i</span></summary>
+          <div class="meta" data-role="post-location-why">Adding a location needs JavaScript.</div>
+        </details>
 <?php endif; ?>
         <button type="submit" data-action="submit-anonymous-compose"><?= $e($composerAnonymousLabel) ?></button>
         <button type="button" data-action="save-compose-outbox" disabled>Save to Outbox</button>

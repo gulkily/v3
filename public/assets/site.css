@@ -1719,13 +1719,16 @@ section.music-page > a.music-listen .meta {
   width: auto;
   margin: 0;
 }
+/* !important: a script-only control stays hidden however a page or theme
+   styles it (the like button's .reaction-like and Forte's toolbar buttons
+   set their own display). */
 @media (scripting: none) {
   .board-toolbar__search[data-users-search],
   [data-view-query],
   [data-visitor-intro-hide],
   .thread-reaction-button,
   .requires-script {
-    display: none;
+    display: none !important;
   }
 }
 /* Copy that is true only when scripts cannot run (e.g. "Members only" instead of "Reconnecting"). */
@@ -2074,6 +2077,40 @@ section.music-page > a.music-listen .meta {
   content: "";
   position: absolute;
   inset: -0.625rem;
+}
+
+/* Discoveries home page (templates/pages/discoveries.php): the lead reads large,
+   in the theme's own colours, so it needs no per-theme rules. */
+.discovery-lead__kicker {
+  margin: 0;
+  font-family: var(--ui-font);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.discovery-lead__title {
+  margin: 0.3rem 0 0.6rem;
+  font-size: 1.35rem;
+  line-height: 1.25;
+}
+
+.discovery-lead__text {
+  margin: 0 0 0.6rem;
+  overflow-wrap: anywhere;
+}
+
+.discovery-lead__actions {
+  margin: 0.4rem 0 0;
+}
+
+.discoveries__quiet,
+.discoveries__links {
+  margin: 0.25rem 0;
+  font-family: var(--ui-font);
+  color: var(--ink-soft);
 }
 
 /* Member-only links (Messages, Invite) are in every viewer's HTML; the head
@@ -3121,6 +3158,20 @@ section.music-page > a.music-listen .meta {
   font-size: 0.8rem;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+}
+
+/* OpenPGP armor keeps its real lines, shrunk to fit (file_windows.js). */
+.file-window__text--armor {
+  overflow-x: hidden;
+  font-size: var(--file-window-fit, 0.8rem);
+  white-space: pre;
+  overflow-wrap: normal;
+}
+
+/* Focused: the usual size, scrolling sideways along the lines. */
+.file-window__text--armor:focus {
+  overflow-x: auto;
+  font-size: 0.8rem;
 }
 
 /* Photo details the poster chose to attach, under the post's image (ImageReference::photoDetails).

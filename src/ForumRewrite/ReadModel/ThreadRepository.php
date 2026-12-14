@@ -24,10 +24,21 @@ final class ThreadRepository
         return iterator_to_array(self::iterateThreads($pdo), false);
     }
 
-    /** @return \Generator<int, array<string, mixed>> */
-    public static function iterateThreads(PDO $pdo): \Generator
+    /**
+     * The board listing without root post bodies, for lists that show only
+     * subject and preview (Forte). Load a selected thread's body with byId().
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    public static function fetchListThreads(PDO $pdo): array
     {
-        $statement = $pdo->query(self::boardRowsSql());
+        return iterator_to_array(self::iterateThreads($pdo, false), false);
+    }
+
+    /** @return \Generator<int, array<string, mixed>> */
+    public static function iterateThreads(PDO $pdo, bool $withBody = true): \Generator
+    {
+        $statement = $pdo->query(self::boardRowsSql($withBody));
         try {
             while (($row = $statement->fetch()) !== false) {
                 if (!ThreadRowSupport::isHiddenBootstrapBoardTagsJson((string) $row['board_tags_json'])) {
@@ -39,12 +50,15 @@ final class ThreadRepository
         }
     }
 
-    /** Base row selection shared with the editable listing query; retracted threads are not listed. */
-    public static function boardRowsSql(): string
+    /**
+     * Base row selection shared with the editable listing query; retracted threads are not listed.
+     * Without the body, rows omit root_post_body and keep everything else.
+     */
+    public static function boardRowsSql(bool $withBody = true): string
     {
         return 'SELECT threads.root_post_id, threads.root_post_created_at, threads.last_activity_at, threads.subject, threads.body_preview, threads.retracted_at, threads.retraction_class, threads.retraction_attribution,
                     threads.reply_count, threads.score_total, threads.vote_count, threads.board_tags_json, threads.thread_labels_json, posts.author_label, posts.ported_from, posts.ported_created_at, posts.author_profile_slug, posts.attribution_counted,
-                    posts.body AS root_post_body, posts.body_format AS root_post_body_format,
+                    ' . ($withBody ? 'posts.body AS root_post_body, ' : '') . 'posts.body_format AS root_post_body_format,
                     posts.post_score_total AS root_post_score_total,
                     threads.event_date, threads.event_location, threads.event_link, threads.event_time, threads.event_end_date, threads.event_when, threads.event_end_time,
                     profiles.username_token AS author_username_token, COALESCE(CASE WHEN profiles.retired_at IS NOT NULL THEN profiles.was_approved ELSE profiles.is_approved END, 0) AS author_is_approved

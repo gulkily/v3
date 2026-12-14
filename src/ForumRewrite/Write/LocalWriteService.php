@@ -32,6 +32,7 @@ use ForumRewrite\Qdb\QdbVoteCaptionCatalog;
 use ForumRewrite\Qdb\QdbVoteScoringPolicy;
 use ForumRewrite\SiteConfig;
 use ForumRewrite\TagScore;
+use ForumRewrite\ReadModel\AgentAccount;
 use ForumRewrite\ReadModel\IncrementalReadModelUpdater;
 use ForumRewrite\ReadModel\ReadModelBuilder;
 use ForumRewrite\ReadModel\ReadModelCandidateBuilder;
@@ -1909,7 +1910,9 @@ class LocalWriteService
             $post = $this->canonicalRepository->loadPost(CanonicalPathResolver::post($postId));
             $threadId = $post->threadId ?? $post->postId;
             $unlockedTag = $this->unlockedPostTag((string) ($input['tag'] ?? ''), $post);
-            $tag = $unlockedTag ?? $this->normalizeThreadTag((string) ($input['tag'] ?? ''), false);
+            $tag = $unlockedTag ?? ($this->isAgentTagOnBootstrapPost((string) ($input['tag'] ?? ''), $postId)
+                ? AgentAccount::TAG
+                : $this->normalizeThreadTag((string) ($input['tag'] ?? ''), false));
             $authorIdentityId = $this->requireOpenPgpIdentityId((string) ($input['author_identity_id'] ?? ''), 'author_identity_id');
             $createdAt = $this->canonicalTimestampNow();
             $actionAt = $this->optionalOfflineActionAt($input);
@@ -5467,6 +5470,18 @@ class LocalWriteService
         }
 
         return $this->buildThreadSubjectRecord($threadId, $title, $createdAt, $authorIdentityId, $replyPostId, hash('sha256', $replyContents), TitleDirective::REASON);
+    }
+
+    /** `#agent` marks an account as an agent, so it is accepted only on a key's account bootstrap post (AgentAccount). */
+    private function isAgentTagOnBootstrapPost(string $value, string $postId): bool
+    {
+        if (ltrim(strtolower(trim($value)), '#') !== AgentAccount::TAG) {
+            return false;
+        }
+        $statement = $this->readModelPdo()->prepare('SELECT 1 FROM profiles WHERE bootstrap_post_id = :post_id LIMIT 1');
+        $statement->execute(['post_id' => $postId]);
+
+        return $statement->fetchColumn() !== false;
     }
 
     private function normalizeThreadTag(string $value, bool $allowQdbCaptionTag = false): string

@@ -34,6 +34,7 @@ final class ApiRouteCatalog
             ['GET', '/api/', 'public', 'text', 'This index.'],
             ['GET', '/api/version', 'public', 'text', 'Application version.'],
             ['GET', '/api/docs-version', 'public', 'text', 'Documentation release version.'],
+            ['GET', '/api/report_thread', 'public', 'text', 'Report-Thread: the thread ID for automatic agent trouble reports about this site (an operator\'s #agent-reports tag, else the site profile), or none.'],
             ['GET', '/api/list_index', 'public', 'text', 'Threads, one per line: thread ID, title, reply count (tab-separated).'],
             ['GET', '/api/checkin?format=<optional-json>', 'public', 'text', 'What needs attention now: open #issue items and the newest threads, each section ending with the next request. A signed-in session also gets unread replies, and an approved one unread conversations. Requires the agent check-in flag.'],
             ['GET', '/api/get_thread?thread_id=<id>', 'public', 'text', 'Thread headers (including Retracted), then one line per post. Add include_authors=1 for per-post author headers.'],
@@ -142,6 +143,7 @@ final class ApiRouteCatalog
             ['GET', '/api/forte_activity_detail?id=<id>', 'public', 'json', 'Forte activity detail fragment.'],
             ['GET', '/api/forte_commit_detail?sha=<sha>', 'public', 'json', 'Forte commit detail fragment.'],
             ['GET', '/api/forte_thread_detail?thread_id=<id>', 'public', 'json', 'Forte thread detail fragment.'],
+            ['GET', '/api/forte_thread_list', 'public', 'json', 'Every listed thread as compact columns for Forte\'s board list; ETag revalidation.'],
             ['GET', '/api/forte_user_detail?username_token=<username>', 'public', 'json', 'Forte user detail fragment.'],
             ['GET', '/api/get_forte_content_summary?post_id=<id>', 'public', 'json', 'Forte content summary fragment.'],
         ];

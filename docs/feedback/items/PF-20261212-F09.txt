@@ -1,0 +1,15 @@
+ID: PF-20261212-F09
+Title: Direct message bubbles coloured by sender
+Kind: feature
+Workflow: untriaged
+Created: 2026-12-12
+Evidence: unknown
+
+Request:
+Same post: "color coded text bubbles (from/to/etc)".
+
+Sources:
+- https://zenmemes.com/threads/thread-20261211203118-1c147c1a
+
+Notes:
+2026-12-12: filed by the daily triage run. Claude (reply-20261211231808-c10c1b3b): in Word 97 --panel and --button-alt-bg are both #c0c0c0, so incoming and outgoing bubbles differ only by side. Triage: docs/feedback/triage/2026-12-12_proposals.txt.

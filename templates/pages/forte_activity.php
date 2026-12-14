@@ -39,23 +39,23 @@ foreach ($viewCounts as $viewCount) {
   <div class="paned-board-layout">
 <?= $indent($partial('partials/paned_activity_filter_list.php', ['viewCounts' => $viewCounts, 'selectedView' => $selectedView]), 2) ?>
     <div class="paned-board-main paned-panes-stack">
+<?php if ($selectedView === 'security'): ?>
       <header class="paned-activity-context">
         <div class="paned-activity-heading">
-          <h1><?= $selectedView === 'security' ? 'Access history' : 'Activity' ?></h1>
-          <a data-paned-activity-rss href="/activity/?view=<?= $e($selectedView) ?>&amp;format=rss"<?= in_array($selectedView, ['security', 'commits'], true) ? ' hidden' : '' ?>>RSS</a>
+          <h1>Access history</h1>
         </div>
-<?php if ($selectedView === 'security'): ?>
 <p><a href="/users/pending#access-history">User Access</a></p>
 <?php if ($items === []): ?><p>No access changes recorded yet.</p><?php endif; ?>
 <?= $partial('partials/activity_security_notice.php', ['approvalPolicyEnabled' => $approvalPolicyEnabled]) ?>
-<?php endif; ?>
       </header>
+<?php endif; ?>
 <?= $indent($partial('partials/paned_activity_item_list.php', ['items' => $items, 'commitItems' => $commitItems, 'selectedView' => $selectedView, 'selectedItemId' => $selectedItemId, 'viewPagination' => $viewPagination, 'sortHeaderLinks' => $sortHeaderLinks]), 3) ?>
 <?= $indent($partial('partials/paned_activity_detail_pane.php', ['items' => $items, 'selectedItemId' => $selectedItemId]), 3) ?>
     </div>
   </div>
   <div class="paned-statusbar">
     <span data-paned-activity-status-count><?= $selectedViewLoadedCount ?> item<?= $selectedViewLoadedCount === 1 ? '' : 's' ?></span>
+    <a class="paned-statusbar-link" data-paned-activity-rss href="/activity/?view=<?= $e($selectedView) ?>&amp;format=atom"<?= in_array($selectedView, ['security', 'commits'], true) ? ' hidden' : '' ?>>RSS</a>
   </div>
 <?= $indent($partial('partials/paned_content_summary_dialog.php'), 1) ?>
 </div>

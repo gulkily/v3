@@ -8,7 +8,6 @@ $inviteValidity = $inviteDays % 360 === 0 ? (($inviteDays / 360) === 1 ? '1 year
   <article class="card">
     <div data-role="invitation-setup">
       <h1>Generate invite</h1>
-      <p data-invite-intro="group"<?= $inviteMaxRedemptions > 1 ? '' : ' hidden' ?>>Anyone with this link can join, up to <span data-role="invite-people-count"><?= $inviteMaxRedemptions ?></span> people. Share it with the people you want here. For an existing username, the new key can act as that account.</p>
       <p data-invite-intro="single"<?= $inviteMaxRedemptions > 1 ? ' hidden' : '' ?>>Anyone with this link can use the invite. Share it only with the intended recipient. For an existing username, the new key can act as that account.</p>
       <form data-invitation-issue-form novalidate>
         <label class="invitation-destination-toggle">

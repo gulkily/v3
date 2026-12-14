@@ -59,6 +59,12 @@
 <?php endif; ?>
   <meta name="apple-mobile-web-app-title" content="<?= $e($appName) ?>">
   <link id="theme-stylesheet" rel="stylesheet" href="<?= $e($initialThemeStylesheetPath) ?>" fetchpriority="high">
+<?php foreach ($packFontPreloadPaths ?? [] as $packFontPreloadPath): ?>
+  <link rel="preload" href="<?= $e($packFontPreloadPath) ?>" as="font" type="font/woff2" crossorigin>
+<?php endforeach; ?>
+<?php if (($packFontStylesheetPath ?? null) !== null): ?>
+  <link id="pack-fonts" rel="stylesheet" href="<?= $e($packFontStylesheetPath) ?>">
+<?php endif; ?>
 <?php if (($layerStylesheetPath ?? null) !== null): ?>
   <script>
     // Capture initial CSS failure even before deferred scripts or the body exist.
@@ -407,6 +413,9 @@
   <link rel="apple-touch-startup-image" media="<?= $e($launchImage['media']) ?>" href="<?= $e($launchImage['href']) ?>">
 <?php endforeach; ?>
   <link rel="alternate" type="text/plain" href="/llms.txt" title="Agent guide">
+<?php if (($feedPath ?? null) !== null): ?>
+  <link rel="alternate" type="application/atom+xml" href="<?= $e($feedPath) ?>" title="<?= $e($title) ?>">
+<?php endif; ?>
   <script>
     window.__forumAssetPaths = <?= json_encode($browserRuntimeAssetPaths, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR) ?>;
     window.forumBrowserIdentityOptions = {

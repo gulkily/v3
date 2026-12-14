@@ -1,0 +1,15 @@
+ID: PF-20261212-F18
+Title: Next links to the page you would likely visit next
+Kind: feature
+Workflow: untriaged
+Created: 2026-12-12
+Evidence: unknown
+
+Request:
+From the same post: "next button goes to likely next page you would visit from the current one maybe multiple of these they can be at the bottom of the page, instead of moving around existing layouts kind of like a webring but for local site" and "everything2's bottom grid this could raise engagement a lot without being obnoxious".
+
+Sources:
+- https://zenmemes.com/threads/thread-20261211093327-783c58c1
+
+Notes:
+2026-12-12: filed by the daily triage run. Claude (reply-20261211131844-93a58e35): Everything2 calls these softlinks, built from where readers went next; visit_history.js already records the page each visit came from, so a device-only version needs no server work; a site-wide grid is a bigger privacy call. Triage: docs/feedback/triage/2026-12-12_proposals.txt.

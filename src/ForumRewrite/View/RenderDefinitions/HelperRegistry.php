@@ -26,6 +26,7 @@ final class HelperRegistry
         'urlencode' => ['php' => 'rawurlencode(RD::s({0}))', 'js' => 'rd.rawurlencode'],
         'heat' => ['php' => '$heat({*})', 'js' => 'h.heat'],
         'shortDate' => ['php' => '$shortDate({*})', 'js' => 'h.shortDate'],
+        'relativeTime' => ['php' => '$relativeTimestamp({*})', 'js' => 'h.relativeTimestamp'],
         'rowMeta' => ['php' => '$rowMeta({*})', 'js' => 'h.rowMeta'],
         'contentMeta' => ['php' => '$contentMeta({*})', 'js' => 'h.contentMeta'],
         'renderLabels' => ['php' => '$renderLabels({*})', 'js' => 'h.renderLabels'],

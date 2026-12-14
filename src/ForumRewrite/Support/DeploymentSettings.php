@@ -15,6 +15,7 @@ final class DeploymentSettings
 {
     public const KEYS = [
         'FORUM_SITE_ID',
+        'FORUM_SITE_PACK',
         'FORUM_REPOSITORY_ROOT',
         'FORUM_DATABASE_PATH',
         'FORUM_STATIC_HTML_ROOT',
