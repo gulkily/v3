@@ -4,7 +4,7 @@ Debug mode: enabled (project marker `.railspike_debug_on`); [debug log](./feed_l
 
 Storage changes: none.
 
-Status: planned; next permitted action: implement.
+Status: implemented and committed; next permitted action: PR, then maintainer review and deploy.
 
 Original request (Ilya, 2026-12-14): "we recently added rss buttons all over the ui, can you please remove them? rss should just be disclosed in the markup"
 
@@ -21,5 +21,19 @@ Approach and risks:
 Completion conditions: thread, board, person and Activity pages have the head alternate link and no "RSS" text link; Forte Activity's head link follows a client-side view switch.
 
 Verification plan: `./v3 test --smoke` plus `LocalAppSmokeTest`, `WriteApiSmokeTest` (security Activity method), `StandardActivityPaginationTest`; `php -l`; `node --check` on changed JS/browser tests (Playwright suite not run); `git diff --check`. Full suite not run.
+
+Dated execution history:
+- 2026-12-14: planning commit `3f9484d`; implemented as planned. Removed the visible links from `board.php`, `board_toolbar.php` (and its `$feedPath` parameter in `board_list.php`), `thread.php`, `username.php`, `forte_activity.php`, and the classic Activity "RSS" view option (`ActivityPageController`, `activity.php`); dropped `.paned-statusbar-link` from `forte.css`.
+- 2026-12-14: discovery: Forte Activity is a standalone page whose head never announced its feed; the status-bar link was its only disclosure. Added the same alternate link to `standalone_layout.php` (via `TemplateRenderer::renderStandalonePage()`, `feedPath` from page data) and set it in `ForteActivityController` (no feed for Access history or Commits). `paned_activity_reader.js` now keeps that head link in step with client-side view switches.
+
+Outcome: no visible "RSS" link anywhere; thread, board, person, classic and Forte Activity pages announce their Atom feed in the head only. Feed addresses unchanged.
+
+Verification:
+- `./v3 test --smoke LocalAppSmokeTest StandardActivityPaginationTest AtomFeedTest`: 542 run, 542 passed (tests now assert the head link is present and no `>RSS</a>` appears; Forte Commits and Access history have no feed link).
+- `WriteApiSmokeTest::testOperatorSecurityReviewRequiresAuthenticatedRootAndCorrelatesPolicyChanges`: passed.
+- `tests/browser/forte_activity_parity.mjs` run with Playwright: passed (head link follows approval → security → all). `tests/browser/account_key_approval.mjs` updated, `node --check` only (needs a real HTTP server; not run).
+- `php -l` on touched PHP, `node --check` on touched JS, `git diff --check`. Full suite not run. No visual check: the change only removes elements.
+
+Final review: diff limited to the templates, two controllers, the renderer's standalone layout, one script, one stylesheet rule, tests and this record. No dependency, schema or deployment change.
 
 *— Claude · 2026-12-14 UTC · Model: claude-opus-5-5*

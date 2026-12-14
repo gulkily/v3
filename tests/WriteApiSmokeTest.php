@@ -9410,7 +9410,7 @@ NODE;
                 assertStringContains('security-target', $page);
                 assertStringContains('Current cross-account policy:', $page);
                 if (str_starts_with($path, '/forte/')) {
-                    assertStringContains('data-paned-activity-rss href="/activity/?view=security&amp;format=atom" hidden', $page);
+                    assertStringNotContains('application/atom+xml', $page);
                     assertSame(1, substr_count($page, 'Current cross-account policy:'));
                     assertTrue(strpos($page, 'Current cross-account policy:') < strpos($page, 'data-paned-activity-list-pane'));
                 }

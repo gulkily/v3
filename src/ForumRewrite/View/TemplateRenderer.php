@@ -823,6 +823,8 @@ final class TemplateRenderer
 
         return $this->renderFile('standalone_layout.php', [
             'title' => $title,
+            // Same feed announcement as the main layout (Forte Activity).
+            'feedPath' => is_string($pageData['feedPath'] ?? null) ? $pageData['feedPath'] : null,
             'content' => $content,
             'bodyClass' => $bodyClass,
             'scriptPaths' => $assetScriptPaths,

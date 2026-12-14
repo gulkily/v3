@@ -168,12 +168,12 @@ try {
     await visibleRows.first().click();
     const selectedDetail = page.locator('[data-paned-activity-content-item-id]:visible');
     await selectedDetail.locator('.paned-content-meta').filter({ hasText: 'browser-inviter' }).waitFor();
-    assert.equal(await page.getByRole('link', { name: 'RSS', exact: true }).getAttribute('href'), '/activity/?view=all&format=atom');
+    assert.equal(await page.evaluate(() => document.querySelector('link[rel="alternate"][type="application/atom+xml"]')?.getAttribute('href') ?? null), '/activity/?view=all&format=atom');
     const pageErrors = [];
     page.on('pageerror', error => pageErrors.push(error.message));
     await page.locator('[data-paned-activity-filter-tree] [data-paned-activity-view="approval"]').click();
     await page.waitForFunction(() => document.querySelectorAll('[data-paned-activity-list-body] .paned-list-row:not([hidden])').length === 3);
-    assert.equal(await page.getByRole('link', { name: 'RSS', exact: true }).getAttribute('href'), '/activity/?view=approval&format=atom');
+    assert.equal(await page.evaluate(() => document.querySelector('link[rel="alternate"][type="application/atom+xml"]')?.getAttribute('href') ?? null), '/activity/?view=approval&format=atom');
     await page.locator('[data-paned-sort-column="kind"]').click();
     await page.waitForURL(/sort=kind/);
     // Access history is not in the filter tree (it is reached from User Access), so open it by address.
@@ -185,7 +185,7 @@ try {
     await page.locator('[data-paned-activity-content-item-id]:visible .access-history-event > summary').first().click();
     await page.locator('[data-paned-activity-content-item-id]:visible').getByRole('link', { name: 'Acceptance receipt', exact: true }).waitFor();
     assert.match(await page.locator('.paned-window .activity-security-notice').innerText(), /Current cross-account policy: restricted/);
-    assert.equal(await page.locator('[data-paned-activity-rss]').isVisible(), false);
+    assert.equal(await page.evaluate(() => document.querySelector('link[rel="alternate"][type="application/atom+xml"]')?.getAttribute('href') ?? null), null);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
     // The security view is not in the filter tree, so nothing may be selected there; when something is, it stays in view.
     const filterInView = await page.locator('[data-paned-activity-filter-tree]').evaluate(tree => {
@@ -211,7 +211,7 @@ try {
     const commits = page.locator('[data-paned-activity-commit-sha]:visible');
     await commits.first().waitFor(); await commits.first().click();
     await page.locator('[data-paned-activity-commit-detail]:visible .activity-commit-manifest').waitFor();
-    assert.equal(await page.locator('[data-paned-activity-rss]').isVisible(), false);
+    assert.equal(await page.evaluate(() => document.querySelector('link[rel="alternate"][type="application/atom+xml"]')?.getAttribute('href') ?? null), null);
     assert.deepEqual(pageErrors, []);
     page.removeAllListeners('pageerror');
   }
@@ -222,7 +222,7 @@ try {
   assert.match(denied.headers()['cache-control'], /no-store/);
   assert.equal((await context.request.get(base + '/activity/?view=security&format=rss')).status(), 406);
   await anonymous.close();
-  console.log('PASS real HTTP Forte Activity: desktop/phone, light/dark, repeated pagination, author/evidence parity, sort, operator view transitions, no-store/denied access, RSS, full commit details');
+  console.log('PASS real HTTP Forte Activity: desktop/phone, light/dark, repeated pagination, author/evidence parity, sort, operator view transitions, no-store/denied access, feed link, full commit details');
   console.log('PASS actual signed approvals: three labels, mobile/desktop, cancel/retry, restricted operator override, history/rebuild, no-store/conditional request');
   console.log('PASS local release rehearsal: repeated rebuild, static user listing, account history, status, approval audit');
 } catch (error) { console.error(activityDebug.slice(-20)); console.error(logs.slice(-3000)); throw error; }

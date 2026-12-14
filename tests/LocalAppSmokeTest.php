@@ -3378,15 +3378,16 @@ PHP;
             assertSame(count($ids), count(array_unique($ids)), $path . ' entry IDs are unique');
         }
 
-        // Pages with a feed name it for feed readers and link it; pages without one don't.
+        // Pages with a feed name it for feed readers in the head only (no visible link); pages without one don't.
         $thread = $this->render($application, '/threads/root-001');
         assertStringContains('<link rel="alternate" type="application/atom+xml" href="/threads/root-001?format=atom"', $thread);
-        assertStringContains('<p class="meta thread-feed-link', $thread);
-        assertStringContains('<a href="/threads/root-001?format=atom">RSS</a>', $thread);
+        assertStringNotContains('>RSS</a>', $thread);
         $board = $this->render($application, '/threads/?view=all');
         assertStringContains('<link rel="alternate" type="application/atom+xml" href="/?format=atom"', $board);
-        assertStringContains('class="nav-link board-feed-link" href="/?format=atom">RSS</a>', $board);
-        assertStringContains('<link rel="alternate" type="application/atom+xml" href="/activity/?view=all&amp;format=atom"', $this->render($application, '/activity/?view=all'));
+        assertStringNotContains('>RSS</a>', $board);
+        $activity = $this->render($application, '/activity/?view=all');
+        assertStringContains('<link rel="alternate" type="application/atom+xml" href="/activity/?view=all&amp;format=atom"', $activity);
+        assertStringNotContains('>RSS</a>', $activity);
         assertStringNotContains('application/atom+xml', $this->render($application, '/tags/'));
         // A person page's feed lists the posts the page lists, newest first.
         $person = simplexml_load_string($this->render($application, '/user/guest?format=atom'));
@@ -3396,7 +3397,7 @@ PHP;
         assertSame('<link rel="self" type="application/atom+xml" href="http://localhost/user/guest?format=atom"/>', $person->link[0]->asXML());
         $personPage = $this->render($application, '/user/guest');
         assertStringContains('<link rel="alternate" type="application/atom+xml" href="/user/guest?format=atom"', $personPage);
-        assertStringContains('<a href="/user/guest?format=atom">RSS</a>', $personPage);
+        assertStringNotContains('>RSS</a>', $personPage);
         assertStringContains('There is no page at this address', $this->render($application, '/user/nobody-here?format=atom'));
     }
 
@@ -3502,15 +3503,15 @@ PHP;
             $forte = $this->render($application, '/forte/activity/?view=' . $view);
             assertStringContains('>' . $label . '</a>', $classic);
             assertStringContains('<span>' . $label . '</span>', $forte);
-            assertStringContains('data-paned-activity-rss href="/activity/?view=' . $view . '&amp;format=atom">RSS</a>', $forte);
-            // No header bar above the list: RSS sits in the status bar instead.
+            // The feed is announced in the head only; no visible link.
+            assertStringContains('<link rel="alternate" type="application/atom+xml" href="/activity/?view=' . $view . '&amp;format=atom"', $forte);
+            assertStringNotContains('>RSS</a>', $forte);
             assertStringNotContains('class="paned-activity-context"', $forte);
-            assertTrue(strpos($forte, 'data-paned-activity-rss') > strpos($forte, 'data-paned-activity-status-count'));
             assertStringContains('data-paned-activity-view="commits"', $forte);
             assertStringNotContains('Current cross-account policy:', $forte);
         }
         $commits = $this->render($application, '/forte/activity/?view=commits');
-        assertStringContains('data-paned-activity-rss href="/activity/?view=commits&amp;format=atom" hidden', $commits);
+        assertStringNotContains('application/atom+xml', $commits);
     }
 
     public function testClassicAndForteActivityRenderSignatureKeyOutsideCommit(): void
