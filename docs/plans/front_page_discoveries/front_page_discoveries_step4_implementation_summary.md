@@ -33,3 +33,21 @@ Baseline: `./v3 test --smoke ZenStripTest` before any change: 529 run, 529 passe
 - Estimate details: original scope unchanged; uncertainty low; no revisions.
 
 *— Claude · 2026-12-14 UTC · Model: Claude Opus 5.5 (claude-opus-5-5)*
+
+## Stage 2 - Setting and flag
+
+**Original estimate: 0.08**
+**Retrospective stage work: 0.07**
+
+- Changes:
+  - `src/ForumRewrite/SiteProfileRegistry.php`: `homePage` accepts `discoveries`; a profile choosing it must name `discoveryTags`; new `discoveryTags()`. The `zenmemes` profile sets `homePage => discoveries` and `discoveryTags => ['discovery']`.
+  - `src/ForumRewrite/Support/FeatureFlags/FeatureFlagRegistry.php`: `FORUM_DISCOVERIES_HOME_ENABLED` ("Discoveries home page"), site-mutable, default off, group EXPERIENCE.
+  - Tests: `SiteProfileRegistryTest` (only zenmemes chooses discoveries; validation names the three choices and the missing tags); `FeatureFlagEvaluatorTest` lists the new flag.
+- Verification:
+  - `./v3 test --smoke SiteProfileRegistryTest FeatureFlagEvaluatorTest FeatureFlagsBehaviorTest FeatureFlagChangePageTest`: 551 run, 550 passed, 1 failed (`testRegistryListsCurrentPublicFlags`, the expected-flag list); fixed by listing the new flag.
+  - Rerun `./v3 test FeatureFlagEvaluatorTest FeatureFlagsBehaviorTest FeatureFlagChangePageTest SiteProfileRegistryTest`: 51 run, 51 passed.
+- Notes:
+  - Until Stage 4, `homePage => discoveries` changes nothing: `/` only special-cases `gallery`.
+- Estimate details: original scope unchanged; uncertainty low; no revisions.
+
+*— Claude · 2026-12-14 UTC · Model: Claude Opus 5.5 (claude-opus-5-5)*
