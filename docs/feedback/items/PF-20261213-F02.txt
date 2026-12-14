@@ -1,0 +1,15 @@
+ID: PF-20261213-F02
+Title: Members give their own user page a theme
+Kind: feature
+Workflow: untriaged
+Created: 2026-12-13
+Evidence: unknown
+
+Request:
+Members (starting with the maintainer) can give their own user page a theme, the way a thread can with a `theme:` line. Railspike Step 1 was asked for as cycle profile_theme in Nov 2026.
+
+Sources:
+- Session: Claude chat with the maintainer, 2026-11
+
+Notes:
+2026-12-13: filed by open_cycles Stage 6. No Step 1 for profile_theme exists in the repository or on any branch, so it would be written fresh. Related: theme_directive, page_theme concept.

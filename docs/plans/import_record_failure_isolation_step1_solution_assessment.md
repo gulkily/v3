@@ -1,5 +1,7 @@
 > **Feature plan:** [Step 1](./import_record_failure_isolation_step1_solution_assessment.md) · [Step 2](./import_record_failure_isolation_step2_feature_description.md) · [Step 3](./import_record_failure_isolation_step3_development_plan.md) · [Step 4](./import_record_failure_isolation_step4_implementation_summary.md)
 
+Status: parked: revisit with import issues (triage 2026-12-14).
+
 Debug mode: enabled
 
 Effort study: `railspike-effort / v3/import_record_failure_isolation`, standing enrollment P2; [host ledger](./effort_estimation_trial.md#enrollment-index-after-p2).

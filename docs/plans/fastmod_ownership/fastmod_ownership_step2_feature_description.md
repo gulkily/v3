@@ -3,7 +3,7 @@
 Debug mode: enabled
 Effort study: railspike-effort / v3/fastmod_ownership; [ledger](../effort_estimation_trial.md#cycle-v3fastmod_ownership), standing P2 enrollment
 Extended estimates: enabled
-Status: Step 1 Option A approved; Step 2 proposed; implementation unapproved
+Status: Step 1 Option A approved; Step 2 proposed; implementation unapproved; parked: not current (triage 2026-12-14).
 **Cycle estimate: 0.65**
 
 ## Problem and user stories

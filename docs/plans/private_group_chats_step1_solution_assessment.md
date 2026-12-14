@@ -1,5 +1,7 @@
 # Private group chats Step 1 solution assessment
 
+Status: Step 1 written 2026-11-24; awaiting approval (next item of private_group_chats_checklist.md).
+
 > **Feature plan:** [Step 1](./private_group_chats_step1_solution_assessment.md) · [Step 2](./private_group_chats_step2_feature_description.md) · [Step 3](./private_group_chats_step3_development_plan.md) · [Step 4](./private_group_chats_step4_implementation_summary.md)
 
 Debug mode: enabled

@@ -1,5 +1,7 @@
 > **Feature record:** [Description](./lcd_palette_rotation_step2_feature_description.md) · [Implementation](./lcd_color_choices/lcd_color_choices_step4_implementation_summary.md#additional-enhancement-request--palette-rotation)
 
+Status: closed: built as an enhancement in lcd_color_choices (triage 2026-12-14).
+
 Debug mode: enabled
 
 # LCD palette rotation — Feature description

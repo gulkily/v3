@@ -1,5 +1,7 @@
 > **Feature plan:** [Step 2](thread_root_card_remove_reply_count_step2_feature_description.md)
 
+Status: closed: superseded by thread_continuation_merge (continuation-aware count kept) (triage 2026-12-14).
+
 # Step 2: Feature Description — Remove Reply Count from Thread Root Card
 
 ## Problem

@@ -90,7 +90,7 @@ Run only tests mapped to the files a change touches, falling back to the full su
 - Intake after inspection: **0.75 projected total** for Options A plus B (tiering, skip reporting, parallel runner and the shared-state fixes it exposes).
 - Step 1 handoff: **0.75**. Alternatives A 0.35, B 0.60, C 0.85, D 0.50, non-additive. Not hours or measured labor; no implementation, accepted outcome or approval to advance.
 
-Status: Step 1 drafted for review; awaiting Approved Step 1. Committed and pushed at the maintainer's request.
+Status: Step 1 drafted for review; awaiting Approved Step 1. Committed and pushed at the maintainer's request; closed: superseded by the smoke set (`./v3 test`) (triage 2026-12-14).
 
 *— Claude · 2026-11-04 UTC · Model: claude-opus-5-5*
 

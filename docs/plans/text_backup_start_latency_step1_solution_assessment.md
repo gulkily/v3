@@ -3,7 +3,7 @@
 Debug mode: enabled
 Effort study: railspike-effort / v3/text_backup_start_latency; [ledger](./effort_estimation_trial.md#cycle-v3text_backup_start_latency); standing P2 enrollment
 Extended estimates: enabled
-Status: Proposed Step 1; implementation unapproved
+Status: Proposed Step 1; implementation unapproved; parked: not current (triage 2026-12-14).
 
 **Cycle estimate: 0.65**
 

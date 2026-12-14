@@ -2,7 +2,7 @@
 
 Debug mode: disabled
 
-Status: Superseded as the active proposal by [top five media embeds Step 1](top_five_media_embeds/top_five_media_embeds_step1_solution_assessment.md). Retained for context; its broader YouTube URL suggestions are not automatically included in the new scope.
+Status: Superseded as the active proposal by [top five media embeds Step 1](top_five_media_embeds/top_five_media_embeds_step1_solution_assessment.md). Retained for context; its broader YouTube URL suggestions are not automatically included in the new scope; closed: superseded by top_five_media_embeds (triage 2026-12-14).
 
 ## Original Query
 

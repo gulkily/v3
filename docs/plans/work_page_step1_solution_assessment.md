@@ -83,6 +83,6 @@ Keep `/tags/work` as the list; add only the status buttons on thread pages.
 - Intake after inspection: **0.55 projected total** for Option B (page, filters, status buttons, navigation and icons, theme/phone verification).
 - Step 1 handoff: **0.55**. Alternatives A 0.30, C 0.20, non-additive. Not hours or measured labor; no implementation, accepted outcome or approval to advance.
 
-Status: Step 1 drafted for review; awaiting Approved Step 1. Committed and pushed so the work item can link to it.
+Status: Step 1 drafted for review; awaiting Approved Step 1. Committed and pushed so the work item can link to it; closed: superseded by the Backlog view (backlog_view) (triage 2026-12-14).
 
 *— Claude · 2026-11-04 UTC · Model: claude-opus-5-5*

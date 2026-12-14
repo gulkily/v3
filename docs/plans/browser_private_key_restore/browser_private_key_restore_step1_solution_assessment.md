@@ -1,5 +1,7 @@
 > **Feature plan:** [Step 1](browser_private_key_restore_step1_solution_assessment.md)
 
+Status: parked: browser keychain and session key bootstrap cover most of it (triage 2026-12-14).
+
 # Browser Private Key Restore Step 1 Solution Assessment
 
 ## Problem Statement

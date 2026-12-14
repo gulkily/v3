@@ -1,5 +1,7 @@
 > **Feature plan:** [Step 1](instance_incremental_sync_step1_solution_assessment.md)
 
+Status: parked: waits for the Nostr strengths checklist (triage 2026-12-14).
+
 ## Original Query
 
 > I would like to implement Option A, and then separately, Option B. Please add a second Step 1 document.

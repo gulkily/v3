@@ -1,5 +1,7 @@
 > **Closed naming assessment:** [Project README](../../README.md) · [Debug log](./project_naming_debug_log.md)
 
+Status: closed: decided: keep the v3 project name (triage 2026-12-14).
+
 Debug mode: enabled
 
 **Current decision (2026-10-19):** Keep the project named **v3** for now. Naming exploration is closed for now; the assessment below is historical. No further planning or approval is pending.

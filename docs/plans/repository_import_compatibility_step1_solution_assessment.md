@@ -1,5 +1,7 @@
 > **Feature plan:** [Step 1](./repository_import_compatibility_step1_solution_assessment.md) · Step 2 (not started) · Step 3 (not started) · Step 4 (not started)
 
+Status: parked: capacity study follow-up (triage 2026-12-14).
+
 Debug mode: enabled (project marker)
 Effort study: railspike-effort / v3/repository_import_compatibility; [P2 ledger](effort_estimation_trial.md#cycle-v3repository_import_compatibility)
 Extended estimates: enabled

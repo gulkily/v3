@@ -1,5 +1,7 @@
 > **Feature plan:** [Step 1](user_specific_archives_step1_solution_assessment.md)
 
+Status: parked: not current (triage 2026-12-14).
+
 # User Specific Archives Step 1 Solution Assessment
 
 ## Problem Statement

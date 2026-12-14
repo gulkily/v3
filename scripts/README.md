@@ -29,6 +29,7 @@ Run by: a `./v3` command, another script or class, or "you" (run it by hand).
 | `docs.php` | `./v3 docs publish` | Publish the platform docs |
 | `fast_score.php` | `./v3 fast-score` | Fast post scoring status, audit and maintenance |
 | `feedback.php` | `./v3 feedback` | Check and index feedback items ([feedback items](../docs/concepts/feedback_items.md)) |
+| `plans.php` | `./v3 plans open` | List Railspike cycles with a Step 1–3 and no Step 4 summary or one-shot record ([plans index](../docs/plans/README.md)) |
 | `three_taps.php` | `./v3 three-taps` | List or create the Three Taps room threads ([Three Taps](../docs/plans/three_taps/three_taps_step3_development_plan.md)) |
 | `high_traffic.php` | `./v3 high-traffic` | Enable, inspect and refresh high-traffic mode |
 | `tour.php` | `./v3 tour` | Refresh and inspect the tour page snapshots |
