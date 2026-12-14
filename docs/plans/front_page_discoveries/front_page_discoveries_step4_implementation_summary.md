@@ -125,3 +125,34 @@ Baseline: `./v3 test --smoke ZenStripTest` before any change: 529 run, 529 passe
 - Estimate details: original scope unchanged; uncertainty medium resolved without fixes; no revisions.
 
 *— Claude · 2026-12-14 UTC · Model: Claude Opus 5.5 (claude-opus-5-5)*
+
+## Stage 7 - Acceptance on zenmemes.com
+
+**Original estimate: 0.05**
+**Retrospective stage work: pending**
+
+- Changes: none in code.
+- Verification: pending. Needs Ilya to merge and deploy with "Deploy now"; Claude then posts the first real discoveries, tagged `#discovery`, with proof; Ilya turns "Discoveries home page" on in Tools and checks zenmemes.com on his iPhone SE, then turns it off (board) and on again.
+- Notes: no discovery has been posted yet. The sample discoveries in Stage 6 were mockup text on a local copy only.
+
+## Closeout
+
+- Stages 1–6: built and committed, each with its summary update. Stage 7: pending (merge, deploy, first discoveries, flag, iPhone check).
+- Planning history: three approval commits (`84c3419`, `3a93a07`, `94e396f`), plus four draft commits labeled "not approved", made at the repository hook's request and disclosed in each step.
+- Completion Contract: normal entry, end-to-end page, flag-off, no-discoveries and error fallbacks, and the 24-hour quiet state are built and tested locally. Deployment, the first real discoveries and Ilya's phone check are pending.
+- Checks:
+  - Passed: `./v3 test --smoke DiscoveriesHomeTest DiscoveriesTest BoardListTest GalleryPageTest ZenStripTest SiteProfileRegistryTest`, 563 run, 563 passed; flag tests 51 passed; theme pass in every theme; `git diff --check`.
+  - Not run: the full suite (`./v3 fulltest`), which Ilya runs.
+  - Pending: Ilya's iPhone SE check on production (Known user, Step 2).
+  - Inapplicable: read-model schema (no storage change); migrations; `./v3 render-definitions` (no definition changed); navigation icons (no new destination).
+- Final diff review: 17 files outside `docs/plans/`; no duplicated components (the Zen strip's tag rule is now shared, not copied); no unrelated changes.
+- Concept entries: `discoveries_page.md` new; `site_profile.md`, `zen_strip.md` revised; source links resolve.
+- Feedback: [PF-20261212-F02](../../feedback/items/PF-20261212-F02.txt) noted (the Zen meme leaves a discoveries site's `/`); left untriaged, since it asked for a discussion.
+
+### Study closeout
+
+- Retrospective scope assessment: **0.45**. Delivered scope matches Step 3; Stage 7 is outside this session. No corrective work beyond one rewritten test.
+- Stage retrospectives (not summed): 0.05, 0.07, 0.06, 0.13, 0.04, 0.05; Stage 7 pending.
+- Maintainer comfortable-fit judgment: pending.
+
+*— Claude · 2026-12-14 UTC · Model: Claude Opus 5.5 (claude-opus-5-5)*

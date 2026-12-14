@@ -2,7 +2,7 @@
 
 | Stable cycle ID | Status | Scope / reference / protocol | Projected total | Canonical checkpoints | Parent / acceptance |
 | --- | --- | --- | --- | --- | --- |
-| `v3/front_page_discoveries` | Step 3 approved | v1 / R1 / P2 | 0.45 | [Step 1](../front_page_discoveries/front_page_discoveries_step1_solution_assessment.md#study-snapshots); [Step 2](../front_page_discoveries/front_page_discoveries_step2_feature_description.md#study-snapshots); [Step 3](../front_page_discoveries/front_page_discoveries_step3_development_plan.md#study-snapshots) | New cycle |
+| `v3/front_page_discoveries` | Built (Stages 1–6); Stage 7 and acceptance pending | v1 / R1 / P2 | 0.45 | [Step 1](../front_page_discoveries/front_page_discoveries_step1_solution_assessment.md#study-snapshots); [Step 2](../front_page_discoveries/front_page_discoveries_step2_feature_description.md#study-snapshots); [Step 3](../front_page_discoveries/front_page_discoveries_step3_development_plan.md#study-snapshots); [Closeout](../front_page_discoveries/front_page_discoveries_step4_implementation_summary.md#study-closeout) | New cycle |
 
 2026-12-14: Intake and Step 1 handoff both **0.45** for recommended Option B (A 0.35, C 0.20; alternatives, not summed). Single exposed Claude rater after source inspection; baseline `1eb56a7`. Awaiting Approved Step 1.
 
@@ -17,3 +17,5 @@
 2026-12-14: Step 3 written, seven stages (0.05, 0.08, 0.08, 0.12, 0.05, 0.07, 0.05; not summed). **0.45** reaffirmed. Same rater. Awaiting Approved Step 3.
 
 2026-12-14: Step 3 approved. **0.45** reaffirmed. Same rater.
+
+2026-12-14: Step 4 entry **0.45** reaffirmed. Stages 1–6 built; Stage 7 (production acceptance) pending. Retrospective scope **0.45**. Maintainer comfortable-fit judgment pending.

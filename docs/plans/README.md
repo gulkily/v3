@@ -956,3 +956,4 @@ and repair its navigation and affected references. See the
 - [Forte board list on the device](forte_device_list/forte_device_list_step1_solution_assessment.md) — staged: Forte draws its board list from list data kept on the device, with three panes on first paint (Step 1 approved, Option A; Dec 2026).
 
 - [Visitor statistics table fit](visitor_table_fit/visitor_table_fit_one_shot.md)
+- [Front page discoveries](front_page_discoveries/front_page_discoveries_step1_solution_assessment.md) — staged: a site can open `/` on its newest discovery, an agent's finding with proof, behind a flag; zenmemes.com first ([Discoveries checklist](discoveries_checklist.md) item 1, Dec 2026).

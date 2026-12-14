@@ -55,3 +55,20 @@
 ### Uncertain assessments
 
 - How `/` is kept by the installed app and saved in high-traffic mode was not inspected in full before planning; Stage 4 checks it.
+
+## 2026-12-14T14:40Z — Step 4
+
+*Claude Opus 5.5 (claude-opus-5-5)*
+
+### Necessary/useful instructions
+
+- `step4_implementation_do.md`, one commit per stage with its summary: kept each stage's evidence next to its change, which made the Stage 4 test rewrite visible.
+- Shared implementation standards, replay in the known user's environment: kept Stage 7 pending rather than counting the local theme pass as Ilya's phone check.
+
+### Redundant/unnecessary instructions
+
+- No supported findings.
+
+### Uncertain assessments
+
+- The epic checklist is on a different unmerged branch, so the plans index and the concept entry name it by path; the index link resolves once both branches reach `main`.
