@@ -173,3 +173,21 @@ label.backlog-row__title {
 .backlog-item__notes {
   font-size: 0.95em;
 }
+
+/* Plans view: a cycle's Status line under its name, and the parked group closed. */
+.backlog-plan__status {
+  overflow-wrap: anywhere;
+}
+
+.backlog-plans__heading {
+  margin: 0 0 0.5rem;
+  font-size: 1rem;
+}
+
+.backlog-plans-parked > summary {
+  cursor: pointer;
+}
+
+.backlog-plans-parked[open] > summary {
+  margin-bottom: 0.5rem;
+}
