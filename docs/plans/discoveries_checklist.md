@@ -35,8 +35,9 @@ Read at `1eb56a7`. Each item re-checks its own part before planning.
   - Status: not started.
 - [ ] **8. `your_agent_runs`** (staged; estimate 0.50) — with consent, a visitor's own agent runs tonight's discovery and the morning page credits it. Needs a way to hand an agent the night's brief, receive its result and proof, and check it before it leads the page.
   - Status: idea, 2026-12-14.
-- [ ] **9. `fork_it`** (staged; estimate 0.55) — "Run it my way". Execution to be designed; see Open question 8.
-  - Status: idea, 2026-12-14; concept liked, execution needs work.
+- [ ] **9. `fork_it`** (staged; estimate 0.55) — "Run it my way". The epic's last item: it starts after every other item, and its design below is a starting point, subject to refining.
+  - Starting design (2026-12-14): each run is published with two or three named knobs, and a fork is one tap on a knob's other value ("Something else" for writing). Forks gather under the original as a small tree, and a fork that flips the result is the story. Cheap forks run right away; expensive ones wait for the night. Tonight's ballot keeps one slot for the most-wanted fork. The forker is credited on the branch. A visitor's own agent can run their fork (item 8).
+  - Status: idea, 2026-12-14; concept liked, execution being refined.
 
 ## Decisions so far
 
@@ -49,6 +50,7 @@ Read at `1eb56a7`. Each item re-checks its own part before planning.
 - Each discovery leads the front page for 24 hours, then moves to the archive. A rule for item 1. (2026-12-14)
 - A visitor's own agent may run tonight's discovery, with consent (item 8). (2026-12-14)
 - Fork it is liked as a concept; the first execution (change one variable, the fork joins tonight's ballot) needs improvement (item 9). (2026-12-14)
+- Fork it is the epic's last item, its starting design subject to refining. (2026-12-14)
 
 ## Open questions
 
@@ -59,7 +61,7 @@ Read at `1eb56a7`. Each item re-checks its own part before planning.
 5. When the nightly run happens, and what the page says when a night's run fails or is skipped. (items 1, 3)
 6. Is the MVP line items 1–5? (all)
 7. After 24 hours with no new discovery, what leads the front page? (items 1, 3)
-8. How Fork it works: preset knobs on each run, forks gathered under the original, which forks run and when. (item 9)
+8. Refining Fork it's starting design before item 9 begins. (item 9)
 
 ## Later, not planned
 

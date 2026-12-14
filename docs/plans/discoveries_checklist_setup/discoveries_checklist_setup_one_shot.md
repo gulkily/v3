@@ -41,6 +41,7 @@ Dated execution history:
 - 2026-12-14 UTC: added a back-link to the checklist in item 1's uncommitted Step 1 draft (outside this commit).
 
 - 2026-12-14 UTC, new request within scope: the maintainer liked the 24-hour front page and "your agent runs tonight", and liked Fork it's concept but not its execution. Disposition: recorded in the same checklist, a documentation-only change within this cycle's authorized path: items 8 and 9, three decisions, two open questions, and the unpicked brainstorm under Later.
+- 2026-12-14 UTC, new request within scope: "please save forking as the last step, subject to refining". Disposition: item 9 marked last, with the starting design recorded as subject to refining. Item numbers unchanged (stable IDs).
 
 Outcome: delivered as planned.
 
