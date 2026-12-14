@@ -103,6 +103,14 @@
   }
 }
 
+/* System status: values are commit hashes, so on desktop the value column gets
+   room for a whole 40-character hash. Phones keep the wider label column. */
+@media (min-width: 640px) {
+  .codebase-facts--hashes th {
+    width: 30%;
+  }
+}
+
 .codebase-facts tr + tr th,
 .codebase-facts tr + tr td {
   border-top: 1px solid color-mix(in srgb, var(--line) 68%, transparent 32%);
@@ -124,6 +132,15 @@
 .codebase-facts code {
   font-family: var(--code-font);
   overflow-wrap: anywhere;
+}
+
+/* A hash too long for one line (a 64-character fingerprint) splits into even
+   halves instead of leaving a few characters on the last line. */
+.codebase-long-hash {
+  display: inline-block;
+  max-width: 32ch;
+  word-break: break-all;
+  vertical-align: bottom;
 }
 
 .codebase-source {
@@ -627,6 +644,10 @@ form.feature-flag-control,
   .feature-flag-description {
     max-width: none;
   }
+}
+
+.codebase-query-tail {
+  white-space: nowrap;
 }
 
 .codebase-query-action {
