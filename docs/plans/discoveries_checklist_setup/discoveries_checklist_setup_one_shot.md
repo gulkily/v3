@@ -40,6 +40,8 @@ Dated execution history:
 - 2026-12-14 UTC: wrote `docs/plans/discoveries_checklist.md` from the template: Resume here, reuse inventory, seven items with mode leans and estimates, a proposed MVP line (items 1–5), the maintainer's decisions from the conversation, six open questions and three later candidates.
 - 2026-12-14 UTC: added a back-link to the checklist in item 1's uncommitted Step 1 draft (outside this commit).
 
+- 2026-12-14 UTC, new request within scope: the maintainer liked the 24-hour front page and "your agent runs tonight", and liked Fork it's concept but not its execution. Disposition: recorded in the same checklist, a documentation-only change within this cycle's authorized path: items 8 and 9, three decisions, two open questions, and the unpicked brainstorm under Later.
+
 Outcome: delivered as planned.
 
 Verification: `git diff --stat` shows only authorized paths. A link check resolves every local link in the working tree; the Step 1 and mockup links resolve in this commit only after item 1's Step 1 is approved and committed, as Resume here says. Every reuse-inventory path exists at `1eb56a7`. Runtime and test checks are inapplicable to documentation-only work.
