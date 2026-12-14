@@ -4,7 +4,7 @@ Coordination record for Discoveries: the ZenMemes front page opens on one fresh 
 
 ## Resume here
 
-Next: item 1 `front_page_discoveries` (staged), Step 3, then approval. Branch `plans/front-page-discoveries` from `main` at `1eb56a7`. Call it stays item 2 unless Ilya folds it in. Last session: 2026-12-14. Items 8 and 9 and the 24-hour rule were added the same day.
+Next: item 1 `front_page_discoveries` (staged), Step 4 Stage 7: Ilya merges PR #668 and deploys; Claude posts the first real discoveries; Ilya turns "Discoveries home page" on and checks his iPhone. Then item 2 `call_it` or item 3 `nightly_discovery_run`. Branch `feat/front-page-discoveries`. Last session: 2026-12-14. Items 8 and 9 and the 24-hour rule were added the same day.
 
 ## Reuse inventory
 
@@ -19,7 +19,7 @@ Read at `1eb56a7`. Each item re-checks its own part before planning.
 ## Items
 
 - [ ] **1. `front_page_discoveries`** (staged; estimate 0.45) — `/` becomes the discoveries page: the newest discovery in full, earlier ones in a short list, links to all discoveries and the board. Board, composer and Zen memes live on `/threads/`. [Step 1](./front_page_discoveries/front_page_discoveries_step1_solution_assessment.md)
-  - Status: Step 1 approved 2026-12-14 (Option B, `84c3419`); Step 2 approved 2026-12-14 (`3a93a07`); Step 3 in progress. Branch `plans/front-page-discoveries`.
+  - Status: Step 1 approved 2026-12-14 (Option B, `84c3419`); Step 2 approved 2026-12-14 (`3a93a07`); Step 3 approved 2026-12-14 (`94e396f`); Stages 1–6 built · PR [#668](https://github.com/gulkily/v3/pull/668) · merged — · deployed — · first discoveries — · flag on — · checked by Ilya —. Branch `feat/front-page-discoveries`.
 - [ ] **2. `call_it`** (staged; estimate 0.40) — the discovery opens as a question with up to three answer buttons. The result, proof and everyone's tally show after the tap; without JavaScript a plain link reveals it. [Mockup](./front_page_discoveries/front_page_discoveries_mockups/option_d_call_it.html)
   - Status: idea and mockup, 2026-12-14.
 - [ ] **3. `nightly_discovery_run`** (staged; estimate 0.35) — a scheduled Claude run that does the night's test or research, posts the discovery in the Call it shape (question, choices, hidden result, proof) and publishes failures too. Starts with tests and research.
