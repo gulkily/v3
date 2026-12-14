@@ -110,9 +110,9 @@ final class BacklogPageController
                     'step' => $cycle['step'],
                     'updated' => $cycle['updated'],
                     'status' => $cycle['status'],
-                    'href' => PlatformDocsCatalog::routeForPath($cycle['path']),
-                    'github_href' => $github = BacklogItemText::githubHref($repository, $cycle['path']),
-                    'edit_href' => $github === null ? null : preg_replace('#/blob/main/#', '/edit/main/', $github, 1),
+                    // The name opens the file on GitHub (its pencil edits it); View opens the site's copy.
+                    'href' => ($github = BacklogItemText::githubHref($repository, $cycle['path'])) ?? PlatformDocsCatalog::routeForPath($cycle['path']),
+                    'view_href' => $github === null ? null : PlatformDocsCatalog::routeForPath($cycle['path']),
                 ];
             }
             if ($rows !== []) {

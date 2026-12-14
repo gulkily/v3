@@ -8,7 +8,7 @@ Storage changes: none
 
 **Cycle estimate: 0.05 (intake)**
 
-Status: implemented, verified, PR #680 opened; Revision 1 written 2026-12-14; awaiting approval (not implemented).
+Status: implemented, verified, PR #680 opened; Revision 1 written 2026-12-14, approved 2026-12-14 ("approve") and implemented; next action: maintainer review and merge.
 
 ## Original request
 
@@ -35,6 +35,6 @@ Proposed: the name links to the file on GitHub, which has GitHub's pencil for ed
 
 Not changed: the sentence's placement, the groups and the text list.
 
-Estimate: 0.02. Implementation waits for the maintainer's approval (Revision 1 is planned here first, not one-shot).
+Estimate: 0.02. Approved 2026-12-14 ("approve"); implemented in the commit after the planning commit `1d970e8a`. Verified with `./v3 test --smoke BacklogPageTest PlansOpenTest` (549 passed; full suite not run) and a 390 px screenshot.
 
 *— Claude · 2026-12-14 UTC · Model: Claude Opus 5.5 (claude-opus-5-5)*

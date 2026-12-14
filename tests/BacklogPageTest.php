@@ -63,13 +63,14 @@ final class BacklogPageTest
             }
             $first = $cycles[0] ?? null;
             if ($first !== null) {
-                assertStringContains('href="' . \ForumRewrite\Docs\PlatformDocsCatalog::routeForPath($first['path']) . '"', $html, 'A cycle links to its latest step.');
+                assertStringContains('href="' . \ForumRewrite\Docs\PlatformDocsCatalog::routeForPath($first['path']) . '"', $html, 'A cycle links to the site copy of its latest step.');
             }
             $repository = \ForumRewrite\Support\SourceRepository::fromProjectRoot(dirname(__DIR__));
             if ($first !== null && $repository !== null && str_starts_with($repository, 'https://github.com/')) {
                 $blob = \ForumRewrite\Feedback\BacklogItemText::githubHref($repository, $first['path']);
-                assertStringContains('href="' . $blob . '">GitHub</a>', $html, 'A cycle links to its file on GitHub.');
-                assertStringContains('href="' . str_replace('/blob/main/', '/edit/main/', $blob) . '">Edit</a>', $html, 'And to GitHub\'s editor for it.');
+                assertStringContains('<a class="backlog-row__title" href="' . $blob . '">' . $first['cycle'] . '</a>', $html, 'The name opens the file on GitHub.');
+                assertStringContains('href="' . \ForumRewrite\Docs\PlatformDocsCatalog::routeForPath($first['path']) . '">View</a>', $html, 'View opens the site copy.');
+                assertStringNotContains('>Edit</a>', $html);
                 assertStringContains('<code>closed: &lt;reason&gt;</code>', $html, 'One line says how to close a plan.');
             }
             $text = $this->raw($application, '/backlog/plans.txt');
