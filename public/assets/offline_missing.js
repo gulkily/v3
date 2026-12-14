@@ -17,7 +17,9 @@
     if (note) note.textContent = "Opening…";
     location.reload();
   }
-  window.addEventListener("online", retry);
+  // Chromium can fire "online" while navigator.onLine still says offline; a reload then would
+  // cancel whatever the reader opens next, so only a real connection retries.
+  window.addEventListener("online", function () { if (navigator.onLine !== false) retry(); });
   var button = root.querySelector('[data-action="offline-missing-retry"]');
   if (button) button.addEventListener("click", retry);
 })();

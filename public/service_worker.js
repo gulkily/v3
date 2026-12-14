@@ -274,6 +274,56 @@ async function takeEarlyFetch(request) {
   return response && response.ok && !response.redirected && response.type === "basic" ? response : null;
 }
 
+// Next page ahead (next_page_prefetch): a page asks for the page its Next link opens. The
+// answer is kept in Cache Storage, not memory, because a phone stops an idle worker long
+// before a page has been read. The navigation to it within PREFETCH_KEEP_MS takes it once.
+const PREFETCH_CACHE = CACHE_PREFIX + "prefetch";
+const PREFETCH_KEEP_MS = 10 * 60 * 1000;
+const PREFETCH_LIMIT = 4;
+const PREFETCH_AT = "X-V3-Prefetched-At";
+const prefetchesRunning = new Map();
+
+function prefetchFresh(response) {
+  const at = Number(response && response.headers.get(PREFETCH_AT));
+  return Number.isFinite(at) && at > 0 && Date.now() - at < PREFETCH_KEEP_MS;
+}
+
+function prefetchPage(href) {
+  let url;
+  try { url = new URL(href, self.location.origin); } catch (error) { return null; }
+  if (url.origin !== self.location.origin || self.navigator.onLine === false) return null;
+  url.hash = "";
+  if (prefetchesRunning.has(url.href)) return prefetchesRunning.get(url.href);
+  const running = (async () => {
+    const cache = await caches.open(PREFETCH_CACHE);
+    if (prefetchFresh(await cache.match(url.href))) return;
+    const response = await fetch(url.href, { credentials: "same-origin", headers: { Accept: "text/html" } });
+    if (!keepable(response)) return;
+    const headers = new Headers(response.headers);
+    headers.set(PREFETCH_AT, String(Date.now()));
+    await cache.put(url.href, new Response(await response.blob(), { status: response.status, statusText: response.statusText, headers }));
+    const kept = await cache.keys();
+    for (const request of kept.slice(0, Math.max(0, kept.length - PREFETCH_LIMIT))) await cache.delete(request);
+  })().catch(() => {}).finally(() => prefetchesRunning.delete(url.href));
+  prefetchesRunning.set(url.href, running);
+  return running;
+}
+
+// A prefetch still running is waited for, so a quick click doesn't start a second request.
+async function takePrefetched(request) {
+  if (request.method !== "GET") return null;
+  const key = new URL(request.url);
+  key.hash = "";
+  const running = prefetchesRunning.get(key.href);
+  if (running) await running;
+  if (!(await caches.has(PREFETCH_CACHE))) return null;
+  const cache = await caches.open(PREFETCH_CACHE);
+  const kept = await cache.match(key.href);
+  if (!kept) return null;
+  await cache.delete(key.href);
+  return prefetchFresh(kept) ? kept : null;
+}
+
 // Navbar pages from last copy: pages with the flag on write the navbar paths into this
 // cache; pages with it off delete the cache. A listed page opened before is answered from
 // its copy, and a fresh copy is fetched in the background for the next visit. The page on
@@ -429,7 +479,8 @@ async function networkFirstNavigation(event) {
     }
     // This page comes from the network, so an older background refresh says nothing about it.
     if (target) navCopyRefreshes.delete(target.path);
-    const network = (async () => (await earlyFetch) || (await preload) || (await fetch(request)))();
+    const prefetched = takePrefetched(request).catch(() => null);
+    const network = (async () => (await earlyFetch) || (await prefetched) || (await preload) || (await fetch(request)))();
     const { response, reader } = await networkOrReader(event, target, network);
     // The site is updating (its wait page): show what this device keeps, like offline; else the wait page.
     if (!reader && response && response.status === 503 && response.headers.get("X-V3-Wait") === "1") {
@@ -458,6 +509,11 @@ self.addEventListener("message", (event) => {
       navCopyWarming = warmNavCopies(extra).catch(() => 0).finally(() => { navCopyWarming = null; });
     }
     event.waitUntil(navCopyWarming);
+    return;
+  }
+  if (event.data && event.data.type === "prefetch-page" && typeof event.data.url === "string") {
+    const started = prefetchPage(event.data.url);
+    if (started) event.waitUntil(started);
     return;
   }
   if (event.data && event.data.type === "early-fetch" && typeof event.data.url === "string") {
