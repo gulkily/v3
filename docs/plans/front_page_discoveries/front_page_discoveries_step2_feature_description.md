@@ -2,7 +2,7 @@
 
 # Step 2: Feature Description — Front page discoveries
 
-Cycle: `v3/front_page_discoveries`. Step 1 approved 2026-12-14 (Option B), commit `84c3419`. Epic: [Discoveries checklist](../discoveries_checklist.md), item 1. Feedback: [PF-20261212-F02](../../feedback/items/PF-20261212-F02.txt).
+Cycle: `v3/front_page_discoveries`. Step 1 approved 2026-12-14 (Option B), commit `84c3419`. Epic: [Discoveries checklist](../discoveries_checklist.md), item 1. Feedback: [PF-20261212-F02](../../feedback/items/PF-20261212-F02.txt). Approved 2026-12-14 with the revisions below.
 
 Debug mode: enabled
 
@@ -47,9 +47,9 @@ Ilya demos on an iPhone SE (3rd gen) and reads on iPhone Firefox. On that screen
 
 ## Risks
 
-- **The Zen meme leaves the home page.** Impact: Zen memes show only in Gallery and on their tag page. This answers PF-20261212-F02 but removes the site's namesake from `/`. Earliest validation: this step's review. Mitigation: the page links to the Zen memes in one line, or Ilya chooses another place.
-- **Offline, the installed app still opens the board reader at `/`.** Impact: offline and online home pages differ. Earliest validation: Step 3 checks how the service worker answers `/`. Mitigation: accept the board reader offline for now, and log the offline discoveries page as a follow-up.
-- **The Three Taps entry moves down.** The welcome card carries "Find your people". Mitigation: the discoveries page reuses the welcome card at its end, below the list.
+- **The Zen meme leaves the home page.** Impact: Zen memes show only in Gallery and on their tag page. This answers PF-20261212-F02 but removes the site's namesake from `/`. Earliest validation: this step's review. Mitigation: the page links to the Zen memes in one line. Ilya: "this is fine for now".
+- **Offline, the installed app still opens the board reader at `/`.** Impact: offline and online home pages differ. Earliest validation: Step 3 checks how the service worker answers `/`. Mitigation: accept the board reader offline for now. Ilya added the offline discoveries page to the epic as item 10.
+- **The welcome card takes room above the fold.** The card carries "Find your people". Ilya: "it's a small module that we can leave at the top", to reconsider later. So it stays at the top, above the lead discovery. Impact: on a 375 px screen it pushes the discovery down. Earliest validation: Step 3's first screenshot. Mitigation: the card is already dismissable; if the discovery's Read link falls below the fold, Step 3 reports it rather than moving the card.
 - **A quiet stretch.** Until item 3 runs every night, the page will often show no lead. Mitigation: the honest "no new discovery yet" line, and Claude posts the first discoveries before the flag turns on.
 
 ## Shared component inventory
@@ -58,7 +58,7 @@ Ilya demos on an iPhone SE (3rd gen) and reads on iPhone Firefox. On that screen
 - `src/ForumRewrite/ReadModel/ZenStrip.php`: the approved-member tag rule; reused for discovery selection, not copied.
 - `/` routing in `src/ForumRewrite/Application.php`: the gallery home page branch is the pattern for the new branch.
 - Board cards (`templates/definitions/thread_row.html`): reused for the earlier list, so rows match the board.
-- `templates/partials/visitor_intro.php`: reused unchanged at the page's end.
+- `templates/partials/visitor_intro.php`: reused unchanged at the top of the page, as on the board.
 - Tag page `/tags/discovery`: reused as "All discoveries".
 - Feature flags (`FeatureFlagRegistry`): one new flag, so the page can be switched off without a deploy.
 - New: the discoveries page template and its lead card. No existing page shows one thread's opening text large; the Zen card shows images and titles only.
@@ -74,7 +74,7 @@ Ilya demos on an iPhone SE (3rd gen) and reads on iPhone Firefox. On that screen
 
 ## Success criteria
 
-- On a 375 px screen, the lead discovery's title, opening text and Read link sit above the fold.
+- On a 375 px screen, the lead discovery's title and opening text sit above the fold, below the welcome card when it shows. Step 3 reports where the Read link falls.
 - The other site profiles render `/` exactly as before.
 - With the flag off, or with no discoveries, `/` shows the board.
 - A discovery tagged only by a guest or pending key never leads.
@@ -89,6 +89,12 @@ Ilya demos on an iPhone SE (3rd gen) and reads on iPhone Firefox. On that screen
 
 ## Study snapshots
 
+- 2026-12-14, approval: **0.45** reaffirmed; the revisions move or keep existing parts and add no work.
 - 2026-12-14, Step 2 handoff: **0.45** reaffirmed for Option B (setting, selection, page, flag, empty and quiet states, theme checks). Same single exposed Claude rater.
 
 *— Claude · 2026-12-14 UTC · Model: Claude Opus 5.5 (claude-opus-5-5)*
+*— Revised by Claude · 2026-12-14 UTC · Model: Claude Opus 5.5 (claude-opus-5-5)*
+
+### Approval
+
+[2026-12-14; Ilya's words.] On "Find your people moves down": "let's reconsider this later, it's a small module that we can leave at the top?" On offline: "let's add this to our epic". On the Zen meme: "this is fine for now". Then: "approved step 2". The draft commit `bf8c5ab`, made at the repository hook's request, does not count as approval.
