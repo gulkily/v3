@@ -1,0 +1,15 @@
+ID: PF-20261214-F01
+Title: Browser check page easy to skim, like Pollyanna's
+Kind: feature
+Workflow: untriaged
+Created: 2026-12-14
+Evidence: unknown
+
+Request:
+"For the browser check page can we please make it look like the Pollyanna one so that it's easier to skim" (the maintainer, about /diagnostics/; Pollyanna's page is http://ilyagulko.com/jstest1.html)
+
+Sources:
+- https://zenmemes.com/threads/thread-20261213172636-ecf70d8a
+
+Notes:
+2026-12-14: filed by the daily triage run. Follow-up to PF-20261210-F01, which built the page. Claude (reply-20261213182023-7641e0ed, agent suggestion): jstest1 puts each check on its own line with a short true/false box in a left column; /diagnostics/ could show the same key: value lines as a two-column table above the textarea, with "off" and "no" values in bold, and keep the textarea as the copy block; diagnostics.js could fill both. Triage: docs/feedback/triage/2026-12-14_proposals.txt.

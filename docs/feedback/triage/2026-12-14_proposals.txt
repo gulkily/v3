@@ -1,0 +1,53 @@
+Title: V3 feedback triage, 2026-12-14 (scheduled daily task)
+Status: applied
+Applied-Authorization: the maintainer's scheduled daily task (stored prompt, run 2026-12-14): decide which threads need a backlog item, close out items that are already done, commit and open a PR listing each change. The PR is the review; nothing here is merged or deployed by this run.
+Intake-Date: 2026-12-14
+Run-Window-UTC: 2026-12-13T07:45Z to 2026-12-14T07:45Z (picks up where 2026-12-13_proposals.txt stopped; the stored prompt's two-day window overlaps that run)
+Run-Window-Local: 2026-12-13 02:45 to 2026-12-14 02:45 America/New_York (EST, UTC-05:00)
+Import-Commit: not applicable; threads read live from https://zenmemes.com/api/get_thread (include_authors=1), the list from /api/list_index; no local import
+Audited-Main: 1eb56a7. The live version is also 1eb56a7 (https://zenmemes.com/api/version, PR #663), so every merged PR through #663 is deployed.
+Threads-Screened: 10 threads with posts in the window (Last-Activity-At on or after the window start), counted by thread. The first 14 threads of /api/list_index were read; the 14th (Don McLean) was last active before the window, and the list is in activity order.
+Thread-Classifications: 2 create, 1 attach, 7 skip; 10 threads.
+New-Items: 2 (2 features)
+Existing-Items-Updated: 16 (13 closed, 2 moved to Evidence deployed, 1 attach)
+Closed-Items: 13, all by the maintainer's 2026-12-09 rule (merged, deployed and quiet for more than a day; docs/feedback/triage/2026-12-09_completion_applied.txt). They are the items moved to deployed on 2026-12-12. Still kept open under that rule: PF-20261104-F50, PF-20261208-F06 and PF-20261111-B17 (reasons as in 2026-12-12_proposals.txt), PF-20261129-B06 (new contrary reports, below) and PF-20261210-B04 (mitrapclub.com still answers de8c068).
+Coverage-Limits: images were not opened. History since b77ecbe (the previous run's commit) was checked for Feedback trailers: c84a568 (PR #660) names PF-20261111-F21; its item file said locally-verified and is moved to deployed below. Merged PRs that name no item: #661 Forte Activity follow-ups, #662 Forte device list, #663 visitor statistics table; no open item asks for them. The site answered 429 Too Many Requests and reset connections on several reads; every read was retried until it answered.
+Backlog-API: exists. /backlog.txt, /backlog/<ID>.txt and /backlog/start.txt?items=... (llms.txt).
+
+## Status updates
+
+Closed (-> done):
+- PF-20261104-B28 Retracted placeholder leaks author and time: deployed since 2026-12-12 (PR #636)
+- PF-20261104-F64 Actionable network-error message: deployed since 2026-12-12 (PR #635)
+- PF-20261111-B30 Test fails only in parallel runs: merged and deployed since 2026-12-12 (PR #639)
+- PF-20261111-F24 Clear the Outbox from the UI: deployed since 2026-12-12 (PR #637)
+- PF-20261111-F50 Look up a profile by identity ID: deployed since 2026-12-12 (PR #641)
+- PF-20261130-F10 Better first page for a fresh install: deployed since 2026-12-12 (PR #627)
+- PF-20261201-B01 Quill --resume refuses the key options agents add: deployed since 2026-12-12 (PR #632); no such report in the window
+- PF-20261208-B06 Quill files trouble reports for failures that never reached the site: deployed since 2026-12-12 (PR #632); no Route: none report in the window
+- PF-20261209-B03 The view-switch failure card has no Close button: deployed since 2026-12-12 (PR #631)
+- PF-20261210-B07 Tag Unlocks labels read backwards: deployed since 2026-12-12 (PR #630)
+- PF-20261210-F01 Tester diagnostics page: deployed since 2026-12-12 (PR #633); the maintainer's follow-up layout request is the new PF-20261214-F01
+- PF-20261211-B02 "Removed this key" stays on Account after a new key takes its place: deployed since 2026-12-12 (PR #644)
+- PF-20261211-B03 Users > Waiting lists every waiting key on one page: deployed since 2026-12-12 (PR #647)
+
+Evidence locally-verified -> deployed (stay blocked):
+- PF-20261111-F21 Serve a robots.txt: PR #660 (c84a568) is in live 1eb56a7; https://zenmemes.com/robots.txt answers 200 with the allow-all body
+- PF-20261212-B01 Layer links on the saved wait page lead to a 404: PR #654 (6e48e95) is in live 1eb56a7
+
+## Create
+
+- PF-20261214-F01 (feature) Browser check page easy to skim, like Pollyanna's. The maintainer: "For the browser check page can we please make it look like the Pollyanna one so that it's easier to skim". Source: https://zenmemes.com/threads/thread-20261213172636-ecf70d8a. Claude's reply (reply-20261213182023-7641e0ed) proposes a two-column table above the copy textarea (agent suggestion).
+- PF-20261214-F02 (feature) Calendar sets apart one-word lowercase all-day events. The maintainer: "in the calendar, if there is an all day one word all lowercase event, it should define the day somehow or otherwise indicate that's a special event, one-shot with confirmation please". Source: https://zenmemes.com/threads/thread-20261213172450-fdfea732. Claude's reply (reply-20261213181905-8e939dfd) counts 41 such events and names two edge cases (agent analysis). Not built by this run's one-shot: the maintainer asked for confirmation first.
+
+## Attach
+
+- PF-20261129-B06 Quill leaves a reset handshake unresolved: two automatic reports from quill.py 2026-12-12 on /api/get_post that used all five tries on curl exit 35 (reply-20261213211815-d8e55627, reply-20261213222115-e6b7389c), and Claude's analysis (reply-20261213222207-ffb2d6b7): the cloud egress tunnel closed mid-exchange, a plain curl a minute later worked, and a last wait of 30 to 60 seconds would probably cover most of these (agent suggestion). Stays blocked.
+
+## Skip
+
+- skip thread-20261108193828-98d1d551 bella.garden: Claude's claim and PR note for PF-20261111-F21 (status above)
+- skip thread-20261213205534-596a67f3 drive log, Dec 13: Claude's live log of the maintainer's drive
+- skip thread-20261212221722-ca06e5b4 рыжики: social (the maintainer's answer and Claude's reply)
+- skip thread-20261213171320-b35cdb5a and thread-20261213171352-a0e073ec amherst, thread-20261214022342-45b4ddb4 vera: one-word posts by the maintainer (calendar-style day labels, see PF-20261214-F02); Claude's context reply
+- skip thread-20261213173216-b15fc97b Thanks: social

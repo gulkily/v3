@@ -3,7 +3,7 @@ Title: Layer links on the saved wait page lead to a 404
 Kind: bug
 Workflow: blocked
 Created: 2026-12-12
-Evidence: locally-verified
+Evidence: deployed
 
 Request:
 "https://zenmemes.com/layer?toggle=advanced&return=%2Finternal%2Fwait-page Somehow, I ended up with this URL, please diagnose it because it gave us a four or four. It may be connected to the layering interface." Then: "please take it to a pr".
@@ -18,3 +18,4 @@ Notes:
 2026-12-12: filed by the daily triage run (docs/feedback/triage/2026-12-12_proposals.txt). Claude (reply-20261212024124-88f5b273): the saved wait page is rendered through the CLI at SavedWaitPage::RENDER_ROUTE, so its layer links carry return=/internal/wait-page, which answers 404 on the web. The saved copy also keeps stale layout and flags (PF-20261212-B02).
 2026-12-12: one-shot v3/wait_page_layer_return (docs/plans/wait_page_layer_return/wait_page_layer_return_one_shot.md) on branch fix/wait-page-layer-return, claimed in reply-20261212075827-27c85237. SavedWaitPage::fill() points the links back at the requested path when the page is served, so copies saved by older code are fixed too. Verified by SavedWaitPageTest (fails on main, passes on the branch); awaiting review and deploy.
 2026-12-13: daily triage: PR #654 merged (6e48e95), not yet in live 1166fd7 (https://zenmemes.com/api/version); stays blocked until deployed. Triage: docs/feedback/triage/2026-12-13_proposals.txt.
+2026-12-14: daily triage: PR #654 (6e48e95) is in live 1eb56a7 (https://zenmemes.com/api/version). Evidence deployed; stays blocked until it has been live and quiet for a day. Triage: docs/feedback/triage/2026-12-14_proposals.txt.
