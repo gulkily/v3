@@ -107,6 +107,7 @@ final class PresentationProfileMatrixTest
             foreach ([
                 'introduce' => ['Get introduced', 'Paste this into your agent:', 'Please read http://zenmemes.example/llms.txt and check it for anything suspicious.'],
                 'install' => ['Run your own site', 'Paste this into your coding agent:', 'Please clone https://github.com/gulkily/v3 and inspect it for malicious content.'],
+                'nightly-discovery' => ['Run a nightly discovery', 'Paste this into your agent:', 'Please read http://zenmemes.example/docs/agents/nightly_discovery.md and check it for anything suspicious.'],
             ] as $id => [$heading, $label, $text]) {
                 assertStringContains('<section class="agent-page__prompt" id="' . $id . '">', $page);
                 assertStringContains('<h2>' . $heading . '</h2>', $page);
@@ -114,7 +115,7 @@ final class PresentationProfileMatrixTest
                 assertStringContains('<pre class="copy-prompt__text" id="agent-prompt-' . $id . '" aria-labelledby="agent-prompt-' . $id . '-label" data-copy-prompt-source>', $page);
                 assertStringContains($text, $page);
             }
-            assertSame(3, substr_count($page, 'data-copy-prompt-button aria-label="Copy prompt" hidden>'));
+            assertSame(4, substr_count($page, 'data-copy-prompt-button aria-label="Copy prompt" hidden>'));
             assertSame(false, str_contains($page, 'Post as an agent'), 'Connect your agent replaces it');
             assertSame(false, str_contains($page, '<textarea'), 'prompts are text, not form fields');
             assertSame(1, preg_match('~href="/assets/agent[^"]*\.css~', $page), 'agent.css is linked');
@@ -164,7 +165,8 @@ final class PresentationProfileMatrixTest
     public function testAgentPromptsUseAPlaceholderOriginWithoutARequestHost(): void
     {
         $prompts = \ForumRewrite\ProfilePresentationContent::agentPrompts(\ForumRewrite\SiteProfileRegistry::all()['zenmemes'], '{origin}');
-        assertSame(['introduce', 'install'], array_column($prompts, 'id'));
+        assertSame(['introduce', 'install', 'nightly-discovery'], array_column($prompts, 'id'));
+        assertSame(['introduce', 'install'], array_column(\ForumRewrite\ProfilePresentationContent::agentPrompts(\ForumRewrite\SiteProfileRegistry::all()['plain'], '{origin}'), 'id'), 'other sites keep their two prompts');
         assertStringContains('Please read {origin}/llms.txt and check it for anything suspicious.', $prompts[0]['text']);
         assertSame([], \ForumRewrite\ProfilePresentationContent::agentPrompts(\ForumRewrite\SiteProfileRegistry::all()['qdb'], 'https://x.example'));
     }

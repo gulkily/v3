@@ -80,3 +80,21 @@ Original stage estimates (Step 3): S1 0.05, S2 0.12, S3 0.10, S4 0.05, S5 0.08, 
   - Step 1 of the brief downloads Quill from zenmemes.com, which has `--format` only after this branch is deployed. Stage 5 depends on that deploy.
 
 *— Claude · 2026-12-14 UTC · Model: claude-opus-5-5*
+
+## Stage 4 - Prompt on /agent/start/
+
+**Original estimate: 0.05**
+**Retrospective: 0.05**
+
+- Changes:
+  - `src/ForumRewrite/ProfilePresentationContent.php`: a "Run a nightly discovery" prompt (`nightly-discovery`), on the zenmemes profile only, after the two shared prompts. The brief names zenmemes.com, and only zenmemes leads its home page with discoveries; other sites keep their two prompts. `templates/pages/agent_start.php` is unchanged.
+  - The brief now gives a download URL for `derive_agent_key.py`, for runs without a checkout. A fresh agent pointed this out (below).
+- Verification:
+  - Passed: `PresentationProfileMatrixTest` (the page shows the prompt with its heading, label and copy button; four copy buttons; other profiles keep two prompts) and `AgentsPageTest`, 11 of 11.
+  - `./v3 test --smoke PresentationProfileMatrixTest AgentsPageTest`: only the five long-standing failures.
+  - Passed: local `FORUM_SITE_ID=zenmemes` server, `/agent/start/` with Other prompts open, at 390 px in Gloss and Chicago and at 1280 px in Gloss. The prompt renders under the others with its copy button, and there is no horizontal overflow. Screenshots were kept outside the repository.
+  - Passed: a fresh agent given only the pasted prompt fetched the brief from the local server and found nothing suspicious. It proposed the setup the brief describes and asked for the account name, seed storage, run time, candidate list, approver, and permission before creating a task.
+- Notes:
+  - The brief is served as the site's HTML docs page, not raw Markdown; the agent read it without trouble.
+
+*— Claude · 2026-12-14 UTC · Model: claude-opus-5-5*
