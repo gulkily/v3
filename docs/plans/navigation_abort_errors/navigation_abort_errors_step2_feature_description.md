@@ -4,7 +4,7 @@ Debug mode: enabled
 Effort study: railspike-effort / v3/navigation_abort_errors; ledger [`docs/plans/effort_ledger/navigation_abort_errors.md`](../effort_ledger/navigation_abort_errors.md); standing P2 enrollment
 Extended estimates: enabled
 Approved Step 1: `ef3d0cd` (Option B with C's wrapper prepared)
-Status: Step 2 written 2026-12-14; awaiting approval
+Status: Step 2 written 2026-12-14; approved 2026-12-14 ("approved step 2")
 
 **Cycle estimate: 0.60**
 
