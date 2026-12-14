@@ -14,12 +14,17 @@ if ($state['repository']['latest_commit'] !== null) {
     ];
 }
 
+// A matching value says so once instead of printing it twice.
+$againstExpected = static fn (string|int|null $value, string|int|null $expected): array => [
+    'value' => (string) $value,
+    'note' => (string) $value === (string) $expected ? '(expected)' : '(expected ' . $expected . ')',
+];
 $readModelRows = [
     ['label' => 'Database', 'value' => $state['read_model']['database_label']],
     ['label' => 'Database exists', 'value' => $state['read_model']['database_exists'], 'source' => 'test -f state/cache/post_index.sqlite3'],
     ['label' => 'Metadata', 'value' => $state['read_model']['metadata_status'], 'source' => 'SELECT key, value FROM metadata;'],
-    ['label' => 'Schema version', 'value' => $state['read_model']['schema_version'] . ' / expected ' . $state['read_model']['expected_schema_version'], 'source' => "SELECT value FROM metadata WHERE key = 'schema_version';"],
-    ['label' => 'Schema fingerprint', 'value' => $state['read_model']['schema_fingerprint'] . ' / expected ' . $state['read_model']['expected_schema_fingerprint'], 'source' => "SELECT value FROM metadata WHERE key = 'schema_fingerprint';"],
+    ['label' => 'Schema version', ...$againstExpected($state['read_model']['schema_version'], $state['read_model']['expected_schema_version']), 'source' => "SELECT value FROM metadata WHERE key = 'schema_version';"],
+    ['label' => 'Schema fingerprint', ...$againstExpected($state['read_model']['schema_fingerprint'], $state['read_model']['expected_schema_fingerprint']), 'source' => "SELECT value FROM metadata WHERE key = 'schema_fingerprint';"],
     ['label' => 'Repository head', 'value' => $state['read_model']['repository_head'], 'source' => "SELECT value FROM metadata WHERE key = 'repository_head';"],
     ['label' => 'Current repository head', 'value' => $state['read_model']['current_repository_head'], 'source' => 'git -C state/local_repository rev-parse HEAD'],
     ['label' => 'Rebuilt at', 'value' => $state['read_model']['rebuilt_at'], 'source' => "SELECT value FROM metadata WHERE key = 'rebuilt_at';"],
@@ -71,9 +76,8 @@ if ($textBackupEnabled ?? true) {
 <?php if ($admins === []): ?>
       none
 <?php else: ?>
-<?php foreach ($admins as $index => $admin): ?>
-<?php if ($index > 0): ?>, <?php endif; ?><a href="/user/<?= $e($admin['username_token']) ?>"><?= $e($admin['username']) ?></a>
-<?php endforeach; ?>
+      <?= implode(', ', array_map(static fn (array $admin): string => '<a href="/user/' . $e($admin['username_token']) . '">' . $e($admin['username']) . '</a>', $admins)) ?>
+
 <?php endif; ?>
     </p>
 <?php if (($sitePack ?? null) !== null): ?>
@@ -98,7 +102,7 @@ $packDetails = static fn (string $text): string => '<details class="site-pack-de
   </article>
   <article class="card" data-role="codebase-state">
     <h2>Codebase</h2>
-    <table class="codebase-facts">
+    <table class="codebase-facts codebase-facts--hashes">
       <tbody>
 <?php foreach ($state['codebase'] as $label => $value): ?>
         <tr>
@@ -111,7 +115,7 @@ $packDetails = static fn (string $text): string => '<details class="site-pack-de
   </article>
   <article class="card" data-role="codebase-state">
     <h2>Repository</h2>
-    <table class="codebase-facts">
+    <table class="codebase-facts codebase-facts--hashes">
       <tbody>
 <?php foreach ($repositoryRows as $row): ?>
         <tr>
@@ -133,13 +137,13 @@ $packDetails = static fn (string $text): string => '<details class="site-pack-de
   </article>
   <article class="card" data-role="codebase-state">
     <h2>Read model</h2>
-    <table class="codebase-facts">
+    <table class="codebase-facts codebase-facts--hashes">
       <tbody>
 <?php foreach ($readModelRows as $row): ?>
         <tr>
           <th scope="row"><?= $e($row['label']) ?></th>
           <td>
-            <code><?= $e($row['value']) ?></code>
+            <code><?php if (preg_match('/^[0-9a-f]{41,}$/', (string) $row['value']) === 1): ?><span class="codebase-long-hash"><?= $e($row['value']) ?></span><?php else: ?><?= $e($row['value']) ?><?php endif; ?><?php if (isset($row['note'])): ?> <?= $e($row['note']) ?><?php endif; ?></code>
 <?php if (isset($row['source'])): ?>
 <?php if (str_starts_with($row['source'], 'SELECT')): ?>
 <?= $partial('partials/query_action.php', ['queryCompact' => true, 'queryKey' => 'codebase-' . $row['label'], 'queryLabel' => $row['label'], 'querySql' => $row['source']]) ?>
@@ -155,7 +159,7 @@ $packDetails = static fn (string $text): string => '<details class="site-pack-de
   </article>
   <article class="card" data-role="codebase-state">
     <h2>Read-model rows</h2>
-    <table class="codebase-facts">
+    <table class="codebase-facts codebase-facts--hashes">
       <tbody>
 <?php foreach ($state['read_model']['row_counts'] as $label => $value): ?>
         <tr>
@@ -173,7 +177,7 @@ $packDetails = static fn (string $text): string => '<details class="site-pack-de
   </article>
   <article class="card" data-role="codebase-sizes">
     <h2>Sizes</h2>
-    <table class="codebase-facts">
+    <table class="codebase-facts codebase-facts--hashes">
       <tbody>
 <?php foreach ($sizeRows as $label => $row): ?>
         <tr>
