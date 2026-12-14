@@ -35,3 +35,20 @@
 ### Uncertain assessments
 
 - Scheduled-task facts (no secrets store, no failure alerts, the 72-hour GitHub cutoff) come from a docs lookup by a helper agent; Step 2 should confirm them against a real task.
+
+## 2026-12-14T19:18Z — Step 2
+
+*Claude Opus 5.5 (claude-opus-5-5)*
+
+### Necessary/useful instructions
+
+- `implementation_standards.md`, inspect existing surfaces before creating: finding that Quill hardcodes plain text, while the server accepts `Body-Format: markdown` before signing, turned a per-post workaround into one client option.
+- `step2_feature_description.md`, Known user or environment: forced a concrete recovery path (History, Run now, a report thread entry) and a forced-failure check.
+
+### Redundant/unnecessary instructions
+
+- No supported findings.
+
+### Uncertain assessments
+
+- Whether a cloud scheduled task can run the three Quill versions' tests (Perl and PHP present) was not checked; those tests run locally in Step 4.
