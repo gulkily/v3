@@ -51,3 +51,19 @@ Baseline: `./v3 test --smoke ZenStripTest` before any change: 529 run, 529 passe
 - Estimate details: original scope unchanged; uncertainty low; no revisions.
 
 *— Claude · 2026-12-14 UTC · Model: Claude Opus 5.5 (claude-opus-5-5)*
+
+## Stage 3 - Selection
+
+**Original estimate: 0.08**
+**Retrospective stage work: 0.06**
+
+- Changes:
+  - New `src/ForumRewrite/ReadModel/Discoveries.php`: `load(PDO $pdo, array $tags, DateTimeImmutable $now, int $limit = 6): array` returns `lead` (the newest discovery, only while under 24 hours old) and `earlier`, newest first. `isLeading()` holds the 24-hour rule. Selection uses Stage 1's `ApprovedThreadTags` and `ThreadKeysetPage::listedRootsSql()`.
+  - New `tests/DiscoveriesTest.php`: newest leads and the rest follow; pending authors, pending labelers, unsigned posts, removed labels and retracted threads never count, though newer; the lead at 23:59:59 and gone at exactly 24 hours; empty tags and no matches; the row fields; tags match case-insensitively.
+- Verification:
+  - `./v3 test DiscoveriesTest ZenStripTest`: 10 run, 10 passed.
+- Notes:
+  - The lead's age is measured from the root post's `created_at`, the time the author's post says, as Step 2 states ("24 hours from its posting").
+- Estimate details: original scope unchanged; uncertainty low; no revisions.
+
+*— Claude · 2026-12-14 UTC · Model: Claude Opus 5.5 (claude-opus-5-5)*
