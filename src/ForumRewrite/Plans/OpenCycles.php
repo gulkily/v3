@@ -65,6 +65,66 @@ final class OpenCycles
     }
 
     /**
+     * scan() for a web page: the result for the checkout's current commit is kept in
+     * state/cache, so the Git history is read once per deploy, not on every visit.
+     *
+     * @return list<array{cycle:string,step:int,state:string,status:string,path:string,updated:string,branch:string}>
+     */
+    public static function cached(string $repoRoot, string $head): array
+    {
+        $file = rtrim($repoRoot, '/') . '/state/cache/open_cycles.txt';
+        $saved = @file_get_contents($file);
+        if (is_string($saved) && str_starts_with($saved, 'Head: ' . $head . "\n")) {
+            return self::parse(substr($saved, strlen('Head: ' . $head . "\n")));
+        }
+        $cycles = self::scan($repoRoot);
+        if (@is_dir(dirname($file)) || @mkdir(dirname($file), 0775, true)) {
+            @file_put_contents($file . '.tmp', 'Head: ' . $head . "\n" . self::render($cycles, true));
+            @rename($file . '.tmp', $file);
+        }
+        return $cycles;
+    }
+
+    /**
+     * Reads back what render($cycles, true) printed.
+     *
+     * @return list<array{cycle:string,step:int,state:string,status:string,path:string,updated:string,branch:string}>
+     */
+    public static function parse(string $text): array
+    {
+        $cycles = [];
+        foreach (preg_split('/\n\s*\n/', trim($text)) ?: [] as $block) {
+            $fields = [];
+            foreach (explode("\n", $block) as $line) {
+                if (preg_match('/^([A-Z][a-z]+): ?(.*)$/', $line, $m) === 1) {
+                    $fields[$m[1]] = $m[2];
+                }
+            }
+            if (!isset($fields['Cycle'])) {
+                continue;
+            }
+            $cycles[] = [
+                'cycle' => $fields['Cycle'],
+                'step' => (int) ($fields['Step'] ?? 0),
+                'state' => $fields['State'] ?? self::UNKNOWN,
+                'status' => ($fields['Status'] ?? '') === '(none)' ? '' : ($fields['Status'] ?? ''),
+                'path' => $fields['Path'] ?? '',
+                'updated' => $fields['Updated'] ?? '',
+                'branch' => $fields['Branch'] ?? '',
+            ];
+        }
+        return $cycles;
+    }
+
+    /** Group titles in display order. */
+    public const GROUPS = [
+        self::WAITING => 'Waiting on approval',
+        self::APPROVED => 'Approved, not built',
+        self::UNKNOWN => 'No Status line',
+        self::PARKED => 'Parked',
+    ];
+
+    /**
      * Groups artifact paths by cycle. Folder layout: docs/plans/<cycle>/<cycle>_stepN_*.md.
      * Older flat layout (docs/plans/<cycle>_stepN_*.md) counts when $flat is true; a folder and
      * flat files with the same name are one cycle.
@@ -228,14 +288,8 @@ final class OpenCycles
             }
             return count($cycles) . " open cycles, oldest first\n\n" . implode("\n", $blocks);
         }
-        $titles = [
-            self::WAITING => 'Waiting on approval',
-            self::APPROVED => 'Approved, not built',
-            self::UNKNOWN => 'No Status line',
-            self::PARKED => 'Parked',
-        ];
         $out = '';
-        foreach ($titles as $state => $title) {
+        foreach (self::GROUPS as $state => $title) {
             $group = array_values(array_filter($cycles, static fn (array $c): bool => $c['state'] === $state));
             if ($group === []) {
                 continue;
