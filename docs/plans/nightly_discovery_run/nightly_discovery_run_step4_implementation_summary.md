@@ -39,3 +39,23 @@ Original stage estimates (Step 3): S1 0.05, S2 0.12, S3 0.10, S4 0.05, S5 0.08, 
   - Neither check printed a secret value; only variable names were listed.
 
 *— Claude · 2026-12-14 UTC · Model: claude-opus-5-5*
+
+## Stage 2 - Markdown option in Quill
+
+**Original estimate: 0.12**
+**Retrospective: 0.15**
+
+- Changes:
+  - `public/quill.py`, `public/quill.pl`, `public/quill.php`: `thread` and `reply` take `--format markdown|plain`. The signed path adds `Body-Format` after `Subject` before signing; the prepared path sends `body_format`. The operation saves `Body-Format`, so `--resume` sends the same record. `QUILL_VERSION` is now 2026-12-14 in all three.
+  - Without `--format`, nothing changes. A one-request post stays plain, and a prepared post (images, events) keeps the site default, which is Markdown. Step 3 said "default plain"; the test showed the prepared flow's default is Markdown, so the option has no default, to keep current behavior.
+  - Docs: `llms.txt` line (`LlmsTxtRenderer.php`), `docs/reference/agent_api.md`, `docs/agents/claude_zenmemes_skill.md`, concept [agent posting client](../../concepts/agent_posting_client.md).
+  - Feedback [PF-20261111-B22](../../feedback/items/PF-20261111-B22.txt) ("frm.py cannot post Markdown") asked for exactly this. It is set to `blocked` until deploy, and the index is regenerated.
+- Verification:
+  - Passed: new `QuillClientTest::testFormatMarkdownPublishesMarkdownThroughBothProtocols`, for each of the three versions, through the signed and prepared paths. It checks a Markdown thread and reply, an explicit plain reply, an unchanged default on the signed path, and the `--format html` usage error.
+  - Passed: `LlmsTxtRendererTest`; `python3 tests/quill_client_test.py` (66 tests).
+  - `./v3 test --smoke QuillClientTest LlmsTxtRendererTest`: five long-standing failures, as before. Two `QuillClientTest` failures (`testStagedPostIsReportedAndReplacedUnderItsId`, `testApproveByPostPicksTheRightKeyAmongSharedNames`) fail the same way on `main` at `5500ab856`. Three more failed in the loaded smoke run and passed when rerun alone: `testFirstWriteReuseAndLegacyFallback`, `DevServerStartTest::testFallbackServesRequestsRegistersActualPortAndStopsWithoutPcntl`, and `testEnableDmsAndMessages` (passed 2 of 3 alone on the branch, 2 of 2 on `main`; its failure was a key-update signature, which this stage doesn't touch).
+  - Full suite not run.
+- Notes:
+  - `--location` exists only in `quill.py`. That is an existing gap, not this stage's.
+
+*— Claude · 2026-12-14 UTC · Model: claude-opus-5-5*

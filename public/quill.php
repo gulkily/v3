@@ -3,7 +3,7 @@
 
 declare(strict_types=1);
 
-const QUILL_VERSION = '2026-12-12';
+const QUILL_VERSION = '2026-12-14';
 
 // quill.php: portable forum client. PHP 8.1+ CLI, curl and GPG; no extensions beyond core
 // (intl is used for Unicode normalization when present). One of three versions (quill.py,
@@ -845,6 +845,8 @@ function newPost(array &$args, string $site, string $directory, ?string $operati
             $meta['Image-Line'] = $image[1];
         }
         $meta += $events;
+        // Saved, so a resume signs and sends the same format.
+        if (!empty($args['format'])) $meta['Body-Format'] = $args['format'];
         saveMeta("$operation/operation.txt", $meta);
     } else {
         $meta = $savedMeta;
@@ -912,7 +914,7 @@ function signedPost(array $args, string $site, string $operation, array &$meta, 
     }
     $thread = $args['thread'] ?? '';
     $parent = ($args['parent'] ?? '') !== '' ? $args['parent'] : $thread;
-    $canonical = record($postId, $args['tags'], $body, $subject, $thread, $parent, $postTimestamp, $author);
+    $canonical = record($postId, $args['tags'], $body, $subject, $thread, $parent, $postTimestamp, $author, $meta['Body-Format'] ?? '');
     $bootstrap = record('bootstrap-' . $prefix . '-' . randomHex(4), 'identity internal',
         "Automatic account bootstrap anchor.\n", 'account bootstrap', '', '', $timestamp, $author);
     $payload = ['canonical_record' => $canonical, 'public_key' => $public, 'bootstrap_record' => $bootstrap];
@@ -925,12 +927,13 @@ function signedPost(array $args, string $site, string $operation, array &$meta, 
     savePayload($operation, $meta, '/api/create_signed_post', $payload, 'ready');
 }
 
-function record(string $id, string $tags, string $content, string $title, string $thread, string $parent, string $created, string $author): string
+function record(string $id, string $tags, string $content, string $title, string $thread, string $parent, string $created, string $author, string $bodyFormat = ''): string
 {
     $lines = ['Post-ID: ' . $id, 'Created-At: ' . $created, 'Board-Tags: ' . $tags];
     if ($thread !== '') array_push($lines, 'Thread-ID: ' . headerValue($thread), 'Parent-ID: ' . headerValue($parent));
     $lines[] = 'Author-Identity-ID: ' . $author;
     if ($title !== '') $lines[] = 'Subject: ' . $title;
+    if ($bodyFormat !== '') $lines[] = 'Body-Format: ' . $bodyFormat;
     return implode("\n", $lines) . "\n\n" . $content;
 }
 
@@ -1098,6 +1101,7 @@ function preparedPost(string $operation, array &$meta, array $args, array $key, 
     }
     if (!empty($meta['Image-Line'])) $body = rtrim($body) . "\n\n" . $meta['Image-Line'];
     $fields = ['author_identity_id' => $author, 'body' => $body];
+    if (!empty($meta['Body-Format'])) $fields['body_format'] = $meta['Body-Format'];
     if ($args['command'] === 'thread') {
         $fields['subject'] = $args['subject'] ?? '';
         $fields['board_tags'] = $args['tags'];
@@ -1979,6 +1983,7 @@ thread and reply options:
   --thread ID          Thread to reply to
   --parent ID          Post to reply under (default: the thread)
   --tags TAGS          Space-separated lowercase board tags (default: general)
+  --format FORMAT      Body format, plain or markdown. Without it, a one-request post is plain text and an image or event post takes the site default
   --image FILE         Attach one already-prepared PNG or JPEG (at most 2048 pixels per side and 5 MiB); metadata is removed. Needs an approved key on an instance with images enabled
   --image-description TEXT  Short description of the image (alt text, at most 500 bytes)
   --event-date DATE    thread only: make it a calendar event starting YYYY-MM-DD (needs event support on the site; the server checks the values)
@@ -2055,7 +2060,7 @@ function parseArguments(array $argv): array
     $valued = [];
     $positional = [];
     if ($command === 'thread' || $command === 'reply') {
-        $valued = ['body-file', 'resume', 'replace', 'subject', 'thread', 'parent', 'tags', 'image', 'image-description', 'name', 'signing-key', 'gpg-home', 'report-thread'];
+        $valued = ['body-file', 'resume', 'replace', 'subject', 'thread', 'parent', 'tags', 'format', 'image', 'image-description', 'name', 'signing-key', 'gpg-home', 'report-thread'];
         if ($command === 'thread') array_push($valued, 'event-date', 'event-end-date', 'event-time', 'event-end-time', 'event-location', 'event-link');
         $flags = ['no-report'];
         $args += ['subject' => '', 'tags' => 'general', 'image_description' => '', 'name' => 'frm-agent', 'report_thread' => setting('REPORT_THREAD')];
@@ -2120,6 +2125,9 @@ function parseArguments(array $argv): array
         $tags = boardTags((string) $args['tags']);
         if ($tags === null) usageError('argument --tags: tags must be lowercase words (a-z, 0-9, -) separated by spaces, not identity');
         $args['tags'] = $tags;
+    }
+    if (isset($args['format']) && $args['format'] !== 'plain' && $args['format'] !== 'markdown') {
+        usageError("argument --format: invalid choice: '" . $args['format'] . "' (choose from 'plain', 'markdown')");
     }
     return $args;
 }

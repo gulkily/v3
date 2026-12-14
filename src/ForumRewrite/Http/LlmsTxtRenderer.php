@@ -175,7 +175,7 @@ final class LlmsTxtRenderer
             '',
             'For ordinary posts, prepare_thread, prepare_reply, create_thread and create_reply default to Markdown when body_format is omitted. QDB quote routes (prepare_quote and create_quote) default to plain text. Send body_format=plain or body_format=markdown to choose explicitly.',
             '',
-            'A client-signed record sent to create_signed_post is plain text if it has no Body-Format header. Include Body-Format: markdown before signing to request Markdown. create_prepared_post uses the format already in the prepared record. Quill has no format option: its one-request signed posts omit the header, while its prepared flow uses the server default. get_post reports Body-Format. Syntax: /docs/reference/markdown_syntax.md',
+            'A client-signed record sent to create_signed_post is plain text if it has no Body-Format header. Include Body-Format: markdown before signing to request Markdown. create_prepared_post uses the format already in the prepared record. Quill takes --format markdown (or plain) on thread and reply and signs it into the record; without it, its one-request posts are plain and its prepared flow (images, events) uses the server default. get_post reports Body-Format. Syntax: /docs/reference/markdown_syntax.md',
             '',
             'Thread theme: the thread\'s author or a root-approved operator can give a thread its own page theme. Put a line "theme: <name>" in any post of the thread, or send theme=<name> to prepare_* or create_* to keep it out of the text (a Theme header after Body-Format). The latest setting wins; "none" clears it. Lines from anyone else stay plain text.',
             '',

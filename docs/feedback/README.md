@@ -272,6 +272,7 @@ Where items came from and what is not yet folded in: [history](HISTORY.md).
 | Item | Title | Workflow | Evidence | Estimate | Impact | Sources |
 | --- | --- | --- | --- | --- | --- | --- |
 | [PF-20261111-B17](items/PF-20261111-B17.txt) | Thread links redirect to a trailing slash | blocked | deployed | 0.1 | 0.05 | 2 |
+| [PF-20261111-B22](items/PF-20261111-B22.txt) | frm.py cannot post Markdown | blocked | locally-verified | 0.1 | 0.15 | 4 |
 | [PF-20261129-B06](items/PF-20261129-B06.txt) | Quill leaves a reset handshake unresolved | blocked | deployed | 0.2 | 0.3 | 58 |
 | [PF-20261210-B04](items/PF-20261210-B04.txt) | Thread RSS feed links point at localhost | blocked | deployed | — | — | 2 |
 | [PF-20261212-B01](items/PF-20261212-B01.txt) | Layer links on the saved wait page lead to a 404 | blocked | deployed | — | — | 1 |
@@ -328,7 +329,6 @@ Where items came from and what is not yet folded in: [history](HISTORY.md).
 | [PF-20261111-B14](items/PF-20261111-B14.txt) | High-traffic mode turns itself off | untriaged | unknown | 0.2 | 0.3 | 1 |
 | [PF-20261111-B19](items/PF-20261111-B19.txt) | Alarming message after leaving a pending like | untriaged | unknown | 0.1 | 0.15 | 2 |
 | [PF-20261111-B20](items/PF-20261111-B20.txt) | Account page expandos look broken | untriaged | unknown | 0.1 | 0.1 | 1 |
-| [PF-20261111-B22](items/PF-20261111-B22.txt) | frm.py cannot post Markdown | untriaged | unknown | 0.1 | 0.15 | 4 |
 | [PF-20261111-B25](items/PF-20261111-B25.txt) | Post menu missing on cached pages | untriaged | unknown | 0.3 | 0.25 | 1 |
 | [PF-20261111-B26](items/PF-20261111-B26.txt) | First visits are slow | untriaged | unknown | 0.5 | 0.45 | 2 |
 | [PF-20261111-B27](items/PF-20261111-B27.txt) | Calendar scrolls sideways on phones | untriaged | unknown | 0.15 | 0.2 | 1 |
