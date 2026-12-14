@@ -89,3 +89,20 @@ Baseline: `./v3 test --smoke ZenStripTest` before any change: 529 run, 529 passe
 - Estimate details: original scope unchanged; uncertainty medium (caching) resolved; no revisions.
 
 *— Claude · 2026-12-14 UTC · Model: Claude Opus 5.5 (claude-opus-5-5)*
+
+## Stage 5 - Concept entries
+
+**Original estimate: 0.05**
+**Retrospective stage work: 0.04**
+
+- Changes:
+  - New `docs/concepts/discoveries_page.md`.
+  - `docs/concepts/site_profile.md`: the three `homePage` values and `discoveryTags`.
+  - `docs/concepts/zen_strip.md`: not on a discoveries site's `/` while that page shows; names the shared `ApprovedThreadTags`.
+- Verification:
+  - Local links in the three entries resolve (script); `git diff --check` clean.
+- Notes:
+  - The epic checklist lives on branch `discoveries-checklist`, not yet on `main`, so the concept names its path instead of linking it.
+- Estimate details: original scope unchanged; no revisions.
+
+*— Claude · 2026-12-14 UTC · Model: Claude Opus 5.5 (claude-opus-5-5)*
