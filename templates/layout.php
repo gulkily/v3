@@ -498,6 +498,9 @@
 <?php if (($navCachedCopyScriptPath ?? null) !== null): ?>
   <script src="<?= $e($navCachedCopyScriptPath) ?>" defer></script>
 <?php endif; ?>
+<?php if (($nextPagePrefetchScriptPath ?? null) !== null): ?>
+  <script src="<?= $e($nextPagePrefetchScriptPath) ?>" defer></script>
+<?php endif; ?>
 <?php if ($appVersionNotificationEnabled): ?>
   <script src="<?= $e($versionCheckScriptPath) ?>" defer></script>
 <?php endif; ?>
