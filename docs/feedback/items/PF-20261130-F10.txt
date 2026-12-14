@@ -1,7 +1,7 @@
 ID: PF-20261130-F10
 Title: Better first page for a fresh install
 Kind: feature
-Workflow: blocked
+Workflow: done
 Evidence: deployed
 Created: 2026-11-30
 
@@ -18,3 +18,4 @@ Notes:
 2026-11-30: today the local development page replaces / on the local server. Related: PF-20261130-F09 (first root user), PF-20261130-F08 (seed content).
 2026-12-09: Railspike cycle fresh_install_first_page (branch feat/fresh-install-first-page). / on the loopback dev server shows the Getting started welcome while the copy is fresh (no import, no thread besides the seed), then the board; the Local development page is at /local/ (Tools → Developer, terminal header). Verified in this workspace with Chromium on a fresh checkout; blocked on merge and the maintainer's check on his laptop.
 2026-12-12: daily triage: PR #627 (c10f698) is in live 1afa931 (https://zenmemes.com/api/version), Evidence deployed. Triage: docs/feedback/triage/2026-12-12_proposals.txt.
+2026-12-14: closed by the maintainer's rule (docs/feedback/triage/2026-12-09_completion_applied.txt): merged (PR #627), deployed since 2026-12-12 and quiet for more than a day. Evidence stays deployed; reopen if it misbehaves. Triage: docs/feedback/triage/2026-12-14_proposals.txt.
