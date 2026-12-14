@@ -1,0 +1,15 @@
+ID: PF-20261214-F03
+Title: More to engage with below the discoveries home page's first items
+Kind: feature
+Workflow: untriaged
+Created: 2026-12-14
+Evidence: unknown
+
+Request:
+"let's flag that there's very little to engage with on the home page if the user scrolls past the first couple of items" (the maintainer, reviewing zenmemes.com with "Discoveries home page" on)
+
+Sources:
+- Session: Claude Code, 2026-12-14, Stage 7 of v3/front_page_discoveries
+
+Notes:
+2026-12-14: filed at the end of the front_page_discoveries cycle. With two discoveries posted, `/` shows the welcome card, "Newest discovery", "Earlier discoveries" (one item), then only "All discoveries · Board" and the footer. The board is one link away but nothing from it shows on `/`. Related open epic items (Call it, nightly run, tonight's vote) are in docs/plans/discoveries_checklist.md on branch `discoveries-checklist`. History: docs/plans/front_page_discoveries/front_page_discoveries_step4_implementation_summary.md#stage-7---acceptance-on-zenmemescom.
