@@ -19,6 +19,7 @@ Original stage estimates (Step 3): S1 0.05, S2 0.12, S3 0.10, S4 0.05, S5 0.08, 
 ## Enhancement requests
 
 - **Request:** Ilya: "i should be able to do that with a prompt, we have a few other tasks that write to the site that were created with prompts". **Disposition:** in-scope refinement of Stage 1. Ilya creates tasks from a claude.ai prompt, and Claude adjusts and reads them here with the scheduled-task API. **Approval:** within approved Stage 1. **Outcome:** see Stage 1.
+- **Request:** Ilya asked why the run's network is restricted, since a question may need another site, then decided: "full network access, i accept this risk". **Disposition:** changes Step 2's network decision ("limit it to zenmemes.com for now"), by Ilya's explicit choice. The seed risk is unchanged in kind: a leak costs only the `claude-nightly` account, which can be retired. Stage 1 had already shown that Claude's web tools reached outside sites in a Limited environment. **Approval:** Ilya, 2026-12-14. **Outcome:** brief section 7, the candidate list header and the concept entry now describe full network access; the environment is created with Full.
 
 ## Stage 1 - Check a real scheduled task
 

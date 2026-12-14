@@ -1,7 +1,7 @@
 Candidate questions for the nightly discovery run (docs/agents/nightly_discovery.md).
 One block per question, separated by a blank line. The run takes the first block whose
 Question is not already a thread title on the site. Kind is test or research. How says
-what the run can use; it can reach only its own sandbox, this repository and zenmemes.com.
+what the run can use: its own sandbox, this repository and any public site (full network access).
 
 ID: c001
 Kind: test
