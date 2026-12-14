@@ -9,7 +9,9 @@ $planRows = static function (array $rows) use ($e): string {
             : '<span class="backlog-row__title">' . $e($row['cycle']) . '</span>';
         $html .= '<li class="backlog-row">' . $name
             . '<span class="backlog-row__meta meta"><span class="chip backlog-chip">Step ' . (int) $row['step'] . '</span>'
-            . '<span>' . $e($row['updated'] !== '' ? $row['updated'] : '—') . '</span></span>'
+            . '<span>' . $e($row['updated'] !== '' ? $row['updated'] : '—') . '</span>'
+            . ($row['view_href'] !== null ? '<a href="' . $e($row['view_href']) . '">View</a>' : '')
+            . '</span>'
             . ($row['status'] !== '' ? '<span class="backlog-plan__status meta">' . $e($row['status']) . '</span>' : '')
             . '</li>';
     }
@@ -20,6 +22,9 @@ $planRows = static function (array $rows) use ($e): string {
   <h1 class="visually-hidden">Plans in progress</h1>
   <nav class="board-filter backlog-filter" aria-label="Backlog view"><a class="nav-link" href="/backlog">Items</a><a class="nav-link is-active" href="/backlog/plans" aria-current="true">Plans</a></nav>
   <p class="meta backlog-count">Oldest first · version <code><?= $e($backlogVersion) ?></code> · <a href="/backlog/plans.txt">text</a></p>
+<?php if ($planCanEdit): ?>
+  <p class="meta backlog-count">To close a plan that's done or replaced, open it on GitHub, edit it with the pencil, and add <code>closed: &lt;reason&gt;</code> to its <code>Status:</code> line (or a <code>Status: closed: &lt;reason&gt;</code> line under the title).</p>
+<?php endif; ?>
 <?php if ($planGroups === []): ?>
   <article class="card backlog-card"><p class="meta">Nothing in progress.</p></article>
 <?php endif; ?>

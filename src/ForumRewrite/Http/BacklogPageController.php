@@ -98,6 +98,7 @@ final class BacklogPageController
     public function plans(): string
     {
         $groups = [];
+        $repository = SourceRepository::fromProjectRoot($this->projectRoot);
         foreach (OpenCycles::GROUPS as $state => $title) {
             $rows = [];
             foreach ($this->openCycles() as $cycle) {
@@ -109,7 +110,9 @@ final class BacklogPageController
                     'step' => $cycle['step'],
                     'updated' => $cycle['updated'],
                     'status' => $cycle['status'],
-                    'href' => PlatformDocsCatalog::routeForPath($cycle['path']),
+                    // The name opens the file on GitHub (its pencil edits it); View opens the site's copy.
+                    'href' => ($github = BacklogItemText::githubHref($repository, $cycle['path'])) ?? PlatformDocsCatalog::routeForPath($cycle['path']),
+                    'view_href' => $github === null ? null : PlatformDocsCatalog::routeForPath($cycle['path']),
                 ];
             }
             if ($rows !== []) {
@@ -119,6 +122,7 @@ final class BacklogPageController
 
         return $this->routeServices->renderPageTemplate('backlog_plans.php', [
             'planGroups' => $groups,
+            'planCanEdit' => $repository !== null && str_starts_with($repository, 'https://github.com/'),
             'backlogVersion' => substr(ReadModelMetadata::repositoryHead($this->projectRoot), 0, 12),
         ], 'Plans in progress', 'tools');
     }
