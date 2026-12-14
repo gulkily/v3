@@ -8,7 +8,7 @@ Storage changes: none
 
 **Cycle estimate: 0.05 (intake)**
 
-Status: implemented, verified, PR opened; next action: maintainer review and merge.
+Status: implemented, verified, PR #680 opened; Revision 1 written 2026-12-14; awaiting approval (not implemented).
 
 ## Original request
 
@@ -24,5 +24,17 @@ Application work on [the Plans view](../backlog_parked/backlog_parked_one_shot.m
 
 - `./v3 test --smoke BacklogPageTest PlansOpenTest`: 549 passed. Full suite not run. The test checks both links for the first cycle and the close sentence.
 - Local server screenshot at 390 px: links sit on the meta line, and the sentence wraps cleanly.
+
+## Revision 1 (2026-12-14), awaiting approval
+
+Maintainer feedback on PR #680: "I don't think we need 2 links. We can just have one link that says perhaps view. Also, where does the file name itself link to? Maybe that can link to GitHub."
+
+Today the plan's name links to the site's own copy of the step (`/docs/plans/...`, the Platform Docs page). GitHub and Edit are two extra links.
+
+Proposed: the name links to the file on GitHub, which has GitHub's pencil for editing, so one place covers both reading and changing it. A single **View** link next to the date opens the site's copy (readable without leaving the site, and it works for local installs that aren't on GitHub). GitHub and Edit go away. The close sentence becomes: "To close a plan that's done or replaced, open it on GitHub, edit it with the pencil, and add `closed: <reason>` to its `Status:` line (or a `Status: closed: <reason>` line under the title)." Where the source isn't on GitHub, the name links to the site's copy and there is no View link.
+
+Not changed: the sentence's placement, the groups and the text list.
+
+Estimate: 0.02. Implementation waits for the maintainer's approval (Revision 1 is planned here first, not one-shot).
 
 *— Claude · 2026-12-14 UTC · Model: Claude Opus 5.5 (claude-opus-5-5)*
