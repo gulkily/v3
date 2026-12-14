@@ -2,7 +2,7 @@
 
 | Stable cycle ID | Status | Scope / reference / protocol | Projected total | Canonical checkpoints | Parent / acceptance |
 | --- | --- | --- | --- | --- | --- |
-| `v3/nightly_discovery_run` | Step 2 approved; Step 3 in progress | v3 / R1 / P2 | 0.55 | [Step 1](../nightly_discovery_run/nightly_discovery_run_step1_solution_assessment.md#study-snapshots); [Step 2](../nightly_discovery_run/nightly_discovery_run_step2_feature_description.md#study-snapshots) | New cycle; Discoveries epic item 3 |
+| `v3/nightly_discovery_run` | Step 3 approved; Step 4 in progress | v3 / R1 / P2 | 0.55 | [Step 1](../nightly_discovery_run/nightly_discovery_run_step1_solution_assessment.md#study-snapshots); [Step 2](../nightly_discovery_run/nightly_discovery_run_step2_feature_description.md#study-snapshots); [Step 3](../nightly_discovery_run/nightly_discovery_run_step3_development_plan.md#study-snapshots) | New cycle; Discoveries epic item 3 |
 
 2026-12-14: Intake **0.35**, from the checklist estimate before inspection; Step 1 handoff **0.35** for recommended Option B (A 0.35, C 0.60; alternatives, not summed). Single exposed Claude rater; baseline `5500ab856`. Awaiting Approved Step 1.
 
@@ -15,3 +15,7 @@
 2026-12-14: Step 2 revised (topics not limited to the site; network limited to zenmemes.com for now). **0.55** reaffirmed. Same rater. Awaiting Approved Step 2.
 
 2026-12-14: Step 2 approved. **0.55** reaffirmed. Same rater.
+
+2026-12-14: Step 3 written, six stages (0.05, 0.12, 0.10, 0.05, 0.08, 0.05; not summed). **0.55** reaffirmed. Same rater. Awaiting Approved Step 3.
+
+2026-12-14: Step 3 approved. **0.55** reaffirmed. Same rater.

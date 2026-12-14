@@ -52,3 +52,20 @@
 ### Uncertain assessments
 
 - Whether a cloud scheduled task can run the three Quill versions' tests (Perl and PHP present) was not checked; those tests run locally in Step 4.
+
+## 2026-12-14T19:23Z — Step 3
+
+*Claude Opus 5.5 (claude-opus-5-5)*
+
+### Necessary/useful instructions
+
+- `step3_development_plan_do.md`, resolve each material risk before dependent work: put the real scheduled-task check first, so the brief describes what was observed rather than what the docs lookup said.
+- `step3_development_plan_do.md`, known-user replay stage: Stage 6's forced failure (seed removed) replays the recovery Ilya would use.
+
+### Redundant/unnecessary instructions
+
+- No supported findings.
+
+### Uncertain assessments
+
+- Stages 5 and 6 depend on Ilya's account and on nights passing; their size is mostly waiting, which the stage-work estimates don't capture.
