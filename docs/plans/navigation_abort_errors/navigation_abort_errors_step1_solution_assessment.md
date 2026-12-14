@@ -3,9 +3,9 @@
 Debug mode: enabled
 Effort study: railspike-effort / v3/navigation_abort_errors; ledger `docs/plans/effort_ledger/navigation_abort_errors.md` (written at approval); standing P2 enrollment
 Extended estimates: enabled
-Status: Step 1 written 2026-12-14; awaiting approval
+Status: Step 1 written 2026-12-14; approved 2026-12-14 ("approved step 1"), Option B with C's wrapper prepared (see Approved direction)
 
-**Cycle estimate: 0.45** (recommended Option B)
+**Cycle estimate: 0.60** (approved direction; recommended Option B was 0.45)
 
 # Step 1: Solution Assessment — errors flashed while leaving a Messages page
 
@@ -73,5 +73,15 @@ B's check plus a shared request helper every script uses for background requests
 Option B. It fixes what the screenshots show plus the same failures nearby, puts the rule where every page can use it, and leaves the rest of the site as a short, listed follow-up rather than a broad rewrite. C is B plus that follow-up, so nothing is lost by starting with B. At 0.45 it fits one cycle.
 
 A network log isn't needed to choose, but a Firefox console capture during one repro (the request showing `NS_BINDING_ABORTED`) would confirm the cause before Step 3.
+
+*— Claude · 2026-12-14 UTC · Model: claude-opus-5-5 (configured; serving model unverified)*
+
+## Approved direction
+
+Ilya, 2026-12-14: "please do option b with preparation for option c (so make the site-wide wrapper, but only implement it in messaging stuff for now, and prepare a handoff for next)", then "approved step 1".
+
+So: build Option C's shared background request wrapper (with B's leaving check and quiet retry inside it), loaded on every page, but move only the Messages scripts onto it in this cycle. Close with a handoff prompt for the next cycle, which moves the rest of the site.
+
+**Estimate: 0.60** — B plus a general wrapper API, its tests, and the inventory and handoff for the rest of the site.
 
 *— Claude · 2026-12-14 UTC · Model: claude-opus-5-5 (configured; serving model unverified)*
