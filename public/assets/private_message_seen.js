@@ -31,6 +31,7 @@
     async function acknowledge(explicitRetry) {
       if (window.ForumPrivateMessageAvailability.isDisabled() || !root.isConnected || !window.ForumPrivateMessageUnread.sameIdentity()) return;
       if (pending || !settled || !token || token === acknowledged || (!explicitRetry && (token === failed || !visible()))) return;
+      if (window.ForumRequest && window.ForumRequest.leaving()) return;
       const candidate = token, current = generation;
       pending = true;
       request = new AbortController();
@@ -41,7 +42,7 @@
           method: 'POST', credentials: 'same-origin', cache: 'no-store', signal: request.signal,
           headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'ForumPrivateMessages', Accept: 'application/json' },
           body: JSON.stringify({ counterpart: counterpart, read_token: candidate }),
-        });
+        }, 'background');
         const state = await response.json();
         if (!root.isConnected || current !== generation || !window.ForumPrivateMessageUnread.sameIdentity()) return;
         if (!response.ok || !window.ForumPrivateMessageUnread.acceptsState(state, [counterpart]) || state.viewer !== viewer) {
@@ -56,6 +57,8 @@
         await window.ForumPrivateMessageUnread.refresh();
       } catch (error) {
         if (!root.isConnected || current !== generation || !window.ForumPrivateMessageUnread.sameIdentity()) return;
+        // The user's own click cut this off; the page is going away.
+        if (window.ForumRequest && window.ForumRequest.quiet(error)) return;
         failed = candidate;
         feedback.hidden = false;
         text.textContent = error.reopen ? 'Couldn’t mark this conversation as seen. Copy your draft, then reopen it.'

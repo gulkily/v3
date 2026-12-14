@@ -11,7 +11,9 @@ export async function checkSeenRecovery(page, context, device, base, seed, incom
   const lost = async route => {
     calls++;
     const input = route.request().postDataJSON();
-    if (calls > 1) { assert.deepEqual(input, captured, 'Retry must retain the exact receipt'); return route.continue(); }
+    // The second request is background_request.js's quiet retry; lose it too so the failure shows.
+    if (calls === 2) { assert.deepEqual(input, captured, 'The quiet retry must retain the exact receipt'); return route.abort(); }
+    if (calls > 2) { assert.deepEqual(input, captured, 'Retry must retain the exact receipt'); return route.continue(); }
     captured = input;
     const response = await route.fetch();
     assert.equal(response.status(), 200);
@@ -40,6 +42,7 @@ export async function checkSeenRecovery(page, context, device, base, seed, incom
   add('seen-after-lost-ack');
   releaseRead();
   await page.getByRole('button', { name: 'Retry seen status', exact: true }).waitFor();
+  assert.equal(calls, 2, 'A lost seen mark is retried once, quietly, before the failure shows');
   await page.getByRole('button', { name: 'Retry seen status', exact: true }).click();
   await page.waitForFunction(() => document.querySelector('[data-mailbox="conversation"]')?.dataset.readState === 'acknowledged');
   assert.equal((await unread()).conversations.bob, true, 'Retry cannot clear a later arrival');

@@ -262,6 +262,7 @@
         }
       } catch (error) {
         if (!isCurrent()) return;
+        if (window.ForumRequest && window.ForumRequest.quiet(error)) return;
         status.className = 'feedback feedback-error';
         status.textContent = error.code === 'messaging_disabled' ? error.message : error.restart
           ? 'This history position is no longer usable. Restart history to load a fresh recent window. Your conversation and draft are unchanged until it succeeds.'
