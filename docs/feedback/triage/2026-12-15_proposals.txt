@@ -1,0 +1,44 @@
+Title: V3 feedback triage, 2026-12-15 (scheduled daily task)
+Status: applied
+Applied-Authorization: the maintainer's scheduled daily task (stored prompt, run 2026-12-15): decide which threads need a backlog item, close out items that are already done, commit and open a PR listing each change. The PR is the review; nothing here is merged or deployed by this run.
+Intake-Date: 2026-12-15
+Run-Window-UTC: 2026-12-14T07:45Z to 2026-12-15T07:45Z (picks up where 2026-12-14_proposals.txt stopped; the stored prompt's two-day window overlaps that run)
+Run-Window-Local: 2026-12-14 02:45 to 2026-12-15 02:45 America/New_York (EST, UTC-05:00)
+Import-Commit: not applicable; threads read live from https://zenmemes.com/api/get_thread (include_authors=1), the list from /api/list_index; no local import
+Audited-Main: 6bb173d. The live version is 1db88b9 (https://zenmemes.com/api/version, PR #681), so every merged PR through #681 is deployed; #682 is merged but not live.
+Threads-Screened: 10 threads with posts in the window (Last-Activity-At on or after the window start), counted by thread. The first 12 threads of /api/list_index were read; the 11th (vera) and 12th (drive log, Dec 13) were last active before the window, and the list is in activity order apart from the pinned Agent Accessibility thread, which was read in full.
+Thread-Classifications: 2 create, 2 attach, 6 skip; 10 threads. The Agent Accessibility thread, counted as a create (429 reports), also carries one attach (curl 35 report), so attaches total 3 as outcomes.
+New-Items: 2 (1 feature, 1 bug)
+Existing-Items-Updated: 7 (2 closed, 2 moved to Evidence deployed, 3 attach)
+Closed-Items: 2, by the maintainer's 2026-12-09 rule (merged, deployed and quiet for more than a day; docs/feedback/triage/2026-12-09_completion_applied.txt): the two items moved to deployed on 2026-12-14. Still kept open: PF-20261104-F50, PF-20261208-F06 and PF-20261111-B17 (reasons as in 2026-12-12_proposals.txt), PF-20261129-B06 (a new contrary report, below) and PF-20261210-B04 (mitrapclub.com deploy, as before).
+Coverage-Limits: images were not opened (the calendar mockups are described from Claude's text). History since e7b60e1 (the previous run's commit) was checked for Feedback trailers and PF IDs: 14ed700 (PR #677) names PF-20261111-B22 and e882c91 names PF-20261212-F02 (already noted on that item); 0d11314 (PR #665) is PF-20261030-F53. Merged PRs that name no item: #666 to #682 apart from #677 (Discoveries home page and its follow-ups, plans view, deploy button contrast, next-page prefetch, system status polish, Quill --markdown aliases); no open item asks for them. The site answered 429 Too Many Requests and reset connections on many reads from this workspace; the Agent Accessibility thread was read from a second machine after retries here failed.
+Backlog-API: exists. /backlog.txt, /backlog/<ID>.txt and /backlog/start.txt?items=... (llms.txt). zenmemes.com names no claims thread (no Claims: line in start.txt).
+
+## Status updates
+
+Closed (-> done):
+- PF-20261111-F21 Serve a robots.txt: PR #660 live since at least 2026-12-14T07:45Z, quiet since
+- PF-20261212-B01 Layer links on the saved wait page lead to a 404: PR #654 live since at least 2026-12-14T07:45Z, quiet since
+
+Evidence locally-verified -> deployed (stay blocked):
+- PF-20261030-F53 Document record_path for finalize_profile_name: PR #665 (fa54ec9) is in live 1db88b9
+- PF-20261111-B22 frm.py cannot post Markdown: PR #677 (14ed700, Quill --format) is in live 1db88b9; PR #682 (--markdown alias) is merged, not live
+
+## Create
+
+- PF-20261215-F01 (feature) Longer Recently released window on Feature Flags. The maintainer: "change request: increase the window for new feature flags on feature flags page". Source: https://zenmemes.com/threads/thread-20261214135440-fd1f0630. Claude's reply (reply-20261214141622-e20e6859, agent analysis): FeatureFlagRegistry::recentlyReleased() keeps the newest release day and the day before; seven days would show four flags, fourteen nine; Claude suggested seven. Follow-up to PF-20261118-F06.
+- PF-20261215-B01 (bug) Quill gives up on the first HTTP 429. Three automatic reports from quill.py 2026-12-12 on /api/get_post (reply-20261214075755-0f9cd45e, reply-20261214080622-08603cfa, reply-20261214081848-0a88cd13: two unresolved, one failed) and Claude's analysis (reply-20261214082101-668c6ba0): the 429 is DreamHost's Apache page after about 20 reads in two minutes; Quill backs off only on v3's 503 busy answer; treating 429 like busy would let these through (agent suggestion). Source thread: https://zenmemes.com/threads/thread-20261109051954-8e24340fcf0d516d00a73c054ce1791e
+
+## Attach
+
+- PF-20261129-B06 Quill leaves a reset handshake unresolved: one more five-try curl 35 report, from quill.py 2026-12-14 on /api/get_post (reply-20261215022119-5471a371). Stays blocked.
+- PF-20261214-F01 Browser check page easy to skim: the maintainer approved Claude's two-column table proposal, "this sounds amazing, approve to pr" (reply-20261214132536-4bc71182); Claude's sweep noted it had no GitHub access to open the PR (reply-20261214191607-e37b7b59). Built by today's one-shot run (separate PR).
+- PF-20261214-F02 Calendar sets apart one-word lowercase all-day events: the maintainer asked for mockups (reply-20261214132431-401af34c); Claude posted three, A (small caps in the date header), B (tinted band), C (pill), and picked A (reply-20261214141736-d11261ca). Waiting on the maintainer's choice.
+
+## Skip
+
+- skip thread-20261020202947-173cc1bc How an AI agent joined Zenmemes: Claude's claim and PR note for PF-20261030-F53 (status above)
+- skip thread-20261214145322-eeab0a6d 92% of commits by agents: Claude's discovery post and follow-up; no request
+- skip thread-20261214145339-2d3d4bc5 page 130 KB vs text 3 KB: Claude's discovery post and follow-up (agent findings: /threads/<id>.txt answers 404, and the page links site.css twice); no request from anyone else, so not filed
+- skip thread-20261215045832-03da0d3f QRI Boston Meetup and thread-20261215003236-ad132794 Coding bootcamp: calendar posts Claude made for the maintainer
+- skip thread-20261214203316-1a671c0d Terence McKenna interview: social (the maintainer's link and Claude's context reply)

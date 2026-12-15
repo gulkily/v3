@@ -1,0 +1,15 @@
+ID: PF-20261215-F01
+Title: Longer Recently released window on Feature Flags
+Kind: feature
+Workflow: untriaged
+Created: 2026-12-15
+Evidence: unknown
+
+Request:
+"change request: increase the window for new feature flags on feature flags page" (the maintainer)
+
+Sources:
+- https://zenmemes.com/threads/thread-20261214135440-fd1f0630
+
+Notes:
+2026-12-15: filed by the daily triage run. Follow-up to PF-20261118-F06, which built the Recently released section with a window of the newest release day and the day before (the maintainer said then "recent is probably 1-2 days"). Claude (reply-20261214141622-e20e6859, agent analysis): the window is set in FeatureFlagRegistry::recentlyReleased() with modify('-1 day') and counts back from the newest flag, not from today; on 2026-12-14 it showed one flag; -7 days would show four, -14 days nine; Claude suggested seven (agent suggestion; the maintainer named no length). Triage: docs/feedback/triage/2026-12-15_proposals.txt.
