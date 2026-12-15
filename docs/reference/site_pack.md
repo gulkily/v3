@@ -45,6 +45,7 @@ Calendar-Time-Zone: America/New_York
 Site-Description: A small test site loaded from a site pack.
 Busy-Title: Test Garden is resting
 Busy-Text: Come back in a minute.
+Search-Indexing: on
 ```
 
 | Key | Required | Meaning |
@@ -62,6 +63,7 @@ Busy-Text: Come back in a minute.
 | `Calendar-Time-Zone` | no | The calendar's time zone, as a name like `America/New_York`. |
 | `Site-Description` | no | One sentence saying what the site is: on About, the first-visit intro and `/llms.txt`. |
 | `Busy-Title`, `Busy-Text` | no | The heading and message of the page shown while the site is rebuilding. |
+| `Search-Indexing` | no | `on` (the default) or `off`. See [Search engines](#search-engines). |
 
 An unknown key is a warning, not a mistake, so a pack written for a later version still loads.
 
@@ -111,6 +113,17 @@ v3 copies the font files into `public/assets/` and writes their @font-face rules
 
 **Text never changes typeface after it appears.** The rules use `font-display: optional`, and each page preloads the fonts. On a slow first visit the browser may keep the system font for that page; the pack's font shows from the next page on, once it is cached.
 
+### Search engines
+
+`Search-Indexing: off` asks search engines to leave the site out:
+
+- `/robots.txt` answers `User-agent: *` and `Disallow: /` instead of the usual allow-all file.
+- Every page and file v3 serves carries `X-Robots-Tag: noindex, nofollow`, baked pages included. Stylesheets, scripts and icons Apache serves straight from `public/assets/` don't, but robots.txt already covers them.
+
+It holds even while the pack has other problems and the site shows `plain`, so a mistake elsewhere in the pack never opens the site to crawlers. Any value other than `on` or `off` is a problem, and counts as `off` until it is fixed. `./v3 pack check` prints the setting.
+
+This only asks: well-behaved crawlers follow it, and pages already indexed drop out over time. To keep content from anyone who isn't a member, turn on Approved members only in Tools → Feature flags as well.
+
 ### about.txt
 
 The About page, in the same format as the MIT Rap Club's (`resources/about/mitrapclub.txt`): `Schema: about-v1`, optional `Link: <label> <address>` lines, a `---` line, then paragraphs separated by blank lines. Paragraphs may use `<strong>` and `<a href="…">`; they're shown as written, so keep the file in a repository only trusted people can change.
@@ -140,6 +153,6 @@ While the pack loads, it is the site and `FORUM_SITE_ID` is ignored. `./v3 statu
 
 ## Limits of this version
 
-- A pack sets one site's identity: name, themes, fonts, About, icon, description and busy copy. Other per-site settings (board layout, nav, invite limits, page themes) keep the plain site's values.
+- A pack sets one site's identity: name, themes, fonts, About, icon, description, busy copy and whether search engines index it. Other per-site settings (board layout, nav, invite limits, page themes) keep the plain site's values.
 - One pack per server.
 - Pack icons aren't fingerprinted (like the built-in favicons), so browsers may keep an old icon for a while.

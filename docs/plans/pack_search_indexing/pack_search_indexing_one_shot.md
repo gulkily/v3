@@ -8,7 +8,7 @@ Extended estimates: enabled (no real alternatives or work units; none recorded)
 
 Storage changes: none (one new optional `pack.txt` key; no read-model table, column or index, no canonical record format change)
 
-Status: plan written; next permitted action: planning commit, then implementation.
+Status: implemented and committed; next permitted action: maintainer review of the PR.
 
 Original request: the maintainer, in the session setting up a server for a site run from a private site pack, chose "not indexed" for search engines. Offered option: "Disallow-all robots.txt plus a noindex header; v3 needs a small neutral cycle so a site pack can ask for this." Then, 2026-12-15: "Yes, please go ahead."
 
@@ -36,13 +36,31 @@ Verification and recovery plan: new and updated `SitePackTest` cases (setting re
 
 Starting revisions and branch: `feat/pack-search-indexing` from `origin/main` `e7fb945`.
 
-Planning commit: pending (this commit).
+Planning commit: `f8935c9` (plan only, before any implementation edit).
 
 Dated execution history:
 - 2026-12-15: plan written after reading the `/robots.txt` route, `SitePack`, `ActiveSitePack`, `FrontController::handleRequest()` and `SitePackTest`.
+- 2026-12-15: planning commit `f8935c9`; implemented as planned.
+- 2026-12-15, correction within scope: the first draft counted only `off` as not indexed, so a misspelled value (`Off`, `no`) would have left a site indexed. Now anything but `on` counts as off, as well as being a problem `./v3 pack check` names. Same fail-closed rule as the plan; no scope change.
+- 2026-12-15, docs: the reference notes that robots.txt and noindex only ask well-behaved crawlers, and points at Approved members only for keeping content from non-members.
 
 Study history:
 - Intake, 2026-12-15: **0.08**, judged after the earlier session's look at the robots route and the site-pack reference, before reading the loader or front controller. Single exposed Claude rater; measured time unknown.
 - Execution entry, 2026-12-15: **0.10**. Revised up for the fail-closed read of an unusable pack and the header check outside the CLI harness.
+- Closeout, 2026-12-15: retrospective **0.10**; scope as planned. The extra work was the fail-closed read and checking the header over HTTP, both expected at entry.
+
+Outcome: a site pack can set `Search-Indexing: off`. That site's `/robots.txt` disallows everything, and every PHP-served response sends `X-Robots-Tag: noindex, nofollow`, baked pages included. This still holds while the pack has other problems; a bad value counts as off. `./v3 pack check` prints the setting. Sites without the key are unchanged. Files Apache serves straight from `public/assets/` carry no header (robots.txt covers them).
+
+Changes: `SitePack` (key, validation, `searchIndexing()`), `ActiveSitePack::searchIndexingAllowed()`, the `/robots.txt` branch in `Application`, one header line at the top of `FrontController::handleRequest()`, `scripts/pack_check.php`, `docs/reference/site_pack.md` (Search engines section, table row, limits), `docs/concepts/site_pack.md`, `tests/SitePackTest.php`.
+
+Verification:
+- `./v3 test --smoke SitePackTest LlmsTxtRendererTest`: 556 run, 556 passed. New `SitePackTest::testSearchIndexingOffHidesTheSiteEvenWhileThePackIsBroken` covers key absent, off, off with the pack otherwise broken (pack not used, still disallowed), a bad value (problem with its line, counts as off) and on; the good-pack and `pack check` tests assert the default. `LlmsTxtRendererTest`'s allow-all assertion still passes for sites without a pack.
+- `php -S 127.0.0.1:8793 -t public public/router.php` with a copy of the test pack, `curl -D -` on `/robots.txt` and `/`: key absent → allow-all body, no `X-Robots-Tag`; `off` → `Disallow: /` and `X-Robots-Tag: noindex, nofollow` on both; `off` with a duplicate `Display-Name` → the same.
+- `./v3 pack check tests/fixtures/site_pack` prints `Search indexing: on`.
+- Full suite not run (the maintainer runs it). Not checked on Apache: requests take the same `index.php` rewrite as `/llms.txt`.
+
+Final review: diff checked against the planned file list; no new component; header set once in the front controller instead of per controller; existing `X-Robots-Tag: noindex` calls for wait previews and the browser check still replace it with plain `noindex`, which stays not indexed. Neutral names throughout; nothing names any pack's site. Concept entry updated.
+
+Commit/merge/publication status: completion commit pending (this commit); PR follows; not merged or deployed.
 
 *Written by Claude (Opus 5.5), 2026-12-15.*

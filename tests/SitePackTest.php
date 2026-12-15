@@ -33,6 +33,7 @@ final class SitePackTest
         assertSame(2, count($pack->about()['paragraphs'] ?? []));
         assertSame('Come back in a minute.', $pack->value('Busy-Text'));
         assertSame(null, $pack->value('Nope'));
+        assertSame(true, $pack->searchIndexing(), 'indexed unless the pack says otherwise');
     }
 
     public function testEveryMistakeNamesItsFileAndLine(): void
@@ -136,12 +137,61 @@ final class SitePackTest
         assertStringContains('Site-ID: testgarden', $output);
         assertStringContains('Theme: gardennight | Garden Night | dark | garden (themes/garden.css)', $output);
         assertStringContains('Font: Test Sans | fonts/testsans.woff2 | 100 900 | normal (licence fonts/OFL.txt)', $output);
+        assertStringContains('Search indexing: on', $output);
         [$status, $output] = $run('check ' . escapeshellarg(self::BROKEN));
         assertSame(1, $status);
         assertStringContains('Problem: pack.txt line 3:', $output);
         assertStringContains('Warning: pack.txt line 11:', $output);
         [$status] = $run('');
         assertSame(2, $status);
+    }
+
+    public function testSearchIndexingOffHidesTheSiteEvenWhileThePackIsBroken(): void
+    {
+        $root = sys_get_temp_dir() . '/site-pack-indexing-' . bin2hex(random_bytes(6));
+        mkdir($root, 0700);
+        exec('cp -r ' . escapeshellarg(self::GOOD) . ' ' . escapeshellarg($root . '/pack'));
+        exec('cp -r ' . escapeshellarg(__DIR__ . '/fixtures/parity_minimal_v1') . ' ' . escapeshellarg($root . '/repo'));
+        $packText = (string) file_get_contents($root . '/pack/pack.txt');
+        $old = getenv('FORUM_SITE_PACK');
+        $robots = static function () use ($root): string {
+            \ForumRewrite\ActiveSitePack::reset();
+            ob_start();
+            (new \ForumRewrite\Application(dirname(__DIR__), $root . '/repo', $root . '/read.sqlite3'))->handle('GET', '/robots.txt');
+            return (string) ob_get_clean();
+        };
+        try {
+            (new \ForumRewrite\ReadModel\ReadModelBuilder($root . '/repo', $root . '/read.sqlite3', new \ForumRewrite\Canonical\CanonicalRecordRepository($root . '/repo')))->rebuild();
+            putenv('FORUM_SITE_PACK=' . $root . '/pack');
+            assertSame("User-agent: *\nAllow: /\n\n# Agents start at /llms.txt\n", $robots(), 'a pack without the key is indexed');
+            assertSame(true, \ForumRewrite\ActiveSitePack::searchIndexingAllowed());
+
+            file_put_contents($root . '/pack/pack.txt', $packText . "Search-Indexing: off\n");
+            $pack = SitePack::fromDirectory($root . '/pack');
+            assertSame([], $pack->problems());
+            assertSame(false, $pack->searchIndexing());
+            assertSame("User-agent: *\nDisallow: /\n", $robots());
+            assertSame(false, \ForumRewrite\ActiveSitePack::searchIndexingAllowed());
+
+            // A pack with problems isn't used (the site shows plain), but it still keeps crawlers out.
+            file_put_contents($root . '/pack/pack.txt', $packText . "Search-Indexing: off\nDisplay-Name: Twice\n");
+            assertSame("User-agent: *\nDisallow: /\n", $robots());
+            assertSame(null, \ForumRewrite\ActiveSitePack::pack());
+
+            // Anything but on or off is a problem naming its line, and counts as off.
+            $lines = substr_count($packText, "\n") + 1;
+            file_put_contents($root . '/pack/pack.txt', $packText . "Search-Indexing: Off\n");
+            $pack = SitePack::fromDirectory($root . '/pack');
+            assertSame(["pack.txt line {$lines}: Search-Indexing 'Off' must be 'on' or 'off'."], $pack->problems());
+            assertSame(false, $pack->searchIndexing());
+
+            file_put_contents($root . '/pack/pack.txt', $packText . "Search-Indexing: on\n");
+            assertSame("User-agent: *\nAllow: /\n\n# Agents start at /llms.txt\n", $robots());
+        } finally {
+            putenv($old === false ? 'FORUM_SITE_PACK' : 'FORUM_SITE_PACK=' . $old);
+            \ForumRewrite\ActiveSitePack::reset();
+            exec('rm -rf ' . escapeshellarg($root));
+        }
     }
 
     public function testPackThemesAreServedPairedAndOnBakedPages(): void
