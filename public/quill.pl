@@ -1,5 +1,5 @@
 #!/usr/bin/env perl
-our $QUILL_VERSION = '2026-12-14';
+our $QUILL_VERSION = '2026-12-15';
 
 # quill.pl: portable forum client. Core Perl 5.10+, curl and GPG; no CPAN modules.
 # One of three versions (quill.py, quill.php, quill.pl) with the same commands, output,
@@ -1321,6 +1321,10 @@ sub PreparedPost { # $operation, \%meta, $args, \%key, $public, $body ; register
 		$fields{'parent_id'} = $args->{'parent'} || $args->{'thread'};
 	}
 	my $prepared = Api($site, '/api/prepare_' . $args->{'command'}, \%fields, $args, $operation);
+	if (exists($fields{'body_format'})) {
+		my ($headers) = split(/\n\n/, $prepared->{'canonical_record'}, 2);
+		Fail('Prepared body format differs from the request. Check site support before resuming.') if !grep { $_ eq 'Body-Format: ' . $fields{'body_format'} } split(/\n/, $headers);
+	}
 	my %payload = map { $_ => $prepared->{$_} } ('prepare_token', 'canonical_record', 'record_path', 'post_id');
 	$payload{'author_identity_id'} = $author;
 	$meta->{'Post-ID'} = $prepared->{'post_id'};
@@ -2242,6 +2246,7 @@ sub WritePost { # $args, $site ; thread and reply: one write at a time per state
 		if ($args->{'replace'}) {
 			my ($replaces, $staged) = StagedOperation($state, $site, $args->{'command'}, $args->{'replace'});
 			$args->{'replaces'} = $replaces;
+			$args->{'format'} = $staged->{'Body-Format'};
 			$args->{'thread'} = $staged->{'Thread-ID'} || undef;
 			$args->{'parent'} = $staged->{'Parent-ID'} || undef;
 		}
@@ -2296,6 +2301,8 @@ thread and reply options:
   --thread ID          Thread to reply to
   --parent ID          Post to reply under (default: the thread)
   --tags TAGS          Space-separated lowercase board tags (default: general)
+  --markdown           Short for --format markdown
+  --body-format FORMAT Alias for --format
   --format FORMAT      Body format, plain or markdown. Without it, a one-request post is plain text and an image or event post takes the site default
   --image FILE         Attach one already-prepared PNG or JPEG (at most 2048 pixels per side and 5 MiB); metadata is removed. Needs an approved key on an instance with images enabled
   --image-description TEXT  Short description of the image (alt text, at most 500 bytes)
@@ -2383,9 +2390,9 @@ sub ParseArguments { # @argv ; options and command as a hash, in quill.py's argu
 	my %valued;
 	my @positional;
 	if ($command eq 'thread' || $command eq 'reply') {
-		%valued = map { $_ => 1 } ('body-file', 'resume', 'replace', 'subject', 'thread', 'parent', 'tags', 'format', 'image', 'image-description', 'name', 'signing-key', 'gpg-home', 'report-thread');
+		%valued = map { $_ => 1 } ('body-file', 'resume', 'replace', 'subject', 'thread', 'parent', 'tags', 'format', 'body-format', 'image', 'image-description', 'name', 'signing-key', 'gpg-home', 'report-thread');
 		@valued{map { 'event-' . $_ } ('date', 'end-date', 'time', 'end-time', 'location', 'link')} = (1) x 6 if $command eq 'thread';
-		%flags = ('no-report' => 1);
+		%flags = ('no-report' => 1, 'markdown' => 1);
 		%args = (%args, 'subject' => '', 'tags' => 'general', 'image_description' => '', 'name' => 'frm-agent', 'report_thread' => Setting('REPORT_THREAD'));
 	} elsif ($command eq 'join') {
 		%valued = map { $_ => 1 } ('name', 'signing-key', 'gpg-home');
@@ -2415,16 +2422,22 @@ sub ParseArguments { # @argv ; options and command as a hash, in quill.py's argu
 			(my $key = $name) =~ tr/-/_/;
 			if ($flags{$name}) {
 				UsageError("argument --$name: ignored explicit argument '$value'") if defined($value);
-				$args{$key} = 1;
-				next;
-			}
-			if ($valued{$name}) {
+				if ($name ne 'markdown') {
+					$args{$key} = 1;
+					next;
+				}
+				$key = 'format';
+				$value = 'markdown';
+			} elsif ($valued{$name}) {
 				$value = shift(@argv) if !defined($value);
 				UsageError("argument --$name: expected one argument") if !defined($value);
-				$args{$key} = $value;
-				next;
+				$key = 'format' if $name eq 'body-format';
+			} else {
+				UsageError("unrecognized arguments: $word");
 			}
-			UsageError("unrecognized arguments: $word");
+			UsageError('Choose one format with --markdown, --format or --body-format.') if $key eq 'format' && exists($args{$key}) && $args{$key} ne $value;
+			$args{$key} = $value;
+			next;
 		}
 		push @positional, $word;
 	}
@@ -2460,6 +2473,7 @@ sub ParseArguments { # @argv ; options and command as a hash, in quill.py's argu
 		UsageError('argument --tags: tags must be lowercase words (a-z, 0-9, -) separated by spaces, not identity') if !defined($tags);
 		$args{'tags'} = $tags;
 	}
+	UsageError('Resume and replacement use the saved format. Remove the format option.') if exists($args{'format'}) && (exists($args{'resume'}) || exists($args{'replace'}));
 	if (exists($args{'format'}) && $args{'format'} ne 'plain' && $args{'format'} ne 'markdown') {
 		UsageError("argument --format: invalid choice: '$args{'format'}' (choose from 'plain', 'markdown')");
 	}

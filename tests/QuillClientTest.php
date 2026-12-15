@@ -70,7 +70,7 @@ final class QuillClientTest
                 $script=self::download($server,$root);
                 file_put_contents($root.'/body.txt',"Recovery body.\n");
                 $base=['--site',$server->url,'--state-dir',self::stateDir($root,'client'),'--retries','0'];
-                $write=['thread','--subject','Recovery','--body-file',$root.'/body.txt'];
+                $write=['thread','--subject','Recovery','--markdown','--body-file',$root.'/body.txt'];
                 [$code,$out]=self::run($script,array_merge($base,$write)); assertSame(2,$code,$out); assertStringContains('Resume:',$out);
                 $operation=glob(self::stateDir($root,'client').'/*/operation-*')[0];
                 $tx=new \ForumRewrite\Write\SignedPostTransaction($repo);$head=$tx->git(['rev-parse','HEAD']);
@@ -241,7 +241,7 @@ final class QuillClientTest
             [$code,$out]=self::run($script,array_merge($base,['thread','--subject','First','--body-file',$root.'/first.txt'])); assertSame(0,$code,$out);
 
             file_put_contents($root.'/body.txt',"Saturday ran long.\n");
-            [$code,$out]=self::run($script,array_merge($base,['thread','--subject',"Cypher recap \u{1F3A4}",'--body-file',$root.'/body.txt']));
+            [$code,$out]=self::run($script,array_merge($base,['thread','--subject',"Cypher recap \u{1F3A4}","--markdown",'--body-file',$root.'/body.txt']));
             assertSame(3,$code,$out);
             assertStringContains('Staged: the server kept this post but has not published it.',$out);
             assertStringContains('U+1F3A4 at subject index 13',$out);
@@ -260,15 +260,16 @@ final class QuillClientTest
             assertSame(0,$code,$out); assertStringContains('Post-ID: '.$id[1],$out);
             $post=file_get_contents($server->url.'/api/get_post?post_id='.urlencode($id[1]));
             assertStringContains('Post-ID: '.$id[1],$post); assertStringContains('Saturday ran long.',$post);
+            assertStringContains('Body-Format: markdown',$post);
             [$code,$out]=self::run($script,array_merge($base,['thread','--replace',$id[1],'--subject','Again','--body-file',$root.'/body.txt']));
             assertSame(2,$code,$out); assertStringContains('No staged operation for '.$id[1],$out);
             \ForumRewrite\Security\GpgHomeCleaner::dispose(dirname($operation).'/keyring');
         } finally {$server->close();}
     }
 
-    private static function findOperation(string $root, string $postId): string
+    private static function findOperation(string $root, string $postId, string $name='staged'): string
     {
-        foreach (glob(self::stateDir($root,'staged').'/*/operation-*/operation.txt') ?: [] as $file) {
+        foreach (glob(self::stateDir($root,$name).'/*/operation-*/operation.txt') ?: [] as $file) {
             if (str_contains((string) file_get_contents($file), 'Post-ID: '.$postId."\n")) return $file;
         }
         throw new RuntimeException('No operation for '.$postId);
@@ -291,9 +292,10 @@ final class QuillClientTest
             file_put_contents($root.'/body.txt',"Registered then resumed.\n");
             $base=['--site',$server->url,'--state-dir',self::stateDir($root,'client')];
             $before=count(glob($repo.'/records/identity/*'));
-            [$code,$out]=self::run($script,array_merge($base,['thread','--subject','Recovery','--body-file',$root.'/body.txt'])); assertSame(2,$code,$out);
+            [$code,$out]=self::run($script,array_merge($base,['thread','--subject','Recovery','--body-format','plain','--body-file',$root.'/body.txt'])); assertSame(2,$code,$out);
             $operation=glob(self::stateDir($root,'client').'/*/operation-*')[0]; assertStringContains('registration-sending',file_get_contents($operation.'/operation.txt'));
             [$code,$out]=self::run($script,array_merge($base,['thread','--resume',$operation]));assertSame(0,$code,$out);
+            assertStringContains('Body-Format: plain',file_get_contents($server->url.'/api/get_post?post_id='.self::postIdFrom($out)));
             assertSame($before+1,count(glob($repo.'/records/identity/*')));
             \ForumRewrite\Security\GpgHomeCleaner::dispose(dirname($operation).'/keyring');
         } finally {$server->close();}
@@ -435,7 +437,7 @@ final class QuillClientTest
             $script=self::download($server,$root);
             file_put_contents($root.'/body.txt', "Open mic. Come play or listen.\n");
             $base=['--site',$server->url,'--state-dir',self::stateDir($root,'client')];
-            $event=['--event-date','2026-12-11','--event-time','19:00','--event-end-time','21:00',
+            $event=['--body-format','plain','--event-date','2026-12-11','--event-time','19:00','--event-end-time','21:00',
                 '--event-location','Walnut Street Coffee Cafe, Lynn, MA','--event-link','https://example.com/open-mic'];
             [$code,$out]=self::run($script,array_merge($base,['reply','--thread','thread-x','--body-file',$root.'/body.txt','--event-date','2026-12-11']));
             assertSame(2,$code,$out);
@@ -444,7 +446,7 @@ final class QuillClientTest
             assertStringContains('Status: accepted',$out);
             preg_match('/Post-ID: (\S+)/',$out,$match);
             $record=file_get_contents(glob($repo.'/records/posts/*/*/*/'.$match[1].'.txt')[0]);
-            foreach (['Event-Date: 2026-12-11','Event-Time: 19:00','Event-End-Time: 21:00','Event-Location: Walnut Street Coffee Cafe, Lynn, MA','Event-Link: https://example.com/open-mic'] as $line) {
+            foreach (['Body-Format: plain','Event-Date: 2026-12-11','Event-Time: 19:00','Event-End-Time: 21:00','Event-Location: Walnut Street Coffee Cafe, Lynn, MA','Event-Link: https://example.com/open-mic'] as $line) {
                 assertStringContains("\n".$line."\n",$record);
             }
             $operation=file_get_contents(glob(self::stateDir($root,'client').'/*/operation-*/operation.txt')[0]);
@@ -455,6 +457,23 @@ final class QuillClientTest
             assertStringContains('event_date',$out);
             foreach (glob(self::stateDir($root,'client').'/*/keyring') ?: [] as $home) \ForumRewrite\Security\GpgHomeCleaner::dispose($home);
         } finally {$server->close();}
+    }
+
+    public function testFormatErrorsBeforeOpeningClientState(): void
+    {
+        self::each(function (string $client): void {
+            $state=self::stateDir(__DIR__,$client.'-'.bin2hex(random_bytes(4)));
+            $base=['--site','http://127.0.0.1:1','--state-dir',$state,'thread'];
+            foreach ([['--format','plain','--markdown'],['--body-format=plain','--format','markdown'],
+                      ['--resume','missing','--markdown'],['--replace','missing','--body-format','plain'],
+                      ['--format','html'],['--body-format','html']] as $bad) {
+                [$code,$out]=self::run(__DIR__.'/../public/'.$client,array_merge($base,$bad));
+                assertSame(2,$code,$out);
+                assertStringContains('format',$out);
+                if (in_array('html',$bad,true)) assertStringContains("invalid choice: 'html'",$out);
+                assertTrue(!is_dir($state));
+            }
+        });
     }
 
     /** nightly_discovery_run: --format markdown signs Body-Format into a thread and a reply, through both protocols. */
@@ -473,31 +492,29 @@ final class QuillClientTest
                     file_put_contents($router,str_replace('<?php','<?php ob_start(fn($body) => preg_replace("/^POST \\/api\\/create_signed_post[^\\n]*\\n/m", "", $body));',file_get_contents($router)));
                 }
                 $script=self::download($server,$root);
-                file_put_contents($root.'/body.txt',"| Choice | Votes |\n| --- | --- |\n| A | 3 |\n");
+                file_put_contents($root.'/body.txt',"**bold**\n");
                 $base=['--site',$server->url,'--state-dir',self::stateDir($root,'client')];
-                $record=static fn (string $out): string => file_get_contents(glob($repo.'/records/posts/*/*/*/'.self::postIdFrom($out).'.txt')[0]);
-                [$code,$out]=self::run($script,array_merge($base,['thread','--subject','Table','--body-file',$root.'/body.txt','--format','markdown']));
-                assertSame(0,$code,$out);
-                assertStringContains("\nBody-Format: markdown\n",$record($out));
-                $operation=file_get_contents(glob(self::stateDir($root,'client').'/*/operation-*/operation.txt')[0]);
-                assertStringContains('Protocol: '.($legacy?'prepared':'signed'),$operation);
-                assertStringContains('Body-Format: markdown',$operation);
-                $thread=self::threadIdFrom($out);
-                [$code,$out]=self::run($script,array_merge($base,['reply','--thread',$thread,'--body-file',$root.'/body.txt','--format','markdown']));
-                assertSame(0,$code,$out);
-                assertStringContains("\nBody-Format: markdown\n",$record($out));
-                [$code,$out]=self::run($script,array_merge($base,['reply','--thread',$thread,'--body-file',$root.'/body.txt','--format','plain']));
-                assertSame(0,$code,$out);
-                assertStringContains("\nBody-Format: plain\n",$record($out));
-                if (!$legacy) {
-                    // Without --format a one-request post stays plain, as before.
-                    [$code,$out]=self::run($script,array_merge($base,['reply','--thread',$thread,'--body-file',$root.'/body.txt']));
-                    assertSame(0,$code,$out);
-                    assertTrue(!str_contains($record($out),'Body-Format: markdown'));
+                foreach ([[['--markdown'],'markdown'],[['--body-format','plain'],'plain'],[[],$legacy?'markdown':'plain']] as [$options,$format]) {
+                    foreach (['thread','reply'] as $kind) {
+                        $target=$kind==='thread'?['--subject','Table']:['--thread',$thread];
+                        $flags=$kind==='reply' && $options===['--markdown']?['--format','markdown']:$options;
+                        [$code,$out]=self::run($script,array_merge($base,[$kind,'--body-file',$root.'/body.txt'],$target,$flags));
+                        assertSame(0,$code,$out);
+                        if ($kind==='thread') $thread=self::threadIdFrom($out);
+                        $id=self::postIdFrom($out);
+                        $operation=file_get_contents(self::findOperation($root,$id,'client'));
+                        assertStringContains('Protocol: '.($legacy?'prepared':'signed'),$operation);
+                        if ($options) assertStringContains('Body-Format: '.$format,$operation);
+                        $post=file_get_contents($server->url.'/api/get_post?post_id='.$id);
+                        assertStringContains("\nBody-Format: ".$format."\n",$post);
+                        assertStringContains('**bold**',$post);
+                        $page=file_get_contents($server->url.'/posts/'.$id);
+                        assertStringContains($format==='markdown'?'<strong>bold</strong>':'**bold**',$page);
+                    }
                 }
-                [$code,$out]=self::run($script,array_merge($base,['reply','--thread',$thread,'--body-file',$root.'/body.txt','--format','html']));
-                assertSame(2,$code,$out);
-                assertStringContains("argument --format: invalid choice: 'html'",$out);
+                foreach (glob($base[3].'/*/operation-*/bootstrap_record.txt') as $bootstrap) {
+                    assertTrue(!str_contains(file_get_contents($bootstrap),'Body-Format:'));
+                }
                 foreach (glob(self::stateDir($root,'client').'/*/keyring') ?: [] as $home) \ForumRewrite\Security\GpgHomeCleaner::dispose($home);
             } finally {$server->close();}
         }
@@ -600,6 +617,9 @@ final class QuillClientTest
             $hash=hash('sha256',ImageContentTest::png());
             assertStringContains("Screenshot attached.\n\nImage-v1: {$hash} png ".strlen(ImageContentTest::png()).' 1 1 One%20white%20pixel%20%28test%29',$post);
             assertSame(ImageContentTest::png(),file_get_contents($server->url.'/images/'.$hash.'.png'));
+            [$code,$out]=self::run($script,array_merge($base,['reply','--thread',$m[1],'--body-file',$root.'/body.txt','--body-format=plain'],$image));
+            assertSame(0,$code,$out);
+            assertStringContains('Body-Format: plain',file_get_contents($server->url.'/api/get_post?post_id='.self::postIdFrom($out)));
             // With Pillow, a large image is prepared like the browser composer before upload.
             exec('python3 -c '.escapeshellarg('import sys; from PIL import Image; Image.new("RGB",(2500,1200),"white").save(sys.argv[1])').' '.escapeshellarg($root.'/wide.png').' 2>&1',$o,$pillow);
             if ($pillow===0 && self::$client==='quill.py') {

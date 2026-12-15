@@ -21,3 +21,13 @@ Acceptance: use tests/QuillClientTest.php against local HTTP servers across clie
 ## Study history
 
 2026-12-15 UTC, Codex, exposed intake v1 0.3 after inspection at 835c31a. Execution v2 0.3 reaffirmed at 1db88b9. Same outcome and recovery with upstream --format reuse. Frozen references not reverified.
+
+2026-12-15 UTC Codex closeout v2 R1/P2 0.3 reaffirmed. [Debug log](quill_body_format_debug_log.md). Planning commit da0410a on GitHub (same tree as local 5330b70).
+
+## Implementation and checks
+
+All three ports normalize the aliases, preserve the staged choice, and check prepared headers before signing. Existing signing and resume paths remain shared. Updated CLI help, versions, API reference, concept and tests. No deployment or data migration needed. Acceptance pending maintainer review.
+
+Syntax checks, diff check, 14 focused CLI and renderer tests and the Python mismatch test passed. Temporary simulated signing and HTTP checks passed 54 combinations across clients, kinds and protocols, including mismatch then resume. A second run checked replacement under the same ID for all 24 signed cases. Real local guest publishing rendered bold and literal text correctly for threads and replies. Signed publication, event and image integration need verification with a functioning GPG agent. Full suite not run.
+
+Smoke plus QuillClientTest passed 476/553, versus 475/552 on the unchanged baseline. Same 77 failing names. Python passed 63/67 versus 62/66, same four GPG errors.
