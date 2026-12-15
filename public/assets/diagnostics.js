@@ -1,5 +1,5 @@
 /* Browser check (/diagnostics/): adds what this browser reports to the server's lines in the
-   report box, then a Copy button. DiagnosticsPage inlines this file right after the box, so it
+   table and the report box, then a Copy button. DiagnosticsPage inlines this file right after the box, so it
    runs before first paint and the page needs no second request. Written for old engines: no
    const, arrow functions, forEach, Object.assign or trailing commas. Each check runs on its own,
    so one that throws shows "error: ..." and the rest still appear. Public facts only: never
@@ -158,6 +158,40 @@
   for (var k = 0; k < keys.length; k++) text[text.length] = keys[k] + ": " + values[keys[k]];
   box.value = text.join("\n");
   box.rows = keys.length + 1;
+
+  // Twin of DiagnosticsPage::flagged(); change both together.
+  function flagged(key, value) {
+    if (key === "missing features") return value !== "none";
+    return /^(?:(?:off|no|missing|blocked|not supported|not available)\b|error:)/.test(value);
+  }
+
+  // The server drew the table from its own lines; redraw it with every line. DOM calls only,
+  // because old Internet Explorer can't set a table's innerHTML.
+  var table = document.getElementById("diagnostics-checks");
+  if (table) {
+    try {
+      while (table.firstChild) table.removeChild(table.firstChild);
+      for (var r = 0; r < keys.length; r++) {
+        var tr = document.createElement("tr");
+        var th = document.createElement("th");
+        var td = document.createElement("td");
+        var value = values[keys[r]];
+        th.scope = "row";
+        th.appendChild(document.createTextNode(keys[r]));
+        var cell = td;
+        if (flagged(keys[r], value)) {
+          cell = document.createElement("strong");
+          td.appendChild(cell);
+        }
+        cell.appendChild(document.createTextNode(value));
+        tr.appendChild(th);
+        tr.appendChild(td);
+        table.appendChild(tr);
+      }
+    } catch (ignored) {
+      // The report box below still has every line.
+    }
+  }
 
   var copy = document.createElement("button");
   try {

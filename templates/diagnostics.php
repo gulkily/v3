@@ -15,6 +15,13 @@
     <section class="stack" id="diagnostics" data-theme-key="<?= $e($themeStorageKey) ?>">
       <h1>Browser check</h1>
       <article class="card">
+        <table class="post-records-table diagnostics-checks">
+          <tbody id="diagnostics-checks">
+<?php foreach ($checks as $key => $value): ?>
+            <tr><th scope="row"><?= $e($key) ?></th><td><?= $flagged($key, $value) ? '<strong>' . $e($value) . '</strong>' : $e($value) ?></td></tr>
+<?php endforeach; ?>
+          </tbody>
+        </table>
         <p>Paste this with your report.</p>
         <textarea id="diagnostics-report" rows="<?= (int) $rows ?>" cols="60" readonly aria-label="Browser check report"><?= $e($report) ?></textarea>
         <script><?= $script ?></script>
