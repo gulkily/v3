@@ -22,9 +22,6 @@ $planRows = static function (array $rows) use ($e): string {
   <h1 class="visually-hidden">Plans in progress</h1>
   <nav class="board-filter backlog-filter" aria-label="Backlog view"><a class="nav-link" href="/backlog">Items</a><a class="nav-link is-active" href="/backlog/plans" aria-current="true">Plans</a></nav>
   <p class="meta backlog-count">Oldest first · version <code><?= $e($backlogVersion) ?></code> · <a href="/backlog/plans.txt">text</a></p>
-<?php if ($planCanEdit): ?>
-  <p class="meta backlog-count">To close a plan that's done or replaced, open it on GitHub, edit it with the pencil, and add <code>closed: &lt;reason&gt;</code> to its <code>Status:</code> line (or a <code>Status: closed: &lt;reason&gt;</code> line under the title).</p>
-<?php endif; ?>
 <?php if ($planGroups === []): ?>
   <article class="card backlog-card"><p class="meta">Nothing in progress.</p></article>
 <?php endif; ?>
@@ -41,4 +38,10 @@ $planRows = static function (array $rows) use ($e): string {
   </article>
 <?php endif; ?>
 <?php endforeach; ?>
+<?php if ($planCanEdit): ?>
+  <article class="card backlog-card">
+    <h2 class="backlog-plans__heading">Closing a plan</h2>
+    <p class="meta backlog-plans__help">When a plan is done or replaced, open it on GitHub (its name links there), edit it with the pencil, and add <code>closed: &lt;reason&gt;</code> to its <code>Status:</code> line. If it has none, add <code>Status: closed: &lt;reason&gt;</code> under the title. It leaves this list after the next deploy.</p>
+  </article>
+<?php endif; ?>
 </section>

@@ -71,7 +71,8 @@ final class BacklogPageTest
                 assertStringContains('<a class="backlog-row__title" href="' . $blob . '">' . $first['cycle'] . '</a>', $html, 'The name opens the file on GitHub.');
                 assertStringContains('href="' . \ForumRewrite\Docs\PlatformDocsCatalog::routeForPath($first['path']) . '">View</a>', $html, 'View opens the site copy.');
                 assertStringNotContains('>Edit</a>', $html);
-                assertStringContains('<code>closed: &lt;reason&gt;</code>', $html, 'One line says how to close a plan.');
+                assertTrue(strpos($html, '<h2 class="backlog-plans__heading">Closing a plan</h2>') > strpos($html, 'class="backlog-row"'), 'How to close a plan sits in its own card after the list.');
+                assertStringContains('<code>closed: &lt;reason&gt;</code>', $html);
             }
             $text = $this->raw($application, '/backlog/plans.txt');
             assertStringContains(count($cycles) . ' open cycles, oldest first', $text);
