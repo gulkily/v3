@@ -275,6 +275,7 @@ checklists, and proposals remain at the top level or in the collections below.
 [Request register](production_feedback_register.md) — current tracking for migrated requests; [intake and update guide](../reference/production_feedback_management.md). Older inventories are linked from the register and await reconciliation.
 
 ## Feature folders
+- [Choose a name without leaving the composer](choose_name_inline/choose_name_inline_step1_solution_assessment.md) — Step 1 awaiting approval: "Choose a name" under Post opens a Name field in place instead of going to Account, plus a flag to turn the link off (A + C, chosen in chat; [mockups](choose_name_inline/choose_name_inline_mockups/index.html)).
 - [Closing-a-plan help as a card](plans_close_help/plans_close_help_one_shot.md) — one-shot: the Plans view's closing instructions move into a card after the list.
 - [GitHub and Edit links on the Plans view](plans_edit_links/plans_edit_links_one_shot.md) — one-shot: each plan on `/backlog/plans` links to its file and GitHub's editor, with one line on closing a plan.
 - [Plans view on the Backlog page](backlog_parked/backlog_parked_one_shot.md) — one-shot: Tools → Backlog → Plans (`/backlog/plans`, `/backlog/plans.txt`) shows `./v3 plans open` for the deployed checkout.
