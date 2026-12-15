@@ -61,6 +61,6 @@ Verification:
 
 Final review: diff checked against the planned file list; no new component; header set once in the front controller instead of per controller; existing `X-Robots-Tag: noindex` calls for wait previews and the browser check still replace it with plain `noindex`, which stays not indexed. Neutral names throughout; nothing names any pack's site. Concept entry updated.
 
-Commit/merge/publication status: completion commit pending (this commit); PR follows; not merged or deployed.
+Commit/merge/publication status: planning commit `f8935c9`; completion commit `0a93b59`; branch `feat/pack-search-indexing` pushed and PR opened; not merged or deployed.
 
 *Written by Claude (Opus 5.5), 2026-12-15.*
