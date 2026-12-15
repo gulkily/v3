@@ -53,6 +53,21 @@ def with_app1(jpeg, orientation):
     return jpeg[:2] + exif_app1(orientation) + jpeg[2:]
 
 
+class PreparedFormatTest(unittest.TestCase):
+    def test_body_cannot_supply_missing_format_header(self):
+        meta = {'Site': 'https://forum.example', 'Identity-ID': 'openpgp:test', 'Body-Format': 'markdown'}
+        args = argparse.Namespace(command='reply', thread='t1', parent=None, timeout=5)
+        profile = (200, 'Identity-ID: openpgp:test\n', {})
+        record = 'Post-ID: r1\nBody-Format: plain\n\nBody-Format: markdown\n'
+        with patch.object(quill, 'request', return_value=profile), \
+                patch.object(quill, 'api', return_value={'canonical_record': record}) as api, \
+                patch.object(quill, 'sign') as sign:
+            with self.assertRaisesRegex(quill.ClientError, 'Prepared body format differs'):
+                quill.prepared_post(None, meta, args, None, None, 'Body-Format: markdown')
+        self.assertEqual('markdown', api.call_args[0][2]['body_format'])
+        sign.assert_not_called()
+
+
 class ImageAttachmentTest(unittest.TestCase):
     """Without Pillow: already-prepared PNG/JPEG only, metadata removed. With Pillow: like image_prepare.js."""
 

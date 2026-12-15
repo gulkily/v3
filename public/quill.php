@@ -3,7 +3,7 @@
 
 declare(strict_types=1);
 
-const QUILL_VERSION = '2026-12-14';
+const QUILL_VERSION = '2026-12-15';
 
 // quill.php: portable forum client. PHP 8.1+ CLI, curl and GPG; no extensions beyond core
 // (intl is used for Unicode normalization when present). One of three versions (quill.py,
@@ -1114,6 +1114,12 @@ function preparedPost(string $operation, array &$meta, array $args, array $key, 
         $fields['parent_id'] = ($args['parent'] ?? '') !== '' ? $args['parent'] : $args['thread'];
     }
     $prepared = api($site, '/api/prepare_' . $args['command'], $fields, $args, $operation);
+    if (isset($fields['body_format'])) {
+        $headers = explode("\n\n", $prepared['canonical_record'], 2)[0];
+        if (!in_array('Body-Format: ' . $fields['body_format'], explode("\n", $headers), true)) {
+            fail('Prepared body format differs from the request. Check site support before resuming.');
+        }
+    }
     $payload = [];
     foreach (['prepare_token', 'canonical_record', 'record_path', 'post_id'] as $name) $payload[$name] = $prepared[$name];
     $payload['author_identity_id'] = $author;
@@ -1932,6 +1938,7 @@ function writePost(array &$args, string $site): int
         }
         if (!empty($args['replace'])) {
             [$args['replaces'], $staged] = stagedOperation($state, $site, $args['command'], $args['replace']);
+            $args['format'] = $staged['Body-Format'] ?? null;
             $args['thread'] = ($staged['Thread-ID'] ?? '') !== '' ? $staged['Thread-ID'] : null;
             $args['parent'] = ($staged['Parent-ID'] ?? '') !== '' ? $staged['Parent-ID'] : null;
         }
@@ -1983,6 +1990,8 @@ thread and reply options:
   --thread ID          Thread to reply to
   --parent ID          Post to reply under (default: the thread)
   --tags TAGS          Space-separated lowercase board tags (default: general)
+  --markdown           Short for --format markdown
+  --body-format FORMAT Alias for --format
   --format FORMAT      Body format, plain or markdown. Without it, a one-request post is plain text and an image or event post takes the site default
   --image FILE         Attach one already-prepared PNG or JPEG (at most 2048 pixels per side and 5 MiB); metadata is removed. Needs an approved key on an instance with images enabled
   --image-description TEXT  Short description of the image (alt text, at most 500 bytes)
@@ -2060,9 +2069,9 @@ function parseArguments(array $argv): array
     $valued = [];
     $positional = [];
     if ($command === 'thread' || $command === 'reply') {
-        $valued = ['body-file', 'resume', 'replace', 'subject', 'thread', 'parent', 'tags', 'format', 'image', 'image-description', 'name', 'signing-key', 'gpg-home', 'report-thread'];
+        $valued = ['body-file', 'resume', 'replace', 'subject', 'thread', 'parent', 'tags', 'format', 'body-format', 'image', 'image-description', 'name', 'signing-key', 'gpg-home', 'report-thread'];
         if ($command === 'thread') array_push($valued, 'event-date', 'event-end-date', 'event-time', 'event-end-time', 'event-location', 'event-link');
-        $flags = ['no-report'];
+        $flags = ['no-report', 'markdown'];
         $args += ['subject' => '', 'tags' => 'general', 'image_description' => '', 'name' => 'frm-agent', 'report_thread' => setting('REPORT_THREAD')];
     } elseif ($command === 'join') {
         $valued = ['name', 'signing-key', 'gpg-home'];
@@ -2084,16 +2093,25 @@ function parseArguments(array $argv): array
             $key = str_replace('-', '_', $name);
             if (in_array($name, $flags, true)) {
                 if ($value !== null) usageError("argument --$name: ignored explicit argument '$value'");
-                $args[$key] = true;
-                continue;
-            }
-            if (in_array($name, $valued, true)) {
+                if ($name === 'markdown') {
+                    $key = 'format';
+                    $value = 'markdown';
+                } else {
+                    $args[$key] = true;
+                    continue;
+                }
+            } elseif (in_array($name, $valued, true)) {
                 $value ??= array_shift($argv);
                 if ($value === null) usageError("argument --$name: expected one argument");
-                $args[$key] = $value;
-                continue;
+                if ($name === 'body-format') $key = 'format';
+            } else {
+                usageError("unrecognized arguments: $word");
             }
-            usageError("unrecognized arguments: $word");
+            if ($key === 'format' && isset($args[$key]) && $args[$key] !== $value) {
+                usageError('Choose one format with --markdown, --format or --body-format.');
+            }
+            $args[$key] = $value;
+            continue;
         }
         $positional[] = $word;
     }
@@ -2126,6 +2144,7 @@ function parseArguments(array $argv): array
         if ($tags === null) usageError('argument --tags: tags must be lowercase words (a-z, 0-9, -) separated by spaces, not identity');
         $args['tags'] = $tags;
     }
+    if (isset($args['format']) && (isset($args['resume']) || isset($args['replace']))) usageError('Resume and replacement use the saved format. Remove the format option.');
     if (isset($args['format']) && $args['format'] !== 'plain' && $args['format'] !== 'markdown') {
         usageError("argument --format: invalid choice: '" . $args['format'] . "' (choose from 'plain', 'markdown')");
     }

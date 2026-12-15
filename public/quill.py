@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Quill: portable forum client. Python 3 standard library, curl and GPG; no packages."""
-QUILL_VERSION = "2026-12-14"
+QUILL_VERSION = "2026-12-15"
 FRM_VERSION = QUILL_VERSION  # old name, kept for scripts that read it
 
 import argparse
@@ -842,6 +842,10 @@ def prepared_post(operation, meta, args, key, public, body):
     else:
         fields.update(thread_id=args.thread, parent_id=args.parent or args.thread)
     prepared = api(site, '/api/prepare_' + args.command, fields, args, operation)
+    if 'body_format' in fields:
+        headers = prepared['canonical_record'].partition('\n\n')[0].splitlines()
+        if 'Body-Format: ' + fields['body_format'] not in headers:
+            raise ClientError('Prepared body format differs from the request. Check site support before resuming.')
     payload = {name: prepared[name] for name in ('prepare_token', 'canonical_record', 'record_path', 'post_id')}
     payload['author_identity_id'] = author
     meta['Post-ID'] = prepared['post_id']
@@ -1698,11 +1702,20 @@ def write_post(args, site):
                 raise ClientError('Unresolved operation. Resume it before creating another post: ' + recovery_command(file.parent, meta))
         if args.replace:
             args.replaces, staged = staged_operation(state, site, args.command, args.replace)
+            args.format = staged.get('Body-Format')
             args.thread = staged.get('Thread-ID') or None
             args.parent = staged.get('Parent-ID') or None
         return new_post(args, site, state)
     finally:
         lock.rmdir()
+
+
+class BodyFormat(argparse.Action):
+    def __call__(self, parser, namespace, values, option_string=None):
+        choice = self.const if self.nargs == 0 else values
+        if namespace.format not in (None, choice):
+            parser.error('Choose one format with --markdown, --format or --body-format.')
+        namespace.format = choice
 
 
 def parser():
@@ -1727,7 +1740,8 @@ def parser():
         q.add_argument('--thread')
         q.add_argument('--parent')
         q.add_argument('--tags', default='general', type=board_tags, help='Space-separated lowercase board tags (default: general)')
-        q.add_argument('--format', choices=('plain', 'markdown'), help='Body format, plain or markdown. Without it, a one-request post is plain text and an image or event post takes the site default')
+        q.add_argument('--markdown', action=BodyFormat, nargs=0, const='markdown', dest='format', help='Short for --format markdown')
+        q.add_argument('--format', '--body-format', action=BodyFormat, choices=('plain', 'markdown'), help='Body format, plain or markdown. Without it, a one-request post is plain text and an image or event post takes the site default')
         q.add_argument('--image', help='Attach one image. With Pillow installed it is prepared like the browser composer (upright, at most 2048 pixels per side, re-encoded under 5 MiB); without Pillow it must already be a PNG or JPEG within those limits. Needs an approved key on an instance with images enabled')
         q.add_argument('--image-description', default='', help='Short description of the image (alt text, at most 500 bytes)')
         q.add_argument('--location', help='Add this post\'s location: latitude and longitude in decimal degrees, for example "41.80296 -72.54595". Shown under the post where the site has Post location on')
@@ -1789,6 +1803,8 @@ RESUME_CONTENT_OPTIONS = ('--body-file', '--subject', '--thread', '--parent', '-
 def main():
     os.umask(0o077)
     args = parser().parse_args()
+    if getattr(args, 'format', None) and (args.resume or args.replace):
+        parser().error('Resume and replacement use the saved format. Remove the format option.')
     args.no_report = getattr(args, 'no_report', False) or args.no_report_first
     site = None
     try:
