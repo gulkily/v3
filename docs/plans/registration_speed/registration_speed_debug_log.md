@@ -1,0 +1,20 @@
+# registration_speed debug log
+
+## 2026-12-16T06:30Z — Step 1
+Attribution: Claude · Model: claude-opus-5-5
+
+**Necessary/useful instructions**
+- `AGENTS.md` "search `docs/feedback/items/` and existing plans first": led to the [rebuild triggers checklist](../rebuild_triggers_checklist.md) and [profile registration checklist](../profile_registration_fix_checklist.md), which already name both costs. Without them the assessment would have re-derived October's work. Retain.
+- `./v3 plans open` at session start: confirmed no open cycle already covers name saves. Retain.
+- Read-model schema section: forced an explicit `Storage changes:` line; checking it showed the author indexes from REG-04/05 already exist. Retain.
+
+**Redundant/unnecessary instructions**
+- None noted.
+
+**Inapplicable instructions**
+- Navigation icons, render definitions, UI copy: no UI change in any option.
+
+**Uncertain assessments**
+- Intake estimate could not be pristine: the cause had to be found before the scope existed. Recorded as exposed.
+- Production timing comes from record and metadata timestamps (name `Created-At` vs `rebuilt_at`), not from stage timings, because the name save returns none. Option A's first question proposes adding them.
+- zenmemes.com was unreachable from the workspace sandbox; the copy was downloaded and measured on a separate cloud machine. Its canonical files were committed as one Git commit, so history-dependent rebuild work (feature-flag replay) is cheaper there than on production.
