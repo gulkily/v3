@@ -44,7 +44,18 @@ final class ProfileNameInPlaceTest
     {
         $this->scenario(function (array $s, string $identity, string $name, array $prepared): void {
             $commit = $this->commitName($s, $prepared);
+            // Count evidence rewrites: a name changes no evidence, so only the new name row gets any.
+            $pdo = (new ReadModelConnection($s['db']))->open();
+            $pdo->exec('CREATE TABLE test_evidence_writes (id INTEGER)');
+            $pdo->exec('CREATE TRIGGER test_evidence_write AFTER UPDATE OF evidence_json ON activity BEGIN INSERT INTO test_evidence_writes (id) VALUES (NEW.id); END');
+            $pdo = null;
             $result = (new IncrementalReadModelUpdater($s['db'], $s['root']))->applyProfileName($identity, $commit);
+            $pdo = (new ReadModelConnection($s['db']))->open();
+            $rewritten = $pdo->query("SELECT a.record_family FROM test_evidence_writes w JOIN activity a ON a.id = w.id")->fetchAll(PDO::FETCH_COLUMN);
+            $pdo->exec('DROP TRIGGER test_evidence_write');
+            $pdo->exec('DROP TABLE test_evidence_writes');
+            $pdo = null;
+            assertSame(['profile_name'], $rewritten, $name . ': only the new name row gets evidence');
             assertSame($name, $result['username']);
             if ($name === 'alpha-renamed') {
                 assertSame('alpha', $result['previous_username']);

@@ -211,7 +211,9 @@ class IncrementalReadModelUpdater
                 UsernameRoutes::refresh($pdo, (string) $row['username_token']);
                 UsernameRoutes::refresh($pdo, $profile['username_token']);
             });
-            ActivityEvidenceIndex::invalidateIdentity($pdo, $this->repositoryRoot, $identityId);
+            // No ActivityEvidenceIndex::invalidateIdentity() here, unlike applyIdentityLink(): indexed
+            // evidence holds signatures, files and keys, never a username, so a new name leaves it as
+            // is. The new name row has no evidence yet; writeMetadata() fills it (name_save_evidence).
             $threads = $pdo->prepare('SELECT DISTINCT thread_id FROM posts WHERE author_identity_id = :identity_id ORDER BY thread_id');
             $threads->execute(['identity_id' => $identityId]);
             $threadIds = array_map('strval', $threads->fetchAll(PDO::FETCH_COLUMN));

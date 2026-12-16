@@ -275,7 +275,7 @@ checklists, and proposals remain at the top level or in the collections below.
 [Request register](production_feedback_register.md) — current tracking for migrated requests; [intake and update guide](../reference/production_feedback_management.md). Older inventories are linked from the register and await reconciliation.
 
 ## Feature folders
-- [Make registration fast](registration_speed/registration_speed_step1_solution_assessment.md) — Step 4: PR open, live check pending deploy. Choosing a name ran a full rebuild and cleared every page (about 70 s on zenmemes.com); now saved in place (0.4–0.5 s on a copy).
+- [Make registration fast](registration_speed/registration_speed_step1_solution_assessment.md) — complete (PR #686, deployed; live-checked). Choosing a name ran a full rebuild and cleared every page (about 70 s on zenmemes.com); now saved in place (0.4–0.5 s on a copy).
 - [Name saves skip unrelated evidence](name_save_evidence/name_save_evidence_one_shot.md) — one-shot follow-up to registration_speed: a rename no longer recalculates the evidence of every activity row the member wrote (5 s of a 6 s rename on zenmemes.com); API doc fix; live-check records.
 - [Choose a name without leaving the composer](choose_name_inline/choose_name_inline_step1_solution_assessment.md) — Step 1 awaiting approval: "Choose a name" under Post opens a Name field in place instead of going to Account, plus a flag to turn the link off (A + C, chosen in chat; [mockups](choose_name_inline/choose_name_inline_mockups/index.html)).
 - [Closing-a-plan help as a card](plans_close_help/plans_close_help_one_shot.md) — one-shot: the Plans view's closing instructions move into a card after the list.
