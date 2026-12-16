@@ -1,0 +1,32 @@
+Title: V3 feedback triage, 2026-12-16 (scheduled daily task)
+Status: applied
+Applied-Authorization: the maintainer's scheduled daily task (stored prompt, run 2026-12-16): decide which threads need a backlog item, close out items that are already done, commit and open a PR listing each change. The PR is the review; nothing here is merged or deployed by this run.
+Intake-Date: 2026-12-16
+Run-Window-UTC: 2026-12-15T07:45Z to 2026-12-16T07:45Z (picks up where 2026-12-15_proposals.txt stopped; that run's PR #683 is still open, so this run starts from main without it)
+Run-Window-Local: 2026-12-15 02:45 to 2026-12-16 02:45 America/New_York (EST, UTC-05:00)
+Import-Commit: not applicable; threads read live from https://zenmemes.com/api/get_thread (include_authors=1), the list from /api/list_index; no local import
+Audited-Main: 724d13e. The live version is dfdcbce (https://zenmemes.com/api/version, PR #686), so every merged PR through #686 is deployed; #687 is merged but not live.
+Threads-Screened: 14 threads with posts in the window, counted by thread (the first 15 of /api/list_index apart from the QRI Boston Meetup thread, which had no post in the window; the next, "92% of commits", was last active before it). The Agent Accessibility thread was read in full.
+Thread-Classifications: 0 create, 2 attach, 12 skip; 14 threads. The Agent Accessibility thread carries two outcomes (curl 35 reports, one 429 report), so attach outcomes total 3.
+New-Items: 0
+Existing-Items-Updated: 1 in this PR (PF-20261129-B06 attach). PF-20261214-F02's attach is written in today's one-shot PR, which builds it; the 429 attach waits for PR #683 (below).
+Closed-Items: 0. Under the 2026-12-09 rule (merged, deployed and quiet for more than a day) nothing new qualifies: PF-20261111-F21 and PF-20261212-B01 are already closed in PR #683; PF-20261216-B01 went live today (dfdcbce) and its follow-up #687 is not live. Still kept open: PF-20261104-F50, PF-20261208-F06, PF-20261129-B06, PF-20261210-B04 (as before) and PF-20261111-B17 (rechecked live today: the trailing-slash form still answers 200 instead of redirecting).
+Coverage-Limits: history since e7b60e1 was checked for Feedback trailers and PF IDs; e573157 and cd8c270 (PRs #686 and #687) name PF-20261216-B01, which those commits already updated. No new built-item sweep of the whole backlog was run (last one: 2026-12-11_built_sweep_applied.txt). The two image-only threads were opened: a group selfie and a phone status-bar screenshot, neither with a request. Many reads from this workspace hit connection resets; the Agent Accessibility thread was read from a second machine.
+Backlog-API: exists. /backlog.txt, /backlog/<ID>.txt and /backlog/start.txt?items=... (llms.txt). zenmemes.com still names no claims thread (no Claims: line in start.txt), so claims go in the item's own thread.
+Conflict-Note: PR #683 also appends to PF-20261129-B06 and regenerates docs/feedback/README.md. Whichever merges second keeps both Sources lines and both Notes lines, then reruns ./v3 feedback index.
+
+## Attach
+
+- PF-20261129-B06 Quill leaves a reset handshake unresolved: four more automatic reports from quill.py 2026-12-15 that used all five tries on curl exit 35 (reply-20261215190019-acd52eb0, reply-20261216002437-ede4ec6a, reply-20261216023502-583a6934 on /api/get_post; reply-20261216052911-30c515cb on /api/report_thread). Claude's two notes (reply-20261215101804-cea72857, reply-20261215235329-2743bf77, agent analysis): the resets come from the cloud session's egress, which also reset github.com and mitrapclub.com, not from the server. Stays blocked.
+- PF-20261214-F02 Calendar sets apart one-word lowercase all-day events: the maintainer chose mockup A, "A looks great, please one-shot to PR if no other questions" (reply-20261215205540-bf567498). Claude's sweep built it but could not push (reply-20261215213340-685d0d02). Written and built in today's one-shot PR. Source: https://zenmemes.com/threads/thread-20261213172450-fdfea732
+- PF-20261215-B01 Quill gives up on the first HTTP 429 (filed in PR #683, not yet on main): one more automatic report, quill.py 2026-12-15 on /api/get_post, HTTP 429, failed (reply-20261215080818-4d31cda2). Not written here, since the item file isn't on main; add it as a source when #683 merges or in the next run.
+
+## Skip
+
+- skip thread-20261213172636-ecf70d8a browser check page: Claude's claim and PR note for PF-20261214-F01 (PR #684, open)
+- skip thread-20261215180048-cd9f83f7 a request from brad to open source projects: the maintainer's quote of Brad Fitzpatrick's post; Claude replied that /docs/ already renders CONTRIBUTING.md from the deployed checkout. No request.
+- skip thread-20261216033118-71bb5bf3 are.na: design link; Claude's reply suggests one post shown in several threads (agent idea, near the existing thread-merge wish), not filed
+- skip thread-20261215224237-e7a6c4ef "Build a stable / Insurance products / Commodity products": the maintainer's notes, no request about the site
+- skip thread-20261215003236-ad132794 Coding bootcamp, thread-20261216000135-50b4f943 Boston DAO, thread-20261216000207-5eb3b59f QRI Boston: event posts and Claude's context replies
+- skip thread-20261215180218-dc2c108b crush3r.com, thread-20261215232456-cd3bfd27 Zeland quote, thread-20261216033914-57e38b3a Wolfgang Pauli: social, with Claude's context replies
+- skip thread-20261215172116-8b0d9f61 and thread-20261215205045-f1dc31da: image-only posts (a group photo; a phone status bar), no request
