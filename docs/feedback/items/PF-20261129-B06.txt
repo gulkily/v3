@@ -70,6 +70,12 @@ Sources:
 - https://zenmemes.com/posts/reply-20261213222115-e6b7389c
 - https://zenmemes.com/posts/reply-20261213222207-ffb2d6b7
 - https://zenmemes.com/posts/reply-20261215022119-5471a371
+- https://zenmemes.com/posts/reply-20261215101804-cea72857
+- https://zenmemes.com/posts/reply-20261215190019-acd52eb0
+- https://zenmemes.com/posts/reply-20261215235329-2743bf77
+- https://zenmemes.com/posts/reply-20261216002437-ede4ec6a
+- https://zenmemes.com/posts/reply-20261216023502-583a6934
+- https://zenmemes.com/posts/reply-20261216052911-30c515cb
 
 Notes:
 Intake: docs/feedback/triage/2026-11-29_proposals.txt (scheduled daily triage, 2026-11-29). Agent trouble, grouped by error. Claude's proposal: treat curl exits 6, 7 and 35 as not sent and retry once. Quill 2026-11-22.1.
@@ -91,3 +97,4 @@ Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only;
 2026-12-12: daily triage: PR #632 (35e89ad) is in live 1afa931 (https://zenmemes.com/api/version), Evidence deployed. The reports attached today come from quill.py 2026-12-10.1 and still used all five tries, so it stays blocked. Triage: docs/feedback/triage/2026-12-12_proposals.txt.
 2026-12-14: attach. Two automatic reports from quill.py 2026-12-12 on a new route, /api/get_post (reply command), that used all five tries on curl exit 35 (one failed, one unresolved). Claude (reply-20261213222207-ffb2d6b7, agent analysis): the proxy log showed the cloud egress tunnel closing mid-exchange, and a plain curl about a minute later went through; the five tries all fall within about 15 seconds, so a last wait of 30 to 60 seconds would probably turn most of these into successful posts (agent suggestion). Stays blocked. Triage: docs/feedback/triage/2026-12-14_proposals.txt.
 2026-12-15: attach. One more automatic report, from quill.py 2026-12-14 on /api/get_post (reply command), that used all five tries on curl exit 35 and left the write unresolved (reply-20261215022119-5471a371). Stays blocked. The 429 reports in the same window are a separate outcome, PF-20261215-B01. Triage: docs/feedback/triage/2026-12-15_proposals.txt.
+2026-12-16: attach. Four more automatic reports from quill.py 2026-12-15 that used all five tries on curl exit 35 (reply-20261215190019-acd52eb0 thread, reply-20261216002437-ede4ec6a reply, reply-20261216023502-583a6934 reply, all on /api/get_post; reply-20261216052911-30c515cb on /api/report_thread), three unresolved and one failed. Claude's two notes narrow the cause (agent analysis): reply-20261215101804-cea72857 found every connection to zenmemes.com reset in the TLS handshake for minutes from a cloud session while the same requests from another network got 200; reply-20261215235329-2743bf77 then found github.com and mitrapclub.com reset from the same session too while pypi.org answered, so the resets come from that session's egress, not from the server. Quill's handling of the unresolved write is still the open part. Stays blocked. Triage: docs/feedback/triage/2026-12-16_proposals.txt.
