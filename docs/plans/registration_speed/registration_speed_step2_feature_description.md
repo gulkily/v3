@@ -4,7 +4,7 @@ Debug mode: enabled ([debug log](./registration_speed_debug_log.md))
 Effort study: `v3/registration_speed` ([ledger](../effort_ledger/registration_speed.md))
 Extended estimates: enabled
 
-Status: Step 1 approved 2026-12-16 (Option A, commit `cd5bf83`); Step 2 written 2026-12-16, awaiting approval.
+Status: Step 1 approved 2026-12-16 (Option A, commit `cd5bf83`); Step 2 approved 2026-12-16; Step 3 next.
 
 **Cycle estimate: 0.50** (revised from 0.45; see the effort snapshot)
 
@@ -82,4 +82,4 @@ Known environment: zenmemes.com on DreamHost shared hosting, deployed with Deplo
 
 ## Enhancement Requests
 
-None yet.
+- 2026-12-16, with the Step 2 approval: save a task to do Option C later. Filed as [PF-20261216-F01](../../feedback/items/PF-20261216-F01.txt) (lighter identity step for brand-new members); out of this cycle's scope.
