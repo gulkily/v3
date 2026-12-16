@@ -113,6 +113,136 @@ class IncrementalReadModelUpdater
     }
 
     /**
+     * A member's latest verified name record was just committed: update everything that copies
+     * the name, in one transaction, so the read model equals a full rebuild (registration_speed).
+     * The name lives in the profile row, the author label on the member's posts and activity,
+     * the approver label on profiles they approved, one "Changed username" activity row, and the
+     * username routes of the old and new token.
+     *
+     * @return array{timings:array<string, float>,profile_slug:string,previous_username:string,username:string,approvee_slugs:list<string>,thread_ids:list<string>,post_ids:list<string>}
+     */
+    public function applyProfileName(string $identityId, string $commitSha): array
+    {
+        $timings = [];
+        $history = $this->measure($timings, 'name_history', fn (): array => ProfileNames::history($this->repositoryRoot)[$identityId] ?? []);
+        if ($history === []) {
+            throw new RuntimeException('No verified name record for ' . $identityId . '.');
+        }
+        $latest = $history[array_key_last($history)];
+        $identity = (new CanonicalRecordRepository($this->repositoryRoot))->loadIdentity(CanonicalPathResolver::identity(substr($identityId, 8)));
+        $previousUsername = count($history) > 1
+            ? $history[count($history) - 2]['Username']
+            : ($identity->username !== '' ? $identity->username : 'guest');
+        $username = $latest['Username'];
+        $namePath = 'records/profile-names/' . $latest['Record-ID'] . '.txt';
+
+        $pdo = (new ReadModelConnection($this->databasePath))->open();
+        $pdo->beginTransaction();
+        try {
+            $before = $pdo->prepare('SELECT profile_slug, username_token, bootstrap_post_id, bootstrap_thread_id FROM profiles WHERE identity_id = :identity_id');
+            $before->execute(['identity_id' => $identityId]);
+            $row = $before->fetch(PDO::FETCH_ASSOC);
+            if (!is_array($row)) {
+                throw new RuntimeException('No profile for ' . $identityId . ' in the read model.');
+            }
+            $profile = [
+                'identity_id' => $identityId,
+                'profile_slug' => (string) $row['profile_slug'],
+                'username' => $username,
+                'username_token' => strtolower($username),
+                'bootstrap_post_id' => (string) $row['bootstrap_post_id'],
+                'bootstrap_thread_id' => (string) $row['bootstrap_thread_id'],
+            ];
+
+            $this->measure($timings, 'profile_update', function () use ($pdo, $profile, $identity): void {
+                $pdo->prepare(
+                    'UPDATE profiles SET username = :username, username_token = :username_token,
+                        fallback_label = :fallback_label, has_name_history = 1
+                     WHERE identity_id = :identity_id'
+                )->execute([
+                    'username' => $profile['username'],
+                    'username_token' => $profile['username_token'],
+                    'fallback_label' => $profile['username'] . '-' . substr(strtolower($identity->signerFingerprint), 0, 8),
+                    'identity_id' => $profile['identity_id'],
+                ]);
+            });
+            $this->measure($timings, 'link_posts', fn (): mixed => $this->linkIdentityPosts($pdo, $profile));
+            $this->measure($timings, 'link_activity', fn (): mixed => $this->linkIdentityActivity($pdo, $profile));
+            $approvees = $this->measure($timings, 'approver_labels', function () use ($pdo, $profile): array {
+                $pdo->prepare('UPDATE profiles SET approved_by_label = :label WHERE approved_by_identity_id = :identity_id')
+                    ->execute(['label' => $profile['username'], 'identity_id' => $profile['identity_id']]);
+                $slugs = $pdo->prepare('SELECT profile_slug FROM profiles WHERE approved_by_identity_id = :identity_id ORDER BY profile_slug');
+                $slugs->execute(['identity_id' => $profile['identity_id']]);
+
+                return array_map('strval', $slugs->fetchAll(PDO::FETCH_COLUMN));
+            });
+            $this->measure($timings, 'name_activity', function () use ($pdo, $profile, $latest, $previousUsername, $namePath): void {
+                // A retried save must not add the row twice.
+                $pdo->prepare("DELETE FROM activity WHERE record_family = 'profile_name' AND action_key = :action_key")
+                    ->execute(['action_key' => $namePath]);
+                $author = $this->loadAuthorProfile($pdo, $profile['identity_id']);
+                $row = ProfileNames::activityRow([
+                    'created_at' => $latest['Created-At'],
+                    'identity_id' => $profile['identity_id'],
+                    'previous_username' => $previousUsername,
+                    'username' => $profile['username'],
+                    'source_path' => $namePath,
+                    // As the rebuild records it: the commit that last touched the record.
+                    'source_commit_sha' => $this->sourceCommitShaForPath($namePath),
+                ], [
+                    'author_profile_slug' => $author['profile_slug'],
+                    'author_username_token' => $author['username_token'],
+                    'author_label' => $author['label'],
+                    'author_is_approved' => $author['is_approved'],
+                ]);
+                $pdo->prepare(
+                    'INSERT INTO activity (
+                        created_at, kind, record_family, action_key, post_id, thread_id, label, board_tags_json,
+                        author_identity_id, author_profile_slug, author_username_token, author_label, author_is_approved,
+                        source_path, source_commit_sha
+                     ) VALUES (
+                        :created_at, :kind, :record_family, :action_key, :post_id, :thread_id, :label, :board_tags_json,
+                        :author_identity_id, :author_profile_slug, :author_username_token, :author_label, :author_is_approved,
+                        :source_path, :source_commit_sha
+                     )'
+                )->execute($row);
+            });
+            $this->measure($timings, 'username_routes', function () use ($pdo, $row, $profile): void {
+                UsernameRoutes::refresh($pdo, (string) $row['username_token']);
+                UsernameRoutes::refresh($pdo, $profile['username_token']);
+            });
+            ActivityEvidenceIndex::invalidateIdentity($pdo, $this->repositoryRoot, $identityId);
+            $threads = $pdo->prepare('SELECT DISTINCT thread_id FROM posts WHERE author_identity_id = :identity_id ORDER BY thread_id');
+            $threads->execute(['identity_id' => $identityId]);
+            $threadIds = array_map('strval', $threads->fetchAll(PDO::FETCH_COLUMN));
+            $postIds = [];
+            $inThread = $pdo->prepare('SELECT post_id FROM posts WHERE thread_id = :thread_id');
+            foreach ($threadIds as $threadId) {
+                $inThread->execute(['thread_id' => $threadId]);
+                array_push($postIds, ...array_map('strval', $inThread->fetchAll(PDO::FETCH_COLUMN)));
+            }
+            $this->measure($timings, 'write_metadata', fn (): mixed => $this->writeMetadata($pdo, $commitSha));
+            $this->measure($timings, 'transaction_commit', fn (): bool => $pdo->commit());
+        } catch (\Throwable $throwable) {
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+
+            throw $throwable;
+        }
+
+        return [
+            'timings' => $timings,
+            'profile_slug' => $profile['profile_slug'],
+            'previous_username' => $previousUsername,
+            'username' => $username,
+            'approvee_slugs' => $approvees,
+            'thread_ids' => $threadIds,
+            'post_ids' => $postIds,
+        ];
+    }
+
+    /**
      * @return array<string, float>
      */
     public function applyPostWrite(PostRecord $record, string $commitSha): array
@@ -858,19 +988,8 @@ class IncrementalReadModelUpdater
      */
     private function ensureUsernameRoute(PDO $pdo, array $profile): void
     {
-        $existing = $pdo->prepare('SELECT identity_id FROM username_routes WHERE username_token = :username_token');
-        $existing->execute(['username_token' => $profile['username_token']]);
-        if ($existing->fetchColumn() !== false) {
-            return;
-        }
-
-        $insert = $pdo->prepare(
-            'INSERT INTO username_routes (username_token, identity_id) VALUES (:username_token, :identity_id)'
-        );
-        $insert->execute([
-            'username_token' => $profile['username_token'],
-            'identity_id' => $profile['identity_id'],
-        ]);
+        // Same rule as a rebuild: a newcomer whose ID sorts first takes a shared name's route.
+        UsernameRoutes::refresh($pdo, $profile['username_token']);
     }
 
     /**

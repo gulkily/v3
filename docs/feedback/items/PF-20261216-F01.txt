@@ -1,0 +1,21 @@
+ID: PF-20261216-F01
+Title: Lighter identity step for brand-new members
+Kind: feature
+Workflow: planned
+Created: 2026-12-16
+Evidence: unknown
+Estimate: 0.40
+
+Request:
+The rest of registration_speed Option C, for later: when a brand-new key registers (no earlier posts, approval seeds or invitations), creating its identity updates only its own rows instead of re-deriving approval for every member from every post. This is REG-10 and REG-11 in docs/plans/profile_registration_fix_checklist.md.
+
+Sources:
+- Session: Claude Code, 2026-12-16, registration_speed Step 2 approval; the maintainer asked to save a task to do Option C later
+
+Done when:
+- Registering a brand-new key no longer loads every post or considers every profile (identity_update_metrics show it), and the read model equals a full rebuild.
+- Linking a key to existing posts, seeds or invitations keeps today's full derivation.
+- REG-10 and REG-11 are ticked in the registration fix checklist.
+
+Notes:
+2026-12-16: measured on a zenmemes.com copy (6,733 posts, 389 members) on a 4-core test machine: identity creation 1.8 s, of which the all-posts approval pass about 0.3 s and cold-cache name signature checks 1.3 s (ProfileNames::history runs twice in insertProfile). The signature-check repeat may be worth folding in. Starts after registration_speed (Option A, name save in place) ships. See docs/plans/registration_speed/registration_speed_step1_solution_assessment.md#option-c--a-plus-a-lighter-identity-step.

@@ -2154,10 +2154,9 @@ class LocalWriteService
         if (!in_array($record['Record-ID'], array_column($history, 'Record-ID'), true)) return null;
         $latest = $history[array_key_last($history)];
         $head = trim($this->runGitCommand(['rev-parse', 'HEAD'], 'Unable to inspect saved name'));
-        if (!$this->canIncrementallyUpdateReadModel()) $this->refreshDerivedStateAfterCommit($head);
-        $this->invalidator()->invalidateAllGeneratedPresentation();
+        $derived = $this->synchronizeProfileNameDerivedState($identity, $head, $this->readModelIsAtHead($head));
         return ['status' => 'ok', 'identity_id' => $identity, 'username' => $latest['Username'],
-            'recovered' => true, 'commit_sha' => $head];
+            'recovered' => true, 'commit_sha' => $head] + $derived;
     }
 
     /** @param array<string, mixed> $input @return array<string, mixed> */
@@ -2212,12 +2211,12 @@ class LocalWriteService
             if ($latest !== null && $record['Created-At'] <= $latest['Created-At']) {
                 throw new RuntimeException('A newer username was saved. Retry to prepare a fresh name change.');
             }
+            $wasCurrent = $this->readModelIsAtHead(trim($this->runGitCommand(['rev-parse', 'HEAD'], 'Unable to inspect the repository before saving the name')));
             $commit = ['commit_sha' => (new SignedPostTransaction($this->repositoryRoot))->accept(
                 [$path => $contents, $path . '.asc' => $signature], 'Set profile name for ' . $identity)];
-            $this->refreshDerivedStateAfterCommit($commit['commit_sha']);
-            $this->invalidator()->invalidateAllGeneratedPresentation();
+            $derived = $this->synchronizeProfileNameDerivedState($identity, $commit['commit_sha'], $wasCurrent);
             $this->deletePreparedPost($token);
-            return ['status' => 'ok', 'identity_id' => $identity, 'username' => $record['Username'], 'commit_sha' => $commit['commit_sha']];
+            return ['status' => 'ok', 'identity_id' => $identity, 'username' => $record['Username'], 'commit_sha' => $commit['commit_sha']] + $derived;
         });
     }
 
@@ -4433,6 +4432,59 @@ class LocalWriteService
         }
 
         return $timings;
+    }
+
+    /**
+     * After a name record is committed: update the read model in place and clear only the pages
+     * that show the member (registration_speed). Falls back to a full rebuild and full page
+     * clearing when the read model was not at the commit's parent, or the update fails.
+     *
+     * @param bool $wasCurrent whether the read model matched HEAD before the commit
+     * @return array{timings:array<string,float>,derived_path:string,fallback_reason?:string}
+     */
+    private function synchronizeProfileNameDerivedState(string $identityId, string $commitSha, bool $wasCurrent): array
+    {
+        $startedAt = hrtime(true);
+        $reason = !$wasCurrent ? 'read model behind the repository'
+            : ($this->canIncrementallyUpdateReadModel() ? null : ($this->readModelNotCurrentReason() ?? 'read model not current'));
+        if ($reason === null) {
+            try {
+                $applied = $this->incrementalReadModelUpdater()->applyProfileName($identityId, $commitSha);
+                $this->staleMarker()->clear();
+                $timings = ['read_model_incremental_update' => $this->elapsedMilliseconds($startedAt)];
+                foreach ($applied['timings'] as $name => $duration) $timings['read_model_incremental_' . $name] = $duration;
+                $clearStartedAt = hrtime(true);
+                $this->invalidator()->invalidateRenamedMember($applied['previous_username'], $applied['username'],
+                    $applied['thread_ids'], $applied['post_ids'], [$applied['profile_slug'], ...$applied['approvee_slugs']]);
+                $timings['artifact_invalidate'] = $this->elapsedMilliseconds($clearStartedAt);
+
+                return ['timings' => $timings, 'derived_path' => 'in_place'];
+            } catch (\Throwable $throwable) {
+                $reason = 'in-place update failed: ' . $throwable->getMessage();
+            }
+        }
+        $this->logRebuildFallback('profile name update', $reason);
+        $timings = [];
+        foreach ($this->refreshDerivedStateAfterCommit($commitSha) as $name => $duration) $timings['read_model_' . $name] = $duration;
+        $timings['read_model_rebuild'] = $this->elapsedMilliseconds($startedAt);
+        $clearStartedAt = hrtime(true);
+        $this->invalidator()->invalidateAllGeneratedPresentation();
+        $timings['artifact_invalidate'] = $this->elapsedMilliseconds($clearStartedAt);
+
+        return ['timings' => $timings, 'derived_path' => 'full_rebuild', 'fallback_reason' => $reason];
+    }
+
+    /** Whether the read model was last brought up to $head (a targeted update may then follow it). */
+    private function readModelIsAtHead(string $head): bool
+    {
+        try {
+            $stored = (new ReadModelConnection($this->databasePath))->open()
+                ->query("SELECT value FROM metadata WHERE key = 'repository_head'")->fetchColumn();
+        } catch (\Throwable) {
+            return false;
+        }
+
+        return is_string($stored) && $stored !== '' && $stored === $head;
     }
 
     /**
