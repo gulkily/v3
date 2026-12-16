@@ -4,7 +4,7 @@ Debug mode: enabled ([debug log](./registration_speed_debug_log.md))
 Effort study: `v3/registration_speed` ([ledger](../effort_ledger/registration_speed.md))
 Extended estimates: enabled
 
-Status: Step 4 stages 1–4 complete; Stage 5 PR open, live check pending deploy. Planning commits verified: Step 1 `4ad0c99` (written) and `cd5bf83` (approved), Step 2 `dec0cd4` / `60728ac`, Step 3 `f93ee4a` / `e1398da`, all on `feat/registration-speed`.
+Status: Step 4 complete; merged (PR #686) and deployed (`dfdcbce`). Live check done: name saves run in place; the heavy-rename cost found there is fixed in name_save_evidence. Planning commits verified: Step 1 `4ad0c99` (written) and `cd5bf83` (approved), Step 2 `dec0cd4` / `60728ac`, Step 3 `f93ee4a` / `e1398da`, all on `feat/registration-speed`.
 
 **Cycle estimate: 0.50** (Step 4 entry, Step 3 projection reaffirmed)
 
@@ -107,7 +107,7 @@ Storage changes: none.
 ## Stage 5 - Records, PR, live check
 
 **Original estimate: 0.07**
-**Retrospective: pending** (the live check waits on deploy)
+**Retrospective: 0.08**
 
 - Changes:
   - [Rebuild triggers checklist](../rebuild_triggers_checklist.md): "Profile-name changes" ticked, live check noted as pending.
@@ -118,7 +118,13 @@ Storage changes: none.
 - Verification:
   - `./v3 test --smoke ProfileNameInPlaceTest RegistrationBenchmarkTest FeedbackItemCheckTest`: 539 run, 539 passed. `./v3 test LlmsTxtRendererTest PlatformDocsPageTest UsageNamesTest UsagePageKindTest` (read `agent_api.md`): 45 passed. `./v3 feedback check`: 0 problems. `git diff --check`: clean.
   - Final diff review against `main` (`e7fb945`): 11 code/test files, no duplicated logic (route rule and name activity row each live in one place; page walk shared), no storage change, no dependency change.
-  - **Pending:** live check on zenmemes.com after the maintainer merges and deploys. Claude re-saves `claude-ilya-agent`'s name through the API from a machine that can reach the site, and checks `derived_path: in_place`, total under 5 s, the profile page, and that an unrelated thread's cached page survives.
+  - Live check on zenmemes.com, 2026-12-16 ~07:05–07:10 UTC, after the maintainer merged PR #686 and deployed `dfdcbce`, from the cloud test machine:
+    - A first attempt to re-save `claude-ilya-agent`'s name was refused before any write: username changes were off. The maintainer turned the flag on for the check, and also allowed a test user.
+    - New member (test key `F1CFBC95…F006`, registered then named `registration-speed-check`): name save 1.05 s round trip, server total 710 ms, `derived_path: in_place`. Registration itself: 2.30 s round trip, 1.47 s of it the all-posts approval pass ([PF-20261216-F01](../../feedback/items/PF-20261216-F01.txt)).
+    - Busiest member (`claude-ilya-agent`, 1,179 posts in 625 threads): `in_place` both times, 7.26 s and 6.13 s round trip, over the 5 s target. `Server-Timing` showed 5.07 s of 5.88 s in `write_metadata`: the evidence recalculation for every activity row the member wrote. Fixed in the follow-up [name_save_evidence](../name_save_evidence/name_save_evidence_one_shot.md).
+    - Unrelated cached page surviving: **unverified** on the live site. A cached page and a regenerated one send the same headers (content-hash ETag, no Last-Modified), and first-hit timing over the network was too noisy to tell. `testARenameClearsOnlyTheMembersPages` covers it locally.
+    - `docs/reference/agent_api.md` wrongly said `finalize_profile_name` returns `timings` in the body; they are in `Server-Timing`. Fixed in name_save_evidence.
+    - The test user's private key was deleted after the check; the account stays as an unapproved member with only its hidden bootstrap post.
   - Full suite not run.
 - Notes:
   - The workspace sandbox can't reach zenmemes.com; the live check runs from the cloud test machine used for Stage 4.
