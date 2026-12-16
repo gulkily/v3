@@ -45,8 +45,21 @@ final class RegistrationBenchmarkTest
             $report = json_decode(file_get_contents($root . '/run/report.json'), true, flags: JSON_THROW_ON_ERROR);
             assertSame(true, $report['source_inputs_unchanged']);
             assertSame($hash, hash_file('sha256', $database));
-            assertSame(['fresh_signed', 'historical_link'], array_keys($report['cases']));
+            assertSame(['fresh_signed', 'historical_link', 'name_save'], array_keys($report['cases']));
             foreach ($report['cases'] as $name => $case) {
+                if ($name === 'name_save') {
+                    // The key registered during setup; naming it touches only its own profile row.
+                    assertSame('in_place', $case['derived_path']);
+                    assertSame('write_incremental', $case['rebuild_reason']);
+                    assertSame('ok', $case['quick_check']);
+                    assertSame($case['counts_before']['profiles'], $case['counts_after']['profiles']);
+                    assertSame(false, file_exists($root . '/run/' . $name . '/gnupg'));
+                    $observed = new PDO('sqlite:' . $root . '/run/' . $name . '/read_model.sqlite3');
+                    $updatedAuthors = $observed->query('SELECT author_identity_id FROM benchmark_activity_updates')->fetchAll(PDO::FETCH_COLUMN);
+                    assertSame([], array_values(array_intersect($existingIdentities, $updatedAuthors)));
+                    $observed = null;
+                    continue;
+                }
                 assertSame($profiles + 1, $case['counts_after']['profiles']);
                 assertSame('write_incremental', $case['rebuild_reason']);
                 assertSame('ok', $case['quick_check']);

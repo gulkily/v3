@@ -74,3 +74,32 @@ Storage changes: none.
 - Estimate details: original scope as planned; no revisions.
 
 *— Claude · 2026-12-16 UTC · Model: claude-opus-5-5*
+
+## Stage 4 - Measured on a zenmemes.com copy
+
+**Original estimate: 0.06**
+**Retrospective: 0.06**
+
+- Changes:
+  - `scripts/benchmark_profile_registration.php` gains a `name_save` case: a fresh key registers (untimed setup), then the timed part prepares, signs and saves its first name. The report records `derived_path`.
+  - `tests/RegistrationBenchmarkTest.php` expects the third case, in place, touching no other author's activity.
+- Verification:
+  - `php tests/run.php RegistrationBenchmarkTest`: 1 passed.
+  - Benchmark on the cloud test machine (4 cores, PHP 8.3) with the zenmemes.com copy downloaded 2026-12-16 (6,733 posts, 389 members, canonical files committed as one Git commit), `--site=zenmemes`, the same script on `main` and on this branch:
+
+    | Run | Code | `name_save` wall | Lock held | Path |
+    | --- | --- | --- | --- | --- |
+    | main1 | `main` (`e7fb945`) | 21,639 ms | 21,620 ms | full rebuild |
+    | new1 | this branch | 503 ms | 485 ms | in place (update 127 ms) |
+    | new2 | this branch | 433 ms | 417 ms | in place (update 132 ms) |
+    | new3 | this branch | 483 ms | 459 ms | in place (update 117 ms) |
+
+    Registration itself (`fresh_signed`, 1.9–2.1 s) and `historical_link` (0.5–0.7 s) are unchanged, as expected; they are [PF-20261216-F01](../../feedback/items/PF-20261216-F01.txt).
+- Notes:
+  - `main`'s 21.6 s is higher than the 5.1 s CLI rebuild measured in Step 1: benchmark clones start with an empty signature cache, so the rebuild re-verifies every signature. Production's cache is normally warm; its observed 70 s comes from a slower shared host. Either way the in-place save avoids the rebuild entirely.
+  - Of the ~450 ms, the in-place update is ~125 ms, most of it `ProfileNames::history()` (it verifies every name record, cached after the first run per record). The rest is signature verification, the Git commit and page clearing.
+  - Plan said "a rename of the busiest member" too; the benchmark can't sign for an existing member without their key, so that case moves to the Stage 5 live check (Claude's own key, hundreds of posts).
+  - Success criterion "under 1 s against 5.1 s for the rebuild": met.
+- Estimate details: original scope less the busiest-member case (moved to Stage 5); no revisions.
+
+*— Claude · 2026-12-16 UTC · Model: claude-opus-5-5*
