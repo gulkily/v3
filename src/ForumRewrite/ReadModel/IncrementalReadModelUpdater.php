@@ -119,7 +119,7 @@ class IncrementalReadModelUpdater
      * the approver label on profiles they approved, one "Changed username" activity row, and the
      * username routes of the old and new token.
      *
-     * @return array{timings:array<string, float>,profile_slug:string,previous_username:string,username:string,approvee_slugs:list<string>,thread_ids:list<string>}
+     * @return array{timings:array<string, float>,profile_slug:string,previous_username:string,username:string,approvee_slugs:list<string>,thread_ids:list<string>,post_ids:list<string>}
      */
     public function applyProfileName(string $identityId, string $commitSha): array
     {
@@ -176,7 +176,7 @@ class IncrementalReadModelUpdater
 
                 return array_map('strval', $slugs->fetchAll(PDO::FETCH_COLUMN));
             });
-            $this->measure($timings, 'name_activity', function () use ($pdo, $profile, $latest, $previousUsername, $namePath, $commitSha): void {
+            $this->measure($timings, 'name_activity', function () use ($pdo, $profile, $latest, $previousUsername, $namePath): void {
                 // A retried save must not add the row twice.
                 $pdo->prepare("DELETE FROM activity WHERE record_family = 'profile_name' AND action_key = :action_key")
                     ->execute(['action_key' => $namePath]);
@@ -187,7 +187,8 @@ class IncrementalReadModelUpdater
                     'previous_username' => $previousUsername,
                     'username' => $profile['username'],
                     'source_path' => $namePath,
-                    'source_commit_sha' => $commitSha,
+                    // As the rebuild records it: the commit that last touched the record.
+                    'source_commit_sha' => $this->sourceCommitShaForPath($namePath),
                 ], [
                     'author_profile_slug' => $author['profile_slug'],
                     'author_username_token' => $author['username_token'],
@@ -214,6 +215,12 @@ class IncrementalReadModelUpdater
             $threads = $pdo->prepare('SELECT DISTINCT thread_id FROM posts WHERE author_identity_id = :identity_id ORDER BY thread_id');
             $threads->execute(['identity_id' => $identityId]);
             $threadIds = array_map('strval', $threads->fetchAll(PDO::FETCH_COLUMN));
+            $postIds = [];
+            $inThread = $pdo->prepare('SELECT post_id FROM posts WHERE thread_id = :thread_id');
+            foreach ($threadIds as $threadId) {
+                $inThread->execute(['thread_id' => $threadId]);
+                array_push($postIds, ...array_map('strval', $inThread->fetchAll(PDO::FETCH_COLUMN)));
+            }
             $this->measure($timings, 'write_metadata', fn (): mixed => $this->writeMetadata($pdo, $commitSha));
             $this->measure($timings, 'transaction_commit', fn (): bool => $pdo->commit());
         } catch (\Throwable $throwable) {
@@ -231,6 +238,7 @@ class IncrementalReadModelUpdater
             'username' => $username,
             'approvee_slugs' => $approvees,
             'thread_ids' => $threadIds,
+            'post_ids' => $postIds,
         ];
     }
 

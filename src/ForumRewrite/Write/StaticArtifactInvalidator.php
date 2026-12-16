@@ -189,6 +189,47 @@ final class StaticArtifactInvalidator
     public function invalidateAllGeneratedPresentation(bool $includeDocumentation = true): void
     {
         foreach ($this->artifactRoots as $root) \ForumRewrite\Host\HighTrafficSafety::withdraw($root);
+        $this->deletePaths($this->generatedPresentationPaths($includeDocumentation), true);
+    }
+
+    /**
+     * A member changed their name (registration_speed). Clears what invalidateAllGeneratedPresentation()
+     * would, except per-item pages that cannot show the member: threads and posts outside the
+     * threads they posted in, other members' profiles, other names' user pages, unrelated QDB
+     * quotes, and documentation. Their old and new user pages are cleared too.
+     *
+     * @param list<string> $threadIds threads the member posted in
+     * @param list<string> $postIds every post in those threads
+     * @param list<string> $profileSlugs the member's profile and those of members they approved
+     */
+    public function invalidateRenamedMember(string $oldName, string $newName, array $threadIds, array $postIds, array $profileSlugs): void
+    {
+        foreach ($this->artifactRoots as $root) \ForumRewrite\Host\HighTrafficSafety::withdraw($root);
+        $items = array_fill_keys(array_merge($threadIds, $postIds), true);
+        $slugs = array_fill_keys($profileSlugs, true);
+        $quotes = [];
+        foreach ($threadIds as $threadId) {
+            $number = \ForumRewrite\Qdb\QdbQuoteNumbers::fromThreadId($threadId);
+            if ($number !== null) $quotes[(string) $number] = true;
+        }
+        $unrelated = static function (string $path) use ($items, $slugs, $quotes): bool {
+            if (str_starts_with($path, '/docs/') || $path === '/docs.html') return true;
+            if (preg_match('#^/(?:threads|posts)/([^/]+?)(?:\.html|/index\.html)$#', $path, $m) === 1) return !isset($items[$m[1]]);
+            if (preg_match('#^/profiles/([^/]+?)(?:\.html|/index\.html)$#', $path, $m) === 1) return !isset($slugs[$m[1]]);
+            if (preg_match('#^/qdb/quotes/([0-9]+)\.html$#', $path, $m) === 1) return !isset($quotes[$m[1]]);
+
+            return false;
+        };
+        $paths = array_values(array_filter($this->generatedPresentationPaths(true), static fn (string $path): bool => !$unrelated($path)));
+        $this->deletePaths($paths, true);
+        foreach (array_unique([$oldName, $newName]) as $name) {
+            if (preg_match('/^[A-Za-z0-9._-]+$/', $name) === 1) $this->invalidateAccountHistory($name, $profileSlugs);
+        }
+    }
+
+    /** @return list<string> every generated page, plus the served offline snapshot copies */
+    private function generatedPresentationPaths(bool $includeDocumentation): array
+    {
         $paths = [];
         foreach ($this->artifactRoots as $root) {
             if (!file_exists($root)) {
@@ -229,7 +270,8 @@ final class StaticArtifactInvalidator
         // Drop served snapshot copies too; the existing snapshot endpoint can
         // create a fresh copy from the current model without rebuilding it.
         $paths = array_merge($paths, ['/offline/snapshot.sqlite3', '/offline/update.sqlite3', '/offline/manifest.json', '/offline/update.sqlite3.manifest.json']);
-        $this->deletePaths(array_values(array_unique($paths)), true);
+
+        return array_values(array_unique($paths));
     }
 
     public function invalidateFeatureFlags(): void

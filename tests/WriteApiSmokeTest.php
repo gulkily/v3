@@ -663,6 +663,8 @@ CODE;
             unlink($hook);
             $failing = new class($root, $db, $artifacts, new CanonicalRecordRepository($root),
                 featureFlags: $this->usernameChangeFlags(false)) extends LocalWriteService {
+                // The name save updates in place when it can (registration_speed); force the rebuild path.
+                protected function canIncrementallyUpdateReadModel(): bool { return false; }
                 protected function rebuildReadModel(): array { throw new RuntimeException('injected name refresh failure'); }
             };
             try { $failing->finalizePreparedProfileName($signed); throw new LogicException('Expected refresh failure'); }

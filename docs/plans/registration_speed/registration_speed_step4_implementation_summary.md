@@ -50,3 +50,27 @@ Storage changes: none.
 - Estimate details: original scope as planned; uncertainty (activity row commit SHA and order) resolved by the shared row builder; no revisions.
 
 *— Claude · 2026-12-16 UTC · Model: claude-opus-5-5*
+
+## Stage 3 - The name save uses it
+
+**Original estimate: 0.12**
+**Retrospective: 0.12**
+
+- Changes:
+  - `LocalWriteService::finalizePreparedProfileName()` notes whether the read model was at `HEAD` before the commit, then calls the new `synchronizeProfileNameDerivedState()`. `recoverProfileName()` (lost-response retry) calls it too, replacing its "rebuild if stale, then clear everything".
+  - `synchronizeProfileNameDerivedState()`: in place when the read model was current and eligible, then targeted page clearing; otherwise (behind, stale marker, schema, or any error in the update) logs `Read model: profile name update fell back to a full rebuild: <reason>`, rebuilds and clears every page, as before.
+  - The result gains `timings` (stage timings, `artifact_invalidate` included) and `derived_path` (`in_place` or `full_rebuild`, with `fallback_reason`). The browser ignores both.
+  - `StaticArtifactInvalidator::invalidateRenamedMember()`: starts from the full-clear set and keeps only per-item pages that can't show the member (threads and posts outside the threads they posted in, other members' profiles, unrelated QDB quotes, documentation); also clears the old and new `/user/<name>` pages. The page walk moved into `generatedPresentationPaths()`, shared with `invalidateAllGeneratedPresentation()`.
+  - `applyProfileName()` also returns every post ID in the member's threads (post pages), and records the name row's `source_commit_sha` as the commit that last touched the record, as the rebuild does, so a recovery at a later `HEAD` still matches.
+  - `WriteApiSmokeTest::testInitialNameRecoversCommittedRefreshFailureAndLostResponse`: its injected rebuild failure now also forces the rebuild path (the save no longer rebuilds when it can update in place).
+- Verification:
+  - `ProfileNameInPlaceTest`: through the real save, all four steps in place and equal to a rebuild; lost-response retry recovers in place; a rename clears its 10 related pages and keeps 5 unrelated ones; a read model behind `HEAD` falls back with reason "read model behind the repository" and clears every page.
+  - `./v3 test --smoke` with `ProfileNameInPlaceTest`, the seven `WriteApiSmokeTest` name tests, `SingleRequestPostingTest`, `PrebuildSwitchTest`, `ReadModelCatchUpTest`, `SignedPostIdentityTest`, `ActivityProjectionTest`: 575 run, 575 passed.
+  - Browser: `node tests/browser/account_initial_name.mjs` (public and private), `invite_username.mjs` (five modes), `account_states.mjs`, `pledge_username.mjs`: all pass. `npm install` added the already-pinned `playwright-core` dev dependency locally; no dependency change.
+  - Full suite not run.
+- Notes:
+  - Stage size: about 180 changed lines including tests, over the 50-line guide, as flagged in Step 3.
+  - Tag pages, board pages and other list pages are cleared on every rename (they can show the member's rows). Only per-item pages are kept.
+- Estimate details: original scope as planned; no revisions.
+
+*— Claude · 2026-12-16 UTC · Model: claude-opus-5-5*

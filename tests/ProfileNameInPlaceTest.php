@@ -54,6 +54,72 @@ final class ProfileNameInPlaceTest
         }, function (array $s, string $step): void {});
     }
 
+    /** Through the real save: in place, with timings, and still equal to a rebuild. */
+    public function testTheNameSaveUpdatesInPlace(): void
+    {
+        $this->scenario(function (array $s, string $identity, string $name, array $prepared): void {
+            $result = $s['writer']->finalizePreparedProfileName($prepared);
+            assertSame($name, $result['username']);
+            assertSame('in_place', $result['derived_path'], $name . ': ' . ($result['fallback_reason'] ?? ''));
+            assertSame(true, isset($result['timings']['read_model_incremental_update']));
+            assertSame(false, isset($result['timings']['read_model_rebuild']));
+            // A lost response retried with the same signed request recovers in place too.
+            $retried = $s['writer']->finalizePreparedProfileName(['prepare_token' => str_repeat('0', 32)] + $prepared);
+            assertSame(true, $retried['recovered']);
+            assertSame('in_place', $retried['derived_path']);
+        }, function (array $s, string $step): void {});
+    }
+
+    /** Only pages that can show the renamed member are cleared; unrelated cached pages stay. */
+    public function testARenameClearsOnlyTheMembersPages(): void
+    {
+        $this->scenario(function (array $s, string $identity, string $name, array $prepared): void {
+            if ($name !== 'alpha-renamed') {
+                $s['writer']->finalizePreparedProfileName($prepared);
+                return;
+            }
+            $pdo = (new ReadModelConnection($s['db']))->open();
+            $own = $pdo->query("SELECT thread_id FROM posts WHERE author_identity_id = '{$identity}' AND post_id LIKE 'thread-%'")->fetchColumn();
+            $bravo = 'openpgp-' . substr($s['ids']['bravo'], 8);
+            $charlie = 'openpgp-' . substr($s['ids']['charlie'], 8);
+            $pages = [
+                '/index.html' => false, '/users/index.html' => false, '/recent/index.html' => false,
+                '/threads/' . $own . '.html' => false, '/profiles/openpgp-' . substr($identity, 8) . '.html' => false,
+                '/profiles/' . $bravo . '.html' => false, '/user/alpha.html' => false, '/user/alpha-renamed.html' => false,
+                '/tags/general.html' => false, '/offline/snapshot.sqlite3' => false,
+                '/threads/root-001.html' => true, '/posts/reply-001.html' => true,
+                '/profiles/' . $charlie . '.html' => true, '/docs/index.html' => true, '/user/charlie.html' => true,
+            ];
+            foreach (array_keys($pages) as $page) {
+                @mkdir(dirname($s['artifacts'] . $page), 0777, true);
+                file_put_contents($s['artifacts'] . $page, 'cached');
+            }
+            assertSame('in_place', $s['writer']->finalizePreparedProfileName($prepared)['derived_path']);
+            foreach ($pages as $page => $kept) {
+                assertSame($kept, is_file($s['artifacts'] . $page), $page . ($kept ? ' should stay' : ' should be cleared'));
+            }
+        }, function (array $s, string $step): void {});
+    }
+
+    /** A read model behind the repository falls back to a full rebuild and clears every page. */
+    public function testABehindReadModelFallsBackToARebuild(): void
+    {
+        $this->scenario(function (array $s, string $identity, string $name, array $prepared): void {
+            if ($name !== 'dora') {
+                $s['writer']->finalizePreparedProfileName($prepared);
+                return;
+            }
+            file_put_contents($s['root'] . '/behind.txt', "Committed outside the writer.\n");
+            SignedPostIdentityTest::helper('runCommand', $s['root'], 'git add behind.txt');
+            SignedPostIdentityTest::helper('runCommand', $s['root'], 'git commit -qm "Unindexed change"');
+            file_put_contents($s['artifacts'] . '/posts-unrelated.html', 'cached');
+            $result = $s['writer']->finalizePreparedProfileName($prepared);
+            assertSame('full_rebuild', $result['derived_path']);
+            assertSame('read model behind the repository', $result['fallback_reason']);
+            assertSame(false, is_file($s['artifacts'] . '/posts-unrelated.html'), 'full clearing');
+        }, function (array $s, string $step): void {});
+    }
+
     /**
      * Runs the four name saves in order, each through $save, then $check. Every step also
      * compares the read model with a fresh full rebuild of the same commit.
