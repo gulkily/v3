@@ -4,7 +4,7 @@ Debug mode: enabled ([debug log](./registration_speed_debug_log.md))
 Effort study: `v3/registration_speed` ([ledger](../effort_ledger/registration_speed.md))
 Extended estimates: enabled
 
-Status: Step 1 approved 2026-12-16 (Option A, commit `cd5bf83`); Step 2 approved 2026-12-16; Step 3 next.
+Status: Step 1 approved 2026-12-16 (Option A, commit `cd5bf83`); Step 2 approved 2026-12-16 (`60728ac`); Step 3 written, awaiting approval.
 
 **Cycle estimate: 0.50** (revised from 0.45; see the effort snapshot)
 

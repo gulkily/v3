@@ -34,3 +34,19 @@ Attribution: Claude · Model: claude-opus-5-5
 
 **Uncertain assessments**
 - The live check needs a fresh key on zenmemes.com, which leaves a test member behind; Step 3 should say who runs it and how the key is retired.
+
+## 2026-12-16T06:25Z — Step 3
+Attribution: Claude · Model: claude-opus-5-5
+
+**Necessary/useful instructions**
+- Step 3 "replay the known environment as acceptance": led to a live check that re-saves Claude's own name instead of creating a throwaway member, which also exercises the heaviest rename. Retain.
+- Shared standards "inspect existing surfaces": found `ReadModelSnapshot::differences` and `invalidateRemovedPost()`'s top-level/offline set to reuse, and that the prebuild catch-up deliberately falls back for names (`PrebuildSwitchTest`), now recorded as out of scope. Retain.
+
+**Redundant/unnecessary instructions**
+- None noted.
+
+**Inapplicable instructions**
+- Documentation-only scope fields.
+
+**Uncertain assessments**
+- Stage 3 may exceed 50 lines (two callers, a sync method, an invalidator method, tests); kept whole because splitting wiring from clearing would ship a save that clears nothing. Raised in the handoff.
