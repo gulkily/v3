@@ -63,9 +63,22 @@ $weekdays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 <?php if ($cell === null): ?>
             <td class="calendar-day calendar-day--outside"></td>
 <?php else: ?>
-<?php $shown = array_slice($cell['entries'], 0, $calendarEntriesPerCell); $more = count($cell['entries']) - count($shown); ?>
-            <td class="calendar-day calendar-day--<?= $e($cell['mark']) ?>" data-calendar-day="<?= $e($cell['date']) ?>" data-calendar-mark="<?= $e($cell['mark']) ?>">
-              <a class="calendar-day__number" href="<?= $e($calendarBase . '/' . $cell['date']) ?>" aria-label="<?= $e($cell['date'] . ($cell['mark'] === 'empty' ? '' : ', ' . $cell['mark'] . ', ' . count($cell['entries']) . (count($cell['entries']) === 1 ? ' event' : ' events'))) ?>"><?= (int) $cell['day'] ?><?php if ($cell['entries'] !== []): ?><span class="calendar-day__count" aria-hidden="true"><?= count($cell['entries']) ?></span><?php endif; ?></a>
+<?php
+  // One-word lowercase all-day events name the day (DayLabel); they sit beside the date, not in the event slots.
+  $labels = [];
+  $dayEvents = [];
+  foreach ($cell['entries'] as $entry) {
+      if (\ForumRewrite\Calendar\DayLabel::applies($entry, $threadTitle($entry))) {
+          $labels[] = $entry;
+      } else {
+          $dayEvents[] = $entry;
+      }
+  }
+  $shown = array_slice($dayEvents, 0, $calendarEntriesPerCell);
+  $more = count($dayEvents) - count($shown);
+?>
+            <td class="calendar-day calendar-day--<?= $e($cell['mark']) ?><?= $labels !== [] ? ' calendar-day--labelled' : '' ?>" data-calendar-day="<?= $e($cell['date']) ?>" data-calendar-mark="<?= $e($cell['mark']) ?>">
+              <a class="calendar-day__number" href="<?= $e($calendarBase . '/' . $cell['date']) ?>" aria-label="<?= $e($cell['date'] . ($cell['mark'] === 'empty' ? '' : ', ' . $cell['mark'] . ', ' . count($cell['entries']) . (count($cell['entries']) === 1 ? ' event' : ' events'))) ?>"><?= (int) $cell['day'] ?><?php if ($dayEvents !== []): ?><span class="calendar-day__count" aria-hidden="true"><?= count($dayEvents) ?></span><?php endif; ?></a><?php if ($labels !== []): ?> <span class="calendar-day__labels"><?php foreach ($labels as $labelIndex => $label): ?><?= $labelIndex > 0 ? ' ' : '' ?><a class="calendar-day__label" href="/threads/<?= $e($label['root_post_id']) ?>"><?= $e($threadTitle($label)) ?></a><?php endforeach; ?></span><?php endif; ?>
 <?php if ($shown !== []): ?>
               <ul class="calendar-day__entries">
 <?php foreach ($shown as $entry): ?>
