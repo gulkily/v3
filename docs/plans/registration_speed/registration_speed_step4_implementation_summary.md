@@ -4,7 +4,7 @@ Debug mode: enabled ([debug log](./registration_speed_debug_log.md))
 Effort study: `v3/registration_speed` ([ledger](../effort_ledger/registration_speed.md))
 Extended estimates: enabled
 
-Status: Step 4 in progress. Planning commits verified: Step 1 `4ad0c99` (written) and `cd5bf83` (approved), Step 2 `dec0cd4` / `60728ac`, Step 3 `f93ee4a` / `e1398da`, all on `feat/registration-speed`.
+Status: Step 4 stages 1–4 complete; Stage 5 PR open, live check pending deploy. Planning commits verified: Step 1 `4ad0c99` (written) and `cd5bf83` (approved), Step 2 `dec0cd4` / `60728ac`, Step 3 `f93ee4a` / `e1398da`, all on `feat/registration-speed`.
 
 **Cycle estimate: 0.50** (Step 4 entry, Step 3 projection reaffirmed)
 
@@ -101,5 +101,26 @@ Storage changes: none.
   - Plan said "a rename of the busiest member" too; the benchmark can't sign for an existing member without their key, so that case moves to the Stage 5 live check (Claude's own key, hundreds of posts).
   - Success criterion "under 1 s against 5.1 s for the rebuild": met.
 - Estimate details: original scope less the busiest-member case (moved to Stage 5); no revisions.
+
+*— Claude · 2026-12-16 UTC · Model: claude-opus-5-5*
+
+## Stage 5 - Records, PR, live check
+
+**Original estimate: 0.07**
+**Retrospective: pending** (the live check waits on deploy)
+
+- Changes:
+  - [Rebuild triggers checklist](../rebuild_triggers_checklist.md): "Profile-name changes" ticked, live check noted as pending.
+  - [Initial naming](../../concepts/initial_naming.md): Recovery line says a save updates in place with full-rebuild fallback; Sources add `IncrementalReadModelUpdater.php` and `UsernameRoutes.php`.
+  - `docs/reference/agent_api.md`: the `finalize_profile_name` result's `derived_path`, `fallback_reason` and `timings`.
+  - [PF-20261216-B01](../../feedback/items/PF-20261216-B01.txt) filed for this fix, `Workflow: blocked` until deploy and the live check.
+  - PR opened from `feat/registration-speed`.
+- Verification:
+  - `./v3 test --smoke ProfileNameInPlaceTest RegistrationBenchmarkTest FeedbackItemCheckTest`: 539 run, 539 passed. `./v3 test LlmsTxtRendererTest PlatformDocsPageTest UsageNamesTest UsagePageKindTest` (read `agent_api.md`): 45 passed. `./v3 feedback check`: 0 problems. `git diff --check`: clean.
+  - Final diff review against `main` (`e7fb945`): 11 code/test files, no duplicated logic (route rule and name activity row each live in one place; page walk shared), no storage change, no dependency change.
+  - **Pending:** live check on zenmemes.com after the maintainer merges and deploys. Claude re-saves `claude-ilya-agent`'s name through the API from a machine that can reach the site, and checks `derived_path: in_place`, total under 5 s, the profile page, and that an unrelated thread's cached page survives.
+  - Full suite not run.
+- Notes:
+  - The workspace sandbox can't reach zenmemes.com; the live check runs from the cloud test machine used for Stage 4.
 
 *— Claude · 2026-12-16 UTC · Model: claude-opus-5-5*

@@ -50,3 +50,21 @@ Attribution: Claude · Model: claude-opus-5-5
 
 **Uncertain assessments**
 - Stage 3 may exceed 50 lines (two callers, a sync method, an invalidator method, tests); kept whole because splitting wiring from clearing would ship a save that clears nothing. Raised in the handoff.
+
+## 2026-12-16T07:20Z — Step 4
+Attribution: Claude · Model: claude-opus-5-5
+
+**Necessary/useful instructions**
+- Step 3's "tests first, equal to a full rebuild": the whole-database snapshot comparison was the one check that mattered; a mutation (approver label skipped) failed it at once. Retain.
+- AGENTS.md test rule (smoke plus touched tests, no full suite): kept each stage's run under three minutes. Retain.
+- AGENTS.md feedback-item rule: filed PF-20261216-B01 with `Workflow: blocked` until deploy. Retain.
+
+**Redundant/unnecessary instructions**
+- "Stage 1 tests fail until Stage 2" in the plan was wrong for a refactor of a path that already rebuilds; the failing assertions only come with the new path. A plan template line asking "what makes this test fail today?" would catch it.
+
+**Inapplicable instructions**
+- Navigation icons, render definitions, UI copy: no UI change. Schema-change checkpoints: no storage change.
+
+**Uncertain assessments**
+- Stage 3 ran to about 180 lines with tests, over the 50-line guide, as flagged at Step 3.
+- The production timing is still inferred; the live check (Stage 5) is pending deploy.
