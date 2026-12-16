@@ -30,3 +30,23 @@ Storage changes: none.
 - Estimate details: original scope as planned; uncertainty low; no revisions.
 
 *— Claude · 2026-12-16 UTC · Model: claude-opus-5-5*
+
+## Stage 2 - In-place name update
+
+**Original estimate: 0.15**
+**Retrospective: 0.12**
+
+- Changes:
+  - `IncrementalReadModelUpdater::applyProfileName(string $identityId, string $commitSha): array`, one transaction: profile name, token, fallback label and name-history flag; author label on posts (reuses `linkIdentityPosts()`) and activity (reuses `linkIdentityActivity()`); `approved_by_label` on approvees; the "Changed username" activity row (deleted first, so a retry can't add it twice); routes for the old and new token through `UsernameRoutes::refresh()`; metadata. Returns timings plus what Stage 3 needs to clear pages: profile slug, old and new name, approvee slugs, thread IDs.
+  - `ProfileNames::activityRow()`: the rebuild and the in-place update build the name-change row in one place.
+  - `ensureUsernameRoute()` (identity link) now uses `UsernameRoutes::refresh()`. Before, a newcomer whose ID sorts first never took a shared name's route until the next rebuild; now it matches the rebuild.
+  - `ProfileNameInPlaceTest::testTheInPlaceUpdateEqualsARebuild` runs the four-step scenario through `applyProfileName()`.
+- Verification:
+  - `./v3 test --smoke ProfileNameInPlaceTest SingleRequestPostingTest ActivityProjectionTest ReadModelCatchUpTest PrebuildSwitchTest SignedPostIdentityTest WriteApiSmokeTest::testVerifiedProfileNamesWriteOneOrderedActivityRowEach`: 566 run, 566 passed.
+  - Mutation check: with the approver-label update disabled, the equality test fails on bravo's `approved_by_label`; restored.
+  - Full suite not run.
+- Notes:
+  - No other table copies the name: the whole-database snapshot comparison passed for all four steps.
+- Estimate details: original scope as planned; uncertainty (activity row commit SHA and order) resolved by the shared row builder; no revisions.
+
+*— Claude · 2026-12-16 UTC · Model: claude-opus-5-5*

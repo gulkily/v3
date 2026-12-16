@@ -6,6 +6,7 @@ require_once __DIR__ . '/SignedPostIdentityTest.php';
 require_once __DIR__ . '/Support/ReadModelSnapshot.php';
 
 use ForumRewrite\Canonical\CanonicalRecordRepository;
+use ForumRewrite\ReadModel\IncrementalReadModelUpdater;
 use ForumRewrite\ReadModel\ReadModelBuilder;
 use ForumRewrite\ReadModel\ReadModelConnection;
 use ForumRewrite\Support\FeatureFlags\FeatureFlagEvaluator;
@@ -36,6 +37,21 @@ final class ProfileNameInPlaceTest
                 assertSame($s['ids']['bravo'], $routes['bravo-two'], $step);
             }
         });
+    }
+
+    /** The in-place update alone, after the name is committed, leaves what a rebuild would. */
+    public function testTheInPlaceUpdateEqualsARebuild(): void
+    {
+        $this->scenario(function (array $s, string $identity, string $name, array $prepared): void {
+            $commit = $this->commitName($s, $prepared);
+            $result = (new IncrementalReadModelUpdater($s['db'], $s['root']))->applyProfileName($identity, $commit);
+            assertSame($name, $result['username']);
+            if ($name === 'alpha-renamed') {
+                assertSame('alpha', $result['previous_username']);
+                assertSame(1, count($result['approvee_slugs']), 'bravo was approved by alpha');
+                assertSame(true, count($result['thread_ids']) >= 2, 'its bootstrap and its thread');
+            }
+        }, function (array $s, string $step): void {});
     }
 
     /**
