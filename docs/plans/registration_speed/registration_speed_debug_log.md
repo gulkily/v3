@@ -18,3 +18,19 @@ Attribution: Claude · Model: claude-opus-5-5
 - Intake estimate could not be pristine: the cause had to be found before the scope existed. Recorded as exposed.
 - Production timing comes from record and metadata timestamps (name `Created-At` vs `rebuilt_at`), not from stage timings, because the name save returns none. Option A's first question proposes adding them.
 - zenmemes.com was unreachable from the workspace sandbox; the copy was downloaded and measured on a separate cloud machine. Its canonical files were committed as one Git commit, so history-dependent rebuild work (feature-flag replay) is cheaper there than on production.
+
+## 2026-12-16T06:05Z — Step 2
+Attribution: Claude · Model: claude-opus-5-5
+
+**Necessary/useful instructions**
+- Shared implementation standards, "identify all existing surfaces that already render the data": found three more copies of the name beyond profiles and post labels (`approved_by_label`, `activity.author_username_token`, name-change activity rows) and that the rebuild assigns shared-name routes by file order. Both raised the estimate. Retain.
+- Step 2 "Known user or environment": forced the DreamHost fallback and live-check evidence to be stated. Retain.
+
+**Redundant/unnecessary instructions**
+- None noted.
+
+**Inapplicable instructions**
+- Documentation-only scope fields: application change.
+
+**Uncertain assessments**
+- The live check needs a fresh key on zenmemes.com, which leaves a test member behind; Step 3 should say who runs it and how the key is retired.
