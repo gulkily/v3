@@ -114,7 +114,7 @@ Storage changes: none.
   - [Initial naming](../../concepts/initial_naming.md): Recovery line says a save updates in place with full-rebuild fallback; Sources add `IncrementalReadModelUpdater.php` and `UsernameRoutes.php`.
   - `docs/reference/agent_api.md`: the `finalize_profile_name` result's `derived_path`, `fallback_reason` and `timings`.
   - [PF-20261216-B01](../../feedback/items/PF-20261216-B01.txt) filed for this fix, `Workflow: blocked` until deploy and the live check.
-  - PR opened from `feat/registration-speed`.
+  - PR [#686](https://github.com/gulkily/v3/pull/686) opened from `feat/registration-speed`.
 - Verification:
   - `./v3 test --smoke ProfileNameInPlaceTest RegistrationBenchmarkTest FeedbackItemCheckTest`: 539 run, 539 passed. `./v3 test LlmsTxtRendererTest PlatformDocsPageTest UsageNamesTest UsagePageKindTest` (read `agent_api.md`): 45 passed. `./v3 feedback check`: 0 problems. `git diff --check`: clean.
   - Final diff review against `main` (`e7fb945`): 11 code/test files, no duplicated logic (route rule and name activity row each live in one place; page walk shared), no storage change, no dependency change.

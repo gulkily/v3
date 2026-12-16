@@ -17,3 +17,4 @@ Done when:
 Notes:
 2026-12-16: cause found: finalize_profile_name ran a full read-model rebuild inside the request and cleared every cached page. On zenmemes.com a name signed at 05:40:07 UTC finished rebuilding at 05:41:19. Plans: docs/plans/registration_speed/.
 2026-12-16: fixed on branch feat/registration-speed: the save updates the read model in place (equal to a full rebuild in tests) and clears only the member's pages, with the old rebuild as fallback. Benchmark on a zenmemes.com copy: 0.43-0.50 s against 21.6 s on main. Blocked on review, deploy and the live check (Stage 5 of the Step 4 summary).
+2026-12-16: PR #686 (https://github.com/gulkily/v3/pull/686) opened from feat/registration-speed.
