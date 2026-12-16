@@ -1228,14 +1228,10 @@ final class ReadModelBuilder
                 :bootstrap_post_id, :bootstrap_thread_id, :public_key, :bootstrap_username_token, :has_name_history
              )'
         );
-        $insertUsernameRoute = $pdo->prepare(
-            'INSERT INTO username_routes (username_token, identity_id) VALUES (:username_token, :identity_id)'
-        );
 
         $paths = $this->findRelativePaths('records/identity');
         $nameHistory = ProfileNames::history($this->repositoryRoot);
         $profiles = [];
-        $claimedUsernameTokens = [];
         foreach ($this->progressItems('parsing_identity_records', $paths) as $index => $relativePath) {
             $identity = $this->canonicalRepository->loadIdentity($relativePath);
             $publicKeyPath = 'records/public-keys/openpgp-' . $identity->signerFingerprint . '.asc';
@@ -1276,13 +1272,6 @@ final class ReadModelBuilder
             ];
 
             $insertProfile->execute($profile);
-            if (!isset($claimedUsernameTokens[$usernameToken])) {
-                $insertUsernameRoute->execute([
-                    'username_token' => $usernameToken,
-                    'identity_id' => $identity->identityId,
-                ]);
-                $claimedUsernameTokens[$usernameToken] = true;
-            }
 
             $profiles[$identity->identityId] = [
                 'identity_id' => $identity->identityId,
@@ -1293,6 +1282,7 @@ final class ReadModelBuilder
                 'bootstrap_thread_id' => $identity->bootstrapByThread,
             ];
         }
+        UsernameRoutes::rebuildAll($pdo);
 
         return $profiles;
     }
