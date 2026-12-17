@@ -1228,14 +1228,10 @@ final class ReadModelBuilder
                 :bootstrap_post_id, :bootstrap_thread_id, :public_key, :bootstrap_username_token, :has_name_history
              )'
         );
-        $insertUsernameRoute = $pdo->prepare(
-            'INSERT INTO username_routes (username_token, identity_id) VALUES (:username_token, :identity_id)'
-        );
 
         $paths = $this->findRelativePaths('records/identity');
         $nameHistory = ProfileNames::history($this->repositoryRoot);
         $profiles = [];
-        $claimedUsernameTokens = [];
         foreach ($this->progressItems('parsing_identity_records', $paths) as $index => $relativePath) {
             $identity = $this->canonicalRepository->loadIdentity($relativePath);
             $publicKeyPath = 'records/public-keys/openpgp-' . $identity->signerFingerprint . '.asc';
@@ -1276,13 +1272,6 @@ final class ReadModelBuilder
             ];
 
             $insertProfile->execute($profile);
-            if (!isset($claimedUsernameTokens[$usernameToken])) {
-                $insertUsernameRoute->execute([
-                    'username_token' => $usernameToken,
-                    'identity_id' => $identity->identityId,
-                ]);
-                $claimedUsernameTokens[$usernameToken] = true;
-            }
 
             $profiles[$identity->identityId] = [
                 'identity_id' => $identity->identityId,
@@ -1293,6 +1282,7 @@ final class ReadModelBuilder
                 'bootstrap_thread_id' => $identity->bootstrapByThread,
             ];
         }
+        UsernameRoutes::rebuildAll($pdo);
 
         return $profiles;
     }
@@ -1484,24 +1474,7 @@ final class ReadModelBuilder
         }
 
         foreach ($this->progressItems('writing_profile_name_activity', $this->profileNameActivityEvents) as $event) {
-            $author = $this->resolveActivityAuthor($pdo, $event['identity_id']);
-            $insertActivity([
-                'created_at' => $event['created_at'],
-                'kind' => 'profile_name_change',
-                'record_family' => 'profile_name',
-                'action_key' => $event['source_path'],
-                'post_id' => null,
-                'thread_id' => null,
-                'label' => 'Changed username from ' . $event['previous_username'] . ' to ' . $event['username'],
-                'board_tags_json' => '["identity","profile-name"]',
-                'author_identity_id' => $event['identity_id'],
-                'author_profile_slug' => $author['author_profile_slug'],
-                'author_username_token' => $author['author_username_token'],
-                'author_label' => $author['author_label'],
-                'author_is_approved' => $author['author_is_approved'],
-                'source_path' => $event['source_path'],
-                'source_commit_sha' => $event['source_commit_sha'],
-            ]);
+            $insertActivity(ProfileNames::activityRow($event, $this->resolveActivityAuthor($pdo, $event['identity_id'])));
         }
 
         $signedFeatureFlagEvents = $this->measure('derive_signed_flag_activity', fn () => $this->featureFlagChangeActivityEvents());

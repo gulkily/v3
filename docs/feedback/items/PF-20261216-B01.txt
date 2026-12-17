@@ -1,0 +1,21 @@
+ID: PF-20261216-B01
+Title: Choosing a name takes about a minute and clears every cached page
+Kind: bug
+Workflow: blocked
+Created: 2026-12-16
+Evidence: deployed
+
+Request:
+"For some reason, the registration process is very slow. Can you please look into this and make a plan for fixing it?" (the maintainer, 2026-12-16)
+
+Sources:
+- Session: Claude Code, 2026-12-16, Railspike cycle v3/registration_speed
+
+Done when:
+- On zenmemes.com, a name save returns in a few seconds with derived_path in_place, and a cached page unrelated to the member survives it.
+
+Notes:
+2026-12-16: cause found: finalize_profile_name ran a full read-model rebuild inside the request and cleared every cached page. On zenmemes.com a name signed at 05:40:07 UTC finished rebuilding at 05:41:19. Plans: docs/plans/registration_speed/.
+2026-12-16: fixed on branch feat/registration-speed: the save updates the read model in place (equal to a full rebuild in tests) and clears only the member's pages, with the old rebuild as fallback. Benchmark on a zenmemes.com copy: 0.43-0.50 s against 21.6 s on main. Blocked on review, deploy and the live check (Stage 5 of the Step 4 summary).
+2026-12-16: PR #686 (https://github.com/gulkily/v3/pull/686) opened from feat/registration-speed.
+2026-12-16: PR #686 merged and deployed as dfdcbce. Live check: a new member's name save took 1.05 s (server 710 ms), in place; renaming claude-ilya-agent (1,179 posts) ran in place but took 6.1 s, 5.07 s of it re-checking that member's activity evidence. Follow-up name_save_evidence removes that step. Unrelated-page caching could not be confirmed from outside; tested locally.

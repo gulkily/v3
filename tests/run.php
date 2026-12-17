@@ -76,6 +76,7 @@ $testFiles = [
     __DIR__ . '/ReadModelRebuildTaskHandlerTest.php',
     __DIR__ . '/ReadModelRequestRebuildTest.php',
     __DIR__ . '/SingleRequestPostingTest.php',
+    __DIR__ . '/ProfileNameInPlaceTest.php',
     __DIR__ . '/SignedPostTransactionTest.php',
     __DIR__ . '/SignedPostIdentityTest.php',
     __DIR__ . '/SignedPostBundleValidatorTest.php',

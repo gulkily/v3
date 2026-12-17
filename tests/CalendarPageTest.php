@@ -98,6 +98,40 @@ final class CalendarPageTest
         calendarAssertSame([], $this->marks($this->render($application, '/calendar/nothing-tagged', ['month' => '2026-11'])));
     }
 
+    public function testOneWordLowercaseAllDayEventsNameTheDayBesideTheDate(): void
+    {
+        [, $service, $application] = $this->environment();
+        $vera = $this->event($service, 'general', 'vera', 'Staying in Vera', '2026-11-10', '2026-11-11');
+        $digits = $this->event($service, 'general', 'somerville2', 'Second Somerville stay', '2026-11-12');
+        $timed = $this->event($service, 'general', 'standup', 'Morning standup', '2026-11-12', null, self::OPERATOR, '09:00');
+        $named = $this->event($service, 'general', 'Kendall', 'Capitalised, so an event', '2026-11-13');
+        $words = $this->event($service, 'general', 'kendall square', 'Two words, so an event', '2026-11-13');
+        for ($n = 1; $n <= 3; $n++) {
+            $this->event($service, 'general', 'Busy ' . $n, 'Same day', '2026-11-10');
+        }
+
+        $all = $this->render($application, '/calendar', ['month' => '2026-11']);
+
+        $first = $this->cell($all, '2026-11-10');
+        calendarAssertContains('<span class="calendar-day__labels"><a class="calendar-day__label" href="/threads/' . $vera . '">vera</a></span>', $first);
+        calendarAssertNotContains('<li class="calendar-entry"><a href="/threads/' . $vera . '"', $first);
+        calendarAssertSame(3, substr_count($first, '<li class="calendar-entry'));
+        calendarAssertNotContains('more</a>', $first);
+        calendarAssertContains('<span class="calendar-day__count" aria-hidden="true">3</span>', $first);
+        calendarAssertContains(', open, 4 events"', $first);
+        calendarAssertContains('href="/threads/' . $vera . '">vera</a>', $this->cell($all, '2026-11-11'));
+        calendarAssertNotContains('calendar-day__count', $this->cell($all, '2026-11-11'));
+
+        $twelfth = $this->cell($all, '2026-11-12');
+        calendarAssertContains('class="calendar-day__label" href="/threads/' . $digits . '">somerville2</a>', $twelfth);
+        calendarAssertContains('<li class="calendar-entry"><a href="/threads/' . $timed . '">standup</a></li>', $twelfth);
+
+        $thirteenth = $this->cell($all, '2026-11-13');
+        calendarAssertNotContains('calendar-day__labels', $thirteenth);
+        calendarAssertContains('href="/threads/' . $named . '">Kendall</a></li>', $thirteenth);
+        calendarAssertContains('href="/threads/' . $words . '">kendall square</a></li>', $thirteenth);
+    }
+
     public function testTodayLinkAndMarkAreLeftToTheViewersClock(): void
     {
         [, , $application] = $this->environment();

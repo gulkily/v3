@@ -50,7 +50,8 @@ table.calendar-grid td.calendar-day--confirmed,
 table.calendar-grid td.calendar-day--confirmed a,
 table.calendar-grid td.calendar-day--confirmed .meta,
 table.calendar-grid td.calendar-day--confirmed .calendar-entry__state,
-table.calendar-grid td.calendar-day--confirmed .calendar-day__count {
+table.calendar-grid td.calendar-day--confirmed .calendar-day__count,
+table.calendar-grid td.calendar-day--confirmed .calendar-day__label {
   color: var(--active-ink);
 }
 .calendar-day__number {
@@ -83,9 +84,34 @@ table.calendar-grid td.calendar-day--confirmed .calendar-day__count {
   box-shadow: inset 0 0 0 1px var(--active-line);
 }
 .calendar-day__entries,
-.calendar-day__more {
+.calendar-day__more,
+.calendar-day__labels {
   position: relative;
   z-index: 1;
+}
+/* A one-word lowercase all-day event names the day (DayLabel.php): small caps beside the
+   date, in the soft ink, so it reads as the day's name rather than a link. It still opens
+   its thread. */
+.calendar-day__labels {
+  font-family: var(--ui-font);
+  font-size: 0.7rem;
+  font-variant: small-caps;
+}
+/* A name too long for the square moves under the date whole, and is cut short there.
+   The table prefix outranks theme link colours, as the confirmed rule above does. */
+table.calendar-grid .calendar-day__label {
+  display: inline-block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: bottom;
+  color: var(--ink-soft);
+  text-decoration: none;
+}
+table.calendar-grid .calendar-day__label:hover,
+table.calendar-grid .calendar-day__label:focus-visible {
+  text-decoration: underline;
 }
 .calendar-day__count {
   display: none;
@@ -163,6 +189,20 @@ table.calendar-grid td.calendar-day--confirmed .calendar-day__count {
   .calendar-day__more {
     display: none;
   }
+  /* The day's name is one tiny line under the number (and its count); a tap opens the day. */
+  .calendar-day--labelled .calendar-day__number {
+    min-height: 0;
+  }
+  .calendar-day__labels {
+    display: block;
+    margin-top: 0.1rem;
+    font-size: calc(0.45rem * var(--table-zoom, 1));
+    line-height: 1.1;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    pointer-events: none;
+  }
 
   .calendar--titles .calendar-grid th {
     padding: 0 0.15rem 0.2rem;
@@ -182,6 +222,11 @@ table.calendar-grid td.calendar-day--confirmed .calendar-day__count {
   /* The titles say what is on; the count would only repeat it. */
   .calendar--titles .calendar-day__count {
     display: none;
+  }
+  /* With titles on, the name takes its own line under the number, above the titles. */
+  .calendar--titles .calendar-day__labels {
+    margin-top: 0.05rem;
+    font-size: calc(0.3rem * var(--table-zoom, 1));
   }
   .calendar--titles .calendar-day__entries {
     display: block;
