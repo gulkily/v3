@@ -23,10 +23,12 @@ final class AboutPageController
     /**
      * @param \Closure(string, array<string, mixed>, string, string, string[]): string $renderPageTemplate
      * @param array<string, bool> $features Whether each feature an About link can require is on, by `requires` value
+     * @param ?string $sourceRepositoryUrl SourceRepository::url(): listed under Find us as "Source code"; null hides it
      */
     public function __construct(
         private readonly \Closure $renderPageTemplate,
         private readonly array $features = [],
+        private readonly ?string $sourceRepositoryUrl = null,
     ) {
     }
 
@@ -35,6 +37,9 @@ final class AboutPageController
         $aboutContent = ProfilePresentationContent::about(SiteProfileRegistry::active());
         if ($aboutContent['variant'] === 'short') {
             $aboutContent['advancedLinks'] = $this->availableLinks($aboutContent['advancedLinks']);
+        }
+        if ($this->sourceRepositoryUrl !== null) {
+            $aboutContent['socialLinks'][] = ['label' => 'Source code', 'url' => $this->sourceRepositoryUrl];
         }
 
         return ($this->renderPageTemplate)(

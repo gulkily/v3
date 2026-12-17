@@ -67,8 +67,9 @@ final class ProfilePresentationContentTest
                 assertStringContains('<ol class="docs-flow" aria-label="' . htmlspecialchars($profile['displayName'], ENT_QUOTES) . ' public architecture">', $docs);
                 assertSame($profileId === 'chouse', str_contains($about, 'Hackable by design'));
                 $short = in_array($profileId, ['plain', 'mitrapclub', 'jetlag'], true);
-                // Social links come with the sites that have them; plain has none.
-                assertSame(in_array($profileId, ['mitrapclub', 'jetlag'], true), str_contains($about, 'data-about-section="social-links"'));
+                // Every site lists its source code under Find us (FORUM_SOURCE_REPOSITORY_URL's default here), after its own links.
+                assertStringContains('data-about-section="social-links"', $about);
+                assertStringContains('<li><a href="https://github.com/gulkily/v3">Source code</a></li>', $about);
                 assertSame($profileId === 'plain', str_contains($about, 'This is a discussion board.'));
                 assertSame(true, str_contains($about, 'data-about-section="intro"'));
                 assertSame(!$short, str_contains($about, 'data-about-section="graph"'));
@@ -78,6 +79,27 @@ final class ProfilePresentationContentTest
                 putenv('FORUM_SITE_ID');
             }
         }
+    }
+
+    public function testAboutHidesSourceCodeWhenTheSettingIsBlank(): void
+    {
+        $links = static function (?string $url): array {
+            $controller = new \ForumRewrite\Http\AboutPageController(
+                static fn (string $template, array $data): string => json_encode($data['aboutContent']['socialLinks']),
+                [],
+                $url,
+            );
+            putenv('FORUM_SITE_ID=zenmemes');
+            try {
+                return json_decode($controller->render(), true);
+            } finally {
+                putenv('FORUM_SITE_ID');
+            }
+        };
+
+        assertSame([['label' => 'Source code', 'url' => 'https://example.org/code']], $links('https://example.org/code'));
+        assertSame([], $links(null));
+        assertSame(null, \ForumRewrite\Support\SourceRepository::url(['FORUM_SOURCE_REPOSITORY_URL' => '']));
     }
 
     private function render(string $path): string

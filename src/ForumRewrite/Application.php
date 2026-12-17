@@ -2334,7 +2334,7 @@ final class Application
             'backup' => $flags->isEnabled(\ForumRewrite\Support\FeatureFlags\FeatureFlagRegistry::TEXT_BACKUP_ENABLED)
                 || $flags->isEnabled(\ForumRewrite\Support\FeatureFlags\FeatureFlagRegistry::IMAGE_BACKUP_ENABLED),
             'agent' => $this->renderer()->agentPageEnabled(),
-        ]))->render();
+        ], \ForumRewrite\Support\SourceRepository::fromProjectRoot($this->projectRoot)))->render();
     }
 
     private function activityPageController(): ActivityPageController
