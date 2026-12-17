@@ -366,8 +366,14 @@ POST /api/prepare_profile_name  author_identity_id=openpgp:<fingerprint> usernam
   -> {"status":"ok","prepare_token":"…","record_path":"records/profile-names/profile-name-….txt","canonical_record":"…","expires_at":"…"}
 POST /api/finalize_profile_name  prepare_token, canonical_record, detached_signature,
   record_path, author_identity_id
-  -> {"status":"ok","identity_id":"openpgp:…","username":"<name>","commit_sha":"…"}
+  -> {"status":"ok","identity_id":"openpgp:…","username":"<name>","commit_sha":"…",
+      "derived_path":"in_place"}
 ```
+
+`derived_path` is `in_place` when the site updated the name without a rebuild,
+or `full_rebuild` with a `fallback_reason` (for example when the site was
+behind its repository). Stage timings come in the `Server-Timing` response
+header, in milliseconds, as for the other write endpoints.
 
 ## Signing
 

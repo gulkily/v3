@@ -17,7 +17,7 @@ try {
     foreach (array_slice($argv, 1) as $argument) {
         if ($argument === '--help') {
             echo "Usage: php scripts/benchmark_profile_registration.php --repository-root=PATH --database-path=PATH --output-dir=NEW_PATH [--site=qdb] [--rebuild-copy]\n";
-            echo "Runs fresh signed registration and historical identity linking in separate clones. Writes report.json; preserves source inputs.\n";
+            echo "Runs fresh signed registration, historical identity linking and a new key's name save in separate clones. Writes report.json; preserves source inputs.\n";
             exit(0);
         }
         if ($argument === '--rebuild-copy') {
@@ -87,7 +87,7 @@ try {
     ];
     $source = null;
     file_put_contents($output . '/report.json', json_encode($report, JSON_PRETTY_PRINT | JSON_THROW_ON_ERROR) . "\n");
-    foreach (['fresh_signed', 'historical_link'] as $case) {
+    foreach (['fresh_signed', 'historical_link', 'name_save'] as $case) {
         fwrite(STDERR, 'Preparing ' . $case . "...\n");
         $caseRoot = $output . '/' . $case;
         mkdir($caseRoot, 0700);
@@ -116,7 +116,20 @@ try {
         $gpg = ['gpg', '--homedir', $home, '--batch', '--pinentry-mode', 'loopback', '--passphrase', ''];
         benchmarkCommand([...$gpg, '--quick-generate-key', 'registration-benchmark <benchmark@example.invalid>', 'ed25519', 'sign', '0'], $caseRoot);
         $publicKey = benchmarkCommand([...$gpg, '--armor', '--export'], $caseRoot);
-        $service = new LocalWriteService($repository, $database, $caseRoot . '/artifacts', new CanonicalRecordRepository($repository));
+        $service = new LocalWriteService($repository, $database, $caseRoot . '/artifacts', new CanonicalRecordRepository($repository),
+            featureFlags: new ForumRewrite\Support\FeatureFlags\FeatureFlagEvaluator(new ForumRewrite\Support\FeatureFlags\FeatureFlagRegistry(),
+                [ForumRewrite\Support\FeatureFlags\FeatureFlagRegistry::USERNAME_CHANGES_ENABLED => true]));
+        $sign = function (string $text) use ($gpg, $caseRoot): string {
+            file_put_contents($caseRoot . '/canonical.txt', $text);
+            @unlink($caseRoot . '/signature.asc');
+            benchmarkCommand([...$gpg, '--armor', '--detach-sign', '--output', $caseRoot . '/signature.asc', $caseRoot . '/canonical.txt'], $caseRoot);
+            return file_get_contents($caseRoot . '/signature.asc');
+        };
+        $named = null;
+        if ($case === 'name_save') {
+            // Untimed setup: the key registers first; the measured part is choosing its name.
+            $named = $service->linkIdentity(['public_key' => $publicKey])['identity_id'];
+        }
         $pdo = new PDO('sqlite:' . $database);
         $before = benchmarkCounts($pdo);
         $anchor = $pdo->query("SELECT post_id FROM posts WHERE author_identity_id IS NULL AND parent_id IS NULL ORDER BY sequence_number LIMIT 1")->fetchColumn();
@@ -135,6 +148,10 @@ try {
                 'canonical_record' => $prepared['canonical_record'],
                 'detached_signature' => file_get_contents($caseRoot . '/signature.asc'),
             ]);
+        } elseif ($case === 'name_save') {
+            $prepared = $service->prepareProfileName(['author_identity_id' => $named, 'username' => 'benchmark-name']);
+            $result = $service->finalizePreparedProfileName($prepared + ['author_identity_id' => $named,
+                'detached_signature' => $sign($prepared['canonical_record'])]);
         } else {
             if ($anchor === false) {
                 throw new RuntimeException('Historical case requires an existing anonymous root post.');
@@ -146,7 +163,8 @@ try {
         $pdo->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_ASSOC);
         $after = benchmarkCounts($pdo);
         $afterMetadata = ReadModelMetadata::readMetadata($pdo);
-        if ($after['profiles'] !== $before['profiles'] + 1 || $afterMetadata['repository_head'] !== $result['commit_sha']
+        $expectedProfiles = $before['profiles'] + ($case === 'name_save' ? 0 : 1);
+        if ($after['profiles'] !== $expectedProfiles || $afterMetadata['repository_head'] !== $result['commit_sha']
             || $pdo->query('PRAGMA quick_check')->fetchColumn() !== 'ok') {
             throw new RuntimeException('Registration postconditions failed.');
         }
@@ -157,6 +175,7 @@ try {
             'preparation_timings_ms' => $case === 'fresh_signed' ? $prepared['timings'] : null,
             'counts_before' => $before, 'counts_after' => $after,
             'rebuild_reason' => $afterMetadata['rebuild_reason'],
+            'derived_path' => $result['derived_path'] ?? null,
             'process_peak_memory_bytes' => memory_get_peak_usage(true),
             'quick_check' => 'ok',
         ];
