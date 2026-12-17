@@ -39,3 +39,7 @@
 .about-section[data-about-section="hackable"] h2::before {
   --about-glyph: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'><path d='M8 5L3.5 10 8 15M12 5l4.5 5-4.5 5M11 3.5L9 16.5' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg>");
 }
+
+.about-section[data-about-section="social-links"] h2::before {
+  --about-glyph: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'><path d='M8.6 11.4a3.2 3.2 0 0 0 4.5 0l3-3a3.2 3.2 0 0 0-4.5-4.5l-1.3 1.3M11.4 8.6a3.2 3.2 0 0 0-4.5 0l-3 3a3.2 3.2 0 0 0 4.5 4.5l1.3-1.3' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round'/></svg>");
+}

@@ -6,7 +6,8 @@ namespace ForumRewrite\Support;
 
 /**
  * Where this instance's application code lives, so agents can find it from
- * /llms.txt and the /api/ index instead of crawling site content.
+ * /llms.txt and the /api/ index instead of crawling site content, and people
+ * from the About page's Find us list.
  * FORUM_SOURCE_REPOSITORY_URL overrides the schema default; an empty value
  * hides the link. Only a plain https:// URL is published, because the value
  * is rendered into agent instructions.

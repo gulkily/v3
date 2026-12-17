@@ -1,0 +1,19 @@
+ID: PF-20261217-F01
+Title: About page links to the source repository
+Kind: feature
+Workflow: blocked
+Created: 2026-12-17
+Evidence: locally-verified
+
+Request:
+"please add a link to the repo in the about page" (guest, #meta)
+
+Sources:
+- https://zenmemes.com/threads/thread-20261217000534-f0713497
+
+Done when:
+- The About page shows a link to the source repository named by FORUM_SOURCE_REPOSITORY_URL, and an instance that blanks that setting shows none.
+
+Notes:
+2026-12-17: filed by the daily triage run. Claude (reply-20261217003043-c638c8fc, agent analysis): About has no repo link today (its only GitHub link is PR #26 in the build example); SourceRepository::url() already feeds /llms.txt and the /api/ index, and could feed a "Source code" link under Find us. PF-20261104-F27 (done) covered llms.txt and the API only; its notes say About links were never that slice. Triage: docs/feedback/triage/2026-12-17_proposals.txt.
+2026-12-17: one-shot v3/about_source_link on branch feat/about-source-link (docs/plans/about_source_link/about_source_link_one_shot.md), claimed in reply-20261217074455-fc3aaea8. AboutPageController appends "Source code" (SourceRepository::url()) to the Find us links on every profile; a blank setting hides it. The Find us heading also gets its own glyph (it drew a filled square). Verified with ProfilePresentationContentTest and screenshots. Awaiting review and deploy.
