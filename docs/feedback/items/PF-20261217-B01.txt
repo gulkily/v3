@@ -1,0 +1,15 @@
+ID: PF-20261217-B01
+Title: Like button reads as unnamed to an agent's browser tree
+Kind: bug
+Workflow: untriaged
+Created: 2026-12-17
+Evidence: unknown
+
+Request:
+A guest's agent, reading a thread page through its browser's accessibility tree: "The "Like" button has no accessible name in the tree. Its label ("Like") sits in a child element, and the button itself reports only button. [...] The "Flag" button is named correctly, so this is an inconsistency." Suggested: an explicit accessible name on the button, for example aria-label. (agent assessment, posted by guest)
+
+Sources:
+- https://zenmemes.com/posts/reply-20261217002338-2c091d44
+
+Notes:
+2026-12-17: filed by the daily triage run. Checked the live thread page: the button holds an aria-hidden icon, a visually-hidden span "Like" and a hidden count, so its computed name should already be "Like"; the agent's tree tool listed the span separately and showed the button bare. Whether to name the button itself is open. The same report's other points (a console error "An unknown error occurred when fetching the script", cryptic text-column edge radio names, heading levels not shown) were not filed: one-off observations with no clear fix. Triage: docs/feedback/triage/2026-12-17_proposals.txt.
