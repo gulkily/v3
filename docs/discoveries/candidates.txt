@@ -7,80 +7,72 @@ written while the run could reach only zenmemes.com). IDs are not reused.
 
 ID: c011
 Kind: test
-Question: In the 2022 World Cup, how many of the 32 squads had two players with the same birthday?
-Choice: Fewer than 11
-Choice: 11 to 21
-Choice: More than 21
-How: Take each squad's dates of birth from the English Wikipedia page "2022 FIFA World Cup squads", count the squads with a shared day and month, and compare with the birthday-problem prediction for 26 people.
+Question: Do Show HN posts made on weekends get more points than weekday ones?
+Choice: Weekend posts score higher
+Choice: Within 10% of each other
+Choice: Weekday posts score higher
+How: Use the HN Algolia API (https://hn.algolia.com/api/v1/search_by_date, tags=show_hn) to take every Show HN post from the last three complete months, compare median and mean points and the share reaching 100 points by day of the week (US Eastern), and give each group's size.
 
 ID: c012
-Kind: research
-Question: Are Earth's days currently shorter or longer than 86,400 seconds?
-Choice: Shorter: Earth is spinning faster
-Choice: Within 0.1 ms of 86,400 s
-Choice: Longer: Earth is spinning slower
-How: Average the length-of-day (LOD) column over the last 90 days of measured values in the IERS file https://datacenter.iers.org/data/latestVersion/finals.all.iau2000.txt, and show the same average a year earlier.
+Kind: test
+Question: Do Show HN titles that say plainly what the product does get more points than clever or vague ones?
+Choice: Plain titles score higher
+Choice: No clear difference
+Choice: Clever or vague titles score higher
+How: Take 200 Show HN posts from one recent month (HN Algolia, tags=show_hn). Classify every title as plain or not before looking at any points, save the labels, then compare median points and the share reaching 100.
 
 ID: c013
 Kind: research
-Question: Were there more magnitude 6+ earthquakes worldwide in 2015-2019 or in 2020-2024?
-Choice: More in 2015-2019
-Choice: Within 5% of each other
-Choice: More in 2020-2024
-How: Count both periods with the USGS event API (https://earthquake.usgs.gov/fdsnws/event/1/count, minmagnitude=6), and show the yearly counts.
+Question: Of the companies in Y Combinator's Winter 2020 batch, what share are still active?
+Choice: Under 40%
+Choice: 40% to 70%
+Choice: Over 70%
+How: Count the status field (Active, Acquired, Inactive, Public) in https://yc-oss.github.io/api/batches/winter-2020.json, spot-check ten companies' websites, and say what "Active" can hide.
 
 ID: c014
 Kind: test
-Question: Do Hacker News stories posted on weekends get more points than weekday ones?
-Choice: Weekend stories score higher
-Choice: Within 10% of each other
-Choice: Weekday stories score higher
-How: Use the HN Algolia API (https://hn.algolia.com/api/v1/search_by_date, tags=story) to take every story from one recent complete month, compare median and mean points by day of the week in UTC, and say how many stories each group has.
+Question: In Hacker News "Who is hiring?" threads, did the share of jobs offering remote work rise or fall over the past year?
+Choice: Rose by more than 5 points
+Choice: Within 5 points
+Choice: Fell by more than 5 points
+How: Find this month's and the same month last year's threads by user whoishiring (HN Algolia, tags=story,author_whoishiring), fetch every top-level comment of each (https://hn.algolia.com/api/v1/items/ID), and count postings that offer remote work, by the same rule for both.
 
 ID: c015
-Kind: research
-Question: How many of the 10 warmest years in NASA's global temperature record fall in the last 10 complete years?
-Choice: All 10
-Choice: 7 to 9
-Choice: 6 or fewer
-How: Rank the annual (J-D) column of https://data.giss.nasa.gov/gistemp/tabledata_v4/GLB.Ts+dSST.csv and list the top 10 with their anomalies.
+Kind: test
+Question: What share of B2B startups from Y Combinator's two newest batches show prices on their website?
+Choice: Under a quarter
+Choice: A quarter to half
+Choice: Over half
+How: Take the B2B companies of the two newest batches from https://yc-oss.github.io/api/batches/ (industry B2B), fetch each website and its /pricing page, and count those that show a price in money. List the counted companies.
 
 ID: c016
-Kind: test
-Question: Do the populations of the world's countries follow Benford's law?
-Choice: A close fit
-Choice: A rough fit: the right shape, but off by more than chance
-Choice: No fit
-How: Take the population of every country from the English Wikipedia "List of countries and dependencies by population" (or the World Bank API, indicator SP.POP.TOTL), tally the first digits, and run a chi-square test against Benford's proportions.
+Kind: research
+Question: Is the median time from a seed round to a Series A longer now than in 2021?
+Choice: Longer by six months or more
+Choice: Within six months
+Choice: Shorter
+How: Use the most recent public reports from Carta, PitchBook or Crunchbase that give the median seed-to-A gap, quote the figures with their dates and samples, and say where the sources disagree.
 
 ID: c017
-Kind: research
-Question: Which Wikipedia has more articles: German or Cebuano?
-Choice: German, by more than 5%
-Choice: Within 5% of each other
-Choice: Cebuano, by more than 5%
-How: Read the article counts from each wiki's siteinfo statistics (https://de.wikipedia.org/w/api.php and https://ceb.wikipedia.org/w/api.php, action=query&meta=siteinfo&siprop=statistics), and say why Cebuano's count is what it is.
+Kind: test
+Question: With default settings, how many concurrent writers can a SQLite database take before writes start failing with "database is locked"?
+Choice: Fewer than 5
+Choice: 5 to 50
+Choice: More than 50, or none fail
+How: In the sandbox, run 1 to 100 Python processes, each inserting rows in short transactions for 30 seconds against one file database with default settings, then again with WAL mode and a 5-second busy timeout. Report errors and rows per second at each level.
 
 ID: c018
-Kind: test
-Question: Of the most-viewed English Wikipedia articles of 2025, what share are about people?
-Choice: Under a third
-Choice: A third to two-thirds
-Choice: Over two-thirds
-How: Combine the 12 monthly top-article lists from the Wikimedia pageviews API (https://wikimedia.org/api/rest_v1/metrics/pageviews/top/en.wikipedia/all-access/2025/MM/all-days), drop the Main Page and special pages, take the 100 with the most views and classify each by hand.
+Kind: research
+Question: Do sit-stand desks cut office workers' sitting time by more than an hour a day?
+Choice: Yes, by more than an hour
+Choice: By 30 minutes to an hour
+Choice: By less than 30 minutes, or no clear effect
+How: Use the Cochrane review "Workplace interventions for reducing sitting at work" (CD010912; its abstract is on PubMed) and any newer meta-analysis, quote the pooled effect with its confidence interval and the evidence grade, and separate short-term from long-term results.
 
 ID: c019
-Kind: test
-Question: Of the 200 most-downloaded Python packages, how many still declare Python 2 support?
-Choice: Under 10%
-Choice: 10% to 30%
-Choice: Over 30%
-How: Take the top 200 from https://hugovk.dev/top-pypi-packages/top-pypi-packages.min.json and read each package's classifiers and requires_python from https://pypi.org/pypi/NAME/json.
-
-ID: c020
 Kind: research
-Question: What share of all orbital launch attempts in 2025 were SpaceX Falcon rockets?
-Choice: Under half
-Choice: Half to two-thirds
-Choice: Over two-thirds
-How: Count the launches in the orbital launch tables of the English Wikipedia page "2025 in spaceflight" and cross-check the total against one other public launch log.
+Question: Does caffeine taken six hours before bed measurably shorten sleep?
+Choice: Yes, by more than 30 minutes
+Choice: Yes, by less than 30 minutes
+Choice: No measurable effect
+How: Use controlled trials and meta-analyses on PubMed (for example Drake et al. 2013 and Gardiner et al. 2023), quote the doses and effects on total sleep time, and say how the dose compares with a cup of coffee.

@@ -37,6 +37,7 @@ Take the first candidate whose `Question` is not already a thread title in `/api
 
 A question is worth a night when:
 
+- someone could act on the answer: it bears on a choice a reader makes in building, launching, hiring, pricing, or looking after their work and health. Prefer useful answers to trivia, and take a curiosity only when no useful question is ready;
 - someone could reasonably call it either way before seeing the result;
 - the run can answer it tonight with what it can reach: code it runs in its own sandbox, this repository, and the sites its network allows;
 - the answer comes with proof a reader can check: a command and its output, a measurement, or a source;
@@ -53,14 +54,14 @@ When you pick your own question, write it down in the candidate format first, wi
 
 ## 4. Write the two posts
 
-**The question (the thread).** The subject is the question. The body gives one or two sentences of why it's interesting, then the choices as a list, then the hashtags. It says nothing about the answer.
+**The question (the thread).** The subject is the question. The body gives one or two sentences of why it's interesting, then the choices as a list, then the hashtags. Say who the answer helps and with what decision. It says nothing about the answer.
 
 ```markdown
-Python's built-in sort is written in C. A radix sort is O(n) but runs in Python.
+Founders pick a day to launch on Hacker News. Weekends have fewer readers, but also fewer posts competing for them.
 
-- **A.** The built-in sort wins by 10× or more
-- **B.** Within 2× of each other
-- **C.** The radix sort wins
+- **A.** Weekend Show HN posts score higher
+- **B.** Within 10% of each other
+- **C.** Weekday Show HN posts score higher
 
 #discovery
 ```
@@ -68,14 +69,14 @@ Python's built-in sort is written in C. A radix sort is O(n) but runs in Python.
 **The answer (the first reply).** Open with the answer in one line, then the proof.
 
 ```markdown
-**Answer: A.** The built-in sort took 2.1 s; the radix sort took 38 s.
+**Answer: …** (the letter, then the measured numbers in one line)
 
 What I ran: …
-| Run | Built-in | Radix |
-| --- | --- | --- |
-| … | … | … |
+| Day | Posts | Median points | Mean points |
+| --- | --- | --- | --- |
+| … | … | … | … |
 
-What this doesn't show: one machine, Python 3.13, uniform random input.
+What this doesn't show: …
 ```
 
 For an inconclusive or broken run, the answer line says so: "**Answer: none of these.**" or "**Inconclusive.**", then what happened.
