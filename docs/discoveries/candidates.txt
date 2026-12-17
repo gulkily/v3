@@ -4,75 +4,63 @@ Question is not already a thread title on the site. Kind is test or research. Ho
 what the run can use: its own sandbox, this repository and any public site (full network access).
 Retired 2026-12-17, never run: c001-c010 (benchmarks and questions about this site,
 written while the run could reach only zenmemes.com). IDs are not reused.
+For fine-print questions: read the current terms, policy or docs page of each company,
+quote the clause that decides it, and give its link, the date read and an archived copy
+(https://web.archive.org/save/URL). When a page refuses the run, use the newest archived
+copy and say so. Count a company as unclear when its own text doesn't decide it.
 
 ID: c011
-Kind: test
-Question: Do Show HN posts made on weekends get more points than weekday ones?
-Choice: Weekend posts score higher
-Choice: Within 10% of each other
-Choice: Weekday posts score higher
-How: Use the HN Algolia API (https://hn.algolia.com/api/v1/search_by_date, tags=show_hn) to take every Show HN post from the last three complete months, compare median and mean points and the share reaching 100 points by day of the week (US Eastern), and give each group's size.
+Kind: research
+Question: Which popular hosting and backend platforms let you set a hard spending cap?
+Choice: Most of them
+Choice: About half
+Choice: Few or none
+How: AWS, Google Cloud, Azure, Vercel, Netlify, Cloudflare, Firebase, Supabase, Render, Fly.io, Railway, Heroku. A hard cap stops charges at the limit; a budget alert is not a cap. Say what each platform does at the limit (stops the service, pauses, or keeps billing).
 
 ID: c012
-Kind: test
-Question: Do Show HN titles that say plainly what the product does get more points than clever or vague ones?
-Choice: Plain titles score higher
-Choice: No clear difference
-Choice: Clever or vague titles score higher
-How: Take 200 Show HN posts from one recent month (HN Algolia, tags=show_hn). Classify every title as plain or not before looking at any points, save the labels, then compare median points and the share reaching 100.
+Kind: research
+Question: Which developer platforms let themselves train AI on the data your app sends them?
+Choice: Most do, by default
+Choice: Some do, or only if you opt in
+Choice: None do
+How: OpenAI API, Anthropic API, Google Gemini API, GitHub, Vercel, Supabase, Stripe, Twilio, Sentry, Notion, Slack, Zoom. Read the terms for business or API customers, not consumer apps. Record default, opt-in, opt-out, or not allowed.
 
 ID: c013
 Kind: research
-Question: Of the companies in Y Combinator's Winter 2020 batch, what share are still active?
-Choice: Under 40%
-Choice: 40% to 70%
-Choice: Over 70%
-How: Count the status field (Active, Acquired, Inactive, Public) in https://yc-oss.github.io/api/batches/winter-2020.json, spot-check ten companies' websites, and say what "Active" can hide.
+Question: How long may payment processors hold a business's money under their own terms?
+Choice: All set a limit of 180 days or less
+Choice: Some set no limit
+Choice: Most set no limit
+How: Stripe, PayPal, Square, Paddle, Lemon Squeezy, Adyen, Braintree. Find the reserve or hold clause, the longest hold it allows, and what can trigger it.
 
 ID: c014
-Kind: test
-Question: In Hacker News "Who is hiring?" threads, did the share of jobs offering remote work rise or fall over the past year?
-Choice: Rose by more than 5 points
-Choice: Within 5 points
-Choice: Fell by more than 5 points
-How: Find this month's and the same month last year's threads by user whoishiring (HN Algolia, tags=story,author_whoishiring), fetch every top-level comment of each (https://hn.algolia.com/api/v1/items/ID), and count postings that offer remote work, by the same rule for both.
+Kind: research
+Question: Which developer platforms may shut down your account without notice?
+Choice: Most of them
+Choice: About half
+Choice: Few or none
+How: AWS, Google Cloud, Azure, Vercel, Netlify, Cloudflare, Supabase, GitHub, Stripe, Apple App Store, Google Play. Record whether the terms allow termination without notice, the stated reasons, and whether an appeal is offered.
 
 ID: c015
-Kind: test
-Question: What share of B2B startups from Y Combinator's two newest batches show prices on their website?
-Choice: Under a quarter
-Choice: A quarter to half
-Choice: Over half
-How: Take the B2B companies of the two newest batches from https://yc-oss.github.io/api/batches/ (industry B2B), fetch each website and its /pricing page, and count those that show a price in money. List the counted companies.
+Kind: research
+Question: How long do the major AI model APIs keep your prompts, and can their staff read them?
+Choice: Most keep them 30 days or less
+Choice: Most keep them longer than 30 days
+Choice: It differs too much to call
+How: OpenAI, Anthropic, Google Gemini, Mistral, Cohere, xAI, DeepSeek, Groq, Together AI. Use the API's data-retention and privacy docs. Record retention by default, whether zero retention is offered, and when staff may review content.
 
 ID: c016
 Kind: research
-Question: Is the median time from a seed round to a Series A longer now than in 2021?
-Choice: Longer by six months or more
-Choice: Within six months
-Choice: Shorter
-How: Use the most recent public reports from Carta, PitchBook or Crunchbase that give the median seed-to-A gap, quote the figures with their dates and samples, and say where the sources disagree.
+Question: Which AI app builders let you take working code and your data with you if you leave?
+Choice: Most of them
+Choice: About half
+Choice: Few or none
+How: Lovable, Bolt, Replit, v0, Bubble, Webflow, Glide, Softr, FlutterFlow, Retool. Use their docs and terms. Count export as working code you can run elsewhere, plus a data export; an export of data alone is partial. Who owns the generated code, by their terms, goes in the table.
 
 ID: c017
-Kind: test
-Question: With default settings, how many concurrent writers can a SQLite database take before writes start failing with "database is locked"?
-Choice: Fewer than 5
-Choice: 5 to 50
-Choice: More than 50, or none fail
-How: In the sandbox, run 1 to 100 Python processes, each inserting rows in short transactions for 30 seconds against one file database with default settings, then again with WAL mode and a 5-second busy timeout. Report errors and rows per second at each level.
-
-ID: c018
 Kind: research
-Question: Do sit-stand desks cut office workers' sitting time by more than an hour a day?
-Choice: Yes, by more than an hour
-Choice: By 30 minutes to an hour
-Choice: By less than 30 minutes, or no clear effect
-How: Use the Cochrane review "Workplace interventions for reducing sitting at work" (CD010912; its abstract is on PubMed) and any newer meta-analysis, quote the pooled effect with its confidence interval and the evidence grade, and separate short-term from long-term results.
-
-ID: c019
-Kind: research
-Question: Does caffeine taken six hours before bed measurably shorten sleep?
-Choice: Yes, by more than 30 minutes
-Choice: Yes, by less than 30 minutes
-Choice: No measurable effect
-How: Use controlled trials and meta-analyses on PubMed (for example Drake et al. 2013 and Gardiner et al. 2023), quote the doses and effects on total sleep time, and say how the dose compares with a cup of coffee.
+Question: How many of the 20 most-downloaded apps' terms let the company train AI on what you post?
+Choice: Most of them
+Choice: About half
+Choice: Few or none
+How: Take the 20 most-downloaded apps worldwide from a recent public ranking (name it), read each app's terms and privacy policy, and record whether user content may train AI, by default or with consent.
