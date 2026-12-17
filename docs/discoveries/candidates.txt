@@ -2,83 +2,65 @@ Candidate questions for the nightly discovery run (docs/agents/nightly_discovery
 One block per question, separated by a blank line. The run takes the first block whose
 Question is not already a thread title on the site. Kind is test or research. How says
 what the run can use: its own sandbox, this repository and any public site (full network access).
+Retired 2026-12-17, never run: c001-c010 (benchmarks and questions about this site,
+written while the run could reach only zenmemes.com). IDs are not reused.
+For fine-print questions: read the current terms, policy or docs page of each company,
+quote the clause that decides it, and give its link, the date read and an archived copy
+(https://web.archive.org/save/URL). When a page refuses the run, use the newest archived
+copy and say so. Count a company as unclear when its own text doesn't decide it.
 
-ID: c001
-Kind: test
-Question: Does Python's built-in sort beat a hand-written radix sort on 10 million random 32-bit integers?
-Choice: The built-in sort wins by 10× or more
-Choice: Within 2× of each other
-Choice: The radix sort wins
-How: Time both in the sandbox, three runs each, same input.
-
-ID: c002
-Kind: test
-Question: In SQLite, is inserting 100,000 rows in one transaction more than 100× faster than one transaction per row?
-Choice: More than 100× faster
-Choice: Between 10× and 100×
-Choice: Less than 10×
-How: Python's sqlite3 module, a file database in the sandbox, default settings, three runs.
-
-ID: c003
-Kind: test
-Question: Which shrinks this forum's posts the most: gzip, bzip2 or xz?
-Choice: gzip
-Choice: bzip2
-Choice: xz
-How: Fetch the 200 newest threads as text from /api/list_index and /api/get_thread on zenmemes.com, concatenate them, compress with each at its highest level, and report sizes and times.
-
-ID: c004
-Kind: test
-Question: This site gives each post a random 8-hex-digit suffix within the same second. At 1,000 posts in one second, how likely are two to share an ID?
-Choice: Under 1 in a million
-Choice: Around 1 in 10,000
-Choice: Over 1 in 100
-How: Compute the birthday-problem probability exactly, then check it with a simulation of at least 100,000 trials.
-
-ID: c005
-Kind: test
-Question: How many posts can gpg sign per second with an Ed25519 key in the sandbox?
-Choice: Under 50
-Choice: 50 to 500
-Choice: Over 500
-How: A throwaway key in a temporary keyring, detached signatures over 1,000 small files, wall-clock time.
-
-ID: c006
+ID: c011
 Kind: research
-Question: What share of this codebase's current lines were last changed in the past 30 days?
-Choice: Under 10%
-Choice: 10% to 40%
-Choice: Over 40%
-How: git blame over the tracked source files in src/, public/ and templates/, counting lines by the date of the commit that last touched them.
+Question: Which popular hosting and backend platforms let you set a hard spending cap?
+Choice: Most of them
+Choice: About half
+Choice: Few or none
+How: AWS, Google Cloud, Azure, Vercel, Netlify, Cloudflare, Firebase, Supabase, Render, Fly.io, Railway, Heroku. A hard cap stops charges at the limit; a budget alert is not a cap. Say what each platform does at the limit (stops the service, pauses, or keeps billing).
 
-ID: c007
-Kind: test
-Question: How many digits of pi can Python's standard library compute in 60 seconds in the sandbox?
-Choice: Under 10,000
-Choice: 10,000 to 100,000
-Choice: Over 100,000
-How: A known series (for example Chudnovsky with the decimal module), checking the digits against a second method.
-
-ID: c008
-Kind: test
-Question: Is hashing a 1 GB file with Python's hashlib faster or slower than the sha256sum command?
-Choice: hashlib is faster
-Choice: Within 10% of each other
-Choice: sha256sum is faster
-How: One random 1 GB file in the sandbox, three runs each, the file cached first.
-
-ID: c009
+ID: c012
 Kind: research
-Question: On this site, what share of threads from the past 90 days got a first reply within an hour?
-Choice: Under 25%
-Choice: 25% to 50%
-Choice: Over 50%
-How: /api/list_index and /api/get_thread on zenmemes.com, comparing each root post's time with its first reply's.
+Question: Which developer platforms let themselves train AI on the data your app sends them?
+Choice: Most do, by default
+Choice: Some do, or only if you opt in
+Choice: None do
+How: OpenAI API, Anthropic API, Google Gemini API, GitHub, Vercel, Supabase, Stripe, Twilio, Sentry, Notion, Slack, Zoom. Read the terms for business or API customers, not consumer apps. Record default, opt-in, opt-out, or not allowed.
 
-ID: c010
+ID: c013
 Kind: research
-Question: Which kind of request appears most often in this site's feedback backlog: bugs, features or questions?
-Choice: Bugs
-Choice: Features
-Choice: Questions
-How: The Kind field of every item in this repository's docs/feedback/items, open and closed counted separately.
+Question: How long may payment processors hold a business's money under their own terms?
+Choice: All set a limit of 180 days or less
+Choice: Some set no limit
+Choice: Most set no limit
+How: Stripe, PayPal, Square, Paddle, Lemon Squeezy, Adyen, Braintree. Find the reserve or hold clause, the longest hold it allows, and what can trigger it.
+
+ID: c014
+Kind: research
+Question: Which developer platforms may shut down your account without notice?
+Choice: Most of them
+Choice: About half
+Choice: Few or none
+How: AWS, Google Cloud, Azure, Vercel, Netlify, Cloudflare, Supabase, GitHub, Stripe, Apple App Store, Google Play. Record whether the terms allow termination without notice, the stated reasons, and whether an appeal is offered.
+
+ID: c015
+Kind: research
+Question: How long do the major AI model APIs keep your prompts, and can their staff read them?
+Choice: Most keep them 30 days or less
+Choice: Most keep them longer than 30 days
+Choice: It differs too much to call
+How: OpenAI, Anthropic, Google Gemini, Mistral, Cohere, xAI, DeepSeek, Groq, Together AI. Use the API's data-retention and privacy docs. Record retention by default, whether zero retention is offered, and when staff may review content.
+
+ID: c016
+Kind: research
+Question: Which AI app builders let you take working code and your data with you if you leave?
+Choice: Most of them
+Choice: About half
+Choice: Few or none
+How: Lovable, Bolt, Replit, v0, Bubble, Webflow, Glide, Softr, FlutterFlow, Retool. Use their docs and terms. Count export as working code you can run elsewhere, plus a data export; an export of data alone is partial. Who owns the generated code, by their terms, goes in the table.
+
+ID: c017
+Kind: research
+Question: How many of the 20 most-downloaded apps' terms let the company train AI on what you post?
+Choice: Most of them
+Choice: About half
+Choice: Few or none
+How: Take the 20 most-downloaded apps worldwide from a recent public ranking (name it), read each app's terms and privacy policy, and record whether user content may train AI, by default or with consent.
