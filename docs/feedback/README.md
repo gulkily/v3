@@ -277,7 +277,7 @@ Where items came from and what is not yet folded in: [history](HISTORY.md).
 | --- | --- | --- | --- | --- | --- | --- |
 | [PF-20261111-B17](items/PF-20261111-B17.txt) | Thread links redirect to a trailing slash | blocked | deployed | 0.1 | 0.05 | 2 |
 | [PF-20261111-B22](items/PF-20261111-B22.txt) | frm.py cannot post Markdown | blocked | locally-verified | 0.1 | 0.15 | 4 |
-| [PF-20261129-B06](items/PF-20261129-B06.txt) | Quill leaves a reset handshake unresolved | blocked | deployed | 0.2 | 0.3 | 58 |
+| [PF-20261129-B06](items/PF-20261129-B06.txt) | Quill leaves a reset handshake unresolved | blocked | deployed | 0.2 | 0.3 | 64 |
 | [PF-20261210-B04](items/PF-20261210-B04.txt) | Thread RSS feed links point at localhost | blocked | deployed | — | — | 2 |
 | [PF-20261212-B01](items/PF-20261212-B01.txt) | Layer links on the saved wait page lead to a 404 | blocked | deployed | — | — | 1 |
 | [PF-20261216-B01](items/PF-20261216-B01.txt) | Choosing a name takes about a minute and clears every cached page | blocked | deployed | — | — | 0 |
