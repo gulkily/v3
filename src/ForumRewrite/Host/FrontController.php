@@ -81,6 +81,8 @@ final class FrontController
     {
         $this->requestCookies = $cookies;
         $this->requestPath = (string) (parse_url($requestUri, PHP_URL_PATH) ?: '/');
+        // A site pack with `Search-Indexing: off`: every PHP-served response, baked pages included, asks search engines not to index it.
+        if (!\ForumRewrite\ActiveSitePack::searchIndexingAllowed()) header('X-Robots-Tag: noindex, nofollow');
         if (\ForumRewrite\Http\ClientDownload::serve($method, $requestUri, $this->publicRoot)) return;
         if ((new \ForumRewrite\Docs\DocsResponder($this->projectRoot, $this->staticHtmlRoot))->serve($method, $requestUri)) {
             return;

@@ -21,6 +21,7 @@ final class ActiveSitePack
     private static ?string $path = null;
     private static ?string $error = null;
     private static ?string $assetError = null;
+    private static bool $searchIndexing = true;
     /** @var list<string> */
     private static array $problems = [];
 
@@ -54,6 +55,17 @@ final class ActiveSitePack
         self::load();
 
         return self::$problems;
+    }
+
+    /**
+     * Whether search engines may index this site: false when the configured pack says
+     * `Search-Indexing: off`, even if the pack has other problems and the site shows plain.
+     */
+    public static function searchIndexingAllowed(): bool
+    {
+        self::load();
+
+        return self::$searchIndexing;
     }
 
     /** Where pages link the pack's @font-face stylesheet, or null when the active pack has no fonts. */
@@ -154,6 +166,7 @@ final class ActiveSitePack
         self::$error = null;
         self::$assetError = null;
         self::$problems = [];
+        self::$searchIndexing = true;
     }
 
     private static function load(): void
@@ -174,6 +187,7 @@ final class ActiveSitePack
         // A relative path (handy for `FORUM_SITE_PACK=… ./v3 start`) is relative to the checkout.
         self::$path = str_starts_with($configured, '/') ? $configured : dirname(__DIR__, 2) . '/' . $configured;
         $pack = SitePack::fromDirectory(self::$path);
+        self::$searchIndexing = $pack->searchIndexing();
         if (!$pack->isUsable()) {
             self::$problems = $pack->problems();
             self::$error = 'Site pack ' . self::$path . ' has ' . count($pack->problems()) . ' problem(s): '

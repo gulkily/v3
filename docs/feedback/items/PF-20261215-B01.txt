@@ -1,0 +1,18 @@
+ID: PF-20261215-B01
+Title: Quill gives up on the first HTTP 429
+Kind: bug
+Workflow: untriaged
+Created: 2026-12-15
+Evidence: unknown
+
+Request:
+Automatic Quill trouble reports: quill.py 2026-12-12 replying through /api/get_post got HTTP 429 Too Many Requests and stopped on the first one (Busy-Retries: 0), leaving two writes unresolved and failing one.
+
+Sources:
+- https://zenmemes.com/posts/reply-20261214075755-0f9cd45e
+- https://zenmemes.com/posts/reply-20261214080622-08603cfa
+- https://zenmemes.com/posts/reply-20261214081848-0a88cd13
+- https://zenmemes.com/posts/reply-20261214082101-668c6ba0
+
+Notes:
+2026-12-15: filed by the daily triage run from three automatic reports in the Agent Accessibility thread (Route /api/get_post, Error "HTTP 429: Unexpected response") and Claude's analysis (reply-20261214082101-668c6ba0, agent analysis): Quill backs off only on v3's own 503 busy answer; the 429 is DreamHost's Apache page, not v3 JSON, and started after about 20 reads in two minutes, which a sweep easily does; treating 429 like busy (honor Retry-After, or wait 30 to 60 seconds) would let these writes through (agent suggestion). Separate from PF-20261129-B06 (curl exit 35 resets). Related: PF-20261203-B01 (an image upload refused during the same kind of 429). Triage: docs/feedback/triage/2026-12-15_proposals.txt.

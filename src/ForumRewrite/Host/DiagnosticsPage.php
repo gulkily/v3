@@ -10,8 +10,9 @@ use ForumRewrite\SiteConfig;
 use ForumRewrite\SiteProfileRegistry;
 
 /**
- * Browser check (/diagnostics/): one copyable "key: value" block of what the server saw of this
- * request and, when scripts run, what the browser reports, for a tester to paste into a thread.
+ * Browser check (/diagnostics/): what the server saw of this request and, when scripts run, what
+ * the browser reports, as a table to skim (values that say something is off in bold) above one
+ * copyable "key: value" block for a tester to paste into a thread (PF-20261214-F01).
  * Basic-first: answered by the front controller from the request alone (no session, read model,
  * cache, theme or site scripts) so it loads when the rest of the site won't. The plain markup of
  * the front controller's fallback pages; the browser's lines come from public/assets/diagnostics.js,
@@ -57,8 +58,9 @@ final class DiagnosticsPage
      */
     public static function render(string $projectRoot, array $server, array $cookies, ?int $now = null): string
     {
+        $checks = self::serverLines($server, $cookies, ReadModelMetadata::repositoryHead($projectRoot), $now ?? time());
         $lines = [];
-        foreach (self::serverLines($server, $cookies, ReadModelMetadata::repositoryHead($projectRoot), $now ?? time()) as $key => $value) {
+        foreach ($checks as $key => $value) {
             $lines[] = $key . ': ' . $value;
         }
         $script = file_get_contents($projectRoot . '/public/assets/diagnostics.js');
@@ -68,12 +70,27 @@ final class DiagnosticsPage
 
         return self::template($projectRoot . '/templates/diagnostics.php', [
             'siteName' => SiteConfig::displayName(),
+            'checks' => $checks,
+            'flagged' => self::flagged(...),
             'report' => implode("\n", $lines),
             'rows' => count($lines) + 1,
             'themeStorageKey' => BrowserRuntimeProfile::fromProfile(SiteProfileRegistry::active())['themeStorageKey'],
             // Inline; "</" cannot end the script early.
             'script' => str_replace('</', '<\/', $script),
         ]);
+    }
+
+    /**
+     * A value that says something is off, missing or failed, shown in bold so it stands out when
+     * skimming the table. Twin of flagged() in public/assets/diagnostics.js; change both together.
+     */
+    public static function flagged(string $key, string $value): bool
+    {
+        if ($key === 'missing features') {
+            return $value !== 'none';
+        }
+
+        return preg_match('/^(?:(?:off|no|missing|blocked|not supported|not available)\b|error:)/', $value) === 1;
     }
 
     /** Request headers are one line already; this keeps a stray control character out of the report. */

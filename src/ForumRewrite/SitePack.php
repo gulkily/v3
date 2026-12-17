@@ -31,7 +31,7 @@ final class SitePack
     /** Keys that hold one value. */
     private const SINGLE_KEYS = [
         'Site-ID', 'Display-Name', 'App-Name', 'Default-Theme', 'Auto-Light', 'Auto-Dark',
-        'Favicon', 'Calendar-Time-Zone', 'Site-Description', 'Busy-Title', 'Busy-Text',
+        'Favicon', 'Calendar-Time-Zone', 'Site-Description', 'Busy-Title', 'Busy-Text', 'Search-Indexing',
     ];
 
     /** Keys that may repeat, one value per line. */
@@ -234,6 +234,10 @@ final class SitePack
             $problems[] = $at('Calendar-Time-Zone') . ": Calendar-Time-Zone '{$values['Calendar-Time-Zone']}' is not a time zone name like America/New_York.";
         }
 
+        if (isset($values['Search-Indexing']) && !in_array($values['Search-Indexing'], ['on', 'off'], true)) {
+            $problems[] = $at('Search-Indexing') . ": Search-Indexing '{$values['Search-Indexing']}' must be 'on' or 'off'.";
+        }
+
         if (isset($values['Favicon'])) {
             $icon = $values['Favicon'];
             $extension = strtolower(pathinfo($icon, PATHINFO_EXTENSION));
@@ -413,6 +417,15 @@ final class SitePack
     public function fonts(): array
     {
         return $this->fonts;
+    }
+
+    /**
+     * False unless pack.txt leaves Search-Indexing unset or says `on`. Read even from a pack with problems,
+     * so a not-indexed site stays hidden from search engines while its pack is broken.
+     */
+    public function searchIndexing(): bool
+    {
+        return ($this->values['Search-Indexing'] ?? 'on') === 'on';
     }
 
     /** A pack.txt value such as Site-Description or Busy-Title, or null when unset. */

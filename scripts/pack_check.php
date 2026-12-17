@@ -44,6 +44,7 @@ if ($pack->isUsable()) {
     $about = $pack->about();
     $lines[] = 'About: ' . ($about === null ? 'none (about.txt absent)' : count($about['paragraphs']) . ' paragraph(s), ' . count($about['links']) . ' link(s)');
     $lines[] = 'Favicon: ' . ($pack->value('Favicon') ?? 'none');
+    $lines[] = 'Search indexing: ' . ($pack->searchIndexing() ? 'on' : 'off (robots.txt disallows all; pages send noindex)');
     foreach ($pack->fonts() as $font) {
         $lines[] = 'Font: ' . $font['family'] . ' | fonts/' . $font['file'] . ' | ' . $font['weight'] . ' | ' . $font['style']
             . ' (licence ' . $font['licence'] . ')';
