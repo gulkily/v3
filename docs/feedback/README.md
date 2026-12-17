@@ -15,6 +15,7 @@ Where items came from and what is not yet folded in: [history](HISTORY.md).
 | [PF-20261030-F53](items/PF-20261030-F53.txt) | Document record_path for finalize_profile_name | blocked | deployed | 0.03 | 0.1 | 1 |
 | [PF-20261104-F50](items/PF-20261104-F50.txt) | Import selected nested HN discussion | blocked | deployed | 0.8 | 0.3 | 5 |
 | [PF-20261208-F06](items/PF-20261208-F06.txt) | Operator cockpit modules easier to read and consistent | blocked | deployed | — | — | 3 |
+| [PF-20261214-F01](items/PF-20261214-F01.txt) | Browser check page easy to skim, like Pollyanna's | blocked | locally-verified | — | — | 1 |
 | [PF-20261214-F02](items/PF-20261214-F02.txt) | Calendar sets apart one-word lowercase all-day events | blocked | locally-verified | — | — | 1 |
 | [PF-20261124-F01](items/PF-20261124-F01.txt) | Quill confirms a key's private access | planned | unknown | 0.20 | 0.15 | 0 |
 | [PF-20261130-F14](items/PF-20261130-F14.txt) | Open Door: embassy-like help points on a v3 instance | planned | unknown | — | — | 0 |
@@ -267,6 +268,7 @@ Where items came from and what is not yet folded in: [history](HISTORY.md).
 | [PF-20261213-F01](items/PF-20261213-F01.txt) | Operator picks which themes are selectable | untriaged | unknown | — | — | 0 |
 | [PF-20261213-F02](items/PF-20261213-F02.txt) | Members give their own user page a theme | untriaged | unknown | — | — | 0 |
 | [PF-20261213-F03](items/PF-20261213-F03.txt) | LinkedIn data archive as an instant local CRM | untriaged | unknown | — | — | 0 |
+| [PF-20261214-F02](items/PF-20261214-F02.txt) | Calendar sets apart one-word lowercase all-day events | untriaged | unknown | — | — | 1 |
 | [PF-20261214-F01](items/PF-20261214-F01.txt) | Browser check page easy to skim, like Pollyanna's | untriaged | unknown | — | — | 1 |
 | [PF-20261214-F03](items/PF-20261214-F03.txt) | More to engage with below the discoveries home page's first items | untriaged | unknown | — | — | 0 |
 | [PF-20261215-F01](items/PF-20261215-F01.txt) | Longer Recently released window on Feature Flags | untriaged | unknown | — | — | 1 |

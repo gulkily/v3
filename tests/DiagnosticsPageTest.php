@@ -45,6 +45,11 @@ final class DiagnosticsPageTest
             assertStringContains("cookies sent: yes\n", $report);
             assertStringNotContains('word97', $html, 'Cookie values never show.');
             assertSame(true, str_ends_with($report, 'javascript: off'), 'Without scripts the report says so.');
+            $checks = $this->checks($html);
+            assertSame('https', $checks['connection'] ?? null, 'The table shows the same lines as the report.');
+            assertSame('<strong>off</strong>', $checks['javascript'] ?? null, 'A value that says something is off is bold.');
+            assertSame('yes', $checks['cookies sent'] ?? null);
+            assertSame(substr_count($report, "\n") + 1, count($checks), 'One row per report line.');
 
             // Basic-first: the site stylesheet and one inline script; no site scripts, worker or wasm.
             assertSame(0, preg_match('/<script[^>]+src=/', $html));
@@ -109,6 +114,13 @@ final class DiagnosticsPageTest
         assertStringNotContains('Promise', $missing[1]);
         assertStringNotContains('async functions', $missing[1]);
         assertSame(count($lines) + 1, $result['rows']);
+        assertSame(count($lines), count($result['table']), 'The script redraws the table with every line.');
+        foreach ($lines as $index => $line) {
+            [$key, $value] = explode(': ', $line, 2);
+            assertSame($key, $result['table'][$index][0]);
+            $bold = in_array($key, ['cookies sent', 'session storage', 'screen', 'touch', 'missing features'], true);
+            assertSame($bold ? '<strong>' . $value . '</strong>' : $value, $result['table'][$index][1], $line);
+        }
         assertSame('Copied', $result['label']);
         assertSame($result['value'], $result['copiedText'], 'Copy takes the whole report.');
     }
@@ -132,6 +144,31 @@ final class DiagnosticsPageTest
         return [$status, $parsed, $body];
     }
 
+    /** @return array<string, string> the server-drawn table, key => cell HTML */
+    private function checks(string $html): array
+    {
+        assertSame(1, preg_match('/<tbody id="diagnostics-checks">(.*?)<\/tbody>/s', $html, $body));
+        preg_match_all('/<tr><th scope="row">(.*?)<\/th><td>(.*?)<\/td><\/tr>/', $body[1], $rows, PREG_SET_ORDER);
+        $checks = [];
+        foreach ($rows as $row) {
+            $checks[html_entity_decode($row[1], ENT_QUOTES | ENT_HTML5, 'UTF-8')] = $row[2];
+        }
+
+        return $checks;
+    }
+
+    public function testFlaggedValues(): void
+    {
+        foreach (['off', 'no', 'missing', 'blocked (SecurityError)', 'not supported', 'not available over http', 'error: TypeError: x'] as $value) {
+            assertSame(true, DiagnosticsPage::flagged('any', $value), $value);
+        }
+        foreach (['on', 'yes', 'none', 'none sent', 'works', 'noted', 'supported, not controlling this page'] as $value) {
+            assertSame(false, DiagnosticsPage::flagged('any', $value), $value);
+        }
+        assertSame(false, DiagnosticsPage::flagged('missing features', 'none'));
+        assertSame(true, DiagnosticsPage::flagged('missing features', 'WebAssembly'));
+    }
+
     private function report(string $html): string
     {
         assertSame(1, preg_match('/<textarea id="diagnostics-report"[^>]*>(.*?)<\/textarea>/s', $html, $match));
@@ -139,7 +176,7 @@ final class DiagnosticsPageTest
         return html_entity_decode($match[1], ENT_QUOTES | ENT_HTML5, 'UTF-8');
     }
 
-    /** @return array{value:string,rows:int,label:string,copiedText:string} */
+    /** @return array{value:string,rows:int,label:string,copiedText:string,table:list<array{0:string,1:string}>} */
     private function runScript(string $script, string $report, string $themeKey): array
     {
         $harness = <<<'JS'
@@ -151,12 +188,16 @@ local.setItem(themeKey, 'word97');
 let copiedText = '';
 const box = { value: report, rows: 0, focus() {}, select() {}, nextSibling: null, parentNode: { insertBefore(node) { box.inserted = node; } } };
 const page = { getAttribute(name) { return name === 'data-theme-key' ? themeKey : null; } };
-const element = () => ({ children: [], className: '', appendChild(child) { this.children.push(child); this.firstChild = this.firstChild || child; } });
+const element = (tag) => ({ tag, children: [], className: '', get firstChild() { return this.children[0] || null; },
+  appendChild(child) { this.children.push(child); }, removeChild(child) { this.children.splice(this.children.indexOf(child), 1); } });
+const tbody = element('tbody');
+tbody.appendChild(element('tr'));
+const html = (node) => node.nodeValue !== undefined ? node.nodeValue : (node.tag === 'strong' ? '<strong>' : '') + node.children.map(html).join('') + (node.tag === 'strong' ? '</strong>' : '');
 const context = {
   document: {
     documentElement: { clientWidth: 1, clientHeight: 1, classList: {} },
     querySelector() {},
-    getElementById(id) { return id === 'diagnostics-report' ? box : id === 'diagnostics' ? page : null; },
+    getElementById(id) { return id === 'diagnostics-report' ? box : id === 'diagnostics' ? page : id === 'diagnostics-checks' ? tbody : null; },
     createElement: element,
     createTextNode(text) { return { nodeValue: text }; },
   },
@@ -179,7 +220,8 @@ vm.runInContext("Object.defineProperty(globalThis, 'sessionStorage', { get: func
 vm.runInContext('var window = globalThis;\n' + script, context);
 const button = box.inserted.children[0];
 button.onclick();
-process.stdout.write(JSON.stringify({ value: box.value, rows: box.rows, label: button.firstChild.nodeValue, copiedText }));
+const table = tbody.children.map((tr) => [html(tr.children[0]), html(tr.children[1])]);
+process.stdout.write(JSON.stringify({ value: box.value, rows: box.rows, label: button.firstChild.nodeValue, copiedText, table }));
 JS;
         $command = 'TZ=UTC node -e ' . escapeshellarg($harness) . ' ' . escapeshellarg(json_encode([$script, $report, $themeKey], JSON_THROW_ON_ERROR));
         exec($command . ' 2>&1', $output, $code);
