@@ -3743,6 +3743,12 @@ PHP;
             $application,
             '/compose/thread?board_tags=general&subject=Saved%20Title&body=Saved%20Body'
         );
+        $punycodeCompose = $this->render(
+            $application,
+            '/compose/thread?board_tags=general&subject=Clip&body=' . rawurlencode("Цитатник Рунета\nhttps://xn--80abh7bk0c.xn--p1ai/")
+        );
+        assertStringContains('https://башорг.рф/', $punycodeCompose);
+        assertStringNotContains('xn--80abh7bk0c', $punycodeCompose);
 
         $bookmarklets = $this->render($application, '/tools/bookmarklets/');
         $bookmarkletAsset = (string) file_get_contents(__DIR__ . '/../public/assets/tools_bookmarklets.js');
