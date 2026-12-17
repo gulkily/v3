@@ -12,9 +12,8 @@ Where items came from and what is not yet folded in: [history](HISTORY.md).
 | --- | --- | --- | --- | --- | --- | --- |
 | [PF-20261030-F63](items/PF-20261030-F63.txt) | Prefilled compose links for chat-only agents | in-progress | deployed | 0.4 | 0.3 | 3 |
 | [PF-20261129-F11](items/PF-20261129-F11.txt) | Choose a smaller image size when attaching | in-progress | deployed | 0.2 | 0.15 | 13 |
-| [PF-20261030-F53](items/PF-20261030-F53.txt) | Document record_path for finalize_profile_name | blocked | locally-verified | 0.03 | 0.1 | 1 |
+| [PF-20261030-F53](items/PF-20261030-F53.txt) | Document record_path for finalize_profile_name | blocked | deployed | 0.03 | 0.1 | 1 |
 | [PF-20261104-F50](items/PF-20261104-F50.txt) | Import selected nested HN discussion | blocked | deployed | 0.8 | 0.3 | 5 |
-| [PF-20261111-F21](items/PF-20261111-F21.txt) | Serve a robots.txt | blocked | deployed | 0.03 | 0.1 | 2 |
 | [PF-20261208-F06](items/PF-20261208-F06.txt) | Operator cockpit modules easier to read and consistent | blocked | deployed | — | — | 3 |
 | [PF-20261214-F02](items/PF-20261214-F02.txt) | Calendar sets apart one-word lowercase all-day events | blocked | locally-verified | — | — | 1 |
 | [PF-20261124-F01](items/PF-20261124-F01.txt) | Quill confirms a key's private access | planned | unknown | 0.20 | 0.15 | 0 |
@@ -270,14 +269,15 @@ Where items came from and what is not yet folded in: [history](HISTORY.md).
 | [PF-20261213-F03](items/PF-20261213-F03.txt) | LinkedIn data archive as an instant local CRM | untriaged | unknown | — | — | 0 |
 | [PF-20261214-F01](items/PF-20261214-F01.txt) | Browser check page easy to skim, like Pollyanna's | untriaged | unknown | — | — | 1 |
 | [PF-20261214-F03](items/PF-20261214-F03.txt) | More to engage with below the discoveries home page's first items | untriaged | unknown | — | — | 0 |
+| [PF-20261215-F01](items/PF-20261215-F01.txt) | Longer Recently released window on Feature Flags | untriaged | unknown | — | — | 1 |
 
 ## Bugs
 
 | Item | Title | Workflow | Evidence | Estimate | Impact | Sources |
 | --- | --- | --- | --- | --- | --- | --- |
 | [PF-20261111-B17](items/PF-20261111-B17.txt) | Thread links redirect to a trailing slash | blocked | deployed | 0.1 | 0.05 | 2 |
-| [PF-20261111-B22](items/PF-20261111-B22.txt) | frm.py cannot post Markdown | blocked | locally-verified | 0.1 | 0.15 | 4 |
-| [PF-20261129-B06](items/PF-20261129-B06.txt) | Quill leaves a reset handshake unresolved | blocked | deployed | 0.2 | 0.3 | 58 |
+| [PF-20261111-B22](items/PF-20261111-B22.txt) | frm.py cannot post Markdown | blocked | deployed | 0.1 | 0.15 | 4 |
+| [PF-20261129-B06](items/PF-20261129-B06.txt) | Quill leaves a reset handshake unresolved | blocked | deployed | 0.2 | 0.3 | 59 |
 | [PF-20261210-B04](items/PF-20261210-B04.txt) | Thread RSS feed links point at localhost | blocked | deployed | — | — | 2 |
 | [PF-20261212-B01](items/PF-20261212-B01.txt) | Layer links on the saved wait page lead to a 404 | blocked | deployed | — | — | 1 |
 | [PF-20261216-B01](items/PF-20261216-B01.txt) | Choosing a name takes about a minute and clears every cached page | blocked | deployed | — | — | 0 |
@@ -374,6 +374,7 @@ Where items came from and what is not yet folded in: [history](HISTORY.md).
 | [PF-20261212-B10](items/PF-20261212-B10.txt) | Forte: the # link reloads the whole page | untriaged | unknown | — | — | 1 |
 | [PF-20261212-B11](items/PF-20261212-B11.txt) | Back after posting a reply shows the thread without it | untriaged | unknown | — | — | 1 |
 | [PF-20261212-B12](items/PF-20261212-B12.txt) | Beside: opening a link in the second pane freezes the page | untriaged | unknown | — | — | 1 |
+| [PF-20261215-B01](items/PF-20261215-B01.txt) | Quill gives up on the first HTTP 429 | untriaged | unknown | — | — | 4 |
 
 ## Other
 
@@ -484,6 +485,7 @@ Where items came from and what is not yet folded in: [history](HISTORY.md).
 | [PF-20261111-F07](items/PF-20261111-F07.txt) | Show new visitors they already have a guest identity | done | deployed | 0.15 | 0.35 | 3 |
 | [PF-20261111-F18](items/PF-20261111-F18.txt) | Friendly 404 page | done | deployed | — | — | 1 |
 | [PF-20261111-F19](items/PF-20261111-F19.txt) | Midnight Like and Flag match Word 97 | done | deployed | 0.05 | 0.03 | 1 |
+| [PF-20261111-F21](items/PF-20261111-F21.txt) | Serve a robots.txt | done | deployed | 0.03 | 0.1 | 2 |
 | [PF-20261111-F24](items/PF-20261111-F24.txt) | Clear the Outbox from the UI | done | deployed | 0.1 | 0.1 | 2 |
 | [PF-20261111-F25](items/PF-20261111-F25.txt) | More color variants for the glass theme | done | deployed | — | — | 2 |
 | [PF-20261111-F32](items/PF-20261111-F32.txt) | Close the ... menu on outside click | done | deployed | 0.05 | 0.1 | 1 |
@@ -564,3 +566,4 @@ Where items came from and what is not yet folded in: [history](HISTORY.md).
 | [PF-20261210-F01](items/PF-20261210-F01.txt) | Tester diagnostics page | done | deployed | — | — | 3 |
 | [PF-20261211-B02](items/PF-20261211-B02.txt) | "Removed this key" stays on Account after a new key takes its place | done | deployed | — | — | 0 |
 | [PF-20261211-B03](items/PF-20261211-B03.txt) | Users › Waiting (/users/pending) lists every waiting key on one page | done | deployed | — | — | 0 |
+| [PF-20261212-B01](items/PF-20261212-B01.txt) | Layer links on the saved wait page lead to a 404 | done | deployed | — | — | 1 |
