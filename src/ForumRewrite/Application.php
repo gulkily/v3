@@ -1824,8 +1824,11 @@ final class Application
         }
 
         // Allow-all, which crawlers already assumed from the old 404; agents get a pointer to /llms.txt.
+        // A site pack with `Search-Indexing: off` asks every crawler to stay out.
         if ($path === '/robots.txt') {
-            $this->sendText("User-agent: *\nAllow: /\n\n# Agents start at /llms.txt\n", 200);
+            $this->sendText(\ForumRewrite\ActiveSitePack::searchIndexingAllowed()
+                ? "User-agent: *\nAllow: /\n\n# Agents start at /llms.txt\n"
+                : "User-agent: *\nDisallow: /\n", 200);
             return;
         }
 
