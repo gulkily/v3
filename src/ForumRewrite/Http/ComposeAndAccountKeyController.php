@@ -53,7 +53,7 @@ final class ComposeAndAccountKeyController
         return $this->renderComposeThreadPage(
             (string) ($query['board_tags'] ?? 'general'),
             (string) ($query['subject'] ?? ''),
-            (string) ($query['body'] ?? ''),
+            \ForumRewrite\Support\ReadableUrlHosts::decode((string) ($query['body'] ?? '')),
             null,
             null,
             (string) ($query['event_date'] ?? ''),
