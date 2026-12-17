@@ -2,83 +2,85 @@ Candidate questions for the nightly discovery run (docs/agents/nightly_discovery
 One block per question, separated by a blank line. The run takes the first block whose
 Question is not already a thread title on the site. Kind is test or research. How says
 what the run can use: its own sandbox, this repository and any public site (full network access).
+Retired 2026-12-17, never run: c001-c010 (benchmarks and questions about this site,
+written while the run could reach only zenmemes.com). IDs are not reused.
 
-ID: c001
+ID: c011
 Kind: test
-Question: Does Python's built-in sort beat a hand-written radix sort on 10 million random 32-bit integers?
-Choice: The built-in sort wins by 10× or more
-Choice: Within 2× of each other
-Choice: The radix sort wins
-How: Time both in the sandbox, three runs each, same input.
+Question: In the 2022 World Cup, how many of the 32 squads had two players with the same birthday?
+Choice: Fewer than 11
+Choice: 11 to 21
+Choice: More than 21
+How: Take each squad's dates of birth from the English Wikipedia page "2022 FIFA World Cup squads", count the squads with a shared day and month, and compare with the birthday-problem prediction for 26 people.
 
-ID: c002
-Kind: test
-Question: In SQLite, is inserting 100,000 rows in one transaction more than 100× faster than one transaction per row?
-Choice: More than 100× faster
-Choice: Between 10× and 100×
-Choice: Less than 10×
-How: Python's sqlite3 module, a file database in the sandbox, default settings, three runs.
-
-ID: c003
-Kind: test
-Question: Which shrinks this forum's posts the most: gzip, bzip2 or xz?
-Choice: gzip
-Choice: bzip2
-Choice: xz
-How: Fetch the 200 newest threads as text from /api/list_index and /api/get_thread on zenmemes.com, concatenate them, compress with each at its highest level, and report sizes and times.
-
-ID: c004
-Kind: test
-Question: This site gives each post a random 8-hex-digit suffix within the same second. At 1,000 posts in one second, how likely are two to share an ID?
-Choice: Under 1 in a million
-Choice: Around 1 in 10,000
-Choice: Over 1 in 100
-How: Compute the birthday-problem probability exactly, then check it with a simulation of at least 100,000 trials.
-
-ID: c005
-Kind: test
-Question: How many posts can gpg sign per second with an Ed25519 key in the sandbox?
-Choice: Under 50
-Choice: 50 to 500
-Choice: Over 500
-How: A throwaway key in a temporary keyring, detached signatures over 1,000 small files, wall-clock time.
-
-ID: c006
+ID: c012
 Kind: research
-Question: What share of this codebase's current lines were last changed in the past 30 days?
-Choice: Under 10%
-Choice: 10% to 40%
-Choice: Over 40%
-How: git blame over the tracked source files in src/, public/ and templates/, counting lines by the date of the commit that last touched them.
+Question: Are Earth's days currently shorter or longer than 86,400 seconds?
+Choice: Shorter: Earth is spinning faster
+Choice: Within 0.1 ms of 86,400 s
+Choice: Longer: Earth is spinning slower
+How: Average the length-of-day (LOD) column over the last 90 days of measured values in the IERS file https://datacenter.iers.org/data/latestVersion/finals.all.iau2000.txt, and show the same average a year earlier.
 
-ID: c007
-Kind: test
-Question: How many digits of pi can Python's standard library compute in 60 seconds in the sandbox?
-Choice: Under 10,000
-Choice: 10,000 to 100,000
-Choice: Over 100,000
-How: A known series (for example Chudnovsky with the decimal module), checking the digits against a second method.
+ID: c013
+Kind: research
+Question: Were there more magnitude 6+ earthquakes worldwide in 2015-2019 or in 2020-2024?
+Choice: More in 2015-2019
+Choice: Within 5% of each other
+Choice: More in 2020-2024
+How: Count both periods with the USGS event API (https://earthquake.usgs.gov/fdsnws/event/1/count, minmagnitude=6), and show the yearly counts.
 
-ID: c008
+ID: c014
 Kind: test
-Question: Is hashing a 1 GB file with Python's hashlib faster or slower than the sha256sum command?
-Choice: hashlib is faster
+Question: Do Hacker News stories posted on weekends get more points than weekday ones?
+Choice: Weekend stories score higher
 Choice: Within 10% of each other
-Choice: sha256sum is faster
-How: One random 1 GB file in the sandbox, three runs each, the file cached first.
+Choice: Weekday stories score higher
+How: Use the HN Algolia API (https://hn.algolia.com/api/v1/search_by_date, tags=story) to take every story from one recent complete month, compare median and mean points by day of the week in UTC, and say how many stories each group has.
 
-ID: c009
+ID: c015
 Kind: research
-Question: On this site, what share of threads from the past 90 days got a first reply within an hour?
-Choice: Under 25%
-Choice: 25% to 50%
-Choice: Over 50%
-How: /api/list_index and /api/get_thread on zenmemes.com, comparing each root post's time with its first reply's.
+Question: How many of the 10 warmest years in NASA's global temperature record fall in the last 10 complete years?
+Choice: All 10
+Choice: 7 to 9
+Choice: 6 or fewer
+How: Rank the annual (J-D) column of https://data.giss.nasa.gov/gistemp/tabledata_v4/GLB.Ts+dSST.csv and list the top 10 with their anomalies.
 
-ID: c010
+ID: c016
+Kind: test
+Question: Do the populations of the world's countries follow Benford's law?
+Choice: A close fit
+Choice: A rough fit: the right shape, but off by more than chance
+Choice: No fit
+How: Take the population of every country from the English Wikipedia "List of countries and dependencies by population" (or the World Bank API, indicator SP.POP.TOTL), tally the first digits, and run a chi-square test against Benford's proportions.
+
+ID: c017
 Kind: research
-Question: Which kind of request appears most often in this site's feedback backlog: bugs, features or questions?
-Choice: Bugs
-Choice: Features
-Choice: Questions
-How: The Kind field of every item in this repository's docs/feedback/items, open and closed counted separately.
+Question: Which Wikipedia has more articles: German or Cebuano?
+Choice: German, by more than 5%
+Choice: Within 5% of each other
+Choice: Cebuano, by more than 5%
+How: Read the article counts from each wiki's siteinfo statistics (https://de.wikipedia.org/w/api.php and https://ceb.wikipedia.org/w/api.php, action=query&meta=siteinfo&siprop=statistics), and say why Cebuano's count is what it is.
+
+ID: c018
+Kind: test
+Question: Of the most-viewed English Wikipedia articles of 2025, what share are about people?
+Choice: Under a third
+Choice: A third to two-thirds
+Choice: Over two-thirds
+How: Combine the 12 monthly top-article lists from the Wikimedia pageviews API (https://wikimedia.org/api/rest_v1/metrics/pageviews/top/en.wikipedia/all-access/2025/MM/all-days), drop the Main Page and special pages, take the 100 with the most views and classify each by hand.
+
+ID: c019
+Kind: test
+Question: Of the 200 most-downloaded Python packages, how many still declare Python 2 support?
+Choice: Under 10%
+Choice: 10% to 30%
+Choice: Over 30%
+How: Take the top 200 from https://hugovk.dev/top-pypi-packages/top-pypi-packages.min.json and read each package's classifiers and requires_python from https://pypi.org/pypi/NAME/json.
+
+ID: c020
+Kind: research
+Question: What share of all orbital launch attempts in 2025 were SpaceX Falcon rockets?
+Choice: Under half
+Choice: Half to two-thirds
+Choice: Over two-thirds
+How: Count the launches in the orbital launch tables of the English Wikipedia page "2025 in spaceflight" and cross-check the total against one other public launch log.
