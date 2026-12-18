@@ -7,7 +7,7 @@ Extended estimates: enabled (no alternatives or work units, so only the cycle es
 
 **Cycle estimate: 0.30**
 
-Status: planned on `fix/owa-install`; next permitted action: implement.
+Status: implemented on `fix/owa-install`; PR pending, not merged or deployed. Next action: the maintainer merges and deploys, opens the installed app once on Wi-Fi, then checks Offline Reading and airplane mode.
 
 Follows: [owa_never_blank](../owa_never_blank/owa_never_blank_step4_implementation_summary.md) (PR #695, merged and deployed 2026-12-18), whose work never ran on the maintainer's phone because of this bug.
 
@@ -70,10 +70,38 @@ Storage changes: none (no read-model table, column or index).
 `./v3 test --smoke OwaInstantLaunchWorkerTest OfflineNavigationWorkerTest FastNavigationLayoutTest` plus any test touching `FaviconRegistry`; browser checks `owa_launch_bound`, `instant_taps`; WebKit replay on the cloud machine. The full suite is not run (AGENTS.md).
 
 Starting revision: `1103e62` (`main`); branch `fix/owa-install`.
-Planning commit: pending.
+Planning commit: `1943a18`. Implementation commit: `5d57107`.
 
 ## Study history
 
 2026-12-18T05:20Z; scope v1; starting revision `1103e62`; reference R1, hashes not re-verified. Claude, single exposed rater (diagnosed the bug before rating). Intake **0.30**.
+
+- Closeout: retrospective scope assessment **0.30** (as estimated; the WebKit replay setup took the place of a separate browser test). Maintainer comfortable-fit judgment pending.
+
+## Execution history
+
+- 2026-12-18: branch `fix/owa-install` from `1103e62`; planning commit `1943a18`.
+- High-risk check first: the only other `public/assets/` subfolder is `render/`. Its scripts are linked under content-hashed names, which PHP serves from subfolders, and no offline page links them. No change needed.
+- Moved the 33 launch images (`git mv`, no content change) and changed the three prefixes in `FaviconRegistry::APP_ICONS`.
+- Worker: `isReaderCacheName` decides between first install and update; `refreshResources` skips images that fail (`OPTIONAL_RESOURCE`) and logs them, while pages, stylesheets, scripts and the manifest stay required.
+- `pwa_registration.js` asks `navigator.storage.persist()` once a worker is ready, in the installed app only. Offline Reading's Device section shows "Persistent storage".
+- Implementation commit `5d57107`, pushed so the cloud machine could run it.
+
+## Outcome
+
+Delivered as planned. Launch images are linked from `/assets/` and served by the production access rules; a missing image no longer fails the install; the page's own kept-copy cache no longer turns a first install into a full refresh; the installed app asks for persistent storage.
+
+Limitations: not verified on the maintainer's iPhone. iOS decides on its own whether to grant persistent storage. A phone that already lost its worker needs one launch with a connection to install it again.
+
+## Verification
+
+- `./v3 test --smoke OwaInstantLaunchWorkerTest OfflineNavigationWorkerTest FastNavigationLayoutTest LocalAppSmokeTest PresentationSlotRegistryTest SitePackTest`: 593 run, 593 passed. New: the kept-copy cache alone is still a first install; a missing image doesn't stop an update; a missing stylesheet still does. `FastNavigationLayoutTest` now checks all 11 launch images sit directly in `assets/` and exist. The first two new worker tests fail against the old worker (checked).
+- WebKit replay (Playwright WebKit on a separate Ubuntu machine, iPhone user agent, the branch behind a router that answers 404 for unhashed files in `assets/` subfolders like production, starting from the phone's state of no registration and only the kept-copy cache): `main` goes `installing` → `redundant` with "newestWorker is null", the maintainer's error; `fix/owa-install` goes `installed` → `activating` → `activated` and saves the reader cache. The launch image answers 200 at its new address and 404 at the old one.
+- Browser (Chrome): `owa_launch_bound`, `owa_instant_launch`, `instant_taps`, `owa_resume`, `nav_cached_copy` ok.
+- The full suite was not run (AGENTS.md).
+
+## Final review
+
+Diff checked: moves and a prefix change, two small worker changes, one function in `pwa_registration.js`, one Device check, and tests. No new flag, route, dependency or server storage. Storage changes: none. The `.htaccess` and `FrontController` access rules are unchanged.
 
 *— Claude · 2026-12-18 UTC · Model: claude-opus-5-5*
