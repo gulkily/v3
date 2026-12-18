@@ -62,7 +62,7 @@ global.fetch = (request) => {
   fetches++;
   if (scenario.network === 'fail') return Promise.reject(new Error('offline'));
   if (scenario.failAfter) return new Promise((done, fail) => setTimeout(() => fail(new Error('dropped')), scenario.networkMs));
-  const body = 'network ' + new URL(typeof request === 'string' ? request : request.url).pathname;
+  const body = 'network ' + new URL(typeof request === 'string' ? request : request.url).pathname + (scenario.bodyExtra || '');
   return new Promise((done) => setTimeout(() => done(scenario.trickleMs ? trickling(body) : page(body)), scenario.networkMs));
 };
 vm.runInThisContext(source);
@@ -115,6 +115,7 @@ vm.runInThisContext(source);
     keptAfter: keptCopy ? await keptCopy.text() : null,
     keptPages: [...kept.keys()].filter((url) => !url.endsWith('/__instant_launch__') && !url.endsWith('/__nav_copy_paths__')).length,
     marker: kept.has(ORIGIN + '/__instant_launch__'),
+    assets: stores.has('zenmemes-offline-reader-assets') ? [...stores.get('zenmemes-offline-reader-assets').keys()].map((url) => url.slice(ORIGIN.length)) : [],
   }));
   process.exit(0);
 })().catch((error) => { console.error(error); process.exit(1); });
@@ -253,6 +254,17 @@ NODE;
         assertTrue(str_contains($result['body'], '<title>Still loading'), 'Not the Still loading page first: ' . $result['body']);
         assertSame('failed', $result['late']);
         assertFalse(str_contains((string) $result['second'], '<title>Still loading'), 'Still loading again after a failure.');
+    }
+
+    public function testAKeptPageKeepsTheHashedAssetsItNames(): void
+    {
+        // owa_never_blank Stage 2: a page first shown as the reader was never drawn, so the browser
+        // never loaded its stylesheets; the worker keeps them with the copy.
+        $extra = '<link rel=\\"stylesheet\\" href=\\"/assets/thread-list.ad4fc1444fdd.css\\"><script src=\\"/assets/open_beside.e866bd00b4c4.js\\"></script><link rel=\\"stylesheet\\" href=\\"/assets/plain.css\\"><link href=\\"https://elsewhere.test/assets/x.0123456789ab.css\\">';
+        $result = $this->run('{"marker":true,"limitMs":0,"path":"/threads/root-008","networkMs":20,"bodyExtra":"' . $extra . '"}');
+
+        sort($result['assets']);
+        assertSame(['/assets/open_beside.e866bd00b4c4.js', '/assets/thread-list.ad4fc1444fdd.css'], $result['assets']);
     }
 
     public function testFormPostsAreNeverBounded(): void

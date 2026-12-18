@@ -32,3 +32,19 @@ Storage changes: none.
 - Estimate details: original scope as Step 3 Revision 1; uncertainty resolved (no conflicts with `main`). Retrospective stage work: **0.10** (the reload loop and the offline case).
 
 *— Claude · 2026-12-18 UTC · Model: claude-opus-5-5*
+
+## Stage 2 - Assets never wait on the network
+
+**Original estimate: 0.10**
+
+- Changes:
+  - `public/service_worker.js`: new hashed-asset store (`ASSET_CACHE`, owned prefix + `assets`). `keepCopy` now reads the copy's HTML and keeps every same-origin `/assets/` stylesheet and script with a 12-hex content hash in its name (`pageAssets`, `keepAssets`). Assets the reader cache already holds aren't fetched twice; unhashed and other-origin assets are skipped.
+  - The `/assets/` fetch handler answers a hashed asset from the reader cache, then the asset store, then the network, keeping what it fetches.
+- Verification:
+  - Validation first, as planned: Stage 1's failing `owa_instant_launch.mjs` step is the held-stylesheet case (stalled server, kept thread whose stylesheets the browser never loaded; `load` never fired). It now passes: `owa_instant_launch: ok`.
+  - `./v3 test OwaInstantLaunchWorkerTest`: 21 passed (new: a kept page keeps its two hashed assets, not the unhashed or other-origin ones). `./v3 test OfflineNavigationWorkerTest`: 23 passed.
+  - Browser: `owa_launch_bound`, `owa_resume`, `instant_taps`, `nav_cached_copy` all ok.
+- Notes: the white stage in the recording is consistent with this: render-blocking stylesheets outside the reader's cache waited on the network with no limit. Inline styles and assets loaded later by scripts aren't covered; none found on the board or thread pages. Pruning moves to Stage 3 with the cache rules.
+- Estimate details: original scope as Step 3; retrospective stage work: **0.08** (the validation already existed as Stage 1's failure).
+
+*— Claude · 2026-12-18 UTC · Model: claude-opus-5-5*

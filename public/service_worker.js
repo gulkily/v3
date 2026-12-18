@@ -405,9 +405,40 @@ function isCopyControlKey(url) {
   return path === NAV_COPY_PATHS_KEY || path === INSTANT_LAUNCH_KEY;
 }
 
-// Keep a fresh copy; past the limit, drop the copies stored longest ago.
+// Assets with a content hash in their name (site.52090f10cbde.css) never change, so a copy of
+// one is good for as long as anything names it (owa_never_blank). A kept page's stylesheets and
+// scripts are kept with it, so the page draws from the device even when the browser never
+// loaded them: a page first shown as the reader or Still loading was never drawn itself.
+const ASSET_CACHE = CACHE_PREFIX + "assets";
+const HASHED_ASSET = /^\/assets\/[^?#]+\.[0-9a-f]{12}\.[a-z0-9]+$/i;
+
+function isHashedAsset(url) {
+  return url.origin === self.location.origin && HASHED_ASSET.test(url.pathname);
+}
+
+function pageAssets(html) {
+  return [...new Set([...html.matchAll(/<(?:link|script)\b[^>]*\s(?:href|src)="([^"]+)"/g)]
+    .map((match) => { try { return new URL(match[1], self.location.origin); } catch (error) { return null; } })
+    .filter((url) => url && !url.search && isHashedAsset(url))
+    .map((url) => url.href))];
+}
+
+async function keepAssets(urls) {
+  if (!urls.length) return;
+  const cache = await caches.open(ASSET_CACHE);
+  const main = await caches.open(CACHE_NAME);
+  await Promise.all(urls.map(async (url) => {
+    if ((await cache.match(url)) || (await cachedResponse(main, url))) return;
+    const response = await fetch(url, { credentials: "same-origin" });
+    if (response.ok) await cache.put(url, response);
+  }));
+}
+
+// Keep a fresh copy and the assets it names; past the limit, drop the copies stored longest ago.
 async function keepCopy(target, response) {
+  const html = await response.clone().text().catch(() => "");
   await target.cache.put(target.key, response);
+  await keepAssets(pageAssets(html)).catch(() => {});
   const pages = (await target.cache.keys()).filter((request) => !isCopyControlKey(request.url));
   for (const request of pages.slice(0, Math.max(0, pages.length - INSTANT_KEPT_LIMIT))) await target.cache.delete(request);
 }
@@ -667,7 +698,16 @@ self.addEventListener("fetch", (event) => {
   if (!cacheableRequest(event.request)) return;
   event.respondWith((async () => {
     const cached = await cachedResponse(await caches.open(CACHE_NAME), event.request.url);
-    return cached || fetch(event.request);
+    if (cached) return cached;
+    const url = new URL(event.request.url);
+    if (!isHashedAsset(url)) return fetch(event.request);
+    // A hashed asset: from the device when kept, else from the network, and kept for next time.
+    const assets = await caches.open(ASSET_CACHE);
+    const kept = await assets.match(url.href);
+    if (kept) return kept;
+    const response = await fetch(event.request);
+    if (response.ok) event.waitUntil(assets.put(url.href, response.clone()).catch(() => {}));
+    return response;
   })());
 });
 
