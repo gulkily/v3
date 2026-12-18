@@ -17,7 +17,8 @@ import { chromium } from 'playwright-core';
 const project = resolve(new URL('../..', import.meta.url).pathname);
 const SLOW_PAGE = '/search?q=zen';
 const SLOW_PAGE_FOR_LOG = SLOW_PAGE;
-const TRICKLE_THREAD = '/threads/thread-zenmemes-rules';
+// Not linked from the board, so idle pre-saving (reader_online_preview) never keeps it first.
+const TRICKLE_THREAD = '/threads/thread-not-linked-anywhere';
 const HOLD_MS = 6000;
 
 async function freePort() {
@@ -211,8 +212,9 @@ try {
     return { tab, begun };
   };
   let launched = await launchAt(SLOW_PAGE);
-  await launched.tab.waitForURL((url) => url.pathname + url.search === SLOW_PAGE, { timeout: 3000 });
-  await launched.tab.waitForLoadState('load', { timeout: 3000 });
+  // The page drawn from the device is the point; under a stall an image it names may never load,
+  // so "load" can wait forever (it made this check flaky). Wait for the document instead.
+  await launched.tab.waitForURL((url) => url.pathname + url.search === SLOW_PAGE, { timeout: 3000, waitUntil: 'domcontentloaded' });
   assert.ok(Date.now() - launched.begun < 2500, `resume to a kept page took ${Date.now() - launched.begun} ms`);
   assert.equal(await launched.tab.locator('[data-offline-missing]').count(), 0, 'the kept page, not Still loading');
   await launched.tab.close();
@@ -236,6 +238,41 @@ try {
   assert.ok(await replay.evaluate(() => getComputedStyle(document.body).backgroundColor !== '' && document.styleSheets.length > 0), 'styled');
   await replay.close();
   delete mode.trickleAll;
+
+  // reader_online_preview A: threads linked from the board are pre-saved while idle, so with the
+  // server stalled a tap opens the thread page itself, not the offline reader.
+  {
+    const board = await context.newPage();
+    await board.goto(base + '/');
+    const linked = await board.evaluate(() => [...document.querySelectorAll('a[href^="/threads/"]')]
+      .map((link) => new URL(link.href).pathname).filter((path) => /^\/threads\/[^/]+\/?$/.test(path))[0] || null);
+    assert.ok(linked, 'the board links a thread');
+    await until(() => board.evaluate(async (target) => {
+      const cache = await caches.open(window.forumBrowserRuntime.offlineCachePrefix + 'nav-copy');
+      return !!(await cache.match(location.origin + target));
+    }, linked), 'the linked thread is kept while idle', 30000);
+    mode.stall = true;
+    const tap = await context.newPage();
+    await tap.goto(base + linked, { timeout: 4000 });
+    assert.equal(await tap.locator('[data-offline-reader]').count(), 0, 'the thread page itself, not the reader');
+    await tap.close();
+    delete mode.stall;
+    await board.close();
+  }
+
+  // reader_online_preview B: the reader's Offline bar shows only while the phone is offline.
+  {
+    const reader = await context.newPage();
+    await reader.goto(base + '/tags/never-opened-tag');
+    await reader.locator('[data-offline-reader]').waitFor({ timeout: 10000 });
+    await reader.waitForTimeout(500);
+    assert.equal(await reader.locator('[data-role="offline-mode-bar"]').isVisible(), false, 'no Offline bar while online');
+    await context.setOffline(true);
+    await until(() => reader.locator('[data-role="offline-mode-bar"]').isVisible(), 'the Offline bar once offline', 5000);
+    await context.setOffline(false);
+    await until(async () => !(await reader.locator('[data-role="offline-mode-bar"]').isVisible()), 'the Offline bar gone once online', 5000);
+    await reader.close();
+  }
 
   // Launch log (owa_never_blank Stage 6): each new tab above was a launch. Offline Reading shows
   // them to an operator's browser only (a saved key in the page's operator list), and the

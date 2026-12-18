@@ -461,7 +461,14 @@ async function warmNavCopies(extra) {
   const cache = await caches.open(NAV_COPY_CACHE);
   const listed = await cache.match(cacheKey(NAV_COPY_PATHS_KEY));
   const paths = listed ? (await listed.text()).split("\n").filter(Boolean) : [];
-  const addresses = [...new Set([...paths, ...extra.filter((address) => paths.includes(new URL(address, self.location.origin).pathname))])];
+  // In the installed app, threads linked from the page are kept too (reader_online_preview), so a
+  // tap on one opens the thread page itself from the device instead of the offline reader.
+  const instant = Boolean(await cache.match(cacheKey(INSTANT_LAUNCH_KEY)));
+  const wanted = (address) => {
+    const pathname = new URL(address, self.location.origin).pathname;
+    return paths.includes(pathname) || (instant && /^\/threads\/[^/]+\/?$/.test(pathname));
+  };
+  const addresses = [...new Set([...paths, ...extra.filter(wanted)])];
   let fetched = 0;
   for (const address of addresses.slice(0, NAV_COPY_WARM_LIMIT)) {
     if (self.navigator.onLine === false) break;

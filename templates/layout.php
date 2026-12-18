@@ -29,7 +29,7 @@
           };
           // Installed app opens instantly (owa_never_blank): return only to a page this device keeps,
           // so the launch never waits on the network. The page stays hidden while Cache Storage is
-          // asked (at most 150 ms); with no worker, no copy or no answer, the launch stays on /.
+          // asked (at most 400 ms; 150 ms ran out while the worker was busy saving pages); with no worker, no copy or no answer, the launch stays on /.
           if (!<?= ($owaInstantLaunchEnabled ?? false) ? 'true' : 'false' ?>) { go(); return; }
           var copies = <?= json_encode($browserRuntime['offlineCachePrefix'] . 'nav-copy', JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_THROW_ON_ERROR) ?>;
           if (window.caches && navigator.serviceWorker && navigator.serviceWorker.controller) {
@@ -39,7 +39,7 @@
             // The launch log waits for this answer, so it logs the page that is finally shown.
             window.forumResumePending = true;
             root.style.visibility = 'hidden';
-            setTimeout(stay, 150);
+            setTimeout(stay, 400);
             window.caches.open(copies)
               .then(function (cache) { return cache.match(new URL(saved.address, location.origin).href); })
               .then(function (copy) { if (copy && !decided) { decided = true; go(); } else stay(); }, stay);

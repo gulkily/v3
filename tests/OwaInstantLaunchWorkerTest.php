@@ -84,6 +84,15 @@ vm.runInThisContext(source);
   if (scenario.navbar) await store(copies).put(ORIGIN + '/__nav_copy_paths__', new Response(scenario.navbar.join('\n')));
   for (const path of scenario.kept || []) await store(copies).put(ORIGIN + path, page('kept ' + path));
   for (let i = 0; i < (scenario.filler || 0); i++) await store(copies).put(ORIGIN + '/threads/filler-' + i, page('old'));
+  if (scenario.warm) {
+    // Idle pre-saving (reader_online_preview): threads linked from the page join the run.
+    let done;
+    listeners.message({ data: { type: 'warm-nav-copies', extra: scenario.warm }, waitUntil(promise) { done = promise; } });
+    await done;
+    const kept = stores.has(copies) ? [...stores.get(copies).keys()].map((url) => url.slice(ORIGIN.length)).filter((path) => !path.startsWith('/__')).sort() : [];
+    process.stdout.write(JSON.stringify({ kept }));
+    process.exit(0);
+  }
   if (scenario.activate) {
     // A new worker version takes over (owa_never_blank Stage 3).
     await store('zenmemes-offline-reader-v15').put(ORIGIN + '/offline/reader/', page('old reader'));
@@ -328,6 +337,20 @@ NODE;
 
         assertSame('health page', $result['body']);
         assertTrue($result['elapsed'] < 100, 'Offline Reading waited: ' . $result['elapsed'] . ' ms');
+    }
+
+    public function testIdlePreSavingKeepsThreadsLinkedFromThePageInTheInstalledApp(): void
+    {
+        $result = $this->run('{"marker":true,"navbar":["/users/"],"warm":["/threads/root-010","/threads/root-011/","/tools/","/threads/a/b","/users/?view=x"],"networkMs":1}');
+
+        assertSame(['/threads/root-010', '/threads/root-011/', '/users/', '/users/?view=x'], $result['kept']);
+    }
+
+    public function testIdlePreSavingLeavesThreadsAloneOutsideTheInstalledApp(): void
+    {
+        $result = $this->run('{"marker":false,"navbar":["/users/"],"warm":["/threads/root-010"],"networkMs":1}');
+
+        assertSame(['/users/'], $result['kept']);
     }
 
     public function testFormPostsAreNeverBounded(): void
