@@ -7,7 +7,7 @@ Extended estimates: enabled (no alternatives or work units, so only the cycle es
 
 **Cycle estimate: 0.30**
 
-Status: implemented on `fix/owa-install`; PR pending, not merged or deployed. Next action: the maintainer merges and deploys, opens the installed app once on Wi-Fi, then checks Offline Reading and airplane mode.
+Status: implemented on `fix/owa-install`; [PR #696](https://github.com/gulkily/v3/pull/696) open, not merged or deployed. Next action: the maintainer merges and deploys, opens the installed app once on Wi-Fi, then checks Offline Reading and airplane mode.
 
 Follows: [owa_never_blank](../owa_never_blank/owa_never_blank_step4_implementation_summary.md) (PR #695, merged and deployed 2026-12-18), whose work never ran on the maintainer's phone because of this bug.
 
