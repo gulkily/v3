@@ -13,3 +13,5 @@
 2026-12-18 — Step 2 approved by the maintainer ("approved step 2"). No new score; **0.55** stands.
 
 2026-12-18 — Step 3 handoff **0.60** (was 0.55): new understanding (a stylesheet stage) plus an in-scope enhancement (kept copies survive worker updates). Stage work 0.06, 0.10, 0.08, 0.08, 0.10, 0.12, 0.08 (not summed). Single exposed Claude rater.
+
+2026-12-18 — Step 3 Revision 1 (no wait before first paint, maintainer request): **0.60** reaffirmed; Stage 1 stage work 0.06 → 0.08.

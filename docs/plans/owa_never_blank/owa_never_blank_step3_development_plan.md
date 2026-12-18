@@ -4,7 +4,7 @@ Debug mode: enabled ([debug log](./owa_never_blank_debug_log.md))
 Effort study: `railspike-effort` / `v3/owa_never_blank`, standing P2 enrollment, reference R1 ([ledger](../effort_ledger/owa_never_blank.md))
 Extended estimates: enabled. Stage figures are stage work, not summed into the cycle estimate.
 
-Status: Step 3 written 2026-12-18; awaiting approval.
+Status: Step 3 written 2026-12-18; revised 2026-12-18 ([Revision 1](#revision-1--no-wait-before-first-paint)); awaiting approval.
 
 **Cycle estimate: 0.60**
 
@@ -21,7 +21,7 @@ Storage changes: none (browser Cache Storage and `localStorage` only; no read-mo
 ## Completion Contract
 
 - Normal entry: tap the ZenMemes icon on the iPhone Home Screen.
-- End-to-end outcome: with a worker running, a launch paints a page from the device within about a second when one is kept, and paints Still loading or the reader within about 3 seconds otherwise. Fresh content follows through the existing new-version notice.
+- End-to-end outcome: with a worker running, nothing on the launch path waits on the network before first paint. The device answers at once with a kept copy, the offline reader, or Still loading. Fresh content follows through the existing new-version notice, or Still loading turns into the page.
 - Recovery: Still loading opens the page by itself when it lands, with Try again and Board. Resume falls back to `/` when its target isn't kept.
 - External verification: deploy to zenmemes.com; the maintainer opens the app on a poor connection on his iPhone and copies the launch log from Offline Reading.
 - Release: the maintainer accepts the launch log. The flag stays **Installed app opens instantly** (`FORUM_OWA_INSTANT_LAUNCH_ENABLED`); turning it off restores today's behavior.
@@ -29,20 +29,21 @@ Storage changes: none (browser Cache Storage and `localStorage` only; no read-mo
 ## Key Risks
 
 - **High risk: the white stage may be a stylesheet, not the page.** The worker answers `/assets/` only from the offline reader's cache, which holds the reader's own assets; any other stylesheet waits on the network with no limit. Validate first in Stage 2 with a held stylesheet.
-- **Slow server, not only slow network.** The live home page took 2.7 s to first byte from this workspace on a good link. A 3-second whole-page limit may show Still loading on healthy launches. Mitigation: kept copies (Stages 4–5) remove most bounded launches; the launch log shows how often it happens.
+- **Still loading on healthy launches.** With no wait, a page the device has never held always shows Still loading first, even on a fast link (the live home page took 2.7 s to first byte from this workspace). Mitigation: Still loading looks like the app (header, nav, theme), not an error page; kept copies (Stages 4–5) make it rare; the launch log shows how often it happens.
 - **High risk: kept pages after a key change or sign-out.** Private pages now sit on the device. Mitigation: the existing rule drops every copy on a key change; Stage 4 checks sign-out does the same.
 - **Real-phone timing can't be replayed here.** Mitigation: the launch log (Stage 6) is the acceptance evidence.
 
 ## Stage 1
 
-**Estimate: 0.06**
+**Estimate: 0.08** (revised from 0.06)
 
-- Goal: bring #694's bound onto `feature/owa-never-blank`: a page with no kept copy must arrive whole within 3 s, else the reader or Still loading.
+- Goal: the device answers every launch at once: a page with no kept copy never waits on the network before first paint.
 - Dependencies: none.
-- Expected changes: apply the code and tests of commit `7bcc47e` from `feature/owa-launch-bound` (worker `boundedNetwork`, `wholeAnswer`, held late answers; Still loading card in `offline_missing.php` and `offline_missing.js`; flag text; `tests/browser/owa_launch_bound.mjs`). Leave its one-shot record out; this cycle's Step 4 summary links it.
-- Verification approach: `./v3 test --smoke OwaInstantLaunchWorkerTest OfflineNavigationWorkerTest`; `tests/browser/owa_launch_bound.mjs`.
-- Estimate details: driver: applying reviewed code; uncertainty: conflicts with `main` since `848ff8e`.
-- Risks or open questions: none beyond #694's own (recorded there).
+- Expected changes: start from #694 (commit `7bcc47e` on `feature/owa-launch-bound`), keeping its held late answers, the Still loading card in `offline_missing.php` and `offline_missing.js`, and its tests. Change its 3-second race to no wait: in the installed app, a reader route with no kept copy gets the offline reader at once; any other page gets Still loading at once, which opens the real page when the worker's held answer lands. Leave #694's one-shot record out; this cycle's Step 4 summary links it.
+- Verification approach: `./v3 test --smoke OwaInstantLaunchWorkerTest OfflineNavigationWorkerTest`; `tests/browser/owa_launch_bound.mjs` changed to expect first paint before any network answer.
+- Estimate details: driver: changing #694's race and its tests; uncertainty: conflicts with `main` since `848ff8e`.
+- Risks or open questions:
+  - Impact: a reader route always opens in the reader first, then offers the server page through the notice. Early warning: browser check. Mitigation: Stage 4 keeps the server page, so the reader is used only for a route's first visit.
 - Canonical components/API contracts touched: `networkFirstNavigation`, not-on-device page.
 
 ## Stage 2
@@ -118,6 +119,10 @@ Storage changes: none (browser Cache Storage and `localStorage` only; no read-mo
 - Risks or open questions: a desktop pass is not acceptance (Step 2).
 - Canonical components/API contracts touched: browser checks under `tests/browser/`.
 
+## Revision 1 — no wait before first paint
+
+2026-12-18. The maintainer, on the 3-second limit: "3 seconds is still very long", then on a proposed 1 second: "1 second is still too long". The limit is removed: the device answers every launch before the network does (Stage 1, Completion Contract, Key Risks). Other stages unchanged.
+
 ## Concepts touched
 
 [Kept page copies](../../concepts/kept_page_copies.md) (every opened page; survives worker updates), [not-on-device page](../../concepts/not_on_device_page.md) (Still loading).
@@ -125,5 +130,7 @@ Storage changes: none (browser Cache Storage and `localStorage` only; no read-mo
 ## Study checkpoint
 
 2026-12-18, Step 3 handoff, Claude (single exposed rater), R1, scope v1 plus the Stage 3 enhancement: **0.60**, up from 0.55 for the stylesheet stage and the cache-survival fix.
+
+2026-12-18, Step 3 Revision 1: **0.60** reaffirmed; Stage 1 stage work 0.06 → 0.08 (changing #694's race), within the cycle's margin.
 
 *— Claude · 2026-12-18 UTC · Model: claude-opus-5-5*

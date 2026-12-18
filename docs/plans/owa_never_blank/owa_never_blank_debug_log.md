@@ -64,3 +64,8 @@
 
 ### Uncertain assessments
 - Stage 6 operator gate offline depends on a stored operator list; left as a stage risk.
+
+## 2026-12-18 UTC — Step 3 Revision 1
+*— Claude · 2026-12-18 UTC · Model: claude-opus-5-5*
+
+- The maintainer rejected 3 s and then 1 s as the launch limit. Revised to no wait: the device answers every launch first (kept copy, reader, or Still loading). Stage 1 changes #694's race instead of applying it as is. No new storage.
