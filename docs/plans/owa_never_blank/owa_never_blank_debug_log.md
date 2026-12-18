@@ -42,3 +42,8 @@
 
 ### Uncertain assessments
 - Whether "operators only" can be enforced on a page the worker serves offline; Step 2 records it as a client-side, before-paint gate and leaves the mechanism to Step 3.
+
+## 2026-12-18 UTC — Step 2 approval
+*— Claude · 2026-12-18 UTC · Model: claude-opus-5-5*
+
+- Approval: "approved step 2". Between the handoff and the approval, the maintainer asked how the change reaches his installed app. Answering it found that the worker's `activate` deletes every owned cache except `CACHE_NAME`, including the kept-copy cache, so each worker update empties kept copies once. Claude offered to add a check for it to Step 3 "unless you'd rather leave it"; the approval came without objection, so Step 3 carries it as an enhancement request within scope.

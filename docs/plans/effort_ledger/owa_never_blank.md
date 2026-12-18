@@ -2,10 +2,12 @@
 
 | Stable cycle ID | Status | Scope / reference / protocol | Projected total | Canonical checkpoints | Parent / acceptance |
 | --- | --- | --- | --- | --- | --- |
-| `v3/owa_never_blank` | Step 2 written | v1 / R1 / P2 | 0.55 (A + B + D) | [Step 1](../owa_never_blank/owa_never_blank_step1_solution_assessment.md), [Step 2](../owa_never_blank/owa_never_blank_step2_feature_description.md) | Replaces one-shot `v3/owa_launch_bound` (PR #694); maintainer judgment pending |
+| `v3/owa_never_blank` | Step 2 approved | v1 / R1 / P2 | 0.55 (A + B + D) | [Step 1](../owa_never_blank/owa_never_blank_step1_solution_assessment.md), [Step 2](../owa_never_blank/owa_never_blank_step2_feature_description.md) | Replaces one-shot `v3/owa_launch_bound` (PR #694); maintainer judgment pending |
 
 2026-12-18 — Step 1. Intake and handoff **0.55** for the recommended A + B + D (A 0.25, B 0.35, C 0.60, D 0.20; alternatives, not summed). Starting revision `848ff8ee`. Single exposed Claude rater (read the #694 diff and record before rating). Measured time unknown.
 
 2026-12-18 — Step 1 approved by the maintainer ("Approve step 1"), A + B + D. No new score; **0.55** reaffirmed. Option C split off as PF-20261218-F01 (estimate 0.60, not counted in this cycle). Single exposed Claude rater.
 
 2026-12-18 — Step 2 handoff. **0.55** reaffirmed: D narrows (extends the Offline Reading page), resume's stylesheet risk adds a little; net unchanged. Single exposed Claude rater.
+
+2026-12-18 — Step 2 approved by the maintainer ("approved step 2"). No new score; **0.55** stands.

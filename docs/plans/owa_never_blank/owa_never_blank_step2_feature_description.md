@@ -4,7 +4,7 @@ Debug mode: enabled ([debug log](./owa_never_blank_debug_log.md))
 Effort study: `railspike-effort` / `v3/owa_never_blank`, standing P2 enrollment, reference R1 ([ledger](../effort_ledger/owa_never_blank.md))
 Extended estimates: enabled
 
-Status: Step 2 written 2026-12-18; awaiting approval.
+Status: Step 2 written 2026-12-18; approved 2026-12-18 ("approved step 2").
 
 **Cycle estimate: 0.55**
 
