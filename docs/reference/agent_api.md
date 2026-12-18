@@ -895,6 +895,8 @@ existing thread gets a tag: reply to it with the hashtag (a reply of just
 need to know who is asking: send a `Cookie` header
 `identity_hint=<identity ID or username>`, or sign in (`auth_challenge`,
 `authenticate_identity`) and keep the session cookie.
+A like or flag from a key that is not approved yet is saved, but it counts
+toward scores and the Liked by names only once the key is approved.
 
 `status=ok` means the post exists. Before sending a batch, publish one post and
 check its author, its tags and the listing it should appear in (for a prompt,

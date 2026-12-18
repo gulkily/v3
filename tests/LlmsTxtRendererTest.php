@@ -34,6 +34,11 @@ final class LlmsTxtRendererTest
         assertStringContains('hashtags inside sentences are links, not labels', $text);
     }
 
+    public function testSaysLikesFromUnapprovedKeysCountOnlyOnceApproved(): void
+    {
+        assertStringContains('A like or flag from a key that is not approved yet is saved, but it counts toward scores and the Liked by names only once the key is approved.', $this->render([]));
+    }
+
     public function testGuestFallbackAndTagsComeBeforeTheSigningFlows(): void
     {
         $text = $this->render([]);
