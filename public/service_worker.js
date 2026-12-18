@@ -387,7 +387,7 @@ async function navCopyMode(request) {
   const target = paths.includes(url.pathname) || reader || (instant && !devicePage)
     ? { cache, key: url.href, path: url.pathname + url.search, reader }
     : null;
-  return { instant, target };
+  return { instant, target, devicePage };
 }
 
 // Idle fetches (instant_taps): copies of listed pages this device lacks, one at a time, so
@@ -631,6 +631,12 @@ async function networkFirstNavigation(event) {
     const network = (async () => (await earlyFetch) || (await prefetched) || (await preload) || (await fetch(request)))();
     // Offline, or a retry after the held answer failed: the network decides at once, and a
     // failure falls through to the offline pages below.
+    // The device's own pages (Offline Reading, the outbox, compose) are kept by the reader refresh:
+    // in the installed app they open from the device at once, like a kept copy.
+    if (mode && mode.instant && mode.devicePage) {
+      const local = await offlineFallback(request).catch(() => null);
+      if (local) return local;
+    }
     if (mode && mode.instant && landed !== LATE_FAILED && self.navigator.onLine !== false) {
       // Installed app: the device answers at once (reader or Still loading) unless the whole
       // page is already here; boundedNetwork holds the network answer and keeps the copy.

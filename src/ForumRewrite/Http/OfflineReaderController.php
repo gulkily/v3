@@ -60,7 +60,12 @@ final class OfflineReaderController
     {
         return $this->routeServices->renderPageTemplate(
             'offline_health.php',
-            ['runtimeUrl' => $this->routeServices->assetPath('/assets/sql-wasm.wasm')],
+            [
+                'runtimeUrl' => $this->routeServices->assetPath('/assets/sql-wasm.wasm'),
+                // Launch log (owa_never_blank): shown only to a browser holding an operator key, as in
+                // User Access. Fingerprints are public; the cached page keeps the list for offline use.
+                'operatorFingerprints' => \ForumRewrite\Security\ApprovalPolicy::activeOperatorFingerprints($this->routeServices->repositoryRoot()),
+            ],
             'Offline Reading Status',
             'tools',
             ['/assets/sql-wasm.js', '/assets/offline_health.js'],

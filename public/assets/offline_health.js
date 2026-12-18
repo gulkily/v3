@@ -8,6 +8,8 @@
   var status = root.querySelector('[data-role="offline-health-status"]');
   var deviceChecks = root.querySelector('[data-role="offline-health-checks"]');
   var tapTimes = root.querySelector('[data-role="offline-tap-times"]');
+  var launchesCard = root.querySelector('[data-role="offline-launches-card"]');
+  var launches = root.querySelector('[data-role="offline-launches"]');
   var storagePrefix = (window.forumBrowserRuntime && window.forumBrowserRuntime.namespace) || "forum";
   function storedList(key) {
     try { var list = JSON.parse(window.localStorage.getItem(storagePrefix + key) || "[]"); return Array.isArray(list) ? list : []; } catch (ignored) { return []; }
@@ -59,7 +61,7 @@
   }
 
   function clearChecks() {
-    [deviceChecks, workerChecks, archiveChecks, publicationChecks, tapTimes].forEach(function (section) {
+    [deviceChecks, workerChecks, archiveChecks, publicationChecks, tapTimes, launches].forEach(function (section) {
       if (section) section.textContent = "";
     });
   }
@@ -377,6 +379,18 @@
           setCheck(tapTimes, tap.path, tap.ms <= 300 ? "ready" : "missing", tap.ms + " ms to " + tap.measure + ", from " + tap.from + " · " + tap.at, null);
         });
       }
+      // Launch log (owa_never_blank), for operators: a launch is good when the device answered
+      // and something was on screen within a second.
+      if (launches && launchesCard && !launchesCard.hidden) {
+        var launchList = storedList("-launches").slice().reverse();
+        if (!launchList.length) setCheck(launches, "No launches yet", "ready", "Open the app from the Home Screen, then come back.", null);
+        launchList.forEach(function (launch) {
+          var fromDevice = launch.answer !== "network" && launch.answer !== "no worker";
+          var timing = ["headers " + launch.headersMs + " ms", "page " + launch.pageMs + " ms", launch.measure + " " + launch.paintMs + " ms"].join(", ");
+          setCheck(launches, launch.path, fromDevice && launch.paintMs <= 1000 ? "ready" : "missing",
+            launch.answer + "; " + timing + (launch.online ? "" : "; offline") + " · " + launch.at, null);
+        });
+      }
       if (serviceWorker.savedError) setCheck(workerChecks, "Last registration error", "missing", serviceWorker.savedError.at + " | " + serviceWorker.savedError.name + ": " + serviceWorker.savedError.message, "localStorage.getItem(\"forum-offline-registration-error\")");
 
       if (!serviceWorker.secure) {
@@ -509,7 +523,7 @@
     Array.from(root.querySelectorAll("article")).forEach(function (card) {
       var heading = card.querySelector("h2");
       var rows = card.querySelectorAll("tbody tr");
-      if (!heading || !rows.length) return;
+      if (card.hidden || !heading || !rows.length) return;
       lines.push("", heading.textContent + ":");
       Array.from(rows).forEach(function (row) {
         var name = row.querySelector("th");

@@ -35,7 +35,9 @@
           if (window.caches && navigator.serviceWorker && navigator.serviceWorker.controller) {
             var root = document.documentElement;
             var decided = false;
-            var stay = function () { if (decided) return; decided = true; root.style.visibility = ''; };
+            var stay = function () { if (decided) return; decided = true; window.forumResumePending = false; root.style.visibility = ''; };
+            // The launch log waits for this answer, so it logs the page that is finally shown.
+            window.forumResumePending = true;
             root.style.visibility = 'hidden';
             setTimeout(stay, 150);
             window.caches.open(copies)

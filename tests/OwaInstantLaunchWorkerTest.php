@@ -75,6 +75,7 @@ vm.runInThisContext(source);
 (async () => {
   const main = store('zenmemes-offline-reader-v16');
   await main.put(ORIGIN + '/offline/reader/', page('reader shell'));
+  if (scenario.health) await main.put(ORIGIN + '/offline/', page('health page'));
   if (scenario.missing) {
     await main.put(ORIGIN + '/offline/missing/', page(fs.readFileSync(process.argv[3], 'utf8')));
   }
@@ -318,6 +319,15 @@ NODE;
         assertTrue($result['copy'], 'The kept copy was dropped.');
         assertTrue($result['marker'], 'The instant-launch marker was dropped.');
         assertSame(['/assets/thread-list.ad4fc1444fdd.css'], $result['assets']);
+    }
+
+    public function testTheDevicesOwnPagesOpenFromTheDevice(): void
+    {
+        // Offline Reading is kept by the reader refresh; it never shows Still loading (owa_never_blank).
+        $result = $this->run('{"marker":true,"limitMs":0,"missing":true,"health":true,"path":"/offline/","networkMs":300}');
+
+        assertSame('health page', $result['body']);
+        assertTrue($result['elapsed'] < 100, 'Offline Reading waited: ' . $result['elapsed'] . ' ms');
     }
 
     public function testFormPostsAreNeverBounded(): void

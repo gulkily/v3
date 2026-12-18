@@ -51,6 +51,46 @@
   }
   window.addEventListener("load", function () { window.setTimeout(recordTapTime, 0); });
 
+  // Launch log (owa_never_blank): the first page of each launch of the installed app, with what
+  // answered it and when the headers, the whole page and the first paint arrived. The last 20 stay
+  // on this device; the Offline Reading page shows them to operators. A launch is the first page
+  // load in a tab session, so a resume or a Still loading reload is the same launch.
+  var LAUNCHES_KEY = namespace + "-launches";
+  var LAUNCH_SESSION_KEY = namespace + "-launch-recorded";
+  function launchAnswer(entry) {
+    if (!navigator.serviceWorker || !navigator.serviceWorker.controller) return "no worker";
+    if (document.querySelector("[data-offline-reader]")) return "offline reader";
+    var slow = document.querySelector('[data-offline-missing-state="slow"]');
+    if (slow && !slow.hidden) return "Still loading";
+    if (document.querySelector("[data-offline-missing]")) return "not on this device";
+    return entry && entry.workerStart > 0 && entry.transferSize === 0 ? "kept copy" : "network";
+  }
+  function recordLaunch() {
+    var standalone = window.navigator.standalone === true
+      || (typeof window.matchMedia === "function" && window.matchMedia("(display-mode: standalone)").matches);
+    if (!standalone || !window.performance || typeof performance.getEntriesByType !== "function") return;
+    // Resume is still asking whether to hand over to the page left (layout.php): log that page.
+    if (window.forumResumePending === true) { window.setTimeout(recordLaunch, 100); return; }
+    try {
+      if (window.sessionStorage.getItem(LAUNCH_SESSION_KEY) !== null) return;
+      window.sessionStorage.setItem(LAUNCH_SESSION_KEY, "1");
+    } catch (ignored) { return; }
+    var entry = performance.getEntriesByType("navigation")[0] || null;
+    var paint = performance.getEntriesByType("paint").filter(function (item) { return item.name === "first-contentful-paint"; })[0];
+    var round = function (value) { return value > 0 ? Math.round(value) : 0; };
+    pushList(LAUNCHES_KEY, {
+      at: new Date().toISOString(),
+      path: location.pathname + location.search,
+      answer: launchAnswer(entry),
+      headersMs: entry ? round(entry.responseStart) : null,
+      pageMs: entry ? round(entry.responseEnd) : null,
+      paintMs: paint ? round(paint.startTime) : (entry ? round(entry.domContentLoadedEventEnd) : null),
+      measure: paint ? "first paint" : "page ready",
+      online: navigator.onLine !== false
+    }, 20);
+  }
+  window.addEventListener("load", function () { window.setTimeout(recordLaunch, 0); });
+
   // A launch with no controlling worker after one had controlled a page here: Safari may have
   // removed the worker. The first load after installing is uncontrolled by design and is not counted.
   function recordWorkerPresence() {

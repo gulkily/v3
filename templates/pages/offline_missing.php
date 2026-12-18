@@ -18,8 +18,8 @@
   </article>
   <article class="card" data-offline-missing-state="slow" hidden>
     <h1>Still loading</h1>
-    <p><code data-role="offline-missing-address">This page</code> is slow to arrive on this connection.</p>
-    <p class="meta" data-role="offline-missing-retry" aria-live="polite">It opens by itself as soon as it does.</p>
+    <p><code data-role="offline-missing-address">This page</code> is on its way.</p>
+    <p class="meta" data-role="offline-missing-retry" aria-live="polite">It opens by itself when it arrives.</p>
     <p class="nav">
       <a class="nav-link" href="/threads/">Board</a>
       <button type="button" class="nav-link" data-action="offline-missing-retry">Try again</button>

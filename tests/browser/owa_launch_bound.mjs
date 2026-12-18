@@ -16,6 +16,7 @@ import { chromium } from 'playwright-core';
 
 const project = resolve(new URL('../..', import.meta.url).pathname);
 const SLOW_PAGE = '/search?q=zen';
+const SLOW_PAGE_FOR_LOG = SLOW_PAGE;
 const TRICKLE_THREAD = '/threads/thread-zenmemes-rules';
 const HOLD_MS = 6000;
 
@@ -184,6 +185,30 @@ try {
   assert.ok(await launched.tab.evaluate(() => document.documentElement.style.visibility !== 'hidden'), 'the home page is shown');
   await launched.tab.close();
   delete mode.stall;
+
+  // Launch log (owa_never_blank Stage 6): each new tab above was a launch. Offline Reading shows
+  // them to an operator's browser only (a saved key in the page's operator list), and the
+  // copyable report includes them; anyone else sees no Launches card and no report section.
+  const offline = await context.newPage();
+  await offline.goto(base + '/offline/');
+  const operators = (await offline.getAttribute('[data-role="offline-launches-card"]', 'data-operators')) || '';
+  assert.equal(await offline.locator('[data-role="offline-launches-card"]').isVisible(), false, 'hidden from a member');
+  const launchLog = await offline.evaluate(() => JSON.parse(localStorage.getItem(window.forumBrowserRuntime.namespace + '-launches') || '[]'));
+  assert.ok(launchLog.some((launch) => launch.path === SLOW_PAGE_FOR_LOG && launch.answer === 'kept copy'), 'the resume launch was logged as a kept copy: ' + JSON.stringify(launchLog));
+  assert.ok(launchLog.every((launch) => typeof launch.paintMs === 'number' && typeof launch.headersMs === 'number'), 'timings recorded');
+  if (operators.trim()) {
+    const fingerprint = operators.trim().split(' ')[0];
+    await offline.evaluate((value) => { localStorage.setItem('forum_pki_fingerprint', value); localStorage.setItem('forum_pki_private_key', 'test'); }, fingerprint);
+    await offline.reload();
+    await until(async () => (await offline.locator('[data-role="offline-launches"] tr').count()) > 0, 'launch rows for an operator', 15000);
+    assert.ok(await offline.locator('[data-role="offline-launches-card"]').isVisible(), 'shown to an operator');
+    if (process.env.SCREENSHOT_LAUNCHES) await offline.locator('[data-role="offline-launches-card"]').screenshot({ path: process.env.SCREENSHOT_LAUNCHES });
+    await until(async () => (await offline.locator('[data-role="offline-health-report"]').inputValue().catch(() => '')).includes('Launches:'), 'launches in the report', 15000);
+    await offline.evaluate(() => { localStorage.removeItem('forum_pki_fingerprint'); localStorage.removeItem('forum_pki_private_key'); });
+  } else {
+    console.log('owa_launch_bound: fixture has no operator; operator view not checked here');
+  }
+  await offline.close();
 
   assert.deepEqual(errors.filter((message) => !/Failed to fetch|NetworkError|network/i.test(message)), []);
   await context.close();

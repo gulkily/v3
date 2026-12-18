@@ -97,3 +97,23 @@ Storage changes: none.
 - Estimate details: original scope as Step 3; retrospective stage work: **0.10**.
 
 *— Claude · 2026-12-18 UTC · Model: claude-opus-5-5*
+
+## Stage 6 - Operator launch log
+
+**Original estimate: 0.12**
+
+- Changes:
+  - `public/assets/pwa_registration.js`: in the installed app, the first page of each tab session records one launch: path, what answered (kept copy, network, offline reader, Still loading, not on this device, no worker), headers, whole-page and first-paint times, online state. The last 20 are kept in `localStorage` (`<namespace>-launches`), beside the existing tap times. A launch that resume hands over is logged for the page finally shown (`window.forumResumePending`, set by the resume script while it asks Cache Storage).
+  - `templates/pages/offline_health.php` and `OfflineReaderController::health()`: a Launches card carrying the operator fingerprints (`ApprovalPolicy::activeOperatorFingerprints`, public, as on User Access). A before-paint script shows it only when the saved key is in that list (the operator-status test from `app_header.php`). The cached copy of the page keeps the list, so it works offline.
+  - `public/assets/offline_health.js`: fills the card (good when the device answered and something showed within 1 s). The copyable report skips hidden cards, so non-operators' reports don't include launches.
+  - Found while checking the screenshot: the device's own pages (Offline Reading, outbox, compose) showed Still loading under the no-wait rule. In instant mode they now open from the reader cache at once (`devicePage` in `navCopyMode`).
+  - Still loading wording: "is on its way" / "It opens by itself when it arrives", since it now shows on fast connections too.
+- Verification:
+  - `tests/browser/owa_launch_bound.mjs` extended: the stalled resume launch is logged as a kept copy at `/search?q=zen` with timings; Launches is hidden from a member; with the fixture's operator key it shows rows and the report has a Launches section. Four runs in a row passed after the resume-wait fix (two of three failed before it, logging `/`).
+  - `./v3 test OwaInstantLaunchWorkerTest OfflineNavigationWorkerTest`: 48 passed (new: Offline Reading opens from the device). `./v3 test LocalAppSmokeTest UsageNamesTest InvitationIssuanceTest FastNavigationLayoutTest`: 190 passed.
+  - Browser: `owa_launch_bound`, `owa_instant_launch`, `owa_resume`, `instant_taps`, `nav_cached_copy` ok.
+  - Screenshots checked at 375 px in Gloss: Still loading card and the Launches card. The timestamp wraps on a phone, like the tap times above it.
+- Notes: launches are recorded on every device and shown only to operators, as decided in Step 1 Revision 1. A launch with no worker can't record its own timing until a page loads; it shows as "no worker", next to the existing missing-worker list.
+- Estimate details: original scope as Step 3; retrospective stage work: **0.14** (the resume race in the log and the device-page fix).
+
+*— Claude · 2026-12-18 UTC · Model: claude-opus-5-5*
