@@ -47,3 +47,20 @@
 *— Claude · 2026-12-18 UTC · Model: claude-opus-5-5*
 
 - Approval: "approved step 2". Between the handoff and the approval, the maintainer asked how the change reaches his installed app. Answering it found that the worker's `activate` deletes every owned cache except `CACHE_NAME`, including the kept-copy cache, so each worker update empties kept copies once. Claude offered to add a check for it to Step 3 "unless you'd rather leave it"; the approval came without objection, so Step 3 carries it as an enhancement request within scope.
+
+## 2026-12-18 UTC — Step 3 handoff
+*— Claude · 2026-12-18 UTC · Model: claude-opus-5-5*
+
+- Read step3 before/do/after. Inspected the worker `fetch` handler (`cacheableRequest`: `/assets/` answered only from `CACHE_NAME`, which holds the reader's assets), `activate` (deletes the kept-copy cache on update), `refreshOfflineReader`, the operator-status gate in `app_header.php`. Fetched the live home page: hashed asset names, 2.7 s to first byte on a good link.
+- Discovery: a render-blocking stylesheet the reader doesn't use waits on the network with no limit; likely contributor to the white stage. Planned as Stage 2 with validation first.
+- Vendored Step 3 says keep the draft uncommitted; this host commits on write (open_cycles Revision 1), so the draft goes to `main` with "awaiting approval".
+
+### Necessary/useful instructions
+- step3_do "include a stage that replays each reported failure": Stage 7. Retain.
+- step3_do "Resolve each material risk before dependent work": put the stylesheet validation at the start of Stage 2. Retain.
+
+### Redundant/unnecessary instructions
+- step3_before/after "Keep the Step 3 draft uncommitted": overridden by the host's commit-on-write rule; the upstream text still says otherwise. Suggest updating upstream (already planned in open_cycles).
+
+### Uncertain assessments
+- Stage 6 operator gate offline depends on a stored operator list; left as a stage risk.
