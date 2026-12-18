@@ -7,7 +7,7 @@ Extended estimates: enabled (no alternatives or work units, so only the cycle es
 
 **Cycle estimate: 0.15**
 
-Status: planned on `fix/snapshot-retry`; next permitted action: implement.
+Status: implemented on `fix/snapshot-retry`; PR pending, not merged or deployed. Next action: after deploy, open Offline Reading on the iPhone; it should save the snapshot or name why it can't.
 
 Follows: [owa_refresh_once](../owa_refresh_once/owa_refresh_once_one_shot.md) (PR #697, deployed).
 
@@ -51,10 +51,35 @@ Worker test: a failed snapshot leaves the revision unstored and an error recorde
 `./v3 test --smoke OfflineNavigationWorkerTest`; browser check `owa_launch_bound` (Offline Reading flow). Full suite not run.
 
 Starting revision: `d1183a5` (`main`); branch `fix/snapshot-retry`.
-Planning commit: pending.
+Planning commit: `61931b2`.
 
 ## Study history
 
 2026-12-18T06:55Z; scope v1; reference R1. Claude, single exposed rater. Intake **0.15**.
+
+- Closeout: retrospective scope assessment **0.15** (as estimated). Maintainer judgment pending.
+
+## Execution history
+
+- 2026-12-18: branch from `d1183a5`; planning commit `61931b2`.
+- Worker: `refreshSnapshot` returns whether a snapshot is saved (new or kept), records a failure at `/__offline_snapshot_error__` (time and HTTP status or error), and clears it on success. `refreshOfflineReader` stores the revision only when a snapshot is saved. The `refresh-offline-reader` message answers "unchanged" only when a snapshot is saved and the revision matches.
+- Offline Reading: a "Last snapshot download" row in Saved archive while no snapshot is saved; the copyable report includes it.
+- Three existing revision tests used a 404 snapshot incidentally; they now serve a snapshot, since a save without one is no longer complete. Their assertions are unchanged.
+
+## Outcome
+
+Delivered as planned. A device without a saved snapshot tries again on its next page load or Offline Reading visit, and Offline Reading says why the last download failed.
+
+Not known: why the maintainer's phone failed to download the snapshot. After deploying, his Offline Reading will name it if it happens again.
+
+## Verification
+
+- `./v3 test --smoke OfflineNavigationWorkerTest OwaInstantLaunchWorkerTest`: 578 run, 578 passed. New `testAFailedSnapshotIsRetriedAndItsFailureNamed` (fails on the old worker).
+- Browser (`owa_launch_bound.mjs`): saved snapshot removed and its download answering 500; Offline Reading shows PARTIAL with "HTTP 500" named; with the server answering again, the next visit reaches READY and the failure row is gone. `owa_instant_launch`, `instant_taps`, `owa_resume`, `nav_cached_copy` ok.
+- Not checked on the iPhone. Full suite not run.
+
+## Final review
+
+Diff: `service_worker.js` (snapshot result, error record, revision gate), `offline_health.js` (one row), tests. Storage changes: none. UI copy: one diagnostic row, shown only when something is wrong.
 
 *— Claude · 2026-12-18 UTC · Model: claude-opus-5-5*
