@@ -81,6 +81,7 @@ function proxy(upstreamPort, mode) {
       request.pipe(upstream);
     };
     if (mode.stall) return; // the connection stalls: accepted, never answered
+    if (mode.failMatch && mode.failMatch(request.url)) { response.writeHead(500); response.end('busy'); return; }
     if (mode.slow === request.url || (mode.holdMatch && mode.holdMatch(request.url))) setTimeout(forward, HOLD_MS); else forward();
   });
   return { server, seen };
@@ -128,6 +129,26 @@ try {
     await health.close();
   }
   delete mode.holdMatch;
+
+  // snapshot_retry: the saved snapshot is gone and its download fails. Offline Reading names the
+  // failure; once the server answers again, the next visit saves it (no deploy needed).
+  {
+    const health = await context.newPage();
+    await health.goto(base + '/offline/');
+    await health.evaluate(async () => {
+      const cache = await caches.open(window.forumBrowserRuntime.offlineCacheName);
+      await cache.delete(location.origin + '/offline/snapshot.sqlite3');
+    });
+    mode.failMatch = (url) => url.startsWith('/offline/snapshot.sqlite3?__offline_bootstrap');
+    await health.reload();
+    await until(async () => (await health.locator('[data-role="offline-health-status"]').textContent()).trim() === 'PARTIAL', 'PARTIAL after a failed snapshot', 30000);
+    await until(async () => /HTTP 500/.test(await health.locator('[data-role="offline-archive-checks"]').innerText()), 'the failed download is named', 15000);
+    delete mode.failMatch;
+    await health.reload();
+    await until(async () => (await health.locator('[data-role="offline-health-status"]').textContent()).trim() === 'READY', 'READY once the snapshot downloads', 45000);
+    assert.doesNotMatch(await health.locator('[data-role="offline-archive-checks"]').innerText(), /Last snapshot download/, 'the old failure is gone');
+    await health.close();
+  }
   await until(() => page.evaluate(async () => !!(await caches.match(location.origin + '/offline/missing/'))), 'not-on-device page cached', 45000);
   await page.reload(); await page.waitForLoadState('load');
   await until(() => page.evaluate(async () => {
