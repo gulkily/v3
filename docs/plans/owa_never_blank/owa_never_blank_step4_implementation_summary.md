@@ -4,7 +4,7 @@ Debug mode: enabled ([debug log](./owa_never_blank_debug_log.md))
 Effort study: `railspike-effort` / `v3/owa_never_blank`, standing P2 enrollment, reference R1 ([ledger](../effort_ledger/owa_never_blank.md))
 Extended estimates: enabled
 
-Status: implemented on `feature/owa-never-blank`; PR open, not merged or deployed. Next action: the maintainer merges and deploys, then opens the home-screen app on a poor connection and copies the Launches card from Offline Reading.
+Status: implemented on `feature/owa-never-blank`; [PR #695](https://github.com/gulkily/v3/pull/695) open, not merged or deployed; #694 closed unmerged. Next action: the maintainer merges and deploys, then opens the home-screen app on a poor connection and copies the Launches card from Offline Reading.
 
 **Cycle estimate: 0.60** (Step 3 projection, reaffirmed at Step 4 entry)
 
