@@ -7,7 +7,7 @@ Extended estimates: enabled (no alternatives or work units, so only the cycle es
 
 **Cycle estimate: 0.25**
 
-Status: implemented on `fix/owa-refresh-once`; PR pending, not merged or deployed. Next action: the maintainer merges and deploys; the next reader update (or a fresh install) should show SAVING, then READY.
+Status: implemented on `fix/owa-refresh-once`; [PR #697](https://github.com/gulkily/v3/pull/697) open, not merged or deployed. Next action: the maintainer merges and deploys; the next reader update (or a fresh install) should show SAVING, then READY.
 
 Follows: [owa_install_fix](../owa_install_fix/owa_install_fix_one_shot.md) (PR #696, merged and deployed 2026-12-18).
 
@@ -62,7 +62,7 @@ None changed (offline reader refresh behavior; no concept entry describes its in
 `./v3 test --smoke OfflineNavigationWorkerTest OwaInstantLaunchWorkerTest`; browser checks `owa_launch_bound`, `instant_taps`, `owa_instant_launch`. The full suite is not run (AGENTS.md).
 
 Starting revision: `36eb512` (`main`); branch `fix/owa-refresh-once`.
-Planning commit: `de7b367`. Completion commit: pending (this record's commit).
+Planning commit: `de7b367`. Completion commit: `820a905`.
 
 ## Study history
 
