@@ -4,7 +4,7 @@ Debug mode: enabled ([debug log](./owa_never_blank_debug_log.md); project `.rail
 Effort study: `railspike-effort` / `v3/owa_never_blank`, standing P2 enrollment, reference R1 ([ledger](../effort_ledger/owa_never_blank.md))
 Extended estimates: enabled. Option figures are alternatives, not summed.
 
-Status: Step 1 written 2026-12-18; awaiting approval.
+Status: Step 1 written 2026-12-18; approved 2026-12-18 ("Approve step 1"), A + B + D as recommended, with [Revision 1](#revision-1--maintainer-answers-2026-12-18)'s answers. Option C filed as backlog item PF-20261218-F01.
 
 Replaces: one-shot `v3/owa_launch_bound` ([PR #694](https://github.com/gulkily/v3/pull/694), open, to be closed unmerged when this cycle opens its PR; record on branch `feature/owa-launch-bound`).
 
@@ -80,5 +80,13 @@ Storage changes: none in every option (browser Cache Storage and device storage 
 
 1. Is keeping copies of private pages (Messages, Unread) on the device acceptable, given they already sit in the browser's own cache?
 2. Should the launch trace (D) be visible to every user in Tools, or only to operators?
+
+*— Claude · 2026-12-18 UTC · Model: claude-opus-5-5*
+
+## Revision 1 — maintainer answers (2026-12-18)
+
+1. **Copies of private pages on the device: yes.** "Yes, that would be great, actually." B keeps Messages, Unread and other private pages the app opens.
+2. **Launch trace: operators only.** D's Tools view and copy button are for operators.
+3. **Option C is wanted, as its own task.** "We definitely want to fix the cold launch." Filed as [PF-20261218-F01](../../feedback/items/PF-20261218-F01.txt); not part of this cycle.
 
 *— Claude · 2026-12-18 UTC · Model: claude-opus-5-5*

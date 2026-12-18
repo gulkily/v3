@@ -19,3 +19,10 @@
 
 ### Uncertain assessments
 - Whether replacing an open one-shot should reuse its cycle ID or start a new one. Chose a new ID (`v3/owa_never_blank`) with a replacement link, following "distinct follow-up cycles get distinct IDs".
+
+## 2026-12-18 UTC — Step 1 approval
+*— Claude · 2026-12-18 UTC · Model: claude-opus-5-5*
+
+- Approval: "Approve step 1" from the maintainer, with answers to both questions (private copies yes; trace operators only) and a request to file Option C as a task. Recorded as Revision 1 and in the `Status:` line; no substantive change to the options.
+- Option C filed as backlog item PF-20261218-F01 rather than in todo.txt (AGENTS.md: todo.txt only on explicit request).
+- Branch `feature/owa-never-blank` created from `main` at approval, per the open_cycles rule; plans stay on `main`.
