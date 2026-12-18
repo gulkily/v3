@@ -4,7 +4,7 @@ Debug mode: enabled ([debug log](./owa_never_blank_debug_log.md))
 Effort study: `railspike-effort` / `v3/owa_never_blank`, standing P2 enrollment, reference R1 ([ledger](../effort_ledger/owa_never_blank.md))
 Extended estimates: enabled
 
-Status: in progress on `feature/owa-never-blank`.
+Status: implemented on `feature/owa-never-blank`; PR open, not merged or deployed. Next action: the maintainer merges and deploys, then opens the home-screen app on a poor connection and copies the Launches card from Offline Reading.
 
 **Cycle estimate: 0.60** (Step 3 projection, reaffirmed at Step 4 entry)
 
@@ -117,3 +117,40 @@ Storage changes: none.
 - Estimate details: original scope as Step 3; retrospective stage work: **0.14** (the resume race in the log and the device-page fix).
 
 *— Claude · 2026-12-18 UTC · Model: claude-opus-5-5*
+
+## Stage 7 - Replay the recording and close out
+
+**Original estimate: 0.08**
+
+- Changes:
+  - `tests/browser/owa_launch_bound.mjs` replays the recording: standalone app, every answer's headers sent and its body (stylesheets and scripts included) trickled for 30 s; a fresh launch at `/` loads the kept, styled home page in under 2.5 s with no Still loading. With every request stalled, resume to a kept page and to a page never opened (Stage 5). The no-worker case can't be replayed as a fix here: it is PF-20261218-F01, and the log records it as "no worker" (the check's first launch, before the worker installs, shows it).
+  - Concepts updated: [kept page copies](../../concepts/kept_page_copies.md) (every opened page, assets, worker updates, sign-out, launch log), [not-on-device page](../../concepts/not_on_device_page.md) (Still loading). Flag description updated in Stage 1. PF-20261218-F01 notes updated.
+- Verification:
+  - `./v3 test --smoke OwaInstantLaunchWorkerTest OfflineNavigationWorkerTest FeatureFlagEvaluatorTest FastNavigationLayoutTest LocalAppSmokeTest UsageNamesTest InvitationIssuanceTest`: 587 run, 587 passed. The full suite was not run (AGENTS.md).
+  - Browser, Chrome with an emulated standalone app: `owa_launch_bound` (twice in a row after the replay was added), `owa_instant_launch`, `owa_resume`, `instant_taps`, `nav_cached_copy` all ok.
+  - `./v3 feedback check`: 0 problems. `git diff --check`: clean.
+  - **Not verified:** a real iPhone and a real poor connection. That is the release condition (Step 2, Known user or environment); the Launches card is the evidence.
+- Notes: a reader route opened for the first time shows the offline reader and keeps the server page for next time; the reader doesn't offer the fresh page through the new-version notice.
+- Estimate details: original scope as Step 3; retrospective stage work: **0.06**.
+
+## Final review
+
+- Diff against `main` (14 code and test files): the no-wait path extends #694's `boundedNetwork` rather than adding a second path. The asset store reuses `cacheableRequest`'s routing and the owned cache prefix. The launch log sits beside the tap times and missing-worker list in `pwa_registration.js` and on the existing Offline Reading page. The operator gate copies the operator-status test. No new flag, route, dependency or server storage.
+- Storage changes: none (browser Cache Storage and `localStorage` only).
+- UI copy: one new card (heading and one sentence) visible only to operators; the Still loading text got shorter.
+- Reported condition: replayed in a browser with a 30 s trickle and a stall; not replayed on the maintainer's phone (pending, above).
+
+## Outcome
+
+Delivered A + B + D as revised in Step 3. In the installed app with a worker running, nothing on the launch path waits on the network before first paint. The phone answers from a kept copy (every opened page, with its stylesheets and scripts), from the offline reader, or with Still loading. Copies survive worker updates, and sign-out removes them. Resume returns only to a page the phone keeps. Operators see the last 20 launches with timings on Offline Reading. Replaces #694, which is closed unmerged.
+
+Corrections during the work: the no-wait change exposed a Still loading reload loop (Stage 1) and showed Still loading for the phone's own pages (Stage 6). Stage 4's sign-out note was wrong and was fixed in a correction commit.
+
+Follow-ups: PF-20261218-F01 (cold launch with no worker); the server's 2.7 s time to first byte, offered as a backlog item, not filed.
+
+## Study closeout
+
+Retrospective scope assessment (Claude, single exposed rater, R1): **0.65** against the Step 3 projection of 0.60. Driven by the reload loop, the resume race in the launch log and the sign-out correction. Stage retrospectives: 0.10, 0.08, 0.06, 0.08, 0.10, 0.14, 0.06 (not summed). Measured time unknown. Maintainer comfortable-fit judgment: pending.
+
+*— Claude · 2026-12-18 UTC · Model: claude-opus-5-5*
+

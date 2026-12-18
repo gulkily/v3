@@ -62,7 +62,7 @@ function proxy(upstreamPort, mode) {
     seen.set(request.url, (seen.get(request.url) || 0) + 1);
     const forward = () => {
       const upstream = http.request({ host: '127.0.0.1', port: upstreamPort, path: request.url, method: request.method, headers: request.headers }, (answer) => {
-        if (mode.trickle === request.url) {
+        if (mode.trickle === request.url || mode.trickleAll) {
           const chunks = [];
           answer.on('data', (chunk) => chunks.push(chunk));
           answer.on('end', () => {
@@ -70,7 +70,7 @@ function proxy(upstreamPort, mode) {
             const headers = { ...answer.headers }; delete headers['content-length'];
             response.writeHead(answer.statusCode, headers);
             response.write(body.subarray(0, 64));
-            setTimeout(() => response.end(body.subarray(64)), HOLD_MS);
+            setTimeout(() => response.end(body.subarray(64)), mode.trickleAll ? 30000 : HOLD_MS);
           });
           return;
         }
@@ -185,6 +185,19 @@ try {
   assert.ok(await launched.tab.evaluate(() => document.documentElement.style.visibility !== 'hidden'), 'the home page is shown');
   await launched.tab.close();
   delete mode.stall;
+
+  // The recording (2026-12-17): every answer's headers arrive, then its body trickles for 30 s,
+  // stylesheets and scripts included. A fresh launch must draw from the device within moments.
+  mode.trickleAll = true;
+  const replay = await context.newPage();
+  const replayStart = Date.now();
+  await replay.goto(base + '/', { timeout: 4000 });
+  const replayMs = Date.now() - replayStart;
+  assert.ok(replayMs < 2500, `launch under a 30 s trickle loaded in ${replayMs} ms`);
+  assert.equal(await replay.locator('[data-offline-missing]').count(), 0, 'the kept home page, not Still loading');
+  assert.ok(await replay.evaluate(() => getComputedStyle(document.body).backgroundColor !== '' && document.styleSheets.length > 0), 'styled');
+  await replay.close();
+  delete mode.trickleAll;
 
   // Launch log (owa_never_blank Stage 6): each new tab above was a launch. Offline Reading shows
   // them to an operator's browser only (a saved key in the page's operator list), and the
