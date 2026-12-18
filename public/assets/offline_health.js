@@ -422,6 +422,11 @@
             : "Missing",
         "DOMParser(reader shell); cache.match(assetUrl, { ignoreVary: true })");
       setCheck(archiveChecks, "Saved public snapshot", artifacts.snapshot ? "ready" : "missing", artifacts.snapshot ? "Available" : "Missing", "cache.match(\"" + snapshotUrl + "\", { ignoreVary: true })");
+      // snapshot_retry: why the worker's last snapshot download failed, while none is saved.
+      if (!artifacts.snapshot && artifacts.cache) {
+        var snapshotError = await artifacts.cache.match(new URL("/__offline_snapshot_error__", window.location.origin).href).catch(function () { return null; });
+        if (snapshotError) setCheck(archiveChecks, "Last snapshot download", "missing", await snapshotError.text(), "worker refreshSnapshot()");
+      }
       var archive = await savedArchiveStats(artifacts.cache);
       setCheck(archiveChecks, "Saved archive size", archive.available ? "ready" : "missing", archive.available ? formatBytes(archive.sizeBytes) : "Missing", "cached /offline/snapshot.sqlite3 byte length");
       setCheck(archiveChecks, "Archive generated", archive.generatedAt ? "ready" : "missing", archive.generatedAt || "Unknown", "SQLite metadata: generated_at");

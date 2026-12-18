@@ -219,24 +219,41 @@ async function refreshOfflineReader(extraUrls, progress = null) {
     ...(missing ? [[OFFLINE_MISSING_URL, missing]] : []),
   ], progress);
   if (progress) progress.total += 1;
-  await refreshSnapshot();
+  const snapshotSaved = await refreshSnapshot();
   if (progress) progress.done += 1;
   // The revision covers the pages currentRevision() checks; the not-on-device page is optional.
-  await storeRevision(await revisionFromBodies(shellBodies.slice(0, 5)));
+  // Without any saved snapshot the refresh isn't complete: leave the revision so the next request
+  // tries again (snapshot_retry), instead of answering "unchanged" until the next deploy.
+  if (snapshotSaved) await storeRevision(await revisionFromBodies(shellBodies.slice(0, 5)));
 }
 
+// The last failed snapshot download, kept beside the snapshot so Offline Reading can name it
+// (snapshot_retry). Cleared when a snapshot is saved.
+const SNAPSHOT_ERROR_KEY = "/__offline_snapshot_error__";
+
+async function hasSnapshot() {
+  return Boolean(await cachedResponse(await caches.open(CACHE_NAME), SNAPSHOT_URL));
+}
+
+// Whether a snapshot is saved afterwards: a new one, or the one kept from before.
 async function refreshSnapshot() {
+  const cache = await caches.open(CACHE_NAME);
   try {
     const update = await fetchOfflineResource(UPDATE_URL, "offline update");
-    await (await caches.open(CACHE_NAME)).put(cacheKey(UPDATE_URL), update.clone());
+    await cache.put(cacheKey(UPDATE_URL), update.clone());
   } catch (error) {
     // A compact update is optional; retain the last saved database.
   }
   try {
     const response = await fetchOfflineResource(SNAPSHOT_URL, "offline snapshot");
-    await (await caches.open(CACHE_NAME)).put(cacheKey(SNAPSHOT_URL), response.clone());
+    await cache.put(cacheKey(SNAPSHOT_URL), response.clone());
+    await cache.delete(cacheKey(SNAPSHOT_ERROR_KEY));
+    return true;
   } catch (error) {
-    // A snapshot is optional: retain the cached reader shell and assets when it is unavailable.
+    // The reader shell and assets stay usable; the failure is named and the next refresh tries again.
+    const reason = error && error.status ? "HTTP " + error.status : errorDetails(error).errorName + ": " + errorDetails(error).errorMessage;
+    await cache.put(cacheKey(SNAPSHOT_ERROR_KEY), new Response(new Date().toISOString() + " | " + reason)).catch(() => {});
+    return hasSnapshot();
   }
 }
 
@@ -777,7 +794,7 @@ self.addEventListener("message", (event) => {
     event.waitUntil((async () => {
       try {
         // One refresh at a time: every page load asks, so a request that finds one running joins it.
-        if (!readerRefresh && !event.data.force && await currentRevision() === await storedRevision()) {
+        if (!readerRefresh && !event.data.force && await hasSnapshot() && await currentRevision() === await storedRevision()) {
           if (event.ports[0]) event.ports[0].postMessage({ type: "offline-reader-refreshed", status: "unchanged", cacheName: CACHE_NAME });
           return;
         }
