@@ -7,7 +7,7 @@ Extended estimates: enabled (no alternatives or work units, so only the cycle es
 
 **Cycle estimate: 0.2**
 
-Status: planning; next permitted action: planning commit, then implementation.
+Status: implemented on `feature/owa-launch-bound`; PR open, not merged or deployed. Next action: the maintainer merges and deploys, then opens the home-screen app on a poor connection.
 
 Predecessor: [owa_instant_launch](../owa_instant_launch/owa_instant_launch_one_shot.md) (same symptom, fixed for reader routes only).
 
@@ -78,14 +78,43 @@ None changed.
 `./v3 test --smoke OwaInstantLaunchWorkerTest OfflineNavigationWorkerTest FeatureFlagEvaluatorTest LocalAppSmokeTest FastNavigationLayoutTest`, plus the browser checks `tests/browser/owa_instant_launch.mjs` and `tests/browser/owa_resume.mjs` if Chrome is available. The full suite is not run (AGENTS.md).
 
 Starting revision: `848ff8ee` (`main`); branch `feature/owa-launch-bound`.
-Planning commit: pending.
+Planning commit: `b7f97e8`.
 
 ## Execution history
 
-- 2026-12-18: branch `feature/owa-launch-bound` from `848ff8ee`.
+- 2026-12-18: branch `feature/owa-launch-bound` from `848ff8ee`; planning commit `b7f97e8`.
+- 2026-12-18: worker: `navCopyTarget` became `navCopyMode` (returns `instant` and the kept-copy `target`); `networkOrReader` replaced by `boundedNetwork` with `wholeAnswer`, `lateAnswers`/`holdLateAnswer`/`takeLateAnswer`, `stillLoadingPage`; `late-page-wait` message. Page: second card in `offline_missing.php`, `offline_missing.js` waits for the held answer. Flag description updated.
+- Correction to the plan: the fallback page is looked up only after the limit passes, so a fast page costs no extra cache read.
+- Discovery: with fast navigation on, the browser's navigation preload sends its own request for the reload even though the worker answers it from the held answer. Harmless (the answer on screen comes from the worker); the browser check measures time to open instead of counting requests.
+- Live timing from the workspace was not possible: requests to zenmemes.com through the session's proxy failed mid-exchange.
+
+## Outcome
+
+Delivered as planned. In the installed app, any page with no kept copy must now arrive whole within 3 seconds: reader routes fall back to the reader (now also when the body trickles), and every other page shows Still loading at its own address and opens itself as soon as the answer lands, from the worker's held copy. This covers resume launches to Unread, Messages, Tools, profiles, search and query-string addresses.
+
+Limitations: not checked on a real iPhone or a real poor connection. A resume launch is covered as the navigation it makes, not replayed through `owa_resume` itself. Non-reader pages still aren't kept as copies, so they get Still loading rather than an instant last copy. The black screen iPhone shows before the first byte (launch images match only exact screen sizes) is unchanged. Form posts stay unbounded by design.
+
+Follow-ups (not done): keeping copies of every page the app opens, so a resumed Unread or Tools page opens at once; checking whether the launch images show on the maintainer's phone.
+
+## Verification
+
+- `./v3 test --smoke OwaInstantLaunchWorkerTest OfflineNavigationWorkerTest FeatureFlagEvaluatorTest LocalAppSmokeTest FastNavigationLayoutTest`: 565 run, 565 passed. `OwaInstantLaunchWorkerTest` has seven new scenarios (Still loading after the limit for a non-reader page; reload into the held answer with no second network request; trickling body gives the reader and is kept; a whole answer in time is served and kept; a fast non-reader page is served and not kept; a POST is never bounded; no marker, no bound); the harness serves the real `offline_missing.php` markup.
+- New browser check `tests/browser/owa_launch_bound.mjs` (Chrome, `navigator.standalone` set, `parity_minimal_v1`, the real worker, a proxy that holds answers): passes. `/search?q=zen` held 6 s shows Still loading after 2.5–5.5 s at its own address with the slow card visible, then opens the page within 2.5 s of the answer landing; a never-opened thread whose body trickles for 6 s gets the reader; a fast search page is served directly. Screenshot checked in the Gloss theme on a 375 px viewport.
+- Affected consumers: `tests/browser/owa_instant_launch.mjs`, `owa_resume.mjs`, `instant_taps.mjs`, `nav_cached_copy.mjs` pass.
+- The full suite was not run (AGENTS.md).
+- Not verified: a real iPhone, Android installs, timing on a real slow connection.
+
+## Final review
+
+Diff checked: the bound extends the `owa_instant_launch` path rather than adding a second one; the fallback reuses the not-on-device page, its route, cache entry and script; the held answer follows `earlyFetches`; the status message follows `nav-copy-status`. No new flag, cache, route or dependency (`playwright-core` was already a dev dependency, installed locally without saving). Storage changes: none. UI copy: one short card (title, one sentence, the existing retry line pattern). Files are within the authorized scope.
+
+## Commit, merge and publication status
+
+Planning commit `b7f97e8`; completion commit pending at time of writing (reported in the PR). Not merged or deployed.
 
 ## Study history
 
 2026-12-18T00:20Z; scope v1; starting revision `848ff8ee`; reference R1, hashes not re-verified. Claude, single exposed rater. Intake **0.2**.
+- Closeout: retrospective scope assessment **0.25** (the trickle case and the held-answer reload added work); maintainer comfortable-fit judgment pending.
 
 *— Claude · 2026-12-18 UTC · Model: claude-opus-5-5*
