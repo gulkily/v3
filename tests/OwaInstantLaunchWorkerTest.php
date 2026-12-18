@@ -47,7 +47,13 @@ global.self = {
   navigator: { onLine: true },
   addEventListener(type, listener) { listeners[type] = listener; }
 };
-global.caches = { open: async (name) => store(name), has: async (name) => stores.has(name) };
+global.caches = {
+  open: async (name) => store(name),
+  has: async (name) => stores.has(name),
+  keys: async () => [...stores.keys()],
+  delete: async (name) => stores.delete(name),
+};
+self.clients = { claim: async () => {} };
 // Same-origin network answers are "basic" in a browser; Node's Response says "default".
 const page = (body) => Object.defineProperty(new Response(body, { headers: { 'Content-Type': 'text/html', 'Cache-Control': 'public, no-cache' } }), 'type', { value: 'basic' });
 // A body that trickles: headers at networkMs, the last byte trickleMs later (owa_launch_bound).
@@ -77,6 +83,24 @@ vm.runInThisContext(source);
   if (scenario.navbar) await store(copies).put(ORIGIN + '/__nav_copy_paths__', new Response(scenario.navbar.join('\n')));
   for (const path of scenario.kept || []) await store(copies).put(ORIGIN + path, page('kept ' + path));
   for (let i = 0; i < (scenario.filler || 0); i++) await store(copies).put(ORIGIN + '/threads/filler-' + i, page('old'));
+  if (scenario.activate) {
+    // A new worker version takes over (owa_never_blank Stage 3).
+    await store('zenmemes-offline-reader-v15').put(ORIGIN + '/offline/reader/', page('old reader'));
+    await store(copies).put(ORIGIN + '/threads/root-009', page('<link rel="stylesheet" href="/assets/thread-list.ad4fc1444fdd.css">'));
+    const assets = store('zenmemes-offline-reader-assets');
+    await assets.put(ORIGIN + '/assets/thread-list.ad4fc1444fdd.css', page('named'));
+    await assets.put(ORIGIN + '/assets/thread-list.000000000000.css', page('orphan'));
+    let done;
+    listeners.activate({ waitUntil(promise) { done = promise; } });
+    await done;
+    process.stdout.write(JSON.stringify({
+      caches: [...stores.keys()].sort(),
+      copy: stores.get(copies) && stores.get(copies).has(ORIGIN + '/threads/root-009'),
+      marker: stores.get(copies) && stores.get(copies).has(ORIGIN + '/__instant_launch__'),
+      assets: [...(stores.get('zenmemes-offline-reader-assets') || new Map()).keys()].map((url) => url.slice(ORIGIN.length)),
+    }));
+    process.exit(0);
+  }
   const waits = [];
   const navigate = async () => {
     let answer;
@@ -265,6 +289,18 @@ NODE;
 
         sort($result['assets']);
         assertSame(['/assets/open_beside.e866bd00b4c4.js', '/assets/thread-list.ad4fc1444fdd.css'], $result['assets']);
+    }
+
+    public function testAWorkerUpdateKeepsCopiesAndTheAssetsTheyName(): void
+    {
+        // Before owa_never_blank, activate deleted every owned cache but the reader's, so each
+        // worker update emptied kept copies and dropped the instant-launch marker.
+        $result = $this->run('{"activate":true,"marker":true}');
+
+        assertSame(['zenmemes-offline-reader-assets', 'zenmemes-offline-reader-nav-copy', 'zenmemes-offline-reader-v16'], $result['caches']);
+        assertTrue($result['copy'], 'The kept copy was dropped.');
+        assertTrue($result['marker'], 'The instant-launch marker was dropped.');
+        assertSame(['/assets/thread-list.ad4fc1444fdd.css'], $result['assets']);
     }
 
     public function testFormPostsAreNeverBounded(): void

@@ -48,3 +48,18 @@ Storage changes: none.
 - Estimate details: original scope as Step 3; retrospective stage work: **0.08** (the validation already existed as Stage 1's failure).
 
 *— Claude · 2026-12-18 UTC · Model: claude-opus-5-5*
+
+## Stage 3 - Kept copies survive worker updates
+
+**Original estimate: 0.08**
+
+- Changes:
+  - `activate` keeps the kept-copy cache and the asset store along with the reader cache; it still deletes other owned caches (an old reader cache). `pruneAssets` then drops hashed assets no kept copy names.
+  - Side effect found: before this, every worker update also deleted the instant-launch marker (it lives in the kept-copy cache), so the app wasn't in instant mode until a page rewrote it.
+- Verification:
+  - `./v3 test OwaInstantLaunchWorkerTest`: 22 passed (new: a version takeover keeps the copy, the marker and the named asset; drops the orphan asset and the old reader cache). `./v3 test OfflineNavigationWorkerTest`: 23 passed.
+  - Browser: `owa_instant_launch`, `instant_taps` ok. The other tests that mention `activate` are unrelated (`offline_compose.mjs` and the smoke test don't check cache removal).
+- Notes: key changes and the flag turning off still clear kept copies from the page side (`nav_cached_copy.js` on `forum:identity-changed`, `pwa_registration.js` `dropNavCopiesWhenOff`); unchanged.
+- Estimate details: original scope as Step 3; retrospective stage work: **0.06**.
+
+*— Claude · 2026-12-18 UTC · Model: claude-opus-5-5*

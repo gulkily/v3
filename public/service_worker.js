@@ -42,9 +42,31 @@ self.addEventListener("install", (event) => event.waitUntil((async () => {
     throw error;
   }
 })()));
+// A new version drops the old reader cache but keeps kept copies and the hashed assets they
+// name (owa_never_blank): a copy from the old version still draws from the device, and the
+// network refreshes it as usual. Hashed assets that no kept page names are dropped.
+async function pruneAssets() {
+  if (!(await caches.has(ASSET_CACHE))) return;
+  const named = new Set();
+  if (await caches.has(NAV_COPY_CACHE)) {
+    const copies = await caches.open(NAV_COPY_CACHE);
+    for (const request of await copies.keys()) {
+      if (isCopyControlKey(request.url)) continue;
+      const copy = await copies.match(request.url);
+      if (copy) for (const url of pageAssets(await copy.text())) named.add(url);
+    }
+  }
+  const assets = await caches.open(ASSET_CACHE);
+  for (const request of await assets.keys()) {
+    if (!named.has(request.url)) await assets.delete(request.url);
+  }
+}
+
 self.addEventListener("activate", (event) => event.waitUntil((async () => {
   const names = await caches.keys();
-  await Promise.all(names.filter((name) => isOwnedCacheName(name) && name !== CACHE_NAME).map((name) => caches.delete(name)));
+  const kept = new Set([CACHE_NAME, NAV_COPY_CACHE, ASSET_CACHE]);
+  await Promise.all(names.filter((name) => isOwnedCacheName(name) && !kept.has(name)).map((name) => caches.delete(name)));
+  await pruneAssets().catch(() => {});
   await self.clients.claim();
 })()));
 
