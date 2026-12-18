@@ -1,0 +1,20 @@
+ID: PF-20261218-F02
+Title: A helpful not-on-device page, and a friendly "What's on this device"
+Kind: feature
+Workflow: untriaged
+Created: 2026-12-18
+Evidence: user-observed
+Estimate: 0.2
+
+Request:
+The maintainer, on his iPhone, offline, opening Tools → Deploy: the not-on-device page reads "Not on this device yet / You're offline, and `/tools/deploy/` hasn't been saved on this device. / It opens by itself when you're back online." with Board, What's on this device and Try again. "This message is not very helpful, in particular the 'what's on this device' link doesn't give a user-friendly page."
+
+Sources:
+- Session: Claude chat with the maintainer, 2026-12-18 11:50 ET
+
+Done when:
+- The not-on-device page says what the member can do instead, in plain words, without the raw address in code style.
+- Its "What's on this device" link leads somewhere a non-technical member understands (what they can read and do offline), not the technical Offline Reading checks.
+
+Notes:
+2026-12-18: the link goes to /offline/ (Offline Reading), which opens on technical checks; see PF-20261111-F34 (plain summary at the top of the Offline page), which may be the same fix. Some pages, like Deploy, are never kept because they need the server (no-store); the page could say that rather than "hasn't been saved yet". Over-verbalization rule applies: fewer words, not more. Template: templates/pages/offline_missing.php.
