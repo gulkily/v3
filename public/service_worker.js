@@ -149,25 +149,45 @@ async function fetchOfflineResource(url, purpose) {
 // stylesheets, scripts and the manifest stay required, so a broken reader still fails loudly.
 const OPTIONAL_RESOURCE = /\.(?:png|jpe?g|gif|svg|webp|ico)$/i;
 
-async function refreshResources(urls, alreadyFetched = []) {
+// Saving for offline keeps what arrives (owa_refresh_once): each file is saved as soon as it
+// downloads, at most REFRESH_PARALLEL at a time, and a content-hashed file already saved is not
+// downloaded again (it never changes). An interrupted refresh therefore resumes where it stopped.
+// The pages (`alreadyFetched`) are saved last, only after every required file, so a saved shell
+// never points at scripts that aren't there.
+const REFRESH_PARALLEL = 6;
+
+async function refreshResources(urls, alreadyFetched = [], progress = null) {
   const skipped = [];
-  const responses = (await Promise.all([...new Set(urls)].map(async (url) => {
-    try {
-      return [url, await fetchOfflineResource(url, "cache resource")];
-    } catch (error) {
-      if (!OPTIONAL_RESOURCE.test(new URL(url, self.location.origin).pathname)) throw error;
-      skipped.push(url + " (" + (error.status ? "HTTP " + error.status : errorDetails(error).errorMessage) + ")");
-      return null;
-    }
-  }))).filter(Boolean);
-  if (skipped.length) console.error("[offline reading] skipped optional files", Object.assign(workerDetails(), { skipped }));
   const cache = await caches.open(CACHE_NAME);
-  for (const [url, response] of [...alreadyFetched, ...responses]) {
+  const queue = [...new Set(urls)];
+  if (progress) progress.total += queue.length + alreadyFetched.length;
+  let failure = null;
+  const worker = async () => {
+    while (queue.length && !failure) {
+      const url = queue.shift();
+      try {
+        const address = new URL(url, self.location.origin);
+        if (!(isHashedAsset(address) && await cachedResponse(cache, url))) {
+          const response = await fetchOfflineResource(url, "cache resource");
+          await cache.put(cacheKey(url), response);
+        }
+      } catch (error) {
+        if (!OPTIONAL_RESOURCE.test(new URL(url, self.location.origin).pathname)) { failure = failure || error; break; }
+        skipped.push(url + " (" + (error.status ? "HTTP " + error.status : errorDetails(error).errorMessage) + ")");
+      }
+      if (progress) progress.done += 1;
+    }
+  };
+  await Promise.all(Array.from({ length: REFRESH_PARALLEL }, worker));
+  if (skipped.length) console.error("[offline reading] skipped optional files", Object.assign(workerDetails(), { skipped }));
+  if (failure) throw failure;
+  for (const [url, response] of alreadyFetched) {
     await cache.put(cacheKey(url), response.clone());
+    if (progress) progress.done += 1;
   }
 }
 
-async function refreshOfflineReader(extraUrls) {
+async function refreshOfflineReader(extraUrls, progress = null) {
   const shell = await fetchOfflineResource(OFFLINE_READER_URL, "offline reader shell");
   const health = await fetchOfflineResource(OFFLINE_HEALTH_URL, "offline health page");
   const outbox = await fetchOfflineResource(OFFLINE_OUTBOX_URL, "offline outbox page");
@@ -197,8 +217,10 @@ async function refreshOfflineReader(extraUrls) {
     [COMPOSE_THREAD_URL, composeThread],
     [COMPOSE_REPLY_URL, composeReply],
     ...(missing ? [[OFFLINE_MISSING_URL, missing]] : []),
-  ]);
+  ], progress);
+  if (progress) progress.total += 1;
   await refreshSnapshot();
+  if (progress) progress.done += 1;
   // The revision covers the pages currentRevision() checks; the not-on-device page is optional.
   await storeRevision(await revisionFromBodies(shellBodies.slice(0, 5)));
 }
@@ -679,6 +701,18 @@ async function networkFirstNavigation(event) {
   }
 }
 
+// The running reader refresh, shared by every request while it lasts (owa_refresh_once).
+let readerRefresh = null;
+function runReaderRefresh(extraUrls) {
+  if (!readerRefresh) {
+    const progress = { done: 0, total: 0 };
+    progress.promise = refreshOfflineReader(extraUrls, progress)
+      .finally(() => { if (readerRefresh === progress) readerRefresh = null; });
+    readerRefresh = progress;
+  }
+  return readerRefresh.promise;
+}
+
 self.addEventListener("message", (event) => {
   if (event.data && event.data.type === "nav-copy-status" && typeof event.data.path === "string" && event.ports[0]) {
     const port = event.ports[0];
@@ -722,14 +756,25 @@ self.addEventListener("message", (event) => {
     if (started) event.waitUntil(started);
     return;
   }
+  // Offline Reading asks how far a running refresh has got (owa_refresh_once).
+  if (event.data && event.data.type === "reader-refresh-status" && event.ports[0]) {
+    event.ports[0].postMessage({
+      type: "reader-refresh-status",
+      running: Boolean(readerRefresh),
+      done: readerRefresh ? readerRefresh.done : 0,
+      total: readerRefresh ? readerRefresh.total : 0,
+    });
+    return;
+  }
   if (event.data && event.data.type === "refresh-offline-reader") {
     event.waitUntil((async () => {
       try {
-        if (!event.data.force && await currentRevision() === await storedRevision()) {
+        // One refresh at a time: every page load asks, so a request that finds one running joins it.
+        if (!readerRefresh && !event.data.force && await currentRevision() === await storedRevision()) {
           if (event.ports[0]) event.ports[0].postMessage({ type: "offline-reader-refreshed", status: "unchanged", cacheName: CACHE_NAME });
           return;
         }
-        await refreshOfflineReader(Array.isArray(event.data.urls) ? event.data.urls : []);
+        await runReaderRefresh(Array.isArray(event.data.urls) ? event.data.urls : []);
         if (event.ports[0]) event.ports[0].postMessage({ type: "offline-reader-refreshed", status: "ready", cacheName: CACHE_NAME });
       } catch (error) {
         console.error("[offline reading] reader refresh failed", Object.assign(workerDetails(), errorDetails(error)));

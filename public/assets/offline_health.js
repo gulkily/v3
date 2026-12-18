@@ -449,6 +449,28 @@
         return;
       }
 
+      // Saving for offline (owa_refresh_once): while the worker is still saving, say so and check
+      // again shortly, instead of PARTIAL. A first visit asks it to start once, if it hasn't.
+      var savingWorker = serviceWorker.controller || (serviceWorker.registration && serviceWorker.registration.active);
+      var saving = serviceWorker.ready && online ? await readerRefreshProgress(savingWorker) : null;
+      if (saving && !saving.running && !saveAsked) {
+        // The worker checks the reader's version before it starts, so report saving now and look
+        // again shortly; a later check without a running save falls through to PARTIAL.
+        saveAsked = true;
+        savingWorker.postMessage({ type: "refresh-offline-reader" });
+        saving = { running: true, done: 0, total: 0 };
+      }
+      if (saving && saving.running) {
+        setHealthStatus("checking", "SAVING");
+        summary.textContent = saving.total > 0
+          ? "Saving for offline: " + saving.done + " of " + saving.total + " files."
+          : "Saving for offline…";
+        summary.hidden = false;
+        guidance.hidden = true;
+        window.setTimeout(checkHealth, 2000);
+        return;
+      }
+
       setHealthStatus(serviceWorker.ready || artifacts.snapshot ? "partial" : "not-ready", serviceWorker.ready || artifacts.snapshot ? "PARTIAL" : "NOT READY");
       // Say which READY condition failed, so PARTIAL is never a mystery.
       var reasons = [];
@@ -488,6 +510,23 @@
         reject(new Error(result.errorMessage || "The saved-reader refresh failed."));
       };
       worker.postMessage({ type: "refresh-offline-reader", force: true }, [channel.port2]);
+    });
+  }
+
+  // How far the worker's running reader refresh has got, or null when it can't say.
+  var saveAsked = false;
+  function readerRefreshProgress(worker) {
+    if (!worker || typeof worker.postMessage !== "function" || typeof MessageChannel !== "function") return Promise.resolve(null);
+    return new Promise(function (resolve) {
+      var channel = new MessageChannel();
+      var timeout = window.setTimeout(function () { channel.port1.close(); resolve(null); }, 1000);
+      channel.port1.onmessage = function (event) {
+        window.clearTimeout(timeout);
+        channel.port1.close();
+        var data = event.data || {};
+        resolve(data.type === "reader-refresh-status" ? data : null);
+      };
+      worker.postMessage({ type: "reader-refresh-status" }, [channel.port2]);
     });
   }
 

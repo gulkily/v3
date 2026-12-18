@@ -81,7 +81,7 @@ function proxy(upstreamPort, mode) {
       request.pipe(upstream);
     };
     if (mode.stall) return; // the connection stalls: accepted, never answered
-    if (mode.slow === request.url) setTimeout(forward, HOLD_MS); else forward();
+    if (mode.slow === request.url || (mode.holdMatch && mode.holdMatch(request.url))) setTimeout(forward, HOLD_MS); else forward();
   });
   return { server, seen };
 }
@@ -109,8 +109,25 @@ try {
   const page = await context.newPage();
   const errors = [];
   page.on('pageerror', (error) => errors.push(error.message));
+  // Saving for offline (owa_refresh_once): on a fresh install the worker's snapshot download is
+  // held back; Offline Reading says SAVING with a count, never PARTIAL, then READY.
+  mode.holdMatch = (url) => url.startsWith('/offline/snapshot.sqlite3?__offline_bootstrap');
   await page.goto(base + '/');
   await until(() => page.evaluate(() => !!(navigator.serviceWorker && navigator.serviceWorker.controller)).catch(() => false), 'worker in control', 45000);
+  {
+    const health = await context.newPage();
+    await health.goto(base + '/offline/');
+    const seen = new Set();
+    await until(async () => {
+      const text = (await health.locator('[data-role="offline-health-status"]').textContent().catch(() => '')) || '';
+      seen.add(text.trim());
+      return text.trim() === 'READY';
+    }, 'Offline Reading reaches READY', 45000);
+    assert.ok(seen.has('SAVING'), 'SAVING was shown while the refresh ran: ' + [...seen].join(', '));
+    assert.ok(!seen.has('PARTIAL'), 'PARTIAL was shown during a running save: ' + [...seen].join(', '));
+    await health.close();
+  }
+  delete mode.holdMatch;
   await until(() => page.evaluate(async () => !!(await caches.match(location.origin + '/offline/missing/'))), 'not-on-device page cached', 45000);
   await page.reload(); await page.waitForLoadState('load');
   await until(() => page.evaluate(async () => {
