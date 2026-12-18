@@ -31,19 +31,19 @@ final class FaviconRegistry
         'zenmemes' => [
             'touch' => '/assets/app-icon-180.png',
             'sizes' => [192 => '/assets/app-icon-192.png', 512 => '/assets/app-icon-512.png'],
-            'launch' => '/assets/launch/launch-',
+            'launch' => '/assets/launch-',
         ],
         // The JetLAG gem from the favicon, on the festival's cream paper.
         'jetlag' => [
             'touch' => '/assets/app-icon-jetlag-180.png',
             'sizes' => [192 => '/assets/app-icon-jetlag-192.png', 512 => '/assets/app-icon-jetlag-512.png'],
-            'launch' => '/assets/launch/jetlag-launch-',
+            'launch' => '/assets/jetlag-launch-',
         ],
         // The cypherposium cube from the Underground wordmark, in its ultramarine on lavender paper.
         'mitrapclub' => [
             'touch' => '/assets/app-icon-mitrapclub-180.png',
             'sizes' => [192 => '/assets/app-icon-mitrapclub-192.png', 512 => '/assets/app-icon-mitrapclub-512.png'],
-            'launch' => '/assets/launch/mitrapclub-launch-',
+            'launch' => '/assets/mitrapclub-launch-',
         ],
     ];
 

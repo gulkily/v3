@@ -22,9 +22,16 @@ const REVISION_KEY = "/__offline_reader_revision__";
 // install offer waits for it); the page then asks for the full refresh. On a private site
 // the shell needs a member's session, and a refusal doesn't stop the install. An update keeps
 // the full refresh here so an installed copy never loses its snapshot.
+// An update is judged by the reader's own caches: the page writes the kept-copy cache before
+// any worker exists (nav_cached_copy.js), and it says nothing about an installed reader
+// (owa_install_fix: taking it for one sent first installs into the full refresh).
+function isReaderCacheName(name) {
+  return isOwnedCacheName(name) && name !== CACHE_PREFIX + "nav-copy" && name !== CACHE_PREFIX + "assets";
+}
+
 self.addEventListener("install", (event) => event.waitUntil((async () => {
   try {
-    if ((await caches.keys()).some(isOwnedCacheName)) {
+    if ((await caches.keys()).some(isReaderCacheName)) {
       await refreshOfflineReader([]);
     } else {
       try {
@@ -137,11 +144,23 @@ async function fetchOfflineResource(url, purpose) {
   return response;
 }
 
+// Images are optional: one that fails (a missing launch image answered 404 in production and
+// failed every install, owa_install_fix) is skipped and named in the error log. Pages,
+// stylesheets, scripts and the manifest stay required, so a broken reader still fails loudly.
+const OPTIONAL_RESOURCE = /\.(?:png|jpe?g|gif|svg|webp|ico)$/i;
+
 async function refreshResources(urls, alreadyFetched = []) {
-  const responses = await Promise.all([...new Set(urls)].map(async (url) => {
-    const response = await fetchOfflineResource(url, "cache resource");
-    return [url, response];
-  }));
+  const skipped = [];
+  const responses = (await Promise.all([...new Set(urls)].map(async (url) => {
+    try {
+      return [url, await fetchOfflineResource(url, "cache resource")];
+    } catch (error) {
+      if (!OPTIONAL_RESOURCE.test(new URL(url, self.location.origin).pathname)) throw error;
+      skipped.push(url + " (" + (error.status ? "HTTP " + error.status : errorDetails(error).errorMessage) + ")");
+      return null;
+    }
+  }))).filter(Boolean);
+  if (skipped.length) console.error("[offline reading] skipped optional files", Object.assign(workerDetails(), { skipped }));
   const cache = await caches.open(CACHE_NAME);
   for (const [url, response] of [...alreadyFetched, ...responses]) {
     await cache.put(cacheKey(url), response.clone());

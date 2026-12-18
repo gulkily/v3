@@ -59,7 +59,16 @@ try {
     expect(str_contains($instant, 'data-nav-cached-copy="0" data-owa-instant-launch="1"'), 'instant flag on: attributes wrong');
     expect(preg_match('~<script src="/assets/nav_cached_copy\.[0-9a-f]{12}\.js" defer></script>~', $instant) === 1, 'instant flag on: script missing');
     expect(str_contains($instant, "setAttribute('data-nav-cached-copy', '1')"), 'instant flag on: before-paint switch missing');
-    expect(str_contains($instant, 'rel="apple-touch-startup-image"') && str_contains($instant, '/assets/launch/launch-750x1334.png'), 'launch images missing');
+    expect(str_contains($instant, 'rel="apple-touch-startup-image"') && str_contains($instant, '/assets/launch-750x1334.png'), 'launch images missing');
+    // owa_install_fix: production serves only files directly in assets/ (public/.htaccess,
+    // FrontController::resolveRawPublicAssetPath), so a launch image in a subfolder answered 404
+    // and failed the service worker's install. Every linked launch image must sit there and exist.
+    preg_match_all('~rel="apple-touch-startup-image"[^>]*href="([^"]+)"~', $instant, $launch);
+    expect(count($launch[1]) === 11, 'expected 11 launch images, found ' . count($launch[1]));
+    foreach ($launch[1] as $href) {
+        expect(preg_match('~^/assets/[^/]+\.png$~', $href) === 1, "launch image not directly in assets/: $href");
+        expect(is_file($argv[1] . '/public' . $href), "launch image missing on disk: $href");
+    }
 } finally {
     @unlink($databasePath);
 }

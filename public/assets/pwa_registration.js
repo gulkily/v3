@@ -91,6 +91,18 @@
   }
   window.addEventListener("load", function () { window.setTimeout(recordLaunch, 0); });
 
+  // Persistent storage (owa_install_fix): ask the browser not to clear the installed app's
+  // saved pages and reader. Only in the installed app, once a worker runs: in a browser tab,
+  // Firefox would show a prompt. Offline Reading shows whether storage is persistent.
+  function requestPersistentStorage() {
+    var standalone = window.navigator.standalone === true
+      || (typeof window.matchMedia === "function" && window.matchMedia("(display-mode: standalone)").matches);
+    if (!standalone || !navigator.storage || typeof navigator.storage.persist !== "function") return;
+    navigator.storage.persisted().then(function (persisted) {
+      return persisted ? true : navigator.storage.persist();
+    }).catch(function () {});
+  }
+
   // A launch with no controlling worker after one had controlled a page here: Safari may have
   // removed the worker. The first load after installing is uncontrolled by design and is not counted.
   function recordWorkerPresence() {
@@ -178,6 +190,7 @@
       .then(function () { return navigator.serviceWorker.ready; })
       .then(function (registration) {
         clearRegistrationError();
+        requestPersistentStorage();
         if (navigator.onLine && registration.active && !registration.installing && !registration.waiting) {
           registration.active.postMessage({ type: "refresh-offline-reader" });
         }
