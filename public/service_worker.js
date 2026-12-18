@@ -42,9 +42,31 @@ self.addEventListener("install", (event) => event.waitUntil((async () => {
     throw error;
   }
 })()));
+// A new version drops the old reader cache but keeps kept copies and the hashed assets they
+// name (owa_never_blank): a copy from the old version still draws from the device, and the
+// network refreshes it as usual. Hashed assets that no kept page names are dropped.
+async function pruneAssets() {
+  if (!(await caches.has(ASSET_CACHE))) return;
+  const named = new Set();
+  if (await caches.has(NAV_COPY_CACHE)) {
+    const copies = await caches.open(NAV_COPY_CACHE);
+    for (const request of await copies.keys()) {
+      if (isCopyControlKey(request.url)) continue;
+      const copy = await copies.match(request.url);
+      if (copy) for (const url of pageAssets(await copy.text())) named.add(url);
+    }
+  }
+  const assets = await caches.open(ASSET_CACHE);
+  for (const request of await assets.keys()) {
+    if (!named.has(request.url)) await assets.delete(request.url);
+  }
+}
+
 self.addEventListener("activate", (event) => event.waitUntil((async () => {
   const names = await caches.keys();
-  await Promise.all(names.filter((name) => isOwnedCacheName(name) && name !== CACHE_NAME).map((name) => caches.delete(name)));
+  const kept = new Set([CACHE_NAME, NAV_COPY_CACHE, ASSET_CACHE]);
+  await Promise.all(names.filter((name) => isOwnedCacheName(name) && !kept.has(name)).map((name) => caches.delete(name)));
+  await pruneAssets().catch(() => {});
   await self.clients.claim();
 })()));
 
@@ -337,10 +359,16 @@ const navCopyRefreshes = new Map();
 // kept copy like a navbar page, and one with no copy that the network has not answered
 // within INSTANT_FALLBACK_MS gets the reader, so a slow connection never shows a blank app.
 const INSTANT_LAUNCH_KEY = "/__instant_launch__";
-const INSTANT_FALLBACK_MS = 3000;
+// Installed app never opens blank (owa_never_blank): the device answers before the network.
+// A page with no kept copy gets the reader or Still loading at once; nothing waits first.
+const INSTANT_FALLBACK_MS = 0;
 const INSTANT_KEPT_LIMIT = 150;
 
-async function navCopyTarget(request) {
+// Which navigations the copy machinery handles. `instant` says the installed app is in instant
+// mode; `target` is set for pages that are kept: navbar pages, and in instant mode every page
+// the app opens (owa_never_blank), except the device's own offline and compose pages. Pages the
+// server marks no-store are still never kept (`keepable`).
+async function navCopyMode(request) {
   // Offline too: a kept copy answers, and its background refresh simply fails.
   if (request.method !== "GET") return null;
   const url = new URL(request.url);
@@ -354,9 +382,12 @@ async function navCopyTarget(request) {
   const listed = await cache.match(cacheKey(NAV_COPY_PATHS_KEY));
   const paths = listed ? (await listed.text()).split("\n") : [];
   const reader = instant && supportsOfflineNavigation(url);
-  if (!paths.includes(url.pathname) && !reader) return null;
+  const devicePage = url.pathname.startsWith("/offline") || url.pathname.startsWith("/tools/outbox") || Boolean(composePageFor(url));
   url.hash = "";
-  return { cache, key: url.href, path: url.pathname + url.search, reader };
+  const target = paths.includes(url.pathname) || reader || (instant && !devicePage)
+    ? { cache, key: url.href, path: url.pathname + url.search, reader }
+    : null;
+  return { instant, target, devicePage };
 }
 
 // Idle fetches (instant_taps): copies of listed pages this device lacks, one at a time, so
@@ -398,27 +429,139 @@ function isCopyControlKey(url) {
   return path === NAV_COPY_PATHS_KEY || path === INSTANT_LAUNCH_KEY;
 }
 
-// Keep a fresh copy; past the limit, drop the copies stored longest ago.
+// Assets with a content hash in their name (site.52090f10cbde.css) never change, so a copy of
+// one is good for as long as anything names it (owa_never_blank). A kept page's stylesheets and
+// scripts are kept with it, so the page draws from the device even when the browser never
+// loaded them: a page first shown as the reader or Still loading was never drawn itself.
+const ASSET_CACHE = CACHE_PREFIX + "assets";
+const HASHED_ASSET = /^\/assets\/[^?#]+\.[0-9a-f]{12}\.[a-z0-9]+$/i;
+
+function isHashedAsset(url) {
+  return url.origin === self.location.origin && HASHED_ASSET.test(url.pathname);
+}
+
+function pageAssets(html) {
+  return [...new Set([...html.matchAll(/<(?:link|script)\b[^>]*\s(?:href|src)="([^"]+)"/g)]
+    .map((match) => { try { return new URL(match[1], self.location.origin); } catch (error) { return null; } })
+    .filter((url) => url && !url.search && isHashedAsset(url))
+    .map((url) => url.href))];
+}
+
+async function keepAssets(urls) {
+  if (!urls.length) return;
+  const cache = await caches.open(ASSET_CACHE);
+  const main = await caches.open(CACHE_NAME);
+  await Promise.all(urls.map(async (url) => {
+    if ((await cache.match(url)) || (await cachedResponse(main, url))) return;
+    const response = await fetch(url, { credentials: "same-origin" });
+    if (response.ok) await cache.put(url, response);
+  }));
+}
+
+// Keep a fresh copy and the assets it names; past the limit, drop the copies stored longest ago.
 async function keepCopy(target, response) {
+  const html = await response.clone().text().catch(() => "");
   await target.cache.put(target.key, response);
+  await keepAssets(pageAssets(html)).catch(() => {});
   const pages = (await target.cache.keys()).filter((request) => !isCopyControlKey(request.url));
   for (const request of pages.slice(0, Math.max(0, pages.length - INSTANT_KEPT_LIMIT))) await target.cache.delete(request);
 }
 
-// The network answer, or the cached reader if none came within the limit. The network
-// request goes on either way and becomes the kept copy for next time.
-async function networkOrReader(event, target, network) {
-  if (!target || !target.reader) return { response: await network, reader: false };
-  const shell = await cachedResponse(await caches.open(CACHE_NAME), OFFLINE_READER_URL);
-  if (!shell) return { response: await network, reader: false };
+// Installed app never waits blank (owa_launch_bound): an answer counts only once it is whole.
+// An HTML body is read to the end, because headers can arrive in time while the page itself
+// trickles in for half a minute; anything else (a redirect, an image) passes as it came.
+// A rebuilt response is no longer "basic", so whether it may be kept is decided first.
+async function wholeAnswer(response) {
+  const keep = keepable(response);
+  if (!response || response.type !== "basic" || response.redirected || !response.body
+    || !/text\/html/i.test(response.headers.get("Content-Type") || "")) {
+    return { response, keep };
+  }
+  const body = await response.arrayBuffer();
+  return { response: new Response(body, { status: response.status, statusText: response.statusText, headers: response.headers }), keep };
+}
+
+// Answers that missed the limit, held for the next navigation to their address: the
+// Still loading page reloads into one as soon as it lands. Kept LATE_ANSWER_MS after landing.
+const LATE_ANSWER_MS = 60000;
+const lateAnswers = new Map();
+
+function holdLateAnswer(key, whole) {
+  const entry = { at: Date.now(), landed: false, whole };
+  entry.settled = whole.then((answer) => {
+    entry.landed = true;
+    entry.at = Date.now();
+    return answer;
+  }, () => {
+    entry.landed = true;
+    entry.at = Date.now();
+    return null;
+  });
+  lateAnswers.set(key, entry);
+  for (const [address, held] of lateAnswers) {
+    if (held.landed && Date.now() - held.at >= LATE_ANSWER_MS) lateAnswers.delete(address);
+  }
+  return entry.settled;
+}
+
+// The held answer for this address, once. When the held request failed or the server answered
+// with an error, LATE_FAILED says so: the reload then waits for the network and gets the usual
+// offline or error page, instead of Still loading again (which would reload in a loop).
+const LATE_FAILED = Symbol("late answer failed");
+async function takeLateAnswer(request) {
+  if (request.method !== "GET") return null;
+  const key = new URL(request.url);
+  key.hash = "";
+  const entry = lateAnswers.get(key.href);
+  if (!entry || !entry.landed) return null;
+  lateAnswers.delete(key.href);
+  if (Date.now() - entry.at >= LATE_ANSWER_MS) return null;
+  const answer = await entry.settled;
+  return answer && answer.response && answer.response.ok ? answer.response : LATE_FAILED;
+}
+
+// The Still loading page: the not-on-device page with its other card showing. The worker
+// chooses the card before the page is delivered, so it looks final on first paint.
+async function stillLoadingPage() {
+  const cached = await cachedResponse(await caches.open(CACHE_NAME), OFFLINE_MISSING_URL);
+  if (!cached) return null;
+  const html = (await cached.text())
+    .replace('data-offline-missing-state="offline"', 'data-offline-missing-state="offline" hidden')
+    .replace('data-offline-missing-state="slow" hidden', 'data-offline-missing-state="slow"')
+    .replace(/<title>[^<]*/, "<title>Still loading");
+  return new Response(html, { status: 200, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
+}
+
+// The whole network answer, or, if none came within the limit, the reader (reader routes) or
+// the Still loading page (any other page). The network request goes on either way: a reader
+// route keeps it as next time's copy, and any page holds it for the reload the page asks for.
+async function boundedNetwork(event, mode, network) {
+  const target = mode && mode.target;
+  const whole = network.then(wholeAnswer);
   let timer;
   const late = new Promise((done) => { timer = setTimeout(() => done(null), INSTANT_FALLBACK_MS); });
-  const outcome = await Promise.race([network.then((response) => ({ response }), (error) => ({ error })), late]);
+  const outcome = await Promise.race([whole.then((answer) => ({ answer }), (error) => ({ error })), late]);
   clearTimeout(timer);
   if (outcome && outcome.error) throw outcome.error; // the usual offline fallback follows
-  if (outcome) return { response: outcome.response, reader: false };
-  event.waitUntil(network.then((response) => keepable(response) ? keepCopy(target, response.clone()) : null).catch(() => {}));
-  return { response: shell, reader: true };
+  if (outcome) {
+    if (target && outcome.answer.keep) event.waitUntil(keepCopy(target, outcome.answer.response.clone()).catch(() => {}));
+    return outcome.answer.response;
+  }
+  const fallback = target && target.reader
+    ? await cachedResponse(await caches.open(CACHE_NAME), OFFLINE_READER_URL)
+    : await stillLoadingPage();
+  // A device with neither page cached waits for the network, as before.
+  if (!fallback) {
+    const answer = await whole;
+    if (target && answer.keep) event.waitUntil(keepCopy(target, answer.response.clone()).catch(() => {}));
+    return answer.response;
+  }
+  const key = new URL(event.request.url);
+  key.hash = "";
+  event.waitUntil(holdLateAnswer(key.href, whole).then((answer) => (
+    target && answer && answer.keep ? keepCopy(target, answer.response.clone()) : null
+  )).catch(() => {}));
+  return fallback;
 }
 
 function keepable(response) {
@@ -460,8 +603,13 @@ async function networkFirstNavigation(event) {
   const preload = event.preloadResponse ? Promise.resolve(event.preloadResponse).catch(() => undefined) : Promise.resolve(undefined);
   event.waitUntil(preload);
   try {
+    // An answer that already landed for this address (Still loading reloading into it) is on
+    // the device and fresh: serve it at once. boundedNetwork kept its copy when it landed.
+    const landed = await takeLateAnswer(request).catch(() => null);
+    if (landed && landed !== LATE_FAILED) return landed;
     const earlyFetch = takeEarlyFetch(request);
-    const target = await navCopyTarget(request).catch(() => null);
+    const mode = await navCopyMode(request).catch(() => null);
+    const target = mode ? mode.target : null;
     const kept = target ? await target.cache.match(target.key) : null;
     if (kept) {
       const refresh = (async () => {
@@ -481,12 +629,29 @@ async function networkFirstNavigation(event) {
     if (target) navCopyRefreshes.delete(target.path);
     const prefetched = takePrefetched(request).catch(() => null);
     const network = (async () => (await earlyFetch) || (await prefetched) || (await preload) || (await fetch(request)))();
-    const { response, reader } = await networkOrReader(event, target, network);
+    // Offline, or a retry after the held answer failed: the network decides at once, and a
+    // failure falls through to the offline pages below.
+    // The device's own pages (Offline Reading, the outbox, compose) are kept by the reader refresh:
+    // in the installed app they open from the device at once, like a kept copy.
+    if (mode && mode.instant && mode.devicePage) {
+      const local = await offlineFallback(request).catch(() => null);
+      if (local) return local;
+    }
+    if (mode && mode.instant && landed !== LATE_FAILED && self.navigator.onLine !== false) {
+      // Installed app: the device answers at once (reader or Still loading) unless the whole
+      // page is already here; boundedNetwork holds the network answer and keeps the copy.
+      const response = await boundedNetwork(event, mode, network);
+      if (response && response.status === 503 && response.headers.get("X-V3-Wait") === "1") {
+        return (await offlineFallback(request)) || response;
+      }
+      return response;
+    }
+    const response = await network;
     // The site is updating (its wait page): show what this device keeps, like offline; else the wait page.
-    if (!reader && response && response.status === 503 && response.headers.get("X-V3-Wait") === "1") {
+    if (response && response.status === 503 && response.headers.get("X-V3-Wait") === "1") {
       return (await offlineFallback(request)) || response;
     }
-    if (target && !reader && keepable(response)) event.waitUntil(keepCopy(target, response.clone()).catch(() => {}));
+    if (target && keepable(response)) event.waitUntil(keepCopy(target, response.clone()).catch(() => {}));
     return response;
   } catch (error) {
     const page = (await offlineFallback(request)) || (await notOnDevicePage(request));
@@ -501,6 +666,22 @@ self.addEventListener("message", (event) => {
     const refresh = navCopyRefreshes.get(event.data.path);
     if (!refresh) { port.postMessage({ type: "nav-copy-status", version: null }); return; }
     event.waitUntil(refresh.then((version) => port.postMessage({ type: "nav-copy-status", version: version || null })));
+    return;
+  }
+  // The Still loading page asks whether its address has an answer on the way (owa_launch_bound).
+  // "ready" once it has landed (the page then reloads into it); "none" when nothing is held,
+  // for example after the worker was restarted.
+  if (event.data && event.data.type === "late-page-wait" && typeof event.data.url === "string" && event.ports[0]) {
+    const port = event.ports[0];
+    let key;
+    try { key = new URL(event.data.url, self.location.origin); } catch (error) { key = null; }
+    if (key) key.hash = "";
+    const entry = key && key.origin === self.location.origin ? lateAnswers.get(key.href) : null;
+    if (!entry) { port.postMessage({ type: "late-page", status: "none" }); return; }
+    event.waitUntil(entry.settled.then((answer) => port.postMessage({
+      type: "late-page",
+      status: answer && answer.response && answer.response.ok ? "ready" : "failed"
+    })));
     return;
   }
   if (event.data && event.data.type === "warm-nav-copies") {
@@ -547,7 +728,16 @@ self.addEventListener("fetch", (event) => {
   if (!cacheableRequest(event.request)) return;
   event.respondWith((async () => {
     const cached = await cachedResponse(await caches.open(CACHE_NAME), event.request.url);
-    return cached || fetch(event.request);
+    if (cached) return cached;
+    const url = new URL(event.request.url);
+    if (!isHashedAsset(url)) return fetch(event.request);
+    // A hashed asset: from the device when kept, else from the network, and kept for next time.
+    const assets = await caches.open(ASSET_CACHE);
+    const kept = await assets.match(url.href);
+    if (kept) return kept;
+    const response = await fetch(event.request);
+    if (response.ok) event.waitUntil(assets.put(url.href, response.clone()).catch(() => {}));
+    return response;
   })());
 });
 

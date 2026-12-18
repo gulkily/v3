@@ -2,7 +2,7 @@
 // Installed app opens instantly (FORUM_OWA_INSTANT_LAUNCH_ENABLED, owa_instant_launch): in the
 // installed app, pages the offline reader serves are kept as copies; when the connection
 // stalls (a server that accepts and never answers), a kept page shows at once and a page never
-// opened shows the offline reader within a few seconds instead of a blank screen. A browser tab
+// opened shows the offline reader at once instead of a blank screen. A browser tab
 // writes no marker, and the flag off leaves no copy cache.
 import assert from 'node:assert/strict';
 import { cpSync, mkdtempSync, mkdirSync } from 'node:fs';
@@ -139,7 +139,7 @@ try {
     started = Date.now();
     await page.goto(on.base + NEW_THREAD, { timeout: 8000 });
     const waited = Date.now() - started;
-    assert.ok(waited >= 2500 && waited < 6000, `reader after the 3-second limit, took ${waited} ms`);
+    assert.ok(waited < 1500, `reader at once (owa_never_blank), took ${waited} ms`);
     assert.ok(await page.locator('[data-offline-reader]').count() > 0, 'a page never opened gets the reader');
   } finally {
     stall.close();

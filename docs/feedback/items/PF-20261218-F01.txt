@@ -17,3 +17,4 @@ Done when:
 
 Notes:
 2026-12-18: split from docs/plans/owa_never_blank/owa_never_blank_step1_solution_assessment.md (Option C), which fixes launches where the worker runs. Overlaps the basic-first epic (docs/plans/basic_first_checklist.md, basic_welcome); the owa_never_blank launch trace (Option D) should show how often launches arrive with no worker.
+2026-12-18: owa_never_blank (branch feature/owa-never-blank) answers every launch from the device when a worker runs, and logs launches on Offline Reading for operators; a launch with no worker shows there as "no worker". With no worker, resume now stays on / instead of fetching another page. This item is still open.

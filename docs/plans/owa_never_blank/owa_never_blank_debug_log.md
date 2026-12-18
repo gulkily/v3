@@ -69,3 +69,19 @@
 *— Claude · 2026-12-18 UTC · Model: claude-opus-5-5*
 
 - The maintainer rejected 3 s and then 1 s as the launch limit. Revised to no wait: the device answers every launch first (kept copy, reader, or Still loading). Stage 1 changes #694's race instead of applying it as is. No new storage.
+
+## 2026-12-18 UTC — Step 4 handoff
+*— Claude · 2026-12-18 UTC · Model: claude-opus-5-5*
+
+- Read step4 before/do/after and the shared implementation standards. Seven stages plus one correction commit; smoke set plus changed tests 587/587; five browser checks ok; full suite not run.
+
+### Necessary/useful instructions
+- step4_do "Stage Boundary Protocol": running the related browser checks at each boundary caught the reload loop (Stage 1) and the stylesheet hang (Stage 1 → 2) before later stages built on them. Retain.
+- step3_do "Resolve each material risk before dependent work": the held-stylesheet risk showed up as a concrete failure at the first boundary. Retain.
+- implementation_standards "replay that condition or report it unverified": the replay check and the explicit "not verified on iPhone" line came from it. Retain.
+
+### Redundant/unnecessary instructions
+- step4_do "one stage-scoped commit per completed stage; do not batch": a gap found in Stage 4 during Stage 6 had no clear home. A separate "stage 4 correction" commit worked; the rule could name corrections to earlier stages explicitly. Clarify.
+
+### Uncertain assessments
+- Whether the vendored "keep drafts uncommitted" text should be followed over the host's commit-on-write rule; followed the host (open_cycles), as in Steps 1–3.

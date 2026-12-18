@@ -13,6 +13,7 @@
       var standalone = window.navigator.standalone === true
         || (typeof window.matchMedia === 'function' && window.matchMedia('(display-mode: standalone)').matches);
       if (!standalone) return;
+      var leaving = false;
       try {
         var launch = sessionStorage.getItem(key) === null;
         sessionStorage.setItem(key, '1');
@@ -21,9 +22,28 @@
         if (launch && location.pathname === '/' && location.search === '' && location.hash === ''
           && saved && typeof saved.address === 'string' && /^\/(?!\/)/.test(saved.address) && saved.address !== '/'
           && age >= 0 && age < 6 * 3600 * 1000) {
-          sessionStorage.setItem(key + '-scroll', String(Number(saved.y) || 0));
-          location.replace(saved.address);
-          return;
+          var go = function () {
+            leaving = true;
+            sessionStorage.setItem(key + '-scroll', String(Number(saved.y) || 0));
+            location.replace(saved.address);
+          };
+          // Installed app opens instantly (owa_never_blank): return only to a page this device keeps,
+          // so the launch never waits on the network. The page stays hidden while Cache Storage is
+          // asked (at most 150 ms); with no worker, no copy or no answer, the launch stays on /.
+          if (!<?= ($owaInstantLaunchEnabled ?? false) ? 'true' : 'false' ?>) { go(); return; }
+          var copies = <?= json_encode($browserRuntime['offlineCachePrefix'] . 'nav-copy', JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_THROW_ON_ERROR) ?>;
+          if (window.caches && navigator.serviceWorker && navigator.serviceWorker.controller) {
+            var root = document.documentElement;
+            var decided = false;
+            var stay = function () { if (decided) return; decided = true; window.forumResumePending = false; root.style.visibility = ''; };
+            // The launch log waits for this answer, so it logs the page that is finally shown.
+            window.forumResumePending = true;
+            root.style.visibility = 'hidden';
+            setTimeout(stay, 150);
+            window.caches.open(copies)
+              .then(function (cache) { return cache.match(new URL(saved.address, location.origin).href); })
+              .then(function (copy) { if (copy && !decided) { decided = true; go(); } else stay(); }, stay);
+          }
         }
         var scroll = sessionStorage.getItem(key + '-scroll');
         if (scroll !== null) {
@@ -34,6 +54,7 @@
         return;
       }
       function remember() {
+        if (leaving) return; // on the way to the page left; that page remembers itself
         try {
           localStorage.setItem(key, JSON.stringify({ address: location.pathname + location.search + location.hash, y: Math.round(window.scrollY), at: Date.now() }));
         } catch (error) {}

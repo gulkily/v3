@@ -29,6 +29,19 @@
       <tbody data-role="offline-tap-times" aria-live="polite"></tbody>
     </table>
   </article>
+  <article class="card offline-health-card" data-role="offline-launches-card" data-operators="<?= htmlspecialchars(implode(' ', $operatorFingerprints ?? []), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>" hidden>
+    <h2>Launches</h2>
+    <p class="meta">The last 20 times the installed app opened: what answered, and when the headers, the whole page and the first paint arrived.</p>
+    <table class="codebase-facts">
+      <tbody data-role="offline-launches" aria-live="polite"></tbody>
+    </table>
+  </article>
+  <script>
+    // Operators only, decided before paint: a saved key listed in data-operators (same test as User Access).
+    (function () { try { var card = document.currentScript.previousElementSibling,
+        f = (localStorage.getItem('forum_pki_fingerprint') || '').trim().toLowerCase();
+      if (f && card.dataset.operators.split(' ').indexOf(f) !== -1 && localStorage.getItem('forum_pki_private_key')) card.hidden = false; } catch (error) {} })();
+  </script>
   <article class="card offline-health-card">
     <h2>Saved archive</h2>
     <table class="codebase-facts">
