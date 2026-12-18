@@ -7,7 +7,7 @@ Extended estimates: enabled (no alternatives or work units, so only the cycle es
 
 **Cycle estimate: 0.03**
 
-Status: implemented on `fix/reader-like-quiet`; PR pending, not merged or deployed.
+Status: implemented on `fix/reader-like-quiet`; [PR #698](https://github.com/gulkily/v3/pull/698) open, not merged or deployed.
 
 ## Request and authorization
 
