@@ -63,3 +63,19 @@ Storage changes: none.
 - Estimate details: original scope as Step 3; retrospective stage work: **0.06**.
 
 *— Claude · 2026-12-18 UTC · Model: claude-opus-5-5*
+
+## Stage 4 - Keep every opened page
+
+**Original estimate: 0.08**
+
+- Changes:
+  - `navCopyMode`: in instant mode, every same-origin `GET` page gets a kept-copy target, private pages included (maintainer, Step 1 Revision 1). Excluded: the device's own pages (`/offline…`, `/tools/outbox`, compose pages). `keepable` still refuses no-store pages, so Deploy, Import, Getting started and other no-store pages are never kept. The 150-copy limit is unchanged.
+  - A landed Still loading answer is now served before the kept-copy lookup, so the reload doesn't send a redundant refresh for the copy it just made.
+- Verification:
+  - `./v3 test OwaInstantLaunchWorkerTest OfflineNavigationWorkerTest`: 47 passed. New: Messages opens from its copy at once on the second open; `/offline/` and a no-store page are not kept. Updated: pages outside the reader routes are now kept (late answer and fast answer).
+  - Browser: `owa_launch_bound`, `owa_instant_launch`, `owa_resume`, `instant_taps`, `nav_cached_copy` all ok.
+  - Code check, no forms carry one-time tokens (posts are signed records), so a kept form page can't submit a stale token. No CSRF or nonce fields found in `templates/` or `src/ForumRewrite/Http`.
+- Notes: Sign-out: v3 has no separate sign-out. Changing or removing the browser's key goes through `browser_signing.js`, which fires `forum:identity-changed`, and `nav_cached_copy.js` then deletes the kept-copy cache. This was checked by reading the code, not by a new test.
+- Estimate details: original scope as Step 3; retrospective stage work: **0.07**.
+
+*— Claude · 2026-12-18 UTC · Model: claude-opus-5-5*

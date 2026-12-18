@@ -55,7 +55,7 @@ global.caches = {
 };
 self.clients = { claim: async () => {} };
 // Same-origin network answers are "basic" in a browser; Node's Response says "default".
-const page = (body) => Object.defineProperty(new Response(body, { headers: { 'Content-Type': 'text/html', 'Cache-Control': 'public, no-cache' } }), 'type', { value: 'basic' });
+const page = (body) => Object.defineProperty(new Response(body, { headers: { 'Content-Type': 'text/html', 'Cache-Control': scenario.noStore ? 'no-store' : 'public, no-cache' } }), 'type', { value: 'basic' });
 // A body that trickles: headers at networkMs, the last byte trickleMs later (owa_launch_bound).
 const trickling = (body) => Object.defineProperty(new Response(new ReadableStream({
   start(controller) {
@@ -220,7 +220,7 @@ NODE;
         $result = $this->run('{"marker":true,"path":"/profiles/alice","networkMs":200}');
 
         assertSame('network /profiles/alice', $result['body']);
-        assertSame(null, $result['keptAfter']);
+        assertSame('network /profiles/alice', $result['keptAfter'], 'Every opened page is kept (owa_never_blank).');
     }
 
     public function testPageOutsideTheReaderRoutesShowsStillLoadingAfterTheLimit(): void
@@ -232,7 +232,7 @@ NODE;
         assertTrue(str_contains($result['body'], 'data-offline-missing-state="offline" hidden'), 'The offline card still shows.');
         assertTrue(str_contains($result['body'], 'data-offline-missing-state="slow">'), 'The slow card is hidden.');
         assertTrue($result['elapsed'] >= 50 && $result['elapsed'] < 250, 'Still loading shown after ' . $result['elapsed'] . ' ms');
-        assertSame(null, $result['keptAfter']);
+        assertSame('network /unread/', $result['keptAfter'], 'The late answer is kept for next time.');
     }
 
     public function testStillLoadingPageReloadsIntoTheLateAnswerWithoutAskingAgain(): void
@@ -261,12 +261,29 @@ NODE;
         assertSame('network /threads/root-006', $result['keptAfter']);
     }
 
-    public function testFastPageOutsideTheReaderRoutesIsServedAndNotKept(): void
+    public function testFastPageOutsideTheReaderRoutesIsServedAndKept(): void
     {
         $result = $this->run('{"marker":true,"missing":true,"path":"/unread/","networkMs":5}');
 
         assertSame('network /unread/', $result['body']);
-        assertSame(null, $result['keptAfter']);
+        assertSame('network /unread/', $result['keptAfter']);
+    }
+
+    public function testMessagesOpensFromItsCopyTheSecondTime(): void
+    {
+        // owa_never_blank Stage 4: private pages are kept too (maintainer, 2026-12-18).
+        $result = $this->run('{"marker":true,"limitMs":0,"missing":true,"kept":["/messages/"],"path":"/messages/","networkMs":300}');
+
+        assertSame('kept /messages/', $result['body']);
+        assertTrue($result['elapsed'] < 100, 'Messages waited: ' . $result['elapsed'] . ' ms');
+    }
+
+    public function testDevicePagesAndNoStorePagesAreNotKept(): void
+    {
+        $offline = $this->run('{"marker":true,"path":"/offline/","networkMs":5}');
+        assertSame(null, $offline['keptAfter']);
+        $noStore = $this->run('{"marker":true,"path":"/tools/deploy/","networkMs":5,"noStore":true}');
+        assertSame(null, $noStore['keptAfter']);
     }
 
     public function testAFailedHeldAnswerIsNotFollowedByStillLoadingAgain(): void

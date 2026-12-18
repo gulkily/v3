@@ -365,8 +365,9 @@ const INSTANT_FALLBACK_MS = 0;
 const INSTANT_KEPT_LIMIT = 150;
 
 // Which navigations the copy machinery handles. `instant` says the installed app is in instant
-// mode, so even a page that gets no kept copy is bounded (owa_launch_bound); `target` is set
-// only for pages that are kept: navbar pages, and in instant mode the reader routes.
+// mode; `target` is set for pages that are kept: navbar pages, and in instant mode every page
+// the app opens (owa_never_blank), except the device's own offline and compose pages. Pages the
+// server marks no-store are still never kept (`keepable`).
 async function navCopyMode(request) {
   // Offline too: a kept copy answers, and its background refresh simply fails.
   if (request.method !== "GET") return null;
@@ -381,8 +382,9 @@ async function navCopyMode(request) {
   const listed = await cache.match(cacheKey(NAV_COPY_PATHS_KEY));
   const paths = listed ? (await listed.text()).split("\n") : [];
   const reader = instant && supportsOfflineNavigation(url);
+  const devicePage = url.pathname.startsWith("/offline") || url.pathname.startsWith("/tools/outbox") || Boolean(composePageFor(url));
   url.hash = "";
-  const target = paths.includes(url.pathname) || reader
+  const target = paths.includes(url.pathname) || reader || (instant && !devicePage)
     ? { cache, key: url.href, path: url.pathname + url.search, reader }
     : null;
   return { instant, target };
@@ -601,6 +603,10 @@ async function networkFirstNavigation(event) {
   const preload = event.preloadResponse ? Promise.resolve(event.preloadResponse).catch(() => undefined) : Promise.resolve(undefined);
   event.waitUntil(preload);
   try {
+    // An answer that already landed for this address (Still loading reloading into it) is on
+    // the device and fresh: serve it at once. boundedNetwork kept its copy when it landed.
+    const landed = await takeLateAnswer(request).catch(() => null);
+    if (landed && landed !== LATE_FAILED) return landed;
     const earlyFetch = takeEarlyFetch(request);
     const mode = await navCopyMode(request).catch(() => null);
     const target = mode ? mode.target : null;
@@ -621,10 +627,6 @@ async function networkFirstNavigation(event) {
     }
     // This page comes from the network, so an older background refresh says nothing about it.
     if (target) navCopyRefreshes.delete(target.path);
-    // An answer that already landed for this address (Still loading reloading into it) is on
-    // the device: serve it at once. boundedNetwork kept its copy when it landed.
-    const landed = await takeLateAnswer(request).catch(() => null);
-    if (landed && landed !== LATE_FAILED) return landed;
     const prefetched = takePrefetched(request).catch(() => null);
     const network = (async () => (await earlyFetch) || (await prefetched) || (await preload) || (await fetch(request)))();
     // Offline, or a retry after the held answer failed: the network decides at once, and a
