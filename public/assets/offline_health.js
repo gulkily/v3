@@ -356,6 +356,12 @@
       setCheck(deviceChecks, "Secure context", window.isSecureContext === true ? "ready" : "missing", window.isSecureContext === true ? "true" : "false", "window.isSecureContext");
       setCheck(deviceChecks, "Service-worker API", "serviceWorker" in navigator ? "ready" : "missing", "serviceWorker" in navigator ? "present" : "missing", "\"serviceWorker\" in navigator");
       setCheck(deviceChecks, "Cache Storage API", "caches" in window ? "ready" : "missing", "caches" in window ? "present" : "missing", "\"caches\" in window");
+      // owa_install_fix: the installed app asks for it once its worker runs (pwa_registration.js).
+      if (navigator.storage && typeof navigator.storage.persisted === "function") {
+        var persisted = await navigator.storage.persisted().catch(function () { return null; });
+        setCheck(deviceChecks, "Persistent storage", persisted ? "ready" : "missing",
+          persisted === null ? "Unknown" : persisted ? "Yes" : "No: the browser may clear saved pages", "navigator.storage.persisted()");
+      }
 
       var serviceWorker = await serviceWorkerStatus();
       setCheck(workerChecks, "Service worker", serviceWorker.ready ? "ready" : "missing", serviceWorker.ready ? "Ready" : serviceWorker.supported ? "Not ready" : "Not supported", "navigator.serviceWorker.getRegistrations()");

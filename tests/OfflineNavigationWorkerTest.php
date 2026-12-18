@@ -768,7 +768,7 @@ NODE;
 
     /** @return array{fetched: list<string>, stored: list<string>, skipped: bool} */
     /** @param string $site public, member (private site, signed in) or signed-out (private site) */
-    private function installWithExistingCaches(array $cacheNames, string $site = 'public'): array
+    private function installWithExistingCaches(array $cacheNames, string $site = 'public', array $missing = []): array
     {
         $script = <<<'NODE'
 const fs = require('fs');
@@ -776,6 +776,8 @@ const vm = require('vm');
 const source = fs.readFileSync(process.argv[1], 'utf8');
 const cacheNames = JSON.parse(process.argv[2]);
 const site = process.argv[3];
+// Paths the server answers 404 (owa_install_fix: the launch images in production).
+const missing = JSON.parse(process.argv[4] || '[]');
 const listeners = {};
 const fetched = [];
 const credentials = [];
@@ -800,7 +802,10 @@ const context = {
     credentials.push(pathname + ' ' + request.credentials);
     // A private site refuses requests without a member's session.
     if (site !== 'public' && (site === 'signed-out' || request.credentials === 'omit')) return new Response('sign in', { status: 401 });
-    return new Response(pathname === '/offline/reader/' ? '<script src="/assets/offline_reader.js"></script>' : 'asset', { status: 200 });
+    if (missing.includes(pathname)) return new Response('not found', { status: 404 });
+    return new Response(pathname === '/offline/reader/'
+      ? '<script src="/assets/offline_reader.js"></script><link rel="stylesheet" href="/assets/site.css"><link rel="apple-touch-startup-image" href="/assets/launch-750x1334.png">'
+      : 'asset', { status: 200 });
   }
 };
 vm.runInNewContext(source, context);
@@ -813,7 +818,7 @@ NODE;
             escapeshellarg($script),
             escapeshellarg(__DIR__ . '/../public/service_worker.js'),
             escapeshellarg(json_encode($cacheNames, JSON_THROW_ON_ERROR)),
-        ) . ' ' . escapeshellarg($site);
+        ) . ' ' . escapeshellarg($site) . ' ' . escapeshellarg(json_encode($missing, JSON_THROW_ON_ERROR));
         exec($command . ' 2>&1', $output, $exitCode);
         if ($exitCode !== 0) {
             throw new RuntimeException('Worker install contract failed: ' . implode("\n", $output));
@@ -868,6 +873,35 @@ NODE;
         assertTrue(in_array('/compose/reply', $outcome['stored'], true), 'An update should recache the compose pages.');
         assertTrue(in_array('/assets/offline_reader.js', $outcome['stored'], true), 'An update should recache reader assets.');
         assertTrue($outcome['skipped'], 'An update should activate without waiting.');
+    }
+
+    public function testTheKeptCopyCacheAloneIsStillAFirstInstall(): void
+    {
+        // owa_install_fix: the page writes the kept-copy cache before any worker exists; taking it
+        // for an installed reader sent first installs into the full refresh, where one 404 failed them.
+        $outcome = $this->installWithExistingCaches(['zenmemes-offline-reader-nav-copy', 'zenmemes-offline-reader-assets']);
+
+        assertSame(['/offline/reader/'], $outcome['fetched']);
+        assertTrue($outcome['skipped'], 'A first install should activate at once.');
+    }
+
+    public function testAMissingImageDoesNotStopAnUpdate(): void
+    {
+        // The iPhone launch images answered 404 in production and failed every install.
+        $outcome = $this->installWithExistingCaches(['zenmemes-offline-reader-v15'], 'public', ['/assets/launch-750x1334.png']);
+
+        assertTrue(!isset($outcome['failed']), 'A missing image failed the install: ' . ($outcome['failed'] ?? ''));
+        assertTrue($outcome['skipped'], 'The update should activate.');
+        assertTrue(in_array('/assets/site.css', $outcome['stored'], true), 'The stylesheet is saved.');
+        assertTrue(!in_array('/assets/launch-750x1334.png', $outcome['stored'], true), 'The missing image is not saved.');
+    }
+
+    public function testAMissingStylesheetStillStopsAnUpdate(): void
+    {
+        // Only images are optional: a broken reader must fail loudly.
+        $outcome = $this->installWithExistingCaches(['zenmemes-offline-reader-v15'], 'public', ['/assets/site.css']);
+
+        assertTrue(isset($outcome['failed']) && str_contains($outcome['failed'], 'site.css'), 'A missing stylesheet should fail the install.');
     }
 
     public function testFourthProfileFixtureUsesTheSameWorkerMatrix(): void
