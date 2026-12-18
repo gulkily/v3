@@ -26,3 +26,19 @@
 - Approval: "Approve step 1" from the maintainer, with answers to both questions (private copies yes; trace operators only) and a request to file Option C as a task. Recorded as Revision 1 and in the `Status:` line; no substantive change to the options.
 - Option C filed as backlog item PF-20261218-F01 rather than in todo.txt (AGENTS.md: todo.txt only on explicit request).
 - Branch `feature/owa-never-blank` created from `main` at approval, per the open_cycles rule; plans stay on `main`.
+
+## 2026-12-18 UTC — Step 2 handoff
+*— Claude · 2026-12-18 UTC · Model: claude-opus-5-5*
+
+- Read step2_feature_description.md and the writing style. Inspected `templates/layout.php` (owa_resume runs before the theme stylesheet), `pwa_registration.js` and `offline_health.js` (tap times and missing-worker launches already recorded on the device), and the kept_page_copies, usage_reports and visit_tree concepts.
+- Discovery: D can extend the existing Offline Reading page and its copyable report instead of adding a Tools page; this narrows D.
+
+### Necessary/useful instructions
+- "Known user or environment": forced naming the maintainer's iPhone as acceptance and ruling out desktop checks as proof. Retain.
+- "Shared component inventory": surfaced that launch evidence already exists in `pwa_registration.js`. Retain.
+
+### Redundant/unnecessary instructions
+- No supported findings.
+
+### Uncertain assessments
+- Whether "operators only" can be enforced on a page the worker serves offline; Step 2 records it as a client-side, before-paint gate and leaves the mechanism to Step 3.
