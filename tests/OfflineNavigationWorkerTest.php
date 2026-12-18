@@ -178,6 +178,117 @@ NODE;
         }
     }
 
+    /** owa_refresh_once: one reader refresh at a time, files kept as they arrive, progress reported. */
+    private function refreshOnceScenario(): array
+    {
+        $script = <<<'NODE'
+const fs = require('fs');
+const vm = require('vm');
+const source = fs.readFileSync(process.argv[1], 'utf8');
+const stores = new Map();
+const store = (name) => {
+  if (!stores.has(name)) stores.set(name, new Map());
+  const entries = stores.get(name);
+  return {
+    match: async (key) => { const found = entries.get(typeof key === 'string' ? key : key.url); return found ? found.clone() : undefined; },
+    put: async (key, response) => { entries.set(typeof key === 'string' ? key : key.url, response); },
+    delete: async (key) => entries.delete(typeof key === 'string' ? key : key.url),
+    keys: async () => [...entries.keys()].map((url) => ({ url })),
+  };
+};
+const listeners = {};
+const fetches = {};
+let failing = '';
+const context = {
+  URL, Request, Response, Promise, TextEncoder, setTimeout, crypto: require('crypto').webcrypto, console: { info() {}, error() {} },
+  self: {
+    location: { href: 'https://forum.test/service_worker.js', origin: 'https://forum.test' },
+    navigator: { onLine: true },
+    addEventListener(type, listener) { listeners[type] = listener; },
+    skipWaiting() { return Promise.resolve(); },
+    clients: { claim() { return Promise.resolve(); } }
+  },
+  caches: { open: async (name) => store(name), has: async (name) => stores.has(name), keys: async () => [...stores.keys()], delete: async (name) => stores.delete(name) },
+  fetch: async function (request) {
+    const pathname = new URL(request.url).pathname;
+    fetches[pathname] = (fetches[pathname] || 0) + 1;
+    await new Promise((done) => setTimeout(done, 20));
+    if (pathname === failing) return new Response('gone', { status: 500 });
+    const html = pathname === '/offline/reader/'
+      ? '<section data-offline-reader><script src="/assets/a.0123456789ab.js"></script><link rel="stylesheet" href="/assets/b.0123456789ab.css"><script src="/assets/c.0123456789ab.js"></script></section>'
+      : 'asset ' + pathname;
+    return new Response(html, { status: 200 });
+  }
+};
+vm.runInNewContext(source, context);
+const ask = (data) => new Promise((resolve) => {
+  const port = { postMessage(message) { resolve(message); } };
+  let pending = null;
+  listeners.message({ data, ports: [port], waitUntil(promise) { pending = promise; } });
+  if (pending) pending.catch(() => {});
+});
+const saved = () => [...(stores.get('zenmemes-offline-reader-v16') || new Map()).keys()].map((url) => new URL(url).pathname).filter((path) => path.startsWith('/assets/')).sort();
+(async () => {
+  const out = {};
+  // Two page loads ask at once: one refresh, each file fetched once, both answered.
+  const first = ask({ type: 'refresh-offline-reader' });
+  const second = ask({ type: 'refresh-offline-reader' });
+  // After the six offline pages (20 ms each), while the files download.
+  await new Promise((done) => setTimeout(done, 150));
+  out.during = await ask({ type: 'reader-refresh-status' });
+  out.answers = (await Promise.all([first, second])).map((message) => message.status);
+  out.after = await ask({ type: 'reader-refresh-status' });
+  out.fetchesA = fetches['/assets/a.0123456789ab.js'];
+  // A required file fails: the files saved before it stay; the next refresh skips them.
+  stores.clear();
+  for (const key of Object.keys(fetches)) delete fetches[key];
+  failing = '/assets/c.0123456789ab.js';
+  out.failed = (await ask({ type: 'refresh-offline-reader', force: true })).status;
+  out.keptAfterFailure = saved();
+  out.shellAfterFailure = stores.has('zenmemes-offline-reader-v16') && stores.get('zenmemes-offline-reader-v16').has('https://forum.test/offline/reader/');
+  failing = '';
+  for (const key of Object.keys(fetches)) delete fetches[key];
+  out.retried = (await ask({ type: 'refresh-offline-reader', force: true })).status;
+  out.fetchesAfterRetry = { a: fetches['/assets/a.0123456789ab.js'], b: fetches['/assets/b.0123456789ab.css'], c: fetches['/assets/c.0123456789ab.js'] };
+  out.savedAfterRetry = saved();
+  process.stdout.write(JSON.stringify(out));
+})().catch((error) => { console.log(String(error && error.stack)); process.exit(1); });
+NODE;
+        exec(sprintf('node -e %s %s', escapeshellarg($script), escapeshellarg(__DIR__ . '/../public/service_worker.js')) . ' 2>&1', $output, $exitCode);
+        if ($exitCode !== 0) {
+            throw new RuntimeException('Refresh-once scenario failed: ' . implode("\n", $output));
+        }
+
+        return json_decode(implode("\n", $output), true, 512, JSON_THROW_ON_ERROR);
+    }
+
+    public function testConcurrentRefreshRequestsShareOneRefreshAndReportProgress(): void
+    {
+        $result = $this->refreshOnceScenario();
+
+        assertSame(['ready', 'ready'], $result['answers']);
+        assertSame(1, $result['fetchesA'], 'Two requests downloaded the same file twice.');
+        assertTrue($result['during']['running'], 'No refresh reported while one ran.');
+        assertTrue($result['during']['total'] > 0, 'Progress has no total.');
+        assertSame(false, $result['after']['running']);
+    }
+
+    public function testAnInterruptedRefreshKeepsWhatArrivedAndResumes(): void
+    {
+        $result = $this->refreshOnceScenario();
+
+        assertSame('error', $result['failed']);
+        assertTrue(in_array('/assets/a.0123456789ab.js', $result['keptAfterFailure'], true) || in_array('/assets/b.0123456789ab.css', $result['keptAfterFailure'], true), 'Nothing kept from a failed refresh.');
+        assertSame(false, $result['shellAfterFailure'], 'The shell was saved without its scripts.');
+        assertSame('ready', $result['retried']);
+        $saved = array_flip($result['keptAfterFailure']);
+        foreach (['a' => '/assets/a.0123456789ab.js', 'b' => '/assets/b.0123456789ab.css'] as $name => $path) {
+            assertSame(isset($saved[$path]) ? 0 : 1, (int) ($result['fetchesAfterRetry'][$name] ?? 0), "$path fetched again although saved.");
+        }
+        assertSame(1, $result['fetchesAfterRetry']['c']);
+        assertSame(['/assets/a.0123456789ab.js', '/assets/b.0123456789ab.css', '/assets/c.0123456789ab.js'], $result['savedAfterRetry']);
+    }
+
     public function testMissingSnapshotDoesNotBlockReaderShellAndAssetCaching(): void
     {
         $script = <<<'NODE'
