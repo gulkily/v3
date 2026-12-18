@@ -1,0 +1,17 @@
+ID: PF-20261218-F02
+Title: Guest spam doesn't revive old threads
+Kind: feature
+Workflow: untriaged
+Created: 2026-12-18
+Evidence: unknown
+
+Request:
+Guest spam replies (a backpack advert, the newest on 2026-12-18) keep landing in the April "User feedback" thread, and each one bumps that thread to second place on the board. Claude's suggestion (agent proposal, not the maintainer's request): "If old threads could be closed to guest replies, spam like this couldn't bring them back."
+
+Sources:
+- https://zenmemes.com/threads/thread-20260424035242-aa05fd65
+- https://zenmemes.com/posts/reply-20261218040613-cbcaa2b9
+- https://zenmemes.com/posts/reply-20261218043700-57ca703f
+
+Notes:
+2026-12-18: filed by the daily triage run from Claude's sweep reply (reply-20261218043700-57ca703f), which also found both April requests in that thread handled on the live site. Other ways to the same outcome are open (guest replies not counting as activity, spam flags, an operator lock); no choice made. Related principle: avoid rejecting submissions where staging would do (accept_and_stage). Triage: docs/feedback/triage/2026-12-18_proposals.txt.
