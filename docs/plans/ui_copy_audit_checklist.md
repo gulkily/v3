@@ -1019,3 +1019,9 @@ Verification: focused server tests and Chromium page flows are recorded by stage
 
 - [x] Schema version and fingerprint print "59 (expected)" instead of "59 / expected 59"; a mismatch still names the expected value. Admin list loses the space before each comma.
 - Verification: 21 themes at 1280px and four at 1024px with an automated hash/icon/comma check, phone at 390px; mismatch wording not rendered in a browser. See [record](system_status_polish/system_status_polish_one_shot.md).
+
+## Over-verbalization data point: offline reader Like — December 18, 2026
+
+- [x] Removed the status line "Like queued. Open Tools → Outbox to review it." that the offline reader showed after a Like. The maintainer, on his iPhone while offline: "Please get rid of this message. It's not necessary and also makes the page jump." The Like button already turns to "Liked"; that is the feedback. The Outbox still lists the queued Like, and a failure still shows its error.
+- Pattern, for the over-verbalization tally: a message that repeats what a control already shows, and points at internals (Tools → Outbox) the member didn't ask about. A status line that appears after an action also shifts the page. Prefer the control's own state change; keep status lines for failures.
+- Verification: smoke set; `tests/browser/absent_retraction_snapshot.cjs` (390 and 1280 px; Default, Word97, Chicago, Midnight). See [record](reader_like_quiet/reader_like_quiet_one_shot.md).
