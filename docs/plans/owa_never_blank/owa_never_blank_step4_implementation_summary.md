@@ -1,0 +1,34 @@
+> **Feature plan:** [Step 1](./owa_never_blank_step1_solution_assessment.md) · [Step 2](./owa_never_blank_step2_feature_description.md) · [Step 3](./owa_never_blank_step3_development_plan.md) · [Step 4](./owa_never_blank_step4_implementation_summary.md)
+
+Debug mode: enabled ([debug log](./owa_never_blank_debug_log.md))
+Effort study: `railspike-effort` / `v3/owa_never_blank`, standing P2 enrollment, reference R1 ([ledger](../effort_ledger/owa_never_blank.md))
+Extended estimates: enabled
+
+Status: in progress on `feature/owa-never-blank`.
+
+**Cycle estimate: 0.60** (Step 3 projection, reaffirmed at Step 4 entry)
+
+# Step 4: Implementation Summary — the installed app never opens to a blank screen
+
+Planning gate: Step 1 approval `4922c9d`, Step 2 approval `ef00dbe`, Step 3 approval `a093f09`, all on `main`; branch `feature/owa-never-blank` fast-forwarded to `a093f09` before Stage 1. Replaces one-shot `v3/owa_launch_bound` ([record](https://github.com/gulkily/v3/blob/feature/owa-launch-bound/docs/plans/owa_launch_bound/owa_launch_bound_one_shot.md), PR #694).
+
+Storage changes: none.
+
+## Stage 1 - The device answers every launch at once
+
+**Original estimate: 0.08**
+
+- Changes:
+  - Applied the code and tests of #694 (`7bcc47e`) without its plan records: `boundedNetwork`, `wholeAnswer`, held late answers, the Still loading card in `templates/pages/offline_missing.php` and `public/assets/offline_missing.js`.
+  - `INSTANT_FALLBACK_MS` is now `0`: a reader route with no kept copy gets the offline reader at once; any other page gets Still loading at once.
+  - An answer that already landed is served before any race. When the held answer failed or the server answered with an error, the reload waits for the network instead of showing Still loading again; offline (`navigator.onLine === false`) also skips the race. Both stop a reload loop that the no-wait change exposed.
+  - Flag description updated; test wording updated.
+- Verification:
+  - `./v3 test OwaInstantLaunchWorkerTest`: 20 passed (new: shipped no-wait value, reader at once on a fast network, Still loading at once then the page, no Still loading again after a failed held answer). The harness runs the race at 60 ms for the mechanism tests and at 0 ms for the shipped value.
+  - `./v3 test --smoke OwaInstantLaunchWorkerTest OfflineNavigationWorkerTest`: 566 passed. `./v3 test FeatureFlagEvaluatorTest`: 24 passed.
+  - Browser: `owa_launch_bound.mjs` ok (Still loading and reader under 1.5 s with a 6 s hold), `owa_resume.mjs` ok, `instant_taps.mjs` ok (failed twice before the loop fix), `nav_cached_copy.mjs` ok.
+  - **Known failure:** `owa_instant_launch.mjs`, kept thread on a stalled connection: the page never fires `load`. With no wait, the thread page was first shown as the reader, so its own stylesheets were never fetched; on the stalled connection they wait forever. This is the Stage 2 risk confirmed; Stage 2 fixes it. Passes on `main`.
+- Notes: the white stage is very likely stylesheets, not the page; Stage 2 must fetch the assets a kept page names when the copy is kept, not only assets the browser happened to load.
+- Estimate details: original scope as Step 3 Revision 1; uncertainty resolved (no conflicts with `main`). Retrospective stage work: **0.10** (the reload loop and the offline case).
+
+*— Claude · 2026-12-18 UTC · Model: claude-opus-5-5*

@@ -810,7 +810,7 @@ final class FeatureFlagRegistry
             new FeatureFlagDefinition(
                 self::OWA_INSTANT_LAUNCH_ENABLED,
                 'Installed app opens instantly',
-                'In the app added to the home screen, the board, threads, tags and navbar pages open at once from the copy kept last time while a fresh copy loads in the background; if it changed, the new-version notice offers Reload. A page with no kept copy that the network has not delivered within 3 seconds opens in the offline reader. Browser tabs are not affected.',
+                'In the app added to the home screen, the board, threads, tags and navbar pages open at once from the copy kept last time while a fresh copy loads in the background; if it changed, the new-version notice offers Reload. A page with no kept copy opens at once in the offline reader, or for other pages, a Still loading page that opens the page as soon as it arrives; nothing waits on the network first. Browser tabs are not affected.',
                 true,
                 self::OWA_INSTANT_LAUNCH_ENABLED,
                 siteMutable: true,

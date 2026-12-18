@@ -1,0 +1,161 @@
+// Run with: CHROMIUM_PATH=/usr/bin/google-chrome node tests/browser/owa_launch_bound.mjs
+// Installed app never opens blank (owa_launch_bound, then owa_never_blank): in the installed app,
+// a page with no kept copy never waits on the network before first paint. A page the offline
+// reader can't show (here /search) gets the Still loading page at its own address at once, which
+// opens the page once the answer lands, without asking the server again. A reader route gets the
+// reader at once, even when its body trickles. Replays the reported condition with a proxy that holds answers.
+import assert from 'node:assert/strict';
+import { cpSync, mkdtempSync, mkdirSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
+import { spawn, spawnSync } from 'node:child_process';
+import { createConnection, createServer } from 'node:net';
+import http from 'node:http';
+import { once } from 'node:events';
+import { chromium } from 'playwright-core';
+
+const project = resolve(new URL('../..', import.meta.url).pathname);
+const SLOW_PAGE = '/search?q=zen';
+const TRICKLE_THREAD = '/threads/thread-zenmemes-rules';
+const HOLD_MS = 6000;
+
+async function freePort() {
+  const socket = createServer().listen(0, '127.0.0.1'); await once(socket, 'listening');
+  const port = socket.address().port; await new Promise((done) => socket.close(done));
+  return port;
+}
+
+async function site() {
+  const root = mkdtempSync(join(tmpdir(), 'owa-launch-bound-'));
+  const repository = join(root, 'repository');
+  mkdirSync(join(root, 'static'));
+  cpSync(join(project, 'public/assets'), join(root, 'artifacts/assets'), { recursive: true });
+  cpSync(join(project, 'tests/fixtures/parity_minimal_v1'), repository, { recursive: true });
+  for (const args of [['init'], ['add', '.'], ['commit', '-m', 'Initialize']]) {
+    const result = spawnSync('git', ['-C', repository, '-c', 'user.name=Test', '-c', 'user.email=test@example.invalid', ...args], { encoding: 'utf8' });
+    assert.equal(result.status, 0, result.stderr);
+  }
+  const port = await freePort();
+  const server = spawn('php', ['-S', `127.0.0.1:${port}`, '-t', join(project, 'public'), join(project, 'public/router.php')], {
+    cwd: project,
+    env: { ...process.env, FORUM_SITE_ID: 'zenmemes', FORUM_REPOSITORY_ROOT: repository, FORUM_DATABASE_PATH: join(root, 'read.sqlite3'),
+      FORUM_STATIC_HTML_ROOT: join(root, 'static'), FORUM_PUBLIC_ARTIFACT_ROOT: join(root, 'artifacts'),
+      FORUM_APPROVED_MEMBERS_ONLY: 'false', FORUM_AUTOMATIC_GUEST_KEYPAIR_ENABLED: 'false', FAST_SCORING_ENABLED: 'false',
+      FORUM_OWA_RESUME_ENABLED: 'false', FORUM_NAV_CACHED_COPY_ENABLED: 'false', FORUM_OWA_INSTANT_LAUNCH_ENABLED: 'true',
+      FORUM_SECRETS_PATH: join(root, 'absent-secrets.php'), VISITOR_STATISTICS_DATABASE_PATH: join(root, 'visitors.sqlite3') },
+    stdio: 'ignore',
+  });
+  for (let i = 0; i < 100; i++) {
+    const ready = await new Promise((done) => { const probe = createConnection(port, '127.0.0.1'); probe.once('connect', () => { probe.destroy(); done(true); }); probe.once('error', () => done(false)); });
+    if (ready) break;
+    await new Promise((done) => setTimeout(done, 100));
+  }
+  return { port, server };
+}
+
+// A proxy in front of the site. `mode.slow` holds a whole answer; `mode.trickle` sends the
+// headers and a first scrap at once and the rest later. Counts requests per address.
+function proxy(upstreamPort, mode) {
+  const seen = new Map();
+  const server = http.createServer((request, response) => {
+    seen.set(request.url, (seen.get(request.url) || 0) + 1);
+    const forward = () => {
+      const upstream = http.request({ host: '127.0.0.1', port: upstreamPort, path: request.url, method: request.method, headers: request.headers }, (answer) => {
+        if (mode.trickle === request.url) {
+          const chunks = [];
+          answer.on('data', (chunk) => chunks.push(chunk));
+          answer.on('end', () => {
+            const body = Buffer.concat(chunks);
+            const headers = { ...answer.headers }; delete headers['content-length'];
+            response.writeHead(answer.statusCode, headers);
+            response.write(body.subarray(0, 64));
+            setTimeout(() => response.end(body.subarray(64)), HOLD_MS);
+          });
+          return;
+        }
+        response.writeHead(answer.statusCode, answer.headers);
+        answer.pipe(response);
+      });
+      upstream.on('error', () => { response.destroy(); });
+      request.pipe(upstream);
+    };
+    if (mode.slow === request.url) setTimeout(forward, HOLD_MS); else forward();
+  });
+  return { server, seen };
+}
+
+const until = async (check, label, timeout = 30000) => {
+  const end = Date.now() + timeout;
+  while (Date.now() < end) {
+    if (await check()) return;
+    await new Promise((done) => setTimeout(done, 200));
+  }
+  assert.fail(`timed out: ${label}`);
+};
+
+const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || '/usr/bin/google-chrome', args: ['--no-sandbox'] });
+const standalone = () => Object.defineProperty(window.navigator, 'standalone', { value: true, configurable: true });
+const { port, server } = await site();
+const mode = {};
+const front = proxy(port, mode);
+front.server.listen(0, '127.0.0.1'); await once(front.server, 'listening');
+const base = `http://127.0.0.1:${front.server.address().port}`;
+
+try {
+  const context = await browser.newContext({ viewport: { width: 375, height: 667 } });
+  await context.addInitScript(standalone);
+  const page = await context.newPage();
+  const errors = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  await page.goto(base + '/');
+  await until(() => page.evaluate(() => !!(navigator.serviceWorker && navigator.serviceWorker.controller)).catch(() => false), 'worker in control', 45000);
+  await until(() => page.evaluate(async () => !!(await caches.match(location.origin + '/offline/missing/'))), 'not-on-device page cached', 45000);
+  await page.reload(); await page.waitForLoadState('load');
+  await until(() => page.evaluate(async () => {
+    const name = window.forumBrowserRuntime.offlineCachePrefix + 'nav-copy';
+    return (await caches.has(name)) && !!(await (await caches.open(name)).match(location.origin + '/__instant_launch__'));
+  }), 'instant-launch marker');
+
+  // A page the reader can't show, held for 6 s: Still loading at its own address at once (owa_never_blank),
+  // then the page itself once the answer lands, taken from the worker (one request in all).
+  mode.slow = SLOW_PAGE;
+  let started = Date.now();
+  await page.goto(base + SLOW_PAGE, { timeout: 8000 });
+  let waited = Date.now() - started;
+  assert.ok(waited < 1500, `Still loading at once, took ${waited} ms`);
+  assert.equal(await page.title(), 'Still loading', 'the Still loading page');
+  assert.ok(await page.locator('[data-offline-missing-state="slow"]').isVisible(), 'its slow card shows');
+  assert.equal(await page.locator('[data-offline-missing-state="offline"]').isVisible(), false, 'the offline card is hidden');
+  assert.equal(await page.locator('[data-offline-missing-state="slow"] [data-role="offline-missing-address"]').textContent(), SLOW_PAGE);
+  assert.equal(new URL(page.url()).pathname + new URL(page.url()).search, SLOW_PAGE, 'at its own address');
+  if (process.env.SCREENSHOT) await page.screenshot({ path: process.env.SCREENSHOT });
+  await until(async () => (await page.title().catch(() => '')) !== 'Still loading' && (await page.locator('[data-offline-missing]').count().catch(() => 1)) === 0, 'the page opens once it lands', 15000);
+  // The reload takes the held answer at once. (With fast navigation on, the browser's navigation
+  // preload may still send its own request, which the proxy would hold another 6 s.)
+  const opened = Date.now() - started;
+  assert.ok(opened < HOLD_MS + 2500, `the page opened ${opened} ms after the tap; the held answer landed at ${HOLD_MS} ms`);
+  delete mode.slow;
+
+  // A reader route never opened whose body trickles: the reader, not a white page.
+  mode.trickle = TRICKLE_THREAD;
+  started = Date.now();
+  await page.goto(base + TRICKLE_THREAD, { timeout: 8000 });
+  waited = Date.now() - started;
+  assert.ok(waited < 1500, `reader at once, took ${waited} ms`);
+  assert.ok(await page.locator('[data-offline-reader]').count() > 0, 'a trickling page gets the reader');
+  delete mode.trickle;
+
+  // A fast page outside the reader routes: Still loading at once, then the page within moments.
+  started = Date.now();
+  await page.goto(base + '/search?q=rules', { timeout: 8000 });
+  await until(async () => (await page.locator('[data-offline-missing]').count().catch(() => 1)) === 0, 'a fast page opens', 5000);
+  assert.ok(Date.now() - started < 2500, 'a fast page opened quickly');
+
+  assert.deepEqual(errors.filter((message) => !/Failed to fetch|NetworkError|network/i.test(message)), []);
+  await context.close();
+  console.log('owa_launch_bound: ok');
+} finally {
+  await browser.close();
+  front.server.close();
+  server.kill('SIGKILL');
+}
