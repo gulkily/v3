@@ -7,7 +7,7 @@ Extended estimates: enabled (no alternatives or work units, so only the cycle es
 
 **Cycle estimate: 0.2**
 
-Status: implemented on `feature/owa-launch-bound`; PR open, not merged or deployed. Next action: the maintainer merges and deploys, then opens the home-screen app on a poor connection.
+Status: implemented on `feature/owa-launch-bound`; [PR #694](https://github.com/gulkily/v3/pull/694) open, not merged or deployed. Next action: the maintainer merges and deploys, then opens the home-screen app on a poor connection.
 
 Predecessor: [owa_instant_launch](../owa_instant_launch/owa_instant_launch_one_shot.md) (same symptom, fixed for reader routes only).
 
@@ -110,7 +110,7 @@ Diff checked: the bound extends the `owa_instant_launch` path rather than adding
 
 ## Commit, merge and publication status
 
-Planning commit `b7f97e8`; completion commit pending at time of writing (reported in the PR). Not merged or deployed.
+Planning commit `b7f97e8`; completion commit `7bcc47e`; [PR #694](https://github.com/gulkily/v3/pull/694) open. Not merged or deployed.
 
 ## Study history
 
