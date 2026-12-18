@@ -65,11 +65,14 @@
   }
   recordWorkerPresence();
 
-  // Sign-out on a private site (browser_signing.js): the members' offline copies leave this
-  // device with the session. A public site keeps its public copy.
+  // Sign-out (browser_signing.js): on a private site, the members' offline copies leave this
+  // device with the session. A public site keeps its public reader copy, but the kept page
+  // copies go, because the installed app keeps private pages such as Messages (owa_never_blank).
   window.forumDropPrivateOfflineCopies = function () {
-    if (document.documentElement.getAttribute("data-approved-members-only") !== "1" || !window.caches || !runtime.offlineCachePrefix) {
-      return Promise.resolve([]);
+    if (!window.caches || !runtime.offlineCachePrefix) return Promise.resolve([]);
+    if (document.documentElement.getAttribute("data-approved-members-only") !== "1") {
+      var copies = runtime.offlineCachePrefix + "nav-copy";
+      return window.caches.delete(copies).then(function (removed) { return removed ? [copies] : []; });
     }
     return window.caches.keys().then(function (names) {
       var owned = names.filter(function (name) { return name.indexOf(runtime.offlineCachePrefix) === 0; });

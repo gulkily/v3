@@ -586,7 +586,7 @@ NODE;
         assertSame('outbox', $result['shell']);
     }
 
-    /** private_site_offline: sign-out removes the site's offline caches on a private site only. */
+    /** private_site_offline: sign-out removes the site's offline caches on a private site, and kept page copies everywhere. */
     private function dropOnSignOut(bool $privateSite): array
     {
         $script = <<<'NODE'
@@ -621,12 +621,14 @@ NODE;
         assertStringContains('forumDropPrivateOfflineCopies', substr($signing, $start, 900));
     }
 
-    public function testSignOutOnAPublicSiteKeepsThePublicCopy(): void
+    public function testSignOutOnAPublicSiteKeepsThePublicCopyButNotKeptPages(): void
     {
+        // owa_never_blank: the installed app keeps private pages (Messages, Unread), so their
+        // copies leave with the session even on a public site; the public reader copy stays.
         $outcome = $this->dropOnSignOut(false);
 
-        assertSame([], $outcome['dropped']);
-        assertSame(3, count($outcome['left']));
+        assertSame(['zenmemes-offline-reader-nav-copy'], $outcome['dropped']);
+        assertSame(['zenmemes-offline-reader-v16', 'someone-elses-cache'], $outcome['left']);
     }
 
     public function testNotificationTapOpensItsPageInTheOpenWindowOrANewOne(): void

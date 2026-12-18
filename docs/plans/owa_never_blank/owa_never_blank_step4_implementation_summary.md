@@ -76,6 +76,7 @@ Storage changes: none.
   - Browser: `owa_launch_bound`, `owa_instant_launch`, `owa_resume`, `instant_taps`, `nav_cached_copy` all ok.
   - Code check, no forms carry one-time tokens (posts are signed records), so a kept form page can't submit a stale token. No CSRF or nonce fields found in `templates/` or `src/ForumRewrite/Http`.
 - Notes: Sign-out: v3 has no separate sign-out. Changing or removing the browser's key goes through `browser_signing.js`, which fires `forum:identity-changed`, and `nav_cached_copy.js` then deletes the kept-copy cache. This was checked by reading the code, not by a new test.
+- Correction (found during Stage 6): that note was wrong. v3 does have a sign-out (`clearAuthenticatedIdentity` in `browser_signing.js`), and on a public site it kept every offline cache. Kept copies can now include Messages and Unread, so `forumDropPrivateOfflineCopies` (`pwa_registration.js`) now deletes the kept-copy cache on a public site too and keeps the public reader cache. `./v3 test OfflineNavigationWorkerTest`: 23 passed. The public-site sign-out test was updated: the kept-copy cache is removed and the reader cache stays. Retrospective stage work revised to **0.08**.
 - Estimate details: original scope as Step 3; retrospective stage work: **0.07**.
 
 *— Claude · 2026-12-18 UTC · Model: claude-opus-5-5*
