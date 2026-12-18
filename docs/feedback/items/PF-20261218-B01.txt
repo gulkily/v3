@@ -1,0 +1,19 @@
+ID: PF-20261218-B01
+Title: nav_cached_copy browser check fails about half the time
+Kind: bug
+Workflow: ready
+Created: 2026-12-18
+Evidence: locally-verified
+Estimate: 0.15
+
+Request:
+tests/browser/nav_cached_copy.mjs failed 4 of 8 runs on main (d1183a5) in the agent workspace, at one of two steps: "notice raised by the background copy" (line 126) or "copies dropped" (line 161). The maintainer's rule is that failing tests are fixed, not noted; found during reader_online_preview and split off because neither step is touched by that change.
+
+Sources:
+- Session: Claude chat with the maintainer, 2026-12-18, while building reader_online_preview
+
+Done when:
+- nav_cached_copy.mjs passes 10 runs in a row on main.
+
+Notes:
+2026-12-18: evidence from an instrumented run of the notice step: the page showed the older copy's page-version, the worker controlled it, data-nav-cached-copy was "1", and the kept list held /users/ and /threads/; no new-version notice appeared within 30 s although the server already served the new version. Suspects: the background refresh in networkFirstNavigation's kept-copy path getting an old answer (navigation preload or HTTP cache), or the nav-copy-status reply racing the page's question. "copies dropped" suspect: an idle warmNavCopies run writing copies back after forum:identity-changed deleted the cache, which would also be a privacy bug (a copy made for the previous key reappearing). Record: docs/plans/reader_online_preview/reader_online_preview_one_shot.md.

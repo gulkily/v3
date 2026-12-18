@@ -7,7 +7,7 @@ Extended estimates: enabled (no alternatives or work units, so only the cycle es
 
 **Cycle estimate: 0.20**
 
-Status: planned on `fix/reader-online-preview`; next permitted action: implement.
+Status: implemented on `fix/reader-online-preview`; PR pending, not merged or deployed.
 
 Follows: [owa_never_blank](../owa_never_blank/owa_never_blank_step4_implementation_summary.md) (its Stage 7 note: a reader route opened for the first time shows the offline reader).
 
@@ -53,10 +53,30 @@ Storage changes: none.
 `./v3 test --smoke OwaInstantLaunchWorkerTest OfflineNavigationWorkerTest`; browser checks `owa_launch_bound`, `instant_taps`, `nav_cached_copy`, `owa_instant_launch`. Full suite not run.
 
 Starting revision: `d1183a5` (`main`); branch `fix/reader-online-preview`.
-Planning commit: pending.
+Planning commit: `821cf1d`.
 
 ## Study history
 
 2026-12-18T07:10Z; scope v1; reference R1. Claude, single exposed rater. Intake **0.20**.
+
+- Closeout: retrospective scope assessment **0.30** (two pre-existing flaky checks found; one fixed, one filed). Maintainer judgment pending.
+
+## Execution history
+
+- 2026-12-18: branch from `d1183a5`; planning commit `821cf1d`.
+- A: `nav_cached_copy.js` adds up to 12 `/threads/<id>` links from the page to the idle `warm-nav-copies` request; `warmNavCopies` accepts them when the instant-launch marker is present. B: the reader's `showOfflineMode` shows the mode bar only while `navigator.onLine === false`, following `online`/`offline` events.
+- Pre-existing flaky check fixed (maintainer's rule): `owa_launch_bound.mjs` failed about 1 in 6 on `main` because the owa_resume lookup's 150 ms limit sometimes ran out while the worker was busy, so the launch stayed on `/`. The limit is now 400 ms (`templates/layout.php`); it only applies to a launch with a page to return to. The check also waits for the document instead of `load`, since under a stall an image may never load. After both: 10 of 10 passes.
+- Correction caused by A: the trickling-thread step used a thread linked from the board, which A now pre-saves; it uses an unlinked thread address instead.
+- Pre-existing flaky check filed, not fixed: `nav_cached_copy.mjs` fails 4 of 8 on `main` at two steps this change doesn't touch (that check doesn't run as the installed app, so A is off there). Filed as PF-20261218-B01 with the evidence; branch rate 2 of 8, the same as `main`.
+
+## Verification
+
+- `./v3 test --smoke OwaInstantLaunchWorkerTest OfflineNavigationWorkerTest FastNavigationLayoutTest LocalAppSmokeTest`: 580 run, 580 passed. New: idle pre-saving keeps threads linked from the page in the installed app, and leaves them alone outside it.
+- Browser `owa_launch_bound.mjs` (10 of 10): a thread linked from the board is kept while idle and, with the server stalled, opens as the thread page; on a reader page the Offline bar is hidden online, shown offline, hidden again online. `owa_instant_launch`, `instant_taps`, `owa_resume`, `open_beside_offline` ok. `nav_cached_copy` flaky as on `main` (PF-20261218-B01).
+- Not checked on the iPhone. Full suite not run.
+
+## Outcome
+
+Delivered A + B. Follow-ups: PF-20261218-B01; a Like made in the reader while online still waits in the Outbox until the phone reconnects (not filed yet; offered to the maintainer).
 
 *— Claude · 2026-12-18 UTC · Model: claude-opus-5-5*

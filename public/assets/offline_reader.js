@@ -792,9 +792,18 @@
       }
     }
 
-    function showOfflineMode() {
-      if (modeBar) modeBar.hidden = false;
+    // The bar says Offline, so it shows only while the phone is offline; online, the reader is
+    // the installed app's instant preview of a page it hasn't kept yet (reader_online_preview).
+    var offlineModeWanted = false;
+    function syncOfflineMode() {
+      if (modeBar) modeBar.hidden = !(offlineModeWanted && navigator.onLine === false);
     }
+    function showOfflineMode() {
+      offlineModeWanted = true;
+      syncOfflineMode();
+    }
+    window.addEventListener("online", syncOfflineMode);
+    window.addEventListener("offline", syncOfflineMode);
 
     function setReaderDetails(generatedAt) {
       var revision = root.getAttribute("data-reader-revision") || "unknown";

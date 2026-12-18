@@ -82,11 +82,24 @@
     return found.slice(0, 8);
   }
 
+  // Threads linked from this page (reader_online_preview): in the installed app the worker keeps
+  // these too, so a tap opens the thread page itself from the device rather than the offline reader.
+  function threadLinks() {
+    var found = [];
+    document.querySelectorAll('a[href^="/threads/"]').forEach(function (link) {
+      var url;
+      try { url = new URL(link.href, location.href); } catch (error) { return; }
+      if (url.origin !== location.origin || !/^\/threads\/[^/]+\/?$/.test(url.pathname)) return;
+      if (found.indexOf(url.pathname) === -1 && url.pathname !== location.pathname) found.push(url.pathname);
+    });
+    return found.slice(0, 12);
+  }
+
   // After launch, while the phone is idle, ask the worker to fetch copies this device lacks.
   function warmCopies() {
     var worker = navigator.serviceWorker && navigator.serviceWorker.controller;
     if (!worker || navigator.onLine === false) return;
-    worker.postMessage({ type: "warm-nav-copies", extra: viewLinks() });
+    worker.postMessage({ type: "warm-nav-copies", extra: viewLinks().concat(threadLinks()) });
   }
 
   var listed = writePaths();
