@@ -41,7 +41,7 @@ async function site() {
     env: { ...process.env, FORUM_SITE_ID: 'zenmemes', FORUM_REPOSITORY_ROOT: repository, FORUM_DATABASE_PATH: join(root, 'read.sqlite3'),
       FORUM_STATIC_HTML_ROOT: join(root, 'static'), FORUM_PUBLIC_ARTIFACT_ROOT: join(root, 'artifacts'),
       FORUM_APPROVED_MEMBERS_ONLY: 'false', FORUM_AUTOMATIC_GUEST_KEYPAIR_ENABLED: 'false', FAST_SCORING_ENABLED: 'false',
-      FORUM_OWA_RESUME_ENABLED: 'false', FORUM_NAV_CACHED_COPY_ENABLED: 'false', FORUM_OWA_INSTANT_LAUNCH_ENABLED: 'true',
+      FORUM_OWA_RESUME_ENABLED: 'true', FORUM_NAV_CACHED_COPY_ENABLED: 'false', FORUM_OWA_INSTANT_LAUNCH_ENABLED: 'true',
       FORUM_SECRETS_PATH: join(root, 'absent-secrets.php'), VISITOR_STATISTICS_DATABASE_PATH: join(root, 'visitors.sqlite3') },
     stdio: 'ignore',
   });
@@ -79,6 +79,7 @@ function proxy(upstreamPort, mode) {
       upstream.on('error', () => { response.destroy(); });
       request.pipe(upstream);
     };
+    if (mode.stall) return; // the connection stalls: accepted, never answered
     if (mode.slow === request.url) setTimeout(forward, HOLD_MS); else forward();
   });
   return { server, seen };
@@ -150,6 +151,39 @@ try {
   await page.goto(base + '/search?q=rules', { timeout: 8000 });
   await until(async () => (await page.locator('[data-offline-missing]').count().catch(() => 1)) === 0, 'a fast page opens', 5000);
   assert.ok(Date.now() - started < 2500, 'a fast page opened quickly');
+
+  // Resume (owa_never_blank Stage 5), every request stalled as in the recording: a launch returns
+  // to the page left when the device keeps it, and stays on / when it doesn't, without waiting.
+  const resumeKey = await page.evaluate(() => 'forum-' + window.forumBrowserRuntime.namespace + '-resume');
+  const keptCopy = (address) => page.evaluate(async (target) => {
+    const cache = await caches.open(window.forumBrowserRuntime.offlineCachePrefix + 'nav-copy');
+    return !!(await cache.match(location.origin + target));
+  }, address);
+  await until(() => keptCopy(SLOW_PAGE), 'the slow page was kept after it landed');
+  await until(() => keptCopy('/'), 'the home page is kept');
+  mode.stall = true;
+  const launchAt = async (address) => {
+    const tab = await context.newPage(); // a new tab is a fresh launch (sessionStorage)
+    await tab.addInitScript(([name, target]) => {
+      if (sessionStorage.getItem(name) === null) localStorage.setItem(name, JSON.stringify({ address: target, y: 0, at: Date.now() }));
+    }, [resumeKey, address]);
+    const begun = Date.now();
+    await tab.goto(base + '/', { timeout: 4000 });
+    return { tab, begun };
+  };
+  let launched = await launchAt(SLOW_PAGE);
+  await launched.tab.waitForURL((url) => url.pathname + url.search === SLOW_PAGE, { timeout: 3000 });
+  await launched.tab.waitForLoadState('load', { timeout: 3000 });
+  assert.ok(Date.now() - launched.begun < 2500, `resume to a kept page took ${Date.now() - launched.begun} ms`);
+  assert.equal(await launched.tab.locator('[data-offline-missing]').count(), 0, 'the kept page, not Still loading');
+  await launched.tab.close();
+  launched = await launchAt('/search?q=never-opened');
+  await launched.tab.waitForLoadState('load', { timeout: 3000 });
+  await launched.tab.waitForTimeout(400);
+  assert.equal(new URL(launched.tab.url()).pathname, '/', 'resume to a page the device lacks stays on /');
+  assert.ok(await launched.tab.evaluate(() => document.documentElement.style.visibility !== 'hidden'), 'the home page is shown');
+  await launched.tab.close();
+  delete mode.stall;
 
   assert.deepEqual(errors.filter((message) => !/Failed to fetch|NetworkError|network/i.test(message)), []);
   await context.close();

@@ -39,6 +39,8 @@ async function site(enabled) {
       FORUM_STATIC_HTML_ROOT: join(root, 'static'), FORUM_PUBLIC_ARTIFACT_ROOT: join(root, 'artifacts'),
       FORUM_APPROVED_MEMBERS_ONLY: 'false', FORUM_AUTOMATIC_GUEST_KEYPAIR_ENABLED: 'false', FAST_SCORING_ENABLED: 'false',
       FORUM_OWA_RESUME_ENABLED: enabled ? 'true' : 'false',
+      // Resume on its own; with Installed app opens instantly it needs a worker and a kept copy (owa_launch_bound.mjs).
+      FORUM_OWA_INSTANT_LAUNCH_ENABLED: 'false',
       FORUM_SECRETS_PATH: join(root, 'absent-secrets.php'), VISITOR_STATISTICS_DATABASE_PATH: join(root, 'visitors.sqlite3') },
     stdio: 'ignore',
   });

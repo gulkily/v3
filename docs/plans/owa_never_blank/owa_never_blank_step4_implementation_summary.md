@@ -79,3 +79,20 @@ Storage changes: none.
 - Estimate details: original scope as Step 3; retrospective stage work: **0.07**.
 
 *— Claude · 2026-12-18 UTC · Model: claude-opus-5-5*
+
+## Stage 5 - Resume only to kept pages
+
+**Original estimate: 0.10**
+
+- Changes:
+  - `templates/layout.php`, owa_resume script: with **Installed app opens instantly** on, a launch at `/` returns to the page left only when a worker is in control and Cache Storage holds a kept copy of it. The page stays hidden while it asks, for at most 150 ms; no worker, no copy, an error or the time limit leaves the launch on `/` and shows it. With the flag off, resume behaves as before.
+  - The flag test is rendered by PHP, not read from the `<html>` attribute, so a page with the flag off carries no `data-owa-instant-launch` text (`FastNavigationLayoutTest` checks that).
+  - A `leaving` guard stops the `/` page from saving `/` as the page left while it hands over to the resumed page.
+- Verification:
+  - New in `tests/browser/owa_launch_bound.mjs` (resume on, every request stalled as in the recording): a launch returns to the kept `/search?q=zen` from the device and loads in under 2.5 s with no Still loading; a launch whose page left was never opened stays on `/` and is shown. `owa_launch_bound: ok`.
+  - `tests/browser/owa_resume.mjs` now runs with instant launch off (it blocks workers, so it covers resume alone): all checks passed.
+  - `./v3 test FastNavigationLayoutTest`: passed after the fix above (it failed once on the attribute text). `./v3 test LocalAppSmokeTest`: passed. Browser: `owa_instant_launch`, `instant_taps`, `nav_cached_copy` ok.
+- Notes: with instant launch on and no worker (iOS cleared storage), resume now stays on `/` instead of fetching another page; that cold case belongs to PF-20261218-F01. iPhone timing of the Cache Storage lookup is unmeasured; Stage 6's log will show it.
+- Estimate details: original scope as Step 3; retrospective stage work: **0.10**.
+
+*— Claude · 2026-12-18 UTC · Model: claude-opus-5-5*
