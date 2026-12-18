@@ -975,9 +975,9 @@
         },
         setStatus: setStatus,
         onQueueReaction: function (target, summary, payload) {
-          return snapshotPresentation.queueSignedReaction(target, summary, payload).then(function () {
-            setStatus("Like queued. Open Tools → Outbox to review it.", "outcome");
-          }).catch(function (error) {
+          // No status line on success: the button turning to "Liked" says it, and a status line
+          // moved the page (reader_like_quiet). The Outbox still lists the queued Like.
+          return snapshotPresentation.queueSignedReaction(target, summary, payload).catch(function (error) {
             setStatus(error && error.message ? error.message : "Unable to queue Like.", "error");
             throw error;
           });

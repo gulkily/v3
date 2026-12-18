@@ -59,7 +59,7 @@ const section = execFileSync('php', ['-r', '$tagLinksEnabled = true; include $ar
           if (mode !== 'update') return route.fulfill({ status: 404, body: 'missing' });
           return route.fulfill({ body: fs.readFileSync(fixtures[target] + '/update.sqlite3') });
         }
-        return route.fulfill({ contentType: 'text/html', body: `<!doctype html><html data-theme="${theme}"><head><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="/assets/site.css">${theme === 'default' ? '' : `<link rel="stylesheet" href="/assets/theme-${theme}.css">`}</head><body><main class="main">${section}</main><script src="/assets/sql-wasm.js"></script><script src="/assets/offline_reader.js"></script></body></html>` });
+        return route.fulfill({ contentType: 'text/html', body: `<!doctype html><html data-theme="${theme}"><head><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="/assets/site.css">${theme === 'default' ? '' : `<link rel="stylesheet" href="/assets/theme-${theme}.css">`}</head><body><main class="main">${section}</main><script src="/assets/sql-wasm.js"></script><script src="/assets/failure_details.js"></script><script src="/assets/offline_reader.js"></script></body></html>` });
       });
       await page.goto('http://offline.test/offline/reader/#thread=root-001');
       await page.locator('#post-reply-001').waitFor();
