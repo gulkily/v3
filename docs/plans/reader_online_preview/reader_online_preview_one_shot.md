@@ -7,7 +7,7 @@ Extended estimates: enabled (no alternatives or work units, so only the cycle es
 
 **Cycle estimate: 0.20**
 
-Status: implemented on `fix/reader-online-preview`; PR pending, not merged or deployed.
+Status: implemented on `fix/reader-online-preview`; [PR #700](https://github.com/gulkily/v3/pull/700) open, not merged or deployed.
 
 Follows: [owa_never_blank](../owa_never_blank/owa_never_blank_step4_implementation_summary.md) (its Stage 7 note: a reader route opened for the first time shows the offline reader).
 
