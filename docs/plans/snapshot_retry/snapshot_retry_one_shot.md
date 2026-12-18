@@ -7,7 +7,7 @@ Extended estimates: enabled (no alternatives or work units, so only the cycle es
 
 **Cycle estimate: 0.15**
 
-Status: implemented on `fix/snapshot-retry`; PR pending, not merged or deployed. Next action: after deploy, open Offline Reading on the iPhone; it should save the snapshot or name why it can't.
+Status: implemented on `fix/snapshot-retry`; [PR #699](https://github.com/gulkily/v3/pull/699) open, not merged or deployed. Next action: after deploy, open Offline Reading on the iPhone; it should save the snapshot or name why it can't.
 
 Follows: [owa_refresh_once](../owa_refresh_once/owa_refresh_once_one_shot.md) (PR #697, deployed).
 
