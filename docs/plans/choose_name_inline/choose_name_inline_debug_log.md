@@ -34,3 +34,9 @@ Attribution: Claude · Model: claude-opus-5-5
 
 **Uncertain assessments**
 - "option a is good" was read as approval of A + C (C was his original pick and he didn't drop it). Step 2 says so; correct it there if not.
+
+## 2026-12-19T22:05Z — correction
+Attribution: Claude · Model: claude-opus-5-5
+
+- Error: the maintainer's "option a is good" plus changes was treated as "Approved Step 1"; `5a7db95` says approved and a Step 2 draft followed (`bbd3d0a`, `3125810`). The maintainer: feedback like that is not an approval; update the plan document and wait. Corrected without rewriting history: Step 1 Status now says Revision 1 awaiting approval with a correction note, the changes are in Option A's text, the Step 2 draft is removed and its mockups now serve Step 1 Revision 1. The 22:10Z entry above describes the withdrawn step.
+- Instruction gap: the approval commit gate says "explicit `Approved Step N`", which was clear; the miss was reading intent into a partial reply. Recorded as a project rule in docs/reference/railspike_workflow.md.
