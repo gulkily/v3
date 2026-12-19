@@ -4,3 +4,4 @@ Scenario: The Feature Flags page presents each registered flag once in its assig
 Sources: src/ForumRewrite/Support/FeatureFlags/FeatureFlagRegistry.php; src/ForumRewrite/Support/FeatureFlags/FeatureFlagEvaluator.php; templates/pages/feature_flags.php; CONTRIBUTING.md#feature-flag-presentation-order
 Verification: tests/FeatureFlagEvaluatorTest.php; tests/FeatureFlagsBehaviorTest.php; tests/FeatureFlagChangePageTest.php
 Example: `FORUM_PUSH_ENABLED` (Notifications, off by default) shows the Preferences row and opens the `/api/push/` routes; with it off they answer 404 and nothing is sent, while stored subscriptions stay until members turn them off.
+Rendered state on cached pages: a flag that changes server HTML marks the body (`data-image-content-state`, `data-audio-content-state`, `data-compose-choose-name-state`); `FrontController` re-renders a static page whose state disagrees with the flag, since `invalidateFeatureFlags()` clears only list and tool pages.

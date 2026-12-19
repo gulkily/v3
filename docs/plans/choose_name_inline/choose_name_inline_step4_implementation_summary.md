@@ -69,3 +69,20 @@ Original stage estimates (Step 3): S1 0.05, S2 0.10, S3 0.04, S4 0.04, S5 0.02.
 - Estimate details: original scope as Step 3; no revision.
 
 *— Claude · 2026-12-19 UTC · Model: claude-opus-5-5*
+
+## Stage 4 - Themes, no script, records
+
+**Original estimate: 0.04**
+**Retrospective stage work: 0.04**
+
+- Changes:
+  - `tests/browser/compose_choose_name.mjs`: a no-script case (the link still goes to Account) and an optional theme pass (`COMPOSE_CHOOSE_NAME_SHOTS=<dir>`) that saves open, failed and saved screenshots in Gloss, Gloss Dark, Word 97 and Bubblegum on the zenmemes profile.
+  - Concepts: [initial naming](../../concepts/initial_naming.md) (new entry point), [shared composer](../../concepts/shared_composer.md) (guest line and the field), [feature flags](../../concepts/feature_flags.md) (body state for cached pages).
+  - `ui_copy_audit_checklist.md`: one entry.
+- Verification:
+  - Theme screenshots at 375 px, all four families: field, Save and the failure line fit on one row each, Details closed, the confirmed line readable. No theme CSS needed.
+  - `node tests/browser/compose_choose_name.mjs`: PASS (no script included). `./v3 test` (smoke): passed (see Stage 5 for the final run).
+- Notes: the navigation icon rule doesn't apply (no new destination).
+- Estimate details: original scope as Step 3; no revision.
+
+*— Claude · 2026-12-19 UTC · Model: claude-opus-5-5*

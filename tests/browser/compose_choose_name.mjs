@@ -149,6 +149,13 @@ try {
   await audioLink.click();
   await imageForm.locator('[data-compose-choose-name]').waitFor({ state: 'visible' });
 
+  // Without script the link still goes to Account.
+  const noScript = await browser.newContext({ javaScriptEnabled: false }); contexts.push(noScript);
+  const plain = await noScript.newPage(); lastPage = plain;
+  await plain.goto(base + '/compose/thread');
+  await plain.locator('[data-compose-kind="thread"] .compose-guest-note a').click();
+  await plain.waitForURL(base + '/account/key/#choose-name');
+
   // Flag off: the plain fact, no link.
   base = await start(false, false, { FORUM_COMPOSE_CHOOSE_NAME_ENABLED: 'false' });
   const off = await contextWithIdentity(base);
@@ -156,7 +163,37 @@ try {
   const offNote = off.page.locator('[data-compose-kind="thread"] .compose-guest-note');
   assert.equal((await offNote.innerText()).trim(), 'Posting as guest');
   assert.equal(await offNote.locator('a').count(), 0, 'no link with the flag off');
-  console.log('PASS compose choose name: opens in place, empty Save and Escape, refused name, failed save with Details and retry, saved name and draft, post under the name, image and audio notes, flag off');
+  // Theme review (only with COMPOSE_CHOOSE_NAME_SHOTS): open, failed and saved states in one theme per family.
+  if (shots) {
+    base = await start(false, false, { FORUM_SITE_ID: 'zenmemes' });
+    for (const theme of ['gloss', 'glossdark', 'word97', 'bubblegum']) {
+      const themed = await contextWithIdentity(base);
+      const p = themed.page;
+      await p.setViewportSize({ width: 375, height: 667 });
+      await p.goto(base + '/compose/thread');
+      await p.evaluate(t => localStorage.setItem(window.forumBrowserRuntime.themeStorageKey, t), theme);
+      await p.reload();
+      const f = p.locator('[data-compose-kind="thread"]');
+      await f.locator('textarea[name="body"]').fill(draft);
+      await f.locator('.compose-guest-note a').click();
+      const b = f.locator('[data-compose-choose-name]');
+      await p.route('**/api/finalize_profile_name', route => route.abort('failed'));
+      await b.locator('input').fill('ilya');
+      await b.getByRole('button', { name: 'Save' }).click();
+      await b.locator('[data-role="choose-name-status"]').waitFor({ state: 'visible' });
+      await p.screenshot({ path: join(shots, `${theme}-failed.png`) });
+      await p.unroute('**/api/finalize_profile_name');
+      await b.locator('input').fill('');
+      await b.locator('input').press('Escape');
+      await f.locator('.compose-guest-note a').click();
+      await p.screenshot({ path: join(shots, `${theme}-open.png`) });
+      await b.locator('input').fill('ilya');
+      await b.getByRole('button', { name: 'Save' }).click();
+      await b.waitFor({ state: 'detached' });
+      await p.screenshot({ path: join(shots, `${theme}-saved.png`) });
+    }
+  }
+  console.log('PASS compose choose name: opens in place, empty Save and Escape, refused name, failed save with Details and retry, saved name and draft, post under the name, image and audio notes, no script, flag off');
 } catch (error) {
   console.error('Root:', root, 'Page:', lastPage?.url());
   if (lastPage) console.error((await lastPage.locator('body').innerText()).slice(0, 2400));
