@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Quill: portable forum client. Python 3 standard library, curl and GPG; no packages."""
-QUILL_VERSION = "2026-12-15"
+QUILL_VERSION = "2026-12-19"
 FRM_VERSION = QUILL_VERSION  # old name, kept for scripts that read it
 
 import argparse
@@ -47,6 +47,9 @@ USER_AGENT = 'quill/' + QUILL_VERSION
 REPORT_ERROR_LIMIT = 300
 
 
+PATH_NOTE = 'Removed: local paths, shown as [path]; the client printed them in full'
+
+
 def scrub(text):
     """Remove what a public report must never carry: key blocks, local paths, tokens."""
     text = re.sub(r'-----BEGIN PGP[\s\S]*?(?:-----END PGP[^\n]*?-----|$)', '[key block]', text)
@@ -62,6 +65,8 @@ def trouble_report(command, route, error, outcome, busy_retries=0):
              'Client: quill.py ' + QUILL_VERSION, 'Command: ' + command,
              'Route: ' + (route or 'none'), 'Outcome: ' + outcome,
              'Busy-Retries: ' + str(busy_retries), 'Error: ' + (scrub(error) or 'none')]
+    if '[path]' in lines[-1]:
+        lines.append(PATH_NOTE)
     return '\n'.join(lines) + '\n'
 
 
