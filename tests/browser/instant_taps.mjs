@@ -170,7 +170,8 @@ try {
       assert.ok(response, 'a response from the worker');
       assert.ok(await offlinePage.locator('.site-header').count() > 0, 'the site nav is shown');
       assert.ok(await offlinePage.locator('[data-offline-missing]').count() > 0, 'the not-on-device page');
-      assert.equal(await offlinePage.textContent('[data-role="offline-missing-address"]'), href, 'names the address asked for');
+      const card = await offlinePage.textContent('[data-offline-missing-state="offline"]');
+      assert.ok(card.includes("isn't saved here") && !card.includes(href), 'says so in plain words, without the address');
     });
   }
   await check('back online, the not-on-device page opens the address again', async () => {
