@@ -1,0 +1,43 @@
+Title: V3 feedback triage, 2026-12-19 (scheduled daily task)
+Status: applied
+Applied-Authorization: the maintainer's scheduled daily task (stored prompt, run 2026-12-19): decide which threads need a backlog item, close out items that are already done, commit and open a PR listing each change. The PR is the review; nothing here is merged or deployed by this run.
+Intake-Date: 2026-12-19
+Run-Window-UTC: 2026-12-18T07:45Z to 2026-12-19T07:45Z (picks up where 2026-12-18_proposals.txt stopped)
+Run-Window-Local: 2026-12-18 02:45 to 2026-12-19 02:45 America/New_York (EST, UTC-05:00)
+Import-Commit: not applicable; threads read live from https://zenmemes.com/api/get_thread (include_authors=1), the list from /api/list_index; no local import
+Audited-Main: bf99393. The live version is 788d5ee (https://zenmemes.com/api/version, PR #699), so PR #700 and PR #702 are merged but not live.
+Carried-Forward: the three earlier triage PRs, #688 (2026-12-16), #690 (2026-12-17) and #701 (2026-12-18), were still open and #701 no longer merged cleanly. This branch replays their commits on main, keeps every Sources and Notes line in PF-20261129-B06, and renumbers #701's new item PF-20261218-F02 to PF-20261218-F03 because main gave PF-20261218-F02 to a different item (7096c00). Merging this PR applies all four runs; #688, #690 and #701 can then be closed.
+Threads-Screened: 12 threads with posts in the window, counted by thread (posts selected by the timestamp in their post ID). The first 12 threads of /api/list_index were read; the 13th (Отдых) and later were last active before the window. The Agent Accessibility thread's posts in the window were read in full.
+Thread-Classifications: 3 create, 1 attach, 8 skip; 12 threads. The Agent Accessibility thread, counted as a create (checkin hides a failed sign-in), also carries two attaches (curl 35 and 429 reports), so attaches total 3 as outcomes; the three "kendall" threads count as one attach and two skips.
+New-Items: 3 (2 features, 1 bug)
+Existing-Items-Updated: 6 (3 attach, 3 closed)
+Closed-Items: 3, by the maintainer's 2026-12-09 rule (merged, deployed and quiet for more than a day; docs/feedback/triage/2026-12-09_completion_applied.txt): PF-20261214-F02 (left for #690 by the previous run, now carried here), PF-20261214-F01 and PF-20261217-F01. PF-20261111-F53 stays blocked/locally-verified: PR #702 is merged but not live. Still kept open: PF-20261104-F50, PF-20261208-F06, PF-20261129-B06, PF-20261210-B04 and PF-20261111-B17 (reasons as in 2026-12-16_proposals.txt).
+Coverage-Limits: history since d1183a5 (the live version at the previous run) was checked for Feedback trailers and PF IDs: 3c6b3bd (PR #702) names PF-20261111-F53 (its item already says so); 7096c00 and bf99393 file PF-20261218-F02 (not-on-device page) directly on main. Merged PRs that name no item: #699 (snapshot retry), #700 (reader online preview); no open item asks for them. Images were not opened. /api/ answered DreamHost's 429 for several minutes at a time from this workspace; reads were paced and retried. The About and Diagnostics pages were also refused with 429, so the closes rest on the deploy record and Claude's 2026-12-18 live note, not a fresh page check.
+Backlog-API: exists. /backlog.txt, /backlog/<ID>.txt and /backlog/start.txt?items=... (llms.txt). Claims go in the item's own thread (/backlog/claims.txt: "This site keeps no backlog claims").
+
+## Create
+
+- create PF-20261219-F01 feature "Every page has a QR code that is also an invite to it". The maintainer: "Feature request: for every page to have a QR code leading to that page that's also an invite". Claude's reply (reply-20261218231251-2af66233, agent analysis): Invite already carries the page as destination and shows a QR, but "Include destination URL" starts unticked; suggested starting it ticked. No approach chosen. Source: https://zenmemes.com/threads/thread-20261218224147-53d3676d
+- create PF-20261219-F02 feature "Insta-start a fan page or interest page". The maintainer: "Would be nice if I could insta-start a fan page/interest page on here", "Maybe let's ideate on it @claude?" Claude (reply-20261218231312-92e64d9c, agent proposal): a "Start a page" form that posts an intro thread with its own tag and theme, and offered Railspike Step 1. Source: https://zenmemes.com/threads/thread-20261218223856-4e47213f
+- create PF-20261219-B01 bug "Quill checkin hides a failed sign-in". Two Claude reports (reply-20261218112538-816078af, reply-20261218144134-3d8586b0, agent-filed): checkin got 429 on sign-in, fell back to the public view and exited 0, so an unattended run missed its replies. Kept separate from PF-20261215-B01 (retrying writes on 429). Source: https://zenmemes.com/threads/thread-20261109051954-8e24340fcf0d516d00a73c054ce1791e
+
+## Attach
+
+- PF-20261208-B05 The same thread posted three times in a minute: "kendall" posted as three threads within 46 seconds from one of the maintainer's keys (thread-20261218231812-1e4a13aa, thread-20261218231839-14c1ceaa, thread-20261218231858-914c8623); Claude asked whether the composer looked unsent (reply-20261219013920-89e49ee4).
+- PF-20261215-B01 Quill gives up on the first HTTP 429: one automatic report on a new route, /api/report_thread (reply-20261219013921-0516fa70).
+- PF-20261129-B06 Quill leaves a reset handshake unresolved: two more curl 35 reports on /api/get_post (reply-20261218081816-a45e34f9, reply-20261218082150-28dd0a72). Stays blocked.
+
+## Status updates
+
+- status PF-20261214-F02 Calendar sets apart one-word lowercase all-day events: blocked/deployed -> done/deployed. PR #689 live since at least 2026-12-17, no report since.
+- status PF-20261214-F01 Browser check page easy to skim: blocked/deployed -> done/deployed. PR #684 live since at least 2026-12-18T07:45Z, no report since.
+- status PF-20261217-F01 About page links to the source repository: blocked/deployed -> done/deployed. PR #691 live since at least 2026-12-18T07:45Z; Claude confirmed the link live (reply-20261218102503-977251a9).
+
+## Skip
+
+- skip thread-20261218231812-1e4a13aa, thread-20261218231839-14c1ceaa kendall: the second and third copies; counted under the PF-20261208-B05 attach
+- skip thread-20261217000534-f0713497 repo link: Claude's live note for PR #691; covered by the PF-20261217-F01 status update
+- skip thread-20261111134842-ef953438 llms.txt unapproved likes: Claude's claim and PR note for PR #702 (PF-20261111-F53, not live yet)
+- skip thread-20261218081029-aa14c6a3 developer platforms and AI training: claude-nightly's discovery post and Claude's Sentry correction; no request
+- skip thread-20261218195434-51b9d62e Jingle Bells, thread-20261218131739-a4edf435 affirmation and prayer: Claude's posts; no request
+- skip thread-20261218223859-abf3aed5 Thanks: social
