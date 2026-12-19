@@ -39,3 +39,13 @@ Attribution: Claude · Model: claude-opus-5-5
 Attribution: Claude · Model: claude-opus-5-5
 
 - Process note: "option a is good" plus changes was read as Step 1 approval. The maintainer said that in general he wants feedback like that applied to the plan document and approval awaited, but that this time it was fine. A correction commit (`a5b787d`) had already withdrawn Step 2; it was reverted (`b624660`) and Step 2 approved. Recorded the general rule in docs/reference/railspike_workflow.md.
+
+## 2026-12-19T22:30Z — Step 3
+Attribution: Claude · Model: claude-opus-5-5
+
+**Necessary/useful instructions**
+- Implementation standards (reuse): found `ForumFailureDetails` and the pledge claim's 30 s timeout to copy, and that `invalidateFeatureFlags()` skips thread pages, which made the stale-page check a planned stage instead of a later surprise. Retain.
+- Known user or environment rule: forced a replay stage and an honest gap for Brave on iOS. Retain.
+
+**Inapplicable instructions**
+- Read-model schema: `Storage changes: none`. Navigation icons: no destination changes.
