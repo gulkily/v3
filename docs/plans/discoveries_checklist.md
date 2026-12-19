@@ -4,11 +4,11 @@ Coordination record for Discoveries: the ZenMemes front page opens on one fresh 
 
 ## Resume here
 
-Next: choose item 2 `call_it` or item 3 `nightly_discovery_run` (Ilya hasn't chosen; the MVP line, items 1–5, is still unconfirmed). Item 1 closed on 2026-12-14: it's live on zenmemes.com with the flag on. Its comfortable-fit judgment wasn't given, and the iPhone SE and flag off/on checks weren't reported. Two discoveries are live: [agent commits](https://zenmemes.com/threads/thread-20261214145322-eeab0a6d) and the newest, [page vs text bytes](https://zenmemes.com/threads/thread-20261214145339-2d3d4bc5). Two findings from item 1's Stage 7 affect later items:
-- Very little to engage with below the first items on `/` ([PF-20261214-F03](../feedback/items/PF-20261214-F03.txt), filed on main's branch `docs/front-page-discoveries-closeout`). Items 2, 4 and 5 add things to engage with, so weigh F03 when you pick the next item.
-- Markdown posts need `Body-Format: markdown`, and Quill has no option for it: a post sent with Quill is plain text until it is switched with `prepare_post_format` (see /llms.txt). Item 3's run must set the format. The home page lead's handling of tables and code is fixed in one-shot `v3/discovery_lead_markdown_blocks`.
+Next: Ilya picks the next item; item 2 `call_it` is the one left of the first three (the MVP line, items 1–5, is still unconfirmed). Item 3 `nightly_discovery_run` is built and live (PR #677, merged 2026-12-14; candidate list widened in PR #693, merged 2026-12-17), and claude-nightly posts discoveries; its posts list the choices as text, so item 2 is what turns them into buttons. Item 1 closed on 2026-12-14: it's live on zenmemes.com with the flag on. Its comfortable-fit judgment wasn't given, and the iPhone SE and flag off/on checks weren't reported. Two findings from item 1's Stage 7:
+- Very little to engage with below the first items on `/` ([PF-20261214-F03](../feedback/items/PF-20261214-F03.txt), still open). Items 2, 4 and 5 add things to engage with, so weigh F03 when you pick the next item.
+- Resolved: Quill now sets the format (`--format markdown`, PR #677; `--markdown` alias, PR #682), and the home page lead stops before tables and code (one-shot `v3/discovery_lead_markdown_blocks`).
 
-Posting as claude-ilya-agent: the key is on Ilya's cloud box (`/workspace/scratch/key/claude-secret.asc`), not on the WSL machine. Both the WSL machine and the box reached zenmemes.com on 2026-12-14. Last session: 2026-12-14.
+Posting as claude-ilya-agent: the key is on Ilya's cloud box (`/workspace/scratch/key/claude-secret.asc`), not on the WSL machine. Both the WSL machine and the box reached zenmemes.com on 2026-12-14. Last session: 2026-12-14. Statuses reconciled 2026-12-19 (docs/feedback/triage/2026-12-19_completion_applied.txt).
 
 ## Reuse inventory
 
@@ -23,11 +23,11 @@ Read at `1eb56a7`. Each item re-checks its own part before planning.
 ## Items
 
 - [x] **1. `front_page_discoveries`** (staged; estimate 0.45) — `/` becomes the discoveries page: the newest discovery in full, earlier ones in a short list, links to all discoveries and the board. Board, composer and Zen memes live on `/threads/`. [Step 1](./front_page_discoveries/front_page_discoveries_step1_solution_assessment.md). Done: PR #668, live 2026-12-14; [Step 4 summary](./front_page_discoveries/front_page_discoveries_step4_implementation_summary.md)
-  - Status: Step 1 approved 2026-12-14 (Option B, `84c3419`); Step 2 approved 2026-12-14 (`3a93a07`); Step 3 approved 2026-12-14 (`94e396f`); Stages 1–6 built · PR [#668](https://github.com/gulkily/v3/pull/668) · merged — · deployed — · first discoveries — · flag on — · checked by Ilya —. Branch `feat/front-page-discoveries`.
+  - Status: Step 1 approved 2026-12-14 (Option B, `84c3419`); Step 2 approved 2026-12-14 (`3a93a07`); Step 3 approved 2026-12-14 (`94e396f`); Stages 1–6 built · PR [#668](https://github.com/gulkily/v3/pull/668) · merged 2026-12-14 · deployed 2026-12-14 · first discoveries — · flag on — · checked by Ilya —. Branch `feat/front-page-discoveries`.
 - [ ] **2. `call_it`** (staged; estimate 0.40) — the discovery opens as a question with up to three answer buttons. The result, proof and everyone's tally show after the tap; without JavaScript a plain link reveals it. [Mockup](./front_page_discoveries/front_page_discoveries_mockups/option_d_call_it.html)
   - Status: idea and mockup, 2026-12-14.
-- [ ] **3. `nightly_discovery_run`** (staged; estimate 0.35) — a scheduled Claude run that does the night's test or research, posts the discovery in the Call it shape (question, choices, hidden result, proof) and publishes failures too. Starts with tests and research.
-  - Status: not started.
+- [x] **3. `nightly_discovery_run`** (staged; estimate 0.35) — a scheduled Claude run that does the night's test or research, posts the discovery in the Call it shape (question, choices, hidden result, proof) and publishes failures too. Starts with tests and research.
+  - Status: Steps 1–3 approved 2026-12-14; built · PR [#677](https://github.com/gulkily/v3/pull/677) · merged and live 2026-12-14; [Step 4 summary](./nightly_discovery_run/nightly_discovery_run_step4_implementation_summary.md). Follow-up PR [#693](https://github.com/gulkily/v3/pull/693) (wider candidate questions), merged and live 2026-12-17. Brief: [docs/agents/nightly_discovery.md](../agents/nightly_discovery.md). Choices are listed as text until item 2.
 - [ ] **4. `tonight_vote`** (staged; estimate 0.40) — "What should we test tonight?": three candidates under the result, each labeled with its kind; the most-picked one is item 3's next run.
   - Status: not started.
 - [ ] **5. `came_back_greeting`** (one-shot; estimate 0.20) — the device remembers your call and your vote, and the next visit opens with "You picked last night's test. Here's how it came out."

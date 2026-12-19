@@ -1,0 +1,37 @@
+Title: V3 feedback triage, 2026-12-17 (scheduled daily task)
+Status: applied
+Applied-Authorization: the maintainer's scheduled daily task (stored prompt, run 2026-12-17): decide which threads need a backlog item, close out items that are already done, commit and open a PR listing each change. The PR is the review; nothing here is merged or deployed by this run.
+Intake-Date: 2026-12-17
+Run-Window-UTC: 2026-12-16T07:45Z to 2026-12-17T07:45Z (picks up where 2026-12-16_proposals.txt stopped; that run's PR #688 and the 2026-12-15 run's PR #683 are still open, so this run starts from main without them)
+Run-Window-Local: 2026-12-16 02:45 to 2026-12-17 02:45 America/New_York (EST, UTC-05:00)
+Import-Commit: not applicable; threads read live from https://zenmemes.com/api/get_thread (include_authors=1), the list from /api/list_index; no local import
+Audited-Main: cdd6635. The live version is cdd6635 (https://zenmemes.com/api/version), so every merged PR through #689 is deployed.
+Threads-Screened: 10 threads with posts in the window, counted by thread (the first 10 of /api/list_index; the next, the browser check thread, was last active before the window). The Agent Accessibility thread's posts in the window were read in full.
+Thread-Classifications: 1 create, 1 attach, 8 skip; 10 threads. The repo-link thread carries two outcomes (the guest's request and the guest agent's Like button finding), so create outcomes total 2.
+New-Items: 2 outcomes (1 feature, 1 bug). PF-20261217-F01 is written by today's one-shot PR, which builds it, so this PR adds only PF-20261217-B01.
+Existing-Items-Updated: 3 (1 attach, 1 status update to deployed, 1 closed)
+Closed-Items: 1. PF-20261216-B01 by the maintainer's 2026-12-09 rule (merged, deployed and quiet for more than a day; docs/feedback/triage/2026-12-09_completion_applied.txt). PF-20261030-F53, PF-20261111-B22, PF-20261111-F21 and PF-20261212-B01 also qualify by now, but PR #683 already moves them, so they are left to it. Still kept open: PF-20261104-F50, PF-20261208-F06, PF-20261129-B06, PF-20261210-B04 and PF-20261111-B17 (reasons as in 2026-12-16_proposals.txt).
+Coverage-Limits: history since e7b60e1 was checked for Feedback trailers and PF IDs: 61b8e04 (PR #689) names PF-20261214-F02 and cd8c270 (PR #687) names PF-20261216-B01; both item files were already up to date apart from deployment. No new built-item sweep of the whole backlog was run (last one: 2026-12-11_built_sweep_applied.txt). The guest's long chat-log reply was read in full; the two other guest replies in that thread are retracted. Plain curl from this workspace was reset on every try; the site was read from a second machine.
+Backlog-API: exists. /backlog.txt, /backlog/<ID>.txt and /backlog/start.txt?items=... (llms.txt). /backlog/claims.txt answers "This site keeps no backlog claims", so claims go in the item's own thread.
+Conflict-Note: PRs #683 and #688 also append to PF-20261129-B06 (and #683 to PF-20261214-F02) and regenerate docs/feedback/README.md. Whichever merges later keeps every Sources and Notes line, then reruns ./v3 feedback index.
+
+## Create
+
+- create PF-20261217-F01 feature "About page links to the source repository": "please add a link to the repo in the about page" (guest, #meta). Source: https://zenmemes.com/threads/thread-20261217000534-f0713497. Claude checked that About has no repo link and pointed at SourceRepository::url() (reply-20261217003043-c638c8fc, agent analysis). Not a repeat of PF-20261104-F27 (done), which covered llms.txt and the API and says About links were never its slice. Not written here: today's one-shot PR creates the item file and builds it, so the two PRs don't both add it.
+- create PF-20261217-B01 bug "Like button reads as unnamed to an agent's browser tree": from the guest's pasted agent assessment (reply-20261217002338-2c091d44, agent-written). The live markup gives the button a visually-hidden "Like" label, so this may be the agent's tree tool; filed for the maintainer to decide. The same report's console error, column-edge radio names and heading levels are noted on the item, not filed.
+
+## Attach
+
+- PF-20261129-B06 Quill leaves a reset handshake unresolved: three more automatic reports from quill.py 2026-12-15 on /api/get_post after five curl 35 tries (reply-20261216232122-37cc91f6 unresolved; reply-20261217002708-3e205b6e and reply-20261217022952-fd26878e failed). Claude's notes (reply-20261216093451-3660494d, reply-20261217072129-3c536329, agent analysis): nothing lost or doubled; the two "failed" writes are on the site, only the read-back failed. Stays blocked.
+
+## Status updates
+
+- status PF-20261214-F02 Calendar sets apart one-word lowercase all-day events: blocked/locally-verified -> blocked/deployed. PR #689 (61b8e04) is in live cdd6635.
+- status PF-20261216-B01 Choosing a name takes about a minute: blocked/deployed -> done/deployed. PR #686 live since 2026-12-16 (1.05 s in-place save checked live), follow-up #687 in live cdd6635, no report since.
+
+## Skip
+
+- skip thread-20261213172450-fdfea732 calendar day labels: Claude's claim and PR note for PF-20261214-F02 (PR #689, now merged); covered by the status update above
+- skip thread-20261217000344-88b551bc "test user": guest test post, no request
+- skip thread-20261212221722-ca06e5b4 рыжики, thread-20261217004236-db7197b7 Blurb Song, thread-20261216225152-872d6f6e kendall, thread-20261216225135-308a5fbc cambridgeport, thread-20261216222459-f5de062b iPhone Shortcuts: social, with Claude's context replies
+- skip thread-20261216233742-51e97c1d AI Skills for Real Engineers: link post; Claude's reply compares the skills to Railspike (agent note, no request)

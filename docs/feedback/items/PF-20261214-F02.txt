@@ -1,9 +1,9 @@
 ID: PF-20261214-F02
 Title: Calendar sets apart one-word lowercase all-day events
 Kind: feature
-Workflow: blocked
+Workflow: done
 Created: 2026-12-14
-Evidence: locally-verified
+Evidence: deployed
 
 Request:
 "Special feature request: in the calendar, if there is an all day one word all lowercase event, it should define the day somehow or otherwise indicate that's a special event, one-shot with confirmation please" (the maintainer)
@@ -16,3 +16,5 @@ Notes:
 2026-12-15: attach. The maintainer: "can you please make a few mockups of what this would look like with them as a label?" (reply-20261214132431-401af34c). Claude posted three mockups of the week of Dec 6 (reply-20261214141736-d11261ca): A, the word in small caps in the date header; B, a tinted band across the top of the cell; C, a pill under the date; Claude picks A (agent suggestion). Waiting on the maintainer's choice before building. Triage: docs/feedback/triage/2026-12-15_proposals.txt.
 2026-12-16: the maintainer asked for mockups (reply-20261214132431-401af34c); Claude posted A (small caps beside the date), B (tinted band) and C (pill) and picked A (reply-20261214141736-d11261ca). The maintainer: "A looks great, please one-shot to PR if no other questions." (reply-20261215205540-bf567498). The night sweep built it but could not push (reply-20261215213340-685d0d02). Triage: docs/feedback/triage/2026-12-16_proposals.txt.
 2026-12-16: one-shot v3/calendar_day_labels on branch feat/calendar-day-labels (docs/plans/calendar_day_labels/calendar_day_labels_one_shot.md), claimed in reply-20261216075723-26761ab3. An all-day event titled with one lowercase word (digits allowed) shows in small caps beside its date on the month grid and no longer takes an event slot; on a phone it is one tiny line under the number. Verified with CalendarPageTest and screenshots. Awaiting review and deploy.
+2026-12-17: daily triage: PR #689 (61b8e04) merged 2026-12-17 and is in live cdd6635 (https://zenmemes.com/api/version), Evidence deployed. Stays blocked until it has been live and quiet for a day. Triage: docs/feedback/triage/2026-12-17_proposals.txt.
+2026-12-19: closed by the daily triage run under the maintainer's 2026-12-09 rule (merged, deployed and quiet for more than a day; docs/feedback/triage/2026-12-09_completion_applied.txt). PR #689 (61b8e04) has been live since at least 2026-12-17, no contrary report since. Triage: docs/feedback/triage/2026-12-19_proposals.txt.

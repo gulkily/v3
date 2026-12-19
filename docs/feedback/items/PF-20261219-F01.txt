@@ -1,0 +1,16 @@
+ID: PF-20261219-F01
+Title: Every page has a QR code that is also an invite to it
+Kind: feature
+Workflow: untriaged
+Created: 2026-12-19
+Evidence: unknown
+
+Request:
+The maintainer: "Feature request: for every page to have a QR code leading to that page that's also an invite"
+
+Sources:
+- https://zenmemes.com/threads/thread-20261218224147-53d3676d
+- https://zenmemes.com/posts/reply-20261218231251-2af66233
+
+Notes:
+2026-12-19: filed by the daily triage run. Claude's reply (reply-20261218231251-2af66233, agent analysis): Invite in the nav already carries the current page to /invites/ as the destination and the finished invite shows a QR code, but the "Include destination URL" box (templates/pages/invites.php, include_destination) starts unticked, so it takes Invite, tick, Create. Agent suggestion: start with the box ticked when arriving from another page. For logged-out visitors a page QR could only be a plain link, since an invite is signed by a member's key. No approach chosen. Related: PF-20261207-F01 (invite link and QR show right away). Triage: docs/feedback/triage/2026-12-19_proposals.txt.
