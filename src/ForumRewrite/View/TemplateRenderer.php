@@ -262,6 +262,10 @@ final class TemplateRenderer
             // Post location: "Add location" in the composer's ··· menu (pages with a composer load browser_signing.js).
             $scriptPaths[] = '/assets/post_location_compose.js';
         }
+        if ($this->featureFlags->isEnabled(FeatureFlagRegistry::COMPOSE_CHOOSE_NAME_ENABLED) && in_array('/assets/browser_signing.js', $scriptPaths, true)) {
+            // "Choose a name" opens a Name field in the composer instead of going to Account.
+            $scriptPaths[] = '/assets/compose_choose_name.js';
+        }
         if ($this->featureFlags->isEnabled(FeatureFlagRegistry::IMAGE_CONTENT_ENABLED)) {
             array_unshift($scriptPaths, '/assets/image_prepare.js', '/assets/image_upload.js');
             // Every page that can show an image retries a failed one once.
@@ -798,6 +802,10 @@ final class TemplateRenderer
             // Post location: "Add location" in the composer's ··· menu (pages with a composer load browser_signing.js).
             $scriptPaths[] = '/assets/post_location_compose.js';
         }
+        if ($this->featureFlags->isEnabled(FeatureFlagRegistry::COMPOSE_CHOOSE_NAME_ENABLED) && in_array('/assets/browser_signing.js', $scriptPaths, true)) {
+            // "Choose a name" opens a Name field in the composer instead of going to Account.
+            $scriptPaths[] = '/assets/compose_choose_name.js';
+        }
         if ($this->featureFlags->isEnabled(FeatureFlagRegistry::IMAGE_CONTENT_ENABLED)) {
             array_unshift($scriptPaths, '/assets/image_prepare.js', '/assets/image_upload.js');
             // Every page that can show an image retries a failed one once.
@@ -906,6 +914,8 @@ final class TemplateRenderer
             'eventWhenEnabled' => $this->featureFlags->isEnabled(FeatureFlagRegistry::EVENT_WHEN_ENABLED),
             'calendarFeedEnabled' => $this->featureFlags->isEnabled(FeatureFlagRegistry::CALENDAR_FEED_ENABLED),
             'hashtagSelfTagsEnabled' => $this->featureFlags->isEnabled(FeatureFlagRegistry::HASHTAG_SELF_TAGS_ENABLED),
+            // The guest line's "Choose a name" link under every composer, and its body state for stale static pages.
+            'composeChooseNameEnabled' => $this->featureFlags->isEnabled(FeatureFlagRegistry::COMPOSE_CHOOSE_NAME_ENABLED),
             'usernameChangesEnabled' => $this->featureFlags->isEnabled(FeatureFlagRegistry::USERNAME_CHANGES_ENABLED),
             'composerPrompt' => SiteProfileRegistry::active()['composerPrompt'],
             'siteDescription' => \ForumRewrite\ProfilePresentationContent::siteDescription(SiteProfileRegistry::active()),

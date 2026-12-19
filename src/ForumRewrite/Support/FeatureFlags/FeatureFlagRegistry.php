@@ -67,6 +67,7 @@ final class FeatureFlagRegistry
     public const PRIVATE_KEY_ACCESS_ENFORCED = 'FORUM_PRIVATE_KEY_ACCESS_ENFORCED';
     public const AUTOMATIC_GUEST_KEYPAIR_ENABLED = 'FORUM_AUTOMATIC_GUEST_KEYPAIR_ENABLED';
     public const USERNAME_CHANGES_ENABLED = 'FORUM_USERNAME_CHANGES_ENABLED';
+    public const COMPOSE_CHOOSE_NAME_ENABLED = 'FORUM_COMPOSE_CHOOSE_NAME_ENABLED';
     public const VERIFIED_ATTRIBUTION = 'FORUM_VERIFIED_ATTRIBUTION';
     public const FASTMOD_AUTOMATIC_TAGGING_ENABLED = 'FASTMOD_AUTOMATIC_TAGGING_ENABLED';
     public const FAST_SCORING_ENABLED = 'FAST_SCORING_ENABLED';
@@ -95,7 +96,7 @@ final class FeatureFlagRegistry
     /** Stable UI order, independent of definition insertion order. See CONTRIBUTING.md. */
     public const PRESENTATION_ORDER = [
         'ACCESS' => [self::PRIVATE_MESSAGES_ENABLED, self::PRIVATE_KEY_ACCESS_ENFORCED, self::ALLOW_NON_OPERATOR_CROSS_ACCOUNT_APPROVAL,
-            self::APPROVED_MEMBERS_ONLY, self::AUTOMATIC_GUEST_KEYPAIR_ENABLED, self::USERNAME_CHANGES_ENABLED,
+            self::APPROVED_MEMBERS_ONLY, self::AUTOMATIC_GUEST_KEYPAIR_ENABLED, self::USERNAME_CHANGES_ENABLED, self::COMPOSE_CHOOSE_NAME_ENABLED,
             self::VERIFIED_ATTRIBUTION, self::SESSION_KEY_BOOTSTRAP_ENABLED, self::SESSION_KEY_BOOTSTRAP_HTTP_ENABLED, self::WWW_REDIRECT_ENABLED],
         'AUTHORING' => [self::IMAGE_CONTENT_ENABLED, self::IMAGE_DIRECT_SERVING_ENABLED, self::LIST_THUMBNAILS_ENABLED, self::IMAGE_GALLERY_ENABLED, self::INSTAGRAM_CLIP_ENABLED, self::AUDIO_CONTENT_ENABLED, self::UNICODE_AUTHORED_TEXT,
             self::EMOJI_AUTHORED_TEXT, self::EVENT_SUPPORT_ENABLED, self::EVENT_WHEN_ENABLED,
@@ -317,6 +318,16 @@ final class FeatureFlagRegistry
                 siteMutable: true,
                 group: 'ACCESS',
                 releasedOn: '2026-10-16',
+            ),
+            new FeatureFlagDefinition(
+                self::COMPOSE_CHOOSE_NAME_ENABLED,
+                'Choose a name in the composer',
+                'A guest can pick a name right under the composer, and from the image and audio notes, without leaving the page. Off: the composer just says "Posting as guest", and naming happens on Account.',
+                true,
+                self::COMPOSE_CHOOSE_NAME_ENABLED,
+                siteMutable: true,
+                group: 'ACCESS',
+                releasedOn: '2026-12-19',
             ),
             new FeatureFlagDefinition(
                 self::VERIFIED_ATTRIBUTION,

@@ -2498,7 +2498,8 @@ PHP;
         assertStringContains('data-action="submit-anonymous-compose"', $composeThread);
         assertStringContains('<details class="compose-action-menu" data-role="compose-action-menu">', $composeThread);
         // Guests see who they post as and where to choose a name; the head script hides it for a named browser.
-        assertStringContains('<p class="meta compose-guest-note">Posting as guest · <a href="/account/key/#choose-name">Choose a name</a></p>', $composeThread);
+        assertStringContains('<p class="meta compose-guest-note">Posting as guest · <a href="/account/key/#choose-name" data-action="compose-choose-name">Choose a name</a></p>', $composeThread);
+        assertStringContains('data-compose-choose-name-state="1"', $composeThread);
         assertStringContains("document.documentElement.setAttribute('data-viewer-named', '')", $composeThread);
         assertStringContains('Bookmarklets', $bookmarklets);
         assertStringContains('class="nav"', $bookmarklets);
@@ -4615,6 +4616,44 @@ PHP;
         } finally {
             putenv($previous === false ? 'FORUM_IMAGE_CONTENT_ENABLED' : 'FORUM_IMAGE_CONTENT_ENABLED=' . $previous);
             $this->deleteTree($static); $this->deleteTree($public);
+        }
+    }
+
+    public function testComposeChooseNameFlagMismatchBypassesStaleStaticArtifact(): void
+    {
+        $previous = getenv('FORUM_COMPOSE_CHOOSE_NAME_ENABLED');
+        ['controller' => $controller, 'staticHtmlRoot' => $static, 'publicRoot' => $public] = $this->buildFrontController();
+        mkdir($static . '/current', 0777, true);
+        try {
+            // A page from before the flag has no state and shows the link: fine while on, stale once off.
+            file_put_contents($static . '/current/index.html', '<body>PAGE BEFORE THE FLAG</body>');
+            putenv('FORUM_COMPOSE_CHOOSE_NAME_ENABLED=true');
+            assertStringContains('PAGE BEFORE THE FLAG', $this->renderFrontController($controller, 'GET', '/', []));
+            putenv('FORUM_COMPOSE_CHOOSE_NAME_ENABLED=false');
+            assertStringNotContains('PAGE BEFORE THE FLAG', $this->renderFrontController($controller, 'GET', '/', []));
+            file_put_contents($static . '/current/index.html', '<body data-compose-choose-name-state="0">PAGE WITH FLAG OFF</body>');
+            assertStringContains('PAGE WITH FLAG OFF', $this->renderFrontController($controller, 'GET', '/', []));
+            putenv('FORUM_COMPOSE_CHOOSE_NAME_ENABLED=true');
+            assertStringNotContains('PAGE WITH FLAG OFF', $this->renderFrontController($controller, 'GET', '/', []));
+        } finally {
+            putenv($previous === false ? 'FORUM_COMPOSE_CHOOSE_NAME_ENABLED' : 'FORUM_COMPOSE_CHOOSE_NAME_ENABLED=' . $previous);
+            $this->deleteTree($static); $this->deleteTree($public);
+        }
+    }
+
+    public function testComposerGuestLineDropsTheLinkWhenTheFlagIsOff(): void
+    {
+        $previous = getenv('FORUM_COMPOSE_CHOOSE_NAME_ENABLED');
+        putenv('FORUM_COMPOSE_CHOOSE_NAME_ENABLED=false');
+        try {
+            @unlink($this->databasePath);
+            $application = new Application(dirname(__DIR__), $this->repositoryRoot, $this->databasePath);
+            $compose = $this->render($application, '/compose/thread');
+            assertStringContains('<p class="meta compose-guest-note">Posting as guest</p>', $compose);
+            assertStringNotContains('data-action="compose-choose-name"', $compose);
+            assertStringContains('data-compose-choose-name-state="0"', $compose);
+        } finally {
+            putenv($previous === false ? 'FORUM_COMPOSE_CHOOSE_NAME_ENABLED' : 'FORUM_COMPOSE_CHOOSE_NAME_ENABLED=' . $previous);
         }
     }
 

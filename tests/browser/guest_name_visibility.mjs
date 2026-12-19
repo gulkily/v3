@@ -61,8 +61,9 @@ try {
   await guest.page.locator('[data-compose-kind="reply"] textarea[name="body"]').first().click();
   assert.equal(await guest.page.locator('[data-compose-kind="reply"] .compose-guest-note').first().isVisible(), true, 'reply composer too');
   await guest.page.goto(base + '/compose/thread');
-  await note.getByRole('link', { name: 'Choose a name' }).click();
-  await guest.page.waitForURL(base + '/account/key/#choose-name');
+  // With script the link opens a Name field in place (compose_choose_name.mjs covers it); its href keeps Account for no script.
+  assert.equal(await note.getByRole('link', { name: 'Choose a name' }).getAttribute('href'), '/account/key/#choose-name');
+  await guest.page.goto(base + '/account/key/#choose-name');
   await guest.page.waitForFunction(() => document.activeElement && document.activeElement.matches('[data-role="account-name-input"]'));
 
   // A registered key still named guest: Account says "Choose a name" and opens an empty editor from the link.

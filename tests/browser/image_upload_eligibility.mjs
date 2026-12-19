@@ -69,6 +69,13 @@ try {
   };
   assert.deepEqual(await menu(mine), {listed:true, enabled:true, why:null, details:false}, 'allowed: enabled, no reason');
   assert.deepEqual(await menu('guest'), {listed:true, enabled:false, why:'Attaching an image needs a named key. Choose a name', details:false}, 'guest');
+  // The link opens the Name field in this composer (compose_choose_name.js), with Account as its no-script href.
+  assert.deepEqual(await page.evaluate(() => { const a = document.querySelector('[data-role="image-upload-why"] a'); return [a.dataset.action, a.getAttribute('href')]; }),
+    ['compose-choose-name', '/account/key/#choose-name'], 'guest link opens the field in place');
+  // "Choose a name in the composer" off: the reason stays, the link goes.
+  await page.evaluate(() => document.body.setAttribute('data-compose-choose-name-state', '0'));
+  assert.deepEqual(await menu('guest'), {listed:true, enabled:false, why:'Attaching an image needs a named key.', details:false}, 'guest with the flag off');
+  await page.evaluate(() => document.body.removeAttribute('data-compose-choose-name-state'));
   profile = id => `Identity-ID: ${id}\nApproved: no\nImage-Upload-Allowed: no\n`;
   assert.deepEqual(await menu(mine), {listed:true, enabled:false, why:'This browser’s key is waiting for approval.', details:false}, 'pending key');
   profile = id => `Identity-ID: ${id}\nApproved: yes\nImage-Upload-Allowed: no\n`;

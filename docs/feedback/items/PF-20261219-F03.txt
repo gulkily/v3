@@ -1,0 +1,18 @@
+ID: PF-20261219-F03
+Title: Attach images without choosing a name first
+Kind: feature
+Workflow: untriaged
+Created: 2026-12-19
+Evidence: unknown
+
+Request:
+The maintainer, approving choose_name_inline Step 1: "please log a separate task to not require a name for attaching images." Today a guest who taps the image button sees "Attaching an image needs a named key. Choose a name".
+
+Sources:
+- Session: Claude chat with the maintainer, 2026-12-19 16:56 ET (choose_name_inline Step 1 approval)
+
+Done when:
+- A guest can attach an image to a post without choosing a name first, on a site that allows image uploads.
+
+Notes:
+2026-12-19: split from choose_name_inline (docs/plans/choose_name_inline/). The browser check in public/assets/image_upload.js (__imageEligibility) refuses any identity that is not an openpgp key with reason "guest", and the server side (/api/get_profile Image-Upload-Allowed, src/ForumRewrite/Http/ApiTextController.php) also needs the key approved and allowed to upload. So the real gate is an approved signing key, not the name itself; the fix has to decide who may upload unsigned or unapproved, which touches the security feature flags. Audio (public/assets/audio_upload.js) has the same gate.

@@ -279,6 +279,9 @@ final class FrontController
             if (str_contains($contents, 'data-image-content-state="1"') === $imagesEnabled
                 // Pages rendered before audio was switched on or off carry the old composer; re-render them.
                 && str_contains($contents, 'data-audio-content-state="1"') === $audioEnabled
+                // Pages rendered before "Choose a name in the composer" was switched carry the old guest line.
+                // A page older than the flag has no state and shows the link, which is right while it is on.
+                && str_contains($contents, 'data-compose-choose-name-state="0"') !== $featureFlags->isEnabled(FeatureFlagRegistry::COMPOSE_CHOOSE_NAME_ENABLED)
                 && \ForumRewrite\Support\FeatureFlags\BackupAvailability::matchesHtml($contents, $featureFlags)
                 // Pages rendered before the on-site Railspike workflow was removed still load its script; re-render them.
                 && !str_contains($contents, '/assets/railspike_workflow.js')) {

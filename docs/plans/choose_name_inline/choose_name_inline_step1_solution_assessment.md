@@ -4,7 +4,7 @@ Debug mode: enabled
 Effort study: `v3/choose_name_inline` ([ledger](../effort_ledger/choose_name_inline.md))
 Extended estimates: enabled
 
-Status: Step 1 written 2026-12-15; awaiting approval. The maintainer picked Options A + C in chat before this document was written.
+Status: Step 1 approved 2026-12-19 (Options A + C), with the changes listed under Enhancement Requests. The maintainer picked Options A + C in chat before this document was written.
 
 **Cycle estimate: 0.35**
 
@@ -106,4 +106,11 @@ Questions for Step 2, with suggested answers:
 
 ## Enhancement Requests
 
-None yet.
+From the maintainer's approval, 2026-12-19 ("option a is good"), all for Step 2:
+
+1. No Cancel button on the Name field.
+2. Saving with nothing entered returns the line to "Posting as guest".
+3. The failure message (mockup frame 6) is too long; shorten it.
+4. Not requiring a name to attach images is a separate task: [PF-20261219-F03](../../feedback/items/PF-20261219-F03.txt). The image and audio notes keep their link to the in-place field in this cycle.
+
+The four questions above went unanswered; Step 2 takes the suggested answers and says so.

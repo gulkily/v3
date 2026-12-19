@@ -1031,3 +1031,8 @@ Verification: focused server tests and Chromium page flows are recorded by stage
 - [x] The offline not-on-device page drops the address in code font, the "yet" in "Not on this device yet", and the "What's on this device" link to the technical Offline Reading checks. The maintainer, offline on his iPhone at Tools → Deploy: "This message is not very helpful, in particular the 'what's on this device' link doesn't give a user-friendly page." Offline, the Board link already opens the saved threads, so one sentence points there instead.
 - Pattern, for the over-verbalization tally: a page that shows an internal (the raw address) and links to a diagnostics page for a question the member didn't ask. "yet" also promised a copy that no-store pages never get.
 - Verification: smoke set; `tests/browser/instant_taps.mjs`; screenshots at 390 and 1280 px in Gloss, Light, Word97, Chicago, Midnight and Bubblegum. See [record](not_on_device_page/not_on_device_page_one_shot.md).
+
+## Over-verbalization data point: Choose a name in the composer — December 19, 2026
+
+- [x] "Choose a name" under the composer no longer leaves the page: it opens a Name field with Save in place (no Cancel), and a failed save reads "Not saved. Try again." with Details closed. Requested by the maintainer after a guest lost his place in Brave on iOS (choose_name_inline, 2026-12-19). The guest note in the image and audio menus lost its trailing space.
+- Verification: smoke set; `tests/browser/compose_choose_name.mjs`; screenshots at 375 px in Gloss, Gloss Dark, Word97 and Bubblegum. See [Step 4](choose_name_inline/choose_name_inline_step4_implementation_summary.md).
