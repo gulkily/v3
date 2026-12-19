@@ -2129,10 +2129,11 @@ section.music-page > a.music-listen .meta {
 :root[data-viewer-named] .compose-guest-note {
   display: none;
 }
-/* After "Choose a name" saves in place (compose_choose_name.js), this composer's line stays to
-   confirm the name until the page changes. */
-:root[data-viewer-named] .compose-guest-note.compose-guest-note--named {
-  display: block;
+/* After "Choose a name" saves in place (compose_choose_name.js), this composer's line becomes
+   "Posting as <name>" with its own class, so a named browser keeps seeing it until the page changes
+   and a collapsed quick composer folds it like its other rows. */
+.compose-named-note {
+  margin: 0.5rem 0 0;
 }
 .compose-guest-note[hidden] {
   display: none;

@@ -16,7 +16,18 @@
   }
 
   function noteOf(form) {
-    return form ? form.querySelector(".compose-guest-note") : null;
+    return form ? form.querySelector(".compose-guest-note, .compose-named-note") : null;
+  }
+
+  // Back to the post: the cursor goes to the end of the body, without scrolling. The board's quick
+  // composer and the inline reply box stay open only while focus is inside them (inline_reply_form.js),
+  // and the field that had focus is gone (choose_name_keep_focus).
+  function focusBody(form) {
+    var body = form && form.querySelector("textarea[name=\"body\"]");
+    if (!body) return;
+    try { body.focus({ preventScroll: true }); } catch (error) { body.focus(); }
+    var end = body.value.length;
+    try { body.setSelectionRange(end, end); } catch (error) {}
   }
 
   function close(form) {
@@ -27,6 +38,7 @@
     }
     var note = noteOf(form);
     if (note) note.hidden = false;
+    focusBody(form);
   }
 
   function showNamed(form, username) {
@@ -36,8 +48,9 @@
     var name = document.createElement("b");
     name.textContent = username;
     note.replaceChildren("Posting as ", name);
-    // The head script hides the guest line for named browsers; this one stays to confirm the name.
-    note.classList.add("compose-guest-note--named");
+    // Its own class: the head script hides the guest line for named browsers, but this one stays
+    // to confirm the name, and still folds with a collapsed quick composer like the other rows.
+    note.className = "meta compose-named-note";
     note.hidden = false;
   }
 

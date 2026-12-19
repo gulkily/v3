@@ -57,7 +57,7 @@ try {
   page.on('request', request => { if (/\/api\/(prepare|finalize)_profile_name/.test(request.url())) nameRequests.push(request.url()); });
   await page.goto(base + '/compose/thread');
   const form = page.locator('[data-compose-kind="thread"]');
-  const note = form.locator('.compose-guest-note');
+  const note = form.locator('.compose-guest-note, .compose-named-note');
   const box = form.locator('[data-compose-choose-name]');
   const input = box.locator('input');
   const draft = 'Testing with brave browser ios';
@@ -110,6 +110,7 @@ try {
   await box.waitFor({ state: 'detached' });
   assert.equal(await note.isVisible(), true, 'confirmed line stays visible');
   assert.equal((await note.innerText()).trim(), 'Posting as ilya');
+  assert.equal(await form.locator('textarea[name="body"]').evaluate(node => document.activeElement === node), true, 'body focused after saving (New post)');
   assert.equal(await page.evaluate(() => localStorage.getItem('forum_pki_username')), 'ilya');
   assert.equal(await page.evaluate(() => document.documentElement.hasAttribute('data-viewer-named')), true);
   assert.equal(await form.locator('textarea[name="body"]').inputValue(), draft, 'draft untouched');
@@ -182,7 +183,7 @@ try {
   await boardBox.locator('input').fill('brave-ios');
   await boardBox.getByRole('button', { name: 'Save' }).tap();
   await boardBox.waitFor({ state: 'detached' });
-  assert.equal((await board.locator('.compose-guest-note').innerText()).trim(), 'Posting as brave-ios', 'board composer confirms the name');
+  assert.equal((await board.locator('.compose-named-note').innerText()).trim(), 'Posting as brave-ios', 'board composer confirms the name');
   assert.equal(await board.locator('textarea[name="body"]').inputValue(), draft, 'board draft kept');
   assert.equal(ios.url(), boardUrl, 'board never left');
   if (shots) await ios.screenshot({ path: join(shots, 'replay-board-saved.png') });
@@ -191,6 +192,76 @@ try {
   await ios.waitForFunction(() => document.body.innerText.includes('brave-ios · '), null, { timeout: 30000 });
   assert.match(await ios.locator('main').innerText(), /Testing with brave browser ios/, 'the post is shown');
   if (shots) await ios.screenshot({ path: join(shots, 'replay-board-posted.png') });
+
+  // choose_name_keep_focus: the board's quick composer with an empty body stays open around the field.
+  const keep = await contextWithIdentity(base);
+  const k = keep.page;
+  await k.setViewportSize({ width: 375, height: 667 });
+  await k.goto(base + '/threads/');
+  const quick = k.locator('[data-inline-thread-compose]').first();
+  const qform = quick.locator('form[data-compose-kind="thread"]');
+  const qbody = qform.locator('textarea[name="body"]');
+  const qnote = qform.locator('.compose-guest-note, .compose-named-note');
+  const qbox = qform.locator('[data-compose-choose-name]');
+  const expanded = () => quick.getAttribute('data-inline-thread-expanded');
+  const bodyFocused = () => qbody.evaluate(node => document.activeElement === node);
+  // Escape and an empty Save put focus back in the body; the composer stays open.
+  for (const how of ['Escape', 'empty Save']) {
+    await qbody.click();
+    await qnote.getByRole('link', { name: 'Choose a name' }).click();
+    await qbox.waitFor();
+    if (how === 'Escape') await qbox.locator('input').press('Escape');
+    else await qbox.getByRole('button', { name: 'Save' }).click();
+    await qbox.waitFor({ state: 'detached' });
+    assert.equal(await bodyFocused(), true, how + ': body focused');
+    assert.equal(await expanded(), '1', how + ': composer still open');
+  }
+  // The field open with a name typed, then focus leaves (the keyboard going away): still open, name kept.
+  await qnote.getByRole('link', { name: 'Choose a name' }).click();
+  await qbox.locator('input').fill('kept-name');
+  await k.evaluate(() => document.activeElement.blur());
+  await k.waitForTimeout(150);
+  assert.equal(await expanded(), '1', 'an open field keeps the composer open');
+  assert.equal(await qbox.locator('input').isVisible(), true, 'field still shown');
+  assert.equal(await qbox.locator('input').inputValue(), 'kept-name', 'typed name kept');
+  // The iOS Save tap: a tap doesn't focus the button, so focus leaves on the press. Save must stay
+  // put until the release, and the release must save.
+  const save = qbox.getByRole('button', { name: 'Save' });
+  await save.evaluate(button => button.addEventListener('mousedown', event => {
+    event.preventDefault();
+    if (document.activeElement) document.activeElement.blur();
+  }, { once: true }));
+  await qbox.locator('input').focus();
+  const before = await save.boundingBox();
+  await k.mouse.move(before.x + before.width / 2, before.y + before.height / 2);
+  await k.mouse.down();
+  await k.waitForTimeout(150);
+  assert.equal(await save.isVisible(), true, 'Save still shown during the press (the composer did not fold)');
+  const during = await save.boundingBox();
+  assert.ok(during && during.x === before.x && during.y === before.y, 'Save did not move during the press');
+  await k.mouse.up();
+  await qbox.waitFor({ state: 'detached' });
+  assert.equal((await qnote.innerText()).trim(), 'Posting as kept-name', 'the release saved');
+  assert.equal(await bodyFocused(), true, 'body focused after saving');
+  assert.equal(await expanded(), '1', 'open after saving');
+  // Focus leaves the empty body: the composer folds and the confirmed line folds with it.
+  await k.evaluate(() => document.activeElement.blur());
+  await k.waitForFunction(() => document.querySelector('[data-inline-thread-compose]').dataset.inlineThreadExpanded === '0');
+  assert.equal(await qnote.isVisible(), false, 'confirmed line folds with the composer');
+  await qbody.click();
+  assert.equal(await qnote.isVisible(), true, 'line back when the composer opens');
+  // A thread's inline reply box: Escape puts focus back and it stays open.
+  const replyCtx = await contextWithIdentity(base);
+  const r = replyCtx.page;
+  await r.goto(base + '/threads/root-001');
+  const reply = r.locator('[data-inline-reply-compose]').first();
+  const rbody = reply.locator('textarea[name="body"]');
+  await rbody.click();
+  await reply.locator('.compose-guest-note a').click();
+  await reply.locator('[data-compose-choose-name] input').press('Escape');
+  await reply.locator('[data-compose-choose-name]').waitFor({ state: 'detached' });
+  assert.equal(await rbody.evaluate(node => document.activeElement === node), true, 'reply body focused');
+  assert.equal(await reply.getAttribute('data-inline-reply-expanded'), '1', 'reply box still open');
 
   // Theme review (only with COMPOSE_CHOOSE_NAME_SHOTS): open, failed and saved states in one theme per family.
   if (shots) {
@@ -222,7 +293,7 @@ try {
       await p.screenshot({ path: join(shots, `${theme}-saved.png`) });
     }
   }
-  console.log('PASS compose choose name: opens in place, empty Save and Escape, refused name, failed save with Details and retry, saved name and draft, post under the name, image and audio notes, no script, board replay at phone size, flag off');
+  console.log('PASS compose choose name: opens in place, empty Save and Escape, refused name, failed save with Details and retry, saved name and draft, post under the name, image and audio notes, no script, board replay at phone size, quick composer keeps focus and the Save tap, reply box, flag off');
 } catch (error) {
   console.error('Root:', root, 'Page:', lastPage?.url());
   if (lastPage) console.error((await lastPage.locator('body').innerText()).slice(0, 2400));
