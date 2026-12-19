@@ -17,3 +17,20 @@ Attribution: Claude · Model: claude-opus-5-5
 
 **Uncertain assessments**
 - The vendored `RAILSPIKE.md` still says "keep drafts uncommitted", while the host's open_cycles decision says commit on write. Followed the host decision; the upstream text may not have shipped yet.
+
+## 2026-12-19T22:10Z — Step 1 approval and Step 2
+Attribution: Claude · Model: claude-opus-5-5
+
+**Necessary/useful instructions**
+- Approval commit gate: Step 1 saved in `5a7db95` on `feat/choose-name-inline` before Step 2 was drafted; the image split went in its own commit (`8b03147`) so the approval commit holds only the approved step. Retain.
+- Enhancement Requests: the maintainer approved with four changes in one reply; recording them on Step 1 kept the approved option intact while making the changes visible to Step 2. Retain.
+
+**Redundant/unnecessary instructions**
+- None noticed.
+
+**Inapplicable instructions**
+- Read-model schema checkpoint: `Storage changes: none` again.
+- Navigation icons: no destination changes.
+
+**Uncertain assessments**
+- "option a is good" was read as approval of A + C (C was his original pick and he didn't drop it). Step 2 says so; correct it there if not.
