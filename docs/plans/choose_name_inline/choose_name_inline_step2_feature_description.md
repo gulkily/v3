@@ -4,7 +4,7 @@ Debug mode: enabled
 Effort study: `v3/choose_name_inline` ([ledger](../effort_ledger/choose_name_inline.md))
 Extended estimates: enabled
 
-Status: Step 2 written 2026-12-19; awaiting approval. Step 1 approved 2026-12-19 (`5a7db95`).
+Status: Step 2 approved 2026-12-19, assumptions included. Step 1 approved 2026-12-19 (`5a7db95`; the maintainer confirmed it after a revert, `b624660`).
 
 **Cycle estimate: 0.30**
 

@@ -34,3 +34,8 @@ Attribution: Claude · Model: claude-opus-5-5
 
 **Uncertain assessments**
 - "option a is good" was read as approval of A + C (C was his original pick and he didn't drop it). Step 2 says so; correct it there if not.
+
+## 2026-12-19T22:12Z — Step 2 approval
+Attribution: Claude · Model: claude-opus-5-5
+
+- Process note: "option a is good" plus changes was read as Step 1 approval. The maintainer said that in general he wants feedback like that applied to the plan document and approval awaited, but that this time it was fine. A correction commit (`a5b787d`) had already withdrawn Step 2; it was reverted (`b624660`) and Step 2 approved. Recorded the general rule in docs/reference/railspike_workflow.md.
