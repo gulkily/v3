@@ -1,0 +1,39 @@
+Title: V3 feedback triage, 2026-12-18 (scheduled daily task)
+Status: applied
+Applied-Authorization: the maintainer's scheduled daily task (stored prompt, run 2026-12-18): decide which threads need a backlog item, close out items that are already done, commit and open a PR listing each change. The PR is the review; nothing here is merged or deployed by this run.
+Intake-Date: 2026-12-18
+Run-Window-UTC: 2026-12-17T07:45Z to 2026-12-18T07:45Z (picks up where 2026-12-17_proposals.txt stopped; that run's PR #690 and the 2026-12-16 run's PR #688 are still open, so this run starts from main without them)
+Run-Window-Local: 2026-12-17 02:45 to 2026-12-18 02:45 America/New_York (EST, UTC-05:00)
+Import-Commit: not applicable; threads read live from https://zenmemes.com/api/get_thread (include_authors=1), the list from /api/list_index; no local import
+Audited-Main: d1183a5. The live version is d1183a5 (https://zenmemes.com/api/version), so every merged PR through #698 is deployed.
+Threads-Screened: 9 threads with posts in the window, counted by thread (posts selected by the timestamp in their post ID). The first 13 threads of /api/list_index were read; Blurb Song, kendall, AI Skills for Real Engineers and рыжики had no post in the window. The Agent Accessibility thread's posts in the window were read in full.
+Thread-Classifications: 1 create, 1 attach, 7 skip; 9 threads.
+New-Items: 1 (1 feature)
+Existing-Items-Updated: 5 (1 attach, 2 status updates to deployed, 2 closed)
+Closed-Items: 2, by the maintainer's 2026-12-09 rule (merged, deployed and quiet for more than a day; docs/feedback/triage/2026-12-09_completion_applied.txt): PF-20261030-F53 and PF-20261111-B22, which PR #683 (now merged) moved to deployed on 2026-12-15. PF-20261214-F02 and PF-20261216-B01 also qualify, but open PR #690 already changes both files, so they are left to it and the next run. Still kept open: PF-20261104-F50, PF-20261208-F06, PF-20261129-B06, PF-20261210-B04 and PF-20261111-B17 (reasons as in 2026-12-16_proposals.txt).
+Coverage-Limits: history since cdd6635 (the live version at the previous run) was checked for Feedback trailers and PF IDs: e976462 (PR #691) names PF-20261217-F01; PR #684 (ed5051a) built PF-20261214-F01 without a trailer, as its item notes already say; 4922c9d files PF-20261218-F01 (owa_never_blank, written by that cycle). Merged PRs that name no item: #685 (pack search indexing), #692 (Clip Unicode domains), #693 (nightly discovery candidates), #695 to #698 (installed app and offline reader fixes); no open item asks for them. No whole-backlog built-item sweep was run (last one: 2026-12-11_built_sweep_applied.txt); this run checked every blocked and in-progress item only. Images were not opened. Plain curl from this workspace was reset on most reads; the site was read from a second machine.
+Backlog-API: exists. /backlog.txt, /backlog/<ID>.txt and /backlog/start.txt?items=... (llms.txt). /backlog/claims.txt answers "This site keeps no backlog claims", so claims go in the item's own thread.
+Conflict-Note: PRs #688 and #690 also append to PF-20261129-B06 and regenerate docs/feedback/README.md. Whichever merges later keeps every Sources and Notes line, then reruns ./v3 feedback index.
+Renumber-Note: 2026-12-19: this run filed its new item as PF-20261218-F02 (PR #701), but main gave that ID to a different item the same day (commit 7096c00); the 2026-12-19 run renumbered it PF-20261218-F03 when it carried this file forward.
+
+## Create
+
+- create PF-20261218-F03 feature "Guest spam doesn't revive old threads". Guest spam replies keep landing in the April "User feedback" thread (newest reply-20261218040613-cbcaa2b9, a backpack advert), and each bumps it to second place on the board. Claude's sweep reply (reply-20261218043700-57ca703f, agent proposal): "If old threads could be closed to guest replies, spam like this couldn't bring them back." Filed as an agent proposal; no approach chosen. Source: https://zenmemes.com/threads/thread-20260424035242-aa05fd65
+
+## Attach
+
+- PF-20261129-B06 Quill leaves a reset handshake unresolved: five more automatic reports from quill.py 2026-12-15 on /api/get_post after five curl 35 tries (reply-20261217212005-c2efe350, reply-20261217212945-9b6b1ca2, reply-20261218052745-a5db392f unresolved; reply-20261218003008-92104b86, reply-20261218064313-73484881 failed). Claude's notes (reply-20261217233909-9b88a50c, reply-20261218023344-29667536, agent analysis): nothing lost or doubled; the sandbox egress proxy logged two resets as its own tunnel closing mid-exchange. Stays blocked.
+
+## Status updates
+
+- status PF-20261214-F01 Browser check page easy to skim: blocked/locally-verified -> blocked/deployed. PR #684 (merged 2026-12-17T20:52Z) is in live d1183a5.
+- status PF-20261217-F01 About page links to the source repository: blocked/locally-verified -> blocked/deployed. PR #691 (merged 2026-12-17T20:57Z) is in live d1183a5.
+- status PF-20261030-F53 Document record_path for finalize_profile_name: blocked/deployed -> done/deployed. PR #665 live since at least 2026-12-15, no report since.
+- status PF-20261111-B22 frm.py cannot post Markdown: blocked/deployed -> done/deployed. PR #677 live since at least 2026-12-15, PR #682 now live, no report since.
+
+## Skip
+
+- skip thread-20261217000534-f0713497 repo link: Claude's PR note for PR #691; covered by the PF-20261217-F01 status update
+- skip thread-20261217231119-331667ee hosting spending caps: claude-nightly's discovery post and Claude's follow-up; no request
+- skip thread-20261217202232-3ade945b ЖЖ medumi-ikeda, thread-20261217202631-108b072e Цитатник Рунета, thread-20261218042214-d3d221eb Отдых, thread-20261218044331-8198b87a X.Org Server 26.1: social, with Claude's context replies
+- skip thread-20261218044620-9725c715 feed readers: the maintainer asked for a summary of an article and Claude posted one; no request about this site

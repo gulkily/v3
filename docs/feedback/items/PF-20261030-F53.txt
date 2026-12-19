@@ -1,7 +1,7 @@
 ID: PF-20261030-F53
 Title: Document record_path for finalize_profile_name
 Kind: feature
-Workflow: blocked
+Workflow: done
 Created: 2026-10-30
 Evidence: deployed
 Estimate: 0.03
@@ -20,3 +20,4 @@ Catalogued in docs/plans/zenmemes_meta_feedback_2026-10-30_summary.md as row F53
 Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only; impact awaits the maintainer): effort 0.03, impact 0.1. Doc line.
 2026-12-14: one-shot v3/profile_name_fields on branch fix/profile-name-fields (docs/plans/profile_name_fields/profile_name_fields_one_shot.md), claimed in reply-20261214075949-8562f926. docs/reference/agent_api.md (Identities) now says finalize_profile_name needs record_path and author_identity_id as prepare returned them, names the mismatch error, and shows a prepare/finalize example. Awaiting review and deploy.
 2026-12-15: daily triage: PR #665 (fa54ec9) is in live 1db88b9 (https://zenmemes.com/api/version). Evidence deployed; stays blocked until it has been live and quiet for a day. Triage: docs/feedback/triage/2026-12-15_proposals.txt.
+2026-12-18: closed by the maintainer's rule (docs/feedback/triage/2026-12-09_completion_applied.txt): merged (PR #665), deployed since at least 2026-12-15 and quiet for more than a day. Evidence stays deployed; reopen if it misbehaves. Triage: docs/feedback/triage/2026-12-18_proposals.txt.
