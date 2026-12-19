@@ -262,6 +262,10 @@ final class TemplateRenderer
             // Post location: "Add location" in the composer's ··· menu (pages with a composer load browser_signing.js).
             $scriptPaths[] = '/assets/post_location_compose.js';
         }
+        if ($this->featureFlags->isEnabled(FeatureFlagRegistry::COMPOSE_CHOOSE_NAME_ENABLED) && in_array('/assets/browser_signing.js', $scriptPaths, true)) {
+            // "Choose a name" opens a Name field in the composer instead of going to Account.
+            $scriptPaths[] = '/assets/compose_choose_name.js';
+        }
         if ($this->featureFlags->isEnabled(FeatureFlagRegistry::IMAGE_CONTENT_ENABLED)) {
             array_unshift($scriptPaths, '/assets/image_prepare.js', '/assets/image_upload.js');
             // Every page that can show an image retries a failed one once.
@@ -797,6 +801,10 @@ final class TemplateRenderer
         if ($this->featureFlags->isEnabled(FeatureFlagRegistry::POST_LOCATION_ENABLED) && in_array('/assets/browser_signing.js', $scriptPaths, true)) {
             // Post location: "Add location" in the composer's ··· menu (pages with a composer load browser_signing.js).
             $scriptPaths[] = '/assets/post_location_compose.js';
+        }
+        if ($this->featureFlags->isEnabled(FeatureFlagRegistry::COMPOSE_CHOOSE_NAME_ENABLED) && in_array('/assets/browser_signing.js', $scriptPaths, true)) {
+            // "Choose a name" opens a Name field in the composer instead of going to Account.
+            $scriptPaths[] = '/assets/compose_choose_name.js';
         }
         if ($this->featureFlags->isEnabled(FeatureFlagRegistry::IMAGE_CONTENT_ENABLED)) {
             array_unshift($scriptPaths, '/assets/image_prepare.js', '/assets/image_upload.js');

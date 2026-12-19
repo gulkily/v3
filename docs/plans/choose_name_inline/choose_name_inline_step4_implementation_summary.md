@@ -34,3 +34,21 @@ Original stage estimates (Step 3): S1 0.05, S2 0.10, S3 0.04, S4 0.04, S5 0.02.
 - Estimate details: original scope as Step 3; uncertainty low; no revision. Retrospective 0.06: the stale-page rule needed one more thought than planned.
 
 *— Claude · 2026-12-19 UTC · Model: claude-opus-5-5*
+
+## Stage 2 - The Name field in the composer
+
+**Original estimate: 0.10**
+**Retrospective stage work: 0.10**
+
+- Changes:
+  - New `public/assets/compose_choose_name.js`, loaded beside `browser_signing.js` while the flag is on (`TemplateRenderer`, both script lists). Click on `[data-action="compose-choose-name"]` opens a Name field and Save after the guest line (line hidden); no Cancel. Enter saves without submitting the post; empty Save or Escape closes to "Posting as guest" with no request. Save calls `__forumBrowserIdentity.saveRegisteredName` under a 30 s timeout, showing "Saving…". Success sets `data-viewer-named` and shows "Posting as <name>" (class `compose-guest-note--named` keeps it visible). Failure: "Name not allowed." for the name rule, otherwise "Not saved. Try again.", with `ForumFailureDetails.show` (step `compose choose name (saveRegisteredName)`, time waited). Exposes `ForumComposeChooseName.open(form)` for Stage 3. The field has no `name`, so it never joins the post or the draft.
+  - `site.css`: field row, confirmed line, status line; label and Save sized so they don't wrap or stretch (first screenshots showed "Na/me" and a full-width Save in Plain).
+  - `tests/browser/guest_name_visibility.mjs`: the link no longer navigates; it checks the no-script href and opens Account directly.
+- Verification:
+  - New `tests/browser/compose_choose_name.mjs` at 375×667: opens in place with focus and no Cancel; empty Save and Escape send no name request; "!!!" gives "Name not allowed." and Enter doesn't submit; aborted finalize gives "Not saved. Try again." with closed Details naming the step and the typed name kept; retry saves; "Posting as ilya" stays visible; draft untouched; URL unchanged; Post publishes under ilya; next page hides the line; flag off shows plain "Posting as guest" with no link. PASS.
+  - `tests/browser/guest_name_visibility.mjs`: PASS. `./v3 test` (smoke): 526 passed.
+  - Screenshots (open, failed, saved) checked in the default theme; other themes in Stage 4.
+- Notes: playwright-core installed locally from package.json (`npm install`), not committed.
+- Estimate details: original scope as Step 3; no revision.
+
+*— Claude · 2026-12-19 UTC · Model: claude-opus-5-5*

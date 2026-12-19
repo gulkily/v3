@@ -1,0 +1,147 @@
+import assert from 'node:assert/strict';
+import { mkdtemp, readFile, writeFile, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
+import { runInThisContext } from 'node:vm';
+import { spawn, spawnSync } from 'node:child_process';
+import { createServer } from 'node:net';
+import { once } from 'node:events';
+import { chromium } from 'playwright-core';
+const project = resolve(new URL('../..', import.meta.url).pathname);
+runInThisContext(await readFile(join(project, 'public/assets/openpgp.min.js'), 'utf8'));
+const pgp = globalThis.openpgp;
+const keys = await pgp.generateKey({ type: 'ecc', curve: 'ed25519', userIDs: [{ name: 'browser-inviter' }], format: 'armored', date: new Date(Date.now() - 60000) });
+const fingerprint = (await pgp.readKey({ armoredKey: keys.publicKey })).getFingerprint();
+const root = await mkdtemp(join(tmpdir(), 'compose-choose-name-'));
+const fixture = spawnSync('php', [join(project, 'tests/Support/invite_browser_fixture.php'), root], { input: JSON.stringify(keys), encoding: 'utf8' });
+assert.equal(fixture.status, 0, fixture.stderr);
+const browser = await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_PATH || '/opt/google/chrome/chrome', args: ['--no-sandbox'] });
+let server, logs = '', lastPage;
+const contexts = [];
+async function start(privateSite, usernameChanges = true, extraEnv = {}) {
+  if (server) { const stopped = once(server, 'exit'); server.kill(); await stopped; }
+  const socket = createServer().listen(0, '127.0.0.1'); await once(socket, 'listening');
+  const port = socket.address().port; await new Promise(resolve => socket.close(resolve));
+  server = spawn('php', ['-d', `session.save_path=${root}/sessions`, '-S', `127.0.0.1:${port}`, join(project, 'tests/Support/invite_browser_router.php')], {
+    env: { ...process.env, INVITE_TEST_ROOT: root, FORUM_SECRETS_PATH: join(root, 'unused.php'), FORUM_APPROVED_MEMBERS_ONLY: String(privateSite), FORUM_USERNAME_CHANGES_ENABLED: String(usernameChanges),
+      PRIVATE_MESSAGE_DATABASE_PATH: join(root, 'private/messages.sqlite3'), VISITOR_STATISTICS_DATABASE_PATH: join(root, 'visitors.sqlite3'), ...extraEnv }, stdio: ['ignore', 'ignore', 'pipe'] });
+  server.stderr.on('data', data => { logs += data; });
+  const base = `http://127.0.0.1:${port}`;
+  for (let n = 0; n < 60; n++) { try { await fetch(base + '/api/version'); return base; } catch { await new Promise(resolve => setTimeout(resolve, 100)); } }
+  throw Error('Server did not start');
+}
+async function contextWithIdentity(base, identity) {
+  const context = await browser.newContext({ serviceWorkers: 'block' }); contexts.push(context);
+  if (identity) await context.addInitScript(({ keys, fingerprint }) => {
+    if (!localStorage.getItem('forum_pki_private_key')) {
+      localStorage.setItem('forum_pki_username', 'browser-inviter');
+      localStorage.setItem('forum_pki_public_key', keys.publicKey);
+      localStorage.setItem('forum_pki_private_key', keys.privateKey);
+      localStorage.setItem('forum_pki_fingerprint', fingerprint);
+      localStorage.setItem('forum_pki_published_fingerprint', fingerprint.toUpperCase());
+    }
+  }, identity);
+  const page = await context.newPage(); lastPage = page; page.setDefaultTimeout(20000);
+  return { context, page };
+}
+// "Choose a name" in the composer opens a Name field in place (choose_name_inline): empty Save and
+// Escape go back to guest without a request, a failed save shows a short line and closed Details,
+// a saved name shows on the line, the draft survives and the post goes out under the name; flag off drops the link.
+const shots = process.env.COMPOSE_CHOOSE_NAME_SHOTS || '';
+try {
+  let base = await start(false, false);
+  const guest = await contextWithIdentity(base);
+  const page = guest.page;
+  await page.setViewportSize({ width: 375, height: 667 });
+  const nameRequests = [];
+  page.on('request', request => { if (/\/api\/(prepare|finalize)_profile_name/.test(request.url())) nameRequests.push(request.url()); });
+  await page.goto(base + '/compose/thread');
+  const form = page.locator('[data-compose-kind="thread"]');
+  const note = form.locator('.compose-guest-note');
+  const box = form.locator('[data-compose-choose-name]');
+  const input = box.locator('input');
+  const draft = 'Testing with brave browser ios';
+  await form.locator('textarea[name="body"]').fill(draft);
+  const url = page.url();
+
+  // Tap opens the field where the line was; focus moves into it; nothing navigates.
+  await note.getByRole('link', { name: 'Choose a name' }).click();
+  await box.waitFor({ state: 'visible' });
+  assert.equal(await note.isVisible(), false, 'line hidden while the field is open');
+  assert.equal(await page.evaluate(() => document.activeElement && document.activeElement.closest('[data-compose-choose-name]') !== null), true, 'focus in the field');
+  assert.equal(await box.getByRole('button', { name: 'Cancel' }).count(), 0, 'no Cancel button');
+  assert.equal(page.url(), url, 'still on the page');
+  if (shots) await page.screenshot({ path: join(shots, 'open.png') });
+
+  // Empty Save: back to guest, nothing sent.
+  await box.getByRole('button', { name: 'Save' }).click();
+  await box.waitFor({ state: 'detached' });
+  assert.match(await note.innerText(), /Posting as guest · Choose a name/);
+  // Escape: the same.
+  await note.getByRole('link', { name: 'Choose a name' }).click();
+  await input.fill('half-typed');
+  await input.press('Escape');
+  await box.waitFor({ state: 'detached' });
+  assert.equal(await note.isVisible(), true, 'Escape returns the line');
+  assert.deepEqual(nameRequests, [], 'empty Save and Escape send nothing');
+
+  // A name the rules refuse: short line, field stays.
+  await note.getByRole('link', { name: 'Choose a name' }).click();
+  await input.fill('!!!');
+  await input.press('Enter');
+  const status = box.locator('[data-role="choose-name-status"]');
+  await status.waitFor({ state: 'visible' });
+  assert.equal((await status.innerText()).trim(), 'Name not allowed.');
+  assert.equal(page.url(), url, 'Enter did not submit the post');
+
+  // No connection on finalize: short line plus closed Details; the typed name stays; Save retries.
+  await page.route('**/api/finalize_profile_name', route => route.abort('failed'));
+  await input.fill('ilya');
+  await box.getByRole('button', { name: 'Save' }).click();
+  await page.waitForFunction(() => document.querySelector('[data-role="choose-name-status"]')?.textContent === 'Not saved. Try again.');
+  const details = box.locator('details[data-failure-details]');
+  assert.equal(await details.count(), 1, 'Details shown');
+  assert.equal(await details.evaluate(node => node.open), false, 'Details closed');
+  assert.match(await details.locator('pre').textContent(), /compose choose name \(saveRegisteredName\)/);
+  assert.equal(await input.inputValue(), 'ilya', 'name kept for the retry');
+  if (shots) await page.screenshot({ path: join(shots, 'failed.png') });
+  await page.unroute('**/api/finalize_profile_name');
+  await box.getByRole('button', { name: 'Save' }).click();
+  await box.waitFor({ state: 'detached' });
+  assert.equal(await note.isVisible(), true, 'confirmed line stays visible');
+  assert.equal((await note.innerText()).trim(), 'Posting as ilya');
+  assert.equal(await page.evaluate(() => localStorage.getItem('forum_pki_username')), 'ilya');
+  assert.equal(await page.evaluate(() => document.documentElement.hasAttribute('data-viewer-named')), true);
+  assert.equal(await form.locator('textarea[name="body"]').inputValue(), draft, 'draft untouched');
+  assert.equal(page.url(), url, 'never left the page');
+  if (shots) await page.screenshot({ path: join(shots, 'saved.png') });
+
+  // Post goes out under the name.
+  await form.locator('input[name="subject"]').fill('Choose name inline check');
+  await form.getByRole('button', { name: 'Post', exact: true }).click();
+  await page.waitForURL(/\/threads\//, { timeout: 30000 });
+  await page.getByText('Choose name inline check').first().waitFor();
+  assert.match(await page.locator('main').innerText(), /ilya/, 'post shows the new name');
+
+  // Other composers on later pages hide the guest line for the named browser.
+  await page.goto(base + '/compose/thread');
+  assert.equal(await note.isVisible(), false, 'named browser does not see the line on the next page');
+
+  // Flag off: the plain fact, no link.
+  base = await start(false, false, { FORUM_COMPOSE_CHOOSE_NAME_ENABLED: 'false' });
+  const off = await contextWithIdentity(base);
+  await off.page.goto(base + '/compose/thread');
+  const offNote = off.page.locator('[data-compose-kind="thread"] .compose-guest-note');
+  assert.equal((await offNote.innerText()).trim(), 'Posting as guest');
+  assert.equal(await offNote.locator('a').count(), 0, 'no link with the flag off');
+  console.log('PASS compose choose name: opens in place, empty Save and Escape, refused name, failed save with Details and retry, saved name and draft, post under the name, flag off');
+} catch (error) {
+  console.error('Root:', root, 'Page:', lastPage?.url());
+  if (lastPage) console.error((await lastPage.locator('body').innerText()).slice(0, 2400));
+  await writeFile(join(root, 'server.log'), logs);
+  throw error;
+} finally {
+  await browser.close();
+  if (server) { const stopped = once(server, 'exit'); server.kill(); await stopped; }
+  if (process.env.KEEP_INVITE_FIXTURE !== '1') await rm(root, { recursive: true, force: true });
+}
