@@ -49,3 +49,20 @@ Attribution: Claude · Model: claude-opus-5-5
 
 **Inapplicable instructions**
 - Read-model schema: `Storage changes: none`. Navigation icons: no destination changes.
+
+## 2026-12-19T23:20Z — Step 4
+Attribution: Claude · Model: claude-opus-5-5
+
+**Necessary/useful instructions**
+- AGENTS.md error-message rule plus `failure_details.js`: the short line and Details came for free from the shared helper. Retain.
+- Step 2 "known user or environment": the replay stage caught that the report was the board's compact composer, not New post. Retain.
+- Stage boundary protocol: one commit per stage kept the variable-placement slip and its fix inside Stage 1. Retain.
+
+**Redundant/unnecessary instructions**
+- None noticed.
+
+**Inapplicable instructions**
+- Read-model schema checks, navigation icons, dependency policy: no such changes (playwright-core was already in package.json).
+
+**Uncertain assessments**
+- The stale-page rule for this flag ("no state counts as on") differs from images and audio; reasoned in Stage 1, worth a look in review.
