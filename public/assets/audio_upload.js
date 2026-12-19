@@ -108,7 +108,7 @@
     offline: 'You’re offline. Attaching audio needs a connection.',
     insecure: 'Attaching audio needs the https:// address of this site.',
     nocrypto: 'This browser can’t sign attachments.',
-    guest: 'Attaching audio needs a named key. ',
+    guest: 'Attaching audio needs a named key.',
     pending: 'This browser’s key is waiting for approval.',
     'not-allowed': 'This key isn’t allowed to attach audio.',
     error: 'Couldn’t check whether this key can attach audio. It checks again when you come back to this page.'
@@ -139,11 +139,13 @@
       if (show) {
         var text = why.querySelector('[data-role="audio-upload-why"]');
         text.replaceChildren(reasons[form.__audioReason || 'checking'] || reasons.checking);
-        if (form.__audioReason === 'guest') {
+        // Same link as the image note: opens the Name field in this composer while the flag is on.
+        if (form.__audioReason === 'guest' && document.body.getAttribute('data-compose-choose-name-state') !== '0') {
           var link = document.createElement('a');
           link.href = '/account/key/#choose-name';
+          link.setAttribute('data-action', 'compose-choose-name');
           link.textContent = 'Choose a name';
-          text.append(link);
+          text.append(' ', link);
         }
       } else {
         why.open = false;

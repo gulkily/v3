@@ -8,7 +8,10 @@
     function sync() {
       const editing = composer.contains(document.activeElement);
       if (editing) engaged = true;
-      const attached = form.__imagePickerOpen || window.ForumImageUpload?.has(form) || window.ForumAudioUpload?.has(form);
+      // An open "Choose a name" field (compose_choose_name.js) keeps it open too: on iOS a tap on its
+      // Save takes focus away, and collapsing then would move Save before the tap lands.
+      const attached = form.__imagePickerOpen || window.ForumImageUpload?.has(form) || window.ForumAudioUpload?.has(form)
+        || form.querySelector('[data-compose-choose-name]');
       const warning = composer.querySelector('[data-kind="error"], [data-role="compose-field-normalization-status"]:not([hidden])');
       composer.dataset[stateKey] = editing || ((stateKey !== 'inlineThreadExpanded' || engaged) && body.value.trim() !== "") || attached || warning ? '1' : '0';
     }

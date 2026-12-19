@@ -163,7 +163,7 @@
     offline: 'You’re offline. Attaching an image needs a connection.',
     insecure: 'Attaching an image needs the https:// address of this site.',
     nocrypto: 'This browser can’t sign images.',
-    guest: 'Attaching an image needs a named key. ',
+    guest: 'Attaching an image needs a named key.',
     pending: 'This browser’s key is waiting for approval.',
     'not-allowed': 'This key isn’t allowed to attach images.',
     error: 'Couldn’t check whether this key can attach images. It checks again when you come back to this page.',
@@ -177,11 +177,14 @@
     why.dataset.detail = form.__imageReasonDetail || '';
     const text = why.querySelector('[data-role="image-upload-why"]');
     text.replaceChildren(reasons[code] || reasons.checking);
-    if (code === 'guest') {
+    // With "Choose a name in the composer" on, the link opens the Name field in this composer
+    // (compose_choose_name.js); the href is the no-script way to Account. Off: no link.
+    if (code === 'guest' && document.body.getAttribute('data-compose-choose-name-state') !== '0') {
       const link = document.createElement('a');
       link.href = '/account/key/#choose-name';
+      link.dataset.action = 'compose-choose-name';
       link.textContent = 'Choose a name';
-      text.append(link);
+      text.append(' ', link);
     }
     if (code === 'error' && form.__imageReasonDetail) {
       const details = document.createElement('details');

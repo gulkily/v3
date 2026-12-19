@@ -251,6 +251,7 @@ final class FeatureFlagEvaluatorTest
             FeatureFlagRegistry::APPROVED_MEMBERS_ONLY,
             FeatureFlagRegistry::AUTOMATIC_GUEST_KEYPAIR_ENABLED,
             FeatureFlagRegistry::USERNAME_CHANGES_ENABLED,
+            FeatureFlagRegistry::COMPOSE_CHOOSE_NAME_ENABLED,
             FeatureFlagRegistry::VERIFIED_ATTRIBUTION,
             FeatureFlagRegistry::SESSION_KEY_BOOTSTRAP_ENABLED,
             FeatureFlagRegistry::SESSION_KEY_BOOTSTRAP_HTTP_ENABLED,
