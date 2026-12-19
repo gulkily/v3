@@ -1,0 +1,37 @@
+Title: Completion reconciliation of the backlog and plans, 2026-12-19
+Status: applied
+Authorization: the maintainer in chat, 2026-12-19 16:14 ET: "can you please scan backlog and plans on zenmemes and make sure it's up to date". Run under docs/agents/feedback_completion_prompt.txt (status maintenance only), extended to the epic checklists and plans index, since the request names plans.
+Base: branch triage/backlog-2026-12-19 at e89ebe2 (PR #703), not origin/main. #703 carries the three earlier daily triage PRs (#688, #690, #701), none merged; starting from main would have reopened every item they already settled and conflicted with them. Merge #703 first, then this.
+Audited-Main: bf99393
+Deployed-Version: 788d5ee (https://zenmemes.com/api/version), the merge of PR #699. PR #700 and PR #702 are merged, not live.
+History-Range: origin/main since 2026-12-14 (PRs #680 to #702), plus merge dates of the older PRs named below (#291, #292, #601, #628, #668, #677, #693) from the GitHub API. The clone is shallow (300 commits); older items were not re-audited.
+Open-PRs-At-Run: #688, #690, #701 (daily triage, carried by #703), #703 (daily triage 2026-12-19), #704 (not_on_device_page, PF-20261218-F02).
+Posts-Screened: none; no feedback intake (the daily run covered the threads through 2026-12-19T07:45Z).
+
+## Feedback items
+
+Changed: 1
+- PF-20261218-F01 Fast cold launch of the installed app without the worker: note only. owa_never_blank is PR #695 and live; follow-ups #696 to #699 live, #700 merged and not live. None covers a launch with no worker, so it stays ready.
+
+Left alone, with reason:
+- PF-20261218-F02 (untriaged on main): PR #704 builds it and moves the item to blocked/locally-verified itself. Changing it here would only conflict with that PR.
+- PF-20261130-F14 has no Evidence line; ./v3 feedback check accepts that, so no change.
+- Spot-checked untriaged items created since the 2026-12-11 built-item sweep that looked possibly done, against code on bf99393. All still open: PF-20261211-B01 (docs/agents/claude_zenmemes_skill.md still says to post as **claude**), PF-20261215-F01 (FeatureFlagRegistry::recentlyReleased() still keeps two days), PF-20261215-B01 (public/quill.py has no 429 handling), PF-20261212-F02 (still a discussion; its 2026-12-14 note covers front_page_discoveries).
+- Blocked and in-progress items (PF-20261030-F63, PF-20261104-F50, PF-20261104-O08, PF-20261111-B17, PF-20261111-F53, PF-20261129-B06, PF-20261129-F11, PF-20261208-F06, PF-20261210-B04): each has a current reason from the daily runs through #703; nothing in the history range changes one.
+
+## Plans and epic checklists
+
+- docs/plans/discoveries_checklist.md: item 3 nightly_discovery_run marked done (Steps 1–3 approved 2026-12-14; PR #677 merged and live 2026-12-14; follow-up PR #693 live 2026-12-17). Item 1's status line filled in (PR #668 merged and deployed 2026-12-14). Resume here no longer offers item 3 as a choice, and the "Quill has no option for Body-Format" finding is marked resolved (PR #677 --format, PR #682 --markdown).
+- docs/plans/device_first_checklist.md: item 1 (PR #601) and item 2a (PR #628, merged 2026-12-10) marked deployed (both in 788d5ee); Resume here no longer says 2b waits on #628. Added a Related line for the installed-app launch work of 2026-12-17/18 (owa_never_blank #695 and its follow-ups) and PF-20261218-F01, which bear on open question 2. The 2a production comparison and item 1's iPhone replay stay open.
+- docs/plans/basic_first_checklist.md: basic_welcome's Step 1 is on main, not only on branch basic-welcome; linked PF-20261218-F01 as related.
+- docs/plans/nav_speed_checklist.md: nav_cached_copy's status links PF-20261218-B01 (its browser check fails about half the time).
+- docs/plans/README.md: Render definitions entry said "Step 2 approved"; now built, merged and live, production comparison pending.
+- Checked and current: rebuild_triggers_checklist.md ("Profile-name changes" already marked done by registration_speed).
+
+Open cycles (./v3 plans open), unchanged, for the maintainer:
+- Waiting on approval: nostr_bridge (2026-11-22), history_sync_active_keys (2026-11-24), private_group_chats (2026-11-24), cockpit_readable_status (2026-12-09), stale_name_keys (2026-12-11), choose_name_inline (2026-12-15). stale_name_keys and choose_name_inline were reread against registration_speed and name_save_evidence (PRs #686, #687) and still stand.
+- Approved, not built: basic_welcome (Step 1, 2026-11-29), device_lists (Step 1, 2026-12-09; Step 2 not written).
+
+Coverage-Limits: the other 45 epic checklists were not audited item by item; only those touched by work since 2026-12-14 were. No device or production page checks were made. zenmemes.com answered the version request after retries (connections reset).
+
+Checks: ./v3 feedback check (550 items, 0 problems, 51 to review, unchanged), ./v3 feedback index (no change), ./v3 test (smoke set). Full suite not run.
