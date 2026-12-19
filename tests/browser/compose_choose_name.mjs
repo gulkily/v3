@@ -127,6 +127,28 @@ try {
   await page.goto(base + '/compose/thread');
   assert.equal(await note.isVisible(), false, 'named browser does not see the line on the next page');
 
+  // The image note in the ··· menu opens the same field in its composer and closes the menu.
+  base = await start(false, false, { FORUM_IMAGE_CONTENT_ENABLED: 'true', FORUM_AUDIO_CONTENT_ENABLED: 'true' });
+  const imaging = await contextWithIdentity(base);
+  await imaging.page.goto(base + '/compose/thread');
+  const imageForm = imaging.page.locator('[data-compose-kind="thread"]');
+  await imageForm.locator('[data-role="compose-action-menu"] > summary').click();
+  await imageForm.locator('.image-upload-why > summary').click();
+  const imageLink = imageForm.locator('[data-role="image-upload-why"] a');
+  await imageLink.waitFor({ state: 'visible' });
+  await imageLink.click();
+  await imageForm.locator('[data-compose-choose-name]').waitFor({ state: 'visible' });
+  assert.equal(await imageForm.locator('[data-role="compose-action-menu"]').evaluate(node => node.open), false, 'menu closed');
+  assert.equal(imaging.page.url(), base + '/compose/thread', 'still on the page');
+  // The audio note does the same.
+  await imaging.page.reload();
+  await imageForm.locator('[data-role="compose-action-menu"] > summary').click();
+  await imageForm.locator('.audio-upload-why > summary').click();
+  const audioLink = imageForm.locator('[data-role="audio-upload-why"] a');
+  await audioLink.waitFor({ state: 'visible' });
+  await audioLink.click();
+  await imageForm.locator('[data-compose-choose-name]').waitFor({ state: 'visible' });
+
   // Flag off: the plain fact, no link.
   base = await start(false, false, { FORUM_COMPOSE_CHOOSE_NAME_ENABLED: 'false' });
   const off = await contextWithIdentity(base);
@@ -134,7 +156,7 @@ try {
   const offNote = off.page.locator('[data-compose-kind="thread"] .compose-guest-note');
   assert.equal((await offNote.innerText()).trim(), 'Posting as guest');
   assert.equal(await offNote.locator('a').count(), 0, 'no link with the flag off');
-  console.log('PASS compose choose name: opens in place, empty Save and Escape, refused name, failed save with Details and retry, saved name and draft, post under the name, flag off');
+  console.log('PASS compose choose name: opens in place, empty Save and Escape, refused name, failed save with Details and retry, saved name and draft, post under the name, image and audio notes, flag off');
 } catch (error) {
   console.error('Root:', root, 'Page:', lastPage?.url());
   if (lastPage) console.error((await lastPage.locator('body').innerText()).slice(0, 2400));

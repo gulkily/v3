@@ -148,7 +148,12 @@
   document.addEventListener("click", function (event) {
     var link = event.target instanceof Element ? event.target.closest("[data-action=\"compose-choose-name\"]") : null;
     if (!link || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    if (open(link.closest("form"))) event.preventDefault();
+    if (!open(link.closest("form"))) return;
+    event.preventDefault();
+    // From the image or audio note in the ··· menu: close the menu so the field is in view.
+    for (var details = link.closest("details"); details; details = details.parentElement && details.parentElement.closest("details")) {
+      details.open = false;
+    }
   });
 
   window.ForumComposeChooseName = { open: open, enabled: enabled };

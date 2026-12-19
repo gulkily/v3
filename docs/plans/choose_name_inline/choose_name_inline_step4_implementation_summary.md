@@ -52,3 +52,20 @@ Original stage estimates (Step 3): S1 0.05, S2 0.10, S3 0.04, S4 0.04, S5 0.02.
 - Estimate details: original scope as Step 3; no revision.
 
 *— Claude · 2026-12-19 UTC · Model: claude-opus-5-5*
+
+## Stage 3 - The image and audio notes
+
+**Original estimate: 0.04**
+**Retrospective stage work: 0.04**
+
+- Changes:
+  - `image_upload.js`, `audio_upload.js`: the guest reason's "Choose a name" link carries `data-action="compose-choose-name"` (href kept for no script) and is left out when the body state says the flag is off. The reason text lost its trailing space; the link is appended after a space instead, so the flag-off text ends cleanly.
+  - `compose_choose_name.js`: a click from inside the ··· menu closes the enclosing `details` so the field is in view.
+- Verification:
+  - `tests/browser/image_upload_eligibility.mjs`: guest link opens in place (data-action and href); flag off shows "Attaching an image needs a named key." with no link. PASS.
+  - `tests/browser/audio_upload_check.mjs`: PASS (its guest check matches "needs a named key").
+  - `tests/browser/compose_choose_name.mjs`: image note and audio note each open the field in their composer, menu closed, URL unchanged. PASS.
+- Notes: none.
+- Estimate details: original scope as Step 3; no revision.
+
+*— Claude · 2026-12-19 UTC · Model: claude-opus-5-5*
