@@ -906,6 +906,8 @@ final class TemplateRenderer
             'eventWhenEnabled' => $this->featureFlags->isEnabled(FeatureFlagRegistry::EVENT_WHEN_ENABLED),
             'calendarFeedEnabled' => $this->featureFlags->isEnabled(FeatureFlagRegistry::CALENDAR_FEED_ENABLED),
             'hashtagSelfTagsEnabled' => $this->featureFlags->isEnabled(FeatureFlagRegistry::HASHTAG_SELF_TAGS_ENABLED),
+            // The guest line's "Choose a name" link under every composer, and its body state for stale static pages.
+            'composeChooseNameEnabled' => $this->featureFlags->isEnabled(FeatureFlagRegistry::COMPOSE_CHOOSE_NAME_ENABLED),
             'usernameChangesEnabled' => $this->featureFlags->isEnabled(FeatureFlagRegistry::USERNAME_CHANGES_ENABLED),
             'composerPrompt' => SiteProfileRegistry::active()['composerPrompt'],
             'siteDescription' => \ForumRewrite\ProfilePresentationContent::siteDescription(SiteProfileRegistry::active()),
