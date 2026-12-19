@@ -19,6 +19,7 @@ Where items came from and what is not yet folded in: [history](HISTORY.md).
 | [PF-20261214-F01](items/PF-20261214-F01.txt) | Browser check page easy to skim, like Pollyanna's | blocked | locally-verified | — | — | 1 |
 | [PF-20261214-F02](items/PF-20261214-F02.txt) | Calendar sets apart one-word lowercase all-day events | blocked | locally-verified | — | — | 1 |
 | [PF-20261217-F01](items/PF-20261217-F01.txt) | About page links to the source repository | blocked | locally-verified | — | — | 1 |
+| [PF-20261218-F02](items/PF-20261218-F02.txt) | A helpful not-on-device page, and a friendly "What's on this device" | blocked | locally-verified | 0.2 | — | 0 |
 | [PF-20261124-F01](items/PF-20261124-F01.txt) | Quill confirms a key's private access | planned | unknown | 0.20 | 0.15 | 0 |
 | [PF-20261130-F14](items/PF-20261130-F14.txt) | Open Door: embassy-like help points on a v3 instance | planned | unknown | — | — | 0 |
 | [PF-20261216-F01](items/PF-20261216-F01.txt) | Lighter identity step for brand-new members | planned | unknown | 0.40 | — | 0 |
@@ -272,7 +273,6 @@ Where items came from and what is not yet folded in: [history](HISTORY.md).
 | [PF-20261213-F03](items/PF-20261213-F03.txt) | LinkedIn data archive as an instant local CRM | untriaged | unknown | — | — | 0 |
 | [PF-20261214-F03](items/PF-20261214-F03.txt) | More to engage with below the discoveries home page's first items | untriaged | unknown | — | — | 0 |
 | [PF-20261215-F01](items/PF-20261215-F01.txt) | Longer Recently released window on Feature Flags | untriaged | unknown | — | — | 1 |
-| [PF-20261218-F02](items/PF-20261218-F02.txt) | A helpful not-on-device page, and a friendly "What's on this device" | untriaged | unknown | 0.2 | — | 0 |
 | [PF-20261219-F03](items/PF-20261219-F03.txt) | Attach images without choosing a name first | untriaged | unknown | — | — | 0 |
 
 ## Bugs

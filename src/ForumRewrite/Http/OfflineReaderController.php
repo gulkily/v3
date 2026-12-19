@@ -50,7 +50,7 @@ final class OfflineReaderController
         return $this->routeServices->renderPageTemplate(
             'offline_missing.php',
             [],
-            'Not on this device yet',
+            'Not on this device',
             '',
             ['/assets/offline_missing.js'],
         );
