@@ -12,6 +12,8 @@ Status: Step 2 written 2026-12-19; awaiting approval. Step 1 approved 2026-12-19
 
 Storage changes: none.
 
+Mockups: [choose_name_inline_mockups/step2.html](./choose_name_inline_mockups/step2.html), rendered as [step2_overview.png](./choose_name_inline_mockups/step2_overview.png) (the Step 1 set is kept as index.html).
+
 ## Problem
 
 A guest writing a post taps "Choose a name" and is sent to the Account page, losing the page they were on and getting nothing back.
