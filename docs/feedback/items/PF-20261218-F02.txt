@@ -1,9 +1,9 @@
 ID: PF-20261218-F02
 Title: A helpful not-on-device page, and a friendly "What's on this device"
 Kind: feature
-Workflow: untriaged
+Workflow: blocked
 Created: 2026-12-18
-Evidence: unknown
+Evidence: locally-verified
 Estimate: 0.2
 
 Request:
@@ -18,3 +18,4 @@ Done when:
 
 Notes:
 2026-12-18: the link goes to /offline/ (Offline Reading), which opens on technical checks; see PF-20261111-F34 (plain summary at the top of the Offline page), which may be the same fix. Some pages, like Deploy, are never kept because they need the server (no-store); the page could say that rather than "hasn't been saved yet". Over-verbalization rule applies: fewer words, not more. Template: templates/pages/offline_missing.php.
+2026-12-19: one-shot v3/not_on_device_page on branch fix/not-on-device-page (docs/plans/not_on_device_page/not_on_device_page_one_shot.md). The offline card reads "Not on this device" with one plain sentence pointing to the Board (offline, the reader of saved threads), no address and no "yet"; the "What's on this device" link is gone. Checked with the smoke set, instant_taps.mjs and screenshots in six themes; blocked until deployed and seen on the maintainer's iPhone.
