@@ -7,7 +7,7 @@ Extended estimates: enabled (cycle estimate only)
 
 **Cycle estimate: 0.10**
 
-Status: plan revised 2026-12-19 after the maintainer's screen recording (three issues); awaiting approval. Nothing built.
+Status: approved 2026-12-19 18:17 ET ("approved, go ahead"); implemented on `fix/choose-name-keep-focus`; PR open, not merged or deployed. Next action: after deploy, on the iPhone: board quick composer with an empty body, Choose a name, type, tap Save once.
 
 Follows: [choose_name_inline](../choose_name_inline/choose_name_inline_step4_implementation_summary.md) (PR #706, merged).
 
@@ -65,3 +65,19 @@ Storage changes: none.
 - 2026-12-19: plan written; awaiting approval.
 - 2026-12-19: revised after the maintainer's screen recording: added issues 2 and 3; estimate 0.06 → 0.10 (scope change). Slow first save and slow Board tap noted, out of scope.
 - 2026-12-19: the maintainer confirmed the Save tap itself is lost (focus leaves, the form closes, the click doesn't register); folded into issue 2 (same cause and fix) with its own test. Estimate unchanged.
+- 2026-12-19 18:17 ET: the maintainer: "approved, go ahead".
+
+## Implementation
+
+- `public/assets/compose_choose_name.js`: `close()` ends with `focusBody()` (focus with `preventScroll`, cursor at the end), so a saved name, an empty Save and Escape all return to the body. `showNamed()` swaps the line's class to `compose-named-note` instead of adding a modifier; `noteOf()` finds either class.
+- `public/assets/inline_reply_form.js`: `sync()` counts an open `[data-compose-choose-name]` like an attached image, so the quick composer and reply box stay open while the field is open (focus leaving on a Save tap or the keyboard going away no longer folds them).
+- `public/assets/site.css`: the override rule (`:root[data-viewer-named] .compose-guest-note.compose-guest-note--named`) is gone; `.compose-named-note` gets the guest line's margin and no display rule, so the collapse rule folds it.
+
+## Verification
+
+- `tests/browser/compose_choose_name.mjs` (new cases): board quick composer with an empty body: Escape and empty Save leave the body focused and `data-inline-thread-expanded="1"`; with "kept-name" typed, blurring the field keeps the composer open and the name shown; the iOS Save tap (mousedown that blurs and doesn't focus the button, then release) keeps Save visible and in place and saves; after saving the body is focused and open; blurring the empty body folds the composer and hides "Posting as kept-name", focusing shows it; a thread's inline reply box: Escape leaves its body focused and open; New post body focused after saving. PASS.
+- Reproduction check: with `inline_reply_form.js` from main, the test fails at "an open field keeps the composer open", and with that check skipped, Save disappears during the press (now asserted as "Save still shown during the press"). With the fix both pass.
+- Also passing: `guest_name_visibility.mjs`, `inline_reply_link.mjs`, `composers.mjs`; `./v3 test` smoke set 526/526. Full suite not run.
+- Not verified: iOS itself (Chromium simulates the tap); whether iOS raises the keyboard after focus is given once an asynchronous save finishes.
+
+**Retrospective cycle assessment: 0.10** (scope as revised). Maintainer comfortable-fit judgment: pending.
