@@ -17,7 +17,10 @@ README. Plans belong in this project's `docs/plans/`, outside the vendored tree.
 ## Start or resume work
 
 For new work, ask for the appropriate step of `docs/railspike/RAILSPIKE.md`.
-Follow its approval gates, debug-mode state, and organization rules. After Step 3
+Follow its approval gates, debug-mode state, and organization rules.
+Only an explicit approval counts. Feedback such as "option a is good" with
+changes is not an approval: revise the step document with the changes, then ask
+again (maintainer, 2026-12-19). After Step 3
 approval and branching, new cycles move into their feature folder before the
 planning commit, with navigation and the planning index updated.
 
