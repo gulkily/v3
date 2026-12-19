@@ -1025,3 +1025,9 @@ Verification: focused server tests and Chromium page flows are recorded by stage
 - [x] Removed the status line "Like queued. Open Tools → Outbox to review it." that the offline reader showed after a Like. The maintainer, on his iPhone while offline: "Please get rid of this message. It's not necessary and also makes the page jump." The Like button already turns to "Liked"; that is the feedback. The Outbox still lists the queued Like, and a failure still shows its error.
 - Pattern, for the over-verbalization tally: a message that repeats what a control already shows, and points at internals (Tools → Outbox) the member didn't ask about. A status line that appears after an action also shifts the page. Prefer the control's own state change; keep status lines for failures.
 - Verification: smoke set; `tests/browser/absent_retraction_snapshot.cjs` (390 and 1280 px; Default, Word97, Chicago, Midnight). See [record](reader_like_quiet/reader_like_quiet_one_shot.md).
+
+## Over-verbalization data point: not-on-device page — December 19, 2026
+
+- [x] The offline not-on-device page drops the address in code font, the "yet" in "Not on this device yet", and the "What's on this device" link to the technical Offline Reading checks. The maintainer, offline on his iPhone at Tools → Deploy: "This message is not very helpful, in particular the 'what's on this device' link doesn't give a user-friendly page." Offline, the Board link already opens the saved threads, so one sentence points there instead.
+- Pattern, for the over-verbalization tally: a page that shows an internal (the raw address) and links to a diagnostics page for a question the member didn't ask. "yet" also promised a copy that no-store pages never get.
+- Verification: smoke set; `tests/browser/instant_taps.mjs`; screenshots at 390 and 1280 px in Gloss, Light, Word97, Chicago, Midnight and Bubblegum. See [record](not_on_device_page/not_on_device_page_one_shot.md).
