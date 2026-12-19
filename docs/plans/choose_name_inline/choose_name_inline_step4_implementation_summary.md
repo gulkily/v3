@@ -86,3 +86,27 @@ Original stage estimates (Step 3): S1 0.05, S2 0.10, S3 0.04, S4 0.04, S5 0.02.
 - Estimate details: original scope as Step 3; no revision.
 
 *— Claude · 2026-12-19 UTC · Model: claude-opus-5-5*
+
+## Stage 5 - Replay of the report
+
+**Original estimate: 0.02**
+**Retrospective stage work: 0.03**
+
+- Changes: a replay case in `tests/browser/compose_choose_name.mjs`, always run. The report's screenshot showed the board's compact composer (All/Liked pills), not New post, so the replay uses `/threads/` on the zenmemes profile in Gloss Dark, 375×667, touch, an iOS Brave user agent, draft "Testing with brave browser ios": tap the body, tap "Choose a name", type, tap Save, tap Post.
+- Verification: "Posting as brave-ios" shows under the board composer, the draft and URL are unchanged, and the post opens as brave-ios (Pending: the new key is unapproved, as for any new guest). PASS. Screenshots checked (saved and posted).
+- Notes: **unverified on the reported device.** This is Chromium with an iOS user agent, not WebKit; Brave on iOS stays the maintainer's check after deploy. A first version of the post wait matched the draft in the text box and screenshotted mid-post; corrected to wait for the author line.
+- Estimate details: original scope as Step 3; retrospective 0.03 (the board placement and the wait fix).
+
+*— Claude · 2026-12-19 UTC · Model: claude-opus-5-5*
+
+## Closeout
+
+- Completion Contract: normal entry (composer link, image and audio notes), end to end (name saved, draft kept, post under the name), recovery (empty Save, Escape, refused name, failed save with Details and retry, 30 s timeout named in Details), flag off including cached pages: met in tests. Release (merged, live, the maintainer's check in Brave on iOS): pending.
+- Checks: `./v3 test` smoke set 526 passed (also with `FeatureFlagsBehaviorTest FeatureFlagEvaluatorTest LocalAppSmokeTest`: 532 passed); browser `compose_choose_name.mjs`, `guest_name_visibility.mjs`, `image_upload_eligibility.mjs`, `audio_upload_check.mjs` passed. Full suite not run. No baseline failures met.
+- Final diff review: 15 non-doc files; no storage, schema, dependency or navigation changes. The timeout path is coded but only the abort path was exercised in a browser.
+- Not covered: the offline reader's composers (built from the same partials) were not checked for the new script; if it isn't loaded there the link falls back to Account. Brave on iOS itself.
+- Commits: Stage 1 `b15e8bd`, Stage 2 `5b40cc0`, Stage 3 `de90efe`, Stage 4 `5809d2e`, Stage 5 in this commit.
+
+## Cycle retrospective
+
+**Retrospective cycle assessment: 0.30** (scope v2 as delivered; same rater, exposed). Stage work ran close to plan; the variable placement slip and the stale-page rule were the only surprises. Maintainer comfortable-fit judgment: pending.

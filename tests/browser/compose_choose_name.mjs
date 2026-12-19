@@ -163,6 +163,35 @@ try {
   const offNote = off.page.locator('[data-compose-kind="thread"] .compose-guest-note');
   assert.equal((await offNote.innerText()).trim(), 'Posting as guest');
   assert.equal(await offNote.locator('a').count(), 0, 'no link with the flag off');
+  // Replay of the report (Brave on iOS, Gloss Dark, the board's compact composer): iPhone SE size, touch,
+  // an iOS Brave user agent. Chromium, not WebKit: the real device check is the maintainer's after deploy.
+  base = await start(false, false, { FORUM_SITE_ID: 'zenmemes' });
+  const phone = await browser.newContext({ viewport: { width: 375, height: 667 }, isMobile: true, hasTouch: true, serviceWorkers: 'block',
+    userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1 Brave/1.73' });
+  contexts.push(phone);
+  const ios = await phone.newPage(); lastPage = ios; ios.setDefaultTimeout(20000);
+  await ios.goto(base + '/threads/');
+  await ios.evaluate(t => localStorage.setItem(window.forumBrowserRuntime.themeStorageKey, t), 'glossdark');
+  await ios.reload();
+  const board = ios.locator('form[data-compose-kind="thread"]').first();
+  await board.locator('textarea[name="body"]').tap();
+  await board.locator('textarea[name="body"]').fill(draft);
+  const boardUrl = ios.url();
+  await board.locator('.compose-guest-note a').tap();
+  const boardBox = board.locator('[data-compose-choose-name]');
+  await boardBox.locator('input').fill('brave-ios');
+  await boardBox.getByRole('button', { name: 'Save' }).tap();
+  await boardBox.waitFor({ state: 'detached' });
+  assert.equal((await board.locator('.compose-guest-note').innerText()).trim(), 'Posting as brave-ios', 'board composer confirms the name');
+  assert.equal(await board.locator('textarea[name="body"]').inputValue(), draft, 'board draft kept');
+  assert.equal(ios.url(), boardUrl, 'board never left');
+  if (shots) await ios.screenshot({ path: join(shots, 'replay-board-saved.png') });
+  await board.getByRole('button', { name: 'Post', exact: true }).tap();
+  // The post opens under the new name.
+  await ios.waitForFunction(() => document.body.innerText.includes('brave-ios · '), null, { timeout: 30000 });
+  assert.match(await ios.locator('main').innerText(), /Testing with brave browser ios/, 'the post is shown');
+  if (shots) await ios.screenshot({ path: join(shots, 'replay-board-posted.png') });
+
   // Theme review (only with COMPOSE_CHOOSE_NAME_SHOTS): open, failed and saved states in one theme per family.
   if (shots) {
     base = await start(false, false, { FORUM_SITE_ID: 'zenmemes' });
@@ -193,7 +222,7 @@ try {
       await p.screenshot({ path: join(shots, `${theme}-saved.png`) });
     }
   }
-  console.log('PASS compose choose name: opens in place, empty Save and Escape, refused name, failed save with Details and retry, saved name and draft, post under the name, image and audio notes, no script, flag off');
+  console.log('PASS compose choose name: opens in place, empty Save and Escape, refused name, failed save with Details and retry, saved name and draft, post under the name, image and audio notes, no script, board replay at phone size, flag off');
 } catch (error) {
   console.error('Root:', root, 'Page:', lastPage?.url());
   if (lastPage) console.error((await lastPage.locator('body').innerText()).slice(0, 2400));
