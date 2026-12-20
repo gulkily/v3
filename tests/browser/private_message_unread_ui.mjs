@@ -40,12 +40,14 @@ export async function checkUnreadIndicators(page, context, base, artifacts) {
   const dimensions = await page.evaluate(() => ({ width: innerWidth, content: document.documentElement.scrollWidth, x: scrollX }));
   const wide = await page.evaluate(() => Array.from(document.querySelectorAll('body *')).filter(node => node.scrollWidth > node.clientWidth + 2).slice(0, 12).map(node => ({ tag: node.tagName, class: node.className, role: node.dataset.role, width: node.clientWidth, content: node.scrollWidth })));
   assert.ok(dimensions.content <= dimensions.width, JSON.stringify({ dimensions, overflow, wide }));
-  // On phones Messages is a tab only once earned by use (nav_slots.js); save that choice, as a frequent member's browser has.
-  await page.evaluate(() => localStorage.setItem('forum_nav_slots', JSON.stringify({ v: 2, slots: ['messages'] })));
+  // On phones Messages sits in More (phone tabs are fixed: the first bar destinations
+  // in nav.txt), so the More tab carries the unread count.
   await page.reload();
   await page.waitForFunction(() => document.querySelector('[data-private-message-unread]').dataset.unreadState === 'ready');
-  await nav.focus();
-  assert.equal(await nav.evaluate(node => node === document.activeElement), true);
+  assert.equal(await nav.isVisible(), false, 'Messages is not a phone tab');
+  const more = page.locator('.account-menu__trigger[data-private-message-unread-mirror]');
+  assert.equal(await more.isVisible(), true);
+  assert.equal(await more.getAttribute('data-unread-count'), await nav.getAttribute('data-unread-count'));
   await page.screenshot({ path: join(artifacts, 'unread-mobile.png') });
   await page.goto(base + '/user/bob');
   await page.waitForFunction(() => document.querySelector('[data-private-message-unread]').dataset.unreadState === 'ready');

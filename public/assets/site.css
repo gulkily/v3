@@ -1043,22 +1043,9 @@ pre {
     display: none;
   }
 
-  /* Phone tabs: <html data-nav-slots="board calendar recent"> (the server's
-     starting tabs, replaced before paint by the browser's saved choice) shows
-     those destinations as tabs, in bar order, before New post and More. */
-  html[data-nav-slots~="board"] [data-shell="app"] .site-header--app .nav > .nav-link[data-tab="board"],
-  html[data-nav-slots~="lobby"] [data-shell="app"] .site-header--app .nav > .nav-link[data-tab="lobby"],
-  html[data-nav-slots~="recent"] [data-shell="app"] .site-header--app .nav > .nav-link[data-tab="recent"],
-  html[data-nav-slots~="calendar"] [data-shell="app"] .site-header--app .nav > .nav-link[data-tab="calendar"],
-  html[data-nav-slots~="gallery"] [data-shell="app"] .site-header--app .nav > .nav-link[data-tab="gallery"],
-  html[data-nav-slots~="music"] [data-shell="app"] .site-header--app .nav > .nav-link[data-tab="music"],
-  html[data-nav-slots~="agent"] [data-shell="app"] .site-header--app .nav > .nav-link[data-tab="agent"],
-  html[data-nav-slots~="profiles"] [data-shell="app"] .site-header--app .nav > .nav-link[data-tab="profiles"],
-  html[data-nav-slots~="messages"] [data-shell="app"] .site-header--app .nav > .nav-link[data-tab="messages"],
-  html[data-nav-slots~="inbox"] [data-shell="app"] .site-header--app .nav > .nav-link[data-tab="inbox"],
-  html[data-nav-slots~="search"] [data-shell="app"] .site-header--app .nav > .nav-link[data-tab="search"],
-  html[data-nav-slots~="about"] [data-shell="app"] .site-header--app .nav > .nav-link[data-tab="about"],
-  html[data-nav-slots~="tools"] [data-shell="app"] .site-header--app .nav > .nav-link[data-tab="tools"] {
+  /* Phone tabs: the server marks the first bar destinations in nav.txt order
+     (TemplateRenderer::PHONE_TAB_COUNT) as fixed tabs, before New post and More. */
+  [data-shell="app"] .site-header--app .nav > .nav-link[data-phone="tab"] {
     display: flex;
     order: 1;
   }
@@ -1076,30 +1063,12 @@ pre {
   }
 
   /* On a page listed in the panel, the More tab shows that page's name and the
-     selected look, unless the page holds a slot and is highlighted there. Only the
-     name carries the look, so that one per-section list decides all of it. */
+     selected look. A page with its own tab isn't listed there, so data-current
+     is never set for it. */
   [data-shell="app"] .account-menu[data-current] {
     --more-tab-word: none;
     --more-tab-name: inline;
     --more-tab-icon: none;
-  }
-
-  html[data-nav-slots~="board"] [data-shell="app"] .account-menu[data-current="board"],
-  html[data-nav-slots~="lobby"] [data-shell="app"] .account-menu[data-current="lobby"],
-  html[data-nav-slots~="recent"] [data-shell="app"] .account-menu[data-current="recent"],
-  html[data-nav-slots~="calendar"] [data-shell="app"] .account-menu[data-current="calendar"],
-  html[data-nav-slots~="gallery"] [data-shell="app"] .account-menu[data-current="gallery"],
-  html[data-nav-slots~="music"] [data-shell="app"] .account-menu[data-current="music"],
-  html[data-nav-slots~="agent"] [data-shell="app"] .account-menu[data-current="agent"],
-  html[data-nav-slots~="profiles"] [data-shell="app"] .account-menu[data-current="profiles"],
-  html[data-nav-slots~="messages"] [data-shell="app"] .account-menu[data-current="messages"],
-  html[data-nav-slots~="inbox"] [data-shell="app"] .account-menu[data-current="inbox"],
-  html[data-nav-slots~="search"] [data-shell="app"] .account-menu[data-current="search"],
-  html[data-nav-slots~="about"] [data-shell="app"] .account-menu[data-current="about"],
-  html[data-nav-slots~="tools"] [data-shell="app"] .account-menu[data-current="tools"] {
-    --more-tab-word: initial;
-    --more-tab-name: initial;
-    --more-tab-icon: initial;
   }
 
   [data-shell="app"] .account-menu__label--more {

@@ -1,7 +1,7 @@
 // Screenshot the ZenMemes app layout without a server, for navigation work.
 //   node tests/Support/nav_shot.mjs out.png [theme=light] [width=375] [section=board] [options]
 // Options (any order): member (browser remembered as approved), more (open the More/You panel),
-//   slots=recent,profiles (seed saved phone slots), unread=3 (set the unread count), events=0, messages=0.
+//   unread=3 (set the unread count), events=0, messages=0.
 // Prints the visible tab labels and widths. Pages come from TemplateRenderer via app_layout_fixture.php;
 // assets are served from public/. Needs CHROMIUM_PATH or Playwright's own Chromium.
 import { chromium } from 'playwright-core';
@@ -10,7 +10,7 @@ import { execFileSync } from 'node:child_process';
 import { resolve } from 'node:path';
 
 const [out, theme = 'light', width = '375', section = 'board', ...rest] = process.argv.slice(2);
-if (!out) { console.error('usage: node tests/Support/nav_shot.mjs out.png [theme] [width] [section] [member] [more] [slots=a,b] [unread=N] [events=0] [messages=0]'); process.exit(2); }
+if (!out) { console.error('usage: node tests/Support/nav_shot.mjs out.png [theme] [width] [section] [member] [more] [unread=N] [events=0] [messages=0]'); process.exit(2); }
 const option = name => rest.find(item => item === name || item.startsWith(name + '='))?.split('=')[1] ?? (rest.includes(name) ? '1' : '');
 const project = resolve(new URL('../..', import.meta.url).pathname);
 const html = execFileSync('php', [`${project}/tests/Support/app_layout_fixture.php`, section, option('events') === '0' ? '0' : '1', option('messages') === '0' ? '0' : '1'], { encoding: 'utf8', maxBuffer: 1 << 26 });
@@ -27,16 +27,15 @@ await page.route('http://nav.test/**', async route => {
   if (url.pathname.startsWith('/api/')) return route.fulfill({ status: 404, contentType: 'application/json', body: '{}' });
   return route.fulfill({ contentType: 'text/html', body: html });
 });
-await page.addInitScript(({ theme, member, slots }) => {
+await page.addInitScript(({ theme, member }) => {
   localStorage.setItem('forum-zenmemes-theme', theme);
-  if (slots) localStorage.setItem('forum_nav_slots', JSON.stringify({ slots: slots.split(',') }));
   if (member) {
     localStorage.setItem('forum_pki_fingerprint', 'a'.repeat(40));
     localStorage.setItem('forum_pki_approved_fingerprint', 'a'.repeat(40));
     localStorage.setItem('forum_pki_public_key', 'k');
     localStorage.setItem('forum_pki_private_key', 'k');
   }
-}, { theme, member: option('member') === '1', slots: option('slots') });
+}, { theme, member: option('member') === '1' });
 await page.goto('http://nav.test/', { waitUntil: 'load' });
 if (option('unread')) await page.evaluate(n => document.querySelectorAll('[data-private-message-unread], [data-private-message-unread-mirror]').forEach(e => { e.dataset.unreadCount = n; }), option('unread'));
 if (option('more') === '1') await page.evaluate(() => { document.querySelector('.account-menu').open = true; });

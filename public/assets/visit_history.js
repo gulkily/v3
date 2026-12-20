@@ -5,7 +5,7 @@
   // remembers the visit it came from, so history is a tree. Tools → History
   // lists it. Nothing here is sent to the site, and the usage log never reads it.
   //
-  // Storage (internal browser state, JSON, like forum_nav_slots):
+  // Storage (internal browser state, JSON):
   //   localStorage forum_visit_history =
   //     { "v": 1, "visits": [ { "id": "…", "t": 1763150000, "url": "/threads/x", "title": "…", "parent": "…", "beside": true }, … ] }
   //   sessionStorage (one tab; the Beside pane shares it with its main page):

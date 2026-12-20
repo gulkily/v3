@@ -417,12 +417,6 @@ final class TemplateRenderer
             'usernameChangesEnabled' => $this->featureFlags->isEnabled(FeatureFlagRegistry::USERNAME_CHANGES_ENABLED),
             'publicAuthenticationResume' => $publicAuthenticationResume,
             'navItems' => $navItems,
-            'navSlotCount' => self::navSlotCount($navItems),
-            'navSlotDefaults' => self::navSlotDefaults($navItems),
-            'navSlotSections' => array_values(array_map(
-                static fn (array $item): string => $item['section'],
-                array_filter($navItems, static fn (array $item): bool => ($item['placement'] ?? '') === 'main' && ($item['phone'] ?? '') === 'more'),
-            )),
             'navigationSlot' => PresentationSlotRegistry::resolve($profile, 'navigation'),
             // A page can drop the phone tab bar (a single conversation, whose back arrow is the way out).
             'tabBarHidden' => $tabBarHidden,
@@ -432,7 +426,6 @@ final class TemplateRenderer
             'eventWhenScriptPath' => $this->featureFlags->isEnabled(FeatureFlagRegistry::EVENT_WHEN_ENABLED) ? $this->assetPath('/assets/event_when.js') : null,
             'inboxUnreadScriptPath' => in_array('inbox', array_column($navItems, 'section'), true) ? $this->assetPath('/assets/inbox_unread.js') : null,
             'tabBarScrollScriptPath' => $this->assetPath('/assets/tab_bar_scroll.js'),
-            'navSlotsScriptPath' => $this->assetPath('/assets/nav_slots.js'),
             'usageLogScriptPath' => $this->assetPath('/assets/usage_log.js'),
             // Visit history (visit_history.js): loaded before page scripts, so it sees their address changes.
             'visitHistoryScriptPath' => $this->featureFlags->isEnabled(FeatureFlagRegistry::VISIT_HISTORY_ENABLED) ? $this->assetPath('/assets/visit_history.js') : null,
@@ -560,64 +553,34 @@ final class TemplateRenderer
         // Inbox sits just before Messages there; Messages stays on the bar: its
         // link is where the unread count and history sync start.
         $definition = NavDefinition::shipped();
-        // Phone tab bar: every main destination sits in More (the same disclosure
-        // as the desktop account menu) and can earn a tab by use; Board (or Lobby)
-        // and Calendar are only the starting tabs (navSlotDefaults()).
         foreach ($items as $index => $item) {
             // Users is main; a personal profile link (members-only mode) belongs in the account menu.
             $isUsers = $item['section'] !== 'profiles' || $item['href'] === '/users/';
             $items[$index]['placement'] = $definition->place($item['section']) === 'bar' && $isUsers ? 'main' : 'menu';
-            $items[$index]['phone'] = 'more';
             $items[$index]['_order'] = $definition->position($item['section']) ?? false;
         }
         usort($items, static fn (array $a, array $b): int => ($a['_order'] === false ? PHP_INT_MAX : $a['_order']) <=> ($b['_order'] === false ? PHP_INT_MAX : $b['_order']));
+        // Phone tab bar: the first PHONE_TAB_COUNT bar destinations in nav.txt order
+        // are fixed tabs (before New post and More); every other bar destination
+        // sits in More, the same disclosure as the desktop account menu. Destinations
+        // the browser shows or hides after paint (key- or member-only) never take a
+        // tab, so the tab bar is final on first paint and the same for every viewer.
+        $tabs = 0;
         foreach ($items as $index => $item) {
             unset($items[$index]['_order']);
+            if ($item['placement'] !== 'main') {
+                continue;
+            }
+            $fixed = $tabs < self::PHONE_TAB_COUNT && empty($item['member_only']) && empty($item['key_only']);
+            $items[$index]['phone'] = $fixed ? 'tab' : 'more';
+            $tabs += $fixed ? 1 : 0;
         }
 
         return $items;
     }
 
-    /** Destinations a fresh browser shows as phone tabs, before any use is counted. */
-    private const PHONE_DEFAULT_SECTIONS = ['board', 'lobby', 'calendar'];
-
-    /**
-     * Phone tabs: every destination tab is a slot earned by use. The count keeps
-     * the bar the size it had when Board (or Lobby) and Calendar were fixed: those
-     * starting tabs plus up to two more, within five tabs with New post and More.
-     *
-     * @param list<array<string, mixed>> $navItems
-     */
-    public static function navSlotCount(array $navItems): int
-    {
-        if ($navItems === [] || !isset($navItems[0]['phone'])) {
-            return 0;
-        }
-        $defaults = count(self::navSlotDefaults($navItems));
-        $canPost = array_filter($navItems, static fn (array $item): bool => $item['section'] === 'board') !== [];
-        $fixed = $defaults + ($canPost ? 1 : 0) + 1;
-
-        return $defaults + max(0, min(2, 5 - $fixed));
-    }
-
-    /**
-     * The starting phone tabs, in bar order: what a browser with no saved use shows,
-     * and what the server puts on <html data-nav-slots> for pages without script.
-     *
-     * @param list<array<string, mixed>> $navItems
-     * @return list<string>
-     */
-    public static function navSlotDefaults(array $navItems): array
-    {
-        if ($navItems === [] || !isset($navItems[0]['phone'])) {
-            return [];
-        }
-
-        return array_values(array_map(
-            static fn (array $item): string => $item['section'],
-            array_filter($navItems, static fn (array $item): bool => ($item['placement'] ?? '') === 'main' && in_array($item['section'], self::PHONE_DEFAULT_SECTIONS, true)),
-        ));
-    }
+    /** Fixed phone tabs: the first bar destinations in resources/nav.txt order. */
+    public const PHONE_TAB_COUNT = 3;
 
     /**
      * @param array<string, mixed>|null $viewerProfile

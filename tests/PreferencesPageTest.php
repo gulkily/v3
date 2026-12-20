@@ -21,10 +21,12 @@ foreach (ForumRewrite\View\ThemeRegistry::permitted(ForumRewrite\SiteProfileRegi
     expect(str_contains($on, '<option value="' . $theme['name'] . '">'), 'theme option ' . $theme['name']);
 }
 foreach (['id="preference-thread-view"', 'id="preference-window-controls"', 'id="preference-open-beside"', 'data-preference-reset="reading-margins"', 'data-preference-reset="table-size"', 'data-preference-reset="gallery-size"',
-    'data-preference-reset="phone-tabs"', 'data-preference-reset="page-themes"', 'data-preference-reset="welcome-note"',
+    'data-preference-reset="page-themes"', 'data-preference-reset="welcome-note"',
     'href="/tools/usage-log/"', 'data-preference-reset="all"', 'window.forumPreferences'] as $hook) {
     expect(str_contains($on, $hook), 'missing ' . $hook);
 }
+// Phone tabs are fixed (nav.txt order), so there is nothing to reset.
+expect(!str_contains($on, 'phone-tabs'), 'phone tabs row is gone');
 // Every table text size key the layout restores is one the page can reset.
 foreach (ForumRewrite\View\ZoomTable::KINDS as $key) {
     expect(str_contains($on, '"' . $key . '"'), 'table size key ' . $key);

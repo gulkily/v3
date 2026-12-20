@@ -60,7 +60,6 @@ const saved = {
   [runtime.openBesidePaneStorageKey]: '/threads/root-001',
   [runtime.openBesidePaneStorageKey + '-scroll']: '{"address":"/threads/root-001","y":40}',
   [tableKeys[0]]: '1.5',
-  forum_nav_slots: JSON.stringify({ v: 2, slots: ['board', 'calendar', 'recent'], visits: {} }),
   forum_visitor_intro_hidden: '1',
   forum_usage_log: JSON.stringify({ recording: true, entries: [] }),
   'gallery-zoom': '1.563',
@@ -110,9 +109,8 @@ try {
     assert.equal(await value(page, 'page-themes'), 'Left on 2 pages');
     assert.equal(await value(page, 'welcome-note'), 'Hidden');
     assert.equal(await value(page, 'usage-log'), 'Recording');
-    assert.equal(await page.locator('[data-preference-row="phone-tabs"]').isHidden(), false, 'phone tabs row shows in the app header');
-    assert.match(await value(page, 'phone-tabs'), /^Board, Recent/);
-    for (const name of ['reading-margins', 'table-size', 'gallery-size', 'phone-tabs', 'page-themes', 'welcome-note']) {
+    assert.equal(await page.locator('[data-preference-row="phone-tabs"]').count(), 0, 'phone tabs are fixed: no row');
+    for (const name of ['reading-margins', 'table-size', 'gallery-size', 'page-themes', 'welcome-note']) {
       assert.equal(await resetVisible(page, name), true, `${name}: reset shown`);
     }
     assert.deepEqual(errors, []);
@@ -177,9 +175,6 @@ try {
     assert.deepEqual(Object.keys(await storage(page)).filter(key => key.includes('-page-exit:')), []);
     assert.equal(await value(page, 'page-themes'), 'Shown');
 
-    await page.locator('[data-preference-reset="phone-tabs"]').click();
-    assert.equal((await storage(page)).forum_nav_slots, undefined);
-
     await page.locator('[data-preference-reset="welcome-note"]').click();
     assert.equal((await storage(page)).forum_visitor_intro_hidden, undefined);
 
@@ -191,7 +186,8 @@ try {
     await context.close();
   }
 
-  // Reset all: listed preferences go, identity, drafts and the usage log stay.
+  // Reset all: listed preferences go, identity, drafts and the usage log stay, and so
+  // do the tap times the page itself records (instant_taps diagnostics on /offline/).
   {
     const { context, page, errors } = await open(390);
     await page.goto(base + '/tools/preferences/');
@@ -199,7 +195,8 @@ try {
     await page.reload();
     await Promise.all([page.waitForEvent('load'), page.locator('[data-preference-reset="all"]').click()]);
     const after = await storage(page);
-    assert.deepEqual(Object.keys(after).sort(), ['forum_pki_fingerprint', 'forum_recently_cleared_compose_draft', 'forum_usage_log'].sort(), JSON.stringify(after));
+    const kept = Object.keys(after).filter(key => !key.endsWith('-tap-times')).sort();
+    assert.deepEqual(kept, ['forum_pki_fingerprint', 'forum_recently_cleared_compose_draft', 'forum_usage_log'].sort(), JSON.stringify(after));
     assert.equal(await page.locator('#preference-theme').inputValue(), await page.evaluate(() => document.documentElement.getAttribute('data-default-theme') || 'auto'));
     assert.deepEqual(errors, []);
     await context.close();

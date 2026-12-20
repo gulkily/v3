@@ -45,12 +45,14 @@ final class AppNavigationPlacementTest
                         assertSame('main', $placements[$href], $name . ' ' . $href);
                     }
                     assertSame('menu', $placements['/account/key/'], $name);
-                    // Phones: every destination is in More and can earn a tab; Board is a starting tab.
+                    // Phones: the first bar destinations are fixed tabs; the rest of the bar is in More.
                     $phones = array_column($items, 'phone', 'href');
-                    assertSame(true, in_array('board', TemplateRenderer::navSlotDefaults($items), true), $name);
-                    foreach (['/threads/', '/recent/', '/users/', '/search', '/about/', '/tools/', '/account/key/'] as $href) {
+                    assertSame('tab', $phones['/threads/'], $name);
+                    assertSame('tab', $phones['/recent/'], $name);
+                    foreach (['/users/', '/search', '/about/', '/tools/'] as $href) {
                         assertSame('more', $phones[$href], $name . ' ' . $href);
                     }
+                    assertSame(null, $phones['/account/key/'] ?? null, $name);
                     // Member-only links are rendered for every viewer and shown before paint by the client.
                     assertSame($messages ? 'main' : null, $placements['/messages'] ?? null, $name);
                     assertSame('menu', $placements['/invites/'] ?? null, $name);
@@ -81,7 +83,7 @@ final class AppNavigationPlacementTest
             assertSame('more', array_column($items, 'phone', 'href')['/unread']);
             assertSame(false, array_column($items, 'member_only', 'href')['/unread'] ?? false, 'Unread is not approved-only.');
             assertSame(true, array_column($items, 'key_only', 'href')['/unread'], 'Unread shows for a browser with a saved key.');
-            assertTrue(in_array('inbox', array_column(array_filter($items, static fn (array $item): bool => $item['placement'] === 'main' && $item['phone'] === 'more'), 'section'), true), 'Inbox can take a phone slot.');
+            // Unread and Messages show or hide in the browser, so they never take a fixed phone tab.
 
             $withoutMessages = $this->renderer([FeatureFlagRegistry::PRIVATE_MESSAGES_ENABLED => false, FeatureFlagRegistry::INBOX_ENABLED => true]);
             $placements = array_column($withoutMessages->navigationItems(self::VIEWERS['approved']), 'placement', 'href');
@@ -101,8 +103,7 @@ final class AppNavigationPlacementTest
             $renderer = $this->renderer([FeatureFlagRegistry::APPROVED_MEMBERS_ONLY => true]);
             $placements = array_column($renderer->navigationItems(self::VIEWERS['unapproved']), 'placement', 'href');
             assertSame(['/lobby/' => 'main', '/profiles/mouse' => 'menu', '/account/key/' => 'menu'], $placements);
-            assertSame('more', array_column($renderer->navigationItems(self::VIEWERS['unapproved']), 'phone', 'href')['/lobby/']);
-            assertSame(['lobby'], TemplateRenderer::navSlotDefaults($renderer->navigationItems(self::VIEWERS['unapproved'])));
+            assertSame(['/lobby/' => 'tab'], array_column($renderer->navigationItems(self::VIEWERS['unapproved']), 'phone', 'href'));
         });
     }
 
@@ -157,27 +158,30 @@ final class AppNavigationPlacementTest
                 assertStringContains('href="' . $href . '"', $menu[0]);
             }
             assertStringContains('data-tab="board"', $bar[0]);
-            assertStringContains('data-tab="board" data-phone="more"', $bar[0]);
-            assertStringContains('data-tab="recent" data-phone="more"', $bar[0]);
-            // The same panel lists the phone-only More destinations once more, for every viewer.
+            assertStringContains('data-tab="board" data-phone="tab"', $bar[0]);
+            assertStringContains('data-tab="recent" data-phone="tab"', $bar[0]);
+            assertStringContains('data-tab="agent" data-phone="tab"', $bar[0]);
+            assertStringContains('data-tab="profiles" data-phone="more"', $bar[0]);
+            // The same panel lists the phone-only More destinations once more, for every viewer;
+            // destinations with their own phone tab aren't repeated there.
             assertStringContains('class="account-menu__links account-menu__more"', $menu[0]);
-            foreach (['/threads/', '/recent/', '/users/', '/messages', '/search', '/about/', '/tools/'] as $href) {
+            foreach (['/users/', '/messages', '/search', '/about/', '/tools/'] as $href) {
                 assertStringContains('href="' . $href . '"', $menu[0]);
+            }
+            foreach (['/threads/', '/recent/', '/agent/start/'] as $href) {
+                assertSame(false, str_contains($menu[0], 'href="' . $href . '"'), $href);
             }
             assertStringContains('account-menu__label--more">More<', $menu[0]);
             // The More tab and the panel's Messages link mirror the unread count on phones.
             assertStringContains('aria-label="Menu" data-private-message-unread-mirror', $menu[0]);
-            // The head script publishes the slot count, the sections that may hold a tab and the starting tabs, the same for every viewer.
-            assertStringContains('window.__forumNavSlots = { count: navSlotCount, sections: navSlotSections, defaults: navSlotDefaults };', $html);
-            assertStringContains('var navSlotSections = ["board","recent","agent","profiles","messages","search","about","tools"];', $html);
-            assertStringContains('var navSlotDefaults = ["board"];', $html);
-            // Without script or saved state, the server's starting tabs show.
-            assertStringContains(' data-nav-slots="board">', $html);
-            assertStringContains('/assets/nav_slots.', $html);
+            // Phone tabs are fixed by the server: no earned slots, no slot script or state.
+            assertSame(false, str_contains($html, '__forumNavSlots'));
+            assertSame(false, str_contains($html, 'data-nav-slots'));
+            assertSame(false, str_contains($html, '/assets/nav_slots.'));
+            assertStringContains("localStorage.removeItem('forum_nav_slots')", $html);
             assertSame(false, str_contains($menu[0], 'nav-pin'));
-            // On Board the More tab is told the current page; CSS keeps its own name while Board holds a tab.
-            assertStringContains('data-current="board"', $menu[0]);
-            assertStringContains('account-menu__label--current">Board<', $menu[0]);
+            // Board has its own tab, so the More tab isn't told the current page.
+            assertSame(false, str_contains($menu[0], 'data-current="board"'));
             assertSame(false, str_contains($menu[0], 'data-current-menu'));
             assertSame(false, str_contains($menu[0], 'aria-current'));
             assertStringContains('href="/messages" data-member-only data-private-message-unread-mirror', $menu[0]);
@@ -221,25 +225,24 @@ final class AppNavigationPlacementTest
         });
     }
 
-    public function testSlotCountLeavesFiveTabsAtMostAndTwoSlotsAtMost(): void
+    public function testPhoneTabsAreTheFirstThreeBarDestinationsTheServerAlwaysShows(): void
     {
-        $this->withSite('zenmemes', function (): void {
-            // Every destination tab is a slot; the bar keeps its size: the starting
-            // tabs plus up to two, within five tabs with New post and More.
-            // Board, New post, More -> three; with Calendar -> three; Lobby alone (no New post) -> three.
-            $renderer = $this->renderer();
-            assertSame(3, TemplateRenderer::navSlotCount($renderer->navigationItems(self::VIEWERS['approved'])));
-            assertSame(['board'], TemplateRenderer::navSlotDefaults($renderer->navigationItems(self::VIEWERS['approved'])));
+        $tabs = static fn (array $items): array => array_values(array_column(array_filter($items, static fn (array $item): bool => ($item['phone'] ?? null) === 'tab'), 'section'));
+        $this->withSite('zenmemes', function () use ($tabs): void {
+            assertSame(3, TemplateRenderer::PHONE_TAB_COUNT);
+            assertSame(['board', 'recent', 'agent'], $tabs($this->renderer()->navigationItems(self::VIEWERS['approved'])));
             $events = $this->renderer([FeatureFlagRegistry::EVENT_SUPPORT_ENABLED => true]);
-            assertSame(3, TemplateRenderer::navSlotCount($events->navigationItems(self::VIEWERS['approved'])));
-            assertSame(['board', 'calendar'], TemplateRenderer::navSlotDefaults($events->navigationItems(self::VIEWERS['approved'])));
+            assertSame(['board', 'recent', 'calendar'], $tabs($events->navigationItems(self::VIEWERS['approved'])));
+            // The same tabs for every viewer: browser-gated Unread and Messages are skipped.
+            $gated = $this->renderer([FeatureFlagRegistry::AGENT_PROMPT_ENABLED => false, FeatureFlagRegistry::PRIVATE_MESSAGES_ENABLED => true, FeatureFlagRegistry::INBOX_ENABLED => true]);
+            foreach (self::VIEWERS as $name => $viewer) {
+                assertSame(['board', 'recent', 'profiles'], $tabs($gated->navigationItems($viewer)), $name);
+            }
             $lobby = $this->renderer([FeatureFlagRegistry::APPROVED_MEMBERS_ONLY => true]);
-            assertSame(3, TemplateRenderer::navSlotCount($lobby->navigationItems(self::VIEWERS['unapproved'])));
+            assertSame(['lobby'], $tabs($lobby->navigationItems(self::VIEWERS['unapproved'])));
         });
-        $this->withSite('chouse', function (): void {
-            assertSame(0, TemplateRenderer::navSlotCount($this->renderer()->navigationItems(self::VIEWERS['approved'])));
-            assertSame([], TemplateRenderer::navSlotDefaults($this->renderer()->navigationItems(self::VIEWERS['approved'])));
-            assertSame(false, str_contains($this->renderer()->renderLayout('Board', '', 'board', viewerProfile: self::VIEWERS['approved']), '__forumNavSlots'));
+        $this->withSite('chouse', function () use ($tabs): void {
+            assertSame([], $tabs($this->renderer()->navigationItems(self::VIEWERS['approved'])));
         });
     }
 
