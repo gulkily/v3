@@ -13,3 +13,14 @@ Debug mode: enabled (project marker `.railspike_debug_on`)
 - `step1_solution_assessment.md` § Effort estimation: not enrolled in a study, so the section was read and skipped. Consider moving it behind a one-line "if enrolled" pointer.
 
 *— Claude · 2026-12-20 UTC*
+
+## Step 2 — 2026-12-20
+
+**Necessary/useful instructions**
+- `step2_feature_description.md` § Known user or environment: tied acceptance to Ilya's iPhone on zenmemes.com rather than a desktop check. Retain.
+- `implementation_standards.md` § Before dependent work, "identify all existing UI/API surfaces": surfaced the qdb vote cards, which share the reaction code and would otherwise have kept the red message. Retain.
+
+**Redundant/unnecessary instructions**
+- No supported findings.
+
+*— Claude · 2026-12-20 UTC*
