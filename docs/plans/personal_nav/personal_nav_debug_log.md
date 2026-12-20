@@ -32,3 +32,19 @@
 
 **Uncertain assessments**
 - Draft and revisions were committed and pushed to `plans/personal-nav` before approval (to share a link-free attached file and keep the branch current), which the gate says to keep uncommitted. Disclosed in Step 1's Approval section rather than rewriting history.
+
+## 2026-12-20T22:05Z — Step 2 written
+
+*— Claude · 2026-12-20 UTC · Model: claude-opus-5-5*
+
+**Necessary/useful instructions**
+- Step 2 shared component inventory: surfaced that the bar and You menu are separate server-rendered lists, which became the top risk. Retain.
+
+**Redundant/unnecessary instructions**
+- No supported findings.
+
+**Inapplicable instructions**
+- Known user or environment: no named failure to replay; the maintainer's iPhone and desktop Firefox are named only as release checks.
+
+**Uncertain assessments**
+- The pre-cycle dependency (`phone_tab_removal`) isn't a Railspike concept; recorded as a Prerequisite section.
