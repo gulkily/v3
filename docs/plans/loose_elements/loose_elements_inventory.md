@@ -80,6 +80,18 @@ The cards above it (identity, Name/Fingerprint, Save a copy / Use a key) and the
 | --- | --- | --- |
 | Gallery `/gallery/` | Zoom out / in buttons (and the page π beside them) | `src/ForumRewrite/View/ZoomButtons.php` |
 
+## Found by the guard (Stage 1, 2026-12-20)
+
+States the first seed didn't have, found by `tests/browser/loose_elements.mjs`:
+
+| Page | Loose element | Source |
+| --- | --- | --- |
+| Board with pinned threads | "Pinned" and "Latest" labels | `pages/board_list.php` |
+| Board, page 1 and 2 | "Show older threads" / "Newer threads" links | `partials/page_navigation.php` via `board_list.php` |
+| Board, tag with no threads | the empty state (heading and links) | `pages/board_list.php` (`board-empty`) |
+| Recent | "Next" page link | `pages/recent.php` |
+| Front page | Zen strip thumbnails | `partials/zen_strip.php`: allowlisted (images; framing them is a design call) |
+
 ## Related, not the same problem
 
 - **Browser check** `/diagnostics/` renders in `templates/diagnostics.php` with no site theme at all (plain serif page). Its title and "More checks" line are loose, but the real gap is the missing layout.
