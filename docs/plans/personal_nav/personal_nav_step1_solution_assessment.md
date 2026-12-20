@@ -1,6 +1,6 @@
 > **Feature plan:** [Step 1](./personal_nav_step1_solution_assessment.md)
 
-Status: Step 1 written 2026-12-20, revised 2026-12-20 (maintainer answers); awaiting approval
+Status: Step 1 written 2026-12-20, revised 2026-12-20 (maintainer answers: no renaming yet, phone tab removal as a pre-cycle, no new mark yet); awaiting approval
 
 Debug mode: enabled (project marker `.railspike_debug_on`); [debug log](./personal_nav_debug_log.md)
 
@@ -27,7 +27,7 @@ Problem: everyone gets the default nav, so each nav change we ship moves things 
 - A personal copy uses the `nav-v1` format, as a list of sections with `Place:` set to `bar`, `menu` or `hidden`. It does not contain hrefs, so a copy can never point a link somewhere else.
 - A new default destination that's missing from someone's copy goes to the end of the You menu, never into their bar. A destination that's removed from the default disappears. Feature gates still apply, so a copy can't show anything the viewer isn't allowed to see.
 - Page HTML stays the same for every visitor. The copy is applied before first paint, the same way `data-nav-slots` is today. A browser without JavaScript gets the default nav.
-- Editing happens in Preferences, with move up/down, bar/menu/hidden, and "Back to default".
+- Editing happens in Preferences, with move up/down, bar/menu/hidden, and "Back to default". No renaming in this cycle.
 
 ## Concepts touched
 
@@ -81,7 +81,7 @@ This works the way `/layer.css` does: a cookie holds the copy, and the server an
 
 Questions for Step 2:
 
-1. Can you rename a label in your copy (change the text shown, e.g. "Users" to "People"; the link stays the same), or only move, place and hide items? *Open: the maintainer asked what renaming means; answer pending.*
+1. ~~Rename labels in your copy?~~ Answered 2026-12-20: renaming comes later. This cycle's copy only moves, places (bar or You menu) and hides items.
 2. ~~Phone tabs from the bar or from use?~~ Answered 2026-12-20: phone tabs are to be deprecated entirely (see Enhancement Requests).
 3. ~~A "new" mark for new default destinations?~~ Deferred 2026-12-20: hold off; decide later. Until then a new destination arrives at the end of the You menu with no mark.
 
@@ -89,5 +89,6 @@ Questions for Step 2:
 
 ## Enhancement Requests
 
-- 2026-12-20, maintainer: "I think the phone tabs can be deprecated, period." Disposition: proposed as its own cycle (removing [navigation slots](../../concepts/navigation_slots.md) touches the phone header, the head script and every icon set), not folded into this one. Effect here: this cycle doesn't need to reconcile a personal copy with earned phone tabs; once tabs go, a phone shows the same bar and You menu as the personal copy. Awaiting the maintainer's choice of separate cycle vs. folding in.
+- 2026-12-20, maintainer: "I think the phone tabs can be deprecated, period." Disposition (maintainer, 2026-12-20): a pre-cycle, done before this one. Removing [navigation slots](../../concepts/navigation_slots.md) touches the phone header, the head script and every icon set. Effect here: this cycle assumes phone tabs are gone, so a phone shows the same bar and You menu as the personal copy, and nothing has to reconcile a copy with earned tabs.
+- 2026-12-20, maintainer: renaming labels (changing the caption shown) comes later. Disposition: deferred, out of scope.
 - 2026-12-20, maintainer: hold off on a "new" mark for new default destinations; decide later. Disposition: deferred, out of scope.
