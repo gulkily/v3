@@ -1,6 +1,6 @@
 > **Feature plan:** [Step 1](./personal_nav_step1_solution_assessment.md)
 
-Status: Step 1 written 2026-12-20; awaiting approval
+Status: Step 1 written 2026-12-20, revised 2026-12-20 (maintainer answers); awaiting approval
 
 Debug mode: enabled (project marker `.railspike_debug_on`); [debug log](./personal_nav_debug_log.md)
 
@@ -81,12 +81,13 @@ This works the way `/layer.css` does: a cookie holds the copy, and the server an
 
 Questions for Step 2:
 
-1. Can you rename a label in your copy, or only move, place and hide items?
-2. With a personal copy, are your phone tabs taken from your bar items (fixed), or do they keep filling from use?
-3. Should a new default destination arrive silently at the end of the You menu, or get a quiet "new" mark until you open it once?
+1. Can you rename a label in your copy (change the text shown, e.g. "Users" to "People"; the link stays the same), or only move, place and hide items? *Open: the maintainer asked what renaming means; answer pending.*
+2. ~~Phone tabs from the bar or from use?~~ Answered 2026-12-20: phone tabs are to be deprecated entirely (see Enhancement Requests).
+3. ~~A "new" mark for new default destinations?~~ Deferred 2026-12-20: hold off; decide later. Until then a new destination arrives at the end of the You menu with no mark.
 
 *— Claude · 2026-12-20 UTC · Model: claude-opus-5-5*
 
 ## Enhancement Requests
 
-None yet.
+- 2026-12-20, maintainer: "I think the phone tabs can be deprecated, period." Disposition: proposed as its own cycle (removing [navigation slots](../../concepts/navigation_slots.md) touches the phone header, the head script and every icon set), not folded into this one. Effect here: this cycle doesn't need to reconcile a personal copy with earned phone tabs; once tabs go, a phone shows the same bar and You menu as the personal copy. Awaiting the maintainer's choice of separate cycle vs. folding in.
+- 2026-12-20, maintainer: hold off on a "new" mark for new default destinations; decide later. Disposition: deferred, out of scope.
