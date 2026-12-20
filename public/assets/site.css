@@ -3588,6 +3588,8 @@ section.music-page > a.music-listen .meta {
 [data-pi-scope] > .gallery-zoom,
 [data-pi-scope] > .layer-shortcuts,
 .users-page[data-pi-scope] > .board-toolbar { padding-right: 44px; }
+/* Inside the list card, themes that frame the toolbar as a strip (Word97, Midnight, Chicago) keep the π outside it. */
+.board-list__module[data-pi-scope] > .board-toolbar { margin-right: 44px; }
 .music-page[data-pi-scope] > .music-share { margin-right: 44px; }
 
 /* Three Taps room card (templates/partials/three_taps_room.php): its inline script decides before paint. */

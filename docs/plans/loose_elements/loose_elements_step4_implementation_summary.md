@@ -46,3 +46,25 @@ Branch: `feat/loose_elements`. Planning commits: Step 1 `ebfacb9e1`, Step 2 `1ed
 - Notes: deviation from the plan's wording (title in its own frame rather than inside the identity card), same outcome.
 
 *— Claude · 2026-12-20 UTC · Model: Claude Opus 5.5*
+
+## Stage 3 - Board and tag lists as one card
+
+**Original estimate: 0.15**
+**Retrospective: 0.12**
+
+- Changes:
+  - `templates/pages/board_list.php`: one card (`card stack board-list__module`) holds the toolbar, beginner shortcuts, empty state, Pinned and Latest labels, rows, page links and View query. The composer moved above the card (or stays below it when the site puts it at the bottom), so it stays its own card.
+  - The π scope moved from the section to the list card, since everything it reveals is in the list.
+  - `templates/pages/tags.php`: the toolbar is the top row of the tags card.
+  - `site.css`: inside the list card, the toolbar keeps 44 px clear of the π as a margin, so themes that frame the toolbar as a strip (Word97, Midnight, Chicago) don't run under it. Themes otherwise unchanged; their strip toolbars read as a toolbar inside a window.
+  - `board.php` (card board, QDB) untouched: not in the inventory.
+- Verification:
+  - Guard on `/`, `/threads/`, `?view=all`, page 2, an empty tag, and `/tags/`: 0 loose in Gloss Dark and Vaporgeist at 1280 and 390, both roles, π off and on.
+  - Screenshots checked by eye in nine themes (π off) and six (π on), plus 390 px in Gloss Dark and Word97.
+  - Browser checks passed: `dialog_pi.mjs`, `board_toolbar_align.mjs` (23 themes, both widths), `compose_layout_stability.mjs`, `board_compose_focus.mjs`.
+  - `./v3 test --smoke BoardListTest BoardListingQueryTest TagsIndexMemoryTest LocalAppSmokeTest`: 531 run, 531 passed. Full suite not run.
+- Notes:
+  - The composer now sits above the list's controls instead of between them and the rows. A pending new thread still lands at the top of the list (`browser_signing.js` looks for rows inside the composer's parent; checked by `board_compose_focus.mjs` publishing a thread).
+  - The pagination-error branch is dead code, now inside the card too.
+
+*— Claude · 2026-12-20 UTC · Model: Claude Opus 5.5*

@@ -1,12 +1,11 @@
 <section class="stack">
+  <article class="card tags-section-card">
 <?= $indent($partial('partials/board_toolbar.php', [
     'viewOptions' => $viewOptions,
     'sortOptions' => $sortOptions,
     'sortLabel' => $sortLabel,
     'tagsCurrent' => true,
-]), 1) ?>
-
-  <article class="card tags-section-card">
+]), 2) ?>
 <?php if ($tagGroups === []): ?>
     <p class="meta">No tags yet.</p>
 <?php else: ?>

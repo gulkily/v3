@@ -1,10 +1,16 @@
 <?php $composerAtBottom = ($composerPosition ?? 'top') === 'bottom'; ?>
-<section class="stack board-list"<?= \ForumRewrite\View\LayerSetting::active() ? ' data-pi-scope' : '' ?>>
-  <?= $partial('partials/dialog_pi.php', ['piId' => 'board']) ?>
+<section class="stack board-list">
 <?php if (($zenStrip ?? null) !== null): ?>
 <?= $indent($partial('partials/zen_strip.php', $zenStrip), 1) ?>
 <?php endif; ?>
 <?= $indent($partial('partials/visitor_intro.php', []), 1) ?>
+<?php $composer = $partial('partials/board_thread_composer.php', ['pendingThreadPosition' => $composerAtBottom ? 'top' : 'after']); ?>
+<?php if (!$composerAtBottom): ?>
+<?= $composer ?>
+<?php endif; ?>
+<?php // One module for the list: its controls, rows, page links and query, never loose on the page (loose_elements). The π belongs to it. ?>
+  <div class="card stack board-list__module"<?= \ForumRewrite\View\LayerSetting::active() ? ' data-pi-scope' : '' ?>>
+  <?= $partial('partials/dialog_pi.php', ['piId' => 'board']) ?>
 <?php if ($boardControls ?? true): ?>
 <?= $indent($partial('partials/board_toolbar.php', [
     'viewOptions' => $viewOptions,
@@ -17,10 +23,6 @@
 <?php endif; ?>
 <?php if (!empty($layeredInterfaceEnabled) && !($isQdbInstance ?? false) && ($boardControls ?? true)): ?>
 <?= $indent($partial('partials/layer_shortcuts.php', ['layerBeginnerOffHref' => $layerBeginnerOffHref, 'view' => $view, 'sort' => $sort, 'tag' => $tag ?? '']), 1) ?>
-<?php endif; ?>
-<?php $composer = $partial('partials/board_thread_composer.php', ['pendingThreadPosition' => $composerAtBottom ? 'top' : 'after']); ?>
-<?php if (!$composerAtBottom): ?>
-<?= $composer ?>
 <?php endif; ?>
 <?php if ($paginationError !== null): ?>
   <p class="board-list__error" role="alert"><?= $e($paginationError) ?></p>
@@ -63,12 +65,13 @@
   </div>
 <?php endif; ?>
 <?= $indent($partial('partials/page_navigation.php', ['pagination' => $pagination, 'paginationLabel' => 'Board pages', 'previousLabel' => 'Newer threads', 'nextLabel' => 'Show older threads']), 1) ?>
-<?php if ($composerAtBottom): ?>
-<?= $composer ?>
-<?php endif; ?>
 <?php if (!empty($listingQuery)): ?>
   <footer class="listing-query-footer<?= \ForumRewrite\View\LayerSetting::cls('advanced') ?>">
 <?= $partial('partials/query_action.php', $listingQuery) ?>
   </footer>
+<?php endif; ?>
+  </div>
+<?php if ($composerAtBottom): ?>
+<?= $composer ?>
 <?php endif; ?>
 </section>
