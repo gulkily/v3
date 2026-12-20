@@ -994,3 +994,4 @@ and repair its navigation and affected references. See the
 - [Deploy button contrast](deploy_button_contrast/deploy_button_contrast_one_shot.md)
 - [Quill report path note](quill_report_path_note/quill_report_path_note_one_shot.md) — one-shot: a Quill trouble report says when local paths were removed as `[path]` (PF-20261129-B07, Dec 2026).
 - [Nav definition file](nav_definition/nav_definition_one_shot.md) — one-shot with approval: the app nav (which links, order, labels, bar or You menu) is read from `resources/nav.txt` with a contract test; no visible change. First slice of the stable UI idea (Dec 2026).
+- [Plain reaction errors](plain_reaction_errors/plain_reaction_errors_one_shot.md) — one-shot: a refused reaction shows a plain sentence with a closed Details and Copy (code and original words), and the reaction APIs return `error`, `error_code`, `error_detail` (Dec 2026).
