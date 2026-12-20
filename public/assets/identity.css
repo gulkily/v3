@@ -4,6 +4,17 @@
 .account-key-header h1 {
   margin-bottom: 0.4rem;
 }
+/* The Account title sits in a frame of its own, like the cards below it, instead of on the page
+   background (loose_elements). Themes that turn it into a window title bar override this. */
+.account-page > .account-key-header {
+  padding: 0.9rem 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+  background: var(--panel);
+}
+.account-page > .account-key-header h1 {
+  margin: 0;
+}
 .root-approval-key {
   font-weight: 700;
   word-break: break-all;
@@ -191,6 +202,24 @@
 }
 .account-key-advanced > div {
   margin-top: 1rem;
+}
+/* On the Account page, Advanced is one framed group like the rows above it, with a row-height
+   summary, so none of its links or key tools sit on the page background (loose_elements). */
+.account-page > .account-key-advanced {
+  padding-top: 0;
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+  background: var(--panel);
+}
+.account-page > .account-key-advanced summary {
+  display: flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0.35rem 1rem;
+}
+.account-page > .account-key-advanced > div {
+  margin-top: 0;
+  padding: 0.25rem 1rem 1rem;
 }
 .account-key-advanced-actions > button,
 .account-key-viewer-copy {

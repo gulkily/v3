@@ -28,3 +28,21 @@ Branch: `feat/loose_elements`. Planning commits: Step 1 `ebfacb9e1`, Step 2 `1ed
 - Estimate details: original scope as planned; uncertainty about the fixture resolved by seeding through `quill.py`.
 
 *— Claude · 2026-12-20 UTC · Model: Claude Opus 5.5*
+
+## Stage 2 - Account title and Advanced in frames
+
+**Original estimate: 0.10**
+**Retrospective: 0.08**
+
+- Changes:
+  - `identity.css`: on the Account page, the title header and the Advanced disclosure get the same frame as the account groups (line, panel, rounded corners, row-height summary, inset body).
+  - Word97, Chicago and Midnight had already done this per theme; their duplicated layout rules are removed. Their own colours, title bars and bevels stay.
+  - No template change: the title gets a frame of its own instead of moving into the identity card. That card has guest and member variants, and three themes already draw the header as a window title bar above it.
+- Verification:
+  - Guard on `/account/key/`: 0 loose in Gloss Dark and Vaporgeist at 1280 and 390, guest and operator, π off and on; 0 in Word97, Chicago, Midnight, Ochre, Bubblegum and Light at 1280.
+  - Screenshots with only Advanced open (the reported view) in six themes, checked by eye.
+  - `./v3 test --smoke ProfilePublicDetailsTest Word97ThemeCoverageTest`: 533 run, 533 passed.
+  - `tests/browser/account_states.mjs` passed. Full suite not run.
+- Notes: deviation from the plan's wording (title in its own frame rather than inside the identity card), same outcome.
+
+*— Claude · 2026-12-20 UTC · Model: Claude Opus 5.5*
