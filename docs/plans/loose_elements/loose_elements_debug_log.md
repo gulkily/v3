@@ -7,3 +7,10 @@
 - Missing or unclear: Step 1 caps length near 600 words while the request asked for a comprehensive list; resolved by putting the list in a companion inventory file.
 - Method: local instance (`./v3 start`, site `zenmemes`, flags on), seeded through `quill.py`, root key seeded with `./v3 approval seed`; a Playwright script (kept outside the repo) checked 55 routes in two themes, two widths, guest and operator, with π on and off. Screenshots checked by eye.
 - Server could not reach zenmemes.com from the workspace, so `import-instance` was not used; the seed is small.
+
+## Step 2 (2026-12-20)
+
+- Approved Step 1 committed as `ebfacb9e1` on `feat/loose_elements` and pushed (main push had been blocked; the branch carries the plans).
+- Instructions read: `docs/workflow/step2_feature_description.md`, approval commit gate.
+- Step 1's two questions were unanswered; Step 2 states defaults (toolbar inside the list module; nav-duplicating back links removed per AGENTS.md UI copy, others moved in).
+- Found while reading `board_list.php`: empty, error, pagination and Pinned/Latest states weren't in the seed; added as a risk and a guard-fixture requirement.
