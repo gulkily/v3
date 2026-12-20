@@ -226,9 +226,40 @@
     outboxNotices.set(node, notices);
   }
 
-  function outboxNoticeLabel(button, tag) {
-    const label = String(button.textContent || "").trim() || (tag.charAt(0).toUpperCase() + tag.slice(1));
-    return `${label} is saved in your Outbox and will be sent automatically.`;
+  // A reaction safely in the Outbox is still on its way, not a failure: the status line says
+  // only this, in the muted "pending" kind; why it is waiting goes in Details.
+  const pendingSendText = "Sending…";
+
+  function outboxNoticeLabel() {
+    return pendingSendText;
+  }
+
+  // While this page's own request for an Outbox item is running, it holds a lock named for
+  // the item, so an Outbox pass (here or in another tab) does not take the "sending" item for
+  // an interrupted one and send it a second time. Keep the name in step with outbox_sender.js.
+  async function holdInFlight(item) {
+    const locks = typeof navigator !== "undefined" && navigator.locks && typeof navigator.locks.request === "function";
+    if (!item || !item.id || !locks) return () => {};
+    let release = () => {};
+    await new Promise((granted) => {
+      navigator.locks.request(`forum-outbox-in-flight:${item.id}`, () => new Promise((done) => {
+        release = done;
+        granted();
+      })).catch(() => granted());
+    });
+    return release;
+  }
+
+  // Shows "Sending…" if the server has not answered after a short wait; stop() cancels it.
+  function quietAfterWait(node, outboxItem) {
+    if (!outboxItem || typeof setTimeout !== "function") return { stop() {} };
+    const timer = setTimeout(() => setFeedback(node, pendingSendText, "pending"), reactionQuietAfterMs);
+    return { stop() { clearTimeout(timer); } };
+  }
+
+  function pendingSendDetails(feedback) {
+    return [feedback.message, feedback.technicalDetails, "Saved in your Outbox; it will be sent automatically."]
+      .filter(Boolean).join("\n");
   }
 
   // Called after each Outbox pass: an accepted reaction item is removed from storage,
@@ -824,7 +855,10 @@
     return { canonical_record: record, detached_signature: await signing.signCanonicalRecord(record) };
   }
 
-  const reactionFetchTimeoutMs = 20000;
+  // A slow request keeps going in the background; the Outbox takes over only after this.
+  const reactionFetchTimeoutMs = 60000;
+  // With no answer by then, the status line turns to the quiet "Sending…" (the tap never waits).
+  const reactionQuietAfterMs = 2000;
   const outboxRetryDelaysMs = [15000, 30000, 60000, 120000, 300000];
   let outboxRetryTimer = null;
   let outboxRetryAttempt = 0;
@@ -1136,7 +1170,7 @@
       const tag = button.getAttribute("data-tag") || "";
       const appliedLabel = button.getAttribute("data-applied-label") || "Applied";
       const operationKey = reactionOperationKey("thread", threadId, tag);
-      const noticeText = outboxNoticeLabel(button, tag);
+      const noticeText = outboxNoticeLabel();
       const timing = startActionTiming("apply_thread_tag");
       if (!beginPendingReaction(operationKey)) {
         completeActionTiming(timing, "ignored_pending");
@@ -1150,14 +1184,19 @@
       button.disabled = true;
 
       let outboxItem = null;
+      let releaseInFlight = () => {};
+      let quiet = { stop() {} };
       try {
         outboxItem = outboxAvailable() ? await enqueueReaction("thread", threadId, tag) : null;
+        releaseInFlight = await holdInFlight(outboxItem);
         await ensureReactionIdentity(root, feedbackNode, timing);
         setOptimisticThreadReactionState(button, scoreNode, tag, appliedLabel, previousState);
         setFeedback(feedbackNode, "Saving tag...", "ok");
         markFirstFeedback(timing);
         markActionTiming(timing, "forum_fetch_start");
+        quiet = quietAfterWait(feedbackNode, outboxItem);
         const result = await applyThreadTag(threadId, tag);
+        quiet.stop();
         markActionTiming(timing, "forum_response_received");
         const text = result.text;
         timing.serverTiming = result.serverTiming;
@@ -1199,6 +1238,7 @@
           : `Already ${appliedLabel.toLowerCase()}.`;
         setFeedback(feedbackNode, confirmationMessage, "ok");
       } catch (error) {
+        quiet.stop();
         if (outboxItem) await settleReaction(outboxItem, error);
         const queued = Boolean(outboxItem && error && error.retryable);
         if (queued) {
@@ -1210,14 +1250,10 @@
         timing.errorKind = error instanceof Error && error.name ? error.name : "error";
         const feedback = feedbackFromError(error, "Unable to apply tag.");
         if (queued) {
-          feedback.message = `${feedback.message} Saved in your Outbox; it will be sent automatically.`;
+          setFeedback(feedbackNode, pendingSendText, "pending", { technicalDetails: pendingSendDetails(feedback) });
+        } else {
+          setFeedback(feedbackNode, feedback.message, "error", { technicalDetails: feedback.technicalDetails });
         }
-        setFeedback(
-          feedbackNode,
-          feedback.message,
-          "error",
-          { technicalDetails: feedback.technicalDetails }
-        );
         if (queued) {
           addOutboxNotice(feedbackNode, outboxItem.id, noticeText, function (accepted, item) {
             if (!accepted) {
@@ -1234,6 +1270,8 @@
         }
         completeActionTiming(timing, "error");
       } finally {
+        quiet.stop();
+        releaseInFlight();
         clearPendingReaction(operationKey);
       }
     });
@@ -1314,7 +1352,7 @@
       const tag = button.getAttribute("data-tag") || "";
       const appliedLabel = button.getAttribute("data-applied-label") || "Applied";
       const operationKey = reactionOperationKey("post", postId, tag);
-      const noticeText = outboxNoticeLabel(button, tag);
+      const noticeText = outboxNoticeLabel();
       const timing = startActionTiming("apply_post_tag");
       if (!beginPendingReaction(operationKey)) {
         completeActionTiming(timing, "ignored_pending");
@@ -1328,14 +1366,19 @@
       button.disabled = true;
 
       let outboxItem = null;
+      let releaseInFlight = () => {};
+      let quiet = { stop() {} };
       try {
         outboxItem = outboxAvailable() ? await enqueueReaction("post", postId, tag) : null;
+        releaseInFlight = await holdInFlight(outboxItem);
         await ensureReactionIdentity(root, feedbackNode, timing);
         setOptimisticPostReactionState(button, appliedLabel);
         setFeedback(feedbackNode, "Saving tag...", "ok");
         markFirstFeedback(timing);
         markActionTiming(timing, "forum_fetch_start");
+        quiet = quietAfterWait(feedbackNode, outboxItem);
         const result = await applyPostTag(postId, tag);
+        quiet.stop();
         markActionTiming(timing, "forum_response_received");
         const text = result.text;
         timing.serverTiming = result.serverTiming;
@@ -1385,6 +1428,7 @@
         markActionTiming(timing, "forum_reconcile_complete");
         completeActionTiming(timing, "ok");
       } catch (error) {
+        quiet.stop();
         if (outboxItem) await settleReaction(outboxItem, error);
         const queued = Boolean(outboxItem && error && error.retryable);
         if (queued && !isStateButton(button)) {
@@ -1396,14 +1440,10 @@
         timing.errorKind = error instanceof Error && error.name ? error.name : "error";
         const feedback = feedbackFromError(error, "Unable to apply tag.");
         if (queued) {
-          feedback.message = `${feedback.message} Saved in your Outbox; it will be sent automatically.`;
+          setFeedback(feedbackNode, pendingSendText, "pending", { technicalDetails: pendingSendDetails(feedback) });
+        } else {
+          setFeedback(feedbackNode, feedback.message, "error", { technicalDetails: feedback.technicalDetails });
         }
-        setFeedback(
-          feedbackNode,
-          feedback.message,
-          "error",
-          { technicalDetails: feedback.technicalDetails }
-        );
         if (queued) {
           addOutboxNotice(feedbackNode, outboxItem.id, noticeText, function (accepted, item) {
             if (!accepted) {
@@ -1428,6 +1468,8 @@
         }
         completeActionTiming(timing, "error");
       } finally {
+        quiet.stop();
+        releaseInFlight();
         clearPendingReaction(operationKey);
       }
     });

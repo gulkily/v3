@@ -43,6 +43,9 @@
 .thread-reaction-feedback[data-kind="error"] {
   color: var(--status-error);
 }
+.thread-reaction-feedback[data-kind="pending"] {
+  color: var(--ink-soft);
+}
 .post-card-actions {
   align-items: baseline;
   margin-top: 1rem;

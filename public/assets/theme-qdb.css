@@ -157,10 +157,11 @@
   margin-top: 0.6rem;
 }
 
-/* Routine vote status ("Saving tag...", identity progress) truncates instead of
+/* Routine vote status ("Saving tag...", "Sending…", identity progress) truncates instead of
    wrapping so a compact quote card keeps its size. Errors (data-kind="error")
    keep normal wrapping so their full text shows. */
-:root[data-theme="qdb"] .quote-card-reaction-feedback[data-kind="ok"] {
+:root[data-theme="qdb"] .quote-card-reaction-feedback[data-kind="ok"],
+:root[data-theme="qdb"] .quote-card-reaction-feedback[data-kind="pending"] {
   margin: 0;
   font-size: inherit;
   line-height: inherit;

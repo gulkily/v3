@@ -994,3 +994,4 @@ and repair its navigation and affected references. See the
 - [Deploy button contrast](deploy_button_contrast/deploy_button_contrast_one_shot.md)
 - [Quill report path note](quill_report_path_note/quill_report_path_note_one_shot.md) — one-shot: a Quill trouble report says when local paths were removed as `[path]` (PF-20261129-B07, Dec 2026).
 - [Nav definition file](nav_definition/nav_definition_one_shot.md) — one-shot with approval: the app nav (which links, order, labels, bar or You menu) is read from `resources/nav.txt` with a contract test; no visible change. First slice of the stable UI idea (Dec 2026).
+- [Calm slow reactions](slow_reaction/slow_reaction_step1_solution_assessment.md) — staged: a like or other reaction the server is slow to record shows a quiet "Sending…" after about two seconds instead of a red error after 20; implemented on `feat/slow-reaction`, Option B; iPhone check pending after deploy (Dec 2026).
