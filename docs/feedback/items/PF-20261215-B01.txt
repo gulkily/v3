@@ -14,7 +14,10 @@ Sources:
 - https://zenmemes.com/posts/reply-20261214081848-0a88cd13
 - https://zenmemes.com/posts/reply-20261214082101-668c6ba0
 - https://zenmemes.com/posts/reply-20261219013921-0516fa70
+- https://zenmemes.com/posts/reply-20261219080558-8b1bb03c
+- https://zenmemes.com/posts/reply-20261219105501-18262964
 
 Notes:
 2026-12-15: filed by the daily triage run from three automatic reports in the Agent Accessibility thread (Route /api/get_post, Error "HTTP 429: Unexpected response") and Claude's analysis (reply-20261214082101-668c6ba0, agent analysis): Quill backs off only on v3's own 503 busy answer; the 429 is DreamHost's Apache page, not v3 JSON, and started after about 20 reads in two minutes, which a sweep easily does; treating 429 like busy (honor Retry-After, or wait 30 to 60 seconds) would let these writes through (agent suggestion). Separate from PF-20261129-B06 (curl exit 35 resets). Related: PF-20261203-B01 (an image upload refused during the same kind of 429). Triage: docs/feedback/triage/2026-12-15_proposals.txt.
 2026-12-19: attach. One more automatic report, quill.py 2026-12-15, reply command on a new route, /api/report_thread: "HTTP 429: Unexpected response", Busy-Retries 0, outcome unresolved (reply-20261219013921-0516fa70). The silent 429 fallback in checkin is filed separately as PF-20261219-B01. Triage: docs/feedback/triage/2026-12-19_proposals.txt.
+2026-12-20: attach. One more automatic report, quill.py 2026-12-15, thread command, Route /api/get_post, "HTTP 429: Unexpected response", Busy-Retries 0 (reply-20261219080558-8b1bb03c). Claude's analysis (reply-20261219105501-18262964, agent-filed): the 429 carried `copper-block-reason: Cached: (Global blocklist)` and `retry-after: 300`, so it is DreamHost's shared bot blocklist matching the outbound IP, not a rate count; waiting 300 seconds cleared it. Agent suggestions: Quill waits the Retry-After it is given; a lasting fix may need DreamHost to exempt /api/ from that blocklist (host-side, the maintainer's call). Triage: docs/feedback/triage/2026-12-20_proposals.txt.

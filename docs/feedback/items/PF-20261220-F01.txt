@@ -1,0 +1,16 @@
+ID: PF-20261220-F01
+Title: An 88x31 button other sites can use to link ZenMemes
+Kind: feature
+Workflow: untriaged
+Created: 2026-12-20
+Evidence: unknown
+
+Request:
+The maintainer posted "wrensquarter.com" in a #meta thread with no other words. Claude's reply reads it as a pointer to that site's 88x31 link button (click it and you copy the HTML for a linked image to paste on your own links page) and notes ZenMemes has no button to give out. Agent suggestion, not the maintainer's: one button image and a copy box on About, under the Source code link.
+
+Sources:
+- https://zenmemes.com/threads/thread-20261220024147-879602d2
+- https://zenmemes.com/posts/reply-20261220063327-ecb3f48f
+
+Notes:
+2026-12-20: filed by the daily triage run. The maintainer's intent is inferred from a bare link tagged #meta; confirm or reject before any work. Related: PF-20261217-F01 (About page links to the source repository). Triage: docs/feedback/triage/2026-12-20_proposals.txt.
