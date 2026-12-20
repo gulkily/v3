@@ -65,7 +65,7 @@ Planning commit: `ba8516f`.
 - 2026-12-20: plan written; planning commit `ba8516f`.
 - 2026-12-20: approved ("approved phone_tab_removal").
 
-- 2026-12-20: implemented. Changes below; completion commit pending.
+- 2026-12-20: implemented; completion commit `0a728ac`; PR #715 opened.
 
 ## Changes
 
