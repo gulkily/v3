@@ -16,7 +16,11 @@
       || message.indexOf("network connection was lost") !== -1;
   }
 
+  // A reaction refusal carries the server's stable code; decide by it, not by its wording.
+  var refusalStates = { signature: "needs_attention", operator_only: "needs_attention", wrong_target: "conflicted", not_a_quote: "conflicted" };
+
   function failureState(error) {
+    if (error && error.refusalCode) return refusalStates[error.refusalCode] || "rejected";
     var message = String(error && error.message ? error.message : error || "Unable to send this Outbox item.");
     var lower = message.toLowerCase();
     if (isOffline(error)) return "waiting_for_connection";
@@ -200,7 +204,8 @@
       var failure = window.forumOutbox.transition(
         sendingItem,
         failureState(error),
-        outcome(String(error && error.message ? error.message : error || "Unable to send this Outbox item."))
+        outcome(String(error && error.message ? error.message : error || "Unable to send this Outbox item."),
+          error && error.technicalDetails ? { details: error.technicalDetails } : null)
       );
       return window.forumOutboxStorage.save(failure).then(function () { return failure; });
     });

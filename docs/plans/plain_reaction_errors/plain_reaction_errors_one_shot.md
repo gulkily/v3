@@ -10,7 +10,7 @@ Extended estimates: disabled
 
 **Cycle estimate: 0.30 (intake, after reading `TagApiController` and the reaction error path in `thread_reactions.js`)**
 
-Status: planned; next permitted action: implement.
+Status: implemented and verified locally; PR open; next permitted action: maintainer review.
 
 Storage changes: none
 
@@ -49,12 +49,31 @@ Concepts touched: none.
 
 ## Verification and recovery plan
 
-`./v3 test --smoke ReactionRefusalTest ReactionOutboxTest ReactionSendOrderTest FailureDetailsTest` plus `node tests/browser/post_reaction_feedback.mjs`; a phone-width screenshot of a refused like. Full suite not run. Recovery: revert the PR (no storage or data change).
+`./v3 test --smoke ReactionRefusalTest ReactionOutboxTest ReactionSendOrderTest FailureDetailsTest` plus `node tests/browser/post_reaction_feedback.mjs` and the new `node tests/browser/reaction_refusal.mjs` (phone width, closed Details, Copy, cleared on the next tap). Full suite not run. Recovery: revert the PR (no storage or data change).
 
 Starting revision and branch: `origin/main` `f7421e1bd`; branch `fix/plain-reaction-errors`.
 
-Planning commit: pending.
+Planning commit: `c5a7f190d`.
 
 ## Dated execution history
 
-- 2026-12-20: record written.
+- 2026-12-20: record written; planning commit `c5a7f190d`.
+- 2026-12-20: `ReactionRefusal` (new) maps the reaction refusals to a code and a plain sentence; unknown ones keep their words with code `refused`. `TagApiController`'s three catches return `error`, `error_code`, `error_detail`. Checked first that nothing matches on the old wording (Quill, `outbox_sender.js`, docs, tests that call the writer directly are unaffected).
+- 2026-12-20: `thread_reactions.js`: a refusal carries `step`, `error_code`, `server_error` into Details; the line's own "details" link is replaced by `ForumFailureDetails.show()`, which a watcher clears when the line is hidden or rewritten. The Outbox keeps a refused resend's details on its outcome, and `outbox_sender.js` classifies a reaction refusal by its code (signature and operator_only: needs attention; wrong_target and not_a_quote: conflicted) instead of by its wording, which this change rewrote.
+- 2026-12-20: addition found while verifying: the shared Details had no styling, so its text ran off a phone screen when opened (affects every use of `ForumFailureDetails`). Added a small rule in `site.css` so it wraps and takes the full row under post actions.
+- Limitation: Tools → Outbox still shows only an item's message, not the stored details.
+
+## Outcome
+
+Delivered as planned, plus the Details wrapping rule. Storage changes: none.
+
+## Verification
+
+- passed: `./v3 test --smoke ReactionRefusalTest ReactionOutboxTest ReactionSendOrderTest FailureDetailsTest OfflineOutboxSendTest` (548 run, 548 passed). Full suite not run.
+- passed: `CHROMIUM_PATH=/usr/bin/google-chrome node tests/browser/reaction_refusal.mjs` and `node tests/browser/post_reaction_feedback.mjs`.
+- pending: a refusal on zenmemes.com after deploy (hard to trigger on purpose; the operator-only case is the easiest, from a non-operator key on qdb).
+- inapplicable: schema and migrations (none changed).
+
+## Study history
+
+2026-12-20 — Intake **0.30**; closeout **0.35** (the Outbox classification and the shared Details wrapping were additions found while working). Single exposed Claude rater.
