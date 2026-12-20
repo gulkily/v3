@@ -8,7 +8,7 @@ Storage changes: ⚠ NEW CANONICAL RECORD FAMILY `records/post-authors/` (one sm
 
 Effort study: `railspike-effort` / `v3/guest_post_author`, standing enrollment under protocol P2, reference R1 ([ledger](../effort_ledger/guest_post_author.md))
 
-Status: approved by the maintainer 2026-12-20 ("Approved."); technically complete on `feat/guest_post_author`, pushed for review. Not merged or deployed. Next action: maintainer review, merge, deploy, then turn on `FORUM_POST_AUTHOR_DIRECTIVE_ENABLED` for zenmemes.com.
+Status: approved by the maintainer 2026-12-20 ("Approved."); technically complete on `feat/guest_post_author`, PR #712 open for review. Not merged or deployed. Next action: maintainer review, merge, deploy, then turn on `FORUM_POST_AUTHOR_DIRECTIVE_ENABLED` for zenmemes.com.
 
 ## Request and authorization
 
