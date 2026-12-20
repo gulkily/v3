@@ -77,9 +77,9 @@ let clickHandler = null;
 let respond = null;
 const retryTimers = [];
 const realSetTimeout = setTimeout;
-// The Outbox retry (15 s and up) is captured so the test can fire it; the 20 s fetch abort timer never fires.
+// The Outbox retry (15 s and up) is captured so the test can fire it; the 60 s fetch abort timer never fires.
 global.setTimeout = function (callback, delay) {
-  if (delay === 20000) return 0;
+  if (delay === 60000) return 0;
   if (delay >= 10000) { retryTimers.push(callback); return 0; }
   return realSetTimeout(callback, delay);
 };

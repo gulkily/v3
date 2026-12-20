@@ -234,6 +234,29 @@
     return pendingSendText;
   }
 
+  // While this page's own request for an Outbox item is running, it holds a lock named for
+  // the item, so an Outbox pass (here or in another tab) does not take the "sending" item for
+  // an interrupted one and send it a second time. Keep the name in step with outbox_sender.js.
+  async function holdInFlight(item) {
+    const locks = typeof navigator !== "undefined" && navigator.locks && typeof navigator.locks.request === "function";
+    if (!item || !item.id || !locks) return () => {};
+    let release = () => {};
+    await new Promise((granted) => {
+      navigator.locks.request(`forum-outbox-in-flight:${item.id}`, () => new Promise((done) => {
+        release = done;
+        granted();
+      })).catch(() => granted());
+    });
+    return release;
+  }
+
+  // Shows "Sending…" if the server has not answered after a short wait; stop() cancels it.
+  function quietAfterWait(node, outboxItem) {
+    if (!outboxItem || typeof setTimeout !== "function") return { stop() {} };
+    const timer = setTimeout(() => setFeedback(node, pendingSendText, "pending"), reactionQuietAfterMs);
+    return { stop() { clearTimeout(timer); } };
+  }
+
   function pendingSendDetails(feedback) {
     return [feedback.message, feedback.technicalDetails, "Saved in your Outbox; it will be sent automatically."]
       .filter(Boolean).join("\n");
@@ -832,7 +855,10 @@
     return { canonical_record: record, detached_signature: await signing.signCanonicalRecord(record) };
   }
 
-  const reactionFetchTimeoutMs = 20000;
+  // A slow request keeps going in the background; the Outbox takes over only after this.
+  const reactionFetchTimeoutMs = 60000;
+  // With no answer by then, the status line turns to the quiet "Sending…" (the tap never waits).
+  const reactionQuietAfterMs = 2000;
   const outboxRetryDelaysMs = [15000, 30000, 60000, 120000, 300000];
   let outboxRetryTimer = null;
   let outboxRetryAttempt = 0;
@@ -1158,14 +1184,19 @@
       button.disabled = true;
 
       let outboxItem = null;
+      let releaseInFlight = () => {};
+      let quiet = { stop() {} };
       try {
         outboxItem = outboxAvailable() ? await enqueueReaction("thread", threadId, tag) : null;
+        releaseInFlight = await holdInFlight(outboxItem);
         await ensureReactionIdentity(root, feedbackNode, timing);
         setOptimisticThreadReactionState(button, scoreNode, tag, appliedLabel, previousState);
         setFeedback(feedbackNode, "Saving tag...", "ok");
         markFirstFeedback(timing);
         markActionTiming(timing, "forum_fetch_start");
+        quiet = quietAfterWait(feedbackNode, outboxItem);
         const result = await applyThreadTag(threadId, tag);
+        quiet.stop();
         markActionTiming(timing, "forum_response_received");
         const text = result.text;
         timing.serverTiming = result.serverTiming;
@@ -1207,6 +1238,7 @@
           : `Already ${appliedLabel.toLowerCase()}.`;
         setFeedback(feedbackNode, confirmationMessage, "ok");
       } catch (error) {
+        quiet.stop();
         if (outboxItem) await settleReaction(outboxItem, error);
         const queued = Boolean(outboxItem && error && error.retryable);
         if (queued) {
@@ -1238,6 +1270,8 @@
         }
         completeActionTiming(timing, "error");
       } finally {
+        quiet.stop();
+        releaseInFlight();
         clearPendingReaction(operationKey);
       }
     });
@@ -1332,14 +1366,19 @@
       button.disabled = true;
 
       let outboxItem = null;
+      let releaseInFlight = () => {};
+      let quiet = { stop() {} };
       try {
         outboxItem = outboxAvailable() ? await enqueueReaction("post", postId, tag) : null;
+        releaseInFlight = await holdInFlight(outboxItem);
         await ensureReactionIdentity(root, feedbackNode, timing);
         setOptimisticPostReactionState(button, appliedLabel);
         setFeedback(feedbackNode, "Saving tag...", "ok");
         markFirstFeedback(timing);
         markActionTiming(timing, "forum_fetch_start");
+        quiet = quietAfterWait(feedbackNode, outboxItem);
         const result = await applyPostTag(postId, tag);
+        quiet.stop();
         markActionTiming(timing, "forum_response_received");
         const text = result.text;
         timing.serverTiming = result.serverTiming;
@@ -1389,6 +1428,7 @@
         markActionTiming(timing, "forum_reconcile_complete");
         completeActionTiming(timing, "ok");
       } catch (error) {
+        quiet.stop();
         if (outboxItem) await settleReaction(outboxItem, error);
         const queued = Boolean(outboxItem && error && error.retryable);
         if (queued && !isStateButton(button)) {
@@ -1428,6 +1468,8 @@
         }
         completeActionTiming(timing, "error");
       } finally {
+        quiet.stop();
+        releaseInFlight();
         clearPendingReaction(operationKey);
       }
     });
