@@ -994,3 +994,4 @@ and repair its navigation and affected references. See the
 - [Deploy button contrast](deploy_button_contrast/deploy_button_contrast_one_shot.md)
 - [Quill report path note](quill_report_path_note/quill_report_path_note_one_shot.md) — one-shot: a Quill trouble report says when local paths were removed as `[path]` (PF-20261129-B07, Dec 2026).
 - [Nav definition file](nav_definition/nav_definition_one_shot.md) — one-shot with approval: the app nav (which links, order, labels, bar or You menu) is read from `resources/nav.txt` with a contract test; no visible change. First slice of the stable UI idea (Dec 2026).
+- [Personal nav](personal_nav/personal_nav_step1_solution_assessment.md) — staged: each person keeps their own copy of the nav (order, bar or You menu, hidden) while the default keeps changing; Step 1 written 2026-12-20, awaiting approval. Second slice of the stable UI idea.

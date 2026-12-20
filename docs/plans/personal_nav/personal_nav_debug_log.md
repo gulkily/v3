@@ -1,0 +1,18 @@
+# personal_nav debug log
+
+## 2026-12-20T19:50Z — Step 1 written
+
+*— Claude · 2026-12-20 UTC · Model: claude-opus-5-5*
+
+**Necessary/useful instructions**
+- `AGENTS.md`, Storage changes line on every option: it forced a clear statement that Option B's latest-copy lookup could become a read-model change. Retain.
+- `docs/concepts/navigation_slots.md` boundary (server HTML identical for every viewer): it ruled out a server-rendered personal nav and shaped the rules common to every option. Retain.
+
+**Redundant/unnecessary instructions**
+- No supported findings.
+
+**Inapplicable instructions**
+- Step 1 "/new or /clear" reminder: the conversation held earlier discussion, so the reminder is given once in the handoff.
+
+**Uncertain assessments**
+- Intake estimate was recorded after reading the nav code, not before; noted in the ledger.
