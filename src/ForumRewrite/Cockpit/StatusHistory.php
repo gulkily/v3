@@ -123,32 +123,12 @@ final class StatusHistory
     /** @param array<string, string> $fields */
     private static function block(array $fields): string
     {
-        $lines = [];
-        foreach ($fields as $label => $value) {
-            $value = trim(str_replace(["\r", "\n"], ' ', $value));
-            $lines[] = $label . ': ' . ($value === '' ? '-' : $value);
-        }
-
-        return implode("\n", $lines) . "\n\n";
+        return \ForumRewrite\Support\BlockLog::format($fields);
     }
 
     /** @return list<array<string, string>> */
     private static function blocks(string $text): array
     {
-        $blocks = [];
-        foreach (preg_split('/\n\s*\n/', trim($text)) ?: [] as $chunk) {
-            $fields = [];
-            foreach (explode("\n", $chunk) as $line) {
-                $parts = explode(': ', $line, 2);
-                if (count($parts) === 2) {
-                    $fields[trim($parts[0])] = trim($parts[1]);
-                }
-            }
-            if ($fields !== []) {
-                $blocks[] = $fields;
-            }
-        }
-
-        return $blocks;
+        return \ForumRewrite\Support\BlockLog::parse($text);
     }
 }

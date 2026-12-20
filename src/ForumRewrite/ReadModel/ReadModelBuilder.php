@@ -71,7 +71,22 @@ final class ReadModelBuilder
         SignatureCheckCache::useBeside($databasePath);
     }
 
+    /** Builds the read model at databasePath, recording why and how long in RebuildLog. */
     public function rebuild(): void
+    {
+        $log = new RebuildLog($this->databasePath);
+        $startedAt = hrtime(true);
+        $log->started($this->rebuildReason, $this->databasePath, $this->resumable);
+        try {
+            $this->rebuildPhases();
+        } catch (\Throwable $error) {
+            $log->finished($this->rebuildReason, $this->databasePath, (hrtime(true) - $startedAt) / 1e6, $this->attempt, get_class($error) . ': ' . $error->getMessage());
+            throw $error;
+        }
+        $log->finished($this->rebuildReason, $this->databasePath, (hrtime(true) - $startedAt) / 1e6, $this->attempt);
+    }
+
+    private function rebuildPhases(): void
     {
         $databaseDir = dirname($this->databasePath);
         if (!is_dir($databaseDir)) {

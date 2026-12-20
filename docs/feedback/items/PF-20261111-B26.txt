@@ -18,3 +18,4 @@ Notes:
 Intake: docs/feedback/triage/2026-11-11_proposals.txt (approved by maintainer 2026-11-14). Local snapshot review only; reported runtime/device conditions were not replayed.
 Agent-filed (Claude) from Manus measurements on Nov 11 before high-traffic mode was re-enabled; a later Manus retest with the cache on measured far lower times.
 Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only; impact awaits the maintainer): effort 0.5, impact 0.45. 3–7 s first visit hurts demos and new visitors.
+2026-12-20: cycle page_timing (docs/plans/page_timing/page_timing_one_shot.md) adds Server-Timing to page responses, a slow-page list and a rebuild log on Tools → System status, to find where first-visit time goes. Measurement only; this item stays open.

@@ -4,7 +4,7 @@ Effort study: `v3/page_timing` in `railspike-effort` (R1, P2); ledger [effort_le
 Extended estimates: disabled
 **Cycle estimate: 0.45**
 Feedback: related to PF-20261111-B26 (First visits are slow); this cycle measures, it does not fix.
-Status: approved; implementing on `main`; next permitted action: implement, verify, commit to `main`, deploy zenmemes.com, measure.
+Status: implemented and verified locally; next permitted action: completion commit to `main`, deploy zenmemes.com, measure.
 
 # Page timing and rebuild log (one-shot)
 
@@ -95,21 +95,21 @@ Read model (used unchanged; adds a rebuild history). Feature flags (adds one). O
 ## Checklist
 
 - [x] Ilya approves this plan (2026-12-20)
-- [ ] Commit this plan to `main` (planning commit; direct to main by approval)
-- [ ] `RequestTiming` stopwatch + `before_php` and `total`
-- [ ] `FORUM_PAGE_TIMING_ENABLED` flag
-- [ ] Header on `RouteServices::sendHtml()` pages
-- [ ] Header on the high-traffic path, with its phases
-- [ ] Step marks: flags, sessions, read-model check, in-request rebuild, render
-- [ ] Slow-page log with size cap
-- [ ] `RebuildLog`: `requested` entries from `ensureReadModel()`, with stale marker contents
-- [ ] Detailed reason carried through queued rebuilds to the worker
-- [ ] `started` / `finished` / `failed` entries from both builders, with where they ran and duration
-- [ ] `/tools/codebase/` tables (HTML and text)
-- [ ] Cockpit Rebuild module: Caution for non-deploy rebuilds in the last 24 h
-- [ ] π-layer readout script
-- [ ] Tests (above), smoke set, fix any failing tests we touch
-- [ ] Update this record: changes, verification, limits
+- [x] Commit this plan to `main` (planning commit `9365db8`; direct to main by approval)
+- [x] `RequestTiming` stopwatch + `php_startup` and `total` (renamed from `before_php`; see history)
+- [x] `FORUM_PAGE_TIMING_ENABLED` flag (default on, operator can turn off)
+- [x] Header on application pages
+- [x] Header on the high-traffic path, with its phases
+- [x] Step marks: flags, sessions, read-model check, in-request rebuild (render is the remainder of `total`)
+- [x] Slow-page log with size cap
+- [x] `RebuildLog`: `requested` entries from `ensureReadModel()`, with stale marker contents
+- [x] Detailed reason recorded at the request (not carried through the queue; see history)
+- [x] `started` / `finished` / `failed` entries from `ReadModelBuilder` (every full build, candidate or live), with where they ran and duration
+- [x] `/tools/codebase/` cards (HTML) and `rebuild_log=` lines in `/api/read_model_status`
+- [x] Cockpit Rebuild module: Caution for unplanned rebuilds in the last 24 h
+- [x] π-layer readout script
+- [x] Tests (above), smoke set, fix any failing tests we touch
+- [x] Update this record: changes, verification, limits
 - [ ] Completion commit to `main`
 - [ ] Deploy zenmemes.com (`quill.py deploy now`)
 - [ ] Measure the nav pages on prod; record results here
@@ -119,12 +119,33 @@ Read model (used unchanged; adds a rebuild history). Feature flags (adds one). O
 - The homepage response has two conflicting `Cache-Control` headers (`public, no-cache, must-revalidate` and `max-age=600`, probably from `.htaccess`).
 - The homepage loads 48 scripts, 47 without `defer`/`async`.
 
+## Outcome
+
+Pending deploy and measurement on zenmemes.com.
+
+## Verification (local)
+
+- New `tests/PageTimingTest.php` (10 tests): header with steps and total; HTML only, own header kept, off until the flag; shared formatter; slow log written only past 1 s, path without query; BlockLog cap; requested de-duplication; unplanned rule and 24 h window on the cockpit; builder start/finish entries; a stale page request logs the marker's reason, commit and message before the in-request rebuild clears it; flag default on and operator-changeable.
+- `./v3 test --smoke` plus PageTimingTest, ApplicationServerTimingTest, OperatorCockpitTest, FeatureFlagEvaluatorTest, AutomaticReadModelRebuildTest, FastNavigationLayoutTest, ForteActivityReadModelRecoveryTest, HighTraffic{Automation,PostRefresh,Publication}Test, HighTrafficTest, ReadModelBuilderTimingTest, ReadModelRebuildTaskHandlerTest, TemplateRendererMediaEmbedsScriptTest, BackupFeatureFlagTest, LocalAppSmokeTest, SitePackTest, WriteApiSmokeTest, PrivateAccessConfirmationTest: 856 run. Failures were my test's environment leak (fixed), the pre-existing date failure (fixed), and `StatusCommandTest` warning about the uncommitted `public/index.php` edit (passes on a clean tree; rechecked after commit). Full suite not run.
+- Local server (`php -S` with `public/router.php`): `/`, `/threads/`, `/recent/`, `/tools/codebase/` return `Server-Timing`; the first request on a fresh install logged `requested missing_database in_request`, then `started`/`finished`; Recent rebuilds and `rebuild_log=` lines show them.
+- Browser (Chrome, 390 px, layered interface on): no line before the π; π on shows "Page timing: first byte 95 ms (network) · server 94 ms (...) · outside PHP 1 ms · ready 285 ms"; π off hides it.
+
 Starting revision: v3 main at 9ae8f2a (2026-12-20; prod brought up to main by Ilya). Plan first drafted at f7421e1.
-Planning commit: pending (after approval).
+Planning commit: `9365db8` on `main` (pushed 2026-12-20, before any implementation edit).
 
 Dated execution history:
 - 2026-12-20: plan written for review.
 - 2026-12-20: approved with defaults; direct-to-main and deploy approved (see Authorization).
+- 2026-12-20, implementation decisions (corrections to the plan's approach, same outcome):
+  - One hook instead of per-path edits: `RequestTiming` registers a `header_register_callback()` in `public/index.php`, so every PHP-served HTML response gets the header (application, high-traffic, baked static pages, wait pages). A response that already has `Server-Timing` (the write endpoints) keeps its own. Only `text/html` responses get it.
+  - `before_php` became `php_startup`: PHP's `REQUEST_TIME_FLOAT` starts when PHP receives the request, so queueing at the host before PHP can't be seen from PHP. Measuring it would need an Apache `RequestHeader` in `public/.htaccess`, which the server keeps a local edit to (high-traffic block) and which deploys stash and re-apply, so it was left alone. The π readout shows it from the browser instead: `outside PHP` = time to first byte minus `total`.
+  - No separate `render` step: rendering and routing are what `total` leaves after the listed steps (steps can nest, e.g. `rebuild_in_request` inside `read_model_check`).
+  - Logs use the project's `Key: value` block format (AGENTS.md: no new JSON), not JSON lines: `state/logs/slow_pages.txt` and `read_model_rebuilds.txt` beside the live database (where the stale marker lives). The block format/parse code moved from `Cockpit\StatusHistory` into `Support\BlockLog`, which StatusHistory now calls; append keeps the newer half past 1 MB.
+  - The detailed reason is recorded in the `requested` entry rather than carried through the task queue: the queue's reason strings are its de-duplication keys (`read_model_stale`, `read_model_schema`, `deploy_prebuild`), and changing them would change queue behavior. The worker's `started`/`finished` entries follow in time order.
+  - Repeated `requested` entries with the same reason, marker and choice are written once per 10 minutes, since every page asks again until the rebuild finishes.
+  - Unplanned (lights Caution for 24 h): any `requested` reason except `schema_identity_mismatch` (follows a schema deploy), and builder reason `write_refresh` (a write's small update fell back to a full rebuild).
+  - π readout: `forum:pi-change` from `dialog_pi.js` adds one `.layer-advanced` line to the dialog whose π turned on, so the existing CSS hides it with the π. Shows only where the layered interface flag puts a π.
+- 2026-12-20, pre-existing failure fixed (preference: fix tests failing on the base commit): `AutomaticReadModelRebuildTest::testFailedRebuildTriesAgainAfterTheDelayAtMostThreeTimesADay` failed on `9ae8f2a` too. It compared the next retry's date with today's UTC date, so it failed in the last 15 minutes before midnight UTC. Now it checks the time is within the retry delay.
 
 ## Study history
 

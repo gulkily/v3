@@ -635,25 +635,9 @@ final class RouteServices
         if (!isset($result['timings']) || !is_array($result['timings'])) {
             return [];
         }
+        $value = \ForumRewrite\Support\RequestTiming::headerValue($result['timings']);
 
-        $metrics = [];
-        foreach ($result['timings'] as $name => $duration) {
-            if (!is_string($name) || !preg_match('/^[a-z_][a-z0-9_]*$/', $name)) {
-                continue;
-            }
-
-            if (!is_int($duration) && !is_float($duration)) {
-                continue;
-            }
-
-            $metrics[] = sprintf('%s;dur=%.1f', $name, (float) $duration);
-        }
-
-        if ($metrics === []) {
-            return [];
-        }
-
-        return ['Server-Timing: ' . implode(', ', $metrics)];
+        return $value === null ? [] : ['Server-Timing: ' . $value];
     }
 
     /**

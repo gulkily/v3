@@ -164,7 +164,7 @@ final class Application
         $securityReviewRequest = ($query['view'] ?? '') === 'security'
             && in_array($path, ['/activity', '/activity/', '/forte/activity', '/forte/activity/', '/api/forte_activity_page', '/api/forte_activity_detail', '/api/forte_commit_detail'], true);
         // Every route sees the same answer to "who is signed in"; there is no route list.
-        $this->viewerSessions = $this->openViewerSessions();
+        $this->viewerSessions = \ForumRewrite\Support\RequestTiming::measure('sessions', fn () => $this->openViewerSessions());
         $this->viewerSessions->retireLegacyCookie();
 
         if ($path === '/api/test_self_approval') {
@@ -224,7 +224,7 @@ final class Application
             return;
         }
 
-        $this->ensureReadModel();
+        \ForumRewrite\Support\RequestTiming::measure('read_model_check', fn () => $this->ensureReadModel());
 
         if ($path === '/local' && in_array($method, ['GET', 'HEAD'], true) && \ForumRewrite\Support\LocalDevelopmentImport::enabled($_SERVER)) {
             $query = (string) parse_url($requestUri, PHP_URL_QUERY);
@@ -1870,6 +1870,7 @@ final class Application
         // A deploy's prebuild switching code and data: the busy page, never the wrong-schema path.
         \ForumRewrite\Deploy\PrebuildSwitch::guard($this->projectRoot);
         if (!is_file($this->databasePath)) {
+            $this->logRebuildRequest('missing_database', false, 'in_request');
             $this->rebuildReadModelInRequest('missing_database');
             return;
         }
@@ -1901,6 +1902,7 @@ final class Application
         }
 
         if (!$this->allowReadModelRebuild) {
+            $this->logRebuildRequest($reason, false, 'refused_high_traffic');
             throw new \RuntimeException('High-traffic read model needs maintenance (' . $reason . '). Run ./v3 high-traffic prepare with the configured repository/database and retry refresh. Page rendering does not rebuild read models.');
         }
 
@@ -1923,11 +1925,14 @@ final class Application
         // gets a worker. The local server and the CLI may still rebuild in the request.
         $schemaNeedsWorker = $reason === 'schema_identity_mismatch'
             && !\ForumRewrite\TaskQueue\AutomaticReadModelRebuild::requestsMayRebuildSchema();
-        if (!$schemaNeedsWorker && !$automatic->workerAvailable()) {
+        $workerAvailable = $automatic->workerAvailable();
+        if (!$schemaNeedsWorker && !$workerAvailable) {
+            $this->logRebuildRequest($reason, false, 'in_request');
             $this->rebuildReadModelInRequest($reason);
             return;
         }
 
+        $this->logRebuildRequest($reason, $workerAvailable, $readable ? 'queued_showing_existing' : 'queued_showing_update_page');
         $state = $automatic->request($readable
             ? \ForumRewrite\TaskQueue\AutomaticReadModelRebuild::STALE_REASON
             : \ForumRewrite\TaskQueue\AutomaticReadModelRebuild::SCHEMA_REASON);
@@ -1958,8 +1963,29 @@ final class Application
         });
     }
 
+    /** One `requested` entry in the rebuild log, with the stale marker read before anything clears it. */
+    private function logRebuildRequest(string $reason, bool $workerAvailable, string $chosen): void
+    {
+        try {
+            (new \ForumRewrite\ReadModel\RebuildLog($this->databasePath))->requested(
+                $reason,
+                $this->staleMarker()->read(),
+                $this->requestPath,
+                $workerAvailable,
+                $chosen,
+            );
+        } catch (\Throwable $error) {
+            error_log('Could not log the rebuild request: ' . $error->getMessage());
+        }
+    }
+
     /** Fallback when no worker can rebuild: build a new file here and swap it in. */
     private function rebuildReadModelInRequest(string $reason): void
+    {
+        \ForumRewrite\Support\RequestTiming::measure('rebuild_in_request', fn () => $this->rebuildReadModelInRequestLocked($reason));
+    }
+
+    private function rebuildReadModelInRequestLocked(string $reason): void
     {
         $this->executionLock()->withExclusiveLock(function () use ($reason): void {
             if (is_file($this->databasePath)) {
@@ -2058,7 +2084,7 @@ final class Application
             $this->routeServices()->pdo(...),
         );
 
-        return \ForumRewrite\Cockpit\StatusBoardFactory::create($collector->collect(...), $this->projectRoot, $this->operatorCommunityChecks());
+        return \ForumRewrite\Cockpit\StatusBoardFactory::create($collector->collect(...), $this->projectRoot, $this->operatorCommunityChecks(), new \ForumRewrite\ReadModel\RebuildLog($this->databasePath));
     }
 
     /**

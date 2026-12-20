@@ -80,7 +80,10 @@ final class AutomaticReadModelRebuildTest
             $rebuild->request(self::REASON);
         }
         assertSame('failed', $rebuild->request(self::REASON));
-        assertTrue(str_starts_with($rebuild->failure()['next_try'], gmdate('Y-m-d')), 'the page says when it tries again');
+        // A time, not "none today". Not compared with today's date: within the last few minutes
+        // before midnight UTC the next try falls on tomorrow (failed at 23:56Z, 2026-12-20).
+        $nextTry = strtotime((string) $rebuild->failure()['next_try']);
+        assertTrue($nextTry !== false && $nextTry >= time() - 5 && $nextTry <= time() + AutomaticReadModelRebuild::AUTOMATIC_RETRY_AFTER_SECONDS + 5, 'the page says when it tries again');
         $soon = $at(time() + 60);
         assertSame('failed', $soon->request(self::REASON));
         assertSame(3, $starts->count);
