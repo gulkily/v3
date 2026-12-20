@@ -1,5 +1,5 @@
 #!/usr/bin/env perl
-our $QUILL_VERSION = '2026-12-15';
+our $QUILL_VERSION = '2026-12-19';
 
 # quill.pl: portable forum client. Core Perl 5.10+, curl and GPG; no CPAN modules.
 # One of three versions (quill.py, quill.php, quill.pl) with the same commands, output,
@@ -262,6 +262,9 @@ sub TroubleReport { # $command, $route, $error, $outcome, $busyRetries ; plain-t
 		'Route: ' . ($route || 'none'), 'Outcome: ' . $outcome,
 		'Busy-Retries: ' . $busyRetries, 'Error: ' . ($scrubbed ne '' ? $scrubbed : 'none'),
 	);
+	if (index($scrubbed, '[path]') >= 0) {
+		push @lines, 'Removed: local paths, shown as [path]; the client printed them in full';
+	}
 	return join("\n", @lines) . "\n";
 } # TroubleReport()
 

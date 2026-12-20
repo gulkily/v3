@@ -3,7 +3,7 @@
 
 declare(strict_types=1);
 
-const QUILL_VERSION = '2026-12-15';
+const QUILL_VERSION = '2026-12-19';
 
 // quill.php: portable forum client. PHP 8.1+ CLI, curl and GPG; no extensions beyond core
 // (intl is used for Unicode normalization when present). One of three versions (quill.py,
@@ -227,6 +227,9 @@ function troubleReport(string $command, string $route, string $error, string $ou
         'Client: quill.php ' . QUILL_VERSION, 'Command: ' . $command,
         'Route: ' . ($route !== '' ? $route : 'none'), 'Outcome: ' . $outcome,
         'Busy-Retries: ' . $busyRetries, 'Error: ' . ($scrubbed !== '' ? $scrubbed : 'none')];
+    if (str_contains($scrubbed, '[path]')) {
+        $lines[] = 'Removed: local paths, shown as [path]; the client printed them in full';
+    }
     return implode("\n", $lines) . "\n";
 }
 

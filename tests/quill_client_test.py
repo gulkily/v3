@@ -343,6 +343,11 @@ class TroubleReportTest(unittest.TestCase):
                 self.assertNotIn(fragment, report)
         self.assertIn('Error: GPG failed: [key block]', report)
         self.assertIn('[path]', report)
+        self.assertIn('Removed: local paths, shown as [path]', report)
+
+    def test_report_says_nothing_about_paths_when_none_were_removed(self):
+        report = quill.trouble_report('reply', '/api/create_signed_post', 'HTTP 503', 'failed')
+        self.assertNotIn('Removed:', report)
 
     def test_report_has_fixed_fields_and_bounded_error(self):
         report = quill.trouble_report('thread', '', 'HTTP 503: ' + 'x' * 900, 'failed', 2)
