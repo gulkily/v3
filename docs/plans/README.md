@@ -993,3 +993,4 @@ and repair its navigation and affected references. See the
 - [System status polish](system_status_polish/system_status_polish_one_shot.md) — one-shot: on /tools/codebase hashes stay whole on desktop (64-character fingerprint in even halves), query icons stay with their last word, admin commas and "(expected)" tidy, and Underground's wordmark gets its own row so the nav and You button fit (Dec 2026).
 - [Deploy button contrast](deploy_button_contrast/deploy_button_contrast_one_shot.md)
 - [Quill report path note](quill_report_path_note/quill_report_path_note_one_shot.md) — one-shot: a Quill trouble report says when local paths were removed as `[path]` (PF-20261129-B07, Dec 2026).
+- [Deploy: Up to date stands out](deploy_up_to_date/deploy_up_to_date_one_shot.md) — one-shot: on Tools → Deploy, 0 commits behind shows as a green "Up to date" chip (PF-20261111-F22, Dec 2026).
