@@ -433,6 +433,15 @@ class IncrementalReadModelUpdater
             // A deleted reply may have been the source of the thread's current title.
             if ($reply) $timings += $this->applyThreadSubjectWrite((string) $threadId, $commitSha);
         }
+        // A deleted `author:` reply moves its post back, which needs a full rebuild.
+        $removedIds = array_map(static fn (array $removal): string => (string) $removal[0]['source_id'], $removals);
+        foreach (PostAuthorState::loadAll($this->repositoryRoot) as $records) {
+            foreach ($records as $record) {
+                if (in_array($record->sourcePostId, $removedIds, true) || in_array($record->targetPostId, $removedIds, true)) {
+                    throw new RuntimeException('A removed post took part in an author change; rebuilding.');
+                }
+            }
+        }
 
         return $timings;
     }
@@ -575,6 +584,72 @@ class IncrementalReadModelUpdater
                 )
             );
             $this->measure($timings, 'update_thread_subject', fn (): mixed => $this->updateThreadSubject($pdo, $threadId, $resolved['subject'], $resolved['author']));
+            $this->measure($timings, 'write_metadata', fn (): mixed => $this->writeMetadata($pdo, $commitSha));
+            $pdo->commit();
+
+            return $timings;
+        } catch (\Throwable $throwable) {
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+
+            throw $throwable;
+        }
+    }
+
+    /**
+     * Moves a guest post onto the account an operator's `author:` reply named (PostAuthorState).
+     * Only the common case is handled here: a guest post with no named author gets its
+     * first account. Anything else (moving it back after a retraction, or off an account an
+     * unsigned post named) changes two accounts' counts, so it throws and the caller rebuilds.
+     *
+     * @return array<string, float>
+     */
+    public function applyPostAuthorWrite(string $postId, string $commitSha): array
+    {
+        $timings = [];
+        $pdo = (new ReadModelConnection($this->databasePath))->open();
+        $pdo->beginTransaction();
+
+        try {
+            $records = $this->measure($timings, 'load_post_author_records', fn (): array => PostAuthorState::loadAll($this->repositoryRoot)[$postId] ?? []);
+            $record = $this->measure($timings, 'derive_post_author_state', fn (): ?\ForumRewrite\Canonical\PostAuthorRecord => PostAuthorState::resolve($this->repositoryRoot, $pdo, $records));
+            $stmt = $pdo->prepare('SELECT post_id, thread_id, author_identity_id, is_hidden FROM posts WHERE post_id = :post_id');
+            $stmt->execute(['post_id' => $postId]);
+            $row = $stmt->fetch(PDO::FETCH_ASSOC);
+            $stmt->closeCursor();
+            if (!is_array($row)) {
+                throw new RuntimeException('Incremental post-author update could not find the post.');
+            }
+            $current = $row['author_identity_id'] === null ? null : (string) $row['author_identity_id'];
+            if ($record === null || ($current !== null && $current !== $record->assignedIdentityId) || (int) $row['is_hidden'] !== 0) {
+                throw new RuntimeException('Moving a post back, or off a named account, needs a full rebuild.');
+            }
+            if ($current === null) {
+                $author = $this->loadAuthorProfile($pdo, $record->assignedIdentityId);
+                $this->measure($timings, 'update_post_author', function () use ($pdo, $postId, $author, $record): void {
+                    $pdo->prepare(
+                        'UPDATE posts SET author_identity_id = :identity_id, author_profile_slug = :profile_slug, author_label = :label,
+                             attribution_verified = 1, attribution_counted = 1
+                         WHERE post_id = :post_id'
+                    )->execute(['identity_id' => $record->assignedIdentityId, 'profile_slug' => $author['profile_slug'],
+                        'label' => $author['label'], 'post_id' => $postId]);
+                });
+                $this->measure($timings, 'update_profile_counts', function () use ($pdo, $row, $record): void {
+                    $isThread = (string) $row['post_id'] === (string) $row['thread_id'] ? 1 : 0;
+                    $stmt = $pdo->prepare(
+                        'UPDATE profiles
+                         SET post_count = post_count + 1, thread_count = thread_count + :thread,
+                             claimed_post_count = claimed_post_count + 1, claimed_thread_count = claimed_thread_count + :thread,
+                             verified_post_count = verified_post_count + 1, verified_thread_count = verified_thread_count + :thread
+                         WHERE identity_id = :identity_id'
+                    );
+                    $stmt->execute(['thread' => $isThread, 'identity_id' => $record->assignedIdentityId]);
+                    if ($stmt->rowCount() !== 1) {
+                        throw new RuntimeException('Incremental post-author update could not update profile counts.');
+                    }
+                });
+            }
             $this->measure($timings, 'write_metadata', fn (): mixed => $this->writeMetadata($pdo, $commitSha));
             $pdo->commit();
 

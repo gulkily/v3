@@ -908,8 +908,18 @@ check its author, its tags and the listing it should appear in (for a prompt,
   counts like an author's tag, so a thread labeled `prompt` reaches the Prompts
   page; ask an approved member to add it when yours leaves it waiting. The
   original `Board-Tags` line stays in the record.
-- Posted as guest by mistake: a post cannot be moved to an identity. Reply to
-  it, signed, from the right identity to say it is yours. If it has to appear
+- Posted as guest by mistake: when the instance has
+  `FORUM_POST_AUTHOR_DIRECTIVE_ENABLED` on (`/llms.txt` says which), an
+  operator moves the post. Reply to it, signed, from the right identity to say
+  it is yours, and ask an operator to reply to the guest post with a signed
+  reply containing the line `author: <your name>`. The post then shows that
+  account as its author, counts as verified (the operator signed the move),
+  and the original record is unchanged; the move is its own record under
+  `records/post-authors/`. Retracting the operator's reply moves it back, and
+  a newer `author:` reply on the same post replaces an older one. Only guest
+  or unsigned posts can be moved, never a signed one.
+- With the flag off, a post cannot be moved to an identity. Reply to it,
+  signed, from the right identity to say it is yours. If it has to appear
   under the identity, publish the signed copy first and then ask an operator
   to remove the guest post, so there is never a moment with neither and no
   lasting duplicate.

@@ -35,6 +35,7 @@ final class FeatureFlagRegistry
     public const AGENT_CHECKIN_ENABLED = 'FORUM_AGENT_CHECKIN_ENABLED';
     public const TITLE_DIRECTIVE_ENABLED = 'FORUM_TITLE_DIRECTIVE_ENABLED';
     public const TITLE_DIRECTIVE_APPROVED_MEMBERS = 'FORUM_TITLE_DIRECTIVE_APPROVED_MEMBERS';
+    public const POST_AUTHOR_DIRECTIVE_ENABLED = 'FORUM_POST_AUTHOR_DIRECTIVE_ENABLED';
     public const INBOX_ENABLED = 'FORUM_INBOX_ENABLED';
     public const TAG_UNLOCKS_ENABLED = 'FORUM_TAG_UNLOCKS_ENABLED';
     public const QDB_QUEUE_ENABLED = 'FORUM_QDB_QUEUE_ENABLED';
@@ -102,7 +103,7 @@ final class FeatureFlagRegistry
             self::EMOJI_AUTHORED_TEXT, self::EVENT_SUPPORT_ENABLED, self::EVENT_WHEN_ENABLED,
             self::CALENDAR_FEED_ENABLED, self::HASHTAG_SELF_TAGS_ENABLED],
         'EXPERIENCE' => [self::APP_VERSION_NOTIFICATION, self::THREAD_DENSITY_TOGGLE_ENABLED, self::LAYERED_INTERFACE_ENABLED,
-            self::TITLE_DIRECTIVE_ENABLED, self::TITLE_DIRECTIVE_APPROVED_MEMBERS, self::INBOX_ENABLED,
+            self::TITLE_DIRECTIVE_ENABLED, self::TITLE_DIRECTIVE_APPROVED_MEMBERS, self::POST_AUTHOR_DIRECTIVE_ENABLED, self::INBOX_ENABLED,
             self::DEPLOY_HEADER_PROMPT_ENABLED, self::DEPLOY_PREBUILD_ENABLED, self::OPERATOR_COCKPIT_ENABLED, self::INSTANCE_IMPORT_PAGE_ENABLED, self::ENGAGIFY_PASSWORD_NEWSLETTER,
             self::ZALGO_THEME_ENABLED, self::VAPORGEIST_THEME_ENABLED, self::PRIVATE_MESSAGE_CACHE_ENABLED,
             self::TAG_UNLOCKS_ENABLED, self::AGENT_PROMPT_ENABLED, self::AGENT_CHECKIN_ENABLED,
@@ -473,6 +474,16 @@ final class FeatureFlagRegistry
                 requiresEnabledFlag: self::TITLE_DIRECTIVE_ENABLED,
                 group: 'EXPERIENCE',
                 releasedOn: '2026-11-03',
+            ),
+            new FeatureFlagDefinition(
+                self::POST_AUTHOR_DIRECTIVE_ENABLED,
+                'Author directive in replies',
+                'An operator\'s signed reply line "author: username" moves the guest or unsigned post it replies to onto that approved account. Retracting the reply moves it back. Off by default; off leaves the line as plain text.',
+                false,
+                self::POST_AUTHOR_DIRECTIVE_ENABLED,
+                siteMutable: true,
+                group: 'EXPERIENCE',
+                releasedOn: '2026-12-20',
             ),
             new FeatureFlagDefinition(
                 self::INBOX_ENABLED,

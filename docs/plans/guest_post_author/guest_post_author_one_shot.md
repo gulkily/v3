@@ -8,7 +8,7 @@ Storage changes: ⚠ NEW CANONICAL RECORD FAMILY `records/post-authors/` (one sm
 
 Effort study: `railspike-effort` / `v3/guest_post_author`, standing enrollment under protocol P2, reference R1 ([ledger](../effort_ledger/guest_post_author.md))
 
-Status: approved by the maintainer 2026-12-20 ("Approved."); implementation in progress on `feat/guest_post_author`.
+Status: approved by the maintainer 2026-12-20 ("Approved."); technically complete on `feat/guest_post_author`, pushed for review. Not merged or deployed. Next action: maintainer review, merge, deploy, then turn on `FORUM_POST_AUTHOR_DIRECTIVE_ENABLED` for zenmemes.com.
 
 ## Request and authorization
 
@@ -61,15 +61,15 @@ Copy the thread-subject path end to end. Each piece has a direct counterpart:
 | Catch-up and import | the `thread-subjects` entries in `ReadModelCatchUp` and `ContentImportPlanner` |
 | "Still active" check (source reply exists, unretracted, hash matches) | `ThreadSubjectState::sourceActive` |
 
-Record shape:
+Record shape (as built; see the correction in the history below):
 
 ```
 Record-ID: post-author-…
 Created-At: …
 Target-Post-ID: thread-… | reply-…
-Author-Identity-ID: openpgp:…        (the new author)
-Author-Username: …                   (as typed)
-Assigned-By-Identity-ID: openpgp:…   (the operator)
+Assigned-Identity-ID: openpgp:…      (the new author)
+Assigned-Username: …                 (as typed)
+Author-Identity-ID: openpgp:…        (the operator, as in every other record)
 Source-Post-ID: reply-…
 Source-Post-SHA256: …
 Reason: Author directive in reply
@@ -108,4 +108,15 @@ Approved for implementation, 2026-12-20.
 
 ## Dated execution history
 
-- 2026-12-20T22:02Z: maintainer approval. Planning commit on `feat/guest_post_author`.
+- 2026-12-20T22:02Z: maintainer approval. Planning commit `c9fa8e9` on `feat/guest_post_author`.
+- 2026-12-20T22:05Z: correction to the record shape, not a scope change: `Author-Identity-ID` names the operator who wrote the record, as it does in every other record family (the post records list and import planner read it as the record's author); the new author is `Assigned-Identity-ID` / `Assigned-Username`.
+- 2026-12-20T22:10Z: built. Pieces, each copied from its thread-subject counterpart: `PostAuthorRecord` + parser, `CanonicalPathResolver::postAuthor`, `CanonicalRecordRepository::loadPostAuthor`, `SourcePathValidator`, `SignedPostTransaction` allowlist, `ArchiveRecordCatalog` + `ContentImportPlanner` (depends on target, source reply and assigned identity), `PostRecordList` (shows as "Author: name" on both posts), record page route; `Support/PostAuthorDirective`, `Security/PostAuthorDirectiveAuthority`, `ReadModel/PostAuthorState`; `LocalWriteService::postAuthorDirectiveRecord()` in all three reply write paths (plain `createReply` only when signed); flag `FORUM_POST_AUTHOR_DIRECTIVE_ENABLED` (off, site-mutable); `/llms.txt` and `agent_api.md` repair text follow the flag; [spec](../../specs/post_author_record_v1.md) and [concept](../../concepts/post_author.md).
+- Decisions made while building (within scope): (1) Full rebuild: a new corpus phase `index_post_authors` runs before attribution and counts and rewrites `posts.author_identity_id`, so `link_post_authors` labels the post like any of that account's posts; moved posts count as verified. (2) Incremental: only the common case, a guest post's first move, is applied in place; moving back (a removed `author:` reply or target), moving off a named account, or a newer move to a different account throws, and the caller's existing rebuild fallback runs. (3) Catch-up treats a new post-author record as a reason to build again. (4) A move clears generated pages like a retraction does (`invalidateAllGeneratedPresentation(false)`), since it touches two profiles and every author list; moves are rare. (5) Name lookup: the account the name routes to when approved and unretired, else the first approved, unretired key with that name. (6) A post is "signed" for eligibility when it has a detached `.asc` beside it; bootstrap posts are excluded.
+- Discovery: the test fixture's operator is named `guest`, so `author: guest` resolves to a real account; harmless, noted.
+
+## Verification
+
+- `./v3 test --smoke PostAuthorDirectiveTest FeatureFlagEvaluatorTest LocalWriteServiceTitleDirectiveTest ReadModelThreadSubjectsTest ReadModelResumeTest LlmsTxtRendererTest` and `./v3 test --smoke ContentImportPlannerTest ReadModelCatchUpTest SignedPostBundleValidatorTest SignedPostIdentityTest SignedPostTransactionTest ReactionRetractionTest ThreadActivityTest WriteApiSmokeTest CanonicalRecordParsersTest ImportInstanceCommandTest`: all passed. Full suite not run (maintainer runs it).
+- `PostAuthorDirectiveTest` covers: directive parsing; an operator's signed reply (prepared-post path) moving a guest thread, with the record in the reply's commit, the post showing the account, verified, the account's counts up by one, the original file unchanged, and a full rebuild giving the same row and counts; a newer move to another account winning (via the rebuild fallback); deleting the newer reply restoring the older move and deleting both restoring guest; a non-operator, an unknown name, a signed target and an unsigned operator reply writing nothing; the flag off by default; parser rejections.
+- `FeatureFlagEvaluatorTest` lists updated for the new flag.
+- Not verified: the `create_signed_post` (quill.py) path end to end (it calls the same method as the prepared path); retraction through the signed retraction flow (deletion of the reply file was used, which is what retraction does to content); production.

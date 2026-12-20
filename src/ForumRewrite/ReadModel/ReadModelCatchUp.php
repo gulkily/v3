@@ -205,6 +205,9 @@ final class ReadModelCatchUp
                 case 'thread-subjects':
                     $plan['subjects'][(new \ForumRewrite\Canonical\ThreadSubjectRecordParser())->parse($this->contents($path, $status, $from))->threadId] = true;
                     return null;
+                case 'post-authors':
+                    // A moved post changes two accounts' counts; rare enough to build again.
+                    return 'a post was moved onto an account: ' . $path;
                 case 'post-formats':
                     $plan['formats'][(new \ForumRewrite\Canonical\PostFormatRecordParser())->parse($this->contents($path, $status, $from))->postId] = true;
                     return null;
