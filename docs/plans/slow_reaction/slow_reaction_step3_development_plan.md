@@ -6,6 +6,10 @@ Status: Approved Step 3, 2026-12-20. Built on Approved Step 2, commit ab6523ffa.
 
 # Step 3: Development Plan — calm slow reactions
 
+Storage changes: none
+
+_2026-12-20: Storage changes line added after approval (missed when written); no change to the plan._
+
 ## Concepts touched
 
 Reaction, Outbox item, status line, failure details. No inventory changes planned; Stage 2 checks whether "Outbox item" needs a line on in-page ownership.

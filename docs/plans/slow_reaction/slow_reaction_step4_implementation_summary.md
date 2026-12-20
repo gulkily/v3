@@ -4,6 +4,12 @@ Debug mode: enabled ([debug log](./slow_reaction_debug_log.md))
 
 # Step 4: Implementation Summary — calm slow reactions
 
+Storage changes: none
+
+Feedback: PF-20261111-B07
+
+Effort study: `v3/slow_reaction` ([ledger](../effort_ledger/slow_reaction.md)). Joined at Step 4 closeout: the cycle was not enrolled at Steps 1–3 because AGENTS.md was not read in full at the start, so those snapshots are missing, not reconstructed. Retrospective **0.35** (single Claude rater, fully exposed to the finished work, R1 yardstick); no projected total exists to compare. Maintainer judgment pending.
+
 Planning commits verified on `feat/slow-reaction`: Step 1 `46cd14bc0`, Step 2 `ab6523ffa`, Step 3 `5f8bc7a99`.
 
 ## Stage 1 - Quiet pending note
