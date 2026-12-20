@@ -556,24 +556,19 @@ final class TemplateRenderer
             return $items;
         }
 
-        // Desktop bar order. The account menu keeps only the viewer's own items:
-        // Profile, Account and Invite. Everything else is a main destination.
-        $barOrder = ['board', 'lobby', 'recent', 'calendar', 'gallery', 'music', 'agent', 'profiles', 'messages', 'search', 'about', 'tools'];
-        $menuSections = ['account', 'invite'];
-        // Inbox sits just before Messages on the bar. Messages stays on the bar: its
+        // Order and place (bar or the You menu) come from resources/nav.txt.
+        // Inbox sits just before Messages there; Messages stays on the bar: its
         // link is where the unread count and history sync start.
-        if (in_array('inbox', array_column($items, 'section'), true)) {
-            array_splice($barOrder, (int) array_search('messages', $barOrder, true), 0, ['inbox']);
-        }
+        $definition = NavDefinition::shipped();
         // Phone tab bar: every main destination sits in More (the same disclosure
         // as the desktop account menu) and can earn a tab by use; Board (or Lobby)
         // and Calendar are only the starting tabs (navSlotDefaults()).
         foreach ($items as $index => $item) {
             // Users is main; a personal profile link (members-only mode) belongs in the account menu.
             $isUsers = $item['section'] !== 'profiles' || $item['href'] === '/users/';
-            $items[$index]['placement'] = !in_array($item['section'], $menuSections, true) && $isUsers ? 'main' : 'menu';
+            $items[$index]['placement'] = $definition->place($item['section']) === 'bar' && $isUsers ? 'main' : 'menu';
             $items[$index]['phone'] = 'more';
-            $items[$index]['_order'] = array_search($item['section'], $barOrder, true);
+            $items[$index]['_order'] = $definition->position($item['section']) ?? false;
         }
         usort($items, static fn (array $a, array $b): int => ($a['_order'] === false ? PHP_INT_MAX : $a['_order']) <=> ($b['_order'] === false ? PHP_INT_MAX : $b['_order']));
         foreach ($items as $index => $item) {
@@ -654,6 +649,9 @@ final class TemplateRenderer
         $activeProfile = SiteProfileRegistry::active();
         $isQdbNavigation = PresentationSlotRegistry::resolve($activeProfile, 'navigation') === 'qdb';
         $hideToolsNav = PresentationSlotRegistry::resolve($activeProfile, 'toolsNav') === 'hidden';
+        if (PresentationSlotRegistry::resolve($activeProfile, 'navigation') === 'app') {
+            return $this->hiddenSectionsRemoved($this->appNavItems(), $hideToolsNav);
+        }
         $items = $isQdbNavigation
             ? QdbPresentation::navigation()
             : [
@@ -665,13 +663,7 @@ final class TemplateRenderer
                 ['href' => '/account/key/', 'label' => 'Account', 'section' => 'account'],
             ];
 
-        // Board search sits in the app account menu; the phone tab bar is already full.
-        if (PresentationSlotRegistry::resolve($activeProfile, 'navigation') === 'app') {
-            array_splice($items, 2, 0, [['href' => '/search', 'label' => 'Search', 'section' => 'search']]);
-        }
-
-        // Calendar follows Recent while event support is on. In the app slot it
-        // lands in the account menu, since only $mainSections reach the tab bar.
+        // Calendar follows Recent while event support is on.
         if (!$isQdbNavigation && $this->featureFlags->isEnabled(FeatureFlagRegistry::EVENT_SUPPORT_ENABLED)) {
             $recentIndex = array_search('recent', array_column($items, 'section'), true);
             array_splice($items, $recentIndex === false ? 1 : $recentIndex + 1, 0, [['href' => '/calendar', 'label' => 'Calendar', 'section' => 'calendar']]);
@@ -707,22 +699,8 @@ final class TemplateRenderer
             array_splice($items, $after === false ? 1 : $after + 1, 0, [['href' => '/agent/start/', 'label' => 'Agents', 'section' => 'agent']]);
         }
 
-        // Sections a site leaves out of the nav (or moves to the footer); their pages still work.
-        $navHidden = SiteProfileRegistry::navHidden();
-        if (!$isQdbNavigation && $navHidden !== []) {
-            $items = array_values(array_filter(
-                $items,
-                static fn (array $item): bool => !in_array($item['section'], $navHidden, true),
-            ));
-        }
-
-        // Tools stays reachable by direct URL even when hidden from the nav,
-        // same precedent qdb already sets for Account/Invite below.
-        if (!$isQdbNavigation && $hideToolsNav) {
-            $items = array_values(array_filter(
-                $items,
-                static fn (array $item): bool => $item['section'] !== 'tools',
-            ));
+        if (!$isQdbNavigation) {
+            $items = $this->hiddenSectionsRemoved($items, $hideToolsNav);
         }
 
         // Unread, Messages and Invite are rendered for every viewer, so shared pages stay
@@ -744,6 +722,72 @@ final class TemplateRenderer
         }
 
         return $items;
+    }
+
+    /**
+     * The app slot's destinations from resources/nav.txt, each kept while its
+     * `Needs:` is on. Unread, Messages and Invite are rendered for every viewer,
+     * so shared pages stay identical, and shown before paint: Unread for a browser
+     * with a saved key, the others only for one remembered as approved
+     * (member_approval.js). The routes still check sign-in and approval.
+     *
+     * @return list<array{href:string,label:string,section:string,invite_action?:bool,member_only?:bool,key_only?:bool}>
+     */
+    private function appNavItems(): array
+    {
+        $items = [];
+        foreach (NavDefinition::shipped()->items() as $entry) {
+            if (!$this->navNeedMet($entry['needs'])) {
+                continue;
+            }
+            $item = ['href' => $entry['href'], 'label' => $entry['label'], 'section' => $entry['section']];
+            if ($entry['section'] === 'inbox') {
+                $item['key_only'] = true;
+            } elseif ($entry['section'] === 'messages') {
+                $item['member_only'] = true;
+            } elseif ($entry['section'] === 'invite') {
+                $item['invite_action'] = true;
+                $item['member_only'] = true;
+            }
+            $items[] = $item;
+        }
+
+        return $items;
+    }
+
+    private function navNeedMet(?string $need): bool
+    {
+        return match ($need) {
+            null => true,
+            'members-only' => false, // only the members-only nav (navItems()) lists these
+            'events' => $this->featureFlags->isEnabled(FeatureFlagRegistry::EVENT_SUPPORT_ENABLED),
+            'gallery' => $this->featureFlags->isEnabled(FeatureFlagRegistry::IMAGE_GALLERY_ENABLED),
+            'music' => SiteProfileRegistry::musicSection(),
+            'agents' => $this->agentPageEnabled(),
+            'inbox' => $this->featureFlags->isEnabled(FeatureFlagRegistry::INBOX_ENABLED),
+            'messages' => $this->featureFlags->isEnabled(FeatureFlagRegistry::PRIVATE_MESSAGES_ENABLED),
+            default => false,
+        };
+    }
+
+    /**
+     * Sections a site leaves out of the nav (or moves to the footer); their pages
+     * still work. Tools stays reachable by direct URL when hidden from the nav.
+     *
+     * @param list<array<string, mixed>> $items
+     * @return list<array<string, mixed>>
+     */
+    private function hiddenSectionsRemoved(array $items, bool $hideToolsNav): array
+    {
+        $hidden = SiteProfileRegistry::navHidden();
+        if ($hideToolsNav) {
+            $hidden[] = 'tools';
+        }
+
+        return array_values(array_filter(
+            $items,
+            static fn (array $item): bool => !in_array($item['section'], $hidden, true),
+        ));
     }
 
     /** @param array<string, mixed>|null $viewerProfile */
