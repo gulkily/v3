@@ -16,3 +16,19 @@
 
 **Uncertain assessments**
 - Intake estimate was recorded after reading the nav code, not before; noted in the ledger.
+
+## 2026-12-20T21:56Z — Step 1 approved
+
+*— Claude · 2026-12-20 UTC · Model: claude-opus-5-5*
+
+**Necessary/useful instructions**
+- Approval commit gate: kept the approved Step 1 separate from Step 2 drafting. Retain.
+
+**Redundant/unnecessary instructions**
+- No supported findings.
+
+**Inapplicable instructions**
+- No supported findings.
+
+**Uncertain assessments**
+- Draft and revisions were committed and pushed to `plans/personal-nav` before approval (to share a link-free attached file and keep the branch current), which the gate says to keep uncommitted. Disclosed in Step 1's Approval section rather than rewriting history.

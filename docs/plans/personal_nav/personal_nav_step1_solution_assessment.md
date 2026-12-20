@@ -1,6 +1,6 @@
 > **Feature plan:** [Step 1](./personal_nav_step1_solution_assessment.md)
 
-Status: Step 1 written 2026-12-20, revised 2026-12-20 (maintainer answers: no renaming yet, phone tab removal as a pre-cycle, no new mark yet); awaiting approval
+Status: Step 1 approved 2026-12-20 (Option C); revised earlier the same day with the maintainer's answers (no renaming yet, phone tab removal as a pre-cycle, no new mark yet)
 
 Debug mode: enabled (project marker `.railspike_debug_on`); [debug log](./personal_nav_debug_log.md)
 
@@ -86,6 +86,10 @@ Questions for Step 2:
 3. ~~A "new" mark for new default destinations?~~ Deferred 2026-12-20: hold off; decide later. Until then a new destination arrives at the end of the You menu with no mark.
 
 *— Claude · 2026-12-20 UTC · Model: claude-opus-5-5*
+
+## Approval
+
+2026-12-20, maintainer: "I agree with your recommendation of option C, period. Approved step 1." Chosen direction: **Option C** (device copy in `nav-v1` text, with a plain-text Copy and Paste view; signed sync is a later follow-up). Note: the draft and its revisions were pushed to `plans/personal-nav` before approval, against the draft-uncommitted rule; the approval commit below is on `feat/personal-nav`.
 
 ## Enhancement Requests
 
