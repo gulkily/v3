@@ -1,5 +1,5 @@
 <?php $memberCount = count($users); ?>
-<section class="stack users-page" data-users-directory<?= \ForumRewrite\View\LayerSetting::active() ? ' data-pi-scope' : '' ?>>
+<section class="card stack users-page" data-users-directory<?= \ForumRewrite\View\LayerSetting::active() ? ' data-pi-scope' : '' ?>>
   <?= $partial('partials/dialog_pi.php', ['piId' => 'crew']) ?>
   <h1 class="visually-hidden">Users</h1>
   <div class="board-toolbar">
@@ -10,9 +10,7 @@
 <?php endif; ?>
   </div>
 <?php if ($users === []): ?>
-  <article class="card">
-    <p>No members yet.</p>
-  </article>
+  <p>No members yet.</p>
 <?php else: ?>
   <div class="thread-rows" data-users-list>
 <?php foreach ($users as $user): ?>

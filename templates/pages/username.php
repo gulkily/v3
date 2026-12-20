@@ -33,6 +33,9 @@ $firstLine = static function (string $body): string {
 <?php elseif ($canPrivateMessage && !$isAgent): ?>
     <form class="person-head__action" method="get" action="/messages/conversation/<?= $e(rawurlencode($usernameToken)) ?>"><button type="submit">Message</button></form>
 <?php endif; ?>
+<?php if ($viewerIsOperator): ?>
+    <p class="meta"><a href="/tools/user-access/accounts/<?= $e($usernameToken) ?><?= $historyOffset > 0 ? '?key_offset=' . $historyOffset : '' ?>#account-keys">Manage access</a></p>
+<?php endif; ?>
   </div>
 
 <?php if ($approvedProfiles === []): ?>
@@ -40,6 +43,7 @@ $firstLine = static function (string $body): string {
     <p>No approved member uses this name.</p>
   </article>
 <?php else: ?>
+  <div class="card stack person-posts">
   <nav class="board-filter" aria-label="<?= $e($personName) ?>’s posts" data-person-tabs>
 <?php foreach (['threads' => 'Threads', 'replies' => 'Replies', 'identities' => 'Identities'] as $tabKey => $tabLabel): ?>
     <a class="nav-link<?= $personTab === $tabKey ? ' is-active' : '' ?>" href="/user/<?= $e($usernameToken) ?><?= $tabKey === 'threads' ? '' : '?tab=' . $tabKey ?>" data-person-tab="<?= $tabKey ?>"<?= $personTab === $tabKey ? ' aria-current="page"' : '' ?>><?= $tabLabel ?></a>
@@ -82,6 +86,7 @@ $firstLine = static function (string $body): string {
 <?php endforeach; ?>
     </div>
   </div>
+  </div>
 <script>
   // Tabs switch in place; each keeps its own URL, so links, reloads and Back still work.
   (function () {
@@ -111,8 +116,5 @@ $firstLine = static function (string $body): string {
     });
   })();
 </script>
-<?php endif; ?>
-<?php if ($viewerIsOperator): ?>
-  <p class="meta"><a href="/tools/user-access/accounts/<?= $e($usernameToken) ?><?= $historyOffset > 0 ? '?key_offset=' . $historyOffset : '' ?>#account-keys">Manage access</a></p>
 <?php endif; ?>
 </section>

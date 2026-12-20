@@ -57,6 +57,8 @@ const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PAT
 async function open(theme, width, javaScriptEnabled = true) {
   const context = await browser.newContext({ viewport: { width, height: 900 }, serviceWorkers: 'block', reducedMotion: 'reduce', javaScriptEnabled });
   await context.addInitScript(({ theme, themeKey }) => { localStorage.setItem(themeKey, theme); }, { theme, themeKey });
+  // Engagify's nags cover controls at random by design; this checks its layout, so its nag script stays out.
+  await context.route('**/assets/theme-engagify*.js', route => route.abort());
   const page = await context.newPage();
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));

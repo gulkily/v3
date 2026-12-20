@@ -68,3 +68,24 @@ Branch: `feat/loose_elements`. Planning commits: Step 1 `ebfacb9e1`, Step 2 `1ed
   - The pagination-error branch is dead code, now inside the card too.
 
 *— Claude · 2026-12-20 UTC · Model: Claude Opus 5.5*
+
+## Stage 4 - Users, Waiting, profile and Search
+
+**Original estimate: 0.10**
+**Retrospective: 0.16** (two browser tests already failing on the base commit had to be fixed)
+
+- Changes:
+  - `users.php`: the page section is the card (tabs, sort, search, rows, View query). "No members yet." is a plain line, since it's already inside the card.
+  - `users_pending.php`: the section is the card holding tabs, feedback, the empty state and the table; the inner articles lost their own `card` class. The user-access cards (replaced keys, waiting for private access, access history) follow it as sibling cards in a stack instead of nesting inside it.
+  - `username.php`: the tabs and the three panels share one card. Manage access moved into the person's head card.
+  - `board_search.php`: the section is the card (box, results, empty state, page links).
+  - `site.css`: the Users toolbar keeps clear of the π by margin, like the board.
+- Verification:
+  - Guard on `/users/`, `/users/pending`, `/user/<name>`, `/search` (empty, results, no match): 0 loose in both themes, both widths, both roles, π off and on.
+  - Screenshots by eye in six themes.
+  - `users_profile.mjs` passed. `./v3 test BoardSearchTest MembersOfflineSnapshotTest PersonIdentityOrderTest UserAccessTest UsersDirectorySortTest`: 19 run, 19 passed.
+- Pre-existing failures fixed (both failed identically on `3785f1592`):
+  - `board_search.mjs`: Engagify's nags (by design) covered the controls the test clicks. The test now blocks Engagify's nag script, so its layout is still checked.
+  - `approval_review.mjs`: its fixture didn't load `failure_details.js`, which the real page does, so a failure threw instead of showing in the row. It now loads it, and its markup follows the new card. Both now pass.
+
+*— Claude · 2026-12-20 UTC · Model: Claude Opus 5.5*

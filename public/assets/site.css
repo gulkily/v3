@@ -3586,10 +3586,10 @@ section.music-page > a.music-listen .meta {
 :root[data-gallery-compact] .gallery-page[data-layer-information] > .dialog-pi__box:checked ~ * .gallery-tile__caption { position: static !important; width: auto !important; height: auto !important; padding: 0.3em 0.5em 0.4em !important; overflow: visible !important; clip-path: none !important; white-space: normal !important; }
 /* A dialog whose first row has its own right-hand controls leaves room for the π beside them. */
 [data-pi-scope] > .gallery-zoom,
-[data-pi-scope] > .layer-shortcuts,
-.users-page[data-pi-scope] > .board-toolbar { padding-right: 44px; }
+[data-pi-scope] > .layer-shortcuts { padding-right: 44px; }
 /* Inside the list card, themes that frame the toolbar as a strip (Word97, Midnight, Chicago) keep the π outside it. */
-.board-list__module[data-pi-scope] > .board-toolbar { margin-right: 44px; }
+.board-list__module[data-pi-scope] > .board-toolbar,
+.users-page[data-pi-scope] > .board-toolbar { margin-right: 44px; }
 .music-page[data-pi-scope] > .music-share { margin-right: 44px; }
 
 /* Three Taps room card (templates/partials/three_taps_room.php): its inline script decides before paint. */
