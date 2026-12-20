@@ -14,3 +14,10 @@
 - Instructions read: `docs/workflow/step2_feature_description.md`, approval commit gate.
 - Step 1's two questions were unanswered; Step 2 states defaults (toolbar inside the list module; nav-duplicating back links removed per AGENTS.md UI copy, others moved in).
 - Found while reading `board_list.php`: empty, error, pagination and Pinned/Latest states weren't in the seed; added as a risk and a guard-fixture requirement.
+
+## Step 3 (2026-12-20)
+
+- Approved Step 2 committed as `1ed1fd2a5` and pushed to `feat/loose_elements`.
+- Instructions read: `step3_development_plan_before.md`, `_do.md`, `_after.md`.
+- Inspected: `templates/pages/board_list.php` (toolbar, shortcuts, empty/error states, page links outside `.thread-rows`), `site.css` (`.card > .thread-rows` module pattern from Messages/Unread, reused), theme files overriding the affected classes (Word97, Chicago, Midnight, Bubblegum, Spearmint, Gloss, Ochre), `tests/Support/` for a fixture server.
+- Seven stages, each within the size guideline; no split needed.
