@@ -24,3 +24,14 @@ Debug mode: enabled (project marker `.railspike_debug_on`)
 - No supported findings.
 
 *— Claude · 2026-12-20 UTC*
+
+## Step 3 — 2026-12-20
+
+**Necessary/useful instructions**
+- `step3_development_plan_do.md` § Structure, "`**High risk:**` prefix": forced a close look at Outbox eligibility, which showed a "sending" item can be resent by a pass on the same page while its first request is still running. Retain.
+- `step3_development_plan_do.md` § Additional requirements, "replay each reported failure": gave Stage 3 its iPhone check and an honest pending state if prod can't be slowed. Retain.
+
+**Redundant/unnecessary instructions**
+- `step3_development_plan_before.md` § Effort estimation: unenrolled cycle; read and skipped again (same finding as Step 1).
+
+*— Claude · 2026-12-20 UTC*
