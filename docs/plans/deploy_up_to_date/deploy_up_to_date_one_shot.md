@@ -2,7 +2,7 @@ Cycle: `v3/deploy_up_to_date`; Mode: one-shot; Record: this file; Index: [plans 
 Debug mode: disabled (small UI fix; no findings)
 Effort study: `railspike-effort` / `v3/deploy_up_to_date`; host ledger [deploy_up_to_date.md](../effort_ledger/deploy_up_to_date.md); standing P2 enrollment
 **Cycle estimate: 0.03**
-Status: planned
+Status: implemented; PR open (merge and deploy need the maintainer)
 
 ## Original request
 
@@ -24,10 +24,18 @@ Add a `DeployPageTest` case: a checkout level with origin/main renders the chip;
 
 Concepts touched: none.
 
+Planning commit: 4f5aff7
+
 ## Execution history
+
+- 2026-12-20: `templates/pages/deploy.php` gives the "behind" span `class="chip chip--approved"` when `behind === 0`, and the word is capitalized to match the other chips ("Up to date"). `tests/DeployPageTest.php`: new `testUpToDateShowsAsAStatusChip`, and the incoming-commits case now checks that "1 commit" stays plain. No change from plan.
 
 ## Verification
 
+`./v3 test --smoke DeployPageTest`: 536 run, 536 passed (DeployPageTest's 10 included). Rendered /tools/deploy/ as the operator from the test fixture and screenshotted the row in 15 themes (light, dark, gloss, glossdark, engagify, spearmint, chicago, bubblegum, midnight, word97, arena, console, zalgo, lcd, vapor): the chip reads in each. Most themes draw it in their `--status-ok` green; Midnight and Word97 draw every chip as their own grey box, and Arena's `--status-ok` is grey, so there it stands out by its outline rather than by colour. That is how Approved already looks in those themes. Full suite not run. Not checked on the live Deploy page (needs the operator's session).
+
 ## Outcome
+
+Delivered as planned. PF-20261111-F22 moves to `blocked`/`locally-verified` until deployed and seen by the maintainer. Implementation commit: see PR.
 
 *— Claude · 2026-12-20 UTC · Model: claude-opus-5-5*
