@@ -29,17 +29,19 @@ final class ReactionOutboxTest
         assertSame('post_tag', $result['items'][0]['payload']['kind']);
         assertSame('post-1', $result['items'][0]['payload']['postId']);
         assertSame('Liked', $result['buttonText']);
-        assertTrue(str_contains($result['feedback'], "Couldn't reach the server."));
-        assertTrue(str_contains($result['feedback'], 'Outbox'));
-        assertFalse(str_contains($result['feedback'], 'Load failed'));
+        // Safe in the Outbox: a short muted note, never the red error text.
+        assertSame('Sending…', $result['feedback']);
+        assertSame('pending', $result['kind']);
     }
 
-    public function testTimedOutLikeSaysTheServerWasSlow(): void
+    public function testTimedOutLikeShowsAQuietPendingNote(): void
     {
         $result = $this->clickLike("const error = new Error('This operation was aborted'); error.name = 'AbortError'; throw error;");
 
         assertSame('waiting_for_connection', $result['items'][0]['state']);
-        assertTrue(str_contains($result['feedback'], 'The server took too long to answer.'));
+        assertSame('Sending…', $result['feedback']);
+        assertSame('pending', $result['kind']);
+        assertSame('Liked', $result['buttonText']);
     }
 
     public function testBusyServerKeepsTheLikeQueued(): void
@@ -47,7 +49,8 @@ final class ReactionOutboxTest
         $result = $this->clickLike("return { status: 503, headers: { get() { return ''; } }, async text() { return '{\"status\":\"busy\"}'; } };");
 
         assertSame('waiting_for_connection', $result['items'][0]['state']);
-        assertTrue(str_contains($result['feedback'], 'The server is busy.'));
+        assertSame('Sending…', $result['feedback']);
+        assertSame('pending', $result['kind']);
     }
 
     public function testRejectedLikeStaysInTheOutboxAndTheButtonIsRestored(): void
@@ -57,6 +60,9 @@ final class ReactionOutboxTest
         assertSame('rejected', $result['items'][0]['state']);
         assertSame('Post is closed.', $result['items'][0]['outcome']['message']);
         assertSame('Like', $result['buttonText']);
+        // A refusal the Outbox can't fix still shows as an error.
+        assertSame('Post is closed.', $result['feedback']);
+        assertSame('error', $result['kind']);
     }
 
     public function testSenderResendsAStrandedPostLikeAndRemovesItOnSuccess(): void
@@ -154,7 +160,7 @@ process.argv.slice(1).forEach((asset) => vm.runInThisContext(fs.readFileSync(ass
 window.ForumThreadReactions.bindWithin(root);
 clickHandler({ target: button, preventDefault() {} }).then(() => {
   process.stdout.write(JSON.stringify({
-    events, items: Array.from(store.values()), feedback: feedbackNode.textContent, buttonText: button.textContent
+    events, items: Array.from(store.values()), feedback: feedbackNode.textContent, kind: feedbackNode['data-kind'], buttonText: button.textContent
   }));
 });
 NODE;

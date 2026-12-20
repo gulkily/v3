@@ -2523,6 +2523,9 @@ section.music-page > a.music-listen .meta {
 .quote-card-reaction-feedback[data-kind="error"] {
   color: var(--status-error);
 }
+.quote-card-reaction-feedback[data-kind="pending"] {
+  color: var(--ink-soft);
+}
 
 .possibly-related {
   padding: 0.75rem;

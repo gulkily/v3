@@ -226,9 +226,17 @@
     outboxNotices.set(node, notices);
   }
 
-  function outboxNoticeLabel(button, tag) {
-    const label = String(button.textContent || "").trim() || (tag.charAt(0).toUpperCase() + tag.slice(1));
-    return `${label} is saved in your Outbox and will be sent automatically.`;
+  // A reaction safely in the Outbox is still on its way, not a failure: the status line says
+  // only this, in the muted "pending" kind; why it is waiting goes in Details.
+  const pendingSendText = "Sending…";
+
+  function outboxNoticeLabel() {
+    return pendingSendText;
+  }
+
+  function pendingSendDetails(feedback) {
+    return [feedback.message, feedback.technicalDetails, "Saved in your Outbox; it will be sent automatically."]
+      .filter(Boolean).join("\n");
   }
 
   // Called after each Outbox pass: an accepted reaction item is removed from storage,
@@ -1136,7 +1144,7 @@
       const tag = button.getAttribute("data-tag") || "";
       const appliedLabel = button.getAttribute("data-applied-label") || "Applied";
       const operationKey = reactionOperationKey("thread", threadId, tag);
-      const noticeText = outboxNoticeLabel(button, tag);
+      const noticeText = outboxNoticeLabel();
       const timing = startActionTiming("apply_thread_tag");
       if (!beginPendingReaction(operationKey)) {
         completeActionTiming(timing, "ignored_pending");
@@ -1210,14 +1218,10 @@
         timing.errorKind = error instanceof Error && error.name ? error.name : "error";
         const feedback = feedbackFromError(error, "Unable to apply tag.");
         if (queued) {
-          feedback.message = `${feedback.message} Saved in your Outbox; it will be sent automatically.`;
+          setFeedback(feedbackNode, pendingSendText, "pending", { technicalDetails: pendingSendDetails(feedback) });
+        } else {
+          setFeedback(feedbackNode, feedback.message, "error", { technicalDetails: feedback.technicalDetails });
         }
-        setFeedback(
-          feedbackNode,
-          feedback.message,
-          "error",
-          { technicalDetails: feedback.technicalDetails }
-        );
         if (queued) {
           addOutboxNotice(feedbackNode, outboxItem.id, noticeText, function (accepted, item) {
             if (!accepted) {
@@ -1314,7 +1318,7 @@
       const tag = button.getAttribute("data-tag") || "";
       const appliedLabel = button.getAttribute("data-applied-label") || "Applied";
       const operationKey = reactionOperationKey("post", postId, tag);
-      const noticeText = outboxNoticeLabel(button, tag);
+      const noticeText = outboxNoticeLabel();
       const timing = startActionTiming("apply_post_tag");
       if (!beginPendingReaction(operationKey)) {
         completeActionTiming(timing, "ignored_pending");
@@ -1396,14 +1400,10 @@
         timing.errorKind = error instanceof Error && error.name ? error.name : "error";
         const feedback = feedbackFromError(error, "Unable to apply tag.");
         if (queued) {
-          feedback.message = `${feedback.message} Saved in your Outbox; it will be sent automatically.`;
+          setFeedback(feedbackNode, pendingSendText, "pending", { technicalDetails: pendingSendDetails(feedback) });
+        } else {
+          setFeedback(feedbackNode, feedback.message, "error", { technicalDetails: feedback.technicalDetails });
         }
-        setFeedback(
-          feedbackNode,
-          feedback.message,
-          "error",
-          { technicalDetails: feedback.technicalDetails }
-        );
         if (queued) {
           addOutboxNotice(feedbackNode, outboxItem.id, noticeText, function (accepted, item) {
             if (!accepted) {

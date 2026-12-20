@@ -5,7 +5,7 @@ declare(strict_types=1);
 /**
  * The page sends reactions one at a time in click order, so Close then Resolve both land
  * without the second waiting on the server's write lock. A reaction saved to the Outbox
- * keeps saying so on its feedback line until the Outbox resends it.
+ * keeps a short "Sending…" on its feedback line until the Outbox resends it.
  */
 final class ReactionSendOrderTest
 {
@@ -43,9 +43,8 @@ output.queued = queued;
 output.afterClose = afterClose;
 NODE);
 
-        assertTrue(str_contains($result['queued'], 'The server is busy.'));
-        assertTrue(str_contains($result['queued'], 'Saved in your Outbox'));
-        assertSame('closed. Like is saved in your Outbox and will be sent automatically.', $result['afterClose']);
+        assertSame('Sending…', $result['queued']);
+        assertSame('closed. Sending…', $result['afterClose']);
         assertSame('Liked.', $result['feedback']);
         assertSame(['start:like', 'end:like', 'start:closed', 'end:closed', 'start:like', 'end:like'], $result['events']);
         assertSame(0, $result['stored']);
