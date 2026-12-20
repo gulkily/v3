@@ -35,3 +35,17 @@ Planning commits verified on `feat/slow-reaction`: Step 1 `46cd14bc0`, Step 2 `a
   - Pages without the Outbox get no quiet timer and keep waiting for the real outcome, as planned.
 
 *— Claude · 2026-12-20 UTC · Model: claude-opus-5-5*
+
+## Stage 3 - Replay the reported case and ship
+
+- Status: local replay complete; iPhone check pending (after merge and deploy)
+- Changes:
+  - `tests/browser/slow_reaction.mjs`: real page scripts and IndexedDB Outbox at 390 px wide, with only `/api/apply_post_tag` faked. Holds the like 25 s, then answers; also a refusal case. `SLOW_REACTION_SHOTS=<dir>` saves screenshots.
+- Verification:
+  - passed: `CHROMIUM_PATH=/usr/bin/google-chrome node tests/browser/slow_reaction.mjs` — heart filled within 1 s; "Sending…" (pending, not the error colour) within 3 s; still "Sending…" at 21 s, where the old code showed the red message; "Liked." when the answer lands at 25 s; one request; Outbox empty. Refusal shows red "Post is closed." and the heart goes back.
+  - passed: `./v3 test --smoke ReactionOutboxTest ReactionSendOrderTest` (Stage 2). Full suite not run.
+  - pending: on Ilya's iPhone after deploy, an ordinary like behaves as before. The slow case can't be produced on zenmemes.com on demand, so the iPhone slow-case replay stays pending; the local replay above is the evidence for it.
+  - inapplicable: schema, migrations, server code (none changed).
+- Notes: deploy and the iPhone check follow the merge.
+
+*— Claude · 2026-12-20 UTC · Model: claude-opus-5-5*

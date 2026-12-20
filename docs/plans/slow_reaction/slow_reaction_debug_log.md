@@ -35,3 +35,16 @@ Debug mode: enabled (project marker `.railspike_debug_on`)
 - `step3_development_plan_before.md` § Effort estimation: unenrolled cycle; read and skipped again (same finding as Step 1).
 
 *— Claude · 2026-12-20 UTC*
+
+## Step 4 — 2026-12-20
+
+**Necessary/useful instructions**
+- `implementation_standards.md` § Verification, "replay each reported failure": led to a browser replay at phone width with the real Outbox storage, which a unit harness alone would not show.
+- `step4_implementation_do.md` § Execution Rules, one commit per stage: kept Stage 2's lock change reviewable on its own.
+
+**Redundant/unnecessary instructions**
+- No supported findings.
+
+**Observation**: checking the new in-flight test against the previous `outbox_sender.js` showed the first version of the test passing for the wrong reason (Node 22's read-only `navigator` hid the Web Locks stand-in). Running a new regression test against the old code first is worth a line in the shared standards.
+
+*— Claude · 2026-12-20 UTC*
