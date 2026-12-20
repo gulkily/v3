@@ -1,0 +1,98 @@
+Schema: nav-v1
+
+# The app navigation (ZenMemes and the plain profile): which destinations,
+# what they say, where they go, and in what order. Order here is the order
+# on the desktop bar and in the phone More list.
+#
+#   Section: the destination's key (phone tabs and icons use it; don't rename)
+#   Label:   the text shown
+#   Href:    where it goes
+#   Place:   bar (the top bar) or menu (the You menu)
+#   Needs:   optional; the destination shows only while this is on:
+#            members-only (the members-only nav), events, gallery, music,
+#            agents, inbox, messages
+#
+# Moving, renaming or removing an item is an interface change: update
+# tests/NavDefinitionTest.php in the same commit.
+
+Section: board
+Label: Board
+Href: /threads/
+Place: bar
+
+Section: lobby
+Label: Lobby
+Href: /lobby/
+Place: bar
+Needs: members-only
+
+Section: recent
+Label: Recent
+Href: /recent/
+Place: bar
+
+Section: calendar
+Label: Calendar
+Href: /calendar
+Place: bar
+Needs: events
+
+Section: gallery
+Label: Gallery
+Href: /gallery/
+Place: bar
+Needs: gallery
+
+Section: music
+Label: Music
+Href: /tracks/
+Place: bar
+Needs: music
+
+Section: agent
+Label: Agents
+Href: /agent/start/
+Place: bar
+Needs: agents
+
+Section: profiles
+Label: Users
+Href: /users/
+Place: bar
+
+Section: inbox
+Label: Unread
+Href: /unread
+Place: bar
+Needs: inbox
+
+Section: messages
+Label: Messages
+Href: /messages
+Place: bar
+Needs: messages
+
+Section: search
+Label: Search
+Href: /search
+Place: bar
+
+Section: about
+Label: About
+Href: /about/
+Place: bar
+
+Section: tools
+Label: Tools
+Href: /tools/
+Place: bar
+
+Section: account
+Label: Account
+Href: /account/key/
+Place: menu
+
+Section: invite
+Label: Invite
+Href: /invites/
+Place: menu
