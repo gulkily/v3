@@ -2,93 +2,118 @@
 
 Debug mode: enabled ([debug log](./page_serving_debug_log.md))
 
-Status: Approved Step 2, 2026-12-21. Built on Approved Step 1 (Options B + C), commit `aa35406`.
+Status: Approved Step 2 revision 1, 2026-12-21 UTC (“approved step 2”). Step 1 B + C remains approved at `aa354068d`.
+
+Request: “please revise it with these findings” after the indexed lookup experiment.
+
+Disposition: Replace mandatory precomputation with selective lookup. Make 10 ms a tuning goal. The revised acceptance criteria supersede the earlier Step 3 plan. Step 3 needs fresh review. Original Steps 2 and 3 remain at `866a839bc` and `9982cfd46`.
 
 Effort study: `v3/page_serving` ([ledger](../effort_ledger/page_serving.md))
 
-**Cycle estimate: 2.6**
+Extended estimates: enabled
 
-Feedback: PF-20261111-B26 (First visits are slow)
+**Cycle estimate: 0.70**
 
-Storage changes: none planned. Fastmod tags go into the existing thread label field when scores change; published pages are files under `state/`. If Step 3 finds people's tags and Fastmod's must stay separable in the read model, it stops and asks (⚠ READ-MODEL SCHEMA CHANGE).
+Storage changes: none to the read model. Propose indexes only in the private Fastmod database for the score sources that benefit. No derived table, refresh job or new service.
 
-# Step 2: Feature Description — render once, serve many
+Feedback: [PF-20261111-B26 — First visits are slow](../../feedback/items/PF-20261111-B26.txt)
 
-## Intended state
-
-![Intended page serving](./page_serving_intended_state.png)
-
-Pages are made when data changes, not when someone asks for them. A write updates the read model and queues the public pages it affects. A background worker renders them into published files, and Apache serves those files. Taps after the first visit are drawn on the device (device-first checklist). PHP renders live only for personal pages (Messages, Unread, account) and for an address that has no published copy yet. [Mermaid source](./page_serving_intended_state.mmd).
+# Step 2 — Faster public pages
 
 ## Problem
 
-Pages are rendered while the visitor waits: 2–9 s on live pages, about 18 s when a high-traffic copy is missing. Fastmod tags are recomputed on every connection, and four overlapping publishing paths make the slow one hard to find.
+[Observed on zenmemes.com](../page_timing/page_timing_one_shot.md#outcome), a high-traffic miss took 18.2 seconds. A hit took about 0.6 seconds. On live pages, template work took up to 6 seconds in three rounds. Fastmod alone added 0.6–1.6 seconds.
+
+The [local experiment](../page_serving_checklist.md#evidence-for-item-2) cut median tag processing from 38.85 to 5.69 ms with 100 matches. With 1,000 matches it fell from 57.76 to 29.59 ms. Both fixtures used 20,000 synthetic scores. Production savings remain unknown.
 
 ## User stories
 
-- As a visitor, I want any public page to open in under a second, so that a first visit feels like a fast site.
-- As a member, I want my new post on its thread page right away and on the board soon after, so that I see it landed.
-- As Ilya on his phone, I want navbar taps answered without waiting on the server, so that the site feels instant.
-- As an operator, I want one way pages get published, with its timing visible, so that a slow page has one place to look.
-- As an operator of a small instance, I want this to work on shared hosting with no extra services, so that the setup stays as it is.
+- As a visitor, I want the first page to open quickly, even without JavaScript.
+- As a member, I want my post and its tags to appear promptly so I can find it again.
+- As Ilya on my iPhone, I want navbar taps to show the next page immediately.
+- As a shared-host operator, I want to identify slow requests and recover without another service.
+
+## Intended state
+
+```mermaid
+flowchart TD
+  Open["Open a page"] --> Device{"Usable device copy?"}
+  Device -->|Yes| Show["Show the page on the device"]
+  Device -->|No| Shared{"Shared public page?"}
+  Shared -->|No| Live["PHP renders live"]
+  Shared -->|Yes| Copy{"Safe published copy?"}
+  Copy -->|Yes| File["Apache serves the file"]
+  Copy -->|No| Live
+  Copy -->|No| Queue["Queue affected pages"]
+  Write["Post, reply, like or tag"] --> Model["Public read model"]
+  Model --> Queue
+  Scores["Private score changes"] --> Queue
+  Scores --> Select["Select matches privately"]
+  Select --> Labels["Check content and merge public labels"]
+  Model --> Labels
+  Labels --> Live
+  Labels --> Worker["Worker renders affected pages"]
+  Queue --> Worker
+  Worker --> Files["Replace published files"]
+  Files --> Copy
+  Worker --> Snapshot["Refresh offline data"]
+  Snapshot --> Device
+```
+
+The diagram covers the whole [checklist](../page_serving_checklist.md). The first release improves live reads and measures rendering. The publisher follows later.
 
 ## Core requirements
 
-- No visitor request waits for a public page to be rendered. A missing or old copy is served as it is (or rendered live if there's none yet), and a fresh copy is queued.
-- After a write, the pages it affects are re-published in the background; the thread page of a new post first.
-- Fastmod tags are merged when scores or tags change, never while a page is being read.
-- Published pages are the same for everyone; viewer-specific parts are decided in the browser before paint (the existing rule), so signed-in members get them too.
-- One publishing path replaces the high-traffic cache and static publication, with an off switch per instance; basic reading without JavaScript keeps working.
+- Let SQLite maintain private indexes as scores change. Fetch qualifying candidates and check current content before merging labels during reads.
+- Preserve human labels, order, suppressions, visibility, counts and pagination. Keep raw scores off the public connection and out of downloads.
+- Serve a safe published copy while refreshing it in the background. When none exists, render live and queue the page.
+- Publish common HTML for both roles. Keep viewer choices in the browser before paint and preserve basic reading without JavaScript.
+- Replace the two publishers with one background path and an instance switch. Prioritize a new post’s thread.
 
-## Delivery scope
+## Delivery scope and completion
 
-- Work type: application change, delivered as the slices in the [checklist](../page_serving_checklist.md) (items 1–4). Item 5 stays in the device-first checklist.
-- Out of scope: personal pages' speed beyond the Fastmod saving; device-first items.
+Work type: Application change. Items 1–2 measure renderer, template and Fastmod costs, then test indexed lookups. Compare full page times before choosing the next fix.
 
-## Completion boundary
+First release: Demonstrate faster live reads on zenmemes.com with identical labels. If an index is unavailable or gives incorrect results, retain the existing selector. Keep human labels readable when scores are absent. Roll back regressions and verify recovery.
 
-- Entry: opening zenmemes.com or tapping the navbar, signed in or not.
-- End to end: public pages come from published files; Server-Timing shows no render on a visitor's request.
-- Recovery: if publishing fails or falls behind, the old copy keeps being served, the cockpit lights, and the live render still answers addresses with no copy.
-- Release: deployed to zenmemes.com and the Rap Club site, high-traffic mode and static publication retired there.
+Later releases: Address the costliest measured template work first if justified. Move refreshes off requests, then consolidate publishing on zenmemes.com and Rap Club. Keep device rendering in the [device-first cycle](../device_first_checklist.md). The script-loading request remains pending.
 
-## Known user or environment
+## Simple user flow and known environment
 
-Ilya on zenmemes.com, iPhone. Mismatch: slow opens and navbar taps. Next action unaided: none; if pages look old, the cockpit says publishing is behind. Evidence: the slow-page list on Tools → System status and the π timing line on his iPhone, before and after each slice.
-
-## Risks
-
-- Knowing which pages a write affects (board, tags, Recent, author pages). Validate first in Step 3 against today's invalidation in static publication and the high-traffic post refresh; fall back to re-publishing the few navbar pages after every write.
-- Shared hosting's worker can be slow or stopped. Old copies are served meanwhile; the cockpit's Worker module covers it.
-- Template cost is still unknown inside. Slice 1 measures it before the publisher is planned in detail.
-- Retiring two publishing paths touches deploys and the `.htaccess` block the server keeps a local edit to. Step 3 plans that last and keeps them until the new path is proven.
-
-## Shared component inventory
-
-- Publishing: `Host/HighTrafficCache`, `HighTrafficMode`, `HighTrafficRefresh`, `HighTrafficAutomation`, `SharedRenderWorker` and `public/.htaccess` rules; `Host/StaticArtifactBuilder` and `StaticArtifactReleasePublisher`. Merge into one; reuse the renderer and the Apache serving rules.
-- Background work: `TaskQueue/SqliteTaskQueueStore` and the cron worker. Reuse; no new service.
-- Fastmod: `Scoring/FastmodMetaRead`, `FastmodDerivedTags`, the thread label field. Move the merge to score time.
-- Read side: `Host/FrontController` static and high-traffic branches; `Support/RequestTiming` for evidence.
-- Device: service worker kept copies, offline snapshot and render definitions (device-first checklist); unchanged here.
-
-## Simple user flow
-
-1. A member posts a reply.
-2. The record is saved and the read model updated, as today.
-3. The thread page is re-published within seconds; the board, Recent and tag pages follow.
-4. A visitor opens the board: Apache serves the published file.
-5. Ilya taps Recent on his phone: the device draws it, or Apache serves the file.
+1. Ilya opens the board cold on his iPhone, then taps Recent, Tags and a thread. Repeat signed in and out.
+2. He checks π for first-byte time and page source. Compare cold opens and warm taps separately before and after each release.
+3. A member replies. Reopen the thread and board to verify freshness. If publication stalls, retain safe copies and surface worker recovery in the cockpit.
 
 ## Success criteria
 
-- On zenmemes.com, public pages (`/`, `/threads/`, Recent, Tags, Calendar, Gallery, About, thread pages) answer in under 1 s to first byte for 95% of loads in the slow-page list over a week.
-- No visitor request shows `ht_render` or a full render step for a public page.
-- `fastmod_tags` under 10 ms on every page.
-- A new post's thread page is updated within 10 s; the board within 60 s.
-- No rebuild in daily operation (rebuild log).
+- For items 1–2, compare repeated, matched live loads by route and role. Require lower median first-byte time on affected routes, correct labels and no repeatable increase in the 95th percentile. Record sample counts and failures.
+- Aim for `fastmod_tags` below 10 ms. Report misses. A miss alone does not justify a cache or block a faster page.
+- Across the epic, 95% of measured public network loads on zenmemes.com should reach first byte under one second over a representative week. Include fast Apache hits and PHP responses. Report device hits separately. Include home, Threads, Recent, Tags, Calendar, Gallery, About and thread pages. The slow list supplies diagnostics only.
+- For published pages, verify hits avoid rendering. Track true misses separately. Update a new post’s thread within 10 seconds and the board within 60 seconds. Check the rebuild log for unexpected daily rebuilds.
+
+## Risks and shared components
+
+- Many matches can make content checks expensive. Time selection, validation and temporary labels separately using `Scoring/FastmodDerivedTags` and `FastmodMetaRead`. Test local and LLM sources, edits, imports, pruning and score changes against the current reader.
+- Index support and write costs vary. Check host compatibility, malformed scores, threshold boundaries and write cost through `Scoring/SqliteFastScoreStore` and `LocalMetaScores`. Verify safe downgrade and retain existing queries.
+- Host load can obscure gains. Reuse `Support/RequestTiming`, `Host/SharedRenderWorker`, `View/TemplateRenderer` and `public/assets/page_timing.js`. Replay on Ilya’s phone.
+- Stale copies can hide writes. Check affected routes and worker recovery using `Host/HighTrafficCache`, `StaticArtifactBuilder` and `TaskQueue/SqliteTaskQueueStore` before retiring either publisher. Preserve `public/.htaccess` customizations.
 
 ## Concepts touched
 
-High-traffic mode and static publication (merged into one concept, proposed name "page publishing"); Fastmod scoring (merge moves); kept page copies, render definitions (unchanged).
+Update [Fastmod scoring](../../concepts/fastmod_scoring.md) and [high-traffic timing](../../concepts/high_traffic_mode.md). Propose Page timing. Defer changes to [static publication](../../concepts/static_publication.md). Reuse [kept pages](../../concepts/kept_page_copies.md) and [render definitions](../../concepts/render_definitions.md) unchanged.
+
+## Revision checks
+
+`git diff --check`, local links, anchors and diagram references passed. `./v3 plans open` reads the highest step and shows the Step 2 approval request in its status. The diagram was checked structurally only.
+
+`./v3 test --smoke PlansOpenTest` passed 526 of 531, including all five plan checks. The same five long-standing failures remain in AgentPostingApiTest, SingleRequestHttpTest, SignedPostBundleValidatorTest and RenderDefinitionsParityTest. The full suite was not run. Production and iPhone verification await implementation.
+
+## Study checkpoint
+
+2026-12-21 UTC · `v3/page_serving` · Step 2 revision 1 · v3 / R1 / P2 · baseline `aa5b01b` · reviewed at `9982cfd46`. Single exposed Codex rater after the experiment and prior plans. Verified the three frozen R1 hashes.
+
+Original Step 2 covered the epic at 2.6. Items 1–2 alone were 0.9 at Step 3 and 1.0 in its first draft revision. The revised first cycle projects **0.70** including timing, indexed selection, verification and rollback. Removing the refresh lifecycle reduces work. Acceptance and production performance remain pending.
 
 *— Claude (claude-opus-5-5), 2026-12-21 UTC*
+
+*— Revision 1 · Codex · 2026-12-21 UTC*

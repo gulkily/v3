@@ -46,3 +46,32 @@ Debug mode: enabled (project marker `.railspike_debug_on`)
 - `step3_development_plan_before.md`, "changed requirements need renewed approval": the storage location differs from Step 2's line while the requirement is unchanged; treated as a Step 3 decision flagged in Key Risks rather than a Step 2 revision.
 
 *— Claude · 2026-12-21 UTC*
+
+## Step 3 revision 1 — 2026-12-21 UTC
+
+**Necessary/useful instructions**
+- `implementation_standards.md`, “Inspect existing implementations” led to the isolation test in `FastmodDerivedTagsTest` and the separate writer in `LocalMetaScores`. Retain the shared consumer check.
+- `step3_development_plan_do.md`, “Resolve each material risk before dependent work begins” put the cost and parity check ahead of the private migration. Retain that order.
+- `step3_development_plan_after.md`, “Keep the Step 3 draft and unapproved revisions uncommitted” preserved the approved plan in Git while the revised draft awaits review. Retain.
+
+**Redundant/unnecessary instructions**
+- No supported findings.
+
+**Uncertain assessments**
+- `effort-estimation.md`, “Extended estimates” defaults to enabled for newly enrolled cycles. This cycle started under that default but lacked stage estimates. Revision 1 records them prospectively and leaves original stage values missing. Clarify this recovery case.
+
+*— Codex · 2026-12-21 UTC*
+
+## Step 2 revision 1 — 2026-12-21 UTC
+
+**Necessary/useful instructions**
+- `RAILSPIKE.md`, Enhancement Requests, “earliest affected planning step” exposed two Step 2 requirements that conflict with the experiment. Retain the rule for changed success criteria.
+- `step2_feature_description.md`, Success criteria and Known user or environment, kept synthetic reader timings separate from actual iPhone first-byte evidence. Retain both fields.
+
+**Redundant/unnecessary instructions**
+- No supported findings.
+
+**Uncertain assessments**
+- `RAILSPIKE.md`, Key Rules, “Stay in the current step” leaves the status of a superseded later draft implicit. The open-plans command reads the highest step. Clarify how to flag the return to Step 2 while preserving the old draft.
+
+*— Codex · 2026-12-21 UTC*
