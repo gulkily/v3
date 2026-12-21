@@ -80,7 +80,7 @@ final class TagApiController
             $this->routeServices->sendText($response, 200, $this->routeServices->serverTimingHeaders($result));
         } catch (RuntimeException $exception) {
             $this->routeServices->sendText(
-                "error=" . $exception->getMessage() . "\n",
+                ReactionRefusal::responseLines($exception->getMessage()),
                 400,
                 $this->routeServices->serverTimingHeaders(['timings' => $this->routeServices->timingsWithTotal($timings, $totalStartedAt)])
             );
@@ -137,7 +137,7 @@ final class TagApiController
             $this->routeServices->sendText($response, 200, $this->routeServices->serverTimingHeaders($result));
         } catch (RuntimeException $exception) {
             $this->routeServices->sendText(
-                "error=" . $exception->getMessage() . "\n",
+                ReactionRefusal::responseLines($exception->getMessage()),
                 400,
                 $this->routeServices->serverTimingHeaders(['timings' => $this->routeServices->timingsWithTotal($timings, $totalStartedAt)])
             );
@@ -177,7 +177,7 @@ final class TagApiController
             $this->routeServices->sendText($response, 200, $this->routeServices->serverTimingHeaders($result));
         } catch (RuntimeException $exception) {
             $this->routeServices->sendText(
-                "error=" . $exception->getMessage() . "\n",
+                ReactionRefusal::responseLines($exception->getMessage()),
                 400,
                 $this->routeServices->serverTimingHeaders(['timings' => $this->routeServices->timingsWithTotal($timings, $totalStartedAt)])
             );
