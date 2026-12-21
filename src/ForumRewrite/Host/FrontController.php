@@ -133,7 +133,8 @@ final class FrontController
         $localDevelopmentRequest = \ForumRewrite\Support\LocalDevelopmentImport::isEntry($requestUri)
             && \ForumRewrite\Support\LocalDevelopmentImport::enabled($_SERVER);
 
-        $featureFlags = FeatureFlagEvaluator::forApplication($this->repositoryRoot, $this->projectRoot);
+        $featureFlags = \ForumRewrite\Support\RequestTiming::measure('flags', fn () => FeatureFlagEvaluator::forApplication($this->repositoryRoot, $this->projectRoot));
+        \ForumRewrite\Support\RequestTiming::enable($featureFlags->isEnabled(FeatureFlagRegistry::PAGE_TIMING_ENABLED));
         // One address per board: sessions and browser keys do not carry between www and the bare domain.
         if ($featureFlags->isEnabled(FeatureFlagRegistry::WWW_REDIRECT_ENABLED)
             && ($bareAddress = WwwRedirect::target($method, $requestUri, $_SERVER)) !== null) {
@@ -175,6 +176,7 @@ final class FrontController
         if (!$localDevelopmentRequest && !$approvedMembersOnly && in_array($method, ['GET', 'HEAD'], true)
             && empty($_SERVER['HTTP_AUTHORIZATION']) && HighTrafficRoute::canonical($requestUri) !== null && $highTraffic->enabled()) {
             try {
+                \ForumRewrite\Support\RequestTiming::servedBy('high traffic');
                 $html = $highTraffic->generate($requestUri);
                 if ($html !== null) {
                     header('Content-Type: text/html; charset=utf-8');
@@ -268,8 +270,9 @@ final class FrontController
             && !$featureFlags->isEnabled(FeatureFlagRegistry::STATIC_PROFILE_PAGES_ENABLED);
         $staticArtifact = ($localDevelopmentRequest || $approvedMembersOnly || $runtimeProfile) ? null : $this->resolveStaticArtifactPath($method, $requestUri, $readingSavedCopy ? [] : $cookies);
         if ($staticArtifact !== null && is_file($staticArtifact)) {
+            \ForumRewrite\Support\RequestTiming::servedBy('static page');
             (new VisitorStatisticsObserver($this->projectRoot))->record($method, parse_url($requestUri, PHP_URL_PATH) ?: '/');
-            $contents = file_get_contents($staticArtifact);
+            $contents = \ForumRewrite\Support\RequestTiming::measure('static_read', fn () => file_get_contents($staticArtifact));
             if ($contents === false) {
                 throw new RuntimeException('Unable to read static HTML artifact: ' . $staticArtifact);
             }
@@ -290,6 +293,7 @@ final class FrontController
             }
         }
 
+        \ForumRewrite\Support\RequestTiming::servedBy('application');
         try {
             $application = new Application(
                 $this->projectRoot,

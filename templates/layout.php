@@ -516,6 +516,9 @@
 <?php if (($fastNavigationScriptPath ?? null) !== null): ?>
   <script src="<?= $e($fastNavigationScriptPath) ?>" defer></script>
 <?php endif; ?>
+<?php if (($pageTimingScriptPath ?? null) !== null): ?>
+  <script src="<?= $e($pageTimingScriptPath) ?>" defer></script>
+<?php endif; ?>
 <?php if (($navCachedCopyScriptPath ?? null) !== null): ?>
   <script src="<?= $e($navCachedCopyScriptPath) ?>" defer></script>
 <?php endif; ?>

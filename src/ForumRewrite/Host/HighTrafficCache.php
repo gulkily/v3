@@ -86,12 +86,18 @@ final class HighTrafficCache
         $slot = null; $renderAssets = null; $renderWorkspace = null; $deadline = microtime(true) + $this->limits['wait_ms']/1000;
         try {
             $this->progress('Acquiring page lock (wait up to ' . $this->limits['wait_ms'] . ' ms)');
-            while (!flock($page, LOCK_EX | LOCK_NB)) {
-                if (!$force && ($cached = $this->currentBackupPolicyPage($route)) !== null) return $cached;
-                if (microtime(true) >= $deadline) return $this->refuseGeneration('Page generation is already running for ' . $route . '; retry after it finishes.');
-                usleep(10000);
+            $lockStartedAt = hrtime(true);
+            try {
+                while (!flock($page, LOCK_EX | LOCK_NB)) {
+                    if (!$force && ($cached = $this->currentBackupPolicyPage($route)) !== null) return $cached;
+                    if (microtime(true) >= $deadline) return $this->refuseGeneration('Page generation is already running for ' . $route . '; retry after it finishes.');
+                    usleep(10000);
+                }
+            } finally {
+                \ForumRewrite\Support\RequestTiming::add('ht_lock', (hrtime(true) - $lockStartedAt) / 1e6);
             }
-            if (!$force && ($cached = $this->currentBackupPolicyPage($route)) !== null) return $cached;
+            $cached = $force ? null : \ForumRewrite\Support\RequestTiming::measure('ht_cached_copy', fn () => $this->currentBackupPolicyPage($route));
+            if ($cached !== null) return $cached;
             $this->progress('Checking active mode under publication lock');
             $token = \ForumRewrite\Support\PublicationLock::withLock($this->repositoryRoot, fn () => $this->state());
             if (!$this->enabled()) return $this->refuseGeneration('High-traffic mode is inactive or its profile/public-root link does not match; run ./v3 high-traffic status.');
@@ -113,10 +119,11 @@ final class HighTrafficCache
             $this->progress('Using live read model');
             $renderWorkspace=$this->root . '/.render-' . bin2hex(random_bytes(8));
             $renderAssets=$renderWorkspace . '/assets';
-            $html = $this->render($route,$renderAssets,$context);
+            $html = \ForumRewrite\Support\RequestTiming::measure('ht_render', fn () => $this->render($route,$renderAssets,$context));
             $html = str_replace('</head>', '<meta name="v3-refresh-after" content="' . $this->limits['fresh_seconds'] . '"><meta name="v3-cache-generation" content="' . htmlspecialchars((string)$token['generation'], ENT_QUOTES) . '"></head>', $html);
             if (strlen($html) > $this->limits['page_bytes']) throw new RuntimeException('Generated HTML exceeds page size limit.');
             $this->progress('Validating candidate for publication (' . strlen($html) . ' HTML bytes)');
+            $publishStartedAt = hrtime(true);
             \ForumRewrite\Support\PublicationLock::withLock($this->repositoryRoot, function () use ($route,$html,$token,$context,$renderAssets,$renderWorkspace): void {
             HighTrafficPublication::validate($context);
             $this->locked(function () use ($route,$html,$token,$renderAssets): void {
@@ -140,6 +147,7 @@ final class HighTrafficCache
                 $this->atomic($target,$html);
             });
             });
+            \ForumRewrite\Support\RequestTiming::add('ht_publish', (hrtime(true) - $publishStartedAt) / 1e6);
             $this->progress('Published ' . $route . ' (' . strlen($html) . ' bytes)');
             return $html;
         } finally { if ($renderWorkspace!==null) self::removeTemporaryTree($renderWorkspace); if (is_resource($slot)) { flock($slot,LOCK_UN); fclose($slot); } flock($page,LOCK_UN); fclose($page); }

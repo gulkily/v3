@@ -92,6 +92,7 @@ final class FeatureFlagRegistry
     public const OWA_INSTANT_LAUNCH_ENABLED = 'FORUM_OWA_INSTANT_LAUNCH_ENABLED';
     public const THREE_TAPS_ENABLED = 'FORUM_THREE_TAPS_ENABLED';
     public const PACK_FONTS_ENABLED = 'FORUM_PACK_FONTS_ENABLED';
+    public const PAGE_TIMING_ENABLED = 'FORUM_PAGE_TIMING_ENABLED';
 
     /** Stable UI order, independent of definition insertion order. See CONTRIBUTING.md. */
     public const PRESENTATION_ORDER = [
@@ -109,7 +110,7 @@ final class FeatureFlagRegistry
             self::READING_MARGINS_ENABLED, self::DRAGGABLE_WINDOWS_ENABLED, self::OPEN_BESIDE_ENABLED, self::GUESTBOOK_ENABLED, self::ZEN_STRIP_ENABLED, self::DISCOVERIES_HOME_ENABLED, self::POST_RECORDS_ENABLED,
             self::PENDING_CHIP_APPROVAL_ENABLED, self::USAGE_REPORTS_ENABLED, self::VISIT_HISTORY_ENABLED, self::PLEDGES_ENABLED, self::THREAD_PORT_ENABLED, self::THREAD_PORT_GUESTS_ENABLED,
             self::FAST_NAVIGATION_ENABLED, self::NAV_CACHED_COPY_ENABLED, self::NEXT_PAGE_PREFETCH_ENABLED, self::QDB_QUEUE_ENABLED, self::BACKLOG_ENABLED, self::PUSH_ENABLED, self::OWA_RESUME_ENABLED, self::OWA_INSTANT_LAUNCH_ENABLED, self::THREE_TAPS_ENABLED,
-            self::PACK_FONTS_ENABLED],
+            self::PACK_FONTS_ENABLED, self::PAGE_TIMING_ENABLED],
         'RENDERING' => [self::COLLAPSE_SAME_AUTHOR_POSTS_ENABLED, self::STATIC_DETAIL_PAGES_ENABLED, self::STATIC_PROFILE_PAGES_ENABLED,
             self::MEDIA_EMBEDS_ENABLED, self::MEDIA_EMBEDS_FIRST_LINE_TITLES_ENABLED, self::MEDIA_EMBEDS_INLINE_PLAYER_ENABLED, self::MEDIA_EMBEDS_POSTERS_ENABLED, self::MUSIC_SLIDES_ENABLED, self::MUSIC_QUEUE_ENABLED, self::POST_LOCATION_ENABLED, self::POST_MARKDOWN_ENABLED, self::TAG_LINKS_ENABLED,
             self::THREAD_ACTIVITY_DRAWER_ENABLED],
@@ -847,6 +848,16 @@ final class FeatureFlagRegistry
                 siteMutable: true,
                 group: 'EXPERIENCE',
                 releasedOn: '2026-12-12',
+            ),
+            new FeatureFlagDefinition(
+                self::PAGE_TIMING_ENABLED,
+                'Page timing',
+                'Every page says how long the server spent on it, step by step, in a Server-Timing header the browser can show; pages that take a second or more are listed on Tools → System status. With a page\'s π on, a line at the bottom of its main card shows the same numbers. Off sends no page timings and keeps no slow-page list; the write endpoints report their timings either way.',
+                true,
+                self::PAGE_TIMING_ENABLED,
+                siteMutable: true,
+                group: 'EXPERIENCE',
+                releasedOn: '2026-12-20',
             ),
             new FeatureFlagDefinition(
                 self::PLEDGES_ENABLED,

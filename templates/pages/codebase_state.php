@@ -175,6 +175,40 @@ $packDetails = static fn (string $text): string => '<details class="site-pack-de
       </tbody>
     </table>
   </article>
+  <article class="card" data-role="codebase-rebuilds">
+    <h2>Recent rebuilds</h2>
+<?php if (($recentRebuilds ?? []) === []): ?>
+    <p class="meta">None recorded.</p>
+<?php else: ?>
+    <table class="codebase-facts">
+      <tbody>
+<?php foreach ($recentRebuilds as $line): ?>
+        <tr>
+          <th scope="row"><?= $e($line['at']) ?></th>
+          <td><code><?= $e($line['summary']) ?></code><?php if ($line['unplanned']): ?> <strong>unplanned</strong><?php endif; ?></td>
+        </tr>
+<?php endforeach; ?>
+      </tbody>
+    </table>
+<?php endif; ?>
+  </article>
+  <article class="card" data-role="codebase-slow-pages">
+    <h2>Slow page loads</h2>
+<?php if (($slowPages ?? []) === []): ?>
+    <p class="meta">None recorded.</p>
+<?php else: ?>
+    <table class="codebase-facts">
+      <tbody>
+<?php foreach ($slowPages as $line): ?>
+        <tr>
+          <th scope="row"><?= $e($line['at']) ?></th>
+          <td><code><?= $e($line['summary']) ?></code></td>
+        </tr>
+<?php endforeach; ?>
+      </tbody>
+    </table>
+<?php endif; ?>
+  </article>
   <article class="card" data-role="codebase-sizes">
     <h2>Sizes</h2>
     <table class="codebase-facts codebase-facts--hashes">
