@@ -5,6 +5,7 @@ declare(strict_types=1);
 require __DIR__ . '/../autoload.php';
 
 use ForumRewrite\Host\AssetFingerprint;
+use ForumRewrite\Support\RequestTiming;
 
 /**
  * Stage 3 (#6): AssetFingerprint memoizes the per-file hash within a request.
@@ -28,7 +29,10 @@ final class AssetFingerprintTest
         try {
             AssetFingerprint::resetHashCache();
 
+            RequestTiming::start($publicRoot, [], false, false);
             $first = AssetFingerprint::fingerprintedPath($publicRoot, '/assets/site.css');
+            $hashTime = RequestTiming::steps()['asset_hashes'];
+            assertSame(true, is_float($hashTime));
             // Fingerprinted form: /assets/site.<12hex>.css
             assertSame(1, preg_match('#^/assets/site\.[a-f0-9]{12}\.css$#', $first), 'expected a fingerprinted path, got ' . $first);
 
@@ -41,12 +45,14 @@ final class AssetFingerprintTest
             file_put_contents($assetFile, "a{color:red}\n/* changed */\n");
             assertSame($first, AssetFingerprint::fingerprintedPath($publicRoot, '/assets/site.css'));
 
+            assertSame($hashTime, RequestTiming::steps()['asset_hashes']);
             // After reset, the new contents yield a different fingerprint.
             AssetFingerprint::resetHashCache();
             $second = AssetFingerprint::fingerprintedPath($publicRoot, '/assets/site.css');
             assertSame(1, preg_match('#^/assets/site\.[a-f0-9]{12}\.css$#', $second));
             assertSame(true, $first !== $second, 'fingerprint should change after contents change + cache reset');
         } finally {
+            RequestTiming::reset();
             AssetFingerprint::resetHashCache();
             @unlink($publicRoot . '/assets/site.css');
             @rmdir($publicRoot . '/assets');

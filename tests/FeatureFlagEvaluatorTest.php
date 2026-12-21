@@ -9,6 +9,32 @@ use ForumRewrite\Support\FeatureFlags\FeatureFlagRegistry;
 
 final class FeatureFlagEvaluatorTest
 {
+    public function testLookupsReuseTheOrderedDefinitions(): void
+    {
+        $registry = new FeatureFlagRegistry();
+        $definitions = $registry->all();
+        foreach ($definitions as $definition) {
+            assertSame($definition, $registry->get($definition->key));
+        }
+        assertSame($definitions, $registry->all());
+        assertSame(null, $registry->get('UNKNOWN_FLAG'));
+    }
+
+    public function testReusingDefinitionsStillReevaluatesOverridesAndDependencies(): void
+    {
+        $this->withEnvironment([], function (): void {
+            $images = FeatureFlagRegistry::IMAGE_CONTENT_ENABLED;
+            $gallery = FeatureFlagRegistry::IMAGE_GALLERY_ENABLED;
+            $flags = new FeatureFlagEvaluator(siteValues: [$images => true, $gallery => true]);
+            assertTrue($flags->isEnabled($gallery));
+            putenv($images . '=false');
+            assertFalse($flags->isEnabled($gallery));
+            putenv($images);
+            assertTrue($flags->isEnabled($gallery));
+            assertFalse($flags->withSiteValues([$images => true, $gallery => false])->isEnabled($gallery));
+        });
+    }
+
     public function testStoredValuesForARemovedFlagStillLoad(): void
     {
         // FORUM_PLEDGES_COUNT_UNNAMED_ENABLED was removed on 2026-11-17; sites may still store it.

@@ -52,6 +52,35 @@ final class PageTimingTest
         RequestTiming::reset();
     }
 
+    public function testLiveRecentPageKeepsItsHtmlWithTimingEnabled(): void
+    {
+        $root = self::temporaryRoot();
+        LocalRepositoryBootstrap::initializeLocalRepository(dirname(__DIR__), $root . '/repository');
+        (new ReadModelBuilder($root . '/repository', $root . '/read.sqlite3', new CanonicalRecordRepository($root . '/repository')))->rebuild();
+        try {
+            foreach ([false, true] as $enabled) {
+                RequestTiming::start($root, ['REQUEST_URI' => '/recent/'], false, false);
+                RequestTiming::enable($enabled);
+                $app = new Application(dirname(__DIR__), $root . '/repository', $root . '/read.sqlite3');
+                ob_start();
+                try {
+                    $app->handle('GET', '/recent/');
+                    $html[(int) $enabled] = (string) ob_get_contents();
+                } finally {
+                    ob_end_clean();
+                }
+                $line = RequestTiming::beforeHeaders(['Content-Type: text/html']);
+                if (!$enabled) assertSame(null, $line);
+            }
+            assertTrue($html[0] === $html[1] && str_contains($html[1], '</head>'));
+            foreach (['tpl_page', 'tpl_layout', 'template', 'fm_config', 'fastmod_tags'] as $name) {
+                assertTrue(str_contains((string) $line, $name . ';dur='), (string) $line);
+            }
+        } finally {
+            RequestTiming::reset();
+        }
+    }
+
     public function testOnlyHtmlWithoutItsOwnTimingAndOnlyWhenEnabled(): void
     {
         $root = self::temporaryRoot();
@@ -84,6 +113,7 @@ final class PageTimingTest
         RequestTiming::start($root, ['REQUEST_URI' => '/recent/?page=2', 'REQUEST_METHOD' => 'GET', 'REQUEST_TIME_FLOAT' => microtime(true) - 1.5], true, false);
         RequestTiming::enable(true);
         RequestTiming::servedBy('high traffic');
+        RequestTiming::add('hr_html', 15.0);
         RequestTiming::add('ht_render', 20.0);
         RequestTiming::beforeHeaders(['Content-Type: text/html']);
         RequestTiming::afterResponse(200);
@@ -95,7 +125,7 @@ final class PageTimingTest
         assertSame('high traffic', $pages[0]['Served-By']);
         assertSame('yes', $pages[0]['Cookies']);
         assertSame('200', $pages[0]['Status']);
-        assertTrue(str_starts_with($pages[0]['Steps'], 'php_startup 15') && str_contains($pages[0]['Steps'], ', ht_render 20'), $pages[0]['Steps']);
+        assertTrue(str_starts_with($pages[0]['Steps'], 'php_startup 15') && str_contains($pages[0]['Steps'], ', hr_html 15, ht_render 20'), $pages[0]['Steps']);
         assertTrue((int) $pages[0]['Total-Ms'] >= 1500);
     }
 

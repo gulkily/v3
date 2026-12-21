@@ -3,6 +3,7 @@
 declare(strict_types=1);
 namespace ForumRewrite\Host;
 
+use ForumRewrite\Support\RequestTiming;
 use RuntimeException;
 
 /** Local disposable cache. Lock order: page/slot, then short state/publication lock. */
@@ -94,9 +95,9 @@ final class HighTrafficCache
                     usleep(10000);
                 }
             } finally {
-                \ForumRewrite\Support\RequestTiming::add('ht_lock', (hrtime(true) - $lockStartedAt) / 1e6);
+                RequestTiming::add('ht_lock', (hrtime(true) - $lockStartedAt) / 1e6);
             }
-            $cached = $force ? null : \ForumRewrite\Support\RequestTiming::measure('ht_cached_copy', fn () => $this->currentBackupPolicyPage($route));
+            $cached = $force ? null : RequestTiming::measure('ht_cached_copy', fn () => $this->currentBackupPolicyPage($route));
             if ($cached !== null) return $cached;
             $this->progress('Checking active mode under publication lock');
             $token = \ForumRewrite\Support\PublicationLock::withLock($this->repositoryRoot, fn () => $this->state());
@@ -119,7 +120,7 @@ final class HighTrafficCache
             $this->progress('Using live read model');
             $renderWorkspace=$this->root . '/.render-' . bin2hex(random_bytes(8));
             $renderAssets=$renderWorkspace . '/assets';
-            $html = \ForumRewrite\Support\RequestTiming::measure('ht_render', fn () => $this->render($route,$renderAssets,$context));
+            $html = RequestTiming::measure('ht_render', fn () => $this->render($route,$renderAssets,$context));
             $html = str_replace('</head>', '<meta name="v3-refresh-after" content="' . $this->limits['fresh_seconds'] . '"><meta name="v3-cache-generation" content="' . htmlspecialchars((string)$token['generation'], ENT_QUOTES) . '"></head>', $html);
             if (strlen($html) > $this->limits['page_bytes']) throw new RuntimeException('Generated HTML exceeds page size limit.');
             $this->progress('Validating candidate for publication (' . strlen($html) . ' HTML bytes)');
@@ -147,7 +148,7 @@ final class HighTrafficCache
                 $this->atomic($target,$html);
             });
             });
-            \ForumRewrite\Support\RequestTiming::add('ht_publish', (hrtime(true) - $publishStartedAt) / 1e6);
+            RequestTiming::add('ht_publish', (hrtime(true) - $publishStartedAt) / 1e6);
             $this->progress('Published ' . $route . ' (' . strlen($html) . ' bytes)');
             return $html;
         } finally { if ($renderWorkspace!==null) self::removeTemporaryTree($renderWorkspace); if (is_resource($slot)) { flock($slot,LOCK_UN); fclose($slot); } flock($page,LOCK_UN); fclose($page); }
@@ -208,6 +209,11 @@ final class HighTrafficCache
             $body .= stream_get_contents($pipes[1]); $errors .= stream_get_contents($pipes[2]);
             if ($exit===4) throw new HighTrafficNotFound('Page not found.');
             if ($exit!==0) throw new RuntimeException('Shared render failed (exit ' . $exit . '; last stage: ' . $stage . '): ' . substr($errors,-1000));
+            if ($worker === 'high_traffic_render.php' && RequestTiming::enabled()) {
+                foreach (SharedRenderWorker::timings($errors) as $name => $duration) {
+                    RequestTiming::add('hr_' . $name, $duration);
+                }
+            }
             return $body;
         } finally { fclose($pipes[1]);fclose($pipes[2]);proc_close($proc); }
     }

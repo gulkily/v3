@@ -14,6 +14,7 @@ use ForumRewrite\ReadModel\ReadModelConnection;
 use ForumRewrite\SiteProfileRegistry;
 use ForumRewrite\Support\FeatureFlags\FeatureFlagEvaluator;
 use ForumRewrite\Support\FeatureFlags\FeatureFlagRegistry;
+use ForumRewrite\Support\RequestTiming;
 use ForumRewrite\View\FaviconRegistry;
 use PDO;
 use RuntimeException;
@@ -114,7 +115,8 @@ final class StaticArtifactBuilder
         if (HighTrafficRoute::canonical($route) === null || $_COOKIE !== []) {
             throw new RuntimeException('Shared rendering requires an eligible route and isolated session context.');
         }
-        $html = $this->renderPublicRoute($route, $allowStaleReadModel);
+        $html = RequestTiming::measure('html', fn () => $this->renderPublicRoute($route, $allowStaleReadModel));
+        $assetsStarted = hrtime(true);
         $script = AssetFingerprint::fingerprintedPath($this->projectRoot . '/public', '/assets/high_traffic.js');
         $html = str_replace('</head>', '<script defer src="' . htmlspecialchars($script, ENT_QUOTES) . '"></script></head>', $html);
         preg_match_all('#/assets/[A-Za-z0-9_./-]+\.[a-f0-9]{12}\.[A-Za-z0-9]+#',$this->assetReferenceMarkup($html),$references);
@@ -129,6 +131,7 @@ final class StaticArtifactBuilder
         $this->reportProgress('copying referenced public assets');
         $this->copyReferencedAssets($html);
         $this->assertFingerprintReferencesAvailable($html);
+        RequestTiming::add('assets', (hrtime(true) - $assetsStarted) / 1e6);
         $stamp = '<meta name="v3-generated-at" content="' . gmdate('Y-m-d\TH:i:s\Z') . '">';
         return str_replace('</head>', $stamp . '</head>', $html);
     }
