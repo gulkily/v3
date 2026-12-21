@@ -1,4 +1,4 @@
-> **Feature plan:** [Step 1](./page_serving_step1_solution_assessment.md) · [Step 2](./page_serving_step2_feature_description.md) · Step 3 · Step 4
+> **Feature plan:** [Step 1](./page_serving_step1_solution_assessment.md) · [Step 2](./page_serving_step2_feature_description.md) · [Step 3](./page_serving_step3_development_plan.md) · Step 4
 
 Debug mode: enabled ([debug log](./page_serving_debug_log.md))
 

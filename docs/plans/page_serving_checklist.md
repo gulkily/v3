@@ -4,7 +4,7 @@ Coordination record for re-architecting how v3 serves pages, after the page_timi
 
 ## Resume here
 
-Next: page_serving Step 3 (development plan) on branch `plans/page-serving`. Step 2 approved 2026-12-21.
+Next: page_serving Step 4 (items 1–2), not started; Step 3 approved 2026-12-21 on branch `plans/page-serving`. Items 3 and 4 become their own cycles starting at Step 3 under page_serving's approved Steps 1–2.
 
 ## Items
 
@@ -17,3 +17,5 @@ Next: page_serving Step 3 (development plan) on branch `plans/page-serving`. Ste
 ## Decisions so far
 
 - 2026-12-21: Options B + C approved; slice order 1–5 as above.
+- 2026-12-21 (Step 3 draft): page_serving builds items 1–2; items 3–4 split into their own cycles (Step 3's stage limit, and they depend on item 1's numbers). Approved with Step 3.
+- Pending request (not yet approved): an item for the roughly 47 render-blocking scripts per page.

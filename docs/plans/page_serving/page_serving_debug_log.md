@@ -31,3 +31,18 @@ Debug mode: enabled (project marker `.railspike_debug_on`)
 - `step2_feature_description.md` § Deliverable, "about 600 words": the graph and the epic scope push it past; kept because the user asked for the graph with Step 2.
 
 *— Claude · 2026-12-21 UTC*
+
+## Step 3 — 2026-12-21
+
+**Necessary/useful instructions**
+- `step3_development_plan_do.md` § Guardrails, "if work exceeds about eight stages or a day of effort, split into separate features": split items 3–4 out of this cycle. Retain.
+- `step3_development_plan_do.md` § Additional requirements, known-user replay: put Ilya's iPhone π check into Stages 3 and 7. Retain.
+- AGENTS.md § Read-model schema changes, "use what the read model already holds first": checking the thread label field showed it is public and rebuilt from Git only, which moved Fastmod's table to the private database. Retain.
+
+**Redundant/unnecessary instructions**
+- No supported findings.
+
+**Uncertain assessments**
+- `step3_development_plan_before.md`, "changed requirements need renewed approval": the storage location differs from Step 2's line while the requirement is unchanged; treated as a Step 3 decision flagged in Key Risks rather than a Step 2 revision.
+
+*— Claude · 2026-12-21 UTC*
