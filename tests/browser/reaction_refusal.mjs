@@ -10,7 +10,7 @@ const origin = 'http://v3.test';
 const scripts = ['failure_details.js', 'outbox_store.js', 'outbox_storage.js', 'outbox_sender.js', 'thread_reactions.js'];
 const styles = ['site.css', 'content-interactions.css', 'theme-gloss.css'];
 const shots = process.env.REACTION_REFUSAL_SHOTS || '';
-const plain = "Only an operator can approve or reject quotes, and this browser's key isn't an operator's.";
+const plain = 'Operator key needed.';
 const original = 'Only an operator signing in this browser can approve or reject quotes.';
 
 const html = `<!doctype html>

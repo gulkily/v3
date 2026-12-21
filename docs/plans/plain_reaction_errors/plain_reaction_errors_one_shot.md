@@ -26,7 +26,7 @@ One-shot carried to an open PR, per the request above. Excluded: the slow/"Sendi
 
 ## Outcome and work type
 
-Application change. A refused like, flag, state mark or qdb vote shows one plain sentence with a next step, in red, and a closed **Details** disclosure with Copy (the shared `ForumFailureDetails` pattern) holding the step, a stable error code and the server's original words. The reaction APIs (`/api/apply_thread_tag`, `/api/apply_post_tag`, `/api/apply_signed_reaction`) return the same two layers: `error=<plain message>`, `error_code=<code>`, `error_detail=<original text>`.
+Application change. A refused like, flag, state mark or qdb vote shows a plain message of a few words, in red, and a closed **Details** disclosure with Copy (the shared `ForumFailureDetails` pattern) holding the step, a stable error code and the server's original words. The reaction APIs (`/api/apply_thread_tag`, `/api/apply_post_tag`, `/api/apply_signed_reaction`) return the same two layers: `error=<plain message>`, `error_code=<code>`, `error_detail=<original text>`.
 
 Allowed paths: `src/ForumRewrite/Http/TagApiController.php`, a new small `src/ForumRewrite/Http/ReactionRefusal.php`, `public/assets/thread_reactions.js`, `tests/` (new `ReactionRefusalTest`, reaction tests as needed), `llms.txt`/API docs only if they describe the error line, this folder, the plans index, the ledger.
 
@@ -61,6 +61,7 @@ Planning commit: `c5a7f190d`.
 - 2026-12-20: `ReactionRefusal` (new) maps the reaction refusals to a code and a plain sentence; unknown ones keep their words with code `refused`. `TagApiController`'s three catches return `error`, `error_code`, `error_detail`. Checked first that nothing matches on the old wording (Quill, `outbox_sender.js`, docs, tests that call the writer directly are unaffected).
 - 2026-12-20: `thread_reactions.js`: a refusal carries `step`, `error_code`, `server_error` into Details; the line's own "details" link is replaced by `ForumFailureDetails.show()`, which a watcher clears when the line is hidden or rewritten. The Outbox keeps a refused resend's details on its outcome, and `outbox_sender.js` classifies a reaction refusal by its code (signature and operator_only: needs attention; wrong_target and not_a_quote: conflicted) instead of by its wording, which this change rewrote.
 - 2026-12-20: addition found while verifying: the shared Details had no styling, so its text ran off a phone screen when opened (affects every use of `ForumFailureDetails`). Added a small rule in `site.css` so it wraps and takes the full row under post actions.
+- 2026-12-20: on review Ilya asked for the message cut to 3–5 words. All refusal messages shortened (e.g. "Operator key needed.", "Not a quote.", "Signature failed. Please reload."); the longer explanation is the original text already in Details. `ReactionRefusalTest` now checks each is 2–5 words.
 - Limitation: Tools → Outbox still shows only an item's message, not the stored details.
 
 ## Outcome

@@ -14,7 +14,7 @@ final class ReactionRefusalTest
     {
         $operator = ReactionRefusal::explain('Only an operator signing in this browser can approve or reject quotes.');
         assertSame('operator_only', $operator['code']);
-        assertSame("Only an operator can approve or reject quotes, and this browser's key isn't an operator's.", $operator['message']);
+        assertSame('Operator key needed.', $operator['message']);
         assertSame('Only an operator signing in this browser can approve or reject quotes.', $operator['detail']);
 
         assertSame('signature', ReactionRefusal::explain('Signed reaction must match the requested author, target, and tag exactly.')['code']);
@@ -36,14 +36,14 @@ final class ReactionRefusalTest
     public function testResponseLinesCarryTheOriginalAsDetail(): void
     {
         assertSame(
-            "error=This couldn't be saved on this post. Reload the page and try again.\n"
+            "error=Wrong post. Please reload.\n"
             . "error_code=wrong_target\n"
             . "error_detail=thread_id must refer to a root thread.\n",
             ReactionRefusal::responseLines('thread_id must refer to a root thread.')
         );
     }
 
-    public function testEveryPlainMessageIsShortAndFreeOfInternals(): void
+    public function testEveryPlainMessageIsAFewWordsAndFreeOfInternals(): void
     {
         foreach ([
             'Only an operator signing in this browser can approve or reject quotes.',
@@ -52,9 +52,12 @@ final class ReactionRefusalTest
             'thread_id must refer to a root thread.',
             'Signed reaction must match the requested author, target, and tag exactly.',
             'Prepared reaction is expired or does not match this action.',
+            'QDB quote authoring is available only on the QDB site.',
+            'This reaction was retracted and cannot be restored. Like again to add a new one.',
         ] as $original) {
             $message = ReactionRefusal::explain($original)['message'];
-            assertTrue(strlen($message) <= 100, $message);
+            $words = str_word_count($message, 0, "'");
+            assertTrue($words >= 2 && $words <= 5, $message);
             assertFalse((bool) preg_match('/thread_id|QDB caption|record|Action-At|intent_id/', $message), $message);
         }
     }
@@ -99,7 +102,7 @@ global.setTimeout = function () { return 1; };
 global.clearTimeout = function () {};
 global.fetch = async function () {
   return { status: 400, headers: { get() { return ''; } }, async text() {
-    return "error=Only an operator can approve or reject quotes, and this browser's key isn't an operator's.\n"
+    return "error=Operator key needed.\n"
       + "error_code=operator_only\nerror_detail=Only an operator signing in this browser can approve or reject quotes.\n";
   } };
 };
@@ -119,7 +122,7 @@ NODE;
         assertSame(0, $exitCode, implode("\n", $output));
         $result = json_decode(implode("\n", $output), true, 512, JSON_THROW_ON_ERROR);
 
-        assertSame("Only an operator can approve or reject quotes, and this browser's key isn't an operator's.", $result['feedback']);
+        assertSame('Operator key needed.', $result['feedback']);
         assertSame('error', $result['kind']);
         assertSame('Like', $result['buttonText']);
         assertSame([

@@ -6,8 +6,8 @@ namespace ForumRewrite\Http;
 
 /**
  * Turns a reaction write refusal (a RuntimeException message from LocalWriteService) into the
- * two layers in CONTRIBUTING.md "Error messages and diagnostics": one plain sentence with a
- * next step, and a stable code. The original text is kept for Details as error_detail.
+ * two layers in CONTRIBUTING.md "Error messages and diagnostics": a plain message of a few
+ * words (with its next step where there is one), and a stable code. The original text is kept for Details as error_detail.
  * A refusal not listed here keeps its own words with code "refused".
  */
 final class ReactionRefusal
@@ -15,31 +15,31 @@ final class ReactionRefusal
     /** @var list<array{0: string, 1: string, 2: string}> prefix, code, plain message */
     private const KNOWN = [
         ['Only an operator signing in this browser can approve or reject quotes.', 'operator_only',
-            "Only an operator can approve or reject quotes, and this browser's key isn't an operator's."],
+            'Operator key needed.'],
         ['Only quotes can be approved or rejected.', 'not_a_quote',
-            "This isn't a quote, so it can't be approved or rejected. Reload the page."],
+            'Not a quote.'],
         ['QDB caption tags may be applied only to QDB quotes.', 'not_a_quote',
-            "This isn't a quote, so it can't be voted on that way. Reload the page."],
+            'Not a quote.'],
         ['QDB quote authoring is available only on the QDB site.', 'not_a_quote',
-            "Quotes can only be added on the QDB site."],
+            'Quotes only on QDB.'],
         ['thread_id must refer to a root thread', 'wrong_target',
-            "This couldn't be saved on this post. Reload the page and try again."],
+            'Wrong post. Please reload.'],
         ['This reaction was retracted and cannot be restored.', 'retracted',
-            'This was taken back and can\'t be restored. Tap again to add a new one.'],
+            'Taken back. Tap again.'],
         ['Signed reaction ', 'signature',
-            "Your browser's signature for this didn't check out. Reload the page and try again."],
+            'Signature failed. Please reload.'],
         ['Signed offline ', 'signature',
-            "Your browser's signature for this didn't check out. Reload the page and try again."],
+            'Signature failed. Please reload.'],
         ['Detached signature verification failed', 'signature',
-            "Your browser's signature for this didn't check out. Reload the page and try again."],
+            'Signature failed. Please reload.'],
         ['A complete signed reaction record and signature are required.', 'signature',
-            "Your browser's signature for this didn't check out. Reload the page and try again."],
+            'Signature failed. Please reload.'],
         ['Invalid signed reaction record identifier.', 'signature',
-            "Your browser's signature for this didn't check out. Reload the page and try again."],
+            'Signature failed. Please reload.'],
         ['Prepared reaction is expired or does not match this action.', 'signature',
-            'This took too long to confirm. Reload the page and try again.'],
+            'Expired. Please reload.'],
         ['intent_id is required for a signed reaction.', 'signature',
-            "Your browser's signature for this didn't check out. Reload the page and try again."],
+            'Signature failed. Please reload.'],
     ];
 
     /**
