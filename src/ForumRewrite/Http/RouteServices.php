@@ -169,8 +169,10 @@ final class RouteServices
         }
         $this->tagReadConnectionInode = $inode;
 
-        return $this->tagReadConnection = \ForumRewrite\Scoring\FastmodMetaRead::forApplication(
-            (new ReadModelConnection($this->databasePath, $this->readerWaitMilliseconds))->open(), $this->projectRoot, $this->repositoryRoot);
+        $read = \ForumRewrite\Support\RequestTiming::measure('db_open', fn () => (new ReadModelConnection($this->databasePath, $this->readerWaitMilliseconds))->open());
+
+        return $this->tagReadConnection = \ForumRewrite\Support\RequestTiming::measure('fastmod_tags', fn () => \ForumRewrite\Scoring\FastmodMetaRead::forApplication(
+            $read, $this->projectRoot, $this->repositoryRoot));
     }
 
     public function withActiveIdentity(string $identityId, callable $callback): mixed
