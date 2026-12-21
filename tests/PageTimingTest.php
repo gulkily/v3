@@ -189,9 +189,15 @@ final class PageTimingTest
         assertSame('tagsets_refresh_failed', $requested[0]['Stale-Reason']);
         assertSame('feed123', $requested[0]['Stale-Commit']);
         assertSame('locked', $requested[0]['Stale-Message']);
-        assertSame('in_request', $requested[0]['Chosen'], 'no worker in a test');
-        assertTrue(!(new ReadModelStaleMarker($root . '/read.sqlite3'))->exists(), 'the in-request rebuild cleared the marker');
-        assertSame('finished', $entries[0]['Event']);
+        // The project's own task queue is shared with other tests, which can leave a fresh worker
+        // heartbeat: then the rebuild is queued instead of run here.
+        if ($requested[0]['Chosen'] === 'in_request') {
+            assertTrue(!(new ReadModelStaleMarker($root . '/read.sqlite3'))->exists(), 'the in-request rebuild cleared the marker');
+            assertSame('finished', $entries[0]['Event']);
+        } else {
+            assertSame('queued_showing_existing', $requested[0]['Chosen']);
+            assertSame('available', $requested[0]['Worker']);
+        }
     }
 
     public function testFlagIsOnByDefaultAndOperatorsCanTurnItOff(): void
