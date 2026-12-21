@@ -261,6 +261,7 @@ final class ThreadAndPostPageController
         $candidates = match (true) {
             str_starts_with($recordId, 'post-format-') => [\ForumRewrite\Canonical\CanonicalPathResolver::postFormat($recordId)],
             str_starts_with($recordId, 'thread-subject-') => [\ForumRewrite\Canonical\CanonicalPathResolver::threadSubject($recordId)],
+            str_starts_with($recordId, 'post-author-') => [\ForumRewrite\Canonical\CanonicalPathResolver::postAuthor($recordId)],
             default => \ForumRewrite\Canonical\RemovalTarget::sourceCandidates($recordId),
         };
         $path = null;
@@ -288,9 +289,9 @@ final class ThreadAndPostPageController
             } catch (\RuntimeException) { /* shown as unreadable below */ }
         }
         $family = \ForumRewrite\Canonical\RemovalTarget::family($recordId);
-        $target = $family === 'post' && !str_starts_with($recordId, 'post-format-') && !str_starts_with($recordId, 'thread-subject-')
+        $target = $family === 'post' && !str_starts_with($recordId, 'post-format-') && !str_starts_with($recordId, 'thread-subject-') && !str_starts_with($recordId, 'post-author-')
             ? ($headers['Parent-ID'] ?? null)
-            : ($headers['Target-ID'] ?? $headers['Post-ID'] ?? $headers['Thread-ID'] ?? ($removal['post']['parent_id'] ?? null));
+            : ($headers['Target-ID'] ?? $headers['Target-Post-ID'] ?? $headers['Post-ID'] ?? $headers['Thread-ID'] ?? ($removal['post']['parent_id'] ?? null));
         $signaturePath = $path !== null && is_file($this->repositoryRoot . '/' . $path . '.asc') ? $path . '.asc' : null;
         $signatureStatus = null;
         if ($path !== null) {

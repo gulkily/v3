@@ -17,6 +17,7 @@ final class PostRecordList
         'records/post-reactions' => ['Target-ID: {id}', 'Post-ID: {id}'],
         'records/post-formats' => ['Post-ID: {id}'],
         'records/thread-subjects' => ['Source-Post-ID: {id}'],
+        'records/post-authors' => ['Target-Post-ID: {id}', 'Source-Post-ID: {id}'],
         'records/post-retraction-acceptances' => ['Parent-ID: {id}'],
         'records/post-removals' => ['Parent-ID: {id}'],
     ];
@@ -169,6 +170,7 @@ final class PostRecordList
         $summary = match ($family) {
             'post-formats' => 'Format: ' . ($headers['Body-Format'] ?? $headers['Format'] ?? ''),
             'thread-subjects' => 'Title: ' . ($headers['Subject'] ?? ''),
+            'post-authors' => 'Author: ' . ($headers['Assigned-Username'] ?? ''),
             'post' => 'The post itself',
             default => ($headers['Operation'] ?? 'add') . ' ' . implode(' ', $tags),
         };
@@ -185,6 +187,7 @@ final class PostRecordList
             'thread-labels', 'thread-label' => $tags === ['like'] ? 'Like' : 'Label',
             'post-formats' => 'Format',
             'thread-subjects' => 'Title',
+            'post-authors' => 'Author',
             default => 'Record',
         };
     }

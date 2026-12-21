@@ -26,6 +26,11 @@ use ForumRewrite\Canonical\ThreadLabelRecordParser;
 use ForumRewrite\Canonical\ThreadSubjectRecordParser;
 use ForumRewrite\Security\TitleDirectiveAuthority;
 use ForumRewrite\Support\TitleDirective;
+use ForumRewrite\Canonical\PostAuthorRecordParser;
+use ForumRewrite\ReadModel\PostAuthorState;
+use ForumRewrite\Security\PostAuthorDirectiveAuthority;
+use ForumRewrite\Support\PostAuthorDirective;
+use PDO;
 use ForumRewrite\Qdb\QdbModeration;
 use ForumRewrite\Qdb\QdbQuoteNumbers;
 use ForumRewrite\Qdb\QdbVoteCaptionCatalog;
@@ -440,6 +445,13 @@ class LocalWriteService
             if ($subjectRecord !== null) {
                 $this->writeFile($subjectRecord[0], $subjectRecord[1]);
             }
+            // Only a signed reply can move a post; an unsigned one only names its author.
+            $authorRecord = $signature !== null
+                ? $this->postAuthorDirectiveRecord($parentId, $postId, $contents, $body, $authorIdentityId, $createdAt)
+                : null;
+            if ($authorRecord !== null) {
+                $this->writeFile($authorRecord[0], $authorRecord[1]);
+            }
             $timings['write_file'] = $this->elapsedMilliseconds($phaseStartedAt);
             $phaseStartedAt = hrtime(true);
             $writtenPaths = $signature !== null ? [$recordPath, $recordPath . '.asc'] : [$recordPath];
@@ -449,12 +461,21 @@ class LocalWriteService
             if ($subjectRecord !== null) {
                 $writtenPaths[] = $subjectRecord[0];
             }
+            if ($authorRecord !== null) {
+                $writtenPaths[] = $authorRecord[0];
+            }
             $commitResult = $this->commitCanonicalWrite($writtenPaths, 'Create reply ' . $postId);
             $timings = array_merge($timings, $commitResult['timings']);
             $commitSha = $commitResult['commit_sha'];
             $timings = array_merge($timings, $this->synchronizePostDerivedState($record, $commitSha, $labelRecordPath !== null, $subjectRecord !== null));
+            if ($authorRecord !== null) {
+                $this->synchronizePostAuthorDerivedState($parentId, $commitSha);
+            }
             $phaseStartedAt = hrtime(true);
             $this->invalidator()->invalidateReply($threadId, $postId);
+            if ($authorRecord !== null) {
+                $this->invalidatePostAuthorArtifacts();
+            }
             if ($subjectRecord !== null) {
                 $this->invalidator()->invalidateBoardThread($threadId);
             }
@@ -697,6 +718,12 @@ class LocalWriteService
             if ($subjectRecord !== null) {
                 $this->writeFile($subjectRecord[0], $subjectRecord[1]);
             }
+            $authorRecord = $record->isReply()
+                ? $this->postAuthorDirectiveRecord($record->parentId, $postId, $canonicalRecord, $record->body, $authorIdentityId, $record->createdAt)
+                : null;
+            if ($authorRecord !== null) {
+                $this->writeFile($authorRecord[0], $authorRecord[1]);
+            }
             $timings['write_file'] = $this->elapsedMilliseconds($phaseStartedAt);
 
             $writtenPaths = [$recordPath, $recordPath . '.asc'];
@@ -705,6 +732,9 @@ class LocalWriteService
             }
             if ($subjectRecord !== null) {
                 $writtenPaths[] = $subjectRecord[0];
+            }
+            if ($authorRecord !== null) {
+                $writtenPaths[] = $authorRecord[0];
             }
             $commitResult = $this->commitCanonicalWrite($writtenPaths, ($record->isReply() ? 'Create signed reply ' : 'Create signed thread ') . $postId);
             $commitSha = $commitResult['commit_sha'];
@@ -722,10 +752,16 @@ class LocalWriteService
             }
             $timings = array_merge($timings, $commitResult['timings']);
             $timings = array_merge($timings, $this->synchronizePostDerivedState($record, $commitSha, $labelRecordPath !== null, $subjectRecord !== null));
+            if ($authorRecord !== null) {
+                $this->synchronizePostAuthorDerivedState((string) $record->parentId, $commitSha);
+            }
 
             $phaseStartedAt = hrtime(true);
             if ($record->isReply()) {
                 $this->invalidator()->invalidateReply($threadId, $postId);
+                if ($authorRecord !== null) {
+                    $this->invalidatePostAuthorArtifacts();
+                }
                 if ($subjectRecord !== null) {
                     $this->invalidator()->invalidateBoardThread($threadId);
                 }
@@ -776,6 +812,7 @@ class LocalWriteService
             $replayed = $committed !== null;
             $hasLabels = false;
             $hasSubject = false;
+            $authorRecord = null;
             if ($replayed) {
                 if ($committed !== $input['canonical_record'] || !$bundle['known'] || $tx->git(['show','HEAD:' . $path . '.asc'], true) === null) {
                     throw new RuntimeException('Post ID conflicts with existing content.', 409);
@@ -815,6 +852,10 @@ class LocalWriteService
                         $files[$subjectRecord[0]] = $subjectRecord[1];
                         $hasSubject = true;
                     }
+                    $authorRecord = $this->postAuthorDirectiveRecord($post->parentId, $post->postId, $input['canonical_record'], $post->body, $post->authorIdentityId, $effectiveCreatedAt);
+                    if ($authorRecord !== null) {
+                        $files[$authorRecord[0]] = $authorRecord[1];
+                    }
                 }
                 $commit = $tx->accept($files);
             }
@@ -827,6 +868,10 @@ class LocalWriteService
                 'fastmod_new_post'=>!$replayed];
             try {
                 $result['read_model_update'] = $this->refreshAfterSignedPost($post, $bundle, $replayed, $commit, $hasLabels, $hasSubject, $tx);
+                if ($authorRecord !== null) {
+                    $this->synchronizePostAuthorDerivedState((string) $post->parentId, $commit);
+                    $this->invalidatePostAuthorArtifacts();
+                }
                 $this->invalidator()->invalidateIdentityLink($result['profile_slug'],$bundle['identity']->bootstrapByThread,$bundle['identity']->bootstrapByPost);
                 if ($post->isReply()) $this->invalidator()->invalidateReply($post->threadId,$post->postId);
                 else $this->invalidator()->invalidateBoardThread($post->postId);
@@ -5522,6 +5567,109 @@ class LocalWriteService
         }
 
         return $this->buildThreadSubjectRecord($threadId, $title, $createdAt, $authorIdentityId, $replyPostId, hash('sha256', $replyContents), TitleDirective::REASON);
+    }
+
+    /**
+     * The post-author record a signed reply's `author:` line produces, or null when the reply
+     * has no usable directive, its author is not an operator, the replied-to post was signed
+     * by someone, or the name has no approved account. The reply itself is never changed or
+     * rejected by this decision.
+     *
+     * @return array{string,string}|null [record path, contents]
+     */
+    private function postAuthorDirectiveRecord(?string $targetPostId, string $replyPostId, string $replyContents, string $body, ?string $authorIdentityId, string $createdAt): ?array
+    {
+        if ($targetPostId === null || $authorIdentityId === null) {
+            return null;
+        }
+        $username = PostAuthorDirective::extract($body);
+        if ($username === null || !PostAuthorDirectiveAuthority::allows($this->repositoryRoot, $authorIdentityId, $this->featureFlags)) {
+            return null;
+        }
+        $pdo = $this->readModelPdo();
+        if (!PostAuthorState::eligibleTarget($this->repositoryRoot, $pdo, $targetPostId)) {
+            return null;
+        }
+        $assigned = $this->approvedIdentityForUsername($pdo, $username);
+        if ($assigned === null) {
+            return null;
+        }
+
+        $recordId = $this->generateRecordId('post-author');
+        $contents = "Record-ID: {$recordId}\n"
+            . "Created-At: {$createdAt}\n"
+            . "Target-Post-ID: {$targetPostId}\n"
+            . "Assigned-Identity-ID: {$assigned}\n"
+            . "Assigned-Username: {$username}\n"
+            . "Author-Identity-ID: {$authorIdentityId}\n"
+            . "Source-Post-ID: {$replyPostId}\n"
+            . 'Source-Post-SHA256: ' . hash('sha256', $replyContents) . "\n"
+            . 'Reason: ' . PostAuthorDirective::REASON . "\n"
+            . "\n";
+        (new PostAuthorRecordParser())->parse($contents);
+
+        return [CanonicalPathResolver::postAuthor($recordId), $contents];
+    }
+
+    /** The approved, unretired account a name routes to; when the routed key is not one, the first such key with that name. */
+    private function approvedIdentityForUsername(PDO $pdo, string $username): ?string
+    {
+        $stmt = $pdo->prepare(
+            'SELECT profiles.identity_id FROM profiles
+             LEFT JOIN username_routes ON username_routes.identity_id = profiles.identity_id
+             WHERE profiles.username_token = :token AND profiles.is_approved = 1 AND profiles.retired_at IS NULL
+             ORDER BY username_routes.identity_id IS NULL, profiles.identity_id
+             LIMIT 1'
+        );
+        $stmt->execute(['token' => strtolower($username)]);
+        $identityId = $stmt->fetchColumn();
+        $stmt->closeCursor();
+
+        return is_string($identityId) && $identityId !== '' ? $identityId : null;
+    }
+
+    /**
+     * Applies a committed post-author record to the read model, falling back to a full
+     * rebuild the way synchronizeThreadSubjectDerivedState does.
+     */
+    private function synchronizePostAuthorDerivedState(string $targetPostId, string $commitSha): void
+    {
+        if (!$this->canIncrementallyUpdateReadModel()) {
+            $this->logRebuildFallback('post author update', $this->readModelNotCurrentReason() ?? 'read model not current');
+            $this->refreshDerivedStateAfterCommit($commitSha);
+
+            return;
+        }
+
+        try {
+            $this->incrementalReadModelUpdater()->applyPostAuthorWrite($targetPostId, $commitSha);
+            $this->staleMarker()->clear();
+        } catch (\Throwable $throwable) {
+            $this->logRebuildFallback('post author update', $throwable->getMessage());
+            try {
+                $this->refreshDerivedStateAfterCommit($commitSha);
+            } catch (\Throwable $fallbackThrowable) {
+                $this->staleMarker()->mark([
+                    'reason' => 'write_refresh_failed',
+                    'commit_sha' => $commitSha,
+                    'failed_at' => gmdate('c'),
+                    'message' => 'incremental=' . $throwable->getMessage() . '; fallback=' . $fallbackThrowable->getMessage(),
+                ]);
+
+                throw new RuntimeException(
+                    'Canonical write committed at ' . $commitSha . ' but incremental post-author update and rebuild fallback both failed. Derived state marked stale.'
+                );
+            }
+        }
+    }
+
+    /**
+     * A moved post changes its thread, its post page, both accounts' pages and every list
+     * that shows authors. Moves are rare operator actions, so clear what a retraction clears.
+     */
+    private function invalidatePostAuthorArtifacts(): void
+    {
+        $this->invalidator()->invalidateAllGeneratedPresentation(false);
     }
 
     /** `#agent` marks an account as an agent, so it is accepted only on a key's account bootstrap post (AgentAccount). */

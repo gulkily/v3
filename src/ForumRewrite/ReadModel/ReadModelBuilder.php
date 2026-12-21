@@ -143,8 +143,9 @@ final class ReadModelBuilder
             $this->corpusPhase('index_thread_labels', fn (): array => $this->none($this->measure('index_thread_labels', fn (): mixed => $this->indexThreadLabels($pdo, $this->corpus['approvalState']))));
             $this->corpusPhase('index_thread_subjects', fn (): array => $this->none($this->measure('index_thread_subjects', fn (): mixed => $this->indexThreadSubjects($pdo))));
             $this->corpusPhase('index_post_formats', fn (): array => $this->none($this->measure('index_post_formats', fn (): mixed => $this->indexPostFormats($pdo))));
-            $this->corpusPhase('derive_post_attribution', fn (): array => ['postAttribution' => $this->measure('derive_post_attribution', fn (): array => $this->derivePostAttribution($this->corpus['posts']))]);
-            $this->corpusPhase('derive_profile_counts', fn (): array => ['profileCounts' => $this->measure('derive_profile_counts', fn (): array => $this->deriveProfileCounts($this->corpus['profiles'], $this->corpus['posts'], $this->corpus['postAttribution']))]);
+            $this->corpusPhase('index_post_authors', fn (): array => ['postAuthorOverrides' => $this->measure('index_post_authors', fn (): array => $this->indexPostAuthors($pdo))]);
+            $this->corpusPhase('derive_post_attribution', fn (): array => ['postAttribution' => $this->measure('derive_post_attribution', fn (): array => $this->derivePostAttribution($this->postsWithAuthorOverrides(), $this->corpus['postAuthorOverrides'] ?? []))]);
+            $this->corpusPhase('derive_profile_counts', fn (): array => ['profileCounts' => $this->measure('derive_profile_counts', fn (): array => $this->deriveProfileCounts($this->corpus['profiles'], $this->postsWithAuthorOverrides(), $this->corpus['postAttribution']))]);
             $this->corpusPhase('link_post_authors', fn (): array => $this->none($this->measure('link_post_authors', fn (): mixed => $this->linkPostAuthors($pdo, $this->corpus['profiles'], $this->corpus['approvalState'], $this->corpus['profileCounts'], $this->corpus['postAttribution']))));
             $this->corpusPhase('index_post_reactions', fn (): array => $this->none($this->measure('index_post_reactions', fn (): mixed => $this->indexPostReactions($pdo, $this->corpus['approvalState']))));
             $this->corpusPhase('index_instance', fn (): array => $this->none($this->measure('index_instance', fn (): mixed => $this->indexInstance($pdo))));
@@ -470,7 +471,7 @@ final class ReadModelBuilder
     /** Corpus phases, in order; each saves a scratch entry before its commit. */
     private const CORPUS_PHASES = [
         'index_posts', 'index_profiles', 'derive_approval_state', 'index_thread_labels', 'index_thread_subjects',
-        'index_post_formats', 'derive_post_attribution', 'derive_profile_counts', 'link_post_authors',
+        'index_post_formats', 'index_post_authors', 'derive_post_attribution', 'derive_profile_counts', 'link_post_authors',
         'index_post_reactions', 'index_instance', 'index_activity',
     ];
 
@@ -1939,10 +1940,62 @@ final class ReadModelBuilder
      * @param array<int, array{post_id:string,created_at:string,thread_id:string,parent_id:?string,subject:?string,body:string,board_tags_json:string,thread_type:?string,author_identity_id:?string,source_path:string,source_commit_sha:?string,sequence_number:int}> $posts
      * @return array<string, bool> whether each post counts as its named author's under verified attribution
      */
-    private function derivePostAttribution(array $posts): array
+    /**
+     * Operators' `author:` replies (PostAuthorState): moves each guest or unsigned post onto
+     * its assigned account in the posts table, before attribution, counts and author links
+     * are derived, so the link step labels it like any of that account's posts.
+     *
+     * @return array<string, string> assigned identity ID by moved post ID
+     */
+    private function indexPostAuthors(PDO $pdo): array
+    {
+        $overrides = [];
+        $known = $pdo->prepare('SELECT 1 FROM profiles WHERE identity_id = :identity_id');
+        $update = $pdo->prepare('UPDATE posts SET author_identity_id = :identity_id WHERE post_id = :post_id');
+        foreach ($this->progressItems('resolving_post_authors', PostAuthorState::loadAll($this->repositoryRoot)) as $records) {
+            $record = PostAuthorState::resolve($this->repositoryRoot, $pdo, $records);
+            if ($record === null) {
+                continue;
+            }
+            $known->execute(['identity_id' => $record->assignedIdentityId]);
+            $isKnown = $known->fetchColumn() !== false;
+            $known->closeCursor();
+            if (!$isKnown) {
+                continue;
+            }
+            $update->execute(['identity_id' => $record->assignedIdentityId, 'post_id' => $record->targetPostId]);
+            $overrides[$record->targetPostId] = $record->assignedIdentityId;
+        }
+
+        return $overrides;
+    }
+
+    /** The corpus posts with moved posts carrying their assigned account. */
+    private function postsWithAuthorOverrides(): array
+    {
+        $overrides = $this->corpus['postAuthorOverrides'] ?? [];
+        if ($overrides === []) {
+            return $this->corpus['posts'];
+        }
+        $posts = $this->corpus['posts'];
+        foreach ($posts as $index => $post) {
+            if (isset($overrides[$post['post_id']])) {
+                $posts[$index]['author_identity_id'] = $overrides[$post['post_id']];
+            }
+        }
+
+        return $posts;
+    }
+
+    /** @param array<string, string> $authorOverrides moved posts count as verified: an operator signed the move. */
+    private function derivePostAttribution(array $posts, array $authorOverrides = []): array
     {
         $verified = [];
         foreach ($this->progressItems('deriving_post_attribution', $posts) as $post) {
+            if (isset($authorOverrides[$post['post_id']])) {
+                $verified[$post['post_id']] = true;
+                continue;
+            }
             $verified[$post['post_id']] = VerifiedAttribution::countsPost(
                 $this->repositoryRoot,
                 $this->attributionCutoff,
