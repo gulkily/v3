@@ -4,7 +4,7 @@ Effort study: `v3/page_timing` in `railspike-effort` (R1, P2); ledger [effort_le
 Extended estimates: disabled
 **Cycle estimate: 0.45**
 Feedback: related to PF-20261111-B26 (First visits are slow); this cycle measures, it does not fix.
-Status: implemented and verified locally; next permitted action: completion commit to `main`, deploy zenmemes.com, measure.
+Status: complete on `main` and deployed to zenmemes.com (`b2d6e1f`); measurement recorded below; maintainer acceptance pending.
 
 # Page timing and rebuild log (one-shot)
 
@@ -110,9 +110,9 @@ Read model (used unchanged; adds a rebuild history). Feature flags (adds one). O
 - [x] π-layer readout script
 - [x] Tests (above), smoke set, fix any failing tests we touch
 - [x] Update this record: changes, verification, limits
-- [ ] Completion commit to `main`
-- [ ] Deploy zenmemes.com (`quill.py deploy now`)
-- [ ] Measure the nav pages on prod; record results here
+- [x] Completion commit to `main` (`42102d9`, then `bd5fc4c`, `8de99b8`, `b2d6e1f`)
+- [x] Deploy zenmemes.com (`quill.py deploy now`), last at `b2d6e1f`
+- [x] Measure the nav pages on prod; record results here
 
 ## Noticed, not in this cycle
 
@@ -128,6 +128,19 @@ Read model (used unchanged; adds a rebuild history). Feature flags (adds one). O
   - `/tags/`: total 3738 ms, `read_model_check` 1065 ms. `/calendar/`: total 2276 ms, `read_model_check` 845 ms.
   - `/api/read_model_status`: ready, no stale marker, no rebuild logged since the deploy, worker fresh. So the time is not rebuilds; `read_model_check` is slow on its own and most of `total` is after it.
 - Refinement (same cycle, plan said the step list would be refined while implementing): `read_model_check` split into `rm_metadata`, `rm_schema`, `rm_head`, `rm_attribution`, and a `template` step around page template rendering, so the next measurement says which part is slow.
+- 2026-12-21 ~00:10Z, deployed `8de99b8` (the split). Three rounds over `/recent/`, `/tags/`, `/calendar/`, `/gallery/`, `/threads/`:
+  - `rm_metadata` 0.5–2.7 s on every application page; `rm_schema`, `rm_head`, `rm_attribution` near zero.
+  - `template` 0.6–6.0 s; what's left of `total` after these (route data queries) about 0.5–1.3 s.
+  - `/threads/` once missed the high-traffic copy: `ht_render` 16.2 s, `ht_publish` 1.1 s, total 18.2 s. The next loads were Apache static files again, about 0.6 s.
+- Second refinement, deployed `b2d6e1f`: `rm_metadata` split into `db_open` and `fastmod_tags` (`FastmodMetaRead::forApplication()`, which reads every scored post's derived tags and builds a temp table and view on each new read-model connection). Result: `db_open` 0.1–28 ms, `fastmod_tags` 0.6–1.6 s. So the read-model check's time is almost all Fastmod tag decoration.
+- Tools -> System status on prod lists slow pages with their steps; Recent rebuilds shows none since the deploy, and `/api/read_model_status` reports ready with no stale marker. No rebuild was involved in any slow load measured.
+- Unknown concurrent traffic: `/forte` loads with no cookies took 4.7–16.7 s in the slow-page list during the same minutes, and one `/gallery/` load showed `flags` 516 ms and `php_startup` 29 ms, so the host was busy at times. Numbers vary a lot between loads.
+
+What this points to (not done in this cycle, which measures only):
+1. Fastmod derived tags cost 0.6–1.6 s on every page. Caching the decorated labels, or computing them when scores change rather than per request, would remove most of the read-model check.
+2. Template rendering is the largest single step (0.5–7 s); a finer split inside it would say which part.
+3. A high-traffic cache miss costs about 18 s (isolated renderer). Whoever loads `/` or `/threads/` after the copy goes stale waits for it; this matches the 26–34 s homepage seen before this cycle.
+4. From the phone, the π readout's `outside PHP` shows what the host and network add on top.
 
 ## Verification (local)
 
@@ -155,6 +168,11 @@ Dated execution history:
 
 ## Study history
 
+- 2026-12-21 UTC closeout: retrospective scope assessment **0.50** (two measurement-driven refinements added steps, same outcome). Planned 1 implementation pass; delivered 1 plus 2 refinement commits and 1 test-robustness fix. Corrections: `before_php` renamed `php_startup`; queue reason not changed; no `render` step but a `template` step. No new requests. Maintainer comfortable-fit judgment and acceptance pending.
 - 2026-12-20 UTC intake (late, at approval): **0.45** projected whole-cycle total, scope v1, R1/P2. Exposure: the rater (Claude, single rater) had already inspected `Application::ensureReadModel()`, `RouteServices`, `FrontController` and `HighTrafficCache` while writing the plan, so this is not a blind intake. Scope: request timer, header on two response paths, flag, two logs, codebase tables, cockpit rule, π readout, tests, deploy and measurement.
+
+Commit/merge/publication status: committed directly to `main` (approved): `9365db8` plan, `42102d9` implementation, `bd5fc4c` and `b2d6e1f` timing refinements, `8de99b8` test fix; this record update follows. Deployed to zenmemes.com at `b2d6e1f`. Not published elsewhere.
+
+Final review: diff checked for duplicated formatting (one Server-Timing formatter, one block-log format), file scope (no `.htaccess`, no read-model schema, no queue changes), and the touched concepts (read model, feature flags, cockpit, layered interface, high-traffic mode). No unresolved findings.
 
 Attribution: Claude (claude-opus-5-5), 2026-12-20 UTC.
