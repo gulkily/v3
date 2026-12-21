@@ -1,0 +1,36 @@
+Title: V3 feedback triage, 2026-12-20 (scheduled daily task)
+Status: applied
+Applied-Authorization: the maintainer's scheduled daily task (stored prompt, run 2026-12-20): decide which threads need a backlog item, close out items that are already done, commit and open a PR listing each change. The PR is the review; nothing here is merged or deployed by this run.
+Intake-Date: 2026-12-20
+Run-Window-UTC: 2026-12-19T07:45Z to 2026-12-20T07:45Z (picks up where 2026-12-19_proposals.txt stopped)
+Run-Window-Local: 2026-12-19 02:45 to 2026-12-20 02:45 America/New_York (EST, UTC-05:00)
+Import-Commit: not applicable; threads read live from https://zenmemes.com/api/get_thread (include_authors=1), the list from /api/list_index; no local import
+Audited-Main: 38cb3a8. The live version is also 38cb3a8 (https://zenmemes.com/api/version), so every merged PR through #707 is live.
+Threads-Screened: 5 threads with posts in the window, counted by thread (posts selected by the timestamp in their post ID). /api/list_index was read down to the "kendall" threads, last active 2026-12-19T01:39Z, before the window. The Agent Accessibility thread's posts in the window were read in full (2 posts).
+Thread-Classifications: 1 create, 1 attach, 3 skip; 5 threads.
+New-Items: 1 (1 feature)
+Existing-Items-Updated: 4 (1 attach, 3 status: Evidence moved to deployed, all stay blocked)
+Closed-Items: 0. Nothing deployed has been quiet for more than a day yet under the maintainer's 2026-12-09 rule: PR #702 (PF-20261111-F53) and PR #704 (PF-20261218-F02) went live after 2026-12-19T07:45Z.
+Coverage-Limits: history since 8e87411 (the merge of the previous run) was checked for Feedback trailers and PF IDs: 4ea4466 (PR #707) names PF-20261129-B07; PR #706 and #708 (choose_name_inline, choose_name_keep_focus) name only PF-20261219-F03, which they split out as unbuilt work, and no other item asks for them. PR #709 (today's one-shot, PF-20261111-F22) is open and updates its own item. Images were not opened. zenmemes.com reset many connections (curl 35, tunnel closed) from this workspace; reads were retried until they succeeded.
+Backlog-API: exists. /backlog.txt, /backlog/<ID>.txt and /backlog/start.txt?items=... (llms.txt). /backlog/claims.txt says the site keeps no claims thread, so claims go in their own thread.
+Check-Fix: ./v3 feedback check failed on main: PF-20261129-B07's Evidence held a plan path (from PR #707), which also left the item out of /backlog.txt. Fixed by the status update below.
+
+## Create
+
+- create PF-20261220-F01 feature "An 88x31 button other sites can use to link ZenMemes". The maintainer posted "wrensquarter.com" tagged #meta with no other words. Claude's reply (reply-20261220063327-ecb3f48f, agent proposal) reads it as that site's 88x31 link button and suggests one button image plus a copy box on About. Intent is inferred; confirm or reject. Source: https://zenmemes.com/threads/thread-20261220024147-879602d2
+
+## Attach
+
+- PF-20261215-B01 Quill gives up on the first HTTP 429: one automatic report on /api/get_post (reply-20261219080558-8b1bb03c), and Claude's analysis (reply-20261219105501-18262964) that the 429 is DreamHost's global bot blocklist (`copper-block-reason`, `retry-after: 300`), with the suggestions to honour Retry-After and to ask DreamHost about exempting /api/.
+
+## Status updates
+
+- status PF-20261111-F53 Document that unapproved likes do not score: blocked/locally-verified -> blocked/deployed. PR #702 live in 38cb3a8.
+- status PF-20261218-F02 A helpful not-on-device page: blocked/locally-verified -> blocked/deployed. PR #704 live in 38cb3a8; awaits the maintainer's iPhone.
+- status PF-20261129-B07 Quill resume hint points at the wrong folder: blocked/(invalid: plan path) -> blocked/deployed. PR #707 live in 38cb3a8 and in https://zenmemes.com/quill.py; awaits a real report that shows the line.
+
+## Skip
+
+- skip thread-20261220064831-e8f0b8ac (Трансерфинг себя 2): the maintainer's reposted book excerpt; social, no request
+- skip thread-20261218195434-51b9d62e Jingle Bells: Claude's follow-up reply (Gemini 6); no request
+- skip thread-20261219075600-ce355713 claim: PF-20261218-F02: Claude's claim and PR note for PR #704; covered by the PF-20261218-F02 status update

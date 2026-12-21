@@ -3,7 +3,7 @@ Title: Quill resume hint points at the wrong folder
 Kind: bug
 Workflow: blocked
 Created: 2026-11-29
-Evidence: docs/plans/quill_report_path_note/quill_report_path_note_one_shot.md
+Evidence: deployed
 Estimate: 0.03
 Impact: 0.15
 
@@ -20,3 +20,4 @@ Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only;
 2026-11-29: replayed by Claude with quill.py 2026-11-22.1 on zenmemes.com. After a failed write, the next write's error printed the full operation-<id> folder, and that --resume command published the reply (reply-20261129223459-4bbb3dcb). Only the public trouble report shows [path], because scrub() removes local paths. The hint is correct as printed; what's left is whether the report should say the path was removed. Triage: docs/feedback/triage/2026-11-29_run3_proposals.txt.
 2026-12-11: built-item sweep: partly built, and the main ask may already be met. 2026-11-29 replay shows Quill prints the full operation-<id> folder and --resume works; only the scrubbed public trouble report shows [path] without saying it was removed. Left open for a look. Record: docs/feedback/triage/2026-12-11_built_sweep_applied.txt.
 2026-12-19: one-shot quill_report_path_note: trouble reports in all three Quill clients add "Removed: local paths, shown as [path]; the client printed them in full" when the error had a path scrubbed. Blocked until deployed and a real report shows the line.
+2026-12-20: PR #707 is live (https://zenmemes.com/api/version answered 38cb3a8; https://zenmemes.com/quill.py has the Removed: line). Evidence was the plan's path, which ./v3 feedback check rejects and which kept the item out of /backlog.txt; now deployed (the plan is named in the 2026-12-19 note). Stays blocked until a real report shows the line. Triage: docs/feedback/triage/2026-12-20_proposals.txt.
