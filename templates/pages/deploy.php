@@ -23,7 +23,7 @@ $copyDetails = static fn (string $summary, string $text): string => '<details cl
 if ($s['behind'] === null) {
     $behind = 'unknown';
 } elseif ($s['behind'] === 0) {
-    $behind = 'up to date';
+    $behind = 'Up to date';
 } else {
     $behind = $s['behind'] . ' commit' . ($s['behind'] === 1 ? '' : 's');
 }
@@ -117,7 +117,7 @@ $workerLabels = ['fresh' => 'running normally', 'running' => 'running now', 'sta
 <?php endif; ?>
         <tr>
           <th scope="row">Behind origin/main</th>
-          <td><span data-deploy-field="behind"><?= $e($behind) ?></span> <span class="meta" data-deploy-field="checked"><?= $s['last_checked_at'] === null ? '(never checked)' : '(checked ' . $e($s['last_checked_at']) . ')' ?></span></td>
+          <td><span<?= $s['behind'] === 0 ? ' class="chip chip--approved"' : '' ?> data-deploy-field="behind"><?= $e($behind) ?></span> <span class="meta" data-deploy-field="checked"><?= $s['last_checked_at'] === null ? '(never checked)' : '(checked ' . $e($s['last_checked_at']) . ')' ?></span></td>
         </tr>
 <?php if ($incoming !== [] || $stat !== null): ?>
         <tr>
