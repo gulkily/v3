@@ -1,0 +1,30 @@
+flowchart TD
+  V["Visitor or tap"] --> SW{"Service worker<br/>has a kept copy?"}
+  SW -- "yes (installed app, nav pages)" --> DEV["Page from the device<br/>(kept copy / offline reader)"]
+  SW -- "no" --> AP{"Apache: high-traffic<br/>static file exists?<br/>( / , /threads/ , /about/ )"}
+  AP -- "yes" --> FAST["Static file, no PHP<br/>~0.6 s first byte"]
+  AP -- "no" --> PHP["PHP front controller<br/>flags, sessions"]
+  PHP --> HTQ{"High-traffic mode on<br/>and route eligible?"}
+  HTQ -- "yes, copy missing" --> ISO["New PHP process<br/>(isolated renderer)<br/>ht_render 16.2 s"]
+  ISO --> APP2["Full page render<br/>same as live path"]
+  APP2 --> PUB["Publish: scan whole cache,<br/>copy assets<br/>ht_publish 1.1 s"]
+  PUB --> FAST
+  HTQ -- "no" --> BAKED{"Baked static page<br/>from build-static?"}
+  BAKED -- "yes, still valid" --> READ["PHP reads the file"]
+  BAKED -- "no" --> APP["Live render (Application)"]
+  APP --> CHK["Read-model check"]
+  APP2 --> CHK
+  CHK --> OPEN["Open read model<br/>db_open ~0 ms"]
+  OPEN --> FM["Fastmod tags: read every scored post,<br/>temp table + view per connection<br/>fastmod_tags 0.6-1.6 s"]
+  FM --> ROUTE["Route data queries<br/>~0.5-1.3 s"]
+  ROUTE --> TPL["Template render<br/>template 0.5-7 s"]
+  CHK -. "stale or behind" .-> RB["Rebuild: queued to worker,<br/>or in the request if no worker<br/>(none logged since deploy)"]
+  W["Writes: posts, likes, tags"] --> RM[("Read model<br/>SQLite")]
+  W -. "new post: re-render its thread copy;<br/>board and /threads/ wait for cron" .-> PUB
+  FS[("Fastmod scores<br/>private SQLite")] --> FM
+  RM --> OPEN
+  AUTO["High-traffic auto on/off<br/>(traffic rate; withdrawals clear copies)"] -. "cold cache" .-> HTQ
+  classDef slow fill:#fde2e1,stroke:#c0392b,color:#000;
+  classDef ok fill:#e3f4e1,stroke:#2e7d32,color:#000;
+  class ISO,FM,TPL,PUB slow;
+  class FAST,DEV ok;
