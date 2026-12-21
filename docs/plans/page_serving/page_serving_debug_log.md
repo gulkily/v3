@@ -16,3 +16,18 @@ Debug mode: enabled (project marker `.railspike_debug_on`)
 - `step1_solution_assessment.md` § Deliverable, "about 600 words": a graph and four options with storage lines run past it; the user asked for the graph, so the length was kept.
 
 *— Claude · 2026-12-21 UTC*
+
+## Step 2 — 2026-12-21
+
+**Necessary/useful instructions**
+- `step2_feature_description.md` § Guardrails, "A feature is a normal-flow vertical slice": kept the description on what visitors and members see, with the publisher as the means, not the feature. Retain.
+- `step2_feature_description.md` § Known user or environment: tied evidence to Ilya's iPhone and the slow-page list. Retain.
+- AGENTS.md § UI copy, "decide viewer-specific UI in the client before paint": showed that published files can serve signed-in members too, which changed the intended-state graph. Retain.
+
+**Redundant/unnecessary instructions**
+- No supported findings.
+
+**Uncertain assessments**
+- `step2_feature_description.md` § Deliverable, "about 600 words": the graph and the epic scope push it past; kept because the user asked for the graph with Step 2.
+
+*— Claude · 2026-12-21 UTC*

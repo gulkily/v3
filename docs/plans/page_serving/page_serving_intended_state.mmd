@@ -1,0 +1,25 @@
+flowchart TD
+  V["Visitor or tap"] --> SW{"Service worker and<br/>on-device data?"}
+  SW -- "yes (after first visit)" --> DEV["Page drawn on the device<br/>from on-device data<br/>(device-first checklist)"]
+  SW -- "no" --> CK{"Personal page?<br/>(Messages, Unread, account)"}
+  CK -- "no (board, threads, tags, Recent...)" --> AP{"Published file<br/>for this address?"}
+  AP -- "yes" --> FILE["Apache serves the file<br/>no PHP, under 1 s"]
+  AP -- "no (new or retired)" --> LIVE0["PHP: last published copy if any,<br/>else a live render;<br/>queues a fresh copy"]
+  CK -- "yes" --> LIVE["PHP live render"]
+  LIVE --> RM
+  LIVE0 --> Q
+  W["Write: post, reply, like, tag,<br/>score change"] --> GIT[("Records in Git")]
+  GIT --> UPD["Read model updated<br/>for that write"]
+  UPD --> RM[("Read model<br/>Fastmod tags already merged")]
+  UPD --> Q["Worker queue:<br/>pages this write affects"]
+  FS[("Fastmod scores")] -- "score changes" --> UPD
+  Q --> PUBW["Worker renders affected pages<br/>(one publisher, background)"]
+  RM --> PUBW
+  PUBW --> PUBF[("Published files<br/>replaces high-traffic cache<br/>and static publication")]
+  PUBF --> AP
+  PUBW --> SNAP[("Offline snapshot / updates<br/>for the device")]
+  SNAP --> SW
+  classDef good fill:#e3f4e1,stroke:#2e7d32,color:#000;
+  classDef bg fill:#e8eefc,stroke:#3559a8,color:#000;
+  class FILE,DEV good;
+  class PUBW,Q,UPD bg;

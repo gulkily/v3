@@ -4,7 +4,7 @@ Coordination record for re-architecting how v3 serves pages, after the page_timi
 
 ## Resume here
 
-Next: page_serving Step 2 (intended-state graph and feature description) on branch `plans/page-serving`.
+Next: page_serving Step 3 (development plan) on branch `plans/page-serving`. Step 2 approved 2026-12-21.
 
 ## Items
 
