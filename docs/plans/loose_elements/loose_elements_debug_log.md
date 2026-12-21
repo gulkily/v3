@@ -21,3 +21,11 @@
 - Instructions read: `step3_development_plan_before.md`, `_do.md`, `_after.md`.
 - Inspected: `templates/pages/board_list.php` (toolbar, shortcuts, empty/error states, page links outside `.thread-rows`), `site.css` (`.card > .thread-rows` module pattern from Messages/Unread, reused), theme files overriding the affected classes (Word97, Chicago, Midnight, Bubblegum, Spearmint, Gloss, Ochre), `tests/Support/` for a fixture server.
 - Seven stages, each within the size guideline; no split needed.
+
+## Step 4 (2026-12-20)
+
+- Planning gate: Steps 1–3 verified at `ebfacb9e1`, `1ed1fd2a5`, `3785f1592`.
+- Instructions read: `step4_implementation_before.md`, `_do.md`, `_after.md`.
+- Seven stage commits; per-stage verification is in the summary.
+- Deviations: the Account title went in a frame of its own (not into the identity card); calendar, tag-page and post-page pieces used small cards where no list card exists. Both are within Step 1's stated fallback.
+- Pre-existing test failures found on base `3785f1592` (`board_search.mjs`, `approval_review.mjs`) were fixed, per the maintainer's standing rule.

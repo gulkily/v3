@@ -91,7 +91,7 @@ const { thread, themeKey } = await discover();
 const routes = (process.env.LOOSE_ROUTES || [
   '/', '/threads/', '/threads/?view=all', '/threads/?view=all&page=2', '/threads/?tag=nothingtagged', '/recent/', '/calendar', '/gallery/',
   '/agent/', '/agent/start/', '/users/', '/users/pending', '/user/loose-audit', '/search', '/search?q=layout',
-  '/account/key/', '/tags/', '/tags/meta', '/themes/', '/backlog', '/backlog/plans',
+  '/account/key/', '/tags/', '/tags/meta', '/themes/', '/backlog', '/backlog/plans', '/backlog/start?items=PF-20261104-B08',
   thread, thread.replace('/threads/', '/posts/'),
 ].join(' ')).split(/\s+/).filter(Boolean);
 

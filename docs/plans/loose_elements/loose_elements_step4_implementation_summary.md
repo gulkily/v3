@@ -132,3 +132,27 @@ Branch: `feat/loose_elements`. Planning commits: Step 1 `ebfacb9e1`, Step 2 `1ed
   - The offline reader's own tag page still shows both back links; it's a separate renderer and wasn't in the inventory.
 
 *— Claude · 2026-12-20 UTC · Model: Claude Opus 5.5*
+
+## Stage 7 - Theme sweep, checks and PR
+
+**Original estimate: 0.08**
+**Retrospective: 0.08**
+
+- Changes:
+  - Guard routes now include `/backlog/start`.
+  - Inventory marked with outcomes; plans index, ledger and debug log updated.
+- Verification:
+  - Final guard on 24 routes: 0 loose in Gloss Dark and Vaporgeist at 1280 and 390, guest and operator, π off and on. Also 0 in Word97, Ochre and Bubblegum at 1280.
+  - Screenshots checked by eye per stage in Gloss Dark, Vaporgeist, Word97, Chicago, Midnight, Ochre, Bubblegum, Spearmint, Gloss and Light.
+  - Other site profiles: Board, Gallery/home and Users on Rap Club and QDB. Users is one card on both. Their boards use the card board (`board.php`), which this cycle didn't touch.
+  - `./v3 test` (smoke set): 526 run, 526 passed. Per-stage named tests and browser checks are listed above. Full suite not run.
+  - Final diff review: templates, `site.css`, `identity.css`, three theme files (duplicate rules removed), tests and plans. No storage, JavaScript or route changes.
+- Follow-ups (not in this cycle):
+  - **Card board:** Rap Club, QDB and the card view still show the beginner shortcuts (What's new / Most liked / ✕) on the page background.
+  - **Browser check:** `/diagnostics/` has no site layout.
+  - **Offline reader:** its tag page keeps both back links.
+  - **Zen strip:** whether its thumbnails get a frame (allowlisted in the guard).
+
+**Cycle retrospective: 0.85** (Step 3 projection 0.80): two pre-existing browser-test failures fixed in Stage 4, and one missed test run caught in Stage 6.
+
+*— Claude · 2026-12-20 UTC · Model: Claude Opus 5.5*

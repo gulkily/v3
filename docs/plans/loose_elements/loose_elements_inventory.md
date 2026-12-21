@@ -1,5 +1,7 @@
 # Loose elements inventory
 
+**Outcome (2026-12-20, Step 4):** every item below is now inside a card or removed. See the [Step 4 summary](./loose_elements_step4_implementation_summary.md). Exceptions: the Zen strip thumbnails (allowlisted) and the items under "Related, not the same problem".
+
 Companion to [Step 1](./loose_elements_step1_solution_assessment.md). Every visible element on a ZenMemes page that sits on the page background instead of inside a module (a card or other framed panel), found on 2026-12-20.
 
 ## How this was found
