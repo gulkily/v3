@@ -1,9 +1,9 @@
 ID: PF-20261111-B26
 Title: First visits are slow
 Kind: bug
-Workflow: untriaged
+Workflow: blocked
 Created: 2026-11-11
-Evidence: unknown
+Evidence: locally-verified
 Estimate: 0.5
 Impact: 0.45
 
@@ -19,3 +19,4 @@ Intake: docs/feedback/triage/2026-11-11_proposals.txt (approved by maintainer 20
 Agent-filed (Claude) from Manus measurements on Nov 11 before high-traffic mode was re-enabled; a later Manus retest with the cache on measured far lower times.
 Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only; impact awaits the maintainer): effort 0.5, impact 0.45. 3–7 s first visit hurts demos and new visitors.
 2026-12-20: cycle page_timing (docs/plans/page_timing/page_timing_one_shot.md) adds Server-Timing to page responses, a slow-page list and a rebuild log on Tools → System status, to find where first-visit time goes. Measurement only; this item stays open.
+2026-12-21 UTC: Page serving item 6 reuses flag definitions. Local controller renders produced identical HTML and lower medians on Recent, Gallery, Tags and Calendar. See docs/plans/feature_flag_lookup/feature_flag_lookup_one_shot.md. Pending deployment and replay of cold first visits, API and search latency, mobile first paint and warm taps. No production speedup claimed.

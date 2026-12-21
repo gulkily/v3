@@ -6,9 +6,9 @@ Extended estimates: enabled
 **Cycle estimate: 0.13**
 
 Storage changes: none
-Status: Authorized for local implementation after the planning commit.
+Status: Implemented and verified locally. Production and iPhone checks pending.
 Branch: `perf/feature-flag-lookup` from `00a583e17`, the approved [Step 2 revision](../page_serving/page_serving_step2_feature_description.md).
-Planning commit: pending
+Planning commit: `7a114e896`
 Feedback: [PF-20261111-B26](../../feedback/items/PF-20261111-B26.txt) covers the broader first-visit problem. Keep production acceptance open.
 
 # Reuse feature flag definitions
@@ -37,5 +37,43 @@ Concepts touched: Update [feature flags](../../concepts/feature_flags.md) to dis
 ## Study history
 
 2026-12-21 UTC · v1 · baseline `00a583e17` · R1 / P2. Single exposed Codex rater after the exploratory benchmarks and parent plan. All three R1 hashes verified. Intake **0.13**, reaffirmed at execution entry for implementation, shared consumer checks, documentation and recovery. No blind estimate. This child tracks the first rendering fix separately from the staged epic.
+
+*— Codex · 2026-12-21 UTC*
+
+## Implementation, 2026-12-21 UTC
+
+The planning commit preceded the code change. `FeatureFlagRegistry::all()` now builds the list lazily once per registry. `get()` indexes those same objects on first use. PHP array copies keep callers’ edits local. No evaluated flag value is retained. The evaluator, templates, API responses and storage contracts are unchanged.
+
+The [epic checklist](../page_serving_checklist.md) now tracks the proposed order, mode and release status independently. It retains the production baseline, synthetic and local score experiments, isolation checks, label-free route comparisons and exploratory template benchmarks. This completes the requested findings update. Item 6 is the only implementation authorized here.
+
+## Local render comparison
+
+| Signed-out page | OPcache off, before → after (ms) | OPcache on, before → after (ms) |
+| --- | ---: | ---: |
+| Recent | 91.74 → 47.45 | 77.46 → 40.02 |
+| Gallery | 32.44 → 27.19 | 27.49 → 22.12 |
+| Tags | 53.98 → 43.81 | 45.52 → 38.14 |
+| Calendar | 28.58 → 20.14 | 23.76 → 22.96 |
+
+Method: PHP CLI, registry from `7a114e896` and the implementation file in separate processes. Confirmed OPcache mode, omitted two warm-ups, then took the median of 11 runs per cell. All 104 paired HTML comparisons matched, including warm-ups. A preliminary run also matched all HTML. Its OPcache-on medians were 77.43 → 40.51, 27.01 → 24.96, 44.37 → 38.53 and 23.81 → 19.67 ms respectively. The Calendar gain varied between runs.
+
+For each sample reset `AssetFingerprint` and create the feature evaluator, renderer and route services. Supply a read-only local model with `FastmodMetaRead::decorate()` explicitly applied to exercise the same labels in both versions. Render `RecentPageController::board()`, `gallery()`, `TagsPageController::index()` and `CalendarPageController::grid(null, null)`. Compare HTML digests within each pair. No raw scores, HTML or private identifiers are recorded here.
+
+These timings cover the controller harness, including decoration. They omit HTTP dispatch, network, authentication and browser paint. Host load affects the numbers. An authorized deployment and signed-in and signed-out replay on Ilya’s iPhone remain pending. No production speedup is established.
+
+## Verification
+
+- Passed: The new object-identity test failed before implementation, then passed. The second test verified that switching an environment override, clearing it and replacing site settings still affect a dependent flag.
+- Passed: PHP lint and the local render comparison. No markup, style, theme mapping, migration or deployment configuration changed.
+- Mixed: `./v3 test --smoke FeatureFlagEvaluatorTest FeatureFlagsBehaviorTest FeatureFlagChangePageTest BackupFeatureFlagTest PrivateMessageFeatureFlagTest RecentPostTest GalleryPageTest CalendarPageTest TagPaginationTest ThemeRegistryTest PlansOpenTest` passed 587 of 592. The five failures also occurred before implementation. The full suite was not run.
+- Existing failures: `AgentPostingApiTest::testSignedControlDiagnosticsBeforeGenericParserFailure`, `AgentPostingApiTest::testRulesErrorsAndLegacyCompatibility`, `SingleRequestHttpTest::testUnicodeRoundTripAndSymbolRejection`, `SignedPostBundleValidatorTest::testStrictSubsetAndExactBytes`, `RenderDefinitionsParityTest::testHelperTwinsMatchTheirPhpOriginals`.
+- Passed: Isolated `./v3 feedback check --dir` on PF-20261111-B26. Repository-wide check failed before and after the edit because PF-20261111-B07 has an invalid Evidence value. `./v3 feedback index` declined to write. Leave the unrelated item for triage and regenerate the index after correction.
+- Passed: Reviewed the staged diff, source paths, stable IDs and 34 links and anchors. `git diff --cached --check` passed. Mutating a returned list left all 88 registry entries intact. The unapproved page-serving draft, its log and ledger remain outside this commit.
+
+## Closeout
+
+2026-12-21 UTC · v1 / R1 / P2 · same rater and exposure. Retrospective scope assessment **0.13** covers local delivery and the requested checklist update. No additional implementation or change to the approved boundary. Maintainer fit and acceptance remain pending.
+
+Implementation commit: pending at record write. Verify it follows `7a114e896`. No push, PR, merge or deployment.
 
 *— Codex · 2026-12-21 UTC*

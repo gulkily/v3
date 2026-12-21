@@ -6,6 +6,12 @@ namespace ForumRewrite\Support\FeatureFlags;
 
 final class FeatureFlagRegistry
 {
+    // Only definitions are immutable. The evaluator resolves current settings on every call.
+    /** @var list<FeatureFlagDefinition>|null */
+    private ?array $definitions = null;
+    /** @var array<string, FeatureFlagDefinition>|null */
+    private ?array $definitionsByKey = null;
+
     public const COLLAPSE_SAME_AUTHOR_POSTS_ENABLED = 'FORUM_COLLAPSE_SAME_AUTHOR_POSTS_ENABLED';
     public const IMAGE_BACKUP_ENABLED = 'FORUM_IMAGE_BACKUP_ENABLED';
     public const TEXT_BACKUP_ENABLED = 'FORUM_TEXT_BACKUP_ENABLED';
@@ -176,7 +182,7 @@ final class FeatureFlagRegistry
      */
     public function all(): array
     {
-        return [
+        return $this->definitions ??= [
             new FeatureFlagDefinition(
                 self::IMAGE_BACKUP_ENABLED,
                 'Image backups',
@@ -1075,13 +1081,9 @@ final class FeatureFlagRegistry
 
     public function get(string $key): ?FeatureFlagDefinition
     {
-        foreach ($this->all() as $definition) {
-            if ($definition->key === $key) {
-                return $definition;
-            }
-        }
+        $this->definitionsByKey ??= array_column($this->all(), null, 'key');
 
-        return null;
+        return $this->definitionsByKey[$key] ?? null;
     }
 
     private const GROUP_LABELS = [
