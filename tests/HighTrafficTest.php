@@ -1,10 +1,28 @@
 <?php
 
 declare(strict_types=1);
+
+use ForumRewrite\Host\SharedRenderWorker;
+use ForumRewrite\Support\RequestTiming;
+
 require_once dirname(__DIR__) . '/autoload.php';
 
 final class HighTrafficTest
 {
+    public function testWorkerTimingRequiresACompleteBoundedReport(): void
+    {
+        $prefix = "High-traffic stage: rendering\nHigh-traffic timing: ";
+        $value = RequestTiming::headerValue(['html' => 2.54, 'total' => 3]);
+        assertSame(['html' => 2.5, 'total' => 3.0], SharedRenderWorker::timings($prefix . $value . "\n"));
+        assertSame([], SharedRenderWorker::timings("High-traffic stage: rendering\n"));
+        assertSame([], SharedRenderWorker::timings($prefix . $value));
+        foreach (['html;dur=1.0', 'total;dur=-1.0', 'total;dur=1.0, total;dur=2.0',
+            "total;dur=3.0\nX-Test: injected", 'bad name;dur=1.0, total;dur=3.0',
+            implode('', array_map(static fn ($i) => "step$i;dur=1.0, ", range(1, 180))) . $value] as $invalid) {
+            assertSame([], SharedRenderWorker::timings($prefix . $invalid . "\n"));
+        }
+    }
+
     public function testColdGenerationLimitsAndAtomicReplacement(): void
     {
         $tmp = sys_get_temp_dir() . '/v3-cache-' . bin2hex(random_bytes(6));
@@ -17,7 +35,21 @@ final class HighTrafficTest
         $cache->atomic($cache->root . '/state.json', json_encode(['enabled'=>true,'generation'=>'test']));
         \ForumRewrite\Host\HighTrafficRenderInput::build(\ForumRewrite\Host\HighTrafficPublication::capture($tmp . '/repo'), $tmp . '/read.sqlite3');
         try {
+            RequestTiming::start($tmp, ['REQUEST_URI' => '/about/'], false, false);
+            RequestTiming::enable(true);
             $html = $cache->generate('/about/');
+            $header = RequestTiming::beforeHeaders(['Content-Type: text/html']);
+            foreach (['ht_render', 'hr_total', 'hr_php_startup', 'hr_capture', 'hr_prepare', 'hr_html', 'hr_assets',
+                'hr_validate', 'hr_tpl_page', 'hr_tpl_layout', 'hr_asset_hashes', 'hr_fastmod_tags', 'hr_fm_config'] as $name) {
+                assertStringContains($name . ';dur=', (string) $header);
+            }
+            assertSame(false, str_contains($html, 'High-traffic timing: '));
+            assertSame(false, str_contains($html, 'hr_total;dur='));
+            RequestTiming::start($tmp, ['REQUEST_URI' => '/about/'], false, false);
+            RequestTiming::enable(true);
+            assertSame($html, $cache->generate('/about/'));
+            assertSame(false, isset(RequestTiming::steps()['hr_total']));
+            RequestTiming::reset();
             assertStringContains('v3-generated-at', (string)$html);
             assertSame($html, file_get_contents($cache->path('/about/')));
             $refresh=new \ForumRewrite\Host\HighTrafficRefresh($cache);
@@ -49,6 +81,7 @@ final class HighTrafficTest
             assertSame($html,file_get_contents($cache->path('/about/')));
             assertSame([],glob($cache->root . '/.render-*'));
         } finally {
+            RequestTiming::reset();
             exec('rm -rf ' . escapeshellarg($cache->root));
         }
     }
@@ -173,6 +206,48 @@ final class HighTrafficTest
         } finally {
             fclose($page); fclose($slot);
             \ForumRewrite\Host\HighTrafficCache::removeTemporaryTree($cache->root);
+        }
+    }
+
+    public function testOnlyEnabledSuccessfulRenderAddsWorkerSteps(): void
+    {
+        $tmp = sys_get_temp_dir() . '/v3-timing-' . bin2hex(random_bytes(6));
+        mkdir($tmp);
+        $wrapper = $tmp . '/php-wrapper';
+        $oldPhp = getenv('FORUM_PHP_CLI');
+        $cache = new \ForumRewrite\Host\HighTrafficCache(dirname(__DIR__), $tmp, $tmp . '/db', $tmp . '/public');
+        try {
+            putenv('FORUM_PHP_CLI=' . $wrapper);
+            $report = 'fwrite(STDERR, "High-traffic timing: html;dur=1.0, "); usleep(30000); fwrite(STDERR, "total;dur=2.0\n");';
+            foreach ([
+                [true, '', false],
+                [true, 'fwrite(STDERR, "High-traffic timing: broken\n");', false],
+                [false, $report, false],
+                [true, $report . 'fwrite(STDERR, "fixture failure"); exit(1);', false],
+                [true, $report, true],
+            ] as [$enabled, $worker, $expected]) {
+                RequestTiming::start($tmp, [], false, false);
+                RequestTiming::enable($enabled);
+                file_put_contents($wrapper, "#!/usr/bin/env php\n<?php echo 'body'; " . $worker);
+                chmod($wrapper, 0755);
+                $error = null;
+                try {
+                    $body = $cache->render('/', $tmp . '/assets');
+                } catch (RuntimeException $exception) {
+                    $error = $exception->getMessage();
+                }
+                if (str_contains($worker, 'exit(1)')) {
+                    assertStringContains('fixture failure', (string) $error);
+                } else {
+                    assertSame(null, $error);
+                    assertSame('body', $body);
+                }
+                assertSame($expected, isset(RequestTiming::steps()['hr_total']));
+            }
+        } finally {
+            RequestTiming::reset();
+            putenv($oldPhp === false ? 'FORUM_PHP_CLI' : 'FORUM_PHP_CLI=' . $oldPhp);
+            \ForumRewrite\Host\HighTrafficCache::removeTemporaryTree($tmp);
         }
     }
 

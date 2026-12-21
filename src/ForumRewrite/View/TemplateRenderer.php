@@ -13,6 +13,7 @@ use ForumRewrite\SiteConfig;
 use ForumRewrite\SiteProfileRegistry;
 use ForumRewrite\Support\FeatureFlags\FeatureFlagEvaluator;
 use ForumRewrite\Support\FeatureFlags\FeatureFlagRegistry;
+use ForumRewrite\Support\RequestTiming;
 use ForumRewrite\Support\RetractedPostNotice;
 use ForumRewrite\Support\ThreadTitle;
 use RuntimeException;
@@ -137,6 +138,7 @@ final class TemplateRenderer
         string $routeSource = 'php-fallback',
         bool $publicAuthenticationResume = false,
     ): string {
+        $pageStarted = hrtime(true);
         // Page templates (not only the layout) need this flag: messaging pages mark their roots with it.
         $pageData['privateMessageCacheEnabled'] ??= $this->featureFlags->isEnabled(FeatureFlagRegistry::PRIVATE_MESSAGE_CACHE_ENABLED);
         // Layered interface: page templates add base-only helpers (such as Back to thread) only when it is on.
@@ -170,7 +172,8 @@ final class TemplateRenderer
 
         $viewerProfile = is_array($pageData['viewerProfile'] ?? null) ? $pageData['viewerProfile'] : null;
 
-        return $this->renderLayout(
+        RequestTiming::add('tpl_page', (hrtime(true) - $pageStarted) / 1e6);
+        return RequestTiming::measure('tpl_layout', fn () => $this->renderLayout(
             $title,
             $content,
             $activeSection,
@@ -184,7 +187,7 @@ final class TemplateRenderer
             $showReadingMargins,
             !empty($pageData['tabBarHidden']),
             is_string($pageData['feedPath'] ?? null) ? $pageData['feedPath'] : null,
-        );
+        ));
     }
 
     /**

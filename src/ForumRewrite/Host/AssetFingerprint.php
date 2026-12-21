@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace ForumRewrite\Host;
 
+use ForumRewrite\Support\RequestTiming;
+
 final class AssetFingerprint
 {
     private const HASH_LENGTH = 12;
@@ -189,7 +191,7 @@ final class AssetFingerprint
             return self::$hashCache[$path];
         }
 
-        $hash = hash_file('sha256', $path);
+        $hash = RequestTiming::measure('asset_hashes', static fn () => hash_file('sha256', $path));
 
         return self::$hashCache[$path] = $hash === false ? null : substr($hash, 0, self::HASH_LENGTH);
     }

@@ -1,10 +1,12 @@
 <?php
 
 declare(strict_types=1);
+
 require_once __DIR__ . '/../autoload.php';
 
 use ForumRewrite\Scoring\FastmodDerivedTags;
 use ForumRewrite\Scoring\SqliteFastScoreStore;
+use ForumRewrite\Support\RequestTiming;
 
 final class FastmodDerivedTagsTest
 {
@@ -130,7 +132,9 @@ final class FastmodDerivedTagsTest
             }
             $read->exec("UPDATE posts SET body='Changed' WHERE post_id='edited'");
             $read->exec("UPDATE posts SET retracted_at='2026-10-29' WHERE post_id='retracted'");
+            RequestTiming::start(dirname($path), [], false, false);
             \ForumRewrite\Scoring\FastmodMetaRead::decorate($read,$path,'r',FastmodDerivedTags::mappings([]));
+            assertSame(['fm_candidates', 'fm_validate', 'fm_overlay', 'total'], array_keys(RequestTiming::steps()));
             assertSame('["human","meta"]',$read->query("SELECT thread_labels_json FROM threads WHERE root_post_id='root'")->fetchColumn());
             assertSame('["meta","human"]',$read->query("SELECT thread_labels_json FROM threads WHERE root_post_id='human'")->fetchColumn());
             assertSame('["human"]',$read->query("SELECT thread_labels_json FROM threads WHERE root_post_id='edited'")->fetchColumn());
@@ -140,7 +144,7 @@ final class FastmodDerivedTagsTest
             assertSame('["human"]',$read->query("SELECT thread_labels_json FROM main.threads WHERE root_post_id='root'")->fetchColumn());
             assertSame(2,count($read->query('PRAGMA database_list')->fetchAll()));
             assertSame(false,$read->query("SELECT name FROM sqlite_master WHERE name='post_fast_scores'")->fetchColumn());
-        } finally { unlink($path); }
+        } finally { RequestTiming::reset(); unlink($path); }
     }
 
     public function testPriorSchemaRebuildsBeforeNormalThreadRead(): void

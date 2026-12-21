@@ -2,9 +2,11 @@
 
 ## Resume here
 
-Last session: 2026-12-21 UTC. Item 6 is built locally on `perf/feature-flag-lookup` from `00a583e17`. [Implementation and checks](feature_flag_lookup/feature_flag_lookup_one_shot.md).
+Last session: 2026-12-21 UTC. Item 1 is built locally on `perf/page-serving-timing`, which includes [item 6](feature_flag_lookup/feature_flag_lookup_one_shot.md). See [measurements and checks](page_serving_timing/page_serving_timing_one_shot.md#local-measurements).
 
-Next: Review item 6 for release. The next proposed build is item 1, renderer and Fastmod timing, pending separate authorization. Recheck the remaining [staged plan](page_serving/page_serving_step3_development_plan.md) against the new order before proceeding. Step 3 revision 2 from the `plans/page-serving` session remains uncommitted in the working tree. The earlier approved Step 3 is superseded by [revised Step 2](page_serving/page_serving_step2_feature_description.md).
+Next: Review items 6 and 1 for release. Compare production timings by route before selecting another fix. Locally, page content dominated Threads and Recent. File hashing accounted for much of layout time on all three sampled pages. Check item 2a first if this holds on the host. Item 7 remains a candidate where label work is significant. Each needs separate authorization.
+
+Recheck the remaining [staged plan](page_serving/page_serving_step3_development_plan.md) against the new order before proceeding. Step 3 revision 2 from the `plans/page-serving` session remains uncommitted in the working tree. The earlier approved Step 3 is superseded by [revised Step 2](page_serving/page_serving_step2_feature_description.md).
 
 Outcome: Faster first visits and navbar taps on zenmemes.com. Preserve label accuracy, score privacy and basic reading without JavaScript. Follow the [acceptance criteria](page_serving/page_serving_step2_feature_description.md#success-criteria) and [PF-20261111-B26](../feedback/items/PF-20261111-B26.txt).
 
@@ -13,7 +15,7 @@ Approver: Ilya. No delegation. This checklist records progress and gives no impl
 ## Items
 
 - [ ] **6. `feature_flag_lookup` (one-shot)** — Reuse immutable feature flag definitions. [Record](feature_flag_lookup/feature_flag_lookup_one_shot.md)
-- [ ] **1. `page_serving_timing` (one-shot proposed)** — Split renderer, template, asset hashing and Fastmod times. Compare cold and warm routes by role, page source and candidate count. [Timing baseline](page_timing/page_timing_one_shot.md#outcome) · [parent scope](page_serving/page_serving_step2_feature_description.md#delivery-scope-and-completion)
+- [ ] **1. `page_serving_timing` (one-shot)** — Split renderer, template, asset hashing and Fastmod times. Compare cold and warm routes by role, page source and candidate count. [Record](page_serving_timing/page_serving_timing_one_shot.md) · [Timing baseline](page_timing/page_timing_one_shot.md#outcome) · [parent scope](page_serving/page_serving_step2_feature_description.md#delivery-scope-and-completion)
 
 **First release (MVP):** Item 6 can ship independently. Item 1 establishes which further changes are worthwhile. Everything below is conditional.
 
@@ -29,7 +31,8 @@ Approver: Ilya. No delegation. This checklist records progress and gives no impl
 | Item | Built | PR | Merged | Deployed | Ilya checked | Accepted |
 | --- | --- | --- | --- | --- | --- | --- |
 | 6 | Local | None | No | No | Pending | Pending |
-| 1, 7, 2, 2a, 3, 4 | Proposed | None | No | No | Pending | Pending |
+| 1 | Local | None | No | No | Pending | Pending |
+| 7, 2, 2a, 3, 4 | Proposed | None | No | No | Pending | Pending |
 | 5 | [Separate tracking](device_first_checklist.md) | See item 5 | See item 5 | See item 5 | See item 5 | See item 5 |
 
 ## Evidence and release checks
@@ -54,6 +57,8 @@ The local experiment alternated the original lookup with a temporary per-registr
 | Calendar | 255 | 51.50 → 40.82 | 26.27 → 22.48 |
 
 The [implementation comparison](feature_flag_lookup/feature_flag_lookup_one_shot.md#local-render-comparison) uses the actual files in separate processes. Compare within each run. Neither test measures a production request, network delay or a phone.
+
+[Item 1](page_serving_timing/page_serving_timing_one_shot.md#local-measurements) separated page, layout and hash times after item 6. The signed-out controller medians for hashing alone were 11–18 ms, overlapping template work. Fastmod took about 4–5 ms with 111 candidate IDs and 60 matching roots. Local PHP cache misses and hits were measured separately. Production and phone checks remain open.
 
 ### Where tag work might be avoidable
 
@@ -113,4 +118,7 @@ Read at `00a583e17`. Recheck each area before its cycle. Use `Support/RequestTim
 - 2026-12-21 UTC: Revision 1 proposed after review of score isolation, freshness and timing evidence. Original Step 3 approval remains recorded at `9982cfd46`.
 - 2026-12-21 UTC: Returned to Step 2 after the indexed lookup experiment. The maintainer approved Step 2 revision 1, including when labels merge and how performance is accepted. Step 3 requires renewed approval.
 - Pending request (not yet approved): an item for the roughly 47 render-blocking scripts per page.
-- 2026-12-21 UTC: Ilya requested “go ahead with first one-shot, please make an epic checklist so that we can keep track of this whole thing” and asked to keep all findings in the repo. Item 6 is the only authorized implementation. The order above proposes separating timing and selective lookups from the earlier joint draft. Future work needs its own authorization.
+- 2026-12-21 UTC: Ilya requested “go ahead with first one-shot, please make an epic checklist so that we can keep track of this whole thing” and asked to keep all findings in the repo. This request authorized item 6. The order above proposes separating timing and selective lookups from the earlier joint draft. Future work needs its own authorization.
+- 2026-12-21 UTC: Ilya requested “please go ahead with next one”. Item 1 adds measurements. It leaves release, further optimizations, and the parent Step 3 revision pending.
+
+*— Codex · 2026-12-21 UTC*
