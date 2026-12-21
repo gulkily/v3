@@ -1,9 +1,9 @@
 ID: PF-20261104-B31
 Title: Deduplicate like attribution by user
 Kind: bug
-Workflow: untriaged
+Workflow: blocked
 Created: 2026-11-04
-Evidence: unknown
+Evidence: locally-verified
 Estimate: 0.05
 Impact: 0.15
 
@@ -20,3 +20,4 @@ Qualifier retained; no assumption about reaction counting versus attribution dis
 Intake: docs/feedback/triage/2026-11-04_proposals.txt (approved by maintainer 2026-11-04). Local snapshot review only; reported runtime/device conditions were not replayed.
 2026-11-14: Triage 2026-11-11 attached 2 source(s): Repeated in the like-button post (point 3) and in an agent report (Liked by ilyag, ilyag from two keys).
 Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only; impact awaits the maintainer): effort 0.05, impact 0.15. Visible oddity on every multi-key like.
+2026-12-21: one-shot v3/like_names_by_user on branch fix/like-names-by-user (docs/plans/like_names_by_user/like_names_by_user_one_shot.md), claimed in https://zenmemes.com/threads/thread-20261221075615-1b9f6bc2. SignalActors lists each approved username once (merged by username_token, like the members directory), so the signals line, the Like button's count and tooltip and the activity drawer read "Liked by ilyag" for one person on two keys. Scores still count per key. Checked by ReadModelSignalEligibilityTest and post_signals.mjs. Awaiting review, merge and deployment.

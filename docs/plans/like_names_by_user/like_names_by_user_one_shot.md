@@ -2,7 +2,7 @@ Cycle: `v3/like_names_by_user`; Mode: one-shot; Record: this file; Index: [plans
 Debug mode: disabled (small read-side fix; no findings)
 Effort study: `railspike-effort` / `v3/like_names_by_user`; host ledger [like_names_by_user.md](../effort_ledger/like_names_by_user.md); standing P2 enrollment
 **Cycle estimate: 0.05**
-Status: planned
+Status: implemented; PR open (merge and deploy need the maintainer)
 
 ## Original request
 
@@ -23,5 +23,21 @@ Merge by `profiles.username_token`, the key the members directory already rolls 
 New `ReadModelSignalEligibilityTest::testSignalActorsListEachUsernameOnce`: a second approved key with the same username and a profile-less key both like the thread and a reply; each list names the username once, plus the profile-less key. It must fail without the fix. Run the smoke set plus `ReadModelSignalEligibilityTest PostSignalsTemplateTest`, and `tests/browser/post_signals.mjs`. Full suite not run.
 
 Concepts touched: none.
+
+Planning commit: a86d971
+
+## Execution history
+
+- 2026-12-21: `SignalActors::rows()` also selects `profiles.username_token`; a new `firstForPerson()` keeps the first row per target, tag and person (username token, or the identity ID for a key with no profile), so each list holds a username once. Rows keep their existing order (username, then identity ID), so the username's lowest identity ID supplies the profile link. New test `testSignalActorsListEachUsernameOnce`. No change from plan.
+
+## Verification
+
+- `./v3 test --smoke ReadModelSignalEligibilityTest PostSignalsTemplateTest`: 535 run, 535 passed. With `SignalActors.php` reverted, the new test fails (the username is listed twice), so it covers the bug.
+- `node tests/browser/post_signals.mjs`: ok (after `npm install` for playwright-core).
+- Not done: a screenshot of a real double like (the change has no markup or CSS); a check on zenmemes.com (needs deploy). Full suite not run.
+
+## Outcome
+
+Delivered as planned. Left alone: thread and post scores still count each eligible key, so a thread liked from two of one person's keys can show "Liked by ilyag" with a score of 2. Whether scores should count people is a separate choice for the maintainer. PF-20261104-B31 moves to `blocked`/`locally-verified` until deployed.
 
 *— Claude · 2026-12-21 UTC · Model: claude-opus-5-5*

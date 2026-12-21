@@ -10,6 +10,10 @@ use PDO;
  * Who stands behind the visible signals on a thread page: eligible likers and flaggers per
  * post, eligible likers of the thread, and the identity that set the current title.
  * Reads only read-model rows; identical for every viewer.
+ *
+ * Likers and flaggers are listed once per username, the way the members directory rolls up
+ * keys: one person liking from two devices reads "Liked by ilyag", not "ilyag, ilyag".
+ * Scores still count each eligible key.
  */
 final class SignalActors
 {
@@ -29,12 +33,17 @@ final class SignalActors
             $result['posts'][$postId] = ['like' => [], 'flag' => []];
         }
 
+        $seen = [];
         foreach (self::rows($pdo, 'thread-labels', [$threadId], ['like'], $threshold) as $row) {
-            $result['thread_likes'][] = self::actor($row);
+            if (self::firstForPerson($seen, 'thread', $row)) {
+                $result['thread_likes'][] = self::actor($row);
+            }
         }
         if ($postIds !== []) {
             foreach (self::rows($pdo, 'post-reactions', $postIds, ['like', 'flag'], $threshold) as $row) {
-                $result['posts'][(string) $row['target_id']][(string) $row['tag']][] = self::actor($row);
+                if (self::firstForPerson($seen, 'post', $row)) {
+                    $result['posts'][(string) $row['target_id']][(string) $row['tag']][] = self::actor($row);
+                }
             }
         }
 
@@ -62,7 +71,7 @@ final class SignalActors
         $targetPlaceholders = implode(', ', array_fill(0, count($targetIds), '?'));
         $tagPlaceholders = implode(', ', array_fill(0, count($tags), '?'));
         $stmt = $pdo->prepare(
-            'SELECT viewer_tags.target_id, viewer_tags.tag, viewer_tags.author_identity_id, profiles.username, profiles.profile_slug
+            'SELECT viewer_tags.target_id, viewer_tags.tag, viewer_tags.author_identity_id, profiles.username, profiles.username_token, profiles.profile_slug
              FROM viewer_tags LEFT JOIN profiles ON profiles.identity_id = viewer_tags.author_identity_id
              WHERE viewer_tags.record_family = ? AND viewer_tags.eligible >= ?
                AND viewer_tags.target_id IN (' . $targetPlaceholders . ') AND viewer_tags.tag IN (' . $tagPlaceholders . ')
@@ -73,6 +82,25 @@ final class SignalActors
         $stmt->closeCursor();
 
         return $rows;
+    }
+
+    /**
+     * Whether this row is the first for its person on its target and tag. A person is the
+     * profile's username_token; a key with no profile stands alone.
+     *
+     * @param array<string, true> $seen @param array<string, mixed> $row
+     */
+    private static function firstForPerson(array &$seen, string $scope, array $row): bool
+    {
+        $token = trim((string) ($row['username_token'] ?? ''));
+        $person = $token !== '' ? 'user:' . $token : 'key:' . (string) $row['author_identity_id'];
+        $key = $scope . "\n" . (string) $row['target_id'] . "\n" . (string) $row['tag'] . "\n" . $person;
+        if (isset($seen[$key])) {
+            return false;
+        }
+        $seen[$key] = true;
+
+        return true;
     }
 
     /** @param array<string, mixed> $row @return array{username: string, profile_slug: ?string, identity_id: string} */
