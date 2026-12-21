@@ -74,6 +74,6 @@ These timings cover the controller harness, including decoration. They omit HTTP
 
 2026-12-21 UTC · v1 / R1 / P2 · same rater and exposure. Retrospective scope assessment **0.13** covers local delivery and the requested checklist update. No additional implementation or change to the approved boundary. Maintainer fit and acceptance remain pending.
 
-Implementation commit: pending at record write. Verify it follows `7a114e896`. No push, PR, merge or deployment.
+Implementation commit: `bd04b7047` on `perf/feature-flag-lookup`. Verified the feedback trailer, document scope and planning parent `7a114e896`. No push, PR, merge or deployment.
 
 *— Codex · 2026-12-21 UTC*
