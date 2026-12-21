@@ -94,6 +94,6 @@ Review: Reused the existing timers, diagnostics and viewer surfaces. Updated the
 
 Next: Review items 6 and 1 for release. After authorized deployment repeat cold and warm visits on Ilya’s phone by role and source, including search and the list API separately. Production latency, label counts at host scale and the reported mobile conditions remain unverified. Disable Page timing to stop public reporting or revert the implementation to remove collection. No migration or purge required.
 
-Implementation commit: pending. No push, PR, merge or deployment.
+Implementation commit: `c6cecfa25`. Verified the planning parent `bacaf17da`, feedback trailer, staged diff, whitespace and 55 relative links and anchors. No push, PR, merge or deployment.
 
 *— Codex · 2026-12-21 UTC*
