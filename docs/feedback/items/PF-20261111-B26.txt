@@ -3,7 +3,7 @@ Title: First visits are slow
 Kind: bug
 Workflow: blocked
 Created: 2026-11-11
-Evidence: locally-verified
+Evidence: deployed
 Estimate: 0.5
 Impact: 0.45
 
@@ -22,3 +22,4 @@ Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only;
 2026-12-21 UTC: Page serving item 6 reuses flag definitions. Local controller renders produced identical HTML and lower medians on Recent, Gallery, Tags and Calendar. See docs/plans/feature_flag_lookup/feature_flag_lookup_one_shot.md. Pending deployment and replay of cold first visits, API and search latency, mobile first paint and warm taps. No production speedup claimed.
 2026-12-21 UTC: Page serving item 1 splits page, layout, asset hash, Fastmod and high-traffic renderer timings. Checked local HTTP misses and hits, the π display and unchanged HTML. See docs/plans/page_serving_timing/page_serving_timing_one_shot.md. Measurement only. Production first visits, search, list API and mobile replay remain pending.
 2026-12-21 UTC: PR #717 deployed at 24ebe9810. Ilya reported the site quite responsive and 23 of 27 signed-out production samples reached first byte in under a second. Item 7 skips Fastmod where output is independent of derived labels. Local comparisons and remaining production checks are in docs/plans/fastmod_on_demand/fastmod_on_demand_one_shot.md. Item 7 deployment and production acceptance pending.
+2026-12-21: daily triage: PR #717 and PR #718 (merged 2026-12-21T06:23Z) are both in live 47cd780 (https://zenmemes.com/api/version). Evidence locally-verified -> deployed; stays blocked on the production checks named in docs/plans/fastmod_on_demand/fastmod_on_demand_one_shot.md. Triage: docs/feedback/triage/2026-12-21_proposals.txt.
