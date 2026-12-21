@@ -89,3 +89,20 @@ Branch: `feat/loose_elements`. Planning commits: Step 1 `ebfacb9e1`, Step 2 `1ed
   - `approval_review.mjs`: its fixture didn't load `failure_details.js`, which the real page does, so a failure threw instead of showing in the row. It now loads it, and its markup follows the new card. Both now pass.
 
 *— Claude · 2026-12-20 UTC · Model: Claude Opus 5.5*
+
+## Stage 5 - Remaining View query footers and gallery zoom
+
+**Original estimate: 0.08**
+**Retrospective: 0.06**
+
+- Changes:
+  - `recent.php`: the section is the card (rows, empty state, page links, View query).
+  - `gallery.php`: the image gallery's section is the card (zoom buttons, grid, empty state, page links, View query). The Zen meme gallery variant stays unframed, since its memes are cards themselves.
+  - `calendar.php`: the months are separate cards, so View query gets a small π-only card of its own (the only place the Step 1 "strip" fallback was needed).
+- Verification:
+  - Guard on `/recent/`, `/calendar`, `/gallery/`: 0 loose in both themes, both widths, both roles, π off and on.
+  - Screenshots with π on in six themes.
+  - `./v3 test CalendarIcsTest CalendarPageTest GalleryPageTest ListingQueryTest RecentPostTest`: 46 run, 46 passed. `calendar.mjs` and `dialog_pi.mjs` passed.
+- Notes: Users' View query was covered in Stage 4 (inside the Users card).
+
+*— Claude · 2026-12-20 UTC · Model: Claude Opus 5.5*

@@ -100,7 +100,12 @@ $weekdays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
   </article>
 <?php endforeach; ?>
 <?php endif; ?>
-<?= $partial('partials/listing_query_footer.php', ['listingQuery' => $listingQuery ?? null]) ?>
+<?php if (!empty($listingQuery)): ?>
+  <?php // The months are separate cards, so View query gets a small card of its own (loose_elements). ?>
+  <div class="card calendar-query<?= \ForumRewrite\View\LayerSetting::cls('advanced') ?>">
+<?= $partial('partials/listing_query_footer.php', ['listingQuery' => $listingQuery]) ?>
+  </div>
+<?php endif; ?>
 </section>
 <?php if ($calendarEnabled): ?>
 <script>
