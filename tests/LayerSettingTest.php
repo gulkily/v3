@@ -147,7 +147,7 @@ final class LayerSettingTest
                 assertStringNotContains('app-version-banner layer-advanced', $board, $siteId);
                 assertTrue(preg_match('#class="nav-link( is-active)? layer-advanced" href="/recent/"#', $board) !== 1, $siteId . ': Recent is base');
                 $item = $get('/posts/reply-001');
-                assertStringContains('<p class="post-back-link"><a href="/threads/root-001#post-reply-001">Back to thread</a></p>', $item, $siteId);
+                assertStringContains('<p class="card post-back-link"><a href="/threads/root-001#post-reply-001">Back to thread</a></p>', $item, $siteId);
                 assertStringContains('<article class="card layer-advanced">', $item, $siteId);
                 // dialog_pi: no global corner π; old links still land and leave advanced off.
                 assertStringNotContains('layer-pi', $item, $siteId);

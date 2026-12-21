@@ -134,6 +134,7 @@ node tests/browser/forte_activity_parity.mjs
 
 - `playwright-core` brings no browser. Most scripts launch `/opt/google/chrome/chrome` and a few `/usr/bin/google-chrome`; set `CHROMIUM_PATH` to use another Chromium, for example the one a global Playwright install downloaded: `CHROMIUM_PATH=$(node -e "console.log(require('playwright').chromium.executablePath())")`.
 - The scripts import `playwright-core` from the repository's own `node_modules`, so a global install alone is not enough (ES modules ignore `NODE_PATH`). Without `npm install`, a symlink `node_modules -> <global node_modules>` works; remove it afterwards.
+- `loose_elements.mjs` checks that nothing on the main pages sits outside a card. It runs against this checkout's own local instance and seeds it; the first lines give the command.
 - Most scripts build their own page (`page.route()`, `page.setContent()`) or start a PHP server themselves. A few, such as `docs_landing.mjs`, expect a running instance at an address read from an environment variable; the first lines of the script name it.
 
 ## Render definitions

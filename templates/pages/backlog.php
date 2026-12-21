@@ -17,17 +17,17 @@ $backlogLinks = static function (array $options) use ($e): string {
 ?>
 <section class="stack backlog-page">
   <h1 class="visually-hidden">Backlog</h1>
-  <nav class="board-filter backlog-filter" aria-label="Backlog view"><a class="nav-link is-active" href="/backlog" aria-current="true">Items</a><a class="nav-link" href="/backlog/plans">Plans</a></nav>
 <?php if ($backlogUnknownWords !== []): ?>
   <p class="feedback" role="status">Not understood, so the default is shown: <?= $e(implode(', ', $backlogUnknownWords)) ?></p>
 <?php endif; ?>
+  <article class="card backlog-card">
+  <nav class="board-filter backlog-filter" aria-label="Backlog view"><a class="nav-link is-active" href="/backlog" aria-current="true">Items</a><a class="nav-link" href="/backlog/plans">Plans</a></nav>
   <div class="backlog-controls">
     <nav class="board-filter backlog-filter" aria-label="Sort by"><?= $backlogLinks($backlogSortOptions) ?></nav>
     <nav class="board-filter backlog-filter" aria-label="Show"><?= $backlogLinks($backlogShowOptions) ?></nav>
     <nav class="board-filter backlog-filter" aria-label="Kind"><?= $backlogLinks($backlogKindOptions) ?></nav>
   </div>
   <p class="meta backlog-count"><?= count($backlogItems) ?> of <?= (int) $backlogOpenCount ?> open · version <code><?= $e($backlogVersion) ?></code> · <a href="<?= $e($backlogTextHref) ?>">text</a></p>
-  <article class="card backlog-card">
 <?php if ($backlogItems === []): ?>
     <p class="meta">Nothing here.</p>
 <?php else: ?>

@@ -1,12 +1,13 @@
-<section class="stack users-page" data-pending-approvals-root data-pending-total="<?= $e((string) $pendingTotal) ?>">
+<div class="stack">
+<section class="card stack users-page" data-pending-approvals-root data-pending-total="<?= $e((string) $pendingTotal) ?>">
   <h1 class="visually-hidden">Users</h1>
 <?= $indent($partial('partials/users_tabs.php', ['usersTab' => 'waiting', 'pendingCount' => $pendingTotal]), 1) ?>
-  <article class="card" data-role="pending-approvals-feedback" hidden></article>
-  <article class="card" data-role="pending-approvals-empty"<?= $pendingTotal === 0 ? '' : ' hidden' ?>>
+  <article data-role="pending-approvals-feedback" hidden></article>
+  <article data-role="pending-approvals-empty"<?= $pendingTotal === 0 ? '' : ' hidden' ?>>
     <h2>No one is waiting.</h2>
     <p class="meta">New members appear here until someone approves them.</p>
   </article>
-  <article class="card" data-role="pending-approvals-table"<?= $profiles === [] ? ' hidden' : '' ?>>
+  <article data-role="pending-approvals-table"<?= $profiles === [] ? ' hidden' : '' ?>>
     <table data-role="pending-approvals-table-element"<?= $profiles === [] ? ' hidden' : '' ?>>
       <thead>
         <tr>
@@ -55,5 +56,6 @@ $latestActivityPostId = trim((string) ($profile['latest_activity_post_id'] ?? ''
     </table>
   </article>
 <?= $indent($partial('partials/page_navigation.php', ['pagination' => $pagination, 'paginationLabel' => 'Waiting pages']), 1) ?>
-<?= $partial('partials/user_access_cards.php') ?>
 </section>
+<?= $partial('partials/user_access_cards.php') ?>
+</div>

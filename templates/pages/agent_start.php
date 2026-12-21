@@ -1,7 +1,7 @@
 <?php $agents = $agents ?? []; ?>
 <section class="stack agent-page" data-agent-prompt-origin="<?= $e($agentPromptOrigin) ?>">
 <?php /* The site's agent accounts (ReadModel\AgentAccount), in the Users row style; Connect your agent follows. */ ?>
-  <section class="stack users-page agent-page__agents" id="agents" data-users-directory>
+  <section class="card stack users-page agent-page__agents" id="agents" data-users-directory>
     <h1 class="visually-hidden">Agents</h1>
 <?php if ($agents !== []): ?>
     <div class="board-toolbar">
@@ -54,7 +54,7 @@
 <?php endforeach; ?>
     </details>
 <?php endif; ?>
+    <p class="card-links"><a href="/agent/">Browse community prompts</a></p>
   </article>
-  <p><a href="/agent/">Browse community prompts</a></p>
 </section>
 <?= $partial('partials/agent_prompt_script.php') ?>

@@ -204,24 +204,6 @@
   background: #ffffff;
 }
 
-/* Account's Advanced disclosure sits between grouped rows, so it takes the same
-   frame and a row-height summary instead of floating on the page background. */
-:root[data-theme="word97"] .account-page > .account-key-advanced {
-  padding-top: 0;
-}
-
-:root[data-theme="word97"] .account-page > .account-key-advanced summary {
-  display: flex;
-  align-items: center;
-  min-height: 2.75rem;
-  padding: 0.35rem 1rem;
-}
-
-:root[data-theme="word97"] .account-page > .account-key-advanced > div {
-  margin-top: 0;
-  padding: 0.25rem 1rem 1rem;
-}
-
 :root[data-theme="word97"] .card {
   padding: 1.5rem;
 }

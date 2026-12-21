@@ -1,4 +1,4 @@
-<section class="stack"<?= \ForumRewrite\View\LayerSetting::active() ? ' data-pi-scope' : '' ?>>
+<section class="card stack"<?= \ForumRewrite\View\LayerSetting::active() ? ' data-pi-scope' : '' ?>>
   <?= $partial('partials/dialog_pi.php', ['piId' => 'recent']) ?>
 <?php if ($paginationError !== null): ?>
   <p role="alert"><?= $e($paginationError) ?></p>

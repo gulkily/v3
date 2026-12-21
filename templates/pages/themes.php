@@ -1,5 +1,5 @@
 <section class="stack theme-catalog">
-  <h1>Themes</h1>
+  <article class="card"><h1>Themes</h1></article>
 <?php
 // The card for the theme showing now is marked before paint: layout.php sets
 // data-resolved-theme in <head>, and theme_toggle.js keeps it current.

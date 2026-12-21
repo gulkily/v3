@@ -243,7 +243,7 @@ final class BoardListTest
         putenv('FORUM_IMAGE_GALLERY_ENABLED=1');
         try {
             $home = $this->render(new Application(dirname(__DIR__), $repositoryRoot, $databasePath), '/');
-            assertStringContains('class="stack gallery-page"', $home);
+            assertStringContains('class="card stack gallery-page"', $home);
             assertStringNotContains('href="/threads/root-001"', $home);
             $board = $this->render(new Application(dirname(__DIR__), $repositoryRoot, $databasePath), '/threads/');
             assertStringContains('href="/threads/root-001"', $board);

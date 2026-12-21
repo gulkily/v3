@@ -9,7 +9,7 @@
  * @var list<array<string, mixed>> $zenThreads Zen view only
  */
 ?>
-<section class="stack gallery-page"<?= !empty($layerPublicInformationEnabled) ? ' data-layer-information' : '' ?><?= \ForumRewrite\View\LayerSetting::active() ? ' data-pi-scope' : '' ?>>
+<section class="<?= isset($zenThreads) ? '' : 'card ' ?>stack gallery-page"<?= !empty($layerPublicInformationEnabled) ? ' data-layer-information' : '' ?><?= \ForumRewrite\View\LayerSetting::active() ? ' data-pi-scope' : '' ?>>
   <?= $partial('partials/dialog_pi.php', ['piId' => 'gallery']) ?>
 <?php if ($paginationError !== null): ?>
   <p role="alert"><?= $e($paginationError) ?></p>
