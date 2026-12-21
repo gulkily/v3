@@ -285,7 +285,7 @@ final class BoardPageController
     {
         $term = is_string($term) ? trim($term) : '';
         $number = \ForumRewrite\Pagination\PageNavigation::pageNumber($page);
-        $page = \ForumRewrite\ReadModel\ThreadSearchPage::page($this->routeServices->pdo(), $term, $number);
+        $page = \ForumRewrite\ReadModel\ThreadSearchPage::page($this->routeServices->pdoWithoutTagSetup(), $term, $number);
         $pagination = \ForumRewrite\Pagination\PageNavigation::numbered('/search', $term === '' ? [] : ['q' => $term], $number,
             $page['has_next'], $page['items'] === []);
         return $this->routeServices->renderPageTemplate(
@@ -307,7 +307,7 @@ final class BoardPageController
         $id = \ForumRewrite\Pagination\PageNavigation::withId($with);
         $term = is_string($term) ? trim($term) : '';
         if ($id === null || $term === '') return null;
-        $page = \ForumRewrite\ReadModel\ThreadSearchPage::pageOf($this->routeServices->pdo(), $term, $id);
+        $page = \ForumRewrite\ReadModel\ThreadSearchPage::pageOf($this->routeServices->pdoWithoutTagSetup(), $term, $id);
         return $page === null ? null : \ForumRewrite\Pagination\PageNavigation::withLocation('/search', ['q' => $term], $page, $id);
     }
 

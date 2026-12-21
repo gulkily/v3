@@ -73,7 +73,8 @@ final class PageTimingTest
                 if (!$enabled) assertSame(null, $line);
             }
             assertTrue($html[0] === $html[1] && str_contains($html[1], '</head>'));
-            foreach (['tpl_page', 'tpl_layout', 'template', 'fm_config', 'fastmod_tags'] as $name) {
+            assertTrue(!str_contains((string) $line, 'fastmod_tags'), (string) $line);
+            foreach (['tpl_page', 'tpl_layout', 'template', 'db_open'] as $name) {
                 assertTrue(str_contains((string) $line, $name . ';dur='), (string) $line);
             }
         } finally {

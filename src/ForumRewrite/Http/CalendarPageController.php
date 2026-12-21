@@ -33,6 +33,12 @@ final class CalendarPageController
     ) {
     }
 
+    private function calendarConnection(?string $tag): \PDO
+    {
+        // All calendars check authored approval labels. Only a tag filter can match a derived label.
+        return $tag === null ? $this->routeServices->pdoWithoutTagSetup() : $this->routeServices->pdo();
+    }
+
     public function grid(?string $tag, mixed $month, ?string $today = null): string
     {
         $tag = $tag === null ? null : strtolower($tag);
@@ -48,7 +54,7 @@ final class CalendarPageController
         $from = $first->format('Y-m-d');
         $to = $last->format('Y-m-d');
 
-        $pdo = $this->routeServices->pdo();
+        $pdo = $this->calendarConnection($tag);
         $events = EventTimes::apply($pdo, $this->repositoryRoot, CalendarQuery::eventsBetween($pdo, $from, $to, $tag));
         $states = EventStatus::forThreads($pdo, $this->repositoryRoot, array_map('strval', array_column($events, 'root_post_id')));
         $days = CalendarDays::derive($events, $states, $from, $to);
@@ -93,7 +99,7 @@ final class CalendarPageController
         $from = $day->modify('-' . self::FEED_DAYS_BACK . ' days')->format('Y-m-d');
         $to = $day->modify('+' . self::FEED_YEARS_AHEAD . ' years')->format('Y-m-d');
 
-        $pdo = $this->routeServices->pdo();
+        $pdo = $this->calendarConnection($tag);
         $events = EventTimes::apply($pdo, $this->repositoryRoot, CalendarQuery::eventsBetween($pdo, $from, $to, $tag));
         $states = EventStatus::forThreads($pdo, $this->repositoryRoot, array_map('strval', array_column($events, 'root_post_id')));
         $events = array_values(array_filter(
@@ -117,7 +123,7 @@ final class CalendarPageController
             || !$flags->isEnabled(FeatureFlagRegistry::CALENDAR_FEED_ENABLED)) {
             return null;
         }
-        $pdo = $this->routeServices->pdo();
+        $pdo = $this->routeServices->pdoWithoutTagSetup();
         $event = CalendarQuery::eventForThread($pdo, $threadId);
         if ($event === null) {
             return null;
@@ -146,7 +152,7 @@ final class CalendarPageController
             return $this->renderDay($data + ['calendarEnabled' => false], $tag, $date);
         }
 
-        $pdo = $this->routeServices->pdo();
+        $pdo = $this->calendarConnection($tag);
         $events = EventTimes::apply($pdo, $this->repositoryRoot, CalendarQuery::eventsBetween($pdo, $date, $date, $tag));
         $states = EventStatus::forThreads($pdo, $this->repositoryRoot, array_map('strval', array_column($events, 'root_post_id')));
         $day = CalendarDays::derive($events, $states, $date, $date)[$date];

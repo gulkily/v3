@@ -10,7 +10,6 @@ use ForumRewrite\Http\ThreadAndPostPageController;
 use ForumRewrite\PresentationSlotRegistry;
 use ForumRewrite\ReadModel\ThreadRepository;
 use ForumRewrite\SiteProfileRegistry;
-use PDO;
 
 final class QdbExperience
 {
@@ -18,7 +17,6 @@ final class QdbExperience
 
     public function __construct(
         private readonly BoardPageController $boardPages,
-        private readonly PDO $pdo,
         private readonly QdbBoardPolicy $boardPolicy,
         private readonly RouteServices $routeServices,
         private readonly ThreadAndPostPageController $threadPages,
@@ -95,7 +93,7 @@ final class QdbExperience
                 continue;
             }
 
-            if (ThreadRepository::byId($this->pdo, $key) !== null) {
+            if (ThreadRepository::byId($this->routeServices->pdo(), $key) !== null) {
                 return QdbExperienceRouteResult::redirect('/threads/' . $key, 'Here is that quote.');
             }
         }
@@ -113,9 +111,9 @@ final class QdbExperience
             return null;
         }
 
-        $resolvedThreadId = ThreadRepository::byId($this->pdo, $matches[1]) !== null ? $matches[1] : null;
+        $resolvedThreadId = ThreadRepository::byId($this->routeServices->pdo(), $matches[1]) !== null ? $matches[1] : null;
         if ($resolvedThreadId === null && ctype_digit($matches[1])) {
-            $resolvedThreadId = QdbQuoteNumbers::resolve($this->pdo, (int) $matches[1]);
+            $resolvedThreadId = QdbQuoteNumbers::resolve($this->routeServices->pdo(), (int) $matches[1]);
             $html = $resolvedThreadId === null ? null : $this->threadPages->thread($resolvedThreadId);
 
             return $html === null ? null : QdbExperienceRouteResult::page($html);
@@ -147,7 +145,7 @@ final class QdbExperience
         }
 
         foreach (array_keys($query) as $key) {
-            if (!in_array($key, ['view', 'sort', 'format'], true) && ThreadRepository::byId($this->pdo, $key) !== null) {
+            if (!in_array($key, ['view', 'sort', 'format'], true) && ThreadRepository::byId($this->routeServices->pdo(), $key) !== null) {
                 return true;
             }
         }
@@ -163,7 +161,7 @@ final class QdbExperience
     private function welcome(): string
     {
         return $this->routeServices->renderPageTemplate(
-            'qdb_welcome.php', QdbWelcomeSelection::read($this->pdo, $this->boardPolicy), 'Welcome', 'welcome'
+            'qdb_welcome.php', QdbWelcomeSelection::read($this->routeServices->pdo(), $this->boardPolicy), 'Welcome', 'welcome'
         );
     }
 
@@ -198,7 +196,7 @@ final class QdbExperience
     private function search(string $term, int $page): string
     {
         $term = trim($term);
-        $selected = \ForumRewrite\ReadModel\QdbPage::page($this->pdo, 'search', $page, $term);
+        $selected = \ForumRewrite\ReadModel\QdbPage::page($this->routeServices->pdo(), 'search', $page, $term);
         $resultCount = $selected['count'];
         $threads = $selected['threads'];
         $pagination = $this->boardPolicy->pagination(
@@ -237,7 +235,7 @@ final class QdbExperience
     /** @return array<int, array<string, mixed>> */
     private function eligibleQuotes(): array
     {
-        return $this->boardPolicy->eligibleQuotes(ThreadRepository::fetchThreads($this->pdo));
+        return $this->boardPolicy->eligibleQuotes(ThreadRepository::fetchThreads($this->routeServices->pdo()));
     }
 
     private function isPrimaryRoutePath(string $path): bool

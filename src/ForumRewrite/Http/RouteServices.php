@@ -9,6 +9,7 @@ use ForumRewrite\Agent\PostWorkflowService;
 use ForumRewrite\Canonical\CanonicalRecordRepository;
 use ForumRewrite\Host\HtmlResponseCache;
 use ForumRewrite\ReadModel\ReadModelConnection;
+use ForumRewrite\Scoring\FastmodMetaRead;
 use ForumRewrite\Scoring\FastScoreWorkflowFactory;
 use ForumRewrite\Scoring\FastScoreWorkflowService;
 use ForumRewrite\Scoring\FastScoreContextFactory;
@@ -19,6 +20,7 @@ use ForumRewrite\Scoring\SqliteFastScoreStore;
 use ForumRewrite\Support\FeatureFlags\FeatureFlagEvaluator;
 use ForumRewrite\Support\FeatureFlags\FeatureFlagRegistry;
 use ForumRewrite\Support\PrivateConfig;
+use ForumRewrite\Support\RequestTiming;
 use ForumRewrite\TaskQueue\SqliteTaskQueueStore;
 use ForumRewrite\TaskQueue\TaskQueueDatabaseConfig;
 use ForumRewrite\View\TemplateRenderer;
@@ -53,8 +55,9 @@ final class RouteServices
 {
     private ?\ForumRewrite\Session\ViewerSessions $fallbackViewerSessions = null;
 
-    private ?PDO $tagReadConnection = null;
-    private int|false|null $tagReadConnectionInode = null;
+    private ?PDO $readConnection = null;
+    private bool $tagsPrepared = false;
+    private int|false|null $readConnectionInode = null;
     private bool $viewerProfileResolved = false;
     private ?array $resolvedViewerProfile = null;
     private bool $lenientViewerProfileResolved = false;
@@ -157,6 +160,22 @@ final class RouteServices
 
     public function pdo(): PDO
     {
+        $read = $this->pdoWithoutTagSetup();
+        if (!$this->tagsPrepared) {
+            RequestTiming::measure('fastmod_tags', fn () => FastmodMetaRead::forApplication(
+                $read, $this->projectRoot, $this->repositoryRoot));
+            $this->tagsPrepared = true;
+        }
+
+        return $read;
+    }
+
+    /**
+     * For queries whose result is independent of Fastmod labels. This is the same
+     * connection as pdo(), so it may already have the temporary threads view.
+     */
+    public function pdoWithoutTagSetup(): PDO
+    {
         if (!$this->readModelAccessAllowed) {
             throw new \LogicException('Documentation rendering must not access the forum read model.');
         }
@@ -164,15 +183,14 @@ final class RouteServices
         // would keep reading the old one, so reopen when the file changed underneath it.
         clearstatcache(true, $this->databasePath);
         $inode = @fileinode($this->databasePath);
-        if ($this->tagReadConnection !== null && $inode === $this->tagReadConnectionInode) {
-            return $this->tagReadConnection;
+        if ($this->readConnection !== null && $inode === $this->readConnectionInode) {
+            return $this->readConnection;
         }
-        $this->tagReadConnectionInode = $inode;
+        $this->readConnection = RequestTiming::measure('db_open', fn () => (new ReadModelConnection($this->databasePath, $this->readerWaitMilliseconds))->open());
+        $this->readConnectionInode = $inode;
+        $this->tagsPrepared = false;
 
-        $read = \ForumRewrite\Support\RequestTiming::measure('db_open', fn () => (new ReadModelConnection($this->databasePath, $this->readerWaitMilliseconds))->open());
-
-        return $this->tagReadConnection = \ForumRewrite\Support\RequestTiming::measure('fastmod_tags', fn () => \ForumRewrite\Scoring\FastmodMetaRead::forApplication(
-            $read, $this->projectRoot, $this->repositoryRoot));
+        return $this->readConnection;
     }
 
     public function withActiveIdentity(string $identityId, callable $callback): mixed
@@ -637,7 +655,7 @@ final class RouteServices
         if (!isset($result['timings']) || !is_array($result['timings'])) {
             return [];
         }
-        $value = \ForumRewrite\Support\RequestTiming::headerValue($result['timings']);
+        $value = RequestTiming::headerValue($result['timings']);
 
         return $value === null ? [] : ['Server-Timing: ' . $value];
     }
@@ -724,7 +742,7 @@ final class RouteServices
             // A profile known only from the hint cookie is not signed in yet: resume as for no profile.
             && ($pageData['viewerProfile'] === null || ($pageData['viewerProfile']['_authenticated_identity'] ?? true) === false);
 
-        return \ForumRewrite\Support\RequestTiming::measure('template', fn () => $this->renderer->renderPageTemplate(
+        return RequestTiming::measure('template', fn () => $this->renderer->renderPageTemplate(
             $pageTemplate,
             $pageData,
             $title,
