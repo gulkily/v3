@@ -4,7 +4,7 @@
 
 Last session: 2026-12-21 UTC. Items 6 and 1 shipped in [PR #717](https://github.com/gulkily/v3/pull/717). Ilya described production as “quite responsive”. [Item 7](fastmod_on_demand/fastmod_on_demand_one_shot.md) is built on `perf/fastmod-on-demand` from `24ebe9810`.
 
-Next: Review item 7. After deployment, compare the [production baseline](#production-after-pr-717) with matched loads. Verify skipped work and label-dependent results before choosing another optimization. Further changes need separate authorization.
+Next: Review [PR #718](https://github.com/gulkily/v3/pull/718) for item 7. After deployment, compare the [production baseline](#production-after-pr-717) with matched loads. Verify skipped work and label-dependent results before choosing another optimization. Further changes need separate authorization.
 
 Recheck the remaining [staged plan](page_serving/page_serving_step3_development_plan.md) against the new order before proceeding. Step 3 revision 2 from the `plans/page-serving` session remains uncommitted in the working tree. The earlier approved Step 3 is superseded by [revised Step 2](page_serving/page_serving_step2_feature_description.md).
 
@@ -32,7 +32,7 @@ Approver: Ilya. No delegation. This checklist records progress and gives no impl
 | --- | --- | --- | --- | --- | --- | --- |
 | 6 | Yes | [PR #717](https://github.com/gulkily/v3/pull/717) | 2026-12-21 | 2026-12-21 | Responsive | Pending |
 | 1 | Yes | [PR #717](https://github.com/gulkily/v3/pull/717) | 2026-12-21 | 2026-12-21 | Responsive | Pending |
-| 7 | Yes | Pending | No | No | Pending | Pending |
+| 7 | Yes | [PR #718](https://github.com/gulkily/v3/pull/718) | No | No | Pending | Pending |
 | 2, 2a, 3, 4 | Proposed | None | No | No | Pending | Pending |
 | 5 | [Separate tracking](device_first_checklist.md) | See item 5 | See item 5 | See item 5 | See item 5 | See item 5 |
 

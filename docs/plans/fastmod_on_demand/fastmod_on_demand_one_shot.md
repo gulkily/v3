@@ -6,7 +6,7 @@ Extended estimates: enabled
 **Cycle estimate: 0.36**
 
 Storage changes: none
-Status: Verified locally. PR and production replay pending.
+Status: Verified locally. [PR #718](https://github.com/gulkily/v3/pull/718) open. Production replay pending.
 Branch: `perf/fastmod-on-demand` from freshly fetched `origin/main` at `24ebe9810`
 Feedback: [PF-20261111-B26](../../feedback/items/PF-20261111-B26.txt), first visits
 Predecessor: [PR #717](https://github.com/gulkily/v3/pull/717) deployed, [measurements](../page_serving_timing/page_serving_timing_one_shot.md)
@@ -88,6 +88,6 @@ Review: Shared connection lifecycle, consumer boundaries, request paths and docu
 
 Next: After deployment, repeat signed-in and signed-out phone loads and the nine-route production sample. Check the header on live pages, the list API body separately, and actual tag membership and pagination. Keep PF-20261111-B26 blocked for production acceptance. If a reader needs labels, restore its default `pdo()` call. Reverting this change needs no data migration.
 
-Implementation commit: pending. No merge or deployment of item 7.
+Implementation commit: `7606d93ef`. Verified parent `d1c05e616` and feedback trailer. Pushed `perf/fastmod-on-demand` and opened [PR #718](https://github.com/gulkily/v3/pull/718) against `main`. No merge or deployment of item 7.
 
 *— Codex · 2026-12-21 UTC*
