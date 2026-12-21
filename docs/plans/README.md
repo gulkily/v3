@@ -610,6 +610,7 @@ checklists, and proposals remain at the top level or in the collections below.
 - [Offline snapshot initialization](offline_snapshot_initialization/)
 - [Offline snapshot publish](offline_snapshot_publish/)
 - [Outbox item target link](outbox_item_target_link/) — recorded steps: 2, 3, 4.
+- [Outbox attachments](outbox_attachments/outbox_attachments_step1_solution_assessment.md) — staged: every post goes through the Outbox, attachments included. Step 1 approved (Option D), split into `image_eligibility_post`, `outbox_post_path`, `outbox_attachments` (this cycle) and `outbox_guest_posts`.
 - [Pending approval activity order](pending_approval_activity_order/)
 - [Pending user latest activity](pending_user_latest_activity/)
 - [Platform docs](platform_docs/)
