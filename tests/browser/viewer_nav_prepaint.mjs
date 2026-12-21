@@ -48,9 +48,8 @@ let checked = 0;
 function observe() {
   // Each destination is observed once: the bar link on desktop, the More-panel
   // copy on phones (where bar links placed in More are hidden for every viewer).
-  const slotted = link => (document.documentElement.getAttribute('data-nav-slots') || '').split(' ').includes(link.dataset.tab);
   const links = () => Array.from(document.querySelectorAll('[data-member-only]'))
-    .filter(link => innerWidth < 640 ? !(link.matches('nav.nav > [data-phone="more"]') && !slotted(link)) : !link.matches('.account-menu__more a'));
+    .filter(link => innerWidth < 640 ? !link.matches('nav.nav > [data-phone="more"]') : !link.matches('.account-menu__more a'));
   // While parsing, only visibility is meaningful: positions depend on header
   // markup not parsed yet. Painted frames also compare positions.
   const snapshot = withBoxes => JSON.stringify(links().map(link => {
@@ -192,9 +191,9 @@ try {
       }
     }
   }
-  // Phone tabs: a saved slot is a tab from first paint, with no change after;
-  // a guest never gets a Messages slot, however the browser state reads. The seeded
-  // state is the form saved while Board was fixed, so Board is put in front before paint.
+  // Phone tabs are fixed (the first bar destinations in nav.txt): use counts saved
+  // while tabs were earned are ignored and cleared, Messages is never a tab, and
+  // nothing changes after first paint, for a guest or a member.
   if (site !== 'qdb' && messagingEnabled) {
     const slotTab = name => `.site-header--app nav.nav > .nav-link[data-tab="${name}"]`;
     const viewport = { width: 390, height: 844 };
@@ -203,7 +202,9 @@ try {
     await guest.addInitScript(observe);
     const { page: guestPage, states: guestStates, parsed: guestParsed } = await visit(guest, '/', 'guest slot');
     assert.deepEqual([...guestStates, ...guestParsed].flatMap(visible), [], 'guest slot: Messages stays hidden');
+    assert.equal(await guestPage.locator(slotTab('board')).isVisible(), true, 'guest slot: Board is a tab');
     assert.equal(await guestPage.locator(slotTab('recent')).isVisible(), true, 'guest slot: Recent is a tab');
+    assert.equal(await guestPage.evaluate(() => localStorage.getItem('forum_nav_slots')), null, 'guest slot: old use counts cleared');
     await tabBar(guestPage, 'guest slot');
     await guestPage.close(); await guest.close();
     const member = await browser.newContext({ serviceWorkers: 'block', viewport });
@@ -211,8 +212,9 @@ try {
     await member.addInitScript(observe);
     const { page: memberPage, states: memberStates } = await visit(member, '/about/', 'member slot');
     assert.equal(memberStates.length, 1, `member slot: no change after first paint (${JSON.stringify(memberStates)})`);
-    assert.equal(await memberPage.locator(slotTab('messages')).isVisible(), true, 'member slot: Messages is a tab');
-    assert.equal(await memberPage.evaluate(() => document.documentElement.getAttribute('data-nav-slots')), 'board messages', 'member slot: placed before paint, Board kept from the old state');
+    assert.equal(await memberPage.locator(slotTab('messages')).isVisible(), false, 'member slot: Messages is not a tab');
+    assert.equal(await memberPage.locator(slotTab('board')).isVisible(), true, 'member slot: Board is a tab');
+    assert.equal(await memberPage.evaluate(() => document.documentElement.hasAttribute('data-nav-slots')), false, 'member slot: no slot state on the page');
     await tabBar(memberPage, 'member slot');
     await memberPage.close(); await member.close();
   }

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-default-theme="<?= $e($defaultTheme) ?>" data-auto-light-theme="<?= $e($autoThemes['light']) ?>" data-auto-dark-theme="<?= $e($autoThemes['dark']) ?>"<?php if ($pageTheme !== null): ?> data-page-theme="<?= $e($pageTheme) ?>" data-page-path="<?= $e($pagePath) ?>"<?php endif; ?> data-theme-hint-cookie="<?= $e($themeHintCookieName) ?>" data-approved-members-only="<?= $approvedMembersOnlyEnabled ? '1' : '0' ?>" data-fast-navigation="<?= ($fastNavigationScriptPath ?? null) !== null ? '1' : '0' ?>" data-nav-cached-copy="<?= ($navCachedCopyEnabled ?? false) ? '1' : '0' ?>"<?php if ($owaInstantLaunchEnabled ?? false): ?> data-owa-instant-launch="1"<?php endif; ?><?php if (($navSlotCount ?? 0) > 0 && ($navSlotDefaults ?? []) !== []): ?> data-nav-slots="<?= $e(implode(' ', $navSlotDefaults)) ?>"<?php endif; ?><?php if ($usageReportsEnabled ?? false): ?><?php if (($usagePageKind ?? null) !== null): ?> data-usage-page="<?= $e($usagePageKind) ?>"<?php endif; ?> data-usage-words="<?= $e($usagePageWords) ?>"<?php endif; ?>>
+<html lang="en" data-default-theme="<?= $e($defaultTheme) ?>" data-auto-light-theme="<?= $e($autoThemes['light']) ?>" data-auto-dark-theme="<?= $e($autoThemes['dark']) ?>"<?php if ($pageTheme !== null): ?> data-page-theme="<?= $e($pageTheme) ?>" data-page-path="<?= $e($pagePath) ?>"<?php endif; ?> data-theme-hint-cookie="<?= $e($themeHintCookieName) ?>" data-approved-members-only="<?= $approvedMembersOnlyEnabled ? '1' : '0' ?>" data-fast-navigation="<?= ($fastNavigationScriptPath ?? null) !== null ? '1' : '0' ?>" data-nav-cached-copy="<?= ($navCachedCopyEnabled ?? false) ? '1' : '0' ?>"<?php if ($owaInstantLaunchEnabled ?? false): ?> data-owa-instant-launch="1"<?php endif; ?><?php if ($usageReportsEnabled ?? false): ?><?php if (($usagePageKind ?? null) !== null): ?> data-usage-page="<?= $e($usagePageKind) ?>"<?php endif; ?> data-usage-words="<?= $e($usagePageWords) ?>"<?php endif; ?>>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -212,30 +212,9 @@
           }
         }
       } catch (error) {}
-<?php if ($navSlotCount > 0): ?>
-      try {
-        // Phone tabs, earned by use in nav_slots.js and read here before paint. The
-        // server already set the starting tabs; a saved choice replaces them.
-        var navSlotCount = <?= (int) $navSlotCount ?>;
-        var navSlotSections = <?= json_encode($navSlotSections, JSON_HEX_TAG | JSON_THROW_ON_ERROR) ?>;
-        var navSlotDefaults = <?= json_encode($navSlotDefaults ?? [], JSON_HEX_TAG | JSON_THROW_ON_ERROR) ?>;
-        window.__forumNavSlots = { count: navSlotCount, sections: navSlotSections, defaults: navSlotDefaults };
-        var navSlotState = JSON.parse(localStorage.getItem('forum_nav_slots') || 'null');
-        if (navSlotState && typeof navSlotState === 'object') {
-          var navSlots = Array.isArray(navSlotState.slots) ? navSlotState.slots : [];
-          // Saved while Board and Calendar were fixed: they come first.
-          if (navSlotState.v !== 2) navSlots = navSlotDefaults.concat(navSlots);
-          var navMember = document.documentElement.getAttribute('data-member') === 'approved';
-          var navKey = document.documentElement.hasAttribute('data-viewer-key');
-          navSlots = navSlots.filter(function (section, index, all) {
-            return all.indexOf(section) === index && navSlotSections.indexOf(section) !== -1
-              && (section === 'messages' ? navMember : section !== 'inbox' || navKey);
-          }).slice(0, navSlotCount);
-          if (navSlots.length) document.documentElement.setAttribute('data-nav-slots', navSlots.join(' '));
-          else document.documentElement.removeAttribute('data-nav-slots');
-        }
-      } catch (error) {}
-<?php endif; ?>
+      // Phone tabs are fixed now (the first bar destinations in nav.txt); drop the
+      // use counts the browser kept while tabs were earned. Remove after 2027-03.
+      try { localStorage.removeItem('forum_nav_slots'); } catch (error) {}
       // Each palette theme's saved colour, or its first palette.
       Object.keys(themePalettes).forEach(function (paletteTheme) {
         var choices = themePalettes[paletteTheme];
@@ -508,7 +487,6 @@
 <?php if ($navigationSlot === 'app'): ?>
   <script src="<?= $e($accountMenuScriptPath) ?>" defer></script>
   <script src="<?= $e($tabBarScrollScriptPath) ?>" defer></script>
-  <script src="<?= $e($navSlotsScriptPath) ?>" defer></script>
 <?php endif; ?>
 <?php if ($usageReportsEnabled ?? false): ?>
   <script src="<?= $e($usageLogScriptPath) ?>" defer></script>

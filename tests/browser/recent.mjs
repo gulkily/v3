@@ -19,7 +19,7 @@ try {
  for(let i=0;i<60;i++){try{await fetch(base+'/api/version');break}catch{await new Promise(r=>setTimeout(r,100))}}
  for(const width of [390,1280])for(const theme of themes){
   const context=await browser.newContext({viewport:{width,height:900},serviceWorkers:'block'});
-  await context.addInitScript(theme=>{localStorage.setItem('forum-zenmemes-theme',theme);localStorage.setItem('forum_nav_slots',JSON.stringify({v:2,slots:['board','calendar','recent'],visits:{}}))},theme);
+  await context.addInitScript(theme=>{localStorage.setItem('forum-zenmemes-theme',theme)},theme);
   const page=await context.newPage();await page.goto(base+'/recent/');
   assert.equal(await page.locator('html').getAttribute('data-resolved-theme'),theme);
   assert.equal(await page.locator('.recent-entry').count(),50);
@@ -38,7 +38,9 @@ try {
   await context.close();
  }
  const context=await browser.newContext({javaScriptEnabled:false,viewport:{width:390,height:900},serviceWorkers:'block'});
- const page=await context.newPage();await page.goto(base+'/');await page.locator('.account-menu__trigger').click();await page.locator('.account-menu__more a[href="/recent/"]').click();
+ const page=await context.newPage();await page.goto(base+'/');
+ // Phones without JavaScript: Recent is a fixed tab (first bar destinations in nav.txt), not repeated in More.
+ assert.equal(await page.locator('.account-menu__more a[href="/recent/"]').count(),0);await page.locator('nav.nav a[data-tab="recent"][data-phone="tab"]').click();
  assert.equal(await page.locator('.recent-entry').count(),50);
  await page.getByRole('link',{name:'Next',exact:true}).focus();await page.keyboard.press('Enter');await page.waitForURL(/\?page=2$/);
  assert.ok(await page.locator('.recent-entry').count()>0);assert.ok(await page.locator('.recent-entry').count()<50);

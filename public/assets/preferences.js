@@ -33,12 +33,6 @@
       remove(keys.gallerySize);
       root.style.removeProperty('--gallery-zoom');
     },
-    'phone-tabs': function () {
-      remove(keys.navSlots);
-      var defaults = (window.__forumNavSlots && window.__forumNavSlots.defaults) || [];
-      if (defaults.length) root.setAttribute('data-nav-slots', defaults.join(' '));
-      else root.removeAttribute('data-nav-slots');
-    },
     'page-themes': function () {
       prefs.pageExits().forEach(remove);
     },
@@ -60,7 +54,7 @@
       }
     });
     [keys.density, keys.margins, keys.windowControls, keys.collapsedWindows, keys.openBeside, keys.openBesidePane,
-      keys.openBesidePane ? keys.openBesidePane + '-scroll' : '', keys.gallerySize, keys.navSlots, keys.welcome].forEach(remove);
+      keys.openBesidePane ? keys.openBesidePane + '-scroll' : '', keys.gallerySize, keys.welcome].forEach(remove);
     keys.tableSizes.forEach(remove);
     window.location.reload();
   }

@@ -67,11 +67,6 @@ $tableZoomKeys = array_values(\ForumRewrite\View\ZoomTable::KINDS);
         <span class="account-row__value" data-preference-value="gallery-size">Site default</span>
         <button type="button" class="account-row__action" data-preference-reset="gallery-size" hidden>Reset</button>
       </div>
-      <div class="account-row" data-tone="neutral" data-preference-row="phone-tabs" hidden>
-        <span class="account-row__title">Phone tabs</span>
-        <span class="account-row__value" data-preference-value="phone-tabs"></span>
-        <button type="button" class="account-row__action" data-preference-reset="phone-tabs" hidden>Reset</button>
-      </div>
       <div class="account-row" data-tone="neutral">
         <span class="account-row__title">Page themes</span>
         <span class="account-row__value" data-preference-value="page-themes">Shown</span>
@@ -128,7 +123,6 @@ $tableZoomKeys = array_values(\ForumRewrite\View\ZoomTable::KINDS);
       openBesidePane: runtime.openBesidePaneStorageKey || '',
       tableSizes: <?= json_encode($tableZoomKeys, JSON_HEX_TAG | JSON_THROW_ON_ERROR) ?>,
       gallerySize: 'gallery-zoom',
-      navSlots: 'forum_nav_slots',
       welcome: 'forum_visitor_intro_hidden',
       usageLog: 'forum_usage_log',
       push: 'forum_push_state'
@@ -159,12 +153,6 @@ $tableZoomKeys = array_values(\ForumRewrite\View\ZoomTable::KINDS);
       if (names.indexOf(theme) === -1) theme = root.getAttribute('data-default-theme');
       return names.indexOf(theme) === -1 ? 'auto' : theme;
     }
-    function tabLabels() {
-      return (root.getAttribute('data-nav-slots') || '').split(' ').filter(Boolean).map(function (section) {
-        var link = document.querySelector('.site-header--app nav.nav > .nav-link[data-tab="' + section + '"]');
-        return link ? link.textContent.trim() : section;
-      }).join(', ');
-    }
 
     function render() {
       var theme = page.querySelector('[data-preference="theme"]');
@@ -181,11 +169,6 @@ $tableZoomKeys = array_values(\ForumRewrite\View\ZoomTable::KINDS);
       show('table-size', tableSize ? 'Custom' : 'Site default', tableSize);
       var gallerySize = get(keys.gallerySize) !== null;
       show('gallery-size', gallerySize ? 'Custom' : 'Site default', gallerySize);
-      var tabsRow = page.querySelector('[data-preference-row="phone-tabs"]');
-      if (tabsRow) {
-        tabsRow.hidden = !window.__forumNavSlots;
-        show('phone-tabs', tabLabels() || 'None', get(keys.navSlots) !== null);
-      }
       var exits = pageExits().length;
       show('page-themes', exits ? 'Left on ' + exits + (exits === 1 ? ' page' : ' pages') : 'Shown', exits > 0);
       var welcomeHidden = get(keys.welcome) === '1';
