@@ -10,6 +10,8 @@ use ForumRewrite\SiteProfileRegistry;
 use ForumRewrite\Support\LocalRepositoryBootstrap;
 
 $projectRoot = dirname(__DIR__);
+// Page timing (FORUM_PAGE_TIMING_ENABLED) starts first; the front controller switches it on.
+\ForumRewrite\Support\RequestTiming::start($projectRoot, $_SERVER, $_COOKIE !== []);
 $profile = SiteProfileRegistry::active();
 $identityRequest = ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET'
     && parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) === \ForumRewrite\Support\FrontendInstance::PATH;

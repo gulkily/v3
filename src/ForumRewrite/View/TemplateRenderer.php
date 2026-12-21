@@ -431,6 +431,7 @@ final class TemplateRenderer
             'visitHistoryScriptPath' => $this->featureFlags->isEnabled(FeatureFlagRegistry::VISIT_HISTORY_ENABLED) ? $this->assetPath('/assets/visit_history.js') : null,
             // Next page ahead: only paginators that mark their Next link (data-prefetch-next) are fetched early.
             'nextPagePrefetchScriptPath' => $this->featureFlags->isEnabled(FeatureFlagRegistry::NEXT_PAGE_PREFETCH_ENABLED) ? $this->assetPath('/assets/next_page_prefetch.js') : null,
+            'pageTimingScriptPath' => $this->featureFlags->isEnabled(FeatureFlagRegistry::PAGE_TIMING_ENABLED) ? $this->assetPath('/assets/page_timing.js') : null,
             'fastNavigationScriptPath' => $this->featureFlags->isEnabled(FeatureFlagRegistry::FAST_NAVIGATION_ENABLED) ? $this->assetPath('/assets/fast_navigation.js') : null,
             'owaResumeEnabled' => $this->featureFlags->isEnabled(FeatureFlagRegistry::OWA_RESUME_ENABLED),
             'navCachedCopyEnabled' => $navCachedCopy = $this->featureFlags->isEnabled(FeatureFlagRegistry::NAV_CACHED_COPY_ENABLED),

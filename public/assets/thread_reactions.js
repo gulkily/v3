@@ -139,80 +139,43 @@
     return metrics;
   }
 
-  function createTechnicalFeedbackToggle(node) {
-    if (!node || typeof node.appendChild !== "function" || typeof document === "undefined" || typeof document.createElement !== "function") {
-      return null;
-    }
+  // Details for a status line use the site's shared disclosure (ForumFailureDetails: closed,
+  // with Copy), placed after the line. It goes away when the line is hidden or rewritten.
+  const detailWatchers = new WeakMap();
 
-    const toggle = document.createElement("a");
-    toggle.href = "#";
-    toggle.textContent = "details";
-    toggle.setAttribute("data-role", "thread-reaction-technical-toggle");
-    toggle.hidden = true;
-
-    const detailsBreak = document.createElement("br");
-    detailsBreak.setAttribute("data-role", "thread-reaction-technical-break");
-    detailsBreak.hidden = true;
-
-    const details = document.createElement("code");
-    details.setAttribute("data-role", "thread-reaction-technical-details");
-    details.hidden = true;
-    details.style.whiteSpace = "pre-wrap";
-
-    toggle.addEventListener("click", function (event) {
-      event.preventDefault();
-      detailsBreak.hidden = false;
-      details.hidden = false;
-      toggle.hidden = true;
+  function detailFields(technicalDetails) {
+    const fields = {};
+    technicalDetails.split("\n").forEach((line, index) => {
+      const pair = line.match(/^([a-z_]+): (.*)$/);
+      if (pair) fields[pair[1]] = pair[2];
+      else if (line.trim() !== "") fields[index === 0 ? "detail" : `detail_${index}`] = line.trim();
     });
-
-    node.appendChild(document.createTextNode(" "));
-    node.appendChild(toggle);
-    node.appendChild(detailsBreak);
-    node.appendChild(details);
-
-    return {
-      toggle: toggle,
-      detailsBreak: detailsBreak,
-      details: details,
-    };
+    return fields;
   }
 
   function renderTechnicalFeedback(node, technicalDetails) {
-    if (!node || typeof node.querySelector !== "function") {
+    const shared = typeof window !== "undefined" ? window.ForumFailureDetails : null;
+    if (!node || !shared || typeof node.after !== "function") {
       return;
     }
-
-    let toggle = node.querySelector('[data-role="thread-reaction-technical-toggle"]');
-    let detailsBreak = node.querySelector('[data-role="thread-reaction-technical-break"]');
-    let details = node.querySelector('[data-role="thread-reaction-technical-details"]');
-    if ((!toggle || !detailsBreak || !details) && technicalDetails !== "") {
-      const created = createTechnicalFeedbackToggle(node);
-      if (created) {
-        toggle = created.toggle;
-        detailsBreak = created.detailsBreak;
-        details = created.details;
-      }
-    }
-
-    if (!toggle || !detailsBreak || !details) {
-      return;
-    }
-
+    // Disconnecting also drops the watcher's queued records, so the rewrite that led here
+    // does not take away the Details shown below.
+    if (detailWatchers.has(node)) detailWatchers.get(node).disconnect();
+    detailWatchers.delete(node);
+    shared.clear(node);
     if (technicalDetails === "") {
-      toggle.hidden = true;
-      toggle.textContent = "details";
-      detailsBreak.hidden = true;
-      details.hidden = true;
-      details.textContent = "";
       return;
     }
-
-    toggle.hidden = false;
-    toggle.textContent = "details";
-    detailsBreak.hidden = true;
-    details.hidden = true;
-    details.textContent = technicalDetails;
+    shared.show(node, null, detailFields(technicalDetails));
+    if (typeof MutationObserver === "function") {
+      const watcher = new MutationObserver(() => {
+        watcher.disconnect();
+        detailWatchers.delete(node);
+        shared.clear(node);
+      });
+      watcher.observe(node, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ["hidden"] });
+      detailWatchers.set(node, watcher);
+    }
   }
 
   // Feedback line -> reactions on it that are waiting in the Outbox. Each entry's finish()
@@ -226,9 +189,40 @@
     outboxNotices.set(node, notices);
   }
 
-  function outboxNoticeLabel(button, tag) {
-    const label = String(button.textContent || "").trim() || (tag.charAt(0).toUpperCase() + tag.slice(1));
-    return `${label} is saved in your Outbox and will be sent automatically.`;
+  // A reaction safely in the Outbox is still on its way, not a failure: the status line says
+  // only this, in the muted "pending" kind; why it is waiting goes in Details.
+  const pendingSendText = "Sending…";
+
+  function outboxNoticeLabel() {
+    return pendingSendText;
+  }
+
+  // While this page's own request for an Outbox item is running, it holds a lock named for
+  // the item, so an Outbox pass (here or in another tab) does not take the "sending" item for
+  // an interrupted one and send it a second time. Keep the name in step with outbox_sender.js.
+  async function holdInFlight(item) {
+    const locks = typeof navigator !== "undefined" && navigator.locks && typeof navigator.locks.request === "function";
+    if (!item || !item.id || !locks) return () => {};
+    let release = () => {};
+    await new Promise((granted) => {
+      navigator.locks.request(`forum-outbox-in-flight:${item.id}`, () => new Promise((done) => {
+        release = done;
+        granted();
+      })).catch(() => granted());
+    });
+    return release;
+  }
+
+  // Shows "Sending…" if the server has not answered after a short wait; stop() cancels it.
+  function quietAfterWait(node, outboxItem) {
+    if (!outboxItem || typeof setTimeout !== "function") return { stop() {} };
+    const timer = setTimeout(() => setFeedback(node, pendingSendText, "pending"), reactionQuietAfterMs);
+    return { stop() { clearTimeout(timer); } };
+  }
+
+  function pendingSendDetails(feedback) {
+    return [feedback.message, feedback.technicalDetails, "Saved in your Outbox; it will be sent automatically."]
+      .filter(Boolean).join("\n");
   }
 
   // Called after each Outbox pass: an accepted reaction item is removed from storage,
@@ -824,7 +818,10 @@
     return { canonical_record: record, detached_signature: await signing.signCanonicalRecord(record) };
   }
 
-  const reactionFetchTimeoutMs = 20000;
+  // A slow request keeps going in the background; the Outbox takes over only after this.
+  const reactionFetchTimeoutMs = 60000;
+  // With no answer by then, the status line turns to the quiet "Sending…" (the tap never waits).
+  const reactionQuietAfterMs = 2000;
   const outboxRetryDelaysMs = [15000, 30000, 60000, 120000, 300000];
   let outboxRetryTimer = null;
   let outboxRetryAttempt = 0;
@@ -904,7 +901,8 @@
         return;
       }
       const message = error instanceof Error ? error.message : String(error || "Unable to apply tag.");
-      await window.forumOutboxStorage.save(window.forumOutbox.transition(item, reactionFailureState(error), { message }));
+      const details = error && typeof error.technicalDetails === "string" ? error.technicalDetails : "";
+      await window.forumOutboxStorage.save(window.forumOutbox.transition(item, reactionFailureState(error), details ? { message, details } : { message }));
       if (error.retryable) scheduleOutboxRetry();
     } catch (ignored) { /* The Outbox page still shows the item as sending and recovers it later. */ }
   }
@@ -936,7 +934,7 @@
     await ensureReactionIdentity(null, null, null);
     const result = await submitReaction(kind, target, tag);
     if (!result.text.includes("status=ok")) {
-      throw new Error(parseResponseValue(result.text, "error") || "Unable to apply tag.");
+      throw refusalError(result.text, `resend ${kind} tag`);
     }
     return {
       threadId: parseResponseValue(result.text, "thread_id"),
@@ -1080,6 +1078,19 @@
     markActionTiming(timing, "forum_identity_ready");
   }
 
+  // A refused reaction: the server's plain sentence for the status line, and its stable code
+  // and original words for Details (CONTRIBUTING.md "Error messages and diagnostics").
+  function refusalError(text, step) {
+    const error = new Error(parseResponseValue(text, "error") || "Unable to apply tag.");
+    error.refusalCode = parseResponseValue(text, "error_code");
+    error.technicalDetails = [
+      `step: ${step}`,
+      parseResponseValue(text, "error_code") ? `error_code: ${parseResponseValue(text, "error_code")}` : "",
+      parseResponseValue(text, "error_detail") ? `server_error: ${parseResponseValue(text, "error_detail")}` : "",
+    ].filter(Boolean).join("\n");
+    return error;
+  }
+
   function feedbackFromError(error, fallbackMessage) {
     if (error instanceof Error) {
       return {
@@ -1136,7 +1147,7 @@
       const tag = button.getAttribute("data-tag") || "";
       const appliedLabel = button.getAttribute("data-applied-label") || "Applied";
       const operationKey = reactionOperationKey("thread", threadId, tag);
-      const noticeText = outboxNoticeLabel(button, tag);
+      const noticeText = outboxNoticeLabel();
       const timing = startActionTiming("apply_thread_tag");
       if (!beginPendingReaction(operationKey)) {
         completeActionTiming(timing, "ignored_pending");
@@ -1150,20 +1161,24 @@
       button.disabled = true;
 
       let outboxItem = null;
+      let releaseInFlight = () => {};
+      let quiet = { stop() {} };
       try {
         outboxItem = outboxAvailable() ? await enqueueReaction("thread", threadId, tag) : null;
+        releaseInFlight = await holdInFlight(outboxItem);
         await ensureReactionIdentity(root, feedbackNode, timing);
         setOptimisticThreadReactionState(button, scoreNode, tag, appliedLabel, previousState);
         setFeedback(feedbackNode, "Saving tag...", "ok");
         markFirstFeedback(timing);
         markActionTiming(timing, "forum_fetch_start");
+        quiet = quietAfterWait(feedbackNode, outboxItem);
         const result = await applyThreadTag(threadId, tag);
+        quiet.stop();
         markActionTiming(timing, "forum_response_received");
         const text = result.text;
         timing.serverTiming = result.serverTiming;
         if (!text.includes("status=ok")) {
-          const errorMessage = parseResponseValue(text, "error") || "Unable to apply tag.";
-          throw new Error(errorMessage);
+          throw refusalError(text, "apply thread tag");
         }
         if (outboxItem) await settleReaction(outboxItem, null);
 
@@ -1199,6 +1214,7 @@
           : `Already ${appliedLabel.toLowerCase()}.`;
         setFeedback(feedbackNode, confirmationMessage, "ok");
       } catch (error) {
+        quiet.stop();
         if (outboxItem) await settleReaction(outboxItem, error);
         const queued = Boolean(outboxItem && error && error.retryable);
         if (queued) {
@@ -1210,19 +1226,15 @@
         timing.errorKind = error instanceof Error && error.name ? error.name : "error";
         const feedback = feedbackFromError(error, "Unable to apply tag.");
         if (queued) {
-          feedback.message = `${feedback.message} Saved in your Outbox; it will be sent automatically.`;
+          setFeedback(feedbackNode, pendingSendText, "pending", { technicalDetails: pendingSendDetails(feedback) });
+        } else {
+          setFeedback(feedbackNode, feedback.message, "error", { technicalDetails: feedback.technicalDetails });
         }
-        setFeedback(
-          feedbackNode,
-          feedback.message,
-          "error",
-          { technicalDetails: feedback.technicalDetails }
-        );
         if (queued) {
           addOutboxNotice(feedbackNode, outboxItem.id, noticeText, function (accepted, item) {
             if (!accepted) {
               restoreThreadReactionState(button, scoreNode, previousState);
-              setFeedback(feedbackNode, outboxRefusal(item), "error");
+              setFeedback(feedbackNode, outboxRefusal(item), "error", { technicalDetails: (item && item.outcome && item.outcome.details) || "" });
               return;
             }
             setFeedback(feedbackNode, appliedMessageText(button.getAttribute("data-applied-message"), appliedLabel), "ok");
@@ -1234,6 +1246,8 @@
         }
         completeActionTiming(timing, "error");
       } finally {
+        quiet.stop();
+        releaseInFlight();
         clearPendingReaction(operationKey);
       }
     });
@@ -1314,7 +1328,7 @@
       const tag = button.getAttribute("data-tag") || "";
       const appliedLabel = button.getAttribute("data-applied-label") || "Applied";
       const operationKey = reactionOperationKey("post", postId, tag);
-      const noticeText = outboxNoticeLabel(button, tag);
+      const noticeText = outboxNoticeLabel();
       const timing = startActionTiming("apply_post_tag");
       if (!beginPendingReaction(operationKey)) {
         completeActionTiming(timing, "ignored_pending");
@@ -1328,20 +1342,24 @@
       button.disabled = true;
 
       let outboxItem = null;
+      let releaseInFlight = () => {};
+      let quiet = { stop() {} };
       try {
         outboxItem = outboxAvailable() ? await enqueueReaction("post", postId, tag) : null;
+        releaseInFlight = await holdInFlight(outboxItem);
         await ensureReactionIdentity(root, feedbackNode, timing);
         setOptimisticPostReactionState(button, appliedLabel);
         setFeedback(feedbackNode, "Saving tag...", "ok");
         markFirstFeedback(timing);
         markActionTiming(timing, "forum_fetch_start");
+        quiet = quietAfterWait(feedbackNode, outboxItem);
         const result = await applyPostTag(postId, tag);
+        quiet.stop();
         markActionTiming(timing, "forum_response_received");
         const text = result.text;
         timing.serverTiming = result.serverTiming;
         if (!text.includes("status=ok")) {
-          const errorMessage = parseResponseValue(text, "error") || "Unable to apply tag.";
-          throw new Error(errorMessage);
+          throw refusalError(text, "apply post tag");
         }
         if (outboxItem) await settleReaction(outboxItem, null);
 
@@ -1385,6 +1403,7 @@
         markActionTiming(timing, "forum_reconcile_complete");
         completeActionTiming(timing, "ok");
       } catch (error) {
+        quiet.stop();
         if (outboxItem) await settleReaction(outboxItem, error);
         const queued = Boolean(outboxItem && error && error.retryable);
         if (queued && !isStateButton(button)) {
@@ -1396,19 +1415,15 @@
         timing.errorKind = error instanceof Error && error.name ? error.name : "error";
         const feedback = feedbackFromError(error, "Unable to apply tag.");
         if (queued) {
-          feedback.message = `${feedback.message} Saved in your Outbox; it will be sent automatically.`;
+          setFeedback(feedbackNode, pendingSendText, "pending", { technicalDetails: pendingSendDetails(feedback) });
+        } else {
+          setFeedback(feedbackNode, feedback.message, "error", { technicalDetails: feedback.technicalDetails });
         }
-        setFeedback(
-          feedbackNode,
-          feedback.message,
-          "error",
-          { technicalDetails: feedback.technicalDetails }
-        );
         if (queued) {
           addOutboxNotice(feedbackNode, outboxItem.id, noticeText, function (accepted, item) {
             if (!accepted) {
               if (!isStateButton(button)) restorePostReactionState(root, button, previousState);
-              setFeedback(feedbackNode, outboxRefusal(item), "error");
+              setFeedback(feedbackNode, outboxRefusal(item), "error", { technicalDetails: (item && item.outcome && item.outcome.details) || "" });
               return;
             }
             const result = item && item.outcome && typeof item.outcome.viewerIsApproved === "boolean" ? item.outcome : null;
@@ -1428,6 +1443,8 @@
         }
         completeActionTiming(timing, "error");
       } finally {
+        quiet.stop();
+        releaseInFlight();
         clearPendingReaction(operationKey);
       }
     });

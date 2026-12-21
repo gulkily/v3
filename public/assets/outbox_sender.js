@@ -16,7 +16,11 @@
       || message.indexOf("network connection was lost") !== -1;
   }
 
+  // A reaction refusal carries the server's stable code; decide by it, not by its wording.
+  var refusalStates = { signature: "needs_attention", operator_only: "needs_attention", wrong_target: "conflicted", not_a_quote: "conflicted" };
+
   function failureState(error) {
+    if (error && error.refusalCode) return refusalStates[error.refusalCode] || "rejected";
     var message = String(error && error.message ? error.message : error || "Unable to send this Outbox item.");
     var lower = message.toLowerCase();
     if (isOffline(error)) return "waiting_for_connection";
@@ -200,7 +204,8 @@
       var failure = window.forumOutbox.transition(
         sendingItem,
         failureState(error),
-        outcome(String(error && error.message ? error.message : error || "Unable to send this Outbox item."))
+        outcome(String(error && error.message ? error.message : error || "Unable to send this Outbox item."),
+          error && error.technicalDetails ? { details: error.technicalDetails } : null)
       );
       return window.forumOutboxStorage.save(failure).then(function () { return failure; });
     });
@@ -209,18 +214,35 @@
   var processingPromise = null;
   var staleSendingMs = 120000;
 
+  // Ids of Outbox items whose request a page is still running (thread_reactions.js holds a
+  // "forum-outbox-in-flight:<id>" lock for that time). Keep the name in step with it.
+  function inFlightIds(locks) {
+    if (!locks || typeof navigator.locks.query !== "function") return Promise.resolve({});
+    return navigator.locks.query().then(function (state) {
+      var ids = {};
+      ((state && state.held) || []).concat((state && state.pending) || []).forEach(function (lock) {
+        var name = String(lock && lock.name || "");
+        if (name.indexOf("forum-outbox-in-flight:") === 0) ids[name.slice("forum-outbox-in-flight:".length)] = true;
+      });
+      return ids;
+    }, function () { return {}; });
+  }
+
   function processQueuedOutbox() {
     if (typeof navigator !== "undefined" && navigator.onLine === false) return Promise.resolve([]);
     if (processingPromise) return processingPromise;
     var locks = typeof navigator !== "undefined" && navigator.locks && typeof navigator.locks.request === "function";
     var process = function () {
-      return window.forumOutboxStorage.list().then(function (items) {
+      return Promise.all([window.forumOutboxStorage.list(), inFlightIds(locks)]).then(function (found) {
+        var items = found[0];
+        var inFlight = found[1];
         // Holding the delivery lock means no other tab is sending, so a "sending" item was cut off
-        // (the page closed or navigated) and can be retried now. Without locks, wait out the stale window.
+        // (the page closed or navigated) and can be retried now, unless a page still holds its
+        // in-flight lock (its own request is still running). Without locks, wait out the stale window.
         var staleBefore = locks ? Infinity : Date.now() - staleSendingMs;
         var eligible = items.filter(function (item) {
           return item.state === "queued" || item.state === "waiting_for_connection"
-            || (item.state === "sending" && Date.parse(item.updatedAt) < staleBefore);
+            || (item.state === "sending" && !inFlight[item.id] && Date.parse(item.updatedAt) < staleBefore);
         });
         return eligible.reduce(function (chain, item) {
           return chain.then(function (results) {

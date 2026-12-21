@@ -35,6 +35,7 @@ final class FeatureFlagRegistry
     public const AGENT_CHECKIN_ENABLED = 'FORUM_AGENT_CHECKIN_ENABLED';
     public const TITLE_DIRECTIVE_ENABLED = 'FORUM_TITLE_DIRECTIVE_ENABLED';
     public const TITLE_DIRECTIVE_APPROVED_MEMBERS = 'FORUM_TITLE_DIRECTIVE_APPROVED_MEMBERS';
+    public const POST_AUTHOR_DIRECTIVE_ENABLED = 'FORUM_POST_AUTHOR_DIRECTIVE_ENABLED';
     public const INBOX_ENABLED = 'FORUM_INBOX_ENABLED';
     public const TAG_UNLOCKS_ENABLED = 'FORUM_TAG_UNLOCKS_ENABLED';
     public const QDB_QUEUE_ENABLED = 'FORUM_QDB_QUEUE_ENABLED';
@@ -92,6 +93,7 @@ final class FeatureFlagRegistry
     public const OWA_INSTANT_LAUNCH_ENABLED = 'FORUM_OWA_INSTANT_LAUNCH_ENABLED';
     public const THREE_TAPS_ENABLED = 'FORUM_THREE_TAPS_ENABLED';
     public const PACK_FONTS_ENABLED = 'FORUM_PACK_FONTS_ENABLED';
+    public const PAGE_TIMING_ENABLED = 'FORUM_PAGE_TIMING_ENABLED';
 
     /** Stable UI order, independent of definition insertion order. See CONTRIBUTING.md. */
     public const PRESENTATION_ORDER = [
@@ -102,14 +104,14 @@ final class FeatureFlagRegistry
             self::EMOJI_AUTHORED_TEXT, self::EVENT_SUPPORT_ENABLED, self::EVENT_WHEN_ENABLED,
             self::CALENDAR_FEED_ENABLED, self::HASHTAG_SELF_TAGS_ENABLED],
         'EXPERIENCE' => [self::APP_VERSION_NOTIFICATION, self::THREAD_DENSITY_TOGGLE_ENABLED, self::LAYERED_INTERFACE_ENABLED,
-            self::TITLE_DIRECTIVE_ENABLED, self::TITLE_DIRECTIVE_APPROVED_MEMBERS, self::INBOX_ENABLED,
+            self::TITLE_DIRECTIVE_ENABLED, self::TITLE_DIRECTIVE_APPROVED_MEMBERS, self::POST_AUTHOR_DIRECTIVE_ENABLED, self::INBOX_ENABLED,
             self::DEPLOY_HEADER_PROMPT_ENABLED, self::DEPLOY_PREBUILD_ENABLED, self::OPERATOR_COCKPIT_ENABLED, self::INSTANCE_IMPORT_PAGE_ENABLED, self::ENGAGIFY_PASSWORD_NEWSLETTER,
             self::ZALGO_THEME_ENABLED, self::VAPORGEIST_THEME_ENABLED, self::PRIVATE_MESSAGE_CACHE_ENABLED,
             self::TAG_UNLOCKS_ENABLED, self::AGENT_PROMPT_ENABLED, self::AGENT_CHECKIN_ENABLED,
             self::READING_MARGINS_ENABLED, self::DRAGGABLE_WINDOWS_ENABLED, self::OPEN_BESIDE_ENABLED, self::GUESTBOOK_ENABLED, self::ZEN_STRIP_ENABLED, self::DISCOVERIES_HOME_ENABLED, self::POST_RECORDS_ENABLED,
             self::PENDING_CHIP_APPROVAL_ENABLED, self::USAGE_REPORTS_ENABLED, self::VISIT_HISTORY_ENABLED, self::PLEDGES_ENABLED, self::THREAD_PORT_ENABLED, self::THREAD_PORT_GUESTS_ENABLED,
             self::FAST_NAVIGATION_ENABLED, self::NAV_CACHED_COPY_ENABLED, self::NEXT_PAGE_PREFETCH_ENABLED, self::QDB_QUEUE_ENABLED, self::BACKLOG_ENABLED, self::PUSH_ENABLED, self::OWA_RESUME_ENABLED, self::OWA_INSTANT_LAUNCH_ENABLED, self::THREE_TAPS_ENABLED,
-            self::PACK_FONTS_ENABLED],
+            self::PACK_FONTS_ENABLED, self::PAGE_TIMING_ENABLED],
         'RENDERING' => [self::COLLAPSE_SAME_AUTHOR_POSTS_ENABLED, self::STATIC_DETAIL_PAGES_ENABLED, self::STATIC_PROFILE_PAGES_ENABLED,
             self::MEDIA_EMBEDS_ENABLED, self::MEDIA_EMBEDS_FIRST_LINE_TITLES_ENABLED, self::MEDIA_EMBEDS_INLINE_PLAYER_ENABLED, self::MEDIA_EMBEDS_POSTERS_ENABLED, self::MUSIC_SLIDES_ENABLED, self::MUSIC_QUEUE_ENABLED, self::POST_LOCATION_ENABLED, self::POST_MARKDOWN_ENABLED, self::TAG_LINKS_ENABLED,
             self::THREAD_ACTIVITY_DRAWER_ENABLED],
@@ -473,6 +475,16 @@ final class FeatureFlagRegistry
                 requiresEnabledFlag: self::TITLE_DIRECTIVE_ENABLED,
                 group: 'EXPERIENCE',
                 releasedOn: '2026-11-03',
+            ),
+            new FeatureFlagDefinition(
+                self::POST_AUTHOR_DIRECTIVE_ENABLED,
+                'Author directive in replies',
+                'An operator\'s signed reply line "author: username" moves the guest or unsigned post it replies to onto that approved account. Retracting the reply moves it back. Off by default; off leaves the line as plain text.',
+                false,
+                self::POST_AUTHOR_DIRECTIVE_ENABLED,
+                siteMutable: true,
+                group: 'EXPERIENCE',
+                releasedOn: '2026-12-20',
             ),
             new FeatureFlagDefinition(
                 self::INBOX_ENABLED,
@@ -847,6 +859,16 @@ final class FeatureFlagRegistry
                 siteMutable: true,
                 group: 'EXPERIENCE',
                 releasedOn: '2026-12-12',
+            ),
+            new FeatureFlagDefinition(
+                self::PAGE_TIMING_ENABLED,
+                'Page timing',
+                'Every page says how long the server spent on it, step by step, in a Server-Timing header the browser can show; pages that take a second or more are listed on Tools → System status. With a page\'s π on, a line at the bottom of its main card shows the same numbers. Off sends no page timings and keeps no slow-page list; the write endpoints report their timings either way.',
+                true,
+                self::PAGE_TIMING_ENABLED,
+                siteMutable: true,
+                group: 'EXPERIENCE',
+                releasedOn: '2026-12-20',
             ),
             new FeatureFlagDefinition(
                 self::PLEDGES_ENABLED,

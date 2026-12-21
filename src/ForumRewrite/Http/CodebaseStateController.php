@@ -59,6 +59,8 @@ final class CodebaseStateController
                 'siteName' => SiteConfig::displayName(),
                 'admins' => ToolsPageSupport::fetchSeedApprovedUsers($this->routeServices->pdo()),
                 'sitePack' => self::sitePackState(),
+                'recentRebuilds' => self::rebuildLines((new \ForumRewrite\ReadModel\RebuildLog($this->databasePath))->entries(20)),
+                'slowPages' => self::slowPageLines(\ForumRewrite\Support\RequestTiming::slowPages($this->projectRoot, 20)),
             ],
             'System status',
             'tools',
@@ -94,7 +96,63 @@ final class CodebaseStateController
             . 'task_queue_executor_status=' . $taskQueue['executor_status'] . "\n"
             . 'automatic_recovery_status=' . $taskQueue['automatic_recovery_status'] . "\n"
             . 'automatic_recovery_launch_status=' . $taskQueue['automatic_recovery_launch_status'] . "\n"
-            . 'rebuild_task_status=' . $taskQueue['rebuild_task_status'] . "\n";
+            . 'rebuild_task_status=' . $taskQueue['rebuild_task_status'] . "\n"
+            . implode('', array_map(
+                static fn (array $line): string => 'rebuild_log=' . $line['at'] . ' ' . $line['summary'] . "\n",
+                self::rebuildLines((new \ForumRewrite\ReadModel\RebuildLog($this->databasePath))->entries(5)),
+            ));
+    }
+
+    /**
+     * One line per rebuild-log entry, newest first.
+     *
+     * @param list<array<string, string>> $entries
+     * @return list<array{at: string, summary: string, unplanned: bool}>
+     */
+    private static function rebuildLines(array $entries): array
+    {
+        $lines = [];
+        foreach ($entries as $entry) {
+            $parts = [$entry['Event'] ?? '-', $entry['Reason'] ?? '-'];
+            if (($entry['Stale-Reason'] ?? '-') !== '-') {
+                $parts[] = 'marker ' . $entry['Stale-Reason'] . (($entry['Stale-Message'] ?? '-') !== '-' ? ' (' . $entry['Stale-Message'] . ')' : '');
+            }
+            foreach (['Path' => '', 'Chosen' => '', 'Ran-In' => '', 'Target' => '', 'Duration-Ms' => ' ms', 'Error' => ''] as $key => $unit) {
+                if (($entry[$key] ?? '-') !== '-') {
+                    $parts[] = $entry[$key] . $unit;
+                }
+            }
+            $lines[] = [
+                'at' => $entry['At'] ?? '-',
+                'summary' => implode(' · ', $parts),
+                'unplanned' => \ForumRewrite\ReadModel\RebuildLog::unplanned($entry),
+            ];
+        }
+
+        return $lines;
+    }
+
+    /**
+     * @param list<array<string, string>> $entries
+     * @return list<array{at: string, summary: string}>
+     */
+    private static function slowPageLines(array $entries): array
+    {
+        $lines = [];
+        foreach ($entries as $entry) {
+            $lines[] = [
+                'at' => $entry['At'] ?? '-',
+                'summary' => implode(' · ', array_filter([
+                    ($entry['Method'] ?? 'GET') . ' ' . ($entry['Path'] ?? '-'),
+                    ($entry['Total-Ms'] ?? '?') . ' ms',
+                    $entry['Served-By'] ?? '',
+                    ($entry['Cookies'] ?? 'no') === 'yes' ? 'with cookies' : 'no cookies',
+                    $entry['Steps'] ?? '',
+                ], static fn (string $part): bool => $part !== '' && $part !== '-')),
+            ];
+        }
+
+        return $lines;
     }
 
     /**

@@ -169,8 +169,10 @@ final class RouteServices
         }
         $this->tagReadConnectionInode = $inode;
 
-        return $this->tagReadConnection = \ForumRewrite\Scoring\FastmodMetaRead::forApplication(
-            (new ReadModelConnection($this->databasePath, $this->readerWaitMilliseconds))->open(), $this->projectRoot, $this->repositoryRoot);
+        $read = \ForumRewrite\Support\RequestTiming::measure('db_open', fn () => (new ReadModelConnection($this->databasePath, $this->readerWaitMilliseconds))->open());
+
+        return $this->tagReadConnection = \ForumRewrite\Support\RequestTiming::measure('fastmod_tags', fn () => \ForumRewrite\Scoring\FastmodMetaRead::forApplication(
+            $read, $this->projectRoot, $this->repositoryRoot));
     }
 
     public function withActiveIdentity(string $identityId, callable $callback): mixed
@@ -635,25 +637,9 @@ final class RouteServices
         if (!isset($result['timings']) || !is_array($result['timings'])) {
             return [];
         }
+        $value = \ForumRewrite\Support\RequestTiming::headerValue($result['timings']);
 
-        $metrics = [];
-        foreach ($result['timings'] as $name => $duration) {
-            if (!is_string($name) || !preg_match('/^[a-z_][a-z0-9_]*$/', $name)) {
-                continue;
-            }
-
-            if (!is_int($duration) && !is_float($duration)) {
-                continue;
-            }
-
-            $metrics[] = sprintf('%s;dur=%.1f', $name, (float) $duration);
-        }
-
-        if ($metrics === []) {
-            return [];
-        }
-
-        return ['Server-Timing: ' . implode(', ', $metrics)];
+        return $value === null ? [] : ['Server-Timing: ' . $value];
     }
 
     /**
@@ -738,7 +724,7 @@ final class RouteServices
             // A profile known only from the hint cookie is not signed in yet: resume as for no profile.
             && ($pageData['viewerProfile'] === null || ($pageData['viewerProfile']['_authenticated_identity'] ?? true) === false);
 
-        return $this->renderer->renderPageTemplate(
+        return \ForumRewrite\Support\RequestTiming::measure('template', fn () => $this->renderer->renderPageTemplate(
             $pageTemplate,
             $pageData,
             $title,
@@ -746,7 +732,7 @@ final class RouteServices
             $scriptPaths,
             $this->routeSource,
             $publicAuthenticationResume,
-        );
+        ));
     }
 
     public function navigationState(string $activeSection): array

@@ -337,6 +337,12 @@ final class ContentImportPlanner
                 $entry['dependencies'] = ['post:' . $record->bootstrapByPost, 'post:' . $record->bootstrapByThread];
             } elseif (str_starts_with($path, 'records/public-keys/')) {
                 $repository->loadPublicKey($path);
+            } elseif (str_starts_with($path, 'records/post-authors/')) {
+                $record = $repository->loadPostAuthor($path);
+                $entry['dependencies'][] = 'post:' . $record->targetPostId;
+                $entry['dependencies'][] = 'post:' . $record->sourcePostId;
+                $entry['dependencies'][] = 'identity:' . $record->assignedIdentityId;
+                $author = $record->authorIdentityId;
             } else {
                 $record = match (explode('/', $path)[1]) {
                     'thread-subjects' => $repository->loadThreadSubject($path),

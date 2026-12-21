@@ -24,6 +24,7 @@ final class ArchiveRecordCatalog
             || preg_match('#^records/post-removals/[A-Za-z0-9][A-Za-z0-9._-]*\.txt$#', $relativePath) === 1
             || preg_match('#^records/post-timestamps/[A-Za-z0-9][A-Za-z0-9._-]*\.json$#', $relativePath) === 1
             || preg_match('#^records/thread-subjects/[A-Za-z0-9][A-Za-z0-9._-]*\.txt$#', $relativePath) === 1
+            || preg_match('#^records/post-authors/[A-Za-z0-9][A-Za-z0-9._-]*\.txt$#', $relativePath) === 1
             || preg_match('#^records/thread-labels/[A-Za-z0-9][A-Za-z0-9._-]*\.txt$#', $relativePath) === 1
             || preg_match('#^records/post-reactions/[A-Za-z0-9][A-Za-z0-9._-]*\.txt$#', $relativePath) === 1
             || preg_match('#^records/post-retractions/post-retraction-[A-Za-z0-9][A-Za-z0-9._-]*\.txt$#', $relativePath) === 1
@@ -68,6 +69,7 @@ final class ArchiveRecordCatalog
             'public-keys' => 'public-key:openpgp:' . strtolower(substr($name, strlen('openpgp-'))),
             'approval-seeds' => 'approval-seed:openpgp:' . strtolower(substr($name, strlen('openpgp-'))),
             'thread-subjects' => 'thread-subject:' . $name,
+            'post-authors' => 'post-author:' . $name,
             'thread-labels' => 'thread-label:' . $name,
             'post-reactions' => 'post-reaction:' . $name,
             'post-retractions' => 'post-retraction:' . $name,
@@ -140,6 +142,10 @@ final class ArchiveRecordCatalog
 
             if (str_starts_with($relativePath, 'records/thread-subjects/')) {
                 return 'thread-subject:' . $repository->loadThreadSubject($relativePath)->recordId;
+            }
+
+            if (str_starts_with($relativePath, 'records/post-authors/')) {
+                return 'post-author:' . $repository->loadPostAuthor($relativePath)->recordId;
             }
 
             if (str_starts_with($relativePath, 'records/thread-labels/')) {

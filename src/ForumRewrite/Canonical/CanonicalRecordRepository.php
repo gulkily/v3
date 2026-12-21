@@ -19,6 +19,7 @@ final class CanonicalRecordRepository
         private readonly ApprovalSeedRecordParser $approvalSeedParser = new ApprovalSeedRecordParser(),
         private readonly ThreadLabelRecordParser $threadLabelParser = new ThreadLabelRecordParser(),
         private readonly ThreadSubjectRecordParser $threadSubjectParser = new ThreadSubjectRecordParser(),
+        private readonly PostAuthorRecordParser $postAuthorParser = new PostAuthorRecordParser(),
         private readonly PostReactionRecordParser $postReactionParser = new PostReactionRecordParser(),
         private readonly PostRetractionRecordParser $postRetractionParser = new PostRetractionRecordParser(),
         private readonly FeatureFlagChangeRecordParser $featureFlagChangeParser = new FeatureFlagChangeRecordParser(),
@@ -254,6 +255,18 @@ final class CanonicalRecordRepository
         $expectedPath = CanonicalPathResolver::threadSubject($record->recordId);
         if ($relativePath !== $expectedPath) {
             throw new CanonicalRecordParseException('Thread-subject record path must match Record-ID.');
+        }
+
+        return $record;
+    }
+
+    public function loadPostAuthor(string $relativePath): PostAuthorRecord
+    {
+        $this->assertPathIsWithinFamily($relativePath, 'records/post-authors/');
+        $record = $this->postAuthorParser->parse($this->read($relativePath));
+
+        if ($relativePath !== CanonicalPathResolver::postAuthor($record->recordId)) {
+            throw new CanonicalRecordParseException('Post-author record path must match Record-ID.');
         }
 
         return $record;

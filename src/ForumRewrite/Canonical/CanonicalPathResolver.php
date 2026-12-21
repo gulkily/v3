@@ -60,6 +60,11 @@ final class CanonicalPathResolver
         return 'records/thread-subjects/' . $recordId . '.txt';
     }
 
+    public static function postAuthor(string $recordId): string
+    {
+        return 'records/post-authors/' . $recordId . '.txt';
+    }
+
     public static function postReaction(string $recordId): string
     {
         return 'records/post-reactions/' . $recordId . '.txt';

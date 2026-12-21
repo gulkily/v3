@@ -2492,6 +2492,9 @@ section.music-page > a.music-listen .meta {
 .quote-card-reaction-feedback[data-kind="error"] {
   color: var(--status-error);
 }
+.quote-card-reaction-feedback[data-kind="pending"] {
+  color: var(--ink-soft);
+}
 
 .possibly-related {
   padding: 0.75rem;
@@ -3567,4 +3570,18 @@ section.music-page > a.music-listen .meta {
 
 [data-three-taps-neighbours] a {
   margin-right: 0.6em;
+}
+
+/* The shared failure Details (failure_details.js): long lines such as the browser string
+   wrap instead of running off a phone screen. */
+.failure-details {
+  max-inline-size: 100%;
+  min-inline-size: 0;
+}
+.failure-details pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.post-card-actions > .failure-details {
+  flex-basis: 100%;
 }

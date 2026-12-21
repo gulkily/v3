@@ -17,14 +17,15 @@ final class StatusBoardFactory
     /**
      * @param \Closure(): array<string, mixed> $collectOperatorStatus
      * @param array<string, StatusCheck> $community Community-row checks by module; a missing one reads "no source yet"
+     * @param \ForumRewrite\ReadModel\RebuildLog|null $rebuildLog lets Rebuild light for a rebuild daily operation caused
      */
-    public static function create(\Closure $collectOperatorStatus, string $projectRoot, array $community = []): StatusBoard
+    public static function create(\Closure $collectOperatorStatus, string $projectRoot, array $community = [], ?\ForumRewrite\ReadModel\RebuildLog $rebuildLog = null): StatusBoard
     {
         $snapshot = new OperatorSnapshot($collectOperatorStatus);
 
         return new StatusBoard([
             new DeployCheck(\ForumRewrite\Deploy\AppUpdate::forProject($projectRoot)),
-            new RebuildCheck($snapshot),
+            new RebuildCheck($snapshot, $rebuildLog),
             new TestsCheck(TestsCheck::defaultPath($projectRoot)),
             new WorkerCheck($snapshot),
             new NoSourceCheck('backup', 'site', 'Built on download, not recorded.'),
