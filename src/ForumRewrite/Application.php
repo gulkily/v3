@@ -1877,7 +1877,7 @@ final class Application
 
         $metadata = null;
         try {
-            $metadata = \ForumRewrite\Support\RequestTiming::measure('rm_metadata', fn () => $this->readMetadata($this->pdo()));
+            $metadata = \ForumRewrite\Support\RequestTiming::measure('rm_metadata', fn () => $this->readMetadata());
         } catch (\Throwable $error) {
             if (ReadModelConnection::isLocked($error)) {
                 // A locked file is busy, not broken: show the busy page rather than rebuild.
@@ -1953,7 +1953,7 @@ final class Application
     {
         return $this->executionLock()->withExclusiveLock(function (): bool {
             try {
-                $metadata = $this->readMetadata($this->pdo());
+                $metadata = $this->readMetadata();
             } catch (\Throwable) {
                 return false;
             }
@@ -1990,7 +1990,7 @@ final class Application
         $this->executionLock()->withExclusiveLock(function () use ($reason): void {
             if (is_file($this->databasePath)) {
                 try {
-                    $metadata = $this->readMetadata($this->pdo());
+                    $metadata = $this->readMetadata();
                     $currentRepositoryHead = ReadModelMetadata::repositoryHead($this->repositoryRoot);
                     if (!$this->staleMarker()->exists()
                         && ($metadata['repository_root'] ?? null) === $this->repositoryRoot
@@ -2197,12 +2197,11 @@ final class Application
     {
         return $this->qdbExperience ??= new QdbExperience(
             $this->boardPageController(),
-            $this->routeServices()->pdo(),
             new QdbBoardPolicy(
                 $this->repositoryRoot,
                 $this->resolveViewerProfileFromIdentityHint(...),
                 QdbVoteCaptionCatalog::forReadModel($this->databasePath),
-                $this->routeServices()->pdo(),
+                $this->routeServices()->pdoWithoutTagSetup(),
             ),
             $this->routeServices(),
             $this->threadAndPostPageController(),
@@ -2931,7 +2930,7 @@ final class Application
      */
     private function fetchProfileBySlug(string $slug): ?array
     {
-        return \ForumRewrite\Security\KeyRetirement::profile($this->repositoryRoot, ProfileRepository::bySlug($this->pdo(), $slug));
+        return \ForumRewrite\Security\KeyRetirement::profile($this->repositoryRoot, ProfileRepository::bySlug($this->routeServices()->pdoWithoutTagSetup(), $slug));
     }
 
     /**
@@ -2939,7 +2938,7 @@ final class Application
      */
     private function fetchProfileByIdentityId(string $identityId): ?array
     {
-        return \ForumRewrite\Security\KeyRetirement::profile($this->repositoryRoot, ProfileRepository::byIdentityId($this->pdo(), $identityId));
+        return \ForumRewrite\Security\KeyRetirement::profile($this->repositoryRoot, ProfileRepository::byIdentityId($this->routeServices()->pdoWithoutTagSetup(), $identityId));
     }
 
     /**
@@ -3016,7 +3015,7 @@ final class Application
      */
     private function profileForIdentityHint(string $hint): ?array
     {
-        $stmt = $this->pdo()->prepare('SELECT identity_id FROM username_routes WHERE username_token = :username_token');
+        $stmt = $this->routeServices()->pdoWithoutTagSetup()->prepare('SELECT identity_id FROM username_routes WHERE username_token = :username_token');
         $stmt->execute(['username_token' => $hint]);
         $route = $stmt->fetch();
         if ($route !== false) {
@@ -3759,9 +3758,9 @@ final class Application
     /**
      * @return array<string, string>
      */
-    private function readMetadata(PDO $pdo): array
+    private function readMetadata(): array
     {
-        return ReadModelMetadata::readMetadata($pdo);
+        return ReadModelMetadata::readMetadata($this->routeServices()->pdoWithoutTagSetup());
     }
 
     private function notFound(): void

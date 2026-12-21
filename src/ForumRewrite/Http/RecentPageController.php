@@ -22,7 +22,7 @@ final class RecentPageController
         $number = PageNavigation::pageNumber($page);
         $page = $this->page($number, 50, false);
         $page['items'] = ListThumbnails::attach(
-            $this->routeServices->pdo(),
+            $this->routeServices->pdoWithoutTagSetup(),
             $this->routeServices->repositoryRoot(),
             $this->routeServices->featureFlags()->isEnabled(FeatureFlagRegistry::LIST_THUMBNAILS_ENABLED),
             $page['items'],
@@ -40,7 +40,7 @@ final class RecentPageController
     {
         $number = PageNavigation::pageNumber($page);
         $page = $this->page($number, self::GALLERY_PAGE_SIZE, true);
-        $pdo = $this->routeServices->pdo();
+        $pdo = $this->routeServices->pdoWithoutTagSetup();
         try {
             $images = ListThumbnails::forPosts($pdo, new ImageStore($this->routeServices->repositoryRoot()), array_column($page['items'], 'post_id'));
         } catch (\RuntimeException) {
@@ -99,14 +99,14 @@ final class RecentPageController
         $id = PageNavigation::withId($with);
         if ($id === null) return null;
         $gallery = $list === 'gallery';
-        $page = RecentPostRepository::pageOf($this->routeServices->pdo(), $id, $gallery ? self::GALLERY_PAGE_SIZE : 50, $gallery);
+        $page = RecentPostRepository::pageOf($this->routeServices->pdoWithoutTagSetup(), $id, $gallery ? self::GALLERY_PAGE_SIZE : 50, $gallery);
         return $page === null ? null : PageNavigation::withLocation($gallery ? '/gallery/' : '/recent/', [], $page, $id);
     }
 
     /** @return array{items:array,has_next:bool} */
     private function page(int $number, int $limit, bool $imagesOnly): array
     {
-        $page = RecentPostRepository::page($this->routeServices->pdo(), $number, $limit, $imagesOnly);
+        $page = RecentPostRepository::page($this->routeServices->pdoWithoutTagSetup(), $number, $limit, $imagesOnly);
         $page['items'] = self::present($page['items']);
         return $page;
     }

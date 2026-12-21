@@ -107,7 +107,7 @@ final class ApiTextController
     public function listIndex(): void
     {
         $lines = [];
-        foreach (ThreadRepository::fetchThreads($this->routeServices->pdo()) as $thread) {
+        foreach (ThreadRepository::fetchThreads($this->routeServices->pdoWithoutTagSetup()) as $thread) {
             $subject = ($this->displayThreadTitle)($thread);
             $lines[] = $thread['root_post_id'] . "\t" . $subject . "\t" . $thread['reply_count'];
         }

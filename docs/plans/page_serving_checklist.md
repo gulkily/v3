@@ -2,9 +2,9 @@
 
 ## Resume here
 
-Last session: 2026-12-21 UTC. [PR #717](https://github.com/gulkily/v3/pull/717) is open from `perf/page-serving-timing` to `main` for items 6 and 1. See [measurements and checks](page_serving_timing/page_serving_timing_one_shot.md#local-measurements).
+Last session: 2026-12-21 UTC. Items 6 and 1 shipped in [PR #717](https://github.com/gulkily/v3/pull/717). Ilya described production as “quite responsive”. [Item 7](fastmod_on_demand/fastmod_on_demand_one_shot.md) is built on `perf/fastmod-on-demand` from `24ebe9810`.
 
-Next: Review items 6 and 1 for release. Compare production timings by route before selecting another fix. Locally, page content dominated Threads and Recent. File hashing accounted for much of layout time on all three sampled pages. Check item 2a first if this holds on the host. Item 7 remains a candidate where label work is significant. Each needs separate authorization.
+Next: Review [PR #718](https://github.com/gulkily/v3/pull/718) for item 7. After deployment, compare the [production baseline](#production-after-pr-717) with matched loads. Verify skipped work and label-dependent results before choosing another optimization. Further changes need separate authorization.
 
 Recheck the remaining [staged plan](page_serving/page_serving_step3_development_plan.md) against the new order before proceeding. Step 3 revision 2 from the `plans/page-serving` session remains uncommitted in the working tree. The earlier approved Step 3 is superseded by [revised Step 2](page_serving/page_serving_step2_feature_description.md).
 
@@ -19,7 +19,7 @@ Approver: Ilya. No delegation. This checklist records progress and gives no impl
 
 **First release (MVP):** Item 6 can ship independently. Item 1 establishes which further changes are worthwhile. Everything below is conditional.
 
-- [ ] **7. `fastmod_on_demand` (one-shot if isolated)** — Determine whether routes that never consume effective labels can skip decoration. Verify the entire request, including QDB dispatch, signed-in navigation and alternate views. [Evidence](#where-tag-work-might-be-avoidable)
+- [ ] **7. `fastmod_on_demand` (one-shot)** — Skip Fastmod setup for readers independent of derived labels. [Record and checks](fastmod_on_demand/fastmod_on_demand_one_shot.md). [Evidence](#where-tag-work-might-be-avoidable)
 - [ ] **2. `fastmod_indexed_lookup` (one-shot if bounded)** — Compare filtering alone with private indexes for each remaining score source. Preserve the old reader and check writes, migration and downgrade. Confirm the storage scope before building. [Evidence](#evidence-for-item-2)
 - [ ] **2a. `template_costs` (mode depends on measurements)** — Item 6 addresses repeated flag construction. After item 1, plan another fix only if a measured cost justifies it. [Rendering evidence](#rendering-evidence)
 - [ ] **3. `background_page_refresh` (staged)** — Serve an existing safe copy and refresh in the background. Render live when no safe copy exists. Check worker failure, retry, permissions and freshness. [High-traffic mode](../concepts/high_traffic_mode.md)
@@ -30,9 +30,10 @@ Approver: Ilya. No delegation. This checklist records progress and gives no impl
 
 | Item | Built | PR | Merged | Deployed | Ilya checked | Accepted |
 | --- | --- | --- | --- | --- | --- | --- |
-| 6 | Yes | [PR #717](https://github.com/gulkily/v3/pull/717) | No | No | Pending | Pending |
-| 1 | Yes | [PR #717](https://github.com/gulkily/v3/pull/717) | No | No | Pending | Pending |
-| 7, 2, 2a, 3, 4 | Proposed | None | No | No | Pending | Pending |
+| 6 | Yes | [PR #717](https://github.com/gulkily/v3/pull/717) | 2026-12-21 | 2026-12-21 | Responsive | Pending |
+| 1 | Yes | [PR #717](https://github.com/gulkily/v3/pull/717) | 2026-12-21 | 2026-12-21 | Responsive | Pending |
+| 7 | Yes | [PR #718](https://github.com/gulkily/v3/pull/718) | No | No | Pending | Pending |
+| 2, 2a, 3, 4 | Proposed | None | No | No | Pending | Pending |
 | 5 | [Separate tracking](device_first_checklist.md) | See item 5 | See item 5 | See item 5 | See item 5 | See item 5 |
 
 ## Evidence and release checks
@@ -42,6 +43,26 @@ The [production measurements](page_timing/page_timing_one_shot.md#outcome) found
 On Ilya’s iPhone, open the board cold, then tap Recent, Tags and a thread. Repeat warm, signed in and out. Record π, source, failures and sample counts. Compare median and 95th percentile first-byte times on comparable live routes. Include search and the list API separately for the original feedback. Check actual label membership, order and pagination after changes.
 
 For the week-long goal, count fast Apache hits and PHP responses across the public route mix. Aim for 95% under one second to first byte. Separate service-worker and device hits. `Support/RequestTiming` logs only slow PHP responses, so its list cannot establish the percentage. For publishing, check a reply’s thread within 10 s and board within 60 s.
+
+### Production after PR 717
+
+Verified `/api/version` on zenmemes.com at `24ebe9810` before sampling, 2026-12-21 05:49 UTC. Three signed-out rounds, one GET at a time with a new curl connection for each. All 27 returned 200. First byte includes connection setup. The table shows medians in ms and the slowest first byte per route. A dash means that no comparable live HTML step was available.
+
+| Route | First byte | Slowest | PHP | Template | Fastmod | Candidate selection | Validation |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Home | 486 | 500 | — | — | — | — | — |
+| Threads | 471 | 523 | — | — | — | — | — |
+| Recent | 750 | 1,120 | 301 | 145 | 116 | 14 | 61 |
+| Tags | 613 | 694 | 155 | 71 | 52 | 6 | 29 |
+| Calendar | 764 | 855 | 234 | 57 | 145 | 16 | 82 |
+| Gallery | 592 | 634 | 105 | 45 | 58 | 6 | 29 |
+| One thread | 493 | 1,224 | — | — | — | — | — |
+| Search (`forum`) | 969 | 1,589 | 449 | 277 | 152 | 24 | 86 |
+| List API | 948 | 2,210 | — | — | — | — | — |
+
+Home and Threads served generated HTML without PHP timings. A natural thread miss took 1,224 ms to first byte, with 771 ms in PHP, 589 ms waiting for rendering and 100 ms publishing. The worker reported 389 ms of HTML and 82 ms for assets. The two subsequent hits took 493 and 484 ms. The list API has no HTML timing header.
+
+23 of 27 reached first byte under a second. Different host load and sparse samples prevent a causal comparison or a reliable p95. The phone report is qualitative. The week-long target and formal acceptance remain open. Validation cost more than candidate selection on these routes. Item 7 avoids both where possible before considering an index.
 
 ### Rendering evidence
 
@@ -120,5 +141,6 @@ Read at `00a583e17`. Recheck each area before its cycle. Use `Support/RequestTim
 - Pending request (not yet approved): an item for the roughly 47 render-blocking scripts per page.
 - 2026-12-21 UTC: Ilya requested “go ahead with first one-shot, please make an epic checklist so that we can keep track of this whole thing” and asked to keep all findings in the repo. This request authorized item 6. The order above proposes separating timing and selective lookups from the earlier joint draft. Future work needs its own authorization.
 - 2026-12-21 UTC: Ilya requested “please go ahead with next one”. Item 1 adds measurements. It leaves release, further optimizations, and the parent Step 3 revision pending.
+- 2026-12-21 UTC: Ilya deployed PR #717, reported “quite responsive. please proceed” and authorized item 7. The parent Step 3 draft remains separate.
 
 *— Codex · 2026-12-21 UTC*

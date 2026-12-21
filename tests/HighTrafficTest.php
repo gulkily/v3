@@ -40,9 +40,10 @@ final class HighTrafficTest
             $html = $cache->generate('/about/');
             $header = RequestTiming::beforeHeaders(['Content-Type: text/html']);
             foreach (['ht_render', 'hr_total', 'hr_php_startup', 'hr_capture', 'hr_prepare', 'hr_html', 'hr_assets',
-                'hr_validate', 'hr_tpl_page', 'hr_tpl_layout', 'hr_asset_hashes', 'hr_fastmod_tags', 'hr_fm_config'] as $name) {
+                'hr_validate', 'hr_tpl_page', 'hr_tpl_layout', 'hr_asset_hashes', 'hr_db_open'] as $name) {
                 assertStringContains($name . ';dur=', (string) $header);
             }
+            assertSame(false, str_contains((string) $header, 'hr_fastmod_tags'), 'About needs no derived labels');
             assertSame(false, str_contains($html, 'High-traffic timing: '));
             assertSame(false, str_contains($html, 'hr_total;dur='));
             RequestTiming::start($tmp, ['REQUEST_URI' => '/about/'], false, false);
