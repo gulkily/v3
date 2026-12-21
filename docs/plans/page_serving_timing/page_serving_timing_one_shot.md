@@ -6,7 +6,7 @@ Extended estimates: enabled
 **Cycle estimate: 0.32**
 
 Storage changes: none
-Status: Built and checked locally. Release and production acceptance pending.
+Status: [PR #717](https://github.com/gulkily/v3/pull/717) open. Production and iPhone checks pending.
 Branch: `perf/page-serving-timing` from `06393201f` after [feature flag reuse](../feature_flag_lookup/feature_flag_lookup_one_shot.md)
 Feedback: [PF-20261111-B26](../../feedback/items/PF-20261111-B26.txt), first visits, still awaiting production evidence
 Planning commit: `bacaf17da`
@@ -94,6 +94,8 @@ Review: Reused the existing timers, diagnostics and viewer surfaces. Updated the
 
 Next: Review items 6 and 1 for release. After authorized deployment repeat cold and warm visits on Ilya’s phone by role and source, including search and the list API separately. Production latency, label counts at host scale and the reported mobile conditions remain unverified. Disable Page timing to stop public reporting or revert the implementation to remove collection. No migration or purge required.
 
-Implementation commit: `c6cecfa25`. Verified the planning parent `bacaf17da`, feedback trailer, staged diff, whitespace and 55 relative links and anchors. No push, PR, merge or deployment.
+Implementation commit: `c6cecfa25`. Verified the planning parent `bacaf17da`, feedback trailer, staged diff, whitespace and 55 relative links and anchors.
+
+2026-12-21 UTC: Ilya requested “let’s do the pr, please”. Pushed the combined branch `perf/page-serving-timing` and opened [PR #717](https://github.com/gulkily/v3/pull/717) against `main` for items 6 and 1. Merge, deployment and acceptance remain pending.
 
 *— Codex · 2026-12-21 UTC*

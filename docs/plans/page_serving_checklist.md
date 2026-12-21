@@ -2,7 +2,7 @@
 
 ## Resume here
 
-Last session: 2026-12-21 UTC. Item 1 is built locally on `perf/page-serving-timing`, which includes [item 6](feature_flag_lookup/feature_flag_lookup_one_shot.md). See [measurements and checks](page_serving_timing/page_serving_timing_one_shot.md#local-measurements).
+Last session: 2026-12-21 UTC. [PR #717](https://github.com/gulkily/v3/pull/717) is open from `perf/page-serving-timing` to `main` for items 6 and 1. See [measurements and checks](page_serving_timing/page_serving_timing_one_shot.md#local-measurements).
 
 Next: Review items 6 and 1 for release. Compare production timings by route before selecting another fix. Locally, page content dominated Threads and Recent. File hashing accounted for much of layout time on all three sampled pages. Check item 2a first if this holds on the host. Item 7 remains a candidate where label work is significant. Each needs separate authorization.
 
@@ -30,8 +30,8 @@ Approver: Ilya. No delegation. This checklist records progress and gives no impl
 
 | Item | Built | PR | Merged | Deployed | Ilya checked | Accepted |
 | --- | --- | --- | --- | --- | --- | --- |
-| 6 | Local | None | No | No | Pending | Pending |
-| 1 | Local | None | No | No | Pending | Pending |
+| 6 | Yes | [PR #717](https://github.com/gulkily/v3/pull/717) | No | No | Pending | Pending |
+| 1 | Yes | [PR #717](https://github.com/gulkily/v3/pull/717) | No | No | Pending | Pending |
 | 7, 2, 2a, 3, 4 | Proposed | None | No | No | Pending | Pending |
 | 5 | [Separate tracking](device_first_checklist.md) | See item 5 | See item 5 | See item 5 | See item 5 | See item 5 |
 
