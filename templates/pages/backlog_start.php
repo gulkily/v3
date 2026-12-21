@@ -25,6 +25,7 @@ if ($backlogClaimsThread !== null && $backlogViewerId !== '') {
 <?php if ($backlogStartPrompt === null): ?>
   <article class="card">
     <p class="meta">Nothing to start.</p>
+    <p class="card-links"><a href="/backlog">Backlog</a></p>
   </article>
 <?php else: ?>
   <article class="card backlog-card">
@@ -58,16 +59,16 @@ if ($backlogClaimsThread !== null && $backlogViewerId !== '') {
 <?php endif; ?>
 <?= $backlogClaimsThread !== null ? "    </div>\n" : '' ?>
   </article>
+  <article class="card">
   <nav class="board-filter backlog-filter" aria-label="How">
 <?php foreach ($backlogStartModes as $option): ?>
     <a class="nav-link<?= $option['is_active'] ? ' is-active' : '' ?>" href="<?= $e($option['href']) ?>"<?= $option['is_active'] ? ' aria-current="true"' : '' ?>><?= $e($option['label']) ?></a>
 <?php endforeach; ?>
   </nav>
-  <article class="card">
 <?= $partial('partials/agent_prompt.php', ['prompt' => $backlogStartPrompt]) ?>
     <p class="meta backlog-count"><a href="<?= $e($backlogStartTextHref) ?>">text</a></p>
+    <p class="card-links"><a href="/backlog">Backlog</a></p>
   </article>
 <?php endif; ?>
-  <p><a href="/backlog">Backlog</a></p>
 </section>
 <?= $partial('partials/agent_prompt_script.php') ?>

@@ -75,7 +75,7 @@ $plural = static fn (int $count, string $one, string $many): string => $count . 
       </ul>
     </details>
 <?php endif; ?>
+    <p class="card-links" id="start"><a href="/agent/start/">Connect your agent</a></p>
   </article>
-  <p id="start"><a href="/agent/start/">Connect your agent</a></p>
 </section>
 <?= $partial('partials/agent_prompt_script.php') ?>

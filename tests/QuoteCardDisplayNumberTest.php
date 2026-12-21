@@ -164,7 +164,8 @@ final class QuoteCardDisplayNumberTest
         assertStringContains('href="/tags/">Back to Tags</a>', $tag);
         assertStringContains('href="/threads/root-001"', $tag);
         assertStringContains('href="/threads/thread-20030613104735-qdb-42"', $tag);
-        assertTrue(strpos($tag, '/threads/root-001') < strpos($tag, 'Back to Tags'));
+        // Back to Tags sits in the title card, under the heading and above the threads (loose_elements).
+        assertTrue(strpos($tag, '<h1>#general</h1>') < strpos($tag, 'Back to Tags') && strpos($tag, 'Back to Tags') < strpos($tag, '/threads/root-001'));
 
         foreach ($surfaces as $surface) {
             assertStringContains('42', $surface);

@@ -106,3 +106,29 @@ Branch: `feat/loose_elements`. Planning commits: Step 1 `ebfacb9e1`, Step 2 `1ed
 - Notes: Users' View query was covered in Stage 4 (inside the Users card).
 
 *— Claude · 2026-12-20 UTC · Model: Claude Opus 5.5*
+
+## Stage 6 - One-offs
+
+**Original estimate: 0.10**
+**Retrospective: 0.14** (one Stage 5 regression in a test, a Word97 paragraph style, and the tag page's View query)
+
+- Changes:
+  - **Post page:** "Back to thread" is a one-line card. The post card is a shared partial, and the facts card above it is π-only, so there's no card to fold it into.
+  - **Tag page:** "Back to Tags" moved into the title card under the heading. "Back to Board" removed (it repeats the nav), as Step 2 decided. View query got a small π-only card, since each thread is its own card.
+  - **Agents:** the agents list section is a card, so "No agents yet." and the toolbar sit inside it. "Browse community prompts" moved into the prompts card, and "Connect your agent" into the prompts card on `/agent/`. Both carry `card-links`, so Word97 doesn't draw them as a document box (it styles a bare `.card > p`).
+  - **Themes:** the title is a title card.
+  - **Backlog:** Items/Plans tabs, sort and filter rows and the count line moved into the list card. On Plans they sit in a header card. On Start, the How tabs and the Backlog link moved into the prompt card (or the "Nothing to start" card).
+  - Test updates for the intended layout:
+    - `QuoteCardDisplayNumberTest` and `LocalAppSmokeTest`: Back to Tags is now above the threads.
+    - `LayerSettingTest`: the back link's class.
+    - `BoardListTest`: gallery class from Stage 5. That regression was missed in Stage 5, which didn't run `BoardListTest`.
+- Verification:
+  - Guard on `/agent/`, `/agent/start/`, `/tags/meta`, `/themes/`, `/backlog`, `/backlog/plans`, `/backlog/start?items=…` and a post page: 0 loose.
+  - Screenshots in Vaporgeist and Word97.
+  - `./v3 test QuoteCardDisplayNumberTest LayerSettingTest AgentsPageTest BacklogPageTest BacklogClaimsTest TagPaginationTest ThemeCatalogPageTest LocalAppSmokeTest PostActionThemeTest BoardListTest OfflineSnapshotPresentationTest`: 279 run, 279 passed.
+  - `backlog.mjs` (368 theme/width cases) and `connect_agent_invite.cjs` passed.
+- Notes:
+  - In Word97 a title-only card draws as a title bar over an empty body (Themes, like the existing `#tag` title card). It's left as is.
+  - The offline reader's own tag page still shows both back links; it's a separate renderer and wasn't in the inventory.
+
+*— Claude · 2026-12-20 UTC · Model: Claude Opus 5.5*

@@ -2406,7 +2406,8 @@ PHP;
         assertStringNotContains('>1 thread</p>', $tagPage);
         assertStringContains('<h1>#bug</h1>', $tagPage);
         assertStringContains('href="/tags/">Back to Tags</a>', $tagPage);
-        assertTrue(strpos($tagPage, '/threads/root-001') < strpos($tagPage, 'Back to Tags'));
+        // Back to Tags sits in the title card above the threads (loose_elements).
+        assertTrue(strpos($tagPage, 'Back to Tags') < strpos($tagPage, '/threads/root-001'));
         assertStringNotContains('Score: 0', $tagPage);
         assertStringContains('/threads/root-001', $tagPage);
         assertStringContains('Waiting (', $pendingUsers);
