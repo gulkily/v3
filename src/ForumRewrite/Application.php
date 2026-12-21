@@ -1877,7 +1877,7 @@ final class Application
 
         $metadata = null;
         try {
-            $metadata = $this->readMetadata($this->pdo());
+            $metadata = \ForumRewrite\Support\RequestTiming::measure('rm_metadata', fn () => $this->readMetadata($this->pdo()));
         } catch (\Throwable $error) {
             if (ReadModelConnection::isLocked($error)) {
                 // A locked file is busy, not broken: show the busy page rather than rebuild.
@@ -1889,15 +1889,15 @@ final class Application
             $reason = 'metadata_unreadable';
         } elseif (($metadata['repository_root'] ?? null) !== $this->repositoryRoot) {
             $reason = 'repository_root_mismatch';
-        } elseif (!ReadModelMetadata::hasExpectedSchemaIdentity($metadata)) {
+        } elseif (!\ForumRewrite\Support\RequestTiming::measure('rm_schema', fn () => ReadModelMetadata::hasExpectedSchemaIdentity($metadata))) {
             $reason = 'schema_identity_mismatch';
         } elseif ($this->staleMarker()->exists()) {
             $reason = 'stale_marker';
         } elseif ($this->requireCurrentReadModel
-            && ($metadata['repository_head'] ?? null) !== ReadModelMetadata::repositoryHead($this->repositoryRoot)) {
+            && ($metadata['repository_head'] ?? null) !== \ForumRewrite\Support\RequestTiming::measure('rm_head', fn () => ReadModelMetadata::repositoryHead($this->repositoryRoot))) {
             $reason = 'repository_head_mismatch';
         } else {
-            $this->applyVerifiedAttributionFlag($metadata);
+            \ForumRewrite\Support\RequestTiming::measure('rm_attribution', fn () => $this->applyVerifiedAttributionFlag($metadata));
             return;
         }
 

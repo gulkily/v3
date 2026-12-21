@@ -121,7 +121,13 @@ Read model (used unchanged; adds a rebuild history). Feature flags (adds one). O
 
 ## Outcome
 
-Pending deploy and measurement on zenmemes.com.
+- 2026-12-20 23:59Z: deployed `42102d9` to zenmemes.com with the `claude` key (`quill.py deploy now --expect`).
+- First measurement from Claude's workspace (through its proxy, not signed in), one request each:
+  - `/` and `/threads/`: no Server-Timing, about 0.6 s to first byte. Apache serves these from the high-traffic static files without PHP.
+  - `/recent/`: total 2627 ms, `read_model_check` 441 ms; a second load total 5331 ms, `read_model_check` 1048 ms.
+  - `/tags/`: total 3738 ms, `read_model_check` 1065 ms. `/calendar/`: total 2276 ms, `read_model_check` 845 ms.
+  - `/api/read_model_status`: ready, no stale marker, no rebuild logged since the deploy, worker fresh. So the time is not rebuilds; `read_model_check` is slow on its own and most of `total` is after it.
+- Refinement (same cycle, plan said the step list would be refined while implementing): `read_model_check` split into `rm_metadata`, `rm_schema`, `rm_head`, `rm_attribution`, and a `template` step around page template rendering, so the next measurement says which part is slow.
 
 ## Verification (local)
 

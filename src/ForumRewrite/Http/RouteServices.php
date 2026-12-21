@@ -722,7 +722,7 @@ final class RouteServices
             // A profile known only from the hint cookie is not signed in yet: resume as for no profile.
             && ($pageData['viewerProfile'] === null || ($pageData['viewerProfile']['_authenticated_identity'] ?? true) === false);
 
-        return $this->renderer->renderPageTemplate(
+        return \ForumRewrite\Support\RequestTiming::measure('template', fn () => $this->renderer->renderPageTemplate(
             $pageTemplate,
             $pageData,
             $title,
@@ -730,7 +730,7 @@ final class RouteServices
             $scriptPaths,
             $this->routeSource,
             $publicAuthenticationResume,
-        );
+        ));
     }
 
     public function navigationState(string $activeSection): array
