@@ -1004,3 +1004,4 @@ and repair its navigation and affected references. See the
 - [Page serving](page_serving/page_serving_step2_feature_description.md) — staged: re-architect page serving after page_timing's measurements: one publisher that renders once when data changes and serves files, plus device-first taps; [checklist](page_serving_checklist.md) (Dec 2026).
 - [Reuse feature flag definitions](feature_flag_lookup/feature_flag_lookup_one_shot.md) — one-shot for [page serving](page_serving_checklist.md), item 6.
 - [Detailed rendering measurements](page_serving_timing/page_serving_timing_one_shot.md) — one-shot for [page serving](page_serving_checklist.md), item 1.
+- [Fastmod on demand](fastmod_on_demand/fastmod_on_demand_one_shot.md) — one-shot for [page serving](page_serving_checklist.md), item 7.
