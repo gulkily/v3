@@ -22,6 +22,9 @@ final class DiscoveriesPageController
     /** Characters of the lead's opening text, cut at a paragraph where possible. */
     private const OPENING_TEXT_LIMIT = 600;
 
+    /** What the composer opens with for a suggested question: who it helps, then the answer choices. */
+    private const QUESTION_OUTLINE = "Who it helps: \n\nA. \nB. \nC. ";
+
     /** @param \Closure(): DateTimeImmutable|null $clock */
     public function __construct(
         private readonly RouteServices $routeServices,
@@ -83,6 +86,7 @@ final class DiscoveriesPageController
                 'lead' => $lead,
                 'earlier' => $earlier,
                 'allHref' => '/tags/' . implode('+', $tags),
+                'suggestHref' => '/compose/thread?board_tags=' . Discoveries::QUESTION_TAG . '&body=' . rawurlencode(self::QUESTION_OUTLINE),
                 'zenHref' => $zenTags !== [] && $flags->isEnabled(FeatureFlagRegistry::ZEN_STRIP_ENABLED)
                     ? ($flags->isEnabled(FeatureFlagRegistry::IMAGE_GALLERY_ENABLED) ? '/gallery/?view=zen' : '/tags/' . implode('+', $zenTags))
                     : null,

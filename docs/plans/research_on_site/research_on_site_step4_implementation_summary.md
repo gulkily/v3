@@ -17,3 +17,9 @@ Branch: `feat/research-on-site`
   - In-scope refinement: the time comes from the posts, not the `activity` rows the plan named. An activity row is written only for whoever adds a tag first, so a guest's early tag would have hidden the approved member's. Posts also avoid matching display text.
   - Full rebuild and incremental update were not compared separately: both fill the same `posts` rows, and nothing new is stored.
   - Retrospective stage work: 0.10.
+
+## Stage 2 - Suggest a question
+
+- Changes: a "Suggest a question" link at the foot of the discoveries page, with one line on what makes a good one. It opens the composer with the `nextdiscovery` tag, "Who it helps:" and A, B, C.
+- Verification: `./v3 test DiscoveriesHomeTest` 8 of 8, following the link into the composer. Looked at in Chromium at 375 px in Gloss and Gloss Dark. A guest post with the tag, made on a local copy, showed on `/tags/nextdiscovery`.
+- Notes: a plain link, so it works without JavaScript. The link shows only while the discoveries page does. Retrospective stage work: 0.05.

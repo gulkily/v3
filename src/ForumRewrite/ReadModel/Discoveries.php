@@ -20,6 +20,8 @@ final class Discoveries
 {
     public const LEAD_SECONDS = 86400;
     public const LIMIT = 6;
+    /** Marks a thread as a question waiting for research (docs/agents/research_questions.md). */
+    public const QUESTION_TAG = 'nextdiscovery';
 
     /**
      * @param list<string> $tags lower-case tags, all required

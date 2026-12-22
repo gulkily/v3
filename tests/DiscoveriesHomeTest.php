@@ -32,6 +32,18 @@ final class DiscoveriesHomeTest
         });
     }
 
+    public function testSuggestAQuestionOpensTheComposerWithTheTagAndChoices(): void
+    {
+        $this->withSite('zenmemes', true, function (Application $application): void {
+            $home = $this->markup($this->render($application, '/'));
+            assertSame(1, preg_match('#href="(/compose/thread\?[^"]+)">Suggest a question</a>#', $home, $link));
+            $composer = $this->markup($this->render($application, html_entity_decode($link[1])));
+            assertStringContains('value="nextdiscovery"', $composer);
+            assertSame(1, preg_match('#<textarea[^>]*name="body"[^>]*>([^<]*)</textarea>#', $composer, $body));
+            assertStringContains("Who it helps: \n\nA. \nB. \nC. ", html_entity_decode($body[1]));
+        });
+    }
+
     public function testTheBoardStaysAtThreadsAndAChosenViewOrSort(): void
     {
         $this->withSite('zenmemes', true, function (Application $application): void {
