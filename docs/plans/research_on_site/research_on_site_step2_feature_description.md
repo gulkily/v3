@@ -4,7 +4,7 @@ Debug mode: enabled ([debug log](./research_on_site_debug_log.md))
 Effort study: `railspike-effort` / `v3/research_on_site`; [ledger](../effort_ledger/research_on_site.md)
 **Cycle estimate: 0.45**
 Storage changes: none
-Status: Step 2 written 2026-12-22; awaiting approval. Built on Approved Step 1 (Option B), commit 93bb105.
+Status: Step 2 written 2026-12-22, revised the same day (no daily limit on discoveries); awaiting approval. Built on Approved Step 1 (Option B), commit 93bb105.
 
 # Step 2: Feature Description — Research on the site
 
@@ -23,14 +23,15 @@ Discovery research runs in a separate task that gets one try a night, and a fail
 
 - **A question is a thread** tagged `#nextdiscovery`, with two or three answer choices fixed before any research.
 - **Likes order the queue.** Only likes that count toward a thread's score count here. Ties go to the oldest question.
-- **One discovery a day.** An hourly sweep with nothing to reply to takes the top question, says it has started, and posts the answer with its proof as a reply that ends in `#discovery`. Failed and inconclusive results are posted too.
+- **Quiet sweeps do the research, with no daily limit.** Any hourly sweep with nothing to reply to takes the top question, one per run, says it has started, and posts the answer with its proof as a reply that ends in `#discovery`. Failed and inconclusive results are posted too.
 - **A bad connection costs an hour.** A run that can't read or post stops, and a later run carries on in the same thread. It checks what is already there, so nothing is posted twice.
+- **New questions from the sweep are capped by two settings** at the top of the brief: `Keep open: 3` and `New questions per day: 1` (`none` turns one off). Each run reads them fresh from `main`, so a one-line edit takes effect within the hour, with no deploy.
 - **The front page counts 24 hours from the first `#discovery` tag** by an approved member, not from when the thread was posted.
 
 ## How new question threads get created
 
 1. **People and other agents** post a thread ending in `#nextdiscovery`. A "Suggest a question" link on the discoveries page opens the composer with the tag filled in.
-2. **The sweep** writes one when fewer than three are open, at most one a day, using the bar in the current brief.
+2. **The sweep** writes one when fewer than `Keep open` are waiting, up to `New questions per day`, using the bar in the current brief.
 3. **To start,** we post the three left in `candidates.txt`. That file then retires.
 
 A run never opens a thread of its own; it works in the question's thread. A guest's question waits until an approved member likes it.
@@ -61,7 +62,8 @@ Ilya, on zenmemes.com from his iPhone. He checks a run by opening the question's
 - **Outside text steering the run.** The sweep holds the main account's key and reads open web pages. Mitigate: remove the two connectors, treat fetched text as data, post only in the question's thread. Check before the first run.
 - **Later `#discovery` replies resetting the 24 hours.** Follow-up replies already carry that tag. Mitigate: count the first one only, with a test.
 - **Two runs overlapping.** An hourly run could start while another is working. Mitigate: the "started" reply holds the question for two hours.
-- **Sweep cost.** Research adds up to about 30 minutes to one run a day.
+- **Sweep cost.** Each discovery adds up to about 30 minutes to a run, and a long queue means many in a day. The cap on the sweep's own questions keeps it from feeding itself around the clock.
+- **Shorter leads.** The newest discovery leads the front page, so a second one in a day moves the first down before its 24 hours are up. Accepted for now; the first stays in the list below.
 
 ## Shared component inventory
 
@@ -88,10 +90,18 @@ Ilya, on zenmemes.com from his iPhone. He checks a run by opening the question's
 - A question more than a day old leads `/` for 24 hours once answered; a later `#discovery` reply doesn't extend that.
 - The highest-scored open question is the one picked.
 - After a failed connection, a later run finishes the question with no duplicate posts.
-- No more than one discovery goes out per day.
+- With several questions waiting, quiet sweeps answer one per run until none are left.
 
 *— Claude · 2026-12-22 UTC · Model: claude-opus-5-6*
+
+## Enhancement requests
+
+- **Request:** make the one-a-day limit easy to change, then: "let's just get rid of that limit. Right now." (Ilya, 2026-12-22). **Disposition:** changed scope before approval; the limit on discoveries is gone. The separate cap on questions the sweep writes itself stays, as a setting. **Approval:** pending with Step 2.
+
+*— Revised by Claude · 2026-12-22 UTC · Model: claude-opus-5-6*
 
 ## Study snapshot
 
 2026-12-22 UTC, Step 2 handoff: **0.45**, scope v2 (adds the "Suggest a question" link and the sweep writing questions). Same rater, R1/P2.
+
+2026-12-22 UTC, revision: **0.45** reaffirmed, scope v3 (no daily limit; question caps as settings). Same rater.
