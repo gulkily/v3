@@ -1,10 +1,10 @@
-> **Feature plan:** [Step 1](./research_on_site_step1_solution_assessment.md) · [Step 2](./research_on_site_step2_feature_description.md) · [Step 3](./research_on_site_step3_development_plan.md)
+> **Feature plan:** [Step 1](./research_on_site_step1_solution_assessment.md) · [Step 2](./research_on_site_step2_feature_description.md) · [Step 3](./research_on_site_step3_development_plan.md) · [Step 4](./research_on_site_step4_implementation_summary.md)
 
 Debug mode: enabled ([debug log](./research_on_site_debug_log.md))
 Effort study: `railspike-effort` / `v3/research_on_site`; [ledger](../effort_ledger/research_on_site.md). Extended estimates: enabled.
 **Cycle estimate: 0.55**
 Storage changes: none
-Status: Step 3 written 2026-12-22, revised the same day (question grades); awaiting approval. Built on Approved Step 2, commit 52cd452.
+Status: Approved Step 3 (2026-12-22, as revised with question grades). Built on Approved Step 2, commit 52cd452.
 
 # Step 3: Development Plan — Research on the site
 
@@ -137,7 +137,7 @@ Example, the three leftover questions (one rater, Claude):
 
 ## Enhancement requests
 
-- **Request:** include the topic rubric (actionable, unique, engaging, invites discussion; answerable welcome but not required), graded 0 to 1 (Ilya, 2026-12-22). **Disposition:** changed scope before approval, added above and in Stages 2 to 4. **Approval:** pending with Step 3.
+- **Request:** include the topic rubric (actionable, unique, engaging, invites discussion; answerable welcome but not required), graded 0 to 1 (Ilya, 2026-12-22). **Disposition:** changed scope before approval, added above and in Stages 2 to 4. **Approval:** approved with Step 3.
 
 *— Revised by Claude · 2026-12-22 UTC · Model: claude-opus-5-6*
 

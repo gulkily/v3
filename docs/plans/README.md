@@ -1006,4 +1006,4 @@ and repair its navigation and affected references. See the
 - [Reuse feature flag definitions](feature_flag_lookup/feature_flag_lookup_one_shot.md) — one-shot for [page serving](page_serving_checklist.md), item 6.
 - [Detailed rendering measurements](page_serving_timing/page_serving_timing_one_shot.md) — one-shot for [page serving](page_serving_checklist.md), item 1.
 - [Fastmod on demand](fastmod_on_demand/fastmod_on_demand_one_shot.md) — one-shot for [page serving](page_serving_checklist.md), item 7.
-- [Research on the site](research_on_site/research_on_site_step1_solution_assessment.md) — staged: discovery questions become threads people vote on, and the hourly sweep researches the top one in its thread; follows nightly_discovery_run in the [Discoveries checklist](discoveries_checklist.md) (Dec 2026).
+- [Research on the site](research_on_site/research_on_site_step4_implementation_summary.md) — staged: discovery questions become threads people vote on, and the hourly sweep researches the top one in its thread; follows nightly_discovery_run in the [Discoveries checklist](discoveries_checklist.md) (Dec 2026).

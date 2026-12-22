@@ -87,7 +87,7 @@ final class PresentationProfileMatrixTest
         try {
             $library = $this->render($application, '/agent/');
             assertStringContains('href="/compose/thread?board_tags=prompt">Share a prompt</a>', $library);
-            assertStringContains('<p id="start"><a href="/agent/start/">Connect your agent</a>', $library);
+            assertStringContains('<p class="card-links" id="start"><a href="/agent/start/">Connect your agent</a>', $library);
             assertTrue(!str_contains($library, 'id="agent-prompt-introduce"'));
 
             $page = $this->render($application, '/agent/start/');

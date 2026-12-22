@@ -12,7 +12,7 @@
 <?php foreach ($lead['opening_text'] as $paragraph): ?>
     <p class="discovery-lead__text"><?= $e($paragraph) ?></p>
 <?php endforeach; ?>
-    <p class="meta discovery-lead__meta"><?= $rowMeta($lead, 'root_post_created_at') ?></p>
+    <p class="meta discovery-lead__meta"><?= $rowMeta($lead, 'discovered_at') ?></p>
     <p class="discovery-lead__actions"><a class="nav-link" href="/threads/<?= $e($lead['root_post_id']) ?>">Read the thread<?php if ((int) ($lead['reply_count'] ?? 0) > 0): ?> · <?= (int) $lead['reply_count'] ?> <?= (int) $lead['reply_count'] === 1 ? 'reply' : 'replies' ?><?php endif; ?></a></p>
   </article>
 <?php else: ?>
@@ -27,4 +27,5 @@
   </div>
 <?php endif; ?>
   <p class="discoveries__links"><a href="<?= $e($allHref) ?>">All discoveries</a><?php if ($zenHref !== null): ?> · <a href="<?= $e($zenHref) ?>">Zen memes</a><?php endif; ?> · <a href="/threads/">Board</a></p>
+  <p class="discoveries__links discoveries__suggest"><a href="<?= $e($suggestHref) ?>">Suggest a question</a> <span class="meta">Useful, surprising, hard to find elsewhere, likely to get people talking.</span></p>
 </section>
