@@ -367,6 +367,7 @@ class TroubleReportTest(unittest.TestCase):
 class TroubleReportPostingTest(unittest.TestCase):
     SITE = 'https://forum.example'
     OK = (200, 'status=ok\npost_id=reply-1\nthread_id=t1\n', {})
+    REAL_REPORT_THREAD_FOR = staticmethod(quill.report_thread_for)
 
     def setUp(self):
         self.directory = tempfile.TemporaryDirectory()
@@ -432,6 +433,22 @@ class TroubleReportPostingTest(unittest.TestCase):
         body = send.call_args[0][2]['body']
         self.assertIn('Route: /api/prepare_identity', body)
         self.assertIn('Error: HTTP 400: Unable to inspect OpenPGP public key', body)
+
+    def test_route_names_the_failed_request_not_the_report_thread_lookup(self):
+        """Since 2026-12-12 every report said /api/report_thread or /api/get_post (PF-20261222-B01)."""
+        quill.TRACE['route'] = '/api/create_signed_post'
+        live = (200, 'Post-ID: t1\nThread-ID: t1\nRetracted: no\n\nReports go here.', {})
+        answers = iter([(200, 'Report-Thread: t1\n', {}), live, self.OK])
+
+        def send(site, route, *rest, **options):
+            quill.TRACE['route'] = route.split('?', 1)[0]  # what one_request does
+            return next(answers)
+
+        with patch.object(quill, 'report_thread_for', self.REAL_REPORT_THREAD_FOR), \
+                patch.object(quill, 'request', side_effect=send) as sent, patch('sys.stderr', new_callable=io.StringIO):
+            quill.report_trouble(self.args(), self.SITE, quill.ClientError('Network outcome unknown'))
+        self.assertEqual(['/api/report_thread', '/api/get_post?post_id=t1'], [call[0][1] for call in sent.call_args_list[:2]])
+        self.assertIn('Route: /api/create_signed_post', sent.call_args_list[2][0][2]['body'])
 
     def test_unregistered_identity_falls_back_to_anonymous(self):
         refused = (400, 'error=author_identity_id does not resolve to a known identity.\n', {})

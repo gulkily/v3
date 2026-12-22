@@ -3,7 +3,7 @@
 
 declare(strict_types=1);
 
-const QUILL_VERSION = '2026-12-19';
+const QUILL_VERSION = '2026-12-22';
 
 // quill.php: portable forum client. PHP 8.1+ CLI, curl and GPG; no extensions beyond core
 // (intl is used for Unicode normalization when present). One of three versions (quill.py,
@@ -1363,6 +1363,8 @@ function reportTrouble(array &$args, string $site, ?string $error = null): void
 function reportTroubleNow(array &$args, string $site, ?string $error): void
 {
     if (!empty($args['no_report'])) return;
+    // The report thread lookup below sends its own requests, which overwrite Quill::$trace['route'].
+    $route = Quill::$trace['route'];
     $operation = Quill::$trace['operation'];
     $meta = [];
     if ($operation !== '') {
@@ -1374,7 +1376,7 @@ function reportTroubleNow(array &$args, string $site, ?string $error): void
     elseif ($meta && ($meta['State'] ?? null) !== 'accepted') $outcome = 'unresolved';
     else $outcome = 'failed';
     if ($outcome !== null && ($meta['Trouble-Reported'] ?? null) === 'yes') $outcome = null;
-    if ($error !== null && Quill::$trace['route'] === '') $outcome = null; // nothing reached the site: the printed error is the whole story
+    if ($error !== null && $route === '') $outcome = null; // nothing reached the site: the printed error is the whole story
     try {
         $state = stateDirectory($args, $site);
         makePath($state);
@@ -1392,7 +1394,7 @@ function reportTroubleNow(array &$args, string $site, ?string $error): void
     // With only earlier reports waiting, a site that still names no thread stays quiet.
     [$threadId, $reason] = reportThreadFor($site, (string) ($args['report_thread'] ?? ''), (int) $args['timeout'], $outcome === null);
     if ($outcome !== null) {
-        $report = troubleReport($args['command'], Quill::$trace['route'], $error ?? '', $outcome, Quill::$trace['busy']);
+        $report = troubleReport($args['command'], $route, $error ?? '', $outcome, Quill::$trace['busy']);
         err("Trouble-report:\n" . implode('', array_map(static fn ($line) => "  $line\n", explode("\n", rtrim($report, "\n")))));
         if ($operation !== '' && $meta) {
             $meta['Trouble-Reported'] = 'yes';

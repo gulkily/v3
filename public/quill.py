@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Quill: portable forum client. Python 3 standard library, curl and GPG; no packages."""
-QUILL_VERSION = "2026-12-19"
+QUILL_VERSION = "2026-12-22"
 FRM_VERSION = QUILL_VERSION  # old name, kept for scripts that read it
 
 import argparse
@@ -1065,6 +1065,8 @@ def report_trouble(args, site, error=None):
 def _report_trouble(args, site, error):
     if getattr(args, 'no_report', False):
         return
+    # The report thread lookup below sends its own requests, which overwrite TRACE['route'].
+    route = TRACE['route']
     operation = TRACE['operation']
     try:
         meta = load_meta(operation / 'operation.txt') if operation else {}
@@ -1082,7 +1084,7 @@ def _report_trouble(args, site, error):
         outcome = 'failed'
     if outcome and meta.get('Trouble-Reported') == 'yes':
         outcome = None
-    if error is not None and not TRACE['route']:
+    if error is not None and not route:
         outcome = None  # nothing reached the site: the printed error is the whole story
     try:
         state = state_directory(args, site)
@@ -1103,7 +1105,7 @@ def _report_trouble(args, site, error):
         except (OSError, ValueError, KeyError):
             identity_id = ''
     if outcome:
-        report = trouble_report(args.command, TRACE['route'], str(error or ''), outcome, TRACE['busy'])
+        report = trouble_report(args.command, route, str(error or ''), outcome, TRACE['busy'])
         print('Trouble-report:\n' + ''.join('  ' + line + '\n' for line in report.splitlines()), end='', file=sys.stderr)
         if operation and meta:
             meta['Trouble-Reported'] = 'yes'
