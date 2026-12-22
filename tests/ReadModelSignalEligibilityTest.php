@@ -68,6 +68,51 @@ final class ReadModelSignalEligibilityTest
         }
     }
 
+    public function testSignalActorsListEachUsernameOnce(): void
+    {
+        $fixture = new RebuildHistoryFixture(0);
+        try {
+            $this->writeReaction($fixture, 'thread-labels', 't1', 'root-001', 'like', self::APPROVED, '2026-06-01T00:00:01Z');
+            $this->writeReaction($fixture, 'post-reactions', 'p1', 'reply-001', 'like', self::APPROVED, '2026-06-01T00:00:02Z');
+            $fixture->git('add', '.');
+            $fixture->git('commit', '-qm', 'reactions');
+            $databasePath = $fixture->root . '/model.sqlite';
+            (new ReadModelBuilder($fixture->repository, $databasePath, new CanonicalRecordRepository($fixture->repository)))->rebuild();
+            $pdo = new PDO('sqlite:' . $databasePath);
+            $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+
+            // A second approved key under the same username (one person, two devices) and a
+            // third key with no profile, each liking the thread and the reply.
+            $second = 'openpgp:dddddddddddddddddddddddddddddddddddddddd';
+            $loose = 'openpgp:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee';
+            $columns = array_column($pdo->query('PRAGMA table_info(profiles)')->fetchAll(PDO::FETCH_ASSOC), 'name');
+            $profile = $pdo->query("SELECT * FROM profiles WHERE identity_id = '" . self::APPROVED . "'")->fetch(PDO::FETCH_ASSOC);
+            $profile['identity_id'] = $second;
+            $profile['profile_slug'] = 'openpgp-dddddddddddddddddddddddddddddddddddddddd';
+            $pdo->prepare('INSERT INTO profiles (' . implode(', ', $columns) . ') VALUES (' . implode(', ', array_fill(0, count($columns), '?')) . ')')
+                ->execute(array_map(static fn (string $column) => $profile[$column], $columns));
+            $tagColumns = array_column($pdo->query('PRAGMA table_info(viewer_tags)')->fetchAll(PDO::FETCH_ASSOC), 'name');
+            foreach ([['thread-labels', 'root-001'], ['post-reactions', 'reply-001']] as [$family, $target]) {
+                $row = $pdo->query("SELECT * FROM viewer_tags WHERE record_family = '{$family}' AND target_id = '{$target}' AND tag = 'like'")->fetch(PDO::FETCH_ASSOC);
+                foreach ([$second, $loose] as $identity) {
+                    $copy = $row;
+                    $copy['author_identity_id'] = $identity;
+                    $pdo->prepare('INSERT INTO viewer_tags (' . implode(', ', $tagColumns) . ') VALUES (' . implode(', ', array_fill(0, count($tagColumns), '?')) . ')')
+                        ->execute(array_map(static fn (string $column) => $copy[$column], $tagColumns));
+                }
+            }
+
+            $username = (string) $profile['username'];
+            $actors = SignalActors::load($pdo, 'root-001', ['root-001', 'reply-001']);
+            assertSame(['eeeeeeee', $username], array_column($actors['thread_likes'], 'username'));
+            assertSame(['eeeeeeee', $username], array_column($actors['posts']['reply-001']['like'], 'username'));
+            // A key with no profile sorts first (no username); the username's first key supplies the link.
+            assertSame(self::APPROVED, $actors['posts']['reply-001']['like'][1]['identity_id']);
+        } finally {
+            $fixture->remove();
+        }
+    }
+
     public function testIncrementalReactionWritesMatchRebuildEligibility(): void
     {
         $fixture = new RebuildHistoryFixture(0);
