@@ -44,6 +44,11 @@ Branch: `feat/research-on-site`
   - A third start posts an inconclusive answer, so one stubborn question can't hold the queue.
   - Retrospective stage work: 0.12.
 
+## Checks before the pull request
+
+- Smoke set plus the new, changed and docs tests: 599 run, 596 passed, 3 failed. The same three failed on the base commit `1b3c03e`. The full suite was not run.
+- All three are fixed in their own commit and pass: `DocsPublicationFlowTest` (two tests) copied the app without `resources/`, which now holds `nav.txt`; `PresentationProfileMatrixTest` expected the markup from before the loose-elements change.
+
 ## Stage 5 - Go live with one question
 
 Not started. It needs this branch merged and deployed, and Ilya to remove the Claude Docs and Google Drive connectors from the sweep. The two reported failures (a 429 on posting, a reset on reading) are covered by script tests and the stop-and-resume walkthrough; the full replay stays open for this stage.
