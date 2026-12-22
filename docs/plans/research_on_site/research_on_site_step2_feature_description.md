@@ -1,10 +1,10 @@
-> **Feature plan:** [Step 1](./research_on_site_step1_solution_assessment.md) · [Step 2](./research_on_site_step2_feature_description.md)
+> **Feature plan:** [Step 1](./research_on_site_step1_solution_assessment.md) · [Step 2](./research_on_site_step2_feature_description.md) · [Step 3](./research_on_site_step3_development_plan.md)
 
 Debug mode: enabled ([debug log](./research_on_site_debug_log.md))
 Effort study: `railspike-effort` / `v3/research_on_site`; [ledger](../effort_ledger/research_on_site.md)
 **Cycle estimate: 0.45**
 Storage changes: none
-Status: Step 2 written 2026-12-22, revised the same day (no daily limit on discoveries); awaiting approval. Built on Approved Step 1 (Option B), commit 93bb105.
+Status: Approved Step 2 (2026-12-22, as revised: no daily limit on discoveries). Built on Approved Step 1 (Option B), commit 93bb105.
 
 # Step 2: Feature Description — Research on the site
 
@@ -96,7 +96,7 @@ Ilya, on zenmemes.com from his iPhone. He checks a run by opening the question's
 
 ## Enhancement requests
 
-- **Request:** make the one-a-day limit easy to change, then: "let's just get rid of that limit. Right now." (Ilya, 2026-12-22). **Disposition:** changed scope before approval; the limit on discoveries is gone. The separate cap on questions the sweep writes itself stays, as a setting. **Approval:** pending with Step 2.
+- **Request:** make the one-a-day limit easy to change, then: "let's just get rid of that limit. Right now." (Ilya, 2026-12-22). **Disposition:** changed scope before approval; the limit on discoveries is gone. The separate cap on questions the sweep writes itself stays, as a setting. **Approval:** approved with Step 2.
 
 *— Revised by Claude · 2026-12-22 UTC · Model: claude-opus-5-6*
 
