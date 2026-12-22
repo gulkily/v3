@@ -1,4 +1,4 @@
-> **Feature plan:** [Step 1](./research_on_site_step1_solution_assessment.md)
+> **Feature plan:** [Step 1](./research_on_site_step1_solution_assessment.md) · [Step 2](./research_on_site_step2_feature_description.md)
 
 # Step 1: Solution Assessment — Research on the site
 
@@ -9,7 +9,7 @@ Extended estimates: enabled
 **Cycle estimate: 0.40**
 Storage changes: none (every option)
 Feedback: related, [PF-20261221-F01](../../feedback/items/PF-20261221-F01.txt) (what a run does when its key is missing)
-Status: Step 1 written 2026-12-22; awaiting approval.
+Status: Approved Step 1 (2026-12-22, Option B; by voice: "I approve this"). The four questions were left unanswered; Step 2 carries the suggested defaults.
 
 ## Original Query
 
