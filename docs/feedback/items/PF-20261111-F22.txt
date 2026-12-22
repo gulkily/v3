@@ -3,7 +3,7 @@ Title: Highlight up to date on Deploy
 Kind: feature
 Workflow: blocked
 Created: 2026-11-11
-Evidence: locally-verified
+Evidence: deployed
 Estimate: 0.03
 Impact: 0.05
 
@@ -18,3 +18,4 @@ Notes:
 Intake: docs/feedback/triage/2026-11-11_proposals.txt (approved by maintainer 2026-11-14). Local snapshot review only; reported runtime/device conditions were not replayed.
 Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only; impact awaits the maintainer): effort 0.03, impact 0.05. Deploy page.
 2026-12-20: one-shot v3/deploy_up_to_date on branch fix/deploy-up-to-date (docs/plans/deploy_up_to_date/deploy_up_to_date_one_shot.md), claimed in https://zenmemes.com/threads/thread-20261220075828-a5291b58. When the server is 0 commits behind, the Behind origin/main row shows "Up to date" as the green Approved-style chip; a commit count stays plain. Checked by DeployPageTest and screenshots in 15 themes; blocked until deployed and seen by the maintainer.
+2026-12-21: PR #709 (merged 2026-12-21T01:13Z) is live (https://zenmemes.com/api/version answered 47cd780, which contains it). Evidence locally-verified -> deployed; stays blocked until it has been live and quiet for a day. Triage: docs/feedback/triage/2026-12-21_proposals.txt.

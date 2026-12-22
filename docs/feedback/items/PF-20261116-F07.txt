@@ -3,7 +3,7 @@ Title: Move a guest or unsigned post onto an identity
 Kind: feature
 Workflow: blocked
 Created: 2026-11-16
-Evidence: locally-verified
+Evidence: deployed
 Estimate: 0.4
 Impact: 0.3
 
@@ -24,3 +24,4 @@ Open questions for Step 1: what proves the post belongs to the claimant (a guest
 Related: PF-20261116-B01 (the guest fallback that led here); docs/reference/agent_api.md, "Repairing a post".
 Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only; impact awaits the maintainer): effort 0.4, impact 0.3. Agents post as guest by design; needs a fix path.
 2026-12-20: one-shot guest_post_author on feat/guest_post_author (record docs/plans/guest_post_author/guest_post_author_one_shot.md). Maintainer decisions: directive word `author:`, operators only, a signed move counts as verified. Verified locally; awaiting PR review, merge, deployment and turning on FORUM_POST_AUTHOR_DIRECTIVE_ENABLED.
+2026-12-21: PR #712 (merged 2026-12-21T01:13Z) is live (https://zenmemes.com/api/version answered 47cd780, which contains it). Evidence locally-verified -> deployed; stays blocked until FORUM_POST_AUTHOR_DIRECTIVE_ENABLED is on and a guest post has been moved on the site (the nightly discovery guest copies in Agent Accessibility are a first candidate, reply-20261220232928-c7236a88). Triage: docs/feedback/triage/2026-12-21_proposals.txt.

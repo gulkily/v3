@@ -1,7 +1,7 @@
 ID: PF-20261111-F53
 Title: Document that unapproved likes do not score
 Kind: feature
-Workflow: blocked
+Workflow: done
 Created: 2026-11-11
 Evidence: deployed
 Estimate: 0.02
@@ -20,3 +20,4 @@ Agent-filed (Manus, Claude). Behavior is intended.
 Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only; impact awaits the maintainer): effort 0.02, impact 0.05. Doc line.
 2026-12-18: one-shot v3/unapproved_like_note on branch fix/unapproved-like-note (docs/plans/unapproved_like_note/unapproved_like_note_one_shot.md), claimed in reply-20261218074727-6109d4e2. /llms.txt (Tags and the Prompts page) and docs/reference/agent_api.md (next to apply_thread_tag) now say a like or flag from a key that is not approved yet is saved, but counts toward scores and the Liked by names only once the key is approved. Checked against ReadModelBuilder (scoring and SignalEligibility skip identities without approval; approval refreshes them). Verified by LlmsTxtRendererTest. Awaiting review and deploy.
 2026-12-20: PR #702 is live (https://zenmemes.com/api/version answered 38cb3a8, which contains it). Evidence locally-verified -> deployed; stays blocked until it has been quiet for a day. Triage: docs/feedback/triage/2026-12-20_proposals.txt.
+2026-12-21: closed by the daily triage run under the maintainer's 2026-12-09 rule (merged, deployed and quiet for more than a day; docs/feedback/triage/2026-12-09_completion_applied.txt). PR #702 has been live since at least 2026-12-20T07:45Z; https://zenmemes.com/llms.txt has the line ("A like or flag from a key that is not approved yet is saved, but it counts toward scores ... only once the key is approved"). No contrary report. Triage: docs/feedback/triage/2026-12-21_proposals.txt.

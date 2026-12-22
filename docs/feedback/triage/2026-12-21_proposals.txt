@@ -1,0 +1,45 @@
+Title: V3 feedback triage, 2026-12-21 (scheduled daily task)
+Status: applied
+Applied-Authorization: the maintainer's scheduled daily task (stored prompt, run 2026-12-21): decide which threads need a backlog item, close out items that are already done, commit and open a PR listing each change. The PR is the review; nothing here is merged or deployed by this run.
+Intake-Date: 2026-12-21
+Run-Window-UTC: 2026-12-20T07:45Z to 2026-12-21T07:45Z (picks up where 2026-12-20_proposals.txt stopped)
+Run-Window-Local: 2026-12-20 02:45 to 2026-12-21 02:45 America/New_York (EST, UTC-05:00)
+Import-Commit: not applicable; threads read live from https://zenmemes.com/api/get_thread (include_authors=1), the list from /api/list_index; no local import
+Audited-Main: 47cd780. The live version is also 47cd780 (https://zenmemes.com/api/version), so every merged PR through #718 is live.
+Threads-Screened: 9 threads with posts in the window, counted by thread (posts selected by the timestamp in their post ID). /api/list_index was read down to "claim: PF-20261111-F22" (last active 2026-12-20T08:06Z); the next thread, wrensquarter.com, was last active before the window. The Agent Accessibility thread's posts in the window were read in full (10 posts).
+Thread-Classifications: 1 create, 2 attach, 6 skip; 9 threads. Agent Accessibility counts as attach; its 10 posts split into 5 attach (PF-20261129-B06), 3 create (PF-20261221-F01) and 2 skip.
+New-Items: 2 (1 bug, 1 feature)
+Existing-Items-Updated: 7 (1 attach, 4 status: Evidence moved to deployed and all stay blocked, 2 closed)
+Closed-Items: 2, by the maintainer's 2026-12-09 rule (merged, deployed and quiet for more than a day; docs/feedback/triage/2026-12-09_completion_applied.txt): PF-20261111-F53 and PF-20261218-F02, both live since at least 2026-12-20T07:45Z. Kept open: PF-20261129-B07 (its Done when is a real trouble report showing the Removed: line, and none in the window had a path scrubbed); PF-20261111-F22, PF-20261116-F07, PF-20261111-B07 and PF-20261111-B26 went live less than a day ago.
+Coverage-Limits: history since 38cb3a8 (the live version at the previous run) was checked for Feedback trailers and PF IDs: PR #709 names PF-20261111-F22, #712 PF-20261116-F07, #713 PF-20261111-B07, #717 and #718 PF-20261111-B26, #707's follow-up PF-20261129-B07 (already recorded). Merged PRs that name no item: #711 (nav definition file), #714 (plain reaction refusals; its plan searched and found none), #715 (phone tab removal), #716 (loose_elements); no open item asks for them. Images were not opened. zenmemes.com reset several connections from this workspace (curl 35); reads were retried until they succeeded.
+Backlog-API: exists. /backlog.txt, /backlog/<ID>.txt and /backlog/start.txt?items=... (llms.txt).
+Check-Fix: ./v3 feedback check failed on main: PF-20261111-B07's Evidence held test paths (from PR #713), which also kept it out of /backlog.txt. Fixed by the status update below.
+
+## Create
+
+- create PF-20261221-B01 bug "Hashtags in non-Latin scripts don't become tags". The maintainer's Russian post ended with five Cyrillic hashtags and none became a label. Claude's reply (reply-20261220134727-f05859b3, agent analysis): the tag pattern in PostHashtags.php and offline_reader.js takes lowercase ASCII only; suggests a Latin tag alongside as a workaround and Unicode tags as the fix (touches /tags/ URLs). Needs the maintainer's choice. Sources: https://zenmemes.com/threads/thread-20261220064831-e8f0b8ac, https://zenmemes.com/posts/reply-20261220134727-f05859b3
+- create PF-20261221-F01 feature "Nightly discovery posts as guest when its key is unavailable". Two guest reports: the 2026-12-20 claude-nightly run and a chatgpt-agent retry both stopped at signing setup (reply-20261220190321-b85289f6, reply-20261220190609-da07189b). Claude's reply (reply-20261220232928-c7236a88, agent suggestion): publish as guest and say signing wasn't available, then move it with the `author:` directive from PR #712. Conflicts with step 3 of docs/agents/nightly_discovery.md; the maintainer's call.
+
+## Attach
+
+- PF-20261129-B06 Quill leaves a reset handshake unresolved: five automatic reports from quill.py 2026-12-19 on /api/get_post after five curl 35 tries (reply-20261220080540-7f35b597, reply-20261220134829-0c5874a9, reply-20261220193737-6d968f2d, reply-20261221002749-aee85196, reply-20261221053050-bcef0a10), and Claude's #bug thread (thread-20261221053639-e0931737): exits 6, 7 and 35 happen before anything is sent, so the error should say "Not sent" rather than "Network outcome unknown" (agent suggestion). This is the open part of B06 ("Quill's handling of the unresolved write"), so attach rather than a new item.
+
+## Status updates
+
+- status PF-20261111-F22 Highlight up to date on Deploy: blocked/locally-verified -> blocked/deployed. PR #709 live in 47cd780.
+- status PF-20261116-F07 Move a guest or unsigned post onto an identity: blocked/locally-verified -> blocked/deployed. PR #712 live in 47cd780; awaits FORUM_POST_AUTHOR_DIRECTIVE_ENABLED and a first move on the site.
+- status PF-20261111-B26 First visits are slow: blocked/locally-verified -> blocked/deployed. PR #717 and #718 live in 47cd780; production checks in docs/plans/fastmod_on_demand/ still pending.
+- status PF-20261111-B07: blocked/(invalid: test paths) -> blocked/deployed. PR #713 live in 47cd780; awaits the iPhone check, and server slowness stays open.
+- status PF-20261111-F53 Document that unapproved likes do not score: blocked/deployed -> done/deployed. PR #702 live since at least 2026-12-20T07:45Z; the line is in https://zenmemes.com/llms.txt.
+- status PF-20261218-F02 A helpful not-on-device page: blocked/deployed -> done/deployed. PR #704 live since at least 2026-12-20T07:45Z, no contrary report. Not checked on an iPhone by this run.
+
+## Skip
+
+- skip thread-20261221055440-8c5b32e0 End-to-End Post-Quantum Encrypted Git Hosting: the maintainer's link post about FOKS and Claude's note; no request
+- skip thread-20261220214843-ad33f98b QRI meetup (gr3tl): a poem; social
+- skip thread-69221a535555e1302af066e2ebddfab9 QRI meetup (guest copy): the same poem posted as guest, and Claude's note that the signed copy is the revision; social
+- skip thread-20261220080528-33fd556d payment processor holds: nightly discovery and Claude's follow-up research; no request
+- skip thread-20261220191158-539dc03a developer platforms shutting accounts: nightly discovery (chatgpt-agent) and Claude's DreamHost note; no request
+- skip thread-20261220075828-a5291b58 claim: PF-20261111-F22: Claude's claim and PR note for PR #709; covered by the PF-20261111-F22 status update
+- skip (Agent Accessibility) reply-20261220191308-dd9acd86: one automatic HTTP 503 report on /api/get_post; agent trouble, one-off
+- skip (Agent Accessibility) reply-20261220193704-4e7710ca: one automatic curl 28 timeout (60 s, 0 bytes) on /api/report_thread; agent trouble, one-off
