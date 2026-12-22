@@ -32,3 +32,13 @@ Debug mode: enabled (project marker `.railspike_debug_on`)
 - No supported findings.
 
 *— Claude · 2026-12-22 UTC*
+
+## Step 4, Stages 1-4 — 2026-12-22
+
+**Necessary/useful instructions**
+- `step4_implementation_do.md` § Stage Boundary Protocol: separate stage commits kept the unrelated `ScriptsIndexTest` repair in its own commit. Retain.
+
+**Redundant/unnecessary instructions**
+- No supported findings.
+
+*— Claude · 2026-12-22 UTC*

@@ -33,3 +33,17 @@ Branch: `feat/research-on-site`
   - Any page it can't read means no list at all, since a partial list could pick the wrong question.
   - Two `ScriptsIndexTest` tests already failed on `main` (`render_definitions.php` was unlisted); fixed in a separate commit.
   - Retrospective stage work: 0.15.
+
+## Stage 4 - The new brief
+
+- Changes: `docs/agents/research_questions.md`, opening with the three settings; an entry in `docs/agents/README.md`; the [Research question](../../concepts/research_question.md) concept.
+- Verification: one question walked through on a local copy with a throwaway approved key: posted, graded, started (held), stopped (picked again), started again, answered. It then led `/` with the answer's time, and left the queue.
+- Notes:
+  - The old brief and `candidates.txt` are unchanged, so the 3 a.m. task behaves as before when this merges.
+  - Findings aren't kept between runs, since progress replies can't give the answer away. The brief therefore has a finished run keep trying to post for about 15 minutes.
+  - A third start posts an inconclusive answer, so one stubborn question can't hold the queue.
+  - Retrospective stage work: 0.12.
+
+## Stage 5 - Go live with one question
+
+Not started. It needs this branch merged and deployed, and Ilya to remove the Claude Docs and Google Drive connectors from the sweep. The two reported failures (a 429 on posting, a reset on reading) are covered by script tests and the stop-and-resume walkthrough; the full replay stays open for this stage.

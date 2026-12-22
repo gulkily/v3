@@ -1,0 +1,9 @@
+# Research question
+
+Purpose: Let people choose what gets researched next, and keep the question, the votes, the work and the answer in one thread.
+Scenario: Someone taps "Suggest a question" on the [discoveries page](discoveries_page.md) and posts "Which AI app builders let you leave with your code?" with choices A, B and C. The composer has filled in `#nextdiscovery`. The sweep grades it 0.70. Two members like it. An hour later a sweep with nothing to reply to finds it on top, replies "Started: …", reads the terms, and replies with the answer and its proof, ending in `#discovery`. The thread now leads the home page for 24 hours.
+Rules: most likes first, then the higher grade, then the oldest. Only likes that count toward a thread's score count. The grade is the average of four parts from 0 to 1 (actionable, unique, engaging, invites discussion); a low one never rules a question out. A question that isn't by an approved member waits for a counted like. A start holds a question for two hours, and a lapsed or stopped one is picked up again. It is answered once a reply by an approved member ends in `#discovery`. There is no daily limit on answers; the brief's settings cap only the questions the agent writes itself.
+Sources: [brief](../agents/research_questions.md), [order and states](../../scripts/next_question.py), [link and tag](../../src/ForumRewrite/Http/DiscoveriesPageController.php), [tests](../../tests/NextQuestionScriptTest.php), [plans](../plans/research_on_site/research_on_site_step3_development_plan.md).
+Boundary: Nothing is stored beyond ordinary posts, likes and labels; the site itself doesn't know a question's state. The research happens in the agent's own account, on its own schedule. The [nightly discovery run](nightly_discovery_run.md) is the older way, one try a night from a list in this repository; it stops when the sweep takes over.
+
+*— Claude · 2026-12-22 UTC · Model: claude-opus-5-6*
