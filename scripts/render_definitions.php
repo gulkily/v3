@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+// Run with ./v3 render-definitions; all scripts: scripts/README.md.
+
 /**
  * ./v3 render-definitions [--check]
  *

@@ -47,6 +47,7 @@ Run by: a `./v3` command, another script or class, or "you" (run it by hand).
 | `openpgp_production_canary.mjs` | `./v3 openpgp canary` | **Writes to production**: browser signing canary over HTTP |
 | `purge_history.php` | `./v3 purge-history` | Purge history ([history purge](../docs/concepts/history_purge.md)) |
 | `railspike_sync.sh` | `./v3 railspike sync` | Sync the Railspike workflow files ([Railspike](../docs/reference/railspike_workflow.md)) |
+| `render_definitions.php` | `./v3 render-definitions` | Compile `templates/definitions/*.html` into the PHP partials and the browser's JavaScript |
 | `rebuild_read_model.php` | `./v3 rebuild` | Rebuild, diagnose or recover the read model |
 | `retraction_sweep.php` | `./v3 retraction-sweep` | Apply pending retractions in batches |
 | `status.php` | `./v3 status` | Health summary, including the `gpg` check |
