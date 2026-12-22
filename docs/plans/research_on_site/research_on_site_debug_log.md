@@ -22,3 +22,13 @@ Debug mode: enabled (project marker `.railspike_debug_on`)
 - No supported findings.
 
 *— Claude · 2026-12-22 UTC*
+
+## Step 3 — 2026-12-22
+
+**Necessary/useful instructions**
+- `step3_development_plan_do.md` § Key Risks: tracing the 3 a.m. task showed it reads its brief from `main` each night, so the new brief became a separate file. Retain.
+
+**Redundant/unnecessary instructions**
+- No supported findings.
+
+*— Claude · 2026-12-22 UTC*
