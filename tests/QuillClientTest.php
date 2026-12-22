@@ -542,6 +542,8 @@ final class QuillClientTest
             assertTrue(preg_match('/\(post (\S+)\)/',$out,$posted)===1,$out);
             $report=file_get_contents($server->url.'/api/get_post?post_id='.rawurlencode($posted[1]));
             assertStringContains('Command: reply',$report); assertStringContains('Outcome: ',$report);
+            // The failed write's route, not the report thread check that ran after it (PF-20261222-B01).
+            assertTrue(preg_match('#^Route: /api/\S+$#m',(string)$report)===1,(string)$report); assertStringNotContains('Route: /api/get_post',$report);
             foreach (['Secret draft text',$root,$state,'BEGIN PGP'] as $secret) assertStringNotContains($secret,$report);
             $operation=glob($state.'/*/operation-*')[0];
             [$code,$out]=self::run($script,['--site',$server->url,'--state-dir',$state,'reply','--resume',$operation,'--report-thread',(string) parse_url($server->url,PHP_URL_HOST).'='.$thread]);

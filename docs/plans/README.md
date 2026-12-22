@@ -997,6 +997,7 @@ and repair its navigation and affected references. See the
 - [Deploy button contrast](deploy_button_contrast/deploy_button_contrast_one_shot.md)
 - [Quill report path note](quill_report_path_note/quill_report_path_note_one_shot.md) — one-shot: a Quill trouble report says when local paths were removed as `[path]` (PF-20261129-B07, Dec 2026).
 - [Deploy: Up to date stands out](deploy_up_to_date/deploy_up_to_date_one_shot.md) — one-shot: on Tools → Deploy, 0 commits behind shows as a green "Up to date" chip (PF-20261111-F22, Dec 2026).
+- [Quill report route](quill_report_route/quill_report_route_one_shot.md) — one-shot: a Quill trouble report names the request that failed, not the report thread lookup that ran after it (PF-20261222-B01, Dec 2026).
 - [Like names by user](like_names_by_user/like_names_by_user_one_shot.md) — one-shot: a person who likes from two keys with one username shows once in "Liked by", the Like count and the activity drawer; scores still count per key (PF-20261104-B31, Dec 2026).
 - [Nav definition file](nav_definition/nav_definition_one_shot.md) — one-shot with approval: the app nav (which links, order, labels, bar or You menu) is read from `resources/nav.txt` with a contract test; no visible change. First slice of the stable UI idea (Dec 2026).
 - [Phone tab removal](phone_tab_removal/phone_tab_removal_one_shot.md) — one-shot with approval: phone tabs stop being earned by use; a phone shows the first three bar destinations in `resources/nav.txt`, then New post and More. Pre-cycle of personal_nav; implemented, PR open (Dec 2026).

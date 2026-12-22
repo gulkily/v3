@@ -1,5 +1,5 @@
 #!/usr/bin/env perl
-our $QUILL_VERSION = '2026-12-19';
+our $QUILL_VERSION = '2026-12-22';
 
 # quill.pl: portable forum client. Core Perl 5.10+, curl and GPG; no CPAN modules.
 # One of three versions (quill.py, quill.php, quill.pl) with the same commands, output,
@@ -1613,6 +1613,8 @@ sub ReportTroubleNow { # $args, $site, $error ; the body of ReportTrouble()
 	if ($args->{'no_report'}) {
 		return;
 	}
+	# The report thread lookup below sends its own requests, which overwrite $TRACE{'route'}.
+	my $route = $TRACE{'route'};
 	my $operation = $TRACE{'operation'};
 	my $meta = {};
 	if ($operation) {
@@ -1633,7 +1635,7 @@ sub ReportTroubleNow { # $args, $site, $error ; the body of ReportTrouble()
 	if ($outcome && ($meta->{'Trouble-Reported'} || '') eq 'yes') {
 		$outcome = undef;
 	}
-	if (defined($error) && $TRACE{'route'} eq '') {
+	if (defined($error) && $route eq '') {
 		$outcome = undef; # nothing reached the site: the printed error is the whole story
 	}
 	my $state = eval { my $path = StateDirectory($args, $site); MakePath($path); $path };
@@ -1656,7 +1658,7 @@ sub ReportTroubleNow { # $args, $site, $error ; the body of ReportTrouble()
 	# With only earlier reports waiting, a site that still names no thread stays quiet.
 	my ($threadId, $reason) = ReportThreadFor($site, $args->{'report_thread'}, $args->{'timeout'}, !$outcome);
 	if ($outcome) {
-		my $report = TroubleReport($args->{'command'}, $TRACE{'route'}, defined($error) ? ErrorText($error) : '', $outcome, $TRACE{'busy'});
+		my $report = TroubleReport($args->{'command'}, $route, defined($error) ? ErrorText($error) : '', $outcome, $TRACE{'busy'});
 		print STDERR "Trouble-report:\n" . join('', map { "  $_\n" } split(/\n/, $report));
 		if ($operation && %$meta) {
 			$meta->{'Trouble-Reported'} = 'yes';
