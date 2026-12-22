@@ -35,22 +35,23 @@ A guest's question shows as `waiting` until an approved member likes it.
 Grade up to three questions that show `Grade: none`, then run the script again, because a grade breaks ties. Reply to each one once, starting with the grade:
 
 ```
-Grade: 0.70
+Grade: 0.66
 
-Actionable 0.9: you'd switch a setting or a vendor. Unique 0.6: the terms are public, but nobody lines them up. Engaging 0.7. Invites discussion 0.6. Answerable 0.8, not counted.
+Actionable 0.9: you'd switch a setting or a vendor. Unique 0.6: the terms are public, but nobody lines them up. Engaging 0.7. Surprising 0.5: most people expect some of them to keep a lot. Invites discussion 0.6. Answerable 0.8, not counted.
 ```
 
-Each part runs from 0 to 1. The grade is the plain average of the first four.
+Each part runs from 0 to 1. The grade is the plain average of the first five.
 
 | | 0 | 0.5 | 1 |
 | --- | --- | --- | --- |
 | **Actionable** | Nothing to do with the answer | Might shape a later choice | You'd change a setting, a tool or a promise today |
 | **Unique** | A quick search answers it | Pieces exist, nobody put them together | Nobody has published it |
 | **Engaging** | Only specialists would open it | Many would read it | You'd send it to a friend |
+| **Surprising** | You can guess the answer from the question | Parts of it are news | "Wait, really?" |
 | **Invites discussion** | Nothing left to say after the answer | Some would disagree | People would argue from their own experience |
 | **Answerable** (not counted) | Opinion only | One run gets partway | One run settles it |
 
-A low grade doesn't rule a question out. Use the whole scale: if everything you grade lands near 0.7, compare it with the last few.
+A low grade doesn't rule a question out. Use the whole scale: if everything you grade lands near 0.7, compare it with the last few. Grade surprise by the answer you expect to find, and say so; the answer may prove you wrong.
 
 ## 3. Start
 

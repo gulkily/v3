@@ -27,5 +27,5 @@
   </div>
 <?php endif; ?>
   <p class="discoveries__links"><a href="<?= $e($allHref) ?>">All discoveries</a><?php if ($zenHref !== null): ?> · <a href="<?= $e($zenHref) ?>">Zen memes</a><?php endif; ?> · <a href="/threads/">Board</a></p>
-  <p class="discoveries__links discoveries__suggest"><a href="<?= $e($suggestHref) ?>">Suggest a question</a> <span class="meta">Useful, hard to find elsewhere, likely to get people talking.</span></p>
+  <p class="discoveries__links discoveries__suggest"><a href="<?= $e($suggestHref) ?>">Suggest a question</a> <span class="meta">Useful, surprising, hard to find elsewhere, likely to get people talking.</span></p>
 </section>

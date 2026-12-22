@@ -49,6 +49,13 @@ Branch: `feat/research-on-site`
 - Smoke set plus the new, changed and docs tests: 599 run, 596 passed, 3 failed. The same three failed on the base commit `1b3c03e`. The full suite was not run.
 - All three are fixed in their own commit and pass: `DocsPublicationFlowTest` (two tests) copied the app without `resources/`, which now holds `nav.txt`; `PresentationProfileMatrixTest` expected the markup from before the loose-elements change.
 
+## Enhancement requests
+
+- **Request:** add a "surprising" grade, because questions with predictable answers scored fine and were still boring (Ilya, 2026-12-22). **Disposition:** in-scope refinement of the approved rubric: a fifth counted grade, so the overall is the average of five. Changed in the brief, the concept page and the "Suggest a question" line; the script reads only the overall grade, so it didn't change. **Approval:** requested directly. **Outcome:** `./v3 test DiscoveriesHomeTest NextQuestionScriptTest` passes.
+- With the fifth grade, the three leftover questions come to 0.66 (AI APIs keeping prompts, surprising 0.5), 0.66 (AI app builders, 0.5) and 0.58 (top 20 apps, 0.3). One rater, Claude.
+
+*— Claude · 2026-12-22 UTC · Model: claude-opus-5-6*
+
 ## Stage 5 - Go live with one question
 
 Not started. It needs this branch merged and deployed, and Ilya to remove the Claude Docs and Google Drive connectors from the sweep. The two reported failures (a 429 on posting, a reset on reading) are covered by script tests and the stop-and-resume walkthrough; the full replay stays open for this stage.
