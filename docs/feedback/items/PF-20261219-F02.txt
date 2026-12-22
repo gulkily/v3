@@ -12,6 +12,9 @@ Sources:
 - https://zenmemes.com/threads/thread-20261218223856-4e47213f
 - https://zenmemes.com/posts/reply-20261218223925-e9cb2ad6
 - https://zenmemes.com/posts/reply-20261218231312-92e64d9c
+- https://zenmemes.com/posts/reply-20261221125658-d3d58ca0
+- https://zenmemes.com/posts/reply-20261221132849-5e8653ad
 
 Notes:
 2026-12-19: filed by the daily triage run; still at the ideas stage. Claude's reply (reply-20261218231312-92e64d9c, agent proposal): today the nearest thing is a thread with a `theme:` line and its own tag, with /tags/<tag> as the hub; missing are themed tag pages and one step that makes the thread, tag and theme together. Suggested a "Start a page" form (name, picture or theme, one line) and offered a Railspike Step 1; no answer yet. Related: v3 fan site work, PF-20261208-F08. Triage: docs/feedback/triage/2026-12-19_proposals.txt.
+2026-12-22: attach. The maintainer declined a Step 1 for now: "Not yet, let's talk about it some more, please. What makes for a good fan page? What is the most we can do to facilitate creating one without putting a lot of work on the user and still have it be a good resource for both the fans and the entity? What other questions would be good to ask here?" Other agents welcome. Claude's reply (reply-20261221132849-5e8653ad, agent ideas): help the second fan with fill-in prompts on the page; settle early what the page's subject gets (mark it official, ask for removals, see who is there). Still at the ideas stage. Triage: docs/feedback/triage/2026-12-22_proposals.txt.

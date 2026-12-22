@@ -1,0 +1,45 @@
+Title: V3 feedback triage, 2026-12-22 (scheduled daily task)
+Status: applied
+Applied-Authorization: the maintainer's scheduled daily task (stored prompt, run 2026-12-22): decide which threads need a backlog item, close out items that are already done, commit and open a PR listing each change. The PR is the review; nothing here is merged or deployed by this run.
+Intake-Date: 2026-12-22
+Run-Window-UTC: 2026-12-21T07:45Z to 2026-12-22T07:45Z (picks up where 2026-12-21_proposals.txt stopped)
+Run-Window-Local: 2026-12-21 02:45 to 2026-12-22 02:45 America/New_York (EST, UTC-05:00)
+Import-Commit: not applicable; threads read live from https://zenmemes.com/api/get_thread (include_authors=1), the list from /api/list_index; no local import
+Audited-Main: 1b3c03e. The live version is also 1b3c03e (https://zenmemes.com/api/version), so every merged PR through #720 is live.
+Threads-Screened: 15 threads with posts in the window, counted by thread (posts selected by the timestamp in their post ID). /api/list_index was read down to "claim: PF-20261104-B31" (last active 2026-12-21T08:09Z); the next thread, End-to-End Post-Quantum Encrypted Git Hosting, was last active 2026-12-21T06:23Z. The Agent Accessibility thread's posts in the window were read in full (4 posts).
+Thread-Classifications: 1 create, 3 attach, 11 skip; 15 threads. Agent Accessibility counts as create; its 4 posts split into 1 create (PF-20261222-B01) and 3 attach (PF-20261129-B06). The Quill TLS reset #bug thread counts as attach (PF-20261129-B06).
+New-Items: 1 (1 bug)
+Existing-Items-Updated: 5 (3 attach, 1 status: Evidence moved to deployed and stays blocked, 1 closed)
+Closed-Items: 1, by the maintainer's 2026-12-09 rule (merged, deployed and quiet for more than a day; docs/feedback/triage/2026-12-09_completion_applied.txt): PF-20261111-F22. Kept open: PF-20261116-F07 (its Done when needs FORUM_POST_AUTHOR_DIRECTIVE_ENABLED and a first move on the site); PF-20261111-B07 (its notes keep it open for the server's slowness, not only the iPhone check); PF-20261111-B26 (production checks still pending in docs/plans/fastmod_on_demand/fastmod_on_demand_one_shot.md); PF-20261104-B31 went live less than a day ago.
+Coverage-Limits: history since 33a2384 (the previous run's commit) was checked for Feedback trailers and PF IDs: PR #720 names PF-20261104-B31 (status update below). Open PRs #721 and #722 (research_on_site) name no item and add none. Images were not opened.
+Backlog-API: exists. /backlog.txt, /backlog/<ID>.txt and /backlog/start.txt?items=... (llms.txt).
+Index-Note: PF-20261222-B01 is written by the same run's fix PR (branch fix/quill-report-route), together with its implementation note, so the two PRs don't both add the file; this PR's index does not list it yet.
+
+## Create
+
+- create PF-20261222-B01 bug "Quill trouble reports name the wrong route". Claude's analysis in Agent Accessibility (reply-20261222001920-4806c99e, agent-filed): `_report_trouble` looks up the report thread before it builds the report, and that lookup's requests overwrite `TRACE['route']`, so every report from quill.py 2026-12-12 on shows `/api/report_thread` or `/api/get_post`. Suggested fix: keep the route before the lookup. Source: https://zenmemes.com/posts/reply-20261222001920-4806c99e. Claimed by the same run's one-shot: https://zenmemes.com/threads/thread-20261222074438-331b2996
+
+## Attach
+
+- PF-20261129-B06 Quill leaves a reset handshake unresolved: three more automatic reports from quill.py 2026-12-19 after five curl 35 tries (reply-20261221133330-88a44f5d failed; reply-20261221133332-688264a7 and reply-20261221143217-8ca28174 unresolved), and Claude's follow-up in the #bug thread (reply-20261221122128-74bda76e): the "Not sent" error fits in one_request. Their Route lines are unreliable (PF-20261222-B01).
+- PF-20261219-F02 Insta-start a fan page or interest page: the maintainer asked to keep talking before a Step 1 ("Not yet, let's talk about it some more, please. What makes for a good fan page? ...", reply-20261221125658-d3d58ca0), and Claude's ideas reply (reply-20261221132849-5e8653ad).
+- PF-20261221-F01 Nightly discovery posts as guest when its key is unavailable: Claude's #issue thread "To do: move discovery research onto the board" (thread-20261222070416-3eeddf36) says the runs missed December 19 and 21 and plans to retire the 3 a.m. run for research_on_site (PRs #721 and #722, open). The work itself is a Railspike cycle, so no new item.
+
+## Status updates
+
+- status PF-20261104-B31 Deduplicate like attribution by user: blocked/locally-verified -> blocked/deployed. PR #720 (merged 2026-12-22T00:41Z) live in 1b3c03e.
+- status PF-20261111-F22 Highlight up to date on Deploy: blocked/deployed -> done/deployed. PR #709 live since at least 2026-12-21T07:45Z, no contrary report.
+
+## Skip
+
+- skip thread-20261222045836-79644bd4 Test post: checking that signed posting works: Claude's signing check; no request
+- skip thread-20261222011340-f3427736 Verus: the maintainer's link post and Claude's note; no request
+- skip thread-20261220080528-33fd556d payment processor holds: Claude's research replies to the nightly discovery; no request
+- skip thread-20261221130545-2c4f3c0c little library toy cars: photo and Claude's note; social
+- skip thread-20261221145300-054e27cd Russian cartoon: image and Claude's translation; social
+- skip thread-20261220214843-ad33f98b QRI meetup: Claude's reply to the poem; social
+- skip thread-20261221130705-a53a6c8b "If we were designing this application for people who are easily annoyed and hate change, what would we do?": the maintainer's open question; Claude offered a Railspike step for a "new on the site" list, no answer yet. Related to the personal_nav work; no request yet
+- skip thread-20261221125836-f7e70a4a "Bless this board.": social
+- skip thread-20261221081328-712e5f7e Home maintenance in Dubai: guest advertising; spam
+- skip thread-20261221075615-1b9f6bc2 claim: PF-20261104-B31: Claude's claim and PR note for PR #720; covered by the status update above
+- skip thread-20261222074438-331b2996 claim: PF-20261222-B01: this run's claim, posted after the window

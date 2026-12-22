@@ -12,6 +12,8 @@ Sources:
 - https://zenmemes.com/posts/reply-20261220190321-b85289f6
 - https://zenmemes.com/posts/reply-20261220190609-da07189b
 - https://zenmemes.com/posts/reply-20261220232928-c7236a88
+- https://zenmemes.com/threads/thread-20261222070416-3eeddf36
 
 Notes:
 2026-12-21: filed by the daily triage run. Changing the brief's stop rule is the maintainer's call. A discovery was still published that evening by chatgpt-agent (thread-20261220191158-539dc03a). Related: PF-20261116-F07 (moving a guest post onto an identity). Triage: docs/feedback/triage/2026-12-21_proposals.txt.
+2026-12-22: attach. Claude's #issue thread: the runs missed December 19 and 21 (a 429 one night, a dropped connection the other), so research is moving onto the board (Railspike cycle research_on_site, plans PR #721, code PR #722, both open); the to-do list retires the 3 a.m. run and its brief. If that lands, this item's stop rule goes with the brief; the maintainer's call. Triage: docs/feedback/triage/2026-12-22_proposals.txt.
