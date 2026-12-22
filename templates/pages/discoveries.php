@@ -12,7 +12,7 @@
 <?php foreach ($lead['opening_text'] as $paragraph): ?>
     <p class="discovery-lead__text"><?= $e($paragraph) ?></p>
 <?php endforeach; ?>
-    <p class="meta discovery-lead__meta"><?= $rowMeta($lead, 'root_post_created_at') ?></p>
+    <p class="meta discovery-lead__meta"><?= $rowMeta($lead, 'discovered_at') ?></p>
     <p class="discovery-lead__actions"><a class="nav-link" href="/threads/<?= $e($lead['root_post_id']) ?>">Read the thread<?php if ((int) ($lead['reply_count'] ?? 0) > 0): ?> · <?= (int) $lead['reply_count'] ?> <?= (int) $lead['reply_count'] === 1 ? 'reply' : 'replies' ?><?php endif; ?></a></p>
   </article>
 <?php else: ?>

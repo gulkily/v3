@@ -38,6 +38,34 @@ final class DiscoveriesTest
         assertSame(['fresh', 'labeled', 'older'], array_column($atTheMark['earlier'], 'root_post_id'));
     }
 
+    public function testAnOldQuestionLeadsForTwentyFourHoursFromItsAnswer(): void
+    {
+        $pdo = $this->fixture();
+        $this->question($pdo, 'question', '2026-12-01T09:00:00Z');
+        $this->reply($pdo, 'question', 'started', '2026-12-14T07:00:00Z', 'approved', 'Started. The answer will end in `#discovery`; see #discovery for others.');
+        $this->reply($pdo, 'question', 'answer', '2026-12-14T08:00:00Z', 'approved', "**Answer: B.**\n\n#discovery");
+        // Follow-up replies already repeat the tag today; they must not restart the clock.
+        $this->reply($pdo, 'question', 'follow-up', '2026-12-15T07:00:00Z', 'approved', "One more source.\n\n#discovery");
+
+        $lead = Discoveries::load($pdo, ['discovery'], new DateTimeImmutable(self::NOW))['lead'];
+        assertSame('question', $lead['root_post_id'], 'It leads over a thread posted later but answered earlier.');
+        assertSame('2026-12-14T08:00:00Z', $lead['discovered_at']);
+        assertSame('2026-12-01T09:00:00Z', $lead['root_post_created_at']);
+        assertSame('question', Discoveries::load($pdo, ['discovery'], new DateTimeImmutable('2026-12-15T07:59:59Z'))['lead']['root_post_id']);
+        assertSame(null, Discoveries::load($pdo, ['discovery'], new DateTimeImmutable('2026-12-15T08:00:00Z'))['lead']);
+    }
+
+    public function testOnlyAnApprovedMembersOwnTagStartsTheClock(): void
+    {
+        $pdo = $this->fixture();
+        $this->question($pdo, 'question', '2026-12-01T09:00:00Z');
+        $this->reply($pdo, 'question', 'pending-tag', '2026-12-02T09:00:00Z', 'pending', '#discovery');
+        $this->reply($pdo, 'question', 'longer-tag', '2026-12-03T09:00:00Z', 'approved', '#discovery-ideas #nextdiscovery');
+        $this->reply($pdo, 'question', 'answer', '2026-12-14T08:00:00Z', 'approved', "Answer.\n\n#discovery");
+
+        assertSame('2026-12-14T08:00:00Z', Discoveries::load($pdo, ['discovery'], new DateTimeImmutable(self::NOW))['lead']['discovered_at']);
+    }
+
     public function testNoTagsOrNoDiscoveriesGiveAnEmptyPage(): void
     {
         $pdo = $this->fixture();
@@ -49,7 +77,7 @@ final class DiscoveriesTest
     {
         $lead = Discoveries::load($this->fixture(), ['Discovery'], new DateTimeImmutable(self::NOW))['lead'];
 
-        assertSame(['root_post_id', 'root_post_created_at', 'subject', 'body_preview', 'reply_count'], array_keys($lead));
+        assertSame(['root_post_id', 'root_post_created_at', 'discovered_at', 'subject', 'body_preview', 'reply_count'], array_keys($lead));
         assertSame('Title fresh', $lead['subject']);
         assertSame(3, $lead['reply_count']);
     }
@@ -58,6 +86,27 @@ final class DiscoveriesTest
     private function allIds(array $result): array
     {
         return array_column(array_merge($result['lead'] === null ? [] : [$result['lead']], $result['earlier']), 'root_post_id');
+    }
+
+    /** A question someone else started, labeled #discovery by an approved member's reply. */
+    private function question(PDO $pdo, string $id, string $createdAt): void
+    {
+        $this->insertPost($pdo, $id, $id, $createdAt, 'pending', "Which one?\n\n#nextdiscovery");
+        $pdo->prepare("INSERT INTO threads (root_post_id,root_post_created_at,last_activity_at,subject,body_preview,reply_count,last_post_id,board_tags_json,thread_labels_json,score_total) VALUES (?,?,?,?,'',0,?,'[\"general\"]','[\"nextdiscovery\",\"discovery\"]',0)")
+            ->execute([$id, $createdAt, $createdAt, 'Title ' . $id, $id]);
+        $pdo->prepare("INSERT INTO viewer_tags (record_family,target_id,author_identity_id,tag) VALUES ('thread-labels',?,'id-approved','discovery')")->execute([$id]);
+    }
+
+    private function reply(PDO $pdo, string $threadId, string $id, string $createdAt, string $author, string $body): void
+    {
+        $this->insertPost($pdo, $threadId, $id, $createdAt, $author, $body);
+    }
+
+    private function insertPost(PDO $pdo, string $threadId, string $id, string $createdAt, string $author, string $body): void
+    {
+        $sequence = (int) $pdo->query('SELECT COUNT(*) FROM posts')->fetchColumn();
+        $pdo->prepare("INSERT INTO posts (post_id,created_at,thread_id,subject,body,board_tags_json,author_identity_id,author_label,author_profile_slug,attribution_counted,sequence_number,post_score_total) VALUES (?,?,?,NULL,?,'[\"general\"]',?,?,?,1,?,0)")
+            ->execute([$id, $createdAt, $threadId, $body, 'id-' . $author, $author, $author, $sequence]);
     }
 
     private function fixture(): PDO

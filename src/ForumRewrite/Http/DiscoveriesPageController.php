@@ -57,6 +57,7 @@ final class DiscoveriesPageController
         if ($selected['lead'] !== null && isset($rows[$selected['lead']['root_post_id']])) {
             $lead = $rows[$selected['lead']['root_post_id']];
             $lead['opening_text'] = self::openingText($lead);
+            $lead['discovered_at'] = $selected['lead']['discovered_at'];
         }
         $earlier = [];
         foreach ($selected['earlier'] as $row) {
