@@ -80,6 +80,7 @@ Run by: a `./v3` command, another script or class, or "you" (run it by hand).
 | `publish_text.py`, `publish_text.php`, `publish_text.pl` | Publish a text file through the write API. One of the [multi-language sets](../docs/reference/multi_language_scripts.md) | [agent API](../docs/reference/agent_api.md#text-file-publisher-scripts) |
 | `stress_probe.py`, `stress_probe.php`, `stress_probe.pl` | Stepped read-load probe. Another multi-language set | [runbook](../docs/runbooks/server_stress_probe.md) |
 | `derive_agent_key.py` | Derive a stable agent signing key from a seed | [agent API](../docs/reference/agent_api.md); linked from `llms.txt` |
+| `next_question.py` | List a site's open research questions in the order runs take them; read-only | [research questions](../docs/agents/research_questions.md) |
 | `audit_post_signatures.php` | Count posts by signature state | [OpenPGP](../docs/reference/openpgp.md#checking-it-works) |
 | `init_local_repository.php` | Create an empty local content repository | [README](../README.md) |
 | `check_static_artifacts.php` | Check a built static artifact tree | [CLI reference](../docs/reference/v3_cli.md) |

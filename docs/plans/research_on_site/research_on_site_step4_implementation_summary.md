@@ -23,3 +23,13 @@ Branch: `feat/research-on-site`
 - Changes: a "Suggest a question" link at the foot of the discoveries page, with one line on what makes a good one. It opens the composer with the `nextdiscovery` tag, "Who it helps:" and A, B, C.
 - Verification: `./v3 test DiscoveriesHomeTest` 8 of 8, following the link into the composer. Looked at in Chromium at 375 px in Gloss and Gloss Dark. A guest post with the tag, made on a local copy, showed on `/tags/nextdiscovery`.
 - Notes: a plain link, so it works without JavaScript. The link shows only while the discoveries page does. Retrospective stage work: 0.05.
+
+## Stage 3 - A script that says what's next
+
+- Changes: `scripts/next_question.py`, listed in `scripts/README.md`. Prints `Next:`, how many are open, how many the runner asked in the last day, and each question's state, likes, grade and age.
+- Verification: `./v3 test NextQuestionScriptTest ScriptsIndexTest`: order and ties, answered, held and lapsed starts, guest and pending askers, a dropped connection, a 429, a site that stays unreachable, changed markup, and the site's own tag page and thread text. Read-only run against zenmemes.com: no questions yet, exit 0.
+- Notes:
+  - Added states the plan didn't name: `unfinished` (a start that lapsed or was stopped) and `skipped`. Without `skipped`, a question that can't be researched would hold the top of the queue for good.
+  - Any page it can't read means no list at all, since a partial list could pick the wrong question.
+  - Two `ScriptsIndexTest` tests already failed on `main` (`render_definitions.php` was unlisted); fixed in a separate commit.
+  - Retrospective stage work: 0.15.
