@@ -175,8 +175,8 @@ final class CalendarPageTest
     public function testNavLinksToTheCalendarWhileEventSupportIsOn(): void
     {
         [, , $application] = $this->environment();
-        calendarAssertContains('data-tab="calendar" data-phone="more" class="nav-link" href="/calendar"', $this->render($application, '/'));
-        calendarAssertContains('data-tab="calendar" data-phone="more" class="nav-link is-active" href="/calendar"', $this->render($application, '/calendar'));
+        calendarAssertContains('data-tab="calendar" data-phone="tab" class="nav-link" href="/calendar"', $this->render($application, '/'));
+        calendarAssertContains('data-tab="calendar" data-phone="tab" class="nav-link is-active" href="/calendar"', $this->render($application, '/calendar'));
     }
 
     public function testDayPageListsTheDayAndPostsThroughTheSharedComposer(): void
