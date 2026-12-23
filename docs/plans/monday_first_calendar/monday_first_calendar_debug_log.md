@@ -24,3 +24,17 @@
 
 **Redundant/unnecessary instructions**
 - `step2_feature_description.md`, "Simple user flow" repeats the normal entry in "Completion boundary" for a feature this small. Consider making it optional when they match.
+
+## Step 3 — 2026-12-23 UTC
+
+*— Claude · 2026-12-23 UTC · Model: claude-opus-5-6*
+
+**Necessary/useful instructions**
+- `step3_development_plan_do.md`, "Resolve each material risk before dependent work begins" led to the reordering check and the baseline test run, which found a test already failing on main. Retain.
+- `implementation_standards.md`, "Check affected shared consumers" led to reading the service worker, which keeps a calendar copy on the phone. Retain.
+
+**Redundant/unnecessary instructions**
+- `step3_development_plan_do.md` asks for risks in Key Risks and again in each stage. Allow a stage to point to Key Risks only.
+
+**Uncertain assessments**
+- `step3_development_plan_after.md`, "Keep the Step 3 draft uncommitted" conflicts with the maintainer's later commit-on-write decision, as noted under Step 1.
