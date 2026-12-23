@@ -8,6 +8,7 @@ require_once __DIR__ . '/Support/TestViewerSession.php';
 use ForumRewrite\Application;
 use ForumRewrite\Calendar\CalendarDays;
 use ForumRewrite\Canonical\CanonicalRecordRepository;
+use ForumRewrite\SiteProfileRegistry;
 use ForumRewrite\Support\FeatureFlags\FeatureFlagEvaluator;
 use ForumRewrite\Write\LocalWriteService;
 
@@ -96,6 +97,36 @@ final class CalendarPageTest
         $current = $this->render($application, '/calendar', ['month' => 'not-a-month']);
         calendarAssertContains('<caption>' . gmdate('F Y') . '</caption>', $current);
         calendarAssertSame([], $this->marks($this->render($application, '/calendar/nothing-tagged', ['month' => '2026-11'])));
+    }
+
+    public function testWeeksStartOnTheSitesDayAndEveryDateSitsUnderItsWeekday(): void
+    {
+        [, , $application] = $this->environment();
+        $sunday = $this->section($this->render($application, '/calendar', ['month' => '2026-11']));
+        calendarAssertContains('<tr><th scope="col">Sun</th><th scope="col">Mon</th>', $sunday);
+        foreach (['sunday', 'monday'] as $weekStart) {
+            $this->withWeekStart($weekStart, function () use ($application, $weekStart, $sunday): void {
+                for ($index = 0; $index < 24; $index += 2) {
+                    $month = (new DateTimeImmutable('2026-01-01'))->modify("+{$index} months")->format('Y-m');
+                    $html = $this->render($application, '/calendar', ['month' => $month]);
+                    $this->assertDatesSitUnderTheirWeekdays($html, $weekStart === 'monday' ? 'Mon' : 'Sun');
+                }
+                $html = $this->render($application, '/calendar', ['month' => '2026-11']);
+                calendarAssertSame($weekStart === 'monday', str_contains($html, '<section class="stack calendar" data-calendar-week-start="monday">'));
+                if ($weekStart === 'sunday') {
+                    calendarAssertSame($sunday, $this->section($html)); // an explicit sunday is the same page as no setting
+                }
+            });
+        }
+        try {
+            $this->withWeekStart('tuesday', static function (): void {
+            });
+        } catch (RuntimeException $error) {
+            calendarAssertContains('calendarWeekStart must be sunday or monday', $error->getMessage());
+
+            return;
+        }
+        throw new RuntimeException('Another day must be refused.');
     }
 
     public function testOneWordLowercaseAllDayEventsNameTheDayBesideTheDate(): void
@@ -517,6 +548,43 @@ final class CalendarPageTest
     }
 
     /** @return array{string, LocalWriteService, Application} */
+    /** Runs $test with every profile starting calendar weeks on $weekStart, then restores the real profiles. */
+    private function withWeekStart(string $weekStart, callable $test): void
+    {
+        try {
+            SiteProfileRegistry::setProfilesForTesting(array_map(static fn (array $profile): array => ['calendarWeekStart' => $weekStart] + $profile, SiteProfileRegistry::builtIn()));
+            $test();
+        } finally {
+            SiteProfileRegistry::setProfilesForTesting(null);
+        }
+    }
+
+    /** Checks both months' weekday row, that every row has seven squares, and that all the months' dates are there in the right columns. */
+    private function assertDatesSitUnderTheirWeekdays(string $html, string $firstDay): void
+    {
+        preg_match_all('~<table class="calendar-grid">.*?</table>~s', $html, $tables);
+        calendarAssertSame(2, count($tables[0]));
+        foreach ($tables[0] as $table) {
+            preg_match_all('~<th scope="col">(\w+)</th>~', $table, $names);
+            calendarAssertSame($firstDay, $names[1][0]);
+            calendarAssertSame(7, count(array_unique($names[1])));
+            preg_match_all('~<tr>\s*(<td.*?)</tr>~s', $table, $rows);
+            $dates = [];
+            foreach ($rows[1] as $row) {
+                $cells = preg_split('~(?=<td )~', $row, -1, PREG_SPLIT_NO_EMPTY);
+                calendarAssertSame(7, count($cells));
+                foreach ($cells as $column => $cell) {
+                    if (preg_match('/data-calendar-day="([^"]+)"/', $cell, $match) === 1) {
+                        calendarAssertSame((new DateTimeImmutable($match[1]))->format('D'), $names[1][$column]);
+                        $dates[] = $match[1];
+                    }
+                }
+            }
+            calendarAssertSame(CalendarDays::dates($dates[0], (new DateTimeImmutable($dates[0]))->format('Y-m-t')), $dates);
+            calendarAssertSame('01', substr($dates[0], 8));
+        }
+    }
+
     /** Runs $test with FORUM_SITE_ID=zenmemes, then restores the previous setting. */
     private function onZenMemes(callable $test): void
     {

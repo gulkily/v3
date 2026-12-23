@@ -42,6 +42,7 @@ Permitted-Theme: dark
 Favicon: favicon.png
 Font: Test Sans | testsans.woff2 | 100 900 | normal | fonts/OFL.txt
 Calendar-Time-Zone: America/New_York
+Calendar-Week-Start: monday
 Site-Description: A small test site loaded from a site pack.
 Busy-Title: Test Garden is resting
 Busy-Text: Come back in a minute.
@@ -61,6 +62,7 @@ Search-Indexing: on
 | `Favicon` | no | A `.ico` or `.png` file in the pack's top folder. Without it the site uses the plain icon. |
 | `Font` | no, one per font file | `family \| file \| weight \| style \| licence`. See [Fonts](#fonts). |
 | `Calendar-Time-Zone` | no | The calendar's time zone, as a name like `America/New_York`. |
+| `Calendar-Week-Start` | no | The day calendar weeks start on: `sunday` (the default) or `monday`. A person can choose the other day for their own browser in Tools → Preferences. |
 | `Site-Description` | no | One sentence saying what the site is: on About, the first-visit intro and `/llms.txt`. |
 | `Busy-Title`, `Busy-Text` | no | The heading and message of the page shown while the site is rebuilding. |
 | `Search-Indexing` | no | `on` (the default) or `off`. See [Search engines](#search-engines). |

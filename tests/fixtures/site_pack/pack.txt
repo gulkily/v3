@@ -22,6 +22,7 @@ Favicon: favicon.png
 Font: Test Sans | testsans.woff2 | 100 900 | normal | fonts/OFL.txt
 
 Calendar-Time-Zone: America/New_York
+Calendar-Week-Start: monday
 Site-Description: A small test site loaded from a site pack.
 Busy-Title: Test Garden is resting
 Busy-Text: Come back in a minute.

@@ -5,10 +5,12 @@
  * @var bool $calendarEnabled
  * @var ?string $calendarTag
  * @var string $calendarBase
+ * @var string $calendarWeekStart the site's first day of the week, 'sunday' or 'monday'
  */
-$weekdays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+$mondayFirst = ($calendarWeekStart ?? 'sunday') === 'monday';
+$weekdays = $mondayFirst ? ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] : ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 ?>
-<section class="stack calendar"<?= !empty($layerPublicInformationEnabled) ? ' data-layer-calendar' : '' ?><?= \ForumRewrite\View\LayerSetting::active() ? ' data-pi-scope' : '' ?>>
+<section class="stack calendar"<?= !empty($layerPublicInformationEnabled) ? ' data-layer-calendar' : '' ?><?= \ForumRewrite\View\LayerSetting::active() ? ' data-pi-scope' : '' ?><?= $mondayFirst ? ' data-calendar-week-start="monday"' : '' ?>>
   <?= $partial('partials/dialog_pi.php', ['piId' => 'calendar']) ?>
 <?php if ($calendarTag === null): ?>
   <h1 class="visually-hidden">Calendar</h1>

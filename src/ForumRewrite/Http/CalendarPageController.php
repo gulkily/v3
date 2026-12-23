@@ -59,9 +59,10 @@ final class CalendarPageController
         $states = EventStatus::forThreads($pdo, $this->repositoryRoot, array_map('strval', array_column($events, 'root_post_id')));
         $days = CalendarDays::derive($events, $states, $from, $to);
 
+        $weekStart = SiteProfileRegistry::calendarWeekStart();
         $months = [];
         for ($index = 0; $index < self::MONTHS_SHOWN; $index++) {
-            $months[] = self::monthGrid($first->modify("+{$index} months"), $days);
+            $months[] = self::monthGrid($first->modify("+{$index} months"), $days, $weekStart);
         }
 
         return $this->render([
@@ -69,6 +70,7 @@ final class CalendarPageController
             'calendarTag' => $tag,
             'calendarBase' => $base,
             'calendarMonths' => $months,
+            'calendarWeekStart' => $weekStart,
             'calendarPrevious' => $base . '?month=' . $first->modify('-1 month')->format('Y-m'),
             'calendarNext' => $base . '?month=' . $first->modify('+1 month')->format('Y-m'),
             'calendarEntriesPerCell' => self::ENTRIES_PER_CELL,
@@ -194,14 +196,14 @@ final class CalendarPageController
     }
 
     /**
-     * Weeks start on Sunday; days outside the month are null.
+     * Weeks start on $weekStart, 'sunday' or 'monday'; days outside the month are null.
      *
      * @param array<string, array{mark:string, entries:list<array<string, mixed>>}> $days
      * @return array{label:string, weeks:list<list<array{date:string, day:int, mark:string, entries:list<array<string, mixed>>}|null>>}
      */
-    private static function monthGrid(DateTimeImmutable $first, array $days): array
+    private static function monthGrid(DateTimeImmutable $first, array $days, string $weekStart): array
     {
-        $cells = array_fill(0, (int) $first->format('w'), null);
+        $cells = array_fill(0, $weekStart === 'monday' ? (int) $first->format('N') - 1 : (int) $first->format('w'), null);
         $count = (int) $first->format('t');
         for ($day = 1; $day <= $count; $day++) {
             $date = $first->format('Y-m-') . sprintf('%02d', $day);

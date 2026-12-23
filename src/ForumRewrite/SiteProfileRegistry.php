@@ -8,6 +8,9 @@ use ForumRewrite\View\ThemeRegistry;
 
 final class SiteProfileRegistry
 {
+    /** Days a calendar week can start on: calendarWeekStart, a pack's Calendar-Week-Start, and the Preferences choice. */
+    public const CALENDAR_WEEK_STARTS = ['sunday', 'monday'];
+
     private const DEFAULT_SITE_ID = 'plain';
 
     /** @var null|array<string, array<string, mixed>> */
@@ -59,7 +62,7 @@ final class SiteProfileRegistry
     /**
      * The profiles v3 ships (or a test's replacements), without a site pack's.
      *
-     * @return array<string, array{name: string, displayName: string, defaultTheme: string, permittedThemes: list<string>, browserNamespace: string, editorialContentKey: string, enabledExperienceKeys: list<string>, composerPrompt: string, appName?: string, calendarTimeZone?: string}>
+     * @return array<string, array{name: string, displayName: string, defaultTheme: string, permittedThemes: list<string>, browserNamespace: string, editorialContentKey: string, enabledExperienceKeys: list<string>, composerPrompt: string, appName?: string, calendarTimeZone?: string, calendarWeekStart?: string}>
      */
     public static function builtIn(): array
     {
@@ -210,7 +213,7 @@ final class SiteProfileRegistry
     }
 
     /**
-     * @return array{name: string, displayName: string, defaultTheme: string, permittedThemes: list<string>, browserNamespace: string, editorialContentKey: string, enabledExperienceKeys: list<string>, composerPrompt: string, appName?: string, calendarTimeZone?: string}
+     * @return array{name: string, displayName: string, defaultTheme: string, permittedThemes: list<string>, browserNamespace: string, editorialContentKey: string, enabledExperienceKeys: list<string>, composerPrompt: string, appName?: string, calendarTimeZone?: string, calendarWeekStart?: string}
      */
     public static function active(): array
     {
@@ -257,6 +260,12 @@ final class SiteProfileRegistry
         $zone = self::active()['calendarTimeZone'] ?? null;
 
         return $zone === null ? null : new \DateTimeZone($zone);
+    }
+
+    /** The day calendar weeks start on for the active site, 'sunday' (the default) or 'monday'. A viewer's own choice in Preferences wins in their browser. */
+    public static function calendarWeekStart(): string
+    {
+        return self::active()['calendarWeekStart'] ?? 'sunday';
     }
 
     /** The active site's backlog claims thread ID, or null when the site has none. */
@@ -438,6 +447,10 @@ final class SiteProfileRegistry
 
             if (array_key_exists('appName', $profile) && (!is_string($profile['appName']) || trim($profile['appName']) === '')) {
                 throw new \RuntimeException("Site profile {$siteId} has an empty appName.");
+            }
+
+            if (array_key_exists('calendarWeekStart', $profile) && !in_array($profile['calendarWeekStart'], self::CALENDAR_WEEK_STARTS, true)) {
+                throw new \RuntimeException("Site profile {$siteId} calendarWeekStart must be sunday or monday.");
             }
 
             foreach (['permittedThemes', 'enabledExperienceKeys'] as $field) {

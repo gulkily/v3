@@ -21,7 +21,12 @@ the titles. A day with no events is empty, a day with any unsettled event is ope
 and a day with a confirmed event is marked confirmed. Declined events do not appear
 on the calendar but stay in their thread.
 
-The calendar has no navigation entry; reach it by its link.
+Weeks start on Sunday unless the site says otherwise: `calendarWeekStart` in its
+[site profile](../concepts/site_profile.md), or `Calendar-Week-Start` in its
+[site pack](site_pack.md), set to `sunday` or `monday`. The server draws that order, so it
+works without JavaScript.
+
+Calendar is a main navigation destination while event support is on.
 
 ## Adding an event
 
