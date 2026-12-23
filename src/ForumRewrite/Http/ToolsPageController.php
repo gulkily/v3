@@ -202,6 +202,8 @@ final class ToolsPageController
                 'readingMarginsEnabled' => $this->featureFlags->isEnabled(FeatureFlagRegistry::READING_MARGINS_ENABLED),
                 'draggableWindowsEnabled' => $this->featureFlags->isEnabled(FeatureFlagRegistry::DRAGGABLE_WINDOWS_ENABLED),
                 'openBesideEnabled' => $this->featureFlags->isEnabled(FeatureFlagRegistry::OPEN_BESIDE_ENABLED),
+                'calendarEnabled' => $this->featureFlags->isEnabled(FeatureFlagRegistry::EVENT_SUPPORT_ENABLED),
+                'calendarWeekStart' => \ForumRewrite\SiteProfileRegistry::calendarWeekStart(),
                 'usageLogEnabled' => $this->featureFlags->isEnabled(FeatureFlagRegistry::USAGE_REPORTS_ENABLED),
                 'pushEnabled' => $pushEnabled = $this->featureFlags->isEnabled(FeatureFlagRegistry::PUSH_ENABLED),
                 'toolNavOptions' => ToolsPageSupport::navOptions('preferences'),

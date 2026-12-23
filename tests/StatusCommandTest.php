@@ -58,7 +58,7 @@ final class StatusCommandTest
             assertStringNotContains('Site pack not in use', $stdout);
             [, $stdout] = $this->runCommand(dirname(__DIR__), 'FORUM_SITE_PACK=tests/fixtures/site_pack_broken ' . $line);
             assertStringContains('FORUM_SITE_ID: plain (from FORUM_SITE_PACK)', $stdout);
-            assertStringContains('WARN  Site pack not in use; the site shows plain. Site pack ' . dirname(__DIR__) . '/tests/fixtures/site_pack_broken has 9 problem(s): pack.txt line 12:', $stdout);
+            assertStringContains('WARN  Site pack not in use; the site shows plain. Site pack ' . dirname(__DIR__) . '/tests/fixtures/site_pack_broken has 10 problem(s): pack.txt line 12:', $stdout);
             [, $stdout] = $this->runCommand(dirname(__DIR__), 'env -u FORUM_SITE_PACK ' . $line);
             assertStringContains('FORUM_SITE_PACK: none (default)', $stdout);
         } finally {

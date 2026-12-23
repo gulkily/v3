@@ -24,6 +24,7 @@ final class SitePackTest
         assertSame(['auto', 'garden', 'gardennight', 'light', 'dark'], $profile['permittedThemes']);
         assertSame(['light' => 'garden', 'dark' => 'gardennight'], $profile['autoThemes']);
         assertSame('America/New_York', $profile['calendarTimeZone']);
+        assertSame('monday', $profile['calendarWeekStart']);
         assertSame('testgarden', $profile['browserNamespace']);
         // The profile passes the same checks as a built-in one, once its themes are known (Stage 3).
         assertSame(['name', 'label', 'mode', 'counterpart', 'stylesheet'], array_keys($pack->themes()[0]));
@@ -51,6 +52,7 @@ final class SitePackTest
             "pack.txt line 7: Permitted-Theme 'notatheme' is not a built-in theme",
             "pack.txt line 9: Favicon file 'missing.ico' is not in the pack",
             "pack.txt line 10: Calendar-Time-Zone 'Mars/Olympus'",
+            "pack.txt line 13: Calendar-Week-Start 'tuesday' must be 'sunday' or 'monday'.",
         ] as $expected) {
             assertStringContains($expected, $problems);
         }
