@@ -2,7 +2,7 @@
 
 Debug mode: enabled ([debug log](./monday_first_calendar_debug_log.md))
 
-Status: Step 2 written 2026-12-23; awaiting approval
+Status: Approved Step 2, 2026-12-23 ("approved step 2")
 
 Effort study: `railspike-effort` / `v3/monday_first_calendar`; [host ledger](../effort_ledger/monday_first_calendar.md). Standing P2 enrollment.
 
