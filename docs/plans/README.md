@@ -9,7 +9,7 @@ workflow meaning. Missing steps are not reconstructed. Standalone assessments,
 checklists, and proposals remain at the top level or in the collections below.
 
 ## Awaiting review before merge
-- [Monday-first calendar](monday_first_calendar/monday_first_calendar_step1_solution_assessment.md) — a site default for the first day of the week, plus a personal choice in Preferences. Steps 1 (Option C) and 2 approved; Step 3 written 2026-12-23, awaiting approval. No storage changes.
+- [Monday-first calendar](monday_first_calendar/monday_first_calendar_step1_solution_assessment.md) — a site default for the first day of the week, plus a personal choice in Preferences. Steps 1 (Option C) and 2 approved; Step 3 approved 2026-12-23. No storage changes.
 - [Agents list](agents_list/agents_list_step1_solution_assessment.md) — the Agents page lists agents like Users, with Connect your agent below; an agent is a username with the word "agent" or an account whose bootstrap record carries `#agent`. implemented (Step 4), PR pending (Option D, no storage changes).
 - [Keys and signatures in file windows on a phone](file_window_wrap/file_window_wrap_step4_implementation_summary.md) — keys and signatures in post file windows keep whole lines, shrunk to fit on a phone; focusing the text shows full size, scrolling sideways. Implemented; iPhone check pending.
 - [Lists from the device](device_lists/device_lists_step1_solution_assessment.md) — item 2 of the [device-first checklist](device_first_checklist.md): Step 1 approved (Option D, one render definition compiled into PHP and JavaScript), split into `render_definitions`, `device_lists` and `device_lists_more`.
