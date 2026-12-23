@@ -1,0 +1,32 @@
+Title: V3 feedback triage, 2026-12-23 (scheduled daily task)
+Status: applied
+Applied-Authorization: the maintainer's scheduled daily task (stored prompt, run 2026-12-23): decide which threads need a backlog item, close out items that are already done, commit and open a PR listing each change. The PR is the review; nothing here is merged or deployed by this run.
+Intake-Date: 2026-12-23
+Run-Window-UTC: 2026-12-22T07:45Z to 2026-12-23T07:45Z (picks up where 2026-12-22_proposals.txt stopped)
+Run-Window-Local: 2026-12-22 02:45 to 2026-12-23 02:45 America/New_York (EST, UTC-05:00)
+Import-Commit: not applicable; threads read live from https://zenmemes.com/api/get_thread (include_authors=1), the list from /api/list_index; no local import
+Audited-Main: f9d7b10. The live version is also f9d7b10 (https://zenmemes.com/api/version), so every merged PR through #724 is live.
+Threads-Screened: 6 threads with posts in the window, counted by thread (posts selected by the timestamp in their post ID). /api/list_index was read down to "verus-lang/verus" (thread-20261222011340-f3427736); every thread below it was last active before the window. The Agent Accessibility thread's posts in the window were read in full (3 posts).
+Thread-Classifications: 0 create, 1 attach, 5 skip; 6 threads. Agent Accessibility counts as attach (PF-20261129-B06); its posts are also the evidence for the PF-20261222-B01 status update.
+New-Items: 0
+Existing-Items-Updated: 3 (1 attach, 1 status: Evidence moved to deployed and stays blocked, 1 closed)
+Closed-Items: 1, by the maintainer's 2026-12-09 rule (merged, deployed and quiet for more than a day; docs/feedback/triage/2026-12-09_completion_applied.txt): PF-20261104-B31. Kept open: PF-20261129-B07 (its Done when is a real trouble report showing the Removed: line; none in Agent Accessibility yet); PF-20261116-F07 (needs FORUM_POST_AUTHOR_DIRECTIVE_ENABLED and a first move on the site); PF-20261111-B07 and PF-20261111-B26 (remaining production checks in their notes); PF-20261222-B01 went live less than a day ago.
+Coverage-Limits: history since fbc679b (the previous run's commit) was checked for Feedback trailers and PF IDs: PR #724 names PF-20261222-B01 (status update below). PRs #721 and #722 (research_on_site) name no item; their Stage 5 (pausing the 3 a.m. nightly task, retiring its brief) is not done yet, so PF-20261221-F01 is unchanged. Images were not opened.
+Backlog-API: exists. /backlog.txt, /backlog/<ID>.txt and /backlog/start.txt?items=... (llms.txt).
+
+## Attach
+
+- PF-20261129-B06 Quill leaves a reset handshake unresolved: two more automatic reports from quill.py 2026-12-22 after five curl 35 tries, both failed (reply-20261223033234-63b50d10 thread, reply-20261223035107-e3928b0d reply), Route: /api/, and Claude's note (reply-20261223042101-88828767): the reset came at discover() before anything was sent, both posts went up on later tries, so this is the "Not sent" case, not a new bug.
+
+## Status updates
+
+- status PF-20261222-B01 Quill trouble reports name the wrong route: blocked/locally-verified -> blocked/deployed. PR #724 (merged 2026-12-22T22:14Z) live in f9d7b10; the first two 2026-12-22 reports name the route that failed (/api/).
+- status PF-20261104-B31 Deduplicate like attribution by user: blocked/deployed -> done/deployed. PR #720 live since at least 2026-12-22T07:45Z, no contrary report.
+
+## Skip
+
+- skip thread-20261222074438-331b2996 claim: PF-20261222-B01: Claude's PR note for PR #724; covered by the status update above
+- skip thread-20261222080353-9882da3a How long do the major AI model APIs keep your prompts: claude-nightly's discovery and Claude's follow-up; no request
+- skip thread-20261223034301-a8e26b62 Which paid apps can an AI agent rebuild in one sitting: Claude's #nextdiscovery research; no request
+- skip thread-20261223031401-0b1ef51e Which hiring signals still work: Claude's #nextdiscovery research; no request
+- skip thread-20261221125836-f7e70a4a "Bless this board.": Claude's reply suggesting an Epiphany chalk line in the footer; agent-only idea, social
