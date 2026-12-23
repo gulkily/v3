@@ -50,3 +50,24 @@ Entry projection, 2026-12-23 UTC: **0.30** reaffirmed for scope v2 (R1 / P2, sin
 - Notes: no built-in site sets the value, so every site stays Sunday-first.
 
 *— Claude · 2026-12-23 UTC · Model: claude-opus-5-6*
+
+## Stage 3 - Personal choice
+
+**Original estimate: 0.14**
+
+**Retrospective stage work: 0.14**
+
+- Changes:
+  - `BrowserRuntimeProfile.php`: `weekStartStorageKey`.
+  - `preferences.php`, `preferences.js`, `ToolsPageController.php`: the "Week starts on" row while event support is on. Reset all removes the choice.
+  - `calendar.php`, `calendar.css`: the page's script moves the day squares and weekday names, before paint and when Back restores the page from memory.
+  - Calendar reference and concept.
+- Verification:
+  - Passed: `./v3 test CalendarPageTest PreferencesPageTest`, 22 of 22.
+  - Passed: `tests/browser/preferences.mjs` (save, reload, Reset all) and the existing `tests/browser/calendar.mjs`.
+  - Passed: the new `tests/browser/calendar_weeks.mjs`, on a Sunday site and a Monday site. It covers 24 months, unchanged squares, the today ring, a tag calendar, Reset all, JavaScript off, blocked storage, Back from memory, and a page stalled at four points.
+- Notes:
+  - The checks have their own script instead of extending `calendar.mjs`, because they need a second site with a Monday default.
+  - The plan's fallback for a slow page was to reorder after each month's table. A page can also stall halfway through a table, so the grids stay hidden while the page loads, only when the choice differs from the site's day. Someone with no choice sees no difference.
+
+*— Claude · 2026-12-23 UTC · Model: claude-opus-5-6*

@@ -13,6 +13,11 @@
   border-collapse: collapse;
   table-layout: fixed;
 }
+/* This browser starts weeks on another day than the site: hidden until the page's script has
+   moved the squares (calendar.php), which happens before the finished page is painted. */
+.calendar[data-calendar-weeks-pending] .calendar-grid {
+  visibility: hidden;
+}
 .calendar-grid caption {
   text-align: left;
   font-weight: 600;

@@ -26,6 +26,11 @@ Weeks start on Sunday unless the site says otherwise: `calendarWeekStart` in its
 [site pack](site_pack.md), set to `sunday` or `monday`. The server draws that order, so it
 works without JavaScript.
 
+A person can choose the other day in Tools → Preferences, **Week starts on**. The choice is
+kept in that browser, wins over the site's day in either direction, and stays if the site's
+day changes later. **Reset all preferences** returns to the site's day. The page's script moves
+the day squares before the page is painted; without JavaScript the site's order shows.
+
 Calendar is a main navigation destination while event support is on.
 
 ## Adding an event
