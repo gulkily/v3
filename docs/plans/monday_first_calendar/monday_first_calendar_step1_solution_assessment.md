@@ -1,4 +1,4 @@
-> **Feature plan:** [Step 1](./monday_first_calendar_step1_solution_assessment.md) · Step 2 · Step 3 · Step 4
+> **Feature plan:** [Step 1](./monday_first_calendar_step1_solution_assessment.md) · [Step 2](./monday_first_calendar_step2_feature_description.md) · Step 3 · Step 4
 
 Debug mode: enabled ([debug log](./monday_first_calendar_debug_log.md))
 
