@@ -2,13 +2,13 @@
 
 Debug mode: enabled ([debug log](./monday_first_calendar_debug_log.md))
 
-Status: Step 1 written 2026-12-23; awaiting approval
+Status: Step 1 written 2026-12-23, revision 1 (Option C) 2026-12-23; awaiting approval
 
 Effort study: `railspike-effort` / `v3/monday_first_calendar`; [host ledger](../effort_ledger/monday_first_calendar.md). Standing P2 enrollment.
 
 Extended estimates: enabled
 
-**Cycle estimate: 0.15**
+**Cycle estimate: 0.25** (revision 1; original 0.15 for Option A)
 
 Feedback: no matching item in `docs/feedback/items/`.
 
@@ -78,17 +78,30 @@ Driver: both paths and their combinations. Uncertainty: low.
 
 ## Recommendation
 
-**Option A.** It is what "option" most plainly asks for, and it changes nothing for anyone who doesn't choose it. It is one complete slice: set it in Preferences, open the calendar, see Monday first. Option B can be added later without redoing A.
+**Option C**, chosen by the maintainer on 2026-12-23 ("option c, please"). The first version of this step recommended Option A because no site had asked for its own default.
 
-Two smaller choices are included in this recommendation:
+How the two settings work together:
 
-- **The control is only in Preferences.** The calendar's link row is already full on a phone.
+- **The site default draws the page.** The server lays out the weeks in the site's order, so it works without JavaScript.
+- **A personal choice wins in that browser.** It works in both directions: Monday on a Sunday site, or Sunday on a Monday site.
+- **No personal choice means the site default.** Reset all preferences returns to it.
+- **Every site keeps Sunday until its operator changes it.** That includes ZenMemes, so nobody's calendar changes when this ships.
+
+Two smaller choices carry over from Option A:
+
+- **The personal control is only in Preferences.** The calendar's link row is already full on a phone.
 - **No guessing from the browser's language.** That would rearrange the calendar for people who never asked.
 
+It is one cycle with two slices. The site default comes first and is useful alone. The Preferences row follows.
+
 Left out: a `?week=monday` address. It would not be remembered, and `PRINCIPLES.md` keeps state out of URLs unless a page needs it.
+
+*— Revised by Claude · 2026-12-23 UTC · Model: claude-opus-5-6*
 
 ## Study checkpoint
 
 2026-12-23 UTC — Intake and Step 1 handoff. Scope v1: Option A, with tests, reference docs and recovery through Reset all preferences. Starting revision `f9d7b10`; R1 / P2. Projected total **0.15**; options 0.15 / 0.15 / 0.25, not additive. Single Claude rater, exposed: the code was read before rating, so there is no blind intake. R1 hashes were not re-verified.
+
+2026-12-23 UTC — Step 1 revision 1. Scope v2: Option C, chosen by the maintainer. Projected total 0.15 → **0.25** (changed scope). Option estimates reaffirmed. Same R1 / P2, single exposed Claude rater.
 
 *— Claude · 2026-12-23 UTC · Model: claude-opus-5-6*
