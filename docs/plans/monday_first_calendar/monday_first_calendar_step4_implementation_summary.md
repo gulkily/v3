@@ -2,7 +2,7 @@
 
 Debug mode: enabled ([debug log](./monday_first_calendar_debug_log.md))
 
-Status: Step 4 in progress, 2026-12-23
+Status: Built (Steps 1–4), 2026-12-23; merge, deploy and iPhone check pending
 
 Effort study: `railspike-effort` / `v3/monday_first_calendar`; [host ledger](../effort_ledger/monday_first_calendar.md). Standing P2 enrollment.
 
@@ -69,5 +69,33 @@ Entry projection, 2026-12-23 UTC: **0.30** reaffirmed for scope v2 (R1 / P2, sin
 - Notes:
   - The checks have their own script instead of extending `calendar.mjs`, because they need a second site with a Monday default.
   - The plan's fallback for a slow page was to reorder after each month's table. A page can also stall halfway through a table, so the grids stay hidden while the page loads, only when the choice differs from the site's day. Someone with no choice sees no difference.
+
+*— Claude · 2026-12-23 UTC · Model: claude-opus-5-6*
+
+## Stage 4 - Whole-path checks and handoff
+
+**Original estimate: 0.06**
+
+**Retrospective stage work: 0.07**
+
+- Changes: `StatusCommandTest` expects ten problems in the broken test pack, because Stage 2 added one. No product change.
+- Verification:
+  - Passed: smoke set plus `CalendarPageTest`, `PreferencesPageTest`, `SitePackTest`, `SiteProfileRegistryTest`, `PlainSiteTest`, `NavDefinitionTest` and `StatusCommandTest`: 587 run, 587 passed.
+  - Passed: `calendar_weeks.mjs`, `calendar.mjs`, `preferences.mjs` and `dialog_pi.mjs` in Chrome. `dialog_pi.mjs` covers the calendar's π in the site's order.
+  - Passed: Calendar at 390 and 1280 px in Gloss, Gloss Dark, Word97 and Bubblegum, in both orders, with titles and Larger on the phone, and no sideways overflow. Preferences was screenshotted with Monday chosen at both widths. A selection of the screenshots was viewed.
+  - Passed: a replay of a deploy with a phone's saved copy, `main` then this branch on one address. First opening Sunday, second Monday, then Monday offline.
+  - Pending: deploy, and the maintainer's iPhone check. Desktop Chrome at phone size does not replace it.
+  - Not run: the full suite, and Safari or Firefox.
+  - Not applicable: migration and read-model rebuild, because storage does not change.
+- Notes: in Word97 at 390 px the word "Theme" wraps in its Preferences row. That row was not changed here, so it was left alone.
+
+*— Claude · 2026-12-23 UTC · Model: claude-opus-5-6*
+
+## Closeout
+
+- Delivered: Step 2's scope. One addition to the plan: the grids stay hidden while a page loads when the choice differs from the site's day (Stage 3 notes).
+- Final diff reviewed: no new dependency, no schema change, no unrelated file.
+- Retrospective scope assessment, 2026-12-23 UTC: **0.30** against the 0.30 projection. Maintainer comfortable-fit judgment pending.
+- Next action, maintainer: merge, deploy, then on the iPhone set Tools → Preferences → Week starts on → Monday and open the calendar twice.
 
 *— Claude · 2026-12-23 UTC · Model: claude-opus-5-6*

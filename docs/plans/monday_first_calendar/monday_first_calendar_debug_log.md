@@ -38,3 +38,14 @@
 
 **Uncertain assessments**
 - `step3_development_plan_after.md`, "Keep the Step 3 draft uncommitted" conflicts with the maintainer's later commit-on-write decision, as noted under Step 1.
+
+## Step 4 — 2026-12-23 UTC
+
+*— Claude · 2026-12-23 UTC · Model: claude-opus-5-6*
+
+**Necessary/useful instructions**
+- `implementation_standards.md`, "Check affected shared consumers" was missed in Stage 2: a changed test pack broke `StatusCommandTest`, which the Stage 4 smoke run caught. Retain, and suggest searching for every user of a changed fixture.
+- Step 3's rule to validate each risk early found that a page can stall halfway through a table, which changed the design. Retain.
+
+**Redundant/unnecessary instructions**
+- No supported findings.
