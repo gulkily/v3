@@ -2,7 +2,8 @@
 
 | Stable cycle ID | Status | Scope / reference / protocol | Projected total | Canonical checkpoints | Parent / acceptance |
 | --- | --- | --- | --- | --- | --- |
-| `v3/monday_first_calendar` | Step 1 revision 1 written; awaiting approval | v2 / R1 / P2 | 0.25 (v1 0.15) | [Step 1](../monday_first_calendar/monday_first_calendar_step1_solution_assessment.md#study-checkpoint) | No parent; acceptance pending |
+| `v3/monday_first_calendar` | Approved Step 1 revision 1 (Option C) | v2 / R1 / P2 | 0.25 (v1 0.15) | [Step 1](../monday_first_calendar/monday_first_calendar_step1_solution_assessment.md#study-checkpoint) | No parent; acceptance pending |
 
 2026-12-23 UTC — Intake and Step 1 handoff: **0.15** projected for Option A (a "Week starts on" row in Preferences, applied by the calendar page before paint). Options 0.15 / 0.15 / 0.25, not additive. Baseline `f9d7b10`. Single Claude rater, exposed; no blind intake; R1 hashes not re-verified.
 2026-12-23 UTC — Step 1 revision 1: maintainer chose Option C (site default plus personal choice). Scope v2, projected 0.15 → **0.25** (changed scope). Same rater and exposure. Approval pending.
+2026-12-23 UTC — Approved Step 1 revision 1 at **0.25**; no score change.
