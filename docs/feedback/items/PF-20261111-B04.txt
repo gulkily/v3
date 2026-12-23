@@ -1,9 +1,9 @@
 ID: PF-20261111-B04
 Title: Search page blank until results arrive
 Kind: bug
-Workflow: untriaged
+Workflow: blocked
 Created: 2026-11-11
-Evidence: unknown
+Evidence: locally-verified
 Estimate: 0.05
 Impact: 0.1
 
@@ -17,3 +17,4 @@ Notes:
 Intake: docs/feedback/triage/2026-11-11_proposals.txt (approved by maintainer 2026-11-14). Local snapshot review only; reported runtime/device conditions were not replayed.
 Kept separate from PF-20261104-B27, which is document search; may be the same pending-state gap.
 Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only; impact awaits the maintainer): effort 0.05, impact 0.1. Pending state.
+2026-12-23: one-shot v3/search_pending on branch fix/search-pending (docs/plans/search_pending/search_pending_one_shot.md), claimed in https://zenmemes.com/threads/thread-20261223074835-3be930ef. The Search button reads "Searching…" with aria-busy as soon as the form is sent, and Back restores it; the form still submits natively. Checked by BoardSearchTest and tests/browser/board_search.mjs in every permitted theme at phone and desktop width. Blocked until deployed.

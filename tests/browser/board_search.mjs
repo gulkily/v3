@@ -92,10 +92,26 @@ try {
       assert.equal(await page.locator('.board-search input[name="q"]').isVisible(), true, `${label}: field`);
       assert.equal(await page.locator('.board-search button[type="submit"]').isVisible(), true, `${label}: button`);
       assert.equal(await link.evaluate(node => node.classList.contains('is-active')), true, `${label}: active section`);
+      // search_pending: once the form is sent, the button says so. A later submit listener stops the
+      // navigation here so the pending state can be looked at; search_pending.js runs first.
+      const button = page.locator('.board-search button[type="submit"]');
+      const plainHeight = (await button.boundingBox()).height;
+      await page.evaluate(() => {
+        window.holdSearch = event => event.preventDefault();
+        document.querySelector('.board-search form').addEventListener('submit', window.holdSearch);
+      });
       await page.locator('.board-search input[name="q"]').fill('NEEDLE');
+      await page.locator('.board-search input[name="q"]').press('Enter');
+      assert.equal(await button.textContent(), 'Searching…', `${label}: pending label`);
+      assert.equal(await button.getAttribute('aria-busy'), 'true', `${label}: pending state`);
+      assert.equal(await noOverflow(page), true, `${label}: pending overflow`);
+      assert.equal((await button.boundingBox()).height, plainHeight, `${label}: pending label on one line`);
+      if (shots) await page.screenshot({ path: join(shots, `${theme}-${width}-pending.png`) });
+      await page.evaluate(() => document.querySelector('.board-search form').removeEventListener('submit', window.holdSearch));
       await page.locator('.board-search input[name="q"]').press('Enter');
       await page.waitForURL(/\/search\?q=NEEDLE$/);
       assert.equal(await rows(page), 25, `${label}: first page`);
+      assert.equal(await button.textContent(), 'Search', `${label}: results page button`);
       assert.equal(await noOverflow(page), true, `${label}: results overflow`);
       if (shots) await page.screenshot({ path: join(shots, `${theme}-${width}-results.png`), fullPage: true });
       await page.locator('.board-search a[rel="next"]').click();
@@ -105,6 +121,15 @@ try {
       await page.locator('.board-search a[rel="prev"]').click();
       await page.waitForURL(/\/search\?q=NEEDLE$/);
       assert.equal(await rows(page), 25, `${label}: back to newer`);
+      // Back to the form, from the back/forward cache or not, gives the plain button again.
+      await page.goto(base + '/search');
+      await page.locator('.board-search input[name="q"]').fill('needle');
+      await page.locator('.board-search input[name="q"]').press('Enter');
+      await page.waitForURL(/\/search\?q=needle$/);
+      await page.goBack();
+      await page.waitForURL(base + '/search');
+      assert.equal(await page.locator('.board-search button[type="submit"]').textContent(), 'Search', `${label}: button after Back`);
+      assert.equal(await page.locator('.board-search button[type="submit"]').getAttribute('aria-busy'), null, `${label}: not busy after Back`);
       await page.goto(base + '/search?q=' + encodeURIComponent('absent '.repeat(40)));
       assert.equal(await page.getByRole('heading', { name: 'No matching threads' }).isVisible(), true, `${label}: empty state`);
       assert.equal(await noOverflow(page), true, `${label}: long query overflow`);
