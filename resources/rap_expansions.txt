@@ -1,0 +1,10 @@
+# What RAP stands for: the lines the MIT Rap Club home page stacks where "rap" goes.
+# One per line, exactly three words starting with r, a and p. Lines starting with # are skipped.
+# Sources: Lupe Fiasco's MIT lecture "Rap Theory & Practice" (2022), and Ilya (reflexes attention poise).
+
+rhythm and poetry
+reflexes attention poise
+riffs and poetry
+running after purpose
+realizations and passions
+relationships associations parallels

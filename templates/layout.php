@@ -527,7 +527,7 @@
 <?= $indent($partial('partials/app_header.php'), 2) ?>
 <?php else: ?>
     <header class="site-header">
-      <p class="eyebrow"><?= $e($siteName) ?></p>
+      <p class="eyebrow"><?= $siteNameHtml ?></p>
       <div class="site-header-actions">
 <?= $indent($partial('partials/nav.php'), 4) ?>
 <?php if ($showThreadDensityToggle): ?>

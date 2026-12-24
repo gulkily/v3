@@ -152,6 +152,13 @@ final class SiteProfileRegistry
                 'gettingStarted' => false,
                 // The home page (/) shows Gallery; the board stays at /threads/.
                 'homePage' => 'gallery',
+                // The header reads mitrapclub.com, and Underground stacks what RAP stands for in
+                // the middle of it on the home page (SiteWordmark). About, invitations and the
+                // calendar keep displayName.
+                'wordmark' => ['mit', 'rap', 'club', '.com'],
+                'wordmarkExpansions' => true,
+                // The browser title of the home page and the board.
+                'homeTitle' => 'mitrapclub.com',
                 // A Music page (/tracks/) where people share tracks, tagged #music.
                 'musicSection' => true,
                 // The club meets in Cambridge: calendar days and the Music slides' "since" date are Eastern days.
@@ -348,13 +355,19 @@ final class SiteProfileRegistry
         return array_values(self::active()['navFooter'] ?? []);
     }
 
-    /** What the active site's home page (/) shows: 'board' (default) or 'gallery'. */
+    /** The browser title for the active site's home page and board, or null to keep each page's own. */
+    public static function homeTitle(): ?string
+    {
+        return self::active()['homeTitle'] ?? null;
+    }
+
     /** Whether this site has the Music page (/tracks/): shared tracks tagged #music and a share box. */
     public static function musicSection(): bool
     {
         return (self::active()['musicSection'] ?? false) === true;
     }
 
+    /** What the active site's home page (/) shows: 'board' (default), 'gallery' or 'discoveries'. */
     public static function homePage(): string
     {
         return (string) (self::active()['homePage'] ?? 'board');
@@ -447,6 +460,14 @@ final class SiteProfileRegistry
 
             if (array_key_exists('appName', $profile) && (!is_string($profile['appName']) || trim($profile['appName']) === '')) {
                 throw new \RuntimeException("Site profile {$siteId} has an empty appName.");
+            }
+
+            if (array_key_exists('homeTitle', $profile) && (!is_string($profile['homeTitle']) || trim($profile['homeTitle']) === '')) {
+                throw new \RuntimeException("Site profile {$siteId} has an empty homeTitle.");
+            }
+            if (array_key_exists('wordmark', $profile)
+                && (!is_array($profile['wordmark']) || !array_is_list($profile['wordmark']) || count(array_filter($profile['wordmark'], static fn (mixed $part): bool => is_string($part) && $part !== '')) !== 4 || count($profile['wordmark']) !== 4)) {
+                throw new \RuntimeException("Site profile {$siteId} wordmark must be four non-empty parts.");
             }
 
             if (array_key_exists('calendarWeekStart', $profile) && !in_array($profile['calendarWeekStart'], self::CALENDAR_WEEK_STARTS, true)) {

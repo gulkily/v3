@@ -224,6 +224,77 @@
   filter: drop-shadow(0.6px 0.4px 0 var(--ug-bleed)) drop-shadow(-0.4px 0 0.8px var(--ug-bleed-soft));
 }
 
+/* A wordmark in parts (SiteWordmark): two inks instead of spaces between the
+   words, no cube, and a paper edge so the letters read over the blue halftone. */
+:root:is([data-theme="underground"], [data-theme="undergrounddark"]) .site-header > .eyebrow:has(.wordmark) {
+  padding-bottom: 0;
+  margin-bottom: 0.7rem;
+  font-size: clamp(1.9rem, 9.5vw, 3.8rem);
+  line-height: 1.05;
+  background: none;
+  -webkit-text-fill-color: currentColor;
+  filter: drop-shadow(0 0 0.03em var(--ug-paper)) drop-shadow(0 0 0.03em var(--ug-paper)) drop-shadow(0 0 0.03em var(--ug-paper)) drop-shadow(0 0 0.03em var(--ug-paper));
+}
+
+:root:is([data-theme="underground"], [data-theme="undergrounddark"]) .site-header > .eyebrow:has(.wordmark)::before {
+  display: none;
+}
+
+:root:is([data-theme="underground"], [data-theme="undergrounddark"]) .wordmark__alt {
+  color: var(--ug-graphite);
+}
+
+/* Home page: what RAP stands for, stacked where "rap" goes. "rap" itself stays
+   for screen readers and copying. */
+:root:is([data-theme="underground"], [data-theme="undergrounddark"]) .wordmark--stacked {
+  display: flex;
+  align-items: center;
+  gap: 0.14em;
+  font-size: min(8vw, 3.9rem);
+}
+
+:root:is([data-theme="underground"], [data-theme="undergrounddark"]) .wordmark--stacked .wordmark__middle {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+:root:is([data-theme="underground"], [data-theme="undergrounddark"]) .wordmark--stacked .wordmark__stack {
+  display: block;
+  width: 5em;
+  letter-spacing: -0.02em;
+  user-select: none;
+}
+
+:root:is([data-theme="underground"], [data-theme="undergrounddark"]) .wordmark__stack svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+  fill: var(--ug-graphite);
+}
+
+:root:is([data-theme="underground"], [data-theme="undergrounddark"]) .wordmark__initial {
+  fill: var(--ug-blue);
+}
+
+/* Phones: the three parts stack, each as wide as the last line. */
+@media (max-width: 639px) {
+  :root:is([data-theme="underground"], [data-theme="undergrounddark"]) .wordmark--stacked {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.04em;
+    font-size: min(18.5vw, 4.6rem);
+    line-height: 0.95;
+  }
+
+  :root:is([data-theme="underground"], [data-theme="undergrounddark"]) .wordmark--stacked .wordmark__stack {
+    width: 4.6em;
+    max-width: 100%;
+  }
+}
+
 /* Desktop: the wordmark is too wide to share a row with the nav or to fit
    the page margin, so it heads the page like a flyer's masthead and the nav,
    New post and You get the full row beneath it. */
