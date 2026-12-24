@@ -1197,6 +1197,15 @@ final class Application
             return;
         }
 
+        if ($path === '/backlog/board' || $path === '/backlog/board/') {
+            if (!$this->featureFlags()->isEnabled(\ForumRewrite\Support\FeatureFlags\FeatureFlagRegistry::BACKLOG_ENABLED)) {
+                $this->routeServices()->notFound();
+                return;
+            }
+            $this->sendHtml((new \ForumRewrite\Http\BacklogPageController($this->routeServices(), $this->projectRoot))->board($query), 200);
+            return;
+        }
+
         if ($path === '/backlog/plans' || $path === '/backlog/plans/' || $path === '/backlog/plans.txt') {
             if (!$this->featureFlags()->isEnabled(\ForumRewrite\Support\FeatureFlags\FeatureFlagRegistry::BACKLOG_ENABLED)) {
                 $this->routeServices()->notFound();
@@ -3235,7 +3244,7 @@ final class Application
             '/downloads/images.zip', '/downloads/images.tar', '/downloads/repository.tar.gz', '/downloads/repository.zip',
             '/downloads/read_model.sqlite3', '/downloads/sqlite_query_catalog.sql',
             '/offline/snapshot.sqlite3',
-            '/activity', '/activity/', '/recent', '/recent/', '/gallery', '/gallery/', '/music', '/music/', '/music/slides', '/tracks', '/tracks/', '/tracks/slides', '/guestbook', '/guestbook/', '/support', '/support/', '/backlog', '/backlog/', '/backlog/start', '/backlog/start/', '/backlog.txt', '/backlog/start.txt', '/backlog/plans', '/backlog/plans/', '/backlog/plans.txt',
+            '/activity', '/activity/', '/recent', '/recent/', '/gallery', '/gallery/', '/music', '/music/', '/music/slides', '/tracks', '/tracks/', '/tracks/slides', '/guestbook', '/guestbook/', '/support', '/support/', '/backlog', '/backlog/', '/backlog/start', '/backlog/start/', '/backlog.txt', '/backlog/start.txt', '/backlog/board', '/backlog/board/', '/backlog/plans', '/backlog/plans/', '/backlog/plans.txt',
             '/users', '/users/', '/users/pending', '/users/pending/',
             '/tools/user-access', '/tools/user-access/', '/tools/user-access/pending', '/tools/user-access/pending/',
             '/tags', '/tags/',

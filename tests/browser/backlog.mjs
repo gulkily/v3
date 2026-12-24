@@ -351,18 +351,18 @@ try {
   let cases = 0;
   for (const theme of themes) for (const width of [375, 1280]) for (const scripts of [true, false]) {
     const viewer = await open(scripts, width, scripts ? theme : null);
-    for (const path of ['/backlog?show=open', tidy, '/backlog/PF-20261101-F01', '/backlog/PF-20261101-F05']) {
+    for (const path of ['/backlog?show=open', '/backlog/board', tidy, '/backlog/PF-20261101-F01', '/backlog/PF-20261101-F05']) {
       await viewer.page.goto(claimsBase + path);
       if (path.startsWith('/backlog?')) assert.equal(await viewer.page.locator('[data-role="backlog-claim"]').count(), 3, 'holder lines are on the list');
       if (scripts) assert.equal(await viewer.page.locator('html').getAttribute('data-theme'), theme, `${theme}: theme applied`);
       assert.equal(await fitsWidth(viewer.page), true, `${theme} ${width}px scripts ${scripts} ${path}: fits`);
-      if (path !== tidy && path !== '/backlog/PF-20261101-F05') {
+      if (path !== tidy && path !== '/backlog/board' && path !== '/backlog/PF-20261101-F05') {
         // The pinned Start bar covers rows, so it needs a solid background even where --panel is see-through.
         const color = await viewer.page.locator('.backlog-start-bar').evaluate(node => getComputedStyle(node).backgroundColor);
         assert.match(color, /^rgb\(/, `${theme} ${width}px scripts ${scripts}: Start bar is opaque (${color})`);
       }
       if (shots && scripts && ['gloss', 'word97', 'bubblegum', 'midnight', 'arena', 'vapor'].includes(theme)) {
-        await viewer.page.screenshot({ path: join(shots, `backlog-${theme}-${width}-${path.includes('start') ? 'start' : path.includes('PF-') ? path.slice(-3) : 'list'}.png`), fullPage: path.includes('PF-') });
+        await viewer.page.screenshot({ path: join(shots, `backlog-${theme}-${width}-${path.includes('start') ? 'start' : path.includes('board') ? 'board' : path.includes('PF-') ? path.slice(-3) : 'list'}.png`), fullPage: path.includes('PF-') });
       }
       cases++;
     }

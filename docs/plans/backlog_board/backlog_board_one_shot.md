@@ -10,7 +10,7 @@ Storage changes: none
 
 **Cycle estimate: 0.15**
 
-Status: planned; next permitted action: implement.
+Status: implemented and verified; next permitted action: maintainer review and merge.
 
 ## Original request
 
@@ -43,8 +43,17 @@ Concepts touched: [backlog view](../../concepts/backlog_view.md), extended.
 
 Every open or done item is counted in exactly one column; links use readable words; the page is hidden with the flag off; it fits 375 px and 1280 px in every permitted theme with scripts on and off. Checks: `./v3 test --smoke BacklogPageTest FeedbackBacklogTest`, `tests/browser/backlog.mjs`, screenshots. Recovery: revert the commit.
 
-Starting revision and branch: `feat/backlog_board` from `origin/main` `fe83559`. Planning commit: pending.
+Starting revision and branch: `feat/backlog_board` from `origin/main` `fe83559`. Planning commit: `341b0f4`.
 
-Study history: 2026-12-24 UTC, intake and execution entry **0.15**, written after reading the Backlog page's code. Claude, single exposed rater.
+Study history: 2026-12-24 UTC, intake and execution entry **0.15**, written after reading the Backlog page's code. Claude, single exposed rater. Closeout: retrospective **0.15**, delivered as planned; maintainer judgment pending, measured time unknown.
+
+## Execution and verification
+
+- 2026-12-24: board, view-switch and link-row partials, route, tests and concept entry added. The list page uses the same partials, with the same HTML.
+- `./v3 test --smoke BacklogPageTest FeedbackBacklogTest`: 563 run, 563 passed. Full suite not run.
+- `tests/browser/backlog.mjs` passes, with the board added to its theme matrix: every permitted theme at 375 px and 1280 px, scripts on and off, no sideways overflow.
+- Screenshots of the real items at 1440, 1024 and 375 px in Gloss, and at 1440 px in Word97 and Midnight. After them, the numbers on a card stopped breaking from their labels and the sort and kind rows moved onto one line.
+- Not checked: a real iPhone, and the board with Open beside or chosen reading margins.
+- Seen, no change made: on a phone the stacked columns make a long page, about 5,000 px, with Untriaged first.
 
 *— Claude · 2026-12-24 UTC · Model: Claude Opus 5.6 (claude-opus-5-6)*

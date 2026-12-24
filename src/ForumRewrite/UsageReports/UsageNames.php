@@ -26,6 +26,7 @@ final class UsageNames
         '/agent' => 'Agent Prompts',
         '/approvals/root/*' => 'Root approval',
         '/backlog' => 'Backlog',
+        '/backlog/board' => 'Backlog board',
         '/backlog/start' => 'Backlog start',
         '/calendar' => 'Calendar',
         '/calendar/*' => 'Calendar day',

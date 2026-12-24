@@ -1,19 +1,6 @@
 <?php
 // Tools → Backlog. Sort and filter are plain links with readable words; the page
 // needs no script.
-$backlogLinks = static function (array $options) use ($e): string {
-    $html = '';
-    foreach ($options as $option) {
-        $label = $e($option['label']);
-        if (isset($option['order']) && $option['is_active']) {
-            $label .= '<span class="visually-hidden">, ' . $e(\ForumRewrite\Feedback\FeedbackBacklog::orderLabel($option['key'], $option['order'])) . '</span>'
-                . '<span class="backlog-order" aria-hidden="true">' . ($option['order'] === 'oldest' ? '↑' : '↓') . '</span>';
-        }
-        $html .= '<a class="nav-link' . ($option['is_active'] ? ' is-active' : '') . '" href="' . $e($option['href']) . '"'
-            . ($option['is_active'] ? ' aria-current="true"' : '') . '>' . $label . '</a>';
-    }
-    return $html;
-};
 ?>
 <section class="stack backlog-page">
   <h1 class="visually-hidden">Backlog</h1>
@@ -21,11 +8,11 @@ $backlogLinks = static function (array $options) use ($e): string {
   <p class="feedback" role="status">Not understood, so the default is shown: <?= $e(implode(', ', $backlogUnknownWords)) ?></p>
 <?php endif; ?>
   <article class="card backlog-card">
-  <nav class="board-filter backlog-filter" aria-label="Backlog view"><a class="nav-link is-active" href="/backlog" aria-current="true">Items</a><a class="nav-link" href="/backlog/plans">Plans</a></nav>
+  <?= $partial('partials/backlog_views.php', ['current' => '/backlog']) ?>
   <div class="backlog-controls">
-    <nav class="board-filter backlog-filter" aria-label="Sort by"><?= $backlogLinks($backlogSortOptions) ?></nav>
-    <nav class="board-filter backlog-filter" aria-label="Show"><?= $backlogLinks($backlogShowOptions) ?></nav>
-    <nav class="board-filter backlog-filter" aria-label="Kind"><?= $backlogLinks($backlogKindOptions) ?></nav>
+    <?= $partial('partials/backlog_links.php', ['label' => 'Sort by', 'options' => $backlogSortOptions]) ?>
+    <?= $partial('partials/backlog_links.php', ['label' => 'Show', 'options' => $backlogShowOptions]) ?>
+    <?= $partial('partials/backlog_links.php', ['label' => 'Kind', 'options' => $backlogKindOptions]) ?>
   </div>
   <p class="meta backlog-count"><?= count($backlogItems) ?> of <?= (int) $backlogOpenCount ?> open · version <code><?= $e($backlogVersion) ?></code> · <a href="<?= $e($backlogTextHref) ?>">text</a></p>
 <?php if ($backlogItems === []): ?>

@@ -29,6 +29,14 @@ final class BacklogPageController
     private const SHOW_LABELS = ['can-start' => 'Can start', 'untriaged' => 'Untriaged', 'ready' => 'Ready', 'waiting' => 'Waiting on you', 'open' => 'All open'];
     private const KIND_LABELS = ['all' => 'All kinds', 'bug' => 'Bugs', 'feature' => 'Features', 'other' => 'Other'];
 
+    /** Board column => its heading and the workflow it holds. Declined and duplicate items have no column. */
+    private const BOARD_COLUMNS = [
+        'untriaged' => 'Untriaged', 'ready' => 'Ready', 'planned' => 'Planned',
+        'in-progress' => 'In progress', 'blocked' => 'Waiting on you', 'done' => 'Done',
+    ];
+    /** Cards drawn per column; the column's count is always the full one. */
+    public const BOARD_CARDS = 12;
+
     /** What a page needs to sign and send a claim or a release: the signing set the guestbook uses, then the claim script. */
     private const CLAIM_SCRIPTS = [
         '/assets/openpgp_loader.js',
@@ -88,6 +96,57 @@ final class BacklogPageController
             'backlogClaimsThread' => $claims === null ? null : SiteProfileRegistry::backlogClaimsThread(),
         // The signing scripts are only needed where a Release button is drawn.
         ], 'Backlog', 'tools', array_filter(array_column($rows, 'release_post')) === [] ? [] : self::CLAIM_SCRIPTS);
+    }
+
+    /**
+     * /backlog/board: the same items as cards, one column per workflow. An item
+     * somebody holds a claim on sits in In progress, whatever its file says.
+     *
+     * @param array<string, mixed> $query sort, order and kind, as for list()
+     */
+    public function board(array $query): string
+    {
+        // The columns show every workflow and every holder, so show and claimed have no meaning here.
+        $words = FeedbackBacklog::words(array_intersect_key($query, ['sort' => 1, 'order' => 1, 'kind' => 1]));
+        $all = $this->items();
+        $claims = $this->claims($all);
+        $columns = array_fill_keys(array_keys(self::BOARD_COLUMNS), []);
+        foreach ($all as $item) {
+            $workflow = $item->header('Workflow');
+            if (!isset($columns[$workflow]) || ($words['kind'] !== 'all' && $item->header('Kind') !== $words['kind'])) {
+                continue;
+            }
+            $columns[!$item->isClosed() && BacklogClaims::isHeld($claims[$item->id()] ?? null) ? 'in-progress' : $workflow][] = $item;
+        }
+
+        $drawn = [];
+        foreach ($columns as $key => $items) {
+            // Finished work reads best as what finished lately, whatever the open columns are sorted by.
+            $items = $key === 'done' ? FeedbackBacklog::sort($items, 'touched', 'newest') : FeedbackBacklog::sort($items, $words['sort'], $words['order']);
+            $drawn[] = [
+                'key' => $key,
+                'label' => self::BOARD_COLUMNS[$key],
+                'count' => count($items),
+                'more' => max(0, count($items) - self::BOARD_CARDS),
+                'more_href' => isset(FeedbackBacklog::SHOWS[$key]) ? self::href($words, ['show' => $key]) : null,
+                'cards' => array_map(static fn (FeedbackItem $item): array => [
+                    'title' => $item->header('Title'),
+                    'href' => self::itemHref($item->id()),
+                    'kind' => $item->header('Kind'),
+                    'effort' => $item->number('Estimate') !== null ? $item->header('Estimate') : null,
+                    'impact' => $item->number('Impact') !== null ? $item->header('Impact') : null,
+                    'claim_lines' => $item->isClosed() ? [] : BacklogClaims::lines($claims[$item->id()] ?? null),
+                ], array_slice($items, 0, self::BOARD_CARDS)),
+            ];
+        }
+
+        return $this->routeServices->renderPageTemplate('backlog_board.php', [
+            'boardColumns' => $drawn,
+            'backlogUnknownWords' => $words['unknown'],
+            'backlogVersion' => substr(ReadModelMetadata::repositoryHead($this->projectRoot), 0, 12),
+            'backlogSortOptions' => $this->sortOptions($words, '/backlog/board'),
+            'backlogKindOptions' => $this->options('kind', self::KIND_LABELS, $words, '/backlog/board'),
+        ], 'Backlog board', 'tools');
     }
 
     /**
@@ -469,7 +528,7 @@ final class BacklogPageController
      * @param array<string, mixed> $words
      * @return list<array{key: string, label: string, href: string, is_active: bool, order: string}>
      */
-    private function sortOptions(array $words): array
+    private function sortOptions(array $words, string $path = '/backlog'): array
     {
         $options = [];
         foreach (self::SORT_LABELS as $key => $label) {
@@ -477,7 +536,7 @@ final class BacklogPageController
             $options[] = [
                 'key' => $key,
                 'label' => $label,
-                'href' => self::href($words, ['sort' => $key, 'order' => $active && $words['order'] === 'newest' ? 'oldest' : 'newest']),
+                'href' => self::href($words, ['sort' => $key, 'order' => $active && $words['order'] === 'newest' ? 'oldest' : 'newest'], $path),
                 'is_active' => $active,
                 'order' => $active ? (string) $words['order'] : 'newest',
             ];
@@ -490,7 +549,7 @@ final class BacklogPageController
      * @param array<string, mixed> $words
      * @return list<array{key: string, label: string, href: string, is_active: bool}>
      */
-    private function options(string $name, array $labels, array $words): array
+    private function options(string $name, array $labels, array $words, string $path = '/backlog'): array
     {
         $options = [];
         // A workflow word outside the labelled ones (planned, in-progress, blocked) still gets a link while it is active.
@@ -498,7 +557,7 @@ final class BacklogPageController
             $labels[(string) $words[$name]] = ucfirst(str_replace('-', ' ', (string) $words[$name]));
         }
         foreach ($labels as $key => $label) {
-            $options[] = ['key' => $key, 'label' => $label, 'href' => self::href($words, [$name => $key]), 'is_active' => $words[$name] === $key];
+            $options[] = ['key' => $key, 'label' => $label, 'href' => self::href($words, [$name => $key], $path), 'is_active' => $words[$name] === $key];
         }
         return $options;
     }
