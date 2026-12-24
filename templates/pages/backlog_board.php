@@ -1,5 +1,5 @@
 <?php
-// Tools → Backlog → Board: the feedback items as cards, one column per workflow. No script.
+// Tools → Backlog → Board: the feedback items and unparked cycles as cards, one column per workflow. No script.
 ?>
 <section class="stack backlog-page backlog-board-page">
   <h1 class="visually-hidden">Backlog board</h1>
@@ -18,8 +18,15 @@
 <?php foreach ($boardColumns as $column): ?>
     <section class="backlog-board__column" data-column="<?= $e($column['key']) ?>" aria-labelledby="column-<?= $e($column['key']) ?>">
       <h2 class="backlog-board__heading" id="column-<?= $e($column['key']) ?>"><?= $e($column['label']) ?> <span class="meta" data-column-count><?= (int) $column['count'] ?></span></h2>
-<?php if ($column['cards'] !== []): ?>
+<?php if ($column['cards'] !== [] || $column['cycles'] !== []): ?>
       <ul class="backlog-board__cards">
+<?php foreach ($column['cycles'] as $cycle): ?>
+        <li class="card backlog-board__card" data-cycle="<?= $e($cycle['cycle']) ?>">
+          <?php if ($cycle['href'] !== null): ?><a class="backlog-row__title" href="<?= $e($cycle['href']) ?>"><?= $e($cycle['cycle']) ?></a><?php else: ?><span class="backlog-row__title"><?= $e($cycle['cycle']) ?></span><?php endif; ?>
+
+          <span class="backlog-board__meta meta"><span class="chip backlog-chip">Step <?= (int) $cycle['step'] ?></span><?= $cycle['updated'] !== '' ? ' <span>' . $e($cycle['updated']) . '</span>' : '' ?></span>
+        </li>
+<?php endforeach; ?>
 <?php foreach ($column['cards'] as $card): ?>
         <li class="card backlog-board__card">
           <a class="backlog-row__title" href="<?= $e($card['href']) ?>"><?= $e($card['title']) ?></a>

@@ -34,7 +34,9 @@ final class BacklogPageController
         'untriaged' => 'Untriaged', 'ready' => 'Ready', 'planned' => 'Planned',
         'in-progress' => 'In progress', 'blocked' => 'Waiting on you', 'done' => 'Done',
     ];
-    /** Cards drawn per column; the column's count is always the full one. */
+    /** Open cycle state => the column its card sits in. Parked cycles stay on the Plans view. */
+    private const BOARD_CYCLES = [OpenCycles::WAITING => 'blocked', OpenCycles::APPROVED => 'in-progress', OpenCycles::UNKNOWN => 'in-progress'];
+    /** Item cards drawn per column; the column's count is always the full one. */
     public const BOARD_CARDS = 12;
 
     /** What a page needs to sign and send a claim or a release: the signing set the guestbook uses, then the claim script. */
@@ -100,7 +102,9 @@ final class BacklogPageController
 
     /**
      * /backlog/board: the same items as cards, one column per workflow. An item
-     * somebody holds a claim on sits in In progress, whatever its file says.
+     * somebody holds a claim on sits in In progress, whatever its file says. Unparked
+     * Railspike cycles come first in their column, oldest first; they have no kind,
+     * so a kind filter leaves them out.
      *
      * @param array<string, mixed> $query sort, order and kind, as for list()
      */
@@ -119,6 +123,20 @@ final class BacklogPageController
             $columns[!$item->isClosed() && BacklogClaims::isHeld($claims[$item->id()] ?? null) ? 'in-progress' : $workflow][] = $item;
         }
 
+        $cycles = array_fill_keys(array_keys($columns), []);
+        $repository = SourceRepository::fromProjectRoot($this->projectRoot);
+        foreach ($words['kind'] === 'all' ? $this->openCycles() : [] as $cycle) {
+            $key = self::BOARD_CYCLES[$cycle['state']] ?? null;
+            if ($key !== null) {
+                $cycles[$key][] = [
+                    'cycle' => $cycle['cycle'],
+                    'step' => $cycle['step'],
+                    'updated' => $cycle['updated'],
+                    'href' => self::planHref($repository, $cycle['path']),
+                ];
+            }
+        }
+
         $drawn = [];
         foreach ($columns as $key => $items) {
             // Finished work reads best as what finished lately, whatever the open columns are sorted by.
@@ -126,7 +144,8 @@ final class BacklogPageController
             $drawn[] = [
                 'key' => $key,
                 'label' => self::BOARD_COLUMNS[$key],
-                'count' => count($items),
+                'count' => count($items) + count($cycles[$key]),
+                'cycles' => $cycles[$key],
                 'more' => max(0, count($items) - self::BOARD_CARDS),
                 'more_href' => isset(FeedbackBacklog::SHOWS[$key]) ? self::href($words, ['show' => $key]) : null,
                 'cards' => array_map(static fn (FeedbackItem $item): array => [
@@ -170,8 +189,8 @@ final class BacklogPageController
                     'updated' => $cycle['updated'],
                     'status' => $cycle['status'],
                     // The name opens the file on GitHub (its pencil edits it); View opens the site's copy.
-                    'href' => ($github = BacklogItemText::githubHref($repository, $cycle['path'])) ?? PlatformDocsCatalog::routeForPath($cycle['path']),
-                    'view_href' => $github === null ? null : PlatformDocsCatalog::routeForPath($cycle['path']),
+                    'href' => self::planHref($repository, $cycle['path']),
+                    'view_href' => BacklogItemText::githubHref($repository, $cycle['path']) === null ? null : PlatformDocsCatalog::routeForPath($cycle['path']),
                 ];
             }
             if ($rows !== []) {
@@ -184,6 +203,12 @@ final class BacklogPageController
             'planCanEdit' => $repository !== null && str_starts_with($repository, 'https://github.com/'),
             'backlogVersion' => substr(ReadModelMetadata::repositoryHead($this->projectRoot), 0, 12),
         ], 'Plans in progress', 'tools');
+    }
+
+    /** Where a cycle's name goes: its latest step on GitHub, or the site's copy when the repository is not known. */
+    private static function planHref(?string $repository, string $path): ?string
+    {
+        return BacklogItemText::githubHref($repository, $path) ?? PlatformDocsCatalog::routeForPath($path);
     }
 
     /** /backlog/plans.txt: the same list as ./v3 plans open --text. */

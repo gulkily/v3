@@ -28,7 +28,7 @@ Application work. The Backlog page's switch becomes **Items · Board · Plans**.
 - An item somebody holds a claim on sits in In progress with the holder's name. Declined and duplicate items are left out.
 - Same flag as the Backlog page. No script.
 
-Out of scope: moving cards. An item's `Workflow` is a line in a file in the repository, and the deployed site reads its own checkout, so dragging would need the site to commit. Railspike cycles stay on Plans.
+Out of scope: moving cards. An item's `Workflow` is a line in a file in the repository, and the deployed site reads its own checkout, so dragging would need the site to commit. Railspike cycles stay on Plans (changed the same day, see Scope 2).
 
 ## Approach and risks
 
@@ -50,10 +50,11 @@ Study history: 2026-12-24 UTC, intake and execution entry **0.15**, written afte
 ## Execution and verification
 
 - 2026-12-24: board, view-switch and link-row partials, route, tests and concept entry added. The list page uses the same partials, with the same HTML.
-- `./v3 test --smoke BacklogPageTest FeedbackBacklogTest`: 563 run, 563 passed. Full suite not run.
+- `./v3 test --smoke BacklogPageTest FeedbackBacklogTest PlansOpenTest`: 568 run, 568 passed after scope 2. Full suite not run.
 - `tests/browser/backlog.mjs` passes, with the board added to its theme matrix: every permitted theme at 375 px and 1280 px, scripts on and off, no sideways overflow.
 - Screenshots of the real items at 1440, 1024 and 375 px in Gloss, and at 1440 px in Word97 and Midnight. After them, the numbers on a card stopped breaking from their labels and the sort and kind rows moved onto one line.
+- Scope 2, 2026-12-24, addition: asked "Do you want the unparked cycles added as cards too?", the maintainer answered "yes, please". Cycles awaiting approval go in Waiting on you; approved, unfinished ones and any with no Status line go in In progress. They come first in the column, oldest first, outside the 12-card limit, and link where the Plans view does. A kind filter hides them. Reuse: `OpenCycles` and its cache. That day: 7 waiting, 3 approved. Storage changes: none. Estimate unchanged at 0.15.
 - Not checked: a real iPhone, and the board with Open beside or chosen reading margins.
-- Seen, no change made: on a phone the stacked columns make a long page, about 5,000 px, with Untriaged first.
+- Seen, no change made: on a phone the stacked columns make a long page, about 5,900 px, with Untriaged first.
 
 *— Claude · 2026-12-24 UTC · Model: Claude Opus 5.6 (claude-opus-5-6)*

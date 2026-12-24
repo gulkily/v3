@@ -56,14 +56,23 @@ final class BacklogPageTest
             $items = BacklogPageController::load(dirname(__DIR__));
             $html = $this->render($application, '/backlog/board');
             assertStringContains('aria-current="true">Board</a>', $html);
+            $cycles = ['blocked' => [], 'in-progress' => []];
+            foreach (\ForumRewrite\Plans\OpenCycles::scan(dirname(__DIR__)) as $cycle) {
+                if ($cycle['state'] !== 'parked') {
+                    $cycles[$cycle['state'] === 'waiting' ? 'blocked' : 'in-progress'][] = $cycle['cycle'];
+                }
+            }
             foreach (['untriaged', 'ready', 'planned', 'in-progress', 'blocked', 'done'] as $workflow) {
                 $expected = array_values(array_filter($items, static fn ($item): bool => $item->header('Workflow') === $workflow));
                 $column = $this->boardColumn($html, $workflow);
-                assertStringContains('data-column-count>' . count($expected) . '</span>', $column, 'The full count: ' . $workflow);
-                assertSame(min(count($expected), BacklogPageController::BOARD_CARDS), substr_count($column, 'class="card backlog-board__card"'));
+                preg_match_all('/data-cycle="([^"]+)"/', $column, $shown);
+                assertSame($cycles[$workflow] ?? [], $shown[1], 'Unparked cycles, oldest first: ' . $workflow);
+                assertStringContains('data-column-count>' . (count($expected) + count($shown[1])) . '</span>', $column, 'The full count: ' . $workflow);
+                assertSame(min(count($expected), BacklogPageController::BOARD_CARDS) + count($shown[1]), substr_count($column, 'class="card backlog-board__card"'));
             }
             $untriaged = FeedbackBacklog::sort(FeedbackBacklog::select($items, 'untriaged', 'bug'), 'effort', 'newest');
             $bugs = $this->render($application, '/backlog/board?sort=effort&kind=bug');
+            assertStringNotContains('data-cycle=', $bugs, 'A cycle has no kind.');
             $column = $this->boardColumn($bugs, 'untriaged');
             assertStringContains('data-column-count>' . count($untriaged) . '</span>', $column);
             preg_match_all('#href="/backlog/(PF-[^"]+)"#', $column, $ids);
