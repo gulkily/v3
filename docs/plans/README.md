@@ -9,7 +9,7 @@ workflow meaning. Missing steps are not reconstructed. Standalone assessments,
 checklists, and proposals remain at the top level or in the collections below.
 
 ## Awaiting review before merge
-- [Rebuild and compare](rebuild_compare/rebuild_compare_step1_solution_assessment.md) — item 1 of the [code untangling checklist](code_untangling_checklist.md): rebuild beside the live database and list the differences, without touching the live one. Step 1 written; awaiting approval. No storage changes.
+- [Rebuild and compare](rebuild_compare/rebuild_compare_step1_solution_assessment.md) — item 1 of the [code untangling checklist](code_untangling_checklist.md): rebuild beside the live database and list the differences, without touching the live one. Step 1 approved (Option B). No storage changes.
 - [Monday-first calendar](monday_first_calendar/monday_first_calendar_step4_implementation_summary.md) — a site default for the first day of the week, plus a personal choice in Preferences. Built (Steps 1–4); iPhone check pending. No storage changes.
 - [Agents list](agents_list/agents_list_step1_solution_assessment.md) — the Agents page lists agents like Users, with Connect your agent below; an agent is a username with the word "agent" or an account whose bootstrap record carries `#agent`. implemented (Step 4), PR pending (Option D, no storage changes).
 - [Keys and signatures in file windows on a phone](file_window_wrap/file_window_wrap_step4_implementation_summary.md) — keys and signatures in post file windows keep whole lines, shrunk to fit on a phone; focusing the text shows full size, scrolling sideways. Implemented; iPhone check pending.

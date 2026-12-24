@@ -6,7 +6,7 @@ No item changes what the site does, except items 1 and 6, which add checks. This
 
 ## Resume here
 
-Next: item 1 `rebuild_compare` (staged), Step 1 written; waiting on "Approved Step 1". On `main`; no feature branch yet. Last session: 2026-12-24 UTC.
+Next: item 1 `rebuild_compare` (staged), Step 1 approved (Option B); Step 2 is next. On `main`; no feature branch yet. Last session: 2026-12-24 UTC.
 
 ## What prompted it
 
@@ -31,7 +31,7 @@ Read at `b963a67`. Each item re-checks its own part before planning.
 ## Items
 
 - [ ] **1. `rebuild_compare`** (staged; estimate 0.40) — rebuild beside the live database, list the differences, and leave the live one alone. [Step 1](./rebuild_compare/rebuild_compare_step1_solution_assessment.md)
-  - Status: Step 1 written 2026-12-24; awaiting approval.
+  - Status: Step 1 approved 2026-12-24 UTC (Option B, a command plus a System status button).
 - [ ] **2. `shared_read_model_rules`** (one-shot or staged; estimate 0.35) — the rebuild and live updates call one copy of each shared rule. Run item 1 before and after.
   - Status: not started.
 - MVP line (proposed): items 1–2.
@@ -45,10 +45,13 @@ Read at `b963a67`. Each item re-checks its own part before planning.
   - Status: not started.
 - [ ] **7. `rebuild_compare_nightly`** (one-shot or staged; estimate 0.20) — run item 1 on a schedule and show a cockpit caution when something differs. Waits for a clean run on production.
   - Status: not started.
+- [ ] **8. `compare_on_rebuild`** (one-shot or staged; estimate 0.25) — each rebuild compares its new copy with the database it replaces and logs the result. Keeps the old database too, if that turns out easy.
+  - Status: requested for later by the maintainer, 2026-12-24 UTC. A rebuild after a schema change can't be compared row by row, so it would log that instead.
 
 ## Decisions so far
 
 - Comparing a rebuild with the live database comes first, before merging the duplicated rules. (Ilya, 2026-12-23)
+- Item 1 is a command plus a button; comparing at every rebuild comes later. (Ilya, 2026-12-23)
 
 ## Open questions
 

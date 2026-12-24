@@ -2,7 +2,7 @@
 
 Debug mode: enabled ([debug log](./rebuild_compare_debug_log.md))
 
-Status: Step 1 written 2026-12-24; awaiting approval
+Status: Approved Step 1 (Option B), 2026-12-24 UTC ("Approve step one ... for now, option B works.")
 
 Epic: [Code untangling checklist](../code_untangling_checklist.md), item 1.
 
@@ -99,6 +99,11 @@ A nightly run with a cockpit warning is a separate item in the epic. It makes se
 The first run may find something. An [earlier plan](../unified_reaction_records/unified_reaction_records_step4_implementation_summary.md) notes that live updates skip one kind of invalid reply label in `reaction_signatures`. Whether that is still true was not checked. Fixing what a run finds is separate work.
 
 *— Claude · 2026-12-24 UTC · Model: claude-opus-5-6*
+
+## Enhancement requests
+
+- **Request (2026-12-24 UTC):** "it seems like it's a free good thing to compare on rebuild. So maybe in the future we may want to at least log it or something. And maybe even save the old version if that's easy. But for now, option B works."
+  - Disposition: separate work, as the maintainer said. Recorded as item 8 of the [epic](../code_untangling_checklist.md). Not started or approved.
 
 ## Study checkpoint
 
