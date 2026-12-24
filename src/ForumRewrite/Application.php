@@ -2617,6 +2617,7 @@ final class Application
             pageVersion: $this->docsPage ? null : $this->appVersion() . ':' . ReadModelMetadata::repositoryHead($this->repositoryRoot),
             operatorFingerprints: fn (): array => \ForumRewrite\Security\ApprovalPolicy::activeOperatorFingerprints($this->repositoryRoot),
             supportThreadId: fn (): ?string => \ForumRewrite\Support\SupportThread::resolve($this->repositoryRoot, $this->databasePath),
+            rapExpansions: fn (): array => \ForumRewrite\ReadModel\RapExpansionPosts::load($this->routeServices()->pdoWithoutTagSetup()),
         );
     }
 

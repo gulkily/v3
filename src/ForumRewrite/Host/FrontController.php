@@ -286,6 +286,8 @@ final class FrontController
                 // A page older than the flag has no state and shows the link, which is right while it is on.
                 && str_contains($contents, 'data-compose-choose-name-state="0"') !== $featureFlags->isEnabled(FeatureFlagRegistry::COMPOSE_CHOOSE_NAME_ENABLED)
                 && \ForumRewrite\Support\FeatureFlags\BackupAvailability::matchesHtml($contents, $featureFlags)
+                // The home page's RAP expansions change once a day; one saved on an earlier day is re-rendered.
+                && \ForumRewrite\View\SiteWordmark::isCurrent($contents)
                 // Pages rendered before the on-site Railspike workflow was removed still load its script; re-render them.
                 && !str_contains($contents, '/assets/railspike_workflow.js')) {
                 $readingSavedCopy ? $this->sendHtml(SavedCopy::withBanner($contents), 200) : $this->sendHtml($contents, 200, true);

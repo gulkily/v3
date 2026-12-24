@@ -116,6 +116,8 @@ final class TemplateRenderer
         private readonly ?\Closure $operatorFingerprints = null,
         /** Returns the support campaign's thread ID (an operator's #support-wall tag, else the profile). */
         private readonly ?\Closure $supportThreadId = null,
+        /** Returns what posts say RAP stands for (RapExpansionPosts::load), for the home page's name. */
+        private readonly ?\Closure $rapExpansions = null,
     ) {
         // Templates add layer classes only while the layered interface is on, so other sites' HTML is unchanged.
         LayerSetting::activate(LayerSetting::enabled($featureFlags));
@@ -347,7 +349,7 @@ final class TemplateRenderer
             'openBesideScriptPath' => $this->assetPath('/assets/open_beside.js'),
             'openBesideCssPath' => $this->assetPath('/assets/open-beside.css'),
             'siteName' => SiteConfig::displayName(),
-            'siteNameHtml' => SiteWordmark::html($profile, $this->requestPath !== null && in_array(parse_url((string) ($this->requestPath)(), PHP_URL_PATH) ?: '/', ['', '/'], true)),
+            'siteNameHtml' => SiteWordmark::html($profile, $this->requestPath !== null && in_array(parse_url((string) ($this->requestPath)(), PHP_URL_PATH) ?: '/', ['', '/'], true), $this->rapExpansions),
             'appVersion' => $this->appVersion,
             'pageVersion' => $this->pageVersion ?? $this->appVersion,
             'versionEndpoint' => $this->versionEndpoint,

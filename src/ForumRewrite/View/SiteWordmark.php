@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace ForumRewrite\View;
 
+use ForumRewrite\SiteProfileRegistry;
+
 /**
  * The site's name in the page header. A profile's `wordmark` is the name in four
  * parts (mit, rap, club, .com) that read as one word; a theme can tell the parts
@@ -13,8 +15,11 @@ namespace ForumRewrite\View;
  */
 final class SiteWordmark
 {
-    /** @param array<string, mixed> $profile */
-    public static function html(array $profile, bool $home): string
+    /**
+     * @param array<string, mixed> $profile
+     * @param ?\Closure(): array<string, string> $posted RapExpansionPosts::load, asked only when the stack is drawn
+     */
+    public static function html(array $profile, bool $home, ?\Closure $posted = null, ?\DateTimeImmutable $now = null): string
     {
         $parts = $profile['wordmark'] ?? null;
         if (!is_array($parts)) {
@@ -23,16 +28,37 @@ final class SiteWordmark
         [$first, $second, $third, $suffix] = array_map(self::escape(...), $parts);
         $stack = '';
         if ($home && ($profile['wordmarkExpansions'] ?? false) === true) {
-            $today = new \DateTimeImmutable('now', new \DateTimeZone($profile['calendarTimeZone'] ?? 'UTC'));
-            $stack = self::stackSvg(RapExpansions::forDay(RapExpansions::all(), $today));
+            $today = self::today($profile, $now);
+            try {
+                $lines = $posted === null ? [] : $posted();
+            } catch (\Throwable $error) {
+                error_log('RAP expansions from posts could not be read; showing the starter list: ' . $error->getMessage());
+                $lines = [];
+            }
+            $stack = self::stackSvg(RapExpansions::shown($lines, $today));
         }
 
         return '<span class="wordmark' . ($stack === '' ? '' : ' wordmark--stacked') . '">'
             . '<span>' . $first . '</span>'
-            . ($stack === '' ? '' : '<span class="wordmark__stack" aria-hidden="true" hidden>' . $stack . '</span>')
+            . ($stack === '' ? '' : '<span class="wordmark__stack" aria-hidden="true" data-day="' . $today->format('Y-m-d') . '" hidden>' . $stack . '</span>')
             . '<span class="wordmark__alt wordmark__middle">' . $second . '</span>'
             . '<span>' . $third . '<span class="wordmark__alt">' . $suffix . '</span></span>'
             . '</span>';
+    }
+
+    /** False for a saved page whose stack was drawn on an earlier day; true for any other page. */
+    public static function isCurrent(string $html, ?\DateTimeImmutable $now = null): bool
+    {
+        $marker = 'class="wordmark__stack" aria-hidden="true" data-day="';
+
+        return !str_contains($html, $marker)
+            || str_contains($html, $marker . self::today(SiteProfileRegistry::active(), $now)->format('Y-m-d') . '"');
+    }
+
+    /** @param array<string, mixed> $profile */
+    private static function today(array $profile, ?\DateTimeImmutable $now): \DateTimeImmutable
+    {
+        return ($now ?? new \DateTimeImmutable())->setTimezone(new \DateTimeZone($profile['calendarTimeZone'] ?? 'UTC'));
     }
 
     /**
