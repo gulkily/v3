@@ -298,6 +298,7 @@ final class BoardPageController
             ],
             $term === '' ? 'Search' : $term . ' - Search',
             'search',
+            ['/assets/search_pending.js'],
         );
     }
 
