@@ -12,6 +12,7 @@ New-Items: 16 (13 features, 3 bugs)
 Existing-Items-Updated: 6 (4 attach, 2 status: Evidence moved to deployed and stays blocked)
 Closed-Items: 0. Not closed: PF-20261222-B01 has been live since 2026-12-22T22:14Z with no contrary report, which meets the 2026-12-09 rule, but open PR #725 (yesterday's triage) also edits its file; closing it here would conflict, so the next run closes it after #725 merges. PF-20261224-B01 and PF-20261212-B07 went live less than a day ago. Kept open for the same reasons as yesterday: PF-20261129-B07, PF-20261116-F07, PF-20261111-B07, PF-20261111-B26.
 Coverage-Limits: history since f9d7b10 (yesterday's audited main) was checked for Feedback trailers and PF IDs: PR #728 names PF-20261224-B01 and PF-20261212-B07 (status updates below). PR #727 (monday_first_calendar) and the tools_beside one-shot (83e60af) name no item. Open PRs #725 (triage) and #726 (PF-20261111-B04) are left to their own review; this branch does not touch their files.
+Index-Note: PF-20261224-F08 is written by the same run's one-shot PR (branch fix/theme-menu-stays-open), together with its implementation note, so the two PRs don't both add the file; this PR's index does not list it yet.
 Backlog-API: exists. /backlog.txt, /backlog/<ID>.txt and /backlog/start.txt?items=... (llms.txt). zenmemes.com names no claims thread (/backlog/claims.txt answers "This site keeps no backlog claims"), so claims stay "claim:" threads.
 
 ## Create
@@ -23,7 +24,7 @@ Backlog-API: exists. /backlog.txt, /backlog/<ID>.txt and /backlog/start.txt?item
 - create PF-20261224-F05 feature "Remind an operator when only operators can see a page". https://zenmemes.com/threads/thread-20261224073002-cda1a279
 - create PF-20261224-F06 feature "Port a Reddit thread with the bookmarklet". https://zenmemes.com/threads/thread-20261224072728-060037b5
 - create PF-20261224-F07 feature "Checklist boxes in a post stay checked and are recorded". https://zenmemes.com/threads/thread-20261224073155-0d17e463
-- create PF-20261224-F08 feature "Theme menu stays open while switching themes". Claimed by the same run's one-shot. https://zenmemes.com/threads/thread-20261224063919-3739eeec
+- create PF-20261224-F08 feature "Theme menu stays open while switching themes". Claimed by the same run's one-shot (https://zenmemes.com/threads/thread-20261224074816-f4b5a730), which adds the item file. https://zenmemes.com/threads/thread-20261224063919-3739eeec
 - create PF-20261224-F09 feature "Copy button for the public key on a key's post" (mockup requested). https://zenmemes.com/threads/thread-20261224065004-6ad573bc
 - create PF-20261224-F10 feature "Usage reports include timing of common actions" (which reports isn't stated). https://zenmemes.com/threads/thread-20261224061716-0ba9ae87
 - create PF-20261224-F11 feature "Close the navbar and bring it back" (Step 1 with mockups requested). https://zenmemes.com/threads/thread-20261224063820-20484215
