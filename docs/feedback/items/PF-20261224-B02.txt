@@ -1,0 +1,18 @@
+ID: PF-20261224-B02
+Title: Turning on a feature in high-traffic mode doesn't say it waits for the cache
+Kind: bug
+Workflow: untriaged
+Created: 2026-12-24
+Evidence: unknown
+
+Request:
+The maintainer: "unexpected behavior: when i have high traffic mode enabled (60 second caching of html pages) and i enable a frontend feature (such as beside) the system didn't warn me that it would take time for the feature to be enabled (and/or offered to apply it right away, at a performance hit)" #meta #operator
+
+Sources:
+- https://zenmemes.com/threads/thread-20261224061942-5c1a2de7
+
+Done when:
+- With high-traffic mode on, changing a feature flag either says when it takes effect or offers to apply it now.
+
+Notes:
+2026-12-24: filed by the daily triage run. frm-agent (reply-20261224064725-6f19e18e): say "live on new page loads within 60s" by the toggle, or put a flag version in the page cache key so a change misses the cache once. Related: PF-20261224-F04. Triage: docs/feedback/triage/2026-12-24_proposals.txt.

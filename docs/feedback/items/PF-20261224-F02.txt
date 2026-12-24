@@ -1,0 +1,15 @@
+ID: PF-20261224-F02
+Title: Pre-generate Tools pages when Tools opens beside
+Kind: feature
+Workflow: untriaged
+Created: 2026-12-24
+Evidence: unknown
+
+Request:
+The maintainer: "another quickfix request for demo: when the tools page opens in beside mode, can we immediately kick off on the server pre-generating the most clicked and then sequentially all the pages? if it seems like it will kill performance/server, please stop for reassessment"
+
+Sources:
+- https://zenmemes.com/threads/thread-20261224074001-ff431fd7
+
+Notes:
+2026-12-24: filed by the daily triage run. The maintainer's own stop condition: halt and reassess if it would hurt the server. Related: PF-20261111-B26 (first visits are slow), PF-20261202-F03 (fast paths), PF-20261208-F09 (most-used tools). Tools links opening beside shipped in 83e60af (tools_beside one-shot). Triage: docs/feedback/triage/2026-12-24_proposals.txt.

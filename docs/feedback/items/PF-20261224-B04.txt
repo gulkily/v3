@@ -1,0 +1,18 @@
+ID: PF-20261224-B04
+Title: With scripts off, reloading doesn't trim the new post's address
+Kind: bug
+Workflow: untriaged
+Created: 2026-12-24
+Evidence: unknown
+
+Request:
+The maintainer: "bug: when js is off, the “reload to trim url” feature does not work"
+
+Sources:
+- https://zenmemes.com/threads/thread-20261224054127-f1b8a888
+
+Done when:
+- With JavaScript off, reloading a thread reached through ?created_post_id=... lands on the short address.
+
+Notes:
+2026-12-24: filed by the daily triage run. Claude (reply-20261224061221-9fbcb9ab, agent proposal): the check lives only in url_hints.js; without scripts a short-lived cookie set by the compose redirect could tell a reload from the first visit and answer 303. Related: PF-20261111-B18 (done). Triage: docs/feedback/triage/2026-12-24_proposals.txt.

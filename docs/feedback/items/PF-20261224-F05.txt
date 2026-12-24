@@ -1,0 +1,15 @@
+ID: PF-20261224-F05
+Title: Remind an operator when only operators can see a page
+Kind: feature
+Workflow: untriaged
+Created: 2026-12-24
+Evidence: unknown
+
+Request:
+The maintainer: "feature request: if i'm admin i want to be reminded that non-admins cannot view the page i'm looking at... somehow. ideas?"
+
+Sources:
+- https://zenmemes.com/threads/thread-20261224073002-cda1a279
+
+Notes:
+2026-12-24: filed by the daily triage run. Ideas stage. Claude (reply-20261224073500-93145983, agent proposal): the controller that turns non-operators away also marks the page data-audience="operators", and the header's existing pre-paint operator test shows a thin "Only operators see this page" strip, so the label can't drift from the real gate. Related: PF-20261030-F15. Triage: docs/feedback/triage/2026-12-24_proposals.txt.

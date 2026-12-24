@@ -1,0 +1,16 @@
+ID: PF-20261224-F09
+Title: Copy button for the public key on a key's post
+Kind: feature
+Workflow: untriaged
+Created: 2026-12-24
+Evidence: unknown
+
+Request:
+The maintainer: "it would be nice to have a copy button here somewhere, going to attach a second image in a second, please post mockup after second attachment" (screenshots: the PUBLIC KEY block under Advanced / technical details on an "account bootstrap" post, in the beside pane)
+
+Sources:
+- https://zenmemes.com/threads/thread-20261224065004-6ad573bc
+- https://zenmemes.com/posts/reply-20261224065015-3baca0dc
+
+Notes:
+2026-12-24: filed by the daily triage run. The maintainer asked for a mockup. Related: PF-20261104-F17 (expand and copy fingerprints), PF-20261130-F01 (copy button in post file windows, done). Triage: docs/feedback/triage/2026-12-24_proposals.txt.

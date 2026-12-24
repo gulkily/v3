@@ -1,0 +1,15 @@
+ID: PF-20261224-F13
+Title: Passkeys
+Kind: feature
+Workflow: untriaged
+Created: 2026-12-24
+Evidence: unknown
+
+Request:
+The maintainer: "passkeys?"
+
+Sources:
+- https://zenmemes.com/threads/thread-20261224065810-335c2e65
+
+Notes:
+2026-12-24: filed by the daily triage run. Ideas stage. Claude (reply-20261224071249-32be8791, agent analysis): a passkey can't sign v3 posts (WebAuthn signs its own envelope, not an OpenPGP record), but the WebAuthn PRF extension could encrypt a backup of the OpenPGP key, Option C in docs/plans/session_key_bootstrap; restoring a key Safari wiped could be one Face ID tap. Related: PF-20261104-F08 (key-backup passphrase). Triage: docs/feedback/triage/2026-12-24_proposals.txt.
