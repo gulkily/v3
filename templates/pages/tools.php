@@ -1,4 +1,4 @@
-<section class="stack">
+<section class="stack" data-open-beside-default>
   <h1 class="visually-hidden">Tools</h1>
 <?php if (($statusResults ?? null) !== null): ?><?= $partial('partials/annunciator.php', ['statusResults' => $statusResults]) ?><?php endif; ?>
   <article class="card tool-launcher tools-launcher-page">

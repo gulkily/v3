@@ -4,11 +4,11 @@ Cycle: `v3/tools_beside`; Mode: one-shot; Record/index: this file, [plans index]
 Debug mode: enabled ([log](tools_beside_debug_log.md); project `.railspike_debug_on` marker present)
 Effort study: `railspike-effort` / `v3/tools_beside`, standing enrollment under protocol P2, reference R1 ([ledger](../effort_ledger/tools_beside.md))
 
-**Cycle estimate: 0.04**
+**Cycle estimate: 0.04** (retrospective 0.05)
 
 Storage changes: none.
 
-Status: planned; next action: implementation.
+Status: technically complete on `main`; not deployed. Next action: maintainer deploys and tries it.
 
 ## Request and authorization
 
@@ -47,5 +47,24 @@ Starting revision and branch: `ec2b0ce5` on `main`.
 ## Study history
 
 - 2026-12-24T07:19Z intake: projection **0.04**, scope v1, R1, P2, single Claude rater; not pristine (code read before scoring).
+- 2026-12-24T07:23Z closeout: retrospective **0.05**, scope unchanged. Maintainer fit and acceptance pending.
+
+## Outcome
+
+Planning commit: `ad44bb6`. Implementation commit: the one that contains this section.
+
+Delivered as planned: every link in the Tools page's content, status modules included, opens beside when there is room.
+
+Correction found on the way: `open_beside.mjs` already failed on `main`. A site whose default theme is Auto has no `data-theme`, and the test asked to switch back to a theme named null. It now switches back to `auto`.
+
+Limitations: at 1280px with the normal column there is no room (the pane needs 20rem), so links still navigate unless the column is narrowed on the ruler. With the mode off, reloading Tools closes the pane.
+
+## Verification
+
+- `node tests/browser/open_beside.mjs` in Chromium: passed, new Tools checks included. Firefox: not run.
+- Tools clicks with the mode off: pane at 1440, 1920 and 2048px; navigation at 1280px.
+- `./v3 test --smoke PreferencesPageTest BackupFeatureFlagTest AppNavigationPlacementTest`: 536 run, 536 passed.
+- `node tests/browser/open_beside_offline.mjs`: passed (`playwright-core` linked from outside the repository).
+- Not run: the full suite (the maintainer runs it), production.
 
 *— Claude · 2026-12-24 UTC · Model: claude-opus-5-6*

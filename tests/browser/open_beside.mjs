@@ -17,6 +17,8 @@ const playwright = await import(process.env.PLAYWRIGHT_MODULE || 'playwright-cor
 // beside the column, a click on a content link opens the page in the pane and
 // leaves the main page where it was; with no room, on a phone, or with the
 // mode off the click navigates. Turning the mode off removes the pane.
+// The Tools page's links open in the pane with the mode off too; that pane is
+// not saved until the mode is turned on, and with no room they navigate.
 // The pane's bar shows the page's title, Open alone and Close; focus stays on
 // the clicked link and the opening is announced. Links inside the pane load
 // in the pane, and so does a reply posted there. Ctrl-click, middle-click,
@@ -188,6 +190,37 @@ try {
   await page.waitForURL('**' + threadPath);
   assert.equal(await page.locator('[data-open-beside-pane]').count(), 0, 'mode off: no pane');
   await page.goto(on.base + '/threads/');
+
+  // Mode off on the Tools page: its links open beside, and nothing is saved.
+  {
+    const paneKey = await page.evaluate(() => window.forumBrowserRuntime.openBesidePaneStorageKey);
+    const saved = () => page.evaluate(key => [localStorage.getItem(key), localStorage.getItem(key + '-scroll')], paneKey);
+    await page.goto(on.base + '/tools/');
+    for (const path of ['/tools/preferences/', '/forte']) {
+      await page.locator(`.tool-launcher-button[href="${path}"]`).click();
+      await paneShows(path, `mode off: ${path} opened beside Tools`);
+      assert.equal(new URL(page.url()).pathname, '/tools/', 'Tools stayed');
+    }
+    assert.equal(await toggle.getAttribute('aria-pressed'), 'false', 'the mode is still off');
+    assert.deepEqual(await saved(), [null, null], 'mode off: the pane is not saved');
+    await page.goto(on.base + '/threads/');
+    assert.equal(await page.locator('[data-open-beside-pane]').count(), 0, 'mode off: the pane does not follow to the next page');
+    // Turning the mode on with the pane open keeps it.
+    await page.goto(on.base + '/tools/');
+    await page.locator('.tool-launcher-button[href="/tools/preferences/"]').click();
+    await paneShows('/tools/preferences/');
+    await toggle.click();
+    assert.equal((await saved())[0], '/tools/preferences/', 'mode turned on: the open pane is saved');
+    await toggle.click();
+    assert.deepEqual(await saved(), [null, null]);
+    // No room: the link navigates.
+    await page.setViewportSize({ width: 900, height: 900 });
+    await page.goto(on.base + '/tools/');
+    await page.locator('.tool-launcher-button[href="/tools/preferences/"]').click();
+    await page.waitForURL('**/tools/preferences/');
+    await page.setViewportSize({ width: 2048, height: 1280 });
+    await page.goto(on.base + '/threads/');
+  }
 
   // Mode on with the column narrowed to the left: the click opens the pane.
   await narrowLeft();
@@ -420,7 +453,8 @@ try {
     }, other);
     await paneShows(threadPath, 'the pane kept its page through the theme change');
     if (shots) await page.screenshot({ path: join(shots, 'stage4-word97-2048.png') });
-    await page.evaluate(theme => window.forumSelectTheme(theme), themeBefore);
+    // Auto leaves the page without a data-theme.
+    await page.evaluate(theme => window.forumSelectTheme(theme), themeBefore || 'auto');
     // Let the pane finish following the theme back before the saved page is changed by hand below.
     await page.waitForFunction(theme => {
       const frame = document.querySelector('.open-beside__frame');
