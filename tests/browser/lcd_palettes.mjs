@@ -39,9 +39,14 @@ async function openThemeControls(page) {
     await menu.locator('summary').click();
   }
 }
+// The theme menu stays open after a choice, so open it only when it is closed.
+async function openThemeMenu(page) {
+  const toggle = page.locator('[data-action="theme-toggle"]');
+  if (await toggle.getAttribute('aria-expanded') !== 'true') await toggle.click();
+}
 async function theme(page, value) {
   await openThemeControls(page);
-  await page.locator('[data-action="theme-toggle"]').click();
+  await openThemeMenu(page);
   await page.locator(themeOption(value)).click();
   await page.waitForFunction(value => document.documentElement.dataset.theme === value, value);
 }
@@ -252,7 +257,7 @@ try {
   await recoverPage.goto(base + '/'); await theme(recoverPage, 'light');
   const lcdCss = '**/theme-lcd*.css';
   await recoverPage.route(lcdCss, route => route.abort());
-  await recoverPage.locator('[data-action="theme-toggle"]').click(); await recoverPage.locator(themeOption('lcd')).click();
+  await openThemeMenu(recoverPage); await recoverPage.locator(themeOption('lcd')).click();
   await recoverPage.waitForFunction(() => !document.documentElement.hasAttribute('data-theme-loading'));
   assert.equal(await recoverPage.locator('html').getAttribute('data-theme'), 'light', 'failed stylesheet retains usable theme');
   await recoverPage.unroute(lcdCss);
@@ -270,7 +275,7 @@ try {
   let release;
   const gate = new Promise(resolve => { release = resolve; });
   await delayedPage.route(lcdCss, async route => { await gate; await route.continue(); });
-  await delayedPage.locator('[data-action="theme-toggle"]').click(); await delayedPage.locator(themeOption('lcd')).click();
+  await openThemeMenu(delayedPage); await delayedPage.locator(themeOption('lcd')).click();
   await delayedPage.waitForFunction(() => document.documentElement.hasAttribute('data-theme-loading'));
   assert.equal(await delayedPage.locator('html').getAttribute('data-theme'), 'light');
   await theme(delayedPage, 'dark');
@@ -293,7 +298,7 @@ try {
   await replacedPage.locator('[data-action="theme-cycle"]').click();
   await replacedPage.waitForFunction(() => document.documentElement.hasAttribute('data-theme-loading'));
   assert.equal(await replacedPage.locator('html').getAttribute('data-lcd-palette'), 'purple', 'pending rotation does not change saved palette');
-  await replacedPage.locator('[data-action="theme-toggle"]').click();
+  await openThemeMenu(replacedPage);
   await replacedPage.locator(themeOption('lcd')).click();
   finishRotation();
   await replacedPage.waitForFunction(() => document.documentElement.dataset.theme === 'lcd');

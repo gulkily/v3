@@ -471,9 +471,10 @@
       }
     }
 
+    // The menu stays open so the next theme is one click away; Escape, the
+    // theme button or a click outside closes it.
     function selectTheme(theme) {
       applySelection(theme);
-      closeMenu(true);
     }
 
     // Leaving a theme from inside it (a theme script's Exit control) works
