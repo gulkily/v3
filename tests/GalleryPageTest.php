@@ -241,6 +241,7 @@ final class GalleryPageTest
                 assertStringContains('<title>Gallery</title>', $pages['/gallery/']);
                 // What RAP stands for is on the home page only.
                 assertStringContains('wordmark__stack', $this->markup($pages['/']));
+                assertStringContains('</tspan>hythm', $pages['/']);
                 assertStringNotContains('wordmark__stack', $this->markup($pages['/threads/']));
                 assertStringNotContains('wordmark__stack', $this->markup($pages['/gallery/']));
             });

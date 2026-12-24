@@ -6,7 +6,7 @@ Effort study: `railspike-effort` / `v3/rap_bucket`; host ledger [rap_bucket.md](
 
 **Cycle estimate: 0.1**
 
-Status: approved by Ilya, 2026-12-24, as cycle 2 of [rap_wordmark](../rap_wordmark/rap_wordmark_one_shot.md#cycle-2-rap_bucket).
+Status: implemented, PR open; next permitted action: maintainer merge. Approved by Ilya, 2026-12-24, as cycle 2 of [rap_wordmark](../rap_wordmark/rap_wordmark_one_shot.md#cycle-2-rap_bucket).
 
 Storage changes: none
 
@@ -28,5 +28,22 @@ A comment or thread that is just three words starting with r, a and p joins the 
 ## Completion conditions
 
 Tests for the matching rules, guests, pending and removed posts, repeats, today's line, and a saved home page from yesterday. Smoke set plus affected tests. PR open.
+
+*— Claude · 2026-12-24 UTC · Model: claude-opus-5-6*
+
+## Verification
+
+- Passed: `./v3 test --smoke SiteWordmarkTest SiteProfileRegistryTest GalleryPageTest BoardListTest RecentPostTest` (569 run, 569 passed).
+- Local mitrapclub instance with sample rows added to its read model: three lines by an approved member led the stack that day, starters filled the rest, a guest's line stayed out. Checked in Chrome at 375 and 1000px, with one very long line.
+- Not run: the full suite, posting through the composer, a saved page served across midnight on a real server, Safari or Firefox.
+
+## Limits
+
+- High-traffic mode serves the home page straight from Apache, so there the day changes at the next cron refresh.
+- At most 500 matching posts are read, oldest first.
+
+## Study history
+
+- 2026-12-24 UTC, execution entry: **0.1**. Closeout: retrospective **0.1**. Claude, single exposed rater. R1 not reverified this session.
 
 *— Claude · 2026-12-24 UTC · Model: claude-opus-5-6*
