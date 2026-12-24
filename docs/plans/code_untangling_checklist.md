@@ -6,7 +6,7 @@ No item changes what the site does, except items 1 and 6, which add checks. This
 
 ## Resume here
 
-Next: item 1 `rebuild_compare` (staged), Step 1 approved (Option B); Step 2 is next. On `main`; no feature branch yet. Last session: 2026-12-24 UTC.
+Next: item 1 `rebuild_compare` (staged), Step 2 written; waiting on "Approved Step 2". On `main`; no feature branch yet. Last session: 2026-12-24 UTC.
 
 ## What prompted it
 
@@ -31,7 +31,7 @@ Read at `b963a67`. Each item re-checks its own part before planning.
 ## Items
 
 - [ ] **1. `rebuild_compare`** (staged; estimate 0.40) — rebuild beside the live database, list the differences, and leave the live one alone. [Step 1](./rebuild_compare/rebuild_compare_step1_solution_assessment.md)
-  - Status: Step 1 approved 2026-12-24 UTC (Option B, a command plus a System status button).
+  - Status: Step 1 approved 2026-12-24 UTC (Option B, a command plus a System status button). [Step 2](./rebuild_compare/rebuild_compare_step2_feature_description.md) written 2026-12-24 UTC; awaiting approval.
 - [ ] **2. `shared_read_model_rules`** (one-shot or staged; estimate 0.35) — the rebuild and live updates call one copy of each shared rule. Run item 1 before and after.
   - Status: not started.
 - MVP line (proposed): items 1–2.
