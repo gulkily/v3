@@ -108,6 +108,17 @@ try {
         const paned = forte.locator('.paned-post-signals[data-signal-scope="thread"]');
         await paned.waitFor({ state: 'visible', timeout: 15000 });
         if (!/Liked by signals-prior/.test(await paned.innerText())) failures.push(`${theme} ${viewport.label}: Forte signals missing`);
+        const layout = await paned.evaluate(line => {
+          const textLeft = element => element.getBoundingClientRect().left + parseFloat(getComputedStyle(element).paddingLeft);
+          const card = line.closest('.paned-post-card');
+          return {
+            separators: [...line.querySelectorAll(':scope > span:not([hidden])')].map(part => getComputedStyle(part, '::before').content),
+            lefts: [card.querySelector('.body'), line, card.querySelector('.paned-reaction-row')].map(textLeft),
+          };
+        });
+        if (layout.separators.length < 2 || layout.separators[0] !== 'none' || layout.separators.slice(1).some(content => content !== '" \u00b7 "')) failures.push(`${theme} ${viewport.label}: Forte signals run together ${JSON.stringify(layout.separators)}`);
+        if (Math.max(...layout.lefts) - Math.min(...layout.lefts) > 0.5) failures.push(`${theme} ${viewport.label}: Forte rows don't line up with the post text ${layout.lefts}`);
+        if (process.env.FORTE_SHOT_DIR && theme === 'dark') await forte.screenshot({ path: join(process.env.FORTE_SHOT_DIR, `forte-${viewport.label}.png`) });
       } catch (error) {
         failures.push(`${theme} ${viewport.label}: ${error.message}`);
       } finally { await context.close(); }
