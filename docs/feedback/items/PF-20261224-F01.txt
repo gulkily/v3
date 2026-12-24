@@ -1,0 +1,20 @@
+ID: PF-20261224-F01
+Title: Keep members-only posts out of backups and source files
+Kind: feature
+Workflow: untriaged
+Created: 2026-12-24
+Evidence: unknown
+
+Request:
+Think about backups and the like for posts marked not public by a hashtag. The first version hides them from non-members on the site's own pages only ("at least on frontend ui for now, add a task for thinking about backups/etc").
+
+Sources:
+- Session: Claude session, 2026-12-24, when the maintainer asked for the members-only hashtag
+
+Done when:
+- Each place below has a decision: members-only posts are left out, the place is limited to members, or it is recorded as accepted exposure.
+- The composer's line about public backups matches the result.
+
+Notes:
+2026-12-24: logged with the plan, docs/plans/members_only_posts/members_only_posts_one_shot.md. Places to decide: repository archives (/downloads/repository.tar.gz and .zip), the read-model download, image backups; source file, blob and commit pages (/source/...); the public Git content repository and its history; import-instance and copies on other instances; images and audio served by address; push notices and text sent to outside services (LLM replies and analysis); copies already on devices and in search engines.
+2026-12-24: tension to settle: "the record is plain text in Git" and "a community can take its history with it" (PRINCIPLES.md) against leaving posts out of public archives. Options to weigh: leave them out of public archives and offer members a full one; keep their text outside the public repository; encrypt it. Related: docs/plans/private_group_chats_step1_solution_assessment.md, which compares encrypted threads and server-guarded threads.

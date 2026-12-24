@@ -9,6 +9,7 @@ workflow meaning. Missing steps are not reconstructed. Standalone assessments,
 checklists, and proposals remain at the top level or in the collections below.
 
 ## Awaiting review before merge
+- [Members-only posts](members_only_posts/members_only_posts_one_shot.md) — one-shot with approval: `#members-only` hides a thread from everyone but signed-in approved members and its author, on the site only. Plan written, awaiting approval. No storage changes.
 - [Forte signals line](forte_signals_separator/forte_signals_separator_one_shot.md) — one-shot: in Forte, "Liked by" and "Flagged by" are separated, and that line and the buttons line up with the post text.
 - [Rebuild and compare](rebuild_compare/rebuild_compare_step1_solution_assessment.md) — item 1 of the [code untangling checklist](code_untangling_checklist.md): rebuild beside the live database and list the differences, without touching the live one. Step 1 approved (Option B); Step 2 written, awaiting approval. No storage changes.
 - [Monday-first calendar](monday_first_calendar/monday_first_calendar_step4_implementation_summary.md) — a site default for the first day of the week, plus a personal choice in Preferences. Built (Steps 1–4); iPhone check pending. No storage changes.
