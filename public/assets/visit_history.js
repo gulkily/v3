@@ -23,6 +23,10 @@
   // from the main page hangs under the main page's visit, a link followed in
   // the pane under the pane's last visit; a restored pane and a theme reload
   // add nothing; Open alone moves the tab to the pane's visit.
+  // In a Beside stack several panes are open at once, so each frame carries
+  // its own state in attributes that open_beside.js sets: data-beside-visit
+  // ("open" or "restore", read once), data-beside-visit-parent (the visit the
+  // link was clicked in) and data-beside-visit-id (its current visit).
   var KEY = 'forum_visit_history';
   var MAIN_CURSOR = 'forum_visit_cursor';
   var PANE_CURSOR = 'forum_visit_pane_cursor';
@@ -38,6 +42,7 @@
     && document.documentElement.hasAttribute('data-open-beside-framed');
   if (framed && !inPane) return;
   var CURSOR = inPane ? PANE_CURSOR : MAIN_CURSOR;
+  var stacked = inPane && window.frameElement && window.frameElement.hasAttribute('data-beside-visit') ? window.frameElement : null;
 
   function read() {
     try {
@@ -71,8 +76,18 @@
     if (value !== null) setSession(key, null);
     return value;
   }
-  function cursor() { return session(CURSOR); }
-  function setCursor(id) { setSession(CURSOR, id); }
+  function cursor() { return stacked ? stacked.getAttribute('data-beside-visit-id') : session(CURSOR); }
+  function setCursor(id) {
+    if (stacked) stacked.setAttribute('data-beside-visit-id', id || '');
+    else setSession(CURSOR, id);
+  }
+  // What this pane load is: "open", "restore", or nothing for a page change inside the pane.
+  function paneNext() {
+    if (!stacked) return take(PANE_NEXT);
+    var kind = stacked.getAttribute('data-beside-visit');
+    stacked.setAttribute('data-beside-visit', '');
+    return kind;
+  }
   function find(visits, id) {
     if (!id) return null;
     for (var i = visits.length - 1; i >= 0; i--) if (visits[i] && visits[i].id === id) return visits[i];
@@ -117,7 +132,7 @@
   // under the main page's visit, a main page under the referrer's.
   function fallbackParent(visits) {
     if (inPane) {
-      var main = find(visits, session(MAIN_CURSOR));
+      var main = (stacked && find(visits, stacked.getAttribute('data-beside-visit-parent'))) || find(visits, session(MAIN_CURSOR));
       return main ? main.id : null;
     }
     return referrerParent(visits);
@@ -156,7 +171,7 @@
     var type = entry ? entry.type : 'navigate';
     var visits = read();
     if (inPane) {
-      var next = take(PANE_NEXT);
+      var next = paneNext();
       // The pane the last main page left open, shown again: already a visit.
       if (next === 'restore') {
         var shown = find(visits, cursor());
@@ -257,8 +272,9 @@
     paneLoading: function (kind) {
       if (!inPane) setSession(PANE_NEXT, kind === 'restore' ? 'restore' : 'open');
     },
-    paneAlone: function () {
-      if (!inPane) setSession(ALONE, session(PANE_CURSOR));
+    paneAlone: function (frame) {
+      var id = frame && frame.hasAttribute('data-beside-visit') ? frame.getAttribute('data-beside-visit-id') : session(PANE_CURSOR);
+      if (!inPane) setSession(ALONE, id);
     },
   };
 })();

@@ -342,6 +342,8 @@ final class TemplateRenderer
             'showReadingMargins' => $showReadingMargins,
             'draggableWindowsEnabled' => $draggableWindowsEnabled,
             'openBesideEnabled' => $this->featureFlags->isEnabled(FeatureFlagRegistry::OPEN_BESIDE_ENABLED),
+            'besideStackEnabled' => $this->featureFlags->isEnabled(FeatureFlagRegistry::OPEN_BESIDE_ENABLED)
+                && $this->featureFlags->isEnabled(FeatureFlagRegistry::BESIDE_STACK_ENABLED),
             'openBesideScriptPath' => $this->assetPath('/assets/open_beside.js'),
             'openBesideCssPath' => $this->assetPath('/assets/open-beside.css'),
             'siteName' => SiteConfig::displayName(),

@@ -5,11 +5,11 @@ Debug mode: enabled ([log](beside_stack_debug_log.md); project `.railspike_debug
 Effort study: `railspike-effort` / `v3/beside_stack`, standing enrollment under protocol P2, reference R1 ([ledger](../effort_ledger/beside_stack.md))
 Extended estimates: enabled (one approach, no separate work units, so no unit estimates)
 
-**Cycle estimate: 0.40**
+**Cycle estimate: 0.40** (retrospective 0.45)
 
 Storage changes: none.
 
-Status: planned; next permitted action: implement after the planning commit.
+Status: technically complete on `feat/beside_stack`; not merged or deployed. Next action: maintainer review.
 
 ## Request and authorization
 
@@ -65,8 +65,39 @@ Concepts touched: [open beside](../../concepts/open_beside.md) (extended).
 - Recovery: the flag turns the stack off; the reader's Beside toggle clears it.
 
 Starting revision and branch: `8f66035a2` on `main`; branch `feat/beside_stack`.
-Planning commit: pending.
+Planning commit: `318caeb70`.
 
 ## Study history
 
-- 2026-12-24T09:10Z intake: projection **0.40**, scope v1, R1, P2, single Claude rater; not pristine (the code was read and a stacking trial run before scoring).
+- 2026-12-24T09:07Z intake: projection **0.40**, scope v1, R1, P2, single Claude rater; not pristine (the code was read and a stacking trial run before scoring).
+- 2026-12-24 execution entry, after the planning commit: 0.40 reaffirmed.
+- 2026-12-24 closeout: retrospective **0.45**; visit history needed per-frame state. Scope v1 delivered. Maintainer fit and acceptance pending.
+
+## Outcome
+
+Implementation commit: the one that contains this section. Delivered as planned, items 1 to 7.
+
+Decisions made while building:
+
+- What counts as a list is a short list of addresses (`LISTS`). Everything else goes right, so a new kind of page stacks by default.
+- A page's own next and previous pages load in place, in either column.
+- Files the browser saves (downloads, `.ics`) are left to the browser; a frame for them would stay empty.
+- The last page in the stack always has room to reach the top, so a new page lands in the same spot however short it is.
+- A page left in the single pane from before the flag was turned on becomes the first of the stack.
+
+Limitations: the Beside toggle is the only way to clear the whole stack at once. Two tabs share one saved stack; the last change wins, as with the single pane. A dialog on a very long stacked page is centred on the page, not on the visible part, though the browser scrolls to it when it takes focus; the post menu opens in place.
+
+## Verification
+
+- `node tests/browser/beside_stack.mjs` (new): passed in Chromium and Firefox. Covers items 1 to 7, a reply and the post menu in a stacked page, visit history, the page cache event (simulated), bad saved values, frame heights in every theme, the mode off, and the flag off.
+- `open_beside.mjs`: passed in Chromium, and in Firefox after two fixes to the test itself. Both failures also happened on `main` (checked in a clean worktree): it measured the column before Firefox had the stylesheets, and it pressed Like on the old page while the pane was still loading the one with the new reply. With the fixes it passed 5 of 6 Firefox runs; the sixth was stopped at a 75-second limit. A run that hangs in Firefox with no error was seen once on the branch and once on `main`; its cause was not found.
+- `visit_history.mjs`, `open_beside_offline.mjs`, `preferences.mjs`: passed in Chromium.
+- `./v3 test --smoke FeatureFlagEvaluatorTest FeatureFlagsBehaviorTest PreferencesPageTest OwaInstantLaunchWorkerTest OfflineNavigationWorkerTest PresentationProfileMatrixTest`: 601 run, 601 passed.
+- Before the work, 100 copies of a short zenmemes.com thread stacked in Chrome added about 370 MB and scrolled at 60 fps.
+- Not verified: Safari, the stack offline, long threads with many images, production, the full suite (the maintainer runs it).
+
+## Final review
+
+Diff limited to the pane script and its style, visit history's per-frame state, the flag, one storage key, their tests, two timing fixes in `open_beside.mjs`, the concept and this cycle's documents.
+
+*Claude (claude-opus-5-6), 2026-12-24*

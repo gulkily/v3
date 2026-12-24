@@ -10,4 +10,12 @@ Offline it works the same way: the pane's request is answered by the service wor
 
 With visit history on, `open_beside.js` tells the recorder whether each pane load is a reader's click or the pane restored on the next main page, and when Open alone is pressed, so pane pages join the [visit tree](visit_tree.md) under the page they were opened from.
 
-Not covered: the main page is not refreshed by a post made in the pane; there is one pane, not a trail of them. Later directions are in the [design notes](../plans/open_beside_design_notes.md).
+## Beside stack
+
+With `FORUM_BESIDE_STACK_ENABLED` on as well (`data-beside-stack` on `<html>`) and the reader's mode on, the pane holds a stack. A page opened from the main page or from a stacked page is added at the bottom and scrolled to; one already there is scrolled to instead. Each page has its own bar and closes by itself. A list (`LISTS` in the pane script: board, Recent, tags, search and similar) opens as the main page from either column, so lists stay left and items right. Pages, titles, heights and the scroll position are saved per browser (`openBesideStackStorageKey`), and a restored stack loads only the pages near the visible part.
+
+Threads, posts and profiles (`FULL_HEIGHT`) are framed at their full height, so the column has one scrollbar; other pages are as tall as the column, because some fill the window by design. Opening a page adds no Back step. In [visit history](visit_tree.md) each stacked frame keeps its own current visit, in `data-beside-visit-*` attributes. The Tools page's default pane, with the mode off, still shows one page at a time. Test: [browser test](../../tests/browser/beside_stack.mjs).
+
+## Limits
+
+Not covered: the main page is not refreshed by a post made in the pane; the left column does not stack; Back does not move through a stack; there is no cap, folding or list of open pages. Later directions are in the [design notes](../plans/open_beside_design_notes.md).

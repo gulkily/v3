@@ -392,15 +392,20 @@ try {
 
   // --- The pane stays ---
   {
-    // Where the main column sat the moment it was parsed, on every page from here on.
+    // Where the main column sat as soon as it was parsed and styled, on every page from here on.
     await context.addInitScript(() => {
       if (window.top !== window || location.href === 'about:blank') return;
       new MutationObserver((records, observer) => {
         const main = document.querySelector('.main');
         if (!main) return;
-        const box = main.getBoundingClientRect();
-        window.__mainFirst = [Math.round(box.left), Math.round(box.width)];
         observer.disconnect();
+        // Firefox can parse the column before its stylesheets are in; nothing is painted until they are.
+        const measure = () => {
+          if (!Array.from(document.querySelectorAll('head link[rel="stylesheet"]')).every(link => link.sheet)) { requestAnimationFrame(measure); return; }
+          const box = main.getBoundingClientRect();
+          window.__mainFirst = [Math.round(box.left), Math.round(box.width)];
+        };
+        measure();
       }).observe(document, { childList: true, subtree: true });
     });
     const mainNow = () => page.evaluate(() => { const box = document.querySelector('.main').getBoundingClientRect(); return { first: window.__mainFirst, now: [Math.round(box.left), Math.round(box.width)] }; });
@@ -544,12 +549,18 @@ try {
     await page.keyboard.type('Written beside the thread');
     const created = page.waitForResponse(r => /\/api\/create_prepared_post$/.test(r.url()), { timeout: 45000 });
     created.catch(() => {}); // a failure before the await below reports itself, not this
+    await pane.evaluate(() => { window.__beforePosting = true; });
     await replyForm.locator('.compose-form-actions > button[type="submit"]').click();
     assert.match(await (await created).text(), /ok/, 'the reply posted from the pane was accepted');
     await page.waitForFunction(() => /Written beside the thread/.test(document.querySelector('.open-beside__frame').contentDocument.body.textContent), null, { timeout: 30000 });
     assert.equal(await page.evaluate(() => document.querySelector('.open-beside__frame').contentDocument.documentElement.hasAttribute('data-open-beside-framed')), true, 'after posting, the pane\'s page is still framed');
     assert.equal(new URL(page.url()).pathname, '/threads/root-001', 'posting in the pane leaves the main page alone');
     assert.equal(await page.locator('.main').evaluate(main => /Written beside the thread/.test(main.textContent)), false, 'the main page is not refreshed (known limitation)');
+    // The reply shows on the old page before the pane loads the new one; a like must land on the new one.
+    await page.waitForFunction(() => {
+      const frame = document.querySelector('.open-beside__frame');
+      return !frame.contentWindow.__beforePosting && frame.contentDocument.readyState === 'complete';
+    }, null, { timeout: 30000 });
     // A like in the pane stays in the pane.
     const like = page.frames().find(frame => frame.name() === 'forum-open-beside').locator('button[data-tag="like"]').first();
     await like.evaluate(button => button.click());
