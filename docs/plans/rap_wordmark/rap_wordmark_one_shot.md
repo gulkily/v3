@@ -6,7 +6,7 @@ Effort study: `railspike-effort` / `v3/rap_wordmark`; host ledger [rap_wordmark.
 
 **Cycle estimate: 0.1**
 
-Status: implemented, PR open; next permitted action: maintainer merge. Approved by Ilya, 2026-12-24. This record covers the first of the three cycles below; `rap_bucket` and `soap_wordmark` follow as their own PRs.
+Status: merged (PR #732). Approved by Ilya, 2026-12-24. This record covers the first of the three cycles below; `rap_bucket` and `soap_wordmark` follow as their own PRs.
 
 Storage changes: none
 
