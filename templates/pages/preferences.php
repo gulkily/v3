@@ -57,6 +57,15 @@ $tableZoomKeys = array_values(\ForumRewrite\View\ZoomTable::KINDS);
         </select>
       </div>
 <?php endif; ?>
+<?php if ($calendarEnabled ?? false): ?>
+      <div class="account-row" data-tone="neutral">
+        <label class="account-row__title" for="preference-week-start">Week starts on</label>
+        <select id="preference-week-start" class="preferences-page__select" data-preference="week-start" data-preference-default="<?= $e($calendarWeekStart) ?>">
+          <option value="sunday">Sunday</option>
+          <option value="monday">Monday</option>
+        </select>
+      </div>
+<?php endif; ?>
       <div class="account-row" data-tone="neutral">
         <span class="account-row__title">Table text size</span>
         <span class="account-row__value" data-preference-value="table-size">Site default</span>
@@ -121,6 +130,7 @@ $tableZoomKeys = array_values(\ForumRewrite\View\ZoomTable::KINDS);
       collapsedWindows: runtime.collapsedWindowsStorageKey || '',
       openBeside: runtime.openBesideStorageKey || '',
       openBesidePane: runtime.openBesidePaneStorageKey || '',
+      weekStart: runtime.weekStartStorageKey || '',
       tableSizes: <?= json_encode($tableZoomKeys, JSON_HEX_TAG | JSON_THROW_ON_ERROR) ?>,
       gallerySize: 'gallery-zoom',
       welcome: 'forum_visitor_intro_hidden',
@@ -163,6 +173,11 @@ $tableZoomKeys = array_values(\ForumRewrite\View\ZoomTable::KINDS);
       if (windowControls) windowControls.value = get(keys.windowControls) === 'off' ? 'off' : 'on';
       var openBeside = page.querySelector('[data-preference="open-beside"]');
       if (openBeside) openBeside.value = get(keys.openBeside) === 'on' ? 'on' : 'off';
+      var weekStart = page.querySelector('[data-preference="week-start"]');
+      if (weekStart) {
+        var savedDay = get(keys.weekStart);
+        weekStart.value = savedDay === 'sunday' || savedDay === 'monday' ? savedDay : weekStart.getAttribute('data-preference-default');
+      }
       var margins = root.hasAttribute('data-reading-margins');
       show('reading-margins', margins ? 'Custom' : 'Site default', margins);
       var tableSize = keys.tableSizes.some(function (key) { return get(key) !== null; });

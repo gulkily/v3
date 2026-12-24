@@ -9,6 +9,11 @@ workflow meaning. Missing steps are not reconstructed. Standalone assessments,
 checklists, and proposals remain at the top level or in the collections below.
 
 ## Awaiting review before merge
+- [Theme menu stays open](theme_menu_stays_open/theme_menu_stays_open_one_shot.md) — one-shot: choosing a theme leaves the theme menu open, so you can click through themes (PF-20261224-F08).
+- [Tools open beside](tools_beside/tools_beside_one_shot.md) — one-shot: links on the Tools page open in the pane beside it when there is room, even with the Beside mode off.
+- [Forte signals line](forte_signals_separator/forte_signals_separator_one_shot.md) — one-shot: in Forte, "Liked by" and "Flagged by" are separated, and that line and the buttons line up with the post text.
+- [Rebuild and compare](rebuild_compare/rebuild_compare_step1_solution_assessment.md) — item 1 of the [code untangling checklist](code_untangling_checklist.md): rebuild beside the live database and list the differences, without touching the live one. Step 1 approved (Option B); Step 2 written, awaiting approval. No storage changes.
+- [Monday-first calendar](monday_first_calendar/monday_first_calendar_step4_implementation_summary.md) — a site default for the first day of the week, plus a personal choice in Preferences. Built (Steps 1–4); iPhone check pending. No storage changes.
 - [Agents list](agents_list/agents_list_step1_solution_assessment.md) — the Agents page lists agents like Users, with Connect your agent below; an agent is a username with the word "agent" or an account whose bootstrap record carries `#agent`. implemented (Step 4), PR pending (Option D, no storage changes).
 - [Keys and signatures in file windows on a phone](file_window_wrap/file_window_wrap_step4_implementation_summary.md) — keys and signatures in post file windows keep whole lines, shrunk to fit on a phone; focusing the text shows full size, scrolling sideways. Implemented; iPhone check pending.
 - [Lists from the device](device_lists/device_lists_step1_solution_assessment.md) — item 2 of the [device-first checklist](device_first_checklist.md): Step 1 approved (Option D, one render definition compiled into PHP and JavaScript), split into `render_definitions`, `device_lists` and `device_lists_more`.

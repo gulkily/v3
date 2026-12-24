@@ -54,7 +54,7 @@
       }
     });
     [keys.density, keys.margins, keys.windowControls, keys.collapsedWindows, keys.openBeside, keys.openBesidePane,
-      keys.openBesidePane ? keys.openBesidePane + '-scroll' : '', keys.gallerySize, keys.welcome].forEach(remove);
+      keys.openBesidePane ? keys.openBesidePane + '-scroll' : '', keys.weekStart, keys.gallerySize, keys.welcome].forEach(remove);
     keys.tableSizes.forEach(remove);
     window.location.reload();
   }
@@ -78,6 +78,10 @@
       if (control.value === 'off') root.removeAttribute('data-window-controls');
       else root.setAttribute('data-window-controls', 'on');
       if (window.forumWindowControls) window.forumWindowControls.restart();
+    } else if (name === 'week-start') {
+      // The calendar page reads this before paint (calendar.php). The day is kept even
+      // when it is the site's own, so it holds if the site's default changes.
+      try { localStorage.setItem(keys.weekStart, control.value); } catch (error) {}
     } else if (name === 'open-beside') {
       // open_beside.js owns the mode: the same key and attribute as the ruler's
       // Beside toggle, and turning it off closes the pane. Without that script

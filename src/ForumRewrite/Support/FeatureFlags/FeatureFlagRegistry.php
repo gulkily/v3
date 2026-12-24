@@ -605,7 +605,7 @@ final class FeatureFlagRegistry
             new FeatureFlagDefinition(
                 self::OPEN_BESIDE_ENABLED,
                 'Open beside',
-                'Let desktop readers turn on a Beside mode, on the reading-margins ruler or in Preferences. With it on, a click on a link in a page\'s content opens that page in a pane beside the column when there is room. Off by default for every reader.',
+                'Let desktop readers turn on a Beside mode, on the reading-margins ruler or in Preferences. With it on, a click on a link in a page\'s content opens that page in a pane beside the column when there is room. Off by default for every reader, except on the Tools page, whose links open beside whenever there is room.',
                 false,
                 self::OPEN_BESIDE_ENABLED,
                 siteMutable: true,

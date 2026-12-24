@@ -11,7 +11,7 @@ import { resolve, join } from 'node:path';
 
 const project = resolve(new URL('../..', import.meta.url).pathname);
 const shots = process.argv[2] || null;
-const env = { ...process.env, FORUM_THREAD_DENSITY_TOGGLE_ENABLED: '1', FORUM_READING_MARGINS_ENABLED: '1', FORUM_DRAGGABLE_WINDOWS_ENABLED: '1', FORUM_OPEN_BESIDE_ENABLED: '1' };
+const env = { ...process.env, FORUM_THREAD_DENSITY_TOGGLE_ENABLED: '1', FORUM_READING_MARGINS_ENABLED: '1', FORUM_DRAGGABLE_WINDOWS_ENABLED: '1', FORUM_OPEN_BESIDE_ENABLED: '1', FORUM_EVENT_SUPPORT_ENABLED: '1' };
 const pages = {};
 const renderApp = path => pages[path] ??= execFileSync('php', [`${project}/tests/Support/usage_app_page_fixture.php`, path], { encoding: 'utf8', env, maxBuffer: 1 << 26 });
 const php = code => JSON.parse(execFileSync('php', ['-r', `require '${project}/autoload.php'; echo json_encode(${code});`], { encoding: 'utf8' }));
@@ -59,6 +59,7 @@ const saved = {
   [runtime.openBesideStorageKey]: 'on',
   [runtime.openBesidePaneStorageKey]: '/threads/root-001',
   [runtime.openBesidePaneStorageKey + '-scroll']: '{"address":"/threads/root-001","y":40}',
+  [runtime.weekStartStorageKey]: 'monday',
   [tableKeys[0]]: '1.5',
   forum_visitor_intro_hidden: '1',
   forum_usage_log: JSON.stringify({ recording: true, entries: [] }),
@@ -77,6 +78,7 @@ try {
     assert.equal(await page.locator('#preference-thread-view').inputValue(), 'comfortable');
     assert.equal(await page.locator('#preference-window-controls').inputValue(), 'on');
     assert.equal(await page.locator('#preference-open-beside').inputValue(), 'off', 'Open links beside is off until chosen');
+    assert.equal(await page.locator('#preference-week-start').inputValue(), 'sunday', 'the site\'s day until chosen');
     assert.equal(await value(page, 'reading-margins'), 'Site default');
     assert.equal(await value(page, 'table-size'), 'Site default');
     assert.equal(await value(page, 'gallery-size'), 'Site default');
@@ -103,6 +105,7 @@ try {
     assert.equal(await page.locator('#preference-thread-view').inputValue(), 'compact');
     assert.equal(await page.locator('#preference-window-controls').inputValue(), 'off');
     assert.equal(await page.locator('#preference-open-beside').inputValue(), 'on');
+    assert.equal(await page.locator('#preference-week-start').inputValue(), 'monday');
     assert.equal(await value(page, 'reading-margins'), 'Custom');
     assert.equal(await value(page, 'table-size'), 'Custom');
     assert.equal(await value(page, 'gallery-size'), 'Custom');
@@ -140,6 +143,13 @@ try {
     assert.equal(await page.evaluate(() => document.documentElement.hasAttribute('data-window-controls')), false);
     await page.reload();
     assert.equal(await page.locator('#preference-window-controls').inputValue(), 'off', 'Off survives reload');
+
+    // Week starts on: the site's own day is saved too, so it holds if the site changes.
+    await page.locator('#preference-week-start').selectOption('sunday');
+    assert.equal((await storage(page))[runtime.weekStartStorageKey], 'sunday');
+    await page.locator('#preference-week-start').selectOption('monday');
+    await page.reload();
+    assert.equal(await page.locator('#preference-week-start').inputValue(), 'monday', 'Monday survives reload');
 
     // Open links beside: the row and the ruler's Beside toggle share one saved choice.
     const beside = page.locator('[data-open-beside-toggle]');

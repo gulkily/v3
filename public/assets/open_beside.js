@@ -9,7 +9,9 @@
   // page; it hides while the window has no room and reloads when the theme
   // changes. The mode is switched with the Beside toggle on the
   // reading-margins ruler (reading_margins.php); layout.php restores it before
-  // paint as data-open-beside="on".
+  // paint as data-open-beside="on". Links inside [data-open-beside-default]
+  // (the Tools page) open in the pane with the mode off too; that pane belongs
+  // to its page and is not saved for the next one.
   var root = document.documentElement;
   // A page inside the pane never opens a pane of its own. Its links load in
   // the pane, except links to other sites, which take the whole tab: most
@@ -97,6 +99,11 @@
       }
     } catch (error) {
     }
+  }
+
+  // The pane is kept for the next page only while the mode is on.
+  function storePane(key, value) {
+    if (value === null || modeOn()) store(key, value);
   }
 
   // Where a pane fits: from the content column's right edge to the window's,
@@ -251,7 +258,7 @@
     }
     if (address !== null) {
       alone.href = address;
-      store(paneKey, address);
+      storePane(paneKey, address);
       // Back where the reader was, when this is the page the last main page left open.
       if (restoreScroll && restoreScroll.address === address) {
         frame.contentWindow.scrollTo(0, restoreScroll.y);
@@ -274,7 +281,7 @@
     savingScroll = true;
     setTimeout(function () {
       savingScroll = false;
-      if (!frame || leaving) return;
+      if (!frame || leaving || !modeOn()) return;
       try {
         var at = frame.contentWindow.location;
         store(scrollKey, JSON.stringify({ address: at.pathname + at.search + at.hash, y: Math.round(frame.contentWindow.scrollY) }));
@@ -313,7 +320,7 @@
     alone.href = url;
     tellHistory("paneLoading", "open");
     frame.src = url;
-    store(paneKey, url);
+    storePane(paneKey, url);
     place();
     return true;
   }
@@ -361,12 +368,12 @@
     take(event);
   });
 
-  // Opens the clicked link in the pane if the mode is on, the link is one the
-  // pane may take and there is room; says whether it did. A script that
-  // handles a link itself (the offline reader's thread titles) calls this
-  // first, through window.forumOpenBeside.take, and stands aside on true.
+  // Opens the clicked link in the pane if the mode is on (or the link is inside
+  // [data-open-beside-default]), the link is one the pane may take and there is
+  // room; says whether it did. A script that handles a link itself
+  // (the offline reader's thread titles) calls this first, through window.forumOpenBeside.take, and stands aside on true.
   function take(event) {
-    if (!modeOn()) return false;
+    if (!modeOn() && !(event.target && event.target.closest && event.target.closest("[data-open-beside-default]"))) return false;
     var address = paneAddress(event);
     if (address === null || !open(address)) return false;
     event.preventDefault();
@@ -376,6 +383,8 @@
   function setMode(on) {
     if (on) {
       root.setAttribute("data-open-beside", "on");
+      // A pane already open (from the Tools page) is kept from here on.
+      if (pane && alone.getAttribute("href")) store(paneKey, alone.getAttribute("href"));
     } else {
       root.removeAttribute("data-open-beside");
       close();

@@ -5,10 +5,12 @@
  * @var bool $calendarEnabled
  * @var ?string $calendarTag
  * @var string $calendarBase
+ * @var string $calendarWeekStart the site's first day of the week, 'sunday' or 'monday'
  */
-$weekdays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+$mondayFirst = ($calendarWeekStart ?? 'sunday') === 'monday';
+$weekdays = $mondayFirst ? ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] : ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 ?>
-<section class="stack calendar"<?= !empty($layerPublicInformationEnabled) ? ' data-layer-calendar' : '' ?><?= \ForumRewrite\View\LayerSetting::active() ? ' data-pi-scope' : '' ?>>
+<section class="stack calendar"<?= !empty($layerPublicInformationEnabled) ? ' data-layer-calendar' : '' ?><?= \ForumRewrite\View\LayerSetting::active() ? ' data-pi-scope' : '' ?><?= $mondayFirst ? ' data-calendar-week-start="monday"' : '' ?>>
   <?= $partial('partials/dialog_pi.php', ['piId' => 'calendar']) ?>
 <?php if ($calendarTag === null): ?>
   <h1 class="visually-hidden">Calendar</h1>
@@ -24,6 +26,53 @@ $weekdays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
   </article>
 <?php endif; ?>
 <?php if ($calendarEnabled): ?>
+<script>
+  // Week starts on (Preferences): this browser's choice of Sunday or Monday wins over the site's
+  // order, which the server drew. When they differ, the grids stay hidden (calendar.css) while
+  // the page loads, so the site's order never shows; the script after the last month moves the
+  // day squares into the chosen weeks before paint.
+  window.forumCalendarWeeks = (function () {
+    var section = document.querySelector('.calendar');
+    var site = section.getAttribute('data-calendar-week-start') === 'monday' ? 'monday' : 'sunday';
+    var shown = site;
+    var chosen = function () {
+      var day = null;
+      try { day = localStorage.getItem((window.forumBrowserRuntime || {}).weekStartStorageKey || ''); } catch (e) {}
+      return day === 'sunday' || day === 'monday' ? day : site;
+    };
+    var blank = function (row) {
+      row.appendChild(document.createElement('td')).className = 'calendar-day calendar-day--outside';
+    };
+    // Moves the existing squares, so links, marks and the today ring stay as they are.
+    var layOut = function (table, day) {
+      var names = table.tHead.rows[0];
+      if (day === 'monday') names.appendChild(names.cells[0]);
+      else names.insertBefore(names.cells[6], names.cells[0]);
+      var squares = table.querySelectorAll('[data-calendar-day]');
+      var date = squares[0].getAttribute('data-calendar-day').split('-');
+      var before = (new Date(Date.UTC(+date[0], date[1] - 1, 1)).getUTCDay() + (day === 'monday' ? 6 : 0)) % 7;
+      var weeks = document.createElement('tbody');
+      var row = weeks.appendChild(document.createElement('tr'));
+      for (var index = 0; index < before; index++) blank(row);
+      for (var square = 0; square < squares.length; square++) {
+        if (row.cells.length === 7) row = weeks.appendChild(document.createElement('tr'));
+        row.appendChild(squares[square]);
+      }
+      while (row.cells.length < 7) blank(row);
+      table.replaceChild(weeks, table.tBodies[0]);
+    };
+    if (chosen() !== site) section.setAttribute('data-calendar-weeks-pending', '');
+    return function () {
+      var day = chosen();
+      if (day !== shown) {
+        var tables = section.querySelectorAll('.calendar-grid');
+        for (var index = 0; index < tables.length; index++) layOut(tables[index], day);
+        shown = day;
+      }
+      section.removeAttribute('data-calendar-weeks-pending');
+    };
+  })();
+</script>
 <?php foreach ($calendarMonths as $monthIndex => $month): ?>
   <article class="card calendar-month">
 <?php if ($monthIndex === array_key_first($calendarMonths)): ?>
@@ -109,6 +158,9 @@ $weekdays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 </section>
 <?php if ($calendarEnabled): ?>
 <script>
+  forumCalendarWeeks();
+  // Back to a calendar the browser kept in memory: the choice may have changed since.
+  window.addEventListener('pageshow', function (event) { if (event.persisted) forumCalendarWeeks(); });
   // A phone shows counts by default; the viewer can switch to tiny titles, remembered in this browser.
   (function () {
     var section = document.querySelector('.calendar');

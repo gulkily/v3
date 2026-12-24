@@ -224,7 +224,9 @@ try {
   await page.waitForFunction(() => document.querySelector('details[data-provider="bandcamp"] iframe').getAttribute('src')?.includes('/bgcol=ffffff/'));
   const lightSource = await themedAlbum.locator('iframe').getAttribute('src');
   const selectTheme = async theme => {
-    await page.locator('[data-action="theme-toggle"]').click();
+    // The menu stays open after a choice; open it only when it is closed.
+    const toggle = page.locator('[data-action="theme-toggle"]');
+    if (await toggle.getAttribute('aria-expanded') !== 'true') await toggle.click();
     await page.locator(`[data-theme-option="${theme}"]`).click();
     await page.waitForFunction(theme => document.documentElement.dataset.resolvedTheme === theme, theme === 'auto' ? 'light' : theme);
   };

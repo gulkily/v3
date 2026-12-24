@@ -1,0 +1,18 @@
+ID: PF-20261224-B01
+Title: Forte: "Liked by" and "Flagged by" run together
+Kind: bug
+Workflow: blocked
+Created: 2026-12-24
+Evidence: locally-verified
+
+Request:
+"small visual issue in forte interface" (screenshot highlights "Liked by ilyagFlagged by ilyag" in the reading pane)
+
+Sources:
+- https://zenmemes.com/threads/thread-20261224054942-772b963c
+
+Done when:
+- In Forte, the liked, flagged and title parts of the line are separated, as on the regular site.
+
+Notes:
+2026-12-24: one-shot v3/forte_signals_separator on branch fix/forte-signals-separator (docs/plans/forte_signals_separator/forte_signals_separator_one_shot.md). Awaiting review, merge and deployment.

@@ -31,7 +31,7 @@ final class SitePack
     /** Keys that hold one value. */
     private const SINGLE_KEYS = [
         'Site-ID', 'Display-Name', 'App-Name', 'Default-Theme', 'Auto-Light', 'Auto-Dark',
-        'Favicon', 'Calendar-Time-Zone', 'Site-Description', 'Busy-Title', 'Busy-Text', 'Search-Indexing',
+        'Favicon', 'Calendar-Time-Zone', 'Calendar-Week-Start', 'Site-Description', 'Busy-Title', 'Busy-Text', 'Search-Indexing',
     ];
 
     /** Keys that may repeat, one value per line. */
@@ -234,6 +234,10 @@ final class SitePack
             $problems[] = $at('Calendar-Time-Zone') . ": Calendar-Time-Zone '{$values['Calendar-Time-Zone']}' is not a time zone name like America/New_York.";
         }
 
+        if (isset($values['Calendar-Week-Start']) && !in_array($values['Calendar-Week-Start'], SiteProfileRegistry::CALENDAR_WEEK_STARTS, true)) {
+            $problems[] = $at('Calendar-Week-Start') . ": Calendar-Week-Start '{$values['Calendar-Week-Start']}' must be 'sunday' or 'monday'.";
+        }
+
         if (isset($values['Search-Indexing']) && !in_array($values['Search-Indexing'], ['on', 'off'], true)) {
             $problems[] = $at('Search-Indexing') . ": Search-Indexing '{$values['Search-Indexing']}' must be 'on' or 'off'.";
         }
@@ -390,6 +394,7 @@ final class SitePack
         ];
         if (isset($this->values['App-Name'])) $profile['appName'] = $this->values['App-Name'];
         if (isset($this->values['Calendar-Time-Zone'])) $profile['calendarTimeZone'] = $this->values['Calendar-Time-Zone'];
+        if (isset($this->values['Calendar-Week-Start'])) $profile['calendarWeekStart'] = $this->values['Calendar-Week-Start'];
         if (isset($this->values['Auto-Light'], $this->values['Auto-Dark'])) {
             $profile['autoThemes'] = ['light' => $this->values['Auto-Light'], 'dark' => $this->values['Auto-Dark']];
         }

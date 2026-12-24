@@ -10,3 +10,4 @@ Favicon: missing.ico
 Calendar-Time-Zone: Mars/Olympus
 Colour: green
 this line has no key
+Calendar-Week-Start: tuesday
