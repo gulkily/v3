@@ -9,6 +9,7 @@ workflow meaning. Missing steps are not reconstructed. Standalone assessments,
 checklists, and proposals remain at the top level or in the collections below.
 
 ## Awaiting review before merge
+- [Theme menu stays open](theme_menu_stays_open/theme_menu_stays_open_one_shot.md) — one-shot: choosing a theme leaves the theme menu open, so you can click through themes (PF-20261224-F08).
 - [Tools open beside](tools_beside/tools_beside_one_shot.md) — one-shot: links on the Tools page open in the pane beside it when there is room, even with the Beside mode off.
 - [Forte signals line](forte_signals_separator/forte_signals_separator_one_shot.md) — one-shot: in Forte, "Liked by" and "Flagged by" are separated, and that line and the buttons line up with the post text.
 - [Rebuild and compare](rebuild_compare/rebuild_compare_step1_solution_assessment.md) — item 1 of the [code untangling checklist](code_untangling_checklist.md): rebuild beside the live database and list the differences, without touching the live one. Step 1 approved (Option B); Step 2 written, awaiting approval. No storage changes.
