@@ -1,0 +1,19 @@
+ID: PF-20261224-B03
+Title: Pinned threads show while the board is filtered
+Kind: bug
+Workflow: untriaged
+Created: 2026-12-24
+Evidence: unknown
+
+Request:
+The maintainer: "i don't think we need pinned items here:" (screenshot: the board with liked and tags #meta filters on, PINNED above LATEST), then "(when filtering)"
+
+Sources:
+- https://zenmemes.com/threads/thread-20261224061756-18e32eac
+- https://zenmemes.com/posts/reply-20261224061811-c7a7a8e1
+
+Done when:
+- With a filter on (liked, a tag), the board leaves out the Pinned section.
+
+Notes:
+2026-12-24: filed by the daily triage run. Triage: docs/feedback/triage/2026-12-24_proposals.txt.

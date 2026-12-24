@@ -1,18 +1,16 @@
 ID: PF-20261224-F09
-Title: Beside: pages stack up instead of replacing each other
+Title: Copy button for the public key on a key's post
 Kind: feature
-Workflow: blocked
+Workflow: untriaged
 Created: 2026-12-24
-Evidence: locally-verified
+Evidence: unknown
 
 Request:
-"for the beside view, it would be very impressive (and helpful) if both of the panes are additive, so you just stack (at the bottom) links from column 1 to column 2, back and forth?" Narrowed in session to a first version: items stack on the right, lists open on the left.
+The maintainer: "it would be nice to have a copy button here somewhere, going to attach a second image in a second, please post mockup after second attachment" (screenshots: the PUBLIC KEY block under Advanced / technical details on an "account bootstrap" post, in the beside pane)
 
 Sources:
-- https://zenmemes.com/threads/thread-20261224063024-d096ea7b
-
-Done when:
-- With the Beside stack flag and the Beside mode on, an item opened from either column is added at the bottom of the right column, and a list opens on the left with the stack kept.
+- https://zenmemes.com/threads/thread-20261224065004-6ad573bc
+- https://zenmemes.com/posts/reply-20261224065015-3baca0dc
 
 Notes:
-2026-12-24: one-shot v3/beside_stack on branch feat/beside_stack (docs/plans/beside_stack/beside_stack_one_shot.md). Awaiting review, merge, deployment and the flag being turned on. Left for a full cycle: stacking on the left, Back through the stack, folding or a cap.
+2026-12-24: filed by the daily triage run. The maintainer asked for a mockup. Related: PF-20261104-F17 (expand and copy fingerprints), PF-20261130-F01 (copy button in post file windows, done). Triage: docs/feedback/triage/2026-12-24_proposals.txt.

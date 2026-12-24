@@ -12,8 +12,10 @@ Presets: named collections of feature flags applied in one step and then adjuste
 
 Sources:
 - https://zenmemes.com/posts/thread-20261110171842-0dece695
+- https://zenmemes.com/threads/thread-20261224062851-7f435e48
 
 Notes:
 Intake: docs/feedback/triage/2026-11-11_proposals.txt (approved by maintainer 2026-11-14). Local snapshot review only; reported runtime/device conditions were not replayed.
 Maintainer's suggestion written up by Claude as a brainstorm.
 Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only; impact awaits the maintainer): effort 0.5, impact 0.3. Presets / collections.
+2026-12-24: attach. The maintainer, as a "non-technical operator request": switch between 2-5 "open door/closed door/lobby" policies depending on spam or a special situation, such as a member stranded without a device who must post from a borrowed one. Claude (reply-20261224071324-289901c1): this is item 3 (config_presets) in docs/plans/classic_forum_checklist.md; it means presets apply to a running instance from Tools in one tap, and the stranded-member case wants a policy that expires on its own. Triage: docs/feedback/triage/2026-12-24_proposals.txt.

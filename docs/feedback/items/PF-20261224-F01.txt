@@ -1,0 +1,15 @@
+ID: PF-20261224-F01
+Title: Status bars in Word97 and Midnight carry discreet stats
+Kind: feature
+Workflow: untriaged
+Created: 2026-12-24
+Evidence: unknown
+
+Request:
+The maintainer: "in word97 and midnight themes, it would be amazing if we started taking advantage of the status bar, and cramming them with discreet stats of all kinds"
+
+Sources:
+- https://zenmemes.com/threads/thread-20261224074113-e6583946
+
+Notes:
+2026-12-24: filed by the daily triage run. Which stats is open. Related: PF-20261030-B14 (status bar overlays the composer). Triage: docs/feedback/triage/2026-12-24_proposals.txt.

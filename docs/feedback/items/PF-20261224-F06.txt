@@ -1,0 +1,15 @@
+ID: PF-20261224-F06
+Title: Port a Reddit thread with the bookmarklet
+Kind: feature
+Workflow: untriaged
+Created: 2026-12-24
+Evidence: unknown
+
+Request:
+The maintainer: "how close are we to porting a reddit thread via bookmarklet? or will it have to be an extension?"
+
+Sources:
+- https://zenmemes.com/threads/thread-20261224072728-060037b5
+
+Notes:
+2026-12-24: filed by the daily triage run. Claude (reply-20261224073426-9149f15a, agent estimate): a bookmarklet is enough; the approved thread_port plan already has it read the page's .json in the reader's session. Missing: a reader beside hn-port.js and lobsters-port.js, and PortedSource accepting reddit.com addresses; about the size of the Lobsters one-shot. Collapsed "more replies" don't come over unless expanded. Related: PF-20261104-F50, PF-20261209-F05. Triage: docs/feedback/triage/2026-12-24_proposals.txt.

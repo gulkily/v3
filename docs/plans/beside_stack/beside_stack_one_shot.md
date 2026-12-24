@@ -19,7 +19,7 @@ In the Claude chat, 2026-12-24, the maintainer answered the open questions: list
 
 That authorizes this outcome through to a pushed branch and an open PR. Not authorized: merging, deploying, posting on the site.
 
-Feedback items: [PF-20261224-F09](../../feedback/items/PF-20261224-F09.txt), created for this request. [PF-20261212-F07](../../feedback/items/PF-20261212-F07.txt) (which links open in which pane) is partly answered by the list and item rule.
+Feedback items: [PF-20261224-F12](../../feedback/items/PF-20261224-F12.txt), filed by the same day's triage (this branch first used F09, which triage gave to another request). [PF-20261212-F07](../../feedback/items/PF-20261212-F07.txt) (which links open in which pane) is partly answered by the list and item rule.
 
 ## Outcome
 

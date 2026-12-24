@@ -9,7 +9,7 @@ workflow meaning. Missing steps are not reconstructed. Standalone assessments,
 checklists, and proposals remain at the top level or in the collections below.
 
 ## Awaiting review before merge
-- [Beside stack](beside_stack/beside_stack_one_shot.md) — one-shot: with the Beside stack flag on, pages opened beside stack at the bottom of the right column and lists open on the left (PF-20261224-F09).
+- [Beside stack](beside_stack/beside_stack_one_shot.md) — one-shot: with the Beside stack flag on, pages opened beside stack at the bottom of the right column and lists open on the left (PF-20261224-F12).
 - [Theme menu stays open](theme_menu_stays_open/theme_menu_stays_open_one_shot.md) — one-shot: choosing a theme leaves the theme menu open, so you can click through themes (PF-20261224-F08).
 - [Tools open beside](tools_beside/tools_beside_one_shot.md) — one-shot: links on the Tools page open in the pane beside it when there is room, even with the Beside mode off.
 - [Forte signals line](forte_signals_separator/forte_signals_separator_one_shot.md) — one-shot: in Forte, "Liked by" and "Flagged by" are separated, and that line and the buttons line up with the post text.
@@ -1015,3 +1015,4 @@ and repair its navigation and affected references. See the
 - [Detailed rendering measurements](page_serving_timing/page_serving_timing_one_shot.md) — one-shot for [page serving](page_serving_checklist.md), item 1.
 - [Fastmod on demand](fastmod_on_demand/fastmod_on_demand_one_shot.md) — one-shot for [page serving](page_serving_checklist.md), item 7.
 - [Research on the site](research_on_site/research_on_site_step4_implementation_summary.md) — staged: discovery questions become threads people vote on, and the hourly sweep researches the top one in its thread; follows nightly_discovery_run in the [Discoveries checklist](discoveries_checklist.md) (Dec 2026).
+- [Questions from the Hacker News front page](hn_question_source/hn_question_source_step1_solution_assessment.md) — staged, Step 1 awaiting approval: find research questions by grading and pivoting Hacker News threads; follows research_on_site in the [Discoveries checklist](discoveries_checklist.md) (Dec 2026).

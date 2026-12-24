@@ -1,0 +1,19 @@
+ID: PF-20261224-F12
+Title: Beside: both panes add pages instead of replacing them
+Kind: feature
+Workflow: blocked
+Created: 2026-12-24
+Evidence: locally-verified
+
+Request:
+The maintainer: "for the beside view, it would be very impressive (and helpful) if both of the panes are additive, so you just stack (at the bottom) links from column 1 to column 2, back and forth?"
+
+Sources:
+- https://zenmemes.com/threads/thread-20261224063024-d096ea7b
+
+Done when:
+- With the Beside stack flag and the Beside mode on, an item opened from either column is added at the bottom of the right column, and a list opens on the left with the stack kept.
+
+Notes:
+2026-12-24: filed by the daily triage run. Related: PF-20261212-F07 (which links open in which pane); open_beside Step 1 left a strip of panes for a later cycle. Triage: docs/feedback/triage/2026-12-24_proposals.txt.
+2026-12-24: one-shot v3/beside_stack on branch feat/beside_stack (docs/plans/beside_stack/beside_stack_one_shot.md), a first version agreed in session: items stack on the right, lists open on the left. Awaiting review, merge, deployment and the flag being turned on. Left for a full cycle: stacking on the left, Back through the stack, folding or a cap.

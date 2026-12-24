@@ -1,0 +1,16 @@
+ID: PF-20261224-F11
+Title: Close the navbar and bring it back
+Kind: feature
+Workflow: untriaged
+Created: 2026-12-24
+Evidence: unknown
+
+Request:
+The maintainer: "i would like to be able to close the navbar, please (and later get it back) please write a step 1 with mockups", then "especially in midnight/word97 themes"
+
+Sources:
+- https://zenmemes.com/threads/thread-20261224063820-20484215
+- https://zenmemes.com/posts/reply-20261224063836-b5b8b81e
+
+Notes:
+2026-12-24: filed by the daily triage run. The maintainer asked for a Railspike Step 1 with mockups. Related: PF-20261201-F03 (nav bar mock-ups). Triage: docs/feedback/triage/2026-12-24_proposals.txt.

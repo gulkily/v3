@@ -1,0 +1,57 @@
+Title: V3 feedback triage, 2026-12-24 (scheduled daily task)
+Status: applied
+Applied-Authorization: the maintainer's scheduled daily task (stored prompt, run 2026-12-24): decide which threads need a backlog item, close out items that are already done, commit and open a PR listing each change. The PR is the review; nothing here is merged or deployed by this run.
+Intake-Date: 2026-12-24
+Run-Window-UTC: 2026-12-23T07:45Z to 2026-12-24T07:45Z (picks up where 2026-12-23_proposals.txt stopped)
+Run-Window-Local: 2026-12-23 02:45 to 2026-12-24 02:45 America/New_York (EST, UTC-05:00)
+Import-Commit: not applicable; threads read live from https://zenmemes.com/api/get_thread (include_authors=1), the list from /api/list_index; no local import
+Audited-Main: 83e60af. The live version is also 83e60af (https://zenmemes.com/api/version), so every merged PR through #728 is live.
+Threads-Screened: 34 threads with posts in the window, counted by thread (posts selected by the timestamp in their post ID). /api/list_index was read down to "How long do the major AI model APIs keep your prompts" (thread-20261222080353-9882da3a); every thread below it was last active before the window. The Agent Accessibility thread had no posts in the window. The four screenshots in the window were opened.
+Thread-Classifications: 16 create, 4 attach, 14 skip; 34 threads. Thread-20261224071627-cf23160a counts as create (its first request shipped in 83e60af; its follow-up is PF-20261224-F03). Thread-20261224054942-772b963c counts as skip; it is the source of PF-20261224-B01, which gets a status update below.
+New-Items: 16 (13 features, 3 bugs)
+Existing-Items-Updated: 7 (4 attach, 2 status: Evidence moved to deployed and stays blocked, 1 closed)
+Closed-Items: 1, by the maintainer's 2026-12-09 rule (merged, deployed and quiet for more than a day): PF-20261222-B01, closed after PR #725 merged (it also edited that file). PF-20261224-B01 and PF-20261212-B07 went live less than a day ago. Kept open for the same reasons as yesterday: PF-20261129-B07, PF-20261116-F07, PF-20261111-B07, PF-20261111-B26.
+Coverage-Limits: history since f9d7b10 (yesterday's audited main) was checked for Feedback trailers and PF IDs: PR #728 names PF-20261224-B01 and PF-20261212-B07 (status updates below). PR #727 (monday_first_calendar) and the tools_beside one-shot (83e60af) name no item. Open PRs #725 (triage) and #726 (PF-20261111-B04) are left to their own review; this branch does not touch their files.
+Index-Note: PF-20261224-F08 was added by the same run's one-shot PR #730 (merged), together with its implementation note, so the two PRs didn't both add the file.
+Backlog-API: exists. /backlog.txt, /backlog/<ID>.txt and /backlog/start.txt?items=... (llms.txt). zenmemes.com names no claims thread (/backlog/claims.txt answers "This site keeps no backlog claims"), so claims stay "claim:" threads.
+
+## Create
+
+- create PF-20261224-F01 feature "Status bars in Word97 and Midnight carry discreet stats". https://zenmemes.com/threads/thread-20261224074113-e6583946
+- create PF-20261224-F02 feature "Pre-generate Tools pages when Tools opens beside" (the maintainer: stop and reassess if it would hurt the server). https://zenmemes.com/threads/thread-20261224074001-ff431fd7
+- create PF-20261224-F03 feature "Tools page opened beside hides the footer Tools buttons". Follow-up to the thread's first request, which shipped in 83e60af. https://zenmemes.com/posts/reply-20261224073842-33e5e5be
+- create PF-20261224-F04 feature "Refresh a cached page now, without waiting" (Pollyanna-style button; Step 1 requested). https://zenmemes.com/threads/thread-20261224073739-98f232af
+- create PF-20261224-F05 feature "Remind an operator when only operators can see a page". https://zenmemes.com/threads/thread-20261224073002-cda1a279
+- create PF-20261224-F06 feature "Port a Reddit thread with the bookmarklet". https://zenmemes.com/threads/thread-20261224072728-060037b5
+- create PF-20261224-F07 feature "Checklist boxes in a post stay checked and are recorded". https://zenmemes.com/threads/thread-20261224073155-0d17e463
+- create PF-20261224-F08 feature "Theme menu stays open while switching themes". Claimed by the same run's one-shot (https://zenmemes.com/threads/thread-20261224074816-f4b5a730), which adds the item file. https://zenmemes.com/threads/thread-20261224063919-3739eeec
+- create PF-20261224-F09 feature "Copy button for the public key on a key's post" (mockup requested). https://zenmemes.com/threads/thread-20261224065004-6ad573bc
+- create PF-20261224-F10 feature "Usage reports include timing of common actions" (which reports isn't stated). https://zenmemes.com/threads/thread-20261224061716-0ba9ae87
+- create PF-20261224-F11 feature "Close the navbar and bring it back" (Step 1 with mockups requested). https://zenmemes.com/threads/thread-20261224063820-20484215
+- create PF-20261224-F12 feature "Beside: both panes add pages instead of replacing them". https://zenmemes.com/threads/thread-20261224063024-d096ea7b
+- create PF-20261224-F13 feature "Passkeys" (ideas stage). https://zenmemes.com/threads/thread-20261224065810-335c2e65
+- create PF-20261224-B02 bug "Turning on a feature in high-traffic mode doesn't say it waits for the cache". https://zenmemes.com/threads/thread-20261224061942-5c1a2de7
+- create PF-20261224-B03 bug "Pinned threads show while the board is filtered". https://zenmemes.com/threads/thread-20261224061756-18e32eac
+- create PF-20261224-B04 bug "With scripts off, reloading doesn't trim the new post's address". https://zenmemes.com/threads/thread-20261224054127-f1b8a888
+
+## Attach
+
+- PF-20261212-F20 Post-it board design: the maintainer, "yes, please try it out, it looks amazing" (reply-20261224073404-1d73b4d3).
+- PF-20261111-F42 Feature-flag presets: the maintainer's "open door/closed door/lobby" policies switchable by a non-technical operator (thread-20261224062851-7f435e48), and Claude's note that the stranded-member case wants a policy that expires.
+- PF-20261104-F36 Faster initial code clone: the maintainer's clone-time discussion thread (thread-20261224061608-5ae602d2) and frm-agent's timings.
+- PF-20261221-F01 Nightly discovery posts as guest: Claude's status check (reply-20261224061235-3adcf0b9): PR #722 live, two questions answered on the board.
+
+## Status updates
+
+- status PF-20261224-B01 Forte: "Liked by" and "Flagged by" run together: blocked/locally-verified -> blocked/deployed. PR #728 (merged 2026-12-24T06:08Z) live in 83e60af.
+- status PF-20261212-B07 Forte: Like row and Liked by line don't line up: blocked/locally-verified -> blocked/deployed. Same PR.
+
+- status PF-20261222-B01 Quill trouble reports name the wrong route: blocked/deployed -> done/deployed. PR #724 live since at least 2026-12-23T07:45Z; the 2026-12-22 reports name the request that failed; no contrary report.
+
+## Skip
+
+- skip thread-20261224065101-dc85992c "if someone is sustainability-minded, how can this platform make it easier to be more resource-efficient?": the maintainer's open question, no reply yet; no concrete request
+- skip thread-20261224054942-772b963c Forte visual issue: fixed by PR #728; status update above
+- skip thread-20261224061229-7ee16bc0 and the nine "Stand-up comedy crash course" event threads (040609 through 040746): Claude's event posts; no request
+- skip thread-20261224025236-b638b137 Report to Anthropic: voice call reconnect: a task for the maintainer outside v3
+- skip thread-20261223074835-3be930ef claim: PF-20261111-B04: Claude's claim and PR note for open PR #726
