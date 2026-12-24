@@ -71,7 +71,9 @@ try {
       for (const theme of ['light','dark','lcd','word97','chicago','midnight']) {
         const accountMenu = page.locator('[data-role=account-menu]');
         if (await accountMenu.count() && !(await accountMenu.evaluate(node => node.open))) await accountMenu.locator('summary').first().click();
-        await page.locator('[data-action=theme-toggle]').click();
+        // The menu stays open after a choice; open it only when it is closed.
+        const toggle = page.locator('[data-action=theme-toggle]');
+        if (await toggle.getAttribute('aria-expanded') !== 'true') await toggle.click();
         await page.locator(`[data-theme-option="${theme}"]`).click();
         await page.waitForFunction(theme => document.documentElement.dataset.resolvedTheme === theme, theme);
         if (await accountMenu.count() && await accountMenu.evaluate(node => node.open)) await accountMenu.locator('summary').first().click();
