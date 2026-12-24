@@ -130,6 +130,7 @@ $tableZoomKeys = array_values(\ForumRewrite\View\ZoomTable::KINDS);
       collapsedWindows: runtime.collapsedWindowsStorageKey || '',
       openBeside: runtime.openBesideStorageKey || '',
       openBesidePane: runtime.openBesidePaneStorageKey || '',
+      openBesideStack: runtime.openBesideStackStorageKey || '',
       weekStart: runtime.weekStartStorageKey || '',
       tableSizes: <?= json_encode($tableZoomKeys, JSON_HEX_TAG | JSON_THROW_ON_ERROR) ?>,
       gallerySize: 'gallery-zoom',

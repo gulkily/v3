@@ -16,6 +16,7 @@ Where items came from and what is not yet folded in: [history](HISTORY.md).
 | [PF-20261116-F07](items/PF-20261116-F07.txt) | Move a guest or unsigned post onto an identity | blocked | deployed | 0.4 | 0.3 | 1 |
 | [PF-20261208-F06](items/PF-20261208-F06.txt) | Operator cockpit modules easier to read and consistent | blocked | deployed | — | — | 3 |
 | [PF-20261224-F08](items/PF-20261224-F08.txt) | Theme menu stays open while switching themes | blocked | locally-verified | — | — | 1 |
+| [PF-20261224-F12](items/PF-20261224-F12.txt) | Beside: both panes add pages instead of replacing them | blocked | locally-verified | — | — | 1 |
 | [PF-20261124-F01](items/PF-20261124-F01.txt) | Quill confirms a key's private access | planned | unknown | 0.20 | 0.15 | 0 |
 | [PF-20261130-F14](items/PF-20261130-F14.txt) | Open Door: embassy-like help points on a v3 instance | planned | unknown | — | — | 0 |
 | [PF-20261216-F01](items/PF-20261216-F01.txt) | Lighter identity step for brand-new members | planned | unknown | 0.40 | — | 0 |
@@ -283,7 +284,6 @@ Where items came from and what is not yet folded in: [history](HISTORY.md).
 | [PF-20261224-F09](items/PF-20261224-F09.txt) | Copy button for the public key on a key's post | untriaged | unknown | — | — | 2 |
 | [PF-20261224-F10](items/PF-20261224-F10.txt) | Usage reports include timing of common actions | untriaged | unknown | — | — | 1 |
 | [PF-20261224-F11](items/PF-20261224-F11.txt) | Close the navbar and bring it back | untriaged | unknown | — | — | 2 |
-| [PF-20261224-F12](items/PF-20261224-F12.txt) | Beside: both panes add pages instead of replacing them | untriaged | unknown | — | — | 1 |
 | [PF-20261224-F13](items/PF-20261224-F13.txt) | Passkeys | untriaged | unknown | — | — | 1 |
 
 ## Bugs

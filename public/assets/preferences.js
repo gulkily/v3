@@ -54,7 +54,7 @@
       }
     });
     [keys.density, keys.margins, keys.windowControls, keys.collapsedWindows, keys.openBeside, keys.openBesidePane,
-      keys.openBesidePane ? keys.openBesidePane + '-scroll' : '', keys.weekStart, keys.gallerySize, keys.welcome].forEach(remove);
+      keys.openBesidePane ? keys.openBesidePane + '-scroll' : '', keys.openBesideStack, keys.weekStart, keys.gallerySize, keys.welcome].forEach(remove);
     keys.tableSizes.forEach(remove);
     window.location.reload();
   }

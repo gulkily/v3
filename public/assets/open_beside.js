@@ -12,13 +12,25 @@
   // paint as data-open-beside="on". Links inside [data-open-beside-default]
   // (the Tools page) open in the pane with the mode off too; that pane belongs
   // to its page and is not saved for the next one.
+  //
+  // Beside stack (FORUM_BESIDE_STACK_ENABLED, data-beside-stack on <html>):
+  // with the mode on, each opened page is added at the bottom of the pane,
+  // under the pages already there, and a list (LISTS below) opens in the main
+  // page instead, from either column. Without the flag the pane holds one page.
   var root = document.documentElement;
   // A page inside the pane never opens a pane of its own. Its links load in
   // the pane, except links to other sites, which take the whole tab: most
   // sites refuse to be shown in a frame.
   if (root.hasAttribute("data-open-beside-framed")) {
     window.addEventListener("click", function (event) {
-      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      if (event.defaultPrevented) return;
+      // In a stack, the main page decides where the link goes.
+      try {
+        var beside = window.parent.forumOpenBeside;
+        if (beside && beside.takeFramed(event, window)) return;
+      } catch (error) {
+      }
+      if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       var link = event.target && event.target.closest ? event.target.closest("a[href]") : null;
       if (!link || link.hasAttribute("download") || link.getAttribute("target")) return;
       var url;
@@ -50,26 +62,33 @@
   var FRAME_NAME = "forum-open-beside";
   var GUTTER = 16;
   var pane = null;
-  var frame = null;
-  var title = null;
-  var alone = null;
-  var note = null;
-  var titleWatch = null;
+  // The pages in the pane, top to bottom: { el, title, alone, note, frame,
+  // waiting, address, height, titleWatch, announce, restoreScroll, visits }.
+  var items = [];
   var status = null;
-  // Set when a click opens a page, so the next load is announced once.
-  var announceNext = false;
-  // A pane restored from the last page: where its page was scrolled to.
-  var restoreScroll = null;
   // Set by Open alone.
   var leaving = false;
   var scrollKey = paneKey ? paneKey + "-scroll" : null;
+  var stackKey = runtime.openBesideStackStorageKey;
+  // Loads the pages of a restored stack as they come near the visible part.
+  var nearby = null;
+
+  // Pages that list things. In a stack they open in the main page; every
+  // other page (a thread, a post, a profile, a tool, a document) is added to
+  // the pane.
+  var LISTS = /^\/(?:(?:threads|agent|messages|lobby|backlog|tools)?\/?|(?:recent|activity|tags|search|users|gallery|calendar|unread|forte|music|tracks|guestbook)(?:\/.*)?)$/;
+  // Pages shown at their full height, so the column has one scrollbar. The
+  // others are as tall as the column: some of them fill the window by design.
+  var FULL_HEIGHT = /^\/(?:threads|posts|profiles|user)\/[^/]+\/?$/;
+  // Files a browser saves instead of showing.
+  var FILES = /^\/downloads\/|\.(?:ics|zip|gz|tar|sqlite3)$/;
 
   // Visit history (visit_history.js, when its flag is on) is told what each
   // pane load is, so a restored pane is not a new visit and Open alone moves
   // the tab to the pane's visit.
-  function tellHistory(name, kind) {
+  function tellHistory(name, detail) {
     var visits = window.forumVisitHistory;
-    if (visits && typeof visits[name] === "function") visits[name](kind);
+    if (visits && typeof visits[name] === "function") visits[name](detail);
   }
 
   function read(key) {
@@ -99,6 +118,10 @@
       }
     } catch (error) {
     }
+  }
+
+  function stacking() {
+    return modeOn() && root.hasAttribute("data-beside-stack");
   }
 
   // The pane is kept for the next page only while the mode is on.
@@ -135,6 +158,7 @@
     pane.style.left = fit.left + "px";
     pane.style.width = fit.width + "px";
     pane.style.top = fit.top + "px";
+    items.forEach(size);
   }
 
   var placing = false;
@@ -156,46 +180,8 @@
     pane.className = "open-beside";
     pane.setAttribute("data-open-beside-pane", "");
     pane.setAttribute("aria-label", "Beside");
-    // The bar: the page's title, Open alone (the pane's page becomes the main
-    // page) and Close.
-    var bar = document.createElement("div");
-    bar.className = "open-beside__bar";
-    title = document.createElement("span");
-    title.className = "open-beside__title";
-    alone = document.createElement("a");
-    alone.className = "open-beside__action";
-    alone.setAttribute("data-open-beside-alone", "");
-    alone.textContent = "Open alone";
-    alone.addEventListener("click", function () {
-      // The main page is about to become this page; a load still on its way
-      // must not save the pane again.
-      leaving = true;
-      tellHistory("paneAlone");
-      store(paneKey, null);
-      store(scrollKey, null);
-    });
-    var closer = document.createElement("button");
-    closer.type = "button";
-    closer.className = "open-beside__action";
-    closer.setAttribute("data-open-beside-close", "");
-    closer.textContent = "Close";
-    closer.addEventListener("click", close);
-    bar.appendChild(title);
-    bar.appendChild(alone);
-    bar.appendChild(closer);
-    frame = document.createElement("iframe");
-    frame.className = "open-beside__frame";
-    frame.name = FRAME_NAME;
-    frame.title = "Page opened beside";
-    frame.addEventListener("load", loaded);
-    // Shown in place of the page when it could not be loaded.
-    note = document.createElement("p");
-    note.className = "open-beside__note";
-    note.hidden = true;
-    note.textContent = "This page could not be loaded. If you are offline, it has no offline copy.";
-    pane.appendChild(bar);
-    pane.appendChild(note);
-    pane.appendChild(frame);
+    pane.classList.toggle("open-beside--stack", stacking());
+    pane.addEventListener("scroll", saveStackSoon, { passive: true });
     document.body.appendChild(pane);
     if (!status) {
       status = document.createElement("p");
@@ -207,15 +193,162 @@
     place();
   }
 
-  // The pane's page changed: by a click here, a link followed inside the pane,
-  // or a form posted there. The bar and the saved address follow it.
-  function showTitle(name, address) {
-    title.textContent = name || address || "";
-    frame.title = name ? "Beside: " + name : "Page opened beside";
+  // One page in the pane: its bar (the page's title, Open alone, which makes
+  // it the main page, and Close), its frame, and a note shown in place of a
+  // page that could not be loaded.
+  function addItem(address) {
+    var item = { address: address, height: 0, frame: null, waiting: null, titleWatch: null, sizeWatch: null, announce: false, restoreScroll: null, seen: null };
+    item.el = document.createElement("section");
+    item.el.className = "open-beside__item";
+    item.el.setAttribute("data-open-beside-item", "");
+    var bar = document.createElement("div");
+    bar.className = "open-beside__bar";
+    item.title = document.createElement("span");
+    item.title.className = "open-beside__title";
+    item.alone = document.createElement("a");
+    item.alone.className = "open-beside__action";
+    item.alone.setAttribute("data-open-beside-alone", "");
+    item.alone.textContent = "Open alone";
+    item.alone.href = address;
+    item.alone.addEventListener("click", function (event) {
+      if (stacking()) {
+        // A new tab or window leaves the stack as it is.
+        if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        saveStack(item);
+      } else {
+        store(paneKey, null);
+        store(scrollKey, null);
+      }
+      // The main page is about to become this page; a load still on its way
+      // must not save the pane again.
+      leaving = true;
+      tellHistory("paneAlone", item.frame);
+    });
+    item.closer = document.createElement("button");
+    item.closer.type = "button";
+    item.closer.className = "open-beside__action";
+    item.closer.setAttribute("data-open-beside-close", "");
+    item.closer.textContent = "Close";
+    item.closer.addEventListener("click", function () { closeItem(item); });
+    bar.appendChild(item.title);
+    bar.appendChild(item.alone);
+    bar.appendChild(item.closer);
+    item.bar = bar;
+    item.note = document.createElement("p");
+    item.note.className = "open-beside__note";
+    item.note.hidden = true;
+    item.note.textContent = "This page could not be loaded. If you are offline, it has no offline copy.";
+    item.el.appendChild(bar);
+    item.el.appendChild(item.note);
+    pane.appendChild(item.el);
+    items.push(item);
+    return item;
   }
 
-  function loaded() {
-    if (!frame || leaving) return;
+  // Starts loading a page. kind: "open" for a reader's click, "restore" for a
+  // page the last main page left open. from: the stacked frame it was clicked in.
+  function load(item, address, kind, from) {
+    item.alone.href = address;
+    var fresh = !item.frame;
+    if (fresh) {
+      item.frame = document.createElement("iframe");
+      item.frame.className = "open-beside__frame";
+      item.frame.name = FRAME_NAME;
+      item.frame.title = "Page opened beside";
+      item.frame.addEventListener("load", function () { loaded(item); });
+    }
+    if (stacking()) {
+      item.frame.setAttribute("data-beside-visit", kind);
+      var parent = from && from.getAttribute("data-beside-visit-id");
+      if (parent) item.frame.setAttribute("data-beside-visit-parent", parent);
+    } else {
+      item.frame.removeAttribute("data-beside-visit");
+      tellHistory("paneLoading", kind);
+    }
+    // The address is set before the frame joins the page, so opening a page
+    // adds no Back step.
+    item.frame.src = address;
+    if (!fresh) return;
+    if (item.waiting) {
+      item.el.replaceChild(item.frame, item.waiting);
+      item.waiting = null;
+    } else {
+      item.el.appendChild(item.frame);
+    }
+    size(item);
+  }
+
+  // In a stack each frame has a height of its own: the page's full height for
+  // FULL_HEIGHT pages, the column's for the rest.
+  function size(item) {
+    var box = item.frame || item.waiting;
+    if (!box || !pane) return;
+    if (!pane.classList.contains("open-beside--stack")) {
+      box.style.height = "";
+      return;
+    }
+    if (pane.hidden) return;
+    var column = Math.max(0, pane.clientHeight - item.bar.offsetHeight);
+    var height = column;
+    if (item.waiting) {
+      height = item.height || column;
+    } else if (FULL_HEIGHT.test(pathOf(item.address))) {
+      // Until the page is in, the height it had last time.
+      height = item.height || column;
+      try {
+        var page = item.frame.contentDocument.documentElement;
+        if (page.hasAttribute("data-beside-full-height")) height = Math.ceil(page.getBoundingClientRect().height);
+      } catch (error) {
+      }
+      item.height = height;
+    } else {
+      item.height = 0;
+    }
+    if (box.style.height !== height + "px") box.style.height = height + "px";
+  }
+
+  // Lets a page be as short as its content, and follows it as it changes.
+  function fullHeight(item) {
+    if (item.sizeWatch) item.sizeWatch.disconnect();
+    item.sizeWatch = null;
+    if (!stacking() || !FULL_HEIGHT.test(pathOf(item.address))) return;
+    var page = item.frame.contentDocument;
+    if (!page.documentElement.hasAttribute("data-beside-full-height")) {
+      var style = page.createElement("style");
+      style.textContent = ":root[data-beside-full-height],:root[data-beside-full-height] body,:root[data-beside-full-height] .shell"
+        + "{height:auto!important;min-height:0!important}";
+      page.head.appendChild(style);
+      page.documentElement.setAttribute("data-beside-full-height", "");
+    }
+    if (window.ResizeObserver) {
+      item.sizeWatch = new ResizeObserver(function () { size(item); });
+      item.sizeWatch.observe(page.documentElement);
+    }
+  }
+
+  function pathOf(address) {
+    return String(address || "").split(/[?#]/)[0];
+  }
+
+  function pageOf(address) {
+    return String(address || "").split("#")[0];
+  }
+
+  function isList(address) {
+    return LISTS.test(pathOf(address));
+  }
+
+  // The page changed: by a click here, a link followed inside it, or a form
+  // posted there. The bar and the saved address follow it.
+  function showTitle(item, name, address) {
+    item.name = name || address || "";
+    item.title.textContent = item.name;
+    if (item.frame) item.frame.title = name ? "Beside: " + name : "Page opened beside";
+  }
+
+  function loaded(item) {
+    var frame = item.frame;
+    if (!frame || leaving || items.indexOf(item) === -1) return;
     var address = null;
     var name = "";
     var readable = true;
@@ -231,48 +364,158 @@
       // with no offline copy.
       readable = false;
     }
-    pane.classList.toggle("open-beside--failed", !readable);
-    note.hidden = readable;
+    item.el.classList.toggle("open-beside--failed", !readable);
+    item.note.hidden = readable;
     if (!readable) {
-      showTitle("Not available", null);
-      if (announceNext) {
-        announceNext = false;
-        status.textContent = note.textContent;
+      showTitle(item, "Not available", null);
+      if (item.announce) {
+        item.announce = false;
+        status.textContent = item.note.textContent;
       }
       return;
     }
-    showTitle(name, address);
+    showTitle(item, name, address);
     // A page may name itself after it loads (the offline reader does, once it
     // has drawn the thread); the bar follows.
-    if (titleWatch) titleWatch.disconnect();
+    if (item.titleWatch) item.titleWatch.disconnect();
     try {
       var shown = frame.contentDocument;
       var head = shown.querySelector("head");
       if (head && window.MutationObserver) {
-        titleWatch = new MutationObserver(function () {
-          if (frame && frame.contentDocument === shown) showTitle(shown.title || "", address);
+        item.titleWatch = new MutationObserver(function () {
+          if (item.frame && item.frame.contentDocument === shown) showTitle(item, shown.title || "", address);
         });
-        titleWatch.observe(head, { childList: true, subtree: true, characterData: true });
+        item.titleWatch.observe(head, { childList: true, subtree: true, characterData: true });
       }
     } catch (error) {
     }
-    if (address !== null) {
-      alone.href = address;
+    item.address = address;
+    item.alone.href = address;
+    if (stacking()) {
+      fullHeight(item);
+      size(item);
+      // A page of the stack that moved on (the next page of a long thread, a
+      // reply just posted) or was opened at a spot shows its start or the spot.
+      // A page brought back, or reloaded for a new theme, stays put.
+      if (item.seen !== null && item.seen !== address) showSpot(item, true);
+      else if (item.announce) showSpot(item, false);
+      item.seen = address;
+      saveStack();
+    } else {
       storePane(paneKey, address);
       // Back where the reader was, when this is the page the last main page left open.
-      if (restoreScroll && restoreScroll.address === address) {
-        frame.contentWindow.scrollTo(0, restoreScroll.y);
+      if (item.restoreScroll && item.restoreScroll.address === address) {
+        frame.contentWindow.scrollTo(0, item.restoreScroll.y);
       }
-      restoreScroll = null;
+      item.restoreScroll = null;
       try {
         frame.contentWindow.addEventListener("scroll", saveScroll, { passive: true });
       } catch (error) {
       }
     }
-    if (announceNext) {
-      announceNext = false;
+    if (item.announce) {
+      item.announce = false;
       status.textContent = "Opened beside: " + (name || address || "page");
     }
+  }
+
+  // Scrolls the column to the spot an address names (#…) in a full-height
+  // page; the frame itself has nothing to scroll. With no spot, to the page's
+  // start if asked.
+  function showSpot(item, orStart) {
+    var spot = item.address.indexOf("#") === -1 ? "" : item.address.slice(item.address.indexOf("#") + 1);
+    if (spot !== "" && item.frame.contentDocument.documentElement.hasAttribute("data-beside-full-height")) {
+      try {
+        var node = item.frame.contentDocument.getElementById(decodeURIComponent(spot));
+        if (node) {
+          scrollPane(item.el.offsetTop + node.getBoundingClientRect().top);
+          return;
+        }
+      } catch (error) {
+      }
+    }
+    if (orStart) scrollPane(item.el.offsetTop);
+  }
+
+  // Glides, or jumps for a reader who asked for less motion.
+  function scrollPane(top) {
+    var still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    pane.scrollTo({ top: top, behavior: still ? "auto" : "smooth" });
+  }
+
+  // The stack is saved in this browser as its pages, with the title and height
+  // each had, so a restored stack keeps its place before its pages are in.
+  var lastSaved = null;
+  function saveStack(without) {
+    if (!pane || leaving || !stacking()) return;
+    var kept = items.filter(function (item) { return item !== without; });
+    lastSaved = kept.length === 0 ? null : JSON.stringify({
+      top: pane.hidden ? paneTop : Math.round(pane.scrollTop),
+      pages: kept.map(function (item) { return { address: item.address, title: item.name || "", height: item.height }; }),
+    });
+    store(stackKey, lastSaved);
+  }
+
+  var paneTop = 0;
+  var savingStack = false;
+  function saveStackSoon() {
+    if (!pane || pane.hidden) return;
+    paneTop = Math.round(pane.scrollTop);
+    if (savingStack) return;
+    savingStack = true;
+    setTimeout(function () {
+      savingStack = false;
+      saveStack();
+    }, 150);
+  }
+
+  function savedStack() {
+    try {
+      var saved = JSON.parse(read(stackKey) || "null");
+      var pages = saved && Array.isArray(saved.pages) ? saved.pages.filter(function (page) { return page && sitePath(page.address) !== null; }) : [];
+      return { top: Number(saved && saved.top) || 0, pages: pages };
+    } catch (error) {
+      return { top: 0, pages: [] };
+    }
+  }
+
+  function restoreStack() {
+    var saved = savedStack();
+    // The one page kept from before the stack was turned on.
+    var single = sitePath(read(paneKey));
+    if (saved.pages.length === 0 && single !== null) saved.pages.push({ address: single });
+    if (saved.pages.length === 0 || room() === null) return;
+    build();
+    if (window.IntersectionObserver) {
+      nearby = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (!entry.isIntersecting) return;
+          items.forEach(function (item) { if (item.el === entry.target) wake(item); });
+        });
+      }, { root: pane, rootMargin: "100% 0px" });
+    }
+    saved.pages.forEach(function (page) {
+      var item = addItem(page.address);
+      item.height = Math.max(0, Number(page.height) || 0);
+      item.waiting = document.createElement("div");
+      item.waiting.className = "open-beside__waiting";
+      item.el.appendChild(item.waiting);
+      showTitle(item, typeof page.title === "string" ? page.title : "", page.address);
+      size(item);
+    });
+    pane.scrollTop = saved.top;
+    lastSaved = read(stackKey);
+    items.slice().forEach(function (item) {
+      if (nearby) nearby.observe(item.el);
+      else wake(item);
+    });
+    store(paneKey, null);
+    store(scrollKey, null);
+  }
+
+  function wake(item) {
+    if (nearby) nearby.unobserve(item.el);
+    if (item.waiting) load(item, item.address, "restore");
   }
 
   var savingScroll = false;
@@ -281,7 +524,8 @@
     savingScroll = true;
     setTimeout(function () {
       savingScroll = false;
-      if (!frame || leaving || !modeOn()) return;
+      var frame = items.length ? items[0].frame : null;
+      if (!frame || leaving || !modeOn() || stacking()) return;
       try {
         var at = frame.contentWindow.location;
         store(scrollKey, JSON.stringify({ address: at.pathname + at.search + at.hash, y: Math.round(frame.contentWindow.scrollY) }));
@@ -294,70 +538,132 @@
   // is room for it.
   function restore() {
     if (pane || !modeOn()) return;
+    if (stacking()) {
+      restoreStack();
+      return;
+    }
     var saved = sitePath(read(paneKey));
     if (saved === null || room() === null) return;
+    var restoreScroll = null;
     try {
       var scroll = JSON.parse(read(scrollKey) || "null");
       restoreScroll = scroll && scroll.address === saved && scroll.y > 0 ? scroll : null;
     } catch (error) {
-      restoreScroll = null;
     }
     build();
-    alone.href = saved;
-    tellHistory("paneLoading", "restore");
-    frame.src = saved;
+    var item = addItem(saved);
+    item.restoreScroll = restoreScroll;
+    load(item, saved, "restore");
   }
 
-  function open(url) {
+  // from: the stacked frame the link was clicked in, if any.
+  function open(url, from) {
     if (room() === null) return false;
+    if (stacking()) return openStacked(url, from);
     if (!pane) build();
-    announceNext = true;
-    pane.classList.remove("open-beside--failed");
-    note.hidden = true;
-    restoreScroll = null;
+    var item = items[0] || addItem(url);
+    item.announce = true;
+    item.el.classList.remove("open-beside--failed");
+    item.note.hidden = true;
+    item.restoreScroll = null;
     store(scrollKey, null);
-    title.textContent = "";
-    alone.href = url;
-    tellHistory("paneLoading", "open");
-    frame.src = url;
+    item.title.textContent = "";
+    item.address = url;
+    load(item, url, "open");
     storePane(paneKey, url);
     place();
     return true;
   }
 
-  function close() {
-    if (pane) pane.remove();
-    if (titleWatch) titleWatch.disconnect();
-    titleWatch = null;
-    pane = null;
-    frame = null;
-    title = null;
-    alone = null;
-    note = null;
-    if (status) status.textContent = "";
-    store(paneKey, null);
-    store(scrollKey, null);
+  function openStacked(url, from) {
+    // A pane that waited for room, or a page kept from the last main page.
+    if (!pane) restore();
+    if (!pane) build();
+    var already = items.filter(function (item) { return pageOf(item.address) === pageOf(url); })[0];
+    if (already) {
+      if (url.indexOf("#") !== -1 && already.frame && already.seen !== null) {
+        already.address = url;
+        already.seen = url;
+        showSpot(already, true);
+      }
+      else scrollPane(already.el.offsetTop);
+      wake(already);
+      status.textContent = "Already open beside: " + (already.name || already.address);
+      return true;
+    }
+    var item = addItem(url);
+    item.announce = true;
+    load(item, url, "open", from);
+    place();
+    scrollPane(item.el.offsetTop);
+    saveStack();
+    return true;
   }
 
-  // A link the pane may take: a page of this site, reached by a plain left
-  // click, that asks for nothing else (a new tab, a download, a spot on this
-  // page).
-  function paneAddress(event) {
+  function dropItem(item) {
+    if (item.titleWatch) item.titleWatch.disconnect();
+    if (item.sizeWatch) item.sizeWatch.disconnect();
+    if (nearby) nearby.unobserve(item.el);
+    item.el.remove();
+    items.splice(items.indexOf(item), 1);
+  }
+
+  function closeItem(item) {
+    if (items.length < 2) {
+      close();
+      return;
+    }
+    var at = items.indexOf(item);
+    var focused = item.el.contains(document.activeElement);
+    dropItem(item);
+    // Keyboard readers stay in the stack: the page that took this one's place, or the last.
+    if (focused) (items[at] || items[items.length - 1]).closer.focus({ preventScroll: true });
+    saveStack();
+  }
+
+  // Takes the pane away without forgetting what was saved.
+  function discard() {
+    items.slice().forEach(dropItem);
+    if (nearby) nearby.disconnect();
+    nearby = null;
+    if (pane) pane.remove();
+    pane = null;
+    if (status) status.textContent = "";
+  }
+
+  function close() {
+    discard();
+    lastSaved = null;
+    store(paneKey, null);
+    store(scrollKey, null);
+    store(stackKey, null);
+  }
+
+  // A page of this site reached by a plain left click that asks for nothing
+  // else (a new tab, a download, a spot on the page it is on).
+  function linkAddress(event, link, at) {
     if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return null;
-    var link = event.target && event.target.closest ? event.target.closest("a[href]") : null;
-    if (!link || !link.closest(".main") || link.closest("[data-open-beside-pane]")) return null;
-    if (link.hasAttribute("download")) return null;
+    if (!link || link.hasAttribute("download")) return null;
     var target = link.getAttribute("target");
     if (target && target !== "_self") return null;
     var url;
     try {
-      url = new URL(link.href, location.href);
+      url = new URL(link.href, at.href);
     } catch (error) {
       return null;
     }
-    if (url.origin !== location.origin || (url.protocol !== "http:" && url.protocol !== "https:")) return null;
-    if (url.pathname === location.pathname && url.search === location.search && url.hash !== "") return null;
+    if (url.origin !== at.origin || (url.protocol !== "http:" && url.protocol !== "https:")) return null;
+    if (url.pathname === at.pathname && url.search === at.search && url.hash !== "") return null;
+    // In a stack, a page's own next and previous pages stay in their place.
+    if (stacking() && (url.pathname === at.pathname || FILES.test(url.pathname))) return null;
     return url.pathname + url.search + url.hash;
+  }
+
+  // A link in the main page the pane may take: one in the page's content.
+  function paneAddress(event) {
+    var link = event.target && event.target.closest ? event.target.closest("a[href]") : null;
+    if (!link || !link.closest(".main") || link.closest("[data-open-beside-pane]")) return null;
+    return linkAddress(event, link, location);
   }
 
   // On window, so every page script listening on the document has had its say
@@ -375,7 +681,27 @@
   function take(event) {
     if (!modeOn() && !(event.target && event.target.closest && event.target.closest("[data-open-beside-default]"))) return false;
     var address = paneAddress(event);
-    if (address === null || !open(address)) return false;
+    // In a stack, a list is left to load as the main page; the stack comes back on it.
+    if (address === null || (stacking() && isList(address)) || !open(address)) return false;
+    event.preventDefault();
+    return true;
+  }
+
+  // A link clicked in a stacked page: a list becomes the main page, anything
+  // else is added to the stack. Says whether it took the click; without a
+  // stack it never does, and the link loads in its own frame.
+  function takeFramed(event, frameWindow) {
+    if (!pane || !stacking()) return false;
+    var link = event.target && event.target.closest ? event.target.closest("a[href]") : null;
+    var address = linkAddress(event, link, frameWindow.location);
+    if (address === null) return false;
+    if (isList(address)) {
+      saveStack();
+      event.preventDefault();
+      location.href = address;
+      return true;
+    }
+    if (!open(address, frameWindow.frameElement)) return false;
     event.preventDefault();
     return true;
   }
@@ -384,7 +710,16 @@
     if (on) {
       root.setAttribute("data-open-beside", "on");
       // A pane already open (from the Tools page) is kept from here on.
-      if (pane && alone.getAttribute("href")) store(paneKey, alone.getAttribute("href"));
+      if (items.length && stacking()) {
+        pane.classList.add("open-beside--stack");
+        items.forEach(function (item) {
+          if (item.frame) item.frame.setAttribute("data-beside-visit", "");
+          size(item);
+        });
+        saveStack();
+      } else if (items.length && items[0].address) {
+        store(paneKey, items[0].address);
+      }
     } else {
       root.removeAttribute("data-open-beside");
       close();
@@ -400,7 +735,7 @@
   }
 
   // Preferences (preferences.js) switches the mode through here.
-  window.forumOpenBeside = { set: setMode, take: take };
+  window.forumOpenBeside = { set: setMode, take: take, takeFramed: takeFramed };
 
   document.addEventListener("click", function (event) {
     var toggle = event.target && event.target.closest ? event.target.closest("[data-open-beside-toggle]") : null;
@@ -415,16 +750,26 @@
       var theme = root.getAttribute("data-theme");
       if (theme === shownTheme) return;
       shownTheme = theme;
-      if (!frame) return;
-      try {
-        // A pane still on its way to its first page picks the theme up by itself.
-        if (frame.contentWindow.location.href !== "about:blank") frame.contentWindow.location.reload();
-      } catch (error) {
-      }
+      items.forEach(function (item) {
+        if (!item.frame) return;
+        try {
+          // A page still on its way in picks the theme up by itself.
+          if (item.frame.contentWindow.location.href !== "about:blank") item.frame.contentWindow.location.reload();
+        } catch (error) {
+        }
+      });
     }).observe(root, { attributes: true, attributeFilter: ["data-theme"] });
   }
 
   restore();
+  // Back can bring this page out of the browser's page cache with the stack it
+  // had then; pages opened since are in the saved one.
+  window.addEventListener("pageshow", function (event) {
+    leaving = false;
+    if (!event.persisted || !stacking() || read(stackKey) === lastSaved) return;
+    discard();
+    restore();
+  });
   window.addEventListener("resize", placeSoon);
   window.addEventListener("scroll", placeSoon, { passive: true });
   if (window.ResizeObserver) {

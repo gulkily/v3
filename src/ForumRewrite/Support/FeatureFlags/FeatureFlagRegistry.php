@@ -34,6 +34,7 @@ final class FeatureFlagRegistry
     public const READING_MARGINS_ENABLED = 'FORUM_READING_MARGINS_ENABLED';
     public const DRAGGABLE_WINDOWS_ENABLED = 'FORUM_DRAGGABLE_WINDOWS_ENABLED';
     public const OPEN_BESIDE_ENABLED = 'FORUM_OPEN_BESIDE_ENABLED';
+    public const BESIDE_STACK_ENABLED = 'FORUM_BESIDE_STACK_ENABLED';
     public const GUESTBOOK_ENABLED = 'FORUM_GUESTBOOK_ENABLED';
     public const BACKLOG_ENABLED = 'FORUM_BACKLOG_ENABLED';
     public const ZEN_STRIP_ENABLED = 'FORUM_ZEN_STRIP_ENABLED';
@@ -114,7 +115,7 @@ final class FeatureFlagRegistry
             self::DEPLOY_HEADER_PROMPT_ENABLED, self::DEPLOY_PREBUILD_ENABLED, self::OPERATOR_COCKPIT_ENABLED, self::INSTANCE_IMPORT_PAGE_ENABLED, self::ENGAGIFY_PASSWORD_NEWSLETTER,
             self::ZALGO_THEME_ENABLED, self::VAPORGEIST_THEME_ENABLED, self::PRIVATE_MESSAGE_CACHE_ENABLED,
             self::TAG_UNLOCKS_ENABLED, self::AGENT_PROMPT_ENABLED, self::AGENT_CHECKIN_ENABLED,
-            self::READING_MARGINS_ENABLED, self::DRAGGABLE_WINDOWS_ENABLED, self::OPEN_BESIDE_ENABLED, self::GUESTBOOK_ENABLED, self::ZEN_STRIP_ENABLED, self::DISCOVERIES_HOME_ENABLED, self::POST_RECORDS_ENABLED,
+            self::READING_MARGINS_ENABLED, self::DRAGGABLE_WINDOWS_ENABLED, self::OPEN_BESIDE_ENABLED, self::BESIDE_STACK_ENABLED, self::GUESTBOOK_ENABLED, self::ZEN_STRIP_ENABLED, self::DISCOVERIES_HOME_ENABLED, self::POST_RECORDS_ENABLED,
             self::PENDING_CHIP_APPROVAL_ENABLED, self::USAGE_REPORTS_ENABLED, self::VISIT_HISTORY_ENABLED, self::PLEDGES_ENABLED, self::THREAD_PORT_ENABLED, self::THREAD_PORT_GUESTS_ENABLED,
             self::FAST_NAVIGATION_ENABLED, self::NAV_CACHED_COPY_ENABLED, self::NEXT_PAGE_PREFETCH_ENABLED, self::QDB_QUEUE_ENABLED, self::BACKLOG_ENABLED, self::PUSH_ENABLED, self::OWA_RESUME_ENABLED, self::OWA_INSTANT_LAUNCH_ENABLED, self::THREE_TAPS_ENABLED,
             self::PACK_FONTS_ENABLED, self::PAGE_TIMING_ENABLED],
@@ -611,6 +612,16 @@ final class FeatureFlagRegistry
                 siteMutable: true,
                 group: 'EXPERIENCE',
                 releasedOn: '2026-11-17',
+            ),
+            new FeatureFlagDefinition(
+                self::BESIDE_STACK_ENABLED,
+                'Beside stack',
+                'With a reader\'s Beside mode on, add each page opened beside at the bottom of the right column, under the pages already there. Lists, such as the board, tags and search, open on the left instead. Needs Open beside.',
+                false,
+                self::BESIDE_STACK_ENABLED,
+                siteMutable: true,
+                group: 'EXPERIENCE',
+                releasedOn: '2026-12-24',
             ),
             new FeatureFlagDefinition(
                 self::GUESTBOOK_ENABLED,

@@ -90,7 +90,47 @@
   display: none;
 }
 
-/* The pane's bar. */
+/* One page in the pane: its bar and its frame. */
+.open-beside__item {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+}
+
+/* Beside stack (FORUM_BESIDE_STACK_ENABLED): the pane scrolls, and
+   open_beside.js gives each frame its height. */
+.open-beside--stack {
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+.open-beside--stack .open-beside__item {
+  flex: 0 0 auto;
+}
+
+.open-beside--stack .open-beside__item + .open-beside__item {
+  border-top: 1px solid var(--line, currentColor);
+}
+
+/* The last page can always be scrolled to the top, however short it is. */
+.open-beside--stack .open-beside__item:last-child {
+  min-height: 100%;
+}
+
+/* Close and the title stay in reach on a long page. */
+.open-beside--stack .open-beside__bar {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+
+.open-beside--stack .open-beside__frame,
+.open-beside--stack .open-beside__waiting {
+  flex: 0 0 auto;
+}
+
+/* The bar over each page. */
 .open-beside__bar {
   display: flex;
   align-items: center;
