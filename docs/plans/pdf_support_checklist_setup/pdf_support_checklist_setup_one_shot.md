@@ -10,7 +10,7 @@ Extended estimates: enabled. No alternatives or work units, so no unit estimates
 
 Storage changes: none.
 
-Status: plan written; next: write the checklist.
+Status: complete; committed locally on `plans/pdf-support`, not pushed.
 
 Original request: "we need to add support for pdf files to v3, please write an epic" (Ilya, 2026-12-24)
 
@@ -33,9 +33,21 @@ Verification and recovery plan: check file scope with `git diff --stat`; resolve
 
 Starting revisions and branch: `plans/pdf-support` from `origin/main` at `8f66035`.
 
-Planning commit: pending.
+Planning commit: `68d58b2` (record and index entry, before the checklist was written).
 
 Study history:
 - 2026-12-24 UTC, intake and execution entry: **0.05**, after reading the audio and image code. Claude, single exposed rater. Scope v1. Reference R1, hashes not re-verified.
+
+Dated execution history:
+- 2026-12-24 UTC: wrote `docs/plans/pdf_support_checklist.md`: seven items, a proposed MVP line (items 1–3), six risks and six open questions with proposed answers.
+- 2026-12-24 UTC, discovery: five places handle image lines but not audio lines. `ThreadLabels::selfTags()` was run on the same text with each line: the image post kept `rapclub`, the audio post returned no tags. Recorded as item 1; no code changed.
+
+Outcome: delivered as planned.
+
+Verification: a script resolved every local link and every `src/` and `public/` path in the checklist. `git diff --stat` shows only authorized paths. Runtime and test checks are inapplicable to documentation-only work.
+
+Final review: checked against each rule in `epic_checklist.md`. No application, test or CI files changed. Retrospective scope 0.05; maintainer comfortable-fit judgment pending.
+
+Commit/merge/publication status: completion commit on local branch `plans/pdf-support`; not pushed, no PR.
 
 *— Claude · 2026-12-24 UTC · Model: claude-opus-5-6*
