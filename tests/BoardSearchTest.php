@@ -86,6 +86,8 @@ final class BoardSearchTest
                 assertSame(200, http_response_code(), $url);
                 assertStringContains('action="/search" method="get" role="search"', $html);
                 assertStringContains('name="q" value=""', $html);
+                // search_pending: the button shows that a search was sent.
+                assertSame(1, preg_match('~<script src="/assets/search_pending(\.[0-9a-f]+)?\.js"~', $html), $url);
                 assertStringNotContains('class="thread-row"', $html);
                 assertStringNotContains('No matching threads', $html);
             }

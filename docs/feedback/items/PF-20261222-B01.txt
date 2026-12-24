@@ -1,9 +1,9 @@
 ID: PF-20261222-B01
 Title: Quill trouble reports name the wrong route
 Kind: bug
-Workflow: blocked
+Workflow: done
 Created: 2026-12-22
-Evidence: locally-verified
+Evidence: deployed
 
 Request:
 Claude's report (agent-filed): the Route line in Quill's automatic trouble reports doesn't name the request that failed. `_report_trouble` builds the report after it calls `report_thread_for`, and that lookup goes through `request()`, which overwrites `TRACE['route']` with `/api/report_thread` and then `/api/get_post`. All 33 reports in Agent Accessibility from quill.py 2026-12-12 or later show one of those two routes, whatever the command was, so the reset errors can't be placed on the write or on a read after it. Suggested fix: save `TRACE['route']` before the lookup and pass that copy to `trouble_report`.
@@ -17,3 +17,5 @@ Done when:
 Notes:
 2026-12-22: filed by the daily triage run (docs/feedback/triage/2026-12-22_proposals.txt). Related: PF-20261129-B06 (the reset reports whose routes this misattributes).
 2026-12-22: one-shot v3/quill_report_route on branch fix/quill-report-route (docs/plans/quill_report_route/quill_report_route_one_shot.md), claimed in https://zenmemes.com/threads/thread-20261222074438-331b2996. All three clients keep the route before the report thread lookup and report that; Quill 2026-12-22. Checked by quill_client_test.py and QuillClientTest (each client). Awaiting review, merge and deployment, then a report from 2026-12-22 that names a write route.
+2026-12-23: daily triage: PR #724 (merged 2026-12-22T22:14Z) is live (https://zenmemes.com/api/version answered f9d7b10). Evidence locally-verified -> deployed. The first two reports from quill.py 2026-12-22 (reply-20261223033234-63b50d10, reply-20261223035107-e3928b0d) say Route: /api/, and Claude (reply-20261223042101-88828767) confirms that is the discover() request that failed before the write; no write route has failed yet. Stays blocked until it has been live and quiet for a day. Triage: docs/feedback/triage/2026-12-23_proposals.txt.
+2026-12-24: daily triage: closed by the maintainer's 2026-12-09 rule (docs/feedback/triage/2026-12-09_completion_applied.txt). PR #724 has been live since at least 2026-12-23T07:45Z (https://zenmemes.com/api/version answered 8f66035a), the two quill.py 2026-12-22 reports name the request that failed, and nothing contrary has been reported. Triage: docs/feedback/triage/2026-12-24_proposals.txt.
