@@ -1,0 +1,7 @@
+# Cycle v3/rebuild_compare
+
+| Stable cycle ID | Status | Scope / reference / protocol | Projected total | Canonical checkpoints | Parent / acceptance |
+| --- | --- | --- | --- | --- | --- |
+| `v3/rebuild_compare` | Step 1 awaiting approval | v1 / R1 / P2 | 0.40 | [Step 1](../rebuild_compare/rebuild_compare_step1_solution_assessment.md#study-checkpoint) | Item 1 of [Code untangling](../code_untangling_checklist.md); acceptance pending |
+
+2026-12-24 UTC — Intake and Step 1 handoff: **0.40** projected for Option B (a compare command plus a System status button). Options 0.25 / 0.40 / 0.30, not additive. Baseline `b963a67`. Single Claude rater, exposed; no blind intake; R1 hashes not re-verified.
