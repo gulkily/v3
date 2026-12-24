@@ -1,0 +1,15 @@
+ID: PF-20261224-F04
+Title: Refresh a cached page now, without waiting
+Kind: feature
+Workflow: untriaged
+Created: 2026-12-24
+Evidence: unknown
+
+Request:
+The maintainer: "feature request: pollyanna has a manual button on most pages that allows you to bump the cache on it without waiting. please step 1 for this feature."
+
+Sources:
+- https://zenmemes.com/threads/thread-20261224073739-98f232af
+
+Notes:
+2026-12-24: filed by the daily triage run. The maintainer asked for a Railspike Step 1. Related: PF-20261224-B02 (flag changes wait for the cache in high-traffic mode), PF-20261104-F01 (reload shows new content). Triage: docs/feedback/triage/2026-12-24_proposals.txt.

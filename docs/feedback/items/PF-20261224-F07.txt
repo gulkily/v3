@@ -1,0 +1,15 @@
+ID: PF-20261224-F07
+Title: Checklist boxes in a post stay checked and are recorded
+Kind: feature
+Workflow: untriaged
+Created: 2026-12-24
+Evidence: unknown
+
+Request:
+The maintainer: "it would be amazing if i could check these checkboxes and ... they stayed checked ... and it was on the log ... and the buttons acted as save buttons ?" (screenshot of the task list in "To do: move discovery research onto the board", with its claimed / resolved / closed buttons)
+
+Sources:
+- https://zenmemes.com/threads/thread-20261224073155-0d17e463
+
+Notes:
+2026-12-24: filed by the daily triage run. Needs a design: who may tick, and how a tick is recorded as a post. Related: the #issue tagset's claimed / resolved / closed states. Triage: docs/feedback/triage/2026-12-24_proposals.txt.

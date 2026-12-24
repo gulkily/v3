@@ -1,0 +1,19 @@
+ID: PF-20261224-F03
+Title: Tools page opened beside hides the footer Tools buttons
+Kind: feature
+Workflow: untriaged
+Created: 2026-12-24
+Evidence: unknown
+
+Request:
+The maintainer: "additional request: when a tools page opens beside, can we not display the footer tools buttons, since we're already showing them on the left?"
+
+Sources:
+- https://zenmemes.com/posts/reply-20261224073842-33e5e5be
+- https://zenmemes.com/threads/thread-20261224071627-cf23160a
+
+Done when:
+- A Tools page opened in the beside pane does not repeat the Tools buttons in its footer; the same page opened on its own still shows them.
+
+Notes:
+2026-12-24: filed by the daily triage run. Follows the tools_beside one-shot (83e60af, live), which answered the thread's first request (Claude, reply-20261224073443-f93969f4). Triage: docs/feedback/triage/2026-12-24_proposals.txt.

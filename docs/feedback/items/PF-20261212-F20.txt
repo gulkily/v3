@@ -10,6 +10,8 @@ Brainstorm thread on where a post-it board design could live (ideas wall, welcom
 
 Sources:
 - https://zenmemes.com/threads/thread-20261110205559-ed040b4d
+- https://zenmemes.com/posts/reply-20261224073404-1d73b4d3
 
 Notes:
 2026-12-12: filed by the daily triage run. Nothing decided. Claude posted a mockup (reply-20261211212018-b49ad9ca): a Wall nav item with Ideas / Welcome / Thank you tabs and tilted notes; suggested trying it as a theme on a tag page first. Triage: docs/feedback/triage/2026-12-12_proposals.txt.
+2026-12-24: attach. The maintainer on the mockup: "yes, please try it out, it looks amazing" (reply-20261224073404-1d73b4d3). Where it lives (tag page theme, Wall nav item) is still open, so it needs a Railspike step before building. Triage: docs/feedback/triage/2026-12-24_proposals.txt.

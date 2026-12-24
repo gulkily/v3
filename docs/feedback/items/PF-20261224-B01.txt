@@ -3,7 +3,7 @@ Title: Forte: "Liked by" and "Flagged by" run together
 Kind: bug
 Workflow: blocked
 Created: 2026-12-24
-Evidence: locally-verified
+Evidence: deployed
 
 Request:
 "small visual issue in forte interface" (screenshot highlights "Liked by ilyagFlagged by ilyag" in the reading pane)
@@ -16,3 +16,4 @@ Done when:
 
 Notes:
 2026-12-24: one-shot v3/forte_signals_separator on branch fix/forte-signals-separator (docs/plans/forte_signals_separator/forte_signals_separator_one_shot.md). Awaiting review, merge and deployment.
+2026-12-24: daily triage: PR #728 (merged 2026-12-24) is live in 83e60af (https://zenmemes.com/api/version). Evidence locally-verified -> deployed; stays blocked until it has been live a day with no contrary report. Triage: docs/feedback/triage/2026-12-24_proposals.txt.
