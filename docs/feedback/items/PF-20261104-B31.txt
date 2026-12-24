@@ -1,7 +1,7 @@
 ID: PF-20261104-B31
 Title: Deduplicate like attribution by user
 Kind: bug
-Workflow: blocked
+Workflow: done
 Created: 2026-11-04
 Evidence: deployed
 Estimate: 0.05
@@ -22,3 +22,4 @@ Intake: docs/feedback/triage/2026-11-04_proposals.txt (approved by maintainer 20
 Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only; impact awaits the maintainer): effort 0.05, impact 0.15. Visible oddity on every multi-key like.
 2026-12-21: one-shot v3/like_names_by_user on branch fix/like-names-by-user (docs/plans/like_names_by_user/like_names_by_user_one_shot.md), claimed in https://zenmemes.com/threads/thread-20261221075615-1b9f6bc2. SignalActors lists each approved username once (merged by username_token, like the members directory), so the signals line, the Like button's count and tooltip and the activity drawer read "Liked by ilyag" for one person on two keys. Scores still count per key. Checked by ReadModelSignalEligibilityTest and post_signals.mjs. Awaiting review, merge and deployment.
 2026-12-22: daily triage: PR #720 (merged 2026-12-22T00:41Z) is live (https://zenmemes.com/api/version answered 1b3c03e). Evidence locally-verified -> deployed; stays blocked until it has been live and quiet for a day. Triage: docs/feedback/triage/2026-12-22_proposals.txt.
+2026-12-23: closed by the maintainer's rule (docs/feedback/triage/2026-12-09_completion_applied.txt): PR #720 merged, live since at least 2026-12-22T07:45Z and quiet since. Evidence stays deployed; reopen if it misbehaves. Triage: docs/feedback/triage/2026-12-23_proposals.txt.

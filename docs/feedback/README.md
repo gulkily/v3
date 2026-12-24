@@ -278,13 +278,13 @@ Where items came from and what is not yet folded in: [history](HISTORY.md).
 
 | Item | Title | Workflow | Evidence | Estimate | Impact | Sources |
 | --- | --- | --- | --- | --- | --- | --- |
-| [PF-20261104-B31](items/PF-20261104-B31.txt) | Deduplicate like attribution by user | blocked | deployed | 0.05 | 0.15 | 3 |
 | [PF-20261111-B07](items/PF-20261111-B07.txt) | Like is slow and can fail with Load failed | blocked | deployed | 0.3 | 0.5 | 3 |
 | [PF-20261111-B17](items/PF-20261111-B17.txt) | Thread links redirect to a trailing slash | blocked | deployed | 0.1 | 0.05 | 2 |
 | [PF-20261111-B26](items/PF-20261111-B26.txt) | First visits are slow | blocked | deployed | 0.5 | 0.45 | 2 |
-| [PF-20261129-B06](items/PF-20261129-B06.txt) | Quill leaves a reset handshake unresolved | blocked | deployed | 0.2 | 0.3 | 78 |
+| [PF-20261129-B06](items/PF-20261129-B06.txt) | Quill leaves a reset handshake unresolved | blocked | deployed | 0.2 | 0.3 | 81 |
 | [PF-20261129-B07](items/PF-20261129-B07.txt) | Quill resume hint points at the wrong folder | blocked | deployed | 0.03 | 0.15 | 2 |
 | [PF-20261210-B04](items/PF-20261210-B04.txt) | Thread RSS feed links point at localhost | blocked | deployed | — | — | 2 |
+| [PF-20261222-B01](items/PF-20261222-B01.txt) | Quill trouble reports name the wrong route | blocked | deployed | — | — | 1 |
 | [PF-20261212-B07](items/PF-20261212-B07.txt) | Forte: Like row and Liked by line don't line up with the post text | blocked | locally-verified | — | — | 1 |
 | [PF-20261222-B01](items/PF-20261222-B01.txt) | Quill trouble reports name the wrong route | blocked | locally-verified | — | — | 1 |
 | [PF-20261224-B01](items/PF-20261224-B01.txt) | Forte: "Liked by" and "Flagged by" run together | blocked | locally-verified | — | — | 1 |
@@ -441,6 +441,7 @@ Where items came from and what is not yet folded in: [history](HISTORY.md).
 | [PF-20261104-B20](items/PF-20261104-B20.txt) | Second confusing page screenshot | duplicate → [PF-20261104-B15](items/PF-20261104-B15.txt) | unknown | — | — | 1 |
 | [PF-20261104-B21](items/PF-20261104-B21.txt) | Empty space below textarea | done | deployed | 0.05 | 0.05 | 1 |
 | [PF-20261104-B28](items/PF-20261104-B28.txt) | Retracted placeholder leaks author and time | done | deployed | 0.1 | 0.3 | 1 |
+| [PF-20261104-B31](items/PF-20261104-B31.txt) | Deduplicate like attribution by user | done | deployed | 0.05 | 0.15 | 3 |
 | [PF-20261104-F05](items/PF-20261104-F05.txt) | Console color selector | done | deployed | 0.2 | 0.03 | 2 |
 | [PF-20261104-F06](items/PF-20261104-F06.txt) | Tweet bookmarklet captures images | done | deployed | 0.3 | 0.15 | 1 |
 | [PF-20261104-F13](items/PF-20261104-F13.txt) | Modern theme with icons | done | deployed | — | — | 4 |
