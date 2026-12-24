@@ -10,7 +10,7 @@ Extended estimates: enabled. No alternatives or work units, so no unit estimates
 
 Storage changes: none.
 
-Status: complete; committed locally on `plans/pdf-support`, not pushed.
+Status: complete; pushed on `plans/pdf-support` 2026-12-24 at the maintainer's request; no PR yet.
 
 Original request: "we need to add support for pdf files to v3, please write an epic" (Ilya, 2026-12-24)
 
@@ -48,6 +48,6 @@ Verification: a script resolved every local link and every `src/` and `public/` 
 
 Final review: checked against each rule in `epic_checklist.md`. No application, test or CI files changed. Retrospective scope 0.05; maintainer comfortable-fit judgment pending.
 
-Commit/merge/publication status: completion commit on local branch `plans/pdf-support`; not pushed, no PR.
+Commit/merge/publication status: completion commit `10c8546` on `plans/pdf-support`, pushed 2026-12-24 ("this is great, please push"); no PR yet, not merged.
 
 *— Claude · 2026-12-24 UTC · Model: claude-opus-5-6*
