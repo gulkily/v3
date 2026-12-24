@@ -34,6 +34,11 @@ await mkdir(join(root, 'docs/feedback/items'), { recursive: true });
 for (const [id, text] of Object.entries(items)) await writeFile(join(root, 'docs/feedback/items', id + '.txt'), text);
 // A document the notes of PF-20261101-F05 name, so the item page links it to Platform Docs.
 await writeFile(join(root, 'docs/feedback/README.md'), '# Feedback\n');
+// One cycle waiting on approval and one parked, for the board.
+for (const [cycle, status] of [['averyveryverylongcyclenamethatcannotwrapunlessitbreaksanywhere', 'Step 1 written 2026-11-02; awaiting approval'], ['shelved_cycle', 'parked: later']]) {
+  await mkdir(join(root, 'docs/plans', cycle), { recursive: true });
+  await writeFile(join(root, 'docs/plans', cycle, `${cycle}_step1_solution_assessment.md`), `# Plan\n\nStatus: ${status}\n`);
+}
 const env = { ...process.env, FORUM_SITE_ID: 'zenmemes', SIGNED_REACTION_TEST_ROOT: root, FORUM_BACKLOG_ENABLED: 'true',
   // Permitted themes that sit behind a flag, so the theme matrix can apply them.
   FORUM_ZALGO_THEME_ENABLED: '1', FORUM_VAPORGEIST_THEME_ENABLED: '1',
@@ -351,18 +356,19 @@ try {
   let cases = 0;
   for (const theme of themes) for (const width of [375, 1280]) for (const scripts of [true, false]) {
     const viewer = await open(scripts, width, scripts ? theme : null);
-    for (const path of ['/backlog?show=open', tidy, '/backlog/PF-20261101-F01', '/backlog/PF-20261101-F05']) {
+    for (const path of ['/backlog?show=open', '/backlog/board', tidy, '/backlog/PF-20261101-F01', '/backlog/PF-20261101-F05']) {
       await viewer.page.goto(claimsBase + path);
       if (path.startsWith('/backlog?')) assert.equal(await viewer.page.locator('[data-role="backlog-claim"]').count(), 3, 'holder lines are on the list');
+      if (path === '/backlog/board') assert.equal(await viewer.page.locator('[data-column="blocked"] [data-cycle]').count(), 1, 'the waiting cycle is on the board, the parked one is not');
       if (scripts) assert.equal(await viewer.page.locator('html').getAttribute('data-theme'), theme, `${theme}: theme applied`);
       assert.equal(await fitsWidth(viewer.page), true, `${theme} ${width}px scripts ${scripts} ${path}: fits`);
-      if (path !== tidy && path !== '/backlog/PF-20261101-F05') {
+      if (path !== tidy && path !== '/backlog/board' && path !== '/backlog/PF-20261101-F05') {
         // The pinned Start bar covers rows, so it needs a solid background even where --panel is see-through.
         const color = await viewer.page.locator('.backlog-start-bar').evaluate(node => getComputedStyle(node).backgroundColor);
         assert.match(color, /^rgb\(/, `${theme} ${width}px scripts ${scripts}: Start bar is opaque (${color})`);
       }
       if (shots && scripts && ['gloss', 'word97', 'bubblegum', 'midnight', 'arena', 'vapor'].includes(theme)) {
-        await viewer.page.screenshot({ path: join(shots, `backlog-${theme}-${width}-${path.includes('start') ? 'start' : path.includes('PF-') ? path.slice(-3) : 'list'}.png`), fullPage: path.includes('PF-') });
+        await viewer.page.screenshot({ path: join(shots, `backlog-${theme}-${width}-${path.includes('start') ? 'start' : path.includes('board') ? 'board' : path.includes('PF-') ? path.slice(-3) : 'list'}.png`), fullPage: path.includes('PF-') });
       }
       cases++;
     }

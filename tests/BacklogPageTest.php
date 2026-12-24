@@ -26,6 +26,7 @@ final class BacklogPageTest
             assertStringContains('Not Found', $this->render($application, '/backlog'));
             assertStringNotContains('href="/backlog"', $this->render($application, '/tools/'));
             assertStringContains('Not Found', $this->render($application, '/backlog/plans'));
+            assertStringContains('Not Found', $this->render($application, '/backlog/board'));
         });
     }
 
@@ -46,6 +47,61 @@ final class BacklogPageTest
             assertStringNotContains('data-workflow="blocked"', $html);
             assertStringNotContains('data-workflow="done"', $html);
         });
+    }
+
+    public function testBoardPutsEveryItemInItsWorkflowColumn(): void
+    {
+        $this->withSite(true, function (Application $application): void {
+            assertStringContains('href="/backlog/board">Board</a>', $this->render($application, '/backlog'), 'The list links to the board.');
+            $items = BacklogPageController::load(dirname(__DIR__));
+            $html = $this->render($application, '/backlog/board');
+            assertStringContains('aria-current="true">Board</a>', $html);
+            $cycles = ['blocked' => [], 'in-progress' => []];
+            foreach (\ForumRewrite\Plans\OpenCycles::scan(dirname(__DIR__)) as $cycle) {
+                if ($cycle['state'] !== 'parked') {
+                    $cycles[$cycle['state'] === 'waiting' ? 'blocked' : 'in-progress'][] = $cycle['cycle'];
+                }
+            }
+            foreach (['untriaged', 'ready', 'planned', 'in-progress', 'blocked', 'done'] as $workflow) {
+                $expected = array_values(array_filter($items, static fn ($item): bool => $item->header('Workflow') === $workflow));
+                $column = $this->boardColumn($html, $workflow);
+                preg_match_all('/data-cycle="([^"]+)"/', $column, $shown);
+                assertSame($cycles[$workflow] ?? [], $shown[1], 'Unparked cycles, oldest first: ' . $workflow);
+                assertStringContains('data-column-count>' . (count($expected) + count($shown[1])) . '</span>', $column, 'The full count: ' . $workflow);
+                assertSame(min(count($expected), BacklogPageController::BOARD_CARDS) + count($shown[1]), substr_count($column, 'class="card backlog-board__card"'));
+            }
+            $untriaged = FeedbackBacklog::sort(FeedbackBacklog::select($items, 'untriaged', 'bug'), 'effort', 'newest');
+            $bugs = $this->render($application, '/backlog/board?sort=effort&kind=bug');
+            assertStringNotContains('data-cycle=', $bugs, 'A cycle has no kind.');
+            $column = $this->boardColumn($bugs, 'untriaged');
+            assertStringContains('data-column-count>' . count($untriaged) . '</span>', $column);
+            preg_match_all('#href="/backlog/(PF-[^"]+)"#', $column, $ids);
+            assertSame(array_map(static fn ($item): string => $item->id(), array_slice($untriaged, 0, BacklogPageController::BOARD_CARDS)), $ids[1], 'Cards follow the shared order.');
+            if (count($untriaged) > BacklogPageController::BOARD_CARDS) {
+                assertStringContains('href="/backlog?sort=effort&amp;show=untriaged&amp;kind=bug">' . (count($untriaged) - BacklogPageController::BOARD_CARDS) . ' more</a>', $column, 'The rest open in the list.');
+            }
+            assertStringContains('href="/backlog/board?sort=impact&amp;kind=bug"', $bugs, 'Sort links stay on the board.');
+            assertStringContains('Not understood, so the default is shown: kind=&lt;b&gt;', $this->render($application, '/backlog/board?kind=<b>'));
+        });
+    }
+
+    public function testBoardShowsAHeldItemInProgress(): void
+    {
+        $this->withClaims(function (callable $application, LocalWriteService $service, string $thread, array $ids): void {
+            $before = $this->render($application(), '/backlog/board?sort=entered');
+            $this->reply($service, $thread, 'claim: ' . $ids[0], self::MEMBER);
+            $html = $this->render($application(), '/backlog/board?sort=entered');
+            $count = static fn (string $column): int => (int) preg_replace('/.*data-column-count>(\d+)<.*/s', '$1', $column);
+            assertSame($count($this->boardColumn($before, 'in-progress')) + 1, $count($this->boardColumn($html, 'in-progress')));
+            assertStringContains('Claimed by ', $this->boardColumn($html, 'in-progress'));
+        });
+    }
+
+    private function boardColumn(string $html, string $key): string
+    {
+        assertSame(1, preg_match('#<section class="backlog-board__column" data-column="' . $key . '".*?</section>#s', $html, $match), 'One column: ' . $key);
+
+        return $match[0];
     }
 
     public function testPlansViewListsUnfinishedCyclesFromThisCheckout(): void
@@ -99,7 +155,7 @@ final class BacklogPageTest
             assertStringNotContains('data-workflow="untriaged"', $bugs);
             preg_match_all('/href="(\/backlog[^"]*)"/', $bugs, $links);
             foreach ($links[1] as $link) {
-                assertSame(1, preg_match('/^\/backlog(\.txt|\/plans|\/PF-\d{8}-[FBO]\d{2,})?(\?[a-z=&;-]+)?$/', $link), 'Readable words, the plans view or an item page only: ' . $link);
+                assertSame(1, preg_match('/^\/backlog(\.txt|\/board|\/plans|\/PF-\d{8}-[FBO]\d{2,})?(\?[a-z=&;-]+)?$/', $link), 'Readable words, another view or an item page only: ' . $link);
             }
         });
     }

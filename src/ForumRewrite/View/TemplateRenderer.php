@@ -34,6 +34,7 @@ final class TemplateRenderer
         'backlog.php' => ['/assets/backlog.css'],
         'backlog_start.php' => ['/assets/agent.css', '/assets/backlog.css'],
         'backlog_item.php' => ['/assets/backlog.css'],
+        'backlog_board.php' => ['/assets/backlog.css'],
         'backlog_plans.php' => ['/assets/backlog.css'],
         'guestbook.php' => ['/assets/compose.css', '/assets/guestbook.css'],
         'support.php' => ['/assets/compose.css', '/assets/support.css'],

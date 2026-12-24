@@ -21,7 +21,7 @@ $planRows = static function (array $rows) use ($e): string {
 <section class="stack backlog-page">
   <h1 class="visually-hidden">Plans in progress</h1>
   <article class="card backlog-card">
-    <nav class="board-filter backlog-filter" aria-label="Backlog view"><a class="nav-link" href="/backlog">Items</a><a class="nav-link is-active" href="/backlog/plans" aria-current="true">Plans</a></nav>
+    <?= $partial('partials/backlog_views.php', ['current' => '/backlog/plans']) ?>
     <p class="meta backlog-count">Oldest first · version <code><?= $e($backlogVersion) ?></code> · <a href="/backlog/plans.txt">text</a></p>
   </article>
 <?php if ($planGroups === []): ?>
