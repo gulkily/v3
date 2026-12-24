@@ -347,6 +347,7 @@ final class TemplateRenderer
             'openBesideScriptPath' => $this->assetPath('/assets/open_beside.js'),
             'openBesideCssPath' => $this->assetPath('/assets/open-beside.css'),
             'siteName' => SiteConfig::displayName(),
+            'siteNameHtml' => SiteWordmark::html($profile, $this->requestPath !== null && in_array(parse_url((string) ($this->requestPath)(), PHP_URL_PATH) ?: '/', ['', '/'], true)),
             'appVersion' => $this->appVersion,
             'pageVersion' => $this->pageVersion ?? $this->appVersion,
             'versionEndpoint' => $this->versionEndpoint,

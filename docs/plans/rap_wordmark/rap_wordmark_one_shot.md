@@ -6,7 +6,7 @@ Effort study: `railspike-effort` / `v3/rap_wordmark`; host ledger [rap_wordmark.
 
 **Cycle estimate: 0.1**
 
-Status: approved by Ilya, 2026-12-24; this record covers the first of the three cycles below.
+Status: implemented, PR open; next permitted action: maintainer merge. Approved by Ilya, 2026-12-24. This record covers the first of the three cycles below; `rap_bucket` and `soap_wordmark` follow as their own PRs.
 
 Storage changes: none
 
@@ -73,5 +73,31 @@ Sites without the new settings get the same header and title as today, and no so
 - Smoke set plus the tests for what changed. Not the full suite.
 - Screenshots at 320px, 375px and desktop, in Underground, Underground Dark, Bubblegum and one other theme.
 - One open PR per cycle.
+
+*— Claude · 2026-12-24 UTC · Model: claude-opus-5-6*
+
+## Reuse decisions
+
+- `SiteProfileRegistry` settings carry the name (`wordmark`, `wordmarkExpansions`, `homeTitle`), next to `homePage` and `musicSection`. `displayName` is untouched.
+- `BoardPageController::boardTitle()` already titled the board; it now asks `homeTitle` first. Gallery takes a title only when served at `/`.
+- Both headers (`layout.php`, `app_header.php`) print one `siteNameHtml` from the new `SiteWordmark`. A new class because the name now has parts and a home-only form, and the two templates would otherwise repeat it.
+- `RapExpansions` owns the bucket, so `rap_bucket` changes only that class.
+- The stack is in the page with `hidden`; only Underground's stylesheet shows it. No other theme or shared stylesheet needed a rule.
+
+## Verification
+
+- Passed: `./v3 test --smoke SiteWordmarkTest SiteProfileRegistryTest GalleryPageTest BoardListTest ThemeRegistryTest AppNavigationPlacementTest PresentationSlotRegistryTest` plus three `LocalAppSmokeTest` cases (562 run, 562 passed).
+- Chrome, against a local mitrapclub instance: home and board in Underground and Underground Dark at 320, 375, 639, 640, 768 and 1100px. All six rows come out within 1px of the same width and nothing passes the content edge. Bubblegum, Gloss and the MIT Rap Club theme at 375 and 1100px show a plain "mitrapclub.com" and no stack.
+- Not run: the full suite; Safari, Firefox or a real phone; a computer with Arial Black.
+
+## Limits
+
+- The cube no longer sits beside the name in Underground, as in the approved mockup. It stays as the favicon.
+- With six lines in the list nothing changes daily yet. `rap_bucket` has to refresh a saved home page once a day.
+- The planning commit was made just before the implementation commit, after the code was written; the plan itself was approved in the session first.
+
+## Study history
+
+- 2026-12-24 UTC, execution entry: **0.1**. Closeout: retrospective **0.1**. Claude, single exposed rater. R1 not reverified this session.
 
 *— Claude · 2026-12-24 UTC · Model: claude-opus-5-6*

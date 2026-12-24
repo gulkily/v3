@@ -464,7 +464,8 @@ final class BoardPageController
      */
     public static function boardTitle(): string
     {
-        return \ForumRewrite\BrowserRuntimeProfile::fromProfile(\ForumRewrite\SiteProfileRegistry::active())['manifestName'];
+        return \ForumRewrite\SiteProfileRegistry::homeTitle()
+            ?? \ForumRewrite\BrowserRuntimeProfile::fromProfile(\ForumRewrite\SiteProfileRegistry::active())['manifestName'];
     }
 
     /**

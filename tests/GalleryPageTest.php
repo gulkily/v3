@@ -223,6 +223,32 @@ final class GalleryPageTest
         }
     }
 
+    public function testRapClubHomeAndBoardAreTitledWithTheAddress(): void
+    {
+        $oldSite = getenv('FORUM_SITE_ID');
+        try {
+            putenv('FORUM_SITE_ID=mitrapclub');
+            $this->withImages(function (string $repo, string $db): void {
+                $image = $this->storeImage($repo, 960, 480, 'Club poster');
+                $this->writePost($repo, 'gallery-home', "Subject: Club poster\n\n" . ImageReference::line($image), '2026-07-01T00:00:00Z');
+                $this->commit($repo);
+                $pages = [];
+                foreach (['/', '/threads/', '/gallery/'] as $path) {
+                    $pages[$path] = $this->render(new Application(dirname(__DIR__), $repo, $db), $path);
+                }
+                assertStringContains('<title>mitrapclub.com</title>', $pages['/']);
+                assertStringContains('<title>mitrapclub.com</title>', $pages['/threads/']);
+                assertStringContains('<title>Gallery</title>', $pages['/gallery/']);
+                // What RAP stands for is on the home page only.
+                assertStringContains('wordmark__stack', $this->markup($pages['/']));
+                assertStringNotContains('wordmark__stack', $this->markup($pages['/threads/']));
+                assertStringNotContains('wordmark__stack', $this->markup($pages['/gallery/']));
+            });
+        } finally {
+            putenv($oldSite === false ? 'FORUM_SITE_ID' : 'FORUM_SITE_ID=' . $oldSite);
+        }
+    }
+
     private function storeImage(string $repositoryRoot, int $width, int $height, string $description = ''): array
     {
         $image = imagecreatetruecolor($width, $height);

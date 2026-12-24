@@ -850,7 +850,7 @@ final class Application
         if (($path === '/' || $path === '') && SiteProfileRegistry::homePage() === 'gallery'
             && array_intersect(['view', 'sort', 'with', 'page', 'format'], array_keys($query)) === []
             && $this->featureFlags()->isEnabled(FeatureFlagRegistry::IMAGE_GALLERY_ENABLED)) {
-            $this->sendHtml((new \ForumRewrite\Http\RecentPageController($this->routeServices()))->gallery(), 200);
+            $this->sendHtml((new \ForumRewrite\Http\RecentPageController($this->routeServices()))->gallery(title: SiteProfileRegistry::homeTitle()), 200);
             return;
         }
 

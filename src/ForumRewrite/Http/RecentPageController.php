@@ -36,7 +36,7 @@ final class RecentPageController
      * Posts with an attached image, newest first, as image tiles. Same posts as
      * Recent; a post whose image file is missing is left out.
      */
-    public function gallery(mixed $page = null): string
+    public function gallery(mixed $page = null, ?string $title = null): string
     {
         $number = PageNavigation::pageNumber($page);
         $page = $this->page($number, self::GALLERY_PAGE_SIZE, true);
@@ -57,7 +57,7 @@ final class RecentPageController
             $tiles[] = $item + ['image' => $image, 'caption' => $untitled ? '' : (string) $item['context_title']];
         }
         $pagination = PageNavigation::numbered('/gallery/', [], $number, $page['has_next'], $page['items'] === []);
-        return $this->routeServices->renderPageTemplate('gallery.php', ['tiles'=>$tiles, 'pagination'=>$pagination, 'paginationError'=>null, 'listingQuery' => $this->listingQuery(true)], 'Gallery', 'gallery', $tiles === [] ? [] : ['/assets/gallery_zoom.js']);
+        return $this->routeServices->renderPageTemplate('gallery.php', ['tiles'=>$tiles, 'pagination'=>$pagination, 'paginationError'=>null, 'listingQuery' => $this->listingQuery(true)], $title ?? 'Gallery', 'gallery', $tiles === [] ? [] : ['/assets/gallery_zoom.js']);
     }
 
     /** @param list<string> $tags */
