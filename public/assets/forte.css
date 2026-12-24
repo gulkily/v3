@@ -827,6 +827,13 @@ a.paned-folder-item {
     padding: 0.35rem;
   }
 
+  .paned-window .paned-content-post > .paned-post-card > .paned-post-signals,
+  .paned-window .paned-content-post > .paned-post-card > .paned-reaction-row,
+  .paned-window .paned-content-post > .paned-post-card > .paned-reaction-feedback,
+  .paned-window .paned-content-post > .paned-reaction-feedback {
+    padding-inline: 0.35rem;
+  }
+
   .paned-statusbar {
     padding: 0.05rem 0.35rem;
   }
@@ -959,6 +966,21 @@ a.paned-folder-item {
   margin: 0.3rem 0 0;
   font-size: 0.75rem;
   color: var(--paned-ink-soft);
+}
+
+/* Forte doesn't load content-interactions.css, which separates these elsewhere.
+   Two spaces after the escape: CSS swallows the first. */
+.paned-window .paned-post-signals > span:not([hidden]) ~ span:not([hidden])::before {
+  content: " \00b7  ";
+}
+
+/* The opening post's rows start where its text does (.paned-content-post .body).
+   Reply cards pad the whole card, so their rows already line up. */
+.paned-content-post > .paned-post-card > .paned-post-signals,
+.paned-content-post > .paned-post-card > .paned-reaction-row,
+.paned-content-post > .paned-post-card > .paned-reaction-feedback,
+.paned-content-post > .paned-reaction-feedback {
+  padding-inline: 0.75rem;
 }
 
 .paned-window .paned-permalink-link {

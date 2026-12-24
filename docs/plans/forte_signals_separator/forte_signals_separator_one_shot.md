@@ -8,7 +8,7 @@ Extended estimates: enabled
 
 **Cycle estimate: 0.05**
 
-Status: planned; next permitted action: implement.
+Status: implemented; next permitted action: maintainer review.
 
 Storage changes: none
 
@@ -32,9 +32,26 @@ Verification and recovery plan: extend the Forte check in `tests/browser/post_si
 
 Starting revision and branch: `fix/forte-signals-separator` from `origin/main` `61e492edd`.
 
-Planning commit: pending.
+Planning commit: `e55c14e1b`.
+
+Dated execution history:
+- 2026-12-24: `forte.css` gets the separator and the opening post's side padding (0.75rem, 0.35rem on phones). `post_signals.mjs` checks both in Forte.
+- 2026-12-24: the first screenshot showed "signals-prior ·Title": CSS swallows the space after the `\00b7` escape. Corrected in `forte.css`, and the check now compares the exact text. `content-interactions.css` has the same missing space on the regular site; left alone as outside this request, noted as a follow-up.
 
 Study history:
 - 2026-12-24 UTC, intake: **0.05** whole cycle. Exposure: the template and CSS had been read before the estimate. Claude, single exposed rater.
+- 2026-12-24 UTC, execution entry: **0.05** reaffirmed.
+- 2026-12-24 UTC, closeout: retrospective scope assessment **0.05**. Maintainer judgment pending; measured time unknown.
+
+Outcome: delivered in the branch. Not yet seen on zenmemes.com.
+
+Verification:
+- `tests/browser/post_signals.mjs`: before the CSS change it failed with "Forte signals run together" and "rows don't line up"; after, it passes in its 16 themes at phone and desktop widths, and its signed-in like flow passes.
+- `./v3 test --smoke PostSignalsTemplateTest`: 532 run, 532 passed. Full suite not run.
+- Dark theme screenshots at 1280 and 375 wide looked at. The fixture shows "Liked by" with "Title set by"; "Liked by" with "Flagged by" uses the same rule and was not rendered.
+
+Final review: diff limited to `forte.css`, the browser check, this record, the index, the ledger and two feedback items.
+
+Commit/merge/publication status: completion commit pending; not merged or deployed.
 
 *Claude · 2026-12-24 UTC · Model: claude-opus-5-6*

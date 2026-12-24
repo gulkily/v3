@@ -1,9 +1,9 @@
 ID: PF-20261212-B07
 Title: Forte: Like row and Liked by line don't line up with the post text
 Kind: bug
-Workflow: untriaged
+Workflow: blocked
 Created: 2026-12-12
-Evidence: unknown
+Evidence: locally-verified
 
 Request:
 "i know we started fixing the margin for the like button in forte, but we seem to have never finished it." (screenshot)
@@ -13,3 +13,4 @@ Sources:
 
 Notes:
 2026-12-12: filed by the daily triage run. Claude (reply-20261211121913-8e18aa17): in forte.css .paned-content-post .body has side padding but .paned-post-signals, .paned-reaction-row and .paned-reaction-feedback only get a top margin; giving them the same side padding in both layouts lines them up. Reply cards share the classes. Triage: docs/feedback/triage/2026-12-12_proposals.txt.
+2026-12-24: one-shot v3/forte_signals_separator on branch fix/forte-signals-separator (docs/plans/forte_signals_separator/forte_signals_separator_one_shot.md). The signals line, buttons and feedback text now share the post text's left edge. Awaiting review, merge and deployment.
