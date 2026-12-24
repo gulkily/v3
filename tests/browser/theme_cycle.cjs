@@ -15,6 +15,7 @@ function setup(systemDark, storedTheme, names = ['auto', 'light', 'dark', 'word9
     };
   }
   const root = element();
+  const outside = element();
   const cycle = element();
   const toggle = element();
   const options = names.map(name => element({ 'data-theme-option': name }));
@@ -39,11 +40,16 @@ function setup(systemDark, storedTheme, names = ['auto', 'light', 'dark', 'word9
       documentElement: root,
       querySelector: () => menu,
       getElementById: () => null,
-      addEventListener(name, handler) { if (name === 'DOMContentLoaded') handler(); }
+      activeElement: null,
+      addEventListener(name, handler) {
+        if (name === 'DOMContentLoaded') handler();
+        else root.handlers['document:' + name] = handler;
+      }
     },
     localStorage: { getItem: () => saved, setItem(key, value) { saved = value; } }
   });
-  return { root, cycle, options, saved: () => saved };
+  menu.contains = target => target === toggle || options.indexOf(target) !== -1;
+  return { root, cycle, toggle, popover, menu, outside, options, saved: () => saved };
 }
 
 for (const systemDark of [false, true]) {
@@ -69,4 +75,27 @@ assert.equal(wrap.saved(), 'auto');
 const equivalent = setup(false, 'light', ['auto', 'light']);
 equivalent.cycle.handlers.click();
 assert.equal(equivalent.saved(), 'light');
-console.log('PASS theme cycle appearance, labels, persistence, wraparound and explicit selection');
+// Choosing a theme leaves the menu open so the next one is a click away;
+// Escape, the theme button and a click outside still close it.
+const browse = setup(false, 'light');
+browse.toggle.handlers.click();
+assert.equal(browse.popover.hidden, false);
+browse.options[2].handlers.click();
+assert.equal(browse.saved(), 'dark');
+assert.equal(browse.popover.hidden, false, 'menu stays open after choosing a theme');
+assert.equal(browse.toggle.getAttribute('aria-expanded'), 'true');
+browse.options[3].handlers.click();
+assert.equal(browse.saved(), 'word97');
+assert.equal(browse.popover.hidden, false);
+browse.menu.handlers.keydown({ key: 'Escape', preventDefault() {} });
+assert.equal(browse.popover.hidden, true, 'Escape closes the menu');
+browse.toggle.handlers.click();
+browse.toggle.handlers.click();
+assert.equal(browse.popover.hidden, true, 'the theme button closes the menu');
+browse.toggle.handlers.click();
+browse.root.handlers['document:click']({ target: browse.outside });
+assert.equal(browse.popover.hidden, true, 'a click outside closes the menu');
+browse.toggle.handlers.click();
+browse.root.handlers['document:click']({ target: browse.options[1] });
+assert.equal(browse.popover.hidden, false, 'a click inside the menu keeps it open');
+console.log('PASS theme cycle appearance, labels, persistence, wraparound, explicit selection and menu staying open');
