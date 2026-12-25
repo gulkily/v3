@@ -8,7 +8,7 @@ Effort study: `railspike-effort` / `v3/necker_cube_cycle`, standing enrollment u
 
 Storage changes: none.
 
-Status: planned; next permitted action: implement on this branch.
+Status: implemented; next permitted action: maintainer review.
 
 ## Original request
 
@@ -51,10 +51,27 @@ Concepts touched: Site profile (`docs/concepts/site_profile.md`), changed: `cycl
 `theme_exit.cjs` and `SiteProfileRegistryTest` / `ProfileThemePresentationTest` cases; `./v3 test --smoke` with the theme test classes; a real-browser pass on a local mitrapclub server, desktop and phone width, both themes; icons viewed at real size. Full suite not run.
 
 Starting revision and branch: `feature/rap-club-necker-cycle` from `origin/main` `c87696d`.
-Planning commit: pending.
+Planning commit: `5c8da2d`.
+
+## Dated execution history
+
+- 2026-12-25: cube art redrawn as two offset squares and four parallel edges in one stroke weight; margin notes keep the chalk filter. The favicon's 16 px version now keeps all twelve edges, on whole pixels.
+- 2026-12-25: `cycleThemes` added; `theme_exit.cjs` covers the pair and LCD, and failed before the `theme_toggle.js` change.
+- 2026-12-25: the maintainer sent a screenshot of the margin cube mid-task, with its two line weights; already in scope.
+
+## Outcome and verification
+
+- Smoke set plus `ThemeToggleScriptTest`, `SiteProfileRegistryTest`, `ProfileThemePresentationTest`, `ThemeRegistryTest`, `ThemeCatalogPageTest`, `SitePackTest`: 575 run, 575 passed. Full suite not run.
+- Chromium, local `mitrapclub` site, 1300 and 375 wide: the round button goes Underground, Underground Dark, Underground; from LCD, Word 97, Bubblegum, Auto and MIT Rap Club it goes to Underground. The arrow menu lists all 18 themes. No page errors.
+- Cubes looked at in both themes' margins, the wordmark, favicon sizes, the 512 px icon and a launch image.
+- Not verified: mitrapclub.com itself and an installed iPhone icon. A home-screen icon added earlier keeps the old art until it is re-added.
+
+Commit/merge/publication status: completion commit on `feature/rap-club-necker-cycle`; not merged or deployed.
 
 ## Study history
 
 - 2026-12-25 UTC, intake: **0.06** whole cycle. Exposure: theme script, menu template, registries and icon files were read before the estimate. Claude, single exposed rater.
+- 2026-12-25 UTC, execution entry: **0.06** reaffirmed.
+- 2026-12-25 UTC, closeout: retrospective scope assessment **0.06**. Maintainer judgment pending; measured time unknown.
 
 *Claude · 2026-12-25 UTC · Model: claude-opus-5-6*

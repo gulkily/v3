@@ -242,6 +242,33 @@ final class SiteProfileRegistryTest
         }
     }
 
+    public function testCycleThemesLimitTheThemeButtonAndMustBePermitted(): void
+    {
+        $profiles = SiteProfileRegistry::all();
+        $themes = [['name' => 'light'], ['name' => 'underground'], ['name' => 'undergrounddark'], ['name' => 'ochre']];
+        $marked = SiteProfileRegistry::limitThemeCycle($profiles['mitrapclub'], $themes);
+        assertSame(['light', 'underground', 'undergrounddark', 'ochre'], array_column($marked, 'name'));
+        assertSame([false, true, true, false], array_map(static fn (array $theme): bool => $theme['cycle'] ?? true, $marked));
+        assertSame($themes, SiteProfileRegistry::limitThemeCycle($profiles['zenmemes'], $themes));
+
+        $message = 'Site profile chouse cycle themes must be permitted explicit themes.';
+        $cases = [
+            [['light', 'undergrounddark'], $message],
+            [['auto', 'light'], $message],
+            [['light'], 'Site profile chouse cycle themes must name at least two themes.'],
+        ];
+        foreach ($cases as [$cycleThemes, $expected]) {
+            $profiles = SiteProfileRegistry::all();
+            $profiles['chouse']['cycleThemes'] = $cycleThemes;
+            assertThrowsRuntime(
+                static function () use ($profiles): void {
+                    SiteProfileRegistry::validate($profiles);
+                },
+                $expected,
+            );
+        }
+    }
+
     public function testBrowserRuntimeProfilesAreDerivedOnlyFromValidatedNamespaces(): void
     {
         foreach (ProfileRegressionContract::all() as $contract) {
