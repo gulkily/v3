@@ -53,8 +53,8 @@ final class ThreadLabels
      * The self-tag rule (FORUM_HASHTAG_SELF_TAGS_ENABLED): a hashtag tags its thread only on a
      * line made of hashtags, or in the run of hashtags that ends the last non-blank line. Other
      * hashtags are references. Code, links, URLs, quoted lines, all-digit and colour-like
-     * hashtags never tag. An image's Image-v1 line and photo details are not the author's text,
-     * so they never hide the closing hashtags. public/assets/hashtag_tags.js mirrors this for the composer; both
+     * hashtags never tag; on a line made of hashtags a word such as #dad is not colour-like. An
+     * image's Image-v1 line and photo details are not the author's text, so they never hide the closing hashtags. public/assets/hashtag_tags.js mirrors this for the composer; both
      * are tested against tests/fixtures/hashtag_self_tags_examples.txt.
      *
      * @return list<string> labels in first-seen order
@@ -79,9 +79,10 @@ final class ThreadLabels
                 continue;
             }
             $tokens = self::lineTokens($line);
-            $tagging = self::isHashtagLine($tokens) ? $tokens : ($index === $last ? self::trailingRun($tokens) : []);
+            $hashtagLine = self::isHashtagLine($tokens);
+            $tagging = $hashtagLine ? $tokens : ($index === $last ? self::trailingRun($tokens) : []);
             foreach ($tagging as [$kind, $label]) {
-                if ($kind === '#' && !self::neverTags($label) && !in_array($label, $labels, true)) {
+                if ($kind === '#' && !self::neverTags($label, $hashtagLine) && !in_array($label, $labels, true)) {
                     $labels[] = $label;
                 }
             }
@@ -154,9 +155,14 @@ final class ThreadLabels
         return $run;
     }
 
-    private static function neverTags(string $label): bool
+    /**
+     * All digits, or shaped like a colour code. On a line made of hashtags, letters alone are a
+     * word (#dad, #facade) unless they repeat one letter (#fff).
+     */
+    private static function neverTags(string $label, bool $hashtagLine): bool
     {
-        return preg_match('/^(?:[0-9]+|[0-9a-f]{3}|[0-9a-f]{6})$/', $label) === 1;
+        return preg_match('/^(?:[0-9]+|[0-9a-f]{3}|[0-9a-f]{6})$/', $label) === 1
+            && !($hashtagLine && preg_match('/^(?!(.)\1+$)[a-f]+$/', $label) === 1);
     }
 
     /**

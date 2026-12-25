@@ -13,6 +13,8 @@
   var fence = /^ {0,3}(?:```|~~~)/;
   var quoted = /^\s*>/;
   var neverTags = /^(?:[0-9]+|[0-9a-f]{3}|[0-9a-f]{6})$/;
+  // On a line made of hashtags, letters alone are a word (#dad) unless they repeat one letter (#fff).
+  var colourLikeWord = /^(?!(.)\1+$)[a-f]+$/;
   // An image's Image-v1 line and the photo details after it (ImageReference::withoutReference).
   var imageLine = /^Image-v1: [a-f0-9]{64} (?:png|jpg) [0-9]+ [0-9]+ [0-9]+(?: \S+)?$/;
   var photoDetail = /^Photo-(?:Camera|Lens|Exposure|Taken|Location): [^\x00-\x1f\x7f]{1,120}$/;
@@ -69,10 +71,12 @@
       if (fence.test(lines[k])) { inFence = !inFence; continue; }
       if (inFence || quoted.test(lines[k])) continue;
       var tokens = lineTokens(lines[k]);
-      var tagging = isHashtagLine(tokens) ? tokens : (k === last ? trailingRun(tokens) : []);
+      var hashtagLine = isHashtagLine(tokens);
+      var tagging = hashtagLine ? tokens : (k === last ? trailingRun(tokens) : []);
       for (var t = 0; t < tagging.length; t++) {
         var label = tagging[t][1];
-        if (tagging[t][0] === "#" && !neverTags.test(label) && labels.indexOf(label) < 0) labels.push(label);
+        var skipped = neverTags.test(label) && !(hashtagLine && colourLikeWord.test(label));
+        if (tagging[t][0] === "#" && !skipped && labels.indexOf(label) < 0) labels.push(label);
       }
     }
     return labels;

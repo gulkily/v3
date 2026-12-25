@@ -25,14 +25,15 @@ final class ThreadActivity
      * @param array<string,mixed>|null $signalActors
      * @param array<string,array{record_id: string, created_at: string}|string> $recordIds PostRecordList::reactionRecords() result; a reactor with a record gets a date linking to it
      * @param bool $titleLines move replies that are only a `title:` line (Title directive in replies is on)
+     * @param list<string> $threadTags the thread's board tags and labels; only these count as tagged
      * @return array{shown: list<array<string,mixed>>, moved: list<array<string,mixed>>, entries: list<array<string,mixed>>}
      */
-    public static function partition(?array $rootPost, array $replies, ?array $signalActors, bool $recordsEnabled, array $recordIds = [], bool $titleLines = false): array
+    public static function partition(?array $rootPost, array $replies, ?array $signalActors, bool $recordsEnabled, array $recordIds = [], bool $titleLines = false, array $threadTags = []): array
     {
         try {
             ['kept' => $shown, 'moved' => $moved] = TagOnlyLeafFilter::split($replies, $titleLines);
 
-            return ['shown' => $shown, 'moved' => $moved, 'entries' => self::build($rootPost, $moved, $shown, $signalActors, $recordsEnabled, $recordIds)];
+            return ['shown' => $shown, 'moved' => $moved, 'entries' => self::build($rootPost, $moved, $shown, $signalActors, $recordsEnabled, $recordIds, $threadTags)];
         } catch (\Throwable) {
             return ['shown' => $replies, 'moved' => [], 'entries' => []];
         }
@@ -44,17 +45,21 @@ final class ThreadActivity
      * @param list<array<string,mixed>> $shownReplies replies still in the conversation
      * @param array<string,mixed>|null $signalActors SignalActors::load() result
      * @param array<string,array{record_id: string, created_at: string}|string> $recordIds PostRecordList::reactionRecords() result
+     * @param list<string> $threadTags the thread's board tags and labels
      * @return list<array<string,mixed>>
      */
-    public static function build(?array $rootPost, array $movedReplies, array $shownReplies, ?array $signalActors, bool $recordsEnabled, array $recordIds = []): array
+    public static function build(?array $rootPost, array $movedReplies, array $shownReplies, ?array $signalActors, bool $recordsEnabled, array $recordIds = [], array $threadTags = []): array
     {
         $entries = [];
         foreach ($movedReplies as $reply) {
+            $hashtags = ThreadLabels::fromBody((string) ($reply['body'] ?? ''));
             $entries[] = [
                 'kind' => 'tagged',
                 'post_id' => (string) $reply['post_id'],
                 'author' => self::author($reply),
-                'labels' => ThreadLabels::fromBody((string) ($reply['body'] ?? '')),
+                'labels' => array_values(array_intersect($hashtags, $threadTags)),
+                // Hashtags the thread does not carry: a colour or number, a removed label, or an older rule.
+                'other_hashtags' => array_values(array_diff($hashtags, $threadTags)),
                 'title' => TitleDirective::extract((string) ($reply['body'] ?? '')),
                 'created_at' => (string) ($reply['created_at'] ?? ''),
                 'href' => self::postHref((string) $reply['post_id'], false),

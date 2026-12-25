@@ -19,7 +19,7 @@ final class ThreadActivityTest
             'title_author' => null,
         ];
 
-        $parts = ThreadActivity::partition($root, $replies, $actors, false);
+        $parts = ThreadActivity::partition($root, $replies, $actors, false, [], false, ['bug', 'ux']);
         assertSame(['r1', 'r2'], array_column($parts['shown'], 'post_id'));
         assertSame(['tag'], array_column($parts['moved'], 'post_id'));
         $entries = $parts['entries'];
@@ -51,6 +51,14 @@ final class ThreadActivityTest
         assertSame([], ThreadActivity::partition($root, [$post('r1', 'Hi', 1)], ['thread_likes' => [], 'posts' => []], false)['entries']);
     }
 
+    public function testOnlyHashtagsTheThreadCarriesCountAsTagged(): void
+    {
+        $post = static fn (string $id, string $body, int $seq): array =>
+            ['post_id' => $id, 'parent_id' => 'root', 'body' => $body, 'sequence_number' => $seq, 'author_label' => 'e', 'created_at' => '2026-12-25T03:28:19Z', 'retracted_at' => null];
+        $entries = ThreadActivity::partition(['post_id' => 'root'], [$post('a', '#dad', 1), $post('b', '#family #dad', 2)], ['thread_likes' => [], 'posts' => []], false, [], false, ['demo', 'family'])['entries'];
+        assertSame([[[], ['dad']], [['family'], ['dad']]], array_map(static fn (array $entry): array => [$entry['labels'], $entry['other_hashtags']], $entries));
+    }
+
     public function testFailureKeepsEveryReplyAndNoEntries(): void
     {
         $replies = [['post_id' => 'tag', 'parent_id' => 'root', 'body' => '#bug', 'retracted_at' => null]];
@@ -66,7 +74,7 @@ final class ThreadActivityTest
         $actors = ['thread_likes' => [], 'posts' => []];
 
         assertSame(['r1', 't'], array_column(ThreadActivity::partition(['post_id' => 'root'], $replies, $actors, false)['shown'], 'post_id'));
-        $parts = ThreadActivity::partition(['post_id' => 'root'], $replies, $actors, false, [], true);
+        $parts = ThreadActivity::partition(['post_id' => 'root'], $replies, $actors, false, [], true, ['meta']);
         assertSame(['r1'], array_column($parts['shown'], 'post_id'));
         assertSame([['tagged', 'Better name', ['meta']]], array_map(static fn (array $e): array => [$e['kind'], $e['title'], $e['labels']], $parts['entries']));
     }

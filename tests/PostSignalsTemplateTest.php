@@ -95,7 +95,7 @@ final class PostSignalsTemplateTest
             };
             $write('thread-labels', 'thread-label-activity-1', 'thread', 'root-001', 'like');
             $write('post-reactions', 'post-reaction-activity-1', 'post', 'reply-001', 'flag');
-            file_put_contents($repository . '/records/posts/reply-tag-only-1.txt', "Post-ID: reply-tag-only-1\nCreated-At: 2026-06-01T00:00:02Z\nBoard-Tags: general\nThread-ID: root-001\nParent-ID: root-001\nAuthor-Identity-ID: " . self::APPROVED . "\n\n#bug #needs-review\n");
+            file_put_contents($repository . '/records/posts/reply-tag-only-1.txt', "Post-ID: reply-tag-only-1\nCreated-At: 2026-06-01T00:00:02Z\nBoard-Tags: general\nThread-ID: root-001\nParent-ID: root-001\nAuthor-Identity-ID: " . self::APPROVED . "\n\n#bug #needs-review #fff\n");
             $fixture->git('add', '.');
             $fixture->git('commit', '-qm', 'activity');
             $databasePath = $fixture->root . '/model.sqlite';
@@ -122,7 +122,7 @@ final class PostSignalsTemplateTest
             $drawer = substr($on, (int) strpos($on, '<details class="card thread-activity"'));
             $drawer = substr($drawer, 0, (int) strpos($drawer, '</details>'));
             $name = preg_quote($username, '/');
-            assertSame(1, preg_match('/data-activity-kind="tagged" data-post-id="reply-tag-only-1">(<a [^>]+>)?' . $name . '(<\/a>)? tagged <a href="\/tags\/bug">#bug<\/a> <a href="\/tags\/needs-review">#needs-review<\/a> · <a href="\/posts\/reply-tag-only-1"><time/', $drawer));
+            assertSame(1, preg_match('/data-activity-kind="tagged" data-post-id="reply-tag-only-1">(<a [^>]+>)?' . $name . '(<\/a>)? tagged <a href="\/tags\/bug">#bug<\/a> <a href="\/tags\/needs-review">#needs-review<\/a> and posted #fff · <a href="\/posts\/reply-tag-only-1"><time/', $drawer));
             assertSame(1, preg_match('/data-post-id="root-001"><a href="\/posts\/root-001">Root post<\/a> — Liked by (<a [^>]+>)?' . $name . '/', $drawer));
             assertSame(1, preg_match('/data-post-id="reply-001"><a href="\/posts\/reply-001">Reply by [^<]+<\/a> — Flagged by (<a [^>]+>)?' . $name . '/', $drawer));
             // The drawer sits after the last reply and before the reply box.
