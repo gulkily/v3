@@ -133,6 +133,7 @@ Baseline: the smoke set plus nav, icon, site pack, status, private config, worke
   - In WebKit's installed app with Fast navigation on, any unsaved page stayed on "Still loading" forever after reconnecting. WebKit never settles a navigation preload that the worker has already answered. The installed app no longer preloads; the device answers there anyway. This was required here: it broke Try again on the iPhone's engine.
   - `tests/browser/nav_cached_copy.mjs` failed on some runs. It assumed About is not a navbar page, and it could race an early fetch. It now passes 3 of 3.
 - Verification:
+  - Correction, same day: WebKit still failed two of the installed-app checks on the run made just before this commit. The cause is outside v3: on Linux, WebKit's storage process sometimes restarts ("WebKit encountered an internal error") and takes every worker and cache with it. A loop caught it once in 24 fresh starts. With the fix below removed, the same recovery failed on every try.
   - Passed: `tests/browser/toys.mjs`, 15 checks each in Chromium 159, WebKit 26.6 and Firefox 155, as a browser tab and as the installed app, with the train set. The server is really shut down for the offline checks. One visit to the Board saves every toy; all play with the server gone; a toy turned off is dropped, stays off and comes back; Try again recovers.
   - Passed: `instant_taps`, `owa_launch_bound`, `owa_instant_launch`, `owa_resume`, `fast_navigation`, `nav_cached_copy` and `next_page_prefetch` browser checks; `ToysPageTest` (5) and `OfflineNavigationWorkerTest`.
   - Passed: marks and switches viewed in Gloss, Gloss Dark and Word97 at 1280 and 390 px.
@@ -140,5 +141,25 @@ Baseline: the smoke set plus nav, icon, site pack, status, private config, worke
 - Notes:
   - Open, already on `main` and not fixed: in Firefox with Fast navigation on, a page the device can only offer as a fallback fails offline with the browser's own error, because Firefox drops the navigation when its preload fails. An ordinary page (`/themes/`) does the same on this code with toys off. The Firefox runs above have Fast navigation off.
   - The estimate missed the preload fault and the switch racing a save already running.
+
+*— Claude · 2026-12-25 UTC · Model: claude-opus-5-6*
+
+## Stage 7 - The train set as a pack; documentation
+
+**Original estimate: 0.10**
+
+**Retrospective stage work: 0.10**
+
+- Changes:
+  - [gulkily/v3-toy-trains](https://github.com/gulkily/v3-toy-trains) `02624ca`: `pack.txt`, a locomotive icon drawn for it, and install steps in its README. Its main had gained three commits during this cycle; the pack commit sits on top of them.
+  - `docs/concepts/toy_pack.md` and `docs/reference/toy_pack.md`; entries in the kept page copies, navigation slots, theme navigation icons, feature flags, not-on-device page and deployment configuration concepts, the deploy runbook and the plan index.
+  - `CONTRIBUTING.md`, dependency policy: a pack the operator installs brings its own components and licences and is not a v3 dependency.
+- Verification:
+  - Passed: `./v3 toys check` on the pushed train set: 894 KB, three.js r128 under MIT.
+  - Passed: `PlatformDocsCatalogTest`, `PlatformDocsPageTest` and `DocsPublicationTest`; every local link in the new and changed documents resolves except one older link, below.
+  - Fixed: `PlatformDocsPageTest` failed because it expected no attribute after a Tools button's address, and `data-prefetch-ahead` had been added there earlier. The branch hadn't touched either.
+- Notes:
+  - `navigation_slots.md` already linked to a `personal_nav` plan that isn't in the repository. Left alone.
+  - The train set's repository states no licence of its own, only three.js's.
 
 *— Claude · 2026-12-25 UTC · Model: claude-opus-5-6*
