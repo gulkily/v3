@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace ForumRewrite\Http;
 
+use ForumRewrite\ReadModel\ThreadCatalog;
 use ForumRewrite\ReadModel\ThreadRepository;
+use ForumRewrite\Support\ThreadCatalogText;
 
 /**
  * Fifteenth Phase 2 slice (see docs/plans/codebase_cleanup_audit_plan_v1.md
@@ -113,6 +115,32 @@ final class ApiTextController
         }
 
         $this->routeServices->sendText(implode("\n", $lines) . "\n", 200);
+    }
+
+    /**
+     * `/discover.txt`: the thread catalog, for an agent picking a few threads for its person.
+     * Every reader gets the same list; what the person likes is never asked for or sent.
+     *
+     * @param array<string, mixed> $query
+     */
+    public function discover(array $query): void
+    {
+        $words = ThreadCatalog::words($query);
+        $page = ThreadCatalog::page($this->routeServices->pdoWithoutTagSetup(), $words, gmdate('Y-m-d'));
+        $header = [
+            'Show: ' . $words['show'],
+            'Sort: ' . $words['sort'],
+            ...($words['tag'] === '' ? [] : ['Tag: ' . $words['tag']]),
+            ...($words['not'] === [] ? [] : ['Not: ' . implode(' ', $words['not'])]),
+            'Threads: ' . $page['total'],
+            'Page: ' . $words['page'] . ' of ' . max(1, (int) ceil($page['total'] / $words['limit'])),
+            ...($words['ignored'] === [] ? [] : ['Ignored: ' . trim((string) preg_replace('/\s+/', ' ', implode(', ', $words['ignored'])))]),
+            'Read-Address: /api/get_thread?thread_id=<Thread-ID>',
+            'Link: /threads/<Thread-ID>',
+            'Words: show=' . implode('|', ThreadCatalog::SHOWS) . ' sort=' . implode('|', ThreadCatalog::SORTS)
+                . ' tag=<tag> not=<tag>,<tag>|none limit=1-' . ThreadCatalog::MAX_LIMIT . ' page=<number>',
+        ];
+        $this->routeServices->sendText(ThreadCatalogText::render($header, $page['items'], $this->displayThreadTitle), 200);
     }
 
     public function getThread(string $threadId, bool $includeAuthors = false): void
