@@ -7,7 +7,7 @@ Extended estimates: enabled (no alternatives or work units, so only the cycle es
 
 **Cycle estimate: 0.02**
 
-Status: planned on `feat/zenmemes-monday-first`.
+Status: implemented; PR open. Next: merge and deploy, on the maintainer's word.
 
 ## Request and authorization
 
@@ -44,10 +44,32 @@ The existing `calendarWeekStart` profile field in `SiteProfileRegistry.php`, set
 Smoke set plus the calendar, Preferences and site profile tests; `calendar_weeks.mjs`, `calendar.mjs` and `preferences.mjs` in Chrome. Full suite not run.
 
 Starting revision: `7b77eb1` (`main`); branch `feat/zenmemes-monday-first`.
-Planning commit: pending.
+Planning commit: `d1766b2`.
 
 ## Study history
 
 2026-12-25T21:54Z; scope v1; reference R1. Claude, single exposed rater. Intake **0.02**.
+
+*— Claude · 2026-12-25 UTC · Model: claude-opus-5-6*
+
+- Closeout: retrospective scope assessment **0.02**. Maintainer judgment pending.
+
+## Execution history
+
+- `SiteProfileRegistry.php`: `'calendarWeekStart' => 'monday'` in the `zenmemes` profile.
+- `CalendarPageTest`: a test that ZenMemes weeks start on Monday and every date sits under its weekday.
+- `calendar_weeks.mjs`: its Sunday site is now `plain`.
+- `calendar.mjs`: scrolls to a day before clicking its corner. November 25 moved down a row, so the test clicked at 858 px in an 844 px window. Test correction only.
+
+## Verification
+
+- `./v3 test --smoke CalendarPageTest PreferencesPageTest SitePackTest SiteProfileRegistryTest PlainSiteTest`: 586 run, 586 passed.
+- Chrome: `calendar_weeks.mjs`, `calendar.mjs`, `preferences.mjs` and `dialog_pi.mjs` pass.
+- zenmemes.com before this change: its calendar starts on Sunday (checked 2026-12-25).
+- Not checked: production after deploy, a physical phone, Safari, Firefox. Full suite not run.
+
+## Outcome
+
+Delivered to a PR: ZenMemes calendar weeks start on Monday, and a choice in Preferences still wins. Storage changes: none. Final diff reviewed; only the files above and this record changed.
 
 *— Claude · 2026-12-25 UTC · Model: claude-opus-5-6*
