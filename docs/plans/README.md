@@ -1027,3 +1027,4 @@ and repair its navigation and affected references. See the
 - [RAP expansions from posts](rap_bucket/rap_bucket_one_shot.md) — one-shot: a comment or thread that is just three r-a-p words by an approved member joins the stack on the mitrapclub.com home page.
 - [Search finds threads by tag and label](search_tags/search_tags_one_shot.md) — one-shot: `/search?q=` also matches a whole tag or label, with or without #; [board search checklist](board_search_checklist.md) item 6.
 - [#dad is a tag, not a colour](word_like_hashtags/word_like_hashtags_one_shot.md) — one-shot: on a hashtag-only line, colour-shaped words like #dad tag the thread, and the Activity drawer only says "tagged" for tags the thread carries.
+- [Quieter message form](message_form_quiet/message_form_quiet_one_shot.md) — one-shot: the message card on a profile drops the "Message" label and the "Only you and … can read these" line (over-verbalization data point).

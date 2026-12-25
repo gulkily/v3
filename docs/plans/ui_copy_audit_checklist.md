@@ -1036,3 +1036,9 @@ Verification: focused server tests and Chromium page flows are recorded by stage
 
 - [x] "Choose a name" under the composer no longer leaves the page: it opens a Name field with Save in place (no Cancel), and a failed save reads "Not saved. Try again." with Details closed. Requested by the maintainer after a guest lost his place in Brave on iOS (choose_name_inline, 2026-12-19). The guest note in the image and audio menus lost its trailing space.
 - Verification: smoke set; `tests/browser/compose_choose_name.mjs`; screenshots at 375 px in Gloss, Gloss Dark, Word97 and Bubblegum. See [Step 4](choose_name_inline/choose_name_inline_step4_implementation_summary.md).
+
+## Over-verbalization data point: message form — December 25, 2026
+
+- [x] The message card on a profile drops the "Message" label above the text box and the line "Only you and … can read these, on your approved devices." The maintainer, with a screenshot of the "Message ben-g" card: "please remove "Message" and "Only you and ..." and log as oververbosity".
+- Pattern, for the over-verbalization tally: one card said "message" three times (heading, label, placeholder), and a standing line explained internals (who holds keys, approved devices) nobody asked about. The conversation page had already dropped both, but the profile copy of the same form kept them: when copy goes from one place, check the other places that share the component.
+- Verification: smoke set plus `PrivateMessageComposerTest`; all 28 themes at 390 and 1280 px in Chromium. See [record](message_form_quiet/message_form_quiet_one_shot.md).
