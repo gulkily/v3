@@ -117,5 +117,15 @@ final class ToyPackTest
         assertSame(1, $status);
         assertStringContains("Problem: pack.txt line 5: unknown key 'Colour'", $output);
         assertSame(2, $run('')[0]);
+        // No path: every listed pack.
+        $previous = getenv('FORUM_TOY_PACKS');
+        putenv('FORUM_TOY_PACKS=tests/fixtures/toy_pack,tests/fixtures/toy_pack_broken');
+        try {
+            [$status, $output] = $run('check');
+        } finally {
+            putenv($previous === false ? 'FORUM_TOY_PACKS' : 'FORUM_TOY_PACKS=' . $previous);
+        }
+        assertSame(1, $status);
+        assertSame(2, substr_count($output, 'Pack: '));
     }
 }

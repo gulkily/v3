@@ -56,3 +56,23 @@ Baseline: the smoke set plus nav, icon, site pack, status, private config, worke
   - The check also names other sites a toy loads from. The train set loads its Archivo font from Google Fonts, so it falls back to a system font offline.
 
 *— Claude · 2026-12-25 UTC · Model: claude-opus-5-6*
+
+## Stage 3 - Load, publish and report packs
+
+**Original estimate: 0.15**
+
+**Retrospective stage work: 0.16**
+
+- Changes:
+  - `FORUM_TOY_PACKS` in `DeploymentSettings` and `PrivateConfigSchema`: folder paths separated by commas, with a commented example in the private config template. `./v3 toys check` without a path checks all of them.
+  - `src/ForumRewrite/ActiveToyPacks.php`: `packs()`, `problems()`, `toys()` and `publish()`. `sources()` is the one place `toy_install` adds its managed folder.
+  - Each toy is published as `public/assets/toys/<slug>-<hash12>/toy.txt` plus its icon. A changed toy gets a new address; a version nothing names any more goes after 30 days.
+  - `./v3 status` and Tools → System status name each pack, its commit and any problem. `CodebaseStateController::toyPackState()` keeps folder paths off the web page.
+- Verification:
+  - Passed: `ActiveToyPacksTest` (7), `ToyPackTest`, `StatusCommandTest`, `DeploymentSettingsTest`, `PrivateConfigCommandTest` and `SitePackTest`: 51 of 51.
+  - Covered: two packs, a broken pack left out with its reason, an unchanged toy not rewritten, a damaged copy repaired, an unwritable web root, and two packs claiming one toy name.
+- Notes:
+  - The published document is a `.txt` file. An `.html` file opened at its own address would run on the site's origin, outside the sandbox, with access to members' keys (the Stage 1 finding). This holds on any web server, whatever its rules.
+  - Toys are published when a page or status needs them, not on every request.
+
+*— Claude · 2026-12-25 UTC · Model: claude-opus-5-6*

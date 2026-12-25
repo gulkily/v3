@@ -13,10 +13,10 @@ use ForumRewrite\ToyPack;
 $args = array_slice($argv, 1);
 $command = array_shift($args) ?? '';
 $path = array_shift($args);
-$paths = $command === 'check' && $path !== null && $path !== '' ? [$path] : [];
+$paths = $command !== 'check' || $path === '' ? [] : ($path !== null ? [$path] : \ForumRewrite\ActiveToyPacks::sources());
 
 if ($paths === [] || $args !== []) {
-    fwrite(STDERR, "Usage:\n  ./v3 toys check [path to the pack folder]\n\nFormat: docs/reference/toy_pack.md\n");
+    fwrite(STDERR, "Usage:\n  ./v3 toys check [path to the pack folder]   (default: FORUM_TOY_PACKS)\n\nFormat: docs/reference/toy_pack.md\n");
     exit(2);
 }
 
