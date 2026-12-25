@@ -153,6 +153,10 @@
           && localStorage.getItem('forum_pki_public_key') && localStorage.getItem('forum_pki_private_key')
           && localStorage.getItem('forum_pki_approved_fingerprint') === memberFingerprint) {
           document.documentElement.setAttribute('data-member', 'approved');
+          // Same rule as member_approval.js isOperator(): shows operator post controls.
+          if (localStorage.getItem('forum_pki_operator_fingerprint') === memberFingerprint) {
+            document.documentElement.setAttribute('data-operator', '');
+          }
         }
         // A saved key, approved or not (Unread's link).
         if (/^[a-f0-9]{40}$/.test(memberFingerprint)

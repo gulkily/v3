@@ -19,3 +19,18 @@ Feedback: PF-20261111-B25
 - Notes:
   - Cost: `currentOperator` runs two `git` commands, only for approved viewers who are active operators. The browser calls `/api/auth_status` only while its status is unknown (with backoff), not on every page, so no timing regression on page loads.
 - Retrospective stage-work assessment: 0.06.
+
+## Stage 2 - Browser remembers operator status
+
+**Original estimate: 0.08** (unchanged)
+
+- Changes:
+  - `member_approval.js`: remembers `forum_pki_operator_fingerprint` and `forum_pki_operator_checked` beside approval; sets `data-operator` on the root; `isOperator()`, `forgetOperator()` and `operatorFrom()` on `window.ForumMemberApproval`. A remembered member whose operator status is unknown asks `/api/auth_status` once (same backoff path), so members signed in before this change learn it. Losing approval or changing keys drops operator status.
+  - `private_site_auth.js`: passes `operator=` from `/api/authenticate_identity` to `record()`.
+  - `layout.php` head script: sets `data-operator` before paint, same rule as `isOperator()`.
+- Verification:
+  - `tests/browser/member_approval_contract.cjs` (node, no browser): updated the remembered-approval case to need known operator status; new cases for learning operator status, `forgetOperator()`, loss with approval, and another key's status. Passed.
+  - `./v3 test PrivateSiteAuthTest AuthNavigationTest`: 17 passed.
+- Notes:
+  - Behaviour change: an approved member with no operator memory makes one `/api/auth_status` request after deploy; afterwards none.
+- Retrospective stage-work assessment: 0.08.
