@@ -97,6 +97,11 @@
 }
 
 /* A list inside a card keeps the card's frame only. */
+/* The bar over the beside pane is a slim card: its row sits below the wrapper stripe. */
+:root[data-theme="spearmint"] .open-beside .open-beside__bar.card {
+  padding-top: calc(0.4rem + 12px);
+}
+
 :root[data-theme="spearmint"] .card > .thread-rows {
   border: 0;
   border-radius: 0;

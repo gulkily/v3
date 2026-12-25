@@ -80,6 +80,9 @@
   // Pages shown at their full height, so the column has one scrollbar. The
   // others are as tall as the column: some of them fill the window by design.
   var FULL_HEIGHT = /^\/(?:threads|posts|profiles|user)\/[^/]+\/?$/;
+  // Pages that draw their own window instead of the site's layout, so they don't
+  // inset themselves in the pane; their frame is as wide as the column.
+  var OWN_WINDOW = /^\/(?:forte|diagnostics)(?:\/|$)/;
   // Files a browser saves instead of showing.
   var FILES = /^\/downloads\/|\.(?:ics|zip|gz|tar|sqlite3)$/;
 
@@ -130,7 +133,7 @@
   }
 
   // Where a pane fits: from the content column's right edge to the window's,
-  // no wider than the site's normal page, and at least 20rem (the width every
+  // no wider than the site's normal column, and at least 20rem (the width every
   // page is built to fit). Returns null when there is no room.
   function room() {
     var main = document.querySelector(".main");
@@ -142,11 +145,19 @@
     if (space < smallest) return null;
     var ruler = document.querySelector("[data-role='reading-margins']");
     var rulerBottom = ruler ? ruler.getBoundingClientRect().bottom : 0;
+    var inset = getComputedStyle(shell);
+    var column = shell.getBoundingClientRect().width - parseFloat(inset.paddingLeft) - parseFloat(inset.paddingRight);
+    // The first card of the column, so both columns start on one line.
+    var card = main.querySelector(".card");
+    var mainTop = main.getBoundingClientRect().top;
+    var cardTop = card ? card.getBoundingClientRect().top : mainTop;
+    var firstLine = cardTop - mainTop < 3 * GUTTER ? cardTop : mainTop;
     return {
       left: Math.round(left),
-      width: Math.round(Math.min(space, Math.max(smallest, shell.getBoundingClientRect().width))),
-      // Below the ruler while it is on screen, so its stops and the toggle stay usable.
-      top: Math.round(Math.max(GUTTER / 2, rulerBottom + 4)),
+      width: Math.round(Math.min(space, Math.max(smallest, column))),
+      // Level with the column's first card, and below the ruler while it is on
+      // screen, so its stops and the toggle stay usable.
+      top: Math.round(Math.max(GUTTER / 2, rulerBottom + 4, firstLine)),
     };
   }
 
@@ -202,7 +213,7 @@
     item.el.className = "open-beside__item";
     item.el.setAttribute("data-open-beside-item", "");
     var bar = document.createElement("div");
-    bar.className = "open-beside__bar";
+    bar.className = "card open-beside__bar";
     item.title = document.createElement("span");
     item.title.className = "open-beside__title";
     item.alone = document.createElement("a");
@@ -249,6 +260,7 @@
   // page the last main page left open. from: the stacked frame it was clicked in.
   function load(item, address, kind, from) {
     item.alone.href = address;
+    markSource();
     var fresh = !item.frame;
     if (fresh) {
       item.frame = document.createElement("iframe");
@@ -265,6 +277,7 @@
       item.frame.removeAttribute("data-beside-visit");
       tellHistory("paneLoading", kind);
     }
+    item.el.classList.toggle("open-beside__item--own-window", OWN_WINDOW.test(pathOf(address)));
     // The address is set before the frame joins the page, so opening a page
     // adds no Back step.
     item.frame.src = address;
@@ -334,6 +347,15 @@
     return String(address || "").split("#")[0];
   }
 
+  // Tools marks the button whose page is open beside it.
+  function markSource() {
+    Array.prototype.forEach.call(document.querySelectorAll("[data-open-beside-default] .tool-launcher-button[href]"), function (link) {
+      var shown = !!pane && items.some(function (item) { return pathOf(item.address) === link.pathname; });
+      if (shown) link.setAttribute("aria-current", "true");
+      else link.removeAttribute("aria-current");
+    });
+  }
+
   function isList(address) {
     return LISTS.test(pathOf(address));
   }
@@ -374,6 +396,7 @@
       }
       return;
     }
+    item.el.classList.toggle("open-beside__item--own-window", !frame.contentDocument.documentElement.hasAttribute("data-open-beside-framed"));
     showTitle(item, name, address);
     // A page may name itself after it loads (the offline reader does, once it
     // has drawn the thread); the bar follows.
@@ -391,6 +414,7 @@
     }
     item.address = address;
     item.alone.href = address;
+    markSource();
     if (stacking()) {
       fullHeight(item);
       size(item);
@@ -606,6 +630,7 @@
     if (nearby) nearby.unobserve(item.el);
     item.el.remove();
     items.splice(items.indexOf(item), 1);
+    markSource();
   }
 
   function closeItem(item) {
