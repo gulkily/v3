@@ -11,7 +11,7 @@ const playwright = await import(process.env.PLAYWRIGHT_MODULE || 'playwright-cor
 
 // Open beside (FORUM_OPEN_BESIDE_ENABLED).
 // A page shown in the pane's frame has no site header, ruler or status bar
-// from the first frame; in any other frame, at top level, and with the flag
+// from the first frame, and a tools page no Tools buttons; in any other frame, at top level, and with the flag
 // off it keeps them.
 // The Beside toggle on the ruler turns the mode on. With the mode on and room
 // beside the column, a click on a content link opens the page in the pane and
@@ -200,6 +200,11 @@ try {
       await page.locator(`.tool-launcher-button[href="${path}"]`).click();
       await paneShows(path, `mode off: ${path} opened beside Tools`);
       assert.equal(new URL(page.url()).pathname, '/tools/', 'Tools stayed');
+      if (path === '/tools/preferences/') {
+        const card = page.frameLocator('.open-beside__frame').locator('.tools-nav-card');
+        assert.equal(await card.count(), 1);
+        assert.equal(await card.isVisible(), false, 'the pane\'s tools page has no Tools buttons');
+      }
     }
     assert.equal(await toggle.getAttribute('aria-pressed'), 'false', 'the mode is still off');
     assert.deepEqual(await saved(), [null, null], 'mode off: the pane is not saved');
@@ -218,6 +223,7 @@ try {
     await page.goto(on.base + '/tools/');
     await page.locator('.tool-launcher-button[href="/tools/preferences/"]').click();
     await page.waitForURL('**/tools/preferences/');
+    assert.equal(await page.locator('.tools-nav-card').isVisible(), true, 'opened alone, a tools page keeps its Tools buttons');
     await page.setViewportSize({ width: 2048, height: 1280 });
     await page.goto(on.base + '/threads/');
   }

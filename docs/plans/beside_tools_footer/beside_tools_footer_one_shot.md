@@ -4,11 +4,11 @@ Cycle: `v3/beside_tools_footer`; Mode: one-shot; Record/index: this file, [plans
 Debug mode: enabled ([log](beside_tools_footer_debug_log.md); project `.railspike_debug_on` marker present)
 Effort study: `railspike-effort` / `v3/beside_tools_footer`, standing enrollment under protocol P2, reference R1 ([ledger](../effort_ledger/beside_tools_footer.md))
 
-**Cycle estimate: 0.02**
+**Cycle estimate: 0.02** (retrospective 0.02)
 
 Storage changes: none.
 
-Status: in progress. Next action: implement and verify.
+Status: technically complete on its branch. Next action: maintainer merges, deploys and tries it.
 
 ## Request and authorization
 
@@ -40,5 +40,16 @@ Starting revision and branch: `eb9d1d2`, `fix/beside_tools_footer`.
 ## Study history
 
 - 2026-12-25T03:21Z intake: projection **0.02**, scope v1, R1, P2, single Claude rater; not pristine (code read before scoring).
+- 2026-12-25T03:22Z closeout: retrospective **0.02**, scope unchanged. Maintainer fit and acceptance pending.
+
+*— Claude · 2026-12-25 UTC · Model: claude-opus-5-6*
+
+## Result
+
+Planning commit: `10b068a`. Implementation commit: the one that contains this section. Delivered as planned.
+
+- `node tests/browser/open_beside.mjs` in Chromium: passed, with the new checks (Preferences in the pane has no Tools buttons; opened alone it has them). Firefox: not run.
+- `./v3 test --smoke PreferencesPageTest`: 530 run, 530 passed.
+- Not run: the full suite, production, and the other tools pages one by one (they share the partial).
 
 *— Claude · 2026-12-25 UTC · Model: claude-opus-5-6*
