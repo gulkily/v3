@@ -224,6 +224,26 @@ final class BoardSearchTest
         } finally { @unlink($database); }
     }
 
+    public function testPlainTextSearchFindsWhatThePageFinds(): void
+    {
+        [$app, $pdo, $database] = $this->environment(27);
+        try {
+            $text = $this->render($app, '/api/search?q=%20needle%20%20inside');
+            assertSame(200, http_response_code());
+            assertStringContains("Query: needle inside\nPage: 1\nShown: 25\nNext: /api/search?q=needle%20inside&page=2\n", $text);
+            preg_match_all('/^Thread-ID: (.+)$/m', $text, $shown);
+            assertSame($this->ids(ThreadSearchPage::page($pdo, 'needle inside')), $shown[1]);
+            $last = $this->render($app, '/api/search?q=needle%20inside&page=2');
+            assertStringContains("Page: 2\nShown: 2\nSearched:", $last);
+
+            $this->thread($pdo, 'tagged', '2026-10-01', 'Plain title', 'Plain body', '["zebratag"]');
+            assertStringContains("Thread-ID: tagged\nTitle: Plain title\n", $this->render($app, '/api/search?q=%23zebratag'));
+            assertStringContains("Shown: 0\n", $this->render($app, '/api/search?q=nothinghasthis'));
+            assertStringContains('error=Say what to look for: /api/search?q=<words>', $this->render($app, '/api/search?q=%20'));
+            assertSame(400, http_response_code());
+        } finally { @unlink($database); }
+    }
+
     public function testMembersOnlySitesKeepSearchFromUnapprovedVisitors(): void
     {
         $database = tempnam(sys_get_temp_dir(), 'board-search-members-');
@@ -233,6 +253,8 @@ final class BoardSearchTest
             $html = $this->render($app, '/search?q=hello');
             assertSame(401, http_response_code());
             assertStringNotContains('Hello world', $html);
+            assertStringNotContains('Hello world', $this->render($app, '/api/search?q=hello'));
+            assertTrue(http_response_code() >= 400);
         } finally {
             putenv('FORUM_APPROVED_MEMBERS_ONLY');
             @unlink($database);

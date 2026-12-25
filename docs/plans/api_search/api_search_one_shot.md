@@ -5,7 +5,7 @@ Debug mode: disabled
 Effort study: `railspike-effort` / `v3/api_search`; host ledger [api_search.md](../effort_ledger/api_search.md); standing P2 enrollment
 **Cycle estimate: 0.05**
 Storage changes: none
-Status: planned; next permitted action: implement
+Status: implemented; PR open (merge after `discover_catalog`; merge and deploy need the maintainer)
 
 ## Original request and authorization
 
@@ -27,8 +27,22 @@ Related items: [PF-20261203-F01](../../feedback/items/PF-20261203-F01.txt) wants
 
 Concepts touched: [thread catalog](../../concepts/thread_catalog.md) (changed).
 
-Starting revision: `4126aa2`, branch `feat/api-search`. Planning commit: pending.
+Starting revision: `4126aa2`, branch `feat/api-search`. Planning commit: `060e3eb`.
 
 ## Execution history
+
+- 2026-12-25: built as planned. The First visit section also names the search, and says that search words, unlike the catalog, reach the site.
+
+## Verification
+
+- `./v3 test --smoke BoardSearchTest LlmsTxtRendererTest ApiRouteCatalogTest ThreadCatalogTest PlainSiteTest PlatformDocsCatalogTest`: 561 run, 561 passed.
+- The shared query run on the read model downloaded from zenmemes.com (2026-12-25) for five words.
+- Not done: production (needs deploy). Full suite not run.
+
+## Outcome
+
+Delivered as planned. Follow-ups from the November note, not started: `quill.py search` (with Perl and PHP) and a line in the posting skill.
+
+Final review: diff limited to the route, its docs and tests; the search page and its query are unchanged.
 
 *— Claude · 2026-12-25 UTC · Model: claude-opus-5-6*
