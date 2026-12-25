@@ -1,0 +1,16 @@
+ID: PF-20261225-F01
+Title: Search covers tags and labels
+Kind: feature
+Workflow: blocked
+Created: 2026-12-25
+Evidence: locally-verified
+Estimate: 0.08
+
+Request:
+"feature request: search should cover tags and labels also"
+
+Sources:
+- https://zenmemes.com/threads/thread-20261225024701-95e14c66
+
+Notes:
+2026-12-25: built on branch feat/search-tags (docs/plans/search_tags/search_tags_one_shot.md); awaiting review and deployment.

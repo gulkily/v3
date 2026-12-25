@@ -32,6 +32,16 @@ final class ThreadKeysetPage
         return "CASE WHEN json_valid($column) THEN CASE WHEN json_type($column) IN ('array','object') THEN $column ELSE '[]' END ELSE '[]' END";
     }
 
+    /** A thread carries the tag bound to :$param (lowercase) as a board tag or a label. */
+    public static function carriesTagSql(string $param): string
+    {
+        $board = self::listJson('threads.board_tags_json');
+        $labels = self::listJson('threads.thread_labels_json');
+
+        return "(EXISTS (SELECT 1 FROM json_each($board) WHERE type = 'text' AND lower(value) = :$param)
+              OR EXISTS (SELECT 1 FROM json_each($labels) WHERE type = 'text' AND lower(value) = :$param))";
+    }
+
     /**
      * One numbered page, newest activity first, with thread ID breaking ties.
      *

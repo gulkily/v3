@@ -7,7 +7,7 @@ Extended estimates: enabled; one bounded change, no separate work units
 
 **Cycle estimate: 0.08**
 
-Status: planned; next permitted action: implement on this branch.
+Status: built and locally verified; next permitted action: maintainer review of the PR.
 
 Storage changes: none. The query reads `threads.board_tags_json` and `threads.thread_labels_json`, which tag pages already read. No table, column, index or schema version changes.
 
@@ -40,11 +40,51 @@ Concepts touched: [Collection selection](../../concepts/collection_selection.md)
 - Recovery: a query-only change; reverting the commit restores the old results with no rebuild.
 
 Starting revision: eb9d1d2143d1ac73b7dd3b743fa6639e1720a05d on main; branch feat/search-tags.
-Planning commit: pending.
+Planning commit: 7428ca8fd947fe928d0ac01c6c8d2a702c087011.
 
 ## Study history
 
 - Intake, 2026-12-25T02:55Z: 0.08 whole-cycle projection, scope v1, R1/P2. One exposed rater (Claude), after reading the search and tag page source while answering the maintainer's question, so no pristine intake exists.
 - Execution entry, 2026-12-25T02:55Z: 0.08 reaffirmed; no scope revision.
+
+*— Claude · 2026-12-25 UTC · Model: claude-opus-5-6*
+
+## Dated execution history
+
+- 2026-12-25: `TagPage` and `ThreadSearchPage` now share `ThreadKeysetPage::carriesTagSql()`. No scope change.
+- 2026-12-25, schema decision: CONTRIBUTING's wording also counts "a query that depends on" a core column as a schema change. No version bump was made. Both columns are in every version 59 model, tag pages already read them, the schema fingerprint is unchanged, and a bump would only cost a needless production rebuild. `retracted_posts_hidden_from_listings` made the same call.
+- 2026-12-25, observation: `like` and `flag` are stored as thread labels, so searching "like" now also lists liked threads, as `/tags/like/` does. Kept, because the request names labels. Excluding reaction labels from search would be a small follow-up.
+
+## Outcome
+
+Delivered as scoped. Replies' own text, tag-plus-text filters and an agent endpoint remain on the board search checklist.
+
+## Verification
+
+| Check | Result |
+| --- | --- |
+| New `BoardSearchTest` cases on the old code | 2 of 2 failed, as expected |
+| `./v3 test --smoke BoardSearchTest TagPaginationTest QdbPageTest` | 544 of 544 passed (PHP 8.3 CLI) |
+| Public zenmemes.com archive of 2026-12-25, rebuilt locally (2,696 threads) | See below |
+| `tests/browser/board_search.mjs`, themes gloss and midnight | Passed: 4 theme and width checks and the no-JavaScript flow |
+
+Threads found on the zenmemes.com archive:
+
+| Query | Before | After | Tag page | Tagged threads missed after |
+| --- | --- | --- | --- | --- |
+| agenta11y | 6 | 50 | 50 | 0 |
+| rapclub | 20 | 47 | 40 | 0 |
+| #rapclub | 13 | 40 | 40 | 0 |
+| meta | 340 | 608 | 582 | 0 |
+| art | 370 | 371 | 2 | 0 |
+
+No query returned a thread twice. A first page took 1 to 4 ms and a query with no match took 7 ms, against 1 to 7 ms and 5 ms before.
+
+Not verified: the full suite, the other themes (no template or CSS changed), PHP FastCGI, and the live site after deployment.
+
+Final review: diff limited to the three read-model classes, their test and this cycle's documents.
+Commit/merge/publication status: completion commit pending; not merged or deployed.
+
+- Closeout, 2026-12-25T02:59Z: scope v1 delivered. Retrospective scope assessment 0.08, same rater; maintainer acceptance pending.
 
 *— Claude · 2026-12-25 UTC · Model: claude-opus-5-6*
