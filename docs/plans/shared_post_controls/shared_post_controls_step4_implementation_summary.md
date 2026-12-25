@@ -34,3 +34,20 @@ Feedback: PF-20261111-B25
 - Notes:
   - Behaviour change: an approved member with no operator memory makes one `/api/auth_status` request after deploy; afterwards none.
 - Retrospective stage-work assessment: 0.08.
+
+## Stage 3 - Same controls for every viewer, hidden before paint
+
+**Original estimate: 0.12** (unchanged)
+
+- Changes:
+  - `retract_post_control.php`: Format and Retract render for every eligible post (not retracted, not an authority post, author known), no longer only for the server-known viewer. Each owner element (dividers, Format group, Retract button) carries `data-post-controls data-author-identity="openpgp:…"`; on a compact card whose only row is the owner row, the row itself carries them. No wrapper element, so the existing child selectors in `content-interactions.css` keep working.
+  - `layout.php` head script: writes one style rule before paint that hides owner controls unless the viewer is a remembered operator or the control's author matches the saved key. Without a usable key every one stays hidden.
+  - `content-interactions.css`: hides owner controls when scripts don't run (`html:not([data-script])`); they need scripts to sign anyway.
+- Verification:
+  - `WriteApiSmokeTest::testFormatSwitchIsSharedMarkupMarkedWithTheAuthor` (was `…AppearsBesideRetractForAuthorsAndOperatorsOnly`): author, operator, other key and signed-out viewer get byte-identical post markup with the author marker. Passed.
+  - `WriteApiSmokeTest::testRetractControlIsSharedMarkupForAnUnretractedPost` (was `…AppearsOnlyForTheAuthorOf…`): controls for every viewer, none after retraction. Passed.
+  - New `tests/browser/shared_post_controls.mjs` (Chromium, uses the real head script and CSS): author sees only own posts, operator sees all, no key sees none, no scripts sees none, on thread cards and compact cards; losing `data-operator` mid-visit hides others' controls in place. Passed.
+- Notes:
+  - Page size: each eligible post gains the owner markup for viewers who couldn't see it before, about 1 KB uncompressed per post by the template's size (estimate; not measured on a rendered long thread).
+  - Follow-up, out of scope: `retract_record_control.php` and `pledge_amount.php` still decide operator controls on the server, so cached pages miss them too.
+- Retrospective stage-work assessment: 0.12.

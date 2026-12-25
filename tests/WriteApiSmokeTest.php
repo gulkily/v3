@@ -1886,7 +1886,7 @@ CODE;
         assertSame('markdown', $format());
     }
 
-    public function testFormatSwitchAppearsBesideRetractForAuthorsAndOperatorsOnly(): void
+    public function testFormatSwitchIsSharedMarkupMarkedWithTheAuthor(): void
     {
         [$root, $db, $artifacts] = $this->createTempEnvironment();
         $app = new Application(dirname(__DIR__), $root, $db, $artifacts);
@@ -1897,11 +1897,17 @@ CODE;
         (new ReadModelBuilder($root, $db, new CanonicalRecordRepository($root)))->rebuild();
         $oldCookies = $_COOKIE;
         try {
-            foreach ([[$author['identity_id'], true], [$operator['identity_id'], true], [$stranger['identity_id'], false]] as [$viewer, $sees]) {
-                $_COOKIE = ['identity_hint' => $viewer];
+            // Every viewer gets the same owner controls (shared_post_controls); the head
+            // script decides visibility from the saved key and remembered operator status.
+            $pages = [];
+            foreach ([$author['identity_id'], $operator['identity_id'], $stranger['identity_id'], ''] as $viewer) {
+                $_COOKIE = $viewer === '' ? [] : ['identity_hint' => $viewer];
                 $page = $this->renderMethod(new Application(dirname(__DIR__), $root, $db, $artifacts), 'GET', '/threads/' . $author['thread_id']);
-                assertSame($sees, str_contains($page, 'data-action="switch-post-format"'));
+                assertStringContains('data-action="switch-post-format"', $page);
+                assertStringContains('data-post-controls data-author-identity="' . $author['identity_id'] . '"', $page);
+                $pages[] = substr($page, (int) strpos($page, '<article'));
             }
+            assertSame(1, count(array_unique($pages)));
             $_COOKIE = ['identity_hint' => $author['identity_id']];
             $page = $this->renderMethod(new Application(dirname(__DIR__), $root, $db, $artifacts), 'GET', '/threads/' . $author['thread_id']);
             // Format lists both choices; the current one is pressed and carries no switch action.
@@ -5477,7 +5483,7 @@ NODE;
         $assertNoByline(substr($context, 0, (int) strpos($context, '</article>')), 'reply composer');
     }
 
-    public function testRetractControlAppearsOnlyForTheAuthorOfAnUnretractedPost(): void
+    public function testRetractControlIsSharedMarkupForAnUnretractedPost(): void
     {
         [$repositoryRoot, $databasePath, $artifactRoot] = $this->createTempEnvironment();
         $application = new Application(dirname(__DIR__), $repositoryRoot, $databasePath, $artifactRoot);
@@ -5488,11 +5494,12 @@ NODE;
         try {
             $_COOKIE = [];
             $anonymous = $this->renderMethod($application, 'GET', $threadPath);
-            assertSame(false, str_contains($anonymous, 'data-action="retract-post"'));
+            assertStringContains('data-action="retract-post"', $anonymous);
+            assertStringContains('data-post-controls data-author-identity="' . $author['identity_id'] . '"', $anonymous);
 
             $_COOKIE = ['identity_hint' => $other['identity_id']];
             $notAuthor = $this->renderMethod($application, 'GET', $threadPath);
-            assertSame(false, str_contains($notAuthor, 'data-action="retract-post"'));
+            assertStringContains('data-action="retract-post"', $notAuthor);
 
             $_COOKIE = ['identity_hint' => $author['identity_id']];
             $asAuthor = $this->renderMethod($application, 'GET', $threadPath);

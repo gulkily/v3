@@ -164,6 +164,19 @@
           document.documentElement.setAttribute('data-viewer-key', '');
         }
       } catch (error) {}
+      // Post owner controls (Format, Retract) are in every viewer's HTML; before paint,
+      // hide all but the saved key's own posts unless it is a remembered operator
+      // (shared_post_controls). Without a usable key every one stays hidden.
+      (function () {
+        var mine = '';
+        try {
+          var ownerFingerprint = (localStorage.getItem('forum_pki_fingerprint') || '').trim().toLowerCase();
+          if (/^[a-f0-9]{40}$/.test(ownerFingerprint) && localStorage.getItem('forum_pki_private_key')) mine = ':not([data-author-identity="openpgp:' + ownerFingerprint + '"])';
+        } catch (error) {}
+        var ownerStyle = document.createElement('style');
+        ownerStyle.textContent = ':root:not([data-operator]) [data-post-controls]' + mine + '{display:none !important}';
+        document.head.appendChild(ownerStyle);
+      })();
       try {
         // First-visit intro (board.php): hidden before paint for any browser with a
         // saved identity (same keys as above) or that chose to hide it.
