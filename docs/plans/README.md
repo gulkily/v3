@@ -9,6 +9,7 @@ workflow meaning. Missing steps are not reconstructed. Standalone assessments,
 checklists, and proposals remain at the top level or in the collections below.
 
 ## Awaiting review before merge
+- [Search in plain text](api_search/api_search_one_shot.md) — one-shot: `/api/search?q=` returns what `/search` finds as text for agents (Dec 2026). Builds on the thread catalog. No storage changes.
 - [Thread catalog for a first visit](discover_catalog/discover_catalog_one_shot.md) — one-shot: `/discover.txt` lists threads worth reading in plain text, and llms.txt says how an agent picks a few for its person (Dec 2026). No storage changes.
 - ["Meditate…" loading indicator](meditate_indicator/meditate_indicator_one_shot.md) — one-shot with approval: Pollyanna's "Meditate…" label when a link is tapped and "Ready." once the page has loaded, behind a flag. Plan written, awaiting approval (Dec 2026).
 - [Beside stack](beside_stack/beside_stack_one_shot.md) — one-shot: with the Beside stack flag on, pages opened beside stack at the bottom of the right column and lists open on the left (PF-20261224-F12).
