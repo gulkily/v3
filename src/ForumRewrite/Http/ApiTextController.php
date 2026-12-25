@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace ForumRewrite\Http;
 
+use ForumRewrite\Pagination\PageNavigation;
 use ForumRewrite\ReadModel\ThreadCatalog;
 use ForumRewrite\ReadModel\ThreadRepository;
+use ForumRewrite\ReadModel\ThreadSearchPage;
 use ForumRewrite\Support\ThreadCatalogText;
 
 /**
@@ -141,6 +143,27 @@ final class ApiTextController
                 . ' tag=<tag> not=<tag>,<tag>|none limit=1-' . ThreadCatalog::MAX_LIMIT . ' page=<number>',
         ];
         $this->routeServices->sendText(ThreadCatalogText::render($header, $page['items'], $this->displayThreadTitle), 200);
+    }
+
+    /** `/api/search?q=`: what the `/search` page finds, as catalog blocks. */
+    public function search(mixed $term, mixed $page): void
+    {
+        $term = is_string($term) ? trim((string) preg_replace('/\s+/', ' ', $term)) : '';
+        if ($term === '') {
+            $this->routeServices->sendText("error=Say what to look for: /api/search?q=<words>\n", 400);
+            return;
+        }
+        $number = PageNavigation::pageNumber($page);
+        $found = ThreadSearchPage::page($this->routeServices->pdoWithoutTagSetup(), $term, $number);
+        $this->routeServices->sendText(ThreadCatalogText::render([
+            'Query: ' . $term,
+            'Page: ' . $number,
+            'Shown: ' . count($found['items']),
+            ...($found['has_next'] ? ['Next: /api/search?q=' . rawurlencode($term) . '&page=' . ($number + 1)] : []),
+            'Searched: titles, opening posts and whole tags; not replies',
+            'Read-Address: /api/get_thread?thread_id=<Thread-ID>',
+            'Link: /threads/<Thread-ID>',
+        ], $found['items'], $this->displayThreadTitle), 200);
     }
 
     public function getThread(string $threadId, bool $includeAuthors = false): void
