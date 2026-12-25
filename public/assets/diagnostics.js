@@ -173,18 +173,18 @@
       while (table.firstChild) table.removeChild(table.firstChild);
       for (var r = 0; r < keys.length; r++) {
         var tr = document.createElement("tr");
-        var th = document.createElement("th");
+        var name = document.createElement("td");
         var td = document.createElement("td");
         var value = values[keys[r]];
-        th.scope = "row";
-        th.appendChild(document.createTextNode(keys[r]));
+        name.noWrap = true;
+        name.appendChild(document.createTextNode(keys[r]));
         var cell = td;
         if (flagged(keys[r], value)) {
           cell = document.createElement("strong");
           td.appendChild(cell);
         }
         cell.appendChild(document.createTextNode(value));
-        tr.appendChild(th);
+        tr.appendChild(name);
         tr.appendChild(td);
         table.appendChild(tr);
       }
@@ -226,7 +226,6 @@
     return false;
   };
   var row = document.createElement("div");
-  row.className = "button-row button-row-natural";
   row.appendChild(copy);
   box.parentNode.insertBefore(row, box.nextSibling);
 })();

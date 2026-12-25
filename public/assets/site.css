@@ -2983,8 +2983,6 @@ section.music-page > a.music-listen .meta {
 .post-records-table { width: 100%; border-collapse: collapse; font-size: 0.9em; }
 .post-records-table th, .post-records-table td { text-align: left; padding: 0.25rem 0.5rem 0.25rem 0; vertical-align: top; overflow-wrap: anywhere; }
 .post-record-retracted td { color: var(--muted); }
-/* Browser check (/diagnostics/): keys in plain weight so values flagged in bold stand out. */
-.diagnostics-checks th { width: 40%; font-weight: normal; }
 .record-fields { display: grid; grid-template-columns: max-content 1fr; gap: 0.15rem 1rem; margin: 0.5rem 0; }
 .record-fields dt { font-weight: 600; }
 

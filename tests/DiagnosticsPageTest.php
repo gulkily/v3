@@ -51,11 +51,11 @@ final class DiagnosticsPageTest
             assertSame('yes', $checks['cookies sent'] ?? null);
             assertSame(substr_count($report, "\n") + 1, count($checks), 'One row per report line.');
 
-            // Basic-first: the site stylesheet and one inline script; no site scripts, worker or wasm.
+            // Basic-first: no stylesheet and one inline script; no site scripts, worker or wasm.
             assertSame(0, preg_match('/<script[^>]+src=/', $html));
             assertSame(1, substr_count($html, '<script>'));
-            assertSame(1, substr_count($html, '<link rel="stylesheet"'));
-            assertStringContains('<link rel="stylesheet" href="/assets/site.css">', $html);
+            assertSame(0, preg_match('/<link|<style|\sclass=/', $html), 'The page is unformatted.');
+            assertSame(1, substr_count($html, ' style='), 'Only the table\'s wrap rule, so a long version cannot widen a phone\'s page.');
             foreach (['service_worker', 'pwa_registration', 'sql-wasm', 'serviceWorker.register', 'manifest'] as $absent) {
                 assertStringNotContains($absent, $html, $absent);
             }
@@ -148,7 +148,7 @@ final class DiagnosticsPageTest
     private function checks(string $html): array
     {
         assertSame(1, preg_match('/<tbody id="diagnostics-checks">(.*?)<\/tbody>/s', $html, $body));
-        preg_match_all('/<tr><th scope="row">(.*?)<\/th><td>(.*?)<\/td><\/tr>/', $body[1], $rows, PREG_SET_ORDER);
+        preg_match_all('/<tr><td nowrap>(.*?)<\/td><td>(.*?)<\/td><\/tr>/', $body[1], $rows, PREG_SET_ORDER);
         $checks = [];
         foreach ($rows as $row) {
             $checks[html_entity_decode($row[1], ENT_QUOTES | ENT_HTML5, 'UTF-8')] = $row[2];

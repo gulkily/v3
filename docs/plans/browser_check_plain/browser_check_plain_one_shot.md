@@ -10,7 +10,7 @@ Effort study: `railspike-effort`, protocol P2; ledger [browser_check_plain](../e
 
 Storage changes: none
 
-Status: planned.
+Status: implemented and committed; next permitted action: maintainer review.
 
 Original request (maintainer, chat, 2026-12-25): "in v3/zenmemes, the browser check page looks like its own design, but it should look completely or just about unformatted. please use pollyanna jstest1.html for reference."
 
@@ -36,3 +36,18 @@ Verification and recovery plan: `./v3 test --smoke DiagnosticsPageTest`; headles
 Predecessors: [tester_diagnostics](../tester_diagnostics/tester_diagnostics_one_shot.md), [diagnostics_table](../diagnostics_table/diagnostics_table_one_shot.md).
 
 Starting revision and branch: `fix/browser-check-plain` from `origin/main` `7b77eb1`.
+
+Planning commit: `29d1bf6`.
+
+Dated execution history:
+- 2026-12-25: implemented as planned. The first phone check showed the unbroken 40-character version widening the page, so "viewport" reported 399 instead of 375. Added `overflow-wrap: anywhere` on the table (the page's one style) and `nowrap` on the key cells; it then reported the page at 375.
+
+Outcome: the browser check page is unformatted HTML with no stylesheet; same checks, bold values and Copy.
+
+Verification: smoke set plus DiagnosticsPageTest, 533 passed; full suite not run. Headless Chromium against the front controller: 1100 px, 375 px and 375 px with scripts off; the page is the only request, no sideways scrolling at 375 px, Copy put the whole report on the clipboard. Not checked: real phones, old Internet Explorer.
+
+Final review: diff limited to the template, diagnostics.js, the unused site.css rule, the class comment, the test and docs. Themes and roles inapplicable: the page never used them.
+
+Commit/merge/publication status: PR follows; not merged or deployed.
+
+*— Claude · 2026-12-25 UTC · Model: Claude Opus 5.6*
