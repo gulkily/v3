@@ -1,6 +1,6 @@
-// Backlog claims: the Claim form on the start page and the Release forms on the list. Each is an
-// ordinary reply (to the claims thread, or to a claim) whose body is one line ("claim: PF-…" or
-// "release: PF-…"), so this script only signs and sends it through the same prepare and finalize
+// Backlog claims: the Claim form on the start page, the Release forms on the list and an item's Close
+// form. Each is an ordinary reply (to the claims thread, or to a claim) whose body is one line
+// ("claim: PF-…", "release: PF-…" or "close: PF-…"), so this script only signs and sends it through the same prepare and finalize
 // calls the Outbox and the pledge buttons use. The start page sends its Claim form without a tap
 // when it was reached by pressing Start on the list, which leaves a one-time note in this tab; a
 // reload, a pasted address or another tab never claims. The prompt is on the page before any of
@@ -89,7 +89,7 @@
 
   document.addEventListener("submit", function (event) {
     var form = event.target;
-    if (!form || !form.matches || !form.matches('[data-role="backlog-claim-form"], [data-role="backlog-release-form"]')) return;
+    if (!form || !form.matches || !form.matches('[data-role="backlog-claim-form"], [data-role="backlog-release-form"], [data-role="backlog-close-form"]')) return;
     event.preventDefault();
     submit(form);
   });

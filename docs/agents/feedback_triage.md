@@ -47,6 +47,7 @@ Find work that landed since the previous run without its item being updated. The
 - Scan `git log <start>..HEAD` for `Feedback: PF-...` trailers (ignoring commits that only add a triage proposals file), and for PF IDs mentioned in commit messages or in plans changed in that range.
 - For each item named, compare what landed with the item's `Workflow`, `Evidence` and `Done when:`. Propose a **status** update only when the item file was not already changed to match.
 - Propose `done` only when its completion checks are met by recorded evidence; a landed commit alone usually means `Evidence: locally-verified` and `Workflow: blocked` awaiting deployment or production acceptance. Name the commit in the proposal.
+- On a site with a [claims thread](../concepts/work_claim.md), read its unretracted `close: <ID>` replies from an operator. Each is the maintainer closing that item: propose `done`, name the reply, and leave `Evidence` at what is recorded.
 - Do not infer completion from a commit that merely touches related code without naming the item; mention it as a possible match instead.
 
 ## 3. Find feedback

@@ -17,8 +17,8 @@ final class InboxFeed
 
     /**
      * @param list<string> $identityIds every key of the member's username
-     * @param string|null $claimsThread the site's backlog claims thread, whose line-only claim and
-     *     release replies are bookkeeping and stay out of "other new posts"
+     * @param string|null $claimsThread the site's backlog claims thread, whose line-only claim,
+     *     release and close replies are bookkeeping and stay out of "other new posts"
      */
     public function __construct(
         private readonly PDO $readPdo,
@@ -82,11 +82,11 @@ final class InboxFeed
         if ($this->claimsThread === null) {
             return [$other, [...$keys, ...$keys]];
         }
-        // A reply in the claims thread whose whole body is one claim or release line. A claim with a
+        // A reply in the claims thread whose whole body is one claim, release or close line. A claim with a
         // note, and any other reply there, still shows. The thread itself keeps every post.
         $body = "LOWER(TRIM(posts.body, ' ' || CHAR(9) || CHAR(10) || CHAR(13)))";
         $bareLine = "(posts.thread_id = ? AND posts.post_id != posts.thread_id AND INSTR($body, CHAR(10)) = 0"
-            . " AND ($body LIKE 'claim:%' OR $body = 'release' OR $body LIKE 'release:%'))";
+            . " AND ($body LIKE 'claim:%' OR $body = 'release' OR $body LIKE 'release:%' OR $body LIKE 'close:%'))";
 
         return ["$other AND NOT $bareLine", [...$keys, ...$keys, $this->claimsThread]];
     }

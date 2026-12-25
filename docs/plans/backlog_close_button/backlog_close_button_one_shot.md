@@ -4,11 +4,11 @@ Cycle: `v3/backlog_close_button`; Mode: one-shot; Record/index: this file, [plan
 Debug mode: enabled ([log](backlog_close_button_debug_log.md); project `.railspike_debug_on` marker present)
 Effort study: `railspike-effort` / `v3/backlog_close_button`, standing enrollment under protocol P2, reference R1 ([ledger](../effort_ledger/backlog_close_button.md))
 
-**Cycle estimate: 0.1**
+**Cycle estimate: 0.1** (retrospective 0.1)
 
 Storage changes: none.
 
-Status: planned. Next action: build.
+Status: technically complete on its branch. Next action: maintainer merges; the button shows on zenmemes.com once its profile names a claims thread.
 
 ## Request and authorization
 
@@ -47,10 +47,22 @@ Concepts touched: [work claim](../../concepts/work_claim.md), [backlog view](../
 - Smoke set. The full suite is left to the maintainer.
 
 Starting revision and branch: `c87696d`, `feat/backlog_close_button`.
-Planning commit: pending.
+Planning commit: `85b1172`.
 
 ## Study history
 
 - 2026-12-25T11:52Z intake: projection **0.1**, scope v1, R1, P2, single Claude rater; not pristine (code read before scoring).
+
+*— Claude · 2026-12-25 UTC · Model: claude-opus-5-6*
+
+- 2026-12-25T11:55Z closeout: retrospective **0.1**, scope unchanged. Maintainer fit and acceptance pending.
+
+## Result
+
+Implementation commit: the one that contains this section. Delivered as planned.
+
+- `./v3 test --smoke BacklogClaimsTest BacklogPageTest InboxFeedTest FeedbackBacklogTest`: 580 run, 580 passed.
+- `node tests/browser/backlog.mjs` in Chromium: passed. New: Close with the send failing first ("Not closed." and the button stays), then closing with a real signed post; retracting it opens the item again. 460 theme and width cases of the backlog pages still fit; they are drawn for a visitor, so Close itself was looked at only in Gloss at 375 px.
+- Not run: the full suite, Firefox, an iPhone, production. The push notice filter gained the close line without a test of its own.
 
 *— Claude · 2026-12-25 UTC · Model: claude-opus-5-6*
