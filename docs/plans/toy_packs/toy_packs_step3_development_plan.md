@@ -55,6 +55,7 @@ Storage changes: none. Packs are read from files; toy files are copied into `pub
 The result was the same in Chromium 159, WebKit 26.6 and Firefox 155, with the real train set. The framed toy's own requests never reached the worker; the toy page's did. The toy could not read `localStorage`, IndexedDB, the parent page or the session cookie.
 
 - Risk 2's mitigation named blob addresses. Those don't work from an opaque origin, so `data:` addresses take their place.
+- Refined in Stage 2: v3 writes the `data:` addresses once, when it publishes the toy, so the toy page fetches one ready document. This leaves less code in the browser and one file per toy to keep.
 - Limit: a toy's files must be named in its HTML or CSS. A file that a script asks for later is not handed over.
 - New finding for Stage 3: a toy's HTML opened directly under `/assets/` would run on the site's own origin, outside the sandbox. Published toy files must never be served as a page.
 - Open: the iPhone SE replay (Stage 8). WebKit on Linux does not stand in for it.

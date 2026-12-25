@@ -34,3 +34,25 @@ Baseline: the smoke set plus nav, icon, site pack, status, private config, worke
 - Notes: the frame's own requests never reach the worker in any engine, so the plan's handoff path is required, not optional.
 
 *— Claude · 2026-12-25 UTC · Model: claude-opus-5-6*
+
+## Stage 2 - Toy pack format and `./v3 toys check`
+
+**Original estimate: 0.15**
+
+**Retrospective stage work: 0.17**
+
+- Changes:
+  - `src/ForumRewrite/ToyPack.php`: reads `pack.txt` (`Toy:` and `License:` lines) with SitePack's line rules and message style, and builds each toy's single document. `fromFolder()` takes only a path, so `toy_install` can reuse it.
+  - `scripts/toys_check.php` behind `./v3 toys check [path]`, modelled on `pack_check.php`; script list and CLI reference.
+  - Test packs `tests/fixtures/toy_pack` (two toys, one of them the isolation probe) and `toy_pack_broken`.
+- Verification:
+  - Passed: `ToyPackTest`, 5 of 5. Every mistake gives one message with its file and line, including a file the toy's HTML names that isn't in the pack.
+  - Passed: the train set with a trial `pack.txt`: 877 KB as one document. Reading the pack takes 0.2 ms, so the nav can ask on every page; building the document takes 9 ms and happens only when it is needed.
+- Notes:
+  - Only files a toy's HTML or CSS names leave the pack. Paths outside the folder, symlinks out of it and `.git` are refused.
+  - An unknown key is a problem here, as the plan's test list says, while a site pack only warns.
+  - Icons are `.png` or `.ico` only. An SVG opened at its own address can run scripts on the site's origin.
+  - The first version hit PCRE's backtracking limit on a 5 MB inline script. The test caught it, and the patterns no longer backtrack.
+  - The check also names other sites a toy loads from. The train set loads its Archivo font from Google Fonts, so it falls back to a system font offline.
+
+*— Claude · 2026-12-25 UTC · Model: claude-opus-5-6*
