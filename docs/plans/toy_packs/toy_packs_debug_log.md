@@ -17,3 +17,19 @@
 
 ### Uncertain assessments
 - `step1_solution_assessment.md` › Deliverable length (about 600 words): this assessment runs longer because it also records decisions made in conversation before Step 1. A "decisions already made" section may deserve explicit allowance; suggest clarifying, not removing.
+
+## 2026-12-25T05:11:21Z — Step 2
+*— Claude · 2026-12-25 UTC*
+
+### Necessary/useful instructions
+- `step2_feature_description.md` › Known user or environment: naming the iPhone SE airplane-mode replay as required evidence kept a desktop offline check from standing in for it. Retain.
+- `step2_feature_description.md` › Shared component inventory: led to the Music `Needs:` nav precedent and the Tools launcher buttons instead of new components. Retain.
+
+### Redundant/unnecessary instructions
+- No supported findings.
+
+### Inapplicable instructions
+- `step2_feature_description.md` › Documentation-only scope fields: application change.
+
+### Uncertain assessments
+- No supported findings.
