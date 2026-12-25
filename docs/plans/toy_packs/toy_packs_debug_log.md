@@ -50,3 +50,21 @@
 
 ### Uncertain assessments
 - `step3_development_plan_do.md` › Eight-stage limit: this plan sits exactly at eight with a cycle estimate of 1.00; whether to split at the boundary is a judgement call, raised in the handoff.
+
+## 2026-12-25T22:20:02Z — Step 4
+*— Claude · 2026-12-25 UTC · Model: claude-opus-5-6*
+
+### Necessary/useful instructions
+- `implementation_standards.md` › Resolve material risks before dependent implementation: the Stage 1 spike ruled out both the plain frame and the plan's own blob fallback before anything was built on them. Retain.
+- `implementation_standards.md` › Replay required recovery, not only the main path: replaying Try again in WebKit exposed a fault on main that desktop Chromium hides. Retain.
+- `AGENTS.md` › UI copy (final on first paint): led to the worker writing saved marks into the page before delivery instead of a script filling them in. Retain.
+
+### Redundant/unnecessary instructions
+- No supported findings.
+
+### Inapplicable instructions
+- `step4_implementation_do.md` › Documentation-only verification: application change.
+
+### Uncertain assessments
+- `AGENTS.md` › Tests / the base-failure rule: browser scripts aren't in `./v3 test`, so they drift unseen; one had been checking the wrong site since November. A periodic run of `tests/browser/` may be worth adding.
+- `step4_implementation_do.md` › Stage Boundary Protocol: Stage 6 was committed with its last check still running, and the record had to be corrected in Stage 7. Reading the result before committing is already required; no change suggested.
