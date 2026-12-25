@@ -2,7 +2,8 @@
   // Open beside (FORUM_OPEN_BESIDE_ENABLED): with the mode on, a plain click on
   // a link in the page's content opens that page in one pane to the right of
   // the content column, when there is room for it. The pane is a frame named
-  // forum-open-beside under a bar with the page's title, Open alone and Close;
+  // forum-open-beside under a bar with Back, Forward, Reload, the page's title,
+  // Copy link, Open alone and Close;
   // layout.php hides the site header, ruler and status bar in a page shown
   // there. Focus stays on the clicked link; the opening is announced. The pane's
   // page and scroll position are saved, so the pane is back on the next main
@@ -204,22 +205,146 @@
     place();
   }
 
-  // One page in the pane: its bar (the page's title, Open alone, which makes
+  // A button of the bar: an icon in the button's own ink, named by its tooltip
+  // and label; with words, the words are the name.
+  function tool(item, tag, label, icon, words) {
+    var node = document.createElement(tag);
+    if (tag === "button") node.type = "button";
+    node.className = "open-beside__action";
+    node.title = label;
+    var svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("viewBox", "0 0 24 24");
+    svg.setAttribute("aria-hidden", "true");
+    var path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    path.setAttribute("d", icon);
+    svg.appendChild(path);
+    node.appendChild(svg);
+    if (words) {
+      var text = document.createElement("span");
+      text.textContent = words;
+      node.appendChild(text);
+    } else {
+      node.setAttribute("aria-label", label);
+    }
+    item.bar.appendChild(node);
+    return node;
+  }
+
+  // The pages this pane has shown, for Back and Forward. The browser's own
+  // history is shared with the main page, so it can't be used for this. A load
+  // that is a move (by the bar, or by the browser's Back) moves along the
+  // list; any other new address drops what was ahead and is added.
+  function keepTrail(item, address, moved) {
+    var here = item.trail[item.at];
+    if (item.moving || here === undefined || pageOf(here) === pageOf(address)) {
+      if (here === undefined) item.at = 0;
+      item.trail[item.at] = address;
+    } else if (moved && [item.at - 1, item.at + 1].some(function (at) {
+      if (item.trail[at] === undefined || pageOf(item.trail[at]) !== pageOf(address)) return false;
+      item.at = at;
+      return true;
+    })) {
+      item.trail[item.at] = address;
+    } else {
+      item.trail = item.trail.slice(0, item.at + 1).concat(address);
+      item.at = item.trail.length - 1;
+    }
+    item.moving = false;
+    showMoves(item);
+  }
+
+  // Not `disabled`: a button pressed by keyboard keeps the focus at the end of the list.
+  function showMoves(item) {
+    item.back.setAttribute("aria-disabled", item.at > 0 ? "false" : "true");
+    item.forward.setAttribute("aria-disabled", item.at < item.trail.length - 1 ? "false" : "true");
+  }
+
+  function move(item, by) {
+    if (!item.frame || item.trail[item.at + by] === undefined) return;
+    item.at += by;
+    go(item, item.trail[item.at]);
+  }
+
+  // Shows a page this pane has shown before: no Back step, no new visit.
+  function go(item, address) {
+    item.moving = true;
+    item.announce = true;
+    showMoves(item);
+    if (stacking()) item.frame.setAttribute("data-beside-visit", "restore");
+    else tellHistory("paneLoading", "restore");
+    item.frame.contentWindow.location.replace(address);
+  }
+
+  function reload(item) {
+    if (!item.frame) return;
+    var url = item.trail[item.at] || item.address;
+    if (item.el.classList.contains("open-beside--failed")) {
+      go(item, url);
+      return;
+    }
+    item.frame.contentWindow.location.reload();
+  }
+
+  // The full address, copied; where the browser refuses (a plain http site),
+  // it is shown in the title's place, selected, ready to copy by hand.
+  function copyLink(item) {
+    var link = new URL(item.address, location.href).href;
+    var words = item.copy.querySelector("span");
+    var done = navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(link) : Promise.reject(new Error("no clipboard"));
+    done.then(function () {
+      words.textContent = "Copied";
+      status.textContent = "Link copied";
+      window.clearTimeout(item.copied);
+      item.copied = window.setTimeout(function () { words.textContent = "Copy link"; }, 1500);
+    }, function () {
+      if (item.link) return;
+      item.link = document.createElement("input");
+      item.link.className = "open-beside__link";
+      item.link.readOnly = true;
+      item.link.value = link;
+      item.link.setAttribute("aria-label", "Link to this page");
+      item.link.addEventListener("blur", function () { hideLink(item); });
+      item.title.hidden = true;
+      item.title.before(item.link);
+      item.link.focus();
+      item.link.select();
+    });
+  }
+
+  function hideLink(item) {
+    var link = item.link;
+    if (!link) return;
+    item.link = null;
+    link.remove();
+    item.title.hidden = false;
+  }
+
+  // One page in the pane: its bar (moves, the page's title, Open alone, which makes
   // it the main page, and Close), its frame, and a note shown in place of a
   // page that could not be loaded.
   function addItem(address) {
-    var item = { address: address, height: 0, frame: null, waiting: null, titleWatch: null, sizeWatch: null, announce: false, restoreScroll: null, seen: null };
+    var item = { address: address, height: 0, frame: null, waiting: null, titleWatch: null, sizeWatch: null, announce: false, restoreScroll: null, seen: null, trail: [], at: 0, moving: false, link: null };
     item.el = document.createElement("section");
     item.el.className = "open-beside__item";
     item.el.setAttribute("data-open-beside-item", "");
     var bar = document.createElement("div");
     bar.className = "card open-beside__bar";
+    item.bar = bar;
+    item.back = tool(item, "button", "Back", "M19 12H5M11 6l-6 6 6 6");
+    item.back.addEventListener("click", function () { move(item, -1); });
+    item.forward = tool(item, "button", "Forward", "M5 12h14M13 6l6 6-6 6");
+    item.forward.addEventListener("click", function () { move(item, 1); });
+    item.again = tool(item, "button", "Reload", "M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7");
+    item.again.addEventListener("click", function () { reload(item); });
+    showMoves(item);
     item.title = document.createElement("span");
     item.title.className = "open-beside__title";
-    item.alone = document.createElement("a");
-    item.alone.className = "open-beside__action";
+    bar.appendChild(item.title);
+    item.copy = tool(item, "button", "Copy this page's address", "M10 14a4 4 0 0 0 6 .4l3-3a4 4 0 0 0-5.7-5.7l-1.2 1.2M14 10a4 4 0 0 0-6-.4l-3 3a4 4 0 0 0 5.7 5.7l1.2-1.2", "Copy link");
+    item.copy.setAttribute("data-open-beside-copy", "");
+    item.copy.addEventListener("click", function () { copyLink(item); });
+    item.alone = tool(item, "a", "Open alone", "M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7");
     item.alone.setAttribute("data-open-beside-alone", "");
-    item.alone.textContent = "Open alone";
     item.alone.href = address;
     item.alone.addEventListener("click", function (event) {
       if (stacking()) {
@@ -235,16 +360,9 @@
       leaving = true;
       tellHistory("paneAlone", item.frame);
     });
-    item.closer = document.createElement("button");
-    item.closer.type = "button";
-    item.closer.className = "open-beside__action";
+    item.closer = tool(item, "button", "Close", "M6 6l12 12M18 6L6 18");
     item.closer.setAttribute("data-open-beside-close", "");
-    item.closer.textContent = "Close";
     item.closer.addEventListener("click", function () { closeItem(item); });
-    bar.appendChild(item.title);
-    bar.appendChild(item.alone);
-    bar.appendChild(item.closer);
-    item.bar = bar;
     item.note = document.createElement("p");
     item.note.className = "open-beside__note";
     item.note.hidden = true;
@@ -259,6 +377,8 @@
   // Starts loading a page. kind: "open" for a reader's click, "restore" for a
   // page the last main page left open. from: the stacked frame it was clicked in.
   function load(item, address, kind, from) {
+    hideLink(item);
+    item.moving = false;
     item.alone.href = address;
     markSource();
     var fresh = !item.frame;
@@ -374,11 +494,14 @@
     var address = null;
     var name = "";
     var readable = true;
+    var moved = false;
     try {
       var at = frame.contentWindow.location;
       if (at.href === "about:blank") return;
       address = at.pathname + at.search + at.hash;
       name = frame.contentDocument.title || "";
+      var entry = frame.contentWindow.performance.getEntriesByType("navigation")[0];
+      moved = !!entry && entry.type === "back_forward";
       // The worker's not-on-device page (instant_taps) is the same failure as the browser's error page.
       if (frame.contentDocument.querySelector("[data-offline-missing]")) readable = false;
     } catch (error) {
@@ -414,6 +537,7 @@
     }
     item.address = address;
     item.alone.href = address;
+    keepTrail(item, address, moved);
     markSource();
     if (stacking()) {
       fullHeight(item);

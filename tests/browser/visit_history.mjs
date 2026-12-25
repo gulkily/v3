@@ -275,6 +275,17 @@ try {
   await paneShows('/threads/thread-zenmemes-rules');
   pane = await visitsOn(desk);
   assert.deepEqual(pane.at(-1), ['/threads/thread-zenmemes-rules', '/threads/root-001', true], 'a link in the pane follows the pane');
+  // Back and Forward in the pane's toolbar move between visits and add none.
+  const paneAt = await desk.evaluate(() => document.querySelector('.open-beside__frame').contentWindow.location.pathname);
+  const back = desk.locator('.open-beside__bar [aria-label="Back"]');
+  {
+    const visitsBefore = (await visitsOn(desk)).length;
+    await back.click();
+    await desk.waitForFunction(at => { const frame = document.querySelector('.open-beside__frame'); return frame.contentWindow.location.pathname !== at && frame.contentDocument.readyState === 'complete'; }, paneAt);
+    await desk.locator('.open-beside__bar [aria-label="Forward"]').click();
+    await desk.waitForFunction(at => { const frame = document.querySelector('.open-beside__frame'); return frame.contentWindow.location.pathname === at && frame.contentDocument.readyState === 'complete' && document.querySelector('.open-beside__bar [aria-label="Forward"]').getAttribute('aria-disabled') === 'true'; }, paneAt);
+    assert.equal((await visitsOn(desk)).length, visitsBefore, 'the toolbar adds no visit');
+  }
   // The main page still grows its own branch: the main cursor was not moved by the pane.
   await desk.goto(beside.base + '/threads/root-001');
   await settle(desk);
