@@ -16,6 +16,16 @@ use PDO;
 final class ToolsPageSupport
 {
     /**
+     * Tools whose page the Tools page fetches before the click (next_page_prefetch.js), slowest
+     * first. The rest answer no-store, so a copy can't be kept: they are requested on hover.
+     */
+    public const FETCH_AHEAD = [
+        'codebase', 'activity', 'backlog', 'docs', 'forte', 'agent-prompts', 'fastmod', 'tag-unlocks', 'backup',
+        'feature-flags', 'history', 'operations', 'preferences', 'sqlite', 'outbox', 'bookmarklets',
+        'sign-in-check', 'offline-reading', 'visitor-statistics',
+    ];
+
+    /**
      * The launcher's groups, in order, by who uses the tools. Each key is also
      * the group heading's `data-shape` hook.
      *

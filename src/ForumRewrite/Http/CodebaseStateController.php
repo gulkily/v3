@@ -11,6 +11,7 @@ use ForumRewrite\SiteConfig;
 use ForumRewrite\Support\ByteSize;
 use ForumRewrite\Support\ExecutionLock;
 use ForumRewrite\Support\OperatorStatusCollector;
+use ForumRewrite\Support\RequestTiming;
 use ForumRewrite\Tools\ToolsPageSupport;
 use PDO;
 
@@ -60,7 +61,7 @@ final class CodebaseStateController
                 'admins' => ToolsPageSupport::fetchSeedApprovedUsers($this->routeServices->pdo()),
                 'sitePack' => self::sitePackState(),
                 'recentRebuilds' => self::rebuildLines((new \ForumRewrite\ReadModel\RebuildLog($this->databasePath))->entries(20)),
-                'slowPages' => self::slowPageLines(\ForumRewrite\Support\RequestTiming::slowPages($this->projectRoot, 20)),
+                'slowPages' => self::slowPageLines(RequestTiming::slowPages($this->projectRoot, 20)),
             ],
             'System status',
             'tools',
@@ -160,14 +161,14 @@ final class CodebaseStateController
      */
     private function collectState(): array
     {
-        $snapshot = $this->operatorStatus()->collect();
+        $snapshot = RequestTiming::measure('status_collect', fn () => $this->operatorStatus()->collect());
         $readModel = $snapshot['read_model'];
         $rowCounts = [];
 
         if ($readModel['database_exists']) {
             try {
                 $pdo = $this->routeServices->pdo();
-                $rowCounts = $this->readModelRowCounts($pdo);
+                $rowCounts = RequestTiming::measure('status_rows', fn () => $this->readModelRowCounts($pdo));
             } catch (\Throwable) {
                 $rowCounts = [];
             }
@@ -180,14 +181,16 @@ final class CodebaseStateController
             $overallStatus = 'configuration issue';
         }
 
+        $appCommit = $this->codebaseGitValue(['rev-parse', '--verify', 'HEAD']);
+
         return [
             'overall_status' => $overallStatus,
-            'app_version' => $this->codebaseGitValue(['rev-parse', '--verify', 'HEAD']),
+            'app_version' => $appCommit,
             'codebase' => [
-                'Commit' => $this->codebaseGitValue(['rev-parse', '--verify', 'HEAD']),
+                'Commit' => $appCommit,
                 'Branch' => $this->codebaseGitValue(['symbolic-ref', '--quiet', '--short', 'HEAD'], 'detached or unavailable'),
                 'Latest commit' => $this->codebaseGitValue(['log', '-1', '--format=%cI%x20%s']),
-                'Working tree' => $this->codebaseGitValue(['status', '--porcelain', '--untracked-files=normal'], 'unavailable', 'clean', true),
+                'Working tree' => RequestTiming::measure('status_worktree', fn () => $this->codebaseGitValue(['status', '--porcelain', '--untracked-files=normal'], 'unavailable', 'clean', true)),
             ],
             'repository' => [
                 'root_label' => basename($this->repositoryRoot),
@@ -216,8 +219,8 @@ final class CodebaseStateController
                 'stale_commit_sha' => $readModel['stale_commit_sha'],
                 'row_counts' => $rowCounts,
             ],
-            'sizes' => $this->sizes(),
-            'downloads' => $this->downloads(),
+            'sizes' => RequestTiming::measure('status_sizes', fn () => $this->sizes()),
+            'downloads' => RequestTiming::measure('status_downloads', fn () => $this->downloads()),
         ];
     }
 

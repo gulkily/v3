@@ -103,8 +103,12 @@ final class PlatformDocsCatalog
         ];
     }
 
-    /** Discover from the deployed source tree, without a separately maintained catalog. */
-    public static function inventory(string $projectRoot, bool $fresh = false): array
+    /**
+     * Discover from the deployed source tree, without a separately maintained catalog.
+     * With $contents false no document is opened: title, summary, text and hash are empty, and the
+     * rest is enough for counts(). Reading them all takes seconds on a cold disk.
+     */
+    public static function inventory(string $projectRoot, bool $fresh = false, bool $contents = true): array
     {
         if (!$fresh && isset(self::$snapshots[$projectRoot])) {
             return self::$snapshots[$projectRoot];
@@ -132,7 +136,7 @@ final class PlatformDocsCatalog
             }
             $size = filesize($resolved);
             $readable = $size !== false && $size <= self::MAX_DOCUMENT_BYTES;
-            $text = $readable && strtolower(pathinfo($path, PATHINFO_EXTENSION)) !== 'pdf' ? (string) file_get_contents($resolved) : '';
+            $text = $contents && $readable && strtolower(pathinfo($path, PATHINFO_EXTENSION)) !== 'pdf' ? (string) file_get_contents($resolved) : '';
             $text = mb_scrub($text, 'UTF-8');
             preg_match('/^#\s+(.+)$/m', $text, $heading);
             $group = str_starts_with($path, 'docs/plans/') ? 'Plans and history'
@@ -140,7 +144,7 @@ final class PlatformDocsCatalog
             $category = self::categorySlug($curated[$path]['category'] ?? (str_contains($path, '/') ? explode('/', $path)[1] : 'Project'));
             $entries[] = [
                 'path' => $path,
-                'title' => $curated[$path]['title'] ?? trim($heading[1] ?? basename($path)),
+                'title' => $curated[$path]['title'] ?? ($contents ? trim($heading[1] ?? basename($path)) : ''),
                 'category' => $category,
                 'categoryLabel' => $labels[$category] ?? ucfirst(str_replace('-', ' ', $category)),
                 'description' => $curated[$path]['description'] ?? '',
@@ -150,7 +154,7 @@ final class PlatformDocsCatalog
                 'href' => self::routeForPath($path),
                 'available' => $readable,
                 'text' => $text,
-                'hash' => hash_file('sha256', $resolved),
+                'hash' => $contents ? hash_file('sha256', $resolved) : '',
                 'format' => strtolower(pathinfo($path, PATHINFO_EXTENSION)),
             ];
         }

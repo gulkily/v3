@@ -10,7 +10,7 @@
       <ul class="tool-launcher-list">
 <?php foreach ($groupTools as $toolPage): ?>
         <li class="tool-launcher-item" data-tone="<?= $e($toolPage['tone']) ?>">
-          <a class="tool-launcher-button" href="<?= $e($toolPage['href']) ?>"><?= $e($toolPage['label']) ?></a>
+          <a class="tool-launcher-button" href="<?= $e($toolPage['href']) ?>"<?php if (($ahead = array_search($toolPage['key'], \ForumRewrite\Tools\ToolsPageSupport::FETCH_AHEAD, true)) !== false): ?> data-prefetch-ahead="<?= $ahead ?>"<?php endif; ?>><?= $e($toolPage['label']) ?></a>
         </li>
 <?php endforeach; ?>
       </ul>

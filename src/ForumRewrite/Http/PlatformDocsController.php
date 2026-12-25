@@ -25,10 +25,11 @@ final class PlatformDocsController
             $entries,
         ), PlatformDocsCatalog::topics());
 
-        $inventory = PlatformDocsCatalog::inventory($this->projectRoot);
+        $isResults = $searchShell || array_intersect_key($query, array_flip(['q', 'folder', 'category', 'group', 'page'])) !== [];
+        // The landing view only counts documents, so it opens none.
+        $inventory = PlatformDocsCatalog::inventory($this->projectRoot, contents: $isResults);
         $matches = PlatformDocsCatalog::search($inventory, $query);
         $page = max(1, min((int) ($query['page'] ?? 1), max(1, (int) ceil(count($matches) / PlatformDocsCatalog::PAGE_SIZE))));
-        $isResults = $searchShell || array_intersect_key($query, array_flip(['q', 'folder', 'category', 'group', 'page'])) !== [];
         // The landing view carries an empty results shell for the browser to fill.
         $library = $isResults && !$searchShell ? array_slice($matches, ($page - 1) * PlatformDocsCatalog::PAGE_SIZE, PlatformDocsCatalog::PAGE_SIZE) : [];
         $counts = PlatformDocsCatalog::counts($inventory);
