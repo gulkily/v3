@@ -65,3 +65,17 @@ Feedback: PF-20261111-B25
 - Notes:
   - Limitation: on a compact card where the owner row is the whole control row, the feedback line hides with the row after a refusal. The server's message then isn't visible there; a thread page shows it.
 - Retrospective stage-work assessment: 0.05.
+
+## Stage 5 - Production check and records
+
+**Original estimate: 0.10** (unchanged)
+
+- Changes:
+  - `docs/concepts/high_traffic_mode.md`: viewer controls are shared markup, shown before paint; refusal forgets operator status.
+  - `docs/concepts/browser_keychain.md`: remembered approval and operator status beside the active key.
+  - `docs/feedback/items/PF-20261111-B25.txt`: `Workflow: blocked` (deployment pending), evidence of the reproduction, dated note.
+- Verification:
+  - Smoke set (`./v3 test`): 530 run; the five `LocalAppSmokeTest` failures it found are fixed (see Stage 1 correction), and `LocalAppSmokeTest` then passed 173/173. Full suite not run.
+  - Pending after merge and deploy: fetch thread-20261225045616-dd097538 with and without a session cookie, confirm `x-v3-high-traffic: hit` and identical bytes; Ilya opens "…" in Firefox on desktop and iPhone, sees Format, switches the post to Markdown.
+- Notes:
+  - Status: pending deploy. On success, move PF-20261111-B25 to `done`.
