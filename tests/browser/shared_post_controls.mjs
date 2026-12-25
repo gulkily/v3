@@ -72,6 +72,36 @@ try {
     }
     await context.close();
   }
+  // A refusal for authority forgets the stale operator status and shows the message.
+  {
+    const { storage, html } = page({ storage: key, operator: true });
+    const context = await browser.newContext();
+    await context.route('https://forum.test/', route => route.fulfill({ contentType: 'text/html', body: html }));
+    await context.addInitScript(values => { for (const [k, v] of Object.entries(values)) localStorage.setItem(k, v); }, storage);
+    const tab = await context.newPage();
+    await tab.goto('https://forum.test/');
+    await tab.evaluate(() => {
+      window.forgotten = 0;
+      window.ForumMemberApproval = { forgetOperator() { window.forgotten++; document.documentElement.removeAttribute('data-operator'); } };
+      window.ForumBrowserSigning = { async submitSignedPostFormat() { return { ok: false, error: 'Only the post author or an approved operator can change its format.' }; } };
+    });
+    await tab.addScriptTag({ content: await readFile('public/assets/post_retraction.js', 'utf8') });
+    await tab.locator(`article[data-post-id="p-${other}"] [data-action="switch-post-format"]`).click();
+    await tab.waitForFunction(() => window.forgotten === 1);
+    // The click closed the menus, so compare the controls' own display, not visibility.
+    const shown = id => tab.locator(`article[data-post-id="${id}"] [data-action="retract-post"]`).evaluate(el => getComputedStyle(el).display !== 'none');
+    assert.equal(await shown(`p-${other}`), false);
+    assert.equal(await shown(`p-${mine}`), true);
+    // Any other failure keeps the status.
+    await tab.evaluate(() => {
+      document.documentElement.setAttribute('data-operator', '');
+      window.ForumBrowserSigning = { async submitSignedPostFormat() { return { ok: false, error: 'Network error' }; } };
+    });
+    await tab.locator(`article[data-post-id="p-${other}"] [data-action="switch-post-format"]`).evaluate(el => el.click());
+    await tab.waitForTimeout(100);
+    assert.equal(await tab.evaluate(() => window.forgotten), 1);
+    await context.close();
+  }
   console.log('shared post controls: ok');
 } finally {
   await browser.close();
