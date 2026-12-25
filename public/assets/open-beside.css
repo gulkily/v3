@@ -141,47 +141,90 @@
   display: flex;
   flex: 0 0 auto;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.15rem;
   margin: 0;
-  padding: 0.4rem 0.5rem 0.4rem 0.9rem;
+  padding: 0.35rem 0.5rem;
   font-size: 0.85rem;
 }
 
 .open-beside__title {
   flex: 1 1 auto;
+  margin-inline: 0.4rem;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-/* `.open-beside` in the selector outranks themes' general button and link
-   styling, so both actions look alike in every theme. */
+/* The bar's buttons look alike in every theme: icons in the bar's own ink. Themes
+   shape their buttons with long :not() lists (pills, drop shadows, capitals)
+   that no short selector outranks, hence the !important. */
 .open-beside .open-beside__bar .open-beside__action {
+  display: inline-flex !important;
   flex: 0 0 auto;
-  width: auto;
-  min-width: 0;
-  min-height: 0;
-  margin: 0;
-  padding: 0.15rem 0.5rem;
-  border: 1px solid var(--line, currentColor);
-  border-radius: 4px;
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  line-height: 1.3;
-  text-decoration: none;
-  box-shadow: none;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
+  width: auto !important;
+  min-width: 1.75rem !important;
+  min-height: 1.75rem !important;
+  margin: 0 !important;
+  padding: 0 0.35rem !important;
+  border: 0 !important;
+  outline: 0 !important;
+  border-radius: 6px !important;
+  background: transparent !important;
+  color: inherit !important;
+  font: inherit !important;
+  letter-spacing: normal !important;
+  text-decoration: none !important;
+  text-shadow: none !important;
+  text-transform: none !important;
+  white-space: nowrap;
+  box-shadow: none !important;
+  transform: none !important;
   cursor: pointer;
 }
 
-.open-beside .open-beside__bar .open-beside__action:hover {
-  border-color: var(--active-line, currentColor);
+.open-beside .open-beside__bar .open-beside__action svg {
+  flex: 0 0 auto;
+  width: 1.1rem;
+  height: 1.1rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
-.open-beside .open-beside__action:focus-visible {
-  outline: 2px solid var(--active-line, currentColor);
-  outline-offset: 2px;
+.open-beside .open-beside__bar .open-beside__action:hover {
+  background: color-mix(in srgb, currentColor 14%, transparent) !important;
+}
+
+/* Copy link has words, so it is outlined to read as a button. */
+.open-beside .open-beside__bar [data-open-beside-copy] {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 35%, transparent) !important;
+}
+
+.open-beside .open-beside__bar .open-beside__action[aria-disabled="true"] {
+  background: transparent !important;
+  opacity: 0.35;
+  cursor: default;
+}
+
+.open-beside .open-beside__bar .open-beside__action:focus-visible {
+  outline: 2px solid var(--active-line, currentColor) !important;
+  outline-offset: 1px !important;
+}
+
+/* The address, shown to copy by hand where the browser won't copy it. */
+.open-beside .open-beside__link {
+  flex: 1 1 auto;
+  width: auto;
+  min-width: 0;
+  margin: 0;
+  padding: 0.15rem 0.3rem;
+  font: inherit;
 }
 
 .open-beside__frame {
@@ -214,6 +257,7 @@
   color: inherit;
 }
 
+.open-beside__title[hidden],
 .open-beside__note[hidden] {
   display: none;
 }

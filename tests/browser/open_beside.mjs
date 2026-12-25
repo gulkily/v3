@@ -19,7 +19,8 @@ const playwright = await import(process.env.PLAYWRIGHT_MODULE || 'playwright-cor
 // mode off the click navigates. Turning the mode off removes the pane.
 // The Tools page's links open in the pane with the mode off too; that pane is
 // not saved until the mode is turned on, and with no room they navigate.
-// The pane's bar shows the page's title, Open alone and Close; focus stays on
+// The pane's bar has Back, Forward and Reload (the pane's own list of pages), the
+// page's title, Copy link, Open alone and Close; focus stays on
 // the clicked link and the opening is announced. Links inside the pane load
 // in the pane, and so does a reply posted there. Ctrl-click, middle-click,
 // new-tab, download and same-page links are left alone; a link to another
@@ -225,6 +226,56 @@ try {
         const [frame, bar] = await page.evaluate(() => ['.open-beside__frame', '.open-beside__bar'].map(name => { const box = document.querySelector(name).getBoundingClientRect(); return [box.left, box.right]; }));
         assert.deepEqual(frame, bar, 'Forte is as wide as the column');
       }
+    }
+    // The toolbar: Back and Forward move through the pages the pane has shown.
+    {
+      const tool = name => page.locator(`.open-beside__bar [aria-label="${name}"]`);
+      const canMove = async () => [await tool('Back').getAttribute('aria-disabled'), await tool('Forward').getAttribute('aria-disabled')].map(off => off === 'false');
+      const steps = () => page.evaluate(() => history.length);
+      const before = await steps();
+      assert.deepEqual(await canMove(), [true, false], 'after two tools: back only');
+      await tool('Back').click();
+      await paneShows('/tools/preferences/', 'Back shows the first tool');
+      await page.waitForFunction(() => document.querySelector('.open-beside__title').textContent.includes('Preferences'));
+      assert.deepEqual(await canMove(), [false, true], 'at the first page: forward only');
+      await tool('Back').evaluate(button => button.click());
+      await paneShows('/tools/preferences/', 'Back at the start does nothing');
+      await tool('Forward').click();
+      await paneShows('/forte', 'Forward shows the second tool');
+      await page.waitForFunction(() => document.querySelector('.open-beside__title').textContent.includes('Forte'));
+      await page.evaluate(() => { document.querySelector('.open-beside__frame').contentWindow.__old = true; });
+      await tool('Reload').click();
+      await page.waitForFunction(() => { const frame = document.querySelector('.open-beside__frame'); return !frame.contentWindow.__old && frame.contentDocument.readyState === 'complete'; });
+      assert.deepEqual(await canMove(), [true, false], 'a reload adds nothing');
+      assert.equal(await steps(), before, 'the toolbar adds no Back step to the main page');
+      // A new page after going back drops what was ahead.
+      await tool('Back').click();
+      await paneShows('/tools/preferences/');
+      await page.locator('.tool-launcher-button[href="/tools/outbox/"]').click();
+      await paneShows('/tools/outbox/');
+      await page.waitForFunction(() => document.querySelector('.open-beside__title').textContent.includes('Outbox'));
+      assert.deepEqual(await canMove(), [true, false], 'a new page drops the pages ahead');
+      // The browser's own Back moves the pane along the same list.
+      await page.evaluate(() => history.back());
+      await paneShows('/tools/preferences/', 'the browser went back in the pane');
+      await page.waitForFunction(() => document.querySelector('.open-beside__title').textContent.includes('Preferences'));
+      assert.deepEqual(await canMove(), [false, true], 'the browser\'s Back moves within the list');
+      // Copy link: the full address in one click, and by hand where the browser won't.
+      const copy = page.locator('[data-open-beside-copy]');
+      assert.equal(await copy.textContent(), 'Copy link');
+      await page.evaluate(() => Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async text => { window.__copied = text; } } }));
+      await copy.click();
+      await page.waitForFunction(() => document.querySelector('[data-open-beside-copy]').textContent === 'Copied');
+      assert.equal(await page.evaluate(() => window.__copied), on.base + '/tools/preferences/');
+      await page.waitForFunction(() => document.querySelector('[data-open-beside-copy]').textContent === 'Copy link');
+      await page.evaluate(() => Object.defineProperty(navigator, 'clipboard', { configurable: true, value: undefined }));
+      await copy.click();
+      const link = page.locator('.open-beside__link');
+      assert.equal(await link.inputValue(), on.base + '/tools/preferences/', 'the address is shown');
+      assert.equal(await link.evaluate(node => node.selectionEnd - node.selectionStart), (on.base + '/tools/preferences/').length, 'and selected');
+      await toggle.focus();
+      assert.equal(await link.count(), 0, 'leaving it brings the title back');
+      assert.equal(await page.locator('.open-beside__title').isVisible(), true);
     }
     assert.equal(await toggle.getAttribute('aria-pressed'), 'false', 'the mode is still off');
     assert.deepEqual(await saved(), [null, null], 'mode off: the pane is not saved');
