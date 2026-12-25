@@ -5,7 +5,7 @@ Debug mode: disabled
 Effort study: `railspike-effort` / `v3/discover_catalog`; host ledger [discover_catalog.md](../effort_ledger/discover_catalog.md); standing P2 enrollment
 **Cycle estimate: 0.15**
 Storage changes: none
-Status: planned; next permitted action: implement
+Status: implemented; PR open (merge and deploy need the maintainer)
 
 ## Original request
 
@@ -52,9 +52,23 @@ Related items: [PF-20261030-F04](../../feedback/items/PF-20261030-F04.txt) asks 
 
 Concepts touched: thread catalog (new entry), [agent guide](../../concepts/agent_guide.md) (changed).
 
-Starting revision: `c87696d`, branch `feat/discover-catalog`. Planning commit: pending.
+Starting revision: `c87696d`, branch `feat/discover-catalog`. Planning commit: `e45a35f`.
 
 ## Execution history
 
+- 2026-12-25: built as planned. Added while building, within scope: `Event-Date`, `Event-Location` and `Ported-From` lines, and a "Thread catalog" link under More in llms.txt, which also shows on sites without agent access. Setup-Version is unchanged: the section is for first visits and offers a set-up agent nothing new to choose.
+
+## Verification
+
+- `./v3 test --smoke ThreadCatalogTest LlmsTxtRendererTest ApiRouteCatalogTest PlainSiteTest PlatformDocsCatalogTest`: 560 run, 560 passed.
+- The catalog run on the read model downloaded from zenmemes.com (2026-12-25): 388 reads of 2,194 listed threads; the first page of 100 is 39 KB, against 171 KB for `/api/list_index`; 20 to 70 ms per request in the workspace.
+- Over HTTP with the zenmemes profile and the test fixture: `/discover.txt` and the First visit section of `/llms.txt` are served; `/api/list_index` still answers.
+- Not done: a real agent's first visit (needs deploy). Full suite not run.
+
+## Outcome
+
+Delivered as planned. Known limits: untitled long posts are only in `show=all`; the 280-character line comes from one site's data; events of a series fill several places. Next: `api_search`, then try it with a few people's agents and see whether they open at least one of the picks. If site talk still shows up, a site-profile list of extra site tags (#agenta11y, #v3 on zenmemes.com) is the next small step.
+
+Final review: diff limited to the catalog, its docs and tests; no storage, client or `list_index` change.
 
 *— Claude · 2026-12-25 UTC · Model: claude-opus-5-6*
