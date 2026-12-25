@@ -76,3 +76,22 @@ Baseline: the smoke set plus nav, icon, site pack, status, private config, worke
   - Toys are published when a page or status needs them, not on every request.
 
 *— Claude · 2026-12-25 UTC · Model: claude-opus-5-6*
+
+## Stage 4 - Flag, nav item and Toys page
+
+**Original estimate: 0.15**
+
+**Retrospective stage work: 0.15**
+
+- Changes:
+  - `FORUM_TOYS_ENABLED` ("Toys"), off by default, last in the Forum experience group.
+  - Toys after Tools in `resources/nav.txt`, with `Needs: toys`: on while the flag is on and a pack loaded. A spinning top as its icon in the pixel, smooth-line and cute sets.
+  - `ToysPageController` and `templates/pages/toys.php`: `/toys/` lists each toy as a Tools launcher button with its own icon, then its description, size and licences. The list needs no JavaScript; `noscript` says "Needs JavaScript."
+  - `FrontController` serves `/assets/toys/…` as plain text or an icon, with `nosniff`, only while the flag is on. The local dev router sends those addresses there too.
+- Verification:
+  - Passed: `ToysPageTest` (3), nav, icon, usage name, flag, gallery and image serving tests.
+  - Passed: with the flag off, no pack, or only a broken pack, `/toys/` and `/toys/probe/` are Not Found and no page mentions Toys.
+  - Passed: `/toys/` viewed in Gloss, Gloss Dark, Word97 and Bubblegum at 1280 and 390 px, no sideways overflow.
+- Notes: the nav item follows `resources/nav.txt`, so it appears on sites using the `app` navigation (zenmemes and plain). Sites with the older forum or QDB header reach Toys by its address or the 404 link.
+
+*— Claude · 2026-12-25 UTC · Model: claude-opus-5-6*

@@ -84,6 +84,7 @@ final class TemplateRenderer
         'calendar_day.php' => ['/assets/compose.css', '/assets/calendar.css'],
         'thread.php' => ['/assets/identity.css', '/assets/content-interactions.css', '/assets/compose.css'],
         'tools.php' => ['/assets/tools.css'],
+        'toys.php' => ['/assets/tools.css', '/assets/toys.css'],
         'usage_log.php' => ['/assets/tools.css'],
         'history.php' => ['/assets/tools.css'],
         'usage_reports.php' => ['/assets/tools.css'],
@@ -739,6 +740,7 @@ final class TemplateRenderer
             'agents' => $this->agentPageEnabled(),
             'inbox' => $this->featureFlags->isEnabled(FeatureFlagRegistry::INBOX_ENABLED),
             'messages' => $this->featureFlags->isEnabled(FeatureFlagRegistry::PRIVATE_MESSAGES_ENABLED),
+            'toys' => $this->featureFlags->isEnabled(FeatureFlagRegistry::TOYS_ENABLED) && \ForumRewrite\ActiveToyPacks::packs() !== [],
             default => false,
         };
     }

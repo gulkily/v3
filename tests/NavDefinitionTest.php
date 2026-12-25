@@ -31,6 +31,7 @@ final class NavDefinitionTest
         'search' => ['Search', '/search', 'bar', null],
         'about' => ['About', '/about/', 'bar', null],
         'tools' => ['Tools', '/tools/', 'bar', null],
+        'toys' => ['Toys', '/toys/', 'bar', 'toys'],
         'account' => ['Account', '/account/key/', 'menu', null],
         'invite' => ['Invite', '/invites/', 'menu', null],
     ];
@@ -55,7 +56,7 @@ final class NavDefinitionTest
                 FeatureFlagRegistry::AGENT_PROMPT_ENABLED => false,
             ]));
             $items = $renderer->navigationItems(null);
-            $expected = array_filter(self::CONTRACT, static fn (array $row): bool => !in_array($row[3], ['members-only', 'gallery', 'music', 'agents'], true));
+            $expected = array_filter(self::CONTRACT, static fn (array $row): bool => !in_array($row[3], ['members-only', 'gallery', 'music', 'agents', 'toys'], true));
             assertSame(array_keys($expected), array_column($items, 'section'));
             foreach ($items as $item) {
                 [$label, $href, $place] = self::CONTRACT[$item['section']];

@@ -1,0 +1,11 @@
+/* The Toys page (/toys/) and a toy's own page. The list is the Tools launcher's (tools.css). */
+.toys-page .tool-launcher-button img {
+  flex: 0 0 auto;
+  width: 24px;
+  height: 24px;
+}
+
+/* A toy brings its own icon, so the icon themes' empty glyph box is not drawn. */
+:root .toys-page .tool-launcher-list .tool-launcher-button::before {
+  content: none;
+}
