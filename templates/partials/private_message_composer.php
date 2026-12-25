@@ -13,7 +13,6 @@
 <?php endif; ?>
   <form class="stack" data-private-message-form>
     <label>
-      <?= ($compact ?? false) ? '' : 'Message' ?>
       <textarea name="plaintext" rows="<?= ($compact ?? false) ? '1' : '3' ?>" maxlength="65536" aria-label="Message to <?= $e($recipientLabel) ?>" placeholder="Write a message…" required></textarea>
     </label>
     <div class="private-message-actions">
@@ -25,9 +24,6 @@
 <?php endif; ?>
     </div>
   </form>
-<?php if (!($compact ?? false)): ?>
-  <p class="meta" data-role="private-message-encryption-note">Only you and <?= $e($recipientLabel) ?> can read these, on your approved devices.</p>
-<?php endif; ?>
   <p class="meta" data-role="private-message-feedback" role="status" aria-live="polite" hidden></p>
   <button type="button" data-role="private-message-send-retry" hidden>Check previous send</button>
 <?php if ($compact ?? false): ?>
