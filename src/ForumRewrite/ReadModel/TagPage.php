@@ -100,16 +100,12 @@ final class TagPage
      */
     private static function base(string|array $tags): array
     {
-        $board = ThreadKeysetPage::listJson('threads.board_tags_json');
-        $labels = ThreadKeysetPage::listJson('threads.thread_labels_json');
         $sql = ThreadKeysetPage::listedRootsSql();
         $params = [];
         foreach (array_values(array_unique(array_map('strtolower', (array) $tags))) as $index => $tag) {
             $param = $index === 0 ? 'tag' : 'tag' . $index;
             $params[$param] = $tag;
-            $sql .= "
-            AND (EXISTS (SELECT 1 FROM json_each($board) WHERE type = 'text' AND lower(value) = :$param)
-              OR EXISTS (SELECT 1 FROM json_each($labels) WHERE type = 'text' AND lower(value) = :$param))";
+            $sql .= ' AND ' . ThreadKeysetPage::carriesTagSql($param);
         }
         return [$sql, $params];
     }

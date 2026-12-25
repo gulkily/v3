@@ -81,6 +81,11 @@ own intake snapshot under protocol P2.
   rules in CONTRIBUTING.md. Keep the index current on new, hidden and
   retracted posts, consistent with the
   [retraction simplification handoff](retraction_simplification_handoff.md).
+- [x] **6. Match tags and labels.**
+  **Estimate: 0.08**
+  A thread also matches when a whole tag or label equals the query, with or
+  without a leading #. Requested on ZenMemes 2026-12-25 (PF-20261225-F01).
+  - _Built 2026-12-25 as the [search tags one-shot](search_tags/search_tags_one_shot.md); awaiting review and deployment._
 
 ## Open questions
 

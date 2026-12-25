@@ -25,13 +25,13 @@ final class BoardSearchTest
         return [$app, $pdo, $database];
     }
 
-    private function thread(PDO $pdo, string $id, string $activity, ?string $subject, string $body, string $tags = '[]'): void
+    private function thread(PDO $pdo, string $id, string $activity, ?string $subject, string $body, string $tags = '[]', string $labels = '[]'): void
     {
         static $sequence = 1000;
         $pdo->prepare("INSERT INTO posts (post_id,created_at,thread_id,subject,body,board_tags_json,sequence_number) VALUES (?, ?, ?, ?, ?, ?, ?)")
             ->execute([$id, $activity, $id, $subject, $body, $tags, $sequence++]);
-        $pdo->prepare("INSERT INTO threads (root_post_id,root_post_created_at,last_activity_at,subject,body_preview,reply_count,last_post_id,board_tags_json,thread_labels_json) VALUES (?, ?, ?, ?, ?, 0, ?, ?, '[]')")
-            ->execute([$id, $activity, $activity, $subject, substr($body, 0, 40), $id, $tags]);
+        $pdo->prepare("INSERT INTO threads (root_post_id,root_post_created_at,last_activity_at,subject,body_preview,reply_count,last_post_id,board_tags_json,thread_labels_json) VALUES (?, ?, ?, ?, ?, 0, ?, ?, ?)")
+            ->execute([$id, $activity, $activity, $subject, substr($body, 0, 40), $id, $tags, $labels]);
     }
 
     private function render(Application $app, string $url): string
@@ -74,6 +74,51 @@ final class BoardSearchTest
                 assertStringNotContains('href="/threads/' . $excluded . '"', $html);
             }
             assertStringNotContains('rel="next"', $html);
+        } finally { @unlink($database); }
+    }
+
+    public function testMatchesWholeTagsAndLabelsWithOrWithoutHash(): void
+    {
+        [$app, $pdo, $database] = $this->environment();
+        try {
+            $this->thread($pdo, 'both-hit', '2026-10-09', 'About zebratag', 'zebratag', '["zebratag"]', '["zebratag"]');
+            $this->thread($pdo, 'board-hit', '2026-10-08', 'Plain title', 'Plain body', '["general","zebratag"]');
+            $this->thread($pdo, 'label-hit', '2026-10-07', null, 'Plain body', '["general"]', '["ZebraTag"]');
+            $this->thread($pdo, 'hash-text', '2026-10-06', 'Plain title', 'see #zebratag there');
+            $this->thread($pdo, 'longer-tag', '2026-10-05', 'Plain title', 'Plain body', '["zebratags"]', '["azebratag"]');
+            $this->thread($pdo, 'malformed', '2026-10-05', 'Plain title', 'Plain body', '"zebratag"', 'zebratag');
+            $this->thread($pdo, 'retracted-tag', '2026-10-05', 'Plain title', 'Plain body', '["zebratag"]');
+            $pdo->exec("UPDATE threads SET retracted_at = '2026-10-06' WHERE root_post_id = 'retracted-tag'");
+            $this->thread($pdo, 'bootstrap-tag', '2026-10-05', 'Plain title', 'Plain body', '["identity","zebratag"]');
+
+            foreach (['zebratag', '#zebratag', ' #ZEBRATAG '] as $term) {
+                assertSame(['both-hit', 'board-hit', 'label-hit', 'hash-text'], $this->ids(ThreadSearchPage::page($pdo, $term)), $term);
+            }
+            // Part of a tag finds only text, and a tag beside other words is still one literal phrase.
+            assertSame(['both-hit', 'hash-text'], $this->ids(ThreadSearchPage::page($pdo, 'zebrat')));
+            assertSame([], $this->ids(ThreadSearchPage::page($pdo, 'plain zebratag')));
+            assertSame(['hash-text'], $this->ids(ThreadSearchPage::page($pdo, '#')));
+            assertSame(1, ThreadSearchPage::pageOf($pdo, '#zebratag', 'label-hit'));
+            assertSame(null, ThreadSearchPage::pageOf($pdo, '#zebratag', 'longer-tag'));
+
+            $html = $this->render($app, '/search?q=%23zebratag');
+            assertStringContains('value="#zebratag"', $html);
+            assertStringContains('href="/threads/label-hit"', $html);
+            assertStringNotContains('href="/threads/longer-tag"', $html);
+        } finally { @unlink($database); }
+    }
+
+    public function testTagMatchesPageLikeTextMatches(): void
+    {
+        [$app, $pdo, $database] = $this->environment();
+        try {
+            for ($i = 0; $i < 30; $i++) {
+                $this->thread($pdo, sprintf('tagged-%03d', $i), '2026-09-01', 'Plain title', 'Plain body', '[]', '["zebratag"]');
+            }
+            assertStringContains('rel="next" href="/search?q=%23zebratag&amp;page=2"', $this->render($app, '/search?q=%23zebratag'));
+            $second = $this->render($app, '/search?q=%23zebratag&page=2');
+            assertSame(5, substr_count($second, 'class="thread-row"'));
+            assertStringContains('rel="prev" href="/search?q=%23zebratag"', $second);
         } finally { @unlink($database); }
     }
 
