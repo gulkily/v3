@@ -18,7 +18,8 @@ Feedback: PF-20261111-B25
   - New `WriteApiSmokeTest::testAuthStatusReportsOperatorForApprovedSessions`: operator gets `operator=1`, approved member `operator=0`, signed-out viewer no line. Passed.
 - Notes:
   - Cost: `currentOperator` runs two `git` commands, only for approved viewers who are active operators. The browser calls `/api/auth_status` only while its status is unknown (with backoff), not on every page, so no timing regression on page loads.
-- Retrospective stage-work assessment: 0.06.
+  - Correction after Stage 4: the smoke set found five `LocalAppSmokeTest` cases comparing `/api/auth_status` to `status=authenticated` exactly. They now accept the `operator=` line. No other code reads that response's body. `./v3 test LocalAppSmokeTest`: 173 passed.
+- Retrospective stage-work assessment: 0.07.
 
 ## Stage 2 - Browser remembers operator status
 
