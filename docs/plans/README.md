@@ -9,6 +9,7 @@ workflow meaning. Missing steps are not reconstructed. Standalone assessments,
 checklists, and proposals remain at the top level or in the collections below.
 
 ## Awaiting review before merge
+- [Close button on backlog items](backlog_close_button/backlog_close_button_one_shot.md) — one-shot: an operator closes an in-progress or waiting backlog item from its page. No storage changes (Dec 2026).
 - ["Meditate…" loading indicator](meditate_indicator/meditate_indicator_one_shot.md) — one-shot with approval: Pollyanna's "Meditate…" label when a link is tapped and "Ready." once the page has loaded, behind a flag. Plan written, awaiting approval (Dec 2026).
 - [Beside stack](beside_stack/beside_stack_one_shot.md) — one-shot: with the Beside stack flag on, pages opened beside stack at the bottom of the right column and lists open on the left (PF-20261224-F12).
 - [Theme menu stays open](theme_menu_stays_open/theme_menu_stays_open_one_shot.md) — one-shot: choosing a theme leaves the theme menu open, so you can click through themes (PF-20261224-F08).
