@@ -66,8 +66,14 @@ $firstLine = static function (string $body): string {
 <?php else: ?>
     <div class="thread-rows">
 <?php foreach ($approvedReplies as $post): ?>
+<?php
+    // Open the thread at the reply, as Recent does; a reply with no thread keeps its own page.
+    $replyThreadId = trim((string) ($post['thread_id'] ?? ''));
+    $replyHref = $replyThreadId === '' ? '/posts/' . rawurlencode((string) $post['post_id'])
+        : '/threads/' . rawurlencode($replyThreadId) . '#post-' . rawurlencode((string) $post['post_id']);
+?>
       <article class="thread-row">
-        <h3 class="thread-row__title"><a href="/posts/<?= $e($post['post_id']) ?>"><?= $e($firstLine((string) ($post['body'] ?? ''))) ?></a></h3>
+        <h3 class="thread-row__title"><a href="<?= $e($replyHref) ?>"><?= $e($firstLine((string) ($post['body'] ?? ''))) ?></a></h3>
         <p class="meta thread-row__meta"><?= $rowMeta($post) ?></p>
       </article>
 <?php endforeach; ?>

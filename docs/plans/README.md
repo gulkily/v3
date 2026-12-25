@@ -9,6 +9,7 @@ workflow meaning. Missing steps are not reconstructed. Standalone assessments,
 checklists, and proposals remain at the top level or in the collections below.
 
 ## Awaiting review before merge
+- [Profile reply links open the thread](profile_reply_links/profile_reply_links_one_shot.md) — one-shot: replies on a person's page open their thread at the reply (PF-20261225-F25).
 - [Beside stack](beside_stack/beside_stack_one_shot.md) — one-shot: with the Beside stack flag on, pages opened beside stack at the bottom of the right column and lists open on the left (PF-20261224-F12).
 - [Theme menu stays open](theme_menu_stays_open/theme_menu_stays_open_one_shot.md) — one-shot: choosing a theme leaves the theme menu open, so you can click through themes (PF-20261224-F08).
 - [The beside pane looks like the page](beside_pane_style/beside_pane_style_one_shot.md) — one-shot: the pane is a second column of cards with no frame of its own, and Tools marks the open button (Dec 2026).
