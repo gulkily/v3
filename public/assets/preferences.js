@@ -46,6 +46,8 @@
   // reloads so every setting shows its default from first paint.
   function resetAll() {
     var themeKey = keys.themeKey;
+    // Closed first: an open pane saves itself a moment after it changes, which could land after the removal.
+    if (window.forumOpenBeside) window.forumOpenBeside.set(false);
     prefs.storedKeys().forEach(function (key) {
       if (!key || !themeKey) return;
       if (key === themeKey || key.indexOf(keys.pageExitPrefix) === 0

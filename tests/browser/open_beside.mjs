@@ -145,7 +145,9 @@ try {
   const paneBox = () => page.evaluate(() => {
     const pane = document.querySelector('[data-open-beside-pane]');
     if (!pane || pane.hidden) return null;
-    const box = pane.getBoundingClientRect(); const main = document.querySelector('.main').getBoundingClientRect();
+    // The visible column: the pane itself reaches one gutter further on each side.
+    const outer = pane.getBoundingClientRect(); const bar = pane.querySelector('.open-beside__bar').getBoundingClientRect();
+    const box = { left: bar.left, right: bar.right, width: bar.width, top: outer.top, bottom: outer.bottom }; const main = document.querySelector('.main').getBoundingClientRect();
     return { left: box.left, right: box.right, top: box.top, bottom: box.bottom, width: box.width, mainRight: main.right, window: document.documentElement.clientWidth, viewport: innerHeight };
   });
   // The pane's page, once it has loaded.
@@ -204,6 +206,24 @@ try {
         const card = page.frameLocator('.open-beside__frame').locator('.tools-nav-card');
         assert.equal(await card.count(), 1);
         assert.equal(await card.isVisible(), false, 'the pane\'s tools page has no Tools buttons');
+        // The pane is a second column: same first line, same edges, nothing painted between.
+        const look = await page.evaluate(() => {
+          const frame = document.querySelector('.open-beside__frame');
+          const at = frame.getBoundingClientRect();
+          const inner = frame.contentDocument.querySelector('.main .card').getBoundingClientRect();
+          const bar = document.querySelector('.open-beside__bar').getBoundingClientRect();
+          const left = document.querySelector('.main .card').getBoundingClientRect();
+          return { firstLine: bar.top - left.top, leftEdge: at.left + inner.left - bar.left, rightEdge: at.left + inner.right - bar.right,
+            backdrop: frame.contentWindow.getComputedStyle(frame.contentDocument.body, '::before').display,
+            marked: Array.from(document.querySelectorAll('.tool-launcher-button[aria-current]')).map(link => link.pathname) };
+        });
+        for (const edge of ['firstLine', 'leftEdge', 'rightEdge']) assert.ok(Math.abs(look[edge]) <= 1, `${edge} is off by ${look[edge]}px`);
+        assert.equal(look.backdrop, 'none', 'the main page\'s background shows through');
+        assert.deepEqual(look.marked, [path], 'the button of the open page is marked');
+      } else {
+        // Forte draws its own window: the frame itself keeps to the column.
+        const [frame, bar] = await page.evaluate(() => ['.open-beside__frame', '.open-beside__bar'].map(name => { const box = document.querySelector(name).getBoundingClientRect(); return [box.left, box.right]; }));
+        assert.deepEqual(frame, bar, 'Forte is as wide as the column');
       }
     }
     assert.equal(await toggle.getAttribute('aria-pressed'), 'false', 'the mode is still off');

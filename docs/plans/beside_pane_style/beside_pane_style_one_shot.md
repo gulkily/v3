@@ -4,11 +4,11 @@ Cycle: `v3/beside_pane_style`; Mode: one-shot; Record/index: this file, [plans i
 Debug mode: enabled ([log](beside_pane_style_debug_log.md); project `.railspike_debug_on` marker present)
 Effort study: `railspike-effort` / `v3/beside_pane_style`, standing enrollment under protocol P2, reference R1 ([ledger](../effort_ledger/beside_pane_style.md))
 
-**Cycle estimate: 0.12**
+**Cycle estimate: 0.12** (retrospective 0.15)
 
 Storage changes: none.
 
-Status: in progress. Next action: implement and verify.
+Status: technically complete on its branch. Next action: maintainer merges, deploys and tries it.
 
 ## Request and authorization
 
@@ -45,5 +45,24 @@ Starting revision and branch: `14635d032`, `fix/beside_pane_style`.
 ## Study history
 
 - 2026-12-25T03:49Z intake: projection **0.12**, scope v1, R1, P2, single Claude rater; not pristine (code read before scoring).
+- 2026-12-25T04:08Z closeout: retrospective **0.15**, scope unchanged. Maintainer fit and acceptance pending.
+
+*— Claude · 2026-12-25 UTC · Model: claude-opus-5-6*
+
+## Result
+
+Planning commit: `3503ffa0c`. Implementation commit: the one that contains this section.
+
+Delivered as planned, plus:
+
+- Bubblegum and Spearmint draw a strip across the top of a card; the bar's row sits below it. Bubblegum's Tools buttons have their own mark.
+- Forte and Browser check have their own window and layout, so the pane keeps their frame to the column. They keep their own look.
+- Reset all in Preferences closes the pane first. An open stack could save itself just after the reset and come back; the new layout made that old race easier to hit.
+
+Checks, all in Chromium (Firefox not run):
+- `open_beside.mjs` with new checks (first line and edges within 1px, background shows through, open tool marked, Forte as wide as the column). It failed once in nine runs, at "reload: the main column did not move", and not in seven runs of `main`. Not explained; the change does not touch the main column.
+- `beside_stack.mjs`, `open_beside_offline.mjs`, `tools_beside_fast.mjs`, `preferences.mjs`: passed.
+- Screenshots of Tools with the pane in Gloss, Gloss Dark, Light, Dark, Word97, Chicago, Midnight, Bubblegum, Sticker, Spearmint, Arena, Console, Vapor, Ochre, Engagify, LCD, Underground and Thermal.
+- `./v3 test --smoke PreferencesPageTest`: 532 run, 532 passed. The full suite was not run.
 
 *— Claude · 2026-12-25 UTC · Model: claude-opus-5-6*

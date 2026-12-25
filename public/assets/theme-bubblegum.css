@@ -78,6 +78,11 @@
     var(--panel);
 }
 
+/* The bar over the beside pane is a slim card: its row sits below the title bar. */
+:root[data-theme="bubblegum"] .open-beside .open-beside__bar.card {
+  padding-top: calc(0.4rem + 1.5rem);
+}
+
 :root[data-theme="bubblegum"] .card::before {
   content: "";
   position: absolute;
@@ -651,6 +656,12 @@
 :root[data-theme="bubblegum"] .tools-launcher-page .tool-launcher-button:active {
   background: var(--active-bg);
   color: var(--active-ink);
+}
+
+/* The tool open in the beside pane. */
+:root[data-theme="bubblegum"] .tools-launcher-page .tool-launcher-button[aria-current] {
+  background: rgba(228, 91, 156, 0.22);
+  box-shadow: inset 0 0 0 2px var(--bubblegum-berry);
 }
 
 :root[data-theme="bubblegum"] .tools-launcher-page .tool-launcher-button::before {

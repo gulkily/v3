@@ -357,11 +357,26 @@
         }
         if (window.name === 'forum-open-beside' && window.parent !== window && window.parent.location.origin === location.origin) {
           document.documentElement.setAttribute('data-open-beside-framed', '');
+          // The column is the frame without its two gutters. Measured, because browsers
+          // differ on whether 100vw counts the scrollbar.
+          var measureColumn = function () {
+            document.documentElement.style.setProperty('--beside-column', 'calc(' + window.innerWidth + 'px - 2rem)');
+          };
+          measureColumn();
+          window.addEventListener('resize', measureColumn);
           var framedStyle = document.createElement('style');
           framedStyle.textContent = ':root[data-open-beside-framed] .site-header,:root[data-open-beside-framed] .shell-sky,'
             + ':root[data-open-beside-framed] .reading-margins,:root[data-open-beside-framed] .site-status-bar,'
             + ':root[data-open-beside-framed] .app-version-banner,:root[data-open-beside-framed] .offline-mode-bar,'
-            + ':root[data-open-beside-framed] .tools-nav-card{display:none!important}';
+            + ':root[data-open-beside-framed] .tools-nav-card{display:none!important}'
+            // The pane is a column of the main page (open-beside.css): the main page's
+            // background shows through, and the cards reach the column's edges. The frame is a
+            // gutter wider on each side, which holds the cards' shadows and the scrollbar.
+            + ':root[data-open-beside-framed],:root[data-open-beside-framed] body{background:transparent!important}'
+            + ':root[data-open-beside-framed] body::before,:root[data-open-beside-framed] body::after{display:none!important}'
+            + ':root[data-open-beside-framed] body>.shell{width:min(var(--beside-column),calc(100% - 1rem))!important;'
+            + 'max-width:none!important;margin:0 0 0 1rem!important;padding:1rem 0!important}'
+            + ':root[data-open-beside-framed]:not([data-theme="midnight"]){scrollbar-width:thin;scrollbar-color:var(--line,GrayText) transparent}';
           document.head.appendChild(framedStyle);
         }
       } catch (error) {
