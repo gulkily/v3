@@ -4,11 +4,11 @@ Cycle: `v3/tools_beside_fast`; Mode: one-shot; Record/index: this file, [plans i
 Debug mode: enabled ([log](tools_beside_fast_debug_log.md); project `.railspike_debug_on` marker present)
 Effort study: `railspike-effort` / `v3/tools_beside_fast`, standing enrollment under protocol P2, reference R1 ([ledger](../effort_ledger/tools_beside_fast.md))
 
-**Cycle estimate: 0.15**
+**Cycle estimate: 0.15** (retrospective 0.15)
 
 Storage changes: none.
 
-Status: in progress. Next action: implement and verify.
+Status: technically complete on its branch. Next action: maintainer merges, deploys and tries it.
 
 ## Request and authorization
 
@@ -43,5 +43,26 @@ Starting revision and branch: `fdd39584a`, `perf/tools_beside_fast`.
 ## Study history
 
 - 2026-12-25T03:26Z intake: projection **0.15**, scope v1, R1, P2, single Claude rater; not pristine (code read before scoring).
+- 2026-12-25T03:37Z closeout: retrospective **0.15**, scope unchanged. Maintainer fit and acceptance pending.
+
+*— Claude · 2026-12-25 UTC · Model: claude-opus-5-6*
+
+## Result
+
+Planning commit: `5becd1f3b`. Implementation commit: the one that contains this section. Delivered as planned.
+
+- `tests/browser/tools_beside_fast.mjs` (new, Chromium): passed. With each page held 1.5 s, a click showed System status, Platform Docs, Activity and Preferences in the pane in 161–287 ms.
+- `next_page_prefetch.mjs`, `open_beside.mjs`: passed. Firefox: not run.
+- Docs file listing on the same checkout: 790 ms before, 70 ms after.
+- `./v3 test --smoke` with ToolsRegistry, PlatformDocsCatalog, PlatformDocsStatic, DocsPublication, IndependentDocsPublication and OwaInstantLaunchWorker tests: 574 run, 574 passed. The full suite was not run.
+- Not checked: production, and User Access, LLM Exchanges, Usage Reports and Visitor Statistics as an operator.
+
+Limitations:
+- A click in the first seconds on Tools, before its page has arrived, waits for the server. System status is first in the list for that reason; its own 2–3 s remain.
+- Deploy, Import, Usage Log, User Access, LLM Exchanges, Usage Reports and Browser check are never kept. Hover gives them a head start only; Deploy can still pass a second.
+- A copy can be up to two minutes old, for example right after a deploy.
+- Fast navigation's preload still sends its own request with each click.
+
+Next: read `status_*` in System status's Server-Timing on production to see which step is slow.
 
 *— Claude · 2026-12-25 UTC · Model: claude-opus-5-6*

@@ -735,7 +735,7 @@
   }
 
   // Preferences (preferences.js) switches the mode through here.
-  window.forumOpenBeside = { set: setMode, take: take, takeFramed: takeFramed };
+  window.forumOpenBeside = { set: setMode, take: take, takeFramed: takeFramed, hasRoom: function () { return room() !== null; } };
 
   document.addEventListener("click", function (event) {
     var toggle = event.target && event.target.closest ? event.target.closest("[data-open-beside-toggle]") : null;

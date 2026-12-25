@@ -951,7 +951,7 @@ final class FeatureFlagRegistry
             new FeatureFlagDefinition(
                 self::NEXT_PAGE_PREFETCH_ENABLED,
                 'Next page ahead',
-                'On qdb\'s numbered pages (lists and search), the next page is fetched while you read, so Next opens at once. Off fetches it when Next is clicked.',
+                'On qdb\'s numbered pages (lists and search), the next page is fetched while you read, so Next opens at once. The Tools page does the same for the pages it opens beside it. Off fetches a page when it is clicked.',
                 true,
                 self::NEXT_PAGE_PREFETCH_ENABLED,
                 siteMutable: true,

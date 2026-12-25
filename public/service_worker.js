@@ -359,34 +359,64 @@ async function takeEarlyFetch(request) {
 // before a page has been read. The navigation to it within PREFETCH_KEEP_MS takes it once.
 const PREFETCH_CACHE = CACHE_PREFIX + "prefetch";
 const PREFETCH_KEEP_MS = 10 * 60 * 1000;
-const PREFETCH_LIMIT = 4;
+const PREFETCH_LIMIT = 30;
 const PREFETCH_AT = "X-V3-Prefetched-At";
+const PREFETCH_KEEP = "X-V3-Prefetch-Keep";
+// A write from this browser (a flag switched, a post, sign-out) can change any page: copies
+// fetched before it are not used, and none is fetched until the write has had time to land.
+const PREFETCH_AFTER_WRITE_MS = 3000;
+let lastWriteAt = 0;
 const prefetchesRunning = new Map();
 
 function prefetchFresh(response) {
   const at = Number(response && response.headers.get(PREFETCH_AT));
-  return Number.isFinite(at) && at > 0 && Date.now() - at < PREFETCH_KEEP_MS;
+  const keep = Number(response && response.headers.get(PREFETCH_KEEP)) || PREFETCH_KEEP_MS;
+  return Number.isFinite(at) && at > 0 && at > lastWriteAt && Date.now() - at < keep;
 }
 
-function prefetchPage(href) {
+function prefetchPage(href, keepMs) {
   let url;
   try { url = new URL(href, self.location.origin); } catch (error) { return null; }
   if (url.origin !== self.location.origin || self.navigator.onLine === false) return null;
+  if (Date.now() - lastWriteAt < PREFETCH_AFTER_WRITE_MS) return null;
   url.hash = "";
   if (prefetchesRunning.has(url.href)) return prefetchesRunning.get(url.href);
+  const startedAt = Date.now();
   const running = (async () => {
     const cache = await caches.open(PREFETCH_CACHE);
     if (prefetchFresh(await cache.match(url.href))) return;
     const response = await fetch(url.href, { credentials: "same-origin", headers: { Accept: "text/html" } });
-    if (!keepable(response)) return;
+    if (!keepable(response) || lastWriteAt >= startedAt) return;
     const headers = new Headers(response.headers);
-    headers.set(PREFETCH_AT, String(Date.now()));
+    headers.set(PREFETCH_AT, String(startedAt));
+    if (keepMs > 0) headers.set(PREFETCH_KEEP, String(Math.min(keepMs, PREFETCH_KEEP_MS)));
     await cache.put(url.href, new Response(await response.blob(), { status: response.status, statusText: response.statusText, headers }));
     const kept = await cache.keys();
     for (const request of kept.slice(0, Math.max(0, kept.length - PREFETCH_LIMIT))) await cache.delete(request);
   })().catch(() => {}).finally(() => prefetchesRunning.delete(url.href));
   prefetchesRunning.set(url.href, running);
   return running;
+}
+
+// Several pages ahead (the Tools page): one request at a time, so the server never answers more
+// than one of them at once. A second ask while a list is running adds nothing.
+let prefetchList = null;
+function prefetchPages(hrefs, keepMs) {
+  if (!prefetchList) {
+    prefetchList = (async () => {
+      for (const href of hrefs.slice(0, PREFETCH_LIMIT)) await prefetchPage(href, keepMs);
+    })().finally(() => { prefetchList = null; });
+  }
+  return prefetchList;
+}
+
+// Requests that change something. The deploy page's own checks run on every operator page and
+// change nothing a reader sees, so they don't count.
+function noteWrite(request) {
+  if (request.method === "GET" || request.method === "HEAD") return;
+  const url = new URL(request.url);
+  if (url.origin !== self.location.origin || url.pathname === "/tools/deploy/") return;
+  lastWriteAt = Date.now();
 }
 
 // A prefetch still running is waited for, so a quick click doesn't start a second request.
@@ -770,8 +800,12 @@ self.addEventListener("message", (event) => {
     return;
   }
   if (event.data && event.data.type === "prefetch-page" && typeof event.data.url === "string") {
-    const started = prefetchPage(event.data.url);
+    const started = prefetchPage(event.data.url, Number(event.data.keepMs) || 0);
     if (started) event.waitUntil(started);
+    return;
+  }
+  if (event.data && event.data.type === "prefetch-pages" && Array.isArray(event.data.urls)) {
+    event.waitUntil(prefetchPages(event.data.urls.filter((url) => typeof url === "string"), Number(event.data.keepMs) || 0));
     return;
   }
   if (event.data && event.data.type === "early-fetch" && typeof event.data.url === "string") {
@@ -809,6 +843,7 @@ self.addEventListener("message", (event) => {
   }
 });
 self.addEventListener("fetch", (event) => {
+  noteWrite(event.request);
   if (event.request.mode === "navigate") {
     event.respondWith(networkFirstNavigation(event));
     return;
