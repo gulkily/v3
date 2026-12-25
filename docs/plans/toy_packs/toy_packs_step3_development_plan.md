@@ -4,7 +4,7 @@ Debug mode: enabled
 Effort study: `v3/toy_packs` (standing P2 enrollment) · [ledger](../effort_ledger/toy_packs.md)
 Extended estimates: enabled
 
-Status: Step 3 approved 2026-12-25 (committed and pushed at Ilya's request; Step 4 began 2026-12-25). Step 2 approved 2026-12-25, commit `51c5b06`.
+Status: Step 3 approved 2026-12-25 (committed and pushed at Ilya's request; Step 4 built 2026-12-25). Step 2 approved 2026-12-25, commit `51c5b06`.
 
 **Cycle estimate: 1.00**
 

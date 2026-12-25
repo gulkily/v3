@@ -2,7 +2,7 @@
 
 Debug mode: enabled ([debug log](./toy_packs_debug_log.md))
 
-Status: Step 4 in progress, started 2026-12-25
+Status: Built (Steps 1–4), 2026-12-25; PR open. Merge, deploy, installing the pack and the iPhone check are pending
 
 Effort study: `v3/toy_packs` (standing P2 enrollment) · [ledger](../effort_ledger/toy_packs.md)
 
@@ -161,5 +161,39 @@ Baseline: the smoke set plus nav, icon, site pack, status, private config, worke
 - Notes:
   - `navigation_slots.md` already linked to a `personal_nav` plan that isn't in the repository. Left alone.
   - The train set's repository states no licence of its own, only three.js's.
+
+*— Claude · 2026-12-25 UTC · Model: claude-opus-5-6*
+
+## Stage 8 - Acceptance and release
+
+**Original estimate: 0.10**
+
+**Retrospective stage work: 0.18**
+
+- Changes:
+  - Main `6730251` merged in before the final checks.
+  - Browser sign-in's button in the Tools bar had no icon in any icon theme; the shared sizing rule in `theme-nav-icons.css` left it out. Fixed.
+  - `tests/browser/tools_launcher.mjs` failed on main too, for four reasons: its server ran as `plain` because it never passed `FORUM_SITE_ID`; it expected the Local development tool, which only a local install lists; the missing icon above; and Tools no longer fits a 720 px window. The first three are fixed. The height limit is now 800 px, noted in the check, because fitting 26 tools in 720 px is a design decision.
+- Verification:
+  - Passed: the smoke set plus this cycle's tests, 649 run, 649 passed. The full suite was not run.
+  - Passed: `toys.mjs` with the current train set in Chromium 159, WebKit 26.6 and Firefox 155 on the merged branch.
+  - Passed: `tools_launcher.mjs` in all 24 themes at two widths, and `loose_elements.mjs` on `/toys/`, `/toys/trains/` and Not Found.
+  - Passed: the final diff has no schema change, no new dependency (delta zero) and no unrelated product file. The test packs are ours and CC0.
+  - Pending, operator: merge, deploy, clone the train set beside the checkout, set `FORUM_TOY_PACKS`, turn on Toys.
+  - Pending, Ilya's iPhone SE in the installed app: open Toys online, see "Saved on this device", switch on airplane mode, play the train set. Then turn one toy off, open it in airplane mode, see "Not saved on this device", and recover with Try again. No desktop check stands in for this.
+  - Not applicable: migration and read-model rebuild.
+
+*— Claude · 2026-12-25 UTC · Model: claude-opus-5-6*
+
+## Closeout
+
+- Delivered: the approved scope, on `feat/toy_packs`, with the train set as the first pack.
+- Differences from the plan: toy files are handed over as `data:` addresses, not blobs, and v3 writes them into one document when it publishes a toy; toys have a cache of their own instead of joining the hashed assets.
+- Open findings, none fixed here:
+  1. On an iPhone SE the train set's control panel covers nearly the whole scene. It belongs to the toy.
+  2. Firefox with Fast navigation on shows its own error offline for pages the device could only offer as a fallback. Ordinary pages do it with toys off too.
+  3. Tools no longer fits a 1280x720 window without scrolling.
+  4. The train set contacts Google Fonts when online.
+- Retrospective scope assessment, 2026-12-25 UTC: **1.15** against the 1.00 projection. Maintainer comfortable-fit judgment pending.
 
 *— Claude · 2026-12-25 UTC · Model: claude-opus-5-6*
