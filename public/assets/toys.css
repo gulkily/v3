@@ -10,6 +10,38 @@
   content: none;
 }
 
+/* Shown once the worker says what this device holds. */
+.toys-page .toy-offline,
+.toys-page [data-toy-mark] {
+  display: none;
+}
+
+.toys-page [data-toy-state] .toy-offline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.2rem 0.75rem;
+  margin-top: 0.25rem;
+}
+
+.toys-page .toy-offline label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-weight: normal;
+}
+
+.toys-page .toy-offline input {
+  width: auto;
+  margin: 0;
+}
+
+.toys-page [data-toy-state="saved"] [data-toy-mark="saved"],
+.toys-page [data-toy-state="missing"] [data-toy-mark="missing"],
+.toys-page [data-toy-state="failed"] [data-toy-mark="failed"] {
+  display: inline;
+}
+
 /* One toy: the frame takes the height the header and the phone's tab bar leave. */
 .card.toy-page {
   padding: 0;

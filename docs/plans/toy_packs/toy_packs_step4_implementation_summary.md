@@ -116,3 +116,29 @@ Baseline: the smoke set plus nav, icon, site pack, status, private config, worke
   - Open finding for the train set, not v3: at iPhone SE size its control panel covers most of the scene. The panel belongs to the toy, so changing it needs its own decision.
 
 *— Claude · 2026-12-25 UTC · Model: claude-opus-5-6*
+
+## Stage 6 - Keep toys on the device, and say which are saved
+
+**Original estimate: 0.20**
+
+**Retrospective stage work: 0.32**
+
+- Changes:
+  - `service_worker.js`: a `…-toys` cache of its own holds the Toys page, each toy's page and its document. `keepToys` runs after the navbar copies, saves what is missing or changed, drops toys no longer listed, and drops everything when the site has no toys. A toy's page is stored last, so a kept page always plays. The cache survives worker updates, and its pages' assets are not pruned.
+  - `pwa_registration.js` asks for this once a page is idle: at once on toy pages, otherwise at most every 5 minutes.
+  - The Toys page has a Keep offline switch and a mark per toy. The worker writes both into the page from the cache before it is delivered, so they are true and don't change after paint. Browsers without a worker show neither. A switch that can't save says so, with details.
+  - Offline Reading has a Toys row (saved, not saved, turned off, total size) and names the last failed save.
+  - An unsaved toy opened offline gets the not-on-device page, headed "Not saved on this device", with Try again.
+- Fixed on the way, both already on `main`:
+  - In WebKit's installed app with Fast navigation on, any unsaved page stayed on "Still loading" forever after reconnecting. WebKit never settles a navigation preload that the worker has already answered. The installed app no longer preloads; the device answers there anyway. This was required here: it broke Try again on the iPhone's engine.
+  - `tests/browser/nav_cached_copy.mjs` failed on some runs. It assumed About is not a navbar page, and it could race an early fetch. It now passes 3 of 3.
+- Verification:
+  - Passed: `tests/browser/toys.mjs`, 15 checks each in Chromium 159, WebKit 26.6 and Firefox 155, as a browser tab and as the installed app, with the train set. The server is really shut down for the offline checks. One visit to the Board saves every toy; all play with the server gone; a toy turned off is dropped, stays off and comes back; Try again recovers.
+  - Passed: `instant_taps`, `owa_launch_bound`, `owa_instant_launch`, `owa_resume`, `fast_navigation`, `nav_cached_copy` and `next_page_prefetch` browser checks; `ToysPageTest` (5) and `OfflineNavigationWorkerTest`.
+  - Passed: marks and switches viewed in Gloss, Gloss Dark and Word97 at 1280 and 390 px.
+  - Pending: the iPhone SE (Stage 8).
+- Notes:
+  - Open, already on `main` and not fixed: in Firefox with Fast navigation on, a page the device can only offer as a fallback fails offline with the browser's own error, because Firefox drops the navigation when its preload fails. An ordinary page (`/themes/`) does the same on this code with toys off. The Firefox runs above have Fast navigation off.
+  - The estimate missed the preload fault and the switch racing a save already running.
+
+*— Claude · 2026-12-25 UTC · Model: claude-opus-5-6*

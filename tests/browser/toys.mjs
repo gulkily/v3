@@ -15,6 +15,8 @@ import { once } from 'node:events';
 const project = resolve(new URL('../..', import.meta.url).pathname);
 const engine = process.env.ENGINE || 'chromium';
 const playwright = createRequire(import.meta.url)(process.env.PLAYWRIGHT || 'playwright-core');
+// Firefox drops an offline navigation whose preload fails, on any page, before the worker can answer it.
+const fastNavigation = engine === 'firefox' ? 'false' : 'true';
 const packs = ['tests/fixtures/toy_pack', ...(process.env.TOY_PACKS || '').split(',').filter(Boolean).map((path) => resolve(path))].join(',');
 const root = mkdtempSync(join(tmpdir(), 'toys-'));
 const probe = createServer().listen(0, '127.0.0.1'); await once(probe, 'listening');
@@ -28,12 +30,13 @@ for (const args of [['init'], ['add', '.'], ['commit', '-m', 'Initialize']]) {
 
 let server = null;
 async function start(flags = {}) {
+  await stop();
   server = spawn('php', ['-S', `127.0.0.1:${port}`, '-t', join(project, 'public'), join(project, 'public/router.php')], {
     cwd: project, stdio: 'ignore',
     env: { ...process.env, PHP_CLI_SERVER_WORKERS: '4', FORUM_SITE_ID: 'zenmemes', FORUM_REPOSITORY_ROOT: join(root, 'repository'), FORUM_DATABASE_PATH: join(root, 'read.sqlite3'),
       FORUM_STATIC_HTML_ROOT: join(root, 'static'), FORUM_SECRETS_PATH: join(root, 'absent-secrets.php'), VISITOR_STATISTICS_DATABASE_PATH: join(root, 'visitors.sqlite3'),
       FORUM_APPROVED_MEMBERS_ONLY: 'false', FORUM_AUTOMATIC_GUEST_KEYPAIR_ENABLED: 'false', FAST_SCORING_ENABLED: 'false',
-      FORUM_FAST_NAVIGATION_ENABLED: 'true', FORUM_NAV_CACHED_COPY_ENABLED: 'true', FORUM_OWA_INSTANT_LAUNCH_ENABLED: 'true',
+      FORUM_FAST_NAVIGATION_ENABLED: fastNavigation, FORUM_NAV_CACHED_COPY_ENABLED: 'true', FORUM_OWA_INSTANT_LAUNCH_ENABLED: 'true',
       FORUM_TOYS_ENABLED: 'true', FORUM_TOY_PACKS: packs, ...flags },
     detached: true,
   });
@@ -55,6 +58,8 @@ async function until(check, label, ms = 30000) {
 
 const failures = [];
 async function check(name, run) {
+  // A check that failed with the server stopped must not fail the next one.
+  if (!server) await start();
   try { await run(); console.log(`  ok   ${name}`); }
   catch (error) { failures.push(name); console.log(`  FAIL ${name}: ${String(error.message).split('\n').slice(0, 6).join(' ')}`); }
 }
@@ -81,6 +86,8 @@ try {
     const page = await context.newPage();
     await page.goto(`${base}/recent/`);
     await page.evaluate(() => localStorage.setItem('member-key', 'secret'));
+    // A page that loads while the first worker takes over can lose files in WebKit; wait for it.
+    await until(() => page.evaluate(() => Boolean(navigator.serviceWorker.controller)), 'worker');
     await page.goto(`${base}/toys/probe/`);
     const reached = Object.entries(await probed(page)).filter(([, result]) => result !== 'blocked');
     assert.deepEqual(reached, []);
@@ -148,6 +155,102 @@ try {
     }
     await context.close();
   });
+  // Kept for offline. WebKit and Firefox have no installed-app mode here, so `standalone` is set by hand.
+  const listedSlugs = async (page) => page.locator('[data-toy]').evaluateAll((items) => items.map((item) => item.dataset.toy));
+  const states = async (page) => page.locator('[data-toy]').evaluateAll((items) => Object.fromEntries(items.map((item) => [item.dataset.toy, item.dataset.toyState])));
+  // The installed app may show Still loading first, and reload into the page when it lands.
+  const openList = async (page) => { await page.goto(`${base}/toys/`); await page.locator('.toys-page [data-toy-state]').first().waitFor(); };
+  const allSaved = (page) => until(async () => { const now = Object.values(await states(page)); return now.length > 0 && now.every((state) => state === 'saved'); }, 'every toy saved');
+  for (const installed of [false, true]) {
+    const where = installed ? 'installed app' : 'browser tab';
+    const context = await browser.newContext({ viewport: { width: 375, height: 667 } });
+    if (installed) await context.addInitScript(() => Object.defineProperty(window.navigator, 'standalone', { value: true, configurable: true }));
+    const page = await context.newPage();
+
+    await check(`${where}: one visit to the Board saves every toy`, async () => {
+      await page.goto(`${base}/threads/`);
+      await until(() => page.evaluate(async () => {
+        const name = window.forumBrowserRuntime.offlineCachePrefix + 'toys';
+        return (await caches.has(name)) && Boolean(await (await caches.open(name)).match(new URL('/__toys_checked__', location.origin).href));
+      }), 'toys saved');
+      await openList(page);
+      await allSaved(page);
+      // The rest needs the not-on-device page, which the reader's own saving brings.
+      await until(() => page.evaluate(async () => Boolean(await caches.match(new URL('/offline/missing/', location.origin).href, { ignoreVary: true }))), 'reader saved');
+    });
+
+    await check(`${where}: with the server gone, the marks hold and every toy plays`, async () => {
+      await stop();
+      await openList(page);
+      const slugs = await listedSlugs(page);
+      assert.ok(slugs.includes('probe') && slugs.includes('spinner'));
+      assert.ok(Object.values(await states(page)).every((state) => state === 'saved'));
+      assert.ok(await page.locator('[data-toy="spinner"] img').evaluate((image) => image.complete && image.naturalWidth > 0), 'icon');
+      for (const slug of slugs) {
+        await page.goto(`${base}/toys/${slug}/`);
+        const frame = await toyFrame(page);
+        await until(() => frame.evaluate(() => document.readyState === 'complete' && document.body.children.length > 0).catch(() => false), slug);
+        if (slug === 'trains') assert.equal(await frame.evaluate(() => typeof THREE), 'object');
+      }
+      await page.goto(`${base}/toys/probe/`);
+      assert.ok(Object.values(await probed(page)).every((result) => result === 'blocked'), 'isolated offline too');
+      await start();
+    });
+
+    await check(`${where}: a toy turned off is dropped, stays off, and comes back`, async () => {
+      await openList(page);
+      await page.locator('[data-toy-keep="spinner"]').uncheck();
+      await until(async () => (await states(page)).spinner === 'off' && await page.locator('[data-toy-keep="spinner"]').isEnabled(), 'off');
+      await page.goto(`${base}/recent/`);
+      await openList(page);
+      assert.equal((await states(page)).spinner, 'off');
+      assert.equal(await page.locator('[data-toy-keep="spinner"]').isChecked(), false);
+      await page.goto(`${base}/offline/`);
+      const row = page.locator('tr', { hasText: 'caches.open(' }).filter({ hasText: 'toys' });
+      await until(async () => /Saved: .*Probe.* \(.*iB\); Turned off: Spinner/.test(await row.first().textContent().catch(() => '')), 'Offline Reading row');
+
+      await stop();
+      await page.goto(`${base}/toys/spinner/`);
+      await page.getByRole('heading', { name: 'Not saved on this device' }).waitFor();
+      await start();
+      await page.getByRole('button', { name: 'Try again' }).first().click();
+      await toyFrame(page);
+      await openList(page);
+      await page.locator('[data-toy-keep="spinner"]').check();
+      await allSaved(page);
+    });
+
+    await check(`${where}: a switch that can't save says so, with details`, async () => {
+      await page.locator('[data-toy-keep="spinner"]').uncheck();
+      await until(async () => page.locator('[data-toy-keep="spinner"]').isEnabled(), 'off');
+      await stop();
+      await page.locator('[data-toy-keep="spinner"]').check();
+      await page.locator('[data-toy="spinner"]').getByText("Couldn't save it.").waitFor();
+      assert.match(await page.locator('[data-failure-details] pre').textContent(), /step: toy offline/);
+      await start();
+      await openList(page);
+      await allSaved(page);
+    });
+
+    await check(`${where}: toys go from the device when the site has none`, async () => {
+      await start({ FORUM_TOYS_ENABLED: 'false' });
+      try {
+        await until(async () => {
+          await page.goto(`${base}/users/?again=${Math.random()}`);
+          // The worker looks again after five minutes; let that time pass.
+          await page.evaluate(async () => {
+            const name = window.forumBrowserRuntime.offlineCachePrefix + 'toys';
+            if (await caches.has(name)) await (await caches.open(name)).delete(new URL('/__toys_checked__', location.origin).href);
+          });
+          await page.waitForTimeout(1500);
+          return page.evaluate(async () => !(await caches.has(window.forumBrowserRuntime.offlineCachePrefix + 'toys')));
+        }, 'toys dropped');
+      } finally {
+        await start();
+      }
+    });
+    await context.close();
+  }
 } finally {
   await browser.close();
   await stop();

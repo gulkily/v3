@@ -27,6 +27,42 @@ final class ToysPageTest
         });
     }
 
+    public function testTheWorkerReadsThePagesItKeeps(): void
+    {
+        $this->withSite(true, self::PACK, static function (callable $get, string $root): void {
+            file_put_contents($root . '/list.html', $get('/toys/'));
+            file_put_contents($root . '/toy.html', $get('/toys/spinner/'));
+            $script = <<<'NODE'
+const fs = require('fs'), vm = require('vm');
+global.self = { location: { href: 'https://forum.test/service_worker.js', origin: 'https://forum.test' }, addEventListener() {} };
+vm.runInThisContext(fs.readFileSync(process.argv[1], 'utf8'));
+const address = (path) => toyAddress(new URL(path, 'https://forum.test'));
+const toys = listedToys(fs.readFileSync(process.argv[2], 'utf8'));
+toyStates = async () => ({ probe: 'saved', spinner: 'off' });
+withToyStates(new Response(fs.readFileSync(process.argv[2], 'utf8'), { headers: { 'Content-Type': 'text/html' } })).then(async (page) => {
+  const html = await page.text();
+  process.stdout.write(JSON.stringify({
+    toys, document: toyDocument(fs.readFileSync(process.argv[3], 'utf8')),
+    files: toys.every((toy) => TOY_FILE.test(toy.document) && TOY_FILE.test(toy.icon)),
+    addresses: ['/toys', '/toys/', '/toys/spinner', '/toys/spinner/', '/toys/a/b', '/toysy/', '/'].map(address),
+    states: [...html.matchAll(/ data-toy-state="([a-z]+)"/g)].map((match) => match[1]),
+    checked: [...html.matchAll(/ data-toy-keep="([a-z]+)" checked/g)].map((match) => match[1]),
+  }));
+});
+NODE;
+            $command = 'node -e ' . implode(' ', array_map('escapeshellarg', [$script, dirname(__DIR__) . '/public/service_worker.js', $root . '/list.html', $root . '/toy.html']));
+            exec($command . ' 2>&1', $output, $code);
+            assertSame(0, $code, implode("\n", $output));
+            $read = json_decode(implode("\n", $output), true, 512, JSON_THROW_ON_ERROR);
+            assertSame(['probe', 'spinner'], array_column($read['toys'], 'slug'));
+            assertSame($read['toys'][1]['document'], $read['document']);
+            assertSame(true, $read['files']);
+            assertSame(['', '', 'spinner', 'spinner', null, null, null], $read['addresses']);
+            assertSame(['saved', 'off'], $read['states']);
+            assertSame(['probe'], $read['checked']);
+        });
+    }
+
     public function testAToyRunsOnlyInTheSandboxedFrame(): void
     {
         $this->withSite(true, self::PACK, static function (callable $get): void {

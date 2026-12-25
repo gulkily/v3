@@ -51,6 +51,6 @@ final class ToysPageController
             ];
         }
 
-        return $this->routeServices->renderPageTemplate('toys.php', ['toys' => $toys], 'Toys', 'toys');
+        return $this->routeServices->renderPageTemplate('toys.php', ['toys' => $toys], 'Toys', 'toys', ['/assets/toys.js']);
     }
 }

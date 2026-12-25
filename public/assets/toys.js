@@ -1,3 +1,56 @@
+// The Toys page (/toys/): the "Keep offline" switches, and marks that follow while the worker
+// saves toys. What is saved when the page opens is already in the page (withToyStates).
+(function () {
+  "use strict";
+  var list = document.querySelector(".toys-page");
+  if (!list || !navigator.serviceWorker) return;
+  var LIMIT_MS = 90000;
+
+  function show(states) {
+    list.querySelectorAll("[data-toy]").forEach(function (item) {
+      var state = states[item.getAttribute("data-toy")] || "missing";
+      var input = item.querySelector("[data-toy-keep]");
+      // A switch still waiting for its own answer, and a failure already named, stand.
+      if (input.disabled || (state === "missing" && item.getAttribute("data-toy-state") === "failed")) return;
+      item.setAttribute("data-toy-state", state);
+      input.checked = state !== "off";
+    });
+  }
+
+  navigator.serviceWorker.addEventListener("message", function (event) {
+    if (event.data && event.data.type === "toy-states") show(event.data.states);
+  });
+
+  function switched(input) {
+    var item = input.closest("[data-toy]");
+    var note = item.querySelector(".toy-offline");
+    var keep = input.checked;
+    if (window.ForumFailureDetails) window.ForumFailureDetails.clear(note);
+    input.disabled = true;
+    item.setAttribute("data-toy-state", keep ? "missing" : "off");
+    var channel = new MessageChannel();
+    var timer = window.setTimeout(function () { finish({ error: "No answer after " + LIMIT_MS + " ms" }); }, LIMIT_MS);
+    function finish(answer) {
+      window.clearTimeout(timer);
+      channel.port1.onmessage = null;
+      input.disabled = false;
+      if (answer.states) show(answer.states);
+      if (answer.error && keep) item.setAttribute("data-toy-state", "failed");
+      if (answer.error && window.ForumFailureDetails) {
+        window.ForumFailureDetails.show(note, null, { step: "toy offline", toy: item.getAttribute("data-toy"), keep: keep ? "on" : "off", error: answer.error });
+      }
+    }
+    channel.port1.onmessage = function (event) { finish(event.data); };
+    navigator.serviceWorker.ready.then(function (registration) {
+      registration.active.postMessage({ type: "toy-offline", slug: item.getAttribute("data-toy"), keep: keep }, [channel.port2]);
+    });
+  }
+
+  list.addEventListener("change", function (event) {
+    if (event.target.matches("[data-toy-keep]")) switched(event.target);
+  });
+})();
+
 // A toy's own page (/toys/<name>/): fetches the toy's document, which the worker answers from
 // this device when it is saved, and runs it in the sandboxed frame. The frame's own requests
 // never reach the worker, so the page hands the document over (docs/concepts/toy_pack.md).
