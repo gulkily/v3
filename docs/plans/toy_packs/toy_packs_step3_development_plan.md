@@ -4,7 +4,7 @@ Debug mode: enabled
 Effort study: `v3/toy_packs` (standing P2 enrollment) · [ledger](../effort_ledger/toy_packs.md)
 Extended estimates: enabled
 
-Status: Step 3 approved 2026-12-25 (committed and pushed at Ilya's request; Step 4 not started). Step 2 approved 2026-12-25, commit `51c5b06`.
+Status: Step 3 approved 2026-12-25 (committed and pushed at Ilya's request; Step 4 began 2026-12-25). Step 2 approved 2026-12-25, commit `51c5b06`.
 
 **Cycle estimate: 1.00**
 
@@ -41,6 +41,25 @@ Storage changes: none. Packs are read from files; toy files are copied into `pub
   - Early warning / validation: a framed toy that loads online but fails offline in either engine.
   - Mitigation: the toy page fetches the toy's files (which the worker serves from its cache) and passes them to the frame as blob addresses.
 - Canonical components/API contracts touched: [`service_worker.js`](../../../public/service_worker.js) `HASHED_ASSET`, `keepAssets` (read only).
+
+## Stage 1 decision — how a toy gets its files
+
+2026-12-25: the toy page fetches the toy's files, writes them into the toy's HTML as `data:` addresses, and hands the frame one document through `srcdoc`.
+
+| Loading design (`sandbox="allow-scripts"`) | Online | Server off |
+| --- | --- | --- |
+| Frame opens the toy's own address | plays | fails |
+| Handed over as `blob:` addresses | three.js refused | three.js refused |
+| Handed over as `data:` addresses | plays | plays |
+
+The result was the same in Chromium 159, WebKit 26.6 and Firefox 155, with the real train set. The framed toy's own requests never reached the worker; the toy page's did. The toy could not read `localStorage`, IndexedDB, the parent page or the session cookie.
+
+- Risk 2's mitigation named blob addresses. Those don't work from an opaque origin, so `data:` addresses take their place.
+- Limit: a toy's files must be named in its HTML or CSS. A file that a script asks for later is not handed over.
+- New finding for Stage 3: a toy's HTML opened directly under `/assets/` would run on the site's own origin, outside the sandbox. Published toy files must never be served as a page.
+- Open: the iPhone SE replay (Stage 8). WebKit on Linux does not stand in for it.
+
+*— Claude · 2026-12-25 UTC · Model: claude-opus-5-6*
 
 ## Stage 2
 
