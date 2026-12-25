@@ -148,7 +148,9 @@ NODE;
         assertStringContains('data-private-message-composer', $html);
         assertStringContains('data-recipient-username-token="ilyag"', $html);
         assertStringContains('data-sender-username-token="alice"', $html);
-        assertStringContains('Only you and ilyag can read these, on your approved devices.', $html);
+        assertStringContains('aria-label="Message to ilyag"', $html);
+        assertStringNotContains('can read these', $html);
+        assertSame(1, preg_match('~<label>\s*<textarea name="plaintext"~', $html));
         assertStringContains('/assets/private_message_compose.', $html);
         assertStringNotContains('data-private-message-success-url', $html);
 
