@@ -33,3 +33,20 @@
 
 ### Uncertain assessments
 - No supported findings.
+
+## 2026-12-25T13:16:56Z — Step 3
+*— Claude · 2026-12-25 UTC*
+
+### Necessary/useful instructions
+- `step3_development_plan_do.md` › Known user or environment replay stage: Stage 8 makes the iPhone airplane-mode replay explicit acceptance evidence. Retain.
+- `step3_development_plan_do.md` › Resolve each material risk before dependent work: put the sandbox-offline spike first as Stage 1. Retain.
+- `RAILSPIKE.md` › Approval gating: an "approved step 3" arrived before Step 3 existed; the gate made it clear that approval could not cover an unwritten plan. Retain.
+
+### Redundant/unnecessary instructions
+- No supported findings.
+
+### Inapplicable instructions
+- `step3_development_plan_do.md` › Documentation-only scope rules: application change.
+
+### Uncertain assessments
+- `step3_development_plan_do.md` › Eight-stage limit: this plan sits exactly at eight with a cycle estimate of 1.00; whether to split at the boundary is a judgement call, raised in the handoff.
