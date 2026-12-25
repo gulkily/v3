@@ -9,3 +9,38 @@
 :root .toys-page .tool-launcher-list .tool-launcher-button::before {
   content: none;
 }
+
+/* One toy: the frame takes the height the header and the phone's tab bar leave. */
+.card.toy-page {
+  padding: 0;
+  overflow: hidden;
+}
+
+.toy-frame {
+  display: block;
+  width: 100%;
+  height: calc(100vh - 11rem);
+  height: calc(100dvh - 11rem);
+  min-height: 22rem;
+  border: 0;
+}
+
+.toy-frame[hidden] {
+  display: none;
+}
+
+.toy-page noscript p,
+.toy-problem {
+  padding: 1rem;
+}
+
+.toy-problem p:first-child {
+  margin-top: 0;
+}
+
+@media (max-width: 40rem) {
+  .toy-frame {
+    height: calc(100vh - var(--app-tabbar-height, 0px) - 7rem);
+    height: calc(100dvh - var(--app-tabbar-height, 0px) - 7rem);
+  }
+}

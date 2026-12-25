@@ -84,6 +84,7 @@ final class TemplateRenderer
         'calendar_day.php' => ['/assets/compose.css', '/assets/calendar.css'],
         'thread.php' => ['/assets/identity.css', '/assets/content-interactions.css', '/assets/compose.css'],
         'tools.php' => ['/assets/tools.css'],
+        'toy.php' => ['/assets/toys.css'],
         'toys.php' => ['/assets/tools.css', '/assets/toys.css'],
         'usage_log.php' => ['/assets/tools.css'],
         'history.php' => ['/assets/tools.css'],

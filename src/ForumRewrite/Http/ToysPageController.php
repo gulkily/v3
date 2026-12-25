@@ -23,7 +23,14 @@ final class ToysPageController
             return ActiveToyPacks::packs() === [] ? null : $this->index();
         }
 
-        return null;
+        $slug = preg_match('#^/toys/([^/]+)/?$#D', $path, $match) === 1 ? $match[1] : '';
+        $toy = ActiveToyPacks::toys()[$slug] ?? null;
+        if ($toy === null) {
+            return null;
+        }
+        $published = ActiveToyPacks::publish($slug, $this->publicRoot);
+
+        return $this->routeServices->renderPageTemplate('toy.php', ['name' => $toy['name'], 'document' => $published['document']], $toy['name'], 'toys', ['/assets/toys.js']);
     }
 
     private function index(): string

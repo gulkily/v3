@@ -27,6 +27,21 @@ final class ToysPageTest
         });
     }
 
+    public function testAToyRunsOnlyInTheSandboxedFrame(): void
+    {
+        $this->withSite(true, self::PACK, static function (callable $get): void {
+            $page = $get('/toys/probe/');
+            assertStringContains('<title>Probe</title>', $page);
+            assertSame(1, preg_match('#data-toy-document="/assets/toys/probe-[0-9a-f]{12}/toy\.txt"#', $page));
+            // The whole tag: anything added here, above all allow-same-origin, could hand a toy the reader's keys.
+            assertStringContains('<iframe class="toy-frame" title="Probe" sandbox="allow-scripts" referrerpolicy="no-referrer" data-toy-frame></iframe>', $page);
+            assertStringNotContains('data:text/javascript', $page, 'the page never carries the toy itself');
+            assertSame($get('/toys/probe'), $page);
+            foreach (['/toys/nope/', '/toys/probe/more', '/toys/Probe/'] as $path) assertStringContains('<title>Not Found</title>', $get($path));
+            assertStringContains('<a href="/toys/">Play with a toy</a>', $get('/no-such-page/'));
+        });
+    }
+
     public function testWithTheFlagOffOrNoPackNothingChanges(): void
     {
         foreach ([[false, self::PACK], [true, ''], [true, __DIR__ . '/fixtures/toy_pack_broken']] as [$flag, $packs]) {

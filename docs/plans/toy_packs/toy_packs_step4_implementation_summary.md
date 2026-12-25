@@ -95,3 +95,24 @@ Baseline: the smoke set plus nav, icon, site pack, status, private config, worke
 - Notes: the nav item follows `resources/nav.txt`, so it appears on sites using the `app` navigation (zenmemes and plain). Sites with the older forum or QDB header reach Toys by its address or the 404 link.
 
 *— Claude · 2026-12-25 UTC · Model: claude-opus-5-6*
+
+## Stage 5 - Play a toy safely; link from Not Found
+
+**Original estimate: 0.15**
+
+**Retrospective stage work: 0.17**
+
+- Changes:
+  - `/toys/<slug>/`: `templates/pages/toy.php` holds the only frame that runs toys, `sandbox="allow-scripts"` and nothing more. `public/assets/toys.js` fetches the toy's document and puts it in the frame. An unknown slug is the ordinary Not Found.
+  - A failed load says "This toy didn't load." or, offline, "Not saved on this device.", with Try again and the shared failure details. The fetch gives up after 60 seconds, and an offline toy plays by itself when the connection returns.
+  - `RouteServices::notFound()` adds "Play with a toy" while the flag is on and a toy exists. `message.php` takes extra links for it.
+- Verification:
+  - Passed: `ToysPageTest` (4). One test pins the frame's whole tag, so added permissions fail it.
+  - Passed: the new `tests/browser/toys.mjs` in Chromium 159, WebKit 26.6 and Firefox 155. The probe toy is refused `localStorage`, IndexedDB, caches, the worker, cookies (including one scripts can read), the parent page, top-level navigation and pop-ups.
+  - Passed: a toy document opened at its own address shows text and runs nothing.
+  - Passed: the train set plays at 1280 and 375 px. Viewed in Gloss, Gloss Dark, Word97 and Bubblegum on desktop, and in WebKit at iPhone SE size. Headless Firefox has no WebGL here, so its 3D scene is unverified there.
+- Notes:
+  - Chromium's emulated 2x phone mode draws the frame at half size. A real 2x scale factor and WebKit draw it correctly, so that is an emulation fault.
+  - Open finding for the train set, not v3: at iPhone SE size its control panel covers most of the scene. The panel belongs to the toy, so changing it needs its own decision.
+
+*— Claude · 2026-12-25 UTC · Model: claude-opus-5-6*
