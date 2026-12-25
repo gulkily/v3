@@ -12,6 +12,7 @@ checklists, and proposals remain at the top level or in the collections below.
 - [Beside stack](beside_stack/beside_stack_one_shot.md) — one-shot: with the Beside stack flag on, pages opened beside stack at the bottom of the right column and lists open on the left (PF-20261224-F12).
 - [Theme menu stays open](theme_menu_stays_open/theme_menu_stays_open_one_shot.md) — one-shot: choosing a theme leaves the theme menu open, so you can click through themes (PF-20261224-F08).
 - [The beside pane looks like the page](beside_pane_style/beside_pane_style_one_shot.md) — one-shot: the pane is a second column of cards with no frame of its own, and Tools marks the open button (Dec 2026).
+- [Browser toolbar for the beside pane](beside_toolbar/beside_toolbar_one_shot.md) — one-shot: Back, Forward, Reload and Copy link in the pane's bar (Dec 2026).
 - [Tools pages open beside within a second](tools_beside_fast/tools_beside_fast_one_shot.md) — one-shot: the Tools page fetches the pages behind its buttons before the click, and Platform Docs no longer reads every document (Dec 2026).
 - [No Tools buttons in the beside pane](beside_tools_footer/beside_tools_footer_one_shot.md) — one-shot: a tools page shown beside does not repeat the Tools buttons (PF-20261224-F03, Dec 2026).
 - [Tools open beside](tools_beside/tools_beside_one_shot.md) — one-shot: links on the Tools page open in the pane beside it when there is room, even with the Beside mode off.
