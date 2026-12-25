@@ -7,7 +7,7 @@ Extended estimates: enabled; one bounded change, no separate work units
 
 **Cycle estimate: 0.10**
 
-Status: planned; next permitted action: implement.
+Status: built and locally verified; next permitted action: maintainer review of the PR.
 
 Storage changes: none. The Activity drawer reads labels the thread row already carries.
 
@@ -47,10 +47,36 @@ Concepts touched: [Thread labels](../../concepts/thread_labels.md) and [Thread a
 - Recovery: revert the commit. Labels already written stay valid.
 
 Starting revision: fdd39584ab3aa74574e2d1176f1fdd799dc269a3 on main; branch fix/word_like_hashtags.
-Planning commit: pending.
+Planning commit: 2aad4b27c0b1aa60d279616c73dbedb9ccc45bf7.
 
 ## Study history
 
 - Intake and execution entry, 2026-12-25: 0.10 whole-cycle projection, scope v1, R1/P2. One exposed rater (Claude), after diagnosing the cause in the source, so no pristine intake exists.
+
+*— Claude · 2026-12-25 UTC · Model: claude-opus-5-6*
+
+## Dated execution history
+
+- 2026-12-25: built as planned; no scope change. The thread page passes the thread's board tags and labels to `ThreadActivity::partition`.
+- 2026-12-25, correction: the drawer test's first new expectation was wrong, because its fixture thread already carries both hashtags. The test now adds `#fff` for the "posted" case.
+
+## Outcome
+
+Delivered as scoped. Replies saved before the change stay unlabelled, so the reported thread needs one new `#dad` reply after deployment. Until then its Activity entries read "posted #dad".
+
+## Verification
+
+| Check | Result |
+| --- | --- |
+| New and changed cases on the old code | 5 of 5 failed, as expected |
+| `./v3 test --smoke` with `ThreadLabelsTest`, `HashtagTagsTest`, `ThreadActivityTest`, `PostSignalsTemplateTest`, `BoardSearchTest`, `TagPaginationTest` and two `WriteApiSmokeTest` cases | 554 of 554 passed (PHP 8.3 CLI) |
+| Reported case: reply `#dad`, then `/search?q=dad` and `/tags/dad` | Both list the thread, in a test instance |
+
+Not verified: the full suite, a real browser or the themes (no CSS or markup structure changed), and the live site after deployment.
+
+Final review: diff limited to the rule and its JavaScript twin, the drawer and its caller, tests, concepts and this cycle's records.
+Commit/merge/publication status: completion commit pending; not merged or deployed.
+
+- Closeout, 2026-12-25T03:35Z: scope v1 delivered. Retrospective scope assessment 0.10, same rater; maintainer acceptance pending.
 
 *— Claude · 2026-12-25 UTC · Model: claude-opus-5-6*

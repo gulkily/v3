@@ -1,0 +1,20 @@
+ID: PF-20261225-B01
+Title: #dad and other colour-like words don't tag a thread
+Kind: bug
+Workflow: blocked
+Created: 2026-12-25
+Evidence: locally-verified
+Estimate: 0.10
+
+Request:
+The maintainer, after replying #dad: "can you please take a look at why this thread doesn't show up?" (searching "dad")
+
+Sources:
+- https://zenmemes.com/threads/thread-20261204153517-fbb5d963
+
+Done when:
+- A reply of only #dad labels its thread, and searching "dad" lists it.
+- The Activity list says "tagged" only for hashtags the thread carries.
+
+Notes:
+2026-12-25: d, a and d are hex digits, so the colour rule skipped the hashtag. Built on branch fix/word_like_hashtags (docs/plans/word_like_hashtags/word_like_hashtags_one_shot.md); awaiting review and deployment. Replies saved before the fix stay unlabelled: post #dad once more after deploying.

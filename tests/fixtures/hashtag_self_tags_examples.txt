@@ -77,7 +77,24 @@ Tags: meta
 Name: colour-like hashtags
 Tags: bad1 meta
 
-#fff #c0ffee #bad #bad1 #meta
+#fff #ffffff #c0ffee #008080 #bad1 #meta
+%%%
+Name: a colour-like word on a hashtag line
+Tags: dad
+
+Thanks for reading.
+
+#dad
+%%%
+Name: colour-like words among other hashtags
+Tags: family dad facade
+
+#family #dad #facade #aaa
+%%%
+Name: a colour-like word closing a sentence
+Tags: meta
+
+Paint it #bad #facade #meta
 %%%
 Name: invalid label is text
 Tags: meta

@@ -7319,6 +7319,17 @@ NODE;
         assertSame('proven', \ForumRewrite\Canonical\LabelOwnership::inspect($label, $repositoryRoot)['status']);
     }
 
+    public function testReplyOfAColourLikeWordTagsTheThreadForSearch(): void
+    {
+        [$repositoryRoot, $databasePath, $artifactRoot] = $this->createTempEnvironment();
+        $application = new Application(dirname(__DIR__), $repositoryRoot, $databasePath, $artifactRoot);
+        $search = fn (): string => $this->renderMethod($application, 'GET', '/search?q=dad');
+        assertStringNotContains('/threads/root-001"', $search());
+        assertStringContains('status=ok', $this->renderMethod($application, 'POST', '/api/create_reply?thread_id=root-001&parent_id=root-001&body=' . rawurlencode("#dad\n")));
+        assertStringContains('/threads/root-001"', $search());
+        assertStringContains('/threads/root-001"', $this->renderMethod($application, 'GET', '/tags/dad'));
+    }
+
     public function testThreadActivityDrawerFlagMovesTagOnlyLeavesOutOfTheConversation(): void
     {
         // These layouts are checked with same-author collapsing on (off by default).

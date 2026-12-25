@@ -46,7 +46,8 @@ if (is_array($pledgeCampaign ?? null)) {
 $threadActivityEntries = [];
 if ($threadActivityDrawerEnabled ?? false) {
     ['shown' => $replyPosts, 'entries' => $threadActivityEntries] = \ForumRewrite\View\ThreadActivity::partition(
-        $rootPost, $replyPosts, $signalActors ?? null, $postRecordsEnabled ?? false, $threadReactionRecordIds ?? [], $titleDirectiveEnabled ?? false);
+        $rootPost, $replyPosts, $signalActors ?? null, $postRecordsEnabled ?? false, $threadReactionRecordIds ?? [], $titleDirectiveEnabled ?? false,
+        array_merge($thread['board_tags'] ?? [], $thread['thread_labels'] ?? []));
 }
 
 // A ported thread reads as a tree: each reply under the post it answers (docs/concepts/ported_thread.md).
