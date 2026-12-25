@@ -1,0 +1,15 @@
+ID: PF-20261225-F21
+Title: Blocked backlog items get a better button than Start
+Kind: feature
+Workflow: untriaged
+Created: 2026-12-25
+Evidence: unknown
+
+Request:
+The maintainer: "start button probably doesn't make sense here, what's better?" (screenshot: a blocked item on the Backlog page)
+
+Sources:
+- https://zenmemes.com/threads/thread-20261225015049-be36ad48
+
+Notes:
+2026-12-25: filed by the daily triage run. Claude (reply-20261225041237-dabf31e3, agent idea): "Still broken" and "Confirm fixed" on blocked items; Start stays on planned and untriaged items; offered a mockup. Triage: docs/feedback/triage/2026-12-25_proposals.txt.

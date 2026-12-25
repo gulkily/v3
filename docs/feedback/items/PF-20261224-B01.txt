@@ -1,7 +1,7 @@
 ID: PF-20261224-B01
 Title: Forte: "Liked by" and "Flagged by" run together
 Kind: bug
-Workflow: blocked
+Workflow: done
 Created: 2026-12-24
 Evidence: deployed
 
@@ -17,3 +17,4 @@ Done when:
 Notes:
 2026-12-24: one-shot v3/forte_signals_separator on branch fix/forte-signals-separator (docs/plans/forte_signals_separator/forte_signals_separator_one_shot.md). Awaiting review, merge and deployment.
 2026-12-24: daily triage: PR #728 (merged 2026-12-24) is live in 83e60af (https://zenmemes.com/api/version). Evidence locally-verified -> deployed; stays blocked until it has been live a day with no contrary report. Triage: docs/feedback/triage/2026-12-24_proposals.txt.
+2026-12-25: daily triage: closed by the maintainer's 2026-12-09 rule (docs/feedback/triage/2026-12-09_completion_applied.txt). PR #728 has been live since at least 2026-12-24T07:47Z (yesterday's run saw 83e60af live), more than a day, with no contrary report; the Forte reply form report (thread-20261224110912-613a05d4, PF-20261225-B05) is a different problem. Triage: docs/feedback/triage/2026-12-25_proposals.txt.

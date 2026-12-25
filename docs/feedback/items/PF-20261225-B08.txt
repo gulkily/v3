@@ -1,0 +1,16 @@
+ID: PF-20261225-B08
+Title: Calendar day category labels display oddly
+Kind: bug
+Workflow: untriaged
+Created: 2026-12-25
+Evidence: unknown
+
+Request:
+The maintainer: "a couple of day category display issues" (screenshot: the month view, with KENDALL listed twice on the 17th and CAMBRIDGEPORT and SOMERVILLE labels on following days)
+
+Sources:
+- https://zenmemes.com/threads/thread-20261225015125-370df8c5
+- https://zenmemes.com/posts/reply-20261225015445-b59ec5fc
+
+Notes:
+2026-12-25: filed by the daily triage run. Which issues are meant isn't stated beyond the screenshot; a repeated label on one day is the visible one. Triage: docs/feedback/triage/2026-12-25_proposals.txt.

@@ -1,0 +1,15 @@
+ID: PF-20261225-F05
+Title: Port a Pikabu thread
+Kind: feature
+Workflow: untriaged
+Created: 2026-12-25
+Evidence: unknown
+
+Request:
+The maintainer: "testing collaborative work, what if we want to import this whole wholesome thread here? https://pikabu.ru/story/..." then "i can obviously do it by copy and paste <3"
+
+Sources:
+- https://zenmemes.com/threads/thread-20261224083540-242d8d17
+
+Notes:
+2026-12-25: filed by the daily triage run. Claude (reply-20261224181434-3fdafb57, agent analysis): PortedSource.php accepts only Hacker News and Lobsters; Pikabu needs a pikabu-port.js and a SITES entry, and Ported-Author would have to accept Cyrillic names. Related: PF-20261224-F06. Triage: docs/feedback/triage/2026-12-25_proposals.txt.

@@ -1,0 +1,15 @@
+ID: PF-20261225-F18
+Title: Desktop nav bar doesn't wrap
+Kind: feature
+Workflow: untriaged
+Created: 2026-12-25
+Evidence: unknown
+
+Request:
+The maintainer: "i really don't enjoy the wrapping nav bar, let's brainstorm to step 1, please" (screenshot: the Word 97 nav bar in three rows)
+
+Sources:
+- https://zenmemes.com/threads/thread-20261225013755-8aa30edf
+
+Notes:
+2026-12-25: filed by the daily triage run. Step 1 requested. Claude (reply-20261225071437-cb4718d8, agent idea): keep the desktop bar to one row and move what doesn't fit into the phone layout's More list; could share a cycle with PF-20261224-F11. Related: PF-20261201-F03, PF-20261212-B09, PF-20261104-B23. Triage: docs/feedback/triage/2026-12-25_proposals.txt.

@@ -1,0 +1,15 @@
+ID: PF-20261225-F11
+Title: Still loading card is cuter
+Kind: feature
+Workflow: untriaged
+Created: 2026-12-25
+Evidence: unknown
+
+Request:
+The maintainer: "This is cute, but not cute enough" (photo: the offline web app's "Still loading" card for /messages on an iPhone)
+
+Sources:
+- https://zenmemes.com/threads/thread-20261224121753-72b479ef
+
+Notes:
+2026-12-25: filed by the daily triage run. Claude (reply-20261225001501-c815f7e8, agent idea): name the page instead of printing `/messages`, and show the saved front-page Zen meme while it waits. Triage: docs/feedback/triage/2026-12-25_proposals.txt.

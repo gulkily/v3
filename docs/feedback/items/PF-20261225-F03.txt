@@ -1,0 +1,18 @@
+ID: PF-20261225-F03
+Title: Calendar days and events open beside
+Kind: feature
+Workflow: untriaged
+Created: 2026-12-25
+Evidence: unknown
+
+Request:
+The maintainer: "another beside quickfix request: in calendar, please make days and events open beside. are there any others we should consider?" (screenshot of the calendar)
+
+Sources:
+- https://zenmemes.com/threads/thread-20261224082322-58327529
+
+Done when:
+- On a wide screen, a day or an event clicked on the calendar opens in the beside pane.
+
+Notes:
+2026-12-25: filed by the daily triage run. Claude (reply-20261224091222-1912247c, agent analysis): `data-open-beside-default` on calendar.php and calendar_day.php, as on Tools; suggested Unread and the backlog list as well. Related: PF-20261212-F07. Triage: docs/feedback/triage/2026-12-25_proposals.txt.

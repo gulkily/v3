@@ -1,0 +1,18 @@
+ID: PF-20261225-B04
+Title: Beside button doesn't follow Word 97's colours
+Kind: bug
+Workflow: untriaged
+Created: 2026-12-25
+Evidence: unknown
+
+Request:
+The maintainer: "why is the beside button not following theme colors in word 97 theme?"
+
+Sources:
+- https://zenmemes.com/threads/thread-20261224110451-6df5ea8b
+
+Done when:
+- In Word 97 the Beside button is square and its on state uses the theme's pressed look, not a black pill.
+
+Notes:
+2026-12-25: filed by the daily triage run. Claude (reply-20261224111327-0d09f180, agent analysis, reproduced in Chromium): the button keeps the 999px radius, and the on state fills with currentColor and colours the label var(--page-bg), which is Word 97's grey desk. Triage: docs/feedback/triage/2026-12-25_proposals.txt.

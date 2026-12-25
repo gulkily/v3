@@ -1,0 +1,16 @@
+ID: PF-20261225-F14
+Title: Beside pane address bar
+Kind: feature
+Workflow: untriaged
+Created: 2026-12-25
+Evidence: unknown
+
+Request:
+The maintainer: "beside iframe needs address bar and back/forward buttons", and earlier "for the beside iframe to have back and forward buttons, maybe even crumbtrails?"
+
+Sources:
+- https://zenmemes.com/threads/thread-20261225005901-fc85481a
+- https://zenmemes.com/posts/reply-20261224222426-9256119f
+
+Notes:
+2026-12-25: filed by the daily triage run. Back, Forward, Reload and Copy link shipped in the beside_toolbar one-shot (PR #741, live in 09e9f0a), which left out an address field (docs/plans/beside_toolbar/beside_toolbar_one_shot.md). What remains is the address bar, and crumbtrails if still wanted. Triage: docs/feedback/triage/2026-12-25_proposals.txt.

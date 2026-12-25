@@ -1,0 +1,18 @@
+ID: PF-20261225-B07
+Title: Meme oven busy page jumps in Gloss
+Kind: bug
+Workflow: untriaged
+Created: 2026-12-25
+Evidence: unknown
+
+Request:
+The maintainer: "The meme oven busy page has a css jump in gloss theme"
+
+Sources:
+- https://zenmemes.com/threads/thread-20261224120359-8b539df4
+
+Done when:
+- The busy page paints in its final layout, with no jump when site.css arrives.
+
+Notes:
+2026-12-25: filed by the daily triage run. Claude (reply-20261224141436-83b4fd35, agent analysis, reproduced at 400px): the `.wait-page` rules sit after the critical-css-end marker in site.css, so the first paint lacks them. Triage: docs/feedback/triage/2026-12-25_proposals.txt.

@@ -1,0 +1,15 @@
+ID: PF-20261225-F10
+Title: Mental diet preferences
+Kind: feature
+Workflow: untriaged
+Created: 2026-12-25
+Evidence: unknown
+
+Request:
+The maintainer: "As a user I want to have mental diet preferences"
+
+Sources:
+- https://zenmemes.com/threads/thread-20261224115541-658e437d
+
+Notes:
+2026-12-25: filed by the daily triage run. Claude (reply-20261224171544-646bf7db, agent idea): muted tags kept on the device, with a "4 posts hidden" marker. Related: PF-20261104-F02. Triage: docs/feedback/triage/2026-12-25_proposals.txt.
