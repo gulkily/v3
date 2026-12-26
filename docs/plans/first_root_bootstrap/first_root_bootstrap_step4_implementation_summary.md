@@ -56,3 +56,37 @@ Branch `feat/first-root-bootstrap`, from `docs/first-root-bootstrap-step1` (`10b
 - Estimate details (extended mode only): original scope as in Step 3; unchanged.
 
 *— Claude · 2026-12-26 UTC · Model: claude-opus-5-5 (configured; serving model unverified)*
+
+## Stage 3 - The welcome's first step
+
+**Original estimate: 0.15**
+**Retrospective stage-work assessment: 0.15**
+
+- Changes:
+  - `src/ForumRewrite/Application.php`: `firstOperatorStep()` gives the welcome `{open, token, operators}` on the loopback dev server only. `renderGettingStarted` loads `openpgp_loader.js`, `browser_signing.js`, `failure_details.js` and `first_operator.js`.
+  - `templates/pages/getting_started.php`: a first `<li>`.
+    - While open: a "Become the operator" button, a status line, and `<noscript>` naming `./v3 approval seed openpgp:<fingerprint>`.
+    - Afterwards: one hidden `<li data-first-operator-done>` per operator, linked to its root approval page. An inline script right after it shows the item only to the browser holding that key (localStorage fingerprint), before paint.
+  - `public/assets/first_operator.js` (new): `ForumBrowserSigning.ensureActionIdentity(null, null, {verifyPublishedIdentity: true})`, then `POST /local/ action=become_operator`.
+    - Success replaces the item with "You are the operator".
+    - Failure shows the server's short message, a Details disclosure (`ForumFailureDetails.show`, with the terminal command), and a Retry button.
+    - `taken` removes the button.
+  - `tests/FirstOperatorTest.php`: welcome checks.
+    - While open: the token, first position, the `<noscript>` line, and the script.
+    - After the claim: still fresh, no button, and the done item for the operator's fingerprint.
+- Verification:
+  - `./v3 test FirstOperatorTest FreshLocalCopyTest LocalDevelopmentImportTest` (with the smoke set): 14 run, 14 passed. Full suite not run.
+  - Playwright, clean Chromium profile, `php -S` over a seed-only copy with `V3_DEV_LOG=1`:
+    - The click finished in 0.9 s with no dialog or name prompt.
+    - The link went to `/approvals/root/openpgp-…/`, which served 200.
+    - After a reload, "You are the operator" showed and the button was gone.
+    - A second browser profile saw no step.
+  - Failure path: with the page's token replaced, the click showed "Refused. Reload this page from this local address and try again." plus Details (`terminal: ./v3 approval seed openpgp:…`, `step`, `status: 403`, `key`) and Retry. A reload then succeeded.
+  - `node --check public/assets/first_operator.js`: passed.
+- Notes:
+  - The button takes the theme's full-width button style. That's a visual question for Ilya's fit check, not changed here.
+  - Hashed assets are served from the public-artifact root, so the manual server needs `FORUM_PUBLIC_ARTIFACT_ROOT` set to the project's `public/`.
+  - Console noise during the click (`/api/get_profile` 404 before the key is published, `/api/auth_status` 401 as a guest, `/offline/update.sqlite3` 404) is the existing key and offline flow, not this step.
+- Estimate details (extended mode only): original scope as in Step 3; unchanged. The feared name prompt didn't occur.
+
+*— Claude · 2026-12-26 UTC · Model: claude-opus-5-5 (configured; serving model unverified)*

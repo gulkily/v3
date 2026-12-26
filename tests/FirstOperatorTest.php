@@ -73,6 +73,11 @@ final class FirstOperatorTest
         assertTrue(preg_match('/name="token" value="([a-f0-9]{64})"/', $this->request($server->url, '/local/')[1], $match) === 1, 'The local page carries its token.');
         $token = $match[1];
         $json = ['X-Requested-With: ForumImport'];
+        $welcome = $this->request($server->url, '/')[1];
+        assertTrue(str_contains($welcome, 'data-getting-started') && str_contains($welcome, 'data-first-operator data-token="' . $token . '"'), 'The open step carries the token.');
+        assertTrue(strpos($welcome, 'Become the operator') < strpos($welcome, 'Start a thread'), 'It is the first step.');
+        assertTrue(str_contains($welcome, '<noscript>Or run <code>./v3 approval seed openpgp:&lt;fingerprint&gt;</code></noscript>'), 'Without script it names the command.');
+        assertTrue(preg_match('~/assets/first_operator\.[a-f0-9]+\.js~', $welcome) === 1, 'The page loads the step script.');
         $claim = fn (string $id, array $headers = [], ?string $t = null): array
             => $this->request($server->url, '/local/', ['action' => 'become_operator', 'token' => $t ?? $token, 'identity_id' => $id], array_merge($json, $headers));
 
@@ -95,6 +100,11 @@ final class FirstOperatorTest
         $profile = \ForumRewrite\ReadModel\ProfileRepository::byIdentityId($copy->readModel(), $first);
         assertSame(1, (int) ($profile['is_approved'] ?? 0), 'The key reads as approved at once, without a rebuild.');
         assertSame(200, $this->request($server->url, $payload['root_url'])[0], 'The root approval page exists for the new operator.');
+
+        $after = $this->request($server->url, '/')[1];
+        assertTrue(str_contains($after, 'data-getting-started'), 'The copy is still fresh after the click.');
+        assertTrue(!str_contains($after, 'data-first-operator data-token') && !str_contains($after, 'Become the operator'), 'The open step is gone.');
+        assertTrue(str_contains($after, '<li data-first-operator-done="' . substr($first, 8) . '" hidden><a href="' . $payload['root_url'] . '">You are the operator</a></li>'), 'The operator\'s browser can be shown it is the operator.');
 
         [$takenCode, $takenBody] = $claim($second);
         assertSame(409, $takenCode, $takenBody);

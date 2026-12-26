@@ -3,6 +3,26 @@
     <h1>Getting started</h1>
     <p>This v3 board is running. First steps:</p>
     <ol class="stack">
+<?php if (($firstOperator ?? null) !== null && $firstOperator['open']): ?>
+      <li data-first-operator data-token="<?= $e($firstOperator['token']) ?>">
+        <button type="button" data-first-operator-claim>Become the operator</button>
+        <span data-first-operator-status role="status"></span>
+        <noscript>Or run <code>./v3 approval seed openpgp:&lt;fingerprint&gt;</code></noscript>
+      </li>
+<?php elseif (($firstOperator ?? null) !== null): ?>
+<?php foreach ($firstOperator['operators'] as $fingerprint): ?>
+      <li data-first-operator-done="<?= $e($fingerprint) ?>" hidden><a href="/approvals/root/openpgp-<?= $e($fingerprint) ?>/">You are the operator</a></li>
+<?php endforeach; ?>
+      <script>
+        (function () {
+          var own = '';
+          try { own = (localStorage.getItem('forum_pki_fingerprint') || '').trim().toLowerCase(); } catch (error) {}
+          document.querySelectorAll('[data-first-operator-done]').forEach(function (item) {
+            item.hidden = own === '' || item.getAttribute('data-first-operator-done') !== own;
+          });
+        })();
+      </script>
+<?php endif; ?>
       <li><a href="/compose/thread">Start a thread</a></li>
 <?php if ($localServer): ?>
       <li><a href="/local/">Import public content</a> from another instance</li>
