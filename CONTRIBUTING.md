@@ -40,7 +40,9 @@ stays identical for every viewer and shared/high-traffic pages remain fully
 static. Do not add server work or cookies just to personalize markup. An in-place
 update after paint is acceptable only when the client learns of a real state
 change during the visit, such as sign-in, sign-out, identity switch, or approval
-gained or revoked.
+gained or revoked. One exception, by the maintainer's choice: the
+[loading label](docs/concepts/loading_indicator.md), which sits over the page and
+moves nothing.
 
 Keep optional technical details collapsed using the shared
 [progressive disclosure guidance](docs/reference/progressive_disclosure.md).

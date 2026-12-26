@@ -22,8 +22,8 @@
   function stay() { leavingSince = 0; }
   function leave() { leavingSince = Date.now(); }
 
-  // A click starts leaving only when the browser will load another page in this tab.
-  function leavesPage(event) {
+  // A click or a form starts leaving only when the browser will load another page in this tab.
+  function clickLeaves(event) {
     if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return false;
     const link = event.target && event.target.closest ? event.target.closest('a[href]') : null;
     if (!link || link.hasAttribute('download')) return false;
@@ -37,15 +37,24 @@
     return true;
   }
 
+  function submitLeaves(event) {
+    if (event.defaultPrevented) return false;
+    const form = event.target;
+    const sender = event.submitter;
+    const setting = function (name) {
+      const own = sender && sender.getAttribute ? sender.getAttribute('form' + name) : null;
+      return ((own !== null ? own : form && form.getAttribute ? form.getAttribute(name) : '') || '').toLowerCase();
+    };
+    const target = setting('target');
+    return (!target || target === '_self') && setting('method') !== 'dialog';
+  }
+
+  function leavesPage(event) { return event.type === 'submit' ? submitLeaves(event) : clickLeaves(event); }
+
   // Bubble phase on window, so scripts that handle a link themselves (preventDefault) run first.
   if (typeof window.addEventListener === 'function') {
-    window.addEventListener('click', function (event) { if (leavesPage(event)) leave(); });
-    window.addEventListener('submit', function (event) {
-      if (event.defaultPrevented) return;
-      const form = event.target;
-      const target = form && form.getAttribute ? (form.getAttribute('target') || '').toLowerCase() : '';
-      if (!target || target === '_self') leave();
-    });
+    window.addEventListener('click', function (event) { if (clickLeaves(event)) leave(); });
+    window.addEventListener('submit', function (event) { if (submitLeaves(event)) leave(); });
     window.addEventListener('pageshow', stay);
     window.addEventListener('focus', function () { if (leavingSince && Date.now() - leavingSince > 500) stay(); });
   }
@@ -83,5 +92,5 @@
     }
   }
 
-  window.ForumRequest = { fetch: request, leaving: leaving, quiet: quiet, markIfLeaving: markIfLeaving };
+  window.ForumRequest = { fetch: request, leaving: leaving, quiet: quiet, markIfLeaving: markIfLeaving, leavesPage: leavesPage };
 })();

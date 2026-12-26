@@ -24,6 +24,9 @@
   --ui-font: system-ui, -apple-system, "Segoe UI", sans-serif;
   --code-font: ui-monospace, "Cascadia Code", "SF Mono", "Consolas",
                "Liberation Mono", monospace;
+  /* Loading label. */
+  --loading-bg: #0a0a0a;
+  --loading-ink: #ffe600;
 }
 
 .theme-swatch[data-theme="sticker"] {

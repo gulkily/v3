@@ -536,6 +536,9 @@
 <?php if (($nextPagePrefetchScriptPath ?? null) !== null): ?>
   <script src="<?= $e($nextPagePrefetchScriptPath) ?>" defer></script>
 <?php endif; ?>
+<?php if (($loadingIndicatorScriptPath ?? null) !== null): ?>
+  <script src="<?= $e($loadingIndicatorScriptPath) ?>" defer></script>
+<?php endif; ?>
 <?php if ($appVersionNotificationEnabled): ?>
   <script src="<?= $e($versionCheckScriptPath) ?>" defer></script>
 <?php endif; ?>
@@ -544,7 +547,24 @@
 <?php /* Private sites too: notifications and members' offline reading need the worker. */ ?>
   <script src="<?= $e($pwaRegistrationScriptPath) ?>" defer></script>
 </head>
-<body data-backup-state="<?= ($textBackupEnabled ?? true) ? '1' : '0' ?><?= ($imageBackupEnabled ?? true) ? '1' : '0' ?>" data-image-content-state="<?= ($imageContentEnabled ?? false) ? '1' : '0' ?>" data-audio-content-state="<?= ($audioContentEnabled ?? false) ? '1' : '0' ?>" data-compose-choose-name-state="<?= ($composeChooseNameEnabled ?? true) ? '1' : '0' ?>"<?= $publicAuthenticationResume ? ' data-private-site-auth-state data-public-auth-resume="true" data-authenticated-identity-id=""' : '' ?>>
+<body data-backup-state="<?= ($textBackupEnabled ?? true) ? '1' : '0' ?><?= ($imageBackupEnabled ?? true) ? '1' : '0' ?>" data-image-content-state="<?= ($imageContentEnabled ?? false) ? '1' : '0' ?>" data-audio-content-state="<?= ($audioContentEnabled ?? false) ? '1' : '0' ?>" data-compose-choose-name-state="<?= ($composeChooseNameEnabled ?? true) ? '1' : '0' ?>"<?php if (($loadingIndicatorScriptPath ?? null) !== null): ?> data-loading-indicator-state="1"<?php endif; ?><?= $publicAuthenticationResume ? ' data-private-site-auth-state data-public-auth-resume="true" data-authenticated-identity-id=""' : '' ?>>
+<?php if (($loadingIndicatorScriptPath ?? null) !== null): ?>
+  <script>
+    // Loading label (loading_indicator.js): drawn here so it is in the first paint.
+    // It goes by itself after 20 s, even if that script never loads.
+    (function () {
+      if (document.documentElement.hasAttribute('data-open-beside-framed')) return;
+      var label = document.createElement('div');
+      label.className = 'loading-indicator';
+      label.setAttribute('aria-hidden', 'true');
+      label.textContent = 'Meditate\u2026';
+      document.body.appendChild(label);
+      setTimeout(function () {
+        if (label.parentNode && !label.hasAttribute('data-taken')) label.parentNode.removeChild(label);
+      }, 20000);
+    })();
+  </script>
+<?php endif; ?>
 <?php if ($appVersionNotificationEnabled): ?>
   <div class="app-version-banner" data-role="app-version-banner" hidden>
     <div class="app-version-banner__inner">

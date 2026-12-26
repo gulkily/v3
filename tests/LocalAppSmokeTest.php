@@ -4642,6 +4642,28 @@ PHP;
         }
     }
 
+    public function testLoadingIndicatorFlagMismatchBypassesStaleStaticArtifact(): void
+    {
+        $previous = getenv('FORUM_LOADING_INDICATOR_ENABLED');
+        ['controller' => $controller, 'staticHtmlRoot' => $static, 'publicRoot' => $public] = $this->buildFrontController();
+        mkdir($static . '/current', 0777, true);
+        try {
+            // A page from before the flag has no state and no label: fine while off, stale once on.
+            file_put_contents($static . '/current/index.html', '<body>PAGE WITHOUT LABEL</body>');
+            putenv('FORUM_LOADING_INDICATOR_ENABLED=false');
+            assertStringContains('PAGE WITHOUT LABEL', $this->renderFrontController($controller, 'GET', '/', []));
+            putenv('FORUM_LOADING_INDICATOR_ENABLED=true');
+            assertStringNotContains('PAGE WITHOUT LABEL', $this->renderFrontController($controller, 'GET', '/', []));
+            file_put_contents($static . '/current/index.html', '<body data-loading-indicator-state="1">PAGE WITH LABEL</body>');
+            assertStringContains('PAGE WITH LABEL', $this->renderFrontController($controller, 'GET', '/', []));
+            putenv('FORUM_LOADING_INDICATOR_ENABLED=false');
+            assertStringNotContains('PAGE WITH LABEL', $this->renderFrontController($controller, 'GET', '/', []));
+        } finally {
+            putenv($previous === false ? 'FORUM_LOADING_INDICATOR_ENABLED' : 'FORUM_LOADING_INDICATOR_ENABLED=' . $previous);
+            $this->deleteTree($static); $this->deleteTree($public);
+        }
+    }
+
     public function testComposerGuestLineDropsTheLinkWhenTheFlagIsOff(): void
     {
         $previous = getenv('FORUM_COMPOSE_CHOOSE_NAME_ENABLED');

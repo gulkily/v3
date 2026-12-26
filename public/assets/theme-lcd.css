@@ -32,6 +32,11 @@
   --body-font: "Verdana", "Geneva", sans-serif;
   --ui-font: "Verdana", "Geneva", sans-serif;
   --code-font: "Lucida Console", "Courier New", monospace;
+  /* Loading label. */
+  --loading-bg: var(--ink);
+  --loading-ink: var(--page-bg);
+  --loading-ready-bg: var(--ink);
+  --loading-ready-ink: var(--page-bg);
 }
 
 .theme-swatch[data-theme="lcd"] {

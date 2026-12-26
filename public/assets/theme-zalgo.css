@@ -46,6 +46,11 @@
   --body-font: ui-monospace, "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
   --ui-font: ui-monospace, "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
   --code-font: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  /* Loading label. */
+  --loading-bg: #ff4d4d;
+  --loading-ink: #0a0505;
+  --loading-ready-bg: #8ff7ff;
+  --loading-ready-ink: #0a0505;
 }
 
 .theme-swatch[data-theme="zalgo"] {

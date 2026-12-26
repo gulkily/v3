@@ -28,6 +28,11 @@
   --body-font: "Lucida Console", "Courier New", monospace;
   --ui-font: "Lucida Console", "Courier New", monospace;
   --code-font: "Lucida Console", "Courier New", monospace;
+  /* Loading label. */
+  --loading-bg: var(--ink);
+  --loading-ink: var(--page-bg);
+  --loading-ready-bg: var(--active-ink);
+  --loading-ready-ink: var(--page-bg);
 }
 
 .theme-swatch[data-theme="console"] {

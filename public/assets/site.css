@@ -20,6 +20,11 @@
   --active-ink: #082f7f;
   --active-line: #4d79d8;
   --active-ring: rgba(11, 62, 168, 0.14);
+  /* Loading label (.loading-indicator): louder than the page around it, since it shows briefly. */
+  --loading-bg: #ffe14d;
+  --loading-ink: #141414;
+  --loading-ready-bg: #c4f58a;
+  --loading-ready-ink: #141414;
   --body-font: Georgia, "Times New Roman", serif;
   --ui-font: "Trebuchet MS", "Segoe UI", sans-serif;
   --code-font: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
@@ -239,6 +244,29 @@ pre {
 
 .offline-mode-bar[hidden] {
   display: none;
+}
+
+/* Loading label (loading_indicator.js): over the page's corner; taps pass through it. */
+.loading-indicator {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 70;
+  margin: 0;
+  padding: 0.2rem 0.5rem;
+  border: 1px solid var(--loading-ink);
+  background: var(--loading-bg);
+  color: var(--loading-ink);
+  font: bold 1rem/1.25 var(--ui-font);
+  pointer-events: none;
+}
+.loading-indicator[data-ready] {
+  border-color: var(--loading-ready-ink);
+  background: var(--loading-ready-bg);
+  color: var(--loading-ready-ink);
+}
+@media print {
+  .loading-indicator { display: none; }
 }
 
 .eyebrow {

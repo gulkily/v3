@@ -156,7 +156,7 @@ try {
     for (const socket of stalled) socket.destroy();
   }
   await page.close().catch(() => {});
-  const offlinePage = await context.newPage();
+  let offlinePage = await context.newPage();
 
   // Airplane mode: the browser reports no connection, as a phone does.
   await context.setOffline(true);
@@ -165,6 +165,10 @@ try {
     assert.ok(await activeNav(offlinePage, '/users/'), 'Users page shown');
   });
   for (const href of ['/themes/', '/docs/']) {
+    // A fresh tab each time: on a busy machine Chromium itself can request the previous address
+    // again, which cancels the next navigation in the same tab.
+    await offlinePage.close();
+    offlinePage = await context.newPage();
     await check(`offline, ${href} never visited lands in the site, not a browser error`, async () => {
       const response = await offlinePage.goto(on.base + href, { timeout: 4000 });
       assert.ok(response, 'a response from the worker');
