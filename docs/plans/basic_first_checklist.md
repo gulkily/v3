@@ -4,7 +4,7 @@ Coordination record for basic-first rendering on v3. Every page first renders at
 
 ## Resume here
 
-Next: item 1 `basic_first_gate` (staged), Step 1, on a new branch from `origin/main`; it waits on the maintainer's IE6 check of the `media="only all"` gate. A Step 1 draft from 2026-11-29 (uncommitted, in another session) recommends IE conditional comments; the 2026-11-30 direction below rules that out, so revise the draft before asking for approval. Item 8 (`basic_first_signal_page`) now frames what the first visit looks like. The epic's Step 1, [`basic_welcome`](./basic_welcome/basic_welcome_step1_solution_assessment.md) (Option B), was approved on 2026-11-29 and is on `main` (brought over by 2026-12-13; `./v3 plans open` lists it as approved, not built). Related since: [PF-20261218-F01](../feedback/items/PF-20261218-F01.txt), a fast first screen for the installed app when no worker runs, which a basic first page would serve. Last session: 2026-11-29. Status reconciled 2026-12-19.
+Next: item 1 `basic_first_gate` (staged), Step 1, on a new branch from `origin/main`; it waits on the maintainer's IE6 check of the `media="only all"` gate. A Step 1 draft from 2026-11-29 (uncommitted, in another session) recommends IE conditional comments; the 2026-11-30 direction below rules that out, so revise the draft before asking for approval. Item 8 (`basic_first_signal_page`) now frames what the first visit looks like. The epic's Step 1, [`basic_welcome`](./basic_welcome/basic_welcome_step1_solution_assessment.md) (Option B), was approved on 2026-11-29 and is on `main` (brought over by 2026-12-13; `./v3 plans open` lists it as approved, not built). Related since: [PF-20261218-F01](../feedback/items/PF-20261218-F01.txt), a fast first screen for the installed app when no worker runs, which a basic first page would serve. Last session: 2026-11-29. Status reconciled 2026-12-19. Pollyanna review notes added to the items 2026-12-26; read the item's notes before its Step 1 or plan.
 
 ## Bar for done
 
@@ -21,7 +21,7 @@ Read at `50b8821`. Each item re-checks its own part before planning.
 - `templates/partials/app_header.php` and `templates/partials/theme_menu.php`: the account menu (`<details>`) and the theme popovers.
 - `templates/partials/composer.php` and `templates/partials/image_compose_fields.php`: most hidden compose controls.
 - Scale on `50b8821`: 165 `hidden` attributes in 70 templates, 399 script uses of `.hidden`, 59 `<details>` elements, 54 stylesheets with about 18,900 lines, 24 themes.
-- Pollyanna: hides with inline `display:none`; its light mode lives in `default/template/php/route.php`.
+- Pollyanna: hides with inline `display:none`; its light mode lives in `default/template/php/route.php`. Read again at `7a5666d` on 2026-12-24; the "Pollyanna review" notes under the items come from that reading and are suggestions, not decisions ([Pollyanna review](basic_first_pollyanna_review/basic_first_pollyanna_review_one_shot.md)). Nothing in them was tested in IE6. Do not copy light mode's method: it strips tags from finished pages with regular expressions, and Pollyanna's notes list scripts showing through (`doc/bug.txt`) and the mode turning itself off in Netscape 3 (`doc/todo.txt`).
 - `/diagnostics/` (Browser check, [v3/tester_diagnostics](tester_diagnostics/tester_diagnostics_one_shot.md), 2026-12-10): already a basic page outside any gate, answered by the front controller from the request alone: unformatted HTML with no stylesheet (since [v3/browser_check_plain](browser_check_plain/browser_check_plain_one_shot.md)), one inline script written for old engines. Item 8's signal page may borrow its checks.
 - Abandoned one-shot `v3/ie6_hidden_fallback` (PR #465, branch `ie6-hidden-fallback`): a conditional-comment script. Its test change shows which header checks name shell classes.
 
@@ -31,30 +31,47 @@ Estimates are whole-cycle projections and are never summed. Mode leans were asse
 
 - [ ] **1. `basic_first_gate`** (staged; estimate 0.80) — the gate. Check in the IE6 VM that IE6 ignores `media="only all"`; if not, gate `bare.css` with a conditional comment instead. Add `bare.css` (CSS2 only) to every page. Load the full stylesheets behind the gate. A short head check marks capable browsers before paint and starts the scripts. Split the critical CSS the same way. Add the `basic_first` flag. Outcome: with the flag on, IE6 gets the bare layout everywhere and modern browsers see no change.
   - Why staged: the gate's mechanism is unproven in IE6, the fallback needs the maintainer's choice, and the critical CSS split shapes every later item.
+  - Pollyanna review:
+    - Hazard: `templates/layout.php` loads `site.css` as `media="print"` and an `onload` switches it to `all`. If IE6 runs that `onload`, it loads the full stylesheet past the gate. The theme, font, layer, nav icon and page stylesheets and the inline critical CSS have no gate today.
+    - Hazard: the layout loads dozens of deferred scripts. Pollyanna's scripts test for features such as `document.getElementById` before use; one check in the head that starts all scripts does the same job in one place.
+    - Reuse: `default/template/css/css1.template` is a small CSS1 base to start `bare.css` from.
   - Status: not started.
 - [ ] **2. `basic_first_hidden`** (staged; estimate 0.60) — controls that start hidden stay hidden in the bare layout. Templates mark them in a way `bare.css` can hide; the full stylesheet keeps today's `hidden` behaviour.
   - Why staged: how a bare-layout hide and today's script toggles of `hidden` coexist needs a decision, and it touches 70 templates.
+  - Pollyanna review:
+    - Hazard: IE6 has no attribute selectors, so `bare.css` cannot match `[hidden]`. Use a class, or inline `display:none` as Pollyanna does.
+    - Hazard: IE6 cannot style elements it does not know, such as `<article>` and `<section>`. Templates open about 300 of them, and 10 can start hidden (users pending, SQLite viewer, lobby, offline missing, two panes, docs index). Those need a `<div>` around or in place of them.
   - Status: not started.
 - [ ] **3. `basic_first_menus`** (one-shot; estimate 0.50) — the account menu, theme menu and other `<details>` and popovers sit in the page flow in the bare layout. They become dropdowns only in the full layout.
   - Why one-shot: once item 1 sets the pattern, moving the dropdown rules into the full layout is bounded and has one approach.
   - Status: not started.
 - [ ] **4. `basic_first_reading`** (one-shot; estimate 0.50) — the board, a thread page, About and the welcome text read well in the bare layout: one column, plain links, no overlap.
   - Why one-shot: a clear outcome on a few named pages, checked with IE6 and modern screenshots.
+  - Pollyanna review:
+    - Its markup reads well with no stylesheet, because `<br>`, `<hr>`, tables and fieldsets separate the parts. Check each page here with styles off as well as in IE6.
+    - The hazard about unknown elements in item 2 applies to layout too: `bare.css` rules must target a `<div>`, not `<article>` or `<section>`.
+    - Idea: show the few most important links as form buttons. Pollyanna's `doc/todo.txt` lists old browsers that reach only form controls by keyboard. It proposes this; it was not found built.
   - Status: not started.
 - [ ] **5. `basic_first_posting`** (staged; estimate 0.60) — a new topic and a reply work in IE6 with the bare layout, through the existing guest posting path without JavaScript.
   - Why staged: the composer already posts without JavaScript, but IE6's behaviour with it is unknown (form encoding, the unsupported-character check, guest naming), so the approach may need comparing.
+  - Pollyanna review:
+    - Hazard: IE6 is known to send every named button in a form, not only the one pressed (from general knowledge, untested here). The full composer has a second one, `event_when_fill` (`templates/partials/composer.php`). `submitComposeThreadForAuthoringMode()` checks it first, so Post could return the filled form instead of posting.
+    - Pollyanna's "Basics" include voting, which our bar leaves out; Like is hidden without scripts. A reply holding `#like` may cover it. Check first whether such a reply counts from a guest. See open question 4.
   - Status: not started.
 - MVP line: items 1–5 (proposed; see open question 1).
 - [ ] **8. `basic_first_signal_page`** (staged) — the first visit. A new visitor gets the basic page, which presents itself as a signal test page: it shows plainly that the site can be reached and read. The browser then upgrades right away to an enhanced version, picked by what the site can tell about the client, and the visitor can change that choice easily, in words a non-technical person understands. Added 2026-11-30 from the maintainer's direction (see [signal page direction](basic_first_signal_direction/basic_first_signal_direction_one_shot.md)).
   - Why staged: how the client is judged without browser misfeatures, and how the page reads as a signal test without slowing everyone down, both need the maintainer's choice.
   - Relation: shapes item 1's gate and item 6's switch; can run after item 1.
   - Fresh install: on a new local copy `/` is the Getting started welcome ([fresh install checklist](fresh_install_checklist.md) item 1, 2026-12-09). It is plain markup with nothing hidden, and the signal treatment applies to it like any page; no separate signal page for fresh installs.
+  - Pollyanna review: `default/template/html/no_js.template` is a model for tone. It opens with "Great news! You're browsing without JavaScript!" and then gives plain links to write, read and vote.
   - Status: not started.
 - [ ] **6. `basic_first_switch`** (one-shot; estimate 0.40; revisit after item 8) — a Basic / Full switch kept in a cookie. From 2026-11-30: this is the "easy to change" half of item 8's smart choice, so it must be obvious to a non-technical visitor, not only a theme-menu entry. Anyone can choose the bare layout, and it appears in the theme menu as the one theme with IE6 support.
   - Why one-shot: a bounded control and cookie, reusing the theme menu.
+  - Pollyanna review: `default/template/html/access.template` is this switch: two form buttons, Light and Modern. It outlines the current mode, keeps it in a cookie and needs no scripts. A note in `doc/todo.txt` also offers the choice on the welcome page, as "pretty mode" or "lightweight mode".
   - Status: not started.
 - [ ] **7. `basic_first_launch`** (one-shot; estimate 0.30) — turn the flag on for zenmemes.com after a sweep of every theme in modern browsers and the main pages in IE6.
   - Why one-shot: a reversible flag change after a sweep; turning it on in production still waits for the maintainer's go-ahead.
+  - Pollyanna review: `doc/draft/browsers.txt` keeps a pass or fail list of features for each browser. Record the sweep the same way.
   - Status: not started.
 
 ## Decisions so far
@@ -72,6 +89,7 @@ Estimates are whole-cycle projections and are never summed. Mode leans were asse
 1. Is the MVP line at items 1–5 right, or is reading alone (items 1–4) a first usable release? (MVP line)
 2. ~~If IE6 does apply `media="only all"`, is a conditional comment around `bare.css` an acceptable fallback gate? (item 1)~~ Answered 2026-11-30: no; avoid browser misfeatures such as conditional comments. If `media="only all"` fails in IE6, item 1 needs another standards-based gate.
 3. How does the site judge the client for item 8's smart choice without misfeatures: feature checks in the browser, the user agent, or both? (item 8)
+4. Does the bar for done include liking a post, as Pollyanna's "Basics" include voting? (item 5)
 
 ## Later, not planned
 
