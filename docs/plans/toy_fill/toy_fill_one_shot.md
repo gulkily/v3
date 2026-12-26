@@ -10,7 +10,7 @@ Extended estimates: disabled
 
 **Cycle estimate: 0.15**
 
-Status: plan written 2026-12-25; next: build.
+Status: built and verified on `feat/toy-fill` 2026-12-26; next: the maintainer merges, deploys and tries it on the iPhone.
 
 Storage changes: none
 
@@ -61,10 +61,26 @@ Concepts touched: [toy pack](../../concepts/toy_pack.md) (changed).
 
 ## Execution history
 
-Planning commit: pending.
+Planning commit: `a3a08bd`.
+
+- **Correction:** the first build left a 15 px strip on the right, because `site.css` reserves room for a scrollbar. `toy.css` now switches that off, and the check compares the toy's box with the whole window.
+- **Test fix outside the feature:** the last check in `toys.mjs` failed once when the installed app reloaded the page while the check was reading it. It now looks again.
+
+## Verification
+
+- `tests/browser/toys.mjs` in Chromium, with the train set: all passed. Includes every theme at 1280x700 and 375x550 (the toy's box is the window, nothing is drawn over it, the button is on top and leads to Toys), Beside, offline and the installed app.
+- `./v3 test --smoke` with the toy tests: passed (count in the PR). The full suite was not run.
+- Screenshots of the train set looked at, at 1280 and 375 px wide.
+- Not checked: WebKit, Firefox, the maintainer's iPhone.
+
+## Outcome
+
+Delivered as planned. The train set needs its own small change (its repository, `fix/room-for-close`) so its Signal box heading isn't under the button on a phone. Its panels still cover much of a small phone's screen.
 
 ## Study history
 
 2026-12-25: intake and plan handoff **0.15**, scope v1, starting revision `76e8005`, R1/P2. Single exposed Claude rater: the source was read before rating, so a pristine intake is missing.
+
+2026-12-26: closeout **0.15**, scope v1, unchanged. Maintainer acceptance pending.
 
 *— Claude · 2026-12-26 UTC · Model: claude-opus-5-6*
