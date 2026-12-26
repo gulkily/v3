@@ -4,9 +4,13 @@ Coordination record for basic-first rendering on v3. Every page first renders at
 
 ## Resume here
 
-Next: item 1 `basic_first_gate` (staged), Step 1, on a new branch from `origin/main`; it waits on the maintainer's IE6 check of the `media="only all"` gate. A Step 1 draft from 2026-11-29 (uncommitted, in another session) recommends IE conditional comments; the 2026-11-30 direction below rules that out, so revise the draft before asking for approval. Item 8 (`basic_first_signal_page`) now frames what the first visit looks like. The epic's Step 1, [`basic_welcome`](./basic_welcome/basic_welcome_step1_solution_assessment.md) (Option B), was approved on 2026-11-29 and is on `main` (brought over by 2026-12-13; `./v3 plans open` lists it as approved, not built). Related since: [PF-20261218-F01](../feedback/items/PF-20261218-F01.txt), a fast first screen for the installed app when no worker runs, which a basic first page would serve. Last session: 2026-11-29. Status reconciled 2026-12-19. Pollyanna review notes added to the items 2026-12-26; read the item's notes before its Step 1 or plan.
+Next: item 9 `basic_first_welcome`, the MVP since 2026-12-26. Its [Step 1](basic_first_welcome/basic_first_welcome_step1_solution_assessment.md) is written and awaits approval. It does not need the IE6 stylesheet check.
+
+After the MVP: item 1 `basic_first_gate` (staged), Step 1, on a new branch from `origin/main`; it waits on the maintainer's IE6 check of the `media="only all"` gate. A Step 1 draft from 2026-11-29 (uncommitted, in another session) recommends IE conditional comments; the 2026-11-30 direction below rules that out, so revise the draft before asking for approval. Item 8 (`basic_first_signal_page`) now frames what the first visit looks like. The epic's Step 1, [`basic_welcome`](./basic_welcome/basic_welcome_step1_solution_assessment.md) (Option B), was approved on 2026-11-29 and is on `main` (brought over by 2026-12-13; `./v3 plans open` lists it as approved, not built). Related since: [PF-20261218-F01](../feedback/items/PF-20261218-F01.txt), a fast first screen for the installed app when no worker runs, which a basic first page would serve. Last session: 2026-11-29. Status reconciled 2026-12-19. Pollyanna review notes added to the items 2026-12-26; read the item's notes before its Step 1 or plan.
 
 ## Bar for done
+
+MVP (2026-12-26, the maintainer): "ie6 seeing a welcome page that doesn't hate it, fail to pass requirements to go into richer site, and see an under construction message". The rest of this section is the bar for the whole epic.
 
 Pollyanna's "Basics" (`doc/draft/browsers.txt`): in IE6, every page loads, and a visitor can read, write a new topic and reply. Layout issues and a script error are acceptable if a trained operator can use the site. Modern browsers and all 24 themes look and behave as they do today.
 
@@ -26,6 +30,12 @@ Read at `50b8821`. Each item re-checks its own part before planning.
 - Abandoned one-shot `v3/ie6_hidden_fallback` (PR #465, branch `ie6-hidden-fallback`): a conditional-comment script. Its test change shows which header checks name shell classes.
 
 ## Items
+
+- [ ] **9. `basic_first_welcome`** (staged; estimate 0.25) — the MVP, first in order. A browser that cannot run the full site gets a plain welcome page that says a version for it is under construction, with a way to try the full site anyway. Added 2026-12-26.
+  - Why staged: where the check runs, and who sees the page first, need the maintainer's choice.
+  - Relation: adds the `basic_first` flag that item 1 planned. Item 8 can build on its page.
+  - Status: Step 1 written 2026-12-26; awaiting approval.
+- MVP line: item 9 alone.
 
 Estimates are whole-cycle projections and are never summed. Mode leans were assessed on 2026-11-29; each is a plan, not authorization, and is settled when the item starts.
 
@@ -58,7 +68,7 @@ Estimates are whole-cycle projections and are never summed. Mode leans were asse
     - Hazard: IE6 is known to send every named button in a form, not only the one pressed (from general knowledge, untested here). The full composer has a second one, `event_when_fill` (`templates/partials/composer.php`). `submitComposeThreadForAuthoringMode()` checks it first, so Post could return the filled form instead of posting.
     - Pollyanna's "Basics" include voting, which our bar leaves out; Like is hidden without scripts. A reply holding `#like` may cover it. Check first whether such a reply counts from a guest. See open question 4.
   - Status: not started.
-- MVP line: items 1–5 (proposed; see open question 1).
+- Earlier MVP line, replaced 2026-12-26 by item 9: items 1–5.
 - [ ] **8. `basic_first_signal_page`** (staged) — the first visit. A new visitor gets the basic page, which presents itself as a signal test page: it shows plainly that the site can be reached and read. The browser then upgrades right away to an enhanced version, picked by what the site can tell about the client, and the visitor can change that choice easily, in words a non-technical person understands. Added 2026-11-30 from the maintainer's direction (see [signal page direction](basic_first_signal_direction/basic_first_signal_direction_one_shot.md)).
   - Why staged: how the client is judged without browser misfeatures, and how the page reads as a signal test without slowing everyone down, both need the maintainer's choice.
   - Relation: shapes item 1's gate and item 6's switch; can run after item 1.
@@ -83,10 +93,11 @@ Estimates are whole-cycle projections and are never summed. Mode leans were asse
 
 - Replan, 2026-11-30, by voice: "when you first visit the site, you should get the plain theme that has only the very basics... it announces and presents itself as a signal test page to make sure you can access the site and then you immediately upgrade to an enhanced version... it makes an intelligent choice based on what it thinks the client is, and makes it easy to change that choice... easy for a non-technical user to select." Recorded as item 8; item 6 reframed.
 - Avoid browser misfeatures, 2026-11-30: "if you look at how Pollyanna handles all this stuff, there's very little, if any, browser specific hackery. We want to avoid that as much as possible." Clarified: compatibility handling for particular browsers is fine (Pollyanna is full of it); what to avoid is depending on a browser's proprietary misfeatures, "like the IE exception comments". So no IE conditional comments.
+- MVP redefined, 2026-12-26: "i think done mvp is ie6 seeing a welcome page that doesn't hate it, fail to pass requirements to go into richer site, and see an under construction message". Recorded as item 9. Items 1–8 stay, after it.
 
 ## Open questions
 
-1. Is the MVP line at items 1–5 right, or is reading alone (items 1–4) a first usable release? (MVP line)
+1. ~~Is the MVP line at items 1–5 right, or is reading alone (items 1–4) a first usable release? (MVP line)~~ Answered 2026-12-26: neither; the MVP is the welcome page (item 9).
 2. ~~If IE6 does apply `media="only all"`, is a conditional comment around `bare.css` an acceptable fallback gate? (item 1)~~ Answered 2026-11-30: no; avoid browser misfeatures such as conditional comments. If `media="only all"` fails in IE6, item 1 needs another standards-based gate.
 3. How does the site judge the client for item 8's smart choice without misfeatures: feature checks in the browser, the user agent, or both? (item 8)
 4. Does the bar for done include liking a post, as Pollyanna's "Basics" include voting? (item 5)

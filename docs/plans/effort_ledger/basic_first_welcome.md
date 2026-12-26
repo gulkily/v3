@@ -1,0 +1,7 @@
+# Cycle v3/basic_first_welcome
+
+| Stable cycle ID | Status | Scope / reference / protocol | Projected total | Canonical checkpoints | Parent / acceptance |
+| --- | --- | --- | --- | --- | --- |
+| `v3/basic_first_welcome` | Step 1 written | v1 / R1 / P2 | 0.25 (Option A) | [Step 1](../basic_first_welcome/basic_first_welcome_step1_solution_assessment.md) | Basic-first epic item 9 (MVP); maintainer judgment pending |
+
+2026-12-26 — Step 1 handoff **0.25** for recommended Option A (A 0.25, B 0.40, C 0.45; alternatives, not summed). Starting revision `8ebb0d6`. No pristine intake. Single exposed Claude rater. No measured labor.
