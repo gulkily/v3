@@ -34,3 +34,11 @@
 *— Claude · 2026-12-26 UTC · Model: claude-opus-5-6*
 
 - Approval: "approved step 1" from the maintainer, on the revision in `7af8060`. The installed app question stays open.
+
+## 2026-12-26 UTC — Step 2 handoff
+*— Claude · 2026-12-26 UTC · Model: claude-opus-5-6*
+
+- Instructions read: step2_feature_description.md. Step 1 approval commit `22d0162` verified.
+- Sources: home routes in `Application.php`, `FrontController.php`, `HighTrafficRoute.php`, `public/.htaccess` (saved copies are served before PHP), `private_site_auth.js` (reads `data-private-site-auth-state` from the page), `docs/concepts/feature_flags.md`.
+- Discovery: `/` also answers `?view`, `?sort`, `?with`, `?page` and the feed, so only the bare address changes.
+- Uncertainty: members-only sites and QDB sites were read, not run. How the installed app's return to the last page behaves with `/home/` was not traced.
