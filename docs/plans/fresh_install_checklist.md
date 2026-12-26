@@ -6,7 +6,7 @@ Started from [plain_default_site](plain_default_site/plain_default_site_step4_im
 
 ## Resume here
 
-Next: the maintainer reviews item 1 `fresh_install_first_page`, [PR #627](https://github.com/gulkily/v3/pull/627) (branch `feat/fresh-install-first-page`, `main` at `756ed5a` merged in; [Step 4 summary](fresh_install_first_page/fresh_install_first_page_step4_implementation_summary.md)), and checks `/` on a fresh clone and on his existing clone. Then item 2 `first_root_bootstrap`, Step 1, on a new branch from `origin/main` once #627 is merged (from the item 1 branch if not): its button belongs on the welcome (`templates/pages/getting_started.php`, as a first step), which has no placeholder for it yet. Last session: 2026-12-10.
+Next: the maintainer reviews item 2 `first_root_bootstrap`'s PR (branch `feat/first-root-bootstrap`; [Step 4 summary](first_root_bootstrap/first_root_bootstrap_step4_implementation_summary.md)), checks `/` on a fresh clone and on his existing clone, and records a comfortable-fit judgment. The same check is still pending for item 1 (PR #627, merged `427e6bc`). After that comes item 3 `seed_first_post`, Step 1. Last session: 2026-12-26.
 
 ## Reuse inventory
 
@@ -27,10 +27,10 @@ Estimates are whole-cycle projections and are never summed. Mode leans are plans
 
 - [ ] **1. `fresh_install_first_page`** (staged) — a fresh `./v3 start` opens on a page chosen for someone who just installed v3; the local development page stays reachable for development work. PF-20261130-F10.
   - Why staged: which page, and how it relates to basic-first's signal page, is the maintainer's choice.
-  - Status: Steps 1–3 approved 2026-12-09 (Option B, estimate 0.6); Step 4 done 2026-12-09; PR #627 opened 2026-12-10, awaiting the maintainer's review and merge.
+  - Status: Steps 1–3 approved 2026-12-09 (Option B, estimate 0.6); Step 4 done 2026-12-09; PR #627 opened and merged 2026-12-10 (`427e6bc`); the maintainer's laptop check and comfortable-fit judgment are pending.
 - [ ] **2. `first_root_bootstrap`** (staged) — on a fresh local install, the first person makes their browser key a root key from the page in a click or two, without importing content first. PF-20261130-F09.
   - Why staged: what proves "first person" on a local install, and how it differs from a public server, needs a decision. Likely lives on item 1's page.
-  - Status: not started.
+  - Status: Step 1 approved 2026-12-26 (Option A, estimate 0.6); Steps 2 and 3 approved 2026-12-26; Step 4 done 2026-12-26 on `feat/first-root-bootstrap` (PR pending review). Stage 1 also fixed item 1's welcome disappearing when a key is published. Reuse re-checked at `427e6bc`: local trust's `seedApprovedIdentity` call behind the local guard, `ApprovalPolicy::isOperator` (a seed makes an operator), "Make root…", Account's Continue, and the demo operator seed in `resources/local_seed/`.
 - [ ] **3. `seed_first_post`** (one-shot) — the seeded first post says more than "hello world", for example a prayer most people can relate to; text chosen with the maintainer. PF-20261130-F08.
   - Status: not started.
 - MVP line: items 1–3.

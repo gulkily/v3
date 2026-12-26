@@ -12,7 +12,8 @@ use Throwable;
  * Whether a local copy is still as `./v3 start` made it: no import has finished and no thread
  * exists besides the seed thread (resources/local_seed). While it is fresh, `/` on the loopback
  * dev server shows the Getting started page instead of the board. Reads only; anything it cannot
- * read counts as not fresh, so the board is the fallback.
+ * read counts as not fresh, so the board is the fallback. Threads tagged `internal` (the hidden
+ * anchor a key link bootstraps into, and invitations) are not content and don't count.
  */
 final class FreshLocalCopy
 {
@@ -31,7 +32,10 @@ final class FreshLocalCopy
             if ($this->imports->read() !== null) {
                 return false;
             }
-            $stmt = ($this->readModel)()->prepare('SELECT 1 FROM threads WHERE root_post_id <> :seed LIMIT 1');
+            $stmt = ($this->readModel)()->prepare(
+                'SELECT 1 FROM threads WHERE root_post_id <> :seed'
+                . " AND COALESCE(board_tags_json, '') NOT LIKE '%\"internal\"%' LIMIT 1"
+            );
             $stmt->execute(['seed' => self::SEED_THREAD_ID]);
 
             return $stmt->fetchColumn() === false;
