@@ -26,7 +26,7 @@ const REVISION_KEY = "/__offline_reader_revision__";
 // any worker exists (nav_cached_copy.js), and it says nothing about an installed reader
 // (owa_install_fix: taking it for one sent first installs into the full refresh).
 function isReaderCacheName(name) {
-  return isOwnedCacheName(name) && name !== CACHE_PREFIX + "nav-copy" && name !== CACHE_PREFIX + "assets";
+  return isOwnedCacheName(name) && name !== CACHE_PREFIX + "nav-copy" && name !== CACHE_PREFIX + "assets" && name !== CACHE_PREFIX + "toys";
 }
 
 self.addEventListener("install", (event) => event.waitUntil((async () => {
@@ -63,6 +63,13 @@ async function pruneAssets() {
       if (copy) for (const url of pageAssets(await copy.text())) named.add(url);
     }
   }
+  if (await caches.has(TOY_CACHE)) {
+    const toys = await caches.open(TOY_CACHE);
+    for (const request of await toys.keys()) {
+      if (toyAddress(new URL(request.url)) === null) continue;
+      for (const url of pageAssets(await (await toys.match(request.url)).text())) named.add(url);
+    }
+  }
   const assets = await caches.open(ASSET_CACHE);
   for (const request of await assets.keys()) {
     if (!named.has(request.url)) await assets.delete(request.url);
@@ -71,7 +78,7 @@ async function pruneAssets() {
 
 self.addEventListener("activate", (event) => event.waitUntil((async () => {
   const names = await caches.keys();
-  const kept = new Set([CACHE_NAME, NAV_COPY_CACHE, ASSET_CACHE]);
+  const kept = new Set([CACHE_NAME, NAV_COPY_CACHE, ASSET_CACHE, TOY_CACHE]);
   await Promise.all(names.filter((name) => isOwnedCacheName(name) && !kept.has(name)).map((name) => caches.delete(name)));
   await pruneAssets().catch(() => {});
   await self.clients.claim();
@@ -470,7 +477,9 @@ async function navCopyMode(request) {
   const listed = await cache.match(cacheKey(NAV_COPY_PATHS_KEY));
   const paths = listed ? (await listed.text()).split("\n") : [];
   const reader = instant && supportsOfflineNavigation(url);
-  const devicePage = url.pathname.startsWith("/offline") || url.pathname.startsWith("/tools/outbox") || Boolean(composePageFor(url));
+  const devicePage = url.pathname.startsWith("/offline") || url.pathname.startsWith("/tools/outbox") || Boolean(composePageFor(url))
+    // A toy's page is kept with its files, or not at all (keepToys).
+    || Boolean(toyAddress(url));
   url.hash = "";
   const target = paths.includes(url.pathname) || reader || (instant && !devicePage)
     ? { cache, key: url.href, path: url.pathname + url.search, reader }
@@ -551,6 +560,193 @@ async function keepAssets(urls) {
     const response = await fetch(url, { credentials: "same-origin" });
     if (response.ok) await cache.put(url, response);
   }));
+}
+
+// Toys (toy_packs): the Toys page, each toy's own page and the one document it runs, kept
+// together so a toy plays with no connection. A toy is saved by default; the ones the reader
+// turned off are listed under TOYS_OFF_KEY. A toy's page is stored after its document and the
+// page's assets, so a kept page always plays.
+const TOY_CACHE = CACHE_PREFIX + "toys";
+const TOYS_URL = "/toys/";
+const TOYS_OFF_KEY = "/__toys_off__";
+const TOYS_CHECKED_KEY = "/__toys_checked__";
+const TOYS_ERROR_KEY = "/__toys_error__";
+const TOY_KEPT_AS = "X-V3-Toy-Kept-As";
+const TOYS_FRESH_MS = 5 * 60 * 1000;
+const TOY_FILE = /^\/assets\/toys\/([a-z][a-z0-9-]*)-[0-9a-f]{12}\/[a-z]+\.[a-z]+$/;
+
+// "" for the Toys page, the toy's name for its own page, null for anything else.
+function toyAddress(url) {
+  const match = url.pathname.match(/^\/toys(?:\/([a-z][a-z0-9-]*)?)?\/?$/);
+  return match ? match[1] || "" : null;
+}
+
+function toyPageKey(slug) {
+  return cacheKey(slug === "" ? TOYS_URL : TOYS_URL + slug + "/");
+}
+
+async function toyCache() {
+  return (await caches.has(TOY_CACHE)) ? caches.open(TOY_CACHE) : null;
+}
+
+async function keptToyFile(href) {
+  const cache = await toyCache();
+  return cache ? (await cache.match(href)) || null : null;
+}
+
+async function keptToyPage(slug) {
+  const cache = await toyCache();
+  const page = cache ? await cache.match(toyPageKey(slug)) : null;
+  // The browser can clear one file and leave another: a page without its document doesn't play.
+  if (page && slug !== "" && !(await cache.match(cacheKey(toyDocument(await page.clone().text()))))) return null;
+  return page || null;
+}
+
+function toyDocument(html) {
+  const match = html.match(/ data-toy-document="([^"]+)"/);
+  return match ? match[1] : "";
+}
+
+function listedToys(html) {
+  return [...html.matchAll(/ data-toy="([a-z][a-z0-9-]*)" data-toy-document="([^"]+)" data-toy-icon="([^"]+)"/g)]
+    .map((match) => ({ slug: match[1], document: match[2], icon: match[3] }));
+}
+
+async function toysOff() {
+  const cache = await toyCache();
+  const kept = cache ? await cache.match(cacheKey(TOYS_OFF_KEY)) : null;
+  return new Set(kept ? (await kept.text()).split("\n").filter(Boolean) : []);
+}
+
+// What this device holds, read from the cache each time: "saved" or "off" by toy name.
+async function toyStates() {
+  const states = {};
+  for (const slug of await toysOff()) states[slug] = "off";
+  const cache = await toyCache();
+  for (const request of cache ? await cache.keys() : []) {
+    const slug = toyAddress(new URL(request.url));
+    if (slug && !states[slug] && await keptToyPage(slug)) states[slug] = "saved";
+  }
+  return states;
+}
+
+// The Toys page says which toys are saved before it is painted, so the marks never change in view.
+async function withToyStates(response) {
+  if (!response || !response.ok || !/text\/html/i.test(response.headers.get("Content-Type") || "")) return response;
+  const states = await toyStates().catch(() => null);
+  if (!states) return response;
+  const html = (await response.text())
+    .replace(/ data-toy="([a-z][a-z0-9-]*)"/g, (whole, slug) => whole + ' data-toy-state="' + (states[slug] || "missing") + '"')
+    .replace(/ data-toy-keep="([a-z][a-z0-9-]*)" checked/g, (whole, slug) => (states[slug] === "off" ? ' data-toy-keep="' + slug + '"' : whole));
+  return new Response(html, { status: response.status, statusText: response.statusText, headers: response.headers });
+}
+
+async function tellToyStates() {
+  const states = await toyStates();
+  for (const client of await self.clients.matchAll({ type: "window" })) client.postMessage({ type: "toy-states", states });
+}
+
+// Drops a toy's page and documents, or with `current` only its documents from older versions.
+async function forgetToy(cache, slug, current = null) {
+  for (const request of await cache.keys()) {
+    const url = new URL(request.url);
+    const file = url.pathname.match(TOY_FILE);
+    const document = file && file[1] === slug && url.pathname.endsWith("/toy.txt") && url.pathname !== current;
+    if (document || (current === null && toyAddress(url) === slug)) await cache.delete(request);
+  }
+}
+
+async function saveToyFile(cache, address) {
+  if (await cache.match(cacheKey(address))) return;
+  const response = await fetch(cacheKey(address), { credentials: "same-origin" });
+  if (!response.ok) throw new Error("HTTP " + response.status + " for " + address);
+  await cache.put(cacheKey(address), response);
+}
+
+// The page changes with the site's version; the document only with the toy.
+async function saveToy(cache, toy, version) {
+  const as = version + " " + toy.document;
+  const kept = await keptToyPage(toy.slug);
+  if (kept && kept.headers.get(TOY_KEPT_AS) === as) return;
+  const page = await fetchOfflineResource(TOYS_URL + toy.slug + "/", "toy page");
+  const html = await page.text();
+  if (toyDocument(html) !== toy.document) throw new Error("The toy changed while it was being saved.");
+  await keepAssets(pageAssets(html));
+  await saveToyFile(cache, toy.document);
+  const headers = new Headers(page.headers);
+  headers.set(TOY_KEPT_AS, as);
+  await cache.put(toyPageKey(toy.slug), new Response(html, { status: page.status, statusText: page.statusText, headers }));
+  await forgetToy(cache, toy.slug, toy.document);
+}
+
+// Saves every toy the site lists and the reader hasn't turned off; drops the ones no longer listed.
+async function keepToys(force) {
+  if (self.navigator.onLine === false) return;
+  const known = await toyCache();
+  const checked = known ? await known.match(cacheKey(TOYS_CHECKED_KEY)) : null;
+  if (!force && checked && Date.now() - Number(await checked.text()) < TOYS_FRESH_MS) return;
+  let list;
+  try {
+    list = await fetchOfflineResource(TOYS_URL, "toys page");
+  } catch (error) {
+    // The site has no toys any more.
+    if (error.status === 404) await caches.delete(TOY_CACHE);
+    return "Toys page: " + errorDetails(error).errorName + ": " + errorDetails(error).errorMessage;
+  }
+  const html = await list.text();
+  const toys = listedToys(html);
+  if (!toys.length) return; // a sign-in or wait page, not the list
+  const version = await pageVersion(new Response(html));
+  const cache = await caches.open(TOY_CACHE);
+  const off = await toysOff();
+  const failed = [];
+  for (const toy of toys) {
+    try {
+      await saveToyFile(cache, toy.icon);
+      if (off.has(toy.slug)) await forgetToy(cache, toy.slug);
+      else await saveToy(cache, toy, version);
+    } catch (error) {
+      failed.push(toy.slug + ": " + errorDetails(error).errorName + ": " + errorDetails(error).errorMessage);
+    }
+  }
+  const icons = new Set(toys.map((toy) => toy.icon));
+  for (const request of await cache.keys()) {
+    const url = new URL(request.url);
+    const slug = toyAddress(url) || (url.pathname.match(TOY_FILE) || [])[1];
+    if (slug && !toys.some((toy) => toy.slug === slug)) await cache.delete(request);
+    else if (/\/icon\.[a-z]+$/.test(url.pathname) && !icons.has(url.pathname)) await cache.delete(request);
+  }
+  await keepAssets(pageAssets(html)).catch((error) => failed.push("Toys page: " + errorDetails(error).errorMessage));
+  await cache.put(toyPageKey(""), new Response(html, { status: list.status, statusText: list.statusText, headers: list.headers }));
+  if (failed.length) {
+    // Named on Offline Reading; the next page load tries again.
+    await cache.put(cacheKey(TOYS_ERROR_KEY), new Response(new Date().toISOString() + " | " + failed.join("; "))).catch(() => {});
+    await cache.delete(cacheKey(TOYS_CHECKED_KEY));
+    return failed.join("; ");
+  }
+  await cache.delete(cacheKey(TOYS_ERROR_KEY));
+  await cache.put(cacheKey(TOYS_CHECKED_KEY), new Response(String(Date.now())));
+}
+
+// One at a time; a request that finds one running waits for it.
+let toysKeeping = Promise.resolve();
+function runKeepToys(force) {
+  const run = toysKeeping.then(() => keepToys(force));
+  toysKeeping = run.catch(() => {});
+  return run;
+}
+
+// The Toys page's "Keep offline" switch. Answers with what went wrong, or null.
+async function setToyOffline(slug, keep) {
+  await toysKeeping;
+  const cache = await caches.open(TOY_CACHE);
+  const off = await toysOff();
+  if (keep) off.delete(slug); else off.add(slug);
+  await cache.put(cacheKey(TOYS_OFF_KEY), new Response([...off].join("\n")));
+  if (!keep) { await forgetToy(cache, slug); return null; }
+  const failed = await runKeepToys(true);
+  if ((await toyStates())[slug] === "saved") return null;
+  return failed || (self.navigator.onLine === false ? "This device is offline." : "The toy was not saved.");
 }
 
 // Keep a fresh copy and the assets it names; past the limit, drop the copies stored longest ago.
@@ -676,6 +872,7 @@ async function pageVersion(response) {
 async function offlineFallback(request) {
   const url = new URL(request.url);
   if (request.method === "GET" && composePageFor(url)) return (await offlineComposePage(url)) || null;
+  if (request.method === "GET" && toyAddress(url) !== null) return keptToyPage(toyAddress(url));
   const fallbackUrl = (url.pathname === "/offline" || url.pathname === OFFLINE_HEALTH_URL)
     ? OFFLINE_HEALTH_URL
     : url.pathname === OFFLINE_OUTBOX_URL || url.pathname === "/tools/outbox"
@@ -689,7 +886,10 @@ async function offlineFallback(request) {
 // browser's error. Only when the network failed; a wait page or an error page from the server stays.
 async function notOnDevicePage(request) {
   if (request.method !== "GET" || new URL(request.url).origin !== self.location.origin) return null;
-  return (await cachedResponse(await caches.open(CACHE_NAME), OFFLINE_MISSING_URL)) || null;
+  const page = (await cachedResponse(await caches.open(CACHE_NAME), OFFLINE_MISSING_URL)) || null;
+  if (!page || !toyAddress(new URL(request.url))) return page;
+  const html = (await page.text()).replace("<h1>Not on this device</h1>", "<h1>Not saved on this device</h1>");
+  return new Response(html, { status: page.status, statusText: page.statusText, headers: page.headers });
 }
 
 async function networkFirstNavigation(event) {
@@ -799,6 +999,18 @@ self.addEventListener("message", (event) => {
     event.waitUntil(navCopyWarming);
     return;
   }
+  if (event.data && event.data.type === "keep-toys") {
+    // After the navbar copies, so toys never hold up a page.
+    event.waitUntil(Promise.resolve(navCopyWarming).then(() => runKeepToys(event.data.force === true)).then(tellToyStates));
+    return;
+  }
+  if (event.data && event.data.type === "toy-offline" && typeof event.data.slug === "string" && event.ports[0]) {
+    const port = event.ports[0];
+    event.waitUntil(setToyOffline(event.data.slug, event.data.keep === true)
+      .then(async (failed) => port.postMessage({ type: "toy-states", states: await toyStates(), error: failed }))
+      .catch((error) => port.postMessage({ type: "toy-states", states: {}, error: errorDetails(error).errorName + ": " + errorDetails(error).errorMessage })));
+    return;
+  }
   if (event.data && event.data.type === "prefetch-page" && typeof event.data.url === "string") {
     const started = prefetchPage(event.data.url, Number(event.data.keepMs) || 0);
     if (started) event.waitUntil(started);
@@ -845,7 +1057,8 @@ self.addEventListener("message", (event) => {
 self.addEventListener("fetch", (event) => {
   noteWrite(event.request);
   if (event.request.mode === "navigate") {
-    event.respondWith(networkFirstNavigation(event));
+    const toys = event.request.method === "GET" && toyAddress(new URL(event.request.url)) === "";
+    event.respondWith(toys ? networkFirstNavigation(event).then(withToyStates) : networkFirstNavigation(event));
     return;
   }
   if (!cacheableRequest(event.request)) return;
@@ -853,6 +1066,7 @@ self.addEventListener("fetch", (event) => {
     const cached = await cachedResponse(await caches.open(CACHE_NAME), event.request.url);
     if (cached) return cached;
     const url = new URL(event.request.url);
+    if (TOY_FILE.test(url.pathname)) return (await keptToyFile(url.href)) || fetch(event.request);
     if (!isHashedAsset(url)) return fetch(event.request);
     // A hashed asset: from the device when kept, else from the network, and kept for next time.
     const assets = await caches.open(ASSET_CACHE);

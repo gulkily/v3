@@ -1,6 +1,6 @@
 // Run with: CHROMIUM_PATH=/usr/bin/google-chrome node tests/browser/calendar_weeks.mjs [screenshot-dir]
 // Week starts on (monday_first_calendar): a browser's choice in Preferences wins over the site's day,
-// on a Sunday site (zenmemes) and a Monday site (the test site pack). Every date sits under its
+// on a Sunday site (plain) and a Monday site (the test site pack). Every date sits under its
 // weekday, the squares keep their links and marks, a slow page never shows the other order, and
 // Back to a calendar kept in memory follows a changed choice.
 import assert from 'node:assert/strict';
@@ -65,7 +65,7 @@ function checkWeeks(months, first, label) {
 }
 
 const sites = [
-  { name: 'Sunday site', first: 'Sun', other: 'Mon', choice: 'monday', ...await site({ FORUM_SITE_ID: 'zenmemes' }) },
+  { name: 'Sunday site', first: 'Sun', other: 'Mon', choice: 'monday', ...await site({ FORUM_SITE_ID: 'plain' }) },
   { name: 'Monday site', first: 'Mon', other: 'Sun', choice: 'sunday', ...await site({ FORUM_SITE_PACK: join(project, 'tests/fixtures/site_pack') }) },
 ];
 // Playwright turns the back/forward cache off by default; this check needs it.

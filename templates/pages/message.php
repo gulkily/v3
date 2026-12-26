@@ -5,6 +5,9 @@
 <?php if (($actionUrl ?? '') !== ''): ?>
     <p><a href="<?= $e($actionUrl) ?>"><?= $e($actionLabel ?? 'Continue') ?></a></p>
 <?php endif; ?>
+<?php foreach ($moreLinks ?? [] as $link): ?>
+    <p><a href="<?= $e($link['url']) ?>"><?= $e($link['label']) ?></a></p>
+<?php endforeach; ?>
 <?php if (($details ?? '') !== ''): ?>
     <details class="message-details"><summary>Details</summary>
 <pre><?= $e($details) ?></pre>

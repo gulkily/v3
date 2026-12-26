@@ -10,7 +10,7 @@ Schema: nav-v1
 #   Place:   bar (the top bar) or menu (the You menu)
 #   Needs:   optional; the destination shows only while this is on:
 #            members-only (the members-only nav), events, gallery, music,
-#            agents, inbox, messages
+#            agents, inbox, messages, toys (the Toys flag and a toy pack)
 #
 # Moving, renaming or removing an item is an interface change: update
 # tests/NavDefinitionTest.php in the same commit.
@@ -86,6 +86,12 @@ Section: tools
 Label: Tools
 Href: /tools/
 Place: bar
+
+Section: toys
+Label: Toys
+Href: /toys/
+Place: bar
+Needs: toys
 
 Section: account
 Label: Account

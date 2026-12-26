@@ -80,13 +80,13 @@ if ($textBackupEnabled ?? true) {
 
 <?php endif; ?>
     </p>
-<?php if (($sitePack ?? null) !== null): ?>
 <?php
 // A closed, copyable block for diagnostics (CONTRIBUTING: error messages and diagnostics), as on Deploy.
 // Line breaks go in as &#10; so the layout's indentation can't leak into the <pre>.
 $packDetails = static fn (string $text): string => '<details class="site-pack-details"><summary>Details</summary><pre>' . str_replace("\n", '&#10;', $e($text)) . '</pre>'
     . '<button type="button" onclick="var t=this.previousElementSibling.textContent,b=this;navigator.clipboard&&navigator.clipboard.writeText(t).then(function(){b.textContent=\'Copied\';});">Copy</button></details>';
 ?>
+<?php if (($sitePack ?? null) !== null): ?>
 <?php if ($sitePack['error'] === null): ?>
     <p data-role="site-pack"><strong>Site pack:</strong> <?= $e((string) $sitePack['name']) ?> (<code><?= $e((string) $sitePack['siteId']) ?></code>)<?= $sitePack['commit'] !== null ? ' at <code>' . $e(substr($sitePack['commit'], 0, 12)) . '</code>' : '' ?><?= $sitePack['siteIdIgnored'] ? '; <code>FORUM_SITE_ID</code> is ignored while it is set' : '' ?></p>
 <?php else: ?>
@@ -96,6 +96,19 @@ $packDetails = static fn (string $text): string => '<details class="site-pack-de
 <?php if ($sitePack['assetError'] !== null): ?>
     <p data-role="site-pack-files">The site pack's stylesheets or icon couldn't be copied, so its themes may look unstyled. Make <code>public/assets</code> writable, then reload.</p>
     <?= $packDetails("step: site pack files\nerror: " . $sitePack['assetError']) ?>
+<?php endif; ?>
+<?php endif; ?>
+<?php if (($toyPacks ?? null) !== null): ?>
+<?php foreach ($toyPacks['packs'] as $toyPack): ?>
+    <p data-role="toy-pack"><strong>Toy pack:</strong> <?= $e($toyPack['name']) ?><?= $toyPack['commit'] !== null ? ' at <code>' . $e(substr($toyPack['commit'], 0, 12)) . '</code>' : '' ?></p>
+<?php endforeach; ?>
+<?php if ($toyPacks['details'] !== null): ?>
+    <p data-role="toy-pack-problems"><strong>Toy pack:</strong> left out because of a mistake in it. Run <code>./v3 toys check</code> on the server and fix what it names.</p>
+    <?= $packDetails($toyPacks['details']) ?>
+<?php endif; ?>
+<?php if ($toyPacks['assetError'] !== null): ?>
+    <p data-role="toy-pack-files">The toys couldn't be copied, so they won't play. Make <code>public/assets</code> writable, then reload.</p>
+    <?= $packDetails("step: toy files\nerror: " . $toyPacks['assetError']) ?>
 <?php endif; ?>
 <?php endif; ?>
 <?= $partial('partials/query_action.php', ['queryCompact' => true, 'queryKey' => 'codebase-admins', 'queryLabel' => 'Instance admins', 'querySql' => "SELECT username_token, MIN(username) AS username FROM profiles WHERE approved_by_label = 'root' GROUP BY username_token ORDER BY username_token ASC;"]) ?>
