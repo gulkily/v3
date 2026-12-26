@@ -127,7 +127,6 @@ final class BacklogPageController
         }
 
         $cycles = array_fill_keys(array_keys($columns), []);
-        $repository = SourceRepository::fromProjectRoot($this->projectRoot);
         foreach ($words['kind'] === 'all' ? $this->openCycles() : [] as $cycle) {
             $key = self::BOARD_CYCLES[$cycle['state']] ?? null;
             if ($key !== null) {
@@ -135,7 +134,7 @@ final class BacklogPageController
                     'cycle' => $cycle['cycle'],
                     'step' => $cycle['step'],
                     'updated' => $cycle['updated'],
-                    'href' => self::planHref($repository, $cycle['path']),
+                    'href' => PlatformDocsCatalog::routeForPath($cycle['path']),
                 ];
             }
         }

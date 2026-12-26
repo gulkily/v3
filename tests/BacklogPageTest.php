@@ -60,8 +60,12 @@ final class BacklogPageTest
             foreach (\ForumRewrite\Plans\OpenCycles::scan(dirname(__DIR__)) as $cycle) {
                 if ($cycle['state'] !== 'parked') {
                     $cycles[$cycle['state'] === 'waiting' ? 'blocked' : 'in-progress'][] = $cycle['cycle'];
+                    $route = \ForumRewrite\Docs\PlatformDocsCatalog::routeForPath($cycle['path']);
+                    assertStringContains('<a class="backlog-row__title" href="' . $route . '">' . $cycle['cycle'] . '</a>', $html, 'A cycle opens the site copy of its latest step.');
+                    assertSame($route, \ForumRewrite\Docs\PlatformDocsCatalog::resolveLink('/' . $cycle['path'], null, dirname(__DIR__)), 'Platform Docs has the file.');
                 }
             }
+            assertStringNotContains('github.com', substr($html, (int) strpos($html, 'class="backlog-board"')), 'Nothing on the board leaves for GitHub.');
             foreach (['untriaged', 'ready', 'planned', 'in-progress', 'blocked', 'done'] as $workflow) {
                 $expected = array_values(array_filter($items, static fn ($item): bool => $item->header('Workflow') === $workflow));
                 $column = $this->boardColumn($html, $workflow);

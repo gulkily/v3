@@ -10,7 +10,7 @@ Storage changes: none
 
 **Cycle estimate: 0.02**
 
-Status: planned; next permitted action: implement.
+Status: implemented and verified; next permitted action: maintainer review and merge.
 
 ## Original request
 
@@ -34,8 +34,15 @@ Concepts touched: [backlog view](../../concepts/backlog_view.md), one sentence.
 
 No `github.com` link in the board's columns, and every cycle card links to a page that opens. Checks: `./v3 test --smoke BacklogPageTest`. No layout change, so no theme or browser pass.
 
-Starting revision and branch: `fix/backlog-board-local-links` from `origin/main` `59de1a3`. Planning commit: pending.
+Starting revision and branch: `fix/backlog-board-local-links` from `origin/main` `59de1a3`. Planning commit: `6331dd9`.
 
-Study history: 2026-12-26 UTC, intake and execution entry **0.02**, written after reading the board's code. Claude, single exposed rater.
+Study history: 2026-12-26 UTC, intake and execution entry **0.02**, written after reading the board's code. Claude, single exposed rater. Closeout: retrospective **0.02**; maintainer judgment pending, measured time unknown.
+
+## Execution and verification
+
+- 2026-12-26: `BacklogPageController::board()` uses the Platform Docs route. The board test checks each cycle's link, that Platform Docs has the file, and that no board link goes to GitHub. Concept entry updated.
+- `./v3 test --smoke BacklogPageTest`: 554 run, 554 passed, 0 failed. Full suite not run.
+- On zenmemes.com, the site's copy of all ten plans the board linked to that day returned 200.
+- A first version of the test looked for a heading on each rendered plan page and failed in the test site; replaced by the catalog check. The rendered pages were checked on the live site only.
 
 *— Claude · 2026-12-26 UTC · Model: Claude Opus 5.6 (claude-opus-5-6)*
