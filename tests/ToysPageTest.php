@@ -115,7 +115,7 @@ NODE;
         mkdir($root . '/static', 0700, true);
         exec('cp -r ' . escapeshellarg(__DIR__ . '/fixtures/parity_minimal_v1') . ' ' . escapeshellarg($root . '/repo'));
         (new \ForumRewrite\ReadModel\ReadModelBuilder($root . '/repo', $root . '/read.sqlite3', new \ForumRewrite\Canonical\CanonicalRecordRepository($root . '/repo')))->rebuild();
-        $settings = ['FORUM_TOY_PACKS' => $packs, FeatureFlagRegistry::TOYS_ENABLED => $flag ? 'true' : 'false', 'FORUM_SITE_ID' => 'plain'];
+        $settings = ['FORUM_TOY_PACKS' => $packs, 'FORUM_TOY_INSTALL_ROOT' => $root . '/installed', FeatureFlagRegistry::TOYS_ENABLED => $flag ? 'true' : 'false', 'FORUM_SITE_ID' => 'plain'];
         $previous = [];
         foreach ($settings as $key => $value) {
             $previous[$key] = getenv($key);

@@ -15,8 +15,12 @@ $command = array_shift($args) ?? '';
 $path = array_shift($args);
 $paths = $command !== 'check' || $path === '' ? [] : ($path !== null ? [$path] : \ForumRewrite\ActiveToyPacks::sources());
 
+if ($command === 'check' && $path === null && $paths === []) {
+    fwrite(STDOUT, "No toy packs. Add one: ./v3 toys add <Git address>\n");
+    exit(0);
+}
 if ($paths === [] || $args !== []) {
-    fwrite(STDERR, "Usage:\n  ./v3 toys check [path to the pack folder]   (default: FORUM_TOY_PACKS)\n\nFormat: docs/reference/toy_pack.md\n");
+    fwrite(STDERR, "Usage:\n  ./v3 toys add <Git address>   (again to update)\n  ./v3 toys remove <pack name>\n  ./v3 toys check [path to a pack folder]   (default: every pack in use)\n\nFormat: docs/reference/toy_pack.md\n");
     exit(2);
 }
 

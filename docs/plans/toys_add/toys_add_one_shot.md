@@ -10,7 +10,7 @@ Extended estimates: disabled
 
 **Cycle estimate: 0.25**
 
-Status: plan written 2026-12-25; next: build.
+Status: built and verified on `feat/toys-add` 2026-12-26; next: the maintainer merges, deploys and runs the command on the server.
 
 Storage changes: none. Installed packs are Git checkouts in `state/toys/`, which Git ignores.
 
@@ -71,10 +71,22 @@ Concepts touched: [toy pack](../../concepts/toy_pack.md) (changed).
 
 ## Execution history
 
-Planning commit: pending.
+Planning commit: `249f198fb`.
+
+## Verification
+
+- `./v3 test --smoke` with the toy, status, flag, navigation and script index tests: 560 run, 560 passed. The full suite was not run.
+- The real train set from GitHub, on a local server with the ZenMemes profile: before, no Toys link and `/toys/` is Not Found; after `toys add`, the link shows and `/toys/`, `/toys/trains/` and the toy's file answer 200; after `toys remove`, as before. A second `toys add` says it is up to date.
+- Not checked: DreamHost, and playing the toy in a browser (its page and frame are unchanged).
+
+## Outcome
+
+Delivered as planned. Limitation: when the shell user and the web user differ, `public/assets/toys/` belongs to the shell user, and the command can't tell whether the web server can write there.
 
 ## Study history
 
 2026-12-25: intake and plan handoff **0.25**, scope v1, starting revision `073ded9`, R1/P2. Single exposed Claude rater: the source was read before rating, so a pristine intake is missing.
+
+2026-12-26: closeout **0.25**, scope v1, unchanged. Maintainer acceptance pending.
 
 *— Claude · 2026-12-25 UTC · Model: claude-opus-5-6*

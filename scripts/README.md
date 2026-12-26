@@ -57,7 +57,8 @@ Run by: a `./v3` command, another script or class, or "you" (run it by hand).
 | `backfill_unicode_risk.php` | `./v3 unicode-risk-backfill` | Recompute Unicode-risk analysis. Rerun when the Unicode-risk schema version changes |
 | `write_private_config.php` | `./v3 private-config` | View or edit the private config file |
 | `pack_check.php` | `./v3 pack check [path]` | Check a site pack (default: `FORUM_SITE_PACK`) without a server: what it holds, or each problem with its file and line |
-| `toys_check.php` | `./v3 toys check [path]` | Check a toy pack (default: every pack in `FORUM_TOY_PACKS`) without a server: its toys, sizes and licences, or each problem with its file and line |
+| `toys_install.php` | `./v3 toys add <Git address>`, `./v3 toys remove <pack name>` | Install, update or remove a toy pack |
+| `toys_check.php` | `./v3 toys check [path]` | Check a toy pack (default: every pack in use) without a server: its toys, sizes and licences, or each problem with its file and line |
 
 ## Called by other code
 
