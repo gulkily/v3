@@ -85,6 +85,7 @@ final class SiteProfileRegistry
                 // The installed app's name on a home screen (BrowserRuntimeProfile); defaults to displayName.
                 'appName' => 'ZenMemes',
                 'calendarTimeZone' => 'America/New_York',
+                'calendarWeekStart' => 'monday',
                 'defaultTheme' => 'auto',
                 // What Auto/System shows for a light or dark device setting.
                 'autoThemes' => ['light' => 'gloss', 'dark' => 'glossdark'],

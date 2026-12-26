@@ -129,6 +129,14 @@ final class CalendarPageTest
         throw new RuntimeException('Another day must be refused.');
     }
 
+    public function testZenmemesWeeksStartOnMonday(): void
+    {
+        [, , $application] = $this->environment();
+        $this->onZenMemes(function () use ($application): void {
+            $this->assertDatesSitUnderTheirWeekdays($this->render($application, '/calendar', ['month' => '2026-11']), 'Mon');
+        });
+    }
+
     public function testOneWordLowercaseAllDayEventsNameTheDayBesideTheDate(): void
     {
         [, $service, $application] = $this->environment();
