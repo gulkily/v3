@@ -101,6 +101,7 @@ final class InboxFeedTest
         $this->post($read, 'bare-claim', '2026-11-07T11:10:00Z', 'other', 'claims', "claim: PF-20261104-B18, PF-20261104-B12\n");
         $this->post($read, 'bare-release', '2026-11-07T11:11:00Z', 'other', 'bare-claim', '  Release  ');
         $this->post($read, 'release-one', '2026-11-07T11:12:00Z', 'other', 'bare-claim', 'release: PF-20261104-B12');
+        $this->post($read, 'close-one', '2026-11-07T11:12:30Z', 'other', 'claims', 'close: PF-20261104-B12');
         $this->post($read, 'guest-claim', '2026-11-07T11:13:00Z', null, 'claims', 'CLAIM: PF-20261104-B10');
         // These still show: a claim with a note, ordinary talk in the claims thread, and the same lines in any other thread.
         $this->post($read, 'claim-with-note', '2026-11-07T11:14:00Z', 'other', 'claims', "claim: PF-20261104-B10\n\nBranch fix/collapse.");

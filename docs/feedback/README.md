@@ -287,6 +287,7 @@ Where items came from and what is not yet folded in: [history](HISTORY.md).
 | [PF-20261224-F10](items/PF-20261224-F10.txt) | Usage reports include timing of common actions | untriaged | unknown | — | — | 1 |
 | [PF-20261224-F11](items/PF-20261224-F11.txt) | Close the navbar and bring it back | untriaged | unknown | — | — | 2 |
 | [PF-20261224-F13](items/PF-20261224-F13.txt) | Passkeys | untriaged | unknown | — | — | 1 |
+| [PF-20261225-F26](items/PF-20261225-F26.txt) | Add a local file with one command (./v3 add-file) | untriaged | unknown | — | — | 0 |
 | [PF-20261225-F02](items/PF-20261225-F02.txt) | Backlog views for completed items | untriaged | unknown | — | — | 2 |
 | [PF-20261225-F03](items/PF-20261225-F03.txt) | Calendar days and events open beside | untriaged | unknown | — | — | 1 |
 | [PF-20261225-F04](items/PF-20261225-F04.txt) | Report rapid repeated clicks as a performance issue | untriaged | unknown | — | — | 2 |

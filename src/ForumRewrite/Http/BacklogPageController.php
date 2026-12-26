@@ -51,6 +51,9 @@ final class BacklogPageController
         '/assets/backlog_claim.js',
     ];
 
+    /** @var array<int, array<string, mixed>>|null */
+    private ?array $claimsPosts = null;
+
     public function __construct(private readonly RouteServices $routeServices, private readonly string $projectRoot) {}
 
     /**
@@ -233,7 +236,7 @@ final class BacklogPageController
      * /backlog/<ID>: one item, open or closed, as a page. Null when no loaded
      * item has that ID (an unknown ID, or a file that fails the check).
      *
-     * @param array<string, mixed>|null $viewer as for start(): it only decides where Release is drawn
+     * @param array<string, mixed>|null $viewer as for start(): it only decides where Release and Close are drawn
      */
     public function item(string $id, ?array $viewer = null): ?string
     {
@@ -260,6 +263,9 @@ final class BacklogPageController
         }
         $claim = $claims[$item->id()] ?? null;
         $release = BacklogClaims::releasable($claim, $viewerId, $viewerIsOperator);
+        // Where the board shows In progress or Waiting on you.
+        $canClose = $viewerIsOperator && !$item->isClosed()
+            && (in_array($item->header('Workflow'), ['in-progress', 'blocked'], true) || BacklogClaims::isHeld($claim));
 
         return $this->routeServices->renderPageTemplate('backlog_item.php', [
             'backlogItem' => [
@@ -276,9 +282,10 @@ final class BacklogPageController
                 'github_href' => BacklogItemText::githubHref($repository, 'docs/feedback/items/' . $item->id() . '.txt'),
                 'claim_lines' => BacklogClaims::lines($claim),
                 'release_post' => $release,
+                'can_close' => $canClose,
             ],
             'backlogClaimsThread' => $claims === null ? null : SiteProfileRegistry::backlogClaimsThread(),
-        ], $item->header('Title'), 'tools', $release === null ? [] : self::CLAIM_SCRIPTS);
+        ], $item->header('Title'), 'tools', $release === null && !$canClose ? [] : self::CLAIM_SCRIPTS);
     }
 
     /** /backlog/<ID>.txt: the item file's bytes, or null as for item(). */
@@ -467,23 +474,30 @@ final class BacklogPageController
      */
     public function claims(array $items): ?array
     {
-        $threadId = SiteProfileRegistry::backlogClaimsThread();
-        if ($threadId === null) {
+        if (SiteProfileRegistry::backlogClaimsThread() === null) {
             return null;
         }
-        $pdo = $this->routeServices->pdo();
-        $thread = ThreadRepository::byId($pdo, $threadId);
-        if ($thread === null || ($thread['retracted_at'] ?? null) !== null) {
-            return [];
-        }
-        $repositoryRoot = $this->routeServices->repositoryRoot();
 
-        return BacklogClaims::fromPosts(
-            ThreadRepository::replyPostsByThreadId($pdo, $threadId),
-            $items,
-            time(),
-            static fn (string $identityId): bool => \ForumRewrite\Security\ApprovalPolicy::isActiveOperator($repositoryRoot, $identityId),
-        );
+        return BacklogClaims::fromPosts($this->claimsPosts(), $items, time(), $this->isOperator(...));
+    }
+
+    /** @return array<int, array<string, mixed>> the claims thread's replies, read once per request; none without a thread */
+    private function claimsPosts(): array
+    {
+        if ($this->claimsPosts !== null) {
+            return $this->claimsPosts;
+        }
+        $threadId = SiteProfileRegistry::backlogClaimsThread();
+        $pdo = $threadId === null ? null : $this->routeServices->pdo();
+        $thread = $pdo === null ? null : ThreadRepository::byId($pdo, $threadId);
+
+        return $this->claimsPosts = $thread === null || ($thread['retracted_at'] ?? null) !== null
+            ? [] : ThreadRepository::replyPostsByThreadId($pdo, $threadId);
+    }
+
+    private function isOperator(string $identityId): bool
+    {
+        return \ForumRewrite\Security\ApprovalPolicy::isActiveOperator($this->routeServices->repositoryRoot(), $identityId);
     }
 
     /**
@@ -498,7 +512,7 @@ final class BacklogPageController
     {
         $identity = $claims === null ? '' : (string) ($viewer['identity_id'] ?? '');
 
-        return [$identity, $identity !== '' && \ForumRewrite\Security\ApprovalPolicy::isActiveOperator($this->routeServices->repositoryRoot(), $identity)];
+        return [$identity, $identity !== '' && $this->isOperator($identity)];
     }
 
     /**
@@ -516,10 +530,15 @@ final class BacklogPageController
         return array_values(array_filter($items, static fn (FeedbackItem $item): bool => !BacklogClaims::isHeld($claims[$item->id()] ?? null)));
     }
 
-    /** @return list<FeedbackItem> */
+    /** @return list<FeedbackItem> the checkout's items; one an operator closed on the site reads done before its file does */
     public function items(): array
     {
-        return self::load($this->projectRoot);
+        $closed = BacklogClaims::closedIds($this->claimsPosts(), $this->isOperator(...));
+
+        return array_map(
+            static fn (FeedbackItem $item): FeedbackItem => isset($closed[$item->id()]) && !$item->isClosed() ? $item->withWorkflow('done') : $item,
+            self::load($this->projectRoot),
+        );
     }
 
     /** @return list<FeedbackItem> items that pass the check; a checkout with no items folder gives none */
