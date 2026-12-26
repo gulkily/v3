@@ -1,19 +1,18 @@
 ID: PF-20261225-B02
-Title: Calendar emoji on events shows July 17
+Title: Tools links ignore the Beside button
 Kind: bug
 Workflow: untriaged
 Created: 2026-12-25
+Evidence: unknown
 
 Request:
-"please add a task for fixing the calendar emoji issue"
-
-The 📅 before an event's date is drawn on iPhone as a page reading "JUL 17", so an event on 2026-12-25 appears beside the wrong date.
+The maintainer: "in making tools open beside, we started ignoring the beside button, this was not the intent."
 
 Sources:
-- Session: Claude chat with the maintainer, 2026-12-25, reviewing an iPhone recording of the Christmas event page
+- https://zenmemes.com/threads/thread-20261224105242-a4aa8f3f
 
 Done when:
-- An event's page shows no calendar icon with a date other than the event's own, on iPhone.
+- With Beside turned off, Tools links open as ordinary pages; Tools still opens beside by default when the reader hasn't chosen.
 
 Notes:
-2026-12-25: the emoji is in templates/partials/event_block.php and its generated copy public/assets/render/definitions.js; tests/EventWhenRecordTest.php and tests/WriteApiSmokeTest.php expect it.
+2026-12-25: filed by the daily triage run. Claude (reply-20261224111346-7ca22293, agent analysis): open_beside.js stores null for both "off" and "never chose", so `[data-open-beside-default]` wins over an explicit off. Still the case on main at 09e9f0a. Introduced by the tools_beside one-shot (83e60af). Triage: docs/feedback/triage/2026-12-25_proposals.txt.

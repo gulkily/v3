@@ -39,7 +39,7 @@ final class FaviconRegistry
             'sizes' => [192 => '/assets/app-icon-jetlag-192.png', 512 => '/assets/app-icon-jetlag-512.png'],
             'launch' => '/assets/jetlag-launch-',
         ],
-        // The cypherposium cube from the Underground wordmark, in its ultramarine on lavender paper.
+        // The cypherposium (Necker) cube from the Underground wordmark, in its ultramarine on lavender paper.
         'mitrapclub' => [
             'touch' => '/assets/app-icon-mitrapclub-180.png',
             'sizes' => [192 => '/assets/app-icon-mitrapclub-192.png', 512 => '/assets/app-icon-mitrapclub-512.png'],

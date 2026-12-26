@@ -1,0 +1,15 @@
+ID: PF-20261225-F22
+Title: Backlog board: zoom out and horizontal scroll
+Kind: feature
+Workflow: untriaged
+Created: 2026-12-25
+Evidence: unknown
+
+Request:
+The maintainer: "backlog board: add table zoom/out and horizontal scroll option"
+
+Sources:
+- https://zenmemes.com/threads/thread-20261225023022-46cef14c
+
+Notes:
+2026-12-25: filed by the daily triage run. Claude (reply-20261225051439-1c76bebb, agent idea): backlog.css reflows the six columns on purpose; a wide mode (one row, overflow-x) and a compact size as words in the board's URL. Triage: docs/feedback/triage/2026-12-25_proposals.txt.

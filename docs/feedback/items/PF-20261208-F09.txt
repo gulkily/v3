@@ -14,6 +14,7 @@ This item is the first part: the tools a person opens most should gradually move
 
 Sources:
 - Session: Claude chat, 2026-12-08, "on the tools page, i want the commonly used links to gradually move to the top"
+- https://zenmemes.com/threads/thread-20261225032405-a3e9a215
 
 Done when:
 After a week of normal use, the tools the maintainer opens most sit at or near the top of /tools/ on that device, and nothing jumps while the page is open.
@@ -25,3 +26,4 @@ Notes:
 2026-12-08: Claude's sketch, for the plan to settle: count opens per tool in this browser (the usage log in public/assets/usage_log.js already sees Tools clicks, but only while recording is on, so this likely needs its own small counter), score with decay so old habits fade, and reorder only on page load, moving each tool at most a step or two per visit. Open question: move tools within their group, or lift the top few into a "Frequent" row above the groups (keeps groups intact, which helps people who remember the layout). Whether the Tools bar inside each tool follows the same order is also open; the concept (docs/concepts/tools_launcher.md) says the page and the bar never drift apart.
 2026-12-08: related: PF-20261208-F12 (pinned tools never move) softens the cost of things moving around.
 Rated by Claude when filed (from the item text and the code; impact awaits the maintainer).
+2026-12-25: attach. The maintainer: "feature request: on the tools page, highlight the buttons i have clicked the most (just more prominent and less, maybe alpha or brightness? please make a mockup for this before one-shot". A mockup first; brightness rather than reordering. Claude (reply-20261225061350-926b141d, agent analysis): usage_log.js already keeps the clicks in the browser when Usage reports is on. Triage: docs/feedback/triage/2026-12-25_proposals.txt.

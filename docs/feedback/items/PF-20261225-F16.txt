@@ -1,0 +1,19 @@
+ID: PF-20261225-F16
+Title: A new post opens in the beside pane
+Kind: feature
+Workflow: untriaged
+Created: 2026-12-25
+Evidence: unknown
+
+Request:
+The maintainer: "new post should go into beside", then "just to be clear, when i write a new post in first pane, the posted post page should open in beside, so that i can immediately write a new thread or continue the existing one by choice."
+
+Sources:
+- https://zenmemes.com/threads/thread-20261225011825-944e4966
+- https://zenmemes.com/posts/reply-20261225014410-2a96a0b8
+
+Done when:
+- With Beside on, posting from the first pane opens the new post in the beside pane and leaves the first pane ready for another post.
+
+Notes:
+2026-12-25: filed by the daily triage run. Claude (reply-20261225021643-608feb30, agent analysis): navigateToCanonicalThread/Reply in browser_signing.js always call location.assign; window.forumOpenBeside would need an `open`. Triage: docs/feedback/triage/2026-12-25_proposals.txt.

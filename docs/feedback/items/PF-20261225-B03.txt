@@ -1,0 +1,18 @@
+ID: PF-20261225-B03
+Title: Forte commits view is days behind
+Kind: bug
+Workflow: untriaged
+Created: 2026-12-25
+Evidence: unknown
+
+Request:
+The maintainer: "forte/commits seems to be days behind?"
+
+Sources:
+- https://zenmemes.com/threads/thread-20261224105456-e6343bc6
+
+Done when:
+- The Forte commits view lists commits up to the newest post.
+
+Notes:
+2026-12-25: filed by the daily triage run. Claude (reply-20261224111402-090dd648, agent analysis): the commits table is filled only by indexCommits() during a full read-model rebuild, so it stops at the last one (Dec 15). Triage: docs/feedback/triage/2026-12-25_proposals.txt.

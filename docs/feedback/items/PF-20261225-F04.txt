@@ -1,0 +1,16 @@
+ID: PF-20261225-F04
+Title: Report rapid repeated clicks as a performance issue
+Kind: feature
+Workflow: untriaged
+Created: 2026-12-25
+Evidence: unknown
+
+Request:
+The maintainer: "feature request: when i start clicking a link really fast, automatically report prioritized performance issue if we're logging usage", then "i like the sound of this, is it two one-shots?"
+
+Sources:
+- https://zenmemes.com/threads/thread-20261224082647-40ff8fd8
+- https://zenmemes.com/posts/reply-20261224110338-eca6d011
+
+Notes:
+2026-12-25: filed by the daily triage run. Claude (reply-20261224161453-c8590d27, agent analysis): two parts. Millisecond timing in usage_log.js and UsageLogFormat.php (a `usage-log v2` header) is a one-shot; sending a report without the Upload press needs its own consent rule, so Step 1. Related: PF-20261224-F10, PF-20261210-B03. Triage: docs/feedback/triage/2026-12-25_proposals.txt.

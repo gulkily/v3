@@ -33,6 +33,10 @@ final class ProfileThemePresentationTest
                 $menuShown = ($contract['profile']['themeMenu'] ?? true) !== false;
                 assertSame($menuShown ? $themes : [], array_values($menuOrder), $profileId);
                 assertSame(array_values(array_filter($themes, static fn (string $theme): bool => $theme !== 'auto')), $this->allowedThemes($html));
+                if (isset($contract['profile']['cycleThemes'])) {
+                    preg_match_all('/data-theme-option="([^"]+)"\s(?:(?!data-theme-cycle)[^>])*>/', $html, $cycled);
+                    assertSame($contract['profile']['cycleThemes'], $cycled[1], $profileId);
+                }
                 $brandedTheme = $contract['presentation']['brandedTheme'];
                 assertSame($menuShown && $brandedTheme !== null, str_contains($html, 'data-theme-option="' . ($brandedTheme ?? 'no-branded-theme') . '"'), $profileId);
             }
