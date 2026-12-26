@@ -7,7 +7,7 @@ namespace ForumRewrite\Tools;
 /**
  * Bookmarklets (docs/concepts/bookmarklets.md). Each one's source is a readable, runnable file in
  * public/bookmarklets/ whose first lines are settings (`var ORIGIN = "...";`, `var MODE = "...";`, and
- * for clip.js `var KIND = "...";`). Packaging fills in the settings, drops comment-only lines and joins
+ * for clip.js and hn-port.js `var KIND = "...";`). Packaging fills in the settings, drops comment-only lines and joins
  * the rest onto one line, which is the bookmarklet.
  */
 final class Bookmarklets
@@ -23,7 +23,8 @@ final class Bookmarklets
         'selection' => ['clip', 'selection'],
         'tweet' => ['tweet', null],
         'instagram' => ['instagram', null],
-        'hn-port' => ['hn-port', null],
+        'hn-port' => ['hn-port', 'all'],
+        'hn-port-top' => ['hn-port', 'top'],
         'lobsters-port' => ['lobsters-port', null],
     ];
 
