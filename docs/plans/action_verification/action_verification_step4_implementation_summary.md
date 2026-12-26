@@ -15,7 +15,7 @@ Approved planning commits: 397fb4c75, 12f256734, 08fa5b98d (contents verified be
 1. Thread read route: complete; original estimate 0.12.
 2. Post scope: complete; original estimate 0.06.
 3. Lifecycle/rebuild parity: complete; original estimate 0.10.
-4. Real local HTTP signed-write/retry/retraction journey: pending; original estimate 0.10.
+4. Real local HTTP signed-write/retry/retraction journey: complete; original estimate 0.10.
 5. Documentation and review handoff: pending; original estimate 0.06.
 
 ## Completion boundary and reused contracts
@@ -47,5 +47,13 @@ Pending: lifecycle/rebuild/retraction and signed-write recovery stages; full sui
 Passed: lifecycle focused 1/1, then smoke plus LikeStateTest, LikeStateHttpTest, LikeStateLifecycleTest, ReadModelSignalEligibilityTest, ViewerTagLookupParityTest and ReactionRetractionTest **547/547**, log `/home/user/store/zenmemes-test-1/action-verification-stage3.log`. Both scopes compare API responses, bounded helper state and bulk lookup presence against fresh rebuilds and effective scores. Covers approved/unapproved keys, claimed/verified policies, unified plus legacy duplicate collapse, incremental updates, retracting one duplicate while another remains, removing the signed actor while a different like remains, and policy toggle/rebuild afterward. Initial fixture attempted an unsigned write naming an unknown key; existing writer correctly refused it, and the fixture now links a real unapproved key. No writer/reducer/schema changes required.
 
 Syntax and `git diff --check` passed; intended diff is test plus this summary. Real HTTP signed-write/discard-response/exact-retry journey remains Stage 4, full suite not run, production pending.
+
+## Stage 4 evidence and retrospective
+
+2026-12-26, scope unchanged. Retrospective stage-work assessment: 0.10 (original retained, exposed single orange rater; measured labor unknown). LikeStateRecoveryHttpTest reuses SingleRequestHttpTest::server, the actual FrontController, canonical signature builders and existing retraction endpoints. Both thread and reply-post journeys discard the initial signed-write application response, recover via independent GET, retry identical saved input, verify wrote_record=no with unchanged canonical HEAD/record count/score, approve the initially unapproved key, retract through prepare/create endpoints, and read again before/after rebuild. Locked projections return 503 with no yes/no fields and recover after unlock.
+
+Passed: focused 1/1; initial smoke 547/548 and replay exposed a legitimate known-stale 503 when a queued projection update had not completed. The harness now verifies that unavailable has no state fields, simulates the existing worker completing a rebuild, and retries GET only. No application/reducer/global rebuild change. Final smoke plus affected suites **548/548** (`/home/user/store/zenmemes-test-1/action-verification-stage4-final.log`); original logs `action-verification-stage4.log` and `action-verification-stage4-replay.log` retained. A subsequent focused replay passed with extra record-count/no-store assertions. Existing tag writes are key=value text, not JSON; the test parser was corrected accordingly.
+
+Retained sanitized [HTTP request/response evidence](./action_verification_http_evidence.json) includes public identities, saved-write hashes, discarded-response markers, exact retries, queued-read recovery and unavailable/healthy reads. Preparation tokens redacted, no private keys or cookie values retained. This is localhost evidence, not production acceptance. Syntax and diff checks passed; intended test/evidence/summary diff inspected. Full suite not run; Stage 5 owns reference and concept guidance plus handoff.
 
 *— orange · 2026-12-26 UTC*
