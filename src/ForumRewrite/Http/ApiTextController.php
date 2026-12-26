@@ -4,7 +4,11 @@ declare(strict_types=1);
 
 namespace ForumRewrite\Http;
 
+use ForumRewrite\Pagination\PageNavigation;
+use ForumRewrite\ReadModel\ThreadCatalog;
 use ForumRewrite\ReadModel\ThreadRepository;
+use ForumRewrite\ReadModel\ThreadSearchPage;
+use ForumRewrite\Support\ThreadCatalogText;
 
 /**
  * Fifteenth Phase 2 slice (see docs/plans/codebase_cleanup_audit_plan_v1.md
@@ -113,6 +117,53 @@ final class ApiTextController
         }
 
         $this->routeServices->sendText(implode("\n", $lines) . "\n", 200);
+    }
+
+    /**
+     * `/discover.txt`: the thread catalog, for an agent picking a few threads for its person.
+     * Every reader gets the same list; what the person likes is never asked for or sent.
+     *
+     * @param array<string, mixed> $query
+     */
+    public function discover(array $query): void
+    {
+        $words = ThreadCatalog::words($query);
+        $page = ThreadCatalog::page($this->routeServices->pdoWithoutTagSetup(), $words, gmdate('Y-m-d'));
+        $header = [
+            'Show: ' . $words['show'],
+            'Sort: ' . $words['sort'],
+            ...($words['tag'] === '' ? [] : ['Tag: ' . $words['tag']]),
+            ...($words['not'] === [] ? [] : ['Not: ' . implode(' ', $words['not'])]),
+            'Threads: ' . $page['total'],
+            'Page: ' . $words['page'] . ' of ' . max(1, (int) ceil($page['total'] / $words['limit'])),
+            ...($words['ignored'] === [] ? [] : ['Ignored: ' . trim((string) preg_replace('/\s+/', ' ', implode(', ', $words['ignored'])))]),
+            'Read-Address: /api/get_thread?thread_id=<Thread-ID>',
+            'Link: /threads/<Thread-ID>',
+            'Words: show=' . implode('|', ThreadCatalog::SHOWS) . ' sort=' . implode('|', ThreadCatalog::SORTS)
+                . ' tag=<tag> not=<tag>,<tag>|none limit=1-' . ThreadCatalog::MAX_LIMIT . ' page=<number>',
+        ];
+        $this->routeServices->sendText(ThreadCatalogText::render($header, $page['items'], $this->displayThreadTitle), 200);
+    }
+
+    /** `/api/search?q=`: what the `/search` page finds, as catalog blocks. */
+    public function search(mixed $term, mixed $page): void
+    {
+        $term = is_string($term) ? trim((string) preg_replace('/\s+/', ' ', $term)) : '';
+        if ($term === '') {
+            $this->routeServices->sendText("error=Say what to look for: /api/search?q=<words>\n", 400);
+            return;
+        }
+        $number = PageNavigation::pageNumber($page);
+        $found = ThreadSearchPage::page($this->routeServices->pdoWithoutTagSetup(), $term, $number);
+        $this->routeServices->sendText(ThreadCatalogText::render([
+            'Query: ' . $term,
+            'Page: ' . $number,
+            'Shown: ' . count($found['items']),
+            ...($found['has_next'] ? ['Next: /api/search?q=' . rawurlencode($term) . '&page=' . ($number + 1)] : []),
+            'Searched: titles, opening posts and whole tags; not replies',
+            'Read-Address: /api/get_thread?thread_id=<Thread-ID>',
+            'Link: /threads/<Thread-ID>',
+        ], $found['items'], $this->displayThreadTitle), 200);
     }
 
     public function getThread(string $threadId, bool $includeAuthors = false): void
