@@ -72,3 +72,25 @@ No supported findings.
 
 ### Uncertain assessments
 Public and restricted-target tests use local fixtures, not deployment evidence. Lifecycle, signature/counting policy, real signed-write retries and reaction retraction still belong to later stages.
+
+
+## 2026-12-26T08:55+00:00: Step 4 completed diagnostic report
+*— orange · 2026-12-26 UTC*
+
+### Necessary/useful instructions
+- Source: `docs/railspike/docs/workflow/implementation_standards.md`, existing-component inspection. Observable contribution: reusing viewer_tags, SignalEligibility, metadata, target fetches and retraction/updater contracts delivered both scopes without schema/trust/write changes; legacy/policy/rebuild tests passed. Retain this requirement, especially the distinction between projected attribution and effective contribution.
+- Source: the same standards, ordinary-entry and failure/retry verification. Observable contribution: real FrontController tests caught the generic non-GET page gate and list-form header convention; broader smoke exposed legitimate queued-state 503 rather than a negative answer. The HTTP harness now exercises worker completion and GET-only recovery before exact retry, plus locked reads. Retain ordinary-entry/recovery evidence; focused helper passes alone would have missed these cases.
+- Source: `step4_implementation_before.md` planning gate and `step4_implementation_do.md` sequential stage commits. Observable contribution: approved planning commits preceded implementation, with five separate stage/summary commits and no unrelated changes; local handoff clearly excludes deployment/live writes. Retain the gate and commit inspection rather than relying on commit messages.
+- Source: Step 4 effort-estimation instructions and RAILSPIKE experimental-study rules. Observable contribution: original estimates, separate retrospective assessments, missing intake/Step 1 values and pending maintainer fit remained distinguishable; no measured-labor or accepted-outcome claim was invented. Retain that historical distinction.
+
+### Redundant/unnecessary instructions
+No supported findings.
+
+### Inapplicable instructions
+- Source: shared standards, applicable roles/environments and visual/release checks. Browser/theme/mobile visual checks do not apply because this is a text API with no UI changes. Schema/dependency migration checks do not apply because neither changed. These omissions are recorded, not generalized to unrelated work. Retain the applicability rule.
+
+### Uncertain assessments
+- Source: `step4_implementation_after.md`, named-user recovery and external verification. Local HTTP/rebuild evidence passes, but the existing orange-agent production likes cannot be confirmed on this undeployed route. The summary gives a deployment-then-read action without new reactions. Retain the explicit external-verification boundary; maintainer fit and production acceptance remain pending.
+- Source: shared standards, document integrity. A whole-file link scan encountered a pre-existing dangling Windows ME plan-index link and initially mistook /skill.md for a filesystem path. Baseline comparison and URL classification separated these from new links. Clarify in future checker examples that site routes and baseline failures should be classified rather than repaired outside scope; no workflow change made here.
+
+Final observed verification: 571/571 smoke plus affected checks; full suite not run. Five implementation stages are committed, with final documentation in 15a8d16bd. This report is appended once for completed Step 4 and saved in a separate log-only handoff commit, without amending stage commits.
