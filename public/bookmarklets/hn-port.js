@@ -3,7 +3,7 @@
  * own page, or the comment holding the selection, with its replies) into a port
  * file and send it to /port (docs/concepts/ported_thread.md).
  * KIND: "all" for every comment; "top" for the top-level comments and the first
- * two replies to each, in Hacker News's order.
+ * two replies to each, in Hacker News's order (one each when two don't fit).
  * Source of the bookmarklets on Tools -> Bookmarklets (docs/concepts/bookmarklets.md).
  */
 (function () {
@@ -54,7 +54,7 @@
       return !body || itemOf(row).author === "[deleted]" || /^\[(deleted|flagged|dead)\]$/.test(textOf(body));
     }
     /* A comment that is gone stays only when a reply to it is kept. */
-    function topOf(all, base) {
+    function topOf(all, base, most) {
       var kept = [], top = null, replies = 0;
       for (var i = 0; i < all.length; i++) {
         var depth = indentOf(all[i]) - base;
@@ -62,7 +62,7 @@
           top = all[i];
           replies = 0;
           if (!isGone(top)) { kept.push(top); top = null; }
-        } else if (depth === 1 && replies < 2 && !isGone(all[i])) {
+        } else if (depth === 1 && replies < most && !isGone(all[i])) {
           if (top) { kept.push(top); top = null; }
           kept.push(all[i]);
           replies++;
@@ -125,7 +125,11 @@
       ["Title", isStory ? threadTitle : ""], ["Link", isStory && titleLink && /^https?:/.test(titleLink.href) && titleLink.href.indexOf("https://news.ycombinator.com/item?id=") !== 0 ? titleLink.href : ""]], rootText);
 
     var stack = [rootItem.id], base = rows.length ? indentOf(rows[0]) : 0;
-    if (kind === "top") rows = topOf(rows, base);
+    if (kind === "top") {
+      var every = rows;
+      rows = topOf(every, base, 2);
+      if (rows.length > 500) rows = topOf(every, base, 1);
+    }
     if (rows.length > 500) { fail("This thread has " + rows.length + " comments; ports take up to 500. " + (kind === "top" ? "Select" : "Use Port HN top, or select") + " text in one comment to port it and its replies."); return; }
     for (var r = 0; r < rows.length; r++) {
       var d = indentOf(rows[r]) - base;

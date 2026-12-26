@@ -46,13 +46,14 @@ Branch: `port-hn-top` from main `8ebb0d6`. Planning commit: `aa4362f`.
 
 ## Outcome
 
-Delivered as planned, no scope changes. `hn-port.js` has the `KIND` setting and one filter that runs before the existing nesting and size checks. Its repeated indent lookup became one helper. A saved Port HN bookmarklet keeps working as it is.
+Delivered as planned, with one correction (2026-12-26): a real 876-comment thread came to 520 with two replies each and was refused, so when two don't fit it sends one each, within the "1-2" requested. `hn-port.js` has the `KIND` setting and one filter that runs before the existing nesting and size checks. Its repeated indent lookup became one helper. A saved Port HN bookmarklet keeps working as it is.
 
 ## Verification
 
 - `tests/browser/thread_port_bookmarklet.mjs` passes in Chromium: the existing Port HN cases unchanged, and for Port HN top a story page (third replies, deeper replies, deleted parents and replies), a comment's own page, a selection, and a 607-comment page that Port HN refuses.
 - `./v3 test --smoke BookmarkletsTest ThreadPortPageTest`: 541 run, 541 passed. Full suite not run.
-- Not checked: a live Hacker News page, an iPhone, production after deploy. A thread that Hacker News splits over several pages sends only the page on screen, as Port HN does.
+- Two real Hacker News pages, fetched 2026-12-26 and served to Chromium: 8863 (71 comments) and one with 876, results in the PR.
+- Not checked: the bookmarklet tapped on the live site, an iPhone, production after deploy. A thread that Hacker News splits over several pages sends only the page on screen, as Port HN does.
 
 Final diff reviewed for scope and duplication. Implementation commit: recorded in Git.
 

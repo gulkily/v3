@@ -151,6 +151,11 @@ try {
   assert.match(alerts.pop(), /607 comments; ports take up to 500\. Use Port HN top, or select text/);
   assert.equal((await run('same-window', 'hn-port-top')).items.length, 1 + 4 + 450);
 
+  // 800 comments: two replies each would be 600, so one each.
+  await page.goto('https://news.ycombinator.com/item?id=1000');
+  await add(Array.from({ length: 800 }, (_, i) => [String(5000 + i), i % 4 ? 1 : 0, 'Comment ' + i, 'h']));
+  assert.equal((await run('same-window', 'hn-port-top')).items.length, 1 + 4 + 400);
+
   // Not a Hacker News item page: an alert, nothing sent.
   await page.goto('https://forum.test/elsewhere');
   const count = sent.length;
