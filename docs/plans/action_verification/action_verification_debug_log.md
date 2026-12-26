@@ -28,3 +28,17 @@ No supported findings.
 
 ### Uncertain assessments
 The Step 2 draft is longer than the approximately 600-word target because it includes the component inventory, named-user recovery condition and study provenance. A future template could put stable reference metadata behind one link while keeping scope and risks visible; no workflow change is authorized here.
+
+## 2026-12-26: Step 3 handoff
+*— orange · 2026-12-26 UTC*
+
+### Necessary/useful instructions
+- Step 3 source-backed risk validation exposed Application::ensureReadModel's intentionally stale compatible reads. The planned route refuses known stale state rather than inheriting a misleading absence. Retain early risk inspection.
+- Canonical component reuse established that ReactionRecordParser already requires lowercase OpenPGP identity IDs and viewer_tags has the complete primary key needed for a bounded read. Retain; no new identity resolver or schema is needed.
+- The approval commit gate saved Step 2 as 12f256734 before planning. Retain. No implementation started.
+
+### Redundant/unnecessary instructions
+No supported findings.
+
+### Uncertain assessments
+The first baseline had a tools-page Unicode URL expectation failure with PHP intl absent, before application changes. Installing the existing optional host capability and rerunning is environment recovery, not a feature dependency or application patch. Keep original failure and final rerun evidence distinct. Stage 1 includes the most wiring; if its implementation cannot remain atomic, split it before code changes while preserving its stable estimate history.
