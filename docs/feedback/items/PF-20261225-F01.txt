@@ -3,7 +3,7 @@ Title: Search covers tags and labels
 Kind: feature
 Workflow: blocked
 Created: 2026-12-25
-Evidence: locally-verified
+Evidence: deployed
 Estimate: 0.08
 
 Request:
@@ -14,3 +14,4 @@ Sources:
 
 Notes:
 2026-12-25: built on branch feat/search-tags (docs/plans/search_tags/search_tags_one_shot.md); awaiting review and deployment.
+2026-12-25: daily triage: PR #736 (merged 2026-12-25T03:26Z) is live in 09e9f0a (https://zenmemes.com/api/version). Evidence locally-verified -> deployed; stays blocked until it has been live a day with no contrary report. Triage: docs/feedback/triage/2026-12-25_proposals.txt.

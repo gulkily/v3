@@ -1,0 +1,15 @@
+ID: PF-20261225-F15
+Title: More room around dialogs for screenshots
+Kind: feature
+Workflow: untriaged
+Created: 2026-12-25
+Evidence: unknown
+
+Request:
+The maintainer: "experience report: so i use the firefox screenshot feature often, and sometimes i want to screenshot an entire dialog, but because there is no/little margin, it's challenging to make the autoselector grab the whole dialog"
+
+Sources:
+- https://zenmemes.com/threads/thread-20261225010523-21a67431
+
+Notes:
+2026-12-25: filed by the daily triage run. Claude (reply-20261225061405-de818495, agent analysis): `.card` dialogs get 0.9rem padding (site.css); more on `dialog.card` would leave a wider strip to aim at. Triage: docs/feedback/triage/2026-12-25_proposals.txt.

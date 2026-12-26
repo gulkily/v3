@@ -1,0 +1,18 @@
+ID: PF-20261225-F23
+Title: Downloaded database is easy to browse in a desktop viewer
+Kind: feature
+Workflow: untriaged
+Created: 2026-12-25
+Evidence: unknown
+
+Request:
+The maintainer: "schema change request: it would be great if the first 2-3 columns had the most human-useful columns even in the table definitions so that it would be easier for a human to browse the database", "also, the database should include useful views", and "the use case here is when i downloaded the database and using a desktop viewer to browse it" (screenshots: DB Browser for SQLite)
+
+Sources:
+- https://zenmemes.com/threads/thread-20261225030657-9181acd8
+- https://zenmemes.com/posts/reply-20261225030750-98600eaa
+- https://zenmemes.com/posts/reply-20261225030935-077dbaec
+- https://zenmemes.com/posts/reply-20261225034352-91d10991
+
+Notes:
+2026-12-25: filed by the daily triage run. Read-model schema change requested: column order is a maintainer decision (CONTRIBUTING.md, read-model schema changes). Claude (reply-20261225051410-71c7a022, agent analysis): views created after each build, outside the fingerprinted statements, would not force a rebuild; the 11 queries in queries/sqlite/ could become them. Triage: docs/feedback/triage/2026-12-25_proposals.txt.

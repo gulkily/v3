@@ -3,17 +3,20 @@
 $retractInline = (bool) ($retractInline ?? false);
 // Every viewer's items (Reply, Flag) at the top of the "…" menu; Format and Retract follow for the author.
 $moreMenuItems = $retractInline ? '' : (string) ($moreMenuItems ?? '');
-$retractViewerIdentityId = is_array($viewerProfile ?? null) ? (string) ($viewerProfile['identity_id'] ?? '') : '';
 $retractAuthorIdentityId = (string) ($post['author_identity_id'] ?? '');
 $retractTags = json_decode((string) ($post['board_tags_json'] ?? '[]'), true);
 $retractIsAuthority = is_array($retractTags) && array_intersect($retractTags, ['identity', 'approval', 'invitation']) !== [];
+// Format and Retract are in every viewer's HTML for every eligible post, so shared
+// high-traffic pages stay identical (shared_post_controls). layout.php's head script
+// hides them before paint unless the saved key wrote the post or is a remembered
+// operator; the write routes still check authority themselves.
 $canRetractPost = ($post['retracted_at'] ?? null) === null
-    && $retractViewerIdentityId !== ''
-    && (($retractAuthorIdentityId !== '' && $retractViewerIdentityId === $retractAuthorIdentityId) || ($viewerCanRetractOthers ?? false))
+    && $retractAuthorIdentityId !== ''
     && !$retractIsAuthority;
+$ownerControlAttributes = ' data-post-controls data-author-identity="' . $e($retractAuthorIdentityId) . '"';
 ?>
 <?php if ($canRetractPost || $moreMenuItems !== ''): ?>
-    <div class="post-retraction-control" data-role="retraction-control">
+    <div class="post-retraction-control" data-role="retraction-control"<?= $canRetractPost && $moreMenuItems === '' ? $ownerControlAttributes : '' ?>>
 <?php if (!$retractInline): ?>
       <details class="post-more-actions">
         <summary aria-label="More actions">…</summary>
@@ -24,10 +27,10 @@ $canRetractPost = ($post['retracted_at'] ?? null) === null
 <?php endif; ?>
 <?php if ($canRetractPost): ?>
 <?php if ($moreMenuItems !== ''): ?>
-          <span class="post-menu-divider" role="separator"></span>
+          <span class="post-menu-divider" role="separator"<?= $ownerControlAttributes ?>></span>
 <?php endif; ?>
 <?php $formatCurrent = ($post['body_format'] ?? null) === 'markdown' ? 'markdown' : 'plain'; ?>
-          <div class="post-format-choice" role="group" aria-labelledby="post-format-<?= $e($post['post_id']) ?>">
+          <div class="post-format-choice"<?= $ownerControlAttributes ?> role="group" aria-labelledby="post-format-<?= $e($post['post_id']) ?>">
             <span class="post-menu-heading" id="post-format-<?= $e($post['post_id']) ?>">Format</span>
 <?php foreach (['plain' => 'Plain text', 'markdown' => 'Markdown'] as $formatValue => $formatLabel): ?>
 <?php if ($formatValue === $formatCurrent): ?>
@@ -44,10 +47,10 @@ $canRetractPost = ($post['retracted_at'] ?? null) === null
 <?php endif; ?>
 <?php endforeach; ?>
           </div>
-          <span class="post-menu-divider" role="separator"></span>
+          <span class="post-menu-divider" role="separator"<?= $ownerControlAttributes ?>></span>
           <button
             type="button"
-            class="thread-reaction-button post-retract-option"
+            class="thread-reaction-button post-retract-option"<?= $ownerControlAttributes ?>
             data-action="retract-post"
             data-post-id="<?= $e($post['post_id']) ?>"
             data-confirm="<?= $e(\ForumRewrite\Support\RetractedPostNotice::CONFIRM) ?>"

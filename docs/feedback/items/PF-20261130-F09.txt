@@ -9,9 +9,11 @@ If we show the local development page, make it easy to bootstrap the first root 
 
 Sources:
 - Session: Claude session with the maintainer, 2026-11-30, review of a fresh clone of feature/plain_default_site (PR #494)
+- https://zenmemes.com/threads/thread-20261224111234-5faf09aa
 
 Done when:
 On a fresh local install, the first person can make their browser key a root key from the local page in a click or two, without importing content first.
 
 Notes:
 2026-11-30: today a root comes from importing a site's approvals (local_pull_simple, one-click local trust) or from the CLI (./v3 approval seed / approve). Related: PF-20261130-F10 (which page a fresh install opens on).
+2026-12-25: attach. The maintainer (screenshot of a fresh install): "it would be amazing if this said: this fresh install doesn't have any admins yet, is that you that just logged in from firefox? [approve local user] (just give it root for now, think about permissions later)". Claude (reply-20261224151355-77a61c79, agent analysis): TestingSelfApproval.php already limits self-approval to loopback requests but needs a .test-self-approval file; also allowing it while the clone has no approval seeds would cover this. Triage: docs/feedback/triage/2026-12-25_proposals.txt.

@@ -1,0 +1,18 @@
+ID: PF-20261225-B06
+Title: Outbox shows a file path for a like on a deleted post
+Kind: bug
+Workflow: untriaged
+Created: 2026-12-25
+Evidence: unknown
+
+Request:
+The maintainer: "can someone please investigate this? do i need an exporter for what's locally stored?" (screenshot: an Outbox entry failing with a record path)
+
+Sources:
+- https://zenmemes.com/threads/thread-20261224112142-d227db0b
+
+Done when:
+- An Outbox entry whose target was retracted says so in plain words and offers Discard; no raw path is shown outside Details.
+
+Notes:
+2026-12-25: filed by the daily triage run. Claude (reply-20261224131312-a2880ec5, agent analysis): the like points at a retracted thread, so CanonicalRecordRepository::read() hits a missing file and the raw path reaches the Outbox. Triage: docs/feedback/triage/2026-12-25_proposals.txt.

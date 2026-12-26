@@ -15,7 +15,10 @@ Where items came from and what is not yet folded in: [history](HISTORY.md).
 | [PF-20261104-F50](items/PF-20261104-F50.txt) | Import selected nested HN discussion | blocked | deployed | 0.8 | 0.3 | 5 |
 | [PF-20261116-F07](items/PF-20261116-F07.txt) | Move a guest or unsigned post onto an identity | blocked | deployed | 0.4 | 0.3 | 1 |
 | [PF-20261208-F06](items/PF-20261208-F06.txt) | Operator cockpit modules easier to read and consistent | blocked | deployed | — | — | 3 |
-| [PF-20261224-F03](items/PF-20261224-F03.txt) | Tools page opened beside hides the footer Tools buttons | blocked | locally-verified | — | — | 2 |
+| [PF-20261224-F03](items/PF-20261224-F03.txt) | Tools page opened beside hides the footer Tools buttons | blocked | deployed | — | — | 2 |
+| [PF-20261224-F08](items/PF-20261224-F08.txt) | Theme menu stays open while switching themes | blocked | deployed | — | — | 1 |
+| [PF-20261224-F12](items/PF-20261224-F12.txt) | Beside: both panes add pages instead of replacing them | blocked | deployed | — | — | 1 |
+| [PF-20261225-F01](items/PF-20261225-F01.txt) | Search covers tags and labels | blocked | deployed | 0.08 | — | 1 |
 | [PF-20261224-F08](items/PF-20261224-F08.txt) | Theme menu stays open while switching themes | blocked | locally-verified | — | — | 1 |
 | [PF-20261224-F12](items/PF-20261224-F12.txt) | Beside: both panes add pages instead of replacing them | blocked | locally-verified | — | — | 1 |
 | [PF-20261225-F01](items/PF-20261225-F01.txt) | Search covers tags and labels | blocked | locally-verified | 0.08 | — | 1 |
@@ -193,7 +196,7 @@ Where items came from and what is not yet folded in: [history](HISTORY.md).
 | [PF-20261130-F05](items/PF-20261130-F05.txt) | Post file windows open in one step | untriaged | unknown | — | — | 2 |
 | [PF-20261130-F06](items/PF-20261130-F06.txt) | Clip bookmarklet writes clean Markdown | untriaged | unknown | — | — | 1 |
 | [PF-20261130-F08](items/PF-20261130-F08.txt) | Fresh install's first post says more than hello world | untriaged | unknown | — | — | 0 |
-| [PF-20261130-F09](items/PF-20261130-F09.txt) | Local start page bootstraps the first root user | untriaged | unknown | — | — | 0 |
+| [PF-20261130-F09](items/PF-20261130-F09.txt) | Local start page bootstraps the first root user | untriaged | unknown | — | — | 1 |
 | [PF-20261130-F11](items/PF-20261130-F11.txt) | Improve same-author post collapsing | untriaged | unknown | — | — | 0 |
 | [PF-20261201-F01](items/PF-20261201-F01.txt) | Guided tour on the live site with Pip and Byte | untriaged | unknown | — | — | 4 |
 | [PF-20261201-F02](items/PF-20261201-F02.txt) | Make Unread worth opening | untriaged | unknown | — | — | 2 |
@@ -227,7 +230,7 @@ Where items came from and what is not yet folded in: [history](HISTORY.md).
 | [PF-20261208-F05](items/PF-20261208-F05.txt) | Explore federation for v3 | untriaged | unknown | — | — | 2 |
 | [PF-20261208-F07](items/PF-20261208-F07.txt) | Choose whether to receive DMs | untriaged | unknown | — | — | 0 |
 | [PF-20261208-F08](items/PF-20261208-F08.txt) | Feature flags and preferences as an app store | untriaged | unknown | — | — | 0 |
-| [PF-20261208-F09](items/PF-20261208-F09.txt) | Most-used tools drift to the top of Tools | untriaged | unknown | 0.35 | 0.3 | 0 |
+| [PF-20261208-F09](items/PF-20261208-F09.txt) | Most-used tools drift to the top of Tools | untriaged | unknown | 0.35 | 0.3 | 1 |
 | [PF-20261208-F10](items/PF-20261208-F10.txt) | Coloured tool and nav icons in most themes | untriaged | unknown | 0.5 | 0.25 | 0 |
 | [PF-20261208-F11](items/PF-20261208-F11.txt) | Type to filter tools | untriaged | unknown | 0.25 | 0.25 | 0 |
 | [PF-20261208-F12](items/PF-20261208-F12.txt) | Pin tools so they stay put | untriaged | unknown | 0.2 | 0.15 | 0 |
@@ -252,7 +255,7 @@ Where items came from and what is not yet folded in: [history](HISTORY.md).
 | [PF-20261212-F04](items/PF-20261212-F04.txt) | Profile shows activity for someone who has only liked things | untriaged | unknown | — | — | 1 |
 | [PF-20261212-F05](items/PF-20261212-F05.txt) | Say when this browser can't show notifications | untriaged | unknown | — | — | 1 |
 | [PF-20261212-F06](items/PF-20261212-F06.txt) | Beside toggle as a graphic that sets up two panes | untriaged | unknown | — | — | 1 |
-| [PF-20261212-F07](items/PF-20261212-F07.txt) | Beside: which links open in which pane | untriaged | unknown | — | — | 2 |
+| [PF-20261212-F07](items/PF-20261212-F07.txt) | Beside: which links open in which pane | untriaged | unknown | — | — | 3 |
 | [PF-20261212-F08](items/PF-20261212-F08.txt) | Read receipts in direct messages | untriaged | unknown | — | — | 1 |
 | [PF-20261212-F09](items/PF-20261212-F09.txt) | Direct message bubbles coloured by sender | untriaged | unknown | — | — | 1 |
 | [PF-20261212-F10](items/PF-20261212-F10.txt) | Share location in direct messages | untriaged | unknown | — | — | 1 |
@@ -281,27 +284,48 @@ Where items came from and what is not yet folded in: [history](HISTORY.md).
 | [PF-20261224-F02](items/PF-20261224-F02.txt) | Pre-generate Tools pages when Tools opens beside | untriaged | unknown | — | — | 1 |
 | [PF-20261224-F04](items/PF-20261224-F04.txt) | Refresh a cached page now, without waiting | untriaged | unknown | — | — | 1 |
 | [PF-20261224-F05](items/PF-20261224-F05.txt) | Remind an operator when only operators can see a page | untriaged | unknown | — | — | 1 |
-| [PF-20261224-F06](items/PF-20261224-F06.txt) | Port a Reddit thread with the bookmarklet | untriaged | unknown | — | — | 1 |
+| [PF-20261224-F06](items/PF-20261224-F06.txt) | Port a Reddit thread with the bookmarklet | untriaged | unknown | — | — | 2 |
 | [PF-20261224-F07](items/PF-20261224-F07.txt) | Checklist boxes in a post stay checked and are recorded | untriaged | unknown | — | — | 1 |
 | [PF-20261224-F09](items/PF-20261224-F09.txt) | Copy button for the public key on a key's post | untriaged | unknown | — | — | 2 |
 | [PF-20261224-F10](items/PF-20261224-F10.txt) | Usage reports include timing of common actions | untriaged | unknown | — | — | 1 |
 | [PF-20261224-F11](items/PF-20261224-F11.txt) | Close the navbar and bring it back | untriaged | unknown | — | — | 2 |
 | [PF-20261224-F13](items/PF-20261224-F13.txt) | Passkeys | untriaged | unknown | — | — | 1 |
+| [PF-20261225-F02](items/PF-20261225-F02.txt) | Backlog views for completed items | untriaged | unknown | — | — | 2 |
+| [PF-20261225-F03](items/PF-20261225-F03.txt) | Calendar days and events open beside | untriaged | unknown | — | — | 1 |
+| [PF-20261225-F04](items/PF-20261225-F04.txt) | Report rapid repeated clicks as a performance issue | untriaged | unknown | — | — | 2 |
+| [PF-20261225-F05](items/PF-20261225-F05.txt) | Port a Pikabu thread | untriaged | unknown | — | — | 1 |
+| [PF-20261225-F06](items/PF-20261225-F06.txt) | Show technical visitors every feature | untriaged | unknown | — | — | 1 |
+| [PF-20261225-F07](items/PF-20261225-F07.txt) | A flagged key stands out on the Waiting list | untriaged | unknown | — | — | 1 |
+| [PF-20261225-F08](items/PF-20261225-F08.txt) | Getting started stays until its steps are done or dismissed | untriaged | unknown | — | — | 2 |
+| [PF-20261225-F09](items/PF-20261225-F09.txt) | Finer buckets for the 7-day visitor chart | untriaged | unknown | — | — | 1 |
+| [PF-20261225-F10](items/PF-20261225-F10.txt) | Mental diet preferences | untriaged | unknown | — | — | 1 |
+| [PF-20261225-F11](items/PF-20261225-F11.txt) | Still loading card is cuter | untriaged | unknown | — | — | 1 |
+| [PF-20261225-F12](items/PF-20261225-F12.txt) | Import doesn't copy a whole board by default | untriaged | unknown | — | — | 1 |
+| [PF-20261225-F13](items/PF-20261225-F13.txt) | Members page: clearer sort names and easier-to-skim numbers | untriaged | unknown | — | — | 3 |
+| [PF-20261225-F14](items/PF-20261225-F14.txt) | Beside pane address bar | untriaged | unknown | — | — | 2 |
+| [PF-20261225-F15](items/PF-20261225-F15.txt) | More room around dialogs for screenshots | untriaged | unknown | — | — | 1 |
+| [PF-20261225-F16](items/PF-20261225-F16.txt) | A new post opens in the beside pane | untriaged | unknown | — | — | 2 |
+| [PF-20261225-F17](items/PF-20261225-F17.txt) | Gallery: one tile for a thread of images | untriaged | unknown | — | — | 1 |
+| [PF-20261225-F18](items/PF-20261225-F18.txt) | Desktop nav bar doesn't wrap | untriaged | unknown | — | — | 1 |
+| [PF-20261225-F19](items/PF-20261225-F19.txt) | Query results tables are easier to read | untriaged | unknown | — | — | 1 |
+| [PF-20261225-F20](items/PF-20261225-F20.txt) | Browser check: remove "Paste this with your report." | untriaged | unknown | — | — | 1 |
+| [PF-20261225-F21](items/PF-20261225-F21.txt) | Blocked backlog items get a better button than Start | untriaged | unknown | — | — | 1 |
+| [PF-20261225-F22](items/PF-20261225-F22.txt) | Backlog board: zoom out and horizontal scroll | untriaged | unknown | — | — | 1 |
+| [PF-20261225-F23](items/PF-20261225-F23.txt) | Downloaded database is easy to browse in a desktop viewer | untriaged | unknown | — | — | 4 |
+| [PF-20261225-F24](items/PF-20261225-F24.txt) | Import source is a dropdown | untriaged | unknown | — | — | 1 |
 
 ## Bugs
 
 | Item | Title | Workflow | Evidence | Estimate | Impact | Sources |
 | --- | --- | --- | --- | --- | --- | --- |
-| [PF-20261111-B04](items/PF-20261111-B04.txt) | Search page blank until results arrive | blocked | locally-verified | 0.05 | 0.1 | 1 |
+| [PF-20261111-B04](items/PF-20261111-B04.txt) | Search page blank until results arrive | blocked | deployed | 0.05 | 0.1 | 1 |
 | [PF-20261111-B07](items/PF-20261111-B07.txt) | Like is slow and can fail with Load failed | blocked | deployed | 0.3 | 0.5 | 3 |
 | [PF-20261111-B17](items/PF-20261111-B17.txt) | Thread links redirect to a trailing slash | blocked | deployed | 0.1 | 0.05 | 2 |
 | [PF-20261111-B26](items/PF-20261111-B26.txt) | First visits are slow | blocked | deployed | 0.5 | 0.45 | 2 |
 | [PF-20261129-B06](items/PF-20261129-B06.txt) | Quill leaves a reset handshake unresolved | blocked | deployed | 0.2 | 0.3 | 81 |
 | [PF-20261129-B07](items/PF-20261129-B07.txt) | Quill resume hint points at the wrong folder | blocked | deployed | 0.03 | 0.15 | 2 |
 | [PF-20261210-B04](items/PF-20261210-B04.txt) | Thread RSS feed links point at localhost | blocked | deployed | — | — | 2 |
-| [PF-20261212-B07](items/PF-20261212-B07.txt) | Forte: Like row and Liked by line don't line up with the post text | blocked | deployed | — | — | 1 |
-| [PF-20261224-B01](items/PF-20261224-B01.txt) | Forte: "Liked by" and "Flagged by" run together | blocked | deployed | — | — | 1 |
-| [PF-20261225-B01](items/PF-20261225-B01.txt) | #dad and other colour-like words don't tag a thread | blocked | locally-verified | 0.10 | — | 1 |
+| [PF-20261225-B01](items/PF-20261225-B01.txt) | #dad and other colour-like words don't tag a thread | blocked | deployed | 0.10 | — | 1 |
 | [PF-20261122-B02](items/PF-20261122-B02.txt) | Last import can show the wrong run for two imports in one second | ready | unknown | 0.05 | 0.03 | 0 |
 | [PF-20261122-B03](items/PF-20261122-B03.txt) | A queued import can wait when a one-task worker is busy with another task | ready | unknown | 0.15 | 0.1 | 0 |
 | [PF-20261218-B01](items/PF-20261218-B01.txt) | nav_cached_copy browser check fails about half the time | ready | locally-verified | 0.15 | — | 0 |
@@ -326,7 +350,7 @@ Where items came from and what is not yet folded in: [history](HISTORY.md).
 | [PF-20261104-B05](items/PF-20261104-B05.txt) | Offer stripping for clipped controls | untriaged | unknown | 0.15 | 0.15 | 1 |
 | [PF-20261104-B06](items/PF-20261104-B06.txt) | Ambiguous You navigation selection | untriaged | unknown | 0.1 | 0.15 | 1 |
 | [PF-20261104-B07](items/PF-20261104-B07.txt) | Browser and fetch board listings differ | untriaged | unknown | 0.2 | 0.2 | 1 |
-| [PF-20261104-B08](items/PF-20261104-B08.txt) | Cookie notice omits preference cookie | untriaged | unknown | 0.03 | 0.2 | 1 |
+| [PF-20261104-B08](items/PF-20261104-B08.txt) | Cookie notice omits preference cookie | untriaged | unknown | 0.03 | 0.2 | 2 |
 | [PF-20261104-B09](items/PF-20261104-B09.txt) | Word97 key-removal message unformatted | untriaged | unknown | 0.03 | 0.02 | 3 |
 | [PF-20261104-B10](items/PF-20261104-B10.txt) | Cannot collapse event section | untriaged | unknown | 0.05 | 0.1 | 3 |
 | [PF-20261104-B14](items/PF-20261104-B14.txt) | Archive download unavailable while rebuilding | untriaged | unknown | 0.3 | 0.25 | 1 |
@@ -366,7 +390,7 @@ Where items came from and what is not yet folded in: [history](HISTORY.md).
 | [PF-20261130-B01](items/PF-20261130-B01.txt) | v3 subcommands fail with a raw error when PHP is missing | untriaged | unknown | — | — | 3 |
 | [PF-20261130-B02](items/PF-20261130-B02.txt) | Stock Ubuntu PHP labelled custom by the dependency checker | untriaged | unknown | — | — | 2 |
 | [PF-20261130-B03](items/PF-20261130-B03.txt) | Invalid FORUM_SITE_ID caught before deployment | untriaged | unknown | — | — | 1 |
-| [PF-20261203-B01](items/PF-20261203-B01.txt) | Image post refused after the image was attached | untriaged | unknown | — | — | 3 |
+| [PF-20261203-B01](items/PF-20261203-B01.txt) | Image post refused after the image was attached | untriaged | unknown | — | — | 4 |
 | [PF-20261203-B02](items/PF-20261203-B02.txt) | Failed image post loses the attached image | untriaged | unknown | — | — | 1 |
 | [PF-20261206-B03](items/PF-20261206-B03.txt) | calendar.ics is not reachable on closed sites | untriaged | unknown | — | — | 2 |
 | [PF-20261206-B04](items/PF-20261206-B04.txt) | Quill thread write leaves nothing to resume after a reset | untriaged | unknown | — | — | 4 |
@@ -396,7 +420,14 @@ Where items came from and what is not yet folded in: [history](HISTORY.md).
 | [PF-20261221-B01](items/PF-20261221-B01.txt) | Hashtags in non-Latin scripts don't become tags | untriaged | unknown | — | — | 2 |
 | [PF-20261224-B02](items/PF-20261224-B02.txt) | Turning on a feature in high-traffic mode doesn't say it waits for the cache | untriaged | unknown | — | — | 1 |
 | [PF-20261224-B03](items/PF-20261224-B03.txt) | Pinned threads show while the board is filtered | untriaged | unknown | — | — | 2 |
-| [PF-20261224-B04](items/PF-20261224-B04.txt) | With scripts off, reloading doesn't trim the new post's address | untriaged | unknown | — | — | 1 |
+| [PF-20261224-B04](items/PF-20261224-B04.txt) | With scripts off, reloading doesn't trim the new post's address | untriaged | unknown | — | — | 3 |
+| [PF-20261225-B02](items/PF-20261225-B02.txt) | Tools links ignore the Beside button | untriaged | unknown | — | — | 1 |
+| [PF-20261225-B03](items/PF-20261225-B03.txt) | Forte commits view is days behind | untriaged | unknown | — | — | 1 |
+| [PF-20261225-B04](items/PF-20261225-B04.txt) | Beside button doesn't follow Word 97's colours | untriaged | unknown | — | — | 1 |
+| [PF-20261225-B05](items/PF-20261225-B05.txt) | Forte reply form looks goofy | untriaged | unknown | — | — | 1 |
+| [PF-20261225-B06](items/PF-20261225-B06.txt) | Outbox shows a file path for a like on a deleted post | untriaged | unknown | — | — | 1 |
+| [PF-20261225-B07](items/PF-20261225-B07.txt) | Meme oven busy page jumps in Gloss | untriaged | unknown | — | — | 1 |
+| [PF-20261225-B08](items/PF-20261225-B08.txt) | Calendar day category labels display oddly | untriaged | unknown | — | — | 2 |
 
 ## Other
 
@@ -594,9 +625,12 @@ Where items came from and what is not yet folded in: [history](HISTORY.md).
 | [PF-20261211-B02](items/PF-20261211-B02.txt) | "Removed this key" stays on Account after a new key takes its place | done | deployed | — | — | 0 |
 | [PF-20261211-B03](items/PF-20261211-B03.txt) | Users › Waiting (/users/pending) lists every waiting key on one page | done | deployed | — | — | 0 |
 | [PF-20261212-B01](items/PF-20261212-B01.txt) | Layer links on the saved wait page lead to a 404 | done | deployed | — | — | 1 |
+| [PF-20261212-B07](items/PF-20261212-B07.txt) | Forte: Like row and Liked by line don't line up with the post text | done | deployed | — | — | 1 |
 | [PF-20261214-F01](items/PF-20261214-F01.txt) | Browser check page easy to skim, like Pollyanna's | done | deployed | — | — | 1 |
 | [PF-20261214-F02](items/PF-20261214-F02.txt) | Calendar sets apart one-word lowercase all-day events | done | deployed | — | — | 1 |
 | [PF-20261216-B01](items/PF-20261216-B01.txt) | Choosing a name takes about a minute and clears every cached page | done | deployed | — | — | 0 |
 | [PF-20261217-F01](items/PF-20261217-F01.txt) | About page links to the source repository | done | deployed | — | — | 1 |
 | [PF-20261218-F02](items/PF-20261218-F02.txt) | A helpful not-on-device page, and a friendly "What's on this device" | done | deployed | 0.2 | — | 0 |
 | [PF-20261222-B01](items/PF-20261222-B01.txt) | Quill trouble reports name the wrong route | done | deployed | — | — | 1 |
+| [PF-20261224-B01](items/PF-20261224-B01.txt) | Forte: "Liked by" and "Flagged by" run together | done | deployed | — | — | 1 |
+| [PF-20261224-F03](items/PF-20261224-F03.txt) | Tools page opened beside hides the footer Tools buttons | done | deployed | — | — | 2 |
