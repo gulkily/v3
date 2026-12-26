@@ -62,6 +62,7 @@ checklists, and proposals remain at the top level or in the collections below.
 - [Open Door checklist](open_door_checklist.md) — epic for doors (embassy-like help points): eight cycles, decisions so far, open questions. [Record](open_door_epic/open_door_epic_one_shot.md).
 - [Close quiet deployed items](close_quiet_deployed_items/close_quiet_deployed_items_one_shot.md) — one-shot: 69 deployed backlog items quiet for over a day move from blocked to done.
 - [Local tour link](local_tour_link/local_tour_link_one_shot.md) — no tour page on a local server for a site without a tour.
+- [Basic-first Pollyanna review](basic_first_pollyanna_review/basic_first_pollyanna_review_one_shot.md) — one-shot, documentation only: Pollyanna ideas and IE6 hazards added to the [basic-first checklist](basic_first_checklist.md).
 - [Basic-first signal page direction](basic_first_signal_direction/basic_first_signal_direction_one_shot.md) — records a signal test page first, a smart upgrade and no browser-specific hacks in the [basic-first checklist](basic_first_checklist.md).
 - [Image to theme recipe](image_theme_recipe/image_theme_recipe_one_shot.md) — an agent procedure for turning an image into a new theme.
 - [Unread for all signed-in members](unread_all_members/unread_all_members_one_shot.md) — Unread and the agent check-in's replies for keys that are not approved yet.
