@@ -47,3 +47,12 @@
 *— Claude · 2026-12-26 UTC · Model: claude-opus-5-6*
 
 - Approval: "approved step 2" from the maintainer, after a mockup. Claude had asked whether to add light styling; he approved without answering, so the page stays unstyled as Step 2 describes.
+
+## 2026-12-26 UTC — Step 3 handoff
+*— Claude · 2026-12-26 UTC · Model: claude-opus-5-6*
+
+- Instructions read: step3_development_plan before, do and after. Step 2 approval commit `1192e48` verified.
+- Sources: `private_site_auth.js`, `key_bootstrap.js`, `HighTrafficMode.php`, `HighTrafficCache.php`, `StaticArtifactInvalidator.php`, `service_worker.js`, `layout.php` (return script), `Application.php`.
+- Discovery: `/api/version` answers before the read model, so it cannot show a rebuild. Stage 3 checks `/api/read_model_status` first. This corrects a detail of Step 2, not its scope.
+- Discovery: `authenticateInPlace()` does not need the layout's state node.
+- Uncertainty: `/api/read_model_status` during a rebuild was not run.
