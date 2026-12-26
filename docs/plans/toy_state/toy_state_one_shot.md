@@ -8,9 +8,9 @@ Effort study: `railspike-effort`, protocol P2, reference R1 (hashes not re-verif
 
 Extended estimates: disabled
 
-**Cycle estimate: 0.30**
+**Cycle estimate: 0.35**
 
-Status: plan written 2026-12-26; next: build.
+Status: built and verified on `feat/toy-state` 2026-12-26; next: the maintainer merges, deploys and updates the train set.
 
 Storage changes: none on the server. One browser storage key per toy, at most 256 KB.
 
@@ -42,7 +42,7 @@ In `gulkily/v3-toy-trains`: the train set writes its whole state every second, a
 
 - **A toy uses this to reach the site.** It can only store text that the page never interprets, and only gets its own back. The frame's sandbox doesn't change.
 - **A toy fills the browser's storage,** which the site shares. Hence the limit and the write interval.
-- **A stuck state is kept forever,** where a reload used to fix it. The train set gets a Start over button, among the switches. A state it can't read is ignored.
+- **A stuck state is kept forever,** where a reload used to fix it. The train set gets a Start over button. A state it can't read is ignored.
 - **A new version of the toy can't use the old state.** The train set notes its track plan; when that has changed, it keeps the settings and starts the trains fresh.
 
 ## Verification plan
@@ -53,10 +53,28 @@ Concepts touched: [toy pack](../../concepts/toy_pack.md) (changed).
 
 ## Execution history
 
-Planning commit: pending.
+Planning commit: `709c033`.
+
+- **Direction from the maintainer, 2026-12-25:** "i love this, because it can later be stored on the server if the user consents and also shared!!!!!!!!!!" Not in this cycle. The text is already self-contained, so later cycles add where it goes: server storage with consent, and sharing a layout by link. A shared text comes from a stranger, so the toy must treat it as untrusted then.
+- **Scope added by the maintainer, 2026-12-25 (scope v2):** "can you please change the x button to a < button, or maybe even you have a better idea, like our logo, but also a back utton?" Done here: an arrow with the site's own icon. The icon is written into the page, so it shows offline.
+- **Changed while building:** Start over is beside Reset view, not among the switches, because that panel can run past the bottom of a small window. It asks once ("Sure?").
+
+## Verification
+
+- The train set: at seven moments over 22 simulated minutes, the kept text was opened in a new page and both pages ran 120 more seconds. The full states were identical each time. An earlier round at 15 moments over an hour differed only in the pickup's place once, by one step, and in when single flowers wilted. Unreadable, old and foreign texts start the layout fresh.
+- On a local ZenMemes server: left the running train set and came back at 1280 and 375 px wide; the view and every train's duty matched. The text was 44 KB; the largest seen was 116 KB.
+- `tests/browser/toys.mjs` in Chromium with the train set: all passed, offline and installed app included.
+- `./v3 test --smoke` with `ToysPageTest`, `SiteProfileRegistryTest` and `OfflineNavigationWorkerTest`: 586 passed. The full suite was not run.
+- Not checked: WebKit, Firefox, the maintainer's iPhone.
+
+## Outcome
+
+Delivered, with the back button. Limitations: up to about a second is lost when leaving; two tabs overwrite each other, the last one winning; and changing the train set's track plan starts its trains fresh.
 
 ## Study history
 
 2026-12-26: intake and plan handoff **0.30**, scope v1, starting revision `4c7e822`, R1/P2. Single exposed Claude rater: the source was read before rating, so a pristine intake is missing.
+
+2026-12-26: scope v2 (back button), **0.30 → 0.35**. Closeout **0.35**. Maintainer acceptance pending.
 
 *— Claude · 2026-12-26 UTC · Model: claude-opus-5-6*

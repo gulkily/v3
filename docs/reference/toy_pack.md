@@ -38,10 +38,21 @@ Any mistake, an unknown key included, leaves the whole pack out.
 
 - **Name every file in the HTML or CSS.** v3 follows `src`, `poster`, stylesheet and icon `href`, and CSS `url(…)`, and writes those files into one document. A file that a script asks for later (`fetch`, `import`, a loader) isn't there. Put it in the HTML, or in the script itself.
 - **Use relative addresses.** An address that starts with `/` is a mistake.
-- **Expect no storage.** `localStorage`, cookies and IndexedDB throw. Wrap them in `try`.
-- **Fill the window.** A toy gets all of it, from a small phone (375 by 550 px) to a desktop. Keep the top left 60 by 60 px clear: the site's button to leave the toy is there.
+- **Expect no storage.** `localStorage`, cookies and IndexedDB throw. Wrap them in `try`. To go on from where the reader left, see below.
+- **Fill the window.** A toy gets all of it, from a small phone (375 by 550 px) to a desktop. Keep the top left 80 by 60 px clear: the site's back button is there.
 - **Files from other sites** load online only. `./v3 toys check` lists those sites. A toy's visitors contact them.
 - A toy may be at most 16 MB, counted as `data:` addresses (a third larger than the files).
+
+### Go on from where the reader left
+
+The site keeps one text per toy, in the reader's browser.
+
+```js
+const kept = window.toyState;   // the text, or null the first time; undefined outside v3
+parent.postMessage({ type: 'toy-state', state: JSON.stringify(everything) }, '*');
+```
+
+Send it about once a second while something changes, and when the page is hidden; there is no later chance. At most 256 KB of text; more is ignored. An empty text clears it. After an update your toy gets the text its older version wrote, so put a version in it, and start fresh when you can't read it.
 
 ## Check a pack
 

@@ -6,12 +6,13 @@
  *
  * @var string $name
  * @var string $document
+ * @var string $siteIcon the site's icon as a data: address, so it is there offline too
  */
 ?>
 <section class="toy-stage">
   <h1 class="visually-hidden"><?= $e($name) ?></h1>
   <article class="card toy-page" data-toy-page data-toy-document="<?= $e($document) ?>">
-    <a class="toy-close" href="/toys/" aria-label="Close">&times;</a>
+    <a class="toy-back" href="/toys/" aria-label="Back"><span aria-hidden="true">&#8249;</span><img src="<?= $e($siteIcon) ?>" alt="" width="28" height="28"></a>
     <noscript><p>Needs JavaScript.</p></noscript>
     <iframe class="toy-frame" title="<?= $e($name) ?>" sandbox="allow-scripts" referrerpolicy="no-referrer" data-toy-frame></iframe>
     <div class="toy-problem" data-toy-problem hidden>
