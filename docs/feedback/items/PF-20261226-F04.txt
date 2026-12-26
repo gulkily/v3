@@ -1,0 +1,15 @@
+ID: PF-20261226-F04
+Title: Key approvals drawn as a tree
+Kind: feature
+Workflow: untriaged
+Created: 2026-12-26
+Evidence: unknown
+
+Request:
+The maintainer: "feature request: https://zenmemes.com/tools/user-access/accounts/ilyag#account-keys it would be amazing if this was a graph, please"
+
+Sources:
+- https://zenmemes.com/threads/thread-20261226004912-886c28d1
+
+Notes:
+2026-12-26: filed by the daily triage run. Claude (reply-20261226011247-592ef69b, agent analysis): each ApprovalHistory row carries approver_identity_id, so the keys form a tree; an indented list works without JavaScript and an SVG tree could upgrade it. Triage: docs/feedback/triage/2026-12-26_proposals.txt.

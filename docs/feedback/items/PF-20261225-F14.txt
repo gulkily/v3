@@ -11,6 +11,10 @@ The maintainer: "beside iframe needs address bar and back/forward buttons", and 
 Sources:
 - https://zenmemes.com/threads/thread-20261225005901-fc85481a
 - https://zenmemes.com/posts/reply-20261224222426-9256119f
+- https://zenmemes.com/threads/thread-20261225105613-ddbc0b8d
+- https://zenmemes.com/posts/reply-20261225110211-e6998465
+- https://zenmemes.com/posts/reply-20261225110234-8621c51a
 
 Notes:
 2026-12-25: filed by the daily triage run. Back, Forward, Reload and Copy link shipped in the beside_toolbar one-shot (PR #741, live in 09e9f0a), which left out an address field (docs/plans/beside_toolbar/beside_toolbar_one_shot.md). What remains is the address bar, and crumbtrails if still wanted. Triage: docs/feedback/triage/2026-12-25_proposals.txt.
+2026-12-26: daily triage: attached the maintainer's update request for the Beside bar (thread-20261225105613-ddbc0b8d): the copy link button matches the other buttons with no border or text; an address-bar-shaped control spans the rest of the bar and shows the title, turning into the selected full URL when clicked; copying gives a useful format, possibly pills for thread or user IDs; "lots of questions here. don't implement this yet, but do try a few mockups." Also: the bar shows little useful information, "maybe we need to do an audit of page titles?" (reply-20261225110211-e6998465; PF-20261110-B01 on page titles is closed), and "the back/forward buttons are very slow" (reply-20261225110234-8621c51a). The thread's other Beside notes are PF-20261226-F19 to F25 and PF-20261212-F06. Triage: docs/feedback/triage/2026-12-26_proposals.txt.

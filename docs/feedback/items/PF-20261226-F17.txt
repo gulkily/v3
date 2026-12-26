@@ -1,0 +1,16 @@
+ID: PF-20261226-F17
+Title: Copy one instance's feature flags to another
+Kind: feature
+Workflow: untriaged
+Created: 2026-12-26
+Evidence: unknown
+
+Request:
+The maintainer: "if i wanted to replicate the zenmemes.com config, how would i do that? i think there's a signed most recent config file, where is it? how do i install it into a new instance?" and "but this should definitely all be somewhere on the feature flags page."
+
+Sources:
+- https://zenmemes.com/threads/thread-20261225113644-41c27235
+- https://zenmemes.com/posts/reply-20261225113713-05d2366e
+
+Notes:
+2026-12-26: filed by the daily triage run. Claude (reply-20261225121301-3f3536d3, agent analysis): the flags are a snapshot at records/instance/feature-flags.txt plus signed change records under records/feature-flag-changes/; import skips both on purpose and no public API returns the flags, so today the file is copied by hand. Triage: docs/feedback/triage/2026-12-26_proposals.txt.

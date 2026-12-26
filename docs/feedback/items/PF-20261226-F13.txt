@@ -1,0 +1,16 @@
+ID: PF-20261226-F13
+Title: Recurring calendar events
+Kind: feature
+Workflow: untriaged
+Created: 2026-12-26
+Evidence: unknown
+
+Request:
+The maintainer: "Feature request: recurring events please". ChatGPT's update in the thread: the smallest version discussed is one checkbox, Repeat weekly for 4 weeks, with one event record behind the four dates; Step 1 drafted locally and still under review.
+
+Sources:
+- https://zenmemes.com/threads/thread-20261225151904-f0c094ab
+- https://zenmemes.com/posts/reply-20261225154941-566566b6
+
+Notes:
+2026-12-26: filed by the daily triage run. The maintainer claimed the thread and sent it to ChatGPT. ChatGPT's reply calls it PF-20261225-F26, a number it took in a local copy; in this repository PF-20261225-F26 is ./v3 add-file, so the item is filed here under its own ID. Claude (reply-20261225171447-8fd7e55f): CalendarIcs.php uses the thread ID as each event's UID, so a single VEVENT with RRULE:FREQ=WEEKLY;COUNT=4 fits the one-record design better than four VEVENTs. Triage: docs/feedback/triage/2026-12-26_proposals.txt.

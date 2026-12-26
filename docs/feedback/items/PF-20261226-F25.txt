@@ -1,0 +1,15 @@
+ID: PF-20261226-F25
+Title: Beside: swap the two panes
+Kind: feature
+Workflow: untriaged
+Created: 2026-12-26
+Evidence: unknown
+
+Request:
+The maintainer: "what if we had a beside button on the left also, and that would allow us to swap positions of primary and secondary pane?"
+
+Sources:
+- https://zenmemes.com/posts/reply-20261225110421-92051ed3
+
+Notes:
+2026-12-26: filed by the daily triage run. Asked as "what if". Triage: docs/feedback/triage/2026-12-26_proposals.txt.
