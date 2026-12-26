@@ -8,7 +8,7 @@ Storage changes: none.
 
 **Cycle estimate: 0.10**
 
-Status: planned; next: implement.
+Status: implemented; PR open. Next: merge and deploy, on the maintainer's word.
 
 ## Request and authorization
 
@@ -36,6 +36,24 @@ Ilya, 2026-12-26: "can we please make a new bookmarklet that ports only the top-
 - Checks: `thread_port_bookmarklet.mjs` in Chromium (both kinds), `BookmarkletsTest`, `ThreadPortPageTest`, smoke set. Not checkable here: live Hacker News pages in the maintainer's browser and iPhone.
 
 Concepts touched: [Ported thread](../../concepts/ported_thread.md) and [Bookmarklets](../../concepts/bookmarklets.md), both changed.
-Branch: `port-hn-top` from main `8ebb0d6`. Planning commit: pending.
+Branch: `port-hn-top` from main `8ebb0d6`. Planning commit: `aa4362f`.
+
+*— Claude · 2026-12-26 UTC · Model: claude-opus-5-6*
+
+## Study history
+
+2026-12-26; scope v1; reference R1. Claude, single exposed rater. Intake **0.10**. Closeout retrospective **0.10**. Maintainer judgment pending.
+
+## Outcome
+
+Delivered as planned, no scope changes. `hn-port.js` has the `KIND` setting and one filter that runs before the existing nesting and size checks. Its repeated indent lookup became one helper. A saved Port HN bookmarklet keeps working as it is.
+
+## Verification
+
+- `tests/browser/thread_port_bookmarklet.mjs` passes in Chromium: the existing Port HN cases unchanged, and for Port HN top a story page (third replies, deeper replies, deleted parents and replies), a comment's own page, a selection, and a 607-comment page that Port HN refuses.
+- `./v3 test --smoke BookmarkletsTest ThreadPortPageTest`: 541 run, 541 passed. Full suite not run.
+- Not checked: a live Hacker News page, an iPhone, production after deploy. A thread that Hacker News splits over several pages sends only the page on screen, as Port HN does.
+
+Final diff reviewed for scope and duplication. Implementation commit: recorded in Git.
 
 *— Claude · 2026-12-26 UTC · Model: claude-opus-5-6*
