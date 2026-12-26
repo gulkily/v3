@@ -791,6 +791,8 @@ final class RouteServices
         string $actionUrl = '',
         string $actionLabel = '',
         string $details = '',
+        /** @var list<array{url: string, label: string}> */
+        array $moreLinks = [],
     ): string {
         // A message page is the final response for an error or other
         // server-decided state. In particular, resuming an identity from a
@@ -803,6 +805,7 @@ final class RouteServices
                 'actionUrl' => $actionUrl,
                 'actionLabel' => $actionLabel,
                 'details' => $details,
+                'moreLinks' => $moreLinks,
             ],
             $title,
             $activeSection,
@@ -825,7 +828,9 @@ final class RouteServices
                 'There is no page at this address. The link may be mistyped, or what was here has moved.',
                 'none',
                 '/',
-                'Back to the board'
+                'Back to the board',
+                moreLinks: $this->featureFlags->isEnabled(FeatureFlagRegistry::TOYS_ENABLED) && \ForumRewrite\ActiveToyPacks::packs() !== []
+                    ? [['url' => '/toys/', 'label' => 'Play with a toy']] : [],
             ),
             404
         );

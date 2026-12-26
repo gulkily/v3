@@ -8,6 +8,7 @@ use Closure;
 use ForumRewrite\Canonical\AgentResponseMetadata;
 use ForumRewrite\ReadModel\ProfileRepository;
 use ForumRewrite\Support\ClaimDirective;
+use ForumRewrite\Support\CloseDirective;
 use ForumRewrite\Support\ReleaseDirective;
 use ForumRewrite\Support\ThreadLabels;
 use PDO;
@@ -125,7 +126,7 @@ final class PushNotices
         }
         $body = (string) $post['body'];
         if ($this->claimsThread !== null && (string) $post['thread_id'] === $this->claimsThread
-            && (ClaimDirective::isBare($body) || ReleaseDirective::isBare($body))) {
+            && (ClaimDirective::isBare($body) || ReleaseDirective::isBare($body) || CloseDirective::isBare($body))) {
             return false;
         }
         $created = strtotime((string) $post['created_at']);

@@ -117,7 +117,8 @@ and set only its colours.
 
 `'cycle' => false` keeps a theme in the menu but out of the cycle button, for
 themes a reader should only choose on purpose, such as Engagify. The menu
-option carries `data-theme-cycle="skip"`.
+option carries `data-theme-cycle="skip"`. A site profile's `cycleThemes` marks
+every theme but the named ones this way, for that site only.
 
 ## Themes behind a feature flag
 

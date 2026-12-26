@@ -1,0 +1,18 @@
+ID: PF-20261225-F24
+Title: Import source is a dropdown
+Kind: feature
+Workflow: untriaged
+Created: 2026-12-25
+Evidence: unknown
+
+Request:
+The maintainer: "feature request: on the import page, the source should be a dropdown with several choices, please."
+
+Sources:
+- https://zenmemes.com/threads/thread-20261225032504-632c9c2b
+
+Done when:
+- Tools > Import shows every known and remembered source to choose from, and still accepts another address.
+
+Notes:
+2026-12-25: filed by the daily triage run. Claude (reply-20261225051425-e91279ef, agent analysis): the Source box is a text field with a datalist, pre-filled, so Firefox shows only one choice. Related: PF-20261225-F12, PF-20261117-F02. Triage: docs/feedback/triage/2026-12-25_proposals.txt.

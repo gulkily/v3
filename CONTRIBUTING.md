@@ -270,6 +270,10 @@ action. A changed dependency tree or delivery method requires renewed approval f
 that change. Existing approved dependencies may be used within their approved scope;
 their presence does not authorize additional packages or upgrades.
 
+A pack that an operator installs, such as a [site pack](docs/reference/site_pack.md)'s
+fonts or a [toy pack](docs/reference/toy_pack.md)'s code, brings its own components and
+licences and is not a v3 dependency. Copying any of it into this repository is.
+
 Research may inspect metadata and run disposable evaluations outside the repository
 using existing approved tools. Do not copy or install an evaluated component into
 the repository, load it into the application, commit it or publish it until approved.

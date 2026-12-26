@@ -60,6 +60,7 @@ final class CodebaseStateController
                 'siteName' => SiteConfig::displayName(),
                 'admins' => ToolsPageSupport::fetchSeedApprovedUsers($this->routeServices->pdo()),
                 'sitePack' => self::sitePackState(),
+                'toyPacks' => self::toyPackState($this->projectRoot . '/public'),
                 'recentRebuilds' => self::rebuildLines((new \ForumRewrite\ReadModel\RebuildLog($this->databasePath))->entries(20)),
                 'slowPages' => self::slowPageLines(RequestTiming::slowPages($this->projectRoot, 20)),
             ],
@@ -339,6 +340,42 @@ final class CodebaseStateController
             )),
             'assetError' => $hide(\ForumRewrite\ActiveSitePack::assetError()),
             'siteIdIgnored' => \ForumRewrite\Support\DeploymentSettings::value('FORUM_SITE_ID') !== null,
+        ];
+    }
+
+    /**
+     * The Instance card's toy pack lines: null when no pack is listed. Folder paths stay out, as above.
+     *
+     * @return null|array{packs:list<array{name:string, commit:?string}>, details:?string, assetError:?string}
+     */
+    public static function toyPackState(string $publicRoot): ?array
+    {
+        $packs = \ForumRewrite\ActiveToyPacks::packs();
+        $problems = \ForumRewrite\ActiveToyPacks::problems();
+        if ($packs === [] && $problems === []) {
+            return null;
+        }
+        $paths = [];
+        try {
+            foreach (\ForumRewrite\ActiveToyPacks::sources() as $index => $path) $paths[$path] = '<toy pack ' . ($index + 1) . '>';
+        } catch (\RuntimeException) {
+            // The setting itself couldn't be read; problems() already says so.
+        }
+        // strtr replaces the longest path first, so one folder inside another is hidden too.
+        $hide = static fn (string $text): string => $paths === [] ? $text : strtr($text, $paths);
+        $assetError = \ForumRewrite\ActiveToyPacks::publishError($publicRoot);
+
+        return [
+            'packs' => array_map(static fn (\ForumRewrite\ToyPack $pack): array => [
+                'name' => implode(', ', array_column($pack->toys(), 'name')),
+                'commit' => $pack->commit(),
+            ], $packs),
+            'details' => $problems === [] ? null : implode("\n", [
+                'step: toy pack load',
+                ...array_map(static fn (string $problem): string => 'problem: ' . $hide($problem), $problems),
+                'check: ./v3 toys check',
+            ]),
+            'assetError' => $assetError === null ? null : $hide($assetError),
         ];
     }
 

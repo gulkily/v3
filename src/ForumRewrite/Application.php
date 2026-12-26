@@ -1139,6 +1139,18 @@ final class Application
             return;
         }
 
+        if ($path === '/toys' || str_starts_with($path, '/toys/')) {
+            $html = $this->featureFlags()->isEnabled(FeatureFlagRegistry::TOYS_ENABLED)
+                ? (new \ForumRewrite\Http\ToysPageController($this->routeServices(), $this->projectRoot . '/public'))->page($path)
+                : null;
+            if ($html === null) {
+                $this->routeServices()->notFound();
+                return;
+            }
+            $this->sendHtml($html, 200);
+            return;
+        }
+
         // Music was the page's first address; every old /music address keeps working.
         if ($path === '/music' || str_starts_with($path, '/music/')) {
             if (!SiteProfileRegistry::musicSection()) {
@@ -3259,6 +3271,7 @@ final class Application
             '/tools/user-access', '/tools/user-access/', '/tools/user-access/pending', '/tools/user-access/pending/',
             '/tags', '/tags/',
             '/calendar', '/calendar/',
+            '/toys', '/toys/',
             '/tools', '/tools/', '/tools/status.txt', '/tools/preferences', '/tools/preferences/', '/tools/bookmarklets', '/tools/bookmarklets/', '/tools/outbox', '/tools/outbox/',
             '/tools/codebase', '/tools/codebase/', '/tools/feature-flags', '/tools/feature-flags/', '/tools/operations', '/tools/operations/', '/tools/deploy', '/tools/deploy/', '/tools/import', '/tools/import/',
             '/tools/fastmod', '/tools/fastmod/',
@@ -3291,7 +3304,7 @@ final class Application
         }
 
         return preg_match(
-            '#^/(?:docs/.+|tools/bookmarklets/[a-z]+(?:-[a-z]+)*\.txt|tools/llm-exchanges/\d+|tools/user-access/(?:accounts|profiles)/[^/]+|approvals/root/[^/]+|tools/feature-flags/changes/[^/]+|source/current/.+|source/blob/[^/]+/.+|source/commits/[^/]+|backlog/PF-\d{8}-[FBO]\d{2,}(?:\.txt)?|threads/[^/]+(?:/forte)?|forte/threads/[^/]+/replies|tags/[a-zA-Z0-9]+(?:-[a-zA-Z0-9]+)*|calendar/[a-zA-Z0-9]+(?:-[a-zA-Z0-9]+)*(?:/\d{4}-\d{2}-\d{2})?|calendar(?:/[a-zA-Z0-9]+(?:-[a-zA-Z0-9]+)*)?\.ics|posts/[^/]+|records/[^/]+|profiles/[^/]+(?:/approve)?|user/[^/]+|latest/\d+|top/\d+|queue/\d+)/?$#',
+            '#^/(?:docs/.+|toys/[a-z][a-z0-9-]*|tools/bookmarklets/[a-z]+(?:-[a-z]+)*\.txt|tools/llm-exchanges/\d+|tools/user-access/(?:accounts|profiles)/[^/]+|approvals/root/[^/]+|tools/feature-flags/changes/[^/]+|source/current/.+|source/blob/[^/]+/.+|source/commits/[^/]+|backlog/PF-\d{8}-[FBO]\d{2,}(?:\.txt)?|threads/[^/]+(?:/forte)?|forte/threads/[^/]+/replies|tags/[a-zA-Z0-9]+(?:-[a-zA-Z0-9]+)*|calendar/[a-zA-Z0-9]+(?:-[a-zA-Z0-9]+)*(?:/\d{4}-\d{2}-\d{2})?|calendar(?:/[a-zA-Z0-9]+(?:-[a-zA-Z0-9]+)*)?\.ics|posts/[^/]+|records/[^/]+|profiles/[^/]+(?:/approve)?|user/[^/]+|latest/\d+|top/\d+|queue/\d+)/?$#',
             $path,
         ) === 1;
     }

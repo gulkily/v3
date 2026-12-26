@@ -231,6 +231,14 @@ final class FrontController
             return;
         }
 
+        // Toys (ActiveToyPacks) are published one folder down too, by content, so they never change.
+        $toyPath = $featureFlags->isEnabled(FeatureFlagRegistry::TOYS_ENABLED) ? $this->resolveToyFilePath($method, $requestUri) : null;
+        if ($toyPath !== null) {
+            header('X-Content-Type-Options: nosniff');
+            $this->sendAsset($toyPath, $method);
+            return;
+        }
+
         $requestPath = parse_url($requestUri, PHP_URL_PATH) ?: '/';
         // "Read the saved copy" and "Back to the live site": a cookie naming the running rebuild, or none.
         if ($method === 'POST' && in_array($requestPath, [SavedCopy::START_PATH, SavedCopy::STOP_PATH], true)) {
@@ -443,6 +451,20 @@ final class FrontController
         }
 
         $file = $this->publicRoot . '/assets/tour/' . (($matches[1] ?? '') === '' ? 'index' : $matches[1]) . '.html';
+        return is_file($file) && !is_link($file) ? $file : null;
+    }
+
+    /** A toy's document (plain text: it runs only inside the toy page's sandboxed frame) or icon. */
+    private function resolveToyFilePath(string $method, string $requestUri): ?string
+    {
+        $path = parse_url($requestUri, PHP_URL_PATH) ?: '/';
+        if (($method !== 'GET' && $method !== 'HEAD')
+            || preg_match('#^/assets/toys/[a-z][a-z0-9-]*-[0-9a-f]{12}/(?:toy\.txt|icon\.(?:png|ico))$#D', $path) !== 1) {
+            return null;
+        }
+        // Written beside the application's own assets, like a site pack's files.
+        $file = $this->projectRoot . '/public' . $path;
+
         return is_file($file) && !is_link($file) ? $file : null;
     }
 
@@ -1011,6 +1033,7 @@ final class FrontController
             'png' => 'image/png',
             'jpg', 'jpeg' => 'image/jpeg',
             'svg' => 'image/svg+xml',
+            'txt' => 'text/plain; charset=utf-8',
             'webp' => 'image/webp',
             'woff2' => 'font/woff2',
             default => 'application/octet-stream',

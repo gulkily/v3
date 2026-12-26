@@ -14,9 +14,9 @@ use ForumRewrite\SiteProfileRegistry;
  * the browser reports, as a table to skim (values that say something is off in bold) above one
  * copyable "key: value" block for a tester to paste into a thread (PF-20261214-F01).
  * Basic-first: answered by the front controller from the request alone (no session, read model,
- * cache, theme or site scripts) so it loads when the rest of the site won't. The plain markup of
- * the front controller's fallback pages; the browser's lines come from public/assets/diagnostics.js,
- * inlined. Public facts only: never cookie values, keys or anything stored.
+ * cache, theme or site scripts) so it loads when the rest of the site won't. Unformatted HTML with
+ * no stylesheet, like Pollyanna's jstest1; the browser's lines come from
+ * public/assets/diagnostics.js, inlined. Public facts only: never cookie values, keys or anything stored.
  */
 final class DiagnosticsPage
 {

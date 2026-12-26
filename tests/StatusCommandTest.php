@@ -61,6 +61,10 @@ final class StatusCommandTest
             assertStringContains('WARN  Site pack not in use; the site shows plain. Site pack ' . dirname(__DIR__) . '/tests/fixtures/site_pack_broken has 10 problem(s): pack.txt line 12:', $stdout);
             [, $stdout] = $this->runCommand(dirname(__DIR__), 'env -u FORUM_SITE_PACK ' . $line);
             assertStringContains('FORUM_SITE_PACK: none (default)', $stdout);
+            assertStringContains('FORUM_TOY_PACKS: none (default)', $stdout);
+            [, $stdout] = $this->runCommand(dirname(__DIR__), 'FORUM_TOY_PACKS=tests/fixtures/toy_pack,tests/fixtures/toy_pack_broken ' . $line);
+            assertStringContains('Toy pack: Probe, Spinner from ' . dirname(__DIR__) . '/tests/fixtures/toy_pack, commit none (not a Git checkout)', $stdout);
+            assertStringContains('WARN  Toy pack left out. ' . dirname(__DIR__) . '/tests/fixtures/toy_pack_broken: pack.txt line 2:', $stdout);
         } finally {
             $this->clean($directory);
         }

@@ -158,7 +158,8 @@ final class PlatformDocsPageTest
         $tools = $this->render('/tools/');
 
         assertTrue(!str_contains($board, 'href="/docs/">Docs</a>'));
-        assertTrue(str_contains($tools, 'href="/docs/">Platform Docs</a>'));
+        // The launcher may add attributes after the address, such as data-prefetch-ahead.
+        assertSame(1, preg_match('#href="/docs/"[^>]*>Platform Docs</a>#', $tools));
     }
 
     public function testCataloguedAndUncataloguedDocumentsRenderWithSourcePaths(): void

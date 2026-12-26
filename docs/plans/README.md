@@ -9,6 +9,7 @@ workflow meaning. Missing steps are not reconstructed. Standalone assessments,
 checklists, and proposals remain at the top level or in the collections below.
 
 ## Awaiting review before merge
+- [Close button on backlog items](backlog_close_button/backlog_close_button_one_shot.md) — one-shot: an operator closes an in-progress or waiting backlog item from its page. No storage changes (Dec 2026).
 - [Search in plain text](api_search/api_search_one_shot.md) — one-shot: `/api/search?q=` returns what `/search` finds as text for agents (Dec 2026). Builds on the thread catalog. No storage changes.
 - [Thread catalog for a first visit](discover_catalog/discover_catalog_one_shot.md) — one-shot: `/discover.txt` lists threads worth reading in plain text, and llms.txt says how an agent picks a few for its person (Dec 2026). No storage changes.
 - ["Meditate…" loading indicator](meditate_indicator/meditate_indicator_one_shot.md) — one-shot with approval: Pollyanna's "Meditate…" label when a link is tapped and "Ready." once the page has loaded, behind a flag. Plan written, awaiting approval (Dec 2026).
@@ -288,6 +289,7 @@ checklists, and proposals remain at the top level or in the collections below.
 [Request register](production_feedback_register.md) — current tracking for migrated requests; [intake and update guide](../reference/production_feedback_management.md). Older inventories are linked from the register and await reconciliation.
 
 ## Feature folders
+- [Toy packs and a Toys page](toy_packs/toy_packs_step1_solution_assessment.md) — built 2026-12-25 (Steps 1–4, Option A, anticipating the Option B follow-up `toy_install`): toys such as the 3D model train set live in their own pack repositories, installed like site packs, listed on a Toys page beside Tools, run in a sandboxed frame and kept for offline by default. No storage changes.
 - [Everything inside a module](loose_elements/loose_elements_step1_solution_assessment.md) — built 2026-12-20 (Steps 1–4, A + C), PR #716 open: every page element that sat outside a card ([inventory](loose_elements/loose_elements_inventory.md)) now sits inside one, with a browser guard, `tests/browser/loose_elements.mjs`.
 - [Make registration fast](registration_speed/registration_speed_step1_solution_assessment.md) — complete (PR #686, deployed; live-checked). Choosing a name ran a full rebuild and cleared every page (about 70 s on zenmemes.com); now saved in place (0.4–0.5 s on a copy).
 - [Name saves skip unrelated evidence](name_save_evidence/name_save_evidence_one_shot.md) — one-shot follow-up to registration_speed: a rename no longer recalculates the evidence of every activity row the member wrote (5 s of a 6 s rename on zenmemes.com); API doc fix; live-check records.
@@ -1029,5 +1031,8 @@ and repair its navigation and affected references. See the
 - [RAP expansions from posts](rap_bucket/rap_bucket_one_shot.md) — one-shot: a comment or thread that is just three r-a-p words by an approved member joins the stack on the mitrapclub.com home page.
 - [Search finds threads by tag and label](search_tags/search_tags_one_shot.md) — one-shot: `/search?q=` also matches a whole tag or label, with or without #; [board search checklist](board_search_checklist.md) item 6.
 - [#dad is a tag, not a colour](word_like_hashtags/word_like_hashtags_one_shot.md) — one-shot: on a hashtag-only line, colour-shaped words like #dad tag the thread, and the Activity drawer only says "tagged" for tags the thread carries.
+- [Necker cube and Underground-only theme button](necker_cube_cycle/necker_cube_cycle_one_shot.md) — one-shot: on MIT Rap Club every cube is an even-line Necker cube, and the round theme button only switches Underground light and dark.
 - [Author and operator controls on shared pages](shared_post_controls/shared_post_controls_step1_solution_assessment.md) — staged: Format and Retract appear on high-traffic (pre-built) thread pages for the post's author and for operators, from the saved key and remembered operator status (Option B, Dec 2026).
 - [Quieter message form](message_form_quiet/message_form_quiet_one_shot.md) — one-shot: the message card on a profile drops the "Message" label and the "Only you and … can read these" line (over-verbalization data point).
+- [Plain browser check page](browser_check_plain/browser_check_plain_one_shot.md) — one-shot: `/diagnostics/` drops the site stylesheet and card for plain unformatted HTML, like Pollyanna's jstest1.
+- [ZenMemes calendar starts on Monday](zenmemes_monday_first/zenmemes_monday_first_one_shot.md) — one-shot: the zenmemes profile sets `calendarWeekStart` to Monday; a person's own choice in Preferences still wins.

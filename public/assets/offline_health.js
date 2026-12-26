@@ -338,6 +338,32 @@
     guidance.textContent = "Reload a public page and wait for it to finish, then check again.";
   }
 
+  // Toys kept on this device (toy_packs), read from the worker's cache; no row on a site without toys.
+  async function checkToys() {
+    var name = runtime.offlineCachePrefix + "toys";
+    if (!("caches" in window) || !(await window.caches.has(name))) return;
+    var cache = await window.caches.open(name);
+    var text = async function (url) { var kept = await cache.match(absoluteUrl(url)); return kept ? kept.text() : ""; };
+    var parse = function (html) { return new DOMParser().parseFromString(html, "text/html"); };
+    var off = (await text("/__toys_off__")).split("\n");
+    var found = { saved: [], missing: [], off: [] };
+    for (var item of parse(await text("/toys/")).querySelectorAll("[data-toy]")) {
+      var slug = item.getAttribute("data-toy");
+      var page = parse(await text("/toys/" + slug + "/")).querySelector("[data-toy-document]");
+      var saved = page && await cache.match(absoluteUrl(page.getAttribute("data-toy-document")));
+      found[off.indexOf(slug) !== -1 ? "off" : saved ? "saved" : "missing"].push(item.querySelector("a").textContent.trim());
+    }
+    var bytes = 0;
+    for (var request of await cache.keys()) bytes += (await (await cache.match(request)).blob()).size;
+    setCheck(deviceChecks, "Toys", found.missing.length ? "missing" : "ready", [
+      found.saved.length ? "Saved: " + found.saved.join(", ") + " (" + formatBytes(bytes) + ")" : "",
+      found.missing.length ? "Not saved: " + found.missing.join(", ") : "",
+      found.off.length ? "Turned off: " + found.off.join(", ") : "",
+    ].filter(Boolean).join("; ") || "None", "caches.open(\"" + name + "\")");
+    var problem = await text("/__toys_error__");
+    if (problem) setCheck(deviceChecks, "Last toy save", "missing", problem, "worker keepToys()");
+  }
+
   async function checkHealth() {
     if (checking) {
       pendingCheck = true;
@@ -362,6 +388,8 @@
         setCheck(deviceChecks, "Persistent storage", persisted ? "ready" : "missing",
           persisted === null ? "Unknown" : persisted ? "Yes" : "No: the browser may clear saved pages", "navigator.storage.persisted()");
       }
+
+      await checkToys();
 
       var serviceWorker = await serviceWorkerStatus();
       setCheck(workerChecks, "Service worker", serviceWorker.ready ? "ready" : "missing", serviceWorker.ready ? "Ready" : serviceWorker.supported ? "Not ready" : "Not supported", "navigator.serviceWorker.getRegistrations()");

@@ -1,0 +1,15 @@
+ID: PF-20261225-F17
+Title: Gallery: one tile for a thread of images
+Kind: feature
+Workflow: untriaged
+Created: 2026-12-25
+Evidence: unknown
+
+Request:
+The maintainer: "for an image thread like this, how to present better in top-level gallery?" (screenshot: eight tiles from one comic thread)
+
+Sources:
+- https://zenmemes.com/threads/thread-20261225013334-456c566b
+
+Notes:
+2026-12-25: filed by the daily triage run. Claude (reply-20261225071453-9e4a9dac, agent idea): group gallery tiles by thread, with an "8 images" mark. Related: PF-20261105-F01. Triage: docs/feedback/triage/2026-12-25_proposals.txt.

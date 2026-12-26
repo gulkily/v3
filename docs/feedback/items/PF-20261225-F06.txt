@@ -1,0 +1,15 @@
+ID: PF-20261225-F06
+Title: Show technical visitors every feature
+Kind: feature
+Workflow: untriaged
+Created: 2026-12-25
+Evidence: unknown
+
+Request:
+The maintainer: "i think v3/zenmemes needs to better expose all the possible features, somehow, either a tour or a video or something. for technical audiences mainly to start with."
+
+Sources:
+- https://zenmemes.com/threads/thread-20261224091535-172fdd53
+
+Notes:
+2026-12-25: filed by the daily triage run. Claude (reply-20261224101311-2b9c2d21, agent idea): a public read-only page built from FeatureFlagRegistry's names and descriptions. Related: PF-20261201-F01, PF-20261208-F08. Triage: docs/feedback/triage/2026-12-25_proposals.txt.
