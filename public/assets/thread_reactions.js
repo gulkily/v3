@@ -262,7 +262,15 @@
     // A reaction waiting in the Outbox keeps saying so until the Outbox resends it.
     const notices = (outboxNotices.get(node) || []).map((notice) => notice.text)
       .filter((text) => message.indexOf(text) === -1);
-    node.textContent = notices.length ? `${message} ${notices.join(" ")}` : message;
+    const text = notices.length ? `${message} ${notices.join(" ")}`.trim() : message;
+    if (text === "" && technicalDetails === "") {
+      node.textContent = "";
+      node.removeAttribute("data-kind");
+      node.hidden = true;
+      renderTechnicalFeedback(node, "");
+      return;
+    }
+    node.textContent = text;
     node.setAttribute("data-kind", kind);
     node.hidden = false;
     renderTechnicalFeedback(node, technicalDetails);
@@ -1294,9 +1302,10 @@
     }
   }
 
+  // An approved mark changes the reply's state label, which is the feedback; the box stays for
+  // unapproved members, whose mark changes nothing they can see.
   function stateMarkMessage(tag, approved) {
-    if (!approved) return "Saved. Only approved members' marks change a reply's state.";
-    return tag === "claimed" ? "claimed. Others will see you're on it." : `${tag}.`;
+    return approved ? "" : "Saved. Only approved members' marks change a reply's state.";
   }
 
   function outboxRefusal(item) {

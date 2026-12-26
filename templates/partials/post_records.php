@@ -6,7 +6,6 @@ $shortIdentity = static fn (?string $identity): string => $identity === null ? '
 ?>
 <details class="card post-records<?= \ForumRewrite\View\LayerSetting::cls('advanced') ?>" id="records"<?= \ForumRewrite\View\LayerSetting::expandAttribute() ?>>
   <summary>Records (<?= count($records) ?>)</summary>
-  <p class="meta">Every signed record that targets this post. Each one has its own page.</p>
 <?php if ($records === []): ?>
   <p class="meta">No records found.</p>
 <?php else: ?>
