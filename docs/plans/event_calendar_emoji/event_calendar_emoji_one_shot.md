@@ -7,7 +7,7 @@ Extended estimates: enabled (no alternatives or work units, so only the cycle es
 
 **Cycle estimate: 0.02**
 
-Status: planned.
+Status: implemented; PR open. Next: merge and deploy, on the maintainer's word.
 
 ## Request and authorization
 
@@ -45,9 +45,31 @@ No event block, from the server or the browser, contains 📅, and the date, tim
 Smoke set plus the render definition, event and calendar tests; a search for other calendar emoji in shipped files. Full suite not run.
 
 Starting revision: `fddd49e5d` (`main`); branch `fix/event-calendar-emoji`.
+Planning commit: `7f2301717`.
 
 ## Study history
 
 2026-12-26T05:00Z; scope v1; reference R1. Claude, single exposed rater, after reading the template and tests. Intake **0.02**.
+
+*— Claude · 2026-12-26 UTC · Model: claude-opus-5-6*
+
+- Closeout: retrospective scope assessment **0.02**. Maintainer judgment pending.
+
+## Execution history
+
+- `templates/definitions/event_block.html`: the 📅 and the space after it are gone; `event_block.php` and `definitions.js` recompiled.
+- Seven saved rows in `tests/fixtures/render_definitions/` regenerated; each differs only by the emoji.
+- `EventWhenRecordTest` and `WriteApiSmokeTest` now expect the date first in `event-block__date`.
+
+## Verification
+
+- `./v3 test --smoke` with the three render definition tests, `EventWhenRecordTest`, `EventStatusTest`, `CalendarPageTest` and the two event tests in `WriteApiSmokeTest`: 568 run, 568 passed.
+- `./v3 render-definitions --check` passes.
+- No calendar emoji (📅, 📆, 🗓) is left in `templates/`, `public/` or `src/`.
+- Not checked: a browser or an iPhone, and production after deploy. Full suite not run.
+
+## Outcome
+
+Delivered to a PR: an event's date line starts with its date. Storage changes: none. Final diff reviewed; only the files above, the feedback item and this record changed.
 
 *— Claude · 2026-12-26 UTC · Model: claude-opus-5-6*

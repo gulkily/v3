@@ -326,6 +326,7 @@ Where items came from and what is not yet folded in: [history](HISTORY.md).
 | [PF-20261129-B07](items/PF-20261129-B07.txt) | Quill resume hint points at the wrong folder | blocked | deployed | 0.03 | 0.15 | 2 |
 | [PF-20261210-B04](items/PF-20261210-B04.txt) | Thread RSS feed links point at localhost | blocked | deployed | — | — | 2 |
 | [PF-20261225-B01](items/PF-20261225-B01.txt) | #dad and other colour-like words don't tag a thread | blocked | deployed | 0.10 | — | 1 |
+| [PF-20261225-B09](items/PF-20261225-B09.txt) | Calendar emoji on events shows July 17 | blocked | locally-verified | — | — | 0 |
 | [PF-20261122-B02](items/PF-20261122-B02.txt) | Last import can show the wrong run for two imports in one second | ready | unknown | 0.05 | 0.03 | 0 |
 | [PF-20261122-B03](items/PF-20261122-B03.txt) | A queued import can wait when a one-task worker is busy with another task | ready | unknown | 0.15 | 0.1 | 0 |
 | [PF-20261218-B01](items/PF-20261218-B01.txt) | nav_cached_copy browser check fails about half the time | ready | locally-verified | 0.15 | — | 0 |
@@ -427,7 +428,6 @@ Where items came from and what is not yet folded in: [history](HISTORY.md).
 | [PF-20261225-B06](items/PF-20261225-B06.txt) | Outbox shows a file path for a like on a deleted post | untriaged | unknown | — | — | 1 |
 | [PF-20261225-B07](items/PF-20261225-B07.txt) | Meme oven busy page jumps in Gloss | untriaged | unknown | — | — | 1 |
 | [PF-20261225-B08](items/PF-20261225-B08.txt) | Calendar day category labels display oddly | untriaged | unknown | — | — | 2 |
-| [PF-20261225-B09](items/PF-20261225-B09.txt) | Calendar emoji on events shows July 17 | untriaged | unknown | — | — | 0 |
 
 ## Other
 
