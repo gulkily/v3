@@ -305,6 +305,7 @@ checklists, and proposals remain at the top level or in the collections below.
 - [Closing-a-plan help as a card](plans_close_help/plans_close_help_one_shot.md) — one-shot: the Plans view's closing instructions move into a card after the list.
 - [GitHub and Edit links on the Plans view](plans_edit_links/plans_edit_links_one_shot.md) — one-shot: each plan on `/backlog/plans` links to its file and GitHub's editor, with one line on closing a plan.
 - [Board view on the Backlog page](backlog_board/backlog_board_one_shot.md) — one-shot: Tools → Backlog → Board (`/backlog/board`) shows the feedback items as cards in one column per workflow (Dec 2026).
+- [Local links on the Backlog board](backlog_board_local_links/backlog_board_local_links_one_shot.md): cycle names on the board open the site's copy instead of GitHub.
 - [Plans view on the Backlog page](backlog_parked/backlog_parked_one_shot.md) — one-shot: Tools → Backlog → Plans (`/backlog/plans`, `/backlog/plans.txt`) shows `./v3 plans open` for the deployed checkout.
 - [Branch-only plans brought to main](open_cycles/open_cycles_step4_implementation_summary.md#stage-5---rescue-branch-only-plans) (2026-12-13, [open_cycles](open_cycles/open_cycles_step1_solution_assessment.md) Stage 5); each was only on a `plans/*` branch with no PR:
   - [Leftover keys holding an old username](stale_name_keys/stale_name_keys_step1_solution_assessment.md) — Step 1 awaiting approval: clear the 42 stale `claude` keys (bulk operator retirement; recommends B + C).
