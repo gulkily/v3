@@ -486,6 +486,48 @@ final class BacklogPageTest
         });
     }
 
+    public function testAnOperatorClosesAnInProgressItemFromItsPage(): void
+    {
+        $this->withClaims(function (callable $application, LocalWriteService $service, string $thread, array $ids): void {
+            [$held, $free] = $ids;
+            $blocked = FeedbackBacklog::select(BacklogPageController::load(dirname(__DIR__)), 'waiting', 'all')[0]->id();
+            $second = (string) $service->linkIdentity(['public_key' => (string) file_get_contents(__DIR__ . '/fixtures/openpgp_signature/reaction-public-key.asc')])['identity_id'];
+            (new PDO('sqlite:' . $this->database))->prepare('UPDATE profiles SET is_approved = 1 WHERE identity_id = ?')->execute([$second]);
+            $this->reply($service, $thread, "claim: {$held}", $second);
+            $oldCookies = $_COOKIE;
+            try {
+                // Not for a visitor, nor for an approved member, the holder included.
+                foreach ([[], ['identity_hint' => $second]] as $cookies) {
+                    $_COOKIE = $cookies;
+                    assertStringNotContains('backlog-close-form', $this->render($application(), '/backlog/' . $held));
+                }
+                $_COOKIE = ['identity_hint' => self::MEMBER];
+                assertStringNotContains('backlog-close-form', $this->render($application(), '/backlog/' . $free), 'Nobody has started it.');
+                assertStringContains('<input type="hidden" name="body" value="close: ' . $blocked . '">', $this->render($application(), '/backlog/' . $blocked), 'Waiting on you.');
+                $page = $this->render($application(), '/backlog/' . $held);
+                assertSame(1, preg_match('/data-role="backlog-close-form".*name="parent_id" value="' . preg_quote($thread, '/') . '".*value="close: ' . $held . '"/s', $page));
+                assertStringContains('/assets/backlog_claim.', $page);
+
+                // A member's close line changes nothing; an operator's closes the item everywhere.
+                $this->reply($service, $thread, "close: {$held}", $second);
+                assertStringContains('backlog-close-form', $this->render($application(), '/backlog/' . $held));
+                $file = $this->raw($application(), "/backlog/{$held}.txt");
+                $this->reply($service, $thread, "close: {$held}", self::MEMBER);
+                $closed = $this->render($application(), '/backlog/' . $held);
+                assertStringContains('backlog-chip">done</span>', $closed);
+                foreach (['backlog-close-form', 'data-role="backlog-claim"', 'data-backlog-item-start'] as $absent) {
+                    assertStringNotContains($absent, $closed);
+                }
+                assertStringNotContains($held, $this->render($application(), '/backlog?show=open'));
+                assertStringNotContains('ID: ' . $held, $this->raw($application(), '/backlog.txt?show=open'));
+                assertStringNotContains($held, $this->boardColumn($this->render($application(), '/backlog/board'), 'in-progress'));
+                assertSame($file, $this->raw($application(), "/backlog/{$held}.txt"), 'The file is as it was.');
+            } finally {
+                $_COOKIE = $oldCookies;
+            }
+        });
+    }
+
     public function testStartPageWithNoClaimsThreadSaysNothingAboutClaims(): void
     {
         $this->withSite(true, function (Application $application): void {

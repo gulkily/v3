@@ -7,6 +7,7 @@ require_once __DIR__ . '/../autoload.php';
 use ForumRewrite\Feedback\BacklogClaims;
 use ForumRewrite\Feedback\FeedbackItem;
 use ForumRewrite\Support\ClaimDirective;
+use ForumRewrite\Support\CloseDirective;
 use ForumRewrite\Support\ReleaseDirective;
 
 final class BacklogClaimsTest
@@ -86,6 +87,27 @@ final class BacklogClaimsTest
         // The same posts count from the moment the key is approved; nothing is rewritten.
         $approved = BacklogClaims::fromPosts([$this->post('p2', 'newkey', 'claim: ' . self::A, '2026-11-23T08:30:00Z')], $this->items(), self::NOW);
         assertSame('newkey', $approved[self::A]['holder']['name']);
+    }
+
+    public function testOnlyAnOperatorsCloseLineCloses(): void
+    {
+        assertSame([self::A], CloseDirective::extract(CloseDirective::body([self::A])));
+        assertSame(null, CloseDirective::extract('close'));
+        assertSame(null, CloseDirective::extract('close: the favicon one'));
+        assertSame(null, CloseDirective::extract("Done.\nclose: " . self::A));
+
+        $operator = static fn (string $identity): bool => $identity === 'id-ilyag';
+        $at = '2026-11-23T09:00:00Z';
+        assertSame([self::A => true, self::B => true], BacklogClaims::closedIds([$this->post('p1', 'ilyag', 'close: ' . self::A . ', ' . self::B, $at)], $operator));
+        foreach ([
+            $this->post('p1', 'rin', 'close: ' . self::A, $at),
+            $this->post('p1', '', 'close: ' . self::A, $at),
+            $this->post('p1', 'ilyag', 'close: ' . self::A, $at, approved: false),
+            $this->post('p1', 'ilyag', 'close: ' . self::A, $at, counted: false),
+            ['retracted_at' => $at] + $this->post('p1', 'ilyag', 'close: ' . self::A, $at),
+        ] as $post) {
+            assertSame([], BacklogClaims::closedIds([$post], $operator));
+        }
     }
 
     public function testReleaseByTheHolderOrAnOperatorEndsAClaim(): void

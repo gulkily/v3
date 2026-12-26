@@ -45,6 +45,12 @@ final class FeedbackItem
         return $this->headers[$name] ?? $default;
     }
 
+    /** The same item with this workflow; the file is not touched. */
+    public function withWorkflow(string $workflow): self
+    {
+        return new self($this->path, ['Workflow' => $workflow] + $this->headers, $this->sources, $this->notes, $this->sections);
+    }
+
     public function isClosed(): bool
     {
         return in_array($this->header('Workflow'), self::CLOSED_WORKFLOWS, true);
