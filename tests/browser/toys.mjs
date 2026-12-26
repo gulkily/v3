@@ -128,6 +128,59 @@ try {
     }
   });
 
+  await check('in every theme a toy fills the window, with its close button on top', async () => {
+    const context = await browser.newContext({ viewport: { width: 1280, height: 700 } });
+    const page = await context.newPage();
+    await page.goto(`${base}/toys/spinner/`);
+    const { themes, key } = await page.evaluate(() => ({ themes: Object.keys(window.forumThemeStylesheetPaths), key: window.forumBrowserRuntime.themeStorageKey }));
+    assert.ok(themes.length > 10);
+    const wrong = [];
+    for (const theme of themes) {
+      await page.evaluate(([name, value]) => localStorage.setItem(name, value), [key, theme]);
+      await page.goto(`${base}/toys/spinner/`, { waitUntil: 'load' });
+      await toyFrame(page);
+      for (const [width, height] of [[1280, 700], [375, 550]]) {
+        await page.setViewportSize({ width, height });
+        const seen = await page.evaluate(() => {
+          const frame = document.querySelector('[data-toy-frame]');
+          const close = document.querySelector('.toy-close');
+          const box = frame.getBoundingClientRect();
+          const at = close.getBoundingClientRect();
+          const drawn = ['body', '.shell'].flatMap((selector) => ['::before', '::after'].map((part) => getComputedStyle(document.querySelector(selector), part)))
+            .filter((style) => style.content !== 'none' && style.display !== 'none').length;
+          return {
+            fills: [box.left, box.top, box.right, box.bottom].join() === [0, 0, innerWidth, innerHeight].join(),
+            corners: [[70, 70], [innerWidth - 2, 2], [2, innerHeight - 2], [innerWidth - 2, innerHeight - 2]].every(([x, y]) => document.elementFromPoint(x, y) === frame),
+            close: document.elementFromPoint(at.left + at.width / 2, at.top + at.height / 2) === close && at.width >= 44 && at.height >= 44 && at.right <= 60 && at.bottom <= 60,
+            clean: drawn === 0,
+          };
+        });
+        if (!Object.values(seen).every(Boolean)) wrong.push(`${theme} ${width}: ${JSON.stringify(seen)}`);
+      }
+    }
+    assert.deepEqual(wrong, []);
+    await page.locator('.toy-close').click();
+    await page.waitForURL(`${base}/toys/`);
+    await context.close();
+  });
+
+  await check('with Beside on, a toy opens in the whole window', async () => {
+    await start({ FORUM_OPEN_BESIDE_ENABLED: 'true' });
+    try {
+      const context = await browser.newContext({ viewport: { width: 1600, height: 800 } });
+      const page = await context.newPage();
+      await page.goto(`${base}/toys/`);
+      await page.evaluate(() => localStorage.setItem(window.forumBrowserRuntime.openBesideStorageKey, 'on'));
+      await page.reload();
+      await page.locator('[data-toy="spinner"] a').click();
+      await page.waitForURL(`${base}/toys/spinner/`);
+      await toyFrame(page);
+      await context.close();
+    } finally {
+      await start();
+    }
+  });
+
   await check('a toy that fails to load says so, with details, and Try again plays it', async () => {
     const context = await browser.newContext({ serviceWorkers: 'block' });
     const page = await context.newPage();
@@ -241,9 +294,10 @@ try {
           await page.evaluate(async () => {
             const name = window.forumBrowserRuntime.offlineCachePrefix + 'toys';
             if (await caches.has(name)) await (await caches.open(name)).delete(new URL('/__toys_checked__', location.origin).href);
-          });
+          }).catch(() => {});
           await page.waitForTimeout(1500);
-          return page.evaluate(async () => !(await caches.has(window.forumBrowserRuntime.offlineCachePrefix + 'toys')));
+          // The installed app may reload into a newer copy while this reads; then look again.
+          return page.evaluate(async () => !(await caches.has(window.forumBrowserRuntime.offlineCachePrefix + 'toys'))).catch(() => false);
         }, 'toys dropped');
       } finally {
         await start();

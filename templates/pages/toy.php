@@ -8,9 +8,10 @@
  * @var string $document
  */
 ?>
-<section class="stack">
+<section class="toy-stage">
   <h1 class="visually-hidden"><?= $e($name) ?></h1>
   <article class="card toy-page" data-toy-page data-toy-document="<?= $e($document) ?>">
+    <a class="toy-close" href="/toys/" aria-label="Close">&times;</a>
     <noscript><p>Needs JavaScript.</p></noscript>
     <iframe class="toy-frame" title="<?= $e($name) ?>" sandbox="allow-scripts" referrerpolicy="no-referrer" data-toy-frame></iframe>
     <div class="toy-problem" data-toy-problem hidden>

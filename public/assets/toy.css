@@ -1,0 +1,103 @@
+/* A toy's own page (/toys/<name>/): the toy takes the whole window, with one button back to Toys.
+   Only that page loads this file, so it can hide the rest of the site's layout. Dialogs still open. */
+:root body::before,
+:root body::after,
+:root body > :not(.shell):not(dialog),
+:root body > .shell::before,
+:root body > .shell::after,
+:root body > .shell > :not(.main) {
+  display: none !important;
+}
+
+:root,
+:root body {
+  overflow: hidden !important;
+  scrollbar-gutter: auto !important;
+}
+
+/* Nothing around the toy may become the box it is measured from, or a layer it is trapped in. */
+:root body > .shell,
+:root .shell > .main,
+:root .main > .toy-stage {
+  position: static !important;
+  transform: none !important;
+  filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  contain: none !important;
+  animation: none !important;
+}
+
+:root .toy-stage > .card.toy-page {
+  position: fixed !important;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 100;
+  width: auto !important;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  transform: none !important;
+  clip-path: none !important;
+  animation: none !important;
+  overflow: auto;
+}
+
+:root .toy-page::before,
+:root .toy-page::after {
+  content: none !important;
+}
+
+.toy-frame {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.toy-frame[hidden] {
+  display: none;
+}
+
+/* Its own colours, not the theme's: it sits on the toy. */
+:root .toy-page > a.toy-close {
+  position: fixed;
+  top: 0.5rem;
+  left: 0.5rem;
+  z-index: 1;
+  display: block;
+  box-sizing: border-box;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin: 0;
+  padding: 0;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.65);
+  box-shadow: none;
+  color: #fff;
+  font: 400 1.6rem/2.35rem Arial, sans-serif;
+  text-align: center;
+  text-decoration: none;
+  text-shadow: none;
+}
+
+:root .toy-page > a.toy-close:hover,
+:root .toy-page > a.toy-close:focus-visible {
+  background: #000;
+  color: #fff;
+}
+
+.toy-page noscript p,
+.toy-problem {
+  padding: 4rem 1rem 1rem;
+}
+
+.toy-problem p:first-child {
+  margin-top: 0;
+}
