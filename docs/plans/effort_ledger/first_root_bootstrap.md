@@ -19,3 +19,5 @@
 2026-12-26 — Approved Step 3 as written.
 
 2026-12-26 — Step 4 closeout. Retrospective cycle scope assessment **0.7** (projection 0.7); stage retrospectives 0.1, 0.2, 0.15, 0.15, 0.05. Measured time unknown. Maintainer comfortable-fit judgment: pending. [Step 4](../first_root_bootstrap/first_root_bootstrap_step4_implementation_summary.md#final-verification).
+
+2026-12-26 — Enhancement request (Tidied list restyle) approved by Ilya, added as Stage 6; projected total 0.7 → 0.8. Stage 6 retrospective 0.15; cycle retrospective scope assessment **0.8**.

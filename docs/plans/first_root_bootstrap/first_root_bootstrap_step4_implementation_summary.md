@@ -6,9 +6,9 @@ Effort study: `railspike-effort` / `v3/first_root_bootstrap`; host ledger [first
 Extended estimates: enabled
 
 **Cycle estimate: 0.7**
-**Cycle retrospective scope assessment: 0.7**
+**Cycle retrospective scope assessment: 0.8** (0.7 before Stage 6)
 
-Status: Step 4 complete 2026-12-26; PR review, Ilya's laptop check and comfortable-fit judgment pending
+Status: Step 4 complete 2026-12-26 (Stage 6 added the same day); PR review, Ilya's laptop check and comfortable-fit judgment pending
 
 Branch `feat/first-root-bootstrap`, from `docs/first-root-bootstrap-step1` (`10b79e80c`), with `main` at `8ebb0d664` merged in (`8dd7781f8`). Planning gate passed: Step 1 `26eba538f`, Step 2 `bb1238107`, Step 3 `10b79e80c`. Entry projection 0.7 reaffirms Step 3 unchanged. Stage estimates below are copied from Step 3; copying them is not a new rating.
 
@@ -134,6 +134,35 @@ Branch `feat/first-root-bootstrap`, from `docs/first-root-bootstrap-step1` (`10b
   - **Pending:** Ilya's own check of `/` on a fresh clone and on his existing clone, and his comfortable-fit judgment. This replay doesn't replace either. An existing clone isn't fresh, so its `/` should be unchanged; that holds by construction and by the board check above, not by a run on his copy.
   - The new key's account reads "guest" until it is named. Key making's temporary name works as planned.
 - Estimate details (extended mode only): original scope as in Step 3; unchanged.
+
+## Stage 6 - Tidied list welcome
+
+**Original estimate: 0.1**
+**Retrospective stage-work assessment: 0.15**
+
+- Changes:
+  - `public/assets/getting-started.css` (new), loaded for `getting_started.php` through `TemplateRenderer::PAGE_STYLESHEET_PATHS`:
+    - Numbered circles from a CSS counter, with a hanging indent so wrapped lines align.
+    - The first-operator step filled; a check mark when done.
+    - A solid, normal-width button, plus a footer row.
+    - Theme variables only.
+  - `templates/pages/getting_started.php`:
+    - `<ol class="getting-started-steps">`; the status reads "Start here" until clicked.
+    - "Go to the board" and the shared "try" links move into a footer in the same card; the "More to try" card goes.
+    - "First steps:" is dropped.
+  - `public/assets/first_operator.js`: after success, the item becomes `data-first-operator-done`, so it gets the check mark at once.
+  - `tests/BoardListTest.php`: the new intro, list class, footer, stylesheet, and no "More to try" card.
+  - `docs/concepts/fresh_install_welcome.md`: markup and styles line. `docs/plans/ui_copy_audit_checklist.md`: an over-verbalization data point.
+- Verification:
+  - `./v3 test --smoke BoardListTest FirstOperatorTest FreshLocalCopyTest LocalDevelopmentImportTest`: 544 run, 544 passed.
+  - `node tests/browser/first_operator.mjs`: passed twice.
+  - Screenshots over seed-only copies: Plain at 1280 and 390 px, both before and after the click, and after a reload; dark mode; Console; Word 97.
+  - The first pass had a wide gap after "Import public content" (flex treated the trailing text as an item). On the phone, wrapped lines slid under the number and "Start here" split across lines. All three are fixed: inline layout, a hanging indent, and an inline-block status.
+  - Word 97 keeps its own button style, by design.
+- Notes:
+  - The "Start here" text is new copy from the chosen mockup. Failure messages replace it, as before.
+  - Without the stylesheet the welcome is still a plain ordered list.
+- Estimate details (extended mode only): estimate 0.1. Retrospective 0.15: the three layout fixes took an extra screenshot round.
 
 ## Enhancement requests
 

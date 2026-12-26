@@ -1042,3 +1042,9 @@ Verification: focused server tests and Chromium page flows are recorded by stage
 - [x] The message card on a profile drops the "Message" label above the text box and the line "Only you and … can read these, on your approved devices." The maintainer, with a screenshot of the "Message ben-g" card: "please remove "Message" and "Only you and ..." and log as oververbosity".
 - Pattern, for the over-verbalization tally: one card said "message" three times (heading, label, placeholder), and a standing line explained internals (who holds keys, approved devices) nobody asked about. The conversation page had already dropped both, but the profile copy of the same form kept them: when copy goes from one place, check the other places that share the component.
 - Verification: smoke set plus `PrivateMessageComposerTest`; all 28 themes at 390 and 1280 px in Chromium. See [record](message_form_quiet/message_form_quiet_one_shot.md).
+
+## Over-verbalization data point: Getting started welcome — December 26, 2026
+
+- [x] The welcome's intro drops "First steps:" ("This v3 board is running. First steps:" → "This v3 board is running."), and the separate "More to try" card with its heading goes; its links join "Go to the board" in the welcome card's footer. The numbered list already says these are steps. Part of the "Tidied list" restyle Ilya chose from the design mockups ("I like tidied list the most", then "go ahead and update it").
+- Pattern, for the over-verbalization tally: a label announcing a list that is plainly a list, and a heading over three links.
+- Verification: `BoardListTest`, `FirstOperatorTest`, `tests/browser/first_operator.mjs`; Plain at 1280 and 390 px, dark mode, Console and Word 97. See [record](first_root_bootstrap/first_root_bootstrap_step4_implementation_summary.md#stage-6---tidied-list-welcome).

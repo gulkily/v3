@@ -15,6 +15,8 @@
     link.href = rootUrl;
     link.textContent = "You are the operator";
     item.replaceChildren(link);
+    item.removeAttribute("data-first-operator");
+    item.setAttribute("data-first-operator-done", "");
   }
 
   function currentIdentityId() {
