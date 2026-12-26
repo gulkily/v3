@@ -10,7 +10,7 @@ Extended estimates: disabled
 
 **Cycle estimate: 0.30** (Option B with theme colors)
 
-Status: plan written 2026-12-25; revision 1 the same day (Option B, theme colors); awaiting approval; next permitted action: the maintainer approves.
+Status: plan written 2026-12-25; revision 1 the same day (Option B, theme colors); approved 2026-12-25 ("approve"); implementing on `feat/meditate-indicator`; next permitted action: build, verify and open the PR.
 
 Storage changes: none
 
@@ -24,7 +24,7 @@ Feedback items: no match found in `docs/feedback/items/` (searched for loading, 
 
 ## Authorization
 
-Planning only. Implementation, the PR and closeout wait for an explicit approval.
+2026-12-25: planning only at first. The same day the maintainer replied "approve" to revision 1, which authorizes the build on a branch and an open PR. Merge and deploy stay with him.
 
 ## What Pollyanna does
 
