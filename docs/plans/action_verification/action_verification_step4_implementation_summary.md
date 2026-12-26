@@ -14,7 +14,7 @@ Approved planning commits: 397fb4c75, 12f256734, 08fa5b98d (contents verified be
 
 1. Thread read route: complete; original estimate 0.12.
 2. Post scope: complete; original estimate 0.06.
-3. Lifecycle/rebuild parity: pending; original estimate 0.10.
+3. Lifecycle/rebuild parity: complete; original estimate 0.10.
 4. Real local HTTP signed-write/retry/retraction journey: pending; original estimate 0.10.
 5. Documentation and review handoff: pending; original estimate 0.06.
 
@@ -39,5 +39,13 @@ Omissions/pending: full suite not run; real HTTP/cache headers, post isolation, 
 Passed: focused `./v3 test LikeStateTest LikeStateHttpTest` 5/5; smoke plus these and affected projection/retraction suites **546/546** (`/home/user/store/zenmemes-test-1/action-verification-stage2.log`). The new HTTP test uses FrontendTestServer and the real FrontController, no cookie/session; validates thread/root-post/reply isolation, unknown canonical identity, no-store/text/plain, and POST 405 with Allow. HTTP testing exposed the generic non-GET gate before dispatch and list-form sendText headers; both corrected and replayed. Initial fixture cleanup warnings corrected by unlinking directory symlinks before remove(). Focused tests cover missing/hidden/retracted target responses with no like-state fields. `git diff --check` passed; intended diff reviewed before commit.
 
 Pending: lifecycle/rebuild/retraction and signed-write recovery stages; full suite not run, production unverified. No UI changes, so visual/browser/theme checks are inapplicable. Shared guidance/concept changes remain owned by Stage 5.
+
+## Stage 3 evidence and retrospective
+
+2026-12-26, scope unchanged. Retrospective stage-work assessment: 0.10 (original retained, exposed single orange rater; measured labor unknown). Added LikeStateLifecycleTest using existing SignedPostIdentityTest/WriteApiSmokeTest helpers and unmodified canonical writers/updaters/retraction services. Real operator-signed cutoff and policy changes establish claimed-only versus signed/verified eligibility; no fabricated eligibility rows substitute for this evidence.
+
+Passed: lifecycle focused 1/1, then smoke plus LikeStateTest, LikeStateHttpTest, LikeStateLifecycleTest, ReadModelSignalEligibilityTest, ViewerTagLookupParityTest and ReactionRetractionTest **547/547**, log `/home/user/store/zenmemes-test-1/action-verification-stage3.log`. Both scopes compare API responses, bounded helper state and bulk lookup presence against fresh rebuilds and effective scores. Covers approved/unapproved keys, claimed/verified policies, unified plus legacy duplicate collapse, incremental updates, retracting one duplicate while another remains, removing the signed actor while a different like remains, and policy toggle/rebuild afterward. Initial fixture attempted an unsigned write naming an unknown key; existing writer correctly refused it, and the fixture now links a real unapproved key. No writer/reducer/schema changes required.
+
+Syntax and `git diff --check` passed; intended diff is test plus this summary. Real HTTP signed-write/discard-response/exact-retry journey remains Stage 4, full suite not run, production pending.
 
 *— orange · 2026-12-26 UTC*
