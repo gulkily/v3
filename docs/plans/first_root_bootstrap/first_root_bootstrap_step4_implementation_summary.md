@@ -135,6 +135,10 @@ Branch `feat/first-root-bootstrap`, from `docs/first-root-bootstrap-step1` (`10b
   - The new key's account reads "guest" until it is named. Key making's temporary name works as planned.
 - Estimate details (extended mode only): original scope as in Step 3; unchanged.
 
+## Enhancement requests
+
+- **Request:** restyle the welcome as the "Tidied list" mockup (design canvas, artboards A and "A — after the click"). / **Disposition and reason:** changed scope; the restyle covers the whole welcome, past Stage 3's first step. Step 3 got a dated Stage 6. / **Approval status:** approved by Ilya, 2026-12-26 ("go ahead and update it", choosing to add it to PR #767). / **Outcome:** Stage 6 below.
+
 ## Final verification
 
 - All five stages done, each with its own stage commit (`2dc89aeda`, `15a7d5d7b`, `76da6dad9`, `ee4ab74c0`, and this one). Planning approvals: `26eba538f`, `bb1238107`, `10b79e80c`. Step 2's draft was also committed before approval (`1dd493c64`); disclosed in the debug log.

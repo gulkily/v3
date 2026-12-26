@@ -103,11 +103,30 @@ Storage changes: none to the read model; no table, column or index changes. A cl
 - Risks or open questions: none beyond Stage 4's.
 - Canonical components/API contracts touched: none.
 
+## Stage 6 (revision 2026-12-26: enhancement request)
+
+**Estimate: 0.1**
+
+- Goal: the "Tidied list" look for the whole welcome, from the [design canvas](https://claude.ai/artifact/5QpgRRtgtYNrpgx6p2cXAq) (artboards "A — Tidied list" and "A — after the click").
+- Dependencies: Stage 5.
+- Expected changes:
+  - A new `public/assets/getting-started.css`, loaded for `getting_started.php` through `TemplateRenderer::PAGE_STYLESHEET_PATHS`. It uses theme variables only (`--ink`, `--ink-soft`, `--line`, `--panel`, `--page-bg`), so it works in every theme and in dark mode.
+  - In `getting_started.php`: numbered circles from CSS counters; step 1 filled, with a solid, normal-width button, and a check mark when done. The status line reads "Start here" until clicked. "Go to the board" and the "More to try" links move into one footer row in the same card; the separate "More to try" card goes. "First steps:" is dropped from the intro and logged as an over-verbalization data point.
+  - Without styles it stays an ordered list read in order (basic-first item 8).
+- Verification approach: `BoardListTest` and `FirstOperatorTest` updated; the browser check; screenshots in Plain at 1280 and 390 px, plus one other theme.
+- Estimate details: driver: one stylesheet and one template; uncertainty: themes that restyle `button`.
+- Risks or open questions: none beyond themes; checked in a second theme.
+- Canonical components/API contracts touched: `templates/pages/getting_started.php`, `templates/partials/getting_started_links.php` (reuse), `TemplateRenderer` (one entry).
+
 ## Concepts touched
 
 - [Fresh install welcome](../../concepts/fresh_install_welcome.md): the fresh rule ignores identity bootstrap threads; the first step. Stages 1 and 4.
 - [Operator grant](../../concepts/operator_grant.md): a cross-link. Stage 4.
 - [Local development import](../../concepts/local_development_import.md): its guard covers `become_operator`. Stage 4.
+
+## Revision log
+
+- 2026-12-26: Stage 6 added as an enhancement request during Step 4. Ilya chose the "Tidied list" mockup ("These are all great, I like tidied list the most."), then answered "go ahead and update it" when offered "add it to PR #767 as one more stage" or "a separate small cycle". Classified as changed scope, since the restyle goes past Stage 3's first step; his reply is the renewed approval. Projected total 0.7 → 0.8.
 
 ## Study checkpoint
 
