@@ -249,6 +249,7 @@ final class Application
                 new \ForumRewrite\Support\LocalDevelopmentImport($this->repositoryRoot),
                 $this->localImportRequests(),
                 new \ForumRewrite\Import\LastImportSummary($this->repositoryRoot),
+                \ForumRewrite\Support\FirstOperator::forProject($this->projectRoot, $this->repositoryRoot),
             ))->handle($method);
             return;
         }

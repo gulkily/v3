@@ -32,3 +32,27 @@ Branch `feat/first-root-bootstrap`, from `docs/first-root-bootstrap-step1` (`10b
 - Estimate details (extended mode only): original scope as in Step 3; unchanged; retrospective matches.
 
 *— Claude · 2026-12-26 UTC · Model: claude-opus-5-5 (configured; serving model unverified)*
+
+## Stage 2 - First-operator rule and server action
+
+**Original estimate: 0.2**
+**Retrospective stage-work assessment: 0.2**
+
+- Changes:
+  - `src/ForumRewrite/Support/FirstOperator.php` (new):
+    - `isOpen()` / `operators()`: the seeds in `records/approval-seeds/`, minus those in `resources/local_seed`. An unreadable seed counts as an operator.
+    - `claim()` re-checks under `flock` on `.git/first-operator.lock`, then calls the seed writer.
+  - `src/ForumRewrite/Support/FirstOperatorTaken.php` (new): "This copy already has an operator."
+  - `src/ForumRewrite/Http/LocalDevelopmentPageController.php`: `become_operator` on `POST /local/`, JSON only.
+    - Order of checks: `LocalDevelopmentImport::authorize`, key id format, a profile for the key in this copy, then `FirstOperator::claim` with `seedApprovedIdentity`.
+    - Answers 200 `{status: ok, identity_id, root_url}`, 409 `taken`, or 400/403/409/500 with a short error.
+  - `src/ForumRewrite/Application.php`: passes `FirstOperator::forProject(...)` to the controller.
+  - `tests/FirstOperatorTest.php` (new): the demo key alone is open; a local-trust seed or a garbled seed closes it; the lock is held while seeding; a second claim is refused. Over a real local server: a wrong token or a cross-site request gets 403, a proxied request finds no route, a bad id gets 400, an unknown key gets 409. A good claim gives 200, with the key an operator and approved in the read model at once, and its root page serving 200. The second claim gets 409 `taken`, and a normal server never seeds.
+- Verification:
+  - `./v3 test FirstOperatorTest LocalDevelopmentImportTest` (with the smoke set): 11 run, 11 passed. Full suite not run.
+- Notes:
+  - A proxied request (`X-Forwarded-For`) gets 405 rather than 403, because `LocalDevelopmentImport::enabled` turns the local routes off for it; the test asserts refusal, not the code.
+  - The token file is made when `/local/` (or the welcome) is first rendered, so the test reads it from the page.
+- Estimate details (extended mode only): original scope as in Step 3; unchanged.
+
+*— Claude · 2026-12-26 UTC · Model: claude-opus-5-5 (configured; serving model unverified)*
