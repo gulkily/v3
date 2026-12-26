@@ -287,7 +287,7 @@ final class TemplateRenderer
         if ($this->featureFlags->isEnabled(FeatureFlagRegistry::ENGAGIFY_PASSWORD_NEWSLETTER)) {
             $browserRuntime['engagifyPasswordNewsletter'] = true;
         }
-        $themes = ThemeRegistry::permitted($profile['permittedThemes'], $this->featureFlags);
+        $themes = SiteProfileRegistry::limitThemeCycle($profile, ThemeRegistry::permitted($profile['permittedThemes'], $this->featureFlags));
         $explicitThemeNames = $this->explicitThemeNames($themes);
         $permittedThemeNames = array_column($themes, 'name');
         $themeStylesheetPaths = [];
