@@ -52,6 +52,16 @@ final class WelcomePageTest
         assertSame(1, substr_count($html, '<script'));
     }
 
+    public function testNamesTheSiteAsItsOwnTitleDoes(): void
+    {
+        putenv('FORUM_SITE_ID=zenmemes');
+        try {
+            assertStringContains('<h1>Welcome to ZenMemes</h1>', WelcomePage::render(dirname(__DIR__)));
+        } finally {
+            putenv('FORUM_SITE_ID');
+        }
+    }
+
     public function testOldBrowsersAreToldTheirVersionIsUnderConstruction(): void
     {
         foreach (['IE6 and IE7' => [false, false], 'IE8' => [true, false]] as $browser => [$selectors, $listeners]) {

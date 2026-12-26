@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace ForumRewrite\Host;
 
-use ForumRewrite\SiteConfig;
+use ForumRewrite\SiteProfileRegistry;
 
 /**
  * Welcome page (/welcome/): tells a visitor in any browser that the site was reached, checks that
@@ -27,7 +27,8 @@ final class WelcomePage
     {
         $script = file_get_contents($projectRoot . '/public/assets/welcome.js');
         $e = static fn (string $value): string => htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
-        $siteName = SiteConfig::displayName();
+        $profile = SiteProfileRegistry::active();
+        $siteName = (string) ($profile['appName'] ?? $profile['displayName']);
         // Inline; "</" cannot end the script early.
         $script = str_replace('</', '<\/', $script === false ? '' : $script);
         ob_start();

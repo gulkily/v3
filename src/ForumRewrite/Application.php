@@ -259,6 +259,14 @@ final class Application
             return;
         }
 
+        // The home page's word address: from here on it is the home page, whichever one the site chose,
+        // with the same views, feed, access rules and page theme as /. After Getting started, which a
+        // fresh local copy shows only at a bare /.
+        if ($path === '/home/' || $path === '/home') {
+            $path = '/';
+            $this->requestPath = $path;
+        }
+
         if ($securityReviewRequest) {
             if (!$this->routeServices()->securityReviewAllowed()) {
                 if (!str_starts_with($path, '/api/') && !\ForumRewrite\Http\AtomFeed::requested($query)) {
