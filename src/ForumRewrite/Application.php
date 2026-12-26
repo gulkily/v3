@@ -1490,6 +1490,16 @@ final class Application
             return;
         }
 
+        if ($path === '/discover.txt') {
+            $this->apiTextController()->discover($query);
+            return;
+        }
+
+        if ($path === '/api/search') {
+            $this->apiTextController()->search($query['q'] ?? null, $query['page'] ?? null);
+            return;
+        }
+
         if ($path === '/api/list_index') {
             $this->apiTextController()->listIndex();
             return;
@@ -3260,7 +3270,7 @@ final class Application
             '/unread', '/unread/', '/inbox', '/inbox/', '/api/inbox/unread', '/api/inbox/catch_up', '/staged', '/staged/',
             '/messages', '/messages/', '/messages/inbox', '/messages/sent', '/api/private_messages/conversation', '/api/private_messages/conversations', '/api/private_messages/unread', '/api/private_messages/read',
             '/account', '/account/', '/account/key', '/account/key/', '/account/key/share', '/account/sign-in', '/account/sign-in/', '/invites', '/invites/',
-            '/api', '/api/', '/api/version', '/api/report_thread', '/api/list_index', '/api/checkin',
+            '/api', '/api/', '/api/version', '/api/report_thread', '/api/list_index', '/api/search', '/api/checkin',
             '/api/get_thread', '/api/get_post', '/api/get_profile', '/api/get_username', '/api/get_username_claim_cta', '/api/pending_keys',
             '/api/read_model_status', '/api/set_identity_hint', '/api/clear_identity',
             '/api/auth_challenge', '/api/authenticate_identity', '/api/auth_status', '/api/sign_in_readout', '/api/create_thread', '/api/create_quote',
@@ -3274,7 +3284,7 @@ final class Application
             '/api/inspect_invitation', '/api/prepare_invitation', '/api/create_prepared_invitation', '/api/prepare_invitation_redemption',
             '/api/preview_tagsets', '/api/prepare_tagsets_change', '/api/finalize_tagsets_change',
             '/api/prepare_fastmod_rubrics', '/api/finalize_fastmod_rubrics', '/api/feature_flags/navigation', '/api/read_event_phrase', '/api/set_feature_flag', '/api/prepare_feature_flag_change', '/api/finalize_feature_flag_change', '/api/prepare_attribution_cutoff', '/api/finalize_attribution_cutoff', '/api/prepare_operator_grant', '/api/finalize_operator_grant', '/api/link_identity', '/api/approve_user',
-            '/forte', '/forte/', '/llms.txt', '/robots.txt', '/skill.md', '/agent/setup.txt',
+            '/forte', '/forte/', '/llms.txt', '/discover.txt', '/robots.txt', '/skill.md', '/agent/setup.txt',
             '/latest', '/top', '/leetness', '/queue', '/add', '/random', '/search',
         ], true)) {
             return true;

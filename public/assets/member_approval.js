@@ -6,6 +6,10 @@
   // route still checks authorization on the server.
   const approvedKey = 'forum_pki_approved_fingerprint';
   const checkedKey = 'forum_pki_approval_checked';
+  // Operator status for the same key (shared_post_controls): which fingerprint is an
+  // operator, and which fingerprint's status is known at all (operator or not).
+  const operatorKey = 'forum_pki_operator_fingerprint';
+  const operatorKnownKey = 'forum_pki_operator_checked';
   const root = document.documentElement;
 
   function read(key, area) {
@@ -25,28 +29,58 @@
     const current = fingerprint();
     return current !== '' && read(approvedKey) === current;
   }
+  function isOperator() {
+    const current = fingerprint();
+    return current !== '' && isApproved() && read(operatorKey) === current;
+  }
   function apply() {
     // Unread's link needs only a saved key (layout.php's head script sets it first).
     if (fingerprint()) root.setAttribute('data-viewer-key', ''); else root.removeAttribute('data-viewer-key');
     const approved = isApproved();
-    if ((root.getAttribute('data-member') === 'approved') === approved) return false;
+    const operator = isOperator();
+    const approvedChanged = (root.getAttribute('data-member') === 'approved') !== approved;
+    const operatorChanged = (root.getAttribute('data-operator') !== null) !== operator;
+    if (!approvedChanged && !operatorChanged) return false;
     if (approved) root.setAttribute('data-member', 'approved'); else root.removeAttribute('data-member');
-    window.dispatchEvent(new CustomEvent('forum:member-approval-changed', { detail: { approved: approved } }));
+    if (operator) root.setAttribute('data-operator', ''); else root.removeAttribute('data-operator');
+    window.dispatchEvent(new CustomEvent('forum:member-approval-changed', { detail: { approved: approved, operator: operator } }));
     return true;
   }
   // Records what the server said about `identityFingerprint`. A response for an
   // identity the browser has since replaced is ignored.
-  function record(identityFingerprint, approved) {
+  // `operator` is true, false, or undefined when the response didn't say.
+  function record(identityFingerprint, approved, operator) {
     const value = String(identityFingerprint || '').trim().toLowerCase();
     if (!value || value !== fingerprint()) return;
     if (approved) write(approvedKey, value);
     else if (read(approvedKey) === value) write(approvedKey, '');
+    if (!approved) recordOperator(value, false);
+    else if (operator !== undefined) recordOperator(value, operator);
+    apply();
+  }
+  function recordOperator(value, operator) {
+    write(operatorKey, operator ? value : (read(operatorKey) === value ? '' : read(operatorKey)));
+    write(operatorKnownKey, value);
+  }
+  // A refused Format or Retract means the remembered operator status is stale.
+  function forgetOperator() {
+    const current = fingerprint();
+    if (!current) return;
+    recordOperator(current, false);
     apply();
   }
   function forgetReplacedIdentity() {
     const stored = read(approvedKey);
     if (stored && stored !== fingerprint()) write(approvedKey, '');
+    const storedOperator = read(operatorKey);
+    if (storedOperator && storedOperator !== fingerprint()) write(operatorKey, '');
+    if (read(operatorKnownKey) && read(operatorKnownKey) !== fingerprint()) write(operatorKnownKey, '');
     apply();
+  }
+  // Parses the operator= line of an auth response: true, false, or undefined.
+  function operatorFrom(text) {
+    const match = /^operator=([01])$/m.exec(String(text || ''));
+    return match ? match[1] === '1' : undefined;
   }
   // A registered identity with no remembered status asks the server, so members
   // who signed in before this memory existed still get it. Each "not approved"
@@ -71,7 +105,8 @@
   let asking = false;
   async function learn() {
     const current = fingerprint();
-    if (asking || !current || read(approvedKey) === current) return;
+    // Approved members whose operator status isn't known yet ask once too.
+    if (asking || !current || (read(approvedKey) === current && read(operatorKnownKey) === current)) return;
     if (root.dataset.approvedMembersOnly !== '1'
       && read('forum_pki_published_fingerprint').trim().toLowerCase() !== current) return;
     const { next, attempt } = schedule(current);
@@ -82,7 +117,7 @@
     try {
       const response = await fetch('/api/auth_status', { credentials: 'same-origin', cache: 'no-store' });
       if (response.ok) {
-        record(current, true);
+        record(current, true, operatorFrom(typeof response.text === 'function' ? await response.text() : ''));
         write(checkedKey, '', window.sessionStorage);
       }
     } catch (error) {
@@ -126,11 +161,12 @@
     }).catch(function () {});
   }
 
-  window.ForumMemberApproval = { fingerprint: fingerprint, record: record, isApproved: isApproved };
+  window.ForumMemberApproval = { fingerprint: fingerprint, record: record, isApproved: isApproved,
+    isOperator: isOperator, forgetOperator: forgetOperator, operatorFrom: operatorFrom };
   window.addEventListener('forum:member-approval-changed', syncMessaging);
   window.addEventListener('forum:identity-changed', forgetReplacedIdentity);
   window.addEventListener('storage', function (event) {
-    if (event.key === null || event.key === approvedKey || /^forum_pki_/.test(event.key)) forgetReplacedIdentity();
+    if (event.key === null || event.key === approvedKey || event.key === operatorKey || /^forum_pki_/.test(event.key)) forgetReplacedIdentity();
   });
   // Member pages (Messages, Inbox) are rendered only for an approved viewer and
   // name that viewer's key, so the browser can remember the approval at once.
