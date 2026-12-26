@@ -8,7 +8,8 @@ Effort study: `railspike-effort` / `v3/basic_first_welcome`; host ledger [basic_
 Extended estimates: enabled
 **Cycle estimate: 0.55** (reaffirmed)
 Storage changes: none
-Status: Step 2 written 2026-12-26; awaiting approval
+Status: Step 2 approved 2026-12-26 ("approved step 2")
+Mockup: [Welcome page mockup](https://claude.ai/artifact/Xey2psrHHwre6zz9CcSc1q), private to the maintainer; plain HTML, five situations
 
 ## Problem
 

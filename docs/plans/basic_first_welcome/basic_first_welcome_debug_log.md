@@ -42,3 +42,8 @@
 - Sources: home routes in `Application.php`, `FrontController.php`, `HighTrafficRoute.php`, `public/.htaccess` (saved copies are served before PHP), `private_site_auth.js` (reads `data-private-site-auth-state` from the page), `docs/concepts/feature_flags.md`.
 - Discovery: `/` also answers `?view`, `?sort`, `?with`, `?page` and the feed, so only the bare address changes.
 - Uncertainty: members-only sites and QDB sites were read, not run. How the installed app's return to the last page behaves with `/home/` was not traced.
+
+## 2026-12-26 UTC — Step 2 approval
+*— Claude · 2026-12-26 UTC · Model: claude-opus-5-6*
+
+- Approval: "approved step 2" from the maintainer, after a mockup. Claude had asked whether to add light styling; he approved without answering, so the page stays unstyled as Step 2 describes.
