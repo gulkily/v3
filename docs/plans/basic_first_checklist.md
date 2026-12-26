@@ -31,10 +31,10 @@ Read at `50b8821`. Each item re-checks its own part before planning.
 
 ## Items
 
-- [ ] **9. `basic_first_welcome`** (staged; estimate 0.40) — the MVP, first in order. The home page only: `/` becomes a plain welcome page, and browsers that can run the full site go on to it. IE6 stays and is told that a version for it is under construction. Added 2026-12-26.
+- [ ] **9. `basic_first_welcome`** (staged; estimate 0.55) — the MVP, first in order. The home page only: `/` becomes a plain welcome page for every browser. It checks that things work, shows the result and refreshes the session if needed. IE6 is told that a version for it is under construction. Added 2026-12-26.
   - Why staged: where the check runs, and who sees the page first, need the maintainer's choice.
-  - Relation: adds the `basic_first` flag that item 1 planned. Item 8 can build on its page.
-  - Status: Step 1 revised 2026-12-26 (Option B, home page only); awaiting approval.
+  - Relation: adds the `basic_first` flag that item 1 planned. It now covers much of item 8 (the signal test page); revisit item 8 after it.
+  - Status: Step 1 revised twice 2026-12-26 (Option B, home page only, same page for every browser); awaiting approval.
 - MVP line: item 9 alone.
 
 Estimates are whole-cycle projections and are never summed. Mode leans were assessed on 2026-11-29; each is a plan, not authorization, and is settled when the item starts.
@@ -94,7 +94,7 @@ Estimates are whole-cycle projections and are never summed. Mode leans were asse
 - Replan, 2026-11-30, by voice: "when you first visit the site, you should get the plain theme that has only the very basics... it announces and presents itself as a signal test page to make sure you can access the site and then you immediately upgrade to an enhanced version... it makes an intelligent choice based on what it thinks the client is, and makes it easy to change that choice... easy for a non-technical user to select." Recorded as item 8; item 6 reframed.
 - Avoid browser misfeatures, 2026-11-30: "if you look at how Pollyanna handles all this stuff, there's very little, if any, browser specific hackery. We want to avoid that as much as possible." Clarified: compatibility handling for particular browsers is fine (Pollyanna is full of it); what to avoid is depending on a browser's proprietary misfeatures, "like the IE exception comments". So no IE conditional comments.
 - MVP redefined, 2026-12-26: "i think done mvp is ie6 seeing a welcome page that doesn't hate it, fail to pass requirements to go into richer site, and see an under construction message". Recorded as item 9. Items 1–8 stay, after it.
-- Item 9 covers the home page only, 2026-12-26: "option b, just for the home page for now, thread pages and other pages are a more complex issue".
+- Item 9 covers the home page only, 2026-12-26: "option b, just for the home page for now, thread pages and other pages are a more complex issue". Later the same day: every browser sees the same welcome page, which confirms that things work or shows the problem; the pages also live at `/welcome/` and `/home/`; IE7 and IE8 are included, with separate tests.
 
 ## Open questions
 

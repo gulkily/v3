@@ -15,3 +15,11 @@
 - Sources: uses of `/` in `Application.php`, `FrontController.php`, `HighTrafficRoute.php`, `StaticArtifactBuilder.php`, `BrowserRuntimeAssetRenderer.php` (`start_url`), `app_header.php`, `lobby.php`, `QdbExperience.php`; `docs/concepts/fresh_install_welcome.md`.
 - Discovery: agents and text browsers fetch `/` without scripts. The "under construction" line therefore shows only after a failed check.
 - Uncertainty: how installed apps with `/` as their start page behave with kept copies was not traced.
+
+## 2026-12-26 UTC — Step 1 second revision
+*— Claude · 2026-12-26 UTC · Model: claude-opus-5-6*
+
+- The maintainer answered all three questions with changes and did not write "Approved Step 1", so the step stays open.
+- Sources: `docs/concepts/viewer_session.md`, `docs/concepts/sign_in_readout.md`, `key_bootstrap.js`, `diagnostics.js`, `PRINCIPLES.md` (URLs, basic reading and posting).
+- Tension: on 2026-11-30 the maintainer wanted the page to upgrade "immediately"; now everyone sees it with a confirmation. Asked as open question 1.
+- Uncertainty: `private_site_auth.js` and `key_bootstrap.js` were not traced for use outside the full layout.

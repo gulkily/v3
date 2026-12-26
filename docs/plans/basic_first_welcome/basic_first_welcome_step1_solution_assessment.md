@@ -6,9 +6,9 @@ Cycle: `v3/basic_first_welcome`; Mode: staged. The MVP of the [basic-first epic]
 Debug mode: enabled — [debug log](./basic_first_welcome_debug_log.md)
 Effort study: `railspike-effort` / `v3/basic_first_welcome`; host ledger [basic_first_welcome.md](../effort_ledger/basic_first_welcome.md). Standing P2 enrollment.
 Extended estimates: enabled
-**Cycle estimate: 0.40** (Option B, home page only; the first recommendation, Option A, was 0.25)
+**Cycle estimate: 0.55** (Option B, home page only, with visible checks and session refresh; earlier 0.40 without them, and 0.25 for Option A)
 Storage changes: none, in every option.
-Status: Step 1 revised 2026-12-26 to Option B, home page only; awaiting approval
+Status: Step 1 revised twice 2026-12-26 (Option B, home page only, same page for every browser); awaiting approval
 
 ## Original Query
 
@@ -85,57 +85,82 @@ Every page carries the message at the top. Browsers that pass hide it.
 
 ## Revised direction (2026-12-26)
 
-The maintainer: "option b, just for the home page for now, thread pages and other pages are a more complex issue".
+The maintainer, in two messages:
 
-**Estimate: 0.40**
+> option b, just for the home page for now, thread pages and other pages are a more complex issue
 
-`/` becomes the welcome page. The full home page moves to `/home/`. Every other page stays as it is, so a thread link opened in IE6 still breaks for now.
+> i think it would be good for this feature (which is a feature flagged feature) to show the same welcome page to all browsers, which will most of the time just give someone a good feeling that everything is working (and the page will check for this and display the confirmation) or to know right away that there is a technical issue. this would also be a great place to refresh a session key, if needed.
 
-**What each visitor gets at `/`:**
+**Estimate: 0.55**
 
-| Visitor | Result |
-| --- | --- |
-| Browser that passes the check | Goes on to `/home/` before anything shows. |
-| IE6, scripts on | The check fails. The page says a version for this browser is under construction. |
-| No scripts: Lynx, agents, IE6 with scripts off | The welcome and the links. No "under construction" line, because nothing was checked. |
+With the flag on, `/` is the welcome page for everyone. It checks that things work and shows the result. Other pages stay as they are, so a thread link opened in IE6 still breaks for now.
 
-**Draft wording:**
+**Addresses.** Every page shown at `/` also has a word address:
+
+- `/welcome/` is the welcome page.
+- `/home/` is the full home page.
+- Both always work. The flag only decides which one `/` shows.
+
+**What the page checks:**
+
+| Check | Good | Problem |
+| --- | --- | --- |
+| Connection | The page arrived, so it works. | None; without it there is no page. |
+| Browser | It can run the full site. | "A version for this browser is under construction." |
+| Site | The server answers a small request. | A short message, with Details to copy. |
+| Session | Signed in, or a guest. | Refreshes it first. Shows a message only if that fails. |
+
+The page starts with the connection line in plain HTML. Each later line appears when its check finishes. The checks run in the order above, so an old browser stops at the second line and never meets a script it cannot run. A browser without scripts sees the welcome, the connection line and the links.
+
+**Draft wording, all good:**
 
 > **Welcome to ZenMemes**
-> Your browser reached us.
-> *(only after a failed check)* The full site needs a newer browser. A version for yours is under construction.
+> Connection works
+> Browser works
+> Site works
+> Signed in as ilyag
+> **Enter** · Browser check · For agents
+
+**Draft wording, IE6:**
+
+> **Welcome to ZenMemes**
+> Connection works
+> A version for this browser is under construction
 > Full site · Browser check · For agents
 
-"Full site" is a plain link to `/home/`, so a wrong result locks nobody out and no cookie is needed.
+**Session refresh uses what exists.** `private_site_auth.js` signs a browser with a saved key back in. `key_bootstrap.js` gets a new key when a browser lost its key but kept its session. The welcome page runs them; it adds no new sign-in method. This part comes last in the build, so it can move to its own cycle if it grows.
+
+**IE7 and IE8** get the same page, and the browser check decides for them too. Each gets its own test, separate from IE6.
 
 **What depends on `/` today, for Step 2 to settle:**
 
-- The installed app starts at `/`. It should start at `/home/`. Apps already installed keep `/`, so they need their kept copy to work from either address.
-- The site name in the header links to `/`. It should link to `/home/`, so moving around the site never adds the extra step.
-- High-traffic mode keeps a ready-made copy of `/`. `/home/` needs the same.
-- Agents that fetch `/` get the board today. They would get the welcome and its links instead. `/threads/` still gives the board.
-- Some sites choose their own home page, such as a gallery, and a fresh local copy opens on Getting started. The flag is off by default, so they do not change.
+- The site name in the header should link to `/home/`, so moving around the site never repeats the checks.
+- The installed app starts at `/`, and a script there returns it to the last page read. See question 2.
+- High-traffic mode keeps a ready-made copy of `/`. Both pages need one. The welcome page holds nothing about the visitor, so one copy serves everyone.
+- Agents that fetch `/` get the welcome and its links instead of the board. `/threads/` still gives the board.
+- Sites with their own home page keep it at `/home/`. The flag is off by default, so no site changes until its operator turns it on.
 
-**Cost to modern visitors:** one extra small request when they open `/`. The page needs no database, so it should answer quickly.
-
-**Vertical-slice viability:** Yes. IE6 opens the home page, sees the welcome and the message, and can follow a link. Turning the flag off puts the full home page back at `/`; `/home/` should keep working so saved links survive. Done means the maintainer sees it in the IE6 VM.
+**Vertical-slice viability:** Yes. A person in any browser opens the home page and learns at once whether the site works for them. Turning the flag off puts the full home page back at `/`. Done means the maintainer sees the good result in a modern browser and the under construction line in the IE6 VM.
 
 *Revised — Claude · 2026-12-26 UTC · Model: claude-opus-5-6*
 
 ## Open questions
 
-1. Is `/home/` a good address for the full home page?
-2. Should modern visitors skip the welcome without seeing it? Assumed yes. The other choice is to show it briefly, like a signal test.
-3. Is it right that IE7 and IE8 fail the check too? Assumed yes.
+1. When every check passes, does the page go on to `/home/` by itself, or wait for Enter? Suggested: it shows the good result for about a second, then goes on. It always waits when there is a problem.
+2. Does the installed app open on the welcome page too? Suggested: no, it opens at `/home/`, because a quick launch matters most there.
+
+Answered 2026-12-26: `/home/` and `/welcome/` are the addresses; every browser sees the welcome page; IE7 and IE8 are included, with separate tests.
 
 ## Concepts touched
 
 - New candidate: old-browser welcome (the check and its page).
-- Used unchanged: [Browser check](../../concepts/browser_check.md), [feature flags](../../concepts/feature_flags.md), [no-script presentation](../../concepts/no_script_presentation.md).
+- Used unchanged: [viewer session](../../concepts/viewer_session.md), [Browser check](../../concepts/browser_check.md), [feature flags](../../concepts/feature_flags.md), [no-script presentation](../../concepts/no_script_presentation.md).
 
 ## Enhancement requests
 
 - 2026-12-26: Option B, limited to the home page. Correction of direction; included. Thread pages and other pages are left for later epic items.
+- 2026-12-26: Same page for every browser, with visible checks and session refresh. New scope; included, estimate raised from 0.40 to 0.55.
+- 2026-12-26: "even if a page is at /, it should have an equivalent word path." Included for these two pages. Also proposed for `PRINCIPLES.md`, under "URLs are interface", as part of this cycle.
 
 Related item: [PF-20261129-F06](../../feedback/items/PF-20261129-F06.txt), one theme with IE6-level support, stays open.
 
