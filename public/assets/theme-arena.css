@@ -25,6 +25,11 @@
   --ui-font: system-ui, -apple-system, "Segoe UI", sans-serif;
   --code-font: ui-monospace, "Cascadia Code", "SF Mono", "Consolas",
                "Liberation Mono", monospace;
+  /* Loading label. */
+  --loading-bg: #ffffff;
+  --loading-ink: #000000;
+  --loading-ready-bg: #ffffff;
+  --loading-ready-ink: #000000;
 }
 
 .theme-swatch[data-theme="arena"] {

@@ -25,6 +25,11 @@
   --body-font: "Times New Roman", Times, serif;
   --ui-font: Tahoma, "MS Sans Serif", Geneva, sans-serif;
   --code-font: "Courier New", monospace;
+  /* Loading label: a Windows tooltip of the era. */
+  --loading-bg: #ffffe1;
+  --loading-ink: #000000;
+  --loading-ready-bg: #e0ffa0;
+  --loading-ready-ink: #000000;
 }
 
 .theme-swatch[data-theme="word97"] {

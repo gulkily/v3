@@ -32,6 +32,11 @@
              "Liberation Mono", monospace;
   --code-font: ui-monospace, "Cascadia Code", "SF Mono", "Consolas",
                "Liberation Mono", monospace;
+  /* Loading label. */
+  --loading-bg: #ff9a1f;
+  --loading-ink: #1c1730;
+  --loading-ready-bg: #c4f58a;
+  --loading-ready-ink: #1c1730;
 }
 
 .theme-swatch[data-theme="whitehot"] {

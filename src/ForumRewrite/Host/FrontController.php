@@ -293,6 +293,8 @@ final class FrontController
                 // Pages rendered before "Choose a name in the composer" was switched carry the old guest line.
                 // A page older than the flag has no state and shows the link, which is right while it is on.
                 && str_contains($contents, 'data-compose-choose-name-state="0"') !== $featureFlags->isEnabled(FeatureFlagRegistry::COMPOSE_CHOOSE_NAME_ENABLED)
+                // Pages rendered before the loading label was switched. A page older than the flag has no state and no label.
+                && str_contains($contents, 'data-loading-indicator-state="1"') === $featureFlags->isEnabled(FeatureFlagRegistry::LOADING_INDICATOR_ENABLED)
                 && \ForumRewrite\Support\FeatureFlags\BackupAvailability::matchesHtml($contents, $featureFlags)
                 // The home page's RAP expansions change once a day; one saved on an earlier day is re-rendered.
                 && \ForumRewrite\View\SiteWordmark::isCurrent($contents)

@@ -444,6 +444,7 @@ final class TemplateRenderer
             'nextPagePrefetchScriptPath' => $this->featureFlags->isEnabled(FeatureFlagRegistry::NEXT_PAGE_PREFETCH_ENABLED) ? $this->assetPath('/assets/next_page_prefetch.js') : null,
             'pageTimingScriptPath' => $this->featureFlags->isEnabled(FeatureFlagRegistry::PAGE_TIMING_ENABLED) ? $this->assetPath('/assets/page_timing.js') : null,
             'fastNavigationScriptPath' => $this->featureFlags->isEnabled(FeatureFlagRegistry::FAST_NAVIGATION_ENABLED) ? $this->assetPath('/assets/fast_navigation.js') : null,
+            'loadingIndicatorScriptPath' => $this->featureFlags->isEnabled(FeatureFlagRegistry::LOADING_INDICATOR_ENABLED) ? $this->assetPath('/assets/loading_indicator.js') : null,
             'owaResumeEnabled' => $this->featureFlags->isEnabled(FeatureFlagRegistry::OWA_RESUME_ENABLED),
             'navCachedCopyEnabled' => $navCachedCopy = $this->featureFlags->isEnabled(FeatureFlagRegistry::NAV_CACHED_COPY_ENABLED),
             // Installed app opens instantly (owa_instant_launch) reuses the navbar copy script.

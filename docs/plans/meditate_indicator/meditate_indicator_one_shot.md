@@ -10,7 +10,7 @@ Extended estimates: disabled
 
 **Cycle estimate: 0.30** (Option B with theme colors)
 
-Status: plan written 2026-12-25; revision 1 the same day (Option B, theme colors); awaiting approval; next permitted action: the maintainer approves.
+Status: plan written 2026-12-25; revision 1 the same day (Option B, theme colors); approved 2026-12-25 ("approve"); built and verified on `feat/meditate-indicator`; next: the maintainer merges, turns the flag on and tries it on the iPhone.
 
 Storage changes: none
 
@@ -24,7 +24,7 @@ Feedback items: no match found in `docs/feedback/items/` (searched for loading, 
 
 ## Authorization
 
-Planning only. Implementation, the PR and closeout wait for an explicit approval.
+2026-12-25: planning only at first. The same day the maintainer replied "approve" to revision 1, which authorizes the build on a branch and an open PR. Merge and deploy stay with him.
 
 ## What Pollyanna does
 
@@ -123,11 +123,37 @@ Recovery: turn the flag off.
 
 Concepts touched: new `docs/concepts/loading_indicator.md`; `docs/concepts/feature_flags.md` (its list of cached-page states).
 
+## Execution history
+
+Planning commit: `a838c498e`, after the unapproved drafts `703fcf9` and `a73e254`.
+
+- **Reuse found during the build.** `background_request.js` already decides when a click or form leaves the page. It now shares that as `ForumRequest.leavesPage`, and also knows that a dialog form, or a button that opens a new tab, does not leave.
+- **Correction: a `div`, not a paragraph.** On real pages Zalgo stretched the label across the page and pushed the content down, because it restyles every `p`. The mock-up missed it. The browser test now checks the position in every theme.
+- **Correction: the first label has its own time limit,** so it goes even if the script never loads.
+- **Test fix outside the feature.** `tests/browser/instant_taps.mjs` failed now and then on `main` too: on a busy machine Chromium requested the previous address again and cancelled the next navigation. No site script was involved. Each offline address now opens in a fresh tab.
+
+## Verification
+
+- Smoke set plus the related tests, on the merged branch: result in the PR.
+- `tests/browser/loading_indicator.mjs`: passed. Covers the arriving label, each dimming step, removal at 5 s, a tap during "Ready.", a form, every case in the skip list, the beside pane, the time limit, a missing script, and all 23 ZenMemes themes for contrast (4.5 to 1 or better) and position.
+- One-off checks: with a page held for 2.5 s, the label was there 7 ms after the tap and stayed until the next page. A real Back from Chrome's page cache cleared it.
+- Screenshots looked at: 23 ZenMemes themes at 375 px and four at 1280 px; Chouse, QDB, MIT Rap Club (both themes), JetLAG (both) and plain at 375 px. The default yellow works in all of the site-specific ones.
+- `fast_navigation`, `nav_cached_copy`, `open_beside` and `private_message_leaving` browser tests: passed. `instant_taps`: 8 of 8 under CPU load after the fix.
+- Pending: iPhone Safari and the installed app, after deploy. The full suite was not run.
+
+Limitation: published Docs pages take on the flag at the next docs publication, not at once.
+
+## Outcome
+
+Option B delivered behind the flag, off by default. Final review: the diff stays within the planned files plus `background_request.js`, its test, and the `instant_taps` fix.
+
 ## Study history
 
 2026-12-25: intake and plan handoff **0.15**, scope v1 (Option A), starting revision `e0df774`, R1/P2. Single exposed Claude rater: the source was read before rating, so a pristine intake is missing.
 
 2026-12-25: revision 1, **0.15 → 0.30**, scope v2 (Option B, colors for each theme, first-paint exception): changed scope. Same rater and references.
+
+2026-12-26: closeout **0.30**, scope v2, unchanged. Maintainer acceptance pending.
 
 *— Claude · 2026-12-25 UTC · Model: claude-opus-5-6*
 

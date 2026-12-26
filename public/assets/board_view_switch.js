@@ -61,9 +61,13 @@
     var href = url.href.split("#")[0];
     var menu = link.closest("details[open]");
     if (menu) menu.removeAttribute("open");
+    var leave = function () {
+      if (window.forumLoadingIndicator) window.forumLoadingIndicator.show();
+      location.assign(href);
+    };
     show(href, true).then(function (swapped) {
-      if (!swapped) location.assign(href);
-    }, function () { location.assign(href); });
+      if (!swapped) leave();
+    }, leave);
   });
 
   window.addEventListener("popstate", function (event) {

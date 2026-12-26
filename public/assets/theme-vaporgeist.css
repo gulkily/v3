@@ -45,6 +45,11 @@
   --body-font: "Trebuchet MS", "Century Gothic", "Segoe UI", sans-serif;
   --ui-font: "Trebuchet MS", "Century Gothic", "Segoe UI", sans-serif;
   --code-font: "Courier New", monospace;
+  /* Loading label. */
+  --loading-bg: #ff71ce;
+  --loading-ink: #120021;
+  --loading-ready-bg: #7afcff;
+  --loading-ready-ink: #120021;
 }
 
 .theme-swatch[data-theme="vaporgeist"] {

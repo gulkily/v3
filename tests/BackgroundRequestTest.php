@@ -85,6 +85,11 @@ seen.submit = r.leaving();
 fire('pageshow', {});
 fire('submit', { target: { getAttribute: () => null }, defaultPrevented: true });
 seen.preventedSubmit = r.leaving();
+const form = settings => ({ getAttribute: name => settings[name] ?? null });
+const leaves = event => r.leavesPage({ type: 'submit', ...event });
+seen.pageForm = leaves({ target: form({}) });
+seen.dialogForm = leaves({ target: form({ method: 'dialog' }) });
+seen.newTabButton = leaves({ target: form({}), submitter: form({ formtarget: '_blank' }) });
 click({ href: 'https://zenmemes.com/threads/' });
 now += 3500;
 seen.expired = r.leaving();
@@ -96,7 +101,8 @@ JS);
         assertSame([
             'plain' => true, 'ctrl' => false, 'middle' => false, 'prevented' => false, 'download' => false,
             'newTab' => false, 'hash' => false, 'mailto' => false, 'notALink' => false,
-            'submit' => true, 'preventedSubmit' => false, 'expired' => false, 'cameBack' => false,
+            'submit' => true, 'preventedSubmit' => false,
+            'pageForm' => true, 'dialogForm' => false, 'newTabButton' => false, 'expired' => false, 'cameBack' => false,
         ], $result);
     }
 
