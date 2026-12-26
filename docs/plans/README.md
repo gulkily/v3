@@ -9,6 +9,7 @@ workflow meaning. Missing steps are not reconstructed. Standalone assessments,
 checklists, and proposals remain at the top level or in the collections below.
 
 ## Awaiting review before merge
+- [Profile reply links open the thread](profile_reply_links/profile_reply_links_one_shot.md) — one-shot: replies on a person's page open their thread at the reply (PF-20261225-F25).
 - [Close button on backlog items](backlog_close_button/backlog_close_button_one_shot.md) — one-shot: an operator closes an in-progress or waiting backlog item from its page. No storage changes (Dec 2026).
 - [Search in plain text](api_search/api_search_one_shot.md) — one-shot: `/api/search?q=` returns what `/search` finds as text for agents (Dec 2026). Builds on the thread catalog. No storage changes.
 - [Thread catalog for a first visit](discover_catalog/discover_catalog_one_shot.md) — one-shot: `/discover.txt` lists threads worth reading in plain text, and llms.txt says how an agent picks a few for its person (Dec 2026). No storage changes.
