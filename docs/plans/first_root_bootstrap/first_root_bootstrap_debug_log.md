@@ -44,3 +44,25 @@ No supported findings.
 ### Uncertain assessments
 
 - The maintainer's saved workflow commits each step doc to `main` as it is written. This cycle's earlier session kept drafts on a branch, as `RAILSPIKE.md` Planning Artifacts says. Both Steps sit on branch `docs/first-root-bootstrap-step1`, so `./v3 plans open` on `main` doesn't list this cycle. Clarify which the project prefers.
+
+## 2026-12-26 UTC — Step 3
+
+*— Claude · 2026-12-26 UTC · Model: claude-opus-5-5 (configured; serving model unverified)*
+
+### Necessary/useful instructions
+
+- `implementation_standards.md`, "Inspect existing implementations before creating ...": following the key-making path into `LocalWriteService::resolveBootstrapAnchor` led to a probe (a throwaway test, since removed). It showed that linking a key adds an `identity internal` thread and ends `FreshLocalCopy`'s fresh state. Without it, Step 4 would have built a step that vanishes on click. Retain.
+- `step3_development_plan_do.md`, "Resolve each material risk before dependent work begins": this put the fresh-rule fix in Stage 1. Retain.
+- `step3_development_plan_after.md` item 6 and the approval commit gate, "Keep drafts ... uncommitted until approval": followed for Step 3. Retain.
+
+### Redundant/unnecessary instructions
+
+No supported findings.
+
+### Inapplicable instructions
+
+- Completion Contract, deployment checks: the action exists only behind the loopback guard; Stage 4's guard test stands in.
+
+### Uncertain assessments
+
+- Step 2's draft was committed before approval (`1dd493c64`, labeled "awaiting approval"), following the maintainer's saved workflow, against the approval commit gate's "keep drafts uncommitted". Step 3's draft follows the gate. Clarify which rule wins in v3.
