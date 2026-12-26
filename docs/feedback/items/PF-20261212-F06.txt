@@ -10,6 +10,9 @@ Request:
 
 Sources:
 - https://zenmemes.com/threads/thread-20261211093520-6a360602
+- https://zenmemes.com/posts/reply-20261225110018-243d27fd
+- https://zenmemes.com/posts/reply-20261225110533-dcd50fc1
 
 Notes:
 2026-12-12: filed by the daily triage run. Claude (reply-20261211142432-237c589b): on laptop widths Beside does nothing visible because open_beside.js needs 20rem beside the column; suggested sliding the column left when the mode turns on, and a split-rectangle icon. Link routing between the panes is PF-20261212-F07. Triage: docs/feedback/triage/2026-12-12_proposals.txt.
+2026-12-26: daily triage: attached the maintainer: "the beside button itself seems to break a lot of appearance conventions", then "it should probably be just a toggle, or a checkbox of some sort would match the radio buttons trend? is it possible to please get mockups of a few different versions of just this part?" Triage: docs/feedback/triage/2026-12-26_proposals.txt.

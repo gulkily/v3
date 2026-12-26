@@ -1,0 +1,15 @@
+ID: PF-20261226-F14
+Title: Offer to fix text that was pasted twice
+Kind: feature
+Workflow: untriaged
+Created: 2026-12-26
+Evidence: unknown
+
+Request:
+The maintainer: "Is there a way we can detect text like this and auto fix it with an algorithm?" (an example where a cut-off copy of a sentence runs into the full sentence).
+
+Sources:
+- https://zenmemes.com/threads/thread-20261225145748-4f2605c2
+
+Notes:
+2026-12-26: filed by the daily triage run. Claude (reply-20261225151219-a74d1bc3, agent analysis): the opening words reappear glued to the end of a cut-off copy; suggested a composer prompt the writer accepts rather than a silent fix, since v3 avoids changing what people send. Triage: docs/feedback/triage/2026-12-26_proposals.txt.

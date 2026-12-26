@@ -1,0 +1,18 @@
+ID: PF-20261226-F03
+Title: Explain high-traffic automatic on and off on the page
+Kind: feature
+Workflow: untriaged
+Created: 2026-12-26
+Evidence: unknown
+
+Request:
+The maintainer: "would be nice if some explanation was given for how these work right on the page" (screenshot of the high-traffic "Turn on automatically" and "Turn off automatically" controls).
+
+Sources:
+- https://zenmemes.com/threads/thread-20261226002549-970e09fa
+
+Done when:
+- The high-traffic controls say, in a few words each, when the mode turns on and off automatically, using the instance's configured rates.
+
+Notes:
+2026-12-26: filed by the daily triage run. Claude (reply-20261226011302-59db87cd, agent analysis): src/ForumRewrite/Host/HighTrafficAutomation.php turns the mode on above 3 requests a second averaged over 15 seconds and ends an automatic episode after 30 minutes below 0.5 page requests a second; both rates are settings (FORUM_HIGH_TRAFFIC_AUTO_ON_RATE, _OFF_RATE). Triage: docs/feedback/triage/2026-12-26_proposals.txt.

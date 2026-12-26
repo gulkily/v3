@@ -1,0 +1,15 @@
+ID: PF-20261226-F21
+Title: Beside: Open alone becomes Expand to full page, and opens faster
+Kind: feature
+Workflow: untriaged
+Created: 2026-12-26
+Evidence: unknown
+
+Request:
+The maintainer: "the open alone button should be called expand to full page" and "the (expand to full page) button can take a long time to open"
+
+Sources:
+- https://zenmemes.com/posts/reply-20261225110018-243d27fd
+
+Notes:
+2026-12-26: filed by the daily triage run. Same reply as PF-20261226-F19. Triage: docs/feedback/triage/2026-12-26_proposals.txt.

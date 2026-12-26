@@ -1,0 +1,15 @@
+ID: PF-20261226-F11
+Title: Records keep the servers they passed through
+Kind: feature
+Workflow: untriaged
+Created: 2026-12-26
+Evidence: unknown
+
+Request:
+The maintainer: "if a record was pulled from another site, it would be nice to have that recorded, so that we can see its path through different servers. (doesn't usenet have this?)"
+
+Sources:
+- https://zenmemes.com/posts/reply-20261225214028-7fcff7ad
+
+Notes:
+2026-12-26: filed by the daily triage run. Claude (reply-20261225221226-c07fb3e3, agent analysis): Usenet's Path header (RFC 5536, 3.1.5) lists relaying servers newest first; v3's ported posts carry Ported-From and related headers (src/ForumRewrite/Canonical/PortedSource.php) for HN and Lobsters only, and nothing records a hop when records move between v3 instances by import. Triage: docs/feedback/triage/2026-12-26_proposals.txt.

@@ -1,0 +1,15 @@
+ID: PF-20261226-F12
+Title: Move a reply to where it was meant to go
+Kind: feature
+Workflow: untriaged
+Created: 2026-12-26
+Evidence: unknown
+
+Request:
+The maintainer: "how does one move a comment to a place where it was intended to be posted? like, de-thread or re-thread, if it was posted in the wrong place."
+
+Sources:
+- https://zenmemes.com/threads/thread-20261225204643-ed6ffa05
+
+Notes:
+2026-12-26: filed by the daily triage run. Asked as a question. Claude (reply-20261225211331-34bf1759): no move exists; today the author retracts and posts again. Project principle: a reply that gets reposted must never lose that it was a reply (planned reparent feature). Triage: docs/feedback/triage/2026-12-26_proposals.txt.

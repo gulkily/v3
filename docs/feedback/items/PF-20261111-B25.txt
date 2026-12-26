@@ -3,7 +3,7 @@ Title: Post menu missing on cached pages
 Kind: bug
 Workflow: blocked
 Created: 2026-11-11
-Evidence: locally-verified
+Evidence: deployed
 Estimate: 0.3
 Impact: 0.25
 
@@ -19,3 +19,4 @@ Agent-filed (Claude) after the maintainer found no menu on a cached page.
 Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only; impact awaits the maintainer): effort 0.3, impact 0.25. Authors lose Retract in high-traffic mode.
 2026-12-25: Reproduced on zenmemes.com (x-v3-high-traffic: hit thread page had no Format for operator key openpgp:b2d128…; the same thread with a query string did).
 2026-12-25: Fixed in cycle shared_post_controls (branch feat/shared-post-controls): owner controls are shared markup, shown before paint from the saved key and remembered operator status. Blocked until deployed and checked on zenmemes.com in Firefox desktop and iPhone.
+2026-12-26: daily triage: PR #751 (merged 2026-12-26T00:10Z) is live in f99a502 (https://zenmemes.com/api/version). Evidence locally-verified -> deployed; stays blocked until it is checked on zenmemes.com in Firefox desktop and iPhone. Triage: docs/feedback/triage/2026-12-26_proposals.txt.
