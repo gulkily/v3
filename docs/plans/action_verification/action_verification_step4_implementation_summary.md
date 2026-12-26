@@ -1,0 +1,35 @@
+> **Feature plan:** [Step 1](./action_verification_step1_solution_assessment.md) · [Step 2](./action_verification_step2_feature_description.md) · [Step 3](./action_verification_step3_development_plan.md) · [Step 4](./action_verification_step4_implementation_summary.md)
+
+Debug mode: enabled
+Effort study: railspike-effort / v3/action_verification / R1 / P2
+Extended estimates: enabled
+Status: Implementation started after Ilya approved Step 3 with “yes”.
+Approved planning commits: 397fb4c75, 12f256734, 08fa5b98d (contents verified before setup).
+
+**Cycle estimate: 0.45**
+
+2026-12-26: Step 4 entry explicitly reaffirms Step 3 scope v1/B and projection 0.45, without new independent rating. Original Stage 1–5 scopes, drivers/uncertainties and shared-work ownership are retained in the approved Step 3 artifact. Stage estimates: 1=0.12; 2=0.06; 3=0.10; 4=0.10; 5=0.06. They are not additive cycle scores or hours. R1/P2, single exposed orange rater; missing intake and unavailable Step 1 values remain historical. Measured work duration unknown.
+
+## Stage status
+
+1. Thread read route: complete; original estimate 0.12.
+2. Post scope: pending; original estimate 0.06.
+3. Lifecycle/rebuild parity: pending; original estimate 0.10.
+4. Real local HTTP signed-write/retry/retraction journey: pending; original estimate 0.10.
+5. Documentation and review handoff: pending; original estimate 0.06.
+
+## Completion boundary and reused contracts
+
+Approved Step 3 contract applies. Reuse the existing viewer_tags key and eligibility threshold, ApiTextController/API catalog, target fetch closures, metadata/stale marker, reaction writers and retraction/updater paths. Add no schema, trust policy, global publication/rebuild behavior, UI or Quill commands. The read is a snapshot, not a linearizable per-write receipt. Stage 5 owns guidance, concept documentation and final review.
+
+Baseline: 541/541 smoke plus affected projection/retraction tests passed after host intl recovery; full suite not run. Baseline log: /home/user/store/zenmemes-test-1/action-verification-baseline.log. Thread API focused and smoke checks passed; post scope and lifecycle/HTTP recovery checks remain pending. Production confirmation requires maintainer deployment and reads of existing likes; no deployment, push, merge or additional live likes authorized.
+
+## Stage 1 evidence and retrospective
+
+2026-12-26, scope unchanged. Retrospective stage-work assessment: 0.12 (original 0.12 retained, exposed single orange rater, not measured labor or elapsed time). Reused the existing indexed viewer_tags key and SignalEligibility threshold; bulk methods and reducers unchanged. ApiTextController owns validation/output; Application supplies the stricter freshness callback. Metadata, target and state share a PDO read transaction which rolls back after response generation. No schema or global rebuild behavior changes.
+
+Passed: `./v3 test LikeStateTest` (3/3); initial smoke plus focused run 543/544 caught a fixture INSERT-column convention, corrected and focused 5/5 passed; final `./v3 test --smoke LikeStateTest ReadModelSignalEligibilityTest ViewerTagLookupParityTest ReactionRetractionTest` **544/544** passed. Logs `/home/user/store/zenmemes-test-1/action-verification-stage1.log` (original failure) and `action-verification-stage1-final.log` (passing). Syntax checks and `git diff --check` passed. Indexed lookup plan uses SEARCH with INDEX; tests show uncached updates, strict scalar validation, recorded/counted thread state, target errors, discovery and route-local HEAD-mismatch refusal while ordinary get_thread still reads the compatible projection.
+
+Omissions/pending: full suite not run; real HTTP/cache headers, post isolation, legacy/eligibility/rebuild/retraction matrix and recovery remain assigned to subsequent stages. No production acceptance claim. Documentation/concept updates owned by Stage 5. Reviewed intended source/test/summary/debug changes only before Stage 1 commit.
+
+*— orange · 2026-12-26 UTC*

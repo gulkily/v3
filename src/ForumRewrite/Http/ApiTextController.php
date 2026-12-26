@@ -37,6 +37,7 @@ final class ApiTextController
      * @param \Closure(array<string, mixed>): string $displayThreadTitle
      * @param (\Closure(): (array<string, mixed>|null))|null $authenticatedViewerProfile signed-in viewer, for pending_keys
      * @param (\Closure(string): (array<string, mixed>|null))|null $fetchProfileByIdentityId for get_profile?identity_id=
+     * @param (\Closure(\PDO): bool)|null $likeStateIsCurrent stricter freshness for verification reads only
      */
     public function __construct(
         private readonly RouteServices $routeServices,
@@ -48,6 +49,7 @@ final class ApiTextController
         private readonly ?string $sourceRepositoryUrl = null,
         private readonly ?\Closure $authenticatedViewerProfile = null,
         private readonly ?\Closure $fetchProfileByIdentityId = null,
+        private readonly ?\Closure $likeStateIsCurrent = null,
     ) {
     }
 
@@ -164,6 +166,44 @@ final class ApiTextController
             'Read-Address: /api/get_thread?thread_id=<Thread-ID>',
             'Link: /threads/<Thread-ID>',
         ], $found['items'], $this->displayThreadTitle), 200);
+    }
+
+    /** @param array<string, mixed> $query */
+    public function getLikeState(string $method, array $query): void
+    {
+        $headers = $this->routeServices->noStoreHeaders();
+        if ($method !== 'GET') {
+            $this->routeServices->sendText("method not allowed\n", 405, $headers + ['Allow' => 'GET']);
+            return;
+        }
+        $identity = $query['identity_id'] ?? null;
+        $kind = $query['target_kind'] ?? null;
+        $target = $query['target_id'] ?? null;
+        if (!is_string($identity) || preg_match('/^openpgp:[a-f0-9]{40}$/D', $identity) !== 1
+            || !is_string($kind) || $kind !== 'thread'
+            || !is_string($target) || $target === '' || strlen($target) > 256
+            || preg_match('/[\x00-\x20\x7f]/', $target) === 1) {
+            $this->routeServices->sendText("invalid identity_id, target_kind or target_id\n", 400, $headers);
+            return;
+        }
+        $pdo = $this->routeServices->pdo();
+        $pdo->beginTransaction();
+        try {
+            if ($this->likeStateIsCurrent === null || !($this->likeStateIsCurrent)($pdo)) {
+                $this->routeServices->sendText("like state unavailable; retry the read before retrying a saved write\n", 503, $headers);
+                return;
+            }
+            $targetRow = ($this->fetchThread)($target);
+            if ($targetRow === null || self::retractedValue($targetRow) === 'yes') {
+                $this->routeServices->sendText("target not found\n", 404, $headers);
+                return;
+            }
+            $state = \ForumRewrite\ReadModel\ViewerTagLookup::likeState($pdo, $kind, $target, $identity);
+            $this->routeServices->sendText("Identity-ID: $identity\nTarget-Kind: $kind\nTarget-ID: $target\nTag: like\nRecorded: "
+                . ($state['recorded'] ? 'yes' : 'no') . "\nCounted: " . ($state['counted'] ? 'yes' : 'no') . "\n", 200, $headers);
+        } finally {
+            $pdo->rollBack();
+        }
     }
 
     public function getThread(string $threadId, bool $includeAuthors = false): void

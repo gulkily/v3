@@ -42,3 +42,18 @@ No supported findings.
 
 ### Uncertain assessments
 The first baseline had a tools-page Unicode URL expectation failure with PHP intl absent, before application changes. Installing the existing optional host capability and rerunning is environment recovery, not a feature dependency or application patch. Keep original failure and final rerun evidence distinct. Stage 1 includes the most wiring; if its implementation cannot remain atomic, split it before code changes while preserving its stable estimate history.
+
+
+## 2026-12-26: Step 4 / Stage 1
+*— orange · 2026-12-26 UTC*
+
+### Necessary/useful instructions
+- Approved Step 3 contents were committed and verified as 08fa5b98d before implementation setup; source edits began after creating the summary and reaffirming cycle estimate 0.45.
+- Reusing the existing metadata, stale-marker, target-fetch and eligibility components kept the new snapshot query independent of bulk viewer-tag memoization and left global compatible-stale reads unchanged.
+- Smoke checks caught a new fixture INSERT without explicit columns; corrected it, with LikeStateTest plus SqlInsertColumnsTest then 5/5 passed. The first focused run also caught an incorrect fixture cleanup helper; the existing method is remove().
+
+### Redundant/unnecessary instructions
+No supported findings.
+
+### Uncertain assessments
+The new route uses a transaction to read metadata, target and like state in one database snapshot. This is not a linearizable write receipt; concurrent later changes remain possible. End-to-end HTTP recovery and lifecycle evidence remain pending later stages.
