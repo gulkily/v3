@@ -57,3 +57,18 @@ No supported findings.
 
 ### Uncertain assessments
 The new route uses a transaction to read metadata, target and like state in one database snapshot. This is not a linearizable write receipt; concurrent later changes remain possible. End-to-end HTTP recovery and lifecycle evidence remain pending later stages.
+
+
+## 2026-12-26: Stage 2 integration checks
+*— orange · 2026-12-26 UTC*
+
+### Necessary/useful instructions
+- Target fetch inspection found fetchThread does not itself filter a hidden root. The read-only route now also requires the root post fetch to succeed, without changing existing read policies elsewhere.
+- Real HTTP testing found the generic non-GET page gate intercepted the new route's method response, and sendText expects list-form header strings. Moving only the new dispatch before that gate and supplying `Allow: GET` fixes the API response. Public GET through FrontController succeeds with no hint/session; no-store and text/plain checked.
+- Fixture cleanup must unlink directory symlinks before RebuildHistoryFixture::remove(); it does not follow their targets, but rmdir on a link warns. Test cleanup corrected without changing shared helpers.
+
+### Redundant/unnecessary instructions
+No supported findings.
+
+### Uncertain assessments
+Public and restricted-target tests use local fixtures, not deployment evidence. Lifecycle, signature/counting policy, real signed-write retries and reaction retraction still belong to later stages.

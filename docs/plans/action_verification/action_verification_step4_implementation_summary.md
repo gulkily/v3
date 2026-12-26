@@ -13,7 +13,7 @@ Approved planning commits: 397fb4c75, 12f256734, 08fa5b98d (contents verified be
 ## Stage status
 
 1. Thread read route: complete; original estimate 0.12.
-2. Post scope: pending; original estimate 0.06.
+2. Post scope: complete; original estimate 0.06.
 3. Lifecycle/rebuild parity: pending; original estimate 0.10.
 4. Real local HTTP signed-write/retry/retraction journey: pending; original estimate 0.10.
 5. Documentation and review handoff: pending; original estimate 0.06.
@@ -31,5 +31,13 @@ Baseline: 541/541 smoke plus affected projection/retraction tests passed after h
 Passed: `./v3 test LikeStateTest` (3/3); initial smoke plus focused run 543/544 caught a fixture INSERT-column convention, corrected and focused 5/5 passed; final `./v3 test --smoke LikeStateTest ReadModelSignalEligibilityTest ViewerTagLookupParityTest ReactionRetractionTest` **544/544** passed. Logs `/home/user/store/zenmemes-test-1/action-verification-stage1.log` (original failure) and `action-verification-stage1-final.log` (passing). Syntax checks and `git diff --check` passed. Indexed lookup plan uses SEARCH with INDEX; tests show uncached updates, strict scalar validation, recorded/counted thread state, target errors, discovery and route-local HEAD-mismatch refusal while ordinary get_thread still reads the compatible projection.
 
 Omissions/pending: full suite not run; real HTTP/cache headers, post isolation, legacy/eligibility/rebuild/retraction matrix and recovery remain assigned to subsequent stages. No production acceptance claim. Documentation/concept updates owned by Stage 5. Reviewed intended source/test/summary/debug changes only before Stage 1 commit.
+
+## Stage 2 evidence and retrospective
+
+2026-12-26, scope unchanged. Retrospective stage-work assessment: 0.06 (original retained; exposed single orange rater, measured labor unknown). The same route now selects post-reactions for post scope, never substitutes root-post/thread state, and requires a readable/nonretracted target. Existing fetchThread does not filter hidden roots, so the route also checks its root through the existing post-fetch closure. Existing APIs and write/count policies unchanged.
+
+Passed: focused `./v3 test LikeStateTest LikeStateHttpTest` 5/5; smoke plus these and affected projection/retraction suites **546/546** (`/home/user/store/zenmemes-test-1/action-verification-stage2.log`). The new HTTP test uses FrontendTestServer and the real FrontController, no cookie/session; validates thread/root-post/reply isolation, unknown canonical identity, no-store/text/plain, and POST 405 with Allow. HTTP testing exposed the generic non-GET gate before dispatch and list-form sendText headers; both corrected and replayed. Initial fixture cleanup warnings corrected by unlinking directory symlinks before remove(). Focused tests cover missing/hidden/retracted target responses with no like-state fields. `git diff --check` passed; intended diff reviewed before commit.
+
+Pending: lifecycle/rebuild/retraction and signed-write recovery stages; full suite not run, production unverified. No UI changes, so visual/browser/theme checks are inapplicable. Shared guidance/concept changes remain owned by Stage 5.
 
 *— orange · 2026-12-26 UTC*

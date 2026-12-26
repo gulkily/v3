@@ -173,14 +173,14 @@ final class ApiTextController
     {
         $headers = $this->routeServices->noStoreHeaders();
         if ($method !== 'GET') {
-            $this->routeServices->sendText("method not allowed\n", 405, $headers + ['Allow' => 'GET']);
+            $this->routeServices->sendText("method not allowed\n", 405, [...$headers, 'Allow: GET']);
             return;
         }
         $identity = $query['identity_id'] ?? null;
         $kind = $query['target_kind'] ?? null;
         $target = $query['target_id'] ?? null;
         if (!is_string($identity) || preg_match('/^openpgp:[a-f0-9]{40}$/D', $identity) !== 1
-            || !is_string($kind) || $kind !== 'thread'
+            || !is_string($kind) || !in_array($kind, ['thread', 'post'], true)
             || !is_string($target) || $target === '' || strlen($target) > 256
             || preg_match('/[\x00-\x20\x7f]/', $target) === 1) {
             $this->routeServices->sendText("invalid identity_id, target_kind or target_id\n", 400, $headers);
@@ -193,8 +193,11 @@ final class ApiTextController
                 $this->routeServices->sendText("like state unavailable; retry the read before retrying a saved write\n", 503, $headers);
                 return;
             }
-            $targetRow = ($this->fetchThread)($target);
-            if ($targetRow === null || self::retractedValue($targetRow) === 'yes') {
+            $targetRow = $kind === 'thread' ? ($this->fetchThread)($target) : ($this->fetchPost)($target);
+            // A thread's root must also be readable; fetchThread itself does not filter hidden roots.
+            $visiblePost = $kind === 'thread' ? ($this->fetchPost)($target) : $targetRow;
+            if ($targetRow === null || $visiblePost === null || self::retractedValue($targetRow) === 'yes'
+                || self::retractedValue($visiblePost) === 'yes') {
                 $this->routeServices->sendText("target not found\n", 404, $headers);
                 return;
             }

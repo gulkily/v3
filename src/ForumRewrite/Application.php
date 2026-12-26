@@ -822,6 +822,11 @@ final class Application
             return;
         }
 
+        if ($path === '/api/get_like_state') {
+            $this->apiTextController()->getLikeState($method, $query);
+            return;
+        }
+
         if ($method !== 'GET') {
             $this->sendHtml(
                 $this->renderMessagePage(
@@ -1528,11 +1533,6 @@ final class Application
 
         if ($path === '/api/get_thread') {
             $this->apiTextController()->getThread((string) ($query['thread_id'] ?? ''), ($query['include_authors'] ?? '') === '1');
-            return;
-        }
-
-        if ($path === '/api/get_like_state') {
-            $this->apiTextController()->getLikeState($method, $query);
             return;
         }
 
