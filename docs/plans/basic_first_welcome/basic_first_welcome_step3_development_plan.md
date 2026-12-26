@@ -8,7 +8,7 @@ Effort study: `railspike-effort` / `v3/basic_first_welcome`; host ledger [basic_
 Extended estimates: enabled
 **Cycle estimate: 0.55** (reaffirmed)
 Storage changes: none
-Status: Step 3 written 2026-12-26; awaiting approval
+Status: Step 3 approved 2026-12-26 ("approved step 3")
 
 ## Completion Contract
 

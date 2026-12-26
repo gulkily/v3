@@ -56,3 +56,8 @@
 - Discovery: `/api/version` answers before the read model, so it cannot show a rebuild. Stage 3 checks `/api/read_model_status` first. This corrects a detail of Step 2, not its scope.
 - Discovery: `authenticateInPlace()` does not need the layout's state node.
 - Uncertainty: `/api/read_model_status` during a rebuild was not run.
+
+## 2026-12-26 UTC — Step 3 approval
+*— Claude · 2026-12-26 UTC · Model: claude-opus-5-6*
+
+- Approval: "approved step 3" from the maintainer.
