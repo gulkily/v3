@@ -23,3 +23,8 @@
 - Sources: `docs/concepts/viewer_session.md`, `docs/concepts/sign_in_readout.md`, `key_bootstrap.js`, `diagnostics.js`, `PRINCIPLES.md` (URLs, basic reading and posting).
 - Tension: on 2026-11-30 the maintainer wanted the page to upgrade "immediately"; now everyone sees it with a confirmation. Asked as open question 1.
 - Uncertainty: `private_site_auth.js` and `key_bootstrap.js` were not traced for use outside the full layout.
+
+## 2026-12-26 UTC — Step 1 comment
+*— Claude · 2026-12-26 UTC · Model: claude-opus-5-6*
+
+- Review comment on open question 2: "installed app ... open question". Read as: keep it open, do not assume `/home/`. The suggestion was removed from the plan.

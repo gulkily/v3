@@ -147,7 +147,7 @@ The page starts with the connection line in plain HTML. Each later line appears 
 ## Open questions
 
 1. When every check passes, does the page go on to `/home/` by itself, or wait for Enter? Suggested: it shows the good result for about a second, then goes on. It always waits when there is a problem.
-2. Does the installed app open on the welcome page too? Suggested: no, it opens at `/home/`, because a quick launch matters most there.
+2. Does the installed app open on the welcome page too? Open; the maintainer kept it open on 2026-12-26. Opening at `/home/` launches faster. Opening on the welcome page gives the app the same check and session refresh. It must be decided before the flag is turned on for a site with installed apps, because they start at `/`.
 
 Answered 2026-12-26: `/home/` and `/welcome/` are the addresses; every browser sees the welcome page; IE7 and IE8 are included, with separate tests.
 
