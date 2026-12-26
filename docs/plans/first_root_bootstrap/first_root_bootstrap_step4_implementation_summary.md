@@ -90,3 +90,29 @@ Branch `feat/first-root-bootstrap`, from `docs/first-root-bootstrap-step1` (`10b
 - Estimate details (extended mode only): original scope as in Step 3; unchanged. The feared name prompt didn't occur.
 
 *— Claude · 2026-12-26 UTC · Model: claude-opus-5-5 (configured; serving model unverified)*
+
+## Stage 4 - End-to-end check and concepts
+
+**Original estimate: 0.15**
+**Retrospective stage-work assessment: 0.15**
+
+- Changes:
+  - `tests/browser/first_operator.mjs` (new): a seed-only copy served by `php -S public/router.php` with `V3_DEV_LOG=1`.
+    - Checks: the welcome, the click, the seed record on disk, and the done link to the root page.
+    - After a reload: done still shows, the button is gone, and the root page serves 200.
+    - A second browser sees no step, and its claim gets 409.
+  - `tests/Support/first_operator_browser_fixture.php` (new): makes the copy through `SeedOnlyCopy` and prints the server environment.
+  - Concepts:
+    - `fresh_install_welcome.md`: a First operator paragraph, the first step in the Scenario, the hidden-item note in Boundary, and sources.
+    - `operator_grant.md`: the first operator comes from the welcome as a plain seed.
+    - `local_development_import.md`: the guard covers `become_operator`.
+- Verification:
+  - `node tests/browser/first_operator.mjs`, three runs after `npm install`: passed each time.
+  - `./v3 test --smoke FirstOperatorTest FreshLocalCopyTest LocalDevelopmentImportTest`: 544 run, 544 passed. `./v3 test BoardListTest` (covers `/start/`, which shares the template): 22 run, 22 passed. Full suite not run.
+  - The local links in `fresh_install_welcome.md` resolve.
+  - Final diff review: 13 product, test and concept files against `8dd7781f8`. No new writer, guard or key path; one seed-only fixture shared by the three new tests. No read-model change.
+- Notes:
+  - Like the other `tests/browser/` scripts, this one isn't run by `./v3 test` (CONTRIBUTING, Browser tests).
+- Estimate details (extended mode only): original scope as in Step 3; unchanged.
+
+*— Claude · 2026-12-26 UTC · Model: claude-opus-5-5 (configured; serving model unverified)*
