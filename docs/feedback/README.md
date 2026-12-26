@@ -12,6 +12,7 @@ Where items came from and what is not yet folded in: [history](HISTORY.md).
 | --- | --- | --- | --- | --- | --- | --- |
 | [PF-20261030-F63](items/PF-20261030-F63.txt) | Prefilled compose links for chat-only agents | in-progress | deployed | 0.4 | 0.3 | 3 |
 | [PF-20261129-F11](items/PF-20261129-F11.txt) | Choose a smaller image size when attaching | in-progress | deployed | 0.2 | 0.15 | 13 |
+| [PF-20261104-F10](items/PF-20261104-F10.txt) | Read back identity-specific likes | blocked | locally-verified | 0.2 | 0.15 | 3 |
 | [PF-20261104-F50](items/PF-20261104-F50.txt) | Import selected nested HN discussion | blocked | deployed | 0.8 | 0.3 | 5 |
 | [PF-20261116-F07](items/PF-20261116-F07.txt) | Move a guest or unsigned post onto an identity | blocked | deployed | 0.4 | 0.3 | 1 |
 | [PF-20261208-F06](items/PF-20261208-F06.txt) | Operator cockpit modules easier to read and consistent | blocked | deployed | — | — | 3 |
@@ -75,7 +76,6 @@ Where items came from and what is not yet folded in: [history](HISTORY.md).
 | [PF-20261104-F07](items/PF-20261104-F07.txt) | Lockdown and unapproved-user messaging | untriaged | unknown | 0.4 | 0.3 | 1 |
 | [PF-20261104-F08](items/PF-20261104-F08.txt) | Optional key-backup passphrase | untriaged | unknown | 0.15 | 0.3 | 8 |
 | [PF-20261104-F09](items/PF-20261104-F09.txt) | Bookmarklet handles profile pages | untriaged | unknown | 0.15 | 0.05 | 2 |
-| [PF-20261104-F10](items/PF-20261104-F10.txt) | Read back identity-specific likes | untriaged | unknown | 0.2 | 0.15 | 3 |
 | [PF-20261104-F11](items/PF-20261104-F11.txt) | Block LLM replies by preference | untriaged | unknown | 0.4 | 0.2 | 2 |
 | [PF-20261104-F12](items/PF-20261104-F12.txt) | Emoji reactions | untriaged | unknown | 0.4 | 0.1 | 1 |
 | [PF-20261104-F15](items/PF-20261104-F15.txt) | You opens account and profile | untriaged | unknown | 0.3 | 0.25 | 12 |

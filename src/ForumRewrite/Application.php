@@ -822,6 +822,11 @@ final class Application
             return;
         }
 
+        if ($path === '/api/get_like_state') {
+            $this->apiTextController()->getLikeState($method, $query);
+            return;
+        }
+
         if ($method !== 'GET') {
             $this->sendHtml(
                 $this->renderMessagePage(
@@ -3284,7 +3289,7 @@ final class Application
             '/messages', '/messages/', '/messages/inbox', '/messages/sent', '/api/private_messages/conversation', '/api/private_messages/conversations', '/api/private_messages/unread', '/api/private_messages/read',
             '/account', '/account/', '/account/key', '/account/key/', '/account/key/share', '/account/sign-in', '/account/sign-in/', '/invites', '/invites/',
             '/api', '/api/', '/api/version', '/api/report_thread', '/api/list_index', '/api/search', '/api/checkin',
-            '/api/get_thread', '/api/get_post', '/api/get_profile', '/api/get_username', '/api/get_username_claim_cta', '/api/pending_keys',
+            '/api/get_thread', '/api/get_post', '/api/get_like_state', '/api/get_profile', '/api/get_username', '/api/get_username_claim_cta', '/api/pending_keys',
             '/api/read_model_status', '/api/set_identity_hint', '/api/clear_identity',
             '/api/auth_challenge', '/api/authenticate_identity', '/api/auth_status', '/api/sign_in_readout', '/api/create_thread', '/api/create_quote',
             '/api/key_bootstrap_status', '/api/prepare_key_bootstrap', '/api/finalize_key_bootstrap',
@@ -3467,6 +3472,13 @@ final class Application
             \ForumRewrite\Support\SourceRepository::fromProjectRoot($this->projectRoot),
             $this->authenticatedViewerProfile(...),
             $this->fetchProfileByIdentityId(...),
+            function (PDO $pdo): bool {
+                $metadata = ReadModelMetadata::readMetadata($pdo);
+                return !$this->staleMarker()->exists()
+                    && ($metadata['repository_root'] ?? null) === $this->repositoryRoot
+                    && ReadModelMetadata::hasExpectedSchemaIdentity($metadata)
+                    && ($metadata['repository_head'] ?? null) === ReadModelMetadata::repositoryHead($this->repositoryRoot);
+            },
         );
     }
 
