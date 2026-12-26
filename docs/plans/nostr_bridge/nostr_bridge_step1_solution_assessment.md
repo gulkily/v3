@@ -1,6 +1,6 @@
 > **Feature plan:** [Step 1](./nostr_bridge_step1_solution_assessment.md) · [Step 2](./nostr_bridge_step2_feature_description.md) · [Step 3](./nostr_bridge_step3_development_plan.md) · [Step 4](./nostr_bridge_step4_implementation_summary.md)
 
-Status: Step 1 written 2026-11-22; awaiting approval (brought to main from branch `plans/nostr-bridge` on 2026-12-13)
+Status: Step 1 written 2026-11-22, revised 2026-12-26; parked until `v3/outside_key_sign_in` ships
 
 Cycle: `v3/nostr_bridge`. Background: [the Nostr relay debate and how v3 answers it](../../product/nostr_relay_debate_and_v3.md). Sibling list: [Nostr strengths checklist](../nostr_strengths_checklist.md).
 
@@ -24,6 +24,20 @@ Give a v3 community some of Nostr's reach. The Git repository stays the record. 
 
 - **Out:** posts made on a v3 site also appear on Nostr relays.
 - **In:** a person's Nostr key means something on a v3 site.
+
+## Revised direction — 2026-12-26
+
+[Signing in with an outside key](../outside_key_sign_in/outside_key_sign_in_step1_solution_assessment.md) comes first, with MetaMask. A Nostr key then becomes the second kind of outside key, which replaces Option A below. Option B, sending posts to Nostr, follows from there. The options below are kept as written.
+
+Changes for whoever resumes this cycle:
+
+- **GMP is no longer needed.** Plain PHP checked wallet signatures in about 60 ms each without it. Nostr uses the same curve, so its check should cost about the same; that is not tested. This settles the first open question, and every clone could check link records.
+- **Give the link a use on Nostr.** The site can serve Nostr's standard name lookup (NIP-05), so a member can use `name@zenmemes.com` in Nostr apps. This needs a rule for usernames that Nostr doesn't allow. Only approved members get one, because the name vouches for them.
+- **Replacing a key.** A member unlinks a lost or stolen Nostr key and links a new one. The profile shows only the current one.
+- **People without a Nostr key.** The button appears only when a signer is detected. Making a Nostr key in the browser is a later choice. It would change the rule below that the key stays in a signer.
+- **Why this is wanted.** People ask Ilya about Nostr, and he wants a true, useful answer. If they ask for more than sign-in, Option B is next. A tool that saves someone's Nostr posts as text files is a separate idea from the same chat.
+
+*— Revised by Claude · 2026-12-26 UTC · Model: claude-opus-5-6*
 
 ## Problem
 

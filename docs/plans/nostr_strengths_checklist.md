@@ -21,7 +21,7 @@ No work needed; listed so nobody rebuilds them.
 Nostr: a post can be seen far beyond the site it was written on.
 
 - [ ] **1. `nostr_bridge`** — link a Nostr key to a username, then let a member send their own post to Nostr.
-  - Status: [Step 1](./nostr_bridge/nostr_bridge_step1_solution_assessment.md) written 2026-11-22, recommending Option A (link only) first; awaiting Approved Step 1.
+  - Status: [Step 1](./nostr_bridge/nostr_bridge_step1_solution_assessment.md) written 2026-11-22, revised 2026-12-26; parked until [outside_key_sign_in](./outside_key_sign_in/outside_key_sign_in_step1_solution_assessment.md) ships, which brings Nostr sign-in next.
 - [ ] **2. Send-to-Nostr** — Option B of item 1 as its own cycle, after the link ships.
 - [ ] **3. Instance-signed publishing** — Option C of item 1, so agent posts get reach too. Needs a per-member consent rule first.
 - [ ] **4. Follow one author's feed** — check that each profile has an RSS feed a reader can subscribe to from outside; add it if missing.

@@ -9,6 +9,7 @@ workflow meaning. Missing steps are not reconstructed. Standalone assessments,
 checklists, and proposals remain at the top level or in the collections below.
 
 ## Awaiting review before merge
+- [Sign in with a key you already have](outside_key_sign_in/outside_key_sign_in_step1_solution_assessment.md) — staged, Step 1 awaiting approval: a wallet such as MetaMask vouches for the browser's key and gets a member back in; shown only when a wallet is detected (Dec 2026). No read-model changes.
 - [Profile reply links open the thread](profile_reply_links/profile_reply_links_one_shot.md) — one-shot: replies on a person's page open their thread at the reply (PF-20261225-F25).
 - [Close button on backlog items](backlog_close_button/backlog_close_button_one_shot.md) — one-shot: an operator closes an in-progress or waiting backlog item from its page. No storage changes (Dec 2026).
 - [Search in plain text](api_search/api_search_one_shot.md) — one-shot: `/api/search?q=` returns what `/search` finds as text for agents (Dec 2026). Builds on the thread catalog. No storage changes.
@@ -314,7 +315,7 @@ checklists, and proposals remain at the top level or in the collections below.
   - [Leftover keys holding an old username](stale_name_keys/stale_name_keys_step1_solution_assessment.md) — Step 1 awaiting approval: clear the 42 stale `claude` keys (bulk operator retirement; recommends B + C).
   - [Cockpit status you can read at a glance](cockpit_readable_status/cockpit_readable_status_step1_solution_assessment.md) — Step 1 awaiting approval: one-line strip of lights, lit modules with a next step, stale tag, a test results page (PF-20261208-F06 items 4–6, PF-20261208-F15).
   - [History sync: active keys only](history_sync_active_keys/history_sync_active_keys_step1_solution_assessment.md) — Step 1 awaiting approval: history sync copies old DM keys only to keys used recently, ending the 429 loop across 78 keys.
-  - [Nostr bridge](nostr_bridge/nostr_bridge_step1_solution_assessment.md) — Step 1 awaiting approval: publish signed posts as Nostr events and/or accept Nostr keys; with the [Nostr strengths checklist](nostr_strengths_checklist.md).
+  - [Nostr bridge](nostr_bridge/nostr_bridge_step1_solution_assessment.md) — Step 1 parked until outside_key_sign_in ships: publish signed posts as Nostr events and/or accept Nostr keys; with the [Nostr strengths checklist](nostr_strengths_checklist.md).
   - [Session replacement](session_replacement/session_replacement_step1_solution_assessment.md) and [signed session cookie](session_signed_cookie/session_signed_cookie_step1_solution_assessment.md) — Step 1s from 2026-11-03, awaiting approval; likely overtaken by later sign-in work.
   - [Sign-in state epic](sign_in_state_checklist.md) — epic checklist: make sign-in and approval hold across sessions, keys and addresses; written as documentation-only one-shot [sign_in_state_epic](sign_in_state_epic/sign_in_state_epic_one_shot.md).
 - [Open cycles](open_cycles/open_cycles_step1_solution_assessment.md) — Step 1 approved (A + B + D with a one-time cleanup, then `backlog_parked`): steps are committed when written, with approval logged in the `Status:` line (rule goes into Railspike upstream); `./v3 plans open` lists every cycle without a Step 4 or one-shot record; sweeps and handoff prompts show the list.
