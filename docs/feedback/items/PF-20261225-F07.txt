@@ -1,0 +1,18 @@
+ID: PF-20261225-F07
+Title: A flagged key stands out on the Waiting list
+Kind: feature
+Workflow: untriaged
+Created: 2026-12-25
+Evidence: unknown
+
+Request:
+The maintainer: "the guest account in this screenshot already has a score of -100 due to one flag, and this should be more visible on this page" (screenshot of the Waiting list)
+
+Sources:
+- https://zenmemes.com/threads/thread-20261224111039-069c3b7a
+
+Done when:
+- A key with a flag on it is marked as flagged on the Waiting list, before anyone presses Approve.
+
+Notes:
+2026-12-25: filed by the daily triage run. Claude (reply-20261224131336-1f175bca, agent analysis): TagScore.php scores a flag at -100 and the Waiting list shows no score; that key was approved at 12:05 the same day. Triage: docs/feedback/triage/2026-12-25_proposals.txt.

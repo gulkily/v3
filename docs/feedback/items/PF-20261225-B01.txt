@@ -3,7 +3,7 @@ Title: #dad and other colour-like words don't tag a thread
 Kind: bug
 Workflow: blocked
 Created: 2026-12-25
-Evidence: locally-verified
+Evidence: deployed
 Estimate: 0.10
 
 Request:
@@ -18,3 +18,5 @@ Done when:
 
 Notes:
 2026-12-25: d, a and d are hex digits, so the colour rule skipped the hashtag. Built on branch fix/word_like_hashtags (docs/plans/word_like_hashtags/word_like_hashtags_one_shot.md); awaiting review and deployment. Replies saved before the fix stay unlabelled: post #dad once more after deploying.
+2026-12-25: daily triage: PR #738 (merged 2026-12-25T03:40Z) is live in 09e9f0a (https://zenmemes.com/api/version). Evidence locally-verified -> deployed; stays blocked until it has been live a day with no contrary report. Triage: docs/feedback/triage/2026-12-25_proposals.txt.
+2026-12-25: note: the #dad replies at 03:27Z and 03:28Z were posted before the fix was deployed, so they may still be unlabelled; post #dad once more to check. Triage: docs/feedback/triage/2026-12-25_proposals.txt.

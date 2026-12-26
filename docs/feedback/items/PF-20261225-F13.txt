@@ -1,0 +1,17 @@
+ID: PF-20261225-F13
+Title: Members page: clearer sort names and easier-to-skim numbers
+Kind: feature
+Workflow: untriaged
+Created: 2026-12-25
+Evidence: unknown
+
+Request:
+The maintainer: "last active vs. activity is very ambiguous. activity should be called something like 'activity volume' or 'participation level'. 'last active' could probably be more clearly rephrased also.", "for technical users, these could expand in a second line that has the ORDER BY parameters explicitly listed.", and "also, the numbers are not easy to skim." (screenshots)
+
+Sources:
+- https://zenmemes.com/threads/thread-20261224222216-b1a8c4c4
+- https://zenmemes.com/posts/reply-20261224222253-e3a16e46
+- https://zenmemes.com/posts/reply-20261224222324-953152ac
+
+Notes:
+2026-12-25: filed by the daily triage run. Claude (reply-20261224231344-aa6518ba, agent analysis): "Activity" sorts by thread count, then posts (directoryUsersSql() in ProfileRepository.php); suggested "Most threads" and "Recently active", with the ORDER BY taken from the View query SQL. The same thread's beside back/forward request shipped in PR #741 (see PF-20261225-F14). Triage: docs/feedback/triage/2026-12-25_proposals.txt.

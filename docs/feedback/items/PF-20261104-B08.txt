@@ -12,8 +12,10 @@ Agent first-hand source check reports a one-year theme-hint cookie, contradictin
 
 Sources:
 - https://zenmemes.com/posts/reply-20261102153713-f0b09d86
+- https://zenmemes.com/posts/reply-20261224113820-48869580
 
 Notes:
 Request concerns the notice post, not a request to add a banner or alter cookies. Older/current notice post is context.
 Intake: docs/feedback/triage/2026-11-04_proposals.txt (approved by maintainer 2026-11-04). Local snapshot review only; reported runtime/device conditions were not replayed.
 Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only; impact awaits the maintainer): effort 0.03, impact 0.2. Cookie notice accuracy; trust.
+2026-12-25: attach. The maintainer on the notice thread: "please move this to next step, clear out of backlog." Claude (reply-20261224221355-f00530f2, agent analysis) listed every cookie the code sets at fe83559 (session, identity_hint, theme-hint, layer-hint, forum_clear_compose_draft, v3_saved_copy) and suggested a replacement line. The notice is a post, so the fix is a new version of that post rather than a code change. Triage: docs/feedback/triage/2026-12-25_proposals.txt.
