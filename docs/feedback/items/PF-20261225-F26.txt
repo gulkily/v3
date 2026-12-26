@@ -1,0 +1,23 @@
+ID: PF-20261225-F26
+Title: Add a local file with one command (./v3 add-file)
+Kind: feature
+Workflow: untriaged
+Created: 2026-12-25
+Evidence: unknown
+
+Request:
+The maintainer: "i want to go from 0 to `./v3 add-file ~/Downloads/example.mp3`", and then "with optional text content, perhaps, idk." Asked while looking for the easiest way to add an image or audio file (later video) to a local v3 from the console.
+
+Sources:
+- Session: Claude session with the maintainer, 2026-12-25, adding image and audio files to a local v3 from the console
+
+Done when:
+On a fresh clone with no other setup, `./v3 add-file ~/Downloads/example.mp3` creates a local post with the recording attached and prints its URL, and the recording plays there once `./v3 start` is running.
+The same command takes a JPEG or PNG image.
+A file it can't take (video for now, another format, too long or too large) is refused with a short message, and nothing is posted.
+
+Notes:
+2026-12-25: today this takes several steps, checked on a fresh clone at d806931: start with FORUM_IMAGE_CONTENT_ENABLED and FORUM_AUDIO_CONTENT_ENABLED on (both off by default), post once to make a key, ./v3 approve that key, then post. Images then work with quill.py --image. Quill has no --audio (docs/concepts/audio_attachment.md lists it as not yet), so audio needs a PHP one-liner that calls AudioStore::put and prints the Audio-v1 line for the post body; the post was accepted and the file was served.
+Text: a file shows on the site only through a post, a text record whose body carries the Image-v1 or Audio-v1 line. There is no page of stored files apart from posts. A post whose body was only the Audio-v1 line was accepted, so text can be optional in the record format; quill.py --image with an empty body file stops at "Body is required."
+Found on the way: PHP's default upload_max_filesize (2 MB) refused a 3.6 MB MP3 upload, and ./v3 start does not raise it. Writing to the store directly avoids this, but the browser composer on a local install still hits it. Also, /api/create_signed_post accepted a post with an Audio-v1 line whose file was not in the store.
+Open: whether to offer optional text at all and how it is passed, whether the server must be running, which key signs, whether the command may turn the attachment flags on for a local install, and the default title (the file name, perhaps). Related: PF-20261130-F09 (first root user on a local install).
