@@ -1521,16 +1521,16 @@ CODE;
         assertSame($incremental, $columns());
 
         $application = new Application(dirname(__DIR__), $repositoryRoot, $databasePath, $artifactRoot);
-        assertStringContains('📅 2026-11-10 – 2026-11-12 at 19:00</span>', $this->renderMethod($application, 'GET', '/threads/' . rawurlencode($span['thread_id'])));
+        assertStringContains('event-block__date">2026-11-10 – 2026-11-12 at 19:00</span>', $this->renderMethod($application, 'GET', '/threads/' . rawurlencode($span['thread_id'])));
         // A one-day event renders exactly as it did before the end date existed.
-        assertStringContains('<span class="event-block__date">📅 2026-11-10 at 19:00</span>', $this->renderMethod($application, 'GET', '/threads/' . rawurlencode($single['thread_id'])));
+        assertStringContains('<span class="event-block__date">2026-11-10 at 19:00</span>', $this->renderMethod($application, 'GET', '/threads/' . rawurlencode($single['thread_id'])));
 
         $pdo = new PDO('sqlite:' . $databasePath);
         $pdo->exec('ALTER TABLE threads DROP COLUMN event_end_date');
         $pdo->exec("UPDATE metadata SET value = '48' WHERE key = 'schema_version'");
         $pdo = null;
         $application = new Application(dirname(__DIR__), $repositoryRoot, $databasePath, $artifactRoot);
-        assertStringContains('📅 2026-11-10 – 2026-11-12 at 19:00</span>', $this->renderMethod($application, 'GET', '/threads/' . rawurlencode($span['thread_id'])));
+        assertStringContains('event-block__date">2026-11-10 – 2026-11-12 at 19:00</span>', $this->renderMethod($application, 'GET', '/threads/' . rawurlencode($span['thread_id'])));
         $pdo = new PDO('sqlite:' . $databasePath);
         assertSame(ReadModelMetadata::SCHEMA_VERSION, $pdo->query("SELECT value FROM metadata WHERE key = 'schema_version'")->fetchColumn());
         assertSame($incremental, $columns());
@@ -4363,7 +4363,7 @@ NODE;
 
         assertSame('ok', $finalized['status']);
         $threadPage = $this->renderMethod($application, 'GET', '/threads/' . rawurlencode((string) $prepared['thread_id']));
-        assertStringContains('event-block__date">📅 2026-11-14 at 19:30', $threadPage);
+        assertStringContains('event-block__date">2026-11-14 at 19:30', $threadPage);
         assertStringContains('MIT Media Lab, E14', $threadPage);
         assertStringContains('https://example.test/cypher-night', $threadPage);
     }

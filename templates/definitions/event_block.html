@@ -13,7 +13,7 @@
 {% endif %}
 {% if eventSupportEnabled and eventDate != '' %}
 <p class="event-block" data-event-block>
-  <span class="event-block__date">📅 {{ eventDate }}{% if eventEndDate != '' %} – {{ eventEndDate }}{% endif %}{% if eventTime != '' %} at {{ eventTime }}{% endif %}</span>
+  <span class="event-block__date">{{ eventDate }}{% if eventEndDate != '' %} – {{ eventEndDate }}{% endif %}{% if eventTime != '' %} at {{ eventTime }}{% endif %}</span>
 {% if eventWhen != '' %}
   <span class="event-block__when"> · “{{ eventWhen }}”</span>
 {% endif %}

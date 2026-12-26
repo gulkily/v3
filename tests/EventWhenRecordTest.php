@@ -107,7 +107,7 @@ final class EventWhenRecordTest
 
         $threadId = (string) (new PDO('sqlite:' . $database))->query("SELECT root_post_id FROM threads WHERE subject = 'Games night'")->fetchColumn();
         $page = $this->get($application, '/threads/' . rawurlencode($threadId));
-        eventWhenAssertContains('📅 2027-01-08 at 19:00</span>', $page);
+        eventWhenAssertContains('event-block__date">2027-01-08 at 19:00</span>', $page);
         eventWhenAssertContains('<span class="event-block__when"> · “Friday 7pm”</span>', $page);
         eventWhenAssertContains('event-block__when', $this->get($application, '/calendar/2027-01-08') . $this->get($application, '/threads/?view=all'));
 
@@ -156,7 +156,7 @@ final class EventWhenRecordTest
         file_put_contents($root . '/records/instance/feature-flags.txt', "Schema: site-feature-flags-v1\n\nFORUM_EVENT_SUPPORT_ENABLED: true\nFORUM_EVENT_WHEN_ENABLED: false\n");
         $threadId = (string) (new PDO('sqlite:' . $root . '.sqlite3'))->query("SELECT root_post_id FROM threads WHERE subject = 'Games night'")->fetchColumn();
         $page = $this->get(new Application(dirname(__DIR__), $root, $root . '.sqlite3', $root . '-public'), '/threads/' . rawurlencode($threadId));
-        eventWhenAssertContains('📅 2027-01-08</span>', $page);
+        eventWhenAssertContains('event-block__date">2027-01-08</span>', $page);
         eventWhenAssertSame(false, str_contains($page, 'event-block__when'));
     }
 

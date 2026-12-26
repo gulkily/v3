@@ -10,7 +10,7 @@
 <?php endif; ?>
 <?php if ((RD::truthy(($eventSupportEnabled ?? null)) && ($eventDate !== ''))): ?>
 <p class="event-block" data-event-block>
-  <span class="event-block__date">📅 <?= $e($eventDate) ?><?php if (($eventEndDate !== '')): ?> – <?= $e($eventEndDate) ?><?php endif; ?><?php if (($eventTime !== '')): ?> at <?= $e($eventTime) ?><?php endif; ?></span>
+  <span class="event-block__date"><?= $e($eventDate) ?><?php if (($eventEndDate !== '')): ?> – <?= $e($eventEndDate) ?><?php endif; ?><?php if (($eventTime !== '')): ?> at <?= $e($eventTime) ?><?php endif; ?></span>
 <?php if (($eventWhen !== '')): ?>
   <span class="event-block__when"> · “<?= $e($eventWhen) ?>”</span>
 <?php endif; ?>

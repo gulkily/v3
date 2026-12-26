@@ -23,7 +23,7 @@
       l_eventWhen = rd.s(rd.get(v, "thread", "event_when"));
     }
     if ((rd.truthy(rd.get(v, "eventSupportEnabled")) && (l_eventDate !== ""))) {
-      out += "<p class=\"event-block\" data-event-block>\n  <span class=\"event-block__date\">📅 ";
+      out += "<p class=\"event-block\" data-event-block>\n  <span class=\"event-block__date\">";
       out += rd.e(l_eventDate);
       if ((l_eventEndDate !== "")) {
         out += " – ";

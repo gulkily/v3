@@ -1041,3 +1041,4 @@ and repair its navigation and affected references. See the
 - [Quieter message form](message_form_quiet/message_form_quiet_one_shot.md) — one-shot: the message card on a profile drops the "Message" label and the "Only you and … can read these" line (over-verbalization data point).
 - [Plain browser check page](browser_check_plain/browser_check_plain_one_shot.md) — one-shot: `/diagnostics/` drops the site stylesheet and card for plain unformatted HTML, like Pollyanna's jstest1.
 - [ZenMemes calendar starts on Monday](zenmemes_monday_first/zenmemes_monday_first_one_shot.md) — one-shot: the zenmemes profile sets `calendarWeekStart` to Monday; a person's own choice in Preferences still wins.
+- [Events show their date without a calendar emoji](event_calendar_emoji/event_calendar_emoji_one_shot.md) — one-shot: the event block drops the 📅, which an iPhone draws as "JUL 17" (PF-20261225-B09).
