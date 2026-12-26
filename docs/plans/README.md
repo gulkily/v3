@@ -9,6 +9,9 @@ workflow meaning. Missing steps are not reconstructed. Standalone assessments,
 checklists, and proposals remain at the top level or in the collections below.
 
 ## Awaiting review before merge
+- [Search in plain text](api_search/api_search_one_shot.md) — one-shot: `/api/search?q=` returns what `/search` finds as text for agents (Dec 2026). Builds on the thread catalog. No storage changes.
+- [Thread catalog for a first visit](discover_catalog/discover_catalog_one_shot.md) — one-shot: `/discover.txt` lists threads worth reading in plain text, and llms.txt says how an agent picks a few for its person (Dec 2026). No storage changes.
+- ["Meditate…" loading indicator](meditate_indicator/meditate_indicator_one_shot.md) — one-shot with approval: Pollyanna's "Meditate…" label when a link is tapped and "Ready." once the page has loaded, behind a flag. Plan written, awaiting approval (Dec 2026).
 - [Beside stack](beside_stack/beside_stack_one_shot.md) — one-shot: with the Beside stack flag on, pages opened beside stack at the bottom of the right column and lists open on the left (PF-20261224-F12).
 - [Theme menu stays open](theme_menu_stays_open/theme_menu_stays_open_one_shot.md) — one-shot: choosing a theme leaves the theme menu open, so you can click through themes (PF-20261224-F08).
 - [The beside pane looks like the page](beside_pane_style/beside_pane_style_one_shot.md) — one-shot: the pane is a second column of cards with no frame of its own, and Tools marks the open button (Dec 2026).
@@ -1026,3 +1029,5 @@ and repair its navigation and affected references. See the
 - [RAP expansions from posts](rap_bucket/rap_bucket_one_shot.md) — one-shot: a comment or thread that is just three r-a-p words by an approved member joins the stack on the mitrapclub.com home page.
 - [Search finds threads by tag and label](search_tags/search_tags_one_shot.md) — one-shot: `/search?q=` also matches a whole tag or label, with or without #; [board search checklist](board_search_checklist.md) item 6.
 - [#dad is a tag, not a colour](word_like_hashtags/word_like_hashtags_one_shot.md) — one-shot: on a hashtag-only line, colour-shaped words like #dad tag the thread, and the Activity drawer only says "tagged" for tags the thread carries.
+- [Author and operator controls on shared pages](shared_post_controls/shared_post_controls_step1_solution_assessment.md) — staged: Format and Retract appear on high-traffic (pre-built) thread pages for the post's author and for operators, from the saved key and remembered operator status (Option B, Dec 2026).
+- [Quieter message form](message_form_quiet/message_form_quiet_one_shot.md) — one-shot: the message card on a profile drops the "Message" label and the "Only you and … can read these" line (over-verbalization data point).

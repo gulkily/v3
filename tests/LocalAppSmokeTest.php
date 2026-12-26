@@ -600,7 +600,7 @@ final class LocalAppSmokeTest
             assertStringContains('Board', $board);
             assertStringContains('<h1>#bug</h1>', $this->render($application, '/tags/BuG/'));
             assertStringContains('/assets/auth_navigation.', $board);
-            assertSame("status=authenticated\n", $authStatus);
+            assertSame(1, preg_match('/^status=authenticated\noperator=[01]\n$/', $authStatus));
         } finally {
             TestViewerSession::reset();
             @unlink($databasePath ?? '');
@@ -649,7 +649,7 @@ try {
 
     if (!str_contains($board, 'href="/invites/" data-member-only data-invite-navigation>Invite</a>')
         || !str_contains($invites, '<h1>Generate invite</h1>')
-        || $authStatus !== "status=authenticated\n"
+        || preg_match('/^status=authenticated\noperator=[01]\n$/', $authStatus) !== 1
         || str_contains($invitationPreparation, 'Only authenticated approved users can issue invitations.')) {
         throw new RuntimeException('Public session was not resumed for Board and Invite.');
     }
@@ -690,7 +690,7 @@ try {
         ob_start();
         $application->handle('GET', '/api/auth_status');
         $authStatus = (string) ob_get_clean();
-        if ($authStatus !== "status=authenticated\n") {
+        if (preg_match('/^status=authenticated\noperator=[01]\n$/', $authStatus) !== 1) {
             throw new RuntimeException('Profile switch lost the public session for ' . $profileId . '.');
         }
     }
@@ -809,11 +809,11 @@ PHP;
                 static fn (): int => time() - 3 * 3600,
             );
             $_COOKIE = ['v3_session' => $past->signIn($member)->token];
-            assertSame("status=authenticated\n", $status());
+            assertSame(1, preg_match('/^status=authenticated\noperator=[01]\n$/', $status()));
 
             // A stale PHP session cookie neither helps nor hurts.
             $_COOKIE['PHPSESSID'] = 'leftover-from-php-sessions';
-            assertSame("status=authenticated\n", $status());
+            assertSame(1, preg_match('/^status=authenticated\noperator=[01]\n$/', $status()));
 
             // The http cookie never signs in an https request.
             $_SERVER['HTTPS'] = 'on';

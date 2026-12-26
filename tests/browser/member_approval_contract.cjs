@@ -21,7 +21,7 @@ function identity(value = fingerprint, registered = true) {
 // The next question is booked as fingerprint@next-ms@attempt.
 function checked(value, minutesFromNow = 1, attempt = 1) { return { forum_pki_approval_checked: value + '@' + Math.round(Date.now() + minutesFromNow * 60000) + '@' + attempt }; }
 function booked(session) { const [value, next, attempt] = session.forum_pki_approval_checked.split('@'); return { value, wait: Number(next) - Date.now(), attempt: Number(attempt) }; }
-function load({ local = {}, session = {}, status = 200, membersOnly = false, blocked = false, fetchGate = null, messaging = null, preloaded = [], pageIdentity = null } = {}) {
+function load({ local = {}, session = {}, status = 200, body = 'status=authenticated\n', membersOnly = false, blocked = false, fetchGate = null, messaging = null, preloaded = [], pageIdentity = null } = {}) {
   const attributes = {}, listeners = {}, events = [], fetches = [], appended = [], started = [];
   const localStorage = area(local, blocked), sessionStorage = area(session, blocked);
   const link = { isConnected: true };
@@ -49,7 +49,7 @@ function load({ local = {}, session = {}, status = 200, membersOnly = false, blo
       documentElement: { dataset: { approvedMembersOnly: membersOnly ? '1' : '0' },
       getAttribute: name => attributes[name] ?? null, setAttribute: (name, value) => { attributes[name] = String(value); },
       removeAttribute: name => { delete attributes[name]; } } },
-    fetch: async url => { fetches.push(url); if (fetchGate) await fetchGate; return { ok: status === 200, status }; },
+    fetch: async url => { fetches.push(url); if (fetchGate) await fetchGate; return { ok: status === 200, status, text: async () => body }; },
   };
   vm.createContext(context);
   vm.runInContext(source, context);
@@ -65,11 +65,36 @@ function load({ local = {}, session = {}, status = 200, membersOnly = false, blo
     assert.equal(f.fetches.length, 0);
     assert.equal(f.attributes['data-member'], undefined);
   }
-  // A remembered approval for the current identity shows at load without a request.
+  // A remembered approval (operator status known) shows at load without a request.
   {
-    const f = load({ local: { ...identity(), forum_pki_approved_fingerprint: fingerprint } }); await f.settle();
+    const f = load({ local: { ...identity(), forum_pki_approved_fingerprint: fingerprint, forum_pki_operator_checked: fingerprint } }); await f.settle();
     assert.equal(f.attributes['data-member'], 'approved');
+    assert.equal(f.attributes['data-operator'], undefined);
     assert.equal(f.fetches.length, 0);
+  }
+  // A remembered member whose operator status is unknown asks once and remembers it.
+  {
+    const f = load({ local: { ...identity(), forum_pki_approved_fingerprint: fingerprint }, body: 'status=authenticated\noperator=1\n' });
+    await f.settle(); await f.settle();
+    assert.deepEqual(f.fetches, ['/api/auth_status']);
+    assert.equal(f.local.forum_pki_operator_fingerprint, fingerprint);
+    assert.equal(f.local.forum_pki_operator_checked, fingerprint);
+    assert.equal(f.attributes['data-operator'], '');
+    assert.equal(f.api.isOperator(), true);
+    // A refused action forgets it in place.
+    f.api.forgetOperator();
+    assert.equal(f.attributes['data-operator'], undefined);
+    assert.equal(f.local.forum_pki_operator_checked, fingerprint, 'known not-operator: no repeat request');
+    // Losing approval also drops operator status.
+    f.api.record(fingerprint, true, true);
+    assert.equal(f.attributes['data-operator'], '');
+    f.api.record(fingerprint, false);
+    assert.equal(f.attributes['data-operator'], undefined);
+  }
+  // A remembered operator for another key is not this key's status.
+  {
+    const f = load({ local: { ...identity(), forum_pki_approved_fingerprint: fingerprint, forum_pki_operator_checked: fingerprint, forum_pki_operator_fingerprint: other } }); await f.settle();
+    assert.equal(f.attributes['data-operator'], undefined);
   }
   // A registered identity with no memory learns once per browser session from auth_status.
   {
