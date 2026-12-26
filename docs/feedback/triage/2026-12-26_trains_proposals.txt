@@ -1,0 +1,22 @@
+Title: Train and toy requests, 2026-12-26 (on request, one topic)
+Status: applied
+Applied-Authorization: the maintainer, in a Claude session, 2026-12-25 23:32 America/New_York: "can you please collect and triage any recent requests for train stuff". The PR is the review.
+Intake-Date: 2026-12-26
+Run-Window-UTC: 2026-12-14 to 2026-12-26T04:40Z (from the train set's start)
+Run-Window-Local: 2026-12-13 19:00 to 2026-12-25 23:40 America/New_York (EST, UTC-05:00)
+Import-Commit: not applicable; threads read live from https://zenmemes.com
+Audited-Main: 76e8005. The live version is the same, and /toys/trains/ answers.
+Threads-Screened: 4, picked from the thread index by words in the title or opening line (train, toy, railway, Ringhallow), plus one untitled screenshot thread posted alongside them
+Thread-Classifications: 2 create, 0 attach, 2 skip
+New-Items: 2 features
+Coverage-Limits: one topic only; this does not replace the daily run for the same hours. Replies in threads about other subjects were not searched. Requests about the train set itself are tracked in gulkily/v3-toy-trains, docs/plans/town_life_checklist.md, not here.
+
+## Create
+
+- create PF-20261226-F01 feature "A toy fills the window, with one escape button". https://zenmemes.com/threads/thread-20261226042826-6afffaed
+- create PF-20261226-F02 feature "A discussion page for each toy" (design and mockups first). https://zenmemes.com/threads/thread-20261226042701-11f83acb
+
+## Skip
+
+- skip thread-20261221130545-2c4f3c0c little library toy cars: social; skipped before in 2026-12-22_proposals.txt
+- skip thread-20261226042933-aeea6660 "before" / "some inspiration": screenshots of the Query viewer and a desktop database viewer, so not about toys. Left for the daily run; looks like PF-20261225-F19

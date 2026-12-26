@@ -1,0 +1,20 @@
+ID: PF-20261226-F01
+Title: A toy fills the window, with one escape button
+Kind: feature
+Workflow: untriaged
+Created: 2026-12-26
+Evidence: unknown
+
+Request:
+The maintainer: "since it is a toy, the toy train app should be presented pretty much full screen with one escape button." Then: "don't actually fullscreen it, just make it take up all of the screen, please"
+
+Sources:
+- https://zenmemes.com/threads/thread-20261226042826-6afffaed
+
+Done when:
+Opening the train set fills the browser window, with none of the site's header, navigation or footer around it.
+One button leaves it and goes back to the site.
+The browser's own full-screen mode is not used.
+
+Notes:
+2026-12-26: filed from a triage of train requests. Today the toy sits in a card inside the site's layout (templates/pages/toy.php, .toy-frame in public/assets/toys.css). The frame's sandbox must stay as it is. Open: whether every toy gets this or only the train set (the post names the train set, but its reason is that it's a toy), and where the button sits so it doesn't cover the toy's own controls. Related: on an iPhone SE the train set's control panel covers nearly the whole scene (docs/plans/toy_packs/toy_packs_step4_implementation_summary.md, open finding 1); that belongs to the toy's own repository. Triage: docs/feedback/triage/2026-12-26_trains_proposals.txt.

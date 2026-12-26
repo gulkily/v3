@@ -1,0 +1,15 @@
+ID: PF-20261226-F02
+Title: A discussion page for each toy
+Kind: feature
+Workflow: untriaged
+Created: 2026-12-26
+Evidence: unknown
+
+Request:
+The maintainer: "please add discussion pages for each toy, discuss design before implementing". Then: "ideally mockups"
+
+Sources:
+- https://zenmemes.com/threads/thread-20261226042701-11f83acb
+
+Notes:
+2026-12-26: filed from a triage of train requests. Needs a staged cycle: the maintainer wants to discuss the design first, with mockups. To settle: whether the discussion is an ordinary thread linked from the toy, who starts it, and where the link goes if a toy fills the window (PF-20261226-F01). Triage: docs/feedback/triage/2026-12-26_trains_proposals.txt.
