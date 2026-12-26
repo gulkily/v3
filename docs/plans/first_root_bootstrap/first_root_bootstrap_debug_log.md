@@ -66,3 +66,29 @@ No supported findings.
 ### Uncertain assessments
 
 - Step 2's draft was committed before approval (`1dd493c64`, labeled "awaiting approval"), following the maintainer's saved workflow, against the approval commit gate's "keep drafts uncommitted". Step 3's draft follows the gate. Clarify which rule wins in v3.
+
+## 2026-12-26 UTC — Step 4
+
+*— Claude · 2026-12-26 UTC · Model: claude-opus-5-5 (configured; serving model unverified)*
+
+### Necessary/useful instructions
+
+- `step4_implementation_before.md`, Planning Docs Commit Gate: checking the three approval commits' contents before the summary existed kept planning and implementation history apart. Retain.
+- `step4_implementation_do.md`, Stage Boundary Protocol: one commit per stage (`2dc89aeda` … `9f659c5f0`), each with its summary section. Retain.
+- `implementation_standards.md`, tests that prove the change: stashing the `FreshLocalCopy` change and watching both fresh tests fail showed they cover the bug. Retain.
+- AGENTS.md, smoke set plus changed tests and no full suite: followed. Retain.
+- CONTRIBUTING.md, Browser tests: `npm install` for `playwright-core`, since a global `playwright` alone doesn't satisfy ES module imports. Retain.
+
+### Redundant/unnecessary instructions
+
+No supported findings.
+
+### Inapplicable instructions
+
+- `step4_implementation_do.md`, documentation-only checks: this cycle changes the application.
+- Enhancement Requests: none arrived during Step 4.
+
+### Uncertain assessments
+
+- Step 3 Stage 4 planned `FrontendTestServer` for the browser test. The test spawns `php -S public/router.php` instead, like `account_initial_name.mjs`, because the local guard needs the real router and `V3_DEV_LOG=1`. That's a method change inside the approved scope; whether it needed a dated Step 3 revision is unclear.
+- Locating hashed assets cost a debugging round: the manual server needs `FORUM_PUBLIC_ARTIFACT_ROOT` pointing at `public/`, and no doc says so. A line in CONTRIBUTING's Browser tests section would help; not changed here, since it's out of scope.
