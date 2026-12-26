@@ -301,6 +301,86 @@ deployments:
   posts are also marked `(retracted)` on their line.
   `list_index` returns tab-separated lines.
 
+### Check whether a like is recorded and counted
+
+`GET /api/get_like_state` is a public read. It needs no identity-hint cookie,
+session or signature on a public instance. Instance-wide access restrictions
+still apply, as for other content reads. Supply all three query parameters:
+
+- `identity_id`: exactly `openpgp:` followed by 40 lowercase hexadecimal
+  characters. Usernames, profile slugs, uppercase fingerprints and aliases are
+  rejected. This is the identity being queried, not authentication.
+- `target_kind`: exactly `thread` or `post`.
+- `target_id`: the exact Thread-ID or Post-ID, nonempty and at most 256 bytes,
+  with no ASCII whitespace or control characters. Array-valued inputs are invalid.
+
+A thread like and a like on its root post are independent. Use `thread` for
+`apply_thread_tag`, and `post` for `apply_post_tag`, even when their IDs match.
+For example, substitute an existing identity and target, then run:
+
+```sh
+curl -sS --get "$SITE/api/get_like_state" \
+  --data-urlencode "identity_id=$IDENTITY_ID" \
+  --data-urlencode 'target_kind=thread' \
+  --data-urlencode "target_id=$THREAD_ID"
+
+curl -sS --get "$SITE/api/get_like_state" \
+  --data-urlencode "identity_id=$IDENTITY_ID" \
+  --data-urlencode 'target_kind=post' \
+  --data-urlencode "target_id=$POST_ID"
+```
+
+A successful response is HTTP 200, `text/plain`, `Cache-Control: no-store`:
+
+```text
+Identity-ID: openpgp:0123456789abcdef0123456789abcdef01234567
+Target-Kind: thread
+Target-ID: thread-example
+Tag: like
+Recorded: yes
+Counted: no
+```
+
+`Recorded: yes` means the current projection contains a like attributed to
+that identity for that exact scope/target. It does not prove key possession or
+signature validity. `Counted: yes` means that projected contribution currently
+qualifies under the existing approval and verified-attribution policy. An
+unapproved key, or an unsigned claim excluded by verified attribution, can be
+recorded without counting. Repeated writes cannot force it to count. Duplicate
+records for one identity/target/tag contribute only once.
+
+An existing readable target with no matching like, including a well-formed but
+unknown identity, returns 200 with both fields `no`. Retracting the last like
+removes that attribution; another remaining like can preserve it. Missing,
+hidden or retracted targets return 404 without these fields. Invalid inputs
+return 400; non-GET methods return 405 with `Allow: GET`. Known-stale or
+unreadable projections return 503 without yes/no state. Host-level 503 errors
+may use the standard JSON error envelope rather than text. Errors are not
+negative like answers.
+
+This read uses one database snapshot, not a linearizable receipt for a specific
+write. A concurrent write can finish later, and this response can become old
+immediately. It does not add operation IDs or change write authorization.
+
+**Check/apply/check and lost-response recovery:**
+
+1. GET the exact identity/scope/target. If recorded, do not add another like just
+   because it is not counted. Resolve eligibility separately.
+2. If needed, apply the existing signed reaction flow. Save the exact canonical
+   record and signature before sending. Tag writes still require
+   `Cookie: identity_hint=<identity ID>` or a signed-in session; the read does not.
+3. Independently GET again. After a lost write response, read before deciding to
+   resend. On 503, keep the saved operation and retry the read after recovery;
+   do not treat unavailable as `Recorded: no`.
+4. If a current read says no and the saved write remains uncertain, retry that
+   **exact saved submission**, then read again. Do not generate a fresh record
+   or signature merely to recover a response. Check 400/404 inputs and target
+   scope rather than blindly retrying a write.
+
+The full API index also lists this read. Its availability on a remote instance
+depends on that instance deploying the route; an old-instance 404 is not a
+negative answer about a like.
+
 ### Optional thread authors
 
 `GET /api/get_thread?thread_id=<id>&include_authors=1` includes author details
