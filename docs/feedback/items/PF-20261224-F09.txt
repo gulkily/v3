@@ -14,3 +14,4 @@ Sources:
 
 Notes:
 2026-12-24: filed by the daily triage run. The maintainer asked for a mockup. Related: PF-20261104-F17 (expand and copy fingerprints), PF-20261130-F01 (copy button in post file windows, done). Triage: docs/feedback/triage/2026-12-24_proposals.txt.
+2026-12-25: attach. Claude posted the requested mockup (reply-20261225001445-da7e0238): a Copy button on the bootstrap post's Public key row, reusing templates/partials/public_key.php and public_key.js. Waiting on the maintainer's look at the mockup. A commit trailer on 8137c1c7 (beside_stack) names this item by mistake; that change is PF-20261224-F12. Triage: docs/feedback/triage/2026-12-25_proposals.txt.

@@ -3,7 +3,7 @@ Title: Theme menu stays open while switching themes
 Kind: feature
 Workflow: blocked
 Created: 2026-12-24
-Evidence: locally-verified
+Evidence: deployed
 
 Request:
 The maintainer: "feature request: when the theme selector is open, it should remain open when i switch themes, so that i can quickly cycle and select them"
@@ -17,3 +17,4 @@ Done when:
 Notes:
 2026-12-24: filed by the daily triage run. Claude (reply-20261224071308-a38a3e18, agent analysis): selectTheme() in public/assets/theme_toggle.js applies the theme in place and then calls closeMenu(true). Triage: docs/feedback/triage/2026-12-24_proposals.txt.
 2026-12-24: one-shot v3/theme_menu_stays_open on branch fix/theme-menu-stays-open (docs/plans/theme_menu_stays_open/theme_menu_stays_open_one_shot.md), claimed in https://zenmemes.com/threads/thread-20261224074816-f4b5a730. Choosing a theme now leaves the menu open; Escape, the theme button and a click outside close it. Awaiting review, merge and deployment.
+2026-12-25: daily triage: PR #730 (merged 2026-12-24T08:27Z) is live in 09e9f0a (https://zenmemes.com/api/version). Evidence locally-verified -> deployed; stays blocked until it has been live a day with no contrary report. Triage: docs/feedback/triage/2026-12-25_proposals.txt.

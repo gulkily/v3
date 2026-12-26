@@ -57,6 +57,32 @@ final class WriteApiSmokeTest
         }
     }
 
+    public function testAuthStatusReportsOperatorForApprovedSessions(): void
+    {
+        [$root, $database, $artifacts] = $this->createTempEnvironment();
+        $operatorKey = $this->createSigningKey('status-operator');
+        $memberKey = $this->createSigningKey('status-member');
+        try {
+            $writer = new LocalWriteService($root, $database, $artifacts, new CanonicalRecordRepository($root));
+            $operator = $writer->linkIdentity(['public_key' => $operatorKey['public_key']])['identity_id'];
+            $member = $writer->linkIdentity(['public_key' => $memberKey['public_key']])['identity_id'];
+            $this->seedApprovedIdentity($root, $operator);
+            (new ReadModelBuilder($root, $database, new CanonicalRecordRepository($root)))->rebuild();
+            $pdo = (new ReadModelConnection($database))->open();
+            $pdo->exec("UPDATE profiles SET is_approved=1 WHERE identity_id=" . $pdo->quote($member));
+            $app = new Application(dirname(__DIR__), $root, $database, $artifacts);
+            TestViewerSession::signIn($operator);
+            assertStringContains("status=authenticated\noperator=1\n", $this->renderMethod($app, 'GET', '/api/auth_status'));
+            TestViewerSession::signIn($member);
+            assertStringContains("status=authenticated\noperator=0\n", $this->renderMethod($app, 'GET', '/api/auth_status'));
+            TestViewerSession::signedOut();
+            $signedOut = $this->renderMethod($app, 'GET', '/api/auth_status');
+            assertSame(false, str_contains($signedOut, 'operator='));
+        } finally {
+            TestViewerSession::reset();
+        }
+    }
+
     public function testFastmodPanelAndSignedSelectionPersistWithoutContentWrites(): void
     {
         [$root, $database, $artifacts] = $this->createTempEnvironment();
@@ -1860,7 +1886,7 @@ CODE;
         assertSame('markdown', $format());
     }
 
-    public function testFormatSwitchAppearsBesideRetractForAuthorsAndOperatorsOnly(): void
+    public function testFormatSwitchIsSharedMarkupMarkedWithTheAuthor(): void
     {
         [$root, $db, $artifacts] = $this->createTempEnvironment();
         $app = new Application(dirname(__DIR__), $root, $db, $artifacts);
@@ -1871,11 +1897,17 @@ CODE;
         (new ReadModelBuilder($root, $db, new CanonicalRecordRepository($root)))->rebuild();
         $oldCookies = $_COOKIE;
         try {
-            foreach ([[$author['identity_id'], true], [$operator['identity_id'], true], [$stranger['identity_id'], false]] as [$viewer, $sees]) {
-                $_COOKIE = ['identity_hint' => $viewer];
+            // Every viewer gets the same owner controls (shared_post_controls); the head
+            // script decides visibility from the saved key and remembered operator status.
+            $pages = [];
+            foreach ([$author['identity_id'], $operator['identity_id'], $stranger['identity_id'], ''] as $viewer) {
+                $_COOKIE = $viewer === '' ? [] : ['identity_hint' => $viewer];
                 $page = $this->renderMethod(new Application(dirname(__DIR__), $root, $db, $artifacts), 'GET', '/threads/' . $author['thread_id']);
-                assertSame($sees, str_contains($page, 'data-action="switch-post-format"'));
+                assertStringContains('data-action="switch-post-format"', $page);
+                assertStringContains('data-post-controls data-author-identity="' . $author['identity_id'] . '"', $page);
+                $pages[] = substr($page, (int) strpos($page, '<article'));
             }
+            assertSame(1, count(array_unique($pages)));
             $_COOKIE = ['identity_hint' => $author['identity_id']];
             $page = $this->renderMethod(new Application(dirname(__DIR__), $root, $db, $artifacts), 'GET', '/threads/' . $author['thread_id']);
             // Format lists both choices; the current one is pressed and carries no switch action.
@@ -5451,7 +5483,7 @@ NODE;
         $assertNoByline(substr($context, 0, (int) strpos($context, '</article>')), 'reply composer');
     }
 
-    public function testRetractControlAppearsOnlyForTheAuthorOfAnUnretractedPost(): void
+    public function testRetractControlIsSharedMarkupForAnUnretractedPost(): void
     {
         [$repositoryRoot, $databasePath, $artifactRoot] = $this->createTempEnvironment();
         $application = new Application(dirname(__DIR__), $repositoryRoot, $databasePath, $artifactRoot);
@@ -5462,11 +5494,12 @@ NODE;
         try {
             $_COOKIE = [];
             $anonymous = $this->renderMethod($application, 'GET', $threadPath);
-            assertSame(false, str_contains($anonymous, 'data-action="retract-post"'));
+            assertStringContains('data-action="retract-post"', $anonymous);
+            assertStringContains('data-post-controls data-author-identity="' . $author['identity_id'] . '"', $anonymous);
 
             $_COOKIE = ['identity_hint' => $other['identity_id']];
             $notAuthor = $this->renderMethod($application, 'GET', $threadPath);
-            assertSame(false, str_contains($notAuthor, 'data-action="retract-post"'));
+            assertStringContains('data-action="retract-post"', $notAuthor);
 
             $_COOKIE = ['identity_hint' => $author['identity_id']];
             $asAuthor = $this->renderMethod($application, 'GET', $threadPath);
