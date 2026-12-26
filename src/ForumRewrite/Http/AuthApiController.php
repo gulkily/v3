@@ -98,9 +98,10 @@ final class AuthApiController
         }
         if ($this->recordHistoryActivity) ($this->recordHistoryActivity)($profile);
         $approved = ((int) ($profile['is_approved'] ?? 0)) === 1 ? '1' : '0';
+        $operator = $this->isOperator($profile) ? '1' : '0';
         // Tells the browser its session now describes it, so it stops re-signing for that reason.
         $deviceLine = $device !== '' ? "device=recorded\n" : '';
-        $this->routeServices->sendText("status=ok\nidentity_id={$identityId}\napproved={$approved}\n{$deviceLine}", 200, $this->routeServices->noStoreHeaders());
+        $this->routeServices->sendText("status=ok\nidentity_id={$identityId}\napproved={$approved}\noperator={$operator}\n{$deviceLine}", 200, $this->routeServices->noStoreHeaders());
     }
 
     public function authenticationStatus(string $method): void
@@ -112,10 +113,28 @@ final class AuthApiController
 
         $viewerProfile = ($this->authenticatedViewerProfile)();
         $isApproved = $viewerProfile !== null && ((int) ($viewerProfile['is_approved'] ?? 0)) === 1;
+        $operatorLine = $isApproved ? 'operator=' . ($this->isOperator($viewerProfile) ? '1' : '0') . "\n" : '';
         $this->routeServices->sendText(
-            $isApproved ? "status=authenticated\n" : "status=unauthenticated\n",
+            $isApproved ? "status=authenticated\n{$operatorLine}" : "status=unauthenticated\n",
             $isApproved ? 200 : 401,
             $this->routeServices->noStoreHeaders(),
         );
+    }
+
+    /**
+     * Whether this approved profile may act on other people's posts (Format, Retract).
+     * Browsers remember it so shared high-traffic pages can show those controls
+     * before paint (shared_post_controls); the write routes still check it themselves.
+     *
+     * @param array<string, mixed>|null $profile
+     */
+    private function isOperator(?array $profile): bool
+    {
+        if ($profile === null || ((int) ($profile['is_approved'] ?? 0)) !== 1) {
+            return false;
+        }
+        $identityId = (string) ($profile['identity_id'] ?? '');
+        return $identityId !== ''
+            && \ForumRewrite\Security\RetractionAuthority::currentOperator($this->routeServices->repositoryRoot(), $identityId);
     }
 }

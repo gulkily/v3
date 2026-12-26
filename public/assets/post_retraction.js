@@ -1,4 +1,11 @@
 (function () {
+  // The server refused for authority: the remembered operator status was stale, so
+  // forget it, which hides other people's owner controls in place (shared_post_controls).
+  function forgetStaleOperator(error) {
+    if (/approved operator/i.test(String(error || "")) && window.ForumMemberApproval && window.ForumMemberApproval.forgetOperator) {
+      window.ForumMemberApproval.forgetOperator();
+    }
+  }
   function setFeedback(node, message, kind) {
     if (!node) {
       return;
@@ -48,6 +55,7 @@
       const result = await signing.submitSignedRetraction(button.getAttribute("data-post-id") || "");
       stopProgress();
       if (!result || !result.ok) {
+        forgetStaleOperator(result && result.error);
         reportFailure(result && result.error);
         buttons.forEach(function (action) { action.removeAttribute("disabled"); });
         return;
@@ -195,6 +203,7 @@
       return;
     }
     button.removeAttribute("disabled");
+    forgetStaleOperator(result && result.error);
     setFeedback(feedback, (result && result.error) || "Unable to change the format.", "error");
   });
 })();

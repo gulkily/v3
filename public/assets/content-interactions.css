@@ -186,6 +186,8 @@
   }
 }
 
+/* Owner controls need the head script (layout.php), which hides the ones this viewer can't use. */
+html:not([data-script]) [data-post-controls] { display: none !important; }
 .post-retraction-control { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0.5rem; min-width: 0; max-width: 100%; }
 .post-more-actions { position: relative; }
 .post-more-actions > summary {
