@@ -2,7 +2,7 @@
 
 | Stable cycle ID | Status | Scope / reference / protocol | Projected total | Canonical checkpoints | Parent / acceptance |
 | --- | --- | --- | --- | --- | --- |
-| `v3/first_root_bootstrap` | Step 2 handoff; not approved | v1 / R1 / P2 | 0.6 | [Step 1](../first_root_bootstrap/first_root_bootstrap_step1_solution_assessment.md#study-checkpoint) | Item 2 of the fresh install checklist |
+| `v3/first_root_bootstrap` | Step 2 approved | v1 / R1 / P2 | 0.6 | [Step 1](../first_root_bootstrap/first_root_bootstrap_step1_solution_assessment.md#study-checkpoint) | Item 2 of the fresh install checklist |
 
 2026-12-10 — Intake **0.7**, before reading code; single exposed Claude rater.
 
@@ -11,3 +11,5 @@
 2026-12-26 — Approved Step 1 (Option A as written); projected total 0.6 reaffirmed. `main` moved to `f99a502` (674 commits); none changes the code Step 1 read except `LocalWriteService.php`, whose `seedApprovedIdentity` is unchanged.
 
 2026-12-26 — Step 2 handoff; projected total **0.6** reaffirmed. [Step 2](../first_root_bootstrap/first_root_bootstrap_step2_feature_description.md#study-checkpoint).
+
+2026-12-26 — Approved Step 2 as written.

@@ -7,7 +7,9 @@ Extended estimates: enabled
 
 **Cycle estimate: 0.6**
 
-Status: Step 2 written 2026-12-26; awaiting approval
+Status: Step 2 approved 2026-12-26
+
+Approved Step 2 (Ilya, 2026-12-26): "approved step 2", as written.
 
 Epic: item 2 of the [fresh install checklist](../fresh_install_checklist.md). Feedback: PF-20261130-F09. Approved direction: Step 1 Option A (`26eba538f`). Branch `docs/first-root-bootstrap-step1` from `main` at `f99a502`.
 

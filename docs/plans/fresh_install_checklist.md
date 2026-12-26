@@ -30,7 +30,7 @@ Estimates are whole-cycle projections and are never summed. Mode leans are plans
   - Status: Steps 1–3 approved 2026-12-09 (Option B, estimate 0.6); Step 4 done 2026-12-09; PR #627 opened and merged 2026-12-10 (`427e6bc`); the maintainer's laptop check and comfortable-fit judgment are pending.
 - [ ] **2. `first_root_bootstrap`** (staged) — on a fresh local install, the first person makes their browser key a root key from the page in a click or two, without importing content first. PF-20261130-F09.
   - Why staged: what proves "first person" on a local install, and how it differs from a public server, needs a decision. Likely lives on item 1's page.
-  - Status: Step 1 approved 2026-12-26 (Option A, estimate 0.6); Step 2 awaiting approval. Reuse re-checked at `427e6bc`: local trust's `seedApprovedIdentity` call behind the local guard, `ApprovalPolicy::isOperator` (a seed makes an operator), "Make root…", Account's Continue, and the demo operator seed in `resources/local_seed/`.
+  - Status: Step 1 approved 2026-12-26 (Option A, estimate 0.6); Step 2 approved 2026-12-26; Step 3 drafting. Reuse re-checked at `427e6bc`: local trust's `seedApprovedIdentity` call behind the local guard, `ApprovalPolicy::isOperator` (a seed makes an operator), "Make root…", Account's Continue, and the demo operator seed in `resources/local_seed/`.
 - [ ] **3. `seed_first_post`** (one-shot) — the seeded first post says more than "hello world", for example a prayer most people can relate to; text chosen with the maintainer. PF-20261130-F08.
   - Status: not started.
 - MVP line: items 1–3.
