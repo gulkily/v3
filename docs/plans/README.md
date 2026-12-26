@@ -9,7 +9,7 @@ workflow meaning. Missing steps are not reconstructed. Standalone assessments,
 checklists, and proposals remain at the top level or in the collections below.
 
 ## Awaiting review before merge
-- [Agent action verification](action_verification/action_verification_step1_solution_assessment.md): staged; Step 1 Option B approved, Step 2 next. Separate recorded and counted identity-specific likes; no write-policy changes.
+- [Agent action verification](action_verification/action_verification_step4_implementation_summary.md): implemented locally on agent/action-verification; review/deployment pending. Separate recorded and counted thread/post likes, lifecycle/rebuild and HTTP recovery evidence; no write-policy changes.
 - [Sign in with a key you already have](outside_key_sign_in/outside_key_sign_in_step1_solution_assessment.md) — staged, Step 1 awaiting approval: a wallet such as MetaMask vouches for the browser's key and gets a member back in; shown only when a wallet is detected (Dec 2026). No read-model changes.
 - [Profile reply links open the thread](profile_reply_links/profile_reply_links_one_shot.md) — one-shot: replies on a person's page open their thread at the reply (PF-20261225-F25).
 - [Close button on backlog items](backlog_close_button/backlog_close_button_one_shot.md) — one-shot: an operator closes an in-progress or waiting backlog item from its page. No storage changes (Dec 2026).

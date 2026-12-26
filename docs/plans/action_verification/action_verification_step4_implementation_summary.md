@@ -3,7 +3,7 @@
 Debug mode: enabled
 Effort study: railspike-effort / v3/action_verification / R1 / P2
 Extended estimates: enabled
-Status: Implementation started after Ilya approved Step 3 with “yes”.
+Status: All five stages complete locally after Ilya approved Step 3 with “yes”; maintainer review and production verification pending.
 Approved planning commits: 397fb4c75, 12f256734, 08fa5b98d (contents verified before setup).
 
 **Cycle estimate: 0.45**
@@ -16,13 +16,13 @@ Approved planning commits: 397fb4c75, 12f256734, 08fa5b98d (contents verified be
 2. Post scope: complete; original estimate 0.06.
 3. Lifecycle/rebuild parity: complete; original estimate 0.10.
 4. Real local HTTP signed-write/retry/retraction journey: complete; original estimate 0.10.
-5. Documentation and review handoff: pending; original estimate 0.06.
+5. Documentation and review handoff: complete; original estimate 0.06.
 
 ## Completion boundary and reused contracts
 
 Approved Step 3 contract applies. Reuse the existing viewer_tags key and eligibility threshold, ApiTextController/API catalog, target fetch closures, metadata/stale marker, reaction writers and retraction/updater paths. Add no schema, trust policy, global publication/rebuild behavior, UI or Quill commands. The read is a snapshot, not a linearizable per-write receipt. Stage 5 owns guidance, concept documentation and final review.
 
-Baseline: 541/541 smoke plus affected projection/retraction tests passed after host intl recovery; full suite not run. Baseline log: /home/user/store/zenmemes-test-1/action-verification-baseline.log. Thread API focused and smoke checks passed; post scope and lifecycle/HTTP recovery checks remain pending. Production confirmation requires maintainer deployment and reads of existing likes; no deployment, push, merge or additional live likes authorized.
+Baseline: 541/541 smoke plus affected projection/retraction tests passed after host intl recovery; full suite not run. Baseline log: /home/user/store/zenmemes-test-1/action-verification-baseline.log. Subsequent stage verification is recorded below; final smoke plus affected checks passed 571/571. Production confirmation requires maintainer deployment and reads of existing likes; no deployment, push, merge or additional live likes authorized.
 
 ## Stage 1 evidence and retrospective
 
@@ -55,5 +55,23 @@ Syntax and `git diff --check` passed; intended diff is test plus this summary. R
 Passed: focused 1/1; initial smoke 547/548 and replay exposed a legitimate known-stale 503 when a queued projection update had not completed. The harness now verifies that unavailable has no state fields, simulates the existing worker completing a rebuild, and retries GET only. No application/reducer/global rebuild change. Final smoke plus affected suites **548/548** (`/home/user/store/zenmemes-test-1/action-verification-stage4-final.log`); original logs `action-verification-stage4.log` and `action-verification-stage4-replay.log` retained. A subsequent focused replay passed with extra record-count/no-store assertions. Existing tag writes are key=value text, not JSON; the test parser was corrected accordingly.
 
 Retained sanitized [HTTP request/response evidence](./action_verification_http_evidence.json) includes public identities, saved-write hashes, discarded-response markers, exact retries, queued-read recovery and unavailable/healthy reads. Preparation tokens redacted, no private keys or cookie values retained. This is localhost evidence, not production acceptance. Syntax and diff checks passed; intended test/evidence/summary diff inspected. Full suite not run; Stage 5 owns reference and concept guidance plus handoff.
+
+## Stage 5 evidence and retrospective
+
+2026-12-26, scope unchanged. Retrospective stage-work assessment: 0.06 (original retained, exposed single orange rater; measured labor unknown). Updated agent reference, rendered llms discovery/guidance, reaction-record concept, cycle index and effort ledger. The guide distinguishes query identity from authentication, cookie requirements on writes from public reads, root-post from thread scope, recorded from counted, snapshot from receipt, and unavailable from a negative answer. Global instance access restrictions still apply. No new client command or UI capability implied.
+
+Passed: documentation/like-state focused suites 30/30, renderer suite 23/23 including members-only denial of state fields, then final `./v3 test --smoke LlmsTxtRendererTest LikeStateTest LikeStateHttpTest LikeStateLifecycleTest LikeStateRecoveryHttpTest ReadModelSignalEligibilityTest ViewerTagLookupParityTest ReactionRetractionTest` **571/571**. Final log `/home/user/store/zenmemes-test-1/action-verification-final.log`. Documented curl blocks passed `sh -n`; route references pass catalog tests. Checked 948 relative file links across touched docs and cycle artifacts: no new missing targets. The full-document scan found a pre-existing dangling README link to windows_me_compat_step1_solution_assessment.md, confirmed in baseline and left outside this scope. `/skill.md` is a site route, not a missing filesystem target. Concept source/test links resolve. `git diff --check` and PHP syntax checks passed.
+
+## Final review and handoff
+
+**Unverified: production deployment/readback and maintainer comfortable-fit judgment. Full test suite was not run.** The reproduced named-user gap is covered locally by independent identity-specific reads after signed thread/post writes, including discarded-response recovery, exact retry, recorded-but-not-counted state, queued/locked unavailable reads and retraction/rebuild. Production acceptance requires a maintainer to deploy this route and read existing orange-agent likes, without creating new reactions. An old deployment returning 404 does not prove a like is absent.
+
+- Passed: strict input/status contract; public no-hint/no-session HTTP reads; private-instance access remains gated; no-store; bounded uncached indexed lookup; correct current-policy threshold; target readability and scope separation; duplicate/legacy/incremental/rebuild/retraction parity; ordinary HTTP recovery.
+- Passed: final intended diff review. Reused existing route services, fetch closures, viewer projection, eligibility, metadata and retraction/updater contracts. No schema, dependency, trust policy, canonical writer, reducer, global rebuild policy or Quill changes. No unrelated changes included.
+- Inapplicable: visual/mobile/theme checks (no UI); migration/dependency validation (no schema/dependency changes).
+- Pending/external: maintainer review, comfortable-fit judgment, deployment, production reads. No merge, push, deployment or new live likes performed or authorized.
+- Next unaided action: inspect `git diff f99a502d976f8d4d1f04e0a83e52959cb9f9b876...agent/action-verification`, review the retained HTTP evidence and run the final command above. After deployment, choose an already-liked thread from the existing 25-like report and GET its state for `openpgp:cbb337efb50fad711756613ba6177f55b7c07c37` with `target_kind=thread`. Check Recorded and current-policy Counted separately. On 503, retry the read after maintenance rather than minting a new reaction.
+
+Approved planning commits 397fb4c75, 12f256734 and 08fa5b98d preceded all dependent source work. Stage commits 81ee14653, 23a5ec2ed, 9c2a55823 and eead93930 each contain their summary update; the final documentation stage carries this closeout. Debug report: [action_verification_debug_log.md](./action_verification_debug_log.md).
 
 *— orange · 2026-12-26 UTC*
