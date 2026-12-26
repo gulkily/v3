@@ -6,7 +6,7 @@ Started from [plain_default_site](plain_default_site/plain_default_site_step4_im
 
 ## Resume here
 
-Next: the maintainer answers item 2 `first_root_bootstrap` Step 3 (sent 2026-12-26 as a file; uncommitted in that session's workspace until approved). Steps 1 and 2 are approved and committed on branch `docs/first-root-bootstrap-step1` (`26eba538f`, `bb1238107`), not on `main`. Step 3 Stage 1 fixes a gap in item 1: linking a browser key adds a hidden `identity internal` thread, which ends the fresh state, so the welcome disappears. On "Approved Step 3", commit Step 3 and implement Step 4 on a new branch from that one. Item 1 is merged (PR #627, `427e6bc`); still pending: his check of `/` on a fresh clone and on his existing clone, and his comfortable-fit judgment. Last session: 2026-12-26.
+Next: the maintainer reviews item 2 `first_root_bootstrap`'s PR (branch `feat/first-root-bootstrap`; [Step 4 summary](first_root_bootstrap/first_root_bootstrap_step4_implementation_summary.md)), checks `/` on a fresh clone and on his existing clone, and records a comfortable-fit judgment. The same check is still pending for item 1 (PR #627, merged `427e6bc`). After that comes item 3 `seed_first_post`, Step 1. Last session: 2026-12-26.
 
 ## Reuse inventory
 
@@ -30,7 +30,7 @@ Estimates are whole-cycle projections and are never summed. Mode leans are plans
   - Status: Steps 1–3 approved 2026-12-09 (Option B, estimate 0.6); Step 4 done 2026-12-09; PR #627 opened and merged 2026-12-10 (`427e6bc`); the maintainer's laptop check and comfortable-fit judgment are pending.
 - [ ] **2. `first_root_bootstrap`** (staged) — on a fresh local install, the first person makes their browser key a root key from the page in a click or two, without importing content first. PF-20261130-F09.
   - Why staged: what proves "first person" on a local install, and how it differs from a public server, needs a decision. Likely lives on item 1's page.
-  - Status: Step 1 approved 2026-12-26 (Option A, estimate 0.6); Step 2 approved 2026-12-26; Step 3 awaiting approval. Reuse re-checked at `427e6bc`: local trust's `seedApprovedIdentity` call behind the local guard, `ApprovalPolicy::isOperator` (a seed makes an operator), "Make root…", Account's Continue, and the demo operator seed in `resources/local_seed/`.
+  - Status: Step 1 approved 2026-12-26 (Option A, estimate 0.6); Steps 2 and 3 approved 2026-12-26; Step 4 done 2026-12-26 on `feat/first-root-bootstrap` (PR pending review). Stage 1 also fixed item 1's welcome disappearing when a key is published. Reuse re-checked at `427e6bc`: local trust's `seedApprovedIdentity` call behind the local guard, `ApprovalPolicy::isOperator` (a seed makes an operator), "Make root…", Account's Continue, and the demo operator seed in `resources/local_seed/`.
 - [ ] **3. `seed_first_post`** (one-shot) — the seeded first post says more than "hello world", for example a prayer most people can relate to; text chosen with the maintainer. PF-20261130-F08.
   - Status: not started.
 - MVP line: items 1–3.

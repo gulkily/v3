@@ -6,8 +6,9 @@ Effort study: `railspike-effort` / `v3/first_root_bootstrap`; host ledger [first
 Extended estimates: enabled
 
 **Cycle estimate: 0.7**
+**Cycle retrospective scope assessment: 0.7**
 
-Status: Step 4 in progress
+Status: Step 4 complete 2026-12-26; PR review, Ilya's laptop check and comfortable-fit judgment pending
 
 Branch `feat/first-root-bootstrap`, from `docs/first-root-bootstrap-step1` (`10b79e80c`), with `main` at `8ebb0d664` merged in (`8dd7781f8`). Planning gate passed: Step 1 `26eba538f`, Step 2 `bb1238107`, Step 3 `10b79e80c`. Entry projection 0.7 reaffirms Step 3 unchanged. Stage estimates below are copied from Step 3; copying them is not a new rating.
 
@@ -114,5 +115,40 @@ Branch `feat/first-root-bootstrap`, from `docs/first-root-bootstrap-step1` (`10b
 - Notes:
   - Like the other `tests/browser/` scripts, this one isn't run by `./v3 test` (CONTRIBUTING, Browser tests).
 - Estimate details (extended mode only): original scope as in Step 3; unchanged.
+
+*— Claude · 2026-12-26 UTC · Model: claude-opus-5-5 (configured; serving model unverified)*
+
+## Stage 5 - Laptop check replay
+
+**Original estimate: 0.05**
+**Retrospective stage-work assessment: 0.05**
+
+- Changes: none to code.
+- Verification (cloud workspace, not Ilya's laptop):
+  - Ran `git clone -b feat/first-root-bootstrap` into a new folder, then `./v3 start 127.0.0.1:8800`. It printed "listening on http://127.0.0.1:8800/ (fresh)", and `/` served the welcome with "Become the operator" first.
+  - In clean Chromium: click, then "You are the operator" after a reload. The root approval page shows "Recorded reason: First operator, from the welcome on this machine", seed commit `ef57d6f`.
+  - The local repository's own history: `Link signed identity …` → `Seed approval openpgp:de34fc…` → `Create signed thread …`, the last from a thread posted through `/compose/thread` with that key.
+  - After that thread, `/` is the board, as on an existing clone.
+  - Screenshots (welcome, operator, root page, board, failure) were sent with the handoff, not committed.
+- Notes:
+  - **Pending:** Ilya's own check of `/` on a fresh clone and on his existing clone, and his comfortable-fit judgment. This replay doesn't replace either. An existing clone isn't fresh, so its `/` should be unchanged; that holds by construction and by the board check above, not by a run on his copy.
+  - The new key's account reads "guest" until it is named. Key making's temporary name works as planned.
+- Estimate details (extended mode only): original scope as in Step 3; unchanged.
+
+## Final verification
+
+- All five stages done, each with its own stage commit (`2dc89aeda`, `15a7d5d7b`, `76da6dad9`, `ee4ab74c0`, and this one). Planning approvals: `26eba538f`, `bb1238107`, `10b79e80c`. Step 2's draft was also committed before approval (`1dd493c64`); disclosed in the debug log.
+- Completion Contract:
+  - Normal entry, outcome and recovery: passed (Stages 3–5).
+  - Second claim refused: passed (Stages 2 and 4).
+  - Deployed servers unaffected: passed (Stage 2's normal-server check).
+  - Release condition: pending (PR merge, Ilya's laptop check, comfortable-fit judgment).
+- Tests:
+  - Focused: `./v3 test --smoke FirstOperatorTest FreshLocalCopyTest LocalDevelopmentImportTest` (544 passed) and `BoardListTest` (22 passed).
+  - Browser: `node tests/browser/first_operator.mjs`, three passes.
+  - Full suite not run, per AGENTS.md. No baseline failures were met.
+- Dependencies: `npm install` (`playwright-core`, from `package.json`) only for the browser script. No new runtime dependency.
+- Storage: no read-model change, as planned.
+- Retrospective cycle scope assessment: 0.7, matching the projection. Stage 1's fix was the only addition beyond Step 2, and it was planned in Step 3. Measured time: unknown. Maintainer comfortable-fit judgment: pending.
 
 *— Claude · 2026-12-26 UTC · Model: claude-opus-5-5 (configured; serving model unverified)*
