@@ -10,7 +10,7 @@ Effort study: `railspike-effort`, protocol P2; ledger [oververbosity_removals](.
 
 Storage changes: none
 
-Status: planned; next permitted action: implementation.
+Status: implemented and committed; next permitted action: maintainer review.
 
 Original request (maintainer, on zenmemes.com, three posts asking to remove a line and log it as over-verbalization):
 - PF-20261225-F20, 2026-12-25: "remove this message and log as oververbosity: Paste this with your report." https://zenmemes.com/threads/thread-20261225014448-b01c9da3
@@ -39,14 +39,20 @@ Verification and recovery plan: `./v3 test --smoke DiagnosticsPageTest ReactionS
 
 Starting revision and branch: `fix/oververbosity-removals` from `origin/main` `f99a502`.
 
-Planning commit: pending.
+Planning commit: `ce2b0c6`.
 
 Dated execution history:
+- 2026-12-26: implemented as planned. `ReactionSendOrderTest` failed first because its fake feedback node had no `removeAttribute`, which the real DOM has; added it to the fake and changed its expectations ("resolved." becomes no text; "closed. Sending…" becomes "Sending…"). The local check also found that the first browser key's unapproved Claim started counting once that key was approved, so the approved run reopened the reply before claiming it.
 
 Outcome:
+The three lines are gone and logged in `docs/plans/ui_copy_audit_checklist.md`. An approved member's Claim, Resolve or Close shows no status box; unapproved members keep their one line; `setFeedback()` hides the box when given no text and no pending Outbox notice.
 
 Verification:
+`./v3 test --smoke ReactionSendOrderTest PostSignalsTemplateTest ThreadActivityTest DiagnosticsPageTest ReactionOutboxTest ReactionRefusalTest`: 559 passed. Full suite not run. Local `./v3 start` on a fresh checkout: `/diagnostics/` has no "Paste this" line; with FORUM_POST_RECORDS_ENABLED on, a post page's Records drawer goes from the summary straight to the table; headless Chromium at 390 px on a local #issue thread: an unapproved Claim shows "Saved. Only approved members' marks change a reply's state.", and after `./v3 approve` of the browser key, Reopen, Claim and Resolve each leave the box hidden while the state label changes ("claimed by guest"). Not checked: real phones, zenmemes.com, other themes (no CSS changed; the box was already hidden by default).
 
 Final review:
+Diff limited to the two templates, `thread_reactions.js`, one test, the three item files, the copy checklist, this record, the plans index and the ledger. Roles covered: unapproved and approved members. Themes inapplicable: no markup or CSS added.
 
-Commit/merge/publication status: not committed.
+Commit/merge/publication status: completion commit pending in this branch; PR follows; not merged or deployed.
+
+*— Claude · 2026-12-26 UTC · Model: Claude Opus 5.5*

@@ -18,7 +18,6 @@
 <?php endforeach; ?>
 </tbody>
 </table>
-<p>Paste this with your report.</p>
 <textarea id="diagnostics-report" rows="<?= (int) $rows ?>" cols="40" readonly aria-label="Browser check report"><?= $e($report) ?></textarea>
 <script><?= $script ?></script>
 <p>More checks: <a href="/offline/">Offline Reading</a></p>

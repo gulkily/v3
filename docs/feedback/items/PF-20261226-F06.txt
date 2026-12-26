@@ -1,0 +1,19 @@
+ID: PF-20261226-F06
+Title: Post records: remove the "Every signed record..." line
+Kind: feature
+Workflow: blocked
+Created: 2026-12-26
+Evidence: locally-verified
+
+Request:
+The maintainer: "please remove message "Every signed record...", log as oververbosity" (the line "Every signed record that targets this post. Each one has its own page." at the top of a post page's Records drawer).
+
+Sources:
+- https://zenmemes.com/posts/reply-20261225214522-6e60de75
+
+Done when:
+- A post page's Records drawer opens straight to the table, and docs/plans/ui_copy_audit_checklist.md has an over-verbalization entry for it.
+
+Notes:
+2026-12-26: filed by the daily triage run (docs/feedback/triage/2026-12-26_proposals.txt); the file comes with its one-shot PR. The line is templates/partials/post_records.php. The same brainstorming thread's other requests about this page are PF-20261226-F07 to F09.
+2026-12-26: one-shot v3/oververbosity_removals on branch fix/oververbosity-removals (docs/plans/oververbosity_removals/oververbosity_removals_one_shot.md), claimed in https://zenmemes.com/threads/thread-20261226074946-49b779fc. The line is gone; "No records found." stays for an empty list. Awaiting review, merge and deployment.
