@@ -1,0 +1,6 @@
+# The pack ToyPackTest and the browser checks load.
+Schema: toy-pack-v1
+
+Toy: probe | Probe | sub/index.html | icon.png | Says what a toy can reach.
+Toy: spinner | Spinner | spinner/index.html | icon.png | A square that turns.
+License: Everything here | CC0 | LICENSE.txt

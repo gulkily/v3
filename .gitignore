@@ -29,3 +29,6 @@ __pycache__/
 
 # A site pack's stylesheets and icon, copied in from FORUM_SITE_PACK (ActiveSitePack).
 public/assets/pack-*
+
+# Toys, copied in from FORUM_TOY_PACKS (ActiveToyPacks).
+public/assets/toys/

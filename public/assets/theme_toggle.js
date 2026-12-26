@@ -278,7 +278,8 @@
 
     function nextAppearance(theme) {
       var index = paletteNames.indexOf(lcdControl.value());
-      if (theme === 'lcd' && index >= 0 && index + 1 < paletteNames.length) {
+      // A site whose cycle leaves LCD out goes straight to its own themes.
+      if (theme === 'lcd' && cycleSkips.indexOf('lcd') === -1 && index >= 0 && index + 1 < paletteNames.length) {
         return { theme: theme, palette: paletteNames[index + 1] };
       }
       var next = nextTheme(theme);

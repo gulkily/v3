@@ -84,6 +84,8 @@ final class TemplateRenderer
         'calendar_day.php' => ['/assets/compose.css', '/assets/calendar.css'],
         'thread.php' => ['/assets/identity.css', '/assets/content-interactions.css', '/assets/compose.css'],
         'tools.php' => ['/assets/tools.css'],
+        'toy.php' => ['/assets/toys.css'],
+        'toys.php' => ['/assets/tools.css', '/assets/toys.css'],
         'usage_log.php' => ['/assets/tools.css'],
         'history.php' => ['/assets/tools.css'],
         'usage_reports.php' => ['/assets/tools.css'],
@@ -287,7 +289,7 @@ final class TemplateRenderer
         if ($this->featureFlags->isEnabled(FeatureFlagRegistry::ENGAGIFY_PASSWORD_NEWSLETTER)) {
             $browserRuntime['engagifyPasswordNewsletter'] = true;
         }
-        $themes = ThemeRegistry::permitted($profile['permittedThemes'], $this->featureFlags);
+        $themes = SiteProfileRegistry::limitThemeCycle($profile, ThemeRegistry::permitted($profile['permittedThemes'], $this->featureFlags));
         $explicitThemeNames = $this->explicitThemeNames($themes);
         $permittedThemeNames = array_column($themes, 'name');
         $themeStylesheetPaths = [];
@@ -739,6 +741,7 @@ final class TemplateRenderer
             'agents' => $this->agentPageEnabled(),
             'inbox' => $this->featureFlags->isEnabled(FeatureFlagRegistry::INBOX_ENABLED),
             'messages' => $this->featureFlags->isEnabled(FeatureFlagRegistry::PRIVATE_MESSAGES_ENABLED),
+            'toys' => $this->featureFlags->isEnabled(FeatureFlagRegistry::TOYS_ENABLED) && \ForumRewrite\ActiveToyPacks::packs() !== [],
             default => false,
         };
     }

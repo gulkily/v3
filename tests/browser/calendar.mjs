@@ -161,6 +161,7 @@ try {
     });
     assert.deepEqual(edges, [true, true, true, true], `${width}px: edge borders`);
     // A click anywhere in an empty square opens that day.
+    await viewer.page.locator('[data-calendar-day="2026-11-03"]').scrollIntoViewIfNeeded(); // mouse.click() misses a square below the window
     const empty = await viewer.page.locator('[data-calendar-day="2026-11-03"]').boundingBox();
     await viewer.page.mouse.click(empty.x + empty.width - 4, empty.y + empty.height - 4);
     await viewer.page.waitForURL(/\/calendar\/couches\/2026-11-03$/);
@@ -171,6 +172,7 @@ try {
       await viewer.page.locator('[data-calendar-day="2026-11-25"] li.calendar-entry a').first().click();
       await viewer.page.waitForURL(/\/threads\//);
       await viewer.page.goBack();
+      await viewer.page.locator('[data-calendar-day="2026-11-25"]').scrollIntoViewIfNeeded(); // mouse.click() misses a square below the window
       const busy = await viewer.page.locator('[data-calendar-day="2026-11-25"]').boundingBox();
       await viewer.page.mouse.click(busy.x + busy.width - 4, busy.y + busy.height - 4);
       await viewer.page.waitForURL(/\/calendar\/couches\/2026-11-25$/);

@@ -121,6 +121,8 @@ try {
   const after = codeVersion + ':' + on.commit('New post');
   assert.equal(await (await fetch(on.base + '/api/version')).text(), codeVersion + '\n', 'posting leaves application version unchanged');
   await served(on.base, '/users/', after);
+  // An early fetch from the first Users click can answer this visit's refresh for up to 10 s (as below).
+  await page.waitForTimeout(10500);
   await go(page, '/users/');
   assert.equal(await version(page), before, 'served from the older copy');
   await until(() => bannerShown(page), 'notice raised by the background copy');
@@ -167,9 +169,10 @@ try {
   await go(page, '/users/');
   assert.ok(await page.locator('.site-header .nav-link.is-active[href="/users/"]').count() > 0, 'Users from its copy');
   assert.equal(await page.locator('[data-offline-reader]').count(), 0, 'not the offline reader');
-  // About is not a navbar page and has no copy: the network fails, so the not-on-device page answers.
-  await page.goto(on.base + '/about/');
-  assert.ok(await page.locator('[data-offline-missing]').count() > 0, 'About has no copy');
+  // Themes is not a navbar page and has no copy: the network fails, so the not-on-device page answers.
+  // (About was used here, but it is a navbar page now, so an idle fetch could already have kept it.)
+  await page.goto(on.base + '/themes/');
+  assert.ok(await page.locator('[data-offline-missing]').count() > 0, 'Themes has no copy');
 
   assert.deepEqual(errors, []);
   await context.close();

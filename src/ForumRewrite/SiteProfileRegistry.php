@@ -85,6 +85,7 @@ final class SiteProfileRegistry
                 // The installed app's name on a home screen (BrowserRuntimeProfile); defaults to displayName.
                 'appName' => 'ZenMemes',
                 'calendarTimeZone' => 'America/New_York',
+                'calendarWeekStart' => 'monday',
                 'defaultTheme' => 'auto',
                 // What Auto/System shows for a light or dark device setting.
                 'autoThemes' => ['light' => 'gloss', 'dark' => 'glossdark'],
@@ -144,6 +145,8 @@ final class SiteProfileRegistry
                 'displayName' => 'MIT Rap Club',
                 'defaultTheme' => 'underground',
                 'permittedThemes' => ['auto', 'light', 'dark', 'console', 'lcd', 'chicago', 'vapor', 'forge', 'sticker', 'bubblegum', 'arena', 'thermal', 'whitehot', 'word97', 'midnight', 'zalgo', 'vaporgeist', 'mitrapclub', 'underground', 'undergrounddark'],
+                // The round theme button only switches Underground light and dark; the menu has the rest.
+                'cycleThemes' => ['underground', 'undergrounddark'],
                 'browserNamespace' => 'mitrapclub',
                 'editorialContentKey' => 'mitrapclub',
                 'enabledExperienceKeys' => ['forum'],
@@ -440,6 +443,27 @@ final class SiteProfileRegistry
         return ($profile['autoThemes'] ?? []) + ['light' => 'light', 'dark' => 'dark'];
     }
 
+    /**
+     * Keeps the theme cycle button to the profile's cycleThemes by marking the
+     * rest 'cycle' => false; they stay in the menu. Profiles without
+     * cycleThemes cycle through every theme.
+     *
+     * @param array<string, mixed> $profile
+     * @param list<array{name: string, label: string, mode: string, cycle?: bool}> $themes
+     * @return list<array{name: string, label: string, mode: string, cycle?: bool}>
+     */
+    public static function limitThemeCycle(array $profile, array $themes): array
+    {
+        if (!isset($profile['cycleThemes'])) {
+            return $themes;
+        }
+
+        return array_map(
+            static fn (array $theme): array => in_array($theme['name'], $profile['cycleThemes'], true) ? $theme : ['cycle' => false] + $theme,
+            $themes,
+        );
+    }
+
     public static function validate(array $profiles): void
     {
         if (!isset($profiles[self::DEFAULT_SITE_ID])) {
@@ -505,6 +529,17 @@ final class SiteProfileRegistry
                 foreach ($profile['autoThemes'] as $autoTheme) {
                     if (!is_string($autoTheme) || $autoTheme === 'auto' || !in_array($autoTheme, $profile['permittedThemes'], true)) {
                         throw new \RuntimeException("Site profile {$siteId} auto themes must be permitted explicit themes.");
+                    }
+                }
+            }
+
+            if (isset($profile['cycleThemes'])) {
+                if (!is_array($profile['cycleThemes']) || count($profile['cycleThemes']) < 2) {
+                    throw new \RuntimeException("Site profile {$siteId} cycle themes must name at least two themes.");
+                }
+                foreach ($profile['cycleThemes'] as $cycleTheme) {
+                    if (!is_string($cycleTheme) || $cycleTheme === 'auto' || !in_array($cycleTheme, $profile['permittedThemes'], true)) {
+                        throw new \RuntimeException("Site profile {$siteId} cycle themes must be permitted explicit themes.");
                     }
                 }
             }

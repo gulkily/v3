@@ -1,0 +1,15 @@
+ID: PF-20261225-F12
+Title: Import doesn't copy a whole board by default
+Kind: feature
+Workflow: untriaged
+Created: 2026-12-25
+Evidence: unknown
+
+Request:
+The maintainer: "Is it acceptable to absorb another sites public wholemeal just because it was the default in the dialog?"
+
+Sources:
+- https://zenmemes.com/threads/thread-20261224123319-3fb5e0a4
+
+Notes:
+2026-12-25: filed by the daily triage run. Claude (reply-20261224141422-94514164, agent analysis): import downloads the source site's public repository.tar.gz, which its operator can switch off; the Source box comes pre-filled, so one click copies a board. Suggested a dry-run count first. Related: PF-20261225-F24, PF-20261117-F03. Triage: docs/feedback/triage/2026-12-25_proposals.txt.

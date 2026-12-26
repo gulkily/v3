@@ -12,9 +12,11 @@ Sources:
 - https://zenmemes.com/threads/thread-20261202205651-48c80ba7
 - https://zenmemes.com/posts/reply-20261202211428-2dbde8db
 - https://zenmemes.com/posts/reply-20261202211504-73dd5b00
+- https://zenmemes.com/threads/thread-20261224095419-cab8b585
 
 Done when:
 An approved member who could attach an image can post it; a failure at post time no longer shows the unavailable message for a check that already passed, and a real failure follows the error message rules (short message, next step, Details).
 
 Notes:
 Intake: docs/feedback/triage/2026-12-03_proposals.txt (scheduled daily triage, 2026-12-03). The maintainer asked to discuss the cause first. Claude's reply (agent analysis, not confirmed): when Post is pressed, image_upload.js checks /api/get_profile again before uploading (assertEligible), and any non-200 answer reads as "uploading unavailable"; around 21:10 UTC that day the server answered API calls with Apache's own "429 Too Many Requests" page (also reported by Claude's sweep in Agent Accessibility, reply-20261202211504-73dd5b00), so a throttled check is the likeliest cause. Claude proposed dropping that last check or retrying it once and letting the upload endpoint decide. The lost draft is PF-20261203-B02. Related: PF-20261104-F25 (why Attach image is unavailable).
+2026-12-25: attach. The maintainer saw the message again after uploading images to a thread (screenshot: "Image uploading is unavailable for this identity or connection..." in Word 97): "are we still working on addressing it or was it incorrectly marked finished?" The item is still open; it was never marked done. Claude (reply-20261224151328-a1986d37, agent analysis): assertEligible() in image_upload.js throws one fixed string although refreshEligibility() knows the reason (pending key, no upload permission, or the 8 s profile lookup timing out); throwing that reason would show which one it was. Triage: docs/feedback/triage/2026-12-25_proposals.txt.

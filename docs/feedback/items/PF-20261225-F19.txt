@@ -1,0 +1,15 @@
+ID: PF-20261225-F19
+Title: Query results tables are easier to read
+Kind: feature
+Workflow: untriaged
+Created: 2026-12-25
+Evidence: unknown
+
+Request:
+The maintainer: "checklist/mockup for improving table/query results display" (screenshot of a database viewer result)
+
+Sources:
+- https://zenmemes.com/threads/thread-20261225014049-fe086cfd
+
+Notes:
+2026-12-25: filed by the daily triage run. Checklist or mockup requested. Claude (reply-20261225071509-a4beecdb, agent analysis): sqlite.css has no row lines and `width: max-content` with nowrap pushes columns off the edge; suggested row rules, a row count and a visible cut-off. Related: PF-20261021-F10, PF-20261212-B05. Triage: docs/feedback/triage/2026-12-25_proposals.txt.

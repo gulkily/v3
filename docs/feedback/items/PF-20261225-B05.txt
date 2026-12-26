@@ -1,0 +1,15 @@
+ID: PF-20261225-B05
+Title: Forte reply form looks goofy
+Kind: bug
+Workflow: untriaged
+Created: 2026-12-25
+Evidence: unknown
+
+Request:
+The maintainer: "the reply form is usable, but looks goofy" (screenshot of the Forte reply form)
+
+Sources:
+- https://zenmemes.com/threads/thread-20261224110912-613a05d4
+
+Notes:
+2026-12-25: filed by the daily triage run. Claude (reply-20261224191621-62b3b4d1, agent analysis, reproduced at 300px): compose.css gives Post reply min-height 44px and pushes the "..." toggle right; forte.css restyles neither the height nor the toggle and Options box. Triage: docs/feedback/triage/2026-12-25_proposals.txt.

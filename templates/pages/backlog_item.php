@@ -46,6 +46,16 @@ $item = $backlogItem;
       <button type="submit">Start</button>
     </form>
 <?php endif; ?>
+<?php if ($item['can_close']): ?>
+    <form class="backlog-claim-form requires-script" method="post" action="/compose/reply" data-role="backlog-close-form" data-failure="Not closed." data-refresh=".backlog-item">
+      <input type="hidden" name="thread_id" value="<?= $e($backlogClaimsThread) ?>">
+      <input type="hidden" name="parent_id" value="<?= $e($backlogClaimsThread) ?>">
+      <input type="hidden" name="board_tags" value="general">
+      <input type="hidden" name="body" value="<?= $e(\ForumRewrite\Support\CloseDirective::body([$item['id']])) ?>">
+      <button type="submit">Close</button>
+      <span data-role="backlog-claim-feedback" role="status" aria-live="polite" hidden></span>
+    </form>
+<?php endif; ?>
 <?= $item['release_post'] === null ? '' : $partial('partials/backlog_release.php', [
     'backlogClaimsThread' => $backlogClaimsThread,
     'releases' => [[$item['id'], $item['release_post']]],

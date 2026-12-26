@@ -1139,6 +1139,18 @@ final class Application
             return;
         }
 
+        if ($path === '/toys' || str_starts_with($path, '/toys/')) {
+            $html = $this->featureFlags()->isEnabled(FeatureFlagRegistry::TOYS_ENABLED)
+                ? (new \ForumRewrite\Http\ToysPageController($this->routeServices(), $this->projectRoot . '/public'))->page($path)
+                : null;
+            if ($html === null) {
+                $this->routeServices()->notFound();
+                return;
+            }
+            $this->sendHtml($html, 200);
+            return;
+        }
+
         // Music was the page's first address; every old /music address keeps working.
         if ($path === '/music' || str_starts_with($path, '/music/')) {
             if (!SiteProfileRegistry::musicSection()) {
@@ -1487,6 +1499,16 @@ final class Application
 
         if ($path === '/api/' || $path === '/api') {
             $this->apiTextController()->index();
+            return;
+        }
+
+        if ($path === '/discover.txt') {
+            $this->apiTextController()->discover($query);
+            return;
+        }
+
+        if ($path === '/api/search') {
+            $this->apiTextController()->search($query['q'] ?? null, $query['page'] ?? null);
             return;
         }
 
@@ -3249,6 +3271,7 @@ final class Application
             '/tools/user-access', '/tools/user-access/', '/tools/user-access/pending', '/tools/user-access/pending/',
             '/tags', '/tags/',
             '/calendar', '/calendar/',
+            '/toys', '/toys/',
             '/tools', '/tools/', '/tools/status.txt', '/tools/preferences', '/tools/preferences/', '/tools/bookmarklets', '/tools/bookmarklets/', '/tools/outbox', '/tools/outbox/',
             '/tools/codebase', '/tools/codebase/', '/tools/feature-flags', '/tools/feature-flags/', '/tools/operations', '/tools/operations/', '/tools/deploy', '/tools/deploy/', '/tools/import', '/tools/import/',
             '/tools/fastmod', '/tools/fastmod/',
@@ -3260,7 +3283,7 @@ final class Application
             '/unread', '/unread/', '/inbox', '/inbox/', '/api/inbox/unread', '/api/inbox/catch_up', '/staged', '/staged/',
             '/messages', '/messages/', '/messages/inbox', '/messages/sent', '/api/private_messages/conversation', '/api/private_messages/conversations', '/api/private_messages/unread', '/api/private_messages/read',
             '/account', '/account/', '/account/key', '/account/key/', '/account/key/share', '/account/sign-in', '/account/sign-in/', '/invites', '/invites/',
-            '/api', '/api/', '/api/version', '/api/report_thread', '/api/list_index', '/api/checkin',
+            '/api', '/api/', '/api/version', '/api/report_thread', '/api/list_index', '/api/search', '/api/checkin',
             '/api/get_thread', '/api/get_post', '/api/get_profile', '/api/get_username', '/api/get_username_claim_cta', '/api/pending_keys',
             '/api/read_model_status', '/api/set_identity_hint', '/api/clear_identity',
             '/api/auth_challenge', '/api/authenticate_identity', '/api/auth_status', '/api/sign_in_readout', '/api/create_thread', '/api/create_quote',
@@ -3274,14 +3297,14 @@ final class Application
             '/api/inspect_invitation', '/api/prepare_invitation', '/api/create_prepared_invitation', '/api/prepare_invitation_redemption',
             '/api/preview_tagsets', '/api/prepare_tagsets_change', '/api/finalize_tagsets_change',
             '/api/prepare_fastmod_rubrics', '/api/finalize_fastmod_rubrics', '/api/feature_flags/navigation', '/api/read_event_phrase', '/api/set_feature_flag', '/api/prepare_feature_flag_change', '/api/finalize_feature_flag_change', '/api/prepare_attribution_cutoff', '/api/finalize_attribution_cutoff', '/api/prepare_operator_grant', '/api/finalize_operator_grant', '/api/link_identity', '/api/approve_user',
-            '/forte', '/forte/', '/llms.txt', '/robots.txt', '/skill.md', '/agent/setup.txt',
+            '/forte', '/forte/', '/llms.txt', '/discover.txt', '/robots.txt', '/skill.md', '/agent/setup.txt',
             '/latest', '/top', '/leetness', '/queue', '/add', '/random', '/search',
         ], true)) {
             return true;
         }
 
         return preg_match(
-            '#^/(?:docs/.+|tools/bookmarklets/[a-z]+(?:-[a-z]+)*\.txt|tools/llm-exchanges/\d+|tools/user-access/(?:accounts|profiles)/[^/]+|approvals/root/[^/]+|tools/feature-flags/changes/[^/]+|source/current/.+|source/blob/[^/]+/.+|source/commits/[^/]+|backlog/PF-\d{8}-[FBO]\d{2,}(?:\.txt)?|threads/[^/]+(?:/forte)?|forte/threads/[^/]+/replies|tags/[a-zA-Z0-9]+(?:-[a-zA-Z0-9]+)*|calendar/[a-zA-Z0-9]+(?:-[a-zA-Z0-9]+)*(?:/\d{4}-\d{2}-\d{2})?|calendar(?:/[a-zA-Z0-9]+(?:-[a-zA-Z0-9]+)*)?\.ics|posts/[^/]+|records/[^/]+|profiles/[^/]+(?:/approve)?|user/[^/]+|latest/\d+|top/\d+|queue/\d+)/?$#',
+            '#^/(?:docs/.+|toys/[a-z][a-z0-9-]*|tools/bookmarklets/[a-z]+(?:-[a-z]+)*\.txt|tools/llm-exchanges/\d+|tools/user-access/(?:accounts|profiles)/[^/]+|approvals/root/[^/]+|tools/feature-flags/changes/[^/]+|source/current/.+|source/blob/[^/]+/.+|source/commits/[^/]+|backlog/PF-\d{8}-[FBO]\d{2,}(?:\.txt)?|threads/[^/]+(?:/forte)?|forte/threads/[^/]+/replies|tags/[a-zA-Z0-9]+(?:-[a-zA-Z0-9]+)*|calendar/[a-zA-Z0-9]+(?:-[a-zA-Z0-9]+)*(?:/\d{4}-\d{2}-\d{2})?|calendar(?:/[a-zA-Z0-9]+(?:-[a-zA-Z0-9]+)*)?\.ics|posts/[^/]+|records/[^/]+|profiles/[^/]+(?:/approve)?|user/[^/]+|latest/\d+|top/\d+|queue/\d+)/?$#',
             $path,
         ) === 1;
     }
