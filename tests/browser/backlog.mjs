@@ -310,6 +310,23 @@ try {
   assert.equal(await fitsWidth(member.page), true, 'a row with Release fits 375 px');
   if (shots) await member.page.screenshot({ path: join(shots, 'backlog-release-375.png') });
   assert.deepEqual(member.errors, []);
+  // Close, on the page of an item waiting on the operator: a failed post says so and keeps the button; a second press closes.
+  await member.page.goto(claimsBase + '/backlog/PF-20261101-F04');
+  const closeForm = member.page.locator('[data-role="backlog-close-form"]');
+  await member.page.route('**/api/prepare_reply', route => route.abort(), { times: 1 });
+  await press(closeForm.getByRole('button', { name: 'Close' }));
+  await closeForm.locator('[data-role="backlog-claim-feedback"]', { hasText: /^Not closed\./ }).waitFor({ timeout: 30000 });
+  assert.equal(await fitsWidth(member.page), true, 'an item with Close fits 375 px');
+  if (shots) await member.page.screenshot({ path: join(shots, 'backlog-close-375.png'), fullPage: true });
+  await press(closeForm.getByRole('button', { name: 'Close' }));
+  await member.page.locator('.backlog-item .backlog-chip', { hasText: /^done$/ }).waitFor({ timeout: 60000 });
+  assert.equal(await closeForm.count(), 0, 'nothing left to close');
+  if (shots) await member.page.screenshot({ path: join(shots, 'backlog-closed-375.png'), fullPage: true });
+  assert.deepEqual(member.errors, []);
+  // Retracted, the item waits again; the checks below count it there.
+  site(`$db->exec("UPDATE posts SET retracted_at = '2026-11-23T00:00:00Z' WHERE body LIKE 'close: PF-20261101-F04%'");`);
+  await member.page.reload();
+  assert.equal(await member.page.locator('.backlog-item .backlog-chip').textContent(), 'blocked');
   // Start pressed while the post cannot be sent: the prompt is there, the page says Not claimed, and Claim is left to press.
   site(`$db->exec("UPDATE posts SET retracted_at = '2026-11-23T00:00:00Z' WHERE body LIKE 'claim: PF-20261101-F03%' AND author_label != 'seed'");`);
   posts = claimPosts();

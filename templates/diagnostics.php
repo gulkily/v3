@@ -6,29 +6,21 @@
   <meta name="format-detection" content="telephone=no, date=no, address=no, email=no">
   <meta name="robots" content="noindex">
   <title>Browser check</title>
-  <link rel="stylesheet" href="/assets/site.css">
 </head>
-<body>
-<div class="shell">
-  <header class="site-header"><p class="eyebrow"><a href="/"><?= $e($siteName) ?></a></p></header>
-  <main class="main">
-    <section class="stack" id="diagnostics" data-theme-key="<?= $e($themeStorageKey) ?>">
-      <h1>Browser check</h1>
-      <article class="card">
-        <table class="post-records-table diagnostics-checks">
-          <tbody id="diagnostics-checks">
+<body id="diagnostics" data-theme-key="<?= $e($themeStorageKey) ?>">
+<p><a href="/"><?= $e($siteName) ?></a></p>
+<h1>Browser check</h1>
+<?php /* The one style: an unbroken version would widen a phone's page, and the viewport check with it. */ ?>
+<table style="overflow-wrap: anywhere">
+<tbody id="diagnostics-checks">
 <?php foreach ($checks as $key => $value): ?>
-            <tr><th scope="row"><?= $e($key) ?></th><td><?= $flagged($key, $value) ? '<strong>' . $e($value) . '</strong>' : $e($value) ?></td></tr>
+<tr><td nowrap><?= $e($key) ?></td><td><?= $flagged($key, $value) ? '<strong>' . $e($value) . '</strong>' : $e($value) ?></td></tr>
 <?php endforeach; ?>
-          </tbody>
-        </table>
-        <p>Paste this with your report.</p>
-        <textarea id="diagnostics-report" rows="<?= (int) $rows ?>" cols="60" readonly aria-label="Browser check report"><?= $e($report) ?></textarea>
-        <script><?= $script ?></script>
-      </article>
-      <p class="meta">More checks: <a href="/offline/">Offline Reading</a></p>
-    </section>
-  </main>
-</div>
+</tbody>
+</table>
+<p>Paste this with your report.</p>
+<textarea id="diagnostics-report" rows="<?= (int) $rows ?>" cols="40" readonly aria-label="Browser check report"><?= $e($report) ?></textarea>
+<script><?= $script ?></script>
+<p>More checks: <a href="/offline/">Offline Reading</a></p>
 </body>
 </html>

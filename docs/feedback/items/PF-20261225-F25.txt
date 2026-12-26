@@ -1,0 +1,19 @@
+ID: PF-20261225-F25
+Title: Profile reply links open the thread page
+Kind: feature
+Workflow: blocked
+Created: 2026-12-25
+Evidence: locally-verified
+
+Request:
+The maintainer: "these links should open thread page instead of item/post page, please" (screenshot: the replies list on a profile page)
+
+Sources:
+- https://zenmemes.com/threads/thread-20261225034514-a82de1f2
+
+Done when:
+- Each reply listed on a profile page links to its thread, opened at that reply.
+
+Notes:
+2026-12-25: filed by the daily triage run. Claude (reply-20261225041306-f20ed7e1, agent analysis): templates/pages/username.php links replies to /posts/<id>; Recent links to /threads/<thread>#post-<reply>. Triage: docs/feedback/triage/2026-12-25_proposals.txt.
+2026-12-25: one-shot v3/profile_reply_links on branch fix/profile-reply-links (docs/plans/profile_reply_links/profile_reply_links_one_shot.md), claimed in https://zenmemes.com/threads/thread-20261225075111-0d208ab5. Replies on a person's page now link to /threads/<thread>#post-<reply>. Checked by PersonPageReplyLinksTest. Awaiting review, merge and deployment.

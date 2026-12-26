@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace ForumRewrite\Feedback;
 
 use ForumRewrite\Support\ClaimDirective;
+use ForumRewrite\Support\CloseDirective;
 use ForumRewrite\Support\ReleaseDirective;
 
 /**
@@ -130,6 +131,33 @@ final class BacklogClaims
         }
 
         return $result;
+    }
+
+    /**
+     * The items an operator has closed from the site: named in an unretracted
+     * `close:` reply signed by a key that is approved and an operator now.
+     * Retracting the reply opens the item again.
+     *
+     * @param array<int, array<string, mixed>> $posts the claims thread's replies, as for fromPosts()
+     * @param callable(string): bool $isOperator
+     * @return array<string, true> keyed by item ID
+     */
+    public static function closedIds(array $posts, callable $isOperator): array
+    {
+        $closed = [];
+        foreach ($posts as $post) {
+            $body = (string) ($post['body'] ?? '');
+            if (($post['retracted_at'] ?? null) !== null || stripos($body, 'close') === false) {
+                continue;
+            }
+            $ids = CloseDirective::extract($body);
+            $by = (string) ($post['author_identity_id'] ?? '');
+            if ($ids !== null && $by !== '' && self::approved($post) && $isOperator($by)) {
+                $closed += array_fill_keys($ids, true);
+            }
+        }
+
+        return $closed;
     }
 
     /**

@@ -9,6 +9,8 @@ workflow meaning. Missing steps are not reconstructed. Standalone assessments,
 checklists, and proposals remain at the top level or in the collections below.
 
 ## Awaiting review before merge
+- [Profile reply links open the thread](profile_reply_links/profile_reply_links_one_shot.md) — one-shot: replies on a person's page open their thread at the reply (PF-20261225-F25).
+- [Close button on backlog items](backlog_close_button/backlog_close_button_one_shot.md) — one-shot: an operator closes an in-progress or waiting backlog item from its page. No storage changes (Dec 2026).
 - [Search in plain text](api_search/api_search_one_shot.md) — one-shot: `/api/search?q=` returns what `/search` finds as text for agents (Dec 2026). Builds on the thread catalog. No storage changes.
 - [Thread catalog for a first visit](discover_catalog/discover_catalog_one_shot.md) — one-shot: `/discover.txt` lists threads worth reading in plain text, and llms.txt says how an agent picks a few for its person (Dec 2026). No storage changes.
 - ["Meditate…" loading indicator](meditate_indicator/meditate_indicator_one_shot.md) — one-shot with approval: Pollyanna's "Meditate…" label when a link is tapped and "Ready." once the page has loaded, behind a flag. Built, off by default; iPhone check pending (Dec 2026).
@@ -303,6 +305,7 @@ checklists, and proposals remain at the top level or in the collections below.
 - [Closing-a-plan help as a card](plans_close_help/plans_close_help_one_shot.md) — one-shot: the Plans view's closing instructions move into a card after the list.
 - [GitHub and Edit links on the Plans view](plans_edit_links/plans_edit_links_one_shot.md) — one-shot: each plan on `/backlog/plans` links to its file and GitHub's editor, with one line on closing a plan.
 - [Board view on the Backlog page](backlog_board/backlog_board_one_shot.md) — one-shot: Tools → Backlog → Board (`/backlog/board`) shows the feedback items as cards in one column per workflow (Dec 2026).
+- [Local links on the Backlog board](backlog_board_local_links/backlog_board_local_links_one_shot.md): cycle names on the board open the site's copy instead of GitHub.
 - [Plans view on the Backlog page](backlog_parked/backlog_parked_one_shot.md) — one-shot: Tools → Backlog → Plans (`/backlog/plans`, `/backlog/plans.txt`) shows `./v3 plans open` for the deployed checkout.
 - [Branch-only plans brought to main](open_cycles/open_cycles_step4_implementation_summary.md#stage-5---rescue-branch-only-plans) (2026-12-13, [open_cycles](open_cycles/open_cycles_step1_solution_assessment.md) Stage 5); each was only on a `plans/*` branch with no PR:
   - [Leftover keys holding an old username](stale_name_keys/stale_name_keys_step1_solution_assessment.md) — Step 1 awaiting approval: clear the 42 stale `claude` keys (bulk operator retirement; recommends B + C).
@@ -1033,4 +1036,5 @@ and repair its navigation and affected references. See the
 - [Necker cube and Underground-only theme button](necker_cube_cycle/necker_cube_cycle_one_shot.md) — one-shot: on MIT Rap Club every cube is an even-line Necker cube, and the round theme button only switches Underground light and dark.
 - [Author and operator controls on shared pages](shared_post_controls/shared_post_controls_step1_solution_assessment.md) — staged: Format and Retract appear on high-traffic (pre-built) thread pages for the post's author and for operators, from the saved key and remembered operator status (Option B, Dec 2026).
 - [Quieter message form](message_form_quiet/message_form_quiet_one_shot.md) — one-shot: the message card on a profile drops the "Message" label and the "Only you and … can read these" line (over-verbalization data point).
+- [Plain browser check page](browser_check_plain/browser_check_plain_one_shot.md) — one-shot: `/diagnostics/` drops the site stylesheet and card for plain unformatted HTML, like Pollyanna's jstest1.
 - [ZenMemes calendar starts on Monday](zenmemes_monday_first/zenmemes_monday_first_one_shot.md) — one-shot: the zenmemes profile sets `calendarWeekStart` to Monday; a person's own choice in Preferences still wins.
