@@ -1,0 +1,8 @@
+Schema: toy-pack-v1
+Toy: Bad Slug | Bad slug | index.html | icon.png | A slug with a space.
+Toy: gone | Gone | gone.html | icon.png | Its entry file is missing.
+Toy: loose | Loose ends | index.html | icon.png | Its page names files that aren't here.
+Colour: green
+License: Something | MIT | missing.txt
+Toy: short | Short
+just some text

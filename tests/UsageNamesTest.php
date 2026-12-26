@@ -39,7 +39,7 @@ final class UsageNamesTest
             '/calendar/rapclub/2026-11-14/', '/compose/thread', '/compose/reply', '/gallery/', '/guestbook/', '/hints/', '/inbox/',
             '/invites/', '/latest/3', '/lobby/', '/messages/', '/messages/conversation/T1/', '/offline/', '/posts/P1/',
             '/profiles/ilyag/', '/profiles/ilyag/approve/', '/random/', '/recent/', '/records/R1/', '/releases/', '/search/',
-            '/tags/', '/tags/news/', '/themes/', '/threads/', '/threads/T1/', '/threads/T1/forte', '/top/2', '/unread/',
+            '/tags/', '/tags/news/', '/themes/', '/threads/', '/threads/T1/', '/threads/T1/forte', '/top/2', '/toys/', '/toys/trains/', '/unread/',
             '/user/ilyag/', '/users/', '/watch/', '/docs/reference/agent_api.md', '/forte/threads/T1/replies',
             '/source/blob/abc/src/A.php', '/tools/', '/tools/feature-flags/changes/C1/', '/tools/llm-exchanges/42/',
             '/tools/user-access/accounts/ilyag/', '/tools/user-access/profiles/openpgp-AB/',

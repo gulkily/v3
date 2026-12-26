@@ -242,7 +242,21 @@ function printDeploymentSettings(string $projectRoot, string $repositoryRoot, st
                 }
                 continue;
             }
-            $value ??= $effective[$key] ?? ($key === 'FORUM_SITE_PACK' ? 'none' : 'built-in');
+            if ($key === 'FORUM_TOY_PACKS' && $value !== null) {
+                fwrite(STDOUT, "{$key}: " . implode(', ', \ForumRewrite\ActiveToyPacks::sources()) . " ({$source})\n");
+                foreach (\ForumRewrite\ActiveToyPacks::packs() as $toyPack) {
+                    fwrite(STDOUT, 'Toy pack: ' . implode(', ', array_column($toyPack->toys(), 'name')) . ' from ' . $toyPack->path()
+                        . ', commit ' . ($toyPack->commit() ?? 'none (not a Git checkout)') . "\n");
+                }
+                foreach (\ForumRewrite\ActiveToyPacks::problems() as $problem) {
+                    fwrite(STDOUT, "WARN  Toy pack left out. {$problem}\n");
+                }
+                if (($publishError = \ForumRewrite\ActiveToyPacks::publishError($projectRoot . '/public')) !== null) {
+                    fwrite(STDOUT, "WARN  Toys not served. {$publishError}\n");
+                }
+                continue;
+            }
+            $value ??= $effective[$key] ?? (in_array($key, ['FORUM_SITE_PACK', 'FORUM_TOY_PACKS'], true) ? 'none' : 'built-in');
             fwrite(STDOUT, "{$key}: {$value} ({$source})\n");
         } catch (Throwable $exception) {
             fwrite(STDOUT, "{$key}: ERROR " . $exception->getMessage() . "\n");

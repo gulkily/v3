@@ -144,6 +144,12 @@
   function applyNavigationPreload() {
     var wanted = document.documentElement.getAttribute("data-fast-navigation");
     if (wanted !== "1" && wanted !== "0") return;
+    // Not in the installed app that opens instantly: the device answers there before the network,
+    // and WebKit never finishes a preload whose page was already answered. Still loading and the
+    // refresh behind a kept copy would then wait for it forever.
+    var standalone = window.navigator.standalone === true
+      || (typeof window.matchMedia === "function" && window.matchMedia("(display-mode: standalone)").matches);
+    if (standalone && document.documentElement.getAttribute("data-owa-instant-launch") === "1") wanted = "0";
     navigator.serviceWorker.ready.then(function (registration) {
       var preload = registration.navigationPreload;
       if (!preload) return;
@@ -157,6 +163,18 @@
     // Installed app opens instantly keeps its copies in the same cache.
     if (document.documentElement.getAttribute("data-owa-instant-launch") === "1") return;
     window.caches.delete(runtime.offlineCachePrefix + "nav-copy").catch(function () {});
+  }
+
+  // Toys (toy_packs): on a site with toys, ask the worker to save them once the page is idle. On
+  // the Toys page or a toy's own page it looks at once; elsewhere at most every few minutes. A
+  // device that still holds toys asks too, so they go when the site no longer has any.
+  function keepToysWhenIdle(registration) {
+    if (!navigator.onLine || !registration.active || !window.caches || !runtime.offlineCachePrefix) return;
+    var onToys = Boolean(document.querySelector(".toys-page, [data-toy-page]"));
+    var ask = function () { registration.active.postMessage({ type: "keep-toys", force: onToys }); };
+    var idle = window.requestIdleCallback || function (callback) { return window.setTimeout(callback, 1500); };
+    if (onToys || document.querySelector('.site-header a[href="/toys/"]')) { idle(ask, { timeout: 5000 }); return; }
+    window.caches.has(runtime.offlineCachePrefix + "toys").then(function (held) { if (held) idle(ask, { timeout: 5000 }); }).catch(function () {});
   }
 
   // Notification taps: when the worker can't move an open window itself, it asks the page.
@@ -194,6 +212,7 @@
         if (navigator.onLine && registration.active && !registration.installing && !registration.waiting) {
           registration.active.postMessage({ type: "refresh-offline-reader" });
         }
+        keepToysWhenIdle(registration);
       })
       .catch(function (error) {
         saveRegistrationError(error);

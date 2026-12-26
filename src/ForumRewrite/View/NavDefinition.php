@@ -14,7 +14,7 @@ final class NavDefinition
 {
     public const SCHEMA = 'nav-v1';
     public const PLACES = ['bar', 'menu'];
-    public const NEEDS = ['members-only', 'events', 'gallery', 'music', 'agents', 'inbox', 'messages'];
+    public const NEEDS = ['members-only', 'events', 'gallery', 'music', 'agents', 'inbox', 'messages', 'toys'];
 
     private static ?self $shipped = null;
 

@@ -1,0 +1,78 @@
+/* The Toys page (/toys/) and a toy's own page. The list is the Tools launcher's (tools.css). */
+.toys-page .tool-launcher-button img {
+  flex: 0 0 auto;
+  width: 24px;
+  height: 24px;
+}
+
+/* A toy brings its own icon, so the icon themes' empty glyph box is not drawn. */
+:root .toys-page .tool-launcher-list .tool-launcher-button::before {
+  content: none;
+}
+
+/* Shown once the worker says what this device holds. */
+.toys-page .toy-offline,
+.toys-page [data-toy-mark] {
+  display: none;
+}
+
+.toys-page [data-toy-state] .toy-offline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.2rem 0.75rem;
+  margin-top: 0.25rem;
+}
+
+.toys-page .toy-offline label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-weight: normal;
+}
+
+.toys-page .toy-offline input {
+  width: auto;
+  margin: 0;
+}
+
+.toys-page [data-toy-state="saved"] [data-toy-mark="saved"],
+.toys-page [data-toy-state="missing"] [data-toy-mark="missing"],
+.toys-page [data-toy-state="failed"] [data-toy-mark="failed"] {
+  display: inline;
+}
+
+/* One toy: the frame takes the height the header and the phone's tab bar leave. */
+.card.toy-page {
+  padding: 0;
+  overflow: hidden;
+}
+
+.toy-frame {
+  display: block;
+  width: 100%;
+  height: calc(100vh - 11rem);
+  height: calc(100dvh - 11rem);
+  min-height: 22rem;
+  border: 0;
+}
+
+.toy-frame[hidden] {
+  display: none;
+}
+
+.toy-page noscript p,
+.toy-problem {
+  padding: 1rem;
+}
+
+.toy-problem p:first-child {
+  margin-top: 0;
+}
+
+@media (max-width: 40rem) {
+  .toy-frame {
+    height: calc(100vh - var(--app-tabbar-height, 0px) - 7rem);
+    height: calc(100dvh - var(--app-tabbar-height, 0px) - 7rem);
+  }
+}

@@ -1004,6 +1004,14 @@ and rebuilds affected artifacts.
 
 Reads a [site pack](site_pack.md) without a server and prints what it holds (site, themes and their stylesheets, About, icon, the files it serves) or each mistake with its file and line, plus the pack's Git commit. Exit status 0 when usable, 1 when it has problems, 2 for a usage error. With no path it checks the pack `FORUM_SITE_PACK` names.
 
+## Check a toy pack
+
+```
+./v3 toys check [path]
+```
+
+Reads a [toy pack](toy_pack.md) without a server and prints each toy with its size, the other sites it loads from (those parts won't load offline) and the pack's licences, or each mistake with its file and line, plus the pack's Git commit. Exit status 0 when usable, 1 when it has problems, 2 for a usage error. With no path it checks every pack `FORUM_TOY_PACKS` names.
+
 ## Manage the private LLM config
 
 ```
