@@ -71,7 +71,7 @@ NODE;
             assertSame(1, preg_match('#data-toy-document="/assets/toys/probe-[0-9a-f]{12}/toy\.txt"#', $page));
             // The whole tag: anything added here, above all allow-same-origin, could hand a toy the reader's keys.
             assertStringContains('<iframe class="toy-frame" title="Probe" sandbox="allow-scripts" referrerpolicy="no-referrer" data-toy-frame></iframe>', $page);
-            assertStringContains('<a class="toy-close" href="/toys/" aria-label="Close">&times;</a>', $page);
+            assertSame(1, preg_match('#<a class="toy-back" href="/toys/" aria-label="Back"><span aria-hidden="true">&\#8249;</span><img src="data:image/x-icon;base64,([A-Za-z0-9+/=]{100,})" alt=""#', $page));
             assertStringNotContains('data:text/javascript', $page, 'the page never carries the toy itself');
             assertSame($get('/toys/probe'), $page);
             foreach (['/toys/nope/', '/toys/probe/more', '/toys/Probe/'] as $path) assertStringContains('<title>Not Found</title>', $get($path));

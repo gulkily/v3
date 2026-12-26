@@ -65,6 +65,44 @@
   var address = root.getAttribute("data-toy-document");
   var LIMIT_MS = 60000;
   var loading = false;
+  // One text per toy, kept in this browser for the toy to go on from (window.toyState). The site
+  // never reads it. The size limit protects the storage the rest of the site shares.
+  var STATE_MAX = 256 * 1024;
+  var runtime = window.forumBrowserRuntime || {};
+  var stateKey = (runtime.toyStateStoragePrefix || "forum-toy-") + address.replace(/^.*\/([a-z][a-z0-9-]*)-[0-9a-f]{12}\/.*$/, "$1");
+  var unwritten = null;
+  var writeTimer = 0;
+
+  function writeState() {
+    window.clearTimeout(writeTimer);
+    writeTimer = 0;
+    if (unwritten === null) return;
+    try {
+      if (unwritten === "") localStorage.removeItem(stateKey);
+      else localStorage.setItem(stateKey, unwritten);
+    } catch (error) { /* storage full or blocked: the toy starts from the beginning next time */ }
+    unwritten = null;
+  }
+
+  // The toy's document with its kept text in front of its own code. "<" is written as an escape,
+  // so the text can't end the script; the doctype stays first.
+  function withState(html) {
+    var state = null;
+    try { state = unwritten === null ? localStorage.getItem(stateKey) : unwritten || null; } catch (error) {}
+    var script = "<script>window.toyState=" + JSON.stringify(state).replace(/</g, "\\u003c").replace(/\u2028/g, "\\u2028").replace(/\u2029/g, "\\u2029") + ";<\/script>";
+    var start = html.match(/^(?:\s|<!--[\s\S]*?-->)*<!doctype[^>]*>/i);
+    var at = start ? start[0].length : 0;
+    return html.slice(0, at) + script + html.slice(at);
+  }
+
+  window.addEventListener("message", function (event) {
+    var data = event.data;
+    if (event.source !== frame.contentWindow || !data || data.type !== "toy-state") return;
+    if (typeof data.state !== "string" || data.state.length > STATE_MAX) return;
+    unwritten = data.state;
+    if (!writeTimer) writeTimer = window.setTimeout(writeState, 1000);
+  });
+  window.addEventListener("pagehide", writeState);
 
   function fail(error, startedAt) {
     var offline = navigator.onLine === false;
@@ -89,7 +127,7 @@
     }).then(function (html) {
       problem.hidden = true;
       frame.hidden = false;
-      frame.srcdoc = html;
+      frame.srcdoc = withState(html);
       root.setAttribute("data-toy-playing", "");
     }).catch(function (error) {
       fail(error, startedAt);

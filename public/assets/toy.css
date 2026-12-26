@@ -1,4 +1,4 @@
-/* A toy's own page (/toys/<name>/): the toy takes the whole window, with one button back to Toys.
+/* A toy's own page (/toys/<name>/): the toy takes the whole window, with one button back to the site.
    Only that page loads this file, so it can hide the rest of the site's layout. Dialogs still open. */
 :root body::before,
 :root body::after,
@@ -64,32 +64,46 @@
   display: none;
 }
 
-/* Its own colours, not the theme's: it sits on the toy. */
-:root .toy-page > a.toy-close {
+/* Back to the site: an arrow and the site's icon. Its own colours, not the theme's: it sits on the toy. */
+:root .toy-page > a.toy-back {
   position: fixed;
   top: 0.5rem;
   left: 0.5rem;
   z-index: 1;
-  display: block;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
   box-sizing: border-box;
-  width: 2.75rem;
-  height: 2.75rem;
+  width: 62px;
+  height: 44px;
   margin: 0;
-  padding: 0;
-  border: 2px solid #fff;
-  border-radius: 50%;
-  background: rgba(0, 0, 0, 0.65);
+  padding: 0 4px 0 0;
+  border: 0;
+  border-radius: 22px;
+  background: rgba(0, 0, 0, 0.45);
   box-shadow: none;
   color: #fff;
-  font: 400 1.6rem/2.35rem Arial, sans-serif;
-  text-align: center;
+  font: 400 30px/40px Arial, sans-serif;
   text-decoration: none;
   text-shadow: none;
 }
 
-:root .toy-page > a.toy-close:hover,
-:root .toy-page > a.toy-close:focus-visible {
-  background: #000;
+:root .toy-page > a.toy-back span {
+  margin-top: -5px;
+}
+
+:root .toy-page > a.toy-back img {
+  display: block;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 7px;
+}
+
+:root .toy-page > a.toy-back:hover,
+:root .toy-page > a.toy-back:focus-visible {
+  background: rgba(0, 0, 0, 0.8);
   color: #fff;
 }
 

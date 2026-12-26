@@ -128,7 +128,7 @@ try {
     }
   });
 
-  await check('in every theme a toy fills the window, with its close button on top', async () => {
+  await check('in every theme a toy fills the window, with its back button on top', async () => {
     const context = await browser.newContext({ viewport: { width: 1280, height: 700 } });
     const page = await context.newPage();
     await page.goto(`${base}/toys/spinner/`);
@@ -143,15 +143,15 @@ try {
         await page.setViewportSize({ width, height });
         const seen = await page.evaluate(() => {
           const frame = document.querySelector('[data-toy-frame]');
-          const close = document.querySelector('.toy-close');
+          const close = document.querySelector('.toy-back');
           const box = frame.getBoundingClientRect();
           const at = close.getBoundingClientRect();
           const drawn = ['body', '.shell'].flatMap((selector) => ['::before', '::after'].map((part) => getComputedStyle(document.querySelector(selector), part)))
             .filter((style) => style.content !== 'none' && style.display !== 'none').length;
           return {
             fills: [box.left, box.top, box.right, box.bottom].join() === [0, 0, innerWidth, innerHeight].join(),
-            corners: [[70, 70], [innerWidth - 2, 2], [2, innerHeight - 2], [innerWidth - 2, innerHeight - 2]].every(([x, y]) => document.elementFromPoint(x, y) === frame),
-            close: document.elementFromPoint(at.left + at.width / 2, at.top + at.height / 2) === close && at.width >= 44 && at.height >= 44 && at.right <= 60 && at.bottom <= 60,
+            corners: [[90, 70], [innerWidth - 2, 2], [2, innerHeight - 2], [innerWidth - 2, innerHeight - 2]].every(([x, y]) => document.elementFromPoint(x, y) === frame),
+            close: close.contains(document.elementFromPoint(at.left + at.width / 2, at.top + at.height / 2)) && at.width >= 44 && at.height >= 44 && at.right <= 80 && at.bottom <= 60,
             clean: drawn === 0,
           };
         });
@@ -159,8 +159,40 @@ try {
       }
     }
     assert.deepEqual(wrong, []);
-    await page.locator('.toy-close').click();
+    await page.locator('.toy-back').click();
     await page.waitForURL(`${base}/toys/`);
+    await context.close();
+  });
+
+  await check('a toy goes on from where it was left, and reaches only its own state', async () => {
+    const context = await browser.newContext({ serviceWorkers: 'block' });
+    const page = await context.newPage();
+    const open = async (slug) => { await page.goto(`${base}/toys/${slug}/`); return toyFrame(page); };
+    const state = (frame) => frame.evaluate(() => window.toyState);
+    const send = (frame, message) => frame.evaluate((value) => parent.postMessage(value, '*'), message);
+    const text = 'place 7 </script><script>window.broken = 1</script> \u2028 "\\ é';
+    let frame = await open('spinner');
+    assert.equal(await state(frame), null);
+    await send(frame, { type: 'toy-state', state: 'first' });
+    await send(frame, { type: 'toy-state', state: text });
+    // Leaving at once: the page writes as it goes.
+    await page.locator('.toy-back').click();
+    await page.waitForURL(`${base}/toys/`);
+    frame = await open('spinner');
+    assert.equal(await state(frame), text);
+    assert.equal(await frame.evaluate(() => window.broken), undefined);
+    assert.equal(await frame.evaluate(() => document.compatMode), 'CSS1Compat');
+    assert.equal(await state(await open('probe')), null, "another toy's state");
+
+    frame = await open('spinner');
+    for (const wrong of [{ type: 'toy-state', state: 'x'.repeat(256 * 1024 + 1) }, { type: 'toy-state', state: 5 }, { type: 'other', state: 'x' }, 'x', null]) await send(frame, wrong);
+    await page.evaluate(() => window.postMessage({ type: 'toy-state', state: 'from the page itself' }, '*'));
+    await page.waitForTimeout(1500);
+    assert.equal(await state(await open('spinner')), text, 'wrong messages are ignored');
+
+    await send(page.frames()[1], { type: 'toy-state', state: '' });
+    await page.waitForTimeout(1500);
+    assert.equal(await state(await open('spinner')), null, 'cleared');
     await context.close();
   });
 
@@ -244,6 +276,7 @@ try {
         const frame = await toyFrame(page);
         await until(() => frame.evaluate(() => document.readyState === 'complete' && document.body.children.length > 0).catch(() => false), slug);
         if (slug === 'trains') assert.equal(await frame.evaluate(() => typeof THREE), 'object');
+        if (slug === 'trains') await until(() => page.evaluate(() => Object.keys(localStorage).some((key) => /-toy-trains$/.test(key))), 'train set kept offline');
       }
       await page.goto(`${base}/toys/probe/`);
       assert.ok(Object.values(await probed(page)).every((result) => result === 'blocked'), 'isolated offline too');

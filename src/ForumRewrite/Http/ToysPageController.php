@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace ForumRewrite\Http;
 
 use ForumRewrite\ActiveToyPacks;
+use ForumRewrite\SiteProfileRegistry;
 use ForumRewrite\Support\ByteSize;
+use ForumRewrite\View\FaviconRegistry;
 
 /** The Toys page and each toy's own page. Shown only while the Toys flag is on; the router checks it. */
 final class ToysPageController
@@ -30,7 +32,17 @@ final class ToysPageController
         }
         $published = ActiveToyPacks::publish($slug, $this->publicRoot);
 
-        return $this->routeServices->renderPageTemplate('toy.php', ['name' => $toy['name'], 'document' => $published['document']], $toy['name'], 'toys', ['/assets/toys.js']);
+        return $this->routeServices->renderPageTemplate('toy.php', ['name' => $toy['name'], 'document' => $published['document'], 'siteIcon' => $this->siteIcon()], $toy['name'], 'toys', ['/assets/toys.js']);
+    }
+
+    /** The site's home-screen icon, or its favicon, as a data: address. */
+    private function siteIcon(): string
+    {
+        $profile = SiteProfileRegistry::active();
+        $path = FaviconRegistry::touchIcon($profile) ?? FaviconRegistry::resolve($profile);
+        $type = str_ends_with($path, '.png') ? 'image/png' : 'image/x-icon';
+
+        return 'data:' . $type . ';base64,' . base64_encode((string) @file_get_contents($this->publicRoot . $path));
     }
 
     private function index(): string

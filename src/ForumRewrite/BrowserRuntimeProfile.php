@@ -12,7 +12,7 @@ final class BrowserRuntimeProfile
 
     /**
      * @param array<string, mixed> $profile
-     * @return array{namespace:string,themeStorageKey:string,threadDensityStorageKey:string,layerStorageKey:string,readingMarginsStorageKey:string,windowControlsStorageKey:string,openBesideStorageKey:string,openBesidePaneStorageKey:string,openBesideStackStorageKey:string,weekStartStorageKey:string,resumeStorageKey:string,collapsedWindowsStorageKey:string,offlineCachePrefix:string,offlineCacheName:string,offlineDiagnosticKey:string,manifestName:string,manifestShortName:string}
+     * @return array{namespace:string,themeStorageKey:string,threadDensityStorageKey:string,layerStorageKey:string,readingMarginsStorageKey:string,windowControlsStorageKey:string,openBesideStorageKey:string,openBesidePaneStorageKey:string,openBesideStackStorageKey:string,weekStartStorageKey:string,resumeStorageKey:string,toyStateStoragePrefix:string,collapsedWindowsStorageKey:string,offlineCachePrefix:string,offlineCacheName:string,offlineDiagnosticKey:string,manifestName:string,manifestShortName:string}
      */
     public static function fromProfile(array $profile): array
     {
@@ -45,6 +45,8 @@ final class BrowserRuntimeProfile
             'weekStartStorageKey' => 'forum-' . $namespace . '-week-start',
             // Installed app (owa_resume): the page and scroll position left last; a session mark per app launch.
             'resumeStorageKey' => 'forum-' . $namespace . '-resume',
+            // Toys (toys.js): what each toy asked to keep, under this and the toy's name.
+            'toyStateStoragePrefix' => 'forum-' . $namespace . '-toy-',
             'offlineCachePrefix' => $offlineCachePrefix,
             'offlineCacheName' => $offlineCachePrefix . 'v' . self::OFFLINE_CACHE_VERSION,
             'offlineDiagnosticKey' => $namespace . '-offline-registration-error',

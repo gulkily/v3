@@ -290,6 +290,7 @@ checklists, and proposals remain at the top level or in the collections below.
 [Request register](production_feedback_register.md) — current tracking for migrated requests; [intake and update guide](../reference/production_feedback_management.md). Older inventories are linked from the register and await reconciliation.
 
 ## Feature folders
+- [A toy opens where you left it](toy_state/toy_state_one_shot.md) — one-shot, 2026-12-26: each browser keeps one text of up to 256 KB per toy and hands it back. No server storage changes.
 - [A toy fills the window](toy_fill/toy_fill_one_shot.md) — one-shot, 2026-12-26: a toy takes the whole window, with one button back to Toys. No storage changes.
 - [Add a toy pack with one command](toys_add/toys_add_one_shot.md) — one-shot, 2026-12-25: `./v3 toys add <address>` fetches, checks and shows a toy pack, and updates it when run again. No storage changes.
 - [Toy packs and a Toys page](toy_packs/toy_packs_step1_solution_assessment.md) — built 2026-12-25 (Steps 1–4, Option A, anticipating the Option B follow-up `toy_install`): toys such as the 3D model train set live in their own pack repositories, installed like site packs, listed on a Toys page beside Tools, run in a sandboxed frame and kept for offline by default. No storage changes.
