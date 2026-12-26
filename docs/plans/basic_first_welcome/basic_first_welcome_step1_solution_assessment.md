@@ -93,7 +93,7 @@ The maintainer, in two messages:
 
 **Estimate: 0.55**
 
-With the flag on, `/` is the welcome page for everyone. It checks that things work and shows the result. Other pages stay as they are, so a thread link opened in IE6 still breaks for now.
+With the flag on, `/` is the welcome page for everyone until they press Enter once. It checks that things work and shows the result. Other pages stay as they are, so a thread link opened in IE6 still breaks for now.
 
 **Addresses.** Every page shown at `/` also has a word address:
 
@@ -128,6 +128,8 @@ The page starts with the connection line in plain HTML. Each later line appears 
 > A version for this browser is under construction
 > Full site · Browser check · For agents
 
+**Enter.** The page waits until the visitor presses Enter, even when every check passes. A cookie then remembers it, so later visits to `/` go on to `/home/` without the page. The browser reads the cookie, so the server still sends everyone the same page. The visitor sees the page again at `/welcome/`, or after clearing cookies. The IE6 "Full site" link does not set the cookie.
+
 **Session refresh uses what exists.** `private_site_auth.js` signs a browser with a saved key back in. `key_bootstrap.js` gets a new key when a browser lost its key but kept its session. The welcome page runs them; it adds no new sign-in method. This part comes last in the build, so it can move to its own cycle if it grows.
 
 **IE7 and IE8** get the same page, and the browser check decides for them too. Each gets its own test, separate from IE6.
@@ -146,8 +148,8 @@ The page starts with the connection line in plain HTML. Each later line appears 
 
 ## Open questions
 
-1. When every check passes, does the page go on to `/home/` by itself, or wait for Enter? Suggested: it shows the good result for about a second, then goes on. It always waits when there is a problem.
-2. Does the installed app open on the welcome page too? Open; the maintainer kept it open on 2026-12-26. Opening at `/home/` launches faster. Opening on the welcome page gives the app the same check and session refresh. It must be decided before the flag is turned on for a site with installed apps, because they start at `/`.
+1. Answered 2026-12-26: the page waits for Enter, and a cookie remembers it ("still needs to click enter, but saved to cookie"). See Enter, above.
+2. Does the installed app open on the welcome page too? Open; the maintainer kept it open on 2026-12-26. Opening at `/home/` launches faster. Opening on the welcome page gives the app the same check and session refresh. With the cookie, the welcome page would appear in the app once, not at every launch. It must be decided before the flag is turned on for a site with installed apps, because they start at `/`.
 
 Answered 2026-12-26: `/home/` and `/welcome/` are the addresses; every browser sees the welcome page; IE7 and IE8 are included, with separate tests.
 
