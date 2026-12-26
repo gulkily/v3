@@ -242,8 +242,8 @@ function printDeploymentSettings(string $projectRoot, string $repositoryRoot, st
                 }
                 continue;
             }
-            if ($key === 'FORUM_TOY_PACKS' && $value !== null) {
-                fwrite(STDOUT, "{$key}: " . implode(', ', \ForumRewrite\ActiveToyPacks::sources()) . " ({$source})\n");
+            if ($key === 'FORUM_TOY_PACKS' && ($value !== null || \ForumRewrite\ActiveToyPacks::sources() !== [])) {
+                fwrite(STDOUT, "{$key}: " . ($value ?? 'none') . " ({$source})\n");
                 foreach (\ForumRewrite\ActiveToyPacks::packs() as $toyPack) {
                     fwrite(STDOUT, 'Toy pack: ' . implode(', ', array_column($toyPack->toys(), 'name')) . ' from ' . $toyPack->path()
                         . ', commit ' . ($toyPack->commit() ?? 'none (not a Git checkout)') . "\n");

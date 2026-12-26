@@ -882,8 +882,8 @@ final class FeatureFlagRegistry
             new FeatureFlagDefinition(
                 self::TOYS_ENABLED,
                 'Toys',
-                'Show a Toys page with the toys from the installed toy packs, in the navigation and on the Not Found page. Devices keep the toys for offline use. Off by default; does nothing without a toy pack. Live pages follow the next time they load; pages baked into static files follow at the next deploy.',
-                false,
+                'Show a Toys page with the toys from the installed toy packs, in the navigation and on the Not Found page. Devices keep the toys for offline use. Does nothing without a toy pack. Live pages follow the next time they load; pages baked into static files follow at the next deploy.',
+                true,
                 self::TOYS_ENABLED,
                 siteMutable: true,
                 group: 'EXPERIENCE',

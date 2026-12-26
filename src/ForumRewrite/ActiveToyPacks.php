@@ -48,7 +48,13 @@ final class ActiveToyPacks
         return self::$problems;
     }
 
-    /** @return list<string> Pack folders to read. toy_install adds the folder it manages here. */
+    /** Where `./v3 toys add` keeps packs. The environment variable is for tests. */
+    public static function installFolder(): string
+    {
+        return getenv('FORUM_TOY_INSTALL_ROOT') ?: dirname(__DIR__, 2) . '/state/toys';
+    }
+
+    /** @return list<string> Pack folders to read: the ones FORUM_TOY_PACKS lists, then the installed ones. */
     public static function sources(): array
     {
         $configured = DeploymentSettings::value('FORUM_TOY_PACKS') ?? '';
@@ -60,7 +66,7 @@ final class ActiveToyPacks
             $paths[] = str_starts_with($path, '/') ? $path : dirname(__DIR__, 2) . '/' . $path;
         }
 
-        return array_values(array_unique($paths));
+        return array_values(array_unique([...$paths, ...ToyInstaller::installed(self::installFolder())]));
     }
 
     /**
@@ -113,7 +119,7 @@ final class ActiveToyPacks
         return null;
     }
 
-    /** @internal Tests and long-running processes: read FORUM_TOY_PACKS again on next use. */
+    /** @internal Tests and long-running processes: look for packs again on next use. */
     public static function reset(): void
     {
         self::$loaded = false;

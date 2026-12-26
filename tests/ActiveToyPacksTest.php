@@ -131,11 +131,13 @@ final class ActiveToyPacksTest
         $root = sys_get_temp_dir() . '/toy-packs-' . bin2hex(random_bytes(6));
         mkdir($root . '/public/assets', 0700, true);
         $previous = getenv('FORUM_TOY_PACKS');
+        putenv('FORUM_TOY_INSTALL_ROOT=' . $root . '/installed');
         try {
             putenv('FORUM_TOY_PACKS=' . $packs($root));
             ActiveToyPacks::reset();
             $test($root);
         } finally {
+            putenv('FORUM_TOY_INSTALL_ROOT');
             putenv($previous === false ? 'FORUM_TOY_PACKS' : 'FORUM_TOY_PACKS=' . $previous);
             ActiveToyPacks::reset();
             exec('rm -rf ' . escapeshellarg($root));

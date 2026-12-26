@@ -49,20 +49,29 @@ Any mistake, an unknown key included, leaves the whole pack out.
 ./v3 toys check path/to/my-toy
 ```
 
-Prints each toy with its size, the other sites it loads from and the licences, or each mistake with its file and line. Exit status 0 means usable, 1 means it has mistakes. With no path it checks every pack in `FORUM_TOY_PACKS`.
+Prints each toy with its size, the other sites it loads from and the licences, or each mistake with its file and line. Exit status 0 means usable, 1 means it has mistakes. With no path it checks every pack in use.
 
 ## Use it on a server
 
-1. Clone the pack next to the v3 checkout: `git clone <pack repository> /home/forum/my-toy`.
-2. `./v3 toys check /home/forum/my-toy`.
-3. `./v3 private-config edit` and set `FORUM_TOY_PACKS => '/home/forum/my-toy'`. Separate several folders with commas.
-4. Turn on Toys in Tools → Feature flags (`FORUM_TOYS_ENABLED`, off by default), then deploy.
+```
+./v3 toys add https://github.com/gulkily/v3-toy-trains
+```
 
-Locally: `FORUM_TOYS_ENABLED=true FORUM_TOY_PACKS=tests/fixtures/toy_pack ./v3 start`.
+Fetches the pack into `state/toys/`, checks it and shows it on the site. Nothing else to set or deploy. A pack with mistakes is not installed.
+
+- **Update:** run the same command again. If the new version has mistakes, the working one stays.
+- **Remove:** `./v3 toys remove v3-toy-trains`.
+- **Hide every toy:** turn off Toys in Tools → Feature flags. It is on by default and shows nothing without a pack.
+
+The address starts with `https://` or `ssh://`, or is a Git folder on the server. Submodules are not fetched.
+
+**A pack you work on in place:** list its folder in the private config instead, `FORUM_TOY_PACKS => '/home/forum/my-toy'` (`./v3 private-config edit`; separate several with commas). v3 reads it where it is, so edits show on the Toys page's next load.
+
+Locally: `FORUM_TOY_PACKS=tests/fixtures/toy_pack ./v3 start`.
 
 Toys appears after Tools in the navigation on sites that use [`resources/nav.txt`](../../resources/nav.txt) (zenmemes and plain). Other sites reach it at `/toys/`, or from the link on a Not Found page.
 
-**Changing a toy:** `git pull` in the pack. The Toys page follows on its next load. Each version has its own address, so a saved copy never mixes with a new one; devices fetch the new version the next time they check. `./v3 status` and Tools → System status show each pack's commit, and why a pack is left out.
+Each version of a toy has its own address, so a saved copy never mixes with a new one; devices fetch the new version the next time they check. `./v3 status` and Tools → System status show each pack's commit, and why a pack is left out.
 
 v3 writes toys into `public/assets/toys/`, so `public/assets` must be writable by the web server. A version that is no longer used is removed after 30 days.
 
@@ -71,3 +80,5 @@ v3 writes toys into `public/assets/toys/`, so `public/assets` must be writable b
 While a page is idle, the browser saves every toy the site lists. The Toys page has a Keep offline switch for each, and says which are saved. Offline Reading (`/offline/`) lists them with the total size, and names the last save that failed. A site that stops offering toys removes them from its readers' devices.
 
 *— Claude · 2026-12-25 UTC · Model: claude-opus-5-6*
+
+*— Revised by Claude · 2026-12-26 UTC · Model: claude-opus-5-6*
