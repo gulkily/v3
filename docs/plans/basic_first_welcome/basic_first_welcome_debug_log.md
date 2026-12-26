@@ -29,3 +29,8 @@
 
 - Review comment on open question 2: "installed app ... open question". Read as: keep it open, do not assume `/home/`. The suggestion was removed from the plan.
 - Review comment on open question 1: "still needs to click enter, but saved to cookie". Read as: Enter is needed once, and later visits to `/` skip the page. Estimate stays 0.55.
+
+## 2026-12-26 UTC — Step 1 approval
+*— Claude · 2026-12-26 UTC · Model: claude-opus-5-6*
+
+- Approval: "approved step 1" from the maintainer, on the revision in `7af8060`. The installed app question stays open.

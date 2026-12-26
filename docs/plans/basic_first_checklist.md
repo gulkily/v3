@@ -4,7 +4,7 @@ Coordination record for basic-first rendering on v3. Every page first renders at
 
 ## Resume here
 
-Next: item 9 `basic_first_welcome`, the MVP since 2026-12-26. Its [Step 1](basic_first_welcome/basic_first_welcome_step1_solution_assessment.md) is written and awaits approval. It does not need the IE6 stylesheet check.
+Next: item 9 `basic_first_welcome`, the MVP since 2026-12-26. Its [Step 1](basic_first_welcome/basic_first_welcome_step1_solution_assessment.md) is approved (2026-12-26); Step 2 is next. It does not need the IE6 stylesheet check.
 
 After the MVP: item 1 `basic_first_gate` (staged), Step 1, on a new branch from `origin/main`; it waits on the maintainer's IE6 check of the `media="only all"` gate. A Step 1 draft from 2026-11-29 (uncommitted, in another session) recommends IE conditional comments; the 2026-11-30 direction below rules that out, so revise the draft before asking for approval. Item 8 (`basic_first_signal_page`) now frames what the first visit looks like. The epic's Step 1, [`basic_welcome`](./basic_welcome/basic_welcome_step1_solution_assessment.md) (Option B), was approved on 2026-11-29 and is on `main` (brought over by 2026-12-13; `./v3 plans open` lists it as approved, not built). Related since: [PF-20261218-F01](../feedback/items/PF-20261218-F01.txt), a fast first screen for the installed app when no worker runs, which a basic first page would serve. Last session: 2026-11-29. Status reconciled 2026-12-19. Pollyanna review notes added to the items 2026-12-26; read the item's notes before its Step 1 or plan.
 
@@ -34,7 +34,7 @@ Read at `50b8821`. Each item re-checks its own part before planning.
 - [ ] **9. `basic_first_welcome`** (staged; estimate 0.55) — the MVP, first in order. The home page only: `/` becomes a plain welcome page for every browser. It checks that things work, shows the result and refreshes the session if needed. IE6 is told that a version for it is under construction. Added 2026-12-26.
   - Why staged: where the check runs, and who sees the page first, need the maintainer's choice.
   - Relation: adds the `basic_first` flag that item 1 planned. It now covers much of item 8 (the signal test page); revisit item 8 after it.
-  - Status: Step 1 revised twice 2026-12-26 (Option B, home page only, same page for every browser); awaiting approval.
+  - Status: Step 1 approved 2026-12-26 (Option B, home page only, same page for every browser). Step 2 next.
 - MVP line: item 9 alone.
 
 Estimates are whole-cycle projections and are never summed. Mode leans were assessed on 2026-11-29; each is a plan, not authorization, and is settled when the item starts.

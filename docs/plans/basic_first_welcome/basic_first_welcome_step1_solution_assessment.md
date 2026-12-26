@@ -8,7 +8,7 @@ Effort study: `railspike-effort` / `v3/basic_first_welcome`; host ledger [basic_
 Extended estimates: enabled
 **Cycle estimate: 0.55** (Option B, home page only, with visible checks and session refresh; earlier 0.40 without them, and 0.25 for Option A)
 Storage changes: none, in every option.
-Status: Step 1 revised twice 2026-12-26 (Option B, home page only, same page for every browser); awaiting approval
+Status: Step 1 approved 2026-12-26 ("approved step 1"): Option B, home page only, same page for every browser
 
 ## Original Query
 
