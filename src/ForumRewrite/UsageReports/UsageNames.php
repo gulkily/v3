@@ -35,6 +35,8 @@ final class UsageNames
         '/compose/thread' => 'New thread',
         '/gallery' => 'Gallery',
         '/guestbook' => 'Guestbook',
+        '/home' => 'Home',
+        '/welcome' => 'Welcome',
         '/support' => 'Support',
         '/hints' => 'Hints',
         '/inbox' => 'Unread',

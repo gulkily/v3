@@ -123,6 +123,12 @@ final class FrontController
             return;
         }
 
+        // The welcome page needs even less, so it tells a visitor they reached the site whatever its state.
+        if (WelcomePage::matches($method, parse_url($requestUri, PHP_URL_PATH) ?: '')) {
+            $this->sendHtml($method === 'HEAD' ? '' : WelcomePage::render($this->projectRoot), 200);
+            return;
+        }
+
         $configurationError = $this->configurationError();
         if ($configurationError !== null) {
             $this->sendHtml($this->renderConfigurationError($configurationError), 503);
