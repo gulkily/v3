@@ -351,6 +351,7 @@ final class FeatureFlagEvaluatorTest
             FeatureFlagRegistry::AGENT_RESPONSE_REQUESTS_ENABLED,
             FeatureFlagRegistry::LLM_CONVERSATION_RECORDING_ENABLED,
             FeatureFlagRegistry::LLM_CONVERSATION_UI_ENABLED,
+            FeatureFlagRegistry::FASTMOD_DATABASE_ENABLED,
             FeatureFlagRegistry::FAST_SCORING_ENABLED,
             FeatureFlagRegistry::FAST_SCORING_AUTOMATIC_ENQUEUE_ENABLED,
             FeatureFlagRegistry::FASTMOD_AUTOMATIC_TAGGING_ENABLED,
@@ -708,6 +709,7 @@ PHP);
             FeatureFlagRegistry::AGENT_RESPONSE_REQUESTS_ENABLED,
             FeatureFlagRegistry::LLM_CONVERSATION_RECORDING_ENABLED,
             FeatureFlagRegistry::LLM_CONVERSATION_UI_ENABLED,
+            FeatureFlagRegistry::FASTMOD_DATABASE_ENABLED,
             FeatureFlagRegistry::FAST_SCORING_ENABLED,
             FeatureFlagRegistry::FAST_SCORING_AUTOMATIC_ENQUEUE_ENABLED,
         ];

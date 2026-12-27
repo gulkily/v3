@@ -10,7 +10,7 @@ Extended estimates: disabled
 
 **Cycle estimate: 0.25**
 
-Status: plan written; next: implementation on `feat/fastmod-database-flag`.
+Status: built and verified locally on `feat/fastmod-database-flag`; next: the maintainer's merge and production check.
 
 Storage changes: none
 
@@ -65,8 +65,24 @@ Starting revision: `26c7c3275`
 
 2026-12-27: plan written after reading every caller.
 
+2026-12-27: planning commit `c3db188`. Built as planned. One correction: a training task already queued when the flag goes off first failed as retryable and went back in the queue. It now fails once, with the reason.
+
+## Verification
+
+- `FastmodDatabaseFlagTest` (4 tests): the dependency chain and default; the site's own setting; page tags and post scores, off and on again with the stored score intact; posting, retraining, queued tasks and `./v3 fast-score`; import and backup. Where no database exists, none is created.
+- The smoke set with 27 related test classes: 694 run, 692 passed. The two failures were mistakes in the new test file (an insert without column names, a missing constructor argument). Both classes passed when rerun, 6 of 6. The full suite was not run.
+- Every caller of `FastScoreDatabaseConfig::path()` was rechecked (11). `FastmodScoreImport::databasePath()` still computes the path for import recovery without opening it.
+- Feature Flags page opened in a browser at phone width: the flag is in the Fastmod group and Fast scoring reads "requires Fastmod database".
+- Not checked: production, and the time saved there.
+
+Final review: diff read for scope and duplication; no schema change.
+
 ## Study history
 
 2026-12-27 UTC: intake and plan handoff **0.25**. Single exposed Claude rater; pristine intake missing, the code was read first.
+
+2026-12-27 UTC: closeout **0.25**, scope v1, unchanged.
+
+Debug: [log](fastmod_database_flag_debug_log.md)
 
 *— Claude Opus 5.6 · 2026-12-27 UTC*

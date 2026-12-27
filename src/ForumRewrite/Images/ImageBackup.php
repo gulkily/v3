@@ -226,6 +226,9 @@ final class ImageBackup
     {
         if (in_array($kind, ['images', 'images.zip'], true)) return null;
         $project = $this->projectRoot ?? dirname(__DIR__, 3);
+        if (!\ForumRewrite\Scoring\FastScoreDatabaseConfig::enabled($project, $this->repositoryRoot)) {
+            return \ForumRewrite\Scoring\FastmodScoreTransfer::encode([]);
+        }
         $path = \ForumRewrite\Scoring\FastScoreDatabaseConfig::path($project, \ForumRewrite\Support\PrivateConfig::load($project));
         return \ForumRewrite\Scoring\FastmodScoreSnapshot::capture($this->repositoryRoot, $path);
     }
