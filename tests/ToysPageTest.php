@@ -27,6 +27,19 @@ final class ToysPageTest
         });
     }
 
+    public function testOnlyAnInstalledPackHasAnUpdateButton(): void
+    {
+        $this->withSite(true, '', static function (callable $get, string $root): void {
+            exec('cp -r ' . escapeshellarg(self::PACK) . ' ' . escapeshellarg($root . '/pack') . ' && cd ' . escapeshellarg($root . '/pack')
+                . ' && git init -q && git add . && git -c user.name=T -c user.email=t@example.invalid commit -qm one');
+            (new \ForumRewrite\ToyInstaller($root . '/installed'))->add($root . '/pack');
+            $page = $get('/toys/');
+            foreach (['probe', 'spinner'] as $slug) assertStringContains('<button type="button" data-toy-update="' . $slug . '"', $page);
+        });
+        // A folder listed in FORUM_TOY_PACKS is read in place, so there is nothing to fetch.
+        $this->withSite(true, self::PACK, static fn (callable $get) => assertStringNotContains('data-toy-update=', $get('/toys/')));
+    }
+
     public function testTheWorkerReadsThePagesItKeeps(): void
     {
         $this->withSite(true, self::PACK, static function (callable $get, string $root): void {

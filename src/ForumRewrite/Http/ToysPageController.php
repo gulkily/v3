@@ -56,6 +56,7 @@ final class ToysPageController
                 'description' => $toy['description'],
                 'document' => $published['document'],
                 'icon' => $published['icon'],
+                'canUpdate' => ActiveToyPacks::isInstalled($toy['pack']),
                 'about' => implode(' · ', [
                     ByteSize::format($published['bytes']),
                     ...array_map(static fn (array $license): string => $license['covers'] . ': ' . $license['licence'], $toy['pack']->licenses()),

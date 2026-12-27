@@ -975,6 +975,54 @@ final class QuillClientTest
         if ($code!==0) throw new RuntimeException('exit '.$code.': '.$out);
     }
 
+    public function testDeployToysUpdatesTheInstalledPacksForAnOperatorOnly(): void
+    {
+        self::each(fn () => $this->checkDeployToysUpdatesTheInstalledPacksForAnOperatorOnly());
+    }
+
+    private function checkDeployToysUpdatesTheInstalledPacksForAnOperatorOnly(): void
+    {
+        $toys=sys_get_temp_dir().'/quill-toys-'.bin2hex(random_bytes(6)); $slug='quill-'.bin2hex(random_bytes(4));
+        $commit=static function (string $html) use ($toys): string {
+            file_put_contents($toys.'/pack/index.html',$html);
+            return (string) shell_exec('cd '.escapeshellarg($toys.'/pack').' && git init -q && git add . && git -c user.name=T -c user.email=t@example.invalid commit -qm x && git rev-parse HEAD');
+        };
+        mkdir($toys.'/pack',0755,true);
+        copy(__DIR__.'/fixtures/toy_pack/icon.png',$toys.'/pack/icon.png');
+        file_put_contents($toys.'/pack/pack.txt',"Schema: toy-pack-v1\nToy: {$slug} | Quill toy | index.html | icon.png | For a test.\n");
+        $first=substr($commit('<h1>one</h1>'),0,12);
+        [$server,$repo,$db,$root,$script,$approver,$pending,$posts]=self::approvalFixture(['FORUM_TOY_INSTALL_ROOT'=>$toys.'/state/toys']);
+        try {
+            [$code,$out]=self::run($script,array_merge($approver,['deploy','toys']));
+            assertSame(1,$code,$out); assertStringContains("Action: toys\nOutcome: refused\nReason: not_installed\nMessage: No toy packs are installed here.\n",$out);
+
+            (new \ForumRewrite\ToyInstaller($toys.'/state/toys'))->add($toys.'/pack');
+            $second=substr($commit('<h1>two</h1>'),0,12);
+            [$code,$out]=self::run($script,array_merge($pending[0],['deploy','toys']));
+            assertSame(2,$code,$out); assertStringContains('HTTP 403',$out);
+            assertStringContains('one',(string) file_get_contents($toys.'/state/toys/pack/index.html'));
+
+            [$code,$out]=self::run($script,array_merge($approver,['deploy','toys']));
+            assertSame(0,$code,$out);
+            assertStringContains("Outcome: updated\nReason: -\nMessage: Quill toy updated.\nOld-Commit: {$first}\nNew-Commit: {$second}\n",$out);
+            assertStringContains('two',(string) file_get_contents($toys.'/state/toys/pack/index.html'));
+            $log=(string) file_get_contents($toys.'/state/logs/toy_updates.txt');
+            assertStringContains("Pack: pack\nActor: ".array_key_first($posts)."\nOld-Commit: {$first}",$log);
+
+            [$code,$out]=self::run($script,array_merge($approver,['deploy','toys']));
+            assertSame(0,$code,$out); assertStringContains("Outcome: up_to_date\nReason: -\nMessage: Quill toy is up to date.\n",$out);
+
+            $commit('<script src="gone.js"></script>');
+            [$code,$out]=self::run($script,array_merge($approver,['deploy','toys']));
+            assertSame(1,$code,$out); assertStringContains('Outcome: failed',$out); assertStringContains("'gone.js' is not in the pack.",$out);
+            assertStringContains('two',(string) file_get_contents($toys.'/state/toys/pack/index.html'));
+            assertSame($log,(string) file_get_contents($toys.'/state/logs/toy_updates.txt'));
+        } finally {
+            $server->close(); self::disposeKeyrings($root);
+            exec('rm -rf '.escapeshellarg($toys).' '.escapeshellarg(dirname(__DIR__).'/public/assets/toys/').$slug.'-*');
+        }
+    }
+
     public function testDeployRunsThePageActionsForAnOperatorOnly(): void
     {
         self::each(fn () => $this->checkDeployRunsThePageActionsForAnOperatorOnly());

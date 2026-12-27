@@ -54,6 +54,12 @@ final class ActiveToyPacks
         return getenv('FORUM_TOY_INSTALL_ROOT') ?: dirname(__DIR__, 2) . '/state/toys';
     }
 
+    /** Whether `./v3 toys add` manages this pack, so it can be updated from the site. */
+    public static function isInstalled(ToyPack $pack): bool
+    {
+        return dirname($pack->path()) === self::installFolder();
+    }
+
     /** @return list<string> Pack folders to read: the ones FORUM_TOY_PACKS lists, then the installed ones. */
     public static function sources(): array
     {

@@ -10,7 +10,7 @@ Extended estimates: disabled
 
 **Cycle estimate: 0.25**
 
-Status: planned; next: implement on `feat/toy-update-button`.
+Status: built and verified on `feat/toy-update-button`; next: the maintainer's word on merge and deploy.
 
 Storage changes: none in the read model or records. One log file, `state/logs/toy_updates.txt`.
 
@@ -59,8 +59,26 @@ Concepts touched: [toy pack](../../concepts/toy_pack.md) (changed).
 
 ## Execution history
 
+Planning commit: `0696160`.
+
+- **Found while building:** `ToyInstaller` took a `file://` address for a local folder, because PHP's `is_dir()` accepts it, so a pack added from a folder on the server could not be updated from its own stored address. Fixed.
+- **Layout:** the button first sat as a third item in the row and was squashed at desktop width. It is now under Keep offline.
+
+## Verification
+
+- `./v3 test --smoke` with the toy, Deploy page, `AppUpdate`, `llms.txt` and Quill deploy tests, all three Quill versions: all passed. The full suite was not run.
+- `tests/browser/toy_update.mjs` in Chrome at 375 and 1280 px, with the fixture pack and with the real train set going from the version live on zenmemes.com (`d1599f3`) to `dd6254b`: up to date, updated, saved on the device at once, plays, failure with Details and the working toy kept, no button and a 403 for a visitor.
+- `tests/browser/toys.mjs`: all passed.
+- Not checked: production, WebKit and Firefox, themes other than the default one.
+
+## Outcome
+
+Delivered as planned. After a merge in a toy's repository, someone still has to press Update or run `deploy toys`; the site doesn't notice new versions by itself.
+
 ## Study history
 
 2026-12-27: intake and plan handoff **0.25**, scope v1, starting revision `3e357d4`, R1/P2. Single exposed Claude rater: the source was read before rating, so a pristine intake is missing.
+
+2026-12-27: closeout **0.25**, scope v1, unchanged. Maintainer acceptance pending.
 
 *— Claude · 2026-12-27 UTC · Model: claude-opus-5-6*

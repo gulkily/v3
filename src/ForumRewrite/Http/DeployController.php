@@ -4,10 +4,14 @@ declare(strict_types=1);
 
 namespace ForumRewrite\Http;
 
+use ForumRewrite\ActiveToyPacks;
 use ForumRewrite\Deploy\AppUpdate;
+use ForumRewrite\Support\BlockLog;
 use ForumRewrite\TaskQueue\DetachedTaskQueueLauncher;
 use ForumRewrite\TaskQueue\SqliteTaskQueueStore;
 use ForumRewrite\Tools\ToolsPageSupport;
+use ForumRewrite\ToyInstaller;
+use ForumRewrite\ToyPack;
 use PDO;
 
 /**
@@ -59,11 +63,12 @@ final class DeployController
 
     /**
      * POST /tools/deploy/ with `action` = status | check | queue | now | rollback_preview | rollback
-     * | return_preview | return_to_main (the rollback pair takes `commit`, a version from the
+     * | return_preview | return_to_main | toys (the rollback pair takes `commit`, a version from the
      * history; the return pair leaves a branch other than main for origin/main). `check` takes an optional
      * `max_age` in seconds: a fetch newer than that is reused instead of contacting GitHub.
      * `now` takes an optional `expect`, the full origin/main commit a `check` reported (state
      * `remote_commit`): the deploy is refused with `target_moved` if the tip has moved since.
+     * `toys` updates the installed toy packs, or with `toy` only the pack that holds that toy.
      * The page script sends JSON with `X-Requested-With: ForumDeploy` and gets
      * JSON back; a plain form post (no script) gets the page with a notice.
      */
@@ -97,6 +102,7 @@ final class DeployController
             'rollback' => $this->rollbackNow((string) ($input['commit'] ?? ''), $actor, ($input['prepare'] ?? '1') !== '0'),
             'return_preview' => $this->update->returnToMainPreview() + ['outcome' => 'preview'],
             'return_to_main' => $this->returnToMainNow($actor),
+            'toys' => $this->updateToys((string) ($input['toy'] ?? ''), $actor),
             default => null,
         };
         if ($result === null) {
@@ -266,6 +272,57 @@ final class DeployController
         }
 
         return $this->update->returnToMain($actor, AppUpdate::MODE_INSTANT, self::INSTANT_TIMEOUT_SECONDS);
+    }
+
+    /**
+     * Updates toy packs from the addresses they were installed from; the request can't name one.
+     *
+     * @return array<string, mixed> with old_commit and new_commit when it was about one pack
+     */
+    private function updateToys(string $slug, string $actor): array
+    {
+        $folder = ActiveToyPacks::installFolder();
+        $toy = $slug === '' ? null : ActiveToyPacks::toys()[$slug] ?? null;
+        $paths = match (true) {
+            $slug === '' => ToyInstaller::installed($folder),
+            $toy !== null && ActiveToyPacks::isInstalled($toy['pack']) => [$toy['pack']->path()],
+            default => [],
+        };
+        if ($paths === []) {
+            return ['outcome' => 'refused', 'reason' => 'not_installed', 'message' => $slug === '' ? 'No toy packs are installed here.' : "No installed pack has the toy '{$slug}'."];
+        }
+        ignore_user_abort(true);
+        if (function_exists('set_time_limit')) {
+            @set_time_limit(count($paths) * (self::INSTANT_TIMEOUT_SECONDS + 30) + 30);
+        }
+
+        $installer = new ToyInstaller($folder, self::INSTANT_TIMEOUT_SECONDS);
+        [$messages, $changed, $failed, $commits] = [[], false, false, []];
+        foreach ($paths as $path) {
+            $name = basename($path);
+            $old = ToyPack::fromFolder($path)->commit();
+            try {
+                ['pack' => $pack, 'result' => $result] = $installer->update($name);
+            } catch (\RuntimeException $error) {
+                $failed = true;
+                $messages[] = $error->getMessage();
+                continue;
+            }
+            $commits = ['old_commit' => $old, 'new_commit' => $pack->commit()];
+            $messages[] = implode(', ', array_column($pack->toys(), 'name')) . ($result === 'unchanged' ? ' is up to date.' : ' updated.');
+            if ($result === 'unchanged') continue;
+            $changed = true;
+            BlockLog::append(dirname($folder) . '/logs/toy_updates.txt', [
+                'Updated-At' => gmdate('Y-m-d\TH:i:s\Z'), 'Pack' => $name, 'Actor' => $actor,
+                'Old-Commit' => (string) $old, 'New-Commit' => (string) $pack->commit(),
+            ]);
+        }
+        $unpublished = $changed && $this->projectRoot !== null ? ActiveToyPacks::publishError($this->projectRoot . '/public') : null;
+        if ($unpublished !== null) $messages[] = $unpublished;
+        $failed = $failed || $unpublished !== null;
+
+        return ['outcome' => $failed ? 'failed' : ($changed ? 'updated' : 'up_to_date'), 'reason' => $failed ? 'toy_update_failed' : null, 'message' => implode("\n", $messages)]
+            + (count($paths) === 1 ? $commits : []);
     }
 
     /**

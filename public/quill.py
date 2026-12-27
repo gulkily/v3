@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Quill: portable forum client. Python 3 standard library, curl and GPG; no packages."""
-QUILL_VERSION = "2026-12-22"
+QUILL_VERSION = "2026-12-27"
 FRM_VERSION = QUILL_VERSION  # old name, kept for scripts that read it
 
 import argparse
@@ -1466,7 +1466,7 @@ def send_dm(args, site):
     return 0
 
 
-DEPLOY_ACTIONS = ('status', 'check', 'now')
+DEPLOY_ACTIONS = ('status', 'check', 'now', 'toys')
 # check fetches from GitHub and now pulls the code; the server allows each 60 seconds, then wraps up.
 DEPLOY_TIMEOUT = 180
 
@@ -1538,7 +1538,7 @@ def deploy(args, site):
     except ClientError as error:
         if args.action == 'status':
             raise
-        raise ClientError(str(error) + ' The server may still finish it; run deploy status to see.')
+        raise ClientError(str(error) + ' The server may still finish it; ' + ('running deploy toys again is safe.' if args.action == 'toys' else 'run deploy status to see.'))
     if status != 200:
         raise response_error(status, text)
     try:
@@ -1772,7 +1772,7 @@ def parser():
     q.add_argument('--gpg-home', help='Keyring for --signing-key; otherwise GNUPGHOME/default GPG home')
     for name in ('pending', 'approve', 'checkin', 'caught-up', 'deploy', 'enable-dms', 'messages', 'send-dm'):
         q = sub.add_parser(name, help={
-            'deploy': 'Operators: deploy status (no fetch), deploy check (fetch from GitHub) or deploy now (update the site). Needs a root-approved key; signs in for this run only',
+            'deploy': 'Operators: deploy status (no fetch), deploy check (fetch from GitHub), deploy now (update the site) or deploy toys (update the installed toy packs). Needs a root-approved key; signs in for this run only',
             'pending': 'List keys waiting for approval (approved key; signs in for this run only)',
             'approve': 'Approve a waiting key, given its profile slug, identity ID or a signed post of its. Needs an approved key; safe to rerun',
             'checkin': 'Show what needs attention now: replies to you, open #issue items, newest threads. Signs in when this state directory has a key; never creates one',
@@ -1795,7 +1795,7 @@ def parser():
             q.add_argument('--section', choices=('replies', 'new'), default='replies', help='Unread section to mark (default: replies)')
             q.add_argument('post_ids', nargs='+', metavar='POST_ID')
         if name == 'deploy':
-            q.add_argument('action', choices=DEPLOY_ACTIONS, metavar='ACTION', help='status, check or now')
+            q.add_argument('action', choices=DEPLOY_ACTIONS, metavar='ACTION', help='status, check, now or toys')
             q.add_argument('--expect', metavar='COMMIT', help='deploy now: refuse unless origin/main is still this commit (the Target: line from deploy check)')
         q.add_argument('--signing-key', help='Approve with one existing primary secret key instead of the one this state directory posts with')
         q.add_argument('--gpg-home', help='Keyring for --signing-key; otherwise GNUPGHOME/default GPG home')

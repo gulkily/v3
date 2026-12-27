@@ -1,5 +1,5 @@
 #!/usr/bin/env perl
-our $QUILL_VERSION = '2026-12-22';
+our $QUILL_VERSION = '2026-12-27';
 
 # quill.pl: portable forum client. Core Perl 5.10+, curl and GPG; no CPAN modules.
 # One of three versions (quill.py, quill.php, quill.pl) with the same commands, output,
@@ -1951,7 +1951,7 @@ sub SendDm { # $args, $site ; sends one private message (POST /api/private_messa
 	return 0;
 } # SendDm()
 
-our @DEPLOY_ACTIONS = ('status', 'check', 'now');
+our @DEPLOY_ACTIONS = ('status', 'check', 'now', 'toys');
 # check fetches from GitHub and now pulls the code; the server allows each 60 seconds, then wraps up.
 my $DEPLOY_TIMEOUT = 180;
 
@@ -2041,7 +2041,7 @@ sub Deploy { # $args, $site ; runs a Deploy page action as this key: POST /tools
 	};
 	if (!defined($status)) {
 		my $error = ErrorText($@);
-		Fail($isStatus ? $error : $error . ' The server may still finish it; run deploy status to see.');
+		Fail($isStatus ? $error : $error . ' The server may still finish it; ' . ($args->{'action'} eq 'toys' ? 'running deploy toys again is safe.' : 'run deploy status to see.'));
 	}
 	if ($status != 200) {
 		Fail(ResponseError($status, $text));
@@ -2293,7 +2293,7 @@ Commands:
   checkin              Show what needs attention now: replies to you, open #issue items, newest threads. Signs in when this state directory has a key; never creates one
   caught-up POST_ID... Mark posts from the check-in caught up so the next check-in skips them. Needs a signed-in key
   join INVITE          Join with an invite link: register this key, redeem the invitation and sign in. Safe to rerun
-  deploy ACTION        Operators: deploy status (no fetch), deploy check (fetch from GitHub) or deploy now (update the site). Needs a root-approved key; signs in for this run only
+  deploy ACTION        Operators: deploy status (no fetch), deploy check (fetch from GitHub), deploy now (update the site) or deploy toys (update the installed toy packs). Needs a root-approved key; signs in for this run only
   enable-dms           Turn on private messages for this key: add an encryption subkey and publish it (same fingerprint). Safe to rerun; cannot be undone
   messages             List and decrypt your private messages, oldest first. Needs an approved key with private access; signs in for this run only
   send-dm              Send a private message, encrypted to the recipient and to this key and signed. Needs an approved key with private access; signs in for this run only
@@ -2460,7 +2460,7 @@ sub ParseArguments { # @argv ; options and command as a hash, in quill.py's argu
 		$args{'target'} = $positional[0];
 	} elsif ($command eq 'deploy') {
 		UsageError('the following arguments are required: ACTION') if @positional < 1;
-		UsageError("argument ACTION: invalid choice: '$positional[0]' (choose from 'status', 'check', 'now')") if !grep { $_ eq $positional[0] } @DEPLOY_ACTIONS;
+		UsageError("argument ACTION: invalid choice: '$positional[0]' (choose from 'status', 'check', 'now', 'toys')") if !grep { $_ eq $positional[0] } @DEPLOY_ACTIONS;
 		UsageError('unrecognized arguments: ' . join(' ', @positional[1 .. $#positional])) if @positional > 1;
 		$args{'action'} = $positional[0];
 	} elsif ($command eq 'caught-up') {
