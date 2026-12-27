@@ -24,7 +24,8 @@ NODE);
         assertSame(['start:closed', 'end:closed', 'start:resolved', 'end:resolved'], $result['events']);
         // Record times have whole seconds; the later mark must not tie with the earlier one.
         assertTrue($result['seconds'][1] > $result['seconds'][0]);
-        assertSame('resolved.', $result['feedback']);
+        // An approved mark shows no status line: the state label is the feedback.
+        assertSame('', $result['feedback']);
         assertSame('resolved', $result['resolution']);
         assertSame(0, $result['stored']);
     }
@@ -44,7 +45,7 @@ output.afterClose = afterClose;
 NODE);
 
         assertSame('Sending…', $result['queued']);
-        assertSame('closed. Sending…', $result['afterClose']);
+        assertSame('Sending…', $result['afterClose']);
         assertSame('Liked.', $result['feedback']);
         assertSame(['start:like', 'end:like', 'start:closed', 'end:closed', 'start:like', 'end:like'], $result['events']);
         assertSame(0, $result['stored']);
@@ -99,7 +100,7 @@ const buttons = {
   closed: new HTMLButtonElement('closed', 'close', 'close', true),
   resolved: new HTMLButtonElement('resolved', 'resolve', 'resolve', true),
 };
-const feedbackNode = { textContent: '', hidden: true, setAttribute(name, value) { this[name] = value; }, querySelector() { return null; }, append() {} };
+const feedbackNode = { textContent: '', hidden: true, setAttribute(name, value) { this[name] = value; }, removeAttribute(name) { delete this[name]; }, querySelector() { return null; }, append() {} };
 const root = {
   hidden: false,
   attributes: { 'data-post-id': 'post-1' },

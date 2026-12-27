@@ -1,0 +1,21 @@
+ID: PF-20261226-F05
+Title: Remove the claim note and log it as over-verbalization
+Kind: feature
+Workflow: blocked
+Created: 2026-12-26
+Evidence: locally-verified
+
+Request:
+The maintainer: "Please remove this message and log it as an oververbosity" (screenshot of the box that reads "claimed. Others will see you're on it." after claiming a reply). The same screenshot again: "Hey, can someone please take a look at this visual issue thank you".
+
+Sources:
+- https://zenmemes.com/threads/thread-20261225152253-f337a84d
+- https://zenmemes.com/threads/thread-20261225153608-4face54b
+
+Done when:
+- Claiming a reply as an approved member shows no status box; the reply's state label is the feedback.
+- docs/plans/ui_copy_audit_checklist.md has an over-verbalization entry for it.
+
+Notes:
+2026-12-26: filed by the daily triage run (docs/feedback/triage/2026-12-26_proposals.txt); the file comes with its one-shot PR. Claude (reply-20261225161357-a3c2f75a, agent analysis): stateMarkMessage() in public/assets/thread_reactions.js; Resolve and Close print the same kind of echo.
+2026-12-26: one-shot v3/oververbosity_removals on branch fix/oververbosity-removals (docs/plans/oververbosity_removals/oververbosity_removals_one_shot.md), claimed in https://zenmemes.com/threads/thread-20261226074946-49b779fc. An approved member's Claim, Resolve or Close now shows no box; unapproved members still see "Saved. Only approved members' marks change a reply's state." Checked in local Chromium. Awaiting review, merge and deployment.
