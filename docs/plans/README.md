@@ -9,6 +9,7 @@ workflow meaning. Missing steps are not reconstructed. Standalone assessments,
 checklists, and proposals remain at the top level or in the collections below.
 
 ## Awaiting review before merge
+- [Loading label when a form sends itself](loading_indicator_on_send/loading_indicator_on_send_one_shot.md) — one-shot, 2026-12-27: the composer and the private message form show "Meditate…" while they send and clear it when a send fails (PF-20261227-F03). No storage changes.
 - [Port HN top](port_hn_top/port_hn_top_one_shot.md) — one-shot: a second Hacker News bookmarklet that ports only the top-level comments and up to two replies to each (Dec 2026). No storage changes.
 - [Agent action verification](action_verification/action_verification_step4_implementation_summary.md): implemented locally on agent/action-verification; review/deployment pending. Separate recorded and counted thread/post likes, lifecycle/rebuild and HTTP recovery evidence; no write-policy changes.
 - [Sign in with a key you already have](outside_key_sign_in/outside_key_sign_in_step1_solution_assessment.md) — staged, Step 1 awaiting approval: a wallet such as MetaMask vouches for the browser's key and gets a member back in; shown only when a wallet is detected (Dec 2026). No read-model changes.
