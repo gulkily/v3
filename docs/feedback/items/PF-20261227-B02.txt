@@ -1,0 +1,18 @@
+ID: PF-20261227-B02
+Title: Sent-reply recovery entries stay in browser storage forever
+Kind: bug
+Workflow: untriaged
+Created: 2026-12-27
+Evidence: unknown
+
+Request:
+The maintainer, with a screenshot of the browser storage list: "what is all this stuff in localstorage?"
+
+Sources:
+- https://zenmemes.com/threads/thread-20261227012446-0c442de0
+
+Done when:
+- A forum-reply-continuation entry is removed once its reply is posted and showing, and old accepted entries are cleared on load.
+
+Notes:
+2026-12-27: filed by the daily triage run. Asked as a question. Claude (reply-20261227021236-698fb7b7, agent analysis): most rows are forum-reply-continuation:<id>, one per reply sent from a phone, written by public/assets/reply_continuation.js, which never calls removeItem. The top row, forum-reaction-state-v1, is the cached like/flag state and is expected. Related: PF-20261104-F18 (a friendly browser-storage viewer). Triage: docs/feedback/triage/2026-12-27_proposals.txt.

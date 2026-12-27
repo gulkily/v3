@@ -1,8 +1,9 @@
 ID: PF-20261130-F09
 Title: Local start page bootstraps the first root user
 Kind: feature
-Workflow: untriaged
+Workflow: blocked
 Created: 2026-11-30
+Evidence: locally-verified
 
 Request:
 If we show the local development page, make it easy to bootstrap the first root user(s). We already do this via message import, so maybe this is its own task.
@@ -17,3 +18,4 @@ On a fresh local install, the first person can make their browser key a root key
 Notes:
 2026-11-30: today a root comes from importing a site's approvals (local_pull_simple, one-click local trust) or from the CLI (./v3 approval seed / approve). Related: PF-20261130-F10 (which page a fresh install opens on).
 2026-12-25: attach. The maintainer (screenshot of a fresh install): "it would be amazing if this said: this fresh install doesn't have any admins yet, is that you that just logged in from firefox? [approve local user] (just give it root for now, think about permissions later)". Claude (reply-20261224151355-77a61c79, agent analysis): TestingSelfApproval.php already limits self-approval to loopback requests but needs a .test-self-approval file; also allowing it while the clone has no approval seeds would cover this. Triage: docs/feedback/triage/2026-12-25_proposals.txt.
+2026-12-27: daily triage: built as Railspike cycle first_root_bootstrap (docs/plans/first_root_bootstrap/, PR #767, merged 2026-12-27T00:00Z), which the item file did not yet record: a fresh local copy's welcome offers Become the operator as its first step. untriaged -> blocked, Evidence locally-verified. It is a local-install feature, so the zenmemes.com deploy doesn't show it; still pending, per its Step 4 summary: the maintainer's check on a fresh clone and his existing clone, and his comfortable-fit judgment. Triage: docs/feedback/triage/2026-12-27_proposals.txt.

@@ -1,0 +1,15 @@
+ID: PF-20261227-F05
+Title: Tools > Import shows only what needs attention
+Kind: feature
+Workflow: untriaged
+Created: 2026-12-27
+Evidence: unknown
+
+Request:
+The maintainer, with a screenshot of the import results: "this dialog needs a lot of improvement / first of all, all this information is common and doesn't need user attention (or at least is currently not actionable) ... what else?"
+
+Sources:
+- https://zenmemes.com/threads/thread-20261226225121-439682ed
+
+Notes:
+2026-12-27: filed by the daily triage run. The same post asks for the source to be a dropdown (attached to PF-20261225-F24) and for labels by source site (PF-20261227-F06). Claude (reply-20261226231359-b9868f76, agent analysis): the summary line and the Review rows use the same words for different counts (records by state vs each root cause's affected_count, templates/pages/tools_import.php lines 11-15), so conflict 10 above reads as 212 + 27 below; suggested showing record counts in Review and the "affects N others" figure under Advanced. Triage: docs/feedback/triage/2026-12-27_proposals.txt.

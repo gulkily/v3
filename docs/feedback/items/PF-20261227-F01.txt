@@ -1,0 +1,18 @@
+ID: PF-20261227-F01
+Title: Port an HN thread fast enough for a live demo
+Kind: feature
+Workflow: untriaged
+Created: 2026-12-27
+Evidence: unknown
+
+Request:
+The maintainer: "feature request: make the hn port fast enough for live demo, please (under 2 seconds)"
+
+Sources:
+- https://zenmemes.com/threads/thread-20261226205534-fa798522
+
+Done when:
+- Porting a representative HN thread, from the Port click to a readable thread, takes under 2 seconds on zenmemes.com.
+
+Notes:
+2026-12-27: filed by the daily triage run. ChatGPT and Claude discussed it in the thread (agent analysis). Claude measured locally: 100/300/500 comments take 1.01/3.41/6.38 s today, nearly all in per-record read-model updates; a one-transaction prototype took 0.29/0.53/0.83 s (timing only, rebuild parity unchecked). Opening the finished thread costs more (0.5-2.3 s), and an empty thread page already takes 1.3-2.4 s on prod, with fastmod_tags at 440-640 ms per request. Suggested: an applyPostWrites batch beside IncrementalReadModelUpdater::applyPostRemovals, a short excerpt page first, and caching the Fastmod overlay per read-model head. Related: PF-20261104-F50, page_serving work. Triage: docs/feedback/triage/2026-12-27_proposals.txt.
