@@ -2,6 +2,7 @@
 // Arriving: layout.php draws "Meditate…" at first paint; on load it reads "Ready.", dims in steps
 // and goes. Leaving: a click or form that loads another page shows "Meditate…" at once. It goes
 // when Back restores the page, and after 20 s, since a download or a stopped load never leaves.
+// Scripts that send a form themselves call show() when the send starts and hide() if it fails.
 (function () {
   "use strict";
   if (document.documentElement.hasAttribute("data-open-beside-framed")) return;
@@ -70,5 +71,5 @@
   window.addEventListener("submit", leave);
   window.addEventListener("pageshow", function (event) { if (event.persisted) hide(); });
 
-  window.forumLoadingIndicator = { show: show };
+  window.forumLoadingIndicator = { show: show, hide: hide };
 })();

@@ -188,6 +188,11 @@
       report("private-message-sending", { messageId: messageId, plaintext: pending ? String(pending.plaintext || "") : plaintext, check: Boolean(pending) });
       if (inline) { if (feedback) feedback.hidden = true; }
       else setFeedback(feedback, pending ? "Checking previous delivery..." : "Encrypting and sending private message...", "ok");
+      // The loading label (loading_indicator.js) while a send that ends on the success page runs.
+      const indicator = window.forumLoadingIndicator;
+      const leaves = !inline && String(root.dataset.privateMessageSuccessUrl || "") !== "";
+      if (leaves && indicator) indicator.show();
+      const stay = function () { if (leaves && indicator && indicator.hide) indicator.hide(); };
       try {
         const message = await submit(root, messageId, plaintext, function (attempt) {
           pending = Object.assign(attempt, { snapshotVersion: snapshotVersion });
@@ -207,7 +212,9 @@
           bubbles: true, cancelable: true, detail: { message: message, encryptedEnvelope: encryptedEnvelope },
         }));
         if (!handled && successUrl && saved && window.location && window.location.assign) window.location.assign(successUrl);
+        else stay();
       } catch (error) {
+        stay();
         const reason = error instanceof Error ? error.message : "";
         const details = [];
         if (reason && (!pending || reason !== "Unable to confirm the private message.")) details.push(reason);

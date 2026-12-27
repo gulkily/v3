@@ -1,0 +1,19 @@
+ID: PF-20261227-F03
+Title: Loading indicator also shows when a form is submitted
+Kind: feature
+Workflow: blocked
+Created: 2026-12-27
+Evidence: locally-verified
+
+Request:
+The maintainer: "feature request: meditate/loading indicator should also appear when submitting forms."
+
+Sources:
+- https://zenmemes.com/threads/thread-20261226221953-763871f1
+
+Done when:
+- Sending a new thread, a reply or a private message that then loads another page shows the loading indicator while it sends, and a failed send clears it so the error is readable.
+
+Notes:
+2026-12-27: filed by the daily triage run (docs/feedback/triage/2026-12-27_proposals.txt); the file comes with its one-shot PR. Claude (reply-20261227001309-9460b501, agent analysis): plain forms already get it, since loading_indicator.js listens for submit; forms our scripts take over (browser_signing.js composer, compose_choose_name.js, private_message_compose.js) call preventDefault and send with fetch, so it never shows. The indicator exposes only show(); a failed send also needs a hide. Related: the meditate indicator, PR #756.
+2026-12-27: one-shot v3/loading_indicator_on_send on branch feat/loading-indicator-on-send (docs/plans/loading_indicator_on_send/loading_indicator_on_send_one_shot.md), claimed in https://zenmemes.com/threads/thread-20261227075238-21a93261. The composer (new thread and reply, signed or anonymous) and the private message form, when it ends on its success page, show the label while sending and clear it when the send fails. Not the name Save, which stays on the page. Checked in local Chromium. Awaiting review, merge and deployment; the flag is off by default.
