@@ -181,6 +181,42 @@ try {
     await context.close();
   }
 
+  // Composers send the form themselves (preventDefault, then fetch or form.submit()), so the submit
+  // listener never sees them leave: the composer shows the label, and a failed send clears it.
+  const composeBody = (page) => page.locator('form[data-compose-form] textarea[name="body"]').first();
+  const meditating = (page) => page.waitForFunction(() => document.querySelector('.loading-indicator')?.textContent === 'Meditate…', null, { timeout: 10000 });
+  // Posting anonymously hands the form to form.submit(), which fires no submit event.
+  {
+    const { context, page, errors } = await open(on.base, '/compose/thread', { width: 1280 });
+    await page.waitForFunction(() => document.querySelector('.loading-indicator')?.textContent === 'Ready.');
+    await page.evaluate(() => { HTMLFormElement.prototype.submit = function () { window.submittedForm = true; }; });
+    await composeBody(page).fill('Sent while meditating');
+    await page.locator('form[data-compose-form] [data-action="submit-anonymous-compose"]').first()
+      .evaluate((button) => button.closest('form').requestSubmit(button));
+    await page.waitForFunction(() => window.submittedForm === true);
+    assert.equal((await label(page))?.text, 'Meditate…', 'anonymous post: label while it leaves');
+    assert.deepEqual(errors, []);
+    await context.close();
+  }
+  // A signed post sends with fetch: the label shows while it sends, and goes when the send fails.
+  {
+    const { context, page, errors } = await open(on.base, '/compose/thread', { width: 1280 });
+    await page.waitForFunction(() => document.querySelector('.loading-indicator')?.textContent === 'Ready.');
+    let release; const held = new Promise((done) => { release = done; });
+    // The account is created for real; the thread itself never reaches the server.
+    await page.route('**/api/prepare_thread*', async (route) => { await held; await route.abort(); });
+    await composeBody(page).fill('A send that fails');
+    await page.locator('form[data-compose-form] button[type="submit"]:not([data-action])').first().click({ noWaitAfter: true });
+    await meditating(page);
+    release();
+    await page.waitForFunction(() => !document.querySelector('.loading-indicator'), null, { timeout: 10000 });
+    const status = page.locator('[data-role="compose-identity-status"]').first();
+    assert.ok(await status.isVisible(), 'the error is shown');
+    assert.ok((await status.textContent()).trim() !== '', 'the error has text');
+    assert.deepEqual(errors, []);
+    await context.close();
+  }
+
   // Back from the back/forward cache: the label the click left behind is cleared.
   {
     const { context, page } = await open(on.base);

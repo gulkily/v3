@@ -41,4 +41,18 @@ Starting revision and branch: `feat/loading-indicator-on-send` from `origin/main
 Dated execution history:
 - 2026-12-27: implemented as planned. The first browser check routed every `/api/` POST, which held the account-creation step; it retries with backoff for about 15 s before failing, so the case now lets the account be created and aborts only `prepare_thread`. A held anonymous POST couldn't be observed from Playwright (the navigation went through unrouted), so that case stubs `HTMLFormElement.prototype.submit` and checks the label at the moment the composer hands the form over.
 
+
+Planning commit: `fdd92a8`. The code was read, and the change tried in the working tree, before the plan was committed; the plan records the approach as built.
+
+Outcome:
+With the flag on, the composer shows "Meditate…" from the moment a signed or anonymous send starts until the next page replaces it, and clears it when the send fails; the private message form does the same when it ends on its success page. `window.forumLoadingIndicator` now has `hide()` too. With the flag off nothing changes.
+
+Verification:
+`node tests/browser/loading_indicator.mjs` (Chromium 1243, headless): passes, including the two new composer cases and the existing all-theme colour check. `node tests/browser/private_message_compose.cjs public/assets/private_message_compose.js`: passes; against `origin/main`'s copy of the script the new case fails ("a failed send clears the label"). `compose_attempt_replay.mjs` and `composers.mjs`: pass. `./v3 test --smoke PrivateMessageComposerTest LoadingIndicatorLayoutTest AccountKeyPageHooksTest BrowserSigningNormalizationTest OfflineNavigationWorkerTest PostRetractionScriptTest UnicodeTextRuleParityTest WebServerRoutingTest`: 676 passed. Full suite not run. Not checked: real phones, zenmemes.com (the flag's state there wasn't changed), the private message form in a real browser (its case runs in the script's node harness).
+
+Final review:
+Diff limited to `loading_indicator.js`, the compose handler in `browser_signing.js`, `private_message_compose.js`, two browser tests, the concept doc, the item file, this record, the plans index and the ledger. Roles: guest (anonymous post) and a newly created member key (signed post); private messages for a member through the harness. Themes: no markup or CSS changed; the existing colour check over every theme still passes.
+
+Commit/merge/publication status: implementation commit in this branch; PR follows; not merged or deployed.
+
 *— Claude · 2026-12-27 UTC · Model: claude-opus-5-5 (configured; serving model unverified)*

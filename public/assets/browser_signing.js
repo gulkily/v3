@@ -969,6 +969,16 @@
     return `/threads/${encodeURIComponent(result.threadId)}?${suffix}`;
   }
 
+  // The loading label (loading_indicator.js, behind its flag): a send that ends on another page
+  // shows it, and a failed send clears it so the error can be read.
+  function showLoadingIndicator() {
+    if (typeof window !== "undefined" && window.forumLoadingIndicator) window.forumLoadingIndicator.show();
+  }
+
+  function hideLoadingIndicator() {
+    if (typeof window !== "undefined" && window.forumLoadingIndicator && window.forumLoadingIndicator.hide) window.forumLoadingIndicator.hide();
+  }
+
   function navigateToCanonicalReply(result, returnTo) {
     const url = canonicalReplyUrl(result, returnTo);
     if (typeof window !== "undefined" && window.location) {
@@ -4607,6 +4617,7 @@
           setStatus(statusNode, "Sending anonymous post...", "ok");
           markFirstFeedback(timing);
           completeActionTiming(timing, "submit");
+          showLoadingIndicator();
           form.submit();
           return;
         }
@@ -4629,6 +4640,7 @@
           return;
         }
 
+        showLoadingIndicator();
         markActionTiming(timing, "forum_identity_start");
         await ensureComposeIdentity(root, statusNode, timing);
         markActionTiming(timing, "forum_identity_ready");
@@ -4656,10 +4668,12 @@
           return;
         }
 
+        hideLoadingIndicator();
         setStatus(statusNode, "Unable to identify compose form type.", "error");
         completeActionTiming(timing, "validation_error");
         restoreComposeUiState();
       } catch (error) {
+        hideLoadingIndicator();
         timing.errorKind = error instanceof Error && error.name ? error.name : "error";
         // A post that may have reached the server is never queued again (that could publish it twice); say what happened instead.
         const status = isConnectionFailure(error)
