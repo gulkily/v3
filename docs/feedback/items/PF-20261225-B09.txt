@@ -1,7 +1,7 @@
 ID: PF-20261225-B09
 Title: Calendar emoji on events shows July 17
 Kind: bug
-Workflow: blocked
+Workflow: done
 Created: 2026-12-25
 Evidence: deployed
 
@@ -21,3 +21,4 @@ Notes:
 2026-12-25: renumbered from PF-20261225-B02 before merge; the triage run on main had taken that ID.
 2026-12-26: one-shot v3/event_calendar_emoji on branch fix/event-calendar-emoji (docs/plans/event_calendar_emoji/event_calendar_emoji_one_shot.md). The emoji is gone from the event block. Checked by the render definition and event tests, not on an iPhone. Awaiting review, merge and deployment.
 2026-12-26: daily triage: PR #760 (merged 2026-12-26T05:07Z) is live in f99a502 (https://zenmemes.com/api/version). Evidence locally-verified -> deployed; stays blocked until it has been live a day with no contrary report. Triage: docs/feedback/triage/2026-12-26_proposals.txt.
+2026-12-27: daily triage: closed by the maintainer's 2026-12-09 rule (merged, deployed, quiet for more than a day). PR #760 has been live since at least 2026-12-26T07:45Z; the served render definitions and an event thread page carry no calendar emoji. The emoji came from server markup, so this holds on iPhone too, though no iPhone was used. blocked/deployed -> done/deployed. Triage: docs/feedback/triage/2026-12-27_proposals.txt.

@@ -1,0 +1,15 @@
+ID: PF-20261227-F07
+Title: Calendar entries are easier to tell apart
+Kind: feature
+Workflow: untriaged
+Created: 2026-12-27
+Evidence: unknown
+
+Request:
+The maintainer, with a screenshot of the month calendar: "all the items blend together, mockup to fix?"
+
+Sources:
+- https://zenmemes.com/threads/thread-20261226230400-047904c8
+
+Notes:
+2026-12-27: filed by the daily triage run. Mockup asked for. Claude (reply-20261227001331-04d93541, agent analysis, mockup attached): most of the clutter is one multi-day event (the Standup Comedy Crash Course, Jan 4-29) that calendar.php draws in all 26 cells; suggested one bar per week for a multi-day event and one-line day entries, time first, a colour per series, no underline. The maintainer has since hidden that thread with #hide. Related: PF-20261225-B08, PF-20261209-F02. Triage: docs/feedback/triage/2026-12-27_proposals.txt.

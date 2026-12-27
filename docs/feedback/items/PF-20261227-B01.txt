@@ -1,0 +1,18 @@
+ID: PF-20261227-B01
+Title: Messages and Unread pages are slow to open
+Kind: bug
+Workflow: untriaged
+Created: 2026-12-27
+Evidence: unknown
+
+Request:
+The maintainer: "bug: messages and unread (for similar reasons) pages are very slow to open"
+
+Sources:
+- https://zenmemes.com/threads/thread-20261226081352-2b30a1a9
+
+Done when:
+- Messages and Unread open about as fast as other member pages for an account with several keys.
+
+Notes:
+2026-12-27: filed by the daily triage run. Claude (reply-20261226091321-3ab820d5, agent analysis from the code, not timed on prod): both pages work out the viewer's private access from scratch at least twice per request (conversations()/unreadConversations() through approvedViewer(), then waitingCardKeys()), each with a new PrivateKeyAccess that reads retirement files, approval seeds, confirmation records and acceptance receipts for every key; one shared instance per request would roughly halve it. Related: PF-20261111-F40 (cache decrypted messages), a different cost. Triage: docs/feedback/triage/2026-12-27_proposals.txt.

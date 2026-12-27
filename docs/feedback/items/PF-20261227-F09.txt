@@ -1,0 +1,15 @@
+ID: PF-20261227-F09
+Title: On a phone, links open below the current page
+Kind: feature
+Workflow: untriaged
+Created: 2026-12-27
+Evidence: unknown
+
+Request:
+The maintainer: "On iPhone, I would like a preference where every link opens below my current content and I can scroll up and down through them, please. Mockups and step 1 first please."
+
+Sources:
+- https://zenmemes.com/threads/thread-20261227015735-9ac22640
+
+Notes:
+2026-12-27: filed by the daily triage run. Mockups and Railspike Step 1 first, as asked. Claude (reply-20261227031746-1619c000, agent analysis): beside_stack (PR #731) already stacks opened pages, but open_beside.js room() returns nothing under 640 px; a phone version could stack into the main column. Open question: what a link to a list does. Related: PF-20261224-F12. Triage: docs/feedback/triage/2026-12-27_proposals.txt.

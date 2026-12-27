@@ -1,0 +1,15 @@
+ID: PF-20261227-F04
+Title: Edit a draft in the Outbox
+Kind: feature
+Workflow: untriaged
+Created: 2026-12-27
+Evidence: unknown
+
+Request:
+The maintainer: "how do i edit draft in outbox?"
+
+Sources:
+- https://zenmemes.com/threads/thread-20261226224805-e744f95a
+
+Notes:
+2026-12-27: filed by the daily triage run. Asked as a question. Claude (reply-20261226231241-c24a8f75, agent analysis): not possible today; an Outbox card has Queue, Send, Retry and Discard (public/assets/outbox.js) and shows a one-line summary. Draft editing was left out on purpose when Clear all shipped (outbox_clear_all one-shot). Suggested: an Edit button on draft and rejected items that opens the composer with the saved body and saves back to the same item. Related: PF-20261111-F24. Triage: docs/feedback/triage/2026-12-27_proposals.txt.

@@ -1,0 +1,15 @@
+ID: PF-20261227-F08
+Title: Bookmarklets page in the style of the Toys page
+Kind: feature
+Workflow: untriaged
+Created: 2026-12-27
+Evidence: unknown
+
+Request:
+The maintainer: "how can the bookmarklets page look more like this toys page? is it worth merging bookmarklets into toys? what other 'atomic' features are there that can be turned from feature flags into 'toys'?"
+
+Sources:
+- https://zenmemes.com/threads/thread-20261227014148-f979ccce
+
+Notes:
+2026-12-27: filed by the daily triage run. Asked as questions. Claude (reply-20261227021319-87c88bd3, agent analysis): bookmarklets can't become toys, because a toy runs in a frame with sandbox="allow-scripts" only (templates/pages/toy.php); the page can borrow the Toys look, since both use tool-launcher-list. Only self-contained features could become toys. Triage: docs/feedback/triage/2026-12-27_proposals.txt.

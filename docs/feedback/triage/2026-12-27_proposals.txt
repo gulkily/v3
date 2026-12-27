@@ -1,0 +1,62 @@
+Title: V3 feedback triage, 2026-12-27 (scheduled daily task)
+Status: applied
+Applied-Authorization: the maintainer's scheduled daily task (stored prompt, run 2026-12-27): decide which threads need a backlog item, close out items that are already done, commit and open a PR listing each change. The PR is the review; nothing here is merged or deployed by this run.
+Intake-Date: 2026-12-27
+Run-Window-UTC: 2026-12-26T07:45Z to 2026-12-27T07:41Z (picks up where 2026-12-26_proposals.txt stopped; the task asks for two days, and the first of them was screened by that run)
+Run-Window-Local: 2026-12-26 02:45 to 2026-12-27 02:41 America/New_York (EST, UTC-05:00)
+Import-Commit: not applicable; threads read live from https://zenmemes.com/api/get_thread (include_authors=1), the list from /api/list_index; no local import
+Audited-Main: 26c7c32. The live version is 3e357d4 (https://zenmemes.com/api/version), so every merged PR through #768 is live; #769 (toy update, merged 07:13Z) is not yet.
+Threads-Screened: 31 threads with posts in the window, counted by thread (posts selected by the timestamp in their post ID). /api/list_index was read until eight threads in a row had last activity before the window. Four ported Hacker News threads were checked only for posts by site members; they had none.
+Thread-Classifications: 10 create, 0 attach, 21 skip; 31 threads (the import-results thread gives two new items and an attach, and counts as create).
+New-Items: 11 (2 bugs, 9 features). 10 are in this PR; PF-20261227-F03 is added by the same run's one-shot PR, see Index-Note.
+Existing-Items-Updated: 9 (1 attach, 4 Evidence moved to deployed and stay blocked, 1 untriaged -> blocked, 3 closed)
+Closed-Items: 3, by the maintainer's 2026-12-09 rule (merged, deployed and quiet for more than a day): PF-20261225-F25 (PR #743), PF-20261226-F01 (PRs #759, #761), PF-20261225-B09 (PR #760). Kept open: PF-20261111-B25 (still needs the Firefox desktop and iPhone check), PF-20261224-F12 (FORUM_BESIDE_STACK_ENABLED still off), PF-20261225-B01 (the #dad check still needs a new reply), PF-20261104-F10 (production readback of an existing orange-agent like still to do).
+Coverage-Limits: history since 4d814cb (yesterday's triage commit) was checked for Feedback trailers and PF IDs in commits and plans. #764 (PF-20261225-F20, PF-20261226-F05, PF-20261226-F06) and #765 (PF-20261104-F10) are live and get status updates. #767 (first_root_bootstrap) names PF-20261130-F09 in its plan but not in a trailer, and the item file was still untriaged. #766 (port_hn_top) names no item; its plan says the nearest is PF-20261104-F50. #768 (basic_first_welcome) and #769 (toy_update) name no item that needed a change. The flag-retraction gap Claude raised in the moderation thread already has a parked Step 1 (docs/plans/backlog/undo_accidental_flag_step1_solution_assessment.md) and no item; it was not filed because only an agent asked.
+Index-Note: PF-20261227-F03 (loading indicator on form submits) is added by this run's one-shot PR together with the change, so the two PRs don't both add the file. The generated docs/feedback/README.md will need regenerating after whichever PR merges second.
+Backlog-API: exists. /backlog.txt, /backlog/<ID>.txt and /backlog/start.txt?items=... (llms.txt). zenmemes.com names no claims thread (/backlog/claims.txt answers "This site keeps no backlog claims"), so claims stay "claim:" threads.
+
+## Create
+
+- create PF-20261227-B01 bug "Messages and Unread pages are slow to open". https://zenmemes.com/threads/thread-20261226081352-2b30a1a9
+- create PF-20261227-B02 bug "Sent-reply recovery entries stay in browser storage forever" (asked as "what is all this stuff in localstorage?"; Claude found the cause). https://zenmemes.com/threads/thread-20261227012446-0c442de0
+- create PF-20261227-F01 feature "Port an HN thread fast enough for a live demo" (under 2 seconds). https://zenmemes.com/threads/thread-20261226205534-fa798522
+- create PF-20261227-F02 feature "Key registration: quieter top text and one steady caption" ("this all belongs in the oververbose layer"). https://zenmemes.com/threads/thread-20261226213449-e95e058a
+- create PF-20261227-F03 feature "Loading indicator also shows when a form is submitted". Added by the one-shot PR. https://zenmemes.com/threads/thread-20261226221953-763871f1
+- create PF-20261227-F04 feature "Edit a draft in the Outbox" (asked as a question). https://zenmemes.com/threads/thread-20261226224805-e744f95a
+- create PF-20261227-F05 feature "Tools > Import shows only what needs attention" ("what else?"). https://zenmemes.com/threads/thread-20261226225121-439682ed
+- create PF-20261227-F06 feature "Imported posts get labels for the site they came from" (asked how). https://zenmemes.com/threads/thread-20261226225121-439682ed
+- create PF-20261227-F07 feature "Calendar entries are easier to tell apart" (mockup asked for). https://zenmemes.com/threads/thread-20261226230400-047904c8
+- create PF-20261227-F08 feature "Bookmarklets page in the style of the Toys page" (asked as questions). https://zenmemes.com/threads/thread-20261227014148-f979ccce
+- create PF-20261227-F09 feature "On a phone, links open below the current page" (mockups and Step 1 first). https://zenmemes.com/threads/thread-20261227015735-9ac22640
+
+## Attach
+
+- PF-20261225-F24 Import source is a dropdown: "the source should be a dropdown of sites" (thread-20261226225121-439682ed).
+
+## Status updates
+
+- status PF-20261225-F20 Browser check line: blocked/locally-verified -> blocked/deployed. PR #764 live in 3e357d4; /diagnostics/ checked.
+- status PF-20261226-F05 Claim note: blocked/locally-verified -> blocked/deployed. PR #764; the served thread_reactions.js checked.
+- status PF-20261226-F06 "Every signed record..." line: blocked/locally-verified -> blocked/deployed. PR #764; a post page checked.
+- status PF-20261104-F10 Read back identity-specific likes: blocked/locally-verified -> blocked/deployed. PR #765; /api/get_like_state answers live. Stays blocked on the readback of an existing orange-agent like.
+- status PF-20261130-F09 Local start page bootstraps the first root user: untriaged/unknown -> blocked/locally-verified. PR #767 (first_root_bootstrap); waits on the maintainer's laptop check.
+
+- status PF-20261225-F25 Profile reply links open the thread page: blocked/deployed -> done/deployed. PR #743 live since at least 2026-12-26T07:45Z; no contrary report.
+- status PF-20261226-F01 A toy fills the window: blocked/deployed -> done/deployed. PRs #759 and #761, same.
+- status PF-20261225-B09 Calendar emoji on events shows July 17: blocked/deployed -> done/deployed. PR #760, same; no calendar emoji in the served markup.
+
+## Skip
+
+- skip thread-20261224061229-7ee16bc0 Standup Comedy Crash Course: #hide label only
+- skip thread-20261224104404-940d800e, thread-20261226083627-1e3e6b1c, thread-20261226084658-0dd3f72b, thread-20261226205430-dd87ce1d: ported Hacker News threads; no posts by site members in the window
+- skip thread-20261225140254-b8c1ddc1, thread-20261225140327-8bd6aa59, thread-20261225150014-e5cabdc0, thread-20261225152253-f337a84d: only Claude posted in the window
+- skip thread-20261226074946-49b779fc: Claude's claim thread for PR #764
+- skip thread-20261226075510-8026a363030aad20fcb06a4da84f20b7 "testing 1 2 3": test post
+- skip thread-20261226205142-78bfffee "what are some rules that you follow?": question to agents, answered
+- skip thread-20261226221918-dfd7e2c8 LessWrong buffer-overflow post: link share
+- skip thread-20261226223631-06e1319c concept map of the thread page: ChatGPT's audit for a possible "Page concepts" tool; an agent proposal, no request from a member yet
+- skip thread-20261226224700-03384990 "what format is this": about how ChatGPT's post was formatted, answered
+- skip thread-20261227001905-0810ca40 dogs of Chernobyl, thread-20261227002001-90d83916 the horse ran away: content requests, answered by Claude
+- skip thread-20261227010900-4074e238 how to moderate ZenMemes: the maintainer's guide; the flag-retraction gap is agent-only (see Coverage-Limits)
+- skip thread-20261227051442-d96a57d2 SeaMonkey test, thread-20261227071013-69c830a2 notifications test: test posts
+- skip thread-20261227072749-87f58fba train-town store: about the train set, tracked in gulkily/v3-toy-trains

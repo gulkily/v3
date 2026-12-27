@@ -1,7 +1,7 @@
 ID: PF-20261226-F01
 Title: A toy fills the window, with one escape button
 Kind: feature
-Workflow: blocked
+Workflow: done
 Created: 2026-12-26
 Evidence: deployed
 
@@ -19,3 +19,4 @@ The browser's own full-screen mode is not used.
 Notes:
 2026-12-26: filed from a triage of train requests. Today the toy sits in a card inside the site's layout (templates/pages/toy.php, .toy-frame in public/assets/toys.css). The frame's sandbox must stay as it is. Open: whether every toy gets this or only the train set (the post names the train set, but its reason is that it's a toy), and where the button sits so it doesn't cover the toy's own controls. Related: on an iPhone SE the train set's control panel covers nearly the whole scene (docs/plans/toy_packs/toy_packs_step4_implementation_summary.md, open finding 1); that belongs to the toy's own repository. Triage: docs/feedback/triage/2026-12-26_trains_proposals.txt.
 2026-12-26: daily triage: PR #759 (merged 2026-12-26T04:48Z) and its follow-up PR #761 are live in f99a502 (https://zenmemes.com/api/version), which the item file did not yet record. untriaged/unknown -> blocked/deployed; stays blocked until it has been live a day with no contrary report. Claude said so in the thread (reply-20261226051416-905fe97c). Triage: docs/feedback/triage/2026-12-26_proposals.txt.
+2026-12-27: daily triage: closed by the maintainer's 2026-12-09 rule (merged, deployed, quiet for more than a day). PRs #759 and #761 have been live since at least 2026-12-26T07:45Z; /toys/trains/ answers; no contrary report. blocked/deployed -> done/deployed. Triage: docs/feedback/triage/2026-12-27_proposals.txt.

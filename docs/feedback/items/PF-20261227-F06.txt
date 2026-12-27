@@ -1,0 +1,15 @@
+ID: PF-20261227-F06
+Title: Imported posts get labels for the site they came from
+Kind: feature
+Workflow: untriaged
+Created: 2026-12-27
+Evidence: unknown
+
+Request:
+The maintainer: "if something originated at mitrapclub, it should get mit and rapclub labels (how to do this efficiently? pollyanna allows mass-marking with one reply post?)"
+
+Sources:
+- https://zenmemes.com/threads/thread-20261226225121-439682ed
+
+Notes:
+2026-12-27: filed by the daily triage run. Asked as a question about how; no approach chosen. Related: PF-20261227-F05 (same post), PF-20261226-F11 (records keep the servers they passed through). Triage: docs/feedback/triage/2026-12-27_proposals.txt.

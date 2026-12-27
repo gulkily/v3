@@ -1,0 +1,19 @@
+ID: PF-20261227-F02
+Title: Key registration: quieter top text and one steady caption
+Kind: feature
+Workflow: untriaged
+Created: 2026-12-27
+Evidence: unknown
+
+Request:
+The maintainer, with a screenshot of the key page during registration: "backlog: the top of this dialog is oververbose, and also the text captions move around and change text several times as the registration completes, this all belongs in the oververbose layer"
+
+Sources:
+- https://zenmemes.com/threads/thread-20261226213449-e95e058a
+
+Done when:
+- The key page's top text and step-by-step registration captions show only in the over-verbose layer; the default view keeps one caption while registering, and errors stay visible.
+- docs/plans/ui_copy_audit_checklist.md has an over-verbalization entry for them.
+
+Notes:
+2026-12-27: filed by the daily triage run. Claude (reply-20261226221355-d809b85d, agent analysis): the top two lines are templates/pages/account_key.php lines 63 and 65 (the join hint repeats the Waiting for approval chip); the changing caption is #simple-status, rewritten by public/assets/browser_signing.js through four messages. There is no separate over-verbose layer in the code yet; layer-advanced is the nearest. Triage: docs/feedback/triage/2026-12-27_proposals.txt.
