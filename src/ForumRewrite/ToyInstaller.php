@@ -13,13 +13,29 @@ use RuntimeException;
  */
 final class ToyInstaller
 {
-    private const TIMEOUT_SECONDS = 120;
+    /** How long an update waits for another one to finish. */
+    private const LOCK_WAIT_SECONDS = 10;
 
     /** Unfinished copies older than this were left by an interrupted command. */
     private const LEFTOVER_SECONDS = 3600;
 
-    public function __construct(private readonly string $folder)
+    /** @param int $timeoutSeconds for each Git command */
+    public function __construct(private readonly string $folder, private readonly int $timeoutSeconds = 120)
     {
+    }
+
+    /**
+     * Updates an installed pack from the address it was installed from.
+     *
+     * @return array{pack: ToyPack, result: 'added'|'updated'|'unchanged'}
+     */
+    public function update(string $name): array
+    {
+        $target = $this->installedPath($name);
+        $origin = trim($this->git(['-C', $target, 'config', '--get', 'remote.origin.url'])['out']);
+        if ($origin === '') throw new RuntimeException("{$name} has no Git address to update from.");
+
+        return $this->add($origin);
     }
 
     /**
@@ -29,6 +45,17 @@ final class ToyInstaller
      */
     public function add(string $address): array
     {
+        $lock = $this->lock();
+        try {
+            return $this->addLocked($address);
+        } finally {
+            fclose($lock);
+        }
+    }
+
+    /** @return array{pack: ToyPack, result: 'added'|'updated'|'unchanged'} */
+    private function addLocked(string $address): array
+    {
         [$address, $name] = self::readAddress($address);
         $target = $this->folder . '/' . $name;
         if (file_exists($target)) {
@@ -37,9 +64,6 @@ final class ToyInstaller
                 throw new RuntimeException("{$name} is already installed from {$origin}. Remove it first: ./v3 toys remove {$name}");
             }
         }
-        if (!is_dir($this->folder) && !@mkdir($this->folder, 0755, true) && !is_dir($this->folder)) {
-            throw new RuntimeException("Could not create {$this->folder}; check that its parent folder is writable.");
-        }
         $this->removeLeftovers();
 
         $incoming = $this->folder . '/.incoming-' . bin2hex(random_bytes(6));
@@ -47,7 +71,7 @@ final class ToyInstaller
             $clone = $this->git(['clone', '--quiet', '--depth', '1', '--', $address, $incoming]);
             if ($clone['code'] !== 0) {
                 throw new RuntimeException("Could not fetch {$address}\n" . ($clone['code'] === 124
-                    ? 'Git took longer than ' . self::TIMEOUT_SECONDS . ' seconds.' : trim($clone['err'])));
+                    ? 'Git took longer than ' . $this->timeoutSeconds . ' seconds.' : trim($clone['err'])));
             }
             $new = ToyPack::fromFolder($incoming);
             $problems = [...$new->problems(), ...$this->takenNames($new, $target)];
@@ -69,16 +93,48 @@ final class ToyInstaller
 
     public function remove(string $name): void
     {
-        $target = $this->folder . '/' . $name;
-        if (!self::isName($name) || !is_dir($target)) {
-            $installed = array_map('basename', self::installed($this->folder));
-            throw new RuntimeException("{$name} is not installed. " . ($installed === [] ? 'No packs are.' : 'Installed: ' . implode(', ', $installed)));
-        }
+        $target = $this->installedPath($name);
         // Moved aside first: the site stops seeing it at once, not file by file.
         $old = $this->folder . '/.old-' . bin2hex(random_bytes(6));
         if (!@rename($target, $old)) throw new RuntimeException("Could not remove {$target}; check that {$this->folder} is writable.");
         self::delete($old);
         ActiveToyPacks::reset();
+    }
+
+    private function installedPath(string $name): string
+    {
+        $target = $this->folder . '/' . $name;
+        if (!self::isName($name) || !is_dir($target)) {
+            $installed = array_map('basename', self::installed($this->folder));
+            throw new RuntimeException("{$name} is not installed. " . ($installed === [] ? 'No packs are.' : 'Installed: ' . implode(', ', $installed)));
+        }
+
+        return $target;
+    }
+
+    /**
+     * One install or update at a time: two that met could each move the other's copy aside.
+     *
+     * @return resource held until closed
+     */
+    private function lock()
+    {
+        if (!is_dir($this->folder) && !@mkdir($this->folder, 0755, true) && !is_dir($this->folder)) {
+            throw new RuntimeException("Could not create {$this->folder}; check that its parent folder is writable.");
+        }
+        $path = $this->folder . '.lock';
+        $lock = @fopen($path, 'c');
+        if ($lock === false) throw new RuntimeException("Could not write {$path}; check that its folder is writable.");
+        $deadline = microtime(true) + self::LOCK_WAIT_SECONDS;
+        while (!flock($lock, LOCK_EX | LOCK_NB)) {
+            if (microtime(true) > $deadline) {
+                fclose($lock);
+                throw new RuntimeException('Another toy update is still running. Try again in a minute.');
+            }
+            usleep(100000);
+        }
+
+        return $lock;
     }
 
     /** @return list<string> Installed pack folders. */
@@ -96,7 +152,8 @@ final class ToyInstaller
     private static function readAddress(string $address): array
     {
         $address = rtrim(trim($address), '/');
-        if (is_dir($address)) {
+        // PHP's is_dir() also says yes to a file:// address, which is already one for Git.
+        if (!str_starts_with($address, 'file://') && is_dir($address)) {
             $address = 'file://' . realpath($address);
         } elseif (preg_match('#^(?:(?:https|ssh|file)://[^\s]+|[A-Za-z0-9._-]+@[A-Za-z0-9.-]+:[^\s]+)$#D', $address) !== 1) {
             throw new RuntimeException("Not a Git address: {$address}\nUse one that starts with https://, or a folder on this server.");
@@ -181,7 +238,7 @@ final class ToyInstaller
         stream_set_blocking($pipes[1], false);
         stream_set_blocking($pipes[2], false);
         $out = $err = '';
-        $deadline = microtime(true) + self::TIMEOUT_SECONDS;
+        $deadline = microtime(true) + $this->timeoutSeconds;
         do {
             // The state is read before the pipes, so output written just before the exit isn't missed.
             $status = proc_get_status($process);

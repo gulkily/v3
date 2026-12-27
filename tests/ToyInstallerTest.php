@@ -26,6 +26,21 @@ final class ToyInstallerTest
         });
     }
 
+    public function testUpdatingUsesTheAddressThePackCameFrom(): void
+    {
+        $this->withFolder(function (string $root, ToyInstaller $installer): void {
+            $this->pack($root . '/marbles', 'marble');
+            $installer->add($root . '/marbles');
+            assertSame('unchanged', $installer->update('marbles')['result']);
+            $this->commit($root . '/marbles', 'index.html', '<h1>two</h1>');
+            assertSame('updated', $installer->update('marbles')['result']);
+            assertStringContains('two', ActiveToyPacks::toys()['marble']['pack']->document('marble'));
+            foreach (['../marbles', '.', 'nope'] as $name) assertStringContains('Installed: marbles', $this->refusal(static fn () => $installer->update($name)));
+            exec('git -C ' . escapeshellarg($root . '/installed/marbles') . ' remote remove origin');
+            assertStringContains('marbles has no Git address to update from.', $this->refusal(static fn () => $installer->update('marbles')));
+        });
+    }
+
     public function testABrokenUpdateLeavesTheWorkingToy(): void
     {
         $this->withFolder(function (string $root, ToyInstaller $installer): void {

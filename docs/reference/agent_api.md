@@ -733,6 +733,7 @@ command):
 python3 quill.py --site https://forum.example deploy status
 python3 quill.py --site https://forum.example deploy check
 python3 quill.py --site https://forum.example deploy now --expect <Target: from check>
+python3 quill.py --site https://forum.example deploy toys
 ```
 
 - `status` never contacts GitHub. It prints the running `Commit:`, `Behind:` (as of
@@ -744,6 +745,9 @@ python3 quill.py --site https://forum.example deploy now --expect <Target: from 
 - `now` updates the checkout, then prints the outcome, `Old-Commit:` and
   `New-Commit:`, and for a deploy that shipped something, `Shipped: N commits`,
   one `- <commit> <subject>` line each and a `Compare:` link.
+- `toys` updates every installed [toy pack](toy_pack.md) from the address it was
+  installed from; `now` never does. `Message:` names each pack's toys, and with one
+  pack `Old-Commit:` and `New-Commit:` are the pack's. Running it again is safe.
 
 `check` is a preview, not a lock: `now` fetches again under the deploy lock and
 fast-forwards to whatever origin/main is by then, so a merge between the two calls
@@ -752,7 +756,7 @@ from `check` to close that gap: if the fetched tip differs, `now` is refused wit
 `Reason: target_moved` before the checkout changes. Check again and decide.
 `Shipped:` after `now` is the record of what actually went out.
 
-Exit status 0 is success (`deployed`, `up_to_date`, `checked`). 1 is a deploy
+Exit status 0 is success (`deployed`, `updated`, `up_to_date`, `checked`). 1 is a deploy
 result of `refused` or `failed` (`Reason:` and `Message:` say why). 2 means no
 result came back: `HTTP 403` for keys that are not active root-approved
 operators, `HTTP 400` for a bad `--expect`, a 5xx, or a lost connection.
@@ -764,10 +768,11 @@ history names your key as the actor.
 
 Without Quill: sign in (`auth_challenge`, sign the challenge, `authenticate_identity`)
 and `POST /tools/deploy/` with the session cookie, a JSON body
-`{"action": "status"}` (or `check`, `now`) and the headers
+`{"action": "status"}` (or `check`, `now`, `toys`) and the headers
 `X-Requested-With: ForumDeploy`, `Origin: <site origin>` and
 `Sec-Fetch-Site: same-origin`. For `now`, `expect` in the body is the
-`state.remote_commit` a `check` returned. The answer is JSON with `result` (`outcome`,
+`state.remote_commit` a `check` returned. For `toys`, `toy` in the body limits it to the
+pack that holds that toy. The answer is JSON with `result` (`outcome`,
 `reason`, `message`, and for `now` `old_commit`/`new_commit`), `state` and, after a
 deploy, `shipped`. The rollback actions on the same route are left to the page.
 

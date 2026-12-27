@@ -1,0 +1,125 @@
+// Run with: node tests/browser/toy_update.mjs   (CHROMIUM_PATH sets another Chromium)
+// An operator updates an installed toy with the button on /toys/, and a failed update says why
+// and leaves the toy alone (docs/concepts/toy_pack.md). SHOTS=<folder> keeps screenshots.
+// TOY_REPO=<clone> TOY_FROM=<commit> uses a real pack, going from that commit to its HEAD.
+import assert from 'node:assert/strict';
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
+import { spawn, spawnSync } from 'node:child_process';
+import { runInThisContext } from 'node:vm';
+import { createServer } from 'node:net';
+import { once } from 'node:events';
+
+const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT || 'playwright-core');
+const project = resolve(new URL('../..', import.meta.url).pathname);
+const root = mkdtempSync(join(tmpdir(), 'toy-update-'));
+const run = (command, args) => {
+  const done = spawnSync(command, args, { encoding: 'utf8' });
+  assert.equal(done.status, 0, done.stderr);
+  return done.stdout.trim();
+};
+const source = join(root, 'pack');
+const git = (...args) => run('git', ['-C', source, '-c', 'user.name=T', '-c', 'user.email=t@example.invalid', ...args]);
+const install = join(root, 'state/toys');
+mkdirSync(install, { recursive: true });
+let newest;
+if (process.env.TOY_REPO) {
+  run('git', ['clone', '-q', resolve(process.env.TOY_REPO), source]);
+  newest = git('rev-parse', 'HEAD');
+  git('reset', '-q', '--hard', process.env.TOY_FROM);
+} else {
+  cpSync(join(project, 'tests/fixtures/toy_pack'), source, { recursive: true });
+  git('init', '-q'); git('add', '.'); git('commit', '-qm', 'one');
+}
+run('git', ['clone', '-q', '--depth', '1', `file://${source}`, join(install, 'pack')]);
+const installed = () => run('git', ['-C', join(install, 'pack'), 'rev-parse', 'HEAD']);
+
+runInThisContext(readFileSync(join(project, 'public/assets/openpgp.min.js'), 'utf8'));
+const pgp = globalThis.openpgp;
+const keys = await pgp.generateKey({ type: 'ecc', curve: 'ed25519', userIDs: [{ name: 'toy-operator' }], format: 'armored' });
+const fingerprint = (await pgp.readKey({ armoredKey: keys.publicKey })).getFingerprint();
+const env = { ...process.env, PRIVATE_MESSAGE_TEST_ROOT: root, FORUM_SECRETS_PATH: join(root, 'unused.php'), FORUM_SITE_ID: 'zenmemes',
+  FORUM_IMAGE_ROOT: join(root, 'images'), FORUM_APPROVED_MEMBERS_ONLY: 'false', FAST_SCORING_ENABLED: 'false', FORUM_TOYS_ENABLED: 'true',
+  FORUM_TOY_INSTALL_ROOT: install, FORUM_STATIC_HTML_ROOT: join(root, 'static'), FORUM_PUBLIC_ARTIFACT_ROOT: join(root, 'artifacts'),
+  VISITOR_STATISTICS_DATABASE_PATH: join(root, 'visitors.sqlite3') };
+const fixture = spawnSync('php', [join(project, 'tests/Support/image_browser_fixture.php'), root], { input: JSON.stringify({ publicKey: keys.publicKey }), encoding: 'utf8', env });
+assert.equal(fixture.status, 0, fixture.stderr + fixture.stdout);
+const socket = createServer().listen(0, '127.0.0.1'); await once(socket, 'listening');
+const port = socket.address().port; await new Promise((done) => socket.close(done));
+const base = `http://127.0.0.1:${port}`;
+const server = spawn('php', ['-S', `127.0.0.1:${port}`, join(project, 'tests/Support/private_message_browser_router.php')], { env: { ...env, PHP_CLI_SERVER_WORKERS: '4' }, stdio: 'ignore', detached: true });
+let browser;
+try {
+  for (let n = 0; n < 100; n++) { try { await fetch(base + '/api/version'); break; } catch { await new Promise((done) => setTimeout(done, 50)); } }
+  browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || '/opt/google/chrome/chrome', args: ['--no-sandbox'] });
+  const shot = (page, name) => (process.env.SHOTS ? page.screenshot({ path: join(process.env.SHOTS, name + '.png') }) : null);
+
+  const visitor = await (await browser.newContext()).newPage();
+  await visitor.goto(base + '/toys/');
+  assert.equal(await visitor.locator('[data-toy-update]').first().isVisible(), false, 'a visitor sees no Update');
+  assert.equal((await visitor.request.post(base + '/tools/deploy/', { data: { action: 'toys' }, headers: { 'X-Requested-With': 'ForumDeploy', Origin: base } })).status(), 403);
+
+  const context = await browser.newContext({ viewport: { width: 375, height: 667 } });
+  const challenge = (await (await context.request.get(base + '/api/auth_challenge')).text()).match(/challenge=(\w+)/)[1];
+  const signature = await pgp.sign({ message: await pgp.createMessage({ text: challenge }), signingKeys: await pgp.readPrivateKey({ armoredKey: keys.privateKey }), detached: true });
+  assert.equal((await context.request.post(base + '/api/authenticate_identity', { data: { challenge, identity_id: 'openpgp:' + fingerprint, detached_signature: signature } })).status(), 200);
+  await context.addInitScript(({ keys, fingerprint }) => {
+    if (window.origin === 'null') return; // a toy's frame has no storage
+    for (const [name, value] of Object.entries({ public_key: keys.publicKey, private_key: keys.privateKey, fingerprint, published_fingerprint: fingerprint,
+      approved_fingerprint: fingerprint, operator_fingerprint: fingerprint })) localStorage.setItem('forum_pki_' + name, value);
+  }, { keys, fingerprint });
+  const page = await context.newPage();
+  const errors = []; page.on('pageerror', (error) => errors.push(error.message));
+  await page.goto(base + '/toys/');
+  const row = page.locator('[data-toy]').first();
+  const button = row.locator('[data-toy-update]');
+  const status = row.locator('[data-toy-update-status]');
+  const before = await row.getAttribute('data-toy-document');
+  await row.locator('[data-toy-mark="saved"]').waitFor({ timeout: 60000 });
+  await shot(page, 'before');
+
+  await button.click();
+  await page.waitForFunction((node) => /^Up to date$/.test(node.textContent), await status.elementHandle());
+
+  if (newest) git('reset', '-q', '--hard', newest);
+  else { writeFileSync(join(source, 'note.html'), '<p>two</p>'); const entry = readFileSync(join(source, 'pack.txt'), 'utf8').match(/^Toy: [^|]+\| [^|]+\| (\S+)/m)[1];
+    writeFileSync(join(source, entry), readFileSync(join(source, entry), 'utf8') + '<!-- two -->'); git('add', '.'); git('commit', '-qm', 'two'); newest = git('rev-parse', 'HEAD'); }
+  await button.click();
+  await page.waitForFunction((node) => node.textContent === 'Updated', await status.elementHandle());
+  assert.equal(installed(), newest);
+  await shot(page, 'updated');
+  // This device keeps the new version without waiting for its next check.
+  const slug = await row.getAttribute('data-toy');
+  await page.waitForFunction(async ([slug, before]) => {
+    const cache = await caches.open(window.forumBrowserRuntime.offlineCachePrefix + 'toys');
+    const documents = (await cache.keys()).map((request) => new URL(request.url).pathname).filter((path) => path.startsWith('/assets/toys/' + slug + '-') && path.endsWith('/toy.txt'));
+    return documents.length === 1 && documents[0] !== before;
+  }, [slug, before], { timeout: 60000 });
+  await page.reload();
+  assert.notEqual(await row.getAttribute('data-toy-document'), before);
+  await page.goto(`${base}/toys/${slug}/`);
+  await page.locator('[data-toy-playing]').waitFor({ timeout: 20000 });
+
+  // The address stops answering: the toy stays, and Details says what happened.
+  renameSync(source, source + '-gone');
+  await page.goto(base + '/toys/');
+  await button.click();
+  await page.waitForFunction((node) => node.textContent === "Couldn't update it. Try again.", await status.elementHandle(), { timeout: 60000 });
+  await row.locator('.toy-update details summary').click();
+  assert.match(await row.locator('.toy-update details pre').textContent(), /step: toy update[\s\S]*Could not fetch/);
+  assert.equal(installed(), newest);
+  assert.deepEqual(readdirSync(install), ['pack']);
+  await shot(page, 'failed');
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'no sideways scrolling');
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.reload();
+  await shot(page, 'desktop');
+  assert.deepEqual(errors, []);
+  console.log('all passed');
+} finally {
+  if (browser) await browser.close();
+  process.kill(-server.pid);
+  rmSync(root, { recursive: true, force: true });
+}

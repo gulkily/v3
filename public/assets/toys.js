@@ -1,3 +1,54 @@
+// The Toys page (/toys/), for an operator: Update fetches the toy's newest version onto the server.
+(function () {
+  "use strict";
+  var list = document.querySelector(".toys-page");
+  if (!list || !window.fetch) return;
+  // The server allows the fetch 60 seconds and finishes it even if this page goes away.
+  var LIMIT_MS = 150000;
+
+  function update(button) {
+    var status = button.parentNode.querySelector("[data-toy-update-status]");
+    var toy = button.getAttribute("data-toy-update");
+    var startedAt = Date.now();
+    var controller = new AbortController();
+    var timer = window.setTimeout(function () { controller.abort(); }, LIMIT_MS);
+    if (window.ForumFailureDetails) window.ForumFailureDetails.clear(status);
+    button.disabled = true;
+    status.textContent = "Updating\u2026";
+    fetch("/tools/deploy/", {
+      method: "POST",
+      credentials: "same-origin",
+      headers: { "Content-Type": "application/json", "X-Requested-With": "ForumDeploy" },
+      body: JSON.stringify({ action: "toys", toy: toy }),
+      signal: controller.signal,
+    }).then(function (response) {
+      return response.json().catch(function () { return {}; }).then(function (data) {
+        var result = data.result || {};
+        if (!response.ok || data.status !== "ok") throw new Error(data.error || "HTTP " + response.status);
+        if (result.outcome !== "updated" && result.outcome !== "up_to_date") throw new Error(result.message || result.outcome);
+        status.textContent = result.outcome === "updated" ? "Updated" : "Up to date";
+        // This device saves the new version now, not at its next check.
+        if (result.outcome === "updated" && navigator.serviceWorker && navigator.serviceWorker.controller) {
+          navigator.serviceWorker.controller.postMessage({ type: "keep-toys", force: true });
+        }
+      });
+    }).catch(function (error) {
+      status.textContent = "Couldn't update it. Try again.";
+      if (window.ForumFailureDetails) {
+        window.ForumFailureDetails.show(status, error, { step: "toy update", toy: toy, waited: (Date.now() - startedAt) + " ms" });
+      }
+    }).then(function () {
+      window.clearTimeout(timer);
+      button.disabled = false;
+    });
+  }
+
+  list.addEventListener("click", function (event) {
+    var button = event.target.closest("[data-toy-update]");
+    if (button) update(button);
+  });
+})();
+
 // The Toys page (/toys/): the "Keep offline" switches, and marks that follow while the worker
 // saves toys. What is saved when the page opens is already in the page (withToyStates).
 (function () {

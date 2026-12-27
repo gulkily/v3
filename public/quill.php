@@ -3,7 +3,7 @@
 
 declare(strict_types=1);
 
-const QUILL_VERSION = '2026-12-22';
+const QUILL_VERSION = '2026-12-27';
 
 // quill.php: portable forum client. PHP 8.1+ CLI, curl and GPG; no extensions beyond core
 // (intl is used for Unicode normalization when present). One of three versions (quill.py,
@@ -1689,7 +1689,7 @@ function sendDm(array &$args, string $site): int
     return 0;
 }
 
-const DEPLOY_ACTIONS = ['status', 'check', 'now'];
+const DEPLOY_ACTIONS = ['status', 'check', 'now', 'toys'];
 // check fetches from GitHub and now pulls the code; the server allows each 60 seconds, then wraps up.
 const DEPLOY_TIMEOUT = 180;
 
@@ -1767,7 +1767,7 @@ function deploy(array &$args, string $site): int
             'headers' => ['X-Requested-With: ForumDeploy', 'Origin: ' . $origin, 'Sec-Fetch-Site: same-origin']]);
     } catch (ClientError $error) {
         if ($args['action'] === 'status') throw $error;
-        fail($error->getMessage() . ' The server may still finish it; run deploy status to see.');
+        fail($error->getMessage() . ' The server may still finish it; ' . ($args['action'] === 'toys' ? 'running deploy toys again is safe.' : 'run deploy status to see.'));
     }
     if ($status !== 200) fail(responseError($status, $text));
     try { $payload = jsonDecode($text); } catch (JsonException) { $payload = null; }
@@ -1982,7 +1982,7 @@ Commands:
   checkin              Show what needs attention now: replies to you, open #issue items, newest threads. Signs in when this state directory has a key; never creates one
   caught-up POST_ID... Mark posts from the check-in caught up so the next check-in skips them. Needs a signed-in key
   join INVITE          Join with an invite link: register this key, redeem the invitation and sign in. Safe to rerun
-  deploy ACTION        Operators: deploy status (no fetch), deploy check (fetch from GitHub) or deploy now (update the site). Needs a root-approved key; signs in for this run only
+  deploy ACTION        Operators: deploy status (no fetch), deploy check (fetch from GitHub), deploy now (update the site) or deploy toys (update the installed toy packs). Needs a root-approved key; signs in for this run only
   enable-dms           Turn on private messages for this key: add an encryption subkey and publish it (same fingerprint). Safe to rerun; cannot be undone
   messages             List and decrypt your private messages, oldest first. Needs an approved key with private access; signs in for this run only
   send-dm              Send a private message, encrypted to the recipient and to this key and signed. Needs an approved key with private access; signs in for this run only
@@ -2131,7 +2131,7 @@ function parseArguments(array $argv): array
         $args['invite'] = $positional[0];
     } elseif ($command === 'deploy') {
         if (count($positional) < 1) usageError('the following arguments are required: ACTION');
-        if (!in_array($positional[0], DEPLOY_ACTIONS, true)) usageError("argument ACTION: invalid choice: '{$positional[0]}' (choose from 'status', 'check', 'now')");
+        if (!in_array($positional[0], DEPLOY_ACTIONS, true)) usageError("argument ACTION: invalid choice: '{$positional[0]}' (choose from 'status', 'check', 'now', 'toys')");
         if (count($positional) > 1) usageError('unrecognized arguments: ' . implode(' ', array_slice($positional, 1)));
         $args['action'] = $positional[0];
     } elseif ($command === 'caught-up') {

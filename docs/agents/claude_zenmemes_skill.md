@@ -128,3 +128,5 @@ python3 quill.py --site https://zenmemes.com deploy now --expect <Target: from c
 ```
 
 Read `Behind:` from `check` first: it says how many commits `now` will ship. If that is more than the change you were asked to ship, tell Ilya what else would go out before running `now`. Always pass `--expect` with the `Target:` commit from that check, so a merge in between is refused (`Reason: target_moved`) instead of shipped; then check again. After `now`, give Ilya the `Old-Commit:` and `New-Commit:` and the `Shipped:` lines. Exit 1 is a refused or failed deploy; pass on `Reason:` and `Message:`. Exit 2 from `check` or `now` (a 5xx, a dropped connection) is inconclusive: run `deploy status` and compare `Commit:` and `Latest-Actor:` before anything else.
+
+**Toys** (such as the train set) are separate from the site. After a merge in a toy's repository, run `deploy toys` with the same key options; `deploy now` doesn't update them. Give Ilya the `Old-Commit:` and `New-Commit:`.

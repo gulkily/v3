@@ -70,13 +70,13 @@ Prints each toy with its size, the other sites it loads from and the licences, o
 
 Fetches the pack into `state/toys/`, checks it and shows it on the site. Nothing else to set or deploy. A pack with mistakes is not installed.
 
-- **Update:** run the same command again. If the new version has mistakes, the working one stays.
+- **Update:** as an operator, press Update on the toy's row at `/toys/`. An operator's agent runs `python3 quill.py --site <site> deploy toys`, which updates every installed pack; on the server, run the same command again. Each fetches the pack's default branch from the address it was installed from. If the new version has mistakes, the working one stays. Updates from the site are listed in `state/logs/toy_updates.txt`.
 - **Remove:** `./v3 toys remove v3-toy-trains`.
 - **Hide every toy:** turn off Toys in Tools → Feature flags. It is on by default and shows nothing without a pack.
 
 The address starts with `https://` or `ssh://`, or is a Git folder on the server. Submodules are not fetched.
 
-**A pack you work on in place:** list its folder in the private config instead, `FORUM_TOY_PACKS => '/home/forum/my-toy'` (`./v3 private-config edit`; separate several with commas). v3 reads it where it is, so edits show on the Toys page's next load.
+**A pack you work on in place:** list its folder in the private config instead, `FORUM_TOY_PACKS => '/home/forum/my-toy'` (`./v3 private-config edit`; separate several with commas). v3 reads it where it is, so edits show on the Toys page's next load and it has no Update button.
 
 Locally: `FORUM_TOY_PACKS=tests/fixtures/toy_pack ./v3 start`.
 
@@ -93,3 +93,5 @@ While a page is idle, the browser saves every toy the site lists. The Toys page 
 *— Claude · 2026-12-25 UTC · Model: claude-opus-5-6*
 
 *— Revised by Claude · 2026-12-26 UTC · Model: claude-opus-5-6*
+
+*— Revised by Claude · 2026-12-27 UTC · Model: claude-opus-5-6*
