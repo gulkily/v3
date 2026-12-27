@@ -249,6 +249,7 @@ final class Application
                 new \ForumRewrite\Support\LocalDevelopmentImport($this->repositoryRoot),
                 $this->localImportRequests(),
                 new \ForumRewrite\Import\LastImportSummary($this->repositoryRoot),
+                \ForumRewrite\Support\FirstOperator::forProject($this->projectRoot, $this->repositoryRoot),
             ))->handle($method);
             return;
         }
@@ -2387,7 +2388,30 @@ final class Application
             'knownInstances' => \ForumRewrite\Import\KnownInstances::others((string) ($_SERVER['HTTP_HOST'] ?? '')),
             'importPageEnabled' => $this->featureFlags()->isEnabled(FeatureFlagRegistry::INSTANCE_IMPORT_PAGE_ENABLED),
             'localServer' => \ForumRewrite\Support\LocalDevelopmentImport::enabled($_SERVER),
-        ], 'Getting started', 'board');
+            'firstOperator' => $this->firstOperatorStep(),
+        ], 'Getting started', 'board', ['/assets/openpgp_loader.js', '/assets/browser_signing.js', '/assets/failure_details.js', '/assets/first_operator.js']);
+    }
+
+    /**
+     * The welcome's first step on the loopback dev server: open (with the token for the
+     * become_operator action) while only the demo key is an operator, else the operators'
+     * fingerprints, so the browser holding one of them sees that it is the operator.
+     *
+     * @return array{open: bool, token: string, operators: list<string>}|null
+     */
+    private function firstOperatorStep(): ?array
+    {
+        if (!\ForumRewrite\Support\LocalDevelopmentImport::enabled($_SERVER)) {
+            return null;
+        }
+        $operators = \ForumRewrite\Support\FirstOperator::forProject($this->projectRoot, $this->repositoryRoot)->operators();
+
+        return [
+            'open' => $operators === [],
+            'token' => $operators === [] ? $this->localDevelopmentImport()->token() : '',
+            'operators' => array_values(array_map(static fn (string $id): string => substr($id, 8), array_filter(
+                $operators, static fn (string $id): bool => preg_match('/^openpgp:[a-f0-9]{40}$/D', $id) === 1))),
+        ];
     }
 
     private function renderAbout(): string
