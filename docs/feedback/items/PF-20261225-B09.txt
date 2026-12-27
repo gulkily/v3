@@ -3,7 +3,7 @@ Title: Calendar emoji on events shows July 17
 Kind: bug
 Workflow: blocked
 Created: 2026-12-25
-Evidence: locally-verified
+Evidence: deployed
 
 Request:
 "please add a task for fixing the calendar emoji issue"
@@ -20,3 +20,4 @@ Notes:
 2026-12-25: the emoji is in templates/partials/event_block.php and its generated copy public/assets/render/definitions.js; tests/EventWhenRecordTest.php and tests/WriteApiSmokeTest.php expect it.
 2026-12-25: renumbered from PF-20261225-B02 before merge; the triage run on main had taken that ID.
 2026-12-26: one-shot v3/event_calendar_emoji on branch fix/event-calendar-emoji (docs/plans/event_calendar_emoji/event_calendar_emoji_one_shot.md). The emoji is gone from the event block. Checked by the render definition and event tests, not on an iPhone. Awaiting review, merge and deployment.
+2026-12-26: daily triage: PR #760 (merged 2026-12-26T05:07Z) is live in f99a502 (https://zenmemes.com/api/version). Evidence locally-verified -> deployed; stays blocked until it has been live a day with no contrary report. Triage: docs/feedback/triage/2026-12-26_proposals.txt.

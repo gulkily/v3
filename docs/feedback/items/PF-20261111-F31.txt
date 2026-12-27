@@ -12,7 +12,9 @@ SoundCloud lets me play music in the browser out of focus; want that here too.
 
 Sources:
 - https://zenmemes.com/posts/thread-20261109114726-487fba7f
+- https://zenmemes.com/posts/reply-20261225214028-7fcff7ad
 
 Notes:
 Intake: docs/feedback/triage/2026-11-11_proposals.txt (approved by maintainer 2026-11-14). Local snapshot review only; reported runtime/device conditions were not replayed.
 Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only; impact awaits the maintainer): effort 0.5, impact 0.15. Rap tracks; background audio.
+2026-12-26: daily triage: attached the maintainer: "anywhere there's on-site hosted audio, if i start playing it, and i move to another page, i want it to keep playing in a floaty thing that also links me back to its origin item. it's really basic that we have an audio player that doesn't have that." Claude (reply-20261225221212-083d55f7, agent analysis): full page loads stop audio and browsers block autoplay on the next page, so the player needs a place that doesn't unload (the Beside pane, or in-page navigation). Triage: docs/feedback/triage/2026-12-26_proposals.txt.

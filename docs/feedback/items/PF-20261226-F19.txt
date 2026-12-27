@@ -1,0 +1,15 @@
+ID: PF-20261226-F19
+Title: Beside: turning Beside back on brings back the closed pane
+Kind: feature
+Workflow: untriaged
+Created: 2026-12-26
+Evidence: unknown
+
+Request:
+The maintainer: "toggling beside button does not bring back the pane we just closed :("
+
+Sources:
+- https://zenmemes.com/posts/reply-20261225110018-243d27fd
+
+Notes:
+2026-12-26: filed by the daily triage run. One of several Beside notes in the same reply (PF-20261226-F19 to F23). Triage: docs/feedback/triage/2026-12-26_proposals.txt.

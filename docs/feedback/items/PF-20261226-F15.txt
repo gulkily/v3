@@ -1,0 +1,18 @@
+ID: PF-20261226-F15
+Title: A like changes the score right away
+Kind: feature
+Workflow: untriaged
+Created: 2026-12-26
+Evidence: unknown
+
+Request:
+The maintainer, about https://zenmemes.com/posts/thread-20261225150014-e5cabdc0: "Feature request: when I click the like button or anything else that changes the score I want the score to change right away on the page"
+
+Sources:
+- https://zenmemes.com/threads/thread-20261225150128-14f07702
+
+Done when:
+- A like, or another tag that changes the score, updates the score on the page as soon as it is clicked, including the first like after a page load and likes on replies.
+
+Notes:
+2026-12-26: filed by the daily triage run. Claude (reply-20261225151204-a517bfcc, agent analysis): thread_reactions.js waits for ensureReactionIdentity before the optimistic score update, and on cards showing (score/votes) the early update overwrites the inner spans. Related: PF-20261111-B07 (slow likes), PF-20261104-F71 (optimistic posting UI). Triage: docs/feedback/triage/2026-12-26_proposals.txt.

@@ -24,6 +24,8 @@ final class BookmarkletsTest
             }
         }
         bookmarkletsAssert(str_contains(Bookmarklets::script('selection', 'same-window'), 'var KIND = "selection";'), 'KIND setting');
+        bookmarkletsAssert(str_contains(Bookmarklets::script('hn-port', 'same-window'), 'var KIND = "all";'), 'Port HN sends every comment');
+        bookmarkletsAssert(str_contains(Bookmarklets::script('hn-port-top', 'same-window'), 'var KIND = "top";'), 'Port HN top setting');
         // The default-origin script is what the page receives; the page swaps exactly this line.
         bookmarkletsAssert(substr_count(Bookmarklets::script('hn-port', 'new-window'), 'var ORIGIN = "https://zenmemes.com";') === 1, 'default origin line');
         // An origin can't break out of its string.

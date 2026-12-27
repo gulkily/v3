@@ -9,6 +9,8 @@ workflow meaning. Missing steps are not reconstructed. Standalone assessments,
 checklists, and proposals remain at the top level or in the collections below.
 
 ## Awaiting review before merge
+- [Port HN top](port_hn_top/port_hn_top_one_shot.md) — one-shot: a second Hacker News bookmarklet that ports only the top-level comments and up to two replies to each (Dec 2026). No storage changes.
+- [Agent action verification](action_verification/action_verification_step4_implementation_summary.md): implemented locally on agent/action-verification; review/deployment pending. Separate recorded and counted thread/post likes, lifecycle/rebuild and HTTP recovery evidence; no write-policy changes.
 - [Sign in with a key you already have](outside_key_sign_in/outside_key_sign_in_step1_solution_assessment.md) — staged, Step 1 awaiting approval: a wallet such as MetaMask vouches for the browser's key and gets a member back in; shown only when a wallet is detected (Dec 2026). No read-model changes.
 - [Profile reply links open the thread](profile_reply_links/profile_reply_links_one_shot.md) — one-shot: replies on a person's page open their thread at the reply (PF-20261225-F25).
 - [Close button on backlog items](backlog_close_button/backlog_close_button_one_shot.md) — one-shot: an operator closes an in-progress or waiting backlog item from its page. No storage changes (Dec 2026).
@@ -62,6 +64,7 @@ checklists, and proposals remain at the top level or in the collections below.
 - [Open Door checklist](open_door_checklist.md) — epic for doors (embassy-like help points): eight cycles, decisions so far, open questions. [Record](open_door_epic/open_door_epic_one_shot.md).
 - [Close quiet deployed items](close_quiet_deployed_items/close_quiet_deployed_items_one_shot.md) — one-shot: 69 deployed backlog items quiet for over a day move from blocked to done.
 - [Local tour link](local_tour_link/local_tour_link_one_shot.md) — no tour page on a local server for a site without a tour.
+- [Basic-first welcome](basic_first_welcome/basic_first_welcome_step1_solution_assessment.md) — staged: a plain welcome page at `/` that checks the site works for this browser, the MVP of the [basic-first epic](basic_first_checklist.md).
 - [Basic-first Pollyanna review](basic_first_pollyanna_review/basic_first_pollyanna_review_one_shot.md) — one-shot, documentation only: Pollyanna ideas and IE6 hazards added to the [basic-first checklist](basic_first_checklist.md).
 - [Basic-first signal page direction](basic_first_signal_direction/basic_first_signal_direction_one_shot.md) — records a signal test page first, a smart upgrade and no browser-specific hacks in the [basic-first checklist](basic_first_checklist.md).
 - [Image to theme recipe](image_theme_recipe/image_theme_recipe_one_shot.md) — an agent procedure for turning an image into a new theme.

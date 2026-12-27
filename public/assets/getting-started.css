@@ -1,0 +1,111 @@
+/* Getting started welcome (templates/pages/getting_started.php): the "Tidied list" look.
+   Numbered circles from a counter; the first-operator step filled, with a check once done.
+   Theme variables only, so every theme and dark mode keep working. Without this file the
+   page is a plain ordered list, read in order (basic first). */
+
+.getting-started-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  counter-reset: getting-started-step;
+}
+
+.getting-started-steps > li {
+  counter-increment: getting-started-step;
+  position: relative;
+  min-height: 1.75rem;
+  padding: 0.75rem 0 0.75rem 2.65rem;
+  line-height: 1.75rem;
+  border-bottom: 1px solid color-mix(in srgb, var(--line) 60%, transparent 40%);
+}
+
+.getting-started-steps > li:last-of-type {
+  border-bottom: 0;
+}
+
+.getting-started-steps > li::before {
+  content: counter(getting-started-step);
+  position: absolute;
+  left: 0;
+  top: 0.75rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 1.75rem;
+  height: 1.75rem;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  font: 600 0.8rem/1 var(--ui-font);
+  color: var(--ink);
+}
+
+.getting-started-steps > li[data-first-operator]::before {
+  top: 1.25rem;
+}
+
+.getting-started-steps > li[data-first-operator]::before,
+.getting-started-steps > li[data-first-operator-done]::before {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--page-bg);
+}
+
+.getting-started-steps > li[data-first-operator-done]::before {
+  content: "\2713";
+}
+
+.getting-started-steps > li[data-first-operator-done] > a {
+  font-weight: 600;
+}
+
+.getting-started-steps [data-first-operator-claim] {
+  width: auto;
+  margin-right: 0.9rem;
+  vertical-align: middle;
+  min-height: 2.75rem;
+  padding: 0.55rem 1.1rem;
+  border: 1px solid var(--ink);
+  background: var(--ink);
+  color: var(--page-bg);
+  font-weight: 600;
+}
+
+.getting-started-steps [data-first-operator-claim]:hover,
+.getting-started-steps [data-first-operator-claim]:focus-visible {
+  background: var(--active-ink, var(--ink));
+}
+
+.getting-started-steps [data-first-operator-claim]:disabled {
+  opacity: 0.7;
+}
+
+.getting-started-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem 1.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--line);
+  font-size: 0.92rem;
+}
+
+.getting-started-footer p {
+  margin: 0;
+}
+
+.getting-started-footer > p:first-child a {
+  font-weight: 600;
+}
+
+.getting-started-footer > p:first-child a::after {
+  content: " \2192";
+}
+
+.getting-started-steps [data-first-operator-status] {
+  display: inline-block;
+  max-width: 100%;
+  line-height: 1.4;
+  vertical-align: middle;
+}

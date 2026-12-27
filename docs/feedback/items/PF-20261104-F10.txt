@@ -1,9 +1,9 @@
 ID: PF-20261104-F10
 Title: Read back identity-specific likes
 Kind: feature
-Workflow: untriaged
+Workflow: blocked
 Created: 2026-11-04
-Evidence: unknown
+Evidence: locally-verified
 Estimate: 0.2
 Impact: 0.15
 
@@ -16,6 +16,7 @@ Sources:
 - https://zenmemes.com/posts/reply-20261206231155-bf34e07f
 
 Notes:
+2026-12-26: Implemented on agent/action-verification after staged approvals. Public GET /api/get_like_state reads one identity's thread/post Recorded and Counted state; exact-retry/recovery guidance and local signed HTTP/lifecycle evidence are in docs/plans/action_verification/action_verification_step4_implementation_summary.md. Smoke plus affected checks passed 571/571; full suite not run. Blocked awaiting PR review, deployment and production readback of existing orange-agent likes; no new reactions required. Ilya authorized publishing the PR with "please make pr" on 2026-12-26. No merge or deployment authorization.
 Prepare route and frm.py reaction command are optional suggestions; existence of readback has not been audited.
 Intake: docs/feedback/triage/2026-11-04_proposals.txt (approved by maintainer 2026-11-04). Local snapshot review only; reported runtime/device conditions were not replayed.
 Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only; impact awaits the maintainer): effort 0.2, impact 0.15. Agent API.

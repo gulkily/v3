@@ -12,8 +12,10 @@ The UI should be very apparent when logged in as an admin user; this should beco
 
 Sources:
 - https://zenmemes.com/posts/thread-20261103063342-8aa6747e
+- https://zenmemes.com/threads/thread-20261226004827-dd0790c0
 
 Notes:
 Different from the optional off-by-default debugging display; cross-link keychain prerequisite.
 Intake: docs/feedback/triage/2026-11-04_proposals.txt (approved by maintainer 2026-11-04). Local snapshot review only; reported runtime/device conditions were not replayed.
 Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only; impact awaits the maintainer): effort 0.15, impact 0.15. Avoid admin mistakes.
+2026-12-26: daily triage: attached the maintainer: "i am often finding myself clicking you > account > advanced > view profile, just to verify that i'm signed in with a root account. please help". Claude (reply-20261226011232-e3dd4398, agent analysis): app_header.php already lists operator fingerprints in data-operators and a before-paint script checks the saved key against them, but it only drives the cockpit annunciator. Triage: docs/feedback/triage/2026-12-26_proposals.txt.

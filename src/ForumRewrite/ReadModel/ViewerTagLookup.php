@@ -46,6 +46,25 @@ final class ViewerTagLookup
 
     private static int $nextConnectionId = 1;
 
+    /** A bounded, uncached snapshot; recorded attribution need not count.
+     * @return array{recorded:bool,counted:bool}
+     */
+    public static function likeState(PDO $pdo, string $targetKind, string $targetId, string $identityId): array
+    {
+        $family = match ($targetKind) {
+            'thread' => 'thread-labels',
+            'post' => 'post-reactions',
+            default => throw new \InvalidArgumentException('Invalid target kind.'),
+        };
+        $statement = $pdo->prepare("SELECT eligible FROM viewer_tags
+            WHERE record_family = :family AND target_id = :target
+              AND author_identity_id = :identity AND tag = 'like'");
+        $statement->execute(['family' => $family, 'target' => $targetId, 'identity' => $identityId]);
+        $level = $statement->fetchColumn();
+        return ['recorded' => $level !== false,
+            'counted' => $level !== false && (int) $level >= SignalEligibility::threshold($pdo)];
+    }
+
     /**
      * @param array<int, mixed> $postIds
      * @return array<string, true>

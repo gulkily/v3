@@ -6,6 +6,9 @@ namespace ForumRewrite\Http;
 
 use ForumRewrite\Import\InstanceImportRequests;
 use ForumRewrite\Import\LastImportSummary;
+use ForumRewrite\ReadModel\ProfileRepository;
+use ForumRewrite\Support\FirstOperator;
+use ForumRewrite\Support\FirstOperatorTaken;
 use ForumRewrite\Support\LocalDevelopmentImport;
 
 /**
@@ -25,10 +28,12 @@ final class LocalDevelopmentPageController
         private readonly LocalDevelopmentImport $import,
         private readonly InstanceImportRequests $requests,
         private readonly LastImportSummary $lastImport,
+        private readonly ?FirstOperator $firstOperator = null,
     ) {}
 
     /**
-     * POST `/local/` with `token` and `action` = import | resume | status | start_worker. The
+     * POST `/local/` with `token` and `action` = import | resume | status | start_worker, or
+     * become_operator with `identity_id` (the welcome's first step, JSON only). The
      * page script sends JSON with `X-Requested-With: ForumImport` and gets JSON back; a plain
      * form post is answered with a redirect to the page, or the page with the refusal.
      */
@@ -45,6 +50,10 @@ final class LocalDevelopmentPageController
         }
         $wantsJson = ($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '') === 'ForumImport';
         $input = $this->routes->requestData([]);
+        if (($input['action'] ?? null) === 'become_operator') {
+            $this->becomeOperator($input, $headers);
+            return;
+        }
         if (!$this->import->authorize($_SERVER, $input['token'] ?? null)) {
             $this->refuse($wantsJson, 403, 'Import was not started. Reload this page and try again from this local address.', $input, $headers);
             return;
@@ -65,6 +74,46 @@ final class LocalDevelopmentPageController
         }
         // The page reads the queued import's state; a reload never repeats the request.
         $this->routes->sendRedirect('/local/', 'Import queued.', 303, $headers, 'board');
+    }
+
+    /**
+     * Seeds this browser's key as the copy's first operator. Behind the same guard and token as
+     * import; refused once any operator exists besides the demo key.
+     *
+     * @param array<string, mixed> $input
+     * @param list<string> $headers
+     */
+    private function becomeOperator(array $input, array $headers): void
+    {
+        $send = fn (int $code, array $payload) => $this->routes->sendJson($payload, $code, $headers);
+        if (!$this->import->authorize($_SERVER, $input['token'] ?? null)) {
+            $send(403, ['status' => 'error', 'error' => 'Refused. Reload this page from this local address and try again.']);
+            return;
+        }
+        if ($this->firstOperator === null) {
+            $send(404, ['status' => 'error', 'error' => 'Unavailable on this server.']);
+            return;
+        }
+        $identityId = strtolower(is_string($input['identity_id'] ?? null) ? $input['identity_id'] : '');
+        if (preg_match('/^openpgp:[a-f0-9]{40}$/D', $identityId) !== 1) {
+            $send(400, ['status' => 'error', 'error' => 'No key from this browser.']);
+            return;
+        }
+        if (ProfileRepository::byIdentityId($this->routes->pdo(), $identityId) === null) {
+            $send(409, ['status' => 'error', 'error' => 'This copy does not know this key yet. Try again.']);
+            return;
+        }
+        try {
+            $this->firstOperator->claim($identityId, fn (string $id, string $reason) => $this->routes->writer()->seedApprovedIdentity($id, $reason));
+        } catch (FirstOperatorTaken $taken) {
+            $send(409, ['status' => 'taken', 'error' => $taken->getMessage()]);
+            return;
+        } catch (\Throwable $error) {
+            $send(500, ['status' => 'error', 'error' => 'Seed not written: ' . $error->getMessage()]);
+            return;
+        }
+        $send(200, ['status' => 'ok', 'identity_id' => $identityId,
+            'root_url' => '/approvals/root/' . str_replace(':', '-', $identityId) . '/']);
     }
 
     /**

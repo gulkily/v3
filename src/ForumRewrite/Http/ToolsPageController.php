@@ -321,10 +321,22 @@ final class ToolsPageController
                     'bookmarklet_kind' => 'hn-port',
                 ],
                 [
+                    'label' => 'Port HN top',
+                    'mode' => 'same-window',
+                    'description' => 'Only the top-level comments and up to two replies to each.',
+                    'bookmarklet_kind' => 'hn-port-top',
+                ],
+                [
                     'label' => 'Port HN',
                     'mode' => 'new-window',
                     'description' => 'The Hacker News thread, nested, or the comment holding your selection and its replies.',
                     'bookmarklet_kind' => 'hn-port',
+                ],
+                [
+                    'label' => 'Port HN top',
+                    'mode' => 'new-window',
+                    'description' => 'Only the top-level comments and up to two replies to each.',
+                    'bookmarklet_kind' => 'hn-port-top',
                 ],
                 [
                     'label' => 'Port Lobsters',

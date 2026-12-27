@@ -39,6 +39,17 @@ final class LlmsTxtRendererTest
         assertStringContains('A like or flag from a key that is not approved yet is saved, but it counts toward scores and the Liked by names only once the key is approved.', $this->render([]));
     }
 
+    public function testDocumentsIdentitySpecificLikeReadAndRecovery(): void
+    {
+        $text = $this->render([]);
+        assertStringContains('/api/get_like_state', $text);
+        assertStringContains('Thread and root-post likes are independent.', $text);
+        assertStringContains('No identity hint or session is needed for this public read', $text);
+        assertStringContains('Recorded: yes with Counted: no is possible', $text);
+        assertStringContains('retry the read on 503', $text);
+        assertStringContains('snapshot, not a per-write receipt', $text);
+    }
+
     public function testGuestFallbackAndTagsComeBeforeTheSigningFlows(): void
     {
         $text = $this->render([]);
@@ -307,6 +318,9 @@ final class LlmsTxtRendererTest
             assertStringContains("- Read pages only: this site is members-only and joining needs commands", $get('/llms.txt'));
             assertTrue(str_starts_with($get('/agent/setup.txt'), 'Setup-Version: ' . LlmsTxtRenderer::SETUP_VERSION . "\n"), 'setup.txt on a members-only site');
             assertStringContains('access_denied', $get('/api/checkin'));
+            $likeState = $get('/api/get_like_state?identity_id=openpgp:0168ff20eb09c3ea6193bd3c92a73aa7d20a0954&target_kind=thread&target_id=root-001');
+            assertStringNotContains('Recorded:', $likeState);
+            assertStringNotContains('Counted:', $likeState);
             assertStringContains('Plain-text API. Agents start at /llms.txt.', $get('/api/'));
             assertStringNotContains('root-001', $get('/api/list_index'));
             assertStringContains('<link rel="alternate" type="text/plain" href="/llms.txt"', $get('/'));

@@ -1,0 +1,18 @@
+ID: PF-20261226-B03
+Title: Chicago: user page tabs show the default blue and a double frame
+Kind: bug
+Workflow: untriaged
+Created: 2026-12-26
+Evidence: unknown
+
+Request:
+The maintainer: "this looks very awkward (chicago theme)" (screenshot of the Threads/Replies/Identities strip on a user page).
+
+Sources:
+- https://zenmemes.com/threads/thread-20261225105809-e0ba5a73
+
+Done when:
+- In Chicago the user page tab strip uses the theme's grey for the current tab and has no frame inside the card's frame.
+
+Notes:
+2026-12-26: filed by the daily triage run. Claude (reply-20261225171500-5760e59d, agent analysis): theme-chicago.css never sets the --active-* variables, so site.css's default blue shows through; Chicago's .stack > .board-filter rule, written for the board toolbar, adds a bevel inside .card.stack.person-posts. Related: PF-20261111-B03 (Chicago pages styled inconsistently). Triage: docs/feedback/triage/2026-12-26_proposals.txt.

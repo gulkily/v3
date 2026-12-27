@@ -1,0 +1,15 @@
+ID: PF-20261226-F07
+Title: Records table on a post page is easier to read
+Kind: feature
+Workflow: untriaged
+Created: 2026-12-26
+Evidence: unknown
+
+Request:
+The maintainer: "not sure how to improve this table display" (screenshot of a post page's Records table, where words such as source, Retract and the dates break across lines).
+
+Sources:
+- https://zenmemes.com/posts/reply-20261225214406-0e1765fc
+
+Notes:
+2026-12-26: filed by the daily triage run. Posted in the maintainer's brainstorming thread. Related: PF-20261225-F19 (query results tables). Triage: docs/feedback/triage/2026-12-26_proposals.txt.

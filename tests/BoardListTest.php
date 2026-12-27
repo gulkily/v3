@@ -268,8 +268,12 @@ final class BoardListTest
             $_SERVER['HTTP_HOST'] = '127.0.0.1:8000';
             $page = $this->render(new Application(dirname(__DIR__), $repositoryRoot, $databasePath), '/start/');
             assertStringContains('<h1>Getting started</h1>', $page);
-            assertStringContains('<p>This v3 board is running. First steps:</p>', $page);
-            assertStringContains('<li><a href="/threads/">Go to the board</a></li>', $page);
+            assertStringContains('<p>This v3 board is running.</p>', $page);
+            assertStringContains('<ol class="getting-started-steps">', $page);
+            assertStringContains('<div class="getting-started-footer">', $page);
+            assertStringContains('<p><a href="/threads/">Go to the board</a></p>', $page);
+            assertStringContains('/assets/getting-started.', $page);
+            assertTrue(!str_contains($page, 'More to try'), 'The More to try links are in the welcome card footer.');
             // Off the local server, the import step points at the terminal commands below.
             assertStringContains('<li><a href="#import">Import public content</a> from another instance</li>', $page);
             assertStringNotContains('href="/local/"', $page);

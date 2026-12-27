@@ -1,0 +1,172 @@
+[
+  {
+    "method": "GET",
+    "path": "/api/get_like_state?identity_id=openpgp%3A9b431718fb96c9970cb889786530c02131cafd05&target_kind=thread&target_id=root-001",
+    "status": "HTTP/1.1 200 OK",
+    "body": "Identity-ID: openpgp:9b431718fb96c9970cb889786530c02131cafd05\nTarget-Kind: thread\nTarget-ID: root-001\nTag: like\nRecorded: no\nCounted: no\n"
+  },
+  {
+    "saved_write_sha256": "045217cfc7a21c7b990282c13a6108e7535159c797e6f48cb7c64486dbe61b37",
+    "record_id": "thread-label-http-recovery"
+  },
+  {
+    "method": "POST",
+    "path": "/api/apply_thread_tag",
+    "status": "HTTP/1.1 200 OK",
+    "body": "(discarded without inspecting application response)"
+  },
+  {
+    "method": "GET",
+    "path": "/api/get_like_state?identity_id=openpgp%3A9b431718fb96c9970cb889786530c02131cafd05&target_kind=thread&target_id=root-001",
+    "status": "HTTP/1.1 200 OK",
+    "body": "Identity-ID: openpgp:9b431718fb96c9970cb889786530c02131cafd05\nTarget-Kind: thread\nTarget-ID: root-001\nTag: like\nRecorded: yes\nCounted: no\n"
+  },
+  {
+    "method": "POST",
+    "path": "/api/apply_thread_tag",
+    "status": "HTTP/1.1 200 OK",
+    "body": "status=ok\nthread_id=root-001\ntag=like\nscore_total=0\nvote_count=0\nviewer_identity_id=openpgp:9b431718fb96c9970cb889786530c02131cafd05\nviewer_is_approved=no\nwrote_record=no\n"
+  },
+  {
+    "method": "GET",
+    "path": "/api/get_like_state?identity_id=openpgp%3A9b431718fb96c9970cb889786530c02131cafd05&target_kind=thread&target_id=root-001",
+    "status": "HTTP/1.1 503 Service Unavailable",
+    "body": "like state unavailable; retry the read before retrying a saved write\n"
+  },
+  {
+    "recovery": "Queued rebuild completed by test worker; retrying GET only."
+  },
+  {
+    "method": "GET",
+    "path": "/api/get_like_state?identity_id=openpgp%3A9b431718fb96c9970cb889786530c02131cafd05&target_kind=thread&target_id=root-001",
+    "status": "HTTP/1.1 200 OK",
+    "body": "Identity-ID: openpgp:9b431718fb96c9970cb889786530c02131cafd05\nTarget-Kind: thread\nTarget-ID: root-001\nTag: like\nRecorded: yes\nCounted: yes\n"
+  },
+  {
+    "method": "GET",
+    "path": "/api/get_like_state?identity_id=openpgp%3A9b431718fb96c9970cb889786530c02131cafd05&target_kind=thread&target_id=root-001",
+    "status": "HTTP/1.1 200 OK",
+    "body": "Identity-ID: openpgp:9b431718fb96c9970cb889786530c02131cafd05\nTarget-Kind: thread\nTarget-ID: root-001\nTag: like\nRecorded: yes\nCounted: yes\n"
+  },
+  {
+    "method": "POST",
+    "path": "/api/prepare_retraction",
+    "status": "HTTP/1.1 200 OK",
+    "body": "{\"prepare_token\":\"[redacted]\",\"expires_at\":\"2026-12-26T09:00:07Z\",\"canonical_sha256\":\"59e06d03a0232757343dc37623b1eb2134a0ad9b9cf0bd91e67734a7a69417c4\",\"status\":\"ok\",\"post_id\":\"thread-label-http-recovery\",\"target_id\":\"thread-label-http-recovery\",\"thread_id\":\"root-001\",\"record_path\":\"records/post-retractions/post-retraction-thread-label-http-recovery.txt\",\"canonical_record\":\"Record-ID: post-retraction-thread-label-http-recovery\\nCreated-At: 2026-12-26T08:50:07Z\\nTarget-ID: thread-label-http-recovery\\nOperation: retract\\nAuthor-Identity-ID: openpgp:9b431718fb96c9970cb889786530c02131cafd05\\n\\n\",\"already_retracted\":false}\n"
+  },
+  {
+    "method": "POST",
+    "path": "/api/create_prepared_retraction",
+    "status": "HTTP/1.1 200 OK",
+    "body": "{\"status\":\"ok\",\"retraction_status\":\"complete\",\"cleanup_status\":\"pending\",\"label_cleanup_status\":\"complete\",\"unresolved_label_records\":[],\"failed_step\":null,\"already_retracted\":false,\"post_id\":\"thread-label-http-recovery\",\"target_id\":\"thread-label-http-recovery\",\"thread_id\":\"root-001\",\"record_path\":\"records/post-retractions/post-retraction-thread-label-http-recovery.txt\",\"signature_path\":\"records/post-retractions/post-retraction-thread-label-http-recovery.txt.asc\",\"acceptance_path\":\"records/post-retraction-acceptances/post-retraction-thread-label-http-recovery.txt\",\"commit_sha\":\"860cec425051486a0ee9b18c105206fedd5bdc20\"}\n"
+  },
+  {
+    "method": "GET",
+    "path": "/api/get_like_state?identity_id=openpgp%3A9b431718fb96c9970cb889786530c02131cafd05&target_kind=thread&target_id=root-001",
+    "status": "HTTP/1.1 200 OK",
+    "body": "Identity-ID: openpgp:9b431718fb96c9970cb889786530c02131cafd05\nTarget-Kind: thread\nTarget-ID: root-001\nTag: like\nRecorded: no\nCounted: no\n"
+  },
+  {
+    "method": "GET",
+    "path": "/api/get_like_state?identity_id=openpgp%3A9b431718fb96c9970cb889786530c02131cafd05&target_kind=thread&target_id=root-001",
+    "status": "HTTP/1.1 200 OK",
+    "body": "Identity-ID: openpgp:9b431718fb96c9970cb889786530c02131cafd05\nTarget-Kind: thread\nTarget-ID: root-001\nTag: like\nRecorded: no\nCounted: no\n"
+  },
+  {
+    "method": "GET",
+    "path": "/api/get_like_state?identity_id=openpgp%3A9b431718fb96c9970cb889786530c02131cafd05&target_kind=thread&target_id=root-001",
+    "status": "HTTP/1.1 503 Service Unavailable",
+    "body": "{\"status\":\"error\",\"code\":\"temporarily_unavailable\",\"error\":\"The instance is temporarily unavailable. Keep your draft or saved operation; check its status before retrying.\"}"
+  },
+  {
+    "method": "GET",
+    "path": "/api/get_like_state?identity_id=openpgp%3A9b431718fb96c9970cb889786530c02131cafd05&target_kind=thread&target_id=root-001",
+    "status": "HTTP/1.1 200 OK",
+    "body": "Identity-ID: openpgp:9b431718fb96c9970cb889786530c02131cafd05\nTarget-Kind: thread\nTarget-ID: root-001\nTag: like\nRecorded: no\nCounted: no\n"
+  },
+  {
+    "method": "GET",
+    "path": "/api/get_like_state?identity_id=openpgp%3Abdc99cc5a65cedfdb7f734e9396e816d5d97a0a0&target_kind=post&target_id=reply-001",
+    "status": "HTTP/1.1 200 OK",
+    "body": "Identity-ID: openpgp:bdc99cc5a65cedfdb7f734e9396e816d5d97a0a0\nTarget-Kind: post\nTarget-ID: reply-001\nTag: like\nRecorded: no\nCounted: no\n"
+  },
+  {
+    "saved_write_sha256": "eb5f58907a09a5ad2de76db0d78507cfabdd5beebe8d668051c4c5bcfb428c8c",
+    "record_id": "post-reaction-http-recovery"
+  },
+  {
+    "method": "POST",
+    "path": "/api/apply_post_tag",
+    "status": "HTTP/1.1 200 OK",
+    "body": "(discarded without inspecting application response)"
+  },
+  {
+    "method": "GET",
+    "path": "/api/get_like_state?identity_id=openpgp%3Abdc99cc5a65cedfdb7f734e9396e816d5d97a0a0&target_kind=post&target_id=reply-001",
+    "status": "HTTP/1.1 200 OK",
+    "body": "Identity-ID: openpgp:bdc99cc5a65cedfdb7f734e9396e816d5d97a0a0\nTarget-Kind: post\nTarget-ID: reply-001\nTag: like\nRecorded: yes\nCounted: no\n"
+  },
+  {
+    "method": "POST",
+    "path": "/api/apply_post_tag",
+    "status": "HTTP/1.1 200 OK",
+    "body": "status=ok\npost_id=reply-001\nthread_id=root-001\ntag=like\npost_score_total=0\napproved_flag_count=0\nis_hidden=no\nviewer_identity_id=openpgp:bdc99cc5a65cedfdb7f734e9396e816d5d97a0a0\nviewer_is_approved=no\nwrote_record=no\n"
+  },
+  {
+    "method": "GET",
+    "path": "/api/get_like_state?identity_id=openpgp%3Abdc99cc5a65cedfdb7f734e9396e816d5d97a0a0&target_kind=post&target_id=reply-001",
+    "status": "HTTP/1.1 503 Service Unavailable",
+    "body": "like state unavailable; retry the read before retrying a saved write\n"
+  },
+  {
+    "recovery": "Queued rebuild completed by test worker; retrying GET only."
+  },
+  {
+    "method": "GET",
+    "path": "/api/get_like_state?identity_id=openpgp%3Abdc99cc5a65cedfdb7f734e9396e816d5d97a0a0&target_kind=post&target_id=reply-001",
+    "status": "HTTP/1.1 200 OK",
+    "body": "Identity-ID: openpgp:bdc99cc5a65cedfdb7f734e9396e816d5d97a0a0\nTarget-Kind: post\nTarget-ID: reply-001\nTag: like\nRecorded: yes\nCounted: yes\n"
+  },
+  {
+    "method": "GET",
+    "path": "/api/get_like_state?identity_id=openpgp%3Abdc99cc5a65cedfdb7f734e9396e816d5d97a0a0&target_kind=post&target_id=reply-001",
+    "status": "HTTP/1.1 200 OK",
+    "body": "Identity-ID: openpgp:bdc99cc5a65cedfdb7f734e9396e816d5d97a0a0\nTarget-Kind: post\nTarget-ID: reply-001\nTag: like\nRecorded: yes\nCounted: yes\n"
+  },
+  {
+    "method": "POST",
+    "path": "/api/prepare_retraction",
+    "status": "HTTP/1.1 200 OK",
+    "body": "{\"prepare_token\":\"[redacted]\",\"expires_at\":\"2026-12-26T09:00:10Z\",\"canonical_sha256\":\"1346e8dda48c15b472c15460d4730839725793355309af163272edd08e56777c\",\"status\":\"ok\",\"post_id\":\"post-reaction-http-recovery\",\"target_id\":\"post-reaction-http-recovery\",\"thread_id\":\"root-001\",\"record_path\":\"records/post-retractions/post-retraction-post-reaction-http-recovery.txt\",\"canonical_record\":\"Record-ID: post-retraction-post-reaction-http-recovery\\nCreated-At: 2026-12-26T08:50:10Z\\nTarget-ID: post-reaction-http-recovery\\nOperation: retract\\nAuthor-Identity-ID: openpgp:bdc99cc5a65cedfdb7f734e9396e816d5d97a0a0\\n\\n\",\"already_retracted\":false}\n"
+  },
+  {
+    "method": "POST",
+    "path": "/api/create_prepared_retraction",
+    "status": "HTTP/1.1 200 OK",
+    "body": "{\"status\":\"ok\",\"retraction_status\":\"complete\",\"cleanup_status\":\"pending\",\"label_cleanup_status\":\"complete\",\"unresolved_label_records\":[],\"failed_step\":null,\"already_retracted\":false,\"post_id\":\"post-reaction-http-recovery\",\"target_id\":\"post-reaction-http-recovery\",\"thread_id\":\"root-001\",\"record_path\":\"records/post-retractions/post-retraction-post-reaction-http-recovery.txt\",\"signature_path\":\"records/post-retractions/post-retraction-post-reaction-http-recovery.txt.asc\",\"acceptance_path\":\"records/post-retraction-acceptances/post-retraction-post-reaction-http-recovery.txt\",\"commit_sha\":\"5e8d7198baddddd12cce5810089950b39e5a67fa\"}\n"
+  },
+  {
+    "method": "GET",
+    "path": "/api/get_like_state?identity_id=openpgp%3Abdc99cc5a65cedfdb7f734e9396e816d5d97a0a0&target_kind=post&target_id=reply-001",
+    "status": "HTTP/1.1 200 OK",
+    "body": "Identity-ID: openpgp:bdc99cc5a65cedfdb7f734e9396e816d5d97a0a0\nTarget-Kind: post\nTarget-ID: reply-001\nTag: like\nRecorded: no\nCounted: no\n"
+  },
+  {
+    "method": "GET",
+    "path": "/api/get_like_state?identity_id=openpgp%3Abdc99cc5a65cedfdb7f734e9396e816d5d97a0a0&target_kind=post&target_id=reply-001",
+    "status": "HTTP/1.1 200 OK",
+    "body": "Identity-ID: openpgp:bdc99cc5a65cedfdb7f734e9396e816d5d97a0a0\nTarget-Kind: post\nTarget-ID: reply-001\nTag: like\nRecorded: no\nCounted: no\n"
+  },
+  {
+    "method": "GET",
+    "path": "/api/get_like_state?identity_id=openpgp%3Abdc99cc5a65cedfdb7f734e9396e816d5d97a0a0&target_kind=post&target_id=reply-001",
+    "status": "HTTP/1.1 503 Service Unavailable",
+    "body": "{\"status\":\"error\",\"code\":\"temporarily_unavailable\",\"error\":\"The instance is temporarily unavailable. Keep your draft or saved operation; check its status before retrying.\"}"
+  },
+  {
+    "method": "GET",
+    "path": "/api/get_like_state?identity_id=openpgp%3Abdc99cc5a65cedfdb7f734e9396e816d5d97a0a0&target_kind=post&target_id=reply-001",
+    "status": "HTTP/1.1 200 OK",
+    "body": "Identity-ID: openpgp:bdc99cc5a65cedfdb7f734e9396e816d5d97a0a0\nTarget-Kind: post\nTarget-ID: reply-001\nTag: like\nRecorded: no\nCounted: no\n"
+  }
+]

@@ -1,0 +1,15 @@
+ID: PF-20261226-F08
+Title: Post page shows its attachments and title; file dialogs open without a Loading step
+Kind: feature
+Workflow: untriaged
+Created: 2026-12-26
+Evidence: unknown
+
+Request:
+The maintainer, about a post page (https://zenmemes.com/posts/thread-20261205224646-d469e912): "a page like this should have some additional information: attachments like this audio file; title of the post, sanitized/trimmed, but visible (i have no idea what i'm looking at on this page until i scroll down a lot of the time); it would be nice if the dialogs with the file content didn't go through a "Loading..." phase. either pre-loaded or at least shown in their expected dimensions rather than resizing. idk, ideas welcome."
+
+Sources:
+- https://zenmemes.com/posts/reply-20261225214234-67bd18b4
+
+Notes:
+2026-12-26: filed by the daily triage run. Posted in the maintainer's brainstorming thread; three asks, kept together because they are about the same page. Triage: docs/feedback/triage/2026-12-26_proposals.txt.

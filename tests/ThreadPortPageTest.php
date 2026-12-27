@@ -241,6 +241,7 @@ final class ThreadPortPageTest
                 $html = (string) ob_get_clean();
             }
             threadPortPageAssertSame($expected, substr_count($html, 'data-bookmarklet-kind="hn-port"'));
+            threadPortPageAssertSame($expected, substr_count($html, 'data-bookmarklet-kind="hn-port-top"'));
             threadPortPageAssertSame($expected, substr_count($html, 'data-bookmarklet-kind="lobsters-port"'));
 
             // The plain-text copy for this site, only while it is listed.

@@ -1,0 +1,15 @@
+ID: PF-20261226-F24
+Title: Beside: the link open beside stays lit in the first pane
+Kind: feature
+Workflow: untriaged
+Created: 2026-12-26
+Evidence: unknown
+
+Request:
+The maintainer: "it would be amazing if the link i clicked in the primary pane remains lit / updates lit link whenever it matches the url of the secondary pane?"
+
+Sources:
+- https://zenmemes.com/posts/reply-20261225110358-ff8fff0a
+
+Notes:
+2026-12-26: filed by the daily triage run. Triage: docs/feedback/triage/2026-12-26_proposals.txt.

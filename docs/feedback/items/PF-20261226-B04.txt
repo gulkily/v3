@@ -1,0 +1,18 @@
+ID: PF-20261226-B04
+Title: Compose form: Save sits far from the name field
+Kind: bug
+Workflow: untriaged
+Created: 2026-12-26
+Evidence: unknown
+
+Request:
+The maintainer: "the button should be next to the field (this is on the compose form)" (screenshot of the choose-a-name row).
+
+Sources:
+- https://zenmemes.com/threads/thread-20261225103515-5e0acf63
+
+Done when:
+- On the compose form, Save sits right after the name field and the row still fits a narrow screen.
+
+Notes:
+2026-12-26: filed by the daily triage run. Claude (reply-20261225141422-f123a410, agent analysis): .compose-choose-name__row label has flex: 1 1 auto in site.css while its input stops at max-width: 16rem, so the leftover width ends up between the field and Save; flex: 0 1 auto on the label should fix it. Triage: docs/feedback/triage/2026-12-26_proposals.txt.

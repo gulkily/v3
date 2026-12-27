@@ -74,6 +74,7 @@ final class ApiRouteCatalog
             ['POST', '/api/prepare_post_format', 'signed', 'json', 'Prepare a signed switch of a post between Markdown and plain text (author or operator).'],
             ['POST', '/api/create_prepared_post_format', 'signed', 'json', 'Publish a prepared post-format switch.'],
             // Tags and reactions
+            ['GET', '/api/get_like_state', 'public', 'text', 'Read recorded and counted like state for identity_id, target_kind and target_id.'],
             ['POST', '/api/apply_thread_tag', 'hint', 'text', 'Tag a thread; signed when canonical_record and detached_signature are sent.'],
             ['POST', '/api/apply_post_tag', 'hint', 'text', 'Tag a post; signed when canonical_record and detached_signature are sent.'],
             ['POST', '/api/apply_signed_reaction', 'signed', 'text', 'Apply a reaction with a detached signature.'],

@@ -8,7 +8,9 @@ Status: Implemented with write, route, page, browser and import tests, and a two
 
 Name: Seed as the only authority
 Purpose: Keep one source of operator power.
-Scenario: Every operator check reads approval seeds, as before. The grant is evidence: a rebuild or reader that ignores grant records still decides operators correctly. Retiring a granted key ends its operator power, as for any seeded key. Instance import excludes grants with seeds, so an imported site starts with no operators.
+Scenario: Every operator check reads approval seeds, as before. A fresh local copy gets its first operator from the [fresh install welcome](fresh_install_welcome.md)'s "Become the operator" step, which writes a plain seed with no grant. The grant is evidence: a rebuild or reader that ignores grant records still decides operators correctly. Retiring a granted key ends its operator power, as for any seeded key. Instance import excludes grants with seeds, so an imported site starts with no operators.
 Sources: `src/ForumRewrite/Security/ApprovalPolicy.php` (`isOperator`, `isActiveOperator`), `src/ForumRewrite/Import/ContentImportPlanner.php`, `docs/specs/user_approval_seed_record_v1.md`.
 
 *— Claude · 2026-11-09 UTC · Model: claude-opus-5-5*
+
+*— Revised by Claude · 2026-12-26 UTC (first operator link) · Model: claude-opus-5-5 (configured; serving model unverified)*

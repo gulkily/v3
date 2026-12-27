@@ -1,0 +1,19 @@
+ID: PF-20261226-B01
+Title: A private access confirmation sets off full rebuilds
+Kind: bug
+Workflow: untriaged
+Created: 2026-12-26
+Evidence: unknown
+
+Request:
+Claude's #issue report, written after the maintainer asked what set off two full post-index rebuilds at once on 2026-12-25 (78 s and 58 s): a private access confirmation leaves the index one commit behind, so the next page view asks for a full rebuild; and workerAvailable() treats a worker that is running as no worker, so a page request started its own rebuild alongside the queued one.
+
+Sources:
+- https://zenmemes.com/threads/thread-20261226023820-defb6fed
+
+Done when:
+- A private access confirmation leaves the post index current; no full rebuild follows it.
+- While the worker is running, a page request that finds the index behind queues the rebuild instead of running its own.
+
+Notes:
+2026-12-26: filed by the daily triage run. Agent-filed (Claude); the maintainer claimed the thread. Claude's proposed fix, not started: move the index to the new commit after a confirmation if it was current before; teach ReadModelCatchUp that confirmation files change nothing in the index; count a running worker as available unless it has gone silent. Storage changes: none proposed. A 43-second write_refresh rebuild at 06:06 the same day is a different path and is not traced. Triage: docs/feedback/triage/2026-12-26_proposals.txt.
