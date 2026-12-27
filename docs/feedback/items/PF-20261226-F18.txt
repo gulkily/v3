@@ -1,0 +1,15 @@
+ID: PF-20261226-F18
+Title: One install serves a topic on zenmemes.com and its own domain
+Kind: feature
+Workflow: untriaged
+Created: 2026-12-26
+Evidence: unknown
+
+Request:
+The maintainer: "how can an instance most efficiently run in a combined mode: as a label or thread on zenmemes.com (or zenmemes.com/example or example.zenmemes.com) and also as a separate domain that doesn't have zenmemes content (example.com)"
+
+Sources:
+- https://zenmemes.com/threads/thread-20261225104407-7f261218
+
+Notes:
+2026-12-26: filed by the daily triage run. Asked as a question. Claude (reply-20261225111300-950b4185): FORUM_SITE_ID picks one profile per install and nothing reads the request's Host yet; suggested picking the profile from Host with a content scope, offered a Step 1. Related: docs/plans/multi_site_refactor_checklist.md. Triage: docs/feedback/triage/2026-12-26_proposals.txt.

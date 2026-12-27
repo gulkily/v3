@@ -1,0 +1,15 @@
+ID: PF-20261226-F16
+Title: Key retirement and Make root buttons behind a feature flag
+Kind: feature
+Workflow: untriaged
+Created: 2026-12-26
+Evidence: unknown
+
+Request:
+The maintainer: "these buttons are underdeveloped and should probably be a feature flag" (screenshot of the key retirement and operator grant buttons on a key's page).
+
+Sources:
+- https://zenmemes.com/threads/thread-20261225110748-755edad7
+
+Notes:
+2026-12-26: filed by the daily triage run. Claude (reply-20261225141436-1db70b4b, agent analysis): neither has a flag; Application.php fills retirementActors and operatorGrantActors in access-management mode. Open: one flag for both or one each (the maintainer's call). Triage: docs/feedback/triage/2026-12-26_proposals.txt.

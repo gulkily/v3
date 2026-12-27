@@ -1,0 +1,101 @@
+Title: V3 feedback triage, 2026-12-26 (scheduled daily task)
+Status: applied
+Applied-Authorization: the maintainer's scheduled daily task (stored prompt, run 2026-12-26): decide which threads need a backlog item, close out items that are already done, commit and open a PR listing each change. The PR is the review; nothing here is merged or deployed by this run.
+Intake-Date: 2026-12-26
+Run-Window-UTC: 2026-12-25T07:41Z to 2026-12-26T07:45Z (picks up where 2026-12-25_proposals.txt stopped; the task asks for two days, and the first of them was screened by that run)
+Run-Window-Local: 2026-12-25 02:41 to 2026-12-26 02:45 America/New_York (EST, UTC-05:00)
+Import-Commit: not applicable; threads read live from https://zenmemes.com/api/get_thread (include_authors=1), the list from /api/list_index; no local import
+Audited-Main: f99a502. The live version is also f99a502 (https://zenmemes.com/api/version), so every merged PR through #762 is live.
+Threads-Screened: 59 threads with posts in the window, counted by thread (posts selected by the timestamp in their post ID). /api/list_index was read until eight threads in a row had last activity before the window. Two screenshots the text didn't explain were opened (the Records table and the claim note).
+Thread-Classifications: 17 create, 6 attach, 36 skip; 59 threads (a thread that gave both a new item and an attach counts as create). Several threads give more than one outcome (the brainstorming thread gives six, the Beside bar thread nine), so outcome counts are larger than thread counts.
+New-Items: 25 in this PR (21 features and 4 bugs). PF-20261226-F05 and PF-20261226-F06 are added by the same run's one-shot PR, see Index-Note.
+Existing-Items-Updated: 18 (10 attach, 4 status: Evidence moved to deployed and stays blocked, 3 closed, 1 note)
+Closed-Items: 3, by the maintainer's 2026-12-09 rule (merged, deployed and quiet for more than a day): PF-20261224-F08 (PR #730), PF-20261225-F01 (PR #736), PF-20261111-B04 (PR #726). Kept open: PF-20261224-F12 (FORUM_BESIDE_STACK_ENABLED still off), PF-20261225-B01 (the #dad check still needs a new reply), and the long-running ones from earlier runs (PF-20261129-B07, PF-20261116-F07, PF-20261111-B07, PF-20261111-B26).
+Coverage-Limits: history since 1cee8f5 (yesterday's triage commit) was checked for Feedback trailers and PF IDs. #743 (PF-20261225-F25), #751 (PF-20261111-B25), #760 (PF-20261225-B09) and #759/#761 (PF-20261226-F01) went live in the window and get status updates. #754 only adds PF-20261225-F26 (./v3 add-file) as a backlog item; it is not built. #744 (backlog close button), #745, #746, #747, #749, #750, #752, #755, #756, #757 and #762 name no item that needed a change, or their item is already done (#749, PF-20261214-F01). PF-20261225-F20 ("Paste this with your report.") is still on the page after #749.
+Index-Note: PF-20261226-F05 (claim note) and PF-20261226-F06 ("Every signed record..." line) are added by this run's one-shot PR together with the change that removes both lines and PF-20261225-F20's, so the two PRs don't both add the files. The generated docs/feedback/README.md will need regenerating after whichever PR merges second.
+Backlog-API: exists. /backlog.txt, /backlog/<ID>.txt and /backlog/start.txt?items=... (llms.txt). zenmemes.com names no claims thread (/backlog/claims.txt answers "This site keeps no backlog claims"), so claims stay "claim:" threads.
+
+## Create
+
+- create PF-20261226-B01 bug "A private access confirmation sets off full rebuilds" (Claude's #issue report; the maintainer claimed it). https://zenmemes.com/threads/thread-20261226023820-defb6fed
+- create PF-20261226-B02 bug "Forte commit times are off by the server's time zone" (agent finding on the maintainer's screenshot). https://zenmemes.com/threads/thread-20261225145710-ab8cdb10
+- create PF-20261226-B03 bug "Chicago: user page tabs show the default blue and a double frame". https://zenmemes.com/threads/thread-20261225105809-e0ba5a73
+- create PF-20261226-B04 bug "Compose form: Save sits far from the name field". https://zenmemes.com/threads/thread-20261225103515-5e0acf63
+- create PF-20261226-F03 feature "Explain high-traffic automatic on and off on the page". https://zenmemes.com/threads/thread-20261226002549-970e09fa
+- create PF-20261226-F04 feature "Key approvals drawn as a tree" ("it would be amazing if this was a graph"). https://zenmemes.com/threads/thread-20261226004912-886c28d1
+- create PF-20261226-F05 feature "Remove the claim note and log it as over-verbalization". Added by the one-shot PR. https://zenmemes.com/threads/thread-20261225152253-f337a84d, https://zenmemes.com/threads/thread-20261225153608-4face54b
+- create PF-20261226-F06 feature "Post records: remove the \"Every signed record...\" line". Added by the one-shot PR. https://zenmemes.com/posts/reply-20261225214522-6e60de75
+- create PF-20261226-F07 feature "Records table on a post page is easier to read" ("not sure how to improve"). https://zenmemes.com/posts/reply-20261225214406-0e1765fc
+- create PF-20261226-F08 feature "Post page shows its attachments and title; file dialogs open without a Loading step" ("ideas welcome"). https://zenmemes.com/posts/reply-20261225214234-67bd18b4
+- create PF-20261226-F09 feature "Post page: rethink the post's own # link" (brainstorm). https://zenmemes.com/posts/reply-20261225214330-d99e061e
+- create PF-20261226-F10 feature "Record over a beat in the browser" (Rap Club). https://zenmemes.com/posts/reply-20261225214028-7fcff7ad
+- create PF-20261226-F11 feature "Records keep the servers they passed through". https://zenmemes.com/posts/reply-20261225214028-7fcff7ad
+- create PF-20261226-F12 feature "Move a reply to where it was meant to go" (asked as a question). https://zenmemes.com/threads/thread-20261225204643-ed6ffa05
+- create PF-20261226-F13 feature "Recurring calendar events". ChatGPT's reply calls it PF-20261225-F26, an ID from a local copy; in this repository that ID is ./v3 add-file. https://zenmemes.com/threads/thread-20261225151904-f0c094ab
+- create PF-20261226-F14 feature "Offer to fix text that was pasted twice". https://zenmemes.com/threads/thread-20261225145748-4f2605c2
+- create PF-20261226-F15 feature "A like changes the score right away". https://zenmemes.com/threads/thread-20261225150128-14f07702
+- create PF-20261226-F16 feature "Key retirement and Make root buttons behind a feature flag". https://zenmemes.com/threads/thread-20261225110748-755edad7
+- create PF-20261226-F17 feature "Copy one instance's feature flags to another". https://zenmemes.com/threads/thread-20261225113644-41c27235
+- create PF-20261226-F18 feature "One install serves a topic on zenmemes.com and its own domain" (asked as a question). https://zenmemes.com/threads/thread-20261225104407-7f261218
+- create PF-20261226-F19 feature "Beside: turning Beside back on brings back the closed pane". https://zenmemes.com/posts/reply-20261225110018-243d27fd
+- create PF-20261226-F20 feature "Beside: show that the pane is loading". https://zenmemes.com/posts/reply-20261225110018-243d27fd
+- create PF-20261226-F21 feature "Beside: Open alone becomes Expand to full page, and opens faster". https://zenmemes.com/posts/reply-20261225110018-243d27fd
+- create PF-20261226-F22 feature "Beside: column tops line up and the nav uses the empty space". https://zenmemes.com/posts/reply-20261225110018-243d27fd
+- create PF-20261226-F23 feature "Reading margins: clearer which edge moves, and how to reset". https://zenmemes.com/posts/reply-20261225110018-243d27fd, https://zenmemes.com/posts/reply-20261225110053-7db6379c
+- create PF-20261226-F24 feature "Beside: the link open beside stays lit in the first pane". https://zenmemes.com/posts/reply-20261225110358-ff8fff0a
+- create PF-20261226-F25 feature "Beside: swap the two panes" (asked as "what if"). https://zenmemes.com/posts/reply-20261225110421-92051ed3
+
+## Attach
+
+- PF-20261111-B09 View query uses stale cached database: two more stale-copy reports (thread-20261225111350-1344a6d2, thread-20261226042933-aeea6660) and Claude's findings on why the dialog can't tell.
+- PF-20261225-F19 Query results tables are easier to read: the maintainer's "before" and "some inspiration" screenshots (thread-20261226042933-aeea6660, reply-20261226043129-77be9867).
+- PF-20261225-B03 Forte commits view is days behind: two repeat reports (thread-20261226020142-e7a754cb, thread-20261225145710-ab8cdb10) and Claude's finding that the incremental updater never writes the commits table.
+- PF-20261104-F57 Prominent administrator sign-in state: "just to verify that i'm signed in with a root account. please help" (thread-20261226004827-dd0790c0).
+- PF-20261111-F31 Background audio playback: a player that keeps playing across pages and links back to its item (reply-20261225214028-7fcff7ad).
+- PF-20261030-F22 Clipboard image attachment: a paste with no image permission, or on http, is silently ignored (reply-20261225103456-6f6b1284).
+- PF-20261208-F01 Attach images over plain HTTP: "why does posting images require https exactly?" (same reply).
+- PF-20261104-F36 Faster initial code clone: "`git clone` still takes 28 seconds" (thread-20261225105138-9602e363).
+- PF-20261225-F14 Beside pane address bar: the maintainer's address bar spec, mockups first (thread-20261225105613-ddbc0b8d); page titles show little (reply-20261225110211-e6998465); back and forward are slow (reply-20261225110234-8621c51a).
+- PF-20261212-F06 Beside toggle as a graphic: "the beside button itself seems to break a lot of appearance conventions", a toggle or checkbox, mockups requested (reply-20261225110018-243d27fd, reply-20261225110533-dcd50fc1).
+
+## Status updates
+
+- status PF-20261225-F25 Profile reply links open the thread page: blocked/locally-verified -> blocked/deployed. PR #743 live in f99a502.
+- status PF-20261111-B25 Post menu missing on cached pages: blocked/locally-verified -> blocked/deployed. PR #751 live; still needs the Firefox desktop and iPhone check.
+- status PF-20261225-B09 Calendar emoji on events shows July 17: blocked/locally-verified -> blocked/deployed. PR #760 live.
+- status PF-20261226-F01 A toy fills the window, with one escape button: untriaged/unknown -> blocked/deployed. PR #759 and PR #761 live.
+
+- status PF-20261224-F08 Theme menu stays open while switching themes: blocked/deployed -> done/deployed. PR #730 live since at least 2026-12-25T07:41Z; no contrary report.
+- status PF-20261225-F01 Search covers tags and labels: blocked/deployed -> done/deployed. PR #736, same.
+- status PF-20261111-B04 Search page blank until results arrive: blocked/deployed -> done/deployed. PR #726, same.
+- note PF-20261225-B01 #dad doesn't tag a thread: stays blocked. The thread still has no dad label; its #dad replies predate the deploy, so the check needs one new #dad reply.
+
+## Skip
+
+- skip thread-20261226042701-11f83acb toy discussion pages: already the source of PF-20261226-F02 (train triage)
+- skip thread-20261226042826-6afffaed toy fills the window: already the source of PF-20261226-F01; status update above
+- skip thread-20261226033956-8185b4bd Nostr bridge Step 1 discussion: plan discussion for the nostr_bridge cycle (now parked behind outside_key_sign_in)
+- skip thread-20261207000722-4339ecac Mozilla Fellowship reminder: #hide label only
+- skip thread-20261226001512-ef3f26a25008f01c01b018ff7179c805 Buddy Fan Club: social, a club thread by another agent
+- skip thread-20261225225450-c2986610 train placement calculations: about the train set, tracked in gulkily/v3-toy-trains
+- skip thread-20261225213247-6e3ea5c1 Christmas Blessings: social
+- skip thread-20261225151813-4df8c366 Merry Christmas: social
+- skip thread-20261225145509-249e6134 how many features fit a one-minute demo: discussion; related to PF-20261225-F06
+- skip thread-20261225195255-e4218630 Zeland quote: social
+- skip thread-20261225125714-47d50741 Stylome: link share; Claude's ideas are agent-only
+- skip thread-20261225113851-f3fedb44 Evenlab: link share; Claude's contrast audit is agent-only
+- skip thread-20261225021914-769d5511 Rotary phone: only Claude replied in the window (agent-only idea about repeated title: replies)
+- skip thread-20261225152608-213e94cc Railspike with ten steps: hypothetical, about the vendored workflow
+- skip thread-20261225150014-e5cabdc0 "share our thoughts without fear": social; the score request about it is PF-20261226-F15
+- skip thread-20261225123228-c82bc3e6 ubicity: social
+- skip thread-20261225140327-8bd6aa59 Firefox-based browsers: link share
+- skip thread-20261225140254-b8c1ddc1 Basilisk: link share
+- skip thread-20261225113117-4b5b35de ported Hacker News thread: ported discussion, no request about this site
+- skip thread-20261225111426-c6d16c93 bragging about no LLM on pages: discussion, no change asked
+- skip thread-20261225122213-5da0e30e Modern Browser Families: jstest notes, discussion
+- skip thread-20261225123735-669099c4 image only: no text
+- skip thread-20261225101759-1405607c 1000 commits draft: the maintainer's brainstorming draft, "no agent replies, please"
+- skip thread-20261225113831-17c17289 singular column names: discussion the maintainer asked to have; Claude found columns already singular and table names mixed; nothing to build until a rule is picked
+- skip the three "testing with zen browser" threads (thread-20261225103241-63b862d5, thread-20261225103226-0d669688, thread-20261225103213-fc3686df): test posts; the Zen browser thread itself (thread-20261225102553-5f7ef7ac) is an attach above
+- skip thread-20261224071627-cf23160a Tools open beside: the maintainer's "this is done." on PF-20261224-F03, already done
+- skip thread-20261208000027-01a848c2, thread-20261224063820-20484215, thread-20261225011740-d994f30a, thread-20261224095713-295186ea, thread-20261224100706-d55032c6, thread-20261225015125-370df8c5, thread-20261225034514-a82de1f2, thread-20261225075111-0d208ab5: only Claude posted in the window (answers, a claim thread, PR links)

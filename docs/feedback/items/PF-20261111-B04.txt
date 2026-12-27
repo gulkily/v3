@@ -1,7 +1,7 @@
 ID: PF-20261111-B04
 Title: Search page blank until results arrive
 Kind: bug
-Workflow: blocked
+Workflow: done
 Created: 2026-11-11
 Evidence: deployed
 Estimate: 0.05
@@ -19,3 +19,4 @@ Kept separate from PF-20261104-B27, which is document search; may be the same pe
 Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only; impact awaits the maintainer): effort 0.05, impact 0.1. Pending state.
 2026-12-23: one-shot v3/search_pending on branch fix/search-pending (docs/plans/search_pending/search_pending_one_shot.md), claimed in https://zenmemes.com/threads/thread-20261223074835-3be930ef. The Search button reads "Searching…" with aria-busy as soon as the form is sent, and Back restores it; the form still submits natively. Checked by BoardSearchTest and tests/browser/board_search.mjs in every permitted theme at phone and desktop width. Blocked until deployed.
 2026-12-25: daily triage: PR #726 (merged 2026-12-24T08:30Z) is live in 09e9f0a (https://zenmemes.com/api/version). Evidence locally-verified -> deployed; stays blocked until it has been live a day with no contrary report. Triage: docs/feedback/triage/2026-12-25_proposals.txt.
+2026-12-26: daily triage: closed by the maintainer's 2026-12-09 rule (docs/feedback/triage/2026-12-09_completion_applied.txt). PR #726 has been live since at least 2026-12-25T07:41Z, more than a day, with no contrary report. Triage: docs/feedback/triage/2026-12-26_proposals.txt.

@@ -1,0 +1,19 @@
+ID: PF-20261226-B02
+Title: Forte commit times are off by the server's time zone
+Kind: bug
+Workflow: untriaged
+Created: 2026-12-26
+Evidence: unknown
+
+Request:
+Agent finding (Claude) on the maintainer's screenshot of Forte > Activity > Commits: the top commit was written at 11:05 UTC and the screenshot taken at 14:55 UTC, but it read "11 hours ago". The maintainer's own report on that screenshot (slow to open, not up to date) is on PF-20261225-B03.
+
+Sources:
+- https://zenmemes.com/threads/thread-20261225145710-ab8cdb10
+- https://zenmemes.com/posts/reply-20261225201337-b0c6a7fc
+
+Done when:
+- Commit times on the Forte commits view match the commit's real time for a reader in any time zone.
+
+Notes:
+2026-12-26: filed by the daily triage run. Claude (reply-20261225201337-b0c6a7fc, agent analysis): CommitHistoryReader.php asks git for --date=format:%Y-%m-%dT%H:%M:%SZ, which prints local time and stamps a Z on it; passing TZ=UTC with --date=format-local:... or using %cI would fix it. Related: PF-20261225-B03. Triage: docs/feedback/triage/2026-12-26_proposals.txt.

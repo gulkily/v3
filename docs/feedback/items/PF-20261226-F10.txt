@@ -1,0 +1,15 @@
+ID: PF-20261226-F10
+Title: Record over a beat in the browser
+Kind: feature
+Workflow: untriaged
+Created: 2026-12-26
+Evidence: unknown
+
+Request:
+The maintainer: "for the rap club, if there's a hosted audio file (and maybe it's tagged as a beat), it would be great if in-browser there was an app for me to do a rough recording over that beat into a new audio file."
+
+Sources:
+- https://zenmemes.com/posts/reply-20261225214028-7fcff7ad
+
+Notes:
+2026-12-26: filed by the daily triage run. Same post also asked for a player that keeps playing across pages (attached to PF-20261111-F31) and for records to keep their path between servers (PF-20261226-F11). Triage: docs/feedback/triage/2026-12-26_proposals.txt.

@@ -1,0 +1,16 @@
+ID: PF-20261226-F23
+Title: Reading margins: clearer which edge moves, and how to reset
+Kind: feature
+Workflow: untriaged
+Created: 2026-12-26
+Evidence: unknown
+
+Request:
+The maintainer: "lesser priority: the margin radio buttons are still not completely intuitive, sometimes a side that i didn't expect to move moves instead." Then: "discovered feature: clicking a currently selected radio button resets the margins!"
+
+Sources:
+- https://zenmemes.com/posts/reply-20261225110018-243d27fd
+- https://zenmemes.com/posts/reply-20261225110053-7db6379c
+
+Notes:
+2026-12-26: filed by the daily triage run. Claude (reply-20261225121322-ee3cf7ae, agent analysis): reading_margins.js moves whichever edge is nearer the clicked radio, and a midway click moves the edge set longer ago; the reset on a checked radio is by design but nothing on the page says so. Triage: docs/feedback/triage/2026-12-26_proposals.txt.

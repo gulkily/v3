@@ -1,0 +1,15 @@
+ID: PF-20261226-F20
+Title: Beside: show that the pane is loading
+Kind: feature
+Workflow: untriaged
+Created: 2026-12-26
+Evidence: unknown
+
+Request:
+The maintainer: "when i click a link in the left pane, the browser bar appears right away, but the content takes time to load and there's no indication that it's coming"
+
+Sources:
+- https://zenmemes.com/posts/reply-20261225110018-243d27fd
+
+Notes:
+2026-12-26: filed by the daily triage run. Same reply as PF-20261226-F19. Triage: docs/feedback/triage/2026-12-26_proposals.txt.

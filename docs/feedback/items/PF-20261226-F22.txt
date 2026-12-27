@@ -1,0 +1,15 @@
+ID: PF-20261226-F22
+Title: Beside: column tops line up and the nav uses the empty space
+Kind: feature
+Workflow: untriaged
+Created: 2026-12-26
+Evidence: unknown
+
+Request:
+The maintainer: "this layout also looks a bit awkward: the tops of the columns are misaligned. a bunch of empty space that the navbar could be in (maybe if we switch on beside it takes up the whole page?)"
+
+Sources:
+- https://zenmemes.com/posts/reply-20261225110018-243d27fd
+
+Notes:
+2026-12-26: filed by the daily triage run. Same reply as PF-20261226-F19; "maybe" kept. Triage: docs/feedback/triage/2026-12-26_proposals.txt.
