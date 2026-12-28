@@ -1061,3 +1061,7 @@ Verification: focused server tests and Chromium page flows are recorded by stage
 
 - [x] The panel for writing about a toy drops the toy's name, the ··· menu, "Posting as guest", "Choose a name" and "Read the thread (12)". The maintainer: "please remove extra stuff from the posting dialog". Another oververbosity data point. The text box, Post and × stay, and "Posted. See it" after a post.
 - Verification: `tests/browser/toys.mjs` pins what the open panel says; looked at in Gloss, Gloss Dark and Chicago at 1280 and 375 px: open, offline, failed and posted.
+## Plain word: post menu Format choice — December 28, 2026
+
+- [x] A post's ... menu says "Formatted" instead of "Markdown" under Format. The maintainer: "please change 'Markdown' to 'Formatted' in the dropdown selector under the ... menu for an item" (PF-20261228-F01). The first version said "Formatted text" to match the composer; on the PR the maintainer asked for the bare word. The stored value stays `markdown`.
+- Verification: `WriteApiSmokeTest::testFormatSwitchIsSharedMarkupMarkedWithTheAuthor`, `tests/browser/post_retraction_menu.mjs`, `tests/browser/shared_post_controls.mjs`; every theme at 390 px in Chromium. See [record](post_menu_formatted_text/post_menu_formatted_text_one_shot.md).
