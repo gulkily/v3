@@ -1,10 +1,10 @@
-> **Feature plan:** [Step 1](./toy_discuss_step1_solution_assessment.md) · [Step 2](./toy_discuss_step2_feature_description.md)
+> **Feature plan:** [Step 1](./toy_discuss_step1_solution_assessment.md) · [Step 2](./toy_discuss_step2_feature_description.md) · [Step 3](./toy_discuss_step3_development_plan.md)
 
 Debug mode: disabled
 Effort study: `v3/toy_discuss` (standing P2 enrollment) · [ledger](../effort_ledger/toy_discuss.md)
 Extended estimates: enabled
 
-Status: Step 2 awaiting approval (2026-12-28). Step 1 approved 2026-12-28 (Option B), commit `c6a8bcfbb`.
+Status: Step 2 approved 2026-12-28. Step 1 approved 2026-12-28 (Option B), commit `c6a8bcfbb`.
 
 Feedback item: PF-20261226-F02
 
@@ -103,3 +103,7 @@ Extended: [toy pack](../../concepts/toy_pack.md), [site-chosen thread](../../con
 Step 2 handoff, 2026-12-28 UTC, single exposed Claude rater. Scope v1/B. Starting revision `c6a8bcfbb`; R1/P2. Projected total 0.45 → **0.50** (new understanding: posting without leaving the page, and renewing a phone's saved copy).
 
 *— Claude · 2026-12-28 UTC · Model: claude-opus-5-6*
+
+## Approval
+
+2026-12-28: Ilya replied "approved step 2".
