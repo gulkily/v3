@@ -4,7 +4,7 @@ Debug mode: disabled
 Effort study: `v3/toy_discuss` (standing P2 enrollment) · [ledger](../effort_ledger/toy_discuss.md)
 Extended estimates: enabled
 
-Status: Step 4 in progress on `feat/toy-discuss`. Step 3 approved 2026-12-28, commit `56bd29a67`.
+Status: stages 1 to 6 built on `feat/toy-discuss`; Stage 7 follows the merge. Step 3 approved 2026-12-28, commit `56bd29a67`.
 
 Feedback item: PF-20261226-F02
 
@@ -84,3 +84,25 @@ Entry projection, 2026-12-28 UTC: 0.55 reaffirmed from Step 3. Stage scopes and 
 - Estimate details: original scope unchanged; no revisions.
 
 **Retrospective: 0.08**
+
+## Stage 6 - Records and delivery
+
+**Original estimate: 0.07**
+
+- Changes: concepts toy pack, site-chosen thread and shared composer; the toy format asks for 80 by 110 px clear at the top left; the feedback item; the ledger; the PR.
+- Verification: the final diff read through. The full suite was not run.
+- Estimate details: original scope unchanged; no revisions.
+
+**Retrospective: 0.05**
+
+## Stage 7 - On zenmemes.com
+
+**Original estimate: 0.03**
+
+- Not started. After the merge and a deploy, an operator starts the train set's thread. Then Ilya writes from the train set on his iPhone SE, online and in airplane mode. Until then, the box and Post staying above a real iPhone keyboard is unverified.
+
+## Cycle assessment
+
+Retrospective, stages 1 to 6: **0.55** for the planned scope, against 0.55 projected, plus 0.10 for repairs to checks that already failed on `main`. Single exposed Claude rater; maintainer judgment pending.
+
+*— Claude · 2026-12-28 UTC · Model: claude-opus-5-6*

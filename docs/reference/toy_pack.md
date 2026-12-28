@@ -39,7 +39,7 @@ Any mistake, an unknown key included, leaves the whole pack out.
 - **Name every file in the HTML or CSS.** v3 follows `src`, `poster`, stylesheet and icon `href`, and CSS `url(…)`, and writes those files into one document. A file that a script asks for later (`fetch`, `import`, a loader) isn't there. Put it in the HTML, or in the script itself.
 - **Use relative addresses.** An address that starts with `/` is a mistake.
 - **Expect no storage.** `localStorage`, cookies and IndexedDB throw. Wrap them in `try`. To go on from where the reader left, see below.
-- **Fill the window.** A toy gets all of it, from a small phone (375 by 550 px) to a desktop. Keep the top left 80 by 60 px clear: the site's back button is there.
+- **Fill the window.** A toy gets all of it, from a small phone (375 by 550 px) to a desktop. Keep the top left 80 by 110 px clear: the site's back button is there, and under it the button for writing about the toy.
 - **Files from other sites** load online only. `./v3 toys check` lists those sites. A toy's visitors contact them.
 - A toy may be at most 16 MB, counted as `data:` addresses (a third larger than the files).
 
