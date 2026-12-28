@@ -32,7 +32,7 @@ $ownerControlAttributes = ' data-post-controls data-author-identity="' . $e($ret
 <?php $formatCurrent = ($post['body_format'] ?? null) === 'markdown' ? 'markdown' : 'plain'; ?>
           <div class="post-format-choice"<?= $ownerControlAttributes ?> role="group" aria-labelledby="post-format-<?= $e($post['post_id']) ?>">
             <span class="post-menu-heading" id="post-format-<?= $e($post['post_id']) ?>">Format</span>
-<?php foreach (['plain' => 'Plain text', 'markdown' => 'Markdown'] as $formatValue => $formatLabel): ?>
+<?php foreach (['plain' => 'Plain text', 'markdown' => 'Formatted text'] as $formatValue => $formatLabel): ?>
 <?php if ($formatValue === $formatCurrent): ?>
             <button type="button" class="thread-reaction-button post-format-option" aria-pressed="true"><?= $e($formatLabel) ?></button>
 <?php else: ?>

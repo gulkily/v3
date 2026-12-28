@@ -1,0 +1,19 @@
+ID: PF-20261228-F01
+Title: Post menu format choice says Formatted text
+Kind: feature
+Workflow: blocked
+Created: 2026-12-28
+Evidence: locally-verified
+
+Request:
+The maintainer: "please change 'Markdown' to 'Formatted' in the dropdown selector under the ... menu for an item"
+
+Sources:
+- https://zenmemes.com/threads/thread-20261228043530-472ece19
+
+Done when:
+- A post's ... menu offers "Plain text" and "Formatted text" under Format; switching still stores `markdown`, and existing posts are unchanged.
+
+Notes:
+2026-12-28: filed by the daily triage run (docs/feedback/triage/2026-12-28_proposals.txt); the file comes with its one-shot PR. Claude (reply-20261228051342-3a3fff18, agent analysis): the label is in templates/partials/retract_post_control.php; the composer switch already says "Formatted text" (PF-20261111-F06, done). Related: PF-20261111-F06.
+2026-12-28: one-shot v3/post_menu_formatted_text on branch fix/post-menu-formatted-text (docs/plans/post_menu_formatted_text/post_menu_formatted_text_one_shot.md), claimed in https://zenmemes.com/threads/thread-20261228074604-e9f372bc. The menu now says "Formatted text", matching the composer, rather than the bare "Formatted" asked for. Checked in local Chromium across every theme at 390 px. Awaiting review, merge and deployment.
