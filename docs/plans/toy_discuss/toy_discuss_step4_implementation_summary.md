@@ -42,3 +42,18 @@ Entry projection, 2026-12-28 UTC: 0.55 reaffirmed from Step 3. Stage scopes and 
 - Estimate details: original scope unchanged; no revisions.
 
 **Retrospective: 0.08**
+
+## Stage 3 - A page can keep its reader after a reply is posted
+
+**Original estimate: 0.08**
+
+- Changes:
+  - The reply form sends `forum-reply-posted` with the post and thread. Unless the page takes it, the reader goes to the post as before. If it does, the form is emptied and ready again.
+  - A page can leave out "Post anonymously", which always loads a new page.
+- Verification: browser checks `guestbook`, `composers`, `compose_choose_name`, `compose_attempt_replay`, `offline_compose`, `reply_continuation`, `reply_full_card`, `image_photo_details`, `audio_end_to_end`. Smoke set with the signing, lazy loading, Outbox and toy tests: 649 passed.
+- Notes: `offline_compose`, `reply_continuation` and `same_author_collapse` already failed on `main`. They are repaired in a commit of their own, before this one:
+  - Since November 8, a reply from a thread page left the page instead of appearing in place. It appears in place again. A reply the server didn't answer stays as a card with Retry.
+  - "Add location" stayed disabled on the board when automatic guest keys are off.
+- Estimate details: original scope 0.08 unchanged; the repairs were not in the plan.
+
+**Retrospective: 0.16** (0.06 for the stage, 0.10 for the repairs)

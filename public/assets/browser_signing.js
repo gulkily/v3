@@ -979,6 +979,15 @@
     if (typeof window !== "undefined" && window.forumLoadingIndicator && window.forumLoadingIndicator.hide) window.forumLoadingIndicator.hide();
   }
 
+  // A page can keep its reader after a reply is posted (a toy that is still running): it answers
+  // forum-reply-posted with preventDefault(). With no answer the reader goes to the post, as always.
+  function pageKeepsReader(form, result) {
+    if (typeof window.CustomEvent !== "function" || typeof form.dispatchEvent !== "function") return false;
+    return !form.dispatchEvent(new window.CustomEvent("forum-reply-posted", {
+      bubbles: true, cancelable: true, detail: { postId: result.postId, threadId: result.threadId }
+    }));
+  }
+
   function navigateToCanonicalReply(result, returnTo) {
     const url = canonicalReplyUrl(result, returnTo);
     if (typeof window !== "undefined" && window.location) {
@@ -4054,6 +4063,22 @@
       delete form.__pendingImagePost;
     }
 
+    // The form ends as it began: empty, with no draft, ready for another reply.
+    function finishPublishedReply(result) {
+      if (!pageKeepsReader(form, result)) {
+        publishedInThisForm = true;
+        navigateToCanonicalReply(result, composeFormFieldValue(form, "return_to"));
+        return;
+      }
+      resetPublishedComposeForm();
+      clearComposeDraft(form);
+      clearRecentlyClearedComposeDraftKey();
+      hideLoadingIndicator();
+      setStatus(statusNode, "", "ok");
+      restoreComposeUiState({ persistDraft: false });
+      refreshComposeIdentityFromStorage();
+    }
+
     function clearComposeFields() {
       anonymousComposeAttempts.delete(form);
       if (window.ForumImageUpload) window.ForumImageUpload.clear(form);
@@ -4317,8 +4342,7 @@
 
         markActionTiming(timing, "forum_reconcile_complete");
         completeActionTiming(timing, "ok");
-        publishedInThisForm = true;
-        navigateToCanonicalReply(result, composeFormFieldValue(form, "return_to"));
+        finishPublishedReply(result);
         return true;
       } catch (error) {
         restoreComposeDraftAfterFailedSubmit(clearedDraft);
@@ -4649,9 +4673,12 @@
           if (!result.ok) throw new Error(result.error);
           clearComposeDraftForPendingSubmit(form);
           completeActionTiming(timing, "ok");
+          if (isReplyComposeForm(form)) {
+            finishPublishedReply(result);
+            return;
+          }
           publishedInThisForm = true;
-          if (isReplyComposeForm(form)) navigateToCanonicalReply(result, composeFormFieldValue(form, "return_to"));
-          else navigateToCanonicalThread(result, composeFormFieldValue(form, "return_to"));
+          navigateToCanonicalThread(result, composeFormFieldValue(form, "return_to"));
           return;
         }
         if (isThreadComposeForm(form) && await submitOptimisticThread(timing)) {

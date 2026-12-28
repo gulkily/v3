@@ -122,7 +122,9 @@ if (!($composerShowOptions ?? true)) {
           <div class="meta" data-role="post-location-why">Adding a location needs JavaScript.</div>
         </details>
 <?php endif; ?>
+<?php if ($composerShowAnonymous ?? true): // it is sent as a plain form, so it always leaves the page ?>
         <button type="submit" data-action="submit-anonymous-compose"><?= $e($composerAnonymousLabel) ?></button>
+<?php endif; ?>
         <button type="button" data-action="save-compose-outbox" disabled>Save to Outbox</button>
 <?= $composerMenuExtra ?>
         <button type="button" class="compose-clear-button" data-action="clear-compose-fields">Discard draft</button>
