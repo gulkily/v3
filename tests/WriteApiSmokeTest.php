@@ -1913,7 +1913,7 @@ CODE;
             // Format lists both choices; the current one is pressed and carries no switch action.
             assertStringContains('id="post-format-', $page);
             $other = str_contains($page, 'data-body-format="plain"') ? 'plain' : 'markdown';
-            $current = $other === 'plain' ? 'Formatted text' : 'Plain text';
+            $current = $other === 'plain' ? 'Formatted' : 'Plain text';
             assertStringContains('aria-pressed="true">' . $current . '</button>', $page);
             assertSame(1, substr_count($page, 'data-action="switch-post-format"'));
         } finally {

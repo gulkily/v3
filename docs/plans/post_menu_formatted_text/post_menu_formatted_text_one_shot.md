@@ -1,4 +1,4 @@
-# Post menu says Formatted text
+# Post menu says Formatted
 
 Cycle: `v3/post_menu_formatted_text`; Mode: one-shot; Record/index: [plans index](../README.md).
 
@@ -16,27 +16,28 @@ Original request (maintainer, on zenmemes.com, 2026-12-28): "please change 'Mark
 
 Authorization: the maintainer's scheduled daily task (stored prompt, run 2026-12-28): "Pick the most salient unclaimed backlog item(s) that are one-shot eligible ... Claim the item first ... Implement it following the repo's one-shot conventions, then open the PR." Claimed in https://zenmemes.com/threads/thread-20261228074604-e9f372bc. Excluded: merge, deploy.
 
-Outcome and work type: application, UI copy. A post's ... menu lists "Plain text" and "Formatted text" under Format. The stored value stays `markdown`, so existing posts and the format-switch records are unchanged.
+Outcome and work type: application, UI copy. A post's ... menu lists "Plain text" and "Formatted" under Format. The stored value stays `markdown`, so existing posts and the format-switch records are unchanged.
 
-Wording choice: the request says "Formatted"; the menu says "Formatted text". The composer's Options switch already reads "Formatted text" (PF-20261111-F06, the maintainer's earlier "formatted" or "formatted text"), and the choice sits beside "Plain text", so one label for the same thing in both places. If the bare word is wanted, it is the one string in `retract_post_control.php` plus the four test strings.
+Wording choice: the first version said "Formatted text", to match the composer's Options switch (PF-20261111-F06). The maintainer then asked on the PR for the bare word: "sorry for the confusion, please update it to say "Formatted", not "Formatted text"" (2026-12-28). The composer switch is unchanged.
 
 Approach and risks:
-- `templates/partials/retract_post_control.php`: the label map `'markdown' => 'Markdown'` becomes `'markdown' => 'Formatted text'`. No script reads the label; `post_retraction.js` acts on `data-body-format`.
+- `templates/partials/retract_post_control.php`: the label map `'markdown' => 'Markdown'` becomes `'markdown' => 'Formatted'`. No script reads the label; `post_retraction.js` acts on `data-body-format`.
 - Risk: the longer label wrapping or overflowing the menu on a phone. Checked every theme at 390 px.
 
-Reuse decisions: the existing partial and its label map; the composer's existing wording. No new markup, CSS or behavior.
+Reuse decisions: the existing partial and its label map. No new markup, CSS or behavior.
 
-Completion conditions: the menu shows "Formatted text"; `WriteApiSmokeTest::testFormatSwitchIsSharedMarkupMarkedWithTheAuthor`, `tests/browser/post_retraction_menu.mjs` and `tests/browser/shared_post_controls.mjs` pass with the new label; PF-20261228-F01 updated; a UI copy checklist entry.
+Completion conditions: the menu shows "Formatted"; `WriteApiSmokeTest::testFormatSwitchIsSharedMarkupMarkedWithTheAuthor`, `tests/browser/post_retraction_menu.mjs` and `tests/browser/shared_post_controls.mjs` pass with the new label; PF-20261228-F01 updated; a UI copy checklist entry.
 
 Verification and recovery plan: the tests above plus the smoke set; a scratch Chromium check of the real panel markup with site.css, content-interactions.css, themes.css and every theme stylesheet at 390 px. Recovery: revert the commit.
 
 Starting revision and branch: `fix/post-menu-formatted-text` from `origin/main` `f9079c1`.
 
 Dated execution history:
-- 2026-12-28: implemented as planned in one pass.
+- 2026-12-28: implemented as planned in one pass, with the label "Formatted text".
+- 2026-12-28: the maintainer asked on PR #775 for "Formatted"; label and the four test strings changed.
 
 Outcome:
-The Format choice in a post's ... menu reads "Plain text" / "Formatted text", the same words as the composer.
+The Format choice in a post's ... menu reads "Plain text" / "Formatted".
 
 Verification:
 `./v3 test --smoke FeedbackItemCheckTest FeedbackBacklogTest PlansOpenTest WriteApiSmokeTest::testFormatSwitchIsSharedMarkupMarkedWithTheAuthor`: 560 passed. `node tests/browser/post_retraction_menu.mjs` (headless Chromium; Gloss and Zalgo at 390 and 1280 px): passes. `node tests/browser/shared_post_controls.mjs`: ok. Scratch check of all 26 theme names at 390 px: every menu button one line (35 to 40 px tall) and on screen. Full suite not run. Not checked: a real phone, zenmemes.com.

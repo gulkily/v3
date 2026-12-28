@@ -19,7 +19,7 @@ Where items came from and what is not yet folded in: [history](HISTORY.md).
 | [PF-20261208-F06](items/PF-20261208-F06.txt) | Operator cockpit modules easier to read and consistent | blocked | deployed | — | — | 3 |
 | [PF-20261224-F12](items/PF-20261224-F12.txt) | Beside: both panes add pages instead of replacing them | blocked | deployed | — | — | 1 |
 | [PF-20261227-F03](items/PF-20261227-F03.txt) | Loading indicator also shows when a form is submitted | blocked | locally-verified | — | — | 1 |
-| [PF-20261228-F01](items/PF-20261228-F01.txt) | Post menu format choice says Formatted text | blocked | locally-verified | — | — | 1 |
+| [PF-20261228-F01](items/PF-20261228-F01.txt) | Post menu format choice says Formatted | blocked | locally-verified | — | — | 1 |
 | [PF-20261124-F01](items/PF-20261124-F01.txt) | Quill confirms a key's private access | planned | unknown | 0.20 | 0.15 | 0 |
 | [PF-20261130-F14](items/PF-20261130-F14.txt) | Open Door: embassy-like help points on a v3 instance | planned | unknown | — | — | 0 |
 | [PF-20261216-F01](items/PF-20261216-F01.txt) | Lighter identity step for brand-new members | planned | unknown | 0.40 | — | 0 |

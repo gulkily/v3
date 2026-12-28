@@ -1059,5 +1059,5 @@ Verification: focused server tests and Chromium page flows are recorded by stage
 
 ## Plain word: post menu Format choice — December 28, 2026
 
-- [x] A post's ... menu says "Formatted text" instead of "Markdown" under Format. The maintainer: "please change 'Markdown' to 'Formatted' in the dropdown selector under the ... menu for an item" (PF-20261228-F01). "Formatted text" rather than the bare word, to match the composer's Options switch (December 6 follow-up above) and pair with "Plain text". The stored value stays `markdown`.
+- [x] A post's ... menu says "Formatted" instead of "Markdown" under Format. The maintainer: "please change 'Markdown' to 'Formatted' in the dropdown selector under the ... menu for an item" (PF-20261228-F01). The first version said "Formatted text" to match the composer; on the PR the maintainer asked for the bare word. The stored value stays `markdown`.
 - Verification: `WriteApiSmokeTest::testFormatSwitchIsSharedMarkupMarkedWithTheAuthor`, `tests/browser/post_retraction_menu.mjs`, `tests/browser/shared_post_controls.mjs`; every theme at 390 px in Chromium. See [record](post_menu_formatted_text/post_menu_formatted_text_one_shot.md).
