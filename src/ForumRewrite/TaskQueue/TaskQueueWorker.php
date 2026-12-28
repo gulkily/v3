@@ -263,6 +263,9 @@ final class TaskQueueWorker
             $this->reportThrowable($id, $throwable);
             return $this->store->markFailed($id, 'local_meta_train_failed', $throwable->getMessage(), true);
         }
+        if (($report['disabled'] ?? false) === true) {
+            return $this->store->markFailed($id, 'fastmod_database_off', \ForumRewrite\Scoring\FastScoreDatabaseConfig::OFF_MESSAGE, false);
+        }
         return [...$this->store->markCompleted($id), 'training' => $report];
     }
 

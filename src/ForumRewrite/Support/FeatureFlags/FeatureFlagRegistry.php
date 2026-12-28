@@ -78,6 +78,7 @@ final class FeatureFlagRegistry
     public const COMPOSE_CHOOSE_NAME_ENABLED = 'FORUM_COMPOSE_CHOOSE_NAME_ENABLED';
     public const VERIFIED_ATTRIBUTION = 'FORUM_VERIFIED_ATTRIBUTION';
     public const FASTMOD_AUTOMATIC_TAGGING_ENABLED = 'FASTMOD_AUTOMATIC_TAGGING_ENABLED';
+    public const FASTMOD_DATABASE_ENABLED = 'FASTMOD_DATABASE_ENABLED';
     public const FAST_SCORING_ENABLED = 'FAST_SCORING_ENABLED';
     public const FAST_SCORING_AUTOMATIC_ENQUEUE_ENABLED = 'FAST_SCORING_AUTOMATIC_ENQUEUE_ENABLED';
     public const POST_RECORDS_ENABLED = 'FORUM_POST_RECORDS_ENABLED';
@@ -125,7 +126,7 @@ final class FeatureFlagRegistry
             self::MEDIA_EMBEDS_ENABLED, self::MEDIA_EMBEDS_FIRST_LINE_TITLES_ENABLED, self::MEDIA_EMBEDS_INLINE_PLAYER_ENABLED, self::MEDIA_EMBEDS_POSTERS_ENABLED, self::MUSIC_SLIDES_ENABLED, self::MUSIC_QUEUE_ENABLED, self::POST_LOCATION_ENABLED, self::POST_MARKDOWN_ENABLED, self::TAG_LINKS_ENABLED,
             self::THREAD_ACTIVITY_DRAWER_ENABLED],
         'BACKUP' => [self::IMAGE_BACKUP_ENABLED, self::TEXT_BACKUP_ENABLED],
-        'FASTMOD' => [self::FAST_SCORING_ENABLED, self::FAST_SCORING_AUTOMATIC_ENQUEUE_ENABLED,
+        'FASTMOD' => [self::FASTMOD_DATABASE_ENABLED, self::FAST_SCORING_ENABLED, self::FAST_SCORING_AUTOMATIC_ENQUEUE_ENABLED,
             self::FASTMOD_AUTOMATIC_TAGGING_ENABLED],
         'DEDALUS' => [self::DEDALUS_AGENT_REPLIES_ENABLED, self::DEDALUS_AGENT_REPLIES_AUTOMATIC_ENABLED,
             self::AGENT_RESPONSE_REQUESTS_ENABLED],
@@ -1078,12 +1079,23 @@ final class FeatureFlagRegistry
                 releasedOn: '2026-09-06',
             ),
             new FeatureFlagDefinition(
+                self::FASTMOD_DATABASE_ENABLED,
+                'Fastmod database',
+                'Read and write stored Fastmod scores.',
+                true,
+                self::FASTMOD_DATABASE_ENABLED,
+                siteMutable: true,
+                group: 'FASTMOD',
+                releasedOn: '2026-12-27',
+            ),
+            new FeatureFlagDefinition(
                 self::FAST_SCORING_ENABLED,
                 'Fast scoring',
                 'Allow published posts to be scored for moderation signal via the fast/cheap Fastmod scoring pipeline.',
                 false,
                 self::FAST_SCORING_ENABLED,
                 'private',
+                requiresEnabledFlag: self::FASTMOD_DATABASE_ENABLED,
                 group: 'FASTMOD',
                 releasedOn: '2026-09-27',
             ),

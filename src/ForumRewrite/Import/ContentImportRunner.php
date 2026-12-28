@@ -36,14 +36,14 @@ final class ContentImportRunner
                 $pending = $this->stateRoot . '/pending.json';
                 // Reuse signature checks saved beside the read model; planning would otherwise rerun GPG for each one.
                 \ForumRewrite\Security\SignatureCheckCache::useBeside($this->databasePath);
-                $scoreImport = new FastmodScoreImport($this->projectRoot ?? dirname(__DIR__, 3));
+                $scoreImport = new FastmodScoreImport($this->projectRoot ?? dirname(__DIR__, 3), $this->repositoryRoot);
                 if ($dryRun) {
                     if ($source === null) {
                         throw new RuntimeException('Preview requires a source.');
                     }
                     $entries = (new ContentImportPlanner($this->withApprovals))->plan($source, $this->repositoryRoot);
                     $report = $this->report($entries, $sourceLabel, $archiveExclusions, true);
-                    $scores = new FastmodScoreImport($this->projectRoot ?? dirname(__DIR__, 3));
+                    $scores = new FastmodScoreImport($this->projectRoot ?? dirname(__DIR__, 3), $this->repositoryRoot);
                     $supplement = $scores->read($source, $archiveExclusions);
                     $report['scores'] = $scores->process($supplement, $supplement['rows'] === [] ? [] : $scores->hashes($entries, $source, $this->repositoryRoot), true);
                     if ($report['scores']['status'] === 'rejected') $report['status'] = 'partial';
