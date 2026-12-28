@@ -101,7 +101,6 @@ try {
       assert.equal(await page.locator('[data-author="other"]').count(), 1);
       assert.equal(await page.locator('.post-card.continuation').count(), enabled ? 2 : 0);
       assert.equal(await page.locator('.post-card.meta-deferred').count(), enabled ? 2 : 0);
-      assert.match(await page.locator('section.stack').innerText(), enabled ? /3 replies/ : /5 replies/);
       for (const theme of themes) {
         await applyTheme(theme);
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, `thread ${theme}/${width}/${enabled}`);

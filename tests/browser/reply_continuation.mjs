@@ -134,7 +134,7 @@ try {
  assert.equal(await body.inputValue(),'Next draft survives retry');
  await page.evaluate(()=>{Storage.prototype.setItem=originalStorageSet;});
  await setFlags({images:true});await page.goto(threadUrl);
- await form.locator('.image-compose-fields:not([hidden])').waitFor();
+ await form.locator('.image-upload-choose:not([hidden]):not([disabled])').waitFor({state:'attached'});
  const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAACXBIWXMAAA7EAAAOxAGVKw4bAAAADElEQVQImWNgYGAAAAAEAAGjChXjAAAAAElFTkSuQmCC','base64');
  const otherPng=Buffer.from(await page.evaluate(()=>{const c=document.createElement('canvas');c.width=2;c.height=2;const ctx=c.getContext('2d');ctx.fillStyle='red';ctx.fillRect(0,0,2,2);return c.toDataURL('image/png').split(',')[1];}),'base64');
  let releaseImages;const imageGate=new Promise(resolve=>releaseImages=resolve);
@@ -144,11 +144,9 @@ try {
   await form.locator('[name="image"]').setInputFiles({name:'test.png',mimeType:'image/png',buffer:i?otherPng:png});
   await form.locator('.image-upload-preview img').waitFor();
   await body.fill('Captured image '+i);
-  await form.locator('[name="image_description"]').fill('Image description '+i);
   await form.locator('.compose-form-actions > button').click();
   assert.equal(await body.inputValue(),'');
   assert.equal(await form.locator('.image-upload-preview').isVisible(),false);
-  assert.equal(await form.locator('[name="image_description"]').inputValue(),'');
  }
  await body.fill('Newer image draft');
  releaseImages();
@@ -170,7 +168,7 @@ try {
  assert.notEqual(await page.locator('.post-card').filter({hasText:'Captured image 0'}).locator('.post-image img').getAttribute('src'),await page.locator('.post-card').filter({hasText:'Captured image 1'}).locator('.post-image img').getAttribute('src'));
  // Failed blob persistence retains its memory copy and exposes recovery.
  await page.evaluate(()=>{window.oldIdbOpen=IDBFactory.prototype.open;IDBFactory.prototype.open=function(name,...args){if(name==='forum-reply-attachments-v1')throw new Error('Quota exceeded');return oldIdbOpen.call(this,name,...args);};});
- await form.locator('.image-compose-fields:not([hidden])').waitFor();
+ await form.locator('.image-upload-choose:not([hidden]):not([disabled])').waitFor({state:'attached'});
  await form.locator('[name="image"]').setInputFiles({name:'quota.png',mimeType:'image/png',buffer:png});
  await form.locator('.image-upload-preview img').waitFor();await body.fill('Image storage recovery');
  await form.locator('.compose-form-actions > button').click();
@@ -216,6 +214,8 @@ try {
  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
  if(process.env.REPLY_CONTINUATION_SCREENSHOTS)await mkdir(process.env.REPLY_CONTINUATION_SCREENSHOTS,{recursive:true});
  const themes=process.env.REPLY_RECOVERY_ONLY ? [] : process.env.REPLY_ALL_THEMES ? ['light','dark','console','lcd','chicago','vapor','forge','sticker','arena','thermal','whitehot','word97','midnight','chouse','qdb','mitrapclub'] : ['light','word97','chicago','midnight'];
+ // The theme, the filled editor and earlier replies loading above settle first; these checks are about sending.
+ const settled=p=>p.evaluate(async()=>{let last=-1,same=0;while(same<10){const h=document.documentElement.scrollHeight;same=h===last?same+1:0;last=h;await new Promise(r=>setTimeout(r,50));}});
  // Rendered desktop pending/success flow, including loaded long content.
  for(const entry of ['inline','dedicated'])for(const theme of themes) {
   await page.goto(entry==='inline'?threadUrl:dedicatedUrl);
@@ -223,7 +223,8 @@ try {
   await page.addStyleTag({content:readFileSync(join(project,'public/assets/theme-'+theme+'.css'),'utf8')});
   const df=page.locator('[data-phone-reply]'),db=df.locator('[name="body"]');
   await db.fill('Desktop '+entry+' '+theme+' '+('long-value-'.repeat(50)));
-  await db.scrollIntoViewIfNeeded();const before=await db.boundingBox();
+  await db.scrollIntoViewIfNeeded();
+  await settled(page);const before=await db.boundingBox();
   await df.evaluate(el=>el.requestSubmit(el.querySelector('.compose-form-actions > button')));
   const sent=page.locator('[data-reply-operation]').last();await sent.locator('.post-card-actions').waitFor();
   assert.equal(await db.evaluate(el=>document.activeElement===el),true);
@@ -240,6 +241,7 @@ try {
   await phonePage.evaluate(t=>document.documentElement.dataset.theme=t,theme);
   await phonePage.addStyleTag({content:readFileSync(join(project,'public/assets/theme-'+theme+'.css'),'utf8')});
   const pf=phonePage.locator('[data-phone-reply]'),pb=pf.locator('[name="body"]');
+  await settled(phonePage);
   let resume;const gate=new Promise(resolve=>resume=resolve);
   await phonePage.route('**/api/prepare_reply',async route=>{await gate;await route.continue();});
   await pb.fill('Phone '+entry+' '+theme+' visible previous reply');

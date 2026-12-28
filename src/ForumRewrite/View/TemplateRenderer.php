@@ -259,7 +259,8 @@ final class TemplateRenderer
             array_unshift($scriptPaths, '/assets/private_message_availability.js');
         }
         if (in_array('/assets/browser_signing.js', $scriptPaths, true)) {
-            $scriptPaths[] = '/assets/reply_continuation.js';
+            // Before browser_signing.js, which sets up the reply form as soon as it runs.
+            array_splice($scriptPaths, (int) array_search('/assets/browser_signing.js', $scriptPaths, true), 0, ['/assets/reply_continuation.js']);
         }
         array_unshift($scriptPaths, self::FAILURE_DETAILS_SCRIPT_PATH, self::BACKGROUND_REQUEST_SCRIPT_PATH);
         $scriptPaths = array_values(array_unique($scriptPaths));
@@ -267,8 +268,8 @@ final class TemplateRenderer
             array_unshift($scriptPaths, '/assets/audio_upload.js');
             $scriptPaths[] = '/assets/post_audio_player.js';
         }
-        if ($this->featureFlags->isEnabled(FeatureFlagRegistry::POST_LOCATION_ENABLED) && in_array('/assets/browser_signing.js', $scriptPaths, true)) {
-            // Post location: "Add location" in the composer's ··· menu (pages with a composer load browser_signing.js).
+        if ($this->featureFlags->isEnabled(FeatureFlagRegistry::POST_LOCATION_ENABLED) && array_intersect(['/assets/browser_signing.js', '/assets/lazy_compose_signing.js'], $scriptPaths) !== []) {
+            // Post location: "Add location" in the composer's ··· menu (pages with a composer load browser_signing.js, now or on demand).
             $scriptPaths[] = '/assets/post_location_compose.js';
         }
         if ($this->featureFlags->isEnabled(FeatureFlagRegistry::COMPOSE_CHOOSE_NAME_ENABLED) && in_array('/assets/browser_signing.js', $scriptPaths, true)) {
@@ -820,8 +821,8 @@ final class TemplateRenderer
             array_unshift($scriptPaths, '/assets/audio_upload.js');
             $scriptPaths[] = '/assets/post_audio_player.js';
         }
-        if ($this->featureFlags->isEnabled(FeatureFlagRegistry::POST_LOCATION_ENABLED) && in_array('/assets/browser_signing.js', $scriptPaths, true)) {
-            // Post location: "Add location" in the composer's ··· menu (pages with a composer load browser_signing.js).
+        if ($this->featureFlags->isEnabled(FeatureFlagRegistry::POST_LOCATION_ENABLED) && array_intersect(['/assets/browser_signing.js', '/assets/lazy_compose_signing.js'], $scriptPaths) !== []) {
+            // Post location: "Add location" in the composer's ··· menu (pages with a composer load browser_signing.js, now or on demand).
             $scriptPaths[] = '/assets/post_location_compose.js';
         }
         if ($this->featureFlags->isEnabled(FeatureFlagRegistry::COMPOSE_CHOOSE_NAME_ENABLED) && in_array('/assets/browser_signing.js', $scriptPaths, true)) {

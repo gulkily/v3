@@ -4622,10 +4622,8 @@
           return;
         }
 
-        if (continuation && composeAudioFile(form)) {
-          throw new Error("Audio can't be queued with a reply yet. Open the reply page to attach audio, or remove it to post text.");
-        }
-        if (continuation) {
+        // A reply with audio can't be kept as a pending card yet, so it posts the ordinary way.
+        if (continuation && !composeAudioFile(form)) {
           const fields = collectReplySubmitFields(form);
           const image = form.__imageState;
           if (image?.error) throw image.error;

@@ -90,6 +90,19 @@ try {
   const download = await context.request.get(base + (await player.locator('.post-audio__download').getAttribute('href')));
   assert.equal(download.headers()['content-disposition'], `attachment; filename="${hash}.${extension}"`, 'named by its hash, like images');
 
+  // A reply with audio, from the thread page: it posts the ordinary way, not as a pending card.
+  const reply = page.locator('[data-inline-reply-compose] form');
+  await reply.locator('[name="body"]').tap();
+  await reply.locator('.audio-upload-choose:not([disabled])').waitFor({state: 'attached', timeout: 10000});
+  await reply.locator('.compose-action-menu-toggle').click();
+  const replyChooser = page.waitForEvent('filechooser');
+  await reply.locator('.audio-upload-choose').click();
+  await (await replyChooser).setFiles({name: 'Recording.' + extension, mimeType: contentType, buffer: audio});
+  await page.waitForFunction(expected => document.querySelector('[data-inline-reply-compose] [data-role="audio-upload-meta"]').textContent.startsWith(expected + ' ·'), duration);
+  await reply.locator('[name="body"]').fill('Take three, as a reply');
+  await reply.locator('.compose-form-actions > button[type="submit"]').click();
+  await page.locator('.post-card', {hasText: 'Take three, as a reply'}).locator('[data-post-audio]').waitFor({timeout: 20000});
+
   assert.deepEqual(errors, [], 'no page errors');
   console.log('ok audio end to end');
 } catch (error) {

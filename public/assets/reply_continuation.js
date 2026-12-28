@@ -219,7 +219,10 @@
           form.dispatchEvent(new Event('forum:reply-sent'));
           // Reading mode owns keyboard dismissal; reveal the sent card above its bar.
           requestAnimationFrame(() => {
-            view.card.style.scrollMarginBottom = (window.innerHeight - panel.getBoundingClientRect().top + 24) + 'px';
+            // Scrolling up can bring the hidden bottom tab bar back, which lifts the reply bar: leave room for it.
+            const tabBar = document.querySelector('[data-shell="app"][data-tabbar="hidden"] .site-header--app .site-header-actions');
+            const tabBarHeight = tabBar && getComputedStyle(tabBar).position === 'fixed' ? tabBar.getBoundingClientRect().height : 0;
+            view.card.style.scrollMarginBottom = (window.innerHeight - panel.getBoundingClientRect().top + tabBarHeight + 24) + 'px';
             view.card.scrollIntoView({block:'end'});
           });
         } else {

@@ -106,6 +106,7 @@ final class PostLocationTest
         mkdir($root, 0700);
         exec('cp -r ' . escapeshellarg(__DIR__ . '/fixtures/parity_minimal_v1') . ' ' . escapeshellarg($root . '/repo'));
         $old = getenv('FORUM_POST_LOCATION_ENABLED');
+        $guestKeys = getenv('FORUM_AUTOMATIC_GUEST_KEYPAIR_ENABLED');
         $page = static function () use ($root): string {
             (new \ForumRewrite\ReadModel\ReadModelBuilder($root . '/repo', $root . '/read.sqlite3', new \ForumRewrite\Canonical\CanonicalRecordRepository($root . '/repo')))->rebuild();
             ob_start();
@@ -116,6 +117,12 @@ final class PostLocationTest
             putenv('FORUM_POST_LOCATION_ENABLED=true');
             $html = $page();
             assertStringContains('class="post-location-add"', $html);
+            assertStringContains('post_location_compose', $html);
+            // Without automatic guest keys the board loads signing on demand, and still needs this script.
+            putenv('FORUM_AUTOMATIC_GUEST_KEYPAIR_ENABLED=false');
+            $html = $page();
+            putenv($guestKeys === false ? 'FORUM_AUTOMATIC_GUEST_KEYPAIR_ENABLED' : 'FORUM_AUTOMATIC_GUEST_KEYPAIR_ENABLED=' . $guestKeys);
+            assertStringContains('lazy_compose_signing', $html);
             assertStringContains('post_location_compose', $html);
             putenv('FORUM_POST_LOCATION_ENABLED=false');
             assertSame(false, str_contains($page(), 'post-location-add'));
