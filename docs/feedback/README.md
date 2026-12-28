@@ -18,6 +18,7 @@ Where items came from and what is not yet folded in: [history](HISTORY.md).
 | [PF-20261130-F09](items/PF-20261130-F09.txt) | Local start page bootstraps the first root user | blocked | locally-verified | — | — | 1 |
 | [PF-20261208-F06](items/PF-20261208-F06.txt) | Operator cockpit modules easier to read and consistent | blocked | deployed | — | — | 3 |
 | [PF-20261224-F12](items/PF-20261224-F12.txt) | Beside: both panes add pages instead of replacing them | blocked | deployed | — | — | 1 |
+| [PF-20261226-F02](items/PF-20261226-F02.txt) | A discussion page for each toy | blocked | unknown | — | — | 1 |
 | [PF-20261227-F03](items/PF-20261227-F03.txt) | Loading indicator also shows when a form is submitted | blocked | locally-verified | — | — | 1 |
 | [PF-20261228-F01](items/PF-20261228-F01.txt) | Post menu format choice says Formatted | blocked | locally-verified | — | — | 1 |
 | [PF-20261124-F01](items/PF-20261124-F01.txt) | Quill confirms a key's private access | planned | unknown | 0.20 | 0.15 | 0 |
@@ -308,7 +309,6 @@ Where items came from and what is not yet folded in: [history](HISTORY.md).
 | [PF-20261225-F23](items/PF-20261225-F23.txt) | Downloaded database is easy to browse in a desktop viewer | untriaged | unknown | — | — | 4 |
 | [PF-20261225-F24](items/PF-20261225-F24.txt) | Import source is a dropdown | untriaged | unknown | — | — | 2 |
 | [PF-20261225-F26](items/PF-20261225-F26.txt) | Add a local file with one command (./v3 add-file) | untriaged | unknown | — | — | 0 |
-| [PF-20261226-F02](items/PF-20261226-F02.txt) | A discussion page for each toy | untriaged | unknown | — | — | 1 |
 | [PF-20261226-F03](items/PF-20261226-F03.txt) | Explain high-traffic automatic on and off on the page | untriaged | unknown | — | — | 1 |
 | [PF-20261226-F04](items/PF-20261226-F04.txt) | Key approvals drawn as a tree | untriaged | unknown | — | — | 1 |
 | [PF-20261226-F07](items/PF-20261226-F07.txt) | Records table on a post page is easier to read | untriaged | unknown | — | — | 1 |

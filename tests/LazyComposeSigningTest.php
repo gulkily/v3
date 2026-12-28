@@ -160,6 +160,7 @@ const vm = require('vm');
   const loading = window.ForumLazyComposeSigning.load();
   appended[0].onload();
   await Promise.resolve();
+  window.ForumBrowserSigning = {};
   appended[1].onload();
   await loading;
 

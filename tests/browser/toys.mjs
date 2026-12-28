@@ -4,7 +4,7 @@
 // site's, failures say what to do, and toys kept on the device play with the server gone.
 // TOY_PACKS adds packs, for example TOY_PACKS=../v3-toy-trains; every listed toy must then play too.
 import assert from 'node:assert/strict';
-import { cpSync, mkdtempSync, mkdirSync, rmSync } from 'node:fs';
+import { cpSync, mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
@@ -47,6 +47,8 @@ async function stop() {
   if (!server) return;
   const gone = once(server, 'exit');
   process.kill(-server.pid); server = null; await gone;
+  // Its workers can answer a moment longer than it does.
+  await until(() => new Promise((done) => { const s = createConnection(port, '127.0.0.1'); s.once('connect', () => { s.destroy(); done(false); }); s.once('error', () => done(true)); }), 'server stop');
 }
 async function until(check, label, ms = 30000) {
   for (const started = Date.now(); Date.now() - started < ms;) {
@@ -54,6 +56,17 @@ async function until(check, label, ms = 30000) {
     await new Promise((done) => setTimeout(done, 200));
   }
   assert.fail(`timed out: ${label}`);
+}
+
+const git = (...args) => spawnSync('git', ['-C', join(root, 'repository'), '-c', 'user.name=Test', '-c', 'user.email=test@example.invalid', ...args], { encoding: 'utf8' }).stdout.trim();
+// How many posts hold a text.
+const copies = (text) => git('grep', '-l', text, 'HEAD', '--', 'records/posts').split('\n').filter(Boolean).length;
+// The fixture's operator tags a thread as a toy's.
+let labels = 0;
+function chooseThread(slug, thread = 'root-001') {
+  const id = `thread-label-2026120100000${labels}-0000000${labels++}`;
+  writeFileSync(join(root, 'repository/records/thread-labels', `${id}.txt`), `Record-ID: ${id}\nCreated-At: 2026-12-01T00:00:0${labels}Z\nThread-ID: ${thread}\nOperation: add\nLabels: toy-${slug}\nAuthor-Identity-ID: openpgp:0168ff20eb09c3ea6193bd3c92a73aa7d20a0954\n\n`);
+  git('add', '.'); git('commit', '-qm', id);
 }
 
 const failures = [];
@@ -150,7 +163,7 @@ try {
             .filter((style) => style.content !== 'none' && style.display !== 'none').length;
           return {
             fills: [box.left, box.top, box.right, box.bottom].join() === [0, 0, innerWidth, innerHeight].join(),
-            corners: [[90, 70], [innerWidth - 2, 2], [2, innerHeight - 2], [innerWidth - 2, innerHeight - 2]].every(([x, y]) => document.elementFromPoint(x, y) === frame),
+            corners: [[90, 112], [innerWidth - 2, 2], [2, innerHeight - 2], [innerWidth - 2, innerHeight - 2]].every(([x, y]) => document.elementFromPoint(x, y) === frame),
             close: close.contains(document.elementFromPoint(at.left + at.width / 2, at.top + at.height / 2)) && at.width >= 44 && at.height >= 44 && at.right <= 80 && at.bottom <= 60,
             clean: drawn === 0,
           };
@@ -167,7 +180,12 @@ try {
   await check('a toy goes on from where it was left, and reaches only its own state', async () => {
     const context = await browser.newContext({ serviceWorkers: 'block' });
     const page = await context.newPage();
-    const open = async (slug) => { await page.goto(`${base}/toys/${slug}/`); return toyFrame(page); };
+    const open = async (slug) => {
+      await page.goto(`${base}/toys/${slug}/`);
+      const frame = await toyFrame(page);
+      await until(() => frame.evaluate(() => window.toyState !== undefined).catch(() => false), 'toy document');
+      return frame;
+    };
     const state = (frame) => frame.evaluate(() => window.toyState);
     const send = (frame, message) => frame.evaluate((value) => parent.postMessage(value, '*'), message);
     const text = 'place 7 </script><script>window.broken = 1</script> \u2028 "\\ é';
@@ -204,7 +222,7 @@ try {
       await page.goto(`${base}/toys/`);
       await page.evaluate(() => localStorage.setItem(window.forumBrowserRuntime.openBesideStorageKey, 'on'));
       await page.reload();
-      await page.locator('[data-toy="spinner"] a').click();
+      await page.locator('[data-toy="spinner"] .tool-launcher-button').click();
       await page.waitForURL(`${base}/toys/spinner/`);
       await toyFrame(page);
       await context.close();
@@ -240,6 +258,125 @@ try {
     }
     await context.close();
   });
+
+  await check('a toy with no thread has no button for writing', async () => {
+    const context = await browser.newContext({ serviceWorkers: 'block' });
+    const page = await context.newPage();
+    await page.goto(`${base}/toys/spinner/`);
+    await toyFrame(page);
+    assert.equal(await page.locator('[data-toy-write], [data-toy-panel]').count(), 0);
+    await context.close();
+  });
+
+  chooseThread('spinner'); chooseThread('probe');
+  for (const guestKeys of ['true', 'false']) {
+    await check(`write about a toy without leaving it (automatic guest keys ${guestKeys})`, async () => {
+      await start({ FORUM_AUTOMATIC_GUEST_KEYPAIR_ENABLED: guestKeys });
+      const context = await browser.newContext({ serviceWorkers: 'block', viewport: { width: 375, height: 550 } });
+      const page = await context.newPage();
+      const wish = (name) => `wish-${name}-${guestKeys}`;
+      await page.goto(`${base}/toys/spinner/`);
+      const frame = await toyFrame(page);
+      await until(() => frame.evaluate(() => document.readyState === 'complete' && location.href === 'about:srcdoc' && document.body.children.length > 0).catch(() => false), 'toy loaded');
+      await frame.evaluate(() => { window.running = true; });
+      const running = async () => assert.equal(await frame.evaluate(() => window.running).catch(() => 'gone'), true, 'the toy kept running');
+      const panel = page.locator('[data-toy-panel]'), body = panel.locator('textarea'), post = panel.locator('button[type=submit]'), open = page.locator('[data-toy-write]');
+      assert.equal(await panel.isVisible(), false);
+      await open.click();
+      assert.equal(await body.evaluate((field) => field === document.activeElement), true, 'ready to write');
+      const seen = await panel.evaluate((node) => ({ inside: node.getBoundingClientRect().bottom <= innerHeight, size: parseFloat(getComputedStyle(node.querySelector('textarea')).fontSize), post: node.querySelector('button[type=submit]').getBoundingClientRect().bottom }));
+      assert.ok(seen.inside && seen.size >= 16 && seen.post < 290, `box and Post above a phone's keyboard: ${JSON.stringify(seen)}`);
+
+      assert.equal((await panel.innerText()).replace(/\s+/g, ' ').trim(), '× Post', 'only the text box, Post and ×');
+
+      // Pressed at once, before signing has loaded: still sent from here, once.
+      await body.fill(wish('one')); await post.click();
+      await panel.getByText('Posted.').waitFor();
+      assert.equal(copies(wish('one')), 1); assert.equal(await body.inputValue(), ''); await running();
+      assert.match(await panel.getByRole('link', { name: 'See it' }).getAttribute('href'), /^\/threads\/root-001\?created_post_id=[^#]+#post-/);
+      await body.fill(wish('two')); await post.click();
+      await until(() => copies(wish('two')) === 1, 'second post'); await running();
+
+      // Closed and opened, the draft is there.
+      await panel.getByText('Posted.').waitFor();
+      await body.fill(wish('draft'));
+      await panel.getByRole('button', { name: 'Close' }).click();
+      assert.equal(await panel.isVisible(), false);
+      await open.click();
+      assert.equal(await body.inputValue(), wish('draft'));
+
+      // The server doesn't answer: the text stays, with the reason, and Post sends it.
+      await page.route('**/api/**', (route) => route.abort());
+      await post.click();
+      await panel.getByText("Couldn't reach the server. Your text is still here: try again.").waitFor();
+      assert.equal(await body.inputValue(), wish('draft'));
+      await page.unroute('**/api/**');
+      await post.click();
+      await until(() => copies(wish('draft')) === 1, 'sent after a failure'); await panel.getByText('Posted.').waitFor(); await running();
+
+      // Offline: kept in the Outbox, and sent once from here.
+      await body.fill(wish('offline'));
+      await context.setOffline(true); await post.click();
+      await panel.getByText('Saved on this device, not sent.').waitFor();
+      assert.equal(copies(wish('offline')), 0);
+      await context.setOffline(false);
+      await until(() => copies(wish('offline')) > 0, 'sent from the Outbox'); await page.waitForTimeout(1500);
+      assert.equal(copies(wish('offline')), 1); await running();
+
+      await body.fill(wish('kept')); await page.waitForTimeout(600);
+      await page.reload(); await toyFrame(page); await open.click();
+      await until(async () => (await body.inputValue()) === wish('kept'), 'draft after a reload');
+      await body.focus(); await page.keyboard.press('Escape');
+      assert.equal(await panel.isVisible(), false, 'Escape closes it');
+      await context.close();
+    });
+  }
+
+  await check('signing that fails to load keeps the text, says so, and Post tries again', async () => {
+    const context = await browser.newContext({ serviceWorkers: 'block' });
+    const page = await context.newPage();
+    await page.route('**/browser_signing*.js', (route) => route.abort());
+    await start();
+    await page.goto(`${base}/toys/spinner/`); await toyFrame(page);
+    const panel = page.locator('[data-toy-panel]');
+    await page.locator('[data-toy-write]').click();
+    await panel.locator('textarea').fill('wish-late'); await panel.locator('button[type=submit]').click();
+    await panel.getByText("Couldn't post it.").waitFor();
+    assert.equal(await panel.locator('textarea').inputValue(), 'wish-late');
+    await page.unroute('**/browser_signing*.js');
+    await panel.locator('button[type=submit]').click();
+    await panel.getByText('Posted.').waitFor();
+    assert.equal(copies('wish-late'), 1);
+    await context.close();
+  });
+
+  await check('a toy cannot open the panel, read it, or post', async () => {
+    const context = await browser.newContext({ serviceWorkers: 'block' });
+    const page = await context.newPage();
+    await page.goto(`${base}/toys/probe/`);
+    await probed(page);
+    const before = Number(git('rev-list', '--count', 'HEAD'));
+    await page.locator('[data-toy-write]').click();
+    await page.locator('[data-toy-panel] textarea').fill('private words');
+    const reached = await page.frames()[1].evaluate(async () => {
+      const tries = {
+        read: () => parent.document.querySelector('[data-toy-panel] textarea').value,
+        press: () => parent.document.querySelector('[data-toy-panel] button[type=submit]').click(),
+        form: () => { const form = document.createElement('form'); form.method = 'post'; form.action = '/compose/reply'; form.target = '_top'; document.body.append(form); form.submit(); return 'tried'; },
+      };
+      const got = {};
+      for (const [name, run] of Object.entries(tries)) { try { got[name] = String(run()); } catch (error) { got[name] = 'blocked'; } }
+      for (const type of ['forum-reply-posted', 'submit', 'toy-write', 'open']) parent.postMessage({ type, postId: 'x', threadId: 'y' }, '*');
+      return got;
+    });
+    await page.waitForTimeout(1000);
+    assert.deepEqual([reached.read, reached.press], ['blocked', 'blocked']);
+    assert.equal(page.url(), `${base}/toys/probe/`);
+    assert.equal(await page.locator('[data-toy-posted]').textContent(), '');
+    assert.equal(Number(git('rev-list', '--count', 'HEAD')), before, 'nothing was posted');
+    await context.close();
+  });
+
   // Kept for offline. WebKit and Firefox have no installed-app mode here, so `standalone` is set by hand.
   const listedSlugs = async (page) => page.locator('[data-toy]').evaluateAll((items) => items.map((item) => item.dataset.toy));
   const states = async (page) => page.locator('[data-toy]').evaluateAll((items) => Object.fromEntries(items.map((item) => [item.dataset.toy, item.dataset.toyState])));
@@ -281,6 +418,38 @@ try {
       await page.goto(`${base}/toys/probe/`);
       assert.ok(Object.values(await probed(page)).every((result) => result === 'blocked'), 'isolated offline too');
       await start();
+    });
+
+    await check(`${where}: a thread chosen later reaches the saved toy, and a post written with the server gone arrives once`, async () => {
+      const wish = `wish-saved-${installed}`;
+      // The thread changes; the toy's own document must not be fetched again.
+      const thread = installed ? 'root-001' : 'thread-zenmemes-rules';
+      chooseThread('spinner', thread);
+      const fetched = [];
+      context.on('request', (request) => { if (/\/spinner-[0-9a-f]+\/toy\.txt$/.test(request.url()) && request.serviceWorker?.()) fetched.push(request.url()); });
+      await until(async () => {
+        await page.evaluate(() => navigator.serviceWorker.controller.postMessage({ type: 'keep-toys', force: true }));
+        await page.waitForTimeout(1000);
+        return page.evaluate(async (id) => {
+          const cache = await caches.open(window.forumBrowserRuntime.offlineCachePrefix + 'toys');
+          for (const request of await cache.keys()) if (new URL(request.url).pathname === '/toys/spinner/') return (await (await cache.match(request)).text()).includes(`value="${id}"`);
+          return false;
+        }, thread);
+      }, 'saved toy renewed');
+      assert.deepEqual(fetched, []);
+      await stop();
+      await page.goto(`${base}/toys/spinner/`);
+      await toyFrame(page);
+      await page.locator('[data-toy-write]').click();
+      const panel = page.locator('[data-toy-panel]');
+      await panel.locator('textarea').fill(wish);
+      // As a device with no connection says it; the server is gone as well.
+      await context.setOffline(true);
+      await panel.locator('button[type=submit]').click();
+      await panel.getByText('Saved on this device, not sent.').waitFor();
+      await start(); await context.setOffline(false);
+      await until(() => copies(wish) > 0, 'post sent'); await page.waitForTimeout(1500);
+      assert.equal(copies(wish), 1);
     });
 
     await check(`${where}: a toy turned off is dropped, stays off, and comes back`, async () => {

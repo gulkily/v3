@@ -64,8 +64,10 @@
   display: none;
 }
 
-/* Back to the site: an arrow and the site's icon. Its own colours, not the theme's: it sits on the toy. */
-:root .toy-page > a.toy-back {
+/* Back to the site: an arrow and the site's icon; under it, write about the toy.
+   Their own colours, not the theme's: they sit on the toy. */
+:root .toy-page > a.toy-back,
+:root .toy-page > button.toy-write {
   position: fixed;
   top: 0.5rem;
   left: 0.5rem;
@@ -101,8 +103,17 @@
   border-radius: 7px;
 }
 
+:root .toy-page > button.toy-write {
+  top: calc(0.5rem + 50px);
+  min-height: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
 :root .toy-page > a.toy-back:hover,
-:root .toy-page > a.toy-back:focus-visible {
+:root .toy-page > a.toy-back:focus-visible,
+:root .toy-page > button.toy-write:hover,
+:root .toy-page > button.toy-write:focus-visible {
   background: rgba(0, 0, 0, 0.8);
   color: #fff;
 }
@@ -114,4 +125,77 @@
 
 .toy-problem p:first-child {
   margin-top: 0;
+}
+
+/* The panel for writing about the toy. Beside the buttons on a wide window; on a phone it takes the
+   top, so the keyboard never covers it. */
+:root .toy-stage > .card.toy-panel {
+  position: fixed !important;
+  top: 0.5rem;
+  left: 78px;
+  z-index: 101;
+  box-sizing: border-box;
+  width: 22rem !important;
+  max-width: calc(100vw - 86px) !important;
+  max-height: calc(100% - 1rem);
+  margin: 0 !important;
+  padding: 0.75rem !important;
+  overflow: auto;
+  overscroll-behavior: contain;
+  transform: none !important;
+  animation: none !important;
+  background: linear-gradient(var(--panel), var(--panel)), var(--page-bg, Canvas) !important;
+}
+
+:root .toy-stage > .card.toy-panel[hidden] {
+  display: none;
+}
+
+@media (max-width: 639px) {
+  :root .toy-stage > .card.toy-panel {
+    right: 0.5rem;
+    left: 0.5rem;
+    width: auto !important;
+    max-width: none !important;
+  }
+}
+
+:root .toy-panel > p {
+  margin: 0 40px 0.5rem 0;
+}
+
+:root .toy-panel > p.toy-posted {
+  margin: 0.5rem 0 0;
+}
+
+:root .toy-panel > .toy-posted:empty {
+  display: none;
+}
+
+:root .toy-panel button.toy-panel-close {
+  float: right;
+  width: 44px;
+  height: 44px;
+  min-height: 0;
+  margin: -0.4rem -0.6rem 0 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: inherit;
+  font: 400 28px/44px Arial, sans-serif;
+  text-shadow: none;
+  cursor: pointer;
+}
+
+/* Below 16px an iPhone zooms the page when someone writes. */
+:root .toy-panel textarea,
+:root .toy-panel input[type="text"] {
+  font-size: 16px;
+}
+
+:root .toy-panel textarea[name="body"] {
+  width: calc(100% - 40px);
+  height: 6rem;
+  min-height: 4rem;
 }

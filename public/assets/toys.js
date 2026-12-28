@@ -193,3 +193,101 @@
   window.addEventListener("online", function () { if (!problem.hidden) play(); });
   play();
 })();
+
+// A toy's own page, for a toy with a thread: the panel for writing in it. It is the site's own reply
+// form, outside the frame; opening it, posting and closing it never touch the toy.
+(function () {
+  "use strict";
+  var panel = document.querySelector("[data-toy-panel]");
+  var toggle = document.querySelector("[data-toy-write]");
+  if (!panel || !toggle) return;
+  var form = panel.querySelector("form");
+  var body = form.querySelector("textarea[name='body']");
+  var status = panel.querySelector("[data-role='compose-identity-status']");
+  var posted = panel.querySelector("[data-toy-posted]");
+  var LIMIT_MS = 30000;
+  var ready = false;
+  var preparing = null;
+  var waiting = false;
+
+  // Signing loads when the panel opens. Without it the form would post by leaving the page.
+  function prepare() {
+    if (ready) return Promise.resolve();
+    if (preparing) return preparing;
+    var startedAt = Date.now();
+    var timer = 0;
+    preparing = Promise.race([
+      window.ForumLazyComposeSigning.load(),
+      new Promise(function (resolve, reject) {
+        timer = window.setTimeout(function () { reject(new Error("No answer after " + LIMIT_MS + " ms")); }, LIMIT_MS);
+      }),
+    ]).then(function () {
+      if (!window.ForumBrowserSigning || typeof window.ForumBrowserSigning.init !== "function") throw new Error("Signing did not start.");
+      ready = true;
+    }).catch(function (error) {
+      error.waited = Date.now() - startedAt;
+      throw error;
+    }).finally(function () {
+      window.clearTimeout(timer);
+      preparing = null;
+    });
+    return preparing;
+  }
+
+  function clearProblem() {
+    if (window.ForumFailureDetails) window.ForumFailureDetails.clear(status);
+    status.hidden = true;
+    status.textContent = "";
+  }
+
+  // Post pressed before signing is ready: held, then sent, or the text stays with the reason.
+  panel.addEventListener("submit", function (event) {
+    if (ready) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    if (waiting) return;
+    waiting = true;
+    var button = event.submitter;
+    if (button) button.disabled = true;
+    clearProblem();
+    prepare().then(function () {
+      if (button) button.disabled = false;
+      form.requestSubmit(button || undefined);
+    }, function (error) {
+      if (button) button.disabled = false;
+      status.hidden = false;
+      status.textContent = "Couldn't post it. Your text is still here: try again.";
+      if (window.ForumFailureDetails) window.ForumFailureDetails.show(status, error, { step: "toy panel signing", waited: error.waited + " ms" });
+    }).then(function () { waiting = false; });
+  }, true);
+
+  form.addEventListener("forum-reply-posted", function (event) {
+    event.preventDefault(); // stay: going to the post would end the toy
+    var link = document.createElement("a");
+    link.href = "/threads/" + encodeURIComponent(event.detail.threadId) + "?created_post_id=" + encodeURIComponent(event.detail.postId) + "#post-" + encodeURIComponent(event.detail.postId);
+    link.textContent = "See it";
+    posted.replaceChildren("Posted. ", link);
+  });
+
+  body.addEventListener("input", function (event) {
+    if (body.value !== "" && event.isTrusted) posted.replaceChildren();
+  });
+
+  function show(open) {
+    panel.hidden = !open;
+    toggle.setAttribute("aria-expanded", String(open));
+    if (open) {
+      body.focus({ preventScroll: true });
+      prepare().catch(function () { /* said when Post is pressed */ });
+    } else {
+      posted.replaceChildren();
+      toggle.focus({ preventScroll: true });
+    }
+  }
+
+  toggle.addEventListener("click", function () { show(panel.hidden); });
+  panel.querySelector("[data-toy-panel-close]").addEventListener("click", function () { show(false); });
+  panel.addEventListener("keydown", function (event) {
+    if (event.key === "Escape" && !event.defaultPrevented) show(false);
+  });
+})();

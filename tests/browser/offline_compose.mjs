@@ -125,6 +125,7 @@ try {
     // Ilya's check, New post: from the board, then reconnect on the same page.
     await page.goto(base + '/');
     await body(page).focus();
+    await signingReady(page); // "Add location" settles with the scripts that focusing loads.
     const onlineBoard = await controls(page);
     await context.setOffline(true);
     // On a phone New post sits in the sliding bottom bar; activate whichever link is shown.
@@ -155,9 +156,12 @@ try {
   await body(page).fill(dropped);
   await page.route('**/api/**', (route) => route.request().method() === 'POST' ? route.abort('failed') : route.fallback());
   await post(page);
-  await until(async () => (await status(page)).includes("Couldn't reach the server"), 'dropped request reported');
+  // The reply stays on the page as its own card, with Retry (reply_continuation.js).
+  const failed = page.locator('[data-reply-state="failed"]');
+  await failed.waitFor();
+  assert.match(await failed.innerText(), new RegExp(dropped), 'text kept after a dropped request');
+  assert.equal(await failed.getByRole('button', { name: 'Retry', exact: true }).count(), 1, 'dropped reply can be retried');
   await page.unroute('**/api/**');
-  assert.equal(await body(page).inputValue(), dropped, 'text kept after a dropped request');
   const outbox = await context.newPage();
   await outbox.goto(base + '/tools/outbox/');
   await outbox.waitForTimeout(1500);

@@ -608,8 +608,8 @@ function toyDocument(html) {
 }
 
 function listedToys(html) {
-  return [...html.matchAll(/ data-toy="([a-z][a-z0-9-]*)" data-toy-document="([^"]+)" data-toy-icon="([^"]+)"/g)]
-    .map((match) => ({ slug: match[1], document: match[2], icon: match[3] }));
+  return [...html.matchAll(/ data-toy="([a-z][a-z0-9-]*)" data-toy-document="([^"]+)" data-toy-icon="([^"]+)" data-toy-thread="([^"]*)"/g)]
+    .map((match) => ({ slug: match[1], document: match[2], icon: match[3], thread: match[4] }));
 }
 
 async function toysOff() {
@@ -663,20 +663,27 @@ async function saveToyFile(cache, address) {
   await cache.put(cacheKey(address), response);
 }
 
-// The page changes with the site's version; the document only with the toy.
+// What the panel for writing about a toy loads when it opens. The toy plays without it.
+function toyWritingFiles(html) {
+  return pageAssets((html.match(/<link itemprop="toy-writing" [^>]*>/g) || []).join(""));
+}
+
+// The page changes with the site's version and the toy's thread; the document only with the toy.
 async function saveToy(cache, toy, version) {
-  const as = version + " " + toy.document;
+  const as = version + " " + toy.document + " " + toy.thread;
   const kept = await keptToyPage(toy.slug);
-  if (kept && kept.headers.get(TOY_KEPT_AS) === as) return;
+  if (kept && kept.headers.get(TOY_KEPT_AS) === as) return keepAssets(toyWritingFiles(await kept.text()));
   const page = await fetchOfflineResource(TOYS_URL + toy.slug + "/", "toy page");
   const html = await page.text();
   if (toyDocument(html) !== toy.document) throw new Error("The toy changed while it was being saved.");
-  await keepAssets(pageAssets(html));
+  const writing = toyWritingFiles(html);
+  await keepAssets(pageAssets(html).filter((url) => !writing.includes(url)));
   await saveToyFile(cache, toy.document);
   const headers = new Headers(page.headers);
   headers.set(TOY_KEPT_AS, as);
   await cache.put(toyPageKey(toy.slug), new Response(html, { status: page.status, statusText: page.statusText, headers }));
   await forgetToy(cache, toy.slug, toy.document);
+  await keepAssets(writing);
 }
 
 // Saves every toy the site lists and the reader hasn't turned off; drops the ones no longer listed.
