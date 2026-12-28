@@ -1,4 +1,4 @@
-> **Feature plan:** [Step 1](./meditate_first_paint_step1_solution_assessment.md) · [Step 2](./meditate_first_paint_step2_feature_description.md) · Step 3 · Step 4 (not written)
+> **Feature plan:** [Step 1](./meditate_first_paint_step1_solution_assessment.md) · [Step 2](./meditate_first_paint_step2_feature_description.md) · [Step 3](./meditate_first_paint_step3_development_plan.md) · Step 4 (not written)
 
 # Step 1: Solution Assessment — "Meditate…" paints first
 
