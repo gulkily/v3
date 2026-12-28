@@ -1,10 +1,10 @@
-> **Feature plan:** [Step 1](./toy_discuss_step1_solution_assessment.md)
+> **Feature plan:** [Step 1](./toy_discuss_step1_solution_assessment.md) · [Step 2](./toy_discuss_step2_feature_description.md)
 
 Debug mode: disabled
 Effort study: `v3/toy_discuss` (standing P2 enrollment) · [ledger](../effort_ledger/toy_discuss.md)
 Extended estimates: enabled
 
-Status: Step 1 awaiting approval (2026-12-28)
+Status: Step 1 approved 2026-12-28 (Option B)
 
 Feedback item: PF-20261226-F02
 
@@ -95,3 +95,7 @@ Toy pack (the clear corner, the new button), site-chosen thread (used for toys),
 Step 1 handoff, 2026-12-28 UTC, single exposed Claude rater. Scope v1, recommended Option B. Starting revision `fb80410`; reference R1, protocol P2. Pristine intake missing: the toy pages and the chosen-thread code were read before rating. Options A 0.20, B 0.45, C 0.60, non-additive.
 
 *— Claude · 2026-12-28 UTC · Model: claude-opus-5-6*
+
+## Approval
+
+2026-12-28: Ilya replied "i agree with option b, approved step 1, please continue to step 2." He didn't change the three assumptions under Questions; Step 2 carries them forward.
