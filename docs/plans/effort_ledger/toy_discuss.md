@@ -2,7 +2,7 @@
 
 | Stable cycle ID | Status | Scope / reference / protocol | Projected total | Canonical checkpoints | Parent / acceptance |
 | --- | --- | --- | --- | --- | --- |
-| `v3/toy_discuss` | Step 3 awaiting approval | v1 / R1 / P2 | 0.55 | [record](../toy_discuss/toy_discuss_step1_solution_assessment.md#study-checkpoint) | Follows `v3/toy_packs` |
+| `v3/toy_discuss` | Step 3 approved | v1 / R1 / P2 | 0.55 | [record](../toy_discuss/toy_discuss_step1_solution_assessment.md#study-checkpoint) | Follows `v3/toy_packs` |
 
 2026-12-28: Step 1 handoff **0.45** (Option B). Single exposed Claude rater; pristine intake missing.
 

@@ -1,4 +1,4 @@
-> **Feature plan:** [Step 1](./toy_discuss_step1_solution_assessment.md) · [Step 2](./toy_discuss_step2_feature_description.md) · [Step 3](./toy_discuss_step3_development_plan.md)
+> **Feature plan:** [Step 1](./toy_discuss_step1_solution_assessment.md) · [Step 2](./toy_discuss_step2_feature_description.md) · [Step 3](./toy_discuss_step3_development_plan.md) · [Step 4](./toy_discuss_step4_implementation_summary.md)
 
 Debug mode: disabled
 Effort study: `v3/toy_discuss` (standing P2 enrollment) · [ledger](../effort_ledger/toy_discuss.md)

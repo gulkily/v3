@@ -1,10 +1,10 @@
-> **Feature plan:** [Step 1](./toy_discuss_step1_solution_assessment.md) · [Step 2](./toy_discuss_step2_feature_description.md) · [Step 3](./toy_discuss_step3_development_plan.md)
+> **Feature plan:** [Step 1](./toy_discuss_step1_solution_assessment.md) · [Step 2](./toy_discuss_step2_feature_description.md) · [Step 3](./toy_discuss_step3_development_plan.md) · [Step 4](./toy_discuss_step4_implementation_summary.md)
 
 Debug mode: disabled
 Effort study: `v3/toy_discuss` (standing P2 enrollment) · [ledger](../effort_ledger/toy_discuss.md)
 Extended estimates: enabled
 
-Status: Step 3 awaiting approval (2026-12-28). Step 2 approved 2026-12-28, commit `cef8576be`.
+Status: Step 3 approved 2026-12-28. Step 2 approved 2026-12-28, commit `cef8576be`.
 
 Feedback item: PF-20261226-F02
 
@@ -144,3 +144,7 @@ Extended: toy pack, site-chosen thread, shared composer. None new.
 Step 3 handoff, 2026-12-28 UTC, single exposed Claude rater. Scope v1/B. Starting revision `cef8576be`; R1/P2. Projected total 0.50 → **0.55** (new understanding: signing files for a saved toy, and Post held until signing is ready). Stage estimates are judged separately and don't add up to the total.
 
 *— Claude · 2026-12-28 UTC · Model: claude-opus-5-6*
+
+## Approval
+
+2026-12-28: Ilya replied "approved step 3", to a request to build stages 1 to 6 on a branch and open a PR.
