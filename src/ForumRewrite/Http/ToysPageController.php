@@ -21,7 +21,6 @@ final class ToysPageController
         '/assets/outbox_storage.js',
         '/assets/outbox_compose.js',
         '/assets/outbox_sender.js',
-        '/assets/compose_choose_name.js',
     ];
     private const SIGNING_FILES = ['/assets/openpgp_loader.js', '/assets/openpgp.min.js', '/assets/reply_continuation.js', '/assets/browser_signing.js'];
 

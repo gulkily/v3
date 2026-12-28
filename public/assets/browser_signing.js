@@ -4703,7 +4703,9 @@
         // A post that may have reached the server is never queued again (that could publish it twice); say what happened instead.
         const status = isConnectionFailure(error)
           ? {
-            message: "Couldn't reach the server. Your text is still here: try again, or Save to Outbox to send it later.",
+            message: form.querySelector('[data-action="save-compose-outbox"]')
+              ? "Couldn't reach the server. Your text is still here: try again, or Save to Outbox to send it later."
+              : "Couldn't reach the server. Your text is still here: try again.",
             technicalDetails: statusFromError(error, "").technicalDetails || (error && error.message) || "",
           }
           : statusFromError(error, "Unable to prepare your browser identity. Use /account/key/ manually.");

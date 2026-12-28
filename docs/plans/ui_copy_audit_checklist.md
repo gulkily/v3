@@ -1056,3 +1056,8 @@ Verification: focused server tests and Chromium page flows are recorded by stage
 - [x] The welcome's intro drops "First steps:" ("This v3 board is running. First steps:" → "This v3 board is running."), and the separate "More to try" card with its heading goes; its links join "Go to the board" in the welcome card's footer. The numbered list already says these are steps. Part of the "Tidied list" restyle Ilya chose from the design mockups ("I like tidied list the most", then "go ahead and update it").
 - Pattern, for the over-verbalization tally: a label announcing a list that is plainly a list, and a heading over three links.
 - Verification: `BoardListTest`, `FirstOperatorTest`, `tests/browser/first_operator.mjs`; Plain at 1280 and 390 px, dark mode, Console and Word 97. See [record](first_root_bootstrap/first_root_bootstrap_step4_implementation_summary.md#stage-6---tidied-list-welcome).
+
+## Toy panel, less in it — December 28, 2026
+
+- [x] The panel for writing about a toy drops the toy's name, the ··· menu, "Posting as guest", "Choose a name" and "Read the thread (12)". The maintainer: "please remove extra stuff from the posting dialog". Another oververbosity data point. The text box, Post and × stay, and "Posted. See it" after a post.
+- Verification: `tests/browser/toys.mjs` pins what the open panel says; looked at in Gloss, Gloss Dark and Chicago at 1280 and 375 px: open, offline, failed and posted.

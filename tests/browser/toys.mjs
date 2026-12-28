@@ -287,6 +287,8 @@ try {
       const seen = await panel.evaluate((node) => ({ inside: node.getBoundingClientRect().bottom <= innerHeight, size: parseFloat(getComputedStyle(node.querySelector('textarea')).fontSize), post: node.querySelector('button[type=submit]').getBoundingClientRect().bottom }));
       assert.ok(seen.inside && seen.size >= 16 && seen.post < 290, `box and Post above a phone's keyboard: ${JSON.stringify(seen)}`);
 
+      assert.equal((await panel.innerText()).replace(/\s+/g, ' ').trim(), '× Post', 'only the text box, Post and ×');
+
       // Pressed at once, before signing has loaded: still sent from here, once.
       await body.fill(wish('one')); await post.click();
       await panel.getByText('Posted.').waitFor();
@@ -306,7 +308,7 @@ try {
       // The server doesn't answer: the text stays, with the reason, and Post sends it.
       await page.route('**/api/**', (route) => route.abort());
       await post.click();
-      await panel.getByText("Couldn't reach the server").waitFor();
+      await panel.getByText("Couldn't reach the server. Your text is still here: try again.").waitFor();
       assert.equal(await body.inputValue(), wish('draft'));
       await page.unroute('**/api/**');
       await post.click();
@@ -324,7 +326,7 @@ try {
       await body.fill(wish('kept')); await page.waitForTimeout(600);
       await page.reload(); await toyFrame(page); await open.click();
       await until(async () => (await body.inputValue()) === wish('kept'), 'draft after a reload');
-      await panel.getByRole('button', { name: 'Close' }).focus(); await page.keyboard.press('Escape');
+      await body.focus(); await page.keyboard.press('Escape');
       assert.equal(await panel.isVisible(), false, 'Escape closes it');
       await context.close();
     });

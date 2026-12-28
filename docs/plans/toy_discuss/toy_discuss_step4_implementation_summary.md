@@ -101,6 +101,12 @@ Entry projection, 2026-12-28 UTC: 0.55 reaffirmed from Step 3. Stage scopes and 
 
 - Not started. After the merge and a deploy, an operator starts the train set's thread. Then Ilya writes from the train set on his iPhone SE, online and in airplane mode. Until then, the box and Post staying above a real iPhone keyboard is unverified.
 
+## Correction, 2026-12-28 - Less in the panel
+
+- The maintainer asked for less in the panel: "please remove extra stuff from the posting dialog". Gone: the toy's name, the ··· menu, "Posting as guest", "Choose a name" and "Read the thread (12)". Left: the text box, Post and ×, and "Posted. See it" after a post. This replaces what Stage 4 describes.
+- Without the menu there is no Save to Outbox, Discard draft, Add location or attachment here. When the server can't be reached, the message no longer names Save to Outbox. A post written offline still waits in the Outbox by itself.
+- Someone who wants a name chooses it elsewhere on the site first.
+
 ## Cycle assessment
 
 Retrospective, stages 1 to 6: **0.55** for the planned scope, against 0.55 projected, plus 0.10 for repairs to checks that already failed on `main`. Single exposed Claude rater; maintainer judgment pending.

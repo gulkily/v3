@@ -73,6 +73,11 @@ HTML;
     </details>
 <?php $composerOptions = (string) ob_get_clean(); ?>
 <?php
+// A placement may be only the text and Post (a toy's panel): no ··· menu, so nothing to attach; no guest line, no Options.
+$composerBodyOnly = (bool) ($composerBodyOnly ?? false);
+if ($composerBodyOnly) {
+    $composerShowOptions = $imageContentEnabled = $audioContentEnabled = $postLocationEnabled = false;
+}
 // A placement may leave Options out (the pledge form: a note has no format or theme to choose);
 // the post is then plain, as an unticked Markdown box would make it.
 if (!($composerShowOptions ?? true)) {
@@ -122,16 +127,17 @@ if (!($composerShowOptions ?? true)) {
           <div class="meta" data-role="post-location-why">Adding a location needs JavaScript.</div>
         </details>
 <?php endif; ?>
-<?php if ($composerShowAnonymous ?? true): // it is sent as a plain form, so it always leaves the page ?>
         <button type="submit" data-action="submit-anonymous-compose"><?= $e($composerAnonymousLabel) ?></button>
-<?php endif; ?>
         <button type="button" data-action="save-compose-outbox" disabled>Save to Outbox</button>
 <?= $composerMenuExtra ?>
         <button type="button" class="compose-clear-button" data-action="clear-compose-fields">Discard draft</button>
 <?php $composerMenuItems = (string) ob_get_clean(); ?>
+<?php if (!$composerBodyOnly): ?>
 <?= $partial('partials/compose_action_menu.php', ['composeActionMenuItems' => $composerMenuItems]) ?>
+<?php endif; ?>
   </div>
-<?php if ($composeChooseNameEnabled ?? true): ?>
+<?php if ($composerBodyOnly): ?>
+<?php elseif ($composeChooseNameEnabled ?? true): ?>
   <p class="meta compose-guest-note">Posting as guest · <a href="/account/key/#choose-name" data-action="compose-choose-name">Choose a name</a></p>
 <?php else: ?>
   <p class="meta compose-guest-note">Posting as guest</p>

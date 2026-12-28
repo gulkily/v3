@@ -29,9 +29,8 @@
     </div>
   </article>
 <?php if ($thread !== null): ?>
-<?php $threadAddress = '/threads/' . rawurlencode($thread['id']); ?>
   <section class="card toy-panel" id="toy-panel" aria-label="<?= $e($name) ?>" data-toy-panel data-compose-root data-unicode-authored-text="<?= $unicodeAuthoredTextEnabled ? '1' : '0' ?>" data-emoji-authored-text="<?= $emojiAuthoredTextEnabled ? '1' : '0' ?>" hidden>
-    <p class="toy-panel-head"><strong><?= $e($name) ?></strong> <button type="button" class="toy-panel-close" data-toy-panel-close aria-label="Close">&times;</button></p>
+    <button type="button" class="toy-panel-close" data-toy-panel-close aria-label="Close">&times;</button>
     <p class="meta" data-role="compose-identity-status" hidden></p>
 <?= $partial('partials/reply_form.php', [
     'threadId' => $thread['id'],
@@ -41,11 +40,9 @@
     'bodyRows' => 4,
     'bodyPlaceholder' => 'What would you like more of?',
     'submitLabel' => 'Post',
-    'composerShowAnonymous' => false,
-    'composerShowOptions' => false,
+    'composerBodyOnly' => true,
 ]) ?>
     <p class="toy-posted" role="status" data-toy-posted></p>
-    <p class="toy-panel-thread"><a href="<?= $e($threadAddress) ?>">Read the thread<span data-toy-replies="<?= $thread['replies'] ?>"><?= $thread['replies'] > 0 ? ' (' . $thread['replies'] . ')' : '' ?></span></a></p>
   </section>
 <?php foreach ($writingFiles as $writingFile): // fetched when the panel opens; named here so the worker keeps them with a saved toy ?>
   <link itemprop="toy-writing" href="<?= $e($writingFile) ?>">

@@ -205,7 +205,6 @@
   var body = form.querySelector("textarea[name='body']");
   var status = panel.querySelector("[data-role='compose-identity-status']");
   var posted = panel.querySelector("[data-toy-posted]");
-  var count = panel.querySelector("[data-toy-replies]");
   var LIMIT_MS = 30000;
   var ready = false;
   var preparing = null;
@@ -268,9 +267,6 @@
     link.href = "/threads/" + encodeURIComponent(event.detail.threadId) + "?created_post_id=" + encodeURIComponent(event.detail.postId) + "#post-" + encodeURIComponent(event.detail.postId);
     link.textContent = "See it";
     posted.replaceChildren("Posted. ", link);
-    var replies = Number(count.getAttribute("data-toy-replies")) + 1;
-    count.setAttribute("data-toy-replies", String(replies));
-    count.textContent = " (" + replies + ")";
   });
 
   body.addEventListener("input", function (event) {
@@ -292,6 +288,6 @@
   toggle.addEventListener("click", function () { show(panel.hidden); });
   panel.querySelector("[data-toy-panel-close]").addEventListener("click", function () { show(false); });
   panel.addEventListener("keydown", function (event) {
-    if (event.key === "Escape" && !event.defaultPrevented && !panel.querySelector("details[open], [data-compose-choose-name]")) show(false);
+    if (event.key === "Escape" && !event.defaultPrevented) show(false);
   });
 })();
