@@ -466,8 +466,16 @@ final class RouteServices
         );
     }
 
+    private function fastmodDatabaseEnabled(): bool
+    {
+        return $this->featureFlags->isEnabled(FeatureFlagRegistry::FASTMOD_DATABASE_ENABLED);
+    }
+
     public function enqueueFastScoreForPublishedPost(string $postId, bool $newLocalPost = false): void
     {
+        if (!$this->fastmodDatabaseEnabled()) {
+            return;
+        }
         $privateConfig = PrivateConfig::load($this->projectRoot);
         $config = FastScoringConfig::fromPrivateConfig($privateConfig);
         if (!$config->enabled || !$config->automaticEnqueue) {
@@ -513,6 +521,9 @@ final class RouteServices
      */
     public function latestLocalScoreForPost(array $post): ?array
     {
+        if (!$this->fastmodDatabaseEnabled()) {
+            return null;
+        }
         try {
             $scorePath = FastScoreDatabaseConfig::path($this->projectRoot, PrivateConfig::load($this->projectRoot));
             $scores = \ForumRewrite\Scoring\LocalMetaScores::readOnly($scorePath);
@@ -543,12 +554,15 @@ final class RouteServices
             }
         }
         return ['localReport' => $report === null ? null : \ForumRewrite\Scoring\LocalMetaFiles::parseReport($report),
-            'localTasks' => $tasks, 'canRetrain' => $this->securityReviewAllowed()];
+            'localTasks' => $tasks, 'canRetrain' => $this->fastmodDatabaseEnabled() && $this->securityReviewAllowed()];
     }
 
     /** @return array<string, mixed> the queued (or already queued) training task */
     public function queueLocalMetaTrain(): array
     {
+        if (!$this->fastmodDatabaseEnabled()) {
+            throw new RuntimeException(FastScoreDatabaseConfig::OFF_MESSAGE);
+        }
         $queuePath = TaskQueueDatabaseConfig::path($this->projectRoot);
         $directory = dirname($queuePath);
         if (!is_dir($directory) && !mkdir($directory, 0700, true) && !is_dir($directory)) {
@@ -561,7 +575,7 @@ final class RouteServices
     public function latestFastScoreForPost(array $post): ?array
     {
         $postId = trim((string) ($post['post_id'] ?? ''));
-        if ($postId === '') {
+        if ($postId === '' || !$this->fastmodDatabaseEnabled()) {
             return null;
         }
 

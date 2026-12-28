@@ -12,7 +12,7 @@ use RuntimeException;
 /** Shared compatibility rules for previews and recovered imports; never calls a provider. */
 final class FastmodScoreImport
 {
-    public function __construct(private readonly string $projectRoot) {}
+    public function __construct(private readonly string $projectRoot, private readonly ?string $repositoryRoot = null) {}
 
     public function databasePath(): string
     {
@@ -68,6 +68,7 @@ final class FastmodScoreImport
     {
         $counts = ['imported' => 0, 'existing' => 0, 'duplicate' => 0, 'incompatible' => 0];
         if ($supplement['status'] !== 'valid' || $supplement['rows'] === []) return ['status' => $supplement['status'], 'reason' => $supplement['reason'] ?? '', 'counts' => $counts];
+        if (!FastScoreDatabaseConfig::enabled($this->projectRoot, $this->repositoryRoot)) return ['status' => 'disabled', 'reason' => FastScoreDatabaseConfig::OFF_MESSAGE, 'counts' => $counts];
         $config = FastScoringConfig::fromPrivateConfig(PrivateConfig::load($this->projectRoot));
         $composition = (new FastmodSelection($this->projectRoot))->composition($config);
         // Incompatible supplements must not initialize or migrate a private store.
