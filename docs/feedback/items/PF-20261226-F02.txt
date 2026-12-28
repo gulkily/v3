@@ -13,3 +13,4 @@ Sources:
 
 Notes:
 2026-12-26: filed from a triage of train requests. Needs a staged cycle: the maintainer wants to discuss the design first, with mockups. To settle: whether the discussion is an ordinary thread linked from the toy, who starts it, and where the link goes if a toy fills the window (PF-20261226-F01). Triage: docs/feedback/triage/2026-12-26_trains_proposals.txt.
+2026-12-28: the maintainer asked for a way to write about the train set, all going into one thread. Step 1 with mockups: docs/plans/toy_discuss/toy_discuss_step1_solution_assessment.md, awaiting approval.
