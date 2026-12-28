@@ -42,7 +42,13 @@
   display: inline;
 }
 
+.toys-page .toy-discuss {
+  display: block;
+  margin-top: 0.5rem;
+}
+
 /* Operators only (layout.php marks them before paint); the server checks again. */
+:root:not([data-operator]) .toys-page .toy-start,
 .toys-page .toy-update {
   display: none;
 }

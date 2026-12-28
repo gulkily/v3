@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace ForumRewrite\Http;
 
 use ForumRewrite\ActiveToyPacks;
+use ForumRewrite\ReadModel\ThreadRepository;
 use ForumRewrite\SiteProfileRegistry;
 use ForumRewrite\Support\ByteSize;
+use ForumRewrite\Support\ToyThread;
 use ForumRewrite\View\FaviconRegistry;
 
 /** The Toys page and each toy's own page. Shown only while the Toys flag is on; the router checks it. */
@@ -45,6 +47,15 @@ final class ToysPageController
         return 'data:' . $type . ';base64,' . base64_encode((string) @file_get_contents($this->publicRoot . $path));
     }
 
+    /** @return array{id: string, replies: int}|null the toy's thread, when an operator has chosen one */
+    private function thread(string $slug): ?array
+    {
+        $id = ToyThread::resolve($this->routeServices->repositoryRoot(), $this->routeServices->databasePath(), $slug);
+        $thread = $id === null ? null : ThreadRepository::byId($this->routeServices->pdo(), $id);
+
+        return $thread === null || ($thread['retracted_at'] ?? null) !== null ? null : ['id' => $id, 'replies' => (int) $thread['reply_count']];
+    }
+
     private function index(): string
     {
         $toys = [];
@@ -56,6 +67,8 @@ final class ToysPageController
                 'description' => $toy['description'],
                 'document' => $published['document'],
                 'icon' => $published['icon'],
+                'thread' => $this->thread($slug),
+                'startThread' => ToyThread::startAddress($slug, $toy['name']),
                 'canUpdate' => ActiveToyPacks::isInstalled($toy['pack']),
                 'about' => implode(' · ', [
                     ByteSize::format($published['bytes']),
