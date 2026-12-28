@@ -10,7 +10,7 @@ Extended estimates: disabled
 
 **Cycle estimate: 0.25**
 
-Status: planned; next: build on `feat/toy-update-check`.
+Status: built and verified on `feat/toy-update-check`; next: the maintainer's word on merge and deploy.
 
 Storage changes: none in the read model or records. One small text file, `state/toys.versions.txt`.
 
@@ -59,10 +59,24 @@ Concepts touched: [toy pack](../../concepts/toy_pack.md) (changed).
 
 ## Execution history
 
-Planning commit: pending.
+Planning commit: `356eefc6a`. Built as planned.
+
+## Verification
+
+- `./v3 test --smoke ToyInstallerTest ToysPageTest ToyThreadTest ToyPackTest DeployPageTest`: 562 passed. The full suite was not run.
+- `tests/browser/toy_update.mjs` with the real train set, in Chrome, at 375 and 1280 px: Update is hidden when the site has the newest version; it appears when the check finds one, and Open, the thread link and the switch stay in place; it is there from the start on the next visit; it goes after an update; it shows when the repository doesn't answer, and pressing it says so. The row still passes in every theme.
+- `tests/browser/toys.mjs` in Chrome: passed.
+- The check against the train set's real address on GitHub took 0.2 seconds here.
+- Not checked: production, WebKit and Firefox, a real phone.
+
+## Outcome
+
+Delivered as planned. On the first visit after the deploy nothing is remembered yet, so Update shows once more.
 
 ## Study history
 
 2026-12-28: intake and plan handoff **0.25**, scope v1, starting revision `1439f84`, R1/P2. Single exposed Claude rater: the source was read before rating, so a pristine intake is missing.
+
+2026-12-28: closeout **0.25**, scope v1, unchanged. Maintainer acceptance pending.
 
 *— Claude · 2026-12-28 UTC · Model: claude-opus-5-6*

@@ -1,6 +1,6 @@
 // Run with: node tests/browser/toy_update.mjs   (CHROMIUM_PATH sets another Chromium)
-// An operator updates an installed toy with the button on /toys/, and a failed update says why
-// and leaves the toy alone (docs/concepts/toy_pack.md). SHOTS=<folder> keeps screenshots.
+// An operator sees Update on /toys/ only when a toy's repository has a newer version, and updates
+// the toy with it. A failed update says why and leaves the toy alone (docs/concepts/toy_pack.md). SHOTS=<folder> keeps screenshots.
 // TOY_REPO=<clone> TOY_FROM=<commit> uses a real pack, going from that commit to its HEAD.
 import assert from 'node:assert/strict';
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs';
@@ -79,13 +79,43 @@ try {
   const before = await row.getAttribute('data-toy-document');
   await row.locator('[data-toy-mark="saved"]').waitFor({ timeout: 60000 });
   await shot(page, 'before');
+  // The server's answer to the check the page made on opening. A minute-old one is not used again.
+  const versions = install + '.versions.txt';
+  const forget = () => writeFileSync(versions, readFileSync(versions, 'utf8').replace(/^Checked-At: .*/m, 'Checked-At: 2026-01-01T00:00:00Z'));
+  const checked = async (go) => {
+    const answer = page.waitForResponse((response) => response.url().endsWith('/tools/deploy/') && response.request().postData()?.includes('toys_check'));
+    await go();
+    const response = await answer; await response.finished(); await page.waitForTimeout(100);
+    return response;
+  };
+  const places = () => row.evaluate((node) => ['.tool-launcher-button', '.toy-discuss a', '[data-toy-keep]'].map((selector) => { const box = node.querySelector(selector).getBoundingClientRect(); return [box.left, box.top].map(Math.round).join(); }));
 
+  // Nobody has asked the repository yet, so Update shows, and answers.
   await button.click();
   await page.waitForFunction((node) => /^Up to date$/.test(node.textContent), await status.elementHandle());
 
   if (newest) git('reset', '-q', '--hard', newest);
   else { writeFileSync(join(source, 'note.html'), '<p>two</p>'); const entry = readFileSync(join(source, 'pack.txt'), 'utf8').match(/^Toy: [^|]+\| [^|]+\| (\S+)/m)[1];
     writeFileSync(join(source, entry), readFileSync(join(source, entry), 'utf8') + '<!-- two -->'); git('add', '.'); git('commit', '-qm', 'two'); newest = git('rev-parse', 'HEAD'); }
+  // Current when the page opens, then the check finds the new version: Update appears and nothing else moves.
+  await page.route('**/tools/deploy/', async (route) => { await new Promise((done) => setTimeout(done, 1500)); await route.continue(); });
+  for (const width of [1280, 375]) {
+    forget(); writeFileSync(versions, readFileSync(versions, 'utf8').replace(/^Newest-Commit: .*/m, 'Newest-Commit: ' + installed()));
+    await page.setViewportSize({ width, height: 667 });
+    let was;
+    assert.equal((await checked(async () => {
+      await page.goto(base + '/toys/');
+      await row.locator('[data-toy-mark="saved"]').waitFor();
+      assert.equal(await button.isVisible(), false, 'no newer version known');
+      was = await places();
+      await shot(page, `current-${width}`);
+    })).status(), 200);
+    assert.equal(await button.isVisible(), true, 'found while the page is open');
+    assert.deepEqual(await places(), was, `nothing moved at ${width}`);
+  }
+  await page.unroute('**/tools/deploy/');
+  await page.reload();
+  assert.equal(await button.isVisible(), true, 'known when the page opens');
   await button.click();
   await page.waitForFunction((node) => node.textContent === 'Updated', await status.elementHandle());
   assert.equal(installed(), newest);
@@ -99,12 +129,15 @@ try {
   }, [slug, before], { timeout: 60000 });
   await page.reload();
   assert.notEqual(await row.getAttribute('data-toy-document'), before);
+  assert.equal(await button.isVisible(), false, 'the newest version is installed');
   await page.goto(`${base}/toys/${slug}/`);
   await page.locator('[data-toy-playing]').waitFor({ timeout: 20000 });
 
   // The address stops answering: the toy stays, and Details says what happened.
   renameSync(source, source + '-gone');
-  await page.goto(base + '/toys/');
+  forget();
+  await checked(() => page.goto(base + '/toys/'));
+  assert.equal(await button.isVisible(), true, 'a check that fails shows Update');
   await button.click();
   await page.waitForFunction((node) => node.textContent === "Couldn't update it. Try again.", await status.elementHandle(), { timeout: 60000 });
   await row.locator('.toy-answer details summary').click();

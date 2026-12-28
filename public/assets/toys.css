@@ -121,7 +121,8 @@
 
 /* Operators only (layout.php marks them before paint); the server checks again. */
 :root:not([data-operator]) .toys-page .toy-start,
-:root:not([data-operator]) .toys-page .toy-update {
+:root:not([data-operator]) .toys-page .toy-update,
+.toys-page .toy-update[data-toy-newest] {
   display: none;
 }
 

@@ -41,6 +41,40 @@ final class ToyInstallerTest
         });
     }
 
+    public function testUpdateWaitsOnlyForAVersionThatIsNotInstalledOrNotKnown(): void
+    {
+        $this->withFolder(function (string $root, ToyInstaller $installer): void {
+            $waiting = static fn (): bool => ToyInstaller::updateWaiting(\ForumRewrite\ToyPack::fromFolder($root . '/installed/marbles'));
+            $file = $root . '/installed.versions.txt';
+            $this->pack($root . '/marbles', 'marble');
+            $installer->add($root . '/marbles');
+            assertSame(false, $waiting(), 'just installed');
+            unlink($file);
+            assertSame(true, $waiting(), 'never checked');
+            $installer->check(60);
+            assertSame(false, $waiting());
+
+            $this->commit($root . '/marbles', 'index.html', '<h1>two</h1>');
+            $installer->check(60);
+            assertSame(false, $waiting(), 'a recent answer is used again');
+            $installer->check(0);
+            assertSame(true, $waiting());
+            assertStringContains('<h1>marble</h1>', ActiveToyPacks::toys()['marble']['pack']->document('marble'), 'a check installs nothing');
+            $installer->update('marbles');
+            assertSame(false, $waiting());
+
+            rename($root . '/marbles', $root . '/gone');
+            $installer->check(0);
+            assertSame(true, $waiting(), 'no answer');
+            assertSame(1, preg_match('/^Pack: marbles\nError: .+\nChecked-At: \S+Z\n/', (string) file_get_contents($file)));
+
+            $this->pack($root . '/other', 'glass');
+            $installer->remove('marbles');
+            $installer->add($root . '/other');
+            assertStringNotContains('marbles', (string) file_get_contents($file));
+        });
+    }
+
     public function testABrokenUpdateLeavesTheWorkingToy(): void
     {
         $this->withFolder(function (string $root, ToyInstaller $installer): void {
