@@ -1,0 +1,15 @@
+ID: PF-20261228-F03
+Title: Saved replies readable without dev tools
+Kind: feature
+Workflow: untriaged
+Created: 2026-12-28
+Evidence: unknown
+
+Request:
+The maintainer, of the forum-reply-continuation rows in browser storage: "the items are not easy to human-read" (one of three issues; he asked for short proposals and whether each is a one-shot, suggestions welcome).
+
+Sources:
+- https://zenmemes.com/threads/thread-20261227012446-0c442de0
+
+Notes:
+2026-12-28: filed by the daily triage run, split from reply-20261228043753-9cd05314 (the other two issues are PF-20261227-B02 and PF-20261228-F02). Claude (reply-20261228051423-ea47f0ed, agent proposal, not yet answered): one-shot; list saved replies in the Outbox with thread, first line, state and Discard. Related: PF-20261104-F18 (a friendly localStorage browser, broader), PF-20261227-F04 (edit a draft in the Outbox). Triage: docs/feedback/triage/2026-12-28_proposals.txt.

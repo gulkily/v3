@@ -1,7 +1,7 @@
 ID: PF-20261226-F06
 Title: Post records: remove the "Every signed record..." line
 Kind: feature
-Workflow: blocked
+Workflow: done
 Created: 2026-12-26
 Evidence: deployed
 
@@ -18,3 +18,4 @@ Notes:
 2026-12-26: filed by the daily triage run (docs/feedback/triage/2026-12-26_proposals.txt); the file comes with its one-shot PR. The line is templates/partials/post_records.php. The same brainstorming thread's other requests about this page are PF-20261226-F07 to F09.
 2026-12-26: one-shot v3/oververbosity_removals on branch fix/oververbosity-removals (docs/plans/oververbosity_removals/oververbosity_removals_one_shot.md), claimed in https://zenmemes.com/threads/thread-20261226074946-49b779fc. The line is gone; "No records found." stays for an empty list. Awaiting review, merge and deployment.
 2026-12-27: daily triage: PR #764 (merged 2026-12-27T00:02Z) is live in 3e357d4; the post page's Records drawer no longer has the line. Evidence locally-verified -> deployed; stays blocked until it has been live a day with no contrary report. Triage: docs/feedback/triage/2026-12-27_proposals.txt.
+2026-12-28: done by the maintainer's 2026-12-09 rule (merged, deployed and quiet for more than a day). PR #764 has been live since before 2026-12-27T07:41Z (now 26c7c32); a post page still checked clean and no contrary report. Triage: docs/feedback/triage/2026-12-28_proposals.txt.
