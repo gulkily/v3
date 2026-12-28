@@ -9,7 +9,7 @@ workflow meaning. Missing steps are not reconstructed. Standalone assessments,
 checklists, and proposals remain at the top level or in the collections below.
 
 ## Awaiting review before merge
-- [System status and Backup pages](status_backup_pages/status_backup_pages_step1_solution_assessment.md) — staged, Step 1 approved (Option B): both pages rebuilt from mockups, with an Actions list and a faster System status (PF-20261104-F03). No storage changes.
+- [System status and Backup pages](status_backup_pages/status_backup_pages_step2_feature_description.md) — staged, Step 2 awaiting approval (Option B): both pages rebuilt from mockups, with an Actions list and a faster System status (PF-20261104-F03). No storage changes.
 - [Write about a toy, into its thread](toy_discuss/toy_discuss_step3_development_plan.md) — staged, Step 3 approved (Option B): one thread per toy, and a small button on the toy that writes into it (PF-20261226-F02).
 - [Loading label when a form sends itself](loading_indicator_on_send/loading_indicator_on_send_one_shot.md) — one-shot, 2026-12-27: the composer and the private message form show "Meditate…" while they send and clear it when a send fails (PF-20261227-F03). No storage changes.
 - [Port HN top](port_hn_top/port_hn_top_one_shot.md) — one-shot: a second Hacker News bookmarklet that ports only the top-level comments and up to two replies to each (Dec 2026). No storage changes.
