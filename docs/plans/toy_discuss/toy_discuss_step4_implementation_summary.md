@@ -57,3 +57,17 @@ Entry projection, 2026-12-28 UTC: 0.55 reaffirmed from Step 3. Stage scopes and 
 - Estimate details: original scope 0.08 unchanged; the repairs were not in the plan.
 
 **Retrospective: 0.16** (0.06 for the stage, 0.10 for the repairs)
+
+## Stage 4 - The button and the panel
+
+**Original estimate: 0.15**
+
+- Changes:
+  - A toy with a thread has a second round button. It opens a panel over the toy: its name, the reply form, Post, "Read the thread (12)" and ×. After a post it says "Posted", with a link. Escape closes it too.
+  - Post pressed before signing has loaded waits for it, then sends. If signing doesn't load, the text stays with the reason, and Post tries again. The shared on-demand loader now forgets a file that failed.
+  - The panel leaves out Options (format and thread theme).
+- Verification: `toys.mjs` in Chromium and WebKit, automatic guest keys on and off: posting at once, a second post, closing with a draft, a reload, an unreachable server, the Outbox, and a toy that tries to read the panel, press Post or send a form. Each post was stored once and the toy never restarted. Every state looked at in Gloss, Gloss Dark and Chicago, at 1280 by 800 and 375 by 550. The real train set, in Chromium.
+- Notes: the draft belongs to the thread, so the thread page's reply box shows the same one.
+- Estimate details: original scope unchanged; no revisions.
+
+**Retrospective: 0.14**

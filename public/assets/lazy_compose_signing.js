@@ -22,6 +22,7 @@
         resolve();
       };
       script.onerror = function () {
+        script.remove(); // so the next try loads it, instead of taking it for loaded
         reject(new Error(`Unable to load ${path}`));
       };
       document.head.appendChild(script);
@@ -84,6 +85,12 @@
         : loader)
         .then(function () {
           return appendScript(signingPath);
+        })
+        .then(function () {
+          if (window.ForumBrowserSigning) return;
+          // The page's own tag for it failed to load: drop it, so the next try loads it.
+          document.querySelectorAll(`script[src*="${signingPath}"]`).forEach(function (script) { script.remove(); });
+          throw new Error(`Unable to load ${signingPath}`);
         })
         .then(initializeSigning)
         .catch(function (error) {
