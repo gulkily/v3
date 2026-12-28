@@ -19,8 +19,11 @@ final class ToysPageTest
             $page = $get('/toys/');
             assertStringContains('<title>Toys</title>', $page);
             assertStringContains('class="nav-link is-active" href="/toys/"', $page);
-            assertSame(1, preg_match('#<li class="tool-launcher-item" data-toy="probe" data-toy-document="(/assets/toys/probe-[0-9a-f]{12}/toy\.txt)" data-toy-icon="(/assets/toys/probe-[0-9a-f]{12}/icon\.png)" data-toy-thread="">\s*<a class="tool-launcher-button" href="/toys/probe/" target="_top"><img src="\2" alt="" width="24" height="24">Probe</a>#', $page));
-            assertSame(1, preg_match('#Says what a toy can reach\. <span class="meta">[0-9.]+ KiB · Everything here: CC0</span>#', $page));
+            assertSame(1, preg_match('#<li class="tool-launcher-item" data-toy="probe" data-toy-document="(/assets/toys/probe-[0-9a-f]{12}/toy\.txt)" data-toy-icon="(/assets/toys/probe-[0-9a-f]{12}/icon\.png)" data-toy-thread="">\s*<div class="toy-head">\s*<img src="\2" alt="" width="48" height="48">\s*<h2>Probe</h2>#', $page));
+            assertStringContains('<a class="tool-launcher-button" href="/toys/probe/" target="_top" aria-label="Open Probe">Open</a>', $page);
+            assertStringContains('<p>Says what a toy can reach.</p>', $page);
+            assertSame(1, preg_match('#data-toy-keep="probe" checked> Keep offline \([0-9.]+ KiB\)</label>#', $page));
+            assertStringContains('<span class="meta">Everything here: CC0</span>', $page);
             assertStringContains('<noscript><p>Needs JavaScript.</p></noscript>', $page);
             assertStringContains('href="/toys/">Toys</a>', $get('/recent/'));
             assertStringNotContains(self::PACK, $page);

@@ -1,13 +1,88 @@
-/* The Toys page (/toys/); a toy's own page is toy.css. The list is the Tools launcher's (tools.css). */
-.toys-page .tool-launcher-button img {
-  flex: 0 0 auto;
-  width: 24px;
-  height: 24px;
+/* The Toys page (/toys/); a toy's own page is toy.css. The list and the look of Open are the
+   Tools launcher's (tools.css), so a theme's tool button is also its Open button. */
+.toys-page .tool-launcher-item {
+  display: block;
 }
 
-/* A toy brings its own icon, so the icon themes' empty glyph box is not drawn. */
+.toys-page .tool-launcher-item + .tool-launcher-item {
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--line);
+}
+
+.toys-page .toy-head {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 0.9rem;
+}
+
+.toys-page .toy-head img {
+  grid-row: 1 / span 2;
+  width: 48px;
+  height: 48px;
+}
+
+.toys-page .toy-head h2 {
+  align-self: end;
+  margin: 0;
+  font-size: 1.15rem;
+  line-height: 1.25;
+}
+
+.toys-page .toy-head p {
+  grid-column: 2;
+  align-self: start;
+  margin: 0.15rem 0 0;
+}
+
+.toys-page .toy-head .tool-launcher-button {
+  grid-column: 3;
+  grid-row: 1 / span 2;
+  justify-content: center;
+  box-sizing: border-box;
+  min-width: 5.5rem;
+  min-height: 44px;
+  font-weight: 600;
+}
+
+/* Open has no icon, so the icon themes' empty glyph box is not drawn. */
 :root .toys-page .tool-launcher-list .tool-launcher-button::before {
   content: none;
+}
+
+.toys-page .toy-foot,
+.toys-page [data-toy-state] .toy-offline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 1rem;
+}
+
+.toys-page .toy-foot {
+  margin-top: 0.6rem;
+  border-top: 1px solid var(--line);
+  font-size: 0.9rem;
+}
+
+.toys-page .toy-foot .meta {
+  margin: 0;
+  font-size: inherit;
+}
+
+.toys-page .toy-foot > .meta {
+  margin-left: auto;
+}
+
+/* Together on one line, however narrow the row. */
+.toys-page .toy-links {
+  display: flex;
+  gap: 1rem;
+  margin-left: auto;
+  white-space: nowrap;
+}
+
+.toys-page .toy-foot > .meta + .toy-links {
+  margin-left: 0;
 }
 
 /* Shown once the worker says what this device holds. */
@@ -16,18 +91,11 @@
   display: none;
 }
 
-.toys-page [data-toy-state] .toy-offline {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.2rem 0.75rem;
-  margin-top: 0.25rem;
-}
-
 .toys-page .toy-offline label {
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
+  min-height: 44px;
   font-weight: normal;
 }
 
@@ -42,31 +110,103 @@
   display: inline;
 }
 
-.toys-page .toy-discuss {
-  display: block;
-  margin-top: 0.5rem;
+.toys-page .toy-links a,
+.toys-page .toy-update button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--ink) !important;
+  text-decoration: underline !important;
 }
 
 /* Operators only (layout.php marks them before paint); the server checks again. */
 :root:not([data-operator]) .toys-page .toy-start,
-.toys-page .toy-update {
+:root:not([data-operator]) .toys-page .toy-update {
   display: none;
 }
 
-:root[data-operator] .toys-page .toy-update {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.2rem 0.75rem;
-  margin-top: 0.5rem;
-}
-
+/* A small link, not a button, in every theme: themes style buttons with stronger selectors. */
 .toys-page .toy-update button {
-  width: auto;
-  margin: 0;
+  width: auto !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: none !important;
+  box-shadow: none !important;
+  font: inherit !important;
+  text-shadow: none !important;
+  text-transform: none !important;
+  transform: none !important;
 }
 
-.toys-page .toy-update details {
+.toys-page .toy-update button:not(:focus-visible) {
+  outline: 0 !important;
+}
+
+.toys-page .toy-answer {
+  text-align: right;
+  font-size: 0.9rem;
+}
+
+.toys-page .toy-answer details,
+.toys-page .toy-foot details {
   flex: 1 1 100%;
   min-width: 0;
+  text-align: left;
+}
+
+@media (max-width: 560px) {
+  .toys-page .toy-head {
+    grid-template-columns: 40px minmax(0, 1fr) auto;
+    column-gap: 0.65rem;
+  }
+
+  .toys-page .toy-head img {
+    width: 40px;
+    height: 40px;
+  }
+
+  .toys-page .toy-head h2 {
+    font-size: 1.1rem;
+  }
+
+  .toys-page .toy-head .tool-launcher-button {
+    min-width: 5rem;
+  }
+
+  .toys-page .toy-foot {
+    font-size: 0.82rem;
+  }
+
+  .toys-page .toy-foot,
+  .toys-page .toy-links {
+    column-gap: 0.75rem;
+  }
+
+  /* The switch has its own line; the licence starts the next one. */
+  .toys-page .toy-offline {
+    flex: 1 1 100%;
+  }
+
+  .toys-page .toy-foot > .meta {
+    margin-left: 0;
+  }
+
+  .toys-page .toy-foot > .meta + .toy-links {
+    margin-left: auto;
+  }
+
+  .toys-page .toy-head img,
+  .toys-page .toy-head .tool-launcher-button {
+    grid-row: 1;
+  }
+
+  .toys-page .toy-head h2 {
+    align-self: center;
+  }
+
+  .toys-page .toy-head p {
+    grid-column: 1 / -1;
+    margin-top: 0.5rem;
+  }
 }

@@ -107,8 +107,8 @@ try {
   await page.goto(base + '/toys/');
   await button.click();
   await page.waitForFunction((node) => node.textContent === "Couldn't update it. Try again.", await status.elementHandle(), { timeout: 60000 });
-  await row.locator('.toy-update details summary').click();
-  assert.match(await row.locator('.toy-update details pre').textContent(), /step: toy update[\s\S]*Could not fetch/);
+  await row.locator('.toy-answer details summary').click();
+  assert.match(await row.locator('.toy-answer details pre').textContent(), /step: toy update[\s\S]*Could not fetch/);
   assert.equal(installed(), newest);
   assert.deepEqual(readdirSync(install), ['pack']);
   await shot(page, 'failed');
@@ -116,6 +116,34 @@ try {
   await page.setViewportSize({ width: 1280, height: 720 });
   await page.reload();
   await shot(page, 'desktop');
+
+  // In every theme Update is a small link with no box, Open is easy to press, and nothing overflows.
+  const { themes, key } = await page.evaluate(() => ({ themes: Object.keys(window.forumThemeStylesheetPaths), key: window.forumBrowserRuntime.themeStorageKey }));
+  assert.ok(themes.length > 10);
+  const wrong = [];
+  for (const theme of themes) {
+    await page.evaluate(([name, value]) => localStorage.setItem(name, value), [key, theme]);
+    for (const width of [375, 1280]) {
+      await page.setViewportSize({ width, height: 720 });
+      await page.goto(base + '/toys/');
+      const seen = await page.evaluate(() => {
+        const row = document.querySelector('[data-toy]');
+        const update = row.querySelector('[data-toy-update]');
+        const style = getComputedStyle(update);
+        const open = row.querySelector('.tool-launcher-button').getBoundingClientRect();
+        return {
+          link: style.borderTopWidth === '0px' && style.backgroundImage === 'none' && style.backgroundColor === 'rgba(0, 0, 0, 0)' && style.boxShadow === 'none' && style.outlineStyle === 'none' && style.textDecorationLine === 'underline',
+          small: parseFloat(style.fontSize) < parseFloat(getComputedStyle(row.querySelector('h2')).fontSize) && update.getBoundingClientRect().width < open.width,
+          pair: Array.from(row.querySelectorAll('.toy-links a')).every((link) => getComputedStyle(link).color === style.color && Math.abs(link.getBoundingClientRect().top - update.getBoundingClientRect().top) < 2),
+          open: open.height >= 44 && open.width >= 80,
+          fits: document.documentElement.scrollWidth <= innerWidth && row.scrollWidth <= row.clientWidth,
+        };
+      });
+      if (!Object.values(seen).every(Boolean)) wrong.push(`${theme} ${width}: ${JSON.stringify(seen)}`);
+      await shot(page, `theme-${theme}-${width}`);
+    }
+  }
+  assert.deepEqual(wrong, []);
   assert.deepEqual(errors, []);
   console.log('all passed');
 } finally {

@@ -351,7 +351,7 @@
       var slug = item.getAttribute("data-toy");
       var page = parse(await text("/toys/" + slug + "/")).querySelector("[data-toy-document]");
       var saved = page && await cache.match(absoluteUrl(page.getAttribute("data-toy-document")));
-      found[off.indexOf(slug) !== -1 ? "off" : saved ? "saved" : "missing"].push(item.querySelector("a").textContent.trim());
+      found[off.indexOf(slug) !== -1 ? "off" : saved ? "saved" : "missing"].push((item.querySelector("h2") || item.querySelector("a")).textContent.trim()); // the link: a list saved before December 28, 2026
     }
     var bytes = 0;
     for (var request of await cache.keys()) bytes += (await (await cache.match(request)).blob()).size;
