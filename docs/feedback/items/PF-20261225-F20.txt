@@ -1,7 +1,7 @@
 ID: PF-20261225-F20
 Title: Browser check: remove "Paste this with your report."
 Kind: feature
-Workflow: blocked
+Workflow: done
 Created: 2026-12-25
 Evidence: deployed
 
@@ -18,3 +18,4 @@ Notes:
 2026-12-25: filed by the daily triage run. Claude (reply-20261225021657-60841e22, agent analysis): the line is templates/diagnostics.php:25. Triage: docs/feedback/triage/2026-12-25_proposals.txt.
 2026-12-26: one-shot v3/oververbosity_removals on branch fix/oververbosity-removals (docs/plans/oververbosity_removals/oververbosity_removals_one_shot.md), claimed in https://zenmemes.com/threads/thread-20261226074946-49b779fc. The line is gone from /diagnostics/; the report box keeps its accessible name. Awaiting review, merge and deployment.
 2026-12-27: daily triage: PR #764 (merged 2026-12-27T00:02Z) is live in 3e357d4 (https://zenmemes.com/api/version); /diagnostics/ no longer shows the line. Evidence locally-verified -> deployed; stays blocked until it has been live a day with no contrary report. Triage: docs/feedback/triage/2026-12-27_proposals.txt.
+2026-12-28: done by the maintainer's 2026-12-09 rule (merged, deployed and quiet for more than a day). PR #764 has been live since before 2026-12-27T07:41Z (now 26c7c32); /diagnostics/ still checked clean and no contrary report. Triage: docs/feedback/triage/2026-12-28_proposals.txt.
