@@ -1056,3 +1056,4 @@ and repair its navigation and affected references. See the
 - [ZenMemes calendar starts on Monday](zenmemes_monday_first/zenmemes_monday_first_one_shot.md) — one-shot: the zenmemes profile sets `calendarWeekStart` to Monday; a person's own choice in Preferences still wins.
 - [Events show their date without a calendar emoji](event_calendar_emoji/event_calendar_emoji_one_shot.md) — one-shot: the event block drops the 📅, which an iPhone draws as "JUL 17" (PF-20261225-B09).
 - [Three over-verbose lines removed](oververbosity_removals/oververbosity_removals_one_shot.md) — one-shot: the browser check, the reply mark box and the Records drawer each lose a line the maintainer flagged (PF-20261225-F20, PF-20261226-F05, PF-20261226-F06).
+- [Theme menu flag](theme_menu_flag/theme_menu_flag_one_shot.md) — one-shot: `FORUM_THEME_MENU_ENABLED` takes the theme menu out of the header; Preferences and `/themes/` still choose a theme.
