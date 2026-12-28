@@ -8,7 +8,7 @@ Effort study: `railspike-effort` / `v3/meditate_first_paint`; host ledger [medit
 Extended estimates: enabled. Each figure is that option's whole cycle; do not add them.
 **Cycle estimate: 0.80** (Options B + C)
 Storage changes: none, in every option.
-Status: Step 1 written 2026-12-28, awaiting approval
+Status: Step 1 approved 2026-12-28 ("Approved step 1"): Options B + C; on a tap, the old page stays
 
 ## Original Query
 
@@ -107,11 +107,13 @@ Order of work: the DreamHost test, then B, then C. If DreamHost holds the bytes 
 
 This fits one cycle, and B is a usable slice by itself. None of this makes the page arrive sooner; that stays with the [page serving epic](../page_serving_checklist.md).
 
-## Open question
+## Open question (answered)
 
 "When you tap a link inside the site, should the old page stay with the label over it, or clear at once to only the label?"
 
 Recommended: the old page stays, as today. The label is already instant there, and you can keep reading during a 5 second wait. The early label would then apply only to pages opened from outside the site.
+
+Answer, 2026-12-28: "Stays".
 
 ## Study checkpoint
 
