@@ -8,7 +8,7 @@ Effort study: `railspike-effort` / `v3/meditate_first_paint`; host ledger [medit
 Extended estimates: enabled
 **Cycle estimate: 0.80** (reaffirmed)
 Storage changes: none
-Status: Step 2 written 2026-12-28, awaiting approval
+Status: Step 2 approved 2026-12-28 ("approved step 2")
 Step 1 approval commit: `8b20c9f`
 
 ## Problem
