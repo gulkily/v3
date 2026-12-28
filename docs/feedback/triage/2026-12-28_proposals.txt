@@ -1,0 +1,44 @@
+Title: V3 feedback triage, 2026-12-28 (scheduled daily task)
+Status: applied
+Applied-Authorization: the maintainer's scheduled daily task (stored prompt, run 2026-12-28): decide which threads need a backlog item, close out items that are already done, commit and open a PR listing each change. The PR is the review; nothing here is merged or deployed by this run.
+Intake-Date: 2026-12-28
+Run-Window-UTC: 2026-12-27T07:41Z to 2026-12-28T07:41Z (picks up where 2026-12-27_proposals.txt stopped; the task asks for two days, and the first of them was screened by that run)
+Run-Window-Local: 2026-12-27 02:41 to 2026-12-28 02:41 America/New_York (EST, UTC-05:00)
+Import-Commit: not applicable; threads read live from https://zenmemes.com/api/get_thread (include_authors=1), the list from /api/list_index; no local import
+Audited-Main: f9079c1. The live version is 26c7c32 (https://zenmemes.com/api/version), so #770 (yesterday's triage) and #772 (loading indicator on send, PF-20261227-F03) are merged but not yet live.
+Threads-Screened: 14 threads with posts in the window, counted by thread (posts selected by the timestamp in their post ID). /api/list_index was read until its Last-Activity-At went before the window.
+Thread-Classifications: 3 create, 1 attach, 10 skip; 14 threads (the browser-storage thread gives two new items and an attach, and counts as create).
+New-Items: 4 (1 bug, 3 features). 3 are in this PR; PF-20261228-F01 is added by the same run's one-shot PR, see Index-Note.
+Existing-Items-Updated: 5 (2 attach, 3 closed)
+Closed-Items: 3, by the maintainer's 2026-12-09 rule (merged, deployed and quiet for more than a day): PF-20261225-F20, PF-20261226-F05, PF-20261226-F06 (all PR #764). Kept open: PF-20261104-F10 (production readback of an existing orange-agent like still to do), PF-20261227-F03 (merged in #772, not live yet), and the others kept open on 2026-12-27 for the reasons given there.
+Coverage-Limits: history since 0731259 (yesterday's triage commit) was checked for Feedback trailers and PF IDs in commits and plans; the only one is PF-20261227-F03 (#772), whose item file already records it. The MySpace screenshot (thread-20261228044514-efc005cc) was opened: an r/oldinternet post with no request; Claude tied it to PF-20261213-F02, which needs no change.
+Index-Note: PF-20261228-F01 (post menu format selector says Formatted text) is added by this run's one-shot PR together with the change, so the two PRs don't both add the file. The generated docs/feedback/README.md will need regenerating after whichever PR merges second.
+Backlog-API: exists. /backlog.txt, /backlog/<ID>.txt and /backlog/start.txt?items=... (llms.txt). Claims stay "claim:" threads.
+
+## Create
+
+- create PF-20261228-B01 bug "A new reply can't be started while one is sending" (page not known yet; Claude asked). https://zenmemes.com/threads/thread-20261228023437-aac1277a
+- create PF-20261228-F01 feature "Post menu format selector says Formatted text" ("please change 'Markdown' to 'Formatted' in the dropdown selector under the ... menu for an item"). Added by the one-shot PR. Related: PF-20261111-F06 (done), which renamed the composer switch only. https://zenmemes.com/threads/thread-20261228043530-472ece19
+- create PF-20261228-F02 feature "Sent-reply recovery entries kept in one storage container" (one of three issues the maintainer listed; proposals asked for). https://zenmemes.com/threads/thread-20261227012446-0c442de0
+- create PF-20261228-F03 feature "Saved replies readable without dev tools" (same reply). https://zenmemes.com/threads/thread-20261227012446-0c442de0
+
+## Attach
+
+- PF-20261227-B02 Sent-reply recovery entries stay in browser storage forever: the maintainer's "the items are not being removed" (reply-20261228043753-9cd05314), the first of his three issues.
+- PF-20261227-F07 Calendar entries are easier to tell apart: "that looks very nice, please one-shot if you think it's eligible." (reply-20261228043849-bf786f48). Claude answered it isn't a one-shot (Week starts on moves the day cells client-side) and offered Step 1.
+
+## Status updates
+
+- status PF-20261225-F20 Browser check line: blocked/deployed -> done/deployed. PR #764, live since before 2026-12-27T07:41Z; /diagnostics/ checked again.
+- status PF-20261226-F05 Claim note: blocked/deployed -> done/deployed. PR #764; the served thread_reactions.js checked again.
+- status PF-20261226-F06 "Every signed record..." line: blocked/deployed -> done/deployed. PR #764; a post page checked again.
+
+## Skip
+
+- skip thread-20261228044514-efc005cc MySpace screenshot: link share (see Coverage-Limits)
+- skip thread-20261228040526-70665975 dav1d 1.6.0: link share, summarized by Claude
+- skip thread-20261228031520-92b5e7ee "Please add root access to this key for demo": an operator action for one key, not a code change
+- skip thread-20261228023325-e6f58fff "Shopify is good", thread-20261228021740-acfd2ccc Facebook and Instagram search limit: social posts
+- skip thread-20261228013957-57f087bf Carl Jung download: content request, answered by Claude
+- skip thread-20261227051442-d96a57d2 SeaMonkey test, thread-20261225195255-e4218630 Zeland quote, thread-20261227072749-87f58fba train-town store: only Claude posted in the window
+- skip thread-20261227075238-21a93261: Claude's claim thread for PR #772

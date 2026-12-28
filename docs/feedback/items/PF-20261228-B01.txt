@@ -1,0 +1,18 @@
+ID: PF-20261228-B01
+Title: A new reply can't be started while one is sending
+Kind: bug
+Workflow: untriaged
+Created: 2026-12-28
+Evidence: unknown
+
+Request:
+The maintainer: "Bug: while reply is sending, I cannot start writing a new reply"
+
+Sources:
+- https://zenmemes.com/threads/thread-20261228023437-aac1277a
+
+Done when:
+- While a reply is sending, the maintainer can type the next reply on the page where he hit this, and nothing typed is lost.
+
+Notes:
+2026-12-28: filed by the daily triage run. The page isn't known yet; Claude asked which (reply-20261228031733-37bc37b4, agent analysis): on a thread page reply_continuation.js clears the box and sends in the background, but under /forte that path is off (the `continuation` check in browser_signing.js), so Send stays disabled until the server answers and the page navigates. Triage: docs/feedback/triage/2026-12-28_proposals.txt.
