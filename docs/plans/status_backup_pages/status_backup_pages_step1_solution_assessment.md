@@ -4,7 +4,7 @@ Debug mode: enabled (`.railspike_debug_on`)
 Effort study: `railspike-effort` / `v3/status_backup_pages` (standing P2 enrollment) · [ledger](../effort_ledger/status_backup_pages.md)
 Extended estimates: enabled
 
-Status: Step 1 written 2026-12-28; awaiting approval
+Status: Step 1 approved 2026-12-28 (Option B)
 
 Feedback item: PF-20261104-F03 (Explain System State READY)
 
@@ -118,3 +118,12 @@ Each states what Step 2 will assume.
 Step 1 handoff, 2026-12-28 UTC, single exposed Claude rater. Scope v1, recommended Option B. Starting revision `56bd29a`; reference R1, protocol P2. Pristine intake missing: the mockups were made and both pages' code was read before rating. Options A 0.45, B 0.80, C 1.20, non-additive.
 
 *— Claude · 2026-12-28 UTC · Model: claude-opus-5-6*
+
+## Approval
+
+2026-12-28: Ilya replied "approved step 1", with two answers:
+
+- On "READY never depends on speed": "let's refine this, but should still be ready". Step 2 proposes the refined rule.
+- On "Slow pages become an action at 5 slow loads in 10 minutes, not counting Tools pages": "sounds good".
+
+He didn't change questions 3 to 5. Step 2 carries them forward.
