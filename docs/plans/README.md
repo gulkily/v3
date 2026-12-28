@@ -9,6 +9,7 @@ workflow meaning. Missing steps are not reconstructed. Standalone assessments,
 checklists, and proposals remain at the top level or in the collections below.
 
 ## Awaiting review before merge
+- [Update shows only when a toy has a new version](toy_update_check/toy_update_check_one_shot.md) — one-shot, 2026-12-28: the Toys page checks each toy's repository when an operator opens it. No read-model changes.
 - [A tidier row on the Toys page](toy_row/toy_row_one_shot.md) — one-shot, 2026-12-28: one Open button per toy; Keep offline, Discuss and Update sit small under it. No storage changes.
 - ["Meditate…" paints first](meditate_first_paint/meditate_first_paint_step3_development_plan.md) — staged, Step 3 awaiting approval (Options B + C): the loading label shows before the server has built the page (Dec 2026). No storage changes.
 - [Post menu says Formatted](post_menu_formatted_text/post_menu_formatted_text_one_shot.md) — one-shot, 2026-12-28: a post's ... menu offers "Plain text" and "Formatted" under Format instead of "Markdown" (PF-20261228-F01). No storage changes.
