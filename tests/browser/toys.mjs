@@ -418,6 +418,38 @@ try {
       await start();
     });
 
+    await check(`${where}: a thread chosen later reaches the saved toy, and a post written with the server gone arrives once`, async () => {
+      const wish = `wish-saved-${installed}`;
+      // The thread changes; the toy's own document must not be fetched again.
+      const thread = installed ? 'root-001' : 'thread-zenmemes-rules';
+      chooseThread('spinner', thread);
+      const fetched = [];
+      context.on('request', (request) => { if (/\/spinner-[0-9a-f]+\/toy\.txt$/.test(request.url()) && request.serviceWorker?.()) fetched.push(request.url()); });
+      await until(async () => {
+        await page.evaluate(() => navigator.serviceWorker.controller.postMessage({ type: 'keep-toys', force: true }));
+        await page.waitForTimeout(1000);
+        return page.evaluate(async (id) => {
+          const cache = await caches.open(window.forumBrowserRuntime.offlineCachePrefix + 'toys');
+          for (const request of await cache.keys()) if (new URL(request.url).pathname === '/toys/spinner/') return (await (await cache.match(request)).text()).includes(`value="${id}"`);
+          return false;
+        }, thread);
+      }, 'saved toy renewed');
+      assert.deepEqual(fetched, []);
+      await stop();
+      await page.goto(`${base}/toys/spinner/`);
+      await toyFrame(page);
+      await page.locator('[data-toy-write]').click();
+      const panel = page.locator('[data-toy-panel]');
+      await panel.locator('textarea').fill(wish);
+      // As a device with no connection says it; the server is gone as well.
+      await context.setOffline(true);
+      await panel.locator('button[type=submit]').click();
+      await panel.getByText('Saved on this device, not sent.').waitFor();
+      await start(); await context.setOffline(false);
+      await until(() => copies(wish) > 0, 'post sent'); await page.waitForTimeout(1500);
+      assert.equal(copies(wish), 1);
+    });
+
     await check(`${where}: a toy turned off is dropped, stays off, and comes back`, async () => {
       await openList(page);
       await page.locator('[data-toy-keep="spinner"]').uncheck();

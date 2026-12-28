@@ -71,3 +71,16 @@ Entry projection, 2026-12-28 UTC: 0.55 reaffirmed from Step 3. Stage scopes and 
 - Estimate details: original scope unchanged; no revisions.
 
 **Retrospective: 0.14**
+
+## Stage 5 - A saved toy, and no connection
+
+**Original estimate: 0.10**
+
+- Changes:
+  - The toy's page names the signing files without loading them, and the worker keeps them. They are saved after the toy, so a toy still plays if one is missing.
+  - The Toys page names each toy's thread. When it changes, the worker renews the saved toy page, not the toy's own document.
+- Verification: `toys.mjs`, in a browser tab and the installed app, Chromium and WebKit: a thread chosen after the toy was saved, the server stopped, the toy opened, a post written, the server started. The post arrived once, and the toy's document wasn't fetched again. `ToysPageTest` and the smoke set: 649 passed.
+- Notes: written as a guest; a member with a name wasn't tried offline in the panel. Signing and the Outbox are the same code for both.
+- Estimate details: original scope unchanged; no revisions.
+
+**Retrospective: 0.08**
