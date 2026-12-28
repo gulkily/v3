@@ -11,8 +11,13 @@ final class FastmodTaggingPolicy
 {
     public static function enabled(string $projectRoot, ?string $repositoryRoot = null): bool
     {
+        return self::flags($projectRoot, $repositoryRoot)->isEnabled(FeatureFlagRegistry::FASTMOD_AUTOMATIC_TAGGING_ENABLED);
+    }
+
+    /** The instance's flags, for Fastmod code that runs outside a page request. */
+    public static function flags(string $projectRoot, ?string $repositoryRoot = null): FeatureFlagEvaluator
+    {
         $repositoryRoot ??= \ForumRewrite\Support\DeploymentSettings::value('FORUM_REPOSITORY_ROOT', $projectRoot) ?: $projectRoot.'/state/local_repository';
-        return FeatureFlagEvaluator::forApplication($repositoryRoot,$projectRoot)
-            ->isEnabled(FeatureFlagRegistry::FASTMOD_AUTOMATIC_TAGGING_ENABLED);
+        return FeatureFlagEvaluator::forApplication($repositoryRoot, $projectRoot);
     }
 }

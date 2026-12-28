@@ -343,6 +343,11 @@ try {
                         throw new RuntimeException('Read model database not found: ' . $databasePath);
                     }
 
+                    // Work already stored waits there until the database is on again.
+                    if (!FastScoreDatabaseConfig::enabled($projectRoot, $repositoryRoot)) {
+                        return ['disabled' => true];
+                    }
+
                     $privateConfig = PrivateConfig::load($projectRoot);
                     $readPdo = new PDO('sqlite:' . $databasePath);
                     $readPdo->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_ASSOC);
@@ -433,17 +438,23 @@ try {
                     return $result;
                 },
                 runAppUpdate: static fn (): array => \ForumRewrite\Deploy\AppUpdate::forProject($projectRoot)->runQueued(),
-                runLocalScoreSweep: static function () use ($projectRoot, $databasePath): ?array {
+                runLocalScoreSweep: static function () use ($projectRoot, $repositoryRoot, $databasePath): ?array {
                     if (!is_file($databasePath)) {
                         throw new RuntimeException('Read model database not found: ' . $databasePath);
+                    }
+                    if (!FastScoreDatabaseConfig::enabled($projectRoot, $repositoryRoot)) {
+                        return ['disabled' => true];
                     }
                     $sweep = \ForumRewrite\Scoring\LocalMetaSweep::forProject($projectRoot, new PDO('sqlite:' . $databasePath),
                         FastScoreDatabaseConfig::path($projectRoot, PrivateConfig::load($projectRoot)));
                     return $sweep?->run();
                 },
-                runLocalMetaTrain: static function () use ($projectRoot, $databasePath, $store): array {
+                runLocalMetaTrain: static function () use ($projectRoot, $repositoryRoot, $databasePath, $store): array {
                     if (!is_file($databasePath)) {
                         throw new RuntimeException('Read model database not found: ' . $databasePath);
+                    }
+                    if (!FastScoreDatabaseConfig::enabled($projectRoot, $repositoryRoot)) {
+                        return ['disabled' => true];
                     }
                     $scorePath = FastScoreDatabaseConfig::path($projectRoot, PrivateConfig::load($projectRoot));
                     $report = (new \ForumRewrite\Scoring\LocalMetaTraining(new PDO('sqlite:' . $databasePath), is_file($scorePath) ? new PDO('sqlite:' . $scorePath) : null))
@@ -516,7 +527,9 @@ try {
                     $elapsed,
                     $task['failure_code'] ?? 'none',
                 ));
-                if (($task['type'] ?? null) === SqliteTaskQueueStore::LOCAL_SCORE_SWEEP && is_array($task['sweep'] ?? null)) {
+                if (($task['sweep']['disabled'] ?? false) === true) {
+                    emitTaskQueue($quiet, "  Skipped: the Fastmod database is off.\n");
+                } elseif (($task['type'] ?? null) === SqliteTaskQueueStore::LOCAL_SCORE_SWEEP && is_array($task['sweep'] ?? null)) {
                     emitTaskQueue($quiet, sprintf("  Local score sweep: scored=%d already_current=%d model=%s remaining=%s\n",
                         $task['sweep']['scored'], $task['sweep']['skipped'], $task['sweep']['model_build'], $task['sweep']['remaining'] ? 'yes' : 'no'));
                 } elseif (isset($task['sweep']) && is_array($task['sweep'])) {

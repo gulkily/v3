@@ -37,6 +37,9 @@ try {
         fastScoreUsage(STDOUT);
         exit(0);
     }
+    if (!FastScoreDatabaseConfig::enabled($projectRoot, isset($options['repository-root']) ? (string) $options['repository-root'] : null)) {
+        throw new RuntimeException(FastScoreDatabaseConfig::OFF_MESSAGE);
+    }
     $privateConfig = PrivateConfig::load($projectRoot);
     $scorePath = FastScoreDatabaseConfig::path($projectRoot, $privateConfig);
     if (str_starts_with($command, 'meta-')) {
