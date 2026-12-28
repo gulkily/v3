@@ -1057,6 +1057,11 @@ Verification: focused server tests and Chromium page flows are recorded by stage
 - Pattern, for the over-verbalization tally: a label announcing a list that is plainly a list, and a heading over three links.
 - Verification: `BoardListTest`, `FirstOperatorTest`, `tests/browser/first_operator.mjs`; Plain at 1280 and 390 px, dark mode, Console and Word 97. See [record](first_root_bootstrap/first_root_bootstrap_step4_implementation_summary.md#stage-6---tidied-list-welcome).
 
+## Toys page row — December 28, 2026
+
+- [x] "Saved on this device" is now "Saved", beside Keep offline. Another oververbosity data point: the switch next to it already says where.
+- Verification: `tests/browser/toy_update.mjs` in every theme at 375 and 1280 px. See [record](toy_row/toy_row_one_shot.md).
+
 ## Toy panel, less in it — December 28, 2026
 
 - [x] The panel for writing about a toy drops the toy's name, the ··· menu, "Posting as guest", "Choose a name" and "Read the thread (12)". The maintainer: "please remove extra stuff from the posting dialog". Another oververbosity data point. The text box, Post and × stay, and "Posted. See it" after a post.

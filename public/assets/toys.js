@@ -7,7 +7,7 @@
   var LIMIT_MS = 150000;
 
   function update(button) {
-    var status = button.parentNode.querySelector("[data-toy-update-status]");
+    var status = button.closest("[data-toy]").querySelector("[data-toy-update-status]");
     var toy = button.getAttribute("data-toy-update");
     var startedAt = Date.now();
     var controller = new AbortController();

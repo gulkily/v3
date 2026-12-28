@@ -88,10 +88,8 @@ final class ToysPageController
                 'thread' => $this->thread($slug),
                 'startThread' => ToyThread::startAddress($slug, $toy['name']),
                 'canUpdate' => ActiveToyPacks::isInstalled($toy['pack']),
-                'about' => implode(' · ', [
-                    ByteSize::format($published['bytes']),
-                    ...array_map(static fn (array $license): string => $license['covers'] . ': ' . $license['licence'], $toy['pack']->licenses()),
-                ]),
+                'size' => ByteSize::format($published['bytes']),
+                'licenses' => implode(' · ', array_map(static fn (array $license): string => $license['covers'] . ': ' . $license['licence'], $toy['pack']->licenses())),
             ];
         }
 
