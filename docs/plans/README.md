@@ -9,6 +9,7 @@ workflow meaning. Missing steps are not reconstructed. Standalone assessments,
 checklists, and proposals remain at the top level or in the collections below.
 
 ## Awaiting review before merge
+- ["Meditate…" paints first](meditate_first_paint/meditate_first_paint_step1_solution_assessment.md) — staged, Step 1 awaiting approval (recommends B + C): the loading label shows before the server has built the page (Dec 2026). No storage changes.
 - [Post menu says Formatted](post_menu_formatted_text/post_menu_formatted_text_one_shot.md) — one-shot, 2026-12-28: a post's ... menu offers "Plain text" and "Formatted" under Format instead of "Markdown" (PF-20261228-F01). No storage changes.
 - [System status and Backup pages](status_backup_pages/status_backup_pages_step2_feature_description.md) — staged, Step 2 awaiting approval (Option B): both pages rebuilt from mockups, with an Actions list and a faster System status (PF-20261104-F03). No storage changes.
 - [Write about a toy, into its thread](toy_discuss/toy_discuss_step4_implementation_summary.md) — staged, built, awaiting merge and an iPhone try (Option B): one thread per toy, and a small button on the toy that writes into it (PF-20261226-F02).
