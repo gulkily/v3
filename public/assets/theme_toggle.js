@@ -88,6 +88,10 @@
     }).map(function (entry) {
       return entry.name;
     });
+    // Without the header menu (a site setting or the Theme menu flag), Preferences,
+    // /themes and a theme's Exit still change the theme, from the page's own list.
+    var hasMenu = Boolean(menu && cycleButton && button && popover && options.length);
+    if (!hasMenu) themes = ["auto"].concat(window.forumThemeNames || []);
     // Themes the cycle button passes over; they stay in the menu.
     var cycleSkips = options.filter(function (option) {
       return option.getAttribute("data-theme-cycle") === "skip";
@@ -292,6 +296,7 @@
     }
 
     function syncButton(theme) {
+      if (!hasMenu) return;
       var next = nextAppearance(theme);
       var currentLabel = appearanceLabel(theme, lcdControl.value());
       var nextLabel = appearanceLabel(next.theme, next.palette);
@@ -333,12 +338,10 @@
       }
     }
 
-    if (!menu || !cycleButton || !button || !popover || options.length === 0) {
-      return;
-    }
+    if (!hasMenu && !window.forumThemeNames) return;
 
     function createPaletteControl(paletteTheme, themeLabel) {
-      var paletteControl = menu.querySelector('[data-role="' + paletteTheme + '-palette"]');
+      var paletteControl = hasMenu && menu.querySelector('[data-role="' + paletteTheme + '-palette"]');
       var paletteButton = paletteControl && paletteControl.querySelector('[data-action="' + paletteTheme + '-palette-toggle"]');
       var palettePopover = paletteControl && paletteControl.querySelector('[role="menu"]');
       var paletteOptions = paletteControl ? Array.prototype.slice.call(paletteControl.querySelectorAll('[data-' + paletteTheme + '-palette-option]')) : [];
@@ -412,7 +415,7 @@
       return { close: closePalette, sync: syncPalette, set: setPalette, names: paletteNames, options: paletteOptions, value: function () { return palette; } };
     }
     // One colour picker per palette theme the menu renders (ThemeRegistry 'palettes').
-    var paletteControls = Array.prototype.map.call(menu.querySelectorAll('[data-role$="-palette"]'), function (control) {
+    var paletteControls = Array.prototype.map.call(hasMenu ? menu.querySelectorAll('[data-role$="-palette"]') : [], function (control) {
       var name = control.getAttribute('data-role').replace(/-palette$/, '');
       var paletteControl = createPaletteControl(name, control.getAttribute('data-palette-label') || name);
       paletteControl.theme = name;
@@ -433,7 +436,7 @@
     syncButton(currentTheme);
     syncOptions(currentTheme);
     syncPalette();
-    scheduleThemeWarmup();
+    if (hasMenu) scheduleThemeWarmup();
 
     function applySelection(theme, selectedPalette) {
       var selection = { theme: theme, palette: selectedPalette };
@@ -492,6 +495,20 @@
     window.forumSelectTheme = function (theme) {
       if (themes.indexOf(theme) !== -1) applySelection(theme);
     };
+
+    if (mediaQuery && typeof mediaQuery.addEventListener === "function") {
+      mediaQuery.addEventListener("change", function () {
+        if (currentTheme === "auto") {
+          ensureThemeStylesheet(resolvedTheme(currentTheme), false);
+          applyTheme(currentTheme);
+          syncResolvedTheme(currentTheme);
+          syncButton(currentTheme);
+        }
+      });
+    }
+
+    // The rest is the menu's own controls.
+    if (!hasMenu) return;
 
     cycleButton.addEventListener("click", function () {
       var next = nextAppearance(currentTheme);
@@ -563,16 +580,5 @@
         : (focusedIndex + step + candidates.length) % candidates.length;
       candidates[nextIndex].focus();
     });
-
-    if (mediaQuery && typeof mediaQuery.addEventListener === "function") {
-      mediaQuery.addEventListener("change", function () {
-        if (currentTheme === "auto") {
-          ensureThemeStylesheet(resolvedTheme(currentTheme), false);
-          applyTheme(currentTheme);
-          syncResolvedTheme(currentTheme);
-          syncButton(currentTheme);
-        }
-      });
-    }
   });
 })();

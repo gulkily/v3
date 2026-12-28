@@ -363,9 +363,9 @@ final class SiteProfileRegistryTest
     {
         putenv('FORUM_SITE_ID=chouse');
         try {
-            assertSame([true, [], []], [SiteProfileRegistry::themeMenu(), SiteProfileRegistry::navHidden(), SiteProfileRegistry::navFooter()]);
+            assertSame([true, [], []], [SiteProfileRegistry::themeMenu(new \ForumRewrite\Support\FeatureFlags\FeatureFlagEvaluator()), SiteProfileRegistry::navHidden(), SiteProfileRegistry::navFooter()]);
             putenv('FORUM_SITE_ID=jetlag');
-            assertSame([false, ['recent', 'agent', 'about'], ['about']], [SiteProfileRegistry::themeMenu(), SiteProfileRegistry::navHidden(), SiteProfileRegistry::navFooter()]);
+            assertSame([false, ['recent', 'agent', 'about'], ['about']], [SiteProfileRegistry::themeMenu(new \ForumRewrite\Support\FeatureFlags\FeatureFlagEvaluator()), SiteProfileRegistry::navHidden(), SiteProfileRegistry::navFooter()]);
         } finally {
             putenv('FORUM_SITE_ID');
         }

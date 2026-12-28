@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace ForumRewrite;
 
+use ForumRewrite\Support\FeatureFlags\FeatureFlagEvaluator;
+use ForumRewrite\Support\FeatureFlags\FeatureFlagRegistry;
 use ForumRewrite\View\ThemeRegistry;
 
 final class SiteProfileRegistry
@@ -340,10 +342,11 @@ final class SiteProfileRegistry
         return (self::active()['boardFullText'] ?? false) === true;
     }
 
-    /** Whether the header shows the theme picker (default yes). Preferences still lists the permitted themes. */
-    public static function themeMenu(): bool
+    /** Whether the header shows the theme picker: the site's own setting (default yes) and the flag. Preferences still lists the permitted themes. */
+    public static function themeMenu(FeatureFlagEvaluator $featureFlags): bool
     {
-        return (self::active()['themeMenu'] ?? true) !== false;
+        return (self::active()['themeMenu'] ?? true) !== false
+            && $featureFlags->isEnabled(FeatureFlagRegistry::THEME_MENU_ENABLED);
     }
 
     /** @return list<string> Nav sections the active site leaves out of the nav (their pages still work). */

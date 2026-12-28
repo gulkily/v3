@@ -301,6 +301,8 @@ final class FrontController
                 && str_contains($contents, 'data-compose-choose-name-state="0"') !== $featureFlags->isEnabled(FeatureFlagRegistry::COMPOSE_CHOOSE_NAME_ENABLED)
                 // Pages rendered before the loading label was switched. A page older than the flag has no state and no label.
                 && str_contains($contents, 'data-loading-indicator-state="1"') === $featureFlags->isEnabled(FeatureFlagRegistry::LOADING_INDICATOR_ENABLED)
+                // Pages rendered before the header theme menu was switched on or off.
+                && !str_contains($contents, \ForumRewrite\SiteProfileRegistry::themeMenu($featureFlags) ? 'data-theme-menu-state="0"' : 'data-role="theme-menu"')
                 && \ForumRewrite\Support\FeatureFlags\BackupAvailability::matchesHtml($contents, $featureFlags)
                 // The home page's RAP expansions change once a day; one saved on an earlier day is re-rendered.
                 && \ForumRewrite\View\SiteWordmark::isCurrent($contents)

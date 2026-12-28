@@ -10,7 +10,7 @@ Extended estimates: disabled
 
 **Cycle estimate: 0.12**
 
-Status: planned; next: implement on `feat/theme-menu-flag`.
+Status: built and verified locally on `feat/theme-menu-flag`; next: the maintainer's merge, then turn the flag off and check IE6.
 
 Storage changes: none
 
@@ -42,7 +42,7 @@ Not included: moving colour palettes (LCD, Gloss) to Preferences. Any other IE6 
 
 - **Choosing a theme breaks with the menu off.** Real before this change; covered by a stub test and a real browser pass.
 - **Normal sites change.** The menu path keeps its code; existing theme script tests must pass unchanged.
-- **Saved static pages keep the menu** until rendered again, as with other layout flags.
+- **Saved static pages keep the menu** after the switch. `FrontController` already re-renders pages whose recorded state disagrees with a flag; this flag joins that check.
 
 ## Verification plan
 
@@ -52,8 +52,27 @@ Concepts touched: [site profile](../../concepts/site_profile.md) (checked; updat
 
 Starting revision: `1439f84`
 
+## Execution history
+
+2026-12-28: planning commit `aa35c51`. Built as planned, with one change to the plan: it first accepted stale saved pages; they are now re-rendered, because an old page would confuse the IE6 check. A page without the menu carries `data-theme-menu-state="0"`.
+
+## Verification
+
+- `./v3 test --smoke` with `ThemeToggleScriptTest`, `BoardListTest`, `SiteProfileRegistryTest`, `FeatureFlagEvaluatorTest`, `FeatureFlagsBehaviorTest`, `PreferencesPageTest`, `ThemeCatalogPageTest`, `ProfileThemePresentationTest`, `AppNavigationPlacementTest` and the new `LocalAppSmokeTest` case: 575 run, 573 passed. The two failures were mistakes in the new test lines; both classes passed when rerun (49 of 49). The full suite was not run.
+- `theme_cycle.cjs` covers a page without the menu: choose, save, Auto, an unlisted name, and Exit.
+- Chromium, 1280 and 375 wide, ZenMemes with the flag off and on, and JetLAG: choosing in Preferences applies, survives a reload and shows on the board; Use on `/themes/` works; `forumExitTheme` leaves Engagify; no page errors. On the old script, JetLAG's Preferences choice did not apply.
+- Not checked: IE6, production, and turning the flag off through the Feature Flags page.
+
+Limits: with the flag off, LCD and Gloss colours keep their saved value but can't be changed. The theme menu's CSS rules stay in the stylesheets.
+
+Final review: diff read for scope and duplication; no schema change. Merge and deploy: not done.
+
+Debug: [log](theme_menu_flag_debug_log.md)
+
 ## Study history
 
 2026-12-28 UTC: intake and execution entry **0.12**. Single exposed Claude rater; pristine intake missing, the code was read first.
+
+2026-12-28 UTC: closeout **0.12**, scope v1, unchanged. Maintainer judgment pending.
 
 *— Claude Opus 5.6 · 2026-12-28 UTC*

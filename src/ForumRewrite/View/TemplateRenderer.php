@@ -338,7 +338,7 @@ final class TemplateRenderer
             'scriptPaths' => $assetScriptPaths,
             'routeSource' => $routeSource,
             'showThreadDensityToggle' => $showThreadDensityToggle,
-            'themeMenuEnabled' => SiteProfileRegistry::themeMenu(),
+            'themeMenuEnabled' => SiteProfileRegistry::themeMenu($this->featureFlags),
             // Destinations a site shows at the bottom of every page instead of in the nav.
             'footerLinks' => array_values(array_filter(
                 [['href' => '/about/', 'label' => 'About ' . ($profile['appName'] ?? $profile['displayName']), 'section' => 'about']],

@@ -210,6 +210,31 @@ final class BoardListTest
         }
     }
 
+    public function testThemeMenuFlagTakesThePickerOutOfTheHeader(): void
+    {
+        $previous = getenv('FORUM_THEME_MENU_ENABLED');
+        [$repositoryRoot, $databasePath] = $this->createTempEnvironment(0);
+        try {
+            putenv('FORUM_THEME_MENU_ENABLED');
+            $on = $this->render(new Application(dirname(__DIR__), $repositoryRoot, $databasePath), '/threads/');
+            assertStringContains('data-role="theme-menu"', $on, 'On by default.');
+            assertStringNotContains('data-theme-menu-state', $on);
+
+            putenv('FORUM_THEME_MENU_ENABLED=false');
+            $off = $this->render(new Application(dirname(__DIR__), $repositoryRoot, $databasePath), '/threads/');
+            foreach (['data-role="theme-menu"', 'id="theme-menu-popover"', 'data-action="theme-cycle"', 'class="lcd-palette"'] as $markup) {
+                assertStringNotContains($markup, $off, 'Left in the page: ' . $markup);
+            }
+            assertStringContains('data-theme-menu-state="0"', $off);
+            assertStringContains('window.forumThemeNames = allowed;', $off);
+            $preferences = $this->render(new Application(dirname(__DIR__), $repositoryRoot, $databasePath), '/tools/preferences/');
+            assertStringContains('data-preference="theme"', $preferences);
+            assertStringContains('<option value="gloss">', $preferences);
+        } finally {
+            putenv($previous === false ? 'FORUM_THEME_MENU_ENABLED' : 'FORUM_THEME_MENU_ENABLED=' . $previous);
+        }
+    }
+
     public function testFullTextSiteShowsTheWholeFirstPostOnTheBoard(): void
     {
         [$repositoryRoot, $databasePath] = $this->createTempEnvironment(0);
