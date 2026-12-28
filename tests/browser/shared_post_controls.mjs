@@ -22,7 +22,7 @@ const controls = author => {
   const a = ` data-post-controls data-author-identity="openpgp:${author}"`;
   return `<span class="post-menu-divider" role="separator"${a}></span>`
     + `<div class="post-format-choice"${a} role="group"><span class="post-menu-heading">Format</span>`
-    + `<button type="button" data-action="switch-post-format" data-post-id="p-${author}" data-body-format="markdown">Markdown</button></div>`
+    + `<button type="button" data-action="switch-post-format" data-post-id="p-${author}" data-body-format="markdown">Formatted</button></div>`
     + `<span class="post-menu-divider" role="separator"${a}></span>`
     + `<button type="button" class="post-retract-option" data-action="retract-post" data-post-id="p-${author}"${a}>Retract post</button>`;
 };
