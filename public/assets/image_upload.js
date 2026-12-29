@@ -275,10 +275,10 @@
       'browser: ' + navigator.userAgent,
       'at: ' + new Date().toISOString()].join('\n');
   }
-  // The identity last confirmed allowed, so a resumed or reloaded page can offer Attach image before
-  // the profile check answers (on iOS that request can take seconds after the app was suspended).
-  // Only the menu item depends on it: assertEligible() re-checks before any upload. Not a forum_pki_
-  // key, so writing it does not trigger other tabs' identity re-checks.
+  // The identity last confirmed allowed. While this note names the browser's key, nothing asks the
+  // server again: not the composer when it opens, not assertEligible() before an upload. The server
+  // checks every upload itself, and its refusal ends the note (refused()), so the next look asks.
+  // Not a forum_pki_ key, so writing it does not trigger other tabs' identity re-checks.
   const rememberedKey = 'forum_image_eligible_identity';
   function remembered() { try { return localStorage.getItem(rememberedKey) || ''; } catch { return ''; } }
   function remember(identity) {
@@ -286,7 +286,9 @@
   }
   async function refreshEligibility(form, preserveCurrent = false) {
     const serial = form.__imageEligibilitySerial = (form.__imageEligibilitySerial || 0) + 1;
-    if (!preserveCurrent) displayEligibility(form, false);
+    // No "checking" in between while a note stands: it will most likely answer yes at once, and a
+    // reset here would flash the recovery prompt over an attachment that is being sent.
+    if (!preserveCurrent && !remembered()) displayEligibility(form, false);
     let timer, startedAt = performance.now();
     try {
       const unavailable = document.body.dataset.imageContentState !== '1' ? 'off'
@@ -298,10 +300,19 @@
         return false;
       }
       const identity = await form.__imageIdentity();
+      // The browser's note of a name allowed is the answer: no request (maintainer, 2026-12-29). The
+      // permission rarely changes once given, and the server refuses an upload it doesn't allow;
+      // that refusal ends the note (refused()). True whatever other check has started since.
+      if (/^openpgp:[a-f0-9]{40,64}$/.test(identity) && identity === remembered()) {
+        if (serial === form.__imageEligibilitySerial) {
+          form.__imageEligibleIdentity = identity;
+          if (form.__imageEligible !== true) displayEligibility(form, true);
+        }
+        return true;
+      }
       if (serial !== form.__imageEligibilitySerial) return false;
       if (identity !== form.__imageEligibleIdentity) displayEligibility(form, false);
       if (!/^openpgp:[a-f0-9]{40,64}$/.test(identity)) { displayEligibility(form, false, 'guest'); return false; }
-      if (form.__imageEligible !== true && identity === remembered()) displayEligibility(form, true);
       const controller = new AbortController();
       startedAt = performance.now();
       timer = setTimeout(() => controller.abort(), 8000);
@@ -328,10 +339,15 @@
       return false;
     } finally { clearTimeout(timer); }
   }
+  // The server refused an upload for want of permission: forget the note and ask it why.
+  function refused(form) {
+    remember('');
+    return refreshEligibility(form);
+  }
   async function assertEligible(form) {
-    // Re-check without first displaying "ineligible": the form is locked during the check, and a
+    // Without first displaying "ineligible": the form is locked during the check, and a
     // pessimistic reset would hide the attachment and show the recovery prompt mid-upload.
     if (!await refreshEligibility(form, true)) throw new Error('Image uploading is unavailable for this identity or connection. Your draft is retained; reconnect or remove the attachment to post text.');
   }
-  window.ForumImageUpload = {bind,select,choose,clear,ready,lock,assertEligible,refreshEligibility,chosenLines,has:form=>Boolean(form.__imageState)};
+  window.ForumImageUpload = {bind,select,choose,clear,ready,lock,assertEligible,refreshEligibility,refused,chosenLines,has:form=>Boolean(form.__imageState)};
 })();

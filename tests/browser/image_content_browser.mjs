@@ -70,8 +70,9 @@ try {
      await page.setViewportSize({width:1000,height:800});
      const centers=await form.evaluate(f=>['.compose-form-actions > button[type="submit"]','.compose-action-menu-toggle'].map(q=>{const r=f.querySelector(q).getBoundingClientRect();return r.top+r.height/2;}));
      assert.ok(Math.abs(centers[0]-centers[1])<1,'the ... button is vertically aligned with the submit button on '+path);
-     const borders=await form.evaluate(f=>{const probe=document.createElement('i');probe.style.cssText='border:1px solid var(--line)';f.append(probe);const line=getComputedStyle(probe).borderTopColor;probe.remove();return [line,getComputedStyle(f.querySelector('.compose-action-menu-toggle')).borderTopColor];});
-     assert.equal(borders[1],borders[0],'the ... button is outlined with the theme line colour on '+path);
+     // The theme's own control edge where it has one (Gloss and its family), else its line colour.
+     const borders=await form.evaluate(f=>{const probe=document.createElement('i');probe.style.cssText='border:1px solid var(--gloss-control-edge, var(--line))';f.append(probe);const line=getComputedStyle(probe).borderTopColor;probe.remove();return [line,getComputedStyle(f.querySelector('.compose-action-menu-toggle')).borderTopColor];});
+     assert.equal(borders[1],borders[0],'the ... button is outlined with the theme control colour on '+path);
      await page.setViewportSize({width:390,height:844});
      if(path==='/' && body==='') {
        const cancelChooser=page.waitForEvent('filechooser');await (await attachEntry(form)).click();
@@ -87,7 +88,8 @@ try {
      try {
        const chooserPromise=page.waitForEvent('filechooser');
        await (await attachEntry(form)).click();const chooser=await chooserPromise;
-       await page.evaluate(()=>{document.activeElement.blur();window.dispatchEvent(new Event('focus'));});
+       // With the browser's note of this name, a focus asks nothing; without it the request is made, and this is the race.
+       await page.evaluate(()=>{localStorage.removeItem('forum_image_eligible_identity');document.activeElement.blur();window.dispatchEvent(new Event('focus'));});
        await started;
        if(path==='/') assert.equal(await details.evaluate(e=>e.dataset.inlineThreadExpanded==='1'),true,'Composer must stay open while the picker owns focus');
        // An OS picker returns focus before its change event in affected browsers.
@@ -116,7 +118,10 @@ try {
  // Eligible but nothing attached: no empty image area between the text and Post.
  assert.equal(await page.locator('.image-compose-fields').isVisible(),false,'no empty image area');
  await page.route('**/api/get_profile?*',route=>route.fulfill({status:200,body:'Identity-ID: openpgp:'+fingerprint+'\nApproved: no\nImage-Upload-Allowed: no\n'}));
+ // A "no" reaches the composer when the server refuses an upload (refused()); while the browser's note stands, nothing asks.
  await page.evaluate(()=>ForumImageUpload.refreshEligibility(document.querySelector('[data-compose-form]')));
+ assert.equal(await page.evaluate(()=>document.querySelector('.image-upload-choose').disabled),false,'the note answers; the server is not asked');
+ await page.evaluate(()=>ForumImageUpload.refused(document.querySelector('[data-compose-form]')));
  assert.equal(await page.locator('.image-compose-fields').isVisible(),false);
  assert.deepEqual(await page.evaluate(()=>{const c=document.querySelector('.image-upload-choose'),w=document.querySelector('.image-upload-why');return [c.hidden,c.disabled,w.hidden,w.querySelector('[data-role="image-upload-why"]').textContent];}),[false,true,false,'This browser’s key is waiting for approval.'],'Attach image stays listed, disabled, with its reason');
  await page.unroute('**/api/get_profile?*');
@@ -198,20 +203,17 @@ try {
  await page.locator('[name="image"]').setInputFiles({name:'pixel.png',mimeType:'image/png',buffer:png});
  const preparedPng=Buffer.from(await page.evaluate(async()=>Array.from(new Uint8Array(await (await ForumImageUpload.ready(document.querySelector('[data-compose-form]'))).file.arrayBuffer()))));
  {
-   // Submitting re-checks eligibility while uploading; the composer must keep showing the
-   // attachment (locked), not the "uploading is unavailable" recovery prompt.
-   let release, reached;const gate=new Promise(r=>{release=r;});const started=new Promise(r=>{reached=r;});
-   const hold=async route=>{reached();await gate;await route.continue();};
-   await page.route('**/api/get_profile?*', hold);
-   try {
-     await page.evaluate(()=>{const form=document.querySelector('[data-compose-form]');ForumImageUpload.lock(form,true);window.__submitCheck=ForumImageUpload.assertEligible(form).finally(()=>ForumImageUpload.lock(form,false));});
-     await started;
-     assert.equal(await page.locator('.image-upload-preview').isVisible(),true,'attachment stays visible while uploading');
-     assert.equal(await page.getByRole('button',{name:'Remove image',exact:true}).isDisabled(),true,'remove locked while uploading');
-     assert.equal(await page.locator('.image-upload-recovery').isVisible(),false,'no recovery prompt while uploading');
-   } finally {release();}
+   // Submitting checks the permission from the browser's note, with no request, even when another
+   // check starts in the same moment; the composer keeps showing the attachment (locked), not the
+   // "uploading is unavailable" recovery prompt.
+   let asked=0;const count=async route=>{asked++;await route.continue();};
+   await page.route('**/api/get_profile?*', count);
+   await page.evaluate(()=>{const form=document.querySelector('[data-compose-form]');ForumImageUpload.lock(form,true);window.__submitCheck=ForumImageUpload.assertEligible(form).finally(()=>ForumImageUpload.lock(form,false));window.dispatchEvent(new Event('focus'));window.dispatchEvent(new Event('forum:identity-changed'));});
+   assert.equal(await page.locator('.image-upload-preview').isVisible(),true,'attachment stays visible while uploading');
+   assert.equal(await page.locator('.image-upload-recovery').isVisible(),false,'no recovery prompt while uploading');
    await page.evaluate(()=>window.__submitCheck);
-   await page.unroute('**/api/get_profile?*', hold);
+   assert.equal(asked,0,'no profile request for a noted name');
+   await page.unroute('**/api/get_profile?*', count);
    assert.equal(await page.getByRole('button',{name:'Remove image',exact:true}).isDisabled(),false);
  }
  // Send correctly signed requests that bypass all browser preparation.

@@ -440,8 +440,27 @@ try {
     await body.fill('wish-guest'); await post.click();
     await until(() => copies('wish-guest') === 1, 'guest post');
 
-    // The same person, approved: the box, and nothing under it until it is ticked.
+    // The browser's note says this name may attach images, and the server is not asked again
+    // (image_upload.js). Here the note is wrong: the server refuses the upload, the text and the
+    // picture stay, and the note ends, so the next look asks the server.
     const fingerprint = (await page.evaluate(() => localStorage.getItem('forum_pki_fingerprint'))).toLowerCase();
+    await page.evaluate((identity) => localStorage.setItem('forum_image_eligible_identity', identity), `openpgp:${fingerprint}`);
+    // Signing asks for the profile too, for its own lines; only the image check's requests count here.
+    await page.addInitScript(() => { const send = window.fetch; window.imageAsks = 0; window.fetch = function (address) { if (String(address).includes('/api/get_profile') && /image_upload/.test(new Error().stack)) window.imageAsks++; return send.apply(this, arguments); }; });
+    const imageAsks = () => page.evaluate(() => window.imageAsks);
+    frame = await play();
+    await open.click();
+    assert.equal(await label.isVisible(), true, 'the note shows the box');
+    await box.check(); await until(() => thumbnail.isVisible(), 'thumbnail from the note');
+    assert.equal(await imageAsks(), 0, 'no profile request while the note stands');
+    await body.fill('wish-refused'); await post.click();
+    await panel.getByText('Image attachments require').waitFor({ timeout: 30000 });
+    await until(() => page.evaluate(() => localStorage.getItem('forum_image_eligible_identity') === null), 'the refusal ends the note');
+    await until(async () => (await imageAsks()) === 1, 'then the server is asked');
+    assert.equal(copies('wish-refused'), 0); assert.equal(await body.inputValue(), 'wish-refused');
+    await page.evaluate(() => { const form = document.querySelector('[data-toy-panel] form'); window.ForumImageUpload.clear(form); form.querySelector('textarea').value = ''; form.querySelector('textarea').dispatchEvent(new Event('input', { bubbles: true })); });
+
+    // The same person, approved: the box, and nothing under it until it is ticked.
     writeFileSync(join(root, 'repository/records/approval-seeds', `openpgp-${fingerprint}.txt`), `Approved-Identity-ID: openpgp:${fingerprint}\nSeed-Reason: toy picture check\n\nTest.\n`);
     git('add', '.'); git('commit', '-qm', 'approve');
     frame = await play();
@@ -585,7 +604,7 @@ try {
     await page.route('**/api/**', (route) => route.abort());
     await post.click();
     assert.equal(await panel.isVisible(), false);
-    await panel.getByText('Image uploading is unavailable').waitFor({ timeout: 30000 });
+    await panel.getByText("Couldn't reach the server.").waitFor({ timeout: 30000 }); // the browser's note answers the permission check, so the first request to fail is the post itself
     assert.equal(await body.inputValue(), 'wish-broken'); assert.equal(await box.isChecked(), true);
     assert.equal(await page.locator('[data-toy-sent]').isVisible(), false);
     await page.unroute('**/api/**');
