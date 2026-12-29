@@ -10,6 +10,8 @@ The maintainer: "when i click a link in the left pane, the browser bar appears r
 
 Sources:
 - https://zenmemes.com/posts/reply-20261225110018-243d27fd
+- https://zenmemes.com/threads/thread-20261228222940-71d1fc23
 
 Notes:
 2026-12-26: filed by the daily triage run. Same reply as PF-20261226-F19. Triage: docs/feedback/triage/2026-12-26_proposals.txt.
+2026-12-29: attach. The maintainer: "feature request: meditate loading indicating in the beside" (thread-20261228222940-71d1fc23), the same outcome as this item, with the site's loading label as the way to show it. Claude (reply-20261229001305-8643c811, agent analysis): the first-paint script in templates/layout.php and loading_indicator.js both return early on data-open-beside-framed; open_beside.js load() and loaded() could set the pane bar's title to the label in between, plus the framed click handler for links inside a single pane. Triage: docs/feedback/triage/2026-12-29_proposals.txt.
