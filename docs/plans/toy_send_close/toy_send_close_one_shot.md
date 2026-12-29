@@ -83,7 +83,7 @@ Starting revision: `3544e2350` on `main`. Planning commit: `3e3b16004`.
 
 ## Final review
 
-Diff read for duplication and scope: `toys.js`, `toy.php`, `toy.css`, `toys.mjs`, the concept note, the UI copy checklist and this record. No change to the composer or the Outbox scripts. Completion commit: pending.
+Diff read for duplication and scope: `toys.js`, `toy.php`, `toy.css`, `toys.mjs`, the concept note, the UI copy checklist and this record. No change to the composer or the Outbox scripts. Completion commit: `7c35fe1fa`. PR: gulkily/v3#786.
 
 ## Study history
 
