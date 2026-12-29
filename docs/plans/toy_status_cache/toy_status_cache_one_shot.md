@@ -77,7 +77,7 @@ Built as planned. One addition: after Update the device asks again at the next o
 
 ## Final review
 
-Diff read for duplication and scope: `ToyInstaller.php`, `DeployController.php`, `ToysPageController.php`, `toys.php`, `toys.js`, three tests, the concept note and this record. Completion commit: pending.
+Diff read for duplication and scope: `ToyInstaller.php`, `DeployController.php`, `ToysPageController.php`, `toys.php`, `toys.js`, three tests, the concept note and this record. Completion commit: `251810ff0`. PR: gulkily/v3#788.
 
 ## Study history
 
