@@ -54,6 +54,25 @@ parent.postMessage({ type: 'toy-state', state: JSON.stringify(everything) }, '*'
 
 Send it about once a second while something changes, and when the page is hidden; there is no later chance. At most 256 KB of text; more is ignored. An empty text clears it. After an update your toy gets the text its older version wrote, so put a version in it, and start fresh when you can't read it.
 
+### Give a picture of itself
+
+A toy that has a thread on the site has a button for writing about it. The writer can attach a picture of the toy as it was when they pressed that button. The site can't take that picture, so the toy gives it.
+
+```js
+parent.postMessage({ type: 'toy-can', picture: true }, '*');   // once, when the toy starts
+
+addEventListener('message', (event) => {
+  if (event.source !== parent || !event.data || event.data.type !== 'toy-picture') return;
+  draw();                                       // a WebGL canvas is empty outside its own draw
+  canvas.toBlob(async (blob) => {
+    const bytes = await blob.arrayBuffer();
+    parent.postMessage({ type: 'toy-picture', id: event.data.id, bytes }, '*', [bytes]);
+  }, 'image/jpeg', 0.85);
+});
+```
+
+Answer within 5 seconds, with the `id` you were asked with, and JPEG or PNG bytes of at most 4 MB. Anything else is ignored. The site redraws the picture before it is posted, and the writer sees it first. A toy that doesn't send `toy-can` is never asked, and its writers see no checkbox.
+
 ## Check a pack
 
 ```

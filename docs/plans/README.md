@@ -11,7 +11,7 @@ checklists, and proposals remain at the top level or in the collections below.
 ## Awaiting review before merge
 - [A multi-day event is one strip](multi_day_strip/multi_day_strip_step2_feature_description.md) — staged, Step 2 awaiting approval (Option B): the month calendar draws a multi-day event as one strip per week, and one-day entries as one line (PF-20261227-F07). No storage changes.
 - [What differs between HTTP and HTTPS](http_https_limits/http_https_limits_one_shot.md) — one-shot, 2026-12-29: a [reference page](../reference/http_and_https.md) listing what each kind of visitor can and cannot do. Documentation only.
-- [Attach a screenshot when writing about a toy](toy_picture/toy_picture_one_shot.md) — one-shot with approval, 2026-12-28: plan awaiting approval. A checkbox in a toy's write panel attaches a picture taken when the panel opened. No storage changes.
+- [Attach a screenshot when writing about a toy](toy_picture/toy_picture_one_shot.md) — one-shot with approval, 2026-12-29: built, awaiting merge. A checkbox in a toy's write panel attaches a picture taken when the panel opened. No storage changes.
 - [Update shows only when a toy has a new version](toy_update_check/toy_update_check_one_shot.md) — one-shot, 2026-12-28: the Toys page checks each toy's repository when an operator opens it. No read-model changes.
 - [A tidier row on the Toys page](toy_row/toy_row_one_shot.md) — one-shot, 2026-12-28: one Open button per toy; Keep offline, Discuss and Update sit small under it. No storage changes.
 - ["Meditate…" paints first](meditate_first_paint/meditate_first_paint_step3_development_plan.md) — staged, Step 3 awaiting approval (Options B + C): the loading label shows before the server has built the page (Dec 2026). No storage changes.
