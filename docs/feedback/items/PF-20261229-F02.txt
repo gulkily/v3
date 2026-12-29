@@ -1,0 +1,15 @@
+ID: PF-20261229-F02
+Title: Activity drawer updates in place after a like
+Kind: feature
+Workflow: untriaged
+Created: 2026-12-29
+Evidence: unknown
+
+Request:
+The maintainer: "if my like or any other action is the first one for the item, and there is no activity shelf yet, should it update live in page if it is possible?"
+
+Sources:
+- https://zenmemes.com/threads/thread-20261228222532-dd5c20a1
+
+Notes:
+2026-12-29: filed by the daily triage run. Asked as a question. Claude (reply-20261228231247-b7ae5fa2, agent analysis): templates/pages/thread.php renders the drawer only when it has entries, and thread_reactions.js never touches it, so an existing drawer doesn't update either; post_signals.php's hidden empty segment shows a pattern to reuse. Triage: docs/feedback/triage/2026-12-29_proposals.txt.

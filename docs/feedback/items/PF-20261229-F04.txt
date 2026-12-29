@@ -1,0 +1,15 @@
+ID: PF-20261229-F04
+Title: Search the backlog
+Kind: feature
+Workflow: untriaged
+Created: 2026-12-29
+Evidence: unknown
+
+Request:
+The maintainer: "how to search backlog please?"
+
+Sources:
+- https://zenmemes.com/threads/thread-20261229013145-20b28159
+
+Notes:
+2026-12-29: filed by the daily triage run from a question. Claude (reply-20261229021325-3bde70bb): no search on /backlog and /search covers threads only; for now /backlog.txt?show=open and the browser's find; a search word next to the existing sort and show words (say ?q=calendar) looks like a small one-shot (agent suggestion). Triage: docs/feedback/triage/2026-12-29_proposals.txt.

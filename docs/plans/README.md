@@ -10,7 +10,10 @@ checklists, and proposals remain at the top level or in the collections below.
 
 ## Awaiting review before merge
 - [Welcome page button says Continue](welcome_continue_label/welcome_continue_label_one_shot.md) — one-shot, 2026-12-29: changes the `/welcome/` button label from `Enter` to `Continue` (follow-up to `basic_first_welcome`). No storage changes.
-- [Attach a screenshot when writing about a toy](toy_picture/toy_picture_one_shot.md) — one-shot with approval, 2026-12-28: plan awaiting approval. A checkbox in a toy's write panel attaches a picture taken when the panel opened. No storage changes.
+- [A toy's write panel sends and closes at once](toy_send_close/toy_send_close_one_shot.md) — one-shot, 2026-12-29: built, awaiting merge. Post puts the text in the Outbox and closes the panel; a short note says it is on its way. No storage changes.
+- [A multi-day event is one strip](multi_day_strip/multi_day_strip_step3_development_plan.md) — staged, Step 3 awaiting approval (Option B): the month calendar draws a multi-day event as one strip per week, and one-day entries as one line (PF-20261227-F07). No storage changes.
+- [What differs between HTTP and HTTPS](http_https_limits/http_https_limits_one_shot.md) — one-shot, 2026-12-29: a [reference page](../reference/http_and_https.md) listing what each kind of visitor can and cannot do. Documentation only.
+- [Attach a screenshot when writing about a toy](toy_picture/toy_picture_one_shot.md) — one-shot with approval, 2026-12-29: built, awaiting merge. A checkbox in a toy's write panel attaches a picture taken when the panel opened. No storage changes.
 - [Update shows only when a toy has a new version](toy_update_check/toy_update_check_one_shot.md) — one-shot, 2026-12-28: the Toys page checks each toy's repository when an operator opens it. No read-model changes.
 - [A tidier row on the Toys page](toy_row/toy_row_one_shot.md) — one-shot, 2026-12-28: one Open button per toy; Keep offline, Discuss and Update sit small under it. No storage changes.
 - ["Meditate…" paints first](meditate_first_paint/meditate_first_paint_step3_development_plan.md) — staged, Step 3 awaiting approval (Options B + C): the loading label shows before the server has built the page (Dec 2026). No storage changes.
@@ -1060,3 +1063,5 @@ and repair its navigation and affected references. See the
 - [Events show their date without a calendar emoji](event_calendar_emoji/event_calendar_emoji_one_shot.md) — one-shot: the event block drops the 📅, which an iPhone draws as "JUL 17" (PF-20261225-B09).
 - [Three over-verbose lines removed](oververbosity_removals/oververbosity_removals_one_shot.md) — one-shot: the browser check, the reply mark box and the Records drawer each lose a line the maintainer flagged (PF-20261225-F20, PF-20261226-F05, PF-20261226-F06).
 - [Theme menu flag](theme_menu_flag/theme_menu_flag_one_shot.md) — one-shot: `FORUM_THEME_MENU_ENABLED` takes the theme menu out of the header; Preferences and `/themes/` still choose a theme.
+- [Browser check in IE6 and Netscape 3](browser_check_old_browsers/browser_check_old_browsers_one_shot.md) — one-shot: `/diagnostics/` reports what it can in a browser too old for its script, with a small script in jstest1's syntax and the report box in a form.
+- [Remove the wrong IE6 blocker note](ie6_refusal_note/ie6_refusal_note_one_shot.md) — one-shot, docs only: the basic-first checklist no longer says the host refuses IE6; the maintainer browses the site with it.

@@ -1,0 +1,18 @@
+ID: PF-20261229-B03
+Title: Forte loses its place when opened full page from Beside
+Kind: bug
+Workflow: untriaged
+Created: 2026-12-29
+Evidence: unknown
+
+Request:
+The maintainer, among "forte bugs/fr": "when selecting \"full page\" option from the beside iframe, forte does not retain its history or even selected state and opens to the default view"
+
+Sources:
+- https://zenmemes.com/threads/thread-20261228104205-3f69dc10
+
+Done when:
+- Opening Forte full page from the Beside pane shows the thread that was selected in the pane.
+
+Notes:
+2026-12-29: filed by the daily triage run (same post as PF-20261229-B01). Related: PF-20261226-F21 (rename and speed of that button). Claude (reply-20261228111324-445913a3, agent analysis): open_beside.js sets the pane's full-page link only on the frame's load event, and Forte selects threads with history.pushState, which fires no load, so the link keeps Forte's first address. Triage: docs/feedback/triage/2026-12-29_proposals.txt.

@@ -1,0 +1,15 @@
+ID: PF-20261229-F03
+Title: A page to try the browser's dialogs and input types
+Kind: feature
+Workflow: untriaged
+Created: 2026-12-29
+Evidence: unknown
+
+Request:
+The maintainer, "brainstorm mode": "in the browser check page, or on a separate page, it would be nice to have something that tests confirm() and alert() and prompt() so that i can see what they look like in this browser. they should also test for all the different types of inputs, prompting the user to select that one each time. it will be several prompts in a row, so we should avoid trapping the user for too many though."
+
+Sources:
+- https://zenmemes.com/threads/thread-20261228222737-735753ba
+
+Notes:
+2026-12-29: filed by the daily triage run. Brainstorm. Claude (reply-20261228231341-9bc87397, agent suggestion): browsers offer to suppress a page's further dialogs, which would silently break the site's own confirm() in that tab, so one button per dialog and input type, nothing in sequence. Triage: docs/feedback/triage/2026-12-29_proposals.txt.

@@ -56,7 +56,8 @@
     form.addEventListener('reset', () => { if (!form.__imageBusy) clear(form); });
     const fields = form.querySelector('.image-compose-fields');
     if (fields) {
-      form.querySelector('.image-upload-choose').addEventListener('click', () => input.click());
+      // A placement without the ··· menu has no Attach image: its page supplies the picture (select()).
+      form.querySelector('.image-upload-choose')?.addEventListener('click', () => input.click());
       fields.querySelector('.image-upload-remove').addEventListener('click', () => { if (!form.__imageBusy) clear(form); });
       fields.querySelector('.image-size-choices')?.addEventListener('change', event => { if (event.target.name === 'image_size') choose(form, event.target.value); });
       form.querySelector('.image-upload-recovery button')?.addEventListener('click', () => { if (!form.__imageBusy) clear(form); });
@@ -116,13 +117,15 @@
     status.textContent = form.__imageInputNotice || state?.error?.message || (state ? (state.file ? `${state.width} × ${state.height}` + (sized ? '' : ` · ${kib(state.file)}`) : 'Preparing image on your device…') : '');
     status.dataset.error = String(Boolean(form.__imageInputNotice || state?.error));
     const choose = form.querySelector('.image-upload-choose');
-    choose.textContent = state ? 'Replace image' : 'Attach image';
-    // In the ··· menu the item stays listed while unavailable, disabled, with its reason under (i).
-    // Elsewhere (the dropzone placement) it is offered only when eligible, as before.
-    const why = form.querySelector('.image-upload-why');
-    choose.hidden = why ? form.__imageReason === 'off' : form.__imageEligible !== true;
-    choose.disabled = busy || form.__imageEligible !== true;
-    if (why) renderReason(form, why, !choose.hidden && form.__imageEligible !== true);
+    if (choose) {
+      choose.textContent = state ? 'Replace image' : 'Attach image';
+      // In the ··· menu the item stays listed while unavailable, disabled, with its reason under (i).
+      // Elsewhere (the dropzone placement) it is offered only when eligible, as before.
+      const why = form.querySelector('.image-upload-why');
+      choose.hidden = why ? form.__imageReason === 'off' : form.__imageEligible !== true;
+      choose.disabled = busy || form.__imageEligible !== true;
+      if (why) renderReason(form, why, !choose.hidden && form.__imageEligible !== true);
+    }
     const remove = fields.querySelector('.image-upload-remove');remove.hidden = !state;
     fields.querySelectorAll('button').forEach(button=>{button.disabled=busy || form.__imageEligible===false;});
     renderSizeChoices(fields, state, busy);

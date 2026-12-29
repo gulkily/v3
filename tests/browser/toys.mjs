@@ -3,6 +3,7 @@
 // Toys (docs/concepts/toy_pack.md): a toy runs in its sandboxed frame and reaches nothing of the
 // site's, failures say what to do, and toys kept on the device play with the server gone.
 // TOY_PACKS adds packs, for example TOY_PACKS=../v3-toy-trains; every listed toy must then play too.
+// ONLY=<words> runs only the checks whose name has those words.
 import assert from 'node:assert/strict';
 import { cpSync, mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -71,6 +72,7 @@ function chooseThread(slug, thread = 'root-001') {
 
 const failures = [];
 async function check(name, run) {
+  if (process.env.ONLY && !name.includes(process.env.ONLY)) return; // ONLY="screenshot" runs the checks named so
   // A check that failed with the server stopped must not fail the next one.
   if (!server) await start();
   try { await run(); console.log(`  ok   ${name}`); }
@@ -289,40 +291,59 @@ try {
 
       assert.equal((await panel.innerText()).replace(/\s+/g, ' ').trim(), '× Post', 'only the text box, Post and ×');
 
-      // Pressed at once, before signing has loaded: still sent from here, once.
+      const note = page.locator('[data-toy-sent]');
+      // Post: the panel is gone at once, the note says it is on its way, and the text arrives once.
+      // Pressed before signing has loaded, too.
       await body.fill(wish('one')); await post.click();
-      await panel.getByText('Posted.').waitFor();
-      assert.equal(copies(wish('one')), 1); assert.equal(await body.inputValue(), ''); await running();
-      assert.match(await panel.getByRole('link', { name: 'See it' }).getAttribute('href'), /^\/threads\/root-001\?created_post_id=[^#]+#post-/);
+      assert.equal(await panel.isVisible(), false, 'the panel closes with Post');
+      assert.equal((await note.innerText()).trim(), 'On its way');
+      await until(() => copies(wish('one')) === 1, 'first post'); await running();
+      await until(async () => !(await note.isVisible()), 'the note goes');
+      await open.click();
+      assert.equal(await body.inputValue(), '', 'the box is empty');
+      assert.equal((await panel.innerText()).replace(/\s+/g, ' ').trim(), '× Post', 'nothing about the last post');
       await body.fill(wish('two')); await post.click();
       await until(() => copies(wish('two')) === 1, 'second post'); await running();
 
       // Closed and opened, the draft is there.
-      await panel.getByText('Posted.').waitFor();
+      await open.click();
       await body.fill(wish('draft'));
       await panel.getByRole('button', { name: 'Close' }).click();
       assert.equal(await panel.isVisible(), false);
       await open.click();
       assert.equal(await body.inputValue(), wish('draft'));
 
-      // The server doesn't answer: the text stays, with the reason, and Post sends it.
+      // The server doesn't answer: the text waits in the Outbox, and goes when it does.
       await page.route('**/api/**', (route) => route.abort());
       await post.click();
-      await panel.getByText("Couldn't reach the server. Your text is still here: try again.").waitFor();
-      assert.equal(await body.inputValue(), wish('draft'));
+      assert.equal(await panel.isVisible(), false);
+      await note.getByText('Saved. Not sent yet.').waitFor();
+      assert.equal(copies(wish('draft')), 0);
       await page.unroute('**/api/**');
-      await post.click();
-      await until(() => copies(wish('draft')) === 1, 'sent after a failure'); await panel.getByText('Posted.').waitFor(); await running();
+      await page.evaluate(() => window.forumOutboxCompose.sendWaitingPosts());
+      await until(() => copies(wish('draft')) === 1, 'sent after a failure'); await running();
+
+      // A post the server refuses: the note leads to the Outbox, and opening the panel clears it.
+      await page.route('**/api/prepare_reply', (route) => route.fulfill({ status: 400, contentType: 'text/plain', body: 'Refused for the test.' }));
+      await open.click(); await body.fill(wish('refused')); await post.click();
+      await note.getByText('Not sent.').waitFor();
+      assert.equal(await note.getByRole('link', { name: 'Outbox' }).getAttribute('href'), '/tools/outbox/');
+      await page.waitForTimeout(4500); assert.equal(await note.isVisible(), true, 'a problem stays');
+      await page.unroute('**/api/prepare_reply');
+      await open.click(); assert.equal(await note.isVisible(), false);
+      assert.equal(copies(wish('refused')), 0);
 
       // Offline: kept in the Outbox, and sent once from here.
       await body.fill(wish('offline'));
       await context.setOffline(true); await post.click();
-      await panel.getByText('Saved on this device, not sent.').waitFor();
+      assert.equal(await panel.isVisible(), false);
+      assert.equal((await note.innerText()).trim(), 'Saved. Not sent yet.');
       assert.equal(copies(wish('offline')), 0);
       await context.setOffline(false);
       await until(() => copies(wish('offline')) > 0, 'sent from the Outbox'); await page.waitForTimeout(1500);
       assert.equal(copies(wish('offline')), 1); await running();
 
+      await open.click();
       await body.fill(wish('kept')); await page.waitForTimeout(600);
       await page.reload(); await toyFrame(page); await open.click();
       await until(async () => (await body.inputValue()) === wish('kept'), 'draft after a reload');
@@ -332,7 +353,7 @@ try {
     });
   }
 
-  await check('signing that fails to load keeps the text, says so, and Post tries again', async () => {
+  await check('signing that fails to load keeps the text in the Outbox, and it goes once signing loads', async () => {
     const context = await browser.newContext({ serviceWorkers: 'block' });
     const page = await context.newPage();
     await page.route('**/browser_signing*.js', (route) => route.abort());
@@ -341,11 +362,12 @@ try {
     const panel = page.locator('[data-toy-panel]');
     await page.locator('[data-toy-write]').click();
     await panel.locator('textarea').fill('wish-late'); await panel.locator('button[type=submit]').click();
-    await panel.getByText("Couldn't post it.").waitFor();
-    assert.equal(await panel.locator('textarea').inputValue(), 'wish-late');
+    await page.locator('[data-toy-sent]').getByText('Saved. Not sent yet.').waitFor({ timeout: 20000 });
+    assert.equal(await panel.isVisible(), false);
+    assert.equal(copies('wish-late'), 0);
     await page.unroute('**/browser_signing*.js');
-    await panel.locator('button[type=submit]').click();
-    await panel.getByText('Posted.').waitFor();
+    await page.evaluate(() => window.forumOutboxCompose.sendWaitingPosts());
+    await until(() => copies('wish-late') === 1, 'sent once signing loads'); await page.waitForTimeout(1000);
     assert.equal(copies('wish-late'), 1);
     await context.close();
   });
@@ -372,8 +394,202 @@ try {
     await page.waitForTimeout(1000);
     assert.deepEqual([reached.read, reached.press], ['blocked', 'blocked']);
     assert.equal(page.url(), `${base}/toys/probe/`);
-    assert.equal(await page.locator('[data-toy-posted]').textContent(), '');
+    assert.equal(await page.locator('[data-toy-sent]').isVisible(), false);
     assert.equal(Number(git('rev-list', '--count', 'HEAD')), before, 'nothing was posted');
+    await context.close();
+  });
+
+  // A toy that gives pictures (docs/concepts/toy_pack.md, Pictures), played by the fixture's spinner.
+  const camera = (frame) => frame.evaluate(() => {
+    window.asks = 0; window.mode = 'ok';
+    addEventListener('message', async (event) => {
+      if (event.source !== parent || !event.data || event.data.type !== 'toy-picture') return;
+      window.asks++;
+      if (window.mode === 'silent') return;
+      const canvas = Object.assign(document.createElement('canvas'), { width: 320, height: 200 });
+      const pen = canvas.getContext('2d'); pen.fillStyle = 'teal'; pen.fillRect(0, 0, 320, 200);
+      let bytes = await (await new Promise((done) => canvas.toBlob(done, 'image/png'))).arrayBuffer();
+      if (window.mode === 'huge') { const big = new Uint8Array(4 * 1024 * 1024 + 1); big.set(new Uint8Array(bytes)); bytes = big.buffer; }
+      if (window.mode === 'text') bytes = new TextEncoder().encode('<svg onload=alert(1)>').buffer;
+      parent.postMessage({ type: 'toy-picture', id: window.mode === 'other' ? 'not-asked' : event.data.id, bytes }, '*', [bytes]);
+    });
+    parent.postMessage({ type: 'toy-can', picture: true }, '*');
+  });
+
+  await check('a screenshot of the toy goes with the reply when its box is ticked', async () => {
+    await start({ FORUM_AUTOMATIC_GUEST_KEYPAIR_ENABLED: 'true', FORUM_IMAGE_CONTENT_ENABLED: 'true' });
+    const context = await browser.newContext({ serviceWorkers: 'block', viewport: { width: 375, height: 640 } });
+    const page = await context.newPage();
+    const errors = []; page.on('pageerror', (error) => { if (!/sandboxed/.test(error.message)) errors.push(error.message); }); // the probe's own tries throw
+    const panel = page.locator('[data-toy-panel]'), body = panel.locator('textarea'), post = panel.locator('button[type=submit]'), open = page.locator('[data-toy-write]');
+    const box = panel.getByLabel('Attach screenshot'), label = panel.locator('[data-role="compose-picture"]'), thumbnail = panel.locator('.image-upload-preview img');
+    const withImage = (text) => git('grep', '-l', text, 'HEAD', '--', 'records/posts').split('\n').filter(Boolean).filter((path) => /^Image-v1: /m.test(git('show', path))).length;
+    const play = async (slug = 'spinner', gives = true) => {
+      await page.goto(`${base}/toys/${slug}/`);
+      const frame = await toyFrame(page);
+      await until(() => frame.evaluate(() => document.readyState === 'complete' && location.href === 'about:srcdoc').catch(() => false), 'toy loaded');
+      if (gives) await camera(frame);
+      return frame;
+    };
+
+    // A guest: the toy gives pictures, and the panel is as it was.
+    let frame = await play();
+    await open.click();
+    assert.equal(await label.isVisible(), false, 'no box for a guest');
+    assert.equal((await panel.innerText()).replace(/\s+/g, ' ').trim(), '× Post');
+    await body.fill('wish-guest'); await post.click();
+    await until(() => copies('wish-guest') === 1, 'guest post');
+
+    // The same person, approved: the box, and nothing under it until it is ticked.
+    const fingerprint = (await page.evaluate(() => localStorage.getItem('forum_pki_fingerprint'))).toLowerCase();
+    writeFileSync(join(root, 'repository/records/approval-seeds', `openpgp-${fingerprint}.txt`), `Approved-Identity-ID: openpgp:${fingerprint}\nSeed-Reason: toy picture check\n\nTest.\n`);
+    git('add', '.'); git('commit', '-qm', 'approve');
+    frame = await play();
+    await open.click();
+    await label.waitFor();
+    assert.equal(await box.isChecked(), false);
+    assert.equal(await thumbnail.isVisible(), false);
+    assert.equal(await frame.evaluate(() => window.asks), 1, 'asked when the panel opened');
+    await box.check();
+    await until(() => thumbnail.evaluate((image) => !image.hidden && image.complete && image.naturalWidth === 320).catch(() => false), 'thumbnail');
+    const place = await panel.evaluate((node) => ({ box: node.querySelector('[data-role="compose-picture"]').getBoundingClientRect().bottom, image: node.querySelector('.image-upload-preview img').getBoundingClientRect().top, inside: node.getBoundingClientRect().bottom <= innerHeight, wide: node.scrollWidth <= node.clientWidth }));
+    assert.ok(place.image >= place.box && place.inside && place.wide, `thumbnail under the box, inside the panel: ${JSON.stringify(place)}`);
+    assert.equal(await panel.locator('.image-size-choices, .image-photo-details').evaluateAll((nodes) => nodes.some((node) => node.getClientRects().length > 0)), false, 'no size or details rows');
+
+    // Unticked, it is gone; ticked again, it is the same picture: the toy isn't asked twice.
+    await box.uncheck();
+    await until(async () => !(await thumbnail.isVisible()), 'thumbnail gone');
+    await box.check();
+    await until(() => thumbnail.isVisible(), 'thumbnail back');
+    assert.equal(await frame.evaluate(() => window.asks), 1);
+
+    // Closed and opened while ticked: the picture seen is kept. Unticked: a new one.
+    await panel.getByRole('button', { name: 'Close' }).click(); await open.click();
+    assert.equal(await box.isChecked(), true); assert.equal(await frame.evaluate(() => window.asks), 1);
+    await box.uncheck();
+    await panel.getByRole('button', { name: 'Close' }).click(); await open.click();
+    await until(() => frame.evaluate(() => window.asks === 2), 'asked again');
+
+    // Posted with the picture; the box clears; the next reply is text only.
+    await box.check(); await until(() => thumbnail.isVisible(), 'thumbnail');
+    await body.fill('wish-pictured'); await post.click();
+    assert.equal(await panel.isVisible(), false, 'the panel closes with Post');
+    assert.equal((await page.locator('[data-toy-sent]').innerText()).trim(), 'On its way');
+    await until(() => copies('wish-pictured') === 1, 'posted with the picture', 30000);
+    assert.equal(withImage('wish-pictured'), 1, 'the reply carries the picture');
+    await open.click();
+    await until(async () => !(await box.isChecked()), 'box cleared'); assert.equal(await thumbnail.isVisible(), false); assert.equal(await body.inputValue(), '');
+    await body.fill('wish-plain'); await post.click();
+    await until(() => copies('wish-plain') === 1, 'text only');
+    assert.equal(withImage('wish-plain'), 0);
+
+    // Opened after a post: asked then, for a new picture.
+    const asks = await frame.evaluate(() => window.asks);
+    await open.click(); await box.check();
+    await until(() => thumbnail.isVisible(), 'a new picture after a post');
+    assert.equal(await frame.evaluate(() => window.asks), asks + 1);
+    await box.uncheck();
+
+    // Unticking is the one way to remove it.
+    await box.check(); await until(() => thumbnail.isVisible(), 'thumbnail');
+    assert.equal(await panel.getByRole('button', { name: 'Remove image' }).isVisible(), false);
+    await box.uncheck();
+
+    // What the page didn't ask for, in the form it asked, is never attached.
+    for (const mode of ['silent', 'other', 'huge', 'text']) {
+      await panel.getByRole('button', { name: 'Close' }).click(); await open.click();
+      await frame.evaluate((value) => { window.mode = value; }, mode);
+      await panel.getByRole('button', { name: 'Close' }).click(); await open.click();
+      await box.click(); // a quick wrong answer unticks it at once
+      await panel.getByText('The toy did not give a screenshot.').waitFor({ timeout: 9000 });
+      assert.equal(await box.isChecked(), false, mode); assert.equal(await thumbnail.isVisible(), false, mode);
+      assert.equal(await page.evaluate(() => window.ForumImageUpload.has(document.querySelector('[data-toy-panel] form'))), false, mode);
+    }
+    await frame.evaluate(() => { window.mode = 'ok'; });
+    await panel.getByRole('button', { name: 'Close' }).click(); await open.click();
+    await box.check(); await until(() => thumbnail.isVisible(), 'works again');
+    await box.uncheck();
+
+    // A toy can't tick the box or send a picture nobody asked for.
+    await frame.evaluate(async () => {
+      const bytes = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 1, 2, 3, 4]).buffer;
+      for (const id of ['', 'x', undefined]) parent.postMessage({ type: 'toy-picture', id, bytes: bytes.slice(0) }, '*');
+      for (const type of ['change', 'toy-tick', 'compose-picture']) parent.postMessage({ type, checked: true }, '*');
+    });
+    await page.waitForTimeout(500);
+    assert.equal(await box.isChecked(), false); assert.equal(await thumbnail.isVisible(), false);
+
+    // A toy that gives none: no box, for the same person.
+    await play('probe', false);
+    await open.click(); await page.waitForTimeout(1500);
+    assert.equal(await label.isVisible(), false, 'no box without a picture-giving toy');
+
+    // On the next visit the box is there when the panel opens, before the check answers.
+    await page.route('**/api/get_profile**', (route) => new Promise((done) => setTimeout(() => done(route.continue().catch(() => {})), 3000)));
+    frame = await play();
+    await open.click();
+    assert.equal(await label.isVisible(), true, 'final when the panel opens');
+    await page.unroute('**/api/get_profile**');
+
+    // In every theme, on a phone and a computer: the box, the thumbnail under it, Post, all in the panel.
+    const { themes, key } = await page.evaluate(() => ({ themes: Object.keys(window.forumThemeStylesheetPaths), key: window.forumBrowserRuntime.themeStorageKey }));
+    const wrong = [];
+    for (const theme of themes) {
+      await page.evaluate(([name, value]) => localStorage.setItem(name, value), [key, theme]);
+      frame = await play();
+      await open.click(); await box.check().catch((error) => { throw new Error(`${theme}: ${error.message}`); });
+      await until(() => thumbnail.evaluate((image) => !image.hidden && image.naturalWidth > 0).catch(() => false), `thumbnail in ${theme}`);
+      for (const [width, height] of [[375, 640], [1280, 700]]) {
+        await page.setViewportSize({ width, height });
+        const seen = await panel.evaluate((node) => {
+          const at = (selector) => node.querySelector(selector).getBoundingClientRect();
+          const whole = node.getBoundingClientRect(), tick = at('[data-role="compose-picture-box"]'), words = at('[data-role="compose-picture"]'), image = at('.image-upload-preview img'), send = at('button[type=submit]');
+          return { inside: whole.top >= 0 && whole.bottom <= innerHeight && whole.right <= innerWidth, fits: node.scrollWidth <= node.clientWidth && node.scrollHeight <= node.clientHeight,
+            order: at('textarea').bottom <= words.top && words.bottom <= image.top + 1 && image.bottom <= send.top + 1, tick: tick.width >= 16 && words.height >= 44, image: image.width > 40 && image.height > 20 };
+        });
+        if (Object.values(seen).includes(false)) wrong.push(`${theme} ${width}: ${JSON.stringify(seen)}`);
+        if (process.env.SHOTS) await page.screenshot({ path: join(process.env.SHOTS, `toy-picture-${theme}-${width}.png`) });
+      }
+      await page.setViewportSize({ width: 375, height: 640 });
+    }
+    assert.deepEqual(wrong, []);
+
+    // Each added pack's toy that says it gives pictures gives a real one (TOY_PACKS=../v3-toy-trains).
+    await page.goto(`${base}/toys/`);
+    for (const slug of (await page.locator('[data-toy]').evaluateAll((rows) => rows.map((row) => row.getAttribute('data-toy')))).filter((name) => !['probe', 'spinner'].includes(name))) {
+      chooseThread(slug);
+      await page.goto(`${base}/toys/${slug}/`);
+      await toyFrame(page);
+      await page.waitForTimeout(3000);
+      await open.click();
+      if (!(await label.isVisible())) { console.log(`       ${slug}: gives no pictures`); continue; }
+      await box.check();
+      await until(() => thumbnail.evaluate((image) => !image.hidden && image.naturalWidth > 100).catch(() => false), `${slug} picture`, 15000);
+      const seen = await thumbnail.evaluate((image) => {
+        const canvas = Object.assign(document.createElement('canvas'), { width: 64, height: 64 }), pen = canvas.getContext('2d');
+        pen.drawImage(image, 0, 0, 64, 64);
+        const colours = new Set(); const data = pen.getImageData(0, 0, 64, 64).data;
+        for (let at = 0; at < data.length; at += 4) colours.add((data[at] >> 4) + ',' + (data[at + 1] >> 4) + ',' + (data[at + 2] >> 4));
+        return { width: image.naturalWidth, height: image.naturalHeight, colours: colours.size };
+      });
+      assert.ok(seen.colours > 8, `${slug}: the picture shows the toy, not one flat colour: ${JSON.stringify(seen)}`);
+      console.log(`       ${slug}: ${JSON.stringify(seen)}`);
+      if (process.env.SHOTS) await page.screenshot({ path: join(process.env.SHOTS, `toy-picture-${slug}.png`) });
+      await box.uncheck();
+    }
+
+    // A post with a picture that fails: the panel comes back with the text, the picture and the reason.
+    frame = await play(); await open.click(); await label.waitFor();
+    await box.check(); await until(() => thumbnail.isVisible(), 'thumbnail');
+    await body.fill('wish-broken');
+    await page.route('**/api/**', (route) => route.abort());
+    await post.click();
+    assert.equal(await panel.isVisible(), false);
+    await panel.getByText('Image uploading is unavailable').waitFor({ timeout: 30000 });
+    assert.equal(await body.inputValue(), 'wish-broken'); assert.equal(await box.isChecked(), true);
+    assert.equal(await page.locator('[data-toy-sent]').isVisible(), false);
+    await page.unroute('**/api/**');
+    assert.deepEqual(errors, []);
     await context.close();
   });
 
@@ -446,7 +662,7 @@ try {
       // As a device with no connection says it; the server is gone as well.
       await context.setOffline(true);
       await panel.locator('button[type=submit]').click();
-      await panel.getByText('Saved on this device, not sent.').waitFor();
+      await page.locator('[data-toy-sent]').getByText('Saved. Not sent yet.').waitFor();
       await start(); await context.setOffline(false);
       await until(() => copies(wish) > 0, 'post sent'); await page.waitForTimeout(1500);
       assert.equal(copies(wish), 1);

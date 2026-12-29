@@ -74,9 +74,13 @@ HTML;
 <?php $composerOptions = (string) ob_get_clean(); ?>
 <?php
 // A placement may be only the text and Post (a toy's panel): no ··· menu, so nothing to attach; no guest line, no Options.
+// It may still take one picture that its page supplies ($composerPictureLabel): a checkbox, shown by
+// that page's script, with the image fields under it for the preview and the upload.
 $composerBodyOnly = (bool) ($composerBodyOnly ?? false);
+$composerPictureLabel = $composerBodyOnly && ($imageContentEnabled ?? false) ? (string) ($composerPictureLabel ?? '') : '';
 if ($composerBodyOnly) {
-    $composerShowOptions = $imageContentEnabled = $audioContentEnabled = $postLocationEnabled = false;
+    $composerShowOptions = $audioContentEnabled = $postLocationEnabled = false;
+    $imageContentEnabled = $composerPictureLabel !== '';
 }
 // A placement may leave Options out (the pledge form: a note has no format or theme to choose);
 // the post is then plain, as an unticked Markdown box would make it.
@@ -93,6 +97,9 @@ if (!($composerShowOptions ?? true)) {
 <?php if ($hashtagSelfTagsEnabled ?? false): ?>
 <?php $composerSelfTags = \ForumRewrite\Support\ThreadLabels::selfTags((string) $body); ?>
   <p class="meta compose-tags-line" data-role="compose-tags"<?= $composerSelfTags === [] ? ' hidden' : '' ?>>Tags: <span data-role="compose-tags-list"><?= $e(implode(' ', array_map(static fn (string $label): string => '#' . $label, $composerSelfTags))) ?></span></p>
+<?php endif; ?>
+<?php if ($composerPictureLabel !== ''): ?>
+  <label class="compose-picture" data-role="compose-picture" hidden><input type="checkbox" data-role="compose-picture-box"> <?= $e($composerPictureLabel) ?></label>
 <?php endif; ?>
 <?php if ($imageContentEnabled ?? false): ?>
 <?= $partial('partials/image_compose_fields.php', ['imageChooseInMenu' => true]) ?>

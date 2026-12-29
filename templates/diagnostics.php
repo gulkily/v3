@@ -18,7 +18,11 @@
 <?php endforeach; ?>
 </tbody>
 </table>
-<textarea id="diagnostics-report" rows="<?= (int) $rows ?>" cols="40" readonly aria-label="Browser check report"><?= $e($report) ?></textarea>
+<?php /* In a form because Netscape 4 and older draw no fields outside one. */ ?>
+<form name="check" action="/diagnostics/">
+<textarea id="diagnostics-report" name="report" rows="<?= (int) $rows ?>" cols="40" readonly aria-label="Browser check report"><?= $e($report) ?></textarea>
+</form>
+<script><?= $basicScript ?></script>
 <script><?= $script ?></script>
 <p>More checks: <a href="/offline/">Offline Reading</a></p>
 </body>

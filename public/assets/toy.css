@@ -164,12 +164,30 @@
   margin: 0 40px 0.5rem 0;
 }
 
-:root .toy-panel > p.toy-posted {
-  margin: 0.5rem 0 0;
+/* What became of a post, under the write button, in the buttons' own colours. */
+:root .toy-page > p.toy-sent {
+  position: fixed;
+  top: calc(0.5rem + 100px);
+  left: 0.5rem;
+  z-index: 1;
+  box-sizing: border-box;
+  max-width: calc(100vw - 1rem);
+  margin: 0;
+  padding: 0 12px;
+  border-radius: 22px;
+  background: rgba(0, 0, 0, 0.45);
+  color: #fff;
+  font: 400 14px/32px Arial, sans-serif;
+  text-shadow: none;
 }
 
-:root .toy-panel > .toy-posted:empty {
+:root .toy-page > p.toy-sent[hidden] {
   display: none;
+}
+
+:root .toy-page > p.toy-sent a {
+  color: #fff;
+  text-decoration: underline;
 }
 
 :root .toy-panel button.toy-panel-close {
@@ -199,3 +217,40 @@
   height: 6rem;
   min-height: 4rem;
 }
+
+/* "Attach screenshot": a picture the toy gave when the panel opened. Under it, the composer's own
+   image preview; a screenshot needs no size choice and has no photo details, and unticking the box
+   removes it, so the preview has no × of its own. */
+:root .toy-panel label.compose-picture {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  margin: 0;
+  font-size: 16px;
+  font-weight: 400;
+  cursor: pointer;
+}
+
+:root .toy-panel label.compose-picture[hidden] {
+  display: none;
+}
+
+:root .toy-panel label.compose-picture input {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0;
+}
+
+:root .toy-panel .image-compose-fields {
+  margin: 0 0 0.5rem;
+}
+
+:root .toy-panel .image-size-choices,
+:root .toy-panel .image-photo-details,
+:root .toy-panel .image-upload-remove,
+:root .toy-panel .image-upload-status[data-error="false"] {
+  display: none !important;
+}
+

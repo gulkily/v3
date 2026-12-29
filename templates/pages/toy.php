@@ -6,8 +6,11 @@
  *
  * @var string $name
  * @var string $document
- * With a thread, a second button opens the panel for writing in it. The panel is the site's, outside the
- * frame, and nothing a toy sends opens, reads or fills it.
+ * With a thread, a second button opens the panel for writing in it. Post closes the panel; the note
+ * under the button says the text is on its way (toys.js). The panel is the site's, outside the
+ * frame, and nothing a toy sends opens, reads or posts it. One thing a toy sends can reach it: a picture
+ * of itself, asked for by the page, shown under "Attach screenshot" and attached only when the person
+ * ticks that box (toys.js; docs/concepts/toy_pack.md).
  *
  * @var string $siteIcon the site's icon as a data: address, so it is there offline too
  * @var array{id: string, replies: int}|null $thread the toy's thread (ToyThread)
@@ -20,6 +23,7 @@
     <a class="toy-back" href="/toys/" aria-label="Back"><span aria-hidden="true">&#8249;</span><img src="<?= $e($siteIcon) ?>" alt="" width="28" height="28"></a>
 <?php if ($thread !== null): ?>
     <button type="button" class="toy-write" data-toy-write aria-label="Write about it" aria-expanded="false" aria-controls="toy-panel"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M4 5h16v11H11l-5 4v-4H4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+    <p class="toy-sent" role="status" data-toy-sent hidden></p>
 <?php endif; ?>
     <noscript><p>Needs JavaScript.</p></noscript>
     <iframe class="toy-frame" title="<?= $e($name) ?>" sandbox="allow-scripts" referrerpolicy="no-referrer" data-toy-frame></iframe>
@@ -41,8 +45,8 @@
     'bodyPlaceholder' => 'What would you like more of?',
     'submitLabel' => 'Post',
     'composerBodyOnly' => true,
+    'composerPictureLabel' => 'Attach screenshot',
 ]) ?>
-    <p class="toy-posted" role="status" data-toy-posted></p>
   </section>
 <?php foreach ($writingFiles as $writingFile): // fetched when the panel opens; named here so the worker keeps them with a saved toy ?>
   <link itemprop="toy-writing" href="<?= $e($writingFile) ?>">
