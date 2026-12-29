@@ -9,6 +9,7 @@ workflow meaning. Missing steps are not reconstructed. Standalone assessments,
 checklists, and proposals remain at the top level or in the collections below.
 
 ## Awaiting review before merge
+- [What differs between HTTP and HTTPS](http_https_limits/http_https_limits_one_shot.md) — one-shot, 2026-12-29: a [reference page](../reference/http_and_https.md) listing what each kind of visitor can and cannot do. Documentation only.
 - [Attach a screenshot when writing about a toy](toy_picture/toy_picture_one_shot.md) — one-shot with approval, 2026-12-28: plan awaiting approval. A checkbox in a toy's write panel attaches a picture taken when the panel opened. No storage changes.
 - [Update shows only when a toy has a new version](toy_update_check/toy_update_check_one_shot.md) — one-shot, 2026-12-28: the Toys page checks each toy's repository when an operator opens it. No read-model changes.
 - [A tidier row on the Toys page](toy_row/toy_row_one_shot.md) — one-shot, 2026-12-28: one Open button per toy; Keep offline, Discuss and Update sit small under it. No storage changes.
