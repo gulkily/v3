@@ -24,6 +24,7 @@ Where items came from and what is not yet folded in: [history](HISTORY.md).
 | [PF-20261124-F01](items/PF-20261124-F01.txt) | Quill confirms a key's private access | planned | unknown | 0.20 | 0.15 | 0 |
 | [PF-20261130-F14](items/PF-20261130-F14.txt) | Open Door: embassy-like help points on a v3 instance | planned | unknown | — | — | 0 |
 | [PF-20261216-F01](items/PF-20261216-F01.txt) | Lighter identity step for brand-new members | planned | unknown | 0.40 | — | 0 |
+| [PF-20261227-F07](items/PF-20261227-F07.txt) | Calendar entries are easier to tell apart | planned | unknown | — | — | 1 |
 | [PF-20261218-F01](items/PF-20261218-F01.txt) | Fast cold launch of the installed app without the worker | ready | unknown | 0.6 | — | 0 |
 | [PF-20261021-F03](items/PF-20261021-F03.txt) | Text-entry macros | untriaged | unknown | 0.5 | 0.1 | 1 |
 | [PF-20261021-F08](items/PF-20261021-F08.txt) | View query coverage | untriaged | unknown | 0.6 | 0.1 | 1 |
@@ -335,7 +336,6 @@ Where items came from and what is not yet folded in: [history](HISTORY.md).
 | [PF-20261227-F04](items/PF-20261227-F04.txt) | Edit a draft in the Outbox | untriaged | unknown | — | — | 1 |
 | [PF-20261227-F05](items/PF-20261227-F05.txt) | Tools > Import shows only what needs attention | untriaged | unknown | — | — | 1 |
 | [PF-20261227-F06](items/PF-20261227-F06.txt) | Imported posts get labels for the site they came from | untriaged | unknown | — | — | 1 |
-| [PF-20261227-F07](items/PF-20261227-F07.txt) | Calendar entries are easier to tell apart | untriaged | unknown | — | — | 1 |
 | [PF-20261227-F08](items/PF-20261227-F08.txt) | Bookmarklets page in the style of the Toys page | untriaged | unknown | — | — | 1 |
 | [PF-20261227-F09](items/PF-20261227-F09.txt) | On a phone, links open below the current page | untriaged | unknown | — | — | 1 |
 | [PF-20261228-F02](items/PF-20261228-F02.txt) | Sent-reply recovery entries kept in one storage container | untriaged | unknown | — | — | 1 |

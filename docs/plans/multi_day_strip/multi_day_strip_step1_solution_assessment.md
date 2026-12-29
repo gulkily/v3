@@ -9,7 +9,7 @@ Extended estimates: enabled
 **Cycle estimate: 0.35**
 Storage changes: none in any option.
 Feedback: [PF-20261227-F07](../../feedback/items/PF-20261227-F07.txt)
-Status: Step 1 written 2026-12-29; awaiting approval
+Status: Approved Step 1 (Option B), 2026-12-29 ("I agree with your assessment for option B. Approved. Step 1.")
 
 ## Original Query
 
@@ -110,6 +110,8 @@ Left out:
 
 Proposed answer to each: yes.
 
+2026-12-29: the maintainer approved Step 1 and did not change these. Step 2 carries the four proposed answers and lists them again for review.
+
 ## Mockup
 
 The mockup of 2026-12-27 (reply-20261227001331-04d93541) shows the target for Options B and C. Option A differs only in the short title.
@@ -117,5 +119,7 @@ The mockup of 2026-12-27 (reply-20261227001331-04d93541) shows the target for Op
 ## Study snapshots
 
 - 2026-12-29 UTC, Step 1 handoff: **0.35** for Option B (A 0.25, C 0.45; alternatives, not summed). Rated after reading the calendar template, styles and `CalendarDays`; no pristine intake. Scope v1, reference R1, protocol P2, starting revision `db41dec19`. Single exposed rater: Claude. R1 hashes not re-verified. Anchor: `v3/monday_first_calendar` 0.30 at close.
+
+- 2026-12-29 UTC, Approved Step 1 at **0.35** (Option B); no score change.
 
 *— Claude · 2026-12-29 UTC · Model: claude-fable-5-2*

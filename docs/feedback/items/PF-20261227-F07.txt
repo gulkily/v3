@@ -1,7 +1,7 @@
 ID: PF-20261227-F07
 Title: Calendar entries are easier to tell apart
 Kind: feature
-Workflow: untriaged
+Workflow: planned
 Created: 2026-12-27
 Evidence: unknown
 
@@ -15,3 +15,4 @@ Notes:
 2026-12-27: filed by the daily triage run. Mockup asked for. Claude (reply-20261227001331-04d93541, agent analysis, mockup attached): most of the clutter is one multi-day event (the Standup Comedy Crash Course, Jan 4-29) that calendar.php draws in all 26 cells; suggested one bar per week for a multi-day event and one-line day entries, time first, a colour per series, no underline. The maintainer has since hidden that thread with #hide. Related: PF-20261225-B08, PF-20261209-F02. Triage: docs/feedback/triage/2026-12-27_proposals.txt.
 2026-12-28: daily triage: the maintainer on the mockup: "that looks very nice, please one-shot if you think it's eligible." (reply-20261228043849-bf786f48). Claude (reply-20261228071500-55a35f74) judged it not a one-shot: with Week starts on, the calendar.php script moves day cells into new rows after the server draws them, so per-week bars would need redrawing too; offered Railspike Step 1. Also noted the #hide on the comedy thread has no effect on the calendar. Triage: docs/feedback/triage/2026-12-28_proposals.txt.
 2026-12-29: the maintainer asked in chat for Railspike Step 1 for the strip ("Please go ahead."). Written, awaiting approval: docs/plans/multi_day_strip/multi_day_strip_step1_solution_assessment.md (Option B recommended, 0.35). Workflow left for the approval.
+2026-12-29: the maintainer approved Step 1, Option B (cycle multi_day_strip).
