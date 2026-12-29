@@ -1,10 +1,41 @@
 // The Toys page (/toys/), for an operator: Update fetches the toy's newest version onto the server.
+// Opening the page has the server look for newer versions; what it found last time is already in the page.
 (function () {
   "use strict";
   var list = document.querySelector(".toys-page");
   if (!list || !window.fetch) return;
   // The server allows the fetch 60 seconds and finishes it even if this page goes away.
   var LIMIT_MS = 150000;
+  var CHECK_LIMIT_MS = 60000;
+
+  function ask(request, signal) {
+    return fetch("/tools/deploy/", {
+      method: "POST",
+      credentials: "same-origin",
+      headers: { "Content-Type": "application/json", "X-Requested-With": "ForumDeploy" },
+      body: JSON.stringify(request),
+      signal: signal,
+    }).then(function (response) {
+      return response.json().catch(function () { return {}; }).then(function (data) {
+        if (!response.ok || data.status !== "ok") throw new Error(data.error || "HTTP " + response.status);
+        return data.result || {};
+      });
+    });
+  }
+
+  // Only ever adds Update: a row that shows it keeps it until the page is opened again. A check
+  // that fails shows it everywhere, and pressing it says what is wrong.
+  function check() {
+    var controller = new AbortController();
+    var timer = window.setTimeout(function () { controller.abort(); }, CHECK_LIMIT_MS);
+    function show(toys) {
+      list.querySelectorAll("[data-toy-newest]").forEach(function (item) {
+        if (!toys || toys.indexOf(item.closest("[data-toy]").getAttribute("data-toy")) !== -1) item.removeAttribute("data-toy-newest");
+      });
+    }
+    ask({ action: "toys_check" }, controller.signal).then(function (result) { show(result.toys); }, function () { show(null); })
+      .then(function () { window.clearTimeout(timer); });
+  }
 
   function update(button) {
     var status = button.closest("[data-toy]").querySelector("[data-toy-update-status]");
@@ -15,23 +46,13 @@
     if (window.ForumFailureDetails) window.ForumFailureDetails.clear(status);
     button.disabled = true;
     status.textContent = "Updating\u2026";
-    fetch("/tools/deploy/", {
-      method: "POST",
-      credentials: "same-origin",
-      headers: { "Content-Type": "application/json", "X-Requested-With": "ForumDeploy" },
-      body: JSON.stringify({ action: "toys", toy: toy }),
-      signal: controller.signal,
-    }).then(function (response) {
-      return response.json().catch(function () { return {}; }).then(function (data) {
-        var result = data.result || {};
-        if (!response.ok || data.status !== "ok") throw new Error(data.error || "HTTP " + response.status);
-        if (result.outcome !== "updated" && result.outcome !== "up_to_date") throw new Error(result.message || result.outcome);
-        status.textContent = result.outcome === "updated" ? "Updated" : "Up to date";
-        // This device saves the new version now, not at its next check.
-        if (result.outcome === "updated" && navigator.serviceWorker && navigator.serviceWorker.controller) {
-          navigator.serviceWorker.controller.postMessage({ type: "keep-toys", force: true });
-        }
-      });
+    ask({ action: "toys", toy: toy }, controller.signal).then(function (result) {
+      if (result.outcome !== "updated" && result.outcome !== "up_to_date") throw new Error(result.message || result.outcome);
+      status.textContent = result.outcome === "updated" ? "Updated" : "Up to date";
+      // This device saves the new version now, not at its next check.
+      if (result.outcome === "updated" && navigator.serviceWorker && navigator.serviceWorker.controller) {
+        navigator.serviceWorker.controller.postMessage({ type: "keep-toys", force: true });
+      }
     }).catch(function (error) {
       status.textContent = "Couldn't update it. Try again.";
       if (window.ForumFailureDetails) {
@@ -47,6 +68,8 @@
     var button = event.target.closest("[data-toy-update]");
     if (button) update(button);
   });
+
+  if (document.documentElement.hasAttribute("data-operator") && navigator.onLine !== false && list.querySelector("[data-toy-update]")) check();
 })();
 
 // The Toys page (/toys/): the "Keep offline" switches, and marks that follow while the worker

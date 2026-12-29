@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace ForumRewrite;
 
+use ForumRewrite\Support\BlockLog;
 use RuntimeException;
 
 /**
@@ -79,6 +80,7 @@ final class ToyInstaller
                 throw new RuntimeException("{$name} has mistakes, so nothing was changed:\n" . str_replace($incoming, $name, implode("\n", $problems)));
             }
             $before = is_dir($target) ? ToyPack::fromFolder($target) : null;
+            $this->remember([$name => ['Newest-Commit' => (string) $new->commit()]]);
             if ($before !== null && $before->isUsable() && $before->commit() === $new->commit()) {
                 return ['pack' => $before, 'result' => 'unchanged'];
             }
@@ -89,6 +91,61 @@ final class ToyInstaller
         }
 
         return ['pack' => ToyPack::fromFolder($target), 'result' => $before === null ? 'added' : 'updated'];
+    }
+
+    /**
+     * Asks each installed pack's repository for its newest commit and remembers the answer.
+     * Nothing is installed. An answer younger than $maxAgeSeconds is used again.
+     */
+    public function check(int $maxAgeSeconds): void
+    {
+        $known = self::remembered($this->folder);
+        $answers = [];
+        foreach (self::installed($this->folder) as $path) {
+            $name = basename($path);
+            $age = time() - (int) strtotime($known[$name]['Checked-At'] ?? '');
+            if ($age >= 0 && $age < $maxAgeSeconds) continue;
+            $asked = $this->git(['-C', $path, 'ls-remote', 'origin', 'HEAD']);
+            $answers[$name] = $asked['code'] === 0 && preg_match('/^([0-9a-f]{40})\tHEAD$/m', $asked['out'], $match) === 1
+                ? ['Newest-Commit' => $match[1]]
+                : ['Error' => $asked['code'] === 124 ? 'Git took longer than ' . $this->timeoutSeconds . ' seconds.' : (trim($asked['err']) ?: 'No answer from git ls-remote.')];
+        }
+        $this->remember($answers);
+    }
+
+    /** Whether an installed pack may have a newer version: yes too when nobody knows, so Update can say why. */
+    public static function updateWaiting(ToyPack $pack): bool
+    {
+        $newest = self::remembered(dirname($pack->path()))[basename($pack->path())]['Newest-Commit'] ?? null;
+
+        return $newest === null || $newest !== $pack->commit();
+    }
+
+    /** @return array<string, array<string, string>> what is remembered about each pack, by its folder name */
+    private static function remembered(string $folder): array
+    {
+        $text = @file_get_contents($folder . '.versions.txt');
+
+        return array_column(BlockLog::parse($text === false ? '' : $text), null, 'Pack');
+    }
+
+    /** @param array<string, array<string, string>> $answers by pack name; each replaces what was known */
+    private function remember(array $answers): void
+    {
+        if ($answers === []) return;
+        $text = '';
+        foreach ($answers + self::remembered($this->folder) as $name => $fields) {
+            if (isset($answers[$name])) $fields = ['Pack' => $name, ...$fields, 'Checked-At' => gmdate('Y-m-d\TH:i:s\Z')];
+            elseif (!is_dir($this->folder . '/' . $name)) continue;
+            $text .= BlockLog::format($fields);
+        }
+        // Two writers at once: the last one stands, and the next check adds what it missed.
+        $path = $this->folder . '.versions.txt';
+        $temporary = $path . '.' . bin2hex(random_bytes(4));
+        if (@file_put_contents($temporary, $text) !== strlen($text) || !@rename($temporary, $path)) {
+            @unlink($temporary);
+            error_log("Could not write {$path}; check that its folder is writable.");
+        }
     }
 
     public function remove(string $name): void

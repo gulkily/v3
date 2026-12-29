@@ -36,7 +36,11 @@ final class ToysPageTest
             exec('cp -r ' . escapeshellarg(self::PACK) . ' ' . escapeshellarg($root . '/pack') . ' && cd ' . escapeshellarg($root . '/pack')
                 . ' && git init -q && git add . && git -c user.name=T -c user.email=t@example.invalid commit -qm one');
             (new \ForumRewrite\ToyInstaller($root . '/installed'))->add($root . '/pack');
+            assertSame(2, substr_count($get('/toys/'), 'class="toy-update" data-toy-newest>'), 'the newest version is installed');
+            unlink($root . '/installed.versions.txt');
+            ActiveToyPacks::reset();
             $page = $get('/toys/');
+            assertSame(2, substr_count($page, 'class="toy-update">'), 'nobody knows, so Update shows');
             foreach (['probe', 'spinner'] as $slug) assertStringContains('<button type="button" data-toy-update="' . $slug . '"', $page);
         });
         // A folder listed in FORUM_TOY_PACKS is read in place, so there is nothing to fetch.

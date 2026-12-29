@@ -9,6 +9,7 @@ use ForumRewrite\ReadModel\ThreadRepository;
 use ForumRewrite\SiteProfileRegistry;
 use ForumRewrite\Support\ByteSize;
 use ForumRewrite\Support\ToyThread;
+use ForumRewrite\ToyInstaller;
 use ForumRewrite\View\FaviconRegistry;
 
 /** The Toys page and each toy's own page. Shown only while the Toys flag is on; the router checks it. */
@@ -88,6 +89,7 @@ final class ToysPageController
                 'thread' => $this->thread($slug),
                 'startThread' => ToyThread::startAddress($slug, $toy['name']),
                 'canUpdate' => ActiveToyPacks::isInstalled($toy['pack']),
+                'newest' => !ToyInstaller::updateWaiting($toy['pack']),
                 'size' => ByteSize::format($published['bytes']),
                 'licenses' => implode(' · ', array_map(static fn (array $license): string => $license['covers'] . ': ' . $license['licence'], $toy['pack']->licenses())),
             ];

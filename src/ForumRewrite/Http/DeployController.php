@@ -63,12 +63,13 @@ final class DeployController
 
     /**
      * POST /tools/deploy/ with `action` = status | check | queue | now | rollback_preview | rollback
-     * | return_preview | return_to_main | toys (the rollback pair takes `commit`, a version from the
+     * | return_preview | return_to_main | toys | toys_check (the rollback pair takes `commit`, a version from the
      * history; the return pair leaves a branch other than main for origin/main). `check` takes an optional
      * `max_age` in seconds: a fetch newer than that is reused instead of contacting GitHub.
      * `now` takes an optional `expect`, the full origin/main commit a `check` reported (state
      * `remote_commit`): the deploy is refused with `target_moved` if the tip has moved since.
      * `toys` updates the installed toy packs, or with `toy` only the pack that holds that toy.
+     * `toys_check` asks their repositories for newer versions and installs nothing.
      * The page script sends JSON with `X-Requested-With: ForumDeploy` and gets
      * JSON back; a plain form post (no script) gets the page with a notice.
      */
@@ -103,6 +104,7 @@ final class DeployController
             'return_preview' => $this->update->returnToMainPreview() + ['outcome' => 'preview'],
             'return_to_main' => $this->returnToMainNow($actor),
             'toys' => $this->updateToys((string) ($input['toy'] ?? ''), $actor),
+            'toys_check' => $this->checkToys(),
             default => null,
         };
         if ($result === null) {
@@ -198,6 +200,7 @@ final class DeployController
     }
 
     private const INSTANT_TIMEOUT_SECONDS = 60;
+    private const TOY_CHECK_TIMEOUT_SECONDS = 10;
 
     /** Shortest and longest fetch age a `check` may accept; without `max_age` it always fetches. */
     private const MIN_MAX_AGE_SECONDS = 60;
@@ -323,6 +326,19 @@ final class DeployController
 
         return ['outcome' => $failed ? 'failed' : ($changed ? 'updated' : 'up_to_date'), 'reason' => $failed ? 'toy_update_failed' : null, 'message' => implode("\n", $messages)]
             + (count($paths) === 1 ? $commits : []);
+    }
+
+    /** @return array{outcome: string, reason: null, message: string, toys: list<string>} the toys that show Update */
+    private function checkToys(): array
+    {
+        $folder = ActiveToyPacks::installFolder();
+        if (function_exists('set_time_limit')) {
+            @set_time_limit(count(ToyInstaller::installed($folder)) * self::TOY_CHECK_TIMEOUT_SECONDS + 30);
+        }
+        (new ToyInstaller($folder, self::TOY_CHECK_TIMEOUT_SECONDS))->check(self::MIN_MAX_AGE_SECONDS);
+        $waiting = array_filter(ActiveToyPacks::toys(), static fn (array $toy): bool => ActiveToyPacks::isInstalled($toy['pack']) && ToyInstaller::updateWaiting($toy['pack']));
+
+        return ['outcome' => 'checked', 'reason' => null, 'message' => '', 'toys' => array_keys($waiting)];
     }
 
     /**
