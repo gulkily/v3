@@ -35,7 +35,6 @@ Read at `50b8821`. Each item re-checks its own part before planning.
   - Why staged: where the check runs, and who sees the page first, need the maintainer's choice.
   - Relation: adds the `basic_first` flag that item 1 planned. It now covers much of item 8 (the signal test page); revisit item 8 after it.
   - Status: Step 1 approved 2026-12-26 (Option B, home page only, same page for every browser). [Step 2](basic_first_welcome/basic_first_welcome_step2_feature_description.md) approved 2026-12-26. [Step 3](basic_first_welcome/basic_first_welcome_step3_development_plan.md) approved 2026-12-26. PR 1 (Stages 1 and 2) is built; next is the maintainer's check of `/welcome/` in IE6, IE7 and IE8, then Stages 3 to 8.
-  - Blocker for the IE6 check on zenmemes.com, seen 2026-12-28: the host refuses the browser string `Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.1; SV1)` (plain IE6 on XP SP2/SP3) with a 500 over http and a 418 over https, on every path tried, static files included. The same string with `.NET CLR 2.0.50727` added, and IE 5.5, 7 and 8 strings, get a 200. Likely DreamHost's mod_security, as in PF-20261210-B03; not confirmed. Nothing in v3 can fix it.
 - MVP line: item 9 alone.
 
 Estimates are whole-cycle projections and are never summed. Mode leans were assessed on 2026-11-29; each is a plan, not authorization, and is settled when the item starts.
