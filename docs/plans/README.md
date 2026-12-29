@@ -9,6 +9,7 @@ workflow meaning. Missing steps are not reconstructed. Standalone assessments,
 checklists, and proposals remain at the top level or in the collections below.
 
 ## Awaiting review before merge
+- [Welcome page button says Continue](welcome_continue_label/welcome_continue_label_one_shot.md) — one-shot, 2026-12-29: changes the `/welcome/` button label from `Enter` to `Continue` (follow-up to `basic_first_welcome`). No storage changes.
 - [Beside pane above the status bar](beside_status_bar/beside_status_bar_one_shot.md) — one-shot, 2026-12-29: in Midnight and Word97 the Beside pane ends above the fixed status bar (PF-20261229-B04). No storage changes.
 - [A toy's write panel sends and closes at once](toy_send_close/toy_send_close_one_shot.md) — one-shot, 2026-12-29: built, awaiting merge. Post puts the text in the Outbox and closes the panel; a short note says it is on its way. No storage changes.
 - [A multi-day event is one strip](multi_day_strip/multi_day_strip_step3_development_plan.md) — staged, Step 3 awaiting approval (Option B): the month calendar draws a multi-day event as one strip per week, and one-day entries as one line (PF-20261227-F07). No storage changes.
