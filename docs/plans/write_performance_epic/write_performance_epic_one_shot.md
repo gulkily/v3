@@ -2,11 +2,11 @@
 
 Cycle: v3/write_performance_epic (one-shot), [plans index](../README.md)
 Debug mode: enabled
-Effort study: railspike-effort / v3/write_performance_epic, standing P2, R1, ledger pending in effort_ledger/write_performance_epic.md
+Effort study: railspike-effort / v3/write_performance_epic, standing P2, R1, [ledger](../effort_ledger/write_performance_epic.md)
 Extended estimates: enabled
 **Cycle estimate: 0.15**
 Storage changes: none
-Status: planning, 2026-12-29 UTC
+Status: checklist written, 2026-12-29 UTC. Child cycles await authorization.
 
 Original request: “please make an epic checklist for your performance improvement suggestions”
 
@@ -27,10 +27,30 @@ Concepts touched: [High-traffic mode](../../concepts/high_traffic_mode.md), [rea
 Verification: Check the index, relative links, cycle names, evidence, history and separate release states. Check the diff and file boundary. Repair broken references before handoff. This document makes no runtime change or new production measurement. Post-deployment acceptance belongs to the individual items.
 
 Branch: docs/write-performance-checklist from origin/main at 3544e2350 in a separate worktree.
-Planning commit: pending
+Planning commit: 15417ef42, verified before writing the checklist.
 
 ## Study history
 
 Intake: 2026-12-29 UTC, v3/write_performance_epic v1, 3544e2350, R1/P2, 0.15. Single exposed Codex rater after the diagnosis, Auth CAPTCHA proposal and inventory review. All three R1 hashes verified. Estimate covers the checklist and records only.
+
+Execution entry: 2026-12-29 UTC, same rater, scope v1 and references. Reaffirm 0.15 after reviewing the neighboring checklists. No child work authorized.
+
+*— Codex · 2026-12-29 UTC*
+
+Retrospective: 2026-12-29 UTC, v1, same rater and R1/P2 references, 0.15. No scope revisions or splits. Measured labor unknown. Acceptance pending.
+
+## Execution and handoff
+
+2026-12-29 UTC: Added the [checklist](../write_performance_checklist.md), direct index entry, ledger and [diagnostics](write_performance_epic_debug_log.md). Six stable IDs separate the four proposed first-release items from two deferred candidates. Link each future cycle when it starts. The Auth CAPTCHA proposal remains on its own branch.
+
+Evidence: Rechecked the source paths against 3544e2350 and the December 28 diagnosis in this conversation. The original comparison used isolated fixtures at e008f16dd. Only historical aggregate counts and test results are carried forward. No new log access or device replay.
+
+Next: Ilya can choose whether to start item 1. Unmeasured production outcomes and draft recovery on his device remain open.
+
+Verification: Passed a Python check of all 46 new links including the pinned Git object, six unique IDs, matching status rows, MVP placement and five-file scope. Git diff checks passed. Runtime, UI and deployment checks are inapplicable to this documentation change. No smoke or full suite run for the checklist.
+
+Final review: Index leads to Resume here. The checklist references existing work without duplicating its plans. No product, dependency, storage, feedback or concept changes.
+
+Commit status: Plan 15417ef42 precedes the checklist. Completion revision pending at writing. Local branch only, no PR, merge or deployment.
 
 *— Codex · 2026-12-29 UTC*
