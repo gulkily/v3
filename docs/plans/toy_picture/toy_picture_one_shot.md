@@ -10,7 +10,7 @@ Extended estimates: disabled
 
 **Cycle estimate: 0.35**
 
-Status: plan awaiting approval; nothing is built. Next permitted action: none until the maintainer approves this plan.
+Status: plan approved by Ilya, 2026-12-29 UTC ("Approve."), with the paired one-shot in gulkily/v3-toy-trains; building on `feat/toy-picture`. Next permitted action: implement, verify, open a PR.
 
 Storage changes: none
 
@@ -27,6 +27,8 @@ Feedback items: none matches.
 ## Authorization
 
 Write this plan and wait. Building starts only after an explicit approval of it. Merge and deploy are the maintainer's.
+
+2026-12-29 UTC, asked "Do you approve this plan, including the paired one-shot in v3-toy-trains?": "Approve." This authorizes building both and opening a PR in each repository.
 
 ## Outcome
 
@@ -96,7 +98,7 @@ Concepts touched: [toy pack](../../concepts/toy_pack.md) (changed), [shared comp
 
 `main` at `e008f16`. Branch `feat/toy-picture`, created at approval. This plan is committed to `main` while it waits, as unapproved plans are in this project.
 
-Planning commit: pending.
+Planning commit: `bfaa634e5` (on `main`, before approval). Branch `feat/toy-picture` started from `main` at `ae3458fc7`.
 
 ## Execution history
 
