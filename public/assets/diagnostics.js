@@ -1,7 +1,7 @@
 /* Browser check (/diagnostics/): adds what this browser reports to the server's lines in the
-   table and the report box, then a Copy button. DiagnosticsPage inlines this file right after the box, so it
-   runs before first paint and the page needs no second request. Written for old engines: no
-   const, arrow functions, forEach, Object.assign or trailing commas. Each check runs on its own,
+   table and the report box, then a Copy button. DiagnosticsPage inlines this file after the box and
+   diagnostics_basic.js, whose lines it replaces, so it runs before first paint and the page needs no
+   second request. Written for old engines: no const, arrow functions, forEach, Object.assign or trailing commas. Each check runs on its own,
    so one that throws shows "error: ..." and the rest still appear. Public facts only: never
    keys, cookie values or anything stored. Same "key: value" lines as failure_details.js. */
 (function () {
@@ -63,7 +63,8 @@
   var lines = String(box.value).split(/\r?\n/);
   for (var i = 0; i < lines.length; i++) {
     var split = lines[i].indexOf(": ");
-    if (split > 0) put(lines[i].substring(0, split), lines[i].substring(split + 2));
+    // "full check: failed" is for browsers that never get here.
+    if (split > 0 && lines[i].substring(0, split) !== "full check") put(lines[i].substring(0, split), lines[i].substring(split + 2));
   }
 
   put("javascript", "on");
@@ -228,4 +229,6 @@
   var row = document.createElement("div");
   row.appendChild(copy);
   box.parentNode.insertBefore(row, box.nextSibling);
+  // From here on errors show as usual; diagnostics_basic.js held them back in case this file couldn't run.
+  window.onerror = null;
 })();
