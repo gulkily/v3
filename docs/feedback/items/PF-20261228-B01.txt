@@ -10,9 +10,11 @@ The maintainer: "Bug: while reply is sending, I cannot start writing a new reply
 
 Sources:
 - https://zenmemes.com/threads/thread-20261228023437-aac1277a
+- https://zenmemes.com/posts/reply-20261228090403-1832c7ff
 
 Done when:
 - While a reply is sending, the maintainer can type the next reply on the page where he hit this, and nothing typed is lost.
 
 Notes:
 2026-12-28: filed by the daily triage run. The page isn't known yet; Claude asked which (reply-20261228031733-37bc37b4, agent analysis): on a thread page reply_continuation.js clears the box and sends in the background, but under /forte that path is off (the `continuation` check in browser_signing.js), so Send stays disabled until the server answers and the page navigates. Triage: docs/feedback/triage/2026-12-28_proposals.txt.
+2026-12-29: attach. The maintainer named the page: "on a reply page, it is very close to desired functionality, with 2 exceptions: the textarea is not cleared and not ready for input until reply is finalized and page updated; the textarea does not come into view because it's pushed down in viewport." (reply-20261228090403-1832c7ff). Claude (reply-20261228091351-d1317399, agent analysis): on the reply page reply_continuation.js puts each sent card above the reply panel, pushing the box down, and on touch screens reply_viewport.js blurs the box and scrolls to the card; a box that keeps its text means the queued path didn't bind (it needs navigator.locks and visualViewport) and the form fell back to a plain submit. Claude asked which browser; no answer yet. Triage: docs/feedback/triage/2026-12-29_proposals.txt.

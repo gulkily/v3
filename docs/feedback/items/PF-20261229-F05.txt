@@ -1,0 +1,18 @@
+ID: PF-20261229-F05
+Title: A toy's write panel hands the message to the Outbox and closes
+Kind: feature
+Workflow: untriaged
+Created: 2026-12-29
+Evidence: unknown
+
+Request:
+The maintainer, in the train set's thread: "for the messages i send through this form, please just make the form optimistically put it in the outbox and go away right away. i don't need to see any technical details, only that it's on its way."
+
+Sources:
+- https://zenmemes.com/posts/reply-20261229071104-e7b7eadf
+
+Done when:
+- Sending from a toy's write panel closes the panel at once and the message goes out from the Outbox.
+
+Notes:
+2026-12-29: filed by the daily triage run. Related: PF-20261226-F02 (the panel). Claude (reply-20261229072114-863369b0, agent analysis): public/assets/toys.js waits for forum-reply-posted; it could call queueFromForm, clear and close; the Outbox refuses images (outbox_compose.js), so a reply with the screenshot box ticked would still wait. Claude offered the text-only part as a one-shot. Triage: docs/feedback/triage/2026-12-29_proposals.txt.
