@@ -1,5 +1,6 @@
 // The Toys page (/toys/), for an operator: Update fetches the toy's newest version onto the server.
-// Opening the page has the server look for newer versions; what it found last time is already in the page.
+// Opening the page has the server look for newer versions, at most once an hour (a reload asks at once);
+// what it found last time is already in the page, and this device remembers it too.
 (function () {
   "use strict";
   var list = document.querySelector(".toys-page");
@@ -23,9 +24,51 @@
     });
   }
 
-  // Only ever adds Update: a row that shows it keeps it until the page is opened again. A check
-  // that fails shows it everywhere, and pressing it says what is wrong.
-  function check() {
+  // What this device remembers (operators only): which toys show Update, and the server's time for
+  // that answer. A page from an older copy follows the memory; a newer page replaces it. So the
+  // status is right at once from a saved copy, and the server is asked at most once an hour.
+  var MEMORY = "forum_toys_update_status";
+  var ASK_EVERY_MS = 3600000;
+  var operator = document.documentElement.hasAttribute("data-operator");
+
+  function recall() {
+    try {
+      var kept = JSON.parse(localStorage.getItem(MEMORY) || "null");
+      return kept && typeof kept.at === "string" && Array.isArray(kept.waiting) && Array.isArray(kept.known) ? kept : null;
+    } catch (error) { return null; }
+  }
+  function remember(memory) { try { localStorage.setItem(MEMORY, JSON.stringify(memory)); } catch (error) { /* asked again next time */ } }
+  function rows() { return Array.prototype.slice.call(list.querySelectorAll("[data-toy]")).filter(function (row) { return row.querySelector(".toy-update"); }); }
+  function slugOf(row) { return row.getAttribute("data-toy"); }
+
+  // Runs as the script starts, before the page is painted.
+  function settle() {
+    var memory = recall();
+    var at = list.getAttribute("data-toys-checked") || "";
+    if (memory && memory.at >= at) {
+      rows().forEach(function (row) {
+        if (memory.known.indexOf(slugOf(row)) === -1) return;
+        row.querySelector(".toy-update").toggleAttribute("data-toy-newest", memory.waiting.indexOf(slugOf(row)) === -1);
+      });
+      return memory;
+    }
+    memory = {
+      at: at,
+      known: rows().map(slugOf),
+      waiting: rows().filter(function (row) { return !row.querySelector(".toy-update").hasAttribute("data-toy-newest"); }).map(slugOf),
+      asked: memory ? memory.asked : 0,
+    };
+    if (at) remember(memory);
+    return memory;
+  }
+
+  function reloaded() {
+    try { return performance.getEntriesByType("navigation")[0].type === "reload"; } catch (error) { return false; }
+  }
+
+  // After paint it only ever adds Update: a row that shows it keeps it until the page is opened again.
+  // A check that fails shows it everywhere, and pressing it says what is wrong.
+  function check(fresh) {
     var controller = new AbortController();
     var timer = window.setTimeout(function () { controller.abort(); }, CHECK_LIMIT_MS);
     function show(toys) {
@@ -33,7 +76,10 @@
         if (!toys || toys.indexOf(item.closest("[data-toy]").getAttribute("data-toy")) !== -1) item.removeAttribute("data-toy-newest");
       });
     }
-    ask({ action: "toys_check" }, controller.signal).then(function (result) { show(result.toys); }, function () { show(null); })
+    ask(fresh ? { action: "toys_check", fresh: "1" } : { action: "toys_check" }, controller.signal).then(function (result) {
+      show(result.toys);
+      if (typeof result.checked_at === "string" && result.checked_at) remember({ at: result.checked_at, known: rows().map(slugOf), waiting: result.toys || [], asked: Date.now() });
+    }, function () { show(null); }) // not remembered: the next opening asks again
       .then(function () { window.clearTimeout(timer); });
   }
 
@@ -49,6 +95,14 @@
     ask({ action: "toys", toy: toy }, controller.signal).then(function (result) {
       if (result.outcome !== "updated" && result.outcome !== "up_to_date") throw new Error(result.message || result.outcome);
       status.textContent = result.outcome === "updated" ? "Updated" : "Up to date";
+      // An older copy of this page must not show Update for it again.
+      var memory = recall();
+      if (memory) {
+        memory.waiting = memory.waiting.filter(function (slug) { return slug !== toy; });
+        if (memory.known.indexOf(toy) === -1) memory.known.push(toy);
+        memory.asked = 0; // the pack's other toys changed too: the next opening asks
+        remember(memory);
+      }
       // This device saves the new version now, not at its next check.
       if (result.outcome === "updated" && navigator.serviceWorker && navigator.serviceWorker.controller) {
         navigator.serviceWorker.controller.postMessage({ type: "keep-toys", force: true });
@@ -69,7 +123,11 @@
     if (button) update(button);
   });
 
-  if (document.documentElement.hasAttribute("data-operator") && navigator.onLine !== false && list.querySelector("[data-toy-update]")) check();
+  if (operator && list.querySelector("[data-toy-update]")) {
+    var memory = settle();
+    var fresh = reloaded();
+    if (navigator.onLine !== false && (fresh || !memory.asked || Date.now() - memory.asked >= ASK_EVERY_MS || Date.now() < memory.asked)) check(fresh);
+  }
 })();
 
 // The Toys page (/toys/): the "Keep offline" switches, and marks that follow while the worker

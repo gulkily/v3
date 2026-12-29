@@ -104,7 +104,7 @@ final class DeployController
             'return_preview' => $this->update->returnToMainPreview() + ['outcome' => 'preview'],
             'return_to_main' => $this->returnToMainNow($actor),
             'toys' => $this->updateToys((string) ($input['toy'] ?? ''), $actor),
-            'toys_check' => $this->checkToys(),
+            'toys_check' => $this->checkToys(($input['fresh'] ?? '') === '1' || ($input['fresh'] ?? null) === true),
             default => null,
         };
         if ($result === null) {
@@ -201,6 +201,7 @@ final class DeployController
 
     private const INSTANT_TIMEOUT_SECONDS = 60;
     private const TOY_CHECK_TIMEOUT_SECONDS = 10;
+    private const TOY_ANSWER_SECONDS = 3600;
 
     /** Shortest and longest fetch age a `check` may accept; without `max_age` it always fetches. */
     private const MIN_MAX_AGE_SECONDS = 60;
@@ -328,17 +329,18 @@ final class DeployController
             + (count($paths) === 1 ? $commits : []);
     }
 
-    /** @return array{outcome: string, reason: null, message: string, toys: list<string>} the toys that show Update */
-    private function checkToys(): array
+    /** @return array{outcome: string, reason: null, message: string, toys: list<string>, checked_at: string} the toys that show Update, and when that was last looked at */
+    private function checkToys(bool $fresh): array
     {
         $folder = ActiveToyPacks::installFolder();
         if (function_exists('set_time_limit')) {
             @set_time_limit(count(ToyInstaller::installed($folder)) * self::TOY_CHECK_TIMEOUT_SECONDS + 30);
         }
-        (new ToyInstaller($folder, self::TOY_CHECK_TIMEOUT_SECONDS))->check(self::MIN_MAX_AGE_SECONDS);
+        // An answer is good for an hour. A reload of the Toys page asks with `fresh`, and then for a minute.
+        (new ToyInstaller($folder, self::TOY_CHECK_TIMEOUT_SECONDS))->check($fresh ? self::MIN_MAX_AGE_SECONDS : self::TOY_ANSWER_SECONDS);
         $waiting = array_filter(ActiveToyPacks::toys(), static fn (array $toy): bool => ActiveToyPacks::isInstalled($toy['pack']) && ToyInstaller::updateWaiting($toy['pack']));
 
-        return ['outcome' => 'checked', 'reason' => null, 'message' => '', 'toys' => array_keys($waiting)];
+        return ['outcome' => 'checked', 'reason' => null, 'message' => '', 'toys' => array_keys($waiting), 'checked_at' => ToyInstaller::checkedAt($folder)];
     }
 
     /**

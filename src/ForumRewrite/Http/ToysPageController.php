@@ -95,6 +95,6 @@ final class ToysPageController
             ];
         }
 
-        return $this->routeServices->renderPageTemplate('toys.php', ['toys' => $toys], 'Toys', 'toys', ['/assets/toys.js']);
+        return $this->routeServices->renderPageTemplate('toys.php', ['toys' => $toys, 'checkedAt' => ToyInstaller::checkedAt(ActiveToyPacks::installFolder())], 'Toys', 'toys', ['/assets/toys.js']);
     }
 }

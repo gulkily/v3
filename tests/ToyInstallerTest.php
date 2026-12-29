@@ -49,8 +49,10 @@ final class ToyInstallerTest
             $this->pack($root . '/marbles', 'marble');
             $installer->add($root . '/marbles');
             assertSame(false, $waiting(), 'just installed');
+            assertSame(1, preg_match('/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$/', ToyInstaller::checkedAt($root . '/installed')), 'an install is remembered with its time');
             unlink($file);
             assertSame(true, $waiting(), 'never checked');
+            assertSame('', ToyInstaller::checkedAt($root . '/installed'));
             $installer->check(60);
             assertSame(false, $waiting());
 

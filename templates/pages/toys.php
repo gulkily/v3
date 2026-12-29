@@ -3,11 +3,13 @@
 // adds data-toy-state, from what this device really holds, before the page is painted.
 // Update and Start its thread are in everyone's page and show for an operator (:root[data-operator], layout.php);
 // Update only when the toy may have a newer version (data-toy-newest hides it). First, so nothing moves when it appears.
+// data-toys-checked is when the server last looked; an operator's browser remembers the status with it (toys.js).
+/** @var string $checkedAt */
 /** @var list<array{slug: string, name: string, description: string, document: string, icon: string, thread: array{id: string, replies: int}|null, startThread: string, canUpdate: bool, newest: bool, size: string, licenses: string}> $toys */
 ?>
 <section class="stack">
   <h1 class="visually-hidden">Toys</h1>
-  <article class="card tool-launcher toys-page">
+  <article class="card tool-launcher toys-page" data-toys-checked="<?= $e($checkedAt) ?>">
     <noscript><p>Needs JavaScript.</p></noscript>
     <ul class="tool-launcher-list">
 <?php foreach ($toys as $toy): ?>
