@@ -82,7 +82,8 @@
   box-sizing: content-box;
   margin-inline: -1rem;
   position: fixed;
-  bottom: 0.5rem;
+  /* Above a theme's fixed status bar (Midnight, Word97), if it has one. */
+  bottom: calc(var(--status-bar-height, 0px) + 0.5rem);
   z-index: 20;
   display: flex;
   flex-direction: column;

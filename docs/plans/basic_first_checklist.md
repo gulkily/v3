@@ -95,6 +95,7 @@ Estimates are whole-cycle projections and are never summed. Mode leans were asse
 - Avoid browser misfeatures, 2026-11-30: "if you look at how Pollyanna handles all this stuff, there's very little, if any, browser specific hackery. We want to avoid that as much as possible." Clarified: compatibility handling for particular browsers is fine (Pollyanna is full of it); what to avoid is depending on a browser's proprietary misfeatures, "like the IE exception comments". So no IE conditional comments.
 - MVP redefined, 2026-12-26: "i think done mvp is ie6 seeing a welcome page that doesn't hate it, fail to pass requirements to go into richer site, and see an under construction message". Recorded as item 9. Items 1–8 stay, after it.
 - Item 9 covers the home page only, 2026-12-26: "option b, just for the home page for now, thread pages and other pages are a more complex issue". Later the same day: every browser sees the same welcome page, which confirms that things work or shows the problem; the pages also live at `/welcome/` and `/home/`; IE7 and IE8 are included, with separate tests. The page waits for Enter, and a cookie remembers it.
+- Welcome button label changed from `Enter` to `Continue`, 2026-12-28 (2026-12-29 UTC): "please change Enter to Continue" (follow-up one-shot [`welcome_continue_label`](welcome_continue_label/welcome_continue_label_one_shot.md)); Stages 3 to 8 use `Continue`.
 
 ## Open questions
 
