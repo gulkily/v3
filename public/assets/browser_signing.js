@@ -1315,6 +1315,11 @@
     const currentIdentity = await (form.__imageIdentity || form.__audioIdentity)();
     if (fields.author_identity_id !== currentIdentity) throw new Error('The signing identity changed. Review the draft and retry.');
     return await finalizePreparedPost(Object.assign({}, fields, { imageFile: file, audioFile: preparedAudio ? preparedAudio.file : null }), pending.prepared, pending.signature);
+    } catch (error) {
+      // The browser trusts its note that this name may attach images (image_upload.js); the server's
+      // refusal is what ends it.
+      if (withImage && /^Image attachments require /.test(String(error && error.message))) void window.ForumImageUpload.refused(form);
+      throw error;
     } finally {
       if (withImage) window.ForumImageUpload.lock(form, false);
       if (withAudio) window.ForumAudioUpload.lock(form, false);
