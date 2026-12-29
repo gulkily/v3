@@ -2,9 +2,9 @@
 
 ## Resume here
 
-Next: **1. `write_baseline`**, one-shot proposed, intake pending Ilya’s go-ahead. Proposed branch `perf/write-baseline` from freshly fetched `origin/main`. No child branch yet.
+Next: **1. `write_baseline`**, one-shot, ready for intake. Ilya authorized starting the baseline on 2026-12-29 UTC. Proposed branch `perf/write-baseline` from freshly fetched `origin/main`. No child branch yet.
 
-Last session: 2026-12-29 UTC. Ilya requested this [checklist](write_performance_epic/write_performance_epic_one_shot.md). Approver: Ilya, no delegation. Each item needs its own authorization. Production access and live submissions require separate approval.
+Last session: 2026-12-29 UTC. Ilya requested this [checklist](write_performance_epic/write_performance_epic_one_shot.md). Approver: Ilya, no delegation. Items 2–6 remain unapproved. The existing permission covers read-only access to ZenMemes logs and aggregate reporting. No live submissions, configuration changes or deployment.
 
 Goal: On ZenMemes, tap Post, Reply or Vote, get a timely answer and see the saved result exactly once after reload. Keep the draft or pending action recoverable if confirmation fails.
 
@@ -69,6 +69,8 @@ A dash means no milestone recorded for this cycle. Link each new record here and
 | 6 | Deferred | — | — | — | — | — | — |
 
 ## Decisions
+
+2026-12-29 UTC: “ok, let us begin. handoff for /new please”. Start item 1 in the next session. Read this checklist on `docs/write-performance-checklist` before creating the measurement branch. If the checklist has yet to merge, refer to this branch for context and keep its history separate from the measurement work.
 
 2026-12-29 UTC: Ilya said “the frontend is not very optimistic, but that's a task for later”. Items 5 and 6 remain candidates. Keep stable IDs. Strike through cuts with date and reason. Link replacements and quote the request when changing direction.
 

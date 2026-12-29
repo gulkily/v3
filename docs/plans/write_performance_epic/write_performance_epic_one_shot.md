@@ -6,7 +6,7 @@ Effort study: railspike-effort / v3/write_performance_epic, standing P2, R1, [le
 Extended estimates: enabled
 **Cycle estimate: 0.15**
 Storage changes: none
-Status: checklist written, 2026-12-29 UTC. Child cycles await authorization.
+Status: checklist written, 2026-12-29 UTC. Item 1 authorized for intake. Items 2–6 await authorization.
 
 Original request: “please make an epic checklist for your performance improvement suggestions”
 
@@ -45,12 +45,20 @@ Retrospective: 2026-12-29 UTC, v1, same rater and R1/P2 references, 0.15. No sco
 
 Evidence: Rechecked the source paths against 3544e2350 and the December 28 diagnosis in this conversation. The original comparison used isolated fixtures at e008f16dd. Only historical aggregate counts and test results are carried forward. No new log access or device replay.
 
-Next: Ilya can choose whether to start item 1. Unmeasured production outcomes and draft recovery on his device remain open.
+Next: Start item 1 in the new session. Unmeasured production outcomes and draft recovery on his device remain open.
 
 Verification: Passed a Python check of all 46 new links including the pinned Git object, six unique IDs, matching status rows, MVP placement and five-file scope. Git diff checks passed. Runtime, UI and deployment checks are inapplicable to this documentation change. No smoke or full suite run for the checklist.
 
 Final review: Index leads to Resume here. The checklist references existing work without duplicating its plans. No product, dependency, storage, feedback or concept changes.
 
 Commit status: Plan 15417ef42 precedes the checklist. Completion commit 1f4724504 verified with Git, including the checklist and this record. The final diff check passed. Local branch only, no PR, merge or deployment.
+
+*— Codex · 2026-12-29 UTC*
+
+## Handoff for a new chat
+
+2026-12-29 UTC: Ilya authorized the checklist handoff push and starting item 1. The next session begins at [Resume here](../write_performance_checklist.md#resume-here). No child work performed yet. No PR or merge authorized.
+
+GitHub recreated the local commits with matching trees. The local plan 15417ef42 corresponds to f5453a23a, completion 1f4724504 to fc4cd7a2d and record 7d8f5640f to 41b6ae05f.
 
 *— Codex · 2026-12-29 UTC*
