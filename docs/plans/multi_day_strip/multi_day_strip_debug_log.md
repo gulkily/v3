@@ -29,3 +29,19 @@
 
 **Uncertain assessments**
 - Step 1's four open questions had proposed answers and the approval did not address them one by one. Step 2 carries the proposals and says so. A rule for unanswered open questions at approval would remove the doubt.
+
+## Step 3 — 2026-12-29 UTC
+
+*— Claude · 2026-12-29 UTC · Model: claude-fable-5-2*
+
+**Necessary/useful instructions**
+- `step3_development_plan_do.md`, "Resolve each material risk before dependent work begins": led to the Chromium prototype of a title across squares before the stages were written, and to Stage 2 shipping the narrow title first. Retain.
+- `step3_development_plan_do.md`, "split stories into vertical slices": Stage 2 is releasable alone, which is also the recovery path. Retain.
+- Maintainer rule on tests that fail on the base commit: the baseline was run first; nothing needed repair. Retain.
+
+**Redundant/unnecessary instructions**
+- No supported findings.
+
+**Uncertain assessments**
+- Step 2 asked for a WebKit run in the first stage. The workspace has only Chromium, so the plan moves it to Stage 3 and says it may not run. The iPhone check remains the real evidence.
+- `step3_development_plan_after.md` keeps the draft uncommitted; this step is committed when written, per the maintainer's later decision.
