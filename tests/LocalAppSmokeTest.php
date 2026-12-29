@@ -4664,6 +4664,27 @@ PHP;
         }
     }
 
+    public function testThemeMenuFlagMismatchBypassesStaleStaticArtifact(): void
+    {
+        $previous = getenv('FORUM_THEME_MENU_ENABLED');
+        ['controller' => $controller, 'staticHtmlRoot' => $static, 'publicRoot' => $public] = $this->buildFrontController();
+        mkdir($static . '/current', 0777, true);
+        try {
+            file_put_contents($static . '/current/index.html', '<body>PAGE WITH MENU<div data-role="theme-menu"></div></body>');
+            putenv('FORUM_THEME_MENU_ENABLED=true');
+            assertStringContains('PAGE WITH MENU', $this->renderFrontController($controller, 'GET', '/', []));
+            putenv('FORUM_THEME_MENU_ENABLED=false');
+            assertStringNotContains('PAGE WITH MENU', $this->renderFrontController($controller, 'GET', '/', []));
+            file_put_contents($static . '/current/index.html', '<html data-theme-menu-state="0"><body>PAGE WITHOUT MENU</body></html>');
+            assertStringContains('PAGE WITHOUT MENU', $this->renderFrontController($controller, 'GET', '/', []));
+            putenv('FORUM_THEME_MENU_ENABLED=true');
+            assertStringNotContains('PAGE WITHOUT MENU', $this->renderFrontController($controller, 'GET', '/', []));
+        } finally {
+            putenv($previous === false ? 'FORUM_THEME_MENU_ENABLED' : 'FORUM_THEME_MENU_ENABLED=' . $previous);
+            $this->deleteTree($static); $this->deleteTree($public);
+        }
+    }
+
     public function testComposerGuestLineDropsTheLinkWhenTheFlagIsOff(): void
     {
         $previous = getenv('FORUM_COMPOSE_CHOOSE_NAME_ENABLED');

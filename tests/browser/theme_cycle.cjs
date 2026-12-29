@@ -3,7 +3,7 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 const source = fs.readFileSync('public/assets/theme_toggle.js', 'utf8');
 
-function setup(systemDark, storedTheme, names = ['auto', 'light', 'dark', 'word97']) {
+function setup(systemDark, storedTheme, names = ['auto', 'light', 'dark', 'word97'], menuless = null) {
   function element(attributes = {}) {
     return {
       attributes, handlers: {}, hidden: true,
@@ -30,15 +30,17 @@ function setup(systemDark, storedTheme, names = ['auto', 'light', 'dark', 'word9
     '#theme-menu-popover': popover
   })[selector];
   let saved = storedTheme;
-  vm.runInNewContext(source, {
-    window: {
+  const window = {
       forumBrowserRuntime: { themeStorageKey: 'theme' },
       matchMedia: () => ({ matches: systemDark, addEventListener() {} }),
       setTimeout() {}
-    },
+  };
+  if (menuless) window.forumThemeNames = menuless;
+  vm.runInNewContext(source, {
+    window,
     document: {
       documentElement: root,
-      querySelector: () => menu,
+      querySelector: () => menuless ? null : menu,
       getElementById: () => null,
       activeElement: null,
       addEventListener(name, handler) {
@@ -49,7 +51,7 @@ function setup(systemDark, storedTheme, names = ['auto', 'light', 'dark', 'word9
     localStorage: { getItem: () => saved, setItem(key, value) { saved = value; } }
   });
   menu.contains = target => target === toggle || options.indexOf(target) !== -1;
-  return { root, cycle, toggle, popover, menu, outside, options, saved: () => saved };
+  return { root, cycle, toggle, popover, menu, outside, options, window, saved: () => saved };
 }
 
 for (const systemDark of [false, true]) {
@@ -98,4 +100,18 @@ assert.equal(browse.popover.hidden, true, 'a click outside closes the menu');
 browse.toggle.handlers.click();
 browse.root.handlers['document:click']({ target: browse.options[1] });
 assert.equal(browse.popover.hidden, false, 'a click inside the menu keeps it open');
+// Without the header menu, Preferences and /themes (forumSelectTheme) and a
+// theme's Exit (forumExitTheme) still change and save the theme.
+const bare = setup(false, 'word97', [], ['light', 'dark', 'word97']);
+assert.equal(bare.root.getAttribute('data-resolved-theme'), 'word97');
+bare.window.forumSelectTheme('dark');
+assert.equal(bare.saved(), 'dark');
+assert.equal(bare.root.getAttribute('data-theme'), 'dark');
+bare.window.forumSelectTheme('auto');
+assert.equal(bare.saved(), 'auto');
+assert.equal(bare.root.getAttribute('data-theme'), null);
+bare.window.forumSelectTheme('unlisted');
+assert.equal(bare.saved(), 'auto');
+bare.window.forumExitTheme('light');
+assert.equal(bare.saved(), 'light');
 console.log('PASS theme cycle appearance, labels, persistence, wraparound, explicit selection and menu staying open');
