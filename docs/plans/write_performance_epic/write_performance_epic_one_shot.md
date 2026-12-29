@@ -51,6 +51,6 @@ Verification: Passed a Python check of all 46 new links including the pinned Git
 
 Final review: Index leads to Resume here. The checklist references existing work without duplicating its plans. No product, dependency, storage, feedback or concept changes.
 
-Commit status: Plan 15417ef42 precedes the checklist. Completion revision pending at writing. Local branch only, no PR, merge or deployment.
+Commit status: Plan 15417ef42 precedes the checklist. Completion commit 1f4724504 verified with Git, including the checklist and this record. The final diff check passed. Local branch only, no PR, merge or deployment.
 
 *— Codex · 2026-12-29 UTC*
