@@ -16,7 +16,8 @@ use ForumRewrite\SiteProfileRegistry;
  * Basic-first: answered by the front controller from the request alone (no session, read model,
  * cache, theme or site scripts) so it loads when the rest of the site won't. Unformatted HTML with
  * no stylesheet, like Pollyanna's jstest1; the browser's lines come from
- * public/assets/diagnostics.js, inlined. Public facts only: never cookie values, keys or anything stored.
+ * public/assets/diagnostics.js, inlined, with diagnostics_basic.js before it for browsers too old
+ * to run that one (Netscape 3 and 4). Public facts only: never cookie values, keys or anything stored.
  */
 final class DiagnosticsPage
 {
@@ -47,8 +48,8 @@ final class DiagnosticsPage
             'browser' => self::clean((string) ($server['HTTP_USER_AGENT'] ?? '')) ?: 'none sent',
             'accept language' => self::clean((string) ($server['HTTP_ACCEPT_LANGUAGE'] ?? '')),
             'cookies sent' => $cookies === [] ? 'no' : 'yes',
-            // The inline script replaces this with "on".
-            'javascript' => 'off',
+            // The inline scripts replace this with "on".
+            'javascript' => 'off or incompatible',
         ], static fn (string $value): bool => $value !== '');
     }
 
@@ -63,10 +64,6 @@ final class DiagnosticsPage
         foreach ($checks as $key => $value) {
             $lines[] = $key . ': ' . $value;
         }
-        $script = file_get_contents($projectRoot . '/public/assets/diagnostics.js');
-        if ($script === false) {
-            $script = '';
-        }
 
         return self::template($projectRoot . '/templates/diagnostics.php', [
             'siteName' => SiteConfig::displayName(),
@@ -75,8 +72,8 @@ final class DiagnosticsPage
             'report' => implode("\n", $lines),
             'rows' => count($lines) + 1,
             'themeStorageKey' => BrowserRuntimeProfile::fromProfile(SiteProfileRegistry::active())['themeStorageKey'],
-            // Inline; "</" cannot end the script early.
-            'script' => str_replace('</', '<\/', $script),
+            'basicScript' => self::script($projectRoot, 'diagnostics_basic.js'),
+            'script' => self::script($projectRoot, 'diagnostics.js'),
         ]);
     }
 
@@ -91,6 +88,12 @@ final class DiagnosticsPage
         }
 
         return preg_match('/^(?:(?:off|no|missing|blocked|not supported|not available)\b|error:)/', $value) === 1;
+    }
+
+    /** A script to inline; "</" cannot end it early. */
+    private static function script(string $projectRoot, string $name): string
+    {
+        return str_replace('</', '<\/', (string) file_get_contents($projectRoot . '/public/assets/' . $name));
     }
 
     /** Request headers are one line already; this keeps a stray control character out of the report. */

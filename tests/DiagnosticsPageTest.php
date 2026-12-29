@@ -44,16 +44,17 @@ final class DiagnosticsPageTest
             assertStringContains("accept language: en-GB,en;q=0.8\n", $report);
             assertStringContains("cookies sent: yes\n", $report);
             assertStringNotContains('word97', $html, 'Cookie values never show.');
-            assertSame(true, str_ends_with($report, 'javascript: off'), 'Without scripts the report says so.');
+            assertSame(true, str_ends_with($report, 'javascript: off or incompatible'), 'Without scripts the report says so.');
             $checks = $this->checks($html);
             assertSame('https', $checks['connection'] ?? null, 'The table shows the same lines as the report.');
-            assertSame('<strong>off</strong>', $checks['javascript'] ?? null, 'A value that says something is off is bold.');
+            assertSame('<strong>off or incompatible</strong>', $checks['javascript'] ?? null, 'A value that says something is off is bold.');
             assertSame('yes', $checks['cookies sent'] ?? null);
             assertSame(substr_count($report, "\n") + 1, count($checks), 'One row per report line.');
 
-            // Basic-first: no stylesheet and one inline script; no site scripts, worker or wasm.
+            // Basic-first: no stylesheet and two inline scripts; no site scripts, worker or wasm.
             assertSame(0, preg_match('/<script[^>]+src=/', $html));
-            assertSame(1, substr_count($html, '<script>'));
+            assertSame(2, substr_count($html, '<script>'));
+            assertSame(1, preg_match('/<form name="check"[^>]*>\s*<textarea [^>]*name="report"/', $html), 'Netscape draws a field only in a form.');
             assertSame(0, preg_match('/<link|<style|\sclass=/', $html), 'The page is unformatted.');
             assertSame(1, substr_count($html, ' style='), 'Only the table\'s wrap rule, so a long version cannot widen a phone\'s page.');
             foreach (['service_worker', 'pwa_registration', 'sql-wasm', 'serviceWorker.register', 'manifest'] as $absent) {
@@ -80,14 +81,15 @@ final class DiagnosticsPageTest
     public function testScriptAddsTheBrowserLinesAndCopy(): void
     {
         $html = DiagnosticsPage::render(dirname(__DIR__), ['HTTP_USER_AGENT' => 'Agent/1.0', 'HTTP_HOST' => 'example.test'], [], 1_796_000_000);
-        assertSame(1, preg_match('/<script>(.*?)<\/script>/s', $html, $script));
+        assertSame(2, preg_match_all('/<script>(.*?)<\/script>/s', $html, $scripts));
         assertSame(1, preg_match('/data-theme-key="([^"]+)"/', $html, $themeKey));
-        $result = $this->runScript($script[1], $this->report($html), $themeKey[1]);
+        $result = $this->runScript($scripts[1], $this->report($html), $themeKey[1]);
 
         $lines = explode("\n", $result['value']);
         assertSame('site: example.test', $lines[0], 'The server lines come first, in order.');
         assertStringContains("javascript: on\n", $result['value']);
         assertStringNotContains('javascript: off', $result['value']);
+        assertStringNotContains('full check:', $result['value'], 'The full check ran.');
         assertStringNotContains('browser seen by script:', $result['value'], 'Same browser string: no second line.');
         foreach ([
             'language: en-GB, en',
@@ -157,9 +159,40 @@ final class DiagnosticsPageTest
         return $checks;
     }
 
+    /** diagnostics.js is a syntax error in Netscape 3 and 4, so diagnostics_basic.js reports alone. */
+    public function testBasicScriptReportsWhereTheFullScriptCannotRun(): void
+    {
+        $basic = (string) file_get_contents(dirname(__DIR__) . '/public/assets/diagnostics_basic.js');
+        $code = (string) preg_replace(['#/\*.*?\*/#s', '/"[^"]*"/'], ['', '""'], $basic);
+        assertSame(0, preg_match('/===|!==|\b(?:try|catch|throw|in|switch|do|const|let|typeof)\b|function\s*\(|=>|[\[\]`]|[=(,]\s*[{\/]/', $code, $match), 'Too new for Netscape 3: ' . ($match[0] ?? ''));
+
+        $html = DiagnosticsPage::render(dirname(__DIR__), ['HTTP_USER_AGENT' => 'Mozilla/3.04Gold (Win95; I)', 'HTTP_HOST' => 'example.test'], [], 1_796_000_000);
+        $harness = <<<'JS'
+const vm = require('vm');
+const [script, value] = JSON.parse(process.argv[1]);
+const box = { value };
+let timer = '';
+const context = { document: { check: { report: box }, forms: [] }, navigator: { userAgent: 'Mozilla/3.04Gold (Win95; I)' }, setTimeout(code) { timer = code; } };
+vm.createContext(context);
+vm.runInContext('var window = this;\n' + script, context);
+const handled = context.onerror('syntax error', '', 1);
+vm.runInContext(timer, context);
+process.stdout.write(JSON.stringify({ value: box.value, handled, later: context.onerror('another', '', 1) }));
+JS;
+        exec('node -e ' . escapeshellarg($harness) . ' ' . escapeshellarg(json_encode([$basic, $this->report($html)], JSON_THROW_ON_ERROR)) . ' 2>&1', $output, $exit);
+        assertSame(0, $exit, implode("\n", $output));
+        $result = json_decode(implode("\n", $output), true, 512, JSON_THROW_ON_ERROR);
+        assertStringContains("site: example.test\n", $result['value'], 'The server lines stay.');
+        assertStringContains("\njavascript: on\n", $result['value']);
+        assertStringNotContains('browser seen by script:', $result['value'], 'Same browser string: no second line.');
+        assertSame(true, str_ends_with($result['value'], "\nbasic features: none\nfull check: failed (syntax error)\ntimer: works"), $result['value']);
+        assertSame(true, $result['handled'], 'No error popup.');
+        assertSame(false, $result['later'], 'Any other error shows as usual.');
+    }
+
     public function testFlaggedValues(): void
     {
-        foreach (['off', 'no', 'missing', 'blocked (SecurityError)', 'not supported', 'not available over http', 'error: TypeError: x'] as $value) {
+        foreach (['off or incompatible', 'no', 'missing', 'blocked (SecurityError)', 'not supported', 'not available over http', 'error: TypeError: x'] as $value) {
             assertSame(true, DiagnosticsPage::flagged('any', $value), $value);
         }
         foreach (['on', 'yes', 'none', 'none sent', 'works', 'noted', 'supported, not controlling this page'] as $value) {
@@ -176,12 +209,15 @@ final class DiagnosticsPageTest
         return html_entity_decode($match[1], ENT_QUOTES | ENT_HTML5, 'UTF-8');
     }
 
-    /** @return array{value:string,rows:int,label:string,copiedText:string,table:list<array{0:string,1:string}>} */
-    private function runScript(string $script, string $report, string $themeKey): array
+    /**
+     * @param list<string> $scripts
+     * @return array{value:string,rows:int,label:string,copiedText:string,table:list<array{0:string,1:string}>}
+     */
+    private function runScript(array $scripts, string $report, string $themeKey): array
     {
         $harness = <<<'JS'
 const vm = require('vm');
-const [script, report, themeKey] = JSON.parse(process.argv[1]);
+const [scripts, report, themeKey] = JSON.parse(process.argv[1]);
 const store = () => { const data = {}; return { setItem(k, v) { data[k] = String(v); }, getItem(k) { return k in data ? data[k] : null; }, removeItem(k) { delete data[k]; } }; };
 const local = store();
 local.setItem(themeKey, 'word97');
@@ -194,7 +230,9 @@ const tbody = element('tbody');
 tbody.appendChild(element('tr'));
 const html = (node) => node.nodeValue !== undefined ? node.nodeValue : (node.tag === 'strong' ? '<strong>' : '') + node.children.map(html).join('') + (node.tag === 'strong' ? '</strong>' : '');
 const context = {
+  setTimeout() {},
   document: {
+    check: { report: box },
     documentElement: { clientWidth: 1, clientHeight: 1, classList: {} },
     querySelector() {},
     getElementById(id) { return id === 'diagnostics-report' ? box : id === 'diagnostics' ? page : id === 'diagnostics-checks' ? tbody : null; },
@@ -217,13 +255,18 @@ vm.createContext(context);
 vm.runInContext("Object.defineProperty(globalThis, 'sessionStorage', { get: function () { var error = new Error('denied'); error.name = 'SecurityError'; throw error; } });"
   + "Object.defineProperty(globalThis, 'screen', { get: function () { throw new TypeError('screen is gone'); } });"
   + 'delete globalThis.WebAssembly;', context);
-vm.runInContext('var window = globalThis;\n' + script, context);
+vm.runInContext('var window = globalThis;', context);
+// As a page would: each script runs even if the one before stopped. The screen error stops the basic one.
+for (const script of scripts) {
+  try { vm.runInContext(script, context); } catch (error) { if (script !== scripts[0]) throw error; }
+}
+if (context.onerror !== null) throw new Error('The error handler is still set.');
 const button = box.inserted.children[0];
 button.onclick();
 const table = tbody.children.map((tr) => [html(tr.children[0]), html(tr.children[1])]);
 process.stdout.write(JSON.stringify({ value: box.value, rows: box.rows, label: button.firstChild.nodeValue, copiedText, table }));
 JS;
-        $command = 'TZ=UTC node -e ' . escapeshellarg($harness) . ' ' . escapeshellarg(json_encode([$script, $report, $themeKey], JSON_THROW_ON_ERROR));
+        $command = 'TZ=UTC node -e ' . escapeshellarg($harness) . ' ' . escapeshellarg(json_encode([$scripts, $report, $themeKey], JSON_THROW_ON_ERROR));
         exec($command . ' 2>&1', $output, $code);
         if ($code !== 0) {
             throw new RuntimeException('diagnostics.js failed: ' . implode("\n", $output));
