@@ -10,7 +10,7 @@ Effort study: `railspike-effort`, protocol P2; ledger [ie6_refusal_note](../effo
 
 Storage changes: none
 
-Status: plan written; next permitted action: edit the two documents.
+Status: implemented and committed; next permitted action: maintainer review.
 
 Original request (maintainer, voice, 2026-12-28): "IE6 is not refused. I have no trouble browsing with IE6. It's just layout bugs." Asked whether to remove the line from the checklist: "Yes, you can remove it, please."
 
@@ -26,6 +26,12 @@ Verification and recovery plan: search the docs for the claim; no runtime checks
 
 Starting revision and branch: `docs/ie6-refusal-note` from `origin/main` `ae3458f`.
 
-Planning commit: pending.
+Planning commit: `ac81bec`.
+
+Outcome: the checklist line is removed and the earlier record carries a correction.
+
+Verification: the claim remains only in that record's dated history, next to its correction. No tests run; documentation only.
+
+Commit/merge/publication status: PR follows; not merged.
 
 *— Claude · 2026-12-29 UTC · Model: Claude Opus 5.6*

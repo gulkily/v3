@@ -50,6 +50,7 @@ Dated execution history:
 - 2026-12-29: implemented as planned. Correction: the handler first hid the error, which breaks the project's rule against swallowing errors. It now adds the error to the `full check` line, and lets any later error show.
 - 2026-12-29: the test's fake browser throws on `screen`. That stops the basic script, which has no `try`; the full script still reports everything.
 - 2026-12-28: found while answering the question, outside this change: zenmemes.com refuses plain IE6 on Windows XP SP2/SP3. Recorded under item 9 of the [basic-first checklist](../basic_first_checklist.md).
+- 2026-12-29: correction: the finding above is wrong as stated. The maintainer browses the site in IE6 with no trouble beyond layout bugs. It came from scripted requests with one IE6 browser string, not from IE6. The checklist line is [removed](../ie6_refusal_note/ie6_refusal_note_one_shot.md).
 
 Follow-up, not planned: a Send button and a comment field, as in jstest1, for browsers with no working Copy.
 
