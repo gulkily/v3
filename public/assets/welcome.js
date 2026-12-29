@@ -1,4 +1,4 @@
-/* Welcome page (/welcome/): adds the browser check, then Enter for a browser that can run the full
+/* Welcome page (/welcome/): adds the browser check, then Continue for a browser that can run the full
    site. WelcomePage inlines this file at the end of the page, so it runs before first paint. It must
    run in IE6 without an error: no const, arrow functions, trailing commas, forEach, textContent or
    attribute selectors. The check asks what the browser can do, never its name, and leaves storage
@@ -22,16 +22,16 @@
   }
   report("Browser works");
 
-  var enter = document.createElement("button");
-  enter.type = "button";
-  enter.style.fontSize = "1.25em";
-  enter.style.padding = "0.4em 1.4em";
-  enter.appendChild(document.createTextNode("Enter"));
-  enter.onclick = function () {
+  var button = document.createElement("button");
+  button.type = "button";
+  button.style.fontSize = "1.25em";
+  button.style.padding = "0.4em 1.4em";
+  button.appendChild(document.createTextNode("Continue"));
+  button.onclick = function () {
     window.location.href = "/home/";
   };
   var row = document.createElement("p");
-  row.appendChild(enter);
+  row.appendChild(button);
   links.parentNode.insertBefore(row, links);
   full.parentNode.removeChild(full);
 })();

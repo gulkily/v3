@@ -9,7 +9,7 @@ use ForumRewrite\Host\WelcomePage;
 
 /**
  * Welcome page (/welcome/): plain HTML for every browser, answered without the repository or
- * database. Its inline script offers Enter to browsers that can run the full site and tells
+ * database. Its inline script offers Continue to browsers that can run the full site and tells
  * older ones, such as IE6, that a version for them is under construction.
  */
 final class WelcomePageTest
@@ -72,11 +72,11 @@ final class WelcomePageTest
         }
     }
 
-    public function testCapableBrowsersGetEnterWhichOpensTheFullSite(): void
+    public function testCapableBrowsersGetContinueWhichOpensTheFullSite(): void
     {
         $result = $this->runScript(true, true);
         assertSame(['Connection works', 'Browser works'], $result['checks']);
-        assertSame(['Enter', 'Browser check'], $result['links']);
+        assertSame(['Continue', 'Browser check'], $result['links']);
         assertSame('/home/', $result['went']);
     }
 
@@ -101,7 +101,7 @@ final class WelcomePageTest
     }
 
     /**
-     * Runs welcome.js against a small page that has only what the browser would have, and presses Enter.
+     * Runs welcome.js against a small page that has only what the browser would have, and presses Continue.
      *
      * @return array{checks:list<string>,links:list<string>,went:?string}
      */
