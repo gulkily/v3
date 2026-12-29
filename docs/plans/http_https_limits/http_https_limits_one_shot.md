@@ -6,7 +6,7 @@ Effort study: `railspike-effort`, protocol P2, reference R1; [cycle ledger](../e
 Extended estimates: disabled
 **Cycle estimate: 0.12**
 Storage changes: none
-Status: plan written 2026-12-29; next permitted action: write the page
+Status: page written 2026-12-29; next: the maintainer reviews and merges
 
 Original request (2026-12-28, by voice): "As a side quest, could you please document all the limitations that we currently place on HTTP versus HTTPS clients?"
 
@@ -20,6 +20,18 @@ Verification and recovery plan: check links, sources and `git diff --check`; run
 Starting revision: `bfaa634`. Branch: `docs/http-and-https`.
 Feedback items: none matches. Related: PF-20261208-F01 (images over HTTP), PF-20261030-F47 (offer HTTPS on HTTP).
 
+Planning commit: `bfd12a9`
+
+Execution history: 2026-12-29, page written. Found six Copy buttons that do nothing over HTTP. Recorded on the page; not fixed, because this cycle is documentation only.
+
 Study history: 2026-12-29, intake and entry **0.12**. Single exposed Claude rater; the code was searched before rating.
+
+2026-12-29: closeout **0.12**, unchanged. Maintainer acceptance pending.
+
+Outcome: the reference page and its README line. Limitation: Safari, Firefox and the cookie rule between schemes were not tested.
+
+Verification: browser comparison in desktop Chrome, passed; live answers over both schemes, passed; links, anchors and named files, passed; `git diff --check`, passed. Smoke and full test suites not run: no application change.
+
+Final review: only the allowed files changed.
 
 *— Claude · 2026-12-29 UTC · Model: claude-opus-5-6*
