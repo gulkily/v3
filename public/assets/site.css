@@ -1194,6 +1194,7 @@ pre {
 
   /* ...and so does the space those themes reserve for them below the page. */
   :root body:has(> [data-shell="app"] > .site-status-bar) {
+    --status-bar-height: 0px;
     padding-bottom: 0;
   }
 }

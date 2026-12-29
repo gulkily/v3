@@ -632,11 +632,14 @@ try {
     await page.waitForFunction(() => /Written beside the thread/.test(document.querySelector('.open-beside__frame').contentDocument.body.textContent), null, { timeout: 30000 });
     assert.equal(await page.evaluate(() => document.querySelector('.open-beside__frame').contentDocument.documentElement.hasAttribute('data-open-beside-framed')), true, 'after posting, the pane\'s page is still framed');
     assert.equal(new URL(page.url()).pathname, '/threads/root-001', 'posting in the pane leaves the main page alone');
-    assert.equal(await page.locator('.main').evaluate(main => /Written beside the thread/.test(main.textContent)), false, 'the main page is not refreshed (known limitation)');
-    // The reply shows on the old page before the pane loads the new one; a like must land on the new one.
+    // The main page shows the same thread, so reply_continuation.js's storage listener
+    // shows the sent reply there too (since bad373d, when in-place replies came back).
+    await page.waitForFunction(() => /Written beside the thread/.test(document.querySelector('.main').textContent), null, { timeout: 30000 });
+    // The pane keeps its page and swaps the sent card for the rendered post (reply_continuation.js);
+    // a like must wait for that swap.
     await page.waitForFunction(() => {
       const frame = document.querySelector('.open-beside__frame');
-      return !frame.contentWindow.__beforePosting && frame.contentDocument.readyState === 'complete';
+      return frame.contentWindow.__beforePosting && frame.contentDocument.querySelector('[data-reply-rendered="1"]');
     }, null, { timeout: 30000 });
     // A like in the pane stays in the pane.
     const like = page.frames().find(frame => frame.name() === 'forum-open-beside').locator('button[data-tag="like"]').first();
@@ -719,6 +722,21 @@ try {
     await page.goto(postBase + '/agent/');
     await promptTitle.click();
     await paneShows(promptThread);
+
+    // --- The pane ends above a theme's fixed status bar (thread-20261229001732-f0822d95) ---
+    for (const theme of ['midnight', 'word97']) {
+      await page.evaluate(name => window.forumSelectTheme(name), theme);
+      await page.goto(postBase + '/agent/');
+      if (await page.evaluate(() => !document.documentElement.hasAttribute('data-reading-margins'))) await narrowLeft();
+      await paneShows(promptThread, `${theme}: the pane is back`);
+      const edges = await page.evaluate(() => {
+        const bar = document.querySelector('.site-status-bar').getBoundingClientRect();
+        const pane = document.querySelector('[data-open-beside-pane]').getBoundingClientRect();
+        return { barTop: bar.top, barHeight: bar.height, paneBottom: pane.bottom };
+      });
+      assert.ok(edges.barHeight > 0, `${theme}: the status bar shows`);
+      assert.ok(edges.paneBottom <= edges.barTop, `${theme}: the pane ends above the status bar (${edges.paneBottom} > ${edges.barTop})`);
+    }
 
     // --- Every theme, with a pane at 2048px and 1280px, and a phone ---
     if (shots) {

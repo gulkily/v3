@@ -433,8 +433,14 @@
     7px 7px 0 4px #000000;
 }
 
+/* The fixed status bar's height: the page reserves it below its content, and
+   open-beside.css keeps the Beside pane above it. */
+:root[data-theme="midnight"] {
+  --status-bar-height: 2.2rem;
+}
+
 :root[data-theme="midnight"] body {
-  padding-bottom: 2.2rem;
+  padding-bottom: var(--status-bar-height);
 }
 
 :root[data-theme="midnight"] .site-status-bar {
