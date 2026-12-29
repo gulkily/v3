@@ -7,7 +7,9 @@
  * @var string $name
  * @var string $document
  * With a thread, a second button opens the panel for writing in it. The panel is the site's, outside the
- * frame, and nothing a toy sends opens, reads or fills it.
+ * frame, and nothing a toy sends opens, reads or posts it. One thing a toy sends can reach it: a picture
+ * of itself, asked for by the page, shown under "Attach screenshot" and attached only when the person
+ * ticks that box (toys.js; docs/concepts/toy_pack.md).
  *
  * @var string $siteIcon the site's icon as a data: address, so it is there offline too
  * @var array{id: string, replies: int}|null $thread the toy's thread (ToyThread)
@@ -41,6 +43,7 @@
     'bodyPlaceholder' => 'What would you like more of?',
     'submitLabel' => 'Post',
     'composerBodyOnly' => true,
+    'composerPictureLabel' => 'Attach screenshot',
 ]) ?>
     <p class="toy-posted" role="status" data-toy-posted></p>
   </section>

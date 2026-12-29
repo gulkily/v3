@@ -281,7 +281,8 @@ try {
  const replyResponse=page.waitForResponse(r=>r.url().endsWith('/api/create_prepared_post')).then(r=>webkitRun?r.json():outcomes.at(-1));
  await page.locator('[data-compose-form] button[type="submit"]').first().click();
  const reply=await replyResponse;assert.equal(reply.status,'ok',JSON.stringify(reply));
- await page.waitForURL(/created_post_id=/);
+ // Since bad373dfa a reply is sent in place on the reply page too: the page stays, with the sent reply on it.
+ await page.locator('[data-reply-state="accepted"]').waitFor();
  await page.goto(base+'/threads/'+reply.thread_id);
  await page.setViewportSize({width:1280,height:900});
  await page.goto(base+'/tools/backup/');
@@ -319,7 +320,7 @@ try {
  const forteReply=page.locator('[data-paned-compose-panel]');
  await eligible(forteReply);
  await forteReply.locator('.compose-action-menu-toggle').click();
- assert.deepEqual(await forteReply.locator('.compose-action-menu-list > button').allTextContents(),['Attach image','Reply anonymously','Save to Outbox','Discard draft']);
+ assert.deepEqual(await forteReply.locator('.compose-action-menu-list > button').allTextContents(),['Attach image','Add location','Reply anonymously','Save to Outbox','Discard draft']);
  assert.equal(await forteReply.locator('.image-upload-dropzone .image-upload-choose').count(),0,'no standalone chooser beside the preview');
  await forteReply.locator('[name="image"]').setInputFiles({name:'pixel.png',mimeType:'image/png',buffer:png});
  await forteReply.locator('.image-upload-preview img').waitFor();

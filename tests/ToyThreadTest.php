@@ -67,6 +67,39 @@ final class ToyThreadTest
         });
     }
 
+    public function testTheWritePanelOffersAScreenshotOnlyWhereImagesAreOn(): void
+    {
+        $this->withSite(function (string $root, string $database, LocalWriteService $service): void {
+            $get = static function () use ($root, $database): string {
+                SiteChosenThread::forget();
+                ob_start();
+                (new Application(dirname(__DIR__), $root, $database))->handle('GET', '/toys/spinner/');
+                return (string) ob_get_clean();
+            };
+            $this->thread($service, 'Spinner', '#toy-spinner');
+            $before = getenv(FeatureFlagRegistry::IMAGE_CONTENT_ENABLED);
+            try {
+                putenv(FeatureFlagRegistry::IMAGE_CONTENT_ENABLED . '=false');
+                $page = $get();
+                assertStringContains('data-toy-panel', $page);
+                assertSame(false, str_contains($page, 'compose-picture'));
+                assertSame(false, str_contains($page, 'name="image"'));
+
+                // On: the box is in the page, hidden until the toy and the reader both qualify (toys.js),
+                // with the composer's image fields for the preview, and still no ··· menu or Attach image.
+                putenv(FeatureFlagRegistry::IMAGE_CONTENT_ENABLED . '=true');
+                $page = $get();
+                assertStringContains('<label class="compose-picture" data-role="compose-picture" hidden><input type="checkbox" data-role="compose-picture-box"> Attach screenshot</label>', $page);
+                assertSame(1, substr_count($page, 'name="image"'));
+                assertSame(true, strpos($page, 'data-role="compose-picture"') < strpos($page, 'class="image-upload-preview"'));
+                assertSame(false, str_contains($page, 'image-upload-choose'));
+                assertSame(false, str_contains($page, 'compose-action-menu'));
+            } finally {
+                putenv($before === false ? FeatureFlagRegistry::IMAGE_CONTENT_ENABLED : FeatureFlagRegistry::IMAGE_CONTENT_ENABLED . '=' . $before);
+            }
+        });
+    }
+
     private function withSite(callable $test): void
     {
         $base = sys_get_temp_dir() . '/toy-thread-' . bin2hex(random_bytes(6));

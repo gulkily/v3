@@ -199,3 +199,40 @@
   height: 6rem;
   min-height: 4rem;
 }
+
+/* "Attach screenshot": a picture the toy gave when the panel opened. Under it, the composer's own
+   image preview; a screenshot needs no size choice and has no photo details, and unticking the box
+   removes it, so the preview has no × of its own. */
+:root .toy-panel label.compose-picture {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  margin: 0;
+  font-size: 16px;
+  font-weight: 400;
+  cursor: pointer;
+}
+
+:root .toy-panel label.compose-picture[hidden] {
+  display: none;
+}
+
+:root .toy-panel label.compose-picture input {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0;
+}
+
+:root .toy-panel .image-compose-fields {
+  margin: 0 0 0.5rem;
+}
+
+:root .toy-panel .image-size-choices,
+:root .toy-panel .image-photo-details,
+:root .toy-panel .image-upload-remove,
+:root .toy-panel .image-upload-status[data-error="false"] {
+  display: none !important;
+}
+
