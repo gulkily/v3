@@ -9,6 +9,7 @@ workflow meaning. Missing steps are not reconstructed. Standalone assessments,
 checklists, and proposals remain at the top level or in the collections below.
 
 ## Awaiting review before merge
+- [Write performance epic](write_performance_epic/write_performance_epic_one_shot.md) — Coordinate faster posting, voting and replies.
 - [A multi-day event is one strip](multi_day_strip/multi_day_strip_step3_development_plan.md) — staged, Step 3 awaiting approval (Option B): the month calendar draws a multi-day event as one strip per week, and one-day entries as one line (PF-20261227-F07). No storage changes.
 - [What differs between HTTP and HTTPS](http_https_limits/http_https_limits_one_shot.md) — one-shot, 2026-12-29: a [reference page](../reference/http_and_https.md) listing what each kind of visitor can and cannot do. Documentation only.
 - [Attach a screenshot when writing about a toy](toy_picture/toy_picture_one_shot.md) — one-shot with approval, 2026-12-29: built, awaiting merge. A checkbox in a toy's write panel attaches a picture taken when the panel opened. No storage changes.
