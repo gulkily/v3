@@ -9,6 +9,7 @@ workflow meaning. Missing steps are not reconstructed. Standalone assessments,
 checklists, and proposals remain at the top level or in the collections below.
 
 ## Awaiting review before merge
+- [Welcome page button says Continue](welcome_continue_label/welcome_continue_label_one_shot.md) — one-shot, 2026-12-29: changes the `/welcome/` button label from `Enter` to `Continue` (follow-up to `basic_first_welcome`). No storage changes.
 - [Attach a screenshot when writing about a toy](toy_picture/toy_picture_one_shot.md) — one-shot with approval, 2026-12-28: plan awaiting approval. A checkbox in a toy's write panel attaches a picture taken when the panel opened. No storage changes.
 - [Update shows only when a toy has a new version](toy_update_check/toy_update_check_one_shot.md) — one-shot, 2026-12-28: the Toys page checks each toy's repository when an operator opens it. No read-model changes.
 - [A tidier row on the Toys page](toy_row/toy_row_one_shot.md) — one-shot, 2026-12-28: one Open button per toy; Keep offline, Discuss and Update sit small under it. No storage changes.
