@@ -9,7 +9,7 @@ Extended estimates: enabled
 **Cycle estimate: 0.35**
 Storage changes: none
 Feedback: [PF-20261227-F07](../../feedback/items/PF-20261227-F07.txt)
-Status: Step 2 written 2026-12-29; awaiting approval
+Status: Approved Step 2, 2026-12-29 ("Approve step 2.")
 
 Approved direction: Step 1 Option B, strip pieces in each square with a title that uses the strip's width in each week (maintainer, 2026-12-29: "I agree with your assessment for option B. Approved. Step 1."; approval commit `b22504b`).
 
@@ -100,5 +100,7 @@ No new component is needed.
 ## Study checkpoint
 
 2026-12-29 UTC — Step 2 handoff. Scope v1 (Option B) unchanged. Projected total **0.35** reaffirmed. R1 / P2, single exposed Claude rater.
+
+2026-12-29 UTC — Approved Step 2 at **0.35**; no score change.
 
 *— Claude · 2026-12-29 UTC · Model: claude-fable-5-2*

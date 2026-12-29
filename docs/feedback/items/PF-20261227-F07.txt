@@ -16,3 +16,4 @@ Notes:
 2026-12-28: daily triage: the maintainer on the mockup: "that looks very nice, please one-shot if you think it's eligible." (reply-20261228043849-bf786f48). Claude (reply-20261228071500-55a35f74) judged it not a one-shot: with Week starts on, the calendar.php script moves day cells into new rows after the server draws them, so per-week bars would need redrawing too; offered Railspike Step 1. Also noted the #hide on the comedy thread has no effect on the calendar. Triage: docs/feedback/triage/2026-12-28_proposals.txt.
 2026-12-29: the maintainer asked in chat for Railspike Step 1 for the strip ("Please go ahead."). Written, awaiting approval: docs/plans/multi_day_strip/multi_day_strip_step1_solution_assessment.md (Option B recommended, 0.35). Workflow left for the approval.
 2026-12-29: the maintainer approved Step 1, Option B (cycle multi_day_strip).
+2026-12-29: the maintainer approved Step 2.
