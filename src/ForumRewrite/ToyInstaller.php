@@ -121,6 +121,14 @@ final class ToyInstaller
         return $newest === null || $newest !== $pack->commit();
     }
 
+    /** When a pack's repository was last asked, or its version last installed: the newest such time, '' when nothing is remembered. */
+    public static function checkedAt(string $folder): string
+    {
+        $times = array_filter(array_column(self::remembered($folder), 'Checked-At'));
+
+        return $times === [] ? '' : max($times);
+    }
+
     /** @return array<string, array<string, string>> what is remembered about each pack, by its folder name */
     private static function remembered(string $folder): array
     {

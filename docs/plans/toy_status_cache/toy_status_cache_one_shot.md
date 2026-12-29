@@ -10,7 +10,7 @@ Extended estimates: disabled
 
 **Cycle estimate: 0.20**
 
-Status: plan written on `feat/toy-status-cache`; next: build.
+Status: built and verified on `feat/toy-status-cache`; next: the maintainer's word on merge and deploy.
 
 Storage changes: none in the read model or records. One key in the operator's browser storage (`forum_toys_update_status`).
 
@@ -62,10 +62,27 @@ Concepts touched: [toy pack](../../concepts/toy_pack.md) (Updating).
 
 `ToyInstallerTest`, `ToysPageTest`, `DeployPageTest`, the smoke set. `tests/browser/toy_update.mjs` and `toys.mjs`. Pending: production.
 
-Starting revision: `b9cdb6bd1` on `main`. Planning commit: pending.
+Starting revision: `b9cdb6bd1` on `main`. Planning commit: `98b221286`.
+
+## Execution history
+
+Built as planned. One addition: after Update the device asks again at the next opening, because a pack's other toys were updated with it.
+
+## Verification
+
+- `./v3 test --smoke ToyInstallerTest ToysPageTest DeployPageTest`: 557 passed. The full suite was not run.
+- `tests/browser/toy_update.mjs` in Chromium, with the fixture pack and with the real train set: no check on a second opening within the hour; the rows follow a memory newer than the page, both ways; a newer page replaces the memory; reload sends `fresh` and finds a new version; after Update the memory holds the toy as current.
+- `tests/browser/toys.mjs` in Chromium: passed.
+- Not checked: a saved copy served by the worker on a real phone; Firefox and WebKit; production.
+
+## Final review
+
+Diff read for duplication and scope: `ToyInstaller.php`, `DeployController.php`, `ToysPageController.php`, `toys.php`, `toys.js`, three tests, the concept note and this record. Completion commit: pending.
 
 ## Study history
 
 2026-12-29: intake and plan handoff **0.20**, scope v1, starting revision `b9cdb6bd1`, R1/P2. Single exposed Claude rater: the source was read before rating, so a pristine intake is missing.
+
+2026-12-29: closeout **0.20**, scope v1, unchanged. Maintainer acceptance pending.
 
 *— Claude · 2026-12-29 UTC · Model: claude-fable-5-2*

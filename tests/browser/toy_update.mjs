@@ -79,9 +79,15 @@ try {
   const before = await row.getAttribute('data-toy-document');
   await row.locator('[data-toy-mark="saved"]').waitFor({ timeout: 60000 });
   await shot(page, 'before');
-  // The server's answer to the check the page made on opening. A minute-old one is not used again.
+  // The server's answer to the check the page made on opening is used for an hour, and this device asks
+  // at most once an hour. forget() makes both old, so the next opening asks the repository again.
   const versions = install + '.versions.txt';
-  const forget = () => writeFileSync(versions, readFileSync(versions, 'utf8').replace(/^Checked-At: .*/m, 'Checked-At: 2026-01-01T00:00:00Z'));
+  const MEMORY = 'forum_toys_update_status';
+  const memory = () => page.evaluate((key) => JSON.parse(localStorage.getItem(key) || 'null'), MEMORY);
+  const forget = async () => {
+    writeFileSync(versions, readFileSync(versions, 'utf8').replace(/^Checked-At: .*/m, 'Checked-At: 2026-01-01T00:00:00Z'));
+    await page.evaluate((key) => localStorage.removeItem(key), MEMORY);
+  };
   const checked = async (go) => {
     const answer = page.waitForResponse((response) => response.url().endsWith('/tools/deploy/') && response.request().postData()?.includes('toys_check'));
     await go();
@@ -100,7 +106,7 @@ try {
   // Current when the page opens, then the check finds the new version: Update appears and nothing else moves.
   await page.route('**/tools/deploy/', async (route) => { await new Promise((done) => setTimeout(done, 1500)); await route.continue(); });
   for (const width of [1280, 375]) {
-    forget(); writeFileSync(versions, readFileSync(versions, 'utf8').replace(/^Newest-Commit: .*/m, 'Newest-Commit: ' + installed()));
+    await forget(); writeFileSync(versions, readFileSync(versions, 'utf8').replace(/^Newest-Commit: .*/m, 'Newest-Commit: ' + installed()));
     await page.setViewportSize({ width, height: 667 });
     let was;
     assert.equal((await checked(async () => {
@@ -114,8 +120,31 @@ try {
     assert.deepEqual(await places(), was, `nothing moved at ${width}`);
   }
   await page.unroute('**/tools/deploy/');
-  await page.reload();
+
+  // Opened again within the hour: the server is not asked, and Update is there from the start.
+  const slugs = await page.locator('[data-toy]').evaluateAll((rows) => rows.map((node) => node.getAttribute('data-toy')));
+  const asks = []; page.on('request', (request) => { if (request.postData()?.includes('toys_check')) asks.push(request.postData()); });
+  const open = async () => { await page.goto(base + '/toys/'); await row.locator('[data-toy-mark="saved"]').waitFor(); await page.waitForTimeout(400); };
+  assert.ok((await memory()).waiting.includes(slugs[0]), 'the device remembers what the check found');
+  await open();
+  assert.deepEqual(asks, [], 'no check within the hour');
   assert.equal(await button.isVisible(), true, 'known when the page opens');
+  // What the device remembers is newer than the page (as with a saved copy of the page): the rows follow the memory.
+  const recall = (waiting) => page.evaluate(([key, value]) => localStorage.setItem(key, JSON.stringify(value)), [MEMORY, { at: '2099-01-01T00:00:00Z', known: slugs, waiting, asked: Date.now() }]);
+  await recall([]); await open();
+  assert.equal(await button.isVisible(), false, 'the memory says current');
+  await recall([slugs[0]]); await open();
+  assert.equal(await button.isVisible(), true, 'the memory says a version waits');
+  assert.deepEqual(asks, []);
+  // A page newer than the memory replaces it.
+  await page.evaluate(([key]) => localStorage.setItem(key, JSON.stringify({ at: '2026-01-02T00:00:00Z', known: [], waiting: [], asked: Date.now() })), [MEMORY]);
+  await open();
+  assert.equal((await memory()).at, await page.locator('.toys-page').getAttribute('data-toys-checked'));
+  assert.ok((await memory()).waiting.includes(slugs[0])); assert.deepEqual(asks, []);
+  // A reload asks at once, and says so.
+  await checked(() => page.reload());
+  assert.match(asks.pop(), /"fresh":"1"/); assert.deepEqual(asks, []);
+  assert.equal(await button.isVisible(), true);
   await button.click();
   await page.waitForFunction((node) => node.textContent === 'Updated', await status.elementHandle());
   assert.equal(installed(), newest);
@@ -127,6 +156,8 @@ try {
     const documents = (await cache.keys()).map((request) => new URL(request.url).pathname).filter((path) => path.startsWith('/assets/toys/' + slug + '-') && path.endsWith('/toy.txt'));
     return documents.length === 1 && documents[0] !== before;
   }, [slug, before], { timeout: 60000 });
+  // The device knows the toy was updated, so an older copy of the page can't bring Update back; the next opening asks again.
+  assert.equal((await memory()).waiting.includes(slug), false); assert.equal((await memory()).asked, 0);
   await page.reload();
   assert.notEqual(await row.getAttribute('data-toy-document'), before);
   assert.equal(await button.isVisible(), false, 'the newest version is installed');
@@ -135,7 +166,7 @@ try {
 
   // The address stops answering: the toy stays, and Details says what happened.
   renameSync(source, source + '-gone');
-  forget();
+  await page.goto(base + '/toys/'); await forget();
   await checked(() => page.goto(base + '/toys/'));
   assert.equal(await button.isVisible(), true, 'a check that fails shows Update');
   await button.click();

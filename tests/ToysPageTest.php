@@ -37,9 +37,12 @@ final class ToysPageTest
                 . ' && git init -q && git add . && git -c user.name=T -c user.email=t@example.invalid commit -qm one');
             (new \ForumRewrite\ToyInstaller($root . '/installed'))->add($root . '/pack');
             assertSame(2, substr_count($get('/toys/'), 'class="toy-update" data-toy-newest>'), 'the newest version is installed');
+            assertSame(1, preg_match('/ data-toys-checked="\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ"/', $get('/toys/')), 'the page says when that was looked at');
+            assertSame($get('/toys/'), $get('/toys/'), 'two copies of an unchanged page are the same');
             unlink($root . '/installed.versions.txt');
             ActiveToyPacks::reset();
             $page = $get('/toys/');
+            assertStringContains(' data-toys-checked=""', $page);
             assertSame(2, substr_count($page, 'class="toy-update">'), 'nobody knows, so Update shows');
             foreach (['probe', 'spinner'] as $slug) assertStringContains('<button type="button" data-toy-update="' . $slug . '"', $page);
         });
