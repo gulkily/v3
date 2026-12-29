@@ -291,40 +291,59 @@ try {
 
       assert.equal((await panel.innerText()).replace(/\s+/g, ' ').trim(), '× Post', 'only the text box, Post and ×');
 
-      // Pressed at once, before signing has loaded: still sent from here, once.
+      const note = page.locator('[data-toy-sent]');
+      // Post: the panel is gone at once, the note says it is on its way, and the text arrives once.
+      // Pressed before signing has loaded, too.
       await body.fill(wish('one')); await post.click();
-      await panel.getByText('Posted.').waitFor();
-      assert.equal(copies(wish('one')), 1); assert.equal(await body.inputValue(), ''); await running();
-      assert.match(await panel.getByRole('link', { name: 'See it' }).getAttribute('href'), /^\/threads\/root-001\?created_post_id=[^#]+#post-/);
+      assert.equal(await panel.isVisible(), false, 'the panel closes with Post');
+      assert.equal((await note.innerText()).trim(), 'On its way');
+      await until(() => copies(wish('one')) === 1, 'first post'); await running();
+      await until(async () => !(await note.isVisible()), 'the note goes');
+      await open.click();
+      assert.equal(await body.inputValue(), '', 'the box is empty');
+      assert.equal((await panel.innerText()).replace(/\s+/g, ' ').trim(), '× Post', 'nothing about the last post');
       await body.fill(wish('two')); await post.click();
       await until(() => copies(wish('two')) === 1, 'second post'); await running();
 
       // Closed and opened, the draft is there.
-      await panel.getByText('Posted.').waitFor();
+      await open.click();
       await body.fill(wish('draft'));
       await panel.getByRole('button', { name: 'Close' }).click();
       assert.equal(await panel.isVisible(), false);
       await open.click();
       assert.equal(await body.inputValue(), wish('draft'));
 
-      // The server doesn't answer: the text stays, with the reason, and Post sends it.
+      // The server doesn't answer: the text waits in the Outbox, and goes when it does.
       await page.route('**/api/**', (route) => route.abort());
       await post.click();
-      await panel.getByText("Couldn't reach the server. Your text is still here: try again.").waitFor();
-      assert.equal(await body.inputValue(), wish('draft'));
+      assert.equal(await panel.isVisible(), false);
+      await note.getByText('Saved. Not sent yet.').waitFor();
+      assert.equal(copies(wish('draft')), 0);
       await page.unroute('**/api/**');
-      await post.click();
-      await until(() => copies(wish('draft')) === 1, 'sent after a failure'); await panel.getByText('Posted.').waitFor(); await running();
+      await page.evaluate(() => window.forumOutboxCompose.sendWaitingPosts());
+      await until(() => copies(wish('draft')) === 1, 'sent after a failure'); await running();
+
+      // A post the server refuses: the note leads to the Outbox, and opening the panel clears it.
+      await page.route('**/api/prepare_reply', (route) => route.fulfill({ status: 400, contentType: 'text/plain', body: 'Refused for the test.' }));
+      await open.click(); await body.fill(wish('refused')); await post.click();
+      await note.getByText('Not sent.').waitFor();
+      assert.equal(await note.getByRole('link', { name: 'Outbox' }).getAttribute('href'), '/tools/outbox/');
+      await page.waitForTimeout(4500); assert.equal(await note.isVisible(), true, 'a problem stays');
+      await page.unroute('**/api/prepare_reply');
+      await open.click(); assert.equal(await note.isVisible(), false);
+      assert.equal(copies(wish('refused')), 0);
 
       // Offline: kept in the Outbox, and sent once from here.
       await body.fill(wish('offline'));
       await context.setOffline(true); await post.click();
-      await panel.getByText('Saved on this device, not sent.').waitFor();
+      assert.equal(await panel.isVisible(), false);
+      assert.equal((await note.innerText()).trim(), 'Saved. Not sent yet.');
       assert.equal(copies(wish('offline')), 0);
       await context.setOffline(false);
       await until(() => copies(wish('offline')) > 0, 'sent from the Outbox'); await page.waitForTimeout(1500);
       assert.equal(copies(wish('offline')), 1); await running();
 
+      await open.click();
       await body.fill(wish('kept')); await page.waitForTimeout(600);
       await page.reload(); await toyFrame(page); await open.click();
       await until(async () => (await body.inputValue()) === wish('kept'), 'draft after a reload');
@@ -334,7 +353,7 @@ try {
     });
   }
 
-  await check('signing that fails to load keeps the text, says so, and Post tries again', async () => {
+  await check('signing that fails to load keeps the text in the Outbox, and it goes once signing loads', async () => {
     const context = await browser.newContext({ serviceWorkers: 'block' });
     const page = await context.newPage();
     await page.route('**/browser_signing*.js', (route) => route.abort());
@@ -343,11 +362,12 @@ try {
     const panel = page.locator('[data-toy-panel]');
     await page.locator('[data-toy-write]').click();
     await panel.locator('textarea').fill('wish-late'); await panel.locator('button[type=submit]').click();
-    await panel.getByText("Couldn't post it.").waitFor();
-    assert.equal(await panel.locator('textarea').inputValue(), 'wish-late');
+    await page.locator('[data-toy-sent]').getByText('Saved. Not sent yet.').waitFor({ timeout: 20000 });
+    assert.equal(await panel.isVisible(), false);
+    assert.equal(copies('wish-late'), 0);
     await page.unroute('**/browser_signing*.js');
-    await panel.locator('button[type=submit]').click();
-    await panel.getByText('Posted.').waitFor();
+    await page.evaluate(() => window.forumOutboxCompose.sendWaitingPosts());
+    await until(() => copies('wish-late') === 1, 'sent once signing loads'); await page.waitForTimeout(1000);
     assert.equal(copies('wish-late'), 1);
     await context.close();
   });
@@ -374,7 +394,7 @@ try {
     await page.waitForTimeout(1000);
     assert.deepEqual([reached.read, reached.press], ['blocked', 'blocked']);
     assert.equal(page.url(), `${base}/toys/probe/`);
-    assert.equal(await page.locator('[data-toy-posted]').textContent(), '');
+    assert.equal(await page.locator('[data-toy-sent]').isVisible(), false);
     assert.equal(Number(git('rev-list', '--count', 'HEAD')), before, 'nothing was posted');
     await context.close();
   });
@@ -415,9 +435,10 @@ try {
     // A guest: the toy gives pictures, and the panel is as it was.
     let frame = await play();
     await open.click();
-    await body.fill('wish-guest'); await post.click(); await panel.getByText('Posted.').waitFor();
     assert.equal(await label.isVisible(), false, 'no box for a guest');
-    assert.equal((await panel.innerText()).replace(/\s+/g, ' ').trim(), '× Post Posted. See it');
+    assert.equal((await panel.innerText()).replace(/\s+/g, ' ').trim(), '× Post');
+    await body.fill('wish-guest'); await post.click();
+    await until(() => copies('wish-guest') === 1, 'guest post');
 
     // The same person, approved: the box, and nothing under it until it is ticked.
     const fingerprint = (await page.evaluate(() => localStorage.getItem('forum_pki_fingerprint'))).toLowerCase();
@@ -452,18 +473,21 @@ try {
     // Posted with the picture; the box clears; the next reply is text only.
     await box.check(); await until(() => thumbnail.isVisible(), 'thumbnail');
     await body.fill('wish-pictured'); await post.click();
-    await panel.getByText('Posted.').waitFor({ timeout: 30000 });
-    assert.equal(copies('wish-pictured'), 1); assert.equal(withImage('wish-pictured'), 1, 'the reply carries the picture');
-    assert.equal(await box.isChecked(), false); assert.equal(await thumbnail.isVisible(), false);
+    assert.equal(await panel.isVisible(), false, 'the panel closes with Post');
+    assert.equal((await page.locator('[data-toy-sent]').innerText()).trim(), 'On its way');
+    await until(() => copies('wish-pictured') === 1, 'posted with the picture', 30000);
+    assert.equal(withImage('wish-pictured'), 1, 'the reply carries the picture');
+    await open.click();
+    await until(async () => !(await box.isChecked()), 'box cleared'); assert.equal(await thumbnail.isVisible(), false); assert.equal(await body.inputValue(), '');
     await body.fill('wish-plain'); await post.click();
     await until(() => copies('wish-plain') === 1, 'text only');
     assert.equal(withImage('wish-plain'), 0);
-    await panel.getByText('Posted.').waitFor();
 
-    // Ticked after a post: asked then.
-    await box.check();
+    // Opened after a post: asked then, for a new picture.
+    const asks = await frame.evaluate(() => window.asks);
+    await open.click(); await box.check();
     await until(() => thumbnail.isVisible(), 'a new picture after a post');
-    assert.equal(await frame.evaluate(() => window.asks), 3);
+    assert.equal(await frame.evaluate(() => window.asks), asks + 1);
     await box.uncheck();
 
     // Unticking is the one way to remove it.
@@ -553,6 +577,18 @@ try {
       if (process.env.SHOTS) await page.screenshot({ path: join(process.env.SHOTS, `toy-picture-${slug}.png`) });
       await box.uncheck();
     }
+
+    // A post with a picture that fails: the panel comes back with the text, the picture and the reason.
+    frame = await play(); await open.click(); await label.waitFor();
+    await box.check(); await until(() => thumbnail.isVisible(), 'thumbnail');
+    await body.fill('wish-broken');
+    await page.route('**/api/**', (route) => route.abort());
+    await post.click();
+    assert.equal(await panel.isVisible(), false);
+    await panel.getByText('Image uploading is unavailable').waitFor({ timeout: 30000 });
+    assert.equal(await body.inputValue(), 'wish-broken'); assert.equal(await box.isChecked(), true);
+    assert.equal(await page.locator('[data-toy-sent]').isVisible(), false);
+    await page.unroute('**/api/**');
     assert.deepEqual(errors, []);
     await context.close();
   });
@@ -626,7 +662,7 @@ try {
       // As a device with no connection says it; the server is gone as well.
       await context.setOffline(true);
       await panel.locator('button[type=submit]').click();
-      await panel.getByText('Saved on this device, not sent.').waitFor();
+      await page.locator('[data-toy-sent]').getByText('Saved. Not sent yet.').waitFor();
       await start(); await context.setOffline(false);
       await until(() => copies(wish) > 0, 'post sent'); await page.waitForTimeout(1500);
       assert.equal(copies(wish), 1);

@@ -219,6 +219,9 @@
 
 // A toy's own page, for a toy with a thread: the panel for writing in it. It is the site's own reply
 // form, outside the frame; opening it, posting and closing it never touch the toy.
+// Post closes the panel at once. The text goes to the Outbox, which sends it from this page, and a
+// short note by the buttons says it is on its way. A post with a picture can't go in the Outbox, so
+// the composer sends it with the panel closed; if that fails the panel comes back with everything.
 (function () {
   "use strict";
   var panel = document.querySelector("[data-toy-panel]");
@@ -227,11 +230,15 @@
   var form = panel.querySelector("form");
   var body = form.querySelector("textarea[name='body']");
   var status = panel.querySelector("[data-role='compose-identity-status']");
-  var posted = panel.querySelector("[data-toy-posted]");
+  var note = document.querySelector("[data-toy-sent]");
   var LIMIT_MS = 30000;
+  var NOTE_MS = 4000;
   var ready = false;
   var preparing = null;
   var waiting = false;
+  var passing = false; // our own submit of a post with a picture, for the composer to take
+  var sending = false; // that post is with the composer, the panel closed
+  var noteTimer = 0;
 
   // Signing loads when the panel opens. Without it the form would post by leaving the page.
   function prepare() {
@@ -263,39 +270,125 @@
     status.textContent = "";
   }
 
-  // Post pressed before signing is ready: held, then sent, or the text stays with the reason.
+  // The note by the buttons. One that names a problem stays until the panel is opened again.
+  function say(text, link) {
+    window.clearTimeout(noteTimer);
+    note.replaceChildren(text);
+    if (link) {
+      var anchor = document.createElement("a");
+      anchor.href = link.href;
+      anchor.textContent = link.text;
+      note.append(" ", anchor);
+    }
+    note.hidden = text === "";
+    if (text !== "" && !link) noteTimer = window.setTimeout(function () { note.hidden = true; note.replaceChildren(); }, NOTE_MS);
+  }
+
+  function unsent(error, step) {
+    status.hidden = false;
+    status.textContent = "Couldn't post it. Your text is still here: try again.";
+    if (window.ForumFailureDetails) window.ForumFailureDetails.show(status, error, { step: step, waited: (error.waited || 0) + " ms" });
+  }
+
+  function online() { return typeof navigator === "undefined" || navigator.onLine !== false; }
+
+  // What became of a queued post. Still waiting, it is asked for again: a send already running when
+  // it was queued does not take it.
+  function follow(id, tries) {
+    var outbox = window.forumOutboxCompose;
+    return outbox.sendWaitingPosts().then(function () {
+      return window.forumOutboxStorage.load(id).catch(function () { return null; });
+    }).then(function (item) {
+      if (!item || item.state === "accepted") return;
+      if (item.state === "queued" && online() && tries < 3) return follow(id, tries + 1);
+      if (item.state === "queued" || item.state === "waiting_for_connection" || item.state === "sending") {
+        say("Saved. Not sent yet.");
+        return;
+      }
+      say("Not sent.", { href: "/tools/outbox/", text: "Outbox" });
+    });
+  }
+
+  // Text alone: into the Outbox, and the panel is gone in the same moment.
+  function queue() {
+    var outbox = window.forumOutboxCompose;
+    var startedAt = Date.now();
+    if (!outbox || !window.forumOutboxStorage) {
+      unsent(new Error("The Outbox is unavailable on this page."), "toy panel Outbox");
+      return;
+    }
+    var text = body.value;
+    var saving = outbox.queueFromForm(form); // reads the form now; the rest can wait
+    clearProblem();
+    body.value = "";
+    body.dispatchEvent(new Event("input", { bubbles: true }));
+    show(false);
+    say(online() ? "On its way" : "Saved. Not sent yet.");
+    saving.then(function (item) {
+      return follow(item.id, 0);
+    }, function (error) {
+      // Not saved: the text comes back, with the reason.
+      error.waited = Date.now() - startedAt;
+      say("");
+      if (body.value === "") {
+        body.value = text;
+        body.dispatchEvent(new Event("input", { bubbles: true }));
+      }
+      show(true);
+      unsent(error, "toy panel Outbox");
+    });
+  }
+
+  // With a picture: the composer sends it, the panel closed. Its progress lines are not shown.
+  function sendWithPicture(button) {
+    waiting = true;
+    sending = true;
+    clearProblem();
+    show(false);
+    say("On its way");
+    prepare().then(function () {
+      // Not in the same turn as Post: a form inside its own submit event is not submitted again.
+      return new Promise(function (resolve) { window.setTimeout(resolve, 0); });
+    }).then(function () {
+      waiting = false;
+      passing = true;
+      try { form.requestSubmit(button || undefined); } finally { passing = false; }
+    }, function (error) {
+      waiting = false;
+      sending = false;
+      say("");
+      show(true);
+      unsent(error, "toy panel signing");
+    });
+  }
+
   panel.addEventListener("submit", function (event) {
-    if (ready) return;
+    if (passing) return;
     event.preventDefault();
     event.stopImmediatePropagation();
-    if (waiting) return;
-    waiting = true;
-    var button = event.submitter;
-    if (button) button.disabled = true;
-    clearProblem();
-    prepare().then(function () {
-      if (button) button.disabled = false;
-      form.requestSubmit(button || undefined);
-    }, function (error) {
-      if (button) button.disabled = false;
-      status.hidden = false;
-      status.textContent = "Couldn't post it. Your text is still here: try again.";
-      if (window.ForumFailureDetails) window.ForumFailureDetails.show(status, error, { step: "toy panel signing", waited: error.waited + " ms" });
-    }).then(function () { waiting = false; });
+    if (waiting || sending) return;
+    if (pictureBox && (pictureBox.checked || attached())) {
+      if (!attached()) return; // ticked, and the toy has not answered yet
+      sendWithPicture(event.submitter);
+      return;
+    }
+    if (body.value.trim() === "") { body.focus({ preventScroll: true }); return; }
+    queue();
   }, true);
 
   form.addEventListener("forum-reply-posted", function (event) {
     event.preventDefault(); // stay: going to the post would end the toy
     picture = null; // the next tick asks for a new one
-    var link = document.createElement("a");
-    link.href = "/threads/" + encodeURIComponent(event.detail.threadId) + "?created_post_id=" + encodeURIComponent(event.detail.postId) + "#post-" + encodeURIComponent(event.detail.postId);
-    link.textContent = "See it";
-    posted.replaceChildren("Posted. ", link);
+    sending = false;
   });
 
-  body.addEventListener("input", function (event) {
-    if (body.value !== "" && event.isTrusted) posted.replaceChildren();
-  });
+  // The composer says what went wrong in the panel's status line: the panel comes back to show it.
+  new MutationObserver(function () {
+    if (!sending || status.hidden || status.dataset.kind !== "error") return;
+    sending = false;
+    say("");
+    show(true);
+  }).observe(status, { attributes: true, childList: true });
 
   // A picture of the toy for the reply (docs/concepts/toy_pack.md, Pictures). The page can't read the
   // frame, so a toy that can give one says so ("toy-can"), and the page asks ("toy-picture") when the
@@ -418,10 +511,10 @@
       // A new picture each time the panel opens, unless one is ticked: that one is never replaced unseen.
       if (pictureBox && !pictureBox.checked) { picture = null; askPicture(); }
       showPicture();
+      if (!note.hidden && note.querySelector("a")) say("");
       body.focus({ preventScroll: true });
       prepare().catch(function () { /* said when Post is pressed */ });
     } else {
-      posted.replaceChildren();
       toggle.focus({ preventScroll: true });
     }
   }
