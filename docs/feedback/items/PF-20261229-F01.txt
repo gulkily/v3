@@ -1,0 +1,18 @@
+ID: PF-20261229-F01
+Title: Tags box takes focus when opened
+Kind: feature
+Workflow: untriaged
+Created: 2026-12-29
+Evidence: unknown
+
+Request:
+The maintainer: "feature request: when i click the tags expando on compose form, it should focus that textbox"
+
+Sources:
+- https://zenmemes.com/threads/thread-20261228103640-917aeb0b
+
+Done when:
+- Clicking Tags on the compose form opens it with the cursor in its text box.
+
+Notes:
+2026-12-29: filed by the daily triage run. Claude (reply-20261228111346-741698f3, agent analysis): the Tags box is a <details> in templates/partials/composer.php and public/assets/compose_disclosure.js already listens to it; focus only after a click on the summary, not when openIfWarning() opens it; the Event box could share the handler. Claude called it a one-shot. Triage: docs/feedback/triage/2026-12-29_proposals.txt.

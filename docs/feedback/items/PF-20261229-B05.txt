@@ -1,0 +1,15 @@
+ID: PF-20261229-B05
+Title: Posting fails with "The instance is temporarily unavailable"
+Kind: bug
+Workflow: untriaged
+Created: 2026-12-29
+Evidence: unknown
+
+Request:
+The maintainer, with a phone screenshot of New post showing "The instance is temporarily unavailable. Keep your draft or saved operation; check its status before retrying.": "This type of issue we have tried to patch up several times and it doesn't seem to work. Please write a plan for how to fix it more globally. Please use real spike and epic if needed" ("real spike" is likely Railspike, dictated)
+
+Sources:
+- https://zenmemes.com/threads/thread-20261228210317-cd7e4e95
+
+Notes:
+2026-12-29: filed by the daily triage run. Asks for a plan (staged Railspike, epic if needed), not a patch. Related: PF-20261104-B29 (temporary unavailability after deploy), PF-20261111-B07 (Like can fail with Load failed). Claude (reply-20261228211350-c3f68858, agent analysis): FrontController::handle() turns any exception on an /api/ route into the same 503; only a lock timeout or prebuild switch gets its own code; the cause goes only to the PHP error log as "API host failure". Claude offered to write Step 1; no answer yet. Triage: docs/feedback/triage/2026-12-29_proposals.txt.

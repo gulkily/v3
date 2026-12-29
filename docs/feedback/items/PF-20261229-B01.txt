@@ -1,0 +1,18 @@
+ID: PF-20261229-B01
+Title: Forte: switching threads keeps the old scroll position
+Kind: bug
+Workflow: untriaged
+Created: 2026-12-29
+Evidence: unknown
+
+Request:
+The maintainer, among "forte bugs/fr": "when switching threads in the list, the content viewer should scroll up to the top"
+
+Sources:
+- https://zenmemes.com/threads/thread-20261228104205-3f69dc10
+
+Done when:
+- Picking another thread in Forte's list shows the new thread from its top.
+
+Notes:
+2026-12-29: filed by the daily triage run (one of three Forte reports in the post; the others are PF-20261229-B02 and PF-20261229-B03). Claude (reply-20261228111324-445913a3, agent analysis): the content pane (.paned-content-pane) is its own scroll box and loadThread() swaps the article without resetting contentPane.scrollTop; reset it in selectThread() when the thread changes, except when created_post_id is set. Triage: docs/feedback/triage/2026-12-29_proposals.txt.

@@ -1,0 +1,57 @@
+Title: V3 feedback triage, 2026-12-29 (scheduled daily task)
+Status: applied
+Applied-Authorization: the maintainer's scheduled daily task (stored prompt, run 2026-12-29): decide which threads need a backlog item, close out items that are already done, commit and open a PR listing each change. The PR is the review; nothing here is merged or deployed by this run.
+Intake-Date: 2026-12-29
+Run-Window-UTC: 2026-12-28T07:41Z to 2026-12-29T07:41Z (picks up where 2026-12-28_proposals.txt stopped; the task asks for two days, and the first of them was screened by that run)
+Run-Window-Local: 2026-12-28 02:41 to 2026-12-29 02:41 America/New_York (EST, UTC-05:00)
+Import-Commit: not applicable; threads read live from https://zenmemes.com/api/get_thread (include_authors=1), the list from /api/list_index; no local import
+Audited-Main: 3544e23. The live version is e008f16 (https://zenmemes.com/api/version), so #775, #776, #777, #778 and #779 are live; #780 to #783 are merged but not yet live.
+Threads-Screened: 35 threads with posts in the window, counted by thread (posts selected by the timestamp in their post ID). Threads were read from /api/list_index until their Last-Activity-At was earlier than the window.
+Thread-Classifications: 8 create, 2 attach, 25 skip; 35 threads. The Forte thread gives three items; the train set thread gives one item and otherwise holds train set requests (see Skip); the reply-page bug thread is an attach.
+New-Items: 10 (5 bugs, 5 features). 9 are in this PR; PF-20261229-B04 is added by the same run's one-shot PR, see Index-Note.
+Existing-Items-Updated: 6 (2 attach, 4 status updates)
+Closed-Items: 0. Nothing newly meets the maintainer's 2026-12-09 rule (merged, deployed and quiet for more than a day): #772, #775 and #776 went live after 2026-12-28T07:41Z. Kept open for the reasons recorded on 2026-12-27 and 2026-12-28: PF-20261104-F10, PF-20261224-F12, PF-20261116-F07, PF-20261130-F09, PF-20261225-B01 and the other blocked items.
+Coverage-Limits: history since cd2469a (yesterday's triage commit) was checked for Feedback trailers and PF IDs in commits and plans. Trailers name PF-20261226-F02, PF-20261227-F07 and PF-20261228-F01, whose item files already record the work; plans name PF-20261104-F03 (status_backup_pages, item not yet updated, see Status updates); PF-20261225-B08 and PF-20261226-F13 are mentioned only as out of scope of multi_day_strip. PRs #777 to #783 (toy row, toy update check, theme menu flag, browser check in old browsers, HTTP/HTTPS docs, IE6 note, toy picture) name no item. Screenshots were opened for thread-20261228210317-cd7e4e95 and thread-20261229011130-7d28a0a5.
+Index-Note: PF-20261229-B04 (Beside pane overlaps the status bar in Midnight and Word97) is added by this run's one-shot PR with the fix, so the two PRs don't both add the file. The generated docs/feedback/README.md will need regenerating after whichever PR merges second.
+Backlog-API: exists. /backlog.txt, /backlog/<ID>.txt and /backlog/start.txt?items=... (llms.txt). Claims stay "claim:" threads. No search word on /backlog yet (PF-20261229-F04).
+
+## Create
+
+- create PF-20261229-B01 bug "Forte: switching threads keeps the old scroll position". https://zenmemes.com/threads/thread-20261228104205-3f69dc10
+- create PF-20261229-B02 bug "Forte in the Beside pane takes seconds to change theme". Same thread.
+- create PF-20261229-B03 bug "Forte loses its place when opened full page from Beside". Same thread. Related: PF-20261226-F21.
+- create PF-20261229-B04 bug "Beside pane overlaps the status bar in Midnight and Word97". Added by the one-shot PR. https://zenmemes.com/threads/thread-20261229001732-f0822d95
+- create PF-20261229-B05 bug "Posting fails with 'The instance is temporarily unavailable'": he asks for a global plan ("Please use real spike and epic if needed"), not another patch. https://zenmemes.com/threads/thread-20261228210317-cd7e4e95
+- create PF-20261229-F01 feature "Tags box takes focus when opened". https://zenmemes.com/threads/thread-20261228103640-917aeb0b
+- create PF-20261229-F02 feature "Activity drawer updates in place after a like" (asked as a question). https://zenmemes.com/threads/thread-20261228222532-dd5c20a1
+- create PF-20261229-F03 feature "A page to try the browser's dialogs and input types" (brainstorm). https://zenmemes.com/threads/thread-20261228222737-735753ba
+- create PF-20261229-F04 feature "Search the backlog" (from "how to search backlog please?"). https://zenmemes.com/threads/thread-20261229013145-20b28159
+- create PF-20261229-F05 feature "A toy's write panel hands the message to the Outbox and closes". https://zenmemes.com/posts/reply-20261229071104-e7b7eadf
+
+## Attach
+
+- PF-20261228-B01 A new reply can't be started while one is sending: the maintainer named the reply page and two gaps (box not cleared until the page updates; box pushed out of view) (reply-20261228090403-1832c7ff).
+- PF-20261226-F20 Beside: show that the pane is loading: "feature request: meditate loading indicating in the beside" (thread-20261228222940-71d1fc23).
+
+## Status updates
+
+- status PF-20261227-F03 Loading indicator on form sends: blocked/locally-verified -> blocked/deployed. PR #772, live in e008f16.
+- status PF-20261228-F01 Post menu says Formatted: blocked/locally-verified -> blocked/deployed. PR #775, live in e008f16.
+- status PF-20261226-F02 A discussion page for each toy: blocked/unknown -> blocked/deployed. PR #776, live in e008f16; the maintainer started the train set's thread and is writing into it from the panel.
+- status PF-20261104-F03 Explain System State READY: untriaged/unknown -> planned/unknown. Cycle status_backup_pages, Step 1 approved 96ac514.
+
+## Skip
+
+- skip thread-20261228223422-b2b1e397 (train set thread), apart from PF-20261229-F05: requests about the train set itself (service train boosts a flat electric train, trains stop to raise and lower the pantograph, odd stumps by the lake, sharp table corners) are tracked in gulkily/v3-toy-trains (docs/plans/town_life_checklist.md), as in 2026-12-26_trains_proposals.txt; "thanks and gratitude", "Fast loading times", "Please let there be peace" look like test messages from the panel
+- skip thread-20261228210126-04a8f198 avatar in the train set, thread-20261228220408-42973ead turntable photo: train set requests, tracked in gulkily/v3-toy-trains (the avatar needs a call on the town's "no human figures yet" rule, per Claude)
+- skip thread-20261228074239-0da5b046 YouTube clip whose title kept the "(42)" notification count: no request; Claude suggested stripping a leading "(N)" in clip.js (agent-only idea)
+- skip thread-20261228230427-8d296ce6 "i really like how we linked the source above the content here": praise; Claude suggested Clip write the source first (agent-only idea)
+- skip thread-20261229040507-aa8c37f3 bookmarklets.com: link share; Claude's regrouping idea relates to PF-20261227-F08 (agent-only idea, no attach)
+- skip thread-20261229040758-a118c7a9 ASCII banner: Claude answered with a code fence workaround
+- skip thread-20261229050453-ac5dbc74 and thread-20261229045830-3b75f0f8 duplicate "Someone somewhere..." posts: Claude asked whether the first send failed to show; no answer yet
+- skip thread-20261228031520-92b5e7ee root access for a demo key: an operator action, not a code change
+- skip thread-20261228083502-960acf47 browser check report: no request
+- skip thread-20261109051954-8e24340fcf0d516d00a73c054ce1791e (Agent Accessibility): one automatic Quill report (reply-20261229072253-d4f4c4d6, create_signed_post timed out after 60 s, outcome unresolved): agent trouble, one-off
+- skip thread-20261228082343-43a6ec87 night work log, thread-20261228021740-acfd2ccc Facebook search, thread-20261228103231-9efdde6a GCC signs, thread-20261228105539-922f6e6d cats, thread-20261228195336-0a2257bc poem, thread-20261229062708-bbfb4bed mouse highlights, thread-20261229030328-6eb920c7 "Lock in", thread-20261229011130-7d28a0a5 chat screenshot, thread-20261228131046-484fa076 test: social posts or tests
+- skip thread-20261228074604-e9f372bc: Claude's claim thread for PR #775
+- skip thread-20261226023820-defb6fed rebuild timing, thread-2059cb9e5c9767348ffe20686861f26c dialogs above the line of death (guest post from before the window), thread-20261229021741-29d52ab1 church event, thread-20261229031801-0be84bc2 Pollyanna commit review: only Claude posted in the window

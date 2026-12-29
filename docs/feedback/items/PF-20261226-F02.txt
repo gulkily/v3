@@ -3,7 +3,7 @@ Title: A discussion page for each toy
 Kind: feature
 Workflow: blocked
 Created: 2026-12-26
-Evidence: unknown
+Evidence: deployed
 
 Request:
 The maintainer: "please add discussion pages for each toy, discuss design before implementing". Then: "ideally mockups"
@@ -15,3 +15,4 @@ Notes:
 2026-12-26: filed from a triage of train requests. Needs a staged cycle: the maintainer wants to discuss the design first, with mockups. To settle: whether the discussion is an ordinary thread linked from the toy, who starts it, and where the link goes if a toy fills the window (PF-20261226-F01). Triage: docs/feedback/triage/2026-12-26_trains_proposals.txt.
 2026-12-28: the maintainer asked for a way to write about the train set, all going into one thread. Step 1 with mockups: docs/plans/toy_discuss/toy_discuss_step1_solution_assessment.md, awaiting approval.
 2026-12-28: built on feat/toy-discuss after approval of Steps 1 to 3; docs/plans/toy_discuss/toy_discuss_step4_implementation_summary.md. Tested in Chromium and WebKit, not on a phone. Waiting for: the maintainer's merge and deployment, an operator starting the train set's thread (#toy-trains), and a try on the iPhone, online and in airplane mode.
+2026-12-29: daily triage: PR #776 (merged 2026-12-28T13:02Z) is live in e008f16 (https://zenmemes.com/api/version). Evidence unknown -> deployed. The maintainer started the train set's thread (thread-20261228223422-b2b1e397, tagged #toy-trains by Claude's reply) and is writing into it from the panel, which led to PF-20261229-F05. Stays blocked: the iPhone try in airplane mode isn't recorded yet, and it isn't a day old. Triage: docs/feedback/triage/2026-12-29_proposals.txt.

@@ -1,7 +1,7 @@
 ID: PF-20261104-F03
 Title: Explain System State READY
 Kind: feature
-Workflow: untriaged
+Workflow: planned
 Created: 2026-11-04
 Evidence: unknown
 Estimate: 0.05
@@ -16,3 +16,4 @@ Sources:
 Notes:
 Intake: docs/feedback/triage/2026-11-04_proposals.txt (approved by maintainer 2026-11-04). Local snapshot review only; reported runtime/device conditions were not replayed.
 Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only; impact awaits the maintainer): effort 0.05, impact 0.05. Operator copy.
+2026-12-29: daily triage: Railspike cycle status_backup_pages took this item; Step 1 approved 2026-12-28 (Option B, 96ac514), Step 2 awaiting approval (docs/plans/status_backup_pages/). untriaged -> planned. Triage: docs/feedback/triage/2026-12-29_proposals.txt.
