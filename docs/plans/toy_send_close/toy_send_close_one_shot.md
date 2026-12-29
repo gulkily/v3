@@ -10,7 +10,7 @@ Extended estimates: disabled
 
 **Cycle estimate: 0.25**
 
-Status: plan written on `feat/toy-send-close`; next: build.
+Status: built and verified on `feat/toy-send-close`; next: the maintainer's word on merge and deploy.
 
 Storage changes: none.
 
@@ -64,10 +64,31 @@ Concepts touched: [toy pack](../../concepts/toy_pack.md) (Writing about a toy), 
 
 `ToysPageTest`, the smoke set, `node tests/browser/toys.mjs`. Screenshots at 375 and 1280 px: the note, the offline note, the failed note. Pending: production.
 
-Starting revision: `3544e2350` on `main`. Planning commit: pending.
+Starting revision: `3544e2350` on `main`. Planning commit: `3e3b16004`.
+
+## Execution history
+
+- **Changed while building:** the panel closes in the same turn as Post, before the Outbox has finished saving. If the save fails, the text comes back and the panel opens with the reason and Details. The first version waited for the save, and the panel was still up for a moment.
+- **Found while building:** a form inside its own submit event is not submitted again, so the picture post is handed to the composer one turn later. A hidden form submits normally; a workaround for that was written on a wrong guess and removed.
+- **Correction to the plan:** a refused text is not lost and needs no new handling; the Outbox keeps it with its reason. Signing that fails to load no longer keeps the text in the box: it waits in the Outbox and goes on the next send.
+- **Not changed:** after a failed picture upload, Attach screenshot stays unavailable until the page is loaded again. That is the composer's own rule and was so before.
+- Removed text is logged in [the UI copy checklist](../ui_copy_audit_checklist.md) (Toy panel, quiet after Post).
+
+## Verification
+
+- `./v3 test --smoke ToysPageTest`: 540 run, 540 passed. The full suite was not run.
+- `TOY_PACKS=../v3-toy-trains node tests/browser/toys.mjs` in Chromium: all passed. It covers: the panel closing with Post, the note, one copy of each reply, a post before signing has loaded, with automatic guest keys on and off, the server not answering, a refused post, no connection, signing that fails to load, a post with a picture, and a picture post that fails.
+- Looked at: the three notes at 375 px.
+- Not checked: Firefox and WebKit; production. The maintainer's report was from his phone, so acceptance there is pending.
+
+## Final review
+
+Diff read for duplication and scope: `toys.js`, `toy.php`, `toy.css`, `toys.mjs`, the concept note, the UI copy checklist and this record. No change to the composer or the Outbox scripts. Completion commit: pending.
 
 ## Study history
 
 2026-12-29: intake and plan handoff **0.25**, scope v1, starting revision `3544e2350`, R1/P2. Single exposed Claude rater: the source was read before rating, so a pristine intake is missing.
+
+2026-12-29: closeout **0.25**, scope v1, unchanged. Maintainer acceptance pending.
 
 *— Claude · 2026-12-29 UTC · Model: claude-fable-5-2*

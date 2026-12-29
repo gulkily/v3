@@ -164,12 +164,30 @@
   margin: 0 40px 0.5rem 0;
 }
 
-:root .toy-panel > p.toy-posted {
-  margin: 0.5rem 0 0;
+/* What became of a post, under the write button, in the buttons' own colours. */
+:root .toy-page > p.toy-sent {
+  position: fixed;
+  top: calc(0.5rem + 100px);
+  left: 0.5rem;
+  z-index: 1;
+  box-sizing: border-box;
+  max-width: calc(100vw - 1rem);
+  margin: 0;
+  padding: 0 12px;
+  border-radius: 22px;
+  background: rgba(0, 0, 0, 0.45);
+  color: #fff;
+  font: 400 14px/32px Arial, sans-serif;
+  text-shadow: none;
 }
 
-:root .toy-panel > .toy-posted:empty {
+:root .toy-page > p.toy-sent[hidden] {
   display: none;
+}
+
+:root .toy-page > p.toy-sent a {
+  color: #fff;
+  text-decoration: underline;
 }
 
 :root .toy-panel button.toy-panel-close {

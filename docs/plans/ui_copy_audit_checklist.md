@@ -1070,3 +1070,8 @@ Verification: focused server tests and Chromium page flows are recorded by stage
 
 - [x] A post's ... menu says "Formatted" instead of "Markdown" under Format. The maintainer: "please change 'Markdown' to 'Formatted' in the dropdown selector under the ... menu for an item" (PF-20261228-F01). The first version said "Formatted text" to match the composer; on the PR the maintainer asked for the bare word. The stored value stays `markdown`.
 - Verification: `WriteApiSmokeTest::testFormatSwitchIsSharedMarkupMarkedWithTheAuthor`, `tests/browser/post_retraction_menu.mjs`, `tests/browser/shared_post_controls.mjs`; every theme at 390 px in Chromium. See [record](post_menu_formatted_text/post_menu_formatted_text_one_shot.md).
+
+## Toy panel, quiet after Post — December 29, 2026
+
+- [x] After Post, a toy's write panel closes and shows nothing. "Posted. See it", "Preparing signed reply…", "Posting signed reply…" and "Saved on this device, not sent. It will be sent when you're back online. Outbox" are gone from it. The maintainer: "i don't need to see any technical details, only that it's on its way". Another oververbosity data point. A note under the write button says "On its way" for four seconds; "Saved. Not sent yet." with no connection; "Not sent. Outbox" when the post was refused.
+- Verification: `tests/browser/toys.mjs`, with the train set added; the three notes looked at at 375 px. See [record](toy_send_close/toy_send_close_one_shot.md).
