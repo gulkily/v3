@@ -10,7 +10,7 @@ Extended estimates: disabled
 
 **Cycle estimate: 0.10**
 
-Status: plan written; next: implement to a PR.
+Status: built and verified on `feat/cli-id-actions`; next: the maintainer's word on merge and deploy.
 
 Storage changes: none.
 
@@ -87,14 +87,28 @@ Concepts touched: none.
 
 `./v3 test --smoke IdActionsCommandTest ScriptsIndexTest TaskQueueCommandTest`. The zenmemes.com server is not reachable from this session, so the thread in the report is not replayed there. Full suite not run.
 
-Starting revision: `762395f` on `main`; branch `feat/cli-id-actions`. Planning commit: pending.
+Starting revision: `762395f` on `main`; branch `feat/cli-id-actions`. Planning commit: `4891444`.
 
 ## Execution history
 
-- 2026-12-30: plan written.
+- 2026-12-30: plan written, then built as planned.
+- **Correction to the plan:** the Risks section said the test would run `delete-thread --inspect` from the printed line. It does not: that command needs a Git repository and a read model, and the test uses a plain folder of records. The test checks the printed lines against the command names and arguments; each command's own test covers that it takes the ID.
+- **Chosen while building:** for a reply, `thread-attributes` is described as showing its thread's attributes, which is what that command prints for a post ID.
+
+## Verification
+
+- `./v3 test --smoke IdActionsCommandTest ScriptsIndexTest TaskQueueCommandTest`: 557 run, 557 passed. `./v3 test PlatformDocsCatalogTest PlatformDocsPageTest MarkdownPipeTableTest` (they read `v3_cli.md`): passed. The full suite was not run.
+- By hand, on a temporary folder of records: a thread ID, a reply ID, an ID with no record, the default repository root, `./v3 no-such-thing`.
+- Not checked: the printed commands run end to end; the zenmemes.com server and the thread in the report.
+
+## Final review
+
+Diff read for duplication and scope: the script reads one record's headers and prints; record lookup, root defaults and route checking are the existing helpers. `scripts/README.md` has the row and the script names its command near the top (`ScriptsIndexTest`). No storage change. Completion commit: pending (recorded in the PR).
 
 ## Study history
 
 2026-12-30: intake and plan handoff **0.10**, scope v1, starting revision `762395f`, R1/P2. Single exposed Claude rater: the launcher, `delete_thread.php` and the record helpers were read before rating, so a pristine intake is missing. Level with "suppress duplicate thread-card preview" (0.10): one read-only script and its test.
+
+2026-12-30: closeout **0.10**, scope v1, unchanged. Maintainer acceptance pending.
 
 *— Claude · 2026-12-30 UTC · Model: claude-fable-5-2*

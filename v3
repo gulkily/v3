@@ -4,6 +4,12 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 COMMAND="${1:-}"
 
+# A thread or reply ID where the command goes (thread-20261119204718-feb832b1):
+# list what can be done with it. No command name has a 14-digit time in it.
+if [[ "${COMMAND}" =~ ^[A-Za-z0-9][A-Za-z0-9._-]*-[0-9]{14}-[A-Za-z0-9]+$ ]]; then
+  exec php "${ROOT}/scripts/id_actions.php" "$@"
+fi
+
 print_usage() {
   cat <<'EOF'
 Usage:
@@ -40,6 +46,7 @@ Usage:
   ./v3 images verify|restore <images.tar> <repository_root> <database_path> [--image-root=/private/images]
   ./v3 import-repository <archive.tar.gz> [repository_root] [database_path] [artifact_root] [--dry-run] [--no-commit]
   ./v3 thread-attributes <thread_id_or_record> [repository_root] [database_path]
+  ./v3 <post-id> [repository_root] (a thread or reply ID: what it is and the commands that take it; changes nothing)
   ./v3 delete-record <record_path_or_id> [repository_root] [database_path] [artifact_root] [--inspect] [--repair-labels --resolve-label=<id>] [--json] [-q]
   ./v3 delete-thread <thread-id> [repository_root] [database_path] [artifact_root] [--inspect] [--json] [-q]
   ./v3 unicode-risk-backfill [repository_root] [database_path] [--with-llm]

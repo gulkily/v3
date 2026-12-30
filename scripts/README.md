@@ -31,6 +31,7 @@ Run by: a `./v3` command, another script or class, or "you" (run it by hand).
 | `feedback.php` | `./v3 feedback` | Check and index feedback items ([feedback items](../docs/concepts/feedback_items.md)) |
 | `plans.php` | `./v3 plans open` | List Railspike cycles with a Step 1–3 and no Step 4 summary or one-shot record ([plans index](../docs/plans/README.md)) |
 | `three_taps.php` | `./v3 three-taps` | List or create the Three Taps room threads ([Three Taps](../docs/plans/three_taps/three_taps_step3_development_plan.md)) |
+| `id_actions.php` | `./v3 <post-id>` | Say what a thread or reply ID is and list the commands that take it |
 | `high_traffic.php` | `./v3 static-page-serving` (alias: `./v3 high-traffic`) | Enable, inspect and refresh Static Page Serving |
 | `tour.php` | `./v3 tour` | Refresh and inspect the tour page snapshots |
 | `wait_page.php` | `./v3 wait-page` | Save the wait page in the site's layout, or check the saved one ([busy page](../docs/concepts/busy_page.md)) |
