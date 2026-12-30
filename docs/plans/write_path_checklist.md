@@ -6,7 +6,7 @@ This is one Railspike cycle run as an experiment at estimate 3.00 ([Step 1](./wr
 
 ## Resume here
 
-Next: PR 1 (Stages 1 and 2) is open from `feat/write-path-1-host-check`. Waiting for the maintainer to merge it, deploy, and run the host check on zenmemes.com (Tools → System status → Host → Check, or `./v3 host check --url=https://zenmemes.com`). Then PR 2 (Stage 3) starts on a new branch from `main`; read a day of "Full rebuilds, 7 days" first if there is one. On `main`; no feature branch yet. Last session: 2026-12-30 UTC.
+Next: PR 1 (Stages 1 and 2) is open as #800 from `feat/write-path-1-host-check`. Waiting for the maintainer to merge it, deploy, and run the host check on zenmemes.com (Tools → System status → Host → Check, or `./v3 host check --url=https://zenmemes.com`). Then PR 2 (Stage 3) starts on a new branch from `main`; read a day of "Full rebuilds, 7 days" first if there is one. On `main`; no feature branch yet. Last session: 2026-12-30 UTC.
 
 ## Rules of the experiment
 

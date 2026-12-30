@@ -5,6 +5,7 @@
 - Debug mode: enabled — [debug log](./write_path_debug_log.md)
 - Effort study: `railspike-effort` / `v3/write_path`; [host ledger](../effort_ledger/write_path.md). Extended estimates: enabled.
 - Epic record: [Write path checklist](../write_path_checklist.md) ("Resume here").
+- PR 1: #800.
 - Planning commits on `main`: Step 1 `e5591fa`, Step 2 `5b24dee`, Step 3 `c56330a`.
 - Storage changes: none in the read model. PR 1 adds private files `state/private/host_check.txt`, `host_check_run.txt` and two marker files; it adds an entry kind to the existing `read_model_rebuilds.txt`.
 - Feedback: PF-20261111-B07, PF-20261021-B04, PF-20261226-B01, PF-20261229-B05. PR 1 fixes none of them; the item files are unchanged.
