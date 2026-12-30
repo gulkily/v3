@@ -1,0 +1,18 @@
+ID: PF-20261230-F04
+Title: History links open in the main window when History is in Beside
+Kind: feature
+Workflow: untriaged
+Created: 2026-12-30
+Evidence: unknown
+
+Request:
+The maintainer, asked as a question: "if history page is shown in beside, we should open its links in the main? is this reasonable right now or awkward? can we target outside of the iframe at all?"
+
+Sources:
+- https://zenmemes.com/posts/reply-20261230062637-cf638d10
+
+Done when:
+- With the History page open in the Beside pane, clicking one of its visits loads that page in the main window; the standalone History page behaves as before.
+
+Notes:
+2026-12-30: filed by the daily triage run. Claude (reply-20261230071252-76d51680, agent analysis): both click handlers in open_beside.js leave alone links whose target is set to something other than _self, and the pane's iframe has no sandbox attribute, so target="_top" on History's links loads them in the main window; history.php could add it only when <html> carries data-open-beside-framed. Called it a small change. Related: PF-20261230-F03 (same thread). Triage: docs/feedback/triage/2026-12-30_proposals.txt.

@@ -1,0 +1,18 @@
+ID: PF-20261230-F01
+Title: Outbox carries images and file attachments
+Kind: feature
+Workflow: planned
+Created: 2026-12-30
+Evidence: unknown
+
+Request:
+The maintainer, in the train set's thread: "please add a task for outbox allowing images and file attachments, and find any existing work on such."
+
+Sources:
+- https://zenmemes.com/posts/reply-20261229075342-2ab7494d
+
+Done when:
+- A post with an image or a file attachment can be queued in the Outbox and goes out from there, like a text-only post.
+
+Notes:
+2026-12-30: filed by the daily triage run. Existing work, found by Claude (reply-20261229081810-7ccad0a9): outbox_attachments Step 1 was approved 2026-12-21 with Option D (every post goes through the Outbox, attachments included, with a direct-send fallback) and split into four cycles: image_eligibility_post, outbox_post_path, outbox_attachments and outbox_guest_posts. The plan is on branch plans/outbox-attachments (commit afa4b64), not on main; none of the four is built. The PDF epic (branch plans/pdf-support) waits on it: its pdf_outbox item is blocked on outbox_attachments. Related: PF-20261229-F05 (a toy's panel post with a screenshot can't use the Outbox yet). Triage: docs/feedback/triage/2026-12-30_proposals.txt.

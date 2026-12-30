@@ -3,7 +3,7 @@ Title: Beside pane overlaps the status bar in Midnight and Word97
 Kind: bug
 Workflow: blocked
 Created: 2026-12-29
-Evidence: locally-verified
+Evidence: deployed
 
 Request:
 The maintainer: "bug: in midnight/word97 themes, the beside frame overlaps the statusbar" (screenshot of the window's bottom edge)
@@ -17,3 +17,4 @@ Done when:
 Notes:
 2026-12-29: filed by the daily triage run; the file comes with its one-shot PR. Claude (reply-20261229011309-9a2480e6, agent analysis): .open-beside is position: fixed; bottom: 0.5rem with z-index 20, and only these two themes add a fixed .site-status-bar (about 2.2rem, z-index 20); a --status-bar-height custom property used by both would lift the pane. Triage: docs/feedback/triage/2026-12-29_proposals.txt.
 2026-12-29: one-shot v3/beside_status_bar on branch fix/beside-status-bar (docs/plans/beside_status_bar/beside_status_bar_one_shot.md), claimed in https://zenmemes.com/threads/thread-20261229075249-066ea56c. Both themes set --status-bar-height and open-beside.css lifts the pane by it. Checked in local Chromium (tests/browser/open_beside.mjs, with screenshots). Awaiting review, merge and deployment.
+2026-12-30: daily triage: PR #785 (merged 2026-12-29T09:00Z) is live in a6035f9 (https://zenmemes.com/api/version). Evidence locally-verified -> deployed. Stays blocked until it has been quiet for a day. Triage: docs/feedback/triage/2026-12-30_proposals.txt.
