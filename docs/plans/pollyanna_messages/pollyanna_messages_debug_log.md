@@ -27,3 +27,16 @@
 ### Redundant/unnecessary instructions
 
 - `RAILSPIKE.md`, Approval commit gate ("host feature branch" at first approval) conflicts with this project's practice of plan commits on main; the step was committed on main. Clarify for hosts that keep plans on main.
+
+## 2026-12-30 UTC — Step 3
+
+*— Claude · 2026-12-30 UTC · Model: claude-fable-5-2*
+
+### Necessary/useful instructions
+
+- `step3_development_plan_do.md`, "Canonical components/API contracts touched" per stage: reading `createSignedPost` for it showed the signed-bundle contract cannot carry a Pollyanna message, which changed Stage 3 to the ported-post pattern. Retain.
+- `step3_development_plan_do.md`, known-environment replay stage: produced Stage 8. Retain.
+
+### Redundant/unnecessary instructions
+
+- `step3_development_plan_do.md`, "about <=1 hour or <=50 lines" per stage with a limit of about eight stages: this feature cannot meet both. Stages 3 and 4 are larger. Clarify which limit yields.
