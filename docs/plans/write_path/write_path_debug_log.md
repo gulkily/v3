@@ -36,3 +36,21 @@ Revision of the Step 1 entry above; it stays as written.
 ### Redundant/unnecessary instructions
 
 No supported findings.
+
+## 2026-12-30 UTC — Step 2
+
+*— Claude · 2026-12-30 UTC · Model: claude-fable-5-2*
+
+### Necessary/useful instructions
+
+- `step2_feature_description.md`, Known user or environment: forced the DreamHost FastCGI and cron conditions into the plan as evidence to collect on production, not on the local server. Retain.
+- `step2_feature_description.md`, Shared component inventory: showed that the journal, Staged, catch-up, worker and after-response parts all exist; only the host check is new. Retain.
+- `RAILSPIKE.md`, approval commit gate: the Step 1 approval, folder move and index went in one commit before Step 2 was drafted. Retain.
+
+### Redundant/unnecessary instructions
+
+- `step2_feature_description.md` length target (about 600 words): not reachable for a five-stage cycle with the required fields. Clarify for cycles above 1.0.
+
+### Uncertain assessments
+
+- Step 1's open questions were statements in the approved text and were treated as approved. If the maintainer meant to answer them separately, Step 2's "Carried from Step 1" is the place to correct them.
