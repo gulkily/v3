@@ -36,3 +36,21 @@
 ### Uncertain assessments
 
 - Step 1 was approved with its open questions unanswered. No instruction says whether Step 2 may carry them as stated assumptions. I did so and labeled them. Suggest a line in `step1_solution_assessment.md`, Next.
+
+## 2026-12-30 UTC — Step 3
+
+*— Claude · 2026-12-30 UTC · Model: claude-fable-5-2*
+
+### Necessary/useful instructions
+
+- `step3_development_plan_do.md`, "Canonical components/API contracts touched" per stage: made each stage name the one place it changes (`$metaLine`, the continuation flags). Retain.
+- `step3_development_plan_do.md`, known user or environment stage: produced Stage 5, the iPhone SE check after deploy. Retain.
+- `step3_development_plan_before.md`, reconcile requests against Step 2: caught that the offline reader is outside the approved scope, so it went to Enhancement Requests and not into a stage. Retain.
+
+### Redundant/unnecessary instructions
+
+- `step3_development_plan_after.md` item 6 ("keep the Step 3 draft uncommitted") conflicts with this project's practice of committing drafts to main marked awaiting approval. Clarify for such hosts.
+
+### Uncertain assessments
+
+- Stage estimates of 0.05 to 0.10 for a 0.35 cycle: the stage values add to the cycle value by chance. The instructions say not to sum them; a reader may still read them as fractions.
