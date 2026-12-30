@@ -7,6 +7,10 @@ Many other PHP commands can also be invoked directly as
 
 Run `./v3 help`, `./v3 --help`, or `./v3 -h` to print the command list.
 Running `./v3` with no arguments also prints it (with exit code 1).
+`./v3 help <word>...` lists only the commands whose usage line or description
+has every word, each followed by its description from
+[`scripts/README.md`](../../scripts/README.md): `./v3 help retract` finds
+`delete-thread`. It exits 1 when nothing matches.
 Use `./v3 import-instance --help` for remote-import options and recovery.
 
 ## CLI error-handling contract

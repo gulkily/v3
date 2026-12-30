@@ -10,7 +10,7 @@ Extended estimates: disabled
 
 **Cycle estimate: 0.10**
 
-Status: plan written; next: implement to a PR.
+Status: built and verified on `feat/cli-help-search`; next: the maintainer's word on merge and deploy.
 
 Storage changes: none.
 
@@ -81,14 +81,29 @@ Concepts touched: none.
 
 `./v3 test --smoke HelpSearchCommandTest ScriptsIndexTest TaskQueueCommandTest`, plus the report's search replayed by hand. The zenmemes.com server is not reachable from this session. Full suite not run.
 
-Starting revision: `762395f` on `main`; branch `feat/cli-help-search`. Planning commit: pending.
+Starting revision: `762395f` on `main`; branch `feat/cli-help-search`. Planning commit: `2877e88`.
 
 ## Execution history
 
 - 2026-12-30: plan written.
+- **Differs from the plan's sample:** a README link reads as its text, so the `delete-record` description ends "(progress output)"; and `task-queue enqueue-retraction-sweep` shows the task queue's one shared description, since the README has one row for the whole group.
+- **Chosen while building:** like the hint, the search reads only the command list, up to the first blank line of the usage text, so the examples under it are not listed as commands.
+- **Chosen while building:** `./v3 help --help` prints two lines about the search. `./v3 --help <word>` and `./v3 -h <word>` print the full list as before.
+
+## Verification
+
+- `./v3 test --smoke HelpSearchCommandTest ScriptsIndexTest TaskQueueCommandTest`: 559 run, 559 passed. `./v3 test PlatformDocsCatalogTest PlatformDocsPageTest MarkdownPipeTableTest` (they read `v3_cli.md`): passed. The full suite was not run.
+- By hand: `./v3 help retract` (the report's search word), `help thread delete`, `help approval audit`, `help rebuild`, `help zzzz`.
+- Not checked: the zenmemes.com server.
+
+## Final review
+
+Diff read for duplication and scope: the usage text and the README stay the only two sources; the script joins them and holds no command list of its own. `scripts/README.md` has the new script's row and the script names its command near the top (`ScriptsIndexTest`). No storage change. Completion commit: pending (recorded in the PR).
 
 ## Study history
 
 2026-12-30: intake and plan handoff **0.10**, scope v1, starting revision `762395f`, R1/P2. Single exposed Claude rater: the launcher and the scripts index were read before rating, so a pristine intake is missing. Level with "suppress duplicate thread-card preview" (0.10): one small script, its test and two documentation lines.
+
+2026-12-30: closeout **0.10**, scope v1, unchanged. Maintainer acceptance pending.
 
 *— Claude · 2026-12-30 UTC · Model: claude-fable-5-2*
