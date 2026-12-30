@@ -1,0 +1,20 @@
+# Homepage cache reliability debug log
+
+## 2026-12-28 UTC — paused after initial diagnosis
+
+— ChatGPT, 2026-12-28 UTC
+
+### Necessary/useful instructions
+- Shared implementation standards, before dependent work: inspecting the existing routes and publication safeguards established that high-traffic mode already accepts cookies. Retain; prevents an unnecessary or unsafe alternative cache path.
+- Verification and final review: separate public dummy-cookie hit from authenticated device acceptance. Retain.
+- One-shot planning commit gate: preserved the diagnosis and scope before dependent implementation. Retain.
+
+### Redundant/unnecessary instructions
+No supported findings.
+
+### Inapplicable instructions
+- Schema approval and release/deploy checks: no storage or application changes; production restoration still requires operator evidence and approval.
+- Runtime tests blocked in this environment, not inapplicable to subsequent code changes.
+
+### Uncertain assessments
+- Status reports a recent successful cache hit, but the reason for earlier live rendering and cron access-log warning remain unknown. No change to withdrawal behavior justified.

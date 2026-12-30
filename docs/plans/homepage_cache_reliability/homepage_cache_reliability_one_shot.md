@@ -9,7 +9,7 @@ Storage changes: none
 Status: diagnosis begun; awaiting operator evidence and runtime test environment before implementation.
 Branch: perf/homepage-cache-reliability from f9079c1352c469413c0208df911bf966e193cac8
 Feedback: [PF-20261111-B26](../../feedback/items/PF-20261111-B26.txt)
-Planning commit: pending
+Planning commit: d5d988e
 
 # Reliable homepage cache serving
 
