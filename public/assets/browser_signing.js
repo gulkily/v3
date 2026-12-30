@@ -4515,11 +4515,25 @@
     }
     function loadReplyRenderDocument(url) {
       if (!replyRenderDocumentPromise) {
-        replyRenderDocumentPromise = fetch(url, {credentials:'same-origin', cache:'no-store'})
-          .then(async response => {
-            if (!response.ok) throw new Error("Reply posted. Retry loading its full view.");
-            return new DOMParser().parseFromString(await response.text(), 'text/html');
-          }).finally(() => { replyRenderDocumentPromise = null; });
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 15000);
+        replyRenderDocumentPromise = (async () => {
+          let step = 'Fetch thread';
+          let status;
+          try {
+            const response = await fetch(url, {credentials:'same-origin', cache:'no-store', signal:controller.signal});
+            status = response.status;
+            if (!response.ok) throw new Error('HTTP ' + status);
+            step = 'Read thread response';
+            const html = await response.text();
+            step = 'Parse thread HTML';
+            return {doc:new DOMParser().parseFromString(html, 'text/html'), status, redirected:response.redirected};
+          } catch (cause) {
+            const summary = controller.signal.aborted ? 'The thread took too long to load.'
+              : status >= 400 ? 'The server returned HTTP ' + status + '.' : 'The thread could not be loaded.';
+            throw Object.assign(new Error(summary), {cause, step:controller.signal.aborted ? step + ' (15 s timeout)' : step, status, summary});
+          }
+        })().finally(() => { clearTimeout(timer); replyRenderDocumentPromise = null; });
       }
       return replyRenderDocumentPromise;
     }
@@ -4560,13 +4574,24 @@
           const description = form.querySelector('[name="image_description"]');
           if (description) description.value = '';
         },
-        renderPost: async function (postId, threadId, commitSha) {
+        renderPost: async function (postId, threadId, commitSha, diagnostic = {}) {
           const url = canonicalReplyUrl({postId, threadId, commitSha:commitSha || ''});
-          let doc = await loadReplyRenderDocument(url);
+          diagnostic.step = 'Fetch thread';
+          diagnostic.reads = 1;
+          let result = await loadReplyRenderDocument(url);
           // An in-flight snapshot can predate another reply's confirmation.
-          if (!doc.getElementById('post-' + postId)) doc = await loadReplyRenderDocument(url);
+          if (!result.doc.getElementById('post-' + postId)) {
+            diagnostic.reads++;
+            result = await loadReplyRenderDocument(url);
+          }
+          const {doc, status, redirected} = result;
+          Object.assign(diagnostic, {step:'Find reply card', status, redirected});
           const post = doc.getElementById('post-' + postId);
-          if (!post?.matches('.post-card[data-post-id]')) throw new Error("Reply posted. Retry loading its full view.");
+          if (!post?.matches('.post-card[data-post-id]')) {
+            const summary = post ? 'The reply has an unexpected format.' : 'The loaded thread did not include this reply.';
+            throw Object.assign(new Error(summary), {summary});
+          }
+          diagnostic.step = 'Prepare reply card';
           const catalog = doc.querySelector('[data-agent-response-mode-catalog]');
           if (catalog && !document.querySelector('[data-agent-response-mode-catalog]')) document.body.append(document.importNode(catalog, true));
           // Reconcile grouping and bylines of earlier cards as a reload would,

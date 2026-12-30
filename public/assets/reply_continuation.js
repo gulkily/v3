@@ -65,12 +65,44 @@
       let rendering = false;
       let rendered = false;
       const initialScrollIntent = scrollIntent;
+      const details = document.createElement('details');
+      const summary = document.createElement('summary');
+      summary.textContent = 'Details';
+      const report = document.createElement('pre');
+      report.style.whiteSpace = 'pre-wrap';
+      report.style.overflowWrap = 'anywhere';
+      const copy = document.createElement('button');
+      copy.type = 'button';
+      copy.textContent = 'Copy';
+      copy.addEventListener('click', async () => {
+        let timer;
+        try {
+          await Promise.race([navigator.clipboard.writeText(report.textContent),
+            new Promise((_, reject) => { timer = setTimeout(reject, 5000); })]);
+          copy.textContent = 'Copied';
+        } catch {
+          const range = document.createRange();
+          range.selectNodeContents(report);
+          const selection = window.getSelection();
+          selection.removeAllRanges();
+          selection.addRange(range);
+          copy.textContent = 'Copy manually';
+        } finally { clearTimeout(timer); }
+      });
+      details.append(summary, report, copy);
+      details.hidden = true;
+      retry.before(details);
       async function hydrate() {
         if (rendering || rendered || !card.isConnected) return;
         rendering = true;
         retry.hidden = true;
+        details.hidden = true;
+        details.open = false;
+        const started = performance.now();
+        const diagnostic = {step:'Build thread URL'};
         try {
-          const full = await api.renderPost(item.result.postId, item.fields.thread_id, item.result.commitSha);
+          const full = await api.renderPost(item.result.postId, item.fields.thread_id, item.result.commitSha, diagnostic);
+          diagnostic.step = 'Display reply card';
           if (!card.isConnected) return;
           const editorTop = body.getBoundingClientRect().top;
           const flowAnchor = anchor.previousElementSibling?.hasAttribute('data-reply-flow-spacer') ? anchor.previousElementSibling : anchor;
@@ -87,9 +119,24 @@
             full.style.scrollMarginBottom = (window.innerHeight - panel.getBoundingClientRect().top + 24) + 'px';
             full.scrollIntoView({block:'end'});
           }
-        } catch {
+        } catch (error) {
           status.hidden = false;
-          status.textContent = 'Reply posted. Retry loading its full view.';
+          status.textContent = 'Reply posted. ' + (error?.summary || 'The reply could not be displayed.');
+          const cause = error?.cause || error;
+          const message = String(cause?.message || cause).replace(/https?:\/\/\S+/gi, '[URL]').slice(0, 240);
+          report.textContent = [
+            'Step: ' + (error?.step || diagnostic.step),
+            'Error: ' + (cause?.name || 'Error') + ': ' + message,
+            'HTTP: ' + (error?.status ?? diagnostic.status ?? 'no response'),
+            'Thread reads: ' + (diagnostic.reads || 0),
+            'Redirected: ' + (diagnostic.redirected ?? 'unknown'),
+            'Elapsed: ' + Math.round(performance.now() - started) + ' ms',
+            'View: ' + (window.top === window ? 'standalone' : 'iframe'),
+            'Online: ' + navigator.onLine,
+            'Browser: ' + navigator.userAgent
+          ].join('\n');
+          copy.textContent = 'Copy';
+          details.hidden = false;
           retry.hidden = false;
         } finally { rendering = false; }
       }
