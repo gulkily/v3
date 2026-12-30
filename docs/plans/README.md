@@ -1068,3 +1068,4 @@ and repair its navigation and affected references. See the
 - [Theme menu flag](theme_menu_flag/theme_menu_flag_one_shot.md) — one-shot: `FORUM_THEME_MENU_ENABLED` takes the theme menu out of the header; Preferences and `/themes/` still choose a theme.
 - [Browser check in IE6 and Netscape 3](browser_check_old_browsers/browser_check_old_browsers_one_shot.md) — one-shot: `/diagnostics/` reports what it can in a browser too old for its script, with a small script in jstest1's syntax and the report box in a form.
 - [Remove the wrong IE6 blocker note](ie6_refusal_note/ie6_refusal_note_one_shot.md) — one-shot, docs only: the basic-first checklist no longer says the host refuses IE6; the maintainer browses the site with it.
+- [`./v3 delete` takes anything pasted](cli_delete/cli_delete_one_shot.md) — one-shot, awaiting approval: one command that deletes a thread or post from an ID, record path, address or saved page path, and clears its saved pages.
