@@ -53,3 +53,20 @@ Approved Step 3 commit: `8cfe321`. Branch: `feature/speaker-byline`.
 - Estimate details: original scope unchanged; no revision.
 
 *— Claude · 2026-12-30 UTC · Model: claude-fable-5-2*
+
+## Stage 3 - A thread's first post
+
+**Original estimate: 0.07**
+**Retrospective: 0.02**
+
+- Changes:
+  - No template change. `thread_root_card.php` already prints the first post's byline under the body, for every thread. The plan assumed it was above.
+  - The Stage 2 change in `thread.php` already covers the first post: the run check compares each reply with the post before it, and the first post is the first "post before". So a speaker root keeps its own byline and no reply joins it.
+  - Tests added to `SpeakerBylinePageTest`: speaker root then a quick reply; a label-word root then a quick reply; a speaker root with the flag off.
+- Verification:
+  - `./v3 test SpeakerBylinePageTest`: 5 run, 5 passed.
+- Notes:
+  - Not tested apart: a root with labels and the Pending chip, and an event root. The byline line for a root did not move, so these are as before.
+- Estimate details: new understanding, scope unchanged. The stage was smaller than planned because the root card needed no change.
+
+*— Claude · 2026-12-30 UTC · Model: claude-fable-5-2*

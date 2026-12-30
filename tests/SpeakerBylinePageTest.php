@@ -94,6 +94,29 @@ final class SpeakerBylinePageTest
         $this->cleanup($root, $db);
     }
 
+    public function testPlainRootAndFlagOffRootStillStartARun(): void
+    {
+        // A root that opens with an exception word starts a run as before.
+        [$root, $db] = $this->site([
+            'root' => ['10:00', "Update:\n\nA label word in the first post."],
+            'r1' => ['10:05', "My own quick reply."],
+        ], [self::COLLAPSE_ON]);
+        $page = $this->render($root, $db, '/threads/spk-root');
+        speakerPageAssertTrue(str_contains($this->tag($page, 'spk-root'), 'meta-deferred'), 'label root hands its byline to the run tail');
+        speakerPageAssertTrue(str_contains($this->tag($page, 'spk-r1'), 'continuation'), 'reply joins the label root');
+        $this->cleanup($root, $db);
+
+        // A speaker root with the flag off does too.
+        [$root, $db] = $this->site([
+            'root' => ['10:00', "bfeld:\n\nQuoted words in the first post."],
+            'r1' => ['10:05', "My own quick reply."],
+        ], [self::COLLAPSE_ON, self::SPEAKER_OFF]);
+        $page = $this->render($root, $db, '/threads/spk-root');
+        speakerPageAssertTrue(str_contains($this->tag($page, 'spk-root'), 'meta-deferred'), 'flag off: speaker root starts a run');
+        speakerPageAssertTrue(str_contains($this->tag($page, 'spk-r1'), 'continuation'), 'flag off: reply joins the root');
+        $this->cleanup($root, $db);
+    }
+
     /**
      * @param array<string, array{string, string}> $posts suffix => [HH:MM, body]; "root" is the thread
      * @param list<string> $flagLines
