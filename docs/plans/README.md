@@ -9,6 +9,7 @@ workflow meaning. Missing steps are not reconstructed. Standalone assessments,
 checklists, and proposals remain at the top level or in the collections below.
 
 ## Awaiting review before merge
+- [Search the backlog](backlog_search/backlog_search_one_shot.md) — one-shot, 2026-12-30: planned. A search box on `/backlog` keeps the items that contain every word typed; `/backlog.txt?q=` and `./v3 feedback list --q=` give the same list (PF-20261229-F04). No storage changes.
 - [The browser's note decides whether a name may attach images](image_allowed_note/image_allowed_note_one_shot.md) — one-shot, 2026-12-29: built, awaiting merge. No request to the server about a name the browser has noted as allowed; a refused upload ends the note. No storage changes.
 - [The Toys page keeps the update status](toy_status_cache/toy_status_cache_one_shot.md) — one-shot, 2026-12-29: built, awaiting merge. The server keeps a repository's answer for an hour and the operator's browser remembers the status; reload checks at once. No storage changes.
 - [Welcome page button says Continue](welcome_continue_label/welcome_continue_label_one_shot.md) — one-shot, 2026-12-29: changes the `/welcome/` button label from `Enter` to `Continue` (follow-up to `basic_first_welcome`). No storage changes.
