@@ -6,7 +6,7 @@ This is one Railspike cycle run as an experiment at estimate 3.00 ([Step 1](./wr
 
 ## Resume here
 
-Next: Step 2 written 2026-12-30 UTC; waiting on "Approved Step 2". On `main`; no feature branch yet. Last session: 2026-12-30 UTC.
+Next: Step 2 approved 2026-12-30 UTC; Step 3 to write. On `main`; no feature branch yet. Last session: 2026-12-30 UTC.
 
 ## Rules of the experiment
 
