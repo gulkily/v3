@@ -4,7 +4,7 @@ Debug mode: enabled
 Effort study: railspike-effort / `v3/pollyanna_messages` ([ledger](../effort_ledger/pollyanna_messages.md)), standing enrollment P2
 Extended estimates: enabled
 **Cycle estimate: 0.65** (Step 1: 0.55)
-Status: awaiting approval
+Status: approved 2026-12-30 ("approved step 2")
 Feedback item: none found in `docs/feedback/items/`
 Storage changes: none planned. Any read-model table, column or index is a stop-and-ask.
 
