@@ -70,3 +70,22 @@ Approved Step 3 commit: `8cfe321`. Branch: `feature/speaker-byline`.
 - Estimate details: new understanding, scope unchanged. The stage was smaller than planned because the root card needed no change.
 
 *— Claude · 2026-12-30 UTC · Model: claude-fable-5-2*
+
+## Stage 4 - Themes and saved pages
+
+**Original estimate: 0.05**
+**Retrospective: 0.05**
+
+- Changes:
+  - New `tests/browser/speaker_byline.mjs`. No stylesheet change was needed.
+- Verification:
+  - `node tests/browser/speaker_byline.mjs`: 21 themes, each at 375 px and 1280 px, passed. For the speaker reply it checks that the byline is visible, under the body, above the buttons, inside the card, lined up with the body, and 0 to 40 px from it. For the "Update:" reply it checks that the byline is above the body.
+  - Screenshots of Gloss, Word97, Bubblegum and Midnight at 375 px were looked at. The card opens with "bfeld:" and ends with the byline.
+  - Saved pages, by reading: `Host/HighTrafficSafety::beforeWrite` withdraws high traffic mode on any write under `feature-flags`, and `HighTrafficTest` (line 352) and `HighTrafficAutomationTest` already test that. So a change to this flag cannot leave an old saved thread page. No code change.
+  - `browser_signing.js`, by reading: after a reply it copies the byline from the server's page at the server's position (`insertBefore` at the same child index). Not run in the browser check.
+- Notes:
+  - Not checked: a change to `resources/speaker_exceptions.txt` while high traffic mode is on. The list changes only with a deploy, and saved pages refresh by age. A saved page can show the old order until then.
+  - Firefox was not run. The check uses Chrome.
+- Estimate details: original scope unchanged; no revision.
+
+*— Claude · 2026-12-30 UTC · Model: claude-fable-5-2*
