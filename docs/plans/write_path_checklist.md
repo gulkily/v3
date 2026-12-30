@@ -6,7 +6,7 @@ This is one Railspike cycle run as an experiment at estimate 3.00 ([Step 1](./wr
 
 ## Resume here
 
-Next: [Step 3](./write_path/write_path_step3_development_plan.md) written 2026-12-30 UTC; waiting on "Approved Step 3". On `main`; no feature branch yet. Last session: 2026-12-30 UTC.
+Next: Step 3 approved 2026-12-30 UTC. PR 1 (Stages 1 and 2) on branch `feat/write-path-1-host-check`. On `main`; no feature branch yet. Last session: 2026-12-30 UTC.
 
 ## Rules of the experiment
 

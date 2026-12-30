@@ -2,7 +2,7 @@
 
 | Stable cycle ID | Status | Scope / reference / protocol | Projected total | Canonical checkpoints | Parent / acceptance |
 | --- | --- | --- | --- | --- | --- |
-| `v3/write_path` | Step 3 awaiting approval | v2 / R1 / P2 | 3.00 (Step 1, Option A revised; first 0.40 for Option B item 1) | [Step 1](../write_path/write_path_step1_solution_assessment.md#effort-snapshot); [Step 2](../write_path/write_path_step2_feature_description.md#effort-snapshot); [Step 3](../write_path/write_path_step3_development_plan.md#effort-snapshot) | None; maintainer judgment pending |
+| `v3/write_path` | Step 3 approved; Step 4 in progress | v2 / R1 / P2 | 3.00 (Step 1, Option A revised; first 0.40 for Option B item 1) | [Step 1](../write_path/write_path_step1_solution_assessment.md#effort-snapshot); [Step 2](../write_path/write_path_step2_feature_description.md#effort-snapshot); [Step 3](../write_path/write_path_step3_development_plan.md#effort-snapshot) | None; maintainer judgment pending |
 
 2026-12-30 — Step 1. Intake and handoff **0.40** for Option B item 1 (A 3.00, C 0.90; alternatives, not summed). Later epic items carry first estimates in the Step 1 text (0.60, 0.70, 0.80, 0.80, 0.50); each becomes its own cycle with its own ledger file. Single exposed Claude rater; repository inspected before rating; R1 hashes not re-verified. Measured time unknown.
 
@@ -15,3 +15,5 @@
 2026-12-30 — Step 2 approved by the maintainer ("approved step 2"). 3.00 unchanged.
 
 2026-12-30 — Step 3 handoff. **3.00** reaffirmed, scope v2. Eight stages in five PRs; stage work 0.25, 0.15, 0.60, 0.70, 0.50, 0.30, 0.80, 0.50 (not summed). Correction recorded: the rebuild log already exists, so Stage 2 is smaller than Step 1 assumed. Awaiting Approved Step 3.
+
+2026-12-30 — Step 3 approved by the maintainer ("approved step 3"). 3.00 unchanged.
