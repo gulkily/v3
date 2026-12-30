@@ -83,7 +83,7 @@ Starting revision: `a6035f9cb` on `main`. Planning commit: `646f884`.
 
 ## Final review
 
-Diff read for duplication and scope: the filter lives once in `FeedbackBacklog` and serves the page, the text route and the command; the form reuses the board search markup and styles. No storage change. Completion commit: pending. PR: pending.
+Diff read for duplication and scope: the filter lives once in `FeedbackBacklog` and serves the page, the text route and the command; the form reuses the board search markup and styles. No storage change. Completion commit: `baad2b2`. PR: gulkily/v3#792.
 
 ## Study history
 
