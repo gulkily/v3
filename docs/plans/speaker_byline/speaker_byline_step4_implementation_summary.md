@@ -119,7 +119,7 @@ Approved Step 3 commit: `8cfe321`. Branch: `feature/speaker-byline`.
 
 - `./v3 test --smoke SpeakerLineTest SpeakerBylinePageTest FeatureFlagEvaluatorTest`: 543 run, 543 passed (smoke set plus these). `ThreadPortPageTest ThreadActivityTest PledgeCampaignTest ThreadRootCardRepeatedTitleTest`, which draw the same cards: 45 run, 45 passed. The full suite was not run.
 - Final diff reviewed: 2 new source files, 3 changed source files, 3 new test files, 1 changed test, 2 concept files. No stylesheet, no script, no read-model change.
-- Stage commits: `f41f672`, `55b7556`, `39b9301`, `9e6ea60`, and this stage's commit.
+- Stage commits after the rebase on main: `435c664`, `036b7e5`, `474f5bc`, `cc28932`, `ce58c76`.
 
 ## Notes for review
 
