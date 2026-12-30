@@ -561,6 +561,11 @@ It refuses recovery while the lock or an open file holder is detected.
 ./v3 retraction-sweep preview|run|status [--json] [--limit=250] [--repository-root=/path/repository] [--static-html-root=/path/static] [--exchange-database-path=/private/exchanges.sqlite3] [--state-path=/private/sweep.json]
 ```
 
+The sweep cleans saved copies (pages, offline files, stored LLM exchanges) of
+posts that are already removed. It does not remove a post: use
+`./v3 delete-thread <thread-id>` or `./v3 delete-record <post-id>` for that.
+`./v3 retraction-sweep --help` says the same.
+
 Preview is non-mutating. Run executes one bounded batch immediately; repeat while
 `remaining` is true. The normal queue worker also discovers and continues sweeps.
 See [coverage, exclusions, progress and recovery](retraction_sweep.md). Previous removal/retraction receipt formats are unsupported; no migration is available.

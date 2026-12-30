@@ -10,7 +10,7 @@ Extended estimates: disabled
 
 **Cycle estimate: 0.05**
 
-Status: plan written; next: implement to a PR.
+Status: built and verified on `fix/retraction-sweep-help`; next: the maintainer's word on merge and deploy.
 
 Storage changes: none.
 
@@ -75,14 +75,26 @@ Concepts touched: none.
 
 `./v3 test --smoke RetractionSweepTest TaskQueueCommandTest`, and the report's `./v3 | grep retract` replayed by hand. Full suite not run.
 
-Starting revision: `762395f` on `main`; branch `fix/retraction-sweep-help`. Planning commit: pending.
+Starting revision: `762395f` on `main`; branch `fix/retraction-sweep-help`. Planning commit: `4dc4330`.
 
 ## Execution history
 
-- 2026-12-30: plan written.
+- 2026-12-30: plan written, then built as planned. No change to sweep behavior.
+
+## Verification
+
+- `./v3 test --smoke RetractionSweepTest TaskQueueCommandTest`: 562 run, 562 passed. The full suite was not run.
+- By hand: `./v3 retraction-sweep --help`, and the report's `./v3 | grep retract`, which now shows the note naming `delete-thread` and `delete-record`.
+- Not checked: the zenmemes.com server.
+
+## Final review
+
+Diff read for scope: three added help lines, one usage note, one reference paragraph, one test. The retraction handoff's boundaries are untouched. No storage change. Completion commit: pending (recorded in the PR).
 
 ## Study history
 
 2026-12-30: intake and plan handoff **0.05**, scope v1, starting revision `762395f`, R1/P2. Single exposed Claude rater: the script and its reference were read before rating, so a pristine intake is missing. Below "suppress duplicate thread-card preview" (0.10): help text, one test.
+
+2026-12-30: closeout **0.05**, scope v1, unchanged. Maintainer acceptance pending.
 
 *— Claude · 2026-12-30 UTC · Model: claude-fable-5-2*
