@@ -4,7 +4,8 @@ Debug mode: enabled
 Effort study: railspike-effort / `v3/speaker_byline` ([ledger](../effort_ledger/speaker_byline.md)), standing enrollment P2
 Extended estimates: enabled
 **Cycle estimate: 0.35** (Step 4 entry, reaffirmed from Step 3)
-Status: in progress
+**Cycle retrospective: 0.30** (not a projection; maintainer judgment pending)
+Status: built, awaiting merge; Stage 5's phone check is pending
 Feedback item: none found in `docs/feedback/items/`
 Storage changes: none.
 
@@ -87,5 +88,53 @@ Approved Step 3 commit: `8cfe321`. Branch: `feature/speaker-byline`.
   - Not checked: a change to `resources/speaker_exceptions.txt` while high traffic mode is on. The list changes only with a deploy, and saved pages refresh by age. A saved page can show the old order until then.
   - Firefox was not run. The check uses Chrome.
 - Estimate details: original scope unchanged; no revision.
+
+*— Claude · 2026-12-30 UTC · Model: claude-fable-5-2*
+
+## Stage 5 - Concept entry and the check on the phone
+
+**Original estimate: 0.05**
+**Retrospective: pending** (the phone check has not happened)
+
+- Changes:
+  - New `docs/concepts/speaker_line.md`; one line added to `docs/concepts/post_presentation.md`.
+  - No user-facing text was added to any page. The one new string is the flag's label and description in Tools → Feature Flags.
+- Verification:
+  - Concept paths checked: every linked source file exists.
+  - **Pending:** the bfeld post on zenmemes.com on the iPhone SE, in Firefox and in the home-screen app, after merge and deploy. Only Ilya can do this. A desktop check does not count.
+- Notes:
+  - The home-screen app shows its kept copy first; check again after it refreshes.
+
+*— Claude · 2026-12-30 UTC · Model: claude-fable-5-2*
+
+## Completion Contract
+
+- Normal entry: passed (page tests post through records; the composer was not driven in a browser).
+- End-to-end outcome: passed locally, in tests and in the browser check.
+- Recovery: passed (flag off; a list word).
+- Deployment check: pending (Stage 5).
+- Release: pending merge, deploy and Stage 5.
+
+## Final verification
+
+- `./v3 test --smoke SpeakerLineTest SpeakerBylinePageTest FeatureFlagEvaluatorTest`: 543 run, 543 passed (smoke set plus these). `ThreadPortPageTest ThreadActivityTest PledgeCampaignTest ThreadRootCardRepeatedTitleTest`, which draw the same cards: 45 run, 45 passed. The full suite was not run.
+- Final diff reviewed: 2 new source files, 3 changed source files, 3 new test files, 1 changed test, 2 concept files. No stylesheet, no script, no read-model change.
+- Stage commits: `f41f672`, `55b7556`, `39b9301`, `9e6ea60`, and this stage's commit.
+
+## Notes for review
+
+- The post's own page (`/posts/<id>`) uses the same card and keeps the usual order, because the approved scope is the thread page. Passing the flag there is a one-line change if wanted.
+- Same-author collapsing is off by default (`FORUM_COLLAPSE_SAME_AUTHOR_POSTS_ENABLED`). The run rule only matters where it is on.
+- The offline reader keeps the usual order (Step 3, Enhancement Requests).
+
+## Effort snapshot
+
+`v3/speaker_byline` · Step 4 entry · 2026-12-30 UTC · rater: Claude (single, exposed) · **0.35** reaffirmed · scope v1 from `8cfe321` · reference R1.
+
+`v3/speaker_byline` · Step 4 closeout, retrospective · 2026-12-30 UTC · rater: Claude (single, exposed) · **0.30** for the delivered scope · smaller than projected because the first post's card needed no change and no theme needed a fix · Stage 5 phone check pending · maintainer comfortable-fit judgment pending · measured time unknown.
+
+## Enhancement Requests
+
+- Offline reader and list pages: not in this cycle (carried from Step 3).
 
 *— Claude · 2026-12-30 UTC · Model: claude-fable-5-2*
