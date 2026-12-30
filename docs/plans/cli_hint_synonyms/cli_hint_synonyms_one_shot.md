@@ -10,7 +10,7 @@ Extended estimates: disabled
 
 **Cycle estimate: 0.05**
 
-Status: plan written; next: implement to a PR.
+Status: built and verified on `fix/cli-hint-synonyms`; next: the maintainer's word on merge and deploy.
 
 Storage changes: none.
 
@@ -72,14 +72,29 @@ Concepts touched: none.
 
 `./v3 test --smoke TaskQueueCommandTest`, plus the report replayed by hand (`./v3 retract thread-20261119204718-feb832b1`). The zenmemes.com server is not reachable from this session. Full suite not run.
 
-Starting revision: `762395f` on `main`; branch `fix/cli-hint-synonyms`. Planning commit: pending.
+Starting revision: `762395f` on `main`; branch `fix/cli-hint-synonyms`. Planning commit: `709300d`.
 
 ## Execution history
 
 - 2026-12-30: plan written.
+- **Found while building:** `./v3 import` also listed the two example lines under the command list (`./v3 import-instance https://forum.example`). The name match now stops at the first blank line of the usage text, where the command list ends.
+- **Chosen while building:** the name match needs a word of three or more characters (letters, digits, hyphen), so `./v3 x` lists nothing.
+- **Side effect, kept:** `./v3 run` now lists every usage line that has `run` as a subcommand word, as before; no command name contains `run`, so its list is unchanged.
+
+## Verification
+
+- `./v3 test --smoke TaskQueueCommandTest`: 552 run, 552 passed. The full suite was not run.
+- By hand: `./v3 retract thread-20261119204718-feb832b1` (the report) lists `delete-record`, `delete-thread`, then `retraction-sweep`, exit 1; `./v3 delete`, `./v3 import`, `./v3 serve`, `./v3 run`, `./v3 no-such-thing`, `./v3 x`.
+- Not checked: the zenmemes.com server (DreamHost shell, its `awk`). The script uses only `split`, `index` and an array, which every POSIX awk has.
+
+## Final review
+
+Diff read for duplication and scope: one word table and one name-match function beside the existing hint function; the fallback branch joins the three lists and drops repeats. No new script, no storage change. Completion commit: pending (recorded in the PR).
 
 ## Study history
 
 2026-12-30: intake and plan handoff **0.05**, scope v1, starting revision `762395f`, R1/P2. Single exposed Claude rater: the launcher was read before rating, so a pristine intake is missing. Below "suppress duplicate thread-card preview" (0.10): one shell function, one test, one paragraph.
+
+2026-12-30: closeout **0.05**, scope v1, unchanged. Maintainer acceptance pending.
 
 *— Claude · 2026-12-30 UTC · Model: claude-fable-5-2*

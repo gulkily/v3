@@ -185,6 +185,37 @@ final class TaskQueueCommandTest
         assertStringNotContains('Did you mean:', $noMatchStderr);
     }
 
+    public function testUnknownCommandSuggestsCommandsByOtherWordAndByPartOfTheName(): void
+    {
+        // The report: ./v3 retract <thread-id> on the server, when delete-thread was wanted.
+        [$exitCode, $stdout, $stderr] = $this->runCommand(dirname(__DIR__), './v3 retract thread-20261119204718-feb832b1');
+
+        assertSame(1, $exitCode);
+        assertSame('', $stdout);
+        assertStringContains('Unknown command: retract', $stderr);
+        assertStringContains('Did you mean:', $stderr);
+        assertStringContains('./v3 delete-thread <thread-id>', $stderr);
+        assertStringContains('./v3 delete-record <record_path_or_id>', $stderr);
+        // The other word comes before the name match.
+        assertTrue(strpos($stderr, './v3 delete-thread') < strpos($stderr, './v3 retraction-sweep'));
+
+        foreach (['remove', 'rm', 'delete'] as $word) {
+            [$wordExit, , $wordStderr] = $this->runCommand(dirname(__DIR__), './v3 ' . $word);
+            assertSame(1, $wordExit);
+            assertStringContains('./v3 delete-thread <thread-id>', $wordStderr);
+            assertSame(1, substr_count($wordStderr, './v3 delete-thread <thread-id>'));
+        }
+
+        // Part of a command name; the examples under the command list are not repeated.
+        [, , $importStderr] = $this->runCommand(dirname(__DIR__), './v3 import');
+        assertStringContains('./v3 import-repository <archive.tar.gz>', $importStderr);
+        assertStringContains('./v3 import-instance <name|hostname|url>', $importStderr);
+        assertStringNotContains('https://forum.example', $importStderr);
+
+        [, , $serveStderr] = $this->runCommand(dirname(__DIR__), './v3 serve');
+        assertStringContains('./v3 start ', $serveStderr);
+    }
+
     public function testTaskQueueCronReferenceDefaultsItsLogToPrivateApplicationState(): void
     {
         [$exitCode, $stdout, $stderr] = $this->runCommand(dirname(__DIR__), './v3 task-queue cron');
