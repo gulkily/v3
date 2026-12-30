@@ -6,16 +6,26 @@ Extended estimates: enabled
 **Cycle estimate: unavailable until the intermittent miss's cause is known**
 
 Storage changes: none
-Status: diagnosis begun; awaiting operator evidence and runtime test environment before implementation.
+Status: scope v2 approved; implement the independent naming slice; diagnosis of intermittent misses remains blocked on operator evidence.
 Branch: perf/homepage-cache-reliability from f9079c1352c469413c0208df911bf966e193cac8
 Feedback: [PF-20261111-B26](../../feedback/items/PF-20261111-B26.txt)
 Planning commit: d5d988e
 
-# Reliable homepage cache serving
+# Reliable Static Page Serving
 
 Original request: Ilya reported 5–10-second homepage opens even in browsers where already logged in. On 2026-12-27 EST he approved the priority list and requested that work begin.
 
 Authorization: begin P0 (restore reliable cached homepage serving and shared public HTML regardless of cookies). No production configuration changes, deployment, schema changes, automatic withdrawal override or broader publisher rewrite authorized by this slice. Continue the existing epic rather than creating a competing initiative.
+
+## Scope revision — 2026-12-28 UTC
+
+Ilya: “no, please restrict it to high-traffic mode” and then “let's call it Static Page Serving. please update the plan accordingly and proceed.”
+
+The optimized publication/read path is **optional Static Page Serving**, previously High-traffic mode. Preserve the independent enable/disable and traffic automation switches; do not optimize by changing normal PHP serving or making the mode always on. No merging the normal static-artifact publisher into it under this authority. Fastmod, template, refresh and publisher changes discussed earlier must benefit the Static Page Serving path without altering normal mode's behavior; device-first remains separately scoped.
+
+First independent deliverable: rename the Operations switch (including its accessible name), the cockpit advisory, help and current concept/runbook references; add `./v3 static-page-serving` as an alias to the same existing command. Keep `./v3 high-traffic`, existing cron output, HTTP headers, endpoint paths, state keys, symlinks, environment settings, timing names, API values and implementation class names compatible. Use existing controls and layout; no new markup structure, icon, dependency or storage. Update the existing tests that assert the name, and add a CLI equivalence check. No changes to publication guards or default mode.
+
+Execution gate: this revision is committed before source changes. The naming slice may proceed while the runtime cause is investigated. Do not claim the first-visit defect fixed by renaming. The prior intermittent miss still needs production evidence as noted below.
 
 ## Approach
 
@@ -27,7 +37,7 @@ Authorization: begin P0 (restore reliable cached homepage serving and shared pub
 
 ## Completion and evidence
 
-Warm homepage GETs with and without cookies must serve the same public copy from Apache, with the hit header, without PHP rendering, while account/write routes remain live. Verify signed-in and signed-out browser visits on the user's actual devices, fresh board updates after a write, and monitoring over a representative period. Recover safely through Tools → Operations and the CLI runbook. Report p50/p95 and misses separately; no production acceptance until the recurring slow case is explained and replayed.
+When Static Page Serving is enabled, warm homepage GETs with and without cookies must serve the same public copy from Apache, with the hit header, without PHP rendering, while account/write routes remain live. When disabled, requests retain normal serving and no new cache policy is applied. Verify signed-in and signed-out browser visits on the user's actual devices, fresh board updates after a write, and monitoring over a representative period. Recover safely through Tools → Operations and the CLI runbook. Report p50/p95 and misses separately; no production acceptance until the recurring slow case is explained and replayed.
 
 ## Initial measurements
 
@@ -40,6 +50,8 @@ Next: operator supplies `./v3 high-traffic status` and relevant high-traffic cro
 ## Study history
 
 2026-12-28 UTC; v3/homepage_cache_reliability, P2/R1, scope v1, single exposed ChatGPT rater; no pristine intake (earlier live measurement and documentation reviewed). Frozen R1 three hashes verified. No prospective numeric rating: unresolved production diagnosis may change implementation scope. No accepted outcome claimed.
+
+Scope v2: bounded rename slice judged 0.10 (single exposed ChatGPT rater, R1/P2; frozen hashes verified in v1). Whole-cycle projection remains unavailable pending root cause; the rename estimate is not a new accepted study outcome.
 
 ## Verification status
 
