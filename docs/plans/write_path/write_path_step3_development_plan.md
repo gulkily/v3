@@ -148,12 +148,12 @@ Approved scope: [Step 2](./write_path_step2_feature_description.md) (maintainer,
 **Estimate: 0.30**
 
 - Goal: the member sees an accepted like at once and is told if it was refused later.
-- Dependencies: Stage 5 (same PR).
+- Dependencies: Stage 5 (same PR); the refusal text settled (open question 3).
 - Expected changes:
   - `public/assets/outbox_sender.js` treats `accepted` as sent.
   - A like refused at drain time (target removed, author's key retired) moves to `StagedSubmissionStore` with its reason, and `PushNotices` tells the author.
   - The like is taken back on the author's device at its next sync.
-  - Text: "Not posted: [reason]. Copy saved."
+  - Text: pinned, to refine before this stage starts (open question 3). Working text: "Not posted: [reason]. Copy saved."
 - Verification approach: browser test: like, see it at once, see it in a second browser after a drain. Forced refusal: notice, Staged item, no public trace.
 - Estimate details: driver: client state; uncertainty: how the device learns of a refusal without a push subscription.
 - Risks or open questions:
@@ -205,7 +205,7 @@ Approved scope: [Step 2](./write_path_step2_feature_description.md) (maintainer,
 
 1. "A retraction whose targeted update fails may still rebuild inside the write until Stage 4."
 2. "With the flag on and no worker seen for two minutes, a write uses today's path."
-3. "A refused like says: Not posted: [reason]. Copy saved."
+3. "A refused like says: Not posted: [reason]. Copy saved." — **Pinned** by the maintainer, 2026-12-30: "we need to refine it". Not decided. Stage 6 does not start until this text is settled.
 4. "Posts with an image or audio stay on today's path in this cycle."
 5. "You turn the flag on for zenmemes.com yourself after PR 4."
 
@@ -214,3 +214,4 @@ Approved scope: [Step 2](./write_path_step2_feature_description.md) (maintainer,
 `v3/write_path` · Step 3 handoff · 2026-12-30 UTC · rater: Claude (single, exposed) · **3.00** reaffirmed, scope v2. Stage work: S1 0.25, S2 0.15, S3 0.60, S4 0.70, S5 0.50, S6 0.30, S7 0.80, S8 0.50; independent annotations, not summed into the cycle estimate. Stage 2 is below Step 1's share because the rebuild log exists. Eight stages, each above the one-hour guide: accepted as part of the experiment. Reference R1 (hashes not re-verified this session). Measured time unknown.
 
 *— Claude · 2026-12-30 UTC · Model: claude-fable-5-2*
+*— Revised by Claude · 2026-12-30 UTC · Model: claude-fable-5-2 (open question 3 pinned at the maintainer's request; no scope or estimate change)*

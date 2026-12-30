@@ -23,6 +23,10 @@ Next: [Step 3](./write_path/write_path_step3_development_plan.md) written 2026-1
 - [ ] **PR 4** (0.80): Stage 5 spool for signed likes; Stage 6 pending display and late refusal.
 - [ ] **PR 5** (1.30): Stage 7 signed posts; Stage 8 guest posts, browser posts and unsigned likes.
 
+## Pinned
+
+- The late-refusal text ("Not posted: [reason]. Copy saved.") needs refining before Stage 6. Pinned by Ilya, 2026-12-30.
+
 ## Separate cycle
 
 - [ ] `updater_catch_narrow` — when the incremental updater throws, retry the one record and mark only that record stale. Requested as its own Railspike by the maintainer, 2026-12-30. Not started.
