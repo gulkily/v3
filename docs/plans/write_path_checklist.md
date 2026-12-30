@@ -1,0 +1,38 @@
+# Write path checklist
+
+Coordination record for the `write_path` cycle: a write is answered when it is safely on disk; Git, the read model and the pages follow within a minute; a write never starts a full rebuild. Requested by Ilya on 2026-12-30. Approver: Ilya.
+
+This is one Railspike cycle run as an experiment at estimate 3.00 ([Step 1](./write_path/write_path_step1_solution_assessment.md), Option A as revised). The items below are its stages. If the stop rule fires, the remaining stages become their own cycles and this file keeps their order.
+
+## Resume here
+
+Next: Step 2 written 2026-12-30 UTC; waiting on "Approved Step 2". On `main`; no feature branch yet. Last session: 2026-12-30 UTC.
+
+## Rules of the experiment
+
+- One PR for each stage; each stage works alone.
+- The spool is behind a feature flag, off by default.
+- Stop rule: a stage that takes more than twice its estimate stops the cycle; the rest is split into cycles and recorded in the [ledger](./effort_ledger/write_path.md).
+- Cron is the runner. After-response work is an extra, used only where the host check passes.
+
+## Stages
+
+- [ ] **1. Host check and rebuild count** (0.40)
+- [ ] **2. No rebuild inside a write** (0.60)
+- [ ] **3. Targeted updates for the paths that always rebuild** (0.70)
+- [ ] **4. Spool for likes** (0.80)
+- [ ] **5. Spool for signed posts, then guest posts** (0.80, 0.50)
+
+## Separate cycle
+
+- [ ] `updater_catch_narrow` — when the incremental updater throws, retry the one record and mark only that record stale. Requested as its own Railspike by the maintainer, 2026-12-30. Not started.
+
+## Decisions so far (Ilya, 2026-12-30)
+
+- Up to a minute before others see a write is fine for now.
+- Commits must not be delayed long; batching is only what is already waiting.
+- The "OK" must allow a later refusal: "your post couldn't be posted as is because of xyz, but we saved a copy".
+- Side effects (push notices, Fastmod, agent replies, high-traffic refresh) move to the drain.
+- Guest posts use the same text-file format as signed posts.
+- Approvals, key retirement and invitations stay synchronous.
+- Count on cron; add a host test that can be called anytime on DreamHost and future hosts.

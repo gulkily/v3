@@ -1,10 +1,10 @@
 > **Feature plan:** [Step 1](./write_path_step1_solution_assessment.md) · [Step 2](./write_path_step2_feature_description.md) · [Step 3](./write_path_step3_development_plan.md) · [Step 4](./write_path_step4_implementation_summary.md)
 
 Debug mode: enabled
-Effort study: railspike-effort / `v3/write_path` ([ledger](./effort_ledger/write_path.md)), standing enrollment P2
+Effort study: railspike-effort / `v3/write_path` ([ledger](../effort_ledger/write_path.md)), standing enrollment P2
 Extended estimates: enabled
 **Cycle estimate: 3.00** (Option A as revised; first 0.40 for Option B item 1)
-Status: awaiting approval
+Status: approved 2026-12-30 UTC ("approved step 1"), Option A as revised
 Feedback items: PF-20261111-B07 (Like is slow), PF-20261021-B04 (Slow reply feedback), PF-20261226-B01 (private access confirmation sets off full rebuilds), PF-20261229-B05 (Posting fails with "temporarily unavailable")
 
 # Step 1: Solution Assessment — Write path (accept now, index later)
@@ -72,7 +72,7 @@ Rules for the experiment:
 - Each stage is one commit that works alone and gets its own PR, so stages are merged and tried one at a time.
 - The spool is behind a feature flag, off by default. The rebuild changes have no flag; they only remove work.
 - Stop rule: if a stage takes more than twice its estimate, stop, split the remaining stages into their own cycles, and record it in the ledger.
-- The work will span several chats. `docs/plans/write_path_checklist.md` holds "Resume here".
+- The work will span several chats. [`write_path_checklist.md`](../write_path_checklist.md) holds "Resume here".
 - Narrowing the updater's catch stays a separate cycle.
 
 - Pro: the five parts share one file (`LocalWriteService`) and one idea; one plan avoids reading the write path five times.
