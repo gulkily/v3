@@ -19,6 +19,9 @@ Where items came from and what is not yet folded in: [history](HISTORY.md).
 | [PF-20261208-F06](items/PF-20261208-F06.txt) | Operator cockpit modules easier to read and consistent | blocked | deployed | — | — | 3 |
 | [PF-20261224-F12](items/PF-20261224-F12.txt) | Beside: both panes add pages instead of replacing them | blocked | deployed | — | — | 1 |
 | [PF-20261226-F02](items/PF-20261226-F02.txt) | A discussion page for each toy | blocked | deployed | — | — | 1 |
+| [PF-20261227-F03](items/PF-20261227-F03.txt) | Loading indicator also shows when a form is submitted | blocked | deployed | — | — | 1 |
+| [PF-20261228-F01](items/PF-20261228-F01.txt) | Post menu format choice says Formatted | blocked | deployed | — | — | 1 |
+| [PF-20261229-F04](items/PF-20261229-F04.txt) | Search the backlog | blocked | locally-verified | — | — | 1 |
 | [PF-20261229-F05](items/PF-20261229-F05.txt) | A toy's write panel hands the message to the Outbox and closes | blocked | deployed | — | — | 1 |
 | [PF-20261104-F03](items/PF-20261104-F03.txt) | Explain System State READY | planned | unknown | 0.05 | 0.05 | 1 |
 | [PF-20261124-F01](items/PF-20261124-F01.txt) | Quill confirms a key's private access | planned | unknown | 0.20 | 0.15 | 0 |
@@ -343,6 +346,7 @@ Where items came from and what is not yet folded in: [history](HISTORY.md).
 | [PF-20261229-F01](items/PF-20261229-F01.txt) | Tags box takes focus when opened | untriaged | unknown | — | — | 1 |
 | [PF-20261229-F02](items/PF-20261229-F02.txt) | Activity drawer updates in place after a like | untriaged | unknown | — | — | 1 |
 | [PF-20261229-F03](items/PF-20261229-F03.txt) | A page to try the browser's dialogs and input types | untriaged | unknown | — | — | 1 |
+| [PF-20261229-F05](items/PF-20261229-F05.txt) | A toy's write panel hands the message to the Outbox and closes | untriaged | unknown | — | — | 1 |
 | [PF-20261229-F04](items/PF-20261229-F04.txt) | Search the backlog | untriaged | unknown | — | — | 1 |
 | [PF-20261230-F02](items/PF-20261230-F02.txt) | Calendar three-week view | untriaged | unknown | — | — | 1 |
 | [PF-20261230-F03](items/PF-20261230-F03.txt) | History page says visits stay on this device | untriaged | unknown | — | — | 1 |

@@ -23,7 +23,7 @@ $ids = [];
 foreach ($args as $arg) {
     if (str_starts_with($arg, '--dir=')) {
         $directory = substr($arg, 6);
-    } elseif ($command === 'list' && preg_match('/^--(sort|order|show|kind)=(.*)$/', $arg, $m) === 1) {
+    } elseif ($command === 'list' && preg_match('/^--(sort|order|show|kind|q)=(.*)$/', $arg, $m) === 1) {
         $options[$m[1]] = $m[2];
     } elseif ($command === 'start' && str_starts_with($arg, '--mode=')) {
         $options['mode'] = substr($arg, 7);
@@ -82,7 +82,7 @@ if ($command === 'list') {
     foreach ($words['unknown'] as $unknown) {
         fwrite(STDERR, 'Unknown word, default used: ' . $unknown . "\n");
     }
-    $items = FeedbackBacklog::sort(FeedbackBacklog::select($check->items, $words['show'], $words['kind']), $words['sort'], $words['order']);
+    $items = FeedbackBacklog::sort(FeedbackBacklog::select($check->items, $words['show'], $words['kind'], $words['q']), $words['sort'], $words['order']);
     fwrite(STDOUT, BacklogText::render($items, $words, ReadModelMetadata::repositoryHead($projectRoot)));
     exit($words['unknown'] === [] ? 0 : 2);
 }
@@ -187,5 +187,5 @@ if ($command === 'claim' || $command === 'release') {
     exit($failed ? 1 : 0);
 }
 
-fwrite($command === '--help' || $command === 'help' ? STDOUT : STDERR, "Usage:\n  ./v3 feedback check [--dir=docs/feedback/items]\n  ./v3 feedback index [--dir=docs/feedback/items]   (writes README.md beside the items folder)\n  ./v3 feedback list [--sort=salient|entered|touched|effort|impact] [--order=newest|oldest]\n                     [--show=can-start|waiting|open|<workflow>] [--kind=all|bug|feature|other]\n  ./v3 feedback start <ID>... [--mode=auto|one-shot|staged]   (prints the prompt that starts an agent; auto lets it choose)\n  ./v3 feedback claim --site=<address> <ID>... [--note=<text>] [--anyway]   (says who holds the items; posts a claim if they are free)\n  ./v3 feedback release --site=<address> <ID>... [--post=<claim post ID>]   (ends your claim on the items)\n\nBacklog: docs/agents/backlog_to_pr.md\nFeedback items: docs/specs/feedback_item_record_v1.md\n");
+fwrite($command === '--help' || $command === 'help' ? STDOUT : STDERR, "Usage:\n  ./v3 feedback check [--dir=docs/feedback/items]\n  ./v3 feedback index [--dir=docs/feedback/items]   (writes README.md beside the items folder)\n  ./v3 feedback list [--sort=salient|entered|touched|effort|impact] [--order=newest|oldest]\n                     [--show=can-start|waiting|open|<workflow>] [--kind=all|bug|feature|other]\n                     [--q=<words>]   (only items containing every word)\n  ./v3 feedback start <ID>... [--mode=auto|one-shot|staged]   (prints the prompt that starts an agent; auto lets it choose)\n  ./v3 feedback claim --site=<address> <ID>... [--note=<text>] [--anyway]   (says who holds the items; posts a claim if they are free)\n  ./v3 feedback release --site=<address> <ID>... [--post=<claim post ID>]   (ends your claim on the items)\n\nBacklog: docs/agents/backlog_to_pr.md\nFeedback items: docs/specs/feedback_item_record_v1.md\n");
 exit($command === '--help' || $command === 'help' ? 0 : 2);

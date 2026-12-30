@@ -156,6 +156,26 @@ try {
   assert.match(await plain.page.locator('[data-copy-prompt-source]').textContent(), /^Please work on this v3 backlog item as one/);
   await plain.context.close();
 
+  // Search: typing a word and pressing Enter keeps the matching rows and the other words, with scripts and without.
+  for (const scripts of [true, false]) {
+    const finder = await open(scripts);
+    await finder.page.goto(base + '/backlog?sort=entered');
+    await finder.page.getByRole('searchbox', { name: 'Search the backlog' }).fill('BUG');
+    await finder.page.getByRole('searchbox', { name: 'Search the backlog' }).press('Enter');
+    await finder.page.waitForURL(base + '/backlog?sort=entered&q=BUG');
+    assert.deepEqual(await finder.page.locator('.backlog-row__id').allTextContents(), ['PF-20261101-B02'], `search, scripts ${scripts}`);
+    assert.equal(await finder.page.getByRole('searchbox', { name: 'Search the backlog' }).inputValue(), 'BUG');
+    await finder.page.getByRole('link', { name: 'All open', exact: true }).click();
+    await finder.page.waitForURL(base + '/backlog?sort=entered&show=open&q=BUG');
+    await finder.page.getByRole('searchbox', { name: 'Search the backlog' }).fill('');
+    await finder.page.getByRole('button', { name: 'Search' }).click();
+    await finder.page.waitForURL(base + '/backlog?sort=entered&show=open&q=');
+    assert.equal(await finder.page.locator('.backlog-row').count(), 4, 'an empty search shows every open item');
+    assert.deepEqual(finder.errors, []);
+    await finder.context.close();
+  }
+  assert.match(await (await fetch(base + '/backlog.txt?q=bug')).text(), /^Sort: salient\nOrder: newest\nShow: can-start\nKind: all\nSearch: bug\nCount: 1\n/);
+
   // Agents: the same list and prompt as plain text.
   const list = await fetch(base + '/backlog.txt?sort=entered&order=oldest');
   assert.equal(list.status, 200);

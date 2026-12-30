@@ -66,7 +66,7 @@ final class BacklogPageController
         $all = $this->items();
         $open = FeedbackBacklog::select($all, 'open', 'all');
         $claims = $this->claims($all);
-        $items = FeedbackBacklog::sort($this->withoutClaimed(FeedbackBacklog::select($all, $words['show'], $words['kind']), $words, $claims), $words['sort'], $words['order']);
+        $items = FeedbackBacklog::sort($this->withoutClaimed(FeedbackBacklog::select($all, $words['show'], $words['kind'], $words['q']), $words, $claims), $words['sort'], $words['order']);
         [$viewerId, $viewerIsOperator] = $this->viewer($viewer, $claims);
 
         $rows = array_map(static fn (FeedbackItem $item): array => [
@@ -97,6 +97,8 @@ final class BacklogPageController
                 ]]),
             ],
             'backlogKindOptions' => $this->options('kind', self::KIND_LABELS, $words),
+            'backlogSearch' => $words['q'],
+            'backlogSearchKeep' => self::keptWords($words),
             'backlogTextHref' => self::href($words, [], '/backlog.txt'),
             'backlogClaimsThread' => $claims === null ? null : SiteProfileRegistry::backlogClaimsThread(),
         // The signing scripts are only needed where a Release button is drawn.
@@ -384,7 +386,7 @@ final class BacklogPageController
         $words = FeedbackBacklog::words($query);
         $all = $this->items();
         $claims = $this->claims($all);
-        $items = FeedbackBacklog::sort($this->withoutClaimed(FeedbackBacklog::select($all, $words['show'], $words['kind']), $words, $claims), $words['sort'], $words['order']);
+        $items = FeedbackBacklog::sort($this->withoutClaimed(FeedbackBacklog::select($all, $words['show'], $words['kind'], $words['q']), $words, $claims), $words['sort'], $words['order']);
         return BacklogText::render($items, $words, ReadModelMetadata::repositoryHead($this->projectRoot), $claims);
     }
 
@@ -563,6 +565,24 @@ final class BacklogPageController
             }
         }
         return $path . ($query === [] ? '' : '?' . implode('&', $query));
+    }
+
+    /**
+     * The words other than q that are not at their default, for the search form's hidden fields,
+     * so a search keeps the sort and filters in use.
+     *
+     * @param array<string, mixed> $words
+     * @return array<string, string>
+     */
+    private static function keptWords(array $words): array
+    {
+        $kept = [];
+        foreach (FeedbackBacklog::DEFAULTS as $name => $default) {
+            if ($name !== 'q' && ($words[$name] ?? $default) !== $default) {
+                $kept[$name] = (string) $words[$name];
+            }
+        }
+        return $kept;
     }
 
     /**

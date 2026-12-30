@@ -1162,8 +1162,10 @@ Both routes are public `GET` routes and answer Not Found while the flag is off.
   `Estimate` and `Impact` when set, `File`). Optional words: `sort`
   (`salient`, `entered`, `touched`, `effort`, `impact`), `order` (`newest`,
   `oldest`), `show` (`can-start`, `waiting`, `open`, or one workflow value) and
-  `kind` (`all`, `bug`, `feature`, `other`). An unknown word falls back to its
-  default. Example: `/backlog.txt?sort=effort&kind=bug`. On an instance that keeps
+  `kind` (`all`, `bug`, `feature`, `other`), and `q`, free text that keeps only
+  items whose ID, title or text contain every word (case ignored; the header then
+  adds `Search`). An unknown word falls back to its default. Example:
+  `/backlog.txt?sort=effort&kind=bug`, `/backlog.txt?show=open&q=calendar`. On an instance that keeps
   claims, the header adds `Claimed` and `Claims-Address`, a claimed item's block adds
   `Claim-State` (`held`, `stale` or `none`), `Claimed-By`, `Claimed-Since`,
   `Claim-Post`, `Also-Claimed-By`, `Also-Claim-Posts`, `Claims-Waiting-For-Approval`

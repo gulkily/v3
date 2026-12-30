@@ -27,17 +27,20 @@ final class FeedbackBacklog
     ];
     /** claimed=hide leaves out items a counted, unstale claim holds; it does nothing on a site with no claims thread. */
     public const CLAIMED = ['show', 'hide'];
-    public const DEFAULTS = ['sort' => 'salient', 'order' => 'newest', 'show' => 'can-start', 'kind' => 'all', 'claimed' => 'show'];
+    public const DEFAULTS = ['sort' => 'salient', 'order' => 'newest', 'show' => 'can-start', 'kind' => 'all', 'claimed' => 'show', 'q' => ''];
+    /** q is free text: the words an item must all contain. Longer input is cut to this many characters. */
+    public const SEARCH_MAX = 100;
 
     /** A missing Estimate or Impact counts as the middle of the scale in the salient order. */
     private const MIDDLE = 0.5;
     private const SMALLEST_EFFORT = 0.01;
 
     /**
-     * Reads sort, order, show and kind from a query; an unknown word falls back to its default.
+     * Reads sort, order, show, kind, claimed and q from a query; an unknown word falls back to its default.
+     * q is free text, so it is never unknown.
      *
      * @param array<string, mixed> $query
-     * @return array{sort: string, order: string, show: string, kind: string, claimed: string, unknown: list<string>}
+     * @return array{sort: string, order: string, show: string, kind: string, claimed: string, q: string, unknown: list<string>}
      */
     public static function words(array $query): array
     {
@@ -55,20 +58,49 @@ final class FeedbackBacklog
                 $unknown[] = $name . '=' . $value;
             }
         }
+        $words['q'] = self::searchText($query['q'] ?? null);
         $words['unknown'] = $unknown;
         return $words;
+    }
+
+    /** The search text as typed, with runs of spaces made one and cut to SEARCH_MAX characters. */
+    private static function searchText(mixed $value): string
+    {
+        if (!is_string($value)) {
+            return '';
+        }
+        $text = trim((string) preg_replace('/\s+/u', ' ', $value));
+        return mb_substr($text, 0, self::SEARCH_MAX);
+    }
+
+    /**
+     * Whether the item's ID, title or text (every section) contains every word of $search, case ignored.
+     */
+    public static function matches(FeedbackItem $item, string $search): bool
+    {
+        if ($search === '') {
+            return true;
+        }
+        $haystack = mb_strtolower(implode("\n", [$item->id(), $item->header('Title'), ...array_values($item->sections)]));
+        foreach (explode(' ', mb_strtolower($search)) as $word) {
+            if ($word !== '' && !str_contains($haystack, $word)) {
+                return false;
+            }
+        }
+        return true;
     }
 
     /**
      * @param list<FeedbackItem> $items
      * @return list<FeedbackItem>
      */
-    public static function select(array $items, string $show, string $kind): array
+    public static function select(array $items, string $show, string $kind, string $search = ''): array
     {
         $workflows = self::SHOWS[$show] ?? self::SHOWS[self::DEFAULTS['show']];
         return array_values(array_filter($items, static fn (FeedbackItem $item): bool =>
             in_array($item->header('Workflow'), $workflows, true)
-            && ($kind === 'all' || !in_array($kind, self::KINDS, true) || $item->header('Kind') === $kind)));
+            && ($kind === 'all' || !in_array($kind, self::KINDS, true) || $item->header('Kind') === $kind)
+            && self::matches($item, $search)));
     }
 
     /**

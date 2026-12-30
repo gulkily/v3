@@ -9,6 +9,16 @@
   flex-wrap: wrap;
 }
 
+/* The board search form; room below for the framed toolbar's shadow in Word97 and
+   Midnight, and a narrower field so Search stays on its line on a phone. */
+.backlog-search {
+  margin-bottom: 0.5rem;
+}
+
+.backlog-search .board-toolbar__search {
+  flex-basis: 8rem;
+}
+
 .backlog-order {
   margin-left: 0.25rem;
 }
