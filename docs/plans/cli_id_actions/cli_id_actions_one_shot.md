@@ -95,6 +95,8 @@ Starting revision: `762395f` on `main`; branch `feat/cli-id-actions`. Planning c
 - **Correction to the plan:** the Risks section said the test would run `delete-thread --inspect` from the printed line. It does not: that command needs a Git repository and a read model, and the test uses a plain folder of records. The test checks the printed lines against the command names and arguments; each command's own test covers that it takes the ID.
 - **Chosen while building:** for a reply, `thread-attributes` is described as showing its thread's attributes, which is what that command prints for a post ID.
 
+- **Found after the PR opened (2026-12-31):** a trial merge of the four one-shots conflicted in `scripts/README.md`, where this cycle and `cli_help_search` added a row at the same place. This cycle's row moved to sit under `archive_thread.php`. The four branches then merge cleanly in the order 795, 796, 798, 799.
+
 ## Verification
 
 - `./v3 test --smoke IdActionsCommandTest ScriptsIndexTest TaskQueueCommandTest`: 557 run, 557 passed. `./v3 test PlatformDocsCatalogTest PlatformDocsPageTest MarkdownPipeTableTest` (they read `v3_cli.md`): passed. The full suite was not run.
