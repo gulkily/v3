@@ -206,7 +206,7 @@ Approved scope: [Step 2](./write_path_step2_feature_description.md) (maintainer,
 1. "A retraction whose targeted update fails may still rebuild inside the write until Stage 4."
 2. "With the flag on and no worker seen for two minutes, a write uses today's path."
 3. "A refused like says: Not posted: [reason]. Copy saved." — **Pinned** by the maintainer, 2026-12-30: "we need to refine it". Not decided. Stage 6 does not start until this text is settled.
-4. "Posts with an image or audio stay on today's path in this cycle."
+4. "Posts with an image or audio stay on today's path in this cycle." — Agreed by the maintainer, 2026-12-30: "this is fine, pin it for later". Moving them to the spool is pinned in the checklist as later work, outside this cycle.
 5. "You turn the flag on for zenmemes.com yourself after PR 4."
 
 ## Effort snapshot
@@ -215,3 +215,4 @@ Approved scope: [Step 2](./write_path_step2_feature_description.md) (maintainer,
 
 *— Claude · 2026-12-30 UTC · Model: claude-fable-5-2*
 *— Revised by Claude · 2026-12-30 UTC · Model: claude-fable-5-2 (open question 3 pinned at the maintainer's request; no scope or estimate change)*
+*— Revised by Claude · 2026-12-30 UTC · Model: claude-fable-5-2 (open question 4 agreed and pinned for later; no scope or estimate change)*

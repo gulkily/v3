@@ -27,6 +27,8 @@ Next: [Step 3](./write_path/write_path_step3_development_plan.md) written 2026-1
 
 - The late-refusal text ("Not posted: [reason]. Copy saved.") needs refining before Stage 6. Pinned by Ilya, 2026-12-30.
 
+- Posts with an image or audio stay on today's path in this cycle (agreed by Ilya, 2026-12-30). Moving them to the spool is for later; not started.
+
 ## Separate cycle
 
 - [ ] `updater_catch_narrow` — when the incremental updater throws, retry the one record and mark only that record stale. Requested as its own Railspike by the maintainer, 2026-12-30. Not started.
