@@ -67,8 +67,10 @@ foreach ($usage as $entry) {
         if (!str_contains($haystack, $word)) continue 2;
     }
     $found++;
-    fwrite(STDOUT, $entry['line'] . "\n");
-    foreach ($texts as $text) fwrite(STDOUT, '      ' . $text . "\n");
+    $block = $entry['line'] . "\n";
+    foreach ($texts as $text) $block .= '      ' . $text . "\n";
+    // A reader that stops early (./v3 help word | head) closes the pipe; stop without a PHP notice.
+    if (@fwrite(STDOUT, $block) === false) exit(0);
 }
 
 if ($found === 0) {

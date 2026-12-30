@@ -90,6 +90,8 @@ Starting revision: `762395f` on `main`; branch `feat/cli-help-search`. Planning 
 - **Chosen while building:** like the hint, the search reads only the command list, up to the first blank line of the usage text, so the examples under it are not listed as commands.
 - **Chosen while building:** `./v3 help --help` prints two lines about the search. `./v3 --help <word>` and `./v3 -h <word>` print the full list as before.
 
+- **Found after the PR opened (2026-12-31):** `./v3 help rebuild | head -2` printed PHP "Broken pipe" notices when the reader stopped early. The script now stops quietly when its output is closed. Checked by hand; the test set was rerun.
+
 ## Verification
 
 - `./v3 test --smoke HelpSearchCommandTest ScriptsIndexTest TaskQueueCommandTest`: 559 run, 559 passed. `./v3 test PlatformDocsCatalogTest PlatformDocsPageTest MarkdownPipeTableTest` (they read `v3_cli.md`): passed. The full suite was not run.
