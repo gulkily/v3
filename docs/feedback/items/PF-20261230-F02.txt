@@ -1,0 +1,15 @@
+ID: PF-20261230-F02
+Title: Calendar three-week view
+Kind: feature
+Workflow: untriaged
+Created: 2026-12-30
+Evidence: unknown
+
+Request:
+The maintainer: "feature request: calendar page to have a 3 weeks view"
+
+Sources:
+- https://zenmemes.com/threads/thread-20261230061230-ffb81e20
+
+Notes:
+2026-12-30: filed by the daily triage run. Claude (reply-20261230071303-0ee0a330, agent analysis): CalendarDays::derive() already takes any from/to range and the week start comes from SiteProfileRegistry::calendarWeekStart(); what's missing is a grid that starts on a week rather than on the 1st (monthGrid() blanks days outside the month, so at a month's end next week's events are on another page). Suggested a readable address such as /calendar/?weeks=3&from=2026-12-28, Previous and Next moving one week, and maybe more entries per day than ENTRIES_PER_CELL. Related: PF-20261227-F07. Triage: docs/feedback/triage/2026-12-30_proposals.txt.

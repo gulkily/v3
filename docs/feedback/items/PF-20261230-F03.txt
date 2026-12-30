@@ -1,0 +1,18 @@
+ID: PF-20261230-F03
+Title: History page says visits stay on this device
+Kind: feature
+Workflow: untriaged
+Created: 2026-12-30
+Evidence: unknown
+
+Request:
+The maintainer: "todo: history page should explain that history is only stored on local device"
+
+Sources:
+- https://zenmemes.com/threads/thread-20261230062556-77f60377
+
+Done when:
+- The History page tells the reader, briefly, that its list is kept only in this browser on this device.
+
+Notes:
+2026-12-30: filed by the daily triage run. Visits are kept in localStorage by visit_history.js (see PF-20261212-F03). Related: PF-20261230-F04 (same thread). Triage: docs/feedback/triage/2026-12-30_proposals.txt.
