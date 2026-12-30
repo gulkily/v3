@@ -1,10 +1,10 @@
 > **Feature plan:** [Step 1](./pollyanna_messages_step1_solution_assessment.md) · [Step 2](./pollyanna_messages_step2_feature_description.md) · [Step 3](./pollyanna_messages_step3_development_plan.md) · [Step 4](./pollyanna_messages_step4_implementation_summary.md)
 
 Debug mode: enabled
-Effort study: railspike-effort / `v3/pollyanna_messages` ([ledger](./effort_ledger/pollyanna_messages.md)), standing enrollment P2
+Effort study: railspike-effort / `v3/pollyanna_messages` ([ledger](../effort_ledger/pollyanna_messages.md)), standing enrollment P2
 Extended estimates: enabled
 **Cycle estimate: 0.55** (revised 2026-12-30; first 0.45)
-Status: awaiting approval
+Status: approved 2026-12-30 ("approved step 1"), Option A as revised
 Feedback item: none found in `docs/feedback/items/`
 
 # Step 1: Solution Assessment — Pollyanna messages
@@ -52,8 +52,8 @@ v3 accepts only its own record format, so a Pollyanna message cannot be posted w
 
 - Post record and write path (`Write/LocalWriteService`, `Write/StagedSubmissionStore`): changed in every option.
 - Signature check (`Security/OpenPgpSignatureVerifier`): extended in every option.
-- [Ported thread](../concepts/ported_thread.md): prior art for posts that started on another site; not changed.
-- [Instance content import](../concepts/instance_content_import.md): extended in Option C only.
+- [Ported thread](../../concepts/ported_thread.md): prior art for posts that started on another site; not changed.
+- [Instance content import](../../concepts/instance_content_import.md): extended in Option C only.
 
 ## Option A — Accept one pasted message (revised)
 
