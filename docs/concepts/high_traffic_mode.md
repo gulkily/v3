@@ -1,4 +1,6 @@
-# High-traffic mode
+# Static Page Serving
+
+Formerly called High-traffic mode. The optional mode is unchanged; `./v3 static-page-serving` and the existing `./v3 high-traffic` command control the same instance-local state. Existing cache paths, API values and headers remain compatible.
 
 Purpose: Keep a busy public instance up by letting Apache answer the most visited pages, and the assets they load, without PHP.
 Scenario: The operator turns the mode on (Tools → Operations, `./v3 high-traffic enable`, or automatically on a PHP request spike). Cached copies of `/`, `/threads/`, `/about/` and thread pages are rendered in the background, together with copies of every fingerprinted asset they reference. Apache serves both through two managed symlinks, `.high-traffic` and `.high-traffic-assets`. A miss, a query string or an `Authorization` header goes to PHP. Turning off, a withdrawal (access or feature change, removal) or `restore` removes both symlinks, and every request returns to PHP.

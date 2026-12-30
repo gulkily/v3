@@ -1,6 +1,8 @@
-# High-traffic mode
+# Static Page Serving
 
-High-traffic mode serves shared public HTML directly through Apache, including
+Formerly High-traffic mode. `./v3 static-page-serving` is an alias for every existing `./v3 high-traffic` subcommand. The existing commands, cron lines, state, HTTP headers and settings below remain valid; no migration or configuration change is required.
+
+Static Page Serving serves shared public HTML directly through Apache, including
 requests with initialized identity/session cookies. Routine changes normally
 appear after the next refresh, targeting about one to two minutes under supported
 load. Account, API, write, query-string and Authorization-header requests remain
@@ -39,7 +41,7 @@ validate `.htaccess`.
 
 ## Enable and verify
 
-Use **Tools → Operations → High-traffic mode**, or run commands from the
+Use **Tools → Operations → Static Page Serving**, or run commands from the
 application checkout with the same environment as PHP:
 
 ```bash
@@ -327,7 +329,7 @@ restore while correcting invalid evidence through the supported operator process
 
 ### zenmemes production recovery checklist
 
-Keep high-traffic mode **disabled during deployment**, with **Turn on automatically**
+Keep Static Page Serving **disabled during deployment**, with **Turn on automatically**
 off as well (`./v3 high-traffic auto-on off`). Deploy the tested application
 revision, including its completed absent-target offline-snapshot changes, using the
 normal release process. Do not reset or modify the separate canonical repository.

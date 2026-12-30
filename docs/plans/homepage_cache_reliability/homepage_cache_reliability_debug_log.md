@@ -18,3 +18,22 @@ No supported findings.
 
 ### Uncertain assessments
 - Status reports a recent successful cache hit, but the reason for earlier live rendering and cron access-log warning remain unknown. No change to withdrawal behavior justified.
+
+
+## 2026-12-28 UTC — naming slice implemented, verification blocked
+
+— ChatGPT, 2026-12-28 UTC
+
+### Necessary/useful instructions
+- Shared standards, preserve canonical components and verify affected consumers: reuse the existing switch, CLI handler, status rules, tests, and concept/runbook. Retain.
+- Scope revisions: the committed v2 clarification explicitly prevents always-on serving or changes to normal mode. Retain.
+- Recovery/acceptance evidence: distinguish dispatcher argument parity from executing PHP or testing a signed-in browser. Retain.
+
+### Redundant/unnecessary instructions
+No supported findings.
+
+### Inapplicable instructions
+- Schema/dependency approval: no storage or dependency changes.
+
+### Uncertain assessments
+- Exact live-render fallback cause remains unverified; no publication changes made. PHP runtime missing, browser acceptance pending.

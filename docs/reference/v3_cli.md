@@ -1374,7 +1374,9 @@ shows the last refresh, per-page results and whether a refresh is due. Deploys,
 the high-traffic cron and Tools → Operations start a refresh automatically when
 one is due. See [tour snapshots](tour_snapshots.md).
 
-## High-traffic mode
+## Static Page Serving
+
+`./v3 static-page-serving` is an alias for the existing `./v3 high-traffic` command. Both accept the same options, and existing cron lines and scripts continue to work.
 
 `./v3 high-traffic enable|disable|status|restore|purge|refresh [/route/]`
 switches and manages instance-local Apache HTML caching. Run

@@ -1,6 +1,6 @@
 <?php
 $highTrafficRows = [
-    ['setting' => 'mode', 'name' => 'High-traffic mode', 'description' => 'Public pages may be about two minutes old.', 'on' => $highTrafficEnabled, 'note' => $highTrafficReason ?? null, 'unavailable' => null],
+    ['setting' => 'mode', 'name' => 'Static Page Serving', 'description' => 'Serve cached public pages; updates may take about two minutes.', 'on' => $highTrafficEnabled, 'note' => $highTrafficReason ?? null, 'unavailable' => null],
     ['setting' => 'turn-on', 'name' => 'Turn on automatically', 'description' => null, 'on' => $highTrafficTurnOn ?? false, 'note' => null, 'unavailable' => null],
     ['setting' => 'turn-off', 'name' => 'Turn off automatically', 'description' => null, 'on' => $highTrafficTurnOff ?? false, 'note' => $highTrafficTurnOffUnavailable ?? null,
         // An unavailable switch can still be turned off, never on.

@@ -6,7 +6,7 @@ Extended estimates: enabled
 **Cycle estimate: unavailable until the intermittent miss's cause is known**
 
 Storage changes: none
-Status: scope v2 approved; implement the independent naming slice; diagnosis of intermittent misses remains blocked on operator evidence.
+Status: naming slice implemented locally; runtime verification and production miss diagnosis pending.
 Branch: perf/homepage-cache-reliability from f9079c1352c469413c0208df911bf966e193cac8
 Feedback: [PF-20261111-B26](../../feedback/items/PF-20261111-B26.txt)
 Planning commit: d5d988e
@@ -55,6 +55,14 @@ Scope v2: bounded rename slice judged 0.10 (single exposed ChatGPT rater, R1/P2;
 
 ## Verification status
 
-Public HTTP and cookie probe passed for current warm copies. Earlier live-render failure reproduced in preceding session. No PHP executable in local workspace; `./v3 plans open` failed for that reason and smoke/affected runtime tests are blocked, full suite not run. Direct git push dry run could not authenticate; GitHub connector reports repository write permission. No source changes, production mutations, deployment, or merge. Operator evidence and real signed-in browser verification pending.
+Public HTTP and cookie probe passed for current warm copies. Earlier live-render failure reproduced in preceding session. No PHP executable in local workspace; `./v3 plans open` failed for that reason and smoke/affected runtime tests are blocked, full suite not run. Direct git push dry run could not authenticate; GitHub connector reports repository write permission. At the initial checkpoint no source changes, production mutations, deployment, or merge had occurred. Operator evidence and real signed-in browser verification pending.
+
+## Naming implementation
+
+- Revision gate: `aca75d1`. The existing Operations switch and accessible label now say Static Page Serving; the existing Traffic advisory says static serving on. No new UI components. CLI dispatch accepts the new alias while preserving the legacy command and cron text/JSON contract; API endpoint names, HTTP headers, state values, internal cache paths, timing names, environment settings and Apache rules unchanged.
+- Updated current concepts, runbook, CLI reference, epic's priority/scope and feedback; historical plans deliberately retain their previous naming. No new dependencies or storage.
+- Updated existing smoke, cockpit and browser assertions and added CLI alias equivalence coverage. Checks passed: `bash -n v3`, `node --check tests/browser/high_traffic_control.mjs`, `git diff --check`, global help/subcommand suggestion output, and a temporary PHP argument-printing stub proving both CLI command names execute the same script with identical args. The stub did not execute PHP; actual alias/cron behavior, smoke and targeted runtime tests blocked: `./v3 test --smoke HighTrafficTest HighTrafficAutomationTest HighTrafficPublicationTest LocalAppSmokeTest OperatorCockpitTest TaskQueueCommandTest` failed at entry with PHP not found. Full suite not run. Browser execution, theme layout and deployed replay pending.
+- Final diff review: mode switching, cache publication, withdrawal, normal serving and configuration defaults were not changed. No app deployment or remote write. Implementation commit pending in this record; no bug-fix or acceptance claim. 
+- Next: collect the existing mode status and cron diagnostics from production; investigate the intermittent loss of cached serving with the mode enabled. Do not change normal-mode logic.
 
 — ChatGPT, 2026-12-28 UTC
