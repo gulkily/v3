@@ -10,7 +10,7 @@ Storage changes: none. One new text file in `resources/`. Any read-model table, 
 
 # Step 3: Development Plan — Speaker byline
 
-Approved Step 2 commit: `5e7621b`.
+Approved Step 2 commit: `4f0f2e6`.
 
 ## Concepts touched
 
