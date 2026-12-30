@@ -96,9 +96,19 @@ try {
   // A rendering failure is recoverable without publishing another post.
   await page.route('**/threads/**',route=>route.request().isNavigationRequest()?route.continue():route.abort(),{times:1});
   await body.fill('Render recovery '+entry);await form.locator('.compose-form-actions > button').click();
-  const failedRender=page.locator('[data-reply-state="accepted"]').filter({hasText:'Reply posted. Retry loading its full view.'});await failedRender.waitFor();
-  let sends=0;await page.route('**/api/create_prepared_post',route=>{sends++;return route.continue();});
+  const failedRender=page.locator('[data-reply-state="accepted"]').filter({hasText:'Reply posted. The thread could not be loaded.'});await failedRender.waitFor();
+  const details=failedRender.locator('details');
+  assert.equal(await details.evaluate(el=>el.open),false);
+  await details.locator('summary').click();
+  assert.match(await details.innerText(),/Step: Fetch thread/);
+  await page.route('**/threads/**',route=>route.fulfill({status:503,body:'private response'}),{times:1});
   await failedRender.getByRole('button',{name:'Retry',exact:true}).click();
+  const unavailable=page.locator('[data-reply-state="accepted"]').filter({hasText:'The server returned HTTP 503.'});
+  await unavailable.waitFor();
+  assert.equal(await unavailable.locator('details').evaluate(el=>el.open),false);
+  assert.doesNotMatch(await unavailable.textContent(),/private response/);
+  let sends=0;await page.route('**/api/create_prepared_post',route=>{sends++;return route.continue();});
+  await unavailable.getByRole('button',{name:'Retry',exact:true}).click();
   await page.locator('[data-reply-rendered="1"]').filter({hasText:'Render recovery '+entry}).waitFor();assert.equal(sends,0);
   await page.unroute('**/api/create_prepared_post');await page.unroute('**/threads/**');
   if(entry==='inline') {

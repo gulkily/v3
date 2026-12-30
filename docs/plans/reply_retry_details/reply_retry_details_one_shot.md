@@ -13,3 +13,13 @@ Extend public/assets/browser_signing.js to preserve the failing step of the thre
 2026-12-30 UTC intake after source inspection. v3/reply_retry_details v1 / R1 / P2, exposed single rater ChatGPT, projected total 0.15. No pristine estimate.
 
 — ChatGPT · 2026-12-30 UTC
+
+## Execution and review
+
+2026-12-30 UTC. Planning commit fdfe92bed310fb249f48dbde5d956f4b5bb96be3. Implemented per plan with a 15 second limit per thread read and clipboard selection fallback. Each Retry replaces the previous report. The report includes frame context, timing, response status, redirect and read count. The server response body is deliberately excluded. No schema or deployment changes.
+
+Node syntax checks passed on both assets and the browser test. Isolated Node harness with stub DOM, thread responses and standalone/embedded window flags passed network failure, Copy, 503, absent card twice, malformed card, disclosure reset and successful replacement. Added browser coverage for failure followed by 503 and recovery. Chromium launcher target missing. Clone failed and the GitHub connector supplied individual files, so ./v3 smoke and PHP checks unavailable. Full suite not run. Actual iframe, themes, browser clipboard, timeout, roles and production incident unverified. Reviewed scope against the planning commit. No change to posting or storage. Completion commit includes this record. Production acceptance pending.
+
+2026-12-30 UTC implementation checkpoint v1 / R1 / P2 projected total 0.15 unchanged, same exposed rater.
+
+— ChatGPT · 2026-12-30 UTC
