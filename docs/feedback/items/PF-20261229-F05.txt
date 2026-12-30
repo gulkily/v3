@@ -1,9 +1,9 @@
 ID: PF-20261229-F05
 Title: A toy's write panel hands the message to the Outbox and closes
 Kind: feature
-Workflow: untriaged
+Workflow: blocked
 Created: 2026-12-29
-Evidence: unknown
+Evidence: deployed
 
 Request:
 The maintainer, in the train set's thread: "for the messages i send through this form, please just make the form optimistically put it in the outbox and go away right away. i don't need to see any technical details, only that it's on its way."
@@ -16,3 +16,4 @@ Done when:
 
 Notes:
 2026-12-29: filed by the daily triage run. Related: PF-20261226-F02 (the panel). Claude (reply-20261229072114-863369b0, agent analysis): public/assets/toys.js waits for forum-reply-posted; it could call queueFromForm, clear and close; the Outbox refuses images (outbox_compose.js), so a reply with the screenshot box ticked would still wait. Claude offered the text-only part as a one-shot. Triage: docs/feedback/triage/2026-12-29_proposals.txt.
+2026-12-30: daily triage: built as one-shot v3/toy_send_close (docs/plans/toy_send_close/toy_send_close_one_shot.md), PR #786 (merged 2026-12-29T08:39Z), live in a6035f9. The record missed this item because the file arrived in the same day's triage PR. Post puts the text in the Outbox and closes the panel at once; a post with a screenshot is sent by the page with the panel closed, since the Outbox takes no images yet (PF-20261230-F01). The maintainer has posted from the panel since (reply-20261230051809-3fb4985d). Workflow untriaged -> blocked, Evidence unknown -> deployed; stays blocked until it has been quiet for a day. Triage: docs/feedback/triage/2026-12-30_proposals.txt.

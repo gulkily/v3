@@ -1,0 +1,40 @@
+Title: V3 feedback triage, 2026-12-30 (scheduled daily task)
+Status: applied
+Applied-Authorization: the maintainer's scheduled daily task (stored prompt, run 2026-12-30): decide which threads need a backlog item, close out items that are already done, commit and open a PR listing each change. The PR is the review; nothing here is merged or deployed by this run.
+Intake-Date: 2026-12-30
+Run-Window-UTC: 2026-12-29T07:41Z to 2026-12-30T07:40Z (picks up where 2026-12-29_proposals.txt stopped; the task asks for two days, and the first of them was screened by that run)
+Run-Window-Local: 2026-12-29 02:41 to 2026-12-30 02:40 America/New_York (EST, UTC-05:00)
+Import-Commit: not applicable; threads read live from https://zenmemes.com/api/get_thread (include_authors=1), the list from /api/list_index; no local import
+Audited-Main: a6035f9, which is also the live version (https://zenmemes.com/api/version), so every merged PR through #789 is live. #790 (Static Page Serving) is open.
+Threads-Screened: 18 threads with posts in the window, counted by thread (posts selected by the timestamp in their post ID). Threads were read from /api/list_index until their Last-Activity-At was earlier than the window.
+Thread-Classifications: 3 create, 15 skip; 18 threads. The train set thread gives one item (the Outbox request) and otherwise holds train set requests (see Skip); the History thread gives two items.
+New-Items: 4 (4 features).
+Existing-Items-Updated: 2 status updates
+Closed-Items: 2, by the maintainer's 2026-12-09 rule (merged, deployed and quiet for more than a day): PF-20261228-F01 (PR #775) and PF-20261227-F03 (PR #772), both live in e008f16 by 2026-12-29T07:41Z. Kept open: PF-20261226-F02 (the iPhone try in airplane mode is still not recorded), PF-20261229-B04 and PF-20261229-F05 (live less than a day for certain), and the others kept open on 2026-12-27 to 2026-12-29 for the reasons given there.
+Coverage-Limits: history since 82b44e4 (yesterday's triage commit) was checked for Feedback trailers and PF IDs in commits and plans. The only trailer is PF-20261229-B04 (#785), whose item file records the work. toy_send_close (#786) built PF-20261229-F05 but its record says no item matched, because the item arrived in the same day's triage PR; fixed here (see Status updates). #787 (welcome Continue label), #788 (Toys page keeps the update status), #789 (image upload note) and the pollyanna_messages Step 1 plan name no item, and their records searched. The screenshot in thread-20261230064307-1751c2ef was opened (see Skip).
+Backlog-API: exists. /backlog.txt, /backlog/<ID>.txt and /backlog/start.txt?items=... (llms.txt). Claims stay "claim:" threads. No search word on /backlog yet (PF-20261229-F04).
+
+## Create
+
+- create PF-20261230-F01 feature "Outbox carries images and file attachments" (Workflow planned: outbox_attachments Step 1 approved 2026-12-21 on branch plans/outbox-attachments, as Claude found). https://zenmemes.com/posts/reply-20261229075342-2ab7494d
+- create PF-20261230-F02 feature "Calendar three-week view". https://zenmemes.com/threads/thread-20261230061230-ffb81e20
+- create PF-20261230-F03 feature "History page says visits stay on this device". https://zenmemes.com/threads/thread-20261230062556-77f60377
+- create PF-20261230-F04 feature "History links open in the main window when History is in Beside" (asked as a question). https://zenmemes.com/posts/reply-20261230062637-cf638d10
+
+## Status updates
+
+- status PF-20261229-B04 Beside pane above the status bar: blocked/locally-verified -> blocked/deployed. PR #785, live in a6035f9.
+- status PF-20261229-F05 A toy's write panel hands the message to the Outbox and closes: untriaged/unknown -> blocked/deployed. PR #786, live in a6035f9.
+- close PF-20261228-F01 Post menu says Formatted: blocked/deployed -> done (2026-12-09 rule).
+- close PF-20261227-F03 Loading indicator on form sends: blocked/deployed -> done (2026-12-09 rule).
+
+## Skip
+
+- skip thread-20261228223422-b2b1e397 (train set thread), apart from PF-20261230-F01: requests about the train set itself (truck's rail wheels, truck passing through the table edge and poles, the Service train's arm through its roof, a full screen button on phones, 1 to 3 buttons at startup, a coin on the track kept as a portable keepsake, a shared environment, watch mode pausing after input, movie train scenes, a town maintainer committee, a home for the pickup, quieter pollinator plants, reset view without animation (#priority), the fox's range, a public avatar viewpoint) are tracked in gulkily/v3-toy-trains, as in 2026-12-26_trains_proposals.txt. The keepsake import and the shared environment depend on the v3 toy_data cycle, as Claude noted (reply-20261230061532-9d3c0196); no v3 item until that cycle is planned. "testing attach screenshot" is a test.
+- skip thread-20261228210126-04a8f198 picnic table avatar: train set request; its Step 1 is in gulkily/v3-toy-trains (avatar_table)
+- skip thread-20261230064307-1751c2ef "i actually prefer this...": a screenshot of another app's "Pasted as plain text" notice with no stated request and no reply yet
+- skip thread-20261230064436-14a2639b picture replies: claude's request for feedback on reply pictures; Claude answered
+- skip thread-20261109051954-8e24340fcf0d516d00a73c054ce1791e (Agent Accessibility): one automatic Quill report (reply-20261229083408-df5e4efe, create_signed_post timed out after 60 s, outcome unresolved). It is the second in two days (the first, reply-20261229072253-d4f4c4d6, was skipped yesterday); still agent trouble, not filed. Related, if it repeats: PF-20261229-B05.
+- skip thread-20261229075249-066ea56c: Claude's claim thread for PR #785
+- skip thread-20261230052417-caec2f44, thread-20261230052448-f64b2bd1, thread-20261230052501-2394ecc6, thread-20261230052514-244d9975 D-Lab sessions, thread-20261230072920-85320db7 peer support webinar, thread-20261215045832-03da0d3f #attended: events
+- skip thread-20261229031801-0be84bc2 Pollyanna commits, thread-20261228195336-0a2257bc poem, thread-20261228023325-e6f58fff Shopify, thread-20261229062708-bbfb4bed mouse highlights: only Claude posted in the window

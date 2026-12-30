@@ -150,7 +150,20 @@ final class TaskQueueCommandTest
         [$badExit, , $badStderr] = $this->runCommand($root, './v3 cron --bogus');
         assertSame(1, $badExit);
         assertStringContains('Unknown option: --bogus', $badStderr);
-        assertStringNotContains('High-traffic mode', $badStderr);
+        assertStringNotContains('Static Page Serving', $badStderr);
+    }
+
+    public function testStaticPageServingAliasPreservesExistingCronContract(): void
+    {
+        $root = dirname(__DIR__);
+        $legacy = $this->runCommand($root, './v3 high-traffic cron /tmp/access.log --json');
+        $named = $this->runCommand($root, './v3 static-page-serving cron /tmp/access.log --json');
+        assertSame(0, $named[0]);
+        assertSame($legacy, $named);
+        [$exit, $help] = $this->runCommand($root, './v3 static-page-serving --help');
+        assertSame(0, $exit);
+        assertStringContains('Static Page Serving', $help);
+        assertStringContains('./v3 high-traffic', $help);
     }
 
     public function testUnknownCommandSuggestsTheGroupsThatHaveItAsASubcommand(): void
@@ -163,6 +176,7 @@ final class TaskQueueCommandTest
         assertStringContains('Did you mean:', $stderr);
         assertStringContains('./v3 task-queue run', $stderr);
         assertStringContains('./v3 high-traffic cron|run', $stderr);
+        assertStringContains('./v3 static-page-serving cron|run', $stderr);
         assertStringNotContains('./v3 task-queue status', $stderr);
 
         [$noMatchExit, , $noMatchStderr] = $this->runCommand(dirname(__DIR__), './v3 no-such-thing');

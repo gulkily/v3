@@ -101,7 +101,7 @@ final class HighTrafficCache
             if ($cached !== null) return $cached;
             $this->progress('Checking active mode under publication lock');
             $token = \ForumRewrite\Support\PublicationLock::withLock($this->repositoryRoot, fn () => $this->state());
-            if (!$this->enabled()) return $this->refuseGeneration('High-traffic mode is inactive or its profile/public-root link does not match; run ./v3 high-traffic status.');
+            if (!$this->enabled()) return $this->refuseGeneration('Static Page Serving is inactive or its profile/public-root link does not match; run ./v3 high-traffic status.');
             $this->progress('Acquiring generator slot (' . $this->limits['generators'] . ' configured)');
             for ($i=0;$i<$this->limits['generators'];$i++) {
                 $candidate = fopen($this->root . '/locks/slot-' . $i,'c');

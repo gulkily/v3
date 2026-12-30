@@ -255,7 +255,7 @@ final class OperatorCockpitTest
         assertSame(['nosource', 'no source yet'], $this->levelAndValue(CommunityRules::traffic($base('traffic'), null, 'normal')));
         assertSame(['none', '42 visits'], $this->levelAndValue(CommunityRules::traffic($base('traffic'), 42, 'normal')));
         $highTraffic = CommunityRules::traffic($base('traffic'), 42, 'high-traffic');
-        assertSame(['todo', 'high traffic on'], $this->levelAndValue($highTraffic));
+        assertSame(['todo', 'static serving on'], $this->levelAndValue($highTraffic));
         assertSame('42 visits.', $highTraffic->reason);
 
         // A lit module links to where to act instead of saying where in its reason.

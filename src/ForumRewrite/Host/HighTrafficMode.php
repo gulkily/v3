@@ -52,8 +52,8 @@ final class HighTrafficMode
             if (!str_contains($normal,'RewriteRule ^ index.php [L]')) throw new RuntimeException('Unsupported routing layout; restore the project front-controller rules first.');
             if ($enable) {
                 $previous=$this->cache->state();
-                if (($previous['enabled'] ?? false) && (($previous['public_root'] ?? $this->cache->publicRoot)!==(realpath($this->cache->publicRoot) ?: $this->cache->publicRoot) || ($previous['profile'] ?? \ForumRewrite\SiteProfileRegistry::active()['name'])!==\ForumRewrite\SiteProfileRegistry::active()['name'])) throw new RuntimeException('Disable high-traffic mode for the previous public root/profile first.');
-                if (FeatureFlagEvaluator::forApplication($this->cache->repositoryRoot,$this->cache->projectRoot)->isEnabled(FeatureFlagRegistry::APPROVED_MEMBERS_ONLY)) throw new RuntimeException('Private instances cannot enable high-traffic mode.');
+                if (($previous['enabled'] ?? false) && (($previous['public_root'] ?? $this->cache->publicRoot)!==(realpath($this->cache->publicRoot) ?: $this->cache->publicRoot) || ($previous['profile'] ?? \ForumRewrite\SiteProfileRegistry::active()['name'])!==\ForumRewrite\SiteProfileRegistry::active()['name'])) throw new RuntimeException('Disable Static Page Serving for the previous public root/profile first.');
+                if (FeatureFlagEvaluator::forApplication($this->cache->repositoryRoot,$this->cache->projectRoot)->isEnabled(FeatureFlagRegistry::APPROVED_MEMBERS_ONLY)) throw new RuntimeException('Private instances cannot enable Static Page Serving.');
                 if (($this->status()['effective_mode'] ?? '') === 'high-traffic') {
                     // Enabling again refreshes routing written by an older release and the saved
                     // normal rules, and exposes asset copies a release before them did not; cached pages stay.

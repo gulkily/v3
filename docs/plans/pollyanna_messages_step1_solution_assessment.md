@@ -3,7 +3,7 @@
 Debug mode: enabled
 Effort study: railspike-effort / `v3/pollyanna_messages` ([ledger](./effort_ledger/pollyanna_messages.md)), standing enrollment P2
 Extended estimates: enabled
-**Cycle estimate: 0.45**
+**Cycle estimate: 0.55** (revised 2026-12-30; first 0.45)
 Status: awaiting approval
 Feedback item: none found in `docs/feedback/items/`
 
@@ -21,11 +21,27 @@ I guess this is also incomplete without the public key(s), but you can probably 
 
 A message written on a Pollyanna site can be posted on a v3 site as it is, and still show who signed it.
 
+## Revised Direction (2026-12-30)
+
+The maintainer answered the open questions and chose Option A as the direction:
+
+- Messages arrive one at a time to start with.
+- Keys are usually on the server the message came from. The message does not say which server that is.
+- A Pollyanna key is probably a v3 identity that can be approved, with the first post as its bootstrap. Not final.
+- The footer is kept and treated like other headers: not shown unless a reader looks for details.
+- Anyone can post a Pollyanna message. The identity follows the same approval rules as any other. Nothing happens with a message until its public key is available.
+- Public keys are posted the same way, by paste.
+- On key size: "I think it has to be cajoled into accepting it."
+
+Option A below is revised to match. Options B and C are unchanged.
+
+*— Claude · 2026-12-30 UTC · Model: claude-fable-5-2*
+
 ## What the sample shows
 
 - The signature names its key: key ID `299BC5962B7ADE7C`, made 2024-12-19 23:41:53 UTC, the same second as `Received`.
 - `Cookie` and `Client` are not key IDs. Pollyanna's server adds them after the signature (`store_new_comment.php`): a browser cookie value and a browser fingerprint hash. They cannot find the key. The key ID in the signature can: Pollyanna keeps each public key as its own text item and serves an author page at `/author/<KEYID>/`.
-- The signature is about 512 bits of RSA. v3 keys are ed25519, and v3 checks detached signatures with `gpg` against a 40-character fingerprint. Whether today's `gpg` accepts this key size and a clearsigned message is not tested yet.
+- The signature is about 512 bits of RSA. v3 keys are ed25519, and v3 checks detached signatures with `gpg` against a 40-character fingerprint. Tested 2026-12-30 with a stand-in: a 512-bit RSA key and clearsigned message made with OpenPGP.js 2.6.2, with a Pollyanna footer after the signature. `gpg` 2.4.4 imported the key and reported a good signature with no extra options. Not tested: the sample's own key (not in hand), and the `gpg` version on the production host.
 - v3 identities are full fingerprints. Pollyanna uses the 16-character key ID. The full fingerprint is known only when the key is in hand.
 
 ## Problem Statement
@@ -39,18 +55,19 @@ v3 accepts only its own record format, so a Pollyanna message cannot be posted w
 - [Ported thread](../concepts/ported_thread.md): prior art for posts that started on another site; not changed.
 - [Instance content import](../concepts/instance_content_import.md): extended in Option C only.
 
-## Option A — Accept one pasted message
+## Option A — Accept one pasted message (revised)
 
-**Estimate: 0.45**
+**Estimate: 0.55** (first 0.45; revised for the identity bootstrap)
 
-Storage changes: none planned. If the byline needs a new read-model field, that is a stop-and-ask.
+Storage changes: none planned. If the byline or identity needs a new read-model field, that is a stop-and-ask.
 
-The compose form and the post API accept a clearsigned Pollyanna message. v3 keeps the exact bytes as a file in the record, makes a post from the signed text (first line is the title), and shows the footer under Details. The post is marked "signature not checked" until its key is known. A member can paste the public key block the same way; the check then runs and the mark changes.
+The compose form and the post API accept a clearsigned Pollyanna message, and a Pollyanna public key block, by paste. Anyone can paste either. v3 keeps the exact bytes in the record. A message whose key is on the site is checked and becomes a post: the first line is the title, and the footer lines are kept as headers that readers see only under details. A message whose key is not on the site yet is held, not refused, and becomes a post when the key arrives. The key's first post bootstraps a v3 identity under the usual approval rules.
 
-- Pro: follows "accommodate first, verify later"; nothing is turned away.
+- Pro: nothing is turned away; nothing unverified is shown as signed.
 - Pro: no outward requests.
 - Con: someone has to supply each key.
-- Uncertainty: `gpg` and 512-bit RSA keys.
+- Open: identity bootstrap from a Pollyanna key is "probably", not final. The username comes from the key's user ID.
+- Open: "held until the key arrives" is my reading of "you need the public key to be available to do anything".
 
 *— Claude · 2026-12-30 UTC · Model: claude-fable-5-2*
 
@@ -66,6 +83,7 @@ As Option A. In addition, the operator names a Pollyanna site. When a message ar
 - Pro: fits the principle that an instance looks outward only where its operator points it.
 - Con: Pollyanna has no documented key address for programs; the lookup reads an author page or item file and can break.
 - Con: `ilyagulko.com` answered 401 from this workspace, so the lookup needs testing against a real site.
+- Note (2026-12-30): the message does not name its server, so the lookup would try the named site and can miss.
 
 *— Claude · 2026-12-30 UTC · Model: claude-fable-5-2*
 
@@ -84,19 +102,20 @@ Tools → Import takes a Pollyanna site's text archive: all messages, keys, repl
 
 ## Recommendation
 
-Option A first, as a complete vertical slice: paste the sample, see it as a post, paste its key, see it verified. Option B follows as its own cycle once A shows whether `gpg` accepts these keys. Option C waits for an epic.
+Option A as revised, as a complete vertical slice: paste the key, paste the sample, see it as a signed post from a new identity. Option B follows as its own cycle. Option C waits for an epic.
 
 ## Open questions
 
-1. "Do messages arrive one at a time, or as a whole Pollyanna site?"
-2. "Which Pollyanna site holds the keys for these messages?"
-3. "Is a Pollyanna key a v3 identity that can be approved, or only a byline?"
-4. "Does the Cookie / Received / Client footer stay visible to readers?"
-5. "Who can post a Pollyanna message: anyone, or approved members?"
+1. "Is a held message visible to anyone before its key arrives?"
+2. "Does a Pollyanna key become a v3 identity on its first post, final answer?"
+
+Answered 2026-12-30: see Revised Direction.
 
 ## Effort snapshot
 
 `v3/pollyanna_messages` · Step 1 intake and handoff · 2026-12-30 UTC · rater: Claude (single, exposed; repository inspected before rating) · **0.45** for Option A (B 0.80, C 1.40; alternatives, not summed) · scope v1 from `16a5feb` · reference R1 · measured time unknown.
+
+`v3/pollyanna_messages` · Step 1 revision · 2026-12-30 UTC · rater: Claude (single, exposed) · **0.55** for Option A as revised (was 0.45) · scope v2: adds public key paste, hold-until-key and identity bootstrap; the `gpg` uncertainty is lower after the stand-in test · reference R1.
 
 ## Enhancement Requests
 

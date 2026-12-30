@@ -12,11 +12,11 @@ $arguments=array_slice($argv,1);
 $json=in_array('--json',$arguments,true);
 $arguments=array_values(array_filter($arguments,fn ($arg) => $arg!=='--json'));
 $command=$arguments[0] ?? 'status';
-$usage="Usage: ./v3 high-traffic enable|disable|status|restore|purge|prepare [--json]\n"
-    . "       ./v3 high-traffic auto-on on|off       turn the mode on automatically when traffic spikes\n"
-    . "       ./v3 high-traffic auto-off on|off      turn an automatic episode off after a quiet period (needs cron)\n"
-    . "       ./v3 high-traffic refresh [/route/] [--json]\n"
-    . "       ./v3 high-traffic cron|run [access.log] [--json]\n"
+$usage="Static Page Serving (legacy command: ./v3 high-traffic)\nUsage: ./v3 static-page-serving enable|disable|status|restore|purge|prepare [--json]\n"
+    . "       ./v3 static-page-serving auto-on on|off       turn the mode on automatically when traffic spikes\n"
+    . "       ./v3 static-page-serving auto-off on|off      turn an automatic episode off after a quiet period (needs cron)\n"
+    . "       ./v3 static-page-serving refresh [/route/] [--json]\n"
+    . "       ./v3 static-page-serving cron|run [access.log] [--json]\n"
     . "prepare builds/reuses one shared model outside rendering (works while disabled).\ncron prints installation instructions; run refreshes pages once.\n"
     . "prepare/refresh/run stream elapsed progress to stderr; --json keeps results on stdout.\n";
 if (in_array($command,['help','--help','-h'],true)) { echo $usage;exit(0); }
@@ -30,7 +30,7 @@ try {
         . '; } >> ' . escapeshellarg($project . '/state/private/high_traffic_cron.log') . ' 2>&1';
     if ($command==='cron') {
         if ($json) echo json_encode(['cron_command'=>$cron],JSON_PRETTY_PRINT|JSON_UNESCAPED_SLASHES|JSON_THROW_ON_ERROR) . "\n";
-        else echo "High-traffic cron reference\n\nUse the same environment and user as the web app. Replace placeholder paths.\nCreate the log directory if needed, then install:\n  crontab -e\n  {$cron}\n";
+        else echo "Static Page Serving cron reference\n\nUse the same environment and user as the web app. Replace placeholder paths.\nCreate the log directory if needed, then install:\n  crontab -e\n  {$cron}\n";
         exit(0);
     }
 } catch (Throwable $error) { fwrite(STDERR,$error->getMessage() . "\n" . $usage);exit(1); }

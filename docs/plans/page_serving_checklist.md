@@ -2,17 +2,31 @@
 
 ## Resume here
 
-Last session: 2026-12-21 UTC. Items 6 and 1 shipped in [PR #717](https://github.com/gulkily/v3/pull/717). Ilya described production as “quite responsive”. [Item 7](fastmod_on_demand/fastmod_on_demand_one_shot.md) is built on `perf/fastmod-on-demand` from `24ebe9810`.
+Last session: 2026-12-28 UTC. Ilya approved the reprioritized work and clarified the scope: **Static Page Serving** (formerly High-traffic mode) stays optional. Do not make it the normal PHP mode or remove normal static-artifact rules. [P0 record](homepage_cache_reliability/homepage_cache_reliability_one_shot.md). The new name is implemented locally; production intermittent misses still need operator status and cron evidence.
 
-Next: Review [PR #718](https://github.com/gulkily/v3/pull/718) for item 7. After deployment, compare the [production baseline](#production-after-pr-717) with matched loads. Verify skipped work and label-dependent results before choosing another optimization. Further changes need separate authorization.
+Previous session: 2026-12-21 UTC. Items 6 and 1 shipped in [PR #717](https://github.com/gulkily/v3/pull/717). Ilya described production as “quite responsive”. [PR #718](https://github.com/gulkily/v3/pull/718) for item 7 was merged and deployed (see [PF-20261111-B26](../feedback/items/PF-20261111-B26.txt)); matched production acceptance remains pending.
 
-Recheck the remaining [staged plan](page_serving/page_serving_step3_development_plan.md) against the new order before proceeding. Step 3 revision 2 from the `plans/page-serving` session remains uncommitted in the working tree. The earlier approved Step 3 is superseded by [revised Step 2](page_serving/page_serving_step2_feature_description.md).
+Outcome: Faster first visits and navbar taps on zenmemes.com **while Static Page Serving is enabled**. The separate device-first epic remains independent. Preserve label accuracy, score privacy, basic reading without JavaScript and the existing normal PHP behavior when the mode is disabled. Follow the applicable [acceptance criteria](page_serving/page_serving_step2_feature_description.md#success-criteria), with the newer mode-only scope taking precedence.
 
-Outcome: Faster first visits and navbar taps on zenmemes.com. Preserve label accuracy, score privacy and basic reading without JavaScript. Follow the [acceptance criteria](page_serving/page_serving_step2_feature_description.md#success-criteria) and [PF-20261111-B26](../feedback/items/PF-20261111-B26.txt).
+Approver: Ilya. No delegation. This checklist records progress and gives no deployment approval. Future implementation slices require their own bounded authorization; the December 27 approval covers the priorities and December 28 UTC clarification covers the name and optional mode. IDs stay fixed even when the order changes.
 
-Approver: Ilya. No delegation. This checklist records progress and gives no implementation or deployment approval. Modes are recommendations for separate cycles. IDs stay fixed even when the order changes.
+## Approved priorities (when Static Page Serving is enabled)
+
+| Priority | Work | Existing item |
+| --- | --- | --- |
+| P0 | Restore reliable cached homepage serving | 8 |
+| P0 | Serve shared public HTML regardless of session cookies | 8 |
+| P1 | Move page regeneration into background workers | 3 |
+| P1 | Eliminate repeated Fastmod tag calculations in the shared renderer | 2 |
+| P1 | Profile remaining shared template rendering costs | 2a |
+| P2 | Simplify publication mechanisms inside the mode; retain normal-mode publisher | 4, revised scope |
+| P2 | Continue device-first navigation independently | 5 |
+
+Existing shipped optimizations remain unchanged. Reconcile the earlier staged plan's broader scope before subsequent implementation; do not use the earlier recommendation for always-on publication as authority to change normal mode. No storage changes in P0.
 
 ## Items
+
+- [ ] **8. `homepage_cache_reliability` (one-shot)** — Rename High-traffic mode to Static Page Serving; restore reliable optional mode and confirm shared cache hits with cookies. [Record](homepage_cache_reliability/homepage_cache_reliability_one_shot.md). Naming implemented locally; earlier misses still awaiting operator status/cron evidence, real authenticated replay and production acceptance.
 
 - [ ] **6. `feature_flag_lookup` (one-shot)** — Reuse immutable feature flag definitions. [Record](feature_flag_lookup/feature_flag_lookup_one_shot.md)
 - [ ] **1. `page_serving_timing` (one-shot)** — Split renderer, template, asset hashing and Fastmod times. Compare cold and warm routes by role, page source and candidate count. [Record](page_serving_timing/page_serving_timing_one_shot.md) · [Timing baseline](page_timing/page_timing_one_shot.md#outcome) · [parent scope](page_serving/page_serving_step2_feature_description.md#delivery-scope-and-completion)
@@ -22,8 +36,8 @@ Approver: Ilya. No delegation. This checklist records progress and gives no impl
 - [ ] **7. `fastmod_on_demand` (one-shot)** — Skip Fastmod setup for readers independent of derived labels. [Record and checks](fastmod_on_demand/fastmod_on_demand_one_shot.md). [Evidence](#where-tag-work-might-be-avoidable)
 - [ ] **2. `fastmod_indexed_lookup` (one-shot if bounded)** — Compare filtering alone with private indexes for each remaining score source. Preserve the old reader and check writes, migration and downgrade. Confirm the storage scope before building. [Evidence](#evidence-for-item-2)
 - [ ] **2a. `template_costs` (mode depends on measurements)** — Item 6 addresses repeated flag construction. After item 1, plan another fix only if a measured cost justifies it. [Rendering evidence](#rendering-evidence)
-- [ ] **3. `background_page_refresh` (staged)** — Serve an existing safe copy and refresh in the background. Render live when no safe copy exists. Check worker failure, retry, permissions and freshness. [High-traffic mode](../concepts/high_traffic_mode.md)
-- [ ] **4. `page_publishing` (staged if still worthwhile)** — Reassess consolidation after item 3. Preserve both paths until one publisher proves safe on both sites. [Original direction](page_serving/page_serving_step1_solution_assessment.md#recommendation)
+- [ ] **3. `background_page_refresh` (staged)** — While Static Page Serving is enabled, serve an existing safe copy and refresh in the background. Retain current safe miss recovery until separately reviewed. Check worker failure, retry, permissions and freshness. [Static Page Serving](../concepts/high_traffic_mode.md)
+- [ ] **4. `page_publishing` (staged if still worthwhile)** — Reassess simplification within Static Page Serving after item 3; do not merge or replace the normal-mode publisher under the approved scope. [Original direction](page_serving/page_serving_step1_solution_assessment.md#recommendation)
 - [ ] **5. `device_first` (separate epic)** — Continue device rendering independently. Track its releases in the [device-first checklist](device_first_checklist.md).
 
 ## Release status
@@ -32,7 +46,8 @@ Approver: Ilya. No delegation. This checklist records progress and gives no impl
 | --- | --- | --- | --- | --- | --- | --- |
 | 6 | Yes | [PR #717](https://github.com/gulkily/v3/pull/717) | 2026-12-21 | 2026-12-21 | Responsive | Pending |
 | 1 | Yes | [PR #717](https://github.com/gulkily/v3/pull/717) | 2026-12-21 | 2026-12-21 | Responsive | Pending |
-| 7 | Yes | [PR #718](https://github.com/gulkily/v3/pull/718) | No | No | Pending | Pending |
+| 7 | Yes | [PR #718](https://github.com/gulkily/v3/pull/718) | 2026-12-21 | 2026-12-21 | Pending | Pending |
+| 8 | Naming only | Pending | No | No | Pending | Pending |
 | 2, 2a, 3, 4 | Proposed | None | No | No | Pending | Pending |
 | 5 | [Separate tracking](device_first_checklist.md) | See item 5 | See item 5 | See item 5 | See item 5 | See item 5 |
 

@@ -112,8 +112,14 @@ final class HighTrafficRefresh
             $low=$this->hints();
             $due=array_flip($low);
             $maximum=$this->cache->limits['renders'];
-            $reserved=min(5,count($low),$maximum);
-            $routes=array_values(array_unique(array_merge(array_slice($popular,0,$maximum-$reserved),array_slice($low,0,$reserved))));
+            // Warm the homepage even after activation/withdrawal recovery or log rotation,
+            // before a visitor has to pay for a cold render. Use the existing budget.
+            $home=$dirty || isset($due['/']) || !$this->cache->fresh('/') ? ['/'] : [];
+            $popular=array_values(array_diff($popular,$home));
+            $low=array_values(array_diff($low,$home));
+            $remainingRoutes=$maximum-count($home);
+            $reserved=min(5,count($low),$remainingRoutes);
+            $routes=array_values(array_unique(array_merge($home,array_slice($popular,0,$remainingRoutes-$reserved),array_slice($low,0,$reserved))));
             if ($routes!==[] && $dirty) $this->cache->locked(function (): void {
                 if (is_file($this->cache->root . '/dirty') && !unlink($this->cache->root . '/dirty')) throw new RuntimeException('Cannot consume refresh marker.');
             });
