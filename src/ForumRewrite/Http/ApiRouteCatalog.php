@@ -33,6 +33,7 @@ final class ApiRouteCatalog
             ['GET', '/api/text_rules', 'public', 'json', 'Active authored-text policy and original character position semantics.'],
             ['GET', '/api/', 'public', 'text', 'This index.'],
             ['GET', '/api/version', 'public', 'text', 'Application version.'],
+            ['GET', '/api/host_check', 'public', 'text', 'What this host allows after a response: the saved result of the last host check. `?run=1` starts a check (one each 30 seconds); `./v3 host check` runs all three requests.'],
             ['GET', '/api/docs-version', 'public', 'text', 'Documentation release version.'],
             ['GET', '/api/report_thread', 'public', 'text', 'Report-Thread: the thread ID for automatic agent trouble reports about this site (an operator\'s #agent-reports tag, else the site profile), or none.'],
             ['GET', '/api/list_index', 'public', 'text', 'Threads, one per line: thread ID, title, reply count (tab-separated).'],

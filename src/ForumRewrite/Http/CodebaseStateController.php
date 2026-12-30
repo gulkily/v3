@@ -62,6 +62,7 @@ final class CodebaseStateController
                 'sitePack' => self::sitePackState(),
                 'toyPacks' => self::toyPackState($this->projectRoot . '/public'),
                 'recentRebuilds' => self::rebuildLines((new \ForumRewrite\ReadModel\RebuildLog($this->databasePath))->entries(20)),
+                'hostCheck' => (new \ForumRewrite\Host\HostCheck($this->projectRoot))->saved(),
                 'slowPages' => self::slowPageLines(RequestTiming::slowPages($this->projectRoot, 20)),
             ],
             'System status',
