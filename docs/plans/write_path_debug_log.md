@@ -21,3 +21,18 @@
 ### Uncertain assessments
 
 - Whether an epic-level Step 1 should keep the cycle name for its first item, or the first item should get its own name at Step 2.
+
+## 2026-12-30 UTC — Step 1, Revision
+
+*— Claude · 2026-12-30 UTC · Model: claude-fable-5-2*
+
+Revision of the Step 1 entry above; it stays as written.
+
+### Necessary/useful instructions
+
+- `RAILSPIKE.md`, Score semantics ("Scores above 1.0 prompt a split discussion, not an automatic cycle count"): allowed a 3.00 cycle as a recorded experiment; the stop rule in Option A is that discussion written down. Retain.
+- `RAILSPIKE.md`, Plan review ("Revision requests do not approve progression"): kept the status at awaiting approval. Retain.
+
+### Redundant/unnecessary instructions
+
+No supported findings.

@@ -3,7 +3,7 @@
 Debug mode: enabled
 Effort study: railspike-effort / `v3/write_path` ([ledger](./effort_ledger/write_path.md)), standing enrollment P2
 Extended estimates: enabled
-**Cycle estimate: 0.40**
+**Cycle estimate: 3.00** (Option A as revised; first 0.40 for Option B item 1)
 Status: awaiting approval
 Feedback items: PF-20261111-B07 (Like is slow), PF-20261021-B04 (Slow reply feedback), PF-20261226-B01 (private access confirmation sets off full rebuilds), PF-20261229-B05 (Posting fails with "temporarily unavailable")
 
@@ -51,17 +51,38 @@ A like or a post waits for Git, SQLite and sometimes a full rebuild before the b
 - Task worker and cron (`TaskQueue/TaskQueueCron`, `Push/PushAfterResponse`).
 - System status (`Support/OperatorStatusCollector`).
 
-## Option A — Everything in one cycle
+## Option A — Everything in one cycle, as an experiment
 
 **Estimate: 3.00**
 
-Storage changes: none in the read model. New private files: a spool folder and a rebuild log.
+Storage changes: none in the read model. New private files: a spool folder and a rebuild log (`Key: value` lines).
 
-Spool, drain, late refusal, no rebuild in a write, targeted updates, count and host check together.
+Requested by the maintainer on 2026-12-30 as an experiment: can one cycle carry 3.00? One Step 2 and one Step 3. Step 3 keeps Option B's order as its stages:
 
-- Con: three cycles of work; nothing ships until all of it works.
+1. Host check and rebuild count (stage work 0.40).
+2. No rebuild inside a write (0.60).
+3. Targeted updates for the paths that always rebuild (0.70).
+4. Spool for likes (0.80).
+5. Spool for signed posts, then guest posts (0.80, 0.50).
+
+Stage estimates are the Option B item estimates, not summed into the 3.00.
+
+Rules for the experiment:
+
+- Each stage is one commit that works alone and gets its own PR, so stages are merged and tried one at a time.
+- The spool is behind a feature flag, off by default. The rebuild changes have no flag; they only remove work.
+- Stop rule: if a stage takes more than twice its estimate, stop, split the remaining stages into their own cycles, and record it in the ledger.
+- The work will span several chats. `docs/plans/write_path_checklist.md` holds "Resume here".
+- Narrowing the updater's catch stays a separate cycle.
+
+- Pro: the five parts share one file (`LocalWriteService`) and one idea; one plan avoids reading the write path five times.
+- Pro: the first outcome above 1.0 for the effort study.
+- Pro: stopping after any stage leaves the finished stages in production.
+- Con: stage 1's counts arrive while later stages are already planned, not before.
+- Con: a bad handoff between chats leaves a half-built branch; the per-stage PRs limit this to one stage.
 
 *— Claude · 2026-12-30 UTC · Model: claude-fable-5-2*
+*— Revised by Claude · 2026-12-30 UTC · Model: claude-fable-5-2 (reshaped as a staged experiment at the maintainer's request; estimate unchanged)*
 
 ## Option B — Epic; measure and stop rebuilds first, then the spool
 
@@ -102,20 +123,28 @@ Same items as Option B, with item 4 first.
 
 ## Recommendation
 
-Option B. Cron is the runner the plan counts on. After-response drain is an extra, used only where the host check passes.
+Option A as revised, run as an experiment. It is Option B's work in Option B's order under one plan, with a stop rule that turns it back into Option B if a stage overruns. Cron is the runner the plan counts on. After-response drain is an extra, used only where the host check passes.
+
+First recommendation, kept for the record: Option B.
+
+*— Revised by Claude · 2026-12-30 UTC · Model: claude-fable-5-2*
 
 ## Open questions
 
-1. "Rebuild work first; likes get the spool in the fourth cycle."
+1. "Rebuild work first; likes get the spool in the fourth stage."
 2. "The host check is a command and a button on System status."
 3. "Cron may drain all waiting items in one run, not one task per minute."
 4. "An accepted like shows at once on the author's device only."
 5. "A late refusal reaches the author as a push notice and an item in Staged."
 6. "Refusal text: Not posted: [reason]. Copy saved."
+7. "One PR for each stage."
+8. "Stop and split when a stage takes more than twice its estimate."
 
 ## Effort snapshot
 
 `v3/write_path` · Step 1 intake and handoff · 2026-12-30 UTC · rater: Claude (single, exposed; repository inspected before rating) · **0.40** for Option B item 1 (A 3.00, C 0.90; alternatives, not summed; later epic items listed with their own first estimates) · scope v1 from `e791ffe` · reference R1 (hashes not re-verified this session) · measured time unknown.
+
+Revision · 2026-12-30 UTC · rater: Claude (single, exposed) · **3.00** for Option A as revised (scope v2: all five parts in one staged cycle, at the maintainer's request). Changed scope, not new understanding. Original 0.40 for Option B item 1 kept above. Above 1.0 by design; the stop rule is the split discussion. Not yet approved.
 
 ## Enhancement Requests
 
