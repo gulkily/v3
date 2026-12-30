@@ -6,7 +6,7 @@ Extended estimates: enabled
 **Cycle estimate: unavailable until the intermittent miss's cause is known**
 
 Storage changes: none
-Status: naming slice implemented locally; runtime verification and production miss diagnosis pending.
+Status: naming and bounded homepage prewarming implemented locally; withdrawal review and runtime verification pending.
 Branch: perf/homepage-cache-reliability from f9079c1352c469413c0208df911bf966e193cac8
 Feedback: [PF-20261111-B26](../../feedback/items/PF-20261111-B26.txt)
 Planning commit: d5d988e
@@ -74,3 +74,5 @@ Ilya requested continuation with the actual slowness fix. Current public GET to 
 Implement a bounded, independent improvement: while effectively enabled, the existing cron refresh must prioritize a missing or stale homepage even without usable access-log data. Keep the same render budget, state/publication locks, eligibility, renderer, and atomic publish. Preserve the remaining low-priority hint reservation within the remaining budget, deduplicate home. A fresh homepage without a write hint or dirty marker must not be refreshed. Tests: cold home with missing log, stale home with empty log, fresh skip, disabled no render, one-render budget prioritization and existing write hint. No normal serving changes. No automatic withdrawal override or production mutation: an operator still reviews and explicitly re-enables following an access/content withdrawal. Discuss any safe auto-recovery policy separately.
 
 R1/P2 scope v3: no new rating; complete runtime verification pending PHP. Current origin/main 16a5feb172db3c414ee79936f798c64120cb0bdd was inspected for relevant logic; this continuation retains the unpublished original branch pending integration.
+
+Implementation: cron reserves one of its existing render attempts for the homepage when cold, stale, dirty or write-hinted. Remaining popular pages and hints retain the existing bounded scheduling. Added a regression covering missing/empty log, cold/stale/fresh, one-render budget, deferred hint and disabled mode; existing write-hint test seeds a fresh home. Runbook updated. Git diff check passed; smoke and affected tests blocked at CLI entry (PHP not found); full suite not run. No deployment, remote push or production state mutation. The observed withdrawal requires operator review/re-enable; automatic recovery policy remains unapproved.

@@ -138,11 +138,11 @@ The reader samples the latest X lines within a byte ceiling; it maintains no log
 cursor. It understands Common/Combined-style request/status fields and counts
 eligible GET paths with 2xx/3xx responses. Use a per-instance/vhost log so another
 site's requests do not distort priority. A missing log is reported; queued
-low-priority work can still proceed. The worker emits a JSON result and saves the
+homepage prewarming and low-priority work can still proceed. The worker emits a JSON result and saves the
 latest result locally in `refresh-status.json`; partial results must be monitored
 along with stderr. Refresh is manual only if cron has not been installed.
 
-Popular stale pages refresh first. Routine writes coalesce a refresh marker so the next run can refresh popular pages even while their files are still fresh; they do not cancel running renders. Ordinary likes preserve the mode, while moderation flags retire direct serving before publication. A few slots are reserved for low-priority
+While enabled, a missing, stale or write-due homepage is first in the bounded refresh queue, even without access-log evidence. Other popular stale pages follow. Routine writes coalesce a refresh marker so the next run can refresh popular pages even while their files are still fresh; they do not cancel running renders. Ordinary likes preserve the mode, while moderation flags retire direct serving before publication. A few slots are reserved for low-priority
 hints from displayed stale pages. HTML embeds UTC generation time, refresh age
 and cache generation; timestamp hints do not prove source-data freshness and do
 not authorize publication. The server rechecks actual file age and deduplicates

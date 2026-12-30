@@ -159,12 +159,53 @@ final class HighTrafficTest
         $route = '/threads/root-001';
         $refresh = new \ForumRewrite\Host\HighTrafficRefresh($cache);
         try {
+            $cache->atomic($cache->path('/'), 'fresh homepage');
             $cache->atomic($cache->path($route), 'old HTML');
             assertTrue($refresh->hint($route, microtime(true)));
             $report = $refresh->run($tmp . '/access.log');
             assertSame(1, $report['rendered']);
             assertStringContains('v3-generated-at', (string)file_get_contents($cache->path($route)));
             assertSame([], $refresh->hints());
+        } finally {
+            exec('rm -rf ' . escapeshellarg($cache->root) . ' ' . escapeshellarg($tmp));
+        }
+    }
+
+    public function testCronWarmsHomepageWithoutAccessLogOnlyWhenEnabled(): void
+    {
+        $tmp = sys_get_temp_dir() . '/v3-homewarm-' . bin2hex(random_bytes(6));
+        mkdir($tmp . '/repo', 0755, true);
+        exec('cp -R ' . escapeshellarg(__DIR__ . '/fixtures/parity_minimal_v1/records') . ' ' . escapeshellarg($tmp . '/repo/records'));
+        $cache = new \ForumRewrite\Host\HighTrafficCache(dirname(__DIR__), $tmp . '/repo', $tmp . '/read.sqlite3', $tmp . '/public');
+        $cache->initialize();
+        mkdir($tmp . '/public');
+        symlink($cache->root . '/pages', $tmp . '/public/.high-traffic');
+        $cache->atomic($cache->root . '/state.json', json_encode(['enabled'=>true,'generation'=>'test']));
+        \ForumRewrite\Host\HighTrafficRenderInput::build(\ForumRewrite\Host\HighTrafficPublication::capture($tmp . '/repo'), $tmp . '/read.sqlite3');
+        $cache->limits['renders'] = 1;
+        $refresh = new \ForumRewrite\Host\HighTrafficRefresh($cache);
+        try {
+            $route = '/threads/root-001';
+            $cache->atomic($cache->path($route), 'old thread');
+            assertTrue($refresh->hint($route, microtime(true)));
+            assertSame(false, is_file($cache->path('/')));
+            $report = $refresh->run($tmp . '/missing.log');
+            assertSame(1, $report['rendered'], 'cold home has priority even with no log');
+            assertStringContains('v3-generated-at', (string)file_get_contents($cache->path('/')));
+            assertSame([$route], $refresh->hints(), 'one-render budget leaves the thread hint queued');
+
+            file_put_contents($tmp . '/access.log', '');
+            touch($cache->path('/'), 1);
+            assertSame(1, $refresh->run($tmp . '/access.log')['rendered'], 'stale home refreshed with empty log');
+            assertTrue($cache->fresh('/'));
+            assertSame(1, $refresh->run($tmp . '/access.log')['rendered'], 'fresh home does not displace queued thread');
+            assertSame([], $refresh->hints());
+            assertSame(0, $refresh->run($tmp . '/access.log')['rendered'], 'fresh home is not rerendered');
+
+            unlink($cache->path('/'));
+            unlink($tmp . '/public/.high-traffic');
+            assertSame('disabled', $refresh->run($tmp . '/access.log')['status']);
+            assertSame(false, is_file($cache->path('/')));
         } finally {
             exec('rm -rf ' . escapeshellarg($cache->root) . ' ' . escapeshellarg($tmp));
         }

@@ -37,3 +37,12 @@ No supported findings.
 
 ### Uncertain assessments
 - Exact live-render fallback cause remains unverified; no publication changes made. PHP runtime missing, browser acceptance pending.
+
+## 2026-12-29 EST — bounded homepage prewarming
+
+— ChatGPT
+
+- Necessary: preserve withdrawal precedence and publication locks; public Operations evidence now confirms effective mode off after withdrawal, not the initiating event.
+- Necessary: commit the revised plan before implementation, isolate scope from normal serving, test limited budget and disabled behavior.
+- Inapplicable: schema and dependency changes, production release; none performed.
+- Uncertain: actual runtime verification blocked by missing PHP; cron health and initiating withdrawal still require operator evidence. No acceptance claimed.
