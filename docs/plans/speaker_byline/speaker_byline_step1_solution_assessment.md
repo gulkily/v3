@@ -1,10 +1,10 @@
 > **Feature plan:** [Step 1](./speaker_byline_step1_solution_assessment.md) · [Step 2](./speaker_byline_step2_feature_description.md) · [Step 3](./speaker_byline_step3_development_plan.md) · [Step 4](./speaker_byline_step4_implementation_summary.md)
 
 Debug mode: enabled
-Effort study: railspike-effort / `v3/speaker_byline` ([ledger](./effort_ledger/speaker_byline.md)), standing enrollment P2
+Effort study: railspike-effort / `v3/speaker_byline` ([ledger](../effort_ledger/speaker_byline.md)), standing enrollment P2
 Extended estimates: enabled
 **Cycle estimate: 0.30**
-Status: awaiting approval
+Status: approved 2026-12-30 ("approved step 1"), Option A
 Feedback item: none found in `docs/feedback/items/`
 
 # Step 1: Solution Assessment — Speaker byline
@@ -29,10 +29,10 @@ The byline at the top says "ilyag", but the first words are someone else's, so t
 
 ## Concepts touched
 
-- [Post presentation](../concepts/post_presentation.md): changed in every option (byline place).
-- [Post body formatting](../concepts/post_body_formatting.md): used unchanged; the body renders as it does now.
-- [Render definitions](../concepts/render_definitions.md): changed in Option C only.
-- [Feature flags](../concepts/feature_flags.md): used; one new flag in every option.
+- [Post presentation](../../concepts/post_presentation.md): changed in every option (byline place).
+- [Post body formatting](../../concepts/post_body_formatting.md): used unchanged; the body renders as it does now.
+- [Render definitions](../../concepts/render_definitions.md): changed in Option C only.
+- [Feature flags](../../concepts/feature_flags.md): used; one new flag in every option.
 - Speaker line: proposed new entry.
 
 ## Shared by every option
