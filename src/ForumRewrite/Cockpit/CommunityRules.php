@@ -69,7 +69,7 @@ final class CommunityRules
         $value = $visits . ($visits === 1 ? ' visit' : ' visits');
 
         return $mode === 'high-traffic'
-            ? $base->withLevel(StatusResult::TODO, 'high traffic on', $value . '.')
+            ? $base->withLevel(StatusResult::TODO, 'static serving on', $value . '.')
             : $base->withLevel(StatusResult::NONE, $value, '');
     }
 }

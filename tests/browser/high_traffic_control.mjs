@@ -44,6 +44,7 @@ try {
  },{keys,fingerprint});
  const page=await context.newPage();page.on('pageerror',e=>console.error(e));await page.goto(base+'/tools/operations/');await page.waitForFunction(()=>!document.querySelector('[data-public-auth-resume="true"]'));
  const toggle=page.locator('[data-high-traffic-control] button');const status=page.locator('[data-high-traffic-status]');
+ assert.equal(await toggle.getAttribute('aria-label'),'Static Page Serving');
  assert.equal(await toggle.getAttribute('aria-checked'),'false');
  const state=page.locator('[data-high-traffic-state]');
  assert.equal(await state.textContent(),'disabled');
@@ -51,7 +52,7 @@ try {
  assert.equal(await page.locator('.tools-nav .nav-link.is-active[href="/tools/operations/"]').count(),1);
  const flagsPage=await context.newPage();await flagsPage.goto(base+'/tools/feature-flags/');
  assert.equal(await flagsPage.locator('[data-high-traffic-control]').count(),0,'Feature Flags no longer hosts high-traffic mode');
- assert.equal(await flagsPage.getByText('High-traffic mode').count(),0);await flagsPage.close();
+ assert.equal(await flagsPage.getByText('Static Page Serving').count(),0);await flagsPage.close();
  await verifyLayout('disabled');
  await page.route('**/api/finalize_high_traffic',async route=>{await new Promise(r=>setTimeout(r,250));await route.continue();});
  await toggle.click();await toggle.waitFor({state:'visible'});

@@ -32,7 +32,7 @@ final class StatusModules
         return self::INFO[$module] ?? ['label' => ucfirst($module), 'question' => '', 'link' => null, 'icon' => 'M4 12h16'];
     }
 
-    /** Where an operator acts on this result: its tool page, or Operations while high-traffic mode lights Traffic. */
+    /** Where an operator acts on this result: its tool page, or Operations while Static Page Serving lights Traffic. */
     public static function link(StatusResult $result): ?string
     {
         if ($result->module === 'traffic' && $result->isLit()) {
