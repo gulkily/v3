@@ -12,7 +12,7 @@ Feedback: PF-20261111-B07, PF-20261021-B04, PF-20261226-B01, PF-20261229-B05
 Epic record: [Write path checklist](../write_path_checklist.md)
 Status: Step 3 written 2026-12-30 UTC; awaiting approval
 
-Approved scope: [Step 2](./write_path_step2_feature_description.md) (maintainer, 2026-12-30: "approved step 2"; approval commit `3ac5c32`).
+Approved scope: [Step 2](./write_path_step2_feature_description.md) (maintainer, 2026-12-30: "approved step 2"; approval commit `5b24dee`).
 
 ## Completion Contract
 
