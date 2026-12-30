@@ -66,3 +66,11 @@ Public HTTP and cookie probe passed for current warm copies. Earlier live-render
 - Next: collect the existing mode status and cron diagnostics from production; investigate the intermittent loss of cached serving with the mode enabled. Do not change normal-mode logic.
 
 — ChatGPT, 2026-12-28 UTC
+
+## Scope v3 — homepage prewarming, 2026-12-29 EST
+
+Ilya requested continuation with the actual slowness fix. Current public GET to /tools/operations/ showed High-traffic mode off, reason "Turned off for review after a content or access change." Auto-on was on; auto-off was off and displayed the access-log cron warning (not proof cron is absent). The home GET had no static hit, TTFB 4.92 s through the probe environment, PHP total 705.6 ms, Fastmod roughly 0.5 ms; deployed version b9cdb6bd10229ecfa6f0a6cbb06f93c7db1d5cee. This explains the observed fallback, not which specific write caused withdrawal or the full network delay. Related feedback PF-20261111-B14.
+
+Implement a bounded, independent improvement: while effectively enabled, the existing cron refresh must prioritize a missing or stale homepage even without usable access-log data. Keep the same render budget, state/publication locks, eligibility, renderer, and atomic publish. Preserve the remaining low-priority hint reservation within the remaining budget, deduplicate home. A fresh homepage without a write hint or dirty marker must not be refreshed. Tests: cold home with missing log, stale home with empty log, fresh skip, disabled no render, one-render budget prioritization and existing write hint. No normal serving changes. No automatic withdrawal override or production mutation: an operator still reviews and explicitly re-enables following an access/content withdrawal. Discuss any safe auto-recovery policy separately.
+
+R1/P2 scope v3: no new rating; complete runtime verification pending PHP. Current origin/main 16a5feb172db3c414ee79936f798c64120cb0bdd was inspected for relevant logic; this continuation retains the unpublished original branch pending integration.
