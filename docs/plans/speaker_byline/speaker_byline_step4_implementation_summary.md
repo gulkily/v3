@@ -19,7 +19,7 @@ Approved Step 3 commit: `8cfe321`. Branch: `feature/speaker-byline`.
 
 - Changes:
   - New `src/ForumRewrite/Support/SpeakerLine.php`: `speakerOf(string $body): ?string`, `has()`, `normalize()`, `exceptions()`.
-  - New `resources/speaker_exceptions.txt`: 151 words in English and Russian sections, with `#` comments.
+  - New `resources/speaker_exceptions.txt`: 142 words in English and Russian sections, with `#` comments.
   - New `tests/SpeakerLineTest.php`.
 - Verification:
   - `./v3 test SpeakerLineTest`: 4 run, 4 passed.
@@ -28,6 +28,28 @@ Approved Step 3 commit: `8cfe321`. Branch: `feature/speaker-byline`.
   - A word with a colon inside it ("hn:dang:") is not a speaker. The word and one colon must be alone on the line.
   - A word longer than 40 characters is not a speaker.
   - Reuse: file reading follows `View/RapExpansions::starters`; the class sits beside the directive classes in `Support/`.
+- Estimate details: original scope unchanged; no revision.
+
+*— Claude · 2026-12-30 UTC · Model: claude-fable-5-2*
+
+## Stage 2 - Replies: byline under the body, and no merged run
+
+**Original estimate: 0.10**
+**Retrospective: 0.09**
+
+- Changes:
+  - `FeatureFlagRegistry`: new flag `FORUM_SPEAKER_BYLINE_ENABLED`, on by default, site-changeable, group Rendering.
+  - `ThreadAndPostPageController`: passes `speakerBylineEnabled` to `thread.php`.
+  - `templates/pages/thread.php`: a post with a speaker line is not a continuation, and the next post is not a continuation of it. One change, in the flag computation.
+  - `templates/partials/post_card.php`: the existing `$metaLine` prints in its after-body place for such a post. No new markup or class.
+  - New `tests/SpeakerBylinePageTest.php`; `FeatureFlagEvaluatorTest` lists the new flag.
+- Verification:
+  - `./v3 test --smoke SpeakerBylinePageTest SpeakerLineTest LocalAppSmokeTest::testThreadMergesSameAuthorQuickRepliesIntoContinuations FeatureFlagEvaluatorTest FeatureFlagsBehaviorTest FeatureFlagChangePageTest`: 550 run, 549 passed. The one failure was `testRegistryListsCurrentPublicFlags`, which lists every flag by name; fixed by adding the new flag, then 34 of 34 passed on rerun of the flag tests.
+  - Covered: speaker reply; "Update:" and `theme: gloss` replies; flag off; plain-speaker-plain-plain by one author inside 15 minutes with collapsing on; the same with the speaker flag off.
+  - Full suite not run.
+- Notes:
+  - The single post page (`/posts/<id>`, `post.php`) uses the same card but is not passed the flag. It keeps the usual order. This matches the approved scope (thread page). See Notes for review.
+  - Retracted posts and pledge rows are unchanged: a retracted post has no byline, and a pledge row already stands alone.
 - Estimate details: original scope unchanged; no revision.
 
 *— Claude · 2026-12-30 UTC · Model: claude-fable-5-2*
