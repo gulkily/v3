@@ -54,3 +54,21 @@
 ### Uncertain assessments
 
 - Stage estimates of 0.05 to 0.10 for a 0.35 cycle: the stage values add to the cycle value by chance. The instructions say not to sum them; a reader may still read them as fractions.
+
+## 2026-12-30 UTC — Step 4
+
+*— Claude · 2026-12-30 UTC · Model: claude-fable-5-2*
+
+### Necessary/useful instructions
+
+- `step4_implementation_do.md`, Stage Boundary Protocol (one commit per stage with its summary section): the Stage 3 record shows plainly that the stage needed no template change. Retain.
+- `AGENTS.md`, Implementation standards ("inspect existing implementations"): at Stage 3 this found that the root card already prints its byline under the body. The same reading in Step 2 would have removed the stage. Suggest that the Step 2 inventory asks for the current output of each surface, not only its source path. Clarify.
+- `AGENTS.md`, Tests (smoke set plus changed tests): the smoke set caught `testRegistryListsCurrentPublicFlags`. Retain.
+
+### Redundant/unnecessary instructions
+
+- `step4_implementation_do.md`, extended estimates per stage (original, revisions, retrospective): five stages of 0.02 to 0.09 each produced ten estimate lines for a 0.35 cycle. Suggest a threshold below which stage retrospectives are optional. Consolidate.
+
+### Uncertain assessments
+
+- Stage 5 cannot be completed by the agent (a check on the maintainer's phone after deploy). The instructions do not say whether the cycle closes with a pending stage. I marked the stage pending and the cycle "built, awaiting merge".
