@@ -44,3 +44,25 @@ Branch `feat/write-path-1-host-check`. Stop rule limit for this PR: 0.80 (twice 
   - The run limit first ended when a run was reported; a caller could loop start and report. The start time is now kept after the report.
 
 *— Claude · 2026-12-30 UTC · Model: claude-fable-5-2*
+
+## Stage 2 - Rebuild reasons and counts
+**Original estimate: 0.15**
+- Changes:
+  - `RebuildLog::fallback(update, cause, reason)`: a new `fallback` entry in the existing `read_model_rebuilds.txt`. `LocalWriteService::logRebuildFallback()` writes it (and still writes the error log). Cause is `not_current`, `update_failed` or `no_targeted_path`; all 17 call sites pass the right one.
+  - `RebuildLog::countsByReason(since)`: full builds by the builder's reason, and write fallbacks by update and cause.
+  - `RebuildLog::unplanned()` counts a `fallback` entry, so the cockpit's rebuild check names the write.
+  - System status: a "Full rebuilds, 7 days" card; Recent rebuilds shows the update and cause of a fallback.
+  - `docs/concepts/read_model_rebuild.md`.
+- Verification:
+  - `PageTimingTest::testAWriteFallbackIsLoggedAndCountedByReason` (new) and the forced-failure test in `WriteApiSmokeTest`, which now checks the log entry (`post update`, `update_failed`, the message).
+  - The card was read in Chrome on the local server (it showed `missing_database 1`). No PHP test renders the two new cards.
+  - `./v3 test --smoke` plus the changed tests: 582 run, 582 passed. Full suite not run.
+- Notes:
+  - Step 1 said a new rebuild log was needed. The log existed; this stage only adds the write's side to it. Recorded as a correction in Step 3.
+  - The count reads up to 5,000 newest entries. The log is capped at 1 MB by `BlockLog`, so a week on a busy site may be cut short; the card then undercounts. Not handled.
+
+## PR 1 — retrospective
+
+Stage work, judged after the fact (not measured time): S1 **0.30** (the socket client and the run-limit fix were not planned), S2 **0.10**. PR 1 together about 0.40 against 0.40 planned; the stop rule did not fire. Acceptance on zenmemes.com is pending.
+
+*— Claude · 2026-12-30 UTC · Model: claude-fable-5-2*

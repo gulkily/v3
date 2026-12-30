@@ -252,6 +252,23 @@ $packDetails = static fn (string $text): string => '<details class="site-pack-de
     })();
     </script>
   </article>
+  <article class="card" data-role="codebase-rebuild-counts">
+    <h2>Full rebuilds, 7 days</h2>
+<?php if (($rebuildCounts['builds'] ?? []) === [] && ($rebuildCounts['fallbacks'] ?? []) === []): ?>
+    <p class="meta">None.</p>
+<?php else: ?>
+    <table class="codebase-facts">
+      <tbody>
+<?php foreach (($rebuildCounts['builds'] ?? []) as $reason => $count): ?>
+        <tr><th scope="row"><code><?= $e((string) $reason) ?></code></th><td><?= $e((string) $count) ?></td></tr>
+<?php endforeach; ?>
+<?php foreach (($rebuildCounts['fallbacks'] ?? []) as $reason => $count): ?>
+        <tr><th scope="row">Write: <?= $e((string) $reason) ?></th><td><?= $e((string) $count) ?></td></tr>
+<?php endforeach; ?>
+      </tbody>
+    </table>
+<?php endif; ?>
+  </article>
   <article class="card" data-role="codebase-rebuilds">
     <h2>Recent rebuilds</h2>
 <?php if (($recentRebuilds ?? []) === []): ?>

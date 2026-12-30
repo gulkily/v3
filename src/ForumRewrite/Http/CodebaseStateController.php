@@ -62,6 +62,7 @@ final class CodebaseStateController
                 'sitePack' => self::sitePackState(),
                 'toyPacks' => self::toyPackState($this->projectRoot . '/public'),
                 'recentRebuilds' => self::rebuildLines((new \ForumRewrite\ReadModel\RebuildLog($this->databasePath))->entries(20)),
+                'rebuildCounts' => (new \ForumRewrite\ReadModel\RebuildLog($this->databasePath))->countsByReason(time() - 7 * 86400),
                 'hostCheck' => (new \ForumRewrite\Host\HostCheck($this->projectRoot))->saved(),
                 'slowPages' => self::slowPageLines(RequestTiming::slowPages($this->projectRoot, 20)),
             ],
@@ -120,7 +121,7 @@ final class CodebaseStateController
             if (($entry['Stale-Reason'] ?? '-') !== '-') {
                 $parts[] = 'marker ' . $entry['Stale-Reason'] . (($entry['Stale-Message'] ?? '-') !== '-' ? ' (' . $entry['Stale-Message'] . ')' : '');
             }
-            foreach (['Path' => '', 'Chosen' => '', 'Ran-In' => '', 'Target' => '', 'Duration-Ms' => ' ms', 'Error' => ''] as $key => $unit) {
+            foreach (['Update' => '', 'Cause' => '', 'Path' => '', 'Chosen' => '', 'Ran-In' => '', 'Target' => '', 'Duration-Ms' => ' ms', 'Error' => ''] as $key => $unit) {
                 if (($entry[$key] ?? '-') !== '-') {
                     $parts[] = $entry[$key] . $unit;
                 }

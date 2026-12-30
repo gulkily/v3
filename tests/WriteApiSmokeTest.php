@@ -8181,6 +8181,12 @@ NODE;
         assertSame(true, isset($result['timings']['read_model_rebuild_fallback']));
         assertStringContains('Fallback Thread', $threadPage);
         $this->assertReadModelHealthy($databasePath);
+        // The rebuild log says which write fell back and why (write_path Stage 2).
+        $fallbacks = array_values(array_filter(
+            (new \ForumRewrite\ReadModel\RebuildLog($databasePath))->entries(50),
+            static fn (array $entry): bool => ($entry['Event'] ?? '') === 'fallback',
+        ));
+        assertSame(['post update', 'update_failed', 'simulated incremental failure'], [$fallbacks[0]['Update'] ?? null, $fallbacks[0]['Cause'] ?? null, $fallbacks[0]['Reason'] ?? null]);
     }
 
     public function testLabeledWriteIncrementalLabelFailureFallsBackToFullRebuildAndKeepsReadModelHealthy(): void

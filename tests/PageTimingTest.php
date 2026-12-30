@@ -178,6 +178,32 @@ final class PageTimingTest
         assertTrue(!RebuildLog::unplanned(['Event' => 'finished', 'Reason' => 'write_refresh']));
     }
 
+    public function testAWriteFallbackIsLoggedAndCountedByReason(): void
+    {
+        $log = new RebuildLog(self::temporaryRoot() . '/post_index.sqlite3');
+        assertSame(['builds' => [], 'fallbacks' => []], $log->countsByReason(0));
+
+        $log->fallback('post update', 'not_current', 'stale marker present');
+        $log->started('write_refresh', '/x/post_index.sqlite3', false);
+        $log->finished('write_refresh', '/x/post_index.sqlite3', 1200.0);
+        $log->fallback('post update', 'not_current', 'stale marker present');
+        $log->started('write_refresh', '/x/post_index.sqlite3', false);
+        $log->fallback('post reaction update', 'update_failed', "a long\nmessage");
+        $log->started('task_queue', '/x/post_index.sqlite3.candidate', true);
+
+        $entry = $log->entries(1)[0];
+        assertSame(['started', 'task_queue'], [$entry['Event'], $entry['Reason']]);
+        $fallback = $log->entries(2)[1];
+        assertSame(['fallback', 'post reaction update', 'update_failed', 'a long message'], [$fallback['Event'], $fallback['Update'], $fallback['Cause'], $fallback['Reason']]);
+        assertTrue(RebuildLog::unplanned($fallback));
+
+        assertSame([
+            'builds' => ['write_refresh' => 2, 'task_queue' => 1],
+            'fallbacks' => ['post update · not current' => 2, 'post reaction update · update failed' => 1],
+        ], $log->countsByReason(time() - 60));
+        assertSame(['builds' => [], 'fallbacks' => []], $log->countsByReason(time() + 60), 'nothing newer than the cut');
+    }
+
     public function testBuilderLogsStartAndFinish(): void
     {
         $root = self::temporaryRoot();

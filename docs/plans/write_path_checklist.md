@@ -6,7 +6,7 @@ This is one Railspike cycle run as an experiment at estimate 3.00 ([Step 1](./wr
 
 ## Resume here
 
-Next: Step 3 approved 2026-12-30 UTC. PR 1 (Stages 1 and 2) on branch `feat/write-path-1-host-check`. On `main`; no feature branch yet. Last session: 2026-12-30 UTC.
+Next: PR 1 (Stages 1 and 2) is open from `feat/write-path-1-host-check`. Waiting for the maintainer to merge it, deploy, and run the host check on zenmemes.com (Tools → System status → Host → Check, or `./v3 host check --url=https://zenmemes.com`). Then PR 2 (Stage 3) starts on a new branch from `main`; read a day of "Full rebuilds, 7 days" first if there is one. On `main`; no feature branch yet. Last session: 2026-12-30 UTC.
 
 ## Rules of the experiment
 
@@ -17,7 +17,7 @@ Next: Step 3 approved 2026-12-30 UTC. PR 1 (Stages 1 and 2) on branch `feat/writ
 
 ## PRs and stages
 
-- [ ] **PR 1** (0.40): Stage 1 host check; Stage 2 rebuild reasons and counts. The rebuild log (`read_model_rebuilds.txt`) already exists.
+- [ ] **PR 1** (0.40; built 2026-12-30, acceptance on zenmemes.com pending): Stage 1 host check; Stage 2 rebuild reasons and counts. The rebuild log (`read_model_rebuilds.txt`) already exists.
 - [ ] **PR 2** (0.60): Stage 3 no rebuild inside a write.
 - [ ] **PR 3** (0.70): Stage 4 targeted updates for the paths that always rebuild.
 - [ ] **PR 4** (0.80): Stage 5 spool for signed likes; Stage 6 pending display and late refusal.
