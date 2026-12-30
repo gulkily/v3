@@ -9,6 +9,7 @@ workflow meaning. Missing steps are not reconstructed. Standalone assessments,
 checklists, and proposals remain at the top level or in the collections below.
 
 ## Awaiting review before merge
+- ["Did you mean" knows other words for a command](cli_hint_synonyms/cli_hint_synonyms_one_shot.md) — one-shot, 2026-12-30: `./v3 retract` (and `remove`, `rm`, `delete`) lists `delete-thread` and `delete-record`; part of a command name also matches. No storage changes.
 - [Write path: accept now, index later](write_path/write_path_step2_feature_description.md) — staged experiment at 3.00, tracked in the [write path checklist](write_path_checklist.md): Step 1 approved 2026-12-30 (Option A as revised: five stages, one PR each, stop-and-split rule); Step 2 awaiting approval. No read-model storage changes; private spool folder and rebuild log.
 - [Search the backlog](backlog_search/backlog_search_one_shot.md) — one-shot, 2026-12-30: built, awaiting merge. A search box on `/backlog` keeps the items that contain every word typed; `/backlog.txt?q=` and `./v3 feedback list --q=` give the same list (PF-20261229-F04). No storage changes.
 - [The browser's note decides whether a name may attach images](image_allowed_note/image_allowed_note_one_shot.md) — one-shot, 2026-12-29: built, awaiting merge. No request to the server about a name the browser has noted as allowed; a refused upload ends the note. No storage changes.
