@@ -18,3 +18,21 @@
 ### Inapplicable instructions
 
 - `step1_solution_assessment.md`, Next ("/new or /clear" reminder): this project commits drafts to main and continues in the same chat. Not used.
+
+## 2026-12-30 UTC — Step 2
+
+*— Claude · 2026-12-30 UTC · Model: claude-fable-5-2*
+
+### Necessary/useful instructions
+
+- `step2_feature_description.md`, Shared component inventory: found that `post_card.php` already has an after-body byline place and that `browser_signing.js` copies the server's byline, so no second renderer is needed. Retain.
+- `step2_feature_description.md`, Risks ("earliest validation, mitigation before Step 3"): surfaced the merged-run case, which the Step 1 discussion missed. Retain.
+- `step2_feature_description.md`, Known user or environment: named the iPhone SE check. Retain.
+
+### Redundant/unnecessary instructions
+
+- `RAILSPIKE.md`, Approval commit gate ("host feature branch"): this project commits plans on main. Same finding as `pollyanna_messages`. Clarify.
+
+### Uncertain assessments
+
+- Step 1 was approved with its open questions unanswered. No instruction says whether Step 2 may carry them as stated assumptions. I did so and labeled them. Suggest a line in `step1_solution_assessment.md`, Next.
