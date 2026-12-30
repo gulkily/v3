@@ -11,7 +11,7 @@ final class BacklogText
 {
     /**
      * @param list<FeedbackItem> $items already selected and sorted
-     * @param array{sort: string, order: string, show: string, kind: string} $words
+     * @param array{sort: string, order: string, show: string, kind: string, q?: string} $words
      * @param array<string, array<string, mixed>>|null $claims BacklogClaims::fromPosts(), or null on a site with no claims thread, which prints exactly what it printed before claims existed
      */
     public static function render(array $items, array $words, string $version, ?array $claims = null): string
@@ -21,6 +21,8 @@ final class BacklogText
             'Order: ' . $words['order'],
             'Show: ' . $words['show'],
             'Kind: ' . $words['kind'],
+            // Only when given, so a list without a search prints what it printed before search existed.
+            ...(($words['q'] ?? '') === '' ? [] : ['Search: ' . $words['q']]),
             'Count: ' . count($items),
             'Version: ' . substr($version, 0, 12),
             'Start-Address: /backlog/start.txt?items=<ID>,<ID>',

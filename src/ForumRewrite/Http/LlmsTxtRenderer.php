@@ -224,7 +224,7 @@ final class LlmsTxtRenderer
             '- [Agent API reference](' . self::REFERENCE_PATH . ') (raw Markdown: ' . self::REFERENCE_RAW_PATH . ')',
             '- [Documentation](/docs/)',
             '- [Thread catalog](/discover.txt): threads worth reading, with title, opening words, tags, replies and score; show=all lists every thread, tag=<tag> one tag',
-            ...($this->flags->isEnabled(FeatureFlagRegistry::BACKLOG_ENABLED) ? ['- [Backlog](/backlog.txt): open work items for this software, with sort, order, show and kind words; /backlog/start.txt?items=<ID>,<ID> returns the prompt that starts work on them; /backlog/<ID>.txt returns one item\'s file; /backlog/plans.txt lists Railspike plans not yet finished, oldest first' . (\ForumRewrite\SiteProfileRegistry::backlogClaimsThread() !== null ? '; /backlog/claims.txt?items=<ID>,<ID> says who holds them' : '')] : []),
+            ...($this->flags->isEnabled(FeatureFlagRegistry::BACKLOG_ENABLED) ? ['- [Backlog](/backlog.txt): open work items for this software, with sort, order, show and kind words and q=<words> to keep items containing every word; /backlog/start.txt?items=<ID>,<ID> returns the prompt that starts work on them; /backlog/<ID>.txt returns one item\'s file; /backlog/plans.txt lists Railspike plans not yet finished, oldest first' . (\ForumRewrite\SiteProfileRegistry::backlogClaimsThread() !== null ? '; /backlog/claims.txt?items=<ID>,<ID> says who holds them' : '')] : []),
             ...($this->sourceRepositoryUrl === null ? [] : ['- [Source code](' . $this->sourceRepositoryUrl . ')']),
         ];
 

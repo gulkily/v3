@@ -21,6 +21,7 @@ Where items came from and what is not yet folded in: [history](HISTORY.md).
 | [PF-20261226-F02](items/PF-20261226-F02.txt) | A discussion page for each toy | blocked | deployed | — | — | 1 |
 | [PF-20261227-F03](items/PF-20261227-F03.txt) | Loading indicator also shows when a form is submitted | blocked | deployed | — | — | 1 |
 | [PF-20261228-F01](items/PF-20261228-F01.txt) | Post menu format choice says Formatted | blocked | deployed | — | — | 1 |
+| [PF-20261229-F04](items/PF-20261229-F04.txt) | Search the backlog | blocked | locally-verified | — | — | 1 |
 | [PF-20261104-F03](items/PF-20261104-F03.txt) | Explain System State READY | planned | unknown | 0.05 | 0.05 | 1 |
 | [PF-20261124-F01](items/PF-20261124-F01.txt) | Quill confirms a key's private access | planned | unknown | 0.20 | 0.15 | 0 |
 | [PF-20261130-F14](items/PF-20261130-F14.txt) | Open Door: embassy-like help points on a v3 instance | planned | unknown | — | — | 0 |
@@ -343,7 +344,6 @@ Where items came from and what is not yet folded in: [history](HISTORY.md).
 | [PF-20261229-F01](items/PF-20261229-F01.txt) | Tags box takes focus when opened | untriaged | unknown | — | — | 1 |
 | [PF-20261229-F02](items/PF-20261229-F02.txt) | Activity drawer updates in place after a like | untriaged | unknown | — | — | 1 |
 | [PF-20261229-F03](items/PF-20261229-F03.txt) | A page to try the browser's dialogs and input types | untriaged | unknown | — | — | 1 |
-| [PF-20261229-F04](items/PF-20261229-F04.txt) | Search the backlog | untriaged | unknown | — | — | 1 |
 | [PF-20261229-F05](items/PF-20261229-F05.txt) | A toy's write panel hands the message to the Outbox and closes | untriaged | unknown | — | — | 1 |
 
 ## Bugs

@@ -9,6 +9,13 @@
 <?php endif; ?>
   <article class="card backlog-card">
   <?= $partial('partials/backlog_views.php', ['current' => '/backlog']) ?>
+  <form class="board-toolbar backlog-search" action="/backlog" method="get" role="search">
+<?php foreach ($backlogSearchKeep as $name => $value): ?>
+    <input type="hidden" name="<?= $e($name) ?>" value="<?= $e($value) ?>">
+<?php endforeach; ?>
+    <input type="search" class="board-toolbar__search" name="q" value="<?= $e($backlogSearch) ?>" placeholder="Search" aria-label="Search the backlog" autocomplete="off" spellcheck="false">
+    <button type="submit">Search</button>
+  </form>
   <div class="backlog-controls">
     <?= $partial('partials/backlog_links.php', ['label' => 'Sort by', 'options' => $backlogSortOptions]) ?>
     <?= $partial('partials/backlog_links.php', ['label' => 'Show', 'options' => $backlogShowOptions]) ?>

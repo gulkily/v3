@@ -164,6 +164,33 @@ final class BacklogPageTest
         });
     }
 
+    public function testSearchBoxKeepsTheOtherWordsAndLinksKeepTheSearch(): void
+    {
+        $this->withSite(true, function (Application $application): void {
+            $html = $this->render($application, '/backlog');
+            assertStringContains('<form class="board-toolbar backlog-search" action="/backlog" method="get" role="search">', $html);
+            assertStringContains('name="q" value=""', $html);
+            assertStringNotContains('type="hidden" name="sort"', $html, 'Words at their default are not carried.');
+
+            $items = BacklogPageController::load(dirname(__DIR__));
+            $open = FeedbackBacklog::select($items, 'open', 'all');
+            $target = $open[0];
+            $found = $this->render($application, '/backlog?show=open&sort=entered&q=' . rawurlencode(strtolower($target->id())));
+            assertSame(1, substr_count($found, 'class="backlog-row"'), 'An ID finds its one item.');
+            assertStringContains('>' . htmlspecialchars($target->header('Title'), ENT_QUOTES) . '</label>', $found);
+            assertStringContains('1 of ' . count($open) . ' open', $found);
+            assertStringContains('<input type="hidden" name="sort" value="entered">', $found);
+            assertStringContains('<input type="hidden" name="show" value="open">', $found);
+            assertStringContains('href="/backlog?sort=entered&amp;show=open&amp;kind=bug&amp;q=' . rawurlencode(strtolower($target->id())) . '"', $found, 'Filter links keep the search.');
+            assertStringContains('href="/backlog.txt?sort=entered&amp;show=open&amp;q=', $found);
+
+            $escaped = $this->render($application, '/backlog?q=' . rawurlencode('<b>zzqx'));
+            assertStringContains('value="&lt;b&gt;zzqx"', $escaped);
+            assertStringNotContains('<b>zzqx', $escaped);
+            assertStringContains('Nothing here.', $escaped);
+        });
+    }
+
     public function testUnknownWordsFallBackWithANotice(): void
     {
         $this->withSite(true, function (Application $application): void {
@@ -300,7 +327,7 @@ final class BacklogPageTest
     {
         $this->withSite(true, function (Application $application): void {
             $v3 = 'cd ' . escapeshellarg(dirname(__DIR__)) . ' && ./v3 feedback ';
-            foreach ([['', ''], ['?sort=effort&kind=bug', '--sort=effort --kind=bug'], ['?sort=entered&order=oldest&show=waiting', '--sort=entered --order=oldest --show=waiting']] as [$query, $options]) {
+            foreach ([['', ''], ['?sort=effort&kind=bug', '--sort=effort --kind=bug'], ['?sort=entered&order=oldest&show=waiting', '--sort=entered --order=oldest --show=waiting'], ['?show=open&q=calendar%20view', '--show=open --q="calendar view"']] as [$query, $options]) {
                 $command = (string) shell_exec($v3 . 'list ' . $options . ' 2>/dev/null');
                 assertTrue(str_starts_with($command, 'Sort: '));
                 assertSame($command, $this->raw($application, '/backlog.txt' . $query), 'Same list for: ' . $query);

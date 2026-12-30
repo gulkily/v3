@@ -10,7 +10,7 @@ Extended estimates: disabled
 
 **Cycle estimate: 0.20**
 
-Status: planned on `feat/backlog-search`; next: build.
+Status: built and verified on `feat/backlog-search`; next: the maintainer's word on merge and deploy.
 
 Storage changes: none. The backlog reads item files from the checkout; nothing is added to the read model.
 
@@ -44,6 +44,8 @@ Not included: search on `/backlog/board` and `/backlog/plans` (follow-ups if wan
 | `src/ForumRewrite/Feedback/BacklogText.php` | `Search:` line when a word is given |
 | `scripts/feedback.php` | `--q=` on `list` |
 | `src/ForumRewrite/Http/LlmsTxtRenderer.php` | The Backlog line names the search word |
+| `public/assets/backlog.css` | Room under the form and a narrower field (added while building, see below) |
+| `docs/concepts/backlog_view.md`, `docs/reference/agent_api.md`, `docs/reference/v3_cli.md` | The new word (added while building) |
 | `tests/FeedbackBacklogTest.php`, `tests/BacklogPageTest.php` | Cases for the filter, the address and the text |
 
 Considered: filtering in the browser like the Users page (`data-users-search`). Rejected: it would not work without scripts and would give agents nothing in `/backlog.txt`.
@@ -58,22 +60,35 @@ Considered: filtering in the browser like the Users page (`data-users-search`). 
 
 From Tools → Backlog: type `calendar`, press Enter, and only calendar items remain, with `?q=calendar` in the address; a Sort or Show link keeps it; clearing the box and searching shows the full list. `/backlog.txt?q=calendar` and `./v3 feedback list --q=calendar` list the same IDs. With scripts off the form still works. PF-20261229-F04 updated.
 
-Concepts touched: none.
+Concepts touched: [backlog view](../../concepts/backlog_view.md) (words in the address).
 
 ## Verification plan
 
 `./v3 test --smoke FeedbackBacklogTest BacklogPageTest`, plus a look at the page in a local server at 375 and 1280 px in the default theme, Word97 and Midnight. Pending: production.
 
-Starting revision: `a6035f9cb` on `main`.
+Starting revision: `a6035f9cb` on `main`. Planning commit: `646f884`.
 
 ## Execution history
 
+- **Found while building:** Word97 and Midnight draw `.board-toolbar` as a framed toolbar with a 6 px drop shadow. Under the tab row the shadow touched the Sort links, and at 375 px in Midnight the Search button wrapped under the field. `backlog.css` adds 0.5rem below the form and a narrower field basis (8rem) on this page only; the shared toolbar rule is unchanged.
+- **Added while building:** the reference pages (`agent_api.md`, `v3_cli.md`) and the backlog view concept list the URL words, so they name `q` too.
+- **Not changed:** `/backlog/board` and `/backlog/plans` take no search word; the board's word filter ignores `q`.
+
 ## Verification
 
+- `./v3 test --smoke FeedbackBacklogTest BacklogPageTest`: 572 run, 572 passed. The full suite was not run.
+- `node tests/browser/backlog.mjs` in Chromium 1243 (headless): all passed, including the new search case with and without scripts (Enter, a filter link keeping the word, an empty search) and the 460 theme, width and script cases without sideways overflow. Screenshots looked at: Gloss, Word97 and Midnight at 375 px, Word97 at 1280 px.
+- `./v3 feedback list --q="calendar week"` and `--show=open --q=calendar` by hand; `testTextRoutesGiveTheSameBytesAsTheCommands` now also compares `/backlog.txt?show=open&q=calendar%20view` with the command.
+- Not checked: Firefox and WebKit; a real phone; production.
+
 ## Final review
+
+Diff read for duplication and scope: the filter lives once in `FeedbackBacklog` and serves the page, the text route and the command; the form reuses the board search markup and styles. No storage change. Completion commit: pending. PR: pending.
 
 ## Study history
 
 2026-12-30: intake and plan handoff **0.20**, scope v1, starting revision `a6035f9cb`, R1/P2. Single exposed Claude rater: the source was read before rating, so a pristine intake is missing.
+
+2026-12-30: closeout **0.20**, scope v1, unchanged. Maintainer acceptance pending.
 
 *— Claude · 2026-12-30 UTC · Model: claude-opus-5-5*

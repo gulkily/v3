@@ -107,6 +107,27 @@ final class FeedbackBacklogTest
         assertSame(['F01', 'B01', 'F02', 'F04'], $this->ids(FeedbackBacklog::select($items, 'open', 'all')));
     }
 
+    public function testSearchKeepsItemsContainingEveryWord(): void
+    {
+        $items = [
+            new FeedbackItem('/tmp/F01.txt', ['ID' => 'PF-20261101-F01', 'Title' => 'Calendar week view', 'Kind' => 'feature', 'Workflow' => 'untriaged', 'Created' => '2026-11-01'], [], '', ['Request' => 'Show three weeks.']),
+            new FeedbackItem('/tmp/F02.txt', ['ID' => 'PF-20261101-F02', 'Title' => 'Recurring events', 'Kind' => 'feature', 'Workflow' => 'untriaged', 'Created' => '2026-11-01'], [], '', ['Notes' => '2026-11-02: the CALENDAR needs this.']),
+            new FeedbackItem('/tmp/B01.txt', ['ID' => 'PF-20261101-B01', 'Title' => 'Theme menu', 'Kind' => 'bug', 'Workflow' => 'untriaged', 'Created' => '2026-11-01'], [], '', []),
+        ];
+
+        assertSame(['PF-20261101-F01', 'PF-20261101-F02'], $this->ids(FeedbackBacklog::select($items, 'can-start', 'all', 'calendar')), 'Title or any section, case ignored.');
+        assertSame(['PF-20261101-F01'], $this->ids(FeedbackBacklog::select($items, 'can-start', 'all', 'Calendar weeks')), 'Every word must be there.');
+        assertSame(['PF-20261101-B01'], $this->ids(FeedbackBacklog::select($items, 'can-start', 'all', 'b01')), 'The ID counts.');
+        assertSame([], FeedbackBacklog::select($items, 'can-start', 'bug', 'calendar'), 'The other filters still apply.');
+        assertSame(3, count(FeedbackBacklog::select($items, 'can-start', 'all', '')));
+
+        $words = FeedbackBacklog::words(['q' => "  calendar \t week  "]);
+        assertSame('calendar week', $words['q']);
+        assertSame([], $words['unknown']);
+        assertSame('', FeedbackBacklog::words(['q' => ['x']])['q']);
+        assertSame(FeedbackBacklog::SEARCH_MAX, mb_strlen(FeedbackBacklog::words(['q' => str_repeat('é', 300)])['q']));
+    }
+
     public function testUnknownWordsFallBackAndAreNamed(): void
     {
         $words = FeedbackBacklog::words(['sort' => 'effort', 'order' => 'sideways', 'show' => ['x'], 'kind' => 'bug', 'page' => '2']);
