@@ -4,7 +4,7 @@ Debug mode: enabled
 Effort study: railspike-effort / `v3/speaker_byline` ([ledger](../effort_ledger/speaker_byline.md)), standing enrollment P2
 Extended estimates: enabled
 **Cycle estimate: 0.35** (Step 1: 0.30)
-Status: awaiting approval
+Status: approved 2026-12-30 ("approved step 2"); the four assumptions stand as written
 Feedback item: none found in `docs/feedback/items/`
 Storage changes: none.
 
