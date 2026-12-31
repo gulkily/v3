@@ -1035,6 +1035,23 @@ check its author, its tags and the listing it should appear in (for a prompt,
 Sign tag votes by sending `canonical_record` and `detached_signature` to the
 same tag route.
 
+
+## Pollyanna messages
+
+When the instance has `FORUM_POLLYANNA_MESSAGES_ENABLED` on, `POST /api/create_pollyanna_post` takes one field, `text`: one clearsigned Pollyanna message, or one armored public key block. No sign-in and no v3 key are needed; the message's own signature names its author.
+
+```sh
+curl --fail-with-body --data-urlencode text@pollyanna_key.asc https://forum.example/api/create_pollyanna_post
+curl --fail-with-body --data-urlencode text@pollyanna_message.txt https://forum.example/api/create_pollyanna_post
+```
+
+- A key returns `kind=key`, `identity_id`, `username`, `key_id` and `released` (post IDs of waiting messages it just posted). The identity starts unapproved.
+- A message whose key is on the site returns `kind=message`, `post_id` and `thread_id`. Sending the same message again returns the same post with `replayed=true`.
+- A message whose key is not on the site returns HTTP 202 with `status=held` and the `key_id` it waits for. Send that key and the message is posted.
+- A changed message, a wrong key, or text the site's rules would alter returns HTTP 400 with the reason in `error`.
+
+The stored format and the verification rule are in [Pollyanna message v1](../specs/pollyanna_message_v1.md).
+
 ## Retries
 
 The prepared text-post flow is not idempotent. Unlike `create_signed_post`, if `create_prepared_post` fails or times out:

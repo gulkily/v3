@@ -80,3 +80,14 @@ One commit covers three stages. They share one method chain in `LocalWriteServic
 - Notes: only the New thread composer takes the paste. A reply form signs it as an ordinary reply.
 
 *— Claude · 2026-12-31 UTC · Model: claude-fable-5-2*
+
+## Stage 7 - Documentation
+
+**Original estimate: 0.05**
+**Retrospective: 0.05**
+
+- Changes: `docs/concepts/pollyanna_message.md`, `docs/specs/pollyanna_message_v1.md`, a section in `docs/reference/agent_api.md`, a line in `docs/reference/openpgp.md`, a section in `docs/specs/canonical_post_record_v1.md`, a flag-dependent line in `/llms.txt`, and the plan index.
+- Verification: `./v3 test LlmsTxtRendererTest ApiRouteCatalogTest PlatformDocsCatalogTest`: passed. Source paths in the concept entry resolve.
+- Notes: the concept entries for signed post bundle, public key publication and shared composer were not edited; the new entry links to the code they describe.
+
+*— Claude · 2026-12-31 UTC · Model: claude-fable-5-2*
