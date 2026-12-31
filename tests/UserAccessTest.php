@@ -31,6 +31,10 @@ final class UserAccessTest
             assertStringContains('Account key history', $this->render($root, $db, '/forte/user/' . $name));
             assertStringContains('Account not found', $this->render($root, $db, '/tools/user-access/accounts/missing'));
             assertSame(404, http_response_code());
+            // The Forte preview is one element, so the reader replaces all of it and the link shows once.
+            $detail = json_decode($this->render($root, $db, '/api/forte_user_detail?username_token=' . rawurlencode($name)), true, 512, JSON_THROW_ON_ERROR);
+            assertSame(1, substr_count($detail['html'], 'Account key history'));
+            assertSame('</article>', substr(rtrim($detail['html']), -10));
         });
     }
 

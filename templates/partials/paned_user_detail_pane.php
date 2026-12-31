@@ -41,7 +41,6 @@
 <?php endforeach; ?>
 <?php endif; ?>
     <p class="paned-standalone-back"><a href="/forte/user/<?= $e($usernameToken) ?>">View full profile</a></p>
+    <p><a href="/forte/user/<?= $e($usernameToken) ?>#account-keys">Account key history</a></p>
   </div>
 </article>
-
-<p><a href="/forte/user/<?= $e($usernameToken) ?>#account-keys">Account key history</a></p>

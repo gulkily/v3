@@ -37,3 +37,15 @@ Thread order and list length in the same pane (separate one-shots). Toolbar, fil
 Concepts touched: Forte users view (user detail pane). No inventory change proposed.
 
 *— Claude · 2026-12-31 UTC · Model: claude-fable-5-2*
+
+Planning commit: 4258970eba4b2a201024c4fac21dafeb7778b4c1
+
+## Verification and outcome (2026-12-31)
+
+- Changed: the link moved inside the article body in `templates/partials/paned_user_detail_pane.php`; one assertion block added to `UserAccessTest::testToolsAccountHistoryAndForteDefaults`.
+- Passed: `./v3 test --smoke UserAccessTest`, 541 run, 541 passed. The full suite was not run.
+- Passed: the fragment has one renderer (`ForteContentAndUserDetailApiController::userDetail()`); the pending-user fragment never had the link.
+- Pending: no browser check was made in this workspace. The reported condition (select several users in turn at `/forte/users/`) needs a look on zenmemes.com after deploy.
+- Execution entry estimate reaffirmed at 0.02. Closeout retrospective: **0.02**. No scope changes. Maintainer judgment pending.
+
+*— Claude · 2026-12-31 UTC · Model: claude-fable-5-2*
