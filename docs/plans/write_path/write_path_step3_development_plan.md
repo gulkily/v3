@@ -10,7 +10,7 @@ Extended estimates: enabled
 Storage changes: none in the read model. New private files outside the records tree and every export: a spool folder and a host-check result file. The rebuild log already exists (see the correction below), so no new log file.
 Feedback: PF-20261111-B07, PF-20261021-B04, PF-20261226-B01, PF-20261229-B05
 Epic record: [Write path checklist](../write_path_checklist.md)
-Status: Step 3 written 2026-12-30 UTC; awaiting approval
+Status: approved 2026-12-30 UTC ("approved step 3"). Open questions 1, 2 and 5 approved as written; 3 pinned, not decided; 4 agreed.
 
 Approved scope: [Step 2](./write_path_step2_feature_description.md) (maintainer, 2026-12-30: "approved step 2"; approval commit `5b24dee`).
 
