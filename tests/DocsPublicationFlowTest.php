@@ -224,7 +224,7 @@ final class DocsPublicationFlowTest
     private function trapDocsBulkWork(ImportTestWorkspace $w, string $project): void
     {
         foreach (['DocsPublication.php' => 'public function inputSignature(): string',
-            'PlatformDocsCatalog.php' => 'public static function inventory(string $projectRoot, bool $fresh = false): array'] as $file => $signature) {
+            'PlatformDocsCatalog.php' => 'public static function inventory(string $projectRoot, bool $fresh = false, bool $contents = true): array'] as $file => $signature) {
             $path = $project . '/src/ForumRewrite/Docs/' . $file;
             $source = file_get_contents($path);
             $needle = $signature . "\n    {";

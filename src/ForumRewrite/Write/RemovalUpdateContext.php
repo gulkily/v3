@@ -17,17 +17,19 @@ use PDOException;
 final class RemovalUpdateContext
 {
     /**
+     * @param bool $whileWaiting the read model is marked stale and waits for a worker's build:
+     *        only ask whether it holds the post, so the post can be hidden in it meanwhile
      * @return array{thread_id: string, tags: list<string>, profile_slug: ?string}|null null when
-     *         only a full rebuild is safe
+     *         the post cannot be updated alone
      */
-    public static function forPost(string $root, string $database, string $id): ?array
+    public static function forPost(string $root, string $database, string $id, bool $whileWaiting = false): ?array
     {
-        if (!is_file($database) || (new ReadModelStaleMarker($database))->exists()) return null;
+        if (!is_file($database) || (!$whileWaiting && (new ReadModelStaleMarker($database))->exists())) return null;
         try {
             $pdo = new PDO('sqlite:' . $database, null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
             $metadata = $pdo->query('SELECT key, value FROM metadata')->fetchAll(PDO::FETCH_KEY_PAIR);
             if (!ReadModelMetadata::hasExpectedSchemaIdentity($metadata)
-                || ($metadata['repository_head'] ?? null) !== ReadModelMetadata::repositoryHead($root)) return null;
+                || (!$whileWaiting && ($metadata['repository_head'] ?? null) !== ReadModelMetadata::repositoryHead($root))) return null;
             $post = $pdo->prepare('SELECT thread_id, author_profile_slug FROM posts WHERE post_id = ?');
             $post->execute([$id]);
             $row = $post->fetch(PDO::FETCH_ASSOC);
