@@ -5069,17 +5069,22 @@ class LocalWriteService
     private function withTimedWriteLock(callable $callback, bool $refreshThreadPage = false): array
     {
         $this->readModelUpdatePending = false;
-        $locked = $this->executionLock()->withExclusiveLockTimed(function () use ($callback): array {
+        $pendingWrites = new PendingWriteUpdate($this->repositoryRoot, $this->databasePath);
+        $caughtUp = null;
+        $locked = $this->executionLock()->withExclusiveLockTimed(function () use ($callback, $pendingWrites, &$caughtUp): array {
             // Earlier writes that left their update to a worker: catch up first when their
             // files allow it, so this write reads and updates a current read model.
             if ($this->staleMarker()->exists()) {
-                (new PendingWriteUpdate($this->repositoryRoot, $this->databasePath))->catchUp();
+                $pending = $pendingWrites->pending();
+                $caughtUp = $pendingWrites->catchUp(null, false) ? $pending : null;
             }
             (new SignedPostTransaction($this->repositoryRoot))->recover();
             $this->recoverSignedReactionWrites();
             return \ForumRewrite\Support\PublicationLock::withLock($this->repositoryRoot,$callback);
         });
         $result = $locked['result'];
+        // After the lock, so other writers are not held up: pages saved while it was behind.
+        $pendingWrites->refreshPages($caughtUp);
         if ($this->readModelUpdatePending) {
             $result['read_model_update'] = 'pending';
         }

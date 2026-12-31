@@ -66,8 +66,10 @@ final class PendingWriteUpdate
      * there is no such marker or the changes need a full build (the marker then stays).
      *
      * @param (\Closure(string): void)|null $report
+     * @param bool $refreshPages false when the caller calls {@see self::refreshPages()} itself,
+     *        after it has released the lock
      */
-    public function catchUp(?\Closure $report = null): bool
+    public function catchUp(?\Closure $report = null, bool $refreshPages = true): bool
     {
         $marker = new ReadModelStaleMarker($this->databasePath);
         $pending = $this->pending();
@@ -95,7 +97,9 @@ final class PendingWriteUpdate
         }
         $marker->clear();
         $log->caughtUp(true, $result->commits, $milliseconds);
-        $this->refreshPages($pending);
+        if ($refreshPages) {
+            $this->refreshPages($pending);
+        }
 
         return true;
     }

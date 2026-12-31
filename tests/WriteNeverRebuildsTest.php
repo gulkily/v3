@@ -72,6 +72,8 @@ final class WriteNeverRebuildsTest
         $this->withSite(function (string $root, string $db, string $artifacts): void {
             $thread = $this->writerThatCannotUpdate($root, $db, $artifacts)->createThread(['board_tags' => 'general', 'subject' => 'Left behind', 'body' => 'Body']);
             $builds = $this->events($db, 'started');
+            @mkdir($artifacts . '/threads', 0777, true);
+            file_put_contents($artifacts . '/threads/saved.html', 'saved before the catch-up');
 
             $result = (new LocalWriteService($root, $db, $artifacts, new CanonicalRecordRepository($root)))
                 ->createReply(['thread_id' => $thread['thread_id'], 'parent_id' => $thread['thread_id'], 'board_tags' => 'general', 'body' => 'Second write']);
@@ -79,6 +81,7 @@ final class WriteNeverRebuildsTest
             assertSame(false, isset($result['read_model_update']));
             assertSame(true, isset($result['timings']['read_model_incremental_update']));
             assertSame(false, (new ReadModelStaleMarker($db))->exists());
+            assertSame(false, is_file($artifacts . '/threads/saved.html'), 'pages saved while it was behind are cleared');
             assertSame(1, $this->events($db, 'caught_up'));
             assertSame($builds, $this->events($db, 'started'));
             $this->assertEqualsAFreshBuild($root, $db);
