@@ -4,6 +4,12 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 COMMAND="${1:-}"
 
+# A thread or reply ID where the command goes (thread-20261119204718-feb832b1):
+# list what can be done with it. No command name has a 14-digit time in it.
+if [[ "${COMMAND}" =~ ^[A-Za-z0-9][A-Za-z0-9._-]*-[0-9]{14}-[A-Za-z0-9]+$ ]]; then
+  exec php "${ROOT}/scripts/id_actions.php" "$@"
+fi
+
 print_usage() {
   cat <<'EOF'
 Usage:
@@ -16,10 +22,12 @@ Usage:
   ./v3 high-traffic enable|disable|status|restore|purge|prepare|refresh [/route/] [--json] (legacy alias)
   ./v3 tour refresh|status [--json]
   ./v3 wait-page refresh|status
+  ./v3 host check --url=<site address> [--timeout=SECONDS] | host status (what the host allows after a response; docs/reference/host_check.md)
   ./v3 static-page-serving cron|run [access.log] [--json]
   ./v3 high-traffic cron|run [access.log] [--json] (legacy alias)
   ./v3 status [--summary] [--repository-root=/path/repository] [--database-path=/path/read-model.sqlite3] [--queue-database-path=/private/path/tasks.sqlite3] [--url=http://127.0.0.1:8000]
   ./v3 tui
+  ./v3 help [word ...] (with words: the commands whose usage or description has every word)
   ./v3 checkouts [overview|refresh|preview|apply|add|list|remove] [...options]
   ./v3 deploy [--check|--status] [--timeout=SECONDS]
   ./v3 feedback check|index [--dir=PATH] (feedback items; docs/specs/feedback_item_record_v1.md)
@@ -40,6 +48,7 @@ Usage:
   ./v3 images verify|restore <images.tar> <repository_root> <database_path> [--image-root=/private/images]
   ./v3 import-repository <archive.tar.gz> [repository_root] [database_path] [artifact_root] [--dry-run] [--no-commit]
   ./v3 thread-attributes <thread_id_or_record> [repository_root] [database_path]
+  ./v3 <post-id> [repository_root] (a thread or reply ID: what it is and the commands that take it; changes nothing)
   ./v3 delete-record <record_path_or_id> [repository_root] [database_path] [artifact_root] [--inspect] [--repair-labels --resolve-label=<id>] [--json] [-q]
   ./v3 delete-thread <thread-id> [repository_root] [database_path] [artifact_root] [--inspect] [--json] [-q]
   ./v3 unicode-risk-backfill [repository_root] [database_path] [--with-llm]
@@ -64,7 +73,7 @@ Usage:
   ./v3 agent-reply test [--timeout=30]
   ./v3 agent-reply test-local
   ./v3 agent-reply format-readiness [--repository-root=/path/repository] [--json]
-  ./v3 retraction-sweep preview|status|run [--limit=250] [--repository-root=/path/repository]
+  ./v3 retraction-sweep preview|status|run [--limit=250] [--repository-root=/path/repository] (cleans saved copies of removed posts; to remove a post: delete-thread, delete-record)
   ./v3 bake-timestamps preview|run [--repository-root=/path/repository] [--json]
   ./v3 purge-history preview|run [--yes] [--repository-root=/path/repository] [--database-path=/path/read-model.sqlite3] [--static-html-root=/path/static_html] [--json]
   ./v3 task-queue enqueue-retraction-sweep
@@ -136,6 +145,11 @@ usage_lines_for_command_name() {
 }
 
 if [[ -z "${COMMAND}" || "${COMMAND}" == "help" || "${COMMAND}" == "--help" || "${COMMAND}" == "-h" ]]; then
+  if [[ "${COMMAND}" == "help" && $# -gt 1 ]]; then
+    shift
+    print_usage | php "${ROOT}/scripts/help_search.php" "$@"
+    exit $?
+  fi
   print_usage
   if [[ -n "${COMMAND}" ]]; then
     exit 0
@@ -159,6 +173,10 @@ case "${COMMAND}" in
   wait-page)
     shift
     exec php "${ROOT}/scripts/wait_page.php" "$@"
+    ;;
+  host)
+    shift
+    exec php "${ROOT}/scripts/host_check.php" "$@"
     ;;
   retraction-sweep)
     shift

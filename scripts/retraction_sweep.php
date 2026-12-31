@@ -10,6 +10,10 @@ try {
     $command = $argv[1] ?? 'preview';
     if (in_array($command, ['--help', '-h', 'help'], true)) {
         echo "Usage: ./v3 retraction-sweep preview|run|status [--json] [--limit=250] [--repository-root=PATH] [--static-html-root=PATH] [--exchange-database-path=PATH] [--state-path=PATH]\n";
+        echo "\nCleans saved copies (pages, offline files, stored LLM exchanges) of posts that are already removed.\n"
+            . "It does not remove a post. To remove one now:\n"
+            . "  ./v3 delete-thread <thread-id>    a thread and its replies\n"
+            . "  ./v3 delete-record <post-id>      one post\n";
         exit(0);
     }
     $options = [];

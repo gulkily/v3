@@ -61,6 +61,25 @@ final class RetractionSweepTest
         assertSame(false,is_file($root . '/cli-state.json'));
     }
 
+    public function testHelpSaysTheSweepDoesNotRemoveAPostAndNamesTheCommandsThatDo(): void
+    {
+        foreach (['--help', '-h', 'help'] as $flag) {
+            $pipes = []; $p = proc_open([dirname(__DIR__) . '/v3', 'retraction-sweep', $flag], [1=>['pipe','w'],2=>['pipe','w']], $pipes);
+            $out=stream_get_contents($pipes[1]);$err=stream_get_contents($pipes[2]);fclose($pipes[1]);fclose($pipes[2]);
+            assertSame(0,proc_close($p),$err);
+            assertSame('',$err);
+            assertSame(0,strpos($out,'Usage: ./v3 retraction-sweep preview|run|status'));
+            assertStringContains('It does not remove a post.', $out);
+            assertStringContains('./v3 delete-thread <thread-id>', $out);
+            assertStringContains('./v3 delete-record <post-id>', $out);
+        }
+        // The root command list, where a search for "retract" lands, names them too.
+        $pipes = []; $p = proc_open([dirname(__DIR__) . '/v3', 'help'], [1=>['pipe','w'],2=>['pipe','w']], $pipes);
+        $list=stream_get_contents($pipes[1]);fclose($pipes[1]);fclose($pipes[2]);proc_close($p);
+        $line = implode("\n", preg_grep('/retraction-sweep preview/', explode("\n", $list)) ?: []);
+        assertStringContains('delete-thread', $line);
+    }
+
     public function testLocalResolutionDoesNotSweepButNewDeletionDoes(): void
     {
         [$root,$pdo] = $this->fixture();

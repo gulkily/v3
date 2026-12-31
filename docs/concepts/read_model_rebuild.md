@@ -21,3 +21,5 @@ Recent reader: Schema 42 adds posts_recent_idx for visible, non-retracted posts 
 Local capacity boundary: The [normal-entry study](../plans/application_capacity_study/capacity_report.txt) reproduces a 128 MiB parsing failure at 40000 synthetic 2 KiB-body records, while retaining the prior live candidate-based model. A smaller fixture rebuild/publication succeeds. This is local PHP 8.1 evidence; PHP 8.3 host recovery and other corpus shapes remain unverified.
 
 *— Codex · 2026-11-01 UTC*
+
+Write fallbacks (2026-12-30, [write path](../plans/write_path/write_path_step3_development_plan.md)): when a write gives up on its targeted update, the rebuild log gets a `fallback` entry with the update, the cause (`not_current`, `update_failed`, `no_targeted_path`) and the reason, just before the build's `started` entry. System status counts builds by reason and fallbacks by update and cause for the last 7 days (`RebuildLog::countsByReason()`).

@@ -17,23 +17,26 @@ Run by: a `./v3` command, another script or class, or "you" (run it by hand).
 | `suggest_approval_roots.php` | `./v3 approval suggest-roots` | Suggest which keys to seed as roots after an import without seeds |
 | `private_access_report.php` | `./v3 approval private-access-report` | List approved keys and whether each may read its account's private messages |
 | `archive_thread.php` | `./v3 archive-thread` | Archive one thread out of the live repository |
+| `id_actions.php` | `./v3 <post-id>` | Say what a thread or reply ID is and list the commands that take it |
 | `bake_legacy_timestamps.php` | `./v3 bake-timestamps` | Write explicit timestamps into legacy records |
 | `build_static_artifacts.php` | `./v3 build-static` | Build static HTML pages |
 | `refresh_static_shared_artifacts.php` | `./v3 build-static --shared-only` | Refresh only the shared static artifacts |
 | `checkouts.php` | `./v3 checkouts` | Manage several checkouts on one host |
 | `contacts.php` | `./v3 contacts` | Launch the private loopback Contacts app |
 | `dev_server.php` | `./v3 start` | Run the forum's PHP server with a readable request log |
-| `delete_record.php` | `./v3 delete-record` | Remove one record quickly ([progress output](../docs/concepts/operator_command_progress.md)) |
-| `delete_thread.php` | `./v3 delete-thread` | Remove a thread root and all its replies in one commit, with their images |
+| `delete_record.php` | `./v3 delete-record` | Delete (remove, retract) one record quickly ([progress output](../docs/concepts/operator_command_progress.md)) |
+| `delete_thread.php` | `./v3 delete-thread` | Delete (remove, retract) a thread root and all its replies in one commit, with their images |
 | `deploy.php` | `./v3 deploy` | Pull and deploy an update ([application update](../docs/concepts/application_update.md)) |
 | `docs.php` | `./v3 docs publish` | Publish the platform docs |
 | `fast_score.php` | `./v3 fast-score` | Fast post scoring status, audit and maintenance |
 | `feedback.php` | `./v3 feedback` | Check and index feedback items ([feedback items](../docs/concepts/feedback_items.md)) |
 | `plans.php` | `./v3 plans open` | List Railspike cycles with a Step 1–3 and no Step 4 summary or one-shot record ([plans index](../docs/plans/README.md)) |
 | `three_taps.php` | `./v3 three-taps` | List or create the Three Taps room threads ([Three Taps](../docs/plans/three_taps/three_taps_step3_development_plan.md)) |
+| `help_search.php` | `./v3 help <word>` | List the commands whose usage line or description has every word |
 | `high_traffic.php` | `./v3 static-page-serving` (alias: `./v3 high-traffic`) | Enable, inspect and refresh Static Page Serving |
 | `tour.php` | `./v3 tour` | Refresh and inspect the tour page snapshots |
 | `wait_page.php` | `./v3 wait-page` | Save the wait page in the site's layout, or check the saved one ([busy page](../docs/concepts/busy_page.md)) |
+| `host_check.php` | `./v3 host` | Ask a site what its host allows after a response, or print the saved result ([host check](../docs/reference/host_check.md)) |
 | `restore_images.php` | `./v3 images` | Check that every referenced image is present, or verify or restore an image backup |
 | `import_instance.php` | `./v3 import-instance` | Import content from another instance |
 | `import_repository_archive.php` | `./v3 import-repository` | Import a repository archive |

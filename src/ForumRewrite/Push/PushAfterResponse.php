@@ -44,8 +44,8 @@ final class PushAfterResponse
         if ($taskId === null) {
             return null;
         }
-        $finish ??= function_exists('fastcgi_finish_request') ? static fn (): bool => fastcgi_finish_request() : null;
-        if ($finish !== null && $finish()) {
+        $finish ??= \ForumRewrite\Host\AfterResponse::finish(...);
+        if ($finish()) {
             ignore_user_abort(true);
             if (function_exists('set_time_limit')) {
                 @set_time_limit(60);

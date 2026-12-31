@@ -1360,7 +1360,7 @@ class LocalWriteService
 
             $failedStep = null;
             if ($updateContext === null) {
-                $this->logRebuildFallback('retraction update', $this->readModelNotCurrentReason() ?? 'read model behind HEAD or post not in it');
+                $this->logRebuildFallback('retraction update', $this->readModelNotCurrentReason() ?? 'read model behind HEAD or post not in it', 'not_current');
             }
             $targetedTimings = $updateContext === null ? null : $this->applyRetractionToOnePost($postId, $commitSha);
             if ($targetedTimings !== null) {
@@ -1711,7 +1711,7 @@ class LocalWriteService
         try {
             $removal = \ForumRewrite\Canonical\AcceptedRemoval::read($this->repositoryRoot, $postId);
             if ($removal === null) {
-                $this->logRebuildFallback('retraction update', 'no accepted removal record');
+                $this->logRebuildFallback('retraction update', 'no accepted removal record', 'no_targeted_path');
                 return null;
             }
             $timings = (new IncrementalReadModelUpdater($this->databasePath, $this->repositoryRoot))
@@ -4187,7 +4187,7 @@ class LocalWriteService
     {
         $phaseStartedAt = hrtime(true);
         if (!$this->canIncrementallyUpdateReadModel()) {
-            $this->logRebuildFallback('post update', $this->readModelNotCurrentReason() ?? 'read model not current');
+            $this->logRebuildFallback('post update', $this->readModelNotCurrentReason() ?? 'read model not current', 'not_current');
             $rebuildTimings = $this->refreshDerivedStateAfterCommit($commitSha);
             $timings = [
                 'read_model_rebuild' => $this->elapsedMilliseconds($phaseStartedAt),
@@ -4266,7 +4266,7 @@ class LocalWriteService
     {
         $phaseStartedAt = hrtime(true);
         if (!$this->canIncrementallyUpdateReadModel()) {
-            $this->logRebuildFallback('thread label update', $this->readModelNotCurrentReason() ?? 'read model not current');
+            $this->logRebuildFallback('thread label update', $this->readModelNotCurrentReason() ?? 'read model not current', 'not_current');
             $rebuildTimings = $this->refreshDerivedStateAfterCommit($commitSha);
             $timings = [
                 'read_model_rebuild' => $this->elapsedMilliseconds($phaseStartedAt),
@@ -4322,7 +4322,7 @@ class LocalWriteService
     private function synchronizeThreadSubjectDerivedState(string $threadId, string $commitSha): void
     {
         if (!$this->canIncrementallyUpdateReadModel()) {
-            $this->logRebuildFallback('thread title update', $this->readModelNotCurrentReason() ?? 'read model not current');
+            $this->logRebuildFallback('thread title update', $this->readModelNotCurrentReason() ?? 'read model not current', 'not_current');
             $this->refreshDerivedStateAfterCommit($commitSha);
 
             return;
@@ -4358,7 +4358,7 @@ class LocalWriteService
     {
         $phaseStartedAt = hrtime(true);
         if (!$this->canIncrementallyUpdateReadModel()) {
-            $this->logRebuildFallback('post reaction update', $this->readModelNotCurrentReason() ?? 'read model not current');
+            $this->logRebuildFallback('post reaction update', $this->readModelNotCurrentReason() ?? 'read model not current', 'not_current');
             $rebuildTimings = $this->refreshDerivedStateAfterCommit($commitSha);
             $timings = [
                 'read_model_rebuild' => $this->elapsedMilliseconds($phaseStartedAt),
@@ -4419,7 +4419,7 @@ class LocalWriteService
         $phaseStartedAt = hrtime(true);
         $this->identityUpdateMetrics = ['path' => 'incremental'];
         if (!$this->canIncrementallyUpdateReadModel()) {
-            $this->logRebuildFallback('identity link update', $this->readModelNotCurrentReason() ?? 'read model not current');
+            $this->logRebuildFallback('identity link update', $this->readModelNotCurrentReason() ?? 'read model not current', 'not_current');
             $this->identityUpdateMetrics = ['path' => 'full_rebuild', 'fallback_reason' => 'incremental_unavailable'];
             $rebuildTimings = $this->refreshDerivedStateAfterCommit($commitSha);
             $timings = [
@@ -4539,7 +4539,7 @@ class LocalWriteService
     {
         $phaseStartedAt = hrtime(true);
         if (!$this->canIncrementallyUpdateReadModel()) {
-            $this->logRebuildFallback('approval update', $this->readModelNotCurrentReason() ?? 'read model not current');
+            $this->logRebuildFallback('approval update', $this->readModelNotCurrentReason() ?? 'read model not current', 'not_current');
             $rebuildTimings = $this->refreshDerivedStateAfterCommit($commitSha);
             $timings = [
                 'read_model_approval_rebuild' => $this->elapsedMilliseconds($phaseStartedAt),
@@ -4596,9 +4596,11 @@ class LocalWriteService
      * One log line whenever a targeted update gives way to a full rebuild, so each cause can
      * be found and fixed (see docs/plans/rebuild_triggers_checklist.md).
      */
-    private function logRebuildFallback(string $update, string $reason): void
+    /** Says which write gave up on its targeted update and why: the rebuild log and the error log. */
+    private function logRebuildFallback(string $update, string $reason, string $cause = 'update_failed'): void
     {
         error_log('Read model: ' . $update . ' fell back to a full rebuild: ' . $reason);
+        (new \ForumRewrite\ReadModel\RebuildLog($this->databasePath))->fallback($update, $cause, $reason);
     }
 
     /** Why the read model cannot take a targeted update, or null when it can. */
@@ -5635,7 +5637,7 @@ class LocalWriteService
     private function synchronizePostAuthorDerivedState(string $targetPostId, string $commitSha): void
     {
         if (!$this->canIncrementallyUpdateReadModel()) {
-            $this->logRebuildFallback('post author update', $this->readModelNotCurrentReason() ?? 'read model not current');
+            $this->logRebuildFallback('post author update', $this->readModelNotCurrentReason() ?? 'read model not current', 'not_current');
             $this->refreshDerivedStateAfterCommit($commitSha);
 
             return;

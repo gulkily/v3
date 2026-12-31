@@ -6,7 +6,7 @@ This is one Railspike cycle run as an experiment at estimate 3.00 ([Step 1](./wr
 
 ## Resume here
 
-Next: Step 3 approved 2026-12-30 UTC. PR 1 (Stages 1 and 2) on branch `feat/write-path-1-host-check`. On `main`; no feature branch yet. Last session: 2026-12-30 UTC.
+Next: PR 2 (Stage 3, no rebuild inside a write) on a new branch `feat/write-path-2-no-rebuild` from `main`. Read "Full rebuilds, 7 days" on zenmemes.com System status first if a day has passed. PR 1 (#800) is merged and accepted on zenmemes.com (2026-12-31 UTC). On `main`; no feature branch yet. Last session: 2026-12-30 UTC.
 
 ## Rules of the experiment
 
@@ -17,11 +17,18 @@ Next: Step 3 approved 2026-12-30 UTC. PR 1 (Stages 1 and 2) on branch `feat/writ
 
 ## PRs and stages
 
-- [ ] **PR 1** (0.40): Stage 1 host check; Stage 2 rebuild reasons and counts. The rebuild log (`read_model_rebuilds.txt`) already exists.
+- [x] **PR 1** (0.40; #800, merged and accepted on zenmemes.com 2026-12-31 UTC): Stage 1 host check; Stage 2 rebuild reasons and counts. The rebuild log (`read_model_rebuilds.txt`) already exists.
 - [ ] **PR 2** (0.60): Stage 3 no rebuild inside a write.
 - [ ] **PR 3** (0.70): Stage 4 targeted updates for the paths that always rebuild.
 - [ ] **PR 4** (0.80): Stage 5 spool for signed likes; Stage 6 pending display and late refusal.
 - [ ] **PR 5** (1.30): Stage 7 signed posts; Stage 8 guest posts, browser posts and unsigned likes.
+
+## Host check on zenmemes.com (2026-12-31T00:04:41Z)
+
+- Work after the response: **no**. The response waited for the work (2104 ms). PHP 8.4.29 `cgi-fcgi`.
+- Detached worker: **yes**.
+- Cron: **fresh** (last run 2026-12-31T00:04:02+00:00).
+- Meaning for Stages 5 to 8: no drain inside the accepting request on this host. Cron is the base. For less than a minute, accept may start a detached drain worker, the way push notices already do without php-fpm.
 
 ## Pinned
 

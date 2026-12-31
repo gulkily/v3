@@ -7,6 +7,10 @@ Many other PHP commands can also be invoked directly as
 
 Run `./v3 help`, `./v3 --help`, or `./v3 -h` to print the command list.
 Running `./v3` with no arguments also prints it (with exit code 1).
+`./v3 help <word>...` lists only the commands whose usage line or description
+has every word, each followed by its description from
+[`scripts/README.md`](../../scripts/README.md): `./v3 help retract` finds
+`delete-thread`. It exits 1 when nothing matches.
 Use `./v3 import-instance --help` for remote-import options and recovery.
 
 ## CLI error-handling contract
@@ -45,6 +49,20 @@ Most data-touching commands accept optional positional `repository_root` and
 
 `./v3 status` lists each deployment setting with its value and source; see
 [Deployment Settings](../runbooks/production_deploy.md#deployment-settings).
+
+## Start from a post ID
+
+```
+./v3 <post-id> [repository_root]
+```
+
+A thread or reply ID typed where the command goes
+(`./v3 thread-20261119204718-feb832b1`) prints what the post is, its record
+file, and the commands that take its ID: show, delete (with `--inspect`
+first), archive, and the refresh of its saved page. It changes nothing. It
+exits 1 when this checkout has no record with that ID. Only IDs with a
+14-digit time in them are read this way; for an older ID use
+`./v3 thread-attributes <id>`.
 
 See [Local Run](../../README.md#local-run) in the README for the defaults
 and the bootstrap flow.
@@ -482,6 +500,15 @@ activity is in progress; it does not prove a manual rebuild is running.
 Use `./v3 task-queue status` for individual task details and
 `./v3 fast-score status` for Fastmod work details.
 
+## Check what the host allows
+
+```bash
+./v3 host check --url=https://zenmemes.com
+./v3 host status
+```
+
+`host check` asks the site at `--url` whether a request can keep working after its response, whether a detached worker can start, and when cron last ran the task worker. The request goes through the web server, so the address is required. The site saves the result; `host status` prints the one saved in this checkout. See [host check](host_check.md).
+
 ## Open the terminal operator UI
 
 ```
@@ -567,6 +594,11 @@ It refuses recovery while the lock or an open file holder is detected.
 ```
 ./v3 retraction-sweep preview|run|status [--json] [--limit=250] [--repository-root=/path/repository] [--static-html-root=/path/static] [--exchange-database-path=/private/exchanges.sqlite3] [--state-path=/private/sweep.json]
 ```
+
+The sweep cleans saved copies (pages, offline files, stored LLM exchanges) of
+posts that are already removed. It does not remove a post: use
+`./v3 delete-thread <thread-id>` or `./v3 delete-record <post-id>` for that.
+`./v3 retraction-sweep --help` says the same.
 
 Preview is non-mutating. Run executes one bounded batch immediately; repeat while
 `remaining` is true. The normal queue worker also discovers and continues sweeps.

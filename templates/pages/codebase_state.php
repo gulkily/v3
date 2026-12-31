@@ -188,6 +188,87 @@ $packDetails = static fn (string $text): string => '<details class="site-pack-de
       </tbody>
     </table>
   </article>
+  <article class="card" data-role="codebase-host-check">
+    <h2>Host</h2>
+<?php if (($hostCheck ?? null) === null): ?>
+    <p class="meta" data-role="host-check-none">Not checked.</p>
+<?php else: ?>
+    <table class="codebase-facts">
+      <tbody>
+        <tr><th scope="row">Work after the response</th><td><?= $e($hostCheck['After-Response'] ?? '-') ?><?php if (($hostCheck['After-Response'] ?? '') === 'yes'): ?> <code><?= $e($hostCheck['Method'] ?? '-') ?></code><?php endif; ?></td></tr>
+        <tr><th scope="row">Detached worker</th><td><?= $e($hostCheck['Detached-Worker'] ?? '-') ?></td></tr>
+        <tr><th scope="row">Cron</th><td><?= $e(str_replace('_', ' ', $hostCheck['Cron'] ?? '-')) ?><?php if (($hostCheck['Cron-Last-Run'] ?? 'none') !== 'none'): ?> <span class="meta"><?= $e($hostCheck['Cron-Last-Run']) ?></span><?php endif; ?></td></tr>
+        <tr><th scope="row">Checked</th><td><?= $e($hostCheck['Checked'] ?? '-') ?></td></tr>
+      </tbody>
+    </table>
+    <details><summary>Details</summary><pre><?= str_replace("\n", '&#10;', $e(rtrim(\ForumRewrite\Support\BlockLog::format($hostCheck)))) ?></pre></details>
+<?php endif; ?>
+    <p><button type="button" data-role="host-check-run">Check</button> <span class="meta" data-role="host-check-status" role="status"></span></p>
+    <details data-role="host-check-error" hidden><summary>Details</summary><pre></pre></details>
+    <script>
+    (function () {
+      var card = document.querySelector('[data-role="codebase-host-check"]');
+      if (!card) { return; }
+      var button = card.querySelector('[data-role="host-check-run"]');
+      var status = card.querySelector('[data-role="host-check-status"]');
+      var error = card.querySelector('[data-role="host-check-error"]');
+      function fields(text) {
+        var out = {};
+        text.split('\n').forEach(function (line) { var i = line.indexOf(': '); if (i > 0) { out[line.slice(0, i)] = line.slice(i + 2); } });
+        return out;
+      }
+      function fail(message, step, detail) {
+        status.textContent = message;
+        error.hidden = false;
+        error.querySelector('pre').textContent = 'Step: ' + step + '\nError: ' + detail;
+        button.disabled = false;
+      }
+      function get(url, step) {
+        var timer = new Promise(function (resolve, reject) { setTimeout(function () { reject(new Error('no answer in 15 seconds')); }, 15000); });
+        return Promise.race([fetch(url, { cache: 'no-store', credentials: 'omit' }), timer]).then(function (response) {
+          if (!response.ok) { throw new Error('HTTP ' + response.status); }
+          return response.text();
+        }).catch(function (problem) { problem.step = step; throw problem; });
+      }
+      button.addEventListener('click', function () {
+        button.disabled = true;
+        error.hidden = true;
+        status.textContent = 'Checking…';
+        var started = performance.now();
+        get('/api/host_check?run=1', 'start the check').then(function (text) {
+          var elapsed = Math.round(performance.now() - started);
+          var answer = fields(text);
+          if (answer['Host-Check'] === 'wait') { status.textContent = 'Try again in ' + (answer['Retry-After'] || '30') + ' seconds.'; button.disabled = false; return null; }
+          if (answer['Host-Check'] !== 'started') { var bad = new Error(text.trim()); bad.step = 'start the check'; throw bad; }
+          var wait = Math.max(1000, (parseInt(answer['Wait-Seconds'], 10) || 4) * 1000 - elapsed);
+          return new Promise(function (resolve) { setTimeout(resolve, wait); }).then(function () {
+            return get('/api/host_check?token=' + encodeURIComponent(answer.Token) + '&elapsed=' + elapsed, 'read the result');
+          }).then(function (result) {
+            if (fields(result)['Host-Check'] !== 'done') { var notDone = new Error(result.trim()); notDone.step = 'read the result'; throw notDone; }
+            location.reload();
+          });
+        }).catch(function (problem) { fail('Check failed.', problem.step || 'host check', problem.message); });
+      });
+    })();
+    </script>
+  </article>
+  <article class="card" data-role="codebase-rebuild-counts">
+    <h2>Full rebuilds, 7 days</h2>
+<?php if (($rebuildCounts['builds'] ?? []) === [] && ($rebuildCounts['fallbacks'] ?? []) === []): ?>
+    <p class="meta">None.</p>
+<?php else: ?>
+    <table class="codebase-facts">
+      <tbody>
+<?php foreach (($rebuildCounts['builds'] ?? []) as $reason => $count): ?>
+        <tr><th scope="row"><code><?= $e((string) $reason) ?></code></th><td><?= $e((string) $count) ?></td></tr>
+<?php endforeach; ?>
+<?php foreach (($rebuildCounts['fallbacks'] ?? []) as $reason => $count): ?>
+        <tr><th scope="row">Write: <?= $e((string) $reason) ?></th><td><?= $e((string) $count) ?></td></tr>
+<?php endforeach; ?>
+      </tbody>
+    </table>
+<?php endif; ?>
+  </article>
   <article class="card" data-role="codebase-rebuilds">
     <h2>Recent rebuilds</h2>
 <?php if (($recentRebuilds ?? []) === []): ?>
