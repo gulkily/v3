@@ -106,7 +106,7 @@ Counts from zenmemes.com: not read. PR 1 was accepted less than an hour before t
   - Limit: cron runs one task a minute, so the rebuild can wait behind another task (known from Step 3).
   - Limit: the marker keeps the first error message; it is a private file beside the read model, as the error log is.
   - Limit: the "Full rebuilds, 7 days" card still lists these under write fallbacks. After this stage most of them end in a catch-up, not a build; `caught_up` entries are in Recent rebuilds only.
-  - The test that fails on `main`: post controls moved into every viewer's HTML (shared_post_controls), and `retract_post_control.php` leaves Retract out for a post with no author, so an operator has no button to retract a guest post. The fix changes guest post cards for every viewer, which is not this stage's scope. It goes in its own cycle and PR, opened from this session.
+  - The test that fails on `main`: post controls moved into every viewer's HTML (shared_post_controls), and `retract_post_control.php` leaves Retract out for a post with no author, so an operator has no button to retract a guest post. The fix (Retract in the HTML of a guest post, shown to a remembered operator; no Format) changes guest post cards for every viewer, and `LocalAppSmokeTest::testThreadMergesSameAuthorQuickRepliesIntoContinuations` needs a narrower assertion with it. It is written and tested locally but not committed: it is not this stage's scope and needs the maintainer's yes, asked in the session and in PR #801.
 
 ## PR 2 — retrospective
 
