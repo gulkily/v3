@@ -77,10 +77,13 @@ final class AuthoredContentRepository
     }
 
     /**
+     * Latest activity first by default. Lists that print each thread's creation date pass
+     * $newestCreatedFirst so the order matches the date shown.
+     *
      * @param list<string> $identityIds
      * @return array<int, array<string, mixed>>
      */
-    public static function visibleThreads(PDO $pdo, array $identityIds): array
+    public static function visibleThreads(PDO $pdo, array $identityIds, bool $newestCreatedFirst = false): array
     {
         if ($identityIds === []) {
             return [];
@@ -100,7 +103,7 @@ final class AuthoredContentRepository
                  SELECT post_id FROM posts
                  WHERE post_id = thread_id AND attribution_counted = 1 AND author_identity_id IN (%s)
              )
-             ORDER BY last_activity_at DESC, root_post_id ASC',
+             ORDER BY ' . ($newestCreatedFirst ? 'threads.root_post_created_at DESC, threads.root_post_id DESC' : 'last_activity_at DESC, root_post_id ASC'),
             $identityIds
         );
         $stmt->execute($identityIds);

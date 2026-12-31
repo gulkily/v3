@@ -40,3 +40,16 @@ List length in the preview (separate one-shot). The standard profile page's orde
 Concepts touched: Forte users view (user detail pane), Forte username page. No inventory change proposed.
 
 *— Claude · 2026-12-31 UTC · Model: claude-fable-5-2*
+
+Planning commit: 629c23435f26b6eb5c5e238128e10ee97dff3842
+
+## Verification and outcome (2026-12-31)
+
+- Changed: `visibleThreads()` takes `$newestCreatedFirst`; `ForteContentAndUserDetailApiController::userDetail()` and `ForteProfileController::username()` pass it. New test `UserAccessTest::testForteListsAUsersThreadsByTheDateShown`.
+- Passed: the new test fails on the unchanged source and passes with the change.
+- Passed: `./v3 test --smoke UserAccessTest`, 542 run, 542 passed. The full suite was not run.
+- Inapplicable: `ProfilePageController` keeps the default order (unchanged argument).
+- Pending: no browser check was made in this workspace. The reported condition (ilyag's preview on zenmemes.com) needs a look after deploy.
+- Execution entry estimate reaffirmed at 0.03. Closeout retrospective: **0.03**. No scope changes. Maintainer judgment pending.
+
+*— Claude · 2026-12-31 UTC · Model: claude-fable-5-2*

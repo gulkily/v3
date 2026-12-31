@@ -107,7 +107,7 @@ final class ForteContentAndUserDetailApiController
             $historicalProfiles
         ));
 
-        $approvedThreads = AuthoredContentRepository::visibleThreads($this->routeServices->pdo(), $approvedIdentityIds);
+        $approvedThreads = AuthoredContentRepository::visibleThreads($this->routeServices->pdo(), $approvedIdentityIds, true);
         $approvedPosts = AuthoredContentRepository::visiblePosts($this->routeServices->pdo(), $approvedIdentityIds);
         $activityBounds = $this->userDirectoryActivityBounds($approvedThreads, $approvedPosts);
 
