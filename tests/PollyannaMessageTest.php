@@ -75,6 +75,14 @@ final class PollyannaMessageTest
         assertSame('signature_verification_failed', $verifier->verifyClearsigned($key, $changed->signedText, $changed->signature, $fingerprint)['status']);
     }
 
+    public function testKeyTypeNamesAlgorithmAndSize(): void
+    {
+        $inspector = new OpenPgpKeyInspector();
+        assertSame('RSA 512', $inspector->keyType($this->fixture('pub.asc')));
+        assertSame('Ed25519', $inspector->keyType((string) file_get_contents(__DIR__ . '/fixtures/openpgp_signature/public-key.asc')));
+        assertSame(null, $inspector->keyType('not a key'));
+    }
+
     public function testWrongKeyDoesNotVerify(): void
     {
         $other = $this->fixture('other_pub.asc');

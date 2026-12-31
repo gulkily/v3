@@ -50,3 +50,16 @@ One commit covers three stages. They share one method chain in `LocalWriteServic
   - `Staged (N)` on Unread does not count held Pollyanna messages.
 
 *— Claude · 2026-12-31 UTC · Model: claude-fable-5-2*
+
+## Stage 4 - Checked signature and original text for readers
+
+**Original estimate: 0.15**
+**Retrospective: 0.05**
+
+- Changes:
+  - No read-model change was needed. The stop-and-ask did not trigger. Storing the message as `.asc` means the post details page already shows a Signature link to the original text and footer, and a Public key link.
+  - `OpenPgpKeyInspector::keyType` reads the key type and size from the key packet. A profile's technical details show it ("RSA 512", "Ed25519").
+- Verification: `./v3 test PollyannaMessageTest` (7 passed, includes `keyType`). Probed by hand on a test server: post details, the `.asc` source page, the profile page and the thread page. The thread page shows no footer and no armor.
+- Notes: the details page shows the Signature link without a status word, as it does for every signed post. No "checked" label was added. The status is `verified` through `ReactionSignature::status`, and with verified attribution on the post counts as its author's.
+
+*— Claude · 2026-12-31 UTC · Model: claude-fable-5-2*
