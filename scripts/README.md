@@ -17,6 +17,7 @@ Run by: a `./v3` command, another script or class, or "you" (run it by hand).
 | `suggest_approval_roots.php` | `./v3 approval suggest-roots` | Suggest which keys to seed as roots after an import without seeds |
 | `private_access_report.php` | `./v3 approval private-access-report` | List approved keys and whether each may read its account's private messages |
 | `archive_thread.php` | `./v3 archive-thread` | Archive one thread out of the live repository |
+| `id_actions.php` | `./v3 <post-id>` | Say what a thread or reply ID is and list the commands that take it |
 | `bake_legacy_timestamps.php` | `./v3 bake-timestamps` | Write explicit timestamps into legacy records |
 | `build_static_artifacts.php` | `./v3 build-static` | Build static HTML pages |
 | `refresh_static_shared_artifacts.php` | `./v3 build-static --shared-only` | Refresh only the shared static artifacts |

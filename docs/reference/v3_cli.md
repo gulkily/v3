@@ -50,6 +50,20 @@ Most data-touching commands accept optional positional `repository_root` and
 `./v3 status` lists each deployment setting with its value and source; see
 [Deployment Settings](../runbooks/production_deploy.md#deployment-settings).
 
+## Start from a post ID
+
+```
+./v3 <post-id> [repository_root]
+```
+
+A thread or reply ID typed where the command goes
+(`./v3 thread-20261119204718-feb832b1`) prints what the post is, its record
+file, and the commands that take its ID: show, delete (with `--inspect`
+first), archive, and the refresh of its saved page. It changes nothing. It
+exits 1 when this checkout has no record with that ID. Only IDs with a
+14-digit time in them are read this way; for an older ID use
+`./v3 thread-attributes <id>`.
+
 See [Local Run](../../README.md#local-run) in the README for the defaults
 and the bootstrap flow.
 
