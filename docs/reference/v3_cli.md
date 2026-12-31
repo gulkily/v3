@@ -28,6 +28,13 @@ An unknown top-level command that is a subcommand of a group (for example
 usual hint. It still exits 1. The list comes from the root usage text, so keep
 each group's subcommands on its usage line as `./v3 <group> a|b|c ...`.
 
+The same list also answers two other cases. Another word for a command
+(`./v3 retract`, `remove`, `rm` or `delete` for `delete-thread` and
+`delete-record`; `serve` for `start`; `update` for `deploy`) lists that
+command's usage lines; the words are in `commands_for_other_word` in `v3`. A
+word that is part of a command name (`./v3 import`) lists the commands that
+contain it. Nothing is run: the word does not become a command.
+
 Most data-touching commands accept optional positional `repository_root` and
 `database_path` arguments. When omitted they fall back to, in order:
 

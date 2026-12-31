@@ -112,6 +112,29 @@ usage_lines_for_subcommand() {
     }'
 }
 
+# Command names another word stands for, e.g. "retract" for the delete commands.
+# Only a hint after "Unknown command"; nothing here makes the word a command.
+commands_for_other_word() {
+  case "$1" in
+    retract|remove|rm|erase|unpublish|delete) echo "delete-thread delete-record" ;;
+    serve|server) echo "start" ;;
+    update|upgrade|pull) echo "deploy" ;;
+  esac
+}
+
+# Usage lines whose command name is one of the words in $1 (exact), or, with
+# $2 = "contains", has $1 inside it: "delete" finds delete-record and delete-thread.
+usage_lines_for_command_name() {
+  print_usage | awk -v words="$1" -v mode="${2:-exact}" '
+    BEGIN { n = split(words, list, " ") }
+    NF == 0 { exit }  # the command list ends at the first blank line; examples follow
+    $1 == "./v3" && NF >= 2 {
+      for (i = 1; i <= n; i++) {
+        if ((mode == "contains" && index($2, list[i]) > 0) || (mode != "contains" && $2 == list[i])) { print; next }
+      }
+    }'
+}
+
 if [[ -z "${COMMAND}" || "${COMMAND}" == "help" || "${COMMAND}" == "--help" || "${COMMAND}" == "-h" ]]; then
   print_usage
   if [[ -n "${COMMAND}" ]]; then
@@ -506,7 +529,12 @@ EOF
     ;;
   *)
     echo "Unknown command: ${COMMAND}" >&2
-    SUGGESTIONS="$(usage_lines_for_subcommand "${COMMAND}")"
+    OTHER_WORD_COMMANDS="$(commands_for_other_word "${COMMAND}")"
+    SUGGESTIONS="$( {
+      [[ -z "${OTHER_WORD_COMMANDS}" ]] || usage_lines_for_command_name "${OTHER_WORD_COMMANDS}"
+      [[ ! "${COMMAND}" =~ ^[a-z0-9-]{3,}$ ]] || usage_lines_for_command_name "${COMMAND}" contains
+      usage_lines_for_subcommand "${COMMAND}"
+    } | awk '!seen[$0]++')"
     if [[ -n "${SUGGESTIONS}" ]]; then
       echo "Did you mean:" >&2
       echo "${SUGGESTIONS}" >&2
