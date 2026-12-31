@@ -1083,3 +1083,4 @@ and repair its navigation and affected references. See the
 - [Remove the wrong IE6 blocker note](ie6_refusal_note/ie6_refusal_note_one_shot.md) — one-shot, docs only: the basic-first checklist no longer says the host refuses IE6; the maintainer browses the site with it.
 
 - [Reply Retry details](reply_retry_details/reply_retry_details_one_shot.md)
+- [Forte Users: key history link once](forte_user_key_link/forte_user_key_link_one_shot.md) — one-shot: the user preview shows "Account key history" once, inside the padded body.
