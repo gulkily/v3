@@ -168,6 +168,23 @@ final class OpenPgpSignatureVerifier
         }
     }
 
+    /**
+     * Checks a clearsigned text (docs/concepts/pollyanna_message.md) by its parts: the text as
+     * PollyannaMessage::parse() gives it (dash escapes removed, trailing spaces removed, LF line
+     * ends) and the signature block. GPG hashes a text signature with canonical line ends, so the
+     * same check that serves detached signatures proves exactly the text the caller will show.
+     *
+     * @return array{ok:bool,fingerprint:?string,status:string,details:string,timings:array<string, float>,diagnostics:array<string, mixed>}
+     */
+    public function verifyClearsigned(
+        string $armoredPublicKey,
+        string $signedText,
+        string $armoredSignature,
+        string $expectedFingerprint
+    ): array {
+        return $this->verifyDetached($armoredPublicKey, $signedText, $armoredSignature, $expectedFingerprint);
+    }
+
     /** Imports one key into an empty home; returns a failure result when GPG rejects it. */
     private function importKey(string $tempDir, string $armoredPublicKey, string $expectedFingerprint, array &$timings, array &$diagnostics): ?array
     {
