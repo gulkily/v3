@@ -6,7 +6,7 @@ This is one Railspike cycle run as an experiment at estimate 3.00 ([Step 1](./wr
 
 ## Resume here
 
-Next: Step 2 written 2026-12-30 UTC; waiting on "Approved Step 2". On `main`; no feature branch yet. Last session: 2026-12-30 UTC.
+Next: Step 3 approved 2026-12-30 UTC. PR 1 (Stages 1 and 2) on branch `feat/write-path-1-host-check`. On `main`; no feature branch yet. Last session: 2026-12-30 UTC.
 
 ## Rules of the experiment
 
@@ -15,13 +15,19 @@ Next: Step 2 written 2026-12-30 UTC; waiting on "Approved Step 2". On `main`; no
 - Stop rule: a stage that takes more than twice its estimate stops the cycle; the rest is split into cycles and recorded in the [ledger](./effort_ledger/write_path.md).
 - Cron is the runner. After-response work is an extra, used only where the host check passes.
 
-## Stages
+## PRs and stages
 
-- [ ] **1. Host check and rebuild count** (0.40)
-- [ ] **2. No rebuild inside a write** (0.60)
-- [ ] **3. Targeted updates for the paths that always rebuild** (0.70)
-- [ ] **4. Spool for likes** (0.80)
-- [ ] **5. Spool for signed posts, then guest posts** (0.80, 0.50)
+- [ ] **PR 1** (0.40): Stage 1 host check; Stage 2 rebuild reasons and counts. The rebuild log (`read_model_rebuilds.txt`) already exists.
+- [ ] **PR 2** (0.60): Stage 3 no rebuild inside a write.
+- [ ] **PR 3** (0.70): Stage 4 targeted updates for the paths that always rebuild.
+- [ ] **PR 4** (0.80): Stage 5 spool for signed likes; Stage 6 pending display and late refusal.
+- [ ] **PR 5** (1.30): Stage 7 signed posts; Stage 8 guest posts, browser posts and unsigned likes.
+
+## Pinned
+
+- The late-refusal text ("Not posted: [reason]. Copy saved.") needs refining before Stage 6. Pinned by Ilya, 2026-12-30.
+
+- Posts with an image or audio stay on today's path in this cycle (agreed by Ilya, 2026-12-30). Moving them to the spool is for later; not started.
 
 ## Separate cycle
 

@@ -2,7 +2,7 @@
 
 Debug mode: enabled ([debug log](./write_path_debug_log.md))
 
-Status: Step 2 written 2026-12-30 UTC; awaiting approval
+Status: approved 2026-12-30 UTC ("approved step 2")
 
 Epic record: [Write path checklist](../write_path_checklist.md).
 

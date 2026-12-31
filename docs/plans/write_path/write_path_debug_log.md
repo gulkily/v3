@@ -54,3 +54,25 @@ No supported findings.
 ### Uncertain assessments
 
 - Step 1's open questions were statements in the approved text and were treated as approved. If the maintainer meant to answer them separately, Step 2's "Carried from Step 1" is the place to correct them.
+
+## 2026-12-30 UTC — Step 3
+
+*— Claude · 2026-12-30 UTC · Model: claude-fable-5-2*
+
+### Necessary/useful instructions
+
+- `step3_development_plan_do.md`, "Canonical components/API contracts touched" per stage: the per-stage inspection found `ReadModel/RebuildLog` and the existing 202 `staged` answer, both missed in Steps 1 and 2. Retain.
+- `AGENTS.md`, Current retraction coordination: turned "never rebuild inside a write" into a rule with one named exception. Retain.
+- `step3_development_plan_do.md`, known user or environment: each PR's acceptance is on zenmemes.com. Retain.
+
+### Redundant/unnecessary instructions
+
+No supported findings.
+
+### Inapplicable instructions
+
+- "Stages should be about <=1 hour or <=50 lines" and "about eight stages or a day of effort": not met by design in this experiment; recorded in the effort snapshot instead of splitting.
+
+### Uncertain assessments
+
+- Steps 1 and 2 said a new rebuild log was needed. The approved documents were left as approved and the correction is in Step 3; whether approved text should be amended in place is unclear.
