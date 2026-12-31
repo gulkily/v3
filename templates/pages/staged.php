@@ -7,6 +7,7 @@
  * @var bool $operator
  * @var bool $discardFailed
  * @var list<array<string,mixed>> $items
+ * @var list<array<string,string>> $heldPollyanna Pollyanna messages waiting for a key; operators only
  */
 ?>
 <section class="stack staged">
@@ -17,9 +18,9 @@
       <p data-access-for="guest">Nothing staged.</p>
       <p data-access-for="failed" role="alert" hidden>Couldn’t sign you in. <button type="button" data-action="access-retry">Retry</button></p>
     </div>
-<?php elseif ($items === []): ?>
+<?php elseif ($items === [] && ($heldPollyanna ?? []) === []): ?>
     <p>Nothing staged.</p>
-<?php else: ?>
+<?php elseif ($items !== []): ?>
     <p class="meta">Only <?= $operator ? 'authors and operators' : 'you and operators' ?> see these. Send a fixed version with the same post ID to publish it.</p>
 <?php endif; ?>
 <?php if ($discardFailed): ?>
@@ -52,6 +53,20 @@
     <p class="meta staged-item__id"><code><?= $e((string) $item['post_id']) ?></code></p>
     <form method="post" action="/staged/" class="button-row button-row-natural">
       <input type="hidden" name="post_id" value="<?= $e((string) $item['post_id']) ?>">
+      <button type="submit">Discard</button>
+    </form>
+  </article>
+<?php endforeach; ?>
+<?php foreach (($heldPollyanna ?? []) as $held): ?>
+  <article class="card staged-item" data-held-pollyanna-id="<?= $e($held['id']) ?>">
+    <p class="meta">
+      <span class="chip chip--pending">Held</span>
+      Pollyanna message · <?= $shortDate($held['held_at']) ?>
+    </p>
+    <h2><?= $e($held['title']) ?></h2>
+    <p role="note"><strong>Waiting for public key <code><?= $e($held['key_id']) ?></code>.</strong><?= $held['error'] !== '' ? ' ' . $e($held['error']) : '' ?></p>
+    <form method="post" action="/staged/" class="button-row button-row-natural">
+      <input type="hidden" name="held_pollyanna_id" value="<?= $e($held['id']) ?>">
       <button type="submit">Discard</button>
     </form>
   </article>

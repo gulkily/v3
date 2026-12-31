@@ -958,6 +958,176 @@ class LocalWriteService
         }
     }
 
+    /** Pollyanna messages waiting for their public key (docs/concepts/pollyanna_message.md). */
+    public function heldPollyannaMessages(): HeldPollyannaStore
+    {
+        return new HeldPollyannaStore(dirname($this->databasePath) . '/private/held-pollyanna-' . substr(hash('sha256', $this->repositoryRoot), 0, 16));
+    }
+
+    /**
+     * Accepts one pasted Pollyanna block: a public key, or a clearsigned message
+     * (docs/concepts/pollyanna_message.md).
+     *
+     * @return array<string, mixed>
+     */
+    public function acceptPollyannaText(string $text): array
+    {
+        if (!$this->featureFlags->isEnabled(FeatureFlagRegistry::POLLYANNA_MESSAGES_ENABLED)) {
+            throw new RuntimeException('Pollyanna messages are off on this site.');
+        }
+        if (\ForumRewrite\Canonical\PollyannaMessage::looksLikePublicKey($text)) {
+            return $this->acceptPollyannaKey($text);
+        }
+        if (\ForumRewrite\Canonical\PollyannaMessage::looksLikeMessage($text)) {
+            return $this->createPollyannaPost($text);
+        }
+        throw new RuntimeException('Text is not one Pollyanna signed message or one public key block.');
+    }
+
+    /**
+     * Stores a pasted public key as an unapproved identity, named from the key's user ID, then
+     * posts every held message that waited for it. A key already on the site returns its identity.
+     *
+     * @return array<string, mixed>
+     */
+    private function acceptPollyannaKey(string $text): array
+    {
+        $publicKey = \ForumRewrite\Canonical\PollyannaMessage::normalizePublicKey($text);
+        $inspected = $this->keyInspector->inspectPublicOnly($publicKey);
+        $fingerprintLower = strtolower((string) $inspected['fingerprint']);
+        $identityId = 'openpgp:' . $fingerprintLower;
+        $existing = is_file($this->repositoryRoot . '/' . CanonicalPathResolver::identity($fingerprintLower));
+        $result = ['status' => 'ok', 'kind' => 'key', 'identity_id' => $identityId, 'profile_slug' => 'openpgp-' . $fingerprintLower,
+            'username' => $inspected['username'], 'key_id' => strtoupper(substr($fingerprintLower, -16)), 'existing' => $existing];
+        if (!$existing) {
+            $linked = $this->linkIdentity(['public_key' => $publicKey]);
+            $result['commit_sha'] = $linked['commit_sha'];
+        }
+        $result['released'] = [];
+        $result['release_errors'] = [];
+        $store = $this->heldPollyannaMessages();
+        foreach ($store->forKey($result['key_id'], time()) as $held) {
+            try {
+                $posted = $this->createPollyannaPost($held['bytes']);
+                if ($posted['status'] === 'ok') {
+                    $result['released'][] = $posted['post_id'];
+                    $store->discard($held['id']);
+                }
+            } catch (RuntimeException $error) {
+                // The key stays; the message stays held with the reason, for the operator.
+                $store->recordError($held['id'], $error->getMessage());
+                $result['release_errors'][] = ['held_id' => $held['id'], 'error' => $error->getMessage()];
+            }
+        }
+
+        return $result;
+    }
+
+    /**
+     * Makes a thread from a clearsigned Pollyanna message. The post record is written by the
+     * server, so it is written only after the signature verifies against a key on the site, in
+     * the same lock. The whole pasted message is stored as the record's `.asc`; every later
+     * reader re-checks it through ReactionSignature::status. A message whose key is not on the
+     * site is held, not refused. The post ID comes from the signed bytes, so a repeat returns
+     * the same post.
+     *
+     * @return array<string, mixed>
+     */
+    private function createPollyannaPost(string $bytes): array
+    {
+        return $this->withTimedWriteLock(function () use ($bytes): array {
+            $this->assertWritableRepository();
+            $bytes = str_replace(["\r\n", "\r"], "\n", ltrim($bytes));
+            $bytes = rtrim($bytes, "\n") . "\n";
+            $message = \ForumRewrite\Canonical\PollyannaMessage::parse($bytes);
+
+            $keyFiles = array_values(array_filter(
+                glob($this->repositoryRoot . '/records/public-keys/openpgp-*.asc') ?: [],
+                static fn (string $file): bool => preg_match('/openpgp-([A-Fa-f0-9]{40})\.asc$/D', $file, $m) === 1
+                    && strtoupper(substr($m[1], -16)) === $message->keyId
+            ));
+            if ($keyFiles === []) {
+                $heldId = $this->heldPollyannaMessages()->hold($bytes, $message->keyId, $message->title, time());
+
+                return ['status' => 'held', 'code' => 'held', 'kind' => 'message', 'key_id' => $message->keyId, 'held_id' => $heldId];
+            }
+            if (count($keyFiles) > 1) {
+                throw new RuntimeException('More than one key on this site has the key ID ' . $message->keyId . '. An operator must choose.', 409);
+            }
+            preg_match('/openpgp-([A-Fa-f0-9]{40})\.asc$/D', $keyFiles[0], $match);
+            $authorIdentityId = 'openpgp:' . strtolower($match[1]);
+            \ForumRewrite\Security\KeyRetirement::assertActive($this->repositoryRoot, $authorIdentityId);
+            [$publicKey, $fingerprint] = $this->publicKeyForIdentity($authorIdentityId);
+
+            $verification = $this->signatureVerifier->verifyClearsigned($publicKey, $message->signedText, $message->signature, $fingerprint);
+            if (!$verification['ok']) {
+                throw new RuntimeException('Signature check failed for key ' . $message->keyId . ' (' . $verification['status'] . '). The message was changed after signing, or was signed by another key.');
+            }
+            if ($message->signedAt === null) {
+                throw new RuntimeException('Pollyanna message signature has no signing time.');
+            }
+
+            [$rawSubject, $rawBody] = $message->recordSubjectAndBody();
+            $subject = $this->normalizeAuthoredLine($rawSubject, 'subject');
+            $body = $this->normalizeAuthoredBody($rawBody, 'body');
+            if (!$message->matchesRecord($subject, $body)) {
+                throw new RuntimeException('This site\'s text rules would change the signed text, so the signature could not be shown as valid.');
+            }
+
+            $createdAt = gmdate('Y-m-d\TH:i:s\Z', $message->signedAt);
+            $postId = 'thread-' . gmdate('YmdHis', $message->signedAt) . '-' . substr(hash('sha256', $message->signedText . "\n" . $message->signature), 0, 8);
+            $path = CanonicalPathResolver::datedPost($postId, $createdAt);
+            if ((\ForumRewrite\Canonical\AcceptedRemoval::read($this->repositoryRoot, $postId)['operation'] ?? null) === 'delete') {
+                throw new RuntimeException('Post was removed; replay cannot restore it.', 410);
+            }
+            $base = ['status' => 'ok', 'kind' => 'message', 'post_id' => $postId, 'thread_id' => $postId, 'identity_id' => $authorIdentityId,
+                'profile_slug' => 'openpgp-' . strtolower($match[1]), 'record_path' => $path, 'signature_path' => $path . '.asc'];
+            if ($this->postTargetExists($postId)) {
+                $stored = @file_get_contents($this->repositoryRoot . '/' . $path . '.asc');
+                if (is_string($stored) && \ForumRewrite\Canonical\PollyannaMessage::looksLikeMessage($stored)
+                    && \ForumRewrite\Canonical\PollyannaMessage::parse($stored)->signedText === $message->signedText) {
+                    return $base + ['replayed' => true, 'fastmod_new_post' => false];
+                }
+                throw new RuntimeException('Post ID conflicts with existing content.', 409);
+            }
+
+            $contents = "Post-ID: {$postId}\nCreated-At: {$createdAt}\nBoard-Tags: general\nAuthor-Identity-ID: {$authorIdentityId}\n"
+                . "Subject: {$subject}\nBody-Format: plain\n" . $message->recordHeaders() . "\n{$body}";
+            $record = (new PostRecordParser())->parse($contents);
+            $files = [$path => $contents, $path . '.asc' => $bytes];
+            $now = time();
+            // An old message keeps its signing time; the receipt records when it arrived here.
+            if (RecordReceipt::isSkewed($createdAt, $now, self::SIGNED_POST_CLOCK_WINDOW)) {
+                $files[$path . RecordReceipt::SUFFIX] = RecordReceipt::contents($now);
+            }
+            try {
+                foreach ($files as $filePath => $fileContents) {
+                    $this->writeFile($filePath, $fileContents);
+                }
+                $commitResult = $this->commitCanonicalWrite(array_keys($files), 'Post Pollyanna message ' . $postId);
+            } catch (\Throwable $throwable) {
+                try {
+                    $this->runGitCommand(['reset', '-q', '--', ...array_keys($files)], 'Unable to unstage the failed Pollyanna post');
+                } catch (\Throwable) {
+                }
+                foreach (array_keys($files) as $filePath) {
+                    @unlink($this->repositoryRoot . '/' . $filePath);
+                }
+                throw $throwable;
+            }
+            $result = $base + ['commit_sha' => $commitResult['commit_sha'], 'replayed' => false, 'fastmod_new_post' => true];
+            try {
+                $this->synchronizePostDerivedState($record, $commitResult['commit_sha']);
+                $this->invalidator()->invalidateBoardThread($postId);
+            } catch (\Throwable $error) {
+                error_log('Pollyanna post accepted; refresh failed: ' . $error->getMessage());
+                $result['refresh_pending'] = true;
+            }
+
+            return $result;
+        }, true);
+    }
+
     /** Port files waiting for the preview's Port button (docs/concepts/ported_thread.md). */
     public function heldPorts(): \ForumRewrite\Port\HeldPortStore
     {

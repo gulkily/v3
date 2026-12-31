@@ -55,6 +55,13 @@
           <p class="account-key-label">Bootstrap thread</p>
           <p><a href="/threads/<?= $e($profile['bootstrap_thread_id']) ?>"><?= $e($profile['bootstrap_thread_id']) ?></a></p>
         </div>
+<?php $keyType = (new \ForumRewrite\Security\OpenPgpKeyInspector())->keyType((string) $profile['public_key']); ?>
+<?php if ($keyType !== null): ?>
+        <div>
+          <p class="account-key-label">Key type</p>
+          <p class="meta"><?= $e($keyType) ?></p>
+        </div>
+<?php endif; ?>
         <div>
           <p class="account-key-label">Public key</p>
           <pre>

@@ -40,3 +40,18 @@
 ### Redundant/unnecessary instructions
 
 - `step3_development_plan_do.md`, "about <=1 hour or <=50 lines" per stage with a limit of about eight stages: this feature cannot meet both. Stages 3 and 4 are larger. Clarify which limit yields.
+
+## 2026-12-31 UTC — Step 4
+
+*— Claude · 2026-12-31 UTC · Model: claude-fable-5-2*
+
+### Necessary/useful instructions
+
+- `AGENTS.md`, Implementation standards ("inspect existing implementations and identify the canonical components"): reading every caller of the signature check showed one shared function, `ReactionSignature::status`. That led to storing the message as `.asc` and removed the planned status work and a new file kind. Retain.
+- `step4_implementation_after.md`, item 7 ("the handoff opens with anything unverified"): shaped the handoff around Stage 8. Retain.
+- `CONTRIBUTING.md`, browser checks: the no-JavaScript tests passed while the JavaScript path was wrong; only the real-browser run showed it. Retain.
+
+### Redundant/unnecessary instructions
+
+- `step4_implementation_do.md`, "one stage-scoped commit per completed stage; do not batch stages": Stages 2, 3 and 5 shared one method chain and were committed together, with the reason recorded. Clarify that stages sharing one unit may be committed together when recorded.
+- `step4_implementation_do.md`, per-stage retrospective estimates plus a cycle retrospective plus ledger lines: three places for the same numbers. Consolidate.

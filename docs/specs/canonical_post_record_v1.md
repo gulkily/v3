@@ -38,6 +38,10 @@ Key: Value
 - `Body-Format`: optional, `markdown` or `plain`. Absent means plain, which is how every record written before this header existed renders. New posts made through the composer and the `create_*`/`prepare_*` routes record it, defaulting to `markdown` (`plain` for QDB quotes); the `body_format` input overrides the default. In client-built signed records it follows `Subject` (threads) or `Author-Identity-ID` (replies).
 - `Theme`: optional, on thread roots and replies. A lowercase theme name (`[a-z0-9][a-z0-9_-]*`, at most 40 characters) or `none`. It sets the thread's page theme the same way a `theme:` line in the body does, without showing in the text; `none` clears it. Whether it applies (the thread's author or a current operator, a theme the site permits, the latest setting wins) is decided when the thread page is read, not when the record is written. Written from the `theme` input of the composer and the `create_*`/`prepare_*` routes. In client-built signed records it follows `Body-Format`, or takes its place when `Body-Format` is absent.
 
+## Pollyanna Headers
+
+A thread root made from a [Pollyanna message](pollyanna_message_v1.md) carries the message's footer lines as `Pollyanna-<Name>` headers, such as `Pollyanna-Cookie`. Its `.asc` file is the whole original message, not a detached signature.
+
 ## Typed Root Headers
 
 Typed root metadata is reserved for thread roots. Replies must not include `Thread-Type`

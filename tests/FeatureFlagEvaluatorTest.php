@@ -291,6 +291,7 @@ final class FeatureFlagEvaluatorTest
             FeatureFlagRegistry::HASHTAG_SELF_TAGS_ENABLED,
             FeatureFlagRegistry::APP_VERSION_NOTIFICATION,
             FeatureFlagRegistry::THREAD_DENSITY_TOGGLE_ENABLED,
+            FeatureFlagRegistry::POLLYANNA_MESSAGES_ENABLED,
             FeatureFlagRegistry::THEME_MENU_ENABLED,
             FeatureFlagRegistry::TITLE_DIRECTIVE_ENABLED,
             FeatureFlagRegistry::TITLE_DIRECTIVE_APPROVED_MEMBERS,

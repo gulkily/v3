@@ -58,6 +58,7 @@ All under `src/ForumRewrite/Security/` unless noted.
 
 - `OpenPgpSignatureVerifier`: verifies a detached signature against an armored public key and an expected fingerprint. Each check runs `gpg` in a fresh temporary home directory, so there is no shared keyring. Limits: 10 seconds, 1 MiB armor, 16 MiB text. Returns a status (`invalid_public_key`, `public_key_import_failed`, `signature_verification_failed`, `signer_fingerprint_mismatch`, and others), timings, and diagnostics, including the key-creation offset for clock-skew cases.
 - `OpenPgpKeyInspector`: reads fingerprint and user ID from a public key, using `gpg --import-options show-only` plus a small packet parser.
+- `OpenPgpSignatureVerifier::verifyClearsigned`: checks a clearsigned text by its parts, for [Pollyanna messages](../concepts/pollyanna_message.md). `ReactionSignature::status` uses it when the `.asc` beside a post is a whole clearsigned message. These keys may be 512-bit RSA.
 - `SignatureCheckCache`: caches *successful* checks next to the read model, so rebuilds don't re-run `gpg`. Failures are not cached. The file is derived and safe to delete.
 - `GpgHomeCleaner`: stops the `gpg-agent` that `gpg` starts for a temporary home, then deletes the home.
 - `ReactionSignature`, `ApprovalAcceptance`, `ApprovalPolicy`, `KeyRetirement`: rules for specific signed record types.

@@ -86,6 +86,27 @@ final class StagedPageTest
     }
 
     /** @param callable(): void $test */
+    /** A Pollyanna message waiting for its key shows to operators only, and only an operator can discard it. */
+    public function testOperatorsSeeAndDiscardWaitingPollyannaMessages(): void
+    {
+        $this->withSite(function (): void {
+            $held = $this->services(null)->writer()->heldPollyannaMessages();
+            $id = $held->hold("-----BEGIN PGP SIGNED MESSAGE-----\n...", '299BC5962B7ADE7C', 'A waiting title', strtotime('2026-12-30T12:00:00Z') ?: 0);
+            $alice = $this->viewer(self::ALICE, 'alice');
+            assertSame(false, str_contains($this->render($alice), 'A waiting title'));
+
+            $operator = $this->viewer(self::OPERATOR, 'operator');
+            $page = $this->render($operator);
+            assertStringContains('A waiting title', $page);
+            assertStringContains('Waiting for public key <code>299BC5962B7ADE7C</code>.', $page);
+
+            $this->render($alice, 'POST', ['held_pollyanna_id' => $id], ['HTTP_SEC_FETCH_SITE' => 'same-origin']);
+            assertTrue($held->find($id) !== null, 'a member cannot discard it');
+            $this->render($operator, 'POST', ['held_pollyanna_id' => $id], ['HTTP_SEC_FETCH_SITE' => 'same-origin']);
+            assertSame(null, $held->find($id));
+        });
+    }
+
     private function withSite(callable $test): void
     {
         $root = sys_get_temp_dir() . '/staged-page-' . bin2hex(random_bytes(6));

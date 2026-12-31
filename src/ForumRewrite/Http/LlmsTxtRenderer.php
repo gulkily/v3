@@ -430,6 +430,9 @@ final class LlmsTxtRenderer
             'Username changes: ' . ($this->flags->isEnabled(FeatureFlagRegistry::USERNAME_CHANGES_ENABLED)
                 ? 'enabled through prepare_profile_name and finalize_profile_name. Usernames are not unique; the identity ID is.'
                 : 'disabled. Original guest keys with no verified name update may choose one initial name through prepare_profile_name and finalize_profile_name. Usernames are not unique; the identity ID is.'),
+            ...($this->flags->isEnabled(FeatureFlagRegistry::POLLYANNA_MESSAGES_ENABLED)
+                ? ['Pollyanna messages: accepted. POST /api/create_pollyanna_post with text holding one clearsigned Pollyanna message or one public key block; see the agent API reference.']
+                : []),
         ];
     }
 

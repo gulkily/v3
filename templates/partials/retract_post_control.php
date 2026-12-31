@@ -10,9 +10,11 @@ $retractIsAuthority = is_array($retractTags) && array_intersect($retractTags, ['
 // high-traffic pages stay identical (shared_post_controls). layout.php's head script
 // hides them before paint unless the saved key wrote the post or is a remembered
 // operator; the write routes still check authority themselves.
+// A guest post has no author; its controls carry an empty data-author-identity, so the same
+// head script shows Retract to a remembered operator only. Format stays with authored posts.
 $canRetractPost = ($post['retracted_at'] ?? null) === null
-    && $retractAuthorIdentityId !== ''
     && !$retractIsAuthority;
+$canFormatPost = $canRetractPost && $retractAuthorIdentityId !== '';
 $ownerControlAttributes = ' data-post-controls data-author-identity="' . $e($retractAuthorIdentityId) . '"';
 ?>
 <?php if ($canRetractPost || $moreMenuItems !== ''): ?>
@@ -29,6 +31,7 @@ $ownerControlAttributes = ' data-post-controls data-author-identity="' . $e($ret
 <?php if ($moreMenuItems !== ''): ?>
           <span class="post-menu-divider" role="separator"<?= $ownerControlAttributes ?>></span>
 <?php endif; ?>
+<?php if ($canFormatPost): ?>
 <?php $formatCurrent = ($post['body_format'] ?? null) === 'markdown' ? 'markdown' : 'plain'; ?>
           <div class="post-format-choice"<?= $ownerControlAttributes ?> role="group" aria-labelledby="post-format-<?= $e($post['post_id']) ?>">
             <span class="post-menu-heading" id="post-format-<?= $e($post['post_id']) ?>">Format</span>
@@ -48,6 +51,7 @@ $ownerControlAttributes = ' data-post-controls data-author-identity="' . $e($ret
 <?php endforeach; ?>
           </div>
           <span class="post-menu-divider" role="separator"<?= $ownerControlAttributes ?>></span>
+<?php endif; ?>
           <button
             type="button"
             class="thread-reaction-button post-retract-option"<?= $ownerControlAttributes ?>

@@ -678,6 +678,20 @@
     return Boolean(form && form.dataset && form.dataset.composeKind === "reply");
   }
 
+  // The whole body is one Pollyanna signed message or one public key block (docs/concepts/pollyanna_message.md).
+  function isPollyannaPaste(form) {
+    if (!form || !form.dataset || form.dataset.pollyannaMessages !== "1") {
+      return false;
+    }
+    const field = form.querySelector('textarea[name="body"]');
+    const text = field ? String(field.value || "").replace(/\r\n/g, "\n").trim() : "";
+    const message = text.indexOf("-----BEGIN PGP SIGNED MESSAGE-----\n") === 0 && text.indexOf("\n-----END PGP SIGNATURE-----") !== -1;
+    const key = text.indexOf("-----BEGIN PGP PUBLIC KEY BLOCK-----\n") === 0
+      && text.endsWith("\n-----END PGP PUBLIC KEY BLOCK-----")
+      && text.indexOf("-----BEGIN PGP PUBLIC KEY BLOCK-----", 1) === -1;
+    return message || key;
+  }
+
   function isThreadComposeForm(form) {
     return Boolean(form && form.dataset && form.dataset.composeKind === "thread");
   }
@@ -4636,6 +4650,10 @@
       }) : null;
     let submitInFlight = false;
     form.addEventListener("submit", async function (event) {
+      if (isPollyannaPaste(form)) {
+        // Already signed by its author's key: send it as typed and let the server check it.
+        return;
+      }
       event.preventDefault();
       if (submitInFlight) {
         return;

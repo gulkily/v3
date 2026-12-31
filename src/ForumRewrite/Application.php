@@ -581,6 +581,11 @@ final class Application
             return;
         }
 
+        if ($path === '/api/create_pollyanna_post') {
+            $this->writePostAndIdentityApiController()->createPollyannaPost($method, $query);
+            return;
+        }
+
         if ($path === '/api/create_prepared_post') {
             $this->writePostAndIdentityApiController()->createPreparedPost($method, $query);
             return;
@@ -3334,7 +3339,7 @@ final class Application
             '/api/auth_challenge', '/api/authenticate_identity', '/api/auth_status', '/api/sign_in_readout', '/api/create_thread', '/api/create_quote',
             '/api/key_bootstrap_status', '/api/prepare_key_bootstrap', '/api/finalize_key_bootstrap',
             '/api/prepare_thread', '/api/prepare_quote', '/api/prepare_identity', '/api/create_reply',
-            '/api/prepare_reply', '/api/create_prepared_post', '/api/create_signed_post', '/api/prepare_retraction', '/api/create_prepared_retraction', '/api/prepare_post_format', '/api/create_prepared_post_format', '/api/create_identity', '/api/update_key',
+            '/api/prepare_reply', '/api/create_prepared_post', '/api/create_signed_post', '/api/create_pollyanna_post', '/api/prepare_retraction', '/api/create_prepared_retraction', '/api/prepare_post_format', '/api/create_prepared_post_format', '/api/create_identity', '/api/update_key',
             '/api/analyze_post', '/api/score_post', '/api/generate_agent_reply', '/api/scripture_reply_status', '/api/expand_agent_reply', '/api/agent_expansion_status',
             '/api/apply_thread_tag', '/api/apply_post_tag', '/api/apply_signed_reaction',
             '/api/prepare_profile_name', '/api/finalize_profile_name',

@@ -4860,10 +4860,17 @@ NODE;
 
         $oldCookies = $_COOKIE;
         try {
+            // Controls are shared markup (shared_post_controls): every viewer gets the same HTML, and the
+            // head script shows a guest post's Retract to a remembered operator only. The route refused the member above.
             $_COOKIE = ['identity_hint' => $member['identity_id']];
-            assertSame(false, str_contains($this->renderMethod($app, 'GET', '/threads/' . $guestThreadId), '>Retract post</button>'));
+            $memberPage = $this->renderMethod($app, 'GET', '/threads/' . $guestThreadId);
             $_COOKIE = ['identity_hint' => $operator['identity_id']];
-            assertStringContains('>Retract post</button>', $this->renderMethod($app, 'GET', '/threads/' . $guestThreadId));
+            $operatorPage = $this->renderMethod($app, 'GET', '/threads/' . $guestThreadId);
+            foreach ([$memberPage, $operatorPage] as $page) {
+                assertStringContains('>Retract post</button>', $page);
+                assertStringContains('post-retract-option" data-post-controls data-author-identity=""', $page);
+                assertSame(false, str_contains($page, 'data-action="switch-post-format"'), 'a guest post offers no format switch');
+            }
         } finally { $_COOKIE = $oldCookies; }
 
         $prepared = $this->prepareRetractionRequest($app, $operator['identity_id'], $guestThreadId);

@@ -1,0 +1,29 @@
+-----BEGIN PGP SIGNED MESSAGE-----
+Hash: SHA256
+
+Stand-in title line
+
+source: https://example.test/item?id=1
+
+Body text with trailing spaces
+- - a dash line
+- -----not armor
+Last line.
+
+
+-----BEGIN PGP SIGNATURE-----
+Version: OpenPGP.js v2.6.2
+Comment: https://openpgpjs.org
+
+wlwEAQEIABAFAms18s4JEJ4zCk1uD64IAADJxwH+ILI1yIwe6su43DVq1XfX
+lZMhowq7IVBPMtBbsnWZkv9UMLuuWmeLxcWerHObvG+I8wIpwLUaI2ORUkqo
+/BqSdQ==
+=J7i3
+-----END PGP SIGNATURE-----
+-- 
+Cookie: B55DAB0B0617634B
+Received: 1734651713
+Client: B7F410756C7146CE
+Cookie: B55DAB0B0617634B
+Received: 1734651713
+Client: B7F410756C7146CE

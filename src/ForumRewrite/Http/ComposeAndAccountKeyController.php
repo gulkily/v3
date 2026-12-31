@@ -121,6 +121,9 @@ final class ComposeAndAccountKeyController
             return;
         }
         try {
+            if (!$isQdbQuote && $this->submitPollyannaPaste($input)) {
+                return;
+            }
             $result = $isQdbQuote
                 ? $this->routeServices->writer()->createQuote($input)
                 : $this->routeServices->writer()->createThread($input);
@@ -158,6 +161,49 @@ final class ComposeAndAccountKeyController
                 $this->routeServices->serverTimingHeaders(['timings' => $this->routeServices->timingsWithTotal($timings, $totalStartedAt)])
             );
         }
+    }
+
+    /**
+     * A New thread body that is one Pollyanna signed message or one public key block
+     * (docs/concepts/pollyanna_message.md). The message's own signature names its author, so the
+     * form's other fields are not used. Returns false for any other body, or with the flag off.
+     *
+     * @param array<string, mixed> $input
+     */
+    private function submitPollyannaPaste(array $input): bool
+    {
+        $body = (string) ($input['body'] ?? '');
+        if (!$this->routeServices->featureFlags()->isEnabled(\ForumRewrite\Support\FeatureFlags\FeatureFlagRegistry::POLLYANNA_MESSAGES_ENABLED)
+            || (!\ForumRewrite\Canonical\PollyannaMessage::looksLikeMessage($body) && !\ForumRewrite\Canonical\PollyannaMessage::looksLikePublicKey($body))) {
+            return false;
+        }
+        $result = $this->routeServices->writer()->acceptPollyannaText($body);
+        $this->queueComposeDraftClear($this->composeDraftStorageKey('thread'));
+        if ($result['kind'] === 'message' && $result['status'] === 'ok') {
+            if (($result['fastmod_new_post'] ?? false) === true) {
+                try {
+                    $this->routeServices->enqueueFastScoreForPublishedPost((string) $result['post_id'], true);
+                } catch (\Throwable) {
+                    // Scoring is best effort; the post is published.
+                }
+            }
+            $this->routeServices->sendRedirect('/threads/' . rawurlencode((string) $result['thread_id']) . '?created_post_id=' . rawurlencode((string) $result['post_id']),
+                'Created thread ' . $result['thread_id'] . '.', 303);
+            return true;
+        }
+        if ($result['kind'] === 'key' && count($result['released']) === 1) {
+            $this->routeServices->sendRedirect('/threads/' . rawurlencode((string) $result['released'][0]), 'Created thread ' . $result['released'][0] . '.', 303);
+            return true;
+        }
+        $notice = $result['kind'] === 'key'
+            ? 'Key stored: ' . $result['username'] . '.' . ($result['released'] !== [] ? ' ' . count($result['released']) . ' messages posted.' : '')
+            : 'Waiting for public key ' . $result['key_id'] . '.';
+        $error = $result['kind'] === 'key' && $result['release_errors'] !== []
+            ? implode(' ', array_map(static fn (array $failed): string => (string) $failed['error'], $result['release_errors']))
+            : null;
+        $this->routeServices->sendHtml($this->renderComposeThreadPage('general', '', '', $notice, $error), $result['status'] === 'held' ? 202 : 200);
+
+        return true;
     }
 
     /**

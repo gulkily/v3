@@ -59,6 +59,33 @@ final class OpenPgpKeyInspector
     }
 
     /**
+     * The primary key's type and size, such as "RSA 512" or "Ed25519", read from the key packet
+     * without running gpg. Null when the armor or the algorithm can't be read.
+     */
+    public function keyType(string $armoredPublicKey): ?string
+    {
+        foreach ($this->packets($armoredPublicKey) ?? [] as $packet) {
+            if ($packet['tag'] !== 6) {
+                continue;
+            }
+            $body = $packet['body'];
+            if (strlen($body) < 6 || ord($body[0]) !== 4) {
+                return null;
+            }
+            $algorithm = ord($body[5]);
+            if (in_array($algorithm, [1, 2, 3, 17], true) && strlen($body) >= 8) {
+                $bits = (int) (ceil(unpack('n', substr($body, 6, 2))[1] / 8) * 8);
+
+                return ($algorithm === 17 ? 'DSA ' : 'RSA ') . $bits;
+            }
+
+            return [19 => 'ECDSA', 22 => 'Ed25519', 27 => 'Ed25519', 28 => 'Ed448'][$algorithm] ?? null;
+        }
+
+        return null;
+    }
+
+    /**
      * The key's packets, in order, as tag and body (headers dropped, so old- and new-format
      * encodings of the same packet compare equal). Null when the armor can't be read.
      *
