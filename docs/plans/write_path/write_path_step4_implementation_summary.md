@@ -36,7 +36,7 @@ Branch `feat/write-path-1-host-check`. Stop rule limit for this PR: 0.80 (twice 
   - Local server (`./v3 start`, PHP 8.3 cli-server): `./v3 host check --url=http://127.0.0.1:8123` gave `After-Response: yes`, `Method: flush`, `Detached-Worker: yes`, `Cron: not_observed`. A closed port gave the step, address and error.
   - Chrome through Playwright on the local System status page: Check showed "Checking…", the page reloaded with a new time, and a second click showed "Try again in 26 seconds." No page errors. Looked at the card at 390 px wide.
   - `./v3 test --smoke` plus the changed tests: 582 run, 582 passed. Full suite not run.
-- Not verified: **zenmemes.com on DreamHost.** That is this stage's acceptance and needs the PR deployed. The local result does not predict it.
+- Acceptance on zenmemes.com (DreamHost), run by the maintainer from System status, 2026-12-31T00:04:41Z: `After-Response: no` (`the response waited for the work (2104 ms)`), `Detached-Worker: yes`, `Cron: fresh` (last run 00:04:02), `Php: 8.4.29 cgi-fcgi`. The check works on production and gave a different answer from the local server, as expected. Stage 1 accepted.
 - Notes:
   - **Plan deviation:** the plan had `HostCheck::run(string $url)` do the HTTP requests. The requests moved to `HostCheckClient`, so the site-side class has no network code and the button can do the same steps from the browser.
   - **Plan deviation:** no loopback request from the button. The browser sends the three requests, which is the mitigation Step 3 named for a host that blocks loopback. The button needs JavaScript; without it, use the command.
@@ -64,6 +64,6 @@ Branch `feat/write-path-1-host-check`. Stop rule limit for this PR: 0.80 (twice 
 
 ## PR 1 — retrospective
 
-Stage work, judged after the fact (not measured time): S1 **0.30** (the socket client and the run-limit fix were not planned), S2 **0.10**. PR 1 together about 0.40 against 0.40 planned; the stop rule did not fire. Acceptance on zenmemes.com is pending.
+Stage work, judged after the fact (not measured time): S1 **0.30** (the socket client and the run-limit fix were not planned), S2 **0.10**. PR 1 together about 0.40 against 0.40 planned; the stop rule did not fire. Stage 1 accepted on zenmemes.com 2026-12-31 UTC; Stage 2's counts need a day of use to read.
 
 *— Claude · 2026-12-30 UTC · Model: claude-fable-5-2*

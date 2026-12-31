@@ -2,7 +2,7 @@
 
 | Stable cycle ID | Status | Scope / reference / protocol | Projected total | Canonical checkpoints | Parent / acceptance |
 | --- | --- | --- | --- | --- | --- |
-| `v3/write_path` | Step 4: PR 1 of 5 open; acceptance pending | v2 / R1 / P2 | 3.00 (Step 1, Option A revised; first 0.40 for Option B item 1) | [Step 1](../write_path/write_path_step1_solution_assessment.md#effort-snapshot); [Step 2](../write_path/write_path_step2_feature_description.md#effort-snapshot); [Step 3](../write_path/write_path_step3_development_plan.md#effort-snapshot); [Step 4](../write_path/write_path_step4_implementation_summary.md#step-4-entry) | None; maintainer judgment pending |
+| `v3/write_path` | Step 4: PR 1 of 5 merged and accepted; PR 2 next | v2 / R1 / P2 | 3.00 (Step 1, Option A revised; first 0.40 for Option B item 1) | [Step 1](../write_path/write_path_step1_solution_assessment.md#effort-snapshot); [Step 2](../write_path/write_path_step2_feature_description.md#effort-snapshot); [Step 3](../write_path/write_path_step3_development_plan.md#effort-snapshot); [Step 4](../write_path/write_path_step4_implementation_summary.md#step-4-entry) | None; maintainer judgment pending |
 
 2026-12-30 — Step 1. Intake and handoff **0.40** for Option B item 1 (A 3.00, C 0.90; alternatives, not summed). Later epic items carry first estimates in the Step 1 text (0.60, 0.70, 0.80, 0.80, 0.50); each becomes its own cycle with its own ledger file. Single exposed Claude rater; repository inspected before rating; R1 hashes not re-verified. Measured time unknown.
 
@@ -19,3 +19,5 @@
 2026-12-30 — Step 3 approved by the maintainer ("approved step 3"). 3.00 unchanged.
 
 2026-12-30 — Step 4 entry. **3.00** reaffirmed. PR 1 (Stages 1 and 2) built: retrospective stage work S1 0.30 (original 0.25), S2 0.10 (original 0.15); stop rule not fired. Acceptance on zenmemes.com pending. Measured time unknown.
+
+2026-12-31 — PR 1 (#800) merged; Stage 1 accepted by the maintainer on zenmemes.com (host check: no work after the response, detached worker yes, cron fresh). 3.00 unchanged.
