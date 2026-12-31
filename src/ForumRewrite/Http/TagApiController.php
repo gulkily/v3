@@ -75,6 +75,7 @@ final class TagApiController
             if (isset($result['commit_sha'])) {
                 $response .= "commit_sha={$result['commit_sha']}\n";
             }
+            $response .= $this->routeServices->readModelUpdateLine($result);
             $response .= $this->routeServices->unsignedAttributionLines('vote', $input['author_identity_id'], trim((string) ($input['detached_signature'] ?? '')) !== '');
 
             $this->routeServices->sendText($response, 200, $this->routeServices->serverTimingHeaders($result));
@@ -132,6 +133,7 @@ final class TagApiController
             if (isset($result['commit_sha'])) {
                 $response .= "commit_sha={$result['commit_sha']}\n";
             }
+            $response .= $this->routeServices->readModelUpdateLine($result);
             $response .= $this->routeServices->unsignedAttributionLines('vote', $input['author_identity_id'], trim((string) ($input['detached_signature'] ?? '')) !== '');
 
             $this->routeServices->sendText($response, 200, $this->routeServices->serverTimingHeaders($result));
@@ -174,6 +176,7 @@ final class TagApiController
             if (isset($result['commit_sha'])) {
                 $response .= "commit_sha={$result['commit_sha']}\n";
             }
+            $response .= $this->routeServices->readModelUpdateLine($result);
             $this->routeServices->sendText($response, 200, $this->routeServices->serverTimingHeaders($result));
         } catch (RuntimeException $exception) {
             $this->routeServices->sendText(

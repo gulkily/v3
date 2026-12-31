@@ -450,10 +450,20 @@ POST /api/finalize_profile_name  prepare_token, canonical_record, detached_signa
       "derived_path":"in_place"}
 ```
 
-`derived_path` is `in_place` when the site updated the name without a rebuild,
-or `full_rebuild` with a `fallback_reason` (for example when the site was
-behind its repository). Stage timings come in the `Server-Timing` response
+`derived_path` is `in_place` when the site updated the name at once, or
+`pending` with a `fallback_reason` (for example when the site was behind its
+repository). Stage timings come in the `Server-Timing` response
 header, in milliseconds, as for the other write endpoints.
+
+## `read_model_update: pending`
+
+A write is answered once its record is committed. Normally the site's pages are
+updated in the same request. When that update cannot run, the answer carries
+`read_model_update: pending` (`read_model_update=pending` in plain-text
+answers): the record is saved, and pages show it within about a minute. Do not
+send the write again. Counts in the same answer (`score_total`, `vote_count`)
+may not include it yet, and `/api/get_like_state` answers 503 until the pages
+have caught up.
 
 ## Signing
 

@@ -33,14 +33,20 @@ final class LikeStateLifecycleTest
             $app = new Application(dirname(__DIR__), $root, $db, $artifacts);
             SignedPostIdentityTest::helper('renderMethod', $app, 'GET', '/api/get_thread?thread_id=root-001');
             $writer = new LocalWriteService($root, $db, $artifacts, new CanonicalRecordRepository($root));
-            $signedChange = function (string $prepare, string $finalize, array $input) use (&$writer, $keys): array {
+            $signedChange = function (string $prepare, string $finalize, array $input) use (&$writer, $keys, $root, $db): array {
                 $identity = $keys[0]['identity_id'];
                 $prepared = $writer->{$prepare}($input, $identity);
-                return $writer->{$finalize}([
+                $result = $writer->{$finalize}([
                     'prepare_token' => $prepared['prepare_token'], 'record_id' => $prepared['record_id'],
                     'record_path' => $prepared['record_path'], 'canonical_record' => $prepared['canonical_record'],
                     'detached_signature' => SignedPostIdentityTest::helper('signCanonicalRecord', $keys[0]['home'], $prepared['canonical_record']),
                 ], $identity);
+                // A moved cutoff is left to the worker's rebuild (write_path Stage 3): run it here.
+                if ((new \ForumRewrite\ReadModel\ReadModelStaleMarker($db))->exists()) {
+                    (new \ForumRewrite\TaskQueue\ReadModelRebuildTaskHandler($root, $db))(0);
+                }
+
+                return $result;
             };
             $signedChange('prepareAttributionCutoff', 'finalizePreparedAttributionCutoff', ['cutoff_at' => '2026-01-01T00:00']);
             $signedChange('prepareFeatureFlagChange', 'finalizePreparedFeatureFlagChange', ['key' => 'FORUM_VERIFIED_ATTRIBUTION', 'value' => 'true']);

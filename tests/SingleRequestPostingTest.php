@@ -253,11 +253,13 @@ final class SingleRequestPostingTest
         $result=$writer->createSignedPost($input); assertSame($first['bootstrap_post_id'],$result['bootstrap_post_id']);
         $pdo=new PDO('sqlite:'.$db); assertSame(2,(int)$pdo->query("SELECT post_count FROM profiles WHERE identity_id='".$first['identity_id']."'")->fetchColumn());
         $broken=new class($root,$db,$artifacts,new CanonicalRecordRepository($root)) extends LocalWriteService {
-            protected function rebuildReadModel(): array { throw new RuntimeException('injected refresh failure'); }
+            protected function rebuildReadModel(): array { throw new LogicException('A write must not rebuild a readable read model.'); }
         };
-        // A stale read model sends the write down the full-rebuild path, where the failure is injected.
+        // A stale read model no longer sends the write down a full rebuild (write_path Stage 3):
+        // the post is accepted and its read-model update is left to a worker.
         (new \ForumRewrite\ReadModel\ReadModelStaleMarker($db))->mark(['reason'=>'test']);
-        $result=$broken->createSignedPost($input); assertSame(true,$result['refresh_pending']); assertSame('ok',$result['status']);
+        $result=$broken->createSignedPost($input); assertSame('pending',$result['read_model_update']); assertSame('ok',$result['status']);
+        assertSame(false,isset($result['refresh_pending']));
         assertSame(false,isset($writer->createSignedPost($input)['refresh_pending']));
     }
     public function testSignedReplyCarriesHiddenThemeHeader(): void

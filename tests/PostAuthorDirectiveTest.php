@@ -84,7 +84,10 @@ final class PostAuthorDirectiveTest
         sleep(1);
         $second = $this->finalizePrepared($application, $operator['home'], $operator['identity_id'], $this->replyRoute($threadId, $replyId, 'author: mover', $operator['identity_id']));
 
-        // The second move goes off an account, so the updater falls back to a full rebuild.
+        // The second move goes off an account, which has no targeted update: the write leaves it
+        // to the worker (write_path Stage 3), which builds again.
+        assertSame(\ForumRewrite\ReadModel\PendingWriteUpdate::REASON, (new \ForumRewrite\ReadModel\ReadModelStaleMarker($databasePath))->read()['reason'] ?? null);
+        (new \ForumRewrite\TaskQueue\ReadModelRebuildTaskHandler($repositoryRoot, $databasePath))(0);
         assertSame($operator['identity_id'], $this->postRow($databasePath, $replyId)['author_identity_id']);
         assertSame('mover', $this->postRow($databasePath, $replyId)['author_label']);
 

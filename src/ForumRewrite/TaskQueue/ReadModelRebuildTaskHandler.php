@@ -9,6 +9,7 @@ use ForumRewrite\ReadModel\ReadModelCandidateBusy;
 use ForumRewrite\ReadModel\ReadModelCandidateBuilder;
 use ForumRewrite\ReadModel\ReadModelCandidatePromoter;
 use ForumRewrite\ReadModel\ReadModelCatchUp;
+use ForumRewrite\ReadModel\PendingWriteUpdate;
 use ForumRewrite\Support\ExecutionLock;
 
 /**
@@ -18,6 +19,9 @@ use ForumRewrite\Support\ExecutionLock;
  * touched (without the lock, then the last commits under it) instead of building again. Only
  * when the catch-up can't map the changes does it build again; after
  * {@see self::UNLOCKED_ATTEMPTS} such misses it builds once under the lock, which always finishes.
+ *
+ * Before any of that, when writes left their update to this worker ({@see PendingWriteUpdate}),
+ * the live file itself catches up under the write lock, and no build runs if that works.
  *
  * The new file is resumable: a worker started after this one died continues it from its last
  * committed batch instead of starting over.
@@ -50,6 +54,18 @@ final class ReadModelRebuildTaskHandler
             }
         };
 
+        // Writes that left their update to this worker: catch the live file up from the files
+        // their commits touched. Only when that can't map the changes does a build follow.
+        $pendingWrites = new PendingWriteUpdate($this->repositoryRoot, $this->databasePath);
+        $pending = $pendingWrites->pending();
+        $caughtUp = $this->executionLock()->withExclusiveLock(fn (): bool => $pendingWrites->catchUp($report));
+        if ($caughtUp) {
+            $report('Read model: caught up; no rebuild needed');
+            $this->afterRebuild();
+
+            return;
+        }
+
         $swapped = false;
         for ($attempt = 1; $attempt <= self::UNLOCKED_ATTEMPTS && !$swapped; $attempt++) {
             $swapped = $this->buildThenSwap($report);
@@ -65,7 +81,12 @@ final class ReadModelRebuildTaskHandler
         }
 
         $report('Read model: rebuild complete; new file in use');
+        $pendingWrites->refreshPages($pending);
+        $this->afterRebuild();
+    }
 
+    private function afterRebuild(): void
+    {
         if ($this->enqueueOfflineSnapshotPublication !== null) {
             try {
                 ($this->enqueueOfflineSnapshotPublication)();

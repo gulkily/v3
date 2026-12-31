@@ -193,6 +193,16 @@ final class StaticArtifactInvalidator
     }
 
     /**
+     * Clears every saved page except documentation, and leaves high-traffic mode as it is. For
+     * a read model that caught up after writes it had missed (PendingWriteUpdate): the content
+     * is what the writes already announced, only the pages saved meanwhile are old.
+     */
+    public function invalidateSavedPages(): void
+    {
+        $this->deletePaths($this->generatedPresentationPaths(false), true);
+    }
+
+    /**
      * A member changed their name (registration_speed). Clears what invalidateAllGeneratedPresentation()
      * would, except per-item pages that cannot show the member: threads and posts outside the
      * threads they posted in, other members' profiles, other names' user pages, unrelated QDB

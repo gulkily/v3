@@ -689,18 +689,21 @@ CODE;
             unlink($hook);
             $failing = new class($root, $db, $artifacts, new CanonicalRecordRepository($root),
                 featureFlags: $this->usernameChangeFlags(false)) extends LocalWriteService {
-                // The name save updates in place when it can (registration_speed); force the rebuild path.
+                // The name save updates in place when it can (registration_speed). When it cannot,
+                // the write leaves the update to a worker and never rebuilds (write_path Stage 3).
                 protected function canIncrementallyUpdateReadModel(): bool { return false; }
-                protected function rebuildReadModel(): array { throw new RuntimeException('injected name refresh failure'); }
+                protected function rebuildReadModel(): array { throw new LogicException('A write must not rebuild a readable read model.'); }
             };
-            try { $failing->finalizePreparedProfileName($signed); throw new LogicException('Expected refresh failure'); }
-            catch (RuntimeException $e) { assertStringContains('Canonical write committed', $e->getMessage()); }
+            $pending = $failing->finalizePreparedProfileName($signed);
+            assertSame('pending', $pending['read_model_update']);
+            assertSame('pending', $pending['derived_path']);
             $head = $this->latestCommitSha($root);
             $signed['prepare_token'] = str_repeat('0', 32);
             $result = $writer->finalizePreparedProfileName($signed);
             assertSame(true, $result['recovered']);
             assertSame('recovered', $result['username']);
             assertSame($head, $this->latestCommitSha($root));
+            $this->runReadModelWorker($root, $db);
             $this->assertReadModelHealthy($db);
             assertSame(true, $writer->finalizePreparedProfileName($signed)['recovered']);
             $forged = $signed; $forged['detached_signature'] = 'forged';
@@ -1194,12 +1197,16 @@ CODE;
                         } else {
                             $failing = new class($root, $database, $artifacts, new CanonicalRecordRepository($root)) extends LocalWriteService {
                                 protected function canIncrementallyUpdateReadModel(): bool { return false; }
-                                protected function rebuildReadModel(): array { throw new RuntimeException('injected refresh failure'); }
+                                protected function rebuildReadModel(): array { throw new LogicException('A write must not rebuild a readable read model.'); }
                             };
                         }
                         $failed = false;
-                        try { $failing->applyPostTag($input); } catch (RuntimeException) { $failed = true; }
-                        assertTrue($failed);
+                        $first = [];
+                        try { $first = $failing->applyPostTag($input); } catch (RuntimeException) { $failed = true; }
+                        // A failed commit fails the write. A read model that cannot take the update
+                        // does not: the write leaves it to a worker (write_path Stage 3).
+                        assertSame($phase === 'commit_failure', $failed);
+                        if ($phase === 'refresh_failure') assertSame('pending', $first['read_model_update']);
                         assertTrue(is_file($root . '/' . $path . '.asc'));
                         if ($phase === 'commit_failure') unlink($root . '/.git/hooks/pre-commit');
                     }
@@ -1208,6 +1215,13 @@ CODE;
                     assertSame($record, file_get_contents($root . '/' . $path));
                     assertSame($signature, file_get_contents($root . '/' . $path . '.asc'));
                     assertSame([], glob($journalDirectory . '/*.json'));
+                    // A reaction recovered from the journal has no targeted update yet (Stage 4):
+                    // it is left to the worker, which builds again.
+                    $marker = (new ReadModelStaleMarker($database))->read();
+                    if ($marker !== null) {
+                        assertSame([\ForumRewrite\ReadModel\PendingWriteUpdate::REASON, 'signed reaction recovery'], [$marker['reason'], $marker['update']], $phase);
+                        $this->runReadModelWorker($root, $database);
+                    }
                     assertFalse((new ReadModelStaleMarker($database))->exists());
                     $committed = $this->runCommand($root, 'git show ' . escapeshellarg('HEAD:' . $path));
                     assertSame(trim($record), trim($committed));
@@ -5689,7 +5703,7 @@ NODE;
         assertStringNotContains('Prose a reader already has open', $page);
     }
 
-    public function testFallbacksToAFullRebuildAreLogged(): void
+    public function testWritesLeftToAWorkerAreLogged(): void
     {
         [$root, $db, $artifacts] = $this->createTempEnvironment();
         $log = tempnam(sys_get_temp_dir(), 'rebuild-fallback-log-');
@@ -5700,6 +5714,8 @@ NODE;
 
             (new \ForumRewrite\ReadModel\ReadModelStaleMarker($db))->mark(['reason' => 'test']);
             $writer->createThread(['board_tags' => 'general', 'subject' => 'Behind', 'body' => 'Written while stale']);
+            // The worker builds again for a marker it did not write; the next write is current.
+            $this->runReadModelWorker($root, $db);
 
             $failing = new class($root, $db, $artifacts, new CanonicalRecordRepository($root)) extends LocalWriteService {
                 protected function incrementalReadModelUpdater(): \ForumRewrite\ReadModel\IncrementalReadModelUpdater
@@ -5716,12 +5732,15 @@ NODE;
         } finally {
             ini_set('error_log', $previousLog === false ? '' : $previousLog);
         }
-        $lines = array_values(array_filter(explode("\n", (string) file_get_contents($log)), static fn (string $l): bool => str_contains($l, 'fell back to a full rebuild')));
+        $all = (string) file_get_contents($log);
+        $lines = array_values(array_filter(explode("\n", $all), static fn (string $l): bool => str_contains($l, 'left to a worker')));
         @unlink($log);
 
         assertSame(2, count($lines), implode("\n", $lines));
-        assertStringContains('Read model: post update fell back to a full rebuild: stale marker present', $lines[0]);
-        assertStringContains('Read model: post update fell back to a full rebuild: forced for the test', $lines[1]);
+        assertStringContains('Read model: post update left to a worker: stale marker present', $lines[0]);
+        assertStringContains('Read model: post update left to a worker: forced for the test', $lines[1]);
+        assertStringNotContains('fell back to a full rebuild', $all);
+        assertSame(['handed_off', 'handed_off'], array_column($this->rebuildLogEntries($db, 'fallback'), 'Then'));
     }
 
     public function testTargetedRetractionMatchesAFullRebuild(): void
@@ -6889,6 +6908,8 @@ NODE;
             };
             $flag = function (bool $value) use (&$writer, $signed, $root, $database, $artifacts): void {
                 $signed('prepareFeatureFlagChange', 'finalizePreparedFeatureFlagChange', ['key' => 'FORUM_VERIFIED_ATTRIBUTION', 'value' => $value ? 'true' : 'false']);
+                // The first switch-on sets the cutoff, which the write leaves to a worker's rebuild.
+                if ((new ReadModelStaleMarker($database))->exists()) $this->runReadModelWorker($root, $database);
                 $writer = new LocalWriteService($root, $database, $artifacts, new CanonicalRecordRepository($root));
             };
             $columns = static function (string $path): array {
@@ -6967,7 +6988,9 @@ NODE;
             assertSame([0, 1, 0], array_slice($columns($database)[0], 0, 3));
 
             // Moving the cutoff before the first unsigned votes leaves only the signed vote verified.
-            $signed('prepareAttributionCutoff', 'finalizePreparedAttributionCutoff', ['cutoff_at' => '2026-01-01T00:00']);
+            assertSame('pending', $signed('prepareAttributionCutoff', 'finalizePreparedAttributionCutoff', ['cutoff_at' => '2026-01-01T00:00'])['read_model_update']);
+            assertSame('no', (new ReadModelStaleMarker($database))->read()['catch_up'], 'a moved cutoff needs a full build');
+            $this->runReadModelWorker($root, $database);
             [$thread, $post] = $columns($database);
             assertSame([-1, 1, -1], array_slice($thread, 0, 3));
             assertSame([0, -100, 0, 0, 1, 0], $post);
@@ -7201,7 +7224,7 @@ NODE;
         assertSame($currentHead, $metadataAfter['repository_head'] ?? null);
     }
 
-    public function testFeatureFlagWriteClearsPreexistingStaleMarkerAndAvoidsDuplicateActivity(): void
+    public function testFeatureFlagWriteOnAStaleReadModelIsRebuiltLaterWithoutDuplicateActivity(): void
     {
         [$repositoryRoot, $databasePath, $artifactRoot] = $this->createTempEnvironment();
         $application = new Application(dirname(__DIR__), $repositoryRoot, $databasePath, $artifactRoot);
@@ -7215,7 +7238,11 @@ NODE;
         assertTrue($staleMarker->exists());
 
         $service = new LocalWriteService($repositoryRoot, $databasePath, $artifactRoot, new CanonicalRecordRepository($repositoryRoot));
-        $service->setFeatureFlag(['key' => 'FORUM_APP_VERSION_NOTIFICATION', 'value' => 'false']);
+        $result = $service->setFeatureFlag(['key' => 'FORUM_APP_VERSION_NOTIFICATION', 'value' => 'false']);
+        // The write does not rebuild (write_path Stage 3) and leaves the other write's marker.
+        assertSame('pending', $result['read_model_update']);
+        assertSame('write_refresh_failed', $staleMarker->read()['reason']);
+        $this->runReadModelWorker($repositoryRoot, $databasePath);
         $this->assertReadModelHealthy($databasePath);
 
         $pdo = new PDO('sqlite:' . $databasePath);
@@ -8152,7 +8179,7 @@ NODE;
         assertStringContains('error=tag must be one of: like, flag', $unknownTag);
     }
 
-    public function testIncrementalFailureFallsBackToFullRebuildAndKeepsReadModelHealthy(): void
+    public function testIncrementalFailureIsLeftToAWorkerAndCaughtUpWithoutARebuild(): void
     {
         [$repositoryRoot, $databasePath, $artifactRoot] = $this->createTempEnvironment();
         $application = new Application(dirname(__DIR__), $repositoryRoot, $databasePath, $artifactRoot);
@@ -8176,20 +8203,27 @@ NODE;
             'body' => 'Fallback body',
         ]);
 
+        $builds = count($this->rebuildLogEntries($databasePath, 'started'));
+        assertSame('pending', $result['read_model_update']);
+        assertSame(true, isset($result['timings']['read_model_handoff']));
+        assertSame([], array_values(array_filter(array_keys($result['timings']), static fn (string $key): bool => str_starts_with($key, 'read_model_rebuild') || str_starts_with($key, 'read_model_incremental_fallback'))));
+        // The rebuild log says which write gave up and why (write_path Stage 2), and what it did next.
+        $fallbacks = $this->rebuildLogEntries($databasePath, 'fallback');
+        assertSame(['post update', 'update_failed', 'simulated incremental failure', 'handed_off'], [$fallbacks[0]['Update'] ?? null, $fallbacks[0]['Cause'] ?? null, $fallbacks[0]['Reason'] ?? null, $fallbacks[0]['Then'] ?? null]);
+        // Pages keep serving the read model as it was; the marker says what is waiting.
+        $marker = (new ReadModelStaleMarker($databasePath))->read();
+        assertSame([\ForumRewrite\ReadModel\PendingWriteUpdate::REASON, 'post update', 'update_failed', 'yes', $result['commit_sha']],
+            [$marker['reason'], $marker['update'], $marker['cause'], $marker['catch_up'], $marker['commit_sha']]);
+
+        // With no worker, the next page request catches up from the commit's files. No build runs.
         $threadPage = $this->renderMethod($application, 'GET', '/threads/' . $result['thread_id']);
-        assertSame(true, isset($result['timings']['read_model_incremental_fallback']));
-        assertSame(true, isset($result['timings']['read_model_rebuild_fallback']));
         assertStringContains('Fallback Thread', $threadPage);
         $this->assertReadModelHealthy($databasePath);
-        // The rebuild log says which write fell back and why (write_path Stage 2).
-        $fallbacks = array_values(array_filter(
-            (new \ForumRewrite\ReadModel\RebuildLog($databasePath))->entries(50),
-            static fn (array $entry): bool => ($entry['Event'] ?? '') === 'fallback',
-        ));
-        assertSame(['post update', 'update_failed', 'simulated incremental failure'], [$fallbacks[0]['Update'] ?? null, $fallbacks[0]['Cause'] ?? null, $fallbacks[0]['Reason'] ?? null]);
+        assertSame($builds, count($this->rebuildLogEntries($databasePath, 'started')), 'no full build');
+        assertSame('1', $this->rebuildLogEntries($databasePath, 'caught_up')[0]['Commits'] ?? null);
     }
 
-    public function testLabeledWriteIncrementalLabelFailureFallsBackToFullRebuildAndKeepsReadModelHealthy(): void
+    public function testLabeledWriteIncrementalLabelFailureIsCaughtUpWhole(): void
     {
         [$repositoryRoot, $databasePath, $artifactRoot] = $this->createTempEnvironment();
         $application = new Application(dirname(__DIR__), $repositoryRoot, $databasePath, $artifactRoot);
@@ -8214,10 +8248,15 @@ NODE;
             'body' => "Fallback labeled reply\n#answered\n",
         ]);
 
+        // The post step was saved and moved the head before the label step threw: the head goes
+        // back one commit, so the catch-up replays the whole commit, labels included.
+        $builds = count($this->rebuildLogEntries($databasePath, 'started'));
+        assertSame('pending', $result['read_model_update']);
+        assertSame('yes', (new ReadModelStaleMarker($databasePath))->read()['catch_up']);
+        assertSame(true, $result['commit_sha'] !== (new PDO('sqlite:' . $databasePath))->query("SELECT value FROM metadata WHERE key = 'repository_head'")->fetchColumn());
         $threadPage = $this->renderMethod($application, 'GET', '/threads/root-001');
         $activity = $this->renderMethod($application, 'GET', '/activity/?view=content');
-        assertSame(true, isset($result['timings']['read_model_incremental_fallback']));
-        assertSame(true, isset($result['timings']['read_model_rebuild_fallback']));
+        assertSame($builds, count($this->rebuildLogEntries($databasePath, 'started')), 'no full build');
         assertStringContains('Fallback labeled reply', $threadPage);
         assertStringContains('Labels: <a href="/tags/answered">answered</a>, <a href="/tags/bug">bug</a>, <a href="/tags/needs-review">needs-review</a>', $threadPage);
         assertStringContains('thread_label_add', $activity);
@@ -8225,7 +8264,7 @@ NODE;
         $this->assertReadModelHealthy($databasePath);
     }
 
-    public function testIdentityIncrementalFailureFallsBackToFullRebuildAndKeepsReadModelHealthy(): void
+    public function testIdentityIncrementalFailureIsLeftToAWorkerAndBuiltAgainWhenCatchUpCannotMapIt(): void
     {
         [$repositoryRoot, $databasePath, $artifactRoot] = $this->createTempEnvironment();
         $this->deleteDirectoryContents($repositoryRoot . '/records/identity');
@@ -8250,10 +8289,15 @@ NODE;
             'bootstrap_post_id' => 'root-001',
         ]);
 
+        $builds = count($this->rebuildLogEntries($databasePath, 'started'));
+        assertSame('pending', $result['read_model_update']);
+        assertSame(true, isset($result['timings']['read_model_handoff']));
+        assertSame('pending', $result['identity_update_metrics']['path']);
         $profilePage = $this->renderMethod($application, 'GET', '/profiles/openpgp-0168ff20eb09c3ea6193bd3c92a73aa7d20a0954');
-        assertSame(true, isset($result['timings']['read_model_incremental_fallback']));
-        assertSame(true, isset($result['timings']['read_model_rebuild_fallback']));
-        assertSame('full_rebuild', $result['identity_update_metrics']['path']);
+        // The fixture's identity file is changed, not added, which a catch-up cannot map: the
+        // page request (no worker here) tries the catch-up once, then builds again.
+        assertStringContains('an identity file changed', $this->rebuildLogEntries($databasePath, 'catch_up_failed')[0]['Error'] ?? '');
+        assertSame($builds + 1, count($this->rebuildLogEntries($databasePath, 'started')));
         assertSame('incremental_update_failed', $result['identity_update_metrics']['fallback_reason']);
         assertStringNotContains('private material', json_encode($result['identity_update_metrics']));
         assertStringContains('<h1>forum-user</h1>', $profilePage);
@@ -8379,7 +8423,7 @@ NODE;
         assertTrue(is_file($artifactRoot . '/index.html'));
     }
 
-    public function testIdentityWriteMarksDerivedStateStaleWhenIncrementalAndFallbackRefreshFail(): void
+    public function testIdentityWriteThatCannotUpdateNeverRebuildsAndMarksTheReadModelPending(): void
     {
         [$repositoryRoot, $databasePath, $artifactRoot] = $this->createTempEnvironment();
         $this->deleteDirectoryContents($repositoryRoot . '/records/identity');
@@ -8397,24 +8441,23 @@ NODE;
 
             protected function rebuildReadModel(): array
             {
-                throw new RuntimeException('simulated identity rebuild failure');
+                throw new LogicException('A write must not rebuild a readable read model.');
             }
         };
 
         $application = new Application(dirname(__DIR__), $repositoryRoot, $databasePath, $artifactRoot);
         $this->renderMethod($application, 'GET', '/');
+        $builds = count($this->rebuildLogEntries($databasePath, 'started'));
 
-        try {
-            $service->linkIdentity([
-                'public_key' => $this->readFixturePublicKey(),
-                'bootstrap_post_id' => 'root-001',
-            ]);
-            throw new RuntimeException('Expected identity refresh failure.');
-        } catch (RuntimeException $exception) {
-            assertStringContains('Derived state marked stale', $exception->getMessage());
-        }
+        $result = $service->linkIdentity([
+            'public_key' => $this->readFixturePublicKey(),
+            'bootstrap_post_id' => 'root-001',
+        ]);
 
-        $this->assertReadModelMarkedStale($databasePath);
+        assertSame('ok', $result['status']);
+        assertSame('pending', $result['read_model_update']);
+        assertSame(\ForumRewrite\ReadModel\PendingWriteUpdate::REASON, (new ReadModelStaleMarker($databasePath))->read()['reason']);
+        assertSame($builds, count($this->rebuildLogEntries($databasePath, 'started')));
     }
 
     public function testLinkIdentityAllowsDuplicateUsernameTokensWithoutBreakingRebuild(): void
@@ -10221,6 +10264,21 @@ NODE;
         );
 
         return (string) file_get_contents($signaturePath);
+    }
+
+    /** What the task-queue worker does for a read model that writes left behind (write_path Stage 3). */
+    private function runReadModelWorker(string $repositoryRoot, string $databasePath): void
+    {
+        (new \ForumRewrite\TaskQueue\ReadModelRebuildTaskHandler($repositoryRoot, $databasePath))(0);
+    }
+
+    /** @return list<array<string, string>> rebuild-log entries of one kind, newest first */
+    private function rebuildLogEntries(string $databasePath, string $event): array
+    {
+        return array_values(array_filter(
+            (new \ForumRewrite\ReadModel\RebuildLog($databasePath))->entries(50),
+            static fn (array $entry): bool => ($entry['Event'] ?? '') === $event,
+        ));
     }
 
     private function seedApprovedIdentity(string $repositoryRoot, string $identityId): void

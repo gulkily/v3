@@ -245,6 +245,17 @@ final class RouteServices
     }
 
     /**
+     * `read_model_update=pending` when the write left its read-model update to a worker
+     * (write_path): the record is committed, and pages show it within about a minute.
+     *
+     * @param array<string, mixed> $result
+     */
+    public function readModelUpdateLine(array $result): string
+    {
+        return ($result['read_model_update'] ?? null) === 'pending' ? "read_model_update=pending\n" : '';
+    }
+
+    /**
      * What an unsigned create stored, read back from the read model: status=ok alone
      * says the post exists, not who it is by or which tags it carries. Empty when the
      * row is not there yet (the read model can lag), so the response never fails on it.
@@ -344,6 +355,11 @@ final class RouteServices
             },
             enqueueOfflineSnapshotPublication: function (): void {
                 $this->enqueueOfflineSnapshotPublication();
+            },
+            // A write that could not update the read model leaves it to a worker (write_path).
+            requestReadModelUpdate: function (): void {
+                (new \ForumRewrite\TaskQueue\AutomaticReadModelRebuild($this->projectRoot))
+                    ->request(\ForumRewrite\TaskQueue\AutomaticReadModelRebuild::STALE_REASON);
             },
             onPostPublished: $this->featureFlags->isEnabled(FeatureFlagRegistry::PUSH_ENABLED)
                 ? fn (string $postId): int => $this->recordPushNotices(static fn (\ForumRewrite\Push\PushNotices $notices): int => $notices->recordReply($postId))

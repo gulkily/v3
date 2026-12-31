@@ -18,7 +18,11 @@ use ForumRewrite\Support\BlockLog;
  * - `started`, `finished`, `failed`: written by ReadModelBuilder for every full build, live file
  *   or candidate, with the builder's reason, where it ran and how long it took.
  * - `fallback`: a write could not update the read model in place (LocalWriteService), with
- *   which update it was and why. It comes just before that write's `started` entry.
+ *   which update it was and why. `Then: handed_off` means the write returned and left the
+ *   update to a worker; `Then: rebuilt_in_write` (a retraction only) comes just before that
+ *   write's `started` entry.
+ * - `caught_up`, `catch_up_failed`: the read model was brought up to date from the files the
+ *   missed commits touched (PendingWriteUpdate), or could not be and is built again.
  */
 final class RebuildLog
 {
@@ -95,7 +99,7 @@ final class RebuildLog
      * behind or unreadable before the write), `update_failed` (the update threw) or
      * `no_targeted_path` (this kind of change has no targeted update).
      */
-    public function fallback(string $update, string $cause, string $reason): void
+    public function fallback(string $update, string $cause, string $reason, bool $handedOff = false): void
     {
         BlockLog::append($this->path(), [
             'At' => gmdate('Y-m-d\\TH:i:s\\Z'),
@@ -103,8 +107,26 @@ final class RebuildLog
             'Update' => $update,
             'Cause' => $cause,
             'Reason' => mb_substr($reason, 0, 300),
+            'Then' => $handedOff ? 'handed_off' : 'rebuilt_in_write',
             'Ran-In' => self::ranIn(),
         ]);
+    }
+
+    /** A catch-up of writes the read model had missed: done, or why it needs a full build. */
+    public function caughtUp(bool $done, int $commits, float $milliseconds, ?string $error = null): void
+    {
+        $fields = [
+            'At' => gmdate('Y-m-d\\TH:i:s\\Z'),
+            'Event' => $done ? 'caught_up' : 'catch_up_failed',
+            'Reason' => PendingWriteUpdate::REASON,
+            'Ran-In' => self::ranIn(),
+            'Commits' => (string) $commits,
+            'Duration-Ms' => (string) round($milliseconds),
+        ];
+        if ($error !== null) {
+            $fields['Error'] = mb_substr($error, 0, 300);
+        }
+        BlockLog::append($this->path(), $fields);
     }
 
     /**
