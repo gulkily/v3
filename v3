@@ -20,6 +20,7 @@ Usage:
   ./v3 high-traffic cron|run [access.log] [--json] (legacy alias)
   ./v3 status [--summary] [--repository-root=/path/repository] [--database-path=/path/read-model.sqlite3] [--queue-database-path=/private/path/tasks.sqlite3] [--url=http://127.0.0.1:8000]
   ./v3 tui
+  ./v3 help [word ...] (with words: the commands whose usage or description has every word)
   ./v3 checkouts [overview|refresh|preview|apply|add|list|remove] [...options]
   ./v3 deploy [--check|--status] [--timeout=SECONDS]
   ./v3 feedback check|index [--dir=PATH] (feedback items; docs/specs/feedback_item_record_v1.md)
@@ -136,6 +137,11 @@ usage_lines_for_command_name() {
 }
 
 if [[ -z "${COMMAND}" || "${COMMAND}" == "help" || "${COMMAND}" == "--help" || "${COMMAND}" == "-h" ]]; then
+  if [[ "${COMMAND}" == "help" && $# -gt 1 ]]; then
+    shift
+    print_usage | php "${ROOT}/scripts/help_search.php" "$@"
+    exit $?
+  fi
   print_usage
   if [[ -n "${COMMAND}" ]]; then
     exit 0

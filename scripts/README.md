@@ -23,14 +23,15 @@ Run by: a `./v3` command, another script or class, or "you" (run it by hand).
 | `checkouts.php` | `./v3 checkouts` | Manage several checkouts on one host |
 | `contacts.php` | `./v3 contacts` | Launch the private loopback Contacts app |
 | `dev_server.php` | `./v3 start` | Run the forum's PHP server with a readable request log |
-| `delete_record.php` | `./v3 delete-record` | Remove one record quickly ([progress output](../docs/concepts/operator_command_progress.md)) |
-| `delete_thread.php` | `./v3 delete-thread` | Remove a thread root and all its replies in one commit, with their images |
+| `delete_record.php` | `./v3 delete-record` | Delete (remove, retract) one record quickly ([progress output](../docs/concepts/operator_command_progress.md)) |
+| `delete_thread.php` | `./v3 delete-thread` | Delete (remove, retract) a thread root and all its replies in one commit, with their images |
 | `deploy.php` | `./v3 deploy` | Pull and deploy an update ([application update](../docs/concepts/application_update.md)) |
 | `docs.php` | `./v3 docs publish` | Publish the platform docs |
 | `fast_score.php` | `./v3 fast-score` | Fast post scoring status, audit and maintenance |
 | `feedback.php` | `./v3 feedback` | Check and index feedback items ([feedback items](../docs/concepts/feedback_items.md)) |
 | `plans.php` | `./v3 plans open` | List Railspike cycles with a Step 1–3 and no Step 4 summary or one-shot record ([plans index](../docs/plans/README.md)) |
 | `three_taps.php` | `./v3 three-taps` | List or create the Three Taps room threads ([Three Taps](../docs/plans/three_taps/three_taps_step3_development_plan.md)) |
+| `help_search.php` | `./v3 help <word>` | List the commands whose usage line or description has every word |
 | `high_traffic.php` | `./v3 static-page-serving` (alias: `./v3 high-traffic`) | Enable, inspect and refresh Static Page Serving |
 | `tour.php` | `./v3 tour` | Refresh and inspect the tour page snapshots |
 | `wait_page.php` | `./v3 wait-page` | Save the wait page in the site's layout, or check the saved one ([busy page](../docs/concepts/busy_page.md)) |
