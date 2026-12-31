@@ -928,6 +928,7 @@ final class TemplateRenderer
         $data = array_merge([
             'unicodeAuthoredTextEnabled' => $this->featureFlags->isEnabled(FeatureFlagRegistry::UNICODE_AUTHORED_TEXT),
             'emojiAuthoredTextEnabled' => $this->featureFlags->isEnabled(FeatureFlagRegistry::EMOJI_AUTHORED_TEXT),
+            'pollyannaMessagesEnabled' => $this->featureFlags->isEnabled(FeatureFlagRegistry::POLLYANNA_MESSAGES_ENABLED),
             'imageBackupEnabled' => $this->featureFlags->isEnabled(FeatureFlagRegistry::IMAGE_BACKUP_ENABLED),
             'textBackupEnabled' => $this->featureFlags->isEnabled(FeatureFlagRegistry::TEXT_BACKUP_ENABLED),
             'imageContentEnabled' => $this->featureFlags->isEnabled(FeatureFlagRegistry::IMAGE_CONTENT_ENABLED),

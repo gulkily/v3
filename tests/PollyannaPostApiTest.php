@@ -143,6 +143,59 @@ final class PollyannaPostApiTest
         } finally { $server->close(); }
     }
 
+    /** @return array{0:list<string>,1:string} */
+    private static function form(FrontendTestServer $server, string $body): array
+    {
+        $context = stream_context_create(['http' => ['method' => 'POST', 'ignore_errors' => true, 'follow_location' => 0,
+            'header' => "Content-Type: application/x-www-form-urlencoded\r\n",
+            'content' => http_build_query(['board_tags' => 'general', 'subject' => '', 'body' => $body, 'author_identity_id' => '', 'return_to' => '']), 'timeout' => 60]]);
+        $page = (string) file_get_contents($server->url . '/compose/thread', false, $context);
+
+        return [$http_response_header, $page];
+    }
+
+    public function testNewThreadFormTakesThePasteWithoutJavaScript(): void
+    {
+        [$server] = SingleRequestHttpTest::server(self::ON);
+        try {
+            assertStringContains('data-pollyanna-messages="1"', (string) file_get_contents($server->url . '/compose/thread'));
+
+            [$headers, $page] = self::form($server, str_replace("\n", "\r\n", self::fixture('message.txt')));
+            assertStringContains('202', $headers[0]);
+            assertStringContains('Waiting for public key', $page);
+
+            [$headers, $page] = self::form($server, self::fixture('other_pub.asc'));
+            assertStringContains('200', $headers[0]);
+            assertStringContains('Key stored: othertester.', $page);
+
+            // The waiting message's key arrives: the reader lands on the new thread.
+            [$headers] = self::form($server, self::fixture('pub.asc'));
+            assertStringContains('303', $headers[0]);
+            $location = '';
+            foreach ($headers as $header) {
+                if (stripos($header, 'Location: ') === 0) $location = substr($header, 10);
+            }
+            assertStringContains('/threads/thread-', $location);
+            assertStringContains('Stand-in title line', (string) file_get_contents($server->url . $location));
+
+            [$headers] = self::form($server, self::fixture('message.txt'));
+            assertStringContains('303', $headers[0]);
+
+            [$headers, $page] = self::form($server, str_replace('Last line.', 'Last lime.', self::fixture('message.txt')));
+            assertStringContains('400', $headers[0]);
+            assertStringContains('Signature check failed for key', $page);
+            assertStringContains('Last lime.', $page, 'the pasted text stays in the form');
+        } finally { $server->close(); }
+    }
+
+    public function testFlagOffLeavesTheFormAlone(): void
+    {
+        [$server] = SingleRequestHttpTest::server();
+        try {
+            assertFalse(str_contains((string) file_get_contents($server->url . '/compose/thread'), 'data-pollyanna-messages'));
+        } finally { $server->close(); }
+    }
+
     public function testOtherTextAndExtraFieldsAreRefused(): void
     {
         [$server] = SingleRequestHttpTest::server(self::ON);

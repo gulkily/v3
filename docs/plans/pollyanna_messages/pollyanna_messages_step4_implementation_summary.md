@@ -63,3 +63,20 @@ One commit covers three stages. They share one method chain in `LocalWriteServic
 - Notes: the details page shows the Signature link without a status word, as it does for every signed post. No "checked" label was added. The status is `verified` through `ReactionSignature::status`, and with verified attribution on the post counts as its author's.
 
 *— Claude · 2026-12-31 UTC · Model: claude-fable-5-2*
+
+## Stage 6 - New thread composer
+
+**Original estimate: 0.10**
+**Retrospective: 0.10**
+
+- Changes:
+  - `/compose/thread` (form post): a body that is one whole message or key block goes to `acceptPollyannaText`. A posted message redirects to its thread. A key shows "Key stored: <name>." A held message shows "Waiting for public key <ID>." A refusal shows the reason and keeps the text in the form.
+  - `browser_signing.js`: `isPollyannaPaste` lets such a form submit as typed, so the browser's own key does not sign it. The form carries `data-pollyanna-messages="1"` only while the flag is on.
+  - No new controls or help text. Three short notices were added.
+- Verification:
+  - `./v3 test PollyannaPostApiTest` (form tests, no JavaScript): passed.
+  - Real browser (Chrome, Playwright, plain theme), JavaScript on, 1280 and 375 wide: key paste shows the notice; message paste lands on the thread; no page errors. This run caught a wrong length in the key-block match, fixed before commit. The script is not in the repository.
+  - Not done: the pixel-art theme check named in the plan, and a physical iPhone.
+- Notes: only the New thread composer takes the paste. A reply form signs it as an ordinary reply.
+
+*— Claude · 2026-12-31 UTC · Model: claude-fable-5-2*
