@@ -6,7 +6,7 @@ This is one Railspike cycle run as an experiment at estimate 3.00 ([Step 1](./wr
 
 ## Resume here
 
-Next: the maintainer merges PR 2 (#801, Stage 3, branch `feat/write-path-2-no-rebuild`) and tries it on zenmemes.com. Then PR 3 (Stage 4, targeted updates) on a new branch `feat/write-path-3-targeted` from `main`; read "Full rebuilds, 7 days" on System status first, because the counts decide the order. Do not open PR 3 before PR 2 is accepted. PR 2 left a question for the maintainer: approvals, invitation and approval recovery, and key retirement still build inside the write (see the [summary](./write_path/write_path_step4_implementation_summary.md), PR 2 Notes, on the branch until merged). Last session: 2026-12-31 UTC.
+Next: PR 3 (Stage 4, targeted updates) on branch `feat/write-path-3-targeted` from `main`. PR 2 (#801) is merged and accepted on zenmemes.com (2026-12-31 UTC). Maintainer's decision, 2026-12-31: the writes that still build inside the request (approvals, invitation and approval recovery, key retirement) are to be fixed too, so they come first in PR 3, then the retraction fallback, then the rest of the Stage 4 list. Counts on zenmemes.com: no write fallback at all between PR 1's deploy and 2026-12-31T09:06Z, so the counts give no order. Stop rule limit for PR 3: 1.40. Last session: 2026-12-31 UTC.
 
 ## Rules of the experiment
 
@@ -18,7 +18,7 @@ Next: the maintainer merges PR 2 (#801, Stage 3, branch `feat/write-path-2-no-re
 ## PRs and stages
 
 - [x] **PR 1** (0.40; #800, merged and accepted on zenmemes.com 2026-12-31 UTC): Stage 1 host check; Stage 2 rebuild reasons and counts. The rebuild log (`read_model_rebuilds.txt`) already exists.
-- [ ] **PR 2** (0.60; #801, open 2026-12-31 UTC, not yet merged or tried): Stage 3 no rebuild inside a write. Judged after the fact: 0.85; the stop rule (1.20) did not fire.
+- [x] **PR 2** (0.60; #801, merged and accepted on zenmemes.com 2026-12-31 UTC): Stage 3 no rebuild inside a write. Judged after the fact: 0.85; the stop rule (1.20) did not fire.
 - [ ] **PR 3** (0.70): Stage 4 targeted updates for the paths that always rebuild.
 - [ ] **PR 4** (0.80): Stage 5 spool for signed likes; Stage 6 pending display and late refusal.
 - [ ] **PR 5** (1.30): Stage 7 signed posts; Stage 8 guest posts, browser posts and unsigned likes.

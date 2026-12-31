@@ -113,3 +113,13 @@ Counts from zenmemes.com: not read. PR 1 was accepted less than an hour before t
 Stage work, judged after the fact (not measured time): S3 **0.85** against 0.60 planned. Drivers not planned: the catch-up by the next write, the head rewind, clearing saved pages, and 14 tests that read the read model right after a write. Below the 1.20 limit; the stop rule did not fire. Acceptance on zenmemes.com pending.
 
 *— Claude · 2026-12-31 UTC · Model: claude-fable-5-2*
+
+## PR 2 — after merge
+
+2026-12-31: merged as #801 (01:59Z) and accepted by the maintainer on zenmemes.com. Live version `82ec3d6`; System status, Recent rebuilds at 09:06Z showed no build and no write fallback since the deploy. The hand-off itself has not run on the live host yet: no write needed it.
+
+Maintainer's decision on the PR 2 deviation: "it seems feasible to fix all these, so let's do it". Approvals, invitation and approval recovery, and key retirement go first in PR 3.
+
+The test that failed on `main` is fixed there by `c33793c` (in #802): the operator's Retract is back on guest posts. Nothing from this cycle was needed.
+
+*— Claude · 2026-12-31 UTC · Model: claude-fable-5-2*

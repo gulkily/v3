@@ -2,7 +2,7 @@
 
 | Stable cycle ID | Status | Scope / reference / protocol | Projected total | Canonical checkpoints | Parent / acceptance |
 | --- | --- | --- | --- | --- | --- |
-| `v3/write_path` | Step 4: PR 1 of 5 merged and accepted; PR 2 (#801) open | v2 / R1 / P2 | 3.00 (Step 1, Option A revised; first 0.40 for Option B item 1) | [Step 1](../write_path/write_path_step1_solution_assessment.md#effort-snapshot); [Step 2](../write_path/write_path_step2_feature_description.md#effort-snapshot); [Step 3](../write_path/write_path_step3_development_plan.md#effort-snapshot); [Step 4](../write_path/write_path_step4_implementation_summary.md#step-4-entry) | None; maintainer judgment pending |
+| `v3/write_path` | Step 4: PRs 1 and 2 of 5 merged and accepted; PR 3 next | v2 / R1 / P2 | 3.00 (Step 1, Option A revised; first 0.40 for Option B item 1) | [Step 1](../write_path/write_path_step1_solution_assessment.md#effort-snapshot); [Step 2](../write_path/write_path_step2_feature_description.md#effort-snapshot); [Step 3](../write_path/write_path_step3_development_plan.md#effort-snapshot); [Step 4](../write_path/write_path_step4_implementation_summary.md#step-4-entry) | None; maintainer judgment pending |
 
 2026-12-30 — Step 1. Intake and handoff **0.40** for Option B item 1 (A 3.00, C 0.90; alternatives, not summed). Later epic items carry first estimates in the Step 1 text (0.60, 0.70, 0.80, 0.80, 0.50); each becomes its own cycle with its own ledger file. Single exposed Claude rater; repository inspected before rating; R1 hashes not re-verified. Measured time unknown.
 
@@ -23,3 +23,5 @@
 2026-12-31 — PR 1 (#800) merged; Stage 1 accepted by the maintainer on zenmemes.com (host check: no work after the response, detached worker yes, cron fresh). 3.00 unchanged.
 
 2026-12-31 — PR 2 (#801, Stage 3) built and opened. **3.00** unchanged. Retrospective stage work S3 0.85 (original 0.60); the stop rule limit for this PR was 1.20 and did not fire. Not planned: catch-up by the next write, the head rewind after a failed update, clearing saved pages, 14 tests that read the read model right after a write. Scope note for the maintainer: approvals, invitation and approval recovery, and key retirement still build inside the write. Acceptance on zenmemes.com pending. Measured time unknown.
+
+2026-12-31 — PR 2 (#801) merged 01:59Z and accepted by the maintainer on zenmemes.com (live `82ec3d6`; Recent rebuilds showed no build and no write fallback since the deploy). **3.00** unchanged. Maintainer's decision: approvals, invitation and approval recovery, and key retirement lose their in-write rebuild too; they go first in PR 3. The test that failed on `main` (`testOperatorRetractsGuestPostAndOthersCannot`) was fixed on `main` by `c33793c` in PR #802.
