@@ -2047,11 +2047,18 @@ final class Application
                     // Rebuild while holding the lock if metadata is still unreadable.
                 }
             }
+            // Writes that left their update for later: catch up from their files, no build.
+            $pendingWrites = new \ForumRewrite\ReadModel\PendingWriteUpdate($this->repositoryRoot, $this->databasePath);
+            $pending = $pendingWrites->pending();
+            if ($pendingWrites->catchUp()) {
+                return;
+            }
 
             $candidates = new \ForumRewrite\ReadModel\ReadModelCandidateBuilder($this->repositoryRoot, $this->databasePath, $reason);
             $candidatePath = $candidates->build();
             try {
                 (new \ForumRewrite\ReadModel\ReadModelCandidatePromoter($this->repositoryRoot, $this->databasePath))->promoteWhileLocked($candidatePath);
+                $pendingWrites->refreshPages($pending);
                 return;
             } catch (\Throwable) {
                 @unlink($candidatePath);
@@ -2065,6 +2072,7 @@ final class Application
                 $reason,
             ))->rebuild();
             $this->staleMarker()->clear();
+            $pendingWrites->refreshPages($pending);
         });
     }
 

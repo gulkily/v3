@@ -113,7 +113,7 @@ final class ProfileNameInPlaceTest
     }
 
     /** A read model behind the repository falls back to a full rebuild and clears every page. */
-    public function testABehindReadModelFallsBackToARebuild(): void
+    public function testABehindReadModelIsLeftToAWorker(): void
     {
         $this->scenario(function (array $s, string $identity, string $name, array $prepared): void {
             if ($name !== 'dora') {
@@ -125,9 +125,12 @@ final class ProfileNameInPlaceTest
             SignedPostIdentityTest::helper('runCommand', $s['root'], 'git commit -qm "Unindexed change"');
             file_put_contents($s['artifacts'] . '/posts-unrelated.html', 'cached');
             $result = $s['writer']->finalizePreparedProfileName($prepared);
-            assertSame('full_rebuild', $result['derived_path']);
+            assertSame('pending', $result['derived_path']);
+            assertSame('pending', $result['read_model_update']);
             assertSame('read model behind the repository', $result['fallback_reason']);
             assertSame(false, is_file($s['artifacts'] . '/posts-unrelated.html'), 'full clearing');
+            // The worker's part: a name has no catch-up, so it builds again.
+            (new \ForumRewrite\TaskQueue\ReadModelRebuildTaskHandler($s['root'], $s['db']))(0);
         }, function (array $s, string $step): void {});
     }
 

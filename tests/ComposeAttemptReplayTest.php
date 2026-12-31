@@ -219,13 +219,17 @@ final class ComposeAttemptReplayTest
 
     public function testReplayRepairsReadModelAfterRequestDiedPostCommit(): void
     {
-        [, $service, $databasePath] = $this->environment();
+        [$repository, $service, $databasePath] = $this->environment();
         $postId = $service->createThread($this->thread())['post_id'];
         (new ReadModelConnection($databasePath))->open()->prepare('DELETE FROM posts WHERE post_id = ?')->execute([$postId]);
 
         $retried = $service->createThread($this->thread());
 
         assertSame(true, $retried['fastmod_new_post']);
+        // The replay does not rebuild inside the write (write_path Stage 3): it leaves the repair
+        // to the worker, which builds again because the post's commit is already behind the head.
+        assertSame('pending', $retried['read_model_update']);
+        (new \ForumRewrite\TaskQueue\ReadModelRebuildTaskHandler($repository, $databasePath))(0);
         $query = (new ReadModelConnection($databasePath))->open()->prepare('SELECT COUNT(*) FROM posts WHERE post_id = ?');
         $query->execute([$postId]);
         assertSame(1, (int) $query->fetchColumn());

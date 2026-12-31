@@ -44,6 +44,7 @@ use ForumRewrite\ReadModel\ReadModelCandidateBuilder;
 use ForumRewrite\ReadModel\ReadModelCandidatePromoter;
 use ForumRewrite\ReadModel\ReadModelConnection;
 use ForumRewrite\ReadModel\ReadModelMetadata;
+use ForumRewrite\ReadModel\PendingWriteUpdate;
 use ForumRewrite\ReadModel\ReadModelStaleMarker;
 use ForumRewrite\Invitation\InvitationLedger;
 use ForumRewrite\Invitation\InvitationToken;
@@ -85,6 +86,12 @@ class LocalWriteService
     /** @var (callable(string): void)|null called with a new post's ID after its write lock is released */
     private $onPostPublished;
     private $enqueueRetractionSweep;
+    /** What readModelNotCurrentReason() says for a readable read model that is marked stale. */
+    private const STALE_MARKER_PRESENT = 'stale marker present';
+    /** @var (callable(): void)|null asks the task queue for a read-model worker */
+    private $requestReadModelUpdate;
+    /** Set when this write left its read-model update to a worker. */
+    private bool $readModelUpdatePending = false;
     /** @var array<string,int|string> */
     private array $identityUpdateMetrics = [];
 
@@ -100,7 +107,9 @@ class LocalWriteService
         ?callable $enqueueOfflineSnapshotPublication = null,
         ?callable $enqueueRetractionSweep = null,
         ?callable $onPostPublished = null,
+        ?callable $requestReadModelUpdate = null,
     ) {
+        $this->requestReadModelUpdate = $requestReadModelUpdate;
         $this->enqueueOfflineSnapshotPublication = $enqueueOfflineSnapshotPublication;
         $this->enqueueRetractionSweep = $enqueueRetractionSweep;
         $this->onPostPublished = $onPostPublished;
@@ -404,7 +413,9 @@ class LocalWriteService
                 $head = $dirty !== ''
                     ? $this->commitCanonicalWrite($recoverPaths, 'Recover expansion ' . $postId)['commit_sha']
                     : trim($this->runGitCommand(['rev-parse', 'HEAD'], 'Unable to read publication head'));
-                $this->refreshDerivedStateAfterCommit($head);
+                if ($this->staleMarker()->exists() || !$this->readModelHasPost($postId)) {
+                    $this->handOffReadModelUpdate('expansion recovery', 'recovered post not in the read model', 'no_targeted_path', $head, $threadId);
+                }
                 $this->invalidator()->invalidateReply($threadId, $postId);
                 $this->invalidator()->invalidateReply($threadId, $parentId);
                 return ['status' => 'ok', 'post_id' => $postId, 'thread_id' => $threadId, 'already_posted' => true];
@@ -995,30 +1006,30 @@ class LocalWriteService
     /**
      * Updates the read model for a signed post in place, the way the two-request route does:
      * a new identity first (its link adds the bootstrap post), then the post with its labels
-     * and title. If the identity step had to rebuild, that rebuild already contains the post,
-     * so the post step is skipped rather than counted twice. A replay changes nothing when the
-     * read model is current at HEAD; otherwise it rebuilds, using HEAD rather than the
-     * historical acceptance commit.
+     * and title. If the identity step was left to a worker, the worker's catch-up covers the
+     * post too, so the post step is skipped rather than counted twice. A replay changes nothing
+     * when the read model is current at HEAD; otherwise it is left to a worker, at HEAD rather
+     * than the historical acceptance commit.
      *
      * @param array{known: bool, identity_path: string} $bundle
-     * @return 'targeted'|'rebuilt'|'current'
+     * @return 'targeted'|'pending'|'rebuilt'|'current' rebuilt only when there was no usable read model
      */
     private function refreshAfterSignedPost(PostRecord $post, array $bundle, bool $replayed, string $commit, bool $hasLabels, bool $hasSubject, SignedPostTransaction $tx): string
     {
+        $outcome = static fn (array $timings): string => isset($timings['read_model_handoff']) ? 'pending'
+            : (isset($timings['read_model_rebuild']) ? 'rebuilt' : 'targeted');
         if ($replayed) {
             if (RemovalUpdateContext::forPost($this->repositoryRoot, $this->databasePath, $post->postId) !== null) {
                 return 'current';
             }
-            $this->refreshDerivedStateAfterCommit(trim($tx->git(['rev-parse', 'HEAD'])));
-            return 'rebuilt';
+            return $outcome($this->handOffReadModelUpdate('replayed signed post', 'read model behind HEAD or post not in it', 'no_targeted_path', trim($tx->git(['rev-parse', 'HEAD'])), $post->threadId ?? $post->postId));
         }
 
-        $rebuilt = static fn (array $timings): bool => array_filter(array_keys($timings), static fn (string $key): bool => str_starts_with($key, 'read_model_rebuild')) !== [];
-        if (!$bundle['known'] && $rebuilt($this->synchronizeIdentityDerivedState($bundle['identity_path'], $commit))) {
-            return 'rebuilt';
+        if (!$bundle['known'] && ($identity = $outcome($this->synchronizeIdentityDerivedState($bundle['identity_path'], $commit))) !== 'targeted') {
+            return $identity;
         }
 
-        return $rebuilt($this->synchronizePostDerivedState($post, $commit, $hasLabels, $hasSubject)) ? 'rebuilt' : 'targeted';
+        return $outcome($this->synchronizePostDerivedState($post, $commit, $hasLabels, $hasSubject));
     }
 
     /** @return array{sha256:string, type:string, bytes:int, milliseconds:int, title:string}|null */
@@ -1507,7 +1518,7 @@ class LocalWriteService
                 if ($this->canIncrementallyUpdateReadModel()) {
                     $this->incrementalReadModelUpdater()->applyPostFormatWrite($postId, $commitSha);
                 } else {
-                    $this->refreshDerivedStateAfterCommit($commitSha);
+                    $this->handOffReadModelUpdate('post format update', $this->readModelNotCurrentReason() ?? 'read model not current', 'not_current', $commitSha);
                 }
             } catch (\Throwable) {
                 $failedStep = 'read_model_refresh';
@@ -2512,7 +2523,7 @@ class LocalWriteService
                 $statement = $this->readModelPdo()->prepare('UPDATE profiles SET public_key = :public_key WHERE identity_id = :identity_id');
                 $statement->execute([':public_key' => $updated, ':identity_id' => $identityId]);
             } else {
-                $this->refreshDerivedStateAfterCommit($commitResult['commit_sha']);
+                $this->handOffReadModelUpdate('public key update', $this->readModelNotCurrentReason() ?? 'read model not current', 'not_current', $commitResult['commit_sha']);
             }
 
             return [
@@ -3994,7 +4005,7 @@ class LocalWriteService
                         . $error->getMessage() . ' The read model is marked stale and will rebuild.', 0, $error);
                 }
             } else {
-                $this->refreshDerivedStateAfterCommit($commitSha);
+                $this->handOffReadModelUpdate('tagsets update', $this->readModelNotCurrentReason() ?? 'read model not current', 'not_current', $commitSha);
             }
             $this->invalidator()->invalidateAllGeneratedPresentation(false);
 
@@ -4162,9 +4173,12 @@ class LocalWriteService
      */
     private function refreshDerivedStateAfterCommit(string $commitSha): array
     {
+        $pendingWrites = new PendingWriteUpdate($this->repositoryRoot, $this->databasePath);
+        $pending = $pendingWrites->pending();
         try {
             $timings = $this->rebuildReadModel();
             $this->staleMarker()->clear();
+            $pendingWrites->refreshPages($pending);
             return $timings;
         } catch (\Throwable $throwable) {
             $this->staleMarker()->mark([
@@ -4186,24 +4200,16 @@ class LocalWriteService
     private function synchronizePostDerivedState(PostRecord $record, string $commitSha, bool $hasThreadLabelWrite = false, bool $hasThreadSubjectWrite = false): array
     {
         $phaseStartedAt = hrtime(true);
+        $threadId = $record->threadId ?? $record->postId;
         if (!$this->canIncrementallyUpdateReadModel()) {
-            $this->logRebuildFallback('post update', $this->readModelNotCurrentReason() ?? 'read model not current', 'not_current');
-            $rebuildTimings = $this->refreshDerivedStateAfterCommit($commitSha);
-            $timings = [
-                'read_model_rebuild' => $this->elapsedMilliseconds($phaseStartedAt),
-            ];
-            foreach ($rebuildTimings as $name => $duration) {
-                $timings['read_model_' . $name] = $duration;
-            }
-
-            return $timings;
+            return $this->handOffReadModelUpdate('post update', $this->readModelNotCurrentReason() ?? 'read model not current', 'not_current', $commitSha, $threadId);
         }
 
         try {
             $updater = $this->incrementalReadModelUpdater();
             $postTimings = $updater->applyPostWrite($record, $commitSha);
             if ($hasThreadLabelWrite) {
-                $threadLabelTimings = $updater->applyThreadLabelWrite($record->threadId ?? $record->postId, $commitSha);
+                $threadLabelTimings = $updater->applyThreadLabelWrite($threadId, $commitSha);
                 $incrementalTimings = [];
                 foreach ($postTimings as $name => $duration) {
                     $incrementalTimings['post_' . $name] = $duration;
@@ -4215,38 +4221,14 @@ class LocalWriteService
                 $incrementalTimings = $postTimings;
             }
             if ($hasThreadSubjectWrite) {
-                foreach ($updater->applyThreadSubjectWrite($record->threadId ?? $record->postId, $commitSha) as $name => $duration) {
+                foreach ($updater->applyThreadSubjectWrite($threadId, $commitSha) as $name => $duration) {
                     $incrementalTimings['thread_subject_' . $name] = $duration;
                 }
             }
 
             $this->staleMarker()->clear();
         } catch (\Throwable $throwable) {
-            $this->logRebuildFallback('post update', $throwable->getMessage());
-            $fallbackStartedAt = hrtime(true);
-            try {
-                $rebuildTimings = $this->refreshDerivedStateAfterCommit($commitSha);
-                $timings = [
-                    'read_model_incremental_fallback' => $this->elapsedMilliseconds($phaseStartedAt),
-                    'read_model_rebuild_fallback' => $this->elapsedMilliseconds($fallbackStartedAt),
-                ];
-                foreach ($rebuildTimings as $name => $duration) {
-                    $timings['read_model_' . $name] = $duration;
-                }
-
-                return $timings;
-            } catch (\Throwable $fallbackThrowable) {
-                $this->staleMarker()->mark([
-                    'reason' => 'write_refresh_failed',
-                    'commit_sha' => $commitSha,
-                    'failed_at' => gmdate('c'),
-                    'message' => 'incremental=' . $throwable->getMessage() . '; fallback=' . $fallbackThrowable->getMessage(),
-                ]);
-
-                throw new RuntimeException(
-                    'Canonical write committed at ' . $commitSha . ' but incremental read-model update and rebuild fallback both failed. Derived state marked stale.'
-                );
-            }
+            return $this->handOffReadModelUpdate('post update', $throwable->getMessage(), 'update_failed', $commitSha, $threadId);
         }
 
         $timings = [
@@ -4266,47 +4248,14 @@ class LocalWriteService
     {
         $phaseStartedAt = hrtime(true);
         if (!$this->canIncrementallyUpdateReadModel()) {
-            $this->logRebuildFallback('thread label update', $this->readModelNotCurrentReason() ?? 'read model not current', 'not_current');
-            $rebuildTimings = $this->refreshDerivedStateAfterCommit($commitSha);
-            $timings = [
-                'read_model_rebuild' => $this->elapsedMilliseconds($phaseStartedAt),
-            ];
-            foreach ($rebuildTimings as $name => $duration) {
-                $timings['read_model_' . $name] = $duration;
-            }
-
-            return $timings;
+            return $this->handOffReadModelUpdate('thread label update', $this->readModelNotCurrentReason() ?? 'read model not current', 'not_current', $commitSha, $threadId);
         }
 
         try {
             $incrementalTimings = $this->incrementalReadModelUpdater()->applyThreadLabelWrite($threadId, $commitSha);
             $this->staleMarker()->clear();
         } catch (\Throwable $throwable) {
-            $this->logRebuildFallback('thread label update', $throwable->getMessage());
-            $fallbackStartedAt = hrtime(true);
-            try {
-                $rebuildTimings = $this->refreshDerivedStateAfterCommit($commitSha);
-                $timings = [
-                    'read_model_incremental_fallback' => $this->elapsedMilliseconds($phaseStartedAt),
-                    'read_model_rebuild_fallback' => $this->elapsedMilliseconds($fallbackStartedAt),
-                ];
-                foreach ($rebuildTimings as $name => $duration) {
-                    $timings['read_model_' . $name] = $duration;
-                }
-
-                return $timings;
-            } catch (\Throwable $fallbackThrowable) {
-                $this->staleMarker()->mark([
-                    'reason' => 'write_refresh_failed',
-                    'commit_sha' => $commitSha,
-                    'failed_at' => gmdate('c'),
-                    'message' => 'incremental=' . $throwable->getMessage() . '; fallback=' . $fallbackThrowable->getMessage(),
-                ]);
-
-                throw new RuntimeException(
-                    'Canonical write committed at ' . $commitSha . ' but incremental thread-label update and rebuild fallback both failed. Derived state marked stale.'
-                );
-            }
+            return $this->handOffReadModelUpdate('thread label update', $throwable->getMessage(), 'update_failed', $commitSha, $threadId);
         }
 
         $timings = [
@@ -4322,8 +4271,7 @@ class LocalWriteService
     private function synchronizeThreadSubjectDerivedState(string $threadId, string $commitSha): void
     {
         if (!$this->canIncrementallyUpdateReadModel()) {
-            $this->logRebuildFallback('thread title update', $this->readModelNotCurrentReason() ?? 'read model not current', 'not_current');
-            $this->refreshDerivedStateAfterCommit($commitSha);
+            $this->handOffReadModelUpdate('thread title update', $this->readModelNotCurrentReason() ?? 'read model not current', 'not_current', $commitSha, $threadId);
 
             return;
         }
@@ -4332,21 +4280,7 @@ class LocalWriteService
             $this->incrementalReadModelUpdater()->applyThreadSubjectWrite($threadId, $commitSha);
             $this->staleMarker()->clear();
         } catch (\Throwable $throwable) {
-            $this->logRebuildFallback('thread title update', $throwable->getMessage());
-            try {
-                $this->refreshDerivedStateAfterCommit($commitSha);
-            } catch (\Throwable $fallbackThrowable) {
-                $this->staleMarker()->mark([
-                    'reason' => 'write_refresh_failed',
-                    'commit_sha' => $commitSha,
-                    'failed_at' => gmdate('c'),
-                    'message' => 'incremental=' . $throwable->getMessage() . '; fallback=' . $fallbackThrowable->getMessage(),
-                ]);
-
-                throw new RuntimeException(
-                    'Canonical write committed at ' . $commitSha . ' but incremental thread-subject update and rebuild fallback both failed. Derived state marked stale.'
-                );
-            }
+            $this->handOffReadModelUpdate('thread title update', $throwable->getMessage(), 'update_failed', $commitSha, $threadId);
         }
     }
 
@@ -4358,47 +4292,14 @@ class LocalWriteService
     {
         $phaseStartedAt = hrtime(true);
         if (!$this->canIncrementallyUpdateReadModel()) {
-            $this->logRebuildFallback('post reaction update', $this->readModelNotCurrentReason() ?? 'read model not current', 'not_current');
-            $rebuildTimings = $this->refreshDerivedStateAfterCommit($commitSha);
-            $timings = [
-                'read_model_rebuild' => $this->elapsedMilliseconds($phaseStartedAt),
-            ];
-            foreach ($rebuildTimings as $name => $duration) {
-                $timings['read_model_' . $name] = $duration;
-            }
-
-            return $timings;
+            return $this->handOffReadModelUpdate('post reaction update', $this->readModelNotCurrentReason() ?? 'read model not current', 'not_current', $commitSha);
         }
 
         try {
             $incrementalTimings = $this->incrementalReadModelUpdater()->applyPostReactionWrite($postId, $commitSha, $writtenPaths);
             $this->staleMarker()->clear();
         } catch (\Throwable $throwable) {
-            $this->logRebuildFallback('post reaction update', $throwable->getMessage());
-            $fallbackStartedAt = hrtime(true);
-            try {
-                $rebuildTimings = $this->refreshDerivedStateAfterCommit($commitSha);
-                $timings = [
-                    'read_model_incremental_fallback' => $this->elapsedMilliseconds($phaseStartedAt),
-                    'read_model_rebuild_fallback' => $this->elapsedMilliseconds($fallbackStartedAt),
-                ];
-                foreach ($rebuildTimings as $name => $duration) {
-                    $timings['read_model_' . $name] = $duration;
-                }
-
-                return $timings;
-            } catch (\Throwable $fallbackThrowable) {
-                $this->staleMarker()->mark([
-                    'reason' => 'write_refresh_failed',
-                    'commit_sha' => $commitSha,
-                    'failed_at' => gmdate('c'),
-                    'message' => 'incremental=' . $throwable->getMessage() . '; fallback=' . $fallbackThrowable->getMessage(),
-                ]);
-
-                throw new RuntimeException(
-                    'Canonical write committed at ' . $commitSha . ' but incremental post-reaction update and rebuild fallback both failed. Derived state marked stale.'
-                );
-            }
+            return $this->handOffReadModelUpdate('post reaction update', $throwable->getMessage(), 'update_failed', $commitSha);
         }
 
         $timings = [
@@ -4419,15 +4320,8 @@ class LocalWriteService
         $phaseStartedAt = hrtime(true);
         $this->identityUpdateMetrics = ['path' => 'incremental'];
         if (!$this->canIncrementallyUpdateReadModel()) {
-            $this->logRebuildFallback('identity link update', $this->readModelNotCurrentReason() ?? 'read model not current', 'not_current');
-            $this->identityUpdateMetrics = ['path' => 'full_rebuild', 'fallback_reason' => 'incremental_unavailable'];
-            $rebuildTimings = $this->refreshDerivedStateAfterCommit($commitSha);
-            $timings = [
-                'read_model_rebuild' => $this->elapsedMilliseconds($phaseStartedAt),
-            ];
-            foreach ($rebuildTimings as $name => $duration) {
-                $timings['read_model_' . $name] = $duration;
-            }
+            $timings = $this->handOffReadModelUpdate('identity link update', $this->readModelNotCurrentReason() ?? 'read model not current', 'not_current', $commitSha);
+            $this->identityUpdateMetrics = ['path' => isset($timings['read_model_handoff']) ? 'pending' : 'full_rebuild', 'fallback_reason' => 'incremental_unavailable'];
 
             return $timings;
         }
@@ -4441,32 +4335,9 @@ class LocalWriteService
             $this->identityUpdateMetrics += $updater->identityUpdateMetrics();
             $this->staleMarker()->clear();
         } catch (\Throwable $throwable) {
-            $this->logRebuildFallback('identity link update', $throwable->getMessage());
-            $this->identityUpdateMetrics = ['path' => 'full_rebuild', 'fallback_reason' => 'incremental_update_failed'] + ($updater?->identityUpdateMetrics() ?? []);
-            $fallbackStartedAt = hrtime(true);
-            try {
-                $rebuildTimings = $this->refreshDerivedStateAfterCommit($commitSha);
-                $timings = [
-                    'read_model_incremental_fallback' => $this->elapsedMilliseconds($phaseStartedAt),
-                    'read_model_rebuild_fallback' => $this->elapsedMilliseconds($fallbackStartedAt),
-                ];
-                foreach ($rebuildTimings as $name => $duration) {
-                    $timings['read_model_' . $name] = $duration;
-                }
+            $this->identityUpdateMetrics = ['path' => 'pending', 'fallback_reason' => 'incremental_update_failed'] + ($updater?->identityUpdateMetrics() ?? []);
 
-                return $timings;
-            } catch (\Throwable $fallbackThrowable) {
-                $this->staleMarker()->mark([
-                    'reason' => 'write_refresh_failed',
-                    'commit_sha' => $commitSha,
-                    'failed_at' => gmdate('c'),
-                    'message' => 'incremental=' . $throwable->getMessage() . '; fallback=' . $fallbackThrowable->getMessage(),
-                ]);
-
-                throw new RuntimeException(
-                    'Canonical write committed at ' . $commitSha . ' but incremental identity update and rebuild fallback both failed. Derived state marked stale.'
-                );
-            }
+            return $this->handOffReadModelUpdate('identity link update', $throwable->getMessage(), 'update_failed', $commitSha);
         }
 
         $timings = [
@@ -4481,11 +4352,11 @@ class LocalWriteService
 
     /**
      * After a name record is committed: update the read model in place and clear only the pages
-     * that show the member (registration_speed). Falls back to a full rebuild and full page
-     * clearing when the read model was not at the commit's parent, or the update fails.
+     * that show the member (registration_speed). When the read model was not at the commit's
+     * parent, or the update fails, the update is left to a worker and every page is cleared.
      *
      * @param bool $wasCurrent whether the read model matched HEAD before the commit
-     * @return array{timings:array<string,float>,derived_path:string,fallback_reason?:string}
+     * @return array{timings:array<string,float>,derived_path:'in_place'|'pending'|'full_rebuild',fallback_reason?:string}
      */
     private function synchronizeProfileNameDerivedState(string $identityId, string $commitSha, bool $wasCurrent): array
     {
@@ -4508,15 +4379,12 @@ class LocalWriteService
                 $reason = 'in-place update failed: ' . $throwable->getMessage();
             }
         }
-        $this->logRebuildFallback('profile name update', $reason);
-        $timings = [];
-        foreach ($this->refreshDerivedStateAfterCommit($commitSha) as $name => $duration) $timings['read_model_' . $name] = $duration;
-        $timings['read_model_rebuild'] = $this->elapsedMilliseconds($startedAt);
+        $timings = $this->handOffReadModelUpdate('profile name update', $reason, str_starts_with($reason, 'in-place update failed') ? 'update_failed' : 'not_current', $commitSha);
         $clearStartedAt = hrtime(true);
         $this->invalidator()->invalidateAllGeneratedPresentation();
         $timings['artifact_invalidate'] = $this->elapsedMilliseconds($clearStartedAt);
 
-        return ['timings' => $timings, 'derived_path' => 'full_rebuild', 'fallback_reason' => $reason];
+        return ['timings' => $timings, 'derived_path' => isset($timings['read_model_handoff']) ? 'pending' : 'full_rebuild', 'fallback_reason' => $reason];
     }
 
     /** Whether the read model was last brought up to $head (a targeted update may then follow it). */
@@ -4593,8 +4461,86 @@ class LocalWriteService
     }
 
     /**
-     * One log line whenever a targeted update gives way to a full rebuild, so each cause can
-     * be found and fixed (see docs/plans/rebuild_triggers_checklist.md).
+     * A write never rebuilds a read model that pages are being served from (write_path Stage
+     * 3; a retraction, an approval, an invitation and a key retirement are the exceptions and
+     * keep their own rebuild). When the targeted update cannot run or throws, the write marks
+     * the read model stale ({@see PendingWriteUpdate}), asks for a worker and returns. Pages
+     * keep serving the read model as it was; the worker catches it up from the commits' files,
+     * or builds again.
+     *
+     * With no usable read model at all (no file, another schema or repository) there is
+     * nothing to serve or catch up, so the write builds it as before. A web request never gets
+     * here: Application makes the read model usable before a write runs. The command line and
+     * the first write of a new site do.
+     *
+     * @param 'not_current'|'update_failed'|'no_targeted_path' $cause
+     * @return array<string, float> `read_model_handoff`, or `read_model_rebuild` and its phases
+     */
+    private function handOffReadModelUpdate(string $update, string $reason, string $cause, string $commitSha, ?string $threadId = null): array
+    {
+        $startedAt = hrtime(true);
+        $state = $this->readModelNotCurrentReason();
+        if ($state !== null && $state !== self::STALE_MARKER_PRESENT) {
+            $this->logRebuildFallback($update, $state, 'not_current');
+            $timings = [];
+            foreach ($this->refreshDerivedStateAfterCommit($commitSha) as $name => $duration) {
+                $timings['read_model_' . $name] = $duration;
+            }
+
+            return ['read_model_rebuild' => $this->elapsedMilliseconds($startedAt)] + $timings;
+        }
+        error_log('Read model: ' . $update . ' left to a worker: ' . $reason);
+        (new \ForumRewrite\ReadModel\RebuildLog($this->databasePath))->fallback($update, $cause, $reason, true);
+        // A failed update may have saved part of this commit and moved the head to it.
+        $canCatchUp = $cause === 'not_current' || ($cause === 'update_failed' && $this->rewindReadModelHead($commitSha));
+        (new PendingWriteUpdate($this->repositoryRoot, $this->databasePath))->mark($update, $cause, $reason, $commitSha,
+            [$this->artifactRoot, ...$this->additionalArtifactRoots], $threadId, $canCatchUp);
+        $this->readModelUpdatePending = true;
+        $this->requestReadModelWorker();
+
+        return ['read_model_handoff' => $this->elapsedMilliseconds($startedAt)];
+    }
+
+    private function requestReadModelWorker(): void
+    {
+        if ($this->requestReadModelUpdate === null) {
+            return; // the next page request finds the marker and asks
+        }
+        try {
+            ($this->requestReadModelUpdate)();
+        } catch (\Throwable $error) {
+            error_log('Read model: asking for a worker failed: ' . $error->getMessage());
+        }
+    }
+
+    /**
+     * After an update for `$commitSha` threw: if the read model's head is already that commit,
+     * one step of the update was saved, so the head goes back to the commit's parent and the
+     * catch-up replays the whole commit (each refresh recomputes its rows). False when the
+     * head cannot be read or moved; the read model is then built again.
+     */
+    private function rewindReadModelHead(string $commitSha): bool
+    {
+        try {
+            $pdo = $this->readModelPdo();
+            if ($pdo->query("SELECT value FROM metadata WHERE key = 'repository_head'")->fetchColumn() !== $commitSha) {
+                return true;
+            }
+            $parent = trim($this->runGitCommand(['rev-parse', '--verify', $commitSha . '^'], 'Unable to read the parent commit'));
+            if (preg_match('/^[0-9a-f]{40}$/D', $parent) !== 1) {
+                return false;
+            }
+            $pdo->prepare("UPDATE metadata SET value = :head WHERE key = 'repository_head'")->execute(['head' => $parent]);
+
+            return true;
+        } catch (\Throwable) {
+            return false;
+        }
+    }
+
+    /**
+     * One log line whenever a targeted update gives way to a full rebuild inside the write, so
+     * each cause can be found and fixed (see docs/plans/rebuild_triggers_checklist.md).
      */
     /** Says which write gave up on its targeted update and why: the rebuild log and the error log. */
     private function logRebuildFallback(string $update, string $reason, string $cause = 'update_failed'): void
@@ -4607,7 +4553,7 @@ class LocalWriteService
     private function readModelNotCurrentReason(): ?string
     {
         if (!is_file($this->databasePath)) return 'no read model';
-        if ($this->staleMarker()->exists()) return 'stale marker present';
+        if ($this->staleMarker()->exists()) return self::STALE_MARKER_PRESENT;
         try {
             $metadata = (new ReadModelConnection($this->databasePath))->open()->query('SELECT key, value FROM metadata')->fetchAll(\PDO::FETCH_KEY_PAIR);
         } catch (\Throwable $error) {
@@ -4696,10 +4642,10 @@ class LocalWriteService
         return (new ReadModelConnection($this->databasePath))->open();
     }
 
-    /** Verified totals depend on the cutoff throughout, so a moved cutoff rebuilds them. */
+    /** Verified totals depend on the cutoff throughout, so a moved cutoff leaves them to a worker's rebuild. */
     private function syncReadModelAfterAttributionCutoffWrite(string $commitSha): void
     {
-        $this->refreshDerivedStateAfterCommit($commitSha);
+        $this->handOffReadModelUpdate('attribution cutoff update', 'verified totals depend on the cutoff throughout', 'no_targeted_path', $commitSha);
     }
 
     private function syncReadModelAfterFeatureFlagWrite(
@@ -4718,11 +4664,12 @@ class LocalWriteService
             $cutoffChanged = VerifiedAttribution::storedCutoff($this->readModelPdo()) !== VerifiedAttribution::resolveCutoff($this->repositoryRoot);
         }
         if ($cutoffChanged || !$this->canIncrementallyUpdateReadModel()) {
-            // A rebuild replays feature-flag activity from git history too (see
-            // ReadModelBuilder::featureFlagActivityEvents()), so it already covers
-            // this write - don't also insert the activity row below, or it would
-            // be duplicated.
-            $this->refreshDerivedStateAfterCommit($commitSha);
+            // The worker's catch-up or rebuild replays feature-flag activity from git history
+            // too (see FeatureFlagActivity), so it already covers this write - don't also
+            // insert the activity row below, or it would be duplicated.
+            $cutoffChanged
+                ? $this->handOffReadModelUpdate('feature flag update', 'the attribution cutoff changed', 'no_targeted_path', $commitSha)
+                : $this->handOffReadModelUpdate('feature flag update', $this->readModelNotCurrentReason() ?? 'read model not current', 'not_current', $commitSha);
 
             return;
         }
@@ -5121,12 +5068,26 @@ class LocalWriteService
      */
     private function withTimedWriteLock(callable $callback, bool $refreshThreadPage = false): array
     {
-        $locked = $this->executionLock()->withExclusiveLockTimed(function () use ($callback): array {
+        $this->readModelUpdatePending = false;
+        $pendingWrites = new PendingWriteUpdate($this->repositoryRoot, $this->databasePath);
+        $caughtUp = null;
+        $locked = $this->executionLock()->withExclusiveLockTimed(function () use ($callback, $pendingWrites, &$caughtUp): array {
+            // Earlier writes that left their update to a worker: catch up first when their
+            // files allow it, so this write reads and updates a current read model.
+            if ($this->staleMarker()->exists()) {
+                $pending = $pendingWrites->pending();
+                $caughtUp = $pendingWrites->catchUp(null, false) ? $pending : null;
+            }
             (new SignedPostTransaction($this->repositoryRoot))->recover();
             $this->recoverSignedReactionWrites();
             return \ForumRewrite\Support\PublicationLock::withLock($this->repositoryRoot,$callback);
         });
         $result = $locked['result'];
+        // After the lock, so other writers are not held up: pages saved while it was behind.
+        $pendingWrites->refreshPages($caughtUp);
+        if ($this->readModelUpdatePending) {
+            $result['read_model_update'] = 'pending';
+        }
         if (($result['commit_sha'] ?? null) !== null && $this->enqueueOfflineSnapshotPublication !== null) {
             try {
                 ($this->enqueueOfflineSnapshotPublication)();
@@ -5259,7 +5220,7 @@ class LocalWriteService
         $head = trim($this->runGitCommand(['rev-parse', 'HEAD'], 'Unable to read publication head'));
         $repair = $this->staleMarker()->exists() || !$this->readModelHasPost($record->postId);
         if ($repair) {
-            $this->refreshDerivedStateAfterCommit($head);
+            $this->handOffReadModelUpdate('replayed compose attempt', 'read model stale or post not in it', 'no_targeted_path', $head, $record->threadId ?? $record->postId);
         }
 
         return [
@@ -5372,9 +5333,8 @@ class LocalWriteService
     private function recoverReactionDerivedState(): void
     {
         if ($this->staleMarker()->exists()) {
-            $head = trim($this->runGitCommand(['rev-parse', 'HEAD'], 'Unable to read commit SHA'));
-            $this->refreshDerivedStateAfterCommit($head);
-            $this->invalidator()->invalidateAllGeneratedPresentation();
+            // Already marked: a worker brings the read model up to date. Make sure one is asked.
+            $this->requestReadModelWorker();
         }
     }
 
@@ -5400,8 +5360,7 @@ class LocalWriteService
             $head = $dirty === ''
                 ? trim($this->runGitCommand(['rev-parse', 'HEAD'], 'Unable to read commit SHA'))
                 : $this->commitCanonicalWrite($paths, 'Recover signed reaction ' . $record->recordId)['commit_sha'];
-            $this->refreshDerivedStateAfterCommit($head);
-            $this->invalidator()->invalidateAllGeneratedPresentation();
+            $this->handOffReadModelUpdate('signed reaction recovery', 'recovered reaction not in the read model', 'no_targeted_path', $head);
             $this->finishSignedReactionWrite($signed[0]);
         }
     }
@@ -5637,8 +5596,7 @@ class LocalWriteService
     private function synchronizePostAuthorDerivedState(string $targetPostId, string $commitSha): void
     {
         if (!$this->canIncrementallyUpdateReadModel()) {
-            $this->logRebuildFallback('post author update', $this->readModelNotCurrentReason() ?? 'read model not current', 'not_current');
-            $this->refreshDerivedStateAfterCommit($commitSha);
+            $this->handOffReadModelUpdate('post author update', $this->readModelNotCurrentReason() ?? 'read model not current', 'not_current', $commitSha);
 
             return;
         }
@@ -5647,21 +5605,7 @@ class LocalWriteService
             $this->incrementalReadModelUpdater()->applyPostAuthorWrite($targetPostId, $commitSha);
             $this->staleMarker()->clear();
         } catch (\Throwable $throwable) {
-            $this->logRebuildFallback('post author update', $throwable->getMessage());
-            try {
-                $this->refreshDerivedStateAfterCommit($commitSha);
-            } catch (\Throwable $fallbackThrowable) {
-                $this->staleMarker()->mark([
-                    'reason' => 'write_refresh_failed',
-                    'commit_sha' => $commitSha,
-                    'failed_at' => gmdate('c'),
-                    'message' => 'incremental=' . $throwable->getMessage() . '; fallback=' . $fallbackThrowable->getMessage(),
-                ]);
-
-                throw new RuntimeException(
-                    'Canonical write committed at ' . $commitSha . ' but incremental post-author update and rebuild fallback both failed. Derived state marked stale.'
-                );
-            }
+            $this->handOffReadModelUpdate('post author update', $throwable->getMessage(), 'update_failed', $commitSha);
         }
     }
 

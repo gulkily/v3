@@ -121,7 +121,7 @@ final class CodebaseStateController
             if (($entry['Stale-Reason'] ?? '-') !== '-') {
                 $parts[] = 'marker ' . $entry['Stale-Reason'] . (($entry['Stale-Message'] ?? '-') !== '-' ? ' (' . $entry['Stale-Message'] . ')' : '');
             }
-            foreach (['Update' => '', 'Cause' => '', 'Path' => '', 'Chosen' => '', 'Ran-In' => '', 'Target' => '', 'Duration-Ms' => ' ms', 'Error' => ''] as $key => $unit) {
+            foreach (['Update' => '', 'Cause' => '', 'Then' => '', 'Path' => '', 'Chosen' => '', 'Ran-In' => '', 'Target' => '', 'Duration-Ms' => ' ms', 'Error' => ''] as $key => $unit) {
                 if (($entry[$key] ?? '-') !== '-') {
                     $parts[] = $entry[$key] . $unit;
                 }

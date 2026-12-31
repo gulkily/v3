@@ -5,10 +5,10 @@
 - Debug mode: enabled — [debug log](./write_path_debug_log.md)
 - Effort study: `railspike-effort` / `v3/write_path`; [host ledger](../effort_ledger/write_path.md). Extended estimates: enabled.
 - Epic record: [Write path checklist](../write_path_checklist.md) ("Resume here").
-- PR 1: #800.
+- PR 1: #800. PR 2: branch `feat/write-path-2-no-rebuild`.
 - Planning commits on `main`: Step 1 `e5591fa`, Step 2 `5b24dee`, Step 3 `c56330a`.
-- Storage changes: none in the read model. PR 1 adds private files `state/private/host_check.txt`, `host_check_run.txt` and two marker files; it adds an entry kind to the existing `read_model_rebuilds.txt`.
-- Feedback: PF-20261111-B07, PF-20261021-B04, PF-20261226-B01, PF-20261229-B05. PR 1 fixes none of them; the item files are unchanged.
+- Storage changes: none in the read model. PR 2 adds fields to the existing private stale marker (`read_model_stale.json`) and two entry kinds to `read_model_rebuilds.txt`. PR 1 adds private files `state/private/host_check.txt`, `host_check_run.txt` and two marker files; it adds an entry kind to the existing `read_model_rebuilds.txt`.
+- Feedback: PF-20261111-B07, PF-20261021-B04, PF-20261226-B01, PF-20261229-B05. PR 1 fixes none of them. PR 2 adds a dated note to PF-20261111-B07; the others are unchanged.
 
 **Cycle estimate: 3.00**
 
@@ -67,3 +67,49 @@ Branch `feat/write-path-1-host-check`. Stop rule limit for this PR: 0.80 (twice 
 Stage work, judged after the fact (not measured time): S1 **0.30** (the socket client and the run-limit fix were not planned), S2 **0.10**. PR 1 together about 0.40 against 0.40 planned; the stop rule did not fire. Stage 1 accepted on zenmemes.com 2026-12-31 UTC; Stage 2's counts need a day of use to read.
 
 *— Claude · 2026-12-30 UTC · Model: claude-fable-5-2*
+
+## PR 2 — Stage 3
+
+Branch `feat/write-path-2-no-rebuild` from `main` at `0007fdd`. Stop rule limit for this PR: 1.20 (twice 0.60).
+
+Baseline: smoke set on `main` at `0007fdd`: 534 run, 534 passed.
+
+Counts from zenmemes.com: not read. PR 1 was accepted less than an hour before this session and System status needs the operator's key.
+
+## Stage 3 - A write never runs a full rebuild
+**Original estimate: 0.60**
+- Changes:
+  - New `ReadModel/PendingWriteUpdate`. `mark()` writes the existing stale marker with reason `write_update_pending`: the first update and cause, the newest commit, a count of writes, up to 50 thread IDs, the page folders, and `catch_up: yes|no`. A marker of another kind is left alone. `catchUp()` (caller holds the write lock) runs `ReadModelCatchUp` on the live file, clears the marker, clears saved pages and refreshes the threads' high-traffic pages. A failed catch-up sets `catch_up: no`, so it is tried once.
+  - `LocalWriteService::handOffReadModelUpdate()` replaces the in-write rebuild in `synchronizePostDerivedState`, `…ThreadLabel…`, `…ThreadSubject…`, `…PostReaction…`, `…Identity…`, `…ProfileName…`, `…PostAuthor…`, the post format and public key writes, the settings writes (tagsets, feature flags, attribution cutoff), a replayed signed post, a replayed compose attempt, expansion recovery and signed reaction recovery. It logs the `fallback` entry (now with `Then: handed_off`), marks, asks for a worker and returns `read_model_handoff` in the timings.
+  - The answer says `read_model_update: pending` (JSON) or `read_model_update=pending` (plain text: create thread, create reply, the three tag answers). `derived_path` and `identity_update_metrics.path` say `pending`.
+  - `RouteServices::writer()` passes the worker request: `AutomaticReadModelRebuild::request(STALE_REASON)`.
+  - `ReadModelRebuildTaskHandler` calls `PendingWriteUpdate::catchUp()` first and builds only when it returns false. After a build that ends a pending state it clears saved pages too.
+  - `RebuildLog`: `fallback` gains `Then`; new `caught_up` and `catch_up_failed` entries. System status shows `Then` in Recent rebuilds.
+  - `StaticArtifactInvalidator::invalidateSavedPages()`: every saved page except documentation, without turning high-traffic mode off.
+  - `docs/concepts/read_model_rebuild.md`, `docs/reference/agent_api.md` (`read_model_update: pending`).
+- Reuse: `ReadModelCatchUp`, `ReadModelStaleMarker`, `AutomaticReadModelRebuild`, `RebuildLog`, `StaticArtifactInvalidator`, `HighTrafficSafety::afterPost` are used as they are or extended. `PendingWriteUpdate` is new because the marker's write side and the catch-up's three callers needed one place; no existing class owned both.
+- Verification:
+  - New `tests/WriteNeverRebuildsTest.php`, 7 tests, added to the smoke set: five kinds of write return pending with no `read_model_rebuild*` timing and no `started` entry, then the worker catches up with no build and the read model equals a fresh build; the next write catches up first and updates in place; a change with no catch-up is tried once, then built once by the worker; the marker keeps the first cause; another kind of marker is left for a build; with no read model the write still builds; an API write on a stale read model answers `read_model_update=pending`, rebuilds nothing and leaves one queued rebuild.
+  - 14 existing tests expected the in-write rebuild and now assert the hand-off (in `WriteApiSmokeTest`, `SingleRequestPostingTest`, `ProfileNameInPlaceTest`, `ComposeAttemptReplayTest`, `LikeStateLifecycleTest`, `PostAuthorDirectiveTest`). Where a test read the read model right after such a write, it now runs the worker's handler first.
+  - `./v3 test --smoke` plus the 52 test classes that name the changed classes: 1124 run, 1123 passed. Full suite not run.
+  - The one failure, `WriteApiSmokeTest::testOperatorRetractsGuestPostAndOthersCannot`, also fails on `main` at `0007fdd` (checked with the changes stashed). It is not caused by this stage; see Notes.
+  - Local server (`./v3 start`, PHP 8.3 cli-server, worker on), over HTTP with curl: with a marker that needs a build, `POST /api/create_reply` answered in 185 ms with `read_model_update=pending`; the thread page kept serving without the reply; `/api/read_model_status` showed `stale_reason=write_update_pending` and one queued rebuild; the worker rebuilt and the reply was on the page within 5 seconds.
+  - Not done: the browser smoke (reply from the compose form while the read model is behind) and any check on zenmemes.com. Acceptance is the maintainer's check after deploy.
+- Notes:
+  - **Plan deviation, needs the maintainer's eye:** the plan named one exception, a retraction. Four more paths still build inside the write: an approval (`synchronizeApprovalDerivedState`), an accepted-approval recovery, an invitation recovery and a key retirement. Reason: the recorded decision "Approvals, key retirement and invitations stay synchronous", and an invitation reads the new member's access from the read model in the same request, so a pending approval would refuse a good invitation. Each is logged as `fallback` with `Then: rebuilt_in_write`, so the counts show how often it happens. Stage 4 can give them targeted paths.
+  - **Plan deviation:** with no usable read model at all (no file, another schema or repository) the write still builds, as before. There is nothing to serve or catch up. A web request does not reach this: `Application` makes the read model usable first. The command line and a new site's first write do.
+  - A write that catches up clears the saved pages after it has released the write lock, so other writers are not held up by it.
+  - **Addition:** not only the worker catches up. The next write does it first (it holds the lock, and its own checks then read a current read model), and so does a page request on a host with no worker. Without this, a member who registered while the read model was behind could have their next post refused for up to a minute.
+  - **Addition:** after an update that threw, the read model's head may already be at the new commit with only part of it saved (post saved, label step failed). The head goes back one commit so the catch-up replays the whole commit. If the head cannot be moved, the marker says `catch_up: no`.
+  - Changes with no targeted update (a moved cutoff, a replayed post, a recovered reaction) are marked `catch_up: no`: a catch-up from the head would find nothing to do and clear the marker while the row is still missing.
+  - Limit: while the marker exists, `/api/get_like_state` answers 503 (it requires a current read model), and counts in a tag answer may not include the new like.
+  - Limit: cron runs one task a minute, so the rebuild can wait behind another task (known from Step 3).
+  - Limit: the marker keeps the first error message; it is a private file beside the read model, as the error log is.
+  - Limit: the "Full rebuilds, 7 days" card still lists these under write fallbacks. After this stage most of them end in a catch-up, not a build; `caught_up` entries are in Recent rebuilds only.
+  - The test that fails on `main`: post controls moved into every viewer's HTML (shared_post_controls), and `retract_post_control.php` leaves Retract out for a post with no author, so an operator has no button to retract a guest post. The fix (Retract in the HTML of a guest post, shown to a remembered operator; no Format) changes guest post cards for every viewer, and `LocalAppSmokeTest::testThreadMergesSameAuthorQuickRepliesIntoContinuations` needs a narrower assertion with it. It is written and tested locally but not committed: it is not this stage's scope and needs the maintainer's yes, asked in the session and in PR #801.
+
+## PR 2 — retrospective
+
+Stage work, judged after the fact (not measured time): S3 **0.85** against 0.60 planned. Drivers not planned: the catch-up by the next write, the head rewind, clearing saved pages, and 14 tests that read the read model right after a write. Below the 1.20 limit; the stop rule did not fire. Acceptance on zenmemes.com pending.
+
+*— Claude · 2026-12-31 UTC · Model: claude-fable-5-2*
