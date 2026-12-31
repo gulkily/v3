@@ -38,6 +38,26 @@ final class UserAccessTest
         });
     }
 
+    public function testForteListsAUsersThreadsByTheDateShown(): void
+    {
+        $this->fixture(function ($workspace, $root, $db): void {
+            $workspace->git($root);
+            $writer = new \ForumRewrite\Write\LocalWriteService($root, $db, $workspace->root . '/artifacts', new CanonicalRecordRepository($root));
+            $pdo = new PDO('sqlite:' . $db);
+            $user = $pdo->query('SELECT * FROM profiles WHERE is_approved = 1 LIMIT 1')->fetch(PDO::FETCH_ASSOC);
+            $older = (string) $writer->createThread(['board_tags' => 'general', 'subject' => 'Older thread', 'body' => 'one', 'author_identity_id' => $user['identity_id']])['thread_id'];
+            $newer = (string) $writer->createThread(['board_tags' => 'general', 'subject' => 'Newer thread', 'body' => 'two', 'author_identity_id' => $user['identity_id']])['thread_id'];
+            // The older thread has the later activity, as after a recent reply.
+            $set = (new PDO('sqlite:' . $db))->prepare('UPDATE threads SET root_post_created_at = ?, last_activity_at = ? WHERE root_post_id = ?');
+            $set->execute(['2099-01-01T00:00:00Z', '2099-03-01T00:00:00Z', $older]);
+            $set->execute(['2099-02-01T00:00:00Z', '2099-02-01T00:00:00Z', $newer]);
+            $detail = json_decode($this->render($root, $db, '/api/forte_user_detail?username_token=' . rawurlencode($user['username_token'])), true, 512, JSON_THROW_ON_ERROR);
+            assertSame(true, strpos($detail['html'], 'selected=' . $newer . '"') < strpos($detail['html'], 'selected=' . $older . '"'), 'the preview lists the newer-created thread first');
+            $page = $this->render($root, $db, '/forte/user/' . $user['username_token']);
+            assertSame(true, strpos($page, 'selected=' . $newer . '"') < strpos($page, 'selected=' . $older . '"'), 'the username page lists the newer-created thread first');
+        });
+    }
+
     public function testPendingQueuePermissionsAndExactKeyReview(): void
     {
         $this->fixture(function ($workspace, $root, $db): void {

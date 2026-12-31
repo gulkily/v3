@@ -84,7 +84,7 @@ final class ForteProfileController
                 'unapprovedProfiles' => $unapprovedProfiles,
                 'approvedThreadCount' => AuthoredContentRepository::countVisible($pdo, $approvedIdentityIds, true),
                 'approvedPostCount' => AuthoredContentRepository::countVisible($pdo, $approvedIdentityIds, false),
-                'approvedThreads' => AuthoredContentRepository::visibleThreads($pdo, $approvedIdentityIds),
+                'approvedThreads' => AuthoredContentRepository::visibleThreads($pdo, $approvedIdentityIds, true),
                 'approvedPosts' => AuthoredContentRepository::visiblePosts($pdo, $approvedIdentityIds),
             ],
             'User ' . $usernameToken . ' - Forte',
