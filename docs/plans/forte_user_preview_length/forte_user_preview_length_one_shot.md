@@ -36,3 +36,15 @@ Fetching fewer rows from the database (the maintainer saw no cost at 1467). Pagi
 Concepts touched: Forte users view (user detail pane). No inventory change proposed.
 
 *— Claude · 2026-12-31 UTC · Model: claude-fable-5-2*
+
+Planning commit: 3e5e1131193064443d3af0a327c1fffc5686f6c5
+
+## Verification and outcome (2026-12-31)
+
+- Changed: `templates/partials/paned_user_detail_pane.php` slices both lists to `$previewLimit` (100) and adds the "All N threads" / "All N posts" links. New test `UserAccessTest::testFortePreviewCutsLongListsAndLinksToTheFullOnes` (about 2.7 s: it writes 100 threads).
+- Passed: `./v3 test --smoke UserAccessTest`, 542 run, 542 passed. The full suite was not run.
+- Passed: header count stays the full count (asserted).
+- Pending: no browser check was made in this workspace. The reported condition (ilyag's preview on zenmemes.com) needs a look after deploy.
+- Execution entry estimate reaffirmed at 0.03. Closeout retrospective: **0.03**. No scope changes. Maintainer judgment pending, including whether 100 is the right number.
+
+*— Claude · 2026-12-31 UTC · Model: claude-fable-5-2*

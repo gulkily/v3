@@ -195,6 +195,29 @@ final class UserAccessTest
         });
     }
 
+    public function testFortePreviewCutsLongListsAndLinksToTheFullOnes(): void
+    {
+        $this->fixture(function ($workspace, $root, $db): void {
+            $workspace->git($root);
+            $writer = new \ForumRewrite\Write\LocalWriteService($root, $db, $workspace->root . '/artifacts', new CanonicalRecordRepository($root));
+            $user = (new PDO('sqlite:' . $db))->query('SELECT * FROM profiles WHERE is_approved = 1 LIMIT 1')->fetch(PDO::FETCH_ASSOC);
+            $url = '/api/forte_user_detail?username_token=' . rawurlencode($user['username_token']);
+            $short = json_decode($this->render($root, $db, $url), true, 512, JSON_THROW_ON_ERROR)['html'];
+            assertStringNotContains('>All ', $short);
+            $have = substr_count(explode('<h3>Posts</h3>', $short)[0], '/forte?selected=');
+            for ($i = $have; $i < 101; $i++) {
+                $writer->createThread(['board_tags' => 'general', 'subject' => 'Thread ' . $i, 'body' => 'text', 'author_identity_id' => $user['identity_id']]);
+            }
+            $long = json_decode($this->render($root, $db, $url), true, 512, JSON_THROW_ON_ERROR)['html'];
+            [$threads, $posts] = explode('<h3>Posts</h3>', $long);
+            assertSame(100, substr_count($threads, '/forte?selected='));
+            assertStringContains('<span>101 threads</span>', $threads);
+            assertStringContains('<a href="/forte/user/' . $user['username_token'] . '">All 101 threads</a>', $threads);
+            assertSame(100, substr_count($posts, '/forte?selected='));
+            assertStringContains('">All ', $posts);
+        });
+    }
+
     private function fixture(callable $test): void
     {
         $workspace = new ImportTestWorkspace();
