@@ -68,6 +68,13 @@ final class FrontController
         } catch (Throwable $error) {
             error_log('Prebuild poke failed: ' . $error->getMessage());
         }
+        if (HostCheck::pending()) {
+            try {
+                $this->hostCheck()->afterResponse();
+            } catch (Throwable $error) {
+                error_log('Host check after the response failed: ' . $error->getMessage());
+            }
+        }
         if (\ForumRewrite\Push\PushAfterResponse::requested()) {
             try {
                 \ForumRewrite\Push\PushAfterResponse::run($this->projectRoot, $this->databasePath);
@@ -75,6 +82,43 @@ final class FrontController
                 error_log('Push notices after the response failed: ' . $error->getMessage());
             }
         }
+    }
+
+    private function hostCheck(): HostCheck
+    {
+        $queuePath = \ForumRewrite\TaskQueue\TaskQueueDatabaseConfig::path($this->projectRoot);
+
+        return new HostCheck($this->projectRoot, worker: static function () use ($queuePath): array {
+            if (!is_file($queuePath)) {
+                return ['status' => 'not_observed', 'last_completed_at' => null];
+            }
+            try {
+                return (new \ForumRewrite\TaskQueue\SqliteTaskQueueStore(new \PDO('sqlite:' . $queuePath), false))->executorHeartbeatStatus();
+            } catch (Throwable) {
+                return ['status' => 'unavailable', 'last_completed_at' => null];
+            }
+        });
+    }
+
+    /** /api/host_check: `?run=1` starts a check, `?token=&elapsed=` reports it, no arguments shows the saved result. */
+    private function serveHostCheck(string $requestUri): void
+    {
+        parse_str((string) parse_url($requestUri, PHP_URL_QUERY), $query);
+        $check = $this->hostCheck();
+        if (isset($query['run'])) {
+            $text = $check->start();
+        } elseif (is_string($query['token'] ?? null) && is_string($query['elapsed'] ?? null) && ctype_digit($query['elapsed'])) {
+            $text = $check->report($query['token'], (int) $query['elapsed']);
+        } else {
+            $text = $check->savedText();
+        }
+        header('Content-Type: text/plain; charset=utf-8');
+        header('Cache-Control: no-store');
+        header('X-Robots-Tag: noindex');
+        // A length and a closed connection let a client treat the answer as complete before the request ends.
+        header('Content-Length: ' . strlen($text));
+        header('Connection: close');
+        echo $text;
     }
 
     private function handleRequest(string $method, string $requestUri, array $cookies = []): void
@@ -105,6 +149,11 @@ final class FrontController
                 'updating' => $this->renderReadModelRecovery('updating', [], new WaitProgress('index posts', 12400, 30000, 250, 170), true),
                 default => $this->renderReadModelRecovery($waitPreview, preview: true),
             }, 200);
+            return;
+        }
+        // The host check answers without the read model, so it works while the site is rebuilding.
+        if ($method === 'GET' && $this->requestPath === '/api/host_check') {
+            $this->serveHostCheck($requestUri);
             return;
         }
         // Keep discovery independent of sessions, read-model initialization and public caches.

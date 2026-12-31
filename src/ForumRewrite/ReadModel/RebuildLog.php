@@ -17,6 +17,8 @@ use ForumRewrite\Support\BlockLog;
  *   skipped, since every page asks again until the rebuild is done.
  * - `started`, `finished`, `failed`: written by ReadModelBuilder for every full build, live file
  *   or candidate, with the builder's reason, where it ran and how long it took.
+ * - `fallback`: a write could not update the read model in place (LocalWriteService), with
+ *   which update it was and why. It comes just before that write's `started` entry.
  */
 final class RebuildLog
 {
@@ -88,6 +90,51 @@ final class RebuildLog
         BlockLog::append($this->path(), $fields);
     }
 
+    /**
+     * A write gave up on its targeted update. `$cause` is `not_current` (the read model was
+     * behind or unreadable before the write), `update_failed` (the update threw) or
+     * `no_targeted_path` (this kind of change has no targeted update).
+     */
+    public function fallback(string $update, string $cause, string $reason): void
+    {
+        BlockLog::append($this->path(), [
+            'At' => gmdate('Y-m-d\\TH:i:s\\Z'),
+            'Event' => 'fallback',
+            'Update' => $update,
+            'Cause' => $cause,
+            'Reason' => mb_substr($reason, 0, 300),
+            'Ran-In' => self::ranIn(),
+        ]);
+    }
+
+    /**
+     * How many full builds started since `$since`, by the builder's reason, and how many
+     * writes fell back, by update and cause. Most frequent first.
+     *
+     * @return array{builds: array<string, int>, fallbacks: array<string, int>}
+     */
+    public function countsByReason(int $since): array
+    {
+        $builds = [];
+        $fallbacks = [];
+        foreach ($this->entries(5000) as $entry) {
+            if ((strtotime($entry['At'] ?? '') ?: 0) < $since) {
+                break;
+            }
+            if (($entry['Event'] ?? '') === 'started') {
+                $key = $entry['Reason'] ?? '-';
+                $builds[$key] = ($builds[$key] ?? 0) + 1;
+            } elseif (($entry['Event'] ?? '') === 'fallback') {
+                $key = ($entry['Update'] ?? '-') . ' · ' . str_replace('_', ' ', $entry['Cause'] ?? '-');
+                $fallbacks[$key] = ($fallbacks[$key] ?? 0) + 1;
+            }
+        }
+        arsort($builds);
+        arsort($fallbacks);
+
+        return ['builds' => $builds, 'fallbacks' => $fallbacks];
+    }
+
     /** @return list<array<string, string>> newest first */
     public function entries(int $limit = 20): array
     {
@@ -122,6 +169,7 @@ final class RebuildLog
         return match ($entry['Event'] ?? '') {
             'requested' => !in_array($reason, self::PLANNED_REQUEST_REASONS, true),
             'started' => in_array($reason, self::UNPLANNED_BUILD_REASONS, true),
+            'fallback' => true,
             default => false,
         };
     }

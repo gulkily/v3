@@ -500,6 +500,15 @@ activity is in progress; it does not prove a manual rebuild is running.
 Use `./v3 task-queue status` for individual task details and
 `./v3 fast-score status` for Fastmod work details.
 
+## Check what the host allows
+
+```bash
+./v3 host check --url=https://zenmemes.com
+./v3 host status
+```
+
+`host check` asks the site at `--url` whether a request can keep working after its response, whether a detached worker can start, and when cron last ran the task worker. The request goes through the web server, so the address is required. The site saves the result; `host status` prints the one saved in this checkout. See [host check](host_check.md).
+
 ## Open the terminal operator UI
 
 ```
