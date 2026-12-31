@@ -350,19 +350,36 @@ CODE;
             assertThrowsRuntime(fn()=>$writer->finalizePreparedKeyRetirement($sign(1,$review)),'Member retirement requires unchanged account keys with username changes disabled. Ask a root-approved operator for help.');
             putenv('FORUM_USERNAME_CHANGES_ENABLED=0');
             $signed=$sign(1,$review);
+            // A retirement never builds the read model (write_path Stage 4). When its own
+            // update throws, the accepted record still stands and the update is caught up.
             $broken=new class($root,$db,$artifacts,new CanonicalRecordRepository($root)) extends LocalWriteService {
-                private int $rebuilds=0;
-                protected function rebuildReadModel(): array {
-                    if(++$this->rebuilds===2) throw new RuntimeException('Injected post-commit projection failure.');
-                    return parent::rebuildReadModel();
+                protected function rebuildReadModel(): array { throw new LogicException('A write must not rebuild a readable read model.'); }
+                protected function incrementalReadModelUpdater(): IncrementalReadModelUpdater
+                {
+                    return new class($this->databasePath(), $this->repositoryRoot()) extends IncrementalReadModelUpdater {
+                        public function applyKeyRetirementWrite(string $commitSha): array { throw new RuntimeException('Injected post-commit projection failure.'); }
+                    };
                 }
             };
+            $builds=count($this->rebuildLogEntries($db,'started'));
             $accepted=$broken->finalizePreparedKeyRetirement($signed);
-            assertSame('retired',$accepted['status']); assertSame('pending',$accepted['refresh']);
+            assertSame('retired',$accepted['status']); assertSame('complete',$accepted['refresh']);
+            assertSame(false,(new ReadModelStaleMarker($db))->exists());
+            assertSame('key retirement update',$this->rebuildLogEntries($db,'fallback')[0]['Update']);
+            assertSame('1',$this->rebuildLogEntries($db,'caught_up')[0]['Commits']);
             assertSame('retired',$writer->keyRetirementStatus($ids[2])['status']);
             $retry=$writer->finalizePreparedKeyRetirement($signed);
             assertSame(true,$retry['recovered']); assertSame('complete',$retry['refresh']);
             assertSame($accepted['commit_sha'],$retry['commit_sha']);
+            assertSame($builds,count($this->rebuildLogEntries($db,'started')),'no build for a retirement');
+            // The retirement applied alone gives the read model a fresh build gives.
+            $fresh=$db.'.fresh';
+            (new ReadModelBuilder($root,$fresh,new CanonicalRecordRepository($root)))->rebuild();
+            assertSame([],ReadModelSnapshot::differences(ReadModelSnapshot::take($fresh),ReadModelSnapshot::take($db)));
+            // A read model that needs a build refuses the review; it does not build inside the write.
+            (new ReadModelStaleMarker($db))->mark(['reason'=>'test']);
+            assertThrowsRuntime(fn()=>$broken->prepareKeyRetirement(['actor_identity_id'=>$ids[0],'target_identity_id'=>$ids[3]]),'The site is updating its pages. Try again in a minute.');
+            $this->runReadModelWorker($root,$db);
             assertSame(0,(int)ProfileRepository::byIdentityId((new ReadModelConnection($db))->open(),$ids[2])['is_approved']);
             // A renamed-back key stays outside the member/replacement boundary.
             putenv('FORUM_USERNAME_CHANGES_ENABLED=1');
@@ -5677,20 +5694,21 @@ NODE;
         assertStringNotContains('Cleanup recovery prose', $page);
     }
 
-    public function testRetractionRebuildSwapsInNewFileSoOpenReadersKeepOldData(): void
+    public function testRetractionOnAWaitingReadModelHidesThePostAtOnceAndLeavesTheBuildToTheWorker(): void
     {
         [$root, $db, $artifacts] = $this->createTempEnvironment();
         $app = new Application(dirname(__DIR__), $root, $db, $artifacts);
         $author = $this->createAuthoredThread($app, 'swap-retraction', 'Prose a reader already has open');
-        $reader = new PDO('sqlite:' . $db);
         $bodyQuery = "SELECT body FROM posts WHERE post_id='" . $author['thread_id'] . "'";
-        assertStringContains('Prose a reader already has open', (string) $reader->query($bodyQuery)->fetchColumn());
+        assertStringContains('Prose a reader already has open', (string) (new PDO('sqlite:' . $db))->query($bodyQuery)->fetchColumn());
         clearstatcache(true, $db);
         $inodeBefore = fileinode($db);
 
-        // A stale read model sends the retraction down the full-rebuild path this test covers.
+        // A read model that waits for a build (a marker another failure left).
         (new \ForumRewrite\ReadModel\ReadModelStaleMarker($db))->mark(['reason' => 'test']);
-        $writer = new LocalWriteService($root, $db, $artifacts, new CanonicalRecordRepository($root));
+        $writer = new class($root, $db, $artifacts, new CanonicalRecordRepository($root)) extends LocalWriteService {
+            protected function rebuildReadModel(): array { throw new LogicException('A write must not rebuild a readable read model.'); }
+        };
         $input = ['author_identity_id' => $author['identity_id'], 'post_id' => $author['thread_id']];
         $prepared = $writer->prepareRetraction($input);
         $result = $writer->finalizePreparedRetraction($input + [
@@ -5699,13 +5717,20 @@ NODE;
             'detached_signature' => $this->signCanonicalRecord($author['home'], $prepared['canonical_record']),
         ]);
         assertSame('complete', $result['retraction_status']);
+        assertSame('pending', $result['read_model_update']);
 
+        // No build ran, and the post is already hidden in the read model pages are served from.
         clearstatcache(true, $db);
-        assertTrue(fileinode($db) !== $inodeBefore, 'the rebuild swapped in a new read-model file');
-        assertStringContains('Prose a reader already has open', (string) $reader->query($bodyQuery)->fetchColumn());
+        assertSame($inodeBefore, fileinode($db));
+        assertStringNotContains('Prose a reader already has open', (string) (new PDO('sqlite:' . $db))->query($bodyQuery)->fetchColumn());
+        assertTrue((new \ForumRewrite\ReadModel\ReadModelStaleMarker($db))->exists());
+
+        // The worker builds; the new file is swapped in and no candidate is left behind.
+        $this->runReadModelWorker($root, $db);
+        clearstatcache(true, $db);
+        assertTrue(fileinode($db) !== $inodeBefore, 'the build swapped in a new read-model file');
         assertSame([], glob(dirname($db) . '/.' . basename($db) . '.candidate-*') ?: []);
-        $fresh = new PDO('sqlite:' . $db);
-        assertStringNotContains('Prose a reader already has open', (string) $fresh->query($bodyQuery)->fetchColumn());
+        assertSame(false, (new \ForumRewrite\ReadModel\ReadModelStaleMarker($db))->exists());
         $page = $this->renderMethod($app, 'GET', '/posts/' . $author['thread_id']);
         assertStringNotContains('Prose a reader already has open', $page);
     }
@@ -5824,7 +5849,7 @@ NODE;
         assertSame('', $body);
     }
 
-    public function testRetractionFallsBackToAFullRebuildWhenTheTargetedUpdateFails(): void
+    public function testRetractionIsLeftToTheWorkerWhenTheTargetedUpdateRefuses(): void
     {
         [$root, $db, $artifacts] = $this->createTempEnvironment();
         $app = new Application(dirname(__DIR__), $root, $db, $artifacts);
@@ -5832,11 +5857,20 @@ NODE;
         (new ReadModelBuilder($root, $db, new CanonicalRecordRepository($root)))->rebuild();
         // The targeted update refuses hidden posts; the retraction must still complete.
         (new PDO('sqlite:' . $db))->prepare('UPDATE posts SET is_hidden = 1 WHERE post_id = ?')->execute([$author['thread_id']]);
+        $builds = count($this->rebuildLogEntries($db, 'started'));
 
         $result = $this->retractWithLocalWriter($root, $db, $artifacts, $author, $author['thread_id']);
 
+        // The record is gone from the repository and the write did not build (write_path Stage
+        // 4). A catch-up would run the same update, so the worker builds.
         assertSame('complete', $result['retraction_status']);
-        assertTrue(!isset($result['timings']['write_placeholder_post']), 'fell back to a full rebuild');
+        assertSame('pending', $result['read_model_update']);
+        assertTrue(!isset($result['timings']['write_placeholder_post']) && isset($result['timings']['read_model_handoff']));
+        assertSame($builds, count($this->rebuildLogEntries($db, 'started')));
+        $marker = (new \ForumRewrite\ReadModel\ReadModelStaleMarker($db))->read();
+        assertSame(['retraction update', 'update_failed', 'no'], [$marker['update'], $marker['cause'], $marker['catch_up']]);
+        $this->runReadModelWorker($root, $db);
+        assertSame($builds + 1, count($this->rebuildLogEntries($db, 'started')));
         $body = (new PDO('sqlite:' . $db))->query("SELECT body, retracted_at FROM posts WHERE post_id='" . $author['thread_id'] . "'")->fetch(PDO::FETCH_ASSOC);
         assertSame('', $body['body']);
         assertTrue($body['retracted_at'] !== null);
@@ -5844,6 +5878,31 @@ NODE;
     }
 
     /** @param array{identity_id: string, home: string} $author @return array<string, mixed> */
+    public function testRetractionCatchesUpWaitingWritesFirstAndStaysTargeted(): void
+    {
+        [$root, $db, $artifacts] = $this->createTempEnvironment();
+        $app = new Application(dirname(__DIR__), $root, $db, $artifacts);
+        $author = $this->createAuthoredThread($app, 'caught-up-retraction', 'Prose to retract after a catch-up');
+        // Another write left its update to a worker: the read model is one commit behind.
+        $behind = new class($root, $db, $artifacts, new CanonicalRecordRepository($root)) extends LocalWriteService {
+            protected function canIncrementallyUpdateReadModel(): bool { return false; }
+        };
+        assertSame('pending', $behind->createThread(['board_tags' => 'general', 'subject' => 'Waiting', 'body' => 'Body'])['read_model_update']);
+        $builds = count($this->rebuildLogEntries($db, 'started'));
+
+        $result = $this->retractWithLocalWriter($root, $db, $artifacts, $author, $author['thread_id']);
+
+        assertSame('complete', $result['retraction_status']);
+        assertSame(false, isset($result['read_model_update']));
+        assertTrue(isset($result['timings']['write_placeholder_post']), 'the targeted removal ran');
+        assertSame(false, (new ReadModelStaleMarker($db))->exists());
+        assertSame($builds, count($this->rebuildLogEntries($db, 'started')));
+        $fresh = $db . '.fresh';
+        (new ReadModelBuilder($root, $fresh, new CanonicalRecordRepository($root)))->rebuild();
+        assertSame([], ReadModelSnapshot::differences(ReadModelSnapshot::take($fresh), ReadModelSnapshot::take($db)));
+        @unlink($fresh);
+    }
+
     private function retractWithLocalWriter(string $root, string $db, string $artifacts, array $author, string $postId): array
     {
         $writer = new LocalWriteService($root, $db, $artifacts, new CanonicalRecordRepository($root));
@@ -5885,29 +5944,21 @@ NODE;
         assertSame($head, $this->gitOutput($root, 'rev-parse HEAD'));
     }
 
-    public function testRetractionRefreshFailureReportsPartialAndRetryRecovers(): void
+    public function testRetractionOnAWaitingReadModelIsCompleteAndARepeatAsksNothingMore(): void
     {
         [$repositoryRoot, $databasePath, $artifactRoot] = $this->createTempEnvironment();
         $application = new Application(dirname(__DIR__), $repositoryRoot, $databasePath, $artifactRoot);
         $author = $this->createAuthoredThread($application, 'retract-partial', 'Partial marker body');
 
+        // A retraction used to build here and report "partial" when the build failed. It no
+        // longer builds (write_path Stage 4), so there is no such failure to report.
         $service = new class($repositoryRoot, $databasePath, $artifactRoot, new CanonicalRecordRepository($repositoryRoot)) extends LocalWriteService {
-            public bool $failRefresh = true;
-
-            protected function rebuildReadModel(): array
-            {
-                if ($this->failRefresh) {
-                    throw new RuntimeException('simulated refresh failure');
-                }
-
-                return parent::rebuildReadModel();
-            }
+            protected function rebuildReadModel(): array { throw new LogicException('A write must not rebuild a readable read model.'); }
         };
 
-        // A stale read model sends the retraction down the full-rebuild path this test covers.
         (new \ForumRewrite\ReadModel\ReadModelStaleMarker($databasePath))->mark(['reason' => 'test']);
         $prepared = $service->prepareRetraction(['author_identity_id' => $author['identity_id'], 'post_id' => $author['thread_id']]);
-        $partial = $service->finalizePreparedRetraction([
+        $first = $service->finalizePreparedRetraction([
             'prepare_token' => $prepared['prepare_token'],
             'post_id' => $prepared['post_id'],
             'record_path' => $prepared['record_path'],
@@ -5916,15 +5967,17 @@ NODE;
             'detached_signature' => $this->signCanonicalRecord($author['home'], $prepared['canonical_record']),
         ]);
 
-        assertSame('partial', $partial['retraction_status']);
-        assertSame('read_model_refresh', $partial['failed_step']);
+        assertSame('complete', $first['retraction_status']);
+        assertSame(null, $first['failed_step'] ?? null);
+        assertSame('pending', $first['read_model_update']);
         assertTrue(is_file($repositoryRoot . '/' . \ForumRewrite\Canonical\AcceptedRetraction::path($author['thread_id'])));
-        assertTrue((new \ForumRewrite\ReadModel\ReadModelStaleMarker($databasePath))->exists());
+        assertSame('', (string) (new PDO('sqlite:' . $databasePath))->query("SELECT body FROM posts WHERE post_id='" . $author['thread_id'] . "'")->fetchColumn());
 
-        $service->failRefresh = false;
         $retried = $service->prepareRetraction(['author_identity_id' => $author['identity_id'], 'post_id' => $author['thread_id']]);
         assertSame(true, $retried['already_retracted']);
         assertSame('complete', $retried['retraction_status']);
+        assertTrue((new \ForumRewrite\ReadModel\ReadModelStaleMarker($databasePath))->exists());
+        $this->runReadModelWorker($repositoryRoot, $databasePath);
         assertSame(false, (new \ForumRewrite\ReadModel\ReadModelStaleMarker($databasePath))->exists());
     }
 
@@ -9095,10 +9148,15 @@ NODE;
                         public function applyApprovalWrite(\ForumRewrite\Canonical\PostRecord $record, string $commitSha): array { throw new RuntimeException('test incremental failure'); }
                     };
                 }
-                protected function rebuildReadModel(): array { throw new RuntimeException('test rebuild failure'); }
+                protected function rebuildReadModel(): array { throw new LogicException('A write must not rebuild a readable read model.'); }
             };
-            try { $failing->finalizePreparedInvitation($first); throw new RuntimeException('Expected refresh failure.'); }
-            catch (RuntimeException $error) { assertStringContains('Canonical write committed at', $error->getMessage()); }
+            // The approval's own update throws. The invitation is accepted all the same: no
+            // build, and the catch-up inside the write gives the new member access at once.
+            $accepted = $failing->finalizePreparedInvitation($first);
+            assertSame('ok', $accepted['status']);
+            assertSame(false, isset($accepted['read_model_update']));
+            assertSame(false, (new ReadModelStaleMarker($db))->exists());
+            assertSame('approval update', $this->rebuildLogEntries($db, 'fallback')[0]['Update']);
             assertSame(true, $writer->finalizePreparedInvitation($first)['recovered']);
             $head = $this->latestCommitSha($root);
             assertSame(true, $writer->finalizePreparedInvitation($first)['recovered']);
@@ -9413,11 +9471,11 @@ NODE;
                         public function applyApprovalWrite(\ForumRewrite\Canonical\PostRecord $record, string $commitSha): array { throw new RuntimeException('test incremental failure'); }
                     };
                 }
-                protected function rebuildReadModel(): array { throw new RuntimeException('test rebuild failure'); }
+                protected function rebuildReadModel(): array { throw new LogicException('A write must not rebuild a readable read model.'); }
             };
-            try { $failing->finalizePreparedApproval($signed); throw new RuntimeException('Expected committed refresh failure.'); }
-            catch (RuntimeException $error) { assertStringContains('Canonical write committed at', $error->getMessage()); }
-            $this->assertReadModelMarkedStale($db);
+            // The approval's own update throws: no build and no error; the write catches up.
+            assertSame('ok', $failing->finalizePreparedApproval($signed)['status']);
+            assertSame(false, (new ReadModelStaleMarker($db))->exists());
             $this->seedArtifacts($artifacts, ['/activity.html', '/users.html', '/user/existing-bob.html']);
             $before = $this->countCanonicalPostFiles($root);
             putenv('FORUM_ALLOW_NON_OPERATOR_CROSS_ACCOUNT_APPROVAL=false');
@@ -9664,7 +9722,7 @@ NODE;
         assertSame($freshThreadApi, $incrementalThreadApi);
     }
 
-    public function testApprovalIncrementalFailureFallsBackToFullRebuildAndKeepsReadModelHealthy(): void
+    public function testApprovalIncrementalFailureIsCaughtUpInsideTheWriteWithoutABuild(): void
     {
         [$repositoryRoot, $databasePath, $artifactRoot] = $this->createTempEnvironment();
         $application = new Application(dirname(__DIR__), $repositoryRoot, $databasePath, $artifactRoot);
@@ -9683,15 +9741,21 @@ NODE;
             }
         };
 
+        $builds = count($this->rebuildLogEntries($databasePath, 'started'));
         $result = $this->approveIdentity($service, $target);
+        // The member is approved in the read model when the write answers: it caught up from
+        // the commit's files instead of building.
+        assertSame(true, isset($result['timings']['read_model_handoff']));
+        assertSame(false, isset($result['read_model_update']));
+        assertSame(1, (int) (new PDO('sqlite:' . $databasePath))->query("SELECT is_approved FROM profiles WHERE identity_id = '" . $target['identity_id'] . "'")->fetchColumn());
+        assertSame($builds, count($this->rebuildLogEntries($databasePath, 'started')), 'no build');
+        assertSame(['approval update', 'update_failed', 'handed_off'], array_map(fn (string $key) => $this->rebuildLogEntries($databasePath, 'fallback')[0][$key], ['Update', 'Cause', 'Then']));
         $profilePage = $this->renderMethod($application, 'GET', '/profiles/' . $target['profile_slug']);
-        assertSame(true, isset($result['timings']['read_model_approval_incremental_fallback']));
-        assertSame(true, isset($result['timings']['read_model_approval_rebuild_fallback']));
         assertStringContains('Approval:</strong> Approved ·', $profilePage);
         $this->assertReadModelHealthy($databasePath);
     }
 
-    public function testApprovalWriteMarksDerivedStateStaleWhenIncrementalAndFallbackRefreshFail(): void
+    public function testApprovalCatchesUpWaitingWritesFirstAndNeverBuilds(): void
     {
         [$repositoryRoot, $databasePath, $artifactRoot] = $this->createTempEnvironment();
         $application = new Application(dirname(__DIR__), $repositoryRoot, $databasePath, $artifactRoot);
@@ -9699,30 +9763,36 @@ NODE;
 
         $target = $this->linkGeneratedIdentity($application, 'alice');
         $service = new class($repositoryRoot, $databasePath, $artifactRoot, new CanonicalRecordRepository($repositoryRoot)) extends LocalWriteService {
-            protected function incrementalReadModelUpdater(): IncrementalReadModelUpdater
-            {
-                return new class($this->databasePath(), $this->repositoryRoot()) extends IncrementalReadModelUpdater {
-                    public function applyApprovalWrite(\ForumRewrite\Canonical\PostRecord $record, string $commitSha): array
-                    {
-                        throw new RuntimeException('simulated approval incremental failure');
-                    }
-                };
-            }
-
             protected function rebuildReadModel(): array
             {
-                throw new RuntimeException('simulated approval rebuild failure');
+                throw new LogicException('A write must not rebuild a readable read model.');
             }
         };
+        $builds = count($this->rebuildLogEntries($databasePath, 'started'));
 
+        // A commit the read model has not seen (as after an operator's own Git commit, or a
+        // write that left its update to a worker): the approval catches up, then decides.
+        $writer = new class($repositoryRoot, $databasePath, $artifactRoot, new CanonicalRecordRepository($repositoryRoot)) extends LocalWriteService {
+            protected function canIncrementallyUpdateReadModel(): bool { return false; }
+        };
+        assertSame('pending', $writer->createThread(['board_tags' => 'general', 'subject' => 'Not in the read model yet', 'body' => 'Body'])['read_model_update']);
+        $result = $this->approveIdentity($service, $target);
+        assertSame('ok', $result['status']);
+        assertSame(false, isset($result['read_model_update']));
+        assertSame(false, (new ReadModelStaleMarker($databasePath))->exists());
+        assertSame(1, (int) (new PDO('sqlite:' . $databasePath))->query("SELECT is_approved FROM profiles WHERE identity_id = '" . $target['identity_id'] . "'")->fetchColumn());
+
+        // A read model that needs a build refuses the approval, as before, and builds nothing.
+        $other = $this->linkGeneratedIdentity($application, 'bob');
+        $builds = count($this->rebuildLogEntries($databasePath, 'started'));
+        (new ReadModelStaleMarker($databasePath))->mark(['reason' => 'test']);
         try {
-            $this->approveIdentity($service, $target);
-            throw new RuntimeException('Expected approval refresh failure.');
+            $this->approveIdentity($service, $other);
+            throw new LogicException('Expected the approval to be refused.');
         } catch (RuntimeException $exception) {
-            assertStringContains('Derived state marked stale', $exception->getMessage());
+            assertStringContains('Approval state is stale', $exception->getMessage());
         }
-
-        $this->assertReadModelMarkedStale($databasePath);
+        assertSame($builds, count($this->rebuildLogEntries($databasePath, 'started')));
     }
 
     public function testTagsIndexShowsFiveNewestThreadsAndTagPageShowsAllThreads(): void

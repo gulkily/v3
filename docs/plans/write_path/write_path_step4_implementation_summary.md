@@ -123,3 +123,41 @@ Maintainer's decision on the PR 2 deviation: "it seems feasible to fix all these
 The test that failed on `main` is fixed there by `c33793c` (in #802): the operator's Retract is back on guest posts. Nothing from this cycle was needed.
 
 *— Claude · 2026-12-31 UTC · Model: claude-fable-5-2*
+
+## PR 3 — Stage 4, first part
+
+Branch `feat/write-path-3-targeted` from `main` at `7ad006c`. Stop rule limit for this PR: 1.40 (twice 0.70).
+
+Baseline: smoke set on `main` passes. `DocsPublicationFlowTest` has three tests that fail on `main` (see Notes).
+
+Order: the Stage 2 counts give none (no write fallback on zenmemes.com since PR 1). The maintainer's decision of 2026-12-31 does: the writes that still built inside the request come first.
+
+## Stage 4 - The paths that always rebuild update only what they changed
+**Original estimate: 0.70**
+- Changes in this PR (every write that still built inside the request):
+  - **Approvals.** An approval whose update throws is marked like any other write, then caught up at once inside the same write (`catchUpNow()`), so the answer and an invitation's access check see it. The approval check itself (`approvalContext()`) first brings the read model to HEAD by catch-up; a read model that needs a build still refuses the approval, as before.
+  - **Approval recovery and invitation recovery** (`repairApprovalInReadModel()`): the committed approval is put into the read model by its targeted update, or, on a read model that waits for a build, applied in place with the head put back. No build. If access is still not there the answer is "Member access is being updated. Try again in a minute."
+  - **Key retirement.** New `IncrementalReadModelUpdater::applyKeyRetirementWrite()`: the retirement alone. The two builds before the authority check are replaced by `requireCurrentReadModel()`: catch up to HEAD, never build; a read model that needs a build refuses with "The site is updating its pages. Try again in a minute." The retired key is refused at once in any case (`KeyRetirement::assertActive()` reads the record on disk).
+  - **Retraction** (ends the Stage 3 exception). Before its commit the write brings the read model to HEAD, so the targeted removal can run after writes that waited. Where the removal has no targeted path (a hidden post, an identity record, a post in an author change) the worker builds, and what must not wait is applied to the read model as it is, with its head put back: a key bootstrap record's grant is withdrawn (`applyApprovalSeedWrite()`), and on a read model that waits for a build the post is hidden.
+  - `ReadModelCatchUp` maps key retirement records (nothing to plan: every catch-up ends in `writeMetadata()`, which applies retirements).
+  - New helpers in `LocalWriteService`: `bringReadModelToHead()`, `catchUpNow()`, `applyKeepingHead()`, `applyWhileWaiting()`. `handOffReadModelUpdate()` takes `catchUp: false` for an update a catch-up would only repeat. The answer says `read_model_update: pending` only while the marker is still there.
+  - After this PR `LocalWriteService` builds in one place only: no usable read model at all.
+- Not in this PR (still on the Stage 3 hand-off, so no build in the write, but the worker builds): a replayed signed post and a replayed compose attempt; reaction recovery and expansion recovery; a removed like or label in catch-up; a private access confirmation (PF-20261226-B01); a public key update. None has occurred on zenmemes.com since counting began.
+- Reuse: `PendingWriteUpdate`, `ReadModelCatchUp`, `IncrementalReadModelUpdater`'s existing updates, `RemovalUpdateContext` (one new flag). No second copy of a rule: the retirement update is `writeMetadata()`, the grant withdrawal is `applyApprovalSeedWrite()`.
+- Verification:
+  - Compared with a fresh build through `ReadModelSnapshot`: a key retirement applied alone (also through the catch-up), and a retraction after a catch-up. `KeyBootstrapTest` checks that retracting a key bootstrap record withdraws the grant at once and that a later build agrees.
+  - Tests rewritten for the new behaviour (8 in `WriteApiSmokeTest`): retirement, three retraction cases, invitation recovery, the account key flow, two approval cases. New: `testRetractionCatchesUpWaitingWritesFirstAndStaysTargeted`, `testApprovalCatchesUpWaitingWritesFirstAndNeverBuilds`. Each uses a writer whose `rebuildReadModel()` throws, so a build inside the write fails the test.
+  - `./v3 test --smoke` plus the 191 test classes that touch approvals, invitations, retirement, retraction or the write service: 1981 run, 1981 passed. Full suite not run.
+  - Not done: a browser check, and anything on zenmemes.com.
+- Notes:
+  - **For the maintainer:** a retirement review on a read model that needs a build is now refused for about a minute, where it used to hold the write lock for a whole build (51 s on zenmemes.com on 2026-12-30).
+  - **For the maintainer:** a retraction with no targeted path answers `complete` with `read_model_update: pending`. The record is gone from the repository; the read model follows with the worker's build. The cases: a hidden post (not shown anyway), an identity record (its grant is withdrawn at once), a post in an author change (already blanked before the refusal).
+  - New refusal texts: "The site is updating its pages. Try again in a minute." and "Member access is being updated. Try again in a minute."
+  - `DocsPublicationFlowTest` failed on `main` (three tests): its helper patched `PlatformDocsCatalog::inventory()` by an old signature. Fixed here (one line in the test). PF-20261104-O08.
+  - `LocalDevelopmentImportTest::testBrowserImportFailureRetryRepeatAndPublicationResume` and `OperatorCockpitTest::testStatusTextRouteFollowsTheFlag` each failed once in a first wide run and passed alone and in the second wide run. Not investigated further.
+
+## PR 3 — retrospective
+
+Stage work, judged after the fact: this part of S4 **0.55**. Stage 4 is not complete: the list under "Not in this PR" remains, estimated at 0.30. Together 0.85 against 0.70; below the 1.40 limit.
+
+*— Claude · 2026-12-31 UTC · Model: claude-fable-5-2*

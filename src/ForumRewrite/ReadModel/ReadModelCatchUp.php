@@ -163,8 +163,8 @@ final class ReadModelCatchUp
 
     /**
      * Kinds beyond posts and removals. Returns the reason to build again, or null when the
-     * file was added to the plan. Kinds that live writes rebuild for (profile names, key
-     * updates and retirements, invitations, attribution cutoffs) and anything unknown fall back.
+     * file was added to the plan. Kinds with no targeted update (profile names, key
+     * updates, invitations, attribution cutoffs) and anything unknown fall back.
      *
      * @param array<string, mixed> $plan
      * @param array<string, string> $changes
@@ -197,6 +197,14 @@ final class ReadModelCatchUp
                     return null;
                 case 'approval-seeds':
                     $plan['seeds'] = true;
+                    return null;
+                case 'key-retirements':
+                case 'key-retirement-acceptances':
+                    // Nothing to plan: every catch-up ends in writeMetadata(), which applies
+                    // the retirements on disk to the profiles, as a build does last.
+                    if ($status !== 'A') {
+                        return 'a key retirement record changed: ' . $path;
+                    }
                     return null;
                 case 'thread-labels':
                     $plan['signaturePaths'][] = $path;

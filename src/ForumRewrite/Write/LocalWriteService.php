@@ -92,6 +92,9 @@ class LocalWriteService
     private $requestReadModelUpdate;
     /** Set when this write left its read-model update to a worker. */
     private bool $readModelUpdatePending = false;
+    private ?string $lastRetractionUpdateError = null;
+    /** @var list<array<string, string>|null> markers this write caught up itself; their pages are cleared after the lock */
+    private array $caughtUpInWrite = [];
     /** @var array<string,int|string> */
     private array $identityUpdateMetrics = [];
 
@@ -1530,19 +1533,22 @@ class LocalWriteService
                 return $this->retractionResult($postId, $threadId, AcceptedRetraction::requestPath($postId), $failedStep, $timings, hrtime(true) - $totalStartedAt, false, $commitSha);
             }
             $accepted = AcceptedRetraction::prepare($post, $acceptedRequest, $canonicalRecord, $signature, $attribution, $sourceHash);
-            // Decided before the commit: the targeted update needs a read model current at this HEAD.
-            // A key bootstrap record carries an approval, so its removal refreshes approval state in full.
-            $updateContext = in_array(KeyBootstrapReplay::TAG, $post->boardTags, true)
-                ? null : RemovalUpdateContext::forPost($this->repositoryRoot, $this->databasePath, $postId);
+            // Decided before the commit: the targeted update needs a read model current at this
+            // HEAD, so commits it has not seen are caught up first (never a build).
+            // A key bootstrap record is an identity record, which has no targeted removal.
+            $isKeyBootstrap = in_array(KeyBootstrapReplay::TAG, $post->boardTags, true);
+            $this->bringReadModelToHead('retraction update');
+            $updateContext = $isKeyBootstrap ? null : RemovalUpdateContext::forPost($this->repositoryRoot, $this->databasePath, $postId);
+            // Still waiting for a worker's build: the post can at least be hidden in the read
+            // model as it is, so the retraction shows at once.
+            $waitingContext = !$isKeyBootstrap && $updateContext === null && $this->readModelNotCurrentReason() === self::STALE_MARKER_PRESENT
+                ? RemovalUpdateContext::forPost($this->repositoryRoot, $this->databasePath, $postId, true) : null;
             $commitSha = RetractionDeletion::commit($this->repositoryRoot, $accepted);
             $recordPath = AcceptedRetraction::requestPath($postId);
             $timings['write_file'] = $this->elapsedMilliseconds($phaseStartedAt);
             $this->deletePreparedPost($prepareToken);
 
             $failedStep = null;
-            if ($updateContext === null) {
-                $this->logRebuildFallback('retraction update', $this->readModelNotCurrentReason() ?? 'read model behind HEAD or post not in it', 'not_current');
-            }
             $targetedTimings = $updateContext === null ? null : $this->applyRetractionToOnePost($postId, $commitSha);
             if ($targetedTimings !== null) {
                 $timings = array_merge($timings, $targetedTimings);
@@ -1556,11 +1562,27 @@ class LocalWriteService
                     }
                 }
             } else {
-                try {
-                    $timings = array_merge($timings, $this->refreshDerivedStateAfterCommit($commitSha));
-                } catch (RuntimeException) {
-                    $failedStep = 'read_model_refresh';
+                // No build inside the write (write_path Stage 4). The record is gone from the
+                // repository; the rest of the read model is left to a worker's build. What must
+                // not wait is done here, on the read model as it is.
+                if ($isKeyBootstrap) {
+                    // The grant the record carried is withdrawn now; its page follows.
+                    $this->applyKeepingHead(fn (IncrementalReadModelUpdater $updater) => $updater->applyApprovalSeedWrite($commitSha));
+                    $handoff = $this->handOffReadModelUpdate('retraction update', 'a key bootstrap record has no targeted removal', 'no_targeted_path', $commitSha, $threadId);
+                } elseif ($updateContext === null) {
+                    if ($waitingContext !== null) {
+                        // The post is hidden now; the build follows.
+                        $this->applyWhileWaiting(fn (IncrementalReadModelUpdater $updater) => $this->applyRemovalWith($updater, $postId, $commitSha));
+                    }
+                    $handoff = $this->handOffReadModelUpdate('retraction update',
+                        $this->readModelNotCurrentReason() ?? 'post not in the read model', 'not_current', $commitSha, $threadId);
+                } else {
+                    // The targeted removal refused (a hidden post, an identity record, a post in
+                    // an author change) or threw. A catch-up would run the same update, so the
+                    // worker builds.
+                    $handoff = $this->handOffReadModelUpdate('retraction update', $this->lastRetractionUpdateError ?? 'targeted update failed', 'update_failed', $commitSha, $threadId, false);
                 }
+                $timings = array_merge($timings, $handoff);
                 try {
                     $this->invalidateRetractedPostArtifacts();
                 } catch (\Throwable) {
@@ -1883,27 +1905,34 @@ class LocalWriteService
     /**
      * Updates the read model for the retracted post only, the same way `delete-record` does
      * for an operator deletion: a full rebuild produces the same placeholder. Returns null when
-     * that fails, so the caller falls back to a full rebuild.
+     * that fails; the caller then leaves the update to a worker.
      *
      * @return array<string, float>|null
      */
     private function applyRetractionToOnePost(string $postId, string $commitSha): ?array
     {
+        $this->lastRetractionUpdateError = null;
         try {
-            $removal = \ForumRewrite\Canonical\AcceptedRemoval::read($this->repositoryRoot, $postId);
-            if ($removal === null) {
-                $this->logRebuildFallback('retraction update', 'no accepted removal record', 'no_targeted_path');
-                return null;
-            }
-            $timings = (new IncrementalReadModelUpdater($this->databasePath, $this->repositoryRoot))
-                ->applyPostRemoval($removal, AcceptedRetraction::path($postId), array_keys($removal['labels'] ?? []), $commitSha);
+            $timings = $this->applyRemovalWith(new IncrementalReadModelUpdater($this->databasePath, $this->repositoryRoot), $postId, $commitSha);
         } catch (\Throwable $error) {
-            $this->logRebuildFallback('retraction update', $error->getMessage());
+            $this->lastRetractionUpdateError = $error->getMessage();
+
             return null;
         }
         $this->staleMarker()->clear();
 
         return $timings;
+    }
+
+    /** @return array<string, float> */
+    private function applyRemovalWith(IncrementalReadModelUpdater $updater, string $postId, string $commitSha): array
+    {
+        $removal = \ForumRewrite\Canonical\AcceptedRemoval::read($this->repositoryRoot, $postId);
+        if ($removal === null) {
+            throw new RuntimeException('no accepted removal record');
+        }
+
+        return $updater->applyPostRemoval($removal, AcceptedRetraction::path($postId), array_keys($removal['labels'] ?? []), $commitSha);
     }
 
     private function invalidateRetractedPostArtifacts(): void
@@ -1948,12 +1977,9 @@ class LocalWriteService
         ?string $commitSha = null,
     ): array {
         if ($alreadyRetracted && $this->staleMarker()->exists()) {
-            $head = trim($this->runGitCommand(['rev-parse', 'HEAD'], 'Unable to read commit SHA'));
-            try {
-                $timings = array_merge($timings, $this->refreshDerivedStateAfterCommit($head));
-            } catch (RuntimeException) {
-                $failedStep = 'read_model_refresh';
-            }
+            // Repeating the request after a partial retraction: the write already tried the
+            // catch-up when it started; what is left is the worker's. Make sure one is asked.
+            $this->requestReadModelWorker();
         }
 
         if ($alreadyRetracted) {
@@ -2911,8 +2937,7 @@ class LocalWriteService
             $this->assertWritableRepository();
             $actor = $this->requireOpenPgpIdentityId((string)($input['actor_identity_id'] ?? ''),'actor_identity_id');
             $target = $this->requireOpenPgpIdentityId((string)($input['target_identity_id'] ?? ''),'target_identity_id');
-            // Retirement is infrequent: rebuild here rather than trust a stale or imported projection.
-            $this->rebuildReadModel();
+            $this->requireCurrentReadModel('key retirement check');
             $context = (new KeyRetirementPolicy($this->readModelPdo(),$this->repositoryRoot))->evaluate($actor,$target,(string)($input['replacement_identity_id'] ?? ''));
             $id = 'key-retirement-'.bin2hex(random_bytes(16)); $created = $this->canonicalTimestampNow();
             $hash = KeyRetirementPolicy::hash($context); $replacement = $context['replacement']['identity_id'];
@@ -2948,7 +2973,7 @@ class LocalWriteService
                 $prepared = $this->loadPreparedPost($token);
                 if (($prepared['kind'] ?? '')!=='key-retirement' || strtotime($prepared['expires_at'])<time()
                     || !hash_equals($prepared['canonical_sha256'],hash('sha256',$bytes))) throw new RuntimeException('Retirement review changed or expired. Prepare and review it again.');
-                $this->rebuildReadModel();
+                $this->requireCurrentReadModel('key retirement check');
                 $context = (new KeyRetirementPolicy($this->readModelPdo(),$this->repositoryRoot))->evaluate($record['Actor-Identity-ID'],$target,$record['Replacement-Identity-ID']);
                 if (!hash_equals(KeyRetirementPolicy::hash($context),$record['Context-SHA256'])
                     || $context !== $prepared['retirement_context']) throw new RuntimeException('Retirement authority changed. Prepare and review it again.');
@@ -2959,15 +2984,30 @@ class LocalWriteService
                     KeyRetirement::acceptancePath($target)=>KeyRetirement::acceptance($bytes,$signature,$this->canonicalTimestampNow())]);
             }
             $result = $this->keyRetirementStatus($target)+['commit_sha'=>$sha,'recovered'=>$existing !== null];
+            // The accepted signature is authoritative. The read model gets the retirement alone
+            // (no build); if that cannot run it is left to a worker, and the key is refused
+            // meanwhile anyway: KeyRetirement::assertActive() reads the record on disk.
+            $apply = fn (IncrementalReadModelUpdater $updater) => $updater->applyKeyRetirementWrite($sha);
+            if ($this->canIncrementallyUpdateReadModel()) {
+                try {
+                    $apply($this->incrementalReadModelUpdater());
+                } catch (\Throwable $error) {
+                    $this->handOffReadModelUpdate('key retirement update', $error->getMessage(), 'update_failed', $sha);
+                    $this->catchUpNow();
+                }
+            } else {
+                $this->applyWhileWaiting($apply);
+                $this->handOffReadModelUpdate('key retirement update', $this->readModelNotCurrentReason() ?? 'read model not current', 'not_current', $sha);
+            }
             try {
-                $this->refreshDerivedStateAfterCommit($sha);
                 $this->invalidator()->invalidateApprovalSeed();
                 if (isset($token)) $this->deletePreparedPost($token);
-                return $result+['refresh'=>'complete'];
-            } catch (\Throwable $error) {
-                // The accepted signature is authoritative even when presentation repair fails.
-                return $result+['refresh'=>'pending','warning'=>'Retirement accepted. Refresh failed; retry the same signed request or rebuild the read model.'];
+            } catch (\Throwable) {
+                return $result+['refresh'=>'pending','warning'=>'Retirement accepted. Saved pages were not cleared; send the same signed request again.'];
             }
+            return $this->staleMarker()->exists()
+                ? $result+['refresh'=>'pending','warning'=>'Retirement accepted. Pages show it within about a minute.']
+                : $result+['refresh'=>'complete'];
         });
     }
 
@@ -3499,9 +3539,10 @@ class LocalWriteService
                 }
                 if (isset($entry['recipients'][$authorIdentityId])) {
                     // A newly prepared same-key retry also repairs a failed projection refresh.
-                    if (!$this->canIncrementallyUpdateReadModel()) {
-                        $head = trim($this->runGitCommand(['rev-parse', 'HEAD'], 'Unable to inspect invitation recovery'));
-                        $this->refreshDerivedStateAfterCommit($head);
+                    $this->repairApprovalInReadModel($entry['recipients'][$authorIdentityId]->post,
+                        trim($this->runGitCommand(['rev-parse', 'HEAD'], 'Unable to inspect invitation recovery')), 'invitation recovery');
+                    if (!$this->isApprovedIdentity($authorIdentityId) && $this->staleMarker()->exists()) {
+                        throw new RuntimeException('Member access is being updated. Try again in a minute.');
                     }
                     if (!$this->isApprovedIdentity($authorIdentityId)) {
                         throw new RuntimeException('Invitation is used by another identity or member access is unavailable.');
@@ -4577,47 +4618,22 @@ class LocalWriteService
     {
         $phaseStartedAt = hrtime(true);
         if (!$this->canIncrementallyUpdateReadModel()) {
-            $this->logRebuildFallback('approval update', $this->readModelNotCurrentReason() ?? 'read model not current', 'not_current');
-            $rebuildTimings = $this->refreshDerivedStateAfterCommit($commitSha);
-            $timings = [
-                'read_model_approval_rebuild' => $this->elapsedMilliseconds($phaseStartedAt),
-            ];
-            foreach ($rebuildTimings as $name => $duration) {
-                $timings['read_model_' . $name] = $duration;
-            }
+            // Waiting for a worker's build: show the approval in the read model now, because
+            // this request may read the member's access next. The build still follows.
+            $this->applyWhileWaiting(fn (IncrementalReadModelUpdater $updater) => $updater->applyApprovalWrite($record, $commitSha));
 
-            return $timings;
+            return $this->handOffReadModelUpdate('approval update', $this->readModelNotCurrentReason() ?? 'read model not current', 'not_current', $commitSha);
         }
 
         try {
             $incrementalTimings = $this->incrementalReadModelUpdater()->applyApprovalWrite($record, $commitSha);
             $this->staleMarker()->clear();
         } catch (\Throwable $throwable) {
-            $this->logRebuildFallback('approval update', $throwable->getMessage());
-            $fallbackStartedAt = hrtime(true);
-            try {
-                $rebuildTimings = $this->refreshDerivedStateAfterCommit($commitSha);
-                $timings = [
-                    'read_model_approval_incremental_fallback' => $this->elapsedMilliseconds($phaseStartedAt),
-                    'read_model_approval_rebuild_fallback' => $this->elapsedMilliseconds($fallbackStartedAt),
-                ];
-                foreach ($rebuildTimings as $name => $duration) {
-                    $timings['read_model_' . $name] = $duration;
-                }
+            // No build here either: mark it, then catch up at once from the commit's files.
+            $timings = $this->handOffReadModelUpdate('approval update', $throwable->getMessage(), 'update_failed', $commitSha);
+            $this->catchUpNow();
 
-                return $timings;
-            } catch (\Throwable $fallbackThrowable) {
-                $this->staleMarker()->mark([
-                    'reason' => 'write_refresh_failed',
-                    'commit_sha' => $commitSha,
-                    'failed_at' => gmdate('c'),
-                    'message' => 'incremental=' . $throwable->getMessage() . '; fallback=' . $fallbackThrowable->getMessage(),
-                ]);
-
-                throw new RuntimeException(
-                    'Canonical write committed at ' . $commitSha . ' but incremental approval update and rebuild fallback both failed. Derived state marked stale.'
-                );
-            }
+            return $timings;
         }
 
         $timings = [
@@ -4631,9 +4647,8 @@ class LocalWriteService
     }
 
     /**
-     * A write never rebuilds a read model that pages are being served from (write_path Stage
-     * 3; a retraction, an approval, an invitation and a key retirement are the exceptions and
-     * keep their own rebuild). When the targeted update cannot run or throws, the write marks
+     * A write never rebuilds a read model that pages are being served from (write_path Stages
+     * 3 and 4; no exceptions). When the targeted update cannot run or throws, the write marks
      * the read model stale ({@see PendingWriteUpdate}), asks for a worker and returns. Pages
      * keep serving the read model as it was; the worker catches it up from the commits' files,
      * or builds again.
@@ -4644,9 +4659,10 @@ class LocalWriteService
      * the first write of a new site do.
      *
      * @param 'not_current'|'update_failed'|'no_targeted_path' $cause
+     * @param bool|null $catchUp false when a catch-up would only repeat the update that failed
      * @return array<string, float> `read_model_handoff`, or `read_model_rebuild` and its phases
      */
-    private function handOffReadModelUpdate(string $update, string $reason, string $cause, string $commitSha, ?string $threadId = null): array
+    private function handOffReadModelUpdate(string $update, string $reason, string $cause, string $commitSha, ?string $threadId = null, ?bool $catchUp = null): array
     {
         $startedAt = hrtime(true);
         $state = $this->readModelNotCurrentReason();
@@ -4662,7 +4678,7 @@ class LocalWriteService
         error_log('Read model: ' . $update . ' left to a worker: ' . $reason);
         (new \ForumRewrite\ReadModel\RebuildLog($this->databasePath))->fallback($update, $cause, $reason, true);
         // A failed update may have saved part of this commit and moved the head to it.
-        $canCatchUp = $cause === 'not_current' || ($cause === 'update_failed' && $this->rewindReadModelHead($commitSha));
+        $canCatchUp = $catchUp ?? ($cause === 'not_current' || ($cause === 'update_failed' && $this->rewindReadModelHead($commitSha)));
         (new PendingWriteUpdate($this->repositoryRoot, $this->databasePath))->mark($update, $cause, $reason, $commitSha,
             [$this->artifactRoot, ...$this->additionalArtifactRoots], $threadId, $canCatchUp);
         $this->readModelUpdatePending = true;
@@ -4681,6 +4697,138 @@ class LocalWriteService
         } catch (\Throwable $error) {
             error_log('Read model: asking for a worker failed: ' . $error->getMessage());
         }
+    }
+
+    /**
+     * For a decision that must not rest on an old read model (who may retire a key). Brings it
+     * to HEAD without a build, or refuses with a message to try again once the worker has
+     * built it. Holding the write lock for a whole build is what this replaces.
+     */
+    private function requireCurrentReadModel(string $for): void
+    {
+        if (!$this->bringReadModelToHead($for)) {
+            throw new RuntimeException('The site is updating its pages. Try again in a minute.');
+        }
+    }
+
+    /**
+     * Catches up writes that wait for a worker, now, inside this write (it holds the lock).
+     * For a write whose answer or next step reads the read model. True when the marker is gone.
+     */
+    private function catchUpNow(): bool
+    {
+        $pendingWrites = new PendingWriteUpdate($this->repositoryRoot, $this->databasePath);
+        $pending = $pendingWrites->pending();
+        if (!$pendingWrites->catchUp(null, false)) {
+            return false;
+        }
+        $this->caughtUpInWrite[] = $pending; // pages are cleared after the lock
+
+        return true;
+    }
+
+    private function readModelHead(): ?string
+    {
+        try {
+            $head = $this->readModelPdo()->query("SELECT value FROM metadata WHERE key = 'repository_head'")->fetchColumn();
+
+            return is_string($head) ? $head : null;
+        } catch (\Throwable) {
+            return null;
+        }
+    }
+
+    /** Usable, not marked stale, and at the repository's HEAD. */
+    private function readModelIsCurrentAtHead(): bool
+    {
+        return $this->canIncrementallyUpdateReadModel()
+            && $this->readModelIsAtHead(ReadModelMetadata::repositoryHead($this->repositoryRoot));
+    }
+
+    /**
+     * Makes the read model current at HEAD without building it: catches up waiting writes, and
+     * commits it has not seen (an operator's own Git commit). True when it is current. False
+     * when that needs a build; a worker is then asked, and the caller decides what to do
+     * meanwhile. With no usable read model at all it is built here, as in the first write.
+     */
+    private function bringReadModelToHead(string $for): bool
+    {
+        if ($this->readModelIsCurrentAtHead()) {
+            return true;
+        }
+        $state = $this->readModelNotCurrentReason();
+        $head = ReadModelMetadata::repositoryHead($this->repositoryRoot);
+        if ($state !== null && $state !== self::STALE_MARKER_PRESENT) {
+            $this->handOffReadModelUpdate($for, $state, 'not_current', $head);
+
+            return $this->readModelIsCurrentAtHead();
+        }
+        if ($state === null) {
+            (new PendingWriteUpdate($this->repositoryRoot, $this->databasePath))->mark($for, 'not_current', 'read model behind HEAD', $head,
+                [$this->artifactRoot, ...$this->additionalArtifactRoots]);
+        }
+        $this->catchUpNow();
+        if ($this->readModelIsCurrentAtHead()) {
+            return true;
+        }
+        $this->requestReadModelWorker();
+
+        return false;
+    }
+
+    /**
+     * The read model is readable but waits for a worker's build. Applies one change to it now,
+     * so pages and this request's own checks see it, and puts the head back: the build (or a
+     * catch-up) still covers the whole range. False when it is not in that state or the change
+     * could not be applied; nothing is thrown.
+     *
+     * @param callable(IncrementalReadModelUpdater): mixed $apply
+     */
+    private function applyWhileWaiting(callable $apply): bool
+    {
+        return $this->readModelNotCurrentReason() === self::STALE_MARKER_PRESENT && $this->applyKeepingHead($apply);
+    }
+
+    /**
+     * Applies one change to a readable read model and puts its head back, for a change whose
+     * rest is left to a worker: the catch-up or build still covers the whole range.
+     *
+     * @param callable(IncrementalReadModelUpdater): mixed $apply
+     */
+    private function applyKeepingHead(callable $apply): bool
+    {
+        $state = $this->readModelNotCurrentReason();
+        if (($state !== null && $state !== self::STALE_MARKER_PRESENT) || ($head = $this->readModelHead()) === null) {
+            return false;
+        }
+        try {
+            $apply($this->incrementalReadModelUpdater());
+            $this->readModelPdo()->prepare("UPDATE metadata SET value = :head WHERE key = 'repository_head'")->execute(['head' => $head]);
+
+            return true;
+        } catch (\Throwable $error) {
+            error_log('Read model: a change could not be applied while it waits for a build: ' . $error->getMessage());
+
+            return false;
+        }
+    }
+
+    /**
+     * An approval that is committed must be in the read model before this request answers:
+     * an invitation reads the new member's access from it. Never builds a usable read model.
+     */
+    private function repairApprovalInReadModel(PostRecord $post, string $head, string $update): void
+    {
+        if ($this->readModelHasPost($post->postId)) {
+            return;
+        }
+        if ($this->canIncrementallyUpdateReadModel()) {
+            $this->synchronizeApprovalDerivedState($post, $head);
+
+            return;
+        }
+        $this->applyWhileWaiting(fn (IncrementalReadModelUpdater $updater) => $updater->applyApprovalWrite($post, $head));
+        $this->handOffReadModelUpdate($update, $this->readModelNotCurrentReason() ?? 'read model not current', 'not_current', $head);
     }
 
     /**
@@ -4776,6 +4924,11 @@ class LocalWriteService
 
     private function approvalContext(string $actorId, string $targetId, string $threadId, string $parentId): array
     {
+        // An approval is decided on a current read model. Commits it has not seen are caught
+        // up first (never a build); what still needs a build refuses below.
+        if (is_file($this->databasePath)) {
+            $this->bringReadModelToHead('approval check');
+        }
         if (!is_file($this->databasePath) || $this->staleMarker()->exists()) {
             throw new RuntimeException('Approval state is stale. Refresh or rebuild the read model before retrying.');
         }
@@ -4942,7 +5095,7 @@ class LocalWriteService
         }
         $head = trim($this->runGitCommand(['rev-parse', 'HEAD'], 'Unable to inspect accepted approval'));
         try {
-            if (!$this->canIncrementallyUpdateReadModel()) $this->refreshDerivedStateAfterCommit($head);
+            $this->repairApprovalInReadModel($post, $head, 'approval recovery');
         } catch (\Throwable $error) {
             throw new RuntimeException('Approval already committed at ' . $head . ' but refresh failed. Retry refresh; do not approve again.', 0, $error);
         }
@@ -5239,6 +5392,7 @@ class LocalWriteService
     private function withTimedWriteLock(callable $callback, bool $refreshThreadPage = false): array
     {
         $this->readModelUpdatePending = false;
+        $this->caughtUpInWrite = [];
         $pendingWrites = new PendingWriteUpdate($this->repositoryRoot, $this->databasePath);
         $caughtUp = null;
         $locked = $this->executionLock()->withExclusiveLockTimed(function () use ($callback, $pendingWrites, &$caughtUp): array {
@@ -5255,7 +5409,11 @@ class LocalWriteService
         $result = $locked['result'];
         // After the lock, so other writers are not held up: pages saved while it was behind.
         $pendingWrites->refreshPages($caughtUp);
-        if ($this->readModelUpdatePending) {
+        foreach ($this->caughtUpInWrite as $caughtUpLater) {
+            $pendingWrites->refreshPages($caughtUpLater);
+        }
+        // Still waiting only if the marker is still there: the write may have caught up itself.
+        if ($this->readModelUpdatePending && $this->staleMarker()->exists()) {
             $result['read_model_update'] = 'pending';
         }
         if (($result['commit_sha'] ?? null) !== null && $this->enqueueOfflineSnapshotPublication !== null) {

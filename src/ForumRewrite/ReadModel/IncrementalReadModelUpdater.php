@@ -772,6 +772,31 @@ class IncrementalReadModelUpdater
         }
     }
 
+    /**
+     * A key was retired. Retirement is applied to the profiles on every metadata write
+     * ({@see self::writeMetadata()}), last, the same way a full build applies it last; this is
+     * that step alone.
+     *
+     * @return array<string, float>
+     */
+    public function applyKeyRetirementWrite(string $commitSha): array
+    {
+        $timings = [];
+        $pdo = (new ReadModelConnection($this->databasePath))->open();
+        $pdo->beginTransaction();
+        try {
+            $this->measure($timings, 'apply_key_retirements', fn () => $this->writeMetadata($pdo, $commitSha));
+            $pdo->commit();
+
+            return $timings;
+        } catch (\Throwable $error) {
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+            throw $error;
+        }
+    }
+
     /** @return array{timings:array<string,float>,changed_identity_ids:list<string>} */
     public function applyApprovalSeedWrite(string $commitSha): array
     {

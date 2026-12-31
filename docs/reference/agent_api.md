@@ -571,8 +571,10 @@ acceptance without another commit.
 
 The create result reports two statuses. `retraction_status: complete` means the
 retraction is committed and the post's content is gone from pages and the API;
-`partial` means the commit succeeded but a refresh failed (see `failed_step`),
-and resending the same signed request retries it. `cleanup_status: pending`
+`partial` means the commit succeeded but clearing saved pages failed (see
+`failed_step`), and resending the same signed request retries it. With
+`read_model_update: pending` the record is deleted and the site's pages follow
+within about a minute. `cleanup_status: pending`
 means a background sweep of generated copies (cached pages, snapshots, stored
 LLM exchanges) has been queued; there is nothing more for the author to do and
 no need to wait for it. `failed` means it could not be queued; the retraction
@@ -1107,7 +1109,7 @@ A retirement permanently disables one fingerprint's future account access. It pr
 2. Sign those exact bytes with the actor's private key, using an armored detached OpenPGP signature.
 3. `POST /api/finalize_key_retirement` with `prepare_token`, `canonical_record` and `detached_signature`.
 
-`status=retired` confirms acceptance. `refresh=pending` means acceptance succeeded but derived refresh needs repair; retry the identical signed request. A lost response can also be retried without creating a second retirement. `GET /api/key_retirement_status?target_identity_id=...` reports the public accepted outcome. `not_retired` does not mean approved. Do not replace a failed signed action with an unsigned action or discard its original input.
+`status=retired` confirms acceptance. `refresh=pending` means acceptance succeeded and the site's pages follow within about a minute (the key is refused at once either way); nothing more needs sending. If preparing a retirement answers "The site is updating its pages. Try again in a minute.", do that. A lost response can also be retried without creating a second retirement. `GET /api/key_retirement_status?target_identity_id=...` reports the public accepted outcome. `not_retired` does not mean approved. Do not replace a failed signed action with an unsigned action or discard its original input.
 
 Ordinary members require username changes disabled, matching unchanged bootstrap names and no verified rename history on actor/target. Active root-approved operators can assist across accounts or with renamed keys, but must still leave an unchanged active replacement. `FORUM_ALLOW_NON_OPERATOR_CROSS_ACCOUNT_APPROVAL` does not grant retirement authority. See [record and acceptance contract](../specs/key_retirement_record_v1.md).
 
