@@ -19,3 +19,4 @@ Claude's code reading (main 0f424560) suggests silent symlink detaches on userna
 Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only; impact awaits the maintainer): effort 0.2, impact 0.3. High-traffic mode reliability.
 
 2026-12-29 EST: public Operations page confirmed the mode disabled for review after a content or access change; homepage served through PHP. Auto-on is deliberately blocked by safety withdrawal. Initiating change and cron health unconfirmed. See docs/plans/homepage_cache_reliability/homepage_cache_reliability_one_shot.md. Bounded homepage prewarming after re-enable is implemented locally; this does not resolve automatic recovery.
+2026-12-31: daily triage: the bounded homepage prewarming and the Static Page Serving rename (PR #790, merged 2026-12-30T09:16Z) are live in 586cef7. Automatic recovery is still not addressed; workflow unchanged. Triage: docs/feedback/triage/2026-12-31_proposals.txt.
