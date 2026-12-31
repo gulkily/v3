@@ -3,7 +3,7 @@ Title: Search the backlog
 Kind: feature
 Workflow: blocked
 Created: 2026-12-29
-Evidence: locally-verified
+Evidence: deployed
 
 Request:
 The maintainer: "how to search backlog please?"
@@ -17,3 +17,4 @@ Done when:
 Notes:
 2026-12-29: filed by the daily triage run from a question. Claude (reply-20261229021325-3bde70bb): no search on /backlog and /search covers threads only; for now /backlog.txt?show=open and the browser's find; a search word next to the existing sort and show words (say ?q=calendar) looks like a small one-shot (agent suggestion). Triage: docs/feedback/triage/2026-12-29_proposals.txt.
 2026-12-30: one-shot v3/backlog_search on branch feat/backlog-search (docs/plans/backlog_search/backlog_search_one_shot.md), claimed in https://zenmemes.com/threads/thread-20261230074626-7045cda2. Search box (the board search form) on /backlog; q kept by the sort and filter links; Search: line in the text list only when given. Checked in local Chromium across every theme at 375 and 1280 px (tests/browser/backlog.mjs), with and without scripts. Not on the board or Plans views. Awaiting review, merge and deployment (PR #792).
+2026-12-31: daily triage: PR #792 (merged 2026-12-30T09:18Z) is live in 586cef7 (https://zenmemes.com/api/version). Evidence locally-verified -> deployed. Stays blocked until it has been quiet for a day. Triage: docs/feedback/triage/2026-12-31_proposals.txt.

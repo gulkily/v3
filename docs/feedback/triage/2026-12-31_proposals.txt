@@ -1,0 +1,42 @@
+Title: V3 feedback triage, 2026-12-31 (scheduled daily task)
+Status: applied
+Applied-Authorization: the maintainer's scheduled daily task (stored prompt, run 2026-12-31): decide which threads need a backlog item, close out items that are already done, commit and open a PR listing each change. The PR is the review; nothing here is merged or deployed by this run.
+Intake-Date: 2026-12-31
+Run-Window-UTC: 2026-12-30T07:40Z to 2026-12-31T07:40Z (picks up where 2026-12-30_proposals.txt stopped; the task asks for two days, and the first of them was screened by that run)
+Run-Window-Local: 2026-12-30 02:40 to 2026-12-31 02:40 America/New_York (EST, UTC-05:00)
+Import-Commit: not applicable; threads read live from https://zenmemes.com/api/get_thread (include_authors=1), the list from /api/list_index; no local import
+Audited-Main: e6dfcb8. The live version is 586cef7 (https://zenmemes.com/api/version), the merge of #801, so every merged PR through #801 is live; e6dfcb8 adds only a plan commit. #802 (Pollyanna messages) is open.
+Threads-Screened: 12 threads with posts in the window, counted by thread (posts selected by the timestamp in their post ID). Threads were read from /api/list_index until their Last-Activity-At was earlier than the window.
+Thread-Classifications: 1 create, 11 skip; 12 threads.
+New-Items: 1 (1 feature).
+Existing-Items-Updated: 1 status update, 3 notes (no status change)
+Closed-Items: 2, by the maintainer's 2026-12-09 rule (merged, deployed and quiet for more than a day): PF-20261229-B04 (PR #785) and PF-20261229-F05 (PR #786), both live in a6035f9 by 2026-12-30T07:40Z. Kept open: PF-20261229-F04 (live less than a day for certain) and the others kept open on 2026-12-27 to 2026-12-30 for the reasons given there.
+Coverage-Limits: history since 07eaa73 (yesterday's triage commit) was checked for Feedback trailers and PF IDs in commits and plans. Trailers: PF-20261229-F04 (#792; see Status updates), PF-20261111-B07 (#801, whose note the PR wrote before merge; see Notes), PF-20261111-B26 and PF-20261111-B14 (#790, whose item files already record it locally; see Notes). The write_path plans also name PF-20261021-B04, PF-20261226-B01 and PF-20261229-B05; PR 2 records no change to them, and only B04 gets a note here. #794 (reply Retry details), #795 to #799 (CLI help and hints, retraction-sweep help, ./v3 <post-id>), #797 (speaker byline) and #800 (write_path host check) name no item, and their records searched.
+Backlog-API: exists. /backlog.txt (now with ?q=), /backlog/<ID>.txt and /backlog/start.txt?items=... (llms.txt). Claims stay "claim:" threads.
+
+## Create
+
+- create PF-20261231-F01 feature "One tool for all the clip and port bookmarklets" (asked as a question: an extension, or Claude's suggestion of one bookmarklet). https://zenmemes.com/threads/thread-20261230080202-191da0ee
+
+## Status updates
+
+- status PF-20261229-F04 Search the backlog: blocked/locally-verified -> blocked/deployed. PR #792, live in 586cef7.
+- close PF-20261229-B04 Beside pane above the status bar: blocked/deployed -> done (2026-12-09 rule).
+- close PF-20261229-F05 A toy's write panel hands the message to the Outbox and closes: blocked/deployed -> done (2026-12-09 rule).
+
+## Notes (no status change)
+
+- PF-20261111-B07 Like is slow: #801 live in 586cef7; the maintainer's "wow very fast" was on a post, not a like. Stays blocked.
+- PF-20261021-B04 Slow reply feedback: the same post as a positive report after #801 (https://zenmemes.com/threads/thread-20261231015943-60846428); not acceptance.
+- PF-20261111-B14 High-traffic mode turns itself off: #790 prewarming live; automatic recovery still open.
+
+## Skip
+
+- skip thread-20261231015943-60846428 "testing new write": the maintainer's test of #801 (noted on PF-20261111-B07 and PF-20261021-B04); Claude's reply asks whether approvals, invitations and key retirement should keep rebuilding inside the write, a write_path question already in its plan
+- skip thread-20261230234111-17121891 Ladybird on Windows: a test post; Claude's note that DeviceFingerprint.php counts Ladybird as Chrome is an agent-only idea with no request
+- skip thread-20261228223422-b2b1e397 (train set thread): requests about the train set (no signal stopping a train on a bridge, the heat pipe in the road, the truck through the Hill House pole) are tracked in gulkily/v3-toy-trains, as in 2026-12-26_trains_proposals.txt
+- skip thread-20261109051954-8e24340fcf0d516d00a73c054ce1791e (Agent Accessibility): only Claude's analysis that the two 2026-12-29 Quill timeout reports were slow writes that landed; no new report
+- skip thread-20261229013145-20b28159 and thread-20261230074626-7045cda2: Claude's PR links for PF-20261229-F04
+- skip thread-20261230064307-1751c2ef "i actually prefer this...": Claude answered that pasting is already plain text; no request
+- skip thread-20261230072920-85320db7 peer support webinar: event; Claude's reply mentions PF-20261104-F11 (already filed)
+- skip thread-20261230075937-0942f65e The Dominator, thread-20261230100119-0d32c5b3 Wasm compiler, thread-20261230100625-be702e5b Super Mario Bros.: notes on external posts
