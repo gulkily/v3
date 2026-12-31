@@ -1,8 +1,9 @@
 <section class="stack" data-visit-history>
   <article class="card">
     <h1>History</h1>
+    <p class="meta">Kept only in this browser, on this device.</p>
     <p class="meta" data-role="visit-history-empty" hidden>No pages yet.</p>
-    <noscript><p class="meta">History is kept by JavaScript in this browser.</p></noscript>
+    <noscript><p class="meta">History needs JavaScript.</p></noscript>
     <ul class="visit-tree" data-role="visit-history-tree"></ul>
     <div class="visit-history-actions">
       <button type="button" class="account-key-secondary-button" data-action="visit-history-clear" hidden>Clear</button>
@@ -17,6 +18,9 @@
         var tree = page.querySelector('[data-role="visit-history-tree"]');
         var empty = page.querySelector('[data-role="visit-history-empty"]');
         var clear = page.querySelector('[data-action="visit-history-clear"]');
+        // In the Beside pane, a visit opens in the main window (open_beside.js
+        // leaves links with a target alone).
+        var framed = document.documentElement.hasAttribute('data-open-beside-framed');
         function visits() {
           try {
             var state = JSON.parse(localStorage.getItem('forum_visit_history') || 'null');
@@ -68,6 +72,7 @@
             var link = document.createElement('a');
             link.href = visit.url;
             link.textContent = visit.title || visit.url;
+            if (framed) link.target = '_top';
             var time = document.createElement('span');
             time.className = 'meta visit-tree__when';
             time.textContent = when(visit.t);

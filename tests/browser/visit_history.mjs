@@ -197,6 +197,7 @@ try {
   assert.ok(shape.when.length > 0, 'each visit shows its time');
   assert.equal(shape.empty, true, 'no empty note while there are visits');
   assert.equal(shape.clear, false, 'Clear is offered');
+  assert.equal(await page.locator('[data-role="visit-history-tree"] a[target]').count(), 0, 'outside the pane, History links open in place');
   // A visit in the tree opens its page.
   await page.click('[data-role="visit-history-tree"] a[href="/threads/root-001"]');
   await page.waitForURL('**/threads/root-001'); await settle(page);
@@ -321,6 +322,26 @@ try {
   });
   await desk.waitForTimeout(300);
   assert.equal((await visitsOn(desk)).length, beforeFrame, 'another frame records nothing');
+  // History shown in the pane: its visits open in the main window.
+  await desk.goto(beside.base + '/threads/'); await settle(desk);
+  if (await desk.locator('[data-open-beside-toggle]').getAttribute('aria-pressed') !== 'true') await desk.locator('[data-open-beside-toggle]').click();
+  await desk.evaluate(() => {
+    const link = document.createElement('a');
+    link.href = '/tools/history/'; link.id = 'visit-history-open-history'; link.textContent = 'History';
+    document.querySelector('.main').appendChild(link);
+  });
+  await desk.click('#visit-history-open-history');
+  await desk.waitForFunction(() => {
+    const frame = document.querySelector('.open-beside__frame');
+    return frame && frame.contentDocument && frame.contentDocument.readyState === 'complete'
+      && frame.contentWindow.location.pathname === '/tools/history/'
+      && frame.contentDocument.querySelector('[data-role="visit-history-tree"] a');
+  }, null, { timeout: 15000 });
+  const historyPane = paneFrame();
+  assert.equal(await historyPane.locator('[data-role="visit-history-tree"] a[target="_top"]').count() > 0, true, 'in the pane, History links target the main window');
+  await historyPane.click('[data-role="visit-history-tree"] a[href="/threads/root-001"]');
+  await desk.waitForURL('**/threads/root-001'); await settle(desk);
+  assert.equal(new URL(desk.url()).pathname, '/threads/root-001', 'a visit clicked in the pane opens in the main window');
   await wide.close();
 
   // --- Flag off ---
