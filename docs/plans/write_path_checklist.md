@@ -6,7 +6,7 @@ This is one Railspike cycle run as an experiment at estimate 3.00 ([Step 1](./wr
 
 ## Resume here
 
-Next: PR 3 (Stage 4, targeted updates) on branch `feat/write-path-3-targeted` from `main`. PR 2 (#801) is merged and accepted on zenmemes.com (2026-12-31 UTC). Maintainer's decision, 2026-12-31: the writes that still build inside the request (approvals, invitation and approval recovery, key retirement) are to be fixed too, so they come first in PR 3, then the retraction fallback, then the rest of the Stage 4 list. Counts on zenmemes.com: no write fallback at all between PR 1's deploy and 2026-12-31T09:06Z, so the counts give no order. Stop rule limit for PR 3: 1.40. Last session: 2026-12-31 UTC.
+Next: the maintainer merges PR 3 (#809, branch `feat/write-path-3-targeted`) and tries it on zenmemes.com. PR 3 is the first part of Stage 4: approvals, approval and invitation recovery, key retirement and retractions no longer build inside the write. Then the maintainer chooses: the rest of Stage 4 (a replayed signed post and compose attempt, reaction and expansion recovery, a removed like or label in catch-up, a private access confirmation, a public key update; about 0.30; none has occurred on zenmemes.com since counting began), or straight to PR 4 (Stage 5, spool for signed likes). Do not open the next PR before PR 3 is accepted. Last session: 2026-12-31 UTC.
 
 ## Rules of the experiment
 
@@ -19,7 +19,7 @@ Next: PR 3 (Stage 4, targeted updates) on branch `feat/write-path-3-targeted` fr
 
 - [x] **PR 1** (0.40; #800, merged and accepted on zenmemes.com 2026-12-31 UTC): Stage 1 host check; Stage 2 rebuild reasons and counts. The rebuild log (`read_model_rebuilds.txt`) already exists.
 - [x] **PR 2** (0.60; #801, merged and accepted on zenmemes.com 2026-12-31 UTC): Stage 3 no rebuild inside a write. Judged after the fact: 0.85; the stop rule (1.20) did not fire.
-- [ ] **PR 3** (0.70): Stage 4 targeted updates for the paths that always rebuild.
+- [ ] **PR 3** (0.70; #809, open 2026-12-31 UTC, not yet merged or tried): Stage 4, first part: the writes that still built inside the request. Judged after the fact: 0.55; about 0.30 of Stage 4 remains.
 - [ ] **PR 4** (0.80): Stage 5 spool for signed likes; Stage 6 pending display and late refusal.
 - [ ] **PR 5** (1.30): Stage 7 signed posts; Stage 8 guest posts, browser posts and unsigned likes.
 
