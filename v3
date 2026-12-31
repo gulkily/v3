@@ -64,7 +64,7 @@ Usage:
   ./v3 agent-reply test [--timeout=30]
   ./v3 agent-reply test-local
   ./v3 agent-reply format-readiness [--repository-root=/path/repository] [--json]
-  ./v3 retraction-sweep preview|status|run [--limit=250] [--repository-root=/path/repository]
+  ./v3 retraction-sweep preview|status|run [--limit=250] [--repository-root=/path/repository] (cleans saved copies of removed posts; to remove a post: delete-thread, delete-record)
   ./v3 bake-timestamps preview|run [--repository-root=/path/repository] [--json]
   ./v3 purge-history preview|run [--yes] [--repository-root=/path/repository] [--database-path=/path/read-model.sqlite3] [--static-html-root=/path/static_html] [--json]
   ./v3 task-queue enqueue-retraction-sweep
