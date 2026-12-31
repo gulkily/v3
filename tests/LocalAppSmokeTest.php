@@ -2780,8 +2780,9 @@ PHP;
             preg_match('/<article id="post-cont-merge-root"[^>]*>.*?<\/article>/s', $thread, $rootBlockMatch) === 1,
             'Expected to find the root card block.'
         );
-        // Bylines carry data-post-byline, so match the class without the closing bracket.
-        assertStringNotContains('<p class="meta"', $rootBlockMatch[0]);
+        // No byline here. Match the byline's own attribute: a guest post's Retract control
+        // (shown to operators) also has meta paragraphs for its feedback.
+        assertStringNotContains('data-post-byline', $rootBlockMatch[0]);
 
         assertTrue(
             preg_match('/<article id="post-cont-merge-r2"[^>]*>.*?<p class="meta"[^>]*>(.*?)<\/p>/s', $thread, $metaMatch) === 1,
