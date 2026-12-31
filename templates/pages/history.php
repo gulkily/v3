@@ -1,13 +1,13 @@
 <section class="stack" data-visit-history>
   <article class="card">
     <h1>History</h1>
-    <p class="meta">Kept only in this browser, on this device.</p>
     <p class="meta" data-role="visit-history-empty" hidden>No pages yet.</p>
     <noscript><p class="meta">History needs JavaScript.</p></noscript>
     <ul class="visit-tree" data-role="visit-history-tree"></ul>
     <div class="visit-history-actions">
       <button type="button" class="account-key-secondary-button" data-action="visit-history-clear" hidden>Clear</button>
     </div>
+    <p class="meta">Kept only in this browser, on this device.</p>
     <script>
       // Tools → History (visit_history.js keeps the visits). Drawn here, before
       // paint, from this browser's own storage; the server page is the same for

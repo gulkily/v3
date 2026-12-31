@@ -7,3 +7,5 @@
 2026-12-31 — One-shot from the scheduled daily run, two backlog items from one thread (PF-20261230-F03, PF-20261230-F04). Intake and entry **0.05** after reading history.php, open_beside.js's target rule and the visit history browser test. Single exposed Claude rater. Measured time unknown.
 
 2026-12-31 — closeout: retrospective **0.05**; went as planned. The only extra was the local Playwright module path for the browser test.
+
+2026-12-31 — follow-up after merge (#804): the maintainer asked for the note at the bottom of the page; a one-line move on `fix/history-note-bottom`. No score revision.
