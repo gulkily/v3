@@ -32,13 +32,29 @@ final class ReactionSignature
         }
         if ($key === '') return 'invalid';
         foreach ($signatures as $signature) {
-            $cacheKey = hash('sha256', serialize([$contents, $signature, $key, $fingerprint]));
+            $signedText = $contents;
+            if (\ForumRewrite\Canonical\PollyannaMessage::looksLikeMessage($signature)) {
+                // A Pollyanna post: the file beside the record is the whole original message.
+                // The signature covers that message's text, so the record must carry the same text.
+                if (!str_starts_with($path, 'records/posts/')) return 'invalid';
+                try {
+                    $message = \ForumRewrite\Canonical\PollyannaMessage::parse($signature);
+                } catch (\ForumRewrite\Canonical\CanonicalRecordParseException) {
+                    return 'invalid';
+                }
+                $parts = explode("\n\n", $contents, 2);
+                $subject = preg_match('/^Subject: (.*)$/m', $parts[0], $subjectMatch) === 1 ? $subjectMatch[1] : null;
+                if (count($parts) !== 2 || !$message->matchesRecord($subject, $parts[1])) return 'invalid';
+                $signedText = $message->signedText;
+                $signature = $message->signature;
+            }
+            $cacheKey = hash('sha256', serialize([$signedText, $signature, $key, $fingerprint]));
             if (!isset(self::$cache[$cacheKey])) {
                 if (count(self::$cache) >= 1024) self::$cache = [];
                 $saved = SignatureCheckCache::has($cacheKey);
                 if (!$saved) {
                     try {
-                        $saved = (self::$verifier ??= new OpenPgpSignatureVerifier(reuseKeyHomes: true))->verifyDetached($key, $contents, $signature, $fingerprint)['ok'];
+                        $saved = (self::$verifier ??= new OpenPgpSignatureVerifier(reuseKeyHomes: true))->verifyDetached($key, $signedText, $signature, $fingerprint)['ok'];
                     } catch (\ForumRewrite\Support\OperationLimitException $error) {
                         throw new \ForumRewrite\Support\OperationLimitException('Verification for ' . $path . ': ' . $error->getMessage(), 0, $error);
                     }

@@ -146,6 +146,63 @@ final class PollyannaMessage
         return new self($signedText, $signature, $keyId, $signedAt, $title, $body, $footer);
     }
 
+    public const SUBJECT_MAX = 120;
+
+    /**
+     * The Subject and body a post record for this message carries. A first line of up to
+     * SUBJECT_MAX characters is the subject and the rest is the body. A longer first line stays
+     * in the body, and the subject is its start.
+     *
+     * @return array{0:string,1:string}
+     */
+    public function recordSubjectAndBody(): array
+    {
+        if (mb_strlen($this->title) <= self::SUBJECT_MAX && $this->body !== '') {
+            return [$this->title, $this->body];
+        }
+        if (mb_strlen($this->title) <= self::SUBJECT_MAX) {
+            return [$this->title, $this->title];
+        }
+
+        return [mb_substr($this->title, 0, self::SUBJECT_MAX - 3) . '...', trim($this->signedText, "\n")];
+    }
+
+    /**
+     * Whether a post record's subject and body are this message's signed text. The record is
+     * written by the server, so every reader of the signature checks this before it trusts it.
+     * Text rules may have normalized Unicode or blank lines; nothing else may differ.
+     */
+    public function matchesRecord(?string $subject, string $body): bool
+    {
+        [$expectedSubject, $expectedBody] = $this->recordSubjectAndBody();
+
+        return $subject !== null
+            && self::comparable($subject) === self::comparable($expectedSubject)
+            && self::comparable($body) === self::comparable($expectedBody);
+    }
+
+    private static function comparable(string $text): string
+    {
+        $text = str_replace(["\r\n", "\r"], "\n", $text);
+        if (class_exists(\Normalizer::class)) {
+            $text = \Normalizer::normalize($text, \Normalizer::FORM_C) ?: $text;
+        }
+        $lines = array_map(static fn (string $line): string => rtrim($line, " \t"), explode("\n", $text));
+
+        return trim((string) preg_replace('/\n{3,}/', "\n\n", implode("\n", $lines)));
+    }
+
+    /** Footer lines as post record headers: `Cookie` becomes `Pollyanna-Cookie`. */
+    public function recordHeaders(): string
+    {
+        $out = '';
+        foreach ($this->footer as $name => $value) {
+            $out .= 'Pollyanna-' . $name . ': ' . $value . "\n";
+        }
+
+        return $out;
+    }
+
     /**
      * Key ID and signing time from the signature packet. Only read to find the
      * key and to name a waiting message; gpg decides whether the signature is good.

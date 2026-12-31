@@ -24,3 +24,29 @@ Planning commits: Step 1 `5ee2e52`, Step 2 `bb7831e`, Step 3 `e6dfcb8`. Branch `
 - Notes: gpg 2.4.4 in this workspace accepts the 512-bit key with no extra option.
 
 *— Claude · 2026-12-31 UTC · Model: claude-fable-5-2*
+
+## Stages 2, 3 and 5 - Key paste, message to thread, hold
+
+**Original estimates: 0.05 (Stage 2), 0.15 (Stage 3), 0.10 (Stage 5)**
+**Retrospective: 0.05, 0.20, 0.10**
+
+One commit covers three stages. They share one method chain in `LocalWriteService` (`acceptPollyannaText` → key or message → hold or release), and splitting it by hunk would have left commits that do not run. This is a departure from one commit per stage.
+
+- Changes:
+  - Flag `FORUM_POLLYANNA_MESSAGES_ENABLED` (Authoring group, default off).
+  - Route `POST /api/create_pollyanna_post`, one field `text`; listed in `ApiRouteCatalog`.
+  - Key: `acceptPollyannaKey` reuses `linkIdentity` with its automatic bootstrap anchor. The identity is unapproved and named from the key's user ID. A key already on the site returns its identity.
+  - Message: `createPollyannaPost` verifies first, then writes the record, in the write lock. Post ID and `Created-At` come from the signed bytes and signing time; a repeat returns the same post. Footer lines become `Pollyanna-*` headers.
+  - **Changed from the plan:** the original bytes are stored as the record's `.asc` file, not as a new kind of file. Retraction, history purge, source links, export and the details page already handle `.asc`, so nothing else had to learn a new file.
+  - `ReactionSignature::status` recognizes a clearsigned `.asc` beside a post, checks it, and requires the record's subject and body to be the signed text (`PollyannaMessage::matchesRecord`). Every reader of signatures goes through this function.
+  - Hold: `Write/HeldPollyannaStore` (200 messages, 30 days), released by the key path; a failed release stays held with its reason. Operators see and discard held messages on `/staged/`.
+- Reuse decisions: `linkIdentity`, `publicKeyForIdentity`, `KeyRetirement::assertActive`, `RecordReceipt`, `commitCanonicalWrite`, `synchronizePostDerivedState` reused unchanged. New store explained in its class comment: `StagedSubmissionStore` is keyed by post ID and author.
+- Verification: `./v3 test PollyannaPostApiTest HeldPollyannaStoreTest StagedPageTest FeatureFlagEvaluatorTest`: all passed. Covered: flag off, new key, repeated key (CRLF), good message (CRLF), exact stored bytes, footer once, `verified` status, repeat, changed text refused with reason, forged record `invalid`, hold, wrong key does not release, release, rebuild with verified attribution on, operator sees and discards, member cannot.
+- Notes:
+  - The first post is not the identity's bootstrap. The identity gets the standard automatic anchor, as browser keys do. The maintainer's "first post is the bootstrap?" is still open.
+  - A message whose text the site's text rules would change (for example emoji where emoji are off) is refused with the reason, not held.
+  - Hashtags in a Pollyanna message do not become labels in this cycle.
+  - The `.received` receipt for an old message is not covered by a test; the fixtures are signed now.
+  - `Staged (N)` on Unread does not count held Pollyanna messages.
+
+*— Claude · 2026-12-31 UTC · Model: claude-fable-5-2*

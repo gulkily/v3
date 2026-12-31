@@ -106,6 +106,7 @@ final class FeatureFlagRegistry
     public const TOYS_ENABLED = 'FORUM_TOYS_ENABLED';
     public const PAGE_TIMING_ENABLED = 'FORUM_PAGE_TIMING_ENABLED';
     public const THEME_MENU_ENABLED = 'FORUM_THEME_MENU_ENABLED';
+    public const POLLYANNA_MESSAGES_ENABLED = 'FORUM_POLLYANNA_MESSAGES_ENABLED';
 
     /** Stable UI order, independent of definition insertion order. See CONTRIBUTING.md. */
     public const PRESENTATION_ORDER = [
@@ -114,7 +115,7 @@ final class FeatureFlagRegistry
             self::VERIFIED_ATTRIBUTION, self::SESSION_KEY_BOOTSTRAP_ENABLED, self::SESSION_KEY_BOOTSTRAP_HTTP_ENABLED, self::WWW_REDIRECT_ENABLED],
         'AUTHORING' => [self::IMAGE_CONTENT_ENABLED, self::IMAGE_DIRECT_SERVING_ENABLED, self::LIST_THUMBNAILS_ENABLED, self::IMAGE_GALLERY_ENABLED, self::INSTAGRAM_CLIP_ENABLED, self::AUDIO_CONTENT_ENABLED, self::UNICODE_AUTHORED_TEXT,
             self::EMOJI_AUTHORED_TEXT, self::EVENT_SUPPORT_ENABLED, self::EVENT_WHEN_ENABLED,
-            self::CALENDAR_FEED_ENABLED, self::HASHTAG_SELF_TAGS_ENABLED],
+            self::CALENDAR_FEED_ENABLED, self::HASHTAG_SELF_TAGS_ENABLED, self::POLLYANNA_MESSAGES_ENABLED],
         'EXPERIENCE' => [self::APP_VERSION_NOTIFICATION, self::THREAD_DENSITY_TOGGLE_ENABLED, self::LAYERED_INTERFACE_ENABLED,
             self::TITLE_DIRECTIVE_ENABLED, self::TITLE_DIRECTIVE_APPROVED_MEMBERS, self::POST_AUTHOR_DIRECTIVE_ENABLED, self::INBOX_ENABLED,
             self::DEPLOY_HEADER_PROMPT_ENABLED, self::DEPLOY_PREBUILD_ENABLED, self::OPERATOR_COCKPIT_ENABLED, self::INSTANCE_IMPORT_PAGE_ENABLED, self::ENGAGIFY_PASSWORD_NEWSLETTER,
@@ -476,6 +477,16 @@ final class FeatureFlagRegistry
                 siteMutable: true,
                 group: 'EXPERIENCE',
                 releasedOn: '2026-09-22',
+            ),
+            new FeatureFlagDefinition(
+                self::POLLYANNA_MESSAGES_ENABLED,
+                'Pollyanna messages',
+                'Accept a pasted Pollyanna signed message or public key in New thread and the post API. A message becomes a thread after its signature is checked. Off refuses them.',
+                false,
+                self::POLLYANNA_MESSAGES_ENABLED,
+                siteMutable: true,
+                group: 'AUTHORING',
+                releasedOn: '2026-12-31',
             ),
             new FeatureFlagDefinition(
                 self::THEME_MENU_ENABLED,

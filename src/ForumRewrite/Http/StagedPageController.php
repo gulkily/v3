@@ -32,7 +32,16 @@ final class StagedPageController
         $viewer = ($this->authenticatedViewerProfile)();
         $discardFailed = false;
         if ($method === 'POST') {
-            if ($viewer !== null && $this->discard($viewer, (string) ($this->routeServices->requestData($query)['post_id'] ?? ''))) {
+            $request = $this->routeServices->requestData($query);
+            $heldId = (string) ($request['held_pollyanna_id'] ?? '');
+            if ($heldId !== '' && $viewer !== null && SameOriginRequest::check()
+                && ApprovalPolicy::isOperator($this->routeServices->repositoryRoot(), (string) $viewer['identity_id'])) {
+                // Operators only: a waiting Pollyanna message has no author on this site yet.
+                $this->routeServices->writer()->heldPollyannaMessages()->discard($heldId);
+                $this->routeServices->sendRedirect('/staged/', 'Back to Staged.', 303, $this->routeServices->noStoreHeaders(), 'staged');
+                return;
+            }
+            if ($heldId === '' && $viewer !== null && $this->discard($viewer, (string) ($request['post_id'] ?? ''))) {
                 $this->routeServices->sendRedirect('/staged/', 'Back to Staged.', 303, $this->routeServices->noStoreHeaders(), 'staged');
                 return;
             }
@@ -45,6 +54,8 @@ final class StagedPageController
             'operator' => $operator,
             'items' => $viewer === null ? [] : $this->visibleItems($viewer, $operator),
             'discardFailed' => $discardFailed,
+            // Pollyanna messages waiting for their public key (docs/concepts/pollyanna_message.md).
+            'heldPollyanna' => $operator ? $this->routeServices->writer()->heldPollyannaMessages()->all(time()) : [],
         ];
         if ($viewer !== null) $data['viewerProfile'] = $viewer;
         $this->routeServices->sendHtml($this->routeServices->renderPageTemplate('staged.php', $data, 'Staged', 'staged', $viewer === null ? [

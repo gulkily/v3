@@ -288,6 +288,45 @@ final class WritePostAndIdentityApiController
         }
     }
 
+    /**
+     * One pasted Pollyanna block in `text`: a signed message or a public key
+     * (docs/concepts/pollyanna_message.md). 200 for a post or a stored key; 202 for a
+     * message held until its key arrives.
+     */
+    public function createPollyannaPost(string $method, array $query): void
+    {
+        if ($method !== 'POST') {
+            $this->routeServices->sendJson(['status'=>'error','code'=>'method_not_allowed','error'=>'Use POST.'],405);
+            return;
+        }
+        try {
+            $input = $this->routeServices->requestData($query);
+            $text = $input['text'] ?? null;
+            if (!is_string($text) || count($input) !== 1) {
+                throw new RuntimeException('Send one field, text, holding one Pollyanna signed message or one public key block.');
+            }
+            $result = $this->routeServices->writer()->acceptPollyannaText($text);
+            if ($result['status'] === 'held') {
+                $result['error'] = 'Waiting for public key ' . $result['key_id'] . '. Paste that key to post this message.';
+                $this->routeServices->sendJson($result, 202);
+                return;
+            }
+            if (($result['fastmod_new_post'] ?? false) === true) $this->enqueueFastScore($result);
+            unset($result['fastmod_new_post'], $result['timings']);
+            $this->routeServices->sendJson($result, 200);
+        } catch (RuntimeException $error) {
+            $busy = str_contains($error->getMessage(), 'Timed out waiting for execution lock:');
+            $status = $busy ? 503 : (in_array($error->getCode(), [409, 410], true) ? $error->getCode() : 400);
+            $payload = ['status' => $busy ? 'busy' : 'error',
+                'code' => $busy ? 'busy' : ($status === 409 ? 'conflict' : ($status === 410 ? 'removed' : 'invalid_pollyanna_text')),
+                'error' => $busy ? 'Posting is temporarily unavailable. Send the same text again.' : $error->getMessage()];
+            $payload += $error instanceof \ForumRewrite\Support\TextValidationException ? $error->details() : [];
+            $headers = [];
+            if ($busy) { $payload['retry_after'] = 10; $headers = ['Retry-After: 10']; }
+            $this->routeServices->sendJson($payload, $status, $headers);
+        }
+    }
+
     /** @param array<string, mixed> $result */
     private function enqueueFastScore(array $result): void
     {
