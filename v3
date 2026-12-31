@@ -4,6 +4,12 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 COMMAND="${1:-}"
 
+# A thread or reply ID where the command goes (thread-20261119204718-feb832b1):
+# list what can be done with it. No command name has a 14-digit time in it.
+if [[ "${COMMAND}" =~ ^[A-Za-z0-9][A-Za-z0-9._-]*-[0-9]{14}-[A-Za-z0-9]+$ ]]; then
+  exec php "${ROOT}/scripts/id_actions.php" "$@"
+fi
+
 print_usage() {
   cat <<'EOF'
 Usage:
@@ -21,6 +27,7 @@ Usage:
   ./v3 high-traffic cron|run [access.log] [--json] (legacy alias)
   ./v3 status [--summary] [--repository-root=/path/repository] [--database-path=/path/read-model.sqlite3] [--queue-database-path=/private/path/tasks.sqlite3] [--url=http://127.0.0.1:8000]
   ./v3 tui
+  ./v3 help [word ...] (with words: the commands whose usage or description has every word)
   ./v3 checkouts [overview|refresh|preview|apply|add|list|remove] [...options]
   ./v3 deploy [--check|--status] [--timeout=SECONDS]
   ./v3 feedback check|index [--dir=PATH] (feedback items; docs/specs/feedback_item_record_v1.md)
@@ -41,6 +48,7 @@ Usage:
   ./v3 images verify|restore <images.tar> <repository_root> <database_path> [--image-root=/private/images]
   ./v3 import-repository <archive.tar.gz> [repository_root] [database_path] [artifact_root] [--dry-run] [--no-commit]
   ./v3 thread-attributes <thread_id_or_record> [repository_root] [database_path]
+  ./v3 <post-id> [repository_root] (a thread or reply ID: what it is and the commands that take it; changes nothing)
   ./v3 delete-record <record_path_or_id> [repository_root] [database_path] [artifact_root] [--inspect] [--repair-labels --resolve-label=<id>] [--json] [-q]
   ./v3 delete-thread <thread-id> [repository_root] [database_path] [artifact_root] [--inspect] [--json] [-q]
   ./v3 unicode-risk-backfill [repository_root] [database_path] [--with-llm]
@@ -65,7 +73,7 @@ Usage:
   ./v3 agent-reply test [--timeout=30]
   ./v3 agent-reply test-local
   ./v3 agent-reply format-readiness [--repository-root=/path/repository] [--json]
-  ./v3 retraction-sweep preview|status|run [--limit=250] [--repository-root=/path/repository]
+  ./v3 retraction-sweep preview|status|run [--limit=250] [--repository-root=/path/repository] (cleans saved copies of removed posts; to remove a post: delete-thread, delete-record)
   ./v3 bake-timestamps preview|run [--repository-root=/path/repository] [--json]
   ./v3 purge-history preview|run [--yes] [--repository-root=/path/repository] [--database-path=/path/read-model.sqlite3] [--static-html-root=/path/static_html] [--json]
   ./v3 task-queue enqueue-retraction-sweep
@@ -113,7 +121,35 @@ usage_lines_for_subcommand() {
     }'
 }
 
+# Command names another word stands for, e.g. "retract" for the delete commands.
+# Only a hint after "Unknown command"; nothing here makes the word a command.
+commands_for_other_word() {
+  case "$1" in
+    retract|remove|rm|erase|unpublish|delete) echo "delete-thread delete-record" ;;
+    serve|server) echo "start" ;;
+    update|upgrade|pull) echo "deploy" ;;
+  esac
+}
+
+# Usage lines whose command name is one of the words in $1 (exact), or, with
+# $2 = "contains", has $1 inside it: "delete" finds delete-record and delete-thread.
+usage_lines_for_command_name() {
+  print_usage | awk -v words="$1" -v mode="${2:-exact}" '
+    BEGIN { n = split(words, list, " ") }
+    NF == 0 { exit }  # the command list ends at the first blank line; examples follow
+    $1 == "./v3" && NF >= 2 {
+      for (i = 1; i <= n; i++) {
+        if ((mode == "contains" && index($2, list[i]) > 0) || (mode != "contains" && $2 == list[i])) { print; next }
+      }
+    }'
+}
+
 if [[ -z "${COMMAND}" || "${COMMAND}" == "help" || "${COMMAND}" == "--help" || "${COMMAND}" == "-h" ]]; then
+  if [[ "${COMMAND}" == "help" && $# -gt 1 ]]; then
+    shift
+    print_usage | php "${ROOT}/scripts/help_search.php" "$@"
+    exit $?
+  fi
   print_usage
   if [[ -n "${COMMAND}" ]]; then
     exit 0
@@ -511,7 +547,12 @@ EOF
     ;;
   *)
     echo "Unknown command: ${COMMAND}" >&2
-    SUGGESTIONS="$(usage_lines_for_subcommand "${COMMAND}")"
+    OTHER_WORD_COMMANDS="$(commands_for_other_word "${COMMAND}")"
+    SUGGESTIONS="$( {
+      [[ -z "${OTHER_WORD_COMMANDS}" ]] || usage_lines_for_command_name "${OTHER_WORD_COMMANDS}"
+      [[ ! "${COMMAND}" =~ ^[a-z0-9-]{3,}$ ]] || usage_lines_for_command_name "${COMMAND}" contains
+      usage_lines_for_subcommand "${COMMAND}"
+    } | awk '!seen[$0]++')"
     if [[ -n "${SUGGESTIONS}" ]]; then
       echo "Did you mean:" >&2
       echo "${SUGGESTIONS}" >&2

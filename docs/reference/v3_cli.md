@@ -7,6 +7,10 @@ Many other PHP commands can also be invoked directly as
 
 Run `./v3 help`, `./v3 --help`, or `./v3 -h` to print the command list.
 Running `./v3` with no arguments also prints it (with exit code 1).
+`./v3 help <word>...` lists only the commands whose usage line or description
+has every word, each followed by its description from
+[`scripts/README.md`](../../scripts/README.md): `./v3 help retract` finds
+`delete-thread`. It exits 1 when nothing matches.
 Use `./v3 import-instance --help` for remote-import options and recovery.
 
 ## CLI error-handling contract
@@ -28,6 +32,13 @@ An unknown top-level command that is a subcommand of a group (for example
 usual hint. It still exits 1. The list comes from the root usage text, so keep
 each group's subcommands on its usage line as `./v3 <group> a|b|c ...`.
 
+The same list also answers two other cases. Another word for a command
+(`./v3 retract`, `remove`, `rm` or `delete` for `delete-thread` and
+`delete-record`; `serve` for `start`; `update` for `deploy`) lists that
+command's usage lines; the words are in `commands_for_other_word` in `v3`. A
+word that is part of a command name (`./v3 import`) lists the commands that
+contain it. Nothing is run: the word does not become a command.
+
 Most data-touching commands accept optional positional `repository_root` and
 `database_path` arguments. When omitted they fall back to, in order:
 
@@ -38,6 +49,20 @@ Most data-touching commands accept optional positional `repository_root` and
 
 `./v3 status` lists each deployment setting with its value and source; see
 [Deployment Settings](../runbooks/production_deploy.md#deployment-settings).
+
+## Start from a post ID
+
+```
+./v3 <post-id> [repository_root]
+```
+
+A thread or reply ID typed where the command goes
+(`./v3 thread-20261119204718-feb832b1`) prints what the post is, its record
+file, and the commands that take its ID: show, delete (with `--inspect`
+first), archive, and the refresh of its saved page. It changes nothing. It
+exits 1 when this checkout has no record with that ID. Only IDs with a
+14-digit time in them are read this way; for an older ID use
+`./v3 thread-attributes <id>`.
 
 See [Local Run](../../README.md#local-run) in the README for the defaults
 and the bootstrap flow.
@@ -569,6 +594,11 @@ It refuses recovery while the lock or an open file holder is detected.
 ```
 ./v3 retraction-sweep preview|run|status [--json] [--limit=250] [--repository-root=/path/repository] [--static-html-root=/path/static] [--exchange-database-path=/private/exchanges.sqlite3] [--state-path=/private/sweep.json]
 ```
+
+The sweep cleans saved copies (pages, offline files, stored LLM exchanges) of
+posts that are already removed. It does not remove a post: use
+`./v3 delete-thread <thread-id>` or `./v3 delete-record <post-id>` for that.
+`./v3 retraction-sweep --help` says the same.
 
 Preview is non-mutating. Run executes one bounded batch immediately; repeat while
 `remaining` is true. The normal queue worker also discovers and continues sweeps.
