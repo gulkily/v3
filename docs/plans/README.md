@@ -622,6 +622,7 @@ checklists, and proposals remain at the top level or in the collections below.
 - [Forte mobile friendly](forte_mobile_friendly/) — recorded steps: 1.
 - [Forte mobile stacked panes](forte_mobile_stacked_panes/)
 - [Forte reply likes](forte_reply_likes/)
+- [Forte Users: preview length](forte_user_preview_length/forte_user_preview_length_one_shot.md) — one-shot: the user preview lists at most 100 threads and 100 posts, with a link to the full list.
 - [Forte unauthenticated vote identity setup](forte_unauthenticated_vote_identity_setup/)
 - [Guided PHP setup fallback](guided_php_setup_fallback/)
 - [Identity bootstrap signature verification](identity_bootstrap_signature_verification/)
