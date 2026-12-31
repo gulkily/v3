@@ -618,6 +618,7 @@ checklists, and proposals remain at the top level or in the collections below.
 - [Feature flags redesign](feature_flags_redesign/)
 - [Forte board memory-safe thread loading](forte_board_memory_safe_thread_loading/)
 - [Forte dark theme](forte_dark_theme/)
+- [Forte Users: thread order](forte_user_thread_order/forte_user_thread_order_one_shot.md) — one-shot: a user's threads in Forte are listed newest-created first, matching the date shown.
 - [Forte mobile friendly](forte_mobile_friendly/) — recorded steps: 1.
 - [Forte mobile stacked panes](forte_mobile_stacked_panes/)
 - [Forte reply likes](forte_reply_likes/)
@@ -1083,4 +1084,3 @@ and repair its navigation and affected references. See the
 - [Remove the wrong IE6 blocker note](ie6_refusal_note/ie6_refusal_note_one_shot.md) — one-shot, docs only: the basic-first checklist no longer says the host refuses IE6; the maintainer browses the site with it.
 
 - [Reply Retry details](reply_retry_details/reply_retry_details_one_shot.md)
-- [Forte Users: thread order](forte_user_thread_order/forte_user_thread_order_one_shot.md) — one-shot: a user's threads in Forte are listed newest-created first, matching the date shown.
