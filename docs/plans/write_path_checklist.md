@@ -6,7 +6,7 @@ This is one Railspike cycle run as an experiment at estimate 3.00 ([Step 1](./wr
 
 ## Resume here
 
-Next: PR 2 (Stage 3, no rebuild inside a write) on a new branch `feat/write-path-2-no-rebuild` from `main`. Read "Full rebuilds, 7 days" on zenmemes.com System status first if a day has passed. PR 1 (#800) is merged and accepted on zenmemes.com (2026-12-31 UTC). On `main`; no feature branch yet. Last session: 2026-12-30 UTC.
+Next: the maintainer merges PR 2 (#801, Stage 3, branch `feat/write-path-2-no-rebuild`) and tries it on zenmemes.com. Then PR 3 (Stage 4, targeted updates) on a new branch `feat/write-path-3-targeted` from `main`; read "Full rebuilds, 7 days" on System status first, because the counts decide the order. Do not open PR 3 before PR 2 is accepted. PR 2 left a question for the maintainer: approvals, invitation and approval recovery, and key retirement still build inside the write (see the [summary](./write_path/write_path_step4_implementation_summary.md), PR 2 Notes, on the branch until merged). Last session: 2026-12-31 UTC.
 
 ## Rules of the experiment
 
@@ -18,7 +18,7 @@ Next: PR 2 (Stage 3, no rebuild inside a write) on a new branch `feat/write-path
 ## PRs and stages
 
 - [x] **PR 1** (0.40; #800, merged and accepted on zenmemes.com 2026-12-31 UTC): Stage 1 host check; Stage 2 rebuild reasons and counts. The rebuild log (`read_model_rebuilds.txt`) already exists.
-- [ ] **PR 2** (0.60): Stage 3 no rebuild inside a write.
+- [ ] **PR 2** (0.60; #801, open 2026-12-31 UTC, not yet merged or tried): Stage 3 no rebuild inside a write. Judged after the fact: 0.85; the stop rule (1.20) did not fire.
 - [ ] **PR 3** (0.70): Stage 4 targeted updates for the paths that always rebuild.
 - [ ] **PR 4** (0.80): Stage 5 spool for signed likes; Stage 6 pending display and late refusal.
 - [ ] **PR 5** (1.30): Stage 7 signed posts; Stage 8 guest posts, browser posts and unsigned likes.
