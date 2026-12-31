@@ -1,0 +1,177 @@
+# Words that are not speakers.
+# A post that opens with one word and a colon, alone on the first line, then a blank line,
+# shows its byline under the body ("bfeld:"). A word in this list keeps the usual order ("Update:").
+# One word per line. Capitals and punctuation don't matter ("TL;DR" matches tldr).
+# Lines starting with # are skipped. Read by Support/SpeakerLine.
+
+# English: status of the post
+update
+edit
+correction
+addendum
+errata
+note
+notes
+ps
+reminder
+warning
+caution
+disclaimer
+spoiler
+spoilers
+announcement
+news
+fyi
+psa
+
+# English: summary or framing
+tldr
+summary
+context
+background
+overview
+intro
+abstract
+preface
+
+# English: kind of post
+question
+poll
+idea
+ideas
+proposal
+thought
+thoughts
+request
+bug
+issue
+feature
+todo
+task
+fix
+draft
+wip
+rfc
+
+# English: heading for a list or section
+agenda
+minutes
+steps
+plan
+goals
+links
+sources
+references
+example
+examples
+changelog
+pros
+cons
+options
+results
+answer
+ingredients
+recipe
+
+# English: media
+quote
+lyrics
+verse
+hook
+chorus
+bars
+freestyle
+
+# English: time
+today
+yesterday
+tomorrow
+now
+tonight
+monday
+tuesday
+wednesday
+thursday
+friday
+saturday
+sunday
+
+# English: self
+me
+i
+we
+us
+
+# English: question and answer
+q
+a
+
+# Russian: status of the post
+обновление
+апдейт
+исправление
+поправка
+примечание
+заметка
+заметки
+напоминание
+внимание
+важно
+объявление
+новости
+
+# Russian: summary or framing
+кратко
+итог
+итого
+вывод
+контекст
+введение
+
+# Russian: kind of post
+вопрос
+опрос
+идея
+идеи
+предложение
+мысль
+мысли
+просьба
+задача
+черновик
+
+# Russian: heading for a list or section
+план
+цели
+шаги
+ссылки
+источники
+пример
+примеры
+ответ
+результаты
+плюсы
+минусы
+
+# Russian: media
+цитата
+текст
+куплет
+припев
+
+# Russian: time
+сегодня
+вчера
+завтра
+сейчас
+понедельник
+вторник
+среда
+четверг
+пятница
+суббота
+воскресенье
+
+# Russian: self
+я
+мы

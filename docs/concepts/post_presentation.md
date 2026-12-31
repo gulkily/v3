@@ -17,3 +17,5 @@ Pledges (2026-11-16): with `FORUM_PLEDGES_ENABLED`, a campaign thread's opening 
 Ported (2026-11-19): a ported post's byline is "name on Hacker News", with the site linked to the original (`ported_from`), and the time it was written there (`ported_created_at`). A ported thread's page shows replies as a tree ([reply tree](../../src/ForumRewrite/View/ReplyTree.php)), each reply under the post it answers, indented up to six levels; same-author merging is off there. Other threads stay flat. The read model stores that byline as `author_label`, so every view shows it, offline included. A ported post has no identity, so it never links to or counts toward a profile. Recent lists a ported thread by its root only. See [ported thread](ported_thread.md).
 
 Embeds (2026-11-27): a recognized music or video link renders as one play bar, or a YouTube poster with posters on; see [media embed](media_embed.md).
+
+Speaker line (2026-12-30): with `FORUM_SPEAKER_BYLINE_ENABLED`, a reply that opens with a speaker line ("bfeld:") shows its byline under the body, where a merged run's caption goes; see [speaker line](speaker_line.md).

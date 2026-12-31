@@ -13,6 +13,7 @@ final class FeatureFlagRegistry
     private ?array $definitionsByKey = null;
 
     public const COLLAPSE_SAME_AUTHOR_POSTS_ENABLED = 'FORUM_COLLAPSE_SAME_AUTHOR_POSTS_ENABLED';
+    public const SPEAKER_BYLINE_ENABLED = 'FORUM_SPEAKER_BYLINE_ENABLED';
     public const IMAGE_BACKUP_ENABLED = 'FORUM_IMAGE_BACKUP_ENABLED';
     public const TEXT_BACKUP_ENABLED = 'FORUM_TEXT_BACKUP_ENABLED';
     public const LIST_THUMBNAILS_ENABLED = 'FORUM_LIST_THUMBNAILS_ENABLED';
@@ -123,7 +124,7 @@ final class FeatureFlagRegistry
             self::PENDING_CHIP_APPROVAL_ENABLED, self::USAGE_REPORTS_ENABLED, self::VISIT_HISTORY_ENABLED, self::PLEDGES_ENABLED, self::THREAD_PORT_ENABLED, self::THREAD_PORT_GUESTS_ENABLED,
             self::FAST_NAVIGATION_ENABLED, self::NAV_CACHED_COPY_ENABLED, self::NEXT_PAGE_PREFETCH_ENABLED, self::LOADING_INDICATOR_ENABLED, self::QDB_QUEUE_ENABLED, self::BACKLOG_ENABLED, self::PUSH_ENABLED, self::OWA_RESUME_ENABLED, self::OWA_INSTANT_LAUNCH_ENABLED, self::THREE_TAPS_ENABLED,
             self::PACK_FONTS_ENABLED, self::PAGE_TIMING_ENABLED, self::TOYS_ENABLED, self::THEME_MENU_ENABLED],
-        'RENDERING' => [self::COLLAPSE_SAME_AUTHOR_POSTS_ENABLED, self::STATIC_DETAIL_PAGES_ENABLED, self::STATIC_PROFILE_PAGES_ENABLED,
+        'RENDERING' => [self::COLLAPSE_SAME_AUTHOR_POSTS_ENABLED, self::SPEAKER_BYLINE_ENABLED, self::STATIC_DETAIL_PAGES_ENABLED, self::STATIC_PROFILE_PAGES_ENABLED,
             self::MEDIA_EMBEDS_ENABLED, self::MEDIA_EMBEDS_FIRST_LINE_TITLES_ENABLED, self::MEDIA_EMBEDS_INLINE_PLAYER_ENABLED, self::MEDIA_EMBEDS_POSTERS_ENABLED, self::MUSIC_SLIDES_ENABLED, self::MUSIC_QUEUE_ENABLED, self::POST_LOCATION_ENABLED, self::POST_MARKDOWN_ENABLED, self::TAG_LINKS_ENABLED,
             self::THREAD_ACTIVITY_DRAWER_ENABLED],
         'BACKUP' => [self::IMAGE_BACKUP_ENABLED, self::TEXT_BACKUP_ENABLED],
@@ -217,6 +218,16 @@ final class FeatureFlagRegistry
                 siteMutable: true,
                 group: 'RENDERING',
                 releasedOn: '2026-10-21',
+            ),
+            new FeatureFlagDefinition(
+                self::SPEAKER_BYLINE_ENABLED,
+                'Speaker byline',
+                'When a post opens with a name and a colon on a line of its own ("bfeld:"), show the poster and date under the text.',
+                true,
+                self::SPEAKER_BYLINE_ENABLED,
+                siteMutable: true,
+                group: 'RENDERING',
+                releasedOn: '2026-12-30',
             ),
             new FeatureFlagDefinition(
                 self::AUDIO_CONTENT_ENABLED,

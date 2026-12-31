@@ -155,6 +155,9 @@ final class ThreadAndPostPageController
                 'collapseSameAuthorPostsEnabled' => $this->routeServices->featureFlags()->isEnabled(
                     \ForumRewrite\Support\FeatureFlags\FeatureFlagRegistry::COLLAPSE_SAME_AUTHOR_POSTS_ENABLED
                 ),
+                'speakerBylineEnabled' => $this->routeServices->featureFlags()->isEnabled(
+                    \ForumRewrite\Support\FeatureFlags\FeatureFlagRegistry::SPEAKER_BYLINE_ENABLED
+                ),
                 'threadActivityDrawerEnabled' => $threadActivityDrawerEnabled,
                 'titleDirectiveEnabled' => $flags->isEnabled(\ForumRewrite\Support\FeatureFlags\FeatureFlagRegistry::TITLE_DIRECTIVE_ENABLED),
                 'postRecordsEnabled' => $postRecordsEnabled,

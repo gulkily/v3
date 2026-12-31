@@ -66,9 +66,15 @@ $trueReplyCount = 0;
 $isPledgeRowPost = static fn (?array $candidate): bool => $candidate !== null && is_array($pledgeCampaign ?? null)
     && ($candidate['retracted_at'] ?? null) === null
     && (($pledgeCampaign['pledges'][(string) $candidate['post_id']]['amount'] ?? null) !== null);
+// A post with a speaker line ("bfeld:", see Support/SpeakerLine) stands alone too: in a run, the
+// poster's next post would read as the speaker's words.
+$hasSpeakerLine = static fn (?array $candidate): bool => ($speakerBylineEnabled ?? false) && $candidate !== null
+    && ($candidate['retracted_at'] ?? null) === null
+    && \ForumRewrite\Support\SpeakerLine::has((string) ($candidate['body'] ?? ''));
 foreach ($replyPosts as $post) {
     $isContinuation = ($collapseSameAuthorPostsEnabled ?? true) && $replyDepths === [] && $previousPost !== null
         && !$isPledgeRowPost($post) && !$isPledgeRowPost($previousPost)
+        && !$hasSpeakerLine($post) && !$hasSpeakerLine($previousPost)
         && $isThreadPostContinuation($previousPost, $post, $continuationWindowSeconds);
     $replyContinuationFlags[] = $isContinuation;
     if (!$isContinuation) {

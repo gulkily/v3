@@ -105,7 +105,13 @@ if ($isRunTail && !$isRetracted) {
   <p class="meta post-resolution-root"><span class="post-resolution-state" data-role="post-state-label"<?= $postStateLabel === '' ? ' hidden' : '' ?>><?= $e($postStateLabel) ?></span></p>
 <?php endif; ?>
 <?php endif; ?>
-<?php if ($metaLine !== '' && !$isContinuation): ?>
+<?php
+// A post that opens with a speaker line ("bfeld:") shows its byline under the body, in the place
+// a merged run's caption already uses, so the card opens with the speaker (Support/SpeakerLine).
+$bylineAfterBody = $isContinuation || (($speakerBylineEnabled ?? false) && !$isRetracted
+    && \ForumRewrite\Support\SpeakerLine::has((string) ($post['body'] ?? '')));
+?>
+<?php if ($metaLine !== '' && !$bylineAfterBody): ?>
   <?= $metaLine ?>
 <?php endif; ?>
 <?php if ($isAgentPost): ?>
@@ -124,7 +130,7 @@ $pledgeShownBody = $pledgeLineKind !== null ? \ForumRewrite\Support\PledgeLines:
 <?php endif; ?>
 <?= $partial('partials/pledge_amount.php', ['post' => $post, 'pledgePart' => 'rest']) ?>
 <?php endif; ?>
-<?php if ($metaLine !== '' && $isContinuation): ?>
+<?php if ($metaLine !== '' && $bylineAfterBody): ?>
   <?= $metaLine ?>
 <?php endif; ?>
 <?= $partial('partials/scripture_expansion.php') ?>
