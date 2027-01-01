@@ -4,7 +4,7 @@ Debug mode: enabled
 Effort study: railspike-effort / `v3/toy_data` ([ledger](../effort_ledger/toy_data.md)), standing enrollment P2
 Extended estimates: disabled
 **Cycle estimate: 0.50**
-Status: Step 3 written 2027-01-01; awaiting approval. Step 2 approved 2027-01-01, commit `304c380f7`.
+Status: approved 2027-01-01 ("approved step 3"). Step 2 approved 2027-01-01, commit `304c380f7`.
 Storage changes: none. No read-model table, column or index is added or changed. The list is built from what the read model already holds (threads, replies, labels) and is kept in the worker's existing toy cache.
 Feature flag: `FORUM_TOY_DATA_ENABLED`, off until turned on.
 
