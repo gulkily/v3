@@ -270,6 +270,51 @@ try {
     await context.close();
   });
 
+  await check('a toy that reads a thread is given its replies as text, and plays without them', async () => {
+    const context = await browser.newContext({ serviceWorkers: 'block' });
+    const page = await context.newPage();
+    const open = async (slug) => {
+      await page.goto(`${base}/toys/${slug}/`);
+      const frame = await toyFrame(page);
+      await until(() => frame.evaluate(() => window.toyState !== undefined && document.readyState === 'complete').catch(() => false), 'toy document');
+      return frame;
+    };
+    const given = (frame) => frame.evaluate(() => window.toyData);
+    // Off: nothing is named on the page and nothing is given.
+    assert.equal(await page.goto(`${base}/toys/spinner/data.txt`).then((response) => response.status()), 404);
+    assert.equal(await given(await open('spinner')), undefined);
+
+    await start({ FORUM_TOY_DATA_ENABLED: 'true' });
+    assert.deepEqual(await given(await open('spinner')), [], 'no thread chosen yet');
+    assert.equal(await given(await open('probe')), undefined, 'a toy whose pack does not ask');
+
+    const hostile = 'line </script><script>window.broken = 1</script> \u2028 "\\ \\n é';
+    const reply = (id, minute, body) => writeFileSync(join(root, 'repository/records/posts', `${id}.txt`), `Post-ID: ${id}\nCreated-At: 2026-04-10T12:${minute}:00Z\nBoard-Tags: general\nThread-ID: root-001\nParent-ID: root-001\n\n${body}\n`);
+    reply('reply-data-1', 10, hostile); reply('reply-data-2', 11, '#thanks #toy-spinner');
+    chooseThread('data-spinner');
+    let frame = await open('spinner');
+    assert.deepEqual(await given(frame), ['Reply body.\nSecond line for context.', hostile]);
+    assert.equal(await frame.evaluate(() => window.broken), undefined);
+    assert.equal(await frame.evaluate(() => document.compatMode), 'CSS1Compat');
+    assert.deepEqual(await frame.locator('#lines li').allTextContents(), ['Reply body.\nSecond line for context.', hostile]);
+    assert.equal(await frame.evaluate(() => fetch('/toys/spinner/data.txt').then(() => 'reached', () => 'blocked')), 'blocked', 'the toy itself fetches nothing');
+
+    // A list that is late, missing or not a list: the toy plays, and is told there is none.
+    await page.route('**/toys/spinner/data.txt', (route) => setTimeout(() => route.continue().catch(() => {}), 8000));
+    const started = Date.now();
+    assert.equal(await given(await open('spinner')), null, 'a late list');
+    assert.ok(Date.now() - started < 7000, `waited ${Date.now() - started} ms`);
+    await page.unroute('**/toys/spinner/data.txt');
+    for (const answer of [{ status: 503, body: 'Toy-Data: 1\nno\n' }, { status: 200, contentType: 'text/html', body: '<!doctype html><title>Sign in</title>' }, { status: 200, body: '' }]) {
+      await page.route('**/toys/spinner/data.txt', (route) => route.fulfill(answer));
+      assert.equal(await given(await open('spinner')), null, JSON.stringify(answer));
+      await page.unroute('**/toys/spinner/data.txt');
+    }
+    assert.equal((await given(await open('spinner'))).length, 2);
+    await context.close();
+    await start();
+  });
+
   chooseThread('spinner'); chooseThread('probe');
   for (const guestKeys of ['true', 'false']) {
     await check(`write about a toy without leaving it (automatic guest keys ${guestKeys})`, async () => {

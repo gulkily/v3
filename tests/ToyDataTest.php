@@ -63,9 +63,13 @@ final class ToyDataTest
             }
             assertStringContains('Kept.', $get('/toys/spinner/data.txt'));
 
+            // The toy's page names the address for toys.js, only for a toy that reads a thread, only with the flag on.
+            assertStringContains(' data-toy-data="/toys/spinner/data.txt">', $get('/toys/spinner/'));
+            assertStringNotContains('data-toy-data', $get('/toys/probe/'));
             // With the flag off there is no address.
             putenv(FeatureFlagRegistry::TOY_DATA_ENABLED . '=false');
             try {
+                assertStringNotContains('data-toy-data', $get('/toys/spinner/'));
                 assertStringNotContains('Kept.', $get('/toys/spinner/data.txt'));
                 assertStringContains('Not Found', $get('/toys/spinner/data.txt'));
             } finally {

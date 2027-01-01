@@ -51,7 +51,7 @@ final class ToysPageController
 
         return $this->routeServices->renderPageTemplate(
             'toy.php',
-            ['name' => $toy['name'], 'document' => $published['document'], 'siteIcon' => $this->siteIcon(), 'thread' => $thread, 'writingFiles' => array_map($this->routeServices->assetPath(...), self::SIGNING_FILES)],
+            ['name' => $toy['name'], 'document' => $published['document'], 'toyData' => $this->readsThread($slug) ? self::dataAddress($slug) : null, 'siteIcon' => $this->siteIcon(), 'thread' => $thread, 'writingFiles' => array_map($this->routeServices->assetPath(...), self::SIGNING_FILES)],
             $toy['name'],
             'toys',
             $thread === null ? ['/assets/toys.js'] : [...self::WRITING_SCRIPTS, '/assets/toys.js'],
