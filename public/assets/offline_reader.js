@@ -121,7 +121,20 @@
     threadTitle: function (subject, preview) {
       var title = String(subject || "").trim();
       if (title) return title;
-      return snapshotPresentation.bodyExcerpt(preview, 80) || "Untitled thread";
+      return snapshotPresentation.bodyExcerpt(snapshotPresentation.withoutLeadingTagLine(preview), 80) || "Untitled thread";
+    },
+    // ThreadTitle::withoutLeadingTagLine: a first line of only hashtags is not the title,
+    // unless nothing else follows it.
+    withoutLeadingTagLine: function (body) {
+      var text = String(body || "");
+      var lines = text.split(/\r\n|\r|\n/);
+      for (var i = 0; i < lines.length; i++) {
+        if (lines[i].trim() === "") continue;
+        if (!/^\s*#[a-z0-9]+(?:-[a-z0-9]+)*(?:\s+#[a-z0-9]+(?:-[a-z0-9]+)*)*\s*$/.test(lines[i])) return text;
+        var rest = lines.slice(i + 1).join("\n");
+        return rest.trim() === "" ? text : rest;
+      }
+      return text;
     },
     bodyExcerpt: function (body, limit) {
       var normalized = String(body || "").replace(/\s+/g, " ").trim();

@@ -42,6 +42,22 @@ final class ThreadTitleTest
         assertSame(false, ThreadTitle::displayTitle('', $withNote, 'thread-1', 80, true) === 'Untitled');
     }
 
+    public function testHashtagOnlyFirstLineGivesWayToTheNextLine(): void
+    {
+        // PF-20261104-F76: a first line of only hashtags is skipped when more text follows.
+        assertSame('Calendar week view please', ThreadTitle::displayTitle('', "#meta #feature-request\nCalendar week view please", 'thread-1'));
+        assertSame('Second line third', ThreadTitle::displayTitle('', "\n  #meta  \r\n\nSecond line\nthird", 'thread-1'));
+        assertSame('#meta #issue', ThreadTitle::displayTitle('', "#meta #issue\n\n", 'thread-1'), 'nothing follows, so the tags stay');
+        assertSame('Set by hand', ThreadTitle::displayTitle('Set by hand', "#meta\nbody", 'thread-1'));
+        assertSame('note about #meta here more', ThreadTitle::displayTitle('', "note about #meta here\nmore", 'thread-1'), 'a hashtag mid-line is text');
+        assertSame('#meta see this more', ThreadTitle::displayTitle('', "#meta see this\nmore", 'thread-1'), 'a line with words is not a tag line');
+        assertSame('Body text #meta', ThreadTitle::displayTitle('', "Body text\n#meta", 'thread-1'), 'a closing tag line is unchanged');
+        assertSame('Only the first #b', ThreadTitle::displayTitle('', "#a\nOnly the first\n#b", 'thread-1'));
+        $image = ImageReference::line(['sha256' => str_repeat('a', 64), 'type' => 'png', 'bytes' => 100, 'width' => 20, 'height' => 10, 'description' => '']);
+        assertSame('Caption', ThreadTitle::displayTitle('', "#meme\n$image\nCaption", 'thread-1'));
+        assertSame('#meme', ThreadTitle::displayTitle('', "#meme\n$image", 'thread-1'), 'a tagged image keeps its tags as title, as before');
+    }
+
     public function testShortsRemainEligibleForExistingTitleBackfill(): void
     {
         $url = 'https://youtube.com/shorts/M7lc1UVf-VE';

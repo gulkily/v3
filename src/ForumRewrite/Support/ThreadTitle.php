@@ -38,6 +38,8 @@ final class ThreadTitle
             $body = \ForumRewrite\Audio\AudioReference::withoutReference($body);
         }
 
+        $body = self::withoutLeadingTagLine($body);
+
         $excerpt = self::bodyExcerpt($body, $limit);
         if ($excerpt !== '') {
             return $excerpt;
@@ -102,6 +104,28 @@ final class ThreadTitle
             'embedId' => $match['embedId'],
             'url' => $match['url'],
         ];
+    }
+
+    /**
+     * A first line of only hashtags tags the post; it is not its title. The line is kept
+     * when nothing else is left to title the post with (PF-20261104-F76).
+     */
+    private static function withoutLeadingTagLine(string $body): string
+    {
+        $lines = preg_split('/\r\n|\r|\n/', $body) ?: [];
+        foreach ($lines as $index => $line) {
+            if (trim($line) === '') {
+                continue;
+            }
+            if (!ThreadLabels::isHashtagOnlyLine($line)) {
+                return $body;
+            }
+            $rest = implode("\n", array_slice($lines, $index + 1));
+
+            return trim($rest) === '' ? $body : $rest;
+        }
+
+        return $body;
     }
 
     private static function bodyExcerpt(string $body, int $limit): string

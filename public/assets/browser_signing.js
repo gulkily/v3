@@ -763,13 +763,25 @@
   let pendingReplySequence = 0;
   let pendingThreadSequence = 0;
 
+  // ThreadTitle::withoutLeadingTagLine: a first line of only hashtags is not the title,
+  // unless nothing else follows it.
+  function withoutLeadingTagLine(body) {
+    const lines = String(body || "").split(/\r\n|\r|\n/);
+    const first = lines.findIndex((line) => line.trim() !== "");
+    if (first < 0 || !/^\s*#[a-z0-9]+(?:-[a-z0-9]+)*(?:\s+#[a-z0-9]+(?:-[a-z0-9]+)*)*\s*$/.test(lines[first])) {
+      return String(body || "");
+    }
+    const rest = lines.slice(first + 1).join("\n");
+    return rest.trim() === "" ? String(body || "") : rest;
+  }
+
   function displayThreadTitle(subject, body, fallback) {
     const subjectText = String(subject || "").trim();
     if (subjectText !== "") {
       return subjectText;
     }
 
-    const bodyText = String(body || "").replace(/\s+/g, " ").trim();
+    const bodyText = withoutLeadingTagLine(body).replace(/\s+/g, " ").trim();
     if (bodyText !== "") {
       if (bodyText.length <= 80) {
         return bodyText;
