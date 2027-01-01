@@ -16,3 +16,20 @@
 ### Missing/ambiguous instructions
 
 - The epic's checklist is in another repository (gulkily/prayerwheel). Nothing says how a cycle here should link to an epic record kept elsewhere; this Step 1 uses a full GitHub address.
+
+## 2027-01-01 UTC, Step 2
+
+*— Claude · 2027-01-01 UTC · Model: claude-fable-5-2*
+
+### Necessary/useful instructions
+
+- Step 2, "Known user and environment": made plain that the maintainer cannot check this cycle on production by itself, because the wheel reads the list only after the next cycle. Retain.
+
+### Redundant/unnecessary instructions
+
+- No supported findings.
+
+### Missing/ambiguous instructions
+
+- A question from the approver in the same message as an approval ("can they tag multiple threads?") is neither feedback nor a scope change. It was answered and carried into Step 2 as an open question with the approved answer assumed. Railspike could say so.
+
