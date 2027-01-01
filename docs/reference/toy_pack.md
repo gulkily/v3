@@ -31,6 +31,7 @@ License: three.js r128 | MIT | vendor/three.LICENSE
 | `Schema` | yes | Always `toy-pack-v1`. |
 | `Toy` | one or more | `slug \| name \| entry file \| icon \| description`. The slug is the address, `/toys/<slug>/`: lowercase letters, digits and hyphens, starting with a letter, at most 40 characters. The entry file is an `.html` file, the icon a square `.png` or `.ico`. The description is one line on the Toys page. |
 | `License` | one per component | `what it covers \| licence \| licence file`. `./v3 toys check` prints the first two. The Toys page does not show licences. |
+| `Data` | at most one per toy | `toy slug \| thread`. The toy is given what people wrote in one thread that an operator chooses. See [Read what people wrote](#read-what-people-wrote). |
 
 Any mistake, an unknown key included, leaves the whole pack out.
 
