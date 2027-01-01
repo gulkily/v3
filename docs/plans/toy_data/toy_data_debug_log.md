@@ -32,4 +32,3 @@
 ### Missing/ambiguous instructions
 
 - A question from the approver in the same message as an approval ("can they tag multiple threads?") is neither feedback nor a scope change. It was answered and carried into Step 2 as an open question with the approved answer assumed. Railspike could say so.
-
