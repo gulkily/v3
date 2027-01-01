@@ -39,4 +39,10 @@ final class ToyThread
     {
         return '/compose/thread?' . http_build_query(['subject' => $name, 'body' => '#' . self::label($slug)], '', '&', PHP_QUERY_RFC3986);
     }
+
+    /** The same for the thread whose replies the toy reads (toy_data). */
+    public static function startDataAddress(string $slug, string $name): string
+    {
+        return '/compose/thread?' . http_build_query(['subject' => $name, 'body' => '#' . self::dataLabel($slug)], '', '&', PHP_QUERY_RFC3986);
+    }
 }

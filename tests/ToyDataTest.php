@@ -27,6 +27,18 @@ final class ToyDataTest
     {
         $this->withSite(function (string $root, string $database, LocalWriteService $service, callable $get): void {
             assertSame(ToyData::HEADER . "\n", $get('/toys/spinner/data.txt'), 'no thread chosen: an empty list');
+            // The Toys page offers an operator the start, once, for the toy that reads a thread; the new post has the tag.
+            $page = $get('/toys/');
+            assertSame(1, substr_count($page, '>Start its content thread</a>'));
+            assertStringContains('<span class="toy-discuss toy-start"><a href="/compose/thread?subject=Spinner&amp;body=%23toy-data-spinner" aria-label="Start a content thread for Spinner">Start its content thread</a></span>', $page);
+            assertStringContains(' data-toy-thread="" data-toy-data="/toys/spinner/data.txt">', $page);
+            putenv(FeatureFlagRegistry::TOY_DATA_ENABLED . '=false');
+            try {
+                assertStringNotContains('content thread', $get('/toys/'));
+                assertStringNotContains('data-toy-data', $get('/toys/'));
+            } finally {
+                putenv(FeatureFlagRegistry::TOY_DATA_ENABLED . '=true');
+            }
             $thread = $this->thread($service, 'Spinner', "Write a line for the spinner.\n\n#toy-data-spinner");
             assertSame(ToyData::HEADER . "\n", $get('/toys/spinner/data.txt'), 'the opening post is not an item');
             foreach (['First.', "Second,\nover two lines.", 'Third \\ with a backslash.'] as $body) $this->reply($service, $thread, $body);
@@ -63,6 +75,8 @@ final class ToyDataTest
             }
             assertStringContains('Kept.', $get('/toys/spinner/data.txt'));
 
+            // A thread is chosen, so the Toys page no longer offers to start one.
+            assertStringNotContains('Start its content thread', $get('/toys/'));
             // The toy's page names the address for toys.js, only for a toy that reads a thread, only with the flag on.
             assertStringContains(' data-toy-data="/toys/spinner/data.txt">', $get('/toys/spinner/'));
             assertStringNotContains('data-toy-data', $get('/toys/probe/'));

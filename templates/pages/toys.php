@@ -29,6 +29,9 @@
 <?php else: ?>
               <span class="toy-discuss toy-start"><a href="<?= $e($toy['startThread']) ?>" aria-label="Start a thread for <?= $e($toy['name']) ?>">Start its thread</a></span>
 <?php endif; ?>
+<?php if ($toy['startDataThread'] !== null): ?>
+              <span class="toy-discuss toy-start"><a href="<?= $e($toy['startDataThread']) ?>" aria-label="Start a content thread for <?= $e($toy['name']) ?>">Start its content thread</a></span>
+<?php endif; ?>
 <?php if ($toy['canUpdate']): ?>
               <span class="toy-update"<?= $toy['newest'] ? ' data-toy-newest' : '' ?>><button type="button" data-toy-update="<?= $e($toy['slug']) ?>" aria-label="Update <?= $e($toy['name']) ?>">Update</button></span>
 <?php endif; ?>

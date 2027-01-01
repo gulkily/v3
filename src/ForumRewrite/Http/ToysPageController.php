@@ -130,6 +130,9 @@ final class ToysPageController
                 'thread' => $this->thread($slug),
                 'dataAddress' => $this->readsThread($slug) ? self::dataAddress($slug) : null,
                 'startThread' => ToyThread::startAddress($slug, $toy['name']),
+                // For a toy that reads a thread and has none yet: where an operator starts it.
+                'startDataThread' => $this->readsThread($slug) && ToyThread::resolveData($this->routeServices->repositoryRoot(), $this->routeServices->databasePath(), $slug) === null
+                    ? ToyThread::startDataAddress($slug, $toy['name']) : null,
                 'canUpdate' => ActiveToyPacks::isInstalled($toy['pack']),
                 'newest' => !ToyInstaller::updateWaiting($toy['pack']),
                 'size' => ByteSize::format($published['bytes']),

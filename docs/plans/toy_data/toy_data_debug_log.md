@@ -49,3 +49,22 @@
 ### Missing/ambiguous instructions
 
 - No supported findings.
+
+## 2027-01-01 UTC, Step 4
+
+*— Claude · 2027-01-01 UTC · Model: claude-fable-5-2*
+
+### Necessary/useful instructions
+
+- Step 4, "record changes from the plan": the list's format changed while building. The rule gave it a place in the summary. Retain.
+- v3 `AGENTS.md`, every-theme check for interface changes: found that a third link in the Toys row was cut off on a phone. Retain.
+- Step 3's own "tests first for the privacy rules": `ToyDataTest` was written before `ToyData` and passed on the first run of the class. Retain.
+
+### Redundant/unnecessary instructions
+
+- No supported findings.
+
+### Missing/ambiguous instructions
+
+- A browser check that shares one fixture thread with other checks passed alone and failed in the full run. v3's notes on browser checks could say: a check must not depend on what the thread holds beyond what it wrote itself.
+- A page template value named `$data` was silently replaced by the layout's own. Nothing warns of reserved names in templates.

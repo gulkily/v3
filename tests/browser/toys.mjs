@@ -808,7 +808,7 @@ try {
     // Saved with the toy, before the toy is ever opened.
     await until(async () => (await keptList().catch(() => null))?.startsWith('Toy-Data: 1\n'), 'list kept with the toy');
     await until(() => page.evaluate(async () => Boolean(await caches.match(new URL('/offline/missing/', location.origin).href, { ignoreVary: true }))), 'reader saved');
-    assert.equal((await given())[0], first);
+    assert.ok((await given()).includes(first)); // other checks write in this thread too
 
     // A reply written since: shown on the next visit, and that is the list kept.
     writeFileSync(join(root, 'repository/records/posts/reply-data-late.txt'), 'Post-ID: reply-data-late\nCreated-At: 2026-04-10T12:30:00Z\nBoard-Tags: general\nThread-ID: root-001\nParent-ID: root-001\n\nWritten later.\n');
@@ -818,7 +818,7 @@ try {
 
     await stop();
     const offline = await given();
-    assert.equal(offline[0], first, 'the kept list, with the server gone');
+    assert.ok(offline.includes(first), 'the kept list, with the server gone');
     assert.ok(offline.includes('Written later.'));
 
     await start({ FORUM_TOY_DATA_ENABLED: 'true' });
@@ -827,7 +827,7 @@ try {
     await until(async () => (await page.locator('[data-toy="spinner"]').getAttribute('data-toy-state')) === 'off', 'off');
     assert.equal(await keptList(), null, 'nothing of a toy turned off stays');
     // Opened online while off: it plays with the list, and still nothing is kept.
-    assert.equal((await given())[0], first);
+    assert.ok((await given()).includes(first)); // other checks write in this thread too
     await page.waitForTimeout(500);
     assert.equal(await keptList(), null);
     await context.close();
