@@ -10,7 +10,7 @@ Extended estimates: disabled
 
 **Cycle estimate: 0.15**
 
-Status: plan written; next: the planning commit, then the build.
+Status: built and verified on `feat/toy-row-plain`; PR open; next: the maintainer's word on merge and deploy.
 
 Storage changes: none.
 
@@ -74,16 +74,47 @@ No new component. `ToyPack::licenses()` and `scripts/toys_check.php` are unchang
 
 `./v3 test --smoke ToysPageTest ToyThreadTest ToyPackTest OfflineNavigationWorkerTest`. `tests/browser/toy_update.mjs` and `tests/browser/toys.mjs` in Chrome, and in Firefox and WebKit if they run here. Screenshots in every theme at both widths as an operator with an update waiting, and as a visitor. Pending: production and a real phone.
 
-Concepts touched: [toy pack](../../concepts/toy_pack.md) (wording on licences only).
+Concepts touched: [toy pack](../../concepts/toy_pack.md), used unchanged: it says nothing about where licences show. The reference page `docs/reference/toy_pack.md` did, and changed.
 
 ## Starting revisions and branch
 
 `feat/toy-row-plain` from `main` at `bca482a05`.
 
-Planning commit: pending.
+Planning commit: `193e8f5c4`.
+
+## Execution history
+
+- **Correction to the plan, before building.** The plan gave the name link `aria-hidden`. That would hide the toy's name in its heading from a screen reader. The link has `tabindex="-1"` only: the keyboard stops once, at Open, and the heading reads as before.
+- **Change from the mockup: order of the small line.** The mockup had Discuss, Update, then Keep offline. Built: Keep offline, then Discuss, then Update. Update appears only when a newer version is found; last in the line, nothing moves when it does. `toy_row` kept that property and this keeps it.
+- **Found while building, fixed: a test that broke at the new year.** `LocalAppSmokeTest::testApplicationRendersCoreRoutes` failed on `main` (`bca482a05`) as well. A short date shows its year unless it is this year's, the fixture's posts are from 2026, and the test expected "Apr 10". Today is 2027-01-01. Three assertions in `tests/LocalAppSmokeTest.php` now expect the year when the year is not 2026. No feedback item existed for it. Other tests outside the smoke set may have the same fault; only the smoke set and the toy tests were run.
+- **Spacing, after the first screenshots.** A row with nothing to say had an empty line under it (the update answer's box), and more space under a row than over it. The empty box takes no height now, and a row has no padding under it because the list's own gap follows.
+- `docs/concepts/toy_pack.md` needed no change. `docs/reference/toy_pack.md` said the licence shows on the Toys page; it now says `./v3 toys check` prints it.
+- `tests/browser/toy_update.mjs` gained two checks in its every-theme pass: the name link has its heading's colour, no underline and is out of the tab order; the small line starts where the name starts, or at the row's edge on a phone.
+
+## Verification
+
+- `./v3 test --smoke ToysPageTest ToyThreadTest ToyPackTest OfflineNavigationWorkerTest LocalAppSmokeTest`: 586 run, 586 passed. The full suite was not run.
+- `tests/browser/toy_update.mjs` in Chrome: all passed. It checks every theme on offer (22) at 375 and 1280 px as an operator with an update waiting, an update that worked and one that failed.
+- `tests/browser/toys.mjs` in Chrome, Firefox and WebKit: all passed in each. It covers Offline Reading's toy names and the page with the server gone.
+- Looked at: twelve themes at 375 px and four at 1280 px as an operator with Update showing; Gloss at both widths; at 375 px an update that failed (message and Details under the row) and one that worked ("Updated"); and the page as a visitor with the real Prayer Wheel and Model Train Set packs at both widths.
+- Not checked: production; a real phone; the other ten themes by eye (the check covers them by measurement); Discuss with a reply count by eye (the fixture's toys have no thread); `toy_update.mjs` in Firefox and WebKit.
+
+## Outcome
+
+Delivered as planned, with the two changes and the test fix above. The Toys page shows no licence. Each pack still carries its licence files, and `./v3 toys check` prints them.
+
+For the maintainer to weigh, not decided here: with the line gone, the site itself shows no licence or source link for a toy. Some licences ask for a notice with the copy that is served.
+
+## Final review
+
+The diff holds the files named under Approach, plus `tests/LocalAppSmokeTest.php` (the year fix), `docs/reference/toy_pack.md`, this record, its ledger, its debug log and the plans index. No class or attribute the worker or scripts read was renamed. No new component; the link look for Discuss and Update is `toy_row`'s, unchanged. `ToysPageController` no longer builds a value nothing reads.
+
+Commit status: completion commit pending at the time of writing; not merged; not deployed.
 
 ## Study history
 
 2027-01-01: intake and plan handoff **0.15**, scope v1, starting revision `bca482a05`, R1/P2. Single exposed Claude rater: the source was read and a mockup made before rating, so a pristine intake is missing.
+
+2027-01-01: closeout **0.20**, scope v1 plus the year fix in one test (a correction found on the way, not an addition to the outcome). Maintainer acceptance pending.
 
 *— Claude · 2027-01-01 UTC · Model: claude-fable-5-2*
