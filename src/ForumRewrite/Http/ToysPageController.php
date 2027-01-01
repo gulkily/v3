@@ -91,7 +91,6 @@ final class ToysPageController
                 'canUpdate' => ActiveToyPacks::isInstalled($toy['pack']),
                 'newest' => !ToyInstaller::updateWaiting($toy['pack']),
                 'size' => ByteSize::format($published['bytes']),
-                'licenses' => implode(' · ', array_map(static fn (array $license): string => $license['covers'] . ': ' . $license['licence'], $toy['pack']->licenses())),
             ];
         }
 

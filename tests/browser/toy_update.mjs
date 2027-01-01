@@ -200,6 +200,10 @@ try {
           small: parseFloat(style.fontSize) < parseFloat(getComputedStyle(row.querySelector('h2')).fontSize) && update.getBoundingClientRect().width < open.width,
           pair: Array.from(row.querySelectorAll('.toy-links a')).every((link) => getComputedStyle(link).color === style.color && Math.abs(link.getBoundingClientRect().top - update.getBoundingClientRect().top) < 2),
           open: open.height >= 44 && open.width >= 80,
+          // The name is a link that looks like its heading (toy_row_plain).
+          name: (() => { const name = getComputedStyle(row.querySelector('h2 a')); return name.color === getComputedStyle(row.querySelector('h2')).color && name.textDecorationLine === 'none' && row.querySelector('h2 a').tabIndex === -1; })(),
+          // One column: the small line starts where the name starts, or at the row's edge on a phone.
+          column: (() => { const foot = row.querySelector('.toy-foot').getBoundingClientRect().left; return Math.abs(foot - row.querySelector('h2').getBoundingClientRect().left) < 2 || Math.abs(foot - row.querySelector('img').getBoundingClientRect().left) < 2; })(),
           fits: document.documentElement.scrollWidth <= innerWidth && row.scrollWidth <= row.clientWidth,
         };
       });

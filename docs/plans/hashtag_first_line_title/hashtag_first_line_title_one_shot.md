@@ -60,3 +60,7 @@ Planning commit: a3c257d (confirmed with Git before implementation).
 Commit/merge/publication status: completion commit on fix/hashtag-first-line-title (hash in the PR); not merged or deployed.
 
 *— Claude · 2027-01-01 UTC · Model: claude-opus-5-5*
+
+## Merge of main (2027-01-01)
+
+#811 merged first and #810 brought its own fix for the same year-rollover failure (`self::shortApril10()` in `LocalAppSmokeTest`). In the merge I kept main's version of that test and dropped this branch's copy, so the PR no longer touches `LocalAppSmokeTest`. `docs/feedback/README.md` was regenerated. Reran `./v3 test --smoke ThreadTitleTest HashtagTagsTest`.

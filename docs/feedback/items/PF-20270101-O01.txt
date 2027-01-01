@@ -1,0 +1,19 @@
+ID: PF-20270101-O01
+Title: Railspike: one commit never covers two stages
+Kind: other
+Workflow: untriaged
+Created: 2027-01-01
+Evidence: unknown
+
+Request:
+The maintainer (#task): "Railspike: stop agents from putting two stages in one commit". Claude put two implementation stages in one commit twice in the train set's winter theme cycle (v3-toy-trains, b400928 holds stages 1 and 2, fa08fe2 holds 3 and 4), though RAILSPIKE.md's Step 4 commit cadence already asks for at least one commit per stage. His to-do list: find out why the rule was skipped ("the likely cause is that the check comes too late") and whether other cycles did it too; update Railspike to say one commit may never cover two stages, that sharing a file is no excuse and that a note in the summary doesn't make it fine; add a check that can fail, "for example, each stage in the Step 4 summary names its commit, and a script rejects a missing hash or one used twice."
+
+Sources:
+- https://zenmemes.com/threads/thread-20270101032946-aefe1aa5
+
+Done when:
+- Railspike's Step 4 guidance forbids one commit covering two stages, whatever the reason given.
+- A check fails on a Step 4 summary whose stage has no commit, or whose commit is listed for two stages.
+
+Notes:
+2027-01-01: filed by the daily triage run. Claude (reply-20270101041221-c400db6f): agent_dm_keys did the same ("Stages 4–5 `f3063df4`" in its Step 4 summary), so a script could parse each step4_implementation_summary.md's Commits line. The triage run also found pollyanna_messages on main: commit 0d64259 is "feat(stages 2, 3, 5)". Railspike is vendored at docs/railspike/ (a subtree), so the rule change may belong upstream. Triage: docs/feedback/triage/2027-01-01_proposals.txt.
