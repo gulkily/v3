@@ -1159,9 +1159,16 @@ final class Application
         }
 
         if ($path === '/toys' || str_starts_with($path, '/toys/')) {
-            $html = $this->featureFlags()->isEnabled(FeatureFlagRegistry::TOYS_ENABLED)
-                ? (new \ForumRewrite\Http\ToysPageController($this->routeServices(), $this->projectRoot . '/public'))->page($path)
+            $toys = $this->featureFlags()->isEnabled(FeatureFlagRegistry::TOYS_ENABLED)
+                ? new \ForumRewrite\Http\ToysPageController($this->routeServices(), $this->projectRoot . '/public')
                 : null;
+            // What a toy is given of the site (toy_data): plain text, answered live, the same for everyone.
+            $list = str_ends_with($path, '/data.txt') ? $toys?->data($path, fn (string $threadId): array => $this->fetchThreadPosts($threadId)) : null;
+            if ($list !== null) {
+                $this->routeServices()->sendText($list, 200, ['Cache-Control: no-cache']);
+                return;
+            }
+            $html = $toys?->page($path);
             if ($html === null) {
                 $this->routeServices()->notFound();
                 return;
