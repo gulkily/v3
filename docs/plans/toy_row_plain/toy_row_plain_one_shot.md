@@ -10,7 +10,7 @@ Extended estimates: disabled
 
 **Cycle estimate: 0.15**
 
-Status: built and verified on `feat/toy-row-plain`; PR open; next: the maintainer's word on merge and deploy.
+Status: built and verified on `feat/toy-row-plain`; PR [#810](https://github.com/gulkily/v3/pull/810) open; next: the maintainer's word on merge and deploy.
 
 Storage changes: none.
 
@@ -94,10 +94,10 @@ Planning commit: `193e8f5c4`.
 ## Verification
 
 - `./v3 test --smoke ToysPageTest ToyThreadTest ToyPackTest OfflineNavigationWorkerTest LocalAppSmokeTest`: 586 run, 586 passed. The full suite was not run.
-- `tests/browser/toy_update.mjs` in Chrome: all passed. It checks every theme on offer (22) at 375 and 1280 px as an operator with an update waiting, an update that worked and one that failed.
+- `tests/browser/toy_update.mjs` in Chrome: all passed. It checks every theme on offer (21) at 375 and 1280 px as an operator with an update waiting, an update that worked and one that failed.
 - `tests/browser/toys.mjs` in Chrome, Firefox and WebKit: all passed in each. It covers Offline Reading's toy names and the page with the server gone.
 - Looked at: twelve themes at 375 px and four at 1280 px as an operator with Update showing; Gloss at both widths; at 375 px an update that failed (message and Details under the row) and one that worked ("Updated"); and the page as a visitor with the real Prayer Wheel and Model Train Set packs at both widths.
-- Not checked: production; a real phone; the other ten themes by eye (the check covers them by measurement); Discuss with a reply count by eye (the fixture's toys have no thread); `toy_update.mjs` in Firefox and WebKit.
+- Not checked: production; a real phone; the other nine themes by eye (the check covers them by measurement); Discuss with a reply count by eye (the fixture's toys have no thread); `toy_update.mjs` in Firefox and WebKit.
 
 ## Outcome
 
@@ -109,7 +109,7 @@ For the maintainer to weigh, not decided here: with the line gone, the site itse
 
 The diff holds the files named under Approach, plus `tests/LocalAppSmokeTest.php` (the year fix), `docs/reference/toy_pack.md`, this record, its ledger, its debug log and the plans index. No class or attribute the worker or scripts read was renamed. No new component; the link look for Discuss and Update is `toy_row`'s, unchanged. `ToysPageController` no longer builds a value nothing reads.
 
-Commit status: completion commit pending at the time of writing; not merged; not deployed.
+Commit status: completion commit `c579fed5a`; PR [#810](https://github.com/gulkily/v3/pull/810) open; not merged; not deployed.
 
 ## Study history
 
