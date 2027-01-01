@@ -32,3 +32,20 @@
 ### Missing/ambiguous instructions
 
 - A question from the approver in the same message as an approval ("can they tag multiple threads?") is neither feedback nor a scope change. It was answered and carried into Step 2 as an open question with the approved answer assumed. Railspike could say so.
+
+## 2027-01-01 UTC, Step 3
+
+*— Claude · 2027-01-01 UTC · Model: claude-fable-5-2*
+
+### Necessary/useful instructions
+
+- Step 3, "resolve material risks before dependent implementation": put the privacy tests at the start of Stage 2, before the class they test. Retain.
+- `AGENTS.md`, Human-readable formats: decided the list's format (plain text with a length line per block) before any code, where JSON would have been the habit. Retain.
+
+### Redundant/unnecessary instructions
+
+- No supported findings.
+
+### Missing/ambiguous instructions
+
+- No supported findings.
