@@ -2169,7 +2169,8 @@ PHP;
         // Same-author collapsing is off by default, so the root card keeps its own metadata.
         assertStringContains('class="card post-card thread-root-card"', $thread);
         assertStringContains('data-thread-id="root-001" data-post-id="root-001"', $thread);
-        assertSame(1, substr_count($thread, 'guest · <time datetime="2026-04-10T12:05:00Z" title="Apr 10, 2026 at 12:05 UTC">Apr 10</time>'));
+        // Short dates add the year once the fixture's year has passed.
+        assertSame(1, substr_count($thread, 'guest · <time datetime="2026-04-10T12:05:00Z" title="Apr 10, 2026 at 12:05 UTC">' . (gmdate('Y') === '2026' ? 'Apr 10' : 'Apr 10, 2026') . '</time>'));
         assertOrdered($thread, '<h1>Hello world</h1>', 'First line preview.');
         assertOrdered($thread, 'First line preview.', 'id="post-reply-001"');
         assertStringContains('inline-reply-composer', $thread);
@@ -2210,7 +2211,7 @@ PHP;
         assertStringNotContains('disabled="disabled"', $thread);
         // With collapsing off, root-001 shows its own byline, linked to /user/guest.
         assertStringContains('/user/guest', $thread);
-        assertStringContains('guest · <time datetime="2026-04-10T12:05:00Z" title="Apr 10, 2026 at 12:05 UTC">Apr 10</time>', $thread);
+        assertStringContains('guest · <time datetime="2026-04-10T12:05:00Z" title="Apr 10, 2026 at 12:05 UTC">' . (gmdate('Y') === '2026' ? 'Apr 10' : 'Apr 10, 2026') . '</time>', $thread);
         assertStringNotContains('Last activity <time datetime=', $thread);
         assertStringContains('id="post-root-001"', $thread);
         assertStringContains('id="post-reply-001"', $thread);
@@ -2223,7 +2224,7 @@ PHP;
         assertStringContains('Public key', $post);
         assertStringContains('/source/current/records/public-keys/openpgp-0168FF20EB09C3EA6193BD3C92A73AA7D20A0954.asc', $post);
         assertStringNotContains('BEGIN PGP PUBLIC KEY BLOCK', $post);
-        assertStringContains('<a href="/user/guest">guest</a> · <time datetime="2026-04-10T12:00:00Z" title="Apr 10, 2026 at 12:00 UTC">Apr 10</time>', $post);
+        assertStringContains('<a href="/user/guest">guest</a> · <time datetime="2026-04-10T12:00:00Z" title="Apr 10, 2026 at 12:00 UTC">' . (gmdate('Y') === '2026' ? 'Apr 10' : 'Apr 10, 2026') . '</time>', $post);
         assertStringContains('/compose/reply?thread_id=root-001&amp;parent_id=root-001', $post);
         assertStringContains('<th scope="row">Source</th>', $post);
         assertStringContains('href="/source/current/records/posts/root-001.txt"', $post);

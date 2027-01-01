@@ -6,7 +6,7 @@ Effort study: railspike-effort, R1, P2. [Ledger](../effort_ledger/hashtag_first_
 Extended estimates: enabled (no separate stages or options in this cycle)
 **Cycle estimate at intake: 0.04** (single exposed Claude rater; `ThreadTitle.php`, `ThreadLabels.php` and the three JavaScript title twins were read before this estimate).
 Storage changes: none
-Status: planned; next permitted action: implement
+Status: implemented; PR open, awaiting the maintainer's review, merge and deploy
 
 ## Request and authorization
 
@@ -44,6 +44,19 @@ Concepts touched: thread titles (used, rule extended). No inventory change propo
 - Recovery: revert the commit; nothing is stored.
 
 Starting revision and branch: bca482a on fix/hashtag-first-line-title.
-Planning commit: pending.
+Planning commit: a3c257d (confirmed with Git before implementation).
+
+*— Claude · 2027-01-01 UTC · Model: claude-opus-5-5*
+
+## Verification and outcome (2027-01-01)
+
+- Changed: `ThreadTitle::withoutLeadingTagLine()` runs after the image, location and audio lines are removed; `ThreadLabels::isHashtagOnlyLine()` exposes the self-tags line test; the same step in `browser_signing.js` (pending cards), `offline_reader.js` and `offline_reply_context.js`; `ThreadTitleTest::testHashtagOnlyFirstLineGivesWayToTheNextLine`.
+- Discovery (correction, not an addition): `LocalAppSmokeTest::testApplicationRendersCoreRoutes` failed on main too. Its fixture posts are dated 2026 and short dates add the year once the current year differs (`TemplateRenderer`, `'M j'` vs `'M j, Y'`), so the test broke at the new year. The three expected strings now follow the same rule. Other tests outside the smoke set may have the same year dependence; the full suite was not run.
+- Passed: `./v3 test --smoke ThreadTitleTest HashtagTagsTest LocalAppSmokeTest`, 565 run, 565 passed. The full suite was not run.
+- Passed: `node --check` on the three scripts; the offline reply-context helper run under Node against four cases (tag line then text, tag line alone, closing tag line, a line with words).
+- Not done: no browser run. Pending cards and offline pages were checked by reading the diff and the Node case run. After deploy, a new thread whose first line is only hashtags should show its second line as the title on the board.
+- Execution entry estimate reaffirmed at 0.04. Closeout retrospective: **0.05** (the year-rollover test fix added a little). No scope change to the item; the test fix is a correction the daily task asks for.
+
+Commit/merge/publication status: completion commit on fix/hashtag-first-line-title (hash in the PR); not merged or deployed.
 
 *— Claude · 2027-01-01 UTC · Model: claude-opus-5-5*

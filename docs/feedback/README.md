@@ -14,12 +14,15 @@ Where items came from and what is not yet folded in: [history](HISTORY.md).
 | [PF-20261129-F11](items/PF-20261129-F11.txt) | Choose a smaller image size when attaching | in-progress | deployed | 0.2 | 0.15 | 13 |
 | [PF-20261104-F10](items/PF-20261104-F10.txt) | Read back identity-specific likes | blocked | deployed | 0.2 | 0.15 | 3 |
 | [PF-20261104-F50](items/PF-20261104-F50.txt) | Import selected nested HN discussion | blocked | deployed | 0.8 | 0.3 | 5 |
+| [PF-20261104-F76](items/PF-20261104-F76.txt) | Ignore leading hashtag-only title line | blocked | locally-verified | 0.05 | 0.1 | 1 |
 | [PF-20261116-F07](items/PF-20261116-F07.txt) | Move a guest or unsigned post onto an identity | blocked | deployed | 0.4 | 0.3 | 1 |
 | [PF-20261130-F09](items/PF-20261130-F09.txt) | Local start page bootstraps the first root user | blocked | locally-verified | — | — | 1 |
 | [PF-20261208-F06](items/PF-20261208-F06.txt) | Operator cockpit modules easier to read and consistent | blocked | deployed | — | — | 3 |
 | [PF-20261224-F12](items/PF-20261224-F12.txt) | Beside: both panes add pages instead of replacing them | blocked | deployed | — | — | 1 |
 | [PF-20261226-F02](items/PF-20261226-F02.txt) | A discussion page for each toy | blocked | deployed | — | — | 1 |
 | [PF-20261229-F04](items/PF-20261229-F04.txt) | Search the backlog | blocked | deployed | — | — | 1 |
+| [PF-20261230-F03](items/PF-20261230-F03.txt) | History page says visits stay on this device | blocked | locally-verified | — | — | 1 |
+| [PF-20261230-F04](items/PF-20261230-F04.txt) | History links open in the main window when History is in Beside | blocked | locally-verified | — | — | 1 |
 | [PF-20261104-F03](items/PF-20261104-F03.txt) | Explain System State READY | planned | unknown | 0.05 | 0.05 | 1 |
 | [PF-20261124-F01](items/PF-20261124-F01.txt) | Quill confirms a key's private access | planned | unknown | 0.20 | 0.15 | 0 |
 | [PF-20261130-F14](items/PF-20261130-F14.txt) | Open Door: embassy-like help points on a v3 instance | planned | unknown | — | — | 0 |
@@ -123,7 +126,6 @@ Where items came from and what is not yet folded in: [history](HISTORY.md).
 | [PF-20261104-F73](items/PF-20261104-F73.txt) | Easier styling of individual pages | untriaged | unknown | 0.4 | 0.1 | 1 |
 | [PF-20261104-F74](items/PF-20261104-F74.txt) | Simplify theme markup using CSS | untriaged | unknown | 0.2 | 0.03 | 2 |
 | [PF-20261104-F75](items/PF-20261104-F75.txt) | Hide maintenance tasks from ordinary readers | untriaged | unknown | 0.25 | 0.35 | 1 |
-| [PF-20261104-F76](items/PF-20261104-F76.txt) | Ignore leading hashtag-only title line | untriaged | unknown | 0.05 | 0.1 | 1 |
 | [PF-20261104-F77](items/PF-20261104-F77.txt) | Align and copy pictured values | untriaged | unknown | 0.1 | 0.03 | 1 |
 | [PF-20261111-F04](items/PF-20261111-F04.txt) | Clip bookmarklet keeps bold and italics | untriaged | unknown | 0.2 | 0.1 | 2 |
 | [PF-20261111-F08](items/PF-20261111-F08.txt) | Rename the events flag | untriaged | unknown | 0.03 | 0.02 | 1 |
@@ -344,8 +346,6 @@ Where items came from and what is not yet folded in: [history](HISTORY.md).
 | [PF-20261229-F02](items/PF-20261229-F02.txt) | Activity drawer updates in place after a like | untriaged | unknown | — | — | 1 |
 | [PF-20261229-F03](items/PF-20261229-F03.txt) | A page to try the browser's dialogs and input types | untriaged | unknown | — | — | 1 |
 | [PF-20261230-F02](items/PF-20261230-F02.txt) | Calendar three-week view | untriaged | unknown | — | — | 1 |
-| [PF-20261230-F03](items/PF-20261230-F03.txt) | History page says visits stay on this device | untriaged | unknown | — | — | 1 |
-| [PF-20261230-F04](items/PF-20261230-F04.txt) | History links open in the main window when History is in Beside | untriaged | unknown | — | — | 1 |
 | [PF-20261231-F01](items/PF-20261231-F01.txt) | One tool for all the clip and port bookmarklets | untriaged | unknown | — | — | 1 |
 
 ## Bugs

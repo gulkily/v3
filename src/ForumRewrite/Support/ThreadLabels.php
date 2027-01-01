@@ -119,6 +119,12 @@ final class ThreadLabels
         return $tokens;
     }
 
+    /** True when the line holds hashtags and nothing else, the lines selfTags() tags from in full. */
+    public static function isHashtagOnlyLine(string $line): bool
+    {
+        return self::isHashtagLine(self::lineTokens($line));
+    }
+
     /** @param list<array{0:string,1:string}> $tokens */
     private static function isHashtagLine(array $tokens): bool
     {
