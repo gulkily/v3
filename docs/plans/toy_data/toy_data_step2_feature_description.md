@@ -4,7 +4,7 @@ Debug mode: enabled
 Effort study: railspike-effort / `v3/toy_data` ([ledger](../effort_ledger/toy_data.md)), standing enrollment P2
 Extended estimates: disabled
 **Cycle estimate: 0.50**
-Status: Step 2 written 2027-01-01; awaiting approval. Step 1 approved 2027-01-01 (Option B), commit `ed956c674`.
+Status: approved 2027-01-01 ("approved step 2"), with the assumed answers to the three open questions (one thread; the link says "Start its content thread"; a reply of only tags is not an item). Step 1 approved 2027-01-01 (Option B), commit `ed956c674`.
 Storage changes: none.
 Feature flag: `FORUM_TOY_DATA_ENABLED`, off until turned on.
 
