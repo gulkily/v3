@@ -196,6 +196,10 @@
   var retry = root.querySelector("[data-toy-retry]");
   var address = root.getAttribute("data-toy-document");
   var LIMIT_MS = 60000;
+  // What the site gives this toy to read, when its pack asks and the site allows it: the replies of
+  // one thread, as texts (window.toyData). The toy never waits long for it.
+  var listAddress = root.getAttribute("data-toy-data");
+  var LIST_LIMIT_MS = 3000;
   var loading = false;
   // One text per toy, kept in this browser for the toy to go on from (window.toyState). The site
   // never reads it. The size limit protects the storage the rest of the site shares.
@@ -216,12 +220,42 @@
     unwritten = null;
   }
 
-  // The toy's document with its kept text in front of its own code. "<" is written as an escape,
-  // so the text can't end the script; the doctype stays first.
-  function withState(html) {
+  // A value as script text. "<" is written as an escape, so no text can end the script.
+  function literal(value) {
+    return JSON.stringify(value).replace(/</g, "\\u003c").replace(/\u2028/g, "\\u2028").replace(/\u2029/g, "\\u2029");
+  }
+
+  // The list as the site writes it: a first line that names it, then one text per line, with a line
+  // break inside a text written \n and a backslash \\. Anything else (a sign-in page, a wait page) is no list.
+  function readList(text) {
+    var lines = text.split("\n");
+    if (lines.shift() !== "Toy-Data: 1") return null;
+    if (lines[lines.length - 1] === "") lines.pop();
+    return lines.map(function (line) {
+      return line.replace(/\\([\\n])/g, function (match, what) { return what === "n" ? "\n" : "\\"; });
+    });
+  }
+
+  // Never fails and never takes longer than LIST_LIMIT_MS: a toy with no list still plays.
+  function fetchList() {
+    if (!listAddress) return Promise.resolve(undefined);
+    var controller = new AbortController();
+    var timer = window.setTimeout(function () { controller.abort(); }, LIST_LIMIT_MS);
+    return fetch(listAddress, { credentials: "omit", signal: controller.signal }).then(function (response) {
+      if (!response.ok) throw new Error("HTTP " + response.status);
+      return response.text();
+    }).then(readList).catch(function () { return null; }).then(function (list) {
+      window.clearTimeout(timer);
+      return list;
+    });
+  }
+
+  // The toy's document with its kept text, and its list if it has one, in front of its own code;
+  // the doctype stays first.
+  function withState(html, list) {
     var state = null;
     try { state = unwritten === null ? localStorage.getItem(stateKey) : unwritten || null; } catch (error) {}
-    var script = "<script>window.toyState=" + JSON.stringify(state).replace(/</g, "\\u003c").replace(/\u2028/g, "\\u2028").replace(/\u2029/g, "\\u2029") + ";<\/script>";
+    var script = "<script>window.toyState=" + literal(state) + ";" + (list === undefined ? "" : "window.toyData=" + literal(list) + ";") + "<\/script>";
     var start = html.match(/^(?:\s|<!--[\s\S]*?-->)*<!doctype[^>]*>/i);
     var at = start ? start[0].length : 0;
     return html.slice(0, at) + script + html.slice(at);
@@ -253,13 +287,16 @@
     var startedAt = Date.now();
     var controller = new AbortController();
     var timer = window.setTimeout(function () { controller.abort(); }, LIMIT_MS);
+    var list = fetchList();
     fetch(address, { credentials: "same-origin", signal: controller.signal }).then(function (response) {
       if (!response.ok) throw new Error("HTTP " + response.status);
       return response.text();
     }).then(function (html) {
+      return list.then(function (items) { return withState(html, items); });
+    }).then(function (html) {
       problem.hidden = true;
       frame.hidden = false;
-      frame.srcdoc = withState(html);
+      frame.srcdoc = html;
       root.setAttribute("data-toy-playing", "");
     }).catch(function (error) {
       fail(error, startedAt);

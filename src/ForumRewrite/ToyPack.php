@@ -25,6 +25,9 @@ final class ToyPack
 
     private const SLUG_MAX = 40;
 
+    /** What a toy may read of the site (a `Data:` line): the replies of one thread the operator chooses. */
+    private const DATA_KINDS = ['thread'];
+
     private const ICON_EXTENSIONS = ['png', 'ico'];
 
     /** Attributes that make a page load a file. A link's href counts only on <link>. */
@@ -42,6 +45,7 @@ final class ToyPack
      * @param list<array{slug: string, name: string, entry: string, icon: string, description: string}> $toys
      * @param list<array{covers: string, licence: string, file: string}> $licenses
      * @param array<string, list<string>> $external
+     * @param array<string, string> $data
      */
     private function __construct(
         private readonly string $path,
@@ -49,6 +53,7 @@ final class ToyPack
         private readonly array $toys = [],
         private readonly array $licenses = [],
         private readonly array $external = [],
+        private readonly array $data = [],
     ) {
     }
 
@@ -68,6 +73,8 @@ final class ToyPack
         $toys = [];
         $licenses = [];
         $external = [];
+        $data = [];
+        $dataLines = [];
         $schemaSeen = false;
         $toyLines = 0;
         foreach (preg_split('/\r?\n/', $text) ?: [] as $index => $line) {
@@ -107,14 +114,30 @@ final class ToyPack
                 } else {
                     $licenses[] = ['covers' => $parts[0], 'licence' => $parts[1], 'file' => $parts[2]];
                 }
+            } elseif ($key === 'Data') {
+                $parts = array_map('trim', explode('|', $value));
+                if (count($parts) !== 2 || in_array('', $parts, true)) {
+                    $problems[] = "{$at}: a Data line is '<toy slug> | thread'.";
+                } elseif (!in_array($parts[1], self::DATA_KINDS, true)) {
+                    $problems[] = "{$at}: toy '{$parts[0]}' can read '" . implode("' or '", self::DATA_KINDS) . "', not '{$parts[1]}'.";
+                } elseif (isset($dataLines[$parts[0]])) {
+                    $problems[] = "{$at}: toy '{$parts[0]}' has two Data lines; a toy reads one thing.";
+                } else {
+                    $data[$parts[0]] = $parts[1];
+                    $dataLines[$parts[0]] = $at;
+                }
             } else {
-                $problems[] = "{$at}: unknown key '{$key}'; use Schema, Toy or License.";
+                $problems[] = "{$at}: unknown key '{$key}'; use Schema, Toy, License or Data.";
             }
+        }
+        // A Data line may come before its Toy line, so this waits for the whole file.
+        foreach ($dataLines as $slug => $at) {
+            if (!isset($toys[$slug])) $problems[] = "{$at}: Data names toy '{$slug}', which this pack does not have.";
         }
         if (!$schemaSeen) $problems[] = "pack.txt: missing 'Schema: " . self::SCHEMA . "' line.";
         if ($toyLines === 0) $problems[] = 'pack.txt: no toys; add a Toy line.';
 
-        return new self($path, array_values(array_unique($problems)), array_values($toys), $licenses, $external);
+        return new self($path, array_values(array_unique($problems)), array_values($toys), $licenses, $external, $data);
     }
 
     public function path(): string
@@ -143,6 +166,12 @@ final class ToyPack
     public function licenses(): array
     {
         return $this->licenses;
+    }
+
+    /** What the toy reads of the site ('thread'), or null: most toys read nothing. See {@see Support\ToyThread}. */
+    public function data(string $slug): ?string
+    {
+        return $this->data[$slug] ?? null;
     }
 
     /** @return list<string> Other sites a toy's HTML or CSS loads files from. They won't load offline. */

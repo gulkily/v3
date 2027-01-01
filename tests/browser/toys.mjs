@@ -270,6 +270,51 @@ try {
     await context.close();
   });
 
+  await check('a toy that reads a thread is given its replies as text, and plays without them', async () => {
+    const context = await browser.newContext({ serviceWorkers: 'block' });
+    const page = await context.newPage();
+    const open = async (slug) => {
+      await page.goto(`${base}/toys/${slug}/`);
+      const frame = await toyFrame(page);
+      await until(() => frame.evaluate(() => window.toyState !== undefined && document.readyState === 'complete').catch(() => false), 'toy document');
+      return frame;
+    };
+    const given = (frame) => frame.evaluate(() => window.toyData);
+    // Off: nothing is named on the page and nothing is given.
+    assert.equal(await page.goto(`${base}/toys/spinner/data.txt`).then((response) => response.status()), 404);
+    assert.equal(await given(await open('spinner')), undefined);
+
+    await start({ FORUM_TOY_DATA_ENABLED: 'true' });
+    assert.deepEqual(await given(await open('spinner')), [], 'no thread chosen yet');
+    assert.equal(await given(await open('probe')), undefined, 'a toy whose pack does not ask');
+
+    const hostile = 'line </script><script>window.broken = 1</script> \u2028 "\\ \\n é';
+    const reply = (id, minute, body) => writeFileSync(join(root, 'repository/records/posts', `${id}.txt`), `Post-ID: ${id}\nCreated-At: 2026-04-10T12:${minute}:00Z\nBoard-Tags: general\nThread-ID: root-001\nParent-ID: root-001\n\n${body}\n`);
+    reply('reply-data-1', 10, hostile); reply('reply-data-2', 11, '#thanks #toy-spinner');
+    chooseThread('data-spinner');
+    let frame = await open('spinner');
+    assert.deepEqual(await given(frame), ['Reply body.\nSecond line for context.', hostile]);
+    assert.equal(await frame.evaluate(() => window.broken), undefined);
+    assert.equal(await frame.evaluate(() => document.compatMode), 'CSS1Compat');
+    assert.deepEqual(await frame.locator('#lines li').allTextContents(), ['Reply body.\nSecond line for context.', hostile]);
+    assert.equal(await frame.evaluate(() => fetch('/toys/spinner/data.txt').then(() => 'reached', () => 'blocked')), 'blocked', 'the toy itself fetches nothing');
+
+    // A list that is late, missing or not a list: the toy plays, and is told there is none.
+    await page.route('**/toys/spinner/data.txt', (route) => setTimeout(() => route.continue().catch(() => {}), 8000));
+    const started = Date.now();
+    assert.equal(await given(await open('spinner')), null, 'a late list');
+    assert.ok(Date.now() - started < 7000, `waited ${Date.now() - started} ms`);
+    await page.unroute('**/toys/spinner/data.txt');
+    for (const answer of [{ status: 503, body: 'Toy-Data: 1\nno\n' }, { status: 200, contentType: 'text/html', body: '<!doctype html><title>Sign in</title>' }, { status: 200, body: '' }]) {
+      await page.route('**/toys/spinner/data.txt', (route) => route.fulfill(answer));
+      assert.equal(await given(await open('spinner')), null, JSON.stringify(answer));
+      await page.unroute('**/toys/spinner/data.txt');
+    }
+    assert.equal((await given(await open('spinner'))).length, 2);
+    await context.close();
+    await start();
+  });
+
   chooseThread('spinner'); chooseThread('probe');
   for (const guestKeys of ['true', 'false']) {
     await check(`write about a toy without leaving it (automatic guest keys ${guestKeys})`, async () => {
@@ -742,6 +787,52 @@ try {
     });
     await context.close();
   }
+
+  await check('a kept toy keeps the last list it was given, and loses it when turned off', async () => {
+    await start({ FORUM_TOY_DATA_ENABLED: 'true' });
+    chooseThread('data-spinner');
+    const context = await browser.newContext({ viewport: { width: 375, height: 667 } });
+    const page = await context.newPage();
+    const first = 'Reply body.\nSecond line for context.';
+    const given = async () => {
+      await page.goto(`${base}/toys/spinner/`);
+      const frame = await toyFrame(page);
+      await until(() => frame.evaluate(() => window.toyState !== undefined).catch(() => false), 'toy document');
+      return frame.evaluate(() => window.toyData);
+    };
+    const keptList = () => page.evaluate(async () => {
+      const kept = await (await caches.open(window.forumBrowserRuntime.offlineCachePrefix + 'toys')).match(new URL('/toys/spinner/data.txt', location.origin).href);
+      return kept ? kept.text() : null;
+    });
+    await page.goto(`${base}/threads/`);
+    // Saved with the toy, before the toy is ever opened.
+    await until(async () => (await keptList().catch(() => null))?.startsWith('Toy-Data: 1\n'), 'list kept with the toy');
+    await until(() => page.evaluate(async () => Boolean(await caches.match(new URL('/offline/missing/', location.origin).href, { ignoreVary: true }))), 'reader saved');
+    assert.ok((await given()).includes(first)); // other checks write in this thread too
+
+    // A reply written since: shown on the next visit, and that is the list kept.
+    writeFileSync(join(root, 'repository/records/posts/reply-data-late.txt'), 'Post-ID: reply-data-late\nCreated-At: 2026-04-10T12:30:00Z\nBoard-Tags: general\nThread-ID: root-001\nParent-ID: root-001\n\nWritten later.\n');
+    git('add', '.'); git('commit', '-qm', 'late');
+    await until(async () => (await given()).includes('Written later.'), 'the new reply');
+    await until(async () => (await keptList()).includes('\nWritten later.\n'), 'the new list kept');
+
+    await stop();
+    const offline = await given();
+    assert.ok(offline.includes(first), 'the kept list, with the server gone');
+    assert.ok(offline.includes('Written later.'));
+
+    await start({ FORUM_TOY_DATA_ENABLED: 'true' });
+    await page.goto(`${base}/toys/`); await page.locator('.toys-page [data-toy-state]').first().waitFor();
+    await page.locator('[data-toy-keep="spinner"]').uncheck();
+    await until(async () => (await page.locator('[data-toy="spinner"]').getAttribute('data-toy-state')) === 'off', 'off');
+    assert.equal(await keptList(), null, 'nothing of a toy turned off stays');
+    // Opened online while off: it plays with the list, and still nothing is kept.
+    assert.ok((await given()).includes(first)); // other checks write in this thread too
+    await page.waitForTimeout(500);
+    assert.equal(await keptList(), null);
+    await context.close();
+    await start();
+  });
 } finally {
   await browser.close();
   await stop();

@@ -565,7 +565,8 @@ async function keepAssets(urls) {
 // Toys (toy_packs): the Toys page, each toy's own page and the one document it runs, kept
 // together so a toy plays with no connection. A toy is saved by default; the ones the reader
 // turned off are listed under TOYS_OFF_KEY. A toy's page is stored after its document and the
-// page's assets, so a kept page always plays.
+// page's assets, so a kept page always plays. A toy that reads a thread (toy_data) has the last
+// list the site gave kept with it; the toy plays without one.
 const TOY_CACHE = CACHE_PREFIX + "toys";
 const TOYS_URL = "/toys/";
 const TOYS_OFF_KEY = "/__toys_off__";
@@ -574,6 +575,10 @@ const TOYS_ERROR_KEY = "/__toys_error__";
 const TOY_KEPT_AS = "X-V3-Toy-Kept-As";
 const TOYS_FRESH_MS = 5 * 60 * 1000;
 const TOY_FILE = /^\/assets\/toys\/([a-z][a-z0-9-]*)-[0-9a-f]{12}\/[a-z]+\.[a-z]+$/;
+const TOY_LIST = /^\/toys\/([a-z][a-z0-9-]*)\/data\.txt$/;
+const TOY_LIST_HEADER = "Toy-Data: 1";
+// Less than the toy page waits for its list (toys.js), so a kept list arrives in time.
+const TOY_LIST_LIMIT_MS = 2000;
 
 // "" for the Toys page, the toy's name for its own page, null for anything else.
 function toyAddress(url) {
@@ -608,8 +613,41 @@ function toyDocument(html) {
 }
 
 function listedToys(html) {
-  return [...html.matchAll(/ data-toy="([a-z][a-z0-9-]*)" data-toy-document="([^"]+)" data-toy-icon="([^"]+)" data-toy-thread="([^"]*)"/g)]
-    .map((match) => ({ slug: match[1], document: match[2], icon: match[3], thread: match[4] }));
+  return [...html.matchAll(/ data-toy="([a-z][a-z0-9-]*)" data-toy-document="([^"]+)" data-toy-icon="([^"]+)" data-toy-thread="([^"]*)"(?: data-toy-data="([^"]+)")?/g)]
+    .map((match) => ({ slug: match[1], document: match[2], icon: match[3], thread: match[4], list: match[5] || "" }));
+}
+
+// The list as the site answers it now, or null: a sign-in page, a wait page or an error is not a list.
+async function fetchToyList(address, signal) {
+  const response = await fetch(cacheKey(address), { credentials: "omit", cache: "no-store", signal });
+  if (!response.ok) return null;
+  const text = await response.text();
+  if (text.split("\n")[0] !== TOY_LIST_HEADER) return null;
+  return new Response(text, { status: 200, headers: { "Content-Type": response.headers.get("Content-Type") || "text/plain; charset=utf-8" } });
+}
+
+// Keeps the list only beside a kept toy, so turning a toy off leaves nothing of it.
+async function keepToyList(address, list) {
+  const cache = await toyCache();
+  const slug = (new URL(cacheKey(address)).pathname.match(TOY_LIST) || [])[1];
+  if (cache && slug && await cache.match(toyPageKey(slug))) await cache.put(cacheKey(address), list);
+}
+
+// The toy page asks for its list: the newest when the site answers soon, else the last one kept.
+async function toyList(event) {
+  const address = event.request.url;
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), TOY_LIST_LIMIT_MS);
+  let fresh = null;
+  try {
+    fresh = await fetchToyList(address, controller.signal);
+  } catch (error) { /* offline or slow */ }
+  clearTimeout(timer);
+  if (fresh) {
+    event.waitUntil(keepToyList(address, fresh.clone()).catch(() => {}));
+    return fresh;
+  }
+  return (await keptToyFile(cacheKey(address))) || new Response("", { status: 504, statusText: "No list" });
 }
 
 async function toysOff() {
@@ -652,7 +690,8 @@ async function forgetToy(cache, slug, current = null) {
     const url = new URL(request.url);
     const file = url.pathname.match(TOY_FILE);
     const document = file && file[1] === slug && url.pathname.endsWith("/toy.txt") && url.pathname !== current;
-    if (document || (current === null && toyAddress(url) === slug)) await cache.delete(request);
+    const list = (url.pathname.match(TOY_LIST) || [])[1] === slug;
+    if (document || (current === null && (toyAddress(url) === slug || list))) await cache.delete(request);
   }
 }
 
@@ -668,11 +707,28 @@ function toyWritingFiles(html) {
   return pageAssets((html.match(/<link itemprop="toy-writing" [^>]*>/g) || []).join(""));
 }
 
-// The page changes with the site's version and the toy's thread; the document only with the toy.
+// The newest list for a toy that reads a thread; none kept for a toy that doesn't (any more).
+// A list that can't be fetched now leaves the last one: the toy is saved all the same.
+async function saveToyList(cache, toy) {
+  if (!toy.list) {
+    for (const request of await cache.keys()) {
+      if ((new URL(request.url).pathname.match(TOY_LIST) || [])[1] === toy.slug) await cache.delete(request);
+    }
+    return;
+  }
+  const list = await fetchToyList(toy.list).catch(() => null);
+  if (list) await cache.put(cacheKey(toy.list), list);
+}
+
+// The page changes with the site's version, the toy's thread and whether it reads one; the
+// document only with the toy.
 async function saveToy(cache, toy, version) {
-  const as = version + " " + toy.document + " " + toy.thread;
+  const as = version + " " + toy.document + " " + toy.thread + (toy.list ? " " + toy.list : "");
   const kept = await keptToyPage(toy.slug);
-  if (kept && kept.headers.get(TOY_KEPT_AS) === as) return keepAssets(toyWritingFiles(await kept.text()));
+  if (kept && kept.headers.get(TOY_KEPT_AS) === as) {
+    await saveToyList(cache, toy);
+    return keepAssets(toyWritingFiles(await kept.text()));
+  }
   const page = await fetchOfflineResource(TOYS_URL + toy.slug + "/", "toy page");
   const html = await page.text();
   if (toyDocument(html) !== toy.document) throw new Error("The toy changed while it was being saved.");
@@ -683,6 +739,7 @@ async function saveToy(cache, toy, version) {
   headers.set(TOY_KEPT_AS, as);
   await cache.put(toyPageKey(toy.slug), new Response(html, { status: page.status, statusText: page.statusText, headers }));
   await forgetToy(cache, toy.slug, toy.document);
+  await saveToyList(cache, toy);
   await keepAssets(writing);
 }
 
@@ -719,7 +776,7 @@ async function keepToys(force) {
   const icons = new Set(toys.map((toy) => toy.icon));
   for (const request of await cache.keys()) {
     const url = new URL(request.url);
-    const slug = toyAddress(url) || (url.pathname.match(TOY_FILE) || [])[1];
+    const slug = toyAddress(url) || (url.pathname.match(TOY_FILE) || [])[1] || (url.pathname.match(TOY_LIST) || [])[1];
     if (slug && !toys.some((toy) => toy.slug === slug)) await cache.delete(request);
     else if (/\/icon\.[a-z]+$/.test(url.pathname) && !icons.has(url.pathname)) await cache.delete(request);
   }
@@ -1066,6 +1123,10 @@ self.addEventListener("fetch", (event) => {
   if (event.request.mode === "navigate") {
     const toys = event.request.method === "GET" && toyAddress(new URL(event.request.url)) === "";
     event.respondWith(toys ? networkFirstNavigation(event).then(withToyStates) : networkFirstNavigation(event));
+    return;
+  }
+  if (event.request.method === "GET" && TOY_LIST.test(new URL(event.request.url).pathname)) {
+    event.respondWith(toyList(event));
     return;
   }
   if (!cacheableRequest(event.request)) return;

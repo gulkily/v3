@@ -89,10 +89,12 @@
   font-size: inherit;
 }
 
-/* Together on one line, however narrow the row. */
+/* Together on one line where they fit; three links on a phone take a second line, no link is cut. */
 .toys-page .toy-links {
   display: flex;
-  gap: 1.1rem;
+  flex-wrap: wrap;
+  gap: 0 1.1rem;
+  min-width: 0;
   white-space: nowrap;
 }
 

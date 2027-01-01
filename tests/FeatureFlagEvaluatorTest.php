@@ -335,6 +335,7 @@ final class FeatureFlagEvaluatorTest
             FeatureFlagRegistry::THREE_TAPS_ENABLED,
             FeatureFlagRegistry::PACK_FONTS_ENABLED,
             FeatureFlagRegistry::TOYS_ENABLED,
+            FeatureFlagRegistry::TOY_DATA_ENABLED,
             FeatureFlagRegistry::PAGE_TIMING_ENABLED,
             FeatureFlagRegistry::PLEDGES_ENABLED,
             FeatureFlagRegistry::THREAD_PORT_ENABLED,

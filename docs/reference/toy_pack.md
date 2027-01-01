@@ -31,6 +31,7 @@ License: three.js r128 | MIT | vendor/three.LICENSE
 | `Schema` | yes | Always `toy-pack-v1`. |
 | `Toy` | one or more | `slug \| name \| entry file \| icon \| description`. The slug is the address, `/toys/<slug>/`: lowercase letters, digits and hyphens, starting with a letter, at most 40 characters. The entry file is an `.html` file, the icon a square `.png` or `.ico`. The description is one line on the Toys page. |
 | `License` | one per component | `what it covers \| licence \| licence file`. `./v3 toys check` prints the first two. The Toys page does not show licences. |
+| `Data` | at most one per toy | `toy slug \| thread`. The toy is given what people wrote in one thread that an operator chooses. See [Read what people wrote](#read-what-people-wrote). |
 
 Any mistake, an unknown key included, leaves the whole pack out.
 
@@ -53,6 +54,31 @@ parent.postMessage({ type: 'toy-state', state: JSON.stringify(everything) }, '*'
 ```
 
 Send it about once a second while something changes, and when the page is hidden; there is no later chance. At most 256 KB of text; more is ignored. An empty text clears it. After an update your toy gets the text its older version wrote, so put a version in it, and start fresh when you can't read it.
+
+### Read what people wrote
+
+A toy can show what people wrote on the site: the replies of one thread. Add a line to `pack.txt`, with the toy's name from its `Toy:` line:
+
+```
+Data: prayer-wheel | thread
+```
+
+The site then gives the toy a list before its own code runs.
+
+```js
+const texts = window.toyData;   // ['first reply', 'second reply'], oldest first
+                                // [] when nothing is there yet, null when the site gave none, undefined outside v3
+```
+
+- Keep your own content in the toy and use it when the list is `null`, `undefined` or empty. A site gives the list only when its operator turns on "Toys read a thread" (`FORUM_TOY_DATA_ENABLED`), and that is off until then.
+- Each item is the text of one reply. There are no names, dates or pictures. Show it as text (`textContent`), never as HTML.
+- An operator chooses the thread: Toys, "Start its content thread", or a reply `#toy-data-<name>` in a thread that exists. The newest such tag by an operator wins. The opening post is not an item; it says what the thread is for.
+- The list holds the newest 200 replies, each at most 2,000 characters, 256 KB in all. Retracted and hidden replies are left out, and so is a reply that is only tags.
+- On a members-only site the list is empty.
+- The toy gets the list once, when it opens. Offline it gets the last list this device was given.
+- A toy can't post. Readers write in the thread.
+
+`./v3 toys check` says which toys read a thread.
 
 ### Give a picture of itself
 
@@ -114,3 +140,5 @@ While a page is idle, the browser saves every toy the site lists. The Toys page 
 *— Revised by Claude · 2026-12-26 UTC · Model: claude-opus-5-6*
 
 *— Revised by Claude · 2026-12-27 UTC · Model: claude-opus-5-6*
+
+*— Revised by Claude · 2027-01-01 UTC · Model: claude-fable-5-2*

@@ -15,7 +15,7 @@
     <noscript><p>Needs JavaScript.</p></noscript>
     <ul class="tool-launcher-list">
 <?php foreach ($toys as $toy): ?>
-      <li class="tool-launcher-item" data-toy="<?= $e($toy['slug']) ?>" data-toy-document="<?= $e($toy['document']) ?>" data-toy-icon="<?= $e($toy['icon']) ?>" data-toy-thread="<?= $e($toy['thread']['id'] ?? '') ?>">
+      <li class="tool-launcher-item" data-toy="<?= $e($toy['slug']) ?>" data-toy-document="<?= $e($toy['document']) ?>" data-toy-icon="<?= $e($toy['icon']) ?>" data-toy-thread="<?= $e($toy['thread']['id'] ?? '') ?>"<?= $toy['dataAddress'] === null ? '' : ' data-toy-data="' . $e($toy['dataAddress']) . '"' ?>>
         <div class="toy-head">
           <img src="<?= $e($toy['icon']) ?>" alt="" width="56" height="56">
           <h2><a href="/toys/<?= $e($toy['slug']) ?>/" target="_top" tabindex="-1"><?= $e($toy['name']) ?></a></h2>
@@ -28,6 +28,9 @@
               <span class="toy-discuss"><a href="/threads/<?= $e(rawurlencode($toy['thread']['id'])) ?>" aria-label="Discuss <?= $e($toy['name']) ?>">Discuss<?= $toy['thread']['replies'] > 0 ? ' (' . $toy['thread']['replies'] . ')' : '' ?></a></span>
 <?php else: ?>
               <span class="toy-discuss toy-start"><a href="<?= $e($toy['startThread']) ?>" aria-label="Start a thread for <?= $e($toy['name']) ?>">Start its thread</a></span>
+<?php endif; ?>
+<?php if ($toy['startDataThread'] !== null): ?>
+              <span class="toy-discuss toy-start"><a href="<?= $e($toy['startDataThread']) ?>" aria-label="Start a content thread for <?= $e($toy['name']) ?>">Start its content thread</a></span>
 <?php endif; ?>
 <?php if ($toy['canUpdate']): ?>
               <span class="toy-update"<?= $toy['newest'] ? ' data-toy-newest' : '' ?>><button type="button" data-toy-update="<?= $e($toy['slug']) ?>" aria-label="Update <?= $e($toy['name']) ?>">Update</button></span>

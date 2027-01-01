@@ -35,6 +35,9 @@ foreach ($paths as $index => $path) {
         foreach ($pack->toys() as $toy) {
             $lines[] = 'Toy: ' . $toy['slug'] . ' | ' . $toy['name'] . ' | ' . $toy['entry'] . ' | ' . $toy['icon'] . ' | ' . $toy['description'];
             $lines[] = 'Size: ' . number_format(strlen($pack->document($toy['slug'])) / 1024) . ' KB';
+            if ($pack->data($toy['slug']) !== null) {
+                $lines[] = 'Reads: the replies of one thread; an operator chooses it with #' . \ForumRewrite\Support\ToyThread::dataLabel($toy['slug']);
+            }
             if ($pack->externalHosts($toy['slug']) !== []) {
                 $lines[] = 'Loads from: ' . implode(', ', $pack->externalHosts($toy['slug'])) . ' (not offline)';
             }

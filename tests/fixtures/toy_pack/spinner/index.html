@@ -1,4 +1,9 @@
 <!doctype html>
 <title>Spinner</title>
-<style>div { width: 80px; height: 80px; margin: 60px auto; background: teal; animation: turn 2s linear infinite; } @keyframes turn { to { transform: rotate(1turn); } }</style>
+<style>div { width: 80px; height: 80px; margin: 60px auto; background: teal; animation: turn 2s linear infinite; } @keyframes turn { to { transform: rotate(1turn); } } li { white-space: pre-wrap; }</style>
 <div></div>
+<ol id="lines"></ol>
+<script>
+// What people wrote in the thread the site chose for this toy. Outside v3, or with nothing given, none.
+for (const text of window.toyData || []) document.getElementById('lines').appendChild(document.createElement('li')).textContent = text;
+</script>

@@ -41,7 +41,7 @@ const pgp = globalThis.openpgp;
 const keys = await pgp.generateKey({ type: 'ecc', curve: 'ed25519', userIDs: [{ name: 'toy-operator' }], format: 'armored' });
 const fingerprint = (await pgp.readKey({ armoredKey: keys.publicKey })).getFingerprint();
 const env = { ...process.env, PRIVATE_MESSAGE_TEST_ROOT: root, FORUM_SECRETS_PATH: join(root, 'unused.php'), FORUM_SITE_ID: 'zenmemes',
-  FORUM_IMAGE_ROOT: join(root, 'images'), FORUM_APPROVED_MEMBERS_ONLY: 'false', FAST_SCORING_ENABLED: 'false', FORUM_TOYS_ENABLED: 'true',
+  FORUM_IMAGE_ROOT: join(root, 'images'), FORUM_APPROVED_MEMBERS_ONLY: 'false', FAST_SCORING_ENABLED: 'false', FORUM_TOYS_ENABLED: 'true', FORUM_TOY_DATA_ENABLED: 'true',
   FORUM_TOY_INSTALL_ROOT: install, FORUM_STATIC_HTML_ROOT: join(root, 'static'), FORUM_PUBLIC_ARTIFACT_ROOT: join(root, 'artifacts'),
   VISITOR_STATISTICS_DATABASE_PATH: join(root, 'visitors.sqlite3') };
 const fixture = spawnSync('php', [join(project, 'tests/Support/image_browser_fixture.php'), root], { input: JSON.stringify({ publicKey: keys.publicKey }), encoding: 'utf8', env });
@@ -190,15 +190,21 @@ try {
     for (const width of [375, 1280]) {
       await page.setViewportSize({ width, height: 720 });
       await page.goto(base + '/toys/');
-      const seen = await page.evaluate(() => {
-        const row = document.querySelector('[data-toy]');
+      // Every row: the fixture's spinner reads a thread, so its row also has "Start its content thread" (toy_data).
+      assert.equal(await page.locator('[data-toy="spinner"] .toy-start').count(), 2);
+      for (const slug of await page.locator('[data-toy]').evaluateAll((rows) => rows.map((row) => row.dataset.toy))) {
+      const seen = await page.evaluate((slug) => {
+        const row = document.querySelector(`[data-toy="${slug}"]`);
         const update = row.querySelector('[data-toy-update]');
         const style = getComputedStyle(update);
         const open = row.querySelector('.tool-launcher-button').getBoundingClientRect();
         return {
           link: style.borderTopWidth === '0px' && style.backgroundImage === 'none' && style.backgroundColor === 'rgba(0, 0, 0, 0)' && style.boxShadow === 'none' && style.outlineStyle === 'none' && style.textDecorationLine === 'underline',
           small: parseFloat(style.fontSize) < parseFloat(getComputedStyle(row.querySelector('h2')).fontSize) && update.getBoundingClientRect().width < open.width,
-          pair: Array.from(row.querySelectorAll('.toy-links a')).every((link) => getComputedStyle(link).color === style.color && Math.abs(link.getBoundingClientRect().top - update.getBoundingClientRect().top) < 2),
+          // Two links share a line with Update; a third may take a second line on a phone, whole.
+          pair: (() => { const links = Array.from(row.querySelectorAll('.toy-links a')); const box = row.querySelector('.toy-links').getBoundingClientRect();
+            return links.every((link) => getComputedStyle(link).color === style.color && link.getBoundingClientRect().right <= box.right + 1 && link.getBoundingClientRect().height < 60)
+              && (row.querySelector('.toy-links').children.length > 2 || links.every((link) => Math.abs(link.getBoundingClientRect().top - update.getBoundingClientRect().top) < 2)); })(),
           open: open.height >= 44 && open.width >= 80,
           // The name is a link that looks like its heading (toy_row_plain).
           name: (() => { const name = getComputedStyle(row.querySelector('h2 a')); return name.color === getComputedStyle(row.querySelector('h2')).color && name.textDecorationLine === 'none' && row.querySelector('h2 a').tabIndex === -1; })(),
@@ -206,8 +212,9 @@ try {
           column: (() => { const foot = row.querySelector('.toy-foot').getBoundingClientRect().left; return Math.abs(foot - row.querySelector('h2').getBoundingClientRect().left) < 2 || Math.abs(foot - row.querySelector('img').getBoundingClientRect().left) < 2; })(),
           fits: document.documentElement.scrollWidth <= innerWidth && row.scrollWidth <= row.clientWidth,
         };
-      });
-      if (!Object.values(seen).every(Boolean)) wrong.push(`${theme} ${width}: ${JSON.stringify(seen)}`);
+      }, slug);
+      if (!Object.values(seen).every(Boolean)) wrong.push(`${theme} ${width} ${slug}: ${JSON.stringify(seen)}`);
+      }
       await shot(page, `theme-${theme}-${width}`);
     }
   }

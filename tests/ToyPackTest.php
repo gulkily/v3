@@ -20,6 +20,8 @@ final class ToyPackTest
         assertSame(['slug' => 'spinner', 'name' => 'Spinner', 'entry' => 'spinner/index.html', 'icon' => 'icon.png', 'description' => 'A square that turns.'], $pack->toys()[1]);
         assertSame([['covers' => 'Everything here', 'licence' => 'CC0', 'file' => 'LICENSE.txt']], $pack->licenses());
         assertSame([], $pack->externalHosts('probe'));
+        assertSame('thread', $pack->data('spinner'), 'the spinner reads a thread');
+        assertSame(null, $pack->data('probe'), 'most toys read nothing');
         assertSame(null, $pack->commit());
     }
 
@@ -46,7 +48,7 @@ final class ToyPackTest
             "index.html line 2: 'missing.js' is not in the pack.",
             "index.html line 3: '../../../v3' is not in the pack.",
             "index.html line 4: '/assets/site.css' is not in the pack.",
-            "pack.txt line 5: unknown key 'Colour'; use Schema, Toy or License.",
+            "pack.txt line 5: unknown key 'Colour'; use Schema, Toy, License or Data.",
             "pack.txt line 6: licence file 'missing.txt' is not in the pack.",
             "pack.txt line 7: a Toy line is '<slug> | <name> | <entry>.html | <icon>.png | <one-line description>'.",
             "pack.txt line 8: expected 'Key: value' or a # comment.",
@@ -94,6 +96,19 @@ final class ToyPackTest
             assertSame(['fonts.example'], $pack->externalHosts('a'));
             assertSame((string) file_get_contents($root . '/a.html'), $pack->document('a'), 'nothing to carry, so nothing changes');
 
+            // What a toy reads of the site (toy_data): one optional line per toy, before or after its Toy line.
+            file_put_contents($root . '/pack.txt', "Schema: toy-pack-v1\nData: a | thread\nToy: a | A | a.html | icon.png | One.\n");
+            assertSame('thread', ToyPack::fromFolder($root)->data('a'));
+            assertSame([], ToyPack::fromFolder($root)->problems());
+            file_put_contents($root . '/pack.txt', "Schema: toy-pack-v1\nToy: a | A | a.html | icon.png | One.\nData: a | thread\nData: a | thread\nData: gone | thread\nData: a | everything\nData: a\n");
+            foreach ([
+                "pack.txt line 4: toy 'a' has two Data lines; a toy reads one thing.",
+                "pack.txt line 5: Data names toy 'gone', which this pack does not have.",
+                "pack.txt line 6: toy 'a' can read 'thread', not 'everything'.",
+                "pack.txt line 7: a Data line is '<toy slug> | thread'.",
+            ] as $expected) assertStringContains($expected, $problems());
+            file_put_contents($root . '/pack.txt', "Schema: toy-pack-v1\nToy: a | A | a.html | icon.png | One.\n");
+
             file_put_contents($root . '/big.js', str_repeat(' ', 13 * 1048576));
             file_put_contents($root . '/a.html', '<script src="big.js"></script>');
             assertStringContains("line 2: toy 'a' is 18 MB; a toy may be at most 16 MB.", $problems());
@@ -113,6 +128,8 @@ final class ToyPackTest
         assertStringContains('Toy: spinner | Spinner | spinner/index.html | icon.png | A square that turns.', $output);
         assertStringContains('Size: ', $output);
         assertStringContains('License: Everything here | CC0 | LICENSE.txt', $output);
+        assertStringContains('Reads: the replies of one thread; an operator chooses it with #toy-data-spinner', $output);
+        assertSame(1, substr_count($output, 'Reads: '), 'only the toy with a Data line');
         [$status, $output] = $run('check ' . escapeshellarg(self::BROKEN));
         assertSame(1, $status);
         assertStringContains("Problem: pack.txt line 5: unknown key 'Colour'", $output);
