@@ -105,6 +105,8 @@ Delivered as planned, with the two changes and the test fix above. The Toys page
 
 For the maintainer to weigh, not decided here: with the line gone, the site itself shows no licence or source link for a toy. Some licences ask for a notice with the copy that is served.
 
+2027-01-01, the maintainer's answer on the point above: "it's ok, i choose which toys for now." Settled for now: no licence on the page while he picks the toys himself.
+
 ## Final review
 
 The diff holds the files named under Approach, plus `tests/LocalAppSmokeTest.php` (the year fix), `docs/reference/toy_pack.md`, this record, its ledger, its debug log and the plans index. No class or attribute the worker or scripts read was renamed. No new component; the link look for Discuss and Update is `toy_row`'s, unchanged. `ToysPageController` no longer builds a value nothing reads.
