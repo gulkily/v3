@@ -4,7 +4,7 @@ Debug mode: enabled
 Effort study: railspike-effort / `v3/toy_data` ([ledger](../effort_ledger/toy_data.md)), standing enrollment P2
 Extended estimates: disabled
 **Cycle estimate: 0.45** (Option B)
-Status: Step 1 written 2027-01-01; awaiting approval
+Status: approved 2027-01-01 ("approved step 1"), Option B, with the assumed answers to the five open questions
 Feedback item: none found in `docs/feedback/items/` (searched "toy", "prayer", "site data")
 Epic: item 2 of the [prayer wheel in v3 checklist](https://github.com/gulkily/prayerwheel/blob/main/docs/plans/prayer_wheel_in_v3_checklist.md) in gulkily/prayerwheel; named in [toy packs Step 1](../toy_packs/toy_packs_step1_solution_assessment.md) as the later cycle `toy_data`
 
