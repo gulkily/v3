@@ -128,6 +128,7 @@ final class ToysPageController
                 'document' => $published['document'],
                 'icon' => $published['icon'],
                 'thread' => $this->thread($slug),
+                'dataAddress' => $this->readsThread($slug) ? self::dataAddress($slug) : null,
                 'startThread' => ToyThread::startAddress($slug, $toy['name']),
                 'canUpdate' => ActiveToyPacks::isInstalled($toy['pack']),
                 'newest' => !ToyInstaller::updateWaiting($toy['pack']),

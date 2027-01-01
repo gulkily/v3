@@ -15,7 +15,7 @@
     <noscript><p>Needs JavaScript.</p></noscript>
     <ul class="tool-launcher-list">
 <?php foreach ($toys as $toy): ?>
-      <li class="tool-launcher-item" data-toy="<?= $e($toy['slug']) ?>" data-toy-document="<?= $e($toy['document']) ?>" data-toy-icon="<?= $e($toy['icon']) ?>" data-toy-thread="<?= $e($toy['thread']['id'] ?? '') ?>">
+      <li class="tool-launcher-item" data-toy="<?= $e($toy['slug']) ?>" data-toy-document="<?= $e($toy['document']) ?>" data-toy-icon="<?= $e($toy['icon']) ?>" data-toy-thread="<?= $e($toy['thread']['id'] ?? '') ?>"<?= $toy['dataAddress'] === null ? '' : ' data-toy-data="' . $e($toy['dataAddress']) . '"' ?>>
         <div class="toy-head">
           <img src="<?= $e($toy['icon']) ?>" alt="" width="56" height="56">
           <h2><a href="/toys/<?= $e($toy['slug']) ?>/" target="_top" tabindex="-1"><?= $e($toy['name']) ?></a></h2>
