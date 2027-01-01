@@ -65,6 +65,8 @@ try {
   if(entry==='inline') {
    // The mocked VisualViewport does not resize browser hit testing. Use native
    // keyboard link activation here; inline_reply_link.mjs covers real clicks.
+   // Reply now sits in the post's closed "…" menu: open it so the link can take focus.
+   await page.locator('[data-inline-reply-link]').first().evaluate(el=>{for(let d=el.closest('details');d;d=d.parentElement?.closest('details'))d.open=true;});
    await page.locator('[data-inline-reply-link]').first().focus();
    await page.keyboard.press('Enter');
    await page.waitForFunction(()=>document.querySelector('[data-phone-reply]').classList.contains('reply-viewport-active'));
@@ -123,8 +125,8 @@ try {
   let started;const pending=new Promise(resolve=>{started=resolve;});let requests=0;
   await page.route('**/api/prepare_reply',async route=>{requests++;started();await gate;await route.continue();});
   try {
-   await failed.locator('button').evaluate(el=>el.click());await pending;
-   await failed.locator('button').evaluate(el=>el.click());
+   await failed.locator(':scope > button').evaluate(el=>el.click());await pending;
+   await failed.locator(':scope > button').evaluate(el=>el.click());
    await page.waitForTimeout(100);assert.equal(requests,1);
   } finally {release();}
   await page.waitForFunction(()=>!document.querySelector('[data-reply-state="failed"]'));

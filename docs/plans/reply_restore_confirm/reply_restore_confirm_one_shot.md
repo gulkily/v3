@@ -7,7 +7,7 @@ Extended estimates: enabled (no alternatives or work units, so only the cycle es
 
 **Cycle estimate: 0.05**
 
-Status: planned. Next: implement, verify, open a PR.
+Status: implemented; PR open. Next: merge and deploy, on the maintainer's word; then check on zenmemes.com.
 
 ## Request and authorization
 
@@ -57,7 +57,7 @@ Excluded: the wording of "Not confirmed. Check and retry.", removing accepted re
 
 ## Concepts touched
 
-Reply continuation: changed (restore now reconciles). No inventory entry found to update; checked at closeout.
+Reply continuation: changed (restore now reconciles). `docs/concepts/` has no entry that names it, so none was edited.
 
 ## Completion conditions
 
@@ -68,10 +68,48 @@ Send a reply, lose the server's answer, reopen the thread: one post, no second c
 `tests/browser/reply_continuation.mjs` in Chrome, with the lost-response case changed to expect no Retry and new cases for the server read and the failed read. Smoke set. Full suite not run. The maintainer's exact condition (window closed mid-request on his device) is replayed as a lost finalize answer plus reload, not on his device.
 
 Starting revision: `b6157c8` (`main`); branch `fix/reply-restore-confirm`.
-Planning commit: pending.
+Planning commit: `6eb3fd2`.
 
 ## Study history
 
 2027-01-01T08:05Z; scope v1; reference R1. Claude, single exposed rater. Intake **0.05**.
+
+*— Claude · 2027-01-01 UTC · Model: claude-fable-5-2*
+
+- Closeout: retrospective scope assessment **0.08**; the three stale browser tests were not in the intake. Maintainer judgment pending.
+
+## Execution history
+
+2027-01-01, all on branch `fix/reply-restore-confirm`:
+
+- `reply_continuation.js`, `render`: a saved reply that is not accepted and whose prepared post ID is on the page is recorded as accepted and gets no card. Its stored image, if any, is cleared as on a normal accept.
+- `reply_continuation.js`, `transmit` and `deliver`: a check-only mode. It reads the server and returns without sending when the post is absent. A failed check leaves the saved reply untouched. The card says "Checking…" and hides Retry while it runs.
+- `reply_continuation.js`, restore loop: each restored reply that has a prepared ID and is not accepted runs the check once.
+- `browser_signing.js`, `confirm`: a 10-second limit, "Checking this reply took too long. Retry."
+- `tests/browser/reply_continuation.mjs`: the two lost-answer cases now expect no card and no Retry after reload. New cases: window closed while the server answers (the reported case), a page that does not show the post yet, and an unreachable server.
+- Discovery: when a page closes mid-request, its script sometimes still runs and saves the reply as `failed` with "Failed to fetch"; sometimes it does not and the reply stays `pending`. Both restore the same way now. The maintainer saw the `pending` form.
+- Corrections to tests that already failed on `b6157c8`, fixed here under the project rule:
+  - `reply_continuation.mjs`, `reply_viewport_flow.mjs`, `reply_compose_focus.mjs`: `[data-reply-state="failed"] button` matched both Copy (added by reply_retry_details) and Retry. They now select the card's own button.
+  - `reply_compose_focus.mjs`: expected one `summary` in the composer; it has three since Options and the location help arrived. It now checks that no other disclosure is present.
+  - `reply_viewport_flow.mjs`: focused the Reply link inside the closed post menu. It opens the menu first.
+
+Enhancement requests: none.
+
+## Verification
+
+- Chrome: `reply_continuation.mjs`, `reply_full_card.mjs`, `reply_compose_focus.mjs`, `reply_viewport_flow.mjs` pass. The closed-window case ends with one post, no card, no "Not confirmed", zero repeat finalize requests.
+- `./v3 test --smoke`: 543 run, 543 passed.
+- Reported condition: replayed as a lost finalize answer plus reload in headless Chrome. Not replayed on the maintainer's device or on zenmemes.com.
+- Not checked: Firefox, WebKit, a physical phone, a real pre-built (high-traffic) page, two tabs checking the same restored reply. Full suite not run.
+
+## Outcome
+
+Delivered as planned. Left as they were: the "Not confirmed. Check and retry." wording, the raw "Failed to fetch" a closing page can save, accepted replies staying in browser storage.
+
+## Final review
+
+Diff read: five files under `public/assets/` and `tests/browser/` plus this cycle's records. One recovery path, no duplicate of Retry's logic. No storage, schema or flag change.
+
+Commits: planning `6eb3fd2`; completion pending (reported in the PR). Not merged, not deployed.
 
 *— Claude · 2027-01-01 UTC · Model: claude-fable-5-2*

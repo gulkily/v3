@@ -82,7 +82,9 @@ try {
    const body=composer.locator('textarea[name="body"]');
    const actions=composer.locator('.compose-form-actions');
    assert.equal(await composer.locator('textarea').count(),1);
-   assert.equal(await composer.locator('summary').count(),1,'only the secondary-action menu summary remains');
+   assert.equal(await composer.locator('.compose-action-menu > summary').count(),1);
+   // The composer has since gained the Options disclosure and the location help; no other disclosure belongs here.
+   assert.equal(await composer.locator('summary').evaluateAll(els=>els.filter(e=>!e.closest('.compose-action-menu, .compose-options, .post-location-why')).length),0,'no legacy reply disclosure remains');
    assert.equal(await page.locator('[data-inline-reply-trigger]').count(),0);
    await page.evaluate(()=>{
     window.editor=document.querySelector('[data-inline-reply-compose] textarea');window.focusEvents=[];window.scrollCalls=0;window.focusCalls=0;
@@ -128,7 +130,7 @@ try {
  await page.locator('[data-reply-state="failed"]').waitFor();
  assert.equal(await body.inputValue(),'');
  assert.match(await page.locator('[data-reply-state="failed"]').textContent(),/One inline reply after retry/);
- await page.locator('[data-reply-state="failed"] button').click();
+ await page.locator('[data-reply-state="failed"] > button').click();
  await page.locator('[data-reply-state="accepted"]').waitFor();
  assert.equal(await page.locator('.post-card').filter({hasText:'One inline reply after retry'}).count(),1);
  const noJs=await browser.newContext({javaScriptEnabled:false});const fallback=await noJs.newPage();await fallback.goto(threadUrl);
