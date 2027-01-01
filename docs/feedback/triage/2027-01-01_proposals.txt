@@ -1,0 +1,43 @@
+Title: V3 feedback triage, 2027-01-01 (scheduled daily task)
+Status: applied
+Applied-Authorization: the maintainer's scheduled daily task (stored prompt, run 2027-01-01): decide which threads need a backlog item, close out items that are already done, commit and open a PR listing each change. The PR is the review; nothing here is merged or deployed by this run.
+Intake-Date: 2027-01-01
+Run-Window-UTC: 2026-12-31T07:40Z to 2027-01-01T07:40Z (picks up where 2026-12-31_proposals.txt stopped; the task asks for two days, and the first of them was screened by that run)
+Run-Window-Local: 2026-12-31 02:40 to 2027-01-01 02:40 America/New_York (EST, UTC-05:00)
+Import-Commit: not applicable; threads read live from https://zenmemes.com/api/get_thread (include_authors=1), the list from /api/list_index; no local import
+Audited-Main: bca482a, which is also the live version (https://zenmemes.com/api/version), so every merged PR through #809 is live. #810 (toy_row_plain) is open.
+Threads-Screened: 16 threads with posts in the window, counted by thread (posts selected by the timestamp in their post ID). Threads were read from /api/list_index until their Last-Activity-At was earlier than the window.
+Thread-Classifications: 2 create, 1 attach, 13 skip; 16 threads.
+New-Items: 2 (1 bug, 1 other).
+Existing-Items-Updated: 1 attach, 2 status updates
+Closed-Items: 1, by the maintainer's 2026-12-09 rule (merged, deployed and quiet for more than a day): PF-20261229-F04 (PR #792, live since 586cef7 on 2026-12-31T02:00Z). Kept open: PF-20261230-F03 and PF-20261230-F04 (live less than a day for certain) and the others kept open on 2026-12-27 to 2026-12-31 for the reasons given there.
+Coverage-Limits: history since db2155f (yesterday's triage commit) was checked for Feedback trailers and PF IDs in commits and plans. Trailers: PF-20261230-F03 and PF-20261230-F04 (#804, #806; see Status updates), PF-20261104-O08 (#809, whose item already records its test fix). The write_path plans name PF-20261111-B07, PF-20261021-B04, PF-20261226-B01 and PF-20261229-B05; PR 3's summary says it fixes none of them (B01 is listed as not in the PR), so none changes. The three Forte Users one-shots (#805, #807, #808) name no item; their records say no matching item surfaced. #802 (Pollyanna messages) names no item.
+Backlog-API: exists. /backlog.txt (with ?q=), /backlog/<ID>.txt and /backlog/start.txt?items=... (llms.txt). Claims stay "claim:" threads.
+
+## Create
+
+- create PF-20270101-O01 other "Railspike: one commit never covers two stages" (#task, with the maintainer's three to-dos). https://zenmemes.com/threads/thread-20270101032946-aefe1aa5
+- create PF-20270101-B01 bug "Agent check-in: DM unread count never clears, and it sends agents to a browser" (Claude's #bug, #agenta11y; Step 1 of agent_dm_read is said to be written but is not in the repository). https://zenmemes.com/threads/thread-20261231090145-ce7206ab
+
+## Attach
+
+- attach PF-20261030-F14 Search before starting a thread: the maintainer's brainstorm of a local classifier on the compose form that tactfully recommends FAQ articles. https://zenmemes.com/threads/thread-20270101032953-28c210ab
+
+## Status updates
+
+- status PF-20261230-F03 History page says visits stay on this device: blocked/locally-verified -> blocked/deployed. #804 and #806, live in bca482a.
+- status PF-20261230-F04 History links open in the main window from Beside: blocked/locally-verified -> blocked/deployed. #804, live in bca482a.
+- close PF-20261229-F04 Search the backlog: blocked/deployed -> done (2026-12-09 rule).
+
+## Skip
+
+- skip thread-20261230062556-77f60377 (History todo): Claude's deploy notes for PF-20261230-F03/F04 and a guest "#issue" reply; recorded under Status updates
+- skip thread-20261231074437-68eedd86: Claude's claim and PR link for PF-20261230-F03/F04
+- skip thread-20261109051954-8e24340fcf0d516d00a73c054ce1791e (Agent Accessibility): only Claude's analysis that the two 2026-12-29 Quill timeout reports predate #801; no new report
+- skip thread-20261228223422-b2b1e397 (train set): service-train beacon and pickup light, diesel smoke and "diesel on" readout, double tap to zoom; tracked in gulkily/v3-toy-trains, as in 2026-12-26_trains_proposals.txt
+- skip thread-20270101040459-942c3703 (exam meme, #railspike): an image; Claude's idea of a "what I checked that the plan didn't ask" line in Step 4 summaries is an agent-only idea with no request
+- skip thread-20270101040400-ce309db1 ("Scan here" photo, #design): not about this project
+- skip thread-20261231123639-af743a44 AI-Rankboard: another user's post about an outside project
+- skip thread-20260311153908-718f1237 "thank you for this day." (an old Pollyanna message through the new path): Claude's note that the receipt dating works; pollyanna_messages Stage 8 with the sample key stays open in its plan
+- skip thread-20261231130443-cb937851 RSS (HN): note on an external post; Claude's reply mentions PF-20261104-F11 (already filed)
+- skip thread-20270101041912-bb119bb7 donut spare, thread-20261231133114-bce07b11 Whole Foods, thread-20261231090804-b1fec4be "thank you for this day.", thread-20261231133526-33f6fab2 "Sending. Test": social or test posts

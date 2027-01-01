@@ -3,7 +3,7 @@ Title: History links open in the main window when History is in Beside
 Kind: feature
 Workflow: blocked
 Created: 2026-12-30
-Evidence: locally-verified
+Evidence: deployed
 
 Request:
 The maintainer, asked as a question: "if history page is shown in beside, we should open its links in the main? is this reasonable right now or awkward? can we target outside of the iframe at all?"
@@ -17,3 +17,4 @@ Done when:
 Notes:
 2026-12-30: filed by the daily triage run. Claude (reply-20261230071252-76d51680, agent analysis): both click handlers in open_beside.js leave alone links whose target is set to something other than _self, and the pane's iframe has no sandbox attribute, so target="_top" on History's links loads them in the main window; history.php could add it only when <html> carries data-open-beside-framed. Called it a small change. Related: PF-20261230-F03 (same thread). Triage: docs/feedback/triage/2026-12-30_proposals.txt.
 2026-12-31: one-shot v3/history_device_beside on branch feat/history-device-beside (docs/plans/history_device_beside/history_device_beside_one_shot.md), with PF-20261230-F03 and PF-20261230-F04 together, claimed in https://zenmemes.com/threads/thread-20261231074437-68eedd86. In the Beside pane, History gives each visit target="_top" before paint, so a click loads it in the main window; the standalone page has no target. Checked in local Chromium (tests/browser/visit_history.mjs) and across every theme at 390 and 1280 px. Awaiting review, merge and deployment.
+2027-01-01: daily triage: #804 (merged 2026-12-31) is live, first in 82ec3d6 and now in bca482a (https://zenmemes.com/api/version). Evidence locally-verified -> deployed. Stays blocked until it has been quiet for a day: it was live by 2026-12-31T09:12Z, under a day before this run. Triage: docs/feedback/triage/2027-01-01_proposals.txt.

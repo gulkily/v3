@@ -16,9 +16,11 @@ Sources:
 - https://zenmemes.com/posts/reply-20261018030142-7f96c1a6
 - https://zenmemes.com/threads/thread-20261210035110-0471a5b1
 - https://zenmemes.com/posts/reply-20261210063855-aaffa44c
+- https://zenmemes.com/threads/thread-20270101032953-28c210ab
 
 Notes:
 Status in the October 30 summary: Open — resolution not verified
 Catalogued in docs/plans/zenmemes_meta_feedback_2026-10-30_summary.md as row F14; that summary is a local snapshot review and its request wording is preserved here.
 Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only; impact awaits the maintainer): effort 0.6, impact 0.15. Big idea, unclear payoff.
 2026-12-10: attach: the maintainer shared Microsoft Q&A's duplicate-question guidance (#meta), which shows related questions while the question is typed. Claude (reply-20261210063855-aaffa44c): v3 finds related threads only after posting; /search could back an "Already discussed?" list under the subject field. Triage: docs/feedback/triage/2026-12-10_proposals.txt.
+2027-01-01: attach: the maintainer, "just a brainstorm": "if i were hosting the nevillegoddard community, i would want to put a local classifier on the compose form that would tactfully recommend faq articles?" Same outcome (point a writer at what already answers them while they compose), with FAQ articles as the target. Claude (reply-20270101041234-45272980, agent analysis): Fastmod's LocalMetaModel.php is a naive Bayes classifier on the instance's own labels; per-article word counts could ship to the compose page and score the draft in the browser, shown as a "Maybe related:" line that never holds back Post. Triage: docs/feedback/triage/2027-01-01_proposals.txt.
