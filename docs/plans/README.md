@@ -1088,3 +1088,4 @@ and repair its navigation and affected references. See the
 
 - [Reply Retry details](reply_retry_details/reply_retry_details_one_shot.md)
 - [Forte Users: key history link once](forte_user_key_link/forte_user_key_link_one_shot.md) — one-shot: the user preview shows "Account key history" once, inside the padded body.
+- [Restored reply checks the server first](reply_restore_confirm/reply_restore_confirm_one_shot.md) — one-shot: a reply whose answer was lost when the window closed no longer comes back as "Not confirmed" under its own post.

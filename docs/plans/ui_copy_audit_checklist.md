@@ -1075,3 +1075,8 @@ Verification: focused server tests and Chromium page flows are recorded by stage
 
 - [x] After Post, a toy's write panel closes and shows nothing. "Posted. See it", "Preparing signed reply…", "Posting signed reply…" and "Saved on this device, not sent. It will be sent when you're back online. Outbox" are gone from it. The maintainer: "i don't need to see any technical details, only that it's on its way". Another oververbosity data point. A note under the write button says "On its way" for four seconds; "Saved. Not sent yet." with no connection; "Not sent. Outbox" when the post was refused.
 - Verification: `tests/browser/toys.mjs`, with the train set added; the three notes looked at at 375 px. See [record](toy_send_close/toy_send_close_one_shot.md).
+
+## Restored reply checks the server — January 1, 2027
+
+- [x] A reply whose answer was lost no longer comes back as "Not confirmed. Check and retry." under its own post. While the page checks the server the card says "Checking…", the word the message conversation already uses. One new failure line: "Checking this reply took too long. Retry."
+- Verification: `tests/browser/reply_continuation.mjs`. See [record](reply_restore_confirm/reply_restore_confirm_one_shot.md).

@@ -50,6 +50,15 @@
     function render(item) {
       if (views.has(item.id)) { views.get(item.id).update(item); return views.get(item.id); }
       if (item.result && document.getElementById('post-' + item.result.postId)) return null;
+      // The answer to a send can be lost (window closed, reload). A post on the
+      // page with the prepared ID is that reply: record it and draw no card.
+      const preparedId = item.state !== 'accepted' && item.delivery?.prepared?.postId;
+      if (preparedId && document.getElementById('post-' + preparedId)) {
+        item.result = {postId:preparedId}; item.state = 'accepted'; item.error = '';
+        try { save(item); } catch { /* The next visit finds the post again. */ }
+        if (item.hasImage) void attachmentStore(item.id, undefined, true).catch(() => {});
+        return null;
+      }
       let card = api.card({pendingId:item.id, parentId:item.fields.parent_id, body:item.fields.body, status:'Posting…'});
       card.classList.add('reply-operation-placeholder');
       card.dataset.replyOperation = item.id;
@@ -61,6 +70,7 @@
       const flowAnchor = anchor.previousElementSibling?.hasAttribute('data-reply-flow-spacer') ? anchor.previousElementSibling : anchor;
       flowAnchor.before(card);
       let running = false;
+      let checking = false;
       let preview;
       let rendering = false;
       let rendered = false;
@@ -171,14 +181,15 @@
           card.classList.remove('pending-reply-card');
           void hydrate();
         } else {
-          status.textContent = running ? 'Posting…' : item.error || 'Not confirmed. Check and retry.';
+          status.textContent = running ? (checking ? 'Checking…' : 'Posting…') : item.error || 'Not confirmed. Check and retry.';
         }
       }
-      async function transmit() {
+      async function transmit(checkOnly) {
         // A second tab must reload the winning operation while holding the same lock.
         item = load(item.id) || item;
         if (item.state === 'accepted') { update(item); return; }
         const confirmed = item.delivery && await api.confirm(item.delivery);
+        if (checkOnly && !confirmed) return;
         let attachment;
         if (item.hasImage && !confirmed) {
           attachment = unsavedImages.get(item.id) || await attachmentStore(item.id);
@@ -216,20 +227,23 @@
         update(item);
         if (item.hasImage) void attachmentStore(item.id, undefined, true).catch(() => {});
       }
-      async function deliver() {
+      // checkOnly reads the server and never sends: a restored reply whose answer was lost settles without Retry.
+      async function deliver(checkOnly = false) {
         if (running) return;
-        running = true; update(item);
+        running = true; checking = checkOnly; update(item);
         try {
           if (!navigator.locks) throw new Error('Safe reply recovery requires browser locks. Keep this reply and retry in a supported browser.');
           await navigator.locks.request(prefix + item.id, async () => {
-            try { await transmit(); }
+            try { await transmit(checkOnly); }
             catch (error) {
+              // A failed check leaves the saved reply as it was; Retry reports the error.
+              if (checkOnly) return;
               item.state = 'failed'; item.error = error.message;
               try { save(item); } catch (storageError) { item.error += ' ' + storageError.message; }
             }
           });
-        } catch (error) { item.error = error.message; item.state = 'failed'; }
-        finally { running = false; update(item); }
+        } catch (error) { if (!checkOnly) { item.error = error.message; item.state = 'failed'; } }
+        finally { running = false; checking = false; update(item); }
       }
       // Retrying an older item must not blur/collapse the active composer
       // between pointer down and click, or move a newer draft out of view.
@@ -238,12 +252,15 @@
       const view = {get card() { return card; }, update, deliver}; views.set(item.id, view); update(item);
       return view;
     }
-    // Restoring never silently submits. The user can check/retry each retained item.
+    // Restoring never silently submits. A prepared item is checked against the server; the user can retry the rest.
     try {
       Object.keys(localStorage).filter(key => key.startsWith(prefix)).map(key => {
         try { return JSON.parse(localStorage.getItem(key)); } catch { return null; }
       })
-        .filter(matches).sort((a,b) => a.createdAt - b.createdAt).forEach(render);
+        .filter(matches).sort((a,b) => a.createdAt - b.createdAt).forEach(item => {
+          const view = render(item);
+          if (view && item.state !== 'accepted' && item.delivery) void view.deliver(true);
+        });
     } catch { /* The original form remains usable; Send reports storage failure. */ }
     window.addEventListener('storage', event => {
       if (!event.key?.startsWith(prefix) || !event.newValue) return;

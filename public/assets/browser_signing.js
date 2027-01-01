@@ -4638,10 +4638,18 @@
         },
         bindPost: post => window.ForumThreadReactions?.bindWithin(post),
         confirm: async function (delivery) {
-          const response = await fetch('/api/get_post?post_id=' + encodeURIComponent(delivery.prepared.postId), {credentials:'same-origin', cache:'no-store'});
-          if (response.status === 404) return false;
-          if (!response.ok) throw new Error("Unable to check this reply. Retry when the connection is available.");
-          const text = await response.text();
+          const controller = new AbortController();
+          const timer = setTimeout(() => controller.abort(), 10000);
+          let text;
+          try {
+            const response = await fetch('/api/get_post?post_id=' + encodeURIComponent(delivery.prepared.postId), {credentials:'same-origin', cache:'no-store', signal:controller.signal});
+            if (response.status === 404) return false;
+            if (!response.ok) throw new Error("Unable to check this reply. Retry when the connection is available.");
+            text = await response.text();
+          } catch (error) {
+            if (controller.signal.aborted) throw new Error("Checking this reply took too long. Retry.");
+            throw error;
+          } finally { clearTimeout(timer); }
           if (!text.includes('Post-ID: ' + delivery.prepared.postId + '\n') || !text.includes('Thread-ID: ' + delivery.fields.thread_id + '\n') || text.slice(text.indexOf('\n\n') + 2).trimEnd() !== delivery.prepared.canonicalRecord.slice(delivery.prepared.canonicalRecord.indexOf('\n\n') + 2).trimEnd()) {
             throw new Error("The saved reply does not match its server record. Keep this page open and contact the operator.");
           }

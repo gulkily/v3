@@ -93,21 +93,71 @@ try {
  await page.route('**/api/create_prepared_post',async route=>{await route.fetch();await route.abort();},{times:1});
  await body.fill('  Lost-response reply \n');await form.locator('.compose-form-actions > button').click();
  await page.locator('[data-reply-state="failed"]').waitFor();
- await body.fill('Draft through reload');await page.reload();
- const restored=page.locator('[data-reply-state="failed"]');await restored.waitFor();
- assert.equal(await body.inputValue(),'Draft through reload');
  let repeatFinalize=0;await page.route('**/api/create_prepared_post',route=>{repeatFinalize++;return route.continue();});
- await restored.getByRole('button',{name:'Retry',exact:true}).click();
- await page.waitForFunction(()=>!document.querySelector('[data-reply-state="failed"]'));
+ await body.fill('Draft through reload');await page.reload();
+ // The reloaded page shows the post, so the saved reply is recorded as accepted and no card or Retry is drawn.
+ await page.locator('.post-card').filter({hasText:'Lost-response reply'}).first().waitFor();
+ assert.equal(await page.locator('[data-reply-operation]').count(),0,'a reply already on the page restores no card');
+ assert.equal(await page.locator('.post-card').filter({hasText:'Lost-response reply'}).count(),1);
  assert.equal(repeatFinalize,0,'known accepted operation reconciles without finalizing');
  assert.equal(await body.inputValue(),'Draft through reload');
- await page.reload();assert.equal(await page.locator('.post-card').filter({hasText:'Lost-response reply'}).count(),1);
+ const savedStates=text=>page.evaluate(text=>Object.keys(localStorage).filter(k=>k.startsWith('forum-reply-continuation:')).map(k=>JSON.parse(localStorage.getItem(k))).filter(i=>i.fields.body.includes(text)).map(i=>i.state),text);
+ assert.deepEqual(await savedStates('Lost-response reply'),['accepted']);
+ await body.fill('');
+ // The reported case: the window closes while the server is answering. The saved reply is still pending.
+ const staleHtml=await (await context.request.get(threadUrl)).text();
+ await page.unroute('**/api/create_prepared_post');
+ let reached;const accepted=new Promise(resolve=>reached=resolve);
+ await page.route('**/api/create_prepared_post',async route=>{await route.fetch();reached();},{times:1});
+ await body.fill('Closed-window reply');await form.locator('.compose-form-actions > button').click();
+ await accepted;
+ assert.deepEqual(await savedStates('Closed-window reply'),['pending']);
+ await page.route('**/api/create_prepared_post',route=>{repeatFinalize++;return route.continue();});
+ await page.reload();
+ await page.locator('.post-card').filter({hasText:'Closed-window reply'}).first().waitFor();
+ assert.equal(await page.locator('[data-reply-operation]').count(),0,'a pending reply already on the page restores no card');
+ assert.equal(await page.getByText('Not confirmed. Check and retry.').count(),0);
+ assert.deepEqual(await savedStates('Closed-window reply'),['accepted']);
+ // A page that does not show the post yet (pre-built copy): the card checks the server and settles without Retry.
+ const staleOnce=()=>page.route(threadUrl,route=>route.request().isNavigationRequest()?route.fulfill({status:200,contentType:'text/html; charset=utf-8',body:staleHtml}):route.continue(),{times:1});
+ const sendLost=async text=>{
+  let lost;const gone=new Promise(resolve=>lost=resolve);
+  await page.route('**/api/create_prepared_post',async route=>{await route.fetch();lost();},{times:1});
+  await body.fill(text);await form.locator('.compose-form-actions > button').click();await gone;
+ };
+ await sendLost('Stale-page reply');
+ let releaseCheck;const checkHeld=new Promise(resolve=>releaseCheck=resolve);
+ await page.route('**/api/get_post?**',async route=>{await checkHeld;await route.continue();},{times:1});
+ await staleOnce();await page.reload();
+ const checkingCard=page.locator('[data-reply-operation]').filter({hasText:'Stale-page reply'});
+ await checkingCard.getByText('Checking…',{exact:true}).waitFor();
+ assert.equal(await checkingCard.getByRole('button',{name:'Retry',exact:true}).isVisible(),false,'no Retry while checking');
+ releaseCheck();
+ await page.waitForFunction(()=>[...document.querySelectorAll('[data-reply-rendered="1"]')].some(el=>el.textContent.includes('Stale-page reply')));
+ assert.equal(await page.getByText('Not confirmed. Check and retry.').count(),0);
+ assert.deepEqual(await savedStates('Stale-page reply'),['accepted']);
+ // The check fails (server unreachable): the saved reply stays as it was, with Retry, and Retry reconciles.
+ await sendLost('Unreachable-check reply');
+ const refuseCheck=route=>route.abort();await page.route('**/api/get_post?**',refuseCheck);
+ await staleOnce();await page.reload();
+ // The closing page may or may not have recorded the lost answer as a failure; either way the reply is not accepted.
+ const unchecked=page.locator('[data-reply-operation][aria-busy="false"]:not([data-reply-state="accepted"])').filter({hasText:'Unreachable-check reply'});
+ await unchecked.getByRole('button',{name:'Retry',exact:true}).waitFor();
+ assert.notDeepEqual(await savedStates('Unreachable-check reply'),['accepted']);
+ await page.unroute('**/api/get_post?**',refuseCheck);
+ await unchecked.getByRole('button',{name:'Retry',exact:true}).click();
+ await page.waitForFunction(()=>[...document.querySelectorAll('[data-reply-rendered="1"]')].some(el=>el.textContent.includes('Unreachable-check reply')));
+ assert.equal(repeatFinalize,0,'restored replies never finalize again');
+ await page.reload();
+ for(const text of ['Lost-response reply','Closed-window reply','Stale-page reply','Unreachable-check reply'])assert.equal(await page.locator('.post-card').filter({hasText:text}).count(),1,text);
+ assert.equal(await page.locator('[data-reply-operation]').count(),0);
+ await page.unroute('**/api/create_prepared_post');
  // Two tabs recover the same not-yet-prepared operation under a shared lock.
  await page.route('**/api/prepare_reply',route=>route.abort(),{times:1});
  await body.fill('Two-tab recovered reply');await form.locator('.compose-form-actions > button').click();await page.locator('[data-reply-state="failed"]').waitFor();
  const second=await context.newPage();await second.goto(threadUrl);
- const secondRetry=second.locator('[data-reply-state="failed"] button');await secondRetry.waitFor();
- await Promise.all([page.locator('[data-reply-state="failed"] button').evaluate(el=>el.click()),secondRetry.evaluate(el=>el.click())]);
+ const secondRetry=second.locator('[data-reply-state="failed"] > button');await secondRetry.waitFor();
+ await Promise.all([page.locator('[data-reply-state="failed"] > button').evaluate(el=>el.click()),secondRetry.evaluate(el=>el.click())]);
  await page.locator('[data-reply-state="accepted"]').waitFor();await second.close();
  await page.reload();assert.equal(await page.locator('.post-card').filter({hasText:'Two-tab recovered reply'}).count(),1);
  await body.fill('Next draft survives retry');
@@ -121,10 +171,10 @@ try {
  const tokenPath=join(root,'prepared-posts',expired.delivery.prepared.prepareToken+'.json');
  const token=JSON.parse(readFileSync(tokenPath,'utf8'));token.expires_at='2000-01-01T00:00:00Z';await writeFile(tokenPath,JSON.stringify(token));
  const expiryFailures=[];page.on('requestfailed',r=>expiryFailures.push({url:r.url(),error:r.failure()?.errorText}));
- await page.locator('[data-reply-state="failed"] button').click();
+ await page.locator('[data-reply-state="failed"] > button').click();
  try { await page.getByText('Reply preparation expired. Retry to prepare it again.',{exact:true}).waitFor(); }
  catch(error) { console.error('Expiry recovery state:',await page.locator('[data-reply-operation]').allTextContents(),expiryFailures);throw error; }
- await page.locator('[data-reply-state="failed"] button').click();await page.locator('[data-reply-state="accepted"]').waitFor();
+ await page.locator('[data-reply-state="failed"] > button').click();await page.locator('[data-reply-state="accepted"]').waitFor();
  await page.reload();assert.equal(await page.locator('.post-card').filter({hasText:'Expired preparation recovery'}).count(),1);
  await body.fill('Next draft survives retry');
  // Storage errors leave the original editable copy intact.
@@ -159,9 +209,10 @@ try {
  await form.locator('.image-upload-preview img').waitFor();await body.fill('Image lost response');
  await form.locator('.compose-form-actions > button').click();await page.locator('[data-reply-state="failed"]').waitFor();
  await body.fill('Image recovery newer draft');await page.reload();
- await page.locator('[data-reply-state="failed"] img').waitFor();
- await page.locator('[data-reply-state="failed"] button').click();
- await page.waitForFunction(()=>!document.querySelector('[data-reply-state="failed"]'));
+ // The reloaded page shows the image reply, so it restores no card and needs no Retry.
+ await page.locator('.post-card').filter({hasText:'Image lost response'}).first().waitFor();
+ assert.equal(await page.locator('[data-reply-state="failed"]').count(),0);
+ assert.deepEqual(await savedStates('Image lost response'),['accepted']);
  assert.equal(await body.inputValue(),'Image recovery newer draft');
  await page.reload();assert.equal(await page.locator('.post-card').filter({hasText:'Image lost response'}).count(),1);
  assert.equal(await page.locator('.post-card').filter({hasText:'Captured image 0'}).locator('.post-image img').count(),1);
@@ -176,7 +227,7 @@ try {
  assert.match(await page.locator('[data-reply-state="failed"]').textContent(),/Keep this page open/);
  await body.fill('Draft after image storage failure');
  await page.evaluate(()=>{IDBFactory.prototype.open=oldIdbOpen;});
- await page.locator('[data-reply-state="failed"] button').click();await page.locator('[data-reply-state="accepted"]').waitFor();
+ await page.locator('[data-reply-state="failed"] > button').click();await page.locator('[data-reply-state="accepted"]').waitFor();
  assert.equal(await body.inputValue(),'Draft after image storage failure');
  // An identity change after preparation cannot sign a captured reply as another author.
  let preparedReady,releasePrepared;
@@ -190,7 +241,7 @@ try {
  assert.match(await page.locator('[data-reply-state="failed"]').textContent(),/identity changed/i);
  await body.fill('Draft survives identity recovery');
  await page.evaluate(({keys,fingerprint})=>{localStorage.setItem('forum_pki_public_key',keys.publicKey);localStorage.setItem('forum_pki_private_key',keys.privateKey);localStorage.setItem('forum_pki_fingerprint',fingerprint);},{keys,fingerprint});
- await page.locator('[data-reply-state="failed"] button').click();await page.waitForFunction(()=>!document.querySelector('[data-reply-state="failed"]'));
+ await page.locator('[data-reply-state="failed"] > button').click();await page.waitForFunction(()=>!document.querySelector('[data-reply-state="failed"]'));
  assert.equal(await body.inputValue(),'Draft survives identity recovery');
  // Dedicated entry retains its parent and allows consecutive sends in place.
  const threadId=new URL(threadUrl).pathname.split('/').pop();
