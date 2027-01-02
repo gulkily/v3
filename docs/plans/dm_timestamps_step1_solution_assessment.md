@@ -4,7 +4,7 @@ Debug mode: enabled
 Effort study: railspike-effort / `v3/dm_timestamps` ([ledger](./effort_ledger/dm_timestamps.md)), standing enrollment P2
 Extended estimates: enabled
 **Cycle estimate: 0.18**
-Status: awaiting approval (revision 1, 2027-01-02: A+B, one setting)
+Status: awaiting approval (revision 1, 2027-01-02: A+B, one setting; open questions answered; mockup requested)
 Feedback item: none found for this request in `docs/feedback/items/`. Related: PF-20261111-F57 (Keep and show all of a post's times, untriaged; about posts, not messages).
 
 # Step 1: Solution Assessment — DM timestamps
@@ -104,8 +104,8 @@ This is a complete vertical slice: tap the clock in a conversation, see a time o
 ## Open questions
 
 1. "Is the toggle a row in Preferences, or a button in the conversation?" Answered 2027-01-02: both, on one setting.
-2. "Does a run of messages from one sender show a time on each message, or one time for the run?" Recommended: each message.
-3. "Does the toggle show for everyone, or only in the advanced layer?" Recommended: everyone.
+2. "Does a run of messages from one sender show a time on each message, or one time for the run?" Answered 2027-01-02: each message.
+3. "Does the toggle show for everyone, or only in the advanced layer?" Answered 2027-01-02: everyone.
 
 ## Risks
 
