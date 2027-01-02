@@ -33,3 +33,23 @@ Branch: `feat/dm-timestamps`, from `origin/main` at `cde0109`. Planning commits 
   - Cached pages: the flag changes only a script in the layout and rows drawn per request on Preferences and the conversation page; neither is a pre-built static page.
 
 *— Claude · 2027-01-02 UTC · Model: claude-fable-5-2*
+
+## Stage 2 - On shows the time of day on every message
+
+**Original estimate: 0.06**
+**Retrospective stage work: 0.06**
+
+- Changes:
+  - `message_time.js`: `clock(node, value)` writes the time of day; the full date and time stay in `title` and `aria-label`.
+  - `private_message_item.php`: the one `<time>` moved from the hidden header to after the message text. Reading order is sender, text, time.
+  - `private_message_conversation.js`: the transcript pass calls `clock` when the root element has `data-message-times`, and `render` otherwise (flag off: as before).
+  - `private_message_conversation.css`: the time is read out always and drawn only with `data-message-times="on"` (or on a tapped message, for Stage 3).
+- Verification:
+  - `CHROMIUM_PATH=/usr/bin/google-chrome node tests/browser/private_message_redesign.mjs /tmp/shots gloss`: passed at 390 px and 1280 px. New assertions: default value `tap` with no time drawn and four times read out; after saving `on` and reloading, the root value is `on` before scripts run, four times are drawn, each is a time of day, and the page does not overflow.
+  - Screenshots looked at for both widths.
+  - `./v3 test --smoke PrivateMessagePageControllerTest PrivateMessageListTest PrivateMessageReleaseIsolationTest PrivateMessageComposerTest`: 553 run, 553 passed.
+- Notes:
+  - Time placement (Step 3 risk): the time ends the message's line when the text and the time fit in the bubble (85% of the column). Otherwise it takes a short line of its own at the lower right. At 390 px most one-line messages over about 30 characters get the extra line.
+  - On a message that cannot be read, the time sits under Details and Retry.
+
+*— Claude · 2027-01-02 UTC · Model: claude-fable-5-2*

@@ -342,7 +342,8 @@
         transcript.insertBefore(divider, card);
       }
       card.classList.toggle('is-grouped', sender === lastSender && day === lastDate);
-      window.ForumMessageTime.render(card.querySelector('time'), card.dataset.createdAt);
+      // Message times (dm_timestamps): with the feature on, a message shows the time of day only.
+      window.ForumMessageTime[document.documentElement.hasAttribute('data-message-times') ? 'clock' : 'render'](card.querySelector('time'), card.dataset.createdAt);
       lastDate = day;
       lastSender = sender;
     });

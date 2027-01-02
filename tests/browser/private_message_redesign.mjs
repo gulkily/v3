@@ -179,6 +179,27 @@ try {
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${label}: no page overflow`);
     if (shots) await page.screenshot({ path: join(shots, `conversation-${theme}-${width}.png`), fullPage: true });
 
+    // Message times (dm_timestamps): On tap by default, with no time drawn; On draws the time of day on every message.
+    const settled = () => page.waitForFunction(() => document.querySelector('[data-mailbox="conversation"]').dataset.privateMessageReaderSettled === '1');
+    const timesKey = await page.evaluate(() => window.forumBrowserRuntime.messageTimesStorageKey);
+    const drawnTimes = () => page.locator('[data-private-message-id] time').evaluateAll(nodes => nodes.filter(node => node.getBoundingClientRect().width > 2).map(node => node.textContent));
+    const timesMode = () => page.evaluate(() => document.documentElement.dataset.messageTimes);
+    assert.equal(await timesMode(), 'tap', `${label}: times show on tap until chosen otherwise`);
+    assert.deepEqual(await drawnTimes(), [], `${label}: no time drawn before a tap`);
+    assert.equal(await page.locator('[data-private-message-id] time[aria-label]').count(), 4, `${label}: every time is still read out`);
+    await page.evaluate(key => localStorage.setItem(key, 'on'), timesKey);
+    await page.reload();
+    assert.equal(await timesMode(), 'on', `${label}: the saved value is on the root element before scripts run`);
+    await settled();
+    const onTimes = await drawnTimes();
+    assert.equal(onTimes.length, 4, `${label}: On draws a time on every message`);
+    for (const text of onTimes) assert.match(text, /^\d{1,2}[:.]\d{2}/, `${label}: time of day, not a date: ${text}`);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${label}: no page overflow with times on`);
+    if (shots) await page.screenshot({ path: join(shots, `times-on-${theme}-${width}.png`), fullPage: true });
+    await page.evaluate(key => localStorage.removeItem(key), timesKey);
+    await page.reload();
+    await settled();
+
     // Sending, then refused: the bubble is faded while sending and keeps its text with Not sent · Retry.
     let releaseSend;
     const held = new Promise(resolve => { releaseSend = resolve; });

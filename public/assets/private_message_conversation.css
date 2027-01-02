@@ -27,7 +27,41 @@
   font: .75rem/1.2 var(--ui-font);
   color: var(--ink-soft);
 }
-.private-message time { margin-left: auto; }
+/* Message times (dm_timestamps). The time is read out always and drawn only when Message times is On
+   (or, with On tap, on a tapped message). Drawn, it ends the message's last line when it fits there,
+   and otherwise takes a short line of its own. The root attribute is set before paint (layout.php). */
+.private-message .private-message-time {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+:root[data-message-times="on"] .private-conversation .private-message,
+:root[data-message-times="tap"] .private-conversation .private-message.is-time-shown {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 .5rem;
+}
+:root[data-message-times="on"] .private-conversation .private-message > :not(pre, time),
+:root[data-message-times="tap"] .private-conversation .private-message.is-time-shown > :not(pre, time) { flex: 0 0 100%; }
+:root[data-message-times="on"] .private-conversation .private-message > pre,
+:root[data-message-times="tap"] .private-conversation .private-message.is-time-shown > pre { flex: 0 1 auto; min-width: 0; }
+:root[data-message-times="on"] .private-conversation .private-message-time,
+:root[data-message-times="tap"] .private-conversation .is-time-shown .private-message-time {
+  position: static;
+  width: auto;
+  height: auto;
+  overflow: visible;
+  clip-path: none;
+  /* After Details, Retry and a send status when those show; beside the text when they don't. */
+  order: 1;
+  margin-left: auto;
+  font: .75rem/1.2 var(--ui-font);
+  color: var(--ink-soft);
+}
 .private-message [data-role="private-message-plaintext"] {
   margin: 0;
   padding: 0;
