@@ -2,7 +2,7 @@
 
 | Stable cycle ID | Status | Scope / reference / protocol | Projected total | Canonical checkpoints | Parent / acceptance |
 | --- | --- | --- | --- | --- | --- |
-| `v3/offline_images` | Built; PR open; iPhone check pending | v3 / R1 / P2 | 0.80 (Step 3 revision 1) | [Step 1](../offline_images/offline_images_step1_solution_assessment.md#effort-snapshot) · [Step 2](../offline_images/offline_images_step2_feature_description.md#effort-snapshot) · [Step 3](../offline_images/offline_images_step3_development_plan.md#effort-snapshot) · [Step 4](../offline_images/offline_images_step4_implementation_summary.md#effort-closeout) | None; maintainer judgment pending |
+| `v3/offline_images` | Built; PR #820 open; iPhone check pending | v3 / R1 / P2 | 0.80 (Step 3 revision 1) | [Step 1](../offline_images/offline_images_step1_solution_assessment.md#effort-snapshot) · [Step 2](../offline_images/offline_images_step2_feature_description.md#effort-snapshot) · [Step 3](../offline_images/offline_images_step3_development_plan.md#effort-snapshot) · [Step 4](../offline_images/offline_images_step4_implementation_summary.md#effort-closeout) | None; maintainer judgment pending |
 
 2027-01-02 — Step 1. Intake and handoff **0.55** for Option A (B 0.70, C 0.30, D 0.30; alternatives, not summed). Single exposed Claude rater; repository and production image sizes inspected before rating. Measured time unknown.
 

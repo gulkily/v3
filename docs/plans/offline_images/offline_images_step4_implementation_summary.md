@@ -4,7 +4,7 @@ Debug mode: enabled
 Effort study: railspike-effort / `v3/offline_images` ([ledger](../effort_ledger/offline_images.md)), standing enrollment P2
 Extended estimates: enabled
 **Cycle estimate: 0.80**
-Status: built on branch `feat/offline-images` (from `main` at `139af93`); PR open; next permitted action: maintainer review, deploy, and the iPhone check
+Status: built on branch `feat/offline-images` (from `main` at `139af93`); PR #820 open; next permitted action: maintainer review, deploy, and the iPhone check
 Step 3: approved 2027-01-02 as revision 1, commit `139af93`.
 Feedback item: PF-20261111-F14 (Better offline image presentation).
 
