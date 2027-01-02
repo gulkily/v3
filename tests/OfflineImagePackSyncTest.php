@@ -119,20 +119,29 @@ final class OfflineImagePackSyncTest
         mkdir($base . '/repository', 0700, true);
         $flag = \ForumRewrite\Support\FeatureFlags\FeatureFlagRegistry::OFFLINE_IMAGES_ENABLED;
         $old = getenv($flag);
+        $oldImages = getenv('FORUM_IMAGE_CONTENT_ENABLED');
         try {
             // The default image root is beside the repository, as on a real instance.
             $store = new ImageStore($base . '/repository');
             $packs = new OfflineImagePacks($store);
             $archive = $this->archive($base, [1 => $this->store($base, $store, 1)]);
             putenv($flag);
+            putenv('FORUM_IMAGE_CONTENT_ENABLED=true');
             assertSame('added 1, waiting 0, set aside 0, failed 0', OfflineImagePackSync::afterArchive($archive, $base . '/repository', dirname(__DIR__)));
             assertSame(1, $packs->newest());
             putenv($flag . '=false');
             assertSame('off', OfflineImagePackSync::afterArchive($archive, $base . '/repository', dirname(__DIR__)));
             assertSame(0, $packs->newest());
             assertSame(false, $packs->started());
+            // With image attachments off, the site shows no images, so no pack is kept either.
+            putenv($flag);
+            assertSame('added 1, waiting 0, set aside 0, failed 0', OfflineImagePackSync::afterArchive($archive, $base . '/repository', dirname(__DIR__)));
+            putenv('FORUM_IMAGE_CONTENT_ENABLED=false');
+            assertSame('off', OfflineImagePackSync::afterArchive($archive, $base . '/repository', dirname(__DIR__)));
+            assertSame(0, $packs->newest());
         } finally {
             $old === false ? putenv($flag) : putenv($flag . '=' . $old);
+            $oldImages === false ? putenv('FORUM_IMAGE_CONTENT_ENABLED') : putenv('FORUM_IMAGE_CONTENT_ENABLED=' . $oldImages);
             $this->removeTree($base);
         }
     }

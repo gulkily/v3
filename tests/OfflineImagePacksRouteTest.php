@@ -22,6 +22,7 @@ final class OfflineImagePacksRouteTest
     {
         [$application, $root] = $this->environment();
         $packs = new OfflineImagePacks(new ImageStore($root), 400);
+        putenv('FORUM_IMAGE_CONTENT_ENABLED=true');
         try {
             // No packs yet.
             $this->render($application, '/offline/images/newest.pack');
@@ -59,7 +60,13 @@ final class OfflineImagePacksRouteTest
             putenv(self::FLAG . '=false');
             $this->render($application, '/offline/images/1.pack');
             assertSame(404, http_response_code());
+            // Image attachments off: no pack either.
+            putenv(self::FLAG);
+            putenv('FORUM_IMAGE_CONTENT_ENABLED=false');
+            $this->render($application, '/offline/images/1.pack');
+            assertSame(404, http_response_code());
         } finally {
+            putenv('FORUM_IMAGE_CONTENT_ENABLED');
             putenv(self::FLAG);
             TestViewerSession::reset();
         }
@@ -71,6 +78,7 @@ final class OfflineImagePacksRouteTest
         $packs = new OfflineImagePacks(new ImageStore($root));
         try {
             $packs->add($this->reference('a'), $this->copy($root, 'a'));
+            putenv('FORUM_IMAGE_CONTENT_ENABLED=true');
             putenv('FORUM_APPROVED_MEMBERS_ONLY=true');
 
             TestViewerSession::signedOut();
@@ -82,6 +90,7 @@ final class OfflineImagePacksRouteTest
             assertSame($packs->read(1), $this->render($application, '/offline/images/1.pack'));
             assertSame(200, http_response_code());
         } finally {
+            putenv('FORUM_IMAGE_CONTENT_ENABLED');
             putenv('FORUM_APPROVED_MEMBERS_ONLY');
             TestViewerSession::reset();
         }

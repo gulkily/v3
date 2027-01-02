@@ -4,7 +4,7 @@ Debug mode: enabled
 Effort study: railspike-effort / `v3/offline_images` ([ledger](../effort_ledger/offline_images.md)), standing enrollment P2
 Extended estimates: enabled
 **Cycle estimate: 0.80**
-Status: in progress on branch `feat/offline-images` (from `main` at `139af93`)
+Status: built on branch `feat/offline-images` (from `main` at `139af93`); PR open; next permitted action: maintainer review, deploy, and the iPhone check
 Step 3: approved 2027-01-02 as revision 1, commit `139af93`.
 Feedback item: PF-20261111-F14 (Better offline image presentation).
 
@@ -158,5 +158,65 @@ Step 4 entry · 2027-01-02 UTC · Claude (single, exposed) · **0.80** reaffirme
   - A card whose thread's first image is not on the device shows no thumbnail, even if a later image in the thread is saved. This matches the online rule (first image only).
   - Not checked: the other themes (Chicago, Midnight, Ochre, Bubblegum, Spearmint, Engagify, Underground). The rules use only layout properties, and `.thread-row__thumb` keeps each theme's own border.
 - Estimate details: original scope as Step 3 Stage 7; no revision.
+
+*— Claude · 2027-01-02 UTC · Model: claude-fable-5-2*
+
+## Stage 8 - Status, documents, and acceptance
+
+**Original estimate: 0.10**
+**Retrospective: 0.12** (the iPhone replay is still pending)
+
+- Changes:
+  - `public/assets/offline_health.js`: Offline Reading lists "Saved images" (count and size) and, after a failure, "Last image download" with the reason, in the archive section.
+  - `FeatureFlagRegistry.php`: the flag now needs **Image attachments** (`requiresEnabledFlag: IMAGE_CONTENT_ENABLED`), and sits in the AUTHORING group beside the other image flags.
+  - New `docs/concepts/offline_image_packs.md`. Updated `image_serving.md` (the offline app now keeps images; a removal blanks the pack copy), `recent_conversation.md` (thumbnails offline), `feature_flags.md`.
+  - `docs/feedback/items/PF-20261111-F14.txt`: `in-progress`, `locally-verified`; `docs/feedback/README.md` regenerated. `docs/plans/README.md`: one index line.
+- Verification:
+  - `node tests/browser/offline_images.mjs`: 14 ok, including the two Offline Reading lines (the failure named, then the count and size with no failure). Passed.
+  - `./v3 test --smoke` plus `OfflineImagePacksTest OfflineImagePackSyncTest OfflineImagePacksRouteTest ImageContentTest ImageServingTest NextPagePrefetchTest OfflineSnapshotPresentationTest OfflineRecentTest FeatureFlagEvaluatorTest OfflineSnapshotPublisherTest PublicOfflineSnapshotBuilderTest MembersOfflineSnapshotTest MissingImageBackupTest OfflineNavigationWorkerTest`: 633 run, 633 passed. Passed.
+  - The 34 test classes that read `FeatureFlagRegistry`, after the flag moved: 691 run, 691 passed. Passed.
+  - `./v3 feedback check`: 0 problems. `git diff --check`: clean. Passed.
+  - The full suite was not run (project rule).
+  - **Pending: the maintainer's iPhone SE replay.** Not run; it needs a deploy. Steps: open zenmemes.com online with the app on the home screen, wait for the refresh, turn on airplane mode, open a recent thread with an image, open the Board. Then the storage-cleared case: remove the site's data, open online, and confirm that the images return. A Chromium pass does not replace this.
+- Notes:
+  - Different from the plan: the flag is in AUTHORING, not EXPERIENCE. `FeatureFlagsBehaviorTest` requires a flag that needs another flag to sit beside it. With Image attachments off the site shows no images, so the offline app must keep none; the dependency gives that without a second check.
+  - Image attachments is off by default on a new instance, so Offline images does nothing there until attachments are on. zenmemes.com has attachments on.
+  - Final diff review: 29 files. No read-model or archive schema change; no new dependency; no render definition edited; the only new CSS is three `.thread-card--thumb` rules.
+- Estimate details: original scope as Step 3 Stage 8; retrospective is higher because of the flag dependency found in the final review.
+
+*— Claude · 2027-01-02 UTC · Model: claude-fable-5-2*
+
+## Closeout
+
+Unverified, first:
+
+- **The maintainer's iPhone SE, app on the home screen, airplane mode.** Pending; needs a deploy. This is the release condition. It includes the case where Safari has cleared the site's data.
+- The time of the first pack step on DreamHost (up to 20 tiles in one archive publish). Not measured.
+- True parallel writes to a pack from two processes. The lock is tested in one process only.
+- Themes other than Gloss, Gloss Dark and Word 97. Not looked at.
+- The full test suite. Not run (project rule).
+
+Completion Contract:
+
+- Normal entry and end-to-end outcome: passed in Chromium (`tests/browser/offline_images.mjs`): a first visit, then no connection, a thread shows its image, and the Board and Recent show a thumbnail. Pending on the iPhone.
+- Required recovery: passed in Chromium: a cut-off answer changes nothing; a bad entry is named on Offline Reading and the pack is downloaded again; packs made again are detected by their size.
+- Deployment: no schema change and no rebuild. The first archive publish after the deploy makes the first pack.
+- Release condition: not met until the iPhone check is recorded.
+
+Changes from the approved Step 3, all recorded in the stages above:
+
+- The hook is in `PublicOfflineSnapshotBuilder::build`, not `OfflineSnapshotPublisher::publish` (Stage 2).
+- The first run takes the newest 96 images, not "the newest that fit in one pack" (Stage 2).
+- The place is the query value `?from=`, not the `Range` header (Stage 4).
+- The thumbnail is on the offline Board's cards; the offline Board has no list rows (Stage 7).
+- The flag is in AUTHORING and needs Image attachments (Stage 8).
+
+Baseline failures found on `main` at `139af93` and fixed in this cycle: `ImageContentTest::testBackupInventoriesAndRejectsMissingOrMismatchedPairs` (Stage 3); `NextPagePrefetchTest::testShippedLimits` and `::testNoStorePagesAreNotKeptAndOnlyTheNewestFourStay` (Stage 5).
+
+Commits: planning `59bd19e` (Step 1 approved), `530c837` (Step 2 approved), `139af93` (Step 3 approved, revision 1). Stages: one commit each, `feat(offline_images stage N)`.
+
+## Effort closeout
+
+`v3/offline_images` · Step 4 closeout · 2027-01-02 UTC · Claude (single, exposed) · retrospective **0.90** for the delivered scope (Step 3 projection 0.80). The difference: three baseline test fixes, the skip list for older images, request counting in the browser test, and the flag dependency. Stage retrospectives are stage work and are not summed. Maintainer comfortable-fit judgment: pending. Measured time: unknown.
 
 *— Claude · 2027-01-02 UTC · Model: claude-fable-5-2*

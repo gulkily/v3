@@ -48,6 +48,7 @@ final class OfflineImagePackSync
             }
             $images = new ImageStore($repositoryRoot);
             $packs = new OfflineImagePacks($images);
+            // The flag needs Image attachments on: with attachments off the site shows no images, so the offline app must not either.
             if (!FeatureFlagEvaluator::forApplication($repositoryRoot, $projectRoot)->isEnabled(FeatureFlagRegistry::OFFLINE_IMAGES_ENABLED)) {
                 $packs->removeAll();
                 return 'off';

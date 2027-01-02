@@ -199,12 +199,29 @@ try {
     assert.match(String(broken.error), /bad entry/);
     assert.deepEqual(broken.names, [], 'the images of that pack are dropped');
     assert.equal(broken.place, 0);
+    // Offline Reading names the failure.
+    const health = await context.newPage();
+    await health.goto(on.base + '/offline/'); await health.waitForLoadState('load');
+    const row = (label) => health.locator('[data-role="offline-archive-checks"] tr', { has: health.locator('th', { hasText: label }) });
+    await until(() => row('Last image download').count().then((n) => n > 0), 'failure listed', 20000);
+    assert.match(await row('Last image download').locator('td').innerText(), /bad entry/);
+    assert.match(await row('Saved images').locator('td').innerText(), /^0 images; /);
+    await health.close();
     fixture('truncate', good);
     const requests = await asked(() => refresh(page));
     assert.deepEqual(requests, ['/offline/images/1.pack?from=0']);
     const held = await device(page);
     assert.deepEqual(held.names, before.names);
     assert.equal(held.error, null);
+    // Offline Reading shows how many images are saved, and no failure.
+    const after = await context.newPage();
+    await after.goto(on.base + '/offline/'); await after.waitForLoadState('load');
+    const saved = after.locator('[data-role="offline-archive-checks"] tr', { has: after.locator('th', { hasText: 'Saved images' }) });
+    await until(() => saved.count().then((n) => n > 0), 'saved images listed', 20000);
+    assert.match(await saved.locator('td').innerText(), new RegExp('^' + before.names.length + ' images; [0-9.]+ [KM]i?B'));
+    assert.equal(await after.locator('[data-role="offline-archive-checks"] tr th', { hasText: 'Last image download' }).count(), 0);
+    if (process.env.SCREENSHOTS) await after.screenshot({ path: join(process.env.SCREENSHOTS, 'offline-reading.png'), fullPage: true });
+    await after.close();
   });
 
   let fifth;

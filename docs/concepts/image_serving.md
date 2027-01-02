@@ -5,7 +5,7 @@ Scenario: a member attaches a photo. The browser shrinks it to at most 2048px an
 
 A served image is sent with `Cache-Control: private, max-age=31536000, immutable`, so a browser keeps it for a year: the name is the hash of the bytes, so an address can never show anything else. Error answers are never kept. A failed image request is tried once more after two seconds by `image_retry.js`; without JavaScript there is no retry.
 
-Removing a post's image removes the original, every copy and any published file at once, and no page names it afterwards. A browser that already loaded it may still show it from its own store until it lets go; a server cannot recall one file from a browser. The offline web app keeps no images.
+Removing a post's image removes the original, every copy and any published file at once, blanks its copy in the [offline image packs](offline_image_packs.md), and no page names it afterwards. A browser that already loaded it may still show it from its own store until it lets go; a server cannot recall one file from a browser. The offline web app keeps a small copy of recent images, from the [offline image packs](offline_image_packs.md); a removal reaches a device at its next refresh.
 
 Direct serving is a choice for public boards (`FORUM_IMAGE_DIRECT_SERVING_ENABLED`, off by default, in Tools under Authored content). With it on, an image the application has served is also copied to `public/.published-images`, and the rules shipped in `public/.htaccess` let Apache answer the next request for that address without starting the application. The trade is that such an address works for anyone who has it, without the application's access checks. So nothing is published on a members-only board or with image attachments off, and the folder is emptied by the application's next request once the flag goes off or the board becomes members-only. To turn it on: deploy, switch the flag on, load a page with images twice, and check from outside that an image's second answer carries the one-year header and no `Set-Cookie` or other application headers. If the host will not serve the folder, images keep coming from the application and nothing breaks. A document root other than the checkout's `public/` needs `FORUM_PUBLISHED_IMAGE_ROOT`.
 
@@ -14,3 +14,4 @@ Sources: [serving and headers](../../src/ForumRewrite/Http/ImageController.php),
 Related: [media embed](media_embed.md) posters are a separate, disposable cache served with the same one-year header, not stored images. [Zen strip](zen_strip.md) shows the featured meme over a tiny blurred stand-in built into the page.
 
 *— Claude · 2026-11-22 UTC · Model: claude-fable-5-2*
+*— Revised by Claude · 2027-01-02 UTC · Model: claude-fable-5-2*
