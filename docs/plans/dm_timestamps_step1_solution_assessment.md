@@ -3,8 +3,8 @@
 Debug mode: enabled
 Effort study: railspike-effort / `v3/dm_timestamps` ([ledger](./effort_ledger/dm_timestamps.md)), standing enrollment P2
 Extended estimates: enabled
-**Cycle estimate: 0.12**
-Status: awaiting approval
+**Cycle estimate: 0.18**
+Status: awaiting approval (revision 1, 2027-01-02: A+B, one setting)
 Feedback item: none found for this request in `docs/feedback/items/`. Related: PF-20261111-F57 (Keep and show all of a post's times, untriaged; about posts, not messages).
 
 # Step 1: Solution Assessment — DM timestamps
@@ -82,25 +82,45 @@ No setting. A tap on a message shows its time under it; a second tap hides it.
 
 ## Recommendation
 
-Option A, as a complete vertical slice: set Message times to On in Preferences, open a conversation, and see a time on each message. Option B's header button can follow as a one-shot if the row proves too far away.
+Original (2027-01-02): Option A, with Option B's header button as a later one-shot.
+
+## Revised direction (revision 1, 2027-01-02)
+
+**Estimate: 0.18**
+
+Storage changes: none.
+
+The maintainer asked for "A+B, connected together". The cycle builds both controls on one setting:
+
+- The Preferences row "Message times" (Off, On).
+- The clock button in the conversation header.
+- Both read and write the same saved value. A change in one place shows in the other, including in a conversation that is open in another tab.
+- One flag, `FORUM_PRIVATE_MESSAGE_TIMES_ENABLED`, covers both controls and the times.
+
+This is a complete vertical slice: tap the clock in a conversation, see a time on each message, and find Message times set to On in Preferences.
+
+*— Revised by Claude · 2027-01-02 UTC · Model: claude-fable-5-2*
 
 ## Open questions
 
-1. "Is the toggle a row in Preferences, or a button in the conversation?" Recommended: a row in Preferences (Option A).
+1. "Is the toggle a row in Preferences, or a button in the conversation?" Answered 2027-01-02: both, on one setting.
 2. "Does a run of messages from one sender show a time on each message, or one time for the run?" Recommended: each message.
 3. "Does the toggle show for everyone, or only in the advanced layer?" Recommended: everyone.
 
 ## Risks
 
 - First paint. The times must not appear after the page has painted. The setting is read by the same pre-paint script pattern as the other Preferences rows.
+- Header button (revision 1). The clock is a new icon button. It needs a visible on state, a 44px tap target, and a check in every theme.
 - Density. `ui_messages` aimed for many short messages per screen. The time sits on the message's last line where it fits, so a short message stays one line.
 
 ## Effort snapshot
 
 `v3/dm_timestamps` · Step 1 intake and handoff · 2027-01-02 UTC · rater: Claude (single, exposed; repository inspected before rating) · **0.12** for Option A (B 0.18, C 0.15; alternatives, not summed) · scope v1 from `304cb36` · reference R1 · measured time unknown.
 
+Revision 1 · 2027-01-02 UTC · rater: Claude (single, exposed) · **0.18** for A+B on one setting (was 0.12 for A) · scope v2: changed scope at the maintainer's request, not new understanding · reference R1.
+
 ## Enhancement Requests
 
-None.
+- Request: "A+B, connected together?" (maintainer, 2027-01-02) / Disposition: in scope; Step 1 revised to build both controls on one setting / Approval status: awaiting Approved Step 1 / Outcome: revision 1 above.
 
 *— Claude · 2027-01-02 UTC · Model: claude-fable-5-2*
