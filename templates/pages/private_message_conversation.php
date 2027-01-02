@@ -7,6 +7,14 @@ $personHue = hexdec(substr(hash('crc32b', $counterpartUsernameToken), 0, 4)) % 3
   <header class="conversation-head">
     <a class="conversation-head__back" href="/messages" aria-label="Back to Messages"><span aria-hidden="true">‹</span></a>
     <h1><a href="/user/<?= $e(rawurlencode($counterpartUsernameToken)) ?>"><?= $e($counterpartUsernameToken) ?></a></h1>
+<?php if ($privateMessageTimesEnabled ?? false): ?>
+    <?php // Message times (dm_timestamps): switches between On (pressed) and On tap. CSS hides it when the setting is Off. ?>
+    <button type="button" class="conversation-head__times" data-role="message-times-toggle" aria-pressed="false" aria-label="Message times" title="Message times"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></button>
+    <script>
+      // Before paint: the button is drawn pressed when the saved setting is On.
+      if (document.documentElement.getAttribute('data-message-times') === 'on') document.currentScript.previousElementSibling.setAttribute('aria-pressed', 'true');
+    </script>
+<?php endif; ?>
   </header>
   <div class="private-message-history-controls" data-role="history-controls">
     <button type="button" data-role="history-load"<?= empty($historyPage['next_cursor']) ? ' hidden' : '' ?>>Load older</button>

@@ -138,6 +138,8 @@ try {
   for (const width of [390, 1280]) for (const theme of themes) {
     const label = `${theme} ${width}px`;
     const context = await browser.newContext({ viewport: { width, height: 900 }, serviceWorkers: 'block' });
+    // Engagify's parody popups cover the Send button; they have their own test (as board_search.mjs does).
+    await context.route('**/assets/theme-engagify*.js', route => route.abort());
     const challenge = (await (await context.request.get(base + '/api/auth_challenge')).text()).match(/challenge=(\w+)/)[1];
     const signature = await openpgp.sign({ message: await openpgp.createMessage({ text: challenge }), signingKeys: alice.private, detached: true });
     assert.equal((await context.request.post(base + '/api/authenticate_identity', { data: { challenge, detached_signature: signature, identity_id: 'openpgp:' + alice.fingerprint } })).status(), 200);
@@ -178,6 +180,126 @@ try {
     assert.equal(await page.getByRole('button', { name: 'Restart history' }).isVisible(), false, `${label}: Restart history hidden until needed`);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${label}: no page overflow`);
     if (shots) await page.screenshot({ path: join(shots, `conversation-${theme}-${width}.png`), fullPage: true });
+
+    // Message times (dm_timestamps): On tap by default, with no time drawn; On draws the time of day on every message.
+    const settled = () => page.waitForFunction(() => document.querySelector('[data-mailbox="conversation"]').dataset.privateMessageReaderSettled === '1');
+    const timesKey = await page.evaluate(() => window.forumBrowserRuntime.messageTimesStorageKey);
+    const drawnTimes = () => page.locator('[data-private-message-id] time').evaluateAll(nodes => nodes.filter(node => node.getBoundingClientRect().width > 2).map(node => node.textContent));
+    const timesMode = () => page.evaluate(() => document.documentElement.dataset.messageTimes);
+    assert.equal(await timesMode(), 'tap', `${label}: times show on tap until chosen otherwise`);
+    assert.deepEqual(await drawnTimes(), [], `${label}: no time drawn before a tap`);
+    assert.equal(await page.locator('[data-private-message-id] time[aria-label]').count(), 4, `${label}: every time is still read out`);
+    await page.evaluate(key => localStorage.setItem(key, 'on'), timesKey);
+    await page.reload();
+    assert.equal(await timesMode(), 'on', `${label}: the saved value is on the root element before scripts run`);
+    await settled();
+    const onTimes = await drawnTimes();
+    assert.equal(onTimes.length, 4, `${label}: On draws a time on every message`);
+    for (const text of onTimes) assert.match(text, /^\d{1,2}[:.]\d{2}/, `${label}: time of day, not a date: ${text}`);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${label}: no page overflow with times on`);
+    if (shots) await page.screenshot({ path: join(shots, `times-on-${theme}-${width}.png`), fullPage: true });
+    await page.evaluate(key => localStorage.removeItem(key), timesKey);
+    await page.reload();
+    await settled();
+
+    // On tap: a tap shows that message's time and leaves the others as they are; a second tap hides it.
+    const message = id => page.locator(`[data-private-message-id="redesign-${id}"]`);
+    const drawnIds = () => page.locator('[data-private-message-id]').evaluateAll(nodes => nodes.filter(node => node.querySelector('time').getBoundingClientRect().width > 2).map(node => node.dataset.privateMessageId));
+    await message(1).locator('pre').click();
+    assert.deepEqual(await drawnIds(), ['redesign-1'], `${label}: a tap shows that message's time`);
+    await message(2).locator('pre').click();
+    await message(4).locator('pre').click({ position: { x: 5, y: 5 } });
+    assert.deepEqual(await drawnIds(), ['redesign-1', 'redesign-2', 'redesign-4'], `${label}: taps on other messages keep earlier times`);
+    await message(2).locator('pre').click();
+    assert.deepEqual(await drawnIds(), ['redesign-1', 'redesign-4'], `${label}: a second tap hides only that time`);
+    // A message's own controls keep their tap, and a tap that ends a text selection is not a tap.
+    await message(3).locator('summary').click();
+    await message(3).locator('summary').click();
+    assert.deepEqual(await drawnIds(), ['redesign-1', 'redesign-4'], `${label}: Details does not toggle the time`);
+    await page.evaluate(() => {
+      const range = document.createRange();
+      range.selectNodeContents(document.querySelector('[data-private-message-id="redesign-2"] pre'));
+      getSelection().removeAllRanges();
+      getSelection().addRange(range);
+      document.querySelector('[data-private-message-id="redesign-2"] pre').dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    });
+    assert.deepEqual(await drawnIds(), ['redesign-1', 'redesign-4'], `${label}: selecting text does not toggle the time`);
+    await page.evaluate(() => getSelection().removeAllRanges());
+    // Keyboard: a message takes focus in On tap, and Enter toggles its time.
+    await message(2).focus();
+    await page.keyboard.press('Enter');
+    assert.deepEqual(await drawnIds(), ['redesign-1', 'redesign-2', 'redesign-4'], `${label}: Enter toggles the focused message`);
+    await page.keyboard.press(' ');
+    assert.deepEqual(await drawnIds(), ['redesign-1', 'redesign-4'], `${label}: Space toggles it back`);
+    if (shots) await page.screenshot({ path: join(shots, `times-tap-${theme}-${width}.png`), fullPage: true });
+    // Tapped times are for this page view only.
+    await page.reload();
+    await settled();
+    assert.deepEqual(await drawnIds(), [], `${label}: tapped times are not saved`);
+    // Off: nothing is drawn and a tap does nothing.
+    await page.evaluate(key => localStorage.setItem(key, 'off'), timesKey);
+    await page.reload();
+    await settled();
+    await message(1).locator('pre').click();
+    assert.deepEqual(await drawnIds(), [], `${label}: Off draws no time and ignores taps`);
+    assert.equal(await message(1).getAttribute('tabindex'), null, `${label}: Off adds no focus stops`);
+    await page.evaluate(key => localStorage.removeItem(key), timesKey);
+    await page.reload();
+    await settled();
+
+    // The clock button: outlined for On tap, pressed for On, and absent for Off. It and a second tab share one saved value.
+    const clock = page.getByRole('button', { name: 'Message times' });
+    assert.equal(await clock.isVisible(), true, `${label}: the clock shows with On tap`);
+    assert.equal(await clock.getAttribute('aria-pressed'), 'false');
+    const clockBox = await clock.boundingBox();
+    assert.ok(clockBox.width >= 44 && clockBox.height >= 44, `${label}: the clock is a 44px target`);
+    await message(1).locator('pre').click();
+    await clock.click();
+    assert.equal(await timesMode(), 'on');
+    assert.equal(await clock.getAttribute('aria-pressed'), 'true');
+    assert.equal((await drawnTimes()).length, 4, `${label}: the clock shows every time`);
+    assert.equal(await page.evaluate(key => localStorage.getItem(key), timesKey), 'on', `${label}: the clock saves On`);
+    const second = await context.newPage();
+    await second.goto(base + '/messages/conversation/bob');
+    assert.equal(await second.evaluate(() => document.documentElement.dataset.messageTimes), 'on', `${label}: a new page starts from the saved value`);
+    assert.equal(await second.getByRole('button', { name: 'Message times' }).getAttribute('aria-pressed'), 'true', `${label}: the clock is drawn pressed`);
+    await clock.click();
+    assert.equal(await timesMode(), 'tap');
+    assert.deepEqual(await drawnIds(), [], `${label}: back from On, no tapped time is carried over`);
+    assert.equal(await page.evaluate(key => localStorage.getItem(key), timesKey), null, `${label}: On tap is the absence of a saved value`);
+    await second.waitForFunction(() => document.documentElement.dataset.messageTimes === 'tap');
+    assert.equal(await second.getByRole('button', { name: 'Message times' }).getAttribute('aria-pressed'), 'false', `${label}: the second tab follows`);
+    await second.evaluate(key => localStorage.setItem(key, 'off'), timesKey);
+    await page.waitForFunction(() => document.documentElement.dataset.messageTimes === 'off');
+    assert.equal(await clock.isVisible(), false, `${label}: Off hides the clock`);
+    await second.close();
+    await page.reload();
+    assert.equal(await clock.isVisible(), false, `${label}: Off hides the clock from the first paint`);
+    await page.evaluate(key => localStorage.removeItem(key), timesKey);
+    await page.reload();
+    await settled();
+    if (shots) await page.locator('.conversation-head').screenshot({ path: join(shots, `times-head-${theme}-${width}.png`) });
+    await clock.click();
+    if (shots) await page.locator('.conversation-head').screenshot({ path: join(shots, `times-head-on-${theme}-${width}.png`) });
+    await clock.click();
+
+    // Preferences: the same value, with all three choices. A change there reaches the open conversation, and back.
+    const preferences = await context.newPage();
+    await preferences.goto(base + '/tools/preferences/');
+    const row = preferences.locator('#preference-message-times');
+    assert.equal(await row.inputValue(), 'tap', `${label}: Preferences shows On tap by default`);
+    assert.deepEqual(await row.locator('option').allInnerTexts(), ['On tap', 'On', 'Off']);
+    await row.selectOption('off');
+    assert.equal(await preferences.evaluate(key => localStorage.getItem(key), timesKey), 'off');
+    await page.waitForFunction(() => document.documentElement.dataset.messageTimes === 'off');
+    assert.equal(await clock.isVisible(), false, `${label}: Off in Preferences hides the clock in the open conversation`);
+    await row.selectOption('on');
+    await page.waitForFunction(() => document.documentElement.dataset.messageTimes === 'on');
+    assert.equal((await drawnTimes()).length, 4);
+    await clock.click();
+    await preferences.waitForFunction(() => document.querySelector('#preference-message-times').value === 'tap');
+    assert.equal(await preferences.evaluate(key => localStorage.getItem(key), timesKey), null);
+    await preferences.close();
 
     // Sending, then refused: the bubble is faded while sending and keeps its text with Not sent · Retry.
     let releaseSend;

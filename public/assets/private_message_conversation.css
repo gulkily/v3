@@ -27,7 +27,43 @@
   font: .75rem/1.2 var(--ui-font);
   color: var(--ink-soft);
 }
-.private-message time { margin-left: auto; }
+/* Message times (dm_timestamps). The time is read out always and drawn only when Message times is On
+   (or, with On tap, on a tapped message). Drawn, it ends the message's last line when it fits there,
+   and otherwise takes a short line of its own. The root attribute is set before paint (layout.php). */
+.private-message .private-message-time {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+/* On tap: a message that has keyboard focus can be toggled with Enter or Space. */
+:root[data-message-times="tap"] .private-conversation .private-message:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+:root[data-message-times="on"] .private-conversation .private-message,
+:root[data-message-times="tap"] .private-conversation .private-message.is-time-shown {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: .2rem .5rem;
+}
+:root[data-message-times="on"] .private-conversation .private-message > :not(pre, time),
+:root[data-message-times="tap"] .private-conversation .private-message.is-time-shown > :not(pre, time) { flex: 0 0 100%; }
+:root[data-message-times="on"] .private-conversation .private-message > pre,
+:root[data-message-times="tap"] .private-conversation .private-message.is-time-shown > pre { flex: 0 1 auto; min-width: 0; }
+:root[data-message-times="on"] .private-conversation .private-message-time,
+:root[data-message-times="tap"] .private-conversation .is-time-shown .private-message-time {
+  position: static;
+  width: auto;
+  height: auto;
+  overflow: visible;
+  clip-path: none;
+  /* After Details, Retry and a send status when those show; beside the text when they don't. */
+  order: 1;
+  margin-left: auto;
+  font: .75rem/1.2 var(--ui-font);
+  color: var(--ink-soft);
+}
 .private-message [data-role="private-message-plaintext"] {
   margin: 0;
   padding: 0;
@@ -96,7 +132,16 @@
 .private-message-send-reason { margin: .1rem 0 0; font-size: .8rem; text-align: end; }
 @media (prefers-reduced-motion: reduce) { .private-conversation .private-message.is-pending { transition: none; } }
 /* Chat presentation: the name as title with a back link, the privacy promise under it, bubbles by day. */
-.private-conversation .conversation-head { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 0 .5rem; }
+.private-conversation .conversation-head { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 0 .5rem; }
+/* Message times button: outlined for On tap, ringed with a tinted face for On, absent for Off.
+   Drawn from currentColor only, so it reads in every theme. */
+.private-conversation .conversation-head__times { display: inline-flex; align-items: center; justify-content: center; width: 44px; min-width: 44px; min-height: 44px; margin: 0; padding: 0; color: inherit; }
+/* An outline, not a box-shadow: several themes use box-shadow for a button's own bevel. */
+.private-conversation .conversation-head__times[aria-pressed="true"] { outline: 2px solid currentColor; outline-offset: -2px; }
+.private-conversation .conversation-head__times[aria-pressed="true"]:focus-visible { outline-offset: 2px; }
+.private-conversation .conversation-head__times[aria-pressed="true"] circle { fill: currentColor; fill-opacity: .35; }
+:root[data-message-times="off"] .private-conversation .conversation-head__times,
+:root:not([data-message-times]) .private-conversation .conversation-head__times { display: none; }
 /* A compact title bar: the name at section-heading size, the privacy line under it. */
 .private-conversation .conversation-head { padding-block: .4rem; }
 .private-conversation .conversation-head h1 { margin: 0; font-size: 1.35rem; line-height: 1.2; overflow-wrap: anywhere; }

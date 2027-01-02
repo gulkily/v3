@@ -70,3 +70,26 @@
 ### Uncertain assessments
 
 - Stage 6 is verification and documentation, not a vertical slice. It is kept as a stage so the theme pass has an estimate of its own.
+
+## 2027-01-02 UTC — Step 4
+
+*— Claude · 2027-01-02 UTC · Model: claude-fable-5-2*
+
+### Necessary/useful instructions
+
+- `step4_implementation_do.md`, Stage Boundary Protocol (verify, summary, commit per stage): six stage commits, each with its summary section; made the two deviations visible where they happened. Retain.
+- `AGENTS.md`, Tests (smoke plus changed) and the maintainer's rule to fix a failure found on the base commit: the Engagify timeout in `private_message_redesign.mjs` was fixed in Stage 6. Retain.
+- `implementation_standards.md`, "Label each check passed, failed, blocked, pending, or inapplicable": kept the iPhone checks pending and the link check inapplicable. Retain.
+- `CONTRIBUTING.md`, Feature flag presentation order: `FeatureFlagsBehaviorTest` caught the cross-group dependency the plan asked for. Retain.
+
+### Redundant/unnecessary instructions
+
+- Extended estimates in Step 4 (original, revised, retrospective per stage): for stages of 0.03 to 0.06 the retrospective values carry little signal. Clarify a floor below which a stage retrospective may be omitted.
+
+### Inapplicable instructions
+
+- Documentation-only verification rules; known-user replay.
+
+### Uncertain assessments
+
+- Step 3 named a flag dependency that the registry rule forbids across groups. Step 2's inventory step did not prompt a check of registry rules for a new flag; a line in the host `AGENTS.md` may fit better than Railspike.

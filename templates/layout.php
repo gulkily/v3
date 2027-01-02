@@ -363,6 +363,16 @@
       } catch (error) {
       }
 <?php endif; ?>
+<?php if ($privateMessageTimesEnabled ?? false): ?>
+      try {
+        // Message times: 'tap' (times show on tap; the default), 'on' or 'off', set before
+        // paint so a conversation draws its times and its clock button in their final state.
+        var messageTimes = localStorage.getItem(browserRuntime.messageTimesStorageKey);
+        document.documentElement.setAttribute('data-message-times', messageTimes === 'on' || messageTimes === 'off' ? messageTimes : 'tap');
+      } catch (error) {
+        document.documentElement.setAttribute('data-message-times', 'tap');
+      }
+<?php endif; ?>
 <?php if ($openBesideEnabled ?? false): ?>
       try {
         // Open beside (open_beside.js): a page shown in the pane's frame has no

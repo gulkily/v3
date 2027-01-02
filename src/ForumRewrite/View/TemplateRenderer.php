@@ -147,6 +147,8 @@ final class TemplateRenderer
         $pageStarted = hrtime(true);
         // Page templates (not only the layout) need this flag: messaging pages mark their roots with it.
         $pageData['privateMessageCacheEnabled'] ??= $this->featureFlags->isEnabled(FeatureFlagRegistry::PRIVATE_MESSAGE_CACHE_ENABLED);
+        // Message times: the conversation page draws its clock button, and Preferences its row, only when it is on.
+        $pageData['privateMessageTimesEnabled'] ??= $this->featureFlags->isEnabled(FeatureFlagRegistry::PRIVATE_MESSAGES_ENABLED) && $this->featureFlags->isEnabled(FeatureFlagRegistry::PRIVATE_MESSAGE_TIMES_ENABLED);
         // Layered interface: page templates add base-only helpers (such as Back to thread) only when it is on.
         $pageData['layeredInterfaceEnabled'] ??= LayerSetting::enabled($this->featureFlags);
         $pageData['layerPublicInformationEnabled'] ??= LayerSetting::publicInformationEnabled($this->featureFlags);
@@ -349,6 +351,7 @@ final class TemplateRenderer
             'showReadingMargins' => $showReadingMargins,
             'draggableWindowsEnabled' => $draggableWindowsEnabled,
             'openBesideEnabled' => $this->featureFlags->isEnabled(FeatureFlagRegistry::OPEN_BESIDE_ENABLED),
+            'privateMessageTimesEnabled' => $this->featureFlags->isEnabled(FeatureFlagRegistry::PRIVATE_MESSAGES_ENABLED) && $this->featureFlags->isEnabled(FeatureFlagRegistry::PRIVATE_MESSAGE_TIMES_ENABLED),
             'besideStackEnabled' => $this->featureFlags->isEnabled(FeatureFlagRegistry::OPEN_BESIDE_ENABLED)
                 && $this->featureFlags->isEnabled(FeatureFlagRegistry::BESIDE_STACK_ENABLED),
             'openBesideScriptPath' => $this->assetPath('/assets/open_beside.js'),
