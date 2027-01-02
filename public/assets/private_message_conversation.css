@@ -38,6 +38,8 @@
   clip-path: inset(50%);
   white-space: nowrap;
 }
+/* On tap: a message that has keyboard focus can be toggled with Enter or Space. */
+:root[data-message-times="tap"] .private-conversation .private-message:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
 :root[data-message-times="on"] .private-conversation .private-message,
 :root[data-message-times="tap"] .private-conversation .private-message.is-time-shown {
   display: flex;

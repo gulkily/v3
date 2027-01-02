@@ -347,7 +347,51 @@
       lastDate = day;
       lastSender = sender;
     });
+    applyTimes(root);
     regroup(root);
+  }
+  // Message times (dm_timestamps). The root element carries the setting from before paint (layout.php):
+  // 'on' draws every time, 'tap' draws the time of each message the reader tapped, 'off' draws none.
+  // Tapped messages are remembered for this page view only, by message id, so a transcript refresh keeps them.
+  const shownTimes = new WeakMap();
+  function timesMode() { return document.documentElement.getAttribute('data-message-times') || ''; }
+  function applyTimes(root) {
+    const mode = timesMode(), shown = shownTimes.get(root);
+    root.querySelectorAll('[data-role="private-message-transcript"] [data-private-message-id]').forEach(function (card) {
+      card.classList.toggle('is-time-shown', mode === 'tap' && !!shown && shown.has(card.dataset.privateMessageId));
+      // A message takes keyboard focus only while a key can do something on it.
+      if (mode === 'tap') { if (!card.hasAttribute('tabindex')) card.tabIndex = 0; }
+      else if (card.getAttribute('tabindex') === '0') card.removeAttribute('tabindex');
+    });
+  }
+  function bindMessageTimes(root) {
+    if (!timesMode()) return;
+    const transcript = root.querySelector('[data-role="private-message-transcript"]');
+    const shown = new Set();
+    shownTimes.set(root, shown);
+    function toggle(card) {
+      const id = card.dataset.privateMessageId;
+      if (!id) return;
+      if (shown.has(id)) shown.delete(id); else shown.add(id);
+      card.classList.toggle('is-time-shown', shown.has(id));
+    }
+    transcript.addEventListener('click', function (event) {
+      if (timesMode() !== 'tap' || event.defaultPrevented) return;
+      const target = event.target.closest ? event.target : event.target.parentElement;
+      const card = target && target.closest('[data-private-message-id]');
+      // Links and the message's own controls keep their tap; so does a tap that ends a text selection.
+      if (!card || target.closest('a, button, summary, details, input, textarea, select, label')) return;
+      const selection = window.getSelection && window.getSelection();
+      if (selection && !selection.isCollapsed) return;
+      toggle(card);
+    });
+    transcript.addEventListener('keydown', function (event) {
+      if (timesMode() !== 'tap' || (event.key !== 'Enter' && event.key !== ' ')) return;
+      if (!event.target.matches || !event.target.matches('[data-private-message-id]')) return;
+      event.preventDefault();
+      toggle(event.target);
+    });
+    applyTimes(root);
   }
   function bind(root) {
     if (!root || root.dataset.conversationBound) return;
@@ -412,6 +456,7 @@
     if (window.ResizeObserver) new ResizeObserver(layout).observe(composer);
     layout();
     bindSendStates(root, composer);
+    bindMessageTimes(root);
     root.addEventListener('private-message-sent', function (event) {
       event.preventDefault();
       const detail = event.detail;

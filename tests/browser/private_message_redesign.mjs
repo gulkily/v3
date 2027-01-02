@@ -200,6 +200,51 @@ try {
     await page.reload();
     await settled();
 
+    // On tap: a tap shows that message's time and leaves the others as they are; a second tap hides it.
+    const message = id => page.locator(`[data-private-message-id="redesign-${id}"]`);
+    const drawnIds = () => page.locator('[data-private-message-id]').evaluateAll(nodes => nodes.filter(node => node.querySelector('time').getBoundingClientRect().width > 2).map(node => node.dataset.privateMessageId));
+    await message(1).locator('pre').click();
+    assert.deepEqual(await drawnIds(), ['redesign-1'], `${label}: a tap shows that message's time`);
+    await message(2).locator('pre').click();
+    await message(4).locator('pre').click({ position: { x: 5, y: 5 } });
+    assert.deepEqual(await drawnIds(), ['redesign-1', 'redesign-2', 'redesign-4'], `${label}: taps on other messages keep earlier times`);
+    await message(2).locator('pre').click();
+    assert.deepEqual(await drawnIds(), ['redesign-1', 'redesign-4'], `${label}: a second tap hides only that time`);
+    // A message's own controls keep their tap, and a tap that ends a text selection is not a tap.
+    await message(3).locator('summary').click();
+    await message(3).locator('summary').click();
+    assert.deepEqual(await drawnIds(), ['redesign-1', 'redesign-4'], `${label}: Details does not toggle the time`);
+    await page.evaluate(() => {
+      const range = document.createRange();
+      range.selectNodeContents(document.querySelector('[data-private-message-id="redesign-2"] pre'));
+      getSelection().removeAllRanges();
+      getSelection().addRange(range);
+      document.querySelector('[data-private-message-id="redesign-2"] pre').dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    });
+    assert.deepEqual(await drawnIds(), ['redesign-1', 'redesign-4'], `${label}: selecting text does not toggle the time`);
+    await page.evaluate(() => getSelection().removeAllRanges());
+    // Keyboard: a message takes focus in On tap, and Enter toggles its time.
+    await message(2).focus();
+    await page.keyboard.press('Enter');
+    assert.deepEqual(await drawnIds(), ['redesign-1', 'redesign-2', 'redesign-4'], `${label}: Enter toggles the focused message`);
+    await page.keyboard.press(' ');
+    assert.deepEqual(await drawnIds(), ['redesign-1', 'redesign-4'], `${label}: Space toggles it back`);
+    if (shots) await page.screenshot({ path: join(shots, `times-tap-${theme}-${width}.png`), fullPage: true });
+    // Tapped times are for this page view only.
+    await page.reload();
+    await settled();
+    assert.deepEqual(await drawnIds(), [], `${label}: tapped times are not saved`);
+    // Off: nothing is drawn and a tap does nothing.
+    await page.evaluate(key => localStorage.setItem(key, 'off'), timesKey);
+    await page.reload();
+    await settled();
+    await message(1).locator('pre').click();
+    assert.deepEqual(await drawnIds(), [], `${label}: Off draws no time and ignores taps`);
+    assert.equal(await message(1).getAttribute('tabindex'), null, `${label}: Off adds no focus stops`);
+    await page.evaluate(key => localStorage.removeItem(key), timesKey);
+    await page.reload();
+    await settled();
+
     // Sending, then refused: the bubble is faded while sending and keeps its text with Not sent · Retry.
     let releaseSend;
     const held = new Promise(resolve => { releaseSend = resolve; });

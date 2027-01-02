@@ -53,3 +53,22 @@ Branch: `feat/dm-timestamps`, from `origin/main` at `cde0109`. Planning commits 
   - On a message that cannot be read, the time sits under Details and Retry.
 
 *— Claude · 2027-01-02 UTC · Model: claude-fable-5-2*
+
+## Stage 3 - On tap: a tap shows or hides one message's time
+
+**Original estimate: 0.06**
+**Retrospective stage work: 0.05**
+
+- Changes:
+  - `private_message_conversation.js`: `bindMessageTimes(root)` adds one click listener and one keydown listener on the transcript. Both act only when the value is `tap`. Tapped message ids are kept in memory per conversation; `format()` reapplies them after a transcript refresh or "Load older".
+  - A tap is ignored on a link, a button, Details, and when text is selected.
+  - In `tap`, each message takes keyboard focus; Enter or Space toggles its time. In `on` and `off` no focus stop is added.
+  - `private_message_conversation.css`: a focus ring for a focused message in `tap`.
+- Verification:
+  - `tests/browser/private_message_redesign.mjs` (Gloss, 390 px and 1280 px): passed. New assertions: one tap shows one time; taps on two more messages keep it; a second tap hides only that one; Details and a text selection change nothing; Enter and Space toggle; a reload shows none; with `off` a tap changes nothing and no message has `tabindex`.
+  - `./v3 test --smoke PrivateMessagePageControllerTest PrivateMessageReleaseIsolationTest`: 547 run, 547 passed.
+- Notes:
+  - Not verified here: long-press and text selection on an iPhone. The browser test selects text by script. This stays pending for the phone check after merge.
+  - No pointer cursor was added to messages, so the default conversation looks the same as before.
+
+*— Claude · 2027-01-02 UTC · Model: claude-fable-5-2*
