@@ -23,3 +23,26 @@
 ### Uncertain assessments
 
 - Step 1 for a request this small: the maintainer asked for the full cycle, and the options differ only in where the toggle sits. A Step 1 with one real question may be better served by a one-shot with approval.
+
+## 2027-01-02 UTC — Step 2
+
+*— Claude · 2027-01-02 UTC · Model: claude-fable-5-2*
+
+### Necessary/useful instructions
+
+- `step2_feature_description.md`, Shared component inventory: found five surfaces to extend (hidden `<time>`, `message_time.js`, the transcript pass, the Preferences row, the pre-paint script) and only two new parts. Retain.
+- `RAILSPIKE.md`, Approval commit gate: the folder move, index entry and approved-Step-1 commit came before this draft. Retain.
+- `AGENTS.md`, UI copy (final on first paint): became a core requirement and a success criterion. Retain.
+
+### Redundant/unnecessary instructions
+
+- `step2_feature_description.md`, Core requirements "3–5 bullets": the three values and two controls fill five; flag, tap exclusions and keyboard needed a second list. The count is tight for a setting with states. Clarify.
+
+### Inapplicable instructions
+
+- `step2_feature_description.md`, Known user or environment: the request names none; omitted. A phone check is in the release condition.
+- Documentation-only scope fields.
+
+### Uncertain assessments
+
+- Three Step 1 revisions happened in chat before approval. The Step 1 doc kept each revision, so Step 2 could cite "revision 2" alone. Unclear whether superseded revisions should be folded away at approval.
