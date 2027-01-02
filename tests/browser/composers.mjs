@@ -54,6 +54,7 @@ try {
   await form.getByRole('textbox', { name: 'Title' }).fill('Composer with a title');
   await form.getByRole('textbox', { name: 'Body' }).fill('Body of the titled post');
   await form.locator('[data-compose-disclosure="tags"] > summary').click();
+  assert.equal(await writer.page.evaluate(() => document.activeElement && document.activeElement.name), 'board_tags', 'clicking Tags puts the cursor in its box');
   await form.getByRole('textbox', { name: 'Tags' }).fill('general composers');
   await form.getByRole('button', { name: 'Post', exact: true }).click();
   await writer.page.waitForURL(/\/threads\//, { timeout: 20000 });

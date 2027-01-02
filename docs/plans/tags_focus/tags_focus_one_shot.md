@@ -6,7 +6,7 @@ Effort study: railspike-effort, R1, P2. [Ledger](../effort_ledger/tags_focus.md)
 Extended estimates: enabled (no separate stages or options in this cycle)
 **Cycle estimate at intake: 0.02** (single exposed Claude rater; `compose_disclosure.js`, the Tags block in `templates/partials/composer.php` and `tests/browser/compose_disclosure.mjs` were read before this estimate).
 Storage changes: none
-Status: planned
+Status: implemented; PR open, awaiting the maintainer's review, merge and deploy
 
 ## Request and authorization
 
@@ -38,5 +38,19 @@ Extends the existing `compose_disclosure.js` init for compose disclosures; no ne
 - Recovery: revert the commit; nothing is stored.
 
 Starting revision and branch: a5e2f4a on feat/tags-focus.
+
+*— Claude · 2027-01-02 UTC · Model: claude-opus-5-5*
+
+Planning commit: fdf6393 (confirmed with Git before implementation).
+
+## Verification and outcome (2027-01-02)
+
+- Changed: `compose_disclosure.js` `init()` adds a summary click handler for the Tags disclosure only; `tests/browser/compose_disclosure.mjs` covers click, Enter, closing, a warning-opened Tags and an unchanged Event; `tests/browser/composers.mjs` checks focus on the real New post page.
+- Discovery (correction, not an addition): `tests/browser/compose_disclosure.mjs` failed on main too, at "too tall either way: sheet". The menu is placed on the `toggle` event, which fires after Playwright's click returns, so the measurement raced it. The test now waits up to 2 s for the sheet class before measuring; the assertions are unchanged. Passed three runs in a row afterwards.
+- Passed: `node --check public/assets/compose_disclosure.js`; `node tests/browser/compose_disclosure.mjs`; `node tests/browser/composers.mjs` (local Chromium 1243; its new focus assertion fails with the script change reverted); `./v3 test` smoke set, 543 run, 543 passed. The full suite was not run.
+- Not done: no iPhone or WebKit run, so whether iOS raises the keyboard is unverified; after deploy, tap Tags on New post on the iPhone. No CSS or markup changed, so themes are unaffected.
+- Execution entry estimate reaffirmed at 0.02. Closeout retrospective: **0.03** (the race fix in the existing browser test added a little). No scope change.
+
+Commit/merge/publication status: completion commit on feat/tags-focus (hash in the PR); not merged or deployed.
 
 *— Claude · 2027-01-02 UTC · Model: claude-opus-5-5*
