@@ -21,4 +21,4 @@ Sources:
 Notes:
 Intake: docs/feedback/triage/2026-11-11_proposals.txt (approved by maintainer 2026-11-14). Local snapshot review only; reported runtime/device conditions were not replayed.
 Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only; impact awaits the maintainer): effort 0.8, impact 0.3. Broad offline coverage.
-2027-01-02: first slice built as Railspike cycle offline_public_navigation (branch feat/offline-recent): offline, Recent opens from the saved archive, behind FORUM_OFFLINE_RECENT_ENABLED. Blocked on deployment, the archive size on zenmemes.com and the maintainer's iPhone replay. Calendar, Gallery, Users and search are not covered; they are device-first item 4.
+2027-01-02: first slice built as Railspike cycle offline_public_navigation (branch feat/offline-recent, PR #817): offline, Recent opens from the saved archive, behind FORUM_OFFLINE_RECENT_ENABLED. Blocked on deployment, the archive size on zenmemes.com and the maintainer's iPhone replay. Calendar, Gallery, Users and search are not covered; they are device-first item 4.

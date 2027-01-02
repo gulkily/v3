@@ -1,6 +1,6 @@
 > **Feature plan:** [Step 1](./offline_public_navigation_step1_solution_assessment.md) · [Step 2](./offline_public_navigation_step2_feature_description.md) · [Step 3](./offline_public_navigation_step3_development_plan.md) · [Step 4](./offline_public_navigation_step4_implementation_summary.md)
 
-Status: Step 4 built 2027-01-02 on branch `feat/offline-recent`; PR open. Pending: the archive size on zenmemes.com (Stage 3) and the iPhone replay (Stage 7). Steps 1–3 approved (2026-11-29, 2027-01-01, 2027-01-01).
+Status: Step 4 built 2027-01-02 on branch `feat/offline-recent`; PR #817 open. Pending: the archive size on zenmemes.com (Stage 3) and the iPhone replay (Stage 7). Steps 1–3 approved (2026-11-29, 2027-01-01, 2027-01-01).
 
 Debug mode: enabled\
 Effort study: railspike-effort / v3/offline_public_navigation · [ledger](../effort_ledger/offline_public_navigation.md)\
