@@ -4,7 +4,7 @@ Debug mode: enabled (`.railspike_debug_on`)
 Effort study: railspike-effort / `v3/dm_timestamps` ([ledger](../effort_ledger/dm_timestamps.md)), standing enrollment P2
 Extended estimates: enabled
 **Cycle estimate: 0.25**
-Status: Step 3 written 2027-01-02; awaiting approval. Step 2 approved 2027-01-02, commit `f47c15c`.
+Status: Step 3 approved 2027-01-02. Step 2 approved 2027-01-02, commit `f47c15c`.
 Feedback item: none found in `docs/feedback/items/`.
 
 # Step 3: Development Plan — Message times in conversations
