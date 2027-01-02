@@ -3,7 +3,7 @@ Title: Ignore leading hashtag-only title line
 Kind: feature
 Workflow: blocked
 Created: 2026-11-04
-Evidence: locally-verified
+Evidence: deployed
 Estimate: 0.05
 Impact: 0.1
 
@@ -17,3 +17,4 @@ Notes:
 Intake: docs/feedback/triage/2026-11-04_proposals.txt (approved by maintainer 2026-11-04). Local snapshot review only; reported runtime/device conditions were not replayed.
 Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only; impact awaits the maintainer): effort 0.05, impact 0.1. Better titles.
 2027-01-01: one-shot v3/hashtag_first_line_title on branch fix/hashtag-first-line-title (docs/plans/hashtag_first_line_title/hashtag_first_line_title_one_shot.md), claimed in https://zenmemes.com/threads/thread-20270101074544-f57d4796. With no subject, a first line of only hashtags is skipped when more text follows, and kept as the title when nothing does. ThreadTitleTest covers it. Awaiting review, merge and deployment.
+2027-01-02: daily triage: PR #812 (merged 2027-01-01) is live in 0601b2b (https://zenmemes.com/api/version). Evidence locally-verified -> deployed. Stays blocked until it has been quiet for a day: 0601b2b was committed 2027-01-02T02:46Z, so it has been live for under a day. Triage: docs/feedback/triage/2027-01-02_proposals.txt.
