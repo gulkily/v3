@@ -2,7 +2,7 @@
 
 | Stable cycle ID | Status | Scope / reference / protocol | Projected total | Canonical checkpoints | Parent / acceptance |
 | --- | --- | --- | --- | --- | --- |
-| `v3/offline_images` | Step 2 approved 2027-01-02 | v3 / R1 / P2 | 0.80 (Step 1 revision 4, Option E with size limit) | [Step 1](../offline_images/offline_images_step1_solution_assessment.md#effort-snapshot) · [Step 2](../offline_images/offline_images_step2_feature_description.md#effort-snapshot) | None; maintainer judgment pending |
+| `v3/offline_images` | Step 3 awaiting approval | v3 / R1 / P2 | 0.85 (Step 3) | [Step 1](../offline_images/offline_images_step1_solution_assessment.md#effort-snapshot) · [Step 2](../offline_images/offline_images_step2_feature_description.md#effort-snapshot) · [Step 3](../offline_images/offline_images_step3_development_plan.md#effort-snapshot) | None; maintainer judgment pending |
 
 2027-01-02 — Step 1. Intake and handoff **0.55** for Option A (B 0.70, C 0.30, D 0.30; alternatives, not summed). Single exposed Claude rater; repository and production image sizes inspected before rating. Measured time unknown.
 
@@ -17,3 +17,7 @@
 2027-01-02 — Step 1 approved ("approved step 1"), commit `59bd19e`.
 
 2027-01-02 — Step 2. Handoff **0.80** reaffirmed. Single exposed Claude rater. Measured time unknown.
+
+2027-01-02 — Step 2 approved ("approved step 2"), commit `530c837`.
+
+2027-01-02 — Step 3. Handoff **0.85** (was 0.80): new understanding, the offline reader has no Board thumbnail code. Single exposed Claude rater. Measured time unknown.
