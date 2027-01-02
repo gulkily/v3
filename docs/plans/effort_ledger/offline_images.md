@@ -2,10 +2,12 @@
 
 | Stable cycle ID | Status | Scope / reference / protocol | Projected total | Canonical checkpoints | Parent / acceptance |
 | --- | --- | --- | --- | --- | --- |
-| `v3/offline_images` | Step 1 awaiting approval (revision 2) | v3 / R1 / P2 | 0.75 (Step 1 revision 2, Option E with size limit) | [Step 1](../offline_images_step1_solution_assessment.md#effort-snapshot) | None; maintainer judgment pending |
+| `v3/offline_images` | Step 1 awaiting approval (revision 3) | v3 / R1 / P2 | 0.75 (Step 1 revision 2, Option E with size limit) | [Step 1](../offline_images_step1_solution_assessment.md#effort-snapshot) | None; maintainer judgment pending |
 
 2027-01-02 — Step 1. Intake and handoff **0.55** for Option A (B 0.70, C 0.30, D 0.30; alternatives, not summed). Single exposed Claude rater; repository and production image sizes inspected before rating. Measured time unknown.
 
 2027-01-02 — Step 1 revision 1. **0.75** for Option E, one growing pack of the newest 100 tiles (was 0.55 for Option A; changed scope at the maintainer's request). Single exposed Claude rater. Measured time unknown.
 
 2027-01-02 — Step 1 revision 2. **0.75** reaffirmed: limit by file size with a soft edge replaces the count of 100 (changed scope at the maintainer's request; 0.80 if devices keep their images across a shrink). Single exposed Claude rater. Measured time unknown.
+
+2027-01-02 — Step 1 revision 3. **0.75** reaffirmed: a removal blanks the image in place and makes no new pack (maintainer's review comment). Single exposed Claude rater. Measured time unknown.

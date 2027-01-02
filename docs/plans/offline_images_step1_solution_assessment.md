@@ -4,7 +4,7 @@ Debug mode: enabled
 Effort study: railspike-effort / `v3/offline_images` ([ledger](./effort_ledger/offline_images.md)), standing enrollment P2
 Extended estimates: enabled
 **Cycle estimate: 0.75**
-Status: awaiting approval (revision 2, 2027-01-02: Option E, one growing pack of existing tile copies, limited by file size with a soft edge)
+Status: awaiting approval (revision 3, 2027-01-02: Option E, one growing pack of existing tile copies, limited by file size with a soft edge; a removal blanks the image in place)
 Feedback item: PF-20261111-F14 (Better offline image presentation, untriaged) is the closest item. No item asks for saved images by name.
 
 # Step 1: Solution Assessment — Offline images
@@ -159,10 +159,24 @@ The maintainer asked for the limit to be a file size, with a soft edge. This rev
 - **Limit.** The pack has two sizes: a high mark and a low mark. Proposed: 2 MB and 1.5 MB (open question 9).
 - **Growth.** A new image is added to the end, as in revision 1. The pack can grow to the high mark.
 - **Shrink.** When the pack is past the high mark, the server makes it again with a new name. The new pack keeps the newest images that fit in the low mark and drops the oldest. At about 15 KB for each image, a shrink occurs after about 33 new images.
-- **Removal.** An image that is removed on the server also makes a new pack, at once.
+- **Removal.** Replaced by revision 3 below. Was: an image that is removed on the server also makes a new pack, at once.
 - **First build.** The first pack is filled with the newest images, by post date, up to the low mark. That is about 100 images.
 - **Device.** The device holds what the current pack holds, so it holds 2 MB at most. It has no count of its own. When the archive names a new pack, the device changes to it.
 - **Reader.** A post whose image is not in the pack keeps the "Image unavailable offline" line.
+
+*— Revised by Claude · 2027-01-02 UTC · Model: claude-fable-5-2*
+
+## Revised direction (revision 3, 2027-01-02): a removal does not make a new pack
+
+**Estimate: 0.75**
+
+Storage changes: as revision 2.
+
+The maintainer saw that a new pack for each removal is a way to overload the server and every device: "this sounds like a DoS opportunity, we can also just remove them?" This revision replaces the **Removal** line of revision 2.
+
+- **Removal on the server.** The server blanks the image's bytes in the pack, in place, at once. The pack keeps its name and its length, so no device downloads anything again. The next shrink drops the blank entry.
+- **Removal on a device.** The saved archive no longer names the image. At its next refresh, the device deletes each saved image that the archive does not name.
+- **Result.** Only a shrink makes a new pack. A shrink needs about 0.5 MB of new images, so removals cannot cause one.
 
 *— Revised by Claude · 2027-01-02 UTC · Model: claude-fable-5-2*
 
@@ -173,7 +187,7 @@ The maintainer asked for the limit to be a file size, with a soft edge. This rev
 3. "Do offline Board rows and cards show a thumbnail from the same copy?" Recommended: yes, scaled by the browser.
 4. "Does a tap on an offline image do anything?" Recommended: no. The full image needs a connection.
 5. "Online on a weak connection, does a page show the offline copy while the full image loads?" Recommended: not in this cycle. A swap after first paint conflicts with the first-paint rule.
-6. "After a shrink, does a device download the new pack whole (about 1.5 MB), or keep the images it has?" Recommended: keep the images it has. The archive then also says where the new pack starts in the old pack, and the device drops the part before that. This adds 0.05 to the estimate. A device that missed more than one shrink, and every device after a removal, downloads the pack whole.
+6. "After a shrink, does a device download the new pack whole (about 1.5 MB), or keep the images it has?" Recommended: keep the images it has. The archive then also says where the new pack starts in the old pack, and the device drops the part before that. This adds 0.05 to the estimate. A device that missed more than one shrink downloads the pack whole. (Revision 3: a removal no longer causes a download.)
 7. "Is 100 a fixed number, or a site setting?" Replaced 2027-01-02 by the size limit: "let's determine the limit by file size and have a soft edge".
 8. "Is 'most recent' the date of the post that holds the image?" Recommended: yes, for the first build. After that, the order is the order in which images are published.
 9. "Is the high mark 2 MB and the low mark 1.5 MB?" Recommended: yes.
@@ -187,7 +201,7 @@ The maintainer asked for the limit to be a file size, with a soft edge. This rev
 - Private sites. A copy must go through the members check. Direct serving stays off there (PF-20261202-F03).
 - Partial answers (revision 1). On a public site the web server answers a request for part of a file by itself. On a private site the pack goes through the members check, so the application must answer a partial request too.
 - Two writers (revision 1). Two images published at the same moment must not damage the pack. The add step takes a lock, and the device checks each entry's name and length before it saves the entry.
-- Removal (revision 1). A removed image must leave the pack at once, so a removal makes a new pack. Removals are rare.
+- Removal (revision 1, replaced by revision 3). A removed image must leave the pack at once. The server blanks it in place. A test must show that the removed bytes are gone from the published file.
 - No WebP on the server. Without GD WebP there is no compressed copy. The reader keeps the text line.
 
 ## Effort snapshot
@@ -198,9 +212,12 @@ Revision 1 · 2027-01-02 UTC · rater: Claude (single, exposed) · **0.75** for 
 
 Revision 2 · 2027-01-02 UTC · rater: Claude (single, exposed) · **0.75** reaffirmed for Option E with a size limit and soft edge (0.80 if open question 6 is answered "keep") · scope v3: changed scope at the maintainer's request · reference R1.
 
+Revision 3 · 2027-01-02 UTC · rater: Claude (single, exposed) · **0.75** reaffirmed · scope v4: a removal blanks the image in place (maintainer's review comment) · reference R1.
+
 ## Enhancement Requests
 
 - Request: "The existing thumbnails are OK, keep it to the most recent 100 images for the offline store. It would be ideal to have Option A with the addition of it only being 1 request [...] adding to the pack dynamically (and occasionally removing older or rebuilding)" (maintainer, 2027-01-02) / Disposition: in scope; Step 1 revised as Option E / Approval status: awaiting Approved Step 1 / Outcome: revision 1 above.
 - Request: "let's determine the limit by file size and have a soft edge (so that we shrink it once it's past a certain size to a size that's n smaller)" (maintainer, 2027-01-02) / Disposition: in scope; Step 1 revised / Approval status: awaiting Approved Step 1 / Outcome: revision 2 above.
+- Request: on the Removal line, "this sounds like a DoS opportunity, we can also just remove them?" (maintainer, review comment, 2027-01-02) / Disposition: in scope; Step 1 revised / Approval status: awaiting Approved Step 1 / Outcome: revision 3 above.
 
 *— Claude · 2027-01-02 UTC · Model: claude-fable-5-2*
