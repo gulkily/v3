@@ -28,6 +28,8 @@ final class OfflineReaderController
                 'boardFullText' => \ForumRewrite\SiteProfileRegistry::boardFullText(),
                 // Recent from the saved archive (offline_public_navigation); the worker reads this flag from the kept shell.
                 'offlineRecent' => $this->routeServices->featureFlags()->isEnabled(\ForumRewrite\Support\FeatureFlags\FeatureFlagRegistry::OFFLINE_RECENT_ENABLED),
+                // Saved image copies (offline_images); the worker reads this flag from the kept shell.
+                'offlineImages' => $this->routeServices->featureFlags()->isEnabled(\ForumRewrite\Support\FeatureFlags\FeatureFlagRegistry::OFFLINE_IMAGES_ENABLED),
                 'pendingChipApproval' => $this->routeServices->featureFlags()->isEnabled(\ForumRewrite\Support\FeatureFlags\FeatureFlagRegistry::PENDING_CHIP_APPROVAL_ENABLED),
             ],
             'Offline Reader',

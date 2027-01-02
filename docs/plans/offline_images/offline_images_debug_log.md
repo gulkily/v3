@@ -51,3 +51,28 @@
 - `step3_development_plan_before.md`, "changed requirements need renewed approval": applied. Three design changes from Step 2 are listed at the top of the plan for approval, not hidden in stages.
 - `step3_development_plan_after.md`, item 6 ("Keep the Step 3 draft ... uncommitted"): not followed. This project commits each step to main on write with Status: awaiting approval (maintainer's decision, 2026-12-13, cycle open_cycles). Conflict between Railspike and the host rule; the host rule was used.
 - `step3_development_plan_do.md`, eight-stage limit: the plan has exactly eight stages. Stage 8 holds three small things (status line, documents, iPhone replay) to stay in the limit. Split candidate if any of them grows.
+
+## 2027-01-02 UTC — Step 3 revision 1 and Step 4
+
+*— Claude · 2027-01-02 UTC · Model: claude-fable-5-2*
+
+### Necessary/useful instructions
+
+- `step3_development_plan_before.md`, "changed requirements need renewed approval": the "Changes from Step 2, for approval" list made the maintainer see the pack-name design before any code. He called it "complicated problem-prone" and replaced it with numbered packs. Without the list, the weaker design would have been built. Retain.
+- `step4_implementation_do.md`, Stage Boundary Protocol (one commit per stage with its summary): kept eight stages reviewable. Retain.
+- `AGENTS.md`, Tests ("smoke set plus the tests for what you changed") with the maintainer's rule that a baseline failure is fixed in the work: found and fixed three stale tests (`ImageContentTest`, two in `NextPagePrefetchTest`). Retain.
+- `implementation_standards.md`, final diff review: found that Offline images must follow Image attachments. The registry's `requiresEnabledFlag` gave that, and `FeatureFlagsBehaviorTest` then moved the flag to its parent's group. Retain.
+- `step2_feature_description.md`, Known user or environment: kept the iPhone check as the release condition through to closeout, so the handoff opens with it as pending. Retain.
+
+### Redundant/unnecessary instructions
+
+- `step4_implementation_do.md`, retrospective stage-work assessment for every stage: eight small numbers that mostly repeat the originals. One cycle retrospective with reasons carried the information. Consolidate.
+
+### Missing instructions
+
+- Step 3 has no prompt to check that the plan's names for where a feature shows (here "Board rows") match what the offline surface draws. The offline Board draws cards only; found in Stage 7. A Step 3 check "open each named surface before planning it" would have caught it.
+- Nothing says where to record the maintainer's design when it replaces the agent's during a step review. It was recorded as "Revision 1" in the Step 3 plan, with his words quoted.
+
+### Uncertain assessments
+
+- Whether Step 1's four revisions should have been one discussion before any document. Each revision was small, but the design that shipped (numbered packs) came only in the Step 3 review. Asking "what does a simple version of this look like to you?" before Step 1 may have reached it sooner.

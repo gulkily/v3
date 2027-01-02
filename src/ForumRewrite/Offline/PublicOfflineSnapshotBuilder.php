@@ -26,7 +26,7 @@ final class PublicOfflineSnapshotBuilder
     public const DEFAULT_MAX_BYTES = 100 * 1024 * 1024;
 
     /**
-     * @return array{generated_at:string,thread_count:int,post_count:int,public_key_count:int,size_bytes:int}
+     * @return array{generated_at:string,thread_count:int,post_count:int,public_key_count:int,size_bytes:int,image_packs:string}
      */
     public function build(
         string $sourcePath,
@@ -148,6 +148,7 @@ final class PublicOfflineSnapshotBuilder
                 'post_count' => $postCount,
                 'public_key_count' => $publicKeyCount,
                 'size_bytes' => $size,
+                'image_packs' => OfflineImagePackSync::afterArchive($targetPath, $metaRepository, $this->projectRoot ?? dirname(__DIR__, 3)),
             ];
         } finally {
             $snapshot = null;

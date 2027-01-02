@@ -35,6 +35,27 @@
   var pendingCheck = false;
   var refreshing = false;
 
+  // The image copies the worker saved (offline_images); null when this site or device saves none.
+  async function savedImagesSummary() {
+    try {
+      if (!window.caches || !(await window.caches.has(runtime.offlineCachePrefix + "images"))) return null;
+      var cache = await window.caches.open(runtime.offlineCachePrefix + "images");
+      var count = 0;
+      var bytes = 0;
+      var requests = await cache.keys();
+      for (var index = 0; index < requests.length; index += 1) {
+        if (new URL(requests[index].url).pathname.indexOf("/offline/image/") !== 0) continue;
+        var saved = await cache.match(requests[index]);
+        if (!saved) continue;
+        count += 1;
+        bytes += (await saved.blob()).size;
+      }
+      return { count: count, bytes: bytes };
+    } catch (error) {
+      return null;
+    }
+  }
+
   function absoluteUrl(url) {
     return new URL(url, window.location.origin).href;
   }
@@ -456,6 +477,13 @@
         if (snapshotError) setCheck(archiveChecks, "Last snapshot download", "missing", await snapshotError.text(), "worker refreshSnapshot()");
       }
       var archive = await savedArchiveStats(artifacts.cache);
+      // Saved image copies (offline_images): how many, their size, and the last failed download.
+      var savedImages = await savedImagesSummary();
+      if (savedImages) setCheck(archiveChecks, "Saved images", "ready", savedImages.count + (savedImages.count === 1 ? " image; " : " images; ") + formatBytes(savedImages.bytes), "caches.open(\"" + runtime.offlineCachePrefix + "images\")");
+      if (artifacts.cache) {
+        var imagesError = await artifacts.cache.match(new URL("/__offline_images_error__", window.location.origin).href).catch(function () { return null; });
+        if (imagesError) setCheck(archiveChecks, "Last image download", "missing", await imagesError.text(), "worker refreshImages()");
+      }
       setCheck(archiveChecks, "Saved archive size", archive.available ? "ready" : "missing", archive.available ? formatBytes(archive.sizeBytes) : "Missing", "cached /offline/snapshot.sqlite3 byte length");
       setCheck(archiveChecks, "Archive generated", archive.generatedAt ? "ready" : "missing", archive.generatedAt || "Unknown", "SQLite metadata: generated_at");
       setCheck(archiveChecks, "Archive contents", archive.threadCount !== null && archive.postCount !== null ? "ready" : "missing", archive.threadCount !== null && archive.postCount !== null ? archive.threadCount + " threads; " + archive.postCount + " posts" : "Unknown", "SQLite metadata: thread_count, post_count");

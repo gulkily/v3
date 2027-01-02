@@ -30,17 +30,48 @@
     return value;
   }
 
+  // Offline images (offline_images): the names (sha256) of the image copies saved on this device.
+  // The service worker answers /offline/image/<sha256> from its images cache. Read before the first
+  // draw, so a page never changes after it is painted. Empty: every image keeps its text line.
+  var savedImages = {};
+  function setSavedImages(names) {
+    savedImages = {};
+    (names || []).forEach(function (name) { savedImages[name] = true; });
+  }
+  function savedImageHtml(sha, width, height, description) {
+    var alt = "";
+    try { alt = description ? decodeURIComponent(description) : ""; } catch (error) { alt = ""; }
+    // Mirrors MediaEmbedRenderer's post image, without the link to the original: that needs a connection.
+    return '<span class="post-image" data-image-reference="' + sha + '"><img src="/offline/image/' + sha + '" alt="' + escapeHtml(alt)
+      + '" width="' + Number(width) + '" height="' + Number(height) + '" style="max-width:100%;height:auto">'
+      + '<span class="meta">' + escapeHtml(alt) + '</span></span>';
+  }
+
+  // What the `row_thumbnail` render definition reads, for a saved image; null when it is not on this device.
+  function savedThumbnail(sha) {
+    return sha && savedImages[sha] ? { src: "/offline/image/" + sha, srcset: null, width: 72, height: 72 } : null;
+  }
+  function imageOfBody(body) {
+    var match = /^Image-v1: ([a-f0-9]{64}) /m.exec(String(body || ""));
+    return match ? match[1] : "";
+  }
+
   function nl2br(value) {
     // Mirrors MediaEmbedRenderer: photo details directly after the image line read as "Label: value";
     // two or more fold behind a closed "Photo details" row, inserted after escaping through a marker.
     const folded = [];
-    const text = String(value || "").replace(/^Image-v1: [a-f0-9]{64} (?:png|jpg) [0-9]+ [0-9]+ [0-9]+(?: (\S+))?((?:\nPhoto-(?:Camera|Lens|Exposure|Taken|Location): [^\x00-\x1f\x7f]{1,120}(?=\n|$))*)$/gm, function (line, description, photo) {
+    const images = [];
+    const text = String(value || "").replace(/^Image-v1: ([a-f0-9]{64}) (?:png|jpg) [0-9]+ ([0-9]+) ([0-9]+)(?: (\S+))?((?:\nPhoto-(?:Camera|Lens|Exposure|Taken|Location): [^\x00-\x1f\x7f]{1,120}(?=\n|$))*)$/gm, function (line, sha, width, height, description, photo) {
       const lines = (photo || "").split("\n").filter(Boolean).map(function (detail) {
         const at = detail.indexOf(": ");
         return detail.slice(6, at) + ": " + photoDisplay(detail.slice(6, at), detail.slice(at + 2));
       });
       let details = lines.map(function (detail) { return "\n" + detail; }).join("");
       if (lines.length > 1) { folded.push(lines); details = "\u0000" + (folded.length - 1) + "\u0000"; }
+      if (savedImages[sha]) {
+        images.push(savedImageHtml(sha, width, height, description));
+        return "\u0001" + (images.length - 1) + "\u0001" + details;
+      }
       try { return "Image unavailable offline" + (description ? " — " + decodeURIComponent(description) : "") + details; }
       catch (error) { return "Image unavailable offline (reference preserved in the snapshot)." + details; }
     });
@@ -51,7 +82,8 @@
         if (!folded[Number(index)]) return "";
         return '<details class="post-photo-details-disclosure"><summary class="meta">Photo details</summary>'
           + folded[Number(index)].map(function (detail) { return escapeHtml(detail); }).join("<br>") + "</details>";
-      });
+      })
+      .replace(/\u0001(\d+)\u0001/g, function (marker, index) { return images[Number(index)] || ""; });
   }
 
   // Mirrors View/PostHashtags.php; only escaped post text is passed here.
@@ -169,8 +201,10 @@
         + "t.root_post_created_at, t.thread_labels_json, t.board_tags_json, t.score_total, p.body "
         + "FROM threads t LEFT JOIN posts p ON p.post_id = t.root_post_id"
       )[0];
+      var images = snapshotPresentation.threadImages(database);
       return (result && result.values ? result.values : []).map(function (row) {
         return {
+          thumbnail: savedThumbnail(images[String(row[0] || "")]),
           id: String(row[0] || ""),
           subject: String(row[1] || ""),
           preview: String(row[2] || ""),
@@ -185,6 +219,26 @@
           body: String(row[10] || "")
         };
       });
+    },
+    // The first image of each thread, as ListThumbnails::forThreads: the root post's when it has one,
+    // otherwise the earliest reply's. Only threads with a saved image are asked for (offline_images).
+    threadImages: function (database) {
+      var images = {};
+      if (!Object.keys(savedImages).length) return images;
+      var result = database.exec("SELECT thread_id, body FROM posts WHERE instr(body, 'Image-v1: ') > 0 ORDER BY thread_id, sequence_number")[0];
+      (result && result.values ? result.values : []).forEach(function (row) {
+        var thread = String(row[0] || "");
+        if (!images[thread]) images[thread] = imageOfBody(row[1]);
+      });
+      return images;
+    },
+    // The image of each of these posts, as ListThumbnails::forPosts (Recent rows).
+    postImages: function (database, postIds) {
+      var images = {};
+      if (!Object.keys(savedImages).length || !postIds.length) return images;
+      var result = database.exec("SELECT post_id, body FROM posts WHERE instr(body, 'Image-v1: ') > 0 AND post_id IN (" + postIds.map(function () { return "?"; }).join(",") + ")", postIds)[0];
+      (result && result.values ? result.values : []).forEach(function (row) { images[String(row[0] || "")] = imageOfBody(row[1]); });
+      return images;
     },
     // The body line after the one the read model keeps as body_preview (its first non-empty line).
     // Image references are data, not text, and are skipped as the online thread row does.
@@ -401,6 +455,12 @@
         previousThread = item.thread_id;
         return item;
       });
+      // A row whose post has a saved image gets the thumbnail the online row has (offline_images).
+      var images = snapshotPresentation.postImages(database, items.map(function (item) { return String(item.post_id || ""); }));
+      items.forEach(function (item) {
+        var thumbnail = savedThumbnail(images[String(item.post_id || "")]);
+        if (thumbnail) item.thumbnail = thumbnail;
+      });
       return {
         items: items,
         number: number,
@@ -570,6 +630,12 @@
         var card = document.createElement("article");
         card.className = "card thread-card";
         card.dataset.heat = String(snapshotPresentation.heatLevel(thread.lastActivityAt, thread.replyCount));
+        // A thread with a saved image shows the thumbnail the online row shows, drawn by the same definition.
+        var render = window.forumRender;
+        if (thread.thumbnail && render && render.definitions && render.definitions.row_thumbnail) {
+          card.classList.add("thread-card--thumb");
+          card.insertAdjacentHTML("beforeend", render.definitions.row_thumbnail({ thumbnail: thread.thumbnail, href: snapshotPresentation.normalThreadUrl(thread.id) }, render.helpers({ now: Math.floor(Date.now() / 1000) })));
+        }
         var heading = document.createElement("h2");
         var link = document.createElement("a");
         link.href = snapshotPresentation.normalThreadUrl(thread.id);
@@ -862,6 +928,7 @@
       database.run("COMMIT");
     } catch (error) { database.run("ROLLBACK"); throw error; }
   };
+  snapshotPresentation.setSavedImages = setSavedImages;
   window.forumOfflineSnapshot = snapshotPresentation;
 
   document.addEventListener("DOMContentLoaded", function () {
@@ -1107,9 +1174,25 @@
       });
     });
 
+    // The names of the saved image copies, from the worker's images cache (offline_images).
+    async function readSavedImages() {
+      if (root.getAttribute("data-offline-images") !== "1" || !window.caches) return [];
+      try {
+        var runtime = window.forumBrowserRuntime || {};
+        var cache = await window.caches.open((runtime.offlineCachePrefix || "zenmemes-offline-reader-") + "images");
+        return (await cache.keys()).map(function (request) { return new URL(request.url).pathname; })
+          .filter(function (path) { return path.indexOf("/offline/image/") === 0; })
+          .map(function (path) { return path.slice("/offline/image/".length); });
+      } catch (error) {
+        // The text is still readable; every image keeps its text line.
+        return [];
+      }
+    }
+
     async function loadSnapshot() {
       setStatus("Loading the local reading snapshot...", "loading");
       try {
+        setSavedImages(await readSavedImages());
         if (typeof window.initSqlJs !== "function") {
           throw new Error("The browser SQLite runtime is unavailable.");
         }

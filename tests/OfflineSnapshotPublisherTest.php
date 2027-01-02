@@ -17,6 +17,8 @@ final class OfflineSnapshotPublisherTest
 
             assertSame($root . '/offline/snapshot.sqlite3', $result['path']);
             assertSame(1, $result['thread_count']);
+            // A standalone source has no repository, so the image pack step has nothing to read.
+            assertSame('none: the archive source has no repository', $result['image_packs']);
             assertTrue(is_file($result['path']));
             assertSame("SQLite format 3\000", file_get_contents($result['path'], false, null, 0, 16));
         } finally {

@@ -171,18 +171,20 @@ NODE;
         assertSame([], $result['after']);
     }
 
-    public function testNoStorePagesAreNotKeptAndOnlyTheNewestFourStay(): void
+    public function testNoStorePagesAreNotKeptAndOnlyTheNewestThirtyStay(): void
     {
         assertSame([], $this->worker(['prefetch' => ['/search'], 'noStore' => ['/search']])['kept']);
 
-        $result = $this->worker(['prefetch' => ['/latest/2', '/latest/3', '/latest/4', '/latest/5', '/latest/6']]);
-        assertSame(['/latest/3', '/latest/4', '/latest/5', '/latest/6'], $result['kept']);
+        // The limit went from 4 to 30 when the Tools pages were added to what is fetched ahead.
+        $pages = array_map(static fn (int $page): string => '/latest/' . $page, range(2, 33));
+        $result = $this->worker(['prefetch' => $pages]);
+        assertSame(array_slice($pages, 2), $result['kept']);
     }
 
     public function testShippedLimits(): void
     {
         $source = (string) file_get_contents(__DIR__ . '/../public/service_worker.js');
         assertTrue(str_contains($source, 'const PREFETCH_KEEP_MS = 10 * 60 * 1000;'));
-        assertTrue(str_contains($source, 'const PREFETCH_LIMIT = 4;'));
+        assertTrue(str_contains($source, 'const PREFETCH_LIMIT = 30;'));
     }
 }

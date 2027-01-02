@@ -11,6 +11,7 @@ Where items came from and what is not yet folded in: [history](HISTORY.md).
 | Item | Title | Workflow | Evidence | Estimate | Impact | Sources |
 | --- | --- | --- | --- | --- | --- | --- |
 | [PF-20261030-F63](items/PF-20261030-F63.txt) | Prefilled compose links for chat-only agents | in-progress | deployed | 0.4 | 0.3 | 3 |
+| [PF-20261111-F14](items/PF-20261111-F14.txt) | Better offline image presentation | in-progress | locally-verified | 0.2 | 0.15 | 6 |
 | [PF-20261129-F11](items/PF-20261129-F11.txt) | Choose a smaller image size when attaching | in-progress | deployed | 0.2 | 0.15 | 13 |
 | [PF-20261104-F10](items/PF-20261104-F10.txt) | Read back identity-specific likes | blocked | deployed | 0.2 | 0.15 | 3 |
 | [PF-20261104-F50](items/PF-20261104-F50.txt) | Import selected nested HN discussion | blocked | deployed | 0.8 | 0.3 | 5 |
@@ -132,7 +133,6 @@ Where items came from and what is not yet folded in: [history](HISTORY.md).
 | [PF-20261111-F10](items/PF-20261111-F10.txt) | More prominent Post button | untriaged | unknown | 0.1 | 0.3 | 2 |
 | [PF-20261111-F11](items/PF-20261111-F11.txt) | Compact event date and time fields | untriaged | unknown | 0.1 | 0.1 | 1 |
 | [PF-20261111-F12](items/PF-20261111-F12.txt) | Replace arrows with --> on input | untriaged | unknown | 0.05 | 0.05 | 1 |
-| [PF-20261111-F14](items/PF-20261111-F14.txt) | Better offline image presentation | untriaged | unknown | 0.2 | 0.15 | 6 |
 | [PF-20261111-F15](items/PF-20261111-F15.txt) | Dismissable offline banner | untriaged | unknown | 0.1 | 0.1 | 6 |
 | [PF-20261111-F16](items/PF-20261111-F16.txt) | Key and proof of work to browse | untriaged | unknown | 0.4 | 0.05 | 1 |
 | [PF-20261111-F17](items/PF-20261111-F17.txt) | Clear user, profile and account navigation | untriaged | unknown | 0.3 | 0.3 | 1 |

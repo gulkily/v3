@@ -338,6 +338,7 @@ final class FeatureFlagEvaluatorTest
             FeatureFlagRegistry::TOYS_ENABLED,
             FeatureFlagRegistry::TOY_DATA_ENABLED,
             FeatureFlagRegistry::OFFLINE_RECENT_ENABLED,
+            FeatureFlagRegistry::OFFLINE_IMAGES_ENABLED,
             FeatureFlagRegistry::PAGE_TIMING_ENABLED,
             FeatureFlagRegistry::PLEDGES_ENABLED,
             FeatureFlagRegistry::THREAD_PORT_ENABLED,

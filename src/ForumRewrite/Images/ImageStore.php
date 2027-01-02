@@ -159,7 +159,7 @@ final class ImageStore
     }
 
     /**
-     * Deletes a stored original, its cached thumbnails and any published copies. The caller must hold the publication
+     * Deletes a stored original, its cached thumbnails, any published copies and its offline pack copy. The caller must hold the publication
      * lock and must already have checked that no remaining record references the image.
      * Returns false when the original was not stored.
      */
@@ -177,6 +177,8 @@ final class ImageStore
         }
         // Copies published for direct serving go with it, so its addresses stop answering at once.
         PublishedImages::forProject()->removeImage(ImageReference::validate($reference)['sha256']);
+        // The copy saved for the offline web app is blanked in its pack, in place, so it stops being served at once.
+        (new \ForumRewrite\Offline\OfflineImagePacks($this))->blank(ImageReference::validate($reference)['sha256']);
         return $present;
     }
 
