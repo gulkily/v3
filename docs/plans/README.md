@@ -979,6 +979,7 @@ and repair its navigation and affected references. See the
 - [Tools diagnostics](tools_diagnostics/tools_diagnostics_one_shot.md) — one-shot: a Diagnostics group on Tools with Sign-in check and Offline Reading.
 - [Hashtag self-tags](hashtag_self_tags/hashtag_self_tags_step1_solution_assessment.md) — staged: which hashtags in a post tag its thread and which are only references.
 - [Hashtag-only first line is not the title](hashtag_first_line_title/hashtag_first_line_title_one_shot.md) — one-shot: a post with no subject whose first line is only hashtags takes its title from the next line.
+- [Clicking Tags focuses the tag box](tags_focus/tags_focus_one_shot.md) — one-shot: a click on the compose form's closed Tags opens it with the cursor in its text box (PF-20261229-F01).
 - [Tools diagnostics order](tools_diagnostics_order/tools_diagnostics_order_one_shot.md) — one-shot: Diagnostics moves directly above Developer on Tools.
 - [Post location composer](post_location_composer/post_location_composer_one_shot.md) — one-shot: "Add location" in the composer's ··· menu writes a `Post-Location` line from the device's position.
 - [Layer: Board to base, findable π](layer_board_base/layer_board_base_one_shot.md) — one-shot: Board leaves the advanced layer; the π is visible on phones.

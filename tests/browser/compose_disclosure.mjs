@@ -21,10 +21,29 @@ try {
   const open = name => page.$eval(`[data-compose-disclosure="${name}"]`, el => el.open);
   const summary = name => page.$eval(`[data-compose-disclosure="${name}"] [data-role="compose-disclosure-summary"]`, el => el.textContent);
   assert.equal(await open('tags'), false);
+  // Clicking Tags opens it with the cursor in its box; clicking again closes it.
+  await page.click('[data-compose-disclosure="tags"] > summary');
+  assert.equal(await open('tags'), true);
+  assert.equal(await page.evaluate(() => document.activeElement && document.activeElement.name), 'board_tags');
+  await page.click('[data-compose-disclosure="tags"] > summary');
+  assert.equal(await open('tags'), false);
+  // Enter on the focused summary does the same.
+  await page.focus('[data-compose-disclosure="tags"] > summary');
+  await page.keyboard.press('Enter');
+  assert.equal(await open('tags'), true);
+  assert.equal(await page.evaluate(() => document.activeElement && document.activeElement.name), 'board_tags');
+  await page.evaluate(() => { document.querySelector('[data-compose-disclosure="tags"]').open = false; });
+  // Opening Event is unchanged: no focus move.
+  await page.click('[data-compose-disclosure="event"] > summary');
+  assert.equal(await open('event'), true);
+  assert.notEqual(await page.evaluate(() => document.activeElement && document.activeElement.name), 'event_date');
+  await page.evaluate(() => { document.querySelector('[data-compose-disclosure="event"]').open = false; });
+  await page.focus('[name=subject]');
   await page.evaluate(() => { const i = document.querySelector('[name=board_tags]'); i.value = 'feature'; i.dispatchEvent(new Event('input', {bubbles:true})); });
   assert.equal(await summary('tags'), '#feature');
   await page.evaluate(() => { document.querySelector('[data-role="compose-field-normalization-status"]').hidden = false; });
   await page.waitForFunction(() => document.querySelector('[data-compose-disclosure="tags"]').open);
+  assert.equal(await page.evaluate(() => document.activeElement && document.activeElement.name), 'subject', 'a warning opens Tags without moving focus');
   assert.equal(await open('event'), false);
   await page.click('.compose-action-menu > summary');
   assert.equal(await page.$eval('.compose-action-menu', el => el.open), true);
@@ -59,6 +78,8 @@ try {
   });
   const closedHeight = await phone.evaluate(() => document.documentElement.scrollHeight);
   await phone.click('.compose-action-menu > summary');
+  // The toggle event that places the menu fires after the click returns.
+  await phone.waitForFunction(() => document.querySelector('.compose-action-menu').classList.contains('compose-action-menu--sheet'), null, {timeout: 2000}).catch(() => {});
   let at = await placed();
   assert.equal(at.sheet, true, 'too tall either way: sheet');
   assert.ok(at.top >= 0 && at.bottom <= at.barTop, `sheet on screen above the tab bar: ${JSON.stringify(at)}`);

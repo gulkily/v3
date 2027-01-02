@@ -68,6 +68,22 @@
     }
     details.addEventListener('input', function () { refreshSummary(details); });
     details.addEventListener('change', function () { refreshSummary(details); });
+    // Opening Tags by hand puts the cursor in its box. It opens here rather than
+    // on toggle so the focus stays inside the tap and iOS raises the keyboard.
+    var summary = details.querySelector('summary');
+    var tagsField = details.getAttribute('data-compose-disclosure') === 'tags'
+      ? details.querySelector('input[name="board_tags"]')
+      : null;
+    if (summary && tagsField) {
+      summary.addEventListener('click', function (event) {
+        if (details.open) {
+          return;
+        }
+        event.preventDefault();
+        details.open = true;
+        tagsField.focus();
+      });
+    }
     // The Markdown box can tick itself as the body is typed (markdown_detect.js).
     var form = details.closest('form');
     if (form && details.getAttribute('data-compose-disclosure') === 'options') {
