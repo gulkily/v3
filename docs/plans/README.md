@@ -9,7 +9,7 @@ workflow meaning. Missing steps are not reconstructed. Standalone assessments,
 checklists, and proposals remain at the top level or in the collections below.
 
 ## Awaiting review before merge
-- [Message times in conversations](dm_timestamps/dm_timestamps_step3_development_plan.md) — staged, Step 3 awaiting approval: one setting with three values (Off, On, On tap) shows the time of each private message. No storage changes.
+- [Message times in conversations](dm_timestamps/dm_timestamps_step4_implementation_summary.md) — staged, built, awaiting merge and a phone try: one setting with three values (Off, On, On tap) shows the time of each private message. No storage changes.
 - [Plainer rows on the Toys page](toy_row_plain/toy_row_plain_one_shot.md) — one-shot, 2027-01-01: built, awaiting merge. One line between toys, the small links under the description, no licence line; also fixes a smoke test that broke at the new year. No storage changes.
 - [Site content for a toy](toy_data/toy_data_step4_implementation_summary.md) — staged, 2027-01-01: merged (PR #814). A toy whose pack asks is given the replies of one thread an operator chooses (`FORUM_TOY_DATA_ENABLED`, off by default). For the Prayer Wheel's prayers. No storage changes.
 - [Speaker byline](speaker_byline/speaker_byline_step4_implementation_summary.md) — staged, 2026-12-30: built, awaiting merge. A reply that opens with a speaker line ("bfeld:") shows its byline under the body and never joins a same-author run; label words in `resources/speaker_exceptions.txt` keep the usual order. `FORUM_SPEAKER_BYLINE_ENABLED`, on by default. Storage changes: none.

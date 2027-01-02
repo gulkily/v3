@@ -129,6 +129,19 @@ final class PrivateMessagePageControllerTest
             assertStringContains('Back to Messages', $conversation);
             assertStringContains('data-approved-identity="' . $viewer['identity_id'] . '"', $conversation);
             assertStringContains('data-role="private-message-template"', $conversation);
+            // Message times (dm_timestamps): the clock button and the one time per message, after its text.
+            assertStringContains('data-role="message-times-toggle"', $conversation);
+            assertStringContains('aria-label="Message times"', $conversation);
+            assertSame(1, preg_match('~</pre>\s*<time class="private-message-time"~', $conversation));
+            $flagBefore = getenv('FORUM_PRIVATE_MESSAGE_TIMES_ENABLED');
+            putenv('FORUM_PRIVATE_MESSAGE_TIMES_ENABLED=false');
+            try {
+                $withoutTimes = $this->renderMailbox($databasePath, $store, $viewer, 'conversation');
+                assertStringNotContains('message-times-toggle', $withoutTimes);
+                assertStringNotContains('data-message-times', $withoutTimes);
+            } finally {
+                putenv($flagBefore === false ? 'FORUM_PRIVATE_MESSAGE_TIMES_ENABLED' : 'FORUM_PRIVATE_MESSAGE_TIMES_ENABLED=' . $flagBefore);
+            }
             // Restart history is hidden until a stale history position (or a failed restart) needs it.
             assertStringContains('data-role="history-restart" hidden', $conversation);
             // A conversation drops the phone tab bar; the Messages list keeps it. (Pages inline site.css, so check the shell element.)

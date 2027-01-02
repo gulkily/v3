@@ -138,6 +138,8 @@ try {
   for (const width of [390, 1280]) for (const theme of themes) {
     const label = `${theme} ${width}px`;
     const context = await browser.newContext({ viewport: { width, height: 900 }, serviceWorkers: 'block' });
+    // Engagify's parody popups cover the Send button; they have their own test (as board_search.mjs does).
+    await context.route('**/assets/theme-engagify*.js', route => route.abort());
     const challenge = (await (await context.request.get(base + '/api/auth_challenge')).text()).match(/challenge=(\w+)/)[1];
     const signature = await openpgp.sign({ message: await openpgp.createMessage({ text: challenge }), signingKeys: alice.private, detached: true });
     assert.equal((await context.request.post(base + '/api/authenticate_identity', { data: { challenge, detached_signature: signature, identity_id: 'openpgp:' + alice.fingerprint } })).status(), 200);

@@ -4,7 +4,7 @@ Debug mode: enabled (`.railspike_debug_on`)
 Effort study: railspike-effort / `v3/dm_timestamps` ([ledger](../effort_ledger/dm_timestamps.md)), standing enrollment P2
 Extended estimates: enabled
 **Cycle estimate: 0.25** (Step 4 entry, 2027-01-02 UTC: Step 3 projection reaffirmed)
-Status: Step 4 in progress. Step 3 approved 2027-01-02, commit `cde0109`.
+Status: Step 4 built 2027-01-02; awaiting merge and a phone check on zenmemes.com. Step 3 approved 2027-01-02, commit `cde0109`.
 Feedback item: none found in `docs/feedback/items/`.
 
 # Step 4: Implementation Summary — Message times in conversations
@@ -104,5 +104,46 @@ Branch: `feat/dm-timestamps`, from `origin/main` at `cde0109`. Planning commits 
   - `tests/browser/private_message_redesign.mjs` (Gloss, both widths): passed. New assertions: the row shows On tap by default with three options; Off and On chosen there reach the open conversation; the clock changes the row back to On tap.
 - Notes:
   - Deviation from Step 3: `ToolsPageController` was not changed. `TemplateRenderer` already gives every page `privateMessageTimesEnabled` (Stage 1).
+
+*— Claude · 2027-01-02 UTC · Model: claude-fable-5-2*
+
+## Stage 6 - Whole flow checked, documented, PR
+
+**Original estimate: 0.04**
+**Retrospective stage work: 0.06** (the theme pass found a weak pressed state and a failing theme in the existing test)
+
+- Changes:
+  - `docs/concepts/message_times_setting.md` (new) and one example line in `docs/concepts/feature_flags.md`.
+  - `private_message_conversation.css`: the pressed clock uses an outline, not a box-shadow, because Chicago, Word97, Midnight, LCD and others use box-shadow for a button's bevel. A small row gap keeps the time clear of Retry on a message that cannot be read.
+  - `tests/PrivateMessagePageControllerTest.php`: the clock button and the time's position are asserted; with the flag off the button is absent.
+  - `tests/browser/private_message_redesign.mjs`: fixed a failure that is also on `main`. In Engagify the parody cookie notice covered Send, so the run timed out. The test now leaves out Engagify's popup script, as `board_search.mjs` does.
+- Verification (Step 2 success criteria):
+  - New browser opens with no times and an outlined clock: passed.
+  - Three taps show three times; a tap on one hides only that one: passed.
+  - The clock changes On and On tap; Preferences shows the same value: passed.
+  - Off: no clock, and a tap changes nothing: passed.
+  - A second tab follows a change: passed.
+  - Selecting text changes no times: passed (selection made by script). Following a link in a message: inapplicable; message text is plain text and holds no links. The exclusion is in the code.
+  - Flag off: `PreferencesPageTest` (no row, no script) and `PrivateMessagePageControllerTest` (no button): passed. Not compared pixel by pixel with `main`.
+  - No change after first paint: passed for the root value and the pressed clock (read before scripts run). The times themselves are drawn by CSS from that value.
+  - No sideways scroll at 390 px with On: passed in all 24 permitted zenmemes themes, also at 1280 px (`FORUM_SITE_ID=zenmemes … private_message_redesign.mjs /tmp/shots all`, 5 min 52 s). Contact sheets of all themes looked at. After the two CSS changes above, seven themes were run and looked at again (Bubblegum, Chicago, Gloss, LCD, Midnight, Sticker, Word97); the other 17 were not rerun.
+  - `./v3 test --smoke FeatureFlagEvaluatorTest FeatureFlagsBehaviorTest PreferencesPageTest PrivateMessagePageControllerTest PrivateMessageFeatureFlagTest PrivateMessageReleaseIsolationTest PrivateMessageListTest PrivateMessageComposerTest`: 567 run, 567 passed.
+  - `git diff --check`: clean.
+  - The full suite was not run.
+- Pending (maintainer, after merge and deploy):
+  - The flow on zenmemes.com on a phone.
+  - On an iPhone: long-press and text selection in a message do not toggle its time.
+  - In Bubblegum the pressed clock differs from the unpressed one mainly by its tinted face; judge whether that is clear enough.
+- Notes:
+  - Tested at 390 px, not 375 px as Step 2 says; the existing test's phone width is 390.
+
+*— Claude · 2027-01-02 UTC · Model: claude-fable-5-2*
+
+## Closeout
+
+- Completion Contract: normal entry, end-to-end outcome and recovery are met in the browser test. Deployment check and release condition are pending on merge.
+- Deviations from Step 3, both recorded above: no `requiresEnabledFlag` on the flag (Stage 1); `ToolsPageController` not changed (Stage 5).
+- Enhancement requests during Step 4: none.
+- Effort, retrospective scope assessment: **0.27** (single exposed Claude rater; not measured time). Projection at entry was 0.25. Stage retrospectives: 0.04, 0.06, 0.05, 0.05, 0.03, 0.06 (not summed). Maintainer comfortable-fit judgment: pending.
 
 *— Claude · 2027-01-02 UTC · Model: claude-fable-5-2*
