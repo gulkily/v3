@@ -107,6 +107,7 @@ final class FeatureFlagRegistry
     public const TOYS_ENABLED = 'FORUM_TOYS_ENABLED';
     public const TOY_DATA_ENABLED = 'FORUM_TOY_DATA_ENABLED';
     public const OFFLINE_RECENT_ENABLED = 'FORUM_OFFLINE_RECENT_ENABLED';
+    public const OFFLINE_IMAGES_ENABLED = 'FORUM_OFFLINE_IMAGES_ENABLED';
     public const PAGE_TIMING_ENABLED = 'FORUM_PAGE_TIMING_ENABLED';
     public const THEME_MENU_ENABLED = 'FORUM_THEME_MENU_ENABLED';
     public const POLLYANNA_MESSAGES_ENABLED = 'FORUM_POLLYANNA_MESSAGES_ENABLED';
@@ -116,7 +117,7 @@ final class FeatureFlagRegistry
         'ACCESS' => [self::PRIVATE_MESSAGES_ENABLED, self::PRIVATE_KEY_ACCESS_ENFORCED, self::ALLOW_NON_OPERATOR_CROSS_ACCOUNT_APPROVAL,
             self::APPROVED_MEMBERS_ONLY, self::AUTOMATIC_GUEST_KEYPAIR_ENABLED, self::USERNAME_CHANGES_ENABLED, self::COMPOSE_CHOOSE_NAME_ENABLED,
             self::VERIFIED_ATTRIBUTION, self::SESSION_KEY_BOOTSTRAP_ENABLED, self::SESSION_KEY_BOOTSTRAP_HTTP_ENABLED, self::WWW_REDIRECT_ENABLED],
-        'AUTHORING' => [self::IMAGE_CONTENT_ENABLED, self::IMAGE_DIRECT_SERVING_ENABLED, self::LIST_THUMBNAILS_ENABLED, self::IMAGE_GALLERY_ENABLED, self::INSTAGRAM_CLIP_ENABLED, self::AUDIO_CONTENT_ENABLED, self::UNICODE_AUTHORED_TEXT,
+        'AUTHORING' => [self::IMAGE_CONTENT_ENABLED, self::IMAGE_DIRECT_SERVING_ENABLED, self::LIST_THUMBNAILS_ENABLED, self::IMAGE_GALLERY_ENABLED, self::OFFLINE_IMAGES_ENABLED, self::INSTAGRAM_CLIP_ENABLED, self::AUDIO_CONTENT_ENABLED, self::UNICODE_AUTHORED_TEXT,
             self::EMOJI_AUTHORED_TEXT, self::EVENT_SUPPORT_ENABLED, self::EVENT_WHEN_ENABLED,
             self::CALENDAR_FEED_ENABLED, self::HASHTAG_SELF_TAGS_ENABLED, self::POLLYANNA_MESSAGES_ENABLED],
         'EXPERIENCE' => [self::APP_VERSION_NOTIFICATION, self::THREAD_DENSITY_TOGGLE_ENABLED, self::LAYERED_INTERFACE_ENABLED,
@@ -956,6 +957,17 @@ final class FeatureFlagRegistry
                 siteMutable: true,
                 group: 'EXPERIENCE',
                 releasedOn: '2027-01-01',
+            ),
+            new FeatureFlagDefinition(
+                self::OFFLINE_IMAGES_ENABLED,
+                'Offline images',
+                'The offline web app saves a small copy of recent images, so a saved thread shows its images with no connection. Needs Image attachments on. Off: the site keeps no image packs and the app saves no images.',
+                true,
+                self::OFFLINE_IMAGES_ENABLED,
+                siteMutable: true,
+                requiresEnabledFlag: self::IMAGE_CONTENT_ENABLED,
+                group: 'AUTHORING',
+                releasedOn: '2027-01-02',
             ),
             new FeatureFlagDefinition(
                 self::PAGE_TIMING_ENABLED,

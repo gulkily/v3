@@ -17,6 +17,13 @@ const COMPOSE_THREAD_URL = "/compose/thread";
 const COMPOSE_REPLY_URL = "/compose/reply";
 const BOOTSTRAP_QUERY_PARAMETER = "__offline_bootstrap";
 const REVISION_KEY = "/__offline_reader_revision__";
+// Offline images (offline_images): small copies of recent images, saved one by one from numbered
+// packs. Kept across reader updates, like the hashed assets.
+const IMAGE_CACHE = CACHE_PREFIX + "images";
+const IMAGE_PACK_URL = "/offline/images/";
+const IMAGE_URL = "/offline/image/";
+const IMAGE_STATE_KEY = "/__offline_images_state__";
+const IMAGE_ERROR_KEY = "/__offline_images_error__";
 
 // A first install caches only the reader shell so the worker activates at once (Chrome's
 // install offer waits for it); the page then asks for the full refresh. On a private site
@@ -26,7 +33,7 @@ const REVISION_KEY = "/__offline_reader_revision__";
 // any worker exists (nav_cached_copy.js), and it says nothing about an installed reader
 // (owa_install_fix: taking it for one sent first installs into the full refresh).
 function isReaderCacheName(name) {
-  return isOwnedCacheName(name) && name !== CACHE_PREFIX + "nav-copy" && name !== CACHE_PREFIX + "assets" && name !== CACHE_PREFIX + "toys";
+  return isOwnedCacheName(name) && name !== CACHE_PREFIX + "nav-copy" && name !== CACHE_PREFIX + "assets" && name !== CACHE_PREFIX + "toys" && name !== CACHE_PREFIX + "images";
 }
 
 self.addEventListener("install", (event) => event.waitUntil((async () => {
@@ -78,7 +85,7 @@ async function pruneAssets() {
 
 self.addEventListener("activate", (event) => event.waitUntil((async () => {
   const names = await caches.keys();
-  const kept = new Set([CACHE_NAME, NAV_COPY_CACHE, ASSET_CACHE, TOY_CACHE]);
+  const kept = new Set([CACHE_NAME, NAV_COPY_CACHE, ASSET_CACHE, TOY_CACHE, IMAGE_CACHE]);
   await Promise.all(names.filter((name) => isOwnedCacheName(name) && !kept.has(name)).map((name) => caches.delete(name)));
   await pruneAssets().catch(() => {});
   await self.clients.claim();
@@ -232,6 +239,150 @@ async function refreshOfflineReader(extraUrls, progress = null) {
   // Without any saved snapshot the refresh isn't complete: leave the revision so the next request
   // tries again (snapshot_retry), instead of answering "unchanged" until the next deploy.
   if (snapshotSaved) await storeRevision(await revisionFromBodies(shellBodies.slice(0, 5)));
+  // After the archive, so a refresh that fails here still leaves the text saved.
+  await refreshImages();
+}
+
+// Offline images (offline_images). The site keeps small copies of recent images in numbered
+// packs: /offline/images/1.pack, 2.pack, ... Images are added to the end of the newest pack; a
+// full pack is closed and the next number starts. This device remembers its newest pack and its
+// place in it, and asks only for the part after that place: one request for each refresh, two
+// when a pack closed. It keeps the images of the newest packs (the server says how many) and
+// deletes older ones. An entry is one line, "<kind> <sha256> <type> <length>", then the bytes:
+// Image (a copy), Blank (a removed copy: skipped), Gone (delete that image from this device).
+// Search aliases: offline images, image packs, pack download.
+const IMAGE_ENTRY = /^(Image|Blank|Gone) ([a-f0-9]{64}) (webp|png|jpg|-) (0|[1-9][0-9]*)$/;
+const IMAGE_TYPES = { webp: "image/webp", png: "image/png", jpg: "image/jpeg" };
+
+// The kept reader shell says whether its site saves images (FORUM_OFFLINE_IMAGES_ENABLED).
+async function readerSavesImages() {
+  const shell = await cachedResponse(await caches.open(CACHE_NAME), OFFLINE_READER_URL);
+  return Boolean(shell) && (await shell.text()).includes('data-offline-images="1"');
+}
+
+// { pack, place }: the newest pack this device has, and how many of its bytes. Null before the first download.
+async function imageState(images) {
+  const saved = await images.match(IMAGE_STATE_KEY);
+  const text = saved ? await saved.text() : "";
+  const pack = /^Pack: ([1-9][0-9]*)$/m.exec(text);
+  const place = /^Place: (0|[1-9][0-9]*)$/m.exec(text);
+  return pack && place ? { pack: Number(pack[1]), place: Number(place[1]) } : null;
+}
+
+function saveImageState(images, state) {
+  return images.put(IMAGE_STATE_KEY, new Response("Pack: " + state.pack + "\nPlace: " + state.place + "\n"));
+}
+
+// Deletes the saved images that `drop` says yes to (it gets the image's pack number).
+async function dropImages(images, drop) {
+  for (const request of await images.keys()) {
+    if (!new URL(request.url).pathname.startsWith(IMAGE_URL)) continue;
+    const saved = await images.match(request);
+    if (saved && drop(Number(saved.headers.get("X-Offline-Pack")))) await images.delete(request);
+  }
+}
+
+// Saves every whole entry in `bytes` and returns how many bytes those entries took. An entry
+// that is cut off at the end is left for the next request. A line that is not an entry throws.
+async function saveImageEntries(images, bytes, pack) {
+  const decoder = new TextDecoder();
+  let offset = 0;
+  while (offset < bytes.length) {
+    const end = bytes.indexOf(10, offset);
+    if (end === -1) {
+      if (bytes.length - offset > 120) throw new Error("bad entry at " + offset);
+      break;
+    }
+    const entry = IMAGE_ENTRY.exec(decoder.decode(bytes.subarray(offset, end)));
+    if (!entry) throw new Error("bad entry at " + offset);
+    const length = Number(entry[4]);
+    if (end + 1 + length > bytes.length) break;
+    const address = IMAGE_URL + entry[2];
+    if (entry[1] === "Image") {
+      await images.put(address, new Response(bytes.slice(end + 1, end + 1 + length), {
+        headers: { "Content-Type": IMAGE_TYPES[entry[3]] || "application/octet-stream", "X-Offline-Pack": String(pack) }
+      }));
+    } else if (entry[1] === "Gone") {
+      await images.delete(address);
+    }
+    offset = end + 1 + length;
+  }
+  return offset;
+}
+
+// One pack request. Null when the site has no such pack.
+async function fetchImagePack(name, from) {
+  const response = await fetch(new Request(IMAGE_PACK_URL + name + ".pack?from=" + from, { credentials: "same-origin", cache: "no-store" }));
+  if (response.status === 404) return null;
+  if (!response.ok) { const error = new Error("HTTP " + response.status); error.status = response.status; throw error; }
+  const number = (header) => Number(response.headers.get(header));
+  const pack = number("X-Offline-Pack");
+  if (!(pack >= 1)) throw new Error("the answer does not name its pack");
+  return {
+    pack,
+    closed: response.headers.get("X-Offline-Pack-Closed") === "yes",
+    newest: number("X-Offline-Pack-Newest") || pack,
+    size: number("X-Offline-Pack-Size"),
+    keep: number("X-Offline-Packs-On-Device") || 2,
+    bytes: new Uint8Array(await response.arrayBuffer())
+  };
+}
+
+async function refreshImages() {
+  const reader = await caches.open(CACHE_NAME);
+  try {
+    if (!(await readerSavesImages())) { await caches.delete(IMAGE_CACHE); await reader.delete(cacheKey(IMAGE_ERROR_KEY)); return; }
+    const images = await caches.open(IMAGE_CACHE);
+    let state = await imageState(images);
+    // Each round is one request. A pack that closed, or a first download, takes a few rounds.
+    for (let round = 0; round < 8; round++) {
+      const from = state ? state.place : 0;
+      const answer = await fetchImagePack(state ? String(state.pack) : "newest", from);
+      if (!answer || (state && answer.size < state.place)) {
+        // No such pack, or the pack is shorter than this device's place: the site made its packs
+        // again (the flag went off and on). Start over; with no packs at all there is nothing to save.
+        await dropImages(images, () => true);
+        await images.delete(IMAGE_STATE_KEY);
+        if (!state) break;
+        state = null;
+        continue;
+      }
+      let taken;
+      try {
+        taken = await saveImageEntries(images, answer.bytes, answer.pack);
+      } catch (error) {
+        // This pack cannot be read from this place: drop its images and read it from the start next time.
+        await dropImages(images, (pack) => pack === answer.pack);
+        await saveImageState(images, { pack: answer.pack, place: 0 });
+        throw error;
+      }
+      const oldestKept = Math.max(1, answer.newest - answer.keep + 1);
+      if (!state) {
+        // First download: the newest pack is saved; now the closed packs before it that a device keeps.
+        for (let pack = answer.pack - 1; pack >= oldestKept; pack--) {
+          const earlier = await fetchImagePack(String(pack), 0);
+          if (earlier) await saveImageEntries(images, earlier.bytes, earlier.pack);
+        }
+      }
+      state = { pack: answer.pack, place: from + taken };
+      await saveImageState(images, state);
+      if (!(answer.closed && answer.newest > answer.pack)) break;
+      // This pack is closed: go on to the next one. A device far behind skips to the oldest pack it keeps.
+      await dropImages(images, (pack) => pack < oldestKept);
+      state = { pack: Math.max(answer.pack + 1, oldestKept), place: 0 };
+      await saveImageState(images, state);
+    }
+    await reader.delete(cacheKey(IMAGE_ERROR_KEY));
+  } catch (error) {
+    // The text is saved and the images stay as they were; the failure is named and the next refresh tries again.
+    const reason = error && error.status ? "HTTP " + error.status : errorDetails(error).errorName + ": " + errorDetails(error).errorMessage;
+    await reader.put(cacheKey(IMAGE_ERROR_KEY), new Response(new Date().toISOString() + " | " + reason)).catch(() => {});
+  }
+}
+
+// A saved image, for the offline reader. Not on this device: 404, and the reader shows its text line.
+async function savedImage(url) {
+  return (await (await caches.open(IMAGE_CACHE)).match(url.pathname)) || new Response("", { status: 404 });
 }
 
 // The last failed snapshot download, kept beside the snapshot so Offline Reading can name it
@@ -1143,6 +1294,10 @@ self.addEventListener("fetch", (event) => {
   }
   if (event.request.method === "GET" && TOY_LIST.test(new URL(event.request.url).pathname)) {
     event.respondWith(toyList(event));
+    return;
+  }
+  if (event.request.method === "GET" && new URL(event.request.url).pathname.startsWith(IMAGE_URL)) {
+    event.respondWith(savedImage(new URL(event.request.url)));
     return;
   }
   if (!cacheableRequest(event.request)) return;

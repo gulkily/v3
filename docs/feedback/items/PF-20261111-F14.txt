@@ -1,9 +1,9 @@
 ID: PF-20261111-F14
 Title: Better offline image presentation
 Kind: feature
-Workflow: untriaged
+Workflow: in-progress
 Created: 2026-11-11
-Evidence: unknown
+Evidence: locally-verified
 Estimate: 0.2
 Impact: 0.15
 
@@ -21,3 +21,4 @@ Sources:
 Notes:
 Intake: docs/feedback/triage/2026-11-11_proposals.txt (approved by maintainer 2026-11-14). Local snapshot review only; reported runtime/device conditions were not replayed.
 Rated in the 2026-11-29 batch triage (one Claude rater, from the item text only; impact awaits the maintainer): effort 0.2, impact 0.15. Offline images.
+2027-01-02: staged cycle v3/offline_images on feat/offline-images (docs/plans/offline_images/offline_images_step4_implementation_summary.md). Offline, a saved thread shows its image, and its Board card and Recent row show a thumbnail, for images in the newest two offline image packs, behind FORUM_OFFLINE_IMAGES_ENABLED. Verified locally in headless Chromium; awaiting review, deployment and the maintainer's iPhone check. Still open from this item: an image that is not on the device keeps the plain line "Image unavailable offline" (a better stand-in was left out of that cycle).
