@@ -28,6 +28,7 @@ final class HelperRegistry
         'shortDate' => ['php' => '$shortDate({*})', 'js' => 'h.shortDate'],
         'relativeTime' => ['php' => '$relativeTimestamp({*})', 'js' => 'h.relativeTimestamp'],
         'rowMeta' => ['php' => '$rowMeta({*})', 'js' => 'h.rowMeta'],
+        'authorPlain' => ['php' => '$authorWithoutChip({0})', 'js' => 'h.authorPlain'],
         'contentMeta' => ['php' => '$contentMeta({*})', 'js' => 'h.contentMeta'],
         'renderLabels' => ['php' => '$renderLabels({*})', 'js' => 'h.renderLabels'],
         'layerActive' => ['php' => '\ForumRewrite\View\LayerSetting::active()', 'js' => 'h.layerActive'],

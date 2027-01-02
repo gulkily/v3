@@ -275,6 +275,10 @@
         }
         return '<time datetime="' + rd.e(value) + '" title="' + rd.e(friendlyTimestamp(value)) + '">' + rd.e(text) + "</time>";
       },
+      /** TemplateRenderer's $authorWithoutChip: the author, linked, with no pending chip (Recent rows). */
+      authorPlain: function (record) {
+        return author(record || {}, false, false);
+      },
       /** TemplateRenderer::renderRowMeta */
       rowMeta: function (record, field, withAuthor) {
         if (field === undefined) field = "created_at";

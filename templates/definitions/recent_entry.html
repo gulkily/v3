@@ -1,0 +1,26 @@
+{# One contribution on Recent and Inbox, in the board's thread-row shape. A line says who did what
+   where; under it a reply shows its own text, and a new thread its title and the start of its body.
+   A reply that follows another post of the same thread leaves the thread's name to the row above.
+   Data: item, as RecentPageController::present() returns it (post_id, created_at, is_reply,
+   continues_thread, href, thread_href, context_title, excerpt, the author fields, optional thumbnail).
+   Every value comes from the item, so the browser draws it alone (offline Recent). #}
+{% set isReply = item.is_reply %}
+{% set continues = item.continues_thread %}
+{% set threadHref = item.thread_href %}
+{% set thumbnail = item.thumbnail %}
+{% set showExcerpt = not isReply and item.excerpt != '' and item.excerpt != item.context_title %}
+<article id="post-{{ item.post_id }}" class="thread-row recent-entry{% if thumbnail != null %} thread-row--thumb{% endif %}" data-post-id="{{ item.post_id }}" data-heat="{{{ heat(item.created_at) }}}" data-kind="{% if isReply %}reply{% else %}thread{% endif %}"{% if continues %} data-continues{% endif %}>
+{% if thumbnail != null %}
+  {% include row_thumbnail with { thumbnail: thumbnail, href: item.href } %}
+{% endif %}
+{% if isReply %}
+  <p class="meta thread-row__meta recent-entry__context">{{{ authorPlain(item) }}} replied{% if threadHref == null %} in {{ item.context_title }}{% elseif not continues %} in <a class="recent-entry__thread" href="{{ threadHref }}">{{ item.context_title }}</a>{% endif %} · {{{ rowMeta(item, 'created_at', false) }}}</p>
+  <p class="recent-entry__text"><a href="{{ item.href }}">{% if str(item.excerpt) != '' %}{{ item.excerpt }}{% else %}Post{% endif %}</a></p>
+{% else %}
+  <p class="meta thread-row__meta recent-entry__context">{{{ authorPlain(item) }}} started a thread · {{{ rowMeta(item, 'created_at', false) }}}</p>
+  <h3 class="thread-row__title"><a href="{{ item.href }}">{{ item.context_title }}</a></h3>
+{% if showExcerpt %}
+  <p class="thread-row__excerpt">{{ item.excerpt }}</p>
+{% endif %}
+{% endif %}
+</article>

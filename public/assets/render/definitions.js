@@ -107,6 +107,89 @@
     return out;
   };
 
+  defs.recent_entry = function (v, h) {
+    var rd = root.forumRender.rd;
+    var out = "";
+    var l_isReply = rd.get(v, "isReply");
+    var l_continues = rd.get(v, "continues");
+    var l_threadHref = rd.get(v, "threadHref");
+    var l_thumbnail = rd.get(v, "thumbnail");
+    var l_showExcerpt = rd.get(v, "showExcerpt");
+    l_isReply = rd.get(v, "item", "is_reply");
+    l_continues = rd.get(v, "item", "continues_thread");
+    l_threadHref = rd.get(v, "item", "thread_href");
+    l_thumbnail = rd.get(v, "item", "thumbnail");
+    l_showExcerpt = ((!rd.truthy(l_isReply) && (rd.get(v, "item", "excerpt") !== "")) && (rd.get(v, "item", "excerpt") !== rd.get(v, "item", "context_title")));
+    out += "<article id=\"post-";
+    out += rd.e(rd.get(v, "item", "post_id"));
+    out += "\" class=\"thread-row recent-entry";
+    if ((l_thumbnail !== null)) {
+      out += " thread-row--thumb";
+    }
+    out += "\" data-post-id=\"";
+    out += rd.e(rd.get(v, "item", "post_id"));
+    out += "\" data-heat=\"";
+    out += rd.s(h.heat(rd.get(v, "item", "created_at")));
+    out += "\" data-kind=\"";
+    if (rd.truthy(l_isReply)) {
+      out += "reply";
+    } else {
+      out += "thread";
+    }
+    out += "\"";
+    if (rd.truthy(l_continues)) {
+      out += " data-continues";
+    }
+    out += ">\n";
+    if ((l_thumbnail !== null)) {
+      out += "  ";
+      out += defs.row_thumbnail(rd.merge(v, {"thumbnail": l_thumbnail, "href": rd.get(v, "item", "href")}), h);
+    }
+    if (rd.truthy(l_isReply)) {
+      out += "  <p class=\"meta thread-row__meta recent-entry__context\">";
+      out += rd.s(h.authorPlain(rd.get(v, "item")));
+      out += " replied";
+      if ((l_threadHref === null)) {
+        out += " in ";
+        out += rd.e(rd.get(v, "item", "context_title"));
+      } else if (!rd.truthy(l_continues)) {
+        out += " in <a class=\"recent-entry__thread\" href=\"";
+        out += rd.e(l_threadHref);
+        out += "\">";
+        out += rd.e(rd.get(v, "item", "context_title"));
+        out += "</a>";
+      }
+      out += " · ";
+      out += rd.s(h.rowMeta(rd.get(v, "item"), "created_at", false));
+      out += "</p>\n  <p class=\"recent-entry__text\"><a href=\"";
+      out += rd.e(rd.get(v, "item", "href"));
+      out += "\">";
+      if ((rd.s(rd.get(v, "item", "excerpt")) !== "")) {
+        out += rd.e(rd.get(v, "item", "excerpt"));
+      } else {
+        out += "Post";
+      }
+      out += "</a></p>\n";
+    } else {
+      out += "  <p class=\"meta thread-row__meta recent-entry__context\">";
+      out += rd.s(h.authorPlain(rd.get(v, "item")));
+      out += " started a thread · ";
+      out += rd.s(h.rowMeta(rd.get(v, "item"), "created_at", false));
+      out += "</p>\n  <h3 class=\"thread-row__title\"><a href=\"";
+      out += rd.e(rd.get(v, "item", "href"));
+      out += "\">";
+      out += rd.e(rd.get(v, "item", "context_title"));
+      out += "</a></h3>\n";
+      if (rd.truthy(l_showExcerpt)) {
+        out += "  <p class=\"thread-row__excerpt\">";
+        out += rd.e(rd.get(v, "item", "excerpt"));
+        out += "</p>\n";
+      }
+    }
+    out += "</article>\n";
+    return out;
+  };
+
   defs.row_thumbnail = function (v, h) {
     var rd = root.forumRender.rd;
     var out = "";
