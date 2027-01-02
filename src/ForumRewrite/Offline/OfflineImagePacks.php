@@ -56,6 +56,12 @@ final class OfflineImagePacks
         return ['pack_bytes' => $this->packBytes ?? self::PACK_BYTES, 'packs_on_device' => self::PACKS_ON_DEVICE];
     }
 
+    /** True once the pack step has run with at least one image (the index exists). */
+    public function started(): bool
+    {
+        return is_file($this->indexPath());
+    }
+
     /** Number of the newest pack; 0 when there is none. */
     public function newest(): int
     {
@@ -97,6 +103,34 @@ final class OfflineImagePacks
             throw new RuntimeException('Cannot read offline image pack ' . $pack . '.');
         }
         return $bytes;
+    }
+
+    /**
+     * True when the image was already decided: a pack holds it, or it was set
+     * aside as older than the first pack. The pack step adds only images that
+     * are not known.
+     */
+    public function known(string $sha256): bool
+    {
+        return isset($this->index()[self::sha($sha256)]) || isset($this->skipped()[$sha256]);
+    }
+
+    /** Sets images aside as older than the first pack, so later runs do not add them. */
+    public function skip(array $sha256s): void
+    {
+        if ($sha256s === []) {
+            return;
+        }
+        $lines = '';
+        foreach ($sha256s as $sha256) {
+            $lines .= 'Skipped: ' . self::sha($sha256) . "\n";
+        }
+        $this->lock()->withExclusiveLock(function () use ($lines): void {
+            $this->ensureRoot();
+            if (file_put_contents($this->indexPath(), $lines, FILE_APPEND | LOCK_EX) === false) {
+                throw new RuntimeException('Cannot write the offline image pack index.');
+            }
+        });
     }
 
     /** True when some pack holds a copy of this image (blanked copies do not count). */
@@ -228,9 +262,7 @@ final class OfflineImagePacks
 
     private function append(string $entry): int
     {
-        if (!is_dir($this->root) && !mkdir($this->root, 0700, true) && !is_dir($this->root)) {
-            throw new RuntimeException('Cannot create the offline image pack folder.');
-        }
+        $this->ensureRoot();
         $pack = max(1, $this->newest());
         $size = $this->size($pack);
         if ($size > 0 && $size + strlen($entry) > $this->limits()['pack_bytes']) {
@@ -254,6 +286,25 @@ final class OfflineImagePacks
         return $index;
     }
 
+    /** @return array<string,true> */
+    private function skipped(): array
+    {
+        $skipped = [];
+        foreach (@file($this->indexPath(), FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) ?: [] as $line) {
+            if (preg_match('/^Skipped: ([a-f0-9]{64})$/D', $line, $match) === 1) {
+                $skipped[$match[1]] = true;
+            }
+        }
+        return $skipped;
+    }
+
+    private function ensureRoot(): void
+    {
+        if (!is_dir($this->root) && !mkdir($this->root, 0700, true) && !is_dir($this->root)) {
+            throw new RuntimeException('Cannot create the offline image pack folder.');
+        }
+    }
+
     private function writeIndexLine(string $sha, int $pack): void
     {
         if (file_put_contents($this->indexPath(), 'Image: ' . $sha . ' ' . $pack . "\n", FILE_APPEND | LOCK_EX) === false) {
@@ -265,6 +316,9 @@ final class OfflineImagePacks
     private function writeIndex(array $index): void
     {
         $lines = '';
+        foreach (array_keys($this->skipped()) as $sha) {
+            $lines .= 'Skipped: ' . $sha . "\n";
+        }
         foreach ($index as $sha => $pack) {
             $lines .= 'Image: ' . $sha . ' ' . $pack . "\n";
         }

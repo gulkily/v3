@@ -33,3 +33,26 @@ Step 4 entry · 2027-01-02 UTC · Claude (single, exposed) · **0.80** reaffirme
 - Estimate details: original scope as Step 3 Stage 1; no revision.
 
 *— Claude · 2027-01-02 UTC · Model: claude-fable-5-2*
+
+## Stage 2 - Flag, and packs that follow the saved archive
+
+**Original estimate: 0.12**
+**Retrospective: 0.14**
+
+- Changes:
+  - `FeatureFlagRegistry.php`: `FORUM_OFFLINE_IMAGES_ENABLED` ("Offline images"), on by default, site-mutable, EXPERIENCE group, after `FORUM_OFFLINE_RECENT_ENABLED`.
+  - New `src/ForumRewrite/Offline/OfflineImagePackSync.php`: `afterArchive()` and `sync()`. It reads the image lines of the published archive's posts in post-date order and adds the tile (`ThumbnailStore::path($reference, 'tile')`) of each image that is not yet known. Flag off: `removeAll()`.
+  - `PublicOfflineSnapshotBuilder::build` calls `afterArchive()` after the archive is in place and returns its answer as `image_packs`.
+  - `OfflineImagePacks`: `known()`, `skip()`, `started()`, and `Skipped: <sha256>` lines in the index.
+- Verification:
+  - `./v3 test --smoke OfflineImagePackSyncTest OfflineImagePacksTest FeatureFlagEvaluatorTest OfflineSnapshotPublisherTest PublicOfflineSnapshotBuilderTest OfflineRecentTest PublicOfflineSnapshotManifestTest OfflineSnapshotBootstrapTest`: 571 run, 571 passed. Passed. The full suite was not run.
+  - Covers: first run order and the images set aside, the copy in the pack is the tile's bytes, a second run changes no byte, a new image goes to the end, the per-run limit and continuation, a copy larger than a pack is refused, a removed image is not added again, the flag on and off through `afterArchive()`, a standalone source.
+- Notes:
+  - Different from the plan: the hook is in `PublicOfflineSnapshotBuilder::build`, not `OfflineSnapshotPublisher::publish`. `StaticArtifactBuilder` and the members' archive call the builder directly, so the publisher would miss them.
+  - Different from the plan: the first run takes the newest 96 images (`FIRST_RUN_IMAGES`, about one pack of 15 KB tiles), not "the newest that fit in one pack". The fit is not known before the tiles exist. If they do not fit, the rest go to pack 2.
+  - Older images are recorded as `Skipped` in the index, so a later run does not add them. An image posted later with an old date is still added.
+  - A failure in the pack step does not stop the archive publish. The answer says `failed: …`, and the reason goes to the PHP error log.
+  - Not measured: the time of a first run with 96 tiles on DreamHost. A run adds at most 20 (`ADD_LIMIT`).
+- Estimate details: original scope as Step 3 Stage 2; retrospective is higher because of the skip list.
+
+*— Claude · 2027-01-02 UTC · Model: claude-fable-5-2*
