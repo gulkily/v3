@@ -1,13 +1,13 @@
 > **Feature plan:** [Step 1](./offline_public_navigation_step1_solution_assessment.md) · [Step 2](./offline_public_navigation_step2_feature_description.md) · [Step 3](./offline_public_navigation_step3_development_plan.md) · [Step 4](./offline_public_navigation_step4_implementation_summary.md)
 
-Status: Step 2 written 2027-01-01; awaiting approval. Step 1 approved 2026-11-29 (Option A).
+Status: Step 2 written 2027-01-01, revised 2027-01-01 (revision 1: every page of Recent offline); awaiting approval. Step 1 approved 2026-11-29 (Option A).
 
 Debug mode: enabled\
 Effort study: railspike-effort / v3/offline_public_navigation · [ledger](../effort_ledger/offline_public_navigation.md)\
 Extended estimates: enabled\
 Epic: related to [device-first reading](../device_first_checklist.md), items 2c and 4\
 Feedback: [PF-20261111-F13](../../feedback/items/PF-20261111-F13.txt) (stays open after this slice)\
-**Cycle estimate: 0.95**
+**Cycle estimate: 1.00**
 
 Storage changes: none in the read model. The saved archive (`/offline/snapshot.sqlite3`) must carry more per post, so its version changes. Step 3 names the fields.
 
@@ -42,7 +42,7 @@ Item 4 (`device_pages`) adds Calendar, Gallery and Users. This cycle builds thre
 
 ## Core requirements
 
-1. Offline, `/recent/` shows up to 50 saved posts and replies, newest first, with the archive date.
+1. Offline, `/recent/` shows every eligible post and reply in the archive, newest first, with the archive date. Pages hold 50 rows, as online, and every page opens offline.
 2. The server decides which posts are eligible, with the same rule as `RecentPostRepository`. The archive carries the result. The device never works out eligibility itself.
 3. The current archive (version 5) lacks three things the rule needs: each post's score, the ported-post mark, and the QDB listing state. An archive without the result never draws Recent.
 4. With an old archive, the reader gets the kept copy if there is one, else the not-on-device page. The next archive download fixes it.
@@ -50,7 +50,7 @@ Item 4 (`device_pages`) adds Calendar, Gallery and Users. This cycle builds thre
 
 ## Delivery scope
 
-Work type: application change. Out of scope: Recent drawn on the device online, Music, Calendar, Gallery, Users, search, and later pages of Recent.
+Work type: application change. Out of scope: Recent drawn on the device online, Music, Calendar, Gallery, Users, search, and file attachments.
 
 ## Completion boundary
 
@@ -90,6 +90,7 @@ Ilya, iPhone, installed app, airplane mode, no earlier Recent visit since the la
 ## Success criteria
 
 - Offline with no kept copy and a new archive: Recent shows rows; none is a post the live Recent excludes (test with a negative-score reply, a ported comment and an identity post).
+- Offline, Next on Recent works until the oldest post in the archive.
 - Offline with a version 5 archive: no archive-drawn Recent.
 - Row markup for the same post matches between server and device, apart from thumbnails.
 - `offline_reader.js` contains no Recent row markup.
@@ -103,10 +104,19 @@ Recent (row source changes; look unchanged); *offline reader* (gains Recent); *k
 
 1. "This cycle converts the Recent row, and 2c keeps Music and online drawing." Recommended. The other choice is to build 2c first and this cycle after it.
 2. "Offline, a kept copy of Recent wins over the archive." Recommended: the kept copy is the exact server page. The other choice is whichever is newer.
-3. "Offline, page 2 of Recent shows the not-on-device page." Recommended.
+3. ~~"Offline, page 2 of Recent shows the not-on-device page."~~ Answered 2027-01-01: no. Every page opens offline (requirement 1).
+4. "The archive holds every public thread, not the newest 200." Recommended. Today `PublicOfflineSnapshotBuilder.php` keeps pinned threads plus the 200 newest, so offline Recent ends where those threads end. Text only, no attachments. Step 3 measures the archive size on zenmemes.com (1.4 MB on 2026-12-08 at 200 threads) and stops to ask if it passes 10 MB.
+
+## Enhancement requests
+
+- **Request** (Ilya, 2027-01-01, comment on question 3): "ideally, all the content the user will reasonably browse should be available offline. there is not that much of it, if we do not count file attachments?" **Disposition:** changed scope during planning; requirement 1 now covers every page of Recent, and question 4 asks whether the archive holds every public thread. **Approval status:** awaiting approval with this revision. **Outcome:** —
 
 ## Study history
 
 2027-01-02 UTC · Claude · v3/offline_public_navigation · Step 2 · R1/P2 · scope v3/A · 0.95. Base revision `314c2f1`. Up from 0.85: the Recent row must first become a render definition, with Unread as a second consumer. Down-pressure: `instant_taps` and the render-definition compiler already exist. Single exposed rater (saw the Step 1 score and ledger); R1 hashes not re-verified.
 
+2027-01-02 UTC · Claude · v3/offline_public_navigation · Step 2 revision 1 · R1/P2 · scope v4/A · 1.00. Changed scope, not new understanding: every page of Recent opens offline, and the archive may hold every public thread (question 4). Same exposed rater.
+
 *— Claude · 2027-01-02 UTC · Model: claude-fable-5-2*
+
+*— Revised by Claude · 2027-01-02 UTC · Model: claude-fable-5-2*
