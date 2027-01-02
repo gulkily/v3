@@ -66,7 +66,7 @@ final class RenderDefinitionsParityTest
         }
         foreach ($records as $record) {
             $probes[] = [
-                "{{{ rowMeta(r, 'root_post_created_at') }}}|{{{ rowMeta(r, 'root_post_created_at', false) }}}|{{{ contentMeta(r, 'root_post_created_at', '') }}}|{{{ contentMeta(r) }}}",
+                "{{{ authorPlain(r) }}}|{{{ rowMeta(r, 'root_post_created_at') }}}|{{{ rowMeta(r, 'root_post_created_at', false) }}}|{{{ contentMeta(r, 'root_post_created_at', '') }}}|{{{ contentMeta(r) }}}",
                 ['r' => $record + ['created_at' => $thisYear]],
             ];
         }

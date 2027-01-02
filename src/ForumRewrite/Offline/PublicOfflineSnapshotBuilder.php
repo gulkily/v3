@@ -14,11 +14,14 @@ use RuntimeException;
  */
 final class PublicOfflineSnapshotBuilder
 {
-    public const SNAPSHOT_VERSION = '5';
+    public const SNAPSHOT_VERSION = '6';
     private ?array $sourcePostColumns = null;
     private array $excluded = [];
     public function __construct(private readonly ?string $projectRoot = null) {}
 
+    /** Every public thread (offline_public_navigation): all that a reader browses is on the device. */
+    public const EVERY_THREAD = PHP_INT_MAX;
+    /** An optional cap for a site whose archive grows too large: pinned threads plus this many of the newest. */
     public const DEFAULT_THREAD_LIMIT = 200;
     public const DEFAULT_MAX_BYTES = 100 * 1024 * 1024;
 
@@ -28,7 +31,7 @@ final class PublicOfflineSnapshotBuilder
     public function build(
         string $sourcePath,
         string $targetPath,
-        int $threadLimit = self::DEFAULT_THREAD_LIMIT,
+        int $threadLimit = self::EVERY_THREAD,
         int $maxBytes = self::DEFAULT_MAX_BYTES,
     ): array {
         if (!is_file($sourcePath)) throw new RuntimeException('Offline snapshot source database does not exist.');
@@ -69,11 +72,11 @@ final class PublicOfflineSnapshotBuilder
             $exclude = $snapshot->prepare('INSERT INTO excluded_posts (post_id) VALUES (?)');
             foreach (array_keys($this->excluded) as $id) $exclude->execute([$id]);
             $generatedAt = gmdate('Y-m-d\TH:i:s\Z');
-            $snapshotThreads = $this->snapshotThreadRows($source, $threadLimit);
+            $snapshotThreads = $this->selectedThreadRows($source, $threadLimit);
             $this->writeMetadata($snapshot, [
                 'snapshot_version' => self::SNAPSHOT_VERSION,
                 'generated_at' => $generatedAt,
-                'thread_limit' => (string) $threadLimit,
+                'thread_limit' => $threadLimit === self::EVERY_THREAD ? 'all' : (string) $threadLimit,
                 'max_bytes' => (string) $maxBytes,
             ]);
 
@@ -122,6 +125,7 @@ final class PublicOfflineSnapshotBuilder
             }
 
             $this->insertUnavailableExpansions($snapshot, $source);
+            $this->writeMetadata($snapshot, ['recent_rows' => $this->insertRecentRows($snapshot, $source, $metaRepository)]);
             $publicKeyCount = $this->insertPublicKeys($snapshot, $source, array_keys($selectedAuthorIdentityIds));
 
             $this->writeMetadata($snapshot, [
@@ -278,20 +282,33 @@ final class PublicOfflineSnapshotBuilder
      */
     private function snapshotThreadRows(PDO $source, int $recentThreadLimit): array
     {
-        $pinned = [];
-        $recent = [];
+        return iterator_to_array($this->selectedThreadRows($source, $recentThreadLimit), false);
+    }
+
+    /**
+     * The same selection, one row at a time: pinned threads in a first pass, then the newest others
+     * up to the limit. Nothing is held between rows, so an archive of every thread stays within memory.
+     *
+     * @return \Generator<int, array<string, mixed>>
+     */
+    private function selectedThreadRows(PDO $source, int $recentThreadLimit): \Generator
+    {
         foreach ($this->visibleThreadRows($source) as $row) {
             if ($this->isPinned($row)) {
-                $pinned[] = $row;
-                continue;
-            }
-
-            if (count($recent) < $recentThreadLimit) {
-                $recent[] = $row;
+                yield $row;
             }
         }
-
-        return [...$pinned, ...$recent];
+        $recent = 0;
+        foreach ($this->visibleThreadRows($source) as $row) {
+            if ($this->isPinned($row)) {
+                continue;
+            }
+            if ($recent >= $recentThreadLimit) {
+                return;
+            }
+            $recent++;
+            yield $row;
+        }
     }
 
     /** @param array<string, mixed> $thread */
@@ -392,6 +409,84 @@ final class PublicOfflineSnapshotBuilder
     }
 
     /** @param array<string, mixed> $thread @param list<array<string, mixed>> $posts */
+    /**
+     * Recent's list for the offline reader (offline_public_navigation): the posts the live Recent
+     * lists, chosen by its own query, so the device never works out eligibility. Only posts whose
+     * thread is in this archive are kept, so every row opens a saved thread. Each row holds the
+     * item RecentPageController::present() gives the `recent_entry` render definition; thumbnails
+     * are left out, as image files are not in the archive.
+     *
+     * @return string what the archive's metadata says: the row count, "off" (flag off), or
+     *     "unavailable: <reason>" for a source without the read model's Recent columns
+     */
+    private function insertRecentRows(PDO $snapshot, PDO $source, ?string $repositoryRoot): string
+    {
+        if (!$this->offlineRecentEnabled($repositoryRoot)) {
+            return 'off';
+        }
+        try {
+            $rows = $source->query(\ForumRewrite\ReadModel\RecentPostRepository::listSql(false));
+        } catch (\PDOException $exception) {
+            return 'unavailable: ' . $exception->getMessage();
+        }
+        $snapshot->exec('CREATE TABLE recent_rows (
+            post_id TEXT PRIMARY KEY,
+            thread_id TEXT NOT NULL,
+            created_at TEXT NOT NULL,
+            item_json TEXT NOT NULL
+        )');
+        $snapshot->exec('CREATE INDEX recent_rows_newest_idx ON recent_rows (created_at DESC, post_id DESC)');
+        $saved = $snapshot->prepare('SELECT 1 FROM posts WHERE post_id = ? AND thread_id IN (SELECT root_post_id FROM threads)');
+        $insert = $snapshot->prepare('INSERT INTO recent_rows (post_id, thread_id, created_at, item_json) VALUES (?, ?, ?, ?)');
+        $count = 0;
+        $snapshot->beginTransaction();
+        try {
+            while (($row = $rows->fetch(PDO::FETCH_ASSOC)) !== false) {
+                $saved->execute([$row['post_id']]);
+                $isSaved = $saved->fetchColumn() !== false;
+                $saved->closeCursor();
+                if (!$isSaved || $row['context_id'] === null) {
+                    continue;
+                }
+                $item = \ForumRewrite\Http\RecentPageController::present([$row])[0];
+                $insert->execute([$item['post_id'], $item['thread_id'], $item['created_at'], json_encode(
+                    array_intersect_key($item, array_flip(self::RECENT_ITEM_FIELDS)),
+                    JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE,
+                )]);
+                $count++;
+            }
+            $snapshot->commit();
+        } catch (\Throwable $throwable) {
+            if ($snapshot->inTransaction()) {
+                $snapshot->rollBack();
+            }
+            throw $throwable;
+        } finally {
+            $rows->closeCursor();
+        }
+
+        return (string) $count;
+    }
+
+    /** What the `recent_entry` render definition reads from an item; `continues_thread` is set per page by the reader. */
+    private const RECENT_ITEM_FIELDS = [
+        'post_id', 'thread_id', 'created_at', 'is_reply', 'href', 'thread_href', 'context_title', 'excerpt',
+        'author_label', 'author_profile_slug', 'author_username_token', 'author_is_approved', 'attribution_counted',
+        'ported_from', 'ported_created_at',
+    ];
+
+    private function offlineRecentEnabled(?string $repositoryRoot): bool
+    {
+        $flag = \ForumRewrite\Support\FeatureFlags\FeatureFlagRegistry::OFFLINE_RECENT_ENABLED;
+        $projectRoot = $this->projectRoot ?? dirname(__DIR__, 3);
+        if ($repositoryRoot === null || !is_dir($repositoryRoot)) {
+            // A standalone source has no site settings: the environment or the flag's default decides.
+            return (new \ForumRewrite\Support\FeatureFlags\FeatureFlagEvaluator(new \ForumRewrite\Support\FeatureFlags\FeatureFlagRegistry(), []))->isEnabled($flag);
+        }
+
+        return \ForumRewrite\Support\FeatureFlags\FeatureFlagEvaluator::forApplication($repositoryRoot, $projectRoot)->isEnabled($flag);
+    }
+
     private function insertThread(PDO $snapshot, array $thread, array $posts): void
     {
         $lastPost = $posts[array_key_last($posts)];

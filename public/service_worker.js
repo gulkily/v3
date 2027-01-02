@@ -305,6 +305,18 @@ function supportsOfflineNavigation(url) {
     || /^\/tags\/[a-zA-Z0-9]+(?:-[a-zA-Z0-9]+)*\/?$/.test(url.pathname);
 }
 
+// Recent from the saved archive (offline_public_navigation): offline only, after a kept copy.
+// It is not in supportsOfflineNavigation, so Recent online is never answered by the reader.
+function recentAddress(url) {
+  return url.pathname === "/recent" || url.pathname === "/recent/";
+}
+
+// The kept reader shell says whether its site draws Recent (FORUM_OFFLINE_RECENT_ENABLED).
+async function readerDrawsRecent(cache) {
+  const shell = await cachedResponse(cache, OFFLINE_READER_URL);
+  return Boolean(shell) && (await shell.text()).includes('data-offline-recent="1"');
+}
+
 function composePageFor(url) {
   const path = url.pathname.replace(/\/$/, "");
   return path === COMPOSE_THREAD_URL || path === COMPOSE_REPLY_URL ? path : null;
@@ -942,8 +954,12 @@ async function offlineFallback(request) {
     : url.pathname === OFFLINE_OUTBOX_URL || url.pathname === "/tools/outbox"
       ? OFFLINE_OUTBOX_URL
     : supportsOfflineNavigation(url) ? OFFLINE_READER_URL : null;
+  const cache = await caches.open(CACHE_NAME);
+  if (!fallbackUrl && request.method === "GET" && recentAddress(url) && await readerDrawsRecent(cache)) {
+    return (await cachedResponse(cache, OFFLINE_READER_URL)) || null;
+  }
   if (!fallbackUrl) return null;
-  return (await cachedResponse(await caches.open(CACHE_NAME), fallbackUrl)) || null;
+  return (await cachedResponse(cache, fallbackUrl)) || null;
 }
 
 // Offline with nothing kept for a same-origin page: the in-app not-on-device page, never the

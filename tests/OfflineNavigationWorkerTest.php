@@ -78,7 +78,9 @@ vm.runInThisContext(fs.readFileSync(process.argv[1], 'utf8'));
   if (cacheableRequest(request)) throw new Error('A later page was cacheable');
   const response = await networkFirstNavigation({ request, waitUntil() {} });
   if ((await response.text()) !== 'Not on this device yet') throw new Error('Wrong fallback supplied');
-  if (cacheLookups !== 0) throw new Error('An unrelated shell was read');
+  // Recent reads the kept reader shell to learn its flag (offline_public_navigation, OfflineRecentTest); this shell has none.
+  if (cacheLookups !== (path.startsWith('/recent') ? 1 : 0)) throw new Error('An unrelated shell was read');
+  cacheLookups = 0;
   }
 })().catch(error => { console.error(error); process.exitCode = 1; });
 NODE;

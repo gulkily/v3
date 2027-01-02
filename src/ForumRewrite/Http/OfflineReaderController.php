@@ -26,6 +26,9 @@ final class OfflineReaderController
                 'boardControls' => \ForumRewrite\SiteProfileRegistry::boardControls(),
                 'composerPosition' => \ForumRewrite\SiteProfileRegistry::composerPosition(),
                 'boardFullText' => \ForumRewrite\SiteProfileRegistry::boardFullText(),
+                // Recent from the saved archive (offline_public_navigation); the worker reads this flag from the kept shell.
+                'offlineRecent' => $this->routeServices->featureFlags()->isEnabled(\ForumRewrite\Support\FeatureFlags\FeatureFlagRegistry::OFFLINE_RECENT_ENABLED),
+                'pendingChipApproval' => $this->routeServices->featureFlags()->isEnabled(\ForumRewrite\Support\FeatureFlags\FeatureFlagRegistry::PENDING_CHIP_APPROVAL_ENABLED),
             ],
             'Offline Reader',
             'board',
@@ -39,6 +42,8 @@ final class OfflineReaderController
                 '/assets/outbox_sender.js',
                 '/assets/inline_reply_form.js',
                 '/assets/outbox_compose.js',
+                '/assets/render/helpers.js',
+                '/assets/render/definitions.js',
                 '/assets/offline_reader.js',
             ],
         );

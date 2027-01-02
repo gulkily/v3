@@ -15,6 +15,7 @@ Where items came from and what is not yet folded in: [history](HISTORY.md).
 | [PF-20261104-F10](items/PF-20261104-F10.txt) | Read back identity-specific likes | blocked | deployed | 0.2 | 0.15 | 3 |
 | [PF-20261104-F50](items/PF-20261104-F50.txt) | Import selected nested HN discussion | blocked | deployed | 0.8 | 0.3 | 5 |
 | [PF-20261104-F76](items/PF-20261104-F76.txt) | Ignore leading hashtag-only title line | blocked | deployed | 0.05 | 0.1 | 1 |
+| [PF-20261111-F13](items/PF-20261111-F13.txt) | Offline mode for the rest of the site | blocked | unknown | 0.8 | 0.3 | 6 |
 | [PF-20261116-F07](items/PF-20261116-F07.txt) | Move a guest or unsigned post onto an identity | blocked | deployed | 0.4 | 0.3 | 1 |
 | [PF-20261130-F09](items/PF-20261130-F09.txt) | Local start page bootstraps the first root user | blocked | locally-verified | — | — | 1 |
 | [PF-20261208-F06](items/PF-20261208-F06.txt) | Operator cockpit modules easier to read and consistent | blocked | deployed | — | — | 3 |
@@ -131,7 +132,6 @@ Where items came from and what is not yet folded in: [history](HISTORY.md).
 | [PF-20261111-F10](items/PF-20261111-F10.txt) | More prominent Post button | untriaged | unknown | 0.1 | 0.3 | 2 |
 | [PF-20261111-F11](items/PF-20261111-F11.txt) | Compact event date and time fields | untriaged | unknown | 0.1 | 0.1 | 1 |
 | [PF-20261111-F12](items/PF-20261111-F12.txt) | Replace arrows with --> on input | untriaged | unknown | 0.05 | 0.05 | 1 |
-| [PF-20261111-F13](items/PF-20261111-F13.txt) | Offline mode for the rest of the site | untriaged | unknown | 0.8 | 0.3 | 6 |
 | [PF-20261111-F14](items/PF-20261111-F14.txt) | Better offline image presentation | untriaged | unknown | 0.2 | 0.15 | 6 |
 | [PF-20261111-F15](items/PF-20261111-F15.txt) | Dismissable offline banner | untriaged | unknown | 0.1 | 0.1 | 6 |
 | [PF-20261111-F16](items/PF-20261111-F16.txt) | Key and proof of work to browse | untriaged | unknown | 0.4 | 0.05 | 1 |

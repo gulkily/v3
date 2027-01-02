@@ -83,7 +83,48 @@ final class RenderDefinitionFixtures
             'eventSupportEnabled' => true, 'thread' => ['event_link' => 'javascript:alert(1)'] + self::threads()['event'],
         ], 'layer' => false];
 
+        // Recent and Inbox rows (offline_public_navigation): items as RecentPageController::present() returns them.
+        foreach (self::recentItems() as $name => $item) {
+            $cases['recent_' . $name] = ['partial' => 'partials/recent_entry.php', 'data' => ['item' => $item], 'layer' => false];
+        }
+        $cases['recent_pending_chip_flag_off'] = ['partial' => 'partials/recent_entry.php', 'data' => ['item' => self::recentItems()['pending']], 'layer' => false, 'flags' => ['FORUM_PENDING_CHIP_APPROVAL_ENABLED' => '0']];
+
         return $cases;
+    }
+
+    /** @return array<string, array<string, mixed>> Recent rows: a new thread, replies, and their edge cases */
+    public static function recentItems(): array
+    {
+        $author = [
+            'author_label' => 'mouse', 'author_profile_slug' => 'mouse-slug', 'author_username_token' => 'mouse',
+            'author_is_approved' => 1, 'attribution_counted' => 1, 'ported_from' => null, 'ported_created_at' => null,
+        ];
+        $thread = $author + [
+            'post_id' => 'thread-20240303-aaaa', 'thread_id' => 'thread-20240303-aaaa', 'created_at' => '2024-03-03T12:00:00Z',
+            'is_reply' => false, 'continues_thread' => false, 'href' => '/threads/thread-20240303-aaaa',
+            'thread_href' => '/threads/thread-20240303-aaaa', 'context_id' => 'thread-20240303-aaaa',
+            'context_title' => 'A plain title', 'excerpt' => 'Some words that add something beyond the title.',
+        ];
+        $reply = ['post_id' => 'reply-20240304-bbbb', 'created_at' => '2024-03-04T08:05:00Z', 'is_reply' => true,
+            'href' => '/threads/thread-20240303-aaaa#post-reply-20240304-bbbb', 'excerpt' => 'A reply & its <text>'] + $thread;
+
+        return [
+            'thread' => $thread,
+            'thread_excerpt_is_title' => ['excerpt' => 'A plain title'] + $thread,
+            'thread_no_excerpt' => ['excerpt' => ''] + $thread,
+            'thread_escaping' => ['context_title' => 'Tom & "Jerry" <b>', 'excerpt' => "It's <i>here</i>"] + $thread,
+            'thread_thumbnail' => ['thumbnail' => ['src' => '/images/t.jpg', 'srcset' => null, 'width' => 80, 'height' => 60]] + $thread,
+            'reply' => $reply,
+            'reply_continues' => ['continues_thread' => true] + $reply,
+            'reply_empty_text' => ['excerpt' => ''] + $reply,
+            'reply_unavailable_thread' => ['context_id' => null, 'context_title' => 'Unavailable thread', 'thread_href' => null, 'href' => '/posts/reply-20240304-bbbb'] + $reply,
+            'reply_thumbnail' => ['thumbnail' => ['src' => '/images/r.jpg', 'srcset' => '/images/r.jpg 1x, /images/r@2x.jpg 2x', 'width' => 120, 'height' => 90]] + $reply,
+            'reply_no_created_at' => ['created_at' => null] + $reply,
+            'ported' => ['ported_from' => 'https://news.ycombinator.com/item?id=123', 'author_label' => 'pg on Hacker News', 'ported_created_at' => '2022-01-02T03:04:05Z'] + $thread,
+            'unsigned' => ['attribution_counted' => 0, 'author_label' => 'guest-ish'] + $reply,
+            'no_profile' => ['author_profile_slug' => '', 'author_label' => ''] + $reply,
+            'pending' => ['author_is_approved' => 0] + $reply,
+        ];
     }
 
     /** @return array<string, array<string, mixed>> */
